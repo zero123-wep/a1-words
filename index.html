@@ -677,9 +677,17 @@ function bookWords() { return WORDS.filter((w) => bookHas(w.id)); }
 /* ---------- SRS: مراجعة متباعدة (1/3/7/14/30/60) ---------- */
 const INTERVALS = [1, 3, 7, 14, 30, 60];
 function wstate(id) { return S.words[id] || { box: -1, due: todayKey(), reps: 0, lapses: 0, ok: 0, bad: 0, last: null }; }
+function studiedWordIds() {
+  const nu = nextUnit(), maxN = nu ? nu.n : UNITS.length, ok = {};
+  UNITS.forEach((u) => { if (u.n <= maxN || unitPassed(u.id)) unitWords(u).forEach((w) => { ok[w.id] = 1; }); });
+  return ok;
+}
 function dueWords() {
-  const t = todayKey();
-  return WORDS.filter((w) => { const s = S.words[w.id]; return s && s.due <= t; });
+  const t = todayKey(), okIds = studiedWordIds();
+  return WORDS.filter((w) => {
+    const s = S.words[w.id];
+    return s && s.reps > 0 && s.due <= t && okIds[w.id];
+  });
 }
 function newWords(limit) {
   const out = [];
@@ -1028,7 +1036,7 @@ function screenHome() {
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.31</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.32</p>
   </div>`;
 }
 
@@ -2318,9 +2326,14 @@ function speakResultHtml(it) {
 /* ================= تمرين المهارات الحقيقي (مستويات متدرجة) ================= */
 function skLvl(k) { if (!S.sk) S.sk = {}; if (!S.sk[k]) S.sk[k] = { n: 0, ok: 0, best: 0, lvl: 1 }; const s = S.sk[k]; if (!s.lvl) s.lvl = 1; return s.lvl; }
 function skSetLvl(k, v) { const s = skStat(k); s.lvl = Math.max(1, Math.min(5, v)); save(); }
+function reachUnits() {
+  const nu = nextUnit();
+  const maxN = nu ? nu.n : UNITS.length;
+  return UNITS.filter((u) => u.n <= maxN || unitStudied(u) > 0);
+}
 function drillItems(k, lvl) {
   const easy = [], mid = [], hard = [];
-  UNITS.forEach((u, ui) => {
+  reachUnits().forEach((u, ui) => {
     const c = contentOf(u); if (!c) return;
     const ws = unitWords(u);
     const band = ui < 6 ? easy : ui < 14 ? mid : hard;
@@ -5847,6 +5860,7 @@ function bind() {
       const ok = i === it.a;
       RUN.picked = i;
       skHit(it.sec, ok);
+      if (it.w) grade(it.w.id, ok ? 2 : 0);
       if (ok) { RUN.ok++; sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id); }
       const run = b.closest('.run');
       run.querySelectorAll('[data-ans]').forEach((o, k) => { o.disabled = true; if (k === it.a) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
@@ -5904,7 +5918,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.31';
+const APP_VER = '5.32';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
