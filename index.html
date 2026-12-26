@@ -602,6 +602,9 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 
 @keyframes popIn{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
 .pop{animation:popIn .22s ease-out}
+
+.wico{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(139,124,255,.14);color:var(--violet);flex:none}
+.wfix{margin-top:8px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -1105,12 +1108,17 @@ function screenHome() {
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>
 
+    <button class="hbook" style="background:var(--tint-mint);border-color:var(--tint-mint-line);color:var(--on-mint)" data-go="writelab">
+      ${ico('brain', 16)} <b>الكتابة · اكتب والمنصة تصحح</b>
+      <span style="opacity:.7">${ico('chev', 15)}</span>
+    </button>
+
     ${bookCount() ? `<button class="hbook" data-go="book">
       ${ico('book', 16)} <b>${fmt(bookCount())} كلمة في دفتر الأخطاء</b>
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.40</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.41</p>
   </div>`;
 }
 
@@ -5926,23 +5934,23 @@ function storyGlossTap(i) {
 /* محادثات A1 قصيرة (٤–٦ سطور) — كل واحدة مرتبطة بوحدة تفتح لما يوصلها */
 const DIALOGS = [
   { n: 1, unlock: 1, place: 'في المقهى', lines: [["Waiter", "Good morning! What would you like?"], ["Youssef", "Good morning. A cup of tea, please."], ["Waiter", "Sugar?"], ["Youssef", "No, thank you. How much is it?"], ["Waiter", "Ten pounds, please."]],
-    q: [{ q: 'يوسف طلب إيه؟', keys: ['tea', 'شاي'], model: 'He ordered a cup of tea.' }, { q: 'حط سكر؟', keys: ['no', 'لأ', 'لا'], model: 'No, he did not. He said "No, thank you."' }, { q: 'الفاتورة كام؟', keys: ['ten', '10', '١٠', 'عشرة'], model: 'Ten pounds.' }] },
+    q: [{ q: 'يوسف طلب إيه؟', keys: ['tea', 'شاي'], model: 'He ordered a cup of tea.' }, { q: 'حط سكر؟', keys: ['no', 'لأ', 'لا'], bad: ['yes', 'أيوه', 'ايوه'], model: 'No, he did not. He said "No, thank you."' }, { q: 'الفاتورة كام؟', keys: ['ten', '10', '١٠', 'عشرة'], model: 'Ten pounds.' }] },
   { n: 2, unlock: 4, place: 'في المحل', lines: [["Seller", "Hello. Can I help you?"], ["Salma", "Yes, please. I want a blue shirt."], ["Seller", "What size?"], ["Salma", "Medium, please."], ["Seller", "Here you are. It is two hundred pounds."], ["Salma", "OK, I will take it."]],
     q: [{ q: 'سلمى عايزة إيه؟', keys: ['blue shirt', 'shirt', 'قميص'], model: 'She wants a blue shirt.' }, { q: 'المقاس إيه؟', keys: ['medium', 'ميديم'], model: 'Medium.' }, { q: 'السعر كام؟', keys: ['two hundred', '200', '٢٠٠', 'ميتين'], model: 'Two hundred pounds.' }] },
   { n: 3, unlock: 7, place: 'في التليفون', lines: [["Karim", "Hello? Is that Youssef?"], ["Youssef", "Yes, it is me."], ["Karim", "Are you free tomorrow evening?"], ["Youssef", "Yes, why?"], ["Karim", "We are playing football at six. Come with us."], ["Youssef", "Great! See you at the park."]],
     q: [{ q: 'كريم بيسأل عن إيه؟', keys: ['free', 'فاضي', 'فاضى'], model: 'He asks if Youssef is free tomorrow evening.' }, { q: 'هيلعبوا كورة الساعة كام؟', keys: ['six', '6', '٦', 'ستة'], model: 'At six.' }, { q: 'هيتقابلوا فين؟', keys: ['park', 'جنينة', 'حديقة'], model: 'At the park.' }] },
   { n: 4, unlock: 10, place: 'في المطعم', lines: [["Waiter", "Are you ready to order?"], ["Youssef", "Yes. I would like chicken and rice."], ["Waiter", "And to drink?"], ["Youssef", "Orange juice, please."], ["Waiter", "Anything else?"], ["Youssef", "No, that is all. Thank you."]],
-    q: [{ q: 'يوسف طلب أكل إيه؟', keys: ['chicken', 'فراخ'], model: 'Chicken and rice.' }, { q: 'بيشرب إيه؟', keys: ['orange juice', 'juice', 'عصير'], model: 'Orange juice.' }, { q: 'طلب حاجة تانية؟', keys: ['no', 'nothing', 'لأ', 'لا'], model: 'No, that is all.' }] },
+    q: [{ q: 'يوسف طلب أكل إيه؟', keys: ['chicken', 'فراخ', 'rice', 'رز'], model: 'Chicken and rice.' }, { q: 'بيشرب إيه؟', keys: ['orange juice', 'juice', 'عصير'], model: 'Orange juice.' }, { q: 'طلب حاجة تانية؟', keys: ['no', 'nothing', 'لأ', 'لا'], bad: ['yes', 'أيوه', 'ايوه'], model: 'No, that is all.' }] },
   { n: 5, unlock: 13, place: 'عند الدكتور', lines: [["Doctor", "Good morning. What is the problem?"], ["Youssef", "I have a headache and a sore throat."], ["Doctor", "When did it start?"], ["Youssef", "Two days ago."], ["Doctor", "Take this medicine and drink water. Come back on Sunday."]],
-    q: [{ q: 'يوسف بيشتكي من إيه؟', keys: ['headache', 'صداع'], model: 'A headache and a sore throat.' }, { q: 'المشكلة بدأت إمتى؟', keys: ['two days', 'يومين'], model: 'Two days ago.' }, { q: 'الدكتور قاله يرجع إمتى؟', keys: ['sunday', 'الحد', 'الأحد'], model: 'On Sunday.' }] },
+    q: [{ q: 'يوسف بيشتكي من إيه؟', keys: ['headache', 'صداع', 'throat', 'زور'], model: 'A headache and a sore throat.' }, { q: 'المشكلة بدأت إمتى؟', keys: ['two days', 'يومين'], model: 'Two days ago.' }, { q: 'الدكتور قاله يرجع إمتى؟', keys: ['sunday', 'الحد', 'الأحد'], model: 'On Sunday.' }] },
   { n: 6, unlock: 16, place: 'في الشغل', lines: [["Manager", "Good morning, Youssef. Can you start at nine tomorrow?"], ["Youssef", "Yes, of course."], ["Manager", "Please finish the report today."], ["Youssef", "No problem. I will send it before six."], ["Manager", "Thank you. Have a good day."]],
-    q: [{ q: 'المدير طلب منه يبدأ الساعة كام؟', keys: ['nine', '9', '٩', 'تسعة'], model: 'At nine.' }, { q: 'لازم يخلص إيه النهاردة؟', keys: ['report', 'تقرير'], model: 'The report.' }, { q: 'هيبعته إمتى؟', keys: ['before six', 'قبل ٦', 'قبل 6'], model: 'Before six.' }] },
+    q: [{ q: 'المدير طلب منه يبدأ الساعة كام؟', keys: ['nine', '9', '٩', 'تسعة'], model: 'At nine.' }, { q: 'لازم يخلص إيه النهاردة؟', keys: ['report', 'تقرير'], model: 'The report.' }, { q: 'هيبعته إمتى؟', keys: ['before six', 'six', '6', '٦', 'قبل ٦', 'قبل 6'], bad: ['after', 'بعد'], model: 'Before six.' }] },
   { n: 7, unlock: 19, place: 'في البنك', lines: [["Clerk", "Good afternoon. How can I help you?"], ["Youssef", "I want to open a bank account."], ["Clerk", "Do you have your ID card?"], ["Youssef", "Yes, here it is."], ["Clerk", "Please write your address here."]],
     q: [{ q: 'يوسف عايز يعمل إيه؟', keys: ['account', 'حساب'], model: 'He wants to open a bank account.' }, { q: 'الموظف طلب منه إيه؟', keys: ['id card', 'id', 'بطاقة', 'بطاقه'], model: 'His ID card.' }, { q: 'يكتب إيه؟', keys: ['address', 'عنوان'], model: 'His address.' }] },
   { n: 8, unlock: 22, place: 'في القطر', lines: [["Youssef", "Excuse me, is this seat free?"], ["Man", "Yes, please sit down."], ["Youssef", "Thank you. What time do we arrive in Alexandria?"], ["Man", "At ten o'clock."], ["Youssef", "Great, two more hours."]],
     q: [{ q: 'يوسف بيسأل عن إيه؟', keys: ['seat', 'كرسي', 'كرسى'], model: 'He asks if the seat is free.' }, { q: 'هيوصلوا إسكندرية الساعة كام؟', keys: ['ten', '10', '١٠', 'عشرة'], model: 'At ten.' }, { q: 'فاضل كام ساعة؟', keys: ['two', 'ساعتين', 'اتنين'], model: 'Two more hours.' }] },
   { n: 9, unlock: 25, place: 'في الفندق', lines: [["Receptionist", "Good evening. Do you have a reservation?"], ["Youssef", "Yes. My name is Youssef Ali."], ["Receptionist", "A single room for two nights?"], ["Youssef", "Yes, that is right. Is breakfast included?"], ["Receptionist", "Yes, from seven to ten."]],
-    q: [{ q: 'يوسف حجز إيه؟', keys: ['single', 'فردية', 'فرديه'], model: 'A single room for two nights.' }, { q: 'الفطار شامل؟', keys: ['yes', 'included', 'أيوه', 'ايوه'], model: 'Yes, breakfast is included.' }, { q: 'الفطار من كام لكام؟', keys: ['seven', '7', '٧', 'سبعة'], model: 'From seven to ten.' }] },
+    q: [{ q: 'يوسف حجز إيه؟', keys: ['single', 'فردية', 'فرديه'], model: 'A single room for two nights.' }, { q: 'الفطار شامل؟', keys: ['yes', 'included', 'أيوه', 'ايوه'], bad: ['no', 'لأ', 'لا'], model: 'Yes, breakfast is included.' }, { q: 'الفطار من كام لكام؟', keys: ['seven', '7', '٧', 'سبعة', 'ten', '10', '١٠', 'عشرة'], model: 'From seven to ten.' }] },
   { n: 10, unlock: 28, place: 'في المدرسة', lines: [["Teacher", "Youssef, why were you late today?"], ["Youssef", "I am sorry. The bus was late."], ["Teacher", "Please come early tomorrow. We have a test."], ["Youssef", "I know. I will be here at eight."], ["Teacher", "Good. Sit down, please."]],
     q: [{ q: 'يوسف اتأخر ليه؟', keys: ['bus', 'أتوبيس', 'اتوبيس'], model: 'The bus was late.' }, { q: 'بكرة فيه إيه؟', keys: ['test', 'اختبار', 'امتحان'], model: 'A test.' }, { q: 'هيجي الساعة كام؟', keys: ['eight', '8', '٨', 'تمانية'], model: 'At eight.' }] }
 ];
@@ -6096,16 +6104,27 @@ function screenDial(n) {
   </div>`;
 }
 
-function ansNorm(t) { return String(t || '').toLowerCase().replace(/[.,!?;:'"’؟،]/g, ' ').replace(/\s+/g, ' ').trim(); }
-function ansOk(txt, keys) {
+function ansNorm(t) {
+  return String(t || '').toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[ىی]/g, 'ي').replace(/[ةۀ]/g, 'ه').replace(/[أإآٱ]/g, 'ا').replace(/[ؤ]/g, 'و').replace(/[ئ]/g, 'ي')
+    .replace(/[.,!?;:'"’؟،]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function ansStem(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g, '').replace(/(ing|ed|es|s)$/, ''); }
+function ansOk(txt, q) {
   const n = ansNorm(txt);
   if (!n) return false;
-  const toks = n.split(' ');
-  return (keys || []).some((k) => {
-    const kk = ansNorm(k);
-    if (!kk) return false;
-    return (kk.indexOf(' ') >= 0 || kk.length > 4) ? n.indexOf(kk) >= 0 : toks.indexOf(kk) >= 0;
-  });
+  const toks = n.split(' ').map(ansStem).filter(Boolean);
+  const keys = (q && q.keys) || [], bad = (q && q.bad) || [];
+  const hit = (k) => {
+    const kk = ansNorm(k); if (!kk) return false;
+    const kw = kk.split(' ').map(ansStem).filter(Boolean);
+    if (!kw.length) return false;
+    if (kw.length === 1) return toks.indexOf(kw[0]) >= 0 || n.indexOf(kk) >= 0;
+    return kw.every((w) => toks.indexOf(w) >= 0) || n.indexOf(kk) >= 0;
+  };
+  if (bad.some(hit)) return false;
+  return keys.some(hit);
 }
 function dialCheck() {
   const d = DIALOGS.filter((x) => x.n === DIAL.n)[0];
@@ -6113,7 +6132,7 @@ function dialCheck() {
   const el = document.querySelector('#dialInput');
   DIAL.typed = el ? el.value : '';
   if (!ansNorm(DIAL.typed)) { toast('اكتب إجابتك الأول'); return; }
-  DIAL.res = ansOk(DIAL.typed, q.keys);
+  DIAL.res = ansOk(DIAL.typed, q);
   if (DIAL.res) { DIAL.ok++; skHit('listen', true); addXp(4); sfx('ok'); } else { skHit('listen', false); sfx('no'); }
   render();
   if (DIAL.res) setTimeout(() => { if (DIAL && DIAL.res === true) dialNext(); }, 1200);
@@ -6134,6 +6153,427 @@ function dialNext() {
   }
   render();
 }
+/* ================= معمل الكتابة: مصحح قواعد + مهام إنتاج ================= */
+
+/* مهام الكتابة — كل مهمة ٣ جمل، مرتبطة بوحدة يفتح لما يوصلها */
+const WTASKS = [
+  { n: 1, unlock: 1, title: 'عرّفني بنفسك', rule: 'السن بنقوله بفعل الكينونة مش بفعل الملكية.', forms: ['I am twenty years old.'],
+    items: [{ hint: 'اسمك ومنين', model: 'My name is Youssef. I am from Cairo.' }, { hint: 'عندك كام سنة', model: 'I am twenty years old.' }, { hint: 'بتدرس إيه', model: 'I study English at school.' }] },
+  { n: 2, unlock: 2, title: 'يومك', rule: 'الحاجة اللي بتحصل كل يوم بتتكتب في المضارع البسيط، والفاعل قبل الفعل.', forms: ['I wake up at seven.', 'I go to school by bus.'],
+    items: [{ hint: 'بتصحى الساعة كام', model: 'I wake up at seven o clock.' }, { hint: 'بتفطر إيه', model: 'I eat bread and cheese for breakfast.' }, { hint: 'بتروح المدرسة إزاي', model: 'I go to school by bus.' }] },
+  { n: 3, unlock: 4, title: 'عندك إيه', rule: 'ضمير المفرد الغائب بياخد صيغة مختلفة عن باقي الضمائر.', forms: ['My brother has a new phone.', 'I have a car.'],
+    items: [{ hint: 'عندك إيه في أوضتك', model: 'I have a small desk in my room.' }, { hint: 'أخوك عنده إيه', model: 'My brother has a new phone.' }, { hint: 'إيه اللي مش عندك', model: 'I do not have a car.' }] },
+  { n: 4, unlock: 6, title: 'بتحب إيه', rule: 'بعد أفعال الحب والتفضيل الفعل التاني بياخد ing، وبعد أفعال الرغبة بنحط to.', forms: ['I like playing football.', 'I want to go.'],
+    items: [{ hint: 'بتحب تاكل إيه', model: 'I like eating fish.' }, { hint: 'بتحب تعمل إيه في الويك إند', model: 'I like playing football with my friends.' }, { hint: 'مش بتحب إيه', model: 'I do not like coffee.' }] },
+  { n: 5, unlock: 9, title: 'إمبارح', rule: 'الكلام عن حاجة خلصت إمبارح بيبقى فعلها في الماضي.', forms: ['go → went', 'eat → ate'],
+    items: [{ hint: 'عملت إيه إمبارح', model: 'Yesterday I went to the market.' }, { hint: 'أكلت إيه', model: 'I ate rice and chicken.' }, { hint: 'شفت مين', model: 'I saw my friend Ali.' }] },
+  { n: 6, unlock: 12, title: 'بكرة', rule: 'الكلام عن بكرة بيبقى بفعل مساعد للمستقبل، والفعل بعده زي ما هو.', forms: ['Tomorrow I will study English.'],
+    items: [{ hint: 'هتعمل إيه بكرة', model: 'Tomorrow I will study English.' }, { hint: 'هتروح فين', model: 'I am going to visit my grandmother.' }, { hint: 'هتقابل مين', model: 'I will meet my friend at six.' }] },
+  { n: 7, unlock: 15, title: 'في المطعم', rule: 'لو بتطلب بأدب في مطعم، استخدم صيغة الطلب المهذبة.', forms: ['I would like chicken, please.', 'Can I have the bill, please?'],
+    items: [{ hint: 'عايز تاكل إيه', model: 'I would like chicken and rice, please.' }, { hint: 'عايز تشرب إيه', model: 'Can I have a glass of water, please?' }, { hint: 'اطلب الفاتورة', model: 'Can I have the bill, please?' }] },
+  { n: 8, unlock: 18, title: 'اسأل سؤال', rule: 'السؤال يبدأ بأداة السؤال، وبعدها الفعل المساعد، وبعدها الفاعل.', forms: ['Where is the bank?', 'What time does the train leave?'],
+    items: [{ hint: 'اسأل عن السعر', model: 'How much is this shirt?' }, { hint: 'اسأل عن المكان', model: 'Where is the bank?' }, { hint: 'اسأل عن ميعاد القطر', model: 'What time does the train leave?' }] },
+  { n: 9, unlock: 21, title: 'وصف حد', rule: 'الوصف بفعل الكينونة، والملكية بفعل الملكية.', forms: ['He is tall. He has black hair.'],
+    items: [{ hint: 'صاحبك شكله إيه', model: 'My friend is tall and he has black hair.' }, { hint: 'هو بيشتغل إيه', model: 'He works in a bank.' }, { hint: 'بيلبس إيه', model: 'He wears a white shirt every day.' }] },
+  { n: 10, unlock: 24, title: 'حكاية قصيرة', rule: 'احكي اللي حصل في الماضي: فعل الكينونة في الماضي، والأفعال في الماضي.', forms: ['Last week I was in Alexandria.'],
+    items: [{ hint: 'كنت فين', model: 'Last week I was in Alexandria with my family.' }, { hint: 'عملتوا إيه', model: 'We walked near the sea and we ate fish.' }, { hint: 'الرحلة كانت عاملة إزاي', model: 'It was a very good day.' }] }
+];
+
+const W_PRON = ['i', 'he', 'she', 'it', 'we', 'they', 'you'];
+const W_BE = { i: 'am', he: 'is', she: 'is', it: 'is', we: 'are', they: 'are', you: 'are' };
+const W_MODAL = ['can', 'will', 'would', 'must', 'should', 'may', 'could', 'do', 'does', 'did', 'dont', 'doesnt', 'didnt', 'not'];
+const W_ADJ = ['happy', 'sad', 'tired', 'hungry', 'thirsty', 'angry', 'busy', 'sick', 'ready', 'late', 'early', 'cold', 'hot', 'afraid', 'fine', 'ok', 'okay', 'from', 'old', 'young', 'tall', 'short', 'big', 'small', 'nice', 'beautiful', 'new', 'free', 'here', 'there', 'twenty', 'thirty', 'eighteen', 'nineteen', 'sixteen', 'fifteen', 'fourteen', 'thirteen', 'eleven', 'twelve', 'ten', 'nine', 'eight', 'seven', 'six', 'five', 'four', 'three', 'two', 'one', 'student', 'teacher', 'engineer', 'doctor', 'nurse', 'driver', 'farmer', 'police'];
+const W_VERBS = ['go', 'eat', 'play', 'like', 'love', 'have', 'want', 'need', 'study', 'live', 'work', 'read', 'write', 'watch', 'make', 'take', 'buy', 'drink', 'come', 'see', 'speak', 'help', 'wake', 'sleep', 'walk', 'run', 'sit', 'meet', 'visit', 'open', 'close', 'cook', 'wash', 'clean', 'start', 'finish', 'send', 'call', 'ask', 'answer', 'learn', 'teach', 'travel', 'carry', 'know', 'think', 'say', 'tell', 'give', 'get', 'find', 'leave', 'wear', 'eat', 'go'];
+const W_PAST = { go: 'went', eat: 'ate', see: 'saw', have: 'had', do: 'did', buy: 'bought', come: 'came', take: 'took', make: 'made', get: 'got', drink: 'drank', run: 'ran', say: 'said', give: 'gave', meet: 'met', write: 'wrote', sleep: 'slept', wake: 'woke', sit: 'sat', speak: 'spoke', find: 'found', leave: 'left', tell: 'told', think: 'thought', wear: 'wore', know: 'knew' };
+const W_COUNT = ['book', 'friend', 'day', 'hour', 'minute', 'year', 'car', 'room', 'house', 'word', 'sentence', 'pen', 'table', 'chair', 'cup', 'glass', 'apple', 'egg', 'shirt', 'shoe', 'bag', 'phone', 'ticket', 'bottle', 'photo', 'box', 'class', 'city', 'country', 'story', 'family', 'brother', 'sister', 'son', 'daughter', 'child', 'man', 'woman', 'person', 'student', 'teacher'];
+const W_IRREG_PL = { child: 'children', man: 'men', woman: 'women', person: 'people' };
+const W_TYPO = {
+  recieve: 'receive', freind: 'friend', freinds: 'friends', beacuse: 'because', becuase: 'because', becaus: 'because',
+  tommorow: 'tomorrow', tomorow: 'tomorrow', yestarday: 'yesterday', yesterdayy: 'yesterday', gooing: 'going',
+  studing: 'studying', studdy: 'study', writting: 'writing', wating: 'waiting', waching: 'watching',
+  lisen: 'listen', lission: 'listen', diferent: 'different', diffrent: 'different', hapy: 'happy',
+  hongry: 'hungry', beutiful: 'beautiful', beatiful: 'beautiful', famly: 'family', famliy: 'family',
+  broher: 'brother', sistr: 'sister', teacer: 'teacher', teachr: 'teacher', scool: 'school', schol: 'school',
+  wrok: 'work', lern: 'learn', laern: 'learn', remeber: 'remember', rember: 'remember', anser: 'answer',
+  anwser: 'answer', quetion: 'question', questin: 'question', alot: 'a lot', thier: 'their', wich: 'which',
+  evry: 'every', allways: 'always', somtimes: 'sometimes', usally: 'usually', waht: 'what', plese: 'please',
+  plz: 'please', thanx: 'thanks', thx: 'thanks', befor: 'before', aftr: 'after', frist: 'first', secend: 'second',
+  monthe: 'month', weke: 'week', minets: 'minutes', owr: 'hour', ours: 'hours', mone: 'money', mony: 'money'
+};
+
+const W_FUNC = ['the', 'a', 'an', 'and', 'or', 'but', 'to', 'of', 'in', 'on', 'at', 'for', 'with', 'from', 'by', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'this', 'that', 'these', 'those', 'is', 'am', 'are', 'was', 'were', 'be', 'not', 'do', 'does', 'did', 'dont', 'doesnt', 'didnt', 'have', 'has', 'had', 'will', 'would', 'can', 'could', 'very', 'much', 'many', 'some', 'any', 'there', 'here', 'what', 'where', 'when', 'who', 'why', 'how', 'please', 'thanks', 'thank', 'you', 'i', 'he', 'she', 'it', 'we', 'they', 'me', 'him', 'us', 'them', 'yes', 'no', 'ok', 'okay'];
+const W_PROPER = ['youssef', 'ali', 'salma', 'karim', 'ahmed', 'mohamed', 'mona', 'sara', 'omar', 'hassan', 'nile', 'cairo', 'alexandria', 'egypt', 'english', 'arabic', 'giza', 'friday', 'saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'ramadan', 'eid'];
+const W_NUMW = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'many', 'several'];
+const W_FREQ = ['always', 'usually', 'often', 'sometimes', 'never'];
+function wKey(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function wSplit(t) { return String(t || '').replace(/[’]/g, "'").replace(/[.,!?;:]+/g, ' ').trim().split(/\s+/).filter(Boolean); }
+function wBidi(t) { return String(t || '').replace(/[A-Za-z][A-Za-z'’\/-]*(?: [A-Za-z][A-Za-z'’\/-]*)*/g, (m) => '<bdi>' + m + '</bdi>'); }
+function wVowel(w) { return /^[aeiou]/i.test(w); }
+function wPlural(w) {
+  const k = wKey(w);
+  if (W_IRREG_PL[k]) return W_IRREG_PL[k];
+  if (/(s|sh|ch|x)$/.test(k)) return w + 'es';
+  if (/[^aeiou]y$/.test(k)) return w.slice(0, -1) + 'ies';
+  return w + 's';
+}
+function wThird(w) {
+  const k = wKey(w);
+  if (/(s|sh|ch|x|o)$/.test(k)) return w + 'es';
+  if (/[^aeiou]y$/.test(k)) return w.slice(0, -1) + 'ies';
+  return w + 's';
+}
+function wPastOf(w) {
+  const k = wKey(w);
+  if (W_PAST[k]) return W_PAST[k];
+  if (/e$/.test(k)) return w + 'd';
+  if (/[^aeiou]y$/.test(k)) return w.slice(0, -1) + 'ied';
+  return w + 'ed';
+}
+function wNear(a, b) {
+  if (Math.abs(a.length - b.length) > 1 || a === b) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++d > 1) return false;
+    if (a.length > b.length) i++;
+    else if (a.length < b.length) j++;
+    else { i++; j++; }
+  }
+  return true;
+}
+function wKnownSet() {
+  const set = {};
+  W_FUNC.forEach((w) => { set[w] = 1; });
+  W_PROPER.forEach((w) => { set[w] = 1; });
+  W_VERBS.forEach((w) => { set[w] = 1; });
+  W_ADJ.forEach((w) => { set[w] = 1; });
+  W_COUNT.forEach((w) => { set[w] = 1; });
+  Object.keys(W_PAST).forEach((w) => { set[w] = 1; set[W_PAST[w]] = 1; });
+  try {
+    reachUnits().forEach((u) => unitWords(u).forEach((w) => { String(w.en || '').toLowerCase().split(/[\s/]/).forEach((x) => { const k = wKey(x); if (k) set[k] = 1; }); }));
+  } catch (e) {}
+  return set;
+}
+
+/* المحقق: بيرجع أخطاء مفهومة + الجملة المصححة — ومش بيعلّم صح على غلط */
+function checkSentence(raw) {
+  const flags = [], notes = [];
+  let toks = wSplit(raw);
+  if (!toks.length) return { flags: [{ kind: 'empty', ar: 'اكتب الجملة الأول.' }], corrected: '', notes: [], ok: false };
+  const low = () => toks.map((t) => wKey(t));
+  const push = (kind, ar, ex, extra) => { flags.push(Object.assign({ kind: kind, ar: ar, ex: typeof ex === 'string' ? ex : '' }, extra || {})); };
+  let guard = 0;
+
+  /* ١) العمر: I have 20 years → I am 20 years old */
+  guard = 0;
+  while (guard++ < 2) {
+    const L = low(), yi = L.indexOf('years');
+    const hi = L.findIndex((x) => x === 'have' || x === 'has');
+    if (yi > 0 && hi >= 0 && hi < yi && !L.includes('old')) {
+      const subj = W_PRON.includes(L[0]) ? L[0] : 'i';
+      toks[hi] = W_BE[subj] || 'am';
+      toks.splice(yi + 1, 0, 'old');
+      push('age', 'السن بنقوله بفعل الكينونة مش بفعل الملكية.', 'I am twenty years old.');
+      continue;
+    }
+    break;
+  }
+
+  /* ٢) ناقص فعل الكينونة: He happy / I student / I from Cairo */
+  guard = 0;
+  while (guard++ < 3) {
+    const L = low();
+    if (L.length >= 2 && W_PRON.includes(L[0])) {
+      const second = L[1];
+      const isBe = ['am', 'is', 'are', 'was', 'were'].includes(second);
+      const pred = W_ADJ.includes(second) || W_COUNT.includes(second) || second === 'a' || second === 'an' || /^\d+$/.test(second);
+      const notVerb = !W_VERBS.includes(second) && !W_MODAL.includes(second);
+      if (!isBe && pred && notVerb) {
+        toks.splice(1, 0, W_BE[L[0]] || 'is');
+        push('be', 'ناقص فعل الكينونة بعد الفاعل.', 'He is happy. / I am a student.');
+        continue;
+      }
+    }
+    break;
+  }
+
+  /* ٢ب) ناقص a/an بعد فعل الكينونة: I am student → I am a student */
+  {
+    const L = low();
+    for (let i = 1; i < L.length - 1; i++) {
+      if (['am', 'is', 'are'].includes(L[i]) && W_COUNT.includes(L[i + 1]) && L[i - 1] !== 'a' && L[i - 1] !== 'an') {
+        toks.splice(i + 1, 0, wVowel(L[i + 1]) ? 'an' : 'a');
+        push('article', 'الاسم المفرد بعد فعل الكينونة بياخد أداة نكرة.', 'I am a student.');
+        break;
+      }
+    }
+  }
+
+  /* ٣) am/is/are + فعل مجرد: I am go → I go */
+  {
+    const L = low();
+    if (L.length >= 3 && W_PRON.includes(L[0]) && ['am', 'is', 'are'].includes(L[1]) && W_VERBS.includes(L[2])) {
+      toks.splice(1, 1);
+      push('beverb', 'مش بنحط فعل الكينونة قبل الفعل مباشرة. لو عادة قول الفعل لوحده، ولو دلوقتي ضيف ing.', 'I go to school. / I am going now.');
+    }
+  }
+
+  /* ٤) he/she/it + don't / doesn't + s */
+  {
+    const L = low();
+    const third = ['he', 'she', 'it'].includes(L[0]) || (L[0] && !W_PRON.includes(L[0]) && !L[0].endsWith('s'));
+    const di = L.findIndex((x) => x === 'dont');
+    if (di > 0 && third) { toks[di] = "doesn't"; push('does', 'مع ضمير المفرد الغائب بنستخدم صيغة النفي الخاصة بيه.', "He doesn't like coffee."); }
+  }
+  {
+    const L = low();
+    const ni = L.findIndex((x) => x === 'doesnt' || x === 'didnt');
+    if (ni >= 0 && ni + 1 < L.length) {
+      const v = L[ni + 1];
+      if (W_VERBS.includes(v) && (toks[ni + 1].endsWith('s') || toks[ni + 1].endsWith('es'))) {
+        toks[ni + 1] = toks[ni + 1].replace(/(es|s)$/, '');
+        push('does2', 'بعد النفي الفعل بيرجع لصورته الأصلية من غير إضافة.', "He doesn't go.");
+      }
+    }
+  }
+
+  /* ٥) الفعل مع he/she/it بياخد s */
+  {
+    const L = low();
+    const vi = L.findIndex((x, i) => i > 0 && W_VERBS.includes(x));
+    if (vi > 0) {
+      const subj = L.slice(0, vi);
+      const pluralSubj = subj.some((x) => ['i', 'we', 'they', 'you'].includes(x)) || subj.some((x) => x.endsWith('s') && x.length > 3);
+      const prev = L[vi - 1];
+      const blocked = W_MODAL.includes(prev) || ['to'].includes(prev);
+      const pastCtx = L.some((x) => x === 'yesterday' || x === 'ago' || x === 'last' || x === 'was' || x === 'were');
+      if (!pluralSubj && !blocked && !pastCtx) {
+        const w = toks[vi];
+        toks[vi] = wThird(w);
+        push('third', 'ضمير المفرد الغائب بياخد حرف إضافي في آخر الفعل.', 'He goes. / She likes tea.', { word: wKey(w) });
+      }
+    }
+  }
+
+  /* ٦) like + فعل / want + فعل */
+  {
+    const L = low();
+    for (let i = 0; i < L.length - 1; i++) {
+      if ((L[i] === 'like' || L[i] === 'likes' || L[i] === 'love' || L[i] === 'loves') && W_VERBS.includes(L[i + 1])) {
+        const w = toks[i + 1];
+        toks[i + 1] = /e$/.test(wKey(w)) ? w.slice(0, -1) + 'ing' : w + 'ing';
+        push('likeing', 'بعد أفعال الحب الفعل التاني بياخد ing.', 'I like playing football.');
+        break;
+      }
+      if ((L[i] === 'want' || L[i] === 'wants' || L[i] === 'need' || L[i] === 'needs') && W_VERBS.includes(L[i + 1])) {
+        toks.splice(i + 1, 0, 'to');
+        push('wantto', 'بعد أفعال الرغبة بنحط to قبل الفعل.', 'I want to go.');
+        break;
+      }
+    }
+  }
+
+  /* ٧) إمبارح/ago = ماضي */
+  {
+    const L = low();
+    const pastCtx = L.some((x) => x === 'yesterday' || x === 'ago') || (L.includes('last') && L.some((x) => ['week', 'night', 'year', 'month', 'friday', 'saturday', 'sunday'].includes(x)));
+    if (pastCtx) {
+      for (let i = 1; i < L.length; i++) {
+        const k = L[i];
+        if (W_VERBS.includes(k) && !W_MODAL.includes(L[i - 1]) && L[i - 1] !== 'to' && !toks[i].endsWith('s')) {
+          const w = toks[i];
+          toks[i] = wPastOf(w);
+          push('tense', 'الكلام عن إمبارح فعلُه في الماضي.', 'go → went', { word: k });
+          break;
+        }
+      }
+    }
+  }
+
+  /* ٨) a / an */
+  {
+    const L = low();
+    for (let i = 0; i < L.length - 1; i++) {
+      const nxt = L[i + 1];
+      const exc = ['university', 'uniform', 'user', 'one', 'hour', 'honest', 'european'];
+      if (L[i] === 'a' && wVowel(nxt) && !exc.includes(nxt)) { toks[i] = 'an'; push('aan', 'قبل الصوت المتحرك أداة النكرة بتتكتب بشكل مختلف.', 'an apple'); }
+      else if (L[i] === 'an' && !wVowel(nxt) && !['hour', 'honest'].includes(nxt)) { toks[i] = 'a'; push('aan', 'قبل الصوت الساكن أداة النكرة بتتكتب بشكل مختلف.', 'a book'); }
+    }
+  }
+
+  /* ٩) الجمع بعد الأرقام و many */
+  {
+    const L = low();
+    for (let i = 0; i < L.length - 1; i++) {
+      const k = L[i];
+      const isNum = W_NUMW.includes(k) || (/^\d+$/.test(k) && +k > 1);
+      if (isNum && W_COUNT.includes(L[i + 1])) {
+        toks[i + 1] = wPlural(toks[i + 1]);
+        push('plural', 'بعد الرقم أو كلمة «كثير» الاسم بيبقى جمع.', 'two books / many friends', { word: L[i + 1] });
+      }
+    }
+  }
+
+  /* ١٠) ترتيب: I very like → I like … very much / always I go → I always go */
+  {
+    const L = low();
+    if (L[1] === 'very' && W_VERBS.includes(L[2])) {
+      toks.splice(1, 1);
+      toks.push('very', 'much');
+      push('order', 'ظرف الدرجة بييجي في آخر الجملة، مش قبل الفعل.', 'I like it very much.');
+    }
+  }
+  {
+    const L = low();
+    if (W_FREQ.includes(L[0]) && W_PRON.includes(L[1])) {
+      const adv = toks.shift();
+      toks.splice(1, 0, adv);
+      push('order2', 'ظرف التكرار بييجي بعد الفاعل.', 'I always go.');
+    }
+  }
+
+  /* ١١) تعبيرات ثابتة */
+  {
+    const L = low();
+    const hi = L.indexOf('home');
+    if (hi > 0 && L[hi - 1] === 'to') { toks.splice(hi - 1, 1); push('home', 'مع كلمة «البيت» مش بنستخدم حرف الجر.', 'I go home.'); }
+    const ai = L.indexOf('agree');
+    if (ai > 0 && ['am', 'is', 'are'].includes(L[ai - 1])) { toks.splice(ai - 1, 1); push('agree', 'فعل الموافقة بيتكتب لوحده من غير فعل كينونة.', 'I agree.'); }
+  }
+
+  /* ١٢) إملاء — قايمة أخطاء معروفة بس، مفيش تخمين */
+  {
+    const L = low();
+    for (let i = 0; i < L.length; i++) {
+      const k = L[i];
+      if (!W_TYPO[k]) continue;
+      const fix = W_TYPO[k];
+      if (fix.indexOf(' ') >= 0) { toks.splice(i, 1, fix.split(' ')[0], fix.split(' ')[1]); }
+      else toks[i] = fix;
+      push('spell', 'إملاء: الكلمة اتكتبت غلط، والكلمة الصح دخلت المراجعة.', { word: fix, spell: true, ex: fix });
+    }
+  }
+
+  /* شكل الجملة (ملاحظة مش غلطة) */
+  const isQ = /\?\s*$/.test(String(raw));
+  let out = toks.join(' ');
+  if (out && /^[a-z]/.test(out)) { out = out.charAt(0).toUpperCase() + out.slice(1); notes.push('خلي أول حرف كابيتال.'); }
+  const hadDot = /[.!?]\s*$/.test(String(raw));
+  if (out) out = out + (isQ ? '?' : '.');
+  if (out && !hadDot) notes.push('حط نقطة في آخر الجملة.');
+  return { flags: flags, corrected: out, notes: notes, ok: flags.length === 0 };
+}
+
+/* ================= واجهة معمل الكتابة ================= */
+let WRITE = null;
+function wOpen() { return WTASKS.filter((t) => passedCount() >= t.unlock); }
+function wBest(n) { return (S.write && S.write[n] && S.write[n].best) || 0; }
+
+function wFeedReview(flags) {
+  flags.forEach((f) => {
+    if (!f.word) return;
+    const w = WORDS.filter((x) => String(x.en || '').toLowerCase().trim() === f.word)[0];
+    if (w) bookAdd(w.id);
+  });
+}
+
+function screenWriteLab() {
+  const open = wOpen().length;
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:10px">
+      <button class="backbtn" data-go="home">${ico('chev', 15)} الرئيسية</button>
+      <span class="kbd">${fmt(open)} من ${fmt(WTASKS.length)} مفتوحة</span>
+    </div>
+    <h1 class="h1" style="font-size:22px">الكتابة</h1>
+    <p class="kbd" style="margin-top:4px">تكتب بنفسك، والمنصة تصحح وتقولك الغلطة فين وليه — مفيش اختيارات.</p>
+    <div class="card" style="padding:0;overflow:hidden;margin-top:14px">
+      ${WTASKS.map((t) => {
+        const isOpen = passedCount() >= t.unlock;
+        const best = wBest(t.n);
+        return `<button class="wrow" data-wtask="${isOpen ? t.n : ''}" ${isOpen ? '' : 'disabled'} style="width:100%;text-align:right;opacity:${isOpen ? 1 : .55}">
+          <span class="wico">${ico('brain', 18)}</span>
+          <span style="flex:1">
+            <b style="font-size:14px;display:block">${t.title}</b>
+            <span class="kbd" style="font-size:11.5px">${isOpen ? (best ? 'أحسن نتيجة ' + fmt(best) + '٪' : 'لسه ما كتبتهاش') : 'تفتح بعد الوحدة ' + fmt(t.unlock)}</span>
+          </span>
+          ${isOpen ? ico('chev', 14, 'transform:rotate(180deg)') : ''}
+        </button>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function screenWrite(n) {
+  const t = WTASKS.filter((x) => x.n === n)[0];
+  if (!t) return screenWriteLab();
+  if (!WRITE || WRITE.n !== n) WRITE = { n: n, texts: ['', '', ''], res: null, score: 0 };
+  const done = !!WRITE.res;
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="writelab">${ico('chev', 15)} الكتابة</button>
+      <span class="kbd">${t.title}</span>
+    </div>
+    <div class="card" style="padding:14px;margin-top:4px;background:var(--surface2)">
+      <b style="font-size:12.5px;color:var(--muted)">القاعدة</b>
+      <p dir="rtl" style="font-size:14px;line-height:1.9;margin-top:6px">${t.rule}</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${(t.forms || []).map((f) => `<span class="en" dir="ltr" style="font-size:12.5px;font-weight:800;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:5px 9px">${f}</span>`).join('')}</div>
+    </div>
+    ${t.items.map((it, i) => {
+      const r = done ? WRITE.res[i] : null;
+      return `<div class="card" style="padding:14px;margin-top:10px">
+        <div class="between"><b style="font-size:13px">جملة ${fmt(i + 1)}</b><span class="kbd">${it.hint}</span></div>
+        <input id="wIn${i}" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write your sentence in English…" value="${(WRITE.texts[i] || '').replace(/"/g, '&quot;')}" ${done ? 'disabled' : ''}>
+        ${r ? `<div style="margin-top:10px">
+          ${r.ok ? `<div class="fb ok pop"><b>سليمة ✓</b></div>` : `
+            <div class="fb bad pop"><b>فيه ${fmt(r.flags.length)} غلطة</b></div>
+            ${r.flags.map((f) => `<div class="wfix"><span class="kbd" style="font-size:11.5px">${f.kind === 'spell' ? 'إملاء' : 'قاعدة'}</span><p dir="rtl" style="font-size:13.5px;line-height:1.85;margin-top:3px">${f.ar}</p>${f.ex ? `<div class="en" dir="ltr" style="text-align:left;font-size:13px;font-weight:800;margin-top:5px;color:var(--ink2)">${f.ex}</div>` : ''}</div>`).join('')}
+            <div style="margin-top:8px"><span class="kbd" style="font-size:11.5px">الجملة الصح</span>
+              <div class="en" dir="ltr" style="text-align:left;font-size:14px;font-weight:800;margin-top:3px">${r.corrected}</div></div>`}
+          ${r.notes.length ? `<p class="kbd" style="margin-top:8px;font-size:11.5px">${r.notes.join(' · ')}</p>` : ''}
+        </div>` : ''}
+      </div>`;
+    }).join('')}
+    ${!done ? `<button class="btn primary full" style="margin-top:12px;padding:15px" data-wcheck>${ico('check', 16)} صحح كتابتي</button>`
+      : `<div class="card" style="padding:16px;margin-top:12px;text-align:center">
+          <b style="font-size:24px">${fmt(WRITE.score)}٪</b>
+          <p class="kbd" style="margin-top:4px">${WRITE.score === 100 ? 'كل الجمل سليمة — تمام' : 'الجمل السليمة: ' + fmt(WRITE.res.filter((x) => x.ok).length) + ' من ٣'}</p>
+          <div class="row" style="gap:8px;margin-top:12px">
+            <button class="btn ghost" style="flex:1;padding:12px" data-wagain>اكتب تاني</button>
+            <button class="btn primary" style="flex:1;padding:12px" data-go="writelab">مهمة تانية</button>
+          </div>
+        </div>`}
+  </div>`;
+}
+
+function wCollect() {
+  for (let i = 0; i < 3; i++) {
+    const el = document.querySelector('#wIn' + i);
+    if (el) WRITE.texts[i] = el.value;
+  }
+}
+function wCheck() {
+  wCollect();
+  const t = WTASKS.filter((x) => x.n === WRITE.n)[0];
+  let okCount = 0;
+  const res = [];
+  t.items.forEach((it, i) => {
+    const r = checkSentence(WRITE.texts[i] || '');
+    if (!r.flags.length && String(WRITE.texts[i] || '').trim()) okCount++;
+    wFeedReview(r.flags);
+    res.push(r);
+  });
+  WRITE.res = res;
+  WRITE.score = Math.round((okCount / t.items.length) * 100);
+  if (!S.write) S.write = {};
+  const cur = S.write[t.n] || { best: 0, tries: 0 };
+  S.write[t.n] = { best: Math.max(cur.best || 0, WRITE.score), tries: (cur.tries || 0) + 1 };
+  skHit('write', okCount === t.items.length);
+  if (okCount === t.items.length) addXp(12); else addXp(okCount * 3);
+  sfx(okCount === t.items.length ? 'ok' : 'no');
+  save();
+  render();
+}
+function wAgain() { WRITE = { n: WRITE.n, texts: ['', '', ''], res: null, score: 0 }; render(); }
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -6208,6 +6648,8 @@ function render() {
   else if (route.name === 'dict') html = screenDict();
   else if (route.name === 'diallist') html = screenDialList();
   else if (route.name === 'dial') html = screenDial(route.n);
+  else if (route.name === 'writelab') html = screenWriteLab();
+  else if (route.name === 'write') html = screenWrite(route.n);
   else if (route.name === 'story') html = screenStory();
   else if (route.name === 'storyep') html = screenStoryEp(route.n);
   else if (route.name === 'session') html = screenSession();
@@ -6347,6 +6789,10 @@ function bind() {
   const dl = app.querySelector('[data-diallisten]'); if (dl) dl.addEventListener('click', () => { DIAL.phase = 'listen'; render(); });
   const dnx2 = app.querySelector('[data-dialnext]'); if (dnx2) dnx2.addEventListener('click', dialNext);
   const dch = app.querySelector('[data-dialcheck]'); if (dch) dch.addEventListener('click', dialCheck);
+  const wck = app.querySelector('[data-wcheck]'); if (wck) wck.addEventListener('click', wCheck);
+  const wag = app.querySelector('[data-wagain]'); if (wag) wag.addEventListener('click', wAgain);
+  app.querySelectorAll('[data-wtask]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.wtask) go('write', { n: +b.dataset.wtask }); }));
+  for (let wi = 0; wi < 3; wi++) { const el = app.querySelector('#wIn' + wi); if (el) el.addEventListener('input', () => { WRITE.texts[wi] = el.value; }); }
   const dinp = app.querySelector('#dialInput'); if (dinp) dinp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dialCheck(); } });
   /* الحكاية */
   app.querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.story; if (n) storyStart(n); }));
@@ -6442,7 +6888,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.40';
+const APP_VER = '5.41';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
