@@ -147,6 +147,8 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 .pill-grad{background:linear-gradient(135deg,var(--tint-violet),var(--tint-mint));color:var(--on-violet);border-color:var(--tint-violet-line)}
 /* nav */
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:center;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+.nav::before{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(100% + 26px);pointer-events:none;
+  background:linear-gradient(to top,var(--appbg) 62%,rgba(245,247,252,0));z-index:-1}
 .nav .inner{display:flex;gap:4px;background:var(--nav-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border:1px solid var(--line2);border-radius:24px;padding:7px;box-shadow:var(--card-shadow);width:100%;max-width:452px}
 .nav button{flex:1;border:0;background:transparent;border-radius:18px;padding:8px 2px;font-family:inherit;font-size:10.5px;
@@ -445,6 +447,10 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .skpips{display:flex;gap:3px;margin-top:10px}
 .skpips i{flex:1;height:5px;border-radius:999px;background:var(--track2)}
 .skpips i.on{background:linear-gradient(90deg,var(--violet),var(--mint))}
+.skcard.wide{grid-column:1 / -1;display:flex;align-items:center;gap:12px;padding:16px}
+.skcard.wide .skwrap{flex:1;min-width:0}
+.skcard.wide b{margin-top:0;font-size:15px}
+.skcard.wide .skpips{margin-top:8px}
 /* lesson hero + two actions */
 .lhero{border-radius:26px;padding:20px;margin-top:10px;border:1px solid var(--tint-violet-line);
   background:linear-gradient(155deg,var(--tint-violet),var(--surface) 70%)}
@@ -830,7 +836,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.8</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.9</p>
   </div>`;
 }
 
@@ -2366,14 +2372,21 @@ function skillLessonList(k) {
   return out;
 }
 
-function skTile(k) {
+function skTile(k, wide) {
   const m = SKMETA[k], lv = skLvl(k), s = skStat(k);
   const n = skillLessonList(k).length;
+  const pips = `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+  const meta = `<i>${fmt(n)} درس${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>`;
+  if (wide) return `<button class="skcard wide" data-skgo="${k}">
+    <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
+    <span class="skwrap"><b>${m.name}</b>${meta}${pips}</span>
+    <span class="lchev">${ico('chev', 16)}</span>
+  </button>`;
   return `<button class="skcard" data-skgo="${k}">
     <span class="skico">${ico(m.ic, 20)}</span>
     <b>${m.name}</b>
-    <i>${fmt(n)} درس${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>
-    <span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>
+    ${meta}
+    ${pips}
   </button>`;
 }
 
@@ -2384,7 +2397,7 @@ function screenSkills() {
       <div><p class="h1">المهارات</p><p class="sub">سبع مهارات، كل واحدة فيها دروسها</p></div>
       <span class="chip pill-grad" style="font-size:12px">${ico('bolt', 12)} ${fmt(total)} تمرين</span>
     </div>
-    <div class="skgrid">${Object.keys(SKMETA).map(skTile).join('')}</div>
+    <div class="skgrid">${Object.keys(SKMETA).map((k, i) => skTile(k, i === 0)).join('')}</div>
     <div class="card" style="padding:14px;margin-top:14px">
       <b style="font-size:13px">إزاي تشتغل</b>
       <p class="sub" style="margin-top:6px;line-height:1.9">اختار مهارة، بعدين درس. كل درس بيديك اختيارين: «الشرح» تفهم فيه، و«اختبرني» تجرّب نفسك بأسئلة بتتغير كل محاولة.</p>
