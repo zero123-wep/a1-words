@@ -6490,11 +6490,11 @@ function screenWriteLab() {
     </div>
     <h1 class="h1" style="font-size:22px">الكتابة</h1>
     <p class="kbd" style="margin-top:4px">تكتب بنفسك، والمنصة تصحح وتقولك الغلطة فين وليه — مفيش اختيارات.</p>
-    <div class="card" style="padding:0;overflow:hidden;margin-top:14px">
+    <div style="margin-top:14px">
       ${WTASKS.map((t) => {
         const isOpen = passedCount() >= t.unlock;
         const best = wBest(t.n);
-        return `<button class="wtaskrow" data-wtask="${isOpen ? t.n : ''}" ${isOpen ? '' : 'disabled'} style="width:100%;text-align:right;opacity:${isOpen ? 1 : .55}">
+        return `<button class="card" data-wtask="${isOpen ? t.n : ''}" ${isOpen ? '' : 'disabled'} style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 15px;margin-bottom:8px;font-family:inherit;color:var(--ink);opacity:${isOpen ? 1 : .55}">
           <span class="wico">${ico('brain', 18)}</span>
           <span style="flex:1">
             <b style="font-size:14px;display:block">${t.title}</b>
