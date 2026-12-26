@@ -535,6 +535,17 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .gnav{margin-top:16px}
 .btn.dim{opacity:.45}
 .gviz{margin-top:12px;background:var(--mini-bg);border:1px solid var(--line);border-radius:16px;padding:6px 10px 0}
+
+/* ---------- توحيد الحواف (مقياس واحد) ---------- */
+.card,.gcard,.ggoal,.gnote,.gpart,.lhero,.abtn,.skcard,.hero,.mini,.run .passage,.model,.lact .abtn{
+  border-radius:22px !important;
+}
+.gex,.gchk,.gopt,.opt,.lcard,.lico,.skico,.gviz,.orderbar .wchip,.pool .wchip,.qbar,.fb,.sentence{
+  border-radius:14px !important;
+}
+.gnum,.lico,.skico{ border-radius:14px !important; }
+.chip,.pill-grad,.sec,.btn,.backbtn,.wchip{ border-radius:999px !important; }
+.qbar,.ubar,.gsteps,.progress{ border-radius:999px !important; }
 </style>
 </head>
 <body>
@@ -932,7 +943,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.19</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.20</p>
   </div>`;
 }
 
@@ -1907,7 +1918,7 @@ function wordBody(it) {
     <div class="enw" dir="ltr">${w.en}</div>
     <div class="arw">${w.ar}</div>
     ${w.pr ? `<div class="pr">${w.pr}</div>` : ''}
-    <button class="spk big" data-say="${w.en}">${ico('vol', 22)}</button>
+    <button class="spk big" aria-label="اسمع" data-say="${w.en}">${ico('vol', 22)}</button>
     <div class="row" style="gap:8px;margin-top:18px;width:100%">
       <button class="btn full bad2" data-g="0">مش فاكرها</button>
       <button class="btn primary full" data-g="2">فاكرها</button>
@@ -1918,7 +1929,7 @@ function mcqBody(it) {
   const r = RUN;
   return `<div class="run">
     <p class="q" dir="auto">${it.q}</p>
-    ${it.say ? `<button class="spk big" data-say="${it.say}">${ico('vol', 22)}</button>` : ''}
+    ${it.say ? `<button class="spk big" aria-label="اسمع" data-say="${it.say}">${ico('vol', 22)}</button>` : ''}
     <div class="opts">${it.opts.map((o, i) => {
       const cls = r.picked === null ? '' : i === it.a ? 'ok' : i === r.picked ? 'bad' : '';
       return `<button class="opt ${cls}" data-ans="${i}" dir="auto" ${r.picked !== null ? 'disabled' : ''}>${o}</button>`;
@@ -1930,7 +1941,7 @@ function listenBody(it) {
   const r = RUN;
   return `<div class="run">
     <p class="q" style="font-size:13px;color:var(--muted)">اسمع واختار</p>
-    <button class="spk big" data-say="${it.say}">${ico('vol', 22)}</button>
+    <button class="spk big" aria-label="اسمع" data-say="${it.say}">${ico('vol', 22)}</button>
     <p class="q" dir="auto" style="margin-top:12px">${it.q}</p>
     <div class="opts">${it.opts.map((o, i) => {
       const cls = r.picked === null ? '' : i === it.a ? 'ok' : i === r.picked ? 'bad' : '';
@@ -2513,7 +2524,7 @@ function screenSkillLessons(k) {
         <span class="skico" style="width:42px;height:42px;border-radius:14px">${ico(m.ic, 20)}</span>
         <div><p class="h1" style="font-size:20px">${m.name}</p><div class="kbd">مستوى ${fmt(lv)} من ٥ · ${fmt(list.length)} درس</div></div>
       </div>
-      <button class="spk" data-go="skills">${ico('chev', 18)}</button>
+      <button class="spk" aria-label="رجوع" data-go="skills">${ico('chev', 18)}</button>
     </div>
     <p class="sub">${m.what}</p>
     ${k === 'read' ? `<button class="btn full" style="margin-top:10px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
@@ -2991,7 +3002,7 @@ function gGuidePart(p, i) {
     ${(p.body || []).map((l) => `<p class="gp">${l}</p>`).join('')}
     ${gGuideTable(p.table)}
     ${(p.ex || []).map((x) => `<div class="gex">
-      <div class="e"><span>${x.en}</span><button class="spk" data-say="${x.en.replace(/"/g, '&quot;')}" style="width:30px;height:30px">${ico('vol', 14)}</button></div>
+      <div class="e"><span>${x.en}</span><button class="spk" aria-label="اسمع المثال" data-say="${x.en.replace(/"/g, '&quot;')}" style="width:30px;height:30px">${ico('vol', 14)}</button></div>
       <div class="a">${x.ar}</div>
       ${x.why ? `<span class="w">${x.why}</span>` : ''}
     </div>`).join('')}
@@ -3008,7 +3019,7 @@ function gGuidePages(G) {
 
 function gGuideStepHead(k, id, i, total) {
   return `<div class="gstepbar">
-    <button class="backbtn" data-gstep="prev" ${i === 0 ? 'disabled' : ''}>${ico('chev', 15)}</button>
+    <button class="backbtn" aria-label="الخطوة السابقة" data-gstep="prev" ${i === 0 ? 'disabled' : ''}>${ico('chev', 15)}</button>
     <div class="gsteps"><i style="width:${Math.round(((i + 1) / total) * 100)}%"></i></div>
     <span class="kbd" style="min-width:56px;text-align:left">${fmt(i + 1)} من ${fmt(total)}</span>
   </div>`;
@@ -3050,7 +3061,7 @@ function screenGuideLesson(k, id, info) {
         <div class="gph"><span class="gnum" style="background:var(--tint-amber);color:var(--on-amber)">↔</span><b>${G.contrast.title}</b></div>
         <p class="gp">${G.contrast.text}</p>
         ${G.contrast.ex.map((x) => `<div class="gex">
-          <div class="e"><span>${x.en}</span><button class="spk" data-say="${x.en.replace(/"/g, '&quot;')}" style="width:30px;height:30px">${ico('vol', 14)}</button></div>
+          <div class="e"><span>${x.en}</span><button class="spk" aria-label="اسمع المثال" data-say="${x.en.replace(/"/g, '&quot;')}" style="width:30px;height:30px">${ico('vol', 14)}</button></div>
           <div class="a">${x.ar}</div>
         </div>`).join('')}
       </div>` : ''}
@@ -5779,7 +5790,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.19';
+const APP_VER = '5.20';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
