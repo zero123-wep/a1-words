@@ -751,7 +751,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 4.4</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.0</p>
   </div>`;
 }
 
@@ -1554,6 +1554,12 @@ function pickRotate(arr, n, seed) {
   for (let k = 0; k < Math.min(n, arr.length); k++) out.push(arr[(start + k) % arr.length]);
   return out;
 }
+function varyItem(it) {
+  if (!it || !it.opts || it.opts.length < 2) return it;
+  const correct = it.opts[it.a];
+  const o = shuffleIn(it.opts.slice());
+  return { ...it, opts: o, a: o.indexOf(correct) };
+}
 function buildDaily() {
   const u = nextUnit(), c = contentOf(u), seed = daySeed();
   const cap = sessionCap(), n = skillCap();
@@ -1563,7 +1569,7 @@ function buildDaily() {
   const steps = [];
   words.forEach((w) => steps.push({ kind: 'word', sec: 'word', w }));
   if (c) {
-    pickRotate(c.grammar.items, n, seed).forEach((x) => steps.push({ kind: 'mcq', sec: 'grammar', ...x }));
+    pickRotate(c.grammar.items, n, seed).forEach((x) => steps.push(varyItem({ kind: 'mcq', sec: 'grammar', ...x })));
     pickRotate(c.listen.items, n, seed + 1).forEach((x) => steps.push({ kind: 'listen', sec: 'listen', ...x }));
     if (c.read) pickRotate(c.read.items, Math.min(2, n), seed + 2).forEach((x) => steps.push({ kind: 'read', sec: 'read', passage: c.read, ...x }));
     pickRotate(c.write.items, Math.min(2, n), seed + 3).forEach((x) => steps.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
@@ -1592,7 +1598,7 @@ function buildTest(u) {
   shuffleIn(words).slice(0, 8).forEach((w) => { const it = vocabItem(w, words, 'en2ar'); if (it) items.push(it); });
   shuffleIn(words).slice(0, 4).forEach((w) => { const it = vocabItem(w, words, 'ar2en'); if (it) items.push(it); });
   if (c) {
-    if (c.grammar) shuffleIn(c.grammar.items).slice(0, 4).forEach((x) => items.push({ ...x, kind: 'mcq', sec: 'grammar' }));
+    if (c.grammar) shuffleIn(c.grammar.items).slice(0, 4).forEach((x) => items.push(varyItem({ ...x, kind: 'mcq', sec: 'grammar' })));
     if (c.listen) shuffleIn(c.listen.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'listen', sec: 'listen' }));
     if (c.read) shuffleIn(c.read.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
   }
@@ -1609,7 +1615,7 @@ function runTop() {
   const r = RUN, cur = r.steps[r.i] ? r.steps[r.i].sec : null;
   const skills = SKILLS.filter(([k]) => r.steps.some((s) => s.sec === k));
   return `<div class="between"><button class="spk" data-quit>${ico('x', 17)}</button>
-      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : 'جلسة النهاردة'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
+      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : 'جلسة النهاردة'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
     <div class="qbar" style="margin-top:10px"><i style="width:${(r.i / r.steps.length) * 100}%"></i></div>
     <div class="secs">${skills.map(([k, nm, ic]) => `<span class="sec ${k === cur ? 'cur' : ''} ${r.steps.slice(0, r.i).some((s) => s.sec === k) ? 'past' : ''}">${ico(ic, 12)}${nm}</span>`).join('')}</div>`;
 }
@@ -1747,12 +1753,12 @@ function runResult() {
   return `<div class="screen">
     <div class="card" style="padding:26px;text-align:center;margin-top:10px">
       <div class="score ${r.kind === 'test' ? (r.pct >= 80 ? 'ok' : 'bad') : 'ok'}"><b>${fmt(r.kind === 'test' ? r.pct : pct)}٪</b></div>
-      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠٪ في ' + SKMETA[r.sk].name)) : 'خلصت جلسة النهاردة'}</p>
+      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : r.kind === 'lesson' ? 'خلصت درس ' + (gLesson(r.lesson) ? gLesson(r.lesson).title : '') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠٪ في ' + SKMETA[r.sk].name)) : 'خلصت جلسة النهاردة'}</p>
       <p class="sub">${fmt(r.ok)} صح من ${fmt(total)}${r.kind === 'test' && r.pct < 80 ? ' · جرّب تاني من غير عقاب' : ''}</p>
       <div class="skills" style="justify-content:center;margin-top:12px">${skills.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 13)}${nm}</span>`).join('')}</div>
-      ${r.kind === 'drill' ? '' : `<button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>`}
+      ${r.kind === 'drill' || r.kind === 'lesson' ? '' : `<button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>`}
       ${r.kind === 'daily' && unitReady(r.u) && !unitPassed(r.u.id) ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">اختبار الوحدة</button>` : ''}
-      ${r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : `<button class="btn full" style="margin-top:8px" data-newdaily>جلسة تانية</button>`}
+      ${r.kind === 'lesson' ? `<button class="btn full" style="margin-top:8px" data-startlesson="${r.lesson}">تمرين تاني بنفس الدرس</button><button class="btn full" style="margin-top:8px" data-go="grammar">كل الدروس</button>` : r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : `<button class="btn full" style="margin-top:8px" data-newdaily>جلسة تانية</button>`}
     </div>
   </div>`;
 }
@@ -1783,6 +1789,8 @@ function finishRun() {
   if (r.kind === 'test') {
     st.test = Math.max(st.test || 0, pct);
     if (pct >= 80) st.passed = true;
+  } else if (r.kind === 'lesson') {
+    const gs = gStat(r.lesson); gs.n += total; gs.ok += r.ok; gs.best = Math.max(gs.best || 0, pct); gs.done = (gs.done || 0) + 1;
   } else if (r.kind === 'drill') {
     r.levelResult = finishLevelDrill(r, pct);
   } else {
@@ -1826,14 +1834,13 @@ function skillCard(k) {
         <div><b style="font-size:14px">${m.name}</b>
           <div class="kbd" style="margin-top:2px">${s.n ? `${fmt(s.n)} تمرين · دقة ${fmt(skAcc(k))}٪` : 'لسه مااتمرنتش'}</div></div>
       </div>
-      <span class="chip" style="font-size:11.5px">مستوى ${fmt(lv)} من ${fmt(5)}</span>
+      <span class="chip" style="font-size:11.5px">${k === 'grammar' ? `${fmt(GRAMMAR_LESSONS.length)} درس` : `مستوى ${fmt(lv)} من ${fmt(5)}`}</span>
     </div>
     <div class="stack" style="margin-top:10px;height:7px"><i style="width:${pct}%;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>
     <div class="between" style="margin-top:8px">
       <span class="kbd">${lv >= 5 ? 'أعلى مستوى' : `فاضل ${fmt(nd.left)} إجابة صح للمستوى ${fmt(lv + 1)}`}</span>
       <div class="row" style="gap:6px">
-        <button class="btn" style="padding:7px 12px;font-size:12px" data-skill="${k}">القسم</button>
-        <button class="btn primary" style="padding:7px 12px;font-size:12px" data-drill="${k}">5 دقايق</button>
+        ${k === 'grammar' ? `<button class="btn primary" style="padding:7px 12px;font-size:12px" data-go="grammar">الدروس</button>` : `<button class="btn" style="padding:7px 12px;font-size:12px" data-skill="${k}">القسم</button><button class="btn primary" style="padding:7px 12px;font-size:12px" data-drill="${k}">5 دقايق</button>`}
       </div>
     </div>
   </div>`;
@@ -1851,6 +1858,7 @@ function screenSkills() {
   </div>`;
 }
 function screenSkill(k) {
+  if (k === 'grammar') return screenGrammar();
   const m = SKMETA[k];
   if (!m) return screenSkills();
   const s = skStat(k), lv = skLvl(k);
@@ -1868,6 +1876,7 @@ function screenSkill(k) {
       <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:18px">${s.n ? fmt(skAcc(k)) + '٪' : '—'}</b><div class="kbd">دقة</div></div>
       <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:18px">${s.best ? fmt(s.best) + '٪' : '—'}</b><div class="kbd">أحسن جولة</div></div>
     </div>
+    ${k === 'read' ? `<button class="btn full" style="margin-top:12px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
     <button class="btn primary full" style="margin-top:12px;padding:16px" data-drill="${k}">${ico('bolt', 17)} تمرين المستوى ${fmt(lv)} · ${fmt(10)} أسئلة</button>
     <p class="kbd" style="text-align:center;margin-top:8px">تعدّي ٧٠٪ تطلع للمستوى اللي بعده. مفيش عقوبة لو ما عدّيتش — بتعيد.</p>
     <div class="card" style="padding:15px;margin-top:12px">
@@ -1964,7 +1973,7 @@ function drillItems(k, lvl) {
       ws.slice(0, 6).forEach((w) => { const it = vocabItem(w, ws, Math.random() < 0.5 ? 'en2ar' : 'ar2en'); if (it) band.push(it); });
       return;
     }
-    if (k === 'grammar' && c.grammar) c.grammar.items.forEach((x) => band.push({ ...x, kind: 'mcq', sec: 'grammar' }));
+    if (k === 'grammar' && c.grammar) c.grammar.items.forEach((x) => band.push(varyItem({ ...x, kind: 'mcq', sec: 'grammar' })));
     if (k === 'listen' && c.listen) c.listen.items.forEach((x) => band.push({ ...x, kind: 'listen', sec: 'listen' }));
     if (k === 'read' && c.read) c.read.items.forEach((x) => band.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
     if (k === 'write' && c.write) c.write.items.forEach((x) => band.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
@@ -1993,6 +2002,194 @@ function finishLevelDrill(r, pct) {
   if (passed) { s.cleared = (s.cleared || 0) + 1; }
   return { passed, up: false, lv };
 }
+/* ================= كورس القواعد الكامل (دروس مش مستويات) ================= */
+const pick1 = (a) => a[Math.floor(Math.random() * a.length)];
+function mk(q, correct, wrongs, why) {
+  const opts = shuffleIn([correct, ...wrongs]);
+  return { q, opts, a: opts.indexOf(correct), why, kind: 'mcq', sec: 'grammar' };
+}
+const GV = {
+  s3: ['he', 'she', 'it'],
+  s: ['I', 'you', 'he', 'she', 'we', 'they'],
+  reg: [['work', 'يشتغل'], ['play', 'يلعب'], ['watch', 'يتفرج'], ['study', 'يذاكر'], ['live', 'يسكن'], ['visit', 'يزور'], ['help', 'يساعد'], ['clean', 'ينضف']],
+  irr: [['go', 'went', 'gone'], ['eat', 'ate', 'eaten'], ['see', 'saw', 'seen'], ['write', 'wrote', 'written'], ['take', 'took', 'taken'], ['buy', 'bought', 'bought'], ['come', 'came', 'come'], ['make', 'made', 'made']],
+  adj: [['big', 'bigger', 'the biggest'], ['easy', 'easier', 'the easiest'], ['good', 'better', 'the best'], ['bad', 'worse', 'the worst'], ['expensive', 'more expensive', 'the most expensive'], ['happy', 'happier', 'the happiest'], ['hot', 'hotter', 'the hottest']]
+};
+function sForm(v, s) {
+  if (!GV.s3.includes(s)) return v;
+  if (/(ch|sh|s|x|o)$/.test(v)) return v + 'es';
+  if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + 'ies';
+  return v + 's';
+}
+function ing(v) { return /e$/.test(v) ? v.slice(0, -1) + 'ing' : v + 'ing'; }
+const GRAMMAR_LESSONS = [
+  { id: 'present-simple', title: 'المضارع البسيط', tag: 'روتين وحقائق',
+    explain: ['بنستخدمه للحاجات اللي بتحصل دايمًا أو الروتين: I work every day.', 'مع he/she/it بنزود s على الفعل: She works.', 'النفي: don\'t / doesn\'t + الفعل الأصلي: He doesn\'t work.', 'السؤال: Do/Does + الفاعل + الفعل: Does she work?'],
+    gen() { const s = pick1(GV.s), v = pick1(GV.reg); const c = sForm(v[0], s); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ every day. (${v[1]})`, c, [v[0], ing(v[0])], `مع ${s} الفعل بيبقى ${c}.`); } },
+  { id: 'present-continuous', title: 'المضارع المستمر', tag: 'دلوقتي',
+    explain: ['للحاجة اللي بتحصل دلوقتي: I am studying now.', 'التكوين: am/is/are + الفعل + ing.', 'مع he/she/it بنستخدم is: He is playing.', 'النفي: I am not working.'],
+    gen() { const s = pick1(GV.s), v = pick1(GV.reg); const be = s === 'I' ? 'am' : GV.s3.includes(s) ? 'is' : 'are'; return mk(`${s[0].toUpperCase() + s.slice(1)} ___ ${ing(v[0])} now. (${v[1]})`, be, [sForm(v[0], s), 'be'], `مع ${s} بنستخدم ${be}.`); } },
+  { id: 'past-simple', title: 'الماضي البسيط', tag: 'حصل وخلص',
+    explain: ['لحاجة حصلت في وقت معروف وانتهت: I visited my uncle yesterday.', 'الأفعال المنتظمة بنزود ed: work → worked.', 'الأفعال الشاذة ليها شكل تاني: go → went.', 'النفي: didn\'t + الفعل الأصلي: I didn\'t go.'],
+    gen() { const s = pick1(GV.s); const useIrr = Math.random() < 0.5; if (useIrr) { const v = pick1(GV.irr); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ to the market yesterday.`.replace('to the market', v[0] === 'go' ? 'to the market' : 'something'), v[1], [v[0], v[2]], `الماضي من ${v[0]} = ${v[1]}.`); } const v = pick1(GV.reg); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ yesterday. (${v[1]})`, v[0] + 'ed', [v[0], ing(v[0])], `الماضي المنتظم = الفعل + ed.`); } },
+  { id: 'past-continuous', title: 'الماضي المستمر', tag: 'كان بيعمل',
+    explain: ['لحاجة كانت بتحصل في وقت معين في الماضي: I was reading at 8.', 'التكوين: was/were + الفعل + ing.', 'مع he/she/it و I بنستخدم was، ومع we/they/you بنستخدم were.', 'بنستخدمه كمان مع when: I was cooking when he called.'],
+    gen() { const s = pick1(GV.s), v = pick1(GV.reg); const be = (s === 'I' || GV.s3.includes(s)) ? 'was' : 'were'; return mk(`At 8 o'clock, ${s} ___ ${ing(v[0])}. (${v[1]})`, be, [be === 'was' ? 'were' : 'was', sForm(v[0], s)], `مع ${s} بنستخدم ${be}.`); } },
+  { id: 'present-perfect', title: 'المضارع التام', tag: 'حصل وله أثر دلوقتي',
+    explain: ['لحاجة حصلت ومش مهم إمتى بالظبط: I have finished my work.', 'التكوين: have/has + التصريف التالت.', 'مع he/she/it بنستخدم has: She has eaten.', 'بنستخدمه مع ever/never/just/already/yet.'],
+    gen() { const s = pick1(GV.s), v = pick1(GV.irr); const has = GV.s3.includes(s) ? 'has' : 'have'; return mk(`${s[0].toUpperCase() + s.slice(1)} ___ ${v[2]}. (${v[1]})`, has, ['have', v[1]], `مع ${s} بنستخدم ${has} + التصريف التالت (${v[2]}).`); } },
+  { id: 'past-perfect', title: 'الماضي التام', tag: 'حصل قبل حاجة تانية',
+    explain: ['لحاجة حصلت قبل حاجة تانية في الماضي: I had eaten before he came.', 'التكوين: had + التصريف التالت.', 'had مش بتتغير مع أي فاعل.', 'بنستخدمه مع before/after/by the time.'],
+    gen() { const v = pick1(GV.irr); return mk(`She ___ ${v[2]} before he arrived. (${v[1]})`, 'had', ['has', 'have'], `الحاجة الأقدم بنقولها had + التصريف التالت.`); } },
+  { id: 'future-will', title: 'المستقبل بـ will', tag: 'قرار ووعد',
+    explain: ['للقرار اللي بيتاخد في اللحظة أو الوعد: I will help you.', 'التكوين: will + الفعل الأصلي (من غير to).', 'النفي: won\'t: He won\'t come.', 'بنستخدمه مع I think / I hope / probably.'],
+    gen() { const s = pick1(GV.s), v = pick1(GV.reg); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ ${v[0]} tomorrow. (${v[1]})`, 'will', [sForm(v[0], s), 'to'], `will + الفعل الأصلي.`); } },
+  { id: 'future-going-to', title: 'المستقبل بـ going to', tag: 'خطة متفق عليها',
+    explain: ['لخطة متفق عليها أو حاجة واضحة من الدليل: I am going to study tonight.', 'التكوين: am/is/are + going to + الفعل.', 'الفرق: will = قرار لحظي، going to = نية أو خطة.', 'النفي: I am not going to travel.'],
+    gen() { const s = pick1(GV.s), v = pick1(GV.reg); const be = s === 'I' ? 'am' : GV.s3.includes(s) ? 'is' : 'are'; return mk(`${s[0].toUpperCase() + s.slice(1)} ___ going to ${v[0]} tonight.`, be, [be === 'am' ? 'is' : 'am', 'will'], `مع ${s} بنستخدم ${be} going to.`); } },
+  { id: 'comparatives', title: 'المقارنة', tag: 'أكبر من',
+    explain: ['للمقارنة بين حاجتين: Ali is taller than Omar.', 'الصفة القصيرة + er + than، والطويلة بنقول more + الصفة.', 'الصفات الشاذة: good → better، bad → worse.', 'بنستخدم than بعد الصفة.'],
+    gen() { const a = pick1(GV.adj); return mk(`This bag is ___ than that one. (${a[0]})`, a[1], [a[0], a[2]], `${a[0]} مقارنتها ${a[1]}.`); } },
+  { id: 'superlatives', title: 'التفضيل', tag: 'الأكبر فيهم',
+    explain: ['للمقارنة بين أكتر من حاجتين: She is the best student.', 'الصفة القصيرة: the + الصفة + est، والطويلة: the most + الصفة.', 'الشاذة: good → the best، bad → the worst.', 'دايمًا بنحط the قبل التفضيل.'],
+    gen() { const a = pick1(GV.adj); return mk(`She is ___ student in the class. (${a[0]})`, a[2], [a[1], 'more ' + a[0]], `تفضيل ${a[0]} = ${a[2]}.`); } },
+  { id: 'modals', title: 'الأفعال المساعدة', tag: 'can / must / should',
+    explain: ['can = يقدر: I can swim.', 'must = لازم: You must wear a seat belt.', 'should = يفضل/نصيحة: You should rest.', 'كلهم بياخدوا الفعل الأصلي من غير to.'],
+    gen() { const v = pick1(GV.reg); const m = pick1([['can', 'يقدر'], ['must', 'لازم'], ['should', 'يفضل']]); return mk(`You ___ ${v[0]} every day. (${m[1]})`, m[0], [m[0] + ' to', sForm(v[0], 'he')], `${m[0]} + الفعل الأصلي من غير to.`); } },
+  { id: 'conditionals', title: 'الشرط', tag: 'لو … هيحصل',
+    explain: ['النوع الأول (حقيقي): If it rains, I will stay home.', 'النوع التاني (غير حقيقي): If I had money, I would buy a car.', 'النوع التالت: If I had studied, I would have passed.', 'لو الشرط في الأول، بنحط فاصلة قبله الجملة التانية.'],
+    gen() { const c = Math.random(); if (c < 0.4) return mk('If it ___ tomorrow, we will stay home.', 'rains', ['will rain', 'rained'], 'الشرط الأول: if + مضارع بسيط، والنتيجة will + فعل.'); if (c < 0.75) return mk('If I ___ money, I would buy a car.', 'had', ['have', 'will have'], 'الشرط التاني: if + ماضي بسيط، والنتيجة would + فعل.'); return mk('If she ___ harder, she would have passed.', 'had studied', ['studied', 'studies'], 'الشرط التالت: if + had + التصريف التالت.'); } },
+  { id: 'passive', title: 'المبني للمجهول', tag: 'الحاجة اتعملت',
+    explain: ['لما الفاعل مش مهم أو مش معروف: The window was broken.', 'التكوين: be (في نفس الزمن) + التصريف التالت.', 'مضارع: English is spoken here.', 'ماضي: The house was built in 1990.'],
+    gen() { const c = Math.random(); if (c < 0.5) return mk('English ___ all over the world.', 'is spoken', ['speaks', 'is speaking'], 'مضارع مجهول = is/are + التصريف التالت.'); return mk('The school ___ in 1990.', 'was built', ['built', 'is building'], 'ماضي مجهول = was/were + التصريف التالت.'); } },
+  { id: 'reported-speech', title: 'الكلام المنقول', tag: 'هو قال إن',
+    explain: ['لما ننقل كلام حد: He said (that) he was tired.', 'بنرجّع الزمن خطوة للورى: am → was، will → would.', 'said بدون مفعول، told + المفعول: He told me he was tired.', 'الضمائر بتتغير: I → he/she.'],
+    gen() { return mk('"I am tired," he said. → He said he ___ tired.', 'was', ['is', 'were'], 'في الكلام المنقول الماضي بيرجع: am → was.'); } },
+  { id: 'questions', title: 'تكوين السؤال', tag: 'do / does / did',
+    explain: ['السؤال في المضارع: Do/Does + الفاعل + الفعل؟', 'في الماضي: Did + الفاعل + الفعل؟', 'بعد did الفعل بيرجع لأصله: Did you go?', 'مع am/is/are بنقدّمهم: Are you ready?'],
+    gen() { const c = Math.random(); if (c < 0.5) return mk('___ you like coffee?', 'Do', ['Does', 'Are'], 'مع you بنستخدم Do.'); return mk('___ she live in Cairo?', 'Does', ['Do', 'Is'], 'مع she بنستخدم Does.'); } },
+  { id: 'articles', title: 'a / an / the', tag: 'أدوات التعريف',
+    explain: ['a قبل الصوت الساكن: a book.', 'an قبل الصوت المتحرك: an apple، an hour (الـ h صامتة).', 'the لما الحاجة معروفة أو وحيدة: the sun.', 'بنستخدم the مع الأماكن المعروفة: the Nile.'],
+    gen() { const c = Math.random(); if (c < 0.5) return mk('I need ___ umbrella.', 'an', ['a', 'the'], 'umbrella بتبدأ بحركة → an.'); return mk('She is ___ engineer.', 'an', ['a', 'the'], 'engineer بتبدأ بحركة → an.'); } },
+  { id: 'prepositions-time', title: 'حروف الجر للوقت', tag: 'in / on / at',
+    explain: ['at + الساعة: at 7 o\'clock.', 'on + اليوم والتاريخ: on Monday.', 'in + الشهر والسنة والفصل: in July.', 'in the morning / on Friday morning / at night.'],
+    gen() { const c = Math.random(); if (c < 0.34) return mk('The class starts ___ nine o\'clock.', 'at', ['on', 'in'], 'الساعة بناخدها at.'); if (c < 0.67) return mk('We meet ___ Friday.', 'on', ['in', 'at'], 'الأيام بناخدها on.'); return mk('My birthday is ___ August.', 'in', ['on', 'at'], 'الشهور بناخدها in.'); } },
+  { id: 'countable', title: 'المعدود وغير المعدود', tag: 'much / many',
+    explain: ['المعدود: how many + جمع: how many books.', 'غير المعدود: how much: how much water.', 'some في المثبت، any في النفي والسؤال.', 'a lot of بتشتغل مع الاتنين.'],
+    gen() { const c = Math.random(); if (c < 0.5) return mk('How ___ money do you have?', 'much', ['many', 'long'], 'money غير معدود → how much.'); return mk('How ___ books did you buy?', 'many', ['much', 'long'], 'books معدود → how many.'); } },
+  { id: 'frequency', title: 'ظروف التكرار', tag: 'always / usually / never',
+    explain: ['always = دايمًا، usually = عادةً، often = كتير، sometimes = ساعات، never = أبدًا.', 'المكان: قبل الفعل العادي: I always get up early.', 'مع الفعل be: بعد be: She is always late.', 'never بتحل محل not.'],
+    gen() { const s = pick1(GV.s); const adv = pick1(['always', 'usually', 'often', 'sometimes', 'never']); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ get up early.`, adv, ['is ' + adv, adv + ' to'], 'ظرف التكرار بييجي قبل الفعل العادي.'); } },
+  { id: 'relative', title: 'جمل الوصل', tag: 'who / which / where',
+    explain: ['who للناس: the man who lives next door.', 'which للأشياء: the book which I bought.', 'where للأماكن: the house where I was born.', 'ممكن نسيبها أو نحط that.'],
+    gen() { const c = Math.random(); if (c < 0.34) return mk('The man ___ lives next door is a doctor.', 'who', ['which', 'where'], 'who للناس.'); if (c < 0.67) return mk('The book ___ I bought is very good.', 'which', ['who', 'where'], 'which للأشياء.'); return mk('This is the house ___ I was born.', 'where', ['who', 'which'], 'where للأماكن.'); } },
+  { id: 'adverbs', title: 'الصفة والظرف', tag: 'quick / quickly',
+    explain: ['الصفة بتوصف اسم: a quick answer.', 'الظرف بيوصف فعل: He answered quickly.', 'التكوين: صفة + ly: quick → quickly.', 'شواذ: good → well، fast → fast.'],
+    gen() { return mk('She speaks English very ___.', 'well', ['good', 'goodly'], 'بنوصف الفعل speak بظرف: well.'); } }
+];
+function gStat(id) { if (!S.g) S.g = {}; if (!S.g[id]) S.g[id] = { n: 0, ok: 0, best: 0, done: 0 }; return S.g[id]; }
+function gLesson(id) { return GRAMMAR_LESSONS.find((l) => l.id === id); }
+function buildLessonRun(id, count) {
+  const L = gLesson(id); if (!L) return null;
+  const steps = [];
+  for (let i = 0; i < (count || 8); i++) { const it = L.gen(); it.lesson = id; steps.push(it); }
+  return { kind: 'lesson', sk: 'grammar', lesson: id, u: nextUnit(), steps, i: 0, ok: 0, picked: null, built: [], done: false };
+}
+function startLesson(id) { const r = buildLessonRun(id); if (!r) return; RUN = r; go('lessonrun', { id }); }
+function screenGrammar() {
+  const done = GRAMMAR_LESSONS.filter((l) => gStat(l.id).done > 0).length;
+  const total = GRAMMAR_LESSONS.length;
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:6px">
+      <div><p class="h1">القواعد كاملة</p><p class="sub">${fmt(total)} درس من الأساسيات لحد الشرط والمبني للمجهول</p></div>
+      <button class="spk" data-go="skills">${ico('chev', 18)}</button>
+    </div>
+    <div class="card" style="padding:14px;margin-top:10px">
+      <div class="between"><b style="font-size:13px">تقدمك في الكورس</b><span class="kbd">${fmt(done)} من ${fmt(total)} درس</span></div>
+      <div class="stack" style="margin-top:9px;height:9px"><i style="width:${Math.round((done / total) * 100)}%;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>
+    </div>
+    ${GRAMMAR_LESSONS.map((l, i) => {
+      const s = gStat(l.id);
+      return `<button class="card" style="padding:13px;margin-top:9px;width:100%;text-align:right" data-lesson="${l.id}">
+        <div class="between">
+          <div><b style="font-size:14px">${fmt(i + 1)} · ${l.title}</b>
+            <div class="kbd" style="margin-top:3px">${l.tag}${s.n ? ` · ${fmt(s.n)} تمرين · دقة ${fmt(Math.round((s.ok / s.n) * 100))}٪` : ''}</div></div>
+          <span class="kbd">${s.done > 0 ? '✓ اتدرس' : 'لسه'}</span>
+        </div>
+      </button>`;
+    }).join('')}
+  </div>`;
+}
+function screenLesson(id) {
+  const L = gLesson(id); if (!L) return screenGrammar();
+  const s = gStat(id);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:6px">
+      <div><p class="h1" style="font-size:21px">${L.title}</p><div class="kbd">${L.tag}</div></div>
+      <button class="spk" data-go="grammar">${ico('chev', 18)}</button>
+    </div>
+    <div class="card" style="padding:15px;margin-top:12px">
+      <b style="font-size:13px">الشرح</b>
+      ${L.explain.map((line) => `<p class="sub" style="margin-top:8px;line-height:1.9" dir="auto">${line}</p>`).join('')}
+    </div>
+    <button class="btn primary full" style="margin-top:12px;padding:16px" data-startlesson="${id}">${ico('bolt', 17)} ابدأ التمارين · ٨ أسئلة</button>
+    ${s.n ? `<p class="kbd" style="text-align:center;margin-top:8px">تمرنت ${fmt(s.n)} مرة · أحسن نتيجة ${fmt(s.best)}٪</p>` : ''}
+    <p class="kbd" style="text-align:center;margin-top:12px">الأسئلة بتتغير كل مرة — نفس الدرس بأسئلة جديدة واختيارات بترتيب مختلف.</p>
+  </div>`;
+}
+
+/* ================= اختبار سرعة القراءة ================= */
+const SPEED_TARGET = 100; // كلمة في الدقيقة — معدل مريح لمستوى A1
+function speedTexts() {
+  const out = [];
+  UNITS.forEach((u) => { const c = contentOf(u); if (c && c.read && c.read.text) out.push({ id: u.id, title: c.read.title || u.title, text: c.read.text }); });
+  return out;
+}
+function screenSpeed() {
+  const hist = (S.speed || []).slice(-10).reverse();
+  const best = (S.speed || []).reduce((a, b) => Math.max(a, b.wpm), 0);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:6px">
+      <div><p class="h1">سرعة القراءة</p><p class="sub">اقرا النص بالطريقة العادية، ومتقفش عند كلمة مش فاهمها</p></div>
+      <button class="spk" data-go="skill" data-k="read">${ico('chev', 18)}</button>
+    </div>
+    <div class="card" style="padding:16px;margin-top:12px;text-align:center">
+      <b style="font-size:15px">${SPEEDT ? 'الوقت شغال…' : 'جاهز؟'}</b>
+      <p class="sub" style="margin-top:6px">اضغط «ابدأ» واقرا، ولما تخلص اضغط «خلصت».</p>
+      <div class="row" style="gap:8px;margin-top:12px;justify-content:center">
+        ${SPEEDT ? `<button class="btn primary" data-speedstop>خلصت ✓</button>` : `<button class="btn primary" data-speedstart>ابدأ</button>`}
+      </div>
+    </div>
+    ${SPEEDT ? `<div class="card" style="padding:16px;margin-top:12px"><p class="ptext" style="line-height:2">${SPEEDT.text}</p></div>` : ''}
+    ${best ? `<div class="card" style="padding:14px;margin-top:12px"><div class="between"><b style="font-size:13px">أحسن قياس</b><span class="kbd">${fmt(best)} كلمة/دقيقة</span></div>
+      <p class="sub" style="margin-top:6px">المعدل المريح لمستوى A1 حوالي ${fmt(SPEED_TARGET)} كلمة في الدقيقة.</p></div>` : ''}
+    ${hist.length ? `<div class="card" style="padding:14px;margin-top:12px"><b style="font-size:13px">قياساتك</b>
+      ${hist.map((h) => `<div class="between" style="margin-top:8px"><span class="kbd">${h.date}</span><span style="font-size:12.5px">${fmt(h.wpm)} كلمة/دقيقة · ${fmt(h.words)} كلمة في ${fmt(Math.round(h.secs))} ثانية</span></div>`).join('')}
+    </div>` : ''}
+  </div>`;
+}
+let SPEEDT = null, SPEEDSTART = 0;
+function startSpeed() {
+  const list = speedTexts(); if (!list.length) return;
+  const t = pick1(list);
+  SPEEDT = { ...t, words: (t.text.trim().split(/\s+/).length) };
+  SPEEDSTART = Date.now();
+  go('speed');
+}
+function stopSpeed() {
+  if (!SPEEDT) return;
+  const secs = Math.max(1, (Date.now() - SPEEDSTART) / 1000);
+  const wpm = Math.round((SPEEDT.words / secs) * 60);
+  if (!S.speed) S.speed = [];
+  S.speed.push({ date: new Date().toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' }), wpm, words: SPEEDT.words, secs, id: SPEEDT.id });
+  if (S.speed.length > 60) S.speed = S.speed.slice(-60);
+  save();
+  const diff = wpm - SPEED_TARGET;
+  const msg = diff >= 0 ? `أسرع من المعدل بـ ${fmt(diff)} كلمة` : `أقل من المعدل بـ ${fmt(-diff)} كلمة — عادي، السرعة بتيجي بالتدريب`;
+  toast(`${fmt(wpm)} كلمة/دقيقة · ${msg}`);
+  SPEEDT = null;
+  go('speed');
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -2002,6 +2199,10 @@ function hashOf(r) {
   if (r.name === 'skills') return '#/skills';
   if (r.name === 'skill') return '#/skill/' + r.k;
   if (r.name === 'drill') return '#/drill/' + r.k;
+  if (r.name === 'grammar') return '#/grammar';
+  if (r.name === 'lesson') return '#/lesson/' + r.id;
+  if (r.name === 'lessonrun') return '#/lessonrun/' + r.id;
+  if (r.name === 'speed') return '#/speed';
   return '#/' + r.name;
 }
 function parseHash() {
@@ -2013,7 +2214,9 @@ function parseHash() {
   if (h.startsWith('test/')) return { name: 'test', n: +h.slice(5) || 1 };
   if (h.startsWith('skill/')) return { name: 'skill', k: h.slice(6) };
   if (h.startsWith('drill/')) return { name: 'drill', k: h.slice(6) };
-  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'daily', 'map', 'skills'];
+  if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
+  if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
+  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'daily', 'map', 'skills', 'grammar', 'speed'];
   return known.includes(h) ? { name: h } : { name: 'home' };
 }
 let lastRouteKey = null;
@@ -2032,6 +2235,10 @@ function render() {
   else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenSkills();
   else if (route.name === 'skill') html = screenSkill(route.k);
+  else if (route.name === 'grammar') html = screenGrammar();
+  else if (route.name === 'lesson') html = screenLesson(route.id);
+  else if (route.name === 'lessonrun') { if (!RUN || RUN.kind !== 'lesson' || RUN.lesson !== route.id) RUN = buildLessonRun(route.id); html = RUN ? screenRun() : screenLesson(route.id); }
+  else if (route.name === 'speed') html = screenSpeed();
   else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = startLevelDrill(route.k, route.lvl); html = RUN ? screenRun() : screenSkill(route.k); }
   else if (route.name === 'session') html = screenSession();
   else if (route.name === 'words') html = route.topic ? screenTopic(route.topic) : screenWords();
@@ -2157,12 +2364,16 @@ function bind() {
   const bs = $('#bookStart'); if (bs) bs.addEventListener('click', () => startBookSession());
 
   /* ---------- الوحدات والجلسة اليومية ---------- */
-  if (route.name === 'daily' || route.name === 'test' || route.name === 'drill') {
+  if (route.name === 'daily' || route.name === 'test' || route.name === 'drill' || route.name === 'lessonrun') {
     app.querySelectorAll('[data-unit]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); go('unit', { n: +b.dataset.unit }); }));
     app.querySelectorAll('[data-test]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); startTest(+b.dataset.test); }));
     const nd = app.querySelector('[data-newdaily]');
     if (nd) nd.addEventListener('click', () => { RUN = buildDaily(); render(); });
     app.querySelectorAll('[data-skill]').forEach((b) => b.addEventListener('click', () => go('skill', { k: b.dataset.skill })));
+    app.querySelectorAll('[data-lesson]').forEach((b) => b.addEventListener('click', () => go('lesson', { id: b.dataset.lesson })));
+    app.querySelectorAll('[data-startlesson]').forEach((b) => b.addEventListener('click', () => startLesson(b.dataset.startlesson)));
+    const ss = app.querySelector('[data-speedstart]'); if (ss) ss.addEventListener('click', startSpeed);
+    const sp = app.querySelector('[data-speedstop]'); if (sp) sp.addEventListener('click', stopSpeed);
     app.querySelectorAll('[data-drill]').forEach((b) => b.addEventListener('click', () => startDrill(b.dataset.drill)));
     const quit = app.querySelector('[data-quit]');
     if (quit) quit.addEventListener('click', () => { RUN = null; go('home'); });
