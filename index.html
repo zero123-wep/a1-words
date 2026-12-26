@@ -808,6 +808,7 @@ document.addEventListener('click', (e) => {
   if ((b = e.target.closest('[data-sklesson]'))) { const p = b.dataset.sklesson.split(':'); go('skilllesson', { k: p[0], id: p[1] }); return; }
   if ((b = e.target.closest('[data-explain]'))) { const p = b.dataset.explain.split(':'); go('explain', { k: p[0], id: p[1] }); return; }
   if ((b = e.target.closest('[data-testme]'))) { const p = b.dataset.testme.split(':'); startSkillTest(p[0], p[1]); return; }
+  if ((b = e.target.closest('#resumeBtn'))) { runGo(RUN); return; }
   if ((b = e.target.closest('[data-gstep]'))) {
     const d = b.dataset.gstep;
     if (d === 'next') { GSTEP.i++; }
@@ -839,6 +840,36 @@ document.addEventListener('click', (e) => {
     return;
   }
 });
+
+/* ---------- كارت الاستكمال على الرئيسية ---------- */
+function runLabel(r) {
+  if (!r) return '';
+  if (r.kind === 'daily') return 'جلسة النهاردة';
+  if (r.kind === 'test') return 'اختبار وحدة ' + fmt(r.u ? r.u.n : 1);
+  if (r.kind === 'lesson') { const L = gLesson(r.lesson); return L ? 'اختبار: ' + L.title : 'اختبار قواعد'; }
+  if (r.kind === 'drill') { const m = SKMETA[r.sk]; return m ? 'تمرين ' + m.name : 'تمرين مهارة'; }
+  return 'اختبار';
+}
+function runGo(r) {
+  if (!r) return;
+  if (r.kind === 'daily') return go('daily');
+  if (r.kind === 'test') return go('test', { n: r.u ? r.u.n : 1 });
+  if (r.kind === 'lesson') return go('lessonrun', { id: r.lesson });
+  if (r.kind === 'drill') return go('drill', { k: r.sk });
+  return go('home');
+}
+function runResumeCard() {
+  if (!RUN || RUN.done || !RUN.steps || !RUN.steps.length) return '';
+  const at = Math.min(RUN.i + 1, RUN.steps.length);
+  return `<button id="resumeBtn" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:14px 16px;border-radius:22px;border:1px solid var(--tint-violet-line);background:var(--tint-violet);color:var(--on-violet);font-family:inherit;cursor:pointer;text-align:right">
+    <span class="row" style="gap:10px;align-items:center">
+      <span style="display:inline-flex;width:34px;height:34px;border-radius:12px;align-items:center;justify-content:center;background:var(--surface2);border:1px solid var(--tint-violet-line)">${ico('play', 15)}</span>
+      <span><b style="font-size:13.5px;display:block">كمّل ${runLabel(RUN)}</b>
+      <span style="font-size:11px;font-weight:700;opacity:.85">واقف عند ${fmt(at)} من ${fmt(RUN.steps.length)}</span></span>
+    </span>
+    <span style="display:inline-flex;opacity:.75">${ico('chev', 16)}</span>
+  </button>`;
+}
 
 /* ---------- home ---------- */
 function screenHome() {
@@ -894,6 +925,7 @@ function screenHome() {
       </div>
     </div>
 
+    ${runResumeCard()}
     ${S.lastDailyDone === todayKey()
       ? `<button class="btn full" data-go="daily" style="margin-top:14px;padding:19px;font-size:17px;background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">
           ${ico('check',17)} خلصت جلسة النهاردة — تقدر تعمل جلسة زيادة
@@ -943,7 +975,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.23</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.24</p>
   </div>`;
 }
 
@@ -5779,18 +5811,12 @@ const _render = render;
 render = function () { _render.apply(this, arguments); try { saveRun(); } catch (e) {} };
 RUN = loadRun();
 route = parseHash();
-if (RUN && (!location.hash || location.hash === '#/' || location.hash === '#/home')) {
-  route = { name: runRouteName(RUN) };
-  if (RUN.kind === 'test') route.n = RUN.u ? RUN.u.n : 1;
-  if (RUN.kind === 'drill') route.k = RUN.sk;
-  if (RUN.kind === 'lesson') route.id = RUN.lesson;
-}
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.23';
+const APP_VER = '5.24';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
