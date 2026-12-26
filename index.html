@@ -1107,22 +1107,12 @@ function screenHome() {
       </button>`;
     })()}
 
-    <button class="hbook" style="background:var(--tint-amber);border-color:var(--tint-amber-line);color:var(--on-amber)" data-go="listenlab">
-      ${ico('vol', 16)} <b>الاستماع · إملاء ومحادثات</b>
-      <span style="opacity:.7">${ico('chev', 15)}</span>
-    </button>
-
-    <button class="hbook" style="background:var(--tint-mint);border-color:var(--tint-mint-line);color:var(--on-mint)" data-go="writelab">
-      ${ico('brain', 16)} <b>الكتابة · اكتب والمنصة تصحح</b>
-      <span style="opacity:.7">${ico('chev', 15)}</span>
-    </button>
-
     ${bookCount() ? `<button class="hbook" data-go="book">
       ${ico('book', 16)} <b>${fmt(bookCount())} كلمة في دفتر الأخطاء</b>
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.43</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.45</p>
   </div>`;
 }
 
@@ -2749,6 +2739,17 @@ function screenSkillLessons(k) {
     </div>
     <p class="sub">${m.what}</p>
     ${k === 'read' ? `<button class="btn full" style="margin-top:10px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
+    ${k === 'listen' ? `<button class="btn full" style="margin-top:10px" data-go="listenlab">${ico('vol', 16)} الإملاء والمحادثات المسموعة</button>` : ''}
+    ${k === 'write' ? `<button class="btn full" style="margin-top:10px" data-go="writelab">${ico('check', 16)} مهام الكتابة — اكتب والمنصة تصحح</button>` : ''}
+    ${(typeof TECH !== 'undefined' && TECH[k] && TECH[k].length) ? `<div style="margin-top:16px">
+      <div class="between"><b style="font-size:13.5px">تقنيات ${m.name}</b><span class="kbd">${fmt(techCount(k))} من ${fmt(TECH[k].length)}</span></div>
+      <p class="kbd" style="margin-top:3px;font-size:11.5px">تركات بتخليك أشطر في المهارة، وكل تقنية ليها تدريب عليها.</p>
+      <div style="margin-top:9px">${TECH[k].map((t) => `<button class="card" data-tech="${k}:${t.id}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:12px 14px;margin-bottom:8px;font-family:inherit;color:var(--ink)">
+        <span class="wico">${techDone(k, t.id) ? ico('check', 16) : ico('bolt', 16)}</span>
+        <span style="flex:1"><b style="font-size:13.5px;display:block">${t.t}</b><span class="kbd" style="font-size:11.5px">${techDone(k, t.id) ? 'خلصتها' : 'تقنية + تدريب'}</span></span>
+        ${ico('chev', 14, 'transform:rotate(180deg)')}
+      </button>`).join('')}</div>
+    </div>` : ''}
     <div class="lgrid">${list.map((l, i) => `<button class="lcard" data-sklesson="${k}:${l.id}">
       <span class="lico">${l.done ? ico('check', 18) : fmt(i + 1)}</span>
       <span class="ltx"><b>${l.title}</b><i>${l.tag}</i></span>
@@ -6584,6 +6585,142 @@ function wCheck() {
   render();
 }
 function wAgain() { WRITE = { n: WRITE.n, texts: ['', '', ''], res: null, score: 0 }; render(); }
+/* ================= تقنيات المهارة: دروس تركات + تدريب مخصوص لكل تركة ================= */
+
+const TECH = {
+  listen: [
+    { id: 'idea', t: 'متترجمش كلمة بكلمة', ar: 'ركّز على الفكرة العامة. لو مسكت كلمة واحدة مش مهمة، سيبها وكمّل. اللي بيفهم المقصود بيسجّل، واللي بيترجم كل كلمة بيتوه.',
+      ex: 'A: What would you like?  B: A cup of tea, please.', say: 'I would like a cup of tea, please.',
+      q: 'طلب إيه؟', keys: ['tea', 'شاي'], model: 'He ordered tea.' },
+    { id: 'twice', t: 'مرة للفكرة ومرة للتفاصيل', ar: 'أول سماع: إيه الموضوع؟ تاني سماع: الأسماء والأرقام. متحاولش تمسك كل حاجة من أول مرة.',
+      ex: 'The train leaves at nine tomorrow morning.', say: 'The train leaves at nine tomorrow morning.',
+      q: 'القطر بيمشي الساعة كام؟', keys: ['nine', '9', '٩', 'تسعة'], model: 'At nine.' },
+    { id: 'keys', t: 'امسك الكلمات المفتاحية', ar: 'في كل جملة اسم ورقم وفعل. لو مسكت التلاتة دول، فهمت ٨٠٪ من الجملة من غير ما تعرف باقي الكلمات.',
+      ex: 'My sister is twenty years old and she works in a bank.', say: 'My sister is twenty years old and she works in a bank.',
+      q: 'عندها كام سنة؟', keys: ['twenty', '20', '٢٠', 'عشرين'], model: 'Twenty.' },
+    { id: 'predict', t: 'توقّع اللي جاي', ar: 'قبل ما تسمع، فكّر: لو ده موقف مطعم، الإجابة غالبًا أكل أو شرب. التوقع بيخلي ودنك تدور على كلمة معروفة بدل ما تتوه.',
+      ex: 'Waiter: Good morning! What would you like?', say: '',
+      q: 'الزبون هيرد بإيه؟ اكتب أي حاجة معقولة يطلبها.', keys: ['tea', 'coffee', 'water', 'juice', 'شاي', 'قهوة', 'مياه', 'عصير'], model: 'A cup of tea, please.' },
+    { id: 'sounds', t: 'أصوات بتلخبطنا', ar: 'أربع حاجات بتلخبط ودن المصري: الزوج الأول من الأصوات الشديدة والخفيفة، والزوج التاني، وصوت الثاء، وآخر الفعل الماضي. درّب ودنك عليهم لوحدهم.', chips: ['p / b', 'v / f', 'th', '-ed'],
+      ex: 'I have a very big bag.', say: 'I have a very big bag.',
+      q: 'اكتب الجملة اللي سمعتها.', keys: [], model: 'I have a very big bag.', dict: true },
+    { id: 'connected', t: 'الكلام المتصل', ar: 'الإنجليزي بيتكلم متوصل، فكلمتين بيبقوا كلمة واحدة في النطق. اسمع الجملة كوحدة مش كلمات.', chips: ['did you → didja', 'going to → gonna', 'want to → wanna'],
+      ex: 'Did you eat breakfast? / I am going to study.', say: 'Did you eat breakfast this morning?',
+      q: 'اكتب الجملة اللي سمعتها.', keys: [], model: 'Did you eat breakfast this morning?', dict: true }
+  ],
+  read: [
+    { id: 'skim', t: 'اقرا العنوان وأول جملة', ar: 'العنوان وأول جملة في كل فقرة بيقولوا الموضوع. اقراهم الأول في ٥ ثواني، وبعدين اقرا الباقي وأنت عارف رايح فين.',
+      ex: 'My Day\nI wake up at seven every morning. I eat bread and cheese, then I go to school by bus.',
+      q: 'النص بيتكلم عن إيه؟', keys: ['day', 'morning', 'يوم', 'الصبح'], model: 'About his day.' },
+    { id: 'guess', t: 'متقفش عند كل كلمة', ar: 'لو كلمة غريبة، كمّل الجملة وخمّن معناها من اللي حواليها. مش محتاج تفهم كل كلمة عشان تفهم الجملة.',
+      ex: 'I was very thirsty, so I drank a lot of water.', q: 'إيه الكلمة اللي معناها «عطشان»؟ اكتبها بالإنجليزي.',
+      keys: ['thirsty', 'عطشان', 'عطش'], model: 'Thirsty means you need water.' },
+    { id: 'scan', t: 'امسح بعينك بدل ما تقرا', ar: 'لو بتدور على رقم أو اسم، متقراش الجملة. عينك تمسح السطور لحد ما تلاقي الشكل المطلوب (رقم، حرف كابيتال).',
+      ex: 'The blue shirt is 120 pounds. The black bag is 200 pounds.', q: 'الشنتة بكام؟',
+      keys: ['200', '٢٠٠', 'ميتين'], model: '200 pounds.' },
+    { id: 'linkers', t: 'أدوات الربط بتقول لك فين المعنى', ar: 'تلات كلمات صغيرة بتقول لك المعنى رايح فين: واحدة معناها «بس»، وواحدة «عشان»، وواحدة «فـ». لما تشوفهم، اعرف إن أهم معلومة جاية بعدهم.', chips: ['but · because · so'],
+      ex: 'I wanted to go to the park, but it was raining, so I stayed at home.', q: 'فضل في البيت ليه؟',
+      keys: ['rain', 'raining', 'مطر', 'مطرة'], model: 'Because it was raining.' },
+    { id: 'chunk3', t: 'اقرا ٣ كلمات مع بعض', ar: 'قراية كلمة كلمة بتقتل الفهم. اقرا في مجموعات: I wake up / at seven / every morning. العين بتمشي أسرع والفهم بيبقى أحسن.',
+      ex: 'I go to school by bus every morning.', q: 'بيروح المدرسة إزاي؟',
+      keys: ['bus', 'أتوبيس', 'اتوبيس'], model: 'By bus.' }
+  ],
+  write: [
+    { id: 'short', t: 'جملة قصيرة صح أحسن من طويلة غلط', ar: 'لو مش متأكد من تركيب طويل، اكتب جملة قصيرة سليمة. غلطة واحدة في جملة طويلة بتضيّع المعنى كله.',
+      ex: 'I like tea.', hint: 'اكتب جملة قصيرة واحدة عن حاجة بتحبها.', keys: ['like', 'love'], model: 'I like tea.' },
+    { id: 'svo', t: 'فاعل + فعل + مفعول', ar: 'أي جملة إنجليزية بتبدأ بالفاعل (مين) وبعده الفعل (بيعمل إيه) وبعده المفعول (على إيه). الترتيب ده مش بيتغير.',
+      ex: 'I drink tea.', hint: 'اكتب جملة فيها: أنا + فعل + حاجة.', keys: [], model: 'I drink tea.' },
+    { id: 'link', t: 'اربط بـ and / but / because / so', ar: 'جملتين قصيرين بيبقوا فكرة واحدة لما تربطهم: «و» للزيادة، «بس» للتغيير، «عشان» للسبب، «فـ» للنتيجة.', chips: ['and · but · because · so'],
+      ex: 'I like tea, but I do not like coffee.', hint: 'اكتب جملة فيها ربط بسبب، أو ربط بتغيير.', keys: ['because', 'but'], model: 'I am tired because I work a lot.' },
+    { id: 'twopass', t: 'اكتب الأول وبعدين صحح', ar: 'متوقفش كل شوية تصحح. اكتب الجملة كاملة، وبعدها اقراها وانت بتدور على: فاعل؟ فعل؟ حرف جر؟',
+      ex: 'I go to school by bus.', hint: 'اكتب جملة عن رواحك المدرسة أو الشغل.', keys: [], model: 'I go to school by bus.' }
+  ],
+  speak: [
+    { id: 'chunks', t: 'جمل جاهزة بدل ما تركّب كلمة كلمة', ar: 'احفظ جمل كاملة تستخدمها زي ما هي بدل ما تركّب كلمة كلمة. كده دماغك تبقى فاضية للرد مش للتركيب.', chips: ['Can I have … please?', 'I would like …', 'Where is …?'],
+      ex: 'Can I have a glass of water, please?', hint: 'اكتب جملة طلب مهذبة بالأسلوب الجاهز.', keys: ['can', 'have'], model: 'Can I have a glass of water, please?' },
+    { id: 'nopanic', t: 'متسكتش — استخدم Well / Let me think', ar: 'السكوت بيوقف المحادثة. لو محتاج وقت، ابدأ بكلمة تمهيدية صغيرة وكمّل. ده طبيعي في الإنجليزي.', chips: ['Well…', 'Let me think…'],
+      ex: 'Well, let me think. I go to school at eight.', hint: 'اكتب رد بيبدأ بكلمة التمهيد وبعده جملة كاملة.', keys: ['well'], model: 'Well, I go to school at eight.' },
+    { id: 'record', t: 'سجل نفسك واسمعه', ar: 'سجّل صوتك وانت بتقرا جملة، وبعدين اسمعها. هتلاقي نفسك بتبطأ في حتة وبتحشر في حتة. ده أسرع طريق للنطق الواضح.',
+      ex: 'I would like a cup of coffee, please.', hint: 'اقرا الجملة بصوت عالي ٣ مرات، وبعدين اكتبها من دماغك.', keys: [], model: 'I would like a cup of coffee, please.', dict: true }
+  ],
+  word: [
+    { id: 'insentence', t: 'اتعلم الكلمة جوّه جملة', ar: 'الكلمة لوحدها بتتنسي. اتعلمها جوّه جملة، كده عرفت المعنى والشكل والاستخدام مرة واحدة.', chips: ['hungry → I am hungry.'],
+      ex: 'I am hungry. Let us eat.', hint: 'اكتب جملة فيها كلمة «جوعان».', keys: ['hungry'], model: 'I am hungry.' },
+    { id: 'situation', t: 'اربط الكلمة بصورة أو موقف', ar: 'المخ بيفتكر الموقف أسرع من الكلمة. لو ربطت thirsty بمشهد حد عطشان، مش هتنساها.',
+      ex: 'After football, I was very thirsty.', hint: 'إيه الكلمة اللي توصف حد محتاج ماية؟ اكتبها بالإنجليزي.', keys: ['thirsty'], model: 'Thirsty.' },
+    { id: 'use', t: 'استخدمها عشان تثبت', ar: 'الكلمة اللي استخدمتها في كتابة أو كلام بتثبت. الكلمة اللي شوفتها بس بتضيع.',
+      ex: 'I bought a new phone yesterday.', hint: 'اكتب جملة فيها كلمة «اشتريت».', keys: ['bought'], model: 'I bought a new phone yesterday.' }
+  ],
+  grammar: [
+    { id: 'fromex', t: 'اتعلم القاعدة من الأمثلة', ar: 'شوف تلات أمثلة الأول، وبعدين لاحظ الفرق في آخر الفعل. القاعدة اللي بتستنتجها بنفسك بتفضل.', chips: ['I work. You work. He works.'],
+      ex: 'I work. You work. He works.', hint: 'كمّل الجملة: هي بتشتغل في بنك. اكتبها كاملة.', keys: ['works'], model: 'She works in a bank.' },
+    { id: 'unit', t: 'اتعلم الجملة كوحدة', ar: 'بدل ما تفكك الجملة كلمة كلمة، احفظها كوحدة كاملة. كده بتطلع سليمة من غير تفكير.', chips: ['Where are you from?'],
+      ex: 'Where are you from?', hint: 'اكتب السؤال كامل: تسأل حد منين.', keys: ['where', 'from'], model: 'Where are you from?' }
+  ]
+};
+function techDone(k, id) { return !!(S.tech && S.tech[k] && S.tech[k][id]); }
+function techCount(k) { return (TECH[k] || []).filter((t) => techDone(k, t.id)).length; }
+
+let TECHST = null;
+function techScreen(k, id) {
+  const list = TECH[k] || [];
+  const t = list.filter((x) => x.id === id)[0];
+  if (!t) return screenSkillLessons(k);
+  const m = SKMETA[k];
+  if (!TECHST || TECHST.k !== k || TECHST.id !== id) TECHST = { k: k, id: id, typed: '', res: null };
+  const done = techDone(k, id);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-skgo="${k}">${ico('chev', 15)} ${m ? m.name : 'المهارة'}</button>
+      <span class="kbd">${done ? 'خلصتها ✓' : 'تقنية'}</span>
+    </div>
+    <div class="card" style="padding:16px;margin-top:4px">
+      <b style="font-size:12.5px;color:var(--muted)">التقنية</b>
+      <p class="h1" style="font-size:18px;margin-top:6px">${t.t}</p>
+      <p dir="rtl" style="font-size:14.5px;line-height:1.95;margin-top:8px">${t.ar}</p>
+      ${t.chips ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:9px">${t.chips.map((c) => `<span class="en" dir="ltr" style="font-size:12.5px;font-weight:800;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:5px 9px">${c}</span>`).join('')}</div>` : ''}
+      <div class="en" dir="ltr" style="margin-top:10px;text-align:left;font-size:13.5px;font-weight:800;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap">${t.ex}</div>
+    </div>
+    <div class="card" style="padding:16px;margin-top:10px">
+      <b style="font-size:13px">جرّبها دلوقتي</b>
+      ${t.say ? `<div style="text-align:center;margin-top:10px"><button class="spk big" data-techplay aria-label="اسمع" style="margin:0 auto;width:70px;height:70px">${ico('vol', 26)}</button>
+        <div class="row" style="gap:8px;justify-content:center;margin-top:10px"><button class="btn ghost" style="padding:9px 14px" data-techplay="slow">${ico('vol', 12)} أبطأ</button></div></div>` : ''}
+      <p dir="rtl" style="font-size:14px;line-height:1.85;margin-top:10px">${t.q || t.hint}</p>
+      <input id="techIn" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب هنا…" value="${(TECHST.typed || '').replace(/"/g, '&quot;')}" ${TECHST.res !== null ? 'disabled' : ''}>
+      ${TECHST.res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-techcheck>${ico('check', 16)} تحقق</button>` : `
+        <div class="fb ${TECHST.res ? 'ok' : 'bad'} pop"><b>${TECHST.res ? 'صح ✓' : 'لسه'}</b><span class="fbline">الإجابة الصح:</span>
+          <span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:800;margin-top:4px">${t.model}</span></div>
+        ${TECHST.res ? `<p class="kbd" style="margin-top:10px;text-align:center">اتقنت التقنية — اتحفظت ✓</p>` : `<button class="btn primary full" style="margin-top:12px" data-technext>${ico('chev', 15)} خلصت التقنية</button>`}`}
+    </div>
+  </div>`;
+}
+function techCheck() {
+  const list = TECH[TECHST.k] || [];
+  const t = list.filter((x) => x.id === TECHST.id)[0];
+  const el = document.querySelector('#techIn');
+  TECHST.typed = el ? el.value : '';
+  const txt = String(TECHST.typed || '').trim();
+  if (!txt) { toast('اكتب إجابتك الأول'); return; }
+  let ok = false;
+  if (t.dict) {
+    const norm = (x) => String(x || '').toLowerCase().replace(/[.,!?;:'"’]/g, '').replace(/\s+/g, ' ').trim();
+    ok = norm(txt) === norm(t.model);
+  } else if (t.keys && t.keys.length) {
+    ok = ansOk(txt, { keys: t.keys });
+  } else {
+    ok = checkSentence(txt).flags.length === 0;
+  }
+  TECHST.res = ok;
+  if (ok) {
+    if (!S.tech) S.tech = {};
+    if (!S.tech[TECHST.k]) S.tech[TECHST.k] = {};
+    S.tech[TECHST.k][TECHST.id] = { done: 1, t: Date.now() };
+    skHit(TECHST.k, true); addXp(8); sfx('ok');
+  } else skHit(TECHST.k, false);
+  save();
+  render();
+  if (ok) setTimeout(() => { if (TECHST && TECHST.res === true) { const kk = TECHST.k; TECHST = null; go('skill', { k: kk }); } }, 1300);
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -6620,6 +6757,7 @@ function parseHash() {
   if (h === 'dict') return { name: 'dict' };
   if (h === 'diallist') return { name: 'diallist' };
   if (h === 'writelab') return { name: 'writelab' };
+  if (h.startsWith('technique/')) { const p = h.slice(10).split('/'); return { name: 'technique', k: p[0], id: p[1] }; }
   if (h.startsWith('write/')) return { name: 'write', n: +h.slice(6) || 1 };
   if (h.startsWith('dial/')) return { name: 'dial', n: +h.slice(5) || 1 };
   if (h.startsWith('story/')) return { name: 'storyep', n: +h.slice(6) || 1 };
@@ -6662,6 +6800,7 @@ function render() {
   else if (route.name === 'dial') html = screenDial(route.n);
   else if (route.name === 'writelab') html = screenWriteLab();
   else if (route.name === 'write') html = screenWrite(route.n);
+  else if (route.name === 'technique') html = techScreen(route.k, route.id);
   else if (route.name === 'story') html = screenStory();
   else if (route.name === 'storyep') html = screenStoryEp(route.n);
   else if (route.name === 'session') html = screenSession();
@@ -6801,6 +6940,11 @@ function bind() {
   const dl = app.querySelector('[data-diallisten]'); if (dl) dl.addEventListener('click', () => { DIAL.phase = 'listen'; render(); });
   const dnx2 = app.querySelector('[data-dialnext]'); if (dnx2) dnx2.addEventListener('click', dialNext);
   const dch = app.querySelector('[data-dialcheck]'); if (dch) dch.addEventListener('click', dialCheck);
+  app.querySelectorAll('[data-tech]').forEach((b) => b.addEventListener('click', () => { const p = b.dataset.tech.split(':'); go('technique', { k: p[0], id: p[1] }); }));
+  const tck = app.querySelector('[data-techcheck]'); if (tck) tck.addEventListener('click', techCheck);
+  const tin = app.querySelector('#techIn'); if (tin) tin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); techCheck(); } });
+  const tnx = app.querySelector('[data-technext]'); if (tnx) tnx.addEventListener('click', () => { const kk = TECHST.k; TECHST = null; go('skill', { k: kk }); });
+  app.querySelectorAll('[data-techplay]').forEach((b) => b.addEventListener('click', () => { const p = TECHST ? (TECH[TECHST.k] || []).filter((x) => x.id === TECHST.id)[0] : null; if (p && p.say) speak(p.say, b.dataset.techplay === 'slow' ? .62 : .8); }));
   const wck = app.querySelector('[data-wcheck]'); if (wck) wck.addEventListener('click', wCheck);
   const wag = app.querySelector('[data-wagain]'); if (wag) wag.addEventListener('click', wAgain);
   app.querySelectorAll('[data-wtask]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.wtask) go('write', { n: +b.dataset.wtask }); }));
@@ -6900,7 +7044,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.43';
+const APP_VER = '5.45';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
