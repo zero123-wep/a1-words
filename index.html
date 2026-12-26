@@ -991,8 +991,7 @@ function screenHome() {
         ${dq
           ? `<p class="sub" style="margin-top:6px">الكلمات اللي المفروض ترجعها النهاردة، بالترتيب.</p>
              <button class="btn primary full" style="margin-top:11px;padding:17px;font-size:16px" data-go="review" data-fresh="1">${ico('brain', 16)} ابدأ المراجعة · ${fmt(Math.min(dq, 20))} كلمة</button>`
-          : `<p class="sub" style="margin-top:6px">مفيش مراجعة النهاردة ✓ — تقدر تبدأ كلمات جديدة.</p>
-             <button class="btn ghost full" style="margin-top:11px;padding:15px;font-size:15px" data-go="newwords" data-fresh="1">${ico('layers', 15)} ٥ كلمات جديدة</button>`}
+          : `<p class="sub" style="margin-top:6px">مفيش مراجعة النهاردة ✓ — الكلمات الجديدة من صفحة المهارات.</p>`}
       </div>`;
     })()}
 
@@ -1036,7 +1035,7 @@ function screenHome() {
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.33</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.34</p>
   </div>`;
 }
 
@@ -5918,7 +5917,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.33';
+const APP_VER = '5.34';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
