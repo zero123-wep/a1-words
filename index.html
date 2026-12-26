@@ -1112,7 +1112,7 @@ function screenHome() {
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.47</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.48</p>
   </div>`;
 }
 
@@ -2745,6 +2745,7 @@ function screenSkillLessons(k) {
     <p class="sub">${m.what}</p>
     ${k === 'read' ? `<button class="btn full" style="margin-top:10px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
     ${k === 'listen' ? `<button class="btn full" style="margin-top:10px" data-go="listenlab">${ico('vol', 16)} الإملاء والمحادثات المسموعة</button>` : ''}
+    ${k === 'pron' ? `<button class="btn full" style="margin-top:10px" data-go="pronlab">${ico('vol', 16)} معمل النطق — سجّل وقارن</button>` : ''}
     ${k === 'write' ? `<button class="btn full" style="margin-top:10px" data-go="writelab">${ico('check', 16)} مهام الكتابة — اكتب والمنصة تصحح</button>` : ''}
     ${(typeof TECH !== 'undefined' && TECH[k] && TECH[k].length) ? `<div style="margin-top:16px">
       <div class="between"><b style="font-size:13.5px">تقنيات ${m.name}</b><span class="kbd">${fmt(techCount(k))} من ${fmt(TECH[k].length)}</span></div>
@@ -6171,7 +6172,7 @@ const WTASKS = [
     items: [{ hint: 'اسمك ومنين', model: 'My name is Youssef. I am from Cairo.' }, { hint: 'عندك كام سنة', model: 'I am twenty years old.' }, { hint: 'بتدرس إيه', model: 'I study English at school.' }] },
   { n: 2, unlock: 2, title: 'يومك', rule: 'الحاجة اللي بتحصل كل يوم بتتكتب في المضارع البسيط، والفاعل قبل الفعل.', forms: ['I wake up at seven.', 'I go to school by bus.'], anchors: ['wake', 'up', 'eat', 'breakfast', 'go', 'school', 'bus', 'morning', 'work'],
     items: [{ hint: 'بتصحى الساعة كام', model: 'I wake up at seven o clock.' }, { hint: 'بتفطر إيه', model: 'I eat bread and cheese for breakfast.' }, { hint: 'بتروح المدرسة إزاي', model: 'I go to school by bus.' }] },
-  { n: 3, unlock: 4, title: 'عندك إيه', rule: 'ضمير المفرد الغائب بياخد صيغة مختلفة عن باقي الضمائر.', forms: ['My brother has a new phone.', 'I have a car.'], anchors: ['have', 'has', 'room', 'desk', 'phone', 'car', 'brother', 'sister', 'house'],
+  { n: 3, unlock: 4, title: 'عندك إيه', rule: 'ضمير الغائب المفرد (هو وهي) بياخد صيغة مختلفة عن باقي الضمائر.', forms: ['My brother has a new phone.', 'I have a car.'], anchors: ['have', 'has', 'room', 'desk', 'phone', 'car', 'brother', 'sister', 'house'],
     items: [{ hint: 'عندك إيه في أوضتك', model: 'I have a small desk in my room.' }, { hint: 'أخوك عنده إيه', model: 'My brother has a new phone.' }, { hint: 'إيه اللي مش عندك', model: 'I do not have a car.' }] },
   { n: 4, unlock: 6, title: 'بتحب إيه', rule: 'بعد أفعال الحب والتفضيل الفعل التاني بياخد ing، وبعد أفعال الرغبة بنحط to.', forms: ['I like playing football.', 'I want to go.'], anchors: ['like', 'love', 'eat', 'fish', 'playing', 'play', 'coffee', 'football', 'want'],
     items: [{ hint: 'بتحب تاكل إيه', model: 'I like eating fish.' }, { hint: 'بتحب تعمل إيه في الويك إند', model: 'I like playing football with my friends.' }, { hint: 'مش بتحب إيه', model: 'I do not like coffee.' }] },
@@ -6183,7 +6184,7 @@ const WTASKS = [
     items: [{ hint: 'عايز تاكل إيه', model: 'I would like chicken and rice, please.' }, { hint: 'عايز تشرب إيه', model: 'Can I have a glass of water, please?' }, { hint: 'اطلب الفاتورة', model: 'Can I have the bill, please?' }] },
   { n: 8, unlock: 18, title: 'اسأل سؤال', rule: 'السؤال يبدأ بأداة السؤال، وبعدها الفعل المساعد، وبعدها الفاعل.', forms: ['Where is the bank?', 'What time does the train leave?'], anchors: ['how', 'much', 'where', 'what', 'time', 'does', 'is', 'bank', 'shirt', 'train'],
     items: [{ hint: 'اسأل عن السعر', model: 'How much is this shirt?' }, { hint: 'اسأل عن المكان', model: 'Where is the bank?' }, { hint: 'اسأل عن ميعاد القطر', model: 'What time does the train leave?' }] },
-  { n: 9, unlock: 21, title: 'وصف حد', rule: 'الوصف بفعل الكينونة، والملكية بفعل الملكية.', forms: ['He is tall. He has black hair.'], anchors: ['friend', 'is', 'tall', 'has', 'hair', 'works', 'bank', 'wears', 'shirt'],
+  { n: 9, unlock: 21, title: 'وصف حد', rule: 'الوصف بياخد فعل الكينونة، واللي عنده حاجة بياخد فعل الملكية.', forms: ['He is tall. He has black hair.'], anchors: ['friend', 'is', 'tall', 'has', 'hair', 'works', 'bank', 'wears', 'shirt'],
     items: [{ hint: 'صاحبك شكله إيه', model: 'My friend is tall and he has black hair.' }, { hint: 'هو بيشتغل إيه', model: 'He works in a bank.' }, { hint: 'بيلبس إيه', model: 'He wears a white shirt every day.' }] },
   { n: 10, unlock: 24, title: 'حكاية قصيرة', rule: 'احكي اللي حصل في الماضي: فعل الكينونة في الماضي، والأفعال في الماضي.', forms: ['Last week I was in Alexandria.'], anchors: ['was', 'were', 'week', 'alexandria', 'family', 'walked', 'ate', 'day', 'went'],
     items: [{ hint: 'كنت فين', model: 'Last week I was in Alexandria with my family.' }, { hint: 'عملتوا إيه', model: 'We walked near the sea and we ate fish.' }, { hint: 'الرحلة كانت عاملة إزاي', model: 'It was a very good day.' }] }
@@ -6635,7 +6636,7 @@ const TECH = {
       ex: 'I like tea.', hint: 'اكتب جملة قصيرة واحدة عن حاجة بتحبها.', keys: ['like', 'love'], model: 'I like tea.' },
     { id: 'svo', t: 'فاعل + فعل + مفعول', ar: 'الجملة العادية بتبدأ بالفاعل (مين)، وبعده الفعل (بيعمل إيه)، وبعده المفعول (على إيه). الترتيب ده ثابت في الجملة العادية.',
       ex: 'I drink tea.', hint: 'اكتب جملة فيها: أنا + فعل + حاجة.', keys: [], model: 'I drink tea.' },
-    { id: 'link', t: 'اربط بـ and / but / because / so', ar: 'جملتين قصيرين بيبقوا فكرة واحدة لما تربطهم: «و» للزيادة، «بس» للتغيير، «عشان» للسبب، «فـ» للنتيجة.', chips: ['and · but · because · so'],
+    { id: 'link', t: 'اربط الجملتين بأداة ربط', ar: 'جملتين قصيرين بيبقوا فكرة واحدة لما تربطهم: «و» للزيادة، «بس» للتغيير، «عشان» للسبب، «فـ» للنتيجة.', chips: ['and · but · because · so'],
       ex: 'I like tea, but I do not like coffee.', hint: 'اكتب جملة فيها ربط بسبب، أو ربط بتغيير.', keys: ['because', 'but'], model: 'I am tired because I work a lot.' },
     { id: 'twopass', t: 'اكتب الأول وبعدين صحح', ar: 'متوقفش كل شوية تصحح. اكتب الجملة كاملة، وبعدها اقراها وانت بتدور على: فاعل؟ فعل؟ حرف جر؟',
       ex: 'I go to school by bus.', hint: 'اكتب جملة عن رواحك المدرسة أو الشغل.', keys: [], model: 'I go to school by bus.' }
@@ -6643,7 +6644,7 @@ const TECH = {
   speak: [
     { id: 'chunks', t: 'جمل جاهزة بدل ما تركّب كلمة كلمة', ar: 'احفظ جمل كاملة تستخدمها زي ما هي بدل ما تركّب كلمة كلمة. كده دماغك تبقى فاضية للرد مش للتركيب.', chips: ['Can I have … please?', 'I would like …', 'Where is …?'],
       ex: 'Can I have a glass of water, please?', hint: 'اكتب جملة طلب مهذبة بالأسلوب الجاهز.', keys: ['can', 'have'], model: 'Can I have a glass of water, please?' },
-    { id: 'nopanic', t: 'متسكتش — استخدم Well / Let me think', ar: 'السكوت بيوقف المحادثة. لو محتاج وقت، ابدأ بكلمة تمهيدية صغيرة وكمّل. ده طبيعي في الإنجليزي.', chips: ['Well…', 'Let me think…'],
+    { id: 'nopanic', t: 'متسكتش — استخدم كلمة تمهيدية', ar: 'السكوت بيوقف المحادثة. لو محتاج وقت، ابدأ بكلمة تمهيدية صغيرة وكمّل. ده طبيعي في الإنجليزي.', chips: ['Well…', 'Let me think…'],
       ex: 'Well, let me think. I go to school at eight.', hint: 'اكتب رد بيبدأ بكلمة التمهيد وبعده جملة كاملة.', keys: ['well'], model: 'Well, I go to school at eight.' },
     { id: 'record', t: 'سجل نفسك واسمعه', ar: 'سجّل صوتك وانت بتقرا جملة، وبعدين اسمعها. هتلاقي نفسك بتبطأ في حتة وبتحشر في حتة. ده أسرع طريق للنطق الواضح.',
       ex: 'I would like a cup of coffee, please.', hint: 'اقرا الجملة بصوت عالي ٣ مرات، وبعدين اكتبها من دماغك.', keys: [], model: 'I would like a cup of coffee, please.', dict: true }
@@ -6773,7 +6774,7 @@ function ltestBuild(limit) {
   return qs;
 }
 function ltestLevel(pct, final) {
-  if (final) return pct >= 70 ? 'خلصت A1 — جاهز لـ A2' : pct >= 50 ? 'لسه محتاج مراجعة قبل A2' : 'رجّع الأساسيات تاني';
+  if (final) return pct >= 70 ? 'خلصت A1 — جاهز لـ A2' : pct >= 50 ? 'لسه محتاج مراجعة قبل A2' : 'راجع الأساسيات تاني';
   if (pct >= 75) return 'A1.3';
   if (pct >= 50) return 'A1.2';
   return 'A1.1';
@@ -6792,7 +6793,7 @@ function screenLevelTests() {
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button>
-      <span class="kbd">${fmt(passedCount())} وحدة مخلّصة</span>
+      <span class="kbd">${fmt(passedCount())} وحدة خلصتها</span>
     </div>
     <p class="h1" style="font-size:20px">امتحان المستوى</p>
     <p class="sub" style="margin-top:4px">٢٠ سؤال كل مرة، وكلهم إنتاج: بتكتب الجواب بنفسك. النتيجة بتقولك انت فين بالظبط، ودرجة كل مهارة لوحدها.</p>
@@ -6911,6 +6912,139 @@ function ltestNext() {
   }
   render();
 }
+/* ================= معمل النطق: سجّل صوتك واسمعه جنب الأصلي ================= */
+if (typeof P === 'object' && !P.mic) {
+  P.mic = '<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>';
+}
+function pronPool() {
+  const out = [];
+  reachUnits().forEach((u) => {
+    const c = contentOf(u); if (!c) return;
+    if (c.speak && c.speak.items) c.speak.items.forEach((it) => { if (it.model && it.model.split(' ').length >= 3) out.push({ say: it.model, ar: it.ar || '', u: u.n }); });
+    if (c.listen && c.listen.items) c.listen.items.forEach((it) => { if (it.say && it.say.split(' ').length >= 4) out.push({ say: it.say, ar: '', u: u.n }); });
+  });
+  const seen = {};
+  return out.filter((x) => { const k = x.say.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+}
+function pronKey(s) { return 'p' + s.replace(/[^a-z0-9]/gi, '').slice(0, 24).toLowerCase(); }
+function pronBest(s) { return (S.pron && S.pron[pronKey(s)] && S.pron[pronKey(s)].best) || 0; }
+
+let PRON = null;
+function screenPronLab() {
+  const pool = pronPool().slice(0, 30);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="skill" data-skg="pron">${ico('chev', 15)} النطق</button>
+      <span class="kbd">${fmt(pool.length)} جملة</span>
+    </div>
+    <p class="h1" style="font-size:20px">سجّل صوتك واسمعه</p>
+    <p class="sub" style="margin-top:4px">اسمع الجملة الأصلية، سجّل نفسك، وبعدها اسمع الاتنين ورا بعض وقارن. لو المتصفح بيدعم التعرف على الكلام، هيديك نسبة تطابق وكلمة كلمة.</p>
+    <div style="margin-top:12px">
+      ${pool.map((p, i) => `<button class="card" data-pron="${i}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:12px 14px;margin-bottom:8px;font-family:inherit;color:var(--ink)">
+        <span class="wico">${ico('vol', 16)}</span>
+        <span style="flex:1"><b class="en" dir="ltr" style="font-size:13.5px;display:block;text-align:left">${p.say}</b>
+          <span class="kbd" style="font-size:11.5px">${pronBest(p.say) ? 'أحسن نطق ' + fmt(pronBest(p.say)) + '٪' : 'وحدة ' + fmt(p.u)}</span></span>
+        ${ico('chev', 14, 'transform:rotate(180deg)')}
+      </button>`).join('')}
+    </div>
+  </div>`;
+}
+
+let PREC = null, PCHUNKS = [], PURL = null, PSR = null;
+function screenPron(i) {
+  const pool = pronPool().slice(0, 30);
+  const p = pool[i];
+  if (!p) return screenPronLab();
+  if (!PRON || PRON.i !== i) { PRON = { i: i, url: PURL, res: PSR, rec: false }; }
+  const url = PRON.url;
+  const res = PRON.res;
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="pronlab">${ico('chev', 15)} معمل النطق</button>
+      <span class="kbd">${fmt(i + 1)} من ${fmt(pool.length)}</span>
+    </div>
+    <div class="card" style="padding:16px;margin-top:4px;text-align:center">
+      <b style="font-size:12.5px;color:var(--muted)">الجملة</b>
+      <p class="en" dir="ltr" style="font-size:17px;font-weight:800;margin-top:8px;line-height:1.6">${p.say}</p>
+      ${p.ar ? `<p class="kbd" style="margin-top:6px">${p.ar}</p>` : ''}
+      <div class="row" style="gap:8px;justify-content:center;margin-top:14px">
+        <button class="btn primary" style="padding:12px 18px" data-pronplay>${ico('vol', 16)} الأصلي</button>
+        <button class="btn ghost" style="padding:12px 18px" data-pronplay="slow">${ico('vol', 14)} أبطأ</button>
+      </div>
+    </div>
+    <div class="card" style="padding:16px;margin-top:10px;text-align:center">
+      <b style="font-size:13px">سجّل صوتك</b>
+      <p class="kbd" style="margin-top:4px">دوس سجّل، اقرا الجملة، وبعدها دوس وقّف</p>
+      <button class="spk big" data-pronrec aria-label="سجّل" style="margin:12px auto 0;width:80px;height:80px;${PRON.rec ? 'background:linear-gradient(135deg,#FF7A7A,#D33A3A)' : ''}">${PRON.rec ? ico('x', 30) : ico('mic', 28)}</button>
+      ${url ? `<div style="margin-top:14px">
+        <button class="btn ghost" style="padding:12px 18px" data-pronmine>${ico('play', 14)} اسمع تسجيلي</button>
+        <button class="btn ghost" style="padding:12px 18px;margin-right:6px" data-proncheck>${ico('check', 14)} اختبر نطقي</button>
+      </div>` : ''}
+      ${res ? pronResHtml(res) : ''}
+    </div>
+    ${url ? `<p class="kbd" style="text-align:center;margin-top:10px">اسمع الأصلي وتسميعك ورا بعض، ولو فيه فرق في كلمة راجعها.</p>` : ''}
+  </div>`;
+}
+function pronResHtml(res) {
+  if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber);margin-top:12px"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح</span></div>`;
+  if (res.state === 'unsupported') return `<div class="fb" style="margin-top:12px"><b>التعرف على الكلام مش مدعوم في المتصفح ده</b><span class="fbline">مش هحسبها صح ولا غلط — اسمع الأصلي وتسميعك وقارن بأذنك.</span></div>`;
+  if (res.state === 'error') return `<div class="fb bad" style="margin-top:12px"><b>ماحصلش تحقق</b><span class="fbline">${res.msg || 'جرّب تاني واتكلم أوضح.'}</span></div>`;
+  const pct = Math.round((res.score || 0) * 100);
+  return `<div class="fb ${res.ok ? 'ok' : 'bad'}" style="margin-top:12px">
+    <b>${res.ok ? 'نطقك واضح ✓' : 'فيه كلمات مش واضحة'}</b>
+    <span class="fbline">تطابق ${fmt(pct)}٪</span>
+    <div class="row" dir="ltr" style="gap:6px;flex-wrap:wrap;margin-top:8px;justify-content:flex-start">${(res.diff || []).map((d) => `<span class="sk ${d.ok ? 'on' : ''}" style="${d.ok ? '' : 'opacity:.6'}" dir="ltr">${d.ok ? '✓' : '✗'} ${d.w}</span>`).join('')}</div>
+  </div>`;
+}
+function pronToggleRec() {
+  if (PREC && PREC.state === 'recording') { PREC.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('المتصفح ده مش بيسجل صوت'); return; }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+    PREC = new MediaRecorder(stream); PCHUNKS = [];
+    PREC.ondataavailable = (e) => { if (e.data && e.data.size) PCHUNKS.push(e.data); };
+    PREC.onstop = () => {
+      const blob = new Blob(PCHUNKS, { type: 'audio/webm' });
+      PURL = URL.createObjectURL(blob);
+      stream.getTracks().forEach((t) => t.stop());
+      if (PRON) { PRON.url = PURL; PRON.rec = false; PRON.res = null; }
+      PSR = null;
+      render();
+    };
+    PREC.start(); PRON.rec = true; render();
+  }).catch(() => toast('محتاج إذن المايك من المتصفح'));
+}
+function pronPlayMine() { if (PURL) { const a = new Audio(PURL); a.play(); } }
+function pronCheck() {
+  const pool = pronPool().slice(0, 30);
+  const p = pool[PRON.i]; if (!p) return;
+  if (!SR) { PSR = { state: 'unsupported' }; PRON.res = PSR; render(); return; }
+  let rec;
+  try { rec = new SR(); } catch (e) { PSR = { state: 'unsupported' }; PRON.res = PSR; render(); return; }
+  rec.lang = 'en-US'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
+  PSR = { state: 'listening' }; PRON.res = PSR; render();
+  rec.onresult = (e) => {
+    const said = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+    const tw = normTxt(p.say).split(' ').filter(Boolean);
+    const hw = normTxt(said).split(' ').filter(Boolean);
+    const diff = tw.map((w) => ({ w: w, ok: hw.indexOf(w) > -1 }));
+    const hit = diff.filter((d) => d.ok).length;
+    const score = tw.length ? hit / tw.length : 0;
+    const ok = score >= 0.7 && tw.length > 0;
+    PSR = { state: 'done', heard: said, score: score, diff: diff, ok: ok };
+    PRON.res = PSR;
+    if (ok) {
+      if (!S.pron) S.pron = {};
+      const key = pronKey(p.say);
+      const cur = S.pron[key] || { best: 0 };
+      S.pron[key] = { best: Math.max(cur.best || 0, Math.round(score * 100)), t: Date.now() };
+      skHit('pron', true); addXp(6); sfx('ok');
+    } else skHit('pron', false);
+    save(); render();
+  };
+  rec.onerror = (e) => { const code = (e && e.error) || 'error'; const msg = code === 'not-allowed' ? 'المتصفح مش مسموح له بالمايك.' : code === 'no-speech' ? 'مسمعتش صوت — جرّب تاني.' : 'حصلت مشكلة في التسجيل.'; PSR = { state: 'error', msg: msg }; PRON.res = PSR; render(); };
+  rec.onend = () => { if (PSR && PSR.state === 'listening') { PSR = { state: 'error', msg: 'مسمعتش صوت — جرّب تاني.' }; PRON.res = PSR; render(); } };
+  try { rec.start(); } catch (e) { PSR = { state: 'error', msg: 'مش قادر أبدأ التسجيل.' }; PRON.res = PSR; render(); }
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -6947,6 +7081,8 @@ function parseHash() {
   if (h === 'dict') return { name: 'dict' };
   if (h === 'diallist') return { name: 'diallist' };
   if (h === 'writelab') return { name: 'writelab' };
+  if (h === 'pronlab') return { name: 'pronlab' };
+  if (h.startsWith('pron/')) return { name: 'pron', i: +h.slice(5) || 0 };
   if (h === 'leveltests') return { name: 'leveltests' };
   if (h.startsWith('leveltest/')) return { name: 'leveltest', n: +h.slice(10) || 0 };
   if (h.startsWith('technique/')) { const p = h.slice(10).split('/'); return { name: 'technique', k: p[0], id: p[1] }; }
@@ -6993,6 +7129,8 @@ function render() {
   else if (route.name === 'writelab') html = screenWriteLab();
   else if (route.name === 'write') html = screenWrite(route.n);
   else if (route.name === 'technique') html = techScreen(route.k, route.id);
+  else if (route.name === 'pronlab') html = screenPronLab();
+  else if (route.name === 'pron') html = screenPron(route.i);
   else if (route.name === 'leveltests') html = screenLevelTests();
   else if (route.name === 'leveltest') html = screenLevelTest(route.n);
   else if (route.name === 'story') html = screenStory();
@@ -7139,6 +7277,11 @@ function bind() {
   const tin = app.querySelector('#techIn'); if (tin) tin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); techCheck(); } });
   const tnx = app.querySelector('[data-technext]'); if (tnx) tnx.addEventListener('click', () => { const kk = TECHST.k; TECHST = null; go('skill', { k: kk }); });
   app.querySelectorAll('[data-techplay]').forEach((b) => b.addEventListener('click', () => { const p = TECHST ? (TECH[TECHST.k] || []).filter((x) => x.id === TECHST.id)[0] : null; if (p && p.say) speak(p.say, b.dataset.techplay === 'slow' ? .62 : .8); }));
+  app.querySelectorAll('[data-pron]').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.pron; PRON = null; PURL = null; PSR = null; go('pron', { i: i }); }));
+  const pp = app.querySelector('[data-pronplay]'); if (pp) pp.addEventListener('click', () => { const pool = pronPool().slice(0, 30); const p = pool[PRON.i]; if (p) speak(p.say, pp.dataset.pronplay === 'slow' ? .62 : .85); });
+  const prec = app.querySelector('[data-pronrec]'); if (prec) prec.addEventListener('click', pronToggleRec);
+  const pmine = app.querySelector('[data-pronmine]'); if (pmine) pmine.addEventListener('click', pronPlayMine);
+  const pchk = app.querySelector('[data-proncheck]'); if (pchk) pchk.addEventListener('click', pronCheck);
   app.querySelectorAll('[data-ltest]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.ltest === '') return; const n = +b.dataset.ltest; const t = ltestList().filter((x) => x.n === n)[0]; if (t) ltestStart(t); }));
   const lck = app.querySelector('[data-ltcheck]'); if (lck) lck.addEventListener('click', ltestCheck);
   const lnx = app.querySelector('[data-ltnext]'); if (lnx) lnx.addEventListener('click', ltestNext);
@@ -7244,7 +7387,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.47';
+const APP_VER = '5.48';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
