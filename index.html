@@ -472,6 +472,58 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .wline:last-child{border-bottom:none}
 @keyframes stepIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .stepin .run{animation:stepIn .32s cubic-bezier(.2,.9,.3,1) both}
+
+/* ---------- شرح الدرس (دليل) ---------- */
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:12px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.ggoal{background:linear-gradient(150deg,var(--tint-violet),var(--tint-mint));border-color:var(--tint-violet-line)}
+.gt{font-size:11px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:6px;color:var(--on-violet)}
+.gv{font-size:15px;font-weight:800;margin-top:8px;line-height:1.9;color:var(--ink)}
+.gsec{display:flex;align-items:center;gap:10px;margin:22px 2px 0}
+.gsec b{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.3px}
+.gsec i{flex:1;height:1px;background:var(--line2);display:block}
+.gpart{margin-top:10px}
+.gph{display:flex;gap:10px;align-items:flex-start}
+.gph b{font-size:14.5px;font-weight:800;line-height:1.65;color:var(--ink)}
+.gnum{width:26px;height:26px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line)}
+.gp{font-size:12.8px;color:var(--ink2);line-height:2;margin:9px 0 0;font-weight:600}
+.gex{background:var(--mini-bg);border:1px solid var(--line);border-radius:15px;padding:11px 12px;margin-top:9px}
+.gex .e{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:800;direction:ltr;unicode-bidi:isolate;text-align:left;color:var(--ink)}
+.gex .a{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px}
+.gex .w{display:inline-block;font-size:10.5px;font-weight:800;color:var(--on-mint);background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:999px;padding:3px 9px;margin-top:7px}
+.gtab{width:100%;border-collapse:collapse;margin-top:11px;font-size:12px}
+.gtab th{text-align:right;font-size:10.5px;color:var(--muted);font-weight:800;padding:6px 8px;border-bottom:1px solid var(--line2)}
+.gtab td{padding:10px 8px;border-bottom:1px solid var(--line2);font-weight:700;color:var(--ink2);line-height:1.65}
+.gtab tr:last-child td{border-bottom:none}
+.gtab td.ltr{direction:ltr;unicode-bidi:isolate;text-align:left;font-weight:800;color:var(--ink)}
+.gchk{margin-top:12px;border:1px dashed var(--tint-violet-line);border-radius:16px;padding:12px;background:var(--surface2)}
+.gq{font-size:12.5px;font-weight:800;line-height:1.85;color:var(--ink)}
+.gopts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gopt{border:1px solid var(--line2);background:var(--mini-bg);border-radius:12px;padding:9px 15px;font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;direction:ltr;unicode-bidi:isolate;transition:transform .12s,background .18s,border-color .18s}
+.gopt:active{transform:scale(.97)}
+.gopt.gok{background:var(--tint-mint);border-color:var(--tint-mint-line);color:var(--on-mint)}
+.gopt.gno{background:var(--tint-rose);border-color:var(--tint-rose-line);color:var(--on-rose)}
+.gopt.gsel{box-shadow:0 0 0 2px var(--rose) inset}
+.gres{margin-top:10px;font-size:12px;font-weight:800;line-height:1.9;color:var(--ink2)}
+.gres b.ok{color:var(--on-mint)}
+.gres b.no{color:var(--on-rose)}
+.gerrow{padding:11px 0;border-top:1px solid var(--line2)}
+.gerrow:first-of-type{border-top:none;padding-top:4px}
+.ebad,.egood{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.ebad span{color:var(--rose);font-weight:800;font-size:12px}
+.ebad s{color:var(--muted);text-decoration-thickness:1.5px}
+.egood span{color:var(--mint);font-weight:800;font-size:12px}
+.egood b{color:var(--ink);font-weight:800}
+.gnote{border-color:var(--tint-amber-line);background:linear-gradient(150deg,var(--tint-amber),transparent 70%)}
+.gnote .gt{color:var(--on-amber)}
+.gqen{direction:ltr;unicode-bidi:isolate;text-align:left;font-size:14px;font-weight:800;color:var(--ink);margin-top:7px;font-family:Manrope,Inter,system-ui,sans-serif;background:var(--mini-bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.gtab th.ltr{text-align:left}
+
+/* ---------- شريط النسخة الجديدة ---------- */
+#updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:99;
+  display:flex;align-items:center;gap:10px;background:var(--toast-bg);color:#fff;border-radius:999px;padding:9px 10px 9px 16px;
+  font-size:12px;font-weight:800;box-shadow:0 14px 34px -14px rgba(0,0,0,.6);animation:updin .35s cubic-bezier(.2,.9,.3,1)}
+#updbar button{border:none;border-radius:999px;background:#fff;color:#141A2C;font-weight:800;font-size:12px;padding:7px 14px;cursor:pointer}
+@keyframes updin{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 </style>
 </head>
 <body>
@@ -734,6 +786,27 @@ document.addEventListener('click', (e) => {
   if ((b = e.target.closest('[data-sklesson]'))) { const p = b.dataset.sklesson.split(':'); go('skilllesson', { k: p[0], id: p[1] }); return; }
   if ((b = e.target.closest('[data-explain]'))) { const p = b.dataset.explain.split(':'); go('explain', { k: p[0], id: p[1] }); return; }
   if ((b = e.target.closest('[data-testme]'))) { const p = b.dataset.testme.split(':'); startSkillTest(p[0], p[1]); return; }
+  if ((b = e.target.closest('[data-mcheck]'))) {
+    const card = b.closest('[data-mcard]');
+    if (!card || card.dataset.done) return;
+    card.dataset.done = '1';
+    const ok = b.dataset.mok === '1';
+    let right = '';
+    card.querySelectorAll('[data-mcheck]').forEach((x) => {
+      x.disabled = true;
+      if (x.dataset.mok === '1') { x.classList.add('gok'); right = x.textContent; }
+    });
+    if (!ok) { b.classList.add('gno', 'gsel'); }
+    const res = card.querySelector('.gres');
+    if (res) {
+      res.hidden = false;
+      const why = card.dataset.mwhy || '';
+      res.innerHTML = ok
+        ? `<b class="ok">✓ صح.</b> ${why}`
+        : `<b class="no">✗ مش دي.</b> الصح: <b class="en" dir="ltr">${right}</b>. ${why}`;
+    }
+    return;
+  }
 });
 
 /* ---------- home ---------- */
@@ -839,7 +912,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.12</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.13</p>
   </div>`;
 }
 
@@ -2503,6 +2576,7 @@ function lessonPreview(k, info) {
 function screenSkillExplain(k, id) {
   const m = SKMETA[k], info = lessonInfo(k, id);
   if (!info) return screenSkillLessons(k);
+  if (k === 'grammar' && typeof GUIDE !== 'undefined' && GUIDE[id]) return screenGuideLesson(k, id, info);
   const body = explainBody(k, info);
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
@@ -2595,6 +2669,333 @@ function explainBody(k, info) {
 function startSkillTest(k, id) {
   if (k === 'grammar') return startLesson(id);
   startUnitDrill(k, +id);
+}
+/* ================= شرح الدروس (دليل الدرس) =================
+   مبني على نمط المنصات العالمية:
+   هدف الدرس ← سؤال تشخيصي ← أجزاء صغيرة كل واحد بفكرة وأمثلة بسبب الاستخدام
+   ← جدول تصريف/إملاء ← micro-check بعد كل جزء ← الأخطاء الشائعة ← المقارنة
+   ← ملاحظة نطق/كتابة ← اختبرني
+*/
+
+const GUIDE = {
+  'present-simple': {
+    goal: 'في آخر الدرس ده هتقدر تحكي عن يومك وروتينك وحقائق ثابتة بجمل صح، وتسأل حد عن روتينه، وتنفي الجملة صح.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.', qen: 'She ___ in a bank.',
+      opts: ['work', 'works'],
+      a: 1,
+      why: 'مع she الفعل بياخد s، فالصح works. لو اخترت غلط مش مشكلة، ده اللي الدرس ده هيثبته.',
+    },
+    parts: [
+      {
+        h: 'إمتى بنستخدمه؟',
+        body: [
+          'لما الكلام عن حاجة بتتكرر: عادة، روتين، حاجة بتحصل كل يوم أو كل أسبوع.',
+          'وكمان للحقائق الثابتة اللي مش بتتغير، زي حقائق علمية أو معلومات دائمة عن حد.',
+        ],
+        ex: [
+          { en: 'I drink coffee every morning.', ar: 'أنا بشرب قهوة كل صباح.', why: 'عادة متكررة' },
+          { en: 'My father works in a hospital.', ar: 'أبويا بيشتغل في مستشفى.', why: 'معلومة دائمة عن شخص' },
+          { en: 'Water boils at 100 degrees.', ar: 'الماء بيغلي عند ١٠٠ درجة.', why: 'حقيقة علمية' },
+        ],
+        check: {
+          q: 'جملة عن عادة بتحصل كل يوم. تختار إيه؟', qen: 'She ___ to school by bus.',
+          opts: ['goes', 'is going'],
+          a: 0,
+          why: 'العادة المتكررة بنقولها بالمضارع البسيط، مش المستمر.',
+        },
+      },
+      {
+        h: 'الشكل: الفعل بياخد s مع he / she / it',
+        body: [
+          'كل الفاعلين بياخدوا الفعل زي ما هو، ما عدا he و she و it، دول بس اللي بيزودوا s.',
+          'يعني الـ s مش بتتزود مع I ولا you ولا we ولا they.',
+        ],
+        table: {
+          head: ['الفاعل', 'الفعل', 'مثال'],
+          rows: [
+            ['I / you / we / they', 'زي ما هو', 'They play football.'],
+            ['he / she / it', '+ s', 'She plays football.'],
+          ],
+        },
+        ex: [
+          { en: 'I work in Cairo.', ar: 'أنا بشتغل في القاهرة.' },
+          { en: 'He works in Cairo.', ar: 'هو بيشتغل في القاهرة.', why: 'he خدت s' },
+        ],
+        check: {
+          q: 'اختار شكل الفعل الصح.', qen: 'My sister ___ English very well.',
+          opts: ['speak', 'speaks'],
+          a: 1,
+          why: 'my sister = she، فلازم s.',
+        },
+      },
+      {
+        h: 'الإملاء: إزاي نزود الـ s صح',
+        body: [
+          'القاعدة دي بتوقع الناس في الكتابة أكتر من الكلام، فخد بالك منها مرة واحدة وخلاص.',
+        ],
+        table: {
+          head: ['نهاية الفعل', 'إيه بيحصل', 'أمثلة'],
+          rows: [
+            ['أغلب الأفعال', '+ s', 'work → works · play → plays'],
+            ['s / sh / ch / x / o', '+ es', 'miss → misses · watch → watches · go → goes'],
+            ['حرف ساكن + y', 'الـ y تتحول i + es', 'study → studies · carry → carries'],
+            ['حرف متحرك + y', '+ s بس', 'play → plays · buy → buys'],
+          ],
+        },
+        ex: [
+          { en: 'She studies at night.', ar: 'هي بتدرس بالليل.', why: 'study نهايتها ساكن + y' },
+          { en: 'He goes to the gym.', ar: 'هو بيروح الجيم.', why: 'go نهايتها o، فبنزود es' },
+        ],
+        check: {
+          q: 'الفعل هو finish. اختار الشكل الصح.', qen: 'He ___ his homework after dinner.',
+          opts: ['finishs', 'finishes'],
+          a: 1,
+          why: 'finish نهايتها sh، فبنزود es.',
+        },
+      },
+      {
+        h: 'النفي: don\'t و doesn\'t',
+        body: [
+          'مع I و you و we و they بنقول don\'t + الفعل الأصلي.',
+          'مع he و she و it بنقول doesn\'t + الفعل الأصلي، والـ s بتتشال من الفعل لأنها اتحركت جوّه doesn\'t.',
+        ],
+        ex: [
+          { en: "I don't eat meat.", ar: 'أنا مش باكل لحمة.' },
+          { en: "She doesn't eat meat.", ar: 'هي مش بتاكل لحمة.', why: 'الـ s دخلت في doesn\'t، فالفعل رجع أصلي' },
+        ],
+        check: {
+          q: 'اختار النفي الصح.', qen: 'He ___ like fish.',
+          opts: ["don't", "doesn't"],
+          a: 1,
+          why: 'مع he بنستخدم doesn\'t.',
+        },
+      },
+      {
+        h: 'السؤال: Do و Does',
+        body: [
+          'السؤال بيبدأ بـ Do أو Does، وبعده الفاعل، وبعده الفعل الأصلي.',
+          'بعد does الفعل بيرجع لأصله، مش بياخد s.',
+        ],
+        ex: [
+          { en: 'Do you work here?', ar: 'أنت بتشتغل هنا؟' },
+          { en: 'Does she work here?', ar: 'هي بتشتغل هنا؟', why: 'does بدأت السؤال، فالفعل رجع work' },
+        ],
+        check: {
+          q: 'اختار بداية السؤال الصح.', qen: '___ your brother play football?',
+          opts: ['Do', 'Does'],
+          a: 1,
+          why: 'your brother = he، فبنبدأ بـ Does.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'She work in a bank.', good: 'She works in a bank.', why: 'he / she / it لازم ياخدوا s.' },
+      { bad: "He doesn't works.", good: "He doesn't work.", why: 'الـ s بتدخل في doesn\'t، والفعل بيرجع أصلي.' },
+      { bad: 'Does she works here?', good: 'Does she work here?', why: 'بعد does الفعل أصلي دايمًا.' },
+      { bad: 'I am work every day.', good: 'I work every day.', why: 'الفعل العادي مش بياخد am / is / are.' },
+    ],
+    contrast: {
+      title: 'المضارع البسيط ولا المستمر؟',
+      text: 'البسيط للعادة والحقيقة الثابتة، والمستمر للحاجة اللي بتحصل دلوقتي أو حاجة مؤقتة.',
+      ex: [
+        { en: 'I work in a bank.', ar: 'بشتغل في بنك، دي شغلتي بشكل ثابت.' },
+        { en: "I'm working from home this week.", ar: 'بشتغل من البيت الأسبوع ده بس، مؤقت.' },
+      ],
+    },
+    note: 'في النطق، الـ s الأخيرة بتتنطق /s/ زي works، أو /z/ زي plays، أو /ɪz/ زي watches. مش محتاج تحفظها دلوقتي، بس اسمع الأمثلة كتير وهتلاحظها لوحدك.',
+  },
+
+  'present-continuous': {
+    goal: 'في آخر الدرس ده هتقدر توصف اللي بيحصل دلوقتي، وتفرّق بينه وبين روتينك اليومي.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.', qen: 'Look! The baby ___.',
+      opts: ['sleeps', 'is sleeping'],
+      a: 1,
+      why: 'كلمة Look معناها دلوقتي، فالمستمر هو الصح.',
+    },
+    parts: [
+      {
+        h: 'إمتى بنستخدمه؟',
+        body: [
+          'لحاجة بتحصل في اللحظة اللي بتتكلم فيها.',
+          'وكمان لحاجة مؤقتة بتحصل الفترة دي مش بشكل دائم.',
+        ],
+        ex: [
+          { en: 'I am studying now.', ar: 'أنا بدرس دلوقتي.', why: 'دلوقتي' },
+          { en: 'She is living in Cairo this year.', ar: 'هي عايشة في القاهرة السنة دي.', why: 'مؤقت' },
+        ],
+        check: {
+          q: 'جملة عن حاجة بتحصل في اللحظة دي.', qen: 'Listen! Someone ___ at the door.',
+          opts: ['knocks', 'is knocking'],
+          a: 1,
+          why: 'Listen معناها دلوقتي، فبنستخدم المستمر.',
+        },
+      },
+      {
+        h: 'الشكل: am / is / are + الفعل + ing',
+        body: ['اختار be الصح حسب الفاعل، وبعدها الفعل + ing.'],
+        table: {
+          head: ['الفاعل', 'be', 'مثال'],
+          rows: [
+            ['I', 'am', 'I am working.'],
+            ['he / she / it', 'is', 'She is working.'],
+            ['you / we / they', 'are', 'They are working.'],
+          ],
+        },
+        ex: [
+          { en: 'He is playing now.', ar: 'هو بيلعب دلوقتي.' },
+          { en: 'We are watching a film.', ar: 'إحنا بنتفرج على فيلم.' },
+        ],
+        check: {
+          q: 'اختار be الصح.', qen: 'They ___ waiting outside.',
+          opts: ['is', 'are'],
+          a: 1,
+          why: 'they بياخدوا are.',
+        },
+      },
+      {
+        h: 'إملاء الـ ing',
+        body: ['قواعد بسيطة بتفرق في الكتابة.'],
+        table: {
+          head: ['نهاية الفعل', 'إيه بيحصل', 'أمثلة'],
+          rows: [
+            ['أغلب الأفعال', '+ ing', 'work → working · play → playing'],
+            ['فعل ينتهي بـ e', 'بنشيل الـ e', 'write → writing · make → making'],
+            ['ساكن + متحرك + ساكن', 'بنضاعف الحرف الأخير', 'run → running · sit → sitting'],
+          ],
+        },
+        ex: [
+          { en: 'She is writing an email.', ar: 'هي بتكتب إيميل.', why: 'write شيلنا الـ e' },
+          { en: 'He is running fast.', ar: 'هو بيجري بسرعة.', why: 'run ضاعفنا الـ n' },
+        ],
+        check: {
+          q: 'الفعل هو take. اختار الشكل الصح.', qen: 'He is ___ a shower.',
+          opts: ['takeing', 'taking'],
+          a: 1,
+          why: 'take نهايتها e، فبنشيلها ونزود ing.',
+        },
+      },
+      {
+        h: 'النفي والسؤال',
+        body: [
+          'النفي: بنحط not بعد be. I am not working.',
+          'السؤال: بنقدّم be قبل الفاعل. Are you working?',
+        ],
+        ex: [
+          { en: "She isn't working today.", ar: 'هي مش بتشتغل النهاردة.' },
+          { en: 'Are they coming?', ar: 'هما جايين؟' },
+        ],
+        check: {
+          q: 'اختار بداية السؤال الصح.', qen: '___ you listening to me?',
+          opts: ['Do', 'Are'],
+          a: 1,
+          why: 'المستمر بيسأل بـ be، فبنقول Are you listening.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'She is work now.', good: 'She is working now.', why: 'بعد be لازم الفعل + ing.' },
+      { bad: 'I working now.', good: 'I am working now.', why: 'نسيت be، والفعل لوحده مش كفاية.' },
+      { bad: 'He is knowing the answer.', good: 'He knows the answer.', why: 'أفعال زي know و like و want مش بتستخدم مع المستمر.' },
+      { bad: 'They is playing.', good: 'They are playing.', why: 'they بياخدوا are.' },
+    ],
+    contrast: {
+      title: 'البسيط ولا المستمر؟',
+      text: 'البسيط للعادة، والمستمر للحظة أو للفترة المؤقتة.',
+      ex: [
+        { en: 'I usually walk to work.', ar: 'عادة، بمشي للشغل.' },
+        { en: "I'm walking to work today.", ar: 'النهاردة بس، مؤقت.' },
+      ],
+    },
+    note: 'في الكلام السريع، am / is / are بيتقروا مختصرين: I\'m working، she\'s working، they\'re working. اسمعهم كتير وهتستخدمهم طبيعي.',
+  },
+};
+
+function gGuide(id) { return GUIDE[id] || null; }
+
+function gGuideTable(t) {
+  if (!t) return '';
+  return `<table class="gtab"><thead><tr>${t.head.map((h, i) => `<th class="${i === 0 ? '' : 'ltr'}">${h}</th>`).join('')}</tr></thead><tbody>
+    ${t.rows.map((r) => `<tr>${r.map((c, i) => `<td class="${i === 0 ? '' : 'ltr'}">${c}</td>`).join('')}</tr>`).join('')}
+  </tbody></table>`;
+}
+
+function gGuideCheck(c, i, id) {
+  if (!c) return '';
+  return `<div class="gchk" data-mcard="${i}" data-mwhy="${c.why.replace(/"/g, '&quot;')}">
+    <div class="gq">${c.q}</div>
+    ${c.qen ? `<div class="gqen">${c.qen}</div>` : ''}
+    <div class="gopts">${c.opts.map((o, j) => `<button class="gopt ltr" data-mcheck="${i}:${j}" data-mok="${j === c.a ? 1 : 0}">${o}</button>`).join('')}</div>
+    <div class="gres" hidden></div>
+  </div>`;
+}
+
+function gGuidePart(p, i) {
+  return `<div class="gcard gpart">
+    <div class="gph"><span class="gnum">${fmt(i + 1)}</span><b>${p.h}</b></div>
+    ${(p.body || []).map((l) => `<p class="gp">${l}</p>`).join('')}
+    ${gGuideTable(p.table)}
+    ${(p.ex || []).map((x) => `<div class="gex">
+      <div class="e"><span>${x.en}</span><button class="spk" data-say="${x.en.replace(/"/g, '&quot;')}" style="width:30px;height:30px">${ico('vol', 14)}</button></div>
+      <div class="a">${x.ar}</div>
+      ${x.why ? `<span class="w">${x.why}</span>` : ''}
+    </div>`).join('')}
+    ${gGuideCheck(p.check, i, '')}
+  </div>`;
+}
+
+function screenGuideLesson(k, id, info) {
+  const G = gGuide(id);
+  const m = SKMETA[k] || { name: 'الدرس' };
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-sklesson="${k}:${id}">${ico('chev', 15)} رجوع للدرس</button>
+      <span class="kbd">شرح الدرس</span>
+    </div>
+    <p class="h1">${info.title}</p>
+    <div class="kbd" style="margin-top:4px">${info.tag}</div>
+
+    <div class="gcard ggoal">
+      <div class="gt">${ico('target', 13)} هدف الدرس</div>
+      <div class="gv">${G.goal}</div>
+    </div>
+
+    ${G.diag ? `<div class="gcard" style="padding:14px">
+      <div class="gt" style="color:var(--on-amber);display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800">${ico('bolt', 13)} تشخيص سريع</div>
+      ${gGuideCheck(G.diag, -1, id)}
+    </div>` : ''}
+
+    <div class="gsec"><b>الشرح</b><i></i></div>
+    ${G.parts.map((p, i) => gGuidePart(p, i)).join('')}
+
+    ${G.errors ? `<div class="gcard">
+      <div class="gph"><span class="gnum" style="background:var(--tint-rose);color:var(--on-rose)">!</span><b>أخطاء شائعة</b></div>
+      <p class="gp">دي الأخطاء اللي المصريين بيعملوها فعلًا في النقطة دي.</p>
+      ${G.errors.map((e) => `<div class="gerrow">
+        <div class="ebad"><span>✗</span><s class="en">${e.bad}</s></div>
+        <div class="egood"><span>✓</span><b class="en">${e.good}</b></div>
+        <div class="kbd" style="margin-top:5px">${e.why}</div>
+      </div>`).join('')}
+    </div>` : ''}
+
+    ${G.contrast ? `<div class="gcard">
+      <div class="gph"><span class="gnum" style="background:var(--tint-amber);color:var(--on-amber)">↔</span><b>${G.contrast.title}</b></div>
+      <p class="gp">${G.contrast.text}</p>
+      ${G.contrast.ex.map((x) => `<div class="gex">
+        <div class="e"><span>${x.en}</span><button class="spk" data-say="${x.en.replace(/"/g, '&quot;')}" style="width:30px;height:30px">${ico('vol', 14)}</button></div>
+        <div class="a">${x.ar}</div>
+      </div>`).join('')}
+    </div>` : ''}
+
+    ${G.note ? `<div class="gcard gnote">
+      <div class="gt">${ico('vol', 13)} ملاحظة نطق</div>
+      <div class="gp" style="margin-top:6px">${G.note}</div>
+    </div>` : ''}
+
+    <button class="btn primary full" style="margin-top:14px;padding:17px" data-testme="${k}:${id}">${ico('bolt', 17)} اختبرني على الدرس ده</button>
+    <p class="kbd" style="text-align:center;margin-top:10px">الأسئلة بتتغير كل محاولة</p>
+  </div>`;
 }
 /* ---------- render ---------- */
 function hashOf(r) {
@@ -2860,6 +3261,32 @@ if (RUN && (!location.hash || location.hash === '#/' || location.hash === '#/hom
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+/* ---------- كشف النسخة الجديدة ---------- */
+const APP_VER = '5.13';
+function verNum(v) { return String(v || '').split('.').map(Number); }
+function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
+function showUpdateBar(v) {
+  if (document.getElementById('updbar')) return;
+  const d = document.createElement('div');
+  d.id = 'updbar';
+  d.innerHTML = `<span>فيه نسخة أحدث (${v})</span><button id="updgo">تحديث</button>`;
+  document.body.appendChild(d);
+  document.getElementById('updgo').addEventListener('click', () => {
+    location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home'));
+  });
+}
+let verChecked = 0;
+function checkVersion() {
+  if (Date.now() - verChecked < 60000) return;
+  verChecked = Date.now();
+  fetch('./?v=' + Date.now(), { cache: 'no-store' })
+    .then((r) => r.text())
+    .then((t) => { const m = t.match(/APP_VER = '([0-9.]+)'/); if (m && verNewer(m[1], APP_VER)) showUpdateBar(m[1]); })
+    .catch(() => {});
+}
+setTimeout(checkVersion, 2500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 
 </script>
 </body>

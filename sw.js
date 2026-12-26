@@ -1,4 +1,4 @@
-const CACHE = 'a1w-v24';
+const CACHE = 'a1w-v30';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
@@ -13,7 +13,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   const nav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (nav) {
-    e.respondWith(fetch(req).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('./index.html', c)); return r; })
+    e.respondWith(fetch(req, { cache: 'no-store' }).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('./index.html', c)); return r; })
       .catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))));
     return;
   }
