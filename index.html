@@ -751,7 +751,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 2.8</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 2.9</p>
   </div>`;
 }
 
@@ -1797,6 +1797,11 @@ const SKMETA = {
   pron: { name: 'النطق', ic: 'bolt', what: 'تسمع وتفرّق بين الأصوات المتشابهة، وتقارن نطقك.', lv: ['أصوات مختلفة', 'مقاطع', 'كلمات متشابهة', 'نبرة الجملة', 'نطق حر'] },
   speak: { name: 'التحدث', ic: 'play', what: 'تسجّل صوتك وتقارنه بالنموذج، من غير حكم آلي على لهجتك.', lv: ['كلمة', 'جملة قصيرة', 'سؤال وجواب', 'موقف بسيط', 'حوار'] }
 };
+/* أيقونات ناقصة في خريطة P (كانت بتطلع دايرة فاضية) */
+if (typeof P === 'object') {
+  P.book = '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>';
+  P.play = '<path d="M6 4l14 8-14 8z"/>';
+}
 function skStat(k) { if (!S.sk) S.sk = {}; if (!S.sk[k]) S.sk[k] = { n: 0, ok: 0, best: 0 }; return S.sk[k]; }
 function skHit(k, ok) { if (!k || !SKMETA[k]) return; const s = skStat(k); s.n++; if (ok) s.ok++; }
 function skLevel(k) { const ok = skStat(k).ok; return ok >= 90 ? 5 : ok >= 50 ? 4 : ok >= 25 ? 3 : ok >= 10 ? 2 : 1; }
