@@ -830,7 +830,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.7</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.8</p>
   </div>`;
 }
 
@@ -2132,8 +2132,21 @@ function finishLevelDrill(r, pct) {
 }
 /* ================= كورس القواعد الكامل (دروس مش مستويات) ================= */
 const pick1 = (a) => a[Math.floor(Math.random() * a.length)];
+const MK_FILL = ['is', 'are', 'was', 'were', 'do', 'does', 'did', "don't", "doesn't", "didn't", 'have', 'has', 'had', 'will', 'would', 'been', 'being', 'to', 'ing'];
 function mk(q, correct, wrongs, why) {
-  const opts = shuffleIn([correct, ...wrongs]);
+  /* لازم الاختيارات تكون مختلفة عن بعضها — وإلا بيطلع اختيارين بنفس الكلمة */
+  const seen = new Set([String(correct).toLowerCase()]);
+  const clean = [];
+  (wrongs || []).forEach((w) => {
+    const k = String(w).toLowerCase();
+    if (!seen.has(k)) { seen.add(k); clean.push(w); }
+  });
+  for (const f of MK_FILL) {
+    if (clean.length >= 3) break;
+    const k = f.toLowerCase();
+    if (!seen.has(k)) { seen.add(k); clean.push(f); }
+  }
+  const opts = shuffleIn([correct, ...clean.slice(0, 3)]);
   return { q, opts, a: opts.indexOf(correct), why, kind: 'mcq', sec: 'grammar' };
 }
 const GV = {
