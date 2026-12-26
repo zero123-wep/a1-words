@@ -987,7 +987,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.25</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.26</p>
   </div>`;
 }
 
@@ -1856,15 +1856,28 @@ function buildDaily() {
   const due = dueWords().slice(0, Math.min(6, cap - 4));
   const fresh = unitWords(u).filter((w) => !S.words[w.id] && !S.seen[w.id]).slice(0, Math.max(4, cap - due.length));
   const words = [...due, ...fresh];
+  const wSteps = words.map((w) => ({ kind: 'word', sec: 'word', w }));
+  const sSteps = [];
   const steps = [];
-  words.forEach((w) => steps.push({ kind: 'word', sec: 'word', w }));
   if (c) {
-    pickRotate(c.grammar.items, n, seed).forEach((x) => steps.push(varyItem({ kind: 'mcq', sec: 'grammar', ...x })));
-    pickRotate(c.listen.items, n, seed + 1).forEach((x) => steps.push({ kind: 'listen', sec: 'listen', ...x }));
-    if (c.read) pickRotate(c.read.items, Math.min(2, n), seed + 2).forEach((x) => steps.push({ kind: 'read', sec: 'read', passage: c.read, ...x }));
-    pickRotate(c.write.items, Math.min(2, n), seed + 3).forEach((x) => steps.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
-    pickRotate(c.pron.items, n, seed + 4).forEach((x) => steps.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
-    pickRotate(c.speak.items, 1, seed + 5).forEach((x) => steps.push({ kind: 'speak', sec: 'speak', ...x }));
+    pickRotate(c.grammar.items, n, seed).forEach((x) => sSteps.push(varyItem({ kind: 'mcq', sec: 'grammar', ...x })));
+    pickRotate(c.listen.items, n, seed + 1).forEach((x) => sSteps.push({ kind: 'listen', sec: 'listen', ...x }));
+    if (c.read) pickRotate(c.read.items, Math.min(2, n), seed + 2).forEach((x) => sSteps.push({ kind: 'read', sec: 'read', passage: c.read, ...x }));
+    pickRotate(c.write.items, Math.min(2, n), seed + 3).forEach((x) => sSteps.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
+    pickRotate(c.pron.items, n, seed + 4).forEach((x) => sSteps.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
+    pickRotate(c.speak.items, 1, seed + 5).forEach((x) => sSteps.push({ kind: 'speak', sec: 'speak', ...x }));
+  }
+  /* توزيع: مجموعة كلمات ← جرعة مهارات ← مجموعة كلمات ← جرعة مهارات */
+  const CH = 3;
+  const chunks = (arr, k) => {
+    const out = [], size = Math.ceil(arr.length / k);
+    for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+    return out;
+  };
+  const wc = chunks(wSteps, CH), sc = chunks(sSteps, CH);
+  for (let i = 0; i < Math.max(wc.length, sc.length); i++) {
+    if (wc[i]) steps.push(...wc[i]);
+    if (sc[i]) steps.push(...sc[i]);
   }
   return { kind: 'daily', u, c, steps, i: 0, ok: 0, picked: null, built: [], done: false };
 }
@@ -1912,6 +1925,7 @@ function saveRun() {
     const o = { ...RUN };
     delete o.c;
     o.uN = o.u ? o.u.n : null;
+    o.savedDay = todayKey();
     delete o.u;
     localStorage.setItem(RUNKEY, JSON.stringify(o));
   } catch (e) {}
@@ -1924,6 +1938,7 @@ function loadRun() {
     if (!r || !Array.isArray(r.steps) || !r.steps.length) return null;
     if (r.uN) { r.u = UNITS_N[r.uN]; if (!r.u) return null; r.c = contentOf(r.u); }
     if (r.done && r.doneDay !== todayKey()) return null;
+    if (r.kind === 'daily' && r.savedDay && r.savedDay !== todayKey()) return null;
     return r;
   } catch (e) { return null; }
 }
@@ -5828,7 +5843,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.25';
+const APP_VER = '5.26';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
