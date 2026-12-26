@@ -932,7 +932,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.17</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.18</p>
   </div>`;
 }
 
@@ -2596,7 +2596,7 @@ function lessonPreview(k, info) {
 function screenSkillExplain(k, id) {
   const m = SKMETA[k], info = lessonInfo(k, id);
   if (!info) return screenSkillLessons(k);
-  if (typeof GUIDE !== 'undefined' && GUIDE[k === 'grammar' ? id : k + ':' + id]) return screenGuideLesson(k, id, info);
+  if (typeof gGuideFor !== 'undefined' && gGuideFor(k, id)) return screenGuideLesson(k, id, info);
   const body = explainBody(k, info);
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
@@ -3015,7 +3015,7 @@ function gGuideStepHead(k, id, i, total) {
 }
 
 function screenGuideLesson(k, id, info) {
-  const G = gGuide(k === 'grammar' ? id : k + ':' + id);
+  const G = gGuideFor(k, id);
   if (!GSTEP || GSTEP.k !== k || GSTEP.id !== id) GSTEP = { k: k, id: id, i: 0 };
   const pages = gGuidePages(G);
   const i = Math.max(0, Math.min(GSTEP.i, pages.length - 1));
@@ -5203,6 +5203,202 @@ Object.assign(GUIDE, {
     note: 'الـ I\'m بتنطق كلمة واحدة /aɪm/. لو قلت I am ببطء في الكلام العادي هتبان غريبة.',
   },
 });
+/* ================= مولّد شرح المهارات لكل الوحدات =================
+   بيبني خطوات الشرح من محتوى الوحدة نفسه (نص القراءة، جمل الاستماع،
+   نماذج الكتابة، أزواج النطق، مواقف التحدث، كلمات الوحدة).
+   اليدوي (GUIDE) بياخد الأولوية لو موجود.
+*/
+const SKG_CACHE = {};
+
+function skGuideKey(k, id) { return k + ':' + id; }
+
+function autoSkillGuide(k, id) {
+  const key = skGuideKey(k, id);
+  if (SKG_CACHE[key]) return SKG_CACHE[key];
+  const u = UNITS_N[+id];
+  if (!u) return null;
+  const c = contentOf(u);
+  let G = null;
+
+  if (k === 'word') {
+    const ws = unitWords(u);
+    if (ws.length < 4) return null;
+    const cards = ws.slice(0, 12);
+    const parts = [];
+    for (let i = 0; i < cards.length; i += 4) {
+      const grp = cards.slice(i, i + 4);
+      parts.push({
+        h: i === 0 ? 'كروت الكلمات' : 'كلمات كمان',
+        body: ['كل كارت فيه الكلمة ومعناها ونطقها، ودوس على أيقونة الصوت تسمعها.'],
+        ex: grp.map((w) => ({ en: w.en, ar: w.ar + (w.pr ? ' · ' + w.pr : ''), why: 'من كلمات الوحدة' })),
+        check: i === 0 ? {
+          q: `إيه معنى «${grp[0].en}»؟`,
+          opts: [grp[0].ar, ...ws.filter((x) => x.en !== grp[0].en).slice(0, 2).map((x) => x.ar)],
+          a: 0,
+          why: `${grp[0].en} = ${grp[0].ar}.`,
+        } : null,
+      });
+    }
+    G = {
+      goal: `في آخر الدرس ده هتعرف تستخدم ${fmt(ws.length)} كلمة من «${u.title}» في جمل، مش تحفظها لوحدها.`,
+      diag: {
+        q: 'إزاي تثبت الكلمة في دماغك؟',
+        opts: ['كلمة ومعناها بس', 'كلمة ومعناها وجملة من حياتك'],
+        a: 1,
+        why: 'الربط بجملة هو اللي بيثبت الكلمة.',
+      },
+      parts,
+      errors: [{ bad: 'حفظ الكلمة لوحدها', good: 'حفظها جوه جملة', why: 'الكلمة في سياق بتفضل أطول.' }],
+      note: 'دوس على أيقونة الصوت وكرر وراها بصوت عالي. النطق جزء من الكلمة.',
+    };
+  } else if (k === 'read' && c && c.read) {
+    const r = c.read;
+    G = {
+      goal: `في آخر الدرس ده هتقرا نص «${r.title || u.title}» وتجيب منه المعلومات المطلوبة من غير ترجمة كلمة بكلمة.`,
+      diag: {
+        q: 'قبل ما تقرا، بتعمل إيه؟',
+        opts: ['تترجم كل كلمة', 'تحدد بتدور على إيه'],
+        a: 1,
+        why: 'تحديد الهدف بيخلي القراءة أسرع وأدق.',
+      },
+      parts: [
+        {
+          h: 'استراتيجية القراءة',
+          body: [
+            'اقرا النص مرة كاملة من غير توقف، وبعدها ارجع للأسئلة.',
+            'لو كلمة مش مفهومة، كمّل. المعنى بيبان من الجملة اللي حواليها.',
+          ],
+          ex: [{ en: (r.text || '').split(/[.!?]/)[0] + '.', ar: 'أول جملة في النص', why: 'غالبًا فيها المعلومة الأساسية' }],
+          check: { q: 'أول حاجة تعملها؟', opts: ['تقرا النص كامل', 'تترجم كل كلمة'], a: 0, why: 'القراءة الكاملة الأول بتديك الصورة.' },
+        },
+        {
+          h: 'النص',
+          body: (r.text || '').split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 6),
+          ex: [],
+          check: null,
+        },
+        {
+          h: 'كلمات مساعدة',
+          table: { head: ['الكلمة', 'المعنى'], rows: (r.gloss || []).slice(0, 8) },
+          body: ['دي الكلمات اللي ممكن توقفك في النص.'],
+          check: (r.gloss && r.gloss[0]) ? {
+            q: `إيه معنى «${r.gloss[0][0]}»؟`,
+            opts: [r.gloss[0][1], ...(r.gloss.slice(1, 3).map((g) => g[1]))],
+            a: 0,
+            why: `${r.gloss[0][0]} = ${r.gloss[0][1]}.`,
+          } : null,
+        },
+      ],
+      note: 'القراءة السريعة مهارة بتتحسن بالوقت. ابدأ بالنص مرة واحدة بس في اليوم.',
+    };
+  } else if (k === 'listen' && c && c.listen) {
+    const items = (c.listen.items || []).slice(0, 6);
+    G = {
+      goal: 'في آخر الدرس ده هتسمع جمل قصيرة وتجيب منها المعلومة من أول أو تاني مرة سماع.',
+      diag: { q: 'أول مرة تسمع، بتركز على إيه؟', opts: ['كل كلمة', 'الكلمات المهمة'], a: 1, why: 'الكلمات المفتاحية هي اللي بتوصل المعنى.' },
+      parts: [
+        {
+          h: 'استراتيجية: اسمع مرتين',
+          body: ['المرة الأولى للفكرة العامة، والتانية للتفصيلة اللي السؤال عنها.'],
+          ex: items[0] ? [{ en: items[0].say, ar: items[0].why || '', why: 'جملة من الدرس' }] : [],
+          check: { q: 'لو مش فاهم كلمة، تعمل إيه؟', opts: ['توقف', 'تكمّل وترجع لها في المرة التانية'], a: 1, why: 'الوقوف بيضيع الجملة.' },
+        },
+        {
+          h: 'الجمل اللي هتسمعها',
+          table: { head: ['الجملة', 'ملاحظة'], rows: items.map((it) => [it.say, it.why || '']) },
+          body: ['اسمع كل جملة وكررها قبل ما تحل.'],
+          check: null,
+        },
+      ],
+      note: 'لو محتاج تسمع ٣ مرات، عادي. الاستماع بيتحسن بالتكرار مش بالسرعة.',
+    };
+  } else if (k === 'write' && c && c.write) {
+    const items = (c.write.items || []).slice(0, 5);
+    const orders = items.filter((x) => x.kind === 'order').slice(0, 3);
+    const fills = items.filter((x) => x.kind === 'fill').slice(0, 3);
+    G = {
+      goal: 'في آخر الدرس ده هتكتب جمل صح بترتيب إنجليزي سليم، من غير كتابة حرة.',
+      diag: { q: 'ترتيب الجملة الإنجليزية؟', opts: ['فاعل + فعل + باقي', 'فعل + فاعل + باقي'], a: 0, why: 'الفاعل الأول دايمًا.' },
+      parts: [
+        {
+          h: 'ترتيب الجملة',
+          body: ['فاعل، بعده فعل، بعده باقي الجملة. وأول حرف كبير وآخر الجملة نقطة.'],
+          ex: orders.map((o) => ({ en: o.a, ar: o.ar, why: 'الترتيب الصح' })),
+          check: orders[0] ? {
+            q: 'أنهي ترتيب صح؟',
+            opts: [orders[0].a, orders[0].words.slice().reverse().join(' ')],
+            a: 0,
+            why: 'فاعل + فعل + باقي.',
+          } : null,
+        },
+        {
+          h: 'كلمات بتكمّل الجملة',
+          body: ['في الفراغات، اختار الكلمة اللي تخلي الجملة معنى كامل.'],
+          ex: fills.map((f) => ({ en: (f.before || '') + (f.opts[f.a] || '') + (f.after || ''), ar: f.ar || '', why: f.why || '' })),
+          check: fills[0] ? {
+            q: 'اختار الكلمة الصح.',
+            opts: [fills[0].opts[fills[0].a], ...fills[0].opts.filter((o, i) => i !== fills[0].a).slice(0, 2)],
+            a: 0,
+            why: fills[0].why || '',
+          } : null,
+        },
+      ],
+      note: 'اكتب الجملة بإيدك مرة واحدة على الأقل. الكتابة بتثبت أكتر من القراءة.',
+    };
+  } else if (k === 'pron' && c && c.pron) {
+    const items = (c.pron.items || []).slice(0, 4);
+    G = {
+      goal: 'في آخر الدرس ده هتفرّق بين صوتين متشابهين وتنطقهم صح في كلمات شائعة.',
+      diag: { q: 'إزاي تحسّن نطقك؟', opts: ['تسمع وتكرر بصوت عالي', 'تقرا الشرح بس'], a: 0, why: 'النطق مهارة عضلية، بتتحسن بالتكرار.' },
+      parts: items.map((it) => ({
+        h: 'فرق الصوت: ' + it.opts.join(' / '),
+        body: [it.tip || ''],
+        ex: it.opts.map((o) => ({ en: o, ar: '', why: 'اسمع الفرق' })),
+        check: {
+          q: 'أنهي كلمة سمعتها في الدرس؟',
+          opts: it.opts,
+          a: 0,
+          why: it.tip || '',
+        },
+      })),
+      note: 'دوس على الكلمة وكررها ٣ مرات بصوت عالي. لو مش سامع الفرق، متقدرش تنطقه.',
+    };
+  } else if (k === 'speak' && c && c.speak) {
+    const items = (c.speak.items || []).slice(0, 4);
+    G = {
+      goal: 'في آخر الدرس ده هتقدر ترد في موقف حقيقي بجملة كاملة صح.',
+      diag: { q: 'أحسن بداية للكلام؟', opts: ['جملة قصيرة صح', 'جملة طويلة ومش متأكد منها'], a: 0, why: 'القصير الصح بيبني الثقة.' },
+      parts: [
+        {
+          h: 'الموقف',
+          body: [items[0] ? items[0].q : 'موقف من مواقف الوحدة.'],
+          ex: items.slice(0, 2).map((it) => ({ en: it.model, ar: it.ar || '', why: it.tip || 'نموذج الإجابة' })),
+          check: items[0] ? {
+            q: 'إيه الجملة المناسبة؟',
+            opts: [items[0].model, items[1] ? items[1].model : 'Good night.'],
+            a: 0,
+            why: items[0].tip || '',
+          } : null,
+        },
+        {
+          h: 'جمل نموذجية',
+          table: { head: ['الموقف', 'تقول إيه'], rows: items.map((it) => [it.q, it.model]) },
+          body: ['اسمع النموذج، بعدها قول نسختك.'],
+          check: null,
+        },
+      ],
+      note: 'سجّل نفسك واسمع. هتلاقي الفرق أسرع من أي شرح.',
+    };
+  }
+
+  if (G) SKG_CACHE[key] = G;
+  return G;
+}
+
+function gGuideFor(k, id) {
+  const key = k === 'grammar' ? id : k + ':' + id;
+  return GUIDE[key] || (k === 'grammar' ? null : autoSkillGuide(k, id));
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -5469,7 +5665,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.17';
+const APP_VER = '5.18';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
