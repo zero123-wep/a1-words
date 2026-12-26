@@ -884,7 +884,7 @@ function runLabel(r) {
   if (r.kind === 'test') return 'اختبار وحدة ' + fmt(r.u ? r.u.n : 1);
   if (r.kind === 'lesson') { const L = gLesson(r.lesson); return L ? 'اختبار: ' + L.title : 'اختبار قواعد'; }
   if (r.kind === 'drill') { const m = SKMETA[r.sk]; return m ? 'تمرين ' + m.name : 'تمرين مهارة'; }
-  if (r.kind === 'review') return r.src === 'new' ? 'كلمات جديدة' : 'مراجعة';
+  if (r.kind === 'review') return r.src === 'new' ? 'كلمات جديدة' : r.src === 'book' ? 'دفتر الأخطاء' : 'مراجعة';
   return 'اختبار';
 }
 function runGo(r) {
@@ -1028,7 +1028,7 @@ function screenHome() {
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.30</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.31</p>
   </div>`;
 }
 
@@ -1577,9 +1577,8 @@ function screenQuizResult() {
 }
 /* ---------- دفتر الأخطاء ---------- */
 function startBookSession() {
-  const items = bookWords().map((w) => ({ ...w, say: w.en }));
-  if (!items.length) { toast('دفتر الأخطاء فاضي، تمام كده'); return; }
-  startSession({ mode: 'book', title: 'دفتر الأخطاء', items });
+  if (!bookWords().length) { toast('دفتر الأخطاء فاضي، تمام كده'); return; }
+  clearRun(); go('bookrun');
 }
 
 function screenBook() {
@@ -1593,7 +1592,7 @@ function screenBook() {
         <div style="display:inline-grid;place-items:center;width:68px;height:68px;border-radius:24px;background:var(--tint-mint);border:1px solid var(--tint-mint-line);color:var(--mint)">${ico('check',30)}</div>
         <p style="font-weight:800;margin-top:14px;font-size:15px">الدفتر فاضي</p>
         <p class="sub" style="margin-top:6px;line-height:1.8">كل مرة تقول «مش فاكرها» في الجلسة، أو تغلط في الاختبار، الكلمة تيجي هنا أوتوماتيك.</p>
-        <button class="btn primary full" data-go="session" style="margin-top:16px">ابدأ جلسة</button>
+        <button class="btn ghost full" data-go="words" style="margin-top:16px">روح للكلمات وابدأ</button>
       </div>
     </div>`;
   }
@@ -1987,7 +1986,9 @@ function clearRun() { RUN = null; try { localStorage.removeItem(RUNKEY); } catch
 
 /* ---------- مراجعة النهاردة / كلمات جديدة ---------- */
 function buildReview(limit, src) {
-  const pool = src === 'new' ? newWords(limit || 5) : shuffleIn(dueWords()).slice(0, limit || 20);
+  const pool = src === 'new' ? newWords(limit || 5)
+    : src === 'book' ? shuffleIn(bookWords()).slice(0, limit || 20)
+    : shuffleIn(dueWords()).slice(0, limit || 20);
   if (!pool.length) return null;
   const steps = pool.map((w) => ({ kind: 'word', sec: 'word', w: w, req: false }));
   return { kind: 'review', src: src || 'due', u: nextUnit(), lvl: 1, steps: steps, i: 0, ok: 0, picked: null, built: [], done: false };
@@ -1998,7 +1999,7 @@ function runTop() {
   const r = RUN, cur = r.steps[r.i] ? r.steps[r.i].sec : null;
   const skills = SKILLS.filter(([k]) => r.steps.some((s) => s.sec === k));
   return `<div class="between"><button class="spk" data-quit>${ico('x', 17)}</button>
-      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : r.kind === 'review' ? (r.src === 'new' ? 'كلمات جديدة' : 'مراجعة') : 'تمرين'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
+      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : r.kind === 'review' ? (r.src === 'new' ? 'كلمات جديدة' : r.src === 'book' ? 'دفتر الأخطاء' : 'مراجعة') : 'تمرين'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
     <div class="qbar" style="margin-top:10px"><i style="width:${(r.i / r.steps.length) * 100}%"></i></div>
     <div class="secs">${skills.map(([k, nm, ic]) => `<span class="sec ${k === cur ? 'cur' : ''} ${r.steps.slice(0, r.i).some((s) => s.sec === k) ? 'past' : ''}">${ico(ic, 12)}${nm}</span>`).join('')}</div>`;
 }
@@ -2139,7 +2140,7 @@ function runResult() {
     <div class="body-center">
     <div class="card" style="padding:26px;text-align:center">
       <div class="score ${r.kind === 'test' ? (r.pct >= 80 ? 'ok' : 'bad') : 'ok'}"><b>${fmt(r.kind === 'test' ? r.pct : pct)}٪</b></div>
-      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : r.kind === 'lesson' ? 'خلصت درس ' + (gLesson(r.lesson) ? gLesson(r.lesson).title : '') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠٪ في ' + SKMETA[r.sk].name)) : r.kind === 'review' ? (r.src === 'new' ? 'خلصت الكلمات الجديدة' : 'خلصت مراجعة النهاردة') : 'خلصت التمرين'}</p>
+      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : r.kind === 'lesson' ? 'خلصت درس ' + (gLesson(r.lesson) ? gLesson(r.lesson).title : '') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠٪ في ' + SKMETA[r.sk].name)) : r.kind === 'review' ? (r.src === 'new' ? 'خلصت الكلمات الجديدة' : r.src === 'book' ? 'خلصت تدريب الأخطاء' : 'خلصت مراجعة النهاردة') : 'خلصت التمرين'}</p>
       <p class="sub">${fmt(r.ok)} صح من ${fmt(total)}${r.kind === 'test' && r.pct < 80 ? ' · جرّب تاني من غير عقاب' : ''}</p>
       <div class="skills" style="justify-content:center;margin-top:12px">${skills.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 13)}${nm}</span>`).join('')}</div>
       ${r.kind === 'drill' || r.kind === 'lesson' || r.kind === 'review' ? '' : `<button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>`}
@@ -5665,9 +5666,10 @@ function parseHash() {
   if (h.startsWith('drill/')) return { name: 'drill', k: h.slice(6) };
   if (h === 'review') return { name: 'review' };
   if (h === 'newwords') return { name: 'newwords' };
+  if (h === 'bookrun') return { name: 'bookrun' };
   if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
   if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
-  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords'];
+  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun'];
   return known.includes(h) ? { name: h } : { name: 'home' };
 }
 let lastRouteKey = null;
@@ -5693,8 +5695,8 @@ function render() {
   else if (route.name === 'lessonrun') { if (!RUN || RUN.kind !== 'lesson' || RUN.lesson !== route.id) RUN = buildLessonRun(route.id); html = RUN ? screenRun() : screenLesson(route.id); }
   else if (route.name === 'speed') html = screenSpeed();
   else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = startLevelDrill(route.k, route.lvl); html = RUN ? screenRun() : screenSkill(route.k); }
-  else if (route.name === 'review' || route.name === 'newwords') {
-    const src = route.name === 'newwords' ? 'new' : 'due';
+  else if (route.name === 'review' || route.name === 'newwords' || route.name === 'bookrun') {
+    const src = route.name === 'newwords' ? 'new' : route.name === 'bookrun' ? 'book' : 'due';
     if (!RUN || RUN.kind !== 'review' || RUN.src !== src) RUN = buildReview(src === 'new' ? 5 : 20, src);
     html = RUN ? screenRun() : screenHome();
   }
@@ -5822,7 +5824,7 @@ function bind() {
   const bs = $('#bookStart'); if (bs) bs.addEventListener('click', () => startBookSession());
 
   /* ---------- الوحدات والجلسة اليومية ---------- */
-  if (route.name === 'test' || route.name === 'drill' || route.name === 'lessonrun' || route.name === 'review' || route.name === 'newwords') {
+  if (route.name === 'test' || route.name === 'drill' || route.name === 'lessonrun' || route.name === 'review' || route.name === 'newwords' || route.name === 'bookrun') {
     const ss = app.querySelector('[data-speedstart]'); if (ss) ss.addEventListener('click', startSpeed);
     const sp = app.querySelector('[data-speedstop]'); if (sp) sp.addEventListener('click', stopSpeed);
     const quit = app.querySelector('[data-quit]');
@@ -5902,7 +5904,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.30';
+const APP_VER = '5.31';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
