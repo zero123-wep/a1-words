@@ -1048,12 +1048,22 @@ function screenHome() {
       <button class="hlink" data-go="skills">كل المهارات والأقسام ${ico('chev', 14)}</button>
     </div>
 
+    ${(() => {
+      if (!passedCount()) return '';
+      const nx = storyNext();
+      const label = nx ? `الحكاية · الحلقة ${fmt(nx.n)} — ${nx.title}` : 'الحكاية · الحلقات المفتوحة خلصت';
+      return `<button class="hbook" style="background:var(--tint-mint);border-color:var(--tint-mint-line);color:var(--on-mint)" data-go="story">
+        ${ico('book', 16)} <b>${label}</b>
+        <span style="opacity:.7">${ico('chev', 15)}</span>
+      </button>`;
+    })()}
+
     ${bookCount() ? `<button class="hbook" data-go="book">
       ${ico('book', 16)} <b>${fmt(bookCount())} كلمة في دفتر الأخطاء</b>
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.36</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.38</p>
   </div>`;
 }
 
@@ -3241,7 +3251,7 @@ function screenGuideLesson(k, id, info) {
     ${gGuideStepHead(k, id, i, pages.length)}
     <div class="between" style="margin-bottom:6px">
       <button class="backbtn" data-sklesson="${k}:${id}">${ico('chev', 15)} الدرس</button>
-      <span class="kbd">${pg.t === 'goal' ? 'الهدف' : pg.t === 'diag' ? 'جرّب الأول' : pg.t === 'end' ? 'الخلاصة' : 'شرح'}</span>
+      <span class="kbd">${pg.t === 'goal' ? '' : pg.t === 'diag' ? 'جرّب الأول' : pg.t === 'end' ? 'الخلاصة' : 'شرح'}</span>
     </div>
     <p class="h1" style="font-size:21px">${info.title}</p>
     <div class="kbd" style="margin-top:4px">${info.tag}</div>
@@ -5685,6 +5695,185 @@ function buildLessonRun(id, count) {
   while (steps.length < n && t2 < 80) { t2++; const b = L.gen(); const k = String(b.q); if (seen[k]) continue; seen[k] = 1; steps.push(b); }
   return { kind: 'lesson', sk: 'grammar', lesson: id, u: nextUnit(), steps: gShuffle(steps).slice(0, n), i: 0, ok: 0, picked: null, built: [], done: false };
 }
+/* ================= الحكاية — رواية متسلسلة ================= */
+/* ١٥ حلقة: الحلقة ١ تفتح بعد الوحدة ١، وبعدها حلقة كل ٣ وحدات */
+const STORY = [
+  {
+    n: 1, title: 'أول يوم في القاهرة', unlock: 1,
+    text: "My name is Youssef. I am nineteen years old and I live in Cairo with my family. Today is my first day at a new school. I get up at six o'clock. I eat bread and cheese, and I drink tea. My mother says, \"Good luck!\" I walk to the bus stop. The bus is full, so I stand near the door. A man asks me, \"Are you a student?\" I say, \"Yes, I am.\" He smiles and says, \"Me too. My name is Karim.\" We talk about our school and our teachers. Karim is friendly and funny. When we arrive, we are not late.",
+    gloss: [['name', 'اسم'], ['nineteen', 'تسعتاشر'], ['live', 'يعيش / يسكن'], ['with', 'مع / ب'], ['family', 'العيلة'], ['today', 'النهاردة']],
+    q: [
+      { t: 'main', q: 'الحلقة كلها بتتكلم عن إيه؟', opts: ['أول يوم ليوسف في مدرسة جديدة', 'رحلة يوسف للساحل', 'امتحان صعب'], a: 0 },
+      { t: 'detail', q: 'بيوسف بيروح المدرسة إزاي؟', opts: ['بالأتوبيس', 'مشي', 'بالعربية'], a: 0 },
+      { t: 'word', q: 'كلمة «full» في الحلقة معناها إيه؟', opts: ['مليان', 'فاضي', 'سريع'], a: 0 },
+      { t: 'infer', q: 'من كلام كريم نقدر نقول إنه…', opts: ['ودود وبيحب يتكلم', 'غاضب وهادي', 'خايف من المدرسة'], a: 0 }
+    ]
+  },
+  {
+    n: 2, title: 'صاحب جديد', unlock: 4,
+    text: "Karim and I sit together in the classroom. Our teacher is Mrs Mona. She teaches English. She writes her name on the board and asks, \"Who wants to read?\" Nobody answers. Then Karim raises his hand and reads a short story. His English is good. After the lesson, we eat our sandwiches in the garden. Karim tells me about his family. He has two brothers and one sister. His father works in a bank and his mother is a doctor. \"Do you like football?\" he asks. \"Yes, but I am not a good player,\" I say. He laughs. \"That is not a problem. We can practise together.\"",
+    gloss: [['together', 'مع بعض'], ['classroom', 'فصل (الأوضة)'], ['teacher', 'مدرس'], ['english', 'إنجليزي'], ['name', 'اسم'], ['read', 'يقرأ']],
+    q: [
+      { t: 'detail', q: 'المدرّسة بتدرّس إيه؟', opts: ['إنجليزي', 'رياضيات', 'تاريخ'], a: 0 },
+      { t: 'main', q: 'الحلقة عن إيه؟', opts: ['صداقة يوسف وكريم في المدرسة', 'امتحان اللغة', 'سفر كريم'], a: 0 },
+      { t: 'infer', q: 'كريم لما ضحك، ده معناه إنه…', opts: ['متفهم ومش بيتريق', 'زعلان', 'مش مهتم'], a: 0 },
+      { t: 'word', q: '«raises his hand» معناها…', opts: ['يرفع إيده', 'ينزل إيده', 'يغسل إيده'], a: 0 }
+    ]
+  },
+  {
+    n: 3, title: 'الكورة بعد المدرسة', unlock: 7,
+    text: "On Thursday we do not have lessons in the afternoon. Karim takes his ball and we go to a small park near the school. Some boys play there every day. We join them. I am slow, and the other team scores two goals. I feel sad. Karim comes to me and says, \"Look at the goal, not at your feet.\" I try again. This time I run fast and I kick the ball. It goes in! Everyone shouts. After the game we sit under a tree and drink water. \"You see?\" says Karim. \"You only need practice.\" I go home tired but very happy.",
+    gloss: [['thursday', 'الخميس'], ['have', 'عنده / يملك'], ['afternoon', 'بعد الضهر'], ['ball', 'كورة'], ['small', 'صغير'], ['park', 'جنينة عامة']],
+    q: [
+      { t: 'main', q: 'إيه اللي اتغير في الحلقة؟', opts: ['يوسف سجل هدف بعد ما كان بطيء', 'يوسف ساب المدرسة', 'كريم ساب الفريق'], a: 0 },
+      { t: 'detail', q: 'كريم قال ليوسف يبص على إيه؟', opts: ['على المرمى', 'على قدمه', 'على الكورة بس'], a: 0 },
+      { t: 'word', q: '«tired» معناها…', opts: ['تعبان', 'مبسوط', 'جوعان'], a: 0 },
+      { t: 'infer', q: 'يوسف رجع البيت مبسوط ليه؟', opts: ['لأنه جرب تاني ونجح', 'لأنه كسب فلوس', 'لأنه مبارة اتلغت'], a: 0 }
+    ]
+  },
+  {
+    n: 4, title: 'المكتبة والكتاب', unlock: 10,
+    text: "Our teacher gives us homework: read a short book and write about it. I go to the school library. There are many books, but I do not know which one to choose. A girl is standing near the shelf. Her name is Salma. \"Try this one,\" she says. \"It is about a boy who travels to another country.\" The book is small, only sixty pages. I read ten pages at home. Some words are new for me, so I write them in my notebook. In the morning I tell Salma, \"I like the story.\" She smiles. \"When you finish it, we can talk about the end.\"",
+    gloss: [['teacher', 'مدرس'], ['homework', 'واجب'], ['read', 'يقرأ'], ['short', 'قصير'], ['book', 'كتاب'], ['write', 'يكتب']],
+    q: [
+      { t: 'detail', q: 'الوظيفة كانت إيه؟', opts: ['يقرا كتاب ويكتب عنه', 'يكتب قصة من دماغه', 'يحفظ عشر كلمات'], a: 0 },
+      { t: 'word', q: '«shelf» معناها…', opts: ['رف', 'شباك', 'باب'], a: 0 },
+      { t: 'main', q: 'الحلقة بتحكي عن إيه؟', opts: ['يوسف بيلاقي كتاب بمساعدة سلمى', 'يوسف بيسافر', 'سلمى بتغيّر المدرسة'], a: 0 },
+      { t: 'infer', q: 'يوسف بيكتب الكلمات الجديدة ليه؟', opts: ['عشان يتعلمها ويفتكرها', 'عشان يعرضها على المدرّسة بس', 'عشان يديها لسلمى'], a: 0 }
+    ]
+  },
+  {
+    n: 5, title: 'يوم صعب', unlock: 13,
+    text: "On Sunday I wake up late. My alarm clock does not work, so I run to the bus stop without breakfast. The bus is late too. When I arrive at school, the door of the classroom is closed. I wait outside. Mrs Mona opens the door and says, \"Youssef, the test starts in five minutes.\" My face goes red. I did not study for the test. I open my notebook and read quickly. The test is difficult, but I remember many words from my notebook. After the test, Karim says, \"How was it?\" \"Not perfect,\" I say, \"but not terrible.\" He smiles. \"Next time, put two alarms.\"",
+    gloss: [['sunday', 'الحد'], ['wake', 'يصحى / يصحي'], ['late', 'متأخر'], ['clock', 'ساعة (حيطة)'], ['work', 'شغل / يشتغل'], ['stop', 'يقف / يوقف']],
+    q: [
+      { t: 'main', q: 'المشكلة الأساسية في الحلقة إيه؟', opts: ['يوسف صحي متأخر وكان عنده اختبار', 'يوسف نسي كتابه', 'المدرّسة مرضت'], a: 0 },
+      { t: 'detail', q: 'الاختبار كان بعد كام دقيقة من فتح الباب؟', opts: ['خمسة', 'عشرة', 'نص ساعة'], a: 0 },
+      { t: 'word', q: '«difficult» عكسها…', opts: ['easy', 'long', 'full'], a: 0 },
+      { t: 'infer', q: 'كريم قال «حطّ منبهين» يعني…', opts: ['بينصحه بطريقة ودودة', 'بيتريق عليه', 'بيطلب منه حاجة'], a: 0 }
+    ]
+  }
+];
+
+const STORY_STEP = 3;   // حلقة كل ٣ وحدات بعد الأولى
+function storyNeed(n) { return n === 1 ? 1 : STORY_STEP * (n - 1) + 1; }
+function storyIsOpen(n) { return passedCount() >= storyNeed(n); }
+function storyDone(n) { return !!(S.story && S.story.done && S.story.done[n]); }
+function storyScore(n) { return S.story && S.story.scores ? (S.story.scores[n] || 0) : 0; }
+function storyNext() { for (let i = 0; i < STORY.length; i++) { const e = STORY[i]; if (storyIsOpen(e.n) && !storyDone(e.n)) return e; } return null; }
+
+let SEP = null; // حالة الحلقة المفتوحة
+
+function screenStory() {
+  const next = storyNext();
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:6px">
+      <div><p class="h1">الحكاية</p><p class="sub">رواية قصيرة عن يوسف في القاهرة — حلقة كل ٣ وحدات</p></div>
+      <button class="spk" data-go="home" aria-label="رجوع">${ico('chev', 18)}</button>
+    </div>
+    ${next ? `<button class="btn primary full" style="margin-top:10px;padding:16px" data-story="${next.n}">${ico('book', 16)} اقرا الحلقة ${fmt(next.n)} — ${next.title}</button>` : ''}
+    <div class="card" style="padding:8px;margin-top:12px">
+      ${STORY.map((e) => {
+        const open = storyIsOpen(e.n), done = storyDone(e.n), sc = storyScore(e.n);
+        return `<button class="wrow" data-story="${open ? e.n : ''}" ${open ? '' : 'disabled'} style="width:100%;text-align:right;opacity:${open ? 1 : .55}">
+          <div class="l" style="min-width:0">
+            <div class="en" style="font-size:14px">الحلقة ${fmt(e.n)} · ${e.title}</div>
+            <div class="ar">${open ? (done ? `خلصتها · ${fmt(sc)}٪` : 'مفتوحة') : `تفتح بعد الوحدة ${fmt(storyNeed(e.n))}`}</div>
+          </div>
+          <span style="font-size:12px;font-weight:800;color:${done ? 'var(--mint)' : 'var(--muted)'}">${done ? '✓' : open ? ico('chev', 14) : ico('lock', 14)}</span>
+        </button>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function screenStoryEp(n) {
+  const e = STORY.filter((x) => x.n === n)[0];
+  if (!e) return screenStory();
+  if (!SEP || SEP.n !== n) SEP = { n: n, phase: 'read', qi: 0, picked: null, ok: 0, gloss: null };
+  if (SEP.phase === 'read') {
+    return `<div class="screen">
+      <div class="between" style="margin-bottom:8px">
+        <button class="backbtn" data-go="story">${ico('chev', 15)} الحكاية</button>
+        <span class="kbd">حلقة ${fmt(n)} من ${fmt(STORY.length)}</span>
+      </div>
+      <p class="h1" style="font-size:20px">${e.title}</p>
+      <div class="card" style="padding:16px;margin-top:10px">
+        <p class="storytx" dir="ltr">${storyTextHtml(e)}</p>
+      </div>
+      ${SEP.gloss ? `<div class="card" style="padding:12px;margin-top:10px"><b style="font-size:13px">${SEP.gloss.w}</b><div class="kbd" style="margin-top:4px">${SEP.gloss.ar}</div></div>` : ''}
+      <div class="row" style="gap:8px;margin-top:12px">
+        <button class="btn ghost full" data-storysay="${n}">${ico('vol', 16)} اسمع الحلقة</button>
+        <button class="btn primary full" data-storyq="1">${ico('bolt', 16)} خلصت القراءة</button>
+      </div>
+      <p class="kbd" style="text-align:center;margin-top:10px">دوس على أي كلمة مشروحة (بخط تحت) تشوف معناها.</p>
+    </div>`;
+  }
+  const q = e.q[SEP.qi];
+  const last = SEP.qi + 1 >= e.q.length;
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-storyback="1">${ico('chev', 15)} الحلقة</button>
+      <span class="kbd">سؤال ${fmt(SEP.qi + 1)} من ${fmt(e.q.length)}</span>
+    </div>
+    <div class="qbar"><i style="width:${Math.round((SEP.qi / e.q.length) * 100)}%"></i></div>
+    <div class="run" style="margin-top:14px">
+      <p class="q" dir="rtl">${q.q}</p>
+      <div class="opts">${q.opts.map((o, i) => {
+        const cls = SEP.picked === null ? '' : i === q.a ? 'ok' : i === SEP.picked ? 'bad' : '';
+        return `<button class="opt ${cls}" data-storyans="${i}" dir="auto" ${SEP.picked !== null ? 'disabled' : ''}>${o}</button>`;
+      }).join('')}</div>
+      ${SEP.picked !== null ? `<div class="fb ${SEP.picked === q.a ? 'ok' : 'bad'}"><b>${SEP.picked === q.a ? 'صح ✓' : 'غلط'}</b>${SEP.picked === q.a ? '' : `<span class="fbline">الصح: ${q.opts[q.a]}</span>`}</div>` : ''}
+      ${SEP.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-storynext="1">${last ? 'شوف النتيجة' : 'كمّل'}</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function storyTextHtml(e) {
+  let t = e.text;
+  const g = e.gloss || [];
+  g.forEach((pair, i) => {
+    const re = new RegExp('\\b' + pair[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+    t = t.replace(re, `<u data-gloss="${i}" style="cursor:pointer;text-decoration-style:dotted">$&</u>`);
+  });
+  return t;
+}
+
+function storyStart(n) { SEP = { n: n, phase: 'read', qi: 0, picked: null, ok: 0, gloss: null }; go('storyep', { n: n }); }
+function storyAnswer(i) {
+  const e = STORY.filter((x) => x.n === SEP.n)[0];
+  const q = e.q[SEP.qi];
+  SEP.picked = i;
+  if (i === q.a) { SEP.ok++; skHit('read', true); addXp(4); }
+  else skHit('read', false);
+  render();
+}
+function storyNextQ() {
+  const e = STORY.filter((x) => x.n === SEP.n)[0];
+  SEP.qi++; SEP.picked = null;
+  if (SEP.qi >= e.q.length) {
+    const pct = Math.round((SEP.ok / e.q.length) * 100);
+    if (!S.story) S.story = { done: {}, scores: {}, read: [] };
+    S.story.done[e.n] = true;
+    S.story.scores[e.n] = Math.max(S.story.scores[e.n] || 0, pct);
+    if (!S.story.read) S.story.read = [];
+    if (S.story.read.indexOf(e.n) < 0) S.story.read.push(e.n);
+    save();
+    toast(`خلصت الحلقة ${e.n} · ${pct}٪`);
+    go('story');
+    return;
+  }
+  render();
+}
+function storyGlossTap(i) {
+  const e = STORY.filter((x) => x.n === SEP.n)[0];
+  const pair = e.gloss[i];
+  SEP.gloss = { w: pair[0], ar: pair[1] };
+  // الكلمة الجديدة تدخل المراجعة بكرة (لأنه قابلها فعلًا)
+  const w = WORDS.filter((x) => x.en.toLowerCase() === String(pair[0]).toLowerCase())[0];
+  if (w && !S.words[w.id]) { S.words[w.id] = { box: 0, due: (function () { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); })(), reps: 1, ok: 0, bad: 0, last: todayKey() }; save(); }
+  render();
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -5716,9 +5905,11 @@ function parseHash() {
   if (h === 'review') return { name: 'review' };
   if (h === 'newwords') return { name: 'newwords' };
   if (h === 'bookrun') return { name: 'bookrun' };
+  if (h === 'story') return { name: 'story' };
+  if (h.startsWith('story/')) return { name: 'storyep', n: +h.slice(6) || 1 };
   if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
   if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
-  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun'];
+  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun', 'story'];
   return known.includes(h) ? { name: h } : { name: 'home' };
 }
 let lastRouteKey = null;
@@ -5749,6 +5940,8 @@ function render() {
     if (!RUN || RUN.kind !== 'review' || RUN.src !== src) RUN = buildReview(src === 'new' ? 5 : 20, src);
     html = RUN ? screenRun() : screenHome();
   }
+  else if (route.name === 'story') html = screenStory();
+  else if (route.name === 'storyep') html = screenStoryEp(route.n);
   else if (route.name === 'session') html = screenSession();
   else if (route.name === 'words') html = route.topic ? screenTopic(route.topic) : screenWords();
   else if (route.name === 'topic') html = screenTopic(route.topic);
@@ -5871,6 +6064,14 @@ function bind() {
     e.stopPropagation(); bookDrop(b.dataset.bookDel); toast('اتشالت من الدفتر'); render();
   }));
   const bs = $('#bookStart'); if (bs) bs.addEventListener('click', () => startBookSession());
+  /* الحكاية */
+  app.querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.story; if (n) storyStart(n); }));
+  const sqq = app.querySelector('[data-storyq]'); if (sqq) sqq.addEventListener('click', () => { SEP.phase = 'q'; SEP.qi = 0; SEP.picked = null; render(); });
+  const sback = app.querySelector('[data-storyback]'); if (sback) sback.addEventListener('click', () => { SEP.phase = 'read'; render(); });
+  const ssay = app.querySelector('[data-storysay]'); if (ssay) ssay.addEventListener('click', () => { const e = STORY.filter((x) => x.n === SEP.n)[0]; speak(e.text); });
+  const snx = app.querySelector('[data-storynext]'); if (snx) snx.addEventListener('click', storyNextQ);
+  app.querySelectorAll('[data-storyans]').forEach((b) => b.addEventListener('click', () => { if (SEP.picked === null) storyAnswer(+b.dataset.storyans); }));
+  app.querySelectorAll('[data-gloss]').forEach((u) => u.addEventListener('click', () => storyGlossTap(+u.dataset.gloss)));
   /* سرعة القراءة — الربط لازم يكون بره بلوك التمارين */
   const spst = app.querySelector('[data-speedstart]'); if (spst) spst.addEventListener('click', startSpeed);
   const spsp = app.querySelector('[data-speedstop]'); if (spsp) spsp.addEventListener('click', stopSpeed);
@@ -5957,7 +6158,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.36';
+const APP_VER = '5.38';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
