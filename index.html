@@ -363,8 +363,9 @@ function startSession() {
   const fresh = newWords(Math.max(6, S.goal - due.length));
   const q = [...due, ...fresh].slice(0, Math.max(10, S.goal));
   if (!q.length) { toast('مفيش كلمات جديدة، خلصت كل الكلمات 🎉'); return; }
-  sess = { q, i: 0, shown: false, combo: 0, xp: 0, right: 0, wrong: 0, start: Date.now() };
+  sess = { q, i: 0, combo: 0, xp: 0, right: 0, wrong: 0, start: Date.now() };
   go('session');
+  setTimeout(() => speak(q[0].en), 320);
 }
 function screenSession() {
   if (!sess) {
@@ -391,16 +392,13 @@ function screenSession() {
     </div>
     <div class="wcard" id="card">
       <div class="enw en">${w.en}</div>
-      ${sess.shown ? `<div class="arw">${w.ar}</div>${w.pr ? `<div class="prw">${w.pr}</div>` : ''}` :
-        `<div class="hint">دوس على الكارت تشوف المعنى 👆</div>`}
-      <button class="spk" id="spk" style="position:absolute;top:12px;left:12px">${IC.vol}</button>
+      <div class="arw">${w.ar}</div>
+      ${w.pr ? `<div class="prw">${w.pr}</div>` : ''}
     </div>
-    ${sess.shown ? `<div class="grades">
-        <button class="g0" data-g="0">مش فاكرها</button>
-        <button class="g1" data-g="1">صعبة</button>
-        <button class="g2" data-g="2">كويسة</button>
-        <button class="g3" data-g="3">سهلة</button>
-      </div>` : `<button class="btn ghost full" id="showBtn" style="margin-top:14px">وريني المعنى</button>`}
+    <div class="grades" style="grid-template-columns:1fr 1fr;margin-top:16px">
+      <button class="g0" data-g="0" style="padding:16px;font-size:15px">نسيتها</button>
+      <button class="g3" data-g="2" style="padding:16px;font-size:15px">فاكرها</button>
+    </div>
   </div>`;
 }
 function screenSummary() {
@@ -608,12 +606,6 @@ function bind() {
 
   const start = $('#startBtn'); if (start) start.addEventListener('click', () => { startSession(); });
   const again = $('#againBtn'); if (again) again.addEventListener('click', () => { sess = null; startSession(); });
-  const show = $('#showBtn');
-  if (show) show.addEventListener('click', () => { sess.shown = true; speak(sess.q[sess.i].en); render(); });
-  const card = $('#card');
-  if (card) card.addEventListener('click', (e) => { if (e.target.closest('#spk')) return; if (!sess.shown) { sess.shown = true; speak(sess.q[sess.i].en); render(); } });
-  const spk = $('#spk'); if (spk) spk.addEventListener('click', (e) => { e.stopPropagation(); speak(sess.q[sess.i].en); });
-
   app.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', (e) => {
     const g = +b.dataset.g;
     const w = sess.q[sess.i];
@@ -625,8 +617,9 @@ function bind() {
     addXp(gain + bonus);
     addStudy(1);
     xpfly(e, gain + bonus);
-    sess.i++; sess.shown = false;
+    sess.i++;
     render();
+    if (sess.i < sess.q.length) setTimeout(() => speak(sess.q[sess.i].en), 260);
   }));
 
   const q = $('#q');
