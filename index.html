@@ -528,6 +528,108 @@ function screenRefs() {
     </div>
   </div>`;
 }
+/* ---------- topic hub + quiz ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function topicStats(name) {
+  const pool = WORDS.filter((w) => w.t === name);
+  const done = pool.filter((w) => S.words[w.id]).length;
+  const master = pool.filter((w) => (S.words[w.id] || {}).box >= 4).length;
+  return { pool, done, master, pct: pool.length ? Math.round((done / pool.length) * 100) : 0 };
+}
+function screenTopic(name) {
+  const st = topicStats(name);
+  const unlocked = st.pct >= 40;
+  const best = (S.quizBest || {})[name];
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:12px">
+      <div><p class="h1">${st.pool[0]?.ta || name}</p>
+        <p class="sub">${fmt(st.pool.length)} كلمة · ${fmt(st.done)} بدأتها · ${fmt(st.master)} متقنة</p></div>
+      <button class="btn ghost" data-go="words" style="padding:10px 14px">رجوع</button>
+    </div>
+    <div class="card" style="padding:14px">
+      <div class="between" style="font-size:12px;font-weight:700;color:var(--ink2)"><span>تقدمك في الموضوع</span><span>${fmt(st.pct)}%</span></div>
+      <div style="height:8px;border-radius:999px;background:#eef1f6;overflow:hidden;margin-top:8px">
+        <i style="display:block;height:100%;width:${st.pct}%;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#0fb894)"></i>
+      </div>
+    </div>
+    <div style="display:grid;gap:12px;margin-top:14px">
+      <div class="tile" data-session-topic="${name}" style="padding:18px">
+        <div class="row" style="gap:12px"><div class="ico" style="font-size:20px">🎯</div>
+          <div style="flex:1"><b style="font-size:15px">جلسة مراجعة</b><div class="kbd">كلمة + معنى + نطق، وانت تقول فاكر ولا لأ</div></div>
+          <div style="font-size:20px;color:var(--brand)">›</div></div>
+      </div>
+      <div class="tile" data-quiz="${name}" style="padding:18px;${unlocked ? '' : 'opacity:.55'}">
+        <div class="row" style="gap:12px"><div class="ico" style="font-size:20px">${unlocked ? '🧠' : '🔒'}</div>
+          <div style="flex:1"><b style="font-size:15px">اختبار الموضوع</b>
+            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}%` : '١٢ سؤال اختيار من متعدد') : `يتفتح لما تبدأ ${fmt(40)}% من كلمات الموضوع`}</div></div>
+          <div style="font-size:20px;color:var(--brand)">›</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+let quiz = null;
+function startQuiz(name) {
+  const { pool } = topicStats(name);
+  if (topicStats(name).pct < 40) { toast('الاختبار بيتفتح لما تبدأ ٤٠% من كلمات الموضوع'); return; }
+  const n = Math.min(12, pool.length);
+  const pick = shuffle([...pool]).slice(0, n);
+  const qs = pick.map((w) => {
+    const kind = Math.random() < 0.5 ? 'en2ar' : 'ar2en';
+    const others = shuffle(pool.filter((x) => x.id !== w.id)).slice(0, 3);
+    return { w, kind, opts: shuffle([w, ...others]) };
+  });
+  quiz = { topic: name, qs, i: 0, correct: 0, wrong: [], picked: null };
+  go('quiz');
+}
+function screenQuiz() {
+  if (!quiz) return `<div class="screen"><p class="h1">اختبار</p></div>`;
+  if (quiz.i >= quiz.qs.length) return screenQuizResult();
+  const q = quiz.qs[quiz.i];
+  const prompt = q.kind === 'en2ar' ? q.w.en : q.w.ar;
+  const isEn = q.kind === 'en2ar';
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:10px">
+      <span class="chip">${fmt(quiz.i + 1)} / ${fmt(quiz.qs.length)}</span>
+      <span class="chip pill-grad">اختبار · ${q.kind === 'en2ar' ? 'اختار المعنى' : 'اختار الكلمة'}</span>
+      <span class="chip" style="background:#e8f7f1;color:#0b7a5d">${fmt(quiz.correct)} صح</span>
+    </div>
+    <div style="height:6px;border-radius:999px;background:#eef1f6;overflow:hidden;margin-bottom:14px">
+      <i style="display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#0fb894);width:${(quiz.i / quiz.qs.length) * 100}%;transition:width .35s"></i>
+    </div>
+    <div class="wcard" style="min-height:150px;padding:22px">
+      <div class="${isEn ? 'enw en' : 'arw'}" style="${isEn ? '' : 'font-size:26px'}">${prompt}</div>
+      ${isEn ? `<div class="hint">إيه معناها؟</div>` : `<div class="hint">إيه الكلمة الإنجليزية؟</div>`}
+    </div>
+    <div style="display:grid;gap:9px;margin-top:14px" id="opts">
+      ${q.opts.map((o, idx) => {
+        const txt = isEn ? o.ar : o.en;
+        let cls = 'btn ghost full';
+        let style = 'text-align:right;padding:15px 16px;font-size:14.5px;font-weight:700;';
+        if (quiz.picked !== null) {
+          if (o.id === q.w.id) { style += 'background:linear-gradient(135deg,#10b981,#059669);color:#fff;'; }
+          else if (idx === quiz.picked) { style += 'background:#fee2e2;color:#b91c1c;'; }
+        }
+        return `<button class="${cls}" data-opt="${idx}" style="${style}" ${quiz.picked !== null ? 'disabled' : ''}>${isEn ? `<span class="en">${txt}</span>` : txt}</button>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function screenQuizResult() {
+  const total = quiz.qs.length;
+  const pct = Math.round((quiz.correct / total) * 100);
+  const best = (S.quizBest || {})[quiz.topic] || 0;
+  return `<div class="screen" style="text-align:center">
+    <div style="font-size:54px;margin-top:8px">${pct >= 80 ? '🏆' : pct >= 50 ? '💪' : '🌱'}</div>
+    <p class="h1" style="margin-top:8px">${fmt(pct)}%</p>
+    <p class="sub">${fmt(quiz.correct)} صح من ${fmt(total)} · أحسن نتيجة قبل كده ${fmt(best)}%</p>
+    ${quiz.wrong.length ? `<div class="card" style="margin-top:16px;text-align:right;overflow:hidden">
+      <div style="padding:12px 14px;font-weight:800;font-size:13px;border-bottom:1px solid var(--line)">كلمات تراجعها</div>
+      ${quiz.wrong.map((w) => `<div class="wrow"><div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div></div></div>`).join('')}
+    </div>` : `<div class="card" style="margin-top:16px;padding:18px"><b>كل الإجابات صح 🎉</b></div>`}
+    <button class="btn primary full" id="quizAgain" style="margin-top:16px">اختبار تاني</button>
+    <button class="btn ghost full" data-go="words" style="margin-top:8px">للمواضيع</button>
+  </div>`;
+}
 /* ---------- progress ---------- */
 function screenProgress() {
   const boxes = [0, 0, 0, 0, 0, 0];
@@ -593,6 +695,8 @@ function render() {
   if (route.name === 'home') html = screenHome();
   else if (route.name === 'session') html = screenSession();
   else if (route.name === 'words') html = route.topic ? screenTopic(route.topic) : screenWords();
+  else if (route.name === 'topic') html = screenTopic(route.topic);
+  else if (route.name === 'quiz') html = screenQuiz();
   else if (route.name === 'refs') html = screenRefs();
   else if (route.name === 'progress') html = screenProgress();
   app.innerHTML = html;
@@ -602,11 +706,33 @@ function render() {
 
 function bind() {
   const app = $('#app');
-  app.querySelectorAll('[data-topic]').forEach((t) => t.addEventListener('click', () => {
-    const name = t.dataset.topic;
+  app.querySelectorAll('[data-topic]').forEach((t) => t.addEventListener('click', () => go('topic', { topic: t.dataset.topic })));
+  app.querySelectorAll('[data-session-topic]').forEach((t) => t.addEventListener('click', () => {
+    const name = t.dataset.sessionTopic;
     const items = WORDS.filter((w) => w.t === name).map((w) => ({ ...w, say: w.en }));
     startSession({ mode: 'word', title: name, items });
   }));
+  app.querySelectorAll('[data-quiz]').forEach((t) => t.addEventListener('click', () => startQuiz(t.dataset.quiz)));
+  app.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
+    if (!quiz || quiz.picked !== null) return;
+    const idx = +b.dataset.opt, q = quiz.qs[quiz.i];
+    const ok = q.opts[idx].id === q.w.id;
+    quiz.picked = idx;
+    if (ok) { quiz.correct++; addXp(6); } else { quiz.wrong.push(q.w); }
+    render();
+    setTimeout(() => {
+      quiz.i++; quiz.picked = null;
+      if (quiz.i >= quiz.qs.length) {
+        const pct = Math.round((quiz.correct / quiz.qs.length) * 100);
+        S.quizBest = S.quizBest || {};
+        if (pct > (S.quizBest[quiz.topic] || 0)) S.quizBest[quiz.topic] = pct;
+        save();
+        if (pct >= 80) burst();
+      }
+      render();
+    }, ok ? 750 : 1500);
+  }));
+  const qa = $('#quizAgain'); if (qa) qa.addEventListener('click', () => startQuiz(quiz.topic));
   app.querySelectorAll('[data-deck]').forEach((b) => b.addEventListener('click', () => {
     const kind = b.dataset.deck;
     const items = kind === 'irregular'
