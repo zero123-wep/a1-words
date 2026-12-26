@@ -599,6 +599,9 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
   color:var(--ink);font-family:Manrope,system-ui;font-size:17px;font-weight:700;direction:ltr;text-align:left;outline:none}
 .dictin:focus{border-color:var(--violet)}
 .spk.big{background:linear-gradient(135deg,#8B7CFF,#4B3AE0);color:#fff;border:0;box-shadow:0 14px 28px -14px rgba(75,58,224,.7)}
+
+@keyframes popIn{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:popIn .22s ease-out}
 </style>
 </head>
 <body>
@@ -1107,7 +1110,7 @@ function screenHome() {
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.39</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.40</p>
   </div>`;
 }
 
@@ -5923,25 +5926,25 @@ function storyGlossTap(i) {
 /* محادثات A1 قصيرة (٤–٦ سطور) — كل واحدة مرتبطة بوحدة تفتح لما يوصلها */
 const DIALOGS = [
   { n: 1, unlock: 1, place: 'في المقهى', lines: [["Waiter", "Good morning! What would you like?"], ["Youssef", "Good morning. A cup of tea, please."], ["Waiter", "Sugar?"], ["Youssef", "No, thank you. How much is it?"], ["Waiter", "Ten pounds, please."]],
-    q: [{ q: 'يوسف طلب إيه؟', opts: ['شاي', 'قهوة', 'مياه'], a: 0 }, { q: 'حط سكر؟', opts: ['لأ', 'أيوه', 'سكر زيادة'], a: 0 }, { q: 'الفاتورة كام؟', opts: ['١٠ جنيه', '١٥ جنيه', '٥ جنيه'], a: 0 }] },
+    q: [{ q: 'يوسف طلب إيه؟', keys: ['tea', 'شاي'], model: 'He ordered a cup of tea.' }, { q: 'حط سكر؟', keys: ['no', 'لأ', 'لا'], model: 'No, he did not. He said "No, thank you."' }, { q: 'الفاتورة كام؟', keys: ['ten', '10', '١٠', 'عشرة'], model: 'Ten pounds.' }] },
   { n: 2, unlock: 4, place: 'في المحل', lines: [["Seller", "Hello. Can I help you?"], ["Salma", "Yes, please. I want a blue shirt."], ["Seller", "What size?"], ["Salma", "Medium, please."], ["Seller", "Here you are. It is two hundred pounds."], ["Salma", "OK, I will take it."]],
-    q: [{ q: 'سلمى عايزة إيه؟', opts: ['قميص أزرق', 'بنطلون أسود', 'جاكيت'], a: 0 }, { q: 'المقاس إيه؟', opts: ['ميديم', 'لارج', 'سمول'], a: 0 }, { q: 'السعر كام؟', opts: ['٢٠٠ جنيه', '١٢٠ جنيه', '٣٠٠ جنيه'], a: 0 }] },
+    q: [{ q: 'سلمى عايزة إيه؟', keys: ['blue shirt', 'shirt', 'قميص'], model: 'She wants a blue shirt.' }, { q: 'المقاس إيه؟', keys: ['medium', 'ميديم'], model: 'Medium.' }, { q: 'السعر كام؟', keys: ['two hundred', '200', '٢٠٠', 'ميتين'], model: 'Two hundred pounds.' }] },
   { n: 3, unlock: 7, place: 'في التليفون', lines: [["Karim", "Hello? Is that Youssef?"], ["Youssef", "Yes, it is me."], ["Karim", "Are you free tomorrow evening?"], ["Youssef", "Yes, why?"], ["Karim", "We are playing football at six. Come with us."], ["Youssef", "Great! See you at the park."]],
-    q: [{ q: 'كريم بيسأل عن إيه؟', opts: ['لو يوسف فاضي بكرة', 'لو يوسف عيان', 'لو يوسف في البيت'], a: 0 }, { q: 'هيلعبوا كورة الساعة كام؟', opts: ['٦', '٧', '٥'], a: 0 }, { q: 'هيتقابلوا فين؟', opts: ['الجنينة', 'المدرسة', 'البيت'], a: 0 }] },
+    q: [{ q: 'كريم بيسأل عن إيه؟', keys: ['free', 'فاضي', 'فاضى'], model: 'He asks if Youssef is free tomorrow evening.' }, { q: 'هيلعبوا كورة الساعة كام؟', keys: ['six', '6', '٦', 'ستة'], model: 'At six.' }, { q: 'هيتقابلوا فين؟', keys: ['park', 'جنينة', 'حديقة'], model: 'At the park.' }] },
   { n: 4, unlock: 10, place: 'في المطعم', lines: [["Waiter", "Are you ready to order?"], ["Youssef", "Yes. I would like chicken and rice."], ["Waiter", "And to drink?"], ["Youssef", "Orange juice, please."], ["Waiter", "Anything else?"], ["Youssef", "No, that is all. Thank you."]],
-    q: [{ q: 'يوسف طلب أكل إيه؟', opts: ['فراخ ورز', 'سمك ورز', 'لحمة وخضار'], a: 0 }, { q: 'بيشرب إيه؟', opts: ['عصير برتقان', 'شاي', 'مياه'], a: 0 }, { q: 'طلب حاجة تانية؟', opts: ['لأ', 'أيوه حلو', 'أيوه سلطة'], a: 0 }] },
+    q: [{ q: 'يوسف طلب أكل إيه؟', keys: ['chicken', 'فراخ'], model: 'Chicken and rice.' }, { q: 'بيشرب إيه؟', keys: ['orange juice', 'juice', 'عصير'], model: 'Orange juice.' }, { q: 'طلب حاجة تانية؟', keys: ['no', 'nothing', 'لأ', 'لا'], model: 'No, that is all.' }] },
   { n: 5, unlock: 13, place: 'عند الدكتور', lines: [["Doctor", "Good morning. What is the problem?"], ["Youssef", "I have a headache and a sore throat."], ["Doctor", "When did it start?"], ["Youssef", "Two days ago."], ["Doctor", "Take this medicine and drink water. Come back on Sunday."]],
-    q: [{ q: 'يوسف بيشتكي من إيه؟', opts: ['صداع وزور', 'بطن', 'ضهر'], a: 0 }, { q: 'المشكلة بدأت إمتى؟', opts: ['من يومين', 'من أسبوع', 'النهاردة'], a: 0 }, { q: 'الدكتور قاله يرجع إمتى؟', opts: ['يوم الحد', 'يوم الجمعة', 'بكرة'], a: 0 }] },
+    q: [{ q: 'يوسف بيشتكي من إيه؟', keys: ['headache', 'صداع'], model: 'A headache and a sore throat.' }, { q: 'المشكلة بدأت إمتى؟', keys: ['two days', 'يومين'], model: 'Two days ago.' }, { q: 'الدكتور قاله يرجع إمتى؟', keys: ['sunday', 'الحد', 'الأحد'], model: 'On Sunday.' }] },
   { n: 6, unlock: 16, place: 'في الشغل', lines: [["Manager", "Good morning, Youssef. Can you start at nine tomorrow?"], ["Youssef", "Yes, of course."], ["Manager", "Please finish the report today."], ["Youssef", "No problem. I will send it before six."], ["Manager", "Thank you. Have a good day."]],
-    q: [{ q: 'المدير طلب منه يبدأ الساعة كام؟', opts: ['٩', '٨', '١٠'], a: 0 }, { q: 'لازم يخلص إيه النهاردة؟', opts: ['التقرير', 'الإيميل', 'الاجتماع'], a: 0 }, { q: 'هيبعته إمتى؟', opts: ['قبل ٦', 'بعد ٦', 'بكرة'], a: 0 }] },
+    q: [{ q: 'المدير طلب منه يبدأ الساعة كام؟', keys: ['nine', '9', '٩', 'تسعة'], model: 'At nine.' }, { q: 'لازم يخلص إيه النهاردة؟', keys: ['report', 'تقرير'], model: 'The report.' }, { q: 'هيبعته إمتى؟', keys: ['before six', 'قبل ٦', 'قبل 6'], model: 'Before six.' }] },
   { n: 7, unlock: 19, place: 'في البنك', lines: [["Clerk", "Good afternoon. How can I help you?"], ["Youssef", "I want to open a bank account."], ["Clerk", "Do you have your ID card?"], ["Youssef", "Yes, here it is."], ["Clerk", "Please write your address here."]],
-    q: [{ q: 'يوسف عايز يعمل إيه؟', opts: ['يفتح حساب', 'يسحب فلوس', 'يغير فلوس'], a: 0 }, { q: 'الموظف طلب منه إيه؟', opts: ['البطاقة', 'الجواز', 'الفلوس'], a: 0 }, { q: 'يكتب إيه؟', opts: ['العنوان', 'الاسم بس', 'التليفون'], a: 0 }] },
+    q: [{ q: 'يوسف عايز يعمل إيه؟', keys: ['account', 'حساب'], model: 'He wants to open a bank account.' }, { q: 'الموظف طلب منه إيه؟', keys: ['id card', 'id', 'بطاقة', 'بطاقه'], model: 'His ID card.' }, { q: 'يكتب إيه؟', keys: ['address', 'عنوان'], model: 'His address.' }] },
   { n: 8, unlock: 22, place: 'في القطر', lines: [["Youssef", "Excuse me, is this seat free?"], ["Man", "Yes, please sit down."], ["Youssef", "Thank you. What time do we arrive in Alexandria?"], ["Man", "At ten o'clock."], ["Youssef", "Great, two more hours."]],
-    q: [{ q: 'يوسف بيسأل عن إيه؟', opts: ['الكرسي فاضي ولا لأ', 'التذكرة', 'المحطة'], a: 0 }, { q: 'هيوصلوا إسكندرية الساعة كام؟', opts: ['١٠', '١٢', '٨'], a: 0 }, { q: 'فاضل كام ساعة؟', opts: ['اتنين', 'ساعة', 'تلاتة'], a: 0 }] },
+    q: [{ q: 'يوسف بيسأل عن إيه؟', keys: ['seat', 'كرسي', 'كرسى'], model: 'He asks if the seat is free.' }, { q: 'هيوصلوا إسكندرية الساعة كام؟', keys: ['ten', '10', '١٠', 'عشرة'], model: 'At ten.' }, { q: 'فاضل كام ساعة؟', keys: ['two', 'ساعتين', 'اتنين'], model: 'Two more hours.' }] },
   { n: 9, unlock: 25, place: 'في الفندق', lines: [["Receptionist", "Good evening. Do you have a reservation?"], ["Youssef", "Yes. My name is Youssef Ali."], ["Receptionist", "A single room for two nights?"], ["Youssef", "Yes, that is right. Is breakfast included?"], ["Receptionist", "Yes, from seven to ten."]],
-    q: [{ q: 'يوسف حجز إيه؟', opts: ['أوضة فردية لليلتين', 'أوضة مزدوجة', 'سويت'], a: 0 }, { q: 'الفطار شامل؟', opts: ['أيوه', 'لأ', 'بفلوس زيادة'], a: 0 }, { q: 'الفطار من كام لكام؟', opts: ['٧ لـ١٠', '٨ لـ١١', '٦ لـ٩'], a: 0 }] },
+    q: [{ q: 'يوسف حجز إيه؟', keys: ['single', 'فردية', 'فرديه'], model: 'A single room for two nights.' }, { q: 'الفطار شامل؟', keys: ['yes', 'included', 'أيوه', 'ايوه'], model: 'Yes, breakfast is included.' }, { q: 'الفطار من كام لكام؟', keys: ['seven', '7', '٧', 'سبعة'], model: 'From seven to ten.' }] },
   { n: 10, unlock: 28, place: 'في المدرسة', lines: [["Teacher", "Youssef, why were you late today?"], ["Youssef", "I am sorry. The bus was late."], ["Teacher", "Please come early tomorrow. We have a test."], ["Youssef", "I know. I will be here at eight."], ["Teacher", "Good. Sit down, please."]],
-    q: [{ q: 'يوسف اتأخر ليه؟', opts: ['الأتوبيس اتأخر', 'صحي متأخر', 'كان عيان'], a: 0 }, { q: 'بكرة فيه إيه؟', opts: ['اختبار', 'رحلة', 'مباراة'], a: 0 }, { q: 'هيجي الساعة كام؟', opts: ['٨', '٩', '٧'], a: 0 }] }
+    q: [{ q: 'يوسف اتأخر ليه؟', keys: ['bus', 'أتوبيس', 'اتوبيس'], model: 'The bus was late.' }, { q: 'بكرة فيه إيه؟', keys: ['test', 'اختبار', 'امتحان'], model: 'A test.' }, { q: 'هيجي الساعة كام؟', keys: ['eight', '8', '٨', 'تمانية'], model: 'At eight.' }] }
 ];
 
 function dictPool() {
@@ -6054,7 +6057,7 @@ function screenDialList() {
 function screenDial(n) {
   const d = DIALOGS.filter((x) => x.n === n)[0];
   if (!d) return screenDialList();
-  if (!DIAL || DIAL.n !== n) DIAL = { n: n, phase: 'listen', qi: 0, picked: null, ok: 0, showText: false };
+  if (!DIAL || DIAL.n !== n) DIAL = { n: n, phase: 'listen', qi: 0, res: null, typed: '', ok: 0, showText: false };
   if (DIAL.phase === 'listen') {
     return `<div class="screen">
       <div class="between" style="margin-bottom:8px">
@@ -6072,6 +6075,7 @@ function screenDial(n) {
   }
   const q = d.q[DIAL.qi];
   const last = DIAL.qi + 1 >= d.q.length;
+  const typed = (DIAL.typed || '').replace(/"/g, '&quot;');
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-diallisten="1">${ico('chev', 15)} اسمع تاني</button>
@@ -6079,12 +6083,11 @@ function screenDial(n) {
     </div>
     <div class="run" style="margin-top:8px">
       <p class="q" dir="rtl">${q.q}</p>
-      <div class="opts">${q.opts.map((o, i) => {
-        const cls = DIAL.picked === null ? '' : i === q.a ? 'ok' : i === DIAL.picked ? 'bad' : '';
-        return `<button class="opt ${cls}" data-dialans="${i}" dir="auto" ${DIAL.picked !== null ? 'disabled' : ''}>${o}</button>`;
-      }).join('')}</div>
-      ${DIAL.picked !== null ? `<div class="fb ${DIAL.picked === q.a ? 'ok' : 'bad'}"><b>${DIAL.picked === q.a ? 'صح ✓' : 'غلط'}</b>${DIAL.picked === q.a ? '' : `<span class="fbline">الصح: ${q.opts[q.a]}</span>`}</div>` : ''}
-      ${DIAL.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-dialnext="1">${last ? 'شوف النص والنتيجة' : 'كمّل'}</button>` : ''}
+      <p class="kbd" style="margin-top:2px">اكتب إجابتك بنفسك — بالإنجليزي، أو بالعربي لو أسهل</p>
+      <input id="dialInput" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer…" value="${typed}" ${DIAL.res !== null ? 'disabled' : ''}>
+      ${DIAL.res === null ? `<button class="btn primary full" style="margin-top:10px;padding:15px" data-dialcheck>${ico('check', 16)} تحقق</button>` : `
+        <div class="fb ${DIAL.res ? 'ok' : 'bad'} pop"><b>${DIAL.res ? 'صح ✓' : 'مش دقيق'}</b><span class="fbline">${DIAL.res ? 'الإجابة الصح:' : 'الإجابة الصح:'}</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:800;margin-top:4px">${q.model}</span></div>
+        ${DIAL.res ? '' : `<button class="btn primary full" style="margin-top:12px" data-dialnext="1">${last ? 'شوف النص والنتيجة' : 'كمّله'}</button>`}`}
       ${DIAL.phase === 'done' ? `<div class="card" style="padding:14px;margin-top:12px">
         <b style="font-size:13px">نص المحادثة</b>
         ${d.lines.map((l) => `<div class="between" style="margin-top:8px"><span class="kbd">${l[0]}</span><span class="en" dir="ltr" style="font-size:13px;text-align:right;flex:1;margin-right:8px">${l[1]}</span></div>`).join('')}
@@ -6093,16 +6096,31 @@ function screenDial(n) {
   </div>`;
 }
 
-function dialAnswer(i) {
+function ansNorm(t) { return String(t || '').toLowerCase().replace(/[.,!?;:'"’؟،]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function ansOk(txt, keys) {
+  const n = ansNorm(txt);
+  if (!n) return false;
+  const toks = n.split(' ');
+  return (keys || []).some((k) => {
+    const kk = ansNorm(k);
+    if (!kk) return false;
+    return (kk.indexOf(' ') >= 0 || kk.length > 4) ? n.indexOf(kk) >= 0 : toks.indexOf(kk) >= 0;
+  });
+}
+function dialCheck() {
   const d = DIALOGS.filter((x) => x.n === DIAL.n)[0];
   const q = d.q[DIAL.qi];
-  DIAL.picked = i;
-  if (i === q.a) { DIAL.ok++; skHit('listen', true); addXp(4); } else skHit('listen', false);
+  const el = document.querySelector('#dialInput');
+  DIAL.typed = el ? el.value : '';
+  if (!ansNorm(DIAL.typed)) { toast('اكتب إجابتك الأول'); return; }
+  DIAL.res = ansOk(DIAL.typed, q.keys);
+  if (DIAL.res) { DIAL.ok++; skHit('listen', true); addXp(4); sfx('ok'); } else { skHit('listen', false); sfx('no'); }
   render();
+  if (DIAL.res) setTimeout(() => { if (DIAL && DIAL.res === true) dialNext(); }, 1200);
 }
 function dialNext() {
   const d = DIALOGS.filter((x) => x.n === DIAL.n)[0];
-  DIAL.qi++; DIAL.picked = null;
+  DIAL.qi++; DIAL.res = null; DIAL.typed = '';
   if (DIAL.qi >= d.q.length) {
     const pct = Math.round((DIAL.ok / d.q.length) * 100);
     if (!S.listen) S.listen = { dict: 0, dial: {} };
@@ -6325,10 +6343,11 @@ function bind() {
   const din = app.querySelector('#dictInput'); if (din) din.addEventListener('input', () => { DICT.typed = din.value; });
   app.querySelectorAll('[data-dial]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.dial; if (n) { DIAL = null; go('dial', { n: n }); } }));
   app.querySelectorAll('[data-dialplay]').forEach((b) => b.addEventListener('click', () => { const d = DIALOGS.filter((x) => x.n === DIAL.n)[0]; if (d) speakSeq(d.lines.map((l) => l[1]), b.dataset.dialplay === 'slow' ? .68 : .88); }));
-  const dq = app.querySelector('[data-dialq]'); if (dq) dq.addEventListener('click', () => { DIAL.phase = 'q'; DIAL.qi = 0; DIAL.picked = null; render(); });
+  const dq = app.querySelector('[data-dialq]'); if (dq) dq.addEventListener('click', () => { DIAL.phase = 'q'; DIAL.qi = 0; DIAL.res = null; DIAL.typed = ''; render(); });
   const dl = app.querySelector('[data-diallisten]'); if (dl) dl.addEventListener('click', () => { DIAL.phase = 'listen'; render(); });
   const dnx2 = app.querySelector('[data-dialnext]'); if (dnx2) dnx2.addEventListener('click', dialNext);
-  app.querySelectorAll('[data-dialans]').forEach((b) => b.addEventListener('click', () => { if (DIAL.picked === null) dialAnswer(+b.dataset.dialans); }));
+  const dch = app.querySelector('[data-dialcheck]'); if (dch) dch.addEventListener('click', dialCheck);
+  const dinp = app.querySelector('#dialInput'); if (dinp) dinp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dialCheck(); } });
   /* الحكاية */
   app.querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.story; if (n) storyStart(n); }));
   const sqq = app.querySelector('[data-storyq]'); if (sqq) sqq.addEventListener('click', () => { SEP.phase = 'q'; SEP.qi = 0; SEP.picked = null; render(); });
@@ -6423,7 +6442,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.39';
+const APP_VER = '5.40';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
