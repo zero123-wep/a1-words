@@ -751,7 +751,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 4.0</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 4.1</p>
   </div>`;
 }
 
@@ -1621,7 +1621,7 @@ function autoAdvance(ok) {
 }
 function nextStep() {
   if (!RUN) return;
-  RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null;
+  RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null; SRES = null;
   if (RUN.i >= RUN.steps.length) finishRun(); else render();
 }
 function feedbackHtml(it) {
@@ -1710,6 +1710,7 @@ function orderBody(it) {
   </div>`;
 }
 function speakBody(it) {
+  const r = RUN;
   return `<div class="run">
     <p class="q" dir="auto">${it.q}</p>
     <div class="model">
@@ -1718,9 +1719,11 @@ function speakBody(it) {
       ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
     </div>
     ${it.tip ? `<p class="tip">${it.tip}</p>` : ''}
-    <button class="rec ${REC && REC.state === 'recording' ? 'on' : ''}" data-rec>${REC && REC.state === 'recording' ? 'وقّف التسجيل' : 'سجّل صوتك'}</button>
+    <p class="kbd" style="text-align:center;margin-top:6px">اقرا الجملة بالمايك — بنقارن اللي قلته بالنموذج</p>
+    <button class="rec ${SRES && SRES.state === 'listening' ? 'on' : ''}" data-scheck>${SRES && SRES.state === 'listening' ? 'بسمعك… اتكلم' : (r.picked !== null ? 'جرّب تاني' : 'سجّل واختبر نطقك')}</button>
     ${RECURL ? `<audio controls src="${RECURL}" style="width:100%;margin-top:10px"></audio>` : ''}
-    <button class="btn primary full" style="margin-top:12px" data-next>قلتها ✓</button>
+    ${speakResultHtml(it)}
+    ${r.picked !== null ? `<button class="btn primary full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'التالي'}</button>` : `<button class="btn full" style="margin-top:10px" data-next>تخطّى السؤال</button>`}
   </div>`;
 }
 function screenRun() {
@@ -1744,7 +1747,7 @@ function runResult() {
   return `<div class="screen">
     <div class="card" style="padding:26px;text-align:center;margin-top:10px">
       <div class="score ${r.kind === 'test' ? (r.pct >= 80 ? 'ok' : 'bad') : 'ok'}"><b>${fmt(r.kind === 'test' ? r.pct : pct)}٪</b></div>
-      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : r.kind === 'drill' ? 'خلصت تمرين ' + SKMETA[r.sk].name : 'خلصت جلسة النهاردة'}</p>
+      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠٪ في ' + SKMETA[r.sk].name)) : 'خلصت جلسة النهاردة'}</p>
       <p class="sub">${fmt(r.ok)} صح من ${fmt(total)}${r.kind === 'test' && r.pct < 80 ? ' · جرّب تاني من غير عقاب' : ''}</p>
       <div class="skills" style="justify-content:center;margin-top:12px">${skills.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 13)}${nm}</span>`).join('')}</div>
       ${r.kind === 'drill' ? '' : `<button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>`}
@@ -1781,7 +1784,7 @@ function finishRun() {
     st.test = Math.max(st.test || 0, pct);
     if (pct >= 80) st.passed = true;
   } else if (r.kind === 'drill') {
-    const ks = skStat(r.sk); ks.best = Math.max(ks.best || 0, pct);
+    r.levelResult = finishLevelDrill(r, pct);
   } else {
     st.sessions = (st.sessions || 0) + 1;
     SKILLS.forEach(([k]) => { if (r.steps.some((s) => s.sec === k)) st[k] = Math.max(st[k] || 0, pct); });
@@ -1850,7 +1853,7 @@ function screenSkills() {
 function screenSkill(k) {
   const m = SKMETA[k];
   if (!m) return screenSkills();
-  const s = skStat(k), lv = skLevel(k);
+  const s = skStat(k), lv = skLvl(k);
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
       <div class="row" style="gap:9px;align-items:center">
@@ -1863,18 +1866,22 @@ function screenSkill(k) {
     <div class="row" style="gap:8px;margin-top:12px">
       <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:18px">${fmt(s.n)}</b><div class="kbd">تمرين</div></div>
       <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:18px">${s.n ? fmt(skAcc(k)) + '٪' : '—'}</b><div class="kbd">دقة</div></div>
-      <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:18px">${s.best ? fmt(s.best) + '٪' : '—'}</b><div class="kbd">أحسن تمرين</div></div>
+      <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:18px">${s.best ? fmt(s.best) + '٪' : '—'}</b><div class="kbd">أحسن جولة</div></div>
     </div>
-    <button class="btn primary full" style="margin-top:12px;padding:16px" data-drill="${k}">${ico('bolt', 17)} تمرين 5 دقايق</button>
+    <button class="btn primary full" style="margin-top:12px;padding:16px" data-drill="${k}">${ico('bolt', 17)} تمرين المستوى ${fmt(lv)} · ${fmt(10)} أسئلة</button>
+    <p class="kbd" style="text-align:center;margin-top:8px">تعدّي ٧٠٪ تطلع للمستوى اللي بعده. مفيش عقوبة لو ما عدّيتش — بتعيد.</p>
     <div class="card" style="padding:15px;margin-top:12px">
       <b style="font-size:13px">سلّم المستويات</b>
-      ${m.lv.map((t, i) => `<div class="between" style="margin-top:9px;opacity:${i + 1 <= lv ? 1 : 0.5}">
-        <span style="font-size:12.5px">${i + 1 <= lv ? '✓ ' : ''}${fmt(i + 1)} · ${t}</span>
-        <span class="kbd">${i + 1 <= lv ? 'خلصتها' : `${fmt([0, 10, 25, 50, 90][i])} صح`}</span></div>`).join('')}
+      ${m.lv.map((t, i) => {
+        const n = i + 1, done = n < lv || (n === lv && (s.cleared || 0) > 0), cur = n === lv;
+        return `<div class="between" style="margin-top:9px;opacity:${n <= lv ? 1 : 0.5}">
+          <span style="font-size:12.5px">${done ? '✓ ' : ''}${fmt(n)} · ${t}</span>
+          <span class="kbd">${cur ? 'دلوقتي' : done ? 'خلصتها' : 'مقفولة'}</span></div>`;
+      }).join('')}
     </div>
+    <p class="kbd" style="text-align:center;margin-top:12px">الأسئلة بتتسحب من محتوى الوحدات المكتوبة، وبتزيد صعوبة مع كل مستوى.</p>
   </div>`;
 }
-
 /* ---------- تمرين سريع ٥ دقايق ---------- */
 function drillPool(k) {
   const out = [];
@@ -1896,10 +1903,95 @@ function buildDrill(k) {
   const pool = shuffleIn(drillPool(k)).slice(0, 8);
   return { kind: 'drill', sk: k, u: nextUnit(), steps: pool, i: 0, ok: 0, picked: null, built: [], done: false };
 }
-function startDrill(k) {
-  const pool = drillPool(k);
-  if (!pool.length) { toast('المهارة دي لسه مافيهاش محتوى — بيتضاف في الجولة الجاية'); return; }
-  RUN = buildDrill(k); go('drill', { k });
+function startDrill(k) { startLevelDrill(k, skLvl(k)); }
+/* ================= تحقق النطق الحقيقي (Web Speech API) ================= */
+const SR = (typeof window !== 'undefined') ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
+let SRES = null;
+function normTxt(s) { return String(s || '').toLowerCase().replace(/[.,!?;:'"’]/g, '').replace(/\s+/g, ' ').trim(); }
+function speakCheck(target) {
+  if (!SR) { SRES = { state: 'unsupported' }; render(); return; }
+  let rec;
+  try { rec = new SR(); } catch (e) { SRES = { state: 'unsupported' }; render(); return; }
+  rec.lang = 'en-US'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
+  SRES = { state: 'listening' };
+  rec.onresult = (e) => {
+    const said = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+    const tw = normTxt(target).split(' ').filter(Boolean);
+    const hw = normTxt(said).split(' ').filter(Boolean);
+    const diff = tw.map((w) => ({ w, ok: hw.indexOf(w) > -1 }));
+    const hit = diff.filter((d) => d.ok).length;
+    const score = tw.length ? hit / tw.length : 0;
+    SRES = { state: 'done', heard: said, score, diff, ok: score >= 0.7 && tw.length > 0 };
+    if (RUN && RUN.steps[RUN.i] && RUN.steps[RUN.i].kind === 'speak') {
+      RUN.picked = SRES.ok ? 0 : 1;
+      skHit('speak', SRES.ok);
+      if (SRES.ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
+    }
+    render();
+  };
+  rec.onerror = (e) => { SRES = { state: 'error', code: (e && e.error) || 'error' }; render(); };
+  rec.onend = () => { if (SRES && SRES.state === 'listening') { SRES = { state: 'error', code: 'no-speech' }; render(); } };
+  try { rec.start(); } catch (e) { SRES = { state: 'error', code: 'start' }; }
+  render();
+}
+function speakResultHtml(it) {
+  if (!SRES) return '';
+  if (SRES.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح بالإنجليزي</span></div>`;
+  if (SRES.state === 'unsupported') return `<div class="fb bad"><b>التحقق من النطق مش متاح على المتصفح ده</b><span class="fbline">مش هحسبها صح ولا غلط. تقدر تسمع النموذج وتكرر بعده، وبعدها دوس «التالي».</span></div>`;
+  if (SRES.state === 'error') {
+    const map = { 'no-speech': 'مسمعتش صوت. جرّب تاني واتكلم أوضح.', 'not-allowed': 'المتصفح مش مسموح له بالمايك. لازم توافق على إذن المايك.', 'audio-capture': 'مش لاقي مايك.', 'network': 'التحقق محتاج إنترنت. جرّب تاني.' };
+    return `<div class="fb bad"><b>ماحصلش تحقق</b><span class="fbline">${map[SRES.code] || 'حصلت مشكلة في التسجيل. جرّب تاني.'}</span></div>`;
+  }
+  const pct = Math.round(SRES.score * 100);
+  return `<div class="fb ${SRES.ok ? 'ok' : 'bad'}">
+      <b>${SRES.ok ? 'نطقك واضح ✓' : 'مش مطابق للنموذج'}</b>
+      <span class="fbline">سمعت: «${SRES.heard || '—'}» — تطابق ${fmt(pct)}٪</span>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${SRES.diff.map((d) => `<span class="sk ${d.ok ? 'on' : ''}" style="${d.ok ? '' : 'opacity:.6'}" dir="ltr">${d.ok ? '✓' : '✗'} ${d.w}</span>`).join('')}</div>
+      ${SRES.ok ? '' : `<span class="fbline">اسمع النموذج تاني وكرر. لو الكلمة ناقصة، هي اللي محتاجة تدريب.</span>`}
+    </div>`;
+}
+
+/* ================= تمرين المهارات الحقيقي (مستويات متدرجة) ================= */
+function skLvl(k) { if (!S.sk) S.sk = {}; if (!S.sk[k]) S.sk[k] = { n: 0, ok: 0, best: 0, lvl: 1 }; const s = S.sk[k]; if (!s.lvl) s.lvl = 1; return s.lvl; }
+function skSetLvl(k, v) { const s = skStat(k); s.lvl = Math.max(1, Math.min(5, v)); save(); }
+function drillItems(k, lvl) {
+  const easy = [], mid = [], hard = [];
+  UNITS.forEach((u, ui) => {
+    const c = contentOf(u); if (!c) return;
+    const ws = unitWords(u);
+    const band = ui < 6 ? easy : ui < 14 ? mid : hard;
+    if (k === 'word') {
+      ws.slice(0, 6).forEach((w) => { const it = vocabItem(w, ws, Math.random() < 0.5 ? 'en2ar' : 'ar2en'); if (it) band.push(it); });
+      return;
+    }
+    if (k === 'grammar' && c.grammar) c.grammar.items.forEach((x) => band.push({ ...x, kind: 'mcq', sec: 'grammar' }));
+    if (k === 'listen' && c.listen) c.listen.items.forEach((x) => band.push({ ...x, kind: 'listen', sec: 'listen' }));
+    if (k === 'read' && c.read) c.read.items.forEach((x) => band.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
+    if (k === 'write' && c.write) c.write.items.forEach((x) => band.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
+    if (k === 'pron' && c.pron) c.pron.items.forEach((x) => band.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
+    if (k === 'speak' && c.speak) c.speak.items.forEach((x) => band.push({ kind: 'speak', sec: 'speak', ...x }));
+  });
+  const pool = lvl <= 2 ? easy : lvl === 3 ? easy.concat(mid) : lvl === 4 ? mid.concat(hard) : hard.concat(mid);
+  return pool.length ? pool : easy.concat(mid, hard);
+}
+function buildLevelDrill(k, lvl) {
+  const pool = shuffleIn(drillItems(k, lvl)).slice(0, 10);
+  return { kind: 'drill', sk: k, lvl, u: nextUnit(), steps: pool, i: 0, ok: 0, picked: null, built: [], done: false };
+}
+function startLevelDrill(k, lvl) {
+  const L = lvl || skLvl(k);
+  const steps = drillItems(k, L);
+  if (!steps.length) { toast('المهارة دي لسه مافيهاش محتوى كفاية'); return; }
+  RUN = buildLevelDrill(k, L); go('drill', { k, lvl: L });
+}
+function finishLevelDrill(r, pct) {
+  const lv = r.lvl || skLvl(r.sk), passed = pct >= 70;
+  const s = skStat(r.sk);
+  s.best = Math.max(s.best || 0, pct);
+  s.runs = (s.runs || 0) + 1;
+  if (passed && lv === skLvl(r.sk) && lv < 5) { skSetLvl(r.sk, lv + 1); return { passed: true, up: true, lv }; }
+  if (passed) { s.cleared = (s.cleared || 0) + 1; }
+  return { passed, up: false, lv };
 }
 /* ---------- render ---------- */
 function hashOf(r) {
@@ -1940,7 +2032,7 @@ function render() {
   else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenSkills();
   else if (route.name === 'skill') html = screenSkill(route.k);
-  else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = buildDrill(route.k); html = screenRun(); }
+  else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = startLevelDrill(route.k, route.lvl); html = RUN ? screenRun() : screenSkill(route.k); }
   else if (route.name === 'session') html = screenSession();
   else if (route.name === 'words') html = route.topic ? screenTopic(route.topic) : screenWords();
   else if (route.name === 'topic') html = screenTopic(route.topic);
@@ -2065,7 +2157,7 @@ function bind() {
   const bs = $('#bookStart'); if (bs) bs.addEventListener('click', () => startBookSession());
 
   /* ---------- الوحدات والجلسة اليومية ---------- */
-  if (route.name === 'daily' || route.name === 'test') {
+  if (route.name === 'daily' || route.name === 'test' || route.name === 'drill') {
     app.querySelectorAll('[data-unit]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); go('unit', { n: +b.dataset.unit }); }));
     app.querySelectorAll('[data-test]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); startTest(+b.dataset.test); }));
     const nd = app.querySelector('[data-newdaily]');
@@ -2120,6 +2212,8 @@ function bind() {
     if (nx) nx.addEventListener('click', nextStep);
     const rc = app.querySelector('[data-rec]');
     if (rc) rc.addEventListener('click', toggleRec);
+    const sc = app.querySelector('[data-scheck]');
+    if (sc) sc.addEventListener('click', () => { const it = RUN && RUN.steps[RUN.i]; if (it) { toggleRec(); speakCheck(it.model); } });
     if (RUN && !RUN.done && RUN.steps[RUN.i] && RUN.spokeFor !== RUN.i) {
       RUN.spokeFor = RUN.i;
       const it = RUN.steps[RUN.i];
