@@ -735,6 +735,13 @@ function screenHome() {
       </div>
     </div>
 
+    <div class="card" style="padding:14px;margin-top:12px">
+      <div class="between"><b style="font-size:13.5px">المهارات السبعة</b><span class="kbd">قسم لكل مهارة</span></div>
+      <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">
+        ${SKILLS.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 12)}${nm}</span>`).join('')}
+      </div>
+      <button class="btn full" style="margin-top:10px" data-go="skills">افتح أقسام المهارات</button>
+    </div>
     ${unitPathCard()}
 
     ${progressCard()}
@@ -744,7 +751,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 2.7</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 2.8</p>
   </div>`;
 }
 
@@ -1602,7 +1609,7 @@ function runTop() {
   const r = RUN, cur = r.steps[r.i] ? r.steps[r.i].sec : null;
   const skills = SKILLS.filter(([k]) => r.steps.some((s) => s.sec === k));
   return `<div class="between"><button class="spk" data-quit>${ico('x', 17)}</button>
-      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : 'جلسة النهاردة'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
+      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : 'جلسة النهاردة'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
     <div class="qbar" style="margin-top:10px"><i style="width:${(r.i / r.steps.length) * 100}%"></i></div>
     <div class="secs">${skills.map(([k, nm, ic]) => `<span class="sec ${k === cur ? 'cur' : ''} ${r.steps.slice(0, r.i).some((s) => s.sec === k) ? 'past' : ''}">${ico(ic, 12)}${nm}</span>`).join('')}</div>`;
 }
@@ -1732,12 +1739,12 @@ function runResult() {
   return `<div class="screen">
     <div class="card" style="padding:26px;text-align:center;margin-top:10px">
       <div class="score ${r.kind === 'test' ? (r.pct >= 80 ? 'ok' : 'bad') : 'ok'}"><b>${fmt(r.kind === 'test' ? r.pct : pct)}٪</b></div>
-      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : 'خلصت جلسة النهاردة'}</p>
+      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : r.kind === 'drill' ? 'خلصت تمرين ' + SKMETA[r.sk].name : 'خلصت جلسة النهاردة'}</p>
       <p class="sub">${fmt(r.ok)} صح من ${fmt(total)}${r.kind === 'test' && r.pct < 80 ? ' · جرّب تاني من غير عقاب' : ''}</p>
       <div class="skills" style="justify-content:center;margin-top:12px">${skills.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 13)}${nm}</span>`).join('')}</div>
-      <button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>
+      ${r.kind === 'drill' ? '' : `<button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>`}
       ${r.kind === 'daily' && unitReady(r.u) && !unitPassed(r.u.id) ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">اختبار الوحدة</button>` : ''}
-      ${r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : `<button class="btn full" style="margin-top:8px" data-newdaily>جلسة تانية</button>`}
+      ${r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : `<button class="btn full" style="margin-top:8px" data-newdaily>جلسة تانية</button>`}
     </div>
   </div>`;
 }
@@ -1768,6 +1775,8 @@ function finishRun() {
   if (r.kind === 'test') {
     st.test = Math.max(st.test || 0, pct);
     if (pct >= 80) st.passed = true;
+  } else if (r.kind === 'drill') {
+    const ks = skStat(r.sk); ks.best = Math.max(ks.best || 0, pct);
   } else {
     st.sessions = (st.sessions || 0) + 1;
     SKILLS.forEach(([k]) => { if (r.steps.some((s) => s.sec === k)) st[k] = Math.max(st[k] || 0, pct); });
@@ -1778,12 +1787,119 @@ function finishRun() {
   if (pct >= 80) { burst(); sfx('level'); }
   render();
 }
+/* ================= أقسام المهارات ================= */
+const SKMETA = {
+  word: { name: 'المفردات', ic: 'layers', what: 'تحفظ الكلمة ومعناها ونطقها، وترجّعها من ذاكرتك بعد فترة.', lv: ['100 كلمة أساسية', '250 كلمة', '500 كلمة', '750 كلمة', '1184 كلمة'] },
+  grammar: { name: 'القواعد', ic: 'brain', what: 'تختار الصيغة الصح في جملة كاملة، مش تحفظ قاعدة.', lv: ['الضمائر و to be', 'المضارع البسيط', 'الأسئلة والنفي', 'الماضي والمستقبل', 'حروف الجر والروابط'] },
+  listen: { name: 'الاستماع', ic: 'vol', what: 'تسمع كلمة أو جملة وتحدد اللي سمعته.', lv: ['كلمة واحدة', 'جملة قصيرة', 'سؤال وجواب', 'حوار قصير', 'كلام طبيعي بسرعة'] },
+  read: { name: 'القراءة', ic: 'book', what: 'تقرأ نص قصير وتجاوب على أسئلة منه.', lv: ['جملة واحدة', '3 جمل', 'فقرة قصيرة', 'إعلان أو إيميل', 'نص كامل'] },
+  write: { name: 'الكتابة', ic: 'check', what: 'ترتّب كلمات الجملة وتكمّل الفراغ — من غير كتابة حرة.', lv: ['ترتيب 3 كلمات', 'ترتيب جملة كاملة', 'تكميل فراغ', 'تكوين سؤال', 'كتابة جملة بنفسك'] },
+  pron: { name: 'النطق', ic: 'bolt', what: 'تسمع وتفرّق بين الأصوات المتشابهة، وتقارن نطقك.', lv: ['أصوات مختلفة', 'مقاطع', 'كلمات متشابهة', 'نبرة الجملة', 'نطق حر'] },
+  speak: { name: 'التحدث', ic: 'play', what: 'تسجّل صوتك وتقارنه بالنموذج، من غير حكم آلي على لهجتك.', lv: ['كلمة', 'جملة قصيرة', 'سؤال وجواب', 'موقف بسيط', 'حوار'] }
+};
+function skStat(k) { if (!S.sk) S.sk = {}; if (!S.sk[k]) S.sk[k] = { n: 0, ok: 0, best: 0 }; return S.sk[k]; }
+function skHit(k, ok) { if (!k || !SKMETA[k]) return; const s = skStat(k); s.n++; if (ok) s.ok++; }
+function skLevel(k) { const ok = skStat(k).ok; return ok >= 90 ? 5 : ok >= 50 ? 4 : ok >= 25 ? 3 : ok >= 10 ? 2 : 1; }
+function skNeed(k) { const ok = skStat(k).ok, t = [0, 10, 25, 50, 90, 1e9]; const lv = skLevel(k); return { have: ok - t[lv - 1], need: t[lv] - t[lv - 1], left: Math.max(0, t[lv] - ok) }; }
+function skAcc(k) { const s = skStat(k); return s.n ? Math.round((s.ok / s.n) * 100) : 0; }
+
+function skillCard(k) {
+  const m = SKMETA[k], s = skStat(k), lv = skLevel(k), nd = skNeed(k);
+  const pct = Math.max(4, Math.min(100, Math.round((nd.have / nd.need) * 100)));
+  return `<div class="card" style="padding:14px;margin-top:10px">
+    <div class="between">
+      <div class="row" style="gap:9px;align-items:center">
+        <span class="spk" style="width:34px;height:34px">${ico(m.ic, 17)}</span>
+        <div><b style="font-size:14px">${m.name}</b>
+          <div class="kbd" style="margin-top:2px">${s.n ? `${fmt(s.n)} تمرين · دقة ${fmt(skAcc(k))}٪` : 'لسه مااتمرنتش'}</div></div>
+      </div>
+      <span class="chip" style="font-size:11.5px">مستوى ${fmt(lv)} من ${fmt(5)}</span>
+    </div>
+    <div class="stack" style="margin-top:10px;height:7px"><i style="width:${pct}%;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>
+    <div class="between" style="margin-top:8px">
+      <span class="kbd">${lv >= 5 ? 'أعلى مستوى' : `فاضل ${fmt(nd.left)} إجابة صح للمستوى ${fmt(lv + 1)}`}</span>
+      <div class="row" style="gap:6px">
+        <button class="btn" style="padding:7px 12px;font-size:12px" data-skill="${k}">القسم</button>
+        <button class="btn primary" style="padding:7px 12px;font-size:12px" data-drill="${k}">5 دقايق</button>
+      </div>
+    </div>
+  </div>`;
+}
+function screenSkills() {
+  const total = Object.keys(SKMETA).reduce((a, k) => a + skStat(k).n, 0);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:6px">
+      <div><p class="h1">المهارات السبعة</p><p class="sub">كل مهارة ليها قسم مستقل، مستواها، وإحصائياتها</p></div>
+      <button class="spk" data-go="home">${ico('chev', 18)}</button>
+    </div>
+    ${total === 0 ? '<div class="card" style="padding:13px;margin-top:10px"><p class="sub" style="margin:0">لسه مافيش أرقام. ابدأ بـ«5 دقايق» في أي مهارة، والنتيجة بتتحسب هنا على طول.</p></div>' : ''}
+    ${Object.keys(SKMETA).map(skillCard).join('')}
+    <p class="kbd" style="text-align:center;margin-top:14px">التمارين بتتسحب من محتوى الوحدات المكتوبة (١–٤). باقي الوحدات بيتضاف في الجولة الجاية.</p>
+  </div>`;
+}
+function screenSkill(k) {
+  const m = SKMETA[k];
+  if (!m) return screenSkills();
+  const s = skStat(k), lv = skLevel(k);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:6px">
+      <div class="row" style="gap:9px;align-items:center">
+        <span class="spk" style="width:38px;height:38px">${ico(m.ic, 19)}</span>
+        <div><p class="h1" style="font-size:20px">${m.name}</p><div class="kbd">مستوى ${fmt(lv)} من ${fmt(5)}</div></div>
+      </div>
+      <button class="spk" data-go="skills">${ico('chev', 18)}</button>
+    </div>
+    <p class="sub">${m.what}</p>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:18px">${fmt(s.n)}</b><div class="kbd">تمرين</div></div>
+      <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:18px">${s.n ? fmt(skAcc(k)) + '٪' : '—'}</b><div class="kbd">دقة</div></div>
+      <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:18px">${s.best ? fmt(s.best) + '٪' : '—'}</b><div class="kbd">أحسن تمرين</div></div>
+    </div>
+    <button class="btn primary full" style="margin-top:12px;padding:16px" data-drill="${k}">${ico('bolt', 17)} تمرين 5 دقايق</button>
+    <div class="card" style="padding:15px;margin-top:12px">
+      <b style="font-size:13px">سلّم المستويات</b>
+      ${m.lv.map((t, i) => `<div class="between" style="margin-top:9px;opacity:${i + 1 <= lv ? 1 : 0.5}">
+        <span style="font-size:12.5px">${i + 1 <= lv ? '✓ ' : ''}${fmt(i + 1)} · ${t}</span>
+        <span class="kbd">${i + 1 <= lv ? 'عدّيتها' : `${fmt([0, 10, 25, 50, 90][i])} صح`}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ---------- تمرين سريع ٥ دقايق ---------- */
+function drillPool(k) {
+  const out = [];
+  UNITS.forEach((u) => {
+    const c = contentOf(u); if (!c) return;
+    const ws = unitWords(u);
+    if (k === 'word') {
+      ws.slice(0, 8).forEach((w) => { const it = vocabItem(w, ws, Math.random() < 0.5 ? 'en2ar' : 'ar2en'); if (it) out.push(it); });
+    } else if (k === 'grammar' && c.grammar) c.grammar.items.forEach((x) => out.push({ ...x, kind: 'mcq', sec: 'grammar' }));
+    else if (k === 'listen' && c.listen) c.listen.items.forEach((x) => out.push({ ...x, kind: 'listen', sec: 'listen' }));
+    else if (k === 'read' && c.read) c.read.items.forEach((x) => out.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
+    else if (k === 'write' && c.write) c.write.items.forEach((x) => out.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
+    else if (k === 'pron' && c.pron) c.pron.items.forEach((x) => out.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
+    else if (k === 'speak' && c.speak) c.speak.items.forEach((x) => out.push({ kind: 'speak', sec: 'speak', ...x }));
+  });
+  return out;
+}
+function buildDrill(k) {
+  const pool = shuffleIn(drillPool(k)).slice(0, 8);
+  return { kind: 'drill', sk: k, u: nextUnit(), steps: pool, i: 0, ok: 0, picked: null, built: [], done: false };
+}
+function startDrill(k) {
+  const pool = drillPool(k);
+  if (!pool.length) { toast('المهارة دي لسه مافيهاش محتوى — بيتضاف في الجولة الجاية'); return; }
+  RUN = buildDrill(k); go('drill', { k });
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
   if (r.name === 'topic') return '#/topic/' + encodeURIComponent(r.topic);
   if (r.name === 'unit') return '#/u/' + r.n;
   if (r.name === 'test') return '#/test/' + r.n;
+  if (r.name === 'skills') return '#/skills';
+  if (r.name === 'skill') return '#/skill/' + r.k;
+  if (r.name === 'drill') return '#/drill/' + r.k;
   return '#/' + r.name;
 }
 function parseHash() {
@@ -1793,7 +1909,9 @@ function parseHash() {
   if (h.startsWith('topic/')) return { name: 'topic', topic: h.slice(6) };
   if (h.startsWith('u/')) return { name: 'unit', n: +h.slice(2) || 1 };
   if (h.startsWith('test/')) return { name: 'test', n: +h.slice(5) || 1 };
-  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'daily', 'map'];
+  if (h.startsWith('skill/')) return { name: 'skill', k: h.slice(6) };
+  if (h.startsWith('drill/')) return { name: 'drill', k: h.slice(6) };
+  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'daily', 'map', 'skills'];
   return known.includes(h) ? { name: h } : { name: 'home' };
 }
 let lastRouteKey = null;
@@ -1810,6 +1928,9 @@ function render() {
   else if (route.name === 'test') { if (!RUN || RUN.kind !== 'test' || RUN.u.n !== route.n) RUN = buildTest(UNITS_N[route.n]); html = screenRun(); }
   else if (route.name === 'unit') html = screenUnit(route.n);
   else if (route.name === 'map') html = screenMap();
+  else if (route.name === 'skills') html = screenSkills();
+  else if (route.name === 'skill') html = screenSkill(route.k);
+  else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = buildDrill(route.k); html = screenRun(); }
   else if (route.name === 'session') html = screenSession();
   else if (route.name === 'words') html = route.topic ? screenTopic(route.topic) : screenWords();
   else if (route.name === 'topic') html = screenTopic(route.topic);
@@ -1939,14 +2060,16 @@ function bind() {
     app.querySelectorAll('[data-test]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); startTest(+b.dataset.test); }));
     const nd = app.querySelector('[data-newdaily]');
     if (nd) nd.addEventListener('click', () => { RUN = buildDaily(); render(); });
+    app.querySelectorAll('[data-skill]').forEach((b) => b.addEventListener('click', () => go('skill', { k: b.dataset.skill })));
+    app.querySelectorAll('[data-drill]').forEach((b) => b.addEventListener('click', () => startDrill(b.dataset.drill)));
     const quit = app.querySelector('[data-quit]');
     if (quit) quit.addEventListener('click', () => { RUN = null; go('home'); });
     app.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
       if (!RUN || !RUN.steps[RUN.i]) return;
       const g = +b.dataset.g, w = RUN.steps[RUN.i].w;
       grade(w.id, g); addStudy(1);
-      if (g >= 2) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
-      else { bookAdd(w.id); sfx('no'); haptic([18, 40, 18]); }
+      if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
+      else { skHit('word', false); bookAdd(w.id); sfx('no'); haptic([18, 40, 18]); }
       RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null;
       if (RUN.i >= RUN.steps.length) finishRun(); else render();
     }));
@@ -1955,6 +2078,7 @@ function bind() {
       const i = +b.dataset.ans, it = RUN.steps[RUN.i];
       const ok = i === it.a;
       RUN.picked = i;
+      skHit(it.sec, ok);
       if (ok) { RUN.ok++; sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id); }
       const run = b.closest('.run');
       run.querySelectorAll('[data-ans]').forEach((o, k) => { o.disabled = true; if (k === it.a) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
@@ -1977,6 +2101,7 @@ function bind() {
       const built = RUN.built.map((x) => it.words[x.idx]).join(' ').toLowerCase().replace(/[.,!?]/g, '');
       const ok = built === it.a.toLowerCase().replace(/[.,!?]/g, '');
       RUN.picked = ok ? 0 : 1;
+      skHit(it.sec, ok);
       if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
       render();
     });
