@@ -932,7 +932,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.18</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.19</p>
   </div>`;
 }
 
@@ -5268,7 +5268,13 @@ function autoSkillGuide(k, id) {
             'اقرا النص مرة كاملة من غير توقف، وبعدها ارجع للأسئلة.',
             'لو كلمة مش مفهومة، كمّل. المعنى بيبان من الجملة اللي حواليها.',
           ],
-          ex: [{ en: (r.text || '').split(/[.!?]/)[0] + '.', ar: 'أول جملة في النص', why: 'غالبًا فيها المعلومة الأساسية' }],
+          ex: (function () {
+            const sents = (r.text || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+            const gl = (r.gloss || []).map((g) => String(g[0]).toLowerCase());
+            const withGloss = sents.filter((x) => gl.some((w) => x.toLowerCase().indexOf(w) >= 0));
+            const pickS = withGloss[0] || sents[1] || sents[0] || '';
+            return pickS ? [{ en: pickS.trim(), ar: 'جملة من نص الدرس', why: 'من نص الوحدة نفسها' }] : [];
+          })(),
           check: { q: 'أول حاجة تعملها؟', opts: ['تقرا النص كامل', 'تترجم كل كلمة'], a: 0, why: 'القراءة الكاملة الأول بتديك الصورة.' },
         },
         {
@@ -5391,6 +5397,19 @@ function autoSkillGuide(k, id) {
     };
   }
 
+  if (!G && c) {
+    G = {
+      goal: 'الشرح الكامل للدرس ده قيد الإنشاء.',
+      diag: null,
+      parts: [{
+        h: 'قيد الإنشاء',
+        body: ['محتوى الشرح للدرس ده لسه بيتكتب. تقدر تتمرن على الدرس من زرار «اختبرني» دلوقتي.'],
+        ex: [],
+        check: null,
+      }],
+      note: '',
+    };
+  }
   if (G) SKG_CACHE[key] = G;
   return G;
 }
@@ -5398,6 +5417,101 @@ function autoSkillGuide(k, id) {
 function gGuideFor(k, id) {
   const key = k === 'grammar' ? id : k + ':' + id;
   return GUIDE[key] || (k === 'grammar' ? null : autoSkillGuide(k, id));
+}
+/* ================= اختبار القواعد بأنواع مختلفة =================
+   مش اختيار من متعدد بس: تكميل، ترتيب كلمات، سماع وتحديد، ترجمة، و«أنهي جملة صح».
+   كل الأنواع بتتولد من نفس مولّد الدرس، فمفيش سؤال من برّه الدرس.
+*/
+function gAllEx(id) {
+  const G = GUIDE[id];
+  const out = [];
+  if (G && G.parts) G.parts.forEach((p) => (p.ex || []).forEach((x) => { if (x.en && x.ar) out.push(x); }));
+  if (G && G.errors) G.errors.forEach((e) => { if (e.good) out.push({ en: e.good, ar: e.why || '' }); });
+  return out;
+}
+function gShuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+function gClean(s) { return String(s).replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(); }
+
+function gMakeFill(base) {
+  const q = gClean(base.q);
+  const k = q.indexOf('___');
+  if (k < 0) return null;
+  return {
+    kind: 'fill', sec: 'grammar',
+    before: q.slice(0, k).trim() + ' ',
+    after: ' ' + q.slice(k + 3).trim(),
+    opts: base.opts.slice(), a: base.a,
+    why: base.why,
+  };
+}
+function gMakeOrder(base) {
+  const q = gClean(base.q);
+  if (q.indexOf('___') >= 0) return null;
+  const sentence = base.opts[base.a];
+  if (!/^[A-Za-z]/.test(sentence)) return null;
+  const words = sentence.replace(/[.!?]$/, '').split(/\s+/).filter(Boolean);
+  if (words.length < 3 || words.length > 8) return null;
+  return {
+    kind: 'order', sec: 'grammar',
+    ar: 'رتّب الجملة',
+    words: gShuffle(words),
+    a: words.join(' '),
+    why: base.why,
+  };
+}
+function gMakeListen(base) {
+  const sentence = base.opts[base.a];
+  if (!/^[A-Za-z]/.test(sentence) || sentence.length > 60) return null;
+  return {
+    kind: 'listen', sec: 'grammar',
+    say: sentence,
+    q: 'اسمع واختار الجملة اللي سمعتها',
+    opts: base.opts.slice(), a: base.a,
+    why: base.why,
+  };
+}
+function gMakeTranslate(id, base) {
+  const ex = gAllEx(id).filter((x) => x.ar && x.ar.length > 1);
+  if (ex.length < 4) return null;
+  const pickEx = ex[Math.floor(Math.random() * ex.length)];
+  const others = gShuffle(ex.filter((x) => x.ar !== pickEx.ar)).slice(0, 3).map((x) => x.ar);
+  if (others.length < 3) return null;
+  const opts = gShuffle([pickEx.ar, ...others]);
+  return {
+    kind: 'mcq', sec: 'grammar',
+    q: `«${pickEx.en}» معناها إيه؟`,
+    opts: opts, a: opts.indexOf(pickEx.ar),
+    why: 'من أمثلة الدرس نفسه.',
+  };
+}
+
+function buildLessonRun(id, count) {
+  const L = gLesson(id);
+  if (!L) return null;
+  const n = count || 8;
+  const buckets = { mcq: [], fill: [], order: [], listen: [], tr: [] };
+  const seen = {};
+  const add = (b, s) => {
+    if (!s) return;
+    const k = String(s.q || '') + '|' + String(s.opts ? s.opts[s.a] : s.a);
+    if (seen[k]) return;
+    seen[k] = 1; buckets[b].push(s);
+  };
+  let tries = 0;
+  while ((buckets.mcq.length < 3 || buckets.fill.length < 2 || buckets.order.length < 2 || buckets.listen.length < 1 || buckets.tr.length < 1) && tries < 120) {
+    tries++;
+    const base = L.gen();
+    add('mcq', base);
+    add('fill', gMakeFill(base));
+    add('order', gMakeOrder(base));
+    add('listen', gMakeListen(base));
+    add('tr', gMakeTranslate(id, base));
+  }
+  const take = (b, k) => buckets[b].slice(0, k);
+  let steps = [].concat(take('mcq', 2), take('fill', 2), take('order', 2), take('listen', 1), take('tr', 1));
+  let t2 = 0;
+  while (steps.length < n && t2 < 80) { t2++; const b = L.gen(); const k = String(b.q); if (seen[k]) continue; seen[k] = 1; steps.push(b); }
+  return { kind: 'lesson', sk: 'grammar', lesson: id, u: nextUnit(), steps: gShuffle(steps).slice(0, n), i: 0, ok: 0, picked: null, built: [], done: false };
 }
 /* ---------- render ---------- */
 function hashOf(r) {
@@ -5665,7 +5779,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.18';
+const APP_VER = '5.19';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
