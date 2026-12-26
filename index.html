@@ -558,6 +558,23 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .gnum,.lico,.skico{ border-radius:14px !important; }
 .chip,.pill-grad,.sec,.btn,.backbtn,.wchip{ border-radius:999px !important; }
 .qbar,.ubar,.gsteps,.progress{ border-radius:999px !important; }
+
+/* ---------- الرئيسية المختصرة ---------- */
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+.hsk{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:14px;border:1px solid var(--line);
+  background:var(--mini-bg);font-family:inherit;color:var(--ink);cursor:pointer;text-align:right}
+.hsk:active{transform:scale(.985)}
+.hskico{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;flex:none;
+  background:var(--tint-violet);border:1px solid var(--tint-violet-line);color:var(--on-violet)}
+.hsknm{flex:1;font-size:12px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsklv{font-size:10.5px;font-weight:800;color:var(--muted)}
+.hlink{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:11px;padding:10px;
+  border-radius:14px;border:1px solid var(--line);background:transparent;font-family:inherit;font-size:12px;
+  font-weight:800;color:var(--ink2);cursor:pointer}
+.hbook{display:flex;align-items:center;gap:9px;width:100%;margin-top:12px;padding:13px 15px;border-radius:18px;
+  border:1px solid var(--tint-rose-line);background:var(--tint-rose);color:var(--on-rose);font-family:inherit;
+  font-size:12.5px;cursor:pointer;text-align:right}
+.hbook b{flex:1;font-weight:800}
 </style>
 </head>
 <body>
@@ -795,7 +812,7 @@ function ico(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['daily', 'جلسة', IC.play], ['words', 'الكلمات', IC.grid], ['book', 'أخطاء', IC.book], ['skills', 'المهارات', IC.chart]];
+const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['book', 'أخطاء', IC.book], ['skills', 'المهارات', IC.chart]];
 let route = { name: 'home' };
 function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
@@ -856,7 +873,6 @@ document.addEventListener('click', (e) => {
 /* ---------- كارت الاستكمال على الرئيسية ---------- */
 function runLabel(r) {
   if (!r) return '';
-  if (r.kind === 'daily') return 'جلسة النهاردة';
   if (r.kind === 'test') return 'اختبار وحدة ' + fmt(r.u ? r.u.n : 1);
   if (r.kind === 'lesson') { const L = gLesson(r.lesson); return L ? 'اختبار: ' + L.title : 'اختبار قواعد'; }
   if (r.kind === 'drill') { const m = SKMETA[r.sk]; return m ? 'تمرين ' + m.name : 'تمرين مهارة'; }
@@ -864,7 +880,6 @@ function runLabel(r) {
 }
 function runGo(r) {
   if (!r) return;
-  if (r.kind === 'daily') return go('daily');
   if (r.kind === 'test') return go('test', { n: r.u ? r.u.n : 1 });
   if (r.kind === 'lesson') return go('lessonrun', { id: r.lesson });
   if (r.kind === 'drill') return go('drill', { k: r.sk });
@@ -872,6 +887,7 @@ function runGo(r) {
 }
 function runResumeCard() {
   if (!RUN || RUN.done || !RUN.steps || !RUN.steps.length) return '';
+  if (RUN.kind === 'daily') return '';
   const at = Math.min(RUN.i + 1, RUN.steps.length);
   return `<button id="resumeBtn" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:14px 16px;border-radius:22px;border:1px solid var(--tint-violet-line);background:var(--tint-violet);color:var(--on-violet);font-family:inherit;cursor:pointer;text-align:right">
     <span class="row" style="gap:10px;align-items:center">
@@ -884,15 +900,30 @@ function runResumeCard() {
 }
 
 /* ---------- home ---------- */
+function nextTarget() {
+  const order = ['word', 'grammar', 'listen', 'read', 'write', 'pron', 'speak'];
+  for (let i = 0; i < order.length; i++) {
+    const k = order[i];
+    const list = skillLessonList(k);
+    const next = list.filter((l) => !l.done)[0];
+    if (next) return { k: k, id: next.id, title: next.title, skill: (SKMETA[k] || {}).name || k };
+  }
+  const first = skillLessonList('word')[0];
+  return first ? { k: 'word', id: first.id, title: first.title, skill: 'المفردات' } : null;
+}
+
 function screenHome() {
   const lv = levelOf(S.xp), s0 = levelStart(lv), e0 = levelEnd(lv);
   const pct = Math.max(0, Math.min(100, Math.round(((S.xp - s0) / (e0 - s0)) * 100)));
   const todayN = S.days[todayKey()] || 0;
   const goalPct = clamp(Math.round((todayN / S.goal) * 100), 0, 100);
-  const due = dueWords().length;
   const learned = Object.keys(S.words).length;
   const C = 2 * Math.PI * 62;
   const name = (S.name || '');
+  const live = RUN && !RUN.done && RUN.steps && RUN.steps.length;
+  const tgt = live ? null : nextTarget();
+  const unitsDone = passedCount();
+
   return `<div class="screen">
     <div class="between" style="margin-bottom:14px">
       <div>
@@ -900,7 +931,7 @@ function screenHome() {
         <p class="sub">${fmt(learned)} كلمة بدأت تحفظها من ${fmt(WORDS.length)}</p>
       </div>
       <div class="row" style="gap:8px;align-items:center">
-        <button class="spk" data-go="settings" aria-label="الإعدادات">${ico('gear',18)}</button>
+        <button class="spk" aria-label="الإعدادات" data-go="settings">${ico('gear',18)}</button>
         <div class="chip pill-grad" style="font-size:12.5px">${ico('gem',13)} ${fmt(S.xp)}</div>
       </div>
     </div>
@@ -908,58 +939,46 @@ function screenHome() {
     <div class="hero">
       <div class="glow"></div>
       <div class="row" style="gap:16px;align-items:center;position:relative">
-        <div class="ring" style="width:146px;height:146px">
-          <svg width="146" height="146">
+        <div class="ring" style="width:132px;height:132px">
+          <svg width="132" height="132">
             <defs>
               <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="var(--violet)"/><stop offset="1" stop-color="var(--mint)"/>
               </linearGradient>
             </defs>
-            <circle cx="73" cy="73" r="62" stroke="var(--track)" stroke-width="11" fill="none"/>
-            <circle cx="73" cy="73" r="62" stroke="url(#g1)" stroke-width="11" fill="none" stroke-linecap="round"
-              stroke-dasharray="${C}" stroke-dashoffset="${C - (C * goalPct) / 100}"
+            <circle cx="66" cy="66" r="56" stroke="var(--track)" stroke-width="10" fill="none"/>
+            <circle cx="66" cy="66" r="56" stroke="url(#g1)" stroke-width="10" fill="none" stroke-linecap="round"
+              stroke-dasharray="${2 * Math.PI * 56}" stroke-dashoffset="${2 * Math.PI * 56 - (2 * Math.PI * 56 * goalPct) / 100}"
               style="transition:stroke-dashoffset .9s cubic-bezier(.2,.9,.3,1);filter:drop-shadow(0 6px 16px rgba(45,225,168,.45))"/>
           </svg>
           <div class="val"><b>${fmt(todayN)}</b><span>من ${fmt(S.goal)} النهاردة</span></div>
         </div>
         <div style="flex:1;min-width:0">
-          <div class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',13)} ${fmt(S.streak)} يوم ورا بعض</div>
-          <div style="margin-top:12px">
-            <div class="between" style="font-size:11px;color:var(--muted);font-weight:800">
-              <span>مستوى ${fmt(lv)}</span><span>${fmt(pct)}% للمستوى ${fmt(lv + 1)}</span>
-            </div>
-            <div style="height:9px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:7px">
-              <i style="display:block;height:100%;width:${pct}%;border-radius:999px;
-                background:linear-gradient(90deg,var(--violet),var(--mint));transition:width .8s;box-shadow:0 0 14px rgba(45,225,168,.6)"></i>
-            </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${fmt(S.streak)} يوم</span>
+            <span class="chip">مستوى ${fmt(lv)}</span>
           </div>
+          <div style="height:8px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:12px">
+            <i style="display:block;height:100%;width:${pct}%;border-radius:999px;
+              background:linear-gradient(90deg,var(--violet),var(--mint));transition:width .8s;box-shadow:0 0 14px rgba(45,225,168,.6)"></i>
+          </div>
+          <div class="kbd" style="margin-top:6px">${fmt(pct)}% للمستوى ${fmt(lv + 1)}</div>
         </div>
       </div>
     </div>
 
-    ${runResumeCard()}
-    ${S.lastDailyDone === todayKey()
-      ? `<button class="btn full" data-go="daily" style="margin-top:14px;padding:19px;font-size:17px;background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">
-          ${ico('check',17)} خلصت جلسة النهاردة — تقدر تعمل جلسة زيادة
+    ${live
+      ? `<button class="btn primary full" id="resumeBtn" style="margin-top:14px;padding:20px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:9px">
+          ${ico('play', 17)} كمّل ${runLabel(RUN)} · ${fmt(Math.min(RUN.i + 1, RUN.steps.length))} من ${fmt(RUN.steps.length)}
         </button>`
-      : `<button class="btn primary full" data-go="daily" style="margin-top:14px;padding:19px;font-size:17px">
-          ${due > 0 ? `جلسة النهاردة · مراجعة ${fmt(due)} + ٦ مهارات` : 'جلسة النهاردة · ٧ مهارات'}
-        </button>`}
-    <div class="kbd" style="text-align:center;margin-top:8px">كلمات · قواعد · استماع · قراءة · كتابة · نطق · تحدث</div>
+      : tgt
+        ? `<button class="btn primary full" style="margin-top:14px;padding:20px;font-size:17px" data-sklesson="${tgt.k}:${tgt.id}">
+            ${ico('play', 17)} ابدأ بمهارة ${tgt.skill}
+          </button>
+          <div class="kbd" style="text-align:center;margin-top:8px">الدرس الجاي: ${tgt.title}</div>`
+        : `<button class="btn primary full" data-go="skills" style="margin-top:14px;padding:20px;font-size:17px">${ico('chart', 17)} كل المهارات</button>`}
 
-    ${bookCount() ? `<button data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 15px;border-radius:20px;border:1px solid var(--tint-rose-line);background:var(--tint-rose);color:var(--on-rose);font-family:inherit;cursor:pointer">
-      <span class="row" style="gap:9px;align-items:center"><span style="display:inline-flex;color:var(--on-rose)">${ico('book',17)}</span>
-        <b style="font-size:12.5px">عندك ${fmt(bookCount())} كلمة في دفتر الأخطاء</b></span>
-      <span style="display:inline-flex;opacity:.7">${ico('chev', 16)}</span>
-    </button>` : ''}
-
-    <div class="mini" style="margin-top:12px">
-      <div class="m"><b>${fmt(learned)}</b><span>كلمة بدأتها</span></div>
-      <div class="m"><b>${fmt(masteredCount())}</b><span>متقنة</span></div>
-      <div class="m"><b>${fmt(S.streak)}</b><span>ستريك</span></div>
-    </div>
-
-    <div class="card" style="padding:15px;margin-top:12px">
+    <div class="card" style="padding:15px;margin-top:14px">
       <div class="between"><b style="font-size:13px">كلمة النهاردة</b><span class="kbd">${dailyWord().ta || ''}</span></div>
       <div class="row" style="justify-content:space-between;margin-top:9px;gap:10px;align-items:center">
         <div style="min-width:0">
@@ -967,27 +986,28 @@ function screenHome() {
           <div style="font-size:13.5px;color:var(--ink2);margin-top:3px;font-weight:700">${dailyWord().ar}</div>
           ${dailyWord().pr ? `<div style="font-size:11.5px;color:var(--muted);margin-top:5px">${dailyWord().pr}</div>` : ''}
         </div>
-        <button class="spk" data-say="${dailyWord().en}">${ico('vol',18)}</button>
+        <button class="spk" aria-label="اسمع الكلمة" data-say="${dailyWord().en}">${ico('vol',18)}</button>
       </div>
     </div>
 
     <div class="card" style="padding:14px;margin-top:12px">
-      <div class="between"><b style="font-size:13.5px">المهارات السبعة</b><span class="kbd">قسم لكل مهارة</span></div>
-      <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">
-        ${SKILLS.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 12)}${nm}</span>`).join('')}
+      <div class="between"><b style="font-size:13px">المهارات</b><span class="kbd">${fmt(unitsDone)} من ${fmt(UNITS.length)} وحدة خلصت</span></div>
+      <div class="hgrid">
+        ${Object.keys(SKMETA).map((k) => `<button class="hsk" data-skgo="${k}">
+          <span class="hskico">${ico(SKMETA[k].ic, 15)}</span>
+          <span class="hsknm">${SKMETA[k].name}</span>
+          <span class="hsklv">${fmt(skLvl(k))}</span>
+        </button>`).join('')}
       </div>
-      <button class="btn full" style="margin-top:10px" data-go="skills">افتح أقسام المهارات</button>
+      <button class="hlink" data-go="skills">كل المهارات والأقسام ${ico('chev', 14)}</button>
     </div>
-    ${unitPathCard()}
 
-    ${progressCard()}
+    ${bookCount() ? `<button class="hbook" data-go="book">
+      ${ico('book', 16)} <b>${fmt(bookCount())} كلمة في دفتر الأخطاء</b>
+      <span style="opacity:.7">${ico('chev', 15)}</span>
+    </button>` : ''}
 
-    <button class="card" data-go="settings" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
-      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--ink2)">${ico('gear',17)}</span>
-        <b style="font-size:13px">الإعدادات</b></span>
-      <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
-    </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.26</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.27</p>
   </div>`;
 }
 
@@ -1821,10 +1841,10 @@ function screenUnit(n) {
         const on = c ? (k === 'word' ? studied > 0 : !!(st[k] || st.sessions)) : k === 'word' && studied > 0;
         return `<span class="sk ${on ? 'on' : ''}">${ico(ic, 13)}${nm}</span>`;
       }).join('')}</div>
-      ${c ? '' : '<div class="kbd" style="margin-top:10px">مهارات الوحدة دي لسه بتتضاف — الجلسة اليومية فيها كلمات بس دلوقتي.</div>'}
+      ${c ? '' : '<div class="kbd" style="margin-top:10px">مهارات الوحدة دي لسه بتتضاف.</div>'}
     </div>
 
-    <button class="btn primary full" style="margin-top:12px;padding:17px" data-go="daily">${ico('bolt', 17)} جلسة النهاردة · ${fmt(ws.length - studied > 0 ? Math.min(10, ws.length - studied) : 10)} كلمة + ${c ? '٦ مهارات' : 'مراجعة'}</button>
+    <button class="btn primary full" style="margin-top:12px;padding:17px" data-udrill="word:${n}">${ico('bolt', 17)} ابدأ كلمات الوحدة · ${fmt(ws.length)} كلمة</button>
 
     <div class="card" style="padding:15px;margin-top:12px">
       <div class="between"><b style="font-size:13px">اختبار الوحدة</b><span class="kbd">${passed ? `أحسن نتيجة ${fmt(best || 0)}٪` : ready ? 'جاهز' : 'محتاج ٨٠٪ من الكلمات'}</span></div>
@@ -1938,7 +1958,7 @@ function loadRun() {
     if (!r || !Array.isArray(r.steps) || !r.steps.length) return null;
     if (r.uN) { r.u = UNITS_N[r.uN]; if (!r.u) return null; r.c = contentOf(r.u); }
     if (r.done && r.doneDay !== todayKey()) return null;
-    if (r.kind === 'daily' && r.savedDay && r.savedDay !== todayKey()) return null;
+    if (r.kind === 'daily') return null;
     return r;
   } catch (e) { return null; }
 }
@@ -1949,7 +1969,7 @@ function runTop() {
   const r = RUN, cur = r.steps[r.i] ? r.steps[r.i].sec : null;
   const skills = SKILLS.filter(([k]) => r.steps.some((s) => s.sec === k));
   return `<div class="between"><button class="spk" data-quit>${ico('x', 17)}</button>
-      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : 'جلسة النهاردة'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
+      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : 'تمرين'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
     <div class="qbar" style="margin-top:10px"><i style="width:${(r.i / r.steps.length) * 100}%"></i></div>
     <div class="secs">${skills.map(([k, nm, ic]) => `<span class="sec ${k === cur ? 'cur' : ''} ${r.steps.slice(0, r.i).some((s) => s.sec === k) ? 'past' : ''}">${ico(ic, 12)}${nm}</span>`).join('')}</div>`;
 }
@@ -2090,12 +2110,12 @@ function runResult() {
     <div class="body-center">
     <div class="card" style="padding:26px;text-align:center">
       <div class="score ${r.kind === 'test' ? (r.pct >= 80 ? 'ok' : 'bad') : 'ok'}"><b>${fmt(r.kind === 'test' ? r.pct : pct)}٪</b></div>
-      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : r.kind === 'lesson' ? 'خلصت درس ' + (gLesson(r.lesson) ? gLesson(r.lesson).title : '') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠٪ في ' + SKMETA[r.sk].name)) : 'خلصت جلسة النهاردة'}</p>
+      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠٪') : r.kind === 'lesson' ? 'خلصت درس ' + (gLesson(r.lesson) ? gLesson(r.lesson).title : '') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠٪ في ' + SKMETA[r.sk].name)) : 'خلصت التمرين'}</p>
       <p class="sub">${fmt(r.ok)} صح من ${fmt(total)}${r.kind === 'test' && r.pct < 80 ? ' · جرّب تاني من غير عقاب' : ''}</p>
       <div class="skills" style="justify-content:center;margin-top:12px">${skills.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 13)}${nm}</span>`).join('')}</div>
       ${r.kind === 'drill' || r.kind === 'lesson' ? '' : `<button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>`}
       ${r.kind === 'daily' && unitReady(r.u) && !unitPassed(r.u.id) ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">اختبار الوحدة</button>` : ''}
-      ${r.kind === 'lesson' ? `<button class="btn full" style="margin-top:8px" data-startlesson="${r.lesson}">تمرين تاني بنفس الدرس</button><button class="btn full" style="margin-top:8px" data-go="grammar">كل الدروس</button>` : r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : `<button class="btn full" style="margin-top:8px" data-newdaily>جلسة تانية</button>`}
+      ${r.kind === 'lesson' ? `<button class="btn full" style="margin-top:8px" data-startlesson="${r.lesson}">تمرين تاني بنفس الدرس</button><button class="btn full" style="margin-top:8px" data-go="grammar">كل الدروس</button>` : r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : `<button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>`}
     </div>
     </div>
   </div>`;
@@ -2136,7 +2156,7 @@ function finishRun() {
     SKILLS.forEach(([k]) => { if (r.steps.some((s) => s.sec === k)) st[k] = Math.max(st[k] || 0, pct); });
     st.lastDaily = todayKey();
   }
-  if (r.kind === 'daily') { S.lastDailyDone = todayKey(); }
+
   save();
   r.done = true; r.pct = pct; r.doneDay = todayKey();
   if (pct >= 80) { burst(); sfx('level'); }
@@ -5613,7 +5633,7 @@ function parseHash() {
   if (h.startsWith('drill/')) return { name: 'drill', k: h.slice(6) };
   if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
   if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
-  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'daily', 'map', 'skills', 'grammar', 'speed'];
+  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed'];
   return known.includes(h) ? { name: h } : { name: 'home' };
 }
 let lastRouteKey = null;
@@ -5626,7 +5646,6 @@ function render() {
   const app = $('#app');
   let html = '';
   if (route.name === 'home') html = screenHome();
-  else if (route.name === 'daily') { if (!RUN) RUN = buildDaily(); html = screenRun(); }
   else if (route.name === 'test') { if (!RUN || RUN.kind !== 'test' || RUN.u.n !== route.n) RUN = buildTest(UNITS_N[route.n]); html = screenRun(); }
   else if (route.name === 'unit') html = screenUnit(route.n);
   else if (route.name === 'map') html = screenMap();
@@ -5764,9 +5783,7 @@ function bind() {
   const bs = $('#bookStart'); if (bs) bs.addEventListener('click', () => startBookSession());
 
   /* ---------- الوحدات والجلسة اليومية ---------- */
-  if (route.name === 'daily' || route.name === 'test' || route.name === 'drill' || route.name === 'lessonrun') {
-    const nd = app.querySelector('[data-newdaily]');
-    if (nd) nd.addEventListener('click', () => { RUN = buildDaily(); render(); });
+  if (route.name === 'test' || route.name === 'drill' || route.name === 'lessonrun') {
     const ss = app.querySelector('[data-speedstart]'); if (ss) ss.addEventListener('click', startSpeed);
     const sp = app.querySelector('[data-speedstop]'); if (sp) sp.addEventListener('click', stopSpeed);
     const quit = app.querySelector('[data-quit]');
@@ -5843,7 +5860,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.26';
+const APP_VER = '5.27';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
