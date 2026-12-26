@@ -751,7 +751,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 3.0</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 3.1</p>
   </div>`;
 }
 
@@ -1613,7 +1613,12 @@ function runTop() {
     <div class="qbar" style="margin-top:10px"><i style="width:${(r.i / r.steps.length) * 100}%"></i></div>
     <div class="secs">${skills.map(([k, nm, ic]) => `<span class="sec ${k === cur ? 'cur' : ''} ${r.steps.slice(0, r.i).some((s) => s.sec === k) ? 'past' : ''}">${ico(ic, 12)}${nm}</span>`).join('')}</div>`;
 }
-const AUTO_NEXT = { ms: 0 }; // 0 = لازم دوسة «التالي». لو خليتها أكبر من صفر، بيعدّي لوحده بعد المدة دي (الصح = ms، الغلط = ms×٢)
+const AUTO_NEXT = { ms: 600 }; // إجابة صح = بيعدّي لوحده بعد المدة دي. إجابة غلط = بيستنى، مفيش تخطي (عشان يقرأ الشرح). لو خليتها 0 بيرجع لزرار «التالي» بس.
+function autoAdvance(ok) {
+  if (!ok || !(AUTO_NEXT.ms > 0)) return;
+  const r = RUN, at = r.i;
+  setTimeout(() => { if (RUN === r && !RUN.done && RUN.i === at) nextStep(); }, AUTO_NEXT.ms);
+}
 function nextStep() {
   if (!RUN) return;
   RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null;
@@ -2090,7 +2095,7 @@ function bind() {
       run.insertAdjacentHTML('beforeend', feedbackHtml(it));
       const nb = run.querySelector('[data-next]');
       if (nb) nb.addEventListener('click', nextStep);
-      if (AUTO_NEXT.ms > 0) setTimeout(nextStep, ok ? AUTO_NEXT.ms : AUTO_NEXT.ms * 2);
+      autoAdvance(ok);
     }));
     app.querySelectorAll('[data-order]').forEach((b) => b.addEventListener('click', () => {
       if (!RUN) return;
@@ -2109,6 +2114,7 @@ function bind() {
       skHit(it.sec, ok);
       if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
       render();
+      autoAdvance(ok);
     });
     const nx = app.querySelector('[data-next]');
     if (nx) nx.addEventListener('click', nextStep);
