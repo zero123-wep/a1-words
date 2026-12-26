@@ -227,7 +227,10 @@ function load() {
     if (raw) {
       const st = { ...DEFAULT(), ...JSON.parse(raw) };
       /* v1.x wrote progress under a single "undefined" key before ids were kept; drop that junk once */
-      if (st.words && Object.prototype.hasOwnProperty.call(st.words, 'undefined')) { delete st.words['undefined']; }
+      if (st.words && Object.prototype.hasOwnProperty.call(st.words, 'undefined')) {
+        delete st.words['undefined'];
+        try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+      }
       return st;
     }
   } catch (e) {}
