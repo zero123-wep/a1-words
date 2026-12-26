@@ -222,7 +222,15 @@ const DEFAULT = () => ({
 });
 let S = load();
 function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) return { ...DEFAULT(), ...JSON.parse(raw) }; } catch (e) {}
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const st = { ...DEFAULT(), ...JSON.parse(raw) };
+      /* v1.x wrote progress under a single "undefined" key before ids were kept; drop that junk once */
+      if (st.words && Object.prototype.hasOwnProperty.call(st.words, 'undefined')) { delete st.words['undefined']; }
+      return st;
+    }
+  } catch (e) {}
   return DEFAULT();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
