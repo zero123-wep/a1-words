@@ -1094,7 +1094,10 @@ function screenHome() {
           <span class="hsklv">${fmt(skLvl(k))}</span>
         </button>`).join('')}
       </div>
-      <button class="hlink" data-go="skills">كل المهارات والأقسام ${ico('chev', 14)}</button>
+      <div class="row" style="gap:8px">
+        <button class="hlink" data-go="skills">كل المهارات والأقسام ${ico('chev', 14)}</button>
+        <button class="hlink" data-go="progress">تقدمي ${ico('chart', 13)}</button>
+      </div>
     </div>
 
     ${(() => {
@@ -2718,6 +2721,11 @@ function screenSkills() {
       <span class="chip pill-grad" style="font-size:12px">${ico('bolt', 12)} ${fmt(total)} تمرين</span>
     </div>
     <div class="skgrid">${Object.keys(SKMETA).map((k, i) => skTile(k, i === 0)).join('')}</div>
+    <button class="card" data-go="progress" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
+      <span class="wico">${ico('chart', 18)}</span>
+      <span style="flex:1"><b style="font-size:14px;display:block">صفحة التقدم</b><span class="kbd" style="font-size:11.5px">مستوى كل مهارة، الدروس اللي خلصتها، دقة تدريبك، وآخر نشاط — من سجلك الحقيقي</span></span>
+      ${ico('chev', 14, 'transform:rotate(180deg)')}
+    </button>
     <button class="card" data-go="leveltests" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
       <span class="wico">${ico('target', 18)}</span>
       <span style="flex:1"><b style="font-size:14px;display:block">امتحان المستوى</b><span class="kbd" style="font-size:11.5px">٢٠ سؤال إنتاج كل ٥ وحدات + الامتحان النهائي — يقولك A1.1 ولا A1.2 ولا A1.3</span></span>
@@ -5819,7 +5827,63 @@ const STORY = [
       { t: 'word', q: '«difficult» عكسها…', opts: ['easy', 'long', 'full'], a: 0 },
       { t: 'infer', q: 'كريم قال «حطّ منبهين» يعني…', opts: ['بينصحه بطريقة ودودة', 'بيتريق عليه', 'بيطلب منه حاجة'], a: 0 }
     ]
-  }
+  },
+
+  {
+    n: 6, title: 'عزومة عند كريم', unlock: 16,
+    text: "Karim says, \"Come to my house after school. My mother is making lunch.\" I am a little shy, but I say yes. His house is near the school. His mother opens the door and smiles. \"Welcome, Youssef.\" The flat is small and warm. We sit on the floor and eat rice, chicken and salad. His little sister brings tea. Karim shows me his room. There is a football, two books and a photo of his father. We talk about school and football. At five o'clock I say, \"Thank you for the food. I have to go home.\" His mother says, \"Come again soon.\"",
+    gloss: [['house', 'بيت'], ['shy', 'خجول'], ['welcome', 'أهلاً بك'], ['flat', 'شقة'], ['bring', 'يجيب / يحضر'], ['again', 'تاني / مرة أخرى']],
+    q: [
+      { t: 'main', q: 'الحلقة بتتكلم عن إيه؟', opts: ['يوسف بيتغدى عند كريم ويتعرف على بيته', 'يوسف راح المدرسة متأخر', 'يوسف اشترى كورة'], a: 0 },
+      { t: 'detail', q: 'كريم وراه يوسف في أوضته إيه؟', opts: ['كورة وكتابين وصورة', 'لاب توب وتليفون', 'كتاب واحد بس'], a: 0 },
+      { t: 'short', q: 'إيه الأكل اللي أكلوه؟ (اكتب كلمة أو كلمتين)', hint: 'اكتب بالإنجليزي — كلمة واحدة تكفي', keys: ['rice', 'chicken', 'salad'], model: 'Rice, chicken and salad.' },
+      { t: 'prod', q: 'اكتب جملة عن نفسك: إيه الأكل اللي بتحبه في البيت؟ استخدم like.', hint: 'اكتب جملة كاملة بالإنجليزي فيها like', keys: ['like'], model: 'I like rice and chicken at home.' }
+    ]
+  },
+  {
+    n: 7, title: 'يوم في السوق', unlock: 19,
+    text: "On Friday my mother says, \"We need fruit and bread.\" We walk to the market. The market is very busy. A man sells oranges, bananas and apples. My mother asks, \"How much are the bananas?\" He says, \"Ten pounds a kilo.\" She buys two kilos. Then she buys bread and some eggs. I carry the bag. It is heavy. Near the door a boy sells cold water. I am hot and thirsty, so I buy one bottle for two pounds. My mother says, \"Next time bring your own water.\" We walk home slowly.",
+    gloss: [['market', 'سوق'], ['busy', 'مزدحم'], ['kilo', 'كيلو'], ['heavy', 'تقيل'], ['thirsty', 'عطشان'], ['bottle', 'إزازة']],
+    q: [
+      { t: 'main', q: 'راحوا السوق ليه؟', opts: ['عشان يشتروا فاكهة وعيش', 'عشان يشتروا هدوم', 'عشان يزوروا حد'], a: 0 },
+      { t: 'detail', q: 'المية بكام؟', opts: ['اتنين جنيه', 'عشرة جنيه', 'خمسة جنيه'], a: 0 },
+      { t: 'short', q: 'اشتروا كام كيلو موز؟ (اكتب رقم أو كلمة)', hint: 'اكتب بالإنجليزي', keys: ['two', '2', 'اتنين'], model: 'Two kilos.' },
+      { t: 'prod', q: 'اكتب جملة: بتشتري إيه من السوق عادة؟ استخدم buy.', hint: 'اكتب جملة كاملة فيها buy', keys: ['buy'], model: 'I buy bread and fruit from the market.' }
+    ]
+  },
+  {
+    n: 8, title: 'القطر للساحل', unlock: 22,
+    text: "Karim's father has a friend in Alexandria. He gives us two tickets for the train. On Saturday we go to the station early. The train is long and blue. We find our seats near the window. A man comes and asks, \"Is this seat free?\" \"Yes, please sit down,\" Karim says. The train starts. I look out of the window. I see green fields, small houses and a river. After two hours the train stops. We are in Alexandria. The air is different here. It smells of the sea. Karim smiles and says, \"Welcome to the sea, Youssef.\"",
+    gloss: [['ticket', 'تذكرة'], ['station', 'محطة'], ['seat', 'مقعد'], ['field', 'حقل'], ['air', 'هوا'], ['sea', 'بحر']],
+    q: [
+      { t: 'main', q: 'راحوا إسكندرية إزاي؟', opts: ['بالقطر', 'بالأتوبيس', 'بالعربية'], a: 0 },
+      { t: 'detail', q: 'قعدوا فين في القطر؟', opts: ['جنب الشباك', 'جنب الباب', 'في الآخر'], a: 0 },
+      { t: 'short', q: 'الرحلة خدت قد إيه؟', hint: 'اكتب المدة بالإنجليزي', keys: ['two hours', '2 hours', 'ساعتين'], model: 'Two hours.' },
+      { t: 'prod', q: 'اكتب جملة عن سفر بتحبه أو نفسك تعمله. استخدم want أو like.', hint: 'جملة كاملة بالإنجليزي', keys: ['want', 'like'], model: 'I want to travel to Alexandria by train.' }
+    ]
+  },
+  {
+    n: 9, title: 'في البحر', unlock: 25,
+    text: "In the morning we walk to the beach. The sand is warm and the water is blue. Many children are swimming and laughing. I cannot swim well, so I stay near the beach. Karim says, \"Do not be afraid. The water is not deep here.\" I go in slowly. The water is cold at first, then nice. We play with a ball in the water. After an hour we are hungry. We buy fish, bread and lemon. We eat under an umbrella. The sun is strong. Karim sleeps for ten minutes. I look at the sea and think, \"This is a good day.\"",
+    gloss: [['beach', 'شاطئ'], ['sand', 'رمل'], ['deep', 'عميق'], ['afraid', 'خايف'], ['umbrella', 'شمسية'], ['strong', 'قوي']],
+    q: [
+      { t: 'main', q: 'يوسف عمل إيه في البحر؟', opts: ['دخل المية بالراحة واتعلم وهو خايف شوية', 'كان بيعوم بسرعة من الأول', 'قعد على الرمل بس'], a: 0 },
+      { t: 'detail', q: 'أكلوا إيه؟', opts: ['سمك وعيش وليمون', 'فراخ ورز', 'فاكهة بس'], a: 0 },
+      { t: 'short', q: 'كريم نام قد إيه؟', hint: 'اكتب المدة', keys: ['ten minutes', '10 minutes', 'عشر دقايق'], model: 'Ten minutes.' },
+      { t: 'prod', q: 'اكتب جملة عن حاجة بتخاف منها أو مش بتعرف تعملها. استخدم can not أو afraid.', hint: 'جملة كاملة بالإنجليزي', keys: ['can', 'afraid'], model: 'I can not swim well, but I am not afraid of water.' }
+    ]
+  },
+  {
+    n: 10, title: 'رجعنا القاهرة', unlock: 28,
+    text: "We come back to Cairo in the evening. My legs are tired and my bag is full of sand. My mother opens the door. \"You are late!\" she says, but she is smiling. I tell her about the sea, the fish and the train. She listens and makes tea. \"Next time I will come with you,\" she says. My father asks, \"Did you spend a lot of money?\" \"No, Baba. Only the food.\" He laughs. I go to my room. My bed feels very soft. Before I sleep, I write three new words in my notebook: beach, deep and umbrella.",
+    gloss: [['evening', 'مسا'], ['tired', 'تعبان'], ['full', 'مليان'], ['tell', 'يحكي'], ['spend', 'يصرف'], ['soft', 'طري / ناعم']],
+    q: [
+      { t: 'main', q: 'الحلقة بتتكلم عن إيه؟', opts: ['رجوع يوسف البيت وحكايته لأمه', 'مشكلة في القطر', 'يوم دراسة صعب'], a: 0 },
+      { t: 'detail', q: 'كتب في النوتة كام كلمة جديدة؟', opts: ['تلاتة', 'اتنين', 'خمسة'], a: 0 },
+      { t: 'short', q: 'كتب إيه في النوتة؟ (اكتب كلمة واحدة على الأقل)', hint: 'اكتب كلمة من الكلمات اللي كتبها', keys: ['beach', 'deep', 'umbrella'], model: 'Beach, deep and umbrella.' },
+      { t: 'prod', q: 'اكتب جملتين: حاجة عملتها النهاردة وحاجة هتعملها بكرة.', hint: 'استخدم I did / I will — جملتين قصيرتين', keys: ['i'], model: 'Today I studied English. Tomorrow I will play football with Karim.' }
+    ]
+  },
 ];
 
 const STORY_STEP = 3;   // حلقة كل ٣ وحدات بعد الأولى
@@ -5857,7 +5921,7 @@ function screenStory() {
 function screenStoryEp(n) {
   const e = STORY.filter((x) => x.n === n)[0];
   if (!e) return screenStory();
-  if (!SEP || SEP.n !== n) SEP = { n: n, phase: 'read', qi: 0, picked: null, ok: 0, gloss: null };
+  if (!SEP || SEP.n !== n) SEP = { n: n, phase: 'read', qi: 0, picked: null, ok: 0, gloss: null, typed: '' };
   if (SEP.phase === 'read') {
     return `<div class="screen">
       <div class="between" style="margin-bottom:8px">
@@ -5886,27 +5950,41 @@ function screenStoryEp(n) {
     <div class="qbar"><i style="width:${Math.round((SEP.qi / e.q.length) * 100)}%"></i></div>
     <div class="run" style="margin-top:14px">
       <p class="q" dir="rtl">${q.q}</p>
-      <div class="opts">${q.opts.map((o, i) => {
+      ${q.opts ? `<div class="opts">${q.opts.map((o, i) => {
         const cls = SEP.picked === null ? '' : i === q.a ? 'ok' : i === SEP.picked ? 'bad' : '';
         return `<button class="opt ${cls}" data-storyans="${i}" dir="auto" ${SEP.picked !== null ? 'disabled' : ''}>${o}</button>`;
-      }).join('')}</div>
-      ${SEP.picked !== null ? `<div class="fb ${SEP.picked === q.a ? 'ok' : 'bad'}"><b>${SEP.picked === q.a ? 'صح ✓' : 'غلط'}</b>${SEP.picked === q.a ? '' : `<span class="fbline">الصح: ${q.opts[q.a]}</span>`}</div>` : ''}
+      }).join('')}</div>` : `<p class="kbd" style="margin-top:2px">${q.hint || 'اكتب إجابتك بالإنجليزي بكلماتك'}</p>
+        <input id="storyIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer…" value="${(SEP.typed || '').replace(/"/g, '&quot;')}" ${SEP.picked !== null ? 'disabled' : ''}>
+        ${SEP.picked === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-storysend>${ico('check', 16)} تحقق</button>` : ''}`}
+      ${SEP.picked !== null ? `<div class="fb ${SEP.picked === q.a ? 'ok' : 'bad'}"><b>${SEP.picked === q.a ? 'صح ✓' : (q.opts ? 'غلط' : 'شوف الصح')}</b>${SEP.picked === q.a ? '' : `<span class="fbline">${q.opts ? 'الصح: ' + q.opts[q.a] : 'إجابة نموذجية:'}</span>${!q.opts && q.model ? `<span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}`}</div>` : ''}
       ${SEP.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-storynext="1">${last ? 'شوف النتيجة' : 'كمّل'}</button>` : ''}
     </div>
   </div>`;
 }
 
-function storyTextHtml(e) {
-  let t = e.text;
-  const g = e.gloss || [];
-  g.forEach((pair, i) => {
-    const re = new RegExp('\\b' + pair[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-    t = t.replace(re, `<u data-gloss="${i}" style="cursor:pointer;text-decoration-style:dotted">$&</u>`);
-  });
-  return t;
-}
+function storyTextHtml(e) { return tapText(e.text, e.gloss || []); }
 
-function storyStart(n) { SEP = { n: n, phase: 'read', qi: 0, picked: null, ok: 0, gloss: null }; go('storyep', { n: n }); }
+function storyStart(n) { SEP = { n: n, phase: 'read', qi: 0, picked: null, ok: 0, gloss: null, typed: '' }; go('storyep', { n: n }); }
+function storySend() {
+  const e = STORY.filter((x) => x.n === SEP.n)[0];
+  const q = e.q[SEP.qi];
+  const el = document.getElementById('storyIn');
+  const txt = ((el && el.value) || SEP.typed || '').trim();
+  if (!txt) { toast('اكتب إجابتك الأول'); return; }
+  SEP.typed = txt;
+  let ok = false;
+  if (q.t === 'prod') {
+    const n = ansNorm(txt);
+    const toks = n.split(' ').filter(Boolean);
+    const need = (q.keys || []).every((k) => n.indexOf(ansNorm(k)) > -1);
+    ok = need && toks.length >= 4;
+  } else {
+    ok = ansOk(txt, q);
+  }
+  SEP.picked = ok ? (q.opts ? q.a : 0) : -1;
+  if (ok) { SEP.ok++; skHit('read', true); addXp(5); sfx('ok'); } else skHit('read', false);
+  render();
+}
 function storyAnswer(i) {
   const e = STORY.filter((x) => x.n === SEP.n)[0];
   const q = e.q[SEP.qi];
@@ -6110,7 +6188,7 @@ function screenDial(n) {
         ${DIAL.res ? '' : `<button class="btn primary full" style="margin-top:12px" data-dialnext="1">${last ? 'شوف النص والنتيجة' : 'كمّله'}</button>`}`}
       ${DIAL.phase === 'done' ? `<div class="card" style="padding:14px;margin-top:12px">
         <b style="font-size:13px">نص المحادثة</b>
-        ${d.lines.map((l) => `<div class="between" style="margin-top:8px"><span class="kbd">${l[0]}</span><span class="en" dir="ltr" style="font-size:13px;text-align:right;flex:1;margin-right:8px">${l[1]}</span></div>`).join('')}
+        ${d.lines.map((l) => `<div class="between" style="margin-top:8px"><span class="kbd">${l[0]}</span><span class="en" dir="ltr" style="font-size:13px;text-align:right;flex:1;margin-right:8px">${tapText(l[1])}</span></div>`).join('')}
       </div>` : ''}
     </div>
   </div>`;
@@ -7246,6 +7324,210 @@ function rpSend() {
   if (rpMatch(txt, t)) { rpAccept(txt); return; }
   RP.fb = t.opts[0]; render();
 }
+/* ================= دوس على أي كلمة في أي نص إنجليزي ================= */
+let TAPIDX = null;
+function tapIndex() {
+  if (TAPIDX) return TAPIDX;
+  TAPIDX = {};
+  (typeof WORDS !== 'undefined' ? WORDS : []).forEach((w) => {
+    const k = String(w.en || '').toLowerCase().trim();
+    if (k && !TAPIDX[k]) TAPIDX[k] = w;
+  });
+  if (typeof STORY !== 'undefined') STORY.forEach((e) => (e.gloss || []).forEach((g) => {
+    const k = String(g[0] || '').toLowerCase().trim();
+    if (k && !TAPIDX[k]) TAPIDX[k] = { en: g[0], ar: g[1], pr: '' };
+  }));
+  return TAPIDX;
+}
+function tapForms(w) {
+  const s = String(w || '').toLowerCase().replace(/[^a-z']/g, '');
+  const out = [s];
+  if (s.length > 3) {
+    if (/ies$/.test(s)) out.push(s.slice(0, -3) + 'y');
+    if (/es$/.test(s)) out.push(s.slice(0, -2));
+    if (/s$/.test(s) && !/ss$/.test(s)) out.push(s.slice(0, -1));
+    if (/ied$/.test(s)) out.push(s.slice(0, -3) + 'y');
+    if (/ed$/.test(s)) { out.push(s.slice(0, -2)); out.push(s.slice(0, -1)); }
+    if (/ing$/.test(s)) { out.push(s.slice(0, -3)); out.push(s.slice(0, -3) + 'e'); }
+  }
+  return out;
+}
+function tapLook(w) {
+  const idx = tapIndex();
+  const forms = tapForms(w);
+  for (let i = 0; i < forms.length; i++) if (idx[forms[i]]) return idx[forms[i]];
+  return null;
+}
+function tapWordHtml(word, glossMap) {
+  if (!/[A-Za-z]/.test(word)) return word;
+  const key = word.toLowerCase().replace(/[^a-z']/g, '');
+  if (glossMap && glossMap[key] !== undefined) return `<u data-gloss="${glossMap[key]}" style="cursor:pointer;text-decoration-style:dotted">${word}</u>`;
+  return `<span class="tapw" data-tapw="${word.replace(/"/g, '')}">${word}</span>`;
+}
+function tapText(text, glossPairs) {
+  const gm = {};
+  (glossPairs || []).forEach((p, i) => { gm[String(p[0]).toLowerCase()] = i; });
+  return String(text).split(/(\s+)/).map((chunk) => {
+    if (!chunk.trim()) return chunk;
+    const m = chunk.match(/^([^A-Za-z]*)([A-Za-z'’-]+)([^A-Za-z]*)$/);
+    if (!m) return chunk;
+    return m[1] + tapWordHtml(m[2], gm) + m[3];
+  }).join('');
+}
+function tapCss() {
+  if (document.getElementById('tapcss')) return;
+  const st = document.createElement('style');
+  st.id = 'tapcss';
+  st.textContent = '.tapw{cursor:pointer;border-bottom:1px dotted rgba(90,110,170,.35)}.tapw:active{background:var(--tint-blue,rgba(90,120,220,.15))}'
+    + '#tapsheet{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--card,#fff);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(20,30,60,.22);padding:16px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;max-height:60vh}'
+    + '#tapsheet.on{transform:translateY(0)}#tapbg{position:fixed;inset:0;background:rgba(10,15,35,.32);z-index:9998;opacity:0;pointer-events:none;transition:opacity .2s}#tapbg.on{opacity:1;pointer-events:auto}'
+    + '#tapsheet .tw{font-size:19px;font-weight:800}#tapsheet .ta{font-size:15px;margin-top:6px;color:var(--ink)}#tapsheet .tp{font-size:12.5px;color:var(--muted);margin-top:4px}';
+  document.head.appendChild(st);
+}
+function tapShow(word) {
+  tapCss();
+  const w = String(word || '').trim();
+  if (!w) return;
+  const hit = tapLook(w);
+  let bg = document.getElementById('tapbg');
+  let sh = document.getElementById('tapsheet');
+  if (!bg) { bg = document.createElement('div'); bg.id = 'tapbg'; bg.addEventListener('click', tapHide); document.body.appendChild(bg); }
+  if (!sh) { sh = document.createElement('div'); sh.id = 'tapsheet'; document.body.appendChild(sh); }
+  const ar = hit && hit.ar ? hit.ar : '';
+  const pr = hit && hit.pr ? hit.pr : '';
+  sh.innerHTML = `<div class="between"><span class="kbd">${hit ? 'كلمة من قائمتك' : 'مش في قائمة كلماتك'}</span><button class="btn ghost" style="padding:8px 12px" data-tapclose>${ico('x', 15)}</button></div>
+    <div class="tw en" dir="ltr" style="text-align:left;margin-top:6px">${w}</div>
+    ${ar ? `<div class="ta">${ar}</div>` : `<div class="ta" style="color:var(--muted);font-size:13px">مش لاقيها في الكلمات اللي درستها — تقدر تسمعها وتكمّل.</div>`}
+    ${pr ? `<div class="tp en" dir="ltr" style="text-align:left">${pr}</div>` : ''}
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="btn primary" style="flex:1;padding:13px" data-tapplay>${ico('vol', 15)} اسمع</button>
+      ${hit ? `<button class="btn ghost" style="flex:1;padding:13px" data-tapadd>${ico('star', 15)} حطها في المراجعة</button>` : ''}
+    </div>`;
+  bg.classList.add('on'); sh.classList.add('on');
+  const pb = sh.querySelector('[data-tapplay]'); if (pb) pb.addEventListener('click', () => speak(w, .85));
+  const cb = sh.querySelector('[data-tapclose]'); if (cb) cb.addEventListener('click', tapHide);
+  const ab = sh.querySelector('[data-tapadd]');
+  if (ab) ab.addEventListener('click', () => {
+    if (!S.words) S.words = {};
+    const id = hit.id || (hit.t + '|' + hit.en);
+    if (!S.words[id]) { S.words[id] = { box: 0, due: Date.now(), seen: 0, ok: 0 }; addXp(1); save(); toast('اتحفظت في المراجعة'); }
+    else toast('هي في المراجعة أصلاً');
+    tapHide();
+  });
+}
+function tapHide() {
+  const bg = document.getElementById('tapbg'), sh = document.getElementById('tapsheet');
+  if (bg) bg.classList.remove('on');
+  if (sh) sh.classList.remove('on');
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest ? e.target.closest('[data-tapw]') : null;
+  if (!t) return;
+  e.preventDefault(); e.stopPropagation();
+  tapShow(t.getAttribute('data-tapw'));
+}, true);
+/* ================= صفحة التقدم الشاملة: 7 مهارات من سجل الاستخدام الفعلي ================= */
+function prWordStats() {
+  const ws = Object.values(S.words || {});
+  const started = ws.length;
+  const mastered = ws.filter((w) => (w.box || 0) >= 4).length;
+  const total = (typeof WORDS !== 'undefined' && WORDS.length) ? WORDS.length : 1184;
+  return { started: started, mastered: mastered, total: total };
+}
+function prSkillLevel(k) {
+  if (k !== 'word') return skLvl(k);
+  const m = prWordStats().mastered;
+  const lv = SKMETA.word.lv || [];
+  let out = 1;
+  for (let i = 0; i < lv.length; i++) {
+    const need = [100, 250, 500, 750, 1184][i] || 0;
+    if (m >= need) out = i + 2;
+  }
+  return Math.min(5, out);
+}
+function prSkillRow(k) {
+  const meta = SKMETA[k];
+  let lessonsDone = 0, lessonsTotal = 0;
+  try {
+    const list = skillLessonList(k) || [];
+    lessonsTotal = list.length;
+    lessonsDone = list.filter((l) => l.done).length;
+  } catch (e) {}
+  const s = (S.sk && S.sk[k]) || { n: 0, ok: 0, best: 0 };
+  const drills = s.n || 0;
+  const acc = drills ? Math.round(((s.ok || 0) / drills) * 100) : 0;
+  let pct = 0, extra = '';
+  if (k === 'word') {
+    const w = prWordStats();
+    pct = Math.round((w.mastered / w.total) * 100);
+    extra = `${fmt(w.mastered)} كلمة متقنة من ${fmt(w.total)}`;
+  } else {
+    pct = Math.round((Math.min(lessonsDone, lessonsTotal) / (lessonsTotal || 1)) * 100);
+    extra = lessonsTotal ? `${fmt(lessonsDone)} من ${fmt(lessonsTotal)} درس` : 'مفيش دروس لسه';
+  }
+  const rawLvl = prSkillLevel(k);
+  const cappedLvl = (k === 'word') ? rawLvl : Math.max(1, Math.min(rawLvl, 1 + Math.floor(pct / 20)));
+  return { k: k, meta: meta, lvl: cappedLvl, lessonsDone: lessonsDone, lessonsTotal: lessonsTotal, drills: drills, acc: acc, pct: pct, extra: extra, best: s.best || 0 };
+}
+function prLastActivity() {
+  const days = Object.keys(S.days || {}).sort();
+  if (!days.length) return 'لسه مافيش نشاط';
+  const last = days[days.length - 1];
+  const today = todayKey();
+  const d = dayDiff(last, today);
+  if (d <= 0) return 'النهاردة';
+  if (d === 1) return 'امبارح';
+  return `قبل ${fmt(d)} يوم (${last})`;
+}
+function screenProgress() {
+  const rows = Object.keys(SKMETA).map(prSkillRow);
+  const active = rows.filter((r) => r.drills > 0 || r.lessonsDone > 0);
+  const withAcc = active.filter((r) => r.drills >= 5).sort((a, b) => b.acc - a.acc);
+  const strong = withAcc[0];
+  const weak = withAcc.length > 1 ? withAcc[withAcc.length - 1] : null;
+  const w = prWordStats();
+  const totalDrills = rows.reduce((n, r) => n + r.drills, 0);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button>
+      <span class="kbd">${prLastActivity()}</span>
+    </div>
+    <p class="h1" style="font-size:21px">تقدمي</p>
+    <p class="sub" style="margin-top:4px">كل رقم هنا من سجلك الحقيقي على الجهاز ده — مش تقديرات.</p>
+
+    <div class="card" style="padding:15px;margin-top:12px">
+      <div class="row" style="gap:10px;text-align:center">
+        <div style="flex:1"><b style="font-size:19px">${fmt(S.xp || 0)}</b><span class="kbd" style="display:block;font-size:11.5px">نقطة خبرة</span></div>
+        <div style="flex:1;border-right:1px solid var(--line);border-left:1px solid var(--line)"><b style="font-size:19px">${fmt(w.mastered)}</b><span class="kbd" style="display:block;font-size:11.5px">كلمة متقنة</span></div>
+        <div style="flex:1"><b style="font-size:19px">${fmt(totalDrills)}</b><span class="kbd" style="display:block;font-size:11.5px">تدريب محلول</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      ${rows.map((r) => `<div class="card" style="padding:13px 14px;margin-bottom:9px">
+        <div class="between">
+          <span style="display:flex;align-items:center;gap:8px"><span class="wico">${ico(r.meta.ic, 15)}</span><b style="font-size:14px">${r.meta.name}</b></span>
+          <span class="kbd">مستوى ${fmt(r.lvl)} من ${fmt(5)}</span>
+        </div>
+        <div style="height:7px;border-radius:99px;background:var(--line);margin-top:9px;overflow:hidden">
+          <div style="height:100%;width:${r.pct}%;background:linear-gradient(90deg,#5B7BFF,#8A6BFF);border-radius:99px"></div>
+        </div>
+        <div class="between" style="margin-top:7px">
+          <span class="kbd" style="font-size:11.5px">${r.extra}</span>
+          <span class="kbd" style="font-size:11.5px">التقدم <span dir="ltr" style="display:inline-block">${fmt(r.pct)}%</span>${r.drills ? ' · الدقة <span dir="ltr" style="display:inline-block">' + fmt(r.acc) + '%</span>' : ''}</span>
+        </div>
+        <button class="btn ghost full" style="margin-top:9px;padding:10px;font-size:12.5px" data-skgo="${r.k}">${r.drills || r.lessonsDone ? 'أكمل تدريب' : 'ابدأ من هنا'}</button>
+      </div>`).join('')}
+    </div>
+
+    <div class="card" style="padding:15px;margin-top:4px">
+      <b style="font-size:13.5px">قراءة سريعة</b>
+      ${strong ? `<p class="sub" style="margin-top:7px;font-size:12.5px">أقوى مهارة عندك دلوقتي: <b>${strong.meta.name}</b> بدقة <span dir="ltr" style="display:inline-block">${fmt(strong.acc)}%</span> في ${fmt(strong.drills)} تدريب.</p>` : `<p class="sub" style="margin-top:7px;font-size:12.5px">لسه مافيش بيانات كفاية لتحديد أقوى مهارة — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
+      ${weak ? `<p class="sub" style="margin-top:6px;font-size:12.5px">المهارة اللي محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span dir="ltr" style="display:inline-block">${fmt(weak.acc)}%</span>.</p>` : ''}
+      ${!active.length ? `<p class="sub" style="margin-top:6px;font-size:12.5px">أول ما تبدأ أي تمرين، الصفحة دي هتمتلي بأرقامك.</p>` : ''}
+    </div>
+  </div>`;
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -7266,7 +7548,7 @@ function hashOf(r) {
 function parseHash() {
   const h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
   if (!h) return { name: 'home' };
-  if (h === 'progress') return { name: 'home' };
+  if (h === 'progress') return { name: 'progress' };
   if (h.startsWith('topic/')) return { name: 'topic', topic: h.slice(6) };
   if (h.startsWith('u/')) return { name: 'unit', n: +h.slice(2) || 1 };
   if (h.startsWith('test/')) return { name: 'test', n: +h.slice(5) || 1 };
@@ -7311,6 +7593,7 @@ function render() {
   else if (route.name === 'unit') html = screenUnit(route.n);
   else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenSkills();
+  else if (route.name === 'progress') html = screenProgress();
   else if (route.name === 'skill') html = screenSkillLessons(route.k);
   else if (route.name === 'skilllessons') html = screenSkillLessons(route.k);
   else if (route.name === 'skilllesson') html = screenSkillLesson(route.k, route.id);
@@ -7357,6 +7640,12 @@ function render() {
 
 function bind() {
   const app = $('#app');
+  const sIn = app.querySelector('#storyIn');
+  if (sIn) {
+    sIn.addEventListener('input', () => { if (SEP) SEP.typed = sIn.value; });
+    sIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); storySend(); } });
+  }
+  const sSend = app.querySelector('[data-storysend]'); if (sSend) sSend.addEventListener('click', () => storySend());
   app.querySelectorAll('[data-rp]').forEach((b) => b.addEventListener('click', () => { rpStart(+b.dataset.rp); go('rp', { n: +b.dataset.rp }); }));
   app.querySelectorAll('[data-rprestart]').forEach((b) => b.addEventListener('click', () => { rpStart(+b.dataset.rprestart); render(); }));
   const rps = app.querySelector('[data-rpsay]');
@@ -7604,7 +7893,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.50';
+const APP_VER = '5.52';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
