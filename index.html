@@ -932,7 +932,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.16</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.17</p>
   </div>`;
 }
 
@@ -2596,7 +2596,7 @@ function lessonPreview(k, info) {
 function screenSkillExplain(k, id) {
   const m = SKMETA[k], info = lessonInfo(k, id);
   if (!info) return screenSkillLessons(k);
-  if (k === 'grammar' && typeof GUIDE !== 'undefined' && GUIDE[id]) return screenGuideLesson(k, id, info);
+  if (typeof GUIDE !== 'undefined' && GUIDE[k === 'grammar' ? id : k + ':' + id]) return screenGuideLesson(k, id, info);
   const body = explainBody(k, info);
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
@@ -3015,7 +3015,7 @@ function gGuideStepHead(k, id, i, total) {
 }
 
 function screenGuideLesson(k, id, info) {
-  const G = gGuide(id);
+  const G = gGuide(k === 'grammar' ? id : k + ':' + id);
   if (!GSTEP || GSTEP.k !== k || GSTEP.id !== id) GSTEP = { k: k, id: id, i: 0 };
   const pages = gGuidePages(G);
   const i = Math.max(0, Math.min(GSTEP.i, pages.length - 1));
@@ -4755,6 +4755,454 @@ const GENGEN = {
 
 /* استبدال المولّد القديم */
 GRAMMAR_LESSONS.forEach((L) => { if (GENGEN[L.id]) L.gen = () => GENGEN[L.id]()(); });
+/* ================= شرح المهارات الستة (الوحدة ١) =================
+   كل مهارة ليها شكلها: كارت كلمة للمفردات، نص واستراتيجية للقراءة،
+   جمل وتدريب أذن للاستماع، نموذج وتشريح للكتابة، صوت وبوق للفظ، وموقف وجمل للتحدث.
+*/
+Object.assign(GUIDE, {
+  'word:1': {
+    goal: 'في آخر الدرس ده هتعرف تستخدم ٦ كلمات تحيات وتعريف بالنفس في كلام حقيقي، مش تحفظها وخلاص.',
+    diag: {
+      q: 'جرّب الأول: إيه الفرق بين hello و hi؟',
+      opts: ['hi أخف وأكتر بين الأصحاب', 'hello للأصحاب بس', 'مفيش فرق خالص'],
+      a: 0,
+      why: 'hi ودّية وأخف، hello تنفع في أي موقف رسمي أو عادي.',
+    },
+    parts: [
+      {
+        h: 'إزاي تتعلم كلمة صح (قبل الكلمات نفسها)',
+        body: [
+          'الكلمة بتتحفظ بأربع حاجات مع بعض: شكلها، معناها، نطقها، وجملة واحدة إنت اللي بتقولها.',
+          'لو حفظت الكلمة لوحدها هتنساها. لو حفظتها جوه جملة عن حياتك، هتفضل معاك.',
+        ],
+        ex: [
+          { en: 'hello', ar: 'أهلاً / مرحبا', why: 'تنفع في أي وقت ومع أي حد' },
+          { en: 'Hi, I am Omar.', ar: 'هاي، أنا عمر.', why: 'جملة تعريف كاملة' },
+        ],
+        check: {
+          q: 'إيه أحسن طريقة تحفظ بيها كلمة جديدة؟',
+          opts: ['كلمة ومعناها بس', 'كلمة ومعناها ونطقها وجملة من حياتك', 'ترجمتها بالعربي بس'],
+          a: 1,
+          why: 'الربط بجملة من حياتك هو اللي بيثبت الكلمة.',
+        },
+      },
+      {
+        h: 'كلمات التحية',
+        body: ['hello تنفع في أي وقت. hi بين الأصحاب. good morning للصبح، good evening بعد الضهر.'],
+        table: {
+          head: ['الكلمة', 'المعنى', 'إمتى'],
+          rows: [
+            ['hello', 'أهلاً', 'أي وقت'],
+            ['hi', 'هاي', 'مع الأصحاب'],
+            ['good morning', 'صباح الخير', 'قبل الظهر'],
+            ['good evening', 'مساء الخير', 'بعد الظهر'],
+            ['good night', 'تصبح على خير', 'قبل النوم أو الوداع بالليل'],
+          ],
+        },
+        ex: [
+          { en: 'Good morning, Sara.', ar: 'صباح الخير يا سارة.', why: 'الصبح' },
+          { en: 'Good night, see you tomorrow.', ar: 'تصبح على خير، أشوفك بكرة.', why: 'قبل النوم' },
+        ],
+        check: {
+          q: 'الساعة ٩ بالليل وقبل ما تنام، تقول إيه؟',
+          opts: ['good morning', 'good night'],
+          a: 1,
+          why: 'good night للوداع قبل النوم.',
+        },
+      },
+      {
+        h: 'كلمات التعريف بالنفس',
+        body: ['my name is = اسمي. I am from = أنا من. nice to meet you = تشرفت بمعرفتك.'],
+        ex: [
+          { en: 'My name is Omar.', ar: 'اسمي عمر.', why: 'تعريف بالاسم' },
+          { en: 'I am from Egypt.', ar: 'أنا من مصر.', why: 'تعريف بالبلد' },
+          { en: 'Nice to meet you.', ar: 'تشرفت بمعرفتك.', why: 'أول مرة تتقابلوا' },
+        ],
+        check: {
+          q: 'تقابل حد أول مرة، تقول إيه؟',
+          opts: ['nice to meet you', 'good night'],
+          a: 0,
+          why: 'nice to meet you أول لقاء.',
+        },
+      },
+      {
+        h: 'السؤال عن الحال والرد',
+        body: ['how are you? = إزيك. الرد: I am fine, thank you. وترجع تسأل: and you?'],
+        ex: [
+          { en: 'How are you?', ar: 'إزيك؟', why: 'سؤال عن الحال' },
+          { en: "I'm fine, thank you. And you?", ar: 'أنا كويس، شكرًا. وأنت؟', why: 'رد كامل ويرجع السؤال' },
+        ],
+        check: {
+          q: 'حد قالك How are you? ترد إيه؟',
+          opts: ['My name is Ali.', "I'm fine, thank you.", 'Good night.'],
+          a: 1,
+          why: 'الرد على السؤال عن الحال.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I fine.', good: "I'm fine.", why: 'لازم فعل be: I am fine.' },
+      { bad: 'My name Omar.', good: 'My name is Omar.', why: 'ناقص is.' },
+      { bad: 'Good night, Sara. (الصبح)', good: 'Good morning, Sara.', why: 'good night للوداع بالليل، مش للصباح.' },
+    ],
+    note: 'نطق hello: /həˈloʊ/، التركيز على المقطع التاني. hi قصيرة /haɪ/.',
+  },
+
+  'read:1': {
+    goal: 'في آخر الدرس ده هتقرا نص قصير وتعرف تجيب منه اسم ومكان ومعلومة، من غير ما تترجم كل كلمة.',
+    diag: {
+      q: 'جرّب الأول: أول حاجة بتعملها لما تقرا نص إنجليزي قصير؟',
+      opts: ['تترجم كل كلمة', 'تدور على الأسماء والأماكن', 'تقرا بصوت عالي'],
+      a: 1,
+      why: 'القراءة السريعة على المعلومات (اسم، مكان، رقم) أسرع من الترجمة كلمة بكلمة.',
+    },
+    parts: [
+      {
+        h: 'استراتيجية: اقرا وأنت بتدور على حاجة',
+        body: [
+          'قبل ما تقرا، حدد إنت بتدور على إيه: اسم؟ مكان؟ وظيفة؟',
+          'بعد كده اقرا مرة سريعة وأنت عينك على النوع ده بس. ده اسمه skimming.',
+        ],
+        ex: [
+          { en: 'My name is Omar. I am from Egypt.', ar: 'اسمي عمر. أنا من مصر.', why: 'الاسم في أول جملة، والبلد بعد from' },
+        ],
+        check: {
+          q: 'لو بتدور على البلد في نص، تدور على إيه؟',
+          opts: ['الكلمة اللي بعد from', 'أول كلمة في النص', 'آخر كلمة'],
+          a: 0,
+          why: 'from + البلد.',
+        },
+      },
+      {
+        h: 'النص: First day',
+        body: [
+          'Hello! My name is Omar. I am from Egypt.',
+          'This is my friend Sara. She is from Cairo.',
+          'We are students. Nice to meet you!',
+        ],
+        ex: [
+          { en: 'This is my friend Sara.', ar: 'دي صاحبتي سارة.', why: 'This is للتعريف بشخص قريب' },
+          { en: 'We are students.', ar: 'إحنا طلبة.', why: 'we are للجمع' },
+        ],
+        check: {
+          q: 'مين صاحب النص؟',
+          opts: ['Omar', 'Sara', 'Ali'],
+          a: 0,
+          why: 'أول جملة: My name is Omar.',
+        },
+      },
+      {
+        h: 'كلمات مساعدة',
+        table: {
+          head: ['الكلمة', 'المعنى', 'ملاحظة'],
+          rows: [
+            ['friend', 'صاحب', 'friend = صاحب واحد، friends = أصحاب'],
+            ['from', 'من', 'بتيجي قبل البلد'],
+            ['student', 'طالب', 'الجمع students'],
+            ['This is', 'ده / دي', 'للتعريف بشخص أو حاجة قريبة'],
+          ],
+        },
+        body: ['مش محتاج تعرف كل كلمة. كلمة واحدة مش مفهومة مش هتوقف النص.'],
+        check: {
+          q: 'كلمة friend معناها إيه؟',
+          opts: ['صاحب', 'مدرّس', 'طالب'],
+          a: 0,
+          why: 'friend = صاحب.',
+        },
+      },
+      {
+        h: 'الأسئلة على النص',
+        body: ['السؤال في القراءة بيتحل بالرجوع لجملة واحدة بعينها، مش بالحفظ.'],
+        ex: [
+          { en: 'She is from Cairo.', ar: 'هي من القاهرة.', why: 'سؤال «سارة منين؟» إجابته هنا' },
+        ],
+        check: {
+          q: 'سارة منين؟',
+          opts: ['القاهرة', 'أسوان', 'اسكندرية'],
+          a: 0,
+          why: 'She is from Cairo.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'She from Cairo.', good: 'She is from Cairo.', why: 'لازم is.' },
+      { bad: 'We is students.', good: 'We are students.', why: 'we بتاخد are.' },
+    ],
+    note: 'اقرا النص مرة كاملة الأول من غير توقف، بعدها ارجع للأسئلة. التوقف عند كل كلمة بيقتل الفهم.',
+  },
+
+  'listen:1': {
+    goal: 'في آخر الدرس ده هتسمع ٥ جمل قصيرة وتعرف تجيب منها المعلومة المطلوبة من أول أو تاني مرة سماع.',
+    diag: {
+      q: 'جرّب الأول: أول مرة تسمع جملة إنجليزي، إيه اللي تركز عليه؟',
+      opts: ['كل كلمة بنفس الدرجة', 'الكلمات المهمة (اسم، وقت، مكان)', 'النطق بالتفصيل'],
+      a: 1,
+      why: 'الاستماع الفعّال بيدور على الكلمات المفتاحية، مش كل كلمة.',
+    },
+    parts: [
+      {
+        h: 'استراتيجية: اسمع مرتين',
+        body: [
+          'المرة الأولى: اسمع وأنت بتدور على الفكرة العامة بس.',
+          'المرة التانية: اسمع وأنت بتدور على التفصيلة اللي السؤال عنها.',
+        ],
+        ex: [
+          { en: 'Hello, my name is Sara.', ar: 'أهلاً، اسمي سارة.', why: 'الاسم بعد my name is' },
+        ],
+        check: {
+          q: 'لو السؤال عن الاسم، بتسمع الكلمة اللي بعد إيه؟',
+          opts: ['my name is', 'hello', 'thank you'],
+          a: 0,
+          why: 'الاسم بييجي بعد my name is.',
+        },
+      },
+      {
+        h: 'الجمل الأساسية ومعناها',
+        table: {
+          head: ['الجملة', 'المعنى', 'إمتى'],
+          rows: [
+            ['Hello, my name is Sara.', 'أهلاً، اسمي سارة', 'تعريف بالنفس'],
+            ['Good morning, Mr Ali.', 'صباح الخير يا أستاذ علي', 'الصبح'],
+            ['Nice to meet you.', 'تشرفت بمعرفتك', 'أول لقاء'],
+            ['How are you?', 'إزيك؟', 'سؤال عن الحال'],
+            ["I'm fine, thank you.", 'أنا كويس، شكرًا', 'الرد'],
+            ['See you tomorrow.', 'أشوفك بكرة', 'وداع'],
+          ],
+        },
+        ex: [
+          { en: 'See you tomorrow.', ar: 'أشوفك بكرة.', why: 'وداع مع تحديد الوقت' },
+        ],
+        check: {
+          q: 'سمعت «Good morning» — ده إمتى؟',
+          opts: ['الصبح', 'بالليل', 'بعد الضهر'],
+          a: 0,
+          why: 'good morning للصباح.',
+        },
+      },
+      {
+        h: 'تدريب الأذن: الأصوات اللي بتتشابه',
+        body: [
+          'في الكلام السريع، الـ are بتنطق خفيفة جدًا: How are you بتسمعها /haʊ ə juː/.',
+          'الـ I\'m بتنطق /aɪm/ كلمة واحدة، مش I am.',
+        ],
+        ex: [
+          { en: "I'm fine.", ar: 'أنا كويس.', why: 'تنطق كلمة واحدة: /aɪm faɪn/' },
+        ],
+        check: {
+          q: '«How are you?» بتتنطق إزاي في الكلام السريع؟',
+          opts: ['how are you (كل كلمة واضحة)', 'haʊ ə juː (are خفيفة)'],
+          a: 1,
+          why: 'الكلام الطبيعي بيخفف are.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'الاستماع للكلمة اللي متعرفشها ووقف السمع', good: 'كمّل وارجع لها في المرة التانية', why: 'الوقوف عند كلمة بيضيع الجملة كلها.' },
+    ],
+    note: 'لو سمعت جملة بسرعة، اسمعها تاني بسرعة أبطأ شوية من الزرار. مش عيب تسمع ٣ مرات.',
+  },
+
+  'write:1': {
+    goal: 'في آخر الدرس ده هتكتب ٣ جمل صح عن نفسك: اسمك، بلدك، وإنك تشرفت بالمعرفة.',
+    diag: {
+      q: 'جرّب الأول: ترتيب الجملة الإنجليزية إيه؟',
+      opts: ['فعل + فاعل + باقي', 'فاعل + فعل + باقي', 'أي ترتيب'],
+      a: 1,
+      why: 'الإنجليزي ترتيبه ثابت: فاعل + فعل + باقي الجملة.',
+    },
+    parts: [
+      {
+        h: 'تشريح الجملة: My name is Omar',
+        body: ['كل جملة إنجليزية بتبدأ بالفاعل، بعده الفعل، بعده الباقي.'],
+        table: {
+          head: ['الفاعل', 'الفعل', 'الباقي'],
+          rows: [
+            ['My name', 'is', 'Omar'],
+            ['I', 'am', 'from Egypt'],
+            ['She', 'is', 'my friend'],
+          ],
+        },
+        ex: [
+          { en: 'My name is Omar.', ar: 'اسمي عمر.', why: 'فاعل + is + الاسم' },
+        ],
+        check: {
+          q: 'أنهي ترتيب صح؟',
+          opts: ['Omar is my name', 'My name is Omar'],
+          a: 1,
+          why: 'الفاعل الأول، وبعده الفعل.',
+        },
+      },
+      {
+        h: 'الحرف الكبير والنقطة',
+        body: ['أول حرف في الجملة كبير دايمًا، وفي آخر الجملة نقطة. الاسم الأول للشخص كبير كمان.'],
+        ex: [
+          { en: 'I am from Egypt.', ar: 'أنا من مصر.', why: 'I كبيرة، Egypt كبيرة، نقطة في الآخر' },
+        ],
+        check: {
+          q: 'أنهي جملة مكتوبة صح؟',
+          opts: ['i am from egypt', 'I am from Egypt.'],
+          a: 1,
+          why: 'I دايمًا كبيرة، وأسماء البلدان كبيرة، ونقطة في الآخر.',
+        },
+      },
+      {
+        h: 'التدريب: رتّب الجملة',
+        body: ['رتّب الكلمات: My / name / is / Omar.'],
+        ex: [
+          { en: 'My name is Omar.', ar: 'اسمي عمر.', why: 'الترتيب الصح' },
+        ],
+        check: {
+          q: 'رتّب: name / My / Omar / is',
+          opts: ['My name is Omar.', 'My is name Omar.', 'Name my Omar is.'],
+          a: 0,
+          why: 'فاعل + فعل + باقي.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'my name is omar.', good: 'My name is Omar.', why: 'حرف كبير في الأول، والاسم كبير.' },
+      { bad: 'I from Egypt.', good: 'I am from Egypt.', why: 'ناقص am.' },
+      { bad: 'My name Omar.', good: 'My name is Omar.', why: 'ناقص is.' },
+    ],
+    note: 'في الكتابة، سيب مسافة بعد النقطة قبل الجملة اللي بعدها.',
+  },
+
+  'pron:1': {
+    goal: 'في آخر الدرس ده هتفرّق بين صوتين إنجليزيين بيغلط فيهم المصريين، وتنطقهم صح في كلمات شائعة.',
+    diag: {
+      q: 'جرّب الأول: thank و tank — إيه الفرق؟',
+      opts: ['مفيش فرق', 'thank فيها صوت ث مش موجود في العربي', 'tank أطول'],
+      a: 1,
+      why: 'thank فيها /θ/، وطرف اللسان بين السنان.',
+    },
+    parts: [
+      {
+        h: 'صوت /θ/ زي thank',
+        body: [
+          'حط طرف لسانك بين سنانك العلوية والتحتية، وطلع هوا من غير صوت.',
+          'ده مش «ث» العربي بالظبط، لكن قريب منه. لو حطيت لسانك على سنانك هتطلعه صح.',
+        ],
+        ex: [
+          { en: 'thank', ar: 'أشكر', why: '/θ/ — لسانك بين سنانك' },
+          { en: 'three', ar: 'تلاتة', why: '/θ/ في الأول' },
+        ],
+        check: {
+          q: 'أنهي كلمة فيها /θ/؟',
+          opts: ['tank', 'thank'],
+          a: 1,
+          why: 'thank فيها /θ/، tank فيها /t/ عادي.',
+        },
+      },
+      {
+        h: 'صوت /v/ زي very',
+        body: [
+          'الشفة التحتية بتلمس السنان العلوية، والصوت بيتهزّ. لو ملمستهمش هتطلع /f/ أو /b/.',
+        ],
+        ex: [
+          { en: 'very', ar: 'جدًا', why: '/v/ — شفة على سنان وصوت' },
+          { en: 'five', ar: 'خمسة', why: '/v/ في النص' },
+        ],
+        check: {
+          q: 'أنهي كلمة فيها /v/؟',
+          opts: ['fine', 'vine'],
+          a: 1,
+          why: 'vine فيها /v/، fine فيها /f/.',
+        },
+      },
+      {
+        h: 'تدريب الأذن',
+        body: ['اسمع الكلمتين ورا بعض وحدد الفرق. لو مش سامع الفرق، متقدرش تنطقه.'],
+        ex: [
+          { en: 'see / she', ar: 'يشوف / هي', why: '/s/ مقابل /ʃ/' },
+          { en: 'night / light', ar: 'ليل / نور', why: '/n/ مقابل /l/' },
+        ],
+        check: {
+          q: 'في «she» الصوت إيه؟',
+          opts: ['/s/ زي س', '/ʃ/ زي ش'],
+          a: 1,
+          why: 'she فيها /ʃ/ زي ش.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'نطق thank بـ /t/', good: 'thank بـ /θ/', why: 'لسانك لازم يبان بين سنانك.' },
+      { bad: 'نطق very بـ /f/', good: 'very بـ /v/ مع اهتزاز', why: 'الصوت لازم يتهزّ.' },
+    ],
+    note: 'النطق بيتحسن بالتكرار المسموع، مش بالشرح. اسمع الكلمة ٣ مرات وكررها بصوت عالي.',
+  },
+
+  'speak:1': {
+    goal: 'في آخر الدرس ده هتقدر تعرّف بنفسك وتسأل حد اسمه وترد على السؤال عن حالك، في ٣ جمل.',
+    diag: {
+      q: 'جرّب الأول: عايز تعرّف بنفسك، تبدأ بإيه؟',
+      opts: ['My name is …', 'I am fine', 'Good night'],
+      a: 0,
+      why: 'التعريف بالنفس بيبدأ بالاسم.',
+    },
+    parts: [
+      {
+        h: 'الموقف: أول مرة تقابل حد',
+        body: [
+          'الموقف بيتكون من ٣ خطوات: تحية، تعريف بالاسم، جملة ودّية.',
+          'مش محتاج جمل طويلة. جملة قصيرة صح أحسن من جملة طويلة غلط.',
+        ],
+        ex: [
+          { en: "Hi, I'm Omar.", ar: 'هاي، أنا عمر.', why: 'تحية + اسم' },
+          { en: 'Nice to meet you.', ar: 'تشرفت بمعرفتك.', why: 'جملة ودّية بعد التعريف' },
+        ],
+        check: {
+          q: 'إيه الترتيب الطبيعي؟',
+          opts: ['تحية → اسم → nice to meet you', 'nice to meet you → تحية → اسم'],
+          a: 0,
+          why: 'التحية الأول، وبعدها التعريف، وبعدها الجملة الودّية.',
+        },
+      },
+      {
+        h: 'جمل نموذجية',
+        table: {
+          head: ['الموقف', 'تقول إيه'],
+          rows: [
+            ['تعريف بنفسك', "Hi, I'm Omar."],
+            ['تسأل عن الاسم', "What's your name?"],
+            ['تسأل عن الحال', 'How are you?'],
+            ['ترد', "I'm fine, thank you. And you?"],
+            ['مش فاهم', 'Sorry, can you repeat that?'],
+          ],
+        },
+        ex: [
+          { en: 'Sorry, can you repeat that?', ar: 'آسف، تقدر تعيد؟', why: 'أهم جملة لما متسمعش' },
+        ],
+        check: {
+          q: 'مفهمتش اللي حد قاله، تقول إيه؟',
+          opts: ['Sorry, can you repeat that?', 'Good night.'],
+          a: 0,
+          why: 'طلب الإعادة مؤدب ومفيد أكتر من السكوت.',
+        },
+      },
+      {
+        h: 'إزاي تتكلم من غير توتر',
+        body: [
+          'ابدأ بجملة واحدة بس، وبعدها زوّد. الكلام بيتبني بالاستخدام.',
+          'سجّل نفسك واسمع. هتلاحظ لو النطق محتاج تعديل أسرع من أي شرح.',
+        ],
+        ex: [
+          { en: "Hi, I'm Omar. I'm from Egypt.", ar: 'هاي، أنا عمر. أنا من مصر.', why: 'جملتين كفاية للبداية' },
+        ],
+        check: {
+          q: 'أحسن بداية للكلام؟',
+          opts: ['جملة قصيرة صح', 'جملة طويلة وفيها كلمات مش متأكد منها'],
+          a: 0,
+          why: 'القصير الصح بيبني الثقة.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I Omar.', good: "I'm Omar.", why: 'لازم am.' },
+      { bad: 'What your name?', good: "What's your name?", why: 'ناقص is.' },
+    ],
+    note: 'الـ I\'m بتنطق كلمة واحدة /aɪm/. لو قلت I am ببطء في الكلام العادي هتبان غريبة.',
+  },
+});
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -5021,7 +5469,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.16';
+const APP_VER = '5.17';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
