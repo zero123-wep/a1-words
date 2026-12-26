@@ -932,7 +932,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.14</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.15</p>
   </div>`;
 }
 
@@ -3010,7 +3010,7 @@ function gGuideStepHead(k, id, i, total) {
   return `<div class="gstepbar">
     <button class="backbtn" data-gstep="prev" ${i === 0 ? 'disabled' : ''}>${ico('chev', 15)}</button>
     <div class="gsteps"><i style="width:${Math.round(((i + 1) / total) * 100)}%"></i></div>
-    <span class="kbd" style="min-width:44px;text-align:left">${fmt(i + 1)} / ${fmt(total)}</span>
+    <span class="kbd" style="min-width:56px;text-align:left">${fmt(i + 1)} من ${fmt(total)}</span>
   </div>`;
 }
 
@@ -4687,7 +4687,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.14';
+const APP_VER = '5.15';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
