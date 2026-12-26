@@ -430,6 +430,39 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .urow .unum{width:38px;height:38px;border-radius:13px;box-shadow:0 6px 14px rgba(109,93,252,.28)}
 .ubar{margin-top:7px;height:6px;border-radius:999px;background:var(--track);overflow:hidden}
 .ubar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint))}
+
+/* ---------- skills tab ---------- */
+.skgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.skcard{display:block;width:100%;text-align:right;padding:14px;border-radius:22px;border:1px solid var(--line2);
+  background:var(--surface);font-family:inherit;color:var(--ink);cursor:pointer;
+  box-shadow:0 3px 14px rgba(20,30,60,.05);transition:transform .15s,box-shadow .2s,border-color .2s}
+.skcard:hover{border-color:var(--tint-violet-line);box-shadow:0 10px 24px rgba(60,60,160,.10)}
+.skcard:active{transform:scale(.98)}
+.skico{width:40px;height:40px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;
+  background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line)}
+.skcard b{display:block;font-size:14px;margin-top:10px}
+.skcard i{display:block;font-style:normal;font-size:11px;color:var(--muted);font-weight:700;margin-top:3px}
+.skpips{display:flex;gap:3px;margin-top:10px}
+.skpips i{flex:1;height:5px;border-radius:999px;background:var(--track2)}
+.skpips i.on{background:linear-gradient(90deg,var(--violet),var(--mint))}
+/* lesson hero + two actions */
+.lhero{border-radius:26px;padding:20px;margin-top:10px;border:1px solid var(--tint-violet-line);
+  background:linear-gradient(155deg,var(--tint-violet),var(--surface) 70%)}
+.lhero .big{font-size:19px;font-weight:800;line-height:1.55}
+.lact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.abtn{display:flex;flex-direction:column;align-items:center;gap:9px;padding:18px 10px;border-radius:22px;
+  border:1px solid var(--line2);background:var(--surface);font-family:inherit;font-size:14px;font-weight:800;
+  color:var(--ink);cursor:pointer;box-shadow:0 3px 14px rgba(20,30,60,.05);transition:transform .15s,box-shadow .2s}
+.abtn:active{transform:scale(.975)}
+.abtn .aic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;
+  background:var(--tint-violet);color:var(--on-violet)}
+.abtn small{display:block;font-weight:700;font-size:10.5px;opacity:.7;margin-top:3px}
+.abtn.primary{background:linear-gradient(135deg,var(--violet),#8b7bff);color:#fff;border-color:transparent;
+  box-shadow:0 12px 26px rgba(109,93,252,.32)}
+.abtn.primary .aic{background:rgba(255,255,255,.2);color:#fff}
+.abtn.primary small{opacity:.85}
+.wline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line2)}
+.wline:last-child{border-bottom:none}
 </style>
 </head>
 <body>
@@ -667,7 +700,7 @@ function ico(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['daily', 'جلسة', IC.play], ['words', 'الكلمات', IC.grid], ['book', 'أخطاء', IC.book], ['refs', 'مراجع', IC.layers]];
+const NAV = [['home', 'الرئيسية', IC.home], ['daily', 'جلسة', IC.play], ['words', 'الكلمات', IC.grid], ['book', 'أخطاء', IC.book], ['skills', 'المهارات', IC.chart]];
 let route = { name: 'home' };
 function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
@@ -688,6 +721,10 @@ document.addEventListener('click', (e) => {
   if ((b = e.target.closest('[data-skill]'))) { go('skill', { k: b.dataset.skill }); return; }
   if ((b = e.target.closest('[data-lesson]'))) { go('lesson', { id: b.dataset.lesson }); return; }
   if ((b = e.target.closest('[data-startlesson]'))) { startLesson(b.dataset.startlesson); return; }
+  if ((b = e.target.closest('[data-skgo]'))) { go('skilllessons', { k: b.dataset.skgo }); return; }
+  if ((b = e.target.closest('[data-sklesson]'))) { const p = b.dataset.sklesson.split(':'); go('skilllesson', { k: p[0], id: p[1] }); return; }
+  if ((b = e.target.closest('[data-explain]'))) { const p = b.dataset.explain.split(':'); go('explain', { k: p[0], id: p[1] }); return; }
+  if ((b = e.target.closest('[data-testme]'))) { const p = b.dataset.testme.split(':'); startSkillTest(p[0], p[1]); return; }
 });
 
 /* ---------- home ---------- */
@@ -744,9 +781,13 @@ function screenHome() {
       </div>
     </div>
 
-    <button class="btn primary full" data-go="daily" style="margin-top:14px;padding:19px;font-size:17px">
-      ${due > 0 ? `جلسة النهاردة · مراجعة ${fmt(due)} + ٦ مهارات` : 'جلسة النهاردة · ٧ مهارات'}
-    </button>
+    ${S.lastDailyDone === todayKey()
+      ? `<button class="btn full" data-go="daily" style="margin-top:14px;padding:19px;font-size:17px;background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">
+          ${ico('check',17)} خلصت جلسة النهاردة — تقدر تعمل جلسة زيادة
+        </button>`
+      : `<button class="btn primary full" data-go="daily" style="margin-top:14px;padding:19px;font-size:17px">
+          ${due > 0 ? `جلسة النهاردة · مراجعة ${fmt(due)} + ٦ مهارات` : 'جلسة النهاردة · ٧ مهارات'}
+        </button>`}
     <div class="kbd" style="text-align:center;margin-top:8px">كلمات · قواعد · استماع · قراءة · كتابة · نطق · تحدث</div>
 
     ${bookCount() ? `<button data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 15px;border-radius:20px;border:1px solid var(--tint-rose-line);background:var(--tint-rose);color:var(--on-rose);font-family:inherit;cursor:pointer">
@@ -789,7 +830,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.6</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.7</p>
   </div>`;
 }
 
@@ -972,6 +1013,11 @@ function screenWords() {
     <p class="sub">${fmt(WORDS.length)} كلمة وتعبير في ${fmt(topics().length)} موضوع</p>
     <button class="btn primary full" data-go="quiz" style="margin-top:14px">
       ${ico('brain',17)} اختبار شامل · ${fmt(Math.min(quizPool('__all__').length, QUIZ_ALL_CAP))} سؤال
+    </button>
+    <button class="lcard" data-deck="irregular" style="margin-top:12px">
+      <span class="lico">${ico('bolt', 18)}</span>
+      <span class="ltx"><b>مراجعة الأفعال الشاذة</b><i>${fmt(REF.irregular.length)} فعل · الماضي والتصريف التالت</i></span>
+      <span class="lend"><span class="lchev">${ico('chev', 15)}</span></span>
     </button>
     <div style="margin-top:14px" class="grid2">
       ${topics().map((o) => {
@@ -1697,6 +1743,35 @@ function startTest(n) { const u = UNITS_N[n]; if (!u) return; RUN = buildTest(u)
 
 /* ---------- شاشة الجلسة ---------- */
 let RUN = null;
+/* ---------- حفظ الجلسة (استكمال بعد قفل التطبيق) ---------- */
+const RUNKEY = 'a1_run_v2';
+function runRouteName(r) {
+  if (!r) return 'home';
+  return r.kind === 'daily' ? 'daily' : r.kind === 'test' ? 'test' : r.kind === 'drill' ? 'drill' : 'lessonrun';
+}
+function saveRun() {
+  try {
+    if (!RUN) { localStorage.removeItem(RUNKEY); return; }
+    const o = { ...RUN };
+    delete o.c;
+    o.uN = o.u ? o.u.n : null;
+    delete o.u;
+    localStorage.setItem(RUNKEY, JSON.stringify(o));
+  } catch (e) {}
+}
+function loadRun() {
+  try {
+    const raw = localStorage.getItem(RUNKEY);
+    if (!raw) return null;
+    const r = JSON.parse(raw);
+    if (!r || !Array.isArray(r.steps) || !r.steps.length) return null;
+    if (r.uN) { r.u = UNITS_N[r.uN]; if (!r.u) return null; r.c = contentOf(r.u); }
+    if (r.done && r.doneDay !== todayKey()) return null;
+    return r;
+  } catch (e) { return null; }
+}
+function clearRun() { RUN = null; try { localStorage.removeItem(RUNKEY); } catch (e) {} }
+
 function secIndex(k) { return SKILLS.findIndex((s) => s[0] === k); }
 function runTop() {
   const r = RUN, cur = r.steps[r.i] ? r.steps[r.i].sec : null;
@@ -1887,8 +1962,9 @@ function finishRun() {
     SKILLS.forEach(([k]) => { if (r.steps.some((s) => s.sec === k)) st[k] = Math.max(st[k] || 0, pct); });
     st.lastDaily = todayKey();
   }
+  if (r.kind === 'daily') { S.lastDailyDone = todayKey(); }
   save();
-  r.done = true; r.pct = pct;
+  r.done = true; r.pct = pct; r.doneDay = todayKey();
   if (pct >= 80) { burst(); sfx('level'); }
   render();
 }
@@ -2160,6 +2236,11 @@ function screenGrammar() {
       <div class="between"><b style="font-size:13px">تقدمك في الكورس</b><span class="kbd">${fmt(done)} من ${fmt(total)} درس</span></div>
       <div class="stack" style="margin-top:9px;height:9px"><i style="width:${Math.round((done / total) * 100)}%;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>
     </div>
+    <button class="lcard" data-deck="preps" style="margin-top:10px">
+      <span class="lico">${ico('link', 18)}</span>
+      <span class="ltx"><b>مراجعة حروف الجر</b><i>${fmt(REF.preps.length)} حرف · مع مثال وترجمته</i></span>
+      <span class="lend"><span class="lchev">${ico('chev', 15)}</span></span>
+    </button>
     ${GRAMMAR_LESSONS.map((l, i) => {
       const s = gStat(l.id);
       return `<button class="card" style="padding:13px;margin-top:9px;width:100%;text-align:right" data-lesson="${l.id}">
@@ -2244,6 +2325,246 @@ function stopSpeed() {
   SPEEDT = null;
   go('speed');
 }
+/* ================= تبويب المهارات (جديد) ================= */
+/* مهارة ← دروسها ← الدرس (الشرح / اختبرني) */
+
+function skillLessonList(k) {
+  if (k === 'grammar') {
+    return GRAMMAR_LESSONS.map((l) => {
+      const st = gStat(l.id);
+      return { id: l.id, title: l.title, tag: l.tag, sub: st.n ? `${fmt(st.n)} تمرين · أحسن ${fmt(st.best)}٪` : 'لسه مااتمرنتش', done: st.done > 0 };
+    });
+  }
+  const out = [];
+  UNITS.forEach((u) => {
+    const c = contentOf(u);
+    if (!c) return;
+    if (k === 'word') {
+      const ws = unitWords(u);
+      if (ws.length < 4) return;
+      out.push({ id: u.n, title: u.title, tag: `${fmt(ws.length)} كلمة · ${u.topics.slice(0, 2).join(' · ')}`, sub: `وحدة ${fmt(u.n)}`, done: unitStudied(u) > 0 });
+      return;
+    }
+    const sec = c[k];
+    if (!sec || !sec.items || !sec.items.length) return;
+    const title = sec.title ? `${sec.title} · ${u.title}` : u.title;
+    out.push({ id: u.n, title, tag: `${fmt(sec.items.length)} تمارين`, sub: `وحدة ${fmt(u.n)}`, done: !!uState(u.id)[k] });
+  });
+  return out;
+}
+
+function skTile(k) {
+  const m = SKMETA[k], lv = skLvl(k), s = skStat(k);
+  const n = skillLessonList(k).length;
+  return `<button class="skcard" data-skgo="${k}">
+    <span class="skico">${ico(m.ic, 20)}</span>
+    <b>${m.name}</b>
+    <i>${fmt(n)} درس${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>
+    <span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>
+  </button>`;
+}
+
+function screenSkills() {
+  const total = Object.keys(SKMETA).reduce((a, k) => a + skStat(k).n, 0);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:4px">
+      <div><p class="h1">المهارات</p><p class="sub">سبع مهارات، كل واحدة فيها دروسها</p></div>
+      <span class="chip pill-grad" style="font-size:12px">${ico('bolt', 12)} ${fmt(total)} تمرين</span>
+    </div>
+    <div class="skgrid">${Object.keys(SKMETA).map(skTile).join('')}</div>
+    <div class="card" style="padding:14px;margin-top:14px">
+      <b style="font-size:13px">إزاي تشتغل</b>
+      <p class="sub" style="margin-top:6px;line-height:1.9">اختار مهارة، بعدين درس. كل درس بيديك اختيارين: «الشرح» تفهم فيه، و«اختبرني» تجرّب نفسك بأسئلة بتتغير كل محاولة.</p>
+    </div>
+  </div>`;
+}
+
+function screenSkillLessons(k) {
+  const m = SKMETA[k];
+  if (!m) return screenSkills();
+  const list = skillLessonList(k), lv = skLvl(k), s = skStat(k);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:6px">
+      <div class="row" style="gap:10px;align-items:center">
+        <span class="skico" style="width:42px;height:42px;border-radius:14px">${ico(m.ic, 20)}</span>
+        <div><p class="h1" style="font-size:20px">${m.name}</p><div class="kbd">مستوى ${fmt(lv)} من ٥ · ${fmt(list.length)} درس</div></div>
+      </div>
+      <button class="spk" data-go="skills">${ico('chev', 18)}</button>
+    </div>
+    <p class="sub">${m.what}</p>
+    ${k === 'read' ? `<button class="btn full" style="margin-top:10px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
+    <div class="lgrid">${list.map((l, i) => `<button class="lcard" data-sklesson="${k}:${l.id}">
+      <span class="lico">${l.done ? ico('check', 18) : fmt(i + 1)}</span>
+      <span class="ltx"><b>${l.title}</b><i>${l.tag}</i></span>
+      <span class="lend"><span class="kbd" style="font-size:10.5px">${l.sub}</span><span class="lchev">${ico('chev', 15)}</span></span>
+    </button>`).join('')}</div>
+    ${s.n ? `<p class="kbd" style="text-align:center;margin-top:12px">تمرنت ${fmt(s.n)} مرة · دقة ${fmt(skAcc(k))}٪ · أحسن جولة ${fmt(s.best)}٪</p>` : ''}
+  </div>`;
+}
+
+function lessonInfo(k, id) {
+  if (k === 'grammar') {
+    const L = gLesson(id);
+    if (!L) return null;
+    const st = gStat(id);
+    return { title: L.title, tag: L.tag, stats: st.n ? `أحسن ${fmt(st.best)}٪` : 'أول مرة', count: 8, kind: 'grammar', ref: L };
+  }
+  const u = UNITS_N[+id];
+  if (!u) return null;
+  const c = contentOf(u);
+  if (!c) return null;
+  if (k === 'word') {
+    const ws = unitWords(u);
+    return { title: 'كلمات ' + u.title, tag: `${fmt(ws.length)} كلمة · وحدة ${fmt(u.n)}`, stats: `${fmt(unitStudied(u))}/${fmt(ws.length)}`, count: Math.min(8, ws.length), kind: 'word', ref: { u, ws } };
+  }
+  const sec = c[k];
+  if (!sec || !sec.items || !sec.items.length) return null;
+  return { title: sec.title ? `${sec.title} · ${u.title}` : u.title, tag: `وحدة ${fmt(u.n)} · ${fmt(sec.items.length)} تمارين`, stats: uState(u.id)[k] ? 'خلصته' : 'لسه', count: Math.min(8, sec.items.length), kind: k, ref: { u, sec, c } };
+}
+
+function screenSkillLesson(k, id) {
+  const m = SKMETA[k], info = lessonInfo(k, id);
+  if (!info) return screenSkillLessons(k);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-skgo="${k}">${ico('chev', 15)} ${m.name}</button>
+      <span class="kbd">${info.stats}</span>
+    </div>
+    <div class="lhero">
+      <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
+      <div class="big" style="margin-top:12px">${info.title}</div>
+      <div class="kbd" style="margin-top:6px">${info.tag}</div>
+    </div>
+    <div class="lact">
+      <button class="abtn" data-explain="${k}:${id}">
+        <span class="aic">${ico('book', 22)}</span>
+        <span>الشرح<small>افهم الأول</small></span>
+      </button>
+      <button class="abtn primary" data-testme="${k}:${id}">
+        <span class="aic">${ico('bolt', 22)}</span>
+        <span>اختبرني<small>أسئلة جديدة</small></span>
+      </button>
+    </div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:15px">${fmt(info.count || 0)}</b><div class="kbd">${k === 'grammar' ? 'سؤال' : 'تمرين'}</div></div>
+      <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:15px">${info.stats}</b><div class="kbd">حالتك</div></div>
+    </div>
+    <div class="card" style="padding:14px;margin-top:12px">
+      <b style="font-size:13px">الدرس ده فيه إيه</b>
+      <p class="sub" style="margin-top:6px;line-height:1.9">${lessonPreview(k, info)}</p>
+    </div>
+  </div>`;
+}
+
+function lessonPreview(k, info) {
+  if (k === 'grammar') return `قاعدة «${info.ref.title}» — شرح مبسّط بالعربي وأمثلة، وبعدها تمارين على نفس القاعدة.`;
+  if (k === 'word') return `${fmt(info.ref.ws.length)} كلمة من الوحدة: المعنى والنطق، وبعدها اختبار عليها.`;
+  const sec = info.ref.sec;
+  if (k === 'read') return `نص «${sec.title || 'قصير'}» + كلمات مساعدة، وأسئلة فهم.`;
+  if (k === 'listen') return `${fmt(sec.items.length)} جملة تتسمع وتختار معناها.`;
+  if (k === 'write') return `${fmt(sec.items.length)} تدريب ترتيب كلمات وإكمال جمل — من غير كتابة حرة.`;
+  if (k === 'pron') return `${fmt(sec.items.length)} زوج من الأصوات المتشابهة مع تفسير الفرق.`;
+  if (k === 'speak') return `${fmt(sec.items.length)} موقف تتكلم فيه، والمنصة تقارن كلامك بجملة نموذجية.`;
+  return '';
+}
+
+/* ---------- الشرح ---------- */
+function screenSkillExplain(k, id) {
+  const m = SKMETA[k], info = lessonInfo(k, id);
+  if (!info) return screenSkillLessons(k);
+  const body = explainBody(k, info);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-sklesson="${k}:${id}">${ico('chev', 15)} رجوع للدرس</button>
+      <span class="kbd">الشرح</span>
+    </div>
+    <p class="h1" style="font-size:20px">${info.title}</p>
+    <div class="kbd" style="margin-top:4px">${info.tag}</div>
+    ${body}
+    <button class="btn primary full" style="margin-top:14px;padding:17px" data-testme="${k}:${id}">${ico('bolt', 17)} اختبرني على الدرس ده</button>
+  </div>`;
+}
+
+function explainBody(k, info) {
+  if (k === 'grammar') {
+    const L = info.ref;
+    return `<div class="card" style="padding:16px;margin-top:12px">
+      ${L.explain.map((line) => `<p class="sub" style="margin-top:${line === L.explain[0] ? '0' : '10px'};line-height:1.95" dir="auto">${line}</p>`).join('')}
+      ${L.table ? `<div style="margin-top:12px">${L.table}</div>` : ''}
+    </div>`;
+  }
+  if (k === 'word') {
+    const ws = info.ref.ws;
+    return `<div class="card" style="padding:8px;margin-top:12px">
+      ${ws.map((w) => `<div class="wline">
+        <div style="min-width:0">
+          <div class="en" style="font-size:16px;font-weight:800">${w.en}</div>
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:2px">${w.ar}</div>
+          ${w.pr ? `<div style="font-size:11px;color:var(--muted);margin-top:3px">${w.pr}</div>` : ''}
+        </div>
+        <button class="spk" data-say="${w.en}" style="width:34px;height:34px">${ico('vol', 16)}</button>
+      </div>`).join('')}
+    </div>`;
+  }
+  const sec = info.ref.sec;
+  if (k === 'read') {
+    return `<div class="card" style="padding:16px;margin-top:12px">
+      <b style="font-size:13px">${sec.title || 'النص'}</b>
+      <p class="ptext" style="margin-top:10px;line-height:2.1">${sec.text}</p>
+      ${sec.gloss && sec.gloss.length ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:12px">${sec.gloss.map(([en, ar]) => `<span class="chip" style="font-size:11.5px"><b class="en">${en}</b> · ${ar}</span>`).join('')}</div>` : ''}
+    </div>`;
+  }
+  if (k === 'listen') {
+    return `<div class="card" style="padding:16px;margin-top:12px">
+      <b style="font-size:13px">الجمل اللي هتسمعها</b>
+      ${sec.items.map((it) => `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)">
+        <div class="row" style="gap:9px;align-items:center;justify-content:space-between">
+          <span class="en" style="font-size:14.5px;font-weight:800">${it.say}</span>
+          <button class="spk" data-say="${it.say}" style="width:32px;height:32px">${ico('vol', 15)}</button>
+        </div>
+        <div class="kbd" style="margin-top:6px">${it.why || ''}</div>
+      </div>`).join('')}
+    </div>`;
+  }
+  if (k === 'write') {
+    return `<div class="card" style="padding:16px;margin-top:12px">
+      <b style="font-size:13px">نماذج الجمل</b>
+      ${sec.items.map((it) => `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)">
+        <div style="font-size:12.5px;font-weight:700;color:var(--ink2)">${it.ar}</div>
+        <div class="en" style="font-size:14.5px;font-weight:800;margin-top:5px">${it.a}</div>
+      </div>`).join('')}
+    </div>`;
+  }
+  if (k === 'pron') {
+    return `<div class="card" style="padding:16px;margin-top:12px">
+      <b style="font-size:13px">الفرق في النطق</b>
+      ${sec.items.map((it) => `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)">
+        <div class="row" style="gap:7px;flex-wrap:wrap">${it.opts.map((o) => `<button class="chip en" data-say="${o}" style="font-size:12px">${o} ${ico('vol', 12)}</button>`).join('')}</div>
+        <div class="kbd" style="margin-top:7px;line-height:1.85">${it.tip}</div>
+      </div>`).join('')}
+    </div>`;
+  }
+  if (k === 'speak') {
+    return `<div class="card" style="padding:16px;margin-top:12px">
+      <b style="font-size:13px">المواقف والجمل النموذجية</b>
+      ${sec.items.map((it) => `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)">
+        <div style="font-size:12.5px;font-weight:700;color:var(--ink2)">${it.q}</div>
+        <div class="row" style="gap:9px;align-items:center;justify-content:space-between;margin-top:6px">
+          <span class="en" style="font-size:14.5px;font-weight:800">${it.model}</span>
+          <button class="spk" data-say="${it.model}" style="width:32px;height:32px">${ico('vol', 15)}</button>
+        </div>
+        <div class="kbd" style="margin-top:6px">${it.ar || ''}${it.tip ? ' · ' + it.tip : ''}</div>
+      </div>`).join('')}
+    </div>`;
+  }
+  return '';
+}
+
+/* ---------- اختبرني ---------- */
+function startSkillTest(k, id) {
+  if (k === 'grammar') return startLesson(id);
+  startUnitDrill(k, +id);
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -2251,7 +2572,9 @@ function hashOf(r) {
   if (r.name === 'unit') return '#/u/' + r.n;
   if (r.name === 'test') return '#/test/' + r.n;
   if (r.name === 'skills') return '#/skills';
-  if (r.name === 'skill') return '#/skill/' + r.k;
+  if (r.name === 'skill' || r.name === 'skilllessons') return '#/skill/' + r.k;
+  if (r.name === 'skilllesson') return '#/sk/' + r.k + '/' + r.id;
+  if (r.name === 'explain') return '#/exp/' + r.k + '/' + r.id;
   if (r.name === 'drill') return '#/drill/' + r.k;
   if (r.name === 'grammar') return '#/grammar';
   if (r.name === 'lesson') return '#/lesson/' + r.id;
@@ -2266,7 +2589,9 @@ function parseHash() {
   if (h.startsWith('topic/')) return { name: 'topic', topic: h.slice(6) };
   if (h.startsWith('u/')) return { name: 'unit', n: +h.slice(2) || 1 };
   if (h.startsWith('test/')) return { name: 'test', n: +h.slice(5) || 1 };
-  if (h.startsWith('skill/')) return { name: 'skill', k: h.slice(6) };
+  if (h.startsWith('skill/')) return { name: 'skilllessons', k: h.slice(6) };
+  if (h.startsWith('sk/')) { const p = h.slice(3).split('/'); return p[1] ? { name: 'skilllesson', k: p[0], id: p[1] } : { name: 'skilllessons', k: p[0] }; }
+  if (h.startsWith('exp/')) { const p = h.slice(4).split('/'); return { name: 'explain', k: p[0], id: p[1] }; }
   if (h.startsWith('drill/')) return { name: 'drill', k: h.slice(6) };
   if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
   if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
@@ -2288,7 +2613,10 @@ function render() {
   else if (route.name === 'unit') html = screenUnit(route.n);
   else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenSkills();
-  else if (route.name === 'skill') html = screenSkill(route.k);
+  else if (route.name === 'skill') html = screenSkillLessons(route.k);
+  else if (route.name === 'skilllessons') html = screenSkillLessons(route.k);
+  else if (route.name === 'skilllesson') html = screenSkillLesson(route.k, route.id);
+  else if (route.name === 'explain') html = screenSkillExplain(route.k, route.id);
   else if (route.name === 'grammar') html = screenGrammar();
   else if (route.name === 'lesson') html = screenLesson(route.id);
   else if (route.name === 'lessonrun') { if (!RUN || RUN.kind !== 'lesson' || RUN.lesson !== route.id) RUN = buildLessonRun(route.id); html = RUN ? screenRun() : screenLesson(route.id); }
@@ -2488,7 +2816,16 @@ function bind() {
 
 /* ---------- boot ---------- */
 applyTheme();
+const _render = render;
+render = function () { _render.apply(this, arguments); try { saveRun(); } catch (e) {} };
+RUN = loadRun();
 route = parseHash();
+if (RUN && (!location.hash || location.hash === '#/' || location.hash === '#/home')) {
+  route = { name: runRouteName(RUN) };
+  if (RUN.kind === 'test') route.n = RUN.u ? RUN.u.n : 1;
+  if (RUN.kind === 'drill') route.k = RUN.sk;
+  if (RUN.kind === 'lesson') route.id = RUN.lesson;
+}
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
