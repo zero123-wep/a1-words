@@ -45,6 +45,7 @@
   --tile-grad:linear-gradient(160deg,#FFFFFF,#F8FAFF);
   --nav-bg:rgba(255,255,255,.86);
   --toast-bg:rgba(20,26,44,.94);
+  --quiz-grad:linear-gradient(150deg,#F2EFFF 0%,#EAF3FF 55%,#EFFBF6 100%);
   --ico-grad:linear-gradient(150deg,rgba(99,85,232,.13),rgba(15,169,124,.11));
   --card-in:inset 0 1px 0 rgba(255,255,255,.9);
   --card-shadow:0 22px 48px -28px rgba(24,32,60,.42), 0 2px 8px -5px rgba(24,32,60,.10);
@@ -79,9 +80,30 @@ html[data-theme="dark"]{
   --tile-grad:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
   --nav-bg:rgba(16,20,44,.72);
   --toast-bg:rgba(20,25,52,.96);
+  --quiz-grad:linear-gradient(150deg,rgba(139,124,255,.26) 0%,rgba(76,201,240,.10) 55%,rgba(45,225,168,.10) 100%);
   --ico-grad:linear-gradient(150deg,rgba(139,124,255,.32),rgba(45,225,168,.2));
   --card-in:inset 0 1px 0 rgba(255,255,255,.16);
   --card-shadow:0 30px 70px -34px rgba(0,0,0,1);
+}
+html[data-theme="white"]{
+  --bg0:#FFFFFF; --bg1:#FFFFFF;
+  --ink:#0F1524; --ink2:#3A4358; --muted:#6B7385;
+  --surface:#FFFFFF; --surface2:#FAFBFD;
+  --line:rgba(15,21,36,.10); --line2:rgba(15,21,36,.17);
+  --track:rgba(15,21,36,.07); --track2:rgba(15,21,36,.14);
+  --shadow:0 16px 36px -28px rgba(15,21,36,.30), 0 1px 2px rgba(15,21,36,.05);
+  --appbg:#FFFFFF;
+  --blob-op:0;
+  --hero-grad:linear-gradient(160deg,#FFFFFF 0%,#F6F9FF 58%,#F1FBF7 100%);
+  --glow-c:rgba(99,85,232,.10);
+  --mini-bg:#F7F9FC;
+  --card-grad:linear-gradient(180deg,#FFFFFF,#FFFFFF);
+  --tile-grad:linear-gradient(180deg,#FFFFFF,#FBFCFE);
+  --nav-bg:rgba(255,255,255,.93);
+  --quiz-grad:linear-gradient(160deg,#FFFFFF 0%,#F5F8FF 60%,#F1FBF7 100%);
+  --ico-grad:linear-gradient(150deg,rgba(99,85,232,.10),rgba(15,169,124,.09));
+  --card-in:inset 0 1px 0 rgba(255,255,255,1);
+  --card-shadow:0 14px 32px -28px rgba(15,21,36,.32);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg0);color:var(--ink);
@@ -128,6 +150,61 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
   font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:.24s cubic-bezier(.2,.9,.3,1)}
 .nav button.on{color:#fff;background:linear-gradient(140deg,#8B7CFF,#4B3AE0);box-shadow:0 12px 24px -14px rgba(99,85,232,.8)}
 .nav svg{width:19px;height:19px}
+.nav button{position:relative}
+.nav button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .nb{position:absolute;top:1px;left:50%;margin-left:4px;background:var(--rose);color:#fff;font-family:Manrope,sans-serif;
+  font-size:8.5px;font-weight:800;font-style:normal;line-height:1;padding:2.5px 4.5px;border-radius:999px;min-width:14px;text-align:center}
+/* settings: theme modes */
+.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.mode{border:1.6px solid var(--line2);background:var(--surface);border-radius:18px;padding:9px 8px 10px;cursor:pointer;
+  font-family:inherit;color:var(--ink);text-align:center;transition:border-color .18s, box-shadow .18s, transform .12s}
+.mode:active{transform:scale(.98)}
+.mode.on{border-color:var(--violet);box-shadow:0 0 0 3px var(--tint-violet)}
+.mode b{display:block;font-size:12px;margin-top:8px;font-weight:800}
+.mode>span:last-child{display:block;font-size:9px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.3}
+.mode .sw{display:block;height:50px;border-radius:11px;overflow:hidden;border:1px solid var(--line2);padding-top:1px}
+.mode .sw i{display:block;height:6px;border-radius:99px;margin:6px 7px 0}
+.mode .sw.light{background:linear-gradient(180deg,#F8FAFE,#E7EBF8)}
+.mode .sw.white{background:#FFFFFF;border-color:rgba(15,21,36,.22)}
+.mode .sw.dark{background:linear-gradient(180deg,#171C36,#0A0E1F)}
+.mode .sw.light i{background:rgba(20,26,44,.13)}
+.mode .sw.white i{background:rgba(15,21,36,.16)}
+.mode .sw.dark i{background:rgba(255,255,255,.18)}
+/* quiz arena */
+.qarena{position:relative;overflow:hidden;border-radius:28px;padding:22px 18px;background:var(--quiz-grad);border:1px solid var(--line2);box-shadow:var(--card-shadow)}
+.qarena .glow{position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--glow-c),transparent 70%);filter:blur(42px);top:-100px;left:-70px}
+.qbadge{display:grid;place-items:center;min-width:62px;height:62px;padding:0 8px;border-radius:20px;background:var(--tint-violet);border:1px solid var(--tint-violet-line);color:var(--on-violet);font-family:Manrope,sans-serif;font-weight:800;font-size:14px}
+.qnote{display:flex;align-items:center;gap:7px;justify-content:center;font-size:11.5px;font-weight:800;color:var(--on-rose);background:var(--tint-rose);border:1px solid var(--tint-rose-line);border-radius:14px;padding:8px 10px}
+.rtag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--track);border:1px solid var(--line)}
+.rtag.on{color:var(--on-violet);background:var(--tint-violet);border-color:var(--tint-violet-line)}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.qclock{font-family:Manrope,sans-serif;font-size:11.5px;font-variant-numeric:tabular-nums}
+.qbar{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.qbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint));transition:width .4s cubic-bezier(.2,.9,.3,1)}
+.qarena .enw{font-family:Manrope,sans-serif;font-size:41px;font-weight:800;letter-spacing:-1.5px;text-align:center;line-height:1.1;color:var(--ink)}
+.qarena .arw{font-size:23px;font-weight:800;text-align:center;color:var(--ink);line-height:1.5}
+.qopts{display:grid;gap:10px;margin-top:14px}
+.qopt{display:flex;align-items:center;gap:12px;width:100%;padding:15px;border-radius:18px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);
+  font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-align:right;transition:transform .12s,border-color .15s,background .15s;box-shadow:var(--card-shadow)}
+.qopt:active{transform:scale(.985)}
+.qopt .lt{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--track);font-family:Manrope,sans-serif;font-size:11px;font-weight:800;color:var(--muted);flex:none}
+.qopt .tx{flex:1;min-width:0}
+.qopt.good{background:linear-gradient(135deg,var(--mint2),var(--mint));border-color:transparent;color:var(--on-solid)}
+.qopt.good .lt{background:rgba(255,255,255,.28);color:#fff}
+.qopt.bad{background:var(--tint-rose);border-color:var(--tint-rose-line);color:var(--on-rose)}
+.qopt.bad .lt{background:rgba(217,59,92,.18);color:var(--on-rose)}
+.qopt[disabled]{cursor:default}
+.qhear{width:82px;height:82px;margin:0 auto;display:grid;place-items:center;border-radius:28px;border:1px solid var(--tint-violet-line);background:var(--tint-violet);color:var(--on-violet);cursor:pointer}
+.qlist{display:grid;gap:9px}
+.qrow{display:flex;align-items:center;gap:11px;width:100%;padding:13px 14px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;cursor:pointer;text-align:right;box-shadow:var(--card-shadow)}
+.qrow .ic{display:inline-flex;flex:none}
+.qrow .tx{flex:1;min-width:0}
+.qrow .tx b{display:block;font-size:13px}
+.qrow .tx i{display:block;font-style:normal;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+/* error notebook progress dots */
+.dots{display:inline-flex;gap:3px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--track2);display:block}
+.dots i.on{background:var(--mint)}
 /* ring */
 .ring{position:relative;width:146px;height:146px;flex:0 0 auto}
 .ring svg{transform:rotate(-90deg)}
@@ -275,14 +352,15 @@ function haptic(ms = 12) { try { navigator.vibrate && navigator.vibrate(ms); } c
 const KEY = 'a1_words_v1';
 const DEFAULT = () => ({
   xp: 0, streak: 0, lastDay: null, days: {}, goal: 20, sound: true, theme: 'light',
-  words: {}, seen: {}, created: todayKey(),
+  words: {}, seen: {}, mistakes: {}, created: todayKey(),
 });
 let S = load();
+const THEME_COLOR = { light: '#F5F7FC', white: '#FFFFFF', dark: '#080B18' };
 function applyTheme() {
-  const t = S.theme === 'dark' ? 'dark' : 'light';
+  const t = THEME_COLOR[S.theme] ? S.theme : 'light';
   document.documentElement.dataset.theme = t;
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute('content', t === 'dark' ? '#080B18' : '#F5F7FC');
+  if (m) m.setAttribute('content', THEME_COLOR[t]);
 }
 function load() {
   try {
@@ -300,6 +378,28 @@ function load() {
   return DEFAULT();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- دفتر الأخطاء ---------- */
+const BOOK_GOAL = 3;
+function bookCount() { return S.mistakes ? Object.keys(S.mistakes).length : 0; }
+function bookHas(id) { return !!(S.mistakes && S.mistakes[id]); }
+function bookAdd(id) {
+  if (!S.mistakes) S.mistakes = {};
+  const cur = S.mistakes[id];
+  S.mistakes[id] = { c: 0, t: cur ? cur.t : Date.now() };
+  save();
+}
+function bookRight(id) {
+  const e = S.mistakes && S.mistakes[id];
+  if (!e) return false;
+  e.c = (e.c || 0) + 1;
+  const done = e.c >= BOOK_GOAL;
+  if (done) delete S.mistakes[id];
+  save();
+  return done;
+}
+function bookDrop(id) { if (S.mistakes && S.mistakes[id]) { delete S.mistakes[id]; save(); } }
+function bookWords() { return WORDS.filter((w) => bookHas(w.id)); }
 
 /* ---------- SRS ---------- */
 const INTERVALS = [0, 1, 2, 4, 8, 16, 32, 64];
@@ -390,6 +490,11 @@ function speak(text) {
 }
 /* ---------- icons ---------- */
 const IC = {
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3.1 1.9"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h10.2A1.8 1.8 0 0 1 18.5 5.3v15.2H6.5z"/><path d="M6.5 3.5A2.5 2.5 0 0 0 4 6v12a2.5 2.5 0 0 0 2.5 2.5"/><path d="M9.8 3.5v6.2l2-1.6 2 1.6V3.5"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M18.5 7H21M4 17h3.5M13 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="10.2" cy="17" r="2.2"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V5.4A1.4 1.4 0 0 1 10.6 4h2.8a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.6 7l.8 12.2A1.9 1.9 0 0 0 9.3 21h5.4a1.9 1.9 0 0 0 1.9-1.8L17.4 7"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.6l4.6 4.6L19.4 7"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg>',
@@ -423,6 +528,9 @@ const P = {
   vol: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
   volOff: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9.5l4 5M20 9.5l-4 5"/>',
   check: '<path d="M4 12.5 9 17.5 20 6.5"/>',
+  trash: '<path d="M4 7h16"/><path d="M9.2 7V5.4A1.4 1.4 0 0 1 10.6 4h2.8a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.6 7l.8 12.2A1.9 1.9 0 0 0 9.3 21h5.4a1.9 1.9 0 0 0 1.9-1.8L17.4 7"/>',
+  gear: '<path d="M4 7h9M18.5 7H21M4 17h3.5M13 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="10.2" cy="17" r="2.2"/>',
+  clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3.1 1.9"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
 };
@@ -431,12 +539,14 @@ function ico(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['session', 'جلسة', IC.play], ['words', 'الكلمات', IC.grid], ['refs', 'مراجع', IC.layers], ['progress', 'التقدم', IC.chart]];
+const NAV = [['home', 'الرئيسية', IC.home], ['session', 'جلسة', IC.play], ['words', 'الكلمات', IC.grid], ['book', 'أخطاء', IC.book], ['refs', 'مراجع', IC.layers], ['progress', 'التقدم', IC.chart]];
 let route = { name: 'home' };
 function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
   const n = $('#nav');
-  n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${route.name === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
+  const bc = bookCount();
+  const cur = route.name === 'topic' ? 'words' : route.name;
+  n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '99+' : bc}</i>` : ''}<span>${label}</span></button>`).join('');
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]');
@@ -459,7 +569,10 @@ function screenHome() {
         <p class="h1">${name ? 'أهلاً ' + name : 'أهلاً بيك'}</p>
         <p class="sub">${fmt(learned)} كلمة بدأت تحفظها من ${fmt(WORDS.length)}</p>
       </div>
-      <div class="chip pill-grad" style="font-size:12.5px">${ico('gem',13)} ${fmt(S.xp)}</div>
+      <div class="row" style="gap:8px;align-items:center">
+        <button class="spk" data-go="settings" aria-label="الإعدادات">${ico('gear',18)}</button>
+        <div class="chip pill-grad" style="font-size:12.5px">${ico('gem',13)} ${fmt(S.xp)}</div>
+      </div>
     </div>
 
     <div class="hero">
@@ -497,6 +610,12 @@ function screenHome() {
     <button class="btn primary full" data-go="session" style="margin-top:14px;padding:19px;font-size:17px">
       ${due > 0 ? `يلا نراجع · ${fmt(due)} كلمة مستحقة` : `يلا نبدأ جلسة · ${fmt(Math.max(10, S.goal))} كلمات`}
     </button>
+
+    ${bookCount() ? `<button data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 15px;border-radius:20px;border:1px solid var(--tint-rose-line);background:var(--tint-rose);color:var(--on-rose);font-family:inherit;cursor:pointer">
+      <span class="row" style="gap:9px;align-items:center"><span style="display:inline-flex;color:var(--on-rose)">${ico('book',17)}</span>
+        <b style="font-size:12.5px">عندك ${fmt(bookCount())} كلمة في دفتر الأخطاء</b></span>
+      <span style="display:inline-flex;opacity:.7">${ico('chev', 16)}</span>
+    </button>` : ''}
 
     <div class="mini" style="margin-top:12px">
       <div class="m"><b>${fmt(learned)}</b><span>كلمة بدأتها</span></div>
@@ -587,8 +706,9 @@ function screenSession() {
   }
   if (sess.i >= sess.q.length) return screenSummary();
   const it = sess.q[sess.i];
-  const st = sess.mode === 'word' ? wstate(it.id) : null;
-  const label = sess.title || (sess.mode === 'word' ? (st.box < 0 ? 'كلمة جديدة' : 'مراجعة · صندوق ' + fmt(st.box + 1)) : 'مراجعة');
+  const isWord = sess.mode === 'word' || sess.mode === 'book';
+  const st = isWord ? wstate(it.id) : null;
+  const label = sess.mode === 'book' ? 'دفتر الأخطاء' : sess.title || (sess.mode === 'word' ? (st.box < 0 ? 'كلمة جديدة' : 'مراجعة · صندوق ' + fmt(st.box + 1)) : 'مراجعة');
   return `<div class="screen" style="min-height:calc(100vh - 170px);display:flex;flex-direction:column">
     <div class="between" style="margin-bottom:10px">
       <span class="chip">${fmt(sess.i + 1)} / ${fmt(sess.q.length)}</span>
@@ -661,6 +781,9 @@ function screenWords() {
   return `<div class="screen">
     <p class="h1">الكلمات</p>
     <p class="sub">${fmt(WORDS.length)} كلمة وتعبير في ${fmt(topics().length)} موضوع</p>
+    <button class="btn primary full" data-go="quiz" style="margin-top:14px">
+      ${ico('brain',17)} اختبار شامل · ${fmt(Math.min(quizPool('__all__').length, QUIZ_ALL_CAP))} سؤال
+    </button>
     <div style="margin-top:14px" class="grid2">
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
@@ -802,7 +925,7 @@ function screenTopic(name) {
       <div class="tile" data-quiz="${name}" style="padding:18px;${unlocked ? '' : 'opacity:.55'}">
         <div class="row" style="gap:12px"><div class="ico">${ico(unlocked ? 'brain' : 'lock', 18)}</div>
           <div style="flex:1"><b style="font-size:15px">اختبار الموضوع</b>
-            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}%` : '١٢ سؤال اختيار من متعدد') : `يتفتح لما تبدأ ${fmt(40)}% من كلمات الموضوع`}</div></div>
+            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}% · ${fmt(st.pool.length)} سؤال` : `${fmt(st.pool.length)} سؤال على كل كلمات الموضوع`) : `يتفتح لما تبدأ ${fmt(40)}% من كلمات الموضوع`}</div></div>
           <div style="color:var(--muted)">${ico('chev',18)}</div></div>
       </div>
     </div>
@@ -826,95 +949,300 @@ function screenTopic(name) {
   </div>`;
 }
 let quiz = null;
-function startQuiz(name) {
-  const { pool } = topicStats(name);
-  if (topicStats(name).pct < 40) { toast('الاختبار بيتفتح لما تبدأ ٤٠% من كلمات الموضوع'); return; }
-  const n = Math.min(12, pool.length);
-  const pick = shuffle([...pool]).slice(0, n);
-  const qs = pick.map((w) => {
-    const kind = Math.random() < 0.5 ? 'en2ar' : 'ar2en';
-    const others = shuffle(pool.filter((x) => x.id !== w.id)).slice(0, 3);
-    return { w, kind, opts: shuffle([w, ...others]) };
-  });
-  quiz = { topic: name, qs, i: 0, correct: 0, wrong: [], picked: null };
+let qTimer = null;
+const QUIZ_ALL_CAP = 50;
+const ROUND_INFO = { 1: ['سهل', 'كلمة ← معناها'], 2: ['متوسط', 'معنى ← الكلمة'], 3: ['صعب', 'سماع ← معنى'] };
+
+function quizPool(topic) {
+  if (topic === '__all__') {
+    const started = WORDS.filter((w) => S.words[w.id]);
+    return started.length >= 8 ? started : WORDS;
+  }
+  return WORDS.filter((w) => w.t === topic);
+}
+function quizDeck(topic) {
+  const pool = quizPool(topic);
+  if (topic !== '__all__') return pool;
+  const book = pool.filter((w) => bookHas(w.id));
+  const rest = shuffle(pool.filter((w) => !bookHas(w.id)));
+  const keep = book.slice(0, QUIZ_ALL_CAP);
+  return shuffle([...keep, ...rest.slice(0, Math.max(0, QUIZ_ALL_CAP - keep.length))]);
+}
+function pickOthers(w, pool) {
+  const same = pool.filter((x) => x.id !== w.id);
+  const src = same.length >= 3 ? same : WORDS.filter((x) => x.id !== w.id);
+  return shuffle([...src]).slice(0, 3);
+}
+function startQuiz(topic) {
+  const pool = quizPool(topic);
+  if (topic !== '__all__' && topicStats(topic).pct < 40) { toast('الاختبار بيتفتح لما تبدأ ٤٠% من كلمات الموضوع'); return; }
+  if (pool.length < 4) { toast('محتاج ٤ كلمات على الأقل في الموضوع ده'); return; }
+  const deck = quizDeck(topic);
+  const n = deck.length, a = Math.ceil(n / 3), b = Math.ceil((2 * n) / 3);
+  const build = (list, kind, round) => list.map((w) => ({ w, kind, round, opts: shuffle([w, ...pickOthers(w, pool)]) }));
+  const qs = [
+    ...build(deck.slice(0, a), 'en2ar', 1),
+    ...build(deck.slice(a, b), 'ar2en', 2),
+    ...build(deck.slice(b), 'listen', 3),
+  ];
+  quiz = { topic, qs, i: 0, correct: 0, wrong: [], picked: null, start: Date.now(), end: 0, spokeFor: -1 };
   go('quiz');
 }
+function quizLabel(topic) { return topic === '__all__' ? 'اختبار شامل' : (WORDS.find((w) => w.t === topic) || {}).ta || topic; }
+function fmtTime(secs) { const m = Math.floor(secs / 60), s = secs % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function quizElapsed() { return Math.max(0, Math.round(((quiz.end || Date.now()) - quiz.start) / 1000)); }
+function startQuizTimer() {
+  clearInterval(qTimer);
+  qTimer = setInterval(() => {
+    const e = $('#qtime');
+    if (!e || !quiz || quiz.end) { clearInterval(qTimer); return; }
+    e.textContent = fmtTime(quizElapsed());
+  }, 1000);
+}
 
+/* ---------- hub ---------- */
 function screenQuizPicker() {
+  const allPool = quizPool('__all__');
+  const allN = Math.min(allPool.length, QUIZ_ALL_CAP);
+  const allBest = (S.quizBest || {}).__all__;
+  const bc = bookCount();
   const rows = topics().map((o) => {
     const st = topicStats(o.t);
     const unlocked = st.pct >= 40;
     const best = (S.quizBest || {})[o.t];
-    return `<div class="tile" ${unlocked ? `data-quiz="${o.t}"` : ''} style="padding:14px;${unlocked ? '' : 'opacity:.5'}">
-      <div class="row" style="gap:11px">
-        <div class="ico">${ico(unlocked ? 'brain' : 'lock', 18)}</div>
-        <div style="flex:1;min-width:0">
-          <b style="font-size:13px;display:block">${o.ta || o.t}</b>
-          <div class="kbd" style="margin-top:3px">${unlocked ? (best ? 'أحسن نتيجة ' + fmt(best) + '%' : '12 سؤال') : 'يتفتح عند ' + fmt(40) + '%'}</div>
-        </div>
-        <div style="color:var(--muted)">${ico('chev',16)}</div>
-      </div>
-    </div>`;
+    return `<button class="qrow" ${unlocked ? `data-quiz="${o.t}"` : 'disabled'} style="${unlocked ? '' : 'opacity:.5'}">
+      <span class="ic" style="color:${unlocked ? 'var(--violet)' : 'var(--muted)'}">${ico(unlocked ? 'brain' : 'lock', 18)}</span>
+      <span class="tx"><b>${o.ta || o.t}</b><i>${unlocked ? (best ? 'أحسن نتيجة ' + fmt(best) + '%' : 'جاهز للاختبار') : 'يتفتح عند ' + fmt(40) + '%'}</i></span>
+      <span class="kbd" style="font-family:Manrope;font-size:10.5px">${unlocked ? fmt(st.pool.length) : ''}</span>
+    </button>`;
   }).join('');
   return `<div class="screen">
-    <p class="h1">اختبار</p>
-    <p class="sub">اختار موضوع. الاختبار بيتفتح لما تبدأ 40% من كلماته</p>
-    <div style="display:grid;gap:10px;margin-top:14px">${rows}</div>
+    <p class="h1">الاختبار</p>
+    <p class="sub">٣ جولات بتصعب واحدة واحدة · ٣ أنواع أسئلة</p>
+
+    <div class="qarena" style="margin-top:14px">
+      <div class="glow"></div>
+      <div class="between" style="position:relative">
+        <div style="text-align:right">
+          <div class="kbd" style="font-weight:800">اختبار شامل على اللي ذاكرته</div>
+          <div style="font-family:Manrope;font-size:34px;font-weight:800;letter-spacing:-1.2px;margin-top:2px">${fmt(allN)} <span style="font-size:13px;color:var(--violet);font-family:Cairo">سؤال</span></div>
+        </div>
+        <div class="qbadge">${allBest ? fmt(allBest) + '%' : 'جديد'}</div>
+      </div>
+      ${bc ? `<div class="qnote" style="margin-top:12px">${ico('book',14)} بيركز على ${fmt(bc)} كلمة من دفتر الأخطاء</div>` : ''}
+      <div class="row" style="gap:6px;margin-top:12px;justify-content:center;flex-wrap:wrap">
+        ${[1, 2, 3].map((r) => `<span class="rtag">${ROUND_INFO[r][0]}</span>`).join('')}
+      </div>
+      <button class="btn primary full" data-quiz="__all__" style="margin-top:14px;padding:17px">ابدأ الاختبار الشامل</button>
+    </div>
+
+    <p class="h1" style="font-size:15px;margin-top:20px">اختبار موضوع</p>
+    <div class="qlist" style="margin-top:10px">${rows}</div>
   </div>`;
 }
 
+/* ---------- arena ---------- */
 function screenQuiz() {
   if (!quiz) return screenQuizPicker();
   if (quiz.i >= quiz.qs.length) return screenQuizResult();
   const q = quiz.qs[quiz.i];
-  const prompt = q.kind === 'en2ar' ? q.w.en : q.w.ar;
-  const isEn = q.kind === 'en2ar';
-  return `<div class="screen" style="min-height:calc(100vh - 170px);display:flex;flex-direction:column">
-    <div class="between" style="margin-bottom:10px">
-      <span class="chip">${fmt(quiz.i + 1)} / ${fmt(quiz.qs.length)}</span>
-      <span class="chip pill-grad">اختبار · ${q.kind === 'en2ar' ? 'اختار المعنى' : 'اختار الكلمة'}</span>
-      <span class="chip" style="background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">${fmt(quiz.correct)} صح</span>
+  const isListen = q.kind === 'listen';
+  const info = ROUND_INFO[q.round];
+  const hint = isListen ? 'اسمع الكلمة واختار معناها' : q.kind === 'en2ar' ? 'إيه معناها؟' : 'إيه الكلمة الإنجليزية؟';
+  const prompt = isListen ? '' : q.kind === 'en2ar' ? q.w.en : q.w.ar;
+  return `<div class="screen quiz" style="min-height:calc(100vh - 200px);display:flex;flex-direction:column">
+    <div class="qhead">
+      <span class="chip" style="background:var(--tint-violet);color:var(--on-violet);border-color:var(--tint-violet-line)">${fmt(quiz.i + 1)} / ${fmt(quiz.qs.length)}</span>
+      <span class="rtag on">${info[0]} · ${info[1]}</span>
+      <span class="chip qclock">${ico('clock', 13)} <b id="qtime">${fmtTime(quizElapsed())}</b></span>
     </div>
-    <div style="height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-bottom:14px">
-      <i style="display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint));width:${(quiz.i / quiz.qs.length) * 100}%;transition:width .35s"></i>
+    <div class="qbar"><i style="width:${(quiz.i / quiz.qs.length) * 100}%"></i></div>
+
+    <div style="flex:1;display:grid;place-items:center;margin-top:10px">
+    <div class="qarena" style="width:100%;min-height:${isListen ? 200 : 168}px;display:grid;place-content:center">
+      <div class="glow"></div>
+      <div style="position:relative">
+        ${isListen
+          ? `<button id="hearBtn" class="qhear">${ico('vol', 38)}</button>
+             <div class="kbd" style="margin-top:12px;font-weight:800">اضغط تسمعها تاني</div>`
+          : `<div class="${q.kind === 'en2ar' ? 'enw en' : 'arw'}" style="${q.kind === 'en2ar' ? '' : 'font-size:27px'}">${prompt}</div>
+             <div class="kbd" style="margin-top:10px;font-weight:800">${hint}</div>`}
+      </div>
     </div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
-    <div class="wcard" style="min-height:150px;padding:22px">
-      <div class="${isEn ? 'enw en' : 'arw'}" style="${isEn ? '' : 'font-size:26px'}">${prompt}</div>
-      ${isEn ? `<div class="hint">إيه معناها؟</div>` : `<div class="hint">إيه الكلمة الإنجليزية؟</div>`}
     </div>
-    <div style="display:grid;gap:9px;margin-top:14px" id="opts">
+
+    <div class="qopts">
       ${q.opts.map((o, idx) => {
-        const txt = isEn ? o.ar : o.en;
-        let cls = 'btn opt full';
-        let style = 'text-align:right;padding:16px 16px;font-size:14.5px;font-weight:700;';
+        const txt = q.kind === 'ar2en' ? o.en : o.ar;
+        let cls = 'qopt';
         if (quiz.picked !== null) {
-          if (o.id === q.w.id) { style += 'background:linear-gradient(135deg,var(--mint2),var(--mint));color:var(--on-solid);border-color:transparent;font-weight:800;'; }
-          else if (idx === quiz.picked) { style += 'background:var(--tint-rose);color:var(--on-rose);border-color:var(--tint-rose-line);'; }
+          if (o.id === q.w.id) cls += ' good';
+          else if (idx === quiz.picked) cls += ' bad';
         }
         const letter = ['A', 'B', 'C', 'D'][idx] || '';
-        return `<button class="${cls}" data-opt="${idx}" style="${style}display:flex;align-items:center;justify-content:space-between;gap:10px" ${quiz.picked !== null ? 'disabled' : ''}>
-          <span style="opacity:.45;font-family:Manrope;font-size:11px;font-weight:800">${letter}</span>
-          <span style="flex:1;text-align:right">${isEn ? `<span class="en">${txt}</span>` : txt}</span></button>`;
+        return `<button class="${cls}" data-opt="${idx}" ${quiz.picked !== null ? 'disabled' : ''}>
+          <span class="lt">${letter}</span>
+          <span class="tx">${q.kind === 'ar2en' ? `<span class="en">${txt}</span>` : txt}</span>
+        </button>`;
       }).join('')}
     </div>
-    </div>
+
+    <p class="kbd" style="text-align:center;margin-top:14px">${quiz.correct ? fmt(quiz.correct) + ' صح' : 'يلا، أول سؤال'} · باقي ${fmt(quiz.qs.length - quiz.i - 1)} سؤال</p>
   </div>`;
 }
+
+/* ---------- result ---------- */
 function screenQuizResult() {
   const total = quiz.qs.length;
   const pct = Math.round((quiz.correct / total) * 100);
   const best = (S.quizBest || {})[quiz.topic] || 0;
-  return `<div class="screen" style="text-align:center">
-    <div style="margin-top:8px;color:${pct >= 80 ? 'var(--amber)' : pct >= 50 ? 'var(--mint)' : 'var(--violet)'}">${ico(pct >= 80 ? 'trophy' : pct >= 50 ? 'bolt' : 'sprout', 54)}</div>
-    <p class="h1" style="margin-top:8px">${fmt(pct)}%</p>
-    <p class="sub">${fmt(quiz.correct)} صح من ${fmt(total)} · أحسن نتيجة قبل كده ${fmt(best)}%</p>
-    ${quiz.wrong.length ? `<div class="card" style="margin-top:16px;text-align:right;overflow:hidden">
-      <div style="padding:12px 14px;font-weight:800;font-size:13px;border-bottom:1px solid var(--line)">كلمات تراجعها</div>
+  const secs = Math.max(1, quizElapsed());
+  const perQ = Math.round((secs / total) * 10) / 10;
+  const C = 2 * Math.PI * 54;
+  const rounds = [1, 2, 3].map((r) => {
+    const list = quiz.qs.filter((q) => q.round === r);
+    const right = list.filter((q) => q.ok).length;
+    return { r, n: list.length, right, pct: list.length ? Math.round((right / list.length) * 100) : 0 };
+  }).filter((x) => x.n);
+  return `<div class="screen quiz" style="text-align:center">
+    <div class="ring" style="margin:6px auto 0;width:156px;height:156px">
+      <svg width="156" height="156">
+        <defs><linearGradient id="gq" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="var(--violet)"/><stop offset="1" stop-color="var(--mint)"/></linearGradient></defs>
+        <circle cx="78" cy="78" r="54" stroke="var(--track)" stroke-width="12" fill="none"/>
+        <circle cx="78" cy="78" r="54" stroke="url(#gq)" stroke-width="12" fill="none" stroke-linecap="round"
+          stroke-dasharray="${C}" stroke-dashoffset="${C - (C * pct) / 100}" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.3,1)"/>
+      </svg>
+      <div class="val"><b>${fmt(pct)}%</b><span>النتيجة</span></div>
+    </div>
+    <p class="h1" style="margin-top:12px">${pct >= 80 ? 'اختبار نار' : pct >= 50 ? 'كويس، كمّل' : 'محتاج مراجعة'}</p>
+    <p class="sub">${fmt(quiz.correct)} صح من ${fmt(total)} · ${quizLabel(quiz.topic)}</p>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><b>${fmtTime(secs)}</b><span>الوقت الكلي</span></div>
+      <div class="stat"><b>${perQ.toFixed(1)}ث</b><span>لكل سؤال</span></div>
+      <div class="stat"><b style="color:var(--rose)">${fmt(quiz.wrong.length)}</b><span>غلط</span></div>
+      <div class="stat"><b style="color:var(--amber)">${fmt(best)}%</b><span>أحسن نتيجة</span></div>
+    </div>
+
+    <div class="card" style="margin-top:12px;padding:16px;text-align:right">
+      <b style="font-size:13px">الأداء في كل جولة</b>
+      ${rounds.map((r) => `<div style="margin-top:11px">
+        <div class="between" style="font-size:11.5px;font-weight:800;color:var(--ink2)"><span>${ROUND_INFO[r.r][0]} · ${ROUND_INFO[r.r][1]}</span><span>${fmt(r.right)}/${fmt(r.n)}</span></div>
+        <div class="qbar" style="margin-top:6px"><i style="width:${r.pct}%"></i></div></div>`).join('')}
+    </div>
+
+    ${quiz.wrong.length ? `<div class="card" style="margin-top:12px;text-align:right;overflow:hidden">
+      <div class="between" style="padding:12px 14px;border-bottom:1px solid var(--line)"><b style="font-size:12.5px">كلمات غلطت فيها</b><span class="kbd">اتضافت لدفتر الأخطاء</span></div>
       ${quiz.wrong.map((w) => `<div class="wrow"><div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div></div></div>`).join('')}
-    </div>` : `<div class="card" style="margin-top:16px;padding:18px"><b>كل الإجابات صح</b></div>`}
-    <button class="btn primary full" id="quizAgain" style="margin-top:16px">اختبار تاني</button>
-    <button class="btn ghost full" data-go="words" style="margin-top:8px">للمواضيع</button>
+    </div>` : `<div class="card" style="margin-top:12px;padding:18px"><b>كل الإجابات صح</b></div>`}
+
+    <button class="btn primary full" id="quizAgain" style="margin-top:16px">اختبار تاني على نفس الموضوع</button>
+    ${bookCount() ? `<button class="btn ghost full" data-go="book" style="margin-top:8px">دفتر الأخطاء · ${fmt(bookCount())}</button>` : ''}
+    <button class="btn ghost full" data-go="quiz" id="quizBack" style="margin-top:8px">اختبار على موضوع تاني</button>
+  </div>`;
+}
+/* ---------- دفتر الأخطاء ---------- */
+function startBookSession() {
+  const items = bookWords().map((w) => ({ ...w, say: w.en }));
+  if (!items.length) { toast('دفتر الأخطاء فاضي، تمام كده'); return; }
+  startSession({ mode: 'book', title: 'دفتر الأخطاء', items });
+}
+
+function screenBook() {
+  const items = bookWords();
+  const n = items.length;
+  if (!n) {
+    return `<div class="screen">
+      <p class="h1">دفتر الأخطاء</p>
+      <p class="sub">الكلمات اللي بتنساها بتتسجل هنا لوحدها</p>
+      <div class="card" style="margin-top:16px;padding:28px 18px;text-align:center">
+        <div style="display:inline-grid;place-items:center;width:68px;height:68px;border-radius:24px;background:var(--tint-mint);border:1px solid var(--tint-mint-line);color:var(--mint)">${ico('check',30)}</div>
+        <p style="font-weight:800;margin-top:14px;font-size:15px">الدفتر فاضي</p>
+        <p class="sub" style="margin-top:6px;line-height:1.8">كل مرة تقول «مش فاكرها» في الجلسة، أو تغلط في الاختبار، الكلمة تيجي هنا أوتوماتيك.</p>
+        <button class="btn primary full" data-go="session" style="margin-top:16px">ابدأ جلسة</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="screen">
+    <p class="h1">دفتر الأخطاء</p>
+    <p class="sub">${fmt(n)} كلمة محتاجة مراجعة · الكلمة تخرج بعد ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</p>
+
+    <div class="hero" style="margin-top:14px;padding:18px">
+      <div class="glow"></div>
+      <div class="between" style="position:relative">
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:800">كلمات في الدفتر</div>
+          <div style="font-family:Manrope;font-size:32px;font-weight:800;letter-spacing:-1px;margin-top:2px">${fmt(n)}</div>
+        </div>
+        <span class="chip" style="background:var(--tint-rose);color:var(--on-rose);border-color:var(--tint-rose-line)">${ico('book',13)} محتاجة مراجعة</span>
+      </div>
+      <button class="btn primary full" id="bookStart" style="margin-top:14px">جلسة على دفتر الأخطاء · ${fmt(n)} كلمة</button>
+    </div>
+
+    <div class="card" style="margin-top:12px;overflow:hidden">
+      <div class="between" style="padding:12px 15px;border-bottom:1px solid var(--line)">
+        <b style="font-size:12.5px">الكلمات</b><span class="kbd">${fmt(BOOK_GOAL)} صح ورا بعض وتخرج</span>
+      </div>
+      ${items.map((w) => {
+        const e = S.mistakes[w.id] || {};
+        const c = Math.min(e.c || 0, BOOK_GOAL);
+        return `<div class="wrow">
+          <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${w.pr ? `<div class="pr">${w.pr}</div>` : ''}</div>
+          <div class="row" style="gap:8px;align-items:center">
+            <span class="kbd" style="font-family:Manrope;font-size:10.5px">${fmt(c)}/${fmt(BOOK_GOAL)}</span>
+            <span class="dots">${[0, 1, 2].map((i) => `<i class="${i < c ? 'on' : ''}"></i>`).join('')}</span>
+            <button class="spk" data-book-del="${w.id}" aria-label="شيل من الدفتر">${ico('trash',16)}</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+/* ---------- الإعدادات ---------- */
+const MODES = [
+  ['light', 'فاتح', 'مائل للأزرق'],
+  ['white', 'أبيض', 'أبيض نضيف'],
+  ['dark', 'غامق', 'لليل'],
+];
+function screenSettings() {
+  const cur = S.theme || 'light';
+  const curLabel = cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح';
+  return `<div class="screen">
+    <p class="h1">الإعدادات</p>
+    <p class="sub">شكل التطبيق والصوت وبياناتك</p>
+
+    <div class="card" style="margin-top:14px;padding:16px">
+      <div class="between"><b style="font-size:13.5px">الوضع</b><span class="kbd">${curLabel}</span></div>
+      <div class="modes" style="margin-top:12px">
+        ${MODES.map(([k, label, desc]) => `<button class="mode ${cur === k ? 'on' : ''}" data-theme-set="${k}">
+          <span class="sw ${k}"><i></i><i></i><i></i></span>
+          <b>${label}</b><span>${desc}</span>
+        </button>`).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px;padding:16px">
+      <div class="between"><b style="font-size:13.5px">النطق والأصوات</b>
+        <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:12px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
+      <div class="between" style="margin-top:18px"><b style="font-size:13.5px">الهدف اليومي</b><span class="chip">${fmt(S.goal)} كلمة</span></div>
+      <input type="range" id="goal" min="5" max="60" step="5" value="${S.goal}" style="width:100%;margin-top:14px;accent-color:var(--violet)" />
+    </div>
+
+    <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
+      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book',18)}</span>
+        <b style="font-size:13.5px">دفتر الأخطاء</b></span>
+      <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} كلمة</span>
+    </button>
+
+    <div class="card" style="margin-top:12px;padding:16px">
+      <b style="font-size:13.5px">بياناتك</b>
+      <p class="kbd" style="margin-top:6px;line-height:1.9">كل تقدمك محفوظ على جهازك بس. مفيش حساب ولا سيرفر، ويشتغل أوفلاين.</p>
+      <button class="btn ghost full" id="resetBtn" style="margin-top:12px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
+    </div>
+
+    <p class="kbd" style="text-align:center;margin-top:14px">كلماتي A1 · ${fmt(WORDS.length)} كلمة<br>النسخة 2.2</p>
   </div>`;
 }
 /* ---------- progress ---------- */
@@ -973,20 +1301,18 @@ function screenProgress() {
       <div class="grid2" style="margin-top:12px;gap:9px">${badgesHtml()}</div>
     </div>
 
-    <div class="card" style="padding:16px;margin-top:12px">
-      <div class="between"><b style="font-size:13.5px">الهدف اليومي</b><span class="chip">${fmt(S.goal)} كلمة</span></div>
-      <input type="range" id="goal" min="5" max="60" step="5" value="${S.goal}" style="width:100%;margin-top:14px;accent-color:var(--violet)" />
-      <div class="between" style="margin-top:16px">
-        <span style="font-size:12.5px;font-weight:800">المظهر</span>
-        <button class="btn ghost" id="themeBtn" style="padding:8px 14px;font-size:12px">${S.theme === 'dark' ? ico('moon', 13) + ' غامق' : ico('sun', 13) + ' فاتح'}</button>
-      </div>
-      <div class="between" style="margin-top:12px">
-        <span style="font-size:12.5px;font-weight:800">النطق والأصوات</span>
-        <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:12px">${S.sound ? ico('vol',14) + ' شغال' : ico('volOff',14) + ' مقفول'}</button>
-      </div>
-      <button class="btn ghost full" id="resetBtn" style="margin-top:12px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
-      <p class="kbd" style="text-align:center;margin-top:10px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 2.1</p>
-    </div>
+    <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
+      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book',18)}</span>
+        <span style="text-align:right"><b style="font-size:13.5px;display:block">دفتر الأخطاء</b><span class="kbd">الكلمات اللي بتنساها</span></span></span>
+      <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} كلمة</span>
+    </button>
+
+    <button class="card" data-go="settings" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:10px;font-family:inherit;color:var(--ink);cursor:pointer">
+      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--ink2)">${ico('gear',18)}</span>
+        <span style="text-align:right"><b style="font-size:13.5px;display:block">الإعدادات</b><span class="kbd">الوضع · الصوت · الهدف</span></span></span>
+      <span class="kbd" style="font-size:11.5px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
+    </button>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 2.2</p>
   </div>`;
 }
 
@@ -1000,7 +1326,7 @@ function parseHash() {
   const h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
   if (!h) return { name: 'home' };
   if (h.startsWith('topic/')) return { name: 'topic', topic: h.slice(6) };
-  const known = ['home', 'session', 'words', 'refs', 'progress', 'quiz'];
+  const known = ['home', 'session', 'words', 'book', 'refs', 'progress', 'quiz', 'settings'];
   return known.includes(h) ? { name: h } : { name: 'home' };
 }
 function render() {
@@ -1016,8 +1342,11 @@ function render() {
   else if (route.name === 'quiz') html = screenQuiz();
   else if (route.name === 'refs') html = screenRefs();
   else if (route.name === 'progress') html = screenProgress();
+  else if (route.name === 'book') html = screenBook();
+  else if (route.name === 'settings') html = screenSettings();
   app.innerHTML = html;
   bind();
+  if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
   if (route.name === 'session' && sess && sess.i >= sess.q.length && !sess.celebrated) { sess.celebrated = true; burst(); sfx('level'); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1036,11 +1365,16 @@ function bind() {
     const idx = +b.dataset.opt, q = quiz.qs[quiz.i];
     const ok = q.opts[idx].id === q.w.id;
     quiz.picked = idx;
-    if (ok) { quiz.correct++; addXp(6); sfx('ok'); haptic(10); } else { quiz.wrong.push(q.w); sfx('no'); haptic([18, 40, 18]); }
+    q.ok = ok;
+    if (ok) {
+      quiz.correct++; addXp(6); sfx('ok'); haptic(10);
+      if (bookHas(q.w.id) && bookRight(q.w.id)) toast('خرجت من دفتر الأخطاء: ' + q.w.en);
+    } else { quiz.wrong.push(q.w); bookAdd(q.w.id); sfx('no'); haptic([18, 40, 18]); }
     render();
     setTimeout(() => {
       quiz.i++; quiz.picked = null;
       if (quiz.i >= quiz.qs.length) {
+        quiz.end = Date.now();
         const pct = Math.round((quiz.correct / quiz.qs.length) * 100);
         S.quizBest = S.quizBest || {};
         if (pct > (S.quizBest[quiz.topic] || 0)) S.quizBest[quiz.topic] = pct;
@@ -1051,6 +1385,12 @@ function bind() {
     }, ok ? 750 : 1500);
   }));
   const qa = $('#quizAgain'); if (qa) qa.addEventListener('click', () => startQuiz(quiz.topic));
+  if (quiz && quiz.qs[quiz.i] && quiz.qs[quiz.i].kind === 'listen' && quiz.spokeFor !== quiz.i) {
+    quiz.spokeFor = quiz.i;
+    const say = quiz.qs[quiz.i].w.en;
+    setTimeout(() => speak(say), 260);
+  }
+  const hb = $('#hearBtn'); if (hb) hb.addEventListener('click', () => speak(quiz.qs[quiz.i].w.en));
   app.querySelectorAll('[data-deck]').forEach((b) => b.addEventListener('click', () => {
     const kind = b.dataset.deck;
     const items = kind === 'irregular'
@@ -1061,18 +1401,29 @@ function bind() {
   app.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); speak(b.dataset.say); }));
 
   const start = $('#startBtn'); if (start) start.addEventListener('click', () => { startSession(); });
-  const again = $('#againBtn'); if (again) again.addEventListener('click', () => { sess = null; startSession(); });
+  const again = $('#againBtn'); if (again) again.addEventListener('click', () => {
+    const wasBook = sess && sess.mode === 'book';
+    sess = null;
+    if (wasBook && bookCount()) startBookSession(); else startSession();
+  });
   app.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', (e) => {
     const g = +b.dataset.g;
     const w = sess.q[sess.i];
-    if (sess.mode === 'word') grade(w.id, g);
+    const isWord = sess.mode === 'word' || sess.mode === 'book';
+    if (isWord) grade(w.id, g);
     const gain = [2, 5, 8, 12][g];
-    if (g >= 2) { sess.combo++; sess.right++; } else { sess.combo = 0; sess.wrong++; sess.wrongList = sess.wrongList || []; if (sess.mode === 'word') sess.wrongList.push(w); }
+    if (g >= 2) {
+      sess.combo++; sess.right++;
+      if (isWord && bookHas(w.id) && bookRight(w.id)) { sess.graduated = (sess.graduated || 0) + 1; toast('خرجت من دفتر الأخطاء: ' + w.en); }
+    } else {
+      sess.combo = 0; sess.wrong++; sess.wrongList = sess.wrongList || [];
+      if (isWord) { sess.wrongList.push(w); bookAdd(w.id); }
+    }
     const bonus = Math.min(sess.combo, 5);
     sess.xp += gain + bonus;
     addXp(gain + bonus);
     if (g >= 2) { sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
-    if (sess.mode === 'word') addStudy(1);
+    if (isWord) addStudy(1);
     xpfly(e, gain + bonus);
     sess.i++;
     render();
@@ -1092,8 +1443,14 @@ function bind() {
   if (goal) goal.addEventListener('change', () => { S.goal = +goal.value; save(); toast('الهدف اليومي: ' + S.goal); });
   const sb = $('#soundBtn');
   if (sb) sb.addEventListener('click', () => { S.sound = !S.sound; save(); render(); });
-  const tb = $('#themeBtn');
-  if (tb) tb.addEventListener('click', () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); render(); });
+  app.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
+    S.theme = b.dataset.themeSet; save(); applyTheme(); render();
+    toast('الوضع: ' + ({ light: 'فاتح', white: 'أبيض', dark: 'غامق' }[S.theme]));
+  }));
+  app.querySelectorAll('[data-book-del]').forEach((b) => b.addEventListener('click', (e) => {
+    e.stopPropagation(); bookDrop(b.dataset.bookDel); toast('اتشالت من الدفتر'); render();
+  }));
+  const bs = $('#bookStart'); if (bs) bs.addEventListener('click', () => startBookSession());
   const rb = $('#resetBtn');
   if (rb) rb.addEventListener('click', () => {
     if (confirm('متأكد؟ هيمسح كل تقدمك.')) { S = DEFAULT(); save(); sess = null; toast('اتمسح، نبدأ من جديد'); go('home'); }
