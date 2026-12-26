@@ -146,9 +146,10 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
   background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
 .pill-grad{background:linear-gradient(135deg,var(--tint-violet),var(--tint-mint));color:var(--on-violet);border-color:var(--tint-violet-line)}
 /* nav */
-.nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:center;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
-.nav::before{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(100% + 40px);pointer-events:none;
-  background:linear-gradient(to top,var(--appbg) 0%,var(--appbg) 74%,rgba(245,247,252,0) 100%);z-index:-1}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:center;
+  padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--appbg);
+  border-top:1px solid var(--line2);box-shadow:0 -8px 24px rgba(20,30,60,.06)}
+
 .nav .inner{display:flex;gap:4px;background:var(--nav-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border:1px solid var(--line2);border-radius:24px;padding:7px;box-shadow:var(--card-shadow);width:100%;max-width:452px}
 .nav button{flex:1;border:0;background:transparent;border-radius:18px;padding:8px 2px;font-family:inherit;font-size:10.5px;
@@ -836,7 +837,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.10</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.11</p>
   </div>`;
 }
 
