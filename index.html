@@ -2746,6 +2746,7 @@ function screenSkillLessons(k) {
     ${k === 'read' ? `<button class="btn full" style="margin-top:10px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
     ${k === 'listen' ? `<button class="btn full" style="margin-top:10px" data-go="listenlab">${ico('vol', 16)} الإملاء والمحادثات المسموعة</button>` : ''}
     ${k === 'pron' ? `<button class="btn full" style="margin-top:10px" data-go="pronlab">${ico('vol', 16)} معمل النطق — سجّل وقارن</button>` : ''}
+    ${k === 'speak' ? `<button class="btn full" style="margin-top:10px" data-go="rplist">${ico('brain', 16)} مواقف حقيقية — التطبيق بيمثل وانت بترد</button>` : ''}
     ${k === 'write' ? `<button class="btn full" style="margin-top:10px" data-go="writelab">${ico('check', 16)} مهام الكتابة — اكتب والمنصة تصحح</button>` : ''}
     ${(typeof TECH !== 'undefined' && TECH[k] && TECH[k].length) ? `<div style="margin-top:16px">
       <div class="between"><b style="font-size:13.5px">تقنيات ${m.name}</b><span class="kbd">${fmt(techCount(k))} من ${fmt(TECH[k].length)}</span></div>
@@ -6951,11 +6952,19 @@ function screenPronLab() {
 }
 
 let PREC = null, PCHUNKS = [], PURL = null, PSR = null;
+const PRES = {}, PURS = {};
+function pronSetRes(r, idx) { PSR = r; if (PRON && (idx === undefined || PRON.i === idx)) { PRON.res = r; PRES[PRON.i] = r; } }
+function pronSetUrl(u) { PURL = u; if (PRON) { PRON.url = u; PURS[PRON.i] = u; } }
+function pronLeave() { if (PREC && PREC.state === 'recording') { try { PREC.stop(); } catch (e) {} } }
 function screenPron(i) {
   const pool = pronPool().slice(0, 30);
   const p = pool[i];
   if (!p) return screenPronLab();
-  if (!PRON || PRON.i !== i) { PRON = { i: i, url: PURL, res: PSR, rec: false }; }
+  if (!PRON || PRON.i !== i) {
+    pronLeave();
+    PRON = { i: i, url: PURS[i] || null, res: PRES[i] || null, rec: false };
+    PURL = PRON.url; PSR = PRON.res;
+  }
   const url = PRON.url;
   const res = PRON.res;
   return `<div class="screen">
@@ -7006,8 +7015,9 @@ function pronToggleRec() {
       const blob = new Blob(PCHUNKS, { type: 'audio/webm' });
       PURL = URL.createObjectURL(blob);
       stream.getTracks().forEach((t) => t.stop());
-      if (PRON) { PRON.url = PURL; PRON.rec = false; PRON.res = null; }
-      PSR = null;
+      pronSetUrl(PURL);
+      if (PRON) PRON.rec = false;
+      pronSetRes(null);
       render();
     };
     PREC.start(); PRON.rec = true; render();
@@ -7017,33 +7027,224 @@ function pronPlayMine() { if (PURL) { const a = new Audio(PURL); a.play(); } }
 function pronCheck() {
   const pool = pronPool().slice(0, 30);
   const p = pool[PRON.i]; if (!p) return;
-  if (!SR) { PSR = { state: 'unsupported' }; PRON.res = PSR; render(); return; }
+  const myI = PRON.i, mySay = p.say;
+  const live = () => PRON && PRON.i === myI;
+  if (!SR) { pronSetRes({ state: 'unsupported' }, myI); render(); return; }
   let rec;
-  try { rec = new SR(); } catch (e) { PSR = { state: 'unsupported' }; PRON.res = PSR; render(); return; }
+  try { rec = new SR(); } catch (e) { pronSetRes({ state: 'unsupported' }, myI); render(); return; }
   rec.lang = 'en-US'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
-  PSR = { state: 'listening' }; PRON.res = PSR; render();
+  pronSetRes({ state: 'listening' }, myI); render();
   rec.onresult = (e) => {
     const said = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
-    const tw = normTxt(p.say).split(' ').filter(Boolean);
+    if (!live()) return;
+    const tw = normTxt(mySay).split(' ').filter(Boolean);
     const hw = normTxt(said).split(' ').filter(Boolean);
     const diff = tw.map((w) => ({ w: w, ok: hw.indexOf(w) > -1 }));
     const hit = diff.filter((d) => d.ok).length;
     const score = tw.length ? hit / tw.length : 0;
     const ok = score >= 0.7 && tw.length > 0;
-    PSR = { state: 'done', heard: said, score: score, diff: diff, ok: ok };
-    PRON.res = PSR;
+    pronSetRes({ state: 'done', heard: said, score: score, diff: diff, ok: ok, say: mySay }, myI);
     if (ok) {
       if (!S.pron) S.pron = {};
-      const key = pronKey(p.say);
+      const key = pronKey(mySay);
       const cur = S.pron[key] || { best: 0 };
       S.pron[key] = { best: Math.max(cur.best || 0, Math.round(score * 100)), t: Date.now() };
       skHit('pron', true); addXp(6); sfx('ok');
     } else skHit('pron', false);
     save(); render();
   };
-  rec.onerror = (e) => { const code = (e && e.error) || 'error'; const msg = code === 'not-allowed' ? 'المتصفح مش مسموح له بالمايك.' : code === 'no-speech' ? 'مسمعتش صوت — جرّب تاني.' : 'حصلت مشكلة في التسجيل.'; PSR = { state: 'error', msg: msg }; PRON.res = PSR; render(); };
-  rec.onend = () => { if (PSR && PSR.state === 'listening') { PSR = { state: 'error', msg: 'مسمعتش صوت — جرّب تاني.' }; PRON.res = PSR; render(); } };
-  try { rec.start(); } catch (e) { PSR = { state: 'error', msg: 'مش قادر أبدأ التسجيل.' }; PRON.res = PSR; render(); }
+  rec.onerror = (e) => { if (!live()) return; const code = (e && e.error) || 'error'; const msg = code === 'not-allowed' ? 'المتصفح مش مسموح له بالمايك.' : code === 'no-speech' ? 'مسمعتش صوت — جرّب تاني.' : 'حصلت مشكلة في التسجيل.'; pronSetRes({ state: 'error', msg: msg }, myI); render(); };
+  rec.onend = () => { if (!live()) return; if (PSR && PSR.state === 'listening') { pronSetRes({ state: 'error', msg: 'مسمعتش صوت — جرّب تاني.' }, myI); render(); } };
+  try { rec.start(); } catch (e) { pronSetRes({ state: 'error', msg: 'مش قادر أبدأ التسجيل.' }, myI); render(); }
+}
+/* ================= مواقف حقيقية: التطبيق بيمثل دور وانت بترد ================= */
+const SCENES = [
+  { n: 1, unlock: 0, place: 'في المقهى', role: 'النادل', goal: 'اطلب مشروب وادفع', turns: [
+    { them: 'Good morning! What would you like?', you: 'اطلب شاي', opts: ['A cup of tea, please.', 'A cup of coffee, please.', 'Just water, please.'], keys: ['tea', 'coffee', 'water', 'شاي', 'قهوة'] },
+    { them: 'Sugar?', you: 'قول لأ بأدب', opts: ['No, thank you.', 'Yes, please.', 'Two sugars, please.'], keys: ['no', 'yes', 'لأ', 'أيوه'] },
+    { them: 'Here you are. That is ten pounds.', you: 'اشكره وادفع', opts: ['Thank you. Here you are.', 'I do not have money.', 'Can I pay later?'], keys: ['thank', 'here', 'شكرا', 'شكرًا'] },
+    { them: 'Thank you. Have a nice day!', you: 'رد عليه', opts: ['You too. Goodbye!', 'No.', 'I am fine.'], keys: ['you too', 'goodbye', 'bye', 'مع السلامة'] }
+  ] },
+  { n: 2, unlock: 2, place: 'في المحل', role: 'البائع', goal: 'تشتري حاجة وتسأل عن السعر', turns: [
+    { them: 'Hello. Can I help you?', you: 'قول عايز تشتري إيه', opts: ['Yes, I want a blue shirt.', 'No, thank you.', 'I am just looking.'], keys: ['want', 'shirt', 'عايز', 'قميص'] },
+    { them: 'What size?', you: 'قول المقاس', opts: ['Medium, please.', 'Large, please.', 'Small, please.'], keys: ['medium', 'large', 'small', 'ميديم'] },
+    { them: 'Here you are. It is two hundred pounds.', you: 'اسأل لو فيه حاجة أرخص', opts: ['Do you have something cheaper?', 'I will take it.', 'That is too much.'], keys: ['cheaper', 'take', 'أرخص'] },
+    { them: 'Yes, this one is one hundred pounds.', you: 'وافق واشكره', opts: ['OK, I will take it. Thank you.', 'No, goodbye.', 'I am sorry.'], keys: ['take', 'thank', 'ok'] }
+  ] },
+  { n: 3, unlock: 3, place: 'في التليفون', role: 'صاحبك كريم', goal: 'تتفقوا على ميعاد', turns: [
+    { them: 'Hello? Is that Youssef?', you: 'أكد إنك هو', opts: ['Yes, it is me.', 'No, wrong number.', 'Who are you?'], keys: ['yes', 'me', 'أيوه'] },
+    { them: 'Are you free tomorrow evening?', you: 'قول أيوه واسأل ليه', opts: ['Yes, why?', 'No, I am busy.', 'Maybe.'], keys: ['yes', 'why', 'أيوه'] },
+    { them: 'We are playing football at six. Come with us.', you: 'وافق', opts: ['Great! See you at the park.', 'I do not like football.', 'I am tired.'], keys: ['great', 'see you', 'ok', 'تمام'] },
+    { them: 'See you tomorrow!', you: 'سلّم عليه', opts: ['See you! Bye.', 'No.', 'Thank you.'], keys: ['see you', 'bye', 'مع السلامة'] }
+  ] },
+  { n: 4, unlock: 5, place: 'في المطعم', role: 'النادل', goal: 'تطلب أكل وشرب', turns: [
+    { them: 'Are you ready to order?', you: 'اطلب أكل', opts: ['Yes. I would like chicken and rice.', 'No, I am not ready.', 'Just water.'], keys: ['chicken', 'rice', 'would like', 'فراخ'] },
+    { them: 'And to drink?', you: 'اطلب مشروب', opts: ['Orange juice, please.', 'Tea, please.', 'Nothing, thank you.'], keys: ['juice', 'tea', 'nothing', 'عصير'] },
+    { them: 'Anything else?', you: 'قول خلاص كده', opts: ['No, that is all. Thank you.', 'Yes, a salad please.', 'The bill, please.'], keys: ['no', 'all', 'yes', 'لأ'] },
+    { them: 'Here is your food. Enjoy!', you: 'اشكره', opts: ['Thank you very much.', 'I did not order this.', 'Where is the bill?'], keys: ['thank', 'شكرا'] }
+  ] },
+  { n: 5, unlock: 6, place: 'عند الدكتور', role: 'الدكتور', goal: 'تشرح اللي عندك', turns: [
+    { them: 'Good morning. What is the problem?', you: 'قول عندك إيه', opts: ['I have a headache.', 'I have a stomach ache.', 'I am fine.'], keys: ['headache', 'stomach', 'صداع'] },
+    { them: 'When did it start?', you: 'قول إمتى بدأ', opts: ['Two days ago.', 'Yesterday.', 'Last week.'], keys: ['two days', 'yesterday', 'last week', 'يومين'] },
+    { them: 'Take this medicine and drink water. Come back on Sunday.', you: 'اسأل عن الدوا إزاي', opts: ['How many times a day?', 'OK, thank you.', 'I do not want medicine.'], keys: ['how many', 'thank', 'ok'] },
+    { them: 'Three times a day after food.', you: 'اشكره وامشي', opts: ['Thank you, doctor. Goodbye.', 'No, thank you.', 'I am busy.'], keys: ['thank', 'goodbye', 'bye'] }
+  ] },
+  { n: 6, unlock: 7, place: 'في الشغل', role: 'المدير', goal: 'تتفق على شغل النهاردة', turns: [
+    { them: 'Good morning, Youssef. Can you start at nine tomorrow?', you: 'وافق', opts: ['Yes, of course.', 'No, I cannot.', 'Maybe later.'], keys: ['yes', 'of course', 'أيوه'] },
+    { them: 'Please finish the report today.', you: 'قول هتبعته إمتى', opts: ['No problem. I will send it before six.', 'I need more time.', 'What report?'], keys: ['send', 'before', 'no problem'] },
+    { them: 'Thank you. Have a good day.', you: 'رد بالمثل', opts: ['You too. Thank you.', 'Goodbye forever.', 'I am leaving.'], keys: ['you too', 'thank', 'goodbye'] }
+  ] },
+  { n: 7, unlock: 8, place: 'في البنك', role: 'الموظف', goal: 'تفتح حساب', turns: [
+    { them: 'Good afternoon. How can I help you?', you: 'قول عايز تعمل إيه', opts: ['I want to open a bank account.', 'I want to change money.', 'I am just looking.'], keys: ['open', 'account', 'حساب'] },
+    { them: 'Do you have your ID card?', you: 'قول أيوه واديهاله', opts: ['Yes, here it is.', 'No, I do not.', 'I forgot it.'], keys: ['yes', 'here', 'no', 'أيوه'] },
+    { them: 'Please write your address here.', you: 'قول تمام', opts: ['OK. Thank you.', 'I cannot write.', 'Where is the pen?'], keys: ['ok', 'thank', 'تمام'] }
+  ] },
+  { n: 8, unlock: 9, place: 'في الفندق', role: 'موظف الاستقبال', goal: 'تعمل حجز ليلة', turns: [
+    { them: 'Good evening. Do you have a reservation?', you: 'قول عايز أوضة', opts: ['No. I would like a room, please.', 'Yes, my name is Youssef.', 'I am leaving.'], keys: ['room', 'would like', 'no', 'أوضة'] },
+    { them: 'A single room for two nights?', you: 'أكد', opts: ['Yes, that is right.', 'No, one night.', 'Two rooms, please.'], keys: ['yes', 'one night', 'no', 'أيوه'] },
+    { them: 'Is breakfast included?', you: 'اسأل عن الفطار', opts: ['Is breakfast included?', 'I do not eat breakfast.', 'Where is the lift?'], keys: ['breakfast', 'included', 'فطار'] },
+    { them: 'Yes, from seven to ten. Here is your key.', you: 'اشكره', opts: ['Thank you very much.', 'I do not want it.', 'Goodbye.'], keys: ['thank', 'شكرا'] }
+  ] },
+  { n: 9, unlock: 10, place: 'في التاكسي', role: 'السواق', goal: 'تقوله تروح فين', turns: [
+    { them: 'Where do you want to go?', you: 'قول رايح فين', opts: ['To the station, please.', 'To the airport, please.', 'To the hotel, please.'], keys: ['station', 'airport', 'hotel', 'محطة'] },
+    { them: 'OK. It is about twenty minutes.', you: 'اسأل عن السعر', opts: ['How much is it?', 'That is too long.', 'OK, thank you.'], keys: ['how much', 'بكام'] },
+    { them: 'Fifty pounds.', you: 'وافق', opts: ['OK. Here you are.', 'That is too much.', 'I will walk.'], keys: ['ok', 'here', 'تمام'] }
+  ] },
+  { n: 10, unlock: 11, place: 'في المدرسة', role: 'المدرس', goal: 'تعتذر وتشرح', turns: [
+    { them: 'Youssef, why were you late today?', you: 'اعتذر واشرح', opts: ['I am sorry. The bus was late.', 'I do not know.', 'I was at home.'], keys: ['sorry', 'bus', 'late', 'أسف'] },
+    { them: 'Please come early tomorrow. We have a test.', you: 'قول إنك فاهم', opts: ['I know. I will be here at eight.', 'I do not want a test.', 'What test?'], keys: ['know', 'will be', 'eight', 'فاهم'] },
+    { them: 'Good. Sit down, please.', you: 'اشكره', opts: ['Thank you, sir.', 'No.', 'I am leaving.'], keys: ['thank', 'شكرا'] }
+  ] }
+];
+function scenesOpen() { return SCENES.filter((s) => passedCount() >= s.unlock); }
+function rpSaved(n) { return (S.rp && S.rp[n]) || null; }
+
+let RP = null;
+function rpStart(n) { RP = { n: n, i: 0, log: [], typed: '', fb: null, tries: 0, ok1: 0, done: false }; }
+function rpScene(n) { return SCENES.filter((s) => s.n === n)[0]; }
+function rpMatch(txt, turn) {
+  const t = normTxt(txt);
+  if (!t) return false;
+  const o = (turn.opts || []).map(normTxt);
+  if (o.indexOf(t) > -1) return true;
+  const keys = turn.keys || [];
+  return keys.some((k) => t.indexOf(normTxt(k)) > -1);
+}
+function rpLine(who, txt) {
+  if (who === 'them') return `<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px">
+      <span class="wico" style="flex:none">${ico('vol', 14)}</span>
+      <div class="en" dir="ltr" style="background:var(--tint-mint);color:var(--on-mint);padding:9px 12px;border-radius:12px;font-size:14px;text-align:left;max-width:82%">${txt}</div></div>`;
+  return `<div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+      <div class="en" dir="ltr" style="background:var(--tint-blue);color:var(--on-blue);padding:9px 12px;border-radius:12px;font-size:14px;text-align:left;max-width:82%">${txt}</div></div>`;
+}
+function screenRpList() {
+  const open = scenesOpen();
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="skilllessons" data-k="speak">${ico('chev', 15)} الكلام</button>
+      <span class="kbd">${fmt(open.length)} من ${fmt(SCENES.length)}</span>
+    </div>
+    <p class="h1" style="font-size:20px">مواقف حقيقية</p>
+    <p class="sub" style="margin-top:4px">التطبيق بيمثل دور، وانت بترد. تقدر تختار رد من المقترحين، أو تكتب ردك بكلماتك.</p>
+    <div style="margin-top:12px">
+      ${SCENES.map((s) => {
+        const on = passedCount() >= s.unlock;
+        const sv = rpSaved(s.n);
+        return on ? `<button class="card" data-rp="${s.n}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:12px 14px;margin-bottom:8px;font-family:inherit;color:var(--ink)">
+          <span class="wico" style="flex:none">${sv ? ico('check', 15) : ico('play', 14)}</span>
+          <span style="flex:1"><b style="font-size:14px;display:block">${s.place}</b>
+            <span class="kbd" style="font-size:11.5px">${s.goal} · ${fmt(s.turns.length)} رد</span></span>
+          ${ico('chev', 14, 'transform:rotate(180deg)')}</button>`
+        : `<div class="card" style="width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:8px;opacity:.55">
+          <span class="wico" style="flex:none">${ico('lock', 14)}</span>
+          <span style="flex:1"><b style="font-size:14px;display:block">${s.place}</b>
+            <span class="kbd" style="font-size:11.5px">يفتح بعد ${fmt(s.unlock)} وحدة</span></span></div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function screenRp(n) {
+  const s = rpScene(n);
+  if (!s) return screenRpList();
+  if (!RP || RP.n !== n) rpStart(n);
+  const t = s.turns[RP.i];
+  if (RP.done || !t) {
+    const total = s.turns.length;
+    const acc = RP.log.length;
+    return `<div class="screen">
+      <div class="between" style="margin-bottom:8px">
+        <button class="backbtn" data-go="rplist">${ico('chev', 15)} المواقف</button>
+        <span class="kbd">${s.place}</span>
+      </div>
+      <div class="card" style="padding:18px;margin-top:6px;text-align:center">
+        <span class="wico" style="width:52px;height:52px;margin:0 auto">${ico('check', 26)}</span>
+        <p class="h1" style="font-size:19px;margin-top:10px">خلصت المشهد</p>
+        <p class="kbd" style="margin-top:6px">${s.place} — ${fmt(acc)} رد من ${fmt(total)}</p>
+        ${RP.ok1 === total ? `<p class="sub" style="margin-top:8px">كل الردود من أول مرة. جرّب مشهد تاني.</p>` : `<p class="sub" style="margin-top:8px">الردود اللي محتاجة تدريب اتسجلت، تقدر تعيد المشهد.</p>`}
+      </div>
+      <div class="card" style="padding:14px;margin-top:10px">
+        <b style="font-size:12.5px;color:var(--muted)">المحادثة كاملة</b>
+        <div style="margin-top:10px">${RP.log.map((l) => rpLine(l[0], l[1])).join('')}</div>
+      </div>
+      <div class="row" style="gap:8px;margin-top:12px">
+        <button class="btn primary" style="flex:1;padding:14px" data-rprestart="${n}">أعد المشهد</button>
+        <button class="btn ghost" style="flex:1;padding:14px" data-go="rplist">مشهد تاني</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="rplist">${ico('chev', 15)} المواقف</button>
+      <span class="kbd">${fmt(RP.i + 1)} من ${fmt(s.turns.length)}</span>
+    </div>
+    <div class="card" style="padding:13px 14px;margin-top:4px;display:flex;align-items:center;gap:8px">
+      <span class="wico" style="flex:none">${ico('brain', 15)}</span>
+      <span style="flex:1"><b style="font-size:13px">${s.place}</b><span class="kbd" style="display:block;font-size:11.5px">${s.role} بيتكلم معاك · ${s.goal}</span></span>
+    </div>
+    <div style="margin-top:12px">
+      ${RP.log.map((l) => rpLine(l[0], l[1])).join('')}
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <button class="spk" data-rpsay style="width:34px;height:34px;flex:none" aria-label="اسمع">${ico('vol', 15)}</button>
+        <div class="en" dir="ltr" style="background:var(--tint-mint);color:var(--on-mint);padding:10px 13px;border-radius:12px;font-size:14.5px;text-align:left;max-width:84%">${t.them}</div>
+      </div>
+    </div>
+    <div class="card" style="padding:14px;margin-top:12px">
+      <b style="font-size:12.5px;color:var(--muted)">ردك — ${t.you}</b>
+      <div style="margin-top:9px">
+        ${t.opts.map((o) => `<button class="btn ghost full" style="margin-bottom:7px;padding:12px;font-family:inherit" data-rpopt="${o.replace(/"/g, '&quot;')}"><span class="en" dir="ltr" style="font-size:13.5px">${o}</span></button>`).join('')}
+      </div>
+      <div style="margin-top:10px;display:flex;gap:7px">
+        <input class="en" id="rpIn" dir="ltr" placeholder="أو اكتب ردك بالإنجليزي" value="${(RP.typed || '').replace(/"/g, '&quot;')}" style="flex:1;padding:12px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;text-align:left">
+        <button class="btn primary" style="padding:12px 15px" data-rpsend>${ico('check', 16)}</button>
+      </div>
+      ${RP.fb ? `<div class="fb bad" style="margin-top:10px"><b>الرد ده مش واضح في الموقف</b><span class="fbline">ممكن تقول: <span class="en" dir="ltr">${RP.fb}</span></span>
+        <button class="btn ghost full" style="margin-top:8px;padding:11px" data-rpuse="${RP.fb.replace(/"/g, '&quot;')}">استخدم الرد ده وكمّل</button></div>` : ''}
+    </div>
+  </div>`;
+}
+function rpAccept(txt) {
+  const s = rpScene(RP.n); const t = s.turns[RP.i];
+  RP.log.push(['them', t.them]);
+  RP.log.push(['me', txt]);
+  if (!RP.fb) RP.ok1++;
+  RP.i++; RP.typed = ''; RP.fb = null;
+  if (RP.i >= s.turns.length) {
+    RP.done = true;
+    if (!S.rp) S.rp = {};
+    const cur = S.rp[RP.n] || { best: 0 };
+    S.rp[RP.n] = { done: 1, best: Math.max(cur.best || 0, RP.ok1), t: Date.now() };
+    skHit('speak', true); addXp(10); sfx('ok'); save();
+  }
+  render();
+}
+function rpSend() {
+  if (!RP) return;
+  const s = rpScene(RP.n); const t = s.turns[RP.i];
+  const el = document.getElementById('rpIn');
+  const txt = ((el && el.value) || RP.typed || '').trim();
+  if (!txt) { toast('اكتب ردك الأول'); return; }
+  if (rpMatch(txt, t)) { rpAccept(txt); return; }
+  RP.fb = t.opts[0]; render();
 }
 /* ---------- render ---------- */
 function hashOf(r) {
@@ -7082,6 +7283,8 @@ function parseHash() {
   if (h === 'diallist') return { name: 'diallist' };
   if (h === 'writelab') return { name: 'writelab' };
   if (h === 'pronlab') return { name: 'pronlab' };
+  if (h === 'rplist') return { name: 'rplist' };
+  if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
   if (h.startsWith('pron/')) return { name: 'pron', i: +h.slice(5) || 0 };
   if (h === 'leveltests') return { name: 'leveltests' };
   if (h.startsWith('leveltest/')) return { name: 'leveltest', n: +h.slice(10) || 0 };
@@ -7116,7 +7319,7 @@ function render() {
   else if (route.name === 'lesson') html = screenLesson(route.id);
   else if (route.name === 'lessonrun') { if (!RUN || RUN.kind !== 'lesson' || RUN.lesson !== route.id) RUN = buildLessonRun(route.id); html = RUN ? screenRun() : screenLesson(route.id); }
   else if (route.name === 'speed') html = screenSpeed();
-  else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = startLevelDrill(route.k, route.lvl); html = RUN ? screenRun() : screenSkill(route.k); }
+  else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = startLevelDrill(route.k, route.lvl); html = RUN ? screenRun() : screenSkillLessons(route.k); }
   else if (route.name === 'review' || route.name === 'newwords' || route.name === 'bookrun') {
     const src = route.name === 'newwords' ? 'new' : route.name === 'bookrun' ? 'book' : 'due';
     if (!RUN || RUN.kind !== 'review' || RUN.src !== src) RUN = buildReview(src === 'new' ? 5 : 20, src);
@@ -7130,6 +7333,8 @@ function render() {
   else if (route.name === 'write') html = screenWrite(route.n);
   else if (route.name === 'technique') html = techScreen(route.k, route.id);
   else if (route.name === 'pronlab') html = screenPronLab();
+  else if (route.name === 'rplist') html = screenRpList();
+  else if (route.name === 'rp') html = screenRp(route.n);
   else if (route.name === 'pron') html = screenPron(route.i);
   else if (route.name === 'leveltests') html = screenLevelTests();
   else if (route.name === 'leveltest') html = screenLevelTest(route.n);
@@ -7152,6 +7357,18 @@ function render() {
 
 function bind() {
   const app = $('#app');
+  app.querySelectorAll('[data-rp]').forEach((b) => b.addEventListener('click', () => { rpStart(+b.dataset.rp); go('rp', { n: +b.dataset.rp }); }));
+  app.querySelectorAll('[data-rprestart]').forEach((b) => b.addEventListener('click', () => { rpStart(+b.dataset.rprestart); render(); }));
+  const rps = app.querySelector('[data-rpsay]');
+  if (rps && RP) { const s0 = rpScene(RP.n); if (s0 && s0.turns[RP.i]) rps.addEventListener('click', () => speak(s0.turns[RP.i].them, .9)); }
+  app.querySelectorAll('[data-rpopt]').forEach((b) => b.addEventListener('click', () => { if (RP) rpAccept(b.dataset.rpopt); }));
+  app.querySelectorAll('[data-rpuse]').forEach((b) => b.addEventListener('click', () => { if (RP) rpAccept(b.dataset.rpuse); }));
+  const rpIn = app.querySelector('#rpIn');
+  if (rpIn) {
+    rpIn.addEventListener('input', () => { if (RP) RP.typed = rpIn.value; });
+    rpIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); rpSend(); } });
+  }
+  const rpSendBtn = app.querySelector('[data-rpsend]'); if (rpSendBtn) rpSendBtn.addEventListener('click', () => rpSend());
   app.querySelectorAll('[data-topic]').forEach((t) => t.addEventListener('click', () => go('topic', { topic: t.dataset.topic })));
   app.querySelectorAll('[data-session-topic]').forEach((t) => t.addEventListener('click', () => {
     const name = t.dataset.sessionTopic;
@@ -7387,7 +7604,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.48';
+const APP_VER = '5.50';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
