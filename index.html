@@ -201,6 +201,15 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 .qrow .tx{flex:1;min-width:0}
 .qrow .tx b{display:block;font-size:13px}
 .qrow .tx i{display:block;font-style:normal;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+/* merged progress section */
+.stack{display:flex;height:11px;border-radius:999px;overflow:hidden;background:var(--track)}
+.stack i{display:block;height:100%}
+.lg{display:inline-block;width:7px;height:7px;border-radius:99px;margin-left:5px;vertical-align:middle}
+.brow{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;width:100%;margin-top:9px}
+.bchip{display:inline-flex;align-items:center;gap:5px;flex:none;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);
+  background:var(--surface2);color:var(--muted);font-size:10.5px;font-weight:800;white-space:nowrap;opacity:.62}
+.bchip b{font-weight:800}
+.bchip.on{color:var(--on-mint);background:var(--tint-mint);border-color:var(--tint-mint-line);opacity:1}
 /* error notebook progress dots */
 .dots{display:inline-flex;gap:3px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--track2);display:block}
@@ -539,7 +548,7 @@ function ico(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['session', 'جلسة', IC.play], ['words', 'الكلمات', IC.grid], ['book', 'أخطاء', IC.book], ['refs', 'مراجع', IC.layers], ['progress', 'التقدم', IC.chart]];
+const NAV = [['home', 'الرئيسية', IC.home], ['session', 'جلسة', IC.play], ['words', 'الكلمات', IC.grid], ['book', 'أخطاء', IC.book], ['refs', 'مراجع', IC.layers]];
 let route = { name: 'home' };
 function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
@@ -640,11 +649,64 @@ function screenHome() {
         <div class="row" style="gap:9px"><div class="ico">${ico('layers',18)}</div>
           <div style="min-width:0"><b style="font-size:13.5px">المواضيع</b><div class="kbd">${fmt(topics().length)} موضوع</div></div></div>
       </div>
-      <div class="tile" data-go="progress">
-        <div class="row" style="gap:9px"><div class="ico">${ico('chart',18)}</div>
-          <div style="min-width:0"><b style="font-size:13.5px">تقدمي</b><div class="kbd">${fmt(masteredCount())} متقنة</div></div></div>
+      <div class="tile" data-go="quiz">
+        <div class="row" style="gap:9px"><div class="ico">${ico('brain',18)}</div>
+          <div style="min-width:0"><b style="font-size:13.5px">الاختبار</b><div class="kbd">${fmt(Math.min(quizPool('__all__').length, QUIZ_ALL_CAP))} سؤال</div></div></div>
       </div>
     </div>
+
+    ${progressCard()}
+
+    <button class="card" data-go="settings" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
+      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--ink2)">${ico('gear',17)}</span>
+        <b style="font-size:13px">الإعدادات</b></span>
+      <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
+    </button>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 2.3</p>
+  </div>`;
+}
+
+/* ---------- تقدمي (merged into home) ---------- */
+function progressCard() {
+  const boxes = [0, 0, 0, 0, 0, 0];
+  Object.values(S.words).forEach((w) => { boxes[clamp(w.box, 0, 5)]++; });
+  const started = Object.keys(S.words).length;
+  const mastered = boxes[4] + boxes[5];
+  const working = boxes[1] + boxes[2] + boxes[3];
+  const fresh = boxes[0];
+  const pctOf = (n) => (started ? Math.round((n / started) * 100) : 0);
+  const heat = [];
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = d.toISOString().slice(0, 10);
+    const n = S.days[k] || 0;
+    heat.push(`<i class="${n >= 10 ? 'on' : n > 0 ? 'mid' : ''}" title="${k}"></i>`);
+  }
+  const earned = BADGES.filter((b) => b.test());
+  const chips = earned.length
+    ? earned.slice(0, 5).map((b) => `<span class="bchip on" title="${b.desc}">${ico(b.icon, 13)}<b>${b.name}</b></span>`).join('')
+      + (earned.length > 5 ? `<span class="bchip">+${fmt(earned.length - 5)}</span>` : '')
+    : `<span class="kbd">لسه مفيش إنجازات — خلّص أول جلسة وهيتفتح أول واحد</span>`;
+  return `<div class="card" style="padding:16px;margin-top:12px">
+    <div class="between"><b style="font-size:13.5px">تقدمي</b><span class="kbd">${fmt(started)} بدأتها · ${fmt(mastered)} متقنة</span></div>
+
+    <div class="between" style="margin-top:14px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>آخر 28 يوم</span><span>${fmt(S.days[todayKey()] || 0)} كلمة النهاردة</span></div>
+    <div class="heat" style="margin-top:8px">${heat.join('')}</div>
+
+    <div class="between" style="margin-top:16px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>توزيع الحفظ</span><span>${fmt(started)} كلمة</span></div>
+    <div class="stack" style="margin-top:8px">
+      <i style="width:${pctOf(mastered)}%;background:linear-gradient(90deg,var(--mint),var(--mint2))"></i>
+      <i style="width:${pctOf(working)}%;background:var(--sky)"></i>
+      <i style="width:${pctOf(fresh)}%;background:var(--track2)"></i>
+    </div>
+    <div class="row" style="gap:12px;margin-top:9px;flex-wrap:wrap">
+      <span class="kbd"><i class="lg" style="background:var(--mint)"></i> متقنة ${fmt(mastered)}</span>
+      <span class="kbd"><i class="lg" style="background:var(--sky)"></i> بتراجع ${fmt(working)}</span>
+      <span class="kbd"><i class="lg" style="background:var(--track2)"></i> جديدة ${fmt(fresh)}</span>
+    </div>
+
+    <div class="between" style="margin-top:16px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>الإنجازات</span><span>${fmt(earned.length)}/${fmt(BADGES.length)}</span></div>
+    <div class="brow">${chips}</div>
   </div>`;
 }
 function dailyWord() {
@@ -1242,80 +1304,9 @@ function screenSettings() {
       <button class="btn ghost full" id="resetBtn" style="margin-top:12px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
     </div>
 
-    <p class="kbd" style="text-align:center;margin-top:14px">كلماتي A1 · ${fmt(WORDS.length)} كلمة<br>النسخة 2.2</p>
+    <p class="kbd" style="text-align:center;margin-top:14px">كلماتي A1 · ${fmt(WORDS.length)} كلمة<br>النسخة 2.3</p>
   </div>`;
 }
-/* ---------- progress ---------- */
-function screenProgress() {
-  const boxes = [0, 0, 0, 0, 0, 0];
-  Object.values(S.words).forEach((w) => { boxes[clamp(w.box, 0, 5)]++; });
-  const total = WORDS.length;
-  const heat = [];
-  for (let i = 27; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const k = d.toISOString().slice(0, 10);
-    const n = S.days[k] || 0;
-    heat.push(`<i class="${n >= 10 ? 'on' : n > 0 ? 'mid' : ''}" title="${k}"></i>`);
-  }
-  const lv = levelOf(S.xp);
-  const cols = ['var(--track2)', 'var(--sky)', 'var(--sky)', 'var(--mint)', 'var(--amber)', 'var(--amber)'];
-  const labels = ['لسه جديد', 'بتثبت', 'كويسة', 'قوية', 'متقنة', 'محفوظة تمامًا'];
-  return `<div class="screen">
-    <p class="h1">تقدمي</p>
-    <p class="sub">كل رقم هنا من مذاكرتك الحقيقية على الجهاز</p>
-
-    <div class="hero" style="margin-top:14px;padding:18px">
-      <div class="glow"></div>
-      <div class="between" style="position:relative">
-        <div>
-          <div style="font-size:11px;color:var(--muted);font-weight:800">مستوى ${fmt(lv)}</div>
-          <div style="font-family:Manrope;font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:2px">${fmt(S.xp)} <span style="font-size:13px;color:var(--mint)">XP</span></div>
-        </div>
-        <div class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',13)} ${fmt(S.streak)} يوم</div>
-      </div>
-      <div class="mini" style="margin-top:14px">
-        <div class="m"><b>${fmt(Object.keys(S.words).length)}</b><span>بدأتها</span></div>
-        <div class="m"><b>${fmt(masteredCount())}</b><span>متقنة</span></div>
-        <div class="m"><b>${fmt(Object.keys(S.days).length)}</b><span>يوم مذاكرة</span></div>
-      </div>
-    </div>
-
-    <div class="card" style="padding:16px;margin-top:12px">
-      <div class="between"><b style="font-size:13.5px">آخر 28 يوم</b><span class="chip" style="font-size:10px">${fmt(S.days[todayKey()] || 0)} كلمة النهاردة</span></div>
-      <div class="heat" style="margin-top:12px">${heat.join('')}</div>
-    </div>
-
-    <div class="card" style="padding:16px;margin-top:12px">
-      <b style="font-size:13.5px">توزيع الحفظ</b>
-      ${labels.map((label, i) => {
-        const n = boxes[i], p = total ? Math.round((n / total) * 100) : 0;
-        return `<div style="margin-top:11px">
-          <div class="between" style="font-size:11.5px;font-weight:800;color:var(--ink2)"><span>${label}</span><span>${fmt(n)}</span></div>
-          <div style="height:7px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:6px">
-            <i style="display:block;height:100%;width:${Math.max(p, n ? 2 : 0)}%;background:${cols[i]};border-radius:999px"></i></div></div>`;
-      }).join('')}
-    </div>
-
-    <div class="card" style="padding:16px;margin-top:12px">
-      <div class="between"><b style="font-size:13.5px">الإنجازات</b><span class="chip" style="font-size:10px">${fmt(BADGES.filter((b) => b.test()).length)}/${fmt(BADGES.length)}</span></div>
-      <div class="grid2" style="margin-top:12px;gap:9px">${badgesHtml()}</div>
-    </div>
-
-    <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
-      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book',18)}</span>
-        <span style="text-align:right"><b style="font-size:13.5px;display:block">دفتر الأخطاء</b><span class="kbd">الكلمات اللي بتنساها</span></span></span>
-      <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} كلمة</span>
-    </button>
-
-    <button class="card" data-go="settings" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:10px;font-family:inherit;color:var(--ink);cursor:pointer">
-      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--ink2)">${ico('gear',18)}</span>
-        <span style="text-align:right"><b style="font-size:13.5px;display:block">الإعدادات</b><span class="kbd">الوضع · الصوت · الهدف</span></span></span>
-      <span class="kbd" style="font-size:11.5px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
-    </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 2.2</p>
-  </div>`;
-}
-
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -1325,8 +1316,9 @@ function hashOf(r) {
 function parseHash() {
   const h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
   if (!h) return { name: 'home' };
+  if (h === 'progress') return { name: 'home' };
   if (h.startsWith('topic/')) return { name: 'topic', topic: h.slice(6) };
-  const known = ['home', 'session', 'words', 'book', 'refs', 'progress', 'quiz', 'settings'];
+  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings'];
   return known.includes(h) ? { name: h } : { name: 'home' };
 }
 function render() {
@@ -1341,7 +1333,6 @@ function render() {
   else if (route.name === 'topic') html = screenTopic(route.topic);
   else if (route.name === 'quiz') html = screenQuiz();
   else if (route.name === 'refs') html = screenRefs();
-  else if (route.name === 'progress') html = screenProgress();
   else if (route.name === 'book') html = screenBook();
   else if (route.name === 'settings') html = screenSettings();
   app.innerHTML = html;
