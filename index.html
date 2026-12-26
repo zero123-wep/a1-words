@@ -605,6 +605,10 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 
 .wico{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(139,124,255,.14);color:var(--violet);flex:none}
 .wfix{margin-top:8px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+
+.wtaskrow{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:transparent;border:0;border-bottom:1px solid var(--line);box-shadow:none;padding:13px 15px;font-family:inherit;color:var(--ink);cursor:pointer}
+.wtaskrow:last-child{border-bottom:0}
+.wtaskrow:disabled{cursor:default}
 </style>
 </head>
 <body>
@@ -1118,7 +1122,7 @@ function screenHome() {
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.41</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.43</p>
   </div>`;
 }
 
@@ -6157,25 +6161,25 @@ function dialNext() {
 
 /* مهام الكتابة — كل مهمة ٣ جمل، مرتبطة بوحدة يفتح لما يوصلها */
 const WTASKS = [
-  { n: 1, unlock: 1, title: 'عرّفني بنفسك', rule: 'السن بنقوله بفعل الكينونة مش بفعل الملكية.', forms: ['I am twenty years old.'],
+  { n: 1, unlock: 1, title: 'عرّفني بنفسك', rule: 'السن بنقوله بفعل الكينونة مش بفعل الملكية.', forms: ['I am twenty years old.'], anchors: ['name', 'from', 'years', 'old', 'study', 'student', 'school', 'work', 'live'],
     items: [{ hint: 'اسمك ومنين', model: 'My name is Youssef. I am from Cairo.' }, { hint: 'عندك كام سنة', model: 'I am twenty years old.' }, { hint: 'بتدرس إيه', model: 'I study English at school.' }] },
-  { n: 2, unlock: 2, title: 'يومك', rule: 'الحاجة اللي بتحصل كل يوم بتتكتب في المضارع البسيط، والفاعل قبل الفعل.', forms: ['I wake up at seven.', 'I go to school by bus.'],
+  { n: 2, unlock: 2, title: 'يومك', rule: 'الحاجة اللي بتحصل كل يوم بتتكتب في المضارع البسيط، والفاعل قبل الفعل.', forms: ['I wake up at seven.', 'I go to school by bus.'], anchors: ['wake', 'up', 'eat', 'breakfast', 'go', 'school', 'bus', 'morning', 'work'],
     items: [{ hint: 'بتصحى الساعة كام', model: 'I wake up at seven o clock.' }, { hint: 'بتفطر إيه', model: 'I eat bread and cheese for breakfast.' }, { hint: 'بتروح المدرسة إزاي', model: 'I go to school by bus.' }] },
-  { n: 3, unlock: 4, title: 'عندك إيه', rule: 'ضمير المفرد الغائب بياخد صيغة مختلفة عن باقي الضمائر.', forms: ['My brother has a new phone.', 'I have a car.'],
+  { n: 3, unlock: 4, title: 'عندك إيه', rule: 'ضمير المفرد الغائب بياخد صيغة مختلفة عن باقي الضمائر.', forms: ['My brother has a new phone.', 'I have a car.'], anchors: ['have', 'has', 'room', 'desk', 'phone', 'car', 'brother', 'sister', 'house'],
     items: [{ hint: 'عندك إيه في أوضتك', model: 'I have a small desk in my room.' }, { hint: 'أخوك عنده إيه', model: 'My brother has a new phone.' }, { hint: 'إيه اللي مش عندك', model: 'I do not have a car.' }] },
-  { n: 4, unlock: 6, title: 'بتحب إيه', rule: 'بعد أفعال الحب والتفضيل الفعل التاني بياخد ing، وبعد أفعال الرغبة بنحط to.', forms: ['I like playing football.', 'I want to go.'],
+  { n: 4, unlock: 6, title: 'بتحب إيه', rule: 'بعد أفعال الحب والتفضيل الفعل التاني بياخد ing، وبعد أفعال الرغبة بنحط to.', forms: ['I like playing football.', 'I want to go.'], anchors: ['like', 'love', 'eat', 'fish', 'playing', 'play', 'coffee', 'football', 'want'],
     items: [{ hint: 'بتحب تاكل إيه', model: 'I like eating fish.' }, { hint: 'بتحب تعمل إيه في الويك إند', model: 'I like playing football with my friends.' }, { hint: 'مش بتحب إيه', model: 'I do not like coffee.' }] },
-  { n: 5, unlock: 9, title: 'إمبارح', rule: 'الكلام عن حاجة خلصت إمبارح بيبقى فعلها في الماضي.', forms: ['go → went', 'eat → ate'],
+  { n: 5, unlock: 9, title: 'إمبارح', rule: 'الكلام عن حاجة خلصت إمبارح بيبقى فعلها في الماضي.', forms: ['go → went', 'eat → ate'], anchors: ['went', 'go', 'ate', 'eat', 'saw', 'see', 'yesterday', 'market', 'friend'],
     items: [{ hint: 'عملت إيه إمبارح', model: 'Yesterday I went to the market.' }, { hint: 'أكلت إيه', model: 'I ate rice and chicken.' }, { hint: 'شفت مين', model: 'I saw my friend Ali.' }] },
-  { n: 6, unlock: 12, title: 'بكرة', rule: 'الكلام عن بكرة بيبقى بفعل مساعد للمستقبل، والفعل بعده زي ما هو.', forms: ['Tomorrow I will study English.'],
+  { n: 6, unlock: 12, title: 'بكرة', rule: 'الكلام عن بكرة بيبقى بفعل مساعد للمستقبل، والفعل بعده زي ما هو.', forms: ['Tomorrow I will study English.'], anchors: ['will', 'going', 'tomorrow', 'study', 'visit', 'meet', 'grandmother', 'friend'],
     items: [{ hint: 'هتعمل إيه بكرة', model: 'Tomorrow I will study English.' }, { hint: 'هتروح فين', model: 'I am going to visit my grandmother.' }, { hint: 'هتقابل مين', model: 'I will meet my friend at six.' }] },
-  { n: 7, unlock: 15, title: 'في المطعم', rule: 'لو بتطلب بأدب في مطعم، استخدم صيغة الطلب المهذبة.', forms: ['I would like chicken, please.', 'Can I have the bill, please?'],
+  { n: 7, unlock: 15, title: 'في المطعم', rule: 'لو بتطلب بأدب في مطعم، استخدم صيغة الطلب المهذبة.', forms: ['I would like chicken, please.', 'Can I have the bill, please?'], anchors: ['would', 'like', 'can', 'have', 'chicken', 'rice', 'water', 'bill', 'please', 'order'],
     items: [{ hint: 'عايز تاكل إيه', model: 'I would like chicken and rice, please.' }, { hint: 'عايز تشرب إيه', model: 'Can I have a glass of water, please?' }, { hint: 'اطلب الفاتورة', model: 'Can I have the bill, please?' }] },
-  { n: 8, unlock: 18, title: 'اسأل سؤال', rule: 'السؤال يبدأ بأداة السؤال، وبعدها الفعل المساعد، وبعدها الفاعل.', forms: ['Where is the bank?', 'What time does the train leave?'],
+  { n: 8, unlock: 18, title: 'اسأل سؤال', rule: 'السؤال يبدأ بأداة السؤال، وبعدها الفعل المساعد، وبعدها الفاعل.', forms: ['Where is the bank?', 'What time does the train leave?'], anchors: ['how', 'much', 'where', 'what', 'time', 'does', 'is', 'bank', 'shirt', 'train'],
     items: [{ hint: 'اسأل عن السعر', model: 'How much is this shirt?' }, { hint: 'اسأل عن المكان', model: 'Where is the bank?' }, { hint: 'اسأل عن ميعاد القطر', model: 'What time does the train leave?' }] },
-  { n: 9, unlock: 21, title: 'وصف حد', rule: 'الوصف بفعل الكينونة، والملكية بفعل الملكية.', forms: ['He is tall. He has black hair.'],
+  { n: 9, unlock: 21, title: 'وصف حد', rule: 'الوصف بفعل الكينونة، والملكية بفعل الملكية.', forms: ['He is tall. He has black hair.'], anchors: ['friend', 'is', 'tall', 'has', 'hair', 'works', 'bank', 'wears', 'shirt'],
     items: [{ hint: 'صاحبك شكله إيه', model: 'My friend is tall and he has black hair.' }, { hint: 'هو بيشتغل إيه', model: 'He works in a bank.' }, { hint: 'بيلبس إيه', model: 'He wears a white shirt every day.' }] },
-  { n: 10, unlock: 24, title: 'حكاية قصيرة', rule: 'احكي اللي حصل في الماضي: فعل الكينونة في الماضي، والأفعال في الماضي.', forms: ['Last week I was in Alexandria.'],
+  { n: 10, unlock: 24, title: 'حكاية قصيرة', rule: 'احكي اللي حصل في الماضي: فعل الكينونة في الماضي، والأفعال في الماضي.', forms: ['Last week I was in Alexandria.'], anchors: ['was', 'were', 'week', 'alexandria', 'family', 'walked', 'ate', 'day', 'went'],
     items: [{ hint: 'كنت فين', model: 'Last week I was in Alexandria with my family.' }, { hint: 'عملتوا إيه', model: 'We walked near the sea and we ate fish.' }, { hint: 'الرحلة كانت عاملة إزاي', model: 'It was a very good day.' }] }
 ];
 
@@ -6490,7 +6494,7 @@ function screenWriteLab() {
       ${WTASKS.map((t) => {
         const isOpen = passedCount() >= t.unlock;
         const best = wBest(t.n);
-        return `<button class="wrow" data-wtask="${isOpen ? t.n : ''}" ${isOpen ? '' : 'disabled'} style="width:100%;text-align:right;opacity:${isOpen ? 1 : .55}">
+        return `<button class="wtaskrow" data-wtask="${isOpen ? t.n : ''}" ${isOpen ? '' : 'disabled'} style="width:100%;text-align:right;opacity:${isOpen ? 1 : .55}">
           <span class="wico">${ico('brain', 18)}</span>
           <span style="flex:1">
             <b style="font-size:14px;display:block">${t.title}</b>
@@ -6529,6 +6533,7 @@ function screenWrite(n) {
             ${r.flags.map((f) => `<div class="wfix"><span class="kbd" style="font-size:11.5px">${f.kind === 'spell' ? 'إملاء' : 'قاعدة'}</span><p dir="rtl" style="font-size:13.5px;line-height:1.85;margin-top:3px">${f.ar}</p>${f.ex ? `<div class="en" dir="ltr" style="text-align:left;font-size:13px;font-weight:800;margin-top:5px;color:var(--ink2)">${f.ex}</div>` : ''}</div>`).join('')}
             <div style="margin-top:8px"><span class="kbd" style="font-size:11.5px">الجملة الصح</span>
               <div class="en" dir="ltr" style="text-align:left;font-size:14px;font-weight:800;margin-top:3px">${r.corrected}</div></div>`}
+          ${r.offTopic ? `<p style="margin-top:8px;font-size:12.5px;line-height:1.8;color:var(--ink2);background:var(--surface2);border:1px dashed var(--line);border-radius:10px;padding:9px 11px">الجملة سليمة بس مش بترد على السؤال — السؤال كان عن: ${it.hint}.</p>` : ''}
           ${r.notes.length ? `<p class="kbd" style="margin-top:8px;font-size:11.5px">${r.notes.join(' · ')}</p>` : ''}
         </div>` : ''}
       </div>`;
@@ -6558,6 +6563,11 @@ function wCheck() {
   const res = [];
   t.items.forEach((it, i) => {
     const r = checkSentence(WRITE.texts[i] || '');
+    if (!r.flags.length && String(WRITE.texts[i] || '').trim()) {
+      const lowTxt = String(WRITE.texts[i]).toLowerCase();
+      const hitAnchor = (t.anchors || []).some((a) => new RegExp('(^|[^a-z])' + a + '([^a-z]|$)').test(lowTxt));
+      if (!hitAnchor) r.offTopic = true;
+    }
     if (!r.flags.length && String(WRITE.texts[i] || '').trim()) okCount++;
     wFeedReview(r.flags);
     res.push(r);
@@ -6609,11 +6619,13 @@ function parseHash() {
   if (h === 'listenlab') return { name: 'listenlab' };
   if (h === 'dict') return { name: 'dict' };
   if (h === 'diallist') return { name: 'diallist' };
+  if (h === 'writelab') return { name: 'writelab' };
+  if (h.startsWith('write/')) return { name: 'write', n: +h.slice(6) || 1 };
   if (h.startsWith('dial/')) return { name: 'dial', n: +h.slice(5) || 1 };
   if (h.startsWith('story/')) return { name: 'storyep', n: +h.slice(6) || 1 };
   if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
   if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
-  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun', 'story', 'listenlab', 'dict', 'diallist'];
+  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun', 'story', 'listenlab', 'dict', 'diallist', 'writelab'];
   return known.includes(h) ? { name: h } : { name: 'home' };
 }
 let lastRouteKey = null;
@@ -6888,7 +6900,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.41';
+const APP_VER = '5.43';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
