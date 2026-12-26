@@ -524,6 +524,17 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
   font-size:12px;font-weight:800;box-shadow:0 14px 34px -14px rgba(0,0,0,.6);animation:updin .35s cubic-bezier(.2,.9,.3,1)}
 #updbar button{border:none;border-radius:999px;background:#fff;color:#141A2C;font-weight:800;font-size:12px;padding:7px 14px;cursor:pointer}
 @keyframes updin{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ---------- شرح الدرس: خطوات ---------- */
+.gstepbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.gsteps{flex:1;height:6px;border-radius:99px;background:var(--track);overflow:hidden}
+.gsteps i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--mint));transition:width .35s cubic-bezier(.2,.9,.3,1)}
+.gstepbar .backbtn[disabled]{opacity:.3}
+.gpage{animation:gpagein .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes gpagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gnav{margin-top:16px}
+.btn.dim{opacity:.45}
+.gviz{margin-top:12px;background:var(--mini-bg);border:1px solid var(--line);border-radius:16px;padding:6px 10px 0}
 </style>
 </head>
 <body>
@@ -786,6 +797,14 @@ document.addEventListener('click', (e) => {
   if ((b = e.target.closest('[data-sklesson]'))) { const p = b.dataset.sklesson.split(':'); go('skilllesson', { k: p[0], id: p[1] }); return; }
   if ((b = e.target.closest('[data-explain]'))) { const p = b.dataset.explain.split(':'); go('explain', { k: p[0], id: p[1] }); return; }
   if ((b = e.target.closest('[data-testme]'))) { const p = b.dataset.testme.split(':'); startSkillTest(p[0], p[1]); return; }
+  if ((b = e.target.closest('[data-gstep]'))) {
+    const d = b.dataset.gstep;
+    if (d === 'next') { GSTEP.i++; }
+    else if (d === 'prev') { GSTEP.i = Math.max(0, GSTEP.i - 1); }
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   if ((b = e.target.closest('[data-mcheck]'))) {
     const card = b.closest('[data-mcard]');
     if (!card || card.dataset.done) return;
@@ -797,6 +816,7 @@ document.addEventListener('click', (e) => {
       if (x.dataset.mok === '1') { x.classList.add('gok'); right = x.textContent; }
     });
     if (!ok) { b.classList.add('gno', 'gsel'); }
+    if (card.dataset.mgate === '1') { const nx = document.getElementById('gNext'); if (nx) { nx.disabled = false; nx.classList.remove('dim'); } }
     const res = card.querySelector('.gres');
     if (res) {
       res.hidden = false;
@@ -912,7 +932,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.13</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.14</p>
   </div>`;
 }
 
@@ -2912,6 +2932,39 @@ const GUIDE = {
   },
 };
 
+
+let GSTEP = null;
+
+/* ---------- رسومات توضيحية (SVG داخلي، بدون ملفات خارجية) ---------- */
+function svgTime(mode) {
+  const W = 320, H = 86, y = 44, x0 = 18, x1 = W - 18;
+  const at = (p) => x0 + (x1 - x0) * p;
+  const dot = (p, c, r) => `<circle cx="${at(p)}" cy="${y}" r="${r || 6}" fill="${c}"/>`;
+  const star = (p) => `<circle cx="${at(p)}" cy="${y}" r="10" fill="none" stroke="var(--violet)" stroke-width="2.5"/>${dot(p, 'var(--violet)', 5)}`;
+  let art = '';
+  if (mode === 'habit') {
+    art = [0.08, 0.22, 0.36, 0.5, 0.64, 0.78, 0.92].map((p) => dot(p, 'var(--mint)', 4.5)).join('');
+  } else if (mode === 'now') {
+    art = star(0.5) + dot(0.2, 'var(--track2)', 4) + dot(0.8, 'var(--track2)', 4);
+  } else if (mode === 'past') {
+    art = star(0.22) + dot(0.5, 'var(--track2)', 4) + dot(0.8, 'var(--track2)', 4);
+  } else if (mode === 'pastbar') {
+    art = `<rect x="${at(0.1)}" y="${y - 4}" width="${at(0.4) - at(0.1)}" height="8" rx="4" fill="var(--tint-violet)"/>` + star(0.32) + dot(0.62, 'var(--track2)', 4);
+  } else if (mode === 'result') {
+    art = star(0.16) + `<path d="M${at(0.2)} ${y} L${at(0.46)} ${y}" stroke="var(--mint)" stroke-width="2" stroke-dasharray="4 4"/><path d="M${at(0.44)} ${y - 5} l7 5 -7 5z" fill="var(--mint)"/>` + dot(0.5, 'var(--mint)', 5.5) + dot(0.82, 'var(--track2)', 4);
+  } else if (mode === 'future') {
+    art = star(0.82) + dot(0.2, 'var(--track2)', 4) + dot(0.5, 'var(--track2)', 4);
+  } else if (mode === 'plan') {
+    art = `<path d="M${at(0.5)} ${y - 12} L${at(0.84)} ${y - 12}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 4"/>` + star(0.84) + dot(0.5, 'var(--amber)', 5.5);
+  }
+  const lbl = (p, t) => `<text x="${at(p)}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted)" font-family="Tajawal,system-ui,sans-serif">${t}</text>`;
+  return `<div class="gviz" dir="ltr"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img">
+    <line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="var(--track2)" stroke-width="2" stroke-linecap="round"/>
+    ${art}
+    ${lbl(0.08, 'الماضي')}${lbl(0.5, 'دلوقتي')}${lbl(0.92, 'المستقبل')}
+  </svg></div>`;
+}
+
 function gGuide(id) { return GUIDE[id] || null; }
 
 function gGuideTable(t) {
@@ -2921,9 +2974,9 @@ function gGuideTable(t) {
   </tbody></table>`;
 }
 
-function gGuideCheck(c, i, id) {
+function gGuideCheck(c, i, gate) {
   if (!c) return '';
-  return `<div class="gchk" data-mcard="${i}" data-mwhy="${c.why.replace(/"/g, '&quot;')}">
+  return `<div class="gchk" data-mcard="${i}" data-mgate="${gate ? 1 : 0}" data-mwhy="${c.why.replace(/"/g, '&quot;')}">
     <div class="gq">${c.q}</div>
     ${c.qen ? `<div class="gqen">${c.qen}</div>` : ''}
     <div class="gopts">${c.opts.map((o, j) => `<button class="gopt ltr" data-mcheck="${i}:${j}" data-mok="${j === c.a ? 1 : 0}">${o}</button>`).join('')}</div>
@@ -2934,6 +2987,7 @@ function gGuideCheck(c, i, id) {
 function gGuidePart(p, i) {
   return `<div class="gcard gpart">
     <div class="gph"><span class="gnum">${fmt(i + 1)}</span><b>${p.h}</b></div>
+    ${p.visual || ''}
     ${(p.body || []).map((l) => `<p class="gp">${l}</p>`).join('')}
     ${gGuideTable(p.table)}
     ${(p.ex || []).map((x) => `<div class="gex">
@@ -2941,62 +2995,1432 @@ function gGuidePart(p, i) {
       <div class="a">${x.ar}</div>
       ${x.why ? `<span class="w">${x.why}</span>` : ''}
     </div>`).join('')}
-    ${gGuideCheck(p.check, i, '')}
+    ${gGuideCheck(p.check, i, 1)}
+  </div>`;
+}
+
+function gGuidePages(G) {
+  const pages = [{ t: 'intro' }];
+  G.parts.forEach((p) => pages.push({ t: 'part', p: p }));
+  pages.push({ t: 'end' });
+  return pages;
+}
+
+function gGuideStepHead(k, id, i, total) {
+  return `<div class="gstepbar">
+    <button class="backbtn" data-gstep="prev" ${i === 0 ? 'disabled' : ''}>${ico('chev', 15)}</button>
+    <div class="gsteps"><i style="width:${Math.round(((i + 1) / total) * 100)}%"></i></div>
+    <span class="kbd" style="min-width:44px;text-align:left">${fmt(i + 1)} / ${fmt(total)}</span>
   </div>`;
 }
 
 function screenGuideLesson(k, id, info) {
   const G = gGuide(id);
-  const m = SKMETA[k] || { name: 'الدرس' };
+  if (!GSTEP || GSTEP.k !== k || GSTEP.id !== id) GSTEP = { k: k, id: id, i: 0 };
+  const pages = gGuidePages(G);
+  const i = Math.max(0, Math.min(GSTEP.i, pages.length - 1));
+  const pg = pages[i];
+  const last = i === pages.length - 1;
+  let body = '';
+
+  if (pg.t === 'intro') {
+    body = `<div class="gcard ggoal">
+        <div class="gt">${ico('target', 13)} هدف الدرس</div>
+        <div class="gv">${G.goal}</div>
+      </div>
+      ${G.diag ? `<div class="gcard" style="padding:14px">
+        <div class="gt" style="color:var(--on-amber)">${ico('bolt', 13)} جرّب الأول</div>
+        ${gGuideCheck(G.diag, -1, 0)}
+        <p class="kbd" style="margin-top:9px">مش مهم تجاوب صح هنا، ده بس عشان تعرف إنت واقف فين.</p>
+      </div>` : ''}`;
+  } else if (pg.t === 'part') {
+    body = gGuidePart(pg.p, G.parts.indexOf(pg.p));
+  } else {
+    body = `
+      ${G.errors ? `<div class="gcard">
+        <div class="gph"><span class="gnum" style="background:var(--tint-rose);color:var(--on-rose)">!</span><b>أخطاء شائعة</b></div>
+        <p class="gp">دي الأخطاء اللي المصريين بيعملوها فعلًا في النقطة دي.</p>
+        ${G.errors.map((e) => `<div class="gerrow">
+          <div class="ebad"><span>✗</span><s class="en">${e.bad}</s></div>
+          <div class="egood"><span>✓</span><b class="en">${e.good}</b></div>
+          <div class="kbd" style="margin-top:5px">${e.why}</div>
+        </div>`).join('')}
+      </div>` : ''}
+      ${G.contrast ? `<div class="gcard">
+        <div class="gph"><span class="gnum" style="background:var(--tint-amber);color:var(--on-amber)">↔</span><b>${G.contrast.title}</b></div>
+        <p class="gp">${G.contrast.text}</p>
+        ${G.contrast.ex.map((x) => `<div class="gex">
+          <div class="e"><span>${x.en}</span><button class="spk" data-say="${x.en.replace(/"/g, '&quot;')}" style="width:30px;height:30px">${ico('vol', 14)}</button></div>
+          <div class="a">${x.ar}</div>
+        </div>`).join('')}
+      </div>` : ''}
+      ${G.note ? `<div class="gcard gnote">
+        <div class="gt">${ico('vol', 13)} ملاحظة نطق</div>
+        <div class="gp" style="margin-top:6px">${G.note}</div>
+      </div>` : ''}
+      <div class="gcard" style="text-align:center">
+        <b style="font-size:14px">خلصت شرح الدرس</b>
+        <p class="gp" style="margin-top:6px">دلوقتي جرّب نفسك. الأسئلة بتتغير كل محاولة.</p>
+        <button class="btn primary full" style="margin-top:12px;padding:16px" data-testme="${k}:${id}">${ico('bolt', 17)} اختبرني على الدرس ده</button>
+      </div>`;
+  }
+
   return `<div class="screen">
-    <div class="between" style="margin-bottom:8px">
-      <button class="backbtn" data-sklesson="${k}:${id}">${ico('chev', 15)} رجوع للدرس</button>
-      <span class="kbd">شرح الدرس</span>
+    ${gGuideStepHead(k, id, i, pages.length)}
+    <div class="between" style="margin-bottom:6px">
+      <button class="backbtn" data-sklesson="${k}:${id}">${ico('chev', 15)} الدرس</button>
+      <span class="kbd">${pg.t === 'intro' ? 'الهدف' : pg.t === 'end' ? 'الخلاصة' : 'شرح'}</span>
     </div>
-    <p class="h1">${info.title}</p>
+    <p class="h1" style="font-size:21px">${info.title}</p>
     <div class="kbd" style="margin-top:4px">${info.tag}</div>
-
-    <div class="gcard ggoal">
-      <div class="gt">${ico('target', 13)} هدف الدرس</div>
-      <div class="gv">${G.goal}</div>
+    <div class="gpage">
+      ${body}
     </div>
-
-    ${G.diag ? `<div class="gcard" style="padding:14px">
-      <div class="gt" style="color:var(--on-amber);display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800">${ico('bolt', 13)} تشخيص سريع</div>
-      ${gGuideCheck(G.diag, -1, id)}
-    </div>` : ''}
-
-    <div class="gsec"><b>الشرح</b><i></i></div>
-    ${G.parts.map((p, i) => gGuidePart(p, i)).join('')}
-
-    ${G.errors ? `<div class="gcard">
-      <div class="gph"><span class="gnum" style="background:var(--tint-rose);color:var(--on-rose)">!</span><b>أخطاء شائعة</b></div>
-      <p class="gp">دي الأخطاء اللي المصريين بيعملوها فعلًا في النقطة دي.</p>
-      ${G.errors.map((e) => `<div class="gerrow">
-        <div class="ebad"><span>✗</span><s class="en">${e.bad}</s></div>
-        <div class="egood"><span>✓</span><b class="en">${e.good}</b></div>
-        <div class="kbd" style="margin-top:5px">${e.why}</div>
-      </div>`).join('')}
-    </div>` : ''}
-
-    ${G.contrast ? `<div class="gcard">
-      <div class="gph"><span class="gnum" style="background:var(--tint-amber);color:var(--on-amber)">↔</span><b>${G.contrast.title}</b></div>
-      <p class="gp">${G.contrast.text}</p>
-      ${G.contrast.ex.map((x) => `<div class="gex">
-        <div class="e"><span>${x.en}</span><button class="spk" data-say="${x.en.replace(/"/g, '&quot;')}" style="width:30px;height:30px">${ico('vol', 14)}</button></div>
-        <div class="a">${x.ar}</div>
-      </div>`).join('')}
-    </div>` : ''}
-
-    ${G.note ? `<div class="gcard gnote">
-      <div class="gt">${ico('vol', 13)} ملاحظة نطق</div>
-      <div class="gp" style="margin-top:6px">${G.note}</div>
-    </div>` : ''}
-
-    <button class="btn primary full" style="margin-top:14px;padding:17px" data-testme="${k}:${id}">${ico('bolt', 17)} اختبرني على الدرس ده</button>
-    <p class="kbd" style="text-align:center;margin-top:10px">الأسئلة بتتغير كل محاولة</p>
+    <div class="gnav">
+      ${last ? '' : `<button class="btn primary full${pg.t === 'part' && pg.p.check ? ' dim' : ''}" id="gNext" style="padding:16px" data-gstep="next" ${pg.t === 'part' && pg.p.check ? 'disabled' : ''}>كمّل</button>`}
+      ${last ? '' : `<p class="kbd" style="text-align:center;margin-top:8px">الخطوة ${fmt(i + 1)} من ${fmt(pages.length)}</p>`}
+    </div>
   </div>`;
 }
+/* ================= شرح الدروس: دفعة 2 (الماضي والمستقبل والمقارنة) ================= */
+Object.assign(GUIDE, {
+  'past-simple': {
+    goal: 'في آخر الدرس ده هتقدر تحكي حاجة حصلت وخلصت في وقت معروف في الماضي، وتنفيها وتسأل عنها.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'I ___ my uncle yesterday.',
+      opts: ['visit', 'visited'],
+      a: 1,
+      why: 'كلمة yesterday معناها إن الحاجة خلصت، فبنستخدم الماضي.',
+    },
+    parts: [
+      {
+        h: 'إمتى بنستخدمه؟',
+        body: ['لحاجة حصلت في وقت معروف وانتهت، زي yesterday أو last week أو in 2019.'],
+        ex: [
+          { en: 'I visited my uncle yesterday.', ar: 'زرت عمي أمس.', why: 'وقت معروف وانتهى' },
+          { en: 'She worked in a bank for two years.', ar: 'اشتغلت في بنك سنتين.', why: 'فترة خلصت' },
+        ],
+        check: {
+          q: 'أنهي جملة عن حاجة حصلت وخلصت؟',
+          qen: 'Last year I ___ to Alexandria.',
+          opts: ['go', 'went'],
+          a: 1,
+          why: 'last year ماضي، فالفعل لازم ماضي: went.',
+        },
+      },
+      {
+        h: 'الشكل: الأفعال المنتظمة بنزود ed',
+        body: ['الفعل المنتظم بياخد ed في آخر، وده بيغطي أغلب الأفعال.'],
+        table: {
+          head: ['الفعل', 'الماضي', 'ملاحظة'],
+          rows: [
+            ['work', 'worked', 'بنزود ed'],
+            ['live', 'lived', 'بنشيل الـ e الأول'],
+            ['study', 'studied', 'y تتحول i'],
+            ['stop', 'stopped', 'بنضاعف الحرف الأخير'],
+          ],
+        },
+        ex: [
+          { en: 'He worked late last night.', ar: 'اشتغل متأخر أمس بالليل.' },
+          { en: 'They studied for the exam.', ar: 'درسوا للامتحان.', why: 'study → studied' },
+        ],
+        check: {
+          q: 'الفعل هو play. الماضي بيبقى إيه؟',
+          qen: 'We ___ football yesterday.',
+          opts: ['played', 'plaied'],
+          a: 0,
+          why: 'play نهايتها حرف متحرك + y، فبنزود ed بس.',
+        },
+      },
+      {
+        h: 'الأفعال الشاذة ليها شكل تاني',
+        body: ['مفيش قاعدة ثابتة، بتتحفظ بالسمع والاستخدام.'],
+        ex: [
+          { en: 'I went to the market.', ar: 'رحت السوق.', why: 'go → went' },
+          { en: 'She ate breakfast early.', ar: 'فطرت بدري.', why: 'eat → ate' },
+          { en: 'We saw a good film.', ar: 'شفنا فيلم حلو.', why: 'see → saw' },
+        ],
+        check: {
+          q: 'إيه ماضي الفعل take؟',
+          qen: 'He ___ the bus this morning.',
+          opts: ['taked', 'took'],
+          a: 1,
+          why: 'take فعل شاذ، ماضيه took.',
+        },
+      },
+      {
+        h: 'النفي والسؤال: did',
+        body: [
+          'النفي: didn\'t + الفعل الأصلي، والفعل مبياخدش ماضي تاني.',
+          'السؤال: Did + الفاعل + الفعل الأصلي.',
+        ],
+        ex: [
+          { en: "I didn't go to work.", ar: 'مرحتش الشغل.', why: 'didn\'t واخدة الماضي، فالفعل رجع أصلي' },
+          { en: 'Did you see him?', ar: 'شوفته؟' },
+        ],
+        check: {
+          q: 'اختار النفي الصح.',
+          qen: 'She ___ the film.',
+          opts: ["didn't watch", "didn't watched"],
+          a: 0,
+          why: 'بعد didn\'t الفعل أصلي دايمًا.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I didn\'t went.', good: "I didn't go.", why: 'didn\'t بتحمل الماضي، والفعل يرجع أصلي.' },
+      { bad: 'Did you saw him?', good: 'Did you see him?', why: 'بعد did الفعل أصلي.' },
+      { bad: 'She studyed hard.', good: 'She studied hard.', why: 'study نهايتها ساكن + y، فبنحولها studied.' },
+    ],
+    contrast: {
+      title: 'الماضي البسيط ولا المضارع التام؟',
+      text: 'الماضي البسيط لوقت معروف وانتهى. المضارع التام لحاجة حصلت والوقت مش مهم أو لسه لها أثر.',
+      ex: [
+        { en: 'I saw him yesterday.', ar: 'شوفته أمس، الوقت معروف.' },
+        { en: 'I have seen him before.', ar: 'شوفته قبل كده، مش مهم إمتى.' },
+      ],
+    },
+    note: 'نطق ed بيفرق: بعد الأصوات القوية بتتنطق /t/ زي worked، وبعد الأصوات الرخيمة /d/ زي played، وبعد t أو d بتبقى /ɪd/ زي wanted.',
+  },
+
+  'past-continuous': {
+    goal: 'في آخر الدرس ده هتقدر توصف حاجة كانت بتحصل في وقت معين في الماضي، وتقول حاجة حصلت وهي بتحصل.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'At 8 last night, I ___ TV.',
+      opts: ['watched', 'was watching'],
+      a: 1,
+      why: 'At 8 last night لحظة معينة، وده شغل الماضي المستمر.',
+    },
+    parts: [
+      {
+        h: 'إمتى بنستخدمه؟',
+        body: ['لحاجة كانت شغالة في وقت معين في الماضي، زي الساعة ٨ أمس أو لما حد اتصل بيك.'],
+        ex: [
+          { en: 'I was reading at 9 pm.', ar: 'كنت بقرا الساعة ٩ بالليل.', why: 'لحظة محددة في الماضي' },
+          { en: 'They were playing when it rained.', ar: 'كانوا بيلعبوا لما اشتغلت المطرة.', why: 'حاجة كانت شغالة وحاجة قطعتها' },
+        ],
+        check: {
+          q: 'أنهي شكل صح؟',
+          qen: 'She ___ dinner when I arrived.',
+          opts: ['cooked', 'was cooking'],
+          a: 1,
+          why: 'الأكل كان شغال لما وصلت، فالمستمر.',
+        },
+      },
+      {
+        h: 'الشكل: was / were + الفعل + ing',
+        table: {
+          head: ['الفاعل', 'be', 'مثال'],
+          rows: [
+            ['I / he / she / it', 'was', 'I was working.'],
+            ['you / we / they', 'were', 'They were working.'],
+          ],
+        },
+        ex: [
+          { en: 'He was sleeping at 11.', ar: 'كان نايم الساعة ١١.' },
+          { en: 'We were waiting outside.', ar: 'كنا مستنيين برة.' },
+        ],
+        check: {
+          q: 'اختار be الصح.',
+          qen: 'They ___ studying all evening.',
+          opts: ['was', 'were'],
+          a: 1,
+          why: 'they بياخدوا were.',
+        },
+      },
+      {
+        h: 'النفي والسؤال',
+        body: ['النفي: was / were + not. السؤال: was / were قبل الفاعل.'],
+        ex: [
+          { en: "I wasn't listening.", ar: 'مكنتش بسمع.' },
+          { en: 'Were you sleeping?', ar: 'كنت نايم؟' },
+        ],
+        check: {
+          q: 'اختار السؤال الصح.',
+          qen: '___ she working yesterday?',
+          opts: ['Was', 'Did'],
+          a: 0,
+          why: 'المستمر بيسأل بـ was / were.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I was work at 8.', good: 'I was working at 8.', why: 'بعد was لازم الفعل + ing.' },
+      { bad: 'They was playing.', good: 'They were playing.', why: 'they بياخدوا were.' },
+      { bad: 'I was knowing him.', good: 'I knew him.', why: 'أفعال زي know مش بتستخدم مع المستمر.' },
+    ],
+    contrast: {
+      title: 'الماضي البسيط ولا الماضي المستمر؟',
+      text: 'المستمر للحاجة اللي كانت شغالة، والبسيط للحاجة اللي قطعتها أو حصلت في وسطها.',
+      ex: [
+        { en: 'I was cooking when he called.', ar: 'كنت بطخي لما اتصل، الطبخ كان شغال والاتصال قطعه.' },
+        { en: 'I cooked, then he called.', ar: 'طبخت وبعدها اتصل.' },
+      ],
+    },
+  },
+
+  'present-perfect': {
+    goal: 'في آخر الدرس ده هتقدر تحكي عن خبرة في حياتك أو حاجة حصلت ولسه لها أثر، من غير ما تحدد الوقت.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'I ___ finished my work.',
+      opts: ['have', 'has'],
+      a: 0,
+      why: 'مع I بنستخدم have.',
+    },
+    parts: [
+      {
+        h: 'إمتى بنستخدمه؟',
+        body: [
+          'لحاجة حصلت ومش مهم إمتى بالظبط، المهم نتيجتها دلوقتي.',
+          'وللخبرة في الحياة: حاجة عملتها قبل كده ولا لأ.',
+        ],
+        ex: [
+          { en: 'I have finished my work.', ar: 'خلصت شغلي.', why: 'النتيجة واضحة دلوقتي' },
+          { en: 'She has visited Paris twice.', ar: 'زارت باريس مرتين.', why: 'خبرة في الحياة' },
+        ],
+        check: {
+          q: 'أنهي جملة عن خبرة في الحياة؟',
+          qen: 'I ___ never eaten sushi.',
+          opts: ['have', 'did'],
+          a: 0,
+          why: 'never مع المضارع التام: have never eaten.',
+        },
+      },
+      {
+        h: 'الشكل: have / has + التصريف التالت',
+        table: {
+          head: ['الفاعل', 'have / has', 'مثال'],
+          rows: [
+            ['I / you / we / they', 'have', 'I have eaten.'],
+            ['he / she / it', 'has', 'She has eaten.'],
+          ],
+        },
+        ex: [
+          { en: 'They have arrived.', ar: 'وصلوا.' },
+          { en: 'He has gone home.', ar: 'راح البيت.', why: 'he خدت has' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'She ___ finished the report.',
+          opts: ['have', 'has'],
+          a: 1,
+          why: 'she بتاخد has.',
+        },
+      },
+      {
+        h: 'الكلمات اللي بتيجي معاه',
+        body: ['just = لسه، already = خلاص، yet = لسه في النفي والسؤال، ever / never = في حياتك.'],
+        ex: [
+          { en: 'I have just arrived.', ar: 'لسه واصل.' },
+          { en: "She hasn't called yet.", ar: 'لسه ما اتصلتش.' },
+        ],
+        check: {
+          q: 'اختار الكلمة الصح.',
+          qen: 'Have you ___ been to London?',
+          opts: ['ever', 'yet'],
+          a: 0,
+          why: 'السؤال عن خبرة في الحياة بنستخدم ever.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I have saw it.', good: 'I have seen it.', why: 'بعد have بنستخدم التصريف التالت seen.' },
+      { bad: 'She have finished.', good: 'She has finished.', why: 'she بتاخد has.' },
+      { bad: 'I have finished yesterday.', good: 'I finished yesterday.', why: 'لو ذكرت وقت معروف، استخدم الماضي البسيط.' },
+    ],
+    contrast: {
+      title: 'التام ولا الماضي البسيط؟',
+      text: 'لو قلت الوقت (yesterday, last week, in 2020) يبقى ماضي بسيط. لو الوقت مش مهم أو لسه مستمر، يبقى تام.',
+      ex: [
+        { en: 'I have lived here for five years.', ar: 'عايش هنا من خمس سنين، ولسه.' },
+        { en: 'I lived there in 2019.', ar: 'عشت هناك سنة ٢٠١٩، وخلص.' },
+      ],
+    },
+  },
+
+  'past-perfect': {
+    goal: 'في آخر الدرس ده هتقدر تحكي عن حاجتين في الماضي وتوضح أنهي واحدة حصلت الأول.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'When I arrived, the film ___ .',
+      opts: ['started', 'had started'],
+      a: 1,
+      why: 'الفيلم بدأ قبل ما توصل، فالحاجة الأقدم بنقولها had + التصريف التالت.',
+    },
+    parts: [
+      {
+        h: 'إمتى بنستخدمه؟',
+        body: ['لما فيه حاجتين في الماضي، واللي حصلت الأول بنقولها بالماضي التام.'],
+        ex: [
+          { en: 'I had eaten before he came.', ar: 'كنت أكلت قبل ما يجي.', why: 'الأكل حصل الأول' },
+          { en: 'She had left when I called.', ar: 'كانت مشيت لما اتصلت.', why: 'المشي حصل الأول' },
+        ],
+        check: {
+          q: 'أنهي حاجة حصلت الأول؟',
+          qen: 'The train had left when we reached the station.',
+          opts: ['القطار مشي', 'إحنا وصلنا'],
+          a: 0,
+          why: 'had left معناها إن المشي حصل قبل الوصول.',
+        },
+      },
+      {
+        h: 'الشكل: had + التصريف التالت',
+        body: ['had مش بتتغير مع أي فاعل، I had، she had، they had، كلهم زي بعض.'],
+        ex: [
+          { en: 'They had finished before 6.', ar: 'كانوا خلصوا قبل ٦.' },
+          { en: 'He had never seen the sea.', ar: 'مكانش شاف البحر قبل كده.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'She ___ the letter before I asked.',
+          opts: ['had written', 'has written'],
+          a: 0,
+          why: 'الحاجة الأقدم في الماضي بنقولها had + التصريف التالت.',
+        },
+      },
+      {
+        h: 'الكلمات اللي بتوضح الترتيب',
+        body: ['before = قبل، after = بعد، by the time = لما جاء الوقت، already = خلاص.'],
+        ex: [
+          { en: 'After he had eaten, he went out.', ar: 'بعد ما أكل، خرج.' },
+          { en: 'By the time we arrived, they had left.', ar: 'لما وصلنا كانوا مشيوا.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'By the time she called, I ___ .',
+          opts: ['had gone out', 'go out'],
+          a: 0,
+          why: 'By the time + ماضي، الحدث الأقدم had + التصريف التالت.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I had ate before he came.', good: 'I had eaten before he came.', why: 'بعد had التصريف التالت.' },
+      { bad: 'She had went home.', good: 'She had gone home.', why: 'go → went → gone، ومع had بنستخدم gone.' },
+      { bad: 'When I arrived, he already left.', good: 'When I arrived, he had already left.', why: 'الحاجة الأقدم لازم had.' },
+    ],
+    note: 'مش لازم تستخدمه لو الترتيب واضح من before و after، بس استخدامه بيخلي الكلام أدق.',
+  },
+
+  'future-will': {
+    goal: 'في آخر الدرس ده هتقدر تقرر حاجة في اللحظة، وتوعد بوعد، وتتوقع حاجة في المستقبل.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'The phone is ringing. I ___ answer it.',
+      opts: ['am answering', 'will answer'],
+      a: 1,
+      why: 'قرار في اللحظة، فبنستخدم will.',
+    },
+    parts: [
+      {
+        h: 'إمتى بنستخدمه؟',
+        body: ['لقرار بتاخده في اللحظة، أو وعد، أو توقع مبني على رأيك.'],
+        ex: [
+          { en: 'I will help you.', ar: 'هساعدك.', why: 'وعد' },
+          { en: 'I think it will rain.', ar: 'أعتقد هتمطر.', why: 'توقع' },
+        ],
+        check: {
+          q: 'أنهي جملة وعد؟',
+          qen: 'Don\'t worry, I ___ call you tonight.',
+          opts: ['will', 'am'],
+          a: 0,
+          why: 'الوعد بـ will.',
+        },
+      },
+      {
+        h: 'الشكل: will + الفعل الأصلي',
+        body: ['will مش بتتغير مع أي فاعل، والفعل بعدها بيفضل أصلي من غير to ومن غير s.'],
+        ex: [
+          { en: 'She will come tomorrow.', ar: 'هتيجي بكرة.' },
+          { en: 'They will finish soon.', ar: 'هيخلصوا قريب.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'He will ___ us later.',
+          opts: ['calls', 'call'],
+          a: 1,
+          why: 'بعد will الفعل أصلي.',
+        },
+      },
+      {
+        h: 'النفي: won\'t',
+        body: ['will not = won\'t، وبتستخدم في النفي والرفض.'],
+        ex: [
+          { en: "He won't come.", ar: 'هو مش جاي.' },
+          { en: "I won't forget.", ar: 'مش هنسى.' },
+        ],
+        check: {
+          q: 'اختار النفي الصح.',
+          qen: 'She ___ be late.',
+          opts: ["won't", "don't"],
+          a: 0,
+          why: 'نفي المستقبل بـ won\'t.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I will to go.', good: 'I will go.', why: 'بعد will مفيش to.' },
+      { bad: 'She will comes.', good: 'She will come.', why: 'بعد will الفعل أصلي، مفيش s.' },
+      { bad: 'I will call you when I will arrive.', good: 'I will call you when I arrive.', why: 'بعد when بنستخدم المضارع مش will.' },
+    ],
+    contrast: {
+      title: 'will ولا going to؟',
+      text: 'will لقرار لحظي أو وعد أو توقع. going to لخطة اتفقت عليها قبل الكلام، أو حاجة واضحة من الدليل.',
+      ex: [
+        { en: "I'll get the phone.", ar: 'قرار في اللحظة.' },
+        { en: "I'm going to study tonight.", ar: 'خطة قررتها قبل كده.' },
+      ],
+    },
+  },
+
+  'future-going-to': {
+    goal: 'في آخر الدرس ده هتقدر تحكي عن خطة عملتها قبل الكلام، أو حاجة واضحة إنها هتحصل.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'Look at those clouds! It ___ rain.',
+      opts: ['will', 'is going to'],
+      a: 1,
+      why: 'الدليل واضح قدامنا، فبنستخدم going to.',
+    },
+    parts: [
+      {
+        h: 'إمتى بنستخدمه؟',
+        body: ['لخطة أو نية قررتها قبل ما تتكلم، أو لحاجة الدليل بيقول إنها هتحصل.'],
+        ex: [
+          { en: 'I am going to study tonight.', ar: 'هدرس النهاردة بالليل.', why: 'خطة متفق عليها' },
+          { en: "She's going to have a baby.", ar: 'هي هتخلف.', why: 'واضح من الوضع' },
+        ],
+        check: {
+          q: 'أنهي جملة خطة؟',
+          qen: 'We ___ travel next week. We booked the tickets.',
+          opts: ['are going to', 'will'],
+          a: 0,
+          why: 'حجز التذاكر معناه خطة موجودة، فـ going to.',
+        },
+      },
+      {
+        h: 'الشكل: am / is / are + going to + الفعل',
+        table: {
+          head: ['الفاعل', 'be', 'مثال'],
+          rows: [
+            ['I', 'am', "I'm going to start."],
+            ['he / she / it', 'is', "She's going to start."],
+            ['you / we / they', 'are', "They're going to start."],
+          ],
+        },
+        ex: [
+          { en: "I'm going to buy a new phone.", ar: 'هشتري تليفون جديد.' },
+          { en: 'They are going to move.', ar: 'هينقلوا.' },
+        ],
+        check: {
+          q: 'اختار be الصح.',
+          qen: 'He ___ going to visit us.',
+          opts: ['is', 'are'],
+          a: 0,
+          why: 'he بياخد is.',
+        },
+      },
+      {
+        h: 'النفي والسؤال',
+        body: ['النفي: be + not + going to. السؤال: be قبل الفاعل.'],
+        ex: [
+          { en: "I'm not going to buy it.", ar: 'مش هشتريه.' },
+          { en: 'Are you going to come?', ar: 'هتيجي؟' },
+        ],
+        check: {
+          q: 'اختار السؤال الصح.',
+          qen: '___ she going to travel?',
+          opts: ['Is', 'Does'],
+          a: 0,
+          why: 'going to بيسأل بـ be.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I going to study.', good: "I'm going to study.", why: 'لازم be قبل going to.' },
+      { bad: 'She is going to studies.', good: 'She is going to study.', why: 'بعد going to الفعل أصلي.' },
+      { bad: 'I am going to home.', good: "I'm going home.", why: 'home مش بتاخد to.' },
+    ],
+  },
+
+  'comparatives': {
+    goal: 'في آخر الدرس ده هتقدر تقارن بين حاجتين أو شخصين وتقول مين أكبر أو أحسن.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'My car is ___ than yours.',
+      opts: ['fast', 'faster'],
+      a: 1,
+      why: 'المقارنة بين حاجتين: صفة + er + than.',
+    },
+    parts: [
+      {
+        h: 'الصفة القصيرة: + er + than',
+        body: ['الصفة اللي من مقطع واحد بتاخد er وبعدها than.'],
+        ex: [
+          { en: 'Ali is taller than Omar.', ar: 'علي أطول من عمر.' },
+          { en: 'This bag is cheaper.', ar: 'الشنطة دي أرخص.', why: 'cheap → cheaper' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'My phone is ___ than yours.',
+          opts: ['newer', 'more new'],
+          a: 0,
+          why: 'new صفة قصيرة، فبتاخد er.',
+        },
+      },
+      {
+        h: 'الصفة الطويلة: more + الصفة',
+        body: ['الصفة اللي من مقطعين أو أكتر بتاخد more قبلها، ومبتاخدش er.'],
+        ex: [
+          { en: 'This book is more interesting.', ar: 'الكتاب ده أكتر تشويقًا.' },
+          { en: 'She is more careful than him.', ar: 'هي أكتر حرصًا منه.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'English is ___ than maths for me.',
+          opts: ['easier', 'more easy'],
+          a: 0,
+          why: 'easy صفة قصيرة، بنحول y لـ i ونزود er.',
+        },
+      },
+      {
+        h: 'شواذ ومضاعفة',
+        body: ['good → better، bad → worse، far → farther. والصفة اللي نهايتها ساكن + متحرك + ساكن بنضاعف الحرف.'],
+        table: {
+          head: ['الصفة', 'المقارنة'],
+          rows: [
+            ['good', 'better'],
+            ['bad', 'worse'],
+            ['big', 'bigger'],
+            ['hot', 'hotter'],
+          ],
+        },
+        check: {
+          q: 'اختار الصح.',
+          qen: 'This restaurant is ___ than the other one.',
+          opts: ['better', 'gooder'],
+          a: 0,
+          why: 'good شاذة، مقارنتها better.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'She is more taller.', good: 'She is taller.', why: 'مينفعش er و more مع بعض.' },
+      { bad: 'He is taller that me.', good: 'He is taller than me.', why: 'المقارنة بـ than مش that.' },
+      { bad: 'This is gooder.', good: 'This is better.', why: 'good شاذة.' },
+    ],
+  },
+
+  'superlatives': {
+    goal: 'في آخر الدرس ده هتقدر تقول إن حاجة هي الأكبر أو الأحسن بين مجموعة.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'She is ___ student in the class.',
+      opts: ['the best', 'better'],
+      a: 0,
+      why: 'التفضيل بين مجموعة بنستخدم the + أفضل شكل.',
+    },
+    parts: [
+      {
+        h: 'الصفة القصيرة: the + est',
+        body: ['للمقارنة بين أكتر من حاجتين، بنحط the قبل الصفة ونزود est.'],
+        ex: [
+          { en: 'He is the tallest in the team.', ar: 'هو أطول واحد في الفريق.' },
+          { en: 'This is the cheapest shop.', ar: 'ده أرخص محل.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'It is ___ day of the year.',
+          opts: ['the hottest', 'hotter'],
+          a: 0,
+          why: 'التفضيل: the + hottest.',
+        },
+      },
+      {
+        h: 'الصفة الطويلة: the most',
+        body: ['الصفة الطويلة بتاخد the most قبلها.'],
+        ex: [
+          { en: 'This is the most interesting book.', ar: 'ده أكتر كتاب مشوّق.' },
+          { en: 'She is the most careful driver.', ar: 'هي أكتر سواقة حريصة.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'It is ___ film I have seen.',
+          opts: ['the most beautiful', 'the beautifulest'],
+          a: 0,
+          why: 'beautiful صفة طويلة، فبتاخد the most.',
+        },
+      },
+      {
+        h: 'الشواذ',
+        body: ['good → the best، bad → the worst، far → the farthest.'],
+        ex: [
+          { en: 'This is the best day.', ar: 'ده أحسن يوم.' },
+          { en: 'That was the worst film.', ar: 'ده كان أسوأ فيلم.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'He is ___ player in the team.',
+          opts: ['the best', 'the goodest'],
+          a: 0,
+          why: 'good شاذة، تفضيلها the best.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'She is tallest.', good: 'She is the tallest.', why: 'التفضيل لازم the قبله.' },
+      { bad: 'This is the most easiest.', good: 'This is the easiest.', why: 'مينفعش est و most مع بعض.' },
+      { bad: 'He is the better in class.', good: 'He is the best in class.', why: 'بين مجموعة بنستخدم best مش better.' },
+    ],
+    contrast: {
+      title: 'المقارنة ولا التفضيل؟',
+      text: 'المقارنة بين اتنين: er / more + than. التفضيل بين مجموعة: the + est / the most.',
+      ex: [
+        { en: 'Ali is taller than Omar.', ar: 'بين اتنين.' },
+        { en: 'Ali is the tallest in class.', ar: 'بين الفصل كله.' },
+      ],
+    },
+  },
+
+  'modals': {
+    goal: 'في آخر الدرس ده هتقدر تقول إنك تقدر تعمل حاجة، أو إنها لازم، أو تنصح حد.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'You ___ wear a seat belt. It is the law.',
+      opts: ['must', 'can'],
+      a: 0,
+      why: 'لازم قانونًا = must.',
+    },
+    parts: [
+      {
+        h: 'can: تقدر',
+        body: ['للقدرة أو الطلب المؤدب. النفي can\'t = مش قادر.'],
+        ex: [
+          { en: 'I can swim.', ar: 'أعرف أعوم.' },
+          { en: 'Can you help me?', ar: 'تقدر تساعدني؟' },
+        ],
+        check: {
+          q: 'أنهي جملة قدرة؟',
+          qen: 'She ___ speak three languages.',
+          opts: ['can', 'must'],
+          a: 0,
+          why: 'القدرة بـ can.',
+        },
+      },
+      {
+        h: 'must: لازم',
+        body: ['للقاعدة أو الحاجة الضرورية. النفي mustn\'t = ممنوع، مش لازم.'],
+        ex: [
+          { en: 'You must wear a seat belt.', ar: 'لازم تلبس حزام الأمان.' },
+          { en: "You mustn't smoke here.", ar: 'ممنوع تدخن هنا.' },
+        ],
+        check: {
+          q: 'أنهي واحدة ممنوع؟',
+          qen: 'You ___ park here.',
+          opts: ["mustn't", "don't have to"],
+          a: 0,
+          why: 'mustn\'t = ممنوع. don\'t have to = مش لازم، وده مختلف.',
+        },
+      },
+      {
+        h: 'should: نصيحة',
+        body: ['لما تنصح حد بحاجة الأحسن يعملها.'],
+        ex: [
+          { en: 'You should rest.', ar: 'الأحسن ترتاح.' },
+          { en: 'You shouldn\'t eat late.', ar: 'الأحسن ماتكلش متأخر.' },
+        ],
+        check: {
+          q: 'اختار النصيحة.',
+          qen: 'You look tired. You ___ sleep early.',
+          opts: ['should', 'can'],
+          a: 0,
+          why: 'النصيحة بـ should.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I can to swim.', good: 'I can swim.', why: 'بعد الأفعال المساعدة مفيش to.' },
+      { bad: 'She musts go.', good: 'She must go.', why: 'must مش بتاخد s.' },
+      { bad: 'You should to rest.', good: 'You should rest.', why: 'بعد should الفعل أصلي.' },
+    ],
+  },
+
+  'conditionals': {
+    goal: 'في آخر الدرس ده هتقدر تقول «لو حصل كذا، هيحصل كذا» في الحاضر والماضي.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'If it rains, I ___ at home.',
+      opts: ['will stay', 'stayed'],
+      a: 0,
+      why: 'الشرط الأول: if + مضارع، والنتيجة will + فعل.',
+    },
+    parts: [
+      {
+        h: 'النوع الأول: حقيقي وممكن',
+        body: ['لو الشرط ممكن يحصل، بنقول if + مضارع بسيط، والنتيجة will + فعل.'],
+        ex: [
+          { en: 'If it rains, I will stay home.', ar: 'لو مطرت، هقعد في البيت.' },
+          { en: 'If you study, you will pass.', ar: 'لو درست، هتنجح.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'If you are late, we ___ without you.',
+          opts: ['will start', 'started'],
+          a: 0,
+          why: 'النتيجة في النوع الأول will + فعل.',
+        },
+      },
+      {
+        h: 'النوع التاني: غير حقيقي في الحاضر',
+        body: ['لو بتتخيل حاجة مش واقعية دلوقتي، بنقول if + ماضي بسيط، والنتيجة would + فعل.'],
+        ex: [
+          { en: 'If I had money, I would buy a car.', ar: 'لو معايا فلوس، كنت اشتريت عربية.' },
+          { en: 'If I were you, I would apologise.', ar: 'لو مكانك، كنت اعتذرت.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'If I ___ rich, I would travel.',
+          opts: ['were', 'am'],
+          a: 0,
+          why: 'النوع التاني بياخد ماضي بعد if.',
+        },
+      },
+      {
+        h: 'النوع التالت: غير حقيقي في الماضي',
+        body: ['لو بتتكلم عن حاجة فاتت ومحصلتش، بنقول if + had + التصريف التالت، والنتيجة would have + التصريف التالت.'],
+        ex: [
+          { en: 'If I had studied, I would have passed.', ar: 'لو كنت درست، كنت نجحت.' },
+          { en: 'If she had known, she would have come.', ar: 'لو كانت عرفت، كانت جت.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'If they ___ earlier, they would have caught the train.',
+          opts: ['had left', 'left'],
+          a: 0,
+          why: 'النوع التالت: if + had + التصريف التالت.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'If it will rain, I will stay.', good: 'If it rains, I will stay.', why: 'بعد if مفيش will.' },
+      { bad: 'If I would have money, I would buy it.', good: 'If I had money, I would buy it.', why: 'بعد if بنستخدم الماضي البسيط.' },
+      { bad: 'If I had studied, I would passed.', good: 'If I had studied, I would have passed.', why: 'النتيجة في النوع التالت would have + التصريف التالت.' },
+    ],
+    note: 'لو الشرط جه في الأول، بنحط فاصلة بينه وبين النتيجة. لو النتيجة هي الأول، مفيش فاصلة.',
+  },
+});
+/* ================= شرح الدروس: دفعة 3 ================= */
+Object.assign(GUIDE, {
+  'passive': {
+    goal: 'في آخر الدرس ده هتقدر تتكلم عن حاجة اتعملت من غير ما تقول مين عملها.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'The window ___ yesterday.',
+      opts: ['broke', 'was broken'],
+      a: 1,
+      why: 'الشباك مش اللي كسر، هو اللي اتكسر، فالمبني للمجهول.',
+    },
+    parts: [
+      {
+        h: 'إمتى بنستخدمه؟',
+        body: ['لما الفاعل مش مهم أو مش معروف، أو لما تكون الحاجة نفسها أهم.'],
+        ex: [
+          { en: 'English is spoken here.', ar: 'الإنجليزي بيتكلم هنا.', why: 'مش مهم مين بيتكلم' },
+          { en: 'The house was built in 1990.', ar: 'البيت اتبنى سنة ١٩٩٠.' },
+        ],
+        check: {
+          q: 'أنهي جملة مجهول؟',
+          qen: 'My phone ___ last week.',
+          opts: ['stole', 'was stolen'],
+          a: 1,
+          why: 'التليفون هو اللي اتسرق، فالمجهول.',
+        },
+      },
+      {
+        h: 'الشكل: be + التصريف التالت',
+        body: ['بنختار be حسب الزمن، وبعدها التصريف التالت للفعل.'],
+        table: {
+          head: ['الزمن', 'الشكل', 'مثال'],
+          rows: [
+            ['مضارع', 'is / are + p.p', 'Rice is grown here.'],
+            ['ماضي', 'was / were + p.p', 'The car was repaired.'],
+            ['مستقبل', 'will be + p.p', 'It will be done.'],
+          ],
+        },
+        check: {
+          q: 'اختار الصح.',
+          qen: 'These cars ___ in Japan.',
+          opts: ['are made', 'make'],
+          a: 0,
+          why: 'جمع + مضارع مجهول = are + التصريف التالت.',
+        },
+      },
+      {
+        h: 'لو عايز تقول مين عملها: by',
+        body: ['بتضيف by + الفاعل في آخر الجملة لو محتاج توضح.'],
+        ex: [
+          { en: 'The book was written by Naguib Mahfouz.', ar: 'الكتاب اتكتب بواسطة نجيب محفوظ.' },
+          { en: 'The cake was made by my mother.', ar: 'الكيكة عملتها أمي.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'The song ___ by a famous singer.',
+          opts: ['was sung', 'sang'],
+          a: 0,
+          why: 'الأغنية اتغنت، فالمجهول was sung.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'The window was broke.', good: 'The window was broken.', why: 'بعد be التصريف التالت.' },
+      { bad: 'English is speak here.', good: 'English is spoken here.', why: 'لازم التصريف التالت spoken.' },
+      { bad: 'It was happened yesterday.', good: 'It happened yesterday.', why: 'happen مش بيتحول لمجهول.' },
+    ],
+  },
+
+  'reported-speech': {
+    goal: 'في آخر الدرس ده هتقدر تنقل كلام حد تاني من غير ما تستخدم علامات التنصيص.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'He said he ___ tired.',
+      opts: ['is', 'was'],
+      a: 1,
+      why: 'لما said في الماضي، الزمن بيرجع خطوة للورى.',
+    },
+    parts: [
+      {
+        h: 'الزمن بيرجع خطوة',
+        body: ['لو فعل النقل في الماضي (said / told)، الزمن الداخلي بيرجع.'],
+        table: {
+          head: ['الكلام الأصلي', 'في النقل'],
+          rows: [
+            ['am / is', 'was'],
+            ['will', 'would'],
+            ['can', 'could'],
+            ['past simple', 'past perfect'],
+          ],
+        },
+        ex: [
+          { en: '"I am tired." → He said he was tired.', ar: 'قال إنه كان تعبان.' },
+          { en: '"I will come." → She said she would come.', ar: 'قالت إنها هتيجي.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: '"I can swim." → He said he ___ swim.',
+          opts: ['can', 'could'],
+          a: 1,
+          why: 'can بترجع could في النقل.',
+        },
+      },
+      {
+        h: 'said ولا told؟',
+        body: ['said من غير مفعول، told لازم بعدها الشخص.'],
+        ex: [
+          { en: 'He said he was busy.', ar: 'قال إنه مشغول.' },
+          { en: 'He told me he was busy.', ar: 'قاللي إنه مشغول.', why: 'told + الشخص' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'She ___ me she was late.',
+          opts: ['said', 'told'],
+          a: 1,
+          why: 'في مفعول (me)، فبنستخدم told.',
+        },
+      },
+      {
+        h: 'الضمائر والأماكن بتتغير',
+        body: ['I بتتحول he / she، و my بتتحول his / her، و here بتتحول there، و today بتتحول that day.'],
+        ex: [
+          { en: '"I lost my keys." → He said he had lost his keys.', ar: 'قال إنه ضيّع مفاتيحه.' },
+          { en: '"I am here." → She said she was there.', ar: 'قالت إنها كانت هناك.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: '"I like your car." → He said he liked ___ car.',
+          opts: ['my', 'his'],
+          a: 0,
+          why: 'your بيتحول حسب اللي بيتكلم، وهنا هو بيقول للشخص إنه عاجبه عربيته.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'He said me he was tired.', good: 'He told me he was tired.', why: 'said مش بتاخد مفعول.' },
+      { bad: 'She said she is tired.', good: 'She said she was tired.', why: 'الزمن بيرجع خطوة.' },
+      { bad: 'He told that he was late.', good: 'He told me that he was late.', why: 'told لازم بعدها مفعول.' },
+    ],
+  },
+
+  'questions': {
+    goal: 'في آخر الدرس ده هتقدر تسأل سؤال صح في المضارع والماضي، وتفرّق بين سؤال yes/no وسؤال wh-.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: '___ you like coffee?',
+      opts: ['Do', 'Are'],
+      a: 0,
+      why: 'like فعل عادي، فالسؤال بـ Do.',
+    },
+    parts: [
+      {
+        h: 'أسئلة yes / no',
+        body: ['Do / Does في المضارع، و Did في الماضي، وبعدها الفاعل ثم الفعل الأصلي.'],
+        ex: [
+          { en: 'Do you work here?', ar: 'بتشتغل هنا؟' },
+          { en: 'Did she call you?', ar: 'اتصلت بيك؟', why: 'بعد did الفعل أصلي' },
+        ],
+        check: {
+          q: 'اختار بداية السؤال الصح.',
+          qen: '___ he live in Cairo?',
+          opts: ['Do', 'Does'],
+          a: 1,
+          why: 'he بياخد Does.',
+        },
+      },
+      {
+        h: 'أسئلة wh-',
+        body: ['كلمة السؤال الأول، وبعدها نفس ترتيب السؤال: what / where / when / why / who / how.'],
+        ex: [
+          { en: 'Where do you live?', ar: 'ساكن فين؟' },
+          { en: 'What did you eat?', ar: 'أكلت إيه؟' },
+        ],
+        check: {
+          q: 'اختار السؤال الصح.',
+          qen: '___ does she work?',
+          opts: ['Where', 'What'],
+          a: 0,
+          why: 'السؤال عن المكان، فبنستخدم Where.',
+        },
+      },
+      {
+        h: 'مع be والمساعدين بنقدّمهم',
+        body: ['لو الجملة فيها am / is / are أو can، بنقدّمهم قبل الفاعل من غير do.'],
+        ex: [
+          { en: 'Are you ready?', ar: 'جاهز؟' },
+          { en: 'Can she swim?', ar: 'تعرف تعوم؟' },
+        ],
+        check: {
+          q: 'اختار السؤال الصح.',
+          qen: '___ you tired?',
+          opts: ['Are', 'Do'],
+          a: 0,
+          why: 'tired صفة، فبنستخدم be.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'Does she works here?', good: 'Does she work here?', why: 'بعد does الفعل أصلي.' },
+      { bad: 'Where you live?', good: 'Where do you live?', why: 'السؤال محتاج do.' },
+      { bad: 'Are you have a car?', good: 'Do you have a car?', why: 'have فعل عادي، فالسؤال بـ do.' },
+    ],
+  },
+
+  'articles': {
+    goal: 'في آخر الدرس ده هتقدر تختار بين a و an و the صح، وتعرف إمتى تسيب المكان فاضي.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'I need ___ umbrella.',
+      opts: ['a', 'an'],
+      a: 1,
+      why: 'umbrella بتبدأ بصوت متحرك، فبنستخدم an.',
+    },
+    parts: [
+      {
+        h: 'a ولا an؟',
+        body: ['a قبل صوت ساكن، و an قبل صوت متحرك (a, e, i, o, u). المهم الصوت مش الحرف.'],
+        ex: [
+          { en: 'a book / a car', ar: 'كتاب / عربية' },
+          { en: 'an apple / an hour', ar: 'تفاحة / ساعة', why: 'hour الـ h صامتة، فالصوت متحرك' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'She is ___ engineer.',
+          opts: ['a', 'an'],
+          a: 1,
+          why: 'engineer بتبدأ بصوت متحرك.',
+        },
+      },
+      {
+        h: 'the: الحاجة المعروفة',
+        body: ['بنستخدم the لما الحاجة معروفة للسامع، أو وحيدة، أو ذكرناها قبل كده.'],
+        ex: [
+          { en: 'The sun is hot.', ar: 'الشمس حامية.', why: 'وحيدة' },
+          { en: 'I bought a book. The book is good.', ar: 'اشتريت كتاب. الكتاب حلو.', why: 'ذكرناه قبل كده' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'Please close ___ door.',
+          opts: ['a', 'the'],
+          a: 1,
+          why: 'الباب معروف بينا، فبنستخدم the.',
+        },
+      },
+      {
+        h: 'إمتى منستخدمش أداة؟',
+        body: ['مع الجمع العام، وغير المعدود العام، والأسماء اللي زي home و work.'],
+        ex: [
+          { en: 'I like books.', ar: 'بحب الكتب.', why: 'جمع عام' },
+          { en: 'I go home at 5.', ar: 'بروح البيت الساعة ٥.', why: 'home من غير أداة' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'I drink ___ water every day.',
+          opts: ['the', '(بدون أداة)'],
+          a: 1,
+          why: 'water غير معدود وعام، فمن غير أداة.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I need a umbrella.', good: 'I need an umbrella.', why: 'الصوت متحرك، فـ an.' },
+      { bad: 'She is engineer.', good: 'She is an engineer.', why: 'المهن المفردة بتاخد a / an.' },
+      { bad: 'I go to the home.', good: 'I go home.', why: 'home مش بتاخد the ولا to.' },
+    ],
+  },
+
+  'prepositions-time': {
+    goal: 'في آخر الدرس ده هتقدر تختار in / on / at صح مع الوقت والتواريخ.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'The class starts ___ 9 o\'clock.',
+      opts: ['at', 'in'],
+      a: 0,
+      why: 'الساعة بناخدها at.',
+    },
+    parts: [
+      {
+        h: 'at: الساعة واللحظة',
+        body: ['at + الساعة، و at night، و at the weekend (بريطاني).'],
+        ex: [
+          { en: 'at 7 o\'clock', ar: 'الساعة ٧' },
+          { en: 'at night', ar: 'بالليل' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'I wake up ___ 6 am.',
+          opts: ['at', 'on'],
+          a: 0,
+          why: 'الساعة بناخدها at.',
+        },
+      },
+      {
+        h: 'on: اليوم والتاريخ',
+        body: ['on + اليوم، والتاريخ، والمناسبة.'],
+        ex: [
+          { en: 'on Monday', ar: 'يوم الاتنين' },
+          { en: 'on 5 May', ar: 'في ٥ مايو' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'We meet ___ Friday.',
+          opts: ['on', 'in'],
+          a: 0,
+          why: 'الأيام بناخدها on.',
+        },
+      },
+      {
+        h: 'in: الشهر والسنة والفترة',
+        body: ['in + الشهر، السنة، الفصل، وفترات اليوم زي in the morning.'],
+        ex: [
+          { en: 'in July', ar: 'في يوليو' },
+          { en: 'in the morning', ar: 'في الصبح' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'My birthday is ___ August.',
+          opts: ['in', 'on'],
+          a: 0,
+          why: 'الشهور بناخدها in.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'in Monday', good: 'on Monday', why: 'الأيام on.' },
+      { bad: 'at July', good: 'in July', why: 'الشهور in.' },
+      { bad: 'on 7 o\'clock', good: 'at 7 o\'clock', why: 'الساعة at.' },
+    ],
+    note: 'القاعدة باختصار: at للساعة، on لليوم، in للشهر والسنة. و in the morning بس on Friday morning.',
+  },
+
+  'countable': {
+    goal: 'في آخر الدرس ده هتقدر تسأل «كام» صح، وتستخدم some و any و much و many صح.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'How ___ money do you have?',
+      opts: ['much', 'many'],
+      a: 0,
+      why: 'money غير معدود، فبنستخدم much.',
+    },
+    parts: [
+      {
+        h: 'معدود وغير معدود',
+        body: ['المعدود بنعدّه: book / books. غير المعدود مش بنعدّه: water, money, information.'],
+        ex: [
+          { en: 'three books', ar: 'تلات كتب', why: 'معدود' },
+          { en: 'some water', ar: 'شوية مياه', why: 'غير معدود' },
+        ],
+        check: {
+          q: 'أنهي كلمة غير معدودة؟',
+          qen: 'I need some ___.',
+          opts: ['information', 'books'],
+          a: 0,
+          why: 'information مش بتتجمع ومش بتتعد.',
+        },
+      },
+      {
+        h: 'much ولا many؟',
+        body: ['many مع المعدود، و much مع غير المعدود، والاتنين أكتر في النفي والسؤال.'],
+        ex: [
+          { en: 'How many books?', ar: 'كام كتاب؟' },
+          { en: 'How much water?', ar: 'قد إيه مياه؟' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'How ___ students are there?',
+          opts: ['many', 'much'],
+          a: 0,
+          why: 'students معدود، فـ many.',
+        },
+      },
+      {
+        h: 'some و any و a lot of',
+        body: ['some في المثبت، any في النفي والسؤال، a lot of مع الاتنين.'],
+        ex: [
+          { en: 'I have some friends.', ar: 'عندي شوية أصحاب.' },
+          { en: "I don't have any money.", ar: 'معنديش فلوس.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'Do you have ___ questions?',
+          opts: ['any', 'some'],
+          a: 0,
+          why: 'في السؤال بنستخدم any.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'How many money?', good: 'How much money?', why: 'money غير معدود.' },
+      { bad: 'I have much friends.', good: 'I have many friends.', why: 'friends معدود.' },
+      { bad: 'I don\'t have some time.', good: "I don't have any time.", why: 'في النفي any.' },
+    ],
+  },
+
+  'frequency': {
+    goal: 'في آخر الدرس ده هتقدر تقول بتعمل حاجة قد إيه، وتحط ظرف التكرار في مكانه الصح.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'She ___ late for work.',
+      opts: ['is always', 'always is'],
+      a: 0,
+      why: 'مع الفعل be، ظرف التكرار بييجي بعده.',
+    },
+    parts: [
+      {
+        h: 'الظروف ومعناها',
+        table: {
+          head: ['الظرف', 'المعنى'],
+          rows: [
+            ['always', 'دايمًا'],
+            ['usually', 'عادةً'],
+            ['often', 'كتير'],
+            ['sometimes', 'ساعات'],
+            ['never', 'أبدًا'],
+          ],
+        },
+        body: ['الترتيب من الأكتر للأقل: always ثم usually ثم often ثم sometimes ثم never.'],
+        check: {
+          q: 'أنهي ظرف معناه «ساعات»؟',
+          qen: 'I ___ go to the gym.',
+          opts: ['sometimes', 'never'],
+          a: 0,
+          why: 'sometimes = ساعات.',
+        },
+      },
+      {
+        h: 'مكانه: قبل الفعل العادي',
+        body: ['مع الفعل العادي، الظرف بييجي قبل الفعل.'],
+        ex: [
+          { en: 'I always get up early.', ar: 'بصحى بدري دايمًا.' },
+          { en: 'She never eats meat.', ar: 'هي مابتكلش لحمة أبدًا.', why: 'never بتحل محل not' },
+        ],
+        check: {
+          q: 'اختار الترتيب الصح.',
+          qen: 'He ___ coffee in the morning.',
+          opts: ['usually drinks', 'drinks usually'],
+          a: 0,
+          why: 'الظرف قبل الفعل العادي.',
+        },
+      },
+      {
+        h: 'مع be: بعده',
+        body: ['لو الجملة فيها am / is / are، الظرف بييجي بعدهم.'],
+        ex: [
+          { en: 'She is always late.', ar: 'هي دايمًا متأخرة.' },
+          { en: 'They are often busy.', ar: 'هما كتير مشغولين.' },
+        ],
+        check: {
+          q: 'اختار الترتيب الصح.',
+          qen: 'I ___ tired in the evening.',
+          opts: ['am usually', 'usually am'],
+          a: 0,
+          why: 'مع be الظرف بعده.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'I get up always early.', good: 'I always get up early.', why: 'الظرف قبل الفعل العادي.' },
+      { bad: 'She always is late.', good: 'She is always late.', why: 'مع be الظرف بعده.' },
+      { bad: 'I don\'t never eat meat.', good: 'I never eat meat.', why: 'never بتحل محل not، مينفعش الاتنين.' },
+    ],
+  },
+
+  'relative': {
+    goal: 'في آخر الدرس ده هتقدر توصف شخص أو حاجة أو مكان بجملة وصلة.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'The man ___ lives next door is a doctor.',
+      opts: ['who', 'which'],
+      a: 0,
+      why: 'الوصف لشخص، فبنستخدم who.',
+    },
+    parts: [
+      {
+        h: 'who للناس',
+        body: ['who بتربط وصف الشخص بالشخص نفسه.'],
+        ex: [
+          { en: 'The man who lives next door is a doctor.', ar: 'الراجل اللي ساكن جنبي دكتور.' },
+          { en: 'The woman who called you is my sister.', ar: 'الست اللي اتصلت بيك أختي.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'The teacher ___ teaches us is very kind.',
+          opts: ['who', 'which'],
+          a: 0,
+          why: 'teacher شخص، فـ who.',
+        },
+      },
+      {
+        h: 'which للأشياء',
+        body: ['which بتربط وصف الحاجة بالحاجة.'],
+        ex: [
+          { en: 'The book which I bought is good.', ar: 'الكتاب اللي اشتريته حلو.' },
+          { en: 'The phone which broke was new.', ar: 'التليفون اللي باظ كان جديد.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'This is the car ___ I want.',
+          opts: ['which', 'who'],
+          a: 0,
+          why: 'car حاجة، فـ which.',
+        },
+      },
+      {
+        h: 'where للأماكن',
+        body: ['where بتربط الوصف بالمكان.'],
+        ex: [
+          { en: 'This is the house where I was born.', ar: 'ده البيت اللي اتولدت فيه.' },
+          { en: 'The shop where I work is small.', ar: 'المحل اللي بشتغل فيه صغير.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'That is the school ___ my father studied.',
+          opts: ['where', 'which'],
+          a: 0,
+          why: 'school مكان، فـ where.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'The man which lives here.', good: 'The man who lives here.', why: 'الناس who.' },
+      { bad: 'The book who I read.', good: 'The book which I read.', why: 'الأشياء which.' },
+      { bad: 'The house which I was born.', good: 'The house where I was born.', why: 'الأماكن where.' },
+    ],
+  },
+
+  'adverbs': {
+    goal: 'في آخر الدرس ده هتقدر تفرّق بين الصفة والظرف وتستخدم كل واحد في مكانه.',
+    diag: {
+      q: 'جرّب دي قبل ما تقرا.',
+      qen: 'She speaks English very ___ .',
+      opts: ['good', 'well'],
+      a: 1,
+      why: 'بنوصف الفعل speak، فبنستخدم ظرف: well.',
+    },
+    parts: [
+      {
+        h: 'الصفة توصف اسم',
+        body: ['الصفة بتيجي قبل الاسم أو بعد be، وبتوصف الشخص أو الحاجة.'],
+        ex: [
+          { en: 'a quick answer', ar: 'إجابة سريعة' },
+          { en: 'She is careful.', ar: 'هي حريصة.' },
+        ],
+        check: {
+          q: 'أنهي جملة فيها صفة؟',
+          qen: 'He is a ___ driver.',
+          opts: ['careful', 'carefully'],
+          a: 0,
+          why: 'بنوصف driver (اسم)، فصفة.',
+        },
+      },
+      {
+        h: 'الظرف يوصف فعل',
+        body: ['الظرف بيتكون غالبًا بزيادة ly، وبيوصف طريقة عمل الحاجة.'],
+        ex: [
+          { en: 'He drives carefully.', ar: 'بيسوق بحرص.' },
+          { en: 'She answered quickly.', ar: 'جاوبت بسرعة.' },
+        ],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'Please speak ___ .',
+          opts: ['slow', 'slowly'],
+          a: 1,
+          why: 'بنوصف الفعل speak، فظرف slowly.',
+        },
+      },
+      {
+        h: 'شواذ مهمة',
+        table: {
+          head: ['الصفة', 'الظرف'],
+          rows: [
+            ['good', 'well'],
+            ['fast', 'fast'],
+            ['hard', 'hard'],
+            ['late', 'late'],
+          ],
+        },
+        body: ['good ظرفها well، ومش goodly. و fast و hard مش بيتغيروا.'],
+        check: {
+          q: 'اختار الصح.',
+          qen: 'He works ___ .',
+          opts: ['hard', 'hardly'],
+          a: 0,
+          why: 'hard ظرف بمعنى بجد. hardly معناها تقريبًا مش، وده مختلف.',
+        },
+      },
+    ],
+    errors: [
+      { bad: 'She sings good.', good: 'She sings well.', why: 'بنوصف الفعل بظرف: well.' },
+      { bad: 'He is a carefully driver.', good: 'He is a careful driver.', why: 'قبل الاسم صفة.' },
+      { bad: 'I work hardly.', good: 'I work hard.', why: 'hardly معناها تقريبًا مش، مش بجد.' },
+    ],
+  },
+});
+
+/* ---------- رسومات الزمن (SVG) ---------- */
+(function () {
+  const V = {
+    'present-simple': 'habit',
+    'present-continuous': 'now',
+    'past-simple': 'past',
+    'past-continuous': 'pastbar',
+    'present-perfect': 'result',
+    'past-perfect': 'pastbar',
+    'future-will': 'future',
+    'future-going-to': 'plan',
+  };
+  Object.keys(V).forEach((id) => { const g = GUIDE[id]; if (g && g.parts && g.parts[0]) g.parts[0].visual = svgTime(V[id]); });
+})();
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -3263,7 +4687,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.13';
+const APP_VER = '5.14';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
