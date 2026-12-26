@@ -1112,7 +1112,7 @@ function screenHome() {
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.45</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.46</p>
   </div>`;
 }
 
@@ -6595,13 +6595,13 @@ const TECH = {
     { id: 'twice', t: 'مرة للفكرة ومرة للتفاصيل', ar: 'أول سماع: إيه الموضوع؟ تاني سماع: الأسماء والأرقام. متحاولش تمسك كل حاجة من أول مرة.',
       ex: 'The train leaves at nine tomorrow morning.', say: 'The train leaves at nine tomorrow morning.',
       q: 'القطر بيمشي الساعة كام؟', keys: ['nine', '9', '٩', 'تسعة'], model: 'At nine.' },
-    { id: 'keys', t: 'امسك الكلمات المفتاحية', ar: 'في كل جملة اسم ورقم وفعل. لو مسكت التلاتة دول، فهمت ٨٠٪ من الجملة من غير ما تعرف باقي الكلمات.',
+    { id: 'keys', t: 'امسك الكلمات المفتاحية', ar: 'في كل جملة اسم ورقم وفعل. لو مسكت التلاتة دول، غالبًا فهمت الجملة من غير ما تعرف باقي الكلمات.',
       ex: 'My sister is twenty years old and she works in a bank.', say: 'My sister is twenty years old and she works in a bank.',
       q: 'عندها كام سنة؟', keys: ['twenty', '20', '٢٠', 'عشرين'], model: 'Twenty.' },
     { id: 'predict', t: 'توقّع اللي جاي', ar: 'قبل ما تسمع، فكّر: لو ده موقف مطعم، الإجابة غالبًا أكل أو شرب. التوقع بيخلي ودنك تدور على كلمة معروفة بدل ما تتوه.',
       ex: 'Waiter: Good morning! What would you like?', say: '',
       q: 'الزبون هيرد بإيه؟ اكتب أي حاجة معقولة يطلبها.', keys: ['tea', 'coffee', 'water', 'juice', 'شاي', 'قهوة', 'مياه', 'عصير'], model: 'A cup of tea, please.' },
-    { id: 'sounds', t: 'أصوات بتلخبطنا', ar: 'أربع حاجات بتلخبط ودن المصري: الزوج الأول من الأصوات الشديدة والخفيفة، والزوج التاني، وصوت الثاء، وآخر الفعل الماضي. درّب ودنك عليهم لوحدهم.', chips: ['p / b', 'v / f', 'th', '-ed'],
+    { id: 'sounds', t: 'أصوات بتلخبطنا', ar: 'الأصوات بتيجي أزواج: واحد خفيف من غير اهتزاز في الحبال الصوتية، والتاني مجهور باهتزاز. خفيف الزوج الأول مجهوره صوت الباء، وخفيف الزوج التاني مجهوره صوت الڤ. وفيه كمان الثاء اللي ليها نطقين مختلفين، وآخر الفعل الماضي اللي ليه تلات نطقات. ركّز فيهم لوحدهم.', chips: ['p / b', 'f / v', 'th: this / think', '-ed: /t/ · /d/ · /ɪd/'],
       ex: 'I have a very big bag.', say: 'I have a very big bag.',
       q: 'اكتب الجملة اللي سمعتها.', keys: [], model: 'I have a very big bag.', dict: true },
     { id: 'connected', t: 'الكلام المتصل', ar: 'الإنجليزي بيتكلم متوصل، فكلمتين بيبقوا كلمة واحدة في النطق. اسمع الجملة كوحدة مش كلمات.', chips: ['did you → didja', 'going to → gonna', 'want to → wanna'],
@@ -6621,14 +6621,14 @@ const TECH = {
     { id: 'linkers', t: 'أدوات الربط بتقول لك فين المعنى', ar: 'تلات كلمات صغيرة بتقول لك المعنى رايح فين: واحدة معناها «بس»، وواحدة «عشان»، وواحدة «فـ». لما تشوفهم، اعرف إن أهم معلومة جاية بعدهم.', chips: ['but · because · so'],
       ex: 'I wanted to go to the park, but it was raining, so I stayed at home.', q: 'فضل في البيت ليه؟',
       keys: ['rain', 'raining', 'مطر', 'مطرة'], model: 'Because it was raining.' },
-    { id: 'chunk3', t: 'اقرا ٣ كلمات مع بعض', ar: 'قراية كلمة كلمة بتقتل الفهم. اقرا في مجموعات: I wake up / at seven / every morning. العين بتمشي أسرع والفهم بيبقى أحسن.',
+    { id: 'chunk3', t: 'اقرا ٣ كلمات مع بعض', ar: 'قراية كلمة كلمة بتقتل الفهم. اقرا في مجموعات من تلات كلمات، العين بتمشي أسرع والفهم بيبقى أحسن.', chips: ['I wake up / at seven / every morning.'],
       ex: 'I go to school by bus every morning.', q: 'بيروح المدرسة إزاي؟',
       keys: ['bus', 'أتوبيس', 'اتوبيس'], model: 'By bus.' }
   ],
   write: [
     { id: 'short', t: 'جملة قصيرة صح أحسن من طويلة غلط', ar: 'لو مش متأكد من تركيب طويل، اكتب جملة قصيرة سليمة. غلطة واحدة في جملة طويلة بتضيّع المعنى كله.',
       ex: 'I like tea.', hint: 'اكتب جملة قصيرة واحدة عن حاجة بتحبها.', keys: ['like', 'love'], model: 'I like tea.' },
-    { id: 'svo', t: 'فاعل + فعل + مفعول', ar: 'أي جملة إنجليزية بتبدأ بالفاعل (مين) وبعده الفعل (بيعمل إيه) وبعده المفعول (على إيه). الترتيب ده مش بيتغير.',
+    { id: 'svo', t: 'فاعل + فعل + مفعول', ar: 'الجملة العادية بتبدأ بالفاعل (مين)، وبعده الفعل (بيعمل إيه)، وبعده المفعول (على إيه). الترتيب ده ثابت في الجملة العادية.',
       ex: 'I drink tea.', hint: 'اكتب جملة فيها: أنا + فعل + حاجة.', keys: [], model: 'I drink tea.' },
     { id: 'link', t: 'اربط بـ and / but / because / so', ar: 'جملتين قصيرين بيبقوا فكرة واحدة لما تربطهم: «و» للزيادة، «بس» للتغيير، «عشان» للسبب، «فـ» للنتيجة.', chips: ['and · but · because · so'],
       ex: 'I like tea, but I do not like coffee.', hint: 'اكتب جملة فيها ربط بسبب، أو ربط بتغيير.', keys: ['because', 'but'], model: 'I am tired because I work a lot.' },
@@ -6646,7 +6646,7 @@ const TECH = {
   word: [
     { id: 'insentence', t: 'اتعلم الكلمة جوّه جملة', ar: 'الكلمة لوحدها بتتنسي. اتعلمها جوّه جملة، كده عرفت المعنى والشكل والاستخدام مرة واحدة.', chips: ['hungry → I am hungry.'],
       ex: 'I am hungry. Let us eat.', hint: 'اكتب جملة فيها كلمة «جوعان».', keys: ['hungry'], model: 'I am hungry.' },
-    { id: 'situation', t: 'اربط الكلمة بصورة أو موقف', ar: 'المخ بيفتكر الموقف أسرع من الكلمة. لو ربطت thirsty بمشهد حد عطشان، مش هتنساها.',
+    { id: 'situation', t: 'اربط الكلمة بصورة أو موقف', ar: 'المخ بيفتكر الموقف أسرع من الكلمة. لو ربطت الكلمة بمشهد حد عطشان أو حد جعان، مش هتنساها.',
       ex: 'After football, I was very thirsty.', hint: 'إيه الكلمة اللي توصف حد محتاج ماية؟ اكتبها بالإنجليزي.', keys: ['thirsty'], model: 'Thirsty.' },
     { id: 'use', t: 'استخدمها عشان تثبت', ar: 'الكلمة اللي استخدمتها في كتابة أو كلام بتثبت. الكلمة اللي شوفتها بس بتضيع.',
       ex: 'I bought a new phone yesterday.', hint: 'اكتب جملة فيها كلمة «اشتريت».', keys: ['bought'], model: 'I bought a new phone yesterday.' }
@@ -7044,7 +7044,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.45';
+const APP_VER = '5.46';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
