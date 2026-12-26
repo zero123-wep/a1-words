@@ -116,7 +116,7 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 #bg .b2{width:320px;height:320px;background:var(--b2c);bottom:-130px;left:-110px;animation-delay:-8s;opacity:calc(var(--blob-op) * .8)}
 #bg .b3{width:240px;height:240px;background:var(--b3c);top:42%;left:-130px;opacity:calc(var(--blob-op) * .45);animation-delay:-14s}
 @keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-26px,0) scale(1.07)}}
-#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px 16px 118px}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px 16px calc(170px + env(safe-area-inset-bottom))}
 .screen{animation:in .36s cubic-bezier(.2,.9,.3,1) both}
 .screen.center{display:flex;flex-direction:column;min-height:calc(100dvh - 200px)}
 .body-center{flex:1;display:flex;flex-direction:column;justify-content:center}
@@ -789,7 +789,7 @@ function screenHome() {
         <b style="font-size:13px">الإعدادات</b></span>
       <span class="kbd" style="font-size:11px">${S.theme === 'dark' ? 'غامق' : S.theme === 'white' ? 'أبيض' : 'فاتح'}</span>
     </button>
-    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.5</p>
+    <p class="kbd" style="text-align:center;margin-top:12px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.6</p>
   </div>`;
 }
 
