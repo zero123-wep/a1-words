@@ -7882,7 +7882,7 @@ const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 begin
 
 const AI_V3 = 'watch|play|study|like|live|work|want|need|eat|drink|read|write|speak|come|make|take|get|know|think|see|look|help|open|close|start|finish|love|hate|walk|run|swim|sleep|wear|buy|say|tell|give|use|try|carry|wash|fix|miss|pass|teach|cook|clean|drive|ride|sit|stand|feel|call|ask|answer|listen|travel|visit|learn|remember|forget|understand|change|choose|pay|send|bring|sing|dance|draw|paint|count|smile|fly|meet|leave|arrive|stop|turn|show|push|pull';
 const AI_RE3 = new RegExp('\\b(he|she|it)\\s+(not\\s+)?(' + AI_V3 + ')\\b', 'gi');
-const AI_GRAMMAR_TAGS = ['be', 'dont', 'has', '3s', 'q', 'an', 'apos'];
+const AI_GRAMMAR_TAGS = ['be', 'dont', 'has', '3s', 'q', 'an', 'apos', 'I'];
 const AI_IRR3 = { go: 'goes', do: 'does', have: 'has', be: 'is' };
 const AI_APOS = { dont: "don't", doesnt: "doesn't", didnt: "didn't", cant: "can't", wont: "won't", isnt: "isn't", arent: "aren't", wasnt: "wasn't", werent: "weren't", havent: "haven't", hasnt: "hasn't", im: "I'm", ive: "I've", youre: "you're", theyre: "they're", hes: "he's", shes: "she's" };
 const AI_WHY = {
@@ -7892,6 +7892,7 @@ const AI_WHY = {
   '3s': 'مع «he/she/it» الفعل بياخد «s» في المضارع البسيط.',
   q: 'في السؤال بنقدّم الفعل المساعد على الفاعل.',
   an: 'قبل الصوت المتحرك بنقول «an» مش «a».',
+  I: 'الضمير «I» بيتكتب بحرف كبير دايمًا، حتى في وسط الجملة.',
   apos: 'الكلمة محتاجة شرطة عليا: «don\'t» · «I\'m» · «can\'t».',
   cap: 'الجملة بتبدأ بحرف كبير.',
   punct: 'ناقص علامة في آخر الجملة.'
@@ -7943,7 +7944,7 @@ function aiRulesFix(text) {
     if (/^(hour|honest|honor|honour)/i.test(w)) return m;
     push('an'); return a.replace(/an/i, (x) => (x[0] === 'A' ? 'A' : 'a')) + ' ' + w;
   });
-  s = s.replace(/\bi\b/g, () => { push('cap'); return 'I'; });
+  s = s.replace(/\bi\b/g, () => { push('I'); return 'I'; });
   if (/^[a-z]/.test(s)) { s = s[0].toUpperCase() + s.slice(1); push('cap'); }
   if (!/[.!?]$/.test(s)) { s += '.'; push('punct'); }
   const gram = items.filter((t) => AI_GRAMMAR_TAGS.indexOf(t) > -1);
@@ -8094,7 +8095,7 @@ function talkTopics() {
   return out.slice(0, 8);
 }
 function talkStart(t) {
-  TALK = { t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false };
+  TALK = { t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill' };
   go('talk');
 }
 function talkSend() {
@@ -8121,23 +8122,32 @@ function talkSend() {
     render();
   });
 }
+function talkRulesLines(mine) {
+  const out = [];
+  (mine || []).forEach((m) => {
+    const r = aiRulesFix(m);
+    if (!r.ok && r.fixed && r.fixed.trim() !== String(m).trim()) out.push('• ' + m.trim() + ' → ' + r.fixed + '\n   ' + r.why);
+  });
+  return out;
+}
 function talkReview() {
   if (!TALK || TALK.busy) return;
   const mine = TALK.msgs.filter((m) => m.role === 'user').map((m) => m.content);
   if (!mine.length) { toast('اتكلم الأول شوية'); return; }
+  const ruleLines = talkRulesLines(mine);
   TALK.busy = true; TALK.end = null; render();
   const msg = 'Transcript of an Egyptian A1 beginner:\n' + mine.map((m) => '- ' + m).join('\n') +
     '\nGive at most 3 short lines in Egyptian colloquial Arabic: each line = the mistake in his sentence, then the correct English. No intro, no English explanation.';
   aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }], { timeout: 15000 }).then((raw) => {
     const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 600);
     TALK.busy = false;
-    TALK.end = aiArOk(clean, 40) ? clean : null;
-    if (!TALK.end) TALK.end = 'القواعد: ' + aiRulesFix(mine[mine.length - 1]).fixed;
+    const modelPart = aiArOk(clean, 40) ? clean : '';
+    TALK.end = [ruleLines.length ? ruleLines.join('\n') : '', modelPart].filter(Boolean).join('\n\n') || ('القواعد: ' + aiRulesFix(mine[mine.length - 1]).fixed);
     render();
   }).catch(() => {
     TALK.busy = false;
     const last = aiRulesFix(mine[mine.length - 1]);
-    TALK.end = last.why + '\n' + last.fixed;
+    TALK.end = (ruleLines.length ? ruleLines.join('\n') + '\n\n' : '') + last.why + '\n' + last.fixed;
     render();
   });
 }
@@ -8158,7 +8168,7 @@ function screenTalk() {
   }
   const t = TALK.t;
   return `<div class="screen">
-    <div class="between" style="margin-bottom:6px"><button class="backbtn" data-go="talk">${ico('chev', 15)} مواضيع</button><span class="kbd">${bdi(t.ar)}</span></div>
+    <div class="between" style="margin-bottom:6px">${TALK.from === 'home' ? `<button class="backbtn" data-go="home">${ico('chev', 15)} الرئيسية</button>` : `<button class="backbtn" data-go="talk">${ico('chev', 15)} مواضيع</button>`}<span class="kbd">${bdi(t.ar)}</span></div>
     <div class="talkwrap">
       <div class="talkbub them"><span class="kbd" style="font-size:10.5px">المدرّب</span><p class="en" dir="ltr">Hi! Today we practise: ${t.words}. Tell me one thing about you — write or speak.</p></div>
       ${TALK.msgs.map((m) => `<div class="talkbub ${m.role === 'user' ? 'me' : 'them'}"><p class="en" dir="ltr">${String(m.content).replace(/[<>&]/g, '')}</p></div>`).join('')}
@@ -8344,7 +8354,7 @@ function homeReadCard() {
 
 /* محادثة حرّة من الرئيسية بضغطة واحدة */
 function homeTalkStart(text) {
-  TALK = { t: { ar: 'محادثة حرة', words: 'everyday English' }, msgs: [], busy: false, end: null, typed: '', err: null };
+  TALK = { t: { ar: 'محادثة حرة', words: 'everyday English' }, msgs: [], busy: false, end: null, typed: '', err: null, from: 'home' };
   go('talk');
   const t = String(text || '').trim();
   if (t) {
@@ -9037,7 +9047,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.73';
+const APP_VER = '5.75';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
