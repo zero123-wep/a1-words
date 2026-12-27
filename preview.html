@@ -1397,6 +1397,8 @@ function migrate(st) {
    ReferenceError ويتخان وياخد DEFAULT — يعني التقدّم المحلي كان بيتقرا فاضي كل إقلاع
    وبيرجع من IndexedDB بس. التحميل بقى بعد تعريف Store تحت. */
 let S = DEFAULT();
+/* بيتفعّل بعد التحميل والاسترجاع — قبله ممنوع أي كتابة على تقدّم المستخدم */
+let BOOTED = false;
 /* ---------- مراقبة محلية: آخر الأخطاء وزمن الفتح (مفيش خدمة خارجية ومفيش بيانات بتطلع) ---------- */
 function noteErr(kind, msg, where) {
   try {
@@ -1428,6 +1430,7 @@ const Store = {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
   },
   write(raw) {
+    if (!BOOTED) { try { console.warn('blocked write before boot'); } catch (e) {} return false; }
     try { localStorage.setItem(KEY, raw); } catch (e) { return false; }
     /* كل كتابة بتتمرّر على IDB كمان — مفيش مسار بيكتب في localStorage لوحده */
     this.mirror(raw);
@@ -1534,6 +1537,7 @@ const Store = {
 };
 let SAVE_FAILED = false;
 function save() {
+  if (!BOOTED) { try { console.warn('blocked save before boot'); } catch (e) {} return false; }
   let ok = true;
   try { S.savedAt = Date.now(); Store.save(S); } catch (e) { ok = false; }
   if (!ok && !SAVE_FAILED) {
@@ -13147,7 +13151,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.210';
+const APP_VER = '5.211';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13591,7 +13595,8 @@ function bind() {
   const sb = $('#soundBtn');
   if (sb) sb.addEventListener('click', () => { S.sound = !S.sound; save(); render(); });
   app.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
-    S.theme = b.dataset.themeSet; save(); applyTheme(); render();
+    S.theme = b.dataset.themeSet; save(); applyTheme();
+setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش قفل كتابة دايم */ render();
     toast('الوضع: ' + ({ light: 'فاتح', white: 'أبيض', dark: 'غامق' }[S.theme]));
   }));
   app.querySelectorAll('[data-book-del]').forEach((b) => b.addEventListener('click', (e) => {
@@ -13812,7 +13817,7 @@ try {
 } catch (e) {}
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
-try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
+try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { BOOTED = true; }).catch(() => { BOOTED = true; }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 
 /* ---------- كشف النسخة الجديدة ---------- */
 function verNum(v) { return String(v || '').split('.').map(Number); }
