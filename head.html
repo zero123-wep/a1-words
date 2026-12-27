@@ -1066,6 +1066,7 @@ input.search{border-radius:14px;font-size:15px}
 .md .cell{width:100%;aspect-ratio:1;border-radius:6px;background:var(--sunken)}
 /* ==md-scope end== */
 /* ==md-extra start== */
+
 /* مكوّنات التطبيق جوه نطاق .md */
 .md .kbd{font-size:11.5px;font-weight:600;color:var(--ink3);line-height:1.6}
 .md .h1{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.2px;margin:0}
@@ -1229,6 +1230,54 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 .md > .head{padding-top:6px}
 .md .h1{line-height:1.45}
 .md .wrow[disabled]{background:#FBFAF7}
+
+/* أفاتار أوضح */
+.md .avatar{background:rgba(91,52,232,.12);border:1px solid rgba(91,52,232,.16);color:var(--primary)}
+
+/* أفاتار: توسيط الحرف + سطر التاريخ */
+.md .avatar{display:grid;place-items:center;font-size:16px;font-weight:700;line-height:1;padding-top:1px}
+
+/* ===== كروت دروس المهارة ===== */
+.lgrid{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.lrow{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border-radius:16px;background:#fff;
+  border:1px solid var(--line);font-family:inherit;color:var(--ink);text-align:right;cursor:pointer}
+.lrow:active{transform:scale(.985)}
+.lnum{width:36px;height:36px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;font-size:13.5px;font-weight:800;
+  background:rgba(91,52,232,.10);color:var(--sk);border:1px solid rgba(91,52,232,.14)}
+.lbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lt{font-size:13.5px;font-weight:700;line-height:1.55;display:block}
+.lmeta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lmeta .kbd{font-size:11px;color:var(--ink3)}
+.lbar{height:4px;border-radius:99px;background:var(--sunken);overflow:hidden;display:block;margin-top:2px}
+.lbar i{display:block;height:100%;border-radius:99px;background:var(--sk)}
+.lgo{flex:0 0 auto;color:var(--ink4);display:flex;align-items:center}
+.lcta{font-size:12px;font-weight:800;color:#fff;background:var(--sk);padding:6px 12px;border-radius:11px;white-space:nowrap}
+.lrow.done{background:#FBFAF7;border-color:var(--line2)}
+.lrow.done .lnum{background:var(--success-soft);color:var(--success);border-color:rgba(14,159,110,.18)}
+.lrow.done .lt{color:var(--ink2)}
+.lrow.done .lbar i{background:var(--success)}
+.lrow.cur{border-color:var(--sk);box-shadow:0 12px 26px -20px rgba(20,22,31,.55)}
+.lrow.cur .lnum{background:var(--sk);color:#fff;border-color:transparent}
+.lrow.new .lnum{background:#fff;color:var(--sk);border-color:rgba(20,22,31,.10)}
+
+/* النسخة الهادية */
+.lgrid.v-a .lrow{position:relative;overflow:hidden}
+.lgrid.v-a .lrow::before{content:'';position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:9px;background:var(--sk);opacity:.55}
+.lgrid.v-a .lrow.cur::before{opacity:1;width:4px}
+.lgrid.v-a .lrow.cur{background:#fff}
+.lgrid.v-a .lrow.cur .lnum{background:rgba(91,52,232,.10);color:var(--sk);border-color:rgba(91,52,232,.14)}
+
+/* النسخة الأقوى */
+.lgrid.v-b .lrow.cur{background:var(--sk);border-color:transparent;color:#fff;
+  background-image:linear-gradient(160deg,rgba(255,255,255,.20),rgba(0,0,0,.10))}
+.lgrid.v-b .lrow.cur .lnum{background:rgba(255,255,255,.20);color:#fff;border-color:rgba(255,255,255,.35)}
+.lgrid.v-b .lrow.cur .lt{color:#fff;font-weight:800}
+.lgrid.v-b .lrow.cur .lmeta .kbd{color:rgba(255,255,255,.85)}
+.lgrid.v-b .lrow.cur .lbar{background:rgba(255,255,255,.28)}
+.lgrid.v-b .lrow.cur .lbar i{background:#fff}
+.lgrid.v-b .lrow.cur .lcta{background:#fff;color:var(--sk)}
+.lgrid.v-b .lrow.cur .lgo{color:#fff}
+.lgrid.v-b .lrow.new .lnum{background:rgba(91,52,232,.10)}
 /* ==md-extra end== */
 </style>
 </head>
