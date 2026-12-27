@@ -224,17 +224,14 @@ const Store = {
       this._ready = true;
       if (!raw) return false;
       const cur = this.read();
+      /* قاعدة: حِمل موجود وسليم ميتكتبش فوقه من النسخة الاحتياطية.
+         الرجوع من IDB مسموح بس لما localStorage فاضي أو مش JSON صالح. */
       if (!cur) { this.write(raw); return true; }
-      try {
-        const a = JSON.parse(cur), b = JSON.parse(raw);
-        const ca = Object.keys((a && a.words) || {}).length;
-        const cb = Object.keys((b && b.words) || {}).length;
-        /* IDB أكتر كلمات، أو محتوى أطول بواضح (xp/إجابات/جلسات) → IDB هو الصح */
-        if (cb > ca || raw.length > cur.length + 100) { this.write(raw); return true; }
-      } catch (e) {
-        if (raw.length > cur.length + 100) { this.write(raw); return true; }
-      }
-      return false;
+      let a = null;
+      try { a = JSON.parse(cur); } catch (e) { a = null; }
+      if (a && typeof a === 'object') return false;   /* الحِمل المحلي سليم — مفيش استرجاع */
+      this.write(raw);
+      return true;
     }).catch(() => { this._ready = true; return false; });
   }
 };
@@ -11846,7 +11843,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.207';
+const APP_VER = '5.208';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
