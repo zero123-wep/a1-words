@@ -10355,8 +10355,15 @@ function tsayTr(res) {
     { role: 'user', content: String(txt).slice(0, 200) }
   ], { timeout: 10000 });
   const jobs = [];
-  if (res.heard) jobs.push(ask(res.heard).then((t) => { const x = String(t || '').replace(/```/g, '').trim().split('\n')[0].trim(); if (aiArOk(x, 10)) res.heardAr = x.slice(0, 140); }).catch(() => {}));
-  if (res.say) jobs.push(ask(res.say).then((t) => { const x = String(t || '').replace(/```/g, '').trim().split('\n')[0].trim(); if (aiArOk(x, 10)) res.sayAr = x.slice(0, 140); }).catch(() => {}));
+  /* جملة قصيرة زي «hello» ترجمتها «أهلاً» — منرفضهاش عشان الطول */
+  const okAr = (x, src) => {
+    if (!x || !/[\u0600-\u06FF]/.test(x)) return false;
+    if (String(src || '').length < 20) return x.length >= 2;
+    return aiArOk(x, 10);
+  };
+  const grab = (t) => String(t || '').replace(/```/g, '').trim().split('\n')[0].trim().slice(0, 140);
+  if (res.heard) jobs.push(ask(res.heard).then((t) => { const x = grab(t); if (okAr(x, res.heard)) res.heardAr = x; }).catch(() => {}));
+  if (res.say) jobs.push(ask(res.say).then((t) => { const x = grab(t); if (okAr(x, res.say)) res.sayAr = x; }).catch(() => {}));
   if (!jobs.length) return;
   Promise.all(jobs).then(() => { if (TSAY && TSAY.res === res) render(); }).catch(() => {});
 }
@@ -11608,7 +11615,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.189';
+const APP_VER = '5.190';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
