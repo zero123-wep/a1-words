@@ -748,7 +748,7 @@ function cnt(n, kind) {
   return fmt(N) + ' ' + F[3];
 }
 const arDigits = (t) => String(t == null ? '' : t).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
-try { if (typeof UNITS !== 'undefined') UNITS.forEach((u) => { if (u && typeof u.title === 'string') u.title = arDigits(u.title); }); } catch (e) {}
+try { if (typeof UNITS !== 'undefined') UNITS.forEach((u) => { if (u && typeof u.title === 'string') u.title = arDigits(u.title).replace(/ \+ /g, ' و'); }); } catch (e) {}
 /* stable word ids: keep whatever the data ships, otherwise derive from the pair */
 WORDS.forEach((w, i) => { if (w.id === undefined || w.id === null) w.id = w.t + '|' + w.en; });
 const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -2946,7 +2946,7 @@ function skillVideoCard(k) {
     <div class="row" style="gap:9px;align-items:center">
       <span class="spk" style="width:34px;height:34px">${ico('play', 16)}</span>
       <div style="flex:1;min-width:0">
-        <b style="font-size:13.5px">شرح المهارة بالفيديو</b>
+        <b style="font-size:13.5px">نظرة عامة على المهارة بالفيديو</b>
         <span class="kbd" style="display:block;margin-top:2px">${bdi(v.channel)} · ${vmmss(v.durationSec)}</span>
       </div>
       <span style="opacity:.6">${ico('chev', 15)}</span>
@@ -3218,7 +3218,7 @@ function screenSkillExplain(k, id) {
     </div>
     <p class="h1" style="font-size:20px">${bdi(info.title)}</p>
     <div class="kbd" style="margin-top:4px">${bdi(info.tag)}</div>
-    ${v ? videoPlayer(v) : `<div class="vfall">مفيش فيديو شرح للمهارة دي لحد دلوقتي — ابدأ التدريب على طول، والفيديو هيوصلك أول ما يتوفر.</div>`}
+    ${v ? videoPlayer(v) : `<div class="vfall">مفيش فيديو شرح للدرس ده — ابدأ التدريب على طول. من ١٤ موضوع عندنا فيديو، وده مش واحد منهم.</div>`}
     <div class="card" style="padding:14px;margin-top:12px">
       <b style="font-size:13px">بعد الفيديو</b>
       <p class="kbd" style="margin-top:5px;line-height:1.8">${bdi(v ? 'شوف الفيديو للآخر، وبعدها ابدأ التدريب على المهارة نفسها — أسئلة الفيديو جاية في التحديث اللي بعده.' : 'ابدأ التدريب على المهارة نفسها.')}</p>
@@ -9815,7 +9815,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.102';
+const APP_VER = '5.103';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
