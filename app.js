@@ -1837,6 +1837,8 @@ function screenSettings() {
       <input type="range" id="goal" min="5" max="60" step="5" value="${S.goal}" style="width:100%;margin-top:14px;accent-color:var(--violet)" />
     </div>
 
+    <p class="kbd" style="margin-top:10px;line-height:1.8">مواقف الكلام المتولّدة محفوظة على الجهاز ده — لو دخلت من جهاز تاني بتتولّد من جديد.</p>
+
     <div class="card" style="margin-top:14px;padding:16px">
       <div class="between"><b style="font-size:13.5px">الوضع</b><span class="kbd">${curLabel}</span></div>
       <div class="modes" style="margin-top:12px">
@@ -10162,7 +10164,7 @@ function talkGenOne(idx, done) {
   if (TALK_GEN_BUSY || idx < 0) return;
   if (typeof aiOnline !== 'function' || !aiOnline()) { toast('المدرّب محتاج نت'); return; }
   const day = talkDay();
-  if (day.count >= 10) { toast('وصلت حد ١٠ مواضيع النهاردة'); return; }
+  if (day.count >= 6) { toast('وصلت حد ٦ مواضيع النهاردة'); return; }
   day.count++; save();
   TALK_GEN_BUSY = true;
   const name = TALK_SEEDS[idx];
@@ -10221,13 +10223,14 @@ function talkOpen(id) {
   if (!S.talkGen) S.talkGen = {};
   if (S.talkGen[id]) { tsayStart(id); return; }
   const day = talkDay();
-  if (day.count >= 10) { toast('وصلت حد ١٠ مواضيع النهاردة — كمّل باللي موجود'); return; }
+  if (day.count >= 6) { toast('وصلت حد ٦ مواضيع النهاردة — كمّل باللي موجود، وبكرة فيه مواضيع جديدة'); return; }
   toast('بنجهز الموقف…');
   talkGenOne(+String(id).replace('s', ''), () => { if (S.talkGen[id]) tsayStart(id); });
 }
 function talkNewTopic() {
   const day = talkDay();
-  if (day.count >= 10) { toast('وصلت حد ١٠ مواضيع النهاردة'); return; }
+  /* السقف: ٣ مواضيع تلقائية + ٣ بزرار = ٦ توليد في اليوم. مفيش نداء غير كده */
+  if (day.count >= 6 || day.ids.length >= 6) { toast('وصلت حد ٦ مواضيع النهاردة — كمّل باللي موجود، وبكرة فيه مواضيع جديدة'); return; }
   const n = talkUnlocked();
   for (let i = 0; i < n; i++) {
     const id = 's' + i;
@@ -10424,7 +10427,16 @@ function tsayTr(res) {
     if (heard && okAr(h, heard)) res.heardAr = h;
     if (say && okAr(y, say)) {
       res.sayAr = y;
-      try { if (TSAY && TSAY.list && TSAY.list[TSAY.i]) TSAY.list[TSAY.i].sayAr = y; } catch (e) {}
+      try {
+        if (TSAY && TSAY.list && TSAY.list[TSAY.i]) TSAY.list[TSAY.i].sayAr = y;
+        /* تتكتب جوه الموقف المخزّن كمان — عشان متتولدش تاني على أي جهاز/جلسة */
+        const g = (S.talkGen || {})[TSAY && TSAY.tid];
+        if (g) {
+          const all = [].concat(g.openers || [], g.core || []);
+          const hit = all.filter((x) => x && x.say === say)[0];
+          if (hit && !hit.sayAr) { hit.sayAr = y; save(); }
+        }
+      } catch (e) {}
     }
     /* نفس الترجمة للسطرين مع إن الإنجليزي مختلف = ترجمة غلط، بنسيبها فاضية */
     if (res.heardAr && res.sayAr && res.heardAr === res.sayAr && heard !== say) { res.heardAr = ''; res.sayAr = ''; }
@@ -10665,6 +10677,7 @@ function callEnd(quiet) {
   if (!quiet) render();
 }
 
+/* ⚠️ ممنوع أي نداء موديل في هذه الدالة. التوليد مسموح في talkOpen / talkNewTopic بس (٥.١٩٢ شالت setTimeout كان هنا). */
 function screenTalk() {
   if (!TALK) {
     const ts = talkTopics();
@@ -11679,7 +11692,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.192';
+const APP_VER = '5.193';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12279,9 +12292,11 @@ function bind() {
 /* ---------- boot ---------- */
 applyTheme();
 const _render = render;
+/* ⚠️ render ممنوع ينادي الموديل — أي توليد هنا بيولّد نداء مع كل رسمة. */
 render = function () { _render.apply(this, arguments); try { saveRun(); } catch (e) {} };
 RUN = loadRun();
 route = parseHash();
+/* ⚠️ تغيير route ممنوع ينادي الموديل — التوليد في talkOpen/talkNewTopic بس. */
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
 /* نسختين لشريط التنقل: ?nav=a أو ?nav=b (الافتراضي ب) */
 (function () {
