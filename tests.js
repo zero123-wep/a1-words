@@ -313,7 +313,7 @@ check('المدرب بيمر على Edge Function بس — مفيش مفتاح �
   assert(/Deno\.env\.get\('GEMINI_API_KEY'\)/.test(prov) && /Deno\.env\.get\('GROQ_API_KEY'\)/.test(prov), 'المفاتيح مش من الأسرار');
   assert(!/sk-[A-Za-z0-9]{10,}/.test(fn), 'فيه مفتاح مكتوب في الكود');
   assert(!/SERVICE_ROLE/i.test(fn), 'service_role ظهر في الدالة');
-  assert(/userClient\(req\)/.test(fn) && /PER_HOUR/.test(fn) && /coach_calls/.test(fn), 'مفيش تحقق مستخدم أو حد استخدام');
+  assert(/userFromToken\(token\)/.test(fn) && /PER_HOUR/.test(fn) && /coach_calls/.test(fn), 'مفيش تحقق مستخدم أو حد استخدام');
   return 'Edge Function + توكن المستخدم + حد ٤٠/ساعة';
 });
 
@@ -360,6 +360,22 @@ check('تعدّد المزوّدين: كل مزوّد في دالته، والر
     assert(!/sk-[A-Za-z0-9]{16,}/.test(src) && !/AIza[0-9A-Za-z_-]{20,}/.test(src) && !/gsk_[A-Za-z0-9]{20,}/.test(src), 'فيه مفتاح مكتوب في الكود');
   });
   return 'gemini + groq + router';
+});
+
+check('البوابات المجانية اتدمجت بعد جوجل، وبتبعت نص التمرين بس', () => {
+  const dir = path.join(ROOT, 'supabase/functions');
+  ['provider-apiaifree', 'provider-apisfreellm', 'provider-freeai'].forEach((d) => {
+    const src = fs.readFileSync(path.join(dir, d, 'index.ts'), 'utf8');
+    assert(/looksSane/.test(src), d + ' مش بيتحقق من الرد');
+    assert(/timeoutMs: 5000/.test(src), d + ' مفيش مهلة ٥ ثواني');
+    assert(/callProvider\(UPSTREAM, ''/.test(src), d + ' بيبعت مفتاح/هوية مع الطلب');
+    assert(!/Authorization.*user|user\.id|email/i.test(src.replace(/userFromToken[\s\S]{0,200}/, '')), d + ' ممكن يسرّب هوية المستخدم');
+  });
+  const coach = fs.readFileSync(path.join(dir, 'coach/index.ts'), 'utf8');
+  assert(/PROVIDERS/.test(coach) && /kind=eq\.coach/.test(coach), 'الحد مش بيفرّق بين النداء والسجل');
+  assert(/ok:' \+ name/.test(coach), 'مش بيسجل مين رد');
+  const env = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+  return '3 بوابات + تحقق + تسجيل المزوّد';
 });
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
