@@ -859,7 +859,6 @@ const arDigits = (t) => String(t == null ? '' : t).replace(/[0-9]/g, (d) => '٠�
 try { if (typeof UNITS !== 'undefined') UNITS.forEach((u) => { if (u && typeof u.title === 'string') u.title = arDigits(u.title).replace(/ \+ /g, ' و'); }); } catch (e) {}
 /* stable word ids: keep whatever the data ships, otherwise derive from the pair */
 WORDS.forEach((w, i) => { if (w.id === undefined || w.id === null) w.id = w.t + '|' + w.en; });
-const todayKey = () => new Date().toISOString().slice(0, 10);
 const dayDiff = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -1119,7 +1118,8 @@ function bookRight(id) {
   const e = S.mistakes && S.mistakes[id];
   if (!e) return false;
   e.c = (e.c || 0) + 1;
-  const done = e.c >= BOOK_GOAL;
+  /* الكلمة ما تخرجش من دفتر الأخطاء غير لما تعدّي عتبة الإتقان الموثّقة */
+  const done = e.c >= BOOK_GOAL && masteryOf(S.words[id]).mastered;
   if (done) delete S.mistakes[id];
   save();
   return done;
@@ -1127,9 +1127,66 @@ function bookRight(id) {
 function bookDrop(id) { if (S.mistakes && S.mistakes[id]) { delete S.mistakes[id]; save(); } }
 function bookWords() { return WORDS.filter((w) => bookHas(w.id)); }
 
-/* ---------- SRS: مراجعة متباعدة (1/3/7/14/30/60) ---------- */
+/* ---------- SRS + نموذج الإتقان: شوهد / اتذكر / اتنتج ---------- */
+/* ==MASTERY-START== */
 const INTERVALS = [1, 3, 7, 14, 30, 60];
-function wstate(id) { return S.words[id] || { box: -1, due: todayKey(), reps: 0, lapses: 0, ok: 0, bad: 0, last: null }; }
+/* عتبة الإتقان الموثّقة: ٣ استدعاءات صح + ٢ إنتاج صح + صندوق ٣ على الأقل.
+   الضغط على «فاكرها» لوحده بيسجّل «شوهد» بس، وعمره ما بيوصّل للإتقان. */
+const MASTERY = { recall: 3, produce: 2, box: 3 };
+const SEEN_BOX_CAP = 2; // «فاكرها» تقدر توصل للصندوق ٢ بالكتير
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+/* التاريخ المحلي (مش UTC) — القاهرة UTC+2، فبعد ١٠ مساءً UTC اليوم بيتغيّر */
+function localDate(d, tz) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: tz || undefined, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  } catch (e) { return d.toISOString().slice(0, 10); }
+}
+function todayKey() { return localDate(new Date()); }
+function mrec(st) {
+  st = st || {};
+  return { box: (st.box == null ? -1 : st.box), due: st.due || todayKey(), reps: st.reps || 0, lapses: st.lapses || 0,
+    ok: st.ok || 0, bad: st.bad || 0, last: st.last || null, seen: st.seen || 0, recall: st.recall || 0,
+    produce: st.produce || 0, conf: st.conf || 0 };
+}
+function wstate(id) { return mrec(S.words[id]); }
+function masteryOf(st) {
+  const m = mrec(st);
+  const mastered = m.recall >= MASTERY.recall && m.produce >= MASTERY.produce && m.box >= MASTERY.box;
+  const label = mastered ? 'متقنة' : m.produce > 0 ? 'بتنتج' : m.recall > 0 ? 'بتتذكر' : m.seen > 0 ? 'شوفتها' : 'جديدة';
+  return { seen: m.seen > 0, recall: m.recall, produce: m.produce, box: m.box, mastered: mastered, label: label };
+}
+function addDays(day, n) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+/* قرار الجدولة: الغلط + التأخير + عدد النجاحات + الثقة، مش جدول ثابت */
+function scheduleAnswer(st, kind, ok, today) {
+  const m = mrec(st), t = today || todayKey();
+  const lateBy = m.last ? Math.max(0, dayDiff(m.last, t) - (m.box >= 0 ? INTERVALS[Math.min(INTERVALS.length - 1, m.box)] : 0)) : 0;
+  if (kind === 'seen') {
+    const nb = m.box < 0 ? 0 : Math.min(SEEN_BOX_CAP, m.box + 1);
+    return { ...m, seen: m.seen + 1, conf: m.conf + 1, box: nb, reps: m.reps + 1, due: addDays(t, INTERVALS[nb]), last: t };
+  }
+  if (!ok) {
+    const nb = m.box < 0 ? 0 : m.box >= 3 ? 1 : Math.max(0, m.box - 1);
+    return { ...m, box: nb, bad: m.bad + 1, lapses: m.lapses + (m.box >= 0 ? 1 : 0), reps: m.reps + 1, due: addDays(t, 1), last: t };
+  }
+  const sameDay = m.last === t;
+  let nb = m.box < 0 ? 0 : Math.min(INTERVALS.length - 1, m.box + 1);
+  if (m.lapses > 0 && nb > 2) nb = 2;                      // بعد النسيان يتقدّم خطوة صغيرة (لحد ٢) وبعدها طبيعي
+  if (sameDay) nb = Math.max(0, m.box);                    // نجاح تاني في نفس اليوم مايضاعفش
+  let gap = INTERVALS[Math.max(0, Math.min(INTERVALS.length - 1, nb))];
+  if (lateBy >= 7) gap = Math.max(1, Math.round(gap * 0.5));       // رجعت متأخر كتير → قصّر
+  else if (lateBy >= 2) gap = Math.max(1, Math.round(gap * 0.75));
+  const inc = kind === 'produce' ? { produce: m.produce + 1 } : { recall: m.recall + 1 };
+  return { ...m, ...inc, box: nb, ok: m.ok + 1, reps: m.reps + 1, due: addDays(t, gap), last: t };
+}
+/* ==MASTERY-END== */
+function applyWord(id, kind, ok, today) { const st = scheduleAnswer(S.words[id], kind, ok, today); S.words[id] = st; return st; }
+function markSeen(id) { return applyWord(id, 'seen', true); }
+/* g>=2 = «فاكرها» · req = بطاقة راجعة في نفس الجلسة · kind: recall | produce */
+function grade(id, g, req, kind) {
+  const k = kind || 'recall';
+  if (g >= 2) return applyWord(id, req ? 'recall' : k, true);
+  return applyWord(id, k, false);
+}
 function studiedWordIds() {
   const nu = nextUnit(), maxN = nu ? nu.n : UNITS.length, ok = {};
   UNITS.forEach((u) => { if (u.n <= maxN || unitPassed(u.id)) unitWords(u).forEach((w) => { ok[w.id] = 1; }); });
@@ -1155,26 +1212,16 @@ function newWords(limit) {
   for (const w of WORDS) { if (!S.words[w.id]) out.push(w); if (out.length >= limit) break; }
   return out;
 }
-function srsSet(id, box, hit) {
-  const st = wstate(id), t = todayKey();
-  const d = new Date(); d.setDate(d.getDate() + INTERVALS[box]);
-  S.words[id] = { ...st, box: box, due: d.toISOString().slice(0, 10), reps: (st.reps || 0) + 1,
-    ok: (st.ok || 0) + (hit ? 1 : 0), bad: (st.bad || 0) + (hit ? 0 : 1), last: t };
-  return box;
+/* الغلطة المتكررة بتتوصّل بالتدريب اللي بيصلّحها */
+function drillForWord(id) {
+  const st = mrec(S.words[id]);
+  const w = BYID[id];
+  const sent = (S.mistakes && S.mistakes[id] && S.mistakes[id].s) || '';
+  if (st.bad >= 3) return 'word';
+  if (sent && /[_]{2,}/.test(sent)) return 'write';
+  if (w && /[^a-zA-Z\s]/.test(w.en)) return 'word';
+  return st.produce === 0 ? 'pron' : 'write';
 }
-/* g>=2 = فاكرها · req = بطاقة راجعة في نفس الجلسة (بعد الغلط) → ترجع بكرة */
-function grade(id, g, req) {
-  const st = wstate(id);
-  const cur = st.box < 0 ? -1 : Math.min(INTERVALS.length - 1, st.box);
-  if (g >= 2) {
-    if (cur < 0) return srsSet(id, 0, true);
-    if (req) return srsSet(id, 0, true);
-    return srsSet(id, Math.min(INTERVALS.length - 1, cur + 1), true);
-  }
-  const nb = cur < 0 ? 0 : cur >= 3 ? 1 : Math.max(0, cur - 1);
-  return srsSet(id, nb, false);
-}
-
 /* ---------- xp / level ---------- */
 const levelOf = (xp) => Math.floor(Math.sqrt(xp / 60)) + 1;
 const levelStart = (lv) => (lv - 1) * (lv - 1) * 60;
@@ -1608,7 +1655,7 @@ function dailyWord() {
   const seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
   return WORDS[seed % WORDS.length];
 }
-function masteredCount() { return Object.values(S.words).filter((w) => w.box >= 4).length; }
+function masteredCount() { return Object.values(S.words).filter((w) => masteryOf(w).mastered).length; }
 /* ---------- session ---------- */
 let sess = null;
 function startSession(deck) {
@@ -1619,9 +1666,35 @@ function startSession(deck) {
     d = { mode: 'word', title: '', items: [...due, ...fresh].slice(0, Math.max(10, S.goal)) };
   }
   if (!d.items.length) { toast('مفيش كلمات جديدة، خلصت كل الكلمات'); return; }
-  sess = { mode: d.mode, title: d.title || '', q: d.items, i: 0, combo: 0, xp: 0, right: 0, wrong: 0, start: Date.now() };
+  sess = { mode: d.mode, title: d.title || '', q: d.items, i: 0, combo: 0, xp: 0, right: 0, wrong: 0, verify: null, start: Date.now() };
   go('session');
   setTimeout(() => speak(sess.q[0].say || sess.q[0].en), 320);
+}
+/* تحقّق سريع: «فاكرها» لوحدها مش كفاية — بنسأل سؤال معنى حقيقي والنتيجة هي اللي بتحسب استدعاء */
+function makeVerify(w) {
+  const pool = WORDS.filter((x) => x.id !== w.id && x.t === w.t).slice(0, 2);
+  const extra = pool.length < 2 ? WORDS.filter((x) => x.id !== w.id).slice(0, 2 - pool.length) : [];
+  const opts = shuffleIn([w.ar].concat((pool.concat(extra)).map((x) => x.ar)));
+  return { w: w, opts: opts, a: opts.indexOf(w.ar), picked: null };
+}
+function advanceSession(w, g, e) {
+  const gain = [2, 5, 8, 12][g];
+  if (g >= 2) {
+    sess.combo++; sess.right++;
+    if (bookHas(w.id) && bookRight(w.id)) { sess.graduated = (sess.graduated || 0) + 1; toast('خرجت من دفتر الأخطاء: ' + w.en); }
+  } else {
+    sess.combo = 0; sess.wrong++; sess.wrongList = sess.wrongList || []; sess.wrongList.push(w); bookAdd(w.id);
+  }
+  const bonus = Math.min(sess.combo, 5);
+  sess.xp += gain + bonus;
+  addXp(gain + bonus);
+  if (g >= 2) { sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
+  addStudy(1);
+  if (e) xpfly(e, gain + bonus);
+  sess.verify = null;
+  sess.i++;
+  render();
+  if (sess.i < sess.q.length) setTimeout(() => speak(sess.q[sess.i].en), 260);
 }
 function screenSession() {
   if (!sess) {
@@ -1647,7 +1720,7 @@ function screenSession() {
         <b style="font-size:13px">إزاي الجلسة بتشتغل</b>
         <div class="steps" style="margin-top:10px">
           <div class="step"><i>1</i><span>الكلمة ومعناها ونطقها بيظهروا مع بعض، والنطق بيشتغل لوحده</span></div>
-          <div class="step"><i>2</i><span>انت بس تقول: فاكرها ولا مش فاكرها</span></div>
+          <div class="step"><i>2</i><span>تقول فاكرها ولا مش فاكرها — ولو الكلمة شوفتها قبل كده بنسألك سؤال تأكيد صغير</span></div>
           <div class="step"><i>3</i><span>اللي مش فاكرها بيرجع لك تاني قريب، واللي فاكرها بيبعد</span></div>
         </div>
       </div>
@@ -1675,13 +1748,20 @@ function screenSession() {
       <i style="display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint));width:${(sess.i / sess.q.length) * 100}%;transition:width .4s"></i>
     </div>
     <div style="flex:1;display:flex;flex-direction:column;padding-bottom:4px">
-      <div class="wcard" id="card" style="flex:1;display:grid;place-content:center">
+      ${sess.verify && sess.verify.w.id === it.id ? `<div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px">
+        <p class="kbd" style="text-align:center">تأكيد سريع — إيه معنى الكلمة دي؟</p>
+        <div class="enw en" style="font-family:Manrope;font-size:30px;font-weight:800;text-align:center;margin:8px 0 14px">${it.en}</div>
+        <div class="col" style="gap:9px">
+          ${sess.verify.opts.map((o, i) => `<button class="qopt" data-vopt="${i}" ${sess.verify.picked !== null ? 'disabled' : ''} style="width:100%;${sess.verify.picked !== null && i === sess.verify.a ? 'border-color:var(--mint);background:var(--tint-mint)' : sess.verify.picked === i ? 'border-color:var(--rose);background:var(--tint-rose)' : ''}"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
+        </div>
+        ${sess.verify.picked !== null ? `<button class="btn primary full" style="margin-top:14px" data-vnext="1">${sess.verify.picked === sess.verify.a ? 'تمام ✓ كمّل' : 'شفت الصح — كمّل'}</button>` : ''}
+      </div>` : `<div class="wcard" id="card" style="flex:1;display:grid;place-content:center">
         <div class="enw en">${it.en}</div>
         <div class="arw">${it.ar}</div>
         ${it.pr ? `<div class="prw">${it.pr}</div>` : ''}
         ${it.note ? `<div class="hint">${it.note}</div>` : ''}
-      </div>
-      <div class="grades" style="grid-template-columns:1fr 1fr;margin-top:16px">
+      </div>`}
+      <div class="grades" style="grid-template-columns:1fr 1fr;margin-top:16px;${sess.verify ? 'display:none' : ''}">
         <button class="g0" data-g="0" style="padding:16px;font-size:15px">مش فاكرها</button>
         <button class="g3" data-g="2" style="padding:16px;font-size:15px">فاكرها</button>
       </div>
@@ -1847,7 +1927,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 function topicStats(name) {
   const pool = WORDS.filter((w) => w.t === name);
   const done = pool.filter((w) => S.words[w.id]).length;
-  const master = pool.filter((w) => (S.words[w.id] || {}).box >= 4).length;
+  const master = pool.filter((w) => masteryOf(S.words[w.id]).mastered).length;
   return { pool, done, master, pct: pool.length ? Math.round((done / pool.length) * 100) : 0 };
 }
 function screenTopic(name) {
@@ -2128,7 +2208,7 @@ function screenBook() {
   }
   return `<div class="screen">
     <p class="h1">دفتر الأخطاء</p>
-    <p class="sub">${cnt(n, 'word')} محتاجة مراجعة · الكلمة تخرج بعد ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</p>
+    <p class="sub">${cnt(n, 'word')} محتاجة مراجعة · الكلمة تخرج بعد ${fmt(BOOK_GOAL)} إجابات صح <b>وتعدّي عتبة الإتقان</b> (${fmt(MASTERY.recall)} استدعاء + ${fmt(MASTERY.produce)} إنتاج)</p>
 
     <div class="hero" style="margin-top:14px;padding:18px">
       <div class="glow"></div>
@@ -2152,9 +2232,11 @@ function screenBook() {
         return `<div class="wrow" style="flex-direction:column;align-items:stretch;gap:6px"><div class="row" style="justify-content:space-between;gap:10px">
           <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${w.pr ? `<div class="pr">${w.pr}</div>` : ''}</div>
           <div class="row" style="gap:8px;align-items:center">
+            <button class="btn ghost" style="padding:7px 10px;font-size:11px" data-drill="${drillForWord(w.id)}" data-drillword="${w.id}">درّبني</button>
             <button class="btn ghost" style="padding:7px 10px;font-size:11px" data-bookex="${w.id}">اشرحلي</button>
             <span class="kbd" style="font-family:Manrope;font-size:10.5px">${fmt(c)}/${fmt(BOOK_GOAL)}</span>
             <span class="dots">${[0, 1, 2].map((i) => `<i class="${i < c ? 'on' : ''}"></i>`).join('')}</span>
+            <span class="kbd" style="font-size:10.5px">${masteryOf(S.words[w.id]).label}</span>
             <button class="spk" data-book-del="${w.id}" aria-label="شيل من الدفتر">${ico('trash',16)}</button>
           </div>
         </div>
@@ -8735,7 +8817,7 @@ document.addEventListener('click', (e) => {
 function prWordStats() {
   const ws = Object.values(S.words || {});
   const started = ws.length;
-  const mastered = ws.filter((w) => (w.box || 0) >= 4).length;
+  const mastered = ws.filter((w) => masteryOf(S.words[w.id]).mastered).length;
   const total = (typeof WORDS !== 'undefined' && WORDS.length) ? WORDS.length : 1184;
   return { started: started, mastered: mastered, total: total };
 }
@@ -10427,7 +10509,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.115';
+const APP_VER = '5.116';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10730,7 +10812,14 @@ function bind() {
     const g = +b.dataset.g;
     const w = sess.q[sess.i];
     const isWord = sess.mode === 'word' || sess.mode === 'book';
-    if (isWord) grade(w.id, g);
+    if (isWord && g >= 2 && !sess.verify && wstate(w.id).box >= 1) {
+      /* الكلمة شوفتها قبل كده → «فاكرها» بتفتح تأكيد حقيقي، والنتيجة هي اللي بتحسب */
+      markSeen(w.id);
+      sess.verify = makeVerify(w);
+      render();
+      return;
+    }
+    if (isWord) { if (g >= 2) markSeen(w.id); else grade(w.id, 0); }
     const gain = [2, 5, 8, 12][g];
     if (g >= 2) {
       sess.combo++; sess.right++;
@@ -10748,6 +10837,19 @@ function bind() {
     sess.i++;
     render();
     if (sess.i < sess.q.length) setTimeout(() => speak(sess.q[sess.i].en), 260);
+  }));
+  app.querySelectorAll('[data-vopt]').forEach((b) => b.addEventListener('click', (e) => {
+    if (!sess || !sess.verify || sess.verify.picked !== null) return;
+    const i = +b.dataset.vopt, v = sess.verify, ok = i === v.a;
+    v.picked = i;
+    grade(v.w.id, ok ? 2 : 0, false, 'recall');
+    render();
+    if (ok) sfx('ok'); else sfx('no');
+  }));
+  app.querySelectorAll('[data-vnext]').forEach((b) => b.addEventListener('click', (e) => {
+    if (!sess || !sess.verify) return;
+    const v = sess.verify, ok = v.picked === v.a;
+    advanceSession(v.w, ok ? 2 : 0, e);
   }));
 
   const q = $('#q');
@@ -10841,7 +10943,7 @@ function bind() {
     app.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
       if (!RUN || !RUN.steps[RUN.i]) return;
       const it = RUN.steps[RUN.i], g = +b.dataset.g, w = it.w;
-      grade(w.id, g, !!it.req); addStudy(1);
+      grade(w.id, g, !!it.req, (it.kind === 'speak' || it.kind === 'pron' || it.kind === 'fill' || it.kind === 'order') ? 'produce' : 'recall'); addStudy(1);
       if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
       else {
         skHit('word', false); bookAdd(w.id); sfx('no'); haptic([18, 40, 18]);
@@ -10856,7 +10958,7 @@ function bind() {
       const ok = i === it.a;
       RUN.picked = i;
       skHit(it.sec, ok);
-      if (it.w) grade(it.w.id, ok ? 2 : 0);
+      if (it.w) grade(it.w.id, ok ? 2 : 0, false, 'produce');
       if (ok) { RUN.ok++; sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id, it.q || it.before ? ((it.before || '') + ' ___ ' + (it.after || '')).trim() || it.q : (it.q || '')); }
       const run = b.closest('.run');
       run.querySelectorAll('[data-ans]').forEach((o, k) => { o.disabled = true; if (k === it.a) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
