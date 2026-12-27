@@ -11405,7 +11405,90 @@ const TSB = [
 
 /* كل المواضيع مفتوحة دلوقتي. لو المطلوب موضوع جديد كل يوم، الفتح بيتحسب هنا بس. */
 function tsbOpen(i) { return true; }
-function tsbTopic(id) { for (let i = 0; i < TSB.length; i++) if (TSB[i].id === id) return TSB[i]; return null; }
+/* ===== مواقف الكلام: تتولّد بالـAI كل مرة، والبنك الثابت احتياطي بس ===== */
+const TALK_SEEDS = ['المقهى', 'المواصلات', 'السوق', 'المطعم', 'المطار', 'الفندق', 'الطبيب', 'الصيدلية', 'البنك', 'المدرسة', 'العمل', 'الجيم', 'المكتبة', 'محل الملابس', 'محطة البنزين', 'الكوافير', 'البحر', 'الحديقة', 'قسم الشرطة', 'مكتب البريد', 'السوبر ماركت', 'محل الفطور', 'ورشة التصليح', 'المول', 'الحلاق', 'المستشفى', 'محطة القطر', 'التاكسي', 'الجيران', 'حفلة عيد ميلاد'];
+/* البركة بتكبر موضوع كل يوم — تبدأ بـ٣ وتزيد واحد كل يوم */
+function talkUnlocked() {
+  if (!S.talkSeedStart) S.talkSeedStart = todayKey();
+  const d0 = new Date(String(S.talkSeedStart) + 'T00:00:00');
+  const days = Math.max(0, Math.round((Date.now() - d0.getTime()) / 864e5));
+  return Math.min(3 + days, TALK_SEEDS.length);
+}
+function talkGenAll() {
+  if (!S.talkGen) S.talkGen = {};
+  const out = [];
+  const n = talkUnlocked();
+  for (let i = 0; i < n; i++) { const g = S.talkGen['s' + i]; if (g) out.push(g); }
+  return out;
+}
+function talkUsedRecent(id, days) {
+  const u = (S.talkUsed && S.talkUsed[id]) || '';
+  if (!u) return false;
+  const d0 = new Date(String(u) + 'T00:00:00').getTime();
+  return (Date.now() - d0) < (days || 3) * 864e5;
+}
+function talkNextSeed() {
+  const n = talkUnlocked();
+  for (let i = 0; i < n; i++) {
+    if (S.talkGen['s' + i]) continue;
+    if (talkUsedRecent('s' + i, 3)) continue;
+    return i;
+  }
+  return -1;
+}
+function talkJson(t) {
+  const s = String(t || '').replace(/```/g, '');
+  const i = s.indexOf('{'), j = s.lastIndexOf('}');
+  if (i < 0 || j <= i) return null;
+  try { return JSON.parse(s.slice(i, j + 1)); } catch (e) { return null; }
+}
+function talkGenOk(o) {
+  if (!o || typeof o !== 'object') return false;
+  const good = (x) => x && typeof x.say === 'string' && /[A-Za-z]/.test(x.say) && String(x.ar || '').length > 2;
+  const op = Array.isArray(o.openers) ? o.openers.filter(good) : [];
+  const co = Array.isArray(o.core) ? o.core.filter(good) : [];
+  return op.length >= 1 && co.length >= 4;
+}
+let TALK_GEN_BUSY = false;
+function talkGenOne(idx) {
+  if (TALK_GEN_BUSY || idx < 0) return;
+  if (typeof aiOnline !== 'function' || !aiOnline()) return;
+  TALK_GEN_BUSY = true;
+  const name = TALK_SEEDS[idx];
+  const sys = 'You design ONE short English speaking situation for an Egyptian A1 beginner. Topic in Arabic: «' + name + '».'
+    + ' Reply with JSON only, no markdown, no comments, exactly this shape:'
+    + ' {"ar":"<topic name in Egyptian Arabic>","en":"<topic in English>","kind":"<short Arabic label like موقف بسيط>",'
+    + ' "start":{"en":"<one short English line the partner says>","ar":"<its Arabic>"},'
+    + ' "openers":[{"ar":"<what the learner must say, in Arabic>","say":"<the English sentence>","hint":"<short Arabic hint>"}],'
+    + ' "core":[5 items like openers]}'
+    + ' Rules: A1 only, 8 words max per English sentence, everyday words, no Arabic letters inside "say", no duplicate sentences.';
+  aiCall([{ role: 'system', content: sys }, { role: 'user', content: 'Topic: ' + name }], { timeout: 20000 }).then((raw) => {
+    const o = talkJson(raw);
+    if (!talkGenOk(o)) return;
+    const t = {
+      id: 's' + idx,
+      ar: String(o.ar || name).slice(0, 40),
+      en: String(o.en || name).slice(0, 40),
+      kind: String(o.kind || 'موقف بسيط').slice(0, 24),
+      start: (o.start && o.start.en) ? { en: String(o.start.en).slice(0, 120), ar: String(o.start.ar || '').slice(0, 120) } : null,
+      openers: o.openers.filter((x) => x && x.say).slice(0, 2).map((x) => ({ ar: String(x.ar || '').slice(0, 140), say: String(x.say).slice(0, 120), hint: String(x.hint || '').slice(0, 120) })),
+      core: o.core.filter((x) => x && x.say).slice(0, 6).map((x) => ({ ar: String(x.ar || '').slice(0, 140), say: String(x.say).slice(0, 120), hint: String(x.hint || '').slice(0, 120) })),
+      at: Date.now()
+    };
+    S.talkGen[t.id] = t; save();
+    if (route && route.name === 'talk') render();
+  }).catch(() => {}).then(() => { TALK_GEN_BUSY = false; });
+}
+function tsbTopic(id) {
+  for (let i = 0; i < TSB.length; i++) if (TSB[i].id === id) return TSB[i];
+  const g = (S && S.talkGen) ? S.talkGen[id] : null;
+  return g || null;
+}
+function talkList() {
+  const gen = talkGenAll();
+  const usable = gen.filter((g) => !talkUsedRecent(g.id, 3));
+  return usable.length ? usable : gen;
+}
 function tsbProg(id) {
   const t = tsbTopic(id);
   const total = t ? 1 + t.core.length : 0;
@@ -11434,6 +11517,8 @@ function tsayStart(id) {
   const op = t.openers[opIdx];
   const list = [{ opener: true, ar: op.ar, say: op.say, hint: op.hint }]
     .concat(t.core.map((c) => ({ opener: false, ar: c.ar, say: c.say, hint: c.hint })));
+  if (!S.talkUsed) S.talkUsed = {};
+  S.talkUsed[id] = todayKey(); save();
   TSAY = { tid: id, op: opIdx, list: list, i: 0, res: null, tries: 0, hint: false, busy: false, spk: null, said: '', done: false };
   go('tsay');
 }
@@ -11491,6 +11576,7 @@ function tsayGrade(said) {
     S0.tries = (S0.tries || 0) + 1;
     if (v.ok) { try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
     render();
+    tsayTr(S0.res);
   };
   /* النسبة على درجتين: جاوب المطلوب؟ (الأساس) + الجملة سليمة؟ + النطق */
   const combine = (r) => {
@@ -11556,6 +11642,19 @@ function tsayRetry() {
   render();
   tsayListen();
 }
+/* ترجمة عربية لجملة اللي قاله والجملة الصح — لو فشلت منعرضش حاجة ومنوقفش */
+function tsayTr(res) {
+  if (!res || typeof aiOnline !== 'function' || !aiOnline()) return;
+  const ask = (txt) => aiCall([
+    { role: 'system', content: 'Translate this English sentence into short Egyptian colloquial Arabic. Output only the Arabic line, nothing else.' },
+    { role: 'user', content: String(txt).slice(0, 200) }
+  ], { timeout: 10000 });
+  const jobs = [];
+  if (res.heard) jobs.push(ask(res.heard).then((t) => { const x = String(t || '').replace(/```/g, '').trim().split('\n')[0].trim(); if (aiArOk(x, 10)) res.heardAr = x.slice(0, 140); }).catch(() => {}));
+  if (res.say) jobs.push(ask(res.say).then((t) => { const x = String(t || '').replace(/```/g, '').trim().split('\n')[0].trim(); if (aiArOk(x, 10)) res.sayAr = x.slice(0, 140); }).catch(() => {}));
+  if (!jobs.length) return;
+  Promise.all(jobs).then(() => { if (TSAY && TSAY.res === res) render(); }).catch(() => {});
+}
 function tsaySpkPanel(spk) {
   if (!spk) return '';
   if (spk.state === 'listening') return '';
@@ -11598,11 +11697,15 @@ function tsayModalHtml(S0) {
     <div style="font-size:16px;line-height:1.5;font-weight:800;text-align:center;margin:8px 0 0">${ok ? 'تمام! إجابتك صح' : (res.kind === 'off' ? 'محتاج تعديل — مش جاوبت المطلوب' : 'قريّب — محتاج تعديل')}</div>
     <div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:4px 0 0">${ok ? 'جملة كاملة وواضحة، كمّل كده' : (res.kind === 'off' ? 'الجملة مش بترد على اللي اتطلب منك' : 'فهمنا اللي عايزه، بس الجملة ناقصة شوية')}</div>
     ${lbl('اللي سمعته')}
-    <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px"><div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${heardHtml}</div></div>
+    <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px">
+      <div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${heardHtml}</div>
+      ${res.heardAr ? `<div style="font-size:12px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:6px">${escH(res.heardAr)}</div>` : ''}
+    </div>
     ${!ok && res.say ? `${lbl('الأصح')}
       <div style="background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);border-radius:14px;padding:11px 13px">
         <div style="font-size:11px;font-weight:800;color:var(--violet);margin-bottom:4px">جملة طبيعية في الموقف ده</div>
         <div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${escH(res.say)}</div>
+        ${res.sayAr ? `<div style="font-size:12px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${escH(res.sayAr)}</div>` : ''}
         ${res.why ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${bdi(res.why)}</div>` : ''}
       </div>` : ''}
     ${(!ok && res.hint) ? `<div style="display:flex;gap:7px;align-items:flex-start;margin-top:10px;background:var(--tint-amber);border-radius:12px;padding:9px 11px">
@@ -11789,13 +11892,17 @@ function callEnd(quiet) {
 function screenTalk() {
   if (!TALK) {
     const ts = talkTopics();
+    /* مواقف متولّدة بالـAI؛ لو مفيش ولا واحد (نت واقف أو الموديل راح) بنرجع للبنك الثابت */
+    const gen = talkList();
+    const list = gen.length ? gen : TSB;
+    if (aiOnline()) { try { const need = talkNextSeed(); if (need >= 0) setTimeout(() => talkGenOne(need), 400); } catch (e) {} }
     return `<div class="screen">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:6px">
         <div><p class="h1" style="font-size:24px;margin:0">محادثة</p><p class="sub" style="margin-top:4px">اتكلم إنجليزي من أول يوم، مواضيع قصيرة على مستواك.</p></div>
         ${callOK() ? `<button class="btn primary" style="height:40px;padding:0 16px;border-radius:14px;font-size:13px;font-weight:800;flex:none" data-callstart="">${ico('vol', 15)} اتكلم</button>` : ''}
       </div>
-      <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">ابدأ الكلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${fmt(TSB.length)} مواضيع</span></div>
-      ${TSB.map((x) => {
+      <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواقف كلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${fmt(list.length)} مواضيع</span></div>
+      ${list.map((x) => {
         const pr = tsbProg(x.id);
         return `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
           <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
@@ -12796,7 +12903,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.187';
+const APP_VER = '5.188';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
