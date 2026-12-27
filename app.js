@@ -2884,16 +2884,18 @@ function screenSkills() {
     <div class="grid2">
       ${Object.keys(SKMETA).map((k) => {
         const m = SKMETA[k], s = skStat(k), lv = skLvl(k), n = skillLessonList(k).length;
-        const pct = Math.max(4, Math.min(100, lv * 20));
+        const started = s.n > 0;
+        const pct = started ? Math.max(4, Math.min(100, lv * 20)) : 0;
         const col = mdSkillColor(k), bg = mdSkillBg(k);
+        const pips = started ? `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}" style="--pc:${col}"></i>`).join('')}</span>` : '';
         return `<button class="card" data-skgo="${k}" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;color:inherit;cursor:pointer">
           <div class="row" style="justify-content:space-between;align-items:flex-start">
             <div class="lead" style="width:34px;height:34px;border-radius:11px;background:${bg};color:${col}">${ico(m.ic, 18)}</div>
-            <div class="num" style="font-size:16px;font-weight:700;color:${col}"><span class="en">${mdn(pct)}%</span></div>
+            <div style="text-align:left">${pips}<div class="sub" style="font-size:10.5px;margin-top:4px;color:${started ? col : 'var(--muted)'}">${started ? 'المستوى ' + fmt(lv) + ' من ٥' : 'لسه مبدتش'}</div></div>
           </div>
           <div style="font-size:14px;font-weight:700;margin-top:6px">${m.name}</div>
           <div class="bar sm" style="margin-top:5px"><i style="width:${pct}%;background:${col}"></i></div>
-          <div class="sub" style="margin-top:4px;font-size:11.5px">${cnt(n, 'lesson')}${s.n ? ' · دقة ' + fmt(skAcc(k)) + '٪' : ''}</div>
+          <div class="sub" style="margin-top:4px;font-size:11.5px">${cnt(n, 'lesson')}${s.n ? ' · دقة التدريب ' + fmt(skAcc(k)) + '٪' : ''}</div>
         </button>`;
       }).join('')}
       <button class="card" data-go="review" data-fresh="1" style="padding:12px;border-radius:18px;background:var(--primary-soft);border-color:transparent;text-align:right;font-family:inherit;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
@@ -2921,7 +2923,9 @@ function screenSkills() {
 function skTile(k, wide) {
   const m = SKMETA[k], lv = skLvl(k), s = skStat(k);
   const n = skillLessonList(k).length;
-  const pips = `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+  const pips = s.n > 0
+    ? `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`
+    : `<span class="sub" style="font-size:11px">لسه مبدتش</span>`;
   const meta = `<i>${cnt(n, 'lesson')}${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>`;
   if (wide) return `<button class="skcard wide" data-skgo="${k}">
     <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
@@ -10169,7 +10173,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.136';
+const APP_VER = '5.137';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10687,6 +10691,12 @@ render = function () { _render.apply(this, arguments); try { saveRun(); } catch 
 RUN = loadRun();
 route = parseHash();
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
+/* نسختين لشريط التنقل: ?nav=a أو ?nav=b (الافتراضي ب) */
+(function () {
+  const v = (String(location.search).match(/[?&]nav=([ab])/) || [])[1] || 'b';
+  const set = () => { document.body.classList.remove('nav-a', 'nav-b'); document.body.classList.add('nav-' + v); };
+  if (document.body) set(); else document.addEventListener('DOMContentLoaded', set);
+})();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 /* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
 if ('serviceWorker' in navigator) {

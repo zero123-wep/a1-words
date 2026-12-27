@@ -1156,6 +1156,68 @@ input.search{border-radius:14px;font-size:15px}
 /* كروت شبكة الكلمات: ارتفاع تلقائي بدل ما المحتوى يتخرج */
 .md .tile{height:auto;min-height:0;overflow:visible}
 .md .tile .row{align-items:flex-start}
+
+/* ===== شريط تنقل: نسختين للمعاينة (?nav=a أو ?nav=b) ===== */
+/* النسخة أ: جزيرة عايمة بحبة لافندر ورا الأيقونة */
+body.nav-a #nav{background:transparent;border-top:0;box-shadow:none;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+body.nav-a #nav .inner{background:rgba(255,255,255,.78);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  border:1px solid rgba(23,16,51,.09);border-radius:24px;padding:6px;gap:2px;
+  box-shadow:0 16px 34px -18px rgba(23,16,51,.32),0 2px 6px -3px rgba(23,16,51,.10)}
+body.nav-a #nav button{min-height:56px;justify-content:center;gap:3px;border-radius:18px;transition:color .2s ease}
+body.nav-a #nav button svg{position:relative;z-index:1;transition:transform .22s cubic-bezier(.2,.9,.3,1),color .2s ease}
+body.nav-a #nav button.on{color:var(--violet);background:transparent;box-shadow:none}
+body.nav-a #nav button.on:after{display:none}
+body.nav-a #nav button.on:before{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:50px;height:32px;border-radius:14px;
+  background:var(--tint-violet);border:1px solid rgba(91,52,232,.16);inset:6px auto auto 50%;margin-left:-25px;height:32px;z-index:0}
+body.nav-a #nav button.on svg{transform:scale(1.14)}
+body.nav-a #nav button.on span{font-weight:800}
+body.nav-a #nav .nb{z-index:2}
+
+/* النسخة ب: بلاطة نشطة مرتفعة فوق الشريط */
+body.nav-b #nav{background:transparent;border-top:0;box-shadow:none;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+body.nav-b #nav .inner{background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px 6px 6px;overflow:visible;
+  box-shadow:0 18px 40px -20px rgba(23,16,51,.36),0 2px 8px -4px rgba(23,16,51,.10)}
+body.nav-b #nav button{min-height:56px;gap:4px;border-radius:16px;transition:color .2s ease}
+body.nav-b #nav button svg{position:relative;z-index:1;transition:transform .26s cubic-bezier(.2,.9,.3,1),color .2s ease}
+body.nav-b #nav button.on{color:var(--violet);background:transparent;box-shadow:none}
+body.nav-b #nav button.on:after{display:none}
+body.nav-b #nav button.on:before{content:'';position:absolute;top:-16px;left:50%;margin-left:-22px;width:44px;height:44px;border-radius:15px;
+  background:linear-gradient(150deg,#6A45F0,#4A22D0);box-shadow:0 12px 20px -9px rgba(91,52,232,.75);z-index:0;inset:-16px auto auto 50%}
+body.nav-b #nav button.on svg{color:#fff;transform:translateY(-11px)}
+body.nav-b #nav button.on span{font-weight:800;margin-top:5px}
+body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
+
+/* ===== نظام أزرار واحد ===== */
+.md .btn{border-radius:16px;padding:14px 18px;min-height:52px;font-weight:700;font-size:15px;letter-spacing:0;
+  box-shadow:none;position:relative;overflow:hidden;
+  transition:transform .12s ease,background-color .18s ease,box-shadow .18s ease,filter .18s ease}
+.md .btn.primary{background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.75)}
+.md .btn.primary::after{display:none}
+.md .btn.primary:active{transform:scale(.97);box-shadow:0 4px 10px -8px rgba(91,52,232,.8)}
+.md .btn.ghost{background:#fff;border:1px solid var(--line2);color:var(--ink)}
+.md .btn.ghost:active{transform:scale(.97);background:var(--surface2)}
+.md .btn.bad2{background:var(--tint-rose);border:1px solid var(--tint-rose-line);color:var(--on-rose)}
+.md .btn.bad2:active{transform:scale(.97)}
+.md .btn[disabled],.md .btn.dim{opacity:.45;box-shadow:none}
+.md .backbtn{border-radius:14px;border:1px solid var(--line2);background:#fff;padding:10px 13px;min-height:44px;min-width:44px;
+  font-weight:600;font-size:13px;color:var(--ink2);box-shadow:0 1px 2px rgba(23,16,51,.05);transition:transform .12s ease,background .18s ease}
+.md .backbtn:active{transform:scale(.95);background:var(--surface2)}
+/* زر الصوت/النطق */
+.md .spk{width:44px;height:44px;border-radius:14px;border:1px solid rgba(91,52,232,.18);background:var(--tint-violet);
+  color:var(--violet);box-shadow:0 1px 2px rgba(23,16,51,.05);transition:transform .12s ease,background .18s ease}
+.md .spk svg{width:20px;height:20px;stroke-width:2}
+.md .spk:active{transform:scale(.94);background:rgba(91,52,232,.17)}
+.md .spk.big{width:56px;height:56px;border-radius:18px;box-shadow:0 10px 20px -14px rgba(91,52,232,.8)}
+.md .spk.big svg{width:24px;height:24px}
+/* زر الصوت في كارت الكلمة (كان inline) */
+.md .iconbtn[data-say],.md .iconbtn[data-talksay]{width:44px!important;height:44px!important;border-radius:14px!important;
+  background:var(--tint-violet)!important;color:var(--violet)!important;border:1px solid rgba(91,52,232,.18)!important;
+  box-shadow:0 1px 2px rgba(23,16,51,.05);transition:transform .12s ease,background .18s ease}
+.md .iconbtn[data-say] svg,.md .iconbtn[data-talksay] svg{width:20px;height:20px}
+.md .iconbtn[data-say]:active,.md .iconbtn[data-talksay]:active{transform:scale(.94);background:rgba(91,52,232,.17)!important}
+.md .skpips{display:inline-flex;gap:3px}
+.md .skpips i{width:7px;height:7px;border-radius:999px;background:rgba(23,16,51,.14);display:block}
+.md .skpips i.on{background:var(--pc,var(--primary))}
 /* ==md-extra end== */
 </style>
 </head>
@@ -4055,16 +4117,18 @@ function screenSkills() {
     <div class="grid2">
       ${Object.keys(SKMETA).map((k) => {
         const m = SKMETA[k], s = skStat(k), lv = skLvl(k), n = skillLessonList(k).length;
-        const pct = Math.max(4, Math.min(100, lv * 20));
+        const started = s.n > 0;
+        const pct = started ? Math.max(4, Math.min(100, lv * 20)) : 0;
         const col = mdSkillColor(k), bg = mdSkillBg(k);
+        const pips = started ? `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}" style="--pc:${col}"></i>`).join('')}</span>` : '';
         return `<button class="card" data-skgo="${k}" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;color:inherit;cursor:pointer">
           <div class="row" style="justify-content:space-between;align-items:flex-start">
             <div class="lead" style="width:34px;height:34px;border-radius:11px;background:${bg};color:${col}">${ico(m.ic, 18)}</div>
-            <div class="num" style="font-size:16px;font-weight:700;color:${col}"><span class="en">${mdn(pct)}%</span></div>
+            <div style="text-align:left">${pips}<div class="sub" style="font-size:10.5px;margin-top:4px;color:${started ? col : 'var(--muted)'}">${started ? 'المستوى ' + fmt(lv) + ' من ٥' : 'لسه مبدتش'}</div></div>
           </div>
           <div style="font-size:14px;font-weight:700;margin-top:6px">${m.name}</div>
           <div class="bar sm" style="margin-top:5px"><i style="width:${pct}%;background:${col}"></i></div>
-          <div class="sub" style="margin-top:4px;font-size:11.5px">${cnt(n, 'lesson')}${s.n ? ' · دقة ' + fmt(skAcc(k)) + '٪' : ''}</div>
+          <div class="sub" style="margin-top:4px;font-size:11.5px">${cnt(n, 'lesson')}${s.n ? ' · دقة التدريب ' + fmt(skAcc(k)) + '٪' : ''}</div>
         </button>`;
       }).join('')}
       <button class="card" data-go="review" data-fresh="1" style="padding:12px;border-radius:18px;background:var(--primary-soft);border-color:transparent;text-align:right;font-family:inherit;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
@@ -4092,7 +4156,9 @@ function screenSkills() {
 function skTile(k, wide) {
   const m = SKMETA[k], lv = skLvl(k), s = skStat(k);
   const n = skillLessonList(k).length;
-  const pips = `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+  const pips = s.n > 0
+    ? `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`
+    : `<span class="sub" style="font-size:11px">لسه مبدتش</span>`;
   const meta = `<i>${cnt(n, 'lesson')}${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>`;
   if (wide) return `<button class="skcard wide" data-skgo="${k}">
     <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
@@ -11340,7 +11406,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.136';
+const APP_VER = '5.137';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11858,6 +11924,12 @@ render = function () { _render.apply(this, arguments); try { saveRun(); } catch 
 RUN = loadRun();
 route = parseHash();
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
+/* نسختين لشريط التنقل: ?nav=a أو ?nav=b (الافتراضي ب) */
+(function () {
+  const v = (String(location.search).match(/[?&]nav=([ab])/) || [])[1] || 'b';
+  const set = () => { document.body.classList.remove('nav-a', 'nav-b'); document.body.classList.add('nav-' + v); };
+  if (document.body) set(); else document.addEventListener('DOMContentLoaded', set);
+})();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 /* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
 if ('serviceWorker' in navigator) {
