@@ -1469,7 +1469,7 @@ function screenHome() {
       <p class="h2-sub">${todayN ? `من ${fmt(S.goal)} كلمة خلصتها` : `هدف النهاردة ${fmt(S.goal)} كلمة`}</p>
       <div class="h2-big">${todayN ? fmt(todayN) : '<span class="h2-zero">لسه ما بدأتش</span>'}</div>
       <div class="h2-seg">${Array.from({ length: 8 }, (_, i) => `<i class="${i < Math.round((goalPct / 100) * 8) ? 'on' : ''}"></i>`).join('')}</div>
-      <button class="h2-cta" ${live ? 'data-go="home"' : (tgt ? `data-startlesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>
+      <button class="h2-cta" ${live ? 'data-go="home"' : (tgt ? `data-sklesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>
         <span class="h2-cta-ico">${ico('play', 16)}</span>
         <span>${live ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'}</span>
       </button>
@@ -10426,7 +10426,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.113';
+const APP_VER = '5.114';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
