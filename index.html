@@ -690,7 +690,10 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 function bdi(t) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
-  return s.replace(/([A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*)/g, (m) => `<bdi dir="ltr" style="display:inline-block">${m}</bdi>`);
+  const ar = /[\u0600-\u06FF]/.test(s);
+  /* الكلمة الإنجليزية + علامة الترقيم اللي بعدها جوّه نفس العزل، والكلمة بتتحط بين «» لو الجملة عربية */
+  return s.replace(/(?<!«)([A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?)(?!»)/g,
+    (m) => `<bdi dir="ltr" style="display:inline-block">${ar ? '«' + m + '»' : m}</bdi>`);
 }
 
 /* ---------- دفتر الأخطاء ---------- */
@@ -1913,7 +1916,7 @@ function unitLessonsBlock(u) {
       const m = LESSON_META[l.k] || ['bolt', l.k];
       return `<button class="lcard" data-udrill="${l.k}:${u.n}">
         <span class="lico">${ico(m[0], 20)}</span>
-        <span class="ltx"><b>${l.title}</b><i>${l.sub}</i></span>
+        <span class="ltx"><b>${bdi(l.title)}</b><i>${bdi(l.sub)}</i></span>
         <span class="lend"><span class="lmin">${fmt(l.min)} دقايق</span><span class="lchev">${ico('chev', 15)}</span></span>
       </button>`;
     }).join('')}</div>
@@ -2604,8 +2607,8 @@ function screenGrammar() {
       const s = gStat(l.id);
       return `<button class="card" style="padding:13px;margin-top:9px;width:100%;text-align:right" data-lesson="${l.id}">
         <div class="between">
-          <div><b style="font-size:14px">${fmt(i + 1)} · ${l.title}</b>
-            <div class="kbd" style="margin-top:3px">${l.tag}${s.n ? ` · ${fmt(s.n)} تمرين · دقة ${fmt(Math.round((s.ok / s.n) * 100))}٪` : ''}</div></div>
+          <div><b style="font-size:14px">${fmt(i + 1)} · ${bdi(l.title)}</b>
+            <div class="kbd" style="margin-top:3px">${bdi(l.tag)}${s.n ? ` · ${fmt(s.n)} تمرين · دقة ${fmt(Math.round((s.ok / s.n) * 100))}٪` : ''}</div></div>
           <span class="kbd">${s.done > 0 ? '✓ اتدرس' : 'لسه'}</span>
         </div>
       </button>`;
@@ -2626,12 +2629,12 @@ function screenLesson(id) {
   const s = gStat(id);
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
-      <div><p class="h1" style="font-size:21px">${L.title}</p><div class="kbd">${L.tag}</div></div>
+      <div><p class="h1" style="font-size:21px">${bdi(L.title)}</p><div class="kbd">${bdi(L.tag)}</div></div>
       <button class="spk" data-go="grammar">${ico('chev', 18)}</button>
     </div>
     <div class="card" style="padding:15px;margin-top:12px">
       <b style="font-size:13px">الشرح</b>
-      ${L.explain.map((line) => explainLine(line)).join('')}
+      ${L.explain.map((line) => explainLine(bdi(line))).join('')}
     </div>
     <button class="btn primary full" style="margin-top:12px;padding:16px" data-startlesson="${id}">${ico('bolt', 17)} ابدأ التمارين · ${fmt(LESSON_LEN)} أسئلة</button>
     ${s.n ? `<p class="kbd" style="text-align:center;margin-top:8px">تمرنت ${fmt(s.n)} مرة · أحسن نتيجة ${fmt(s.best)}٪</p>` : ''}
@@ -2790,7 +2793,7 @@ function screenSkillLessons(k) {
     </div>` : ''}
     <div class="lgrid">${list.map((l, i) => `<button class="lcard" data-sklesson="${k}:${l.id}">
       <span class="lico">${l.done ? ico('check', 18) : fmt(i + 1)}</span>
-      <span class="ltx"><b>${l.title}</b><i>${l.tag}</i></span>
+      <span class="ltx"><b>${bdi(l.title)}</b><i>${bdi(l.tag)}</i></span>
       <span class="lend"><span class="kbd" style="font-size:10.5px">${l.sub}</span><span class="lchev">${ico('chev', 15)}</span></span>
     </button>`).join('')}</div>
     ${s.n ? `<p class="kbd" style="text-align:center;margin-top:12px">تمرنت ${fmt(s.n)} مرة · دقة ${fmt(skAcc(k))}٪ · أحسن جولة ${fmt(s.best)}٪</p>` : ''}
@@ -2827,8 +2830,8 @@ function screenSkillLesson(k, id) {
     </div>
     <div class="lhero">
       <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
-      <div class="big" style="margin-top:12px">${info.title}</div>
-      <div class="kbd" style="margin-top:6px">${info.tag}</div>
+      <div class="big" style="margin-top:12px">${bdi(info.title)}</div>
+      <div class="kbd" style="margin-top:6px">${bdi(info.tag)}</div>
     </div>
     <div class="lact">
       <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2">
@@ -2875,8 +2878,8 @@ function screenSkillExplain(k, id) {
       <button class="backbtn" data-sklesson="${k}:${id}">${ico('chev', 15)} رجوع للدرس</button>
       <span class="kbd">الشرح</span>
     </div>
-    <p class="h1" style="font-size:20px">${info.title}</p>
-    <div class="kbd" style="margin-top:4px">${info.tag}</div>
+    <p class="h1" style="font-size:20px">${bdi(info.title)}</p>
+    <div class="kbd" style="margin-top:4px">${bdi(info.tag)}</div>
     ${body}
     <button class="btn primary full" style="margin-top:14px;padding:17px" data-testme="${k}:${id}">${ico('bolt', 17)} اختبرني على الدرس ده</button>
   </div>`;
@@ -2886,7 +2889,7 @@ function explainBody(k, info) {
   if (k === 'grammar') {
     const L = info.ref;
     return `<div class="card" style="padding:16px;margin-top:12px">
-      ${L.explain.map((line) => `<p class="sub" style="margin-top:${line === L.explain[0] ? '0' : '10px'};line-height:1.95" dir="auto">${line}</p>`).join('')}
+      ${L.explain.map((line) => `<p class="sub" style="margin-top:${line === L.explain[0] ? '0' : '10px'};line-height:1.95" dir="auto">${bdi(line)}</p>`).join('')}
       ${L.table ? `<div style="margin-top:12px">${L.table}</div>` : ''}
     </div>`;
   }
@@ -3352,8 +3355,8 @@ function screenGuideLesson(k, id, info) {
       <button class="backbtn" data-sklesson="${k}:${id}">${ico('chev', 15)} الدرس</button>
       <span class="kbd">${pg.t === 'goal' ? '' : pg.t === 'diag' ? 'جرّب الأول' : pg.t === 'end' ? 'الخلاصة' : 'شرح'}</span>
     </div>
-    <p class="h1" style="font-size:21px">${info.title}</p>
-    <div class="kbd" style="margin-top:4px">${info.tag}</div>
+    <p class="h1" style="font-size:21px">${bdi(info.title)}</p>
+    <div class="kbd" style="margin-top:4px">${bdi(info.tag)}</div>
     <div class="gpage">
       ${body}
     </div>
@@ -7666,8 +7669,8 @@ function screenLFlow(k, id) {
   if (st.t === 'teach') {
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px">
-        <b style="font-size:15px">${st.title || 'الشرح'}</b>
-        <p class="sub" style="margin-top:8px;line-height:1.9">${st.ar}</p>
+        <b style="font-size:15px">${bdi(st.title || 'الشرح')}</b>
+        <p class="sub" style="margin-top:8px;line-height:1.9">${bdi(st.ar)}</p>
       </div>
       ${(st.words || []).map((w) => `<button class="card" style="width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;margin-top:8px;font-family:inherit;color:var(--ink);text-align:right" data-lfplay="${String(w.en).replace(/"/g, '&quot;')}">
         <span class="wico">${ico('vol', 15)}</span>
@@ -8221,7 +8224,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.58';
+const APP_VER = '5.59';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
