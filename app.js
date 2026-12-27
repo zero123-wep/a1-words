@@ -9225,7 +9225,9 @@ function talkSend() {
   TALK.busy = true;
   render();
   const hist = TALK.msgs.slice(-8);
-  const msgs = [{ role: 'system', content: AI_TALK_SYS + ' Topic: ' + TALK.t.ar + ' (' + TALK.t.words + ').' }].concat(hist);
+  const talkCtx = (typeof coachContext === 'function') ? (' ' + coachContext()) : '';
+  const talkRules = ' You may mention, in one short English sentence, what he finished today (from LEARNER CONTEXT) before your question.';
+  const msgs = [{ role: 'system', content: AI_TALK_SYS + ' Topic: ' + TALK.t.ar + ' (' + TALK.t.words + ').' + talkRules + talkCtx }].concat(hist);
   aiCall(msgs, { timeout: 15000 }).then((raw) => {
     const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 300);
     TALK.msgs.push({ role: 'assistant', content: clean || 'Nice! Tell me more.' });
@@ -10238,7 +10240,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.144';
+const APP_VER = '5.145';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
