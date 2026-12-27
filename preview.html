@@ -10580,14 +10580,18 @@ function lfOpenStrict(txt) {
   if (/\bi (is|are)\b/.test(low)) notes.push('مع I بنقول «I am» مش «I is / I are».');
   if (/\b(is|are|am) (is|are|am)\b/.test(low)) notes.push('فعل be مرة واحدة في الجملة.');
   /* am/is/are + فعل مجرد — أشهر غلطة عند A1 */
-  const beVerb = low.match(/\b(am|is|are)\s+([a-z']+)/);
-  if (beVerb && LF_3S.test(beVerb[2])) {
-    const v = beVerb[2];
+  /* كل تطابقات am/is/are + فعل — مش أول واحد بس */
+  for (const m of low.matchAll(/\b(am|is|are)\s+([a-z']+)/g)) {
+    const v = m[2];
+    if (!LF_3S.test(v)) continue;
     const fixed = LF_3S_MAP[v] || (v + 's');
-    const subj = (low.match(/\b(i|he|she|it|you|we|they)\b/) || [''])[0];
-    const be = beVerb[1];
+    const before = low.slice(0, m.index);
+    const subj = (before.match(/\b(i|he|she|it|you|we|they)\b(?!.*\b(i|he|she|it|you|we|they)\b)/) || [''])[0];
+    const be = m[1];
     const ex = subj === 'i' ? ('I ' + v + ' — أو I am a student') : ((subj ? subj + ' ' + fixed : 'He ' + fixed) + ' — أو ' + (subj || 'He') + ' is a student');
-    notes.push('غلط: ' + be + ' + فعل. الصح: ' + ex + '.');
+    const note = 'غلط: ' + be + ' + فعل. الصح: ' + ex + '.';
+    if (notes.indexOf(note) < 0) notes.push(note);
+    break;
   }
   /* فعل في أول الجملة من غير فاعل */
   const firstW = (low.match(/^\s*([a-z']+)/) || [])[1] || '';
@@ -13113,7 +13117,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.202';
+const APP_VER = '5.203';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
