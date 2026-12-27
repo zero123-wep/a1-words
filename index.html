@@ -1207,7 +1207,6 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
   color:var(--violet);box-shadow:0 1px 2px rgba(23,16,51,.05);transition:transform .12s ease,background .18s ease}
 .md .spk svg{width:20px;height:20px;stroke-width:2}
 .md .spk:active{transform:scale(.94);background:rgba(91,52,232,.17)}
-.md .spk.big{width:56px;height:56px;border-radius:18px;box-shadow:0 10px 20px -14px rgba(91,52,232,.8)}
 .md .spk.big svg{width:24px;height:24px}
 /* زر الصوت في كارت الكلمة (كان inline) */
 .md .iconbtn[data-say],.md .iconbtn[data-talksay]{width:44px!important;height:44px!important;border-radius:14px!important;
@@ -1218,6 +1217,18 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 .md .skpips{display:inline-flex;gap:3px}
 .md .skpips i{width:7px;height:7px;border-radius:999px;background:rgba(23,16,51,.14);display:block}
 .md .skpips i.on{background:var(--pc,var(--primary))}
+
+/* إملاء وقايمة المحادثات */
+.md .dictin{background:#fff;border:1.5px solid var(--line2);border-radius:16px;padding:16px;font-size:16px;font-weight:600;min-height:56px;font-family:'Cairo',sans-serif}
+.md .dictin:focus{border-color:var(--violet);box-shadow:0 0 0 3px var(--tint-violet)}
+.md .spk.big{width:64px;height:64px;border-radius:20px;background:var(--tint-violet);color:var(--violet);border:1px solid rgba(91,52,232,.18);box-shadow:none}
+.md .wrow{border-radius:14px;min-height:56px}
+.md .wrow .l .en{font-weight:700}
+
+/* مسافات أعلى الشاشة + عنوان أوضح */
+.md > .head{padding-top:6px}
+.md .h1{line-height:1.45}
+.md .wrow[disabled]{background:#FBFAF7}
 /* ==md-extra end== */
 </style>
 </head>
@@ -2263,7 +2274,7 @@ function screenWords() {
                 <circle cx="24" cy="24" r="${R}" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"
                   stroke-dasharray="${C}" stroke-dashoffset="${C - (C * p) / 100}"/>
               </svg>
-              <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Manrope;font-size:9.5px;font-weight:800;color:var(--ink2)">${p}%</span>
+              <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Manrope;font-size:${p ? '9.5px' : '11px'};font-weight:800;color:${p ? 'var(--ink2)' : 'var(--muted)'}">${p ? p + '%' : ico('play', 12)}</span>
             </div>
             <div style="min-width:0;flex:1">
               <b style="font-size:12.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${o.ta || o.t}</b>
@@ -3365,7 +3376,7 @@ function buildTest(u) {
     if (c.listen) shuffleIn(c.listen.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'listen', sec: 'listen' }));
     if (c.read) shuffleIn(c.read.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
     if (c.write) shuffleIn(c.write.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
-    if (c.pron) shuffleIn(c.pron.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'pron', sec: 'pron' }));
+    if (c.pron) shuffleIn(c.pron.items).slice(0, 2).forEach((x) => items.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
   }
   return { kind: 'test', u, c, steps: shuffleIn(items), i: 0, ok: 0, picked: null, built: [], done: false };
 }
@@ -4321,7 +4332,7 @@ function skillLessonList(k) {
 function screenSkillLessons(k) {
   const m = SKMETA[k];
   if (!m) return screenSkills();
-  const list = skillLessonList(k), lv = skLvl(k), s = skStat(k);
+  const list = skillLessonList(k), lv = skLvl(k), s = skStat(k), vv = videoFor(k, 'video');
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
       <div class="row" style="gap:10px;align-items:center">
@@ -4330,9 +4341,13 @@ function screenSkillLessons(k) {
       <button class="spk" aria-label="رجوع" data-go="skills">${ico('chev', 18)}</button>
     </div>
     <p class="sub">${m.what}</p>
-    ${typeof skillVideoCard === 'function' ? skillVideoCard(k) : ''}
     ${k === 'read' ? `<button class="btn primary full" style="margin-top:10px" data-go="genstory">${ico('book', 16)} قصة جديدة على مستواك</button><button class="btn full" style="margin-top:8px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
     ${k === 'speak' ? `<button class="btn primary full" style="margin-top:10px" data-go="talk">${ico('play', 16)} محادثة حرة A1 مع المدرّب</button>` : ''}
+    ${vv ? `<button class="rowitem" data-go="exp/${k}/video" style="width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;margin-top:10px;font-family:inherit;color:var(--ink);cursor:pointer">
+      <span class="lead" style="width:32px;height:32px;border-radius:11px;background:var(--tint-violet);color:var(--violet)">${ico('play', 15)}</span>
+      <span class="grow"><b style="font-size:13px">فيديو: نظرة سريعة على ${m.name}</b><span class="kbd" style="display:block;font-size:11px">${bdi(vv.channel)} · ${vmmss(vv.durationSec)}</span></span>
+      ${ico('chev', 14)}
+    </button>` : ''}
     <div class="lgrid">${list.map((l, i) => {
       const pg = l.prog || 0, done = !!l.done, part = !done && pg > 0;
       const state = done ? 'done' : part ? 'part' : 'new';
@@ -7959,17 +7974,17 @@ function screenDict() {
   const it = DICT.items[DICT.i];
   if (!it) return screenListenLab();
   const words = it.say.replace(/[.,!?]/g, '').split(/\s+/);
-  return `<div class="screen">
-    <div class="between" style="margin-bottom:8px">
-      <button class="backbtn" data-go="listenlab">${ico('chev', 15)} الاستماع</button>
-      <span class="kbd">${fmt(DICT.i + 1)} من ${fmt(DICT.items.length)}</span>
+  return `<div class="screen"><div class="md">
+    <div class="head" style="margin-bottom:10px">
+      <div><div class="h1">إملاء</div><div class="sub">اسمع الجملة واكتبها زي ما سمعتها</div></div>
+      <span class="chip violet"><span class="en">${mdn(DICT.i + 1)} / ${mdn(DICT.items.length)}</span></span>
     </div>
-    <div class="card" style="padding:16px;margin-top:6px;text-align:center">
-      <button class="spk big" data-dictplay aria-label="اسمع الجملة" style="margin:0 auto;width:76px;height:76px">${ico('vol', 30)}</button>
-      <p class="kbd" style="margin-top:10px">اسمع الجملة واكتبها — تقدر تسمعها كذا مرة</p>
+    <div class="card" style="padding:18px 16px;text-align:center">
+      <button class="spk big" data-dictplay aria-label="اسمع الجملة" style="margin:0 auto">${ico('vol', 26)}</button>
+      <p class="sub" style="margin-top:12px;font-size:12.5px">تقدر تسمعها كذا مرة قبل ما تكتب</p>
       <div class="row" style="gap:8px;justify-content:center;margin-top:10px">
-        <button class="btn ghost" style="padding:10px 16px" data-dictplay="slow">${ico('vol', 13)} أبطأ</button>
-        <button class="btn ghost" style="padding:10px 16px" data-dictplay="normal">${ico('vol', 13)} عادي</button>
+        <button class="chip" style="font-family:inherit;cursor:pointer" data-dictplay="slow">${ico('vol', 13)} أبطأ</button>
+        <button class="chip" style="font-family:inherit;cursor:pointer" data-dictplay="normal">${ico('vol', 13)} عادي</button>
       </div>
     </div>
     <input id="dictInput" class="dictin" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear…" value="${DICT.typed.replace(/"/g, '&quot;')}" ${DICT.checked ? 'disabled' : ''}>
@@ -7983,7 +7998,7 @@ function screenDict() {
         }).join('')}</div>
       </div>
       <button class="btn primary full" style="margin-top:10px;padding:15px" data-dictnext>${DICT.i + 1 >= DICT.items.length ? 'شوف النتيجة' : 'الجملة اللي بعدها'}</button>`}
-  </div>`;
+  </div></div>`;
 }
 
 function dictCheck() {
@@ -8007,23 +8022,22 @@ function dictNext() {
 
 function screenDialList() {
   const open = dialogsOpen();
-  return `<div class="screen">
-    <div class="between" style="margin-bottom:8px">
-      <button class="backbtn" data-go="listenlab">${ico('chev', 15)} الاستماع</button>
-      <span class="kbd">${fmt(open.length)} من ${fmt(DIALOGS.length)}</span>
+  return `<div class="screen"><div class="md">
+    <div class="head" style="margin-bottom:10px">
+      <div><div class="h1">محادثات</div><div class="sub">مواقف قصيرة تتسمعها وتجاوب عليها</div></div>
+      <span class="chip violet"><span class="en">${mdn(open.length)} / ${mdn(DIALOGS.length)}</span></span>
     </div>
-    <p class="h1" style="font-size:20px">محادثات</p>
-    <div class="card" style="padding:8px;margin-top:10px">
+    <div class="card" style="padding:6px 8px;margin-top:4px">
       ${DIALOGS.map((d) => {
         const isOpen = passedCount() >= d.unlock;
         const best = S.listen && S.listen.dial ? (S.listen.dial[d.n] || 0) : 0;
-        return `<button class="wrow" data-dial="${isOpen ? d.n : ''}" ${isOpen ? '' : 'disabled'} style="width:100%;text-align:right;opacity:${isOpen ? 1 : .55}">
-          <div class="l"><div class="en" style="font-size:13.5px">${d.place}</div><div class="ar">${isOpen ? (best ? `أحسن ${fmt(best)}٪` : 'مفتوحة') : `تفتح بعد الوحدة ${fmt(d.unlock)}`}</div></div>
+        return `<button class="wrow" data-dial="${isOpen ? d.n : ''}" ${isOpen ? '' : 'disabled'} style="width:100%;text-align:right">
+          <div class="l"><div class="en" style="font-size:13.5px;font-weight:700;color:${isOpen ? 'var(--ink)' : 'var(--ink2)'}">${d.place}</div><div class="ar" style="color:${isOpen ? 'var(--ink3)' : 'var(--muted)'}">${isOpen ? (best ? `أحسن ${fmt(best)}٪` : 'مفتوحة') : `تفتح بعد الوحدة ${fmt(d.unlock)}`}</div></div>
           <span style="font-size:12px;color:${best ? 'var(--mint)' : 'var(--muted)'}">${best ? '✓' : isOpen ? ico('chev', 14) : ico('lock', 14)}</span>
         </button>`;
       }).join('')}
     </div>
-  </div>`;
+  </div></div>`;
 }
 
 function screenDial(n) {
@@ -9910,11 +9924,11 @@ function lfSaveDone() {
 function lfHead(LF) {
   const m = SKMETA[LF.k];
   const total = LF.steps.length - 1;
-  return `<div class="between" style="margin-bottom:8px">
+  return `<div class="between" style="margin-bottom:12px;padding-top:6px">
     <button class="backbtn" data-skgo="${LF.k}">${ico('chev', 15)} ${m.name}</button>
     <span class="kbd">${fmt(Math.min(LF.i + 1, total))} من ${fmt(total)}</span>
   </div>
-  <div class="qbar"><i style="width:${Math.round((LF.i / Math.max(1, total)) * 100)}%"></i></div>`;
+  <div class="qbar" style="height:6px"><i style="width:${Math.round((LF.i / Math.max(1, total)) * 100)}%"></i></div>`;
 }
 function screenLFlow(k, id) {
   if (!LF || LF.k !== k || String(LF.id) !== String(id)) LF = lfBuild(k, id);
@@ -11406,7 +11420,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.140';
+const APP_VER = '5.141';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
