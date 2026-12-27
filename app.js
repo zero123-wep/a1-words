@@ -8927,7 +8927,7 @@ function screenLFlow(k, id) {
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:14px">${st.ar || 'اكتب إجابتك'}</b>
         ${st.t === 'gen' ? `<p class="kbd" style="margin-top:6px">سؤال من الدرس</p>` : ''}
-        ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب ${fmt(lfMinWords(st))} كلمات على الأقل وفيهم فعل.</p>` : ''}
+        ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب ${lfMinWordsTxt(st)} كلمات على الأقل وفيهم فعل.</p>` : ''}
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
         ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b>بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات</span></div>`
@@ -9054,7 +9054,7 @@ function lfOpenJudge(txt, st) {
   if (/\bi (is|are)\b/i.test(low)) errs.push('مع I بنقول «I am» مش «I is / I are».');
   if (/\b(is|are|am) (is|are|am)\b/i.test(low)) errs.push('فعل be مرة واحدة في الجملة.');
   const notes = errs.slice(0, 2);
-  if (toks.length < min) notes.unshift(`اكتب ${fmt(min)} كلمات على الأقل — انت كتبت ${fmt(toks.length)}.`);
+  if (toks.length < min) notes.unshift(`اكتب ${(LF_NUMW[min] || fmt(min))} كلمات على الأقل — انت كتبت ${fmt(toks.length)}.`);
   if (!hasVerb) notes.unshift('الجملة محتاجة فعل: am / is / are / have / like / go …');
   if (!content.length) notes.push('اكتب كلمة معنى حقيقية بترد على السؤال (اسم، مكان، حاجة بتحبها…).');
   if (!notes.length) {
@@ -9090,6 +9090,9 @@ function lfOpenStrict(txt) {
   return notes;
 }
 function lfMinWords(st) { const n = Number(st && st.minWords); return n >= 3 ? n : 5; }
+/* العدد بالكلام عشان الرقم العربي (٥) مايتقراش غلط (٠) */
+const LF_NUMW = { 3: 'تلات', 4: 'أربع', 5: 'خمس', 6: 'ست', 7: 'سبع', 8: 'تمن', 9: 'تسع', 10: 'عشر' };
+function lfMinWordsTxt(st) { const n = lfMinWords(st); return LF_NUMW[n] || fmt(n); }
 /* تقييم الجملة المفتوحة من الموديل: سطر أول OK/MISTAKE وبعده لحد ٣ ملاحظات */
 async function aiOpenReview(text, question) {
   if (typeof aiOnline !== 'function' || !aiOnline()) return null;
@@ -9126,7 +9129,7 @@ function lfOpenCheck(txt, st) {
     lfProgSave();
     render();
   };
-  if (toks.length < min) { finish(false, ['اكتب ' + fmt(min) + ' كلمات على الأقل — انت كتبت ' + fmt(toks.length) + '.'], 'local'); return; }
+  if (toks.length < min) { finish(false, ['اكتب ' + (LF_NUMW[min] || fmt(min)) + ' كلمات على الأقل — انت كتبت ' + fmt(toks.length) + '.'], 'local'); return; }
   const local = () => { const n = strict.slice(0, 3); if (!n.length) n.push('مش متأكد من القواعد — راجعها.'); finish(strict.length === 0, n, 'local'); };
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   LF.openChecking = true; LF.res = null; render();
@@ -10568,7 +10571,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.156';
+const APP_VER = '5.157';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
