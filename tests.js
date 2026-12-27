@@ -315,6 +315,18 @@ check('المدرب بيمر على Edge Function بس — مفيش مفتاح �
   assert(/getUser\(\)/.test(fn) && /rate_limited/.test(fn), 'مفيش تحقق مستخدم أو حد استخدام');
   return 'Edge Function + توكن المستخدم + حد ٤٠/ساعة';
 });
+
+check('مفيش استخدام من غير حساب — مسار الضيف اتشال', () => {
+  assert(html.indexOf('data-gate="guest"') < 0, 'لسه فيه زرار «كمّل كضيف»');
+  assert(html.indexOf('كمّل كضيف') < 0, 'لسه فيه نص «كمّل كضيف»');
+  assert(!/setGuest\(true\)/.test(html), 'لسه فيه مسار بيخلي الضيف يدخل');
+  const ng = html.slice(html.indexOf('function needsGate()'), html.indexOf('function needsGate()') + 400);
+  assert(ng.indexOf('isGuest') < 0, 'needsGate لسه بيسأل عن الضيف');
+  assert(/return !CloudAuth\.isIn\(\)/.test(ng), 'needsGate مش بيرجّع بوابة لكل اللي مش داخل');
+  assert(/function mergeScreen\(\)/.test(html) && /data-merge="both"/.test(html) && /data-merge="cloud"/.test(html), 'مفيش شاشة دمج/مقارنة');
+  assert(/function afterAuth\(\)/.test(html), 'مفيش مسار ما بعد الدخول');
+  return 'بوابة إجبارية + مقارنة قبل الدمج';
+});
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
