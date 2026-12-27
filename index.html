@@ -8358,7 +8358,7 @@ function homeAnimate() {
 /* كل قصة بتتولد من كلمات وتراكيب اتعلمها، وكل جملة بتعدي على بوابة: إنجليزي سليم + مفردات مسموحة.
    لو فشلت مرتين، بنرجع لقصة مكتوبة جاهزة. وكل قصة بتتكاش على الجهاز فبتفضل شغالة أوفلاين. */
 
-const GS_ALLOW = ('a an the is are am was were be been being he she it they we you i me him her them us my your his its their our this that these those and but or so because if when while then than also too very not no yes do does did done have has had can could will would should may might must there here what who where why how which one two three four five six seven eight nine ten first next last all some any many much more most other another each every both few little big small good bad new old nice happy sad hot cold long short high low young easy hard right wrong same different only just still even well again now today tomorrow yesterday morning afternoon evening night day days week month year time times hour minute thing things people person man woman boy girl friend friends family mother father brother sister son daughter school class teacher student work home house room city country car bus train food water tea coffee bread milk apple egg rice book books word words name names english arabic language story question answer help please thanks thank hello hi bye good morning night money shop market street road door window table chair phone computer music game games sport sports football play plays playing go goes going went come comes came get gets got make makes made take takes took give gives gave see sees saw look looks looked want wants wanted need needs needed like likes liked love loves loved eat eats ate drink drinks drank read reads sleep sleeps slept walk walks walked run runs ran sit sits sat stand stands stood open opens opened close closes closed start starts started finish finishes finished work works worked live lives lived study studies studied learn learns learned know knows knew think thinks thought say says said tell tells told speak speaks spoke listen listens listened watch watches watched wash washes washed buy buys bought sell sells sold pay pays paid find finds found use uses used try tries tried ask asks asked answer answers answered help helps helped call calls called show shows showed turn turns turned put puts put keep keeps kept leave leaves left meet meets met travel travels travelled visit visits visited want wants wanted clean cleans cleaned cook cooks cooked drive drives drove ride rides rode fly flies flew swim swims swam sing sings sang dance dances danced draw draws drew write writes wrote').split(/\s+/);
+const GS_ALLOW = ('in on at to of for with from by about after before under over into out up down near hey hi hello goodbye bye thanks thank sorry ok okay oh wow sure maybe please excuse welcome back a an the is are am was were be been being he she it they we you i me him her them us my your his its their our this that these those and but or so because if when while then than also too very not no yes do does did done have has had can could will would should may might must there here what who where why how which one two three four five six seven eight nine ten first next last all some any many much more most other another each every both few little big small good bad new old nice happy sad hot cold long short high low young easy hard right wrong same different only just still even well again now today tomorrow yesterday morning afternoon evening night day days week month year time times hour minute thing things people person man woman boy girl friend friends family mother father brother sister son daughter school class teacher student work home house room city country car bus train food water tea coffee bread milk apple egg rice book books word words name names english arabic language story question answer help please thanks thank hello hi bye good morning night money shop market street road door window table chair phone computer music game games sport sports football play plays playing go goes going went come comes came get gets got make makes made take takes took give gives gave see sees saw look looks looked want wants wanted need needs needed like likes liked love loves loved eat eats ate drink drinks drank read reads sleep sleeps slept walk walks walked run runs ran sit sits sat stand stands stood open opens opened close closes closed start starts started finish finishes finished work works worked live lives lived study studies studied learn learns learned know knows knew think thinks thought say says said tell tells told speak speaks spoke listen listens listened watch watches watched wash washes washed buy buys bought sell sells sold pay pays paid find finds found use uses used try tries tried ask asks asked answer answers answered help helps helped call calls called show shows showed turn turns turned put puts put keep keeps kept leave leaves left meet meets met travel travels travelled visit visits visited want wants wanted clean cleans cleaned cook cooks cooked drive drives drove ride rides rode fly flies flew swim swims swam sing sings sang dance dances danced draw draws drew write writes wrote').split(/\s+/);
 
 function gsVocab() {
   const set = {};
@@ -8438,21 +8438,22 @@ function gsFallback() {
   return { title: 'My day', lines: ['I am a student.', 'I go to school every day.', 'I like English.', 'My friend is happy.', 'We play football.'], questions: [], fixed: true };
 }
 let GST = null;
-function gsPrompt() {
+function gsPrompt(bad) {
   const words = gsVocabList(40).join(', ');
   return 'Write a very short A1 English story for an Egyptian beginner.\nUse ONLY these words (plus: a, an, the, is, are, am, and, in, on, at, to, my, he, she, it, they, we, you, I, very, not, can): ' + words +
+    (bad && bad.length ? '\nDo NOT use these words at all: ' + bad.join(', ') + '.' : '') +
     '\nRules: 5 sentences, each 4 to 8 words, present simple only, capital letter and full stop in every sentence. Then 2 easy questions about the story, each with 3 short options and one correct index.' +
     '\nReply ONLY with JSON: {"title":"3 words","lines":["sentence","sentence","sentence","sentence","sentence"],"questions":[{"q":"...","opts":["a","b","c"],"a":0}]}';
 }
 function gsStart(force) {
   const cached = force ? null : gsCached();
-  if (cached) { GST = { story: cached, state: 'ok', cached: true }; go('genstory'); return; }
+  if (cached) { GST = { story: cached, state: 'ok', cached: true }; if (!route || route.name !== 'genstory') go('genstory'); return; }
   GST = { story: null, state: 'busy', tries: 0 };
-  go('genstory');
+  if (!route || route.name !== 'genstory') go('genstory');
   gsTry(0);
 }
-function gsTry(n) {
-  const prompt = gsPrompt();
+function gsTry(n, bad) {
+  const prompt = gsPrompt(bad);
   aiQueue(() => aiCall([{ role: 'system', content: 'You write extremely simple A1 English for beginners. Reply with JSON only.' }, { role: 'user', content: prompt }], { timeout: 15000 }), 1)
     .then((raw) => {
       const j = aiParseJson(raw);
@@ -8464,12 +8465,14 @@ function gsTry(n) {
         render();
         return;
       }
-      if (n < 1) { gsTry(n + 1); return; }
+      const m = /^vocab:(.+)$/.exec(String(chk.why || ''));
+      const bad2 = m ? m[1].split('/').filter(Boolean) : (bad || []);
+      if (n < 1) { gsTry(n + 1, bad2); return; }
       GST = { story: gsFallback(), state: 'ok', fallback: true };
       render();
     })
     .catch(() => {
-      if (n < 1) { gsTry(n + 1); return; }
+      if (n < 1) { gsTry(n + 1, bad); return; }
       GS = { story: gsFallback(), state: 'ok', fallback: true };
       render();
     });
@@ -8597,7 +8600,7 @@ function render() {
   else if (route.name === 'rp') html = screenRp(route.n);
   else if (route.name === 'pron') html = screenPron(route.i);
   else if (route.name === 'talk') html = screenTalk();
-  else if (route.name === 'genstory') html = screenGenStory();
+  else if (route.name === 'genstory') { if (!GST) gsStart(false); html = screenGenStory(); }
   else if (route.name === 'leveltests') html = screenLevelTests();
   else if (route.name === 'leveltest') html = screenLevelTest(route.n);
   else if (route.name === 'story') html = screenStory();
@@ -8926,7 +8929,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.67';
+const APP_VER = '5.68';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
