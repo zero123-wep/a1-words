@@ -49,13 +49,21 @@ const cloudRest = (path, opts, token) => cloudReq('rest/v1', path, opts, token);
 
 /* مسح التقدم من السحابة — المسح المحلي لوحده بيرجع بعد أول pull.
    بيمسح صفوف المستخدم من الجداول التلاتة، وبيفضّي طابور المزامنة. */
+/* أي جدول فيه user_id لازم يتضاف هنا — ده مصدر الحقيقة الوحيد للمسح */
+const WIPE_TABLES = [
+  'user_word_progress',
+  'lesson_progress',
+  'activity_log',
+  'client_telemetry',
+  'coach_calls'
+];
 async function cloudWipeAll() {
   const s = (typeof CloudAuth !== 'undefined' && CloudAuth.session) ? CloudAuth.session() : null;
   const uid = s && s.user && s.user.id;
   const token = s && s.access_token;
   if (!uid || !token) return { ok: false, reason: 'no_user' };
   const detail = {};
-  for (const t of ['user_word_progress', 'lesson_progress', 'activity_log', 'client_telemetry']) {
+  for (const t of WIPE_TABLES) {
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
     detail[t] = { ok: r.ok, status: r.status || 0 };
   }
