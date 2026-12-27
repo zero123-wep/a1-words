@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
 
   const key = Deno.env.get('AI_API_KEY');
   const base = Deno.env.get('AI_BASE_URL') || 'https://api.openai.com/v1';
-  const model = Deno.env.get('AI_MODEL') || 'gpt-4o-mini';
+  const model = Deno.env.get('AI_MODEL') || 'gemini-2.5-flash-lite';
   if (!key) return json({ error: 'not_configured' }, 503);
 
   await supa.from('coach_calls').insert({ user_id: userId, kind: 'coach' });
@@ -72,7 +72,9 @@ Deno.serve(async (req: Request) => {
       signal: ctl.signal
     });
     clearTimeout(timer);
-    if (!r.ok) return json({ error: 'provider_' + r.status }, 502);
+    if (r.status === 429) return json({ error: 'busy', message: 'المدرّب مش متاح دلوقتي' }, 429);
+    if (r.status === 503 || r.status === 502) return json({ error: 'busy', message: 'المدرّب مش متاح دلوقتي' }, 503);
+    if (!r.ok) return json({ error: 'provider_error', status: r.status }, 502);
     const j = await r.json();
     const content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
     if (!content) return json({ error: 'empty' }, 502);
