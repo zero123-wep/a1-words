@@ -10718,7 +10718,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.124';
+const APP_VER = '5.125';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11308,7 +11308,7 @@ const CLOUD = {
   url: 'https://lwidkpzpcfyncmhvwizr.supabase.co',
   anonKey: 'sb_publishable_PKT0lj_seHaDgGBKO_r_Og_zoHsYx6W',      // publishable — آمن في المتصفح
   project: 'lwidkpzpcfyncmhvwizr',
-  masteryCols: false,          // بيتفعّل بعد ميجريشن 20261227000400
+  masteryCols: true,           // ميجريشن 20261227000400 اشتغل — الأعمدة التفصيلية بتتزامن
   region: 'eu-west-2'
 };
 
