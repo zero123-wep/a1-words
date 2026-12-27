@@ -8624,6 +8624,8 @@ function lfSceneFor(n) {
   return open.length ? open[open.length - 1] : SCENES[0];
 }
 /* تقدّم الدرس: بنحفظ آخر خطوة وصلها، عشان الكارت يبان نصه مكتمل */
+/* حالة درس المهارة التفاعلي — لازم تعلن قبل أي استخدام (كانت اتشالت في نسخة التصميم) */
+let LF = null;
 function lfKey(k, id) { return String(k) + ':' + String(id); }
 function lfProgSave() {
   if (!LF) return;
@@ -10167,7 +10169,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.135';
+const APP_VER = '5.136';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
