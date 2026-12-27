@@ -11022,7 +11022,7 @@ function talkEnClean(s) {
   t = t.replace(/^[\s،؛:!؟.\-–—]+/, '').trim();
   if (!t) return '';
   if ((t.match(/\(/g) || []).length !== (t.match(/\)/g) || []).length) t = t.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
-  t = t.replace(/\(\s*[-–—،,]*\s*\)/g, ' ').replace(/\s+([,.;!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  t = t.replace(/\(\s*[-–—]\s*/g, '(').replace(/\(\s*[-–—،,]*\s*\)/g, ' ').replace(/\s+([,.;!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
   if (!t) return '';
   /* ممنوع أي كلام عن العربي أو عن تعلّم اللغات في سطر الإنجليزي */
   const segs = talkSentences(t).filter((x) => !/arab/i.test(x) && !/languag/i.test(x));
@@ -12696,7 +12696,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.174';
+const APP_VER = '5.175';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
