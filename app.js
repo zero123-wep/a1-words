@@ -627,52 +627,42 @@ function screenHome() {
   const unitsDone = passedCount();
 
   return `<div class="screen">
-    <div class="between" style="margin-bottom:14px">
-      <div>
-        <p class="h1">${name ? 'أهلاً ' + name : 'أهلاً بيك'}</p>
-        <p class="sub">${cnt(learned, 'word')} بدأت تحفظها من ${fmt(WORDS.length)}</p>
-      </div>
+    <div class="topbar">
       <div class="row" style="gap:8px;align-items:center">
         <button class="spk" aria-label="الإعدادات" data-go="settings">${ico('gear',18)}</button>
-        <div class="chip pill-grad" style="font-size:12.5px">${ico('gem',13)} ${fmt(S.xp)}</div>
+        <span class="chip streak">${ico('fire',13)} ${cnt(S.streak || 0, 'day')}</span>
       </div>
+      <div class="brandmark">
+        <span class="brand-name">Learn English</span>
+        <span class="brand-sub">${cnt(learned, 'word')} من ${fmt(WORDS.length)}</span>
+      </div>
+    </div>
+
+    <div class="hero2">
+      <div class="h2-top">
+        <span class="h2-chip">${ico('target',12)} هدفك ${fmt(S.goal)} كلمة</span>
+        <span class="h2-date">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+      </div>
+      <p class="h2-hi">${name ? 'أهلاً يا ' + name : 'أهلاً بيك'}</p>
+      <p class="h2-sub">من ${fmt(S.goal)} كلمة خلصتها</p>
+      <div class="h2-big">${fmt(todayN)}</div>
+      <div class="h2-seg">${Array.from({ length: 8 }, (_, i) => `<i class="${i < Math.round((goalPct / 100) * 8) ? 'on' : ''}"></i>`).join('')}</div>
+      <button class="h2-cta" ${live ? 'data-go="home"' : (tgt ? `data-startlesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>
+        <span class="h2-cta-ico">${ico('play', 16)}</span>
+        <span>${live ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'}</span>
+      </button>
+    </div>
+
+    <div class="statrow">
+      <div class="stat"><b>${fmt(S.xp)}</b><span>نقطة خبرة</span></div>
+      <div class="stat"><b>${fmt(learned)}</b><span>كلمة بدأتها</span></div>
+      <div class="stat"><b>${fmt(S.streak || 0)}</b><span>يوم ورا بعض</span></div>
     </div>
 
     ${typeof homeTodayCard === 'function' ? homeTodayCard() : ''}
     ${typeof homeReadCard === 'function' ? homeReadCard() : ''}
     ${typeof weekCard === 'function' ? weekCard() : ''}
     ${typeof wpCard === 'function' ? wpCard() : ''}
-
-    <div class="hero">
-      <div class="glow"></div>
-      <div class="row" style="gap:16px;align-items:center;position:relative">
-        <div class="ring" style="width:132px;height:132px">
-          <svg width="132" height="132">
-            <defs>
-              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="var(--violet)"/><stop offset="1" stop-color="var(--mint)"/>
-              </linearGradient>
-            </defs>
-            <circle cx="66" cy="66" r="56" stroke="var(--track)" stroke-width="10" fill="none"/>
-            <circle cx="66" cy="66" r="56" stroke="url(#g1)" stroke-width="10" fill="none" stroke-linecap="round"
-              stroke-dasharray="${2 * Math.PI * 56}" stroke-dashoffset="${2 * Math.PI * 56 - (2 * Math.PI * 56 * goalPct) / 100}"
-              style="transition:stroke-dashoffset .9s cubic-bezier(.2,.9,.3,1);filter:drop-shadow(0 6px 16px rgba(45,225,168,.45))"/>
-          </svg>
-          <div class="val"><b>${fmt(todayN)}</b><span>من ${fmt(S.goal)} النهاردة</span></div>
-        </div>
-        <div style="flex:1;min-width:0">
-          <div class="row" style="gap:6px;flex-wrap:wrap">
-            <span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${cnt(S.streak, 'day')}</span>
-            <span class="chip">مستوى ${fmt(lv)}</span>
-          </div>
-          <div style="height:8px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:12px">
-            <i style="display:block;height:100%;width:${pct}%;border-radius:999px;
-              background:linear-gradient(90deg,var(--violet),var(--mint));transition:width .8s;box-shadow:0 0 14px rgba(45,225,168,.6)"></i>
-          </div>
-          <div class="kbd" style="margin-top:6px">${fmt(pct)}% للمستوى ${fmt(lv + 1)}</div>
-        </div>
-      </div>
-    </div>
 
     ${typeof homeTalkCard === 'function' ? homeTalkCard() : ''}
     ${typeof homeAskCard === 'function' ? homeAskCard() : ''}
@@ -9549,7 +9539,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.110';
+const APP_VER = '5.111';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
