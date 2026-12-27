@@ -9498,7 +9498,7 @@ function aiParseJson(raw) {
 
 /* طبقة الشبكة: ١٥ ثانية، محاولة صامتة واحدة، بعدها endpoint تاني، وبعدها القواعد */
 let AI_CTL = null;
-function aiPost(ep, msgs, ms) {
+function aiPost(ep, msgs, ms, opt) {
   const url = (ep && ep.u) ? ep.u : aiEndpoint();
   if (!url) return Promise.reject(new Error('ai-not-configured'));
   const isFn = /\/functions\/v1\/coach$/.test(url);
@@ -9515,7 +9515,7 @@ function aiPost(ep, msgs, ms) {
     fetch(url, {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: 260 }),
+      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: (opt && opt.maxTokens) || 260 }),
       signal: ctl.signal
     }).then((r) => {
       if (!r.ok) {
@@ -9589,7 +9589,7 @@ async function aiCall(msgs, opt) {
   let last = null;
   for (let i = 0; i < eps.length; i++) {
     for (let a = 0; a < 2; a++) {
-      try { return await aiPost(eps[i], msgs, (opt && opt.timeout) || 15000); }
+      try { return await aiPost(eps[i], msgs, (opt && opt.timeout) || 15000, opt); }
       catch (e) {
         last = e;
         if (e && e.status >= 500 && a === 0) {
@@ -10162,16 +10162,14 @@ function talkGenOne(idx) {
   if (typeof aiOnline !== 'function' || !aiOnline()) return;
   TALK_GEN_BUSY = true;
   const name = TALK_SEEDS[idx];
-  const sys = 'You design ONE short English speaking situation for an Egyptian A1 beginner. Topic in Arabic: «' + name + '».'
-    + ' Reply with JSON only, no markdown, no comments, exactly this shape:'
-    + ' {"ar":"<topic name in Egyptian Arabic>","en":"<topic in English>","kind":"<short Arabic label like موقف بسيط>",'
-    + ' "start":{"en":"<one short English line the partner says>","ar":"<its Arabic>"},'
-    + ' "openers":[{"ar":"<what the learner must say, in Arabic>","say":"<the English sentence>","hint":"<short Arabic hint>"}],'
-    + ' "core":[5 items like openers]}'
-    + ' Rules: A1 only, 8 words max per English sentence, everyday words, no Arabic letters inside "say", no duplicate sentences.';
-  aiCall([{ role: 'system', content: sys }, { role: 'user', content: 'Topic: ' + name }], { timeout: 20000 }).then((raw) => {
+  const sys = 'Make ONE A1 English speaking situation for an Egyptian beginner. Topic: «' + name + '».'
+    + ' Reply with JSON only (no markdown):'
+    + ' {"ar":"الموضوع بالعربي","en":"topic","kind":"موقف بسيط","start":{"en":"one short English line","ar":"ترجمتها"},'
+    + ' "openers":[{"ar":"المطلوب بالعربي","say":"English sentence","hint":"تلميح"}],"core":[4 items like openers]}'
+    + ' A1 only, 8 words max per English sentence, no Arabic inside "say".';
+  aiCall([{ role: 'system', content: sys }, { role: 'user', content: 'Topic: ' + name }], { timeout: 20000, maxTokens: 400 }).then((raw) => {
     const o = talkJson(raw);
-    if (!talkGenOk(o)) return;
+    if (!talkGenOk(o)) { TALK_GEN_BUSY = false; return; }
     const t = {
       id: 's' + idx,
       ar: String(o.ar || name).slice(0, 40),
@@ -11610,7 +11608,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.188';
+const APP_VER = '5.189';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
