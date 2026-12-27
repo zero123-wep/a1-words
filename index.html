@@ -11060,134 +11060,134 @@ function talkReview() {
 const TSB = [
   { id: 'transport', kind: 'موقف بسيط', ar: 'المواصلات', en: 'Transport', start: { en: "Hi! Let's talk about transport. Where are you going today?", ar: 'أهلاً! هنتكلم عن المواصلات. رايح فين النهاردة؟' },
     openers: [
-      { ar: 'انت على المحطة وعايز تشتري تذكرة للمدينة. ابدأ الكلام واطلب تذكرة.', say: "Hi, I'd like a ticket to the city centre, please.", hint: 'ابدأ بـ Hi، وبعدها I would like، وبعدها a ticket.' },
-      { ar: 'راكب تاكسي ووصلت. ابدأ واطلب منه يقف هنا.', say: 'Could you stop here, please?', hint: 'استخدم Could you وبعدها stop here، وبعدها please.' },
-      { ar: 'واقف على الرصيف وعايز تتأكد إن القطر ده رايح القاهرة. ابدأ بسؤال.', say: 'Excuse me, is this the train to Cairo?', hint: 'ابدأ بـ Excuse me واسأل بـ Is this وبعدها the train to Cairo.' },
-      { ar: 'عايز تعرف ميعاد آخر مترو. ابدأ الكلام بسؤال.', say: 'Excuse me, what time is the last metro?', hint: 'اسأل بـ What time وبعدها is the last metro.' }
+      { ar: 'انت على محطة القطر وعايز تذكرة للمدينة. ابدأ الكلام واطلب التذكرة.', say: "Hi, I'd like a ticket to the city centre, please.", hint: 'ابدأ بـ Hi، وبعدها I would like، وبعدها a ticket.' },
+      { ar: 'عايز تعرف التذكرة بكام قبل ما تشتري. ابدأ واسأل عن السعر.', say: 'How much is a ticket to the city centre?', hint: 'اسأل عن السعر بـ How much وبعدها is a ticket.' },
+      { ar: 'عايز تعرف القطر بيقوم من رصيف كام. ابدأ واسأل.', say: 'Which platform does it leave from?', hint: 'اسأل بـ Which platform وبعدها does it leave from.' },
+      { ar: 'عايز تعرف آخر قطر بيقوم امتى. ابدأ الكلام بسؤال.', say: 'Excuse me, what time is the last train?', hint: 'اسأل بـ What time وبعدها is the last train.' }
     ],
     core: [
-      { ar: 'اسأل عن سعر التذكرة للمدينة.', say: 'How much is a ticket to the city centre?', hint: 'اسأل عن السعر بـ How much وبعدها is a ticket.' },
-      { ar: 'اسأل القطر بيقوم الساعة كام.', say: 'What time does the train leave?', hint: 'في السؤال بنقول does والفعل بيرجع من غير s.' },
-      { ar: 'اسأل عن المحطة الجاية.', say: 'What is the next station?', hint: 'اسأل بـ What is وبعدها the next station.' },
-      { ar: 'قول للموظف إنك عايز تروح المطار.', say: 'I want to go to the airport.', hint: 'I want to وبعدها المكان.' },
-      { ar: 'اسأل لو التذكرة دي صالحة طول اليوم.', say: 'Is this ticket good for today?', hint: 'سؤال بـ Is this وبعدها ticket good for today.' }
+      { ar: 'الموظف سألك عايز إيه. قول إنك عايز تذكرة للمدينة.', say: "I'd like a ticket to the city centre, please.", hint: 'I would like وبعدها a ticket to.' },
+      { ar: 'عايز تعرف التذكرة بكام. اسأل الموظف عن السعر.', say: 'How much is a ticket to the city centre?', hint: 'اسأل عن السعر بـ How much وبعدها is a ticket.' },
+      { ar: 'عايز تعرف القطر بيقوم الساعة كام. اسأل الموظف.', say: 'What time does the train leave?', hint: 'في السؤال بنقول does والفعل بيرجع من غير s.' },
+      { ar: 'عايز تعرف القطر بيقوم من رصيف كام. اسأل.', say: 'Which platform does it leave from?', hint: 'اسأل بـ Which platform وبعدها does it leave from.' },
+      { ar: 'راكب وعايز تعرف اسم المحطة الجاية. اسأل.', say: 'What is the next station?', hint: 'اسأل بـ What is وبعدها the next station.' }
     ] },
   { id: 'shopping', kind: 'سؤال وجواب', ar: 'الشوبينج', en: 'Shopping', start: { en: "Hi! Let's talk about shopping. What do you want to buy?", ar: 'أهلاً! هنتكلم عن الشوبينج. عايز تشتري إيه؟' },
     openers: [
-      { ar: 'انت في محل هدوم وعايز تشوف قميص. ابدأ واطلب تشوفه.', say: 'Hello, can I see that shirt, please?', hint: 'اطلب بـ Can I see وبعدها that shirt.' },
+      { ar: 'انت في محل هدوم وعايز تشوف قميص. ابدأ الكلام واطلب تشوفه.', say: 'Hello, can I see that shirt, please?', hint: 'اطلب بـ Can I see وبعدها that shirt.' },
       { ar: 'داخل محل وعايز تعرف بيقفلوا امتى. ابدأ بالسؤال.', say: 'Excuse me, what time do you close?', hint: 'اسأل بـ What time do you وبعدها close.' },
-      { ar: 'عايز تسأل لو عندهم نفس الحاجة بمقاس أكبر.', say: 'Do you have this in a bigger size?', hint: 'اسأل بـ Do you have this in وبعدها a bigger size.' }
+      { ar: 'عايز تسأل لو عندهم نفس الحاجة بمقاس أكبر. ابدأ بالسؤال.', say: 'Do you have this in a bigger size?', hint: 'اسأل بـ Do you have this in وبعدها a bigger size.' }
     ],
     core: [
-      { ar: 'اسأل عن سعر الحاجة اللي في إيدك.', say: 'How much is this?', hint: 'اسأل عن السعر بـ How much is this.' },
-      { ar: 'اسأل لو فيه خصم.', say: 'Is there a discount?', hint: 'اسأل بـ Is there وبعدها a discount.' },
-      { ar: 'قول إنك بس بتتفرج.', say: "I'm just looking, thanks.", hint: 'قول I am just looking وبعدها thanks.' },
-      { ar: 'اطلب تدفع بالكارت.', say: 'Can I pay by card?', hint: 'اطلب بـ Can I pay by card.' },
-      { ar: 'اشكر البايع وقول مفيش حاجة تانية.', say: "Thank you, that's all.", hint: 'قول Thank you وبعدها that is all.' }
+      { ar: 'شفت قميص عاجبك وعايز تعرف سعره. اسأل البايع.', say: 'How much is this shirt?', hint: 'اسأل عن السعر بـ How much is this.' },
+      { ar: 'القميص ضيق وعايز مقاس أكبر. اسأل لو عندهم مقاس أكبر.', say: 'Do you have this in a bigger size?', hint: 'اسأل بـ Do you have this in وبعدها a bigger size.' },
+      { ar: 'عايز تعرف لو فيه خصم على القميص. اسأل البايع.', say: 'Is there a discount?', hint: 'اسأل بـ Is there وبعدها a discount.' },
+      { ar: 'قررت تشتريه وعايز تدفع بالكارت. اطلب الدفع بالكارت.', say: 'Can I pay by card?', hint: 'اطلب بـ Can I pay by card.' },
+      { ar: 'خلصت ومش عايز حاجة تانية. اشكر البايع وقول كده.', say: "Thank you, that's all.", hint: 'قول Thank you وبعدها that is all.' }
     ] },
   { id: 'home', kind: 'وصف بسيط', ar: 'البيت', en: 'Home', start: { en: "Hi! Let's talk about your home. Where do you live?", ar: 'أهلاً! هنتكلم عن بيتك. ساكن فين؟' },
     openers: [
-      { ar: 'جارك بيسألك عن سكنك. ابدأ وقول ساكن فين.', say: 'I live in a small flat near the metro.', hint: 'قول I live in وبعدها وصف المكان.' },
+      { ar: 'جارك سألك ساكن فين. ابدأ الكلام وقول مكان سكنك.', say: 'I live in a small flat near the metro.', hint: 'قول I live in وبعدها وصف المكان.' },
       { ar: 'حد سألك ساكن مع مين. ابدأ ورد.', say: 'I live with my family.', hint: 'قول I live with وبعدها my family.' },
-      { ar: 'بتتكلم عن بيتك. ابدأ وقول فيه كام أوضة.', say: 'There are two rooms in my flat.', hint: 'مع الجمع بنقول There are.' }
+      { ar: 'بتتكلم عن بيتك وعايز تقول فيه كام أوضة. ابدأ وقول.', say: 'There are two rooms in my flat.', hint: 'مع الجمع بنقول There are.' }
     ],
     core: [
-      { ar: 'قول إن عندك أوضة نوم واحدة.', say: 'There is one bedroom.', hint: 'مع المفرد بنقول There is.' },
-      { ar: 'قول إن المطبخ صغير.', say: 'The kitchen is small.', hint: 'The kitchen وبعدها is small.' },
-      { ar: 'قول إن البيت قريب من شغلك.', say: 'My flat is near my work.', hint: 'استخدم near يعني قريب من.' },
-      { ar: 'قول إنك بتنضف البيت يوم الجمعة.', say: 'I clean the flat on Friday.', hint: 'مع أيام الأسبوع بنقول on.' },
-      { ar: 'قول إن الجيران كويسين.', say: 'The neighbours are nice.', hint: 'الجمع بياخد are.' }
+      { ar: 'جارك سألك عندك كام أوضة نوم. قول عنده أوضة واحدة.', say: 'There is one bedroom.', hint: 'مع المفرد بنقول There is.' },
+      { ar: 'جارك سألك عن المطبخ. قول إنه صغير.', say: 'The kitchen is small.', hint: 'The kitchen وبعدها is small.' },
+      { ar: 'عايز تقول إن بيتك قريب من شغلك. قول كده.', say: 'My flat is near my work.', hint: 'استخدم near يعني قريب من.' },
+      { ar: 'جارك سألك بتنضف البيت امتى. قول يوم الجمعة.', say: 'I clean the flat on Friday.', hint: 'مع أيام الأسبوع بنقول on.' },
+      { ar: 'جارك سألك عن الجيران. قول إنهم كويسين.', say: 'The neighbours are nice.', hint: 'الجمع بياخد are.' }
     ] },
   { id: 'work', kind: 'موقف بسيط', ar: 'الشغل', en: 'Work', start: { en: "Hi! Let's talk about work. What do you do?", ar: 'أهلاً! هنتكلم عن الشغل. بتشتغل إيه؟' },
     openers: [
-      { ar: 'حد سألك بتشتغل إيه. ابدأ وعرّفه بشغلك.', say: 'I work in a shop in the city centre.', hint: 'قول I work in وبعدها المكان.' },
-      { ar: 'بتتكلم عن يومك. ابدأ وقول بتبدأ الشغل الساعة كام.', say: "I start work at nine o'clock.", hint: 'مع الساعة بنقول at.' },
-      { ar: 'حد سألك بتحب شغلك ولا لأ. ابدأ ورد.', say: "I like my job, but it's very busy.", hint: 'اربط بجملتين بـ but.' }
+      { ar: 'حد سألك بتشتغل إيه وفين. ابدأ وعرّفه بشغلك ومكانه.', say: 'I work in a shop in the city centre.', hint: 'قول I work in وبعدها المكان.' },
+      { ar: 'زميل سألك بتبدأ الشغل الساعة كام. ابدأ ورد.', say: "I start work at nine o'clock.", hint: 'مع الساعة بنقول at.' },
+      { ar: 'حد سألك بتحب شغلك ولا لأ. ابدأ ورد بصراحة.', say: "I like my job, but it's very busy.", hint: 'اربط جملتين بـ but.' }
     ],
     core: [
-      { ar: 'قول بتشتغل فين.', say: 'I work in an office.', hint: 'قبل الصوت المتحرك بنقول an.' },
-      { ar: 'قول بتشتغل من امتى لامتى.', say: 'I work from nine to five.', hint: 'من كذا لكذا = from وبعدها to.' },
-      { ar: 'قول بتعمل إيه في شغلك.', say: 'I answer the phone and help people.', hint: 'اربط فعلين بـ and.' },
-      { ar: 'قول الشغل بعيد عن البيت.', say: 'My work is far from my home.', hint: 'بعيد عن = far from.' },
-      { ar: 'قول إنك بتحب تشتغل مع ناس.', say: 'I like working with people.', hint: 'بعد like بنحط الفعل بـ ing.' }
+      { ar: 'حد سألك بتشتغل فين بالظبط. قول في مكتب.', say: 'I work in an office.', hint: 'قبل الصوت المتحرك بنقول an.' },
+      { ar: 'حد سألك بتبدأ وتخلص امتى. قول من تسعة لخمسة.', say: 'I work from nine to five.', hint: 'من كذا لكذا = from وبعدها to.' },
+      { ar: 'حد سألك بتعمل إيه في شغلك. قول بتجاوب التليفون وتساعد الناس.', say: 'I answer the phone and help people.', hint: 'اربط فعلين بـ and.' },
+      { ar: 'عايز تقول إن الشغل بعيد عن البيت. قول كده.', say: 'My work is far from my home.', hint: 'بعيد عن = far from.' },
+      { ar: 'عايز تقول إنك بتحب تشتغل مع ناس. قول كده.', say: 'I like working with people.', hint: 'بعد like بنحط الفعل بـ ing.' }
     ] },
   { id: 'food', kind: 'موقف بسيط', ar: 'الأكل', en: 'Food', start: { en: "Hi! Let's talk about food. What do you like to eat?", ar: 'أهلاً! هنتكلم عن الأكل. بتحب تاكل إيه؟' },
     openers: [
-      { ar: 'انت في مطعم وعايز تطلب. ابدأ واطلب ساندويتش فراخ.', say: 'Can I have a chicken sandwich, please?', hint: 'اطلب بـ Can I have وبعدها الأكل.' },
-      { ar: 'الجارسون جايلك. ابدأ وقوله عايز تشوف المنيو.', say: 'Can I see the menu, please?', hint: 'اطلب بـ Can I see the menu.' },
+      { ar: 'انت في مطعم والجارسون جايلك. ابدأ الكلام واطلب ساندويتش فراخ.', say: 'Can I have a chicken sandwich, please?', hint: 'اطلب بـ Can I have وبعدها الأكل.' },
+      { ar: 'قعدت على الترابيزة وعايز تشوف المنيو. ابدأ واطلب المنيو.', say: 'Can I see the menu, please?', hint: 'اطلب بـ Can I see the menu.' },
       { ar: 'خلصت الأكل وعايز الحساب. ابدأ واطلبه.', say: 'Can I have the bill, please?', hint: 'الحساب في المطعم اسمه the bill.' }
     ],
     core: [
-      { ar: 'اطلب ماية.', say: 'Can I have some water, please?', hint: 'مع اللي مابيتعدش بنقول some.' },
-      { ar: 'قول إنك جعان.', say: "I'm hungry.", hint: 'I am وبعدها hungry.' },
-      { ar: 'قول الأكل حلو أوي.', say: 'The food is very good.', hint: 'The food وبعدها is very good.' },
-      { ar: 'اسأل لو فيه أكل مش حار.', say: 'Is there food without chilli?', hint: 'من غير = without.' },
-      { ar: 'قول إنك مش عايز حاجة تانية.', say: "No, thank you. That's all.", hint: 'قول No, thank you وبعدها that is all.' }
+      { ar: 'عايز ماية مع الأكل. اطلب ماية من الجارسون.', say: 'Can I have some water, please?', hint: 'مع اللي مابيتعدش بنقول some.' },
+      { ar: 'الجارسون سألك الأكل حلو؟ قول إنه حلو أوي.', say: 'The food is very good.', hint: 'The food وبعدها is very good.' },
+      { ar: 'عايز تعرف لو فيه أكل مش حار. اسأل الجارسون.', say: 'Is there food without chilli?', hint: 'من غير = without.' },
+      { ar: 'عايز تقول إنك مش عايز حاجة تانية. قول كده للجارسون.', say: "No, thank you. That's all.", hint: 'قول No, thank you وبعدها that is all.' },
+      { ar: 'الجارسون سألك عايز تشرب إيه. اطلب عصير برتقان.', say: 'Orange juice, please.', hint: 'اطلب المشروب وبعدها please.' }
     ] },
   { id: 'travel', kind: 'سؤال وجواب', ar: 'السفر', en: 'Travel', start: { en: "Hi! Let's talk about travel. Where do you want to go?", ar: 'أهلاً! هنتكلم عن السفر. عايز تسافر فين؟' },
     openers: [
-      { ar: 'انت في المطار وعايز تعرف البوابة فين. ابدأ بالسؤال.', say: 'Excuse me, where is the gate?', hint: 'اسأل عن المكان بـ Where is.' },
-      { ar: 'واقف على استقبال الفندق وعندك حجز. ابدأ وقلهم.', say: 'Hello, I have a booking.', hint: 'قول I have a booking.' },
-      { ar: 'حد سألك مسافر فين. ابدأ وقول رايح فين وقد إيه.', say: "I'm going to Alexandria for three days.", hint: 'المدة بنقولها بـ for.' }
+      { ar: 'وصلت الفندق وعندك حجز. ابدأ وقول للاستقبال عندك حجز.', say: 'Hello, I have a booking.', hint: 'قول I have a booking.' },
+      { ar: 'محتاج أوضة ومش عارف فيه فاضي ولا لأ. ابدأ واسأل لو فيه أوضة فاضية.', say: 'Do you have any rooms free?', hint: 'اسأل بـ Do you have any rooms.' },
+      { ar: 'وصلت وعايز تعرف الأسانسير فين. ابدأ واسأل.', say: 'Excuse me, where is the lift?', hint: 'اسأل عن المكان بـ Where is.' }
     ],
     core: [
-      { ar: 'قول إنك مسافر يوم الجمعة.', say: "I'm travelling on Friday.", hint: 'مع اليوم بنقول on.' },
-      { ar: 'اسأل الفندق لو الفطار داخل في السعر.', say: 'Is breakfast included?', hint: 'اسأل بـ Is breakfast included.' },
-      { ar: 'قول عايز أوضة لليلتين.', say: "I'd like a room for two nights.", hint: 'I would like وبعدها a room for.' },
-      { ar: 'اسأل عن باسورد الواي فاي.', say: 'What is the wifi password?', hint: 'اسأل بـ What is the wifi password.' },
-      { ar: 'قول إنك هتمشي بكرة الصبح.', say: "I'm leaving tomorrow morning.", hint: 'الحاضر المستمر للتخطيط: I am leaving.' }
+      { ar: 'في استقبال الفندق عايز أوضة لليلتين. اطلب الأوضة.', say: "I'd like a room for two nights.", hint: 'I would like وبعدها a room for.' },
+      { ar: 'عايز تعرف لو الفطار داخل في سعر الأوضة. اسأل.', say: 'Is breakfast included?', hint: 'اسأل بـ Is breakfast included.' },
+      { ar: 'عايز تعرف باسورد الواي فاي. اسأل الاستقبال.', say: 'What is the wifi password?', hint: 'اسأل بـ What is the wifi password.' },
+      { ar: 'عايز تقول إنك هتمشي بكرة الصبح. قول كده.', say: "I'm leaving tomorrow morning.", hint: 'الحاضر المستمر للتخطيط: I am leaving.' },
+      { ar: 'عايز تعرف القطر بيروح المطار منين. اسأل.', say: 'Where can I get the train to the airport?', hint: 'اسأل بـ Where can I get the train to.' }
     ] },
   { id: 'health', kind: 'موقف بسيط', ar: 'الدكتور', en: 'Doctor', start: { en: "Hi! Let's talk about the doctor. How do you feel today?", ar: 'أهلاً! هنتكلم عن الدكتور. حاسس بإيه النهاردة؟' },
     openers: [
-      { ar: 'انت في العيادة. ابدأ وقول عايز تشوف الدكتور.', say: "Hello, I'd like to see the doctor, please.", hint: 'I would like to see وبعدها the doctor.' },
-      { ar: 'الدكتور سألك مالك. ابدأ وقول تعبان فين.', say: 'I have a headache.', hint: 'قول I have a وبعدها المكان اللي بيوجعك.' },
-      { ar: 'انت في الصيدلية وعايز دوا للبرد. ابدأ واطلب.', say: 'I need something for a cold, please.', hint: 'I need something for وبعدها المشكلة.' }
+      { ar: 'انت في العيادة وعايز تشوف الدكتور. ابدأ الكلام واطلب مقابلة الدكتور.', say: "Hello, I'd like to see the doctor, please.", hint: 'I would like to see وبعدها the doctor.' },
+      { ar: 'الدكتور سألك مالك. ابدأ وقول عندك صداع.', say: 'I have a headache.', hint: 'قول I have a وبعدها المكان اللي بيوجعك.' },
+      { ar: 'عايز تحجز مع الدكتور بكرة. ابدأ واطلب ميعاد.', say: 'Can I book an appointment for tomorrow, please?', hint: 'اطلب بـ Can I book an appointment.' }
     ],
     core: [
-      { ar: 'قول عندك وجع في بطنك.', say: 'I have a stomach ache.', hint: 'قول I have a stomach ache.' },
-      { ar: 'قول حاسس بحرارة.', say: 'I feel hot.', hint: 'I feel وبعدها hot.' },
-      { ar: 'اسأل الدوا ده يتاخد امتى.', say: 'When do I take this medicine?', hint: 'في السؤال بنقدم do.' },
-      { ar: 'قول إنك مش قادر تنام بالليل.', say: "I can't sleep at night.", hint: 'can not = cannot، وبعدها الفعل من غير to.' },
-      { ar: 'قول إنك أحسن دلوقتي.', say: 'I feel better now.', hint: 'I feel better وبعدها now.' }
+      { ar: 'الدكتور سألك فيه إيه تاني. قول عندك وجع في بطنك.', say: 'I have a stomach ache.', hint: 'قول I have a stomach ache.' },
+      { ar: 'عايز تقول إنك حاسس بحرارة. قول كده للدكتور.', say: 'I feel hot.', hint: 'I feel وبعدها hot.' },
+      { ar: 'عايز تقول إنك مش قادر تنام بالليل. قول كده.', say: "I can't sleep at night.", hint: 'can not = cannot، وبعدها الفعل من غير to.' },
+      { ar: 'عايز تعرف الدوا ده يتاخد امتى. اسأل الدكتور.', say: 'When do I take this medicine?', hint: 'في السؤال بنقدم do.' },
+      { ar: 'بقيت أحسن وعايز تقول كده للدكتور. قول.', say: 'I feel better now.', hint: 'I feel better وبعدها now.' }
     ] },
   { id: 'phone', kind: 'مكالمة قصيرة', ar: 'التليفون', en: 'Phone', start: { en: "Hi! Let's talk on the phone. Who do you call every day?", ar: 'أهلاً! هنتكلم عن التليفون. بتتصل بمين كل يوم؟' },
     openers: [
+      { ar: 'بتتصل بمكان شغل. ابدأ المكالمة وعرّفهم بنفسك.', say: 'Hello, this is Abdelrahman speaking.', hint: 'في التليفون بنقول this is وبعدها اسمك.' },
       { ar: 'بتكلم صاحبك. ابدأ واطمن عليه.', say: 'Hi Ahmed, how are you?', hint: 'ابدأ بـ Hi وبعدها الاسم، واسأل How are you.' },
-      { ar: 'بتتصل بمكان شغل. ابدأ وعرّفهم بنفسك.', say: 'Hello, this is Abdelrahman speaking.', hint: 'في التليفون بنقول this is وبعدها اسمك.' },
-      { ar: 'محدش رد وعايز تسيب رسالة. ابدأ واطلب.', say: 'Can I leave a message, please?', hint: 'اطلب بـ Can I leave a message.' }
+      { ar: 'محدش رد وعايز تسيب رسالة. ابدأ واطلب تسيب رسالة.', say: 'Can I leave a message, please?', hint: 'اطلب بـ Can I leave a message.' }
     ],
     core: [
-      { ar: 'قول إنك مش سامع كويس.', say: "Sorry, I can't hear you well.", hint: 'قول Sorry وبعدها I can not hear you well.' },
-      { ar: 'اطلب منه يتكلم أبطأ.', say: 'Can you speak more slowly, please?', hint: 'اطلب بـ Can you speak more slowly.' },
-      { ar: 'قول إنك هتتصل تاني بعدين.', say: "I'll call you back later.", hint: 'I will = I will call you back.' },
-      { ar: 'قول إنك مشغول دلوقتي.', say: "I'm busy now.", hint: 'I am busy وبعدها now.' },
-      { ar: 'قول مع السلامة وقول هتشوفه بكرة.', say: 'Okay, see you tomorrow.', hint: 'قول See you وبعدها tomorrow.' }
+      { ar: 'بتتصل بصاحبك وعايز تكلمه هو. اطلب تكلمه.', say: 'Can I speak to Ahmed, please?', hint: 'اطلب بـ Can I speak to وبعدها الاسم.' },
+      { ar: 'الخط وحش ومش سامع كويس. قول كده.', say: "Sorry, I can't hear you well.", hint: 'قول Sorry وبعدها I can not hear you well.' },
+      { ar: 'اللي معاك بيتكلم بسرعة. اطلب منه يتكلم أبطأ.', say: 'Can you speak more slowly, please?', hint: 'اطلب بـ Can you speak more slowly.' },
+      { ar: 'انت مشغول دلوقتي. قول إنك هتتصل تاني بعدين.', say: "I'll call you back later.", hint: 'I will = I will call you back.' },
+      { ar: 'خلصت المكالمة. سلم وقول هتشوفه بكرة.', say: 'Okay, see you tomorrow.', hint: 'قول See you وبعدها tomorrow.' }
     ] },
   { id: 'meet', kind: 'أول محادثة', ar: 'التعارف', en: 'Meeting people', start: { en: "Hi! Nice to meet you. What's your name?", ar: 'أهلاً! تشرفنا. اسمك إيه؟' },
     openers: [
       { ar: 'قابلت حد جديد. ابدأ وعرّف نفسك.', say: "Hi, I'm Abdelrahman. Nice to meet you.", hint: 'قول I am وبعدها اسمك، وبعدها Nice to meet you.' },
-      { ar: 'حد سألك منين. ابدأ ورد.', say: "I'm from Egypt, but I live in Cairo.", hint: 'منين = from، وساكن فين = live in.' },
-      { ar: 'بتتكلم مع زميل جديد. ابدأ واسأله اسمه.', say: "What's your name?", hint: 'اسأل بـ What is your name.' }
+      { ar: 'حد سألك منين. ابدأ ورد بالبلد والمدينة.', say: "I'm from Egypt, but I live in Cairo.", hint: 'منين = from، وساكن فين = live in.' },
+      { ar: 'بتتكلم مع زميل جديد وعايز تعرف اسمه. ابدأ واسأل.', say: "What's your name?", hint: 'اسأل بـ What is your name.' }
     ],
     core: [
-      { ar: 'اسأل حد منين.', say: 'Where are you from?', hint: 'اسأل بـ Where are you from.' },
-      { ar: 'قول إنجليزيك بقى أحسن.', say: 'My English is getting better.', hint: 'بيتحسن = is getting better.' },
-      { ar: 'اسأل حد بيشتغل إيه.', say: 'What do you do?', hint: 'في السؤال بنقول What do you do.' },
-      { ar: 'قول إنك بتتعلم إنجليزي كل يوم.', say: 'I study English every day.', hint: 'كل يوم = every day.' },
-      { ar: 'قول إن الكلام معاه كان حلو.', say: 'It was nice talking to you.', hint: 'قول It was nice talking to you.' }
+      { ar: 'عايز تعرف اللي قدامك منين. اسأله.', say: 'Where are you from?', hint: 'اسأل بـ Where are you from.' },
+      { ar: 'عايز تعرف بيشتغل إيه. اسأله.', say: 'What do you do?', hint: 'في السؤال بنقول What do you do.' },
+      { ar: 'عايز تقول إن إنجليزيك بقى أحسن. قول كده.', say: 'My English is getting better.', hint: 'بيتحسن = is getting better.' },
+      { ar: 'عايز تقول إنك بتتعلم إنجليزي كل يوم. قول كده.', say: 'I study English every day.', hint: 'كل يوم = every day.' },
+      { ar: 'الكلام معاه كان حلو وعايز تقول كده قبل ما تمشي.', say: 'It was nice talking to you.', hint: 'قول It was nice talking to you.' }
     ] },
   { id: 'money', kind: 'سؤال وجواب', ar: 'المصاري', en: 'Money', start: { en: "Hi! Let's talk about money. Do you pay by card or cash?", ar: 'أهلاً! هنتكلم عن المصاري. بتدفع بالكارت ولا كاش؟' },
     openers: [
-      { ar: 'انت في البنك وعايز تعرف الماكينة فين. ابدأ بالسؤال.', say: 'Excuse me, where is the cash machine?', hint: 'اسأل عن المكان بـ Where is.' },
-      { ar: 'عايز تغيّر فلوس. ابدأ واطلب.', say: "I'd like to change some money, please.", hint: 'I would like to change some money.' },
+      { ar: 'انت في البنك ومش لاقي ماكينة الفلوس. ابدأ واسأل عنها.', say: 'Excuse me, where is the cash machine?', hint: 'اسأل عن المكان بـ Where is.' },
+      { ar: 'عايز تغيّر فلوس في البنك. ابدأ واطلب التغيير.', say: "I'd like to change some money, please.", hint: 'I would like to change some money.' },
       { ar: 'حد سألك معاك كاش ولا لأ. ابدأ ورد.', say: "I don't have any cash.", hint: 'في النفي بنقول do not have any.' }
     ],
     core: [
-      { ar: 'اسأل لو بياخدوا كارت.', say: 'Do you take cards?', hint: 'اسأل بـ Do you take cards.' },
-      { ar: 'قول عايز تسحب خمسمية جنيه.', say: "I'd like to take out 500 pounds.", hint: 'تسحب = take out.' },
-      { ar: 'اسأل لو فيه عمولة.', say: 'Is there a charge?', hint: 'العمولة = a charge.' },
-      { ar: 'قول إنك نسيت الكارت في البيت.', say: 'I left my card at home.', hint: 'نسيت = left، وبعدها at home.' },
-      { ar: 'قول إنك هتدفع بعدين.', say: "I'll pay later.", hint: 'I will pay وبعدها later.' }
+      { ar: 'عايز تعرف لو فيه عمولة على التغيير. اسأل الموظف.', say: 'Is there a charge?', hint: 'العمولة = a charge.' },
+      { ar: 'عايز تعرف لو بياخدوا كارت. اسأل.', say: 'Do you take cards?', hint: 'اسأل بـ Do you take cards.' },
+      { ar: 'عايز تسحب خمسمية جنيه من الماكينة. قول كده.', say: "I'd like to take out 500 pounds.", hint: 'تسحب = take out.' },
+      { ar: 'نسيت الكارت في البيت. قول كده للموظف.', say: 'I left my card at home.', hint: 'نسيت = left، وبعدها at home.' },
+      { ar: 'مش هتقدر تدفع دلوقتي. قول إنك هتدفع بعدين.', say: "I'll pay later.", hint: 'I will pay وبعدها later.' }
     ] }
 ];
 
@@ -12576,7 +12576,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.162';
+const APP_VER = '5.163';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
