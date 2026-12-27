@@ -6,7 +6,7 @@ const CLOUD = {
   url: 'https://lwidkpzpcfyncmhvwizr.supabase.co',
   anonKey: 'sb_publishable_PKT0lj_seHaDgGBKO_r_Og_zoHsYx6W',      // publishable — آمن في المتصفح
   project: 'lwidkpzpcfyncmhvwizr',
-  masteryCols: false,          // بيتفعّل بعد ميجريشن 20261227000400
+  masteryCols: true,           // ميجريشن 20261227000400 اشتغل — الأعمدة التفصيلية بتتزامن
   region: 'eu-west-2'
 };
 
