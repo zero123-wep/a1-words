@@ -1330,7 +1330,8 @@ function cnt(n, kind) {
     q: ['سؤال واحد', 'سؤالين', 'أسئلة', 'سؤال'],
     day: ['يوم واحد', 'يومين', 'أيام', 'يوم'],
     min: ['دقيقة واحدة', 'دقيقتين', 'دقايق', 'دقيقة'],
-    note: ['ملاحظة واحدة', 'ملاحظتين', 'ملاحظات', 'ملاحظة']
+    note: ['ملاحظة واحدة', 'ملاحظتين', 'ملاحظات', 'ملاحظة'],
+    topic: ['موضوع واحد', 'موضوعين', 'مواضيع', 'موضوع']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return '٠ ' + F[3];
@@ -11458,9 +11459,9 @@ function talkGenOne(idx) {
   const sys = 'Make ONE A1 English speaking situation for an Egyptian beginner. Topic: «' + name + '».'
     + ' Reply with JSON only (no markdown):'
     + ' {"ar":"الموضوع بالعربي","en":"topic","kind":"موقف بسيط","start":{"en":"one short English line","ar":"ترجمتها"},'
-    + ' "openers":[{"ar":"المطلوب بالعربي","say":"English sentence","hint":"تلميح"}],"core":[4 items like openers]}'
+    + ' "openers":[{"ar":"المطلوب بالعربي","say":"English sentence","hint":"تلميح"}],"core":[6 items like openers]}'
     + ' A1 only, 8 words max per English sentence, no Arabic inside "say".';
-  aiCall([{ role: 'system', content: sys }, { role: 'user', content: 'Topic: ' + name }], { timeout: 20000, maxTokens: 400 }).then((raw) => {
+  aiCall([{ role: 'system', content: sys }, { role: 'user', content: 'Topic: ' + name }], { timeout: 20000, maxTokens: 800 }).then((raw) => {
     const o = talkJson(raw);
     if (!talkGenOk(o)) { TALK_GEN_BUSY = false; return; }
     const t = {
@@ -11643,22 +11644,29 @@ function tsayRetry() {
 /* ترجمة عربية لجملة اللي قاله والجملة الصح — لو فشلت منعرضش حاجة ومنوقفش */
 function tsayTr(res) {
   if (!res || typeof aiOnline !== 'function' || !aiOnline()) return;
-  const ask = (txt) => aiCall([
-    { role: 'system', content: 'Translate this English sentence into short Egyptian colloquial Arabic. Output only the Arabic line, nothing else.' },
-    { role: 'user', content: String(txt).slice(0, 200) }
-  ], { timeout: 10000 });
-  const jobs = [];
-  /* جملة قصيرة زي «hello» ترجمتها «أهلاً» — منرفضهاش عشان الطول */
-  const okAr = (x, src) => {
-    if (!x || !/[\u0600-\u06FF]/.test(x)) return false;
-    if (String(src || '').length < 20) return x.length >= 2;
-    return aiArOk(x, 10);
-  };
-  const grab = (t) => String(t || '').replace(/```/g, '').trim().split('\n')[0].trim().slice(0, 140);
-  if (res.heard) jobs.push(ask(res.heard).then((t) => { const x = grab(t); if (okAr(x, res.heard)) res.heardAr = x; }).catch(() => {}));
-  if (res.say) jobs.push(ask(res.say).then((t) => { const x = grab(t); if (okAr(x, res.say)) res.sayAr = x; }).catch(() => {}));
-  if (!jobs.length) return;
-  Promise.all(jobs).then(() => { if (TSAY && TSAY.res === res) render(); }).catch(() => {});
+  const heard = String(res.heard || '').slice(0, 200);
+  const say = String(res.say || '').slice(0, 200);
+  if (!heard && !say) return;
+  /* نداء واحد للجملتين مع بعض — عشان الترجمة تتحسب لنفس السطر مش لسطر تاني */
+  aiCall([
+    { role: 'system', content: 'Translate each English line into short Egyptian colloquial Arabic. Reply with JSON only: {"heard":"...","say":"..."}. If a line is empty keep its value empty. Never copy English words into the Arabic.' },
+    { role: 'user', content: '{"heard":"' + heard.replace(/"/g, "'") + '","say":"' + say.replace(/"/g, "'") + '"}' }
+  ], { timeout: 12000 }).then((raw) => {
+    const o = talkJson(raw) || {};
+    const okAr = (x, src) => {
+      if (!x || !/[\u0600-\u06FF]/.test(x)) return false;
+      if (/[A-Za-z]{3,}/.test(x)) return false;   /* فيها إنجليزي = مش ترجمة */
+      if (String(src || '').length < 20) return x.length >= 2;
+      return aiArOk(x, 10);
+    };
+    const h = String(o.heard || '').trim().slice(0, 140);
+    const y = String(o.say || '').trim().slice(0, 140);
+    if (heard && okAr(h, heard)) res.heardAr = h;
+    if (say && okAr(y, say)) res.sayAr = y;
+    /* نفس الترجمة للسطرين مع إن الإنجليزي مختلف = ترجمة غلط، بنسيبها فاضية */
+    if (res.heardAr && res.sayAr && res.heardAr === res.sayAr && heard !== say) { res.heardAr = ''; res.sayAr = ''; }
+    if (TSAY && TSAY.res === res) render();
+  }).catch(() => {});
 }
 function tsaySpkPanel(spk) {
   if (!spk) return '';
@@ -11906,7 +11914,7 @@ function screenTalk() {
         <div><p class="h1" style="font-size:24px;margin:0">محادثة</p><p class="sub" style="margin-top:4px">اتكلم إنجليزي من أول يوم، مواضيع قصيرة على مستواك.</p></div>
         ${callOK() ? `<button class="btn primary" style="height:40px;padding:0 16px;border-radius:14px;font-size:13px;font-weight:800;flex:none" data-callstart="">${ico('vol', 15)} اتكلم</button>` : ''}
       </div>
-      <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواقف كلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${fmt(list.length)} مواضيع</span></div>
+      <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواقف كلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${cnt(list.length, 'topic')}</span></div>
       ${list.map((x) => {
         const pr = tsbProg(x.id);
         return `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
@@ -12908,7 +12916,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.190';
+const APP_VER = '5.191';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
