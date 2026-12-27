@@ -3728,10 +3728,11 @@ function finishRun() {
     /* دروس المفردات/الوحدات بتتكتب في نفس جدول تقدّم الدروس اللي الشاشات بتقرا منه */
     if ((r.kind === 'test' || (r.kind === 'drill' && r.sk === 'word')) && r.u) {
       if (!S.lp) S.lp = {};
-      const key = 'word:u' + r.u.n;
+      const key = 'word:' + r.u.n;   /* نفس شكل المفتاح اللي skillLessonList/lfProg بيقراه */
       const prev = S.lp[key];
       const prevPct = prev && prev.total ? Math.round((prev.best / prev.total) * 100) : 0;
       if (pct > prevPct) S.lp[key] = { best: pct, total: 100, at: Date.now() };
+      if (pct >= 80) { if (!S.lessons) S.lessons = {}; S.lessons['word:' + r.u.n] = { done: true, score: pct, at: Date.now() }; }
       if (pct >= 80) {
         const ws = (S.sk && S.sk.word) || (S.sk.word = { n: 0, ok: 0, best: 0, lvl: 1 });
         /* عدّ الوحدات مرة واحدة بس — فيه مفتاحين محتملين لنفس الوحدة: word:uN و word:N */
@@ -11532,7 +11533,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.148';
+const APP_VER = '5.149';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
