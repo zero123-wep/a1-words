@@ -10947,9 +10947,11 @@ function talkSend() {
   while (msgs.length > 12) msgs.splice(1, 1);
   aiCall(msgs, { timeout: 15000 }).then((raw) => {
     const par = talkSplit(raw);
+    const idx = TALK.msgs.length;
     TALK.msgs.push({ role: 'assistant', content: par.en || 'Nice! Tell me more.', ar: par.ar });
     TALK.busy = false; render();
-    if (!par.ar) talkArFill(par.en, TALK.msgs.length - 1);
+    if (!par.en) talkEnFix(idx);
+    else if (!par.ar) talkArFill(par.en, idx);
     /* مفيش تحليل تلقائي بين الرسايل: التحليل مرة واحدة بس لما يدوس «خلصت الكلام» */
     if (TALK.call) callSay(par.en || 'Nice! Tell me more.');
   }).catch((e) => {
@@ -10980,20 +10982,64 @@ function talkErrText(e) {
   return 'المحادثة الذكية مش متاحة دلوقتي. جرّب تاني.';
 }
 /* رد المدرّب بييجي سطرين: EN (إنجليزي بسيط) و AR (تلميح بالعامية). لو الموديل خرج عن الشكل بناخد اللي فيه إنجليزي. */
+/* السطر الإنجليزي لازم يبقى إنجليزي، والتلميح لازم يبقى ترجمة قصيرة: بنفصل حسب الحروف */
+function talkLangLine(s) {
+  const t = String(s || '');
+  const ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
+  const la = (t.match(/[A-Za-z]/g) || []).length;
+  if (ar > la) return 'ar';
+  if (la >= 3) return 'en';
+  return '';
+}
+function talkEnClean(s) {
+  let t = String(s || '').replace(/^[\s"'«»*]+|[\s"'«»*]+$/g, '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  const m = t.match(/^[^.!?]*[.!?]?\s*(?:[^.!?]*[.!?]?)?/);
+  t = (m ? m[0] : t).trim();
+  if (t.length > 180) t = t.slice(0, 180).trim();
+  return t;
+}
+function talkArClean(s) {
+  let t = String(s || '').split('\n')[0].replace(/^[\s"'«»*]+|[\s"'«»*]+$/g, '').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^[^.؟!]*[.؟!]?/);
+  t = (m ? m[0] : t).trim();
+  if (t.length > 110) t = t.slice(0, 110).trim();
+  return t;
+}
 function talkSplit(raw) {
-  const clean = String(raw || '').replace(/```/g, '').trim();
+  const clean = String(raw || '').replace(/```/g, '').replace(/\*\*/g, '').trim();
   let en = '', ar = '';
   clean.split('\n').map((l) => l.trim()).filter(Boolean).forEach((l) => {
     const a = l.match(/^(?:EN|En|en|English)\s*[:\uFF1A]\s*(.+)$/);
-    if (a) { if (!en) en = a[1]; return; }
     const b = l.match(/^(?:AR|Ar|ar|Arabic|عربي|بالعربي|العربية)\s*[:\uFF1A]\s*(.+)$/);
-    if (b) { if (!ar) ar = b[1]; return; }
-    if (!en) en = l; else if (!ar) ar = l;
+    const body = a ? a[1] : (b ? b[1] : l);
+    const kind = a ? 'en' : (b ? 'ar' : talkLangLine(body));
+    if (kind === 'en') { if (!en) en = talkEnClean(body); }
+    else if (kind === 'ar') { if (!ar) ar = talkArClean(body); }
   });
-  en = String(en || '').replace(/^(?:EN|En|en)\s*[:\uFF1A]\s*/, '').trim().slice(0, 300);
-  ar = String(ar || '').replace(/^(?:AR|Ar|ar)\s*[:\uFF1A]\s*/, '').trim().slice(0, 240);
+  if (en && talkLangLine(en) !== 'en') en = '';
   if (ar && !aiArOk(ar, 14)) ar = '';
   return { en: en, ar: ar };
+}
+/* لو الموديل رد عربي كله: بنطلب سطر إنجليزي صريح بدل ما نحط عربي مكان الإنجليزي */
+function talkEnFix(i) {
+  if (!TALK) return;
+  const lastUser = TALK.msgs.slice(0, i).filter((m) => m.role === 'user').slice(-1)[0];
+  const said = String((lastUser && lastUser.content) || 'hi').slice(0, 200);
+  const topic = (TALK.t && TALK.t.ar) ? String(TALK.t.ar) : 'everyday English';
+  aiQueue(() => aiCall([
+    { role: 'system', content: 'You are a friendly English partner for an Egyptian A1 beginner. Topic: ' + topic + '. Reply with EXACTLY two lines and nothing else.\nEN: one or two very simple English sentences (12 words max) plus one easy question. English letters only, never Arabic in this line.\nAR: the same meaning in short Egyptian colloquial Arabic, one short line.' },
+    { role: 'user', content: said }
+  ], { timeout: 12000 }), 1).then((raw) => {
+    if (!TALK) return;
+    const m = TALK.msgs[i];
+    if (!m || m.role !== 'assistant') return;
+    const par = talkSplit(raw);
+    if (par.en && talkLangLine(par.en) === 'en') m.content = par.en;
+    if (par.ar && aiArOk(par.ar, 14)) m.ar = par.ar;
+    render();
+    if (!m.ar) talkArFill(m.content, i);
+  }).catch(() => {});
 }
 /* «مش فاهم»: شرح بالعربي وإعادة صياغة السؤال أبسط، من غير ما المحادثة تتقطع */
 function talkWhy(i) {
@@ -12595,7 +12641,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.164';
+const APP_VER = '5.165';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
