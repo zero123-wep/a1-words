@@ -673,7 +673,7 @@ const WORDS=[{"t":"Greetings & Introductions","ta":"التحيات والتعر�
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
-const fmt = (n) => (n || 0).toLocaleString('en-US');
+const fmt = (n) => (n || 0).toLocaleString('ar-EG');
 /* stable word ids: keep whatever the data ships, otherwise derive from the pair */
 WORDS.forEach((w, i) => { if (w.id === undefined || w.id === null) w.id = w.t + '|' + w.en; });
 const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -9544,7 +9544,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.91';
+const APP_VER = '5.92';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
