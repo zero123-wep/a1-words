@@ -10953,7 +10953,7 @@ function talkSend() {
     TALK.msgs.push({ role: 'assistant', content: par.en || 'Nice! Tell me more.', ar: par.ar });
     TALK.busy = false; render();
     if (!par.en) talkEnFix(idx);
-    else if (!par.ar) talkArFill(par.en, idx);
+    else talkArFill(par.en, idx);   // التلميح دايماً ترجمة للسطر الظاهر، مش سطر الموديل الأصلي
     /* مفيش تحليل تلقائي بين الرسايل: التحليل مرة واحدة بس لما يدوس «خلصت الكلام» */
     if (TALK.call) callSay(par.en || 'Nice! Tell me more.');
   }).catch((e) => {
@@ -11002,7 +11002,10 @@ function talkEnClean(s) {
   t = t.replace(/^[\s،؛:!؟.\-–—]+/, '').trim();
   if (!t) return '';
   /* جملتين كفاية، بس لو الجملة التالتة سؤال بنسيبها — السؤال هو اللي بيمشي المحادثة */
-  const segs = (t.match(/[^.!?]+[.!?]*/g) || [t]).map((x) => x.trim()).filter(Boolean);
+  let segs = (t.match(/[^.!?]+[.!?]*/g) || [t]).map((x) => x.trim()).filter(Boolean);
+  /* ممنوع أي كلام عن العربي أو عن تعلّم اللغات في سطر الإنجليزي */
+  segs = segs.filter((x) => !/arab/i.test(x) && !/languag/i.test(x));
+  segs = segs.map((x) => (x.indexOf('(') > -1 && x.indexOf(')') === -1) ? x.slice(0, x.indexOf('(')).trim() : x).filter(Boolean);
   const out = segs.slice(0, 2);
   if (segs[2] && /\?/.test(segs[2]) && (out.join(' ').length + segs[2].length) <= 180) out.push(segs[2]);
   t = out.join(' ').trim();
@@ -11054,9 +11057,9 @@ function talkEnFix(i) {
     if (!m || m.role !== 'assistant') return;
     const par = talkSplit(raw);
     if (par.en && talkLangLine(par.en) === 'en') m.content = par.en;
-    if (par.ar && aiArOk(par.ar, 14)) m.ar = par.ar;
+    m.ar = '';
     render();
-    if (!m.ar) talkArFill(m.content, i);
+    talkArFill(m.content, i);
   }).catch(() => {});
 }
 /* «مش فاهم»: شرح بالعربي وإعادة صياغة السؤال أبسط، من غير ما المحادثة تتقطع */
@@ -12659,7 +12662,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.169';
+const APP_VER = '5.170';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
