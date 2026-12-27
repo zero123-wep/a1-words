@@ -2591,7 +2591,7 @@ function accDo(kind) {
   const mail = mailEl ? mailEl.value.trim() : '';
   const pass = passEl ? passEl.value : '';
   if (kind === 'out') {
-    CloudAuth.signOut().then(() => { accMsg('خرجت. تقدمك على الجهاز زي ما هو.'); render(); });
+    CloudAuth.signOut().then(() => { AUTH = { view: 'in', busy: false, err: '', mail: '', name: '', done: null }; accMsg('خرجت. تقدمك على الجهاز زي ما هو.'); render(); });
     return;
   }
   if (kind === 'sync') {
@@ -10718,7 +10718,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.123';
+const APP_VER = '5.124';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10780,6 +10780,8 @@ try { document.addEventListener('visibilitychange', () => { if (document.hidden 
 function render() {
   try {
     if (needsGate()) {
+      /* مفيش جلسة: أي حالة دخول قديمة (أهلاً بيك / يلا نبدأ) تترجع لشاشة الدخول */
+      if (AUTH && (AUTH.view === 'done' || AUTH.view === 'welcome')) AUTH = { view: 'in', busy: false, err: '', mail: '', name: '', done: null };
       const box = $('#app');
       const nv = $('#nav');
       if (nv) nv.style.display = 'none';
