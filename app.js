@@ -1917,11 +1917,42 @@ function buildReview(limit, src) {
 }
 
 function secIndex(k) { return SKILLS.findIndex((s) => s[0] === k); }
+/* المرحلة: تعلّم (كلمة أول مرة) → استدعاء (فهم واسترجاع) → تثبيت (إنتاج وتصحيح) */
+function stageOf(it) {
+  if (!it) return 'recall';
+  if (it.stage) return it.stage;
+  if (it.kind === 'teach') return 'teach';
+  if (it.kind === 'speak' || it.kind === 'pron') return 'fix';
+  if (it.kind === 'word') {
+    const st = it.w ? S.words[it.w.id] : null;
+    if (!st) return 'teach';
+    if ((st.bad || 0) > 0 || (st.lapses || 0) > 0) return 'fix';
+    return 'recall';
+  }
+  return 'recall';
+}
+const STAGES = [['teach', 'تعلّم'], ['recall', 'استدعاء'], ['fix', 'تثبيت']];
+function stageStrip() {
+  const r = RUN;
+  if (!r || !r.steps || !r.steps.length) return '';
+  const cur = stageOf(r.steps[r.i]);
+  const seen = r.steps.slice(0, r.i).map(stageOf);
+  return `<div class="stages">${STAGES.map(([k, label]) => {
+    const here = k === cur;
+    const done = !here && seen.indexOf(k) > -1 && r.steps.slice(r.i).every((s) => stageOf(s) !== k);
+    return `<span class="stage ${here ? 'cur' : ''} ${done ? 'done' : ''}">${done ? ico('check', 12) : ''}${label}</span>`;
+  }).join('')}</div>`;
+}
 function runTop() {
   const r = RUN, cur = r.steps[r.i] ? r.steps[r.i].sec : null;
   const skills = SKILLS.filter(([k]) => r.steps.some((s) => s.sec === k));
+  const due = r.kind === 'review' && r.src === 'due' ? dueWords().length : 0;
   return `<div class="between"><button class="spk" data-quit>${ico('x', 17)}</button>
       <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : r.kind === 'review' ? (r.src === 'new' ? 'كلمات جديدة' : r.src === 'book' ? 'دفتر الأخطاء' : 'مراجعة') : 'تمرين'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
+    <div class="row" style="gap:8px;margin-top:10px;align-items:center">
+      ${stageStrip()}
+      ${due ? `<span class="duechip">${cnt(due, 'word')} مستحقة</span>` : ''}
+    </div>
     <div class="qbar" style="margin-top:10px"><i style="width:${(r.i / r.steps.length) * 100}%"></i></div>
     <div class="secs">${skills.map(([k, nm, ic]) => `<span class="sec ${k === cur ? 'cur' : ''} ${r.steps.slice(0, r.i).some((s) => s.sec === k) ? 'past' : ''}">${ico(ic, 12)}${nm}</span>`).join('')}</div>`;
 }
@@ -9586,7 +9617,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.112';
+const APP_VER = '5.113';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
