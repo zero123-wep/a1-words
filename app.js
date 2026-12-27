@@ -8979,7 +8979,16 @@ function coachSys() {
     + ' (4) When the learner talks about progress, name the exact thing he finished today with its score from LEARNER CONTEXT, then recommend the next step from his weakest skill or due words.'
     + ' (5) Never invent numbers or activities that are not in the blocks.'
     + ' (6) Keep it short and friendly: A1 English for examples, Egyptian Arabic for explanation, max 45 words.'
-    + stepBlock() + (c ? ' ' + c : '');
+    ;
+}
+/* السياق في رسالة تانية — الدالة بترفض أي رسالة فوق ١٢٠٠ حرف */
+function coachCtxMsg() {
+  const c = (typeof coachContext === 'function') ? coachContext() : '';
+  const s = stepBlock();
+  return (c + s).slice(0, 1150) || 'LEARNER CONTEXT: new learner, no activity yet.';
+}
+function coachMsgs(userText) {
+  return [{ role: 'system', content: coachSys().slice(0, 1150) }, { role: 'system', content: coachCtxMsg() }, { role: 'user', content: String(userText || '').slice(0, 900) }];
 }
 
 const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 beginner. Reply in very simple A1 English only: one or two short sentences, then one easy question. Never correct him now. Max 25 words.';
@@ -9190,7 +9199,7 @@ async function aiFreeWrite(text, opt) {
     + ' Write ONE line in Egyptian Arabic: say if the meaning is understandable, name at most ONE clear mistake (or say مفيش غلط واضح),'
     + ' and if useful add a short English sentence labelled «مثال:» — never label it «الصح». No lists, no bullet points.';
   try {
-    const raw = await aiQueue(() => aiCall([{ role: 'system', content: coachSys() }, { role: 'user', content: msg }], { timeout: 14000 }), (o.prio == null ? 1 : o.prio));
+    const raw = await aiQueue(() => aiCall(coachMsgs(msg), { timeout: 14000 }), (o.prio == null ? 1 : o.prio));
     const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 260);
     return clean || null;
   } catch (e) { return null; }
@@ -9297,7 +9306,7 @@ function talkReview() {
   TALK.busy = true; TALK.end = null; render();
   const msg = 'Transcript of an Egyptian A1 beginner:\n' + mine.map((m) => '- ' + m).join('\n') +
     '\nGive at most 3 short lines in Egyptian colloquial Arabic: each line = the mistake in his sentence, then the correct English. No intro, no English explanation.';
-  aiCall([{ role: 'system', content: coachSys() }, { role: 'user', content: msg }], { timeout: 15000 }).then((raw) => {
+  aiCall(coachMsgs(msg), { timeout: 15000 }).then((raw) => {
     const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 600);
     TALK.busy = false;
     /* من كلام الموديل بناخد الجمل الإنجليزية اللي تعدي محرّك القواعد بس — مش أي ادّعاء عربي */
@@ -9496,7 +9505,7 @@ function homeAsk(q) {
   if (cached) { HA = { q: t, a: cached, busy: false, cached: true }; render(); return; }
   if (!aiOnline()) { HA = { q: t, a: 'محتاج نت عشان أجاوب على الأسئلة. التصحيح في الدروس شغال أوفلاين عادي.', busy: false, off: true }; render(); return; }
   const msg = 'Student question (Egyptian A1 beginner): ' + t + '\nAnswer in short Egyptian colloquial Arabic, max 40 words. English only for example words, inside quotes.';
-  aiQueue(() => aiCall([{ role: 'system', content: coachSys() }, { role: 'user', content: msg }], { timeout: 15000 }), 1)
+  aiQueue(() => aiCall(coachMsgs(msg), { timeout: 15000 }), 1)
     .then((raw) => {
       const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 400);
       const ok = aiArOk(clean, 20);
@@ -10063,7 +10072,7 @@ function aiExplainAsk(key, lessonLine, written, q) {
   if (!aiOnline()) { AEX[key] = { a: written || 'الشرح المكتوب فوق هو المرجع.', busy: false, fallback: true, q: t }; render(); return; }
   const msg = 'Lesson: ' + lessonLine + '\nWritten explanation: ' + String(written || '').slice(0, 500) +
     '\nStudent question: ' + t + '\nAnswer in short Egyptian colloquial Arabic, max 45 words. English only for example words, inside quotes. Do not add a rule that is not in this lesson.';
-  aiQueue(() => aiCall([{ role: 'system', content: coachSys() }, { role: 'user', content: msg }], { timeout: 14000 }), 1)
+  aiQueue(() => aiCall(coachMsgs(msg), { timeout: 14000 }), 1)
     .then((raw) => {
       const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 320);
       if (aiArOk(clean, 12)) {
@@ -10293,7 +10302,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.150';
+const APP_VER = '5.151';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
