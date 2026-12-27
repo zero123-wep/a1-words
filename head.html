@@ -920,6 +920,11 @@ input.search{border-radius:14px;font-size:15px}
 .nav button{font-size:11px;font-weight:600;gap:5px;padding:7px 2px;border-radius:12px;color:var(--muted)}
 .nav button.on{background:transparent;color:var(--violet);box-shadow:none}
 .nav button.on svg{stroke-width:2.3}
+/* ٦ تابات على الشاشات الضيقة: مسافات أضيق عشان التسميات ما تتزنقش */
+@media (max-width:374px){
+  .nav .inner{gap:2px;padding:6px}
+  .nav button{font-size:10px;padding:7px 1px}
+}
 .nav svg{width:21px;height:21px}
 .nav .nb{background:var(--rose);font-size:9px;padding:2px 4px}
 .side-extra{display:none!important}

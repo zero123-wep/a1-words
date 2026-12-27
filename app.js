@@ -529,6 +529,8 @@ const IC = {
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.6A2.6 2.6 0 0 1 6.6 4h7.8A2.6 2.6 0 0 1 17 6.6v4.8A2.6 2.6 0 0 1 14.4 14H9.6L5.8 16.9V14h.8A2.6 2.6 0 0 1 4 11.4z"/><path d="M17 9.6h.4A2.6 2.6 0 0 1 20 12.2v4.4a2.6 2.6 0 0 1-2.6 2.6H17v2.6l-3.4-2.6H12"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',
   layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
@@ -558,6 +560,8 @@ const P = {
   chart: '<path d="M4 20V10M10 20V4M16 20v-7"/><path d="M2.5 20h19"/>',
   vol: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
   volOff: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9.5l4 5M20 9.5l-4 5"/>',
+  chat: '<path d="M4 6.6A2.6 2.6 0 0 1 6.6 4h7.8A2.6 2.6 0 0 1 17 6.6v4.8A2.6 2.6 0 0 1 14.4 14H9.6L5.8 16.9V14h.8A2.6 2.6 0 0 1 4 11.4z"/><path d="M17 9.6h.4A2.6 2.6 0 0 1 20 12.2v4.4a2.6 2.6 0 0 1-2.6 2.6H17v2.6l-3.4-2.6H12"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',
   check: '<path d="M4 12.5 9 17.5 20 6.5"/>',
   trash: '<path d="M4 7h16"/><path d="M9.2 7V5.4A1.4 1.4 0 0 1 10.6 4h2.8a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.6 7l.8 12.2A1.9 1.9 0 0 0 9.3 21h5.4a1.9 1.9 0 0 0 1.9-1.8L17.4 7"/>',
   gear: '<path d="M4 7h9M18.5 7H21M4 17h3.5M13 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="10.2" cy="17" r="2.2"/>',
@@ -570,13 +574,13 @@ function ico(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['skills', 'المهارات', IC.shield], ['book', 'أخطاء', IC.book], ['progress', 'تقدمي', IC.chart]];
+const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['skills', 'المهارات', IC.shield], ['talk', 'محادثة', IC.chat], ['book', 'أخطاء', IC.book], ['progress', 'تقدمي', IC.chart]];
 let route = { name: 'home' };
 function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
   const n = $('#nav');
   const bc = bookCount();
-  const cur = route.name === 'topic' ? 'words' : route.name;
+  const cur = route.name === 'topic' ? 'words' : (route.name === 'tsay' || route.name === 'talk') ? 'talk' : route.name;
   n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '٩٩+' : fmt(bc)}</i>` : ''}<span>${label}</span></button>`).join('');
 }
 document.addEventListener('click', (e) => {
@@ -2587,6 +2591,7 @@ function srListen(target, cb) {
   if (!SR) { cb({ state: 'unsupported' }); return; }
   let rec;
   try { rec = new SR(); } catch (e) { cb({ state: 'unsupported' }); return; }
+  SR_LAST = rec;
   rec.lang = 'en-US'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
   let done = false;
   cb({ state: 'listening' });
@@ -3203,7 +3208,6 @@ function screenSkillLessons(k) {
     </div>
     <p class="sub">${m.what}</p>
     ${k === 'read' ? `<button class="btn primary full" style="margin-top:10px" data-go="genstory">${ico('book', 16)} قصة جديدة على مستواك</button><button class="btn full" style="margin-top:8px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
-    ${k === 'speak' ? `<button class="btn primary full" style="margin-top:10px" data-go="talk">${ico('play', 16)} محادثة حرة A1 مع المدرّب</button>` : ''}
     <div class="lgrid">${(() => {
       const firstOpen = list.findIndex((l) => !l.done);
       return list.map((l, i) => {
@@ -6898,7 +6902,7 @@ function screenDialList() {
 function screenDial(n) {
   const d = DIALOGS.filter((x) => x.n === n)[0];
   if (!d) return screenDialList();
-  if (!DIAL || DIAL.n !== n) DIAL = { n: n, phase: 'listen', qi: 0, res: null, typed: '', ok: 0, showText: false };
+  if (!DIAL || DIAL.n !== n) DIAL = { n: n, phase: 'listen', qi: 0, res: null, typed: '', ok: 0, showText: false, answered: false, checking: false, notes: [] };
   if (DIAL.phase === 'listen') {
     return `<div class="screen">
       <div class="between" style="margin-bottom:8px">
@@ -6925,10 +6929,18 @@ function screenDial(n) {
     <div class="run" style="margin-top:8px">
       <p class="q" dir="rtl">${q.q}</p>
       <p class="kbd" style="margin-top:2px">اكتب إجابتك بنفسك — بالإنجليزي، أو بالعربي لو أسهل</p>
-      <input id="dialInput" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer…" value="${typed}" ${DIAL.res !== null ? 'disabled' : ''}>
-      ${DIAL.res === null ? `<button class="btn primary full" style="margin-top:10px;padding:15px" data-dialcheck>${ico('check', 16)} تحقق</button>` : `
-        <div class="fb ${DIAL.res ? 'ok' : 'bad'} pop"><b>${DIAL.res ? 'صح ✓' : 'مش دقيق'}</b><span class="fbline">${DIAL.res ? 'الإجابة الصح:' : 'الإجابة الصح:'}</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:800;margin-top:4px">${q.model}</span></div>
-        ${DIAL.res ? '' : `<button class="btn primary full" style="margin-top:12px" data-dialnext="1">${last ? 'شوف النص والنتيجة' : 'كمّله'}</button>`}`}
+      <input id="dialInput" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer…" value="${typed}" ${DIAL.answered ? 'disabled' : ''}>
+      ${!DIAL.answered
+        ? (DIAL.checking
+          ? `<div class="fb" style="margin-top:10px"><b>بستراجع إجابتك…</b><span class="fbline">بحكم على المعنى مش على الكلمات</span></div>`
+          : `<button class="btn primary full" style="margin-top:10px;padding:15px" data-dialcheck>${ico('check', 16)} تحقق</button>`)
+        : `<div class="fb ${DIAL.res === true ? 'ok' : DIAL.res === false ? 'bad' : ''} pop">
+          <b>${DIAL.res === true ? 'تمام، إجابتك صح ✓' : DIAL.res === false ? 'إجابتك مش دقيقة' : 'مش متأكد من إجابتك'}</b>
+          ${(DIAL.notes || []).map((n) => `<span class="fbline">${bdi(n)}</span>`).join('')}
+          <span class="fbline">مثال للإجابة:</span>
+          <span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:800;margin-top:4px">${q.model}</span>
+        </div>
+        <button class="btn primary full" style="margin-top:12px" data-dialnext="1">${last ? 'شوف النص والنتيجة' : 'كمّله'}</button>`}
       ${DIAL.phase === 'done' ? `<div class="card" style="padding:14px;margin-top:12px">
         <b style="font-size:13px">نص المحادثة</b>
         ${d.lines.map((l) => `<div class="between" style="margin-top:8px"><span class="kbd">${l[0]}</span><span class="en" dir="ltr" style="font-size:13px;text-align:right;flex:1;margin-right:8px">${tapText(l[1])}</span></div>`).join('')}
@@ -6983,20 +6995,55 @@ function ansOk(txt, q) {
   if (bad.some(hit)) return false;
   return keys.some(hit);
 }
+/* الحكم على المعنى: كلمات السؤال مش إجابة ثابتة. الفاحص المحلي بيقبل بس، وعمره ما بيرفض لوحده. */
+async function aiDialReview(txt, q, d) {
+  if (typeof aiOnline !== 'function' || !aiOnline()) return null;
+  const lines = ((d && d.lines) || []).map((l) => l[0] + ': ' + l[1]).join('\n');
+  const msg = 'A short A1 listening dialogue for an Egyptian beginner. Place: "' + String((d && d.place) || '') + '".'
+    + '\nDialogue:\n' + lines.slice(0, 900)
+    + '\nThe question asked to him (in Arabic): "' + String((q && q.q) || '') + '".'
+    + '\nHis answer: "' + String(txt || '').slice(0, 240) + '".'
+    + '\nJudge the MEANING only: does his answer answer that question correctly, even with different wording or an Arabic answer? Ignore spelling and small slips.'
+    + '\nReply in EXACTLY this format and nothing else:'
+    + '\nFirst line: OK or MISTAKE.'
+    + '\nThen up to 2 lines, each ONE short note in Egyptian Arabic. If OK and nothing to add, write nothing after the first line.';
+  try {
+    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You judge one short answer to a listening-comprehension question. Output only OK or MISTAKE on the first line, then up to 2 very short notes in Egyptian Arabic.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
+    const rows = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!rows.length) return null;
+    const first = rows[0].toLowerCase();
+    const verdict = /^mistake|^غلط|^خطأ/.test(first) ? false : /^ok|^تمام/.test(first) ? true : null;
+    if (verdict === null) return null;
+    const notes = rows.slice(1).map((l) => l.replace(/^[-•*\d.\s]+/, '').trim()).filter(Boolean).slice(0, 2);
+    return { ok: verdict, notes: notes };
+  } catch (e) { return null; }
+}
+function dialDone(ok, notes) {
+  DIAL.answered = true;
+  DIAL.checking = false;
+  DIAL.res = ok;
+  DIAL.notes = notes || [];
+  if (ok === true) { DIAL.ok++; skHit('listen', true); addXp(4); sfx('ok'); }
+  else if (ok === false) { skHit('listen', false); sfx('no'); }
+  render();
+}
 function dialCheck() {
   const d = DIALOGS.filter((x) => x.n === DIAL.n)[0];
   const q = d.q[DIAL.qi];
   const el = document.querySelector('#dialInput');
   DIAL.typed = el ? el.value : '';
   if (!ansNorm(DIAL.typed)) { toast('اكتب إجابتك الأول'); return; }
-  DIAL.res = ansOk(DIAL.typed, q);
-  if (DIAL.res) { DIAL.ok++; skHit('listen', true); addXp(4); sfx('ok'); } else { skHit('listen', false); sfx('no'); }
-  render();
-  if (DIAL.res) setTimeout(() => { if (DIAL && DIAL.res === true) dialNext(); }, 1200);
+  /* قبول سريع بالكلمات المفتاحية، لكن الرفض بيروح للموديل */
+  if (ansOk(DIAL.typed, q)) { dialDone(true, []); return; }
+  if (typeof aiOnline !== 'function' || !aiOnline()) { dialDone(null, []); return; }
+  DIAL.checking = true; render();
+  aiDialReview(DIAL.typed, q, d)
+    .then((r) => { if (!DIAL) return; if (r) dialDone(r.ok, r.notes); else dialDone(null, []); })
+    .catch(() => { if (DIAL) dialDone(null, []); });
 }
 function dialNext() {
   const d = DIALOGS.filter((x) => x.n === DIAL.n)[0];
-  DIAL.qi++; DIAL.res = null; DIAL.typed = '';
+  DIAL.qi++; DIAL.res = null; DIAL.typed = ''; DIAL.answered = false; DIAL.checking = false; DIAL.notes = [];
   if (DIAL.qi >= d.q.length) {
     const pct = Math.round((DIAL.ok / d.q.length) * 100);
     if (!S.listen) S.listen = { dict: 0, dial: {} };
@@ -9262,7 +9309,10 @@ function coachMsgs(userText) {
   return [{ role: 'system', content: coachSys().slice(0, 1150) }, { role: 'system', content: coachCtxMsg() }, { role: 'user', content: String(userText || '').slice(0, 900) }];
 }
 
-const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 beginner. Reply in very simple A1 English only: one or two short sentences, then one easy question. Never correct him now. Max 25 words.';
+const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 beginner. Speak ONLY very simple A1 English: sentences of 8 words or fewer, at most two short sentences, then one easy question. Use everyday words he already met in his lessons. Never correct him now.'
+  + '\nReply in EXACTLY two lines and nothing else:'
+  + '\nEN: <your short English line and question, 12 words max>'
+  + '\nAR: <the same meaning in short Egyptian colloquial Arabic, a hint for him>';
 
 const AI_V3 = 'watch|play|study|like|live|work|want|need|eat|drink|read|write|speak|come|make|take|get|know|think|see|look|help|open|close|start|finish|love|hate|walk|run|swim|sleep|wear|buy|say|tell|give|use|try|carry|wash|fix|miss|pass|teach|cook|clean|drive|ride|sit|stand|feel|call|ask|answer|listen|travel|visit|learn|remember|forget|understand|change|choose|pay|send|bring|sing|dance|draw|paint|count|smile|fly|meet|leave|arrive|stop|turn|show|push|pull';
 const AI_RE3 = new RegExp('\\b(he|she|it)\\s+(not\\s+)?(' + AI_V3 + ')\\b', 'gi');
@@ -9428,10 +9478,21 @@ function aiQRun() {
   }, wait);
 }
 
+/* تجديد الجلسة: وقت محدود، عشان الطلب ما يعلّقش والزرار ما يبقاش ميت */
+function aiFresh(ms) {
+  try {
+    if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn || !CloudAuth.isIn() || !CloudAuth.ensureFresh) return Promise.resolve(null);
+    const p = Promise.resolve().then(() => CloudAuth.ensureFresh()).catch(() => null);
+    return Promise.race([p, new Promise((res) => setTimeout(() => res(null), ms || 6000))]);
+  } catch (e) { return Promise.resolve(null); }
+}
+function aiCoolLeft() { try { return Math.max(1, Math.ceil((AI_COOL - Date.now()) / 60000)); } catch (e) { return 10; } }
+/* المدرّب متاح لو فيه جلسة ونت، حتى لو في cooldown: الشاشة ما تتقفلش */
+function aiTalkOn() { try { return navigator.onLine !== false && !!aiEndpoint(); } catch (e) { return false; } }
 async function aiCall(msgs, opt) {
   const eps = (opt && opt.eps) || AI_EP;
   /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
-  try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn() && CloudAuth.ensureFresh) await CloudAuth.ensureFresh(); } catch (e) {}
+  await aiFresh(6000);
   const fnUrl = aiEndpoint();
   if (!eps.length && !fnUrl) throw new Error('ai-not-configured');
   if (!eps.length) eps.push({ u: fnUrl });
@@ -9443,7 +9504,7 @@ async function aiCall(msgs, opt) {
         last = e;
         if (e && e.status === 401 && a === 0) {
           /* توكن منتهي: نجدّد ونحاول تاني مرة واحدة */
-          try { if (typeof CloudAuth !== 'undefined' && CloudAuth.ensureFresh) await CloudAuth.ensureFresh(); } catch (err) {}
+          await aiFresh(6000);
           continue;
         }
         if (e && (e.status === 402 || e.status === 429 || e.status === 400 || e.status === 401)) break;
@@ -9533,6 +9594,12 @@ function talkTopics() {
   });
   return out.slice(0, 8);
 }
+/* افتتاحية الموضوع: المدرب يبدأ من نفس الموضوع، مش كلام عام */
+function talkGreet(t) {
+  if (t && t.start && t.start.en) return { en: t.start.en, ar: t.start.ar || '' };
+  const w = (t && t.words) || 'everyday English';
+  return { en: 'Hi! Today we practise: ' + w + '. Tell me one thing about you.', ar: 'أهلاً! النهاردة هنتدرب على ' + w + '. قوللي حاجة واحدة عن نفسك.' };
+}
 function talkStart(t) {
   TALK = { t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill' };
   go('talk');
@@ -9543,25 +9610,93 @@ function talkSend() {
   const txt = ((el && el.value) || TALK.typed || '').trim();
   if (!txt) { toast('اكتب سطر الأول'); return; }
   if (txt.length > 300) { toast('خلّيها قصيرة — ٣٠٠ حرف'); return; }
+  if (typeof aiCooling === 'function' && aiCooling()) {
+    TALK.err = 'المدرّب في راحة ' + fmt(aiCoolLeft()) + ' دقيقة بعد ضغط على السيرفر. جرّب بعدها.';
+    if (TALK.call) { TALK.call = false; TALK.st = 'idle'; try { ttsStop(); srStop(); } catch (e2) {} }
+    render();
+    return;
+  }
   TALK.typed = ''; TALK.err = null;
   TALK.msgs.push({ role: 'user', content: txt });
   TALK.busy = true;
   render();
-  const hist = TALK.msgs.slice(-8);
+  const tTok = (TALK.tok2 = (TALK.tok2 || 0) + 1);
+  setTimeout(() => {
+    if (!TALK || TALK.tok2 !== tTok || !TALK.busy) return;
+    TALK.busy = false;
+    TALK.err = talkErrText({ timeout: true });
+    if (TALK.call) { TALK.call = false; TALK.st = 'idle'; try { ttsStop(); srStop(); } catch (e2) {} }
+    render();
+  }, 25000);
+  /* الدالة بترفض أي طلب فوق ٨ رسائل: بنقص الهيستوري بدل ما الطلب يترفض (system + ٦ = ٧) */
+  const hist = TALK.msgs.slice(-6).map((m) => ({ role: m.role, content: m.content }));
   const talkCtx = (typeof coachContext === 'function') ? (' ' + coachContext()) : '';
-  const talkRules = ' You may mention, in one short English sentence, what he finished today (from LEARNER CONTEXT) before your question.';
+  const talkRules = ' Stay inside this topic only: every line you say must be about it. If he moves to another subject, answer in one very short line and ask a simple question back about ' + TALK.t.ar + '. Never change the topic yourself.'
+    + ' You may mention, in one short English sentence, what he finished today (from LEARNER CONTEXT) before your question.';
   const msgs = [{ role: 'system', content: AI_TALK_SYS + ' Topic: ' + TALK.t.ar + ' (' + TALK.t.words + ').' + talkRules + talkCtx }].concat(hist);
   aiCall(msgs, { timeout: 15000 }).then((raw) => {
-    const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 300);
-    TALK.msgs.push({ role: 'assistant', content: clean || 'Nice! Tell me more.' });
+    const par = talkSplit(raw);
+    TALK.msgs.push({ role: 'assistant', content: par.en || 'Nice! Tell me more.', ar: par.ar });
     TALK.busy = false; render();
-    const mineN = TALK.msgs.filter((m) => m.role === 'user').length;
-    if (mineN >= 3 && !TALK.end) setTimeout(() => { if (TALK && !TALK.busy && !TALK.end) talkReview(); }, 500);
-  }).catch(() => {
+    /* مفيش تحليل تلقائي بين الرسايل: التحليل مرة واحدة بس لما يدوس «خلصت الكلام» */
+    if (TALK.call) callSay(par.en || 'Nice! Tell me more.');
+  }).catch((e) => {
+    if (!TALK) return;
     TALK.busy = false;
-    TALK.err = 'المحادثة الذكية مش متاحة دلوقتي. تقدر تكتب براحتك وتصحح بالقواعد تحت.';
+    TALK.err = talkErrText(e);
+    if (TALK.call) { TALK.call = false; TALK.st = 'idle'; try { ttsStop(); srStop(); } catch (err) {} }
     render();
   });
+}
+/* سبب الفشل الحقيقي — بدل ما المحادثة تسكت */
+function talkErrText(e) {
+  const st = e && e.status;
+  const msg = String((e && e.message) || '');
+  if (st === 429) return 'وصلت حد المدرّب في الساعة. جرّب تاني بعد شوية، أو كمّل بالقواعد تحت.';
+  if (st === 401 || st === 402) return 'جلسة الدخول خلصت. سجّل دخول تاني وارجع كمّل.';
+  if (st === 400) return 'مشكلة في الطلب نفسه. جرّب رسالة أقصر.';
+  if ((e && e.timeout) || /timeout/i.test(msg)) return 'المدرّب اتأخر في الرد. جرّب تاني.';
+  if (/ai-not-configured/i.test(msg)) return 'المدرّب محتاج تسجيل دخول. سجّل دخولك وارجع.';
+  try { if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'مفيش نت دلوقتي. التصحيح بالقواعد شغال تحت.'; } catch (err) {}
+  return 'المحادثة الذكية مش متاحة دلوقتي. جرّب تاني.';
+}
+/* رد المدرّب بييجي سطرين: EN (إنجليزي بسيط) و AR (تلميح بالعامية). لو الموديل خرج عن الشكل بناخد اللي فيه إنجليزي. */
+function talkSplit(raw) {
+  const clean = String(raw || '').replace(/```/g, '').trim();
+  let en = '', ar = '';
+  clean.split('\n').map((l) => l.trim()).filter(Boolean).forEach((l) => {
+    const a = l.match(/^(?:EN|En|en|English)\s*[:\uFF1A]\s*(.+)$/);
+    if (a) { if (!en) en = a[1]; return; }
+    const b = l.match(/^(?:AR|Ar|ar|Arabic|عربي|بالعربي|العربية)\s*[:\uFF1A]\s*(.+)$/);
+    if (b) { if (!ar) ar = b[1]; return; }
+    if (!en) en = l; else if (!ar) ar = l;
+  });
+  en = String(en || '').replace(/^(?:EN|En|en)\s*[:\uFF1A]\s*/, '').trim().slice(0, 300);
+  ar = String(ar || '').replace(/^(?:AR|Ar|ar)\s*[:\uFF1A]\s*/, '').trim().slice(0, 240);
+  if (ar && !aiArOk(ar, 14)) ar = '';
+  return { en: en, ar: ar };
+}
+/* «مش فاهم»: شرح بالعربي وإعادة صياغة السؤال أبسط، من غير ما المحادثة تتقطع */
+function talkWhy(i) {
+  if (!TALK || TALK.busy) return;
+  const m = TALK.msgs[i];
+  if (!m || m.role !== 'assistant') return;
+  if (TALK.why && TALK.why.i === i && TALK.why.text) { TALK.why = null; render(); return; }
+  TALK.whyBusy = i; render();
+  const msg = 'The English coach just said to an Egyptian A1 beginner: "' + String(m.content || '').slice(0, 240) + '".'
+    + '\nAnswer in Egyptian colloquial Arabic only, in at most 2 short lines:'
+    + '\n1) Say what it means in simple Arabic.'
+    + '\n2) Say the same question in a simpler way, and put that simple English question (8 words max) at the very end between «».';
+  aiQueue(() => aiCall([{ role: 'system', content: 'You help an Egyptian A1 beginner understand one short English line. Reply only in short Egyptian colloquial Arabic, and end with one very simple English question in «».' }, { role: 'user', content: msg }], { timeout: 14000 }), 1)
+    .then((raw) => {
+      if (!TALK) return;
+      TALK.whyBusy = null;
+      const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 420);
+      if (!aiArOk(clean, 16)) { TALK.why = { i: i, text: 'مش قادر أشرحها دلوقتي. جرّب تسألني بطريقة تانية.' }; render(); return; }
+      TALK.why = { i: i, text: clean };
+      render();
+    })
+    .catch(() => { if (!TALK) return; TALK.whyBusy = null; TALK.why = { i: i, text: 'مش قادر أشرحها دلوقتي، النت فصل. جرّب تاني بعد شوية.' }; render(); });
 }
 function talkRulesLines(mine) {
   const out = [];
@@ -9600,38 +9735,508 @@ function talkReview() {
     render();
   });
 }
+/* ================= «ابدأ الكلام»: بنك مواضيع المحادثة =================
+   كل موضوع: مداخل مختلفة تبدأ بيها الكلام + جُمل أساسية.
+   الجملة الإنجليزية (say) عمرها ما بتتعرض للمستخدم، بتستخدم للتقييم المحلي بس.
+   التلميح عربي وبيوصف التركيب مش الجملة. */
+const TSB = [
+  { id: 'transport', kind: 'موقف بسيط', ar: 'المواصلات', en: 'Transport', start: { en: "Hi! Let's talk about transport. Where are you going today?", ar: 'أهلاً! هنتكلم عن المواصلات. رايح فين النهاردة؟' },
+    openers: [
+      { ar: 'انت على المحطة وعايز تشتري تذكرة للمدينة. ابدأ الكلام واطلب تذكرة.', say: "Hi, I'd like a ticket to the city centre, please.", hint: 'ابدأ بـ Hi، وبعدها I would like، وبعدها a ticket.' },
+      { ar: 'راكب تاكسي ووصلت. ابدأ واطلب منه يقف هنا.', say: 'Could you stop here, please?', hint: 'استخدم Could you وبعدها stop here، وبعدها please.' },
+      { ar: 'واقف على الرصيف وعايز تتأكد إن القطر ده رايح القاهرة. ابدأ بسؤال.', say: 'Excuse me, is this the train to Cairo?', hint: 'ابدأ بـ Excuse me واسأل بـ Is this وبعدها the train to Cairo.' },
+      { ar: 'عايز تعرف ميعاد آخر مترو. ابدأ الكلام بسؤال.', say: 'Excuse me, what time is the last metro?', hint: 'اسأل بـ What time وبعدها is the last metro.' }
+    ],
+    core: [
+      { ar: 'اسأل عن سعر التذكرة للمدينة.', say: 'How much is a ticket to the city centre?', hint: 'اسأل عن السعر بـ How much وبعدها is a ticket.' },
+      { ar: 'اسأل القطر بيقوم الساعة كام.', say: 'What time does the train leave?', hint: 'في السؤال بنقول does والفعل بيرجع من غير s.' },
+      { ar: 'اسأل عن المحطة الجاية.', say: 'What is the next station?', hint: 'اسأل بـ What is وبعدها the next station.' },
+      { ar: 'قول للموظف إنك عايز تروح المطار.', say: 'I want to go to the airport.', hint: 'I want to وبعدها المكان.' },
+      { ar: 'اسأل لو التذكرة دي صالحة طول اليوم.', say: 'Is this ticket good for today?', hint: 'سؤال بـ Is this وبعدها ticket good for today.' }
+    ] },
+  { id: 'shopping', kind: 'سؤال وجواب', ar: 'الشوبينج', en: 'Shopping', start: { en: "Hi! Let's talk about shopping. What do you want to buy?", ar: 'أهلاً! هنتكلم عن الشوبينج. عايز تشتري إيه؟' },
+    openers: [
+      { ar: 'انت في محل هدوم وعايز تشوف قميص. ابدأ واطلب تشوفه.', say: 'Hello, can I see that shirt, please?', hint: 'اطلب بـ Can I see وبعدها that shirt.' },
+      { ar: 'داخل محل وعايز تعرف بيقفلوا امتى. ابدأ بالسؤال.', say: 'Excuse me, what time do you close?', hint: 'اسأل بـ What time do you وبعدها close.' },
+      { ar: 'عايز تسأل لو عندهم نفس الحاجة بمقاس أكبر.', say: 'Do you have this in a bigger size?', hint: 'اسأل بـ Do you have this in وبعدها a bigger size.' }
+    ],
+    core: [
+      { ar: 'اسأل عن سعر الحاجة اللي في إيدك.', say: 'How much is this?', hint: 'اسأل عن السعر بـ How much is this.' },
+      { ar: 'اسأل لو فيه خصم.', say: 'Is there a discount?', hint: 'اسأل بـ Is there وبعدها a discount.' },
+      { ar: 'قول إنك بس بتتفرج.', say: "I'm just looking, thanks.", hint: 'قول I am just looking وبعدها thanks.' },
+      { ar: 'اطلب تدفع بالكارت.', say: 'Can I pay by card?', hint: 'اطلب بـ Can I pay by card.' },
+      { ar: 'اشكر البايع وقول مفيش حاجة تانية.', say: "Thank you, that's all.", hint: 'قول Thank you وبعدها that is all.' }
+    ] },
+  { id: 'home', kind: 'وصف بسيط', ar: 'البيت', en: 'Home', start: { en: "Hi! Let's talk about your home. Where do you live?", ar: 'أهلاً! هنتكلم عن بيتك. ساكن فين؟' },
+    openers: [
+      { ar: 'جارك بيسألك عن سكنك. ابدأ وقول ساكن فين.', say: 'I live in a small flat near the metro.', hint: 'قول I live in وبعدها وصف المكان.' },
+      { ar: 'حد سألك ساكن مع مين. ابدأ ورد.', say: 'I live with my family.', hint: 'قول I live with وبعدها my family.' },
+      { ar: 'بتتكلم عن بيتك. ابدأ وقول فيه كام أوضة.', say: 'There are two rooms in my flat.', hint: 'مع الجمع بنقول There are.' }
+    ],
+    core: [
+      { ar: 'قول إن عندك أوضة نوم واحدة.', say: 'There is one bedroom.', hint: 'مع المفرد بنقول There is.' },
+      { ar: 'قول إن المطبخ صغير.', say: 'The kitchen is small.', hint: 'The kitchen وبعدها is small.' },
+      { ar: 'قول إن البيت قريب من شغلك.', say: 'My flat is near my work.', hint: 'استخدم near يعني قريب من.' },
+      { ar: 'قول إنك بتنضف البيت يوم الجمعة.', say: 'I clean the flat on Friday.', hint: 'مع أيام الأسبوع بنقول on.' },
+      { ar: 'قول إن الجيران كويسين.', say: 'The neighbours are nice.', hint: 'الجمع بياخد are.' }
+    ] },
+  { id: 'work', kind: 'موقف بسيط', ar: 'الشغل', en: 'Work', start: { en: "Hi! Let's talk about work. What do you do?", ar: 'أهلاً! هنتكلم عن الشغل. بتشتغل إيه؟' },
+    openers: [
+      { ar: 'حد سألك بتشتغل إيه. ابدأ وعرّفه بشغلك.', say: 'I work in a shop in the city centre.', hint: 'قول I work in وبعدها المكان.' },
+      { ar: 'بتتكلم عن يومك. ابدأ وقول بتبدأ الشغل الساعة كام.', say: "I start work at nine o'clock.", hint: 'مع الساعة بنقول at.' },
+      { ar: 'حد سألك بتحب شغلك ولا لأ. ابدأ ورد.', say: "I like my job, but it's very busy.", hint: 'اربط بجملتين بـ but.' }
+    ],
+    core: [
+      { ar: 'قول بتشتغل فين.', say: 'I work in an office.', hint: 'قبل الصوت المتحرك بنقول an.' },
+      { ar: 'قول بتشتغل من امتى لامتى.', say: 'I work from nine to five.', hint: 'من كذا لكذا = from وبعدها to.' },
+      { ar: 'قول بتعمل إيه في شغلك.', say: 'I answer the phone and help people.', hint: 'اربط فعلين بـ and.' },
+      { ar: 'قول الشغل بعيد عن البيت.', say: 'My work is far from my home.', hint: 'بعيد عن = far from.' },
+      { ar: 'قول إنك بتحب تشتغل مع ناس.', say: 'I like working with people.', hint: 'بعد like بنحط الفعل بـ ing.' }
+    ] },
+  { id: 'food', kind: 'موقف بسيط', ar: 'الأكل', en: 'Food', start: { en: "Hi! Let's talk about food. What do you like to eat?", ar: 'أهلاً! هنتكلم عن الأكل. بتحب تاكل إيه؟' },
+    openers: [
+      { ar: 'انت في مطعم وعايز تطلب. ابدأ واطلب ساندويتش فراخ.', say: 'Can I have a chicken sandwich, please?', hint: 'اطلب بـ Can I have وبعدها الأكل.' },
+      { ar: 'الجارسون جايلك. ابدأ وقوله عايز تشوف المنيو.', say: 'Can I see the menu, please?', hint: 'اطلب بـ Can I see the menu.' },
+      { ar: 'خلصت الأكل وعايز الحساب. ابدأ واطلبه.', say: 'Can I have the bill, please?', hint: 'الحساب في المطعم اسمه the bill.' }
+    ],
+    core: [
+      { ar: 'اطلب ماية.', say: 'Can I have some water, please?', hint: 'مع اللي مابيتعدش بنقول some.' },
+      { ar: 'قول إنك جعان.', say: "I'm hungry.", hint: 'I am وبعدها hungry.' },
+      { ar: 'قول الأكل حلو أوي.', say: 'The food is very good.', hint: 'The food وبعدها is very good.' },
+      { ar: 'اسأل لو فيه أكل مش حار.', say: 'Is there food without chilli?', hint: 'من غير = without.' },
+      { ar: 'قول إنك مش عايز حاجة تانية.', say: "No, thank you. That's all.", hint: 'قول No, thank you وبعدها that is all.' }
+    ] },
+  { id: 'travel', kind: 'سؤال وجواب', ar: 'السفر', en: 'Travel', start: { en: "Hi! Let's talk about travel. Where do you want to go?", ar: 'أهلاً! هنتكلم عن السفر. عايز تسافر فين؟' },
+    openers: [
+      { ar: 'انت في المطار وعايز تعرف البوابة فين. ابدأ بالسؤال.', say: 'Excuse me, where is the gate?', hint: 'اسأل عن المكان بـ Where is.' },
+      { ar: 'واقف على استقبال الفندق وعندك حجز. ابدأ وقلهم.', say: 'Hello, I have a booking.', hint: 'قول I have a booking.' },
+      { ar: 'حد سألك مسافر فين. ابدأ وقول رايح فين وقد إيه.', say: "I'm going to Alexandria for three days.", hint: 'المدة بنقولها بـ for.' }
+    ],
+    core: [
+      { ar: 'قول إنك مسافر يوم الجمعة.', say: "I'm travelling on Friday.", hint: 'مع اليوم بنقول on.' },
+      { ar: 'اسأل الفندق لو الفطار داخل في السعر.', say: 'Is breakfast included?', hint: 'اسأل بـ Is breakfast included.' },
+      { ar: 'قول عايز أوضة لليلتين.', say: "I'd like a room for two nights.", hint: 'I would like وبعدها a room for.' },
+      { ar: 'اسأل عن باسورد الواي فاي.', say: 'What is the wifi password?', hint: 'اسأل بـ What is the wifi password.' },
+      { ar: 'قول إنك هتمشي بكرة الصبح.', say: "I'm leaving tomorrow morning.", hint: 'الحاضر المستمر للتخطيط: I am leaving.' }
+    ] },
+  { id: 'health', kind: 'موقف بسيط', ar: 'الدكتور', en: 'Doctor', start: { en: "Hi! Let's talk about the doctor. How do you feel today?", ar: 'أهلاً! هنتكلم عن الدكتور. حاسس بإيه النهاردة؟' },
+    openers: [
+      { ar: 'انت في العيادة. ابدأ وقول عايز تشوف الدكتور.', say: "Hello, I'd like to see the doctor, please.", hint: 'I would like to see وبعدها the doctor.' },
+      { ar: 'الدكتور سألك مالك. ابدأ وقول تعبان فين.', say: 'I have a headache.', hint: 'قول I have a وبعدها المكان اللي بيوجعك.' },
+      { ar: 'انت في الصيدلية وعايز دوا للبرد. ابدأ واطلب.', say: 'I need something for a cold, please.', hint: 'I need something for وبعدها المشكلة.' }
+    ],
+    core: [
+      { ar: 'قول عندك وجع في بطنك.', say: 'I have a stomach ache.', hint: 'قول I have a stomach ache.' },
+      { ar: 'قول حاسس بحرارة.', say: 'I feel hot.', hint: 'I feel وبعدها hot.' },
+      { ar: 'اسأل الدوا ده يتاخد امتى.', say: 'When do I take this medicine?', hint: 'في السؤال بنقدم do.' },
+      { ar: 'قول إنك مش قادر تنام بالليل.', say: "I can't sleep at night.", hint: 'can not = cannot، وبعدها الفعل من غير to.' },
+      { ar: 'قول إنك أحسن دلوقتي.', say: 'I feel better now.', hint: 'I feel better وبعدها now.' }
+    ] },
+  { id: 'phone', kind: 'مكالمة قصيرة', ar: 'التليفون', en: 'Phone', start: { en: "Hi! Let's talk on the phone. Who do you call every day?", ar: 'أهلاً! هنتكلم عن التليفون. بتتصل بمين كل يوم؟' },
+    openers: [
+      { ar: 'بتكلم صاحبك. ابدأ واطمن عليه.', say: 'Hi Ahmed, how are you?', hint: 'ابدأ بـ Hi وبعدها الاسم، واسأل How are you.' },
+      { ar: 'بتتصل بمكان شغل. ابدأ وعرّفهم بنفسك.', say: 'Hello, this is Abdelrahman speaking.', hint: 'في التليفون بنقول this is وبعدها اسمك.' },
+      { ar: 'محدش رد وعايز تسيب رسالة. ابدأ واطلب.', say: 'Can I leave a message, please?', hint: 'اطلب بـ Can I leave a message.' }
+    ],
+    core: [
+      { ar: 'قول إنك مش سامع كويس.', say: "Sorry, I can't hear you well.", hint: 'قول Sorry وبعدها I can not hear you well.' },
+      { ar: 'اطلب منه يتكلم أبطأ.', say: 'Can you speak more slowly, please?', hint: 'اطلب بـ Can you speak more slowly.' },
+      { ar: 'قول إنك هتتصل تاني بعدين.', say: "I'll call you back later.", hint: 'I will = I will call you back.' },
+      { ar: 'قول إنك مشغول دلوقتي.', say: "I'm busy now.", hint: 'I am busy وبعدها now.' },
+      { ar: 'قول مع السلامة وقول هتشوفه بكرة.', say: 'Okay, see you tomorrow.', hint: 'قول See you وبعدها tomorrow.' }
+    ] },
+  { id: 'meet', kind: 'أول محادثة', ar: 'التعارف', en: 'Meeting people', start: { en: "Hi! Nice to meet you. What's your name?", ar: 'أهلاً! تشرفنا. اسمك إيه؟' },
+    openers: [
+      { ar: 'قابلت حد جديد. ابدأ وعرّف نفسك.', say: "Hi, I'm Abdelrahman. Nice to meet you.", hint: 'قول I am وبعدها اسمك، وبعدها Nice to meet you.' },
+      { ar: 'حد سألك منين. ابدأ ورد.', say: "I'm from Egypt, but I live in Cairo.", hint: 'منين = from، وساكن فين = live in.' },
+      { ar: 'بتتكلم مع زميل جديد. ابدأ واسأله اسمه.', say: "What's your name?", hint: 'اسأل بـ What is your name.' }
+    ],
+    core: [
+      { ar: 'اسأل حد منين.', say: 'Where are you from?', hint: 'اسأل بـ Where are you from.' },
+      { ar: 'قول إنجليزيك بقى أحسن.', say: 'My English is getting better.', hint: 'بيتحسن = is getting better.' },
+      { ar: 'اسأل حد بيشتغل إيه.', say: 'What do you do?', hint: 'في السؤال بنقول What do you do.' },
+      { ar: 'قول إنك بتتعلم إنجليزي كل يوم.', say: 'I study English every day.', hint: 'كل يوم = every day.' },
+      { ar: 'قول إن الكلام معاه كان حلو.', say: 'It was nice talking to you.', hint: 'قول It was nice talking to you.' }
+    ] },
+  { id: 'money', kind: 'سؤال وجواب', ar: 'المصاري', en: 'Money', start: { en: "Hi! Let's talk about money. Do you pay by card or cash?", ar: 'أهلاً! هنتكلم عن المصاري. بتدفع بالكارت ولا كاش؟' },
+    openers: [
+      { ar: 'انت في البنك وعايز تعرف الماكينة فين. ابدأ بالسؤال.', say: 'Excuse me, where is the cash machine?', hint: 'اسأل عن المكان بـ Where is.' },
+      { ar: 'عايز تغيّر فلوس. ابدأ واطلب.', say: "I'd like to change some money, please.", hint: 'I would like to change some money.' },
+      { ar: 'حد سألك معاك كاش ولا لأ. ابدأ ورد.', say: "I don't have any cash.", hint: 'في النفي بنقول do not have any.' }
+    ],
+    core: [
+      { ar: 'اسأل لو بياخدوا كارت.', say: 'Do you take cards?', hint: 'اسأل بـ Do you take cards.' },
+      { ar: 'قول عايز تسحب خمسمية جنيه.', say: "I'd like to take out 500 pounds.", hint: 'تسحب = take out.' },
+      { ar: 'اسأل لو فيه عمولة.', say: 'Is there a charge?', hint: 'العمولة = a charge.' },
+      { ar: 'قول إنك نسيت الكارت في البيت.', say: 'I left my card at home.', hint: 'نسيت = left، وبعدها at home.' },
+      { ar: 'قول إنك هتدفع بعدين.', say: "I'll pay later.", hint: 'I will pay وبعدها later.' }
+    ] }
+];
+
+/* كل المواضيع مفتوحة دلوقتي. لو المطلوب موضوع جديد كل يوم، الفتح بيتحسب هنا بس. */
+function tsbOpen(i) { return true; }
+function tsbTopic(id) { for (let i = 0; i < TSB.length; i++) if (TSB[i].id === id) return TSB[i]; return null; }
+function tsbProg(id) {
+  const t = tsbTopic(id);
+  const total = t ? 1 + t.core.length : 0;
+  const st = (typeof S !== 'undefined' && S && S.tsb && S.tsb[id]) ? S.tsb[id] : {};
+  const best = Math.max(0, Math.min(+st.best || 0, total));
+  return { total: total, done: best, pct: total ? Math.round((best / total) * 100) : 0 };
+}
+function tsbSave(id, best, opIdx) {
+  try {
+    if (typeof S === 'undefined' || !S) return;
+    S.tsb = S.tsb || {};
+    const cur = S.tsb[id] || {};
+    S.tsb[id] = { best: Math.max(+cur.best || 0, best), op: opIdx, at: Date.now() };
+    save();
+  } catch (e) {}
+}
+
+/* ---------- جلسة «ابدأ الكلام» ---------- */
+let TSAY = null;
+function tsayStart(id) {
+  const t = tsbTopic(id);
+  if (!t) return;
+  const prev = (typeof S !== 'undefined' && S && S.tsb && S.tsb[id]) ? S.tsb[id].op : null;
+  const n = t.openers.length;
+  const opIdx = (typeof prev === 'number' && prev >= 0) ? (prev + 1) % n : 0;
+  const op = t.openers[opIdx];
+  const list = [{ opener: true, ar: op.ar, say: op.say, hint: op.hint }]
+    .concat(t.core.map((c) => ({ opener: false, ar: c.ar, say: c.say, hint: c.hint })));
+  TSAY = { tid: id, op: opIdx, list: list, i: 0, res: null, tries: 0, hint: false, busy: false, spk: null, said: '', done: false };
+  go('tsay');
+}
+/* ---------- تقييم «ابدأ الكلام»: الموديل بيحكم على المعنى، والمحلي بيقبل بس ---------- */
+async function tsayJudge(said, item) {
+  if (typeof aiOnline !== 'function' || !aiOnline()) return null;
+  const msg = 'Situation given to an Egyptian A1 learner, in Egyptian Arabic: "' + String(item.ar || '').slice(0, 200) + '".'
+    + '\nWhat he has to do, in plain English: "' + String(item.say || '').slice(0, 160) + '".'
+    + '\nHe said (speech transcript): "' + String(said || '').slice(0, 240) + '".'
+    + '\nAny other sentence that does the same job counts as OK. Do not require the exact wording.'
+    + '\nReply in EXACTLY this format and nothing else:'
+    + '\nFirst line: OK or MISTAKE.'
+    + '\nThen up to 2 lines, each ONE short note in Egyptian Arabic about a clear mistake in HIS OWN sentence. No praise, no greeting, no model sentence, no «الصح».';
+  try {
+    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You judge one short spoken A1 English sentence from an Egyptian beginner. Output only OK or MISTAKE on the first line, then up to 2 very short notes in Egyptian Arabic.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
+    const lines = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return null;
+    const first = lines[0].toLowerCase();
+    const verdict = /^mistake|^غلط|^خطأ/.test(first) ? false : /^ok|^تمام/.test(first) ? true : null;
+    if (verdict === null) return null;
+    const notes = lines.slice(1).map((l) => l.replace(/^[-•*\d.\s]+/, '').trim()).filter(Boolean).slice(0, 2);
+    return { ok: verdict, notes: notes, src: 'ai' };
+  } catch (e) { return null; }
+}
+function tsayGrade(said) {
+  const S0 = TSAY;
+  if (!S0) return;
+  const item = S0.list[S0.i];
+  if (!item) return;
+  const txt = String(said || '').replace(/\s+/g, ' ').trim();
+  if (!txt) { toast('مسمعتش حاجة. جرّب تاني.'); return; }
+  S0.busy = true; S0.res = null; S0.said = txt; render();
+  const sc0 = srScore(item.say, txt);
+  const pct0 = Math.max(0, Math.min(100, Math.round((sc0.score || 0) * 100)));
+  const finish = (ok, notes, src) => {
+    if (TSAY !== S0 || S0.list[S0.i] !== item) return;
+    S0.busy = false;
+    S0.res = { ok: ok, notes: notes || [], src: src, pct: pct0 };
+    S0.tries = (S0.tries || 0) + 1;
+    if (ok) { try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
+    render();
+  };
+  const local = () => {
+    const ok = pct0 >= 70;
+    finish(ok, ok ? [] : [pct0 >= 45 ? 'قربت. راجع الكلمات الناقصة وجرّب تاني.' : 'مش متأكد إن الجملة أدّت الغرض. جرّب تاني وأوضّح.'], 'local');
+  };
+  if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
+  tsayJudge(txt, item).then((r) => { if (r) finish(r.ok, (r.notes || []).slice(0, 2), 'ai'); else local(); }).catch(() => local());
+}
+function tsayListen() {
+  const S0 = TSAY;
+  if (!S0 || S0.busy) return;
+  const item = S0.list[S0.i];
+  if (!item) return;
+  if (!aiSR()) { toast('المتصفح ده مش بيدعم الكلام. اكتب الجملة.'); return; }
+  srListen(item.say, (res) => {
+    if (TSAY !== S0) return;
+    S0.spk = res;
+    if (res.state === 'done') { render(); tsayGrade(res.heard || ''); return; }
+    render();
+  });
+}
+function tsayNext() {
+  const S0 = TSAY;
+  if (!S0) return;
+  S0.i++;
+  if (S0.i >= S0.list.length) {
+    S0.done = true;
+    tsbSave(S0.tid, S0.list.length, S0.op);
+    render();
+    return;
+  }
+  S0.res = null; S0.spk = null; S0.tries = 0; S0.hint = false; S0.said = '';
+  tsbSave(S0.tid, S0.i, S0.op);
+  render();
+}
+function tsayRetry() {
+  const S0 = TSAY;
+  if (!S0) return;
+  S0.res = null; S0.spk = null; S0.said = '';
+  render();
+  tsayListen();
+}
+function tsaySpkPanel(spk) {
+  if (!spk) return '';
+  if (spk.state === 'listening') return '';
+  if (spk.state === 'error') {
+    const map = { 'no-speech': 'مسمعتش صوت. جرّب تاني واتكلم أوضح.', 'not-allowed': 'المتصفح مش مسموح له بالمايك. لازم توافق على إذن المايك من إعدادات الموقع.', 'audio-capture': 'مش لاقي مايك.', 'network': 'التعرف على الكلام محتاج إنترنت. جرّب تاني.', 'service-not-allowed': 'خدمة التعرف على الكلام مقفولة في المتصفح.' };
+    return `<div class="fb bad" style="margin-top:14px"><b>ماحصلش تسجيل</b><span class="fbline">${map[spk.code] || 'حصلت مشكلة في التسجيل. جرّب تاني.'}</span></div>`;
+  }
+  return '';
+}
+function screenTSay() {
+  const S0 = TSAY;
+  if (!S0) return screenTalk();
+  const t = tsbTopic(S0.tid) || { id: '', ar: '', en: '', kind: '', openers: [], core: [] };
+  const total = S0.list.length;
+  const back = `<button style="width:40px;height:40px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
+  const hrow = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:12px">${back}<div style="text-align:right"><div style="font-size:15px;font-weight:800">${bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${fmt(S0.i + 1)} من ${fmt(total)}</div></div></div>`;
+  if (S0.done) {
+    const pr = tsbProg(S0.tid);
+    return `<div class="screen">
+      ${hrow}
+      <div class="card" style="padding:18px;margin-top:6px;text-align:center;border-radius:20px">
+        <b style="font-size:16px">خلصت «${bdi(t.ar)}»</b>
+        <p class="sub" style="margin-top:8px;line-height:1.9">قلت ${fmt(total)} جملة بصوتك. نسبة الموضوع: ${fmt(pr.pct)}٪</p>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-go="talk">موضوع تاني</button>
+          <button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsaystart="${t.id}">جولة تانية</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  const item = S0.list[S0.i];
+  const res = S0.res;
+  const micOK = !!aiSR();
+  const listening = !!(S0.spk && S0.spk.state === 'listening');
+  const micBg = listening ? 'var(--violet2)' : 'var(--violet)';
+  const pct = (res && res.pct != null) ? ' · ' + fmt(res.pct) + '٪' : '';
+  const okLabel = res ? (res.ok ? ((res.pct != null && res.pct < 95) ? 'مقبول' : 'تمام') : 'محتاجة تعديل') : '';
+  return `<div class="screen">
+    ${hrow}
+    <div class="qbar" style="height:6px;margin-bottom:14px"><i style="width:${Math.round((S0.i / total) * 100)}%"></i></div>
+    <div class="card" style="padding:14px 16px;border-radius:20px">
+      <div style="font-size:15px;line-height:1.9;font-weight:600">${bdi(item.ar)}</div>
+      <div style="font-size:11.5px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${item.opener ? 'دي أول جملة تقولها عشان تبدأ الكلام.' : 'متقلقش من الغلط، إحنا بنشوف اللي فهمناه من كلامك.'}</div>
+    </div>
+    ${micOK ? `<div style="display:flex;justify-content:center;margin:26px 0 10px">
+      <button style="width:96px;height:96px;border-radius:50%;background:${micBg};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" data-tsaymic="1" aria-label="اتكلم">${ico('mic', 34)}</button>
+    </div>
+    ${(!res || listening) ? `<p style="font-size:11.5px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${listening ? 'بسمعك… دوس لما تخلص' : 'دوس واتكلم، ولما تخلص دوس تاني'}</p>` : ''}` : ''}
+    ${S0.busy ? `<div class="fb" style="margin-top:14px"><b>بستراجع اللي قلته…</b><span class="fbline">لحظة</span></div>` : ''}
+    ${res ? `<div style="margin-top:22px">
+      <span class="fb ${res.ok ? 'ok' : 'bad'}" style="display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;width:auto;font-size:12.5px;font-weight:800;margin-top:0">${okLabel}${pct}</span>
+      ${(res.notes || []).length ? `<p style="font-size:12.5px;line-height:1.9;color:var(--ink2);margin:10px 0 0;padding:0 4px">${(res.notes || []).map((n) => bdi(n)).join('<br>')}</p>` : ''}
+    </div>` : ''}
+    ${S0.hint ? `<div class="card" style="padding:13px 15px;margin-top:12px;border-radius:18px"><b style="font-size:12.5px">تلميح</b><p class="sub" style="margin-top:5px;line-height:1.85">${bdi(item.hint)}</p></div>` : ''}
+    ${tsaySpkPanel(S0.spk)}
+    ${res
+      ? (res.ok
+        ? `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">جرّب تاني</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsaynext="1">${S0.i + 1 >= total ? 'خلصت' : 'اللي بعده'}</button></div>`
+        : `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayhint="1">تلميح بالعربي</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">جرّب تاني</button></div>`)
+      : (micOK ? '' : `<button class="btn ghost full" style="margin-top:14px" data-tsayhint="1">تلميح بالعربي</button>`)}
+    ${!micOK ? `<div class="card" style="padding:14px;margin-top:12px;border-radius:18px"><b style="font-size:12.5px">المتصفح مش بيدعم التسجيل</b><p class="sub" style="margin-top:5px">اكتب الجملة إنجليزي هنا، ونفس التقييم بيتطبق.</p><div class="talkbar" style="margin-top:8px"><input id="tsayIn" class="dictin en" dir="ltr" placeholder="Write the sentence…"><button class="btn primary" data-tsaysend="1">${ico('chev', 16)}</button></div></div>` : ''}
+  </div>`;
+}
+
+/* ---------- وضع المكالمة: المدرب يتكلم ويتسمع ---------- */
+let SR_LAST = null;
+function srStop() { try { if (SR_LAST) SR_LAST.abort(); } catch (e) {} SR_LAST = null; }
+function ttsOk() { try { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); } catch (e) { return false; } }
+function ttsPick(lang) {
+  try {
+    const vs = window.speechSynthesis.getVoices() || [];
+    const want = String(lang || 'en').toLowerCase().slice(0, 2);
+    const m = vs.filter((v) => String(v.lang || '').toLowerCase().indexOf(want) === 0);
+    if (!m.length) return null;
+    const pref = m.filter((v) => /^en[-_]US/i.test(v.lang))[0] || m.filter((v) => /^en[-_]GB/i.test(v.lang))[0];
+    return pref || m[0];
+  } catch (e) { return null; }
+}
+function ttsStop() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+function ttsSpeak(text, lang, done) {
+  try {
+    const SS = window.speechSynthesis;
+    if (!SS) { if (done) done(); return false; }
+    SS.cancel();
+    const u = new SpeechSynthesisUtterance(String(text || '').slice(0, 400));
+    const v = ttsPick(lang || 'en');
+    if (v) u.voice = v;
+    u.lang = (v && v.lang) || (lang === 'ar' ? 'ar-EG' : 'en-US');
+    u.rate = lang === 'ar' ? 0.95 : 0.82;
+    u.pitch = 1;
+    let fired = false;
+    const fin = () => { if (fired) return; fired = true; if (done) done(); };
+    u.onend = fin;
+    u.onerror = fin;
+    SS.speak(u);
+    return true;
+  } catch (e) { if (done) done(); return false; }
+}
+function callOK() { return ttsOk() && !!aiSR(); }
+function callBar() {
+  const st = TALK ? TALK.st : '';
+  const one = st === 'speak' ? { t: 'بيتكلم…', bg: 'var(--tint-violet)', c: 'var(--violet)' }
+    : st === 'listen' ? { t: 'بيسمعك…', bg: 'var(--tint-violet)', c: 'var(--violet)' }
+    : st === 'think' ? { t: 'بيفكر…', bg: 'var(--tint-amber)', c: 'var(--on-amber)' }
+    : { t: 'دورك', bg: 'var(--tint-mint)', c: 'var(--on-mint)' };
+  return `<div style="display:flex;gap:6px;margin:10px 0 12px">
+    <div style="flex:1;height:32px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;font-weight:800;background:${one.bg};color:${one.c}">
+      <span style="width:7px;height:7px;border-radius:50%;background:currentColor"></span>${one.t}
+    </div>
+  </div>`;
+}
+function callSay(en, ar) {
+  if (!TALK) return;
+  TALK.st = 'speak'; TALK.enc = '';
+  render();
+  const ok = ttsSpeak(en, 'en', () => { if (!TALK || !TALK.call) return; callListen(); });
+  if (!ok) { TALK.st = 'listen'; render(); callListen(); }
+}
+function callListen() {
+  if (!TALK || !TALK.call) return;
+  if (!aiSR()) {
+    TALK.call = false; TALK.st = 'idle';
+    TALK.err = 'التسجيل مش شغال على المتصفح ده. تقدر تكتب بدل ما تتكلم.';
+    render();
+    return;
+  }
+  TALK.st = 'listen'; TALK.enc = ''; TALK.silent = 0;
+  TALK.tok = (TALK.tok || 0) + 1;
+  const tok = TALK.tok;
+  render();
+  if (TALK.silTimer) { clearTimeout(TALK.silTimer); TALK.silTimer = null; }
+  TALK.silTimer = setTimeout(() => {
+    if (!TALK || TALK.tok !== tok || TALK.st !== 'listen') return;
+    TALK.enc = 'لسه معاك؟ قول أي حاجة إنجليزي بسيطة، ولو مش عارف قول «مش عارف» وأنا أساعدك.';
+    render();
+  }, 5000);
+  srListen('', (res) => {
+    if (!TALK || TALK.tok !== tok) return;
+    if (res.state === 'listening') return;
+    if (TALK.silTimer) { clearTimeout(TALK.silTimer); TALK.silTimer = null; }
+    if (res.state === 'done') {
+      const said = String(res.heard || '').replace(/\s+/g, ' ').trim();
+      if (!said) { TALK.st = 'listen'; TALK.enc = 'مسمعتش حاجة. دوس المايك واتكلم تاني.'; render(); return; }
+      TALK.st = 'think'; TALK.enc = ''; TALK.typed = said;
+      render();
+      talkSend();
+      return;
+    }
+    TALK.st = 'listen';
+    TALK.enc = res.code === 'no-speech' ? 'مسمعتش صوت. دوس المايك واتكلم تاني.' : 'حصلت مشكلة في المايك. جرّب تاني أو اكتب.';
+    render();
+  });
+}
+function callStart(from) {
+  if (!callOK()) { toast('المتصفح ده مش بيدعم الصوت. الوضع الكتابي شغال عادي.'); return; }
+  if (!TALK) {
+    const ts = talkTopics();
+    /* لو الطلب جاي من موضوع في «ابدأ الكلام» نستخدمه هو، وإلا أول موضوع من الدروس */
+    const t = (from && tsbTopic(from)) || (from && ts.filter((x) => x.id === from)[0]) || ts[0] || { id: '', ar: 'محادثة حرة', words: 'everyday English' };
+    const g = talkGreet(t);
+    TALK = { t: t, msgs: [{ role: 'assistant', content: g.en, ar: g.ar }], busy: false, end: null, typed: '', err: null, voice: true, from: 'talk', call: true, st: 'speak', enc: '', silent: 0 };
+    go('talk');
+    setTimeout(() => callSay(g.en), 260);
+    return;
+  }
+  TALK.call = true; TALK.st = 'speak'; TALK.enc = '';
+  const last = TALK.msgs.filter((m) => m.role === 'assistant').slice(-1)[0];
+  callSay(last ? last.content : 'Hi! Let us talk. How are you today?');
+}
+function callEnd(quiet) {
+  if (!TALK) return;
+  TALK.call = false; TALK.st = 'idle'; TALK.enc = '';
+  TALK.tok = (TALK.tok || 0) + 1;
+  if (TALK.silTimer) { clearTimeout(TALK.silTimer); TALK.silTimer = null; }
+  ttsStop();
+  srStop();
+  if (!quiet) render();
+}
+
 function screenTalk() {
   if (!TALK) {
     const ts = talkTopics();
     return `<div class="screen">
-      <div class="between" style="margin-bottom:6px"><button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button><span class="kbd">تحدث</span></div>
-      <p class="h1" style="font-size:20px">محادثة A1</p>
-      <p class="sub" style="margin-top:6px">اختار موضوع من اللي خلصته، وهتكلم إنجليزي بسيط. التصحيح في الآخر، مش في نص الكلام.</p>
-      <div style="margin-top:12px">${ts.map((t) => `<button class="card" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;margin-bottom:8px;font-family:inherit;color:var(--ink)" data-talkstart="${t.id}">
-        <span class="wico">${ico('play', 15)}</span>
-        <span style="flex:1"><b style="font-size:13.5px;display:block">${bdi(t.ar)}</b><span class="kbd" style="font-size:11.5px" dir="ltr">${t.words}</span></span>
-        ${ico('chev', 14, 'transform:rotate(180deg)')}
-      </button>`).join('')}</div>
-      ${aiOnline() ? '' : `<p class="kbd" style="margin-top:10px">مفيش نت دلوقتي: المحادثة الذكية محتاجة نت، والتصحيح بالقواعد شغال عادي.</p>`}
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:6px">
+        <div><p class="h1" style="font-size:24px;margin:0">محادثة</p><p class="sub" style="margin-top:4px">اتكلم إنجليزي من أول يوم، مواضيع قصيرة على مستواك.</p></div>
+        ${callOK() ? `<button class="btn primary" style="height:40px;padding:0 16px;border-radius:14px;font-size:13px;font-weight:800;flex:none" data-callstart="">${ico('vol', 15)} اتكلم</button>` : ''}
+      </div>
+      <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">ابدأ الكلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${fmt(TSB.length)} مواضيع</span></div>
+      ${TSB.map((x) => {
+        const pr = tsbProg(x.id);
+        return `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
+          <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
+          <div style="font-size:11.5px;color:var(--muted);font-weight:600">${fmt(pr.total)} جُمل · ${bdi(x.kind)}</div>
+          <div style="height:4px;border-radius:999px;background:var(--track);overflow:hidden"><i style="display:block;height:100%;width:${pr.pct}%;background:var(--violet);border-radius:999px"></i></div>
+        </button>`;
+      }).join('')}
+      <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواضيع من دروسك</b><span class="kbd" style="font-size:11.5px;font-weight:600">${fmt(ts.length)}</span></div>
+      ${ts.map((x) => `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-talkstart="${x.id}">
+        <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
+        <div style="font-size:11.5px;color:var(--muted);font-weight:600" dir="ltr">${x.words}</div>
+      </button>`).join('')}
+      ${!aiTalkOn() ? `<p class="kbd" style="margin-top:10px">المدرّب محتاج تسجيل دخول ونت. سجّل دخولك وارجع، والتصحيح بالقواعد شغال عادي.</p>` : (aiCooling() ? `<p class="kbd" style="margin-top:10px">المدرّب في راحة ${fmt(aiCoolLeft())} دقيقة بعد ضغط على السيرفر، وبعدها يرجع يرد عادي.</p>` : '')}
     </div>`;
   }
   const t = TALK.t;
+  const back = `<button style="width:40px;height:40px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
+  const callBtn = TALK.call
+    ? `<button class="btn ghost" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callend="1">إنهاء المكالمة</button>`
+    : (callOK() ? `<button class="btn primary" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callstart="1">${ico('vol', 13)} اتكلم</button>` : '');
+  const bubbles = TALK.msgs.map((m, i) => m.role === 'user'
+    ? `<div class="talkbub me"><p class="en" dir="ltr">${String(m.content).replace(/[<>&]/g, '')}</p></div>`
+    : `<div class="card" style="padding:12px 14px;border-radius:18px">
+        <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${String(m.content).replace(/[<>&]/g, '')}</div>
+        <div style="font-size:12px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${m.ar ? bdi(m.ar) : 'التلميح العربي مش متاح للسطر ده.'}</div>
+        <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+          <button style="height:32px;border-radius:11px;border:1px solid var(--line2);background:var(--surface2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);padding:0 12px" data-talkwhy="${i}">مش فاهم</button>
+          ${TALK.whyBusy === i ? `<span class="kbd" style="font-size:11px">بشرح…</span>` : ''}
+        </div>
+        ${TALK.why && TALK.why.i === i && TALK.why.text ? `<p class="sub" style="margin-top:8px;line-height:1.85">${bdi(TALK.why.text)}</p>` : ''}
+      </div>`).join('');
   return `<div class="screen">
-    <div class="between" style="margin-bottom:6px">${TALK.from === 'home' ? `<button class="backbtn" data-go="home">${ico('chev', 15)} الرئيسية</button>` : `<button class="backbtn" data-go="talk">${ico('chev', 15)} مواضيع</button>`}<span class="kbd">${bdi(t.ar)}</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:6px">
+      ${back}
+      <div style="text-align:right;flex:1"><div style="font-size:15px;font-weight:800">${TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${bdi(t.words || t.en || '')}</div></div>
+      ${callBtn}
+    </div>
+    ${TALK.call ? callBar() : ''}
     <div class="talkwrap">
-      <div class="talkbub them"><span class="kbd" style="font-size:10.5px">المدرّب</span><p class="en" dir="ltr">Hi! Today we practise: ${t.words}. Tell me one thing about you — write or speak.</p></div>
-      ${TALK.msgs.map((m) => `<div class="talkbub ${m.role === 'user' ? 'me' : 'them'}"><p class="en" dir="ltr">${String(m.content).replace(/[<>&]/g, '')}</p></div>`).join('')}
-      ${TALK.busy ? `<div class="talkbub them"><p class="kbd">…بيكتب</p></div>` : ''}
+      ${TALK.call || TALK.msgs.length ? '' : (() => { const g = talkGreet(t); return `<div class="card" style="padding:12px 14px;border-radius:18px">
+        <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${g.en}</div>
+        <div style="font-size:12px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${bdi(g.ar)}</div>
+      </div>`; })()}
+      ${bubbles}
+      ${TALK.busy ? `<div class="card" style="padding:12px 14px;border-radius:18px"><span class="kbd">…بيكتب</span></div>` : ''}
+      <div id="talkEnd"></div>
     </div>
     ${TALK.err ? `<div class="fb bad" style="margin-top:10px"><b>مش متاح</b><span class="fbline">${bdi(TALK.err)}</span></div>` : ''}
-    ${TALK.end ? `<div class="card" style="padding:14px;margin-top:10px"><b style="font-size:13px">تصحيح المحادثة</b><p class="sub" style="margin-top:6px;line-height:1.9;white-space:pre-line">${bdi(TALK.end)}</p></div>` : ''}
-    <div class="talkbar">
-      ${aiSR() ? `<button class="btn ghost" style="padding:14px 16px" data-talkmic="1" aria-label="اتكلم">${ico('vol', 16)}</button>` : ''}
-      <input id="talkIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}" ${TALK.busy ? 'disabled' : ''}>
-      <button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة" title="ابعت الرسالة" ${TALK.busy ? 'disabled' : ''}>${ico('chev', 16)}</button>
-    </div>
-    <div class="row" style="gap:8px;margin-top:10px">
-      <button class="btn ghost" style="flex:1;padding:12px" data-talkend="1">خلصت الكلام</button>
+    ${TALK.enc && TALK.call ? `<p class="sub" style="margin-top:10px;line-height:1.85">${bdi(TALK.enc)}</p>` : ''}
+    ${TALK.end ? `<div class="card" style="padding:14px;margin-top:10px"><b style="font-size:13px">تصحيح المحادثة</b><p class="sub" style="margin-top:6px;line-height:1.9;white-space:pre-line">${bdi(TALK.end)}</p><button class="btn primary full" style="margin-top:10px" data-talkdone="1">تمام</button></div>` : ''}
+    ${TALK.call
+      ? `<div style="display:flex;justify-content:center;margin:26px 0 10px"><button style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" data-callmic="1" aria-label="اتكلم">${ico('mic', 34)}</button></div>
+        <p style="font-size:11.5px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'استنى المدرّب يخلص كلامه' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>
+        <div style="text-align:center;margin-top:10px"><button style="background:none;border:0;font-family:inherit;font-size:11.5px;color:var(--muted);text-decoration:underline;padding:6px" data-callend="1">الكتابة بدل الكلام</button></div>`
+      : `<div class="talkbar">
+        ${aiSR() ? `<button class="btn ghost" style="padding:14px 16px" data-talkmic="1" aria-label="اتكلم">${ico('vol', 16)}</button>` : ''}
+        <input id="talkIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}" ${TALK.busy ? 'disabled' : ''}>
+        <button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة" ${TALK.busy ? 'disabled' : ''}>${ico('chev', 16)}</button>
+      </div>`}
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button class="btn ghost" style="flex:1;height:48px;border-radius:16px" data-talkend="1">${TALK.end ? 'تمام' : 'خلصت الكلام'}</button>
     </div>
   </div>`;
 }
@@ -10571,7 +11176,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.157';
+const APP_VER = '5.159';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10632,6 +11237,8 @@ let lastRouteKey = null;
 try { document.addEventListener('visibilitychange', () => { if (document.hidden && typeof AI_CTL !== 'undefined' && AI_CTL) { try { AI_CTL.abort(); } catch (e) {} } }); } catch (e) {}
 
 function render() {
+  /* الخروج من شاشة المحادثة بيقفل المكالمة والصوت */
+  try { if (TALK && TALK.call && route.name !== 'talk') callEnd(true); } catch (e) {}
   try {
     if (needsGate()) {
       /* مفيش جلسة: أي حالة دخول قديمة (أهلاً بيك / يلا نبدأ) تترجع لشاشة الدخول */
@@ -10693,6 +11300,7 @@ function render() {
   else if (route.name === 'rp') html = screenRp(route.n);
   else if (route.name === 'pron') html = screenPron(route.i);
   else if (route.name === 'talk') html = screenTalk();
+  else if (route.name === 'tsay') html = screenTSay();
   else if (route.name === 'genstory') { if (!GST) gsStart(false); html = screenGenStory(); }
   else if (route.name === 'leveltests') html = screenLevelTests();
   else if (route.name === 'leveltest') html = screenLevelTest(route.n);
@@ -10784,12 +11392,26 @@ function bind() {
   if (hIn) hIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); homeAsk(hIn.value); } });
   const tMic = app.querySelector('[data-talkmic]'); if (tMic) tMic.addEventListener('click', () => aiSpeakInto('talkIn'));
   const tSend = app.querySelector('[data-talksend]'); if (tSend) tSend.addEventListener('click', () => talkSend());
-  const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { TALK = null; go('skills'); });
+  const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { if (!TALK) return; if (TALK.end) { TALK = null; go('talk'); return; } if (TALK.call) callEnd(true); talkReview(); });
+  const tDone = app.querySelector('[data-talkdone]'); if (tDone) tDone.addEventListener('click', () => { TALK = null; go('talk'); });
+  app.querySelectorAll('[data-talkwhy]').forEach((b) => b.addEventListener('click', () => talkWhy(+b.dataset.talkwhy)));
+  app.querySelectorAll('[data-tsaystart]').forEach((b) => b.addEventListener('click', () => tsayStart(b.dataset.tsaystart)));
+  const tsayM = app.querySelector('[data-tsaymic]'); if (tsayM) tsayM.addEventListener('click', () => tsayListen());
+  const tsayH = app.querySelector('[data-tsayhint]'); if (tsayH) tsayH.addEventListener('click', () => { if (TSAY) { TSAY.hint = true; render(); } });
+  const tsayN = app.querySelector('[data-tsaynext]'); if (tsayN) tsayN.addEventListener('click', () => tsayNext());
+  const tsayR = app.querySelector('[data-tsayretry]'); if (tsayR) tsayR.addEventListener('click', () => tsayRetry());
+  const tsayS = app.querySelector('[data-tsaysend]'); if (tsayS) tsayS.addEventListener('click', () => { const el = document.getElementById('tsayIn'); if (el && el.value) tsayGrade(el.value); });
+  const tsayIn = app.querySelector('#tsayIn'); if (tsayIn) tsayIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (tsayIn.value) tsayGrade(tsayIn.value); } });
+  app.querySelectorAll('[data-callstart]').forEach((b) => b.addEventListener('click', () => callStart(b.dataset.callstart || '')));
+  app.querySelectorAll('[data-callend]').forEach((b) => b.addEventListener('click', () => { if (TALK && TALK.call) callEnd(); }));
+  app.querySelectorAll('[data-callmic]').forEach((b) => b.addEventListener('click', () => { if (TALK && TALK.call) callListen(); }));
   const tIn = app.querySelector('#talkIn');
   if (tIn) {
     tIn.addEventListener('input', () => { if (TALK) TALK.typed = tIn.value; });
     tIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); talkSend(); } });
   }
+  /* الشاشة تفضل على آخر رسالة بعد كل رد */
+  if (route.name === 'talk' && TALK) { try { const w = document.querySelector('.talkwrap'); if (w) w.scrollTop = w.scrollHeight; } catch (e) {} }
   app.querySelectorAll('[data-lfcheck]').forEach((b) => b.addEventListener('click', () => lfCheck()));
   app.querySelectorAll('[data-vplay]').forEach((b) => b.addEventListener('click', () => videoPlayInline(b)));
   const vadd = app.querySelector('[data-vidadd]'); if (vadd) vadd.addEventListener('click', vidAdd);
@@ -11003,7 +11625,7 @@ function bind() {
   const din = app.querySelector('#dictInput'); if (din) din.addEventListener('input', () => { DICT.typed = din.value; });
   app.querySelectorAll('[data-dial]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.dial; if (n) { DIAL = null; go('dial', { n: n }); } }));
   app.querySelectorAll('[data-dialplay]').forEach((b) => b.addEventListener('click', () => { const d = DIALOGS.filter((x) => x.n === DIAL.n)[0]; if (d) speakSeq(d.lines.map((l) => l[1]), b.dataset.dialplay === 'slow' ? .68 : .88); }));
-  const dq = app.querySelector('[data-dialq]'); if (dq) dq.addEventListener('click', () => { DIAL.phase = 'q'; DIAL.qi = 0; DIAL.res = null; DIAL.typed = ''; render(); });
+  const dq = app.querySelector('[data-dialq]'); if (dq) dq.addEventListener('click', () => { DIAL.phase = 'q'; DIAL.qi = 0; DIAL.res = null; DIAL.typed = ''; DIAL.answered = false; DIAL.checking = false; DIAL.notes = []; render(); });
   const dl = app.querySelector('[data-diallisten]'); if (dl) dl.addEventListener('click', () => { DIAL.phase = 'listen'; render(); });
   const dnx2 = app.querySelector('[data-dialnext]'); if (dnx2) dnx2.addEventListener('click', dialNext);
   const dch = app.querySelector('[data-dialcheck]'); if (dch) dch.addEventListener('click', dialCheck);
