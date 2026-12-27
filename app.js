@@ -857,7 +857,7 @@ function screenHome() {
       ${ico('chev', 16)}
     </button>` : ''}
 
-    <p class="sub" style="text-align:center;margin:14px 0 6px;font-size:11.5px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br><span class="en">Learn English</span> · النسخة ${fmt(+APP_VER)}</p>
+    <p class="sub" style="text-align:center;margin:14px 0 6px;font-size:11.5px">التقدم محفوظ على جهازك وبيتزامن مع حسابك · يشتغل أوفلاين<br><span class="en">Learn English</span> · النسخة ${fmt(+APP_VER)}</p>
   </div></div>`;
 }
 
@@ -1972,7 +1972,7 @@ function screenSettings() {
     ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
     <div class="card" style="margin-top:12px;padding:16px">
       <b style="font-size:13.5px">بياناتك</b>
-      <p class="kbd" style="margin-top:6px;line-height:1.9">كل تقدمك محفوظ على جهازك بس. مفيش حساب ولا سيرفر، ويشتغل أوفلاين. صدّر نسخة تحتفظ بها في أي وقت، أو استوردها على جهاز تاني.</p>
+      <p class="kbd" style="margin-top:6px;line-height:1.9">تقدّمك محفوظ على جهازك، وبيتزامن مع حسابك لما يكون فيه نت. يشتغل أوفلاين عادي. تقدر تصدّر نسخة تحتفظ بها في أي وقت، أو تستوردها على جهاز تاني.</p>
       <button class="btn primary full" style="margin-top:12px;padding:12px" id="expBtn">${ico('check', 15)} صدّر تقدمي في ملف</button>
       <label class="btn ghost full" style="margin-top:8px;padding:12px;display:block;text-align:center;cursor:pointer">استورد ملف تقدم<input id="impFile" type="file" accept="application/json,.json" style="display:none"></label>
       ${IMP ? `<div class="card" style="margin-top:12px;padding:12px;background:var(--surface2)">
@@ -11895,7 +11895,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.222';
+const APP_VER = '5.227';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12562,6 +12562,14 @@ try {
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
 try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { BOOTED = true; }).catch(() => { BOOTED = true; }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
+
+/* الديسكتوب: الشريط جوه حاوية بتعمل containing block فـposition:fixed بيتزح */
+try {
+  const navEl = document.getElementById('nav');
+  if (navEl && window.matchMedia && window.matchMedia('(min-width:1024px)').matches) {
+    if (navEl.parentElement !== document.body) document.body.appendChild(navEl);
+  }
+} catch (e) {}
 
 /* ---------- كشف النسخة الجديدة ---------- */
 function verNum(v) { return String(v || '').split('.').map(Number); }

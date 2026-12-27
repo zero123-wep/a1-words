@@ -98,6 +98,18 @@ Deno.serve(async (req: Request) => {
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
   const user = await userFromToken(token);
   if (!user) return json({ error: 'unauthorized' }, 401);
+  /* حد المزوّد بيتحسب هنا جوه الدالة نفسها (معاملة واحدة: insert + count) */
+  try {
+    const lim = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/bump_provider_calls', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, apikey: SUPABASE_ANON },
+      body: JSON.stringify({ p_provider: 'gemini' })
+    });
+    if (lim.ok) {
+      const n = Number(await lim.text());
+      if (isFinite(n) && n > 40) return json({ error: 'busy', message: 'المدرّب مش متاح دلوقتي', per_hour: 40 }, 429);
+    }
+  } catch { /* فشل العدّ ما يوقفش الخدمة */ }
 
   let body: unknown = {};
   try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }

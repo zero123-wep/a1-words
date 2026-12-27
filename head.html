@@ -790,10 +790,12 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 @media (min-width:1024px){
   body{padding:0}
   .appwrap,#app{max-width:none}
-  #nav{position:fixed;top:0;right:0;bottom:0;left:auto;width:248px;height:100vh;border-top:0;border-left:1px solid var(--line);
+  html body #nav{position:fixed !important;top:0 !important;right:0 !important;bottom:auto !important;left:auto !important;width:248px;height:100vh !important;max-height:100vh;overflow:auto;border-top:0;border-left:1px solid var(--line);
         border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:22px 14px;background:#fff;box-shadow:none;z-index:40}
   #nav button{flex:none;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:13px 14px;border-radius:16px;font-size:14px;width:100%}
   #nav button span{font-size:14px}
+  #nav button svg{width:20px !important;height:20px !important;max-width:20px;max-height:20px;flex:none}
+  #nav button{height:auto !important;min-height:46px;align-self:stretch}
   #nav button.on{background:var(--tint-violet)}
   #nav button.on:before{display:none}
   #nav button.on:after{display:none}
