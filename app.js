@@ -520,6 +520,19 @@ function renderNav() {
   const bc = bookCount();
   const cur = route.name === 'topic' ? 'words' : route.name;
   n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '٩٩+' : fmt(bc)}</i>` : ''}<span>${label}</span></button>`).join('');
+  const extra = [['progress', 'تقدمي', IC.chart], ['sounds', 'معمل الأصوات', IC.vol], ['settings', 'الإعدادات', IC.gear]];
+  const learnedN = Object.keys(S.words).length;
+  n.innerHTML += `<div class="side-extra">
+    ${extra.map(([k, label, ic]) => `<button class="${route.name === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('')}
+    <div class="side-card">
+      <b>${ico('fire', 14)} ${S.streak ? cnt(S.streak, 'day') : 'لسه'}</b>
+      <span>سلسلة الأيام</span>
+    </div>
+    <div class="side-card">
+      <b>${S.name ? S.name : 'ضيف'}</b>
+      <span>${learnedN ? cnt(learnedN, 'word') + ' من ' + fmt(WORDS.length) : 'لسه ما بدأتش'}</span>
+    </div>
+  </div>`;
 }
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]');
@@ -630,7 +643,7 @@ function screenHome() {
     <div class="topbar">
       <div class="row" style="gap:8px;align-items:center">
         <button class="spk" aria-label="الإعدادات" data-go="settings">${ico('gear',18)}</button>
-        <span class="chip streak">${ico('fire',13)} ${cnt(S.streak || 0, 'day')}</span>
+        <span class="chip streak">${ico('fire',13)} ${S.streak ? cnt(S.streak, 'day') : 'لسه'}</span>
       </div>
       <div class="brandmark">
         <span class="brand-name">Learn English</span>
@@ -644,8 +657,8 @@ function screenHome() {
         <span class="h2-date">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       </div>
       <p class="h2-hi">${name ? 'أهلاً يا ' + name : 'أهلاً بيك'}</p>
-      <p class="h2-sub">من ${fmt(S.goal)} كلمة خلصتها</p>
-      <div class="h2-big">${fmt(todayN)}</div>
+      <p class="h2-sub">${todayN ? `من ${fmt(S.goal)} كلمة خلصتها` : `هدف النهاردة ${fmt(S.goal)} كلمة`}</p>
+      <div class="h2-big">${todayN ? fmt(todayN) : '<span class="h2-zero">لسه ما بدأتش</span>'}</div>
       <div class="h2-seg">${Array.from({ length: 8 }, (_, i) => `<i class="${i < Math.round((goalPct / 100) * 8) ? 'on' : ''}"></i>`).join('')}</div>
       <button class="h2-cta" ${live ? 'data-go="home"' : (tgt ? `data-startlesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>
         <span class="h2-cta-ico">${ico('play', 16)}</span>
@@ -654,9 +667,11 @@ function screenHome() {
     </div>
 
     <div class="statrow">
-      <div class="stat"><b>${fmt(S.xp)}</b><span>نقطة خبرة</span></div>
-      <div class="stat"><b>${fmt(learned)}</b><span>كلمة بدأتها</span></div>
-      <div class="stat"><b>${fmt(S.streak || 0)}</b><span>يوم ورا بعض</span></div>
+      <div class="stat"><b>${S.xp ? fmt(S.xp) : '<span class="stat-zero">لسه</span>'}</b><span>نقطة خبرة</span></div>
+      <div class="stat"><b>${learned ? fmt(learned) : '<span class="stat-zero">لسه</span>'}</b><span>كلمة بدأتها</span></div>
+      ${S.streak
+        ? `<div class="stat"><b>${fmt(S.streak)}</b><span>يوم ورا بعض</span></div>`
+        : `<button class="stat stat-go" data-go="skills"><b class="stat-zero">ابدأ</b><span>أول يوم</span></button>`}
     </div>
 
     ${typeof homeTodayCard === 'function' ? homeTodayCard() : ''}
@@ -7946,11 +7961,43 @@ function screenProgress() {
 
     <div class="card" style="padding:15px;margin-top:12px">
       <div class="row" style="gap:10px;text-align:center">
-        <div style="flex:1"><b style="font-size:19px">${fmt(S.xp || 0)}</b><span class="kbd" style="display:block;font-size:11.5px">نقطة خبرة</span></div>
-        <div style="flex:1;border-right:1px solid var(--line);border-left:1px solid var(--line)"><b style="font-size:19px">${fmt(w.mastered)}</b><span class="kbd" style="display:block;font-size:11.5px">كلمة متقنة</span></div>
-        <div style="flex:1"><b style="font-size:19px">${fmt(totalDrills)}</b><span class="kbd" style="display:block;font-size:11.5px">تدريب محلول</span></div>
+        <div style="flex:1"><b style="font-size:19px">${S.xp ? fmt(S.xp) : '<span class="stat-zero">لسه</span>'}</b><span class="kbd" style="display:block;font-size:11.5px">نقطة خبرة</span></div>
+        <div style="flex:1;border-right:1px solid var(--line);border-left:1px solid var(--line)"><b style="font-size:19px">${w.mastered ? fmt(w.mastered) : '<span class="stat-zero">لسه</span>'}</b><span class="kbd" style="display:block;font-size:11.5px">كلمة متقنة</span></div>
+        <div style="flex:1"><b style="font-size:19px">${totalDrills ? fmt(totalDrills) : '<span class="stat-zero">لسه</span>'}</b><span class="kbd" style="display:block;font-size:11.5px">تدريب محلول</span></div>
       </div>
     </div>
+
+    ${(() => {
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const k = d.toISOString().slice(0, 10);
+        days.push({ k: k, n: S.days[k] || 0, label: d.toLocaleDateString('ar-EG', { weekday: 'short' }).replace(/^ال/, '') });
+      }
+      const total = days.reduce((n, d) => n + d.n, 0);
+      const mx = Math.max(1, ...days.map((d) => d.n));
+      return `<div class="card" style="padding:16px;margin-top:12px">
+        <div class="between"><b style="font-size:13.5px">آخر ٧ أيام</b><span class="kbd">${total ? cnt(total, 'word') : 'لسه ما بدأتش'}</span></div>
+        <div class="wchart">${days.map((d) => `<div class="wbar"><i class="${d.n ? 'on' : ''}" style="height:${d.n ? Math.max(10, Math.round((d.n / mx) * 100)) : 6}%"></i><span>${d.label}</span></div>`).join('')}</div>
+      </div>`;
+    })()}
+
+    ${(() => {
+      const lessonsN = rows.reduce((n, r) => n + r.lessonsDone, 0);
+      const badges = [
+        { t: 'أول درس', ok: lessonsN > 0 },
+        { t: 'أول كلمة متقنة', ok: w.mastered > 0 },
+        { t: '١٠ كلمات', ok: Object.keys(S.words).length >= 10 },
+        { t: '٥ تدريبات', ok: totalDrills >= 5 },
+        { t: '١٠٠ نقطة', ok: (S.xp || 0) >= 100 },
+        { t: '٣ أيام ورا بعض', ok: (S.streak || 0) >= 3 },
+      ];
+      const got = badges.filter((b) => b.ok).length;
+      return `<div class="card" style="padding:16px;margin-top:12px">
+        <div class="between"><b style="font-size:13.5px">إنجازات</b><span class="kbd">${got ? fmt(got) + ' من ' + fmt(badges.length) : 'لسه ما بدأتش'}</span></div>
+        <div class="badges">${badges.map((b) => `<span class="badge ${b.ok ? 'on' : ''}">${b.ok ? '✓' : '•'} ${b.t}</span>`).join('')}</div>
+      </div>`;
+    })()}
 
     <div style="margin-top:14px">
       ${rows.map((r) => `<div class="card" style="padding:13px 14px;margin-bottom:9px">
@@ -7963,7 +8010,7 @@ function screenProgress() {
         </div>
         <div class="between" style="margin-top:7px">
           <span class="kbd" style="font-size:11.5px">${r.extra}</span>
-          <span class="kbd" style="font-size:11.5px">التقدم <span dir="ltr" style="display:inline-block">${fmt(r.pct)}%</span>${r.drills ? ' · الدقة <span dir="ltr" style="display:inline-block">' + fmt(r.acc) + '%</span>' : ''}</span>
+          <span class="kbd" style="font-size:11.5px">${r.pct || r.drills || r.lessonsDone ? `التقدم <span dir="ltr" style="display:inline-block">${fmt(r.pct)}%</span>${r.drills ? ' · الدقة <span dir="ltr" style="display:inline-block">' + fmt(r.acc) + '%</span>' : ''}` : 'لسه ما بدأتش'}</span>
         </div>
         <button class="btn ghost full" style="margin-top:9px;padding:10px;font-size:12.5px" data-skgo="${r.k}">${r.drills || r.lessonsDone ? 'أكمل تدريب' : 'ابدأ من هنا'}</button>
       </div>`).join('')}
@@ -9539,7 +9586,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.111';
+const APP_VER = '5.112';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10024,7 +10071,7 @@ render = function () { _render.apply(this, arguments); try { saveRun(); } catch 
 RUN = loadRun();
 route = parseHash();
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
-render();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 /* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then((reg) => {
