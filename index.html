@@ -7762,8 +7762,7 @@ function screenLFlow(k, id) {
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
         ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
-          : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'تمام ✓' : 'شوف النموذج'}</b><span class="fbline">إجابة نموذجية:</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${st.model || ''}</span></div>
-             ${typeof aiBoxHTML === 'function' ? aiBoxHTML() : ''}
+          : `${typeof aiCoachHTML === 'function' ? aiCoachHTML() : ''}
              <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
       </div>
     </div>`;
@@ -7837,6 +7836,7 @@ function screenLFlow(k, id) {
 }
 function lfNext() { if (!LF) return; LF.i++; LF.picked = null; LF.res = null; LF.typed = ''; LF.ai = null; render(); }
 function lfCheck() {
+  const t0 = (typeof aiNow === 'function') ? aiNow() : Date.now();
   const st = LF.steps[LF.i];
   const el = document.getElementById('lfIn');
   const txt = ((el && el.value) || LF.typed || '').trim();
@@ -7851,6 +7851,7 @@ function lfCheck() {
     ok = toks.length >= 3 && (st.keys || []).every((k) => n.indexOf(lfNorm(k)) > -1);
   }
   LF.res = ok; if (ok) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
+  if ((st.t === 'write' || st.t === 'gen') && typeof aiCoachRun === 'function') aiCoachRun(txt, st.model || st.ar || '', t0);
   render(); if (typeof lfScrollNext === 'function') lfScrollNext();
 }
 /* ================= المدرّب الذكي: تصحيح بالقواعد (أوفلاين) + موديل مجاني + محادثة A1 ================= */
@@ -7984,6 +7985,27 @@ function aiPost(ep, msgs, ms) {
     });
   });
 }
+/* طابور: طلب واحد كل ١.١ ثانية، والطلب اللي على الشاشة الحالية بياخد الأولوية */
+const AI_Q = { items: [], running: false, lastAt: 0 };
+function aiQueue(fn, prio) {
+  return new Promise((resolve, reject) => {
+    AI_Q.items.push({ fn: fn, prio: prio ? 1 : 0, resolve: resolve, reject: reject });
+    aiQRun();
+  });
+}
+function aiQRun() {
+  if (AI_Q.running || !AI_Q.items.length) return;
+  let idx = 0;
+  for (let i = 1; i < AI_Q.items.length; i++) if (AI_Q.items[i].prio > AI_Q.items[idx].prio) idx = i;
+  const job = AI_Q.items.splice(idx, 1)[0];
+  AI_Q.running = true;
+  const wait = Math.max(0, 1100 - (Date.now() - AI_Q.lastAt));
+  setTimeout(() => {
+    AI_Q.lastAt = Date.now();
+    Promise.resolve().then(job.fn).then(job.resolve, job.reject).then(() => { AI_Q.running = false; aiQRun(); });
+  }, wait);
+}
+
 async function aiCall(msgs, opt) {
   const eps = (opt && opt.eps) || AI_EP;
   let last = null;
@@ -8008,7 +8030,7 @@ async function aiCorrect(text, ctx) {
   const msg = 'Target structure: ' + target + '\nStudent sentence: ' + String(text).slice(0, 400) +
     '\nReply ONLY with JSON: {"ok":true|false,"fixed":"corrected English sentence","why":"شرح قصير بالعامية المصرية"}';
   try {
-    const raw = await aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }]);
+    const raw = await aiQueue(() => aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }]), (ctx && ctx.prio) || 1);
     const j = aiParseJson(raw);
     if (j && typeof j.fixed === 'string' && j.fixed.trim() && aiArOk(j.why)) {
       const fixed = String(j.fixed).trim().slice(0, 200);
@@ -8076,6 +8098,8 @@ function talkSend() {
     const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 300);
     TALK.msgs.push({ role: 'assistant', content: clean || 'Nice! Tell me more.' });
     TALK.busy = false; render();
+    const mineN = TALK.msgs.filter((m) => m.role === 'user').length;
+    if (mineN >= 3 && !TALK.end) setTimeout(() => { if (TALK && !TALK.busy && !TALK.end) talkReview(); }, 500);
   }).catch(() => {
     TALK.busy = false;
     TALK.err = 'المحادثة الذكية مش متاحة دلوقتي. تقدر تكتب براحتك وتصحح بالقواعد تحت.';
@@ -8133,39 +8157,40 @@ function screenTalk() {
       <button class="btn primary" data-talksend="1" ${TALK.busy ? 'disabled' : ''}>${ico('chev', 16)}</button>
     </div>
     <div class="row" style="gap:8px;margin-top:10px">
-      <button class="btn ghost" style="flex:1;padding:12px" data-talkreview="1" ${TALK.busy ? 'disabled' : ''}>${ico('check', 15)} صحّح المحادثة</button>
-      <button class="btn ghost" style="flex:1;padding:12px" data-talkend="1">خلصت</button>
+      <button class="btn ghost" style="flex:1;padding:12px" data-talkend="1">خلصت الكلام</button>
     </div>
   </div>`;
 }
 
-/* ---- صندوق «صحّحلي» جوه خطوة الإنتاج ---- */
-function aiBoxHTML() {
+/* ---- المدرّب جوه نفس الكارت: حكم فوري بالقواعد، وبعده حكم الموديل في نفس المكان ---- */
+function aiEsc(t) { return String(t == null ? '' : t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+function aiCoachHTML() {
   const a = (typeof LF !== 'undefined' && LF && LF.ai) ? LF.ai : null;
-  if (!a) return `<button class="btn ghost full" style="margin-top:8px;padding:12px" data-aifix="1">${ico('brain', 15)} صحّحلي بالمدرّب</button>`;
-  if (a.busy) return `<div class="card" style="padding:14px;margin-top:8px"><b style="font-size:13px">بص على جملتك…</b><p class="kbd" style="margin-top:4px">ثانية واحدة</p></div>`;
-  const ok = a.res.ok;
-  return `<div class="card aicard" style="padding:14px;margin-top:8px">
-    <b style="font-size:13px">${ok ? 'جملتك مظبوطة ✓' : 'التصحيح'}</b>
-    <div class="en" dir="ltr" style="font-size:14px;font-weight:800;margin-top:6px;text-align:left">${String(a.res.fixed || '').replace(/[<>&]/g, '')}</div>
-    <p class="sub" style="margin-top:6px;line-height:1.85">${bdi(a.res.why)}</p>
-    ${a.res.src === 'rules' && a.res.note ? `<p class="kbd" style="margin-top:6px;font-size:11px">${a.res.note === 'offline' ? 'التصحيح الذكي محتاج نت — ده تصحيح بالقواعد.' : 'التصحيح الذكي مش متاح دلوقتي — ده تصحيح بالقواعد.'}</p>` : ''}
-    <button class="btn ghost full" style="margin-top:8px;padding:10px" data-aifix="1">صحّح تاني</button>
+  if (!a || !a.res) return '';
+  const r = a.res;
+  return `<div class="card aicard" style="padding:14px;margin-top:10px">
+    <b style="font-size:13px">${r.ok ? 'اللي عملته صح' : 'التصحيح'}</b>
+    <div class="en" dir="ltr" style="font-size:14px;font-weight:800;margin-top:6px;text-align:left">${aiEsc(r.fixed)}</div>
+    <p class="sub" style="margin-top:6px;line-height:1.85">${bdi(r.why)}</p>
   </div>`;
 }
-function aiFixFlow() {
-  if (!LF) return;
-  const st = LF.steps[LF.i];
-  const txt = (LF.typed || '').trim();
-  if (!txt) { toast('اكتب جملتك الأول'); return; }
-  LF.ai = { busy: true, res: null };
+function aiNow() { try { return performance.now(); } catch (e) { return Date.now(); } }
+function aiCoachRun(txt, target, t0) {
+  if (typeof LF === 'undefined' || !LF) return;
+  const start = t0 || aiNow();
+  const step = LF.steps[LF.i];
+  const tok = (LF.aiTok || 0) + 1;
+  LF.aiTok = tok;
+  const rules = aiRulesFix(txt);
+  LF.ai = { res: rules, ms: { rules: Math.round((aiNow() - start) * 10) / 10 } };
   render();
-  const target = (st && (st.model || st.ar || '')) || '';
-  aiCorrect(txt, { target: target }).then((r) => {
-    LF.ai = { busy: false, res: r };
-    haptic(r.ok ? 12 : [16, 40, 16]);
-    render();
-  });
+  aiCorrect(txt, { target: target, prio: 1 }).then((r) => {
+    if (typeof LF === 'undefined' || !LF || LF.aiTok !== tok || LF.steps[LF.i] !== step) return;
+    if (r && r.src === 'ai') {
+      LF.ai = { res: r, ms: { rules: LF.ai.ms.rules, ai: Math.round((aiNow() - start) * 10) / 10 } };
+      render();
+    }
+  }).catch(() => {});
 }
 
 /* ---- حركة مربوطة بالفعل: رد فعل فوري + الخطوة الجاية تحت الإيد ---- */
@@ -8304,11 +8329,9 @@ function bind() {
   app.querySelectorAll('[data-lfplay]').forEach((b) => b.addEventListener('click', () => speak(b.getAttribute('data-lfplay'), .85)));
   app.querySelectorAll('[data-lfnext]').forEach((b) => b.addEventListener('click', () => lfNext()));
   app.querySelectorAll('[data-lfmic]').forEach((b) => b.addEventListener('click', () => aiSpeakInto('lfIn')));
-  app.querySelectorAll('[data-aifix]').forEach((b) => b.addEventListener('click', () => aiFixFlow()));
   app.querySelectorAll('[data-talkstart]').forEach((b) => b.addEventListener('click', () => { const t = talkTopics().filter((x) => x.id === b.dataset.talkstart)[0]; if (t) talkStart(t); }));
   const tMic = app.querySelector('[data-talkmic]'); if (tMic) tMic.addEventListener('click', () => aiSpeakInto('talkIn'));
   const tSend = app.querySelector('[data-talksend]'); if (tSend) tSend.addEventListener('click', () => talkSend());
-  const tRev = app.querySelector('[data-talkreview]'); if (tRev) tRev.addEventListener('click', () => talkReview());
   const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { TALK = null; go('skills'); });
   const tIn = app.querySelector('#talkIn');
   if (tIn) {
@@ -8590,7 +8613,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.64';
+const APP_VER = '5.65';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
