@@ -10606,9 +10606,9 @@ function coachMsgs(userText) {
 }
 
 const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 beginner. Speak ONLY very simple A1 English: sentences of 8 words or fewer, at most two short sentences, then one easy question. Use everyday words he already met in his lessons. Never correct him now.'
-  + '\nReply in EXACTLY two lines and nothing else:'
+  + '\nReply in EXACTLY two lines and nothing else. Both lines are REQUIRED, never skip the second:'
   + '\nEN: <your short English line and question, 12 words max>'
-  + '\nAR: <the same meaning in short Egyptian colloquial Arabic, a hint for him>';
+  + '\nAR: <a full translation of your EN line into short Egyptian colloquial Arabic>';
 
 const AI_V3 = 'watch|play|study|like|live|work|want|need|eat|drink|read|write|speak|come|make|take|get|know|think|see|look|help|open|close|start|finish|love|hate|walk|run|swim|sleep|wear|buy|say|tell|give|use|try|carry|wash|fix|miss|pass|teach|cook|clean|drive|ride|sit|stand|feel|call|ask|answer|listen|travel|visit|learn|remember|forget|understand|change|choose|pay|send|bring|sing|dance|draw|paint|count|smile|fly|meet|leave|arrive|stop|turn|show|push|pull';
 const AI_RE3 = new RegExp('\\b(he|she|it)\\s+(not\\s+)?(' + AI_V3 + ')\\b', 'gi');
@@ -10949,6 +10949,7 @@ function talkSend() {
     const par = talkSplit(raw);
     TALK.msgs.push({ role: 'assistant', content: par.en || 'Nice! Tell me more.', ar: par.ar });
     TALK.busy = false; render();
+    if (!par.ar) talkArFill(par.en, TALK.msgs.length - 1);
     /* مفيش تحليل تلقائي بين الرسايل: التحليل مرة واحدة بس لما يدوس «خلصت الكلام» */
     if (TALK.call) callSay(par.en || 'Nice! Tell me more.');
   }).catch((e) => {
@@ -11015,6 +11016,24 @@ function talkWhy(i) {
       render();
     })
     .catch(() => { if (!TALK) return; TALK.whyBusy = null; TALK.why = { i: i, text: 'مش قادر أشرحها دلوقتي، النت فصل. جرّب تاني بعد شوية.' }; render(); });
+}
+/* التلميح العربي إلزامي: لو الموديل سابه، بنطلبه لوحده مرة، وبعدها fallback محلي قصير */
+function talkArFallback(t) {
+  const a = (t && t.ar) ? String(t.ar) : 'الموضوع';
+  return 'ده سؤال من المدرّب في موضوع «' + a + '». رد بجملة إنجليزي بسيطة.';
+}
+function talkArFill(en, i) {
+  if (!TALK || !en) return;
+  aiQueue(() => aiCall([
+    { role: 'system', content: 'Translate one short A1 English line into short Egyptian colloquial Arabic. Output only the Arabic line, nothing else.' },
+    { role: 'user', content: String(en).slice(0, 240) }
+  ], { timeout: 12000 }), 1).then((raw) => {
+    if (!TALK) return;
+    const m = TALK.msgs[i];
+    if (!m || m.role !== 'assistant' || m.ar) return;
+    const txt = String(raw || '').replace(/```/g, '').trim().split('\n')[0].trim().slice(0, 240);
+    if (aiArOk(txt, 10)) { m.ar = txt; render(); }
+  }).catch(() => {});
 }
 function talkRulesLines(mine) {
   const out = [];
@@ -11600,7 +11619,7 @@ function screenTalk() {
     ? `<div class="talkbub me"><p class="en" dir="ltr">${String(m.content).replace(/[<>&]/g, '')}</p></div>`
     : `<div class="card" style="padding:12px 14px;border-radius:18px">
         <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${String(m.content).replace(/[<>&]/g, '')}</div>
-        <div style="font-size:12px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${m.ar ? bdi(m.ar) : 'التلميح العربي مش متاح للسطر ده.'}</div>
+        <div style="font-size:12px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${bdi(m.ar || talkArFallback(t))}</div>
         <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
           <button style="height:32px;border-radius:11px;border:1px solid var(--line2);background:var(--surface2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);padding:0 12px" data-talkwhy="${i}">مش فاهم</button>
           ${TALK.whyBusy === i ? `<span class="kbd" style="font-size:11px">بشرح…</span>` : ''}
@@ -12576,7 +12595,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.163';
+const APP_VER = '5.164';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
