@@ -8924,11 +8924,21 @@ function coachContext() {
       skills.push(SKMETA[k].name + ' level ' + lvl + (st.n ? ' accuracy ' + acc + '%' : ' no attempts yet'));
     });
     if (skills.length) L.push('Skills: ' + skills.join(' | ') + '.');
+    const en = { word: 'vocabulary', grammar: 'grammar', listen: 'listening', read: 'reading', write: 'writing', pron: 'pronunciation', speak: 'speaking' };
+    const actLabel = (x) => {
+      try {
+        if (x.kind === 'drill') return (en[x.ref] || x.ref || 'skill') + ' drill';
+        if (x.kind === 'unit') return 'unit test ' + String(x.ref || '').replace('u', '');
+        if (x.kind === 'lesson') return 'grammar lesson ' + (x.ref || '');
+        if (x.kind === 'session') return 'word review session';
+        return x.label || x.kind;
+      } catch (e) { return x.kind || 'activity'; }
+    };
     const acts = (Array.isArray(S.acts) ? S.acts : []).slice(-8);
     const todayActs = acts.filter((x) => new Date(x.at).toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10));
-    if (todayActs.length) L.push('Finished today: ' + todayActs.map((x) => (x.label || x.kind) + (x.score != null ? ' (' + x.score + '%)' : '')).join(' | ') + '.');
+    if (todayActs.length) L.push('Finished today: ' + todayActs.map((x) => actLabel(x) + (x.score != null ? ' (' + x.score + '%)' : '')).join(' | ') + '.');
     else L.push('Finished today: nothing yet.');
-    const allActs = acts.slice(-5).map((x) => (x.label || x.kind) + (x.score != null ? ' ' + x.score + '%' : ''));
+    const allActs = acts.slice(-5).map((x) => actLabel(x) + (x.score != null ? ' ' + x.score + '%' : ''));
     if (allActs.length) L.push('Recent: ' + allActs.join(' | ') + '.');
     const u = (typeof nextUnit === 'function') ? nextUnit() : null;
     if (u) L.push('Current unit: ' + u.n + ' - ' + u.title + '.');
@@ -8943,7 +8953,7 @@ function coachContext() {
 function coachSys() {
   const base = (typeof AI_SYS === 'string') ? AI_SYS : '';
   const c = coachContext();
-  return base + ' You always receive a LEARNER CONTEXT block about this learner. Use it: mention his real progress when it helps (lessons he finished today, accuracy, weakest skill), and never invent numbers that are not in it.' + (c ? ' ' + c : '');
+  return base + ' You always receive a LEARNER CONTEXT block about this learner. Rules: (1) when the learner talks about his progress, or at the start of a session, name the exact thing he finished today with its score from LEARNER CONTEXT (for example: "you finished the vocabulary drill at 88% today"), then recommend the next step based on his weakest skill or due words; (2) never invent numbers that are not in the block; (3) keep it short and friendly, A1 level English plus Egyptian Arabic only when explaining.' + (c ? ' ' + c : '');
 }
 
 const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 beginner. Reply in very simple A1 English only: one or two short sentences, then one easy question. Never correct him now. Max 25 words.';
@@ -10228,7 +10238,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.143';
+const APP_VER = '5.144';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
