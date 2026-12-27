@@ -8612,9 +8612,8 @@ document.addEventListener('click', (e) => {
     if (typeof tsayRetry === 'function') tsayRetry();
     return;
   }
-  if (typeof TSAY !== 'undefined' && TSAY) TSAY.modal = false;
-  try { document.querySelectorAll('body > [data-tsaymodal]').forEach((x) => x.remove()); } catch (e2) {}
-  if (typeof render === 'function') render();
+  if (typeof tsayModalOk === 'function') tsayModalOk();
+  else { if (typeof TSAY !== 'undefined' && TSAY) TSAY.modal = false; if (typeof render === 'function') render(); }
 }, true);
 /* ================= صفحة التقدم الشاملة: 7 مهارات من سجل الاستخدام الفعلي ================= */
 function prWordStats() {
@@ -10237,6 +10236,15 @@ function tsayNext() {
   tsbSave(S0.tid, S0.i, S0.op);
   render();
 }
+/* «تمام» في مودال النتيجة: يقفل، ولو الإجابة صح ينتقل للتالي بنفس دالة «اللي بعده» */
+function tsayModalOk() {
+  if (!TSAY) return;
+  const ok = !!(TSAY.res && TSAY.res.ok);
+  TSAY.modal = false;
+  try { document.querySelectorAll('body > [data-tsaymodal]').forEach((x) => x.remove()); } catch (e) {}
+  if (ok) tsayNext();
+  else render();
+}
 function tsayRetry() {
   const S0 = TSAY;
   if (!S0) return;
@@ -11484,7 +11492,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.183';
+const APP_VER = '5.184';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11708,7 +11716,7 @@ function bind() {
   const tsayH = app.querySelector('[data-tsayhint]'); if (tsayH) tsayH.addEventListener('click', () => { if (TSAY) { TSAY.hint = true; render(); } });
   const tsayN = app.querySelector('[data-tsaynext]'); if (tsayN) tsayN.addEventListener('click', () => tsayNext());
   const tsayR = app.querySelector('[data-tsayretry]'); if (tsayR) tsayR.addEventListener('click', () => tsayRetry());
-  app.querySelectorAll('[data-tsaymodalok]').forEach((b) => b.addEventListener('click', () => { if (TSAY) { TSAY.modal = false; render(); } }));
+  app.querySelectorAll('[data-tsaymodalok]').forEach((b) => b.addEventListener('click', () => tsayModalOk()));
   app.querySelectorAll('[data-tsaymodalretry]').forEach((b) => b.addEventListener('click', () => { if (TSAY) { TSAY.modal = false; } tsayRetry(); }));
   const tsm = app.querySelector('[data-tsaymodal]');
   if (tsm) {
