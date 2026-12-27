@@ -134,12 +134,30 @@ check('الاستيراد بيسأل قبل الاستبدال (مفيش است�
 });
 
 /* ---------- 8) السحابة مقفولة ومفيش مفاتيح ---------- */
-check('طبقة السحابة موجودة ومقفولة افتراضيًا', () => {
+check('طبقة السحابة موجودة ومقفولة، والمفتاح publishable بس', () => {
   assert(html.includes('const CLOUD = {'), 'مفيش CLOUD');
   assert(/enabled:\s*false/.test(html), 'CLOUD مش مقفول');
-  assert(/url:\s*''/.test(html) && /anonKey:\s*''/.test(html), 'في قيمة مفتاح مكتوبة');
+  const key = (html.match(/anonKey:\s*'([^']*)'/) || [])[1] || '';
+  assert(key === '' || /^sb_publishable_/.test(key), 'المفتاح مش publishable: ' + key.slice(0, 12));
   ['CloudAuth', 'SyncQueue', 'cloudReady'].forEach((n) => assert(html.includes(n), 'ناقص ' + n));
-  return 'مقفولة، مفيش مفاتيح';
+  return key ? 'مقفولة · مفتاح publishable' : 'مقفولة · بدون مفتاح';
+});
+
+check('طابور المزامنة فيه إعادة محاولة وكشف تعارض', () => {
+  ['backoff', 'markFailed', 'markDone', 'due', 'resolve', 'maxTries'].forEach((n) => {
+    assert(html.includes(n), 'ناقص ' + n);
+  });
+  assert(/state:\s*'pending'/.test(html), 'مفيش حالة للعملية');
+  return 'retry + conflict';
+});
+
+check('IndexedDB كنسخة احتياطية وPWA تحديث آمن', () => {
+  assert(html.includes("indexedDB.open('kalimati-a1'"), 'مفيش IDB');
+  assert(html.includes('mirror(') && html.includes('hydrate('), 'مفيش نسخ/استرجاع');
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert(sw.includes('SKIP_WAITING'), 'الـ SW مش بيستقبل طلب التحديث');
+  assert(!/self\.skipWaiting\(\)\s*\)\s*\.then/.test(sw), 'لسه فيه skipWaiting صامت');
+  return 'IDB + SW';
 });
 
 console.log(results.join('\n'));

@@ -116,12 +116,69 @@ const Store = {
     }
     return st;
   },
-  save(state) { return this.write(JSON.stringify(state)); }
+  save(state) { return this.write(JSON.stringify(state)); },
+
+  /* ---------- نسخة IndexedDB (كتابة موازية للقرص) ----------
+     localStorage هي المسار السريع المتزامن، وIndexedDB نسخة متينة:
+     لو المتصفح مسح localStorage، بنرجّع من IDB عند الإقلاع. */
+  idb: null,
+  idbOpen() {
+    if (this.idb) return Promise.resolve(this.idb);
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('kalimati-a1', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+          if (!db.objectStoreNames.contains('queue')) db.createObjectStore('queue', { keyPath: 'id' });
+        };
+        req.onsuccess = () => { this.idb = req.result; resolve(this.idb); };
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  },
+  idbPut(store, value, key) {
+    return this.idbOpen().then((db) => new Promise((resolve) => {
+      if (!db) return resolve(false);
+      try {
+        const tx = db.transaction(store, 'readwrite');
+        const os = tx.objectStore(store);
+        if (key === undefined) os.put(value); else os.put(value, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    }));
+  },
+  idbGet(store, key) {
+    return this.idbOpen().then((db) => new Promise((resolve) => {
+      if (!db) return resolve(null);
+      try {
+        const tx = db.transaction(store, 'readonly');
+        const r = tx.objectStore(store).get(key);
+        r.onsuccess = () => resolve(r.result == null ? null : r.result);
+        r.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    }));
+  },
+  /* بنكتب في IDB بعد localStorage — بدون ما نعطّل الواجهة */
+  mirror(raw) {
+    try { this.idbPut('state', raw, 'current'); } catch (e) {}
+  },
+  /* عند الإقلاع: لو localStorage فاضي، نرجّع من IDB */
+  hydrate() {
+    if (this.read()) return Promise.resolve(false);
+    return this.idbGet('state', 'current').then((raw) => {
+      if (!raw) return false;
+      this.write(raw);
+      return true;
+    });
+  }
 };
+function save() { try { Store.save(S); Store.mirror(JSON.stringify(S)); } catch (e) {} }
 function load() {
   try { return Store.load(); } catch (e) { return DEFAULT(); }
 }
-function save() { try { Store.save(S); } catch (e) {} }
+
 
 /* ---------- تصدير واستيراد التقدم (ملف حقيقي، مش مخزن في المتصفح) ---------- */
 const EXPORT_FORMAT = 'kalimati-a1/progress';
@@ -9794,7 +9851,38 @@ RUN = loadRun();
 route = parseHash();
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
 render();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+/* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const notify = () => { try { showUpdateBar(APP_VER); } catch (e) {} };
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) notify();
+      });
+    });
+    /* لما المستخدم يدوس «تحديث»: نطلب من الـ SW الجديد ياخد المكان، وبعدها نعيد التحميل */
+    const bar = () => {
+      const b = document.getElementById('updgo');
+      if (!b || b.dataset.wired) return;
+      b.dataset.wired = '1';
+      b.addEventListener('click', () => {
+        const w = reg.waiting || reg.active;
+        if (w) { try { w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
+        setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); }, 120);
+      }, true);
+    };
+    setInterval(bar, 1200);
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded) return;
+    reloaded = true;
+  });
+}
+/* لو localStorage فاضي وIDB فيه نسخة، نرجّعها قبل أول رسم */
+try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }); } catch (e) {}
 
 /* ---------- كشف النسخة الجديدة ---------- */
 function verNum(v) { return String(v || '').split('.').map(Number); }

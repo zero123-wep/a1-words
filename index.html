@@ -822,12 +822,69 @@ const Store = {
     }
     return st;
   },
-  save(state) { return this.write(JSON.stringify(state)); }
+  save(state) { return this.write(JSON.stringify(state)); },
+
+  /* ---------- نسخة IndexedDB (كتابة موازية للقرص) ----------
+     localStorage هي المسار السريع المتزامن، وIndexedDB نسخة متينة:
+     لو المتصفح مسح localStorage، بنرجّع من IDB عند الإقلاع. */
+  idb: null,
+  idbOpen() {
+    if (this.idb) return Promise.resolve(this.idb);
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('kalimati-a1', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+          if (!db.objectStoreNames.contains('queue')) db.createObjectStore('queue', { keyPath: 'id' });
+        };
+        req.onsuccess = () => { this.idb = req.result; resolve(this.idb); };
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  },
+  idbPut(store, value, key) {
+    return this.idbOpen().then((db) => new Promise((resolve) => {
+      if (!db) return resolve(false);
+      try {
+        const tx = db.transaction(store, 'readwrite');
+        const os = tx.objectStore(store);
+        if (key === undefined) os.put(value); else os.put(value, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    }));
+  },
+  idbGet(store, key) {
+    return this.idbOpen().then((db) => new Promise((resolve) => {
+      if (!db) return resolve(null);
+      try {
+        const tx = db.transaction(store, 'readonly');
+        const r = tx.objectStore(store).get(key);
+        r.onsuccess = () => resolve(r.result == null ? null : r.result);
+        r.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    }));
+  },
+  /* بنكتب في IDB بعد localStorage — بدون ما نعطّل الواجهة */
+  mirror(raw) {
+    try { this.idbPut('state', raw, 'current'); } catch (e) {}
+  },
+  /* عند الإقلاع: لو localStorage فاضي، نرجّع من IDB */
+  hydrate() {
+    if (this.read()) return Promise.resolve(false);
+    return this.idbGet('state', 'current').then((raw) => {
+      if (!raw) return false;
+      this.write(raw);
+      return true;
+    });
+  }
 };
+function save() { try { Store.save(S); Store.mirror(JSON.stringify(S)); } catch (e) {} }
 function load() {
   try { return Store.load(); } catch (e) { return DEFAULT(); }
 }
-function save() { try { Store.save(S); } catch (e) {} }
+
 
 /* ---------- تصدير واستيراد التقدم (ملف حقيقي، مش مخزن في المتصفح) ---------- */
 const EXPORT_FORMAT = 'kalimati-a1/progress';
@@ -10500,7 +10557,38 @@ RUN = loadRun();
 route = parseHash();
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
 render();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+/* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const notify = () => { try { showUpdateBar(APP_VER); } catch (e) {} };
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) notify();
+      });
+    });
+    /* لما المستخدم يدوس «تحديث»: نطلب من الـ SW الجديد ياخد المكان، وبعدها نعيد التحميل */
+    const bar = () => {
+      const b = document.getElementById('updgo');
+      if (!b || b.dataset.wired) return;
+      b.dataset.wired = '1';
+      b.addEventListener('click', () => {
+        const w = reg.waiting || reg.active;
+        if (w) { try { w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} }
+        setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); }, 120);
+      }, true);
+    };
+    setInterval(bar, 1200);
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded) return;
+    reloaded = true;
+  });
+}
+/* لو localStorage فاضي وIDB فيه نسخة، نرجّعها قبل أول رسم */
+try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }); } catch (e) {}
 
 /* ---------- كشف النسخة الجديدة ---------- */
 function verNum(v) { return String(v || '').split('.').map(Number); }
@@ -10532,9 +10620,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
    والمفتاح المسموح في الواجهة هو anon/publishable بس — أي مفتاح إداري سري ممنوع تمامًا. */
 
 const CLOUD = {
-  enabled: false,       // ما يتفتحش غير لما يبقى فيه مشروع Supabase ومفاتيح
-  url: '',              // https://<project>.supabase.co
-  anonKey: ''           // publishable/anon — ممنوع أي secret
+  enabled: false,       // مقفول لحد ما المصادقة والجداول تخلص (المرحلة الرابعة)
+  url: 'https://lwidkpzfyncmhvwizr.supabase.co',
+  anonKey: 'sb_publishable_PKT0lj_seHaDgGBKO_r_Og_zoHsYx6W', // publishable — مسموح في الواجهة
+  project: 'lwidkpzfyncmhvwizr',
+  region: 'eu-west-2'
 };
 
 function cloudReady() {
@@ -10588,6 +10678,7 @@ const CloudAuth = {
 /* ---------- طابور المزامنة: عمليات فريدة، بدون تكرار ---------- */
 const SyncQueue = {
   key: 'a1_sync_queue',
+  maxTries: 6,
   read() {
     try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch (e) { return []; }
   },
@@ -10598,18 +10689,51 @@ const SyncQueue = {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
     return 'op-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   },
-  enqueue(kind, payload) {
+  /* كل عملية: معرّف فريد + وقت + محاولات + rev للمقارنة عند التعارض */
+  enqueue(kind, payload, rev) {
     const list = this.read();
-    const op = { id: this.uid(), kind: kind, payload: payload || null, at: new Date().toISOString(), tries: 0 };
+    const op = {
+      id: this.uid(), kind: kind, payload: payload || null,
+      at: new Date().toISOString(), tries: 0, nextAt: 0, rev: Number(rev || 0), state: 'pending'
+    };
     list.push(op);
     this.write(list);
+    try { Store.idbPut('queue', op); } catch (e) {}
     return op;
   },
   size() { return this.read().length; },
-  /* الإرسال الحقيقي بيتفتح مع المرحلة الرابعة. دلوقتي بيرجّع العدد وما بيلمسش حاجة. */
+  pending() { return this.read().filter((o) => o.state !== 'done'); },
+  /* تراجع أُسّي: ٢، ٤، ٨… دقيقة، بحد أقصى ٦ محاولات */
+  backoff(tries) { return Math.min(60 * 60 * 1000, Math.pow(2, tries) * 120000); },
+  markFailed(id) {
+    const list = this.read();
+    list.forEach((o) => {
+      if (o.id !== id) return;
+      o.tries = (o.tries || 0) + 1;
+      o.nextAt = Date.now() + this.backoff(o.tries);
+      if (o.tries >= this.maxTries) o.state = 'dead';
+    });
+    this.write(list);
+  },
+  markDone(id) {
+    const list = this.read().filter((o) => o.id !== id);
+    this.write(list);
+  },
+  due(now) {
+    const t = now || Date.now();
+    return this.read().filter((o) => o.state === 'pending' && (o.nextAt || 0) <= t);
+  },
+  /* التعارض: لو نسخة السيرفر أحدث من نسخة العملية، العملية بتتحوّل لـ conflict ومش بتتكتب */
+  resolve(localOp, serverRev) {
+    if (Number(serverRev || 0) > Number(localOp.rev || 0)) return 'conflict';
+    return 'apply';
+  },
+  /* الإرسال الحقيقي بيتفتح في المرحلة الرابعة مع الجداول. هنا بنجهّز الدورة بس. */
   async flush() {
     if (!cloudReady()) return { ok: false, reason: 'cloud_off', pending: this.size() };
-    return { ok: false, reason: 'not_implemented', pending: this.size() };
+    const due = this.due();
+    if (!due.length) return { ok: true, sent: 0, pending: this.size() };
+    return { ok: false, reason: 'not_implemented', due: due.length, pending: this.size() };
   }
 };
 

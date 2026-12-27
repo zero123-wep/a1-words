@@ -3,9 +3,11 @@
    والمفتاح المسموح في الواجهة هو anon/publishable بس — أي مفتاح إداري سري ممنوع تمامًا. */
 
 const CLOUD = {
-  enabled: false,       // ما يتفتحش غير لما يبقى فيه مشروع Supabase ومفاتيح
-  url: '',              // https://<project>.supabase.co
-  anonKey: ''           // publishable/anon — ممنوع أي secret
+  enabled: false,       // مقفول لحد ما المصادقة والجداول تخلص (المرحلة الرابعة)
+  url: 'https://lwidkpzfyncmhvwizr.supabase.co',
+  anonKey: 'sb_publishable_PKT0lj_seHaDgGBKO_r_Og_zoHsYx6W', // publishable — مسموح في الواجهة
+  project: 'lwidkpzfyncmhvwizr',
+  region: 'eu-west-2'
 };
 
 function cloudReady() {
@@ -59,6 +61,7 @@ const CloudAuth = {
 /* ---------- طابور المزامنة: عمليات فريدة، بدون تكرار ---------- */
 const SyncQueue = {
   key: 'a1_sync_queue',
+  maxTries: 6,
   read() {
     try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch (e) { return []; }
   },
@@ -69,18 +72,51 @@ const SyncQueue = {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
     return 'op-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   },
-  enqueue(kind, payload) {
+  /* كل عملية: معرّف فريد + وقت + محاولات + rev للمقارنة عند التعارض */
+  enqueue(kind, payload, rev) {
     const list = this.read();
-    const op = { id: this.uid(), kind: kind, payload: payload || null, at: new Date().toISOString(), tries: 0 };
+    const op = {
+      id: this.uid(), kind: kind, payload: payload || null,
+      at: new Date().toISOString(), tries: 0, nextAt: 0, rev: Number(rev || 0), state: 'pending'
+    };
     list.push(op);
     this.write(list);
+    try { Store.idbPut('queue', op); } catch (e) {}
     return op;
   },
   size() { return this.read().length; },
-  /* الإرسال الحقيقي بيتفتح مع المرحلة الرابعة. دلوقتي بيرجّع العدد وما بيلمسش حاجة. */
+  pending() { return this.read().filter((o) => o.state !== 'done'); },
+  /* تراجع أُسّي: ٢، ٤، ٨… دقيقة، بحد أقصى ٦ محاولات */
+  backoff(tries) { return Math.min(60 * 60 * 1000, Math.pow(2, tries) * 120000); },
+  markFailed(id) {
+    const list = this.read();
+    list.forEach((o) => {
+      if (o.id !== id) return;
+      o.tries = (o.tries || 0) + 1;
+      o.nextAt = Date.now() + this.backoff(o.tries);
+      if (o.tries >= this.maxTries) o.state = 'dead';
+    });
+    this.write(list);
+  },
+  markDone(id) {
+    const list = this.read().filter((o) => o.id !== id);
+    this.write(list);
+  },
+  due(now) {
+    const t = now || Date.now();
+    return this.read().filter((o) => o.state === 'pending' && (o.nextAt || 0) <= t);
+  },
+  /* التعارض: لو نسخة السيرفر أحدث من نسخة العملية، العملية بتتحوّل لـ conflict ومش بتتكتب */
+  resolve(localOp, serverRev) {
+    if (Number(serverRev || 0) > Number(localOp.rev || 0)) return 'conflict';
+    return 'apply';
+  },
+  /* الإرسال الحقيقي بيتفتح في المرحلة الرابعة مع الجداول. هنا بنجهّز الدورة بس. */
   async flush() {
     if (!cloudReady()) return { ok: false, reason: 'cloud_off', pending: this.size() };
-    return { ok: false, reason: 'not_implemented', pending: this.size() };
+    const due = this.due();
+    if (!due.length) return { ok: true, sent: 0, pending: this.size() };
+    return { ok: false, reason: 'not_implemented', due: due.length, pending: this.size() };
   }
 };
 
