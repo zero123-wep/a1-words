@@ -1,4 +1,4 @@
-const CACHE = 'a1w-v76';
+const CACHE = 'a1w-v77';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));

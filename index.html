@@ -687,6 +687,10 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .vframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vmeta{margin-top:8px;font-size:11.5px;line-height:1.8;color:var(--muted)}
 .vseg{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
+.vposter{position:relative;display:block;border:0;padding:0;padding-top:56.25%;cursor:pointer;background:#0B0F1A}
+.vposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.vplay i{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:999px;background:rgba(255,255,255,.92);color:#12172A;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .vfall{margin-top:8px;font-size:11.5px;line-height:1.8;color:var(--ink2);background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px}
 </style>
 </head>
@@ -3200,11 +3204,25 @@ function vmmss(sec) {
 function videoPlayer(v) {
   if (!v) return '';
   const seg = (v.segmentStartSec != null) ? '&start=' + v.segmentStartSec + (v.segmentEndSec != null ? '&end=' + v.segmentEndSec : '') : '';
-  const src = 'https://www.youtube-nocookie.com/embed/' + v.videoId + '?rel=0&modestbranding=1&playsinline=1' + seg;
-  return `<div class="vwrap"><iframe class="vframe" src="${src}" title="${String(v.title || '').replace(/"/g, '&quot;')}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+  const src = 'https://www.youtube-nocookie.com/embed/' + v.videoId + '?autoplay=1&rel=0&modestbranding=1&playsinline=1' + seg;
+  const poster = 'https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg';
+  const app = 'https://youtu.be/' + v.videoId + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
+  return `<button class="vwrap vposter" data-vplay="${v.videoId}" data-vsrc="${src}" aria-label="شغّل الفيديو">
+      <img src="${poster}" alt="" loading="lazy">
+      <span class="vplay"><i>${ico('play', 24)}</i></span>
+    </button>
     <p class="vmeta"><span dir="auto">${v.channel}</span> · ${vmmss(v.durationSec)}${v.segmentStartSec != null ? `<span class="vseg">من ${vmmss(v.segmentStartSec)} لـ ${vmmss(v.segmentEndSec || v.durationSec)}</span>` : ''}</p>
-    <a class="btn primary full" style="margin-top:10px;padding:15px" href="${'https://youtu.be/' + v.videoId + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '')}" target="_blank" rel="noopener">${ico('play', 16)} شغّل الفيديو في تطبيق يوتيوب</a>
+    <a class="btn primary full" style="margin-top:10px;padding:15px" href="${app}" target="_blank" rel="noopener">${ico('play', 16)} شغّل الفيديو في تطبيق يوتيوب</a>
     <a class="btn ghost full" style="margin-top:8px;padding:11px" href="${v.url}" target="_blank" rel="noopener">افتحه في المتصفح على يوتيوب</a>`;
+}
+function videoPlayInline(btn) {
+  if (!btn || btn.dataset.played) return;
+  btn.dataset.played = '1';
+  const src = btn.getAttribute('data-vsrc') || '';
+  const wrap = document.createElement('div');
+  wrap.className = 'vwrap';
+  wrap.innerHTML = '<iframe class="vframe" src="' + src + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+  btn.parentNode.replaceChild(wrap, btn);
 }
 function screenSkillExplain(k, id) {
   const m = SKMETA[k];
@@ -9815,7 +9833,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.103';
+const APP_VER = '5.104';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -9999,6 +10017,7 @@ function bind() {
     tIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); talkSend(); } });
   }
   app.querySelectorAll('[data-lfcheck]').forEach((b) => b.addEventListener('click', () => lfCheck()));
+  app.querySelectorAll('[data-vplay]').forEach((b) => b.addEventListener('click', () => videoPlayInline(b)));
   app.querySelectorAll('[data-fbact]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.fbact; if (k === 'continue' && typeof lfNext === 'function') lfNext(); }));
   app.querySelectorAll('[data-lfmcq]').forEach((b) => b.addEventListener('click', () => {
     if (!LF || LF.picked !== null) return;
