@@ -539,6 +539,7 @@ const IC = {
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 6v5.6c0 4.2-2.9 7.7-7 9.2-4.1-1.5-7-5-7-9.2V6z"/><path d="m9.2 12 2 2 3.6-3.8"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
 };
 
@@ -574,7 +575,7 @@ function ico(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['book', 'أخطاء', IC.book], ['skills', 'المهارات', IC.chart]];
+const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['skills', 'المهارات', IC.shield], ['book', 'أخطاء', IC.book], ['progress', 'تقدمي', IC.chart]];
 let route = { name: 'home' };
 function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
@@ -582,19 +583,6 @@ function renderNav() {
   const bc = bookCount();
   const cur = route.name === 'topic' ? 'words' : route.name;
   n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '٩٩+' : fmt(bc)}</i>` : ''}<span>${label}</span></button>`).join('');
-  const extra = [['progress', 'تقدمي', IC.chart], ['sounds', 'معمل الأصوات', IC.vol], ['settings', 'الإعدادات', IC.gear]];
-  const learnedN = Object.keys(S.words).length;
-  n.innerHTML += `<div class="side-extra">
-    ${extra.map(([k, label, ic]) => `<button class="${route.name === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('')}
-    <div class="side-card">
-      <b>${ico('fire', 14)} ${S.streak ? cnt(S.streak, 'day') : 'لسه'}</b>
-      <span>سلسلة الأيام</span>
-    </div>
-    <div class="side-card">
-      <b>${S.name ? S.name : 'ضيف'}</b>
-      <span>${learnedN ? cnt(learnedN, 'word') + ' من ' + fmt(WORDS.length) : 'لسه ما بدأتش'}</span>
-    </div>
-  </div>`;
 }
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]');
@@ -689,127 +677,116 @@ function nextTarget() {
   return first ? { k: 'word', id: first.id, title: first.title, skill: 'المفردات' } : null;
 }
 
+function mdn(n) { return String(n).replace(/\u066C/g, '').replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660)); }
+function mdRing(pct, size, stroke, color, track) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg);flex:none">`
+    + `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track || 'rgba(255,255,255,.25)'}" stroke-width="${stroke}"/>`
+    + `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color || '#fff'}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}"/></svg>`;
+}
+const MD_SK = [['word', '#5B34E8', 'var(--primary-soft)'], ['grammar', '#2B7FE0', 'var(--info-soft)'], ['listen', '#0E7C7C', '#E2F2F2'], ['read', '#0E9F6E', '#E7F3EA'], ['write', '#8A5800', '#F8EFDC'], ['pron', '#D93B5C', '#FBE9F0'], ['speak', '#8A5800', '#FBEDE6']];
+function mdSkillColor(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[1] : 'var(--primary)'; }
+function mdSkillBg(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[2] : 'var(--primary-soft)'; }
+
 function screenHome() {
-  const lv = levelOf(S.xp), s0 = levelStart(lv), e0 = levelEnd(lv);
-  const pct = Math.max(0, Math.min(100, Math.round(((S.xp - s0) / (e0 - s0)) * 100)));
   const todayN = S.days[todayKey()] || 0;
   const goalPct = clamp(Math.round((todayN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
-  const C = 2 * Math.PI * 62;
   const name = (S.name || '');
   const live = RUN && !RUN.done && RUN.steps && RUN.steps.length;
   const tgt = live ? null : nextTarget();
   const unitsDone = passedCount();
+  const dq = dueWords().length;
+  const dw = dailyWord();
+  const today = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  const stepNow = live ? Math.min(RUN.i + 1, RUN.steps.length) : 0;
+  const stepAll = live ? RUN.steps.length : 0;
+  const planPct = Math.round((unitsDone / UNITS.length) * 100);
 
-  return `<div class="screen">
-    <div class="topbar">
-      <div class="row" style="gap:8px;align-items:center">
-        <button class="spk" aria-label="الإعدادات" data-go="settings">${ico('gear',18)}</button>
-        <span class="chip streak">${ico('fire',13)} ${S.streak ? cnt(S.streak, 'day') : 'لسه'}</span>
+  return `<div class="screen"><div class="md">
+    <div class="head">
+      <div class="l">
+        <div class="avatar">${(name || 'ض').slice(0, 1)}</div>
+        <div style="min-width:0">
+          <div class="h3">${name ? 'أهلاً، ' + name : 'أهلاً بيك'}</div>
+          <div class="sub"><span class="en">Learn English</span> · ${today}</div>
+        </div>
       </div>
-      <div class="brandmark">
-        <span class="brand-name">Learn English</span>
-        <span class="brand-sub">${cnt(learned, 'word')} من ${fmt(WORDS.length)}</span>
+      <div class="row" style="gap:8px">
+        <span class="chip amber">${ico('fire', 15)} ${S.streak ? fmt(S.streak) + ' يوم' : 'لسه'}</span>
+        <button class="iconbtn solid" aria-label="الإعدادات" data-go="settings">${ico('gear', 19)}</button>
       </div>
     </div>
 
-    <div class="hero2">
-      <div class="h2-top">
-        <span class="h2-chip">${ico('target',12)} هدفك ${fmt(S.goal)} كلمة</span>
-        <span class="h2-date">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+    <div style="background:linear-gradient(165deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:26px;padding:16px;color:#fff;box-shadow:0 20px 34px -24px rgba(91,52,232,.95)">
+      <div class="row" style="justify-content:space-between;gap:10px">
+        <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.85)">جلسة النهاردة${live ? ' · خطوة ' + fmt(stepNow) + ' / ' + fmt(stepAll) : ''}</span>
+        <span class="chip" style="height:26px;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:11.5px;padding:0 10px">${ico('clock', 13)} ${cnt(Math.max(3, Math.round(S.goal / 2.5)), 'min')}</span>
       </div>
-      <p class="h2-hi">${name ? 'أهلاً يا ' + name : 'أهلاً بيك'}</p>
-      <p class="h2-sub">${todayN ? `من ${fmt(S.goal)} كلمة خلصتها` : `هدف النهاردة ${fmt(S.goal)} كلمة`}</p>
-      <div class="h2-big">${todayN ? fmt(todayN) : '<span class="h2-zero">لسه ما بدأتش</span>'}</div>
-      <div class="h2-seg">${Array.from({ length: 8 }, (_, i) => `<i class="${i < Math.round((goalPct / 100) * 8) ? 'on' : ''}"></i>`).join('')}</div>
-      <button class="h2-cta" ${live ? 'data-go="home"' : (tgt ? `data-sklesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>
-        <span class="h2-cta-ico">${ico('play', 16)}</span>
-        <span>${live ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'}</span>
+      <div class="row" style="gap:12px;margin-top:6px;align-items:center">
+        <div class="grow">
+          <div style="font-size:20px;font-weight:700;line-height:1.36">${todayN ? 'خلصت <span class="en">' + mdn(todayN) + '</span> كلمة' : 'لسه ما بدأتش'}<br>${todayN ? 'هدفك <span class="en">' + mdn(S.goal) + '</span> كلمة' : 'هدفك <span class="en">' + mdn(S.goal) + '</span> كلمة النهاردة'}</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? 'فاضل <span class="en">' + mdn(Math.max(0, S.goal - todayN)) + '</span> كلمة على الهدف' : 'خطوة واحدة صغيرة وتبدأ'}</div>
+        </div>
+        <div style="position:relative;width:72px;height:72px">
+          ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span class="en">${mdn(goalPct)}%</span></div>
+        </div>
+      </div>
+      <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
+      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${live ? 'id="resumeBtn"' : (tgt ? `data-sklesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>${live ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'} ${ico('arrow', 19)}</button>
+    </div>
+
+    <div class="grid2" style="margin-top:12px">
+      <button class="card" data-go="skills" style="padding:13px 14px;text-align:right;font-family:inherit;color:inherit;cursor:pointer">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <span class="lbl">خطة A1</span><span class="sub mono" style="font-size:11.5px"><span class="en">${mdn(planPct)}%</span></span>
+        </div>
+        <div class="num" style="font-size:19px;font-weight:700;margin-top:4px"><span class="en">${mdn(unitsDone)} / ${mdn(UNITS.length)}</span></div>
+        <div class="sub" style="font-size:12px">وحدة خلصتها</div>
+        <div class="bar sm" style="margin-top:8px"><i style="width:${planPct}%"></i></div>
+      </button>
+      <button class="card" data-go="progress" style="padding:13px 14px;text-align:right;font-family:inherit;color:inherit;cursor:pointer">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <span class="lbl">نقط الخبرة</span><span class="chip violet" style="height:24px;font-size:11px;padding:0 9px">${ico('bolt', 12)} ${ico('star', 11)}</span>
+        </div>
+        <div class="num" style="font-size:19px;font-weight:700;margin-top:4px"><span class="en">${mdn(S.xp || 0)}</span></div>
+        <div class="sub" style="font-size:12px">${learned ? fmt(learned) + ' كلمة بدأتها' : 'لسه ما بدأتش'}</div>
+        <div class="bar sm" style="margin-top:8px"><i style="width:${Math.min(100, Math.round(((S.xp || 0) / 500) * 100))}%;background:var(--accent)"></i></div>
       </button>
     </div>
 
-    <div class="statrow">
-      <div class="stat"><b>${S.xp ? fmt(S.xp) : '<span class="stat-zero">لسه</span>'}</b><span>نقطة خبرة</span></div>
-      <div class="stat"><b>${learned ? fmt(learned) : '<span class="stat-zero">لسه</span>'}</b><span>كلمة بدأتها</span></div>
-      ${S.streak
-        ? `<div class="stat"><b>${fmt(S.streak)}</b><span>يوم ورا بعض</span></div>`
-        : `<button class="stat stat-go" data-go="skills"><b class="stat-zero">ابدأ</b><span>أول يوم</span></button>`}
+    <div class="sect" style="margin:16px 0 8px"><span class="st">المهارات</span><button class="sl" style="border:0;background:none;font-family:inherit;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--primary)" data-go="skills">كل المهارات ${ico('chev', 13)}</button></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+      ${Object.keys(SKMETA).map((k) => `<button class="chip" style="height:32px;font-size:12px;font-family:inherit;cursor:pointer" data-skgo="${k}"><span class="dot" style="background:${mdSkillColor(k)}"></span>${SKMETA[k].name}</button>`).join('')}
     </div>
 
-    ${typeof homeTodayCard === 'function' ? homeTodayCard() : ''}
-    ${typeof homeReadCard === 'function' ? homeReadCard() : ''}
-    ${typeof weekCard === 'function' ? weekCard() : ''}
-    ${typeof wpCard === 'function' ? wpCard() : ''}
-
-    ${typeof homeTalkCard === 'function' ? homeTalkCard() : ''}
-    ${typeof homeAskCard === 'function' ? homeAskCard() : ''}
-
-    ${(() => {
-      const dq = dueWords().length;
-      return `<div class="card" style="padding:16px;margin-top:14px;border-color:var(--tint-violet-line);background:linear-gradient(180deg,var(--tint-violet),transparent)">
-        <div class="between"><b style="font-size:13.5px">مراجعة النهاردة</b><span class="kbd">${dq ? cnt(dq, 'word') + ' مستحقة' : 'خلصت ✓'}</span></div>
-        ${dq
-          ? `<p class="sub" style="margin-top:6px">الكلمات اللي المفروض ترجعها النهاردة، بالترتيب.</p>
-             <button class="btn primary full" style="margin-top:11px;padding:17px;font-size:16px" data-go="review" data-fresh="1">${ico('brain', 16)} ابدأ المراجعة · ${cnt(Math.min(dq, 20), 'word')}</button>`
-          : `<p class="sub" style="margin-top:6px">مفيش مراجعة النهاردة ✓ — الكلمات الجديدة من صفحة المهارات.</p>`}
-      </div>`;
-    })()}
-
-    ${live
-      ? `<button class="btn ghost full" id="resumeBtn" style="margin-top:12px;padding:17px;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:9px">
-          ${ico('play', 17)} كمّل ${runLabel(RUN)} · ${fmt(Math.min(RUN.i + 1, RUN.steps.length))} من ${fmt(RUN.steps.length)}
-        </button>`
-      : tgt
-        ? `<button class="btn ghost full" style="margin-top:12px;padding:17px;font-size:15.5px" data-sklesson="${tgt.k}:${tgt.id}">
-            ${ico('play', 17)} ابدأ بمهارة ${tgt.skill}
-          </button>
-          <div class="kbd" style="text-align:center;margin-top:8px">الدرس الجاي: ${tgt.title}</div>`
-        : `<button class="btn ghost full" data-go="skills" style="margin-top:12px;padding:17px;font-size:15.5px">${ico('chart', 17)} كل المهارات</button>`}
-
-    <div class="card" style="padding:15px;margin-top:14px">
-      <div class="between"><b style="font-size:13px">كلمة النهاردة</b><span class="kbd">${dailyWord().ta || ''}</span></div>
-      <div class="row" style="justify-content:space-between;margin-top:9px;gap:10px;align-items:center">
-        <div style="min-width:0">
-          <div class="en" style="font-size:22px;font-weight:800;letter-spacing:-.4px">${dailyWord().en}</div>
-          <div style="font-size:13.5px;color:var(--ink2);margin-top:3px;font-weight:700">${dailyWord().ar}</div>
-          ${dailyWord().pr ? `<div style="font-size:11.5px;color:var(--muted);margin-top:5px">${dailyWord().pr}</div>` : ''}
-        </div>
-        <button class="spk" aria-label="اسمع الكلمة" data-say="${dailyWord().en}">${ico('vol',18)}</button>
+    ${dq ? `<div class="card" style="margin-top:12px;padding:13px 14px;border-color:#F0D6A8;background:var(--accent-soft)">
+      <div class="row" style="justify-content:space-between">
+        <div><div class="h3" style="font-size:15px;color:var(--accent-ink)">مراجعة النهاردة</div>
+          <div class="sub" style="color:var(--accent-ink);opacity:.85">${cnt(dq, 'word')} مستحقة · بالترتيب</div></div>
+        <button class="btn sm" style="height:40px;padding:0 16px;background:var(--accent);color:#fff;font-size:13.5px" data-go="review" data-fresh="1">ابدأ ${ico('arrow', 16)}</button>
       </div>
+    </div>` : ''}
+
+    <div class="card" style="margin-top:12px;padding:13px 14px">
+      <div class="row" style="justify-content:space-between">
+        <div class="lbl">كلمة النهاردة${dw.ta ? ' · ' + dw.ta : ''}</div>
+        <button class="iconbtn" style="width:32px;height:32px;border-radius:10px;background:var(--sunken);color:var(--ink2)" aria-label="اسمع الكلمة" data-say="${dw.en}">${ico('vol', 17)}</button>
+      </div>
+      <div class="en" style="font-size:26px;font-weight:700;letter-spacing:-.3px;margin-top:2px">${dw.en}</div>
+      <div style="font-size:15px;font-weight:600">${dw.ar}</div>
+      ${dw.pr ? `<div class="sub">${dw.pr}</div>` : ''}
     </div>
 
-    <div class="card" style="padding:14px;margin-top:12px">
-      <div class="between"><b style="font-size:13px">المهارات</b><span class="kbd">${fmt(unitsDone)} من ${fmt(UNITS.length)} وحدة خلصت</span></div>
-      <div class="hgrid">
-        ${Object.keys(SKMETA).map((k) => `<button class="hsk" data-skgo="${k}">
-          <span class="hskico">${ico(SKMETA[k].ic, 15)}</span>
-          <span class="hsknm">${SKMETA[k].name}</span>
-          <span class="hsklv">${fmt(skLvl(k))}</span>
-        </button>`).join('')}
-      </div>
-      <div class="row" style="gap:8px">
-        <button class="hlink" data-go="skills">كل المهارات والأقسام ${ico('chev', 14)}</button>
-        <button class="hlink" data-go="progress">تقدمي ${ico('chart', 13)}</button>
-      </div>
-    </div>
-
-    ${(() => {
-      if (!passedCount()) return '';
-      const nx = storyNext();
-      const label = nx ? `الحكاية · الحلقة ${fmt(nx.n)} — ${nx.title}` : 'الحكاية · الحلقات المفتوحة خلصت';
-      return `<button class="hbook" style="background:var(--tint-mint);border-color:var(--tint-mint-line);color:var(--on-mint)" data-go="story">
-        ${ico('book', 16)} <b>${label}</b>
-        <span style="opacity:.7">${ico('chev', 15)}</span>
-      </button>`;
-    })()}
-
-    ${bookCount() ? `<button class="hbook" data-go="book">
-      ${ico('book', 16)} <b>${cnt(bookCount(), 'word')} في دفتر الأخطاء</b>
-      <span style="opacity:.7">${ico('chev', 15)}</span>
+    ${bookCount() ? `<button class="card" style="margin-top:10px;padding:12px 14px;width:100%;display:flex;align-items:center;gap:10px;text-align:right;font-family:inherit;color:inherit;cursor:pointer" data-go="book">
+      <span class="lead" style="width:34px;height:34px;border-radius:11px;background:var(--danger-soft);color:var(--danger)">${ico('book', 17)}</span>
+      <span class="grow"><b style="font-size:14px">دفتر الأخطاء</b><span class="sub" style="display:block">${cnt(bookCount(), 'word')} محفوظة</span></span>
+      ${ico('chev', 16)}
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة ${fmt(+APP_VER)}</p>
-  </div>`;
+    <p class="sub" style="text-align:center;margin:14px 0 6px;font-size:11.5px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br><span class="en">Learn English</span> · النسخة ${fmt(+APP_VER)}</p>
+  </div></div>`;
 }
 
 /* ---------- تقدمي (merged into home) ---------- */
@@ -1410,56 +1387,72 @@ function screenBook() {
   const items = bookWords();
   const n = items.length;
   if (!n) {
-    return `<div class="screen">
-      <p class="h1">دفتر الأخطاء</p>
-      <p class="sub">الكلمات اللي بتنساها بتتسجل هنا لوحدها</p>
-      <div class="card" style="margin-top:16px;padding:28px 18px;text-align:center">
-        <div style="display:inline-grid;place-items:center;width:68px;height:68px;border-radius:24px;background:var(--tint-mint);border:1px solid var(--tint-mint-line);color:var(--mint)">${ico('check',30)}</div>
-        <p style="font-weight:800;margin-top:14px;font-size:15px">الدفتر فاضي</p>
-        <p class="sub" style="margin-top:6px;line-height:1.8">كل مرة تقول «مش فاكرها» في الجلسة، أو تغلط في الاختبار، الكلمة تيجي هنا أوتوماتيك.</p>
-        <button class="btn ghost full" data-go="words" style="margin-top:16px">روح للكلمات وابدأ</button>
+    return `<div class="screen"><div class="md">
+      <div class="head"><div><div class="h1">دفتر الأخطاء</div><div class="sub">الكلمات اللي بتنساها بتتسجل هنا لوحدها</div></div>
+        <span class="chip green">${ico('check', 14)} فاضي</span></div>
+      <div class="card" style="margin-top:6px;padding:28px 18px;text-align:center">
+        <div style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:var(--success-soft);color:var(--success)">${ico('check', 28)}</div>
+        <p style="font-weight:700;margin-top:12px;font-size:16px">الدفتر فاضي</p>
+        <p class="sub" style="margin-top:6px">كل مرة تقول «مش فاكرها» في الجلسة، أو تغلط في الاختبار، الكلمة تيجي هنا أوتوماتيك.</p>
+        <button class="btn" data-go="words" style="margin-top:14px;width:100%">روح للكلمات وابدأ ${ico('arrow', 18)}</button>
       </div>
-    </div>`;
+    </div></div>`;
   }
-  return `<div class="screen">
-    <p class="h1">دفتر الأخطاء</p>
-    <p class="sub">${cnt(n, 'word')} محتاجة مراجعة · الكلمة تخرج بعد ${fmt(BOOK_GOAL)} إجابات صح <b>وتعدّي عتبة الإتقان</b> (${fmt(MASTERY.recall)} استدعاء + ${fmt(MASTERY.produce)} إنتاج)</p>
-
-    <div class="hero" style="margin-top:14px;padding:18px">
-      <div class="glow"></div>
-      <div class="between" style="position:relative">
-        <div>
-          <div style="font-size:11px;color:var(--muted);font-weight:800">كلمات في الدفتر</div>
-          <div style="font-family:Manrope;font-size:32px;font-weight:800;letter-spacing:-1px;margin-top:2px">${fmt(n)}</div>
-        </div>
-        <span class="chip" style="background:var(--tint-rose);color:var(--on-rose);border-color:var(--tint-rose-line)">${ico('book',13)} محتاجة مراجعة</span>
-      </div>
-      <button class="btn primary full" id="bookStart" style="margin-top:14px">جلسة على دفتر الأخطاء · ${cnt(n, 'word')}</button>
+  return `<div class="screen"><div class="md">
+    <div class="head">
+      <div><div class="h1">دفتر الأخطاء</div><div class="sub">${cnt(n, 'word')} محتاجة مراجعة</div></div>
+      <span class="chip rose">${ico('book', 14)} <span class="en">${mdn(n)}</span></span>
     </div>
 
-    <div class="card" style="margin-top:12px;overflow:hidden">
-      <div class="between" style="padding:12px 15px;border-bottom:1px solid var(--line)">
-        <b style="font-size:12.5px">الكلمات</b><span class="kbd">${fmt(BOOK_GOAL)} صح ورا بعض وتخرج</span>
+    <div class="card" style="padding:15px 16px">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="lbl">مستحقة عليك</div>
+          <div class="num" style="font-size:40px;font-weight:700;line-height:1.1;margin-top:2px"><span class="en">${mdn(n)}</span></div>
+          <div class="sub">كلمة · ${cnt(Math.max(2, Math.round(n * 0.2)), 'min')} تقريبًا</div>
+        </div>
+        <div style="position:relative;width:74px;height:74px">
+          ${mdRing(100, 74, 8, 'var(--accent)', 'var(--sunken)')}
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--accent-ink)">${ico('refresh', 24)}</div>
+        </div>
       </div>
+      <button class="btn" id="bookStart" style="margin-top:12px;width:100%">جلسة على دفتر الأخطاء · ${cnt(n, 'word')} ${ico('arrow', 18)}</button>
+    </div>
+
+    <div class="card" style="margin-top:10px;padding:12px 14px">
+      <div class="lbl" style="margin-bottom:8px">الكلمة تخرج بعد <span class="en">${mdn(BOOK_GOAL)}</span> إجابات صح ورا بعض</div>
+      <div class="row" style="gap:8px">
+        <div class="btn sm" style="flex:1;background:var(--danger-soft);color:var(--danger);height:40px;font-size:12.5px">مش فاكر</div>
+        <div class="btn sm" style="flex:1;background:var(--accent-soft);color:var(--accent-ink);height:40px;font-size:12.5px">صعب</div>
+        <div class="btn sm" style="flex:1;background:var(--info-soft);color:var(--info);height:40px;font-size:12.5px">كويس</div>
+        <div class="btn sm" style="flex:1;background:var(--success-soft);color:var(--success);height:40px;font-size:12.5px">سهل</div>
+      </div>
+    </div>
+
+    <div class="sect"><span class="st">الكلمات</span><span class="sl">${cnt(n, 'word')}</span></div>
+    <div class="card" style="padding:2px 14px">
       ${items.map((w) => {
         const e = S.mistakes[w.id] || {};
         const c = Math.min(e.c || 0, BOOK_GOAL);
-        return `<div class="wrow" style="flex-direction:column;align-items:stretch;gap:6px"><div class="row" style="justify-content:space-between;gap:10px">
-          <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${w.pr ? `<div class="pr">${w.pr}</div>` : ''}</div>
-          <div class="row" style="gap:8px;align-items:center">
-            <button class="btn ghost" style="padding:7px 10px;font-size:11px" data-drill="${drillForWord(w.id)}" data-drillword="${w.id}">درّبني</button>
-            <button class="btn ghost" style="padding:7px 10px;font-size:11px" data-bookex="${w.id}">اشرحلي</button>
-            <span class="kbd" style="font-family:Manrope;font-size:10.5px">${fmt(c)}/${fmt(BOOK_GOAL)}</span>
-            <span class="dots">${[0, 1, 2].map((i) => `<i class="${i < c ? 'on' : ''}"></i>`).join('')}</span>
-            <span class="kbd" style="font-size:10.5px">${masteryOf(S.words[w.id]).label}</span>
-            <button class="spk" data-book-del="${w.id}" aria-label="شيل من الدفتر">${ico('trash',16)}</button>
+        return `<div style="padding:12px 0;border-top:1px solid var(--line)">
+          <div class="row" style="justify-content:space-between;gap:10px">
+            <div style="min-width:0">
+              <div class="en" style="font-size:16px;font-weight:700">${w.en}</div>
+              <div class="sub" style="font-size:12.5px">${w.ar}${w.pr ? ' · ' + w.pr : ''}</div>
+            </div>
+            <div class="row" style="gap:6px;flex:0 0 auto">
+              <span class="chip" style="height:28px;font-size:11px;padding:0 9px">${ico('check', 12)} <span class="en">${mdn(c)}/${mdn(BOOK_GOAL)}</span></span>
+              <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--primary-soft);color:var(--primary)" data-drill="${drillForWord(w.id)}" data-drillword="${w.id}" aria-label="درّبني">${ico('bolt', 15)}</button>
+              <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--sunken);color:var(--ink2)" data-bookex="${w.id}" aria-label="اشرحلي">${ico('book', 15)}</button>
+              <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--sunken);color:var(--ink3)" data-book-del="${w.id}" aria-label="شيل من الدفتر">${ico('trash', 15)}</button>
+            </div>
           </div>
-        </div>
-        ${typeof bookExplainHtml === 'function' ? bookExplainHtml(w) : ''}
+          <div class="bar sm" style="margin-top:8px"><i style="width:${Math.round((c / BOOK_GOAL) * 100)}%;background:var(--danger)"></i></div>
+          ${typeof bookExplainHtml === 'function' ? bookExplainHtml(w) : ''}
         </div>`;
       }).join('')}
     </div>
-  </div>`;
+  </div></div>`;
 }
 
 /* ---------- الإعدادات ---------- */
@@ -1752,7 +1745,7 @@ function accountCard() {
       <input id="accPass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (٦ حروف على الأقل)" style="margin-top:8px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);font-family:inherit">
       <div style="display:flex;gap:8px;margin-top:10px">
         <button class="btn primary" data-acc="in" style="flex:1;padding:11px">دخول</button>
-        <button class="btn" data-acc="up" style="flex:1;padding:11px">حساب جديد</button>
+        <button class="btn ghost" data-acc="up" style="flex:1;padding:11px">حساب جديد</button>
       </div>
       <p class="kbd" id="accMsg" style="margin-top:9px;min-height:16px"></p>
     </div>`;
@@ -1806,19 +1799,17 @@ document.addEventListener('click', (e) => {
 function screenSettings() {
   const cur = S.theme || 'light';
   const curLabel = cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح';
-  return `<div class="screen">
+  return `<div class="screen"><div class="md">
     <p class="h1">الإعدادات</p>
     <p class="sub">شكل التطبيق والصوت وبياناتك</p>
 
-    ${accountCard()}
 
     <div class="card" style="margin-top:12px;padding:16px">
-      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة ${APP_VER}</span></div>
-      <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'} · أخطاء مسجّلة: ${fmt((S.errs || []).length)}</p>
-      ${(S.errs || []).length ? `<div style="margin-top:10px">${S.errs.slice(-3).reverse().map((e) => `<div class="kbd" style="font-size:11px;margin-top:4px">${new Date(e.t).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · ${e.v} · ${e.m}</div>`).join('')}</div>
-      <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح سجل الأخطاء</button>` : '<p class="kbd" style="margin-top:6px">مفيش أخطاء مسجّلة ✓</p>'}
+      <div class="between"><b style="font-size:13.5px">النطق والأصوات</b>
+        <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:12px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
+      <div class="between" style="margin-top:18px"><b style="font-size:13.5px">الهدف اليومي</b><span class="chip">${cnt(S.goal, 'word')}</span></div>
+      <input type="range" id="goal" min="5" max="60" step="5" value="${S.goal}" style="width:100%;margin-top:14px;accent-color:var(--violet)" />
     </div>
-    ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
 
     <div class="card" style="margin-top:14px;padding:16px">
       <div class="between"><b style="font-size:13.5px">الوضع</b><span class="kbd">${curLabel}</span></div>
@@ -1846,13 +1837,6 @@ function screenSettings() {
       <p class="kbd" style="margin-top:10px">الجلسة هتبقى حوالي ${fmt(sessionCap())} كلمة + ${fmt(skillCap())} سؤال لكل مهارة. المهارات السبعة موجودة في كل الأحوال.</p>
     </div>
 
-    <div class="card" style="margin-top:12px;padding:16px">
-      <div class="between"><b style="font-size:13.5px">النطق والأصوات</b>
-        <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:12px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
-      <div class="between" style="margin-top:18px"><b style="font-size:13.5px">الهدف اليومي</b><span class="chip">${cnt(S.goal, 'word')}</span></div>
-      <input type="range" id="goal" min="5" max="60" step="5" value="${S.goal}" style="width:100%;margin-top:14px;accent-color:var(--violet)" />
-    </div>
-
     <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
       <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book',18)}</span>
         <b style="font-size:13.5px">دفتر الأخطاء</b></span>
@@ -1875,8 +1859,18 @@ function screenSettings() {
       <button class="btn ghost full" id="resetBtn" style="margin-top:12px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
     </div>
 
-    <p class="kbd" style="text-align:center;margin-top:14px">Learn English · ${cnt(WORDS.length, 'word')}<br>النسخة ${fmt(+APP_VER)}</p>
-  </div>`;
+    ${accountCard()}
+
+    <div class="card" style="margin-top:12px;padding:16px">
+      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة ${APP_VER}</span></div>
+      <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'} · أخطاء مسجّلة: ${fmt((S.errs || []).length)}</p>
+      ${(S.errs || []).length ? `<div style="margin-top:10px">${S.errs.slice(-3).reverse().map((e) => `<div class="kbd" style="font-size:11px;margin-top:4px">${new Date(e.t).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · ${e.v} · ${e.m}</div>`).join('')}</div>
+      <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح سجل الأخطاء</button>` : '<p class="kbd" style="margin-top:6px">مفيش أخطاء مسجّلة ✓</p>'}
+    </div>
+    ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
+
+    <p class="kbd" style="text-align:center;margin-top:14px"><span class="en">Learn English</span> · ${cnt(WORDS.length, 'word')}<br>النسخة ${fmt(+APP_VER)}</p>
+  </div></div>`;
 }
 /* ================= نظام الوحدات والجلسة اليومية ================= */
 const BYID = {};
@@ -1996,17 +1990,18 @@ function unitLessons(u) {
 }
 function unitLessonsBlock(u) {
   const list = unitLessons(u);
-  if (!list.length) return `<div class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">دروس الوحدة</b><p class="sub" style="margin-top:6px">دروس الوحدة دي لسه بتتكتب. الكلمات والجلسة اليومية شغالين.</p></div>`;
-  return `<div class="lsec">
-    <div class="lhead"><b style="font-size:13.5px">دروس الوحدة</b><span class="kbd">${cnt(list.length, 'lesson')}</span></div>
-    <div class="lgrid">${list.map((l) => {
-      const m = LESSON_META[l.k] || ['bolt', l.k];
-      return `<button class="lcard" data-udrill="${l.k}:${u.n}">
-        <span class="lico">${ico(m[0], 20)}</span>
-        <span class="ltx"><b>${bdi(l.title)}</b><i>${bdi(l.sub)}</i></span>
-        <span class="lend"><span class="lmin">${fmt(l.min)} دقايق</span><span class="lchev">${ico('chev', 15)}</span></span>
+  if (!list.length) return `<div class="card" style="padding:14px;margin-top:12px"><b style="font-size:14px">دروس الوحدة</b><p class="sub" style="margin-top:6px">دروس الوحدة دي لسه بتتكتب. الكلمات والجلسة اليومية شغالين.</p></div>`;
+  return `<div class="card" style="padding:6px 14px;margin-top:12px;position:relative">
+    <div style="position:absolute;right:31px;top:28px;bottom:28px;width:2px;background:var(--line)"></div>
+    ${list.map((l, i) => {
+      const first = i === 0;
+      const node = `<span style="width:34px;height:34px;border-radius:12px;background:${first ? 'var(--primary)' : mdSkillBg(l.k)};color:${first ? '#fff' : mdSkillColor(l.k)};display:flex;align-items:center;justify-content:center;flex:0 0 auto;position:relative;z-index:1;${first ? 'box-shadow:0 6px 14px -8px rgba(91,52,232,.9)' : ''}">${ico(first ? 'play' : (LESSON_META[l.k] || ['bolt'])[0], first ? 16 : 17)}</span>`;
+      return `<button class="rowitem" data-udrill="${l.k}:${u.n}" style="border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
+        ${node}
+        <span class="grow"><b style="font-size:14px">${bdi(l.title)}</b><span class="sub" style="display:block;font-size:12px">${bdi(l.sub)} · ${fmt(l.min)} دقايق</span></span>
+        <span class="btn ${first ? '' : 'ghost'}" style="height:34px;min-height:34px;padding:0 14px;font-size:12.5px">${first ? 'ابدأ' : ''}${first ? '' : ico('chev', 15)}</span>
       </button>`;
-    }).join('')}</div>
+    }).join('')}
   </div>`;
 }
 
@@ -2036,6 +2031,13 @@ function screenUnit(n) {
     ${(() => { const m = u.title.match(/^(.*?) · جزء ([٠-٩0-9])\/([٠-٩0-9])$/); return `<p class="h1" style="margin-top:12px">${m ? m[1] : u.title}</p>
     ${m ? `<span class="chip" style="margin-top:8px;display:inline-block">جزء ${m[2]} من ${m[3]}</span>` : ''}`; })()}
     <p class="sub">${c && c.mission ? c.mission : `اتقن ${cnt(u.size, 'word')} واستخدمها في جمل`}</p>
+
+    <div class="card" style="padding:12px 14px;margin-top:12px">
+      <div class="row" style="justify-content:space-between;margin-bottom:7px">
+        <span class="lbl">تقدمك في خطة A1</span><span class="sub mono" style="font-size:12px"><span class="en">${mdn(passedCount())} / ${mdn(UNITS.length)}</span></span>
+      </div>
+      <div class="bar"><i style="width:${Math.round((passedCount() / UNITS.length) * 100)}%"></i></div>
+    </div>
 
     ${unitLessonsBlock(u)}
 
@@ -2873,27 +2875,47 @@ function stopSpeed() {
 
 function screenSkills() {
   const total = Object.keys(SKMETA).reduce((a, k) => a + skStat(k).n, 0);
-  return `<div class="screen">
-    <div class="between" style="margin-bottom:4px">
-      <div><p class="h1">المهارات</p><p class="sub">سبع مهارات، كل واحدة فيها دروسها</p></div>
-      <span class="chip pill-grad" style="font-size:12px">${ico('bolt', 12)} ${fmt(total)} تمرين</span>
+  const dq = dueWords().length;
+  return `<div class="screen"><div class="md">
+    <div class="head">
+      <div><div class="h1">المهارات</div><div class="sub">${fmt(Object.keys(SKMETA).length)} مهارات · كل واحدة ليها تدريبها</div></div>
+      <span class="chip violet">${ico('bolt', 14)} <span class="en">${mdn(total)}</span> تمرين</span>
     </div>
-    <div class="skgrid">${Object.keys(SKMETA).map((k, i) => skTile(k, i === 0)).join('')}</div>
-    <button class="card" data-go="progress" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
-      <span class="wico">${ico('chart', 18)}</span>
-      <span style="flex:1"><b style="font-size:14px;display:block">صفحة التقدم</b><span class="kbd" style="font-size:11.5px">مستوى كل مهارة، الدروس اللي خلصتها، دقة تدريبك، وآخر نشاط — من سجلك الحقيقي</span></span>
-      ${ico('chev', 14, 'transform:rotate(180deg)')}
-    </button>
-    <button class="card" data-go="leveltests" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
-      <span class="wico">${ico('target', 18)}</span>
-      <span style="flex:1"><b style="font-size:14px;display:block">امتحان المستوى</b><span class="kbd" style="font-size:11.5px">٢٢ سؤال إنتاج كل ٥ وحدات + الامتحان النهائي — يقولك A1.1 ولا A1.2 ولا A1.3</span></span>
-      ${ico('chev', 14, 'transform:rotate(180deg)')}
-    </button>
-    <div class="card" style="padding:14px;margin-top:14px">
-      <b style="font-size:13px">إزاي تشتغل</b>
-      <p class="sub" style="margin-top:6px;line-height:1.9">اختار مهارة، بعدين درس. كل درس بيديك اختيارين: «الشرح» تفهم فيه، و«اختبرني» تجرّب نفسك بأسئلة بتتغير كل محاولة.</p>
+    <div class="grid2">
+      ${Object.keys(SKMETA).map((k) => {
+        const m = SKMETA[k], s = skStat(k), lv = skLvl(k), n = skillLessonList(k).length;
+        const pct = Math.max(4, Math.min(100, lv * 20));
+        const col = mdSkillColor(k), bg = mdSkillBg(k);
+        return `<button class="card" data-skgo="${k}" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;color:inherit;cursor:pointer">
+          <div class="row" style="justify-content:space-between;align-items:flex-start">
+            <div class="lead" style="width:34px;height:34px;border-radius:11px;background:${bg};color:${col}">${ico(m.ic, 18)}</div>
+            <div class="num" style="font-size:16px;font-weight:700;color:${col}"><span class="en">${mdn(pct)}%</span></div>
+          </div>
+          <div style="font-size:14px;font-weight:700;margin-top:6px">${m.name}</div>
+          <div class="bar sm" style="margin-top:5px"><i style="width:${pct}%;background:${col}"></i></div>
+          <div class="sub" style="margin-top:4px;font-size:11.5px">${cnt(n, 'lesson')}${s.n ? ' · دقة ' + fmt(skAcc(k)) + '٪' : ''}</div>
+        </button>`;
+      }).join('')}
+      <button class="card" data-go="review" data-fresh="1" style="padding:12px;border-radius:18px;background:var(--primary-soft);border-color:transparent;text-align:right;font-family:inherit;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
+        <div class="lead" style="width:34px;height:34px;border-radius:11px;background:#fff;color:var(--primary)">${ico('refresh', 18)}</div>
+        <div style="font-size:14px;font-weight:700;margin-top:6px;color:var(--primary)">مراجعة الكل</div>
+        <div class="sub" style="margin-top:4px;font-size:11.5px;color:var(--primary);opacity:.85">${dq ? cnt(dq, 'word') + ' مستحقة' : 'مفيش مستحق'}</div>
+      </button>
     </div>
-  </div>`;
+
+    <div class="card" style="margin-top:12px;padding:2px 14px">
+      <button class="rowitem" data-go="progress" style="width:100%;border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
+        <span class="lead" style="width:34px;height:34px;border-radius:11px;background:var(--success-soft);color:var(--success)">${ico('chart', 17)}</span>
+        <span class="grow"><b style="font-size:14px">صفحة التقدم</b><span class="sub" style="display:block;font-size:11.5px">مستوى كل مهارة ودقة تدريبك من سجلك</span></span>
+        ${ico('chev', 15)}
+      </button>
+      <button class="rowitem" data-go="leveltests" style="width:100%;border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
+        <span class="lead" style="width:34px;height:34px;border-radius:11px;background:var(--info-soft);color:var(--info)">${ico('target', 17)}</span>
+        <span class="grow"><b style="font-size:14px">امتحان المستوى</b><span class="sub" style="display:block;font-size:11.5px">٢٢ سؤال كل ٥ وحدات — A1.1 ولا A1.2 ولا A1.3</span></span>
+        ${ico('chev', 15)}
+      </button>
+    </div>
+  </div></div>`;
 }
 
 function skTile(k, wide) {
@@ -8437,82 +8459,98 @@ function screenProgress() {
   const weak = withAcc.length > 1 ? withAcc[withAcc.length - 1] : null;
   const w = prWordStats();
   const totalDrills = rows.reduce((n, r) => n + r.drills, 0);
-  return `<div class="screen">
-    <div class="between" style="margin-bottom:8px">
-      <button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button>
-      <span class="kbd">${prLastActivity()}</span>
+  const started = w.started, mastered = w.mastered, rest = Math.max(0, w.total - started);
+  const lv = levelOf(S.xp || 0);
+  const days = [];
+  for (let i = 27; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = d.toISOString().slice(0, 10); days.push(S.days[k] || 0); }
+  const mx = Math.max(1, ...days);
+  const heatColor = (n) => (n ? ['#DDD8FB', '#B4AAFA', '#7A64F2', '#5B34E8'][Math.min(3, Math.ceil((n / mx) * 4) - 1)] : 'var(--sunken)');
+  const tiles = [
+    ['كلمة بدأتها', started, 'layers', 'var(--primary)', 'var(--primary-soft)'],
+    ['كلمة متقنة', mastered, 'check', 'var(--success)', 'var(--success-soft)'],
+    ['يوم ورا بعض', S.streak || 0, 'fire', 'var(--accent-ink)', 'var(--accent-soft)'],
+    ['تدريب محلول', totalDrills, 'bolt', 'var(--info)', 'var(--info-soft)'],
+  ];
+  return `<div class="screen"><div class="md">
+    <div class="head">
+      <div><div class="h1">تقدمك</div><div class="sub">آخر ٢٨ يوم · من سجلك على الجهاز</div></div>
+      <span class="chip violet">${ico('trophy', 14)} مستوى <span class="en">${mdn(lv)}</span></span>
     </div>
-    <p class="h1" style="font-size:21px">تقدمي</p>
-    <p class="sub" style="margin-top:4px">كل رقم هنا من سجلك الحقيقي على الجهاز ده — مش تقديرات.</p>
 
-    <div class="card" style="padding:15px;margin-top:12px">
-      <div class="row" style="gap:10px;text-align:center">
-        <div style="flex:1"><b style="font-size:19px">${S.xp ? fmt(S.xp) : '<span class="stat-zero">لسه</span>'}</b><span class="kbd" style="display:block;font-size:11.5px">نقطة خبرة</span></div>
-        <div style="flex:1;border-right:1px solid var(--line);border-left:1px solid var(--line)"><b style="font-size:19px">${w.mastered ? fmt(w.mastered) : '<span class="stat-zero">لسه</span>'}</b><span class="kbd" style="display:block;font-size:11.5px">كلمة متقنة</span></div>
-        <div style="flex:1"><b style="font-size:19px">${totalDrills ? fmt(totalDrills) : '<span class="stat-zero">لسه</span>'}</b><span class="kbd" style="display:block;font-size:11.5px">تدريب محلول</span></div>
+    <div class="grid2">
+      ${tiles.map(([k, v, ic, col, bg]) => `<div class="tile" style="padding:12px 14px">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div class="lead" style="width:30px;height:30px;border-radius:10px;background:${bg};color:${col}">${ico(ic, 16)}</div>
+        </div>
+        <div class="v" style="margin-top:6px"><span class="en">${mdn(v)}</span></div>
+        <div class="k">${k}</div>
+      </div>`).join('')}
+    </div>
+
+    <div class="card" style="margin-top:10px;padding:12px 14px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <span class="h3" style="font-size:15px">أيام المذاكرة</span>
+        <span class="sub" style="font-size:11px">آخر ٢٨ يوم</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
+        ${days.map((n) => `<div style="aspect-ratio:1;border-radius:6px;background:${heatColor(n)}"></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:10px;padding:12px 14px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <span class="h3" style="font-size:15px">توزيع الحفظ</span>
+        <span class="sub mono"><span class="en">${mdn(w.total)}</span> كلمة</span>
+      </div>
+      <div style="display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px">
+        <div style="width:${Math.round((mastered / w.total) * 100)}%;background:var(--success)"></div>
+        <div style="width:${Math.round(((started - mastered) / w.total) * 100)}%;background:var(--accent)"></div>
+        <div style="width:${Math.round((rest / w.total) * 100)}%;background:var(--sunken)"></div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:10px">
+        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:999px;background:var(--success)"></span><span class="sub" style="font-size:12px">متقنة <span class="en">${mdn(mastered)}</span></span></div>
+        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:999px;background:var(--accent)"></span><span class="sub" style="font-size:12px">بتراجع <span class="en">${mdn(started - mastered)}</span></span></div>
+        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:999px;background:var(--sunken)"></span><span class="sub" style="font-size:12px">لسه <span class="en">${mdn(rest)}</span></span></div>
       </div>
     </div>
 
     ${(() => {
-      const days = [];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(); d.setDate(d.getDate() - i);
-        const k = d.toISOString().slice(0, 10);
-        days.push({ k: k, n: S.days[k] || 0, label: d.toLocaleDateString('ar-EG', { weekday: 'short' }).replace(/^ال/, '') });
-      }
-      const total = days.reduce((n, d) => n + d.n, 0);
-      const mx = Math.max(1, ...days.map((d) => d.n));
-      return `<div class="card" style="padding:16px;margin-top:12px">
-        <div class="between"><b style="font-size:13.5px">آخر ٧ أيام</b><span class="kbd">${total ? cnt(total, 'word') : 'لسه ما بدأتش'}</span></div>
-        <div class="wchart">${days.map((d) => `<div class="wbar"><i class="${d.n ? 'on' : ''}" style="height:${d.n ? Math.max(10, Math.round((d.n / mx) * 100)) : 6}%"></i><span>${d.label}</span></div>`).join('')}</div>
-      </div>`;
-    })()}
-
-    ${(() => {
       const lessonsN = rows.reduce((n, r) => n + r.lessonsDone, 0);
       const badges = [
-        { t: 'أول درس', ok: lessonsN > 0 },
-        { t: 'أول كلمة متقنة', ok: w.mastered > 0 },
-        { t: '١٠ كلمات', ok: Object.keys(S.words).length >= 10 },
-        { t: '٥ تدريبات', ok: totalDrills >= 5 },
-        { t: '١٠٠ نقطة', ok: (S.xp || 0) >= 100 },
-        { t: '٣ أيام ورا بعض', ok: (S.streak || 0) >= 3 },
+        { t: 'أول درس', ok: lessonsN > 0, ic: 'play', col: 'var(--primary)', bg: 'var(--primary-soft)' },
+        { t: 'أول كلمة', ok: mastered > 0, ic: 'check', col: 'var(--success)', bg: 'var(--success-soft)' },
+        { t: '١٠ كلمات', ok: started >= 10, ic: 'star', col: 'var(--accent-ink)', bg: 'var(--accent-soft)' },
+        { t: '١٠٠ نقطة', ok: (S.xp || 0) >= 100, ic: 'bolt', col: 'var(--info)', bg: 'var(--info-soft)' },
       ];
       const got = badges.filter((b) => b.ok).length;
-      return `<div class="card" style="padding:16px;margin-top:12px">
-        <div class="between"><b style="font-size:13.5px">إنجازات</b><span class="kbd">${got ? fmt(got) + ' من ' + fmt(badges.length) : 'لسه ما بدأتش'}</span></div>
-        <div class="badges">${badges.map((b) => `<span class="badge ${b.ok ? 'on' : ''}">${b.ok ? '✓' : '•'} ${b.t}</span>`).join('')}</div>
+      return `<div class="sect"><span class="st">الإنجازات</span><span class="sl"><span class="en">${mdn(got)} / ${mdn(badges.length)}</span></span></div>
+      <div class="row" style="gap:8px">
+        ${badges.map((b) => `<div class="card" style="flex:1;padding:9px 6px;text-align:center;border-radius:15px;${b.ok ? '' : 'opacity:.5'}">
+          <div style="width:30px;height:30px;margin:0 auto;border-radius:10px;background:${b.ok ? b.bg : 'var(--sunken)'};color:${b.ok ? b.col : 'var(--ink4)'};display:flex;align-items:center;justify-content:center">${ico(b.ok ? b.ic : 'lock', 17)}</div>
+          <div style="font-size:10.5px;font-weight:600;margin-top:5px">${b.t}</div></div>`).join('')}
       </div>`;
     })()}
 
-    <div style="margin-top:14px">
-      ${rows.map((r) => `<div class="card" style="padding:13px 14px;margin-bottom:9px">
-        <div class="between">
-          <span style="display:flex;align-items:center;gap:8px"><span class="wico">${ico(r.meta.ic, 15)}</span><b style="font-size:14px">${r.meta.name}</b></span>
-          <span class="kbd">مستوى ${fmt(r.lvl)} من ${fmt(5)}</span>
-        </div>
-        <div style="height:7px;border-radius:99px;background:var(--line);margin-top:9px;overflow:hidden">
-          <div style="height:100%;width:${r.pct}%;background:linear-gradient(90deg,#5B7BFF,#8A6BFF);border-radius:99px"></div>
-        </div>
-        <div class="between" style="margin-top:7px">
-          <span class="kbd" style="font-size:11.5px">${r.extra}</span>
-          <span class="kbd" style="font-size:11.5px">${r.pct || r.drills || r.lessonsDone ? `التقدم <span dir="ltr" style="display:inline-block">${fmt(r.pct)}%</span>${r.drills ? ' · الدقة <span dir="ltr" style="display:inline-block">' + fmt(r.acc) + '%</span>' : ''}` : 'لسه ما بدأتش'}</span>
-        </div>
-        <button class="btn ghost full" style="margin-top:9px;padding:10px;font-size:12.5px" data-skgo="${r.k}">${r.drills || r.lessonsDone ? 'أكمل تدريب' : 'ابدأ من هنا'}</button>
-      </div>`).join('')}
+    <div class="sect"><span class="st">المهارات</span><span class="sl">${fmt(active.length)} شغالة</span></div>
+    <div class="card" style="padding:2px 14px">
+      ${rows.map((r) => `<button class="rowitem" data-skgo="${r.k}" style="border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
+        <span class="lead" style="width:34px;height:34px;border-radius:11px;background:${mdSkillBg(r.k)};color:${mdSkillColor(r.k)}">${ico(r.meta.ic, 17)}</span>
+        <span class="grow">
+          <span class="row" style="justify-content:space-between"><b style="font-size:14px">${r.meta.name}</b><span class="sub mono" style="font-size:11.5px"><span class="en">${mdn(r.pct)}%</span></span></span>
+          <span class="bar sm" style="margin-top:6px;display:block"><i style="width:${r.pct}%;background:${mdSkillColor(r.k)}"></i></span>
+        </span>
+      </button>`).join('')}
     </div>
 
-    <div class="card" style="padding:15px;margin-top:4px">
-      <b style="font-size:13.5px">قراءة سريعة</b>
-      ${strong ? `<p class="sub" style="margin-top:7px;font-size:12.5px">أقوى مهارة عندك دلوقتي: <b>${strong.meta.name}</b> بدقة <span dir="ltr" style="display:inline-block">${fmt(strong.acc)}%</span> في ${fmt(strong.drills)} تدريب.</p>` : `<p class="sub" style="margin-top:7px;font-size:12.5px">لسه مافيش بيانات كفاية لتحديد أقوى مهارة — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
-      ${weak ? `<p class="sub" style="margin-top:6px;font-size:12.5px">المهارة اللي محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span dir="ltr" style="display:inline-block">${fmt(weak.acc)}%</span>.</p>` : ''}
-      ${!active.length ? `<p class="sub" style="margin-top:6px;font-size:12.5px">أول ما تبدأ أي تمرين، الصفحة دي هتمتلي بأرقامك.</p>` : ''}
+
+    <div class="card" style="padding:13px 14px;margin-top:10px">
+      <b style="font-size:14px">قراءة سريعة</b>
+      ${strong ? `<p class="sub" style="margin-top:6px;font-size:12.5px">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class="en">${mdn(strong.acc)}%</span> في <span class="en">${mdn(strong.drills)}</span> تدريب.</p>` : `<p class="sub" style="margin-top:6px;font-size:12.5px">لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
+      ${weak ? `<p class="sub" style="margin-top:4px;font-size:12.5px">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class="en">${mdn(weak.acc)}%</span>.</p>` : ''}
     </div>
-  </div>`;
+  </div></div>`;
 }
-/* ================= الدرس بمسار واحد: شرح → تدريب بنفس المهارة → إنتاج → نتيجة ================= */
-/* الحالة */
-let LF = null;
+
 function lfNorm(s) { return String(s || '').toLowerCase().replace(/[.,!?;:'"’]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function lfWords(s) { return lfNorm(s).split(' ').filter(Boolean); }
 function lfDictOk(txt, say) {
@@ -9838,32 +9876,40 @@ function scCoachCard() {
   const st = scSettings();
   const w = scState();
   const tierName = { 1: 'إعداد اتطبق', 2: 'عملته دلوقتي', 3: 'محتاج تعديل في المنصة' };
-  return `<div class="card" style="padding:16px;margin-top:14px;border-color:rgba(139,124,255,.35);background:linear-gradient(160deg,rgba(139,124,255,.10),rgba(45,225,168,.05))">
-    <div class="between"><b style="font-size:13.5px">كلّم المدرّب</b><span class="kbd">بيغيّر الإعدادات فعليًا</span></div>
-    <p class="sub" style="margin-top:6px">قول زي ما تحب: «قلّل الكلمات اليومية» · «خلّي المراجعة ١٠» · «ركّز على القواعد» · «غيّر موضوع المحادثة للمدرسة» · «إنت شغال على إيه في المنصة دي؟»</p>
-    <div style="margin-top:10px">
-      ${SC.msgs.slice(-6).map((m) => `<div class="talkbub ${m.who === 'me' ? 'me' : 'them'}" style="max-width:100%;margin-bottom:6px">
+  const msgs = SC.msgs.slice(-4);
+  return `<div class="card" style="padding:14px;margin-top:12px">
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="gap:9px">
+        <span class="lead" style="width:34px;height:34px;border-radius:12px;background:var(--primary);color:#fff">${ico('spark', 18)}</span>
+        <div><div style="font-size:14.5px;font-weight:700">المدرّب</div>
+          <div class="sub" style="font-size:11.5px">متصل · بيغيّر إعداداتك فعليًا</div></div>
+      </div>
+      <span class="chip green" style="height:26px;font-size:11px;padding:0 9px">${ico('bolt', 12)}</span>
+    </div>
+
+    <div style="margin-top:12px">
+      ${msgs.length ? msgs.map((m) => `<div class="talkbub ${m.who === 'me' ? 'me' : 'them'}">
         ${m.tier ? `<span class="kbd" style="font-size:10.5px">${tierName[m.tier]}</span>` : ''}
-        <p style="margin:0;font-size:13px;line-height:1.7">${bdi(m.t)}</p></div>`).join('')}
-      ${SC.busy ? `<p class="kbd">بفكر…</p>` : ''}
+        <p style="font-size:13.5px;line-height:1.7">${bdi(m.t)}</p></div>`).join('') : `<div class="talkbub them"><p style="font-size:13.5px;line-height:1.7">قول زي ما تحب: «قلّل الكلمات اليومية» · «خلّي المراجعة ١٠» · «ركّز على القواعد» · «إنت شغال على إيه في المنصة دي؟»</p></div>`}
+      ${SC.busy ? `<div class="talkbub them"><p class="kbd">…بيكتب</p></div>` : ''}
     </div>
-    <div class="talkbar" style="margin-top:10px">
+
+    <div class="row" style="gap:7px;margin-top:10px;flex-wrap:wrap">
+      <button class="chip" style="font-family:inherit;cursor:pointer" data-scquick="قلّل الكلمات اليومية">قلّل الكلمات</button>
+      <button class="chip" style="font-family:inherit;cursor:pointer" data-scquick="زود الكلمات اليومية">زود الكلمات</button>
+      <button class="chip" style="font-family:inherit;cursor:pointer" data-scquick="إنت شغال على إيه في المنصة دي؟">إنت شغال على إيه؟</button>
+    </div>
+
+    <div class="talkbar">
       <input id="scIn" class="dictin" dir="auto" placeholder="اكتب طلبك…">
-      <button class="btn primary" data-scsend="1" style="padding:14px 18px">${ico('chev', 16)}</button>
+      <button class="btn primary" data-scsend="1" style="width:46px;min-height:46px;padding:0" aria-label="ابعت">${ico('chev', 16)}</button>
     </div>
-    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
-      <button class="btn ghost" style="padding:9px 12px;font-size:12px" data-scquick="قلّل الكلمات اليومية">قلّل الكلمات</button>
-      <button class="btn ghost" style="padding:9px 12px;font-size:12px" data-scquick="زود الكلمات اليومية">زود الكلمات</button>
-      <button class="btn ghost" style="padding:9px 12px;font-size:12px" data-scquick="إنت شغال على إيه في المنصة دي؟">إنت شغال على إيه؟</button>
-    </div>
-    <div class="kbd" style="margin-top:12px;line-height:1.9">القيم الحالية: هدف ${cnt(st.goal, 'word')} · مراجعة ${fmt(st.review)} · جلسة ${st.session === 0 ? 'كاملة' : fmt(st.session) + ' د'} · تركيز ${st.focus ? SC_SKILLS[st.focus] : 'تلقائي'} · موضوع ${st.topic ? '«' + st.topic + '»' : 'تلقائي'}${st.off.length ? ' · مقفول: ' + st.off.map((k) => SC_SECTIONS[k]).join('، ') : ''}</div>
-    ${w.wants.length ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:12.5px">مطلوبات (محتاجة تعديل في المنصة)</b>
+    <div class="sub" style="margin-top:10px;font-size:11.5px">القيم الحالية: هدف ${cnt(st.goal, 'word')} · مراجعة ${fmt(st.review)} · جلسة ${st.session === 0 ? 'كاملة' : fmt(st.session) + ' د'} · تركيز ${st.focus ? SC_SKILLS[st.focus] : 'تلقائي'}${st.topic ? ' · موضوع «' + st.topic + '»' : ''}</div>
+    ${w.wants.length ? `<div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--line)"><b style="font-size:12.5px">مطلوبات (محتاجة تعديل في المنصة)</b>
       <ul style="margin:6px 0 0;padding-inline-start:18px">${w.wants.map((x) => `<li class="kbd" style="font-size:11.5px;line-height:1.8">${String(x).replace(/[<>&]/g, '')}</li>`).join('')}</ul></div>` : ''}
   </div>`;
 }
-/* ================= شرح المدرّب جوه صفحات المهارات ================= */
-/* بيجاوب على سؤاله عن الدرس اللي هو فيه، مربوط بنص الدرس. الكاش على الجهاز، والشرح المكتوب بديل. */
-let AEX = {};
+
 function aexKey(k) { return 'aex:' + k; }
 function aexCtxKey(key, q) { return 'a1ex:' + key + ':' + String(q).toLowerCase().slice(0, 60); }
 function aiExplainBox(key, lessonLine, written) {
@@ -10121,7 +10167,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.134';
+const APP_VER = '5.135';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
