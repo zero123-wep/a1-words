@@ -11706,12 +11706,21 @@ function tsayRetry() {
 /* ترجمة عربية لجملة اللي قاله والجملة الصح — لو فشلت منعرضش حاجة ومنوقفش */
 function tsayTr(res) {
   if (!res || typeof aiOnline !== 'function' || !aiOnline()) return;
+  /* ترجمة «اللي سمعته» بتتخزن بالجملة نفسها — نفس الجملة متتترجمش مرتين */
+  if (!S.talkTr) S.talkTr = {};
+  const hKey = String(res.heard || '').slice(0, 120).toLowerCase();
+  if (hKey && S.talkTr[hKey] && !res.heardAr) res.heardAr = S.talkTr[hKey];
+  if (res.heardAr && !res.sayAr) { render(); }
+  if (res.heardAr && !res.say) return;
+  if (res.heardAr && res.sayAr) { render(); return; }
   const heard = String(res.heard || '').slice(0, 200);
   const say = String(res.say || '').slice(0, 200);
   if (!heard && !say) return;
   /* نداء واحد للجملتين مع بعض — عشان الترجمة تتحسب لنفس السطر مش لسطر تاني */
   /* الجملة الصح لو ترجمتها مخزّنة، مش بنبعتها للموديل تاني — بنترجم اللي قاله بس */
   const needSay = !!say && !res.sayAr;
+  const needHeard = !!heard && !res.heardAr;
+  if (!needHeard && !needSay) { render(); return; }
   const sysTr = needSay
     ? 'Translate each English line into short Egyptian colloquial Arabic. Reply with JSON only: {"heard":"...","say":"..."}. If a line is empty keep its value empty. Never copy English words into the Arabic.'
     : 'Translate this English line into short Egyptian colloquial Arabic. Reply with JSON only: {"heard":"..."}. Never copy English words into the Arabic.';
@@ -11731,7 +11740,10 @@ function tsayTr(res) {
     };
     const h = String(o.heard || '').trim().slice(0, 140);
     const y = String(o.say || '').trim().slice(0, 140);
-    if (heard && okAr(h, heard)) res.heardAr = h;
+    if (heard && okAr(h, heard)) {
+      res.heardAr = h;
+      try { const k = heard.slice(0, 120).toLowerCase(); if (k) { S.talkTr[k] = h; const ks = Object.keys(S.talkTr); if (ks.length > 60) delete S.talkTr[ks[0]]; save(); } } catch (e) {}
+    }
     if (say && okAr(y, say)) {
       res.sayAr = y;
       try {
