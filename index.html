@@ -8734,10 +8734,20 @@ function screenGenStory() {
       ${GST.thin ? `<p class="kbd" style="margin-top:8px">القصة دي مبنية على كلمات أول ٣ وحدات — كل ما تخلص وحدات أكتر، القصص تبقى أغنى.</p>` : ''}
       ${GST.cached ? `<p class="kbd" style="margin-top:8px">محفوظة على جهازك — بتفتح أوفلاين.</p>` : ''}
     </div>
-    ${(st.questions || []).map((q, qi) => `<div class="card" style="padding:14px;margin-top:10px">
+    ${(st.questions || []).map((q, qi) => {
+      const pick = GST.picked && String(GST.picked).indexOf(qi + ':') === 0 ? +String(GST.picked).split(':')[1] : null;
+      const answered = pick !== null;
+      const right = answered && pick === q.a;
+      return `<div class="card" style="padding:14px;margin-top:10px">
       <b style="font-size:13.5px" dir="ltr">${String(q.q || '').replace(/[<>&]/g, '')}</b>
-      <div class="opts" style="margin-top:8px">${(q.opts || []).map((o, oi) => `<button class="opt ${GST.picked === qi + ':' + oi ? (oi === q.a ? 'ok' : 'bad') : ''}" data-gsopt="${qi}:${oi}" dir="auto">${String(o).replace(/[<>&]/g, '')}</button>`).join('')}</div>
-    </div>`).join('')}
+      <div class="opts" style="margin-top:8px">${(q.opts || []).map((o, oi) => {
+        const cls = answered ? (oi === q.a ? 'ok' : oi === pick ? 'bad' : '') : '';
+        return `<button class="opt ${cls}" data-gsopt="${qi}:${oi}" dir="auto" ${answered ? 'disabled' : ''}>${String(o).replace(/[<>&]/g, '')}</button>`;
+      }).join('')}</div>
+      ${answered ? `<div class="fb ${right ? 'ok' : 'bad'}"><b>${right ? 'صح ✓' : 'غلط'}</b>${right ? '' : `<span class="fbline">${bdi('الصح: ' + String((q.opts || [])[q.a] || ''), true)}</span>`}</div>` : ''}
+    </div>`;
+    }).join('')}
+    ${(st.questions || []).length && (st.questions || []).every((q, qi) => GST.picked && String(GST.picked).indexOf(qi + ':') === 0) ? `<div class="fb ok" style="margin-top:10px"><b>خلصت أسئلة القصة ✓</b></div>` : ''}
     <button class="btn ghost full" style="margin-top:10px;padding:12px" data-gsnew="1">قصة تانية</button>
   </div>`;
 }
@@ -9422,7 +9432,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.88';
+const APP_VER = '5.89';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
