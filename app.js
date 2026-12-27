@@ -3005,7 +3005,8 @@ function skillLessonList(k) {
   if (k === 'grammar') {
     return GRAMMAR_LESSONS.map((l) => {
       const st = gStat(l.id);
-      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'قاعدة', lvl: l.lvl, done: st.done > 0, prog: lfProg('grammar', l.id) };
+      const rec = (S.lessons || {})['grammar:' + l.id];
+      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'قاعدة', lvl: l.lvl, done: st.done > 0 || !!(rec && rec.done), prog: (rec && rec.done) ? 100 : lfProg('grammar', l.id) };
     });
   }
   if (k === 'word') {
@@ -3023,14 +3024,21 @@ function skillLessonList(k) {
     if (k === 'pron') {
       const sc = sndGroupScore(l.sound);
       const all = sc[1] || 0, okn = sc[0] || 0;
-      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'صوت', lvl: l.lvl, done: all > 0 && okn >= all, prog: all ? Math.round((okn / all) * 100) : 0 };
+      const rec = (S.lessons || {})['pron:' + l.id];
+      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'صوت', lvl: l.lvl, done: (all > 0 && okn >= all) || !!(rec && rec.done), prog: (rec && rec.done) ? 100 : (all ? Math.round((okn / all) * 100) : 0) };
     }
     const us = l.units.map((n) => UNITS_N[n]).filter(Boolean);
     let count = 0;
     us.forEach((u) => { const c = contentOf(u); if (c && c[k] && c[k].items) count += c[k].items.length; });
+    const key = k + ':' + l.id;
+    const rec = (S.lessons || {})[key];
+    const lp = (S.lp || {})[key];
+    const lpDone = !!(lp && lp.total && lp.best >= lp.total);
+    const unitsDone = us.length > 0 && us.every((u) => !!uState(u.id)[k]);
     const progs = us.map((u) => lfProg(k, u.n));
-    const done = us.length > 0 && us.every((u) => !!uState(u.id)[k]);
-    const prog = progs.length ? Math.round(progs.reduce((a, b) => a + b, 0) / progs.length) : 0;
+    const avg = progs.length ? Math.round(progs.reduce((a, b) => a + b, 0) / progs.length) : 0;
+    const done = !!(rec && rec.done) || lpDone || unitsDone;
+    const prog = done ? 100 : Math.max(avg, lp && lp.total ? Math.round((lp.best / lp.total) * 100) : 0);
     return { id: l.id, title: l.title, tag: cnt(count, 'تمرين'), what: l.tag, sub: 'مستوى ' + fmt(l.lvl), lvl: l.lvl, done: done, prog: prog };
   });
 }
@@ -8588,11 +8596,20 @@ function lfStart(k, id) {
 function lfSaveDone() {
   const u = LF.u;
   if (u) { const st = uState(u.id); st[LF.k] = true; }
+  /* درس المهارة ممكن يكون لامم أكتر من وحدة — بنعلّم كل وحداته خلصت */
+  const pl = (typeof planLesson === 'function') ? planLesson(LF.k, LF.id) : null;
+  if (pl && pl.units && pl.units.length) pl.units.forEach((n) => { const uu = UNITS_N[n]; if (uu) { const st2 = uState(uu.id); st2[LF.k] = true; } });
   if (LF.k === 'grammar' && typeof gStat === 'function') { const g = gStat(LF.id); if (!g.done) g.done = 1; }
   const total = LF.steps.filter((s) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(s.t) > -1).length;
   const pct = total ? Math.round((LF.ok / total) * 100) : 0;
   if (!S.sk) S.sk = {};
   const s = skStat(LF.k); s.n += 0; s.best = Math.max(s.best || 0, pct); s.done = (s.done || 0) + 1;
+  /* سجل الدرس نفسه: عشان يظهر في صفحة التقدم ويتزامن مع السحابة */
+  if (!S.lessons) S.lessons = {};
+  S.lessons[LF.k + ':' + LF.id] = { done: 1, score: Math.max(0, Math.min(100, pct)), at: Date.now() };
+  if (!S.lp) S.lp = {};
+  const stepsN = Math.max(1, LF.steps.length - 1);
+  S.lp[lfKey(LF.k, LF.id)] = { best: stepsN, total: stepsN, at: Date.now() };
   save();
   return { total: total, pct: pct };
 }
@@ -10080,7 +10097,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.131';
+const APP_VER = '5.132';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

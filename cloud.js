@@ -196,19 +196,52 @@ var CloudSync = {
     return out;
   },
 
+  /* سجل الدروس اللي خلصها (أي مهارة) */
+  lessonSnapshot() {
+    const L = (typeof S !== 'undefined' && S.lessons) ? S.lessons : {};
+    const out = [];
+    for (const key in L) {
+      const r = L[key] || {};
+      if (!r.done) continue;
+      const sc = Number(r.score);
+      out.push({
+        lesson_id: String(key).slice(0, 64),
+        status: 'completed',
+        score: Number.isFinite(sc) ? Math.max(0, Math.min(100, sc)) : null,
+        completed_at: new Date(Number(r.at) || Date.now()).toISOString()
+      });
+    }
+    return out;
+  },
+
   async push(session) {
     const token = session.access_token;
-    const rows = this.snapshot();
-    if (!rows.length) return { ok: true, pushed: 0 };
     const uid = (session.user && session.user.id) || null;
     if (!uid) return { ok: false, reason: 'no_user' };
-    const body = rows.map((r) => Object.assign({ user_id: uid }, r));
-    const r = await cloudRest('user_word_progress?on_conflict=user_id,word_id', {
-      method: 'POST',
-      headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify(body)
-    }, token);
-    return { ok: r.ok, status: r.status, pushed: r.ok ? body.length : 0, error: r.ok ? null : r.body };
+    const rows = this.snapshot();
+    let pushed = 0, lessons = 0, ok = true, status = 0, error = null;
+    if (rows.length) {
+      const body = rows.map((r) => Object.assign({ user_id: uid }, r));
+      const r = await cloudRest('user_word_progress?on_conflict=user_id,word_id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(body)
+      }, token);
+      ok = r.ok; status = r.status; error = r.ok ? null : r.body;
+      if (r.ok) pushed = body.length;
+    }
+    const lrows = this.lessonSnapshot();
+    if (lrows.length) {
+      const body2 = lrows.map((r) => Object.assign({ user_id: uid }, r));
+      const r2 = await cloudRest('lesson_progress?on_conflict=user_id,lesson_id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(body2)
+      }, token);
+      if (r2.ok) lessons = body2.length;
+      else { ok = false; if (!error) error = r2.body; }
+    }
+    return { ok: ok, status: status, pushed: pushed, lessons: lessons, error: error };
   },
 
   /* دمج: السيرفر أحدث → ياخد، المحلي أحدث → يفضل */
@@ -254,8 +287,32 @@ var CloudSync = {
     if (!r.ok) return { ok: false, status: r.status, error: r.body };
     const rows = Array.isArray(r.body) ? r.body : [];
     const applied = this.merge(rows);
+    const lessons = await this.pullLessons(token);
     this.lastSync = Date.now();
-    return { ok: true, rows: rows.length, applied: applied };
+    return { ok: true, rows: rows.length, applied: applied, lessons: lessons };
+  },
+
+  /* دروس خلصت على جهاز تاني — بترجع للسجل المحلي */
+  async pullLessons(token) {
+    try {
+      const r = await cloudRest('lesson_progress?select=lesson_id,status,score,completed_at', { method: 'GET' }, token);
+      if (!r.ok || !Array.isArray(r.body)) return 0;
+      if (typeof S === 'undefined') return 0;
+      if (!S.lessons) S.lessons = {};
+      let n = 0;
+      r.body.forEach((row) => {
+        if (row.status !== 'completed') return;
+        const key = String(row.lesson_id || '');
+        if (!key) return;
+        const local = S.lessons[key];
+        if (!local || !local.done) {
+          S.lessons[key] = { done: 1, score: row.score == null ? null : Number(row.score), at: Date.parse(row.completed_at || 0) || Date.now() };
+          n++;
+        }
+      });
+      if (n && typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
+      return n;
+    } catch (e) { return 0; }
   },
 
   async flush() {

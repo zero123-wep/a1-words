@@ -3831,7 +3831,8 @@ function skillLessonList(k) {
   if (k === 'grammar') {
     return GRAMMAR_LESSONS.map((l) => {
       const st = gStat(l.id);
-      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'قاعدة', lvl: l.lvl, done: st.done > 0, prog: lfProg('grammar', l.id) };
+      const rec = (S.lessons || {})['grammar:' + l.id];
+      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'قاعدة', lvl: l.lvl, done: st.done > 0 || !!(rec && rec.done), prog: (rec && rec.done) ? 100 : lfProg('grammar', l.id) };
     });
   }
   if (k === 'word') {
@@ -3849,14 +3850,21 @@ function skillLessonList(k) {
     if (k === 'pron') {
       const sc = sndGroupScore(l.sound);
       const all = sc[1] || 0, okn = sc[0] || 0;
-      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'صوت', lvl: l.lvl, done: all > 0 && okn >= all, prog: all ? Math.round((okn / all) * 100) : 0 };
+      const rec = (S.lessons || {})['pron:' + l.id];
+      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'صوت', lvl: l.lvl, done: (all > 0 && okn >= all) || !!(rec && rec.done), prog: (rec && rec.done) ? 100 : (all ? Math.round((okn / all) * 100) : 0) };
     }
     const us = l.units.map((n) => UNITS_N[n]).filter(Boolean);
     let count = 0;
     us.forEach((u) => { const c = contentOf(u); if (c && c[k] && c[k].items) count += c[k].items.length; });
+    const key = k + ':' + l.id;
+    const rec = (S.lessons || {})[key];
+    const lp = (S.lp || {})[key];
+    const lpDone = !!(lp && lp.total && lp.best >= lp.total);
+    const unitsDone = us.length > 0 && us.every((u) => !!uState(u.id)[k]);
     const progs = us.map((u) => lfProg(k, u.n));
-    const done = us.length > 0 && us.every((u) => !!uState(u.id)[k]);
-    const prog = progs.length ? Math.round(progs.reduce((a, b) => a + b, 0) / progs.length) : 0;
+    const avg = progs.length ? Math.round(progs.reduce((a, b) => a + b, 0) / progs.length) : 0;
+    const done = !!(rec && rec.done) || lpDone || unitsDone;
+    const prog = done ? 100 : Math.max(avg, lp && lp.total ? Math.round((lp.best / lp.total) * 100) : 0);
     return { id: l.id, title: l.title, tag: cnt(count, 'تمرين'), what: l.tag, sub: 'مستوى ' + fmt(l.lvl), lvl: l.lvl, done: done, prog: prog };
   });
 }
@@ -9414,11 +9422,20 @@ function lfStart(k, id) {
 function lfSaveDone() {
   const u = LF.u;
   if (u) { const st = uState(u.id); st[LF.k] = true; }
+  /* درس المهارة ممكن يكون لامم أكتر من وحدة — بنعلّم كل وحداته خلصت */
+  const pl = (typeof planLesson === 'function') ? planLesson(LF.k, LF.id) : null;
+  if (pl && pl.units && pl.units.length) pl.units.forEach((n) => { const uu = UNITS_N[n]; if (uu) { const st2 = uState(uu.id); st2[LF.k] = true; } });
   if (LF.k === 'grammar' && typeof gStat === 'function') { const g = gStat(LF.id); if (!g.done) g.done = 1; }
   const total = LF.steps.filter((s) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(s.t) > -1).length;
   const pct = total ? Math.round((LF.ok / total) * 100) : 0;
   if (!S.sk) S.sk = {};
   const s = skStat(LF.k); s.n += 0; s.best = Math.max(s.best || 0, pct); s.done = (s.done || 0) + 1;
+  /* سجل الدرس نفسه: عشان يظهر في صفحة التقدم ويتزامن مع السحابة */
+  if (!S.lessons) S.lessons = {};
+  S.lessons[LF.k + ':' + LF.id] = { done: 1, score: Math.max(0, Math.min(100, pct)), at: Date.now() };
+  if (!S.lp) S.lp = {};
+  const stepsN = Math.max(1, LF.steps.length - 1);
+  S.lp[lfKey(LF.k, LF.id)] = { best: stepsN, total: stepsN, at: Date.now() };
   save();
   return { total: total, pct: pct };
 }
@@ -10906,7 +10923,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.131';
+const APP_VER = '5.132';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11686,19 +11703,52 @@ var CloudSync = {
     return out;
   },
 
+  /* سجل الدروس اللي خلصها (أي مهارة) */
+  lessonSnapshot() {
+    const L = (typeof S !== 'undefined' && S.lessons) ? S.lessons : {};
+    const out = [];
+    for (const key in L) {
+      const r = L[key] || {};
+      if (!r.done) continue;
+      const sc = Number(r.score);
+      out.push({
+        lesson_id: String(key).slice(0, 64),
+        status: 'completed',
+        score: Number.isFinite(sc) ? Math.max(0, Math.min(100, sc)) : null,
+        completed_at: new Date(Number(r.at) || Date.now()).toISOString()
+      });
+    }
+    return out;
+  },
+
   async push(session) {
     const token = session.access_token;
-    const rows = this.snapshot();
-    if (!rows.length) return { ok: true, pushed: 0 };
     const uid = (session.user && session.user.id) || null;
     if (!uid) return { ok: false, reason: 'no_user' };
-    const body = rows.map((r) => Object.assign({ user_id: uid }, r));
-    const r = await cloudRest('user_word_progress?on_conflict=user_id,word_id', {
-      method: 'POST',
-      headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify(body)
-    }, token);
-    return { ok: r.ok, status: r.status, pushed: r.ok ? body.length : 0, error: r.ok ? null : r.body };
+    const rows = this.snapshot();
+    let pushed = 0, lessons = 0, ok = true, status = 0, error = null;
+    if (rows.length) {
+      const body = rows.map((r) => Object.assign({ user_id: uid }, r));
+      const r = await cloudRest('user_word_progress?on_conflict=user_id,word_id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(body)
+      }, token);
+      ok = r.ok; status = r.status; error = r.ok ? null : r.body;
+      if (r.ok) pushed = body.length;
+    }
+    const lrows = this.lessonSnapshot();
+    if (lrows.length) {
+      const body2 = lrows.map((r) => Object.assign({ user_id: uid }, r));
+      const r2 = await cloudRest('lesson_progress?on_conflict=user_id,lesson_id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(body2)
+      }, token);
+      if (r2.ok) lessons = body2.length;
+      else { ok = false; if (!error) error = r2.body; }
+    }
+    return { ok: ok, status: status, pushed: pushed, lessons: lessons, error: error };
   },
 
   /* دمج: السيرفر أحدث → ياخد، المحلي أحدث → يفضل */
@@ -11744,8 +11794,32 @@ var CloudSync = {
     if (!r.ok) return { ok: false, status: r.status, error: r.body };
     const rows = Array.isArray(r.body) ? r.body : [];
     const applied = this.merge(rows);
+    const lessons = await this.pullLessons(token);
     this.lastSync = Date.now();
-    return { ok: true, rows: rows.length, applied: applied };
+    return { ok: true, rows: rows.length, applied: applied, lessons: lessons };
+  },
+
+  /* دروس خلصت على جهاز تاني — بترجع للسجل المحلي */
+  async pullLessons(token) {
+    try {
+      const r = await cloudRest('lesson_progress?select=lesson_id,status,score,completed_at', { method: 'GET' }, token);
+      if (!r.ok || !Array.isArray(r.body)) return 0;
+      if (typeof S === 'undefined') return 0;
+      if (!S.lessons) S.lessons = {};
+      let n = 0;
+      r.body.forEach((row) => {
+        if (row.status !== 'completed') return;
+        const key = String(row.lesson_id || '');
+        if (!key) return;
+        const local = S.lessons[key];
+        if (!local || !local.done) {
+          S.lessons[key] = { done: 1, score: row.score == null ? null : Number(row.score), at: Date.parse(row.completed_at || 0) || Date.now() };
+          n++;
+        }
+      });
+      if (n && typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
+      return n;
+    } catch (e) { return 0; }
   },
 
   async flush() {
