@@ -11067,7 +11067,7 @@ function talkBadEn(t) {
 }
 function talkCleanTranslit(t) {
   const keep = talkSentences(String(t || '')).filter((x) => !talkBadEn(x));
-  return keep.join(' ').trim();
+  return keep.join(' ').replace(/^[\s\-–—،,.]+/, '').trim();
 }
 function talkSplit(raw) {
   const clean = String(raw || '').replace(/```/g, '').replace(/\*\*/g, '').trim();
@@ -12716,7 +12716,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.177';
+const APP_VER = '5.178';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
