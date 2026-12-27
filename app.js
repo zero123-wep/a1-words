@@ -194,8 +194,11 @@ const Store = {
         const a = JSON.parse(cur), b = JSON.parse(raw);
         const ca = Object.keys((a && a.words) || {}).length;
         const cb = Object.keys((b && b.words) || {}).length;
-        if (cb > ca) { this.write(raw); return true; }
-      } catch (e) {}
+        /* IDB أكتر كلمات، أو محتوى أطول بواضح (xp/إجابات/جلسات) → IDB هو الصح */
+        if (cb > ca || raw.length > cur.length + 100) { this.write(raw); return true; }
+      } catch (e) {
+        if (raw.length > cur.length + 100) { this.write(raw); return true; }
+      }
       return false;
     }).catch(() => { this._ready = true; return false; });
   }
@@ -9481,7 +9484,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.107';
+const APP_VER = '5.108';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
