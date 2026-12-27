@@ -2449,7 +2449,13 @@ function finishRun() {
       if (pct > prevPct) S.lp[key] = { best: pct, total: 100, at: Date.now() };
       if (pct >= 80) {
         const ws = (S.sk && S.sk.word) || (S.sk.word = { n: 0, ok: 0, best: 0, lvl: 1 });
-        ws.done = Math.max(Number(ws.done || 0), Object.keys(S.lp).filter((k) => k.indexOf('word:') === 0).length);
+        /* عدّ الوحدات مرة واحدة بس — فيه مفتاحين محتملين لنفس الوحدة: word:uN و word:N */
+        const unitsDone = (() => {
+          const set = {};
+          Object.keys(S.lp).forEach((k) => { const m = /^word:u?(\d+)$/.exec(k); if (m) set[m[1]] = 1; });
+          return Object.keys(set).length;
+        })();
+        ws.done = Math.max(Number(ws.done || 0), unitsDone);
       }
       save();
     }
@@ -10241,7 +10247,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.146';
+const APP_VER = '5.147';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
