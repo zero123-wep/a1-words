@@ -1,7 +1,10 @@
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
-const fmt = (n) => (n || 0).toLocaleString('ar-EG');
+/* قاعدة الأرقام: الجُمل العربية بأرقام عربي-هندي، لكن الصفر يتكتب لاتيني '0'
+   لأن «٠» في خط Cairo بيترسم نقطة صغيرة وتقرأ كعطل مش كرقم (قرار المستخدم ٢٨/١٢).
+   متغيّرهاش لـ«٠» من غير موافقته. */
+const fmt = (n) => { const v = Number(n) || 0; return v === 0 ? '0' : v.toLocaleString('ar-EG'); };
 /* أي رقم لاتيني جاي من الداتا (زي «جزء 2/3») بيتحوّل عربي قبل ما يترسم */
 
 /* ================= لوحة تغذية راجعة موحّدة ================= */
@@ -806,8 +809,8 @@ function screenHome() {
       </div>
       <div class="row" style="gap:12px;margin-top:6px;align-items:center">
         <div class="grow">
-          <div style="font-size:20px;font-weight:700;line-height:1.36">${todayN ? 'خلصت <span class="en">' + mdn(todayN) + '</span> كلمة' : 'لسه ما بدأتش'}<br>${todayN ? 'هدفك <span class="en">' + mdn(S.goal) + '</span> كلمة' : 'هدفك <span class="en">' + mdn(S.goal) + '</span> كلمة النهاردة'}</div>
-          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? (todayN >= S.goal ? 'عدّيت هدفك (' + mdn(S.goal) + ') بـ<span class="en">' + mdn(todayN - S.goal) + '</span> كلمة زيادة' : 'فاضل <span class="en">' + mdn(Math.max(0, S.goal - todayN)) + '</span> كلمة على الهدف') : 'خطوة واحدة صغيرة وتبدأ'}</div>
+          <div style="font-size:20px;font-weight:700;line-height:1.36">${todayN ? 'خلصت ' + fmt(todayN) + ' كلمة' : 'لسه ما بدأتش'}<br>${todayN ? 'هدفك ' + fmt(S.goal) + ' كلمة' : 'هدفك ' + fmt(S.goal) + ' كلمة النهاردة'}</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? (todayN >= S.goal ? 'عدّيت هدفك (' + fmt(S.goal) + ') بـ' + fmt(todayN - S.goal) + ' كلمة زيادة' : 'فاضل ' + fmt(Math.max(0, S.goal - todayN)) + ' كلمة على الهدف') : 'خطوة واحدة صغيرة وتبدأ'}</div>
         </div>
         <div style="position:relative;width:72px;height:72px">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
@@ -832,8 +835,8 @@ function screenHome() {
     </div>
 
     <div class="sect" style="margin:16px 0 8px"><span class="st">المهارات</span><button class="sl" style="border:0;background:none;font-family:inherit;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--primary);min-height:44px;padding:0 8px;display:inline-flex;align-items:center;gap:4px" data-go="skills">كل المهارات ${ico('chev', 13)}</button></div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap">
-      ${Object.keys(SKMETA).map((k) => `<button class="chip" style="height:32px;font-size:12px;font-family:inherit;cursor:pointer" data-skgo="${k}"><span class="dot" style="background:${mdSkillColor(k)}"></span>${SKMETA[k].name}</button>`).join('')}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${Object.keys(SKMETA).map((k) => `<button class="chip" style="font-size:12.5px;font-family:inherit;cursor:pointer" data-skgo="${k}"><span class="dot" style="background:${mdSkillColor(k)}"></span>${SKMETA[k].name}</button>`).join('')}
     </div>
 
     ${dq ? `<div class="card" style="margin-top:12px;padding:13px 14px;border-color:#F0D6A8;background:var(--accent-soft)">
@@ -8853,7 +8856,7 @@ function screenProgress() {
   return `<div class="screen"><div class="md">
     <div class="head">
       <div><div class="h1">تقدمك</div><div class="sub">آخر ٢٨ يوم · من سجلك على الجهاز</div></div>
-      <span class="chip violet">${ico('trophy', 14)} مستوى <span class="en">${mdn(lv)}</span></span>
+      <span class="chip violet">${ico('trophy', 14)} مستوى <span class="en">${fmt(lv)}</span></span>
     </div>
 
     <div class="grid2">
@@ -8861,7 +8864,7 @@ function screenProgress() {
         <div class="row" style="justify-content:space-between;align-items:flex-start">
           <div class="lead" style="width:30px;height:30px;border-radius:10px;background:${bg};color:${col}">${ico(ic, 16)}</div>
         </div>
-        <div class="v" style="margin-top:6px"><span class="en">${mdn(v)}</span></div>
+        <div class="v" style="margin-top:6px"><span class="en">${fmt(v)}</span></div>
         <div class="k">${k}</div>
       </div>`).join('')}
     </div>
@@ -8879,7 +8882,7 @@ function screenProgress() {
     <div class="card" style="margin-top:10px;padding:12px 14px">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
         <span class="h3" style="font-size:15px">توزيع الحفظ</span>
-        <span class="sub mono"><span class="en">${mdn(w.total)}</span> كلمة</span>
+        <span class="sub mono"><span class="en">${fmt(w.total)}</span> كلمة</span>
       </div>
       <div style="display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px">
         <div style="width:${Math.round((mastered / w.total) * 100)}%;background:var(--success)"></div>
@@ -8887,9 +8890,9 @@ function screenProgress() {
         <div style="width:${Math.round((rest / w.total) * 100)}%;background:var(--sunken)"></div>
       </div>
       <div class="row" style="justify-content:space-between;margin-top:10px">
-        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:999px;background:var(--success)"></span><span class="sub" style="font-size:12px">متقنة <span class="en">${mdn(mastered)}</span></span></div>
-        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:999px;background:var(--accent)"></span><span class="sub" style="font-size:12px">بتراجع <span class="en">${mdn(started - mastered)}</span></span></div>
-        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:999px;background:var(--sunken)"></span><span class="sub" style="font-size:12px">لسه <span class="en">${mdn(rest)}</span></span></div>
+        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:999px;background:var(--success)"></span><span class="sub" style="font-size:12px">متقنة <span class="en">${fmt(mastered)}</span></span></div>
+        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:999px;background:var(--accent)"></span><span class="sub" style="font-size:12px">بتراجع <span class="en">${fmt(started - mastered)}</span></span></div>
+        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:999px;background:var(--sunken)"></span><span class="sub" style="font-size:12px">لسه <span class="en">${fmt(rest)}</span></span></div>
       </div>
     </div>
 
@@ -8902,7 +8905,7 @@ function screenProgress() {
         { t: '٥ دروس', ok: lessonsN >= 5, ic: 'bolt', col: 'var(--info)', bg: 'var(--info-soft)' },
       ];
       const got = badges.filter((b) => b.ok).length;
-      return `<div class="sect"><span class="st">الإنجازات</span><span class="sl"><span class="en">${mdn(got)} / ${mdn(badges.length)}</span></span></div>
+      return `<div class="sect"><span class="st">الإنجازات</span><span class="sl"><span class="en">${fmt(got)} / ${fmt(badges.length)}</span></span></div>
       <div class="row" style="gap:8px">
         ${badges.map((b) => `<div class="card" style="flex:1;padding:9px 6px;text-align:center;border-radius:15px;${b.ok ? '' : 'opacity:.5'}">
           <div style="width:30px;height:30px;margin:0 auto;border-radius:10px;background:${b.ok ? b.bg : 'var(--sunken)'};color:${b.ok ? b.col : 'var(--ink4)'};display:flex;align-items:center;justify-content:center">${ico(b.ok ? b.ic : 'lock', 17)}</div>
@@ -8915,7 +8918,7 @@ function screenProgress() {
       ${rows.map((r) => `<button class="rowitem" data-skgo="${r.k}" style="border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
         <span class="lead" style="width:34px;height:34px;border-radius:11px;background:${mdSkillBg(r.k)};color:${mdSkillColor(r.k)}">${ico(r.meta.ic, 17)}</span>
         <span class="grow">
-          <span class="row" style="justify-content:space-between"><b style="font-size:14px">${r.meta.name}</b><span class="sub mono" style="font-size:11.5px"><span class="en">${mdn(r.pct)}%</span></span></span>
+          <span class="row" style="justify-content:space-between"><b style="font-size:14px">${r.meta.name}</b><span class="sub mono" style="font-size:11.5px"><span class="en">${fmt(r.pct)}%</span></span></span>
           <span class="bar sm" style="margin-top:6px;display:block"><i style="width:${r.pct}%;background:${mdSkillColor(r.k)}"></i></span>
           ${r.k === 'word' && r.extra ? `<span class="sub" style="display:block;margin-top:6px;font-size:11px;line-height:1.6;text-align:right">${r.extra}</span>` : ''}
         </span>
@@ -8925,8 +8928,8 @@ function screenProgress() {
 
     <div class="card" style="padding:13px 14px;margin-top:10px">
       <b style="font-size:14px">قراءة سريعة</b>
-      ${strong ? `<p class="sub" style="margin-top:6px;font-size:12.5px">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class="en">${mdn(strong.acc)}%</span> في <span class="en">${mdn(strong.drills)}</span> تدريب.</p>` : `<p class="sub" style="margin-top:6px;font-size:12.5px">لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
-      ${weak ? `<p class="sub" style="margin-top:4px;font-size:12.5px">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class="en">${mdn(weak.acc)}%</span>.</p>` : ''}
+      ${strong ? `<p class="sub" style="margin-top:6px;font-size:12.5px">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class="en">${fmt(strong.acc)}%</span> في <span class="en">${fmt(strong.drills)}</span> تدريب.</p>` : `<p class="sub" style="margin-top:6px;font-size:12.5px">لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
+      ${weak ? `<p class="sub" style="margin-top:4px;font-size:12.5px">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class="en">${fmt(weak.acc)}%</span>.</p>` : ''}
     </div>
   </div></div>`;
 }
@@ -11921,7 +11924,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.234';
+const APP_VER = '5.236';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
