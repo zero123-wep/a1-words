@@ -749,12 +749,20 @@ function studiedWordIds() {
   UNITS.forEach((u) => { if (u.n <= maxN || unitPassed(u.id)) unitWords(u).forEach((w) => { ok[w.id] = 1; }); });
   return ok;
 }
+/* وزن الكلمة من سجل أخطائه: اللي بيغلط فيها أكتر بترجع الأول */
+function wWeak(w) {
+  const s = (S.words && S.words[w.id]) || {};
+  const bad = (s.bad || 0), ok = (s.ok || 0), lap = (s.lapses || 0);
+  const book = (S.mistakes && S.mistakes[w.id]) ? 1 : 0;
+  return bad * 3 + lap * 2 + book * 2 - ok;
+}
 function dueWords() {
   const t = todayKey(), okIds = studiedWordIds();
-  return WORDS.filter((w) => {
+  const list = WORDS.filter((w) => {
     const s = S.words[w.id];
     return s && s.reps > 0 && s.due <= t && okIds[w.id];
   });
+  return list.sort((a, b) => wWeak(b) - wWeak(a));
 }
 function newWords(limit) {
   const out = [];
@@ -8231,6 +8239,17 @@ function homeNext() {
   const todayN = S.days[todayKey()] || 0;
   if (due >= 5) return { go: 'review', fresh: 1, ic: 'brain', t: 'راجع ' + fmt(Math.min(due, 20)) + ' كلمة', why: 'عندك ' + fmt(due) + ' كلمة مستحقة النهاردة. المراجعة هي اللي بتثبّت اللي اتعلمته، ولو سيبتها بترجع تنسى.' };
   if (mis >= 3) return { go: 'bookrun', ic: 'check', t: 'نضّف دفتر الأخطاء', why: homeJoin(['فيه ' + fmt(mis) + ' كلمة بتغلط فيها', 'كل كلمة تطلع منها بعد ٣ إجابات صح بتتشال من الدفتر']) };
+  /* أضعف مهارة بنسبة صح حقيقية تيجي قبل أي حاجة تانية */
+  let wk = null;
+  try {
+    Object.keys(SKMETA).forEach((k) => {
+      const st = (S.sk && S.sk[k]) || {};
+      if (!st.n || st.n < 5) return;
+      const acc = Math.round(((st.ok || 0) / st.n) * 100);
+      if (acc < 65 && (!wk || acc < wk.acc)) wk = { k: k, acc: acc };
+    });
+  } catch (e) {}
+  if (wk) return { sk: wk.k, ic: 'bolt', t: 'اشتغل على ' + SKMETA[wk.k].name, why: homeJoin(['دقتك في ' + SKMETA[wk.k].name + ' ' + fmt(wk.acc) + '٪ — أقل مهارة عندك', 'درس واحد النهاردة بيرفعها']) };
   const order = ['grammar', 'listen', 'speak', 'read', 'write', 'pron', 'word'];
   let best = null;
   order.forEach((k) => {
@@ -8392,6 +8411,40 @@ function gsTokOk(t, set) {
   if (/^[0-9]+$/.test(w)) return true;
   return false;
 }
+const GS_STOP = ('a an the is are am was were be been and but or so in on at to of for with from by my your his her its their our this that these those i you he she it we they very not can do does did there here what who where when why how which').split(/\s+/);
+function gsContentSet(line) {
+  const out = {};
+  String(line).toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).forEach((w) => { if (w && GS_STOP.indexOf(w) < 0) out[w] = 1; });
+  return out;
+}
+/* تماسك: كل جملة لازم تشترك في كلمة مع اللي قبلها */
+function gsCohesion(lines) {
+  if (lines.length < 2) return 0;
+  let links = 0;
+  for (let i = 1; i < lines.length; i++) {
+    const a = gsContentSet(lines[i - 1]), b = gsContentSet(lines[i]);
+    let shared = false;
+    Object.keys(b).forEach((w) => { if (a[w]) shared = true; });
+    if (shared) links++;
+  }
+  return links / (lines.length - 1);
+}
+/* فحص الاستبدال: حط الإجابة الصح في أول السؤال واقرا الجملة */
+function gsSubCheck(q) {
+  const qt = String(q.q || '').trim();
+  const ans = String(q.opts[q.a] || '').trim();
+  if (!/^(who|what|where|when|why|how|which|is|are|am|do|does|did|can|will)\b/i.test(qt)) return { ok: false, why: 'q-form' };
+  if (/^(he|she|it|they|we|i|you|him|her|them)$/i.test(ans)) return { ok: false, why: 'pronoun-answer' };
+  if (!ans || ans.length > 24) return { ok: false, why: 'answer-len' };
+  let rest = qt.replace(/\?+$/, '').replace(/^(who|what|where|when|why|how|which)\s+/i, '');
+  const sub = (ans + ' ' + rest).replace(/\s+/g, ' ').trim();
+  const sent = sub.charAt(0).toUpperCase() + sub.slice(1) + '.';
+  const r = aiRulesFix(sent);
+  if (!r.ok) return { ok: false, why: 'sub-grammar:' + (r.items || []).join(',') + ':' + sent };
+  if (!/[A-Za-z]{3,}/.test(rest)) return { ok: false, why: 'q-empty' };
+  return { ok: true, sub: sent };
+}
+
 /* بوابة التحقق: بترجع {ok, why} */
 function gsCheck(story) {
   if (!story || typeof story !== 'object') return { ok: false, why: 'no-json' };
@@ -8408,11 +8461,16 @@ function gsCheck(story) {
     const r = aiRulesFix(s);
     if (!r.ok) return { ok: false, why: 'grammar:' + (r.items || []).join(',') + ':' + i };
   }
+  if (lines.some((l) => /^(hello|hi|hey|goodbye|bye|thank you|thanks|happy birthday)\b/i.test(String(l).trim()))) return { ok: false, why: 'greeting-line' };
+  const coh = gsCohesion(lines);
+  if (coh < 0.6) return { ok: false, why: 'cohesion:' + Math.round(coh * 100) + '%' };
   const qs = Array.isArray(story.questions) ? story.questions : [];
   for (const q of qs) {
     if (!q || !q.q || !Array.isArray(q.opts) || q.opts.length < 3) return { ok: false, why: 'q-shape' };
     if (typeof q.a !== 'number' || q.a < 0 || q.a >= q.opts.length) return { ok: false, why: 'q-answer' };
     if (!/^[A-Za-z0-9 ,.!?'"\-]+$/.test(String(q.q))) return { ok: false, why: 'q-chars' };
+    const sub = gsSubCheck(q);
+    if (!sub.ok) return { ok: false, why: 'sub:' + sub.why };
   }
   return { ok: true, why: 'ok' };
 }
@@ -8446,7 +8504,9 @@ function gsPrompt(bad) {
   const words = gsVocabList(40).join(', ');
   return 'Write a very short A1 English story for an Egyptian beginner.\nUse ONLY these words (plus: a, an, the, is, are, am, and, in, on, at, to, my, he, she, it, they, we, you, I, very, not, can): ' + words +
     (bad && bad.length ? '\nDo NOT use these words at all: ' + bad.join(', ') + '.' : '') +
-    '\nRules: 5 sentences, each 4 to 8 words, present simple only, capital letter and full stop in every sentence. Then 2 easy questions about the story, each with 3 short options and one correct index.' +
+    '\nIt must be ONE small story about ONE person: who he is, where he is, what happens, and what changes at the end. The sentences must connect to each other (same person, same place, time order).' +
+    '\nRules: 5 sentences, each 4 to 8 words, present simple only, capital letter and full stop in every sentence. No greetings, no "thank you", no "happy birthday", no "goodbye".' +
+    '\nThen 2 questions about the story. Each question must read as a real question and its correct answer must make a full correct sentence when you put it at the start of the question. Never use he/she/it/they/we/I as an answer.' +
     '\nReply ONLY with JSON: {"title":"3 words","lines":["sentence","sentence","sentence","sentence","sentence"],"questions":[{"q":"...","opts":["a","b","c"],"a":0}]}';
 }
 function gsStart(force) {
@@ -8465,7 +8525,7 @@ function gsTry(n, bad) {
       if (chk.ok) {
         const st = { title: String(j.title || '').slice(0, 60), lines: j.lines.map((l) => String(l).trim()), questions: (j.questions || []).slice(0, 2) };
         gsSave(st);
-        GST = { story: st, state: 'ok' };
+        GST = { story: st, state: 'ok', thin: gsVocabList(40).length < 20 };
         render();
         return;
       }
@@ -8497,6 +8557,7 @@ function screenGenStory() {
       <b style="font-size:15px">${bdi(st.title || 'قصة')}</b>
       <p class="storytx" dir="ltr" style="margin-top:10px">${st.lines.map((l) => tapText(l, [])).join(' ')}</p>
       ${GST.fallback ? `<p class="kbd" style="margin-top:8px">قصة من المكتبة (النسخة المولّدة مش متاحة دلوقتي).</p>` : ''}
+      ${GST.thin ? `<p class="kbd" style="margin-top:8px">القصة دي مبنية على كلمات أول ٣ وحدات — كل ما تخلص وحدات أكتر، القصص تبقى أغنى.</p>` : ''}
       ${GST.cached ? `<p class="kbd" style="margin-top:8px">محفوظة على جهازك — بتفتح أوفلاين.</p>` : ''}
     </div>
     ${(st.questions || []).map((q, qi) => `<div class="card" style="padding:14px;margin-top:10px">
@@ -8933,7 +8994,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.69';
+const APP_VER = '5.71';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
