@@ -10158,9 +10158,12 @@ function talkGenOk(o) {
   return op.length >= 1 && co.length >= 4;
 }
 let TALK_GEN_BUSY = false;
-function talkGenOne(idx) {
+function talkGenOne(idx, done) {
   if (TALK_GEN_BUSY || idx < 0) return;
-  if (typeof aiOnline !== 'function' || !aiOnline()) return;
+  if (typeof aiOnline !== 'function' || !aiOnline()) { toast('المدرّب محتاج نت'); return; }
+  const day = talkDay();
+  if (day.count >= 10) { toast('وصلت حد ١٠ مواضيع النهاردة'); return; }
+  day.count++; save();
   TALK_GEN_BUSY = true;
   const name = TALK_SEEDS[idx];
   const sys = 'Make ONE A1 English speaking situation for an Egyptian beginner. Topic: «' + name + '».'
@@ -10182,13 +10185,62 @@ function talkGenOne(idx) {
       at: Date.now()
     };
     S.talkGen[t.id] = t; save();
-    if (route && route.name === 'talk') render();
+    if (typeof done === 'function') done();
+    else if (route && route.name === 'talk') render();
   }).catch(() => {}).then(() => { TALK_GEN_BUSY = false; });
 }
 function tsbTopic(id) {
   for (let i = 0; i < TSB.length; i++) if (TSB[i].id === id) return TSB[i];
   const g = (S && S.talkGen) ? S.talkGen[id] : null;
   return g || null;
+}
+/* قايمة مواضيع النهاردة: بتتختار مرة واحدة وتتخزن — مفيش reshuffle ولا نداء موديل عند الفتح */
+function talkDay() {
+  const d = todayKey();
+  if (!S.talkDay || S.talkDay.date !== d) {
+    const n = talkUnlocked();
+    const pool = [];
+    for (let i = 0; i < n; i++) if (!talkUsedRecent('s' + i, 3)) pool.push('s' + i);
+    S.talkDay = { date: d, ids: pool.slice(0, 3), count: 0 };
+    save();
+  }
+  if (typeof S.talkDay.count !== 'number') S.talkDay.count = 0;
+  return S.talkDay;
+}
+function talkDayCards() {
+  const day = talkDay();
+  return day.ids.map((id) => {
+    const g = (S.talkGen || {})[id];
+    const seed = TALK_SEEDS[+String(id).replace('s', '')] || '';
+    return g ? { id: id, ar: g.ar, kind: g.kind, ready: true, total: 1 + g.core.length }
+      : { id: id, ar: seed, kind: 'لسه متجهزش', ready: false, total: 0 };
+  });
+}
+/* النداء الوحيد المسموح: المستخدم فتح موضوع مالوش نسخة مخزّنة */
+function talkOpen(id) {
+  if (!S.talkGen) S.talkGen = {};
+  if (S.talkGen[id]) { tsayStart(id); return; }
+  const day = talkDay();
+  if (day.count >= 10) { toast('وصلت حد ١٠ مواضيع النهاردة — كمّل باللي موجود'); return; }
+  toast('بنجهز الموقف…');
+  talkGenOne(+String(id).replace('s', ''), () => { if (S.talkGen[id]) tsayStart(id); });
+}
+function talkNewTopic() {
+  const day = talkDay();
+  if (day.count >= 10) { toast('وصلت حد ١٠ مواضيع النهاردة'); return; }
+  const n = talkUnlocked();
+  for (let i = 0; i < n; i++) {
+    const id = 's' + i;
+    if (day.ids.indexOf(id) > -1 || (S.talkGen || {})[id] || talkUsedRecent(id, 3)) continue;
+    talkGenOne(i, () => {
+      if (!S.talkGen[id]) return;
+      const d = talkDay();
+      if (d.ids.indexOf(id) < 0) { d.ids.push(id); save(); }
+      render();
+    });
+    return;
+  }
+  toast('مفيش مواضيع جديدة متاحة دلوقتي');
 }
 function talkList() {
   const gen = talkGenAll();
@@ -10280,6 +10332,7 @@ function tsayGrade(said) {
     S0.res = { ok: v.ok, kind: v.kind, pct: v.pct, heard: txt, say: v.say || '', why: v.why || '', wrong: v.wrong || '', hint: v.hint || '', notes: v.notes || [], src: v.src || 'ai' };
     S0.modal = true;
     S0.tries = (S0.tries || 0) + 1;
+    if (!S0.res.sayAr && item && item.sayAr) S0.res.sayAr = item.sayAr;   /* مخزّنة مع الجملة */
     if (v.ok) { try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
     render();
     tsayTr(S0.res);
@@ -10369,7 +10422,10 @@ function tsayTr(res) {
     const h = String(o.heard || '').trim().slice(0, 140);
     const y = String(o.say || '').trim().slice(0, 140);
     if (heard && okAr(h, heard)) res.heardAr = h;
-    if (say && okAr(y, say)) res.sayAr = y;
+    if (say && okAr(y, say)) {
+      res.sayAr = y;
+      try { if (TSAY && TSAY.list && TSAY.list[TSAY.i]) TSAY.list[TSAY.i].sayAr = y; } catch (e) {}
+    }
     /* نفس الترجمة للسطرين مع إن الإنجليزي مختلف = ترجمة غلط، بنسيبها فاضية */
     if (res.heardAr && res.sayAr && res.heardAr === res.sayAr && heard !== say) { res.heardAr = ''; res.sayAr = ''; }
     if (TSAY && TSAY.res === res) render();
@@ -10612,10 +10668,9 @@ function callEnd(quiet) {
 function screenTalk() {
   if (!TALK) {
     const ts = talkTopics();
-    /* مواقف متولّدة بالـAI؛ لو مفيش ولا واحد (نت واقف أو الموديل راح) بنرجع للبنك الثابت */
-    const gen = talkList();
-    const list = gen.length ? gen : TSB;
-    if (aiOnline()) { try { const need = talkNextSeed(); if (need >= 0) setTimeout(() => talkGenOne(need), 400); } catch (e) {} }
+    /* مواقف النهاردة من المخزن. مفيش أي نداء موديل هنا — التوليد بس لما المستخدم يفتح موضوع متجهزش */
+    const cards = talkDayCards();
+    const list = cards.length ? cards : TSB.map((x) => ({ id: x.id, ar: x.ar, kind: x.kind, ready: true, total: 1 + x.core.length }));
     return `<div class="screen">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:6px">
         <div><p class="h1" style="font-size:24px;margin:0">محادثة</p><p class="sub" style="margin-top:4px">اتكلم إنجليزي من أول يوم، مواضيع قصيرة على مستواك.</p></div>
@@ -10623,13 +10678,14 @@ function screenTalk() {
       </div>
       <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواقف كلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${cnt(list.length, 'topic')}</span></div>
       ${list.map((x) => {
-        const pr = tsbProg(x.id);
+        const pr = x.ready ? tsbProg(x.id) : { total: 0, pct: 0 };
         return `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
           <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
-          <div style="font-size:11.5px;color:var(--muted);font-weight:600">${fmt(pr.total)} جُمل · ${bdi(x.kind)}</div>
-          <div style="height:4px;border-radius:999px;background:var(--track);overflow:hidden"><i style="display:block;height:100%;width:${pr.pct}%;background:var(--violet);border-radius:999px"></i></div>
+          <div style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تجهّزه'}</div>
+          ${x.ready ? `<div style="height:4px;border-radius:999px;background:var(--track);overflow:hidden"><i style="display:block;height:100%;width:${pr.pct}%;background:var(--violet);border-radius:999px"></i></div>` : ''}
         </button>`;
       }).join('')}
+      <button class="btn ghost full" style="margin-top:2px;padding:12px" data-talknew>${ico('plus', 14)} موضوع جديد</button>
       <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواضيع من دروسك</b><span class="kbd" style="font-size:11.5px;font-weight:600">${fmt(ts.length)}</span></div>
       ${ts.map((x) => `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-talkstart="${x.id}">
         <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
@@ -11623,7 +11679,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.191';
+const APP_VER = '5.192';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11842,7 +11898,8 @@ function bind() {
   const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { if (!TALK) return; if (TALK.end) { TALK = null; go('talk'); return; } if (TALK.call) callEnd(true); talkReview(); });
   const tDone = app.querySelector('[data-talkdone]'); if (tDone) tDone.addEventListener('click', () => { TALK = null; go('talk'); });
   app.querySelectorAll('[data-talkwhy]').forEach((b) => b.addEventListener('click', () => talkWhy(+b.dataset.talkwhy)));
-  app.querySelectorAll('[data-tsaystart]').forEach((b) => b.addEventListener('click', () => tsayStart(b.dataset.tsaystart)));
+  app.querySelectorAll('[data-tsaystart]').forEach((b) => b.addEventListener('click', () => talkOpen(b.dataset.tsaystart)));
+  const tNew = app.querySelector('[data-talknew]'); if (tNew) tNew.addEventListener('click', () => talkNewTopic());
   const tsayM = app.querySelector('[data-tsaymic]'); if (tsayM) tsayM.addEventListener('click', () => tsayListen());
   const tsayH = app.querySelector('[data-tsayhint]'); if (tsayH) tsayH.addEventListener('click', () => { if (TSAY) { TSAY.hint = true; render(); } });
   const tsayN = app.querySelector('[data-tsaynext]'); if (tsayN) tsayN.addEventListener('click', () => tsayNext());
