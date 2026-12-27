@@ -1096,6 +1096,7 @@ function screenHome() {
       </div>
     </div>
 
+    ${typeof homeTalkCard === 'function' ? homeTalkCard() : ''}
     ${typeof homeAskCard === 'function' ? homeAskCard() : ''}
 
     ${(() => {
@@ -8341,6 +8342,31 @@ function homeReadCard() {
   </div>`;
 }
 
+/* محادثة حرّة من الرئيسية بضغطة واحدة */
+function homeTalkStart(text) {
+  TALK = { t: { ar: 'محادثة حرة', words: 'everyday English' }, msgs: [], busy: false, end: null, typed: '', err: null };
+  go('talk');
+  const t = String(text || '').trim();
+  if (t) {
+    setTimeout(() => {
+      const el = document.getElementById('talkIn');
+      if (el) { el.value = t; el.dispatchEvent(new Event('input')); }
+      talkSend();
+    }, 80);
+  }
+}
+function homeTalkCard() {
+  const sr = (typeof aiSR === 'function') ? aiSR() : null;
+  return `<div class="card" style="padding:14px;margin-top:12px;border-color:rgba(45,225,168,.35);background:linear-gradient(160deg,rgba(45,225,168,.10),rgba(139,124,255,.05))">
+    <div class="between"><b style="font-size:13px">اتكلم مع المدرّب</b><span class="kbd">محادثة حرّة</span></div>
+    <p class="sub" style="margin-top:5px">اكتب أو اتكلم إنجليزي بسيط، والمدرّب يرد عليك. التصحيح في الآخر.</p>
+    <div class="talkbar" style="margin-top:9px">
+      ${sr ? `<button class="btn ghost" style="padding:14px 16px" data-hometalkmic="1" aria-label="اتكلم">${ico('vol', 16)}</button>` : ''}
+      <input id="homeTalkIn" class="dictin en" dir="ltr" placeholder="Say something in English…">
+      <button class="btn primary" data-hometalk="1" style="padding:14px 18px">${ico('chev', 16)}</button>
+    </div>
+  </div>`;
+}
 function homeAskCard() {
   const a = HA;
   return `<div class="card" style="padding:14px;margin-top:12px">
@@ -8718,6 +8744,12 @@ function bind() {
     render();
   }));
   app.querySelectorAll('[data-talkstart]').forEach((b) => b.addEventListener('click', () => { const t = talkTopics().filter((x) => x.id === b.dataset.talkstart)[0]; if (t) talkStart(t); }));
+  const hT = app.querySelector('[data-hometalk]');
+  if (hT) hT.addEventListener('click', () => { const el = document.getElementById('homeTalkIn'); homeTalkStart(el ? el.value : ''); });
+  const hTIn = app.querySelector('#homeTalkIn');
+  if (hTIn) hTIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); homeTalkStart(hTIn.value); } });
+  const hTMic = app.querySelector('[data-hometalkmic]');
+  if (hTMic) hTMic.addEventListener('click', () => aiSpeakInto('homeTalkIn'));
   const hAsk = app.querySelector('[data-homeask]');
   if (hAsk) hAsk.addEventListener('click', () => { const el = document.getElementById('homeAskIn'); if (el) homeAsk(el.value); });
   const hIn = app.querySelector('#homeAskIn');
@@ -9005,7 +9037,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.72';
+const APP_VER = '5.73';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
