@@ -922,11 +922,49 @@ function startSession(deck) {
   go('session');
   setTimeout(() => speak(sess.q[0].say || sess.q[0].en), 320);
 }
+
+/* ===== مكان واحد لتوليد المشتتات =====
+   القاعدة: استبعد نفس الكلمة، ونفس المعنى بالحرف، وأي معنى بيشارك كلمات دالة مع معنى الإجابة
+   (زي «مساء الخير» و«مساء الخير بعد الظهر»). كل مسارات الاختيار بتستخدم الدالة دي. */
+function arKeyWords(x) {
+  return String(x == null ? '' : x).toLowerCase()
+    .replace(/[()[\]{}\u060C,.:;!?«»"'\/\-–—]/g, ' ')
+    .split(/\s+/).filter((t) => t && t.length > 1);
+}
+function sameMeaning(a, b) {
+  const A = String(a == null ? '' : a).trim(), B = String(b == null ? '' : b).trim();
+  if (!A || !B) return false;
+  if (A === B) return true;
+  const ka = arKeyWords(A), kb = arKeyWords(B);
+  if (!ka.length || !kb.length) return false;
+  const small = ka.length <= kb.length ? ka : kb;
+  const big = ka.length <= kb.length ? kb : ka;
+  return small.every((t) => big.indexOf(t) >= 0);
+}
+function pickDistractors(w, n, pool) {
+  const take = (base) => {
+    const out = [];
+    const cand = shuffleIn(base.filter((x) => x && x.id !== w.id && x.en !== w.en && !sameMeaning(x.ar, w.ar)));
+    for (const x of cand) {
+      if (out.length >= n) break;
+      /* مفيش تكرار معنا بين المشتتات نفسها (كلمتين معناها واحد = خيارين متطابقين) */
+      if (out.some((o) => sameMeaning(o.ar, x.ar))) continue;
+      out.push(x);
+    }
+    return out;
+  };
+  const local = take((pool && pool.length) ? pool : WORDS);
+  if (local.length >= n) return local;
+  const wide = take(WORDS);
+  const seen = local.map((x) => x.id);
+  return local.concat(wide.filter((x) => seen.indexOf(x.id) < 0)).slice(0, n);
+}
 /* تحقّق سريع: «فاكرها» لوحدها مش كفاية — بنسأل سؤال معنى حقيقي والنتيجة هي اللي بتحسب استدعاء */
 function makeVerify(w) {
-  const pool = WORDS.filter((x) => x.id !== w.id && x.t === w.t).slice(0, 2);
-  const extra = pool.length < 2 ? WORDS.filter((x) => x.id !== w.id).slice(0, 2 - pool.length) : [];
-  const opts = shuffleIn([w.ar].concat((pool.concat(extra)).map((x) => x.ar)));
+  /* مشتتات عشوائية من نفس الموضوع — مش أول كلمتين فيه */
+  const pool = WORDS.filter((x) => x.t === w.t);
+  const distract = pickDistractors(w, 2, pool);
+  const opts = shuffleIn([w.ar].concat(distract.map((x) => x.ar)));
   return { w: w, opts: opts, a: opts.indexOf(w.ar), picked: null };
 }
 function advanceSession(w, g, e) {
@@ -1264,9 +1302,7 @@ function quizDeck(topic) {
   return shuffle([...keep, ...rest.slice(0, Math.max(0, QUIZ_ALL_CAP - keep.length))]);
 }
 function pickOthers(w, pool) {
-  const same = pool.filter((x) => x.id !== w.id);
-  const src = same.length >= 3 ? same : WORDS.filter((x) => x.id !== w.id);
-  return shuffle([...src]).slice(0, 3);
+  return pickDistractors(w, 3, pool);
 }
 function startQuiz(topic) {
   const pool = quizPool(topic);
@@ -2200,8 +2236,7 @@ function buildDaily() {
 /* ---------- اختبار الوحدة ---------- */
 function shuffleIn(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
 function vocabItem(w, pool, dir) {
-  const others = pool.filter((x) => x.id !== w.id && x.ar !== w.ar);
-  const distract = shuffleIn(others).slice(0, 3);
+  const distract = pickDistractors(w, 3, pool);
   if (distract.length < 3) return null;
   const list = shuffleIn([w, ...distract]);
   return {
@@ -11858,7 +11893,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.211';
+const APP_VER = '5.213';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12390,7 +12425,7 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
       RUN.picked = i;
       skHit(it.sec, ok);
       if (it.w) grade(it.w.id, ok ? 2 : 0, false, 'produce');
-      if (ok) { RUN.ok++; sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id, it.q || it.before ? ((it.before || '') + ' ___ ' + (it.after || '')).trim() || it.q : (it.q || '')); }
+      if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id, it.q || it.before ? ((it.before || '') + ' ___ ' + (it.after || '')).trim() || it.q : (it.q || '')); }
       const run = b.closest('.run');
       run.querySelectorAll('[data-ans]').forEach((o, k) => { o.disabled = true; if (k === it.a) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
       run.insertAdjacentHTML('beforeend', feedbackHtml(it));
