@@ -11480,7 +11480,7 @@ function talkGenOne(idx, done) {
   if (typeof aiOnline !== 'function' || !aiOnline()) { toast('المدرّب محتاج نت'); return; }
   const day = talkDay();
   if (day.count >= 6) { toast('وصلت حد ٦ مواضيع النهاردة'); return; }
-  day.count++; save();
+  /* العدّاد بيزيد بعد نجاح التوليد بس — محاولة فاشلة مش بتاكل من حد اليوم */
   TALK_GEN_BUSY = true;
   const name = TALK_SEEDS[idx];
   const sys = 'Make ONE A1 English speaking situation for an Egyptian beginner. Topic: «' + name + '».'
@@ -11501,7 +11501,8 @@ function talkGenOne(idx, done) {
       core: o.core.filter((x) => x && x.say).slice(0, 6).map((x) => ({ ar: String(x.ar || '').slice(0, 140), say: String(x.say).slice(0, 120), hint: String(x.hint || '').slice(0, 120) })),
       at: Date.now()
     };
-    S.talkGen[t.id] = t; save();
+    S.talkGen[t.id] = t;
+    const d2 = talkDay(); d2.count = (+d2.count || 0) + 1; save();
     if (typeof done === 'function') done();
     else if (route && route.name === 'talk') render();
   }).catch(() => {}).then(() => { TALK_GEN_BUSY = false; });
@@ -11543,6 +11544,7 @@ function talkOpen(id) {
   talkGenOne(+String(id).replace('s', ''), () => { if (S.talkGen[id]) tsayStart(id); });
 }
 function talkNewTopic() {
+  if (TALK_GEN_BUSY) { toast('بنجهز موقف… استنى ثانية وجرّب تاني'); return; }
   const day = talkDay();
   /* السقف: ٣ مواضيع تلقائية + ٣ بزرار = ٦ توليد في اليوم. مفيش نداء غير كده */
   if (day.count >= 6 || day.ids.length >= 6) { toast('وصلت حد ٦ مواضيع النهاردة — كمّل باللي موجود، وبكرة فيه مواضيع جديدة'); return; }
