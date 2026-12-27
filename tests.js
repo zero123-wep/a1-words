@@ -228,6 +228,78 @@ check('المصادقة: الجلسة بتتحفظ وبتتمسح، والخرو
   return 'session';
 });
 
+
+/* ---------- نموذج الإتقان والجدولة: اختبارات الوحدة الخمسة ---------- */
+function masteryBox() {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const a = src.indexOf('/* ==MASTERY-START== */'), b = src.indexOf('/* ==MASTERY-END== */');
+  assert(a > 0 && b > a, 'بلوك الإتقان مش موجود في app.js');
+  const code = 'function dayDiff(x,y){return Math.round((Date.parse(y)-Date.parse(x))/864e5);}\n' + src.slice(a, b) + '\n;return {scheduleAnswer:scheduleAnswer, masteryOf:masteryOf, mrec:mrec, MASTERY:MASTERY, addDays:addDays, localDate:localDate, INTERVALS:INTERVALS};';
+  return new Function(code)();
+}
+const MB = masteryBox();
+const TODAY = '2026-12-27';
+
+check('الإتقان ١: الإجابة الغلط بتنزّل الصندوق وبترجّع الكلمة بكرة ومش بتتقن', () => {
+  const st = { box: 3, due: TODAY, reps: 4, ok: 4, bad: 0, recall: 4, produce: 2, last: '2026-12-20' };
+  const n = MB.scheduleAnswer(st, 'recall', false, TODAY);
+  assert(n.box === 1, 'الصندوق المفروض ينزل لـ ١، طلع ' + n.box);
+  assert(n.bad === 1 && n.lapses === 1, 'الغلط والانزلاق مااتسجلوش');
+  assert(n.due === MB.addDays(TODAY, 1), 'المفروض ترجع بكرة، رجعت ' + n.due);
+  assert(MB.masteryOf(n).mastered === false, 'كلمة غلط ماينفعش تبقى متقنة');
+  return 'box 3→1 · due tomorrow · مش متقنة';
+});
+
+check('الإتقان ٢: صح بعد النسيان بيتقدّم بخطوة صغيرة مش بيقفز', () => {
+  const forgotten = { box: 1, due: TODAY, reps: 3, ok: 2, bad: 2, recall: 2, produce: 0, last: '2026-12-25' };
+  const n = MB.scheduleAnswer(forgotten, 'recall', true, TODAY);
+  assert(n.box === 2, 'المفروض ١→٢، طلع ' + n.box);
+  assert(n.due > TODAY, 'مفيش موعد جديد');
+  const jump = MB.dayDiffTest ? 0 : 0;
+  assert(MB.masteryOf(n).mastered === false, 'لسه مش متقنة من غير إنتاج');
+  return 'box 1→2 · لسه مش متقنة';
+});
+
+check('الإتقان ٣: المراجعة المتأخرة بتقصّر الفترة', () => {
+  const base = { box: 2, reps: 3, ok: 3, bad: 0, recall: 3, produce: 1, last: '2026-12-24' };
+  const onTime = MB.scheduleAnswer({ ...base, due: TODAY }, 'recall', true, TODAY);
+  const late = MB.scheduleAnswer({ ...base, last: '2026-12-05', due: '2026-12-08' }, 'recall', true, TODAY);
+  const gapOn = Math.round((Date.parse(onTime.due) - Date.parse(TODAY)) / 864e5);
+  const gapLate = Math.round((Date.parse(late.due) - Date.parse(TODAY)) / 864e5);
+  assert(gapLate < gapOn, `المتأخر المفروض أقصر: ${gapLate} مقابل ${gapOn}`);
+  return `متأخر ${gapLate} يوم · في وقته ${gapOn} يوم`;
+});
+
+check('الإتقان ٤: نفس الكلمة مرتين في نفس اليوم مش بتضاعف التقدّم', () => {
+  const st = { box: 2, reps: 3, ok: 3, bad: 0, recall: 3, produce: 1, last: TODAY };
+  const a = MB.scheduleAnswer(st, 'recall', true, TODAY);
+  const b = MB.scheduleAnswer({ ...a, last: TODAY }, 'recall', true, TODAY);
+  assert(b.box === a.box, `الصندوق اتضاعف: ${a.box}→${b.box}`);
+  assert(b.recall === a.recall + 1, 'العدّاد المفروض يزيد بواحد بس');
+  return 'box ثابت · العدّاد +1';
+});
+
+check('الإتقان ٥: تغيير التوقيت — اليوم محلي مش UTC', () => {
+  const d = new Date('2026-12-27T22:30:00Z');
+  assert(MB.localDate(d, 'Africa/Cairo') === '2026-12-28', 'القاهرة المفروض ٢٨، طلع ' + MB.localDate(d, 'Africa/Cairo'));
+  assert(MB.localDate(d, 'UTC') === '2026-12-27', 'UTC المفروض ٢٧');
+  const cairo = MB.localDate(d, 'Africa/Cairo');
+  const st = { box: 0, reps: 1, ok: 1, bad: 0, recall: 1, produce: 0, last: cairo, due: cairo };
+  const n = MB.scheduleAnswer(st, 'recall', true, MB.addDays(cairo, 1));
+  assert(n.due > cairo, 'الموعد الجديد لازم يكون بعد يوم القاهرة');
+  return 'UTC 27 · القاهرة 28';
+});
+
+check('الإتقان ٦: «فاكرها» لوحدها عمرها ما بتوصل للإتقان', () => {
+  let st = null;
+  for (let i = 0; i < 10; i++) st = MB.scheduleAnswer(st, 'seen', true, '2026-12-' + String(10 + i).padStart(2, '0'));
+  const m = MB.masteryOf(st);
+  assert(m.mastered === false, 'عشر ضغطات «فاكرها» وصلت للإتقان — ممنوع');
+  assert(m.seen === true && m.recall === 0 && m.produce === 0, 'العدّادات غلط');
+  assert(st.box <= 2, '«فاكرها» عدّت الصندوق ٢');
+  return 'seen فقط · box ≤ 2 · مش متقنة';
+});
+
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
