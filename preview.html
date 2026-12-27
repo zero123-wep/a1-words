@@ -2022,7 +2022,9 @@ function screenHome() {
   const todayN = S.days[todayKey()] || 0;
   const goalPct = clamp(Math.round((todayN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
-  const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || AUTH.mail || '') : '') || '').trim();
+  const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || '') : '') || '').trim();
+  /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
+  const shown = name || 'صاحب الحساب';
   const live = RUN && !RUN.done && RUN.steps && RUN.steps.length;
   const tgt = live ? null : nextTarget();
   const unitsDone = passedCount();
@@ -2038,7 +2040,7 @@ function screenHome() {
       <div class="l">
         <div class="avatar">${name ? name.slice(0, 1) : ico('user', 20)}</div>
         <div style="min-width:0">
-          <div class="h3">${name ? 'أهلاً، ' + name : 'أهلاً بيك'}</div>
+          <div class="h3">أهلاً، ${shown}</div>
           <div class="sub">${today}</div>
         </div>
       </div>
@@ -3177,7 +3179,7 @@ function screenSettings() {
       <div class="seg" style="margin-top:10px">
         ${PLAN_DAYS.map((d) => `<button class="${plan().days === d ? 'on' : ''}" data-plan-days="${d}">${d} يوم</button>`).join('')}
       </div>
-      <p class="kbd" style="margin-top:10px">بمعدل ${fmt(planStats().perDay)} كلمة في اليوم، تخلص ${planStats().finishLabel}. باقي ${fmt(planStats().unitsLeft)} وحدة و${fmt(planStats().wordsLeft)} كلمة.</p>
+      <p class="kbd" style="margin-top:10px">هدفك اليومي ${fmt(S.goal)} كلمة. على الوتيرة دي تخلص ${planStats().finishLabel} — باقي ${fmt(planStats().unitsLeft)} وحدة و${fmt(planStats().wordsLeft)} كلمة.</p>
     </div>
 
     <div class="card" style="margin-top:12px;padding:16px">
@@ -10422,7 +10424,7 @@ function screenLFlow(k, id) {
         ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب ${lfMinWordsTxt(st)} كلمات على الأقل وفيهم فعل.</p>` : ''}
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
-        ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b>بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات</span></div>`
+        ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b><span class="spin"></span> بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات — تقدر تعدّل إجابتك في أي وقت</span></div>`
           : (res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>` : panel)}
         ${(st.open || typeof aiCoachHTML !== 'function') ? '' : aiCoachHTML()}
       </div>
@@ -10577,6 +10579,19 @@ function lfOpenStrict(txt) {
   if (/\bfrom in\b/.test(low)) notes.push('«from in» غلط — قول «from».');
   if (/\bi (is|are)\b/.test(low)) notes.push('مع I بنقول «I am» مش «I is / I are».');
   if (/\b(is|are|am) (is|are|am)\b/.test(low)) notes.push('فعل be مرة واحدة في الجملة.');
+  /* am/is/are + فعل مجرد — أشهر غلطة عند A1 */
+  const beVerb = low.match(/\b(am|is|are)\s+([a-z']+)/);
+  if (beVerb && LF_3S.test(beVerb[2])) {
+    const v = beVerb[2];
+    const fixed = LF_3S_MAP[v] || (v + 's');
+    const subj = (low.match(/\b(i|he|she|it|you|we|they)\b/) || [''])[0];
+    const be = beVerb[1];
+    const ex = subj === 'i' ? ('I ' + v + ' — أو I am a student') : ((subj ? subj + ' ' + fixed : 'He ' + fixed) + ' — أو ' + (subj || 'He') + ' is a student');
+    notes.push('غلط: ' + be + ' + فعل. الصح: ' + ex + '.');
+  }
+  /* فعل في أول الجملة من غير فاعل */
+  const firstW = (low.match(/^\s*([a-z']+)/) || [])[1] || '';
+  if (LF_3S.test(firstW)) notes.push('الجملة محتاجة فاعل قبل الفعل: I / he / she / they … (' + firstW + ' لوحدها مش جملة).');
   if (raw && !/[.!?]$/.test(raw)) notes.push('اقفل الجملة بنقطة.');
   if (raw && /^[a-z]/.test(raw)) notes.push('ابدأ الجملة بحرف كبير.');
   return notes;
@@ -10639,7 +10654,7 @@ function lfOpenCheck(txt, st) {
     const notes = (r.notes || []).slice(0, 3);
     const hard = notes.filter((n) => !lfSoftNote(n));
     if (!r.ok && hard.length === 0 && base.ok) { finish(true, notes, 'ai'); return; }   /* اعتراضه شكلي بس */
-    if (r.ok && !base.ok) { local(); return; }                                          /* الشرط المكتوب مش متحقق */
+    if (r.ok && (!base.ok || fatal.length)) { local(); return; }                        /* الشرط أو الجرامر مش متحقق */
     finish(r.ok && hard.length === 0 ? true : r.ok, notes, 'ai');
   }).catch(() => local());
 }
@@ -12099,7 +12114,7 @@ function screenTalk() {
         const pr = x.ready ? tsbProg(x.id) : { total: 0, pct: 0 };
         return `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
           <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
-          <div style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تجهّزه'}</div>
+          <div style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تبدأ'}</div>
           ${x.ready ? `<div style="height:4px;border-radius:999px;background:var(--track);overflow:hidden"><i style="display:block;height:100%;width:${pr.pct}%;background:var(--violet);border-radius:999px"></i></div>` : ''}
         </button>`;
       }).join('')}
@@ -13097,7 +13112,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.200';
+const APP_VER = '5.201';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
