@@ -327,6 +327,20 @@ check('مفيش استخدام من غير حساب — مسار الضيف ات
   assert(/function afterAuth\(\)/.test(html), 'مفيش مسار ما بعد الدخول');
   return 'بوابة إجبارية + مقارنة قبل الدمج';
 });
+
+check('البوابة مفيش فيها زرار مزوّد وهو مش متظبّط', () => {
+  assert(/const GOOGLE_ON = false;/.test(html), 'مفيش فلاج لمزوّد جوجل');
+  const gate = html.slice(html.indexOf('function screenGate()'), html.indexOf('function gateMsg('));
+  assert(/GOOGLE_ON \?/.test(gate), 'زرار جوجل مش مربوط بالفلاج');
+  const iFlag = gate.indexOf('GOOGLE_ON ?');
+  const iClose = gate.indexOf(": ''}", iFlag);
+  const iGoogle = gate.indexOf('data-gate="google"');
+  const iMail = gate.indexOf('id="gateMail"');
+  assert(iMail > -1, 'مفيش فورم الإيميل');
+  assert(iGoogle > iFlag && iGoogle < iClose, 'زرار جوجل مش جوّه الفلاج');
+  assert(iMail > iClose, 'فورم الإيميل مش بعد بلوك جوجل (يعني مش أول الكارت)');
+  return 'جوجل مخفي · الإيميل أول';
+});
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
