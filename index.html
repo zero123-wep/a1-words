@@ -7932,6 +7932,7 @@ function aiRulesFix(text) {
 }
 
 /* حماية عربي: لو الموديل خرج عن العامية المصرية أو دخل حاجة غريبة، نرجع للقواعد */
+function aiNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim(); }
 function aiArOk(t) {
   const s = String(t || '').trim();
   if (s.length < 6 || s.length > 320) return false;
@@ -8006,7 +8007,9 @@ async function aiCorrect(text, ctx) {
     const raw = await aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }]);
     const j = aiParseJson(raw);
     if (j && typeof j.fixed === 'string' && j.fixed.trim() && aiArOk(j.why)) {
-      return { ok: !!j.ok, fixed: String(j.fixed).trim().slice(0, 200), why: String(j.why).trim(), items: rules.items, src: 'ai' };
+      const fixed = String(j.fixed).trim().slice(0, 200);
+      const same = aiNorm(fixed) === aiNorm(text);
+      return { ok: same, fixed: fixed, why: String(j.why).trim(), items: rules.items, src: 'ai' };
     }
   } catch (e) {}
   return Object.assign({}, rules, { note: 'fail' });
@@ -8583,7 +8586,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.61';
+const APP_VER = '5.62';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
