@@ -2845,7 +2845,7 @@ function screenLesson(id) {
       <b style="font-size:13px">الشرح</b>
       ${L.explain.map((line) => explainLine(bdi(line))).join('')}
     </div>
-    <button class="btn primary full" style="margin-top:12px;padding:16px" data-startlesson="${id}">${ico('bolt', 17)} ابدأ التمارين · ${fmt(LESSON_LEN)} أسئلة</button>
+    <button class="btn primary full" style="margin-top:12px;padding:16px" data-startlesson="${id}">${ico('bolt', 17)} ${s.n ? 'كمّل التمارين' : 'ابدأ التمارين'} · ${fmt(LESSON_LEN)} أسئلة</button>
     ${s.n ? `<p class="kbd" style="text-align:center;margin-top:8px">تمرنت ${fmt(s.n)} مرة · أحسن نتيجة ${fmt(s.best)}٪</p>` : ''}
     <p class="kbd" style="text-align:center;margin-top:12px">الأسئلة بتتغير كل مرة — نفس الدرس بأسئلة جديدة واختيارات بترتيب مختلف.</p>
   </div>`;
@@ -3121,13 +3121,14 @@ function screenSkillLessons(k) {
     <p class="sub">${m.what}</p>
     ${k === 'read' ? `<button class="btn primary full" style="margin-top:10px" data-go="genstory">${ico('book', 16)} قصة جديدة على مستواك</button><button class="btn full" style="margin-top:8px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
     ${k === 'speak' ? `<button class="btn primary full" style="margin-top:10px" data-go="talk">${ico('play', 16)} محادثة حرة A1 مع المدرّب</button>` : ''}
-    <div class="lgrid v-b">${(() => {
+    <div class="lgrid">${(() => {
       const firstOpen = list.findIndex((l) => !l.done);
       return list.map((l, i) => {
         const pg = l.prog || 0, done = !!l.done, cur = !done && i === firstOpen;
+        const started = pg > 0;
         const state = done ? 'done' : cur ? 'cur' : 'new';
         const col = mdSkillColor(k);
-        const meta = done ? 'خلصت · افتحه للمراجعة' : cur ? (pg ? 'كمّل من مكانك' : 'ابدأ الدرس') : (l.sub || l.tag || '');
+        const meta = done ? 'خلصت · افتحه للمراجعة' : cur ? (started ? 'درسك الحالي' : 'لسه ما بدأتش') : (l.sub || l.tag || '');
         return `<button class="lrow ${state}" data-sklesson="${k}:${l.id}" style="--sk:${col}">
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
       <span class="lbody">
@@ -3135,7 +3136,7 @@ function screenSkillLessons(k) {
         <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd en">${mdn(pg)}%</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
-      <span class="lgo">${cur ? '<span class="lcta">كمّل</span>' : ico('chev', 15)}</span>
+      <span class="lgo">${ico('chev', 15)}</span>
     </button>`;
       }).join('');
     })()}</div>
@@ -3209,7 +3210,7 @@ function screenSkillLesson(k, id) {
     <div class="lact">
       <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2">
         <span class="aic">${ico('play', 22)}</span>
-        <span>ابدأ الدرس<small>شرح → تدريب → إنتاج</small></span>
+        <span>${lfProg(k, id) > 0 ? 'كمّل الدرس' : 'ابدأ الدرس'}<small>${lfProg(k, id) > 0 ? 'من المكان اللي وقفت فيه' : 'شرح → تدريب → إنتاج'}</small></span>
       </button>
       <button class="abtn" data-explain="${k}:${id}">
         <span class="aic">${ico('book', 22)}</span>
@@ -10240,7 +10241,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.145';
+const APP_VER = '5.146';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10380,7 +10381,20 @@ function render() {
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
   if (route.name === 'session' && sess && sess.i >= sess.q.length && !sess.celebrated) { sess.celebrated = true; burst(); sfx('level'); }
   if (route.name === 'home') { try { homeAnimate(); } catch (e) {} }
-  if (!sameRoute) window.scrollTo({ top: 0, behavior: 'smooth' });
+  const isSkillList = route.name === 'skilllessons' || route.name === 'skill';
+  if (!sameRoute && !isSkillList) window.scrollTo({ top: 0, behavior: 'smooth' });
+  /* شاشة دروس المهارة: ننزل على الدرس اللي هو فيه */
+  if (!sameRoute && isSkillList) {
+    window.scrollTo(0, 0);
+    setTimeout(() => {
+      try {
+        const cur = app.querySelector('.lrow.cur');
+        if (!cur) return;
+        const r = cur.getBoundingClientRect();
+        if (r.top < 70 || r.bottom > innerHeight - 140) cur.scrollIntoView({ block: 'center' });
+      } catch (e) {}
+    }, 60);
+  }
 }
 
 function bind() {

@@ -1251,33 +1251,25 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 .lbar{height:4px;border-radius:99px;background:var(--sunken);overflow:hidden;display:block;margin-top:2px}
 .lbar i{display:block;height:100%;border-radius:99px;background:var(--sk)}
 .lgo{flex:0 0 auto;color:var(--ink4);display:flex;align-items:center}
-.lcta{font-size:12px;font-weight:800;color:#fff;background:var(--sk);padding:6px 12px;border-radius:11px;white-space:nowrap}
-.lrow.done{background:#FBFAF7;border-color:var(--line2)}
-.lrow.done .lnum{background:var(--success-soft);color:var(--success);border-color:rgba(14,159,110,.18)}
-.lrow.done .lt{color:var(--ink2)}
-.lrow.done .lbar i{background:var(--success)}
-.lrow.cur{border-color:var(--sk);box-shadow:0 12px 26px -20px rgba(20,22,31,.55)}
-.lrow.cur .lnum{background:var(--sk);color:#fff;border-color:transparent}
-.lrow.new .lnum{background:#fff;color:var(--sk);border-color:rgba(20,22,31,.10)}
 
-/* النسخة الهادية */
-.lgrid.v-a .lrow{position:relative;overflow:hidden}
-.lgrid.v-a .lrow::before{content:'';position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:9px;background:var(--sk);opacity:.55}
-.lgrid.v-a .lrow.cur::before{opacity:1;width:4px}
-.lgrid.v-a .lrow.cur{background:#fff}
-.lgrid.v-a .lrow.cur .lnum{background:rgba(91,52,232,.10);color:var(--sk);border-color:rgba(91,52,232,.14)}
+/* خلصت = الكارت الملون (أزرق الهوية، هادي مش صارخ) */
+.lrow.done{background:#DCE9FB;border-color:#C7DCF6}
+.lrow.done .lnum{background:#fff;color:#2B7FE0;border-color:#BFD8F5}
+.lrow.done .lt{color:#153A66;font-weight:700}
+.lrow.done .lmeta .kbd{color:#3C6390}
+.lrow.done .lbar{background:rgba(43,127,224,.20)}
+.lrow.done .lbar i{background:#2B7FE0}
+.lrow.done .lgo{color:#2B7FE0}
 
-/* النسخة الأقوى */
-.lgrid.v-b .lrow.cur{background:var(--sk);border-color:transparent;color:#fff;
-  background-image:linear-gradient(160deg,rgba(255,255,255,.20),rgba(0,0,0,.10))}
-.lgrid.v-b .lrow.cur .lnum{background:rgba(255,255,255,.20);color:#fff;border-color:rgba(255,255,255,.35)}
-.lgrid.v-b .lrow.cur .lt{color:#fff;font-weight:800}
-.lgrid.v-b .lrow.cur .lmeta .kbd{color:rgba(255,255,255,.85)}
-.lgrid.v-b .lrow.cur .lbar{background:rgba(255,255,255,.28)}
-.lgrid.v-b .lrow.cur .lbar i{background:#fff}
-.lgrid.v-b .lrow.cur .lcta{background:#fff;color:var(--sk)}
-.lgrid.v-b .lrow.cur .lgo{color:#fff}
-.lgrid.v-b .lrow.new .lnum{background:rgba(91,52,232,.10)}
+/* الحالي = تمييز أخف: خلفية فاتحة جدًا + حد أزرق */
+.lrow.cur{background:#fff;border-color:#2B7FE0;box-shadow:0 0 0 1px #2B7FE0 inset,0 12px 24px -22px rgba(43,127,224,.9)}
+.lrow.cur .lnum{background:#2B7FE0;color:#fff;border-color:transparent}
+.lrow.cur .lt{color:var(--ink);font-weight:800}
+.lrow.cur .lmeta .kbd{color:#2B7FE0;font-weight:700}
+.lrow.cur .lgo{color:#2B7FE0}
+
+/* لسه = أبيض بسيط */
+.lrow.new .lnum{background:rgba(91,52,232,.08);color:var(--sk);border-color:rgba(20,22,31,.08)}
 /* ==md-extra end== */
 </style>
 </head>

@@ -1251,33 +1251,25 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 .lbar{height:4px;border-radius:99px;background:var(--sunken);overflow:hidden;display:block;margin-top:2px}
 .lbar i{display:block;height:100%;border-radius:99px;background:var(--sk)}
 .lgo{flex:0 0 auto;color:var(--ink4);display:flex;align-items:center}
-.lcta{font-size:12px;font-weight:800;color:#fff;background:var(--sk);padding:6px 12px;border-radius:11px;white-space:nowrap}
-.lrow.done{background:#FBFAF7;border-color:var(--line2)}
-.lrow.done .lnum{background:var(--success-soft);color:var(--success);border-color:rgba(14,159,110,.18)}
-.lrow.done .lt{color:var(--ink2)}
-.lrow.done .lbar i{background:var(--success)}
-.lrow.cur{border-color:var(--sk);box-shadow:0 12px 26px -20px rgba(20,22,31,.55)}
-.lrow.cur .lnum{background:var(--sk);color:#fff;border-color:transparent}
-.lrow.new .lnum{background:#fff;color:var(--sk);border-color:rgba(20,22,31,.10)}
 
-/* النسخة الهادية */
-.lgrid.v-a .lrow{position:relative;overflow:hidden}
-.lgrid.v-a .lrow::before{content:'';position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:9px;background:var(--sk);opacity:.55}
-.lgrid.v-a .lrow.cur::before{opacity:1;width:4px}
-.lgrid.v-a .lrow.cur{background:#fff}
-.lgrid.v-a .lrow.cur .lnum{background:rgba(91,52,232,.10);color:var(--sk);border-color:rgba(91,52,232,.14)}
+/* خلصت = الكارت الملون (أزرق الهوية، هادي مش صارخ) */
+.lrow.done{background:#DCE9FB;border-color:#C7DCF6}
+.lrow.done .lnum{background:#fff;color:#2B7FE0;border-color:#BFD8F5}
+.lrow.done .lt{color:#153A66;font-weight:700}
+.lrow.done .lmeta .kbd{color:#3C6390}
+.lrow.done .lbar{background:rgba(43,127,224,.20)}
+.lrow.done .lbar i{background:#2B7FE0}
+.lrow.done .lgo{color:#2B7FE0}
 
-/* النسخة الأقوى */
-.lgrid.v-b .lrow.cur{background:var(--sk);border-color:transparent;color:#fff;
-  background-image:linear-gradient(160deg,rgba(255,255,255,.20),rgba(0,0,0,.10))}
-.lgrid.v-b .lrow.cur .lnum{background:rgba(255,255,255,.20);color:#fff;border-color:rgba(255,255,255,.35)}
-.lgrid.v-b .lrow.cur .lt{color:#fff;font-weight:800}
-.lgrid.v-b .lrow.cur .lmeta .kbd{color:rgba(255,255,255,.85)}
-.lgrid.v-b .lrow.cur .lbar{background:rgba(255,255,255,.28)}
-.lgrid.v-b .lrow.cur .lbar i{background:#fff}
-.lgrid.v-b .lrow.cur .lcta{background:#fff;color:var(--sk)}
-.lgrid.v-b .lrow.cur .lgo{color:#fff}
-.lgrid.v-b .lrow.new .lnum{background:rgba(91,52,232,.10)}
+/* الحالي = تمييز أخف: خلفية فاتحة جدًا + حد أزرق */
+.lrow.cur{background:#fff;border-color:#2B7FE0;box-shadow:0 0 0 1px #2B7FE0 inset,0 12px 24px -22px rgba(43,127,224,.9)}
+.lrow.cur .lnum{background:#2B7FE0;color:#fff;border-color:transparent}
+.lrow.cur .lt{color:var(--ink);font-weight:800}
+.lrow.cur .lmeta .kbd{color:#2B7FE0;font-weight:700}
+.lrow.cur .lgo{color:#2B7FE0}
+
+/* لسه = أبيض بسيط */
+.lrow.new .lnum{background:rgba(91,52,232,.08);color:var(--sk);border-color:rgba(20,22,31,.08)}
 /* ==md-extra end== */
 </style>
 </head>
@@ -4138,7 +4130,7 @@ function screenLesson(id) {
       <b style="font-size:13px">الشرح</b>
       ${L.explain.map((line) => explainLine(bdi(line))).join('')}
     </div>
-    <button class="btn primary full" style="margin-top:12px;padding:16px" data-startlesson="${id}">${ico('bolt', 17)} ابدأ التمارين · ${fmt(LESSON_LEN)} أسئلة</button>
+    <button class="btn primary full" style="margin-top:12px;padding:16px" data-startlesson="${id}">${ico('bolt', 17)} ${s.n ? 'كمّل التمارين' : 'ابدأ التمارين'} · ${fmt(LESSON_LEN)} أسئلة</button>
     ${s.n ? `<p class="kbd" style="text-align:center;margin-top:8px">تمرنت ${fmt(s.n)} مرة · أحسن نتيجة ${fmt(s.best)}٪</p>` : ''}
     <p class="kbd" style="text-align:center;margin-top:12px">الأسئلة بتتغير كل مرة — نفس الدرس بأسئلة جديدة واختيارات بترتيب مختلف.</p>
   </div>`;
@@ -4414,13 +4406,14 @@ function screenSkillLessons(k) {
     <p class="sub">${m.what}</p>
     ${k === 'read' ? `<button class="btn primary full" style="margin-top:10px" data-go="genstory">${ico('book', 16)} قصة جديدة على مستواك</button><button class="btn full" style="margin-top:8px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
     ${k === 'speak' ? `<button class="btn primary full" style="margin-top:10px" data-go="talk">${ico('play', 16)} محادثة حرة A1 مع المدرّب</button>` : ''}
-    <div class="lgrid v-b">${(() => {
+    <div class="lgrid">${(() => {
       const firstOpen = list.findIndex((l) => !l.done);
       return list.map((l, i) => {
         const pg = l.prog || 0, done = !!l.done, cur = !done && i === firstOpen;
+        const started = pg > 0;
         const state = done ? 'done' : cur ? 'cur' : 'new';
         const col = mdSkillColor(k);
-        const meta = done ? 'خلصت · افتحه للمراجعة' : cur ? (pg ? 'كمّل من مكانك' : 'ابدأ الدرس') : (l.sub || l.tag || '');
+        const meta = done ? 'خلصت · افتحه للمراجعة' : cur ? (started ? 'درسك الحالي' : 'لسه ما بدأتش') : (l.sub || l.tag || '');
         return `<button class="lrow ${state}" data-sklesson="${k}:${l.id}" style="--sk:${col}">
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
       <span class="lbody">
@@ -4428,7 +4421,7 @@ function screenSkillLessons(k) {
         <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd en">${mdn(pg)}%</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
-      <span class="lgo">${cur ? '<span class="lcta">كمّل</span>' : ico('chev', 15)}</span>
+      <span class="lgo">${ico('chev', 15)}</span>
     </button>`;
       }).join('');
     })()}</div>
@@ -4502,7 +4495,7 @@ function screenSkillLesson(k, id) {
     <div class="lact">
       <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2">
         <span class="aic">${ico('play', 22)}</span>
-        <span>ابدأ الدرس<small>شرح → تدريب → إنتاج</small></span>
+        <span>${lfProg(k, id) > 0 ? 'كمّل الدرس' : 'ابدأ الدرس'}<small>${lfProg(k, id) > 0 ? 'من المكان اللي وقفت فيه' : 'شرح → تدريب → إنتاج'}</small></span>
       </button>
       <button class="abtn" data-explain="${k}:${id}">
         <span class="aic">${ico('book', 22)}</span>
@@ -11533,7 +11526,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.145';
+const APP_VER = '5.146';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11673,7 +11666,20 @@ function render() {
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
   if (route.name === 'session' && sess && sess.i >= sess.q.length && !sess.celebrated) { sess.celebrated = true; burst(); sfx('level'); }
   if (route.name === 'home') { try { homeAnimate(); } catch (e) {} }
-  if (!sameRoute) window.scrollTo({ top: 0, behavior: 'smooth' });
+  const isSkillList = route.name === 'skilllessons' || route.name === 'skill';
+  if (!sameRoute && !isSkillList) window.scrollTo({ top: 0, behavior: 'smooth' });
+  /* شاشة دروس المهارة: ننزل على الدرس اللي هو فيه */
+  if (!sameRoute && isSkillList) {
+    window.scrollTo(0, 0);
+    setTimeout(() => {
+      try {
+        const cur = app.querySelector('.lrow.cur');
+        if (!cur) return;
+        const r = cur.getBoundingClientRect();
+        if (r.top < 70 || r.bottom > innerHeight - 140) cur.scrollIntoView({ block: 'center' });
+      } catch (e) {}
+    }, 60);
+  }
 }
 
 function bind() {
