@@ -1,86 +1,90 @@
-/* المدرب الذكي — Supabase Edge Function
-   المفتاح بيقعد هنا في أسرار المشروع (Deno.env) وعمره ما بيوصل للمتصفح.
-   المصادقة: توكن المستخدم من Supabase Auth. الحد: ٤٠ طلب في الساعة لكل مستخدم.
-   مفيش أي مفتاح إداري في الكود: الطلبات بتتسجل بجلسة المستخدم نفسه تحت RLS. */
+/* المدرب — الراوتر الوحيد اللي التطبيق بيكلمه.
+   - بيتحقق من توكن المستخدم
+   - بيعدّ الحد: ٤٠ طلب في الساعة لكل مستخدم (من جدول coach_calls تحت RLS بجلسة المستخدم)
+   - بيحاول المزوّدين بالترتيب، وبيحوّل تلقائي لو واحد رفض أو خلصت حصته أو اتأخر
+   - لو الكل فشل: busy بهدوء (والتطبيق بيرجع للشرح المكتوب)
+   مفيش أي مفتاح هنا: كل مزوّد في دالته ومفتاحه في أسراره. */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { cors, json, parseMsgs, userClient } from '../_shared/guard.ts';
 
-const ALLOW_ORIGIN = Deno.env.get('ALLOW_ORIGIN') || 'https://zero123-wep.github.io';
-const CORS = {
-  'Access-Control-Allow-Origin': ALLOW_ORIGIN,
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Vary': 'Origin'
-};
 const PER_HOUR = 40;
-const MAX_MSGS = 8;
-const MAX_CHARS = 1200;
+const PROVIDER_TIMEOUT_MS = 8000;
+const COOLDOWN_MS = 5 * 60 * 1000;
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+/* ذاكرة تهدئة لكل مزوّد داخل نسخة الدالة (بترجع صفر بعد cold start — كفاية للحماية من الحرق) */
+const coolUntil: Record<string, number> = {};
+
+function providerList(): string[] {
+  const raw = Deno.env.get('PROVIDERS') || 'gemini,groq';
+  return raw.split(',').map((s) => s.trim()).filter(Boolean);
 }
 
-Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
-
-  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
-  if (!token) return json({ error: 'unauthorized' }, 401);
-
-  const url = Deno.env.get('SUPABASE_URL')!;
-  const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
-  const supa = createClient(url, anon, { global: { headers: { Authorization: 'Bearer ' + token } } });
-
-  const { data: userRes, error: userErr } = await supa.auth.getUser();
-  if (userErr || !userRes || !userRes.user) return json({ error: 'unauthorized' }, 401);
-  const userId = userRes.user.id;
-
-  let body: { messages?: { role: string; content: string }[]; max_tokens?: number; temperature?: number };
-  try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
-  const msgs = Array.isArray(body.messages) ? body.messages : [];
-  if (!msgs.length || msgs.length > MAX_MSGS) return json({ error: 'bad_messages' }, 400);
-  for (const m of msgs) {
-    if (!m || typeof m.content !== 'string' || typeof m.role !== 'string') return json({ error: 'bad_messages' }, 400);
-    if (m.content.length > MAX_CHARS) return json({ error: 'message_too_long' }, 400);
-    if (['system', 'user', 'assistant'].indexOf(m.role) < 0) return json({ error: 'bad_role' }, 400);
-  }
-
-  /* حد الاستخدام: بنعدّ صفوف المستخدم نفسه في آخر ساعة (RLS بيخليها صفوفه بس) */
-  const since = new Date(Date.now() - 3600e3).toISOString();
-  const { count, error: cntErr } = await supa.from('coach_calls').select('id', { count: 'exact', head: true }).gte('created_at', since);
-  if (cntErr) return json({ error: 'rate_check_failed' }, 500);
-  if ((count || 0) >= PER_HOUR) return json({ error: 'rate_limited', per_hour: PER_HOUR }, 429);
-
-  const key = Deno.env.get('AI_API_KEY');
-  const base = Deno.env.get('AI_BASE_URL') || 'https://api.openai.com/v1';
-  const model = Deno.env.get('AI_MODEL') || 'gemini-2.5-flash-lite';
-  if (!key) return json({ error: 'not_configured' }, 503);
-
-  await supa.from('coach_calls').insert({ user_id: userId, kind: 'coach' });
-
+async function callProviderFn(name: string, req: Request, body: string, authHeader: string) {
+  const url = (Deno.env.get('SUPABASE_URL') || '').replace(/\/$/, '') + '/functions/v1/provider-' + name;
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20000);
+  const timer = setTimeout(() => ctl.abort(), PROVIDER_TIMEOUT_MS);
   try {
-    const r = await fetch(base.replace(/\/$/, '') + '/chat/completions', {
+    const r = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-      body: JSON.stringify({
-        model,
-        messages: msgs,
-        temperature: typeof body.temperature === 'number' ? Math.min(1, Math.max(0, body.temperature)) : 0.3,
-        max_tokens: Math.min(400, Math.max(40, body.max_tokens || 260))
-      }),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': authHeader,
+        'apikey': Deno.env.get('SUPABASE_ANON_KEY') || ''
+      },
+      body,
       signal: ctl.signal
     });
     clearTimeout(timer);
-    if (r.status === 429) return json({ error: 'busy', message: 'المدرّب مش متاح دلوقتي' }, 429);
-    if (r.status === 503 || r.status === 502) return json({ error: 'busy', message: 'المدرّب مش متاح دلوقتي' }, 503);
-    if (!r.ok) return json({ error: 'provider_error', status: r.status }, 502);
-    const j = await r.json();
-    const content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-    if (!content) return json({ error: 'empty' }, 502);
-    return json({ content: String(content), model, remaining: Math.max(0, PER_HOUR - (count || 0) - 1) });
+    const text = await r.text();
+    let j: { content?: string; provider?: string; error?: string } = {};
+    try { j = JSON.parse(text); } catch { /* رد مش JSON = فشل */ }
+    return { status: r.status, ok: r.ok, body: j };
   } catch (e) {
     clearTimeout(timer);
-    return json({ error: (e as Error).name === 'AbortError' ? 'timeout' : 'provider_error' }, 504);
+    return { status: 504, ok: false, body: { error: (e as Error).name === 'AbortError' ? 'timeout' : 'network' } };
   }
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors() });
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+
+  const who = await userClient(req);
+  if ('error' in who) return json({ error: who.error }, 401);
+  const { supa, userId } = who;
+
+  const raw = await req.text();
+  let parsedBody: unknown = {};
+  try { parsedBody = JSON.parse(raw); } catch { return json({ error: 'bad_json' }, 400); }
+  const parsed = parseMsgs(parsedBody);
+  if ('error' in parsed) return json({ error: parsed.error }, 400);
+
+  /* حد الاستخدام — صفوف المستخدم نفسه بس (RLS) */
+  const since = new Date(Date.now() - 3600e3).toISOString();
+  const { count, error: cntErr } = await supa.from('coach_calls').select('id', { count: 'exact', head: true }).gte('created_at', since);
+  if (cntErr) return json({ error: 'rate_check_failed' }, 500);
+  if ((count || 0) >= PER_HOUR) return json({ error: 'busy', message: 'المدرّب مش متاح دلوقتي', per_hour: PER_HOUR }, 429);
+
+  await supa.from('coach_calls').insert({ user_id: userId, kind: 'coach' });
+
+  const authHeader = req.headers.get('Authorization') || '';
+  const body = JSON.stringify({
+    messages: parsed.msgs,
+    max_tokens: (parsedBody as { max_tokens?: number }).max_tokens,
+    temperature: (parsedBody as { temperature?: number }).temperature
+  });
+
+  const tried: string[] = [];
+  for (const name of providerList()) {
+    if ((coolUntil[name] || 0) > Date.now()) { tried.push(name + ':cooling'); continue; }
+    const res = await callProviderFn(name, req, body, authHeader);
+    if (res.ok && res.body && typeof res.body.content === 'string') {
+      return json({ content: res.body.content, provider: name, remaining: Math.max(0, PER_HOUR - (count || 0) - 1) });
+    }
+    if (res.status === 429) coolUntil[name] = Date.now() + COOLDOWN_MS;
+    if (res.status === 503 && res.body && res.body.error === 'not_configured') { tried.push(name + ':not_configured'); continue; }
+    tried.push(name + ':' + ((res.body && res.body.error) || res.status));
+  }
+
+  return json({ error: 'busy', message: 'المدرّب مش متاح دلوقتي', tried }, 503);
 });
