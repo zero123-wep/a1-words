@@ -385,6 +385,8 @@ function bdi(t, plain) {
 }
 
 /* ---------- دفتر الأخطاء ---------- */
+/* عمود النطق العربي مخفي من العرض بقرار المفكر — البيانات (pr) باقية في words.json زي ما هي */
+const PRON_VISIBLE = false;
 const BOOK_GOAL = 3;
 function bookCount() { return S.mistakes ? Object.keys(S.mistakes).length : 0; }
 function bookHas(id) { return !!(S.mistakes && S.mistakes[id]); }
@@ -846,7 +848,7 @@ function screenHome() {
       </div>
       <div class="en" style="font-size:26px;font-weight:700;letter-spacing:-.3px;margin-top:2px">${dw.en}</div>
       <div style="font-size:15px;font-weight:600">${dw.ar}</div>
-      ${dw.pr ? `<div class="sub">${dw.pr}</div>` : ''}
+      ${(PRON_VISIBLE && dw.pr) ? `<div class="sub">${dw.pr}</div>` : ''}
     </div>
 
     ${bookCount() ? `<button class="card" style="margin-top:10px;padding:12px 14px;width:100%;display:flex;align-items:center;gap:10px;text-align:right;font-family:inherit;color:inherit;cursor:pointer" data-go="book">
@@ -1153,7 +1155,7 @@ function rowHtml(w) {
   const st = S.words[w.id];
   const cls = st ? 'b' + clamp(st.box, 1, 5) : '';
   return `<div class="wrow" data-en="${w.en}" data-ar="${w.ar}">
-    <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${w.pr ? `<div class="pr">${w.pr}</div>` : ''}</div>
+    <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${(PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}</div>
     <div class="row" style="gap:8px"><span class="dot ${cls}"></span>
       <button class="spk" data-say="${w.en}">${ico('vol',18)}</button></div>
   </div>`;
@@ -1224,7 +1226,7 @@ function screenTopic(name) {
     <div class="between" style="margin-bottom:12px">
       <div><p class="h1">${st.pool[0]?.ta || name}</p>
         <p class="sub">${cnt(st.pool.length, 'word')} · ${fmt(st.done)} بدأتها · ${fmt(st.master)} متقنة</p></div>
-      <button class="btn ghost" data-go="words" style="width:42px;height:42px;padding:0;border-radius:14px">${ico('chev',18)}</button>
+      <button class="btn ghost" data-go="words" aria-label="رجوع" style="width:42px;height:42px;padding:0;border-radius:14px">${ico('chev',18,'transform:scaleX(-1)')}</button>
     </div>
     <div class="card" style="padding:16px">
       <div class="row" style="gap:14px">
@@ -1534,7 +1536,7 @@ function screenBook() {
           <div class="row" style="justify-content:space-between;gap:10px">
             <div style="min-width:0">
               <div class="en" style="font-size:16px;font-weight:700">${w.en}</div>
-              <div class="sub" style="font-size:12.5px">${w.ar}${w.pr ? ' · ' + w.pr : ''}</div>
+              <div class="sub" style="font-size:12.5px">${w.ar}${(PRON_VISIBLE && w.pr) ? ' · ' + w.pr : ''}</div>
             </div>
             <div class="row" style="gap:6px;flex:0 0 auto">
               <span class="chip" style="height:28px;font-size:11px;padding:0 9px">${ico('check', 12)} <span class="en">${mdn(c)}/${mdn(BOOK_GOAL)}</span></span>
@@ -2384,7 +2386,7 @@ function wordBody(it) {
     <div class="kbd">${w.t}</div>
     <div class="enw" dir="ltr">${w.en}</div>
     <div class="arw">${w.ar}</div>
-    ${w.pr ? `<div class="pr">${w.pr}</div>` : ''}
+    ${(PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}
     <button class="spk big" aria-label="اسمع" data-say="${w.en}">${ico('vol', 22)}</button>
     <div class="row" style="gap:8px;margin-top:18px;width:100%">
       <button class="btn full bad2" data-g="0">مش فاكرها</button>
@@ -3783,7 +3785,7 @@ function explainBody(k, info) {
         <div style="min-width:0">
           <div class="en" style="font-size:16px;font-weight:800">${w.en}</div>
           <div style="font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:2px">${w.ar}</div>
-          ${w.pr ? `<div style="font-size:11px;color:var(--muted);margin-top:3px">${w.pr}</div>` : ''}
+          ${(PRON_VISIBLE && w.pr) ? `<div style="font-size:11px;color:var(--muted);margin-top:3px">${w.pr}</div>` : ''}
         </div>
         <button class="spk" data-say="${w.en}" style="width:34px;height:34px">${ico('vol', 16)}</button>
       </div>`).join('')}
@@ -6416,7 +6418,7 @@ function autoSkillGuide(k, id) {
       parts.push({
         h: i === 0 ? 'كروت الكلمات' : 'كلمات كمان',
         body: ['كل كارت فيه الكلمة ومعناها ونطقها، ودوس على أيقونة الصوت تسمعها.'],
-        ex: grp.map((w) => ({ en: w.en, ar: w.ar + (w.pr ? ' · ' + w.pr : ''), why: 'من كلمات الوحدة' })),
+        ex: grp.map((w) => ({ en: w.en, ar: w.ar + ((PRON_VISIBLE && w.pr) ? ' · ' + w.pr : ''), why: 'من كلمات الوحدة' })),
         check: i === 0 ? {
           q: `إيه معنى «${grp[0].en}»؟`,
           opts: [grp[0].ar, ...ws.filter((x) => x.en !== grp[0].en).slice(0, 2).map((x) => x.ar)],
@@ -8721,7 +8723,7 @@ function tapShow(word) {
   sh.innerHTML = `<div class="between"><span class="kbd">${hit ? 'كلمة من قائمتك' : 'مش في قائمة كلماتك'}</span><button class="btn ghost" style="padding:8px 12px" data-tapclose>${ico('x', 15)}</button></div>
     <div class="tw en" dir="ltr" style="text-align:left;margin-top:6px">${escH(w)}</div>
     ${ar ? `<div class="ta">${escH(ar)}</div>` : `<div class="ta" style="color:var(--muted);font-size:13px">مش لاقيها في الكلمات اللي درستها — تقدر تسمعها وتكمّل.</div>`}
-    ${pr ? `<div class="tp en" dir="ltr" style="text-align:left">${pr}</div>` : ''}
+    ${(PRON_VISIBLE && pr) ? `<div class="tp en" dir="ltr" style="text-align:left">${escH(pr)}</div>` : ''}
     <div class="row" style="gap:8px;margin-top:12px">
       <button class="btn primary" style="flex:1;padding:13px" data-tapplay>${ico('vol', 15)} اسمع</button>
       ${hit ? `<button class="btn ghost" style="flex:1;padding:13px" data-tapadd>${ico('star', 15)} حطها في المراجعة</button>` : ''}
@@ -11893,7 +11895,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.213';
+const APP_VER = '5.218';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
