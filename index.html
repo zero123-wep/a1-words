@@ -1358,6 +1358,16 @@ html[data-theme="dark"] .lrow.cur .lgo{color:#9AC6F2}
 html[data-theme="dark"] .lrow.new .lnum{background:rgba(139,124,255,.18);color:#CFC7FF;border-color:var(--line)}
 html[data-theme="dark"] .lnum{color:#CFC7FF}
 html[data-theme="dark"] .lbar{background:var(--track)}
+/* ===== ٥.٢٣٩: حالات لسه فاتحة في الليلي ===== */
+html[data-theme="dark"] .md .wrow[disabled]{background:var(--sunken);opacity:.75}
+html[data-theme="dark"] .md .wrow[disabled] .en,html[data-theme="dark"] .md .wrow[disabled] .ar{color:var(--ink3)!important}
+html[data-theme="dark"] .rtag,html[data-theme="dark"] .md .rtag{color:var(--ink2)}
+html[data-theme="dark"] .mnode.off{opacity:1;color:var(--ink3);border-color:var(--line)}
+html[data-theme="dark"] .rtag{color:var(--ink3);background:var(--surface2);border-color:var(--line)}
+html[data-theme="dark"] .mnode.off{opacity:.62}
+html[data-theme="dark"] .stage.cur{background:var(--violet);color:#0B1020}
+html[data-theme="dark"] .md .stages .stage.cur{color:#0B1020}
+html[data-theme="dark"] .stage.done{color:#E3DEFF}
 /* ==md-extra end== */
 </style>
 </head>
@@ -2942,7 +2952,7 @@ function screenBook() {
       <button class="btn" id="bookStart" style="margin-top:12px;width:100%">جلسة على دفتر الأخطاء · ${cnt(n, 'word')} ${ico('arrow', 18)}</button>
       <div class="row" style="gap:8px;margin-top:8px">
         <button class="btn sm" id="bookExport" style="flex:1;min-height:44px;font-size:12.5px">تصدير الدفتر JSON</button>
-        <button class="btn sm" id="bookClean" style="flex:1;min-height:44px;font-size:12px;white-space:nowrap">تنضيف · ${fmt(bookSuspectIds().length)}</button>
+        <button class="btn sm" id="bookClean" style="flex:1;min-height:44px;font-size:11px;white-space:nowrap;padding:0 8px">تنضيف المشكوك · ${fmt(bookSuspectIds().length)}</button>
       </div>
     </div>
 
@@ -13372,7 +13382,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.238';
+const APP_VER = '5.239';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
