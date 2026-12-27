@@ -303,6 +303,12 @@ function importCancel() { IMP = null; render(); }
 function escH(t) {
   return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
+/* نص عربي جواه كلمات إنجليزي: اتجاه صريح + عزل الكلمة. ممنوع dir="auto" على نص إحنا عارفينه عربي */
+function arText(t) {
+  const s = String(t == null ? '' : t);
+  if (!/[\u0600-\u06FF]/.test(s)) return `<span dir="ltr" style="display:inline-block">${s}</span>`;
+  return `<span dir="rtl">${bdi(s)}</span>`;
+}
 function bdi(t, plain) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
@@ -2376,7 +2382,7 @@ function speakBody(it) {
   const showModel = done || (r && r.showModel);
   return `<div class="run">
     <p class="q" dir="auto">${it.q}</p>
-    ${it.tip ? `<p class="tip" dir="auto">${it.tip}</p>` : ''}
+    ${it.tip ? `<p class="tip" dir="rtl">${bdi(it.tip)}</p>` : ''}
     <button class="rec ${SRES && SRES.state === 'listening' ? 'on' : ''}" data-scheck>${SRES && SRES.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'جرّب تاني' : 'سجّل وقولها بصوتك')}</button>
     ${speakResultHtml(it)}
     ${showModel ? `<div class="model">
@@ -3701,7 +3707,7 @@ function explainBody(k, info) {
           <span class="en" style="font-size:14.5px;font-weight:800">${it.model}</span>
           <button class="spk" data-say="${it.model}" style="width:32px;height:32px">${ico('vol', 15)}</button>
         </div>
-        <div class="kbd" style="margin-top:6px">${it.ar || ''}${it.tip ? ' · ' + it.tip : ''}</div>
+        <div class="kbd" dir="rtl" style="margin-top:6px">${bdi(it.ar || '')}${it.tip ? ' · ' + bdi(it.tip) : ''}</div>
       </div>`).join('')}
     </div>`;
   }
@@ -9069,7 +9075,7 @@ function screenLFlow(k, id) {
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:14px">${it.q}</b>
-        ${it.tip ? `<p class="kbd" style="margin-top:6px">${it.tip}</p>` : ''}
+        ${it.tip ? `<p class="kbd" dir="rtl" style="margin-top:6px">${bdi(it.tip)}</p>` : ''}
         <button class="rec ${res && res.state === 'listening' ? 'on' : ''}" data-lfsay>${res && res.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'سجّل تاني' : 'سجّل وقولها بصوتك')}</button>
         ${speechPanel(res, { best: LF.spkBest || 0 })}
         ${showModel ? `<div class="model">
@@ -10495,18 +10501,18 @@ function tsayModalHtml(S0) {
     ${lbl('اللي سمعته')}
     <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px">
       <div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${heardHtml}</div>
-      ${res.heardAr ? `<div style="font-size:12px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:6px">${escH(res.heardAr)}</div>` : ''}
+      ${res.heardAr ? `<div dir="rtl" style="font-size:12px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:6px">${bdi(res.heardAr)}</div>` : ''}
     </div>
     ${!ok && res.say ? `${lbl('الأصح')}
       <div style="background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);border-radius:14px;padding:11px 13px">
         <div style="font-size:11px;font-weight:800;color:var(--violet);margin-bottom:4px">جملة طبيعية في الموقف ده</div>
         <div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${escH(res.say)}</div>
-        ${res.sayAr ? `<div style="font-size:12px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${escH(res.sayAr)}</div>` : ''}
-        ${res.why ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${bdi(res.why)}</div>` : ''}
+        ${res.sayAr ? `<div dir="rtl" style="font-size:12px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${bdi(res.sayAr)}</div>` : ''}
+        ${res.why ? `<div dir="rtl" style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${bdi(res.why)}</div>` : ''}
       </div>` : ''}
     ${(!ok && res.hint) ? `<div style="display:flex;gap:7px;align-items:flex-start;margin-top:10px;background:var(--tint-amber);border-radius:12px;padding:9px 11px">
       <span style="color:var(--on-amber);flex:none;margin-top:2px">${ico('bulb', 14)}</span>
-      <p style="margin:0;font-size:11.5px;line-height:1.8;font-weight:600;color:var(--on-amber)">${bdi(res.hint)}</p>
+      <p dir="rtl" style="margin:0;font-size:11.5px;line-height:1.8;font-weight:600;color:var(--on-amber)">${bdi(res.hint)}</p>
     </div>` : ''}
     ${ok ? acts('ok', false) : acts('retry', true)}
   </div></div>`;
