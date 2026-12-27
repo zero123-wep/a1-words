@@ -300,6 +300,21 @@ check('الإتقان ٦: «فاكرها» لوحدها عمرها ما بتوص
   return 'seen فقط · box ≤ 2 · مش متقنة';
 });
 
+
+check('المدرب بيمر على Edge Function بس — مفيش مفتاح ولا بوابة مجهولة في المتصفح', () => {
+  ['api.apiaifree.com', 'api.apisfreellm.com', 'api.free.ai'].forEach((h) => {
+    assert(html.indexOf(h) < 0, 'لسه فيه بوابة مجهولة في الكود: ' + h);
+  });
+  assert(/functions\/v1\/coach/.test(html), 'مفيش مسار الـEdge Function');
+  assert(html.indexOf("headers['Authorization'] = 'Bearer ' + CloudAuth.session().access_token") > -1, 'الطلب مش بيبعت توكن المستخدم');
+  assert(/AI_EP = \[\];/.test(html), 'لسه فيه endpoint مباشر');
+  const fn = fs.readFileSync(path.join(ROOT, 'supabase/functions/coach/index.ts'), 'utf8');
+  assert(/Deno\.env\.get\('AI_API_KEY'\)/.test(fn), 'المفتاح مش من الأسرار');
+  assert(!/sk-[A-Za-z0-9]{10,}/.test(fn), 'فيه مفتاح مكتوب في الكود');
+  assert(!/SERVICE_ROLE/i.test(fn), 'service_role ظهر في الدالة');
+  assert(/getUser\(\)/.test(fn) && /rate_limited/.test(fn), 'مفيش تحقق مستخدم أو حد استخدام');
+  return 'Edge Function + توكن المستخدم + حد ٤٠/ساعة';
+});
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
