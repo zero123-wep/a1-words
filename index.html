@@ -8365,6 +8365,7 @@ function gsVocab() {
   GS_ALLOW.forEach((w) => { set[w] = 1; });
   try {
     Object.keys(S.words || {}).forEach((id) => { const w = BYID[id]; if (w && w.en) String(w.en).toLowerCase().split(/[^a-z']+/).forEach((t) => { if (t) set[t] = 1; }); });
+    UNITS.slice(0, 3).forEach((u) => { unitWords(u).forEach((w) => { if (w && w.en) String(w.en).toLowerCase().split(/[^a-z']+/).forEach((t) => { if (t) set[t] = 1; }); }); });
     UNITS.forEach((u) => {
       const st = uState(u.id);
       if (!(st && (st.done || st.passed))) return;
@@ -8427,6 +8428,9 @@ function gsSave(story) {
   try { localStorage.setItem(gsKey(), JSON.stringify({ title: story.title || '', lines: story.lines, questions: story.questions || [], at: Date.now() })); } catch (e) {}
 }
 function gsFallback() {
+  return { title: 'My day', lines: ['My name is Ali.', 'I am a student.', 'I go to school every day.', 'I like English.', 'My friend is happy.'], questions: [{ q: 'Who is a student?', opts: ['Ali', 'Sara', 'Omar'], a: 0 }], fixed: true };
+}
+function gsFallbackOld() {
   try {
     if (typeof STORY !== 'undefined' && STORY && STORY.length) {
       const ep = STORY[Math.min(STORY.length - 1, 0)];
@@ -8929,7 +8933,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.68';
+const APP_VER = '5.69';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
