@@ -309,6 +309,30 @@ function arText(t) {
   if (!/[\u0600-\u06FF]/.test(s)) return `<span dir="ltr" style="display:inline-block">${s}</span>`;
   return `<span dir="rtl">${bdi(s)}</span>`;
 }
+
+/* ===== نص عربي فيه إنجليزي: قاعدة واحدة لكل الكود =====
+   - الكلمة/الجملة الإنجليزية بتتعزل <bdi dir="ltr"> والنص العربي بره dir="rtl"
+   - ممنوع «» حوالين إنجليزي
+   - أي جملة إنجليزية في آخر سطر عربي بتطلع سطر لوحدها LTR محاذاة يمين
+*/
+function arEn(s) {
+  const raw = String(s == null ? '' : s);
+  const parts = raw.split(/([A-Za-z][A-Za-z0-9'’.,!?;:\/\- ]*[A-Za-z0-9.!?]|[A-Za-z])/g);
+  return parts.map((p2, i) => {
+    if (!p2) return '';
+    if (i % 2 === 1) return '<bdi dir="ltr">' + escH(p2.replace(/^[\s]+|[\s]+$/g, '') ? p2 : p2) + '</bdi>';
+    return escH(p2);
+  }).join('').replace(/«\s*(<bdi dir="ltr">[\s\S]*?<\/bdi>)\s*»/g, '$1').replace(/«\s*»/g, '');
+}
+function arEnBlock(s) {
+  const raw = String(s == null ? '' : s).trim();
+  const m = raw.match(/^([\s\S]*?[:：])\s*([A-Za-z][^\u0600-\u06FF]{6,})$/);
+  if (m && /[\u0600-\u06FF]/.test(m[1]) && (m[2].match(/[A-Za-z]{2,}/g) || []).length >= 2) {
+    return '<p class="sub" style="margin-top:10px;line-height:1.9" dir="rtl">' + arEn(m[1]) + '</p>'
+      + '<p class="sub" style="margin-top:6px;line-height:1.8;text-align:right" dir="ltr">' + escH(m[2].trim()) + '</p>';
+  }
+  return '<p class="sub" style="margin-top:10px;line-height:1.9" dir="rtl">' + arEn(raw) + '</p>';
+}
 function bdi(t, plain) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
@@ -2397,8 +2421,8 @@ function speakBody(it) {
 function grammarRuleCard(g) {
   if (!g || !g.explain || !g.explain.length) return '';
   return `<div class="card" style="padding:14px;margin-bottom:12px">
-    <div class="between"><b style="font-size:13.5px" dir="auto">${bdi(g.title || 'القاعدة')}</b><span class="kbd">اقرا القاعدة الأول</span></div>
-    ${g.explain.map((l, i) => `<p class="sub" style="margin-top:${i ? 8 : 10}px;line-height:1.9" dir="auto">${bdi(l, true)}</p>`).join('')}
+    <div class="between"><b style="font-size:13.5px" dir="rtl">${arEn(g.title || 'القاعدة')}</b><span class="kbd">اقرا القاعدة الأول</span></div>
+    ${g.explain.map((l, i) => arEnBlock(l).replace('margin-top:10px', 'margin-top:' + (i ? 8 : 10) + 'px')).join('')}
     ${g.table ? `<div style="margin-top:10px">${gGuideTable(g.table)}</div>` : ''}
   </div>`;
 }
@@ -3684,7 +3708,7 @@ function explainBody(k, info) {
   if (k === 'grammar') {
     const L = info.ref;
     return `<div class="card" style="padding:16px;margin-top:12px">
-      ${L.explain.map((line) => `<p class="sub" style="margin-top:${line === L.explain[0] ? '0' : '10px'};line-height:1.95" dir="auto">${bdi(line)}</p>`).join('')}
+      ${L.explain.map((line) => arEnBlock(line).replace('margin-top:10px', 'margin-top:' + (line === L.explain[0] ? '0' : '10px'))).join('')}
       ${L.table ? `<div style="margin-top:12px">${L.table}</div>` : ''}
     </div>`;
   }
@@ -11761,7 +11785,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.198';
+const APP_VER = '5.199';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

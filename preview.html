@@ -1602,6 +1602,30 @@ function arText(t) {
   if (!/[\u0600-\u06FF]/.test(s)) return `<span dir="ltr" style="display:inline-block">${s}</span>`;
   return `<span dir="rtl">${bdi(s)}</span>`;
 }
+
+/* ===== نص عربي فيه إنجليزي: قاعدة واحدة لكل الكود =====
+   - الكلمة/الجملة الإنجليزية بتتعزل <bdi dir="ltr"> والنص العربي بره dir="rtl"
+   - ممنوع «» حوالين إنجليزي
+   - أي جملة إنجليزية في آخر سطر عربي بتطلع سطر لوحدها LTR محاذاة يمين
+*/
+function arEn(s) {
+  const raw = String(s == null ? '' : s);
+  const parts = raw.split(/([A-Za-z][A-Za-z0-9'’.,!?;:\/\- ]*[A-Za-z0-9.!?]|[A-Za-z])/g);
+  return parts.map((p2, i) => {
+    if (!p2) return '';
+    if (i % 2 === 1) return '<bdi dir="ltr">' + escH(p2.replace(/^[\s]+|[\s]+$/g, '') ? p2 : p2) + '</bdi>';
+    return escH(p2);
+  }).join('').replace(/«\s*(<bdi dir="ltr">[\s\S]*?<\/bdi>)\s*»/g, '$1').replace(/«\s*»/g, '');
+}
+function arEnBlock(s) {
+  const raw = String(s == null ? '' : s).trim();
+  const m = raw.match(/^([\s\S]*?[:：])\s*([A-Za-z][^\u0600-\u06FF]{6,})$/);
+  if (m && /[\u0600-\u06FF]/.test(m[1]) && (m[2].match(/[A-Za-z]{2,}/g) || []).length >= 2) {
+    return '<p class="sub" style="margin-top:10px;line-height:1.9" dir="rtl">' + arEn(m[1]) + '</p>'
+      + '<p class="sub" style="margin-top:6px;line-height:1.8;text-align:right" dir="ltr">' + escH(m[2].trim()) + '</p>';
+  }
+  return '<p class="sub" style="margin-top:10px;line-height:1.9" dir="rtl">' + arEn(raw) + '</p>';
+}
 function bdi(t, plain) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
@@ -1609,8 +1633,8 @@ function bdi(t, plain) {
   const iso = (x) => `<bdi dir="ltr" style="display:inline-block">${x}</bdi>`;
   /* الأجزاء اللي بين «» بتتعزل زي ما هي — من غير أي تنصيص زيادة ومن غير تقطيع */
   return s.split(/(«[^»]*»)/).map((seg) => {
-    if (/^«[^»]*»$/.test(seg)) return /[A-Za-z]/.test(seg) ? iso(seg) : seg;
-    return seg.replace(/(?<![A-Za-z0-9'’\-\/.])[A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?(?![A-Za-z])/g, (m) => iso(ar ? '«' + m + '»' : m));
+    if (/^«[^»]*»$/.test(seg)) return /[A-Za-z]/.test(seg) ? iso(seg.slice(1, -1)) : seg;
+    return seg.replace(/(?<![A-Za-z0-9'’\-\/.])[A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?(?![A-Za-z])/g, (m) => iso(m));
   }).join('');
 }
 
@@ -3690,8 +3714,8 @@ function speakBody(it) {
 function grammarRuleCard(g) {
   if (!g || !g.explain || !g.explain.length) return '';
   return `<div class="card" style="padding:14px;margin-bottom:12px">
-    <div class="between"><b style="font-size:13.5px" dir="auto">${bdi(g.title || 'القاعدة')}</b><span class="kbd">اقرا القاعدة الأول</span></div>
-    ${g.explain.map((l, i) => `<p class="sub" style="margin-top:${i ? 8 : 10}px;line-height:1.9" dir="auto">${bdi(l, true)}</p>`).join('')}
+    <div class="between"><b style="font-size:13.5px" dir="rtl">${arEn(g.title || 'القاعدة')}</b><span class="kbd">اقرا القاعدة الأول</span></div>
+    ${g.explain.map((l, i) => arEnBlock(l).replace('margin-top:10px', 'margin-top:' + (i ? 8 : 10) + 'px')).join('')}
     ${g.table ? `<div style="margin-top:10px">${gGuideTable(g.table)}</div>` : ''}
   </div>`;
 }
@@ -4936,10 +4960,22 @@ function screenSkillExplain(k, id) {
       <button class="backbtn" ${id === 'video' ? `data-go="skill/${k}"` : `data-sklesson="${k}:${id}"`}>${ico('chev', 15)} رجوع</button>
       <span class="kbd">شرح بالفيديو</span>
     </div>
-    <p class="h1" style="font-size:20px">${bdi(info.title)}</p>
-    <div class="kbd" style="margin-top:4px">${bdi(info.tag)}</div>
+    <p class="h1" style="font-size:20px" dir="rtl">${bdi(info.title)}</p>
+    <div class="kbd" style="margin-top:4px" dir="rtl">${bdi(info.tag)}</div>
     ${v ? `<div class="card" style="padding:14px">
-      <div class="between"><b style="font-size:13.5px" dir="auto">${bdi(v.title || 'فيديو شرح الدرس')}</b><span class="kbd">${bdi(v.channel || '')}${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}</span></div>
+      ${(() => { let vt = String(v.title || 'فيديو شرح الدرس').replace(/\s+/g, ' ').trim();
+        /* عنوان مختلط (عربي + إنجليزي): بنعرض الأجزاء الإنجليزية بس في سطر LTR متصل — العربي مكانه سطر الدرس فوق */
+        if (/[\u0600-\u06FF]/.test(vt) && /[A-Za-z]/.test(vt)) {
+          const chunks = vt.split(/[\u0600-\u06FF]+/).map((x) => x.replace(/^[\s|·,،:;\-–—]+|[\s|·,،:;\-–—]+$/g, '').trim()).filter((x) => /[A-Za-z]/.test(x));
+          const uniq = [];
+          chunks.forEach((c) => { const cl = c.toLowerCase(); if (uniq.some((u) => u.toLowerCase().indexOf(cl) > -1)) return; for (let i = uniq.length - 1; i >= 0; i--) { if (cl.indexOf(uniq[i].toLowerCase()) > -1) uniq.splice(i, 1); } uniq.push(c); });
+          if (uniq.length) vt = uniq.join(' · ');
+        }
+        const vLat = /[A-Za-z]/.test(vt);
+        /* عنوان الفيديو: إنجليزي متصل في سطر لوحده — ممنوع bdi جواه وممنوع dir=auto */
+        return vLat ? `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="ltr">${escH(vt)}</p>`
+                    : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${escH(vt)}</p>`; })()}
+      <p class="kbd" style="margin:6px 0 0" dir="rtl"><bdi>${escH(v.channel || '')}</bdi>${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}</p>
       <a class="btn primary full" href="${escH(v.url)}" target="_blank" rel="noopener noreferrer" style="margin-top:12px;padding:15px;display:block;text-align:center;text-decoration:none">${ico('play', 16)} اتفرج على الفيديو</a>
       <p class="kbd" style="margin-top:8px;line-height:1.8">بيفتح في تاب جديد على يوتيوب — مش بيتحمّل جوه التطبيق.</p>
     </div>` : `<div class="vfall">مفيش فيديو شرح للدرس ده — ابدأ التدريب على طول.</div>`}
@@ -4965,7 +5001,7 @@ function explainBody(k, info) {
   if (k === 'grammar') {
     const L = info.ref;
     return `<div class="card" style="padding:16px;margin-top:12px">
-      ${L.explain.map((line) => `<p class="sub" style="margin-top:${line === L.explain[0] ? '0' : '10px'};line-height:1.95" dir="auto">${bdi(line)}</p>`).join('')}
+      ${L.explain.map((line) => arEnBlock(line).replace('margin-top:10px', 'margin-top:' + (line === L.explain[0] ? '0' : '10px'))).join('')}
       ${L.table ? `<div style="margin-top:12px">${L.table}</div>` : ''}
     </div>`;
   }
@@ -13042,7 +13078,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.193';
+const APP_VER = '5.199';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
