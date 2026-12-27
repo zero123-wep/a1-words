@@ -136,8 +136,8 @@ const Store = {
   read() {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
   },
-  write(raw) {
-    if (!BOOTED) { try { console.warn('blocked write before boot'); } catch (e) {} return false; }
+  write(raw, force) {
+    if (!BOOTED && !force) { try { console.warn('blocked write before boot'); } catch (e) {} return false; }
     try { localStorage.setItem(KEY, raw); } catch (e) { return false; }
     /* كل كتابة بتتمرّر على IDB كمان — مفيش مسار بيكتب في localStorage لوحده */
     this.mirror(raw);
@@ -229,15 +229,15 @@ const Store = {
       const cur = this.read();
       /* قاعدة: حِمل موجود وسليم ميتكتبش فوقه من النسخة الاحتياطية.
          الرجوع من IDB مسموح بس لما localStorage فاضي أو مش JSON صالح. */
-      if (!cur) { this.write(raw); return true; }
+      if (!cur) { this.write(raw, true); return true; }
       let a = null, b = null;
       try { a = JSON.parse(cur); } catch (e) { a = null; }
       try { b = JSON.parse(raw); } catch (e) { b = null; }
-      if (!a || typeof a !== 'object') { this.write(raw); return true; }   /* محلي تالف → IDB */
+      if (!a || typeof a !== 'object') { this.write(raw, true); return true; }   /* محلي تالف → IDB */
       if (!b || typeof b !== 'object') return false;
       /* الأحدث بوقت الحفظ، مش بالطول ولا بعدد الكلمات */
       const ta = Number(a.savedAt || 0), tb = Number(b.savedAt || 0);
-      if (tb > ta) { this.write(raw); return true; }
+      if (tb > ta) { this.write(raw, true); return true; }
       return false;
     }).catch(() => { this._ready = true; return false; });
   }
@@ -448,7 +448,7 @@ function scheduleAnswer(st, kind, ok, today) {
   }
   if (!ok) {
     const nb = m.box < 0 ? 0 : m.box >= 3 ? 1 : Math.max(0, m.box - 1);
-    return { ...m, box: nb, bad: m.bad + 1, lapses: m.lapses + (m.box >= 0 ? 1 : 0), reps: m.reps + 1, due: addDays(t, 1), last: t };
+    return { ...m, box: nb, bad: m.bad + 1, lapses: m.lapses + (m.box >= 0 ? 1 : 0), reps: m.reps + 1, due: addDays(t, 1), last: t, rev: Date.now(), dirty: 1 };
   }
   const sameDay = m.last === t;
   let nb = m.box < 0 ? 0 : Math.min(INTERVALS.length - 1, m.box + 1);
@@ -458,7 +458,7 @@ function scheduleAnswer(st, kind, ok, today) {
   if (lateBy >= 7) gap = Math.max(1, Math.round(gap * 0.5));       // رجعت متأخر كتير → قصّر
   else if (lateBy >= 2) gap = Math.max(1, Math.round(gap * 0.75));
   const inc = kind === 'produce' ? { produce: m.produce + 1 } : { recall: m.recall + 1 };
-  return { ...m, ...inc, box: nb, ok: m.ok + 1, reps: m.reps + 1, due: addDays(t, gap), last: t };
+  return { ...m, ...inc, box: nb, ok: m.ok + 1, reps: m.reps + 1, due: addDays(t, gap), last: t, rev: Date.now(), dirty: 1 };
 }
 /* ==MASTERY-END== */
 function applyWord(id, kind, ok, today) { const st = scheduleAnswer(S.words[id], kind, ok, today); S.words[id] = st; return st; }
@@ -883,7 +883,7 @@ function progressCard() {
       + (earned.length > 5 ? `<span class="bchip">+${fmt(earned.length - 5)}</span>` : '')
     : `<span class="kbd">لسه مفيش إنجازات — خلّص أول جلسة وهيتفتح أول واحد</span>`;
   return `<div class="card" style="padding:16px;margin-top:12px">
-    <div class="between"><b style="font-size:13.5px">تقدمي</b><span class="kbd">${fmt(started)} بدأتها · ${fmt(mastered)} متقنة</span></div>
+    <div class="between"><b style="font-size:13.5px">تقدمي</b><span class="kbd">${fmt(started)} بدأتها <i class="csep">|</i> ${fmt(mastered)} متقنة</span></div>
 
     <div class="between" style="margin-top:14px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>آخر 28 يوم</span><span>${fmt(S.days[todayKey()] || 0)} كلمة النهاردة</span></div>
     <div class="heat" style="margin-top:8px">${heat.join('')}</div>
@@ -1225,7 +1225,7 @@ function screenTopic(name) {
   return `<div class="screen">
     <div class="between" style="margin-bottom:12px">
       <div><p class="h1">${st.pool[0]?.ta || name}</p>
-        <p class="sub">${cnt(st.pool.length, 'word')} · ${fmt(st.done)} بدأتها · ${fmt(st.master)} متقنة</p></div>
+        <p class="sub">${cnt(st.pool.length, 'word')} <i class="csep">|</i> ${fmt(st.done)} بدأتها <i class="csep">|</i> ${fmt(st.master)} متقنة</p></div>
       <button class="btn ghost" data-go="words" aria-label="رجوع" style="width:42px;height:42px;padding:0;border-radius:14px">${ico('chev',18,'transform:scaleX(-1)')}</button>
     </div>
     <div class="card" style="padding:16px">
@@ -1258,7 +1258,7 @@ function screenTopic(name) {
       <div class="tile" ${unlocked ? `data-quiz="${name}"` : `data-lockquiz="${name}"`} style="padding:18px;${unlocked ? '' : 'opacity:.8'}">
         <div class="row" style="gap:12px"><div class="ico">${ico(unlocked ? 'brain' : 'lock', 18)}</div>
           <div style="flex:1"><b style="font-size:15px">اختبار الموضوع</b>
-            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}% · ${cnt(st.pool.length, 'q')}` : `${cnt(st.pool.length, 'q')} على كل كلمات الموضوع`) : `مقفول لحد ما تبدأ ${fmt(40)}٪ — انت بدأت ${fmt(st.done)} من ${cnt(st.pool.length, 'word')} (${fmt(st.pct)}٪)`}</div>
+            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}% <i class="csep">|</i> ${cnt(st.pool.length, 'q')}` : `${cnt(st.pool.length, 'q')} على كل كلمات الموضوع`) : `مقفول لحد ما تبدأ ${fmt(40)}٪ — انت بدأت ${fmt(st.done)} من ${cnt(st.pool.length, 'word')} (${fmt(st.pct)}٪)`}</div>
             ${unlocked ? '' : `<div style="height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:${Math.min(100, st.pct)}%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>`}
           </div>
           <div style="color:var(--muted)">${ico(unlocked ? 'chev' : 'lock', 18)}</div></div>
@@ -8735,7 +8735,7 @@ function tapShow(word) {
   if (ab) ab.addEventListener('click', () => {
     if (!S.words) S.words = {};
     const id = hit.id || (hit.t + '|' + hit.en);
-    if (!S.words[id]) { S.words[id] = { box: 0, due: Date.now(), seen: 0, ok: 0 }; addXp(1); save(); toast('اتحفظت في المراجعة'); }
+    if (!S.words[id]) { S.words[id] = { box: 0, due: todayKey(), seen: 0, ok: 0, reps: 1, last: todayKey() }; addXp(1); save(); toast('اتحفظت في المراجعة'); }
     else toast('هي في المراجعة أصلاً');
     tapHide();
   });
@@ -11895,7 +11895,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.218';
+const APP_VER = '5.222';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

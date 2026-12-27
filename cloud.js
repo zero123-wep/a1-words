@@ -228,7 +228,17 @@ var CloudSync = {
         body: JSON.stringify(body)
       }, token);
       ok = r.ok; status = r.status; error = r.ok ? null : r.body;
-      if (r.ok) pushed = body.length;
+      if (r.ok) {
+        pushed = body.length;
+        /* اللي اترفع خلاص مبقاش dirty — يقدر يستقبل تحديث السحابة بعد كده */
+        try {
+          rows.forEach((row) => {
+            const w = S.words && S.words[row.word_id];
+            if (w && w.dirty) { delete w.dirty; }
+          });
+          if (typeof save === 'function') save();
+        } catch (e) {}
+      }
     }
     const lrows = this.lessonSnapshot();
     if (lrows.length) {
@@ -263,9 +273,11 @@ var CloudSync = {
         return o;
       };
       if (!local) { S.words[id] = pack({}); applied++; return; }
+      /* قاعدة: أي شغل محلي لسه ما اترفعش (dirty) ما يتكتبش فوقه أبدًا */
+      if (local.dirty) { conflict++; return; }
       const lrev = Number(local.rev || local.r || 0);
       if (rrev > lrev) { S.words[id] = pack(local); applied++; }
-      else if (rrev < lrev) { conflict++; }
+      else if (rrev <= lrev) { conflict++; }   /* مساوي أو أقدم = مش متأكد → تعارض معلن */
     });
     this.applied += applied;
     this.conflict += conflict;
