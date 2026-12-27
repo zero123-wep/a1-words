@@ -3646,9 +3646,10 @@ function screenSkillExplain(k, id) {
     <p class="h1" style="font-size:20px" dir="rtl">${bdi(info.title)}</p>
     <div class="kbd" style="margin-top:4px" dir="rtl">${bdi(info.tag)}</div>
     ${v ? `<div class="card" style="padding:14px">
-      ${(() => { const vt = String(v.title || 'فيديو شرح الدرس'); const vAr = /[\u0600-\u06FF]/.test(vt);
-        return vAr ? `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${bdi(vt)}</p>`
-                   : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="ltr">${escH(vt)}</p>`; })()}
+      ${(() => { const vt = String(v.title || 'فيديو شرح الدرس'); const vLat = /[A-Za-z]/.test(vt);
+        /* عنوان الفيديو: إنجليزي متصل في سطر لوحده — ممنوع bdi جواه وممنوع dir=auto */
+        return vLat ? `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="ltr">${escH(vt)}</p>`
+                    : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${escH(vt)}</p>`; })()}
       <p class="kbd" style="margin:6px 0 0" dir="rtl"><bdi>${escH(v.channel || '')}</bdi>${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}</p>
       <a class="btn primary full" href="${escH(v.url)}" target="_blank" rel="noopener noreferrer" style="margin-top:12px;padding:15px;display:block;text-align:center;text-decoration:none">${ico('play', 16)} اتفرج على الفيديو</a>
       <p class="kbd" style="margin-top:8px;line-height:1.8">بيفتح في تاب جديد على يوتيوب — مش بيتحمّل جوه التطبيق.</p>
@@ -11752,7 +11753,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.195';
+const APP_VER = '5.196';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
