@@ -1,7 +1,7 @@
 {
-  "name": "كلماتي A1 — حفظ الكلمات باللعب",
-  "short_name": "كلماتي A1",
-  "description": "1211 كلمة إنجليزي مستوى A1 بطريقة لعبة مع تكرار متباعد.",
+  "name": "Learn English — تعلّم إنجليزي باللعب",
+  "short_name": "Learn English",
+  "description": "مفردات ومهارات إنجليزي باللعب والتكرار المتباعد — من A1 وطالع.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
