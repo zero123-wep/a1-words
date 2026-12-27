@@ -297,6 +297,25 @@ var CloudSync = {
   }
 };
 
+/* ---------- قياسات من السيرفر: أخطاء الواجهة وزمن الفتح ---------- */
+async function cloudTelemetry(kind, data) {
+  try {
+    if (typeof cloudReady !== 'function' || !cloudReady()) return false;
+    if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) return false;
+    const s = CloudAuth.session();
+    const uid = s && s.user && s.user.id;
+    if (!uid) return false;
+    const row = Object.assign({
+      user_id: uid,
+      kind: kind,
+      ver: (typeof APP_VER !== 'undefined' ? APP_VER : ''),
+      ua: String((navigator && navigator.userAgent) || '').slice(0, 180)
+    }, data || {});
+    const r = await cloudRest('client_telemetry', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify(row) }, s.access_token);
+    return !!r.ok;
+  } catch (e) { return false; }
+}
+
 /* ---------- تسجيل الدخول بجوجل (OAuth عبر Supabase) ---------- */
 CloudAuth.signInWithGoogle = function (redirectTo) {
   if (!cloudReady()) return { ok: false, reason: 'cloud_off' };
