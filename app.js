@@ -9706,8 +9706,11 @@ function talkEnClean(s) {
   t = t.replace(/[\u0600-\u06FF]+(?:[\s،؛:!؟]+[\u0600-\u06FF]+)*/g, ' ').replace(/\s+/g, ' ').trim();
   t = t.replace(/^[\s،؛:!؟.\-–—]+/, '').trim();
   if (!t) return '';
-  const m = t.match(/^[^.!?]*[.!?]?\s*(?:[^.!?]*[.!?]?)?/);
-  t = (m ? m[0] : t).trim();
+  /* جملتين كفاية، بس لو الجملة التالتة سؤال بنسيبها — السؤال هو اللي بيمشي المحادثة */
+  const segs = (t.match(/[^.!?]+[.!?]*/g) || [t]).map((x) => x.trim()).filter(Boolean);
+  const out = segs.slice(0, 2);
+  if (segs[2] && /\?/.test(segs[2]) && (out.join(' ').length + segs[2].length) <= 180) out.push(segs[2]);
+  t = out.join(' ').trim();
   if (t.length > 180) t = t.slice(0, 180).trim();
   return t;
 }
@@ -9731,6 +9734,7 @@ function talkSplit(raw) {
   });
   if (en && talkLangLine(en) !== 'en') en = '';
   if (ar && !aiArOk(ar, 14)) ar = '';
+  if (!en) ar = '';   // مفيش سطر إنجليزي يعني هنعيد الطلب — تلميح عربي لوحده مش مفيد
   return { en: en, ar: ar };
 }
 /* لو الموديل رد عربي كله: بنطلب سطر إنجليزي صريح بدل ما نحط عربي مكان الإنجليزي */
@@ -11353,7 +11357,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.166';
+const APP_VER = '5.167';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
