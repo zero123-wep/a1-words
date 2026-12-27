@@ -1413,8 +1413,8 @@ function screenGate() {
   return `<div class="gate">
     <div class="gate-in">
       <div class="gate-brand">
-        <div class="gate-logo">ك</div>
-        <p class="h1" style="margin-top:12px">كلماتي A1</p>
+        <div class="gate-logo" aria-label="Learn English"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M20 16v32h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16h12M38 32h10M38 48h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
+        <p class="h1" style="margin-top:12px">Learn English</p>
         <p class="sub" style="margin-top:4px">١١٨٤ كلمة · ٧ مهارات · خطة يومية على مقاسك</p>
       </div>
       <button class="btn google" data-gate="google"><span class="gico" aria-hidden="true">G</span> كمّل بجوجل</button>
@@ -1607,7 +1607,7 @@ function screenSettings() {
       <button class="btn ghost full" id="resetBtn" style="margin-top:12px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
     </div>
 
-    <p class="kbd" style="text-align:center;margin-top:14px">كلماتي A1 · ${cnt(WORDS.length, 'word')}<br>النسخة ${fmt(+APP_VER)}</p>
+    <p class="kbd" style="text-align:center;margin-top:14px">Learn English · ${cnt(WORDS.length, 'word')}<br>النسخة ${fmt(+APP_VER)}</p>
   </div>`;
 }
 /* ================= نظام الوحدات والجلسة اليومية ================= */
@@ -9549,7 +9549,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.109';
+const APP_VER = '5.110';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
