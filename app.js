@@ -10247,7 +10247,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.147';
+const APP_VER = '5.148';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10820,6 +10820,14 @@ try {
   window.addEventListener('error', (e) => noteErr('error', e && e.message, (e && e.filename ? e.filename.split('/').pop() : '') + ':' + (e && e.lineno ? e.lineno : '')));
   window.addEventListener('unhandledrejection', (e) => noteErr('promise', (e && e.reason && (e.reason.message || e.reason)) || 'rejection'));
   try { if (typeof CloudSync !== 'undefined' && CloudSync.startAutoFlush) CloudSync.startAutoFlush(); } catch (e) {}
+  /* تصحيح عدّاد دروس المفردات لو كان اتضاعف قبل 5.147 */
+  try {
+    if (S && S.lp && S.sk && S.sk.word) {
+      const set = {}; Object.keys(S.lp).forEach((k) => { const m = /^word:u?(\d+)$/.exec(k); if (m) set[m[1]] = 1; });
+      const n = Object.keys(set).length;
+      if (n > 0 && Number(S.sk.word.done || 0) > n) { S.sk.word.done = n; save(); }
+    }
+  } catch (e) {}
   setTimeout(() => { try { S.perf = { boot: Math.round(performance.now()), at: Date.now(), v: APP_VER }; save(); if (typeof cloudTelemetry === 'function') cloudTelemetry('boot', { ms: S.perf.boot }); } catch (e) {} }, 0);
 } catch (e) {}
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
