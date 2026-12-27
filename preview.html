@@ -817,6 +817,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
   .screen:has(> .hero2){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;opacity:1!important;animation:none!important}
   .screen:has(> .hero2) > *{margin-top:0!important;margin-bottom:0!important;opacity:1!important;animation:none!important}
   .screen:has(> .hero2) > .topbar,.screen:has(> .hero2) > .hero2,.screen:has(> .hero2) > .statrow{grid-column:1 / -1}
+  .screen > .md:has(> .homehero){max-width:780px;margin-left:auto;margin-right:auto}
 }
 
 /* كروت بيضاء بس — البنفسجي الثقيل محجوز لكارت واحد في الشاشة */
@@ -2042,7 +2043,8 @@ function runGo(r) {
   if (!r) return;
   if (r.kind === 'test') return go('test', { n: r.u ? r.u.n : 1 });
   if (r.kind === 'lesson') return go('lessonrun', { id: r.lesson });
-  if (r.kind === 'drill') return go('drill', { k: r.sk });
+  if (r.kind === 'drill') return go('drill', { k: r.sk, lvl: r.lvl });
+  if (r.kind === 'daily') return go('daily');
   return go('home');
 }
 function runResumeCard() {
@@ -2115,7 +2117,7 @@ function screenHome() {
       </div>
     </div>
 
-    <div style="background:linear-gradient(165deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:26px;padding:16px;color:#fff;box-shadow:0 20px 34px -24px rgba(91,52,232,.95)">
+    <div class="homehero" style="background:linear-gradient(165deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:26px;padding:16px;color:#fff;box-shadow:0 20px 34px -24px rgba(91,52,232,.95)">
       <div class="row" style="justify-content:space-between;gap:10px">
         <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.85)">جلسة النهاردة${live ? ' · خطوة ' + fmt(stepNow) + ' / ' + fmt(stepAll) : ''}</span>
         <span class="chip" style="height:26px;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:11.5px;padding:0 10px">${ico('clock', 13)} ${cnt(Math.max(3, Math.round(S.goal / 2.5)), 'min')}</span>
@@ -2135,13 +2137,15 @@ function screenHome() {
     </div>
 
     <div class="grid2" style="margin-top:12px">
-      <button class="card" data-go="skills" style="padding:13px 14px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1">
-        <div class="row" style="justify-content:space-between;align-items:flex-start">
-          <span class="lbl">خطة A1</span><span class="sub mono" style="font-size:11.5px"><span class="en">${mdn(planPct)}%</span></span>
+      <button class="card" data-go="skills" style="padding:14px 16px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%">
+        <div style="min-width:0;flex:1">
+          <div class="row" style="gap:8px;align-items:center"><span class="lbl">خطة A1</span><span class="chip" style="height:24px;font-size:11px;padding:0 9px">${fmt(UNITS.length)} وحدة</span></div>
+          <div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.3">${unitsDone ? 'خلصت <span class="en">' + mdn(unitsDone) + '</span> من <span class="en">' + mdn(UNITS.length) + '</span> وحدة' : 'لسه ما بدأتش'}<br><span class="sub" style="font-size:12.5px;margin:0">${unitsDone ? 'فاضل <span class="en">' + mdn(UNITS.length - unitsDone) + '</span> وحدة على الخطة كاملة' : 'ابدأ أول وحدة وكمّل خطة A1'}</span></div>
         </div>
-        <div class="num" style="font-size:19px;font-weight:700;margin-top:4px"><span class="en">${mdn(unitsDone)} / ${mdn(UNITS.length)}</span></div>
-        <div class="sub" style="font-size:12px">وحدة خلصتها</div>
-        <div class="bar sm" style="margin-top:8px"><i style="width:${planPct}%"></i></div>
+        <div style="position:relative;width:64px;height:64px;flex:none">
+          ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:12.5px;font-weight:700"><span class="en">${mdn(planPct)}%</span></div>
+        </div>
       </button>
     </div>
 
@@ -2256,9 +2260,8 @@ function sameMeaning(a, b) {
   if (A === B) return true;
   const ka = arKeyWords(A), kb = arKeyWords(B);
   if (!ka.length || !kb.length) return false;
-  const small = ka.length <= kb.length ? ka : kb;
-  const big = ka.length <= kb.length ? kb : ka;
-  return small.every((t) => big.indexOf(t) >= 0);
+  /* أي كلمة معنى مشتركة = معنى قريب (زي «مرحبا» في «هاي / مرحبا» و«أهلا / مرحبا») */
+  return ka.some((t) => kb.indexOf(t) >= 0);
 }
 function pickDistractors(w, n, pool) {
   const take = (base) => {
@@ -3581,7 +3584,11 @@ function buildTest(u) {
   return { kind: 'test', u, c, steps: shuffleIn(items), i: 0, ok: 0, picked: null, built: [], done: false };
 }
 
-function startDaily() { RUN = buildDaily(); go('daily'); }
+function startDaily() {
+  const saved = (!RUN || RUN.kind !== 'daily' || RUN.done) ? loadRun() : null;
+  RUN = (saved && saved.kind === 'daily') ? saved : buildDaily();
+  go('daily');
+}
 function startTest(n) { const u = UNITS_N[n]; if (!u) return; RUN = buildTest(u); go('test', { n }); }
 
 /* ---------- شاشة الجلسة ---------- */
@@ -3616,7 +3623,8 @@ function loadRun() {
     if (!r || !Array.isArray(r.steps) || !r.steps.length) return null;
     if (r.uN) { r.u = UNITS_N[r.uN]; if (!r.u) return null; r.c = contentOf(r.u); }
     if (r.done && r.doneDay !== todayKey()) return null;
-    if (r.kind === 'daily') return null;
+    /* جلسة النهاردة تترجع لو من نفس اليوم — قبل كده كانت بتترمي فبتتبني من الأول */
+    if (r.kind === 'daily' && r.savedDay && r.savedDay !== todayKey()) return null;
     return r;
   } catch (e) { return null; }
 }
@@ -11080,6 +11088,24 @@ function aiFresh(ms) {
 function aiCoolLeft() { try { return Math.max(1, Math.ceil((AI_COOL - Date.now()) / 60000)); } catch (e) { return 10; } }
 /* المدرّب متاح لو فيه جلسة ونت، حتى لو في cooldown: الشاشة ما تتقفلش */
 function aiTalkOn() { try { return navigator.onLine !== false && !!aiEndpoint(); } catch (e) { return false; } }
+
+/* ===== هوية المدرّس: تتضاف لكل نداء AI، وكل نداء بيعرّف مهمته في TASK: ===== */
+const TUTOR_IDENTITY = 'إنت مدرّس إنجليزي لمتعلم مصري مستواه A1. اشرح بالعامية المصرية القصيرة، والإنجليزي للجملة المصححة بس. '
+  + 'أي ملاحظة لازم تعيد صياغة جملة الطالب بعد التصحيح، مش القاعدة لوحدها. ممنوع تسأل أسئلة، وممنوع تكرر نفس الملاحظة، وأقصى ٣ ملاحظات. '
+  + 'لو الإجابة صح متخترعش غلط.';
+function tutorMsgs(msgs) {
+  const arr = (Array.isArray(msgs) ? msgs : []).map((m) => ({ role: m && m.role, content: String(m && m.content == null ? '' : m.content) }));
+  const sys = TUTOR_IDENTITY.slice(0, 1000);
+  const i = arr.findIndex((m) => m.role === 'system');
+  if (arr.length < 8) {
+    const k = arr.findIndex((m) => m.role === 'system');
+    arr.unshift({ role: 'system', content: sys });
+    if (k >= 0) arr[k + 1].content = ('TASK: ' + arr[k + 1].content).slice(0, 1200);
+    return arr;
+  }
+  if (i >= 0) arr[i] = { role: 'system', content: (sys + ' TASK: ' + arr[i].content).slice(0, 1200) };
+  return arr;
+}
 async function aiCall(msgs, opt) {
   const eps = (opt && opt.eps) || AI_EP;
   /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
@@ -11087,6 +11113,7 @@ async function aiCall(msgs, opt) {
   const fnUrl = aiEndpoint();
   if (!eps.length && !fnUrl) throw new Error('ai-not-configured');
   if (!eps.length) eps.push({ u: fnUrl });
+  msgs = tutorMsgs(msgs);
   let last = null;
   for (let i = 0; i < eps.length; i++) {
     for (let a = 0; a < 2; a++) {
@@ -13212,7 +13239,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.228';
+const APP_VER = '5.234';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13266,7 +13293,7 @@ function parseHash() {
   if (h.startsWith('story/')) return { name: 'storyep', n: +h.slice(6) || 1 };
   if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
   if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
-  const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun', 'story', 'listenlab', 'dict', 'diallist', 'writelab'];
+  const known = ['home', 'session', 'daily', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun', 'story', 'listenlab', 'dict', 'diallist', 'writelab'];
   return known.includes(h) ? { name: h } : { name: 'notfound', path: h };
 }
 let lastRouteKey = null;
@@ -13321,6 +13348,7 @@ function render() {
     if (!RUN || RUN.kind !== 'review' || RUN.src !== src) RUN = buildReview(src === 'new' ? 5 : 20, src);
     html = RUN ? screenRun() : screenHome();
   }
+  else if (route.name === 'daily') { if (!RUN || RUN.kind !== 'daily') RUN = buildDaily(); html = RUN ? screenRun() : screenHome(); }
   else if (route.name === 'listenlab') html = screenListenLab();
   else if (route.name === 'dict') html = screenDict();
   else if (route.name === 'diallist') html = screenDialList();
@@ -13720,7 +13748,7 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
   const spsp = app.querySelector('[data-speedstop]'); if (spsp) spsp.addEventListener('click', stopSpeed);
 
   /* ---------- الوحدات والجلسة اليومية ---------- */
-  if (route.name === 'test' || route.name === 'drill' || route.name === 'lessonrun' || route.name === 'review' || route.name === 'newwords' || route.name === 'bookrun') {
+  if (route.name === 'test' || route.name === 'drill' || route.name === 'lessonrun' || route.name === 'daily' || route.name === 'review' || route.name === 'newwords' || route.name === 'bookrun') {
     const ss = app.querySelector('[data-speedstart]'); if (ss) ss.addEventListener('click', startSpeed);
     const sp = app.querySelector('[data-speedstop]'); if (sp) sp.addEventListener('click', stopSpeed);
     const quit = app.querySelector('[data-quit]');
