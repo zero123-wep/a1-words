@@ -1656,6 +1656,7 @@ function authDo(kind) {
       AUTH.name = (CloudAuth.user() && CloudAuth.user().email) ? String(CloudAuth.user().email).split('@')[0] : '';
       AUTH.view = kind === 'up' ? 'done' : (seenWelcome() ? 'done' : 'welcome');
       if (kind === 'up') markWelcome();
+      try { syncName(); } catch (e) {}
       AUTH.err = '';
       /* بعد الدخول: اسحب تقديم السحابة على طول (جهاز جديد) + شاشة المقارنة لو فيه تقدّم محلي */
       try { afterAuth(); } catch (e) { render(); }
@@ -1665,6 +1666,33 @@ function authDo(kind) {
     AUTH.err = authErr(r); render();
   }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — جرّب تاني.'; render(); });
 }
+/* ---------- اسم المستخدم: من metadata الحساب أو من الإيميل ---------- */
+function identityName() {
+  try {
+    const u = (typeof CloudAuth !== 'undefined' && CloudAuth.user) ? CloudAuth.user() : null;
+    if (!u) return '';
+    const m = u.user_metadata || {};
+    let n = m.full_name || m.name || m.display_name || m.first_name || '';
+    n = String(n || '').trim();
+    if (!n && u.email) {
+      n = String(u.email).split('@')[0].replace(/[._-]+/g, ' ').trim();
+      n = n.replace(/\d+/g, '').trim() || n;
+    }
+    if (n.length > 24) n = n.slice(0, 24);
+    return n;
+  } catch (e) { return ''; }
+}
+function syncName() {
+  try {
+    const n = identityName();
+    if (!n) return false;
+    if (S.name === n) return false;
+    S.name = n;
+    save();
+    return true;
+  } catch (e) { return false; }
+}
+
 function seenWelcome() { try { const u = CloudAuth.user(); return !!(u && localStorage.getItem('a1_welc_' + u.id)); } catch (e) { return false; } }
 function markWelcome() { try { const u = CloudAuth.user(); if (u) localStorage.setItem('a1_welc_' + u.id, '1'); } catch (e) {} }
 document.addEventListener('click', (e) => {
@@ -1752,7 +1780,7 @@ function accountCard() {
   }
   return `<div class="card" style="margin-top:14px;padding:16px">
     <div class="between"><b style="font-size:13.5px">الحساب</b><span class="kbd">${bdi(mail)}</span></div>
-    <p class="kbd" style="margin-top:8px">آخر مزامنة: ${last || 'لسه'} · في الطابور: ${typeof SyncQueue !== 'undefined' ? fmt(SyncQueue.size()) : '٠'}</p>
+    <p class="kbd" style="margin-top:8px">آخر مزامنة: ${last || 'لسه'}${(typeof SyncQueue !== 'undefined' && SyncQueue.size()) ? ' · فيه ' + cnt(SyncQueue.size(), 'تغيير') + ' لسه ما اتزامنش' : ' · كله متزامن ✓'}</p>
     <div style="display:flex;gap:8px;margin-top:10px">
       <button class="btn primary" data-acc="sync" style="flex:1;padding:11px">زامن دلوقتي</button>
       <button class="btn" data-acc="out" style="flex:1;padding:11px">خروج</button>
@@ -2418,6 +2446,29 @@ function finishRun() {
     st.lastDaily = todayKey();
   }
 
+  /* سجل الأحداث: كل حدث مهم بيتسجل — ده اللي المدرّب وشاشات التقدم بيقروا منه */
+  try {
+    let kind = 'session', ref = null, label = null;
+    if (r.kind === 'test') { kind = 'unit'; ref = 'u' + r.u.n; label = 'اختبار وحدة ' + fmt(r.u.n); }
+    else if (r.kind === 'lesson') { kind = 'lesson'; ref = r.lesson; label = (typeof gLesson === 'function' && gLesson(r.lesson)) ? gLesson(r.lesson).title : 'درس قواعد'; }
+    else if (r.kind === 'drill') { kind = 'drill'; ref = r.sk; label = 'تدريب ' + (SKMETA[r.sk] ? SKMETA[r.sk].name : r.sk); }
+    else if (r.kind === 'review') { kind = 'session'; ref = 'review'; label = 'مراجعة كلمات'; }
+    else { kind = 'session'; ref = 'daily'; label = 'جلسة يومية'; }
+    if (typeof actLog === 'function') actLog(kind, { ref: ref, label: label, score: pct });
+    /* دروس المفردات/الوحدات بتتكتب في نفس جدول تقدّم الدروس اللي الشاشات بتقرا منه */
+    if ((r.kind === 'test' || (r.kind === 'drill' && r.sk === 'word')) && r.u) {
+      if (!S.lp) S.lp = {};
+      const key = 'word:u' + r.u.n;
+      const prev = S.lp[key];
+      const prevPct = prev && prev.total ? Math.round((prev.best / prev.total) * 100) : 0;
+      if (pct > prevPct) S.lp[key] = { best: pct, total: 100, at: Date.now() };
+      if (pct >= 80) {
+        const ws = (S.sk && S.sk.word) || (S.sk.word = { n: 0, ok: 0, best: 0, lvl: 1 });
+        ws.done = Math.max(Number(ws.done || 0), Object.keys(S.lp).filter((k) => k.indexOf('word:') === 0).length);
+      }
+      save();
+    }
+  } catch (e) {}
   save();
   r.done = true; r.pct = pct; r.doneDay = todayKey();
   if (pct >= 80) { burst(); sfx('level'); }
@@ -8894,6 +8945,46 @@ function aiEndpoint() {
 }
 const AI_EP = [];
 const AI_SYS = 'You are an English tutor for an Egyptian A1 beginner. Explanations ONLY in short Egyptian colloquial Arabic (عامية مصرية). English only for the corrected sentence. Max 60 words.';
+/* ---------- سياق المدرّب: صورة حقيقية عن تقدّم المتعلّم ---------- */
+function coachContext() {
+  try {
+    const L = [];
+    const today = todayKey();
+    const words = Object.keys((S && S.words) || {}).length;
+    const learned = Object.keys((S && S.words) || {}).filter((k) => S.words[k] && ((S.words[k].box ?? -1) >= 0 || (S.words[k].a || S.words[k].reps || 0) > 0)).length;
+    const due = (typeof dueWords === 'function') ? dueWords().length : 0;
+    const mis = (typeof bookCount === 'function') ? bookCount() : 0;
+    L.push('words started ' + learned + '/' + words + ', due for review today ' + due + ', mistake book ' + mis + '.');
+    const skills = [];
+    Object.keys(typeof SKMETA === 'object' ? SKMETA : {}).forEach((k) => {
+      const st = (S.sk && S.sk[k]) || {};
+      const lvl = (typeof skLvl === 'function') ? skLvl(k) : 1;
+      const acc = st.n ? Math.round(((st.ok || 0) / st.n) * 100) : 0;
+      skills.push(SKMETA[k].name + ' level ' + lvl + (st.n ? ' accuracy ' + acc + '%' : ' no attempts yet'));
+    });
+    if (skills.length) L.push('Skills: ' + skills.join(' | ') + '.');
+    const acts = (Array.isArray(S.acts) ? S.acts : []).slice(-8);
+    const todayActs = acts.filter((x) => new Date(x.at).toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10));
+    if (todayActs.length) L.push('Finished today: ' + todayActs.map((x) => (x.label || x.kind) + (x.score != null ? ' (' + x.score + '%)' : '')).join(' | ') + '.');
+    else L.push('Finished today: nothing yet.');
+    const allActs = acts.slice(-5).map((x) => (x.label || x.kind) + (x.score != null ? ' ' + x.score + '%' : ''));
+    if (allActs.length) L.push('Recent: ' + allActs.join(' | ') + '.');
+    const u = (typeof nextUnit === 'function') ? nextUnit() : null;
+    if (u) L.push('Current unit: ' + u.n + ' - ' + u.title + '.');
+    if (mis) {
+      const bk = (S.book || []).slice(0, 5).map((w) => (typeof w === 'string' ? w : (w && w.en) || '')).filter(Boolean);
+      if (bk.length) L.push('Words he keeps missing: ' + bk.join(', ') + '.');
+    }
+    L.push('Today is ' + today + '.');
+    return 'LEARNER CONTEXT: ' + L.join(' ');
+  } catch (e) { return ''; }
+}
+function coachSys() {
+  const base = (typeof AI_SYS === 'string') ? AI_SYS : '';
+  const c = coachContext();
+  return base + ' You always receive a LEARNER CONTEXT block about this learner. Use it: mention his real progress when it helps (lessons he finished today, accuracy, weakest skill), and never invent numbers that are not in it.' + (c ? ' ' + c : '');
+}
+
 const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 beginner. Reply in very simple A1 English only: one or two short sentences, then one easy question. Never correct him now. Max 25 words.';
 
 const AI_V3 = 'watch|play|study|like|live|work|want|need|eat|drink|read|write|speak|come|make|take|get|know|think|see|look|help|open|close|start|finish|love|hate|walk|run|swim|sleep|wear|buy|say|tell|give|use|try|carry|wash|fix|miss|pass|teach|cook|clean|drive|ride|sit|stand|feel|call|ask|answer|listen|travel|visit|learn|remember|forget|understand|change|choose|pay|send|bring|sing|dance|draw|paint|count|smile|fly|meet|leave|arrive|stop|turn|show|push|pull';
@@ -9192,7 +9283,7 @@ function talkReview() {
   TALK.busy = true; TALK.end = null; render();
   const msg = 'Transcript of an Egyptian A1 beginner:\n' + mine.map((m) => '- ' + m).join('\n') +
     '\nGive at most 3 short lines in Egyptian colloquial Arabic: each line = the mistake in his sentence, then the correct English. No intro, no English explanation.';
-  aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }], { timeout: 15000 }).then((raw) => {
+  aiCall([{ role: 'system', content: coachSys() }, { role: 'user', content: msg }], { timeout: 15000 }).then((raw) => {
     const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 600);
     TALK.busy = false;
     /* من كلام الموديل بناخد الجمل الإنجليزية اللي تعدي محرّك القواعد بس — مش أي ادّعاء عربي */
@@ -9379,7 +9470,7 @@ function homeAsk(q) {
   if (cached) { HA = { q: t, a: cached, busy: false, cached: true }; render(); return; }
   if (!aiOnline()) { HA = { q: t, a: 'محتاج نت عشان أجاوب على الأسئلة. التصحيح في الدروس شغال أوفلاين عادي.', busy: false, off: true }; render(); return; }
   const msg = 'Student question (Egyptian A1 beginner): ' + t + '\nAnswer in short Egyptian colloquial Arabic, max 40 words. English only for example words, inside quotes.';
-  aiQueue(() => aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }], { timeout: 15000 }), 1)
+  aiQueue(() => aiCall([{ role: 'system', content: coachSys() }, { role: 'user', content: msg }], { timeout: 15000 }), 1)
     .then((raw) => {
       const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 400);
       const ok = aiArOk(clean, 20);
@@ -9946,7 +10037,7 @@ function aiExplainAsk(key, lessonLine, written, q) {
   if (!aiOnline()) { AEX[key] = { a: written || 'الشرح المكتوب فوق هو المرجع.', busy: false, fallback: true, q: t }; render(); return; }
   const msg = 'Lesson: ' + lessonLine + '\nWritten explanation: ' + String(written || '').slice(0, 500) +
     '\nStudent question: ' + t + '\nAnswer in short Egyptian colloquial Arabic, max 45 words. English only for example words, inside quotes. Do not add a rule that is not in this lesson.';
-  aiQueue(() => aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }], { timeout: 14000 }), 1)
+  aiQueue(() => aiCall([{ role: 'system', content: coachSys() }, { role: 'user', content: msg }], { timeout: 14000 }), 1)
     .then((raw) => {
       const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 320);
       if (aiArOk(clean, 12)) {
@@ -10176,7 +10267,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.141';
+const APP_VER = '5.142';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10735,11 +10826,12 @@ if ('serviceWorker' in navigator) {
 try {
   window.addEventListener('error', (e) => noteErr('error', e && e.message, (e && e.filename ? e.filename.split('/').pop() : '') + ':' + (e && e.lineno ? e.lineno : '')));
   window.addEventListener('unhandledrejection', (e) => noteErr('promise', (e && e.reason && (e.reason.message || e.reason)) || 'rejection'));
+  try { if (typeof CloudSync !== 'undefined' && CloudSync.startAutoFlush) CloudSync.startAutoFlush(); } catch (e) {}
   setTimeout(() => { try { S.perf = { boot: Math.round(performance.now()), at: Date.now(), v: APP_VER }; save(); if (typeof cloudTelemetry === 'function') cloudTelemetry('boot', { ms: S.perf.boot }); } catch (e) {} }, 0);
 } catch (e) {}
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
-try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
+try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 
 /* ---------- كشف النسخة الجديدة ---------- */
 function verNum(v) { return String(v || '').split('.').map(Number); }

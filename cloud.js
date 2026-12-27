@@ -388,6 +388,85 @@ async function cloudTelemetry(kind, data) {
   } catch (e) { return false; }
 }
 
+/* ---------- سجل الأحداث: كل حاجة بتحصل في المنصة بتتسجل محليًا وعلى السيرفر ---------- */
+function actLog(kind, opt) {
+  try {
+    if (typeof S === 'undefined' || !S) return null;
+    const o = opt || {};
+    const ev = {
+      kind: String(kind || 'event').slice(0, 24),
+      ref: o.ref == null ? null : String(o.ref).slice(0, 64),
+      label: o.label == null ? null : String(o.label).slice(0, 120),
+      score: o.score == null ? null : Math.max(0, Math.min(100, Math.round(Number(o.score) || 0))),
+      at: Date.now()
+    };
+    if (!Array.isArray(S.acts)) S.acts = [];
+    S.acts.push(ev);
+    if (S.acts.length > 60) S.acts = S.acts.slice(-60);
+    try { save(); } catch (e) {}
+    cloudPushAct(ev);
+    return ev;
+  } catch (e) { return null; }
+}
+
+async function cloudPushAct(ev) {
+  try {
+    if (typeof cloudReady !== 'function' || !cloudReady()) return false;
+    if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) return false;
+    const s = CloudAuth.session();
+    const uid = s && s.user && s.user.id;
+    if (!uid) return false;
+    const row = {
+      user_id: uid,
+      event_id: String(uid) + ':' + ev.kind + ':' + ev.at + ':' + Math.random().toString(36).slice(2, 8),
+      kind: ev.kind,
+      ref: ev.ref,
+      label: ev.label,
+      score: ev.score,
+      meta: { ver: (typeof APP_VER !== 'undefined' ? APP_VER : '') }
+    };
+    const r = await cloudRest('activity_log?on_conflict=event_id', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' },
+      body: JSON.stringify(row)
+    }, s.access_token);
+    return !!r.ok;
+  } catch (e) { return false; }
+}
+
+async function cloudPullActivity(n) {
+  try {
+    if (typeof cloudReady !== 'function' || !cloudReady()) return [];
+    if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) return [];
+    const s = CloudAuth.session();
+    if (!s) return [];
+    const r = await cloudRest('activity_log?select=kind,ref,label,score,created_at&order=created_at.desc&limit=' + (n || 12), { method: 'GET' }, s.access_token);
+    return (r.ok && Array.isArray(r.body)) ? r.body : [];
+  } catch (e) { return []; }
+}
+
+/* ---------- الطابور بيتفرّغ لوحده: لما النت يرجع أو كل شوية ---------- */
+CloudSync.pending = function () { try { return SyncQueue.size(); } catch (e) { return 0; } };
+CloudSync.startAutoFlush = function () {
+  if (this._autoStarted) return;
+  this._autoStarted = true;
+  const kick = () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      if (typeof cloudReady !== 'function' || !cloudReady()) return;
+      if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) return;
+      if (!SyncQueue.due().length) return;
+      this.syncNow().catch(() => {});
+    } catch (e) {}
+  };
+  try {
+    window.addEventListener('online', () => { kick(); setTimeout(kick, 1500); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+  } catch (e) {}
+  this._autoTimer = setInterval(kick, 20000);
+  setTimeout(kick, 4000);
+};
+
 /* ---------- تسجيل الدخول بجوجل (OAuth عبر Supabase) ---------- */
 CloudAuth.signInWithGoogle = function (redirectTo) {
   if (!cloudReady()) return { ok: false, reason: 'cloud_off' };
