@@ -251,11 +251,13 @@ function save() {
   try { if (typeof CloudSync !== 'undefined') CloudSync.markDirty(); } catch (e) {}
   return ok;
 }
+let LOAD_FAILED = false;
 function load() {
-  try { return Store.load(); } catch (e) { return DEFAULT(); }
+  try { return Store.load(); } catch (e) { LOAD_FAILED = true; return DEFAULT(); }
 }
 /* التحميل الحقيقي — بعد ما Store اتعرّف */
 S = migrate(load());
+if (LOAD_FAILED) setTimeout(() => { try { toast('مش قادر أقرا تقدّمك من الجهاز — متكملش قبل ما نحل ده.'); } catch (e) {} }, 1200);
 
 
 /* ---------- تصدير واستيراد التقدم (ملف حقيقي، مش مخزن في المتصفح) ---------- */
@@ -2231,6 +2233,11 @@ const RUNKEY = 'a1_run_v2';
 function runRouteName(r) {
   if (!r) return 'home';
   return r.kind === 'daily' ? 'daily' : r.kind === 'test' ? 'test' : r.kind === 'drill' ? 'drill' : 'lessonrun';
+}
+let RUN_SAVE_T = 0;
+function saveRunSoon() {
+  clearTimeout(RUN_SAVE_T);
+  RUN_SAVE_T = setTimeout(() => { try { saveRun(); } catch (e) {} }, 260);
 }
 function saveRun() {
   try {
@@ -11847,7 +11854,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.209';
+const APP_VER = '5.210';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12448,7 +12455,10 @@ function bind() {
 applyTheme();
 const _render = render;
 /* ⚠️ render ممنوع ينادي الموديل — أي توليد هنا بيولّد نداء مع كل رسمة. */
-render = function () { _render.apply(this, arguments); try { saveRun(); } catch (e) {} };
+render = function () { _render.apply(this, arguments); saveRunSoon(); };
+/* أي خروج/تصغير: نحفظ الجلسة فورًا قبل ما الحالة تضيع */
+window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { saveRun(); } catch (e) {} } });
+window.addEventListener('pagehide', () => { try { saveRun(); } catch (e) {} });
 RUN = loadRun();
 route = parseHash();
 /* ⚠️ تغيير route ممنوع ينادي الموديل — التوليد في talkOpen/talkNewTopic بس. */
@@ -12482,7 +12492,7 @@ if ('serviceWorker' in navigator) {
         setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); }, 120);
       }, true);
     };
-    setInterval(bar, 1200);
+    const _barT = setInterval(() => { if (bar()) clearInterval(_barT); }, 1200);
   }).catch(() => {});
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
