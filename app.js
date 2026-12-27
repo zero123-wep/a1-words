@@ -3646,7 +3646,15 @@ function screenSkillExplain(k, id) {
     <p class="h1" style="font-size:20px" dir="rtl">${bdi(info.title)}</p>
     <div class="kbd" style="margin-top:4px" dir="rtl">${bdi(info.tag)}</div>
     ${v ? `<div class="card" style="padding:14px">
-      ${(() => { const vt = String(v.title || 'فيديو شرح الدرس').replace(/(\u0648)(?=[A-Za-z0-9])/g, '$1 ').replace(/\s+/g, ' ').trim(); const vLat = /[A-Za-z]/.test(vt);
+      ${(() => { let vt = String(v.title || 'فيديو شرح الدرس').replace(/\s+/g, ' ').trim();
+        /* عنوان مختلط (عربي + إنجليزي): بنعرض الأجزاء الإنجليزية بس في سطر LTR متصل — العربي مكانه سطر الدرس فوق */
+        if (/[\u0600-\u06FF]/.test(vt) && /[A-Za-z]/.test(vt)) {
+          const chunks = vt.split(/[\u0600-\u06FF]+/).map((x) => x.replace(/^[\s|·,،:;\-–—]+|[\s|·,،:;\-–—]+$/g, '').trim()).filter((x) => /[A-Za-z]/.test(x));
+          const uniq = [];
+          chunks.forEach((c) => { const cl = c.toLowerCase(); if (uniq.some((u) => u.toLowerCase().indexOf(cl) > -1)) return; for (let i = uniq.length - 1; i >= 0; i--) { if (cl.indexOf(uniq[i].toLowerCase()) > -1) uniq.splice(i, 1); } uniq.push(c); });
+          if (uniq.length) vt = uniq.join(' · ');
+        }
+        const vLat = /[A-Za-z]/.test(vt);
         /* عنوان الفيديو: إنجليزي متصل في سطر لوحده — ممنوع bdi جواه وممنوع dir=auto */
         return vLat ? `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="ltr">${escH(vt)}</p>`
                     : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${escH(vt)}</p>`; })()}
@@ -11753,7 +11761,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.197';
+const APP_VER = '5.198';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
