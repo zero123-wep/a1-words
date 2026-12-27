@@ -920,6 +920,7 @@ document.addEventListener('click', (e) => {
   if ((b = e.target.closest('[data-sklesson]'))) { const p = b.dataset.sklesson.split(':'); go('skilllesson', { k: p[0], id: p[1] }); return; }
   if ((b = e.target.closest('[data-explain]'))) { const p = b.dataset.explain.split(':'); go('explain', { k: p[0], id: p[1] }); return; }
   if ((b = e.target.closest('[data-testme]'))) { const p = b.dataset.testme.split(':'); startSkillTest(p[0], p[1]); return; }
+  if ((b = e.target.closest('[data-lfstart]'))) { const p = b.dataset.lfstart.split(':'); lfStart(p[0], p[1]); return; }
   if ((b = e.target.closest('#resumeBtn'))) { runGo(RUN); return; }
   if ((b = e.target.closest('[data-gstep]'))) {
     const d = b.dataset.gstep;
@@ -2771,10 +2772,6 @@ function screenSkillLessons(k) {
     </div>
     <p class="sub">${m.what}</p>
     ${k === 'read' ? `<button class="btn full" style="margin-top:10px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
-    ${k === 'listen' ? `<button class="btn full" style="margin-top:10px" data-go="listenlab">${ico('vol', 16)} الإملاء والمحادثات المسموعة</button>` : ''}
-    ${k === 'pron' ? `<button class="btn full" style="margin-top:10px" data-go="pronlab">${ico('vol', 16)} معمل النطق — سجّل وقارن</button>` : ''}
-    ${k === 'speak' ? `<button class="btn full" style="margin-top:10px" data-go="rplist">${ico('brain', 16)} مواقف حقيقية — التطبيق بيمثل وانت بترد</button>` : ''}
-    ${k === 'write' ? `<button class="btn full" style="margin-top:10px" data-go="writelab">${ico('check', 16)} مهام الكتابة — اكتب والمنصة تصحح</button>` : ''}
     ${(typeof TECH !== 'undefined' && TECH[k] && TECH[k].length) ? `<div style="margin-top:16px">
       <div class="between"><b style="font-size:13.5px">تقنيات ${m.name}</b><span class="kbd">${fmt(techCount(k))} من ${fmt(TECH[k].length)}</span></div>
       <p class="kbd" style="margin-top:3px;font-size:11.5px">تركات بتخليك أشطر في المهارة، وكل تقنية ليها تدريب عليها.</p>
@@ -2827,13 +2824,13 @@ function screenSkillLesson(k, id) {
       <div class="kbd" style="margin-top:6px">${info.tag}</div>
     </div>
     <div class="lact">
+      <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2">
+        <span class="aic">${ico('play', 22)}</span>
+        <span>ابدأ الدرس<small>شرح → تدريب → إنتاج</small></span>
+      </button>
       <button class="abtn" data-explain="${k}:${id}">
         <span class="aic">${ico('book', 22)}</span>
-        <span>الشرح<small>افهم الأول</small></span>
-      </button>
-      <button class="abtn primary" data-testme="${k}:${id}">
-        <span class="aic">${ico('bolt', 22)}</span>
-        <span>اختبرني<small>أسئلة جديدة</small></span>
+        <span>الشرح<small>قراءة بس</small></span>
       </button>
     </div>
     <div class="row" style="gap:8px;margin-top:12px">
@@ -2848,14 +2845,15 @@ function screenSkillLesson(k, id) {
 }
 
 function lessonPreview(k, info) {
-  if (k === 'grammar') return `قاعدة «${info.ref.title}» — شرح مبسّط بالعربي وأمثلة، وبعدها تمارين على نفس القاعدة.`;
+  const n = info.ref && info.ref.sec && info.ref.sec.items ? info.ref.sec.items.length : 0;
+  const nPlural = (c) => (c === 1 ? 'جملة واحدة' : c === 2 ? 'جملتين' : `من ${fmt(c)} إلى ${fmt(c)} جمل`.replace(`من ${fmt(c)} إلى ${fmt(c)} `, `${fmt(c)} `));
+  if (k === 'grammar') return `قاعدة «${info.ref.title}» — شرح مبسّط بالعربي وأمثلة، وبعدها سؤالين من القاعدة وجملة تكتبها بنفسك.`;
   if (k === 'word') return `${fmt(info.ref.ws.length)} كلمة من الوحدة: المعنى والنطق، وبعدها اختبار عليها.`;
-  const sec = info.ref.sec;
-  if (k === 'read') return `نص «${sec.title || 'قصير'}» + كلمات مساعدة، وأسئلة فهم.`;
-  if (k === 'listen') return `${fmt(sec.items.length)} جملة تتسمع وتختار معناها.`;
-  if (k === 'write') return `${fmt(sec.items.length)} تدريب ترتيب كلمات وإكمال جمل — من غير كتابة حرة.`;
-  if (k === 'pron') return `${fmt(sec.items.length)} زوج من الأصوات المتشابهة مع تفسير الفرق.`;
-  if (k === 'speak') return `${fmt(sec.items.length)} موقف تتكلم فيه، والمنصة تقارن كلامك بجملة نموذجية.`;
+  if (k === 'read') return `نص «${(info.ref.sec.title || 'قصير')}» + كلمات مساعدة، وبعده سؤالين فهم وإجابة قصيرة تكتبها بكلماتك.`;
+  if (k === 'listen') return `${nPlural(n)} تسمعها: إملاء (تسمع الجملة وتكتبها)، وأسئلة فهم، ومحادثة قصيرة تسمعها وتجاوب عليها.`;
+  if (k === 'write') return `${fmt(n)} تدريبات: ترتيب كلمات وتكميل جملة، وبعدها جملة كاملة تكتبها بنفسك.`;
+  if (k === 'pron') return `${fmt(n)} أزواج من الأصوات المتشابهة مع تفسير الفرق، وبعدها تسجيل تقارنه بالنموذج.`;
+  if (k === 'speak') { const w = n === 1 ? 'جملة نموذجية واحدة' : n === 2 ? 'جملتين نموذجيتين' : `${fmt(n)} جمل نموذجية`; return `${w} تقولها بنفسك، وبعدها موقف حقيقي تختار فيه ردودك.`; }
   return '';
 }
 
@@ -7559,6 +7557,267 @@ function screenProgress() {
     </div>
   </div>`;
 }
+/* ================= الدرس بمسار واحد: شرح → تدريب بنفس المهارة → إنتاج → نتيجة ================= */
+/* الحالة */
+let LF = null;
+function lfNorm(s) { return String(s || '').toLowerCase().replace(/[.,!?;:'"’]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function lfWords(s) { return lfNorm(s).split(' ').filter(Boolean); }
+function lfDictOk(txt, say) {
+  const a = lfWords(say), b = lfWords(txt);
+  if (!b.length) return false;
+  const hit = a.filter((w) => b.indexOf(w) > -1).length;
+  return a.length > 0 && hit / a.length >= 0.8;
+}
+function lfDialogueFor(n) {
+  if (typeof DIALOGS === 'undefined') return null;
+  const open = DIALOGS.filter((d) => d.unlock <= n);
+  return open.length ? open[open.length - 1] : null;
+}
+/* بناء مسار الدرس حسب المهارة */
+function lfBuild(k, id) {
+  const info = lessonInfo(k, id);
+  if (!info) return null;
+  const steps = [];
+  const u = info.ref && info.ref.u, sec = info.ref && info.ref.sec, c = info.ref && info.ref.c;
+  if (k === 'listen') {
+    const items = (sec.items || []).slice(0, 6);
+    steps.push({ t: 'teach', title: 'هتسمع الأول', ar: 'اقرا السطرين دول، بعدها اسمع ٣ جمل من الدرس. مش مطلوب تفهم كل كلمة — ركّز على مين بيتكلم وعن إيه.', plays: items.slice(0, 3).map((x) => x.say) });
+    items.slice(0, 2).forEach((x) => steps.push({ t: 'dict', say: x.say, ar: 'اسمع الجملة واكتبها زي ما سمعتها' }));
+    items.slice(2, 4).forEach((x) => steps.push({ t: 'mcq', item: x, say: x.say }));
+    const d = lfDialogueFor(u.n);
+    if (d && d.lines) steps.push({ t: 'dial', d: d, ar: 'اسمع المحادثة، وبعدين جاوب' });
+  } else if (k === 'read') {
+    steps.push({ t: 'teach', title: 'اقرا الأول', ar: (sec.title ? sec.title + ' — ' : '') + 'اقرا النص مرة بسرعة، ومرة تانية وانت بتدور على الأسماء والأرقام.' });
+    steps.push({ t: 'passage', text: sec.text, gloss: sec.gloss || [] });
+    (sec.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'mcq', item: x }));
+    steps.push({ t: 'write', ar: 'اكتب جملة واحدة بكلماتك عن النص: مين فيه، وبيعمل إيه؟', keys: (sec.gloss || []).slice(0, 2).map((g) => g[0]), model: 'Omar is a student. He is from Egypt.' });
+  } else if (k === 'write') {
+    steps.push({ t: 'teach', title: 'قبل ما تكتب', ar: 'الكتابة في المستوى ده: ترتيب كلمات، تكميل فراغ، وبعدها جملة من عندك. خد بالك من ترتيب الجملة الإنجليزية: فاعل + فعل + باقي الجملة.' });
+    (sec.items || []).filter((x) => x.kind === 'order').slice(0, 1).forEach((x) => steps.push({ t: 'order', item: x }));
+    (sec.items || []).filter((x) => x.kind === 'fill').slice(0, 1).forEach((x) => steps.push({ t: 'mcq', item: x }));
+    steps.push({ t: 'write', ar: 'اكتب جملة كاملة بالإنجليزي عن نفسك (٤ كلمات على الأقل)', keys: ['i'], model: 'I am a student.' });
+  } else if (k === 'grammar') {
+    const L = info.ref;
+    steps.push({ t: 'teach', title: L.title, ar: (L.explain || []).join(' ') });
+    for (let i = 0; i < 2; i++) { const it = L.gen(); steps.push({ t: 'mcq', item: it }); }
+    steps.push({ t: 'write', ar: 'اكتب جملة كاملة تستخدم فيها القاعدة', keys: ['i'], model: 'I am happy.' });
+  } else if (k === 'pron') {
+    steps.push({ t: 'teach', title: 'قبل ما تنطق', ar: 'هتسمع كلمة وتختار اللي سمعته. الفرق بين الأصوات المتقاربة هو اللي بيفرق في المعنى.' });
+    (sec.items || []).slice(0, 3).forEach((x) => steps.push({ t: 'mcq', item: { q: 'سمعت أنهي كلمة؟', opts: x.opts, a: x.a, why: x.tip }, say: x.say }));
+    steps.push({ t: 'rec', ar: 'سجّل الجملة دي وقارنها بالأصل', say: (sec.items && sec.items[0] && sec.items[0].say) || 'thank you' });
+  } else if (k === 'speak') {
+    steps.push({ t: 'teach', title: 'قبل ما تتكلم', ar: 'كل موقف له جمل جاهزة. اسمع النموذج، وبعدها قوله بنفسك — مش لازم تكون مثالي.' });
+    (sec.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'say', item: x }));
+    steps.push({ t: 'rp', n: (lfSceneFor(u.n) || {}).n || 1 });
+  } else if (k === 'word') {
+    const ws = (info.ref.ws || []).slice(0, 8);
+    steps.push({ t: 'teach', title: 'الكلمات', ar: 'اسمع كل كلمة، واربطها بمعناها. بعد كده هتختبر نفسك فيها، وفي الآخر هتكتب كلمة من ذاكرتك.', words: ws.slice(0, 4).map((w) => ({ en: w.en, ar: w.ar })) });
+    for (let i = 0; i < 3; i++) { const it = vocabItem(ws[i % ws.length], ws, i % 2 ? 'ar2en' : 'en2ar'); if (it) steps.push({ t: 'mcq', item: it, say: i % 2 ? null : ws[i % ws.length].en }); }
+    const target = ws[3] || ws[0];
+    if (target) steps.push({ t: 'write', ar: `اكتب الكلمة الإنجليزية اللي معناها «${target.ar}»`, keys: [target.en.split(' ')[0]], model: target.en });
+  } else {
+    steps.push({ t: 'teach', title: 'الدرس', ar: 'اتعلم الأول وبعدها اختبر نفسك.' });
+  }
+  steps.push({ t: 'done' });
+  return { k: k, id: id, u: u, steps: steps, i: 0, ok: 0, wrong: 0, picked: null, typed: '', res: null };
+}
+function lfSceneFor(n) {
+  if (typeof SCENES === 'undefined') return null;
+  const open = SCENES.filter((s) => s.unlock <= n);
+  return open.length ? open[open.length - 1] : SCENES[0];
+}
+function lfStart(k, id) {
+  const r = lfBuild(k, id);
+  if (!r) { toast('الدرس ده مش جاهز لسه'); return; }
+  LF = r; go('lflow', { k: k, id: id });
+}
+function lfSaveDone() {
+  const u = LF.u;
+  if (u) { const st = uState(u.id); st[LF.k] = true; }
+  const total = LF.steps.filter((s) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(s.t) > -1).length;
+  const pct = total ? Math.round((LF.ok / total) * 100) : 0;
+  if (!S.sk) S.sk = {};
+  const s = skStat(LF.k); s.n += 0; s.best = Math.max(s.best || 0, pct); s.done = (s.done || 0) + 1;
+  save();
+  return { total: total, pct: pct };
+}
+function lfHead(LF) {
+  const m = SKMETA[LF.k];
+  const total = LF.steps.length - 1;
+  return `<div class="between" style="margin-bottom:8px">
+    <button class="backbtn" data-skgo="${LF.k}">${ico('chev', 15)} ${m.name}</button>
+    <span class="kbd">${fmt(Math.min(LF.i + 1, total))} من ${fmt(total)}</span>
+  </div>
+  <div class="qbar"><i style="width:${Math.round((LF.i / Math.max(1, total)) * 100)}%"></i></div>`;
+}
+function screenLFlow(k, id) {
+  if (!LF || LF.k !== k || String(LF.id) !== String(id)) LF = lfBuild(k, id);
+  if (!LF) return screenSkillLessons(k);
+  const st = LF.steps[LF.i];
+  const head = lfHead(LF);
+  if (!st) return screenSkillLessons(k);
+  if (st.t === 'teach') {
+    return `<div class="screen">${head}
+      <div class="card" style="padding:16px;margin-top:8px">
+        <b style="font-size:15px">${st.title || 'الشرح'}</b>
+        <p class="sub" style="margin-top:8px;line-height:1.9">${st.ar}</p>
+      </div>
+      ${(st.words || []).map((w) => `<button class="card" style="width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;margin-top:8px;font-family:inherit;color:var(--ink);text-align:right" data-lfplay="${String(w.en).replace(/"/g, '&quot;')}">
+        <span class="wico">${ico('vol', 15)}</span>
+        <span style="flex:1"><b class="en" dir="ltr" style="font-size:14px;display:block;text-align:left">${w.en}</b><span class="kbd" style="font-size:12px">${w.ar}</span></span></button>`).join('')}
+      ${(st.plays || []).map((p, i) => `<button class="card" style="width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;margin-top:9px;font-family:inherit;color:var(--ink);text-align:left" data-lfplay="${String(p).replace(/"/g, '&quot;')}">
+        <span class="wico">${ico('vol', 15)}</span><span class="en" dir="ltr" style="font-size:13.5px">${p}</span></button>`).join('')}
+      <button class="btn primary full" style="margin-top:14px;padding:15px" data-lfnext="1">${ico('chev', 16)} يلا نبدأ</button>
+    </div>`;
+  }
+  if (st.t === 'passage') {
+    return `<div class="screen">${head}
+      <div class="card" style="padding:16px;margin-top:8px"><p class="storytx" dir="ltr">${tapText(st.text, st.gloss || [])}</p></div>
+      <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.text).slice(0, 120).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع النص</button>
+      <button class="btn primary full" style="margin-top:10px;padding:15px" data-lfnext="1">خلاص قرأت</button>
+    </div>`;
+  }
+  if (st.t === 'dict') {
+    const res = LF.res;
+    return `<div class="screen">${head}
+      <div class="card" style="padding:16px;margin-top:8px">
+        <b style="font-size:14px">${st.ar}</b>
+        <button class="spk big" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}" style="margin:12px auto 0;width:74px;height:74px" aria-label="اسمع">${ico('vol', 26)}</button>
+        <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}">${ico('vol', 14)} اسمع تاني</button>
+        <input id="lfIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write what you hear…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:12px">
+        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
+          : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'صح ✓' : 'قريب'}</b><span class="fbline">${res ? '' : 'الجملة الصح:'}</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${st.say}</span></div>
+             <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">${ico('chev', 15)} كمّل</button>`}
+      </div>
+    </div>`;
+  }
+  if (st.t === 'mcq') {
+    const it = st.item, res = LF.picked;
+    return `<div class="screen">${head}
+      ${st.say ? `<button class="btn ghost full" style="margin-top:6px" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع</button>` : ''}
+      <div class="run" style="margin-top:10px">
+        <p class="q" dir="rtl">${it.q}</p>
+        <div class="opts">${it.opts.map((o, i) => {
+          const cls = res === null ? '' : i === it.a ? 'ok' : i === res ? 'bad' : '';
+          return `<button class="opt ${cls}" data-lfmcq="${i}" dir="auto" ${res !== null ? 'disabled' : ''}>${o}</button>`;
+        }).join('')}</div>
+        ${res !== null ? `<div class="fb ${res === it.a ? 'ok' : 'bad'}"><b>${res === it.a ? 'صح ✓' : 'غلط'}</b>${res === it.a ? '' : `<span class="fbline">الصح: ${it.opts[it.a]}</span>`}</div>
+          ${it.why ? `<p class="kbd" style="margin-top:8px">${it.why}</p>` : ''}
+          <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">${ico('chev', 15)} كمّل</button>` : ''}
+      </div>
+    </div>`;
+  }
+  if (st.t === 'order') {
+    const it = st.item, res = LF.res;
+    return `<div class="screen">${head}
+      <div class="card" style="padding:16px;margin-top:8px">
+        <b style="font-size:14px">رتّب الكلمات: ${it.ar || ''}</b>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">${it.words.map((w, i) => `<button class="btn ghost" style="padding:9px 12px" data-lforder="${i}">${w}</button>`).join('')}</div>
+        <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write the sentence…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:12px">
+        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
+          : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'صح ✓' : 'مش مظبوط'}</b><span class="fbline">الصح:</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${it.a}</span></div>
+             <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+      </div>
+    </div>`;
+  }
+  if (st.t === 'write' || st.t === 'gen') {
+    const res = LF.res;
+    return `<div class="screen">${head}
+      <div class="card" style="padding:16px;margin-top:8px">
+        <b style="font-size:14px">${st.ar || 'اكتب إجابتك'}</b>
+        ${st.t === 'gen' ? `<p class="kbd" style="margin-top:6px">سؤال من الدرس</p>` : ''}
+        <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
+        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
+          : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'تمام ✓' : 'شوف النموذج'}</b><span class="fbline">إجابة نموذجية:</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${st.model || ''}</span></div>
+             <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+      </div>
+    </div>`;
+  }
+  if (st.t === 'say') {
+    const it = st.item, res = LF.res;
+    return `<div class="screen">${head}
+      <div class="card" style="padding:16px;margin-top:8px">
+        <b style="font-size:14px">${it.q}</b>
+        <p class="kbd" style="margin-top:6px">${it.tip || ''}</p>
+        <div class="en" dir="ltr" style="font-size:15px;font-weight:800;margin-top:10px;text-align:left">${it.model}</div>
+        <p class="kbd" style="margin-top:4px">${it.ar || ''}</p>
+        <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(it.model).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع النموذج</button>
+        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfsaydone="1">${ico('check', 15)} قلتُها — كمّل</button>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+      </div>
+    </div>`;
+  }
+  if (st.t === 'rec') {
+    const res = LF.res;
+    return `<div class="screen">${head}
+      <div class="card" style="padding:16px;margin-top:8px;text-align:center">
+        <b style="font-size:14px">${st.ar}</b>
+        <div class="en" dir="ltr" style="font-size:16px;font-weight:800;margin-top:10px">${st.say}</div>
+        <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع الأصل</button>
+        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfrec="1">${ico('bolt', 15)} سجّل وقارن</button>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+      </div>
+    </div>`;
+  }
+  if (st.t === 'dial') {
+    const d = st.d, res = LF.picked;
+    const q = (d.q || [])[0];
+    return `<div class="screen">${head}
+      <div class="card" style="padding:14px;margin-top:8px">
+        <b style="font-size:13.5px">${st.ar} · ${d.place}</b>
+        <button class="btn ghost full" style="margin-top:9px" data-lfseq="1">${ico('vol', 15)} اسمع المحادثة</button>
+      </div>
+      ${q ? `<div class="run" style="margin-top:10px"><p class="q" dir="rtl">${q.q}</p>
+        ${q.opts ? `<div class="opts">${q.opts.map((o, i) => {
+          const cls = res === null ? '' : i === q.a ? 'ok' : i === res ? 'bad' : '';
+          return `<button class="opt ${cls}" data-lfmcq="${i}" dir="auto" ${res !== null ? 'disabled' : ''}>${o}</button>`;
+        }).join('')}</div>` : `<input id="lfIn" class="dictin en" dir="ltr" placeholder="اكتب إجابتك…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:8px">
+          ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="2">${ico('check', 15)} تحقق</button>` : ''}`}
+        ${res !== null ? `<div class="fb ${res === true || res === q.a ? 'ok' : 'bad'}"><b>${res === true || res === q.a ? 'صح ✓' : 'شوف النموذج'}</b>${q.model ? `<span class="fbline">إجابة نموذجية:</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}</div>
+          <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>` : ''}</div>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+    </div>`;
+  }
+  if (st.t === 'rp') {
+    return `<div class="screen">${head}
+      <div class="card" style="padding:16px;margin-top:8px;text-align:center">
+        <b style="font-size:14px">دور دلوقتي: موقف حقيقي</b>
+        <p class="sub" style="margin-top:8px">هتتكلم مع التطبيق وتختار ردك أو تكتبه. ده الجزء اللي بيحوّل الدرس لكلام حقيقي.</p>
+        <button class="btn primary full" style="margin-top:12px;padding:15px" data-lfrp="${st.n}">${ico('brain', 16)} ابدأ الموقف</button>
+        <button class="btn ghost full" style="margin-top:8px;padding:12px" data-lfnext="1">عدّيه دلوقتي</button>
+      </div>
+    </div>`;
+  }
+  const r = lfSaveDone();
+  return `<div class="screen">${head}
+    <div class="card" style="padding:20px;margin-top:10px;text-align:center">
+      <span class="wico" style="width:56px;height:56px;margin:0 auto">${ico('check', 28)}</span>
+      <p class="h1" style="font-size:19px;margin-top:10px">خلصت الدرس</p>
+      <p class="kbd" style="margin-top:6px">${fmt(r.pct)}٪ صح · ${fmt(r.total)} خطوة</p>
+      <p class="sub" style="margin-top:8px">الدرس ده اتسجل في ${SKMETA[LF.k].name}. اللي غلطت فيه هتلاقيه في دفتر الأخطاء لو كان كلمة.</p>
+    </div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="btn primary" style="flex:1;padding:14px" data-skgo="${LF.k}">درس تاني</button>
+      <button class="btn ghost" style="flex:1;padding:14px" data-go="progress">تقدمي</button>
+    </div>
+    ${({ listen: ['listenlab', 'تدريب استماع زيادة'], write: ['writelab', 'تدريب كتابة زيادة'], pron: ['pronlab', 'معمل النطق — سجّل وقارن'], speak: ['rplist', 'مواقف زيادة'], read: ['speed', 'اختبار سرعة القراءة'] }[LF.k] || null) ? `<button class="btn ghost full" style="margin-top:8px;padding:12px" data-go="${({ listen: 'listenlab', write: 'writelab', pron: 'pronlab', speak: 'rplist', read: 'speed' })[LF.k]}">تدريب زيادة على المهارة دي</button>` : ''}
+  </div>`;
+}
+function lfNext() { if (!LF) return; LF.i++; LF.picked = null; LF.res = null; LF.typed = ''; render(); }
+function lfCheck() {
+  const st = LF.steps[LF.i];
+  const el = document.getElementById('lfIn');
+  const txt = ((el && el.value) || LF.typed || '').trim();
+  if (!txt) { toast('اكتب إجابتك الأول'); return; }
+  LF.typed = txt;
+  let ok = false;
+  if (st.t === 'dict') ok = lfDictOk(txt, st.say);
+  else if (st.t === 'dial') { const q = (st.d.q || [])[0] || {}; ok = ansOk(txt, q); }
+  else if (st.t === 'order') ok = lfNorm(txt) === lfNorm(st.item.a);
+  else if (st.t === 'write') {
+    const n = lfNorm(txt), toks = n.split(' ').filter(Boolean);
+    ok = toks.length >= 3 && (st.keys || []).every((k) => n.indexOf(lfNorm(k)) > -1);
+  }
+  LF.res = ok; if (ok) { LF.ok++; sfx('ok'); } else sfx('no');
+  render();
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -7597,6 +7856,7 @@ function parseHash() {
   if (h === 'writelab') return { name: 'writelab' };
   if (h === 'pronlab') return { name: 'pronlab' };
   if (h === 'rplist') return { name: 'rplist' };
+  if (h.startsWith('lflow/')) { const p = h.slice(6).split('/'); return { name: 'lflow', k: p[0], id: p[1] }; }
   if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
   if (h.startsWith('pron/')) return { name: 'pron', i: +h.slice(5) || 0 };
   if (h === 'leveltests') return { name: 'leveltests' };
@@ -7647,6 +7907,7 @@ function render() {
   else if (route.name === 'write') html = screenWrite(route.n);
   else if (route.name === 'technique') html = techScreen(route.k, route.id);
   else if (route.name === 'pronlab') html = screenPronLab();
+  else if (route.name === 'lflow') html = screenLFlow(route.k, route.id);
   else if (route.name === 'rplist') html = screenRpList();
   else if (route.name === 'rp') html = screenRp(route.n);
   else if (route.name === 'pron') html = screenPron(route.i);
@@ -7671,6 +7932,35 @@ function render() {
 
 function bind() {
   const app = $('#app');
+  const lfIn = app.querySelector('#lfIn');
+  if (lfIn) {
+    lfIn.addEventListener('input', () => { if (LF) LF.typed = lfIn.value; });
+    lfIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lfCheck(); } });
+  }
+  app.querySelectorAll('[data-lfplay]').forEach((b) => b.addEventListener('click', () => speak(b.getAttribute('data-lfplay'), .85)));
+  app.querySelectorAll('[data-lfnext]').forEach((b) => b.addEventListener('click', () => lfNext()));
+  app.querySelectorAll('[data-lfcheck]').forEach((b) => b.addEventListener('click', () => lfCheck()));
+  app.querySelectorAll('[data-lfmcq]').forEach((b) => b.addEventListener('click', () => {
+    if (!LF || LF.picked !== null) return;
+    const st = LF.steps[LF.i];
+    const q = st.t === 'dial' ? (st.d.q || [])[0] : st.item;
+    const i = +b.dataset.lfmcq;
+    LF.picked = i;
+    if (i === q.a) { LF.ok++; sfx('ok'); } else sfx('no');
+    render();
+  }));
+  app.querySelectorAll('[data-lfsaydone]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.res = true; LF.ok++; render(); } }));
+  app.querySelectorAll('[data-lfrec]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.res = true; LF.ok++; toast('التسجيل شغال من صفحة النطق'); render(); } }));
+  app.querySelectorAll('[data-lfseq]').forEach((b) => b.addEventListener('click', () => {
+    const st = LF && LF.steps[LF.i];
+    if (st && st.d && st.d.lines) speakSeq(st.d.lines.map((l) => l[1]), .9);
+  }));
+  app.querySelectorAll('[data-lfrp]').forEach((b) => b.addEventListener('click', () => { rpStart(+b.dataset.lfrp); go('rp', { n: +b.dataset.lfrp }); }));
+  app.querySelectorAll('[data-lforder]').forEach((b) => b.addEventListener('click', () => {
+    const el = document.getElementById('lfIn'); if (!el || !LF) return;
+    LF.typed = (LF.typed ? LF.typed + ' ' : '') + b.textContent;
+    el.value = LF.typed;
+  }));
   const sIn = app.querySelector('#storyIn');
   if (sIn) {
     sIn.addEventListener('input', () => { if (SEP) SEP.typed = sIn.value; });
@@ -7924,7 +8214,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.54';
+const APP_VER = '5.55';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
