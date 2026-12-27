@@ -130,7 +130,7 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 #bg .b3{width:240px;height:240px;background:var(--b3c);top:42%;left:-130px;opacity:calc(var(--blob-op) * .45);animation-delay:-14s}
 @keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-26px,0) scale(1.07)}}
 #app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px 16px calc(170px + env(safe-area-inset-bottom))}
-.screen{animation:in .36s cubic-bezier(.2,.9,.3,1) both}
+.screen{animation:in .36s cubic-bezier(.2,.9,.3,1) both;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .screen.center{display:flex;flex-direction:column;min-height:calc(100dvh - 200px)}
 .body-center{flex:1;display:flex;flex-direction:column;justify-content:center}
 .screen.center>.between:first-child,.screen.center>.row:first-child{align-self:stretch}
@@ -1377,7 +1377,26 @@ const DEFAULT = () => ({
   xp: 0, streak: 0, lastDay: null, days: {}, goal: 20, sound: true, theme: 'light', plan: { days: 60, min: 20 },
   words: {}, seen: {}, mistakes: {}, created: todayKey(),
 });
-let S = load();
+/* إصدار شكل البيانات: كل تغيير في الشكل لازم يزوّد الرقم وياخد خطوة في migrate */
+const S_VER = 2;
+function migrate(st) {
+  const o = st && typeof st === 'object' ? st : {};
+  const from = Number(o.v || 1);
+  /* v1 → v2: الحقول اللي اتضافت بعد أول إصدار (مواقف الكلام + الترجمة المخزّنة) */
+  if (from < 2) {
+    o.talkGen = (o.talkGen && typeof o.talkGen === 'object') ? o.talkGen : {};
+    o.talkTr = (o.talkTr && typeof o.talkTr === 'object') ? o.talkTr : {};
+    o.talkUsed = (o.talkUsed && typeof o.talkUsed === 'object') ? o.talkUsed : {};
+    if (!o.talkDay || typeof o.talkDay !== 'object') o.talkDay = null;
+    o.v = 2;
+  }
+  o.v = S_VER;
+  return o;
+}
+/* ⚠️ S ميتقراش هنا: `Store` لسه مش متعرّف (const في TDZ)، فـload() كانت بترمي
+   ReferenceError ويتخان وياخد DEFAULT — يعني التقدّم المحلي كان بيتقرا فاضي كل إقلاع
+   وبيرجع من IndexedDB بس. التحميل بقى بعد تعريف Store تحت. */
+let S = DEFAULT();
 /* ---------- مراقبة محلية: آخر الأخطاء وزمن الفتح (مفيش خدمة خارجية ومفيش بيانات بتطلع) ---------- */
 function noteErr(kind, msg, where) {
   try {
@@ -1498,24 +1517,38 @@ const Store = {
       this._ready = true;
       if (!raw) return false;
       const cur = this.read();
+      /* قاعدة: حِمل موجود وسليم ميتكتبش فوقه من النسخة الاحتياطية.
+         الرجوع من IDB مسموح بس لما localStorage فاضي أو مش JSON صالح. */
       if (!cur) { this.write(raw); return true; }
-      try {
-        const a = JSON.parse(cur), b = JSON.parse(raw);
-        const ca = Object.keys((a && a.words) || {}).length;
-        const cb = Object.keys((b && b.words) || {}).length;
-        /* IDB أكتر كلمات، أو محتوى أطول بواضح (xp/إجابات/جلسات) → IDB هو الصح */
-        if (cb > ca || raw.length > cur.length + 100) { this.write(raw); return true; }
-      } catch (e) {
-        if (raw.length > cur.length + 100) { this.write(raw); return true; }
-      }
+      let a = null, b = null;
+      try { a = JSON.parse(cur); } catch (e) { a = null; }
+      try { b = JSON.parse(raw); } catch (e) { b = null; }
+      if (!a || typeof a !== 'object') { this.write(raw); return true; }   /* محلي تالف → IDB */
+      if (!b || typeof b !== 'object') return false;
+      /* الأحدث بوقت الحفظ، مش بالطول ولا بعدد الكلمات */
+      const ta = Number(a.savedAt || 0), tb = Number(b.savedAt || 0);
+      if (tb > ta) { this.write(raw); return true; }
       return false;
     }).catch(() => { this._ready = true; return false; });
   }
 };
-function save() { try { Store.save(S); } catch (e) {} try { if (typeof CloudSync !== 'undefined') CloudSync.markDirty(); } catch (e) {} }
+let SAVE_FAILED = false;
+function save() {
+  let ok = true;
+  try { S.savedAt = Date.now(); Store.save(S); } catch (e) { ok = false; }
+  if (!ok && !SAVE_FAILED) {
+    SAVE_FAILED = true;
+    try { toast('مش قادر أحفظ دلوقتي — التقدّم لسه في الشاشة، جرّب تفتح التطبيق تاني أو فضّي مساحة.'); } catch (e) {}
+  }
+  if (ok) SAVE_FAILED = false;
+  try { if (typeof CloudSync !== 'undefined') CloudSync.markDirty(); } catch (e) {}
+  return ok;
+}
 function load() {
   try { return Store.load(); } catch (e) { return DEFAULT(); }
 }
+/* التحميل الحقيقي — بعد ما Store اتعرّف */
+S = migrate(load());
 
 
 /* ---------- تصدير واستيراد التقدم (ملف حقيقي، مش مخزن في المتصفح) ---------- */
@@ -1898,7 +1931,7 @@ const P = {
   gear: '<path d="M4 7h9M18.5 7H21M4 17h3.5M13 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="10.2" cy="17" r="2.2"/>',
   clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3.1 1.9"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
-  chev: '<path d="M9 6l6 6-6 6"/>',
+  chev: '<path d="M15 6l-6 6 6 6"/>',
 };
 function ico(n, s = 18, extra = '') {
   return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;vertical-align:-.15em;${extra}">${P[n] || ''}</svg>`;
@@ -2022,7 +2055,9 @@ function screenHome() {
   const todayN = S.days[todayKey()] || 0;
   const goalPct = clamp(Math.round((todayN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
-  const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || AUTH.mail || '') : '') || '').trim();
+  const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || '') : '') || '').trim();
+  /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
+  const shown = name || 'صاحب الحساب';
   const live = RUN && !RUN.done && RUN.steps && RUN.steps.length;
   const tgt = live ? null : nextTarget();
   const unitsDone = passedCount();
@@ -2038,7 +2073,7 @@ function screenHome() {
       <div class="l">
         <div class="avatar">${name ? name.slice(0, 1) : ico('user', 20)}</div>
         <div style="min-width:0">
-          <div class="h3">${name ? 'أهلاً، ' + name : 'أهلاً بيك'}</div>
+          <div class="h3">أهلاً، ${shown}</div>
           <div class="sub">${today}</div>
         </div>
       </div>
@@ -2056,7 +2091,7 @@ function screenHome() {
       <div class="row" style="gap:12px;margin-top:6px;align-items:center">
         <div class="grow">
           <div style="font-size:20px;font-weight:700;line-height:1.36">${todayN ? 'خلصت <span class="en">' + mdn(todayN) + '</span> كلمة' : 'لسه ما بدأتش'}<br>${todayN ? 'هدفك <span class="en">' + mdn(S.goal) + '</span> كلمة' : 'هدفك <span class="en">' + mdn(S.goal) + '</span> كلمة النهاردة'}</div>
-          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? 'فاضل <span class="en">' + mdn(Math.max(0, S.goal - todayN)) + '</span> كلمة على الهدف' : 'خطوة واحدة صغيرة وتبدأ'}</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? (todayN >= S.goal ? 'عدّيت هدفك (' + mdn(S.goal) + ') بـ<span class="en">' + mdn(todayN - S.goal) + '</span> كلمة زيادة' : 'فاضل <span class="en">' + mdn(Math.max(0, S.goal - todayN)) + '</span> كلمة على الهدف') : 'خطوة واحدة صغيرة وتبدأ'}</div>
         </div>
         <div style="position:relative;width:72px;height:72px">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
@@ -2363,19 +2398,6 @@ function screenWords() {
     </div>
   </div>`;
 }
-function screenTopic(name) {
-  const list = WORDS.filter((w) => w.t === name);
-  return `<div class="screen">
-    <div class="between" style="margin-bottom:12px">
-      <div><p class="h1">${list[0]?.ta || name}</p><p class="sub">${cnt(list.length, 'word')}</p></div>
-      <button class="btn ghost" data-go="words" style="padding:10px 14px">رجوع</button>
-    </div>
-    <input class="search" id="q" placeholder="دوّر على كلمة أو معنى…" />
-    <div class="card" style="margin-top:12px;overflow:hidden" id="list">
-      ${list.map(rowHtml).join('')}
-    </div>
-  </div>`;
-}
 function rowHtml(w) {
   const st = S.words[w.id];
   const cls = st ? 'b' + clamp(st.box, 1, 5) : '';
@@ -2464,6 +2486,10 @@ function screenTopic(name) {
         </div>
         <div style="font-family:Manrope,sans-serif;font-size:26px;font-weight:800;color:var(--mint)">${fmt(st.pct)}%</div>
       </div>
+    </div>
+    <input class="search" id="q" placeholder="دوّر على كلمة في الموضوع ده…" style="margin-top:12px" />
+    <div class="card" style="margin-top:10px;overflow:hidden" id="list">
+      ${st.pool.map(rowHtml).join('')}
     </div>
     <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
       <span class="chip">${cnt(st.pool.length, 'word')}</span>
@@ -2825,9 +2851,7 @@ function vidRemove(i) {
 }
 
 /* ---------- بوابة الحساب: شاشة كاملة قبل التطبيق ---------- */
-const GUEST_KEY = 'a1_guest';
-function isGuest() { try { return localStorage.getItem(GUEST_KEY) === '1'; } catch (e) { return false; } }
-function setGuest(v) { try { v ? localStorage.setItem(GUEST_KEY, '1') : localStorage.removeItem(GUEST_KEY); } catch (e) {} }
+/* وضع الضيف اتشال نهائيًا — التطبيق مفتوح بحساب بس */
 /* قاعدة المستخدم: مفيش استخدام من غير حساب. مسار الضيف اتشال نهائي — ممنوع يترجع. */
 function needsGate() {
   try {
@@ -3177,7 +3201,7 @@ function screenSettings() {
       <div class="seg" style="margin-top:10px">
         ${PLAN_DAYS.map((d) => `<button class="${plan().days === d ? 'on' : ''}" data-plan-days="${d}">${d} يوم</button>`).join('')}
       </div>
-      <p class="kbd" style="margin-top:10px">بمعدل ${fmt(planStats().perDay)} كلمة في اليوم، تخلص ${planStats().finishLabel}. باقي ${fmt(planStats().unitsLeft)} وحدة و${fmt(planStats().wordsLeft)} كلمة.</p>
+      <p class="kbd" style="margin-top:10px">هدفك اليومي ${fmt(S.goal)} كلمة. على الوتيرة دي تخلص ${planStats().finishLabel} — باقي ${fmt(planStats().unitsLeft)} وحدة و${fmt(planStats().wordsLeft)} كلمة.</p>
     </div>
 
     <div class="card" style="margin-top:12px;padding:16px">
@@ -4252,12 +4276,6 @@ const GLRANK = { A1: 1, A2: 2, B1: 3 };
 GRAMMAR_LESSONS.sort((a, b) => (GLRANK[a.lvl] || 9) - (GLRANK[b.lvl] || 9));
 function gStat(id) { if (!S.g) S.g = {}; if (!S.g[id]) S.g[id] = { n: 0, ok: 0, best: 0, done: 0 }; return S.g[id]; }
 function gLesson(id) { return GRAMMAR_LESSONS.find((l) => l.id === id); }
-function buildLessonRun(id, count) {
-  const L = gLesson(id); if (!L) return null;
-  const steps = [];
-  for (let i = 0; i < (count || 8); i++) { const it = L.gen(); it.lesson = id; steps.push(it); }
-  return { kind: 'lesson', sk: 'grammar', lesson: id, u: nextUnit(), steps, i: 0, ok: 0, picked: null, built: [], done: false };
-}
 function startLesson(id) { const r = buildLessonRun(id); if (!r) return; RUN = r; go('lessonrun', { id }); }
 function screenGrammar() {
   const done = GRAMMAR_LESSONS.filter((l) => gStat(l.id).done > 0).length;
@@ -9948,8 +9966,8 @@ function tapShow(word) {
   const ar = hit && hit.ar ? hit.ar : '';
   const pr = hit && hit.pr ? hit.pr : '';
   sh.innerHTML = `<div class="between"><span class="kbd">${hit ? 'كلمة من قائمتك' : 'مش في قائمة كلماتك'}</span><button class="btn ghost" style="padding:8px 12px" data-tapclose>${ico('x', 15)}</button></div>
-    <div class="tw en" dir="ltr" style="text-align:left;margin-top:6px">${w}</div>
-    ${ar ? `<div class="ta">${ar}</div>` : `<div class="ta" style="color:var(--muted);font-size:13px">مش لاقيها في الكلمات اللي درستها — تقدر تسمعها وتكمّل.</div>`}
+    <div class="tw en" dir="ltr" style="text-align:left;margin-top:6px">${escH(w)}</div>
+    ${ar ? `<div class="ta">${escH(ar)}</div>` : `<div class="ta" style="color:var(--muted);font-size:13px">مش لاقيها في الكلمات اللي درستها — تقدر تسمعها وتكمّل.</div>`}
     ${pr ? `<div class="tp en" dir="ltr" style="text-align:left">${pr}</div>` : ''}
     <div class="row" style="gap:8px;margin-top:12px">
       <button class="btn primary" style="flex:1;padding:13px" data-tapplay>${ico('vol', 15)} اسمع</button>
@@ -10391,12 +10409,15 @@ function screenLFlow(k, id) {
         const fixed = coach && coach.fixed && lfNorm(coach.fixed) !== lfNorm(LF.typed || '') ? coach.fixed : '';
         panel = fbPanel({
           tone: res ? 'ok' : 'warn',
-          title: res ? (LF.openSrc === 'local' ? 'مش متأكد من القواعد — راجعها' : 'تمام — جملة كاملة ✓') : 'لسه محتاجة شوية',
+          title: res
+            ? ((LF.openNotes && LF.openNotes.length) ? 'إجابتك صح — بس ناقصها ' + fmt(LF.openNotes.length) + ' حاجة' : 'تمام — جملة كاملة ✓')
+            : 'إجابتك محتاجة تعديل',
           lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
+            .concat((LF.openNotes || []).slice(0, 3).map((n) => ({ text: n, kind: 'rule' })))
             .concat(fixed ? [{ text: 'التصحيح: ' + fixed, kind: 'right' }] : [])
             .concat((fixed && coach.why && !(LF.openNotes && LF.openNotes.length)) ? [{ text: coach.why, kind: 'rule' }] : [])
-            .concat(st.model ? [{ text: 'مثال (مش لازم تطابقه): ' + st.model, kind: 'model' }] : []),
-          tip: (LF.openNotes && LF.openNotes.length) ? 'شوف الملاحظات في النافذة، وبعدها كمّل.' : (res ? '' : 'عدّل اللي فوق وبعدها كمّل — مفيش إجابة واحدة صح في الخطوة دي.'),
+            .concat(st.model ? [{ text: 'المثال ده مش الطريقة الوحيدة — أي جملة فيها ' + lfMinWordsTxt(st) + ' كلمات وفعل تبقى صح: ' + st.model, kind: 'model' }] : []),
+          tip: res ? '' : 'عدّل اللي فوق وبعدها كمّل — مفيش إجابة واحدة صح في الخطوة دي.',
           actions: [{ label: 'كمّل', kind: 'continue' }]
         });
       } else {
@@ -10419,7 +10440,7 @@ function screenLFlow(k, id) {
         ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب ${lfMinWordsTxt(st)} كلمات على الأقل وفيهم فعل.</p>` : ''}
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
-        ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b>بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات</span></div>`
+        ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b><span class="spin"></span> بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات — تقدر تعدّل إجابتك في أي وقت</span></div>`
           : (res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>` : panel)}
         ${(st.open || typeof aiCoachHTML !== 'function') ? '' : aiCoachHTML()}
       </div>
@@ -10574,6 +10595,23 @@ function lfOpenStrict(txt) {
   if (/\bfrom in\b/.test(low)) notes.push('«from in» غلط — قول «from».');
   if (/\bi (is|are)\b/.test(low)) notes.push('مع I بنقول «I am» مش «I is / I are».');
   if (/\b(is|are|am) (is|are|am)\b/.test(low)) notes.push('فعل be مرة واحدة في الجملة.');
+  /* am/is/are + فعل مجرد — أشهر غلطة عند A1 */
+  /* كل تطابقات am/is/are + فعل — مش أول واحد بس */
+  for (const m of low.matchAll(/\b(am|is|are)\s+([a-z']+)/g)) {
+    const v = m[2];
+    if (!LF_3S.test(v)) continue;
+    const fixed = LF_3S_MAP[v] || (v + 's');
+    const before = low.slice(0, m.index);
+    const subj = (before.match(/\b(i|he|she|it|you|we|they)\b(?!.*\b(i|he|she|it|you|we|they)\b)/) || [''])[0];
+    const be = m[1];
+    const ex = subj === 'i' ? ('I ' + v + ' — أو I am a student') : ((subj ? subj + ' ' + fixed : 'He ' + fixed) + ' — أو ' + (subj || 'He') + ' is a student');
+    const note = 'غلط: ' + be + ' + فعل. الصح: ' + ex + '.';
+    if (notes.indexOf(note) < 0) notes.push(note);
+    break;
+  }
+  /* فعل في أول الجملة من غير فاعل */
+  const firstW = (low.match(/^\s*([a-z']+)/) || [])[1] || '';
+  if (LF_3S.test(firstW)) notes.push('الجملة محتاجة فاعل قبل الفعل: I / he / she / they … (' + firstW + ' لوحدها مش جملة).');
   if (raw && !/[.!?]$/.test(raw)) notes.push('اقفل الجملة بنقطة.');
   if (raw && /^[a-z]/.test(raw)) notes.push('ابدأ الجملة بحرف كبير.');
   return notes;
@@ -10602,10 +10640,15 @@ async function aiOpenReview(text, question) {
     return { ok: verdict, notes: notes };
   } catch (e) { return null; }
 }
+/* ملاحظة «شكلية» (نقطة/حرف كبير) ما تسقّطش الجملة — بتتقال بالاسم وبس */
+function lfSoftNote(n) { return /نقطة|حرف كبير|فاصلة|فاصل|comma|period|capital/i.test(String(n || '')); }
 function lfOpenCheck(txt, st) {
   const min = lfMinWords(st);
   const toks = String(txt || '').split(/\s+/).filter(Boolean);
   const strict = lfOpenStrict(txt);
+  const base = lfOpenJudge(txt, st);           /* الشرط اللي مكتوب للطالب: عدد كلمات + فعل */
+  const fatal = strict.filter((n) => !lfSoftNote(n));
+  const soft = strict.filter(lfSoftNote);
   const finish = (ok, notes, src) => {
     if (!LF || LF.steps[LF.i] !== st) return;
     st.ok = ok;
@@ -10613,16 +10656,35 @@ function lfOpenCheck(txt, st) {
     LF.openChecking = false;
     LF.openNotes = notes;
     LF.openSrc = src;
-    LFMODAL = notes.length ? { title: ok ? 'ملاحظات على إجابتك' : 'إجابتك محتاجة تعديل', notes: notes } : null;
+    LFMODAL = null;   /* الملاحظات بتتعرض جوه الكارت نفسه — مفيش نافذة */
     if (ok) { LF.ok++; try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
     lfProgSave();
     render();
   };
   if (toks.length < min) { finish(false, ['اكتب ' + (LF_NUMW[min] || fmt(min)) + ' كلمات على الأقل — انت كتبت ' + fmt(toks.length) + '.'], 'local'); return; }
-  const local = () => { const n = strict.slice(0, 3); if (!n.length) n.push('مش متأكد من القواعد — راجعها.'); finish(strict.length === 0, n, 'local'); };
+  const local = () => {
+    const n = fatal.concat(soft).slice(0, 3);
+    if (!n.length) n.push('مش متأكد من القواعد — راجعها.');
+    finish(base.ok && fatal.length === 0, n, 'local');
+  };
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   LF.openChecking = true; LF.res = null; render();
-  aiOpenReview(txt, st.ar || '').then((r) => { if (r) finish(r.ok, (r.notes || []).slice(0, 3), 'ai'); else local(); }).catch(() => local());
+  aiOpenReview(txt, st.ar || '').then((r) => {
+    if (!r) {
+      /* الموديل مش متاح: لو القواعد المحلية ملقيتش غلطة، منحكمش على الطالب بالسلب */
+      if (fatal.length) { local(); return; }
+      LF.openChecking = false;
+      try { toast('مش قادر أراجع دلوقتي — جرّب تاني بعد شوية'); } catch (e) {}
+      LF.res = null; LF.openNotes = []; render();
+      return;
+    }
+    /* ملاحظات الجرامر المحلية بتتضاف دايمًا — الموديل مش بديل عنها */
+    const notes = fatal.concat((r.notes || []).filter((x) => fatal.indexOf(x) < 0)).slice(0, 3);
+    const hard = notes.filter((n) => !lfSoftNote(n));
+    if (!r.ok && hard.length === 0 && base.ok) { finish(true, notes, 'ai'); return; }   /* اعتراضه شكلي بس */
+    if (r.ok && (!base.ok || fatal.length)) { local(); return; }                        /* الشرط أو الجرامر مش متحقق */
+    finish(r.ok && hard.length === 0 ? true : r.ok, notes, 'ai');
+  }).catch(() => local());
 }
 function lfCheck() {
   const t0 = (typeof aiNow === 'function') ? aiNow() : Date.now();
@@ -12080,7 +12142,7 @@ function screenTalk() {
         const pr = x.ready ? tsbProg(x.id) : { total: 0, pct: 0 };
         return `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
           <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
-          <div style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تجهّزه'}</div>
+          <div style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تبدأ'}</div>
           ${x.ready ? `<div style="height:4px;border-radius:999px;background:var(--track);overflow:hidden"><i style="display:block;height:100%;width:${pr.pct}%;background:var(--violet);border-radius:999px"></i></div>` : ''}
         </button>`;
       }).join('')}
@@ -13078,7 +13140,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.199';
+const APP_VER = '5.208';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

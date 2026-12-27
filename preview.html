@@ -1520,18 +1520,22 @@ const Store = {
       /* قاعدة: حِمل موجود وسليم ميتكتبش فوقه من النسخة الاحتياطية.
          الرجوع من IDB مسموح بس لما localStorage فاضي أو مش JSON صالح. */
       if (!cur) { this.write(raw); return true; }
-      let a = null;
+      let a = null, b = null;
       try { a = JSON.parse(cur); } catch (e) { a = null; }
-      if (a && typeof a === 'object') return false;   /* الحِمل المحلي سليم — مفيش استرجاع */
-      this.write(raw);
-      return true;
+      try { b = JSON.parse(raw); } catch (e) { b = null; }
+      if (!a || typeof a !== 'object') { this.write(raw); return true; }   /* محلي تالف → IDB */
+      if (!b || typeof b !== 'object') return false;
+      /* الأحدث بوقت الحفظ، مش بالطول ولا بعدد الكلمات */
+      const ta = Number(a.savedAt || 0), tb = Number(b.savedAt || 0);
+      if (tb > ta) { this.write(raw); return true; }
+      return false;
     }).catch(() => { this._ready = true; return false; });
   }
 };
 let SAVE_FAILED = false;
 function save() {
   let ok = true;
-  try { Store.save(S); } catch (e) { ok = false; }
+  try { S.savedAt = Date.now(); Store.save(S); } catch (e) { ok = false; }
   if (!ok && !SAVE_FAILED) {
     SAVE_FAILED = true;
     try { toast('مش قادر أحفظ دلوقتي — التقدّم لسه في الشاشة، جرّب تفتح التطبيق تاني أو فضّي مساحة.'); } catch (e) {}
@@ -13136,7 +13140,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.208';
+const APP_VER = '5.209';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13792,7 +13796,9 @@ try {
       if (n > 0 && Number(S.sk.word.done || 0) > n) { S.sk.word.done = n; save(); }
     }
   } catch (e) {}
-  setTimeout(() => { try { S.perf = { boot: Math.round(performance.now()), at: Date.now(), v: APP_VER }; save(); if (typeof cloudTelemetry === 'function') cloudTelemetry('boot', { ms: S.perf.boot }); } catch (e) {} }, 0);
+  /* ⚠️ ممنوع save() هنا: بيلتقط الحالة قبل ما hydrate/الجلسة ترجّع تقدّم المستخدم،
+     فبيكتب الحالة الافتراضية فوق تقدّمه الحقيقي. القياس في الذاكرة وبس. */
+  setTimeout(() => { try { S.perf = { boot: Math.round(performance.now()), at: Date.now(), v: APP_VER }; if (typeof cloudTelemetry === 'function') cloudTelemetry('boot', { ms: S.perf.boot }); } catch (e) {} }, 0);
 } catch (e) {}
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
