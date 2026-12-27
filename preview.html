@@ -10651,7 +10651,8 @@ function lfOpenCheck(txt, st) {
   LF.openChecking = true; LF.res = null; render();
   aiOpenReview(txt, st.ar || '').then((r) => {
     if (!r) { local(); return; }
-    const notes = (r.notes || []).slice(0, 3);
+    /* ملاحظات الجرامر المحلية بتتضاف دايمًا — الموديل مش بديل عنها */
+    const notes = fatal.concat((r.notes || []).filter((x) => fatal.indexOf(x) < 0)).slice(0, 3);
     const hard = notes.filter((n) => !lfSoftNote(n));
     if (!r.ok && hard.length === 0 && base.ok) { finish(true, notes, 'ai'); return; }   /* اعتراضه شكلي بس */
     if (r.ok && (!base.ok || fatal.length)) { local(); return; }                        /* الشرط أو الجرامر مش متحقق */
@@ -13112,7 +13113,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.201';
+const APP_VER = '5.202';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
