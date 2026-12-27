@@ -1489,12 +1489,12 @@ function vidRemove(i) {
 const GUEST_KEY = 'a1_guest';
 function isGuest() { try { return localStorage.getItem(GUEST_KEY) === '1'; } catch (e) { return false; } }
 function setGuest(v) { try { v ? localStorage.setItem(GUEST_KEY, '1') : localStorage.removeItem(GUEST_KEY); } catch (e) {} }
+/* قاعدة المستخدم: مفيش استخدام من غير حساب. مسار الضيف اتشال نهائي — ممنوع يترجع. */
 function needsGate() {
   try {
-    if (typeof CloudAuth === 'undefined') return false;
-    if (CloudAuth.isIn() || isGuest()) return false;
-    return true;
-  } catch (e) { return false; }
+    if (typeof CloudAuth === 'undefined' || typeof cloudReady !== 'function' || !cloudReady()) return true;
+    return !CloudAuth.isIn();
+  } catch (e) { return true; }
 }
 function screenGate() {
   return `<div class="gate">
@@ -1513,11 +1513,67 @@ function screenGate() {
         <button class="btn" data-gate="up" style="flex:1;padding:13px">حساب جديد</button>
       </div>
       <p class="kbd" id="gateMsg" style="margin-top:10px;min-height:18px;text-align:center"></p>
-      <button class="gate-guest" data-gate="guest">كمّل كضيف</button>
-      <p class="kbd gate-warn">تقدمك كضيف محفوظ على الجهاز ده بس. لو المتصفح اتمسح أو غيّرت الجهاز، التقدم مش هيرجع.</p>
+      <p class="kbd gate-warn">التطبيق محتاج حساب — تقدمك بيتحفظ على حسابك ويرجع لك على أي جهاز.</p>
     </div>
   </div>`;
 }
+/* ---------- أول دخول على جهاز فيه تقدم: مقارنة واختيار، مفيش دمج صامت ---------- */
+let MERGE = null;
+function afterAuth() {
+  const localN = Object.keys((S && S.words) || {}).length;
+  if (!localN) { CloudSync.syncNow().then(() => render()); return; }
+  CloudAuth.ensureFresh().then((session) => {
+    if (!session) { render(); return; }
+    return CloudSync.peek(session).then((res) => {
+      const rows = (res && res.rows) || [];
+      if (!rows.length) { CloudSync.syncNow().then(() => render()); return; }
+      const differ = rows.length !== localN || rows.some((r) => !S.words[r.word_id]);
+      if (!differ) { CloudSync.syncNow().then(() => render()); return; }
+      MERGE = { localN: localN, localXp: S.xp || 0, localBook: bookCount(), cloudN: rows.length, rows: rows };
+      render();
+    });
+  }).catch(() => { render(); });
+}
+function mergeScreen() {
+  const m = MERGE;
+  return `<div class="gate"><div class="gate-in">
+    <div class="gate-brand">
+      <div class="gate-logo" aria-label="Learn English"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M20 16v32h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16h12M38 32h10M38 48h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
+      <p class="h1" style="margin-top:12px">على الجهاز ده فيه تقدم</p>
+      <p class="sub" style="margin-top:4px">قبل ما نكمّل — مفيش دمج من غير موافقتك</p>
+    </div>
+    <div class="card" style="padding:15px;text-align:right">
+      <div class="between"><b style="font-size:13px">الجهاز ده</b><span class="kbd">${cnt(m.localN, 'word')} · ${fmt(m.localXp)} نقطة · ${cnt(m.localBook, 'word')} في الدفتر</span></div>
+      <div class="between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:13px">حسابك على السحابة</b><span class="kbd">${cnt(m.cloudN, 'word')} محفوظة</span></div>
+    </div>
+    <button class="btn primary full" data-merge="both" style="margin-top:14px">ضمّهم مع بعض</button>
+    <p class="kbd" style="text-align:center;margin-top:6px">لكل كلمة، الأحدث هو اللي بيفوز. مفيش كلمة بتضيع.</p>
+    <button class="btn full" data-merge="cloud" style="margin-top:10px">استخدم حسابي زي ما هو</button>
+    <p class="kbd" style="text-align:center;margin-top:6px">نسخة الجهاز بتتحفظ في نسخة احتياطية جوه التطبيق قبل الاستبدال.</p>
+  </div></div>`;
+}
+function mergeDo(kind) {
+  if (!MERGE) return;
+  const rows = MERGE.rows;
+  if (kind === 'both') {
+    const applied = CloudSync.merge(rows);
+    MERGE = null;
+    save();
+    CloudSync.syncNow().then(() => { render(); toast(applied ? 'اتدمجوا — ' + cnt(applied, 'word') + ' اتحدّثت من السحابة' : 'الجهاز كان أحدث — اترفع للسحابة'); });
+    return;
+  }
+  try { S._backupWords = Object.assign({}, S.words || {}); S._backupAt = Date.now(); } catch (e) {}
+  S.words = {};
+  CloudSync.merge(rows);
+  MERGE = null;
+  save();
+  render();
+  toast('الحساب هو المرجع — نسخة الجهاز محفوظة في النسخة الاحتياطية');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-merge]');
+  if (b) { e.preventDefault(); mergeDo(b.getAttribute('data-merge')); }
+});
 function gateMsg(t, bad) {
   const el = document.getElementById('gateMsg');
   if (!el) return;
@@ -1525,7 +1581,6 @@ function gateMsg(t, bad) {
   el.style.color = bad ? '#b42318' : '';
 }
 function gateDo(kind) {
-  if (kind === 'guest') { setGuest(true); render(); return; }
   if (kind === 'google') {
     gateMsg('بنوديك على جوجل…');
     try { CloudAuth.signInWithGoogle(); } catch (e) { gateMsg('جوجل مش متاح دلوقتي — استخدم الإيميل.', true); }
@@ -1540,7 +1595,7 @@ function gateDo(kind) {
   gateMsg(kind === 'up' ? 'بنعمل الحساب…' : 'بندخّلك…');
   const call = kind === 'up' ? CloudAuth.signUp(mail, pass) : CloudAuth.signIn(mail, pass);
   call.then((r) => {
-    if (r && r.ok && CloudAuth.isIn()) { gateMsg('تمام ✓'); CloudSync.syncNow().then(() => render()); return; }
+    if (r && r.ok && CloudAuth.isIn()) { gateMsg('تمام ✓'); afterAuth(); return; }
     if (r && r.ok && kind === 'up') { gateMsg('الحساب اتعمل — افتح الإيميل وأكّد الحساب وبعدها ادخل.'); return; }
     gateMsg(accErr(r), true);
   }).catch(() => gateMsg('مشكلة في الشبكة', true));
@@ -1559,7 +1614,7 @@ function accountCard() {
   if (!on) {
     return `<div class="card" style="margin-top:14px;padding:16px">
       <div class="between"><b style="font-size:13.5px">الحساب</b><span class="kbd">ضيف</span></div>
-      <p class="kbd" style="margin-top:8px;line-height:1.8">سجّل دخولك عشان تقدمك يتحفظ على السحابة ويرجع لك على أي جهاز. تقدر تكمّل كضيف — تقدمك محفوظ على جهازك.</p>
+      <p class="kbd" style="margin-top:8px;line-height:1.8">سجّل دخولك عشان تقدمك يتحفظ على حسابك ويرجع لك على أي جهاز.</p>
       <input id="accMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل" style="margin-top:10px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);font-family:inherit">
       <input id="accPass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (٦ حروف على الأقل)" style="margin-top:8px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);font-family:inherit">
       <div style="display:flex;gap:8px;margin-top:10px">
@@ -1614,11 +1669,7 @@ function accDo(kind) {
   accMsg(kind === 'up' ? 'بعمل الحساب…' : 'بدخل…');
   const call = kind === 'up' ? CloudAuth.signUp(mail, pass) : CloudAuth.signIn(mail, pass);
   call.then((r) => {
-    if (r && r.ok && CloudAuth.isIn()) {
-      accMsg('تمام ✓');
-      CloudSync.syncNow().then(() => render());
-      return;
-    }
+    if (r && r.ok && CloudAuth.isIn()) { afterAuth(); return; }
     if (r && r.ok && kind === 'up') { accMsg('الحساب اتعمل — افتح الإيميل وأكّد الحساب وبعدها ادخل.'); return; }
     accMsg(accErr(r), true);
   }).catch((e) => accMsg('مشكلة في الشبكة', true));
@@ -9716,7 +9767,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.118';
+const APP_VER = '5.119';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -9782,6 +9833,13 @@ function render() {
       const nv = $('#nav');
       if (nv) nv.style.display = 'none';
       if (box) box.innerHTML = screenGate();
+      return;
+    }
+    if (MERGE) {
+      const box = $('#app');
+      const nv = $('#nav');
+      if (nv) nv.style.display = 'none';
+      if (box) box.innerHTML = mergeScreen();
       return;
     }
   } catch (e) {}
@@ -10253,7 +10311,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 /* لو localStorage فاضي وIDB فيه نسخة، نرجّعها قبل أول رسم */
-try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) CloudAuth.consumeRedirect(); } catch (e) {}
+try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
 try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 
