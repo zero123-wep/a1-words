@@ -3646,7 +3646,7 @@ function screenSkillExplain(k, id) {
     <p class="h1" style="font-size:20px" dir="rtl">${bdi(info.title)}</p>
     <div class="kbd" style="margin-top:4px" dir="rtl">${bdi(info.tag)}</div>
     ${v ? `<div class="card" style="padding:14px">
-      ${(() => { const vt = String(v.title || 'فيديو شرح الدرس'); const vLat = /[A-Za-z]/.test(vt);
+      ${(() => { const vt = String(v.title || 'فيديو شرح الدرس').replace(/(\u0648)(?=[A-Za-z0-9])/g, '$1 ').replace(/\s+/g, ' ').trim(); const vLat = /[A-Za-z]/.test(vt);
         /* عنوان الفيديو: إنجليزي متصل في سطر لوحده — ممنوع bdi جواه وممنوع dir=auto */
         return vLat ? `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="ltr">${escH(vt)}</p>`
                     : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${escH(vt)}</p>`; })()}
@@ -11753,7 +11753,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.196';
+const APP_VER = '5.197';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
