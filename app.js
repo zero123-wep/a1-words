@@ -9700,6 +9700,20 @@ function talkLangLine(s) {
   if (la >= 3) return 'en';
   return '';
 }
+/* تقسيم جمل بيعرف علامات التنصيص: عمرنا ما بنقطع جملة جوّه اقتباس */
+function talkSentences(t) {
+  const out = []; let cur = ''; let q = false;
+  const s = String(t || '');
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    cur += ch;
+    if (ch === '"' || ch === '«' || ch === '»') q = !q;
+    const end = (ch === '.' || ch === '!' || ch === '?');
+    if (!q && end && (i === s.length - 1 || /\s/.test(s[i + 1] || ' '))) { out.push(cur.trim()); cur = ''; }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out.filter(Boolean);
+}
 function talkEnClean(s) {
   let t = String(s || '').replace(/^[\s"'«»*]+|[\s"'«»*]+$/g, '').replace(/\s+/g, ' ').trim();
   if (!t) return '';
@@ -9708,23 +9722,31 @@ function talkEnClean(s) {
   t = t.replace(/[\u0600-\u06FF]+(?:[\s،؛:!؟]+[\u0600-\u06FF]+)*/g, ' ').replace(/\s+/g, ' ').trim();
   t = t.replace(/^[\s،؛:!؟.\-–—]+/, '').trim();
   if (!t) return '';
-  /* جملتين كفاية، بس لو الجملة التالتة سؤال بنسيبها — السؤال هو اللي بيمشي المحادثة */
-  let segs = (t.match(/[^.!?]+[.!?]*/g) || [t]).map((x) => x.trim()).filter(Boolean);
   /* ممنوع أي كلام عن العربي أو عن تعلّم اللغات في سطر الإنجليزي */
-  segs = segs.filter((x) => !/arab/i.test(x) && !/languag/i.test(x));
-  segs = segs.map((x) => (x.indexOf('(') > -1 && x.indexOf(')') === -1) ? x.slice(0, x.indexOf('(')).trim() : x).filter(Boolean);
+  const segs = talkSentences(t).filter((x) => !/arab/i.test(x) && !/languag/i.test(x));
+  if (!segs.length) return '';
   const out = segs.slice(0, 2);
-  if (segs[2] && /\?/.test(segs[2]) && (out.join(' ').length + segs[2].length) <= 180) out.push(segs[2]);
-  t = out.join(' ').trim();
-  if (t.length > 180) t = t.slice(0, 180).trim();
-  return t;
+  if (!/\?/.test(out.join(' '))) {
+    const q = segs.slice(1).find((x) => /\?/.test(x));
+    if (q && q !== out[1]) out.push(q);   // سؤال المدرّب هو اللي بيمشي المحادثة
+  }
+  let res = out.join(' ').trim();
+  const ss = talkSentences(res);
+  if (ss.length > 1 && !/[.!?"]$/.test(ss[ss.length - 1])) ss.pop();   // سطر بادي بقائمة نقط اتقطع
+  res = ss.join(' ').trim();
+  if (res.length > 200) {
+    const cut = res.slice(0, 200);
+    const e = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('!'), cut.lastIndexOf('?'));
+    res = (e > 60) ? cut.slice(0, e + 1) : cut;
+  }
+  return res.trim();
 }
 function talkArClean(s) {
-  let t = String(s || '').split('\n')[0].replace(/^[\s"'«»*]+|[\s"'«»*]+$/g, '').replace(/\s+/g, ' ').trim();
-  const m = t.match(/^[^.؟!]*[.؟!]?/);
-  t = (m ? m[0] : t).trim();
-  if (t.length > 110) t = t.slice(0, 110).trim();
-  return t;
+  const t = String(s || '').split('\n')[0].replace(/^[\s"'«»*]+|[\s"'«»*]+$/g, '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  let out = (talkSentences(t)[0] || t).trim();
+  if (out.length > 110) out = out.slice(0, 110).trim();
+  return out;
 }
 function talkSplit(raw) {
   const clean = String(raw || '').replace(/```/g, '').replace(/\*\*/g, '').trim();
@@ -9741,12 +9763,15 @@ function talkSplit(raw) {
     }
     else if (kind === 'ar') { if (!ar) ar = talkArClean(body); }
   });
-  if (en && !/\?/.test(en) && enQ && (en.length + enQ.length) <= 175) en = en + ' ' + enQ;
+  if (en && !/\?/.test(en) && enQ && (en.length + enQ.length) <= 190) en = en + ' ' + enQ;
+  if (en && !/[.!?"]$/.test(en)) {   // سطر بادي بقائمة نقط اتقطع: نشيل آخر جزء ناقص
+    const parts = talkSentences(en);
+    while (parts.length > 1 && !/[.!?"]$/.test(parts[parts.length - 1])) parts.pop();
+    en = parts.join(' ').trim();
+  }
   if (en && talkLangLine(en) !== 'en') en = '';
   if (ar && !aiArOk(ar, 14)) ar = '';
   if (!en) ar = '';   // مفيش سطر إنجليزي يعني هنعيد الطلب — تلميح عربي لوحده مش مفيد
-  /* تلميح قصير أوي على سطر طويل = ترجمة ناقصة: بنسيب talkArFill يترجم السطر كامل */
-  if (ar && en && en.length >= 60 && ar.length < Math.max(8, Math.round(en.length * 0.35))) ar = '';
   return { en: en, ar: ar };
 }
 /* لو الموديل رد عربي كله: بنطلب سطر إنجليزي صريح بدل ما نحط عربي مكان الإنجليزي */
@@ -11369,7 +11394,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.170';
+const APP_VER = '5.171';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
