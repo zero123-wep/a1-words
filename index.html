@@ -10927,7 +10927,7 @@ const CloudSync = {
     });
     this.applied += applied;
     this.conflict += conflict;
-    if (applied && typeof save === 'function') save();
+    if (applied && typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
     return applied;
   },
 
@@ -10974,6 +10974,7 @@ const CloudSync = {
 
   /* بعد أي حفظ محلي: نعلّم snapshot في الطابور (لو مسجّل دخول) */
   markDirty() {
+    if (this._pullSaving) return null;   /* تغييرات جاية من السيرفر مش محتاجة تترفع تاني */
     if (!cloudReady() || !CloudAuth.isIn()) return null;
     return SyncQueue.enqueue('snapshot', { at: Date.now() }, Date.now());
   }
