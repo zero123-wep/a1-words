@@ -6,6 +6,7 @@ const CLOUD = {
   url: 'https://lwidkpzpcfyncmhvwizr.supabase.co',
   anonKey: 'sb_publishable_PKT0lj_seHaDgGBKO_r_Og_zoHsYx6W',      // publishable — آمن في المتصفح
   project: 'lwidkpzpcfyncmhvwizr',
+  masteryCols: false,          // بيتفعّل بعد ميجريشن 20261227000400
   region: 'eu-west-2'
 };
 
@@ -145,6 +146,18 @@ var SyncQueue = {
 };
 
 /* ---------- المزامنة الفعلية ---------- */
+/* mastery_state مسموح فيها ٤ قيم في الداتابيز — بنحوّل ليبل الإتقان لواحدة منهم */
+function cloudState(w) {
+  if (typeof masteryOf === 'function') {
+    const m = masteryOf(w);
+    if (m.mastered) return 'mastered';
+    if (m.recall > 0 || m.produce > 0) return 'review';
+    if (m.seen) return 'learning';
+    return 'new';
+  }
+  return (w && w.m) ? String(w.m) : 'new';
+}
+
 var CloudSync = {
   lastSync: 0,
   conflict: 0,
@@ -157,14 +170,25 @@ var CloudSync = {
     const out = [];
     for (const id in words) {
       const w = words[id] || {};
-      out.push({
+      const row = {
         word_id: String(id),
-        mastery_state: w.m ? String(w.m) : 'new',
-        attempts: Number(w.a || 0),
-        correct: Number(w.c || 0),
-        rev: Number(w.r || w.rev || 0),
-        last_reviewed_at: w.t ? new Date(Number(w.t)).toISOString() : null
-      });
+        mastery_state: cloudState(w),
+        attempts: Number(w.reps || w.a || 0),
+        correct: Number(w.ok || w.c || 0),
+        rev: Number(w.rev || w.r || (w.last ? Date.parse(w.last + 'T00:00:00Z') : 0)),
+        last_reviewed_at: w.last ? new Date(w.last + 'T00:00:00Z').toISOString() : null
+      };
+      /* الأعمدة التفصيلية بتتبعت بس لو الميجريشن بتاعها اشتغل */
+      if (CLOUD.masteryCols) {
+        row.box = Number(w.box == null ? -1 : w.box);
+        row.recall = Number(w.recall || 0);
+        row.produce = Number(w.produce || 0);
+        row.seen = Number(w.seen || 0);
+        row.bad = Number(w.bad || 0);
+        row.lapses = Number(w.lapses || 0);
+        row.due_on = w.due || null;
+      }
+      out.push(row);
     }
     return out;
   },
@@ -192,13 +216,19 @@ var CloudSync = {
       const id = row.word_id;
       const local = S.words[id];
       const rrev = Date.parse(row.updated_at || 0) || 0;
-      if (!local) {
-        S.words[id] = { m: row.mastery_state, a: row.attempts || 0, c: row.correct || 0, r: rrev };
-        applied++;
-        return;
-      }
-      const lrev = Number(local.r || 0);
-      if (rrev > lrev) { S.words[id] = Object.assign({}, local, { m: row.mastery_state, a: row.attempts || 0, c: row.correct || 0, r: rrev }); applied++; }
+      const pack = (base) => {
+        const o = Object.assign({}, base, { m: row.mastery_state, a: row.attempts || 0, c: row.correct || 0, reps: row.attempts || 0, ok: row.correct || 0, rev: rrev });
+        if (CLOUD.masteryCols && row.box != null) {
+          o.box = Number(row.box); o.recall = Number(row.recall || 0); o.produce = Number(row.produce || 0);
+          o.seen = Number(row.seen || 0); o.bad = Number(row.bad || 0); o.lapses = Number(row.lapses || 0);
+          if (row.due_on) o.due = row.due_on;
+          if (row.last_reviewed_at) o.last = String(row.last_reviewed_at).slice(0, 10);
+        }
+        return o;
+      };
+      if (!local) { S.words[id] = pack({}); applied++; return; }
+      const lrev = Number(local.rev || local.r || 0);
+      if (rrev > lrev) { S.words[id] = pack(local); applied++; }
       else if (rrev < lrev) { conflict++; }
     });
     this.applied += applied;
@@ -207,9 +237,17 @@ var CloudSync = {
     return applied;
   },
 
+  /* قراءة صفوف السحابة من غير ما نلمس المحلي — للمقارنة قبل الدمج */
+  async peek(session) {
+    const token = (session && session.access_token) || (CloudAuth.session() || {}).access_token;
+    if (!token) return { ok: false, rows: [] };
+    const r = await cloudRest('user_word_progress?select=*', { method: 'GET' }, token);
+    return { ok: r.ok, rows: Array.isArray(r.body) ? r.body : [] };
+  },
+
   async pull(session) {
     const token = session.access_token;
-    const r = await cloudRest('user_word_progress?select=word_id,mastery_state,attempts,correct,updated_at', { method: 'GET' }, token);
+    const r = await cloudRest('user_word_progress?select=*', { method: 'GET' }, token);
     if (!r.ok) return { ok: false, status: r.status, error: r.body };
     const rows = Array.isArray(r.body) ? r.body : [];
     const applied = this.merge(rows);
