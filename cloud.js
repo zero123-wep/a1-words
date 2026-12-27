@@ -255,3 +255,44 @@ const CloudSync = {
     return SyncQueue.enqueue('snapshot', { at: Date.now() }, Date.now());
   }
 };
+
+/* ---------- تسجيل الدخول بجوجل (OAuth عبر Supabase) ---------- */
+CloudAuth.signInWithGoogle = function (redirectTo) {
+  if (!cloudReady()) return { ok: false, reason: 'cloud_off' };
+  const back = redirectTo || (location.origin + location.pathname);
+  const url = CLOUD.url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(back);
+  location.href = url;
+  return { ok: true, redirected: true };
+};
+
+/* Supabase بيرجّع التوكن في fragment بعد الـOAuth — بنقراه مرة واحدة وننضّف العنوان */
+CloudAuth.consumeRedirect = function () {
+  try {
+    const h = location.hash || '';
+    if (h.indexOf('access_token=') < 0 && h.indexOf('error_description=') < 0) return null;
+    const q = new URLSearchParams(h.replace(/^#/, ''));
+    if (q.get('error_description')) {
+      const err = q.get('error_description');
+      history.replaceState(null, '', location.pathname + location.search);
+      return { ok: false, error: err };
+    }
+    const access = q.get('access_token');
+    if (!access) return null;
+    const s = {
+      access_token: access,
+      refresh_token: q.get('refresh_token'),
+      expires_at: Date.now() + (Number(q.get('expires_in') || 3600) * 1000) - 60000,
+      user: null
+    };
+    this.saveSession(s);
+    history.replaceState(null, '', location.pathname + location.search);
+    /* نجيب بيانات المستخدم */
+    cloudAuth('user', { method: 'GET' }).then((r) => {
+      if (r.ok && r.body) { const cur = this.session(); if (cur) { cur.user = r.body; this.saveSession(cur); } }
+    });
+    return { ok: true };
+  } catch (e) { return { ok: false, error: String(e) }; }
+};
+
+/* بعد ما الطبقة دي تتحمّل (بعد app.js) — لو محتاج بوابة الحساب، اعرضها فورًا */
+try { if (typeof needsGate === 'function' && needsGate()) { try { render(); } catch (e) {} } } catch (e) {}
