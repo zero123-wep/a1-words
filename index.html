@@ -710,9 +710,12 @@ function bdi(t, plain) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
   const ar = !plain && /[\u0600-\u06FF]/.test(s);
-  /* الكلمة الإنجليزية + علامة الترقيم اللي بعدها جوّه نفس العزل، والكلمة بتتحط بين «» لو الجملة عربية */
-  return s.replace(/(?<!«)([A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?)(?!»)/g,
-    (m) => `<bdi dir="ltr" style="display:inline-block">${ar ? '«' + m + '»' : m}</bdi>`);
+  const iso = (x) => `<bdi dir="ltr" style="display:inline-block">${x}</bdi>`;
+  /* الأجزاء اللي بين «» بتتعزل زي ما هي — من غير أي تنصيص زيادة ومن غير تقطيع */
+  return s.split(/(«[^»]*»)/).map((seg) => {
+    if (/^«[^»]*»$/.test(seg)) return /[A-Za-z]/.test(seg) ? iso(seg) : seg;
+    return seg.replace(/(?<![A-Za-z0-9'’\-\/.])[A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?(?![A-Za-z])/g, (m) => iso(ar ? '«' + m + '»' : m));
+  }).join('');
 }
 
 /* ---------- دفتر الأخطاء ---------- */
@@ -8587,7 +8590,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.63';
+const APP_VER = '5.64';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
