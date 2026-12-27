@@ -1767,6 +1767,53 @@ function bookRight(id) {
 function bookDrop(id) { if (S.mistakes && S.mistakes[id]) { delete S.mistakes[id]; save(); } }
 function bookWords() { return WORDS.filter((w) => bookHas(w.id)); }
 
+/* ===== تدقيق دفتر الأخطاء =====
+   القاعدة (مكتوبة وقابلة للإثبات): المدخل «مشكوك فيه» لو الكلمة بتشارك معناها مع كلمة تانية
+   في نفس الموضوع (يعني سؤال الاختيار كان ممكن يبقى فيه أكتر من إجابة صح — عطل ٥.٢٢٩)،
+   وعدّادها لسه صفر (ما اتأكدتش غلط بعد كده). المدخل اللي عدّاده أكبر من صفر بيتساب. */
+function bookSuspectIds() {
+  const out = [];
+  Object.keys(S.mistakes || {}).forEach((id) => {
+    const e = S.mistakes[id] || {};
+    if ((e.c || 0) > 0) return;
+    const w = WORDS.filter((x) => String(x.id) === String(id))[0];
+    if (!w) return;
+    const clash = WORDS.some((x) => String(x.id) !== String(id) && x.t === w.t && sameMeaning(x.ar, w.ar));
+    if (clash) out.push(id);
+  });
+  return out;
+}
+/* تصدير الدفتر كامل كـJSON قبل أي تنضيف */
+function bookExport() {
+  const data = {
+    exported_at: new Date().toISOString(),
+    app_version: APP_VER,
+    rule: 'bookSuspectIds(): shares a meaning with another word in the same topic AND counter = 0',
+    mistakes: S.mistakes || {},
+    words: WORDS.filter((w) => bookHas(w.id)).map((w) => ({ id: w.id, en: w.en, ar: w.ar, t: w.t, c: (S.mistakes[w.id] || {}).c || 0 }))
+  };
+  try {
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'a1-mistakes-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
+  } catch (e) {}
+  return data;
+}
+/* التنضيف: تصدير أولًا، بعدها شيل المشكوك فيه بس */
+function bookClean() {
+  const before = bookCount();
+  const ids = bookSuspectIds();
+  bookExport();
+  ids.forEach((id) => { try { delete S.mistakes[id]; } catch (e) {} });
+  save();
+  const after = bookCount();
+  try { toast('اتشال ' + fmt(ids.length) + ' من ' + fmt(before) + ' · فضل ' + fmt(after)); } catch (e) {}
+  return { before, removed: ids.length, after, ids };
+}
+
 /* ---------- SRS + نموذج الإتقان: شوهد / اتذكر / اتنتج ---------- */
 /* ==MASTERY-START== */
 const INTERVALS = [1, 3, 7, 14, 30, 60];
@@ -2875,6 +2922,10 @@ function screenBook() {
         </div>
       </div>
       <button class="btn" id="bookStart" style="margin-top:12px;width:100%">جلسة على دفتر الأخطاء · ${cnt(n, 'word')} ${ico('arrow', 18)}</button>
+      <div class="row" style="gap:8px;margin-top:8px">
+        <button class="btn sm" id="bookExport" style="flex:1;min-height:44px;font-size:12.5px">تصدير الدفتر JSON</button>
+        <button class="btn sm" id="bookClean" style="flex:1;min-height:44px;font-size:12.5px">تنضيف المشكوك فيه · ${fmt(bookSuspectIds().length)}</button>
+      </div>
     </div>
 
     <div class="card" style="margin-top:10px;padding:12px 14px">
@@ -3753,10 +3804,15 @@ function wordBody(it) {
     <div class="arw">${w.ar}</div>
     ${(PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}
     <button class="spk big" aria-label="اسمع" data-say="${w.en}">${ico('vol', 22)}</button>
-    <div class="row" style="gap:8px;margin-top:18px;width:100%">
+    ${(RUN && RUN.verify && RUN.verify.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
+      <div class="lbl" style="margin-bottom:10px">قبل ما نعدّها «فاكرها»: اختار المعنى الصح</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${RUN.verify.opts.map((o, i) => `<button class="qopt" data-vopt="${i}" style="width:100%"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
+      </div>
+    </div>` : `<div class="row" style="gap:8px;margin-top:18px;width:100%">
       <button class="btn full bad2" data-g="0">مش فاكرها</button>
       <button class="btn primary full" data-g="2">فاكرها</button>
-    </div>
+    </div>`}
   </div>`;
 }
 function mcqBody(it) {
@@ -10811,7 +10867,26 @@ function lfCheck() {
   const st = LF.steps[LF.i];
   const el = document.getElementById('lfIn');
   const txt = ((el && el.value) || LF.typed || '').trim();
-  if (!txt) { toast('اكتب إجابتك الأول'); return; }
+  if (!txt) {
+    toast('اكتب إجابتك الأول');
+    /* رسالة ثابتة في الشاشة مش توست بيختفي — عشان الزرار ما يبانش ميت */
+    try {
+      const host = document.querySelector('[data-lfcheck]') || el;
+      let m = document.getElementById('lfMsg');
+      if (!m && host && host.parentElement) {
+        m = document.createElement('div');
+        m.id = 'lfMsg';
+        m.className = 'sub';
+        m.setAttribute('role', 'alert');
+        m.style.cssText = 'color:var(--danger);font-weight:700;margin-top:8px';
+        host.parentElement.insertBefore(m, host);
+      }
+      if (m) m.textContent = 'اكتب إجابتك الأول، وبعدها اضغط تحقق';
+      if (el && el.focus) el.focus();
+    } catch (e) {}
+    return;
+  }
+  try { const m0 = document.getElementById('lfMsg'); if (m0) m0.remove(); } catch (e) {}
   LF.typed = txt;
   let ok = false;
   if (st.t === 'dict') ok = lfDictOk(txt, st.say);
@@ -13279,7 +13354,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.236';
+const APP_VER = '5.237';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13362,7 +13437,14 @@ function render() {
   } catch (e) {}
   renderNav();
   const want = hashOf(route);
-  if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) {} }
+  if (location.hash !== want) {
+    try {
+      /* مسار جديد = خطوة جديدة في الهيستوري، فالرجوع يرجع للشاشة اللي قبلها
+         (replaceState كانت بتمسح الشاشة السابقة، فالرجوع كان يطلع بره الدرس). */
+      if (NAV_PUSH) history.pushState(null, '', want); else history.replaceState(null, '', want);
+      NAV_PUSH = true;
+    } catch (e) {}
+  }
   const sameRoute = want === lastRouteKey;
   lastRouteKey = want;
   const app = $('#app');
@@ -13664,7 +13746,7 @@ function bind() {
     const g = +b.dataset.g;
     const w = sess.q[sess.i];
     const isWord = sess.mode === 'word' || sess.mode === 'book';
-    if (isWord && g >= 2 && !sess.verify && wstate(w.id).box >= 1) {
+    if (isWord && g >= 2 && !sess.verify && (wstate(w.id).box >= 1 || (sess.mode === 'book' && bookHas(w.id)))) {
       /* الكلمة شوفتها قبل كده → «فاكرها» بتفتح تأكيد حقيقي، والنتيجة هي اللي بتحسب */
       markSeen(w.id);
       sess.verify = makeVerify(w);
@@ -13731,7 +13813,9 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
   app.querySelectorAll('[data-book-del]').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation(); bookDrop(b.dataset.bookDel); toast('اتشالت من الدفتر'); render();
   }));
-  const bs = $('#bookStart'); if (bs) bs.addEventListener('click', () => startBookSession());
+  const bs = $('#bookStart');
+  const bEx = $('#bookExport'); if (bEx) bEx.addEventListener('click', () => { const d = bookExport(); toast('اتصدّر: ' + fmt(d.words.length) + ' مدخل'); });
+  const bCl = $('#bookClean'); if (bCl) bCl.addEventListener('click', () => { bookClean(); render(); }); if (bs) bs.addEventListener('click', () => startBookSession());
   /* معمل الاستماع */
   app.querySelectorAll('[data-lstart]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.lstart;
@@ -13796,12 +13880,25 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
     app.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
       if (!RUN || !RUN.steps[RUN.i]) return;
       const it = RUN.steps[RUN.i], g = +b.dataset.g, w = it.w;
+      /* دفتر الأخطاء: «فاكرها» لوحدها مش دليل — بنسأل معنى حقيقي والنتيجة هي اللي تحسب */
+      if (route.name === 'bookrun' && g >= 2 && !RUN.verify && it.kind === 'word') { RUN.verify = makeVerify(w); render(); return; }
       grade(w.id, g, !!it.req, (it.kind === 'speak' || it.kind === 'pron' || it.kind === 'fill' || it.kind === 'order') ? 'produce' : 'recall'); addStudy(1);
       if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
       else {
         skHit('word', false); bookAdd(w.id); sfx('no'); haptic([18, 40, 18]);
         if (RUN.kind === 'review' && !it.req) { const copy = { ...it, req: true }; RUN.steps.splice(Math.min(RUN.i + 5, RUN.steps.length), 0, copy); }
       }
+      RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null;
+      if (RUN.i >= RUN.steps.length) finishRun(); else render();
+    }));
+    app.querySelectorAll('[data-vopt]').forEach((b) => b.addEventListener('click', () => {
+      if (!RUN || !RUN.verify) return;
+      const it = RUN.steps[RUN.i], w = it.w, ok = +b.dataset.vopt === RUN.verify.a;
+      RUN.verify = null;
+      const g = ok ? 2 : 0;
+      grade(w.id, g, !!it.req, 'recall'); addStudy(1);
+      if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
+      else { skHit('word', false); bookAdd(w.id); sfx('no'); haptic([18, 40, 18]); }
       RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null;
       if (RUN.i >= RUN.steps.length) finishRun(); else render();
     }));
@@ -13889,7 +13986,9 @@ window.addEventListener('pagehide', () => { try { saveRun(); } catch (e) {} });
 RUN = loadRun();
 route = parseHash();
 /* ⚠️ تغيير route ممنوع ينادي الموديل — التوليد في talkOpen/talkNewTopic بس. */
+var NAV_PUSH = false;
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
+window.addEventListener('popstate', () => { NAV_PUSH = false; route = parseHash(); render(); NAV_PUSH = true; });
 /* نسختين لشريط التنقل: ?nav=a أو ?nav=b (الافتراضي ب) */
 (function () {
   const v = (String(location.search).match(/[?&]nav=([ab])/) || [])[1] || 'b';
