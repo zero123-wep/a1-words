@@ -9701,6 +9701,11 @@ function talkLangLine(s) {
 function talkEnClean(s) {
   let t = String(s || '').replace(/^[\s"'«»*]+|[\s"'«»*]+$/g, '').replace(/\s+/g, ' ').trim();
   if (!t) return '';
+  const li = t.search(/[A-Za-z]/);
+  if (li > 0) t = t.slice(li);
+  t = t.replace(/[\u0600-\u06FF]+(?:[\s،؛:!؟]+[\u0600-\u06FF]+)*/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^[\s،؛:!؟.\-–—]+/, '').trim();
+  if (!t) return '';
   const m = t.match(/^[^.!?]*[.!?]?\s*(?:[^.!?]*[.!?]?)?/);
   t = (m ? m[0] : t).trim();
   if (t.length > 180) t = t.slice(0, 180).trim();
@@ -11348,7 +11353,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.165';
+const APP_VER = '5.166';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
