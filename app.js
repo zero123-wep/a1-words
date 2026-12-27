@@ -83,6 +83,19 @@ const DEFAULT = () => ({
   words: {}, seen: {}, mistakes: {}, created: todayKey(),
 });
 let S = load();
+/* ---------- مراقبة محلية: آخر الأخطاء وزمن الفتح (مفيش خدمة خارجية ومفيش بيانات بتطلع) ---------- */
+function noteErr(kind, msg, where) {
+  try {
+    if (typeof S === 'undefined' || !S) return;
+    S.errs = Array.isArray(S.errs) ? S.errs : [];
+    const m = String(msg == null ? '' : msg).slice(0, 220);
+    const last = S.errs[S.errs.length - 1];
+    if (last && last.m === m && Date.now() - last.t < 5000) return; // نفس الخطأ في حلقة → مرة واحدة
+    S.errs.push({ t: Date.now(), v: (typeof APP_VER !== 'undefined' ? APP_VER : ''), k: kind, m: m, w: String(where || '').slice(0, 120) });
+    if (S.errs.length > 10) S.errs = S.errs.slice(-10);
+    save();
+  } catch (e) {}
+}
 const THEME_COLOR = { light: '#F5F7FC', white: '#FFFFFF', dark: '#080B18' };
 function applyTheme() {
   const t = THEME_COLOR[S.theme] ? S.theme : 'light';
@@ -1496,6 +1509,8 @@ function needsGate() {
     return !CloudAuth.isIn();
   } catch (e) { return true; }
 }
+/* مزوّد جوجل مش متفعّل في Supabase — الزرار بيختفي لحد ما يظبط، عشان مايبقاش طريق مسدود */
+const GOOGLE_ON = false;
 function screenGate() {
   return `<div class="gate">
     <div class="gate-in">
@@ -1504,8 +1519,8 @@ function screenGate() {
         <p class="h1" style="margin-top:12px">Learn English</p>
         <p class="sub" style="margin-top:4px">١١٨٤ كلمة · ٧ مهارات · خطة يومية على مقاسك</p>
       </div>
-      <button class="btn google" data-gate="google"><span class="gico" aria-hidden="true">G</span> كمّل بجوجل</button>
-      <div class="orsep"><i></i><span>أو بالإيميل</span><i></i></div>
+      ${GOOGLE_ON ? `<button class="btn google" data-gate="google"><span class="gico" aria-hidden="true">G</span> كمّل بجوجل</button>
+      <div class="orsep"><i></i><span>أو بالإيميل</span><i></i></div>` : ''}
       <input id="gateMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل">
       <input id="gatePass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (٦ حروف على الأقل)">
       <div style="display:flex;gap:8px;margin-top:10px">
@@ -1688,6 +1703,12 @@ function screenSettings() {
 
     ${accountCard()}
 
+    <div class="card" style="margin-top:12px;padding:16px">
+      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة ${APP_VER}</span></div>
+      <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'} · أخطاء مسجّلة: ${fmt((S.errs || []).length)}</p>
+      ${(S.errs || []).length ? `<div style="margin-top:10px">${S.errs.slice(-3).reverse().map((e) => `<div class="kbd" style="font-size:11px;margin-top:4px">${new Date(e.t).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · ${e.v} · ${e.m}</div>`).join('')}</div>
+      <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح سجل الأخطاء</button>` : '<p class="kbd" style="margin-top:6px">مفيش أخطاء مسجّلة ✓</p>'}
+    </div>
     ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
 
     <div class="card" style="margin-top:14px;padding:16px">
@@ -9767,7 +9788,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.119';
+const APP_VER = '5.120';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -9929,6 +9950,8 @@ function bind() {
     render();
   }));
   app.querySelectorAll('[data-talkstart]').forEach((b) => b.addEventListener('click', () => { const t = talkTopics().filter((x) => x.id === b.dataset.talkstart)[0]; if (t) talkStart(t); }));
+  const errClear = $('#errClear');
+  if (errClear) errClear.addEventListener('click', () => { S.errs = []; save(); render(); toast('اتمسح'); });
   app.querySelectorAll('[data-bookex]').forEach((x) => x.addEventListener('click', () => bookExplain(x.dataset.bookex)));
   const axBtn = app.querySelector('[data-aexsend]');
   if (axBtn) axBtn.addEventListener('click', () => {
@@ -10311,6 +10334,11 @@ if ('serviceWorker' in navigator) {
   });
 }
 /* لو localStorage فاضي وIDB فيه نسخة، نرجّعها قبل أول رسم */
+try {
+  window.addEventListener('error', (e) => noteErr('error', e && e.message, (e && e.filename ? e.filename.split('/').pop() : '') + ':' + (e && e.lineno ? e.lineno : '')));
+  window.addEventListener('unhandledrejection', (e) => noteErr('promise', (e && e.reason && (e.reason.message || e.reason)) || 'rejection'));
+  setTimeout(() => { try { S.perf = { boot: Math.round(performance.now()), at: Date.now(), v: APP_VER }; save(); } catch (e) {} }, 0);
+} catch (e) {}
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
 try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
