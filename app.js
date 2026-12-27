@@ -9451,7 +9451,11 @@ function aiPost(ep, msgs, ms) {
           const e = new Error('http' + r.status);
           e.status = r.status; e.body = body;
           e.detail = (body && (body.message || body.error || body.detail)) || '';
-          if (r.status === 429 || r.status === 503) aiCool(10);
+          /* ٤٢٩: بنحترم الدقايق اللي السيرفر قالها. ٥٠٣: عطل مؤقت عند المزوّد — دقيقة ونحاول تاني */
+          if (r.status === 429) {
+            const mm = Number((body && (body.retry_after_minutes || (body.detail && body.detail.retry_after_minutes))) || 0);
+            aiCool(mm > 0 ? Math.min(mm, 30) : 1);
+          } else if (r.status === 503) aiCool(1);
           throw e;
         });
       }
@@ -11394,7 +11398,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.171';
+const APP_VER = '5.172';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
