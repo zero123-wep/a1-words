@@ -2477,7 +2477,10 @@ function authDo(kind) {
       AUTH.name = (CloudAuth.user() && CloudAuth.user().email) ? String(CloudAuth.user().email).split('@')[0] : '';
       AUTH.view = kind === 'up' ? 'done' : (seenWelcome() ? 'done' : 'welcome');
       if (kind === 'up') markWelcome();
-      AUTH.err = ''; render(); return;
+      AUTH.err = '';
+      /* بعد الدخول: اسحب تقديم السحابة على طول (جهاز جديد) + شاشة المقارنة لو فيه تقدّم محلي */
+      try { afterAuth(); } catch (e) { render(); }
+      return;
     }
     if (r && r.ok && kind === 'up') { AUTH.view = 'confirm'; AUTH.err = ''; render(); return; }
     AUTH.err = authErr(r); render();
@@ -10742,7 +10745,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.126';
+const APP_VER = '5.127';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
