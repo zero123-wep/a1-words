@@ -331,18 +331,24 @@ check('مفيش استخدام من غير حساب — مسار الضيف ات
 
 check('البوابة مفيش فيها زرار مزوّد وهو مش متظبّط', () => {
   assert(/const GOOGLE_ON = false;/.test(html), 'مفيش فلاج لمزوّد جوجل');
-  const gate = html.slice(html.indexOf('function screenGate()'), html.indexOf('function gateMsg('));
-  assert(/GOOGLE_ON \?/.test(gate), 'زرار جوجل مش مربوط بالفلاج');
-  const iFlag = gate.indexOf('GOOGLE_ON ?');
-  const iClose = gate.indexOf(": ''}", iFlag);
-  const iGoogle = gate.indexOf('data-gate="google"');
-  const iMail = gate.indexOf('id="gateMail"');
-  assert(iMail > -1, 'مفيش فورم الإيميل');
-  assert(iGoogle > iFlag && iGoogle < iClose, 'زرار جوجل مش جوّه الفلاج');
-  assert(iMail > iClose, 'فورم الإيميل مش بعد بلوك جوجل (يعني مش أول الكارت)');
+  const gate = html.slice(html.indexOf('function screenAuth()'), html.indexOf('function authFieldVal('));
+  assert(gate.indexOf('data-gate="google"') < 0 && gate.indexOf('data-auth="google"') < 0, 'لسه فيه زرار مزوّد في شاشات الدخول');
+  assert(gate.indexOf('authMail') > -1, 'مفيش فورم الإيميل');
   return 'جوجل مخفي · الإيميل أول';
 });
 
+check('شاشات المصادقة: كل الحالات موجودة ومفيش نص تقني للمستخدم', () => {
+  ['in', 'up', 'recover', 'sent', 'confirm', 'done', 'welcome'].forEach((v) => {
+    assert(new RegExp("'" + v + "'").test(html), 'ناقص حالة ' + v);
+  });
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const authErr = src.slice(src.indexOf('function authErr('), src.indexOf('function authTitle('));
+  assert(!/slice\(0, ?80\)/.test(authErr), 'authErr لسه بيطبع نص تقني');
+  assert(/already registered/.test(authErr) && /email not confirmed/.test(authErr) && /weak/.test(authErr), 'مفيش ترجمة لأخطاء شائعة');
+  assert(/spin/.test(src) || /spin/.test(html), 'مفيش مؤشر تحميل');
+  assert(/disabled/.test(src), 'الزر مش بيتقفل وقت التحميل');
+  return '٧ حالات + أخطاء عربية + تحميل';
+});
 check('تعدّد المزوّدين: كل مزوّد في دالته، والراوتر بيحوّل ويقول busy', () => {
   const fnDir = path.join(ROOT, 'supabase/functions');
   ['coach', 'provider-gemini', 'provider-groq'].forEach((d) => {
