@@ -1844,6 +1844,16 @@ function topics() {
   return [...m.values()];
 }
 
+function screenNotFound(path) {
+  return `<div class="screen center">
+    <div class="card" style="padding:22px;text-align:center">
+      <div style="font-family:Manrope;font-size:44px;font-weight:800;letter-spacing:-1px">٤٠٤</div>
+      <p class="h1" style="margin-top:6px">الصفحة دي مش موجودة</p>
+      <p class="sub" style="margin-top:8px">يمكن اللينك قديم أو فيه حرف غلط${path ? ' — <span class="kbd" dir="ltr">' + bdi(String(path).slice(0, 60)) + '</span>' : ''}.</p>
+      <button class="btn primary full" style="margin-top:16px;padding:15px" data-go="home">روح للرئيسية</button>
+    </div>
+  </div>`;
+}
 function screenWords() {
   return `<div class="screen">
     <p class="h1">الكلمات</p>
@@ -9828,6 +9838,8 @@ function aiQRun() {
 
 async function aiCall(msgs, opt) {
   const eps = (opt && opt.eps) || AI_EP;
+  /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
+  try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn() && CloudAuth.ensureFresh) await CloudAuth.ensureFresh(); } catch (e) {}
   const fnUrl = aiEndpoint();
   if (!eps.length && !fnUrl) throw new Error('ai-not-configured');
   if (!eps.length) eps.push({ u: fnUrl });
@@ -9837,6 +9849,11 @@ async function aiCall(msgs, opt) {
       try { return await aiPost(eps[i], msgs, (opt && opt.timeout) || 15000); }
       catch (e) {
         last = e;
+        if (e && e.status === 401 && a === 0) {
+          /* توكن منتهي: نجدّد ونحاول تاني مرة واحدة */
+          try { if (typeof CloudAuth !== 'undefined' && CloudAuth.ensureFresh) await CloudAuth.ensureFresh(); } catch (err) {}
+          continue;
+        }
         if (e && (e.status === 402 || e.status === 429 || e.status === 400 || e.status === 401)) break;
       }
     }
@@ -10003,7 +10020,7 @@ function screenTalk() {
     <div class="talkbar">
       ${aiSR() ? `<button class="btn ghost" style="padding:14px 16px" data-talkmic="1" aria-label="اتكلم">${ico('vol', 16)}</button>` : ''}
       <input id="talkIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}" ${TALK.busy ? 'disabled' : ''}>
-      <button class="btn primary" data-talksend="1" ${TALK.busy ? 'disabled' : ''}>${ico('chev', 16)}</button>
+      <button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة" title="ابعت الرسالة" ${TALK.busy ? 'disabled' : ''}>${ico('chev', 16)}</button>
     </div>
     <div class="row" style="gap:8px;margin-top:10px">
       <button class="btn ghost" style="flex:1;padding:12px" data-talkend="1">خلصت الكلام</button>
@@ -10930,7 +10947,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.133';
+const APP_VER = '5.134';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10946,6 +10963,7 @@ function hashOf(r) {
   if (r.name === 'lesson') return '#/lesson/' + r.id;
   if (r.name === 'lessonrun') return '#/lessonrun/' + r.id;
   if (r.name === 'speed') return '#/speed';
+  if (r.name === 'lflow') return '#/lflow/' + encodeURIComponent(r.k) + '/' + encodeURIComponent(r.id);
   return '#/' + r.name;
 }
 function parseHash() {
@@ -10984,7 +11002,7 @@ function parseHash() {
   if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
   if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
   const known = ['home', 'session', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun', 'story', 'listenlab', 'dict', 'diallist', 'writelab'];
-  return known.includes(h) ? { name: h } : { name: 'home' };
+  return known.includes(h) ? { name: h } : { name: 'notfound', path: h };
 }
 let lastRouteKey = null;
 try { document.addEventListener('visibilitychange', () => { if (document.hidden && typeof AI_CTL !== 'undefined' && AI_CTL) { try { AI_CTL.abort(); } catch (e) {} } }); } catch (e) {}
@@ -11046,6 +11064,7 @@ function render() {
   else if (route.name === 'pronlab') html = screenPronLab();
   else if (route.name === 'sounds') html = screenSounds();
   else if (route.name === 'lflow') html = screenLFlow(route.k, route.id);
+  else if (route.name === 'notfound') html = screenNotFound(route.path);
   else if (route.name === 'rplist') html = screenRpList();
   else if (route.name === 'rp') html = screenRp(route.n);
   else if (route.name === 'pron') html = screenPron(route.i);
