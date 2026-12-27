@@ -2003,6 +2003,20 @@ function touchDay() {
   S.days[t] = (S.days[t] || 0);
   save();
 }
+/* عدد كلمات النهاردة: عدّاد اليوم المحلي، ولو فاضي (بعد مزامنة رجّعت الكلمات بس)
+   بنحسب من حالة الكلمات نفسها — عشان الرئيسية ما تقولش «لسه ما بدأتش» والكلمات فيها تقدّم */
+function studiedToday() {
+  const t = todayKey();
+  const fromDays = (S.days && S.days[t]) || 0;
+  let fromWords = 0;
+  try {
+    Object.keys(S.words || {}).forEach((id) => {
+      const w = S.words[id];
+      if (w && w.last === t) fromWords++;
+    });
+  } catch (e) {}
+  return Math.max(fromDays, fromWords);
+}
 function addStudy(n) {
   touchDay();
   const t = todayKey();
@@ -2245,7 +2259,7 @@ function mdSkillColor(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f
 function mdSkillBg(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[2] : 'var(--primary-soft)'; }
 
 function screenHome() {
-  const todayN = S.days[todayKey()] || 0;
+  const todayN = studiedToday();
   const goalPct = clamp(Math.round((todayN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
   const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || '') : '') || '').trim();
@@ -13451,7 +13465,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.243';
+const APP_VER = '5.244';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -14238,7 +14252,7 @@ async function cloudWipeAll() {
   const token = s && s.access_token;
   if (!uid || !token) return { ok: false, reason: 'no_user' };
   const detail = {};
-  for (const t of ['user_word_progress', 'lesson_progress', 'activity_log']) {
+  for (const t of ['user_word_progress', 'lesson_progress', 'activity_log', 'client_telemetry']) {
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
     detail[t] = { ok: r.ok, status: r.status || 0 };
   }
@@ -14578,6 +14592,26 @@ var CloudSync = {
   }
 };
 
+/* ---------- تنقية القياسات: مفيش UA كامل ولا روابط ولا أرقام طويلة ---------- */
+function shortUA() {
+  try {
+    const ua = String((navigator && navigator.userAgent) || '');
+    const m = ua.match(/(Chrome|CriOS|Firefox|FxiOS|Safari|Edg|OPR)\/(\d+)/);
+    const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+    return ((m ? m[1] + '/' + m[2] : 'unknown') + (os ? ' ' + os : '')).slice(0, 40);
+  } catch (e) { return ''; }
+}
+function sanitizeTelemetry(data) {
+  const out = Object.assign({}, data || {});
+  if (typeof out.msg === 'string') {
+    out.msg = out.msg
+      .replace(/https?:\/\/\S+/g, '[link]')
+      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[mail]')
+      .replace(/\d{6,}/g, '[num]')
+      .slice(0, 120);
+  }
+  return out;
+}
 /* ---------- قياسات من السيرفر: أخطاء الواجهة وزمن الفتح ---------- */
 async function cloudTelemetry(kind, data) {
   try {
@@ -14593,8 +14627,8 @@ async function cloudTelemetry(kind, data) {
       event_id: evId,
       kind: kind,
       ver: (typeof APP_VER !== 'undefined' ? APP_VER : ''),
-      ua: String((navigator && navigator.userAgent) || '').slice(0, 180)
-    }, data || {});
+      ua: shortUA()
+    }, sanitizeTelemetry(data));
     const r = await cloudRest('client_telemetry?on_conflict=event_id', {
       method: 'POST',
       headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' },

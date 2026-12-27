@@ -614,6 +614,20 @@ function touchDay() {
   S.days[t] = (S.days[t] || 0);
   save();
 }
+/* عدد كلمات النهاردة: عدّاد اليوم المحلي، ولو فاضي (بعد مزامنة رجّعت الكلمات بس)
+   بنحسب من حالة الكلمات نفسها — عشان الرئيسية ما تقولش «لسه ما بدأتش» والكلمات فيها تقدّم */
+function studiedToday() {
+  const t = todayKey();
+  const fromDays = (S.days && S.days[t]) || 0;
+  let fromWords = 0;
+  try {
+    Object.keys(S.words || {}).forEach((id) => {
+      const w = S.words[id];
+      if (w && w.last === t) fromWords++;
+    });
+  } catch (e) {}
+  return Math.max(fromDays, fromWords);
+}
 function addStudy(n) {
   touchDay();
   const t = todayKey();
@@ -856,7 +870,7 @@ function mdSkillColor(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f
 function mdSkillBg(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[2] : 'var(--primary-soft)'; }
 
 function screenHome() {
-  const todayN = S.days[todayKey()] || 0;
+  const todayN = studiedToday();
   const goalPct = clamp(Math.round((todayN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
   const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || '') : '') || '').trim();
@@ -12062,7 +12076,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.243';
+const APP_VER = '5.244';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

@@ -43,7 +43,7 @@ async function cloudWipeAll() {
   const token = s && s.access_token;
   if (!uid || !token) return { ok: false, reason: 'no_user' };
   const detail = {};
-  for (const t of ['user_word_progress', 'lesson_progress', 'activity_log']) {
+  for (const t of ['user_word_progress', 'lesson_progress', 'activity_log', 'client_telemetry']) {
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
     detail[t] = { ok: r.ok, status: r.status || 0 };
   }
@@ -383,6 +383,26 @@ var CloudSync = {
   }
 };
 
+/* ---------- تنقية القياسات: مفيش UA كامل ولا روابط ولا أرقام طويلة ---------- */
+function shortUA() {
+  try {
+    const ua = String((navigator && navigator.userAgent) || '');
+    const m = ua.match(/(Chrome|CriOS|Firefox|FxiOS|Safari|Edg|OPR)\/(\d+)/);
+    const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+    return ((m ? m[1] + '/' + m[2] : 'unknown') + (os ? ' ' + os : '')).slice(0, 40);
+  } catch (e) { return ''; }
+}
+function sanitizeTelemetry(data) {
+  const out = Object.assign({}, data || {});
+  if (typeof out.msg === 'string') {
+    out.msg = out.msg
+      .replace(/https?:\/\/\S+/g, '[link]')
+      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[mail]')
+      .replace(/\d{6,}/g, '[num]')
+      .slice(0, 120);
+  }
+  return out;
+}
 /* ---------- قياسات من السيرفر: أخطاء الواجهة وزمن الفتح ---------- */
 async function cloudTelemetry(kind, data) {
   try {
@@ -398,8 +418,8 @@ async function cloudTelemetry(kind, data) {
       event_id: evId,
       kind: kind,
       ver: (typeof APP_VER !== 'undefined' ? APP_VER : ''),
-      ua: String((navigator && navigator.userAgent) || '').slice(0, 180)
-    }, data || {});
+      ua: shortUA()
+    }, sanitizeTelemetry(data));
     const r = await cloudRest('client_telemetry?on_conflict=event_id', {
       method: 'POST',
       headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' },
