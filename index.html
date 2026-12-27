@@ -7144,7 +7144,7 @@ function ltestNext() {
 }
 /* ================= أصوات مصرية: فحص نطق صادق من اللي المتصفح سمعه ================= */
 const SND_GROUPS = [
-  { k: 'th', name: 'th / ث — think', sub: 'بتطلع t أو s أو f', tip: 'الـ th: طرف لسانك يخرج شوية بين سنانك، وتهرب هوا من غير صوت من الزور. مش t (اللسان بيخبط في سقف الحلق) ومش s (اللسان جوّه).',
+  { k: 'th', name: 'th / ث — think', sub: 'بتطلع T أو S أو F', tip: 'الـ th: طرف لسانك يخرج شوية بين سنانك، وتهرب هوا من غير صوت من الزور. مش t (اللسان بيخبط في سقف الحلق) ومش s (اللسان جوّه).',
     pairs: [
       { a: 'think', b: 'sink', ar: 'يفكر', br: 'حوض / يغرق' },
       { a: 'three', b: 'tree', ar: 'تلاتة', br: 'شجرة' },
@@ -7156,7 +7156,7 @@ const SND_GROUPS = [
       { a: 'path', b: 'pass', ar: 'مسار / طريق', br: 'يمرر / يعدّي' },
       { a: 'thought', b: 'taught', ar: 'فكرة', br: 'درّس' }
     ] },
-  { k: 'dh', name: 'th المجهورة / ذ — this', sub: 'بتطلع z أو d', tip: 'دي نفس الـ th بس بصوت من الزور: طرف اللسان بين سنانك وتهزّ. لو طلعت z يبقى اللسان جوّه، ولو d يبقى بيخبط.',
+  { k: 'dh', name: 'th المجهورة / ذ — this', sub: 'بتطلع Z أو D', tip: 'دي نفس الـ th بس بصوت من الزور: طرف اللسان بين سنانك وتهزّ. لو طلعت z يبقى اللسان جوّه، ولو d يبقى بيخبط.',
     pairs: [
       { a: 'they', b: 'day', ar: 'هم', br: 'يوم' },
       { a: 'then', b: 'den', ar: 'بعد كده', br: 'وكر' },
@@ -7164,7 +7164,7 @@ const SND_GROUPS = [
       { a: 'breathe', b: 'breeze', ar: 'يتنفس', br: 'نسيم' },
       { a: 'though', b: 'dough', ar: 'رغم إن', br: 'عجين' }
     ] },
-  { k: 'p', name: 'p — pen', sub: 'بتطلع b', tip: 'الـ p: اقفل شفتيك وافتحهم بنفخة هوا من غير صوت من الزور. الـ b نفس الحركة بس بصوت. حط إيدك على بقك: p مفيش زغزغة، b فيه.',
+  { k: 'p', name: 'p — pen', sub: 'بتطلع B', tip: 'الـ p: اقفل شفتيك وافتحهم بنفخة هوا من غير صوت من الزور. الـ b نفس الحركة بس بصوت. حط إيدك على بقك: p مفيش زغزغة، b فيه.',
     pairs: [
       { a: 'pin', b: 'bin', ar: 'دبوس', br: 'سلة زبالة' },
       { a: 'pat', b: 'bat', ar: 'يربت', br: 'خفاش' },
@@ -7173,7 +7173,7 @@ const SND_GROUPS = [
       { a: 'cap', b: 'cab', ar: 'طاقية', br: 'تاكسي' },
       { a: 'pull', b: 'bull', ar: 'يشد', br: 'تور' }
     ] },
-  { k: 'v', name: 'v — very', sub: 'بتطلع f أو w أو b', tip: 'الـ v: سنانك العلوية تلمس شفتك التحتية وتهزّ فيهم بصوت. الـ f نفس اللمسة من غير صوت. الـ w الشفتين بس من غير سنان.',
+  { k: 'v', name: 'v — very', sub: 'بتطلع F أو W أو B', tip: 'الـ v: سنانك العلوية تلمس شفتك التحتية وتهزّ فيهم بصوت. الـ f نفس اللمسة من غير صوت. الـ w الشفتين بس من غير سنان.',
     pairs: [
       { a: 'very', b: 'ferry', ar: 'جدًا', br: 'معدية' },
       { a: 'van', b: 'fan', ar: 'عربية نقل', br: 'مروحة' },
@@ -7190,19 +7190,30 @@ const SND_GROUPS = [
       { a: 'feel', b: 'fill', ar: 'يحس', br: 'يملا' },
       { a: 'eat', b: 'it', ar: 'ياكل', br: 'هو / هي (للحاجة)' }
     ] },
-  { k: 'ng', name: 'ng — sing', sub: 'بتطلع n', tip: 'الـ ng صوت من غير g: آخر اللسان يرجع لفوق ورا، والهوا يخرج من المناخير. لو طلعت n يبقى اللسان قدام.',
+  { k: 'ng', name: 'ng — sing', sub: 'بتطلع N', tip: 'الـ ng صوت من غير g: آخر اللسان يرجع لفوق ورا، والهوا يخرج من المناخير. لو طلعت n يبقى اللسان قدام.',
     pairs: [
       { a: 'sing', b: 'sin', ar: 'يغني', br: 'ذنب' },
       { a: 'thing', b: 'thin', ar: 'حاجة', br: 'رقيق' },
       { a: 'wing', b: 'win', ar: 'جناح', br: 'يفوز' },
       { a: 'rang', b: 'ran', ar: 'رنّ', br: 'جرى' }
     ] },
-  { k: 'ch', name: 'ch — chair', sub: 'بتطلع sh', tip: 'الـ ch تبدأ بـ t وبعدها sh: اللسان يلمس سقف الحلق الأول قبل ما يسيبه. الـ sh من غير اللمسة دي.',
+  { k: 'ch', name: 'ch — chair', sub: 'بتطلع SH', tip: 'الـ ch تبدأ بـ t وبعدها sh: اللسان يلمس سقف الحلق الأول قبل ما يسيبه. الـ sh من غير اللمسة دي.',
     pairs: [
       { a: 'chair', b: 'share', ar: 'كرسي', br: 'يشارك' },
       { a: 'cheap', b: 'sheep', ar: 'رخيص', br: 'خروف' },
       { a: 'watch', b: 'wash', ar: 'ساعة / يتفرج', br: 'يغسل' },
       { a: 'chip', b: 'ship', ar: 'شيبسي / شريحة', br: 'مركب' }
+    ] },
+  { k: 'cluster', name: 'حرفين ورا بعض — stay', sub: 'بتنزّل حرف من الأول', tip: 'حرفين ساكنين ورا بعض من غير فاصل ومفيش vowel قبلهم: s-t-ay. الـ s بتطلع هوا من غير صوت، وبعدها الـ t على طول. لو نطقت «إستاي» المتصفح ساعات هيفهمها stay برضو، لكن لو نزّلت الـ s هيسمع say — وده اللي بنقيسه.',
+    pairs: [
+      { a: 'stay', b: 'say', ar: 'يفضل / يقعد', br: 'يقول' },
+      { a: 'stop', b: 'top', ar: 'يقف', br: 'فوق / قمة' },
+      { a: 'spoon', b: 'soon', ar: 'معلقة', br: 'قريب' },
+      { a: 'sky', b: 'sigh', ar: 'سما', br: 'يتنهّد' },
+      { a: 'sleep', b: 'leap', ar: 'ينام', br: 'ينط / يقفز' },
+      { a: 'plate', b: 'late', ar: 'طبق', br: 'متأخر' },
+      { a: 'cloud', b: 'loud', ar: 'سحابة', br: 'عالي' },
+      { a: 'bread', b: 'red', ar: 'عيش / خبز', br: 'أحمر' }
     ] }
 ];
 const SND_TIP = {};
@@ -7263,7 +7274,8 @@ function screenSounds() {
           return `<button class="card" data-sndgroup="${g.k}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:12px 14px;margin-bottom:8px;font-family:inherit;color:var(--ink)">
             <span class="wico">${ico(full ? 'check' : 'vol', 16)}</span>
             <span style="flex:1"><b class="en" dir="ltr" style="font-size:13.5px;display:block;text-align:left">${g.name}</b>
-              <span class="kbd" style="font-size:11.5px">${g.sub} · <span dir="ltr" style="display:inline-block">${fmt(s[0])}/${fmt(s[1])}</span></span></span>
+              <span class="kbd" style="font-size:11.5px;display:block">${g.sub}</span>
+              <span class="kbd" style="font-size:11px;display:block;margin-top:3px">خلصت ${fmt(s[0])} من ${fmt(s[1])}</span></span>
             ${full ? `<span class="sk on" style="font-size:11px">خلصت</span>` : ico('chev', 14, 'transform:rotate(180deg)')}
           </button>`;
         }).join('')}
