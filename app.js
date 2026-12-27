@@ -9725,18 +9725,25 @@ function talkArClean(s) {
 }
 function talkSplit(raw) {
   const clean = String(raw || '').replace(/```/g, '').replace(/\*\*/g, '').trim();
-  let en = '', ar = '';
+  let en = '', ar = '', enQ = '';
   clean.split('\n').map((l) => l.trim()).filter(Boolean).forEach((l) => {
     const a = l.match(/^(?:EN|En|en|English)\s*[:\uFF1A]\s*(.+)$/);
     const b = l.match(/^(?:AR|Ar|ar|Arabic|عربي|بالعربي|العربية)\s*[:\uFF1A]\s*(.+)$/);
     const body = a ? a[1] : (b ? b[1] : l);
     const kind = a ? 'en' : (b ? 'ar' : talkLangLine(body));
-    if (kind === 'en') { if (!en) en = talkEnClean(body); }
+    if (kind === 'en') {
+      const line = talkEnClean(body);
+      if (line && !en) en = line;
+      else if (line && !enQ && /\?/.test(line)) enQ = line;   // سؤال المدرّب ممكن يبقى في سطر لوحده
+    }
     else if (kind === 'ar') { if (!ar) ar = talkArClean(body); }
   });
+  if (en && !/\?/.test(en) && enQ && (en.length + enQ.length) <= 175) en = en + ' ' + enQ;
   if (en && talkLangLine(en) !== 'en') en = '';
   if (ar && !aiArOk(ar, 14)) ar = '';
   if (!en) ar = '';   // مفيش سطر إنجليزي يعني هنعيد الطلب — تلميح عربي لوحده مش مفيد
+  /* تلميح قصير أوي على سطر طويل = ترجمة ناقصة: بنسيب talkArFill يترجم السطر كامل */
+  if (ar && en && en.length >= 60 && ar.length < Math.max(8, Math.round(en.length * 0.35))) ar = '';
   return { en: en, ar: ar };
 }
 /* لو الموديل رد عربي كله: بنطلب سطر إنجليزي صريح بدل ما نحط عربي مكان الإنجليزي */
@@ -11359,7 +11366,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.168';
+const APP_VER = '5.169';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
