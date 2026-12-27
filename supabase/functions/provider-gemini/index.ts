@@ -2,7 +2,7 @@
 import { cors, json, parseMsgs, userClient, callProvider } from '../_shared/guard.ts';
 
 const BASE = Deno.env.get('GEMINI_BASE_URL') || 'https://generativelanguage.googleapis.com/v1beta/openai';
-const MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash-lite';
+const MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite';
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors() });
