@@ -8132,7 +8132,7 @@ function screenPron(i) {
     <div class="card" style="padding:16px;margin-top:10px;text-align:center">
       <b style="font-size:13px">سجّل صوتك</b>
       <p class="kbd" style="margin-top:4px">دوس سجّل، اقرا الجملة، وبعدها دوس وقّف</p>
-      <button class="spk big" data-pronrec aria-label="سجّل" style="margin:12px auto 0;width:80px;height:80px;${PRON.rec ? 'background:linear-gradient(135deg,#FF7A7A,#D33A3A)' : ''}">${PRON.rec ? ico('x', 30) : ico('mic', 28)}</button>
+      <button class="spk big" data-pronrec aria-label="سجّل" style="margin:12px auto 0;width:80px;height:80px;${PRON.rec ? 'background:linear-gradient(135deg,#6A45F0,#4A22D0);color:#fff;border-color:transparent;animation:recpulse 1.3s ease-out infinite' : ''}">${PRON.rec ? ico('x', 30) : ico('mic', 28)}</button>
       ${url ? `<div style="margin-top:14px">
         <button class="btn ghost" style="padding:12px 18px" data-pronmine>${ico('play', 14)} اسمع تسجيلي</button>
         <button class="btn ghost" style="padding:12px 18px;margin-right:6px" data-proncheck>${ico('check', 14)} اختبر نطقي</button>
@@ -10477,7 +10477,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.152';
+const APP_VER = '5.153';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
