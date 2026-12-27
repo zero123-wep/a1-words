@@ -3687,6 +3687,64 @@ function stopSpeed() {
 /* ================= تبويب المهارات (جديد) ================= */
 /* مهارة ← دروسها ← الدرس (الشرح / اختبرني) */
 
+function screenSkills() {
+  const total = Object.keys(SKMETA).reduce((a, k) => a + skStat(k).n, 0);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:4px">
+      <div><p class="h1">المهارات</p><p class="sub">سبع مهارات، كل واحدة فيها دروسها</p></div>
+      <span class="chip pill-grad" style="font-size:12px">${ico('bolt', 12)} ${fmt(total)} تمرين</span>
+    </div>
+    <div class="skgrid">${Object.keys(SKMETA).map((k, i) => skTile(k, i === 0)).join('')}</div>
+    <button class="card" data-go="progress" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
+      <span class="wico">${ico('chart', 18)}</span>
+      <span style="flex:1"><b style="font-size:14px;display:block">صفحة التقدم</b><span class="kbd" style="font-size:11.5px">مستوى كل مهارة، الدروس اللي خلصتها، دقة تدريبك، وآخر نشاط — من سجلك الحقيقي</span></span>
+      ${ico('chev', 14, 'transform:rotate(180deg)')}
+    </button>
+    <button class="card" data-go="leveltests" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
+      <span class="wico">${ico('target', 18)}</span>
+      <span style="flex:1"><b style="font-size:14px;display:block">امتحان المستوى</b><span class="kbd" style="font-size:11.5px">٢٢ سؤال إنتاج كل ٥ وحدات + الامتحان النهائي — يقولك A1.1 ولا A1.2 ولا A1.3</span></span>
+      ${ico('chev', 14, 'transform:rotate(180deg)')}
+    </button>
+    <div class="card" style="padding:14px;margin-top:14px">
+      <b style="font-size:13px">إزاي تشتغل</b>
+      <p class="sub" style="margin-top:6px;line-height:1.9">اختار مهارة، بعدين درس. كل درس بيديك اختيارين: «الشرح» تفهم فيه، و«اختبرني» تجرّب نفسك بأسئلة بتتغير كل محاولة.</p>
+    </div>
+  </div>`;
+}
+
+function skTile(k, wide) {
+  const m = SKMETA[k], lv = skLvl(k), s = skStat(k);
+  const n = skillLessonList(k).length;
+  const pips = `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+  const meta = `<i>${cnt(n, 'lesson')}${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>`;
+  if (wide) return `<button class="skcard wide" data-skgo="${k}">
+    <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
+    <span class="skwrap"><b>${m.name}</b>${meta}${pips}</span>
+    <span class="lchev">${ico('chev', 16)}</span>
+  </button>`;
+  return `<button class="skcard" data-skgo="${k}">
+    <span class="skico">${ico(m.ic, 20)}</span>
+    <b>${m.name}</b>
+    ${meta}
+    ${pips}
+  </button>`;
+}
+
+function skillVideoCard(k) {
+  const v = videoFor(k, 'video');
+  if (!v) return '';
+  return `<button class="card" data-go="exp/${k}/video" style="width:100%;display:block;text-align:right;padding:14px;margin-top:10px;font-family:inherit;color:var(--ink);cursor:pointer">
+    <div class="row" style="gap:9px;align-items:center">
+      <span class="spk" style="width:34px;height:34px">${ico('play', 16)}</span>
+      <div style="flex:1;min-width:0">
+        <b style="font-size:13.5px">نظرة عامة على المهارة بالفيديو</b>
+        <span class="kbd" style="display:block;margin-top:2px">${bdi(v.channel)} · ${vmmss(v.durationSec)}</span>
+      </div>
+      <span style="opacity:.6">${ico('chev', 15)}</span>
+    </div>
+  </button>`;
+}
+
 /* ================= سلّم دروس لكل مهارة ================= */
 /* كل مهارة ليها دروسها وترتيبها لوحدها (زي تقسيم إبراهيم عادل: قراءة لوحدها،
    استماع لوحده، كتابة لوحدها، نطق لوحده، تحدث لوحده)، والترتيب من الأسهل للأصعب
@@ -10848,7 +10906,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.130';
+const APP_VER = '5.131';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
