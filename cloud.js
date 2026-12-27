@@ -37,7 +37,7 @@ const cloudAuth = (path, opts) => cloudReq('auth/v1', path, opts);
 
 /* ---------- المصادقة ---------- */
 const SESSION_KEY = 'a1_session';
-const CloudAuth = {
+var CloudAuth = {
   _listeners: [],
   on(fn) { this._listeners.push(fn); },
   emit() { this._listeners.forEach((f) => { try { f(this.session()); } catch (e) {} }); },
@@ -99,7 +99,7 @@ const CloudAuth = {
 };
 
 /* ---------- طابور المزامنة: عمليات فريدة، تراجع أسّي، بدون تكرار ---------- */
-const SyncQueue = {
+var SyncQueue = {
   key: 'a1_sync_queue',
   maxTries: 6,
   read() { try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch (e) { return []; } },
@@ -145,7 +145,7 @@ const SyncQueue = {
 };
 
 /* ---------- المزامنة الفعلية ---------- */
-const CloudSync = {
+var CloudSync = {
   lastSync: 0,
   conflict: 0,
   applied: 0,
