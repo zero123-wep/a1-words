@@ -1855,6 +1855,9 @@ const P = {
   volOff: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9.5l4 5M20 9.5l-4 5"/>',
   chat: '<path d="M4 6.6A2.6 2.6 0 0 1 6.6 4h7.8A2.6 2.6 0 0 1 17 6.6v4.8A2.6 2.6 0 0 1 14.4 14H9.6L5.8 16.9V14h.8A2.6 2.6 0 0 1 4 11.4z"/><path d="M17 9.6h.4A2.6 2.6 0 0 1 20 12.2v4.4a2.6 2.6 0 0 1-2.6 2.6H17v2.6l-3.4-2.6H12"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  micoff: '<path d="M9 5.2A3 3 0 0 1 15 6v5"/><path d="M15 13.2A3 3 0 0 1 9.4 15"/><path d="M5.5 11a6.5 6.5 0 0 0 9.7 5.7"/><path d="M18.5 11a6.5 6.5 0 0 1-.5 2.4"/><path d="M12 17.5V21"/><path d="M3 3l18 18"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z"/>',
   check: '<path d="M4 12.5 9 17.5 20 6.5"/>',
   trash: '<path d="M4 7h16"/><path d="M9.2 7V5.4A1.4 1.4 0 0 1 10.6 4h2.8a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.6 7l.8 12.2A1.9 1.9 0 0 0 9.3 21h5.4a1.9 1.9 0 0 0 1.9-1.8L17.4 7"/>',
   gear: '<path d="M4 7h9M18.5 7H21M4 17h3.5M13 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="10.2" cy="17" r="2.2"/>',
@@ -11228,19 +11231,33 @@ async function tsayJudge(said, item) {
   const msg = 'Situation given to an Egyptian A1 learner, in Egyptian Arabic: "' + String(item.ar || '').slice(0, 200) + '".'
     + '\nWhat he has to do, in plain English: "' + String(item.say || '').slice(0, 160) + '".'
     + '\nHe said (speech transcript): "' + String(said || '').slice(0, 240) + '".'
-    + '\nAny other sentence that does the same job counts as OK. Do not require the exact wording.'
-    + '\nReply in EXACTLY this format and nothing else:'
-    + '\nFirst line: OK or MISTAKE.'
-    + '\nThen up to 2 lines, each ONE short note in Egyptian Arabic about a clear mistake in HIS OWN sentence. No praise, no greeting, no model sentence, no «الصح».';
+    + '\nAnswer only in these four lines, in this order, and nothing else:'
+    + '\nANSWERS yes  or  ANSWERS no   (does his sentence do the job that was asked? any correct wording counts)'
+    + '\nCORRECT yes  or  CORRECT no   (is the English of his own sentence acceptable for A1, ignoring tiny slips?)'
+    + '\nSAY: <one short natural English sentence for this situation, 10 words max, different from his if his was wrong>'
+    + '\nWHY: <one short line in Egyptian Arabic explaining why SAY is better here, 14 words max>'
+    + '\nWRONG: <the single word in his sentence that is wrong, or NONE>'
+    + '\nHINT: <one very short hint in Egyptian Arabic, 12 words max, about what to fix or what is missing>';
   try {
-    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You judge one short spoken A1 English sentence from an Egyptian beginner. Output only OK or MISTAKE on the first line, then up to 2 very short notes in Egyptian Arabic.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
-    const lines = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
-    if (!lines.length) return null;
-    const first = lines[0].toLowerCase();
-    const verdict = /^mistake|^غلط|^خطأ/.test(first) ? false : /^ok|^تمام/.test(first) ? true : null;
-    if (verdict === null) return null;
-    const notes = lines.slice(1).map((l) => l.replace(/^[-•*\d.\s]+/, '').trim()).filter(Boolean).slice(0, 2);
-    return { ok: verdict, notes: notes, src: 'ai' };
+    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short spoken A1 English sentence from an Egyptian beginner. Answer only in the exact four lines asked.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
+    const rows = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+    let answers = null, correct = null, say = '', hint = '', why = '', wrong = '';
+    rows.forEach((l) => {
+      const a1 = l.match(/^answers?\s*[:\uFF1A-]?\s*(yes|no|ايوه|أيوه|لأ|لا)/i);
+      if (a1 && answers === null) { answers = /^(yes|ايوه|أيوه)$/i.test(a1[1]); return; }
+      const c1 = l.match(/^correct\s*[:\uFF1A-]?\s*(yes|no|ايوه|أيوه|لأ|لا)/i);
+      if (c1 && correct === null) { correct = /^(yes|ايوه|أيوه)$/i.test(c1[1]); return; }
+      const s1 = l.match(/^say\s*[:\uFF1A]\s*(.+)$/i);
+      if (s1 && !say) { say = s1[1].replace(/^["«»]+|["«»]+$/g, '').trim(); return; }
+      const y1 = l.match(/^why\s*[:\uFF1A]\s*(.+)$/i);
+      if (y1 && !why) { why = y1[1].trim(); return; }
+      const w1 = l.match(/^wrong\s*[:\uFF1A]\s*(.+)$/i);
+      if (w1 && !wrong) { const wv = w1[1].trim(); wrong = /^none$/i.test(wv) ? '' : wv; return; }
+      const h1 = l.match(/^hint\s*[:\uFF1A]\s*(.+)$/i);
+      if (h1 && !hint) { hint = h1[1].trim(); return; }
+    });
+    if (answers === null) return null;
+    return { answers: answers, correct: correct === null ? answers : correct, say: say.slice(0, 160), why: why.slice(0, 160), wrong: wrong.slice(0, 40), hint: hint.slice(0, 160) };
   } catch (e) { return null; }
 }
 function tsayGrade(said) {
@@ -11249,24 +11266,37 @@ function tsayGrade(said) {
   const item = S0.list[S0.i];
   if (!item) return;
   const txt = String(said || '').replace(/\s+/g, ' ').trim();
-  if (!txt) { toast('مسمعتش حاجة. جرّب تاني.'); return; }
+  if (!txt) { S0.empty = true; S0.res = null; S0.busy = false; S0.modal = true; render(); return; }
+  S0.empty = false;
   S0.busy = true; S0.res = null; S0.said = txt; render();
   const sc0 = srScore(item.say, txt);
-  const pct0 = Math.max(0, Math.min(100, Math.round((sc0.score || 0) * 100)));
-  const finish = (ok, notes, src) => {
+  const pron = Math.max(0, Math.min(100, Math.round((sc0.score || 0) * 100)));
+  const finish = (v) => {
     if (TSAY !== S0 || S0.list[S0.i] !== item) return;
     S0.busy = false;
-    S0.res = { ok: ok, notes: notes || [], src: src, pct: pct0 };
+    S0.res = { ok: v.ok, kind: v.kind, pct: v.pct, heard: txt, say: v.say || '', why: v.why || '', wrong: v.wrong || '', hint: v.hint || '', notes: v.notes || [], src: v.src || 'ai' };
+    S0.modal = true;
     S0.tries = (S0.tries || 0) + 1;
-    if (ok) { try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
+    if (v.ok) { try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
     render();
   };
+  /* النسبة على درجتين: جاوب المطلوب؟ (الأساس) + الجملة سليمة؟ + النطق */
+  const combine = (r) => {
+    const aim = String(item.ar || '');
+    if (r.answers === false) {
+      return { ok: false, kind: 'off', pct: 25, say: r.say, why: r.why, wrong: r.wrong, hint: r.hint || ('الجملة مش بتجاوب على المطلوب. المطلوب: ' + aim), src: 'ai' };
+    }
+    if (r.correct === false) {
+      return { ok: false, kind: 'wrong', pct: 60, say: r.say, why: r.why, wrong: r.wrong, hint: r.hint, src: 'ai' };
+    }
+    return { ok: true, kind: 'ok', pct: 100, say: r.say, why: r.why, hint: r.hint, src: 'ai' };
+  };
   const local = () => {
-    const ok = pct0 >= 70;
-    finish(ok, ok ? [] : [pct0 >= 45 ? 'قربت. راجع الكلمات الناقصة وجرّب تاني.' : 'مش متأكد إن الجملة أدّت الغرض. جرّب تاني وأوضّح.'], 'local');
+    const ok = pron >= 70;
+    finish({ ok: ok, kind: ok ? 'ok' : 'wrong', pct: ok ? 100 : 60, say: '', hint: ok ? '' : 'مش متأكد إن الجملة جاوبت على المطلوب. راجعها وجرّب تاني.', src: 'local' });
   };
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
-  tsayJudge(txt, item).then((r) => { if (r) finish(r.ok, (r.notes || []).slice(0, 2), 'ai'); else local(); }).catch(() => local());
+  tsayJudge(txt, item).then((r) => { if (r) finish(combine(r)); else local(); }).catch(() => local());
 }
 function tsayListen() {
   const S0 = TSAY;
@@ -11274,10 +11304,13 @@ function tsayListen() {
   const item = S0.list[S0.i];
   if (!item) return;
   if (!aiSR()) { toast('المتصفح ده مش بيدعم الكلام. اكتب الجملة.'); return; }
+  S0.empty = false;
   srListen(item.say, (res) => {
     if (TSAY !== S0) return;
     S0.spk = res;
     if (res.state === 'done') { render(); tsayGrade(res.heard || ''); return; }
+    /* مسمعش صوت: مفيش نسبة، ومودال واضح */
+    if (res.state === 'error' && (res.code === 'no-speech' || res.code === 'audio-capture')) { S0.empty = true; S0.res = null; S0.modal = true; }
     render();
   });
 }
@@ -11291,14 +11324,14 @@ function tsayNext() {
     render();
     return;
   }
-  S0.res = null; S0.spk = null; S0.tries = 0; S0.hint = false; S0.said = '';
+  S0.res = null; S0.spk = null; S0.tries = 0; S0.hint = false; S0.said = ''; S0.empty = false; S0.modal = false;
   tsbSave(S0.tid, S0.i, S0.op);
   render();
 }
 function tsayRetry() {
   const S0 = TSAY;
   if (!S0) return;
-  S0.res = null; S0.spk = null; S0.said = '';
+  S0.res = null; S0.spk = null; S0.said = ''; S0.empty = false; S0.modal = false;
   render();
   tsayListen();
 }
@@ -11310,6 +11343,54 @@ function tsaySpkPanel(spk) {
     return `<div class="fb bad" style="margin-top:14px"><b>ماحصلش تسجيل</b><span class="fbline">${map[spk.code] || 'حصلت مشكلة في التسجيل. جرّب تاني.'}</span></div>`;
   }
   return '';
+}
+/* مودال النتيجة — بالأرقام والألوان اللي في مواصفات التصميم */
+function tsayModalHtml(S0) {
+  const res = S0.res;
+  const ov = 'position:fixed;inset:0;z-index:80;background:rgba(23,16,51,.44);display:flex;align-items:center;justify-content:center;padding:0 24px 64px';
+  const sheet = 'width:100%;max-width:330px;background:var(--surface);border-radius:24px;padding:20px;box-shadow:0 24px 60px -20px rgba(23,16,51,.45)';
+  const badge = (kind, icon) => `<div style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:${kind === 'ok' ? 'var(--tint-mint)' : kind === 'mid' ? 'var(--tint-amber)' : 'var(--tint-violet)'};color:${kind === 'ok' ? 'var(--on-mint)' : kind === 'mid' ? 'var(--on-amber)' : 'var(--violet)'}">${ico(icon, 30)}</div>`;
+  const lbl = (t) => `<div style="font-size:11.5px;font-weight:800;color:var(--muted);margin:16px 0 6px;display:flex;align-items:center;gap:6px"><i style="width:5px;height:5px;border-radius:50%;background:var(--muted);display:inline-block"></i>${t}</div>`;
+  const acts = (primary, ghost) => `<div style="display:flex;gap:9px;margin-top:16px">${ghost ? `<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" data-tsaymodalok="1">تمام</button>` : ''}<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodal${primary === 'retry' ? 'retry' : 'ok'}="1">${primary === 'retry' ? 'جرّب تاني' : 'تمام'}</button></div>`;
+  if (!res) {
+    return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
+      ${badge('none', 'micoff')}
+      <div style="font-size:16px;line-height:1.5;font-weight:800;text-align:center;margin:8px 0 0">مسمعتش حاجة</div>
+      <div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:4px 0 0">يمكن المايك بعيد، أو مفيش صوت واضح. اقرّب من المايك واتكلم بصوت عادي.</div>
+      <div style="display:flex;gap:7px;align-items:flex-start;margin-top:10px;background:var(--tint-amber);border-radius:12px;padding:9px 11px">
+        <span style="color:var(--on-amber);flex:none;margin-top:2px">${ico('bulb', 14)}</span>
+        <p style="margin:0;font-size:11.5px;line-height:1.8;font-weight:600;color:var(--on-amber)">متكلمش بسرعة. جملة واحدة كفاية، وبلاش دوشة في الخلفية.</p>
+      </div>
+      <div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1">جرّب تاني</button></div>
+    </div></div>`;
+  }
+  const ok = res.ok;
+  const heard = String(res.heard || '');
+  const wrong = String(res.wrong || '');
+  let heardHtml = heard.replace(/[<>&]/g, '');
+  if (wrong) {
+    const w = wrong.replace(/[<>&]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    heardHtml = heardHtml.replace(new RegExp('\\b' + w + '\\b', 'i'), (m) => `<span style="color:var(--on-rose);text-decoration:line-through">${m}</span>`);
+  }
+  return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
+    ${badge(ok ? 'ok' : 'mid', ok ? 'check' : 'pen')}
+    <div dir="ltr" style="font-size:34px;line-height:1;font-weight:800;text-align:center;letter-spacing:-.5px;color:${ok ? 'var(--on-mint)' : 'var(--on-amber)'}">${res.pct != null ? fmt(res.pct) : ''}<small style="font-size:17px;font-weight:800">٪</small></div>
+    <div style="font-size:16px;line-height:1.5;font-weight:800;text-align:center;margin:8px 0 0">${ok ? 'تمام! إجابتك صح' : (res.kind === 'off' ? 'محتاج تعديل — مش جاوبت المطلوب' : 'قريّب — محتاج تعديل')}</div>
+    <div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:4px 0 0">${ok ? 'جملة كاملة وواضحة، كمّل كده' : (res.kind === 'off' ? 'الجملة مش بترد على اللي اتطلب منك' : 'فهمنا اللي عايزه، بس الجملة ناقصة شوية')}</div>
+    ${lbl('اللي سمعته')}
+    <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px"><div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${heardHtml}</div></div>
+    ${!ok && res.say ? `${lbl('الأصح')}
+      <div style="background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);border-radius:14px;padding:11px 13px">
+        <div style="font-size:11px;font-weight:800;color:var(--violet);margin-bottom:4px">جملة طبيعية في الموقف ده</div>
+        <div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${String(res.say).replace(/[<>&]/g, '')}</div>
+        ${res.why ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${bdi(res.why)}</div>` : ''}
+      </div>` : ''}
+    ${(!ok && res.hint) ? `<div style="display:flex;gap:7px;align-items:flex-start;margin-top:10px;background:var(--tint-amber);border-radius:12px;padding:9px 11px">
+      <span style="color:var(--on-amber);flex:none;margin-top:2px">${ico('bulb', 14)}</span>
+      <p style="margin:0;font-size:11.5px;line-height:1.8;font-weight:600;color:var(--on-amber)">${bdi(res.hint)}</p>
+    </div>` : ''}
+    ${ok ? acts('ok', false) : acts('retry', true)}
+  </div></div>`;
 }
 function screenTSay() {
   const S0 = TSAY;
@@ -11338,7 +11419,7 @@ function screenTSay() {
   const listening = !!(S0.spk && S0.spk.state === 'listening');
   const micBg = listening ? 'var(--violet2)' : 'var(--violet)';
   const pct = (res && res.pct != null) ? ' · ' + fmt(res.pct) + '٪' : '';
-  const okLabel = res ? (res.ok ? ((res.pct != null && res.pct < 95) ? 'مقبول' : 'تمام') : 'محتاجة تعديل') : '';
+  const okLabel = res ? (res.kind === 'off' ? 'مش جاوبت المطلوب' : res.kind === 'wrong' ? 'محتاجة تعديل' : ((res.pct != null && res.pct < 95) ? 'مقبول' : 'تمام')) : '';
   return `<div class="screen">
     ${hrow}
     <div class="qbar" style="height:6px;margin-bottom:14px"><i style="width:${Math.round((S0.i / total) * 100)}%"></i></div>
@@ -11353,10 +11434,14 @@ function screenTSay() {
     ${S0.busy ? `<div class="fb" style="margin-top:14px"><b>بستراجع اللي قلته…</b><span class="fbline">لحظة</span></div>` : ''}
     ${res ? `<div style="margin-top:22px">
       <span class="fb ${res.ok ? 'ok' : 'bad'}" style="display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;width:auto;font-size:12.5px;font-weight:800;margin-top:0">${okLabel}${pct}</span>
-      ${(res.notes || []).length ? `<p style="font-size:12.5px;line-height:1.9;color:var(--ink2);margin:10px 0 0;padding:0 4px">${(res.notes || []).map((n) => bdi(n)).join('<br>')}</p>` : ''}
+      ${res.heard ? `<div style="margin-top:10px;padding:10px 13px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)">
+        <span style="font-size:11.5px;color:var(--muted);font-weight:700">اللي سمعته:</span>
+        <span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:700;margin-top:3px">${String(res.heard).replace(/[<>&]/g, '')}</span>
+      </div>` : ''}
     </div>` : ''}
     ${S0.hint ? `<div class="card" style="padding:13px 15px;margin-top:12px;border-radius:18px"><b style="font-size:12.5px">تلميح</b><p class="sub" style="margin-top:5px;line-height:1.85">${bdi(item.hint)}</p></div>` : ''}
-    ${tsaySpkPanel(S0.spk)}
+    ${S0.empty ? '' : tsaySpkPanel(S0.spk)}
+    ${S0.modal && (S0.res || S0.empty) ? tsayModalHtml(S0) : ''}
     ${res
       ? (res.ok
         ? `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">جرّب تاني</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsaynext="1">${S0.i + 1 >= total ? 'خلصت' : 'اللي بعده'}</button></div>`
@@ -12491,7 +12576,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.161';
+const APP_VER = '5.162';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12715,6 +12800,10 @@ function bind() {
   const tsayH = app.querySelector('[data-tsayhint]'); if (tsayH) tsayH.addEventListener('click', () => { if (TSAY) { TSAY.hint = true; render(); } });
   const tsayN = app.querySelector('[data-tsaynext]'); if (tsayN) tsayN.addEventListener('click', () => tsayNext());
   const tsayR = app.querySelector('[data-tsayretry]'); if (tsayR) tsayR.addEventListener('click', () => tsayRetry());
+  app.querySelectorAll('[data-tsaymodalok]').forEach((b) => b.addEventListener('click', () => { if (TSAY) { TSAY.modal = false; render(); } }));
+  app.querySelectorAll('[data-tsaymodalretry]').forEach((b) => b.addEventListener('click', () => { if (TSAY) { TSAY.modal = false; } tsayRetry(); }));
+  const tsm = app.querySelector('[data-tsaymodal]');
+  if (tsm) { try { if (tsm.parentElement !== document.body) document.body.appendChild(tsm); } catch (e) {} }
   const tsayS = app.querySelector('[data-tsaysend]'); if (tsayS) tsayS.addEventListener('click', () => { const el = document.getElementById('tsayIn'); if (el && el.value) tsayGrade(el.value); });
   const tsayIn = app.querySelector('#tsayIn'); if (tsayIn) tsayIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (tsayIn.value) tsayGrade(tsayIn.value); } });
   app.querySelectorAll('[data-callstart]').forEach((b) => b.addEventListener('click', () => callStart(b.dataset.callstart || '')));
