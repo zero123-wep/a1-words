@@ -134,6 +134,34 @@ function applyTheme() {
 /* ================= طبقة التخزين الوحيدة ================= */
 /* كل قراءة/كتابة للتقدم تعدّي من هنا. دلوقتي localStorage، وبعد كده IndexedDB أو السحابة
    بنفس الواجهة من غير ما الشاشات تتغير. */
+/* كاش الذكاء الاصطناعي ليه سقف — من غير سقف بيملأ localStorage (٥ ميجا) وكل حفظ بعده بيفشل */
+const AI_CACHE_MAX = 200;
+const AI_CACHE_PREFIXES = ['a1ask:', 'a1bx:', 'a1ex:'];
+function aiCacheSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+  } catch (e) {
+    /* المساحة مليانة: امسح أقدم نص من كاش الذكاء الاصطناعي وحاول تاني */
+    aiCacheTrim(true);
+    try { localStorage.setItem(key, val); } catch (e2) { return false; }
+  }
+  aiCacheTrim(false);
+  return true;
+}
+function aiCacheTrim(force) {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && AI_CACHE_PREFIXES.some((p) => k.indexOf(p) === 0)) keys.push(k);
+    }
+    if (!force && keys.length <= AI_CACHE_MAX) return keys.length;
+    /* مفيش وقت لكل مفتاح: بنمسح الأقدم على دفعات */
+    const extra = force ? Math.max(1, Math.ceil(keys.length / 4)) : (keys.length - AI_CACHE_MAX);
+    for (let i = 0; i < extra && i < keys.length; i++) { try { localStorage.removeItem(keys[i]); } catch (e) {} }
+    return keys.length - Math.min(extra, keys.length);
+  } catch (e) { return 0; }
+}
 const Store = {
   adapter: 'local',
   read() {
@@ -229,18 +257,25 @@ const Store = {
     return this.idbGet('state', 'current').then((raw) => {
       this._ready = true;
       if (!raw) return false;
+      /* كتابة مباشرة: الـguard بتاع BOOTED بيمنع Store.write قبل الإقلاع،
+         فكان hydrate بترجّع true والنسخة ما اتكتبتش أصلًا. */
+      const restore = (data) => {
+        try { localStorage.setItem(KEY, data); } catch (e) { return false; }
+        try { this.mirror(data); } catch (e) {}
+        return true;
+      };
       const cur = this.read();
       /* قاعدة: حِمل موجود وسليم ميتكتبش فوقه من النسخة الاحتياطية.
          الرجوع من IDB مسموح بس لما localStorage فاضي أو مش JSON صالح. */
-      if (!cur) { this.write(raw, true); return true; }
+      if (!cur) { return restore(raw); }
       let a = null, b = null;
       try { a = JSON.parse(cur); } catch (e) { a = null; }
       try { b = JSON.parse(raw); } catch (e) { b = null; }
-      if (!a || typeof a !== 'object') { this.write(raw, true); return true; }   /* محلي تالف → IDB */
+      if (!a || typeof a !== 'object') { return restore(raw); }   /* محلي تالف → IDB */
       if (!b || typeof b !== 'object') return false;
       /* الأحدث بوقت الحفظ، مش بالطول ولا بعدد الكلمات */
       const ta = Number(a.savedAt || 0), tb = Number(b.savedAt || 0);
-      if (tb > ta) { this.write(raw, true); return true; }
+      if (tb > ta) { return restore(raw); }
       return false;
     }).catch(() => { this._ready = true; return false; });
   }
@@ -2555,6 +2590,8 @@ function speakBody(it) {
       <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
       ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
     </div>` : (isTest ? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-speakshow>وريّني الإجابة</button>`)}
+    ${(SRES && SRES.state === 'error') ? `<div class="fb" style="background:var(--danger-soft);margin-top:8px"><b>ما سمعتش حاجة</b><span class="fbline">${SRES.code === 'timeout' ? 'المتصفح ما ردّش في ٨ ثواني — يمكن المايك مش متاح أو الإذن مقفول.' : SRES.code === 'not-allowed' ? 'إذن المايك مقفول للسايت — افتحه من إعدادات المتصفح.' : 'ماحصلش تسجيل (' + bdi(SRES.code || 'error') + ').'}</span></div>` : ''}
+    ${(SRES && SRES.state === 'error') ? `<button class="btn primary full" style="margin-top:8px;padding:11px" data-scheck>جرّب تاني</button>` : ''}
     ${(SRES && (SRES.state === 'error' || SRES.state === 'unsupported')) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-speakpass>عدّيها من غير احتساب</button>` : ''}
     <button class="btn full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'}</button>
   </div>`;
@@ -2857,7 +2894,12 @@ function speakCheck(target) {
   try { rec = new SR(); } catch (e) { SRES = { state: 'unsupported' }; render(); return; }
   rec.lang = 'en-US'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
   SRES = { state: 'listening' };
+  /* مهلة: لو المتصفح ما ردّش في ٨ ثواني، الحالة تتقفل برسالة بدل «بسمعك…» للأبد */
+  let settled = false;
+  const fail = (code) => { if (settled) return; settled = true; try { clearTimeout(timer); } catch (e) {} try { rec.abort && rec.abort(); } catch (e) {} SRES = { state: 'error', code: code }; render(); };
+  const timer = setTimeout(() => fail('timeout'), 8000);
   rec.onresult = (e) => {
+    settled = true; try { clearTimeout(timer); } catch (e2) {}
     const said = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
     const tw = normTxt(target).split(' ').filter(Boolean);
     const hw = normTxt(said).split(' ').filter(Boolean);
@@ -2871,8 +2913,9 @@ function speakCheck(target) {
     }
     render();
   };
-  rec.onerror = (e) => { SRES = { state: 'error', code: (e && e.error) || 'error' }; render(); };
-  rec.onend = () => { if (SRES && SRES.state === 'listening') { SRES = { state: 'error', code: 'no-speech' }; render(); } };
+  rec.onerror = (e) => { settled = true; try { clearTimeout(timer); } catch (e2) {} SRES = { state: 'error', code: (e && e.error) || 'error' }; render(); };
+  rec.onend = () => { try { clearTimeout(timer); } catch (e2) {} if (SRES && SRES.state === 'listening') { SRES = { state: 'error', code: 'no-speech' }; render(); } };
+  try { rec.start(); } catch (e) { fail('start'); }
   try { rec.start(); } catch (e) { SRES = { state: 'error', code: 'start' }; }
   render();
 }
@@ -9342,7 +9385,7 @@ function screenLFlow(k, id) {
       <span class="wico" style="width:56px;height:56px;margin:0 auto">${ico('check', 28)}</span>
       <p class="h1" style="font-size:19px;margin-top:10px">خلصت الدرس</p>
       <p class="kbd" style="margin-top:6px">${fmt(r.pct)}٪ صح · ${fmt(r.total)} خطوة</p>
-      <p class="sub" style="margin-top:8px">الدرس ده اتسجل في ${SKMETA[LF.k].name}. اللي غلطت فيه هتلاقيه في دفتر الأخطاء لو كان كلمة.</p>
+      <p class="sub" style="margin-top:8px">الدرس ده اتسجل في ${SKMETA[LF.k].name}.${lessonHasWordSteps() ? ' اللي غلطت فيه من الكلمات هتلاقيه في دفتر الأخطاء.' : ''}</p>
     </div>
     <div class="row" style="gap:8px;margin-top:12px">
       <button class="btn primary" style="flex:1;padding:14px" data-skgo="${LF.k}">درس تاني</button>
@@ -9350,6 +9393,13 @@ function screenLFlow(k, id) {
     </div>
     ${({ listen: ['listenlab', 'تدريب استماع زيادة'], write: ['writelab', 'تدريب كتابة زيادة'], pron: ['pronlab', 'معمل النطق — سجّل وقارن'], speak: ['rplist', 'مواقف زيادة'], read: ['speed', 'اختبار سرعة القراءة'] }[LF.k] || null) ? `<button class="btn ghost full" style="margin-top:8px;padding:12px" data-go="${({ listen: 'listenlab', write: 'writelab', pron: 'pronlab', speak: 'rplist', read: 'speed' })[LF.k]}">تدريب زيادة على المهارة دي</button>` : ''}
   </div>`;
+}
+/* هل الدرس ده فيه خطوات كلمة فعلًا؟ الوعد بدفتر الأخطاء يظهر بس لو فيه */
+function lessonHasWordSteps() {
+  try { return (LF.steps || []).some((st) => {
+    const it = st.item || {};
+    return !!(st.w || (it.w && it.w.id != null) || it.id != null);
+  }); } catch (e) { return false; }
 }
 function lfNext() { if (!LF) return; LFMODAL = null; LF.i++; lfProgSave(); LF.picked = null; LF.res = null; LF.typed = ''; LF.ai = null; LF.near = false; LF.spk = null; LF.spkBest = 0; LF.showModel = false; LF.skipped = false; render(); }
 /* الخطوات المفتوحة (اكتب جملة عن نفسك / عن النص) ملهاش إجابة واحدة.
@@ -11220,7 +11270,7 @@ function homeAsk(q) {
       const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 400);
       const ok = aiArOk(clean, 20);
       const ans = ok ? clean : aiRulesFix(t).why;
-      try { if (ok) localStorage.setItem('a1ask:' + t.toLowerCase(), ans); } catch (e) {}
+      try { if (ok) aiCacheSet('a1ask:' + t.toLowerCase(), ans); } catch (e) {}
       HA = { q: t, a: ans, busy: false };
       render();
     })
@@ -11786,7 +11836,7 @@ function aiExplainAsk(key, lessonLine, written, q) {
     .then((raw) => {
       const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 320);
       if (aiArOk(clean, 12)) {
-        try { localStorage.setItem(aexCtxKey(key, t), clean); } catch (e) {}
+        try { aiCacheSet(aexCtxKey(key, t), clean); } catch (e) {}
         AEX[key] = { a: clean, busy: false, q: t };
       } else {
         AEX[key] = { a: written || 'مش قادر أشرحها بشكل موثوق دلوقتي — الشرح المكتوب فوق.', busy: false, fallback: true, q: t };
@@ -11831,7 +11881,7 @@ function bookExplain(id) {
     .then((raw) => {
       const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 260);
       if (aiArOk(clean, 6) && (!ruleLine || aiRephraseOk(clean, (rule.items || [])[0] || 'x'))) {
-        try { localStorage.setItem('a1bx:' + id, clean); } catch (e) {}
+        try { aiCacheSet('a1bx:' + id, clean); } catch (e) {}
         BEX[id] = { a: clean, busy: false };
       } else { BEX[id] = { a: written, busy: false, fallback: true }; }
       render();
@@ -12012,7 +12062,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.240';
+const APP_VER = '5.242';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12629,7 +12679,19 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
   }
   const rb = $('#resetBtn');
   if (rb) rb.addEventListener('click', () => {
-    if (confirm('متأكد؟ هيمسح كل تقدمك.')) { S = DEFAULT(); save(); sess = null; toast('اتمسح، نبدأ من جديد'); go('home'); }
+    if (confirm('متأكد؟ هيمسح كل تقدمك.')) {
+      S = DEFAULT(); save(); sess = null;
+      try { localStorage.removeItem(RUNKEY); } catch (e) {}
+      toast('اتمسح، نبدأ من جديد'); go('home');
+      /* المسح المحلي لوحده مش كفاية: الـpull بيرجّع الصفوف من السحابة.
+         بنمسح السحابة كمان، ولو فشل بنقول للمستخدم بصراحة. */
+      if (typeof cloudWipeAll === 'function') {
+        cloudWipeAll().then((r) => {
+          if (r && r.ok) toast('اتمسح من السحابة كمان');
+          else toast('اتمسح من الجهاز — مسح السحابة ماحصلش، هيرجع بعد المزامنة');
+        }).catch(() => toast('اتمسح من الجهاز — مسح السحابة ماحصلش'));
+      }
+    }
   });
 }
 

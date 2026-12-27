@@ -34,6 +34,22 @@ async function cloudReq(base, path, opts, token) {
   }
 }
 const cloudRest = (path, opts, token) => cloudReq('rest/v1', path, opts, token);
+
+/* مسح التقدم من السحابة — المسح المحلي لوحده بيرجع بعد أول pull.
+   بيمسح صفوف المستخدم من الجداول التلاتة، وبيفضّي طابور المزامنة. */
+async function cloudWipeAll() {
+  const s = (typeof CloudAuth !== 'undefined' && CloudAuth.session) ? CloudAuth.session() : null;
+  const uid = s && s.user && s.user.id;
+  const token = s && s.access_token;
+  if (!uid || !token) return { ok: false, reason: 'no_user' };
+  const detail = {};
+  for (const t of ['user_word_progress', 'lesson_progress', 'activity_log']) {
+    const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
+    detail[t] = { ok: r.ok, status: r.status || 0 };
+  }
+  try { SyncQueue.clear(); } catch (e) {}
+  return { ok: Object.keys(detail).every((k) => detail[k].ok), detail };
+}
 const cloudAuth = (path, opts) => cloudReq('auth/v1', path, opts);
 
 /* ---------- المصادقة ---------- */
@@ -105,6 +121,7 @@ var CloudAuth = {
 /* ---------- طابور المزامنة: عمليات فريدة، تراجع أسّي، بدون تكرار ---------- */
 var SyncQueue = {
   key: 'a1_sync_queue',
+  clear() { try { localStorage.removeItem(this.key); return true; } catch (e) { return false; } },
   maxTries: 6,
   read() { try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch (e) { return []; } },
   write(list) { try { localStorage.setItem(this.key, JSON.stringify(list)); return true; } catch (e) { return false; } },
