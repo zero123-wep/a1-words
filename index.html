@@ -658,6 +658,27 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .lbar{flex:1;height:4px;border-radius:999px;background:var(--track);overflow:hidden}
 .lbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint));transition:width .5s ease}
 .lchev2{color:var(--muted);flex:0 0 auto;transform:rotate(180deg)}
+
+/* ---------- لوحة تغذية راجعة موحّدة (fbPanel) — هادية، مفيش أحمر ---------- */
+.fbp{border:1px solid var(--line);background:var(--surface2);border-radius:16px;padding:14px;margin-top:10px;font-family:inherit;text-align:right}
+.fbp-ok{border-color:rgba(45,225,168,.42);background:rgba(45,225,168,.10)}
+.fbp-warn{border-color:rgba(214,158,46,.40);background:rgba(246,196,110,.13)}
+.fbp-neutral{border-color:var(--line);background:var(--surface2)}
+.fbp-head{display:flex;align-items:flex-start;gap:9px}
+.fbp-ico{display:inline-flex;width:26px;height:26px;flex:0 0 26px;align-items:center;justify-content:center;border-radius:999px}
+.fbp-ok .fbp-ico{color:#0B6B4E;background:rgba(45,225,168,.26)}
+.fbp-warn .fbp-ico{color:#7A5200;background:rgba(246,196,110,.42)}
+.fbp-neutral .fbp-ico{color:var(--ink2);background:rgba(255,255,255,.55)}
+.fbp-title{font-size:13.5px;line-height:1.7;font-weight:800;color:var(--ink);flex:1;min-width:0}
+.fbp-lines{margin-top:9px;display:flex;flex-direction:column;gap:6px}
+.fbp-line{font-size:12.5px;line-height:1.9;color:var(--ink2);display:block}
+.fbp-line-mine{color:var(--muted)}
+.fbp-line-right{color:var(--violet);font-weight:800}
+.fbp-line-rule{color:var(--ink2)}
+.fbp-line-model{color:var(--ink);font-weight:700;font-family:Manrope,sans-serif;direction:ltr;text-align:left}
+.fbp-tip{margin-top:9px;font-size:11.5px;line-height:1.85;color:var(--muted)}
+.fbp-acts{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.fbp-act{width:100%;padding:13px}
 </style>
 </head>
 <body>
@@ -676,6 +697,29 @@ const el = (html) => { const d = document.createElement('div'); d.innerHTML = ht
 const fmt = (n) => (n || 0).toLocaleString('ar-EG');
 /* أي رقم لاتيني جاي من الداتا (زي «جزء 2/3») بيتحوّل عربي قبل ما يترسم */
 
+/* ================= لوحة تغذية راجعة موحّدة ================= */
+/* fbPanel({tone:'ok'|'warn'|'neutral', title, lines:[string | {text, kind:'mine'|'right'|'rule'|'model'}], tip, actions:[{label, kind:'continue'|'replay'|'close'}]}) */
+function fbPanel(o) {
+  o = o || {};
+  const tone = (o.tone === 'ok' || o.tone === 'warn') ? o.tone : 'neutral';
+  const acts = (o.actions || []).filter((a) => a && a.label);
+  const ic = tone === 'ok' ? 'check' : tone === 'warn' ? 'bolt' : 'brain';
+  const lines = (o.lines || []).map((l) => {
+    if (l == null) return '';
+    const text = typeof l === 'string' ? l : (l.text || '');
+    if (!String(text).trim()) return '';
+    const kind = typeof l === 'string' ? '' : (l.kind || '');
+    const cls = kind ? ' fbp-line-' + kind : '';
+    const raw = kind === 'model' ? text : bdi(text);
+    return '<span class="fbp-line' + cls + '">' + raw + '</span>';
+  }).join('');
+  return '<div class="fbp fbp-' + tone + '" role="status" aria-live="polite">' +
+    '<div class="fbp-head"><span class="fbp-ico">' + ico(ic, 16) + '</span><b class="fbp-title">' + bdi(o.title || '') + '</b></div>' +
+    (lines ? '<div class="fbp-lines">' + lines + '</div>' : '') +
+    (o.tip ? '<p class="fbp-tip">' + bdi(o.tip) + '</p>' : '') +
+    (acts.length ? '<div class="fbp-acts">' + acts.map((a) => '<button class="btn ' + (a.kind === 'continue' ? 'primary' : 'ghost') + ' fbp-act fbp-act-' + (a.kind || 'close') + '" data-fbact="' + (a.kind || 'close') + '">' + bdi(a.label) + '</button>').join('') + '</div>' : '') +
+  '</div>';
+}
 function cnt(n, kind) {
   const N = Math.abs(Math.round(+n || 0));
   const F = {
@@ -8264,8 +8308,11 @@ function screenLFlow(k, id) {
           return `<button class="opt ${cls}" data-lfmcq="${i}" dir="auto" ${res !== null ? 'disabled' : ''}>${o}</button>`;
         }).join('')}</div>` : `<input id="lfIn" class="dictin en" dir="ltr" placeholder="اكتب إجابتك…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:8px">
           ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="2">${ico('check', 15)} تحقق</button>` : ''}`}
-        ${res !== null ? `<div class="fb ${res === true || res === q.a ? 'ok' : 'bad'}"><b>${res === true || res === q.a ? (LF.near ? 'قريبة، عندك غلطة حرف ✓' : 'صح ✓') : 'شوف النموذج'}</b>${q.model ? `<span class="fbline">إجابة نموذجية:</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}</div>
-          <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>` : ''}</div>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+        ${res !== null ? fbPanel({ tone: (res === true || res === q.a) ? 'ok' : 'warn',
+          title: (res === true || res === q.a) ? (LF.near ? 'قريبة — عندك غلطة حرف' : 'صح ✓') : 'الإجابة دي مش اللي في المحادثة',
+          lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }].concat(q.model ? [{ text: 'الصح: ' + q.model, kind: 'right' }, { text: q.model, kind: 'model' }] : []),
+          tip: (res === true || res === q.a) ? '' : 'اسمع المحادثة مرة كمان وركّز على السطر اللي فيه الإجابة.',
+          actions: [{ label: 'كمّل', kind: 'continue' }] }) : ''}</div>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
     </div>`;
   }
   if (st.t === 'rp') {
@@ -9573,7 +9620,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.97';
+const APP_VER = '5.98';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -9757,6 +9804,7 @@ function bind() {
     tIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); talkSend(); } });
   }
   app.querySelectorAll('[data-lfcheck]').forEach((b) => b.addEventListener('click', () => lfCheck()));
+  app.querySelectorAll('[data-fbact]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.fbact; if (k === 'continue' && typeof lfNext === 'function') lfNext(); }));
   app.querySelectorAll('[data-lfmcq]').forEach((b) => b.addEventListener('click', () => {
     if (!LF || LF.picked !== null) return;
     const st = LF.steps[LF.i];
