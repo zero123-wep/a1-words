@@ -9098,12 +9098,15 @@ function screenLFlow(k, id) {
         const fixed = coach && coach.fixed && lfNorm(coach.fixed) !== lfNorm(LF.typed || '') ? coach.fixed : '';
         panel = fbPanel({
           tone: res ? 'ok' : 'warn',
-          title: res ? (LF.openSrc === 'local' ? 'مش متأكد من القواعد — راجعها' : 'تمام — جملة كاملة ✓') : 'لسه محتاجة شوية',
+          title: res
+            ? ((LF.openNotes && LF.openNotes.length) ? 'إجابتك صح — بس ناقصها ' + fmt(LF.openNotes.length) + ' حاجة' : 'تمام — جملة كاملة ✓')
+            : 'إجابتك محتاجة تعديل',
           lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
+            .concat((LF.openNotes || []).slice(0, 3).map((n) => ({ text: n, kind: 'rule' })))
             .concat(fixed ? [{ text: 'التصحيح: ' + fixed, kind: 'right' }] : [])
             .concat((fixed && coach.why && !(LF.openNotes && LF.openNotes.length)) ? [{ text: coach.why, kind: 'rule' }] : [])
-            .concat(st.model ? [{ text: 'مثال (مش لازم تطابقه): ' + st.model, kind: 'model' }] : []),
-          tip: (LF.openNotes && LF.openNotes.length) ? 'شوف الملاحظات في النافذة، وبعدها كمّل.' : (res ? '' : 'عدّل اللي فوق وبعدها كمّل — مفيش إجابة واحدة صح في الخطوة دي.'),
+            .concat(st.model ? [{ text: 'المثال ده مش الطريقة الوحيدة — أي جملة فيها ' + lfMinWordsTxt(st) + ' كلمات وفعل تبقى صح: ' + st.model, kind: 'model' }] : []),
+          tip: res ? '' : 'عدّل اللي فوق وبعدها كمّل — مفيش إجابة واحدة صح في الخطوة دي.',
           actions: [{ label: 'كمّل', kind: 'continue' }]
         });
       } else {
@@ -9309,10 +9312,15 @@ async function aiOpenReview(text, question) {
     return { ok: verdict, notes: notes };
   } catch (e) { return null; }
 }
+/* ملاحظة «شكلية» (نقطة/حرف كبير) ما تسقّطش الجملة — بتتقال بالاسم وبس */
+function lfSoftNote(n) { return /نقطة|حرف كبير|فاصلة|فاصل|comma|period|capital/i.test(String(n || '')); }
 function lfOpenCheck(txt, st) {
   const min = lfMinWords(st);
   const toks = String(txt || '').split(/\s+/).filter(Boolean);
   const strict = lfOpenStrict(txt);
+  const base = lfOpenJudge(txt, st);           /* الشرط اللي مكتوب للطالب: عدد كلمات + فعل */
+  const fatal = strict.filter((n) => !lfSoftNote(n));
+  const soft = strict.filter(lfSoftNote);
   const finish = (ok, notes, src) => {
     if (!LF || LF.steps[LF.i] !== st) return;
     st.ok = ok;
@@ -9320,16 +9328,27 @@ function lfOpenCheck(txt, st) {
     LF.openChecking = false;
     LF.openNotes = notes;
     LF.openSrc = src;
-    LFMODAL = notes.length ? { title: ok ? 'ملاحظات على إجابتك' : 'إجابتك محتاجة تعديل', notes: notes } : null;
+    LFMODAL = null;   /* الملاحظات بتتعرض جوه الكارت نفسه — مفيش نافذة */
     if (ok) { LF.ok++; try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
     lfProgSave();
     render();
   };
   if (toks.length < min) { finish(false, ['اكتب ' + (LF_NUMW[min] || fmt(min)) + ' كلمات على الأقل — انت كتبت ' + fmt(toks.length) + '.'], 'local'); return; }
-  const local = () => { const n = strict.slice(0, 3); if (!n.length) n.push('مش متأكد من القواعد — راجعها.'); finish(strict.length === 0, n, 'local'); };
+  const local = () => {
+    const n = fatal.concat(soft).slice(0, 3);
+    if (!n.length) n.push('مش متأكد من القواعد — راجعها.');
+    finish(base.ok && fatal.length === 0, n, 'local');
+  };
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   LF.openChecking = true; LF.res = null; render();
-  aiOpenReview(txt, st.ar || '').then((r) => { if (r) finish(r.ok, (r.notes || []).slice(0, 3), 'ai'); else local(); }).catch(() => local());
+  aiOpenReview(txt, st.ar || '').then((r) => {
+    if (!r) { local(); return; }
+    const notes = (r.notes || []).slice(0, 3);
+    const hard = notes.filter((n) => !lfSoftNote(n));
+    if (!r.ok && hard.length === 0 && base.ok) { finish(true, notes, 'ai'); return; }   /* اعتراضه شكلي بس */
+    if (r.ok && !base.ok) { local(); return; }                                          /* الشرط المكتوب مش متحقق */
+    finish(r.ok && hard.length === 0 ? true : r.ok, notes, 'ai');
+  }).catch(() => local());
 }
 function lfCheck() {
   const t0 = (typeof aiNow === 'function') ? aiNow() : Date.now();
@@ -11785,7 +11804,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.199';
+const APP_VER = '5.200';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
