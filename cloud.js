@@ -490,7 +490,9 @@ CloudSync.startAutoFlush = function () {
   };
   try {
     window.addEventListener('online', () => { kick(); setTimeout(kick, 1500); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); else { try { CloudSync.flush(); } catch (e) {} } });
+    /* التاب المخفي كروم بيكتم المؤقت — بنحاول نرفع قبل ما الصفحة تتقفل */
+    window.addEventListener('pagehide', () => { try { CloudSync.flush(); } catch (e) {} });
   } catch (e) {}
   this._autoTimer = setInterval(kick, 20000);
   setTimeout(kick, 4000);

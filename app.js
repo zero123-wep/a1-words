@@ -12062,7 +12062,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.242';
+const APP_VER = '5.243';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12681,15 +12681,19 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
   if (rb) rb.addEventListener('click', () => {
     if (confirm('متأكد؟ هيمسح كل تقدمك.')) {
       S = DEFAULT(); save(); sess = null;
-      try { localStorage.removeItem(RUNKEY); } catch (e) {}
+      /* مسح كل أثر محلي: جلسة شغالة + طابور مزامنة + كاش الذكاء الاصطناعي */
+      try { if (typeof clearRun === 'function') clearRun(); else localStorage.removeItem(RUNKEY); } catch (e) {}
+      /* الطابور بيتفضّى جوه cloudWipeAll بعد نجاح الـDELETE — لو فضّيناه هنا، عنصر المسح يترمى قبل ما يتبعت */
+      if (!(typeof CloudAuth !== 'undefined' && CloudAuth.session && CloudAuth.session())) { try { if (typeof SyncQueue !== 'undefined' && SyncQueue.clear) SyncQueue.clear(); } catch (e) {} }
+      try { AI_CACHE_PREFIXES.forEach((pf) => { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(pf) === 0) ks.push(k); } ks.forEach((k) => localStorage.removeItem(k)); }); localStorage.removeItem('a1_story'); } catch (e) {}
       toast('اتمسح، نبدأ من جديد'); go('home');
       /* المسح المحلي لوحده مش كفاية: الـpull بيرجّع الصفوف من السحابة.
          بنمسح السحابة كمان، ولو فشل بنقول للمستخدم بصراحة. */
       if (typeof cloudWipeAll === 'function') {
         cloudWipeAll().then((r) => {
           if (r && r.ok) toast('اتمسح من السحابة كمان');
-          else toast('اتمسح من الجهاز — مسح السحابة ماحصلش، هيرجع بعد المزامنة');
-        }).catch(() => toast('اتمسح من الجهاز — مسح السحابة ماحصلش'));
+          else toast('اتمسح من الجهاز — مسح السحابة ماحصلش. افتح التطبيق تاني وكرر المسح');
+        }).catch(() => toast('اتمسح من الجهاز — مسح السحابة ماحصلش. افتح التطبيق تاني وكرر المسح'));
       }
     }
   });
