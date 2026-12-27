@@ -8557,12 +8557,16 @@ function gsContentSet(line) {
 /* تماسك: كل جملة لازم تشترك في كلمة مع اللي قبلها */
 function gsCohesion(lines) {
   if (lines.length < 2) return 0;
+  const PRON = /^(he|she|it|they|this|that|these|those|his|her|their|its)\b/i;
   let links = 0;
   for (let i = 1; i < lines.length; i++) {
-    const a = gsContentSet(lines[i - 1]), b = gsContentSet(lines[i]);
+    const cur = gsContentSet(lines[i]);
     let shared = false;
-    Object.keys(b).forEach((w) => { if (a[w]) shared = true; });
-    if (shared) links++;
+    for (let j = 0; j < i; j++) {
+      const prev = gsContentSet(lines[j]);
+      Object.keys(cur).forEach((w) => { if (prev[w]) shared = true; });
+    }
+    if (shared || PRON.test(String(lines[i]).trim())) links++;
   }
   return links / (lines.length - 1);
 }
@@ -9397,7 +9401,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.82';
+const APP_VER = '5.83';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
