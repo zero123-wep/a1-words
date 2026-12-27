@@ -1398,6 +1398,71 @@ function vidRemove(i) {
   S.vids.splice(+i, 1); save(); render();
 }
 
+/* ---------- بوابة الحساب: شاشة كاملة قبل التطبيق ---------- */
+const GUEST_KEY = 'a1_guest';
+function isGuest() { try { return localStorage.getItem(GUEST_KEY) === '1'; } catch (e) { return false; } }
+function setGuest(v) { try { v ? localStorage.setItem(GUEST_KEY, '1') : localStorage.removeItem(GUEST_KEY); } catch (e) {} }
+function needsGate() {
+  try {
+    if (typeof CloudAuth === 'undefined') return false;
+    if (CloudAuth.isIn() || isGuest()) return false;
+    return true;
+  } catch (e) { return false; }
+}
+function screenGate() {
+  return `<div class="gate">
+    <div class="gate-in">
+      <div class="gate-brand">
+        <div class="gate-logo">ك</div>
+        <p class="h1" style="margin-top:12px">كلماتي A1</p>
+        <p class="sub" style="margin-top:4px">١١٨٤ كلمة · ٧ مهارات · خطة يومية على مقاسك</p>
+      </div>
+      <button class="btn google" data-gate="google"><span class="gico" aria-hidden="true">G</span> كمّل بجوجل</button>
+      <div class="orsep"><i></i><span>أو بالإيميل</span><i></i></div>
+      <input id="gateMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل">
+      <input id="gatePass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (٦ حروف على الأقل)">
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn primary" data-gate="in" style="flex:1;padding:13px">دخول</button>
+        <button class="btn" data-gate="up" style="flex:1;padding:13px">حساب جديد</button>
+      </div>
+      <p class="kbd" id="gateMsg" style="margin-top:10px;min-height:18px;text-align:center"></p>
+      <button class="gate-guest" data-gate="guest">كمّل كضيف</button>
+      <p class="kbd gate-warn">تقدمك كضيف محفوظ على الجهاز ده بس. لو المتصفح اتمسح أو غيّرت الجهاز، التقدم مش هيرجع.</p>
+    </div>
+  </div>`;
+}
+function gateMsg(t, bad) {
+  const el = document.getElementById('gateMsg');
+  if (!el) return;
+  el.textContent = t || '';
+  el.style.color = bad ? '#b42318' : '';
+}
+function gateDo(kind) {
+  if (kind === 'guest') { setGuest(true); render(); return; }
+  if (kind === 'google') {
+    gateMsg('بنوديك على جوجل…');
+    try { CloudAuth.signInWithGoogle(); } catch (e) { gateMsg('جوجل مش متاح دلوقتي — استخدم الإيميل.', true); }
+    return;
+  }
+  const mailEl = document.getElementById('gateMail');
+  const passEl = document.getElementById('gatePass');
+  const mail = mailEl ? mailEl.value.trim() : '';
+  const pass = passEl ? passEl.value : '';
+  if (!mail || !pass) { gateMsg('اكتب الإيميل والباسورد.', true); return; }
+  if (pass.length < 6) { gateMsg('الباسورد ٦ حروف على الأقل.', true); return; }
+  gateMsg(kind === 'up' ? 'بنعمل الحساب…' : 'بندخّلك…');
+  const call = kind === 'up' ? CloudAuth.signUp(mail, pass) : CloudAuth.signIn(mail, pass);
+  call.then((r) => {
+    if (r && r.ok && CloudAuth.isIn()) { gateMsg('تمام ✓'); CloudSync.syncNow().then(() => render()); return; }
+    if (r && r.ok && kind === 'up') { gateMsg('الحساب اتعمل — افتح الإيميل وأكّد الحساب وبعدها ادخل.'); return; }
+    gateMsg(accErr(r), true);
+  }).catch(() => gateMsg('مشكلة في الشبكة', true));
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-gate]');
+  if (b) { e.preventDefault(); gateDo(b.getAttribute('data-gate')); }
+});
+
 /* ---------- الحساب: تسجيل ودخول ومزامنة (Supabase Auth) ---------- */
 function accountCard() {
   const on = (typeof CloudAuth !== 'undefined') && CloudAuth.isIn();
@@ -9484,7 +9549,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.108';
+const APP_VER = '5.109';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -9544,12 +9609,22 @@ let lastRouteKey = null;
 try { document.addEventListener('visibilitychange', () => { if (document.hidden && typeof AI_CTL !== 'undefined' && AI_CTL) { try { AI_CTL.abort(); } catch (e) {} } }); } catch (e) {}
 
 function render() {
+  try {
+    if (needsGate()) {
+      const box = $('#app');
+      const nv = $('#nav');
+      if (nv) nv.style.display = 'none';
+      if (box) box.innerHTML = screenGate();
+      return;
+    }
+  } catch (e) {}
   renderNav();
   const want = hashOf(route);
   if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) {} }
   const sameRoute = want === lastRouteKey;
   lastRouteKey = want;
   const app = $('#app');
+  try { const nv = $('#nav'); if (nv) nv.style.display = ''; } catch (e) {}
   let html = '';
   if (route.name === 'home') html = screenHome();
   else if (route.name === 'test') { if (!RUN || RUN.kind !== 'test' || RUN.u.n !== route.n) RUN = buildTest(UNITS_N[route.n]); html = screenRun(); }
@@ -9991,6 +10066,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 /* لو localStorage فاضي وIDB فيه نسخة، نرجّعها قبل أول رسم */
+try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) CloudAuth.consumeRedirect(); } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
 try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 
