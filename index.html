@@ -9983,7 +9983,9 @@ function lfBuild(k, id) {
       steps.push({ t: 'passage', text: tx.text, gloss: tx.gloss || [] });
       (tx.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'mcq', item: x }));
     });
-    steps.push({ t: 'write', open: true, minWords: 5, ar: 'اكتب جملة واحدة بكلماتك عن النص: مين فيه، وبيعمل إيه؟', keys: (sec.gloss || []).slice(0, 2).map((g) => g[0]), model: 'Omar is a student. He is from Egypt.' });
+    /* المثال من النص نفسه — مش جملة عامة */
+    const firstSent = (() => { try { const t = String((texts[0] && texts[0].text) || '').trim(); const m = t.match(/^[^.!?]{8,120}[.!?]/); return m ? m[0].trim() : ''; } catch (e) { return ''; } })();
+    steps.push({ t: 'write', open: true, minWords: 5, ar: 'اكتب جملة واحدة بكلماتك عن النص: مين فيه، وبيعمل إيه؟', keys: (sec.gloss || []).slice(0, 2).map((g) => g[0]), model: firstSent });
   } else if (k === 'write') {
     steps.push({ t: 'teach', title: 'قبل ما تكتب', ar: 'الكتابة في المستوى ده: ترتيب كلمات، تكميل فراغ، وبعدها جملة من عندك. خد بالك من ترتيب الجملة الإنجليزية: فاعل + فعل + باقي الجملة.' });
     (sec.items || []).filter((x) => x.kind === 'order').slice(0, 1).forEach((x) => steps.push({ t: 'order', item: x }));
@@ -10188,7 +10190,7 @@ function screenLFlow(k, id) {
         const fixed = coach && coach.fixed && lfNorm(coach.fixed) !== lfNorm(LF.typed || '') ? coach.fixed : '';
         panel = fbPanel({
           tone: res ? 'ok' : 'warn',
-          title: res ? 'تمام — جملة كاملة ✓' : 'لسه محتاجة شوية',
+          title: res ? (LF.openSrc === 'local' ? 'مش متأكد من القواعد — راجعها' : 'تمام — جملة كاملة ✓') : 'لسه محتاجة شوية',
           lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
             .concat(fixed ? [{ text: 'التصحيح: ' + fixed, kind: 'right' }] : [])
             .concat((fixed && coach.why && !(LF.openNotes && LF.openNotes.length)) ? [{ text: coach.why, kind: 'rule' }] : [])
@@ -10213,10 +10215,11 @@ function screenLFlow(k, id) {
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:14px">${st.ar || 'اكتب إجابتك'}</b>
         ${st.t === 'gen' ? `<p class="kbd" style="margin-top:6px">سؤال من الدرس</p>` : ''}
-        ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب ${fmt(st.minWords || 4)} كلمات على الأقل وفيهم فعل.</p>` : ''}
+        ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب ${fmt(lfMinWords(st))} كلمات على الأقل وفيهم فعل.</p>` : ''}
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
-        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>` : panel}
+        ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b>بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات</span></div>`
+          : (res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>` : panel)}
         ${(st.open || typeof aiCoachHTML !== 'function') ? '' : aiCoachHTML()}
       </div>
       ${notesModalHtml()}
@@ -10349,6 +10352,74 @@ function lfOpenJudge(txt, st) {
   const ok = toks.length >= min && hasVerb && content.length > 0;
   return { ok: ok, notes: notes.slice(0, 2), words: toks.length };
 }
+/* فاحص محلي متشدد — بوابة أولى بس. القرار النهائي من الموديل (aiOpenReview) */
+const LF_3S = /^(want|go|like|live|work|study|play|have|do|say|eat|drink|watch|need|help|make|take|come|see|know|think|look|get|give|read|write|speak|buy|try|use|call|open|close|start|finish|love|feel|find|bring|send|keep|leave|meet|pay|sit|stand|run|walk|sleep|wake|teach|learn|travel|enjoy|hope|prefer|visit|wash|miss|fix|carry|worry|fly|cry)$/;
+const LF_3S_MAP = { have: 'has', go: 'goes', do: 'does', watch: 'watches', wash: 'watches', miss: 'misses', fix: 'fixes', carry: 'carries', worry: 'worries', fly: 'flies', cry: 'cries', study: 'studies', try: 'tries', say: 'says', play: 'plays', buy: 'buys', like: 'likes', want: 'wants' };
+function lfOpenStrict(txt) {
+  const notes = [];
+  const raw = String(txt || '').trim();
+  const low = raw.toLowerCase();
+  /* he/she/it + فعل من غير s */
+  const segs = low.match(/\b(he|she|it)\s+([a-z']+)/g) || [];
+  segs.forEach((seg) => {
+    const v = seg.split(/\s+/)[1] || '';
+    if (!LF_3S.test(v)) return;
+    const fixed = LF_3S_MAP[v] || (v + 's');
+    const n = 'مع he/she/it الفعل بياخد s: «' + fixed + '» مش «' + v + '».';
+    if (notes.indexOf(n) < 0) notes.push(n);
+  });
+  /* by مكان buy */
+  if (/\b(want|wants|need|needs|try|tries|tried|going|go|goes)\s+(to\s+)?by\b/.test(low)) notes.push('المفروض «buy» (يشتري) مش «by».');
+  if (/\bfrom in\b/.test(low)) notes.push('«from in» غلط — قول «from».');
+  if (/\bi (is|are)\b/.test(low)) notes.push('مع I بنقول «I am» مش «I is / I are».');
+  if (/\b(is|are|am) (is|are|am)\b/.test(low)) notes.push('فعل be مرة واحدة في الجملة.');
+  if (raw && !/[.!?]$/.test(raw)) notes.push('اقفل الجملة بنقطة.');
+  if (raw && /^[a-z]/.test(raw)) notes.push('ابدأ الجملة بحرف كبير.');
+  return notes;
+}
+function lfMinWords(st) { const n = Number(st && st.minWords); return n >= 3 ? n : 5; }
+/* تقييم الجملة المفتوحة من الموديل: سطر أول OK/MISTAKE وبعده لحد ٣ ملاحظات */
+async function aiOpenReview(text, question) {
+  if (typeof aiOnline !== 'function' || !aiOnline()) return null;
+  const msg = 'Open writing task for an A1 Egyptian learner.'
+    + '\nQuestion given: "' + String(question || '').slice(0, 180) + '".'
+    + '\nLearner answer: "' + String(text || '').slice(0, 300) + '".'
+    + '\nReply in EXACTLY this format and nothing else:'
+    + '\nFirst line: OK (understandable, no clear grammar mistake) or MISTAKE.'
+    + '\nThen up to 3 lines, each ONE short note in Egyptian Arabic about a clear mistake in HIS OWN sentence (verb form, wrong word, preposition, word order, missing punctuation). No praise, no greeting, no model sentence, no «الصح».';
+  try {
+    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short A1 English sentence. Output only OK or MISTAKE on the first line, then up to 3 very short notes in Egyptian Arabic.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
+    const lines = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return null;
+    const first = lines[0].toLowerCase();
+    const verdict = /^mistake|^غلط|^خطأ/.test(first) ? false : /^ok|^تمام/.test(first) ? true : null;
+    if (verdict === null) return null;
+    const notes = lines.slice(1).map((l) => l.replace(/^[-•*\d.\s]+/, '').trim()).filter(Boolean).slice(0, 3);
+    return { ok: verdict, notes: notes };
+  } catch (e) { return null; }
+}
+function lfOpenCheck(txt, st) {
+  const min = lfMinWords(st);
+  const toks = String(txt || '').split(/\s+/).filter(Boolean);
+  const strict = lfOpenStrict(txt);
+  const finish = (ok, notes, src) => {
+    if (!LF || LF.steps[LF.i] !== st) return;
+    st.ok = ok;
+    LF.res = ok;
+    LF.openChecking = false;
+    LF.openNotes = notes;
+    LF.openSrc = src;
+    LFMODAL = notes.length ? { title: ok ? 'ملاحظات على إجابتك' : 'إجابتك محتاجة تعديل', notes: notes } : null;
+    if (ok) { LF.ok++; try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
+    lfProgSave();
+    render();
+  };
+  if (toks.length < min) { finish(false, ['اكتب ' + fmt(min) + ' كلمات على الأقل — انت كتبت ' + fmt(toks.length) + '.'], 'local'); return; }
+  const local = () => { const n = strict.slice(0, 3); if (!n.length) n.push('مش متأكد من القواعد — راجعها.'); finish(strict.length === 0, n, 'local'); };
+  if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
+  LF.openChecking = true; LF.res = null; render();
+  aiOpenReview(txt, st.ar || '').then((r) => { if (r) finish(r.ok, (r.notes || []).slice(0, 3), 'ai'); else local(); }).catch(() => local());
+}
 function lfCheck() {
   const t0 = (typeof aiNow === 'function') ? aiNow() : Date.now();
   const st = LF.steps[LF.i];
@@ -10369,13 +10440,9 @@ function lfCheck() {
   else if (st.t === 'order') ok = lfNorm(txt) === lfNorm(st.item.a);
   else if (st.t === 'write') {
     if (st.open) {
-      /* جملة حرة: مفيش «الصح» واحدة — التقييم على شروط، والتنبيهات نصايح */
-      const oj = lfOpenJudge(txt, st);
-      ok = oj.ok;
-      LF.openNotes = oj.notes;
-      LF.near = false;
-      LF.wjline = '';
-      LFMODAL = oj.notes.length ? { title: oj.ok ? 'ملاحظات على إجابتك' : 'إجابتك محتاجة تعديل', notes: oj.notes } : null;
+      /* جملة حرة: البوابة عدد كلمات، والقرار والملاحظات من الموديل (أو فاحص متشدد لو مفيش نت) */
+      lfOpenCheck(txt, st);
+      return;
     } else {
       const n = lfNorm(txt), toks = n.split(' ').filter(Boolean);
       const target = st.model || st.say || '';
@@ -11789,7 +11856,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.155';
+const APP_VER = '5.156';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
