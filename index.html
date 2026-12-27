@@ -2482,6 +2482,25 @@ function sForm(v, s) {
   return v + 's';
 }
 function ing(v) { return /e$/.test(v) ? v.slice(0, -1) + 'ing' : v + 'ing'; }
+/* الماضي المنتظم بالهجاء الصح: study → studied، live → lived، play → played، stop → stopped */
+function pastReg(v) {
+  const w = String(v).toLowerCase();
+  if (/e$/.test(w)) return w + 'd';
+  if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + 'ied';
+  if (/^[^aeiou]*[aeiou][bdgklmnprst]$/.test(w)) return w + w.slice(-1) + 'ed';
+  return w + 'ed';
+}
+/* كل فعل شاذ ليه جملته هو — مفيش «something» مكان الفعل */
+const IRR_FRAME = {
+  go: 'to the market', eat: 'my lunch', see: 'my friend', write: 'a letter',
+  take: 'the bus', buy: 'some bread', come: 'home early', make: 'a cake'
+};
+/* الفعل مع فاعل مفرد غائب: get up → gets up */
+function verbFor(verb, s) {
+  const parts = String(verb).split(' ');
+  parts[0] = sForm(parts[0], s);
+  return parts.join(' ');
+}
 const GRAMMAR_LESSONS = [
   { id: 'present-simple', title: 'المضارع البسيط', tag: 'روتين وحقائق',
     explain: ['بنستخدمه للحاجات اللي بتحصل دايمًا أو الروتين: I work every day.', 'مع he/she/it بنزود s على الفعل: She works.', 'النفي: don\'t / doesn\'t + الفعل الأصلي: He doesn\'t work.', 'السؤال: Do/Does + الفاعل + الفعل: Does she work?'],
@@ -2491,7 +2510,7 @@ const GRAMMAR_LESSONS = [
     gen() { const s = pick1(GV.s), v = pick1(GV.reg); const be = s === 'I' ? 'am' : GV.s3.includes(s) ? 'is' : 'are'; return mk(`${s[0].toUpperCase() + s.slice(1)} ___ ${ing(v[0])} now. (${v[1]})`, be, [sForm(v[0], s), 'be'], `مع ${s} بنستخدم ${be}.`); } },
   { id: 'past-simple', title: 'الماضي البسيط', tag: 'حصل وخلص',
     explain: ['لحاجة حصلت في وقت معروف وانتهت: I visited my uncle yesterday.', 'الأفعال المنتظمة بنزود ed: work → worked.', 'الأفعال الشاذة ليها شكل تاني: go → went.', 'النفي: didn\'t + الفعل الأصلي: I didn\'t go.'],
-    gen() { const s = pick1(GV.s); const useIrr = Math.random() < 0.5; if (useIrr) { const v = pick1(GV.irr); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ to the market yesterday.`.replace('to the market', v[0] === 'go' ? 'to the market' : 'something'), v[1], [v[0], v[2]], `الماضي من ${v[0]} = ${v[1]}.`); } const v = pick1(GV.reg); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ yesterday. (${v[1]})`, v[0] + 'ed', [v[0], ing(v[0])], `الماضي المنتظم = الفعل + ed.`); } },
+    gen() { const s = pick1(GV.s); const useIrr = Math.random() < 0.5; if (useIrr) { const v = pick1(GV.irr); const ph = IRR_FRAME[v[0]] || 'yesterday'; return mk(`${s[0].toUpperCase() + s.slice(1)} ___ ${ph} yesterday.`, v[1], [v[0], v[2]], `الماضي من ${v[0]} = ${v[1]}.`); } const v = pick1(GV.reg); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ yesterday. (${v[1]})`, pastReg(v[0]), [v[0], ing(v[0])], `الماضي المنتظم: ${v[0]} → ${pastReg(v[0])}.`); } },
   { id: 'past-continuous', title: 'الماضي المستمر', tag: 'كان بيعمل',
     explain: ['لحاجة كانت بتحصل في وقت معين في الماضي: I was reading at 8.', 'التكوين: was/were + الفعل + ing.', 'مع he/she/it و I بنستخدم was، ومع we/they/you بنستخدم were.', 'بنستخدمه كمان مع when: I was cooking when he called.'],
     gen() { const s = pick1(GV.s), v = pick1(GV.reg); const be = (s === 'I' || GV.s3.includes(s)) ? 'was' : 'were'; return mk(`At 8 o'clock, ${s} ___ ${ing(v[0])}. (${v[1]})`, be, [be === 'was' ? 'were' : 'was', sForm(v[0], s)], `مع ${s} بنستخدم ${be}.`); } },
@@ -2512,7 +2531,7 @@ const GRAMMAR_LESSONS = [
     gen() { const a = pick1(GV.adj); return mk(`This bag is ___ than that one. (${a[0]})`, a[1], [a[0], a[2]], `${a[0]} مقارنتها ${a[1]}.`); } },
   { id: 'superlatives', title: 'التفضيل', tag: 'الأكبر فيهم',
     explain: ['للمقارنة بين أكتر من حاجتين: She is the best student.', 'الصفة القصيرة: the + الصفة + est، والطويلة: the most + الصفة.', 'الشاذة: good → the best، bad → the worst.', 'دايمًا بنحط the قبل التفضيل.'],
-    gen() { const a = pick1(GV.adj); return mk(`She is ___ student in the class. (${a[0]})`, a[2], [a[1], 'more ' + a[0]], `تفضيل ${a[0]} = ${a[2]}.`); } },
+    gen() { const a = pick1([['big', 'bigger', 'the biggest'], ['good', 'better', 'the best'], ['bad', 'worse', 'the worst'], ['expensive', 'more expensive', 'the most expensive'], ['cheap', 'cheaper', 'the cheapest'], ['small', 'smaller', 'the smallest']]); return mk(`This phone is ___ one in the shop. (${a[0]})`, a[2], [a[1], 'more ' + a[0]], `تفضيل ${a[0]} = ${a[2]}.`); } },
   { id: 'modals', title: 'الأفعال المساعدة', tag: 'can / must / should',
     explain: ['can = يقدر: I can swim.', 'must = لازم: You must wear a seat belt.', 'should = يفضل/نصيحة: You should rest.', 'كلهم بياخدوا الفعل الأصلي من غير to.'],
     gen() { const v = pick1(GV.reg); const m = pick1([['can', 'يقدر'], ['must', 'لازم'], ['should', 'يفضل']]); return mk(`You ___ ${v[0]} every day. (${m[1]})`, m[0], [m[0] + ' to', sForm(v[0], 'he')], `${m[0]} + الفعل الأصلي من غير to.`); } },
@@ -2539,7 +2558,7 @@ const GRAMMAR_LESSONS = [
     gen() { const c = Math.random(); if (c < 0.5) return mk('How ___ money do you have?', 'much', ['many', 'long'], 'money غير معدود → how much.'); return mk('How ___ books did you buy?', 'many', ['much', 'long'], 'books معدود → how many.'); } },
   { id: 'frequency', title: 'ظروف التكرار', tag: 'always / usually / never',
     explain: ['always = دايمًا، usually = عادةً، often = كتير، sometimes = ساعات، never = أبدًا.', 'المكان: قبل الفعل العادي: I always get up early.', 'مع الفعل be: بعد be: She is always late.', 'never بتحل محل not.'],
-    gen() { const s = pick1(GV.s); const adv = pick1(['always', 'usually', 'often', 'sometimes', 'never']); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ get up early.`, adv, ['is ' + adv, adv + ' to'], 'ظرف التكرار بييجي قبل الفعل العادي.'); } },
+    gen() { const s = pick1(GV.s); const adv = pick1(['always', 'usually', 'often', 'sometimes', 'never']); const vp = verbFor('get up', s) + ' early'; return mk(`${s[0].toUpperCase() + s.slice(1)} ___ ${vp}.`, adv, ['is ' + adv, adv + ' to'], `ظرف التكرار بييجي قبل الفعل، والفعل مع ${s} = ${verbFor('get up', s)}.`); } },
   { id: 'relative', title: 'جمل الوصل', tag: 'who / which / where',
     explain: ['who للناس: the man who lives next door.', 'which للأشياء: the book which I bought.', 'where للأماكن: the house where I was born.', 'ممكن نسيبها أو نحط that.'],
     gen() { const c = Math.random(); if (c < 0.34) return mk('The man ___ lives next door is a doctor.', 'who', ['which', 'where'], 'who للناس.'); if (c < 0.67) return mk('The book ___ I bought is very good.', 'which', ['who', 'where'], 'which للأشياء.'); return mk('This is the house ___ I was born.', 'where', ['who', 'which'], 'where للأماكن.'); } },
@@ -3602,7 +3621,7 @@ Object.assign(GUIDE, {
     goal: 'في آخر الدرس ده هتقدر تحكي عن حاجتين في الماضي وتوضح أنهي واحدة حصلت الأول.',
     diag: {
       q: 'جرّب دي قبل ما تقرا.',
-      qen: 'When I arrived, the film ___ .',
+      qen: 'When I arrived, the film ___.',
       opts: ['started', 'had started'],
       a: 1,
       why: 'الفيلم بدأ قبل ما توصل، فالحاجة الأقدم بنقولها had + التصريف التالت.',
@@ -3647,7 +3666,7 @@ Object.assign(GUIDE, {
         ],
         check: {
           q: 'اختار الصح.',
-          qen: 'By the time she called, I ___ .',
+          qen: 'By the time she called, I ___.',
           opts: ['had gone out', 'go out'],
           a: 0,
           why: 'By the time + ماضي، الحدث الأقدم had + التصريف التالت.',
@@ -4599,7 +4618,7 @@ Object.assign(GUIDE, {
     goal: 'في آخر الدرس ده هتقدر تفرّق بين الصفة والظرف وتستخدم كل واحد في مكانه.',
     diag: {
       q: 'جرّب دي قبل ما تقرا.',
-      qen: 'She speaks English very ___ .',
+      qen: 'She speaks English very ___.',
       opts: ['good', 'well'],
       a: 1,
       why: 'بنوصف الفعل speak، فبنستخدم ظرف: well.',
@@ -4629,7 +4648,7 @@ Object.assign(GUIDE, {
         ],
         check: {
           q: 'اختار الصح.',
-          qen: 'Please speak ___ .',
+          qen: 'Please speak ___.',
           opts: ['slow', 'slowly'],
           a: 1,
           why: 'بنوصف الفعل speak، فظرف slowly.',
@@ -4649,7 +4668,7 @@ Object.assign(GUIDE, {
         body: ['good ظرفها well، ومش goodly. و fast و hard مش بيتغيروا.'],
         check: {
           q: 'اختار الصح.',
-          qen: 'He works ___ .',
+          qen: 'He works ___.',
           opts: ['hard', 'hardly'],
           a: 0,
           why: 'hard ظرف بمعنى بجد. hardly معناها تقريبًا مش، وده مختلف.',
@@ -4712,6 +4731,11 @@ const VPH = {
   take: 'the bus', buy: 'a new phone', come: 'late', make: 'a cake',
 };
 const SUBJ3 = ['he', 'she', 'it'];
+/* فعل + معموله، عشان الجملة تبقى كاملة المعنى */
+const CONTV = [['work', 'in an office'], ['play', 'football'], ['watch', 'a film'], ['study', 'for the exam'], ['live', 'in Cairo'], ['write', 'an email'], ['make', 'a cake'], ['clean', 'the room']];
+const IRROBJ = { go: 'to the market', eat: 'lunch', see: 'the film', write: 'the email', take: 'the bus', buy: 'a new phone', come: 'home', make: 'a cake' };
+const CMPADJ = [['big', 'bigger', 'the biggest'], ['small', 'smaller', 'the smallest'], ['cheap', 'cheaper', 'the cheapest'], ['heavy', 'heavier', 'the heaviest'], ['fast', 'faster', 'the fastest'], ['good', 'better', 'the best'], ['bad', 'worse', 'the worst']];
+const SUPADJ = [['hot', 'hotter', 'the hottest'], ['cold', 'colder', 'the coldest'], ['busy', 'busier', 'the busiest'], ['good', 'better', 'the best'], ['bad', 'worse', 'the worst']];
 
 
 const GENGEN = {
@@ -4722,12 +4746,12 @@ const GENGEN = {
         is3(s) ? `مع ${s} الفعل بياخد s: ${ok}.` : `مع ${s} الفعل بيبقى زي ما هو: ${ok}.`); },
     () => { const s = pick(['he', 'she', 'it']), v = pick(['finish', 'watch', 'go', 'study']);
       const ok = sForm(v, s);
-      return Q(`${cap(s)} ___ his work every morning. (${v})`, ok, [v, v + 's', ing2(v)],
+      return Q(`${cap(s)} ___ ${s === 'it' ? 'the work' : 'his work'} every morning. (${v})`, ok, [v, v + 's', ing2(v)],
         `${v} نهايتها حرف بياخد es، فمع ${s} بتبقى ${ok}.`); },
-    () => { const s = pick(GS), v = pick(GREG);
-      const ok = is3(s) ? `doesn't ${v}` : `don't ${v}`;
-      return Q(`${cap(s)} ___ like fish.`, ok, [is3(s) ? `don't ${v}` : `doesn't ${v}`, `doesn't ${sForm(v, 'he')}`, `not ${v}`],
-        `النفي: ${is3(s) ? "doesn't" : "don't"} + الفعل الأصلي.`); },
+    () => { const s = pick(GS);
+      const ok = is3(s) ? "doesn't like" : "don't like";
+      return Q(`${cap(s)} ___ fish.`, ok, [is3(s) ? "don't like" : "doesn't like", is3(s) ? "doesn't likes" : "don't likes", 'not like'],
+        `النفي: ${is3(s) ? "doesn't" : "don't"} + الفعل الأصلي like.`); },
     () => { const s = pick(GS), v = pick(GREG);
       const ok = is3(s) ? 'Does' : 'Do';
       return Q(`___ ${s} ${v} every day?`, ok, [is3(s) ? 'Do' : 'Does', 'Is', 'Are'],
@@ -4737,20 +4761,21 @@ const GENGEN = {
   ]),
 
   'present-continuous': () => pick([
-    () => { const s = pick(GS), v = pick(GREG); const be = s === 'I' ? 'am' : is3(s) ? 'is' : 'are';
-      return Q(`${cap(s)} ___ ${ing2(v)} now. (${v})`, be, ['be', s === 'I' ? 'is' : 'am', 'are'],
+    () => { const s = pick(GS), v = pick(CONTV); const be = s === 'I' ? 'am' : is3(s) ? 'is' : 'are';
+      return Q(`${cap(s)} ___ ${ing2(v[0])} ${v[1]} now. (${v[0]})`, be, ['be', s === 'I' ? 'is' : 'am', 'are'],
         `مع ${s} بنستخدم ${be} + الفعل + ing.`); },
     () => { const v = pick(['write', 'take', 'play', 'study']);
       const ok = ing2(v);
       return Q(`He is ___ right now. (${v})`, ok, [v, v + 'eing', v + 'ing'],
         `إملاء الـ ing: ${v} → ${ok}.`); },
     () => { const s = pick(GS), v = pick(GREG); const be = s === 'I' ? 'am' : is3(s) ? 'is' : 'are';
-      return Q(`___ ${s} ${ing2(v)} now?`, be, [be === 'am' ? 'is' : 'am', 'Do', 'Does'],
-        `السؤال في المستمر بتبدأ بـ ${be}.`); },
+      const beCap = cap(be);
+      return Q(`___ ${s} ${ing2(v)} now?`, beCap, [beCap === 'Am' ? 'Is' : 'Am', 'Do', 'Does'],
+        `السؤال في المستمر بتبدأ بـ ${be} (في أول الجملة بنكتبها ${beCap}).`); },
     () => Q('أنهي جملة عن حاجة بتحصل دلوقتي؟', "She's studying now.", ['She studies now.', 'She study now.', 'She is study now.'],
       'دلوقتي = am / is / are + الفعل + ing.'),
-    () => { const s = pick(GS), v = pick(GREG); const be = s === 'I' ? 'am' : is3(s) ? 'is' : 'are';
-      return Q(`${cap(s)} ___ ${ing2(v)} this week. (${v})`, be, ['does', 'do', 'be'],
+    () => { const s = pick(GS), v = pick(CONTV); const be = s === 'I' ? 'am' : is3(s) ? 'is' : 'are';
+      return Q(`${cap(s)} ___ ${ing2(v[0])} ${v[1]} this week. (${v[0]})`, be, ['does', 'do', 'be'],
         `الفعل + ing لازم قبله ${be}.`); },
   ]),
 
@@ -4775,13 +4800,13 @@ const GENGEN = {
   ]),
 
   'past-continuous': () => pick([
-    () => { const s = pick(GS), v = pick(GREG); const be = (s === 'I' || is3(s)) ? 'was' : 'were';
-      return Q(`At 8 o'clock, ${s} ___ ${ing2(v)}. (${v})`, be, [be === 'was' ? 'were' : 'was', 'did', 'is'],
+    () => { const s = pick(GS), v = pick(CONTV); const be = (s === 'I' || is3(s)) ? 'was' : 'were';
+      return Q(`At 8 o'clock, ${s} ___ ${ing2(v[0])} ${v[1]}. (${v[0]})`, be, [be === 'was' ? 'were' : 'was', 'did', 'is'],
         `مع ${s} بنستخدم ${be} + الفعل + ing.`); },
     () => Q('أنهي جملة معناها إن الحاجة كانت شغالة وحد قطعها؟', 'I was cooking when he called.', ['I cooked when he called.', 'I am cooking when he called.', 'I was cook when he called.'],
       'المستمر للحاجة اللي كانت شغالة، والبسيط للحاجة اللي قطعتها.'),
-    () => { const s = pick(GS), v = pick(GREG); const be = (s === 'I' || is3(s)) ? 'was' : 'were';
-      return Q(`${cap(s)} ___ ${ing2(v)} at 9 pm. (${v})`, be, ['did', 'is', 'were'],
+    () => { const s = pick(GS), v = pick(CONTV); const be = (s === 'I' || is3(s)) ? 'was' : 'were';
+      return Q(`${cap(s)} ___ ${ing2(v[0])} ${v[1]} at 9 pm. (${v[0]})`, be, ['did', 'is', 'were'],
         `ماضي مستمر = ${be} + الفعل + ing.`); },
     () => Q('اختار النفي الصح.', "She wasn't working yesterday.", ['She didn\'t working yesterday.', 'She not was working yesterday.', 'She wasn\'t work yesterday.'],
       'النفي في المستمر: was / were + not + الفعل + ing.'),
@@ -4789,7 +4814,7 @@ const GENGEN = {
 
   'present-perfect': () => pick([
     () => { const s = pick(GS), p = pick(GIRR); const aux = is3(s) ? 'has' : 'have';
-      return Q(`${cap(s)} ___ ${p[2]} already. (${p[1]})`, aux, [is3(s) ? 'have' : 'has', p[1], 'is'],
+      return Q(`${cap(s)} ___ ${p[2]} ${IRROBJ[p[0]] || 'that'} already. (${p[1]})`, aux, [is3(s) ? 'have' : 'has', p[1], 'is'],
         `المضارع التام = ${aux} + التصريف التالت (${p[2]}).`); },
     () => { const s = pick(GS), p = pick(GIRR); const aux = is3(s) ? 'has' : 'have';
       return Q(`${cap(s)} ___ never eaten sushi.`, aux, [p[1], 'did', is3(s) ? 'have' : 'has'],
@@ -4799,13 +4824,13 @@ const GENGEN = {
     () => Q('اختار الصح.', "She hasn't called yet.", ['She didn\'t called yet.', 'She hasn\'t call yet.', 'She hasn\'t calling yet.'],
       'بعد hasn\'t بنستخدم التصريف التالت called.'),
     () => { const p = pick(GIRR);
-      return Q(`They have just ___.`, p[2], [p[1], p[0], p[0] + 'ing'],
+      return Q(`They have just ___ ${IRROBJ[p[0]] || 'that'}.`, p[2], [p[1], p[0], p[0] + 'ing'],
         `بعد have بنستخدم التصريف التالت: ${p[0]} → ${p[2]}.`); },
   ]),
 
   'past-perfect': () => pick([
     () => { const p = pick(GIRR);
-      return Q(`She ___ ${p[2]} before he arrived. (${p[1]})`, 'had', ['has', 'have', 'was'],
+      return Q(`She ___ ${p[2]} ${IRROBJ[p[0]] || 'that'} before he arrived. (${p[1]})`, 'had', ['has', 'have', 'was'],
         'الحاجة الأقدم في الماضي = had + التصريف التالت.'); },
     () => Q('أنهي حاجة حصلت الأول؟', 'The train had left when we arrived.', ['The train left when we arrived.', 'The train was leaving when we arrived.', 'The train leaves when we arrived.'],
       'had left معناها إن القطر مشي قبل ما نوصل.'),
@@ -4817,11 +4842,11 @@ const GENGEN = {
   ]),
 
   'future-will': () => pick([
-    () => { const v = pick(GREG);
-      return Q(`Don't worry, I ___ ${v} with you.`, 'will', ['am', 'did', 'was'],
+    () => { const pr = pick([['help', 'you'], ['call', 'you'], ['come', 'with you'], ['wait', 'for you']]);
+      return Q(`Don't worry, I ___ ${pr[0]} ${pr[1]}.`, 'will', ['am', 'did', 'was'],
         'الوعد والقرار اللحظي بـ will + الفعل الأصلي.'); },
-    () => { const s = pick(GS), v = pick(GREG);
-      return Q(`${cap(s)} will ___ tomorrow. (${v})`, v, [sForm(v, 'he'), 'to ' + v, ing2(v)],
+    () => { const s = pick(GS), v = pick(['work', 'play', 'watch', 'study', 'visit', 'help', 'clean', 'make']);
+      return Q(`${cap(s)} will ___ ${VPH[v]} tomorrow. (${v})`, v, [sForm(v, 'he'), 'to ' + v, ing2(v)],
         'بعد will الفعل أصلي، من غير to ومن غير s.'); },
     () => Q('اختار النفي الصح.', "He won't come tonight.", ['He doesn\'t will come tonight.', 'He won\'t comes tonight.', 'He not will come tonight.'],
       'نفي المستقبل = won\'t + الفعل الأصلي.'),
@@ -4833,8 +4858,8 @@ const GENGEN = {
     () => { const s = pick(GS); const be = s === 'I' ? 'am' : is3(s) ? 'is' : 'are';
       return Q(`${cap(s)} ___ going to travel next week. (خطة)`, be, [be === 'am' ? 'is' : 'am', 'will', 'are'],
         `going to لازم قبلها ${be} مع ${s}.`); },
-    () => { const v = pick(GREG);
-      return Q(`We are going to ___ tonight. (${v})`, v, [ing2(v), 'to ' + v, sForm(v, 'he')],
+    () => { const v = pick(['work', 'play', 'watch', 'study', 'visit', 'clean', 'make']);
+      return Q(`We are going to ___ ${VPH[v]} tonight. (${v})`, v, [ing2(v), 'to ' + v, sForm(v, 'he')],
         'بعد going to الفعل أصلي.'); },
     () => Q('أنهي جملة خطة متفق عليها؟', "I'm going to start a course next month.", ["I'll start a course next month.", "I start a course next month.", "I'm start a course next month."],
       'الخطة اللي قررتها قبل الكلام بـ going to.'),
@@ -4843,21 +4868,21 @@ const GENGEN = {
   ]),
 
   'comparatives': () => pick([
-    () => { const a = pick(GADJ);
+    () => { const a = pick(CMPADJ);
       return Q(`This bag is ___ than that one. (${a[0]})`, a[1], [a[2], 'more ' + a[0], a[0]],
         `مقارنة ${a[0]} = ${a[1]}.`); },
     () => Q('اختار الصح.', 'She is taller than me.', ['She is more taller than me.', 'She is tallest than me.', 'She is taller that me.'],
       'المقارنة: صفة + er + than، ومفيش more مع er.'),
     () => Q('أنهي جملة مقارنة بين اتنين؟', 'This book is more interesting than that one.', ['This book is the most interesting.', 'This book is interestinger than that one.', 'This book is more interesting that one.'],
       'الصفة الطويلة بتاخد more + than.'),
-    () => { const a = pick(GADJ);
+    () => { const a = pick(CMPADJ);
       return Q(`My phone is ___ than yours. (${a[0]})`, a[1], [a[0], a[2], 'most ' + a[0]],
         `${a[0]} مقارنتها ${a[1]}.`); },
   ]),
 
   'superlatives': () => pick([
-    () => { const a = pick(GADJ);
-      return Q(`She is ___ student in the class. (${a[0]})`, a[2], [a[1], 'more ' + a[0], a[0]],
+    () => { const a = pick(SUPADJ);
+      return Q(`It is ___ day of the year. (${a[0]})`, a[2], [a[1], 'more ' + a[0], a[0]],
         `تفضيل ${a[0]} بين مجموعة = ${a[2]}.`); },
     () => Q('اختار الصح.', 'He is the best player in the team.', ['He is the better player in the team.', 'He is best player in the team.', 'He is the goodest player in the team.'],
       'التفضيل لازم the، و good شاذة → the best.'),
@@ -4934,8 +4959,8 @@ const GENGEN = {
       'المهن المفردة بتاخد a / an، و engineer بتبدأ بحركة → an.'),
     () => Q('Please close ___ door.', 'the', ['a', 'an', '(بدون أداة)'],
       'الباب معروف بينا → the.'),
-    () => Q('I drink ___ water every day.', '(بدون أداة)', ['the', 'a', 'an'],
-      'water غير معدود وعام، فمن غير أداة.'),
+    () => Q('I drink ___ water every day.', 'some', ['a', 'an', 'many'],
+      'water غير معدود، فبنستخدم some في المثبت.'),
     () => Q('He waited for ___ hour.', 'an', ['a', 'the', '(بدون أداة)'],
       'hour الـ h صامتة، فالصوت متحرك → an.'),
   ]),
@@ -4969,13 +4994,15 @@ const GENGEN = {
   'frequency': () => pick([
     () => { const s = pick(GS), adv = pick(['always', 'usually', 'often', 'sometimes', 'never']);
       const ok = `${adv} ${sForm('get', s)} up early`;
-      return Q(`${cap(s)} ___ .`, ok,
+      return Q(`${cap(s)} ___.`, ok,
         [`${adv} get up early`, `${adv} gets up early`, `${adv} to get up early`],
         `ظرف التكرار قبل الفعل، والفعل بياخد s مع he / she / it: ${sForm('get', s)}.`); },
     () => { const s = pick(GS), adv = pick(['always', 'usually', 'often', 'sometimes', 'never']);
-      return Q(`${cap(s)} ___ late for work. (be)`, `is ${adv}`,
-        [`${adv} is`, `${adv} be`, `are ${adv}`],
-        'مع be، ظرف التكرار بييجي بعده.'); },
+      const be = s === 'I' ? 'am' : is3(s) ? 'is' : 'are';
+      const okBe = `${be} ${adv}`;
+      return Q(`${cap(s)} ___ late for work. (be)`, okBe,
+        [`${adv} ${be}`, `${adv} be`, `${be === 'is' ? 'are' : 'is'} ${adv}`],
+        `مع ${s} بنستخدم ${be}، وظرف التكرار بييجي بعده: ${okBe}.`); },
     () => Q('اختار الصح.', 'He never eats meat.', ['He doesn\'t never eat meat.', 'He never eat meat.', 'He never eats not meat.'],
       'never بتحل محل not، والفعل بياخد s مع he.'),
     () => Q('أنهي ظرف معناه «ساعات»؟', 'sometimes', ['always', 'never', 'usually'],
@@ -4997,15 +5024,15 @@ const GENGEN = {
   ]),
 
   'adverbs': () => pick([
-    () => Q('She speaks English very ___ .', 'well', ['good', 'goodly', 'better'],
+    () => Q('She speaks English very ___.', 'well', ['good', 'goodly', 'better'],
       'بنوصف الفعل speak، فبنستخدم ظرف: well.'),
     () => Q('He is a ___ driver.', 'careful', ['carefully', 'care', 'carefuly'],
       'قبل الاسم بنستخدم صفة.'),
-    () => Q('Please speak ___ .', 'slowly', ['slow', 'slowness', 'slower'],
+    () => Q('Please speak ___.', 'slowly', ['slow', 'slowness', 'slower'],
       'بنوصف الفعل speak بظرف: slowly.'),
     () => Q('He works ___ every day.', 'hard', ['hardly', 'hardly ever', 'harder'],
       'hard ظرف بمعنى بجد، و hardly معناها تقريبًا مش.'),
-    () => Q('The train arrived ___ .', 'late', ['lately', 'later', 'latest'],
+    () => Q('The train arrived ___.', 'late', ['lately', 'later', 'latest'],
       'late = متأخر. lately = مؤخرًا، وده معنى مختلف.'),
   ]),
 };
@@ -5693,10 +5720,14 @@ function gMakeFill(base) {
   const q = gClean(base.q);
   const k = q.indexOf('___');
   if (k < 0) return null;
+  const before = q.slice(0, k).trim() + ' ';
+  let after = ' ' + q.slice(k + 3).trim();
+  /* لو الفراغ في آخر الجملة، مفيش مسافة قبل علامة الترقيم */
+  if (/^[.!?]/.test(after.trim())) after = after.trim();
   return {
     kind: 'fill', sec: 'grammar',
-    before: q.slice(0, k).trim() + ' ',
-    after: ' ' + q.slice(k + 3).trim(),
+    before: before,
+    after: after,
     opts: base.opts.slice(), a: base.a,
     why: base.why,
   };
@@ -7893,7 +7924,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.52';
+const APP_VER = '5.54';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
