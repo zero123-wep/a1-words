@@ -9648,11 +9648,13 @@ function talkSend() {
   /* الدالة بترفض أي طلب فوق ٨ رسائل: بنقص الهيستوري بدل ما الطلب يترفض (system + ٦ = ٧) */
   const hist = TALK.msgs.slice(-6).map((m) => ({ role: m.role, content: m.content }));
   const talkCtx = (typeof coachContext === 'function') ? (' ' + coachContext()) : '';
-  const talkRules = ' Stay inside this topic only: every line you say must be about it. If he moves to another subject, answer in one very short line and ask a simple question back about ' + TALK.t.ar + '. Never change the topic yourself.'
+  const talkRules = ' Stay inside this topic only: every line you say must be about it. If he moves to another subject, answer in one very short line and ask a simple question back about the same topic. Never change the topic yourself.'
     + ' You may mention, in one short English sentence, what he finished today (from LEARNER CONTEXT) before your question.'
     + ' Never talk about the Arabic language or about learning Arabic: this is an English lesson.';
   /* الدالة بترفض أي رسالة فوق ١٢٠٠ حرف — نفصل السياق في رسالة تانية */
-  const sysA = (AI_TALK_SYS + ' Topic: ' + TALK.t.ar + ' (' + TALK.t.words + ').' + talkRules).slice(0, 1150);
+  /* موضوع الدرس بالإنجليزي: العربي في البرومبت كان بيخلي الموديل يفتكر إنه بيدرّس عربي */
+  const topicEn = String((TALK.t && (TALK.t.words || TALK.t.en)) || 'everyday English');
+  const sysA = (AI_TALK_SYS + ' Topic: ' + topicEn + '.' + talkRules).slice(0, 1150);
   const sysB = String(talkCtx || '').trim().slice(0, 1150);
   const msgs = [{ role: 'system', content: sysA }];
   if (sysB) msgs.push({ role: 'system', content: sysB });
@@ -9725,6 +9727,8 @@ function talkEnClean(s) {
   if (li > 0) t = t.slice(li);
   t = t.replace(/[\u0600-\u06FF]+(?:[\s،؛:!؟]+[\u0600-\u06FF]+)*/g, ' ').replace(/\s+/g, ' ').trim();
   t = t.replace(/^[\s،؛:!؟.\-–—]+/, '').trim();
+  if (!t) return '';
+  if ((t.match(/\(/g) || []).length !== (t.match(/\)/g) || []).length) t = t.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) return '';
   /* ممنوع أي كلام عن العربي أو عن تعلّم اللغات في سطر الإنجليزي */
   const segs = talkSentences(t).filter((x) => !/arab/i.test(x) && !/languag/i.test(x));
@@ -11398,7 +11402,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.172';
+const APP_VER = '5.173';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
