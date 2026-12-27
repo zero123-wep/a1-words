@@ -10605,9 +10605,10 @@ function coachMsgs(userText) {
   return [{ role: 'system', content: coachSys().slice(0, 1150) }, { role: 'system', content: coachCtxMsg() }, { role: 'user', content: String(userText || '').slice(0, 900) }];
 }
 
-const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 beginner. Speak ONLY very simple A1 English: sentences of 8 words or fewer, at most two short sentences, then one easy question. Use everyday words he already met in his lessons. Never correct him now.'
+const AI_TALK_SYS = 'You are a friendly ENGLISH conversation partner for an Egyptian A1 beginner. You teach English only: never mention the Arabic language, never talk about learning Arabic, and never comment on languages at all.'
+  + ' Speak only very simple A1 English: sentences of 8 words or fewer, at most two short sentences, then one easy question. Use everyday words he already met in his lessons. Never correct him now.'
   + '\nReply in EXACTLY two lines and nothing else. Both lines are REQUIRED, never skip the second:'
-  + '\nEN: <your short English line and question, 12 words max>'
+  + '\nEN: <your English line and question, 12 words max, English letters only>'
   + '\nAR: <a full translation of your EN line into short Egyptian colloquial Arabic>';
 
 const AI_V3 = 'watch|play|study|like|live|work|want|need|eat|drink|read|write|speak|come|make|take|get|know|think|see|look|help|open|close|start|finish|love|hate|walk|run|swim|sleep|wear|buy|say|tell|give|use|try|carry|wash|fix|miss|pass|teach|cook|clean|drive|ride|sit|stand|feel|call|ask|answer|listen|travel|visit|learn|remember|forget|understand|change|choose|pay|send|bring|sing|dance|draw|paint|count|smile|fly|meet|leave|arrive|stop|turn|show|push|pull';
@@ -10937,7 +10938,8 @@ function talkSend() {
   const hist = TALK.msgs.slice(-6).map((m) => ({ role: m.role, content: m.content }));
   const talkCtx = (typeof coachContext === 'function') ? (' ' + coachContext()) : '';
   const talkRules = ' Stay inside this topic only: every line you say must be about it. If he moves to another subject, answer in one very short line and ask a simple question back about ' + TALK.t.ar + '. Never change the topic yourself.'
-    + ' You may mention, in one short English sentence, what he finished today (from LEARNER CONTEXT) before your question.';
+    + ' You may mention, in one short English sentence, what he finished today (from LEARNER CONTEXT) before your question.'
+    + ' Never talk about the Arabic language or about learning Arabic: this is an English lesson.';
   /* الدالة بترفض أي رسالة فوق ١٢٠٠ حرف — نفصل السياق في رسالة تانية */
   const sysA = (AI_TALK_SYS + ' Topic: ' + TALK.t.ar + ' (' + TALK.t.words + ').' + talkRules).slice(0, 1150);
   const sysB = String(talkCtx || '').trim().slice(0, 1150);
@@ -12650,7 +12652,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.167';
+const APP_VER = '5.168';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
