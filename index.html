@@ -629,6 +629,35 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .talkbar .btn{padding:14px 18px}
 
 .todaycard{animation:rise .26s ease-out}
+
+/* حالة الدرس على الكارت: مكتمل / نصه / جديد */
+.lcard.is-done{background:linear-gradient(180deg,rgba(45,225,168,.10),rgba(45,225,168,.02));border-color:rgba(45,225,168,.45)}
+.lcard.is-done .lico{background:rgba(45,225,168,.22);color:#0d7a58}
+.lcard.is-part{border-color:rgba(139,124,255,.45)}
+.lcard.is-part .lico{background:rgba(139,124,255,.18);color:var(--violet);font-size:11px;font-weight:800}
+.lprog{display:block;height:5px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:6px}
+.lprog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint))}
+
+/* كارت الدرس: جديد / بدأته / خلصته */
+.lgrid{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.lcard2{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:15px 14px;border-radius:20px;
+  background:var(--surface);border:1px solid var(--line);font-family:inherit;color:var(--ink);text-align:right;
+  transition:transform .12s ease, box-shadow .16s ease, border-color .16s ease, background .2s ease;animation:rise .22s ease-out}
+.lcard2:active{transform:scale(.978);box-shadow:0 4px 14px rgba(60,60,160,.10)}
+.lcard2.done{background:linear-gradient(135deg,rgba(45,225,168,.13),rgba(45,225,168,.03));border-color:rgba(45,225,168,.5)}
+.lcard2.part{border-color:rgba(139,124,255,.45)}
+.lring{position:relative;width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center}
+.lring svg{position:absolute;inset:0}
+.lnum{position:relative;font-size:11.5px;font-weight:800;color:var(--ink2)}
+.lnum2{position:absolute;top:8px;left:10px;font-size:10.5px;font-weight:800;color:var(--muted);opacity:.85}
+.lcard2.done .lnum{color:#0d7a58}
+.lbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lt{font-size:14.5px;font-weight:800;line-height:1.35}
+.lw{font-style:normal;font-size:12px;color:var(--ink2);opacity:.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmeta{display:flex;align-items:center;gap:8px;margin-top:2px}
+.lbar{flex:1;height:4px;border-radius:999px;background:var(--track);overflow:hidden}
+.lbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint));transition:width .5s ease}
+.lchev2{color:var(--muted);flex:0 0 auto;transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -1780,6 +1809,8 @@ function screenSettings() {
     <p class="h1">الإعدادات</p>
     <p class="sub">شكل التطبيق والصوت وبياناتك</p>
 
+    ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
+
     <div class="card" style="margin-top:14px;padding:16px">
       <div class="between"><b style="font-size:13.5px">الوضع</b><span class="kbd">${curLabel}</span></div>
       <div class="modes" style="margin-top:12px">
@@ -2741,7 +2772,7 @@ function skillLessonList(k) {
   if (k === 'grammar') {
     return GRAMMAR_LESSONS.map((l) => {
       const st = gStat(l.id);
-      return { id: l.id, title: l.title, tag: l.tag, sub: st.n ? `${fmt(st.n)} تمرين · أحسن ${fmt(st.best)}٪` : 'لسه مااتمرنتش', done: st.done > 0 };
+      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'قاعدة', done: st.done > 0, prog: lfProg('grammar', l.id) };
     });
   }
   const out = [];
@@ -2751,13 +2782,15 @@ function skillLessonList(k) {
     if (k === 'word') {
       const ws = unitWords(u);
       if (ws.length < 4) return;
-      out.push({ id: u.n, title: u.title, tag: `${fmt(ws.length)} كلمة · ${u.topics.slice(0, 2).join(' · ')}`, sub: `وحدة ${fmt(u.n)}`, done: unitStudied(u) > 0 });
+      out.push({ id: u.n, title: u.title, tag: `${fmt(ws.length)} كلمة`, what: ws.slice(0, 3).map((w) => w.en).join(' · '), sub: `وحدة ${fmt(u.n)}`, done: unitStudied(u) > 0, prog: lfProg('word', u.n) });
       return;
     }
     const sec = c[k];
     if (!sec || !sec.items || !sec.items.length) return;
     const title = sec.title ? `${sec.title} · ${u.title}` : u.title;
-    out.push({ id: u.n, title, tag: `${fmt(sec.items.length)} تمارين`, sub: `وحدة ${fmt(u.n)}`, done: !!uState(u.id)[k] });
+    const first = (sec.items || [])[0] || {};
+    const what = sec.title || first.say || first.q || first.model || first.words || '';
+    out.push({ id: u.n, title, tag: `${fmt(sec.items.length)} تمارين`, what: String(what).slice(0, 46), sub: `وحدة ${fmt(u.n)}`, done: !!uState(u.id)[k], prog: lfProg(k, u.n) });
   });
   return out;
 }
@@ -2812,7 +2845,6 @@ function screenSkillLessons(k) {
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
       <div class="row" style="gap:10px;align-items:center">
-        <span class="skico" style="width:42px;height:42px;border-radius:14px">${ico(m.ic, 20)}</span>
         <div><p class="h1" style="font-size:20px">${m.name}</p><div class="kbd">مستوى ${fmt(lv)} من ٥ · ${fmt(list.length)} درس</div></div>
       </div>
       <button class="spk" aria-label="رجوع" data-go="skills">${ico('chev', 18)}</button>
@@ -2829,11 +2861,29 @@ function screenSkillLessons(k) {
         ${ico('chev', 14, 'transform:rotate(180deg)')}
       </button>`).join('')}</div>
     </div>` : ''}
-    <div class="lgrid">${list.map((l, i) => `<button class="lcard" data-sklesson="${k}:${l.id}">
-      <span class="lico">${l.done ? ico('check', 18) : fmt(i + 1)}</span>
-      <span class="ltx"><b>${bdi(l.title)}</b><i>${bdi(l.tag)}</i></span>
-      <span class="lend"><span class="kbd" style="font-size:10.5px">${l.sub}</span><span class="lchev">${ico('chev', 15)}</span></span>
-    </button>`).join('')}</div>
+    <div class="lgrid">${list.map((l, i) => {
+      const pg = l.prog || 0, done = !!l.done, part = !done && pg > 0;
+      const state = done ? 'done' : part ? 'part' : 'new';
+      const C = 2 * Math.PI * 15;
+      return `<button class="lcard2 ${state}" data-sklesson="${k}:${l.id}">
+      <span class="lring">
+        <svg width="38" height="38" viewBox="0 0 38 38">
+          <circle cx="19" cy="19" r="15" fill="none" stroke="var(--track)" stroke-width="3.5"/>
+          <circle cx="19" cy="19" r="15" fill="none" stroke="${done ? '#2DE1A8' : 'url(#lgr' + i + ')'}" stroke-width="3.5" stroke-linecap="round"
+            stroke-dasharray="${C}" stroke-dashoffset="${C - (C * (done ? 100 : pg)) / 100}" transform="rotate(-90 19 19)"/>
+          <defs><linearGradient id="lgr${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#2DE1A8"/></linearGradient></defs>
+        </svg>
+        <span class="lnum">${done ? ico('check', 15) : part ? fmt(pg) + '٪' : ''}</span>
+      </span>
+      <span class="lnum2">${fmt(i + 1)}</span>
+      <span class="lbody">
+        <b class="lt">${bdi(l.title)}</b>
+        ${l.what ? `<i class="lw" dir="auto">${bdi(l.what)}</i>` : ''}
+        <span class="lmeta"><span class="kbd">${done ? 'خلصته · افتحه للمراجعة' : part ? 'بدأته · كمّله' : (l.sub || '')}</span><span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span></span>
+      </span>
+      <span class="lchev2">${ico('chev', 15)}</span>
+    </button>`;
+    }).join('')}</div>
     ${s.n ? `<p class="kbd" style="text-align:center;margin-top:12px">تمرنت ${fmt(s.n)} مرة · دقة ${fmt(skAcc(k))}٪ · أحسن جولة ${fmt(s.best)}٪</p>` : ''}
   </div>`;
 }
@@ -2919,10 +2969,21 @@ function screenSkillExplain(k, id) {
     <p class="h1" style="font-size:20px">${bdi(info.title)}</p>
     <div class="kbd" style="margin-top:4px">${bdi(info.tag)}</div>
     ${body}
+    ${typeof aiExplainBox === 'function' ? aiExplainBox(k + ':' + id, String(info.title || '') + ' — ' + String(info.tag || ''), writtenOf(k, info)) : ''}
     <button class="btn primary full" style="margin-top:14px;padding:17px" data-testme="${k}:${id}">${ico('bolt', 17)} اختبرني على الدرس ده</button>
   </div>`;
 }
 
+function writtenOf(k, info) {
+  try {
+    if (k === 'grammar' && info.ref && info.ref.explain) return info.ref.explain.join(' ');
+    if (k === 'word' && info.ref && info.ref.ws) return info.ref.ws.slice(0, 4).map((w) => w.en + ' = ' + w.ar).join(' · ');
+    const sec = info.ref && info.ref.sec;
+    if (sec && sec.text) return String(sec.text).slice(0, 300);
+    if (sec && sec.title) return sec.title;
+  } catch (e) {}
+  return '';
+}
 function explainBody(k, info) {
   if (k === 'grammar') {
     const L = info.ref;
@@ -3398,6 +3459,7 @@ function screenGuideLesson(k, id, info) {
     <div class="gpage">
       ${body}
     </div>
+    ${typeof aiExplainBox === 'function' ? aiExplainBox(k + ':' + id, String(info.title || '') + ' — ' + String(info.tag || ''), typeof writtenOf === 'function' ? writtenOf(k, info) : '') : ''}
     <div class="gnav">
       ${last ? '' : `<button class="btn primary full${pg.t === 'part' && pg.p.check ? ' dim' : ''}" id="gNext" style="padding:16px" data-gstep="next" ${pg.t === 'part' && pg.p.check ? 'disabled' : ''}>${pg.t === 'goal' ? 'يلا نبدأ' : 'كمّل'}</button>`}
       ${last ? '' : `<p class="kbd" style="text-align:center;margin-top:8px">الخطوة ${fmt(i + 1)} من ${fmt(pages.length)}</p>`}
@@ -5983,12 +6045,12 @@ function screenStory() {
     <div class="card" style="padding:8px;margin-top:12px">
       ${STORY.map((e) => {
         const open = storyIsOpen(e.n), done = storyDone(e.n), sc = storyScore(e.n);
-        return `<button class="wrow" data-story="${open ? e.n : ''}" ${open ? '' : 'disabled'} style="width:100%;text-align:right;opacity:${open ? 1 : .55}">
+        return `<button class="wrow ${done ? 'is-done' : ''}" data-story="${open ? e.n : ''}" ${open ? '' : 'disabled'} style="width:100%;text-align:right;opacity:${open ? 1 : .55}">
           <div class="l" style="min-width:0">
             <div class="en" style="font-size:14px">الحلقة ${fmt(e.n)} · ${e.title}</div>
             <div class="ar">${open ? (done ? `خلصتها · ${fmt(sc)}٪` : 'مفتوحة') : `تفتح بعد الوحدة ${fmt(storyNeed(e.n))}`}</div>
           </div>
-          <span style="font-size:12px;font-weight:800;color:${done ? 'var(--mint)' : 'var(--muted)'}">${done ? '✓' : open ? ico('chev', 14) : ico('lock', 14)}</span>
+          <span class="lico" style="width:34px;height:34px;${done ? 'background:rgba(45,225,168,.22);color:#0d7a58' : ''}">${done ? ico('check', 16) : open ? ico('chev', 14) : ico('lock', 14)}</span>
         </button>`;
       }).join('')}
     </div>
@@ -7674,6 +7736,26 @@ function lfSceneFor(n) {
   const open = SCENES.filter((s) => s.unlock <= n);
   return open.length ? open[open.length - 1] : SCENES[0];
 }
+/* تقدّم الدرس: بنحفظ آخر خطوة وصلها، عشان الكارت يبان نصه مكتمل */
+function lfKey(k, id) { return String(k) + ':' + String(id); }
+function lfProgSave() {
+  if (!LF) return;
+  try {
+    if (!S.lp) S.lp = {};
+    const total = Math.max(1, LF.steps.length - 1);
+    const cur = Math.min(LF.i, total);
+    const prev = S.lp[lfKey(LF.k, LF.id)] || { best: 0 };
+    S.lp[lfKey(LF.k, LF.id)] = { best: Math.max(prev.best || 0, cur), total: total, at: Date.now() };
+    save();
+  } catch (e) {}
+}
+function lfProg(k, id) {
+  try {
+    const p = (S.lp || {})[lfKey(k, id)];
+    if (!p || !p.total) return 0;
+    return Math.max(0, Math.min(100, Math.round((p.best / p.total) * 100)));
+  } catch (e) { return 0; }
+}
 function lfStart(k, id) {
   const r = lfBuild(k, id);
   if (!r) { toast('الدرس ده مش جاهز لسه'); return; }
@@ -7682,6 +7764,7 @@ function lfStart(k, id) {
 function lfSaveDone() {
   const u = LF.u;
   if (u) { const st = uState(u.id); st[LF.k] = true; }
+  if (LF.k === 'grammar' && typeof gStat === 'function') { const g = gStat(LF.id); if (!g.done) g.done = 1; }
   const total = LF.steps.filter((s) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(s.t) > -1).length;
   const pct = total ? Math.round((LF.ok / total) * 100) : 0;
   if (!S.sk) S.sk = {};
@@ -7849,7 +7932,7 @@ function screenLFlow(k, id) {
     ${({ listen: ['listenlab', 'تدريب استماع زيادة'], write: ['writelab', 'تدريب كتابة زيادة'], pron: ['pronlab', 'معمل النطق — سجّل وقارن'], speak: ['rplist', 'مواقف زيادة'], read: ['speed', 'اختبار سرعة القراءة'] }[LF.k] || null) ? `<button class="btn ghost full" style="margin-top:8px;padding:12px" data-go="${({ listen: 'listenlab', write: 'writelab', pron: 'pronlab', speak: 'rplist', read: 'speed' })[LF.k]}">تدريب زيادة على المهارة دي</button>` : ''}
   </div>`;
 }
-function lfNext() { if (!LF) return; LF.i++; LF.picked = null; LF.res = null; LF.typed = ''; LF.ai = null; render(); }
+function lfNext() { if (!LF) return; LF.i++; lfProgSave(); LF.picked = null; LF.res = null; LF.typed = ''; LF.ai = null; render(); }
 function lfCheck() {
   const t0 = (typeof aiNow === 'function') ? aiNow() : Date.now();
   const st = LF.steps[LF.i];
@@ -7866,6 +7949,7 @@ function lfCheck() {
     ok = toks.length >= 3 && (st.keys || []).every((k) => n.indexOf(lfNorm(k)) > -1);
   }
   LF.res = ok; if (ok) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
+  lfProgSave();
   if ((st.t === 'write' || st.t === 'gen') && typeof aiCoachRun === 'function') aiCoachRun(txt, st.model || st.ar || '', t0);
   render(); if (typeof lfScrollNext === 'function') lfScrollNext();
 }
@@ -7949,7 +8033,7 @@ function aiRulesFix(text) {
   if (!/[.!?]$/.test(s)) { s += '.'; push('punct'); }
   const gram = items.filter((t) => AI_GRAMMAR_TAGS.indexOf(t) > -1);
   const first = gram[0] || items[0];
-  return { ok: gram.length === 0, fixed: s, why: AI_WHY[first] || 'الجملة تمام.', items: items, src: 'rules' };
+  return { ok: gram.length === 0, fixed: s, why: gram.length ? (AI_WHY[first] || 'الجملة تمام.') : 'جملتك سليمة — كمّل كده.', items: items, src: 'rules' };
 }
 
 /* حماية عربي: لو الموديل خرج عن العامية المصرية أو دخل حاجة غريبة، نرجع للقواعد */
@@ -7963,6 +8047,16 @@ function aiArOk(t, maxLatin) {
   if (msa.some((b) => s.indexOf(b) > -1)) return false;
   const latin = (s.match(/[A-Za-z]+/g) || []).length;
   if (latin > (maxLatin || 4)) return false;
+  return true;
+}
+/* الموديل مش بيحكم ولا بيضيف قاعدة: بس يعيد صياغة القاعدة اللي المحرك طلعها */
+function aiRephraseOk(t, rule) {
+  if (!aiArOk(t, 4)) return false;
+  const low = String(t).toLowerCase();
+  if (rule !== '3s' && /(نضيف|بنضيف|نحط|بنحط|بياخد|بتاخد|تضيف|زود|زيادة)\s*[«"]?\s*s\b/.test(t)) return false;
+  if (rule !== 'dont' && /doesn'?t/.test(low)) return false;
+  if (rule !== 'has' && rule !== '3s' && /\bhas\b/.test(low)) return false;
+  if (rule !== 'be' && /\b(am|is|are)\b/.test(low) && rule !== 'q') return false;
   return true;
 }
 function aiParseJson(raw) {
@@ -8041,18 +8135,17 @@ function aiOnline() { try { return navigator.onLine !== false; } catch (e) { ret
 async function aiCorrect(text, ctx) {
   const rules = aiRulesFix(text);
   if (rules.empty) return rules;
+  const gram = (rules.items || []).filter((t) => AI_GRAMMAR_TAGS.indexOf(t) > -1);
+  if (!gram.length) return rules;
   if (!aiOnline()) return Object.assign({}, rules, { note: 'offline' });
-  const target = (ctx && ctx.target) || 'A1 sentence';
-  const msg = 'Target structure: ' + target + '\nStudent sentence: ' + String(text).slice(0, 400) +
-    '\nReply ONLY with JSON: {"ok":true|false,"fixed":"corrected English sentence","why":"شرح قصير بالعامية المصرية"}';
+  const rule = gram[0];
+  const msg = 'Rule (fixed, do not change it): ' + rules.why +
+    '\nCorrected sentence: ' + rules.fixed +
+    '\nWrite ONE short Egyptian Arabic line that rephrases exactly this rule for a beginner. Do not add any other rule, do not mention any letter or verb form that is not in the rule.';
   try {
-    const raw = await aiQueue(() => aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }]), (ctx && ctx.prio) || 1);
-    const j = aiParseJson(raw);
-    if (j && typeof j.fixed === 'string' && j.fixed.trim() && aiArOk(j.why)) {
-      const fixed = String(j.fixed).trim().slice(0, 200);
-      const same = aiNorm(fixed) === aiNorm(text);
-      return { ok: same, fixed: fixed, why: String(j.why).trim(), items: rules.items, src: 'ai' };
-    }
+    const raw = await aiQueue(() => aiCall([{ role: 'system', content: AI_SYS + ' You only rephrase the rule you are given. Never add another rule.' }, { role: 'user', content: msg }], { timeout: 12000 }), (ctx && ctx.prio) || 1);
+    const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 220);
+    if (aiRephraseOk(clean, rule)) return { ok: rules.ok, fixed: rules.fixed, why: clean, items: rules.items, src: 'ai', rule: rule };
   } catch (e) {}
   return Object.assign({}, rules, { note: 'fail' });
 }
@@ -8622,6 +8715,235 @@ function screenGenStory() {
     <button class="btn ghost full" style="margin-top:10px;padding:12px" data-gsnew="1">قصة تانية</button>
   </div>`;
 }
+/* ================= مدرّب الإعدادات: بيحوّل كلامه لتغييرات حقيقية ================= */
+/* ٣ مستويات، والشاشة بتقول دايماً هو في أنهي واحد:
+   ١) إعدادات بتتطبق فورًا وبتتحفظ (شغالة أوفلاين بمُحلّل قواعد).
+   ٢) حاجات بيعملها المدرّب في اللحظة (قصة جديدة / موضوع محادثة / شرح قاعدة).
+   ٣) حاجات محتاجة المنصة نفسها تتغير — بتتسجل في «مطلوبات» ومش بنقول «تم». */
+
+const SC_SECTIONS = { story: 'القصص', dict: 'الإملاء', talk: 'المحادثة', ask: 'اسأل أي حاجة' };
+const SC_SKILLS = { word: 'المفردات', grammar: 'القواعد', listen: 'الاستماع', read: 'القراءة', write: 'الكتابة', pron: 'النطق', speak: 'التحدث' };
+const SC_CAPS = {
+  has: ['دروس في ٧ مهارات (٢٧٠ درس)', 'تصحيح إنتاجك بالقواعد + شرح من المدرّب', 'محادثة حرّة مع المدرّب', 'قصص قراءة مولّدة على مستواك', 'مراجعة متباعدة مرتبة بأخطائك', 'دفتر أخطاء', 'تقدم ومستويات', 'شغل أوفلاين كامل'],
+  missing: ['مزامنة بين الأجهزة (مرفوض من صاحب المنصة)', 'حساب مستخدم', 'امتحانات شهادة معتمدة', 'صور داخل الدروس']
+};
+function scState() { if (!S.sc) S.sc = { wants: [] }; if (!S.sc.wants) S.sc.wants = []; return S.sc; }
+function scSettings() {
+  return {
+    goal: S.goal, review: (S.revN || 20), session: plan().min, focus: S.focus || null, topic: S.talkTopic || null,
+    off: Object.keys(S.off || {}).filter((k) => S.off[k])
+  };
+}
+function scLine(t) { return { t: String(t || ''), at: Date.now() }; }
+let SC = { msgs: [], busy: false };
+
+/* ---- المستوى الأول: مُحلّل قواعد أوفلاين ---- */
+function scNorm(t) { return String(t || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/\s+/g, ' ').trim(); }
+function scParse(text) {
+  const t = scNorm(text);
+  if (!t) return null;
+  const has = (re) => re.test(t);
+  const num = (t.match(/[0-9٠-٩]+/) || [''])[0];
+  const toN = (x) => x ? Number(String(x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) : null;
+  if (has(/انت شغال|بتعمل ايه|بتعمل إيه|المنصة دي فيها ايه|المنصة فيها ايه|امكانيات|إمكانيات/)) return { action: 'capability' };
+  if (has(/قصة/) && has(/جديد|جديدة|تانية|اعمل|اعملي|ولد/)) return { action: 'story_new' };
+  if (has(/موضوع/) && has(/غير|بدل|جديد/)) {
+    let m = t.replace(/^.*?موضوع\s*/, '').replace(/^(المحادثة|محادثة|يكون|عن|الي|إلى)\s*/g, '').trim();
+    return { action: 'talk_topic', value: (m || 'موضوع جديد').slice(0, 40) };
+  }
+  if (has(/ركز|اهتم|أركز|خصص/) ) {
+    for (const k in SC_SKILLS) if (t.indexOf(SC_SKILLS[k]) > -1) return { action: 'focus_skill', value: k };
+    if (has(/بلاش تركيز|شيل التركيز|الكل/)) return { action: 'focus_skill', value: null };
+  }
+  for (const k in SC_SECTIONS) {
+    if (t.indexOf(SC_SECTIONS[k]) > -1 || (k === 'talk' && has(/محادث/)) || (k === 'story' && has(/قصص|قصة/)) || (k === 'dict' && has(/املاء|إملاء/))) {
+      if (has(/قفل|اقفل|أقفل|شيل|اخفي|أخفي|بلاش/)) return { action: 'section_off', value: k };
+      if (has(/شغل|شغّل|فتح|أفتح|ظهر|أظهر/)) return { action: 'section_on', value: k };
+    }
+  }
+  if (has(/مراجع/)) {
+    const n = toN(num);
+    if (n) return { action: 'review_set', value: n };
+    if (has(/قلل|أقل|خفف/)) return { action: 'review_set', value: Math.max(5, (S.revN || 20) - 5) };
+    if (has(/زود|أكتر|اكتر|ارفع/)) return { action: 'review_set', value: Math.min(30, (S.revN || 20) + 5) };
+  }
+  if (has(/دقيق|وقت|جلسة/)) {
+    const n = toN(num);
+    if (n !== null && [0, 10, 20, 30].indexOf(n) > -1) return { action: 'session_min', value: n };
+    if (has(/قلل|أقل|خفف/)) return { action: 'session_min', value: Math.max(0, plan().min === 30 ? 20 : plan().min === 20 ? 10 : 0) };
+    if (has(/زود|أكتر|اكتر|ارفع/)) return { action: 'session_min', value: Math.min(30, plan().min === 0 ? 10 : plan().min + 10) };
+  }
+  if (has(/كلم|كلمات|مفردات|هدف/)) {
+    const n = toN(num);
+    if (n) return { action: 'goal_set', value: Math.max(5, Math.min(60, n)) };
+    if (has(/قلل|أقل|خفف/)) return { action: 'goal_set', value: Math.max(5, S.goal - 5) };
+    if (has(/زود|أكتر|اكتر|ارفع/)) return { action: 'goal_set', value: Math.min(60, S.goal + 5) };
+  }
+  return null;
+}
+
+/* ---- تنفيذ: بيرجع نص تأكيد فيه الأرقام الحقيقية ---- */
+function scApply(it) {
+  const before = scSettings();
+  if (!it || !it.action) return null;
+  switch (it.action) {
+    case 'goal_set': {
+      const v = Math.max(5, Math.min(60, +it.value || S.goal));
+      S.goal = v; save();
+      return { tier: 1, say: 'تمام — الهدف اليومي بقى ' + fmt(v) + ' كلمة جديدة (كان ' + fmt(before.goal) + '). هتلاقيه في الإعدادات والرئيسية.' };
+    }
+    case 'review_set': {
+      const v = Math.max(5, Math.min(30, +it.value || 20));
+      S.revN = v; save();
+      return { tier: 1, say: 'تمام — المراجعة اليومية بقت ' + fmt(v) + ' كلمة (كانت ' + fmt(before.review) + ').' };
+    }
+    case 'session_min': {
+      const v = [0, 10, 20, 30].indexOf(+it.value) > -1 ? +it.value : plan().min;
+      plan().min = v; save();
+      return { tier: 1, say: 'تمام — طول الجلسة بقى ' + (v === 0 ? 'الجلسة كاملة' : fmt(v) + ' دقيقة') + ' (كان ' + (before.session === 0 ? 'كاملة' : fmt(before.session) + ' دقيقة') + ').' };
+    }
+    case 'focus_skill': {
+      S.focus = it.value || null; save();
+      return { tier: 1, say: it.value ? ('تمام — ركّزت على ' + SC_SKILLS[it.value] + '. الرئيسية هتقترح منه الأول.') : 'تمام — شلت التركيز، الرئيسية هتختار لوحدها تاني.' };
+    }
+    case 'talk_topic': {
+      S.talkTopic = String(it.value || '').slice(0, 40); save();
+      return { tier: 1, say: 'تمام — موضوع المحادثة بقى «' + S.talkTopic + '». هتلاقيه أول موضوع في المحادثة.' };
+    }
+    case 'section_off':
+    case 'section_on': {
+      if (!S.off) S.off = {};
+      S.off[it.value] = it.action === 'section_off';
+      save();
+      return { tier: 1, say: 'تمام — ' + SC_SECTIONS[it.value] + (it.action === 'section_off' ? ' اتقفلت.' : ' اتفتحت.') };
+    }
+    case 'story_new': {
+      gsStart(true);
+      return { tier: 2, say: 'بكتبلك قصة جديدة على مستواك دلوقتي — هتلاقيها في صفحة القراءة.' };
+    }
+    case 'capability': {
+      return { tier: 2, say: 'شغال على المنصة دي: ' + SC_CAPS.has.join(' · ') + '. ولسه ناقص: ' + SC_CAPS.missing.join(' · ') + '.' };
+    }
+    case 'unsupported': {
+      const w = scState();
+      const txt = String(it.value || '').slice(0, 120);
+      if (txt && w.wants.indexOf(txt) < 0) w.wants.push(txt);
+      save();
+      return { tier: 3, say: 'ده محتاج تغيير في المنصة نفسها، وأنا مش بقدر أعدّل كود التطبيق من جوه. سجلته في «مطلوبات» جوه الإعدادات، ومش هقولك تم وأنا معمولتهاش.' };
+    }
+    default: return null;
+  }
+}
+
+/* ---- المستوى الثاني: الموديل بيحوّل جملته لإعداد من قائمة مسموحة ---- */
+function scActionsDoc() {
+  return 'goal_set (5..60 step 5) | review_set (5..30) | session_min (0,10,20,30) | focus_skill (word,grammar,listen,read,write,pron,speak,null) | talk_topic (short text) | section_off/section_on (story,dict,talk,ask) | story_new | capability | unsupported';
+}
+function scSend(text) {
+  const t = String(text || '').trim();
+  if (!t) return;
+  SC.msgs.push({ who: 'me', t: t });
+  const local = scParse(t);
+  if (local) {
+    const r = scApply(local);
+    if (r) { SC.msgs.push({ who: 'coach', t: r.say, tier: r.tier }); render(); return; }
+  }
+  if (!aiOnline()) {
+    const w = scState(); w.wants.push(t.slice(0, 120)); save();
+    SC.msgs.push({ who: 'coach', t: 'مفيش نت دلوقتي، فمش هخمن. سجلت طلبك في «مطلوبات» وهتلاقيه في الإعدادات.', tier: 3 });
+    render(); return;
+  }
+  SC.busy = true; render();
+  const msg = 'User request in Egyptian Arabic about his study app: "' + t.slice(0, 200) + '"\nPick ONE action from this list: ' + scActionsDoc() +
+    '\nIf it is not in the list, use unsupported with value = the request text.\nReply ONLY JSON: {"action":"...","value":...,"say":"سطر قصير بالعامية يقول عملت ايه بالأرقام"}';
+  aiQueue(() => aiCall([{ role: 'system', content: AI_SYS + ' You map a request to one action from a fixed list. Never invent actions.' }, { role: 'user', content: msg }], { timeout: 12000 }), 1)
+    .then((raw) => {
+      const j = aiParseJson(raw) || {};
+      const allowed = ['goal_set', 'review_set', 'session_min', 'focus_skill', 'talk_topic', 'section_off', 'section_on', 'story_new', 'capability', 'unsupported'];
+      const act = allowed.indexOf(String(j.action)) > -1 ? String(j.action) : 'unsupported';
+      const r = scApply({ action: act, value: j.value });
+      SC.busy = false;
+      if (r) SC.msgs.push({ who: 'coach', t: r.say, tier: r.tier });
+      else SC.msgs.push({ who: 'coach', t: 'مش فاهم الطلب ده كإعداد. اكتبه بشكل تاني أو قوله لصاحب المنصة.', tier: 3 });
+      render();
+    })
+    .catch(() => {
+      SC.busy = false;
+      SC.msgs.push({ who: 'coach', t: 'المدرّب مش متاح دلوقتي. الإعدادات اليدوية تحت شغالة عادي.', tier: 1 });
+      render();
+    });
+}
+
+function scCoachCard() {
+  const st = scSettings();
+  const w = scState();
+  const tierName = { 1: 'إعداد اتطبق', 2: 'عملته دلوقتي', 3: 'محتاج تعديل في المنصة' };
+  return `<div class="card" style="padding:16px;margin-top:14px;border-color:rgba(139,124,255,.35);background:linear-gradient(160deg,rgba(139,124,255,.10),rgba(45,225,168,.05))">
+    <div class="between"><b style="font-size:13.5px">كلّم المدرّب</b><span class="kbd">بيغيّر الإعدادات فعليًا</span></div>
+    <p class="sub" style="margin-top:6px">قول زي ما تحب: «قلّل الكلمات اليومية» · «خلّي المراجعة ١٠» · «ركّز على القواعد» · «غيّر موضوع المحادثة للمدرسة» · «إنت شغال على إيه في المنصة دي؟»</p>
+    <div style="margin-top:10px">
+      ${SC.msgs.slice(-6).map((m) => `<div class="talkbub ${m.who === 'me' ? 'me' : 'them'}" style="max-width:100%;margin-bottom:6px">
+        ${m.tier ? `<span class="kbd" style="font-size:10.5px">${tierName[m.tier]}</span>` : ''}
+        <p style="margin:0;font-size:13px;line-height:1.7">${bdi(m.t)}</p></div>`).join('')}
+      ${SC.busy ? `<p class="kbd">بفكر…</p>` : ''}
+    </div>
+    <div class="talkbar" style="margin-top:10px">
+      <input id="scIn" class="dictin" dir="auto" placeholder="اكتب طلبك…">
+      <button class="btn primary" data-scsend="1" style="padding:14px 18px">${ico('chev', 16)}</button>
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn ghost" style="padding:9px 12px;font-size:12px" data-scquick="قلّل الكلمات اليومية">قلّل الكلمات</button>
+      <button class="btn ghost" style="padding:9px 12px;font-size:12px" data-scquick="زود الكلمات اليومية">زود الكلمات</button>
+      <button class="btn ghost" style="padding:9px 12px;font-size:12px" data-scquick="إنت شغال على إيه في المنصة دي؟">إنت شغال على إيه؟</button>
+    </div>
+    <div class="kbd" style="margin-top:12px;line-height:1.9">القيم الحالية: هدف ${fmt(st.goal)} كلمة · مراجعة ${fmt(st.review)} · جلسة ${st.session === 0 ? 'كاملة' : fmt(st.session) + ' د'} · تركيز ${st.focus ? SC_SKILLS[st.focus] : 'تلقائي'} · موضوع ${st.topic ? '«' + st.topic + '»' : 'تلقائي'}${st.off.length ? ' · مقفول: ' + st.off.map((k) => SC_SECTIONS[k]).join('، ') : ''}</div>
+    ${w.wants.length ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:12.5px">مطلوبات (محتاجة تعديل في المنصة)</b>
+      <ul style="margin:6px 0 0;padding-inline-start:18px">${w.wants.map((x) => `<li class="kbd" style="font-size:11.5px;line-height:1.8">${String(x).replace(/[<>&]/g, '')}</li>`).join('')}</ul></div>` : ''}
+  </div>`;
+}
+/* ================= شرح المدرّب جوه صفحات المهارات ================= */
+/* بيجاوب على سؤاله عن الدرس اللي هو فيه، مربوط بنص الدرس. الكاش على الجهاز، والشرح المكتوب بديل. */
+let AEX = {};
+function aexKey(k) { return 'aex:' + k; }
+function aexCtxKey(key, q) { return 'a1ex:' + key + ':' + String(q).toLowerCase().slice(0, 60); }
+function aiExplainBox(key, lessonLine, written) {
+  const st = AEX[key] || null;
+  return `<div class="card" style="padding:14px;margin-top:12px;border-color:rgba(139,124,255,.35);background:linear-gradient(160deg,rgba(139,124,255,.08),rgba(45,225,168,.04))">
+    <div class="between"><b style="font-size:13px">اسأل المدرّب عن الدرس ده</b><span class="kbd">شرح على مقاسك</span></div>
+    <p class="sub" style="margin-top:5px">مثال: «ليه بنزود s هنا؟» · «إيه الفرق بين ده واللي فات؟»</p>
+    <div class="talkbar" style="margin-top:9px">
+      <input id="aexIn" class="dictin" dir="auto" placeholder="اكتب سؤالك…">
+      <button class="btn primary" data-aexsend="1" style="padding:14px 18px">${ico('chev', 16)}</button>
+    </div>
+    ${st && st.busy ? `<p class="kbd" style="margin-top:8px">بفكر…</p>` : ''}
+    ${st && st.a ? `<div class="fb" style="margin-top:9px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)"><b style="font-size:12px">${st.cached ? 'من الكاش' : 'الجواب'}</b><span class="fbline" style="line-height:1.9">${bdi(st.a)}</span></div>` : ''}
+    ${st && st.fallback && written ? `<p class="kbd" style="margin-top:8px;line-height:1.85">${bdi(written)}</p>` : ''}
+  </div>`;
+}
+function aiExplainAsk(key, lessonLine, written, q) {
+  const t = String(q || '').trim().slice(0, 200);
+  if (!t) return;
+  AEX[key] = { busy: true, a: null, q: t };
+  render();
+  let cached = null;
+  try { cached = localStorage.getItem(aexCtxKey(key, t)); } catch (e) {}
+  if (cached) { AEX[key] = { a: cached, busy: false, cached: true, q: t }; render(); return; }
+  if (!aiOnline()) { AEX[key] = { a: written || 'الشرح المكتوب فوق هو المرجع.', busy: false, fallback: true, q: t }; render(); return; }
+  const msg = 'Lesson: ' + lessonLine + '\nWritten explanation: ' + String(written || '').slice(0, 500) +
+    '\nStudent question: ' + t + '\nAnswer in short Egyptian colloquial Arabic, max 45 words. English only for example words, inside quotes. Do not add a rule that is not in this lesson.';
+  aiQueue(() => aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }], { timeout: 14000 }), 1)
+    .then((raw) => {
+      const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 320);
+      if (aiArOk(clean, 12)) {
+        try { localStorage.setItem(aexCtxKey(key, t), clean); } catch (e) {}
+        AEX[key] = { a: clean, busy: false, q: t };
+      } else {
+        AEX[key] = { a: written || 'مش قادر أشرحها بشكل موثوق دلوقتي — الشرح المكتوب فوق.', busy: false, fallback: true, q: t };
+      }
+      render();
+    })
+    .catch(() => { AEX[key] = { a: written || 'المدرّب مش متاح دلوقتي — الشرح المكتوب فوق.', busy: false, fallback: true, q: t }; render(); });
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -8762,6 +9084,25 @@ function bind() {
     render();
   }));
   app.querySelectorAll('[data-talkstart]').forEach((b) => b.addEventListener('click', () => { const t = talkTopics().filter((x) => x.id === b.dataset.talkstart)[0]; if (t) talkStart(t); }));
+  const axBtn = app.querySelector('[data-aexsend]');
+  if (axBtn) axBtn.addEventListener('click', () => {
+    const el = document.getElementById('aexIn');
+    if (!el) return;
+    const k = route.k, id = route.id, info = lessonInfo(k, id);
+    aiExplainAsk(k + ':' + id, String(info && info.title || '') + ' — ' + String(info && info.tag || ''), writtenOf(k, info), el.value);
+  });
+  const axIn = app.querySelector('#aexIn');
+  if (axIn) axIn.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const k = route.k, id = route.id, info = lessonInfo(k, id);
+    aiExplainAsk(k + ':' + id, String(info && info.title || '') + ' — ' + String(info && info.tag || ''), writtenOf(k, info), axIn.value);
+  });
+  const scBtn = app.querySelector('[data-scsend]');
+  if (scBtn) scBtn.addEventListener('click', () => { const el = document.getElementById('scIn'); if (el) { const v = el.value; el.value = ''; scSend(v); } });
+  const scIn = app.querySelector('#scIn');
+  if (scIn) scIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const v = scIn.value; scIn.value = ''; scSend(v); } });
+  app.querySelectorAll('[data-scquick]').forEach((x) => x.addEventListener('click', () => scSend(x.getAttribute('data-scquick'))));
   const hT = app.querySelector('[data-hometalk]');
   if (hT) hT.addEventListener('click', () => { const el = document.getElementById('homeTalkIn'); homeTalkStart(el ? el.value : ''); });
   const hTIn = app.querySelector('#homeTalkIn');
@@ -9055,7 +9396,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.76';
+const APP_VER = '5.81';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
