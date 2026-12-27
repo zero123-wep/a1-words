@@ -8141,7 +8141,15 @@ function talkReview() {
   aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }], { timeout: 15000 }).then((raw) => {
     const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 600);
     TALK.busy = false;
-    const modelPart = aiArOk(clean, 40) ? clean : '';
+    /* من كلام الموديل بناخد الجمل الإنجليزية اللي تعدي محرّك القواعد بس — مش أي ادّعاء عربي */
+    let modelPart = '';
+    if (aiArOk(clean, 40)) {
+      const eng = (clean.match(/[A-Z][A-Za-z ,.'?!\-]{6,}/g) || []).map((x) => x.trim()).filter((x) => {
+        const r = aiRulesFix(x);
+        return r.ok && r.fixed && r.fixed.trim() === x.replace(/\s+/g, ' ').trim();
+      });
+      modelPart = eng.length ? eng.map((x) => '✓ ' + x).join('\n') : '';
+    }
     TALK.end = [ruleLines.length ? ruleLines.join('\n') : '', modelPart].filter(Boolean).join('\n\n') || ('القواعد: ' + aiRulesFix(mine[mine.length - 1]).fixed);
     render();
   }).catch(() => {
@@ -9047,7 +9055,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.75';
+const APP_VER = '5.76';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
