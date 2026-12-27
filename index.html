@@ -687,10 +687,10 @@ function load() {
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 /* عزل الكلمات الإنجليزية جوّه الجملة العربية — عشان الحروف اللاتينية ما تتقلبش */
-function bdi(t) {
+function bdi(t, plain) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
-  const ar = /[\u0600-\u06FF]/.test(s);
+  const ar = !plain && /[\u0600-\u06FF]/.test(s);
   /* الكلمة الإنجليزية + علامة الترقيم اللي بعدها جوّه نفس العزل، والكلمة بتتحط بين «» لو الجملة عربية */
   return s.replace(/(?<!«)([A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?)(?!»)/g,
     (m) => `<bdi dir="ltr" style="display:inline-block">${ar ? '«' + m + '»' : m}</bdi>`);
@@ -2115,7 +2115,7 @@ function nextStep() {
 function feedbackHtml(it) {
   const r = RUN, ok = r.picked === it.a, right = it.opts ? it.opts[it.a] : it.a;
   return `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'صح ✓' : 'غلط'}</b>
-    ${ok ? '' : `<span class="fbline">${bdi('الصح: ' + right)}</span>`}${it.why ? `<span class="fbline">${bdi(it.why)}</span>` : ''}</div>
+    ${ok ? '' : `<span class="fbline">${bdi('الصح: ' + right, true)}</span>`}${it.why ? `<span class="fbline">${bdi(it.why)}</span>` : ''}</div>
     ${ok ? '' : `<button class="btn primary full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'}</button>`}`;
 }
 function wordBody(it) {
@@ -7711,8 +7711,8 @@ function screenLFlow(k, id) {
           const cls = res === null ? '' : i === it.a ? 'ok' : i === res ? 'bad' : '';
           return `<button class="opt ${cls}" data-lfmcq="${i}" dir="auto" ${res !== null ? 'disabled' : ''}>${o}</button>`;
         }).join('')}</div>
-        ${res !== null ? `<div class="fb ${res === it.a ? 'ok' : 'bad'}"><b>${res === it.a ? 'صح ✓' : 'غلط'}</b>${res === it.a ? '' : `<span class="fbline">${bdi('الصح: ' + it.opts[it.a])}</span>`}</div>
-          ${it.why ? `<p class="kbd" style="margin-top:8px">${it.why}</p>` : ''}
+        ${res !== null ? `<div class="fb ${res === it.a ? 'ok' : 'bad'}"><b>${res === it.a ? 'صح ✓' : 'غلط'}</b>${res === it.a ? '' : `<span class="fbline">${bdi('الصح: ' + it.opts[it.a], true)}</span>`}</div>
+          ${it.why ? `<p class="kbd" style="margin-top:8px">${bdi(it.why)}</p>` : ''}
           <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">${ico('chev', 15)} كمّل</button>` : ''}
       </div>
     </div>`;
@@ -8224,7 +8224,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.59';
+const APP_VER = '5.60';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
