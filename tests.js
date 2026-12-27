@@ -233,3 +233,9 @@ Promise.all(pending).then(() => {
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
   process.exit(fail ? 1 : 0);
 });
+
+check('زر الهيرو بيفتح درس فعلاً (مش attribute مش مفهوم)', () => {
+  assert(!/data-startlesson="\$\{tgt\.k\}:/.test(html), 'زر الهيرو بيبعت k:id لـ startLesson اللي مش بيفهمه');
+  assert(/data-sklesson="\$\{tgt\.k\}:\$\{tgt\.id\}"/.test(html), 'زر الهيرو مش موصّل بمسار الدرس');
+  return 'موصّل بـ data-sklesson';
+});
