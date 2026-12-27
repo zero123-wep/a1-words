@@ -145,8 +145,8 @@ check('طبقة السحابة موجودة ومقفولة، والمفتاح pu
   assert(/enabled:\s*true/.test(html), 'CLOUD مش مفتوح للمرحلة ٣');
   assert(/sb_publishable_/.test(html), 'المفتاح مش publishable');
   assert(!/service_role/.test(html), 'service_role ظهر في الواجهة — ممنوع');
-  assert(/const CloudAuth = \{/.test(html) && /async signIn\(/.test(html), 'مفيش مصادقة');
-  assert(/const CloudSync = \{/.test(html) && /merge\(/.test(html), 'مفيش مزامنة أو دمج');
+  assert(/var CloudAuth = \{/.test(html) && /async signIn\(/.test(html), 'مفيش مصادقة');
+  assert(/var CloudSync = \{/.test(html) && /merge\(/.test(html), 'مفيش مزامنة أو دمج');
   const key = (html.match(/anonKey:\s*'([^']*)'/) || [])[1] || '';
   assert(key === '' || /^sb_publishable_/.test(key), 'المفتاح مش publishable: ' + key.slice(0, 12));
   ['CloudAuth', 'SyncQueue', 'cloudReady'].forEach((n) => assert(html.includes(n), 'ناقص ' + n));
