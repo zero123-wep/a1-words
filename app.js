@@ -2388,7 +2388,7 @@ function grammarRuleCard(g) {
   if (!g || !g.explain || !g.explain.length) return '';
   return `<div class="card" style="padding:14px;margin-bottom:12px">
     <div class="between"><b style="font-size:13.5px" dir="auto">${bdi(g.title || 'القاعدة')}</b><span class="kbd">اقرا القاعدة الأول</span></div>
-    ${g.explain.map((l, i) => `<p class="sub" style="margin-top:${i ? 8 : 10}px;line-height:1.9" dir="auto">${bdi(l)}</p>`).join('')}
+    ${g.explain.map((l, i) => `<p class="sub" style="margin-top:${i ? 8 : 10}px;line-height:1.9" dir="auto">${bdi(l, true)}</p>`).join('')}
     ${g.table ? `<div style="margin-top:10px">${gGuideTable(g.table)}</div>` : ''}
   </div>`;
 }
@@ -2409,7 +2409,7 @@ function screenRun() {
   else if (it.kind === 'speak') body = speakBody(it);
   else body = mcqBody(it);
   if (r.i === 0 && it.sec === 'grammar' && it.kind === 'mcq') {
-    const cc = (r.c || (r.u ? contentOf(r.u) : null));
+    const cc = it.card || (r.c || (r.u ? contentOf(r.u) : null));
     if (cc && cc.grammar) body = grammarRuleCard(cc.grammar) + body;
   }
   return `<div class="screen run${stepAnim ? ' stepin' : ''}">${runTop()}${body}</div>`;
@@ -3982,7 +3982,7 @@ function gGuide(id) { return GUIDE[id] || null; }
 function gGuideTable(t) {
   if (!t) return '';
   return `<table class="gtab"><thead><tr>${t.head.map((h, i) => `<th class="${i === 0 ? '' : 'ltr'}">${h}</th>`).join('')}</tr></thead><tbody>
-    ${t.rows.map((r) => `<tr>${r.map((c, i) => `<td class="${i === 0 ? '' : 'ltr'}">${c}</td>`).join('')}</tr>`).join('')}
+    ${t.rows.map((r) => `<tr>${r.map((c) => `<td class="${/[\u0600-\u06FF]/.test(String(c)) ? '' : 'ltr'}">${c}</td>`).join('')}</tr>`).join('')}
   </tbody></table>`;
 }
 
@@ -11452,7 +11452,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.180';
+const APP_VER = '5.181';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
