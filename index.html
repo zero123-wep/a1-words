@@ -9993,7 +9993,7 @@ function lfBuild(k, id) {
     const L = info.ref;
     steps.push({ t: 'teach', title: L.title, ar: (L.explain || []).join(' ') });
     for (let i = 0; i < 2; i++) { const it = L.gen(); steps.push({ t: 'mcq', item: it }); }
-    steps.push({ t: 'write', open: true, minWords: 4, ar: 'اكتب جملة كاملة تستخدم فيها القاعدة', keys: ['i'], model: 'I am happy today.' });
+    steps.push({ t: 'write', open: true, minWords: 4, ar: 'اكتب جملة كاملة تستخدم فيها القاعدة', keys: ['i'], model: grammarExample(L) });
   } else if (k === 'pron') {
     const pl = info.ref && info.ref.plan;
     const soundItems = (pl && pl.sound) ? pronSoundItems(pl.sound) : null;
@@ -10057,12 +10057,14 @@ function lfSaveDone() {
   if (pl && pl.units && pl.units.length) pl.units.forEach((n) => { const uu = UNITS_N[n]; if (uu) { const st2 = uState(uu.id); st2[LF.k] = true; } });
   if (LF.k === 'grammar' && typeof gStat === 'function') { const g = gStat(LF.id); if (!g.done) g.done = 1; }
   /* الخطوة اللي اتعدّت «من غير احتساب» مالهاش مكان في المقام — مش بتتحسب بصفر */
+  /* كل خطوة بتتحسب مرة واحدة من علامتها هي: النسبة والعدّاد من نفس المصدر */
   const counted = LF.steps.filter((s) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(s.t) > -1 && !s.skipped);
-  const speech = counted.filter((s) => s.t === 'say' || s.t === 'rec');
   const total = counted.length;
-  /* الكلام: لو المتصفح فهم الجملة (٧٠٪+) الخطوة تتحسب كاملة، وأقل من كده بنسبتها */
-  const spkGot = speech.reduce((a, s) => a + ((s.spkBest || 0) >= 0.7 ? 1 : (s.spkBest || 0)), 0);
-  const got = Math.min(total, Math.max(0, LF.ok) + spkGot);
+  const stepCredit = (s) => {
+    if (s.t === 'say' || s.t === 'rec') { const b = s.spkBest || 0; return b >= 0.7 ? 1 : b; }  /* المتصفح فهمه = كامل */
+    return s.ok ? 1 : 0;
+  };
+  const got = counted.reduce((a, s) => a + stepCredit(s), 0);
   const pct = total ? Math.round((got / total) * 100) : 100;
   if (!S.sk) S.sk = {};
   const s = skStat(LF.k); s.n += 0; s.best = Math.max(s.best || 0, pct); s.done = (s.done || 0) + 1;
@@ -10079,6 +10081,9 @@ function lfSaveDone() {
 /* نافذة الملاحظات: الملاحظات بس، وبتظهر لو فيه ملاحظة واحدة أو أكتر.
    إجابة صح من غير ملاحظات = مفيش نافذة خالص، بيكمّل على طول. */
 let LFMODAL = null;
+function closeModal() {
+  try { document.querySelectorAll('body > [data-lfmodal]').forEach((n) => { if (n.parentElement === document.body) n.remove(); }); } catch (e) {}
+}
 function notesModalHtml() {
   if (!LFMODAL) return '';
   const notes = LFMODAL.notes || [];
@@ -10304,6 +10309,24 @@ const LF_VERBS = /^(am|is|are|was|were|be|been|have|has|had|do|does|did|go|goes|
 const LF_STOP = /^(the|a|an|is|am|are|was|were|be|been|and|or|but|to|of|in|on|at|it|its|this|that|these|those|i|my|me|mine|you|your|he|she|his|her|we|us|our|they|them|their|not|no|do|does|did|very|so|with|for|from|as|if|then|there|here|too|also|just|now|today|and|is|are)$/;
 /* سؤال مفتوح: بنقارن الإجابة بالسؤال نفسه، مش بإجابة محفوظة.
    الشروط: كلمات كفاية + فعل + كلمة معنى حقيقية بترد على السؤال. */
+/* مثال خطوة الكتابة في القواعد لازم يكون من نفس الدرس/القاعدة — أو مفيش مثال خالص */
+function grammarExample(L) {
+  try {
+    const lines = (L && L.explain) || [];
+    for (let i = 0; i < lines.length; i++) {
+      const parts = String(lines[i]).split(/[:：—·()]/);
+      for (let j = 0; j < parts.length; j++) {
+        const t = String(parts[j]).trim();
+        if (!/[A-Za-z]/.test(t)) continue;
+        if (/[\u0600-\u06FF]/.test(t)) continue;
+        if (!/[.!?]$/.test(t)) continue;
+        if (t.split(/\s+/).filter(Boolean).length < 3) continue;
+        return t;
+      }
+    }
+  } catch (e) {}
+  return '';
+}
 function lfOpenJudge(txt, st) {
   const min = st.minWords || 4;
   const raw = String(txt || '').trim();
@@ -10362,6 +10385,7 @@ function lfCheck() {
       LF.wjline = (wj && wj.line) ? wj.line : '';
     }
   }
+  st.ok = ok;
   LF.res = ok; if (ok) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
   lfProgSave();
   if ((st.t === 'write' || st.t === 'gen') && typeof aiCoachRun === 'function') aiCoachRun(txt, st.open ? '' : (st.model || st.ar || ''), t0);
@@ -11765,7 +11789,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.153';
+const APP_VER = '5.154';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11999,6 +12023,7 @@ function bind() {
     const q = st.t === 'dial' ? (st.d.q || [])[0] : st.item;
     const i = +b.dataset.lfmcq;
     LF.picked = i;
+    st.ok = (i === q.a);
     if (i === q.a) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
     render(); if (LF && LF.picked !== null) lfScrollNext();
   }));
@@ -12020,9 +12045,13 @@ function bind() {
     });
   }));
   app.querySelectorAll('[data-lfshow]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.showModel = true; render(); } }));
-  const mdOk = app.querySelector('[data-lfmodalok]'); if (mdOk) mdOk.addEventListener('click', () => { LFMODAL = null; render(); });
+  const mdOk = app.querySelector('[data-lfmodalok]'); if (mdOk) mdOk.addEventListener('click', () => { LFMODAL = null; closeModal(); render(); });
   const mdWrap = app.querySelector('[data-lfmodal]');
-  if (mdWrap) mdWrap.addEventListener('click', (e) => { if (e.target === mdWrap) { LFMODAL = null; render(); } });
+  if (mdWrap) mdWrap.addEventListener('click', (e) => { if (e.target === mdWrap) { LFMODAL = null; closeModal(); render(); } });
+  /* النافذة بتتنقل لبرّة الحاوية عشان تغطي شريط التنقّل السفلي (z-index الحاوية أقل منه) */
+  const mdNode = app.querySelector('[data-lfmodal]');
+  if (mdNode && LFMODAL) { try { if (mdNode.parentElement !== document.body) document.body.appendChild(mdNode); } catch (e) {} }
+  else closeModal();
   app.querySelectorAll('[data-lfskip]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.skipped = true; const st = LF.steps[LF.i]; if (st) st.skipped = true; render(); } }));
   app.querySelectorAll('[data-lfseq]').forEach((b) => b.addEventListener('click', () => {
     const st = LF && LF.steps[LF.i];
