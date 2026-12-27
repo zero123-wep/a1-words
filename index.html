@@ -3685,89 +3685,120 @@ function stopSpeed() {
 /* ================= تبويب المهارات (جديد) ================= */
 /* مهارة ← دروسها ← الدرس (الشرح / اختبرني) */
 
+/* ================= سلّم دروس لكل مهارة ================= */
+/* كل مهارة ليها دروسها وترتيبها لوحدها (زي تقسيم إبراهيم عادل: قراءة لوحدها،
+   استماع لوحده، كتابة لوحدها، نطق لوحده، تحدث لوحده)، والترتيب من الأسهل للأصعب
+   على نفس تدرّج CEFR A1 عند British Council وCambridge:
+   كلمة → جملة → فقرة → نص. مفيش درس في مهارة مش بتاعته. */
+const SKILL_LEVELS = {
+  read: ['نص قصير جدًا', 'نص قصير', 'فقرة', 'فقرة أطول', 'نص كامل'],
+  listen: ['جمل قصيرة', 'جملة أطول', 'سؤال وجواب', 'حوار قصير', 'كلام أسرع'],
+  write: ['ترتيب كلمات', 'ترتيب جملة', 'تكميل فراغ', 'تكوين سؤال', 'كتابة جملة'],
+  speak: ['كلمة وعبارة', 'جملة قصيرة', 'سؤال وجواب', 'موقف بسيط', 'حوار']
+};
+function skillMetric(k, sec) {
+  if (!sec || !sec.items || !sec.items.length) return 0;
+  const wc = (t) => String(t || '').trim().split(/\s+/).filter(Boolean).length;
+  if (k === 'read') return wc(sec.text);
+  if (k === 'listen') return sec.items.reduce((a, x) => a + wc(x.say), 0) / sec.items.length;
+  if (k === 'write') return sec.items.reduce((a, x) => a + wc(x.a || (x.words || []).join(' ')), 0) / sec.items.length;
+  if (k === 'speak') return sec.items.reduce((a, x) => a + wc(x.model), 0) / sec.items.length;
+  return 0;
+}
+const SKILL_PLAN = (function () {
+  const plan = {};
+  ['read', 'listen', 'write', 'speak'].forEach((k) => {
+    const rows = [];
+    UNITS.forEach((u) => { const c = contentOf(u); const sec = c && c[k]; if (sec && sec.items && sec.items.length) rows.push({ u: u, m: skillMetric(k, sec) }); });
+    rows.sort((a, b) => (a.m - b.m) || (a.u.n - b.u.n));
+    const per = Math.ceil(rows.length / 5);
+    const lessons = [];
+    for (let lv = 0; lv < 5; lv++) {
+      const slice = rows.slice(lv * per, (lv + 1) * per);
+      if (!slice.length) continue;
+      const chunk = Math.ceil(slice.length / 3);
+      for (let i = 0; i < 3; i++) {
+        const grp = slice.slice(i * chunk, (i + 1) * chunk);
+        if (!grp.length) continue;
+        const us = grp.map((x) => x.u);
+        let topic = String(us[0].title).split(' · ')[0];
+        if (topic.length > 26) topic = topic.slice(0, 26).trim() + '…';
+        let title = SKILL_LEVELS[k][lv] + ' · ' + topic;
+        const dup = lessons.filter((x) => x.lvl === lv + 1 && x.title === title).length;
+        if (dup) title = title + ' ' + fmt(dup + 1);
+        lessons.push({ id: k + '-' + (lessons.length + 1), lvl: lv + 1, title: title, tag: SKILL_LEVELS[k][lv], units: us.map((u) => u.n) });
+      }
+    }
+    plan[k] = lessons;
+  });
+  plan.pron = null;   /* بتتبني عند أول استخدام — SND_GROUPS معرّفة بعد المكان ده (TDZ) */
+  return plan;
+})();
+function pronPlan() {
+  if (!SKILL_PLAN.pron) SKILL_PLAN.pron = (typeof SND_GROUPS !== 'undefined' ? SND_GROUPS : []).map((g, i) => ({ id: 'pron-' + (i + 1), lvl: i < 4 ? 1 : i < 6 ? 2 : 3, title: g.name, tag: g.sub || 'صوت', units: [], sound: g.k }));
+  return SKILL_PLAN.pron;
+}
+function planLesson(k, id) { const p = (k === 'pron') ? pronPlan() : SKILL_PLAN[k]; if (!p) return null; for (let i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return null; }
+function pronSoundItems(sound) {
+  const g = (typeof SND_GROUPS !== 'undefined' ? SND_GROUPS : []).filter((x) => x.k === sound)[0];
+  if (!g) return [];
+  return g.pairs.map((pr) => { const opts = Math.random() < 0.5 ? [pr.a, pr.b] : [pr.b, pr.a]; return { kind: 'pron', sec: 'pron', say: pr.a, q: 'سمعت أنهي كلمة؟', opts: opts, a: opts.indexOf(pr.a), why: g.tip }; });
+}
+function mergeSec(k, secs) {
+  if (!secs || !secs.length) return null;
+  const first = secs[0];
+  const items = [];
+  secs.forEach((s) => (s.items || []).forEach((x) => items.push(x)));
+  const base = { title: first.title, text: first.text, gloss: first.gloss || [], items: items };
+  if (k === 'read') base.texts = secs.map((s) => ({ text: s.text, gloss: s.gloss || [], items: s.items || [] }));
+  return base;
+}
+function drillPoolFor(k, unitIds) {
+  const set = {}; (unitIds || []).forEach((id) => { set[id] = 1; });
+  const out = [];
+  UNITS.forEach((u) => {
+    if (!set[u.id]) return;
+    const c = contentOf(u); if (!c) return;
+    if (k === 'listen' && c.listen) c.listen.items.forEach((x) => out.push({ ...x, kind: 'listen', sec: 'listen' }));
+    else if (k === 'read' && c.read) c.read.items.forEach((x) => out.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
+    else if (k === 'write' && c.write) c.write.items.forEach((x) => out.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
+    else if (k === 'pron' && c.pron) c.pron.items.forEach((x) => out.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
+    else if (k === 'speak' && c.speak) c.speak.items.forEach((x) => out.push({ kind: 'speak', sec: 'speak', ...x }));
+  });
+  return out;
+}
 function skillLessonList(k) {
   if (k === 'grammar') {
     return GRAMMAR_LESSONS.map((l) => {
       const st = gStat(l.id);
-      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'قاعدة', done: st.done > 0, prog: lfProg('grammar', l.id) };
+      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'قاعدة', lvl: l.lvl, done: st.done > 0, prog: lfProg('grammar', l.id) };
     });
   }
-  const out = [];
-  UNITS.forEach((u) => {
-    const c = contentOf(u);
-    if (!c) return;
-    if (k === 'word') {
+  if (k === 'word') {
+    const out = [];
+    UNITS.forEach((u) => {
       const ws = unitWords(u);
       if (ws.length < 4) return;
-      out.push({ id: u.n, title: u.title, tag: `${cnt(ws.length, 'word')}`, what: ws.slice(0, 3).map((w) => w.en).join(' · '), sub: `وحدة ${fmt(u.n)}`, done: unitStudied(u) > 0, prog: lfProg('word', u.n) });
-      return;
+      out.push({ id: u.n, title: u.title, tag: cnt(ws.length, 'word'), what: ws.slice(0, 3).map((w) => w.en).join(' · '), sub: 'وحدة ' + fmt(u.n), done: unitStudied(u) > 0, prog: lfProg('word', u.n) });
+    });
+    return out;
+  }
+  const plan = (k === 'pron') ? pronPlan() : SKILL_PLAN[k];
+  if (!plan) return [];
+  return plan.map((l) => {
+    if (k === 'pron') {
+      const sc = sndGroupScore(l.sound);
+      const all = sc[1] || 0, okn = sc[0] || 0;
+      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'صوت', lvl: l.lvl, done: all > 0 && okn >= all, prog: all ? Math.round((okn / all) * 100) : 0 };
     }
-    const sec = c[k];
-    if (!sec || !sec.items || !sec.items.length) return;
-    const title = sec.title ? `${sec.title} · ${u.title}` : u.title;
-    const first = (sec.items || [])[0] || {};
-    const what = sec.title || first.say || first.q || first.model || first.words || '';
-    out.push({ id: u.n, title, tag: `${fmt(sec.items.length)} تمارين`, what: String(what).slice(0, 46), sub: `وحدة ${fmt(u.n)}`, done: !!uState(u.id)[k], prog: lfProg(k, u.n) });
+    const us = l.units.map((n) => UNITS_N[n]).filter(Boolean);
+    let count = 0;
+    us.forEach((u) => { const c = contentOf(u); if (c && c[k] && c[k].items) count += c[k].items.length; });
+    const progs = us.map((u) => lfProg(k, u.n));
+    const done = us.length > 0 && us.every((u) => !!uState(u.id)[k]);
+    const prog = progs.length ? Math.round(progs.reduce((a, b) => a + b, 0) / progs.length) : 0;
+    return { id: l.id, title: l.title, tag: cnt(count, 'تمرين'), what: l.tag, sub: 'مستوى ' + fmt(l.lvl), lvl: l.lvl, done: done, prog: prog };
   });
-  return out;
-}
-
-function skTile(k, wide) {
-  const m = SKMETA[k], lv = skLvl(k), s = skStat(k);
-  const n = skillLessonList(k).length;
-  const pips = `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
-  const meta = `<i>${cnt(n, 'lesson')}${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>`;
-  if (wide) return `<button class="skcard wide" data-skgo="${k}">
-    <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
-    <span class="skwrap"><b>${m.name}</b>${meta}${pips}</span>
-    <span class="lchev">${ico('chev', 16)}</span>
-  </button>`;
-  return `<button class="skcard" data-skgo="${k}">
-    <span class="skico">${ico(m.ic, 20)}</span>
-    <b>${m.name}</b>
-    ${meta}
-    ${pips}
-  </button>`;
-}
-
-function screenSkills() {
-  const total = Object.keys(SKMETA).reduce((a, k) => a + skStat(k).n, 0);
-  return `<div class="screen">
-    <div class="between" style="margin-bottom:4px">
-      <div><p class="h1">المهارات</p><p class="sub">سبع مهارات، كل واحدة فيها دروسها</p></div>
-      <span class="chip pill-grad" style="font-size:12px">${ico('bolt', 12)} ${fmt(total)} تمرين</span>
-    </div>
-    <div class="skgrid">${Object.keys(SKMETA).map((k, i) => skTile(k, i === 0)).join('')}</div>
-    <button class="card" data-go="progress" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
-      <span class="wico">${ico('chart', 18)}</span>
-      <span style="flex:1"><b style="font-size:14px;display:block">صفحة التقدم</b><span class="kbd" style="font-size:11.5px">مستوى كل مهارة، الدروس اللي خلصتها، دقة تدريبك، وآخر نشاط — من سجلك الحقيقي</span></span>
-      ${ico('chev', 14, 'transform:rotate(180deg)')}
-    </button>
-    <button class="card" data-go="leveltests" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
-      <span class="wico">${ico('target', 18)}</span>
-      <span style="flex:1"><b style="font-size:14px;display:block">امتحان المستوى</b><span class="kbd" style="font-size:11.5px">٢٠ سؤال إنتاج كل ٥ وحدات + الامتحان النهائي — يقولك A1.1 ولا A1.2 ولا A1.3</span></span>
-      ${ico('chev', 14, 'transform:rotate(180deg)')}
-    </button>
-    <div class="card" style="padding:14px;margin-top:14px">
-      <b style="font-size:13px">إزاي تشتغل</b>
-      <p class="sub" style="margin-top:6px;line-height:1.9">اختار مهارة، بعدين درس. كل درس بيديك اختيارين: «الشرح» تفهم فيه، و«اختبرني» تجرّب نفسك بأسئلة بتتغير كل محاولة.</p>
-    </div>
-  </div>`;
-}
-
-function skillVideoCard(k) {
-  const v = videoFor(k, 'video');
-  if (!v) return '';
-  return `<button class="card" data-go="exp/${k}/video" style="width:100%;display:block;text-align:right;padding:14px;margin-top:10px;font-family:inherit;color:var(--ink);cursor:pointer">
-    <div class="row" style="gap:9px;align-items:center">
-      <span class="spk" style="width:34px;height:34px">${ico('play', 16)}</span>
-      <div style="flex:1;min-width:0">
-        <b style="font-size:13.5px">نظرة عامة على المهارة بالفيديو</b>
-        <span class="kbd" style="display:block;margin-top:2px">${bdi(v.channel)} · ${vmmss(v.durationSec)}</span>
-      </div>
-      <span style="opacity:.6">${ico('chev', 15)}</span>
-    </div>
-  </button>`;
 }
 function screenSkillLessons(k) {
   const m = SKMETA[k];
@@ -3816,7 +3847,21 @@ function lessonInfo(k, id) {
     const L = gLesson(id);
     if (!L) return null;
     const st = gStat(id);
-    return { title: L.title, tag: L.tag, stats: st.n ? `أحسن ${fmt(st.best)}٪` : 'أول مرة', count: 8, kind: 'grammar', ref: L };
+    return { title: L.title, tag: L.tag, stats: st.n ? 'أحسن ' + fmt(st.best) + '٪' : 'أول مرة', count: 8, kind: 'grammar', ref: L };
+  }
+  const pl = planLesson(k, id);
+  if (pl) {
+    if (k === 'pron') {
+      const g = (typeof SND_GROUPS !== 'undefined' ? SND_GROUPS : []).filter((x) => x.k === pl.sound)[0];
+      const its = g ? g.pairs.map((pr) => ({ say: pr.a, opts: [pr.a, pr.b], a: 0, tip: g.tip })) : [];
+      return { title: pl.title, tag: pl.tag, stats: 'مستوى ' + fmt(pl.lvl), count: its.length, kind: 'pron', ref: { plan: pl, sound: g, u: null, sec: { items: its, title: pl.title }, c: null } };
+    }
+    const us = pl.units.map((n) => UNITS_N[n]).filter(Boolean);
+    const secs = [];
+    us.forEach((u) => { const c = contentOf(u); if (c && c[k]) secs.push(c[k]); });
+    const sec = mergeSec(k, secs);
+    let count = sec && sec.items ? sec.items.length : 0;
+    return { title: pl.title, tag: pl.tag, stats: 'مستوى ' + fmt(pl.lvl), count: count, kind: k, ref: { plan: pl, units: us, secs: secs, u: us[0], sec: sec, c: contentOf(us[0]) } };
   }
   const u = UNITS_N[+id];
   if (!u) return null;
@@ -4224,6 +4269,16 @@ function explainBody(k, info) {
 /* ---------- اختبرني ---------- */
 function startSkillTest(k, id) {
   if (k === 'grammar') return startLesson(id);
+  const pl = planLesson(k, id);
+  if (pl) {
+    let pool = pl.sound ? pronSoundItems(pl.sound) : drillPoolFor(k, pl.units.map((n) => (UNITS_N[n] || {}).id).filter(Boolean));
+    if (pool.length < 3) pool = drillPool(k);
+    if (!pool.length) { toast('الدرس ده لسه بيتضاف'); return; }
+    const steps = shuffleIn(pool).slice(0, Math.min(10, Math.max(4, pool.length)));
+    RUN = { kind: 'drill', sk: k, u: pl.units.length ? UNITS_N[pl.units[0]] : null, steps: steps, i: 0, ok: 0, picked: null, built: [], done: false };
+    go('drill', { k: k });
+    return;
+  }
   startUnitDrill(k, +id);
 }
 /* ================= شرح الدروس (دليل الدرس) =================
@@ -9227,8 +9282,11 @@ function lfBuild(k, id) {
     if (d && d.lines) steps.push({ t: 'dial', d: d, ar: 'اسمع المحادثة، وبعدين جاوب' });
   } else if (k === 'read') {
     steps.push({ t: 'teach', title: 'اقرا الأول', ar: (sec.title ? sec.title + ' — ' : '') + 'اقرا النص مرة بسرعة، ومرة تانية وانت بتدور على الأسماء والأرقام.' });
-    steps.push({ t: 'passage', text: sec.text, gloss: sec.gloss || [] });
-    (sec.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'mcq', item: x }));
+    const texts = (sec.texts && sec.texts.length) ? sec.texts : [{ text: sec.text, gloss: sec.gloss || [], items: sec.items || [] }];
+    texts.forEach((tx) => {
+      steps.push({ t: 'passage', text: tx.text, gloss: tx.gloss || [] });
+      (tx.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'mcq', item: x }));
+    });
     steps.push({ t: 'write', ar: 'اكتب جملة واحدة بكلماتك عن النص: مين فيه، وبيعمل إيه؟', keys: (sec.gloss || []).slice(0, 2).map((g) => g[0]), model: 'Omar is a student. He is from Egypt.' });
   } else if (k === 'write') {
     steps.push({ t: 'teach', title: 'قبل ما تكتب', ar: 'الكتابة في المستوى ده: ترتيب كلمات، تكميل فراغ، وبعدها جملة من عندك. خد بالك من ترتيب الجملة الإنجليزية: فاعل + فعل + باقي الجملة.' });
@@ -9241,9 +9299,12 @@ function lfBuild(k, id) {
     for (let i = 0; i < 2; i++) { const it = L.gen(); steps.push({ t: 'mcq', item: it }); }
     steps.push({ t: 'write', ar: 'اكتب جملة كاملة تستخدم فيها القاعدة', keys: ['i'], model: 'I am happy.' });
   } else if (k === 'pron') {
+    const pl = info.ref && info.ref.plan;
+    const soundItems = (pl && pl.sound) ? pronSoundItems(pl.sound) : null;
+    const pronItems = soundItems && soundItems.length ? soundItems : (sec.items || []);
     steps.push({ t: 'teach', title: 'قبل ما تنطق', ar: 'هتسمع كلمة وتختار اللي سمعته. الفرق بين الأصوات المتقاربة هو اللي بيفرق في المعنى.' });
-    (sec.items || []).slice(0, 3).forEach((x) => steps.push({ t: 'mcq', item: { q: 'سمعت أنهي كلمة؟', opts: x.opts, a: x.a, why: x.tip }, say: x.say }));
-    steps.push({ t: 'rec', ar: 'سجّل الجملة دي وقارنها بالأصل', say: (sec.items && sec.items[0] && sec.items[0].say) || 'thank you' });
+    pronItems.slice(0, 5).forEach((x) => steps.push({ t: 'mcq', item: { q: 'سمعت أنهي كلمة؟', opts: x.opts, a: x.a, why: x.why || x.tip }, say: x.say }));
+    steps.push({ t: 'rec', ar: 'سجّل الجملة دي وقارنها بالأصل', say: (pronItems[0] && pronItems[0].say) || 'thank you' });
   } else if (k === 'speak') {
     steps.push({ t: 'teach', title: 'قبل ما تتكلم', ar: 'كل موقف له جمل جاهزة. اسمع النموذج، وبعدها قوله بنفسك — مش لازم تكون مثالي.' });
     (sec.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'say', item: x }));
@@ -10785,7 +10846,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.128';
+const APP_VER = '5.129';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
