@@ -628,6 +628,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .talkbar .dictin{margin-top:0;flex:1}
 .talkbar .btn{padding:14px 18px}
 
+.todaycard{animation:rise .26s ease-out}
 </style>
 </head>
 <body>
@@ -1053,6 +1054,9 @@ function screenHome() {
       </div>
     </div>
 
+    ${typeof homeTodayCard === 'function' ? homeTodayCard() : ''}
+    ${typeof homeReadCard === 'function' ? homeReadCard() : ''}
+
     <div class="hero">
       <div class="glow"></div>
       <div class="row" style="gap:16px;align-items:center;position:relative">
@@ -1083,6 +1087,8 @@ function screenHome() {
         </div>
       </div>
     </div>
+
+    ${typeof homeAskCard === 'function' ? homeAskCard() : ''}
 
     ${(() => {
       const dq = dueWords().length;
@@ -8203,6 +8209,146 @@ function lfScrollNext() {
     lfPulse(b);
   }, 60);
 }
+/* ================= الرئيسية الذكية: النهاردة + قراءة آخر جلسة + اسأل أي حاجة ================= */
+/* كله محسوب من بياناته هو (أوفلاين)، والموديل بيزوّد بس شرح لما يكون متاح. */
+
+function homeSkillLast(k) {
+  const st = (S.sk && S.sk[k]) || null;
+  return st && st.last ? st.last : 0;
+}
+function homeDueN() { try { return dueWords().length; } catch (e) { return 0; } }
+function homeMistakeN() { try { return bookCount(); } catch (e) { return 0; } }
+
+/* اختيار خطوة واحدة للنهاردة، مع سبب بالعربي */
+function homeNext() {
+  const due = homeDueN();
+  const mis = homeMistakeN();
+  const todayN = S.days[todayKey()] || 0;
+  if (due >= 5) return { go: 'review', fresh: 1, ic: 'brain', t: 'راجع ' + fmt(Math.min(due, 20)) + ' كلمة', why: 'عندك ' + fmt(due) + ' كلمة مستحقة النهاردة. المراجعة هي اللي بتثبّت اللي اتعلمته، ولو سيبتها بترجع تنسى.' };
+  if (mis >= 3) return { go: 'bookrun', ic: 'check', t: 'نضّف دفتر الأخطاء', why: 'فيه ' + fmt(mis) + ' كلمة بتغلط فيها. كل كلمة تطلع منها بعد ٣ إجابات صح بتتشال من الدفتر.' };
+  const order = ['grammar', 'listen', 'speak', 'read', 'write', 'pron', 'word'];
+  let best = null;
+  order.forEach((k) => {
+    const st = (S.sk && S.sk[k]) || {};
+    const n = st.done || 0;
+    const last = homeSkillLast(k);
+    const score = (n * 1000) + (last || 0);
+    if (!best || score < best.score) best = { k: k, score: score, n: n };
+  });
+  if (best && best.n < 3) {
+    const nm = (typeof SKMETA !== 'undefined' && SKMETA[best.k]) ? SKMETA[best.k].name : 'المهارات';
+    return { sk: best.k, ic: 'play', t: 'ابدأ درس ' + nm, why: 'دي أقل مهارة اتشغلت عليها (' + fmt(best.n) + ' درس). عشر دقايق فيها هتوازن مستواك.' };
+  }
+  if (todayN < S.goal) return { go: 'words', ic: 'layers', t: 'اتعلم كلمات جديدة', why: 'لسه ' + fmt(Math.max(0, S.goal - todayN)) + ' كلمة على هدف النهاردة.' };
+  return { go: 'talk', ic: 'play', t: 'اتكلم ٣ دقايق', why: 'هدف النهاردة خلص. أحسن حاجة بعد كده إنك تستخدم اللي اتعلمته في كلام حقيقي.' };
+}
+
+/* قراءة قصيرة لآخر جلسة من أرقامه الحقيقية */
+function homeRead() {
+  const todayN = S.days[todayKey()] || 0;
+  const learned = Object.keys(S.words).length;
+  const due = homeDueN();
+  const mis = homeMistakeN();
+  let weak = null, strong = null;
+  if (typeof SKMETA !== 'undefined') {
+    Object.keys(SKMETA).forEach((k) => {
+      const st = (S.sk && S.sk[k]) || {};
+      if (!st.n) return;
+      const acc = Math.round(((st.ok || 0) / st.n) * 100);
+      if (!weak || acc < weak.acc) weak = { k: k, acc: acc };
+      if (!strong || acc > strong.acc) strong = { k: k, acc: acc };
+    });
+  }
+  const bits = [];
+  if (todayN > 0) bits.push('النهاردة اشتغلت على ' + fmt(todayN) + ' كلمة' + (S.streak > 1 ? ' والستريك بقى ' + fmt(S.streak) + ' يوم' : '') + '.');
+  else bits.push('لسه مبدأتش النهاردة — أول خطوة صغيرة تكفي.');
+  if (strong && strong.acc >= 70) bits.push('أقوى حاجة عندك ' + SKMETA[strong.k].name + ' (' + fmt(strong.acc) + '٪ صح).');
+  if (weak && weak.acc < 70) bits.push('اللي محتاج شغل: ' + SKMETA[weak.k].name + ' (' + fmt(weak.acc) + '٪).');
+  if (mis) bits.push('فيه ' + fmt(mis) + ' كلمة في دفتر الأخطاء.');
+  if (due) bits.push(fmt(due) + ' كلمة مستحقة مراجعة.');
+  if (learned) bits.push('المحصلة: ' + fmt(learned) + ' كلمة بدأت تحفظها.');
+  return bits.join(' ');
+}
+
+/* اسأل أي حاجة من الرئيسية */
+let HA = null;
+function homeAsk(q) {
+  const t = String(q || '').trim().slice(0, 200);
+  if (!t) return;
+  HA = { q: t, a: null, busy: true };
+  render();
+  let cached = null;
+  try { cached = localStorage.getItem('a1ask:' + t.toLowerCase()); } catch (e) {}
+  if (cached) { HA = { q: t, a: cached, busy: false, cached: true }; render(); return; }
+  if (!aiOnline()) { HA = { q: t, a: 'محتاج نت عشان أجاوب على الأسئلة. التصحيح في الدروس شغال أوفلاين عادي.', busy: false, off: true }; render(); return; }
+  const msg = 'Student question (Egyptian A1 beginner): ' + t + '\nAnswer in short Egyptian colloquial Arabic, max 40 words. English only for example words, inside quotes.';
+  aiQueue(() => aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }], { timeout: 15000 }), 1)
+    .then((raw) => {
+      const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 400);
+      const ok = aiArOk(clean, 20);
+      const ans = ok ? clean : aiRulesFix(t).why;
+      try { if (ok) localStorage.setItem('a1ask:' + t.toLowerCase(), ans); } catch (e) {}
+      HA = { q: t, a: ans, busy: false };
+      render();
+    })
+    .catch(() => {
+      HA = { q: t, a: 'مش قادر أجاوب دلوقتي. جرّب تاني بعد شوية — الدروس شغالة عادي.', busy: false };
+      render();
+    });
+}
+
+function homeTodayCard() {
+  const n = homeNext();
+  const act = n.sk ? `data-sklesson="${n.sk}:${n.skFirst || ''}" data-skstart="${n.sk}"` : `data-go="${n.go}"${n.fresh ? ' data-fresh="1"' : ''}`;
+  const btn = n.sk
+    ? `<button class="btn primary full" style="margin-top:11px;padding:16px;font-size:15.5px" data-skgo="${n.sk}">${ico(n.ic, 16)} ${bdi(n.t)}</button>`
+    : `<button class="btn primary full" style="margin-top:11px;padding:16px;font-size:15.5px" ${act}>${ico(n.ic, 16)} ${bdi(n.t)}</button>`;
+  return `<div class="card todaycard" style="padding:16px;margin-bottom:14px;border-color:rgba(139,124,255,.35);background:linear-gradient(160deg,rgba(139,124,255,.12),rgba(45,225,168,.06))">
+    <div class="between"><b style="font-size:13.5px">النهاردة</b><span class="kbd">خطوة واحدة</span></div>
+    <p class="sub" style="margin-top:7px;line-height:1.85">${bdi(n.why)}</p>
+    ${btn}
+  </div>`;
+}
+
+function homeReadCard() {
+  return `<div class="card" style="padding:14px;margin-top:12px">
+    <div class="between"><b style="font-size:13px">آخر جلسة</b><span class="kbd">من أرقامك</span></div>
+    <p class="sub" style="margin-top:6px;line-height:1.85">${bdi(homeRead())}</p>
+  </div>`;
+}
+
+function homeAskCard() {
+  const a = HA;
+  return `<div class="card" style="padding:14px;margin-top:12px">
+    <div class="between"><b style="font-size:13px">اسأل أي حاجة</b><span class="kbd">كلمة أو قاعدة</span></div>
+    <div class="talkbar" style="margin-top:9px">
+      <input id="homeAskIn" class="dictin" dir="auto" placeholder="مثال: إمتى أستخدم «the»؟" value="${a ? String(a.q).replace(/"/g, '&quot;') : ''}">
+      <button class="btn primary" data-homeask="1" style="padding:14px 18px">${ico('chev', 16)}</button>
+    </div>
+    ${a && a.busy ? `<p class="kbd" style="margin-top:8px">بفكر…</p>` : ''}
+    ${a && a.a ? `<div class="fb" style="margin-top:9px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)"><b style="font-size:12px">الجواب</b><span class="fbline" style="line-height:1.9">${bdi(a.a)}</span></div>` : ''}
+  </div>`;
+}
+
+/* حركة مربوطة باللي عمله: الرقم بيعدّ لفوق والستريك بينبض لما يفتح الرئيسية */
+function homeAnimate() {
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = document.querySelector('.ring .val b');
+    const target = +(S.days[todayKey()] || 0);
+    if (el && target > 0) {
+      const t0 = performance.now(), dur = 620;
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / dur);
+        el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 2))));
+        if (p < 1) requestAnimationFrame(step); else el.textContent = fmt(target);
+      };
+      requestAnimationFrame(step);
+    }
+    document.querySelectorAll('.chip').forEach((c) => { if (c.textContent.indexOf('يوم') > -1) c.classList.add('pop'); });
+    const tc = document.querySelector('.todaycard'); if (tc) tc.classList.add('pop');
+  } catch (e) {}
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -8316,6 +8462,7 @@ function render() {
   bind();
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
   if (route.name === 'session' && sess && sess.i >= sess.q.length && !sess.celebrated) { sess.celebrated = true; burst(); sfx('level'); }
+  if (route.name === 'home') { try { homeAnimate(); } catch (e) {} }
   if (!sameRoute) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -8330,6 +8477,10 @@ function bind() {
   app.querySelectorAll('[data-lfnext]').forEach((b) => b.addEventListener('click', () => lfNext()));
   app.querySelectorAll('[data-lfmic]').forEach((b) => b.addEventListener('click', () => aiSpeakInto('lfIn')));
   app.querySelectorAll('[data-talkstart]').forEach((b) => b.addEventListener('click', () => { const t = talkTopics().filter((x) => x.id === b.dataset.talkstart)[0]; if (t) talkStart(t); }));
+  const hAsk = app.querySelector('[data-homeask]');
+  if (hAsk) hAsk.addEventListener('click', () => { const el = document.getElementById('homeAskIn'); if (el) homeAsk(el.value); });
+  const hIn = app.querySelector('#homeAskIn');
+  if (hIn) hIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); homeAsk(hIn.value); } });
   const tMic = app.querySelector('[data-talkmic]'); if (tMic) tMic.addEventListener('click', () => aiSpeakInto('talkIn'));
   const tSend = app.querySelector('[data-talksend]'); if (tSend) tSend.addEventListener('click', () => talkSend());
   const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { TALK = null; go('skills'); });
@@ -8613,7 +8764,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.65';
+const APP_VER = '5.66';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
