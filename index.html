@@ -11022,6 +11022,7 @@ function talkEnClean(s) {
   t = t.replace(/^[\s،؛:!؟.\-–—]+/, '').trim();
   if (!t) return '';
   if ((t.match(/\(/g) || []).length !== (t.match(/\)/g) || []).length) t = t.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/\(\s*[-–—،,]*\s*\)/g, ' ').replace(/\s+([,.;!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
   if (!t) return '';
   /* ممنوع أي كلام عن العربي أو عن تعلّم اللغات في سطر الإنجليزي */
   const segs = talkSentences(t).filter((x) => !/arab/i.test(x) && !/languag/i.test(x));
@@ -11125,7 +11126,7 @@ function talkArFallback(t) {
 function talkArFill(en, i) {
   if (!TALK || !en) return;
   aiQueue(() => aiCall([
-    { role: 'system', content: 'Translate one short A1 English line into short Egyptian colloquial Arabic. Output only the Arabic line, nothing else.' },
+    { role: 'system', content: 'Translate this English line into short Egyptian colloquial Arabic. Translate every sentence of it, no summary and no omission. Output only the Arabic line, nothing else.' },
     { role: 'user', content: String(en).slice(0, 240) }
   ], { timeout: 12000 }), 1).then((raw) => {
     if (!TALK) return;
@@ -12695,7 +12696,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.173';
+const APP_VER = '5.174';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
