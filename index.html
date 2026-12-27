@@ -10087,7 +10087,7 @@ function closeModal() {
 function notesModalHtml() {
   if (!LFMODAL) return '';
   const notes = LFMODAL.notes || [];
-  return `<div data-lfmodal="1" style="position:fixed;inset:0;z-index:80;background:rgba(18,14,40,.45);display:flex;align-items:flex-end;justify-content:center;padding:14px">
+  return `<div data-lfmodal="1" style="position:fixed;inset:0;z-index:80;background:rgba(18,14,40,.45);display:flex;align-items:center;justify-content:center;padding:16px">
     <div class="card" style="width:100%;max-width:420px;padding:18px;border-radius:20px;box-shadow:0 24px 60px -20px rgba(20,14,50,.45)">
       <div class="between"><b style="font-size:15px">${bdi(LFMODAL.title || 'ملاحظات على إجابتك')}</b><span class="kbd">${cnt(notes.length, 'note')}</span></div>
       <div style="margin-top:10px">
@@ -11789,7 +11789,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.154';
+const APP_VER = '5.155';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
