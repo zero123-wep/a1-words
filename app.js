@@ -2092,7 +2092,7 @@ function screenRun() {
   else if (it.kind === 'listen' || it.kind === 'pron') body = listenBody(it);
   else if (it.kind === 'speak') body = speakBody(it);
   else body = mcqBody(it);
-  return `<div class="screen${stepAnim ? ' stepin' : ''}">${runTop()}${body}</div>`;
+  return `<div class="screen run${stepAnim ? ' stepin' : ''}">${runTop()}${body}</div>`;
 }
 function runResult() {
   const r = RUN, total = r.steps.length, pct = total ? Math.round((r.ok / total) * 100) : 0;
@@ -9617,7 +9617,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.114';
+const APP_VER = '5.115';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
