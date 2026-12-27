@@ -806,7 +806,10 @@ const Store = {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
   },
   write(raw) {
-    try { localStorage.setItem(KEY, raw); return true; } catch (e) { return false; }
+    try { localStorage.setItem(KEY, raw); } catch (e) { return false; }
+    /* كل كتابة بتتمرّر على IDB كمان — مفيش مسار بيكتب في localStorage لوحده */
+    this.mirror(raw);
+    return true;
   },
   clear() {
     try { localStorage.removeItem(KEY); return true; } catch (e) { return false; }
@@ -866,21 +869,44 @@ const Store = {
       } catch (e) { resolve(null); }
     }));
   },
-  /* بنكتب في IDB بعد localStorage — بدون ما نعطّل الواجهة */
+  /* بنكتب في IDB بعد localStorage — بترتيب مضمون: آخر كتابة هي اللي بتفوز */
+  _mq: null,
+  _ready: false,
   mirror(raw) {
-    try { this.idbPut('state', raw, 'current'); } catch (e) {}
+    /* قبل ما نعرف نسخة IDB، ممنوع نكتب فوقها — الحفظ في localStorage شغال عادي */
+    if (!this._ready) return this._mq || Promise.resolve(false);
+    try {
+      this._mq = (this._mq || Promise.resolve())
+        .then(() => this.idbPut('state', raw, 'current'))
+        .catch(() => false);
+      return this._mq;
+    } catch (e) { return Promise.resolve(false); }
+  },
+  /* نضمن إن آخر كتابة وصلت قبل ما الصفحة تتقفل */
+  flush() {
+    try { if (typeof S !== 'undefined') this.write(JSON.stringify(S)); } catch (e) {}
+    return this._mq || Promise.resolve(true);
   },
   /* عند الإقلاع: لو localStorage فاضي، نرجّع من IDB */
   hydrate() {
-    if (this.read()) return Promise.resolve(false);
+    /* بنقارن النسختين: ممنوع نسخة فاضية (أو حالة افتراضية اتكتبت في أول تحميل)
+       تغلب نسخة IDB اللي فيها كلمات أكتر. */
     return this.idbGet('state', 'current').then((raw) => {
+      this._ready = true;
       if (!raw) return false;
-      this.write(raw);
-      return true;
-    });
+      const cur = this.read();
+      if (!cur) { this.write(raw); return true; }
+      try {
+        const a = JSON.parse(cur), b = JSON.parse(raw);
+        const ca = Object.keys((a && a.words) || {}).length;
+        const cb = Object.keys((b && b.words) || {}).length;
+        if (cb > ca) { this.write(raw); return true; }
+      } catch (e) {}
+      return false;
+    }).catch(() => { this._ready = true; return false; });
   }
 };
-function save() { try { Store.save(S); Store.mirror(JSON.stringify(S)); } catch (e) {} try { if (typeof CloudSync !== 'undefined') CloudSync.markDirty(); } catch (e) {} }
+function save() { try { Store.save(S); } catch (e) {} try { if (typeof CloudSync !== 'undefined') CloudSync.markDirty(); } catch (e) {} }
 function load() {
   try { return Store.load(); } catch (e) { return DEFAULT(); }
 }
@@ -10668,6 +10694,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 /* لو localStorage فاضي وIDB فيه نسخة، نرجّعها قبل أول رسم */
+try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
 try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 
 /* ---------- كشف النسخة الجديدة ---------- */
