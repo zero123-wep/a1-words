@@ -1888,6 +1888,48 @@ const MODES = [
   ['white', 'أبيض', 'أبيض نضيف'],
   ['dark', 'غامق', 'لليل'],
 ];
+/* ================= لوحة إضافة فيديو (الإعدادات) ================= */
+function vidPanelCard() {
+  const list = (S && S.vids) ? S.vids : [];
+  const opts = [];
+  try {
+    skillLessonList('grammar').forEach((l) => opts.push({ v: 'grammar:' + l.id, t: 'قواعد · ' + l.title }));
+  } catch (e) {}
+  ['read', 'listen', 'speak', 'pron'].forEach((k) => {
+    try { skillLessonList(k).forEach((l) => opts.push({ v: k + ':' + l.id, t: (SKMETA[k] ? SKMETA[k].name : k) + ' · ' + l.title })); } catch (e) {}
+  });
+  const rows = list.map((x, i) => `<div class="between" style="margin-top:8px">
+      <span class="kbd" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${bdi((x.title || x.videoId) + ' · ' + x.source)}</span>
+      <button class="btn ghost" style="padding:6px 10px" data-vidrm="${i}">شيل</button>
+    </div>`).join('');
+  return `<div class="card" style="padding:14px;margin-top:12px">
+    <b style="font-size:13px">فيديوهات الشرح</b>
+    <p class="kbd" style="margin-top:5px;line-height:1.8">ضيف فيديو للدرس: الاسم، المصدر، واللينك. المنصة بتختار المشغّل لوحدها.</p>
+    <input id="vidTitle" class="dictin" placeholder="عنوان الفيديو" style="margin-top:8px">
+    <select id="vidLesson" class="dictin" style="margin-top:8px">${opts.map((o) => `<option value="${o.v}">${bdi(o.t)}</option>`).join('')}</select>
+    <input id="vidUrl" class="dictin en" dir="ltr" placeholder="https://youtu.be/... أو https://...b-cdn.net/<id>/..." style="margin-top:8px">
+    <button class="btn primary full" style="margin-top:10px;padding:12px" data-vidadd="1">ضيف الفيديو</button>
+    ${rows}
+    <p class="kbd" style="margin-top:10px;line-height:1.8">Bunny ${bunnyReady() ? 'متظبط ✓' : 'مش متظبط — محتاج Library ID واسم المضيف، والفيديوهات بتشتغل من يوتيوب لحد ساعتها.'}</p>
+  </div>`;
+}
+function vidAdd() {
+  const t = (document.getElementById('vidTitle') || {}).value || '';
+  const k = (document.getElementById('vidLesson') || {}).value || '';
+  const u = (document.getElementById('vidUrl') || {}).value || '';
+  const yt = ytIdFrom(u), bn = bunnyIdFrom(u);
+  if (!k) { toast('اختار الدرس الأول'); return; }
+  if (!yt && !bn) { toast('اللينك مش يوتيوب ولا Bunny'); return; }
+  if (!S.vids) S.vids = [];
+  S.vids = S.vids.filter((x) => x.key !== k);
+  S.vids.push({ key: k, title: t.trim(), source: yt ? 'youtube' : 'bunny', videoId: yt || bn, url: u.trim() });
+  save(); render(); toast('الفيديو اتضاف');
+}
+function vidRemove(i) {
+  if (!S.vids) return;
+  S.vids.splice(+i, 1); save(); render();
+}
+
 function screenSettings() {
   const cur = S.theme || 'light';
   const curLabel = cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح';
@@ -1936,6 +1978,7 @@ function screenSettings() {
       <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} كلمة</span>
     </button>
 
+    ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
     <div class="card" style="margin-top:12px;padding:16px">
       <b style="font-size:13.5px">بياناتك</b>
       <p class="kbd" style="margin-top:6px;line-height:1.9">كل تقدمك محفوظ على جهازك بس. مفيش حساب ولا سيرفر، ويشتغل أوفلاين.</p>
@@ -3201,34 +3244,85 @@ function vmmss(sec) {
   const m = Math.floor((sec || 0) / 60), x = Math.floor((sec || 0) % 60);
   return fmt(m) + ':' + (x < 10 ? '٠' + fmt(x) : fmt(x));
 }
+/* ================= إعدادات مصدر الفيديو ================= */
+/* Bunny Stream: مفيش مفتاح في الواجهة — التشغيل محكوم بالدومين من لوحة Bunny. */
+/* عشان تشغّله: املا libraryId و hostname (البول زون) من لوحة Bunny. */
+const BUNNY = { libraryId: '', hostname: '' };
+function bunnyReady() { return !!(BUNNY.libraryId && BUNNY.hostname); }
+function ytIdFrom(url) {
+  const u = String(url || '').trim();
+  let m = u.match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  m = u.match(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : '';
+}
+function bunnyIdFrom(url) {
+  const u = String(url || '').trim();
+  let m = u.match(/b-cdn\.net\/([A-Za-z0-9-]{8,})\//);
+  if (m) return m[1];
+  m = u.match(/iframe\.mediadelivery\.net\/embed\/[^/]+\/([A-Za-z0-9-]{8,})/);
+  return m ? m[1] : '';
+}
+/* فيديوهاته هو (تضاف من لوحة التحكم) — بنفس ترتيب الأولوية على الفيديو الافتراضي */
+function customVideo(k, id) {
+  const list = (S && S.vids) ? S.vids : [];
+  const key = k + ':' + id;
+  for (let i = 0; i < list.length; i++) if (list[i] && list[i].key === key) return list[i];
+  return null;
+}
+function videoForLesson(k, id) {
+  const c = customVideo(k, id);
+  if (c) return { source: c.source, videoId: c.videoId, url: c.url, title: c.title || '', channel: 'فيديو المنصة', durationSec: 0 };
+  return videoFor(k, id);
+}
+
 function videoPlayer(v) {
   if (!v) return '';
+  const isBunny = v.source === 'bunny';
+  if (isBunny && !bunnyReady()) {
+    return `<div class="vfall">فيديو المنصة لسه مش متظبط — محتاج Library ID واسم المضيف من حساب Bunny. لحد ساعتها الفيديوهات بتشتغل من يوتيوب.</div>`;
+  }
+  if (isBunny) {
+    const base = 'https://' + BUNNY.hostname + '/' + v.videoId;
+    const app = base + '/play_720p.mp4';
+    return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${app}" data-vkind="video" aria-label="شغّل الفيديو">
+      <img src="${base}/thumbnail.jpg" alt="" loading="lazy">
+      <span class="vplay"><i>${ico('play', 24)}</i></span>
+    </button>
+    <p class="vmeta">${bdi(v.title || '')}</p>
+    <a class="btn ghost full" style="margin-top:8px;padding:11px" href="${app}" target="_blank" rel="noopener">افتح الفيديو في تاب جديد</a>`;
+  }
   const seg = (v.segmentStartSec != null) ? '&start=' + v.segmentStartSec + (v.segmentEndSec != null ? '&end=' + v.segmentEndSec : '') : '';
   const src = 'https://www.youtube-nocookie.com/embed/' + v.videoId + '?autoplay=1&rel=0&modestbranding=1&playsinline=1' + seg;
   const poster = 'https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg';
   const app = 'https://youtu.be/' + v.videoId + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
-  return `<button class="vwrap vposter" data-vplay="${v.videoId}" data-vsrc="${src}" aria-label="شغّل الفيديو">
+  return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${src}" data-vkind="iframe" aria-label="شغّل الفيديو">
       <img src="${poster}" alt="" loading="lazy">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>
-    <p class="vmeta"><span dir="auto">${v.channel}</span> · ${vmmss(v.durationSec)}${v.segmentStartSec != null ? `<span class="vseg">من ${vmmss(v.segmentStartSec)} لـ ${vmmss(v.segmentEndSec || v.durationSec)}</span>` : ''}</p>
+    <p class="vmeta"><span dir="auto">${v.channel}</span>${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}${v.segmentStartSec != null ? `<span class="vseg">من ${vmmss(v.segmentStartSec)} لـ ${vmmss(v.segmentEndSec || v.durationSec)}</span>` : ''}</p>
     <a class="btn primary full" style="margin-top:10px;padding:15px" href="${app}" target="_blank" rel="noopener">${ico('play', 16)} شغّل الفيديو في تطبيق يوتيوب</a>
-    <a class="btn ghost full" style="margin-top:8px;padding:11px" href="${v.url}" target="_blank" rel="noopener">افتحه في المتصفح على يوتيوب</a>`;
+    <p class="kbd" style="margin-top:8px;line-height:1.8">لو الفيديو وقف أو طلب تسجيل دخول، ده من يوتيوب نفسه — الزر اللي فوق بيفتحه في تطبيق يوتيوب على طول.</p>`;
 }
 function videoPlayInline(btn) {
   if (!btn || btn.dataset.played) return;
   btn.dataset.played = '1';
   const src = btn.getAttribute('data-vsrc') || '';
+  const kind = btn.getAttribute('data-vkind') || 'iframe';
   const wrap = document.createElement('div');
   wrap.className = 'vwrap';
-  wrap.innerHTML = '<iframe class="vframe" src="' + src + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+  if (kind === 'video') {
+    wrap.innerHTML = '<video class="vframe" src="' + src + '" controls playsinline preload="metadata" style="background:#0B0F1A"></video>';
+  } else {
+    wrap.innerHTML = '<iframe class="vframe" src="' + src + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+  }
   btn.parentNode.replaceChild(wrap, btn);
 }
 function screenSkillExplain(k, id) {
   const m = SKMETA[k];
   const info = (id === 'video') ? { title: 'شرح ' + (m ? m.name : '') + ' بالفيديو', tag: 'فيديو قصير يشرح المهارة من الأول' } : lessonInfo(k, id);
   if (!info) return screenSkillLessons(k);
-  const v = videoFor(k, id);
+  const v = videoForLesson(k, id);
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" ${id === 'video' ? `data-go="skill/${k}"` : `data-sklesson="${k}:${id}"`}>${ico('chev', 15)} رجوع</button>
@@ -9833,7 +9927,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.104';
+const APP_VER = '5.105';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10018,6 +10112,8 @@ function bind() {
   }
   app.querySelectorAll('[data-lfcheck]').forEach((b) => b.addEventListener('click', () => lfCheck()));
   app.querySelectorAll('[data-vplay]').forEach((b) => b.addEventListener('click', () => videoPlayInline(b)));
+  const vadd = app.querySelector('[data-vidadd]'); if (vadd) vadd.addEventListener('click', vidAdd);
+  app.querySelectorAll('[data-vidrm]').forEach((b) => b.addEventListener('click', () => vidRemove(b.dataset.vidrm)));
   app.querySelectorAll('[data-fbact]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.fbact; if (k === 'continue' && typeof lfNext === 'function') lfNext(); }));
   app.querySelectorAll('[data-lfmcq]').forEach((b) => b.addEventListener('click', () => {
     if (!LF || LF.picked !== null) return;
