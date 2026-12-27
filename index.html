@@ -2852,15 +2852,6 @@ function screenSkillLessons(k) {
     <p class="sub">${m.what}</p>
     ${k === 'read' ? `<button class="btn primary full" style="margin-top:10px" data-go="genstory">${ico('book', 16)} قصة جديدة على مستواك</button><button class="btn full" style="margin-top:8px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
     ${k === 'speak' ? `<button class="btn primary full" style="margin-top:10px" data-go="talk">${ico('play', 16)} محادثة حرة A1 مع المدرّب</button>` : ''}
-    ${(typeof TECH !== 'undefined' && TECH[k] && TECH[k].length) ? `<div style="margin-top:16px">
-      <div class="between"><b style="font-size:13.5px">تقنيات ${m.name}</b><span class="kbd">${fmt(techCount(k))} من ${fmt(TECH[k].length)}</span></div>
-      <p class="kbd" style="margin-top:3px;font-size:11.5px">تركات بتخليك أشطر في المهارة، وكل تقنية ليها تدريب عليها.</p>
-      <div style="margin-top:9px">${TECH[k].map((t) => `<button class="card" data-tech="${k}:${t.id}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:12px 14px;margin-bottom:8px;font-family:inherit;color:var(--ink)">
-        <span class="wico">${techDone(k, t.id) ? ico('check', 16) : ico('bolt', 16)}</span>
-        <span style="flex:1"><b style="font-size:13.5px;display:block">${t.t}</b><span class="kbd" style="font-size:11.5px">${techDone(k, t.id) ? 'خلصتها' : 'تقنية + تدريب'}</span></span>
-        ${ico('chev', 14, 'transform:rotate(180deg)')}
-      </button>`).join('')}</div>
-    </div>` : ''}
     <div class="lgrid">${list.map((l, i) => {
       const pg = l.prog || 0, done = !!l.done, part = !done && pg > 0;
       const state = done ? 'done' : part ? 'part' : 'new';
@@ -9403,7 +9394,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.84';
+const APP_VER = '5.85';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
