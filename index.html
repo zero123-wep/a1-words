@@ -11607,7 +11607,7 @@ function screenTSay() {
   const t = tsbTopic(S0.tid) || { id: '', ar: '', en: '', kind: '', openers: [], core: [] };
   const total = S0.list.length;
   const back = `<button style="width:40px;height:40px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
-  const hrow = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:12px">${back}<div style="text-align:right"><div style="font-size:15px;font-weight:800">${bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${fmt(S0.i + 1)} من ${fmt(total)}</div></div></div>`;
+  const hrow = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:12px">${back}<div style="text-align:right"><div style="font-size:15px;font-weight:800">${bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">موقف كلام · ${fmt(Math.min(S0.i + 1, total))} من ${fmt(total)}</div></div></div>`;
   if (S0.done) {
     const pr = tsbProg(S0.tid);
     return `<div class="screen">
@@ -12785,7 +12785,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.184';
+const APP_VER = '5.185';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
