@@ -10551,11 +10551,12 @@ function coachContext() {
     const mis = (typeof bookCount === 'function') ? bookCount() : 0;
     L.push('words started ' + learned + '/' + words + ', due for review today ' + due + ', mistake book ' + mis + '.');
     const skills = [];
+    const skEn = { word: 'vocabulary', grammar: 'grammar', listen: 'listening', read: 'reading', write: 'writing', pron: 'pronunciation', speak: 'speaking' };
     Object.keys(typeof SKMETA === 'object' ? SKMETA : {}).forEach((k) => {
       const st = (S.sk && S.sk[k]) || {};
       const lvl = (typeof skLvl === 'function') ? skLvl(k) : 1;
       const acc = st.n ? Math.round(((st.ok || 0) / st.n) * 100) : 0;
-      skills.push(SKMETA[k].name + ' level ' + lvl + (st.n ? ' accuracy ' + acc + '%' : ' no attempts yet'));
+      skills.push((skEn[k] || 'skill') + ' level ' + lvl + (st.n ? ' accuracy ' + acc + '%' : ' no attempts yet'));
     });
     if (skills.length) L.push('Skills: ' + skills.join(' | ') + '.');
     const en = { word: 'vocabulary', grammar: 'grammar', listen: 'listening', read: 'reading', write: 'writing', pron: 'pronunciation', speak: 'speaking' };
@@ -10575,7 +10576,7 @@ function coachContext() {
     const allActs = acts.slice(-5).map((x) => actLabel(x) + (x.score != null ? ' ' + x.score + '%' : ''));
     if (allActs.length) L.push('Recent: ' + allActs.join(' | ') + '.');
     const u = (typeof nextUnit === 'function') ? nextUnit() : null;
-    if (u) L.push('Current unit: ' + u.n + ' - ' + u.title + '.');
+    if (u) L.push('Current unit: ' + u.n + ' - ' + ((u.topics && u.topics[0]) || ('unit ' + u.n)) + '.');
     if (mis) {
       const bk = (S.book || []).slice(0, 5).map((w) => (typeof w === 'string' ? w : (w && w.en) || '')).filter(Boolean);
       if (bk.length) L.push('Words he keeps missing: ' + bk.join(', ') + '.');
@@ -10905,7 +10906,7 @@ function talkTopics() {
     const name = String(u.title || '').split('·')[0].trim();
     if (seen[name]) return;
     seen[name] = 1;
-    out.push({ id: u.id, n: u.n, ar: name, words: unitWords(u).slice(0, 4).map((w) => w.en).join(' · ') });
+    out.push({ id: u.id, n: u.n, ar: name, en: (u.topics && u.topics[0]) || '', words: unitWords(u).slice(0, 4).map((w) => w.en).join(' · ') });
   });
   return out.slice(0, 8);
 }
@@ -10951,7 +10952,7 @@ function talkSend() {
     + ' Never talk about the Arabic language or about learning Arabic: this is an English lesson.';
   /* الدالة بترفض أي رسالة فوق ١٢٠٠ حرف — نفصل السياق في رسالة تانية */
   /* موضوع الدرس بالإنجليزي: العربي في البرومبت كان بيخلي الموديل يفتكر إنه بيدرّس عربي */
-  const topicEn = String((TALK.t && (TALK.t.words || TALK.t.en)) || 'everyday English');
+  const topicEn = String((TALK.t && (TALK.t.en || TALK.t.words)) || 'everyday English');
   const sysA = (AI_TALK_SYS + ' Topic: ' + topicEn + '.' + talkRules).slice(0, 1150);
   const sysB = String(talkCtx || '').trim().slice(0, 1150);
   const msgs = [{ role: 'system', content: sysA }];
@@ -10963,7 +10964,7 @@ function talkSend() {
     const idx = TALK.msgs.length;
     TALK.msgs.push({ role: 'assistant', content: par.en || 'Nice! Tell me more.', ar: par.ar });
     TALK.busy = false; render();
-    if (!par.en) talkEnFix(idx);
+    if (!par.en || talkBadEn(par.en)) talkEnFix(idx);   // سطر عربي أو نقحرة = نعيد الطلب مرة واحدة
     else talkArFill(par.en, idx);   // التلميح دايماً ترجمة للسطر الظاهر، مش سطر الموديل الأصلي
     /* مفيش تحليل تلقائي بين الرسايل: التحليل مرة واحدة بس لما يدوس «خلصت الكلام» */
     if (TALK.call) callSay(par.en || 'Nice! Tell me more.');
@@ -11055,6 +11056,19 @@ function talkArClean(s) {
   if (out.length > 110) out = out.slice(0, 110).trim();
   return out;
 }
+/* نقحرة عربية بحروف لاتينية أو كلام عن اللغة العربية: مرفوض في سطر الإنجليزي */
+const TALK_TR = /\b(ahlan|marhaba|marhaban|shukran|shukraan|kayfa|haluk|halak|ismi|salam|salaam|sabah|masaa|ezayak|izzayak|azayak|habibi|inshallah|yalla|ma3a|salama)\b/i;
+function talkBadEn(t) {
+  const s = String(t || '');
+  if (!s) return false;
+  if (/[\u0600-\u06FF]/.test(s)) return true;
+  if (/arab/i.test(s) || /languag/i.test(s)) return true;
+  return TALK_TR.test(s);
+}
+function talkCleanTranslit(t) {
+  const keep = talkSentences(String(t || '')).filter((x) => !talkBadEn(x));
+  return keep.join(' ').trim();
+}
 function talkSplit(raw) {
   const clean = String(raw || '').replace(/```/g, '').replace(/\*\*/g, '').trim();
   let en = '', ar = '', enQ = '';
@@ -11086,16 +11100,17 @@ function talkEnFix(i) {
   if (!TALK) return;
   const lastUser = TALK.msgs.slice(0, i).filter((m) => m.role === 'user').slice(-1)[0];
   const said = String((lastUser && lastUser.content) || 'hi').slice(0, 200);
-  const topic = (TALK.t && TALK.t.ar) ? String(TALK.t.ar) : 'everyday English';
+  const topic = String((TALK.t && (TALK.t.en || TALK.t.words)) || 'everyday English');
   aiQueue(() => aiCall([
-    { role: 'system', content: 'You are a friendly English partner for an Egyptian A1 beginner. Topic: ' + topic + '. Reply with EXACTLY two lines and nothing else.\nEN: one or two very simple English sentences (12 words max) plus one easy question. English letters only, never Arabic in this line.\nAR: the same meaning in short Egyptian colloquial Arabic, one short line.' },
+    { role: 'system', content: 'You are a friendly ENGLISH partner for an Egyptian A1 beginner. Topic: ' + topic + '. Reply with EXACTLY two lines and nothing else.\nEN: one or two very simple English sentences (12 words max) plus one easy question. English words and English letters only: no Arabic, no Arabic words written in Latin letters (never ahlan, marhaba, shukran, kayfa, haluk), and never mention the Arabic language.\nAR: the same meaning in short Egyptian colloquial Arabic, one short line.' },
     { role: 'user', content: said }
   ], { timeout: 12000 }), 1).then((raw) => {
     if (!TALK) return;
     const m = TALK.msgs[i];
     if (!m || m.role !== 'assistant') return;
     const par = talkSplit(raw);
-    if (par.en && talkLangLine(par.en) === 'en') m.content = par.en;
+    if (par.en && talkLangLine(par.en) === 'en' && !talkBadEn(par.en)) m.content = par.en;
+    else { const clean = talkCleanTranslit(m.content); if (clean) m.content = clean; }   // آخر حل: سطر إنجليزي نضيف بدون نقحرة
     m.ar = '';
     render();
     talkArFill(m.content, i);
@@ -12701,7 +12716,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.176';
+const APP_VER = '5.177';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
