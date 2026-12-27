@@ -10,6 +10,18 @@ const CLOUD = {
   region: 'eu-west-2'
 };
 
+/* تشخيص المزامنة — يتقرأ من الكونسول: window.__syncDebug */
+if (typeof window !== 'undefined') window.__syncDebug = { kicks: 0, attempts: 0, reasons: {}, lastReason: '', lastAt: 0, queued: 0 };
+function dbgSync(key, reason) {
+  try {
+    const d = window.__syncDebug; if (!d) return;
+    if (key === 'kick') d.kicks++; else d.attempts++;
+    if (reason) { d.reasons[reason] = (d.reasons[reason] || 0) + 1; d.lastReason = reason; }
+    d.lastAt = Date.now();
+    if (typeof SyncQueue !== 'undefined') { try { d.queued = SyncQueue.size(); } catch (e) {} }
+  } catch (e) {}
+}
+
 function cloudReady() {
   return !!(CLOUD.enabled && CLOUD.url && CLOUD.anonKey);
 }
@@ -345,9 +357,11 @@ var CloudSync = {
   },
 
   async flush() {
-    if (!cloudReady() || !CloudAuth.isIn()) return { ok: false, reason: 'signed_out' };
+    dbgSync('attempt');
+    if (!cloudReady()) { dbgSync('attempt', 'cloud_off'); return { ok: false, reason: 'cloud_off' }; }
+    if (!CloudAuth.isIn()) { dbgSync('attempt', 'signed_out'); return { ok: false, reason: 'signed_out' }; }
     const session = await CloudAuth.ensureFresh();
-    if (!session) return { ok: false, reason: 'no_session' };
+    if (!session) { dbgSync('attempt', 'no_session'); return { ok: false, reason: 'no_session' }; }
     let pushed = 0, failed = 0;
     for (const op of SyncQueue.due()) {
       if (op.kind === 'snapshot') {
@@ -501,10 +515,11 @@ CloudSync.startAutoFlush = function () {
   this._autoStarted = true;
   const kick = () => {
     try {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-      if (typeof cloudReady !== 'function' || !cloudReady()) return;
-      if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) return;
-      if (!SyncQueue.due().length) return;
+      dbgSync('kick');
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) { dbgSync('kick', 'offline'); return; }
+      if (typeof cloudReady !== 'function' || !cloudReady()) { dbgSync('kick', 'cloud_off'); return; }
+      if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) { dbgSync('kick', 'signed_out'); return; }
+      if (!SyncQueue.due().length) { dbgSync('kick', 'nothing_due'); return; }
       this.syncNow().catch(() => {});
     } catch (e) {}
   };
@@ -517,6 +532,14 @@ CloudSync.startAutoFlush = function () {
   this._autoTimer = setInterval(kick, 20000);
   setTimeout(kick, 4000);
 };
+
+/* تشغيل تلقائي بعد التعريف — النداء القديم في app.js كان قبل تعريف CloudSync فبيتخطّى */
+try {
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => CloudSync.startAutoFlush());
+    else CloudSync.startAutoFlush();
+  }
+} catch (e) {}
 
 /* ---------- تسجيل الدخول بجوجل (OAuth عبر Supabase) ---------- */
 CloudAuth.signInWithGoogle = function (redirectTo) {
