@@ -309,10 +309,11 @@ check('المدرب بيمر على Edge Function بس — مفيش مفتاح �
   assert(html.indexOf("headers['Authorization'] = 'Bearer ' + CloudAuth.session().access_token") > -1, 'الطلب مش بيبعت توكن المستخدم');
   assert(/AI_EP = \[\];/.test(html), 'لسه فيه endpoint مباشر');
   const fn = fs.readFileSync(path.join(ROOT, 'supabase/functions/coach/index.ts'), 'utf8');
-  assert(/Deno\.env\.get\('AI_API_KEY'\)/.test(fn), 'المفتاح مش من الأسرار');
+  const prov = fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-gemini/index.ts'), 'utf8') + fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-groq/index.ts'), 'utf8');
+  assert(/Deno\.env\.get\('GEMINI_API_KEY'\)/.test(prov) && /Deno\.env\.get\('GROQ_API_KEY'\)/.test(prov), 'المفاتيح مش من الأسرار');
   assert(!/sk-[A-Za-z0-9]{10,}/.test(fn), 'فيه مفتاح مكتوب في الكود');
   assert(!/SERVICE_ROLE/i.test(fn), 'service_role ظهر في الدالة');
-  assert(/getUser\(\)/.test(fn) && /rate_limited/.test(fn), 'مفيش تحقق مستخدم أو حد استخدام');
+  assert(/userClient\(req\)/.test(fn) && /PER_HOUR/.test(fn) && /coach_calls/.test(fn), 'مفيش تحقق مستخدم أو حد استخدام');
   return 'Edge Function + توكن المستخدم + حد ٤٠/ساعة';
 });
 
@@ -340,6 +341,25 @@ check('البوابة مفيش فيها زرار مزوّد وهو مش متظب
   assert(iGoogle > iFlag && iGoogle < iClose, 'زرار جوجل مش جوّه الفلاج');
   assert(iMail > iClose, 'فورم الإيميل مش بعد بلوك جوجل (يعني مش أول الكارت)');
   return 'جوجل مخفي · الإيميل أول';
+});
+
+check('تعدّد المزوّدين: كل مزوّد في دالته، والراوتر بيحوّل ويقول busy', () => {
+  const fnDir = path.join(ROOT, 'supabase/functions');
+  ['coach', 'provider-gemini', 'provider-groq'].forEach((d) => {
+    assert(fs.existsSync(path.join(fnDir, d, 'index.ts')), 'ناقص دالة ' + d);
+  });
+  const g = fs.readFileSync(path.join(fnDir, 'provider-gemini/index.ts'), 'utf8');
+  const r = fs.readFileSync(path.join(fnDir, 'provider-groq/index.ts'), 'utf8');
+  const c = fs.readFileSync(path.join(fnDir, 'coach/index.ts'), 'utf8');
+  assert(/GEMINI_API_KEY/.test(g) && !/GROQ_API_KEY/.test(g), 'جيميني بيقرأ مفتاح غلط');
+  assert(/GROQ_API_KEY/.test(r) && !/GEMINI_API_KEY/.test(r), 'جروق بيقرأ مفتاح غلط');
+  assert(/PROVIDERS/.test(c) && /coolUntil/.test(c), 'الراوتر مش فيه ترتيب ولا تهدئة');
+  assert(/error: 'busy'/.test(c) && /503/.test(c), 'مفيش رجوع busy عند فشل الكل');
+  assert(/provider-/.test(c), 'الراوتر مش بينادي دوال المزوّدين');
+  [g, r, c].forEach((src) => {
+    assert(!/sk-[A-Za-z0-9]{16,}/.test(src) && !/AIza[0-9A-Za-z_-]{20,}/.test(src) && !/gsk_[A-Za-z0-9]{20,}/.test(src), 'فيه مفتاح مكتوب في الكود');
+  });
+  return 'gemini + groq + router';
 });
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
