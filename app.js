@@ -2319,7 +2319,7 @@ function readBody(it) {
   return `<div class="run">
     <div class="passage">
       <b style="font-size:13.5px;display:block;direction:ltr;text-align:left">${p.title}</b>
-      <p class="ptext">${p.text}</p>
+      <p class="ptext" style="white-space:pre-line">${p.text}</p>
       <div class="gloss">${(p.gloss || []).map(([en, ar]) => `<span class="g"><b dir="ltr">${en}</b> ${ar}</span>`).join('')}</div>
     </div>
     <p class="q" dir="auto" style="margin-top:14px">${it.q}</p>
@@ -2381,6 +2381,7 @@ function speakBody(it) {
       <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
       ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
     </div>` : (isTest ? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-speakshow>وريّني الإجابة</button>`)}
+    ${(SRES && (SRES.state === 'error' || SRES.state === 'unsupported')) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-speakpass>عدّيها من غير احتساب</button>` : ''}
     <button class="btn full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'}</button>
   </div>`;
 }
@@ -2436,6 +2437,8 @@ function runResult() {
 let REC = null, CHUNKS = [], RECURL = null;
 async function toggleRec() {
   if (REC && REC.state === 'recording') { REC.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('المتصفح ده مش بيسجل صوت'); return; }
+  if (!window.MediaRecorder) { toast('التسجيل مش مدعوم في المتصفح ده'); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     REC = new MediaRecorder(stream); CHUNKS = [];
@@ -2447,7 +2450,10 @@ async function toggleRec() {
       render();
     };
     REC.start(); render();
-  } catch (e) { toast('محتاج إذن المايك من المتصفح'); }
+  } catch (e) {
+    const n = (e && e.name) || '';
+    toast(n === 'NotAllowedError' ? 'المايك مقفول للسايت — القفل جنب اللينك → الأذونات → الميكروفون → سماح' : n === 'NotFoundError' ? 'مفيش مايك متاح' : 'التسجيل فشل (' + (n || 'unknown') + ')');
+  }
 }
 
 /* ---------- إنهاء الجلسة ---------- */
@@ -2619,6 +2625,19 @@ function srScore(target, said) {
   return { state: 'done', target: target, heard: said, hit: hit, tot: tw.length, score: tw.length ? hit / tw.length : 0, diff: diff, extra: pool };
 }
 /* فتح المايك مرة واحدة، وترجيع النتيجة للكولر */
+/* رسالة مفهومة لكل خطأ تعرف على كلام — ومنعرضش رسالة عامة أبداً */
+function srErrText(code) {
+  const c = String(code || '');
+  if (c === 'not-allowed' || c === 'PermissionDenied' || c === 'permission-denied') return 'المايك مقفول للسايت. دوس على القفل جنب اللينك → الأذونات → الميكروفون → سماح، وبعدين اعمل ريفريش.';
+  if (c === 'audio-capture' || c === 'NotFoundError') return 'مفيش مايك متاح على الجهاز.';
+  if (c === 'no-speech') return 'مسمعتش صوت. جرّب تاني واتكلم أوضح.';
+  if (c === 'network') return 'التعرف على الكلام محتاج إنترنت والطلب فشل. اتأكد من النت وجرّب تاني.';
+  if (c === 'service-not-allowed') return 'خدمة التعرف على الكلام مقفولة في المتصفح.';
+  if (c === 'aborted') return 'التسجيل اتقطع قبل ما أسمع. جرّب تاني.';
+  if (c === 'language-not-supported') return 'المتصفح مش بيدعم التعرف على الإنجليزي.';
+  if (c === 'start') return 'مش قادر أبدأ التسجيل. اضغط تاني.';
+  return 'حصلت مشكلة في التسجيل (' + (c || 'unknown') + '). جرّب تاني.';
+}
 function srListen(target, cb) {
   if (!SR) { cb({ state: 'unsupported' }); return; }
   let rec;
@@ -2643,8 +2662,7 @@ function speechPanel(res, opts) {
   if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح بالإنجليزي</span></div>`;
   if (res.state === 'unsupported') return `<div class="fb bad"><b>التسجيل مش شغال على المتصفح ده</b><span class="fbline">المتصفح مابيدعمش التعرف على الكلام. جرّب من Chrome على أندرويد أو الكمبيوتر. الخطوة دي مش هتتحسب من غير ما تتقال بصوت.</span></div>`;
   if (res.state === 'error') {
-    const map = { 'no-speech': 'مسمعتش صوت. جرّب تاني واتكلم أوضح.', 'not-allowed': 'المتصفح مش مسموح له بالمايك. لازم توافق على إذن المايك من إعدادات الموقع.', 'audio-capture': 'مش لاقي مايك.', 'network': 'التعرف على الكلام محتاج إنترنت. جرّب تاني.', 'service-not-allowed': 'خدمة التعرف على الكلام مقفولة في المتصفح.' };
-    return `<div class="fb bad"><b>ماحصلش تسجيل</b><span class="fbline">${map[res.code] || 'حصلت مشكلة في التسجيل. جرّب تاني.'}</span></div>`;
+    return `<div class="fb bad"><b>ماحصلش تسجيل</b><span class="fbline">${srErrText(res.code)}</span></div>`;
   }
   const pct = Math.round((res.score || 0) * 100);
   const okTone = res.score >= 0.7;
@@ -2692,8 +2710,7 @@ function speakResultHtml(it) {
   if (SRES.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح بالإنجليزي</span></div>`;
   if (SRES.state === 'unsupported') return `<div class="fb bad"><b>التسجيل مش شغال على المتصفح ده</b><span class="fbline">المتصفح مابيدعمش التعرف على الكلام. جرّب Chrome. الخطوة دي مش هتتحسب من غير ما تتقال بصوت.</span></div>`;
   if (SRES.state === 'error') {
-    const map = { 'no-speech': 'مسمعتش صوت. جرّب تاني واتكلم أوضح.', 'not-allowed': 'المتصفح مش مسموح له بالمايك. لازم توافق على إذن المايك.', 'audio-capture': 'مش لاقي مايك.', 'network': 'التحقق محتاج إنترنت. جرّب تاني.' };
-    return `<div class="fb bad"><b>ماحصلش تسجيل</b><span class="fbline">${map[SRES.code] || 'حصلت مشكلة في التسجيل. جرّب تاني.'}</span></div>`;
+    return `<div class="fb bad"><b>ماحصلش تسجيل</b><span class="fbline">${srErrText(SRES.code)}</span></div>`;
   }
   const hitN = SRES.diff.filter((d) => d.ok).length, totN = SRES.diff.length;
   const pct = Math.round((SRES.score || 0) * 100);
@@ -8251,7 +8268,7 @@ function pronToggleRec() {
       render();
     };
     PREC.start(); PRON.rec = true; render();
-  }).catch(() => toast('محتاج إذن المايك من المتصفح'));
+  }).catch((e) => { const n = (e && e.name) || ''; toast(n === 'NotAllowedError' ? 'المايك مقفول للسايت — القفل جنب اللينك → الأذونات → الميكروفون → سماح' : n === 'NotFoundError' ? 'مفيش مايك متاح' : 'التسجيل فشل (' + (n || 'unknown') + ')'); });
 }
 function pronPlayMine() { if (PURL) { const a = new Audio(PURL); a.play(); } }
 function pronCheck() {
@@ -10231,8 +10248,7 @@ function tsaySpkPanel(spk) {
   if (!spk) return '';
   if (spk.state === 'listening') return '';
   if (spk.state === 'error') {
-    const map = { 'no-speech': 'مسمعتش صوت. جرّب تاني واتكلم أوضح.', 'not-allowed': 'المتصفح مش مسموح له بالمايك. لازم توافق على إذن المايك من إعدادات الموقع.', 'audio-capture': 'مش لاقي مايك.', 'network': 'التعرف على الكلام محتاج إنترنت. جرّب تاني.', 'service-not-allowed': 'خدمة التعرف على الكلام مقفولة في المتصفح.' };
-    return `<div class="fb bad" style="margin-top:14px"><b>ماحصلش تسجيل</b><span class="fbline">${map[spk.code] || 'حصلت مشكلة في التسجيل. جرّب تاني.'}</span></div>`;
+    return `<div class="fb bad" style="margin-top:14px"><b>ماحصلش تسجيل</b><span class="fbline">${srErrText(spk.code)}</span></div>`;
   }
   return '';
 }
@@ -11468,7 +11484,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.182';
+const APP_VER = '5.183';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12048,7 +12064,7 @@ function bind() {
     const rc = app.querySelector('[data-rec]');
     if (rc) rc.addEventListener('click', toggleRec);
     const sc = app.querySelector('[data-scheck]');
-    if (sc) sc.addEventListener('click', () => { const it = RUN && RUN.steps[RUN.i]; if (it) { toggleRec(); speakCheck(it.model); } });
+    if (sc) sc.addEventListener('click', () => { const it = RUN && RUN.steps[RUN.i]; if (it) speakCheck(it.model); });
     const spkPass = app.querySelector('[data-speakpass]');
     if (spkPass) spkPass.addEventListener('click', speakSelfPass);
     if (RUN && !RUN.done && RUN.steps[RUN.i] && RUN.spokeFor !== RUN.i) {
