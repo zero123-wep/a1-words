@@ -2115,7 +2115,7 @@ function buildDaily() {
     pickRotate(c.grammar.items, n, seed).forEach((x) => sSteps.push(varyItem({ kind: 'mcq', sec: 'grammar', ...x })));
     pickRotate(c.listen.items, n, seed + 1).forEach((x) => sSteps.push({ kind: 'listen', sec: 'listen', ...x }));
     if (c.read) pickRotate(c.read.items, Math.min(2, n), seed + 2).forEach((x) => sSteps.push({ kind: 'read', sec: 'read', passage: c.read, ...x }));
-    pickRotate(c.write.items, Math.min(2, n), seed + 3).forEach((x) => sSteps.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
+    pickRotate(c.write.items, Math.min(2, n), seed + 3).forEach((x) => sSteps.push({ ...x, kind: x.kind === 'order' ? 'order' : x.kind === 'type' ? 'type' : 'fill', sec: 'write' }));
     pickRotate(c.pron.items, n, seed + 4).forEach((x) => sSteps.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
     pickRotate(c.speak.items, 1, seed + 5).forEach((x) => sSteps.push({ kind: 'speak', sec: 'speak', ...x }));
   }
@@ -2156,7 +2156,7 @@ function buildTest(u) {
     if (c.grammar) shuffleIn(c.grammar.items).slice(0, 4).forEach((x) => items.push(varyItem({ ...x, kind: 'mcq', sec: 'grammar' })));
     if (c.listen) shuffleIn(c.listen.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'listen', sec: 'listen' }));
     if (c.read) shuffleIn(c.read.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
-    if (c.write) shuffleIn(c.write.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
+    if (c.write) shuffleIn(c.write.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: x.kind === 'order' ? 'order' : x.kind === 'type' ? 'type' : 'fill', sec: 'write' }));
     if (c.pron) shuffleIn(c.pron.items).slice(0, 2).forEach((x) => items.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
     /* التحدث بيتقاس بالصوت — بنحطه بس لو المتصفح بيدعم التسجيل */
     if (c.speak && typeof SR !== 'undefined' && SR) shuffleIn(c.speak.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'speak', sec: 'speak' }));
@@ -2343,6 +2343,18 @@ function fillBody(it) {
     ${r.picked !== null ? feedbackHtml(it) : ''}
   </div>`;
 }
+function typeBody(it) {
+  const r = RUN, done = r.picked !== null, okNow = done && r.picked === it.a;
+  const val = (r.typed || '').replace(/"/g, '&quot;');
+  return `<div class="run">
+    <p class="q">اكتب الإجابة بنفسك</p>
+    <p class="sentence">${it.before || ''}${done ? `<b class="en" style="color:var(--violet);border-bottom:2px dashed var(--line)">${((okNow ? (r.typed || it.a) : it.a) || '').replace(/</g,'&lt;')}</b>` : '<span class="blank">____</span>'}${it.after || ''}</p>
+    ${it.ar ? `<p class="kbd" style="text-align:center">${it.ar}</p>` : ''}
+    <input id="typeIn" class="typein" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" value="${done ? val : ''}" ${done ? 'disabled' : ''} placeholder="اكتب هنا بالإنجليزي" style="width:100%;margin-top:14px;padding:15px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-size:17px;font-weight:700;text-align:center;font-family:inherit" />
+    ${done ? '' : `<button class="btn full" data-typecheck style="margin-top:12px">تحقّق</button>`}
+    ${done ? feedbackHtml(it) : ''}
+  </div>`;
+}
 function orderBody(it) {
   const r = RUN, used = r.built.map((b) => b.idx);
   const pool = it.words.map((w, i) => ({ w, i })).filter((x) => !used.includes(x.i));
@@ -2372,6 +2384,14 @@ function speakBody(it) {
     <button class="btn full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'}</button>
   </div>`;
 }
+function grammarRuleCard(g) {
+  if (!g || !g.explain || !g.explain.length) return '';
+  return `<div class="card" style="padding:14px;margin-bottom:12px">
+    <div class="between"><b style="font-size:13.5px" dir="auto">${bdi(g.title || 'القاعدة')}</b><span class="kbd">اقرا القاعدة الأول</span></div>
+    ${g.explain.map((l, i) => `<p class="sub" style="margin-top:${i ? 8 : 10}px;line-height:1.9" dir="auto">${bdi(l)}</p>`).join('')}
+    ${g.table ? `<div style="margin-top:10px">${gGuideTable(g.table)}</div>` : ''}
+  </div>`;
+}
 function screenRun() {
   const r = RUN;
   if (!r) return screenHome();
@@ -2383,10 +2403,15 @@ function screenRun() {
   if (it.kind === 'word') body = wordBody(it);
   else if (it.kind === 'order') body = orderBody(it);
   else if (it.kind === 'fill') body = fillBody(it);
+  else if (it.kind === 'type') body = typeBody(it);
   else if (it.kind === 'read') body = readBody(it);
   else if (it.kind === 'listen' || it.kind === 'pron') body = listenBody(it);
   else if (it.kind === 'speak') body = speakBody(it);
   else body = mcqBody(it);
+  if (r.i === 0 && it.sec === 'grammar' && it.kind === 'mcq') {
+    const cc = (r.c || (r.u ? contentOf(r.u) : null));
+    if (cc && cc.grammar) body = grammarRuleCard(cc.grammar) + body;
+  }
   return `<div class="screen run${stepAnim ? ' stepin' : ''}">${runTop()}${body}</div>`;
 }
 function runResult() {
@@ -2546,7 +2571,7 @@ function drillPool(k, onlyUnit) {
     } else if (k === 'grammar' && c.grammar) c.grammar.items.forEach((x) => out.push({ ...x, kind: 'mcq', sec: 'grammar' }));
     else if (k === 'listen' && c.listen) c.listen.items.forEach((x) => out.push({ ...x, kind: 'listen', sec: 'listen' }));
     else if (k === 'read' && c.read) c.read.items.forEach((x) => out.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
-    else if (k === 'write' && c.write) c.write.items.forEach((x) => out.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
+    else if (k === 'write' && c.write) c.write.items.forEach((x) => out.push({ ...x, kind: x.kind === 'order' ? 'order' : x.kind === 'type' ? 'type' : 'fill', sec: 'write' }));
     else if (k === 'pron' && c.pron) c.pron.items.forEach((x) => out.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
     else if (k === 'speak' && c.speak) c.speak.items.forEach((x) => out.push({ kind: 'speak', sec: 'speak', ...x }));
   });
@@ -2706,7 +2731,7 @@ function drillItems(k, lvl) {
     if (k === 'grammar' && c.grammar) c.grammar.items.forEach((x) => band.push(varyItem({ ...x, kind: 'mcq', sec: 'grammar' })));
     if (k === 'listen' && c.listen) c.listen.items.forEach((x) => band.push({ ...x, kind: 'listen', sec: 'listen' }));
     if (k === 'read' && c.read) c.read.items.forEach((x) => band.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
-    if (k === 'write' && c.write) c.write.items.forEach((x) => band.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
+    if (k === 'write' && c.write) c.write.items.forEach((x) => band.push({ ...x, kind: x.kind === 'order' ? 'order' : x.kind === 'type' ? 'type' : 'fill', sec: 'write' }));
     if (k === 'pron' && c.pron) c.pron.items.forEach((x) => band.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
     if (k === 'speak' && c.speak) c.speak.items.forEach((x) => band.push({ kind: 'speak', sec: 'speak', ...x }));
   });
@@ -3148,7 +3173,7 @@ function drillPoolFor(k, unitIds) {
     const c = contentOf(u); if (!c) return;
     if (k === 'listen' && c.listen) c.listen.items.forEach((x) => out.push({ ...x, kind: 'listen', sec: 'listen' }));
     else if (k === 'read' && c.read) c.read.items.forEach((x) => out.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
-    else if (k === 'write' && c.write) c.write.items.forEach((x) => out.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
+    else if (k === 'write' && c.write) c.write.items.forEach((x) => out.push({ ...x, kind: x.kind === 'order' ? 'order' : x.kind === 'type' ? 'type' : 'fill', sec: 'write' }));
     else if (k === 'pron' && c.pron) c.pron.items.forEach((x) => out.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
     else if (k === 'speak' && c.speak) c.speak.items.forEach((x) => out.push({ kind: 'speak', sec: 'speak', ...x }));
   });
@@ -11427,7 +11452,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.179';
+const APP_VER = '5.180';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11975,6 +12000,24 @@ function bind() {
       if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
       render();
       autoAdvance(ok);
+    });    const tchk = app.querySelector('[data-typecheck]');
+    const tin = app.querySelector('#typeIn');
+    if (tin) {
+      const go2 = () => { const b2 = app.querySelector('[data-typecheck]'); if (b2) b2.click(); };
+      tin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go2(); } });
+      if (!tin.disabled) setTimeout(() => tin.focus(), 60);
+    }
+    if (tchk) tchk.addEventListener('click', () => {
+      const it = RUN.steps[RUN.i];
+      const el = app.querySelector('#typeIn');
+      const val = ((el && el.value) || '').trim();
+      if (!val) { toast('اكتب الإجابة الأول'); return; }
+      const norm = (x) => String(x).toLowerCase().replace(/[’]/g, "'").replace(/[.,!?;:]/g, '').replace(/\s+/g, ' ').trim();
+      const ok = norm(val) === norm(it.a) || (Array.isArray(it.alt) && it.alt.some((x) => norm(x) === norm(val)));
+      RUN.typed = val; RUN.picked = ok ? it.a : -1;
+      skHit(it.sec, ok);
+      if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
+      render();
     });
     const nx = app.querySelector('[data-next]');
     if (nx) nx.addEventListener('click', nextStep);
