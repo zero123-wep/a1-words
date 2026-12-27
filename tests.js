@@ -8,9 +8,15 @@ const cp = require('child_process');
 const ROOT = __dirname;
 let pass = 0, fail = 0;
 const results = [];
+const pending = [];
 function check(name, fn) {
   try {
     const msg = fn();
+    if (msg && typeof msg.then === 'function') {
+      pending.push(msg.then((v) => { pass++; results.push('✓ ' + name + (v ? ' — ' + v : '')); },
+        (e) => { fail++; results.push('✗ ' + name + ' — ' + e.message); }));
+      return;
+    }
     pass++;
     results.push('✓ ' + name + (msg ? ' — ' + msg : ''));
   } catch (e) {
@@ -136,7 +142,11 @@ check('الاستيراد بيسأل قبل الاستبدال (مفيش است�
 /* ---------- 8) السحابة مقفولة ومفيش مفاتيح ---------- */
 check('طبقة السحابة موجودة ومقفولة، والمفتاح publishable بس', () => {
   assert(html.includes('const CLOUD = {'), 'مفيش CLOUD');
-  assert(/enabled:\s*false/.test(html), 'CLOUD مش مقفول');
+  assert(/enabled:\s*true/.test(html), 'CLOUD مش مفتوح للمرحلة ٣');
+  assert(/sb_publishable_/.test(html), 'المفتاح مش publishable');
+  assert(!/service_role/.test(html), 'service_role ظهر في الواجهة — ممنوع');
+  assert(/const CloudAuth = \{/.test(html) && /async signIn\(/.test(html), 'مفيش مصادقة');
+  assert(/const CloudSync = \{/.test(html) && /merge\(/.test(html), 'مفيش مزامنة أو دمج');
   const key = (html.match(/anonKey:\s*'([^']*)'/) || [])[1] || '';
   assert(key === '' || /^sb_publishable_/.test(key), 'المفتاح مش publishable: ' + key.slice(0, 12));
   ['CloudAuth', 'SyncQueue', 'cloudReady'].forEach((n) => assert(html.includes(n), 'ناقص ' + n));
@@ -160,6 +170,66 @@ check('IndexedDB كنسخة احتياطية وPWA تحديث آمن', () => {
   return 'IDB + SW';
 });
 
-console.log(results.join('\n'));
-console.log(`\n${pass} ناجح · ${fail} فاشل`);
-process.exit(fail ? 1 : 0);
+/* ---------- المزامنة: منطق حقيقي بيتنفّذ في بيئة معزولة ---------- */
+function cloudSandbox(state) {
+  const store = {};
+  const ls = {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: (k) => { delete store[k]; }
+  };
+  const src = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  const factory = new Function('localStorage', 'window', 'fetch', 'S', 'save', 'bdi', 'fmt', src +
+    '\nreturn { CloudAuth, SyncQueue, CloudSync, CLOUD, cloudReady };');
+  const api = factory(ls, { crypto: { randomUUID: () => 'id-' + Math.random().toString(36).slice(2, 8) } }, () => { throw new Error('no net in tests'); }, state, () => {}, (x) => String(x), (x) => String(x));
+  return { api, store };
+}
+
+check('طابور المزامنة: تراجع أسّي بحد أقصى، وتقليل الـsnapshots', () => {
+  const { api } = cloudSandbox({ words: {} });
+  const q = api.SyncQueue;
+  assert(q.backoff(0) === 120000, 'أول تأخير مش دقيقتين');
+  assert(q.backoff(3) === 960000, 'التراجع مش أسّي');
+  assert(q.backoff(20) === 3600000, 'مفيش حد أقصى للساعة');
+  q.enqueue('snapshot', { a: 1 }, 1);
+  q.enqueue('snapshot', { a: 2 }, 2);
+  assert(q.size() === 1, 'الـsnapshots بتتكدّس بدل ما تتحدّث');
+  const op = q.due()[0];
+  q.markFailed(op.id);
+  assert(q.due().length === 0, 'العملية الفاشلة رجعت فورًا بدل ما تستنى');
+  return 'backoff + dedupe';
+});
+
+check('الدمج: السيرفر الأحدث بيكسب، والأقدم بيتحسب تعارض', () => {
+  const state = { words: { hello: { m: 'learning', a: 2, c: 1, r: 1000 } } };
+  const { api } = cloudSandbox(state);
+  const applied = api.CloudSync.merge([
+    { word_id: 'hello', mastery_state: 'mastered', attempts: 5, correct: 5, updated_at: new Date(5000).toISOString() },
+    { word_id: 'hi', mastery_state: 'learning', attempts: 1, correct: 1, updated_at: new Date(500).toISOString() }
+  ]);
+  assert(applied === 2, 'الدمج ما طبّقش الصفوف الأحدث: ' + applied);
+  assert(state.words.hello.m === 'mastered', 'الصف الأحدث من السيرفر ما اتطبّقش');
+  assert(state.words.hi && state.words.hi.m === 'learning', 'الكلمة الجديدة ما اتضافتش');
+  const applied2 = api.CloudSync.merge([
+    { word_id: 'hello', mastery_state: 'new', attempts: 0, correct: 0, updated_at: new Date(2000).toISOString() }
+  ]);
+  assert(applied2 === 0 && api.CloudSync.conflict === 1, 'التعارض ما اتكشفش');
+  return 'merge + conflict';
+});
+
+check('المصادقة: الجلسة بتتحفظ وبتتمسح، والخروج بينضّفها', async () => {
+  const { api, store } = cloudSandbox({ words: {} });
+  const a = api.CloudAuth;
+  assert(a.isIn() === false, 'الجلسة مفيهاش حد في البداية');
+  a.saveSession({ access_token: 't', refresh_token: 'r', expires_at: Date.now() + 60000, user: { id: 'u1', email: 'a@b.c' } });
+  assert(a.isIn() === true && a.user().id === 'u1', 'الجلسة ما اتحفظتش');
+  await a.signOut();
+  assert(a.isIn() === false && store.a1_session === undefined, 'الخروج ما نضّفش الجلسة');
+  return 'session';
+});
+
+Promise.all(pending).then(() => {
+  console.log(results.join('\n'));
+  console.log(`\n${pass} ناجح · ${fail} فاشل`);
+  process.exit(fail ? 1 : 0);
+});
