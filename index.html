@@ -920,6 +920,8 @@ function noteErr(kind, msg, where) {
     S.errs.push({ t: Date.now(), v: (typeof APP_VER !== 'undefined' ? APP_VER : ''), k: kind, m: m, w: String(where || '').slice(0, 120) });
     if (S.errs.length > 10) S.errs = S.errs.slice(-10);
     save();
+    /* نفس الخطأ بيتبعت للسيرفر كمان (مرة واحدة كل ٥ ثواني) — عشان يتشاف من أي جهاز */
+    try { if (typeof cloudTelemetry === 'function') cloudTelemetry('error', { msg: m, where_: String(where || '').slice(0, 160) }); } catch (e) {}
   } catch (e) {}
 }
 const THEME_COLOR = { light: '#F5F7FC', white: '#FFFFFF', dark: '#080B18' };
@@ -2867,7 +2869,7 @@ function screenUnit(n) {
 
     <div class="card" style="padding:15px;margin-top:12px">
       <div class="between"><b style="font-size:13px">اختبار الوحدة</b><span class="kbd">${passed ? `أحسن نتيجة ${fmt(best || 0)}٪` : ready ? 'جاهز' : 'محتاج ٨٠٪ من الكلمات'}</span></div>
-      <p class="sub" style="margin-top:6px">${passed ? 'الوحدة اللي بعدها مفتوحة. تقدر تعيد الاختبار في أي وقت.' : ready ? '٢٤ سؤال على كل مهارات الوحدة: كلمات وقواعد واستماع وقراءة وكتابة ونطق. النجاح ٨٠٪.' : `لازم تتدرب على ${fmt(Math.ceil(ws.length * 0.8))} كلمة من ${fmt(ws.length)} الأول.`}</p>
+      <p class="sub" style="margin-top:6px">${passed ? 'الوحدة اللي بعدها مفتوحة. تقدر تعيد الاختبار في أي وقت.' : ready ? '٢٠ سؤال على كلمات وقواعد واستماع وقراءة الوحدة. النجاح ٨٠٪.' : `لازم تتدرب على ${fmt(Math.ceil(ws.length * 0.8))} كلمة من ${fmt(ws.length)} الأول.`}</p>
       <button class="btn full" style="margin-top:10px" data-test="${n}" ${ready ? '' : 'disabled'}>${passed ? 'أعد الاختبار' : 'ابدأ اختبار الوحدة'}</button>
     </div>
 
@@ -2943,8 +2945,6 @@ function buildTest(u) {
     if (c.grammar) shuffleIn(c.grammar.items).slice(0, 4).forEach((x) => items.push(varyItem({ ...x, kind: 'mcq', sec: 'grammar' })));
     if (c.listen) shuffleIn(c.listen.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'listen', sec: 'listen' }));
     if (c.read) shuffleIn(c.read.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
-    if (c.write) shuffleIn(c.write.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
-    if (c.pron) shuffleIn(c.pron.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'pron', sec: 'pron' }));
   }
   return { kind: 'test', u, c, steps: shuffleIn(items), i: 0, ok: 0, picked: null, built: [], done: false };
 }
@@ -3466,36 +3466,6 @@ function verbFor(verb, s) {
   return parts.join(' ');
 }
 const GRAMMAR_LESSONS = [
-  { lvl: 'A1', id: 'be', title: 'فعل be: am / is / are', tag: 'أنا / هو / هم',
-    explain: ['في الإنجليزي كل جملة لازم فيها فعل. لو مفيش فعل حركة، بنستخدم be: I am a student.', 'I am = I\'m · he / she / it is · you / we / they are', 'النفي: I\'m not tired · He isn\'t here · They aren\'t teachers.', 'السؤال: بنقدّم be قبل الفاعل — Are you ready? Is she your sister?'],
-    gen() { const s = pick1(GV.s); const be = s === 'I' ? 'am' : GV.s3.includes(s) ? 'is' : 'are'; const rest = pick1(['from Egypt', 'at home now', 'very tired', 'here']); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ ${rest}.`, be, ['am', 'is', 'are'], `مع ${s} بنستخدم ${be}.`); } },
-  { lvl: 'A1', id: 'there-is-are', title: 'there is / there are', tag: 'فيه / موجود',
-    explain: ['بنستخدم there is / there are لما نقول إن فيه حاجة في مكان: There is a book on the table.', 'there is + مفرد · there are + جمع: There are three chairs.', 'النفي: There isn\'t a bank here · There aren\'t any shops.', 'السؤال: Is there a hospital near here? Are there any students?'],
-    gen() { if (Math.random() < 0.5) { const n = pick1(['a chair', 'a book', 'a shop', 'a car', 'a table']); return mk(`There ___ ${n} in the room.`, 'is', ['are', 'be'], 'مع المفرد بنستخدم there is.'); } const n = pick1(['three chairs', 'two books', 'many shops', 'five students']); return mk(`There ___ ${n} in the street.`, 'are', ['is', 'be'], 'مع الجمع بنستخدم there are.'); } },
-  { lvl: 'A1', id: 'demonstratives', title: 'this / that / these / those', tag: 'ده / دي / دول',
-    explain: ['this = ده أو دي (حاجة قريبة) · that = ده أو دي (حاجة بعيدة)', 'these = دول (قريب) · those = دول (بعيد)', 'مع المفرد: this is / that is · مع الجمع: these are / those are', 'بنستخدمهم وإحنا بنشاور على حاجة قدامنا.'],
-    gen() { if (Math.random() < 0.5) return mk('___ is my book. (قريب مني)', 'This', ['These', 'Those'], 'حاجة واحدة قريبة = this.'); return mk('___ are my friends. (بعيد عني)', 'Those', ['This', 'That'], 'جمع بعيد = those.'); } },
-  { lvl: 'A1', id: 'possessives', title: 'صفات الملكية و \'s', tag: 'بتاعي / بتاعه',
-    explain: ['my بتاعي · your بتاعك · his بتاعه · her بتاعها · our بتاعنا · their بتاعهم', 'بنحطها قبل الاسم على طول: my book · his car · their house', 'مع اسم شخص بنزود \'s: Ali\'s car = عربية علي · Sara\'s bag = شنطة سارة', 'مش بنقول «my the book» ولا «the Ali car».'],
-    gen() { const p = pick1([['Sara', 'Her'], ['Ali', 'His'], ['my friends', 'Their'], ['we', 'Our']]); return mk(`This is ${p[0]}. ___ bag is new.`, p[1], ['His', 'Her', 'Their', 'Our'], `${p[0]} → ${p[1]} bag.`); } },
-  { lvl: 'A1', id: 'have-got', title: 'have got / has got', tag: 'عندي / عنده',
-    explain: ['have got = عندي · has got = عنده أو عندها', 'I / you / we / they have got · he / she / it has got', 'النفي: haven\'t got · hasn\'t got', 'السؤال: Have you got a pen? Has she got a car?'],
-    gen() { const s = pick1(GV.s); const hv = GV.s3.includes(s) ? 'has' : 'have'; const obj = pick1(['a new phone', 'a car', 'a big house', 'a dog']); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ got ${obj}.`, hv, ['has', 'have', 'is'], `مع ${s} بنستخدم ${hv} got.`); } },
-  { lvl: 'A1', id: 'some-any', title: 'some / any', tag: 'شوية / أي',
-    explain: ['some في الجملة المثبتة: I have some bread.', 'any في النفي والسؤال: I don\'t have any money. · Do you have any water?', 'some و any مع الجمع وغير المعدود، مش مع المفرد: some books · some water', 'في العرض بنستخدم some: Would you like some tea?'],
-    gen() { if (Math.random() < 0.5) return mk('I don\'t have ___ money.', 'any', ['some', 'many'], 'في النفي بنستخدم any.'); return mk('I have ___ bread in the kitchen.', 'some', ['any', 'much'], 'في المثبت بنستخدم some.'); } },
-  { lvl: 'A1', id: 'was-were', title: 'was / were', tag: 'كان',
-    explain: ['was و were هما الماضي من be: I was at home yesterday.', 'I / he / she / it → was · you / we / they → were', 'النفي: wasn\'t · weren\'t', 'السؤال: Were you at school? Was he tired?'],
-    gen() { const s = pick1(GV.s); const be = (s === 'I' || GV.s3.includes(s)) ? 'was' : 'were'; return mk(`${s[0].toUpperCase() + s.slice(1)} ___ at home yesterday.`, be, ['was', 'were', 'is'], `مع ${s} في الماضي بنستخدم ${be}.`); } },
-  { lvl: 'A1', id: 'prepositions-place', title: 'حروف الجر للمكان', tag: 'in / on / under',
-    explain: ['in = جوه · on = على · under = تحت', 'next to = جنب · behind = ورا · in front of = قدام', 'الترتيب: الحاجة + be + حرف الجر + المكان: The book is on the table.', 'مش بنقول «The table on the book» — المكان بييجي بعد حرف الجر.'],
-    gen() { const p = pick1([['under', 'تحت'], ['on', 'على'], ['in', 'جوه'], ['next to', 'جنب']]); return mk(`The cat is ___ the table. (${p[1]})`, p[0], ['on', 'in', 'under', 'next to'], `${p[1]} = ${p[0]}.`); } },
-  { lvl: 'A1', id: 'imperatives', title: 'الأمر: افتح / ما تفتحش', tag: 'أمر وطلب',
-    explain: ['الأمر بنستخدم فيه الفعل من غير فاعل: Open the door.', 'النفي: Don\'t + الفعل: Don\'t open the window.', 'بنستخدمه في التعليمات والطلب والنصيحة.', 'لو عايز تبقى مؤدب زوّد please: Please sit down.'],
-    gen() { const v = pick1([['open', 'the door'], ['close', 'the window'], ['clean', 'the room'], ['drink', 'your milk']]); if (Math.random() < 0.5) return mk(`___ ${v[0]} ${v[1]}. (ما تعملهاش)`, 'Don\'t', ['Doesn\'t', 'Not'], 'النفي في الأمر = Don\'t + الفعل.'); return mk(`___ ${v[1]}, please. (أمر مباشر)`, v[0][0].toUpperCase() + v[0].slice(1), [v[0] + 's', 'To ' + v[0]], 'الأمر = الفعل من غير فاعل ومن غير to.'); } },
-  { lvl: 'A1', id: 'object-pronouns', title: 'ضمائر المفعول', tag: 'me / him / her',
-    explain: ['ضمائر المفعول: me · you · him · her · it · us · them', 'بتحل محل الاسم بعد الفعل أو بعد حرف الجر: I see him. · This is for her.', 'I → me · he → him · she → her · we → us · they → them', 'مش بنقول «I see he» — بعد الفعل بنستخدم ضمير المفعول.'],
-    gen() { const p = pick1([['Ali', 'him'], ['Sara', 'her'], ['my friends', 'them']]); return mk(`I see ${p[0]} every day. I see ___ at school.`, p[1], ['he', 'she', 'they'], `${p[0]} بعد الفعل بياخد ${p[1]}.`); } },
   { lvl: 'A1', id: 'present-simple', title: 'المضارع البسيط', tag: 'روتين وحقائق',
     explain: ['بنستخدمه للحاجات اللي بتحصل دايمًا أو الروتين: I work every day.', 'مع he/she/it بنزود s على الفعل: She works.', 'النفي: don\'t / doesn\'t + الفعل الأصلي: He doesn\'t work.', 'السؤال: Do/Does + الفاعل + الفعل: Does she work?'],
     gen() { const s = pick1(GV.s), v = pick1(GV.reg); const c = sForm(v[0], s); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ every day. (${v[1]})`, c, [v[0], ing(v[0])], `مع ${s} الفعل بيبقى ${c}.`); } },
@@ -3685,120 +3655,89 @@ function stopSpeed() {
 /* ================= تبويب المهارات (جديد) ================= */
 /* مهارة ← دروسها ← الدرس (الشرح / اختبرني) */
 
-/* ================= سلّم دروس لكل مهارة ================= */
-/* كل مهارة ليها دروسها وترتيبها لوحدها (زي تقسيم إبراهيم عادل: قراءة لوحدها،
-   استماع لوحده، كتابة لوحدها، نطق لوحده، تحدث لوحده)، والترتيب من الأسهل للأصعب
-   على نفس تدرّج CEFR A1 عند British Council وCambridge:
-   كلمة → جملة → فقرة → نص. مفيش درس في مهارة مش بتاعته. */
-const SKILL_LEVELS = {
-  read: ['نص قصير جدًا', 'نص قصير', 'فقرة', 'فقرة أطول', 'نص كامل'],
-  listen: ['جمل قصيرة', 'جملة أطول', 'سؤال وجواب', 'حوار قصير', 'كلام أسرع'],
-  write: ['ترتيب كلمات', 'ترتيب جملة', 'تكميل فراغ', 'تكوين سؤال', 'كتابة جملة'],
-  speak: ['كلمة وعبارة', 'جملة قصيرة', 'سؤال وجواب', 'موقف بسيط', 'حوار']
-};
-function skillMetric(k, sec) {
-  if (!sec || !sec.items || !sec.items.length) return 0;
-  const wc = (t) => String(t || '').trim().split(/\s+/).filter(Boolean).length;
-  if (k === 'read') return wc(sec.text);
-  if (k === 'listen') return sec.items.reduce((a, x) => a + wc(x.say), 0) / sec.items.length;
-  if (k === 'write') return sec.items.reduce((a, x) => a + wc(x.a || (x.words || []).join(' ')), 0) / sec.items.length;
-  if (k === 'speak') return sec.items.reduce((a, x) => a + wc(x.model), 0) / sec.items.length;
-  return 0;
-}
-const SKILL_PLAN = (function () {
-  const plan = {};
-  ['read', 'listen', 'write', 'speak'].forEach((k) => {
-    const rows = [];
-    UNITS.forEach((u) => { const c = contentOf(u); const sec = c && c[k]; if (sec && sec.items && sec.items.length) rows.push({ u: u, m: skillMetric(k, sec) }); });
-    rows.sort((a, b) => (a.m - b.m) || (a.u.n - b.u.n));
-    const per = Math.ceil(rows.length / 5);
-    const lessons = [];
-    for (let lv = 0; lv < 5; lv++) {
-      const slice = rows.slice(lv * per, (lv + 1) * per);
-      if (!slice.length) continue;
-      const chunk = Math.ceil(slice.length / 3);
-      for (let i = 0; i < 3; i++) {
-        const grp = slice.slice(i * chunk, (i + 1) * chunk);
-        if (!grp.length) continue;
-        const us = grp.map((x) => x.u);
-        let topic = String(us[0].title).split(' · ')[0];
-        if (topic.length > 26) topic = topic.slice(0, 26).trim() + '…';
-        let title = SKILL_LEVELS[k][lv] + ' · ' + topic;
-        const dup = lessons.filter((x) => x.lvl === lv + 1 && x.title === title).length;
-        if (dup) title = title + ' ' + fmt(dup + 1);
-        lessons.push({ id: k + '-' + (lessons.length + 1), lvl: lv + 1, title: title, tag: SKILL_LEVELS[k][lv], units: us.map((u) => u.n) });
-      }
-    }
-    plan[k] = lessons;
-  });
-  plan.pron = null;   /* بتتبني عند أول استخدام — SND_GROUPS معرّفة بعد المكان ده (TDZ) */
-  return plan;
-})();
-function pronPlan() {
-  if (!SKILL_PLAN.pron) SKILL_PLAN.pron = (typeof SND_GROUPS !== 'undefined' ? SND_GROUPS : []).map((g, i) => ({ id: 'pron-' + (i + 1), lvl: i < 4 ? 1 : i < 6 ? 2 : 3, title: g.name, tag: g.sub || 'صوت', units: [], sound: g.k }));
-  return SKILL_PLAN.pron;
-}
-function planLesson(k, id) { const p = (k === 'pron') ? pronPlan() : SKILL_PLAN[k]; if (!p) return null; for (let i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return null; }
-function pronSoundItems(sound) {
-  const g = (typeof SND_GROUPS !== 'undefined' ? SND_GROUPS : []).filter((x) => x.k === sound)[0];
-  if (!g) return [];
-  return g.pairs.map((pr) => { const opts = Math.random() < 0.5 ? [pr.a, pr.b] : [pr.b, pr.a]; return { kind: 'pron', sec: 'pron', say: pr.a, q: 'سمعت أنهي كلمة؟', opts: opts, a: opts.indexOf(pr.a), why: g.tip }; });
-}
-function mergeSec(k, secs) {
-  if (!secs || !secs.length) return null;
-  const first = secs[0];
-  const items = [];
-  secs.forEach((s) => (s.items || []).forEach((x) => items.push(x)));
-  const base = { title: first.title, text: first.text, gloss: first.gloss || [], items: items };
-  if (k === 'read') base.texts = secs.map((s) => ({ text: s.text, gloss: s.gloss || [], items: s.items || [] }));
-  return base;
-}
-function drillPoolFor(k, unitIds) {
-  const set = {}; (unitIds || []).forEach((id) => { set[id] = 1; });
-  const out = [];
-  UNITS.forEach((u) => {
-    if (!set[u.id]) return;
-    const c = contentOf(u); if (!c) return;
-    if (k === 'listen' && c.listen) c.listen.items.forEach((x) => out.push({ ...x, kind: 'listen', sec: 'listen' }));
-    else if (k === 'read' && c.read) c.read.items.forEach((x) => out.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
-    else if (k === 'write' && c.write) c.write.items.forEach((x) => out.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
-    else if (k === 'pron' && c.pron) c.pron.items.forEach((x) => out.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
-    else if (k === 'speak' && c.speak) c.speak.items.forEach((x) => out.push({ kind: 'speak', sec: 'speak', ...x }));
-  });
-  return out;
-}
 function skillLessonList(k) {
   if (k === 'grammar') {
     return GRAMMAR_LESSONS.map((l) => {
       const st = gStat(l.id);
-      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'قاعدة', lvl: l.lvl, done: st.done > 0, prog: lfProg('grammar', l.id) };
+      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'قاعدة', done: st.done > 0, prog: lfProg('grammar', l.id) };
     });
   }
-  if (k === 'word') {
-    const out = [];
-    UNITS.forEach((u) => {
+  const out = [];
+  UNITS.forEach((u) => {
+    const c = contentOf(u);
+    if (!c) return;
+    if (k === 'word') {
       const ws = unitWords(u);
       if (ws.length < 4) return;
-      out.push({ id: u.n, title: u.title, tag: cnt(ws.length, 'word'), what: ws.slice(0, 3).map((w) => w.en).join(' · '), sub: 'وحدة ' + fmt(u.n), done: unitStudied(u) > 0, prog: lfProg('word', u.n) });
-    });
-    return out;
-  }
-  const plan = (k === 'pron') ? pronPlan() : SKILL_PLAN[k];
-  if (!plan) return [];
-  return plan.map((l) => {
-    if (k === 'pron') {
-      const sc = sndGroupScore(l.sound);
-      const all = sc[1] || 0, okn = sc[0] || 0;
-      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'صوت', lvl: l.lvl, done: all > 0 && okn >= all, prog: all ? Math.round((okn / all) * 100) : 0 };
+      out.push({ id: u.n, title: u.title, tag: `${cnt(ws.length, 'word')}`, what: ws.slice(0, 3).map((w) => w.en).join(' · '), sub: `وحدة ${fmt(u.n)}`, done: unitStudied(u) > 0, prog: lfProg('word', u.n) });
+      return;
     }
-    const us = l.units.map((n) => UNITS_N[n]).filter(Boolean);
-    let count = 0;
-    us.forEach((u) => { const c = contentOf(u); if (c && c[k] && c[k].items) count += c[k].items.length; });
-    const progs = us.map((u) => lfProg(k, u.n));
-    const done = us.length > 0 && us.every((u) => !!uState(u.id)[k]);
-    const prog = progs.length ? Math.round(progs.reduce((a, b) => a + b, 0) / progs.length) : 0;
-    return { id: l.id, title: l.title, tag: cnt(count, 'تمرين'), what: l.tag, sub: 'مستوى ' + fmt(l.lvl), lvl: l.lvl, done: done, prog: prog };
+    const sec = c[k];
+    if (!sec || !sec.items || !sec.items.length) return;
+    const title = sec.title ? `${sec.title} · ${u.title}` : u.title;
+    const first = (sec.items || [])[0] || {};
+    const what = sec.title || first.say || first.q || first.model || first.words || '';
+    out.push({ id: u.n, title, tag: `${fmt(sec.items.length)} تمارين`, what: String(what).slice(0, 46), sub: `وحدة ${fmt(u.n)}`, done: !!uState(u.id)[k], prog: lfProg(k, u.n) });
   });
+  return out;
+}
+
+function skTile(k, wide) {
+  const m = SKMETA[k], lv = skLvl(k), s = skStat(k);
+  const n = skillLessonList(k).length;
+  const pips = `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+  const meta = `<i>${cnt(n, 'lesson')}${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>`;
+  if (wide) return `<button class="skcard wide" data-skgo="${k}">
+    <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
+    <span class="skwrap"><b>${m.name}</b>${meta}${pips}</span>
+    <span class="lchev">${ico('chev', 16)}</span>
+  </button>`;
+  return `<button class="skcard" data-skgo="${k}">
+    <span class="skico">${ico(m.ic, 20)}</span>
+    <b>${m.name}</b>
+    ${meta}
+    ${pips}
+  </button>`;
+}
+
+function screenSkills() {
+  const total = Object.keys(SKMETA).reduce((a, k) => a + skStat(k).n, 0);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:4px">
+      <div><p class="h1">المهارات</p><p class="sub">سبع مهارات، كل واحدة فيها دروسها</p></div>
+      <span class="chip pill-grad" style="font-size:12px">${ico('bolt', 12)} ${fmt(total)} تمرين</span>
+    </div>
+    <div class="skgrid">${Object.keys(SKMETA).map((k, i) => skTile(k, i === 0)).join('')}</div>
+    <button class="card" data-go="progress" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
+      <span class="wico">${ico('chart', 18)}</span>
+      <span style="flex:1"><b style="font-size:14px;display:block">صفحة التقدم</b><span class="kbd" style="font-size:11.5px">مستوى كل مهارة، الدروس اللي خلصتها، دقة تدريبك، وآخر نشاط — من سجلك الحقيقي</span></span>
+      ${ico('chev', 14, 'transform:rotate(180deg)')}
+    </button>
+    <button class="card" data-go="leveltests" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-top:12px;font-family:inherit;color:var(--ink)">
+      <span class="wico">${ico('target', 18)}</span>
+      <span style="flex:1"><b style="font-size:14px;display:block">امتحان المستوى</b><span class="kbd" style="font-size:11.5px">٢٠ سؤال إنتاج كل ٥ وحدات + الامتحان النهائي — يقولك A1.1 ولا A1.2 ولا A1.3</span></span>
+      ${ico('chev', 14, 'transform:rotate(180deg)')}
+    </button>
+    <div class="card" style="padding:14px;margin-top:14px">
+      <b style="font-size:13px">إزاي تشتغل</b>
+      <p class="sub" style="margin-top:6px;line-height:1.9">اختار مهارة، بعدين درس. كل درس بيديك اختيارين: «الشرح» تفهم فيه، و«اختبرني» تجرّب نفسك بأسئلة بتتغير كل محاولة.</p>
+    </div>
+  </div>`;
+}
+
+function skillVideoCard(k) {
+  const v = videoFor(k, 'video');
+  if (!v) return '';
+  return `<button class="card" data-go="exp/${k}/video" style="width:100%;display:block;text-align:right;padding:14px;margin-top:10px;font-family:inherit;color:var(--ink);cursor:pointer">
+    <div class="row" style="gap:9px;align-items:center">
+      <span class="spk" style="width:34px;height:34px">${ico('play', 16)}</span>
+      <div style="flex:1;min-width:0">
+        <b style="font-size:13.5px">نظرة عامة على المهارة بالفيديو</b>
+        <span class="kbd" style="display:block;margin-top:2px">${bdi(v.channel)} · ${vmmss(v.durationSec)}</span>
+      </div>
+      <span style="opacity:.6">${ico('chev', 15)}</span>
+    </div>
+  </button>`;
 }
 function screenSkillLessons(k) {
   const m = SKMETA[k];
@@ -3847,21 +3786,7 @@ function lessonInfo(k, id) {
     const L = gLesson(id);
     if (!L) return null;
     const st = gStat(id);
-    return { title: L.title, tag: L.tag, stats: st.n ? 'أحسن ' + fmt(st.best) + '٪' : 'أول مرة', count: 8, kind: 'grammar', ref: L };
-  }
-  const pl = planLesson(k, id);
-  if (pl) {
-    if (k === 'pron') {
-      const g = (typeof SND_GROUPS !== 'undefined' ? SND_GROUPS : []).filter((x) => x.k === pl.sound)[0];
-      const its = g ? g.pairs.map((pr) => ({ say: pr.a, opts: [pr.a, pr.b], a: 0, tip: g.tip })) : [];
-      return { title: pl.title, tag: pl.tag, stats: 'مستوى ' + fmt(pl.lvl), count: its.length, kind: 'pron', ref: { plan: pl, sound: g, u: null, sec: { items: its, title: pl.title }, c: null } };
-    }
-    const us = pl.units.map((n) => UNITS_N[n]).filter(Boolean);
-    const secs = [];
-    us.forEach((u) => { const c = contentOf(u); if (c && c[k]) secs.push(c[k]); });
-    const sec = mergeSec(k, secs);
-    let count = sec && sec.items ? sec.items.length : 0;
-    return { title: pl.title, tag: pl.tag, stats: 'مستوى ' + fmt(pl.lvl), count: count, kind: k, ref: { plan: pl, units: us, secs: secs, u: us[0], sec: sec, c: contentOf(us[0]) } };
+    return { title: L.title, tag: L.tag, stats: st.n ? `أحسن ${fmt(st.best)}٪` : 'أول مرة', count: 8, kind: 'grammar', ref: L };
   }
   const u = UNITS_N[+id];
   if (!u) return null;
@@ -4038,7 +3963,7 @@ function wjLine(typed, target) {
 }
 
 /* ================= فيديو شرح المهارة ================= */
-const VIDEOS = [{"topic":"present_simple","videoId":"rKeQ1wBKGUY","url":"https://www.youtube.com/watch?v=rKeQ1wBKGUY","title":"Present Simple|هتفهم لوحدك |زمن المضارع البسيط في حياتنا اليومية","channel":"Neat Schooling - مينا رشاد","durationSec":651,"lang":"ar-EG (عامية مصرية)","covers":"التكوين (I/you/we/they + verb، he/she/it + s)، النفي بـ don't/doesn't، السؤال بـ do/does، وكلمات دالة زى every day و usually، بأمثلة من الحياة اليومية.","whyBest":"10:51 بس، جوه المدى اللي بيتفرج عليه فعلًا، وبيغطى الموضوع كله مرة واحدة من غير حشو. أشهر بديل (دروس أونلاين) 18 دقيقة، فده أقرب لإنه يخلصه.","alternatives":[{"videoId":"rlbFDiuwlF0","url":"https://www.youtube.com/watch?v=rlbFDiuwlF0","title":"1- شرح زمن المضارع البسيط Present Simple","channel":"دروس أونلاين","durationSec":1092,"why":"الأشهر على يوتيوب (17 مليون مشاهدة) وشرحه مرتب، بس 18 دقيقة — خليه لو حب يتعمق بعد الأول."}]},{"topic":"past_simple","videoId":"5TjpEcrNbCc","url":"https://www.youtube.com/watch?v=5TjpEcrNbCc","title":"2- شرح زمن الماضي البسيط Past Simple Tense","channel":"دروس أونلاين","durationSec":581,"lang":"ar-EG (عامية مصرية)","covers":"التكوين بـ V2، الفرق بين المنتظم والشاذ، النفي والسؤال بـ did، واستخدامه مع تواريخ وأحداث خلصت.","whyBest":"9:41 — أطول شوية من نص المدى المثالي بس أشهر شرح مصري للماضي البسيط (11 مليون مشاهدة) وبيغطيه كامل بالعامية، ومفيش نسخة أقصر بنفس الوضوح.","alternatives":[{"videoId":"irmXvww2vR4","url":"https://www.youtube.com/watch?v=irmXvww2vR4","title":"زمن الماضي البسيط | أبسط شرح ممكن تشوفه في حياتك","channel":"Neat Schooling - مينا رشاد","durationSec":504,"why":"أقصر (8:24) وأحدث، مناسب كمراجعة سريعة بعد الأول."}]},{"topic":"present_continuous","videoId":"ssp4xahm824","url":"https://www.youtube.com/watch?v=ssp4xahm824","title":"المضارع المستمر في اللغة الانجليزية : أفضل شرح على النت","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":443,"lang":"ar-EG (عامية مصرية)","covers":"am/is/are + ing، متى نستخدمه (دلوقتي / خطة قريبة)، الفرق بينه وبين المضارع البسيط، والنفي والسؤال.","whyBest":"7:23 بالظبط جوه المدى، من القناة اللي هو ذكرها بنفسه، وبيركّز على الفرق مع المضارع البسيط وده أهم لبس عند A1.","alternatives":[{"videoId":"ZqQG54yds-Y","url":"https://www.youtube.com/watch?v=ZqQG54yds-Y","title":"4- شرح زمن المضارع المستمر","channel":"دروس أونلاين","durationSec":411,"why":"أقصر دقيقة (6:51) و6.8 مليون مشاهدة، بديل ممتاز لو مش حابب أسلوب إبراهيم عادل."}]},{"topic":"articles","videoId":"26qCP6YLfiA","url":"https://www.youtube.com/watch?v=26qCP6YLfiA","title":"a an the شرح ادوات التعريف في اللغة الانجليزية","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":683,"lang":"ar-EG (عامية مصرية)","covers":"a/an قبل الساكن والمتحرك، the للتعريف، وأمتى منستخدمش أداة خالص، بأمثلة من أفلام.","whyBest":"11:23 وبيغطى a/an/the كلهم مرة واحدة؛ الأشهر في الموضوع (7 مليون مشاهدة) ومن القناة اللي ذكرها. النسخة البديلة 10:40 تقريبًا نفس المستوى فالميزة هنا للشرح بالأفلام.","alternatives":[{"videoId":"8rrbrucTJHA","url":"https://www.youtube.com/watch?v=8rrbrucTJHA","title":"شرح ( a , an , the ) في اللغه الانجليزيه","channel":"دروس أونلاين","durationSec":640,"why":"أقصر بحوالي 40 ثانية و4 مليون مشاهدة، ونفس التغطية تقريبًا."}]},{"topic":"prepositions","videoId":"Q8gMUILX6xk","url":"https://www.youtube.com/watch?v=Q8gMUILX6xk","title":"شرح حروف الجر in - on - at في اللغه الانجليزيه","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":551,"lang":"ar-EG (عامية مصرية)","covers":"in/on/at للمكان والزمان مع بعض، بالقاعدة اللي بتفرق بينهم (المثلث) وأمثلة كتير.","whyBest":"9:11 وبيغطى المكان والزمان في فيديو واحد. فيديوهات تانية بتفصلهم على جزئين (English Start) فده بيوفر عليه فيديو كامل.","alternatives":[{"videoId":"hZqwXkFzEoI","url":"https://www.youtube.com/watch?v=hZqwXkFzEoI","title":"(29) شرح حروف الجر مع الوقت in-on-at","channel":"English Start","durationSec":647,"why":"تفصيل أدق للزمن بس 10:47 لوحده، وفيه فيديو تاني للمكان 9:53 — الاتنين مع بعض أطول من اللازم كبداية."},{"videoId":"A8Xy1QE1noo","url":"https://www.youtube.com/watch?v=A8Xy1QE1noo","title":"(30) شرح حروف الجر مع المكان in-on-at","channel":"English Start","durationSec":593,"why":"الجزء الخاص بالمكان، لو حب يتدرب على المكان لوحده."}]},{"topic":"questions","videoId":"kVO-Ky6ecbU","url":"https://www.youtube.com/watch?v=kVO-Ky6ecbU","title":"تكوين السؤال بأداة استفهام في اللغة الإنجليزية: شرح القواعد من الأفلام","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":713,"lang":"ar-EG (عامية مصرية)","covers":"أدوات الاستفهام (what/where/when/why/who/how) وترتيب السؤال، بأمثلة من أفلام.","whyBest":"11:53 جوه المدى، وبيغطى الأدوات وترتيب السؤال مع بعض. البديل المصري (مراد) 9:33 بس هو حلقة من كورس طويل مش فيديو مستقل.","alternatives":[{"videoId":"816gBTPveDQ","url":"https://www.youtube.com/watch?v=816gBTPveDQ","title":"كورس شامل من الصفر (الأسئلة) المستوى الأول","channel":"تعلم الانجليزية مع مراد","durationSec":573,"why":"أقصر (9:33) وبعامية مصرية، بس جوه سلسلة فمش بيقف لوحده."}]},{"topic":"pronouns","videoId":"2pRs3o-EDZs","url":"https://www.youtube.com/watch?v=2pRs3o-EDZs","title":"الضمائر في اللغة الانجليزية كورس تعلم اللغة الانجليزية من الصفر للمبتدئين","channel":"Taleek","durationSec":483,"lang":"ar (فصحى مبسطة)","covers":"ضمائر الفاعل (I/he/she/it/we/they) وضمائر المفعول، وإزاي الضمير بيحل محل الاسم في الجملة.","whyBest":"8:03 وبيغطى النوعين مع بعض بترتيب منطقي من الصفر؛ أقرب حاجة للمدى. البديل المصري 15:28 أطول بالضعف.","alternatives":[{"videoId":"ZQXvyWyKSe8","url":"https://www.youtube.com/watch?v=ZQXvyWyKSe8","title":"(3) شرح ضمائر الفاعل والمفعول","channel":"English Start","durationSec":928,"why":"أعمق (15:28) وبعامية مصرية، لكن أطول من إنه يبدأ بيه."}]},{"topic":"countable_uncountable","videoId":"nPy8H4ZLmCQ","url":"https://www.youtube.com/watch?v=nPy8H4ZLmCQ","title":"الاسم المعدود وغير المعدود في اللغة الإنجليزية - قواعد اللغة الإنجليزية من الأفلام 8","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":837,"lang":"ar-EG (عامية مصرية)","covers":"الفرق بين الاسم المعدود وغير المعدود، many/much/a few/a little، وإزاي تعرف الاسم من غير قاموس.","whyBest":"13:57 — فوق المدى المثالي بحوالي دقيقتين، بس هو أوضح شرح للموضوع من القناة اللي ذكرها (2.3 مليون مشاهدة) وكل البدائل أطول منه.","note":"13:57 — أطول من 12 دقيقة، فلو المنصة هتعرض مدة، اعرضها له بصراحة.","alternatives":[{"videoId":"McWWXw3tNts","url":"https://www.youtube.com/watch?v=McWWXw3tNts","title":"افضل درس لمعرفة المعدود وغير المعدود a little - a few - how much","channel":"تعلم الانجليزية مع مراد","durationSec":766,"why":"أقصر بدقيقة (12:46) وبعامية مصرية، بس بيركز على الكميات أكتر من فكرة المعدود نفسه."}]},{"topic":"comparatives","videoId":"LGhvfBpRIno","url":"https://www.youtube.com/watch?v=LGhvfBpRIno","title":"Comparative and Superlative - تعلم اللغة الانجليزية - المقارنة والتفضيل","channel":"EGL4Arab","durationSec":374,"lang":"ar (فصحى مبسطة)","covers":"المقارنة بين اتنين (bigger than) والتفضيل (the biggest)، وقواعد إضافة er/est و more/most، والصفات الشاذة.","whyBest":"6:14 — أقصر فيديو جوه المدى وبيغطى المقارنة والتفضيل مع بعض؛ البدائل المصرية المعروفة 16:30 و22:45 و29:24 كلها أطول بكتير.","alternatives":[{"videoId":"2oQg0PKAy2w","url":"https://www.youtube.com/watch?v=2oQg0PKAy2w","title":"صفات المقارنة والتفضيل في اللغة الانجليزية (أبسط شرح)","channel":"(افهم إنجليزي) Mr/Mohammed Adel","durationSec":505,"why":"8:25، بديل قريب لو أسلوب EGL4Arab مش عاجبه."},{"videoId":"Rs-UA2jOry0","url":"https://www.youtube.com/watch?v=Rs-UA2jOry0","title":"صفات المقارنه في اللغه الانجليزيه","channel":"دروس أونلاين","durationSec":990,"why":"الأشهر (3 مليون) بس 16:30 — أطول من إنه يكمله."}]},{"topic":"future_will_going_to","videoId":"PRp7qezu02A","url":"https://www.youtube.com/watch?v=PRp7qezu02A","title":"المستقبل البسيط و الفرق بين will going to","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":618,"lang":"ar-EG (عامية مصرية)","covers":"will للتوقع والقرار اللحظي، going to للخطة والقرار المسبق، والتكوين والنفي والسؤال.","whyBest":"10:18 جوه المدى وبيجاوب على السؤال اللي بيلخبط كل مبتدئ (إمتى will وإمتى going to). البديل المصري 10:56 قريب بس الفيديو ده أوضح في الفرق.","alternatives":[{"videoId":"TDh-m2xLyg8","url":"https://www.youtube.com/watch?v=TDh-m2xLyg8","title":"3- شرح زمن المستقبل البسيط","channel":"دروس أونلاين","durationSec":656,"why":"10:56 و5.2 مليون مشاهدة، بديل قوي جدًا لو مش حابب الأول."}]},{"topic":"reading","videoId":"rkN97LSQBaI","url":"https://www.youtube.com/watch?v=rkN97LSQBaI","title":"تعليم قراءة الكلمات الانجليزية: اعرف الحروف الانجليزية لكن ما اعرف اقرا؟","channel":"تايم لاين","durationSec":346,"lang":"ar (فصحى مبسطة، نبرة خليجية)","covers":"إزاي تحوّل الحروف لأصوات وتقرا كلمة كاملة: أصوات الحروف، الحروف اللي بتتجمع وتطلع صوت واحد (sh/ch/th)، وقراءة كلمات جديدة لوحده.","whyBest":"5:46 وبيحل المشكلة الحقيقية عند A1 بالظبط: عارف الحروف بس مش عارف يقرا كلمة. أقرب وأقصر حاجة لقيتها للمشكلة دي.","note":"مفيش فيديو مصري قصير مخصوص لقراءة نص A1؛ ده أقرب حاجة للمشكلة نفسها. لو حب حاجة مصرية، مراد 28:16 هو البديل الأشمل.","alternatives":[{"videoId":"34QcN87yyoU","url":"https://www.youtube.com/watch?v=34QcN87yyoU","title":"كيف تحسن القراءه في الانجليزي","channel":"Fahad Sal","durationSec":302,"why":"5:03 عن عادات القراءة والفهم (مش فك الحروف)، مناسب كخطوة تانية."},{"videoId":"6qpbmTiDN_g","url":"https://www.youtube.com/watch?v=6qpbmTiDN_g","title":"أتحداك إن لم تتقن القراءة و الكتابة في اللغة الإنجليزية","channel":"تعلم الانجليزية مع مراد","durationSec":1695,"why":"الأشمل (28:16، 3.4 مليون) بس طويل جدًا كبداية — يتحفظ لمرحلة لاحقة."}]},{"topic":"listening","videoId":"FoxJ1JzYnbs","url":"https://www.youtube.com/watch?v=FoxJ1JzYnbs","title":"كورس شامل لتحسين وتقوية مهارة الاستماع في اللغة الانجليزية من الصفر : الحلقة الأولى","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":666,"lang":"ar-EG (عامية مصرية)","covers":"إزاي تدرّب ودنك من الصفر: الاستماع للمقطع أكتر من مرة، الكتابة ورا اللي بتسمعه، وإزاي تعرف الكلمة اللي فاتتك.","whyBest":"11:06 جوه المدى، و9.4 مليون مشاهدة، ومن القناة اللي ذكرها. باقي النتائج كانت تدريبات استماع جاهزة مش شرح إزاي تدرّب.","alternatives":[{"videoId":"Rmj4MyphBqY","url":"https://www.youtube.com/watch?v=Rmj4MyphBqY","title":"كيف تطور الاستماع بسرعة خرافية؟","channel":"Mohamad l English","durationSec":633,"why":"10:33 بيدّي خطة تدريب مختلفة، بديل لو عايز طريقة تانية."}]},{"topic":"speaking","videoId":"0SpKTsZ5S4A","url":"https://www.youtube.com/watch?v=0SpKTsZ5S4A","title":"كيف تكون جمل صحيحة في الانجليزي في 35 دقيقة","channel":"دليلك للانجليزي","durationSec":2095,"lang":"ar-EG (عامية مصرية)","covers":"قاعدة ترتيب الجملة (فاعل + فعل + تكملة) وتدريب عليها، وبعدها جولات تدريب على تكوين جمل صح.","whyBest":"الفيديو 34:55 وده طويل عليه، بس عنده فصول واضحة: القاعدة من 01:27 لـ 12:08 بالظبط = 10:41 جوه المدى. فالجزء اللي يتشغّل جوه المنصة هو 87–728 ثانية.","note":"مفيش فيديو مصري قوي لتكوين الجملة أقصر من 12 دقيقة؛ عشان كده الفيديو الطويل متقطّع بفصل القاعدة 01:27–12:08.","alternatives":[{"videoId":"Oksxaf-72vU","url":"https://www.youtube.com/watch?v=Oksxaf-72vU","title":"(26) اسهل شرح لتكوين الجملة في اللغة الانجليزية","channel":"English Start","durationSec":1081,"why":"18:02 و1.85 مليون مشاهدة، بيشرح نفس المشكلة (عارف كلمات ومش قادر تكون جملة) بس أطول."},{"videoId":"sJL6O5p4ALE","url":"https://www.youtube.com/watch?v=sJL6O5p4ALE","title":"أسهل طريقة لتكوين جمل باللغة الإنجليزية (بدون تعقيد القواعد)","channel":"Miss Salma","durationSec":855,"why":"14:15، أقصر بديل لكن أقل مشاهدة (51 ألف)."}],"segmentStartSec":87,"segmentEndSec":728,"segmentLabel":"شرح القاعدة (01:27–12:08)"},{"topic":"pronunciation","videoId":"QnPo6gTOnpU","url":"https://www.youtube.com/watch?v=QnPo6gTOnpU","title":"نطق P و B و V و F و TH | الفرق بين الأصوات المتشابهة | الحلقة 3","channel":"TalklivoEnglish","durationSec":329,"lang":"ar-EG (عامية مصرية)","covers":"الأصوات اللي بيفضحوا المتكلم العربي: p/b (نَفَس ولا لأ)، v/f (اهتزاز ولا لأ)، وث/ذ (مكان اللسان بين السنان) — بالظبط th و p و v اللي طلبهم.","whyBest":"5:29 وبيغطى التلاتة (th + p + v) في فيديو واحد، وبعامية مصرية، وبأمثلة زي pen/ben و very/ferry. مفيش فيديو تاني لقيت فيه التلاتة مع بعض بالمصري.","note":"الفيديو الأساسي لقناة جديدة (77 مشاهدة وقت الفحص)، فالجودة مش متأكدة من أرقام؛ لو مش عاجبه أسلوبه، البديل الأول (متعة التعليم) مثبت وأشهر.","alternatives":[{"videoId":"lx3AieWfHxI","url":"https://www.youtube.com/watch?v=lx3AieWfHxI","title":"كيفية نطق kh - gh - th | صوتيات الجزء 2","channel":"متعة التعليم","durationSec":816,"why":"13:36 و1.08 مليون مشاهدة، بيغطى th بالتفصيل بالعامية المصرية — أقوى مرجع لو عايز يتعمق في th بس."},{"videoId":"DQozvD3scSs","url":"https://www.youtube.com/watch?v=DQozvD3scSs","title":"الفرق بين b و p النطق الصحيح","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":358,"why":"5:58 من القناة اللي ذكرها، بيغطى p/b بس."}]},{"topic":"frequency","videoId":"QGDXB7w5EHA","url":"https://www.youtube.com/watch?v=QGDXB7w5EHA","title":"شرح ظروف التكرار في اللغة الإنجليزية Adverbs of Frequency","channel":"Miss Salma","durationSec":431,"lang":"ar (فصحى مبسطة)","covers":"always / usually / often / sometimes / never، معناها بالعربي، ومكانها في الجملة قبل الفعل العادي وبعد فعل be.","whyBest":"7:11 وبيغطّي الظروف الخمسة اللي في درس المنصة بالأمثلة، ومرتّب من الأكثر تكرار للأقل — أقصر وأوضح حاجة مناسبة لـ A1.","alternatives":[{"videoId":"-x5FK8whRg4","url":"https://www.youtube.com/watch?v=-x5FK8whRg4","title":"ظروف التكرار في اللغة الإنجليزية شرح بالأمثلة Adverbs of Frequency","channel":"English With Samir","durationSec":760,"why":"12:40 وفيه نص إنجليزي في الآخر للتدريب — أطول، خليه بعد الأول."}]},{"topic":"modals","videoId":"8Dr6xb2rh5w","url":"https://www.youtube.com/watch?v=8Dr6xb2rh5w","title":"شرح can could shall should ought to في اللغة الانجليزية : افعال المودال","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":773,"lang":"ar-EG (عامية مصرية)","covers":"can = يقدر، should = يفضّل/نصيحة، والفرق بينهم في الاستخدام، وكلهم بياخدوا الفعل الأصلي من غير to.","whyBest":"12:53 بالعامية المصرية وأشهر شرح للموضوع (٢.٧ مليون مشاهدة). الدرس في المنصة فيه must كمان، والفيديو مش بيغطيها — عشان كده حطيت فيديو must قصير في البدائل.","note":"must موجودة في درس المنصة؛ شوف البديل الأول (5:20) لو عايزها لوحدها.","alternatives":[{"videoId":"PrpJaLQ1wtQ","url":"https://www.youtube.com/watch?v=PrpJaLQ1wtQ","title":"الفرق بين must و have to في الانجليزي","channel":"دروس أونلاين","durationSec":320,"why":"5:20 بالعامية المصرية وبيغطّي must اللي ناقصة في الفيديو الأساسي."},{"videoId":"QF28UIrTgWE","url":"https://www.youtube.com/watch?v=QF28UIrTgWE","title":"شرح الفرق بين must و should في اللغة الإنجليزية","channel":"Miss Salma","durationSec":616,"why":"10:16 لو حب يفهم الفرق بين must و should بالتفصيل."}]},{"topic":"superlatives","videoId":"_xQPRZkqG5c","url":"https://www.youtube.com/watch?v=_xQPRZkqG5c","title":"شرح مقارنة الصفات : صيغة المقارنة و التفضيل superlative and comparatives","channel":"مملكة الانجليزي","durationSec":757,"lang":"ar (عربي مبسط)","covers":"the + الصفة + est، و the most مع الصفات الطويلة، والصفات الشاذة (good → the best)، وفيه تمارين على الآخر.","whyBest":"12:37 وبيشرح المقارنة والتفضيل مع بعض بترتيب واضح وفيه أسئلة بعد الشرح. أطول شروح التفضيل بالعامية المصرية 20 دقيقة، فده أقرب للمدى.","alternatives":[{"videoId":"LGhvfBpRIno","url":"https://www.youtube.com/watch?v=LGhvfBpRIno","title":"Comparative and Superlative - المقارنة والتفضيل","channel":"EGL4Arab","durationSec":375,"why":"6:15 وبيغطّي التفضيل والمقارنة مع بعض — أقصر حاجة لو مش عايز 12 دقيقة."},{"videoId":"jQi0BvVrCzU","url":"https://www.youtube.com/watch?v=jQi0BvVrCzU","title":"صفات التفضيل في اللغة الانجليزية بسهولة superlative adjectives","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":1231,"why":"20:31 بالعامية المصرية ومن قناة إبراهيم عادل، بس طويل — للمراجعة المتعمقة بعد الأول."}]},{"topic":"present_perfect","videoId":"cfYSzcZSw3U","url":"https://www.youtube.com/watch?v=cfYSzcZSw3U","title":"8- شرح زمن المضارع التام في اللغه الانجليزيه Present Perfect","channel":"دروس أونلاين","durationSec":586,"lang":"ar-EG (عامية مصرية)","covers":"have/has + التصريف التالت، إمتى نستخدمه، والفرق بينه وبين الماضي البسيط، ومع ever/never/just/yet.","whyBest":"9:46 بالعامية المصرية وأشهر شرح للمضارع التام (٧.٨ مليون مشاهدة) وبيغطّي الفرق مع الماضي البسيط اللي هو أهم لبس عند A1.","alternatives":[{"videoId":"_eeFz69Z3JE","url":"https://www.youtube.com/watch?v=_eeFz69Z3JE","title":"زمن المضارع التام في اللغة الانجليزية - سوف تتقن هذا الزمن","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":417,"why":"6:57 أقصر بـ3 دقايق ومن إبراهيم عادل، مناسب كمراجعة سريعة."},{"videoId":"i-SyqmUlBGM","url":"https://www.youtube.com/watch?v=i-SyqmUlBGM","title":"مفيش أسهل من كده - درس المضارع التام","channel":"محمد عبد القوي","durationSec":311,"why":"5:11 بالعامية المصرية وبأمثلة بسيطة — أقصر بديل لو الأول طويل عليه."}]},{"topic":"adverbs","videoId":"TEr_PtMli0w","url":"https://www.youtube.com/watch?v=TEr_PtMli0w","title":"Adjective and adverb الفرق بين الصفة و الحال","channel":"English اجي تفهم","durationSec":325,"lang":"ar (فصحى مبسطة)","covers":"الصفة بتوصف اسم، والحال (الظرف) بيوصف فعل، وإزاي تعرف كل واحد في الجملة.","whyBest":"5:25 وهو أقصر فيديو واضح للفرق بين الصفة والظرف، وبيشرح الفكرة بالعربي البسيط من غير تعقيد.","alternatives":[{"videoId":"2FJg-cpAXr4","url":"https://www.youtube.com/watch?v=2FJg-cpAXr4","title":"مهم جدا تكون عارف الصفة والحال في اللغة الانجليزية","channel":"U-Nobles","durationSec":372,"why":"6:12 وفيه تدريبات على الآخر بعد الشرح."},{"videoId":"zP_m0L2e7d0","url":"https://www.youtube.com/watch?v=zP_m0L2e7d0","title":"شرح الحال والصفة في اللغة الانجليزية Adverb & Adjective","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":939,"why":"15:39 بالعامية المصرية وتغطية أوسع، بس طويل — بعد الأول."}]},{"topic":"vocabulary","videoId":"fCkL-lGTayo","url":"https://www.youtube.com/watch?v=fCkL-lGTayo","title":"نسيان الكلمات الانجليزية : افضل طريقة لحفظ الكلمات الانجليزية بسهولة و بسرعة","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":799,"lang":"ar-EG (عامية مصرية)","covers":"إزاي تحفظ الكلمة وتفتكرها بعد فترة: التكرار المتباعد، وربط الكلمة بصورة أو موقف، ومراجعة الكلمات القديمة.","whyBest":"13:19 بالعامية المصرية وأشهر فيديو في الموضوع (١٢.٥ مليون مشاهدة)، وبيشرح نفس الطريقة اللي المنصة شغالة بيها (مراجعة على فترات).","alternatives":[{"videoId":"i-KEpmUlMNU","url":"https://www.youtube.com/watch?v=i-KEpmUlMNU","title":"أسهل طريقه لحفظ واكتساب كلمات جديده في اللغه الانجليزيه","channel":"دروس أونلاين","durationSec":543,"why":"9:03 بالعامية المصرية وأقصر — طريقة تانية للحفظ."}]},{"topic":"past_continuous","videoId":"oBzkMfEXj1s","url":"https://www.youtube.com/watch?v=oBzkMfEXj1s","title":"5- شرح زمن الماضي المستمر في اللغه الانجليزيه Past Continuous tense","channel":"دروس أونلاين","durationSec":479,"lang":"ar-EG (عامية مصرية)","covers":"was/were + الفعل + ing، إمتى نستخدمه، والنفي والسؤال، والفرق بينه وبين الماضي البسيط مع when/while.","whyBest":"7:59 بالعامية المصرية وأشهر شرح للماضي المستمر (٦ مليون مشاهدة) — جوه المدى وبسيط.","alternatives":[{"videoId":"GlbaB-gzXrw","url":"https://www.youtube.com/watch?v=GlbaB-gzXrw","title":"الماضي المستمر في اللغه الانجليزيه : أفضل شرح","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":602,"why":"10:02 بالعامية المصرية، بديل لو أسلوب دروس أونلاين مش عاجبه."}]},{"topic":"past_perfect","videoId":"8QehpHhgN04","url":"https://www.youtube.com/watch?v=8QehpHhgN04","title":"7- شرح زمن الماضي التام في اللغه الانجليزيه Past Perfect","channel":"دروس أونلاين","durationSec":766,"lang":"ar-EG (عامية مصرية)","covers":"had + التصريف التالت، إنه بيحصل قبل حاجة تانية في الماضي، ومع before / after / by the time.","whyBest":"12:46 بالعامية المصرية وأشهر شرح للماضي التام (٤.٨ مليون مشاهدة)، وبيوضّح الترتيب بين الحدثين بأمثلة.","alternatives":[{"videoId":"ihZL-u768R0","url":"https://www.youtube.com/watch?v=ihZL-u768R0","title":"الماضي التام : شرح زمن الماضي التام في اللغة الانجليزية","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":735,"why":"12:15 وفيه تمارين على الآخر، بديل من قناة إبراهيم عادل."}]},{"topic":"conditionals","videoId":"7_-J6-zNYF0","url":"https://www.youtube.com/watch?v=7_-J6-zNYF0","title":"قاعدة if الحاله الأولى - افضل شرح ل قاعدة if الشرطية","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":647,"lang":"ar-EG (عامية مصرية)","covers":"الحالة الأولى (if + مضارع بسيط، والنتيجة will)، وإمتى نحط فاصلة، وأمثلة من الحياة.","whyBest":"10:47 بالعامية المصرية وأوضح شرح للحالة الأولى — وهي اللي محتاجها في A1/A2.","note":"درس المنصة فيه التلات حالات؛ الفيديو ده بيغطّي الأولى بالتفصيل، والتانية والتالتة في البديل الأول.","alternatives":[{"videoId":"3yBK_an3aDA","url":"https://www.youtube.com/watch?v=3yBK_an3aDA","title":"تعلم حالات iF في اللغه الانجليزيه بطريقه سهله جدا","channel":"دروس أونلاين","durationSec":1021,"why":"17:01 وبيغطّي التلات حالات بالعامية المصرية — للمراجعة الشاملة بعد الأول."}]},{"topic":"passive","videoId":"ffJr9CG3k2k","url":"https://www.youtube.com/watch?v=ffJr9CG3k2k","title":"شرح المبني للمجهول أو الـ Passive بالكامل في اللغه الانجليزيه","channel":"دروس أونلاين","durationSec":1021,"lang":"ar-EG (عامية مصرية)","covers":"التكوين be + التصريف التالت، والفاعل لما يكون مش مهم، والمبني للمجهول في المضارع والماضي.","whyBest":"17:01 بس هو أشمل وأشهر شرح للموضوع (٤.١ مليون مشاهدة) بالعامية المصرية؛ مفيش نسخة مصرية أقصر بنفس التغطية.","alternatives":[{"videoId":"Jit7q5W8Has","url":"https://www.youtube.com/watch?v=Jit7q5W8Has","title":"المبني للمجهول في اللغة الانجليزية - شرح قاعدة المبني للمجهول","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":863,"why":"14:23 ومن قناة إبراهيم عادل، أقصر شوية."}]},{"topic":"reported_speech","videoId":"WQkHHVEcSHU","url":"https://www.youtube.com/watch?v=WQkHHVEcSHU","title":"المباشر والغير مباشر في الانجليزي او reported speech","channel":"دروس أونلاين","durationSec":811,"lang":"ar-EG (عامية مصرية)","covers":"said و told، ورجوع الزمن خطوة للورى (am → was · will → would)، وتغيير الضمائر.","whyBest":"13:31 بالعامية المصرية وأشهر شرح للكلام المنقول (٤.١ مليون مشاهدة) وبيغطّي القاعدة كاملة.","alternatives":[{"videoId":"-GCAKcIo8EM","url":"https://www.youtube.com/watch?v=-GCAKcIo8EM","title":"الكلام المنقول في 4 دقائق فقط (Reported speech)","channel":"الأستاذ عرفات القزعة","durationSec":256,"why":"4:16 مراجعة سريعة جدًا (فصحى) لو مش عايز ١٣ دقيقة."}]},{"topic":"relative","videoId":"qOwV9wEfGiE","url":"https://www.youtube.com/watch?v=qOwV9wEfGiE","title":"شرح ضمائر الوصل في اللغه الانجليزيه ( Who , Which , That )","channel":"دروس أونلاين","durationSec":765,"lang":"ar-EG (عامية مصرية)","covers":"who للناس، which للأشياء، that للاتنين، وإمتى ممكن نشيلها.","whyBest":"12:45 بالعامية المصرية وأشهر شرح لضمائر الوصل (٣ ملايين مشاهدة).","alternatives":[{"videoId":"iWcC2wgeVq4","url":"https://www.youtube.com/watch?v=iWcC2wgeVq4","title":"شرح جمل الوصل relative clauses في اللغة الانجليزية - أسهل شرح","channel":"محمد عبد القوي","durationSec":234,"why":"3:54 بالعامية المصرية وأقصر بكتير — مناسب كمراجعة سريعة."}]}];
+const VIDEOS = [{"topic":"present_simple","videoId":"rKeQ1wBKGUY","url":"https://www.youtube.com/watch?v=rKeQ1wBKGUY","title":"Present Simple|هتفهم لوحدك |زمن المضارع البسيط في حياتنا اليومية","channel":"Neat Schooling - مينا رشاد","durationSec":651,"lang":"ar-EG (عامية مصرية)","covers":"التكوين (I/you/we/they + verb، he/she/it + s)، النفي بـ don't/doesn't، السؤال بـ do/does، وكلمات دالة زى every day و usually، بأمثلة من الحياة اليومية.","whyBest":"10:51 بس، جوه المدى اللي بيتفرج عليه فعلًا، وبيغطى الموضوع كله مرة واحدة من غير حشو. أشهر بديل (دروس أونلاين) 18 دقيقة، فده أقرب لإنه يخلصه.","alternatives":[{"videoId":"rlbFDiuwlF0","url":"https://www.youtube.com/watch?v=rlbFDiuwlF0","title":"1- شرح زمن المضارع البسيط Present Simple","channel":"دروس أونلاين","durationSec":1092,"why":"الأشهر على يوتيوب (17 مليون مشاهدة) وشرحه مرتب، بس 18 دقيقة — خليه لو حب يتعمق بعد الأول."}]},{"topic":"past_simple","videoId":"5TjpEcrNbCc","url":"https://www.youtube.com/watch?v=5TjpEcrNbCc","title":"2- شرح زمن الماضي البسيط Past Simple Tense","channel":"دروس أونلاين","durationSec":581,"lang":"ar-EG (عامية مصرية)","covers":"التكوين بـ V2، الفرق بين المنتظم والشاذ، النفي والسؤال بـ did، واستخدامه مع تواريخ وأحداث خلصت.","whyBest":"9:41 — أطول شوية من نص المدى المثالي بس أشهر شرح مصري للماضي البسيط (11 مليون مشاهدة) وبيغطيه كامل بالعامية، ومفيش نسخة أقصر بنفس الوضوح.","alternatives":[{"videoId":"irmXvww2vR4","url":"https://www.youtube.com/watch?v=irmXvww2vR4","title":"زمن الماضي البسيط | أبسط شرح ممكن تشوفه في حياتك","channel":"Neat Schooling - مينا رشاد","durationSec":504,"why":"أقصر (8:24) وأحدث، مناسب كمراجعة سريعة بعد الأول."}]},{"topic":"present_continuous","videoId":"ssp4xahm824","url":"https://www.youtube.com/watch?v=ssp4xahm824","title":"المضارع المستمر في اللغة الانجليزية : أفضل شرح على النت","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":443,"lang":"ar-EG (عامية مصرية)","covers":"am/is/are + ing، متى نستخدمه (دلوقتي / خطة قريبة)، الفرق بينه وبين المضارع البسيط، والنفي والسؤال.","whyBest":"7:23 بالظبط جوه المدى، من القناة اللي هو ذكرها بنفسه، وبيركّز على الفرق مع المضارع البسيط وده أهم لبس عند A1.","alternatives":[{"videoId":"ZqQG54yds-Y","url":"https://www.youtube.com/watch?v=ZqQG54yds-Y","title":"4- شرح زمن المضارع المستمر","channel":"دروس أونلاين","durationSec":411,"why":"أقصر دقيقة (6:51) و6.8 مليون مشاهدة، بديل ممتاز لو مش حابب أسلوب إبراهيم عادل."}]},{"topic":"articles","videoId":"26qCP6YLfiA","url":"https://www.youtube.com/watch?v=26qCP6YLfiA","title":"a an the شرح ادوات التعريف في اللغة الانجليزية","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":683,"lang":"ar-EG (عامية مصرية)","covers":"a/an قبل الساكن والمتحرك، the للتعريف، وأمتى منستخدمش أداة خالص، بأمثلة من أفلام.","whyBest":"11:23 وبيغطى a/an/the كلهم مرة واحدة؛ الأشهر في الموضوع (7 مليون مشاهدة) ومن القناة اللي ذكرها. النسخة البديلة 10:40 تقريبًا نفس المستوى فالميزة هنا للشرح بالأفلام.","alternatives":[{"videoId":"8rrbrucTJHA","url":"https://www.youtube.com/watch?v=8rrbrucTJHA","title":"شرح ( a , an , the ) في اللغه الانجليزيه","channel":"دروس أونلاين","durationSec":640,"why":"أقصر بحوالي 40 ثانية و4 مليون مشاهدة، ونفس التغطية تقريبًا."}]},{"topic":"prepositions","videoId":"Q8gMUILX6xk","url":"https://www.youtube.com/watch?v=Q8gMUILX6xk","title":"شرح حروف الجر in - on - at في اللغه الانجليزيه","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":551,"lang":"ar-EG (عامية مصرية)","covers":"in/on/at للمكان والزمان مع بعض، بالقاعدة اللي بتفرق بينهم (المثلث) وأمثلة كتير.","whyBest":"9:11 وبيغطى المكان والزمان في فيديو واحد. فيديوهات تانية بتفصلهم على جزئين (English Start) فده بيوفر عليه فيديو كامل.","alternatives":[{"videoId":"hZqwXkFzEoI","url":"https://www.youtube.com/watch?v=hZqwXkFzEoI","title":"(29) شرح حروف الجر مع الوقت in-on-at","channel":"English Start","durationSec":647,"why":"تفصيل أدق للزمن بس 10:47 لوحده، وفيه فيديو تاني للمكان 9:53 — الاتنين مع بعض أطول من اللازم كبداية."},{"videoId":"A8Xy1QE1noo","url":"https://www.youtube.com/watch?v=A8Xy1QE1noo","title":"(30) شرح حروف الجر مع المكان in-on-at","channel":"English Start","durationSec":593,"why":"الجزء الخاص بالمكان، لو حب يتدرب على المكان لوحده."}]},{"topic":"questions","videoId":"kVO-Ky6ecbU","url":"https://www.youtube.com/watch?v=kVO-Ky6ecbU","title":"تكوين السؤال بأداة استفهام في اللغة الإنجليزية: شرح القواعد من الأفلام","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":713,"lang":"ar-EG (عامية مصرية)","covers":"أدوات الاستفهام (what/where/when/why/who/how) وترتيب السؤال، بأمثلة من أفلام.","whyBest":"11:53 جوه المدى، وبيغطى الأدوات وترتيب السؤال مع بعض. البديل المصري (مراد) 9:33 بس هو حلقة من كورس طويل مش فيديو مستقل.","alternatives":[{"videoId":"816gBTPveDQ","url":"https://www.youtube.com/watch?v=816gBTPveDQ","title":"كورس شامل من الصفر (الأسئلة) المستوى الأول","channel":"تعلم الانجليزية مع مراد","durationSec":573,"why":"أقصر (9:33) وبعامية مصرية، بس جوه سلسلة فمش بيقف لوحده."}]},{"topic":"pronouns","videoId":"2pRs3o-EDZs","url":"https://www.youtube.com/watch?v=2pRs3o-EDZs","title":"الضمائر في اللغة الانجليزية كورس تعلم اللغة الانجليزية من الصفر للمبتدئين","channel":"Taleek","durationSec":483,"lang":"ar (فصحى مبسطة)","covers":"ضمائر الفاعل (I/he/she/it/we/they) وضمائر المفعول، وإزاي الضمير بيحل محل الاسم في الجملة.","whyBest":"8:03 وبيغطى النوعين مع بعض بترتيب منطقي من الصفر؛ أقرب حاجة للمدى. البديل المصري 15:28 أطول بالضعف.","alternatives":[{"videoId":"ZQXvyWyKSe8","url":"https://www.youtube.com/watch?v=ZQXvyWyKSe8","title":"(3) شرح ضمائر الفاعل والمفعول","channel":"English Start","durationSec":928,"why":"أعمق (15:28) وبعامية مصرية، لكن أطول من إنه يبدأ بيه."}]},{"topic":"countable_uncountable","videoId":"nPy8H4ZLmCQ","url":"https://www.youtube.com/watch?v=nPy8H4ZLmCQ","title":"الاسم المعدود وغير المعدود في اللغة الإنجليزية - قواعد اللغة الإنجليزية من الأفلام 8","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":837,"lang":"ar-EG (عامية مصرية)","covers":"الفرق بين الاسم المعدود وغير المعدود، many/much/a few/a little، وإزاي تعرف الاسم من غير قاموس.","whyBest":"13:57 — فوق المدى المثالي بحوالي دقيقتين، بس هو أوضح شرح للموضوع من القناة اللي ذكرها (2.3 مليون مشاهدة) وكل البدائل أطول منه.","note":"13:57 — أطول من 12 دقيقة، فلو المنصة هتعرض مدة، اعرضها له بصراحة.","alternatives":[{"videoId":"McWWXw3tNts","url":"https://www.youtube.com/watch?v=McWWXw3tNts","title":"افضل درس لمعرفة المعدود وغير المعدود a little - a few - how much","channel":"تعلم الانجليزية مع مراد","durationSec":766,"why":"أقصر بدقيقة (12:46) وبعامية مصرية، بس بيركز على الكميات أكتر من فكرة المعدود نفسه."}]},{"topic":"comparatives","videoId":"LGhvfBpRIno","url":"https://www.youtube.com/watch?v=LGhvfBpRIno","title":"Comparative and Superlative - تعلم اللغة الانجليزية - المقارنة والتفضيل","channel":"EGL4Arab","durationSec":374,"lang":"ar (فصحى مبسطة)","covers":"المقارنة بين اتنين (bigger than) والتفضيل (the biggest)، وقواعد إضافة er/est و more/most، والصفات الشاذة.","whyBest":"6:14 — أقصر فيديو جوه المدى وبيغطى المقارنة والتفضيل مع بعض؛ البدائل المصرية المعروفة 16:30 و22:45 و29:24 كلها أطول بكتير.","alternatives":[{"videoId":"2oQg0PKAy2w","url":"https://www.youtube.com/watch?v=2oQg0PKAy2w","title":"صفات المقارنة والتفضيل في اللغة الانجليزية (أبسط شرح)","channel":"(افهم إنجليزي) Mr/Mohammed Adel","durationSec":505,"why":"8:25، بديل قريب لو أسلوب EGL4Arab مش عاجبه."},{"videoId":"Rs-UA2jOry0","url":"https://www.youtube.com/watch?v=Rs-UA2jOry0","title":"صفات المقارنه في اللغه الانجليزيه","channel":"دروس أونلاين","durationSec":990,"why":"الأشهر (3 مليون) بس 16:30 — أطول من إنه يكمله."}]},{"topic":"future_will_going_to","videoId":"PRp7qezu02A","url":"https://www.youtube.com/watch?v=PRp7qezu02A","title":"المستقبل البسيط و الفرق بين will going to","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":618,"lang":"ar-EG (عامية مصرية)","covers":"will للتوقع والقرار اللحظي، going to للخطة والقرار المسبق، والتكوين والنفي والسؤال.","whyBest":"10:18 جوه المدى وبيجاوب على السؤال اللي بيلخبط كل مبتدئ (إمتى will وإمتى going to). البديل المصري 10:56 قريب بس الفيديو ده أوضح في الفرق.","alternatives":[{"videoId":"TDh-m2xLyg8","url":"https://www.youtube.com/watch?v=TDh-m2xLyg8","title":"3- شرح زمن المستقبل البسيط","channel":"دروس أونلاين","durationSec":656,"why":"10:56 و5.2 مليون مشاهدة، بديل قوي جدًا لو مش حابب الأول."}]},{"topic":"reading","videoId":"rkN97LSQBaI","url":"https://www.youtube.com/watch?v=rkN97LSQBaI","title":"تعليم قراءة الكلمات الانجليزية: اعرف الحروف الانجليزية لكن ما اعرف اقرا؟","channel":"تايم لاين","durationSec":346,"lang":"ar (فصحى مبسطة، نبرة خليجية)","covers":"إزاي تحوّل الحروف لأصوات وتقرا كلمة كاملة: أصوات الحروف، الحروف اللي بتتجمع وتطلع صوت واحد (sh/ch/th)، وقراءة كلمات جديدة لوحده.","whyBest":"5:46 وبيحل المشكلة الحقيقية عند A1 بالظبط: عارف الحروف بس مش عارف يقرا كلمة. أقرب وأقصر حاجة لقيتها للمشكلة دي.","note":"مفيش فيديو مصري قصير مخصوص لقراءة نص A1؛ ده أقرب حاجة للمشكلة نفسها. لو حب حاجة مصرية، مراد 28:16 هو البديل الأشمل.","alternatives":[{"videoId":"34QcN87yyoU","url":"https://www.youtube.com/watch?v=34QcN87yyoU","title":"كيف تحسن القراءه في الانجليزي","channel":"Fahad Sal","durationSec":302,"why":"5:03 عن عادات القراءة والفهم (مش فك الحروف)، مناسب كخطوة تانية."},{"videoId":"6qpbmTiDN_g","url":"https://www.youtube.com/watch?v=6qpbmTiDN_g","title":"أتحداك إن لم تتقن القراءة و الكتابة في اللغة الإنجليزية","channel":"تعلم الانجليزية مع مراد","durationSec":1695,"why":"الأشمل (28:16، 3.4 مليون) بس طويل جدًا كبداية — يتحفظ لمرحلة لاحقة."}]},{"topic":"listening","videoId":"FoxJ1JzYnbs","url":"https://www.youtube.com/watch?v=FoxJ1JzYnbs","title":"كورس شامل لتحسين وتقوية مهارة الاستماع في اللغة الانجليزية من الصفر : الحلقة الأولى","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":666,"lang":"ar-EG (عامية مصرية)","covers":"إزاي تدرّب ودنك من الصفر: الاستماع للمقطع أكتر من مرة، الكتابة ورا اللي بتسمعه، وإزاي تعرف الكلمة اللي فاتتك.","whyBest":"11:06 جوه المدى، و9.4 مليون مشاهدة، ومن القناة اللي ذكرها. باقي النتائج كانت تدريبات استماع جاهزة مش شرح إزاي تدرّب.","alternatives":[{"videoId":"Rmj4MyphBqY","url":"https://www.youtube.com/watch?v=Rmj4MyphBqY","title":"كيف تطور الاستماع بسرعة خرافية؟","channel":"Mohamad l English","durationSec":633,"why":"10:33 بيدّي خطة تدريب مختلفة، بديل لو عايز طريقة تانية."}]},{"topic":"speaking","videoId":"0SpKTsZ5S4A","url":"https://www.youtube.com/watch?v=0SpKTsZ5S4A","title":"كيف تكون جمل صحيحة في الانجليزي في 35 دقيقة","channel":"دليلك للانجليزي","durationSec":2095,"lang":"ar-EG (عامية مصرية)","covers":"قاعدة ترتيب الجملة (فاعل + فعل + تكملة) وتدريب عليها، وبعدها جولات تدريب على تكوين جمل صح.","whyBest":"الفيديو 34:55 وده طويل عليه، بس عنده فصول واضحة: القاعدة من 01:27 لـ 12:08 بالظبط = 10:41 جوه المدى. فالجزء اللي يتشغّل جوه المنصة هو 87–728 ثانية.","note":"مفيش فيديو مصري قوي لتكوين الجملة أقصر من 12 دقيقة؛ عشان كده الفيديو الطويل متقطّع بفصل القاعدة 01:27–12:08.","alternatives":[{"videoId":"Oksxaf-72vU","url":"https://www.youtube.com/watch?v=Oksxaf-72vU","title":"(26) اسهل شرح لتكوين الجملة في اللغة الانجليزية","channel":"English Start","durationSec":1081,"why":"18:02 و1.85 مليون مشاهدة، بيشرح نفس المشكلة (عارف كلمات ومش قادر تكون جملة) بس أطول."},{"videoId":"sJL6O5p4ALE","url":"https://www.youtube.com/watch?v=sJL6O5p4ALE","title":"أسهل طريقة لتكوين جمل باللغة الإنجليزية (بدون تعقيد القواعد)","channel":"Miss Salma","durationSec":855,"why":"14:15، أقصر بديل لكن أقل مشاهدة (51 ألف)."}],"segmentStartSec":87,"segmentEndSec":728,"segmentLabel":"شرح القاعدة (01:27–12:08)"},{"topic":"pronunciation","videoId":"QnPo6gTOnpU","url":"https://www.youtube.com/watch?v=QnPo6gTOnpU","title":"نطق P و B و V و F و TH | الفرق بين الأصوات المتشابهة | الحلقة 3","channel":"TalklivoEnglish","durationSec":329,"lang":"ar-EG (عامية مصرية)","covers":"الأصوات اللي بيفضحوا المتكلم العربي: p/b (نَفَس ولا لأ)، v/f (اهتزاز ولا لأ)، وث/ذ (مكان اللسان بين السنان) — بالظبط th و p و v اللي طلبهم.","whyBest":"5:29 وبيغطى التلاتة (th + p + v) في فيديو واحد، وبعامية مصرية، وبأمثلة زي pen/ben و very/ferry. مفيش فيديو تاني لقيت فيه التلاتة مع بعض بالمصري.","note":"الفيديو الأساسي لقناة جديدة (77 مشاهدة وقت الفحص)، فالجودة مش متأكدة من أرقام؛ لو مش عاجبه أسلوبه، البديل الأول (متعة التعليم) مثبت وأشهر.","alternatives":[{"videoId":"lx3AieWfHxI","url":"https://www.youtube.com/watch?v=lx3AieWfHxI","title":"كيفية نطق kh - gh - th | صوتيات الجزء 2","channel":"متعة التعليم","durationSec":816,"why":"13:36 و1.08 مليون مشاهدة، بيغطى th بالتفصيل بالعامية المصرية — أقوى مرجع لو عايز يتعمق في th بس."},{"videoId":"DQozvD3scSs","url":"https://www.youtube.com/watch?v=DQozvD3scSs","title":"الفرق بين b و p النطق الصحيح","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":358,"why":"5:58 من القناة اللي ذكرها، بيغطى p/b بس."}]},{"topic":"frequency","videoId":"QGDXB7w5EHA","url":"https://www.youtube.com/watch?v=QGDXB7w5EHA","title":"شرح ظروف التكرار في اللغة الإنجليزية Adverbs of Frequency","channel":"Miss Salma","durationSec":431,"lang":"ar (فصحى مبسطة)","covers":"always / usually / often / sometimes / never، معناها بالعربي، ومكانها في الجملة قبل الفعل العادي وبعد فعل be.","whyBest":"7:11 وبيغطّي الظروف الخمسة اللي في درس المنصة بالأمثلة، ومرتّب من الأكثر تكرار للأقل — أقصر وأوضح حاجة مناسبة لـ A1.","alternatives":[{"videoId":"-x5FK8whRg4","url":"https://www.youtube.com/watch?v=-x5FK8whRg4","title":"ظروف التكرار في اللغة الإنجليزية شرح بالأمثلة Adverbs of Frequency","channel":"English With Samir","durationSec":760,"why":"12:40 وفيه نص إنجليزي في الآخر للتدريب — أطول، خليه بعد الأول."}]},{"topic":"modals","videoId":"8Dr6xb2rh5w","url":"https://www.youtube.com/watch?v=8Dr6xb2rh5w","title":"شرح can could shall should ought to في اللغة الانجليزية : افعال المودال","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":773,"lang":"ar-EG (عامية مصرية)","covers":"can = يقدر، should = يفضّل/نصيحة، والفرق بينهم في الاستخدام، وكلهم بياخدوا الفعل الأصلي من غير to.","whyBest":"12:53 بالعامية المصرية وأشهر شرح للموضوع (٢.٧ مليون مشاهدة). الدرس في المنصة فيه must كمان، والفيديو مش بيغطيها — عشان كده حطيت فيديو must قصير في البدائل.","note":"must موجودة في درس المنصة؛ شوف البديل الأول (5:20) لو عايزها لوحدها.","alternatives":[{"videoId":"PrpJaLQ1wtQ","url":"https://www.youtube.com/watch?v=PrpJaLQ1wtQ","title":"الفرق بين must و have to في الانجليزي","channel":"دروس أونلاين","durationSec":320,"why":"5:20 بالعامية المصرية وبيغطّي must اللي ناقصة في الفيديو الأساسي."},{"videoId":"QF28UIrTgWE","url":"https://www.youtube.com/watch?v=QF28UIrTgWE","title":"شرح الفرق بين must و should في اللغة الإنجليزية","channel":"Miss Salma","durationSec":616,"why":"10:16 لو حب يفهم الفرق بين must و should بالتفصيل."}]},{"topic":"superlatives","videoId":"_xQPRZkqG5c","url":"https://www.youtube.com/watch?v=_xQPRZkqG5c","title":"شرح مقارنة الصفات : صيغة المقارنة و التفضيل superlative and comparatives","channel":"مملكة الانجليزي","durationSec":757,"lang":"ar (عربي مبسط)","covers":"the + الصفة + est، و the most مع الصفات الطويلة، والصفات الشاذة (good → the best)، وفيه تمارين على الآخر.","whyBest":"12:37 وبيشرح المقارنة والتفضيل مع بعض بترتيب واضح وفيه أسئلة بعد الشرح. أطول شروح التفضيل بالعامية المصرية 20 دقيقة، فده أقرب للمدى.","alternatives":[{"videoId":"LGhvfBpRIno","url":"https://www.youtube.com/watch?v=LGhvfBpRIno","title":"Comparative and Superlative - المقارنة والتفضيل","channel":"EGL4Arab","durationSec":375,"why":"6:15 وبيغطّي التفضيل والمقارنة مع بعض — أقصر حاجة لو مش عايز 12 دقيقة."},{"videoId":"jQi0BvVrCzU","url":"https://www.youtube.com/watch?v=jQi0BvVrCzU","title":"صفات التفضيل في اللغة الانجليزية بسهولة superlative adjectives","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":1231,"why":"20:31 بالعامية المصرية ومن قناة إبراهيم عادل، بس طويل — للمراجعة المتعمقة بعد الأول."}]},{"topic":"present_perfect","videoId":"cfYSzcZSw3U","url":"https://www.youtube.com/watch?v=cfYSzcZSw3U","title":"8- شرح زمن المضارع التام في اللغه الانجليزيه Present Perfect","channel":"دروس أونلاين","durationSec":586,"lang":"ar-EG (عامية مصرية)","covers":"have/has + التصريف التالت، إمتى نستخدمه، والفرق بينه وبين الماضي البسيط، ومع ever/never/just/yet.","whyBest":"9:46 بالعامية المصرية وأشهر شرح للمضارع التام (٧.٨ مليون مشاهدة) وبيغطّي الفرق مع الماضي البسيط اللي هو أهم لبس عند A1.","alternatives":[{"videoId":"_eeFz69Z3JE","url":"https://www.youtube.com/watch?v=_eeFz69Z3JE","title":"زمن المضارع التام في اللغة الانجليزية - سوف تتقن هذا الزمن","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":417,"why":"6:57 أقصر بـ3 دقايق ومن إبراهيم عادل، مناسب كمراجعة سريعة."},{"videoId":"i-SyqmUlBGM","url":"https://www.youtube.com/watch?v=i-SyqmUlBGM","title":"مفيش أسهل من كده - درس المضارع التام","channel":"محمد عبد القوي","durationSec":311,"why":"5:11 بالعامية المصرية وبأمثلة بسيطة — أقصر بديل لو الأول طويل عليه."}]},{"topic":"adverbs","videoId":"TEr_PtMli0w","url":"https://www.youtube.com/watch?v=TEr_PtMli0w","title":"Adjective and adverb الفرق بين الصفة و الحال","channel":"English اجي تفهم","durationSec":325,"lang":"ar (فصحى مبسطة)","covers":"الصفة بتوصف اسم، والحال (الظرف) بيوصف فعل، وإزاي تعرف كل واحد في الجملة.","whyBest":"5:25 وهو أقصر فيديو واضح للفرق بين الصفة والظرف، وبيشرح الفكرة بالعربي البسيط من غير تعقيد.","alternatives":[{"videoId":"2FJg-cpAXr4","url":"https://www.youtube.com/watch?v=2FJg-cpAXr4","title":"مهم جدا تكون عارف الصفة والحال في اللغة الانجليزية","channel":"U-Nobles","durationSec":372,"why":"6:12 وفيه تدريبات على الآخر بعد الشرح."},{"videoId":"zP_m0L2e7d0","url":"https://www.youtube.com/watch?v=zP_m0L2e7d0","title":"شرح الحال والصفة في اللغة الانجليزية Adverb & Adjective","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":939,"why":"15:39 بالعامية المصرية وتغطية أوسع، بس طويل — بعد الأول."}]},{"topic":"vocabulary","videoId":"fCkL-lGTayo","url":"https://www.youtube.com/watch?v=fCkL-lGTayo","title":"نسيان الكلمات الانجليزية : افضل طريقة لحفظ الكلمات الانجليزية بسهولة و بسرعة","channel":"ZAmericanEnglish (إبراهيم عادل)","durationSec":799,"lang":"ar-EG (عامية مصرية)","covers":"إزاي تحفظ الكلمة وتفتكرها بعد فترة: التكرار المتباعد، وربط الكلمة بصورة أو موقف، ومراجعة الكلمات القديمة.","whyBest":"13:19 بالعامية المصرية وأشهر فيديو في الموضوع (١٢.٥ مليون مشاهدة)، وبيشرح نفس الطريقة اللي المنصة شغالة بيها (مراجعة على فترات).","alternatives":[{"videoId":"i-KEpmUlMNU","url":"https://www.youtube.com/watch?v=i-KEpmUlMNU","title":"أسهل طريقه لحفظ واكتساب كلمات جديده في اللغه الانجليزيه","channel":"دروس أونلاين","durationSec":543,"why":"9:03 بالعامية المصرية وأقصر — طريقة تانية للحفظ."}]}];
 
 function vTopicFor(k, id) {
   if (id === 'video') {
@@ -4065,12 +3990,6 @@ function vTopicFor(k, id) {
     'frequency': 'frequency',
     'modals': 'modals',
     'adverbs': 'adverbs',
-    'past-continuous': 'past_continuous',
-    'past-perfect': 'past_perfect',
-    'conditionals': 'conditionals',
-    'passive': 'passive',
-    'reported-speech': 'reported_speech',
-    'relative': 'relative',
     'future-will': 'future_will_going_to',
     'future-going-to': 'future_will_going_to'
   };
@@ -4269,16 +4188,6 @@ function explainBody(k, info) {
 /* ---------- اختبرني ---------- */
 function startSkillTest(k, id) {
   if (k === 'grammar') return startLesson(id);
-  const pl = planLesson(k, id);
-  if (pl) {
-    let pool = pl.sound ? pronSoundItems(pl.sound) : drillPoolFor(k, pl.units.map((n) => (UNITS_N[n] || {}).id).filter(Boolean));
-    if (pool.length < 3) pool = drillPool(k);
-    if (!pool.length) { toast('الدرس ده لسه بيتضاف'); return; }
-    const steps = shuffleIn(pool).slice(0, Math.min(10, Math.max(4, pool.length)));
-    RUN = { kind: 'drill', sk: k, u: pl.units.length ? UNITS_N[pl.units[0]] : null, steps: steps, i: 0, ok: 0, picked: null, built: [], done: false };
-    go('drill', { k: k });
-    return;
-  }
   startUnitDrill(k, +id);
 }
 /* ================= شرح الدروس (دليل الدرس) =================
@@ -8200,12 +8109,12 @@ function ltestOpen(t) { return passedCount() >= t.units - (t.final ? 1 : 0) || (
 
 function ltestUnits(limit) { return UNITS.filter((u) => u.n <= limit); }
 function ltestPool(limit) {
-  const pool = { word: [], grammar: [], listen: [], read: [], write: [], speak: [], pron: [] };
+  const pool = { word: [], grammar: [], listen: [], read: [], write: [], speak: [] };
   ltestUnits(limit).forEach((u) => {
     const c = contentOf(u);
     if (!c) return;
     unitWords(u).forEach((w) => pool.word.push({ k: 'word', prompt: 'اكتب الكلمة بالإنجليزي: ' + (w.ar || ''), keys: [w.en], model: w.en }));
-    ['grammar', 'listen', 'read', 'write', 'speak', 'pron'].forEach((sec) => {
+    ['grammar', 'listen', 'read', 'write', 'speak'].forEach((sec) => {
       const s = c[sec];
       if (!s || !s.items) return;
       s.items.forEach((it) => {
@@ -8214,7 +8123,6 @@ function ltestPool(limit) {
         else if (sec === 'read' && it.q && it.opts) pool.read.push({ k: 'read', prompt: it.q, keys: [it.opts[it.a]], model: it.opts[it.a] });
         else if (sec === 'write' && it.a) pool.write.push({ k: 'write', prompt: 'اكتب بالإنجليزي: ' + (it.ar || ''), model: it.a, keys: [] });
         else if (sec === 'speak' && it.model) pool.speak.push({ k: 'speak', prompt: (it.q || '') + ' — ' + (it.ar || ''), model: it.model, keys: [] });
-        else if (sec === 'pron' && it.say) pool.pron.push({ k: 'pron', say: it.say, prompt: 'اسمع الكلمة واكتبها بالإنجليزي', model: it.say, keys: [it.say] });
       });
     });
   });
@@ -8229,8 +8137,7 @@ function ltestBuild(limit) {
     pick(pool.listen, 3),
     pick(pool.read, 3),
     pick(pool.write, 2),
-    pick(pool.speak, 2),
-    pick(pool.pron, 2)
+    pick(pool.speak, 2)
   );
   return qs;
 }
@@ -8240,7 +8147,7 @@ function ltestLevel(pct, final) {
   if (pct >= 50) return 'A1.2';
   return 'A1.1';
 }
-const LTEST_KNAME = { word: 'مفردات', grammar: 'قواعد', listen: 'استماع', read: 'قراءة', write: 'كتابة', speak: 'تعبير', pron: 'نطق' };
+const LTEST_KNAME = { word: 'مفردات', grammar: 'قواعد', listen: 'استماع', read: 'قراءة', write: 'كتابة', speak: 'تعبير' };
 
 let LT = null;
 function ltestStart(t) {
@@ -8257,7 +8164,7 @@ function screenLevelTests() {
       <span class="kbd">${fmt(passedCount())} وحدة خلصتها</span>
     </div>
     <p class="h1" style="font-size:20px">امتحان المستوى</p>
-    <p class="sub" style="margin-top:4px">٢٢ سؤال كل مرة، وكلهم إنتاج: بتكتب الجواب بنفسك. النتيجة بتقولك انت فين بالظبط، ودرجة كل مهارة لوحدها.</p>
+    <p class="sub" style="margin-top:4px">٢٠ سؤال كل مرة، وكلهم إنتاج: بتكتب الجواب بنفسك. النتيجة بتقولك انت فين بالظبط، ودرجة كل مهارة لوحدها.</p>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${['A1.1', 'A1.2', 'A1.3'].map((x) => `<span class="en" dir="ltr" style="font-size:12.5px;font-weight:800;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:5px 9px">${x}</span>`).join('')}</div>
     <div style="margin-top:12px">
       ${list.map((t) => {
@@ -8266,7 +8173,7 @@ function screenLevelTests() {
         return `<button class="card" data-ltest="${open ? t.n : ''}" ${open ? '' : 'disabled'} style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 15px;margin-bottom:8px;font-family:inherit;color:var(--ink);opacity:${open ? 1 : .55}">
           <span class="wico">${sv ? ico('trophy', 16) : ico('target', 16)}</span>
           <span style="flex:1"><b style="font-size:13.5px;display:block">${t.title}</b>
-            <span class="kbd" style="font-size:11.5px">${open ? (sv ? 'أحسن نتيجة ' + fmt(sv.best) + '٪ · ' + sv.level : 'جاهز — ٢٢ سؤال') : 'يفتح لما تخلص ' + fmt(t.units) + ' وحدة'}</span></span>
+            <span class="kbd" style="font-size:11.5px">${open ? (sv ? 'أحسن نتيجة ' + fmt(sv.best) + '٪ · ' + sv.level : 'جاهز — ٢٠ سؤال') : 'يفتح لما تخلص ' + fmt(t.units) + ' وحدة'}</span></span>
           ${open ? ico('chev', 14, 'transform:rotate(180deg)') : ''}
         </button>`;
       }).join('')}
@@ -8324,9 +8231,9 @@ function screenLevelTest(n) {
     </div>
     <div style="height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-bottom:12px"><div style="height:100%;width:${Math.round((LT.i / LT.qs.length) * 100)}%;background:linear-gradient(90deg,#8B7CFF,#4B3AE0)"></div></div>
     <div class="card" style="padding:16px">
-      ${(q.k === 'listen' || q.k === 'pron') ? `<div style="text-align:center"><button class="spk big" data-ltplay aria-label="اسمع" style="margin:0 auto;width:72px;height:72px">${ico('vol', 28)}</button>
+      ${q.k === 'listen' ? `<div style="text-align:center"><button class="spk big" data-ltplay aria-label="اسمع" style="margin:0 auto;width:72px;height:72px">${ico('vol', 28)}</button>
         <div class="row" style="gap:8px;justify-content:center;margin-top:10px"><button class="btn ghost" style="padding:9px 14px" data-ltplay="slow">${ico('vol', 12)} أبطأ</button></div></div>` : ''}
-      <p dir="rtl" style="font-size:16px;font-weight:800;line-height:1.9;margin-top:${(q.k === 'listen' || q.k === 'pron') ? '12px' : '0'}">${q.prompt}</p>
+      <p dir="rtl" style="font-size:16px;font-weight:800;line-height:1.9;margin-top:${q.k === 'listen' ? '12px' : '0'}">${q.prompt}</p>
       ${q.en ? `<div class="en" dir="ltr" style="text-align:left;font-size:15px;font-weight:800;margin-top:8px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px">${q.en}</div>` : ''}
       <input id="ltIn" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب جوابك…" value="${(LT.typed || '').replace(/"/g, '&quot;')}" ${LT.res !== null ? 'disabled' : ''}>
       ${LT.res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-ltcheck>${ico('check', 16)} تحقق</button>` : `
@@ -9282,11 +9189,8 @@ function lfBuild(k, id) {
     if (d && d.lines) steps.push({ t: 'dial', d: d, ar: 'اسمع المحادثة، وبعدين جاوب' });
   } else if (k === 'read') {
     steps.push({ t: 'teach', title: 'اقرا الأول', ar: (sec.title ? sec.title + ' — ' : '') + 'اقرا النص مرة بسرعة، ومرة تانية وانت بتدور على الأسماء والأرقام.' });
-    const texts = (sec.texts && sec.texts.length) ? sec.texts : [{ text: sec.text, gloss: sec.gloss || [], items: sec.items || [] }];
-    texts.forEach((tx) => {
-      steps.push({ t: 'passage', text: tx.text, gloss: tx.gloss || [] });
-      (tx.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'mcq', item: x }));
-    });
+    steps.push({ t: 'passage', text: sec.text, gloss: sec.gloss || [] });
+    (sec.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'mcq', item: x }));
     steps.push({ t: 'write', ar: 'اكتب جملة واحدة بكلماتك عن النص: مين فيه، وبيعمل إيه؟', keys: (sec.gloss || []).slice(0, 2).map((g) => g[0]), model: 'Omar is a student. He is from Egypt.' });
   } else if (k === 'write') {
     steps.push({ t: 'teach', title: 'قبل ما تكتب', ar: 'الكتابة في المستوى ده: ترتيب كلمات، تكميل فراغ، وبعدها جملة من عندك. خد بالك من ترتيب الجملة الإنجليزية: فاعل + فعل + باقي الجملة.' });
@@ -9299,12 +9203,9 @@ function lfBuild(k, id) {
     for (let i = 0; i < 2; i++) { const it = L.gen(); steps.push({ t: 'mcq', item: it }); }
     steps.push({ t: 'write', ar: 'اكتب جملة كاملة تستخدم فيها القاعدة', keys: ['i'], model: 'I am happy.' });
   } else if (k === 'pron') {
-    const pl = info.ref && info.ref.plan;
-    const soundItems = (pl && pl.sound) ? pronSoundItems(pl.sound) : null;
-    const pronItems = soundItems && soundItems.length ? soundItems : (sec.items || []);
     steps.push({ t: 'teach', title: 'قبل ما تنطق', ar: 'هتسمع كلمة وتختار اللي سمعته. الفرق بين الأصوات المتقاربة هو اللي بيفرق في المعنى.' });
-    pronItems.slice(0, 5).forEach((x) => steps.push({ t: 'mcq', item: { q: 'سمعت أنهي كلمة؟', opts: x.opts, a: x.a, why: x.why || x.tip }, say: x.say }));
-    steps.push({ t: 'rec', ar: 'سجّل الجملة دي وقارنها بالأصل', say: (pronItems[0] && pronItems[0].say) || 'thank you' });
+    (sec.items || []).slice(0, 3).forEach((x) => steps.push({ t: 'mcq', item: { q: 'سمعت أنهي كلمة؟', opts: x.opts, a: x.a, why: x.tip }, say: x.say }));
+    steps.push({ t: 'rec', ar: 'سجّل الجملة دي وقارنها بالأصل', say: (sec.items && sec.items[0] && sec.items[0].say) || 'thank you' });
   } else if (k === 'speak') {
     steps.push({ t: 'teach', title: 'قبل ما تتكلم', ar: 'كل موقف له جمل جاهزة. اسمع النموذج، وبعدها قوله بنفسك — مش لازم تكون مثالي.' });
     (sec.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'say', item: x }));
@@ -10846,7 +10747,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.129';
+const APP_VER = '5.128';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11397,7 +11298,7 @@ if ('serviceWorker' in navigator) {
 try {
   window.addEventListener('error', (e) => noteErr('error', e && e.message, (e && e.filename ? e.filename.split('/').pop() : '') + ':' + (e && e.lineno ? e.lineno : '')));
   window.addEventListener('unhandledrejection', (e) => noteErr('promise', (e && e.reason && (e.reason.message || e.reason)) || 'rejection'));
-  setTimeout(() => { try { S.perf = { boot: Math.round(performance.now()), at: Date.now(), v: APP_VER }; save(); } catch (e) {} }, 0);
+  setTimeout(() => { try { S.perf = { boot: Math.round(performance.now()), at: Date.now(), v: APP_VER }; save(); if (typeof cloudTelemetry === 'function') cloudTelemetry('boot', { ms: S.perf.boot }); } catch (e) {} }, 0);
 } catch (e) {}
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
@@ -11726,6 +11627,25 @@ var CloudSync = {
     return SyncQueue.enqueue('snapshot', { at: Date.now() }, Date.now());
   }
 };
+
+/* ---------- قياسات من السيرفر: أخطاء الواجهة وزمن الفتح ---------- */
+async function cloudTelemetry(kind, data) {
+  try {
+    if (typeof cloudReady !== 'function' || !cloudReady()) return false;
+    if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) return false;
+    const s = CloudAuth.session();
+    const uid = s && s.user && s.user.id;
+    if (!uid) return false;
+    const row = Object.assign({
+      user_id: uid,
+      kind: kind,
+      ver: (typeof APP_VER !== 'undefined' ? APP_VER : ''),
+      ua: String((navigator && navigator.userAgent) || '').slice(0, 180)
+    }, data || {});
+    const r = await cloudRest('client_telemetry', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify(row) }, s.access_token);
+    return !!r.ok;
+  } catch (e) { return false; }
+}
 
 /* ---------- تسجيل الدخول بجوجل (OAuth عبر Supabase) ---------- */
 CloudAuth.signInWithGoogle = function (redirectTo) {
