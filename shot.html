@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><script>
+try{
+  var q=new URLSearchParams(location.search);
+  if(q.get('guest')==='0'){ localStorage.removeItem('a1_guest'); }
+  else { localStorage.setItem('a1_guest','1'); }
+}catch(e){}
+var to=new URLSearchParams(location.search).get('to')||'#/';
+location.replace('index.html'+to);
+</script>
