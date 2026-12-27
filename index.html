@@ -660,7 +660,9 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .lchev2{color:var(--muted);flex:0 0 auto;transform:rotate(180deg)}
 
 /* ---------- لوحة تغذية راجعة موحّدة (fbPanel) — هادية، مفيش أحمر ---------- */
-.fbp{border:1px solid var(--line);background:var(--surface2);border-radius:16px;padding:14px;margin-top:10px;font-family:inherit;text-align:right}
+.fbp{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface2);border-radius:18px;padding:14px;margin-top:10px;font-family:inherit;text-align:right;display:flex;flex-direction:column;max-height:min(70vh,560px)}
+.fbp-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-left:2px}
+.fbp-acts{flex:0 0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
 .fbp-ok{border-color:rgba(45,225,168,.42);background:rgba(45,225,168,.10)}
 .fbp-warn{border-color:rgba(214,158,46,.40);background:rgba(246,196,110,.13)}
 .fbp-neutral{border-color:var(--line);background:var(--surface2)}
@@ -714,10 +716,12 @@ function fbPanel(o) {
     return '<span class="fbp-line' + cls + '">' + raw + '</span>';
   }).join('');
   return '<div class="fbp fbp-' + tone + '" role="status" aria-live="polite">' +
+    '<div class="fbp-body">' +
     '<div class="fbp-head"><span class="fbp-ico">' + ico(ic, 16) + '</span><b class="fbp-title">' + bdi(o.title || '') + '</b></div>' +
     (lines ? '<div class="fbp-lines">' + lines + '</div>' : '') +
     (o.tip ? '<p class="fbp-tip">' + bdi(o.tip) + '</p>' : '') +
-    (acts.length ? '<div class="fbp-acts">' + acts.map((a) => '<button class="btn ' + (a.kind === 'continue' ? 'primary' : 'ghost') + ' fbp-act fbp-act-' + (a.kind || 'close') + '" data-fbact="' + (a.kind || 'close') + '">' + bdi(a.label) + '</button>').join('') + '</div>' : '') +
+    '</div>' +
+    (acts.length ? '<div class="fbp-acts">' + acts.map((a) => '<button class="btn ' + (a.kind === 'continue' ? 'primary' : 'ghost') + ' fbp-act fbp-act-' + (a.kind || 'close') + '" data-fbact="' + (a.kind || 'close') + '"' + (a.next ? ' data-next' : '') + '>' + bdi(a.label) + '</button>').join('') + '</div>' : '') +
   '</div>';
 }
 function cnt(n, kind) {
@@ -2253,9 +2257,17 @@ function nextStep() {
 }
 function feedbackHtml(it) {
   const r = RUN, ok = r.picked === it.a, right = it.opts ? it.opts[it.a] : it.a;
-  return `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'صح ✓' : 'غلط'}</b>
-    ${ok ? '' : `<span class="fbline">${bdi('الصح: ' + right, true)}</span>`}${it.why ? `<span class="fbline">${bdi(it.why)}</span>` : ''}</div>
-    ${ok ? '' : `<button class="btn primary full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'}</button>`}`;
+  const lines = [];
+  if (r.typed) lines.push({ text: 'إجابتك: ' + r.typed, kind: 'mine' });
+  if (!ok) lines.push({ text: 'الصح: ' + right, kind: 'right' });
+  if (it.why) lines.push({ text: it.why, kind: 'rule' });
+  return fbPanel({
+    tone: ok ? 'ok' : 'warn',
+    title: ok ? 'صح ✓' : 'الإجابة دي محتاجة تعديل',
+    lines: lines,
+    tip: ok ? '' : 'شوف الصح فوق وقارنه بإجابتك، وبعدها كمّل.',
+    actions: ok ? [] : [{ label: (r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'), kind: 'continue', next: true }]
+  });
 }
 function wordBody(it) {
   const w = it.w;
@@ -7408,6 +7420,7 @@ function screenSounds() {
       <button class="spk big" data-sndmic aria-label="اتكلم" style="margin:12px auto 0;width:80px;height:80px;${res && res.state === 'listening' ? 'background:linear-gradient(135deg,#FF7A7A,#D33A3A)' : ''}">${res && res.state === 'listening' ? ico('x', 30) : ico('mic', 28)}</button>
       ${res ? sndResHtml(res, cur, g) : ''}
     </div>
+    ${res && res.state === 'done' ? `<button class="btn ghost full" data-sndnext style="margin-top:10px;padding:13px">اللي بعده ${ico('chev', 14)}</button>` : ''}
   </div>`;
 }
 
@@ -7415,41 +7428,23 @@ function sndResHtml(res, cur, g) {
   if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber);margin-top:12px"><b>بسمعك…</b><span class="fbline">قول الكلمة مرة واحدة وبصوت واضح</span></div>`;
   if (res.state === 'unsupported') return `<div class="fb" style="margin-top:12px"><b>المتصفح ده مش بيدعم التعرف على الكلام</b><span class="fbline">جرّب من سفاري على الآيفون أو كروم على أندرويد. على الكمبيوتر: كروم شغال، فايرفوكس لأ.</span></div>`;
   if (res.state === 'error') return `<div class="fb bad" style="margin-top:12px"><b>ماحصلش فحص</b><span class="fbline">${res.msg || 'جرّب تاني.'}</span></div>`;
-  /* sndResHtml uses fbPanel */
   if (res.v === 'ok') {
-    return fbPanel({
-      tone: 'ok',
-      title: 'المتصفح فهمك ✓',
-      lines: [
-        { text: 'سمع «' + res.heard + '»', kind: 'mine' },
-        { text: 'ده مش تحليل صوت — معناه إن كلامك مفهوم للآلة، مش إن كل حرف مظبوط.', kind: 'rule' }
-      ],
-      actions: [{ label: 'اللي بعده', kind: 'continue' }]
-    });
+    return `<div class="fb ok" style="margin-top:12px">
+      <b>المتصفح سمع «${res.heard}» ✓</b>
+      <span class="fbline">كلامك مفهوم للآلة. ده مش تحليل صوت — معناه إن المتصفح فهم الكلمة الصح، ومش معناه إن كل حرف مظبوط.</span>
+    </div>`;
   }
   if (res.v === 'swap') {
-    return fbPanel({
-      tone: 'warn',
-      title: 'سمع حاجة تانية',
-      lines: [
-        { text: '«' + cur.p.a + '» هي الصح', kind: 'right' },
-        { text: 'المتصفح سمع «' + res.heard + '» — معناها: ' + cur.p.br, kind: 'mine' },
-        { text: 'الحرف اللي بيفرق بينهم بان غلط عندك.', kind: 'rule' },
-        { text: 'الفحص بيقارن اللي المتصفح فهمه، مش بيحلّل الصوت.', kind: 'rule' }
-      ],
-      tip: g ? g.tip : '',
-      actions: [{ label: 'الأصلي', kind: 'replay' }, { label: 'اللي بعده', kind: 'continue' }]
-    });
+    return `<div class="fb bad" style="margin-top:12px">
+      <b>المتصفح سمع «${res.heard}» مش «${cur.p.a}»</b>
+      <span class="fbline">«${cur.p.b}» = ${cur.p.br}. يعني الحرف اللي بيفرق بينهم بان غلط عندك — دي أقوى حاجة الفحص ده بيعرف يقولها بصدق.</span>
+      <span class="fbline" style="margin-top:6px"><b>الطريقة:</b> ${g ? g.tip : ''}</span>
+    </div>`;
   }
-  return fbPanel({
-    tone: 'neutral',
-    title: 'مش واضح',
-    lines: [
-      { text: 'المتصفح سمع «' + (res.heard || '…') + '»', kind: 'mine' },
-      { text: 'مش من الكلمتين، فمش قادر أحدد الحرف الغلط. اسمع «الأصلي» وقولها ورا بعض بالتبادل.', kind: 'rule' }
-    ],
-    actions: [{ label: 'الأصلي', kind: 'replay' }, { label: 'اللي بعده', kind: 'continue' }]
-  });
+  return `<div class="fb" style="margin-top:12px;background:var(--surface2);color:var(--ink);border:1px solid var(--line)">
+    <b>المتصفح سمع «${res.heard || '…'}»</b>
+    <span class="fbline">مش من الكلمتين، فمش قادر أحدد الحرف الغلط. اسمع «الأصلي» تاني، وقولها ورا بعض بالتبادل.</span>
+  </div>`;
 }
 
 function sndStart(g) {
@@ -8282,8 +8277,11 @@ function screenLFlow(k, id) {
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
         ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
-          : `${typeof aiCoachHTML === 'function' ? aiCoachHTML() : ''}
-             <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+          : `${fbPanel({ tone: res ? 'ok' : 'warn', title: res ? 'صح ✓' : 'الإجابة دي محتاجة تعديل',
+                lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }].concat(res ? [] : [{ text: 'الصح: ' + (st.model || st.say || ''), kind: 'right' }]).concat(st.model ? [{ text: st.model, kind: 'model' }] : []),
+                tip: res ? '' : 'قارن إجابتك بالصح، وبعدها كمّل.',
+                actions: [{ label: 'كمّل', kind: 'continue' }] })}
+             ${typeof aiCoachHTML === 'function' ? aiCoachHTML() : ''}`}
       </div>
     </div>`;
   }
@@ -9637,7 +9635,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.98';
+const APP_VER = '5.99';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -10001,14 +9999,6 @@ function bind() {
   const sndPlayEl = app.querySelector('[data-sndplay]'); if (sndPlayEl) sndPlayEl.addEventListener('click', () => { sndAbort(); const c = sndCur(); if (c) speak(c.p.a, sndPlayEl.dataset.sndplay === 'slow' ? .6 : .85); });
   const sndMicEl = app.querySelector('[data-sndmic]'); if (sndMicEl) sndMicEl.addEventListener('click', sndListen);
   const sndNextEl = app.querySelector('[data-sndnext]'); if (sndNextEl) sndNextEl.addEventListener('click', sndNext);
-  /* أزرار البانل على شاشة الأصوات — lfNext بترجع فورًا لما LF فاضية، فمفيش تعارض */
-  app.querySelectorAll('[data-fbact]').forEach((b) => b.addEventListener('click', () => {
-    if (!SND || SND.mode !== 'run') return;
-    const a = b.dataset.fbact;
-    if (a === 'continue') sndNext();
-    else if (a === 'replay') { sndAbort(); const c = sndCur(); if (c) speak(c.p.a, .85); }
-    else { sndAbort(); SND = null; render(); }
-  }));
   const sndBackEl = app.querySelector('[data-sndback]'); if (sndBackEl) sndBackEl.addEventListener('click', () => { sndAbort(); SND = null; render(); });
   app.querySelectorAll('[data-ltest]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.ltest === '') return; const n = +b.dataset.ltest; const t = ltestList().filter((x) => x.n === n)[0]; if (t) ltestStart(t); }));
   const lck = app.querySelector('[data-ltcheck]'); if (lck) lck.addEventListener('click', ltestCheck);
