@@ -96,7 +96,10 @@ var CloudAuth = {
   },
   async resetPassword(email) {
     return cloudAuth('recover', { method: 'POST', body: JSON.stringify({ email: email }) });
-  }
+  },
+  /* اختصارات بأسماء واضحة للشاشات */
+  async recover(email) { return this.resetPassword(email); },
+  async resend(email) { return this.resetPassword(email); }
 };
 
 /* ---------- طابور المزامنة: عمليات فريدة، تراجع أسّي، بدون تكرار ---------- */
