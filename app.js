@@ -100,7 +100,10 @@ function migrate(st) {
   o.v = S_VER;
   return o;
 }
-let S = migrate(load());
+/* ⚠️ S ميتقراش هنا: `Store` لسه مش متعرّف (const في TDZ)، فـload() كانت بترمي
+   ReferenceError ويتخان وياخد DEFAULT — يعني التقدّم المحلي كان بيتقرا فاضي كل إقلاع
+   وبيرجع من IndexedDB بس. التحميل بقى بعد تعريف Store تحت. */
+let S = DEFAULT();
 /* ---------- مراقبة محلية: آخر الأخطاء وزمن الفتح (مفيش خدمة خارجية ومفيش بيانات بتطلع) ---------- */
 function noteErr(kind, msg, where) {
   try {
@@ -250,6 +253,8 @@ function save() {
 function load() {
   try { return Store.load(); } catch (e) { return DEFAULT(); }
 }
+/* التحميل الحقيقي — بعد ما Store اتعرّف */
+S = migrate(load());
 
 
 /* ---------- تصدير واستيراد التقدم (ملف حقيقي، مش مخزن في المتصفح) ---------- */
@@ -11841,7 +11846,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.206';
+const APP_VER = '5.207';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
