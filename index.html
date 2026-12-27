@@ -1321,7 +1321,8 @@ function cnt(n, kind) {
     lesson: ['درس واحد', 'درسين', 'دروس', 'درس'],
     q: ['سؤال واحد', 'سؤالين', 'أسئلة', 'سؤال'],
     day: ['يوم واحد', 'يومين', 'أيام', 'يوم'],
-    min: ['دقيقة واحدة', 'دقيقتين', 'دقايق', 'دقيقة']
+    min: ['دقيقة واحدة', 'دقيقتين', 'دقايق', 'دقيقة'],
+    note: ['ملاحظة واحدة', 'ملاحظتين', 'ملاحظات', 'ملاحظة']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return '٠ ' + F[3];
@@ -3353,7 +3354,7 @@ function screenUnit(n) {
 
     <div class="card" style="padding:15px;margin-top:12px">
       <div class="between"><b style="font-size:13px">اختبار الوحدة</b><span class="kbd">${passed ? `أحسن نتيجة ${fmt(best || 0)}٪` : ready ? 'جاهز' : 'محتاج ٨٠٪ من الكلمات'}</span></div>
-      <p class="sub" style="margin-top:6px">${passed ? 'الوحدة اللي بعدها مفتوحة. تقدر تعيد الاختبار في أي وقت.' : ready ? '٢٤ سؤال على كل مهارات الوحدة: كلمات وقواعد واستماع وقراءة وكتابة ونطق. النجاح ٨٠٪.' : `لازم تتدرب على ${fmt(Math.ceil(ws.length * 0.8))} كلمة من ${fmt(ws.length)} الأول.`}</p>
+      <p class="sub" style="margin-top:6px">${passed ? 'الوحدة اللي بعدها مفتوحة. تقدر تعيد الاختبار في أي وقت.' : ready ? '٢٦ سؤال على كل مهارات الوحدة: كلمات وقواعد واستماع وقراءة وكتابة ونطق، وسؤالين تحدث بتتقيّم من صوتك. النجاح ٨٠٪.' : `لازم تتدرب على ${fmt(Math.ceil(ws.length * 0.8))} كلمة من ${fmt(ws.length)} الأول.`}</p>
       <button class="btn full" style="margin-top:10px" data-test="${n}" ${ready ? '' : 'disabled'}>${passed ? 'أعد الاختبار' : 'ابدأ اختبار الوحدة'}</button>
     </div>
 
@@ -3431,6 +3432,8 @@ function buildTest(u) {
     if (c.read) shuffleIn(c.read.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'read', sec: 'read', passage: c.read }));
     if (c.write) shuffleIn(c.write.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: x.kind === 'order' ? 'order' : 'fill', sec: 'write' }));
     if (c.pron) shuffleIn(c.pron.items).slice(0, 2).forEach((x) => items.push({ kind: 'pron', sec: 'pron', q: 'سمعت أنهي كلمة؟', why: x.tip, ...x }));
+    /* التحدث بيتقاس بالصوت — بنحطه بس لو المتصفح بيدعم التسجيل */
+    if (c.speak && typeof SR !== 'undefined' && SR) shuffleIn(c.speak.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'speak', sec: 'speak' }));
   }
   return { kind: 'test', u, c, steps: shuffleIn(items), i: 0, ok: 0, picked: null, built: [], done: false };
 }
@@ -3627,18 +3630,19 @@ function orderBody(it) {
 }
 function speakBody(it) {
   const r = RUN;
+  const isTest = r && r.kind === 'test';
+  const done = !!(SRES && SRES.state === 'done');
+  const showModel = done || (r && r.showModel);
   return `<div class="run">
     <p class="q" dir="auto">${it.q}</p>
-    <div class="model">
+    ${it.tip ? `<p class="tip">${it.tip}</p>` : ''}
+    <button class="rec ${SRES && SRES.state === 'listening' ? 'on' : ''}" data-scheck>${SRES && SRES.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'جرّب تاني' : 'سجّل وقولها بصوتك')}</button>
+    ${speakResultHtml(it)}
+    ${showModel ? `<div class="model">
       <div class="between"><span class="kbd">نموذج الإجابة</span><button class="spk sm" data-say="${it.model}">${ico('vol', 15)}</button></div>
       <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
       ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
-    </div>
-    ${it.tip ? `<p class="tip">${it.tip}</p>` : ''}
-    <p class="kbd" style="text-align:center;margin-top:6px">اقرا الجملة بالمايك — بنقارن اللي قلته بالنموذج</p>
-    <button class="rec ${SRES && SRES.state === 'listening' ? 'on' : ''}" data-scheck>${SRES && SRES.state === 'listening' ? 'بسمعك… اتكلم' : (r.picked !== null ? 'جرّب تاني' : 'سجّل واختبر نطقك')}</button>
-    ${RECURL ? `<audio controls src="${RECURL}" style="width:100%;margin-top:10px"></audio>` : ''}
-    ${speakResultHtml(it)}
+    </div>` : (isTest ? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-speakshow>وريّني الإجابة</button>`)}
     <button class="btn full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'}</button>
   </div>`;
 }
@@ -3771,6 +3775,19 @@ function skHit(k, ok) { if (!k || !SKMETA[k]) return; const s = skStat(k); s.n++
 function skLevel(k) { const ok = skStat(k).ok; return ok >= 90 ? 5 : ok >= 50 ? 4 : ok >= 25 ? 3 : ok >= 10 ? 2 : 1; }
 function skNeed(k) { const ok = skStat(k).ok, t = [0, 10, 25, 50, 90, 1e9]; const lv = skLevel(k); return { have: ok - t[lv - 1], need: t[lv] - t[lv - 1], left: Math.max(0, t[lv] - ok) }; }
 function skAcc(k) { const s = skStat(k); return s.n ? Math.round((s.ok / s.n) * 100) : 0; }
+/* تقدّم المهارة الحقيقي: دروس خلصت + مستوى. المستوى كان بيقف على ١ لحد امتحان المستوى،
+   فدلوقتي بيطلع كمان من عدد الدروس اللي خلصت ومن التدريب — أي حاجة منهم بتحرّكه. */
+function skProg(k) {
+  let total = 0, done = 0;
+  try { const l = skillLessonList(k) || []; total = l.length; done = l.filter((x) => x.done).length; } catch (e) {}
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const stored = skLvl(k);
+  const fromLessons = total ? Math.min(5, 1 + Math.floor((done / total) * 5)) : 1;
+  const fromDrills = skLevel(k);
+  const lv = Math.max(stored, fromLessons, fromDrills);
+  const started = done > 0 || skStat(k).n > 0;
+  return { done: done, total: total, pct: pct, lv: lv, started: started };
+}
 
 function skillCard(k) {
   const m = SKMETA[k], s = skStat(k), lv = skLevel(k), nd = skNeed(k);
@@ -3828,6 +3845,67 @@ function startUnitDrill(k, n) {
 const SR = (typeof window !== 'undefined') ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
 let SRES = null;
 function normTxt(s) { return String(s || '').toLowerCase().replace(/[.,!?;:'"’]/g, '').replace(/\s+/g, ' ').trim(); }
+/* تطبيع الكلام: المتصفح بيرجّع «I am» مرة و«I'm» مرة، و«2» مرة و«two» مرة —
+   لازم الاتنين يتطابقوا مع النموذج، وإلا الطالب بياخد أقل من حقه وهو قايل الجملة صح */
+const SR_EXPAND = [[/\bi'm\b/g, 'i am'], [/\byou're\b/g, 'you are'], [/\bwe're\b/g, 'we are'], [/\bthey're\b/g, 'they are'], [/\bhe's\b/g, 'he is'], [/\bshe's\b/g, 'she is'], [/\bit's\b/g, 'it is'], [/\bthat's\b/g, 'that is'], [/\bthere's\b/g, 'there is'], [/\bwhat's\b/g, 'what is'], [/\bwho's\b/g, 'who is'], [/\bi've\b/g, 'i have'], [/\bi'll\b/g, 'i will'], [/\bi'd\b/g, 'i would'], [/\bdon't\b/g, 'do not'], [/\bdoesn't\b/g, 'does not'], [/\bdidn't\b/g, 'did not'], [/\bcan't\b/g, 'cannot'], [/\bwon't\b/g, 'will not'], [/\bisn't\b/g, 'is not'], [/\baren't\b/g, 'are not'], [/\bwasn't\b/g, 'was not'], [/\bweren't\b/g, 'were not'], [/\bhaven't\b/g, 'have not'], [/\bhasn't\b/g, 'has not'], [/\blet's\b/g, 'let us'], [/\bcannot\b/g, 'can not']];
+const SR_NUM = { 0: 'zero', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen', 16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen', 20: 'twenty', 30: 'thirty', 40: 'forty', 50: 'fifty', 60: 'sixty', 70: 'seventy', 80: 'eighty', 90: 'ninety', 100: 'hundred' };
+function srNorm(s) {
+  let t = String(s || '').toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;:"“”()]/g, ' ').replace(/\s+/g, ' ').trim();
+  SR_EXPAND.forEach((r) => { t = t.replace(r[0], r[1]); });
+  t = t.replace(/\b\d+\b/g, (d) => SR_NUM[d] || d);
+  return t.replace(/\s+/g, ' ').trim();
+}
+/* نتيجة تقييم الكلام: كلمات صح ÷ كلمات مطلوبة، مع الكلمات الناقصة والزيادة */
+function srScore(target, said) {
+  const tw = srNorm(target).split(' ').filter(Boolean);
+  const pool = srNorm(said).split(' ').filter(Boolean);
+  const diff = tw.map((w) => {
+    const i = pool.indexOf(w);
+    if (i > -1) { pool.splice(i, 1); return { w: w, ok: true }; }
+    return { w: w, ok: false };
+  });
+  const hit = diff.filter((d) => d.ok).length;
+  return { state: 'done', target: target, heard: said, hit: hit, tot: tw.length, score: tw.length ? hit / tw.length : 0, diff: diff, extra: pool };
+}
+/* فتح المايك مرة واحدة، وترجيع النتيجة للكولر */
+function srListen(target, cb) {
+  if (!SR) { cb({ state: 'unsupported' }); return; }
+  let rec;
+  try { rec = new SR(); } catch (e) { cb({ state: 'unsupported' }); return; }
+  rec.lang = 'en-US'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
+  let done = false;
+  cb({ state: 'listening' });
+  rec.onresult = (e) => {
+    done = true;
+    const said = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+    cb(srScore(target, said));
+  };
+  rec.onerror = (e) => { done = true; cb({ state: 'error', code: (e && e.error) || 'error' }); };
+  rec.onend = () => { if (!done) cb({ state: 'error', code: 'no-speech' }); };
+  try { rec.start(); } catch (e) { cb({ state: 'error', code: 'start' }); }
+}
+/* لوحة نتيجة الكلام — واحدة لكل الشاشات */
+function speechPanel(res, opts) {
+  const o = opts || {};
+  if (!res) return '';
+  if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح بالإنجليزي</span></div>`;
+  if (res.state === 'unsupported') return `<div class="fb bad"><b>التسجيل مش شغال على المتصفح ده</b><span class="fbline">المتصفح مابيدعمش التعرف على الكلام. جرّب من Chrome على أندرويد أو الكمبيوتر. الخطوة دي مش هتتحسب من غير ما تتقال بصوت.</span></div>`;
+  if (res.state === 'error') {
+    const map = { 'no-speech': 'مسمعتش صوت. جرّب تاني واتكلم أوضح.', 'not-allowed': 'المتصفح مش مسموح له بالمايك. لازم توافق على إذن المايك من إعدادات الموقع.', 'audio-capture': 'مش لاقي مايك.', 'network': 'التعرف على الكلام محتاج إنترنت. جرّب تاني.', 'service-not-allowed': 'خدمة التعرف على الكلام مقفولة في المتصفح.' };
+    return `<div class="fb bad"><b>ماحصلش تسجيل</b><span class="fbline">${map[res.code] || 'حصلت مشكلة في التسجيل. جرّب تاني.'}</span></div>`;
+  }
+  const pct = Math.round((res.score || 0) * 100);
+  const okTone = res.score >= 0.7;
+  const chips = (res.diff || []).map((d) => `<span class="sk ${d.ok ? 'on' : ''}" style="${d.ok ? '' : 'opacity:.6'}" dir="ltr">${d.ok ? '✓' : '✗'} ${d.w}</span>`).join('');
+  const extraChips = (res.extra || []).length ? `<div class="kbd" style="margin-top:6px" dir="ltr">+ ${res.extra.join(' ')}</div>` : '';
+  return `<div class="fb ${okTone ? 'ok' : 'bad'}">
+    <b>${okTone ? 'تمام — المتصفح فهمك' : 'محتاج تحاول تاني'} · ${fmt(pct)}٪</b>
+    <span class="fbline">قلت ${fmt(res.hit)} من ${cnt(res.tot, 'word')} صح${res.heard ? ' · سمع: «' + res.heard + '»' : ''}</span>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${chips}</div>
+    ${extraChips}
+    ${o.best != null && o.best > 0 ? `<span class="fbline" style="margin-top:6px">أحسن محاولة: ${fmt(Math.round(o.best * 100))}٪</span>` : ''}
+  </div>`;
+}
 function speakCheck(target) {
   if (!SR) { SRES = { state: 'unsupported' }; render(); return; }
   let rec;
@@ -3860,29 +3938,27 @@ function speakSelfPass() {
 function speakResultHtml(it) {
   if (!SRES) return '';
   if (SRES.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح بالإنجليزي</span></div>`;
-  if (SRES.state === 'unsupported') return `<div class="fb bad"><b>التحقق من النطق مش متاح على المتصفح ده</b><span class="fbline">مش هحسبها صح ولا غلط. تقدر تسمع النموذج وتكرر بعده، وبعدها دوس «كمّل».</span></div>`;
+  if (SRES.state === 'unsupported') return `<div class="fb bad"><b>التسجيل مش شغال على المتصفح ده</b><span class="fbline">المتصفح مابيدعمش التعرف على الكلام. جرّب Chrome. الخطوة دي مش هتتحسب من غير ما تتقال بصوت.</span></div>`;
   if (SRES.state === 'error') {
     const map = { 'no-speech': 'مسمعتش صوت. جرّب تاني واتكلم أوضح.', 'not-allowed': 'المتصفح مش مسموح له بالمايك. لازم توافق على إذن المايك.', 'audio-capture': 'مش لاقي مايك.', 'network': 'التحقق محتاج إنترنت. جرّب تاني.' };
-    return `<div class="fb bad"><b>ماحصلش تحقق</b><span class="fbline">${map[SRES.code] || 'حصلت مشكلة في التسجيل. جرّب تاني.'}</span></div>`;
+    return `<div class="fb bad"><b>ماحصلش تسجيل</b><span class="fbline">${map[SRES.code] || 'حصلت مشكلة في التسجيل. جرّب تاني.'}</span></div>`;
   }
   const hitN = SRES.diff.filter((d) => d.ok).length, totN = SRES.diff.length;
+  const pct = Math.round((SRES.score || 0) * 100);
   if (SRES.ok) {
     return `<div class="fb ok">
-      <b>المتصفح فهمك ✓</b>
-      <span class="fbline">سمع ${fmt(hitN)} من ${cnt(totN, 'word')}. ده مش تحليل صوت — معناه إن كلامك مفهوم للآلة.</span>
+      <b>تمام — المتصفح فهمك · ${fmt(pct)}٪</b>
+      <span class="fbline">قلت ${fmt(hitN)} من ${cnt(totN, 'word')} صح. ده مش تحليل صوت — معناه إن كلامك مفهوم للآلة.</span>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${SRES.diff.map((d) => `<span class="sk ${d.ok ? 'on' : ''}" style="${d.ok ? '' : 'opacity:.6'}" dir="ltr">${d.ok ? '✓' : '✗'} ${d.w}</span>`).join('')}</div>
     </div>`;
   }
-  return `<div class="fb" style="background:var(--surface2);color:var(--ink);border:1px solid var(--line)">
-      <b>المتصفح سمع حاجة تانية</b>
-      <span class="fbline">سمع: «${SRES.heard || '—'}» — فهم ${fmt(hitN)} من ${cnt(totN, 'word')}. ده مش دليل إن نطقك غلط: المتصفح ساعات بيسمع غلط أو بيصحّح لوحده.</span>
+  return `<div class="fb bad">
+      <b>محتاج تحاول تاني · ${fmt(pct)}٪</b>
+      <span class="fbline">سمع: «${SRES.heard || '—'}» — قلت ${fmt(hitN)} من ${cnt(totN, 'word')} صح.</span>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${SRES.diff.map((d) => `<span class="sk ${d.ok ? 'on' : ''}" style="${d.ok ? '' : 'opacity:.6'}" dir="ltr">${d.ok ? '✓' : '✗'} ${d.w}</span>`).join('')}</div>
-      <span class="fbline" style="margin-top:8px">اسمع النموذج وكرر. ولو انت قلت الجملة صح، عدّيها انت.</span>
-      <button class="btn ghost full" data-speakpass style="margin-top:8px;padding:11px">قلتها صح — عدّيها</button>
+      <span class="fbline" style="margin-top:8px">اسمع النموذج وكرر، وبعدها سجّل تاني.</span>
     </div>`;
 }
-
-/* ================= تمرين المهارات الحقيقي (مستويات متدرجة) ================= */
 function skLvl(k) { if (!S.sk) S.sk = {}; if (!S.sk[k]) S.sk[k] = { n: 0, ok: 0, best: 0, lvl: 1 }; const s = S.sk[k]; if (!s.lvl) s.lvl = 1; return s.lvl; }
 function skSetLvl(k, v) { const s = skStat(k); s.lvl = Math.max(1, Math.min(5, v)); save(); }
 function reachUnits() {
@@ -4211,9 +4287,9 @@ function screenSkills() {
     </div>
     <div class="grid2">
       ${Object.keys(SKMETA).map((k) => {
-        const m = SKMETA[k], s = skStat(k), lv = skLvl(k), n = skillLessonList(k).length;
-        const started = s.n > 0;
-        const pct = started ? Math.max(4, Math.min(100, lv * 20)) : 0;
+        const m = SKMETA[k], s = skStat(k), pg = skProg(k), lv = pg.lv, n = pg.total;
+        const started = pg.started;
+        const pct = started ? Math.max(3, Math.min(100, pg.pct)) : 0;
         const col = mdSkillColor(k), bg = mdSkillBg(k);
         const pips = started ? `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}" style="--pc:${col}"></i>`).join('')}</span>` : '';
         return `<button class="card" data-skgo="${k}" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;color:inherit;cursor:pointer">
@@ -4223,7 +4299,7 @@ function screenSkills() {
           </div>
           <div style="font-size:14px;font-weight:700;margin-top:6px">${m.name}</div>
           <div class="bar sm" style="margin-top:5px"><i style="width:${pct}%;background:${col}"></i></div>
-          <div class="sub" style="margin-top:4px;font-size:11.5px">${cnt(n, 'lesson')}${s.n ? ' · دقة التدريب ' + fmt(skAcc(k)) + '٪' : ''}</div>
+          <div class="sub" style="margin-top:4px;font-size:11.5px">${started ? fmt(pg.done) + ' من ' + cnt(n, 'lesson') + ' خلصت' : cnt(n, 'lesson')}${s.n ? ' · دقة ' + fmt(skAcc(k)) + '٪' : ''}</div>
         </button>`;
       }).join('')}
       <button class="card" data-go="review" data-fresh="1" style="padding:12px;border-radius:18px;background:var(--primary-soft);border-color:transparent;text-align:right;font-family:inherit;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
@@ -4249,12 +4325,12 @@ function screenSkills() {
 }
 
 function skTile(k, wide) {
-  const m = SKMETA[k], lv = skLvl(k), s = skStat(k);
-  const n = skillLessonList(k).length;
-  const pips = s.n > 0
+  const m = SKMETA[k], s = skStat(k), pg = skProg(k), lv = pg.lv;
+  const n = pg.total;
+  const pips = pg.started
     ? `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`
     : `<span class="sub" style="font-size:11px">لسه مبدتش</span>`;
-  const meta = `<i>${cnt(n, 'lesson')}${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>`;
+  const meta = `<i>${pg.started ? fmt(pg.done) + ' من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? ` · دقة ${fmt(skAcc(k))}٪` : ''}</i>`;
   if (wide) return `<button class="skcard wide" data-skgo="${k}">
     <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
     <span class="skwrap"><b>${m.name}</b>${meta}${pips}</span>
@@ -4402,11 +4478,11 @@ function skillLessonList(k) {
 function screenSkillLessons(k) {
   const m = SKMETA[k];
   if (!m) return screenSkills();
-  const list = skillLessonList(k), lv = skLvl(k), s = skStat(k);
+  const list = skillLessonList(k), pg = skProg(k), lv = pg.lv, s = skStat(k);
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
       <div class="row" style="gap:10px;align-items:center">
-        <div><p class="h1" style="font-size:20px">${m.name}</p><div class="kbd">مستوى ${fmt(lv)} من ٥ · ${cnt(list.length, 'lesson')}</div></div>
+        <div><p class="h1" style="font-size:20px">${m.name}</p><div class="kbd">مستوى ${fmt(lv)} من ٥ · ${fmt(pg.done)} من ${cnt(list.length, 'lesson')} خلصت</div></div>
       </div>
       <button class="spk" aria-label="رجوع" data-go="skills">${ico('chev', 18)}</button>
     </div>
@@ -7906,7 +7982,7 @@ function screenStoryEp(n) {
       }).join('')}</div>` : `<p class="kbd" style="margin-top:2px">${q.hint || 'اكتب إجابتك بالإنجليزي بكلماتك'}</p>
         <input id="storyIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer…" value="${(SEP.typed || '').replace(/"/g, '&quot;')}" ${SEP.picked !== null ? 'disabled' : ''}>
         ${SEP.picked === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-storysend>${ico('check', 16)} تحقق</button>` : ''}`}
-      ${SEP.picked !== null ? `<div class="fb ${SEP.picked === q.a ? 'ok' : 'bad'}"><b>${SEP.picked === q.a ? 'صح ✓' : (q.opts ? 'غلط' : 'شوف الصح')}</b>${SEP.picked === q.a ? '' : `<span class="fbline">${q.opts ? 'الصح: ' + q.opts[q.a] : 'إجابة نموذجية:'}</span>${!q.opts && q.model ? `<span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}`}</div>` : ''}
+      ${SEP.picked !== null ? `<div class="fb ${SEP.picked === q.a ? 'ok' : 'bad'}"><b>${SEP.picked === q.a ? 'صح ✓' : (q.opts ? 'غلط' : 'شوف المثال')}</b>${SEP.picked === q.a ? '' : `<span class="fbline">${q.opts ? 'الصح: ' + q.opts[q.a] : 'مثال للإجابة:'}</span>${!q.opts && q.model ? `<span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}`}</div>` : ''}
       ${SEP.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-storynext="1">${last ? 'شوف النتيجة' : 'كمّل'}</button>` : ''}
     </div>
   </div>`;
@@ -7924,10 +8000,13 @@ function storySend() {
   SEP.typed = txt;
   let ok = false;
   if (q.t === 'prod') {
+    /* سؤال مفتوح: بنقبل الإجابة لو فيها نص الكلمات المطلوبة على الأقل (مش كلها) */
     const n = ansNorm(txt);
     const toks = n.split(' ').filter(Boolean);
-    const need = (q.keys || []).every((k) => n.indexOf(ansNorm(k)) > -1);
-    ok = need && toks.length >= 4;
+    const keys = (q.keys || []).map(ansNorm);
+    const hitN = keys.filter((k) => n.indexOf(k) > -1).length;
+    const need = keys.length ? Math.max(1, Math.ceil(keys.length / 2)) : 0;
+    ok = toks.length >= 4 && hitN >= need;
   } else {
     ok = ansOk(txt, q);
   }
@@ -9719,7 +9798,7 @@ function prWordStats() {
   return { started: started, mastered: mastered, total: total };
 }
 function prSkillLevel(k) {
-  if (k !== 'word') return skLvl(k);
+  if (k !== 'word') return skProg(k).lv;
   const m = prWordStats().mastered;
   const lv = SKMETA.word.lv || [];
   let out = 1;
@@ -9743,8 +9822,12 @@ function prSkillRow(k) {
   let pct = 0, extra = '';
   if (k === 'word') {
     const w = prWordStats();
-    pct = Math.round((w.mastered / w.total) * 100);
-    extra = `${cnt(w.mastered, 'word')} متقنة من ${fmt(w.total)}`;
+    const wl = (() => { try { return skillLessonList('word') || []; } catch (e) { return []; } })();
+    const doneN = wl.filter((l) => l.done).length, totN = wl.length || 1;
+    const wordPct = Math.round((w.mastered / (w.total || 1)) * 100);
+    const lessonPct = Math.round((doneN / totN) * 100);
+    pct = Math.round((wordPct + lessonPct) / 2);
+    extra = `دروس ${fmt(doneN)}/${fmt(totN)} = ${fmt(lessonPct)}٪ · كلمات ${fmt(w.mastered)}/${fmt(w.total)} = ${fmt(wordPct)}٪ · المتوسط ${fmt(pct)}٪`;
   } else {
     pct = Math.round((Math.min(lessonsDone, lessonsTotal) / (lessonsTotal || 1)) * 100);
     extra = lessonsTotal ? `${fmt(lessonsDone)} من ${cnt(lessonsTotal, 'lesson')}` : 'مفيش دروس لسه';
@@ -9850,6 +9933,7 @@ function screenProgress() {
         <span class="grow">
           <span class="row" style="justify-content:space-between"><b style="font-size:14px">${r.meta.name}</b><span class="sub mono" style="font-size:11.5px"><span class="en">${mdn(r.pct)}%</span></span></span>
           <span class="bar sm" style="margin-top:6px;display:block"><i style="width:${r.pct}%;background:${mdSkillColor(r.k)}"></i></span>
+          ${r.k === 'word' && r.extra ? `<span class="sub" style="display:block;margin-top:6px;font-size:11px;line-height:1.6;text-align:right">${r.extra}</span>` : ''}
         </span>
       </button>`).join('')}
     </div>
@@ -9896,17 +9980,17 @@ function lfBuild(k, id) {
       steps.push({ t: 'passage', text: tx.text, gloss: tx.gloss || [] });
       (tx.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'mcq', item: x }));
     });
-    steps.push({ t: 'write', ar: 'اكتب جملة واحدة بكلماتك عن النص: مين فيه، وبيعمل إيه؟', keys: (sec.gloss || []).slice(0, 2).map((g) => g[0]), model: 'Omar is a student. He is from Egypt.' });
+    steps.push({ t: 'write', open: true, minWords: 5, ar: 'اكتب جملة واحدة بكلماتك عن النص: مين فيه، وبيعمل إيه؟', keys: (sec.gloss || []).slice(0, 2).map((g) => g[0]), model: 'Omar is a student. He is from Egypt.' });
   } else if (k === 'write') {
     steps.push({ t: 'teach', title: 'قبل ما تكتب', ar: 'الكتابة في المستوى ده: ترتيب كلمات، تكميل فراغ، وبعدها جملة من عندك. خد بالك من ترتيب الجملة الإنجليزية: فاعل + فعل + باقي الجملة.' });
     (sec.items || []).filter((x) => x.kind === 'order').slice(0, 1).forEach((x) => steps.push({ t: 'order', item: x }));
     (sec.items || []).filter((x) => x.kind === 'fill').slice(0, 1).forEach((x) => steps.push({ t: 'mcq', item: Object.assign({}, x, { q: x.q || (((x.before || '') + ' ___ ' + (x.after || '')).trim()) }) }));
-    steps.push({ t: 'write', ar: 'اكتب جملة كاملة بالإنجليزي عن نفسك (٤ كلمات على الأقل)', keys: ['i'], model: 'I am a student.' });
+    steps.push({ t: 'write', open: true, minWords: 4, ar: 'اكتب جملة كاملة بالإنجليزي عن نفسك (٤ كلمات على الأقل)', keys: ['i'], model: 'My name is Omar. I am a student.' });
   } else if (k === 'grammar') {
     const L = info.ref;
     steps.push({ t: 'teach', title: L.title, ar: (L.explain || []).join(' ') });
     for (let i = 0; i < 2; i++) { const it = L.gen(); steps.push({ t: 'mcq', item: it }); }
-    steps.push({ t: 'write', ar: 'اكتب جملة كاملة تستخدم فيها القاعدة', keys: ['i'], model: 'I am happy.' });
+    steps.push({ t: 'write', open: true, minWords: 4, ar: 'اكتب جملة كاملة تستخدم فيها القاعدة', keys: ['i'], model: 'I am happy today.' });
   } else if (k === 'pron') {
     const pl = info.ref && info.ref.plan;
     const soundItems = (pl && pl.sound) ? pronSoundItems(pl.sound) : null;
@@ -9916,8 +10000,7 @@ function lfBuild(k, id) {
     steps.push({ t: 'rec', ar: 'سجّل الجملة دي وقارنها بالأصل', say: (pronItems[0] && pronItems[0].say) || 'thank you' });
   } else if (k === 'speak') {
     steps.push({ t: 'teach', title: 'قبل ما تتكلم', ar: 'كل موقف له جمل جاهزة. اسمع النموذج، وبعدها قوله بنفسك — مش لازم تكون مثالي.' });
-    (sec.items || []).slice(0, 2).forEach((x) => steps.push({ t: 'say', item: x }));
-    steps.push({ t: 'rp', n: (lfSceneFor(u.n) || {}).n || 1 });
+    (sec.items || []).slice(0, 3).forEach((x) => steps.push({ t: 'say', item: x }));
   } else if (k === 'word') {
     const ws = (info.ref.ws || []).slice(0, 8);
     steps.push({ t: 'teach', title: 'الكلمات', ar: 'اسمع كل كلمة، واربطها بمعناها. بعد كده هتختبر نفسك فيها، وفي الآخر هتكتب كلمة من ذاكرتك.', words: ws.slice(0, 4).map((w) => ({ en: w.en, ar: w.ar })) });
@@ -9963,14 +10046,21 @@ function lfStart(k, id) {
   LF = r; go('lflow', { k: k, id: id });
 }
 function lfSaveDone() {
+  if (LF.saved && LF.lastRes) return LF.lastRes;
   const u = LF.u;
   if (u) { const st = uState(u.id); st[LF.k] = true; }
   /* درس المهارة ممكن يكون لامم أكتر من وحدة — بنعلّم كل وحداته خلصت */
   const pl = (typeof planLesson === 'function') ? planLesson(LF.k, LF.id) : null;
   if (pl && pl.units && pl.units.length) pl.units.forEach((n) => { const uu = UNITS_N[n]; if (uu) { const st2 = uState(uu.id); st2[LF.k] = true; } });
   if (LF.k === 'grammar' && typeof gStat === 'function') { const g = gStat(LF.id); if (!g.done) g.done = 1; }
-  const total = LF.steps.filter((s) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(s.t) > -1).length;
-  const pct = total ? Math.round((LF.ok / total) * 100) : 0;
+  /* الخطوة اللي اتعدّت «من غير احتساب» مالهاش مكان في المقام — مش بتتحسب بصفر */
+  const counted = LF.steps.filter((s) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(s.t) > -1 && !s.skipped);
+  const speech = counted.filter((s) => s.t === 'say' || s.t === 'rec');
+  const total = counted.length;
+  /* الكلام: لو المتصفح فهم الجملة (٧٠٪+) الخطوة تتحسب كاملة، وأقل من كده بنسبتها */
+  const spkGot = speech.reduce((a, s) => a + ((s.spkBest || 0) >= 0.7 ? 1 : (s.spkBest || 0)), 0);
+  const got = Math.min(total, Math.max(0, LF.ok) + spkGot);
+  const pct = total ? Math.round((got / total) * 100) : 100;
   if (!S.sk) S.sk = {};
   const s = skStat(LF.k); s.n += 0; s.best = Math.max(s.best || 0, pct); s.done = (s.done || 0) + 1;
   /* سجل الدرس نفسه: عشان يظهر في صفحة التقدم ويتزامن مع السحابة */
@@ -9980,16 +10070,35 @@ function lfSaveDone() {
   const stepsN = Math.max(1, LF.steps.length - 1);
   S.lp[lfKey(LF.k, LF.id)] = { best: stepsN, total: stepsN, at: Date.now() };
   save();
-  return { total: total, pct: pct };
+  LF.saved = true; LF.lastRes = { total: total, pct: pct };
+  return LF.lastRes;
+}
+/* نافذة الملاحظات: الملاحظات بس، وبتظهر لو فيه ملاحظة واحدة أو أكتر.
+   إجابة صح من غير ملاحظات = مفيش نافذة خالص، بيكمّل على طول. */
+let LFMODAL = null;
+function notesModalHtml() {
+  if (!LFMODAL) return '';
+  const notes = LFMODAL.notes || [];
+  return `<div data-lfmodal="1" style="position:fixed;inset:0;z-index:80;background:rgba(18,14,40,.45);display:flex;align-items:flex-end;justify-content:center;padding:14px">
+    <div class="card" style="width:100%;max-width:420px;padding:18px;border-radius:20px;box-shadow:0 24px 60px -20px rgba(20,14,50,.45)">
+      <div class="between"><b style="font-size:15px">${bdi(LFMODAL.title || 'ملاحظات على إجابتك')}</b><span class="kbd">${cnt(notes.length, 'note')}</span></div>
+      <div style="margin-top:10px">
+        ${notes.map((t) => `<div class="row" style="gap:8px;align-items:flex-start;margin-top:8px"><span style="color:var(--primary);font-weight:800">•</span><span class="kbd" style="line-height:1.9;flex:1">${bdi(t)}</span></div>`).join('')}
+      </div>
+      <button class="btn primary full" style="margin-top:16px;padding:15px" data-lfmodalok="1">تمام</button>
+    </div>
+  </div>`;
 }
 function lfHead(LF) {
   const m = SKMETA[LF.k];
-  const total = LF.steps.length - 1;
+  const graded = LF.steps.filter((s) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(s.t) > -1 && !s.skipped);
+  const total = graded.length;
+  const pos = graded.indexOf(LF.steps[LF.i]) > -1 ? graded.indexOf(LF.steps[LF.i]) : total;
   return `<div class="between" style="margin-bottom:12px;padding-top:6px">
     <button class="backbtn" data-skgo="${LF.k}">${ico('chev', 15)} ${m.name}</button>
-    <span class="kbd">${fmt(Math.min(LF.i + 1, total))} من ${fmt(total)}</span>
+    <span class="kbd">${fmt(Math.min(pos + 1, total))} من ${fmt(total)}</span>
   </div>
-  <div class="qbar" style="height:6px"><i style="width:${Math.round((LF.i / Math.max(1, total)) * 100)}%"></i></div>`;
+  <div class="qbar" style="height:6px"><i style="width:${Math.round((pos / Math.max(1, total)) * 100)}%"></i></div>`;
 }
 function screenLFlow(k, id) {
   if (!LF || LF.k !== k || String(LF.id) !== String(id)) LF = lfBuild(k, id);
@@ -10063,45 +10172,77 @@ function screenLFlow(k, id) {
   }
   if (st.t === 'write' || st.t === 'gen') {
     const res = LF.res;
+    let panel = '';
+    if (res !== null && res !== undefined) {
+      if (st.open) {
+        /* خطوة مفتوحة: كارت واحد فيه التصحيح والمثال — مفيش «الصح» ولا كارت تاني */
+        const coach = (LF.ai && LF.ai.res) ? LF.ai.res : null;
+        const fixed = coach && coach.fixed && lfNorm(coach.fixed) !== lfNorm(LF.typed || '') ? coach.fixed : '';
+        panel = fbPanel({
+          tone: res ? 'ok' : 'warn',
+          title: res ? 'تمام — جملة كاملة ✓' : 'لسه محتاجة شوية',
+          lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
+            .concat(fixed ? [{ text: 'التصحيح: ' + fixed, kind: 'right' }] : [])
+            .concat((fixed && coach.why && !(LF.openNotes && LF.openNotes.length)) ? [{ text: coach.why, kind: 'rule' }] : [])
+            .concat(st.model ? [{ text: 'مثال (مش لازم تطابقه): ' + st.model, kind: 'model' }] : []),
+          tip: (LF.openNotes && LF.openNotes.length) ? 'شوف الملاحظات في النافذة، وبعدها كمّل.' : (res ? '' : 'عدّل اللي فوق وبعدها كمّل — مفيش إجابة واحدة صح في الخطوة دي.'),
+          actions: [{ label: 'كمّل', kind: 'continue' }]
+        });
+      } else {
+        panel = fbPanel({
+          tone: res ? 'ok' : 'warn',
+          title: res ? (LF.near ? 'الجملة صح — غلطة في كلمة واحدة' : 'صح ✓') : 'الإجابة دي محتاجة تعديل',
+          lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
+            .concat(LF.wjline ? [{ text: LF.wjline, kind: 'rule' }] : [])
+            .concat(res ? [] : [{ text: 'الصح: ' + (st.model || st.say || ''), kind: 'right' }])
+            .concat(st.model ? [{ text: st.model, kind: 'model' }] : []),
+          tip: res ? '' : 'قارن إجابتك بالصح، وبعدها كمّل.',
+          actions: [{ label: 'كمّل', kind: 'continue' }]
+        });
+      }
+    }
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:14px">${st.ar || 'اكتب إجابتك'}</b>
         ${st.t === 'gen' ? `<p class="kbd" style="margin-top:6px">سؤال من الدرس</p>` : ''}
+        ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب ${fmt(st.minWords || 4)} كلمات على الأقل وفيهم فعل.</p>` : ''}
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
-        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
-          : `${fbPanel({ tone: res ? 'ok' : 'warn', title: res ? (LF.near ? 'الجملة صح — غلطة في كلمة واحدة' : 'صح ✓') : 'الإجابة دي محتاجة تعديل',
-                lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
-                  .concat(LF.wjline ? [{ text: LF.wjline, kind: 'rule' }] : [])
-                  .concat(res ? [] : [{ text: 'الصح: ' + (st.model || st.say || ''), kind: 'right' }])
-                  .concat(st.model ? [{ text: st.model, kind: 'model' }] : []),
-                tip: res ? '' : 'قارن إجابتك بالصح، وبعدها كمّل.',
-                actions: [{ label: 'كمّل', kind: 'continue' }] })}
-             ${typeof aiCoachHTML === 'function' ? aiCoachHTML() : ''}`}
+        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>` : panel}
+        ${(st.open || typeof aiCoachHTML !== 'function') ? '' : aiCoachHTML()}
       </div>
+      ${notesModalHtml()}
     </div>`;
   }
   if (st.t === 'say') {
-    const it = st.item, res = LF.res;
+    const it = st.item, res = LF.spk || null;
+    const done = !!(res && res.state === 'done');
+    const showModel = done || LF.showModel;
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:14px">${it.q}</b>
-        <p class="kbd" style="margin-top:6px">${it.tip || ''}</p>
-        <div class="en" dir="ltr" style="font-size:15px;font-weight:800;margin-top:10px;text-align:left">${it.model}</div>
-        <p class="kbd" style="margin-top:4px">${it.ar || ''}</p>
-        <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(it.model).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع النموذج</button>
-        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfsaydone="1">${ico('check', 15)} قلتُها — كمّل</button>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+        ${it.tip ? `<p class="kbd" style="margin-top:6px">${it.tip}</p>` : ''}
+        <button class="rec ${res && res.state === 'listening' ? 'on' : ''}" data-lfsay>${res && res.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'سجّل تاني' : 'سجّل وقولها بصوتك')}</button>
+        ${speechPanel(res, { best: LF.spkBest || 0 })}
+        ${showModel ? `<div class="model">
+          <div class="between"><span class="kbd">نموذج الإجابة</span><button class="spk sm" data-lfplay="${String(it.model).replace(/"/g, '&quot;')}">${ico('vol', 15)}</button></div>
+          <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
+          ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
+        </div>` : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة</button>`}
+        ${(done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`}
       </div>
     </div>`;
   }
   if (st.t === 'rec') {
-    const res = LF.res;
+    const res = LF.spk || null;
+    const done = !!(res && res.state === 'done');
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px;text-align:center">
         <b style="font-size:14px">${st.ar}</b>
-        <div class="en" dir="ltr" style="font-size:16px;font-weight:800;margin-top:10px">${st.say}</div>
         <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع الأصل</button>
-        ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfrec="1">${ico('bolt', 15)} سجّل وقارن</button>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+        <button class="rec ${res && res.state === 'listening' ? 'on' : ''}" data-lfsay>${res && res.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'سجّل تاني' : 'سجّل وقولها بصوتك')}</button>
+        ${speechPanel(res, { best: LF.spkBest || 0 })}
+        ${(done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`}
       </div>
     </div>`;
   }
@@ -10153,7 +10294,35 @@ function screenLFlow(k, id) {
     ${({ listen: ['listenlab', 'تدريب استماع زيادة'], write: ['writelab', 'تدريب كتابة زيادة'], pron: ['pronlab', 'معمل النطق — سجّل وقارن'], speak: ['rplist', 'مواقف زيادة'], read: ['speed', 'اختبار سرعة القراءة'] }[LF.k] || null) ? `<button class="btn ghost full" style="margin-top:8px;padding:12px" data-go="${({ listen: 'listenlab', write: 'writelab', pron: 'pronlab', speak: 'rplist', read: 'speed' })[LF.k]}">تدريب زيادة على المهارة دي</button>` : ''}
   </div>`;
 }
-function lfNext() { if (!LF) return; LF.i++; lfProgSave(); LF.picked = null; LF.res = null; LF.typed = ''; LF.ai = null; LF.near = false; render(); }
+function lfNext() { if (!LF) return; LFMODAL = null; LF.i++; lfProgSave(); LF.picked = null; LF.res = null; LF.typed = ''; LF.ai = null; LF.near = false; LF.spk = null; LF.spkBest = 0; LF.showModel = false; LF.skipped = false; render(); }
+/* الخطوات المفتوحة (اكتب جملة عن نفسك / عن النص) ملهاش إجابة واحدة.
+   بنقيّم: عدد كلمات كفاية + فيه فعل، وبعدها تنبيهات على أخطاء واضحة بس. */
+const LF_VERBS = /^(am|is|are|was|were|be|been|have|has|had|do|does|did|go|goes|going|went|come|comes|came|like|likes|love|loves|live|lives|work|works|study|studies|eat|eats|drink|drinks|play|plays|want|wants|need|needs|can|could|will|would|should|must|make|makes|take|takes|get|gets|got|see|sees|saw|read|reads|write|writes|speak|speaks|say|says|said|watch|watches|help|helps|start|starts|finish|finishes|look|looks|buy|buys|learn|learns|teach|teaches|sit|sits|run|runs|walk|walks|sleep|sleeps|wake|wakes|try|tries|use|uses|call|calls|open|opens|close|closes|know|knows|think|thinks|feel|feels|find|finds|give|gives|put|tell|tells|ask|asks|answer|answers|become|becomes|begin|begins|bring|brings|build|builds|catch|choose|drive|fall|fight|fly|forget|grow|hear|hold|keep|leave|lose|meet|pay|ride|ring|rise|sell|send|show|shut|sing|spend|stand|swim|throw|understand|wear|win|visit|visits|travel|travels|enjoy|enjoys|hope|hopes|prefer|prefers|wear|wears|cost|costs|matter|happen|happens)$/;
+const LF_STOP = /^(the|a|an|is|am|are|was|were|be|been|and|or|but|to|of|in|on|at|it|its|this|that|these|those|i|my|me|mine|you|your|he|she|his|her|we|us|our|they|them|their|not|no|do|does|did|very|so|with|for|from|as|if|then|there|here|too|also|just|now|today|and|is|are)$/;
+/* سؤال مفتوح: بنقارن الإجابة بالسؤال نفسه، مش بإجابة محفوظة.
+   الشروط: كلمات كفاية + فعل + كلمة معنى حقيقية بترد على السؤال. */
+function lfOpenJudge(txt, st) {
+  const min = st.minWords || 4;
+  const raw = String(txt || '').trim();
+  const toks = raw.split(/\s+/).filter(Boolean);
+  const low = raw.toLowerCase();
+  const hasVerb = toks.some((t) => { const c = t.toLowerCase().replace(/[^a-z']/g, ''); return LF_VERBS.test(c) || /'(m|s|re|ve|ll|d)$/.test(c); });
+  const content = toks.map((t) => t.toLowerCase().replace(/[^a-z']/g, '')).filter((t) => t && t.length > 1 && !LF_STOP.test(t));
+  const errs = [];
+  if (/\bfrom in\b/i.test(low)) errs.push('«from in Egypt» غلط — قول «from Egypt».');
+  if (/\bi (is|are)\b/i.test(low)) errs.push('مع I بنقول «I am» مش «I is / I are».');
+  if (/\b(is|are|am) (is|are|am)\b/i.test(low)) errs.push('فعل be مرة واحدة في الجملة.');
+  const notes = errs.slice(0, 2);
+  if (toks.length < min) notes.unshift(`اكتب ${fmt(min)} كلمات على الأقل — انت كتبت ${fmt(toks.length)}.`);
+  if (!hasVerb) notes.unshift('الجملة محتاجة فعل: am / is / are / have / like / go …');
+  if (!content.length) notes.push('اكتب كلمة معنى حقيقية بترد على السؤال (اسم، مكان، حاجة بتحبها…).');
+  if (!notes.length) {
+    if (/^[a-z]/.test(raw)) notes.push('ابدأ الجملة بحرف كبير.');
+    else if (!/[.!?]$/.test(raw)) notes.push('اقفل الجملة بنقطة.');
+  }
+  const ok = toks.length >= min && hasVerb && content.length > 0;
+  return { ok: ok, notes: notes.slice(0, 2), words: toks.length };
+}
 function lfCheck() {
   const t0 = (typeof aiNow === 'function') ? aiNow() : Date.now();
   const st = LF.steps[LF.i];
@@ -10173,16 +10342,26 @@ function lfCheck() {
   }
   else if (st.t === 'order') ok = lfNorm(txt) === lfNorm(st.item.a);
   else if (st.t === 'write') {
-    const n = lfNorm(txt), toks = n.split(' ').filter(Boolean);
-    const target = st.model || st.say || '';
-    const wj = target ? wjLine(txt, target) : null;
-    ok = wj ? wj.judge.ok : (toks.length >= 3 && (st.keys || []).every((k) => n.indexOf(lfNorm(k)) > -1));
-    LF.near = !!(wj && wj.judge.close);
-    LF.wjline = (wj && wj.line) ? wj.line : '';
+    if (st.open) {
+      /* جملة حرة: مفيش «الصح» واحدة — التقييم على شروط، والتنبيهات نصايح */
+      const oj = lfOpenJudge(txt, st);
+      ok = oj.ok;
+      LF.openNotes = oj.notes;
+      LF.near = false;
+      LF.wjline = '';
+      LFMODAL = oj.notes.length ? { title: oj.ok ? 'ملاحظات على إجابتك' : 'إجابتك محتاجة تعديل', notes: oj.notes } : null;
+    } else {
+      const n = lfNorm(txt), toks = n.split(' ').filter(Boolean);
+      const target = st.model || st.say || '';
+      const wj = target ? wjLine(txt, target) : null;
+      ok = wj ? wj.judge.ok : (toks.length >= 3 && (st.keys || []).every((k) => n.indexOf(lfNorm(k)) > -1));
+      LF.near = !!(wj && wj.judge.close);
+      LF.wjline = (wj && wj.line) ? wj.line : '';
+    }
   }
   LF.res = ok; if (ok) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
   lfProgSave();
-  if ((st.t === 'write' || st.t === 'gen') && typeof aiCoachRun === 'function') aiCoachRun(txt, st.model || st.ar || '', t0);
+  if ((st.t === 'write' || st.t === 'gen') && typeof aiCoachRun === 'function') aiCoachRun(txt, st.open ? '' : (st.model || st.ar || ''), t0);
   render(); if (typeof lfScrollNext === 'function') lfScrollNext();
 }
 /* ================= المدرّب الذكي: تصحيح بالقواعد (أوفلاين) + موديل مجاني + محادثة A1 ================= */
@@ -10199,14 +10378,13 @@ function aiEndpoint() {
 }
 const AI_EP = [];
 const AI_SYS = 'You are an English tutor for an Egyptian A1 beginner. Explanations ONLY in short Egyptian colloquial Arabic (عامية مصرية). English only for the corrected sentence. Max 60 words.';
-/* الخطوة الحالية اللي المدرّب بيتكلم عنها (بتتظبط قبل كل نداء) */
+/* الخطوة الحالية اللي المدرّب بيتكلم عنها */
 var AI_STEP = null;
 function stepBlock() {
   try {
     if (!AI_STEP) return '';
     const s = AI_STEP;
-    const kindAr = s.kind === 'choice' ? 'اختيار من متعدد' : s.kind === 'speak' ? 'تحدث/تسجيل صوت' : 'كتابة حرة';
-    return ' CURRENT STEP: type=' + (s.kind || 'write') + ' (' + kindAr + '); question="' + String(s.q || '').slice(0, 180) + '"; learner answer="' + String(s.a || '').slice(0, 220) + '"; learning target="' + String(s.target || '').slice(0, 160) + '".';
+    return ' CURRENT STEP: type=' + (s.kind || 'write') + '; question="' + String(s.q || '').slice(0, 180) + '"; learner answer="' + String(s.a || '').slice(0, 220) + '"; learning target="' + String(s.target || '').slice(0, 160) + '".';
   } catch (e) { return ''; }
 }
 
@@ -10259,12 +10437,11 @@ function coachSys() {
   const c = coachContext();
   return base + ' You always receive a LEARNER CONTEXT block about this learner, and sometimes a CURRENT STEP block. Rules:'
     + ' (1) If CURRENT STEP type is write or speak (an OPEN task), never call the learner answer wrong for not matching one fixed sentence. Judge only clear mistakes (missing verb be, wrong preposition, word order) and say what to fix in one line.'
-    + ' (2) If you show a model sentence for an open task, label it exactly «مثال» and never «الصح» — there is no single correct answer to an open question.'
-    + ' (3) Only when CURRENT STEP type is choice, and only then, say «الصح» and name the right option.'
-    + ' (4) When the learner talks about progress, name the exact thing he finished today with its score from LEARNER CONTEXT, then recommend the next step from his weakest skill or due words.'
+    + ' (2) If you show a model sentence for an open task, label it exactly «مثال» and never «الصح».'
+    + ' (3) Only when CURRENT STEP type is choice may you say «الصح» and name the right option.'
+    + ' (4) When the learner talks about progress, name the exact thing he finished today with its score from LEARNER CONTEXT.'
     + ' (5) Never invent numbers or activities that are not in the blocks.'
-    + ' (6) Keep it short and friendly: A1 English for examples, Egyptian Arabic for explanation, max 45 words.'
-    ;
+    + ' (6) Keep it short and friendly: A1 English for examples, Egyptian Arabic for explanation, max 45 words.';
 }
 /* السياق في رسالة تانية — الدالة بترفض أي رسالة فوق ١٢٠٠ حرف */
 function coachCtxMsg() {
@@ -10280,7 +10457,7 @@ const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 begin
 
 const AI_V3 = 'watch|play|study|like|live|work|want|need|eat|drink|read|write|speak|come|make|take|get|know|think|see|look|help|open|close|start|finish|love|hate|walk|run|swim|sleep|wear|buy|say|tell|give|use|try|carry|wash|fix|miss|pass|teach|cook|clean|drive|ride|sit|stand|feel|call|ask|answer|listen|travel|visit|learn|remember|forget|understand|change|choose|pay|send|bring|sing|dance|draw|paint|count|smile|fly|meet|leave|arrive|stop|turn|show|push|pull';
 const AI_RE3 = new RegExp('\\b(he|she|it)\\s+(not\\s+)?(' + AI_V3 + ')\\b', 'gi');
-const AI_GRAMMAR_TAGS = ['be', 'dont', 'has', '3s', 'q', 'an', 'apos', 'I'];
+const AI_GRAMMAR_TAGS = ['be', 'dont', 'has', '3s', 'q', 'an', 'apos', 'I', 'prep'];
 const AI_IRR3 = { go: 'goes', do: 'does', have: 'has', be: 'is' };
 const AI_APOS = { dont: "don't", doesnt: "doesn't", didnt: "didn't", cant: "can't", wont: "won't", isnt: "isn't", arent: "aren't", wasnt: "wasn't", werent: "weren't", havent: "haven't", hasnt: "hasn't", im: "I'm", ive: "I've", youre: "you're", theyre: "they're", hes: "he's", shes: "she's" };
 const AI_WHY = {
@@ -10292,6 +10469,7 @@ const AI_WHY = {
   an: 'قبل الصوت المتحرك بنقول «an» مش «a».',
   I: 'الضمير «I» بيتكتب بحرف كبير دايمًا، حتى في وسط الجملة.',
   apos: 'الكلمة محتاجة شرطة عليا: «don\'t» · «I\'m» · «can\'t».',
+  prep: 'حرف جر واحد يكفي: «from Egypt» مش «from in Egypt».',
   cap: 'الجملة بتبدأ بحرف كبير.',
   punct: 'ناقص علامة في آخر الجملة.'
 };
@@ -10334,6 +10512,8 @@ function aiRulesFix(text) {
       push('q');
     }
   }
+  /* حرفين جر ورا بعض: «from in Egypt» → «from Egypt» */
+  s = s.replace(/\b(from|to)\s+(in|on|at|to)\b/gi, (m, a) => { push('prep'); return a; });
   s = s.replace(/\b(a)\s+([aeiou]\w*)/gi, (m, a, w) => {
     if (/^(one|once|uni|use|user|usu|eu|ewe)/i.test(w)) return m;
     push('an'); return a + 'n ' + w;
@@ -10475,14 +10655,13 @@ function aiOnline() {
   } catch (e) { return false; }
 }
 
-/* تقييم الكتابة الحرة: المدرّب بيقيّم المعنى والأخطاء الواضحة، مش بيقارن بجملة ثابتة */
 async function aiFreeWrite(text, opt) {
   const o = opt || {};
   if (!aiOnline()) return null;
   const msg = 'Open writing task. Question given to the learner: "' + String(o.q || '').slice(0, 180) + '".'
     + ' Learner answer: "' + String(text || '').slice(0, 260) + '".'
     + ' Write ONE line in Egyptian Arabic: say if the meaning is understandable, name at most ONE clear mistake (or say مفيش غلط واضح),'
-    + ' and if useful add a short English sentence labelled «مثال:» — never label it «الصح». No lists, no bullet points.';
+    + ' and if useful add a short English sentence labelled «مثال:» — never label it «الصح».';
   try {
     const raw = await aiQueue(() => aiCall(coachMsgs(msg), { timeout: 14000 }), (o.prio == null ? 1 : o.prio));
     const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 260);
@@ -10671,17 +10850,13 @@ function aiCoachRun(txt, target, t0) {
   LF.ai = { res: rules, ms: { rules: Math.round((aiNow() - start) * 10) / 10 } };
   render();
   const openTask = (step && (step.t === 'write' || step.t === 'gen'));
+  AI_STEP = { kind: 'write', q: (step && (step.q || step.ar)) || '', a: txt, target: target };
   if (openTask) {
-    AI_STEP = { kind: 'write', q: step.q || step.ar || '', a: txt, target: target };
-    aiFreeWrite(txt, { q: step.q || step.ar || '', prio: 1 }).then((line) => {
+    aiFreeWrite(txt, { q: (step && (step.q || step.ar)) || '', prio: 1 }).then((line) => {
       if (typeof LF === 'undefined' || !LF || LF.aiTok !== tok || LF.steps[LF.i] !== step) return;
-      if (line) {
-        LF.ai = { res: Object.assign({}, rules, { ok: rules.ok, why: line, fixed: '', src: 'ai-free' }), ms: { rules: LF.ai.ms.rules, ai: Math.round((aiNow() - start) * 10) / 10 } };
-        render();
-      }
+      if (line) { LF.ai = { res: Object.assign({}, rules, { ok: rules.ok, why: line, fixed: '', src: 'ai-free' }), ms: { rules: LF.ai.ms.rules, ai: Math.round((aiNow() - start) * 10) / 10 } }; render(); }
     }).catch(() => {});
   }
-  AI_STEP = { kind: 'write', q: (step && (step.q || step.ar)) || '', a: txt, target: target };
   aiCorrect(txt, { target: target, prio: 1 }).then((r) => {
     if (typeof LF === 'undefined' || !LF || LF.aiTok !== tok || LF.steps[LF.i] !== step) return;
     if (r && r.src === 'ai' && !openTask) {
@@ -11587,7 +11762,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.151';
+const APP_VER = '5.152';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11824,8 +11999,28 @@ function bind() {
     if (i === q.a) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
     render(); if (LF && LF.picked !== null) lfScrollNext();
   }));
-  app.querySelectorAll('[data-lfsaydone]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.res = true; LF.ok++; render(); } }));
-  app.querySelectorAll('[data-lfrec]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.res = true; LF.ok++; toast('التسجيل شغال من صفحة النطق'); render(); } }));
+  app.querySelectorAll('[data-lfsay]').forEach((b) => b.addEventListener('click', () => {
+    if (!LF) return;
+    const st = LF.steps[LF.i]; if (!st) return;
+    const target = st.t === 'rec' ? st.say : (st.item && st.item.model);
+    if (!target) return;
+    srListen(target, (res) => {
+      if (!LF) return;
+      if (res.state === 'listening') { LF.spk = res; render(); return; }
+      if (res.state === 'done') {
+        LF.spkBest = Math.max(LF.spkBest || 0, res.score || 0);
+        st.spkBest = LF.spkBest;
+        skHit('speak', (res.score || 0) >= 0.7);
+      }
+      LF.spk = res;
+      render();
+    });
+  }));
+  app.querySelectorAll('[data-lfshow]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.showModel = true; render(); } }));
+  const mdOk = app.querySelector('[data-lfmodalok]'); if (mdOk) mdOk.addEventListener('click', () => { LFMODAL = null; render(); });
+  const mdWrap = app.querySelector('[data-lfmodal]');
+  if (mdWrap) mdWrap.addEventListener('click', (e) => { if (e.target === mdWrap) { LFMODAL = null; render(); } });
+  app.querySelectorAll('[data-lfskip]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.skipped = true; const st = LF.steps[LF.i]; if (st) st.skipped = true; render(); } }));
   app.querySelectorAll('[data-lfseq]').forEach((b) => b.addEventListener('click', () => {
     const st = LF && LF.steps[LF.i];
     if (st && st.d && st.d.lines) speakSeq(st.d.lines.map((l) => l[1]), .9);
