@@ -8735,7 +8735,8 @@ function screenGenStory() {
       ${GST.cached ? `<p class="kbd" style="margin-top:8px">محفوظة على جهازك — بتفتح أوفلاين.</p>` : ''}
     </div>
     ${(st.questions || []).map((q, qi) => {
-      const pick = GST.picked && String(GST.picked).indexOf(qi + ':') === 0 ? +String(GST.picked).split(':')[1] : null;
+      const ansMap = GST.ans || {};
+      const pick = (ansMap[qi] === undefined || ansMap[qi] === null) ? null : +ansMap[qi];
       const answered = pick !== null;
       const right = answered && pick === q.a;
       return `<div class="card" style="padding:14px;margin-top:10px">
@@ -8747,7 +8748,7 @@ function screenGenStory() {
       ${answered ? `<div class="fb ${right ? 'ok' : 'bad'}"><b>${right ? 'صح ✓' : 'غلط'}</b>${right ? '' : `<span class="fbline">${bdi('الصح: ' + String((q.opts || [])[q.a] || ''), true)}</span>`}</div>` : ''}
     </div>`;
     }).join('')}
-    ${(st.questions || []).length && (st.questions || []).every((q, qi) => GST.picked && String(GST.picked).indexOf(qi + ':') === 0) ? `<div class="fb ok" style="margin-top:10px"><b>خلصت أسئلة القصة ✓</b></div>` : ''}
+    ${(st.questions || []).length && (st.questions || []).every((q, qi) => GST.ans && GST.ans[qi] !== undefined) ? `<div class="fb ok" style="margin-top:10px"><b>خلصت أسئلة القصة ✓</b></div>` : ''}
     <button class="btn ghost full" style="margin-top:10px;padding:12px" data-gsnew="1">قصة تانية</button>
   </div>`;
 }
@@ -9114,7 +9115,9 @@ function bind() {
     if (!GST || !GST.story) return;
     const p = x.dataset.gsopt.split(':'), q = (GST.story.questions || [])[+p[0]];
     if (!q) return;
-    GST.picked = x.dataset.gsopt;
+    if (!GST.ans) GST.ans = {};
+    const qIdx = +p[0];
+    GST.ans[qIdx] = +p[1];
     const ok = +p[1] === q.a;
     if (ok) { sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
     render();
@@ -9432,7 +9435,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.89';
+const APP_VER = '5.90';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
