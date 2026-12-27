@@ -8657,7 +8657,7 @@ function aiPost(ep, msgs, ms) {
       body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: 260 }),
       signal: ctl.signal
     }).then((r) => {
-      if (!r.ok) { const e = new Error('http' + r.status); e.status = r.status; throw e; }
+      if (!r.ok) { const e = new Error('http' + r.status); e.status = r.status; if (r.status === 429 || r.status === 503) aiCool(10); throw e; }
       return r.json();
     }).then((j) => {
       if (done) return;
@@ -8711,7 +8711,17 @@ async function aiCall(msgs, opt) {
   }
   throw last || new Error('ai-down');
 }
-function aiOnline() { try { return navigator.onLine !== false && (AI_EP.length > 0 || !!aiEndpoint()); } catch (e) { return false; } }
+/* لو المزوّد رجّع 429/quota: بنوقف نداءات المدرّب ١٠ دقايق ونرجع للشرح المكتوب بهدوء */
+let AI_COOL = 0;
+function aiCooling() { return AI_COOL > Date.now(); }
+function aiCool(min) { AI_COOL = Date.now() + (min || 10) * 60000; try { S.aiCoolAt = Date.now(); save(); } catch (e) {} }
+function aiOnline() {
+  try {
+    if (navigator.onLine === false) return false;
+    if (aiCooling()) return false;
+    return AI_EP.length > 0 || !!aiEndpoint();
+  } catch (e) { return false; }
+}
 
 async function aiCorrect(text, ctx) {
   const rules = aiRulesFix(text);
@@ -9477,7 +9487,7 @@ function scSend(text) {
   }
   if (!aiOnline()) {
     const w = scState(); w.wants.push(t.slice(0, 120)); save();
-    SC.msgs.push({ who: 'coach', t: 'المدرّب مش متاح دلوقتي (محتاج نت وحساب مسجّل)، فمش هخمن. سجلت طلبك في «مطلوبات» وهتلاقيه في الإعدادات.', tier: 3 });
+    SC.msgs.push({ who: 'coach', t: 'المدرّب مش متاح دلوقتي، فمش هخمن. سجلت طلبك في «مطلوبات» وهتلاقيه في الإعدادات.', tier: 3 });
     render(); return;
   }
   SC.busy = true; render();
@@ -9788,7 +9798,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.120';
+const APP_VER = '5.121';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
