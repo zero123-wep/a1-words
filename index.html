@@ -1866,7 +1866,7 @@ function screenSettings() {
       <button class="btn ghost full" id="resetBtn" style="margin-top:12px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
     </div>
 
-    <p class="kbd" style="text-align:center;margin-top:14px">كلماتي A1 · ${fmt(WORDS.length)} كلمة<br>النسخة 2.3</p>
+    <p class="kbd" style="text-align:center;margin-top:14px">كلماتي A1 · ${fmt(WORDS.length)} كلمة<br>النسخة ${fmt(+APP_VER)}</p>
   </div>`;
 }
 /* ================= نظام الوحدات والجلسة اليومية ================= */
@@ -8687,7 +8687,7 @@ function gsPrompt(bad) {
     (bad && bad.length ? '\nDo NOT use these words at all: ' + bad.join(', ') + '.' : '') +
     '\nIt must be ONE small story about ONE person: who he is, where he is, what happens, and what changes at the end. The sentences must connect to each other (same person, same place, time order).' +
     '\nIf you need a person, use only one of these names: Ali, Sara, Omar, Mona, Tom, Anna.' +
-    '\nAsk "who" only about people and "what" only about things. Use very simple A1 words only: no words like understand, meaning, however, actually.' +
+    '\nEvery question asks about ONE subject taken word-for-word from the story: if that subject is a person the question must start with "Who", and if it is a thing it must start with "What". Never "What" for a person, never "Who" for a thing, and the correct answer must be that exact word. Use very simple A1 words only: no words like understand, meaning, however, actually.' +
     '\nAt least one sentence must be something happening (someone reads, goes, gives, plays...), not only descriptions.' +
     '\nRules: 5 sentences, each 4 to 8 words, present simple only, capital letter and full stop in every sentence. No greetings, no "thank you", no "happy birthday", no "goodbye".' +
     '\nThen 2 questions about the story, using is/are or who/what + is only (never do/does/did). Each question must read as a real question and its correct answer must make a full correct sentence when you put it at the start of the question. Never use he/she/it/they/we/I as an answer.' +
@@ -9102,6 +9102,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 /* سلّم مش درجات: تغيّر صغير في الرقم ما يعيدش كتابة الخطة كل شوية */
 function wpBucket(n) { n = n || 0; return n >= 20 ? 20 : n >= 10 ? 10 : n >= 5 ? 5 : n > 0 ? 1 : 0; }
 
+function wpLessonWord(n) { return n === 1 ? 'درس واحد' : (n >= 3 && n <= 10 ? 'دروس' : 'درس'); }
 function wpSkillsDone() {
   const o = {};
   try { Object.keys(SKMETA).forEach((k) => { const st = (S.sk && S.sk[k]) || {}; o[k] = st.done || 0; }); } catch (e) {}
@@ -9120,7 +9121,7 @@ function wpNeeds(s, skDone) {
   const order = ['listen', 'read', 'write', 'speak', 'grammar', 'pron', 'word'];
   order.slice().sort((a, b) => (skDone[a] || 0) - (skDone[b] || 0)).slice(0, 3).forEach((k) => {
     if (need.some((x) => x.sk === k)) return;
-    need.push({ sk: k, t: 'درس ' + SKMETA[k].name, why: 'أقل مهارة اتشغلت عليها (' + fmt(skDone[k] || 0) + ' درس)' });
+    need.push({ sk: k, t: 'درس ' + SKMETA[k].name, why: 'أقل مهارة اتشغلت عليها (' + fmt(skDone[k] || 0) + ' ' + wpLessonWord(skDone[k] || 0) + ')' });
   });
   return need;
 }
@@ -9129,13 +9130,32 @@ function wpBuild() {
   const s = weekStats();
   const skDone = wpSkillsDone();
   const need = wpNeeds(s, skDone);
+  const key = (it) => (it.wk ? 'week' : it.sk ? 'sk:' + it.sk : 'go:' + it.go);
+  const used = {};
+  const take = () => {
+    while (need.length) { const it = need.shift(); if (!used[key(it)]) { used[key(it)] = 1; return it; } }
+    return null;
+  };
+  /* لو الاحتياجات خلصت: تنويع ثابت، من غير تكرار */
+  const extra = [
+    { go: 'listenlab', t: 'معمل الاستماع (٦ جمل)', why: 'ودانك تتعوّد على الأصوات' },
+    { go: 'genstory', t: 'قصة قصيرة وأسئلتها', why: 'قراءة في سياق حقيقي' },
+    { go: 'talk', t: 'اتكلم ٣ دقايق مع المدرّب', why: 'تستخدم اللي اتعلمته' },
+    { go: 'newwords', t: 'كلمات جديدة', why: 'توسّع اللي عندك' },
+    { go: 'quiz', t: 'اختبار كلمات سريع', why: 'تثبيت اللي حفظته' }
+  ];
+  let ei = 0;
+  const nextExtra = () => {
+    while (ei < extra.length) { const it = extra[ei++]; if (!used[key(it)]) { used[key(it)] = 1; return it; } }
+    return { go: 'review', t: 'مراجعة سريعة', why: 'تثبيت' };
+  };
   const fallback = { go: 'words', t: 'اتعلم ' + fmt(Math.min(S.goal, 10)) + ' كلمة جديدة', why: 'مفيش حاجة متأخرة' };
-  const items = [Object.assign({}, need[0] || fallback, { d: 'النهاردة' })];
+  const items = [Object.assign({}, take() || fallback, { d: 'النهاردة' })];
+  used[key(items[0])] = 1;
   for (let i = 1; i <= 6; i++) {
     let it;
-    if (i === 4) it = { go: 'genstory', t: 'قصة قصيرة وأسئلتها', why: 'قراءة في سياق حقيقي' };
-    else if (i === 6) it = { go: 'review', t: 'مراجعة الأسبوع + الملخص', why: 'نقفل الأسبوع على أرقام' };
-    else it = need.length ? need[i % need.length] : fallback;
+    if (i === 6) it = { go: 'review', wk: 1, t: 'مراجعة الأسبوع + الملخص', why: 'نقفل الأسبوع على أرقام' };
+    else it = take() || nextExtra();
     items.push(Object.assign({}, it, { d: wpName(i), k: wpKey(i) }));
   }
   return {
@@ -9208,7 +9228,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.93';
+const APP_VER = '5.94';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
