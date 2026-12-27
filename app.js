@@ -174,7 +174,7 @@ const Store = {
     });
   }
 };
-function save() { try { Store.save(S); Store.mirror(JSON.stringify(S)); } catch (e) {} }
+function save() { try { Store.save(S); Store.mirror(JSON.stringify(S)); } catch (e) {} try { if (typeof CloudSync !== 'undefined') CloudSync.markDirty(); } catch (e) {} }
 function load() {
   try { return Store.load(); } catch (e) { return DEFAULT(); }
 }
@@ -1369,12 +1369,92 @@ function vidRemove(i) {
   S.vids.splice(+i, 1); save(); render();
 }
 
+/* ---------- الحساب: تسجيل ودخول ومزامنة (Supabase Auth) ---------- */
+function accountCard() {
+  const on = (typeof CloudAuth !== 'undefined') && CloudAuth.isIn();
+  const u = on ? CloudAuth.user() : null;
+  const mail = (u && u.email) ? u.email : '';
+  const last = (typeof CloudSync !== 'undefined' && CloudSync.lastSync) ? new Date(CloudSync.lastSync).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
+  if (!on) {
+    return `<div class="card" style="margin-top:14px;padding:16px">
+      <div class="between"><b style="font-size:13.5px">الحساب</b><span class="kbd">ضيف</span></div>
+      <p class="kbd" style="margin-top:8px;line-height:1.8">سجّل دخولك عشان تقدمك يتحفظ على السحابة ويرجع لك على أي جهاز. تقدر تكمّل كضيف — تقدمك محفوظ على جهازك.</p>
+      <input id="accMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل" style="margin-top:10px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);font-family:inherit">
+      <input id="accPass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (٦ حروف على الأقل)" style="margin-top:8px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);font-family:inherit">
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn primary" data-acc="in" style="flex:1;padding:11px">دخول</button>
+        <button class="btn" data-acc="up" style="flex:1;padding:11px">حساب جديد</button>
+      </div>
+      <p class="kbd" id="accMsg" style="margin-top:9px;min-height:16px"></p>
+    </div>`;
+  }
+  return `<div class="card" style="margin-top:14px;padding:16px">
+    <div class="between"><b style="font-size:13.5px">الحساب</b><span class="kbd">${bdi(mail)}</span></div>
+    <p class="kbd" style="margin-top:8px">آخر مزامنة: ${last || 'لسه'} · في الطابور: ${typeof SyncQueue !== 'undefined' ? fmt(SyncQueue.size()) : '٠'}</p>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn primary" data-acc="sync" style="flex:1;padding:11px">زامن دلوقتي</button>
+      <button class="btn" data-acc="out" style="flex:1;padding:11px">خروج</button>
+    </div>
+    <p class="kbd" id="accMsg" style="margin-top:9px;min-height:16px"></p>
+  </div>`;
+}
+function accMsg(t, bad) {
+  const el = document.getElementById('accMsg');
+  if (!el) return;
+  el.textContent = t;
+  el.style.color = bad ? '#b42318' : '';
+}
+function accErr(r) {
+  const b = r && r.body;
+  const m = (b && (b.msg || b.error_description || b.message)) || (r && r.reason) || 'حصلت مشكلة';
+  if (/already registered/i.test(m)) return 'الإيميل ده معمول له حساب — جرّب تدخل.';
+  if (/invalid login credentials/i.test(m)) return 'الإيميل أو الباسورد غلط.';
+  if (/email not confirmed/i.test(m)) return 'الحساب محتاج تأكيد من الإيميل.';
+  if (/rate limit|over_email/i.test(m)) return 'محاولات كتير — استنى شوية وجرّب تاني.';
+  if (/network/.test(m)) return 'مفيش اتصال — جرّب لما الشبكة ترجع.';
+  return 'مش عارف أدخّلك: ' + String(m).slice(0, 80);
+}
+function accDo(kind) {
+  const mailEl = document.getElementById('accMail');
+  const passEl = document.getElementById('accPass');
+  const mail = mailEl ? mailEl.value.trim() : '';
+  const pass = passEl ? passEl.value : '';
+  if (kind === 'out') {
+    CloudAuth.signOut().then(() => { accMsg('خرجت. تقدمك على الجهاز زي ما هو.'); render(); });
+    return;
+  }
+  if (kind === 'sync') {
+    accMsg('بزامن…');
+    CloudSync.syncNow().then((r) => { accMsg(r && r.ok ? 'اتزامن ✓' : 'المزامنة ما تمتش'); render(); });
+    return;
+  }
+  if (!mail || !pass) { accMsg('اكتب الإيميل والباسورد.', true); return; }
+  if (pass.length < 6) { accMsg('الباسورد ٦ حروف على الأقل.', true); return; }
+  accMsg(kind === 'up' ? 'بعمل الحساب…' : 'بدخل…');
+  const call = kind === 'up' ? CloudAuth.signUp(mail, pass) : CloudAuth.signIn(mail, pass);
+  call.then((r) => {
+    if (r && r.ok && CloudAuth.isIn()) {
+      accMsg('تمام ✓');
+      CloudSync.syncNow().then(() => render());
+      return;
+    }
+    if (r && r.ok && kind === 'up') { accMsg('الحساب اتعمل — افتح الإيميل وأكّد الحساب وبعدها ادخل.'); return; }
+    accMsg(accErr(r), true);
+  }).catch((e) => accMsg('مشكلة في الشبكة', true));
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-acc]');
+  if (b) { e.preventDefault(); accDo(b.getAttribute('data-acc')); }
+});
+
 function screenSettings() {
   const cur = S.theme || 'light';
   const curLabel = cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح';
   return `<div class="screen">
     <p class="h1">الإعدادات</p>
     <p class="sub">شكل التطبيق والصوت وبياناتك</p>
+
+    ${accountCard()}
 
     ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
 
@@ -9375,7 +9455,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.105';
+const APP_VER = '5.107';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -9882,7 +9962,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 /* لو localStorage فاضي وIDB فيه نسخة، نرجّعها قبل أول رسم */
-try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }); } catch (e) {}
+try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 
 /* ---------- كشف النسخة الجديدة ---------- */
 function verNum(v) { return String(v || '').split('.').map(Number); }
