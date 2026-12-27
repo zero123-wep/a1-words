@@ -8574,7 +8574,9 @@ function gsCohesion(lines) {
 function gsSubCheck(q) {
   const qt = String(q.q || '').trim();
   const ans = String(q.opts[q.a] || '').trim();
-  if (!/^(who|what|where|when|why|how|which|is|are|am|do|does|did|can|will)\b/i.test(qt)) return { ok: false, why: 'q-form' };
+  if (!/^(who|what|where|when|why|how|which|is|are|am|can|will)\b/i.test(qt)) return { ok: false, why: 'q-form' };
+  /* أسئلة do/does/did مش بنقدر نتحقق منها بالاستبدال في الأول، فبترفض بدل ما تعدي غلط */
+  if (/\b(do|does|did|don't|doesn't|didn't)\b/i.test(qt)) return { ok: false, why: 'do-support' };
   if (/^(he|she|it|they|we|i|you|him|her|them)$/i.test(ans)) return { ok: false, why: 'pronoun-answer' };
   if (!ans || ans.length > 24) return { ok: false, why: 'answer-len' };
   let rest = qt.replace(/\?+$/, '').replace(/^(who|what|where|when|why|how|which)\s+/i, '');
@@ -8659,7 +8661,7 @@ function gsPrompt(bad) {
     '\nIt must be ONE small story about ONE person: who he is, where he is, what happens, and what changes at the end. The sentences must connect to each other (same person, same place, time order).' +
     '\nIf you need a person, use only one of these names: Ali, Sara, Omar, Mona, Tom, Anna.' +
     '\nRules: 5 sentences, each 4 to 8 words, present simple only, capital letter and full stop in every sentence. No greetings, no "thank you", no "happy birthday", no "goodbye".' +
-    '\nThen 2 questions about the story. Each question must read as a real question and its correct answer must make a full correct sentence when you put it at the start of the question. Never use he/she/it/they/we/I as an answer.' +
+    '\nThen 2 questions about the story, using is/are or who/what + is only (never do/does/did). Each question must read as a real question and its correct answer must make a full correct sentence when you put it at the start of the question. Never use he/she/it/they/we/I as an answer.' +
     '\nReply ONLY with JSON: {"title":"3 words","lines":["sentence","sentence","sentence","sentence","sentence"],"questions":[{"q":"...","opts":["a","b","c"],"a":0}]}';
 }
 function gsStart(force) {
@@ -9401,7 +9403,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.83';
+const APP_VER = '5.84';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
