@@ -9259,11 +9259,16 @@ function lfCheck() {
 /* ================= المدرّب الذكي: تصحيح بالقواعد (أوفلاين) + موديل مجاني + محادثة A1 ================= */
 /* كل حاجة هنا اختيارية: لو الشبكة أو الموديل وقع، المنصة تفضل شغالة بالتصحيح بالقواعد. */
 
-const AI_EP = [
-  { u: 'https://api.apiaifree.com/v1/chat/completions', m: 'free-ai' },
-  { u: 'https://api.apisfreellm.com/v1/chat/completions', m: 'free-ai' },
-  { u: 'https://api.free.ai/v1/chat/completions', m: 'auto' }
-];
+/* المدرب بيمر على Supabase Edge Function — مفيش مفتاح في المتصفح، ومفيش بوابة مجهولة في النص.
+   المسار المباشر للموديل اتشال خلاص: المتصفح ما بيعرفش أي مفتاح ولا بيكلم مزوّد مباشرة. */
+function aiEndpoint() {
+  try {
+    if (typeof cloudReady !== 'function' || !cloudReady()) return null;
+    if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) return null;
+    return String(CLOUD.url).replace(/\/$/, '') + '/functions/v1/coach';
+  } catch (e) { return null; }
+}
+const AI_EP = [];
 const AI_SYS = 'You are an English tutor for an Egyptian A1 beginner. Explanations ONLY in short Egyptian colloquial Arabic (عامية مصرية). English only for the corrected sentence. Max 60 words.';
 const AI_TALK_SYS = 'You are a friendly English partner for an Egyptian A1 beginner. Reply in very simple A1 English only: one or two short sentences, then one easy question. Never correct him now. Max 25 words.';
 
@@ -9372,15 +9377,23 @@ function aiParseJson(raw) {
 /* طبقة الشبكة: ١٥ ثانية، محاولة صامتة واحدة، بعدها endpoint تاني، وبعدها القواعد */
 let AI_CTL = null;
 function aiPost(ep, msgs, ms) {
+  const url = (ep && ep.u) ? ep.u : aiEndpoint();
+  if (!url) return Promise.reject(new Error('ai-not-configured'));
+  const isFn = /\/functions\/v1\/coach$/.test(url);
+  const headers = { 'Content-Type': 'application/json' };
+  if (isFn) {
+    headers['Authorization'] = 'Bearer ' + CloudAuth.session().access_token;
+    headers['apikey'] = CLOUD.anonKey;
+  }
   return new Promise((res, rej) => {
     let done = false;
     const ctl = new AbortController();
     AI_CTL = ctl;
     const t = setTimeout(() => { try { ctl.abort(); } catch (e) {} if (!done) { done = true; const e = new Error('timeout'); e.timeout = true; rej(e); } }, ms || 15000);
-    fetch(ep.u, {
+    fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: ep.m, messages: msgs, temperature: 0.3, max_tokens: 260 }),
+      headers: headers,
+      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: 260 }),
       signal: ctl.signal
     }).then((r) => {
       if (!r.ok) { const e = new Error('http' + r.status); e.status = r.status; throw e; }
@@ -9388,7 +9401,8 @@ function aiPost(ep, msgs, ms) {
     }).then((j) => {
       if (done) return;
       done = true; clearTimeout(t);
-      const c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      const c = (j && typeof j.content === 'string') ? j.content
+        : (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
       if (!c) { rej(new Error('empty')); return; }
       res(String(c));
     }).catch((e) => {
@@ -9421,6 +9435,9 @@ function aiQRun() {
 
 async function aiCall(msgs, opt) {
   const eps = (opt && opt.eps) || AI_EP;
+  const fnUrl = aiEndpoint();
+  if (!eps.length && !fnUrl) throw new Error('ai-not-configured');
+  if (!eps.length) eps.push({ u: fnUrl });
   let last = null;
   for (let i = 0; i < eps.length; i++) {
     for (let a = 0; a < 2; a++) {
@@ -9433,7 +9450,7 @@ async function aiCall(msgs, opt) {
   }
   throw last || new Error('ai-down');
 }
-function aiOnline() { try { return navigator.onLine !== false; } catch (e) { return true; } }
+function aiOnline() { try { return navigator.onLine !== false && (AI_EP.length > 0 || !!aiEndpoint()); } catch (e) { return false; } }
 
 async function aiCorrect(text, ctx) {
   const rules = aiRulesFix(text);
@@ -10199,7 +10216,7 @@ function scSend(text) {
   }
   if (!aiOnline()) {
     const w = scState(); w.wants.push(t.slice(0, 120)); save();
-    SC.msgs.push({ who: 'coach', t: 'مفيش نت دلوقتي، فمش هخمن. سجلت طلبك في «مطلوبات» وهتلاقيه في الإعدادات.', tier: 3 });
+    SC.msgs.push({ who: 'coach', t: 'المدرّب مش متاح دلوقتي (محتاج نت وحساب مسجّل)، فمش هخمن. سجلت طلبك في «مطلوبات» وهتلاقيه في الإعدادات.', tier: 3 });
     render(); return;
   }
   SC.busy = true; render();
@@ -10510,7 +10527,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.117';
+const APP_VER = '5.118';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
