@@ -8539,6 +8539,9 @@ function gsTokOk(t, set) {
   if (/^[0-9]+$/.test(w)) return true;
   return false;
 }
+const GS_PEOPLE = ('student teacher friend man woman boy girl mother father brother sister son daughter family people person ali sara omar mona tom anna nour ahmed sam john maria youssef').split(/\s+/);
+const GS_ACTION = ('reads read gives gave goes went talks talked plays played eats ate drinks drank walks walked runs ran opens opened closes closed starts started finishes finished helps helped buys bought writes wrote sees saw takes took puts comes came sits sat stands stood cleans cleaned cooks cooked swims swam sings sang dances danced draws drew learns learned studies studied meets met visits visited washes washed carries carried travels travelled watches watched makes made gets got finds found sends sent brings brought tells told says said speaks spoke listens listened turns turned shows showed').split(/\s+/);
+const GS_ADVANCED = ('understand understands understood meaning realize realized actually however therefore although moreover furthermore nevertheless consequently thus hence whereas regarding concerning various numerous significant essential crucial vital utilize utilized facilitate demonstrate approximately additionally specifically particularly especially basically generally typically usually frequently occasionally rarely hardly scarcely').split(/\s+/);
 const GS_STOP = ('a an the is are am was were be been and but or so in on at to of for with from by my your his her its their our this that these those i you he she it we they very not can do does did there here what who where when why how which').split(/\s+/);
 function gsContentSet(line) {
   const out = {};
@@ -8598,6 +8601,14 @@ function gsCheck(story) {
   if (lines.some((l) => /^(hello|hi|hey|goodbye|bye|thank you|thanks|happy birthday)\b/i.test(String(l).trim()))) return { ok: false, why: 'greeting-line' };
   const coh = gsCohesion(lines);
   if (coh < 0.5) return { ok: false, why: 'cohesion:' + Math.round(coh * 100) + '%' };
+  /* لازم حاجة تحصل: جملة فيها فعل حدث مش مجرد وصف */
+  const hasEvent = lines.some((l) => String(l).toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).some((w) => GS_ACTION.indexOf(w) > -1));
+  if (!hasEvent) return { ok: false, why: 'no-event' };
+  /* سقف A1: كلمات متقدمة مرفوضة */
+  for (let i = 0; i < lines.length; i++) {
+    const adv = String(lines[i]).toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => GS_ADVANCED.indexOf(w) > -1);
+    if (adv.length) return { ok: false, why: 'above-level:' + adv[0] };
+  }
   const qs = Array.isArray(story.questions) ? story.questions : [];
   for (const q of qs) {
     if (!q || !q.q || !Array.isArray(q.opts) || q.opts.length < 3) return { ok: false, why: 'q-shape' };
@@ -8605,6 +8616,12 @@ function gsCheck(story) {
     if (!/^[A-Za-z0-9 ,.!?'"\-]+$/.test(String(q.q))) return { ok: false, why: 'q-chars' };
     const sub = gsSubCheck(q);
     if (!sub.ok) return { ok: false, why: 'sub:' + sub.why };
+    /* who/what لازم يطابقوا نوع الإجابة */
+    const ansW = String(q.opts[q.a] || '').toLowerCase().replace(/[^a-z ]/g, '').trim();
+    const isPerson = GS_PEOPLE.indexOf(ansW) > -1 || GS_PEOPLE.some((p) => ansW.split(' ').indexOf(p) > -1);
+    const qw = (String(q.q).match(/^(who|what)\b/i) || [''])[0].toLowerCase();
+    if (qw === 'what' && isPerson) return { ok: false, why: 'what-for-person' };
+    if (qw === 'who' && !isPerson) return { ok: false, why: 'who-for-thing' };
   }
   return { ok: true, why: 'ok' };
 }
@@ -8651,6 +8668,8 @@ function gsPrompt(bad) {
     (bad && bad.length ? '\nDo NOT use these words at all: ' + bad.join(', ') + '.' : '') +
     '\nIt must be ONE small story about ONE person: who he is, where he is, what happens, and what changes at the end. The sentences must connect to each other (same person, same place, time order).' +
     '\nIf you need a person, use only one of these names: Ali, Sara, Omar, Mona, Tom, Anna.' +
+    '\nAsk "who" only about people and "what" only about things. Use very simple A1 words only: no words like understand, meaning, however, actually.' +
+    '\nAt least one sentence must be something happening (someone reads, goes, gives, plays...), not only descriptions.' +
     '\nRules: 5 sentences, each 4 to 8 words, present simple only, capital letter and full stop in every sentence. No greetings, no "thank you", no "happy birthday", no "goodbye".' +
     '\nThen 2 questions about the story, using is/are or who/what + is only (never do/does/did). Each question must read as a real question and its correct answer must make a full correct sentence when you put it at the start of the question. Never use he/she/it/they/we/I as an answer.' +
     '\nReply ONLY with JSON: {"title":"3 words","lines":["sentence","sentence","sentence","sentence","sentence"],"questions":[{"q":"...","opts":["a","b","c"],"a":0}]}';
@@ -9394,7 +9413,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.86';
+const APP_VER = '5.87';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
