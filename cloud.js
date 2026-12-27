@@ -362,13 +362,28 @@ async function cloudTelemetry(kind, data) {
     const s = CloudAuth.session();
     const uid = s && s.user && s.user.id;
     if (!uid) return false;
+    /* مفتاح الحدث: نفس الحدث مايتسجلش مرتين لو اتبعت تاني (retry أو إعادة تحميل) */
+    const evId = String(uid) + ':' + String(kind) + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 10);
     const row = Object.assign({
       user_id: uid,
+      event_id: evId,
       kind: kind,
       ver: (typeof APP_VER !== 'undefined' ? APP_VER : ''),
       ua: String((navigator && navigator.userAgent) || '').slice(0, 180)
     }, data || {});
-    const r = await cloudRest('client_telemetry', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify(row) }, s.access_token);
+    const r = await cloudRest('client_telemetry?on_conflict=event_id', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' },
+      body: JSON.stringify(row)
+    }, s.access_token);
+    /* جلسة بتاعة حساب اتمسح: القياس بيرجع 409 (FK) — نخرج من الجلسة القديمة بدل ما نفضل نكرر الخطأ */
+    if (!r.ok && r.status === 409) {
+      const b = r.body || {};
+      const txt = typeof b === 'string' ? b : JSON.stringify(b);
+      if (txt.indexOf('23503') > -1 || /foreign key/i.test(txt)) {
+        try { CloudAuth.saveSession(null); } catch (e) {}
+      }
+    }
     return !!r.ok;
   } catch (e) { return false; }
 }
