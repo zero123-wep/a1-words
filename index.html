@@ -3666,7 +3666,7 @@ function speakBody(it) {
   const showModel = done || (r && r.showModel);
   return `<div class="run">
     <p class="q" dir="auto">${it.q}</p>
-    ${it.tip ? `<p class="tip">${it.tip}</p>` : ''}
+    ${it.tip ? `<p class="tip" dir="auto">${it.tip}</p>` : ''}
     <button class="rec ${SRES && SRES.state === 'listening' ? 'on' : ''}" data-scheck>${SRES && SRES.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'جرّب تاني' : 'سجّل وقولها بصوتك')}</button>
     ${speakResultHtml(it)}
     ${showModel ? `<div class="model">
@@ -3734,10 +3734,11 @@ async function toggleRec() {
   if (!window.MediaRecorder) { toast('التسجيل مش مدعوم في المتصفح ده'); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    REC = new MediaRecorder(stream); CHUNKS = [];
+    const mt = recMime();
+    REC = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream); CHUNKS = [];
     REC.ondataavailable = (e) => { if (e.data && e.data.size) CHUNKS.push(e.data); };
     REC.onstop = () => {
-      const blob = new Blob(CHUNKS, { type: 'audio/webm' });
+      const blob = new Blob(CHUNKS, { type: (REC && REC.mimeType) || mt || 'audio/webm' });
       RECURL = URL.createObjectURL(blob);
       stream.getTracks().forEach((t) => t.stop());
       render();
@@ -4956,7 +4957,7 @@ function explainBody(k, info) {
       <b style="font-size:13px">الجمل اللي هتسمعها</b>
       ${sec.items.map((it) => `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)">
         <div class="row" style="gap:9px;align-items:center;justify-content:space-between">
-          <span class="en" style="font-size:14.5px;font-weight:800">${it.say}</span>
+          <span class="en" dir="ltr" style="font-size:14.5px;font-weight:800;display:inline-block">${it.say}</span>
           <button class="spk" data-say="${it.say}" style="width:32px;height:32px">${ico('vol', 15)}</button>
         </div>
         <div class="kbd" style="margin-top:6px">${bdi(it.why || '')}</div>
@@ -9545,14 +9546,24 @@ function pronResHtml(res) {
     <div class="row" dir="ltr" style="gap:6px;flex-wrap:wrap;margin-top:8px;justify-content:flex-start">${(res.diff || []).map((d) => `<span class="sk ${d.ok ? 'on' : ''}" style="${d.ok ? '' : 'opacity:.6'}" dir="ltr">${d.ok ? '✓' : '✗'} ${d.w}</span>`).join('')}</div>
   </div>`;
 }
+/* أول صيغة تسجيل مدعومة على المتصفح ده — بدل ما نفشل بلا سبب */
+function recMime() {
+  const list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+  try {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    for (let i = 0; i < list.length; i++) if (MediaRecorder.isTypeSupported(list[i])) return list[i];
+  } catch (e) {}
+  return '';
+}
 function pronToggleRec() {
   if (PREC && PREC.state === 'recording') { PREC.stop(); return; }
   if (!navigator.mediaDevices || !window.MediaRecorder) { toast('المتصفح ده مش بيسجل صوت'); return; }
   navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
-    PREC = new MediaRecorder(stream); PCHUNKS = [];
+    const mt = recMime();
+    PREC = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream); PCHUNKS = [];
     PREC.ondataavailable = (e) => { if (e.data && e.data.size) PCHUNKS.push(e.data); };
     PREC.onstop = () => {
-      const blob = new Blob(PCHUNKS, { type: 'audio/webm' });
+      const blob = new Blob(PCHUNKS, { type: (PREC && PREC.mimeType) || mt || 'audio/webm' });
       PURL = URL.createObjectURL(blob);
       stream.getTracks().forEach((t) => t.stop());
       pronSetUrl(PURL);
@@ -12785,7 +12796,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.185';
+const APP_VER = '5.186';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
