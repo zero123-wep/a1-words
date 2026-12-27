@@ -2809,7 +2809,7 @@ function screenSkillLessons(k) {
       <button class="spk" aria-label="رجوع" data-go="skills">${ico('chev', 18)}</button>
     </div>
     <p class="sub">${m.what}</p>
-    ${k === 'read' ? `<button class="btn full" style="margin-top:10px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
+    ${k === 'read' ? `<button class="btn primary full" style="margin-top:10px" data-go="genstory">${ico('book', 16)} قصة جديدة على مستواك</button><button class="btn full" style="margin-top:8px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
     ${k === 'speak' ? `<button class="btn primary full" style="margin-top:10px" data-go="talk">${ico('play', 16)} محادثة حرة A1 مع المدرّب</button>` : ''}
     ${(typeof TECH !== 'undefined' && TECH[k] && TECH[k].length) ? `<div style="margin-top:16px">
       <div class="between"><b style="font-size:13.5px">تقنيات ${m.name}</b><span class="kbd">${fmt(techCount(k))} من ${fmt(TECH[k].length)}</span></div>
@@ -8212,6 +8212,11 @@ function lfScrollNext() {
 /* ================= الرئيسية الذكية: النهاردة + قراءة آخر جلسة + اسأل أي حاجة ================= */
 /* كله محسوب من بياناته هو (أوفلاين)، والموديل بيزوّد بس شرح لما يكون متاح. */
 
+/* تجميع الجمل بعلامات ترقيم مضمونة وقت التجميع، مش تعديل بعدين */
+function homeJoin(list) {
+  const parts = (list || []).map((x) => String(x == null ? '' : x).trim()).filter(Boolean).map((x) => (/[.!?؟]$/.test(x) ? x : x + '.'));
+  return parts.join(' ');
+}
 function homeSkillLast(k) {
   const st = (S.sk && S.sk[k]) || null;
   return st && st.last ? st.last : 0;
@@ -8225,7 +8230,7 @@ function homeNext() {
   const mis = homeMistakeN();
   const todayN = S.days[todayKey()] || 0;
   if (due >= 5) return { go: 'review', fresh: 1, ic: 'brain', t: 'راجع ' + fmt(Math.min(due, 20)) + ' كلمة', why: 'عندك ' + fmt(due) + ' كلمة مستحقة النهاردة. المراجعة هي اللي بتثبّت اللي اتعلمته، ولو سيبتها بترجع تنسى.' };
-  if (mis >= 3) return { go: 'bookrun', ic: 'check', t: 'نضّف دفتر الأخطاء', why: 'فيه ' + fmt(mis) + ' كلمة بتغلط فيها. كل كلمة تطلع منها بعد ٣ إجابات صح بتتشال من الدفتر.' };
+  if (mis >= 3) return { go: 'bookrun', ic: 'check', t: 'نضّف دفتر الأخطاء', why: homeJoin(['فيه ' + fmt(mis) + ' كلمة بتغلط فيها', 'كل كلمة تطلع منها بعد ٣ إجابات صح بتتشال من الدفتر']) };
   const order = ['grammar', 'listen', 'speak', 'read', 'write', 'pron', 'word'];
   let best = null;
   order.forEach((k) => {
@@ -8237,10 +8242,10 @@ function homeNext() {
   });
   if (best && best.n < 3) {
     const nm = (typeof SKMETA !== 'undefined' && SKMETA[best.k]) ? SKMETA[best.k].name : 'المهارات';
-    return { sk: best.k, ic: 'play', t: 'ابدأ درس ' + nm, why: 'دي أقل مهارة اتشغلت عليها (' + fmt(best.n) + ' درس). عشر دقايق فيها هتوازن مستواك.' };
+    return { sk: best.k, ic: 'play', t: 'ابدأ درس ' + nm, why: homeJoin(['دي أقل مهارة اتشغلت عليها (' + fmt(best.n) + ' درس)', 'عشر دقايق فيها هتوازن مستواك']) };
   }
-  if (todayN < S.goal) return { go: 'words', ic: 'layers', t: 'اتعلم كلمات جديدة', why: 'لسه ' + fmt(Math.max(0, S.goal - todayN)) + ' كلمة على هدف النهاردة.' };
-  return { go: 'talk', ic: 'play', t: 'اتكلم ٣ دقايق', why: 'هدف النهاردة خلص. أحسن حاجة بعد كده إنك تستخدم اللي اتعلمته في كلام حقيقي.' };
+  if (todayN < S.goal) return { go: 'words', ic: 'layers', t: 'اتعلم كلمات جديدة', why: homeJoin(['لسه ' + fmt(Math.max(0, S.goal - todayN)) + ' كلمة على هدف النهاردة']) };
+  return { go: 'talk', ic: 'play', t: 'اتكلم ٣ دقايق', why: homeJoin(['هدف النهاردة خلص', 'أحسن حاجة بعد كده إنك تستخدم اللي اتعلمته في كلام حقيقي']) };
 }
 
 /* قراءة قصيرة لآخر جلسة من أرقامه الحقيقية */
@@ -8267,7 +8272,7 @@ function homeRead() {
   if (mis) bits.push('فيه ' + fmt(mis) + ' كلمة في دفتر الأخطاء.');
   if (due) bits.push(fmt(due) + ' كلمة مستحقة مراجعة.');
   if (learned) bits.push('المحصلة: ' + fmt(learned) + ' كلمة بدأت تحفظها.');
-  return bits.join(' ');
+  return homeJoin(bits);
 }
 
 /* اسأل أي حاجة من الرئيسية */
@@ -8349,6 +8354,151 @@ function homeAnimate() {
     const tc = document.querySelector('.todaycard'); if (tc) tc.classList.add('pop');
   } catch (e) {}
 }
+/* ================= قصص القراءة المولّدة خلف بوابة تحقق ================= */
+/* كل قصة بتتولد من كلمات وتراكيب اتعلمها، وكل جملة بتعدي على بوابة: إنجليزي سليم + مفردات مسموحة.
+   لو فشلت مرتين، بنرجع لقصة مكتوبة جاهزة. وكل قصة بتتكاش على الجهاز فبتفضل شغالة أوفلاين. */
+
+const GS_ALLOW = ('a an the is are am was were be been being he she it they we you i me him her them us my your his its their our this that these those and but or so because if when while then than also too very not no yes do does did done have has had can could will would should may might must there here what who where why how which one two three four five six seven eight nine ten first next last all some any many much more most other another each every both few little big small good bad new old nice happy sad hot cold long short high low young easy hard right wrong same different only just still even well again now today tomorrow yesterday morning afternoon evening night day days week month year time times hour minute thing things people person man woman boy girl friend friends family mother father brother sister son daughter school class teacher student work home house room city country car bus train food water tea coffee bread milk apple egg rice book books word words name names english arabic language story question answer help please thanks thank hello hi bye good morning night money shop market street road door window table chair phone computer music game games sport sports football play plays playing go goes going went come comes came get gets got make makes made take takes took give gives gave see sees saw look looks looked want wants wanted need needs needed like likes liked love loves loved eat eats ate drink drinks drank read reads sleep sleeps slept walk walks walked run runs ran sit sits sat stand stands stood open opens opened close closes closed start starts started finish finishes finished work works worked live lives lived study studies studied learn learns learned know knows knew think thinks thought say says said tell tells told speak speaks spoke listen listens listened watch watches watched wash washes washed buy buys bought sell sells sold pay pays paid find finds found use uses used try tries tried ask asks asked answer answers answered help helps helped call calls called show shows showed turn turns turned put puts put keep keeps kept leave leaves left meet meets met travel travels travelled visit visits visited want wants wanted clean cleans cleaned cook cooks cooked drive drives drove ride rides rode fly flies flew swim swims swam sing sings sang dance dances danced draw draws drew write writes wrote').split(/\s+/);
+
+function gsVocab() {
+  const set = {};
+  GS_ALLOW.forEach((w) => { set[w] = 1; });
+  try {
+    Object.keys(S.words || {}).forEach((id) => { const w = BYID[id]; if (w && w.en) String(w.en).toLowerCase().split(/[^a-z']+/).forEach((t) => { if (t) set[t] = 1; }); });
+    UNITS.forEach((u) => {
+      const st = uState(u.id);
+      if (!(st && (st.done || st.passed))) return;
+      unitWords(u).forEach((w) => { if (w && w.en) String(w.en).toLowerCase().split(/[^a-z']+/).forEach((t) => { if (t) set[t] = 1; }); });
+    });
+  } catch (e) {}
+  return set;
+}
+function gsVocabList(max) {
+  const set = gsVocab();
+  const out = [];
+  Object.keys(set).forEach((w) => { if (GS_ALLOW.indexOf(w) < 0 && out.length < (max || 40)) out.push(w); });
+  return out;
+}
+function gsTokOk(t, set) {
+  const w = String(t || '').toLowerCase().replace(/[^a-z']/g, '');
+  if (!w) return true;
+  if (set[w]) return true;
+  if (w.length > 3 && /s$/.test(w) && set[w.slice(0, -1)]) return true;
+  if (w.length > 4 && /es$/.test(w) && set[w.slice(0, -2)]) return true;
+  if (w.length > 4 && /ed$/.test(w) && (set[w.slice(0, -2)] || set[w.slice(0, -1)])) return true;
+  if (w.length > 5 && /ing$/.test(w) && (set[w.slice(0, -3)] || set[w.slice(0, -3) + 'e'])) return true;
+  if (w.length > 4 && /ies$/.test(w) && set[w.slice(0, -3) + 'y']) return true;
+  if (/^[0-9]+$/.test(w)) return true;
+  return false;
+}
+/* بوابة التحقق: بترجع {ok, why} */
+function gsCheck(story) {
+  if (!story || typeof story !== 'object') return { ok: false, why: 'no-json' };
+  const lines = Array.isArray(story.lines) ? story.lines.filter((l) => String(l || '').trim()) : [];
+  if (lines.length < 4 || lines.length > 8) return { ok: false, why: 'lines-count' };
+  const set = gsVocab();
+  for (let i = 0; i < lines.length; i++) {
+    const s = String(lines[i]).trim();
+    if (!/^[A-Za-z0-9 ,.!?'"\-]+$/.test(s)) return { ok: false, why: 'chars:' + i };
+    const words = s.split(/\s+/).filter(Boolean);
+    if (words.length < 3 || words.length > 12) return { ok: false, why: 'len:' + i };
+    const bad = words.filter((w) => !gsTokOk(w, set));
+    if (bad.length) return { ok: false, why: 'vocab:' + bad.slice(0, 3).join('/') };
+    const r = aiRulesFix(s);
+    if (!r.ok) return { ok: false, why: 'grammar:' + (r.items || []).join(',') + ':' + i };
+  }
+  const qs = Array.isArray(story.questions) ? story.questions : [];
+  for (const q of qs) {
+    if (!q || !q.q || !Array.isArray(q.opts) || q.opts.length < 3) return { ok: false, why: 'q-shape' };
+    if (typeof q.a !== 'number' || q.a < 0 || q.a >= q.opts.length) return { ok: false, why: 'q-answer' };
+    if (!/^[A-Za-z0-9 ,.!?'"\-]+$/.test(String(q.q))) return { ok: false, why: 'q-chars' };
+  }
+  return { ok: true, why: 'ok' };
+}
+function gsKey() {
+  let n = 0;
+  try { n = passedCount(); } catch (e) {}
+  return 'a1story:v1:' + String(n) + ':' + String(gsVocabList(40).length);
+}
+function gsCached() {
+  try { const raw = localStorage.getItem(gsKey()); if (!raw) return null; const o = JSON.parse(raw); return o && o.lines ? o : null; } catch (e) { return null; }
+}
+function gsSave(story) {
+  try { localStorage.setItem(gsKey(), JSON.stringify({ title: story.title || '', lines: story.lines, questions: story.questions || [], at: Date.now() })); } catch (e) {}
+}
+function gsFallback() {
+  try {
+    if (typeof STORY !== 'undefined' && STORY && STORY.length) {
+      const ep = STORY[Math.min(STORY.length - 1, 0)];
+      const txt = (ep.lines || ep.text || ep.body || '').toString();
+      const arr = Array.isArray(ep.lines) ? ep.lines : String(txt).split(/(?<=[.!?])\s+/).filter(Boolean);
+      if (arr.length >= 3) return { title: ep.title || 'قصة', lines: arr.slice(0, 6), questions: ep.qs || ep.questions || [], fixed: true };
+    }
+  } catch (e) {}
+  return { title: 'My day', lines: ['I am a student.', 'I go to school every day.', 'I like English.', 'My friend is happy.', 'We play football.'], questions: [], fixed: true };
+}
+let GST = null;
+function gsPrompt() {
+  const words = gsVocabList(40).join(', ');
+  return 'Write a very short A1 English story for an Egyptian beginner.\nUse ONLY these words (plus: a, an, the, is, are, am, and, in, on, at, to, my, he, she, it, they, we, you, I, very, not, can): ' + words +
+    '\nRules: 5 sentences, each 4 to 8 words, present simple only, capital letter and full stop in every sentence. Then 2 easy questions about the story, each with 3 short options and one correct index.' +
+    '\nReply ONLY with JSON: {"title":"3 words","lines":["sentence","sentence","sentence","sentence","sentence"],"questions":[{"q":"...","opts":["a","b","c"],"a":0}]}';
+}
+function gsStart(force) {
+  const cached = force ? null : gsCached();
+  if (cached) { GST = { story: cached, state: 'ok', cached: true }; go('genstory'); return; }
+  GST = { story: null, state: 'busy', tries: 0 };
+  go('genstory');
+  gsTry(0);
+}
+function gsTry(n) {
+  const prompt = gsPrompt();
+  aiQueue(() => aiCall([{ role: 'system', content: 'You write extremely simple A1 English for beginners. Reply with JSON only.' }, { role: 'user', content: prompt }], { timeout: 15000 }), 1)
+    .then((raw) => {
+      const j = aiParseJson(raw);
+      const chk = gsCheck(j);
+      if (chk.ok) {
+        const st = { title: String(j.title || '').slice(0, 60), lines: j.lines.map((l) => String(l).trim()), questions: (j.questions || []).slice(0, 2) };
+        gsSave(st);
+        GST = { story: st, state: 'ok' };
+        render();
+        return;
+      }
+      if (n < 1) { gsTry(n + 1); return; }
+      GST = { story: gsFallback(), state: 'ok', fallback: true };
+      render();
+    })
+    .catch(() => {
+      if (n < 1) { gsTry(n + 1); return; }
+      GS = { story: gsFallback(), state: 'ok', fallback: true };
+      render();
+    });
+}
+function screenGenStory() {
+  const head = `<div class="between" style="margin-bottom:6px"><button class="backbtn" data-skgo="read">${ico('chev', 15)} القراءة</button><span class="kbd">قصة على مستواك</span></div>`;
+  if (!GST || GST.state === 'busy') {
+    return `<div class="screen">${head}
+      <div class="card" style="padding:20px;margin-top:8px;text-align:center">
+        <span class="wico" style="width:52px;height:52px;margin:0 auto">${ico('book', 24)}</span>
+        <p class="h1" style="font-size:18px;margin-top:10px">بكتبلك قصة جديدة</p>
+        <p class="sub" style="margin-top:6px">من الكلمات اللي اتعلمتها انت. ثانية واحدة…</p>
+      </div></div>`;
+  }
+  const st = GST.story;
+  return `<div class="screen">${head}
+    <div class="card" style="padding:16px;margin-top:8px">
+      <b style="font-size:15px">${bdi(st.title || 'قصة')}</b>
+      <p class="storytx" dir="ltr" style="margin-top:10px">${st.lines.map((l) => tapText(l, [])).join(' ')}</p>
+      ${GST.fallback ? `<p class="kbd" style="margin-top:8px">قصة من المكتبة (النسخة المولّدة مش متاحة دلوقتي).</p>` : ''}
+      ${GST.cached ? `<p class="kbd" style="margin-top:8px">محفوظة على جهازك — بتفتح أوفلاين.</p>` : ''}
+    </div>
+    ${(st.questions || []).map((q, qi) => `<div class="card" style="padding:14px;margin-top:10px">
+      <b style="font-size:13.5px" dir="ltr">${String(q.q || '').replace(/[<>&]/g, '')}</b>
+      <div class="opts" style="margin-top:8px">${(q.opts || []).map((o, oi) => `<button class="opt ${GST.picked === qi + ':' + oi ? (oi === q.a ? 'ok' : 'bad') : ''}" data-gsopt="${qi}:${oi}" dir="auto">${String(o).replace(/[<>&]/g, '')}</button>`).join('')}</div>
+    </div>`).join('')}
+    <button class="btn ghost full" style="margin-top:10px;padding:12px" data-gsnew="1">قصة تانية</button>
+  </div>`;
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -8391,6 +8541,7 @@ function parseHash() {
   if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
   if (h.startsWith('pron/')) return { name: 'pron', i: +h.slice(5) || 0 };
   if (h === 'talk') return { name: 'talk' };
+  if (h === 'genstory') return { name: 'genstory' };
   if (h === 'leveltests') return { name: 'leveltests' };
   if (h.startsWith('leveltest/')) return { name: 'leveltest', n: +h.slice(10) || 0 };
   if (h.startsWith('technique/')) { const p = h.slice(10).split('/'); return { name: 'technique', k: p[0], id: p[1] }; }
@@ -8446,6 +8597,7 @@ function render() {
   else if (route.name === 'rp') html = screenRp(route.n);
   else if (route.name === 'pron') html = screenPron(route.i);
   else if (route.name === 'talk') html = screenTalk();
+  else if (route.name === 'genstory') html = screenGenStory();
   else if (route.name === 'leveltests') html = screenLevelTests();
   else if (route.name === 'leveltest') html = screenLevelTest(route.n);
   else if (route.name === 'story') html = screenStory();
@@ -8476,6 +8628,16 @@ function bind() {
   app.querySelectorAll('[data-lfplay]').forEach((b) => b.addEventListener('click', () => speak(b.getAttribute('data-lfplay'), .85)));
   app.querySelectorAll('[data-lfnext]').forEach((b) => b.addEventListener('click', () => lfNext()));
   app.querySelectorAll('[data-lfmic]').forEach((b) => b.addEventListener('click', () => aiSpeakInto('lfIn')));
+  app.querySelectorAll('[data-gsnew]').forEach((x) => x.addEventListener('click', () => gsStart(true)));
+  app.querySelectorAll('[data-gsopt]').forEach((x) => x.addEventListener('click', () => {
+    if (!GST || !GST.story) return;
+    const p = x.dataset.gsopt.split(':'), q = (GST.story.questions || [])[+p[0]];
+    if (!q) return;
+    GST.picked = x.dataset.gsopt;
+    const ok = +p[1] === q.a;
+    if (ok) { sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
+    render();
+  }));
   app.querySelectorAll('[data-talkstart]').forEach((b) => b.addEventListener('click', () => { const t = talkTopics().filter((x) => x.id === b.dataset.talkstart)[0]; if (t) talkStart(t); }));
   const hAsk = app.querySelector('[data-homeask]');
   if (hAsk) hAsk.addEventListener('click', () => { const el = document.getElementById('homeAskIn'); if (el) homeAsk(el.value); });
@@ -8764,7 +8926,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.66';
+const APP_VER = '5.67';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
