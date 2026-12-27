@@ -7924,6 +7924,7 @@ function aiRulesFix(text) {
     if (/^(hour|honest|honor|honour)/i.test(w)) return m;
     push('an'); return a.replace(/an/i, (x) => (x[0] === 'A' ? 'A' : 'a')) + ' ' + w;
   });
+  s = s.replace(/\bi\b/g, () => { push('cap'); return 'I'; });
   if (/^[a-z]/.test(s)) { s = s[0].toUpperCase() + s.slice(1); push('cap'); }
   if (!/[.!?]$/.test(s)) { s += '.'; push('punct'); }
   const gram = items.filter((t) => AI_GRAMMAR_TAGS.indexOf(t) > -1);
@@ -7933,7 +7934,7 @@ function aiRulesFix(text) {
 
 /* حماية عربي: لو الموديل خرج عن العامية المصرية أو دخل حاجة غريبة، نرجع للقواعد */
 function aiNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim(); }
-function aiArOk(t) {
+function aiArOk(t, maxLatin) {
   const s = String(t || '').trim();
   if (s.length < 6 || s.length > 320) return false;
   if (!/[\u0600-\u06FF]/.test(s)) return false;
@@ -7941,7 +7942,7 @@ function aiArOk(t) {
   const msa = ['يجب أن', 'يمكنك أن', 'قم بـ', 'عليك أن', 'من أجل أن', 'الخاص بك', 'نحن ن', 'إنك', 'لكي'];
   if (msa.some((b) => s.indexOf(b) > -1)) return false;
   const latin = (s.match(/[A-Za-z]+/g) || []).length;
-  if (latin > 4) return false;
+  if (latin > (maxLatin || 4)) return false;
   return true;
 }
 function aiParseJson(raw) {
@@ -8088,7 +8089,7 @@ function talkReview() {
   aiCall([{ role: 'system', content: AI_SYS }, { role: 'user', content: msg }], { timeout: 15000 }).then((raw) => {
     const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 600);
     TALK.busy = false;
-    TALK.end = aiArOk(clean) ? clean : null;
+    TALK.end = aiArOk(clean, 40) ? clean : null;
     if (!TALK.end) TALK.end = 'القواعد: ' + aiRulesFix(mine[mine.length - 1]).fixed;
     render();
   }).catch(() => {
@@ -8586,7 +8587,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.62';
+const APP_VER = '5.63';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
