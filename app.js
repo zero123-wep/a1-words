@@ -517,6 +517,9 @@ function markSeen(id) { return applyWord(id, 'seen', true); }
 function grade(id, g, req, kind) {
   const k = kind || 'recall';
   if (g >= 2) return applyWord(id, req ? 'recall' : k, true);
+  /* أي غلطة على كلمة بتتسجل في دفتر الأخطاء من هنا — مكان واحد لكل المسارات
+     (الدرس كان بيعدّي من غير ما يسجّل، فالوعد في شاشة النتيجة مكانش بيتنفّذ). */
+  try { if (WORDS.some((w) => String(w.id) === String(id))) bookAdd(id); } catch (e) {}
   return applyWord(id, k, false);
 }
 function studiedWordIds() {
@@ -9559,6 +9562,16 @@ function lfCheck() {
     }
   }
   st.ok = ok;
+  /* الغلط في الدرس بيتسجل في دفتر الأخطاء زي الاختبار بالظبط (نفس المخزن ونفس الشكل) */
+  try {
+    if (!ok) {
+      const it = st.item || {};
+      const cand = [st.w && st.w.id, it.w && it.w.id, it.id, it.word && it.word.id, st.id].filter((x) => x != null);
+      let wid = cand.find((x) => WORDS.some((w) => String(w.id) === String(x)));
+      if (wid == null && it.en) { const m = WORDS.filter((w) => w.en === it.en)[0]; if (m) wid = m.id; }
+      if (wid != null) bookAdd(wid, (it.en || st.say || st.model || st.q || '').slice(0, 160));
+    }
+  } catch (e) {}
   LF.res = ok; if (ok) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
   lfProgSave();
   if ((st.t === 'write' || st.t === 'gen') && typeof aiCoachRun === 'function') aiCoachRun(txt, st.open ? '' : (st.model || st.ar || ''), t0);
@@ -11999,7 +12012,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.239';
+const APP_VER = '5.240';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
