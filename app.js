@@ -1511,27 +1511,158 @@ function needsGate() {
 }
 /* مزوّد جوجل مش متفعّل في Supabase — الزرار بيختفي لحد ما يظبط، عشان مايبقاش طريق مسدود */
 const GOOGLE_ON = false;
-function screenGate() {
+/* ================= المصادقة: شاشات كاملة بحالات واضحة ================= */
+/* الحالات: in | up | recover | sent | confirm | done | welcome */
+let AUTH = { view: 'in', busy: false, err: '', mail: '', name: '', done: null };
+
+function authErr(r) {
+  const b = (r && r.body) || {};
+  const m = String((b && (b.msg || b.error_description || b.message)) || (r && r.reason) || '');
+  const code = String(b.error_code || b.code || '');
+  if (/already registered|user_already_exists/i.test(m + code)) return 'الإيميل ده معمول له حساب قبل كده — تقدر تدخل بيه.';
+  if (/invalid login credentials/i.test(m)) return 'الإيميل أو الباسورد مش صح. جرّب تاني أو استرجع الباسورد.';
+  if (/email not confirmed/i.test(m + code)) return 'لازم تأكد إيميلك الأول. اضغط «ابعتلي لينك التأكيد تاني».';
+  if (/over_email_send_rate_limit|rate limit/i.test(m + code)) return 'بعتنالك إيميلات كتير دلوقتي — استنى شوية وجرّب تاني.';
+  if (/weak.?password|password.*(short|least)/i.test(m)) return 'الباسورد ضعيف — ٦ حروف على الأقل.';
+  if (/invalid.*email|email.*invalid/i.test(m + code)) return 'الإيميل ده مش شكله صح — راجع الكتابة.';
+  if (/network|fetch|timeout/i.test(m)) return 'مفيش اتصال بالنت — جرّب تاني لما الشبكة ترجع.';
+  if (/signup.*disabled/i.test(m)) return 'التسجيل مقفول دلوقتي.';
+  return 'حصلت مشكلة مش متوقعة — جرّب تاني بعد شوية.';
+}
+function authTitle() {
+  return AUTH.view === 'up' ? 'اعمل حسابك' : AUTH.view === 'recover' ? 'استرجع الباسورد' : 'ادخل على حسابك';
+}
+function authSub() {
+  return AUTH.view === 'up' ? 'دقيقة واحدة وتكون جوّه — تقدمك بيتحفظ على حسابك.'
+    : AUTH.view === 'recover' ? 'اكتب إيميلك وهنبعتلك لينك تغيّر بيه الباسورد.'
+    : 'تقدمك وكلماتك محفوظة على حسابك — ترجع لها من أي جهاز.';
+}
+function authBrand() {
+  return `<div class="gate-brand">
+    <div class="gate-logo" aria-label="Learn English"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M20 16v32h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16h12M38 32h10M38 48h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
+    <p class="h1" style="margin-top:12px">Learn English</p>
+    <p class="sub" style="margin-top:4px">١١٨٤ كلمة · ٧ مهارات · خطة يومية على مقاسك</p>
+  </div>`;
+}
+function authMsgBlock() {
+  return AUTH.err ? `<div class="auth-msg bad">${AUTH.err}</div>` : '';
+}
+function authField(id, type, ph, ac) {
+  return `<input id="${id}" class="inp" type="${type}" ${type === 'email' ? 'inputmode="email"' : ''} autocomplete="${ac}" placeholder="${ph}" ${AUTH.busy ? 'disabled' : ''}>`;
+}
+function authBtn(label, kind, primary) {
+  return `<button class="btn ${primary ? 'primary' : ''} full" data-auth="${kind}" ${AUTH.busy ? 'disabled' : ''} style="margin-top:10px;padding:14px;font-size:15px">
+    ${AUTH.busy ? '<span class="spin"></span> لحظة…' : label}
+  </button>`;
+}
+function screenAuth() {
+  const v = AUTH.view;
+  let body = '';
+  if (v === 'in') {
+    body = `${authField('authMail', 'email', 'الإيميل', 'email')}
+      ${authField('authPass', 'password', 'الباسورد', 'current-password')}
+      ${authMsgBlock()}
+      ${authBtn('دخول', 'in', true)}
+      <div class="auth-links">
+        <button class="alink" data-auth="go-up">حساب جديد</button>
+        <span>·</span>
+        <button class="alink" data-auth="go-recover">نسيت الباسورد؟</button>
+      </div>`;
+  } else if (v === 'up') {
+    body = `${authField('authMail', 'email', 'الإيميل', 'email')}
+      ${authField('authPass', 'password', 'الباسورد (٦ حروف على الأقل)', 'new-password')}
+      ${authMsgBlock()}
+      ${authBtn('اعمل حسابي', 'up', true)}
+      <div class="auth-links"><button class="alink" data-auth="go-in">عندي حساب — ادخل</button></div>`;
+  } else if (v === 'recover') {
+    body = `${authField('authMail', 'email', 'الإيميل اللي سجلت بيه', 'email')}
+      ${authMsgBlock()}
+      ${authBtn('ابعتلي لينك التغيير', 'recover', true)}
+      <div class="auth-links"><button class="alink" data-auth="go-in">رجوع للدخول</button></div>`;
+  } else if (v === 'sent') {
+    body = `<div class="auth-big">${ico('check', 26)}</div>
+      <p class="auth-title">بعتنالك لينك</p>
+      <p class="auth-note">افتح إيميل <b>${AUTH.mail || ''}</b> واضغط على اللينك عشان تغيّر الباسورد. لو مش لقيته، شوف الـSpam.</p>
+      ${authBtn('رجعت للدخول', 'go-in', true)}`;
+  } else if (v === 'confirm') {
+    body = `<div class="auth-big amber">${ico('vol', 24)}</div>
+      <p class="auth-title">فاضل تأكيد الإيميل</p>
+      <p class="auth-note">بعتنالك لينك تأكيد على <b>${AUTH.mail || ''}</b>. افتحه وبعدها ادخل. لو اللينك مجاش، ابعت تاني.</p>
+      ${authBtn('ابعتلي لينك التأكيد تاني', 'resend', true)}
+      ${authBtn('رجعت للدخول', 'go-in', false)}`;
+  } else if (v === 'done') {
+    body = `<div class="auth-big">${ico('check', 28)}</div>
+      <p class="auth-title">اتعمل حسابك ✓</p>
+      <p class="auth-note">أهلاً ${AUTH.name || AUTH.mail || ''} — كل حاجة جاهزة. تقدمك بقى محفوظ على حسابك.</p>
+      ${authBtn('يلا نبدأ', 'start', true)}`;
+  } else if (v === 'welcome') {
+    body = `<div class="auth-big">${ico('check', 28)}</div>
+      <p class="auth-title">أهلاً بيك ${AUTH.name || ''}</p>
+      <p class="auth-note">حسابك متوصل — تقدمك هيتزامن تلقائي مع أي جهاز تفتح منه.</p>
+      ${authBtn('يلا نبدأ', 'start', true)}`;
+  }
+  const withBrand = (v === 'in' || v === 'up' || v === 'recover');
   return `<div class="gate">
     <div class="gate-in">
-      <div class="gate-brand">
-        <div class="gate-logo" aria-label="Learn English"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M20 16v32h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16h12M38 32h10M38 48h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
-        <p class="h1" style="margin-top:12px">Learn English</p>
-        <p class="sub" style="margin-top:4px">١١٨٤ كلمة · ٧ مهارات · خطة يومية على مقاسك</p>
-      </div>
-      ${GOOGLE_ON ? `<button class="btn google" data-gate="google"><span class="gico" aria-hidden="true">G</span> كمّل بجوجل</button>
-      <div class="orsep"><i></i><span>أو بالإيميل</span><i></i></div>` : ''}
-      <input id="gateMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل">
-      <input id="gatePass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (٦ حروف على الأقل)">
-      <div style="display:flex;gap:8px;margin-top:10px">
-        <button class="btn primary" data-gate="in" style="flex:1;padding:13px">دخول</button>
-        <button class="btn" data-gate="up" style="flex:1;padding:13px">حساب جديد</button>
-      </div>
-      <p class="kbd" id="gateMsg" style="margin-top:10px;min-height:18px;text-align:center"></p>
-      <p class="kbd gate-warn">التطبيق محتاج حساب — تقدمك بيتحفظ على حسابك ويرجع لك على أي جهاز.</p>
+      ${authBrand()}
+      ${withBrand ? `<p class="auth-head">${authTitle()}</p><p class="auth-sub">${authSub()}</p>` : ''}
+      ${body}
     </div>
   </div>`;
 }
+function authFieldVal(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function authReset(view) { AUTH = { view: view, busy: false, err: '', mail: AUTH.mail, name: AUTH.name, done: null }; render(); }
+function authDo(kind) {
+  if (AUTH.busy && kind !== 'start') return;
+  if (kind === 'go-in') return authReset('in');
+  if (kind === 'go-up') return authReset('up');
+  if (kind === 'go-recover') return authReset('recover');
+  if (kind === 'start') { AUTH = { view: 'in', busy: false, err: '', mail: '', name: '', done: null }; afterAuth(); return; }
+  if (kind === 'resend') {
+    AUTH.busy = true; AUTH.err = ''; render();
+    CloudAuth.resend(AUTH.mail).then((r) => {
+      AUTH.busy = false;
+      AUTH.err = r && r.ok ? '' : authErr(r);
+      if (r && r.ok) AUTH.view = 'confirm';
+      render();
+    });
+    return;
+  }
+  const mail = authFieldVal('authMail');
+  const pass = document.getElementById('authPass') ? document.getElementById('authPass').value : '';
+  if (kind === 'recover') {
+    if (!mail || mail.indexOf('@') < 1) { AUTH.err = 'اكتب إيميلك الأول.'; render(); return; }
+    AUTH.busy = true; AUTH.err = ''; AUTH.mail = mail; render();
+    CloudAuth.recover(mail).then((r) => {
+      AUTH.busy = false;
+      if (r && r.ok) { AUTH.view = 'sent'; AUTH.err = ''; }
+      else AUTH.err = authErr(r);
+      render();
+    });
+    return;
+  }
+  if (!mail || mail.indexOf('@') < 1) { AUTH.err = 'اكتب إيميل صح (فيه @).'; render(); return; }
+  if (pass.length < 6) { AUTH.err = 'الباسورد ٦ حروف على الأقل.'; render(); return; }
+  AUTH.busy = true; AUTH.err = ''; AUTH.mail = mail; render();
+  const call = kind === 'up' ? CloudAuth.signUp(mail, pass) : CloudAuth.signIn(mail, pass);
+  call.then((r) => {
+    AUTH.busy = false;
+    if (r && r.ok && CloudAuth.isIn()) {
+      AUTH.name = (CloudAuth.user() && CloudAuth.user().email) ? String(CloudAuth.user().email).split('@')[0] : '';
+      AUTH.view = kind === 'up' ? 'done' : (seenWelcome() ? 'done' : 'welcome');
+      if (kind === 'up') markWelcome();
+      AUTH.err = ''; render(); return;
+    }
+    if (r && r.ok && kind === 'up') { AUTH.view = 'confirm'; AUTH.err = ''; render(); return; }
+    AUTH.err = authErr(r); render();
+  }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — جرّب تاني.'; render(); });
+}
+function seenWelcome() { try { const u = CloudAuth.user(); return !!(u && localStorage.getItem('a1_welc_' + u.id)); } catch (e) { return false; } }
+function markWelcome() { try { const u = CloudAuth.user(); if (u) localStorage.setItem('a1_welc_' + u.id, '1'); } catch (e) {} }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-auth]');
+  if (b) { e.preventDefault(); authDo(b.getAttribute('data-auth')); }
+});
 /* ---------- أول دخول على جهاز فيه تقدم: مقارنة واختيار، مفيش دمج صامت ---------- */
 let MERGE = null;
 function afterAuth() {
@@ -1589,36 +1720,8 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('[data-merge]');
   if (b) { e.preventDefault(); mergeDo(b.getAttribute('data-merge')); }
 });
-function gateMsg(t, bad) {
-  const el = document.getElementById('gateMsg');
-  if (!el) return;
-  el.textContent = t || '';
-  el.style.color = bad ? '#b42318' : '';
-}
-function gateDo(kind) {
-  if (kind === 'google') {
-    gateMsg('بنوديك على جوجل…');
-    try { CloudAuth.signInWithGoogle(); } catch (e) { gateMsg('جوجل مش متاح دلوقتي — استخدم الإيميل.', true); }
-    return;
-  }
-  const mailEl = document.getElementById('gateMail');
-  const passEl = document.getElementById('gatePass');
-  const mail = mailEl ? mailEl.value.trim() : '';
-  const pass = passEl ? passEl.value : '';
-  if (!mail || !pass) { gateMsg('اكتب الإيميل والباسورد.', true); return; }
-  if (pass.length < 6) { gateMsg('الباسورد ٦ حروف على الأقل.', true); return; }
-  gateMsg(kind === 'up' ? 'بنعمل الحساب…' : 'بندخّلك…');
-  const call = kind === 'up' ? CloudAuth.signUp(mail, pass) : CloudAuth.signIn(mail, pass);
-  call.then((r) => {
-    if (r && r.ok && CloudAuth.isIn()) { gateMsg('تمام ✓'); afterAuth(); return; }
-    if (r && r.ok && kind === 'up') { gateMsg('الحساب اتعمل — افتح الإيميل وأكّد الحساب وبعدها ادخل.'); return; }
-    gateMsg(accErr(r), true);
-  }).catch(() => gateMsg('مشكلة في الشبكة', true));
-}
-document.addEventListener('click', (e) => {
-  const b = e.target.closest && e.target.closest('[data-gate]');
-  if (b) { e.preventDefault(); gateDo(b.getAttribute('data-gate')); }
-});
+
+
 
 /* ---------- الحساب: تسجيل ودخول ومزامنة (Supabase Auth) ---------- */
 function accountCard() {
@@ -1655,16 +1758,7 @@ function accMsg(t, bad) {
   el.textContent = t;
   el.style.color = bad ? '#b42318' : '';
 }
-function accErr(r) {
-  const b = r && r.body;
-  const m = (b && (b.msg || b.error_description || b.message)) || (r && r.reason) || 'حصلت مشكلة';
-  if (/already registered/i.test(m)) return 'الإيميل ده معمول له حساب — جرّب تدخل.';
-  if (/invalid login credentials/i.test(m)) return 'الإيميل أو الباسورد غلط.';
-  if (/email not confirmed/i.test(m)) return 'الحساب محتاج تأكيد من الإيميل.';
-  if (/rate limit|over_email/i.test(m)) return 'محاولات كتير — استنى شوية وجرّب تاني.';
-  if (/network/.test(m)) return 'مفيش اتصال — جرّب لما الشبكة ترجع.';
-  return 'مش عارف أدخّلك: ' + String(m).slice(0, 80);
-}
+function accErr(r) { return authErr(r); }
 function accDo(kind) {
   const mailEl = document.getElementById('accMail');
   const passEl = document.getElementById('accPass');
@@ -9798,7 +9892,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.122';
+const APP_VER = '5.123';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -9863,7 +9957,7 @@ function render() {
       const box = $('#app');
       const nv = $('#nav');
       if (nv) nv.style.display = 'none';
-      if (box) box.innerHTML = screenGate();
+      if (box) box.innerHTML = screenAuth();
       return;
     }
     if (MERGE) {
