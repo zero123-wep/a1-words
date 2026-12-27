@@ -1591,6 +1591,10 @@ function importApply() {
 function importCancel() { IMP = null; render(); }
 
 /* عزل الكلمات الإنجليزية جوّه الجملة العربية — عشان الحروف اللاتينية ما تتقلبش */
+/* escape للنص اللي بيتحط في HTML: بيمنع الحقن وبيسيب & تظهر صح */
+function escH(t) {
+  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 function bdi(t, plain) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
@@ -11507,7 +11511,7 @@ function tsayModalHtml(S0) {
   const ok = res.ok;
   const heard = String(res.heard || '');
   const wrong = String(res.wrong || '');
-  let heardHtml = heard.replace(/[<>&]/g, '');
+  let heardHtml = escH(heard);
   if (wrong) {
     const w = wrong.replace(/[<>&]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     heardHtml = heardHtml.replace(new RegExp('\\b' + w + '\\b', 'i'), (m) => `<span style="color:var(--on-rose);text-decoration:line-through">${m}</span>`);
@@ -11522,7 +11526,7 @@ function tsayModalHtml(S0) {
     ${!ok && res.say ? `${lbl('الأصح')}
       <div style="background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);border-radius:14px;padding:11px 13px">
         <div style="font-size:11px;font-weight:800;color:var(--violet);margin-bottom:4px">جملة طبيعية في الموقف ده</div>
-        <div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${String(res.say).replace(/[<>&]/g, '')}</div>
+        <div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${escH(res.say)}</div>
         ${res.why ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${bdi(res.why)}</div>` : ''}
       </div>` : ''}
     ${(!ok && res.hint) ? `<div style="display:flex;gap:7px;align-items:flex-start;margin-top:10px;background:var(--tint-amber);border-radius:12px;padding:9px 11px">
@@ -11576,7 +11580,7 @@ function screenTSay() {
       <span class="fb ${res.ok ? 'ok' : 'bad'}" style="display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;width:auto;font-size:12.5px;font-weight:800;margin-top:0">${okLabel}${pct}</span>
       ${res.heard ? `<div style="margin-top:10px;padding:10px 13px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)">
         <span style="font-size:11.5px;color:var(--muted);font-weight:700">اللي سمعته:</span>
-        <span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:700;margin-top:3px">${String(res.heard).replace(/[<>&]/g, '')}</span>
+        <span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:700;margin-top:3px">${escH(res.heard)}</span>
       </div>` : ''}
     </div>` : ''}
     ${S0.hint ? `<div class="card" style="padding:13px 15px;margin-top:12px;border-radius:18px"><b style="font-size:12.5px">تلميح</b><p class="sub" style="margin-top:5px;line-height:1.85">${bdi(item.hint)}</p></div>` : ''}
@@ -11737,9 +11741,9 @@ function screenTalk() {
     ? `<button class="btn ghost" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callend="1">إنهاء المكالمة</button>`
     : (callOK() ? `<button class="btn primary" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callstart="1">${ico('vol', 13)} اتكلم</button>` : '');
   const bubbles = TALK.msgs.map((m, i) => m.role === 'user'
-    ? `<div class="talkbub me"><p class="en" dir="ltr">${String(m.content).replace(/[<>&]/g, '')}</p></div>`
+    ? `<div class="talkbub me"><p class="en" dir="ltr">${escH(m.content)}</p></div>`
     : `<div class="card" style="padding:12px 14px;border-radius:18px">
-        <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${String(m.content).replace(/[<>&]/g, '')}</div>
+        <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${escH(m.content)}</div>
         <div style="font-size:12px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${bdi(m.ar || talkArFallback(t))}</div>
         <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
           <button style="height:32px;border-radius:11px;border:1px solid var(--line2);background:var(--surface2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);padding:0 12px" data-talkwhy="${i}">مش فاهم</button>
@@ -12250,10 +12254,10 @@ function screenGenStory() {
       const answered = pick !== null;
       const right = answered && pick === q.a;
       return `<div class="card" style="padding:14px;margin-top:10px">
-      <b style="font-size:13.5px" dir="ltr">${String(q.q || '').replace(/[<>&]/g, '')}</b>
+      <b style="font-size:13.5px" dir="ltr">${escH(q.q || '')}</b>
       <div class="opts" style="margin-top:8px">${(q.opts || []).map((o, oi) => {
         const cls = answered ? (oi === q.a ? 'ok' : oi === pick ? 'bad' : '') : '';
-        return `<button class="opt ${cls}" data-gsopt="${qi}:${oi}" dir="auto" ${answered ? 'disabled' : ''}>${String(o).replace(/[<>&]/g, '')}</button>`;
+        return `<button class="opt ${cls}" data-gsopt="${qi}:${oi}" dir="auto" ${answered ? 'disabled' : ''}>${escH(o)}</button>`;
       }).join('')}</div>
       ${answered ? `<div class="fb ${right ? 'ok' : 'bad'}"><b>${right ? 'صح ✓' : 'غلط'}</b>${right ? '' : `<span class="fbline">${bdi('الصح: ' + String((q.opts || [])[q.a] || ''), true)}</span>`}</div>` : ''}
     </div>`;
@@ -12455,7 +12459,7 @@ function scCoachCard() {
     </div>
     <div class="sub" style="margin-top:10px;font-size:11.5px">القيم الحالية: هدف ${cnt(st.goal, 'word')} · مراجعة ${fmt(st.review)} · جلسة ${st.session === 0 ? 'كاملة' : fmt(st.session) + ' د'} · تركيز ${st.focus ? SC_SKILLS[st.focus] : 'تلقائي'}${st.topic ? ' · موضوع «' + st.topic + '»' : ''}</div>
     ${w.wants.length ? `<div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--line)"><b style="font-size:12.5px">مطلوبات (محتاجة تعديل في المنصة)</b>
-      <ul style="margin:6px 0 0;padding-inline-start:18px">${w.wants.map((x) => `<li class="kbd" style="font-size:11.5px;line-height:1.8">${String(x).replace(/[<>&]/g, '')}</li>`).join('')}</ul></div>` : ''}
+      <ul style="margin:6px 0 0;padding-inline-start:18px">${w.wants.map((x) => `<li class="kbd" style="font-size:11.5px;line-height:1.8">${escH(x)}</li>`).join('')}</ul></div>` : ''}
   </div>`;
 }
 
@@ -12716,7 +12720,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.178';
+const APP_VER = '5.179';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
