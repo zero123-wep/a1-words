@@ -674,6 +674,9 @@ const WORDS=[{"t":"Greetings & Introductions","ta":"التحيات والتعر�
 const $ = (s, r = document) => r.querySelector(s);
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
 const fmt = (n) => (n || 0).toLocaleString('ar-EG');
+/* أي رقم لاتيني جاي من الداتا (زي «جزء 2/3») بيتحوّل عربي قبل ما يترسم */
+const arDigits = (t) => String(t == null ? '' : t).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+try { if (typeof UNITS !== 'undefined') UNITS.forEach((u) => { if (u && typeof u.title === 'string') u.title = arDigits(u.title); }); } catch (e) {}
 /* stable word ids: keep whatever the data ships, otherwise derive from the pair */
 WORDS.forEach((w, i) => { if (w.id === undefined || w.id === null) w.id = w.t + '|' + w.en; });
 const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -972,7 +975,7 @@ function renderNav() {
   const n = $('#nav');
   const bc = bookCount();
   const cur = route.name === 'topic' ? 'words' : route.name;
-  n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '99+' : bc}</i>` : ''}<span>${label}</span></button>`).join('');
+  n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '٩٩+' : fmt(bc)}</i>` : ''}<span>${label}</span></button>`).join('');
 }
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]');
@@ -1094,6 +1097,7 @@ function screenHome() {
     ${typeof homeTodayCard === 'function' ? homeTodayCard() : ''}
     ${typeof homeReadCard === 'function' ? homeReadCard() : ''}
     ${typeof weekCard === 'function' ? weekCard() : ''}
+    ${typeof wpCard === 'function' ? wpCard() : ''}
 
     <div class="hero">
       <div class="glow"></div>
@@ -1193,7 +1197,7 @@ function screenHome() {
       <span style="opacity:.7">${ico('chev', 15)}</span>
     </button>` : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة 5.48</p>
+    <p class="kbd" style="text-align:center;margin-top:16px">التقدم محفوظ على جهازك فقط · يشتغل أوفلاين<br>النسخة ${fmt(+APP_VER)}</p>
   </div>`;
 }
 
@@ -2020,7 +2024,7 @@ function screenUnit(n) {
   const best = st.test;
   return `<div class="screen">
     <div class="between"><button class="backbtn" data-go="home">${ico('chev', 15)} رجوع</button><span class="kbd">وحدة ${fmt(n)} من ${fmt(UNITS.length)}</span></div>
-    ${(() => { const m = u.title.match(/^(.*?) · جزء (\d)\/(\d)$/); return `<p class="h1" style="margin-top:12px">${m ? m[1] : u.title}</p>
+    ${(() => { const m = u.title.match(/^(.*?) · جزء ([٠-٩0-9])\/([٠-٩0-9])$/); return `<p class="h1" style="margin-top:12px">${m ? m[1] : u.title}</p>
     ${m ? `<span class="chip" style="margin-top:8px;display:inline-block">جزء ${m[2]} من ${m[3]}</span>` : ''}`; })()}
     <p class="sub">${c && c.mission ? c.mission : `اتقن ${fmt(u.size)} كلمة واستخدمها في جمل`}</p>
 
@@ -9038,6 +9042,7 @@ function bookExplainHtml(w) {
 }
 
 /* ---- ملخص الأسبوع: من أرقامه هو، من غير أي مدح مش مدعوم ---- */
+const qWord = (n) => (n >= 3 && n <= 10) ? 'أسئلة' : 'سؤال';
 function weekStats() {
   const days = [];
   for (let i = 6; i >= 0; i--) {
@@ -9064,9 +9069,10 @@ function weekSummary() {
   const s = weekStats();
   const lines = [];
   if (!s.total && !Object.keys(S.words || {}).length) return { empty: true, lines: ['لسه مفيش أرقام الأسبوع ده. أول جلسة صغيرة وهتبدأ أرقامك تظهر هنا.'] };
-  lines.push('الأسبوع ده: ' + fmt(s.total) + ' كلمة في ' + fmt(s.active) + ' يوم من ٧' + (s.best && s.best.n ? ' · أكتر يوم ' + fmt(s.best.n) : '') + '.');
-  if (s.strong && s.strong.acc >= 60) lines.push('أحسن حاجة عندك ' + SKMETA[s.strong.k].name + ' (' + fmt(s.strong.acc) + '٪ صح في ' + fmt(s.strong.n) + ' سؤال).');
-  if (s.weak && s.weak.acc < 70) lines.push('اللي محتاج شغل: ' + SKMETA[s.weak.k].name + ' (' + fmt(s.weak.acc) + '٪ في ' + fmt(s.weak.n) + ' سؤال).');
+  const dayWord = s.active === 1 ? 'يوم واحد' : fmt(s.active) + ' أيام';
+  lines.push('الأسبوع ده: ' + fmt(s.total) + ' كلمة في ' + dayWord + ' من ٧' + (s.best && s.best.n ? ' · أكتر يوم ' + fmt(s.best.n) : '') + '.');
+  if (s.strong && s.strong.acc >= 60) lines.push('أحسن حاجة عندك ' + SKMETA[s.strong.k].name + ' (' + fmt(s.strong.acc) + '٪ صح في ' + fmt(s.strong.n) + ' ' + qWord(s.strong.n) + ').');
+  if (s.weak && s.weak.acc < 70) lines.push('اللي محتاج شغل: ' + SKMETA[s.weak.k].name + ' (' + fmt(s.weak.acc) + '٪ في ' + fmt(s.weak.n) + ' ' + qWord(s.weak.n) + ').');
   else if (!s.weak) lines.push('لسه مفيش مهارة اتمرنت عليها ٣ مرات على الأقل، فمش هحكم على حاجة.');
   if (s.mis) lines.push('في دفتر الأخطاء ' + fmt(s.mis) + ' كلمة.');
   /* خطوة واحدة للأسبوع الجاي، من الأرقام */
@@ -9085,6 +9091,124 @@ function weekCard() {
     ${w.action ? `<p class="kbd" style="margin-top:8px;line-height:1.8">${bdi(w.action)}</p>` : ''}
   </div>`;
 }
+/* ================= خطة الأسبوع اللي بتعيد كتابة نفسها من أرقامه ================= */
+/* نفس أرقام ملخص الأسبوع بالحرف (weekStats) — الخطة والملخص ما يختلفوش أبدًا. */
+
+const WP_DAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+
+function wpDate(i) { const d = new Date(); d.setDate(d.getDate() + i); return d; }
+function wpKey(i) { return wpDate(i).toISOString().slice(0, 10); }
+function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
+/* سلّم مش درجات: تغيّر صغير في الرقم ما يعيدش كتابة الخطة كل شوية */
+function wpBucket(n) { n = n || 0; return n >= 20 ? 20 : n >= 10 ? 10 : n >= 5 ? 5 : n > 0 ? 1 : 0; }
+
+function wpSkillsDone() {
+  const o = {};
+  try { Object.keys(SKMETA).forEach((k) => { const st = (S.sk && S.sk[k]) || {}; o[k] = st.done || 0; }); } catch (e) {}
+  return o;
+}
+function wpSig(s) {
+  return [wpBucket(s.due), wpBucket(s.mis), s.weak ? s.weak.k + ':' + wpBucket(s.weak.acc) : 'x', wpBucket(s.active), wpBucket(s.total)].join('|');
+}
+
+/* الاحتياجات مرتّبة بالأهمية: دفتر الأخطاء ← أضعف مهارة ← المستحق النهاردة ← أقل مهارة اتشغلت عليها */
+function wpNeeds(s, skDone) {
+  const need = [];
+  if (s.mis > 0) need.push({ t: 'نضّف دفتر الأخطاء (' + fmt(s.mis) + ' كلمة)', go: 'bookrun', why: 'كل كلمة تطلع بعد ٣ إجابات صح' });
+  if (s.weak && s.weak.acc < 70) need.push({ sk: s.weak.k, t: 'درس ' + SKMETA[s.weak.k].name, why: 'دقتك فيها ' + fmt(s.weak.acc) + '٪' });
+  if (s.due > 0) need.push({ t: 'راجع ' + fmt(Math.min(s.due, 20)) + ' كلمة', go: 'review', why: 'مستحقة النهاردة' });
+  const order = ['listen', 'read', 'write', 'speak', 'grammar', 'pron', 'word'];
+  order.slice().sort((a, b) => (skDone[a] || 0) - (skDone[b] || 0)).slice(0, 3).forEach((k) => {
+    if (need.some((x) => x.sk === k)) return;
+    need.push({ sk: k, t: 'درس ' + SKMETA[k].name, why: 'أقل مهارة اتشغلت عليها (' + fmt(skDone[k] || 0) + ' درس)' });
+  });
+  return need;
+}
+
+function wpBuild() {
+  const s = weekStats();
+  const skDone = wpSkillsDone();
+  const need = wpNeeds(s, skDone);
+  const fallback = { go: 'words', t: 'اتعلم ' + fmt(Math.min(S.goal, 10)) + ' كلمة جديدة', why: 'مفيش حاجة متأخرة' };
+  const items = [Object.assign({}, need[0] || fallback, { d: 'النهاردة' })];
+  for (let i = 1; i <= 6; i++) {
+    let it;
+    if (i === 4) it = { go: 'genstory', t: 'قصة قصيرة وأسئلتها', why: 'قراءة في سياق حقيقي' };
+    else if (i === 6) it = { go: 'review', t: 'مراجعة الأسبوع + الملخص', why: 'نقفل الأسبوع على أرقام' };
+    else it = need.length ? need[i % need.length] : fallback;
+    items.push(Object.assign({}, it, { d: wpName(i), k: wpKey(i) }));
+  }
+  return {
+    sig: wpSig(s), made: todayKey(), items: items,
+    base: { day: S.days[todayKey()] || 0, mis: bookCount(), sk: skDone, talk: ((S.sk && S.sk.speak) || {}).n || 0 }
+  };
+}
+
+/* الخطة بتتكتب من جديد لما: يبقى يوم جديد، أو الأرقام تتغير بجد، أو مفيش خطة */
+function wpPlan() {
+  const s = weekStats();
+  const sig = wpSig(s);
+  let p = S.wkplan;
+  const newDay = !p || !p.items || p.items.length !== 7 || p.made !== todayKey() || !p.items[0] || p.items[0].d !== 'النهاردة';
+  /* لو خلّص مهمة النهاردة، مهمة النهاردة تفضل معروضة بعلامة «خلصت» لحد بكرة — حتى لو الأرقام اتغيرت بسبب إنجازه */
+  if (!newDay && !p.ok && p.sig !== sig && wpDoneToday(p)) {
+    p.ok = 1; p.sig = sig; S.wkplan = p; save(); return p;
+  }
+  if (newDay || (!p.ok && p.sig !== sig)) { p = wpBuild(); S.wkplan = p; save(); }
+  return p;
+}
+
+/* «خلصت» بيتقاس من حالته الحقيقية دلوقتي، مش من علامة محفوظة */
+function wpDoneToday(p) {
+  const it = (p.items || [])[0], b = p.base || {};
+  if (!it) return false;
+  if (p.ok) return true;
+  const dayN = S.days[todayKey()] || 0;
+  if (it.go === 'bookrun') return bookCount() < (b.mis || 0);
+  if (it.sk) return ((((S.sk && S.sk[it.sk]) || {}).done) || 0) > (((b.sk && b.sk[it.sk]) || 0));
+  if (it.go === 'talk') return ((((S.sk && S.sk.speak) || {}).n) || 0) > (b.talk || 0);
+  return dayN > (b.day || 0);
+}
+
+function wpWhyLine(s) {
+  const bits = [];
+  if (s.mis) bits.push(fmt(s.mis) + ' كلمة في دفتر الأخطاء');
+  if (s.due) bits.push(fmt(s.due) + ' كلمة مستحقة');
+  if (s.weak && s.weak.acc < 70) bits.push('أضعف مهارة ' + SKMETA[s.weak.k].name + ' (' + fmt(s.weak.acc) + '٪)');
+  if (!bits.length) bits.push('مفيش حاجة متأخرة — خطة خفيفة على هدفك ' + fmt(S.goal) + ' كلمة في اليوم');
+  return 'مبنية على: ' + bits.join(' · ');
+}
+
+function wpCard() {
+  const p = wpPlan();
+  const s = weekStats();
+  const done = wpDoneToday(p);
+  const rows = p.items.map((it, i) => {
+    const attr = it.sk ? `data-skillgo="${it.sk}"` : (it.go ? `data-go="${it.go}"` : '');
+    const isToday = i === 0;
+    const chip = isToday ? (done ? 'خلصت' : 'النهاردة') : it.d;
+    const chipStyle = isToday
+      ? `background:${done ? 'var(--mint)' : 'var(--violet)'};color:#fff`
+      : 'background:var(--surface2);color:var(--muted)';
+    const tick = isToday && done ? `<span class="spk" style="width:22px;height:22px;background:var(--mint);color:#08251C">${ico('check', 13)}</span>` : '';
+    return `<button ${attr} style="width:100%;display:flex;align-items:center;gap:9px;padding:9px 0;background:none;border:0;border-top:1px solid var(--line);font-family:inherit;color:var(--ink);text-align:right;cursor:pointer">
+      <span style="flex:0 0 auto;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:999px;${chipStyle}">${chip}</span>
+      <span style="flex:1;min-width:0">
+        <b style="display:block;font-size:13px;line-height:1.6">${bdi(it.t)}</b>
+        ${it.why ? `<span class="kbd" style="display:block;margin-top:1px">${bdi(it.why)}</span>` : ''}
+      </span>
+      ${tick}
+    </button>`;
+  }).join('');
+  return `<div class="card" style="padding:14px;margin-top:12px">
+    <div class="between"><b style="font-size:13px">خطة الأسبوع</b><span class="kbd">من نفس أرقام الملخص</span></div>
+    <p class="kbd" style="margin-top:5px;line-height:1.8">${bdi(wpWhyLine(s))}</p>
+    <div style="margin-top:6px">${rows}</div>
+    <p class="kbd" style="margin-top:8px;line-height:1.7">الخطة بتتغيّر لوحدها لما أرقامك تتغيّر — مش محتاج تظبط حاجة.</p>
+  </div>`;
+}
+/* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
+const APP_VER = '5.93';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -9544,7 +9668,6 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.92';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
