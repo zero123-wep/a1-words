@@ -632,7 +632,7 @@ const P = {
   gear: '<path d="M4 7h9M18.5 7H21M4 17h3.5M13 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="10.2" cy="17" r="2.2"/>',
   clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3.1 1.9"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
-  chev: '<path d="M9 6l6 6-6 6"/>',
+  chev: '<path d="M15 6l-6 6 6 6"/>',
 };
 function ico(n, s = 18, extra = '') {
   return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;vertical-align:-.15em;${extra}">${P[n] || ''}</svg>`;
@@ -792,7 +792,7 @@ function screenHome() {
       <div class="row" style="gap:12px;margin-top:6px;align-items:center">
         <div class="grow">
           <div style="font-size:20px;font-weight:700;line-height:1.36">${todayN ? 'خلصت <span class="en">' + mdn(todayN) + '</span> كلمة' : 'لسه ما بدأتش'}<br>${todayN ? 'هدفك <span class="en">' + mdn(S.goal) + '</span> كلمة' : 'هدفك <span class="en">' + mdn(S.goal) + '</span> كلمة النهاردة'}</div>
-          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? 'فاضل <span class="en">' + mdn(Math.max(0, S.goal - todayN)) + '</span> كلمة على الهدف' : 'خطوة واحدة صغيرة وتبدأ'}</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? (todayN >= S.goal ? 'عدّيت هدفك (' + mdn(S.goal) + ') بـ<span class="en">' + mdn(todayN - S.goal) + '</span> كلمة زيادة' : 'فاضل <span class="en">' + mdn(Math.max(0, S.goal - todayN)) + '</span> كلمة على الهدف') : 'خطوة واحدة صغيرة وتبدأ'}</div>
         </div>
         <div style="position:relative;width:72px;height:72px">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
@@ -11841,7 +11841,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.205';
+const APP_VER = '5.206';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
