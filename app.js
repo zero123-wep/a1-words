@@ -483,9 +483,10 @@ function bookExport() {
   return data;
 }
 /* التنضيف: تصدير أولًا، بعدها شيل المشكوك فيه بس */
+let BOOK_SUSPECTS = null;   /* القائمة اللي اتحسبت وقت الرسم — الزرار بيشيل نفسها بالظبط */
 function bookClean() {
   const before = bookCount();
-  const ids = bookSuspectIds();
+  const ids = Array.isArray(BOOK_SUSPECTS) ? BOOK_SUSPECTS.slice() : bookSuspectIds();
   bookExport();
   ids.forEach((id) => { try { delete S.mistakes[id]; } catch (e) {} });
   save();
@@ -1621,7 +1622,7 @@ function screenBook() {
       <button class="btn" id="bookStart" style="margin-top:12px;width:100%">جلسة على دفتر الأخطاء · ${cnt(n, 'word')} ${ico('arrow', 18)}</button>
       <div class="row" style="gap:8px;margin-top:8px">
         <button class="btn sm" id="bookExport" style="flex:1;min-height:44px;font-size:12.5px">تصدير الدفتر JSON</button>
-        <button class="btn sm" id="bookClean" style="flex:1;min-height:44px;font-size:11px;white-space:nowrap;padding:0 8px">تنضيف المشكوك · ${fmt(bookSuspectIds().length)}</button>
+        <button class="btn sm" id="bookClean" style="flex:1;min-height:44px;font-size:11px;white-space:nowrap;padding:0 8px">تنضيف المشكوك · ${fmt((BOOK_SUSPECTS = bookSuspectIds()).length)}</button>
       </div>
     </div>
 
@@ -12076,7 +12077,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.244';
+const APP_VER = '5.245';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
