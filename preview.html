@@ -1377,7 +1377,23 @@ const DEFAULT = () => ({
   xp: 0, streak: 0, lastDay: null, days: {}, goal: 20, sound: true, theme: 'light', plan: { days: 60, min: 20 },
   words: {}, seen: {}, mistakes: {}, created: todayKey(),
 });
-let S = load();
+/* إصدار شكل البيانات: كل تغيير في الشكل لازم يزوّد الرقم وياخد خطوة في migrate */
+const S_VER = 2;
+function migrate(st) {
+  const o = st && typeof st === 'object' ? st : {};
+  const from = Number(o.v || 1);
+  /* v1 → v2: الحقول اللي اتضافت بعد أول إصدار (مواقف الكلام + الترجمة المخزّنة) */
+  if (from < 2) {
+    o.talkGen = (o.talkGen && typeof o.talkGen === 'object') ? o.talkGen : {};
+    o.talkTr = (o.talkTr && typeof o.talkTr === 'object') ? o.talkTr : {};
+    o.talkUsed = (o.talkUsed && typeof o.talkUsed === 'object') ? o.talkUsed : {};
+    if (!o.talkDay || typeof o.talkDay !== 'object') o.talkDay = null;
+    o.v = 2;
+  }
+  o.v = S_VER;
+  return o;
+}
+let S = migrate(load());
 /* ---------- مراقبة محلية: آخر الأخطاء وزمن الفتح (مفيش خدمة خارجية ومفيش بيانات بتطلع) ---------- */
 function noteErr(kind, msg, where) {
   try {
@@ -1512,7 +1528,18 @@ const Store = {
     }).catch(() => { this._ready = true; return false; });
   }
 };
-function save() { try { Store.save(S); } catch (e) {} try { if (typeof CloudSync !== 'undefined') CloudSync.markDirty(); } catch (e) {} }
+let SAVE_FAILED = false;
+function save() {
+  let ok = true;
+  try { Store.save(S); } catch (e) { ok = false; }
+  if (!ok && !SAVE_FAILED) {
+    SAVE_FAILED = true;
+    try { toast('مش قادر أحفظ دلوقتي — التقدّم لسه في الشاشة، جرّب تفتح التطبيق تاني أو فضّي مساحة.'); } catch (e) {}
+  }
+  if (ok) SAVE_FAILED = false;
+  try { if (typeof CloudSync !== 'undefined') CloudSync.markDirty(); } catch (e) {}
+  return ok;
+}
 function load() {
   try { return Store.load(); } catch (e) { return DEFAULT(); }
 }
@@ -2827,9 +2854,7 @@ function vidRemove(i) {
 }
 
 /* ---------- بوابة الحساب: شاشة كاملة قبل التطبيق ---------- */
-const GUEST_KEY = 'a1_guest';
-function isGuest() { try { return localStorage.getItem(GUEST_KEY) === '1'; } catch (e) { return false; } }
-function setGuest(v) { try { v ? localStorage.setItem(GUEST_KEY, '1') : localStorage.removeItem(GUEST_KEY); } catch (e) {} }
+/* وضع الضيف اتشال نهائيًا — التطبيق مفتوح بحساب بس */
 /* قاعدة المستخدم: مفيش استخدام من غير حساب. مسار الضيف اتشال نهائي — ممنوع يترجع. */
 function needsGate() {
   try {
@@ -9950,8 +9975,8 @@ function tapShow(word) {
   const ar = hit && hit.ar ? hit.ar : '';
   const pr = hit && hit.pr ? hit.pr : '';
   sh.innerHTML = `<div class="between"><span class="kbd">${hit ? 'كلمة من قائمتك' : 'مش في قائمة كلماتك'}</span><button class="btn ghost" style="padding:8px 12px" data-tapclose>${ico('x', 15)}</button></div>
-    <div class="tw en" dir="ltr" style="text-align:left;margin-top:6px">${w}</div>
-    ${ar ? `<div class="ta">${ar}</div>` : `<div class="ta" style="color:var(--muted);font-size:13px">مش لاقيها في الكلمات اللي درستها — تقدر تسمعها وتكمّل.</div>`}
+    <div class="tw en" dir="ltr" style="text-align:left;margin-top:6px">${escH(w)}</div>
+    ${ar ? `<div class="ta">${escH(ar)}</div>` : `<div class="ta" style="color:var(--muted);font-size:13px">مش لاقيها في الكلمات اللي درستها — تقدر تسمعها وتكمّل.</div>`}
     ${pr ? `<div class="tp en" dir="ltr" style="text-align:left">${pr}</div>` : ''}
     <div class="row" style="gap:8px;margin-top:12px">
       <button class="btn primary" style="flex:1;padding:13px" data-tapplay>${ico('vol', 15)} اسمع</button>
@@ -10654,7 +10679,14 @@ function lfOpenCheck(txt, st) {
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   LF.openChecking = true; LF.res = null; render();
   aiOpenReview(txt, st.ar || '').then((r) => {
-    if (!r) { local(); return; }
+    if (!r) {
+      /* الموديل مش متاح: لو القواعد المحلية ملقيتش غلطة، منحكمش على الطالب بالسلب */
+      if (fatal.length) { local(); return; }
+      LF.openChecking = false;
+      try { toast('مش قادر أراجع دلوقتي — جرّب تاني بعد شوية'); } catch (e) {}
+      LF.res = null; LF.openNotes = []; render();
+      return;
+    }
     /* ملاحظات الجرامر المحلية بتتضاف دايمًا — الموديل مش بديل عنها */
     const notes = fatal.concat((r.notes || []).filter((x) => fatal.indexOf(x) < 0)).slice(0, 3);
     const hard = notes.filter((n) => !lfSoftNote(n));
@@ -13117,7 +13149,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.203';
+const APP_VER = '5.204';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
