@@ -11704,9 +11704,17 @@ function tsayTr(res) {
   const say = String(res.say || '').slice(0, 200);
   if (!heard && !say) return;
   /* نداء واحد للجملتين مع بعض — عشان الترجمة تتحسب لنفس السطر مش لسطر تاني */
+  /* الجملة الصح لو ترجمتها مخزّنة، مش بنبعتها للموديل تاني — بنترجم اللي قاله بس */
+  const needSay = !!say && !res.sayAr;
+  const sysTr = needSay
+    ? 'Translate each English line into short Egyptian colloquial Arabic. Reply with JSON only: {"heard":"...","say":"..."}. If a line is empty keep its value empty. Never copy English words into the Arabic.'
+    : 'Translate this English line into short Egyptian colloquial Arabic. Reply with JSON only: {"heard":"..."}. Never copy English words into the Arabic.';
+  const bodyTr = needSay
+    ? '{"heard":"' + heard.replace(/"/g, "'") + '","say":"' + say.replace(/"/g, "'") + '"}'
+    : '{"heard":"' + heard.replace(/"/g, "'") + '"}';
   aiCall([
-    { role: 'system', content: 'Translate each English line into short Egyptian colloquial Arabic. Reply with JSON only: {"heard":"...","say":"..."}. If a line is empty keep its value empty. Never copy English words into the Arabic.' },
-    { role: 'user', content: '{"heard":"' + heard.replace(/"/g, "'") + '","say":"' + say.replace(/"/g, "'") + '"}' }
+    { role: 'system', content: sysTr },
+    { role: 'user', content: bodyTr }
   ], { timeout: 12000 }).then((raw) => {
     const o = talkJson(raw) || {};
     const okAr = (x, src) => {
