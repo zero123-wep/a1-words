@@ -1609,8 +1609,8 @@ function bdi(t, plain) {
   const iso = (x) => `<bdi dir="ltr" style="display:inline-block">${x}</bdi>`;
   /* الأجزاء اللي بين «» بتتعزل زي ما هي — من غير أي تنصيص زيادة ومن غير تقطيع */
   return s.split(/(«[^»]*»)/).map((seg) => {
-    if (/^«[^»]*»$/.test(seg)) return /[A-Za-z]/.test(seg) ? iso(seg) : seg;
-    return seg.replace(/(?<![A-Za-z0-9'’\-\/.])[A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?(?![A-Za-z])/g, (m) => iso(ar ? '«' + m + '»' : m));
+    if (/^«[^»]*»$/.test(seg)) return /[A-Za-z]/.test(seg) ? iso(seg.slice(1, -1)) : seg;
+    return seg.replace(/(?<![A-Za-z0-9'’\-\/.])[A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?(?![A-Za-z])/g, (m) => iso(m));
   }).join('');
 }
 
@@ -4936,10 +4936,13 @@ function screenSkillExplain(k, id) {
       <button class="backbtn" ${id === 'video' ? `data-go="skill/${k}"` : `data-sklesson="${k}:${id}"`}>${ico('chev', 15)} رجوع</button>
       <span class="kbd">شرح بالفيديو</span>
     </div>
-    <p class="h1" style="font-size:20px">${bdi(info.title)}</p>
-    <div class="kbd" style="margin-top:4px">${bdi(info.tag)}</div>
+    <p class="h1" style="font-size:20px" dir="rtl">${bdi(info.title)}</p>
+    <div class="kbd" style="margin-top:4px" dir="rtl">${bdi(info.tag)}</div>
     ${v ? `<div class="card" style="padding:14px">
-      <div class="between"><b style="font-size:13.5px" dir="auto">${bdi(v.title || 'فيديو شرح الدرس')}</b><span class="kbd">${bdi(v.channel || '')}${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}</span></div>
+      ${(() => { const vt = String(v.title || 'فيديو شرح الدرس'); const vAr = /[\u0600-\u06FF]/.test(vt);
+        return vAr ? `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${bdi(vt)}</p>`
+                   : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="ltr">${escH(vt)}</p>`; })()}
+      <p class="kbd" style="margin:6px 0 0" dir="rtl"><bdi>${escH(v.channel || '')}</bdi>${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}</p>
       <a class="btn primary full" href="${escH(v.url)}" target="_blank" rel="noopener noreferrer" style="margin-top:12px;padding:15px;display:block;text-align:center;text-decoration:none">${ico('play', 16)} اتفرج على الفيديو</a>
       <p class="kbd" style="margin-top:8px;line-height:1.8">بيفتح في تاب جديد على يوتيوب — مش بيتحمّل جوه التطبيق.</p>
     </div>` : `<div class="vfall">مفيش فيديو شرح للدرس ده — ابدأ التدريب على طول.</div>`}
@@ -13042,7 +13045,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.194';
+const APP_VER = '5.195';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
