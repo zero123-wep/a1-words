@@ -9642,7 +9642,13 @@ function talkSend() {
   const talkCtx = (typeof coachContext === 'function') ? (' ' + coachContext()) : '';
   const talkRules = ' Stay inside this topic only: every line you say must be about it. If he moves to another subject, answer in one very short line and ask a simple question back about ' + TALK.t.ar + '. Never change the topic yourself.'
     + ' You may mention, in one short English sentence, what he finished today (from LEARNER CONTEXT) before your question.';
-  const msgs = [{ role: 'system', content: AI_TALK_SYS + ' Topic: ' + TALK.t.ar + ' (' + TALK.t.words + ').' + talkRules + talkCtx }].concat(hist);
+  /* الدالة بترفض أي رسالة فوق ١٢٠٠ حرف — نفصل السياق في رسالة تانية */
+  const sysA = (AI_TALK_SYS + ' Topic: ' + TALK.t.ar + ' (' + TALK.t.words + ').' + talkRules).slice(0, 1150);
+  const sysB = String(talkCtx || '').trim().slice(0, 1150);
+  const msgs = [{ role: 'system', content: sysA }];
+  if (sysB) msgs.push({ role: 'system', content: sysB });
+  hist.forEach((m) => msgs.push(m));
+  while (msgs.length > 12) msgs.splice(1, 1);
   aiCall(msgs, { timeout: 15000 }).then((raw) => {
     const par = talkSplit(raw);
     TALK.msgs.push({ role: 'assistant', content: par.en || 'Nice! Tell me more.', ar: par.ar });
@@ -11192,7 +11198,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.160';
+const APP_VER = '5.161';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
