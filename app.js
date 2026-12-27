@@ -91,22 +91,110 @@ function applyTheme() {
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute('content', THEME_COLOR[t]);
 }
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const st = { ...DEFAULT(), ...JSON.parse(raw) };
-      /* v1.x wrote progress under a single "undefined" key before ids were kept; drop that junk once */
-      if (st.words && Object.prototype.hasOwnProperty.call(st.words, 'undefined')) {
-        delete st.words['undefined'];
-        try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
-      }
-      return st;
+/* ================= طبقة التخزين الوحيدة ================= */
+/* كل قراءة/كتابة للتقدم تعدّي من هنا. دلوقتي localStorage، وبعد كده IndexedDB أو السحابة
+   بنفس الواجهة من غير ما الشاشات تتغير. */
+const Store = {
+  adapter: 'local',
+  read() {
+    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+  },
+  write(raw) {
+    try { localStorage.setItem(KEY, raw); return true; } catch (e) { return false; }
+  },
+  clear() {
+    try { localStorage.removeItem(KEY); return true; } catch (e) { return false; }
+  },
+  load() {
+    const raw = this.read();
+    if (!raw) return DEFAULT();
+    const st = { ...DEFAULT(), ...JSON.parse(raw) };
+    /* v1.x wrote progress under a single "undefined" key before ids were kept; drop that junk once */
+    if (st.words && Object.prototype.hasOwnProperty.call(st.words, 'undefined')) {
+      delete st.words['undefined'];
+      this.write(JSON.stringify(st));
     }
-  } catch (e) {}
-  return DEFAULT();
+    return st;
+  },
+  save(state) { return this.write(JSON.stringify(state)); }
+};
+function load() {
+  try { return Store.load(); } catch (e) { return DEFAULT(); }
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { Store.save(S); } catch (e) {} }
+
+/* ---------- تصدير واستيراد التقدم (ملف حقيقي، مش مخزن في المتصفح) ---------- */
+const EXPORT_FORMAT = 'kalimati-a1/progress';
+const EXPORT_VERSION = 1;
+function progressSnapshot() {
+  return {
+    format: EXPORT_FORMAT,
+    version: EXPORT_VERSION,
+    appVersion: (typeof APP_VER !== 'undefined' ? APP_VER : ''),
+    exportedAt: new Date().toISOString(),
+    state: S
+  };
+}
+function exportProgress() {
+  try {
+    const snap = progressSnapshot();
+    const text = JSON.stringify(snap, null, 2);
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const d = new Date();
+    const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kalimati-a1-progress-' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} a.remove(); }, 1500);
+    toast('التقدم اتصدّر في ملف');
+    return snap;
+  } catch (e) { toast('التصدير مش ناجح'); return null; }
+}
+/* ملخص الاستيراد قبل أي استبدال — أرقام من الملف نفسه */
+function importSummary(snap) {
+  const st = snap && snap.state ? snap.state : null;
+  if (!st) return null;
+  const wordsN = st.words ? Object.keys(st.words).length : 0;
+  const misN = st.mistakes ? Object.keys(st.mistakes).length : 0;
+  const daysN = st.days ? Object.keys(st.days).length : 0;
+  const skN = st.sk ? Object.keys(st.sk).length : 0;
+  return {
+    words: wordsN, mistakes: misN, days: daysN, skills: skN,
+    xp: Number(st.xp || 0), goal: Number(st.goal || 0),
+    exportedAt: snap.exportedAt || '', appVersion: snap.appVersion || '',
+    valid: (snap.format === EXPORT_FORMAT)
+  };
+}
+/* استيراد: بيقرا الملف، يعرض الملخص، ويسأل قبل ما يلمس أي حاجة */
+let IMP = null;
+function importPick(file) {
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    let snap = null;
+    try { snap = JSON.parse(String(fr.result)); } catch (e) { toast('الملف مش JSON صالح'); return; }
+    const sum = importSummary(snap);
+    if (!sum) { toast('الملف مش فيه تقدم'); return; }
+    IMP = { snap: snap, sum: sum };
+    render();
+  };
+  fr.onerror = () => toast('مش قادر أقرا الملف');
+  fr.readAsText(file);
+}
+function importApply() {
+  if (!IMP || !IMP.snap || !IMP.snap.state) { toast('مفيش ملف مستورد'); return; }
+  const before = { words: Object.keys(S.words || {}).length, xp: S.xp || 0 };
+  Store.save({ ...DEFAULT(), ...IMP.snap.state });
+  S = load();
+  IMP = null;
+  save();
+  render();
+  toast('اتستورد: ' + cnt(Object.keys(S.words || {}).length, 'word') + ' (كان ' + fmt(before.words) + ')');
+}
+function importCancel() { IMP = null; render(); }
 
 /* عزل الكلمات الإنجليزية جوّه الجملة العربية — عشان الحروف اللاتينية ما تتقلبش */
 function bdi(t, plain) {
@@ -1275,7 +1363,16 @@ function screenSettings() {
     ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
     <div class="card" style="margin-top:12px;padding:16px">
       <b style="font-size:13.5px">بياناتك</b>
-      <p class="kbd" style="margin-top:6px;line-height:1.9">كل تقدمك محفوظ على جهازك بس. مفيش حساب ولا سيرفر، ويشتغل أوفلاين.</p>
+      <p class="kbd" style="margin-top:6px;line-height:1.9">كل تقدمك محفوظ على جهازك بس. مفيش حساب ولا سيرفر، ويشتغل أوفلاين. صدّر نسخة تحتفظ بها في أي وقت، أو استوردها على جهاز تاني.</p>
+      <button class="btn primary full" style="margin-top:12px;padding:12px" id="expBtn">${ico('check', 15)} صدّر تقدمي في ملف</button>
+      <label class="btn ghost full" style="margin-top:8px;padding:12px;display:block;text-align:center;cursor:pointer">استورد ملف تقدم<input id="impFile" type="file" accept="application/json,.json" style="display:none"></label>
+      ${IMP ? `<div class="card" style="margin-top:12px;padding:12px;background:var(--surface2)">
+        <b style="font-size:12.5px">الملف ده فيه</b>
+        <p class="kbd" style="margin-top:6px;line-height:1.9">${bdi(cnt(IMP.sum.words, 'word') + ' · ' + fmt(IMP.sum.xp) + ' نقطة · ' + cnt(IMP.sum.mistakes, 'word') + ' في دفتر الأخطاء · ' + fmt(IMP.sum.days) + ' يوم مسجّل')}${IMP.sum.exportedAt ? `<br>اتصدّر: ${bdi(IMP.sum.exportedAt.slice(0, 10))}` : ''}${IMP.sum.valid ? '' : '<br>⚠ صيغة الملف مش معروفة'}</p>
+        <p class="kbd" style="margin-top:6px">تقدمك الحالي: ${bdi(cnt(Object.keys(S.words || {}).length, 'word') + ' · ' + fmt(S.xp || 0) + ' نقطة')}</p>
+        <button class="btn primary full" style="margin-top:10px;padding:12px" id="impYes">استبدل بتقدم الملف</button>
+        <button class="btn ghost full" style="margin-top:8px;padding:11px" id="impNo">إلغاء</button>
+      </div>` : ''}
       <button class="btn ghost full" id="resetBtn" style="margin-top:12px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
     </div>
 
@@ -9408,6 +9505,10 @@ function bind() {
   app.querySelectorAll('[data-vplay]').forEach((b) => b.addEventListener('click', () => videoPlayInline(b)));
   const vadd = app.querySelector('[data-vidadd]'); if (vadd) vadd.addEventListener('click', vidAdd);
   app.querySelectorAll('[data-vidrm]').forEach((b) => b.addEventListener('click', () => vidRemove(b.dataset.vidrm)));
+  const expB = app.querySelector('#expBtn'); if (expB) expB.addEventListener('click', exportProgress);
+  const impF = app.querySelector('#impFile'); if (impF) impF.addEventListener('change', () => { if (impF.files && impF.files[0]) importPick(impF.files[0]); });
+  const impY = app.querySelector('#impYes'); if (impY) impY.addEventListener('click', importApply);
+  const impN = app.querySelector('#impNo'); if (impN) impN.addEventListener('click', importCancel);
   app.querySelectorAll('[data-fbact]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.fbact; if (k === 'continue' && typeof lfNext === 'function') lfNext(); }));
   app.querySelectorAll('[data-lfmcq]').forEach((b) => b.addEventListener('click', () => {
     if (!LF || LF.picked !== null) return;

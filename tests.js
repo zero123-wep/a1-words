@@ -114,6 +114,34 @@ check('فحص أرقام لاتينية في نصوص الواجهة (تقرير
   return uniq.length + ' موضع للمراجعة';
 });
 
+
+/* ---------- 7) طبقة التخزين والتصدير/الاستيراد ---------- */
+check('طبقة تخزين واحدة (Store) والتصدير بصيغة معروفة', () => {
+  assert(html.includes('const Store = {'), 'مفيش Store');
+  assert(html.includes("EXPORT_FORMAT = 'kalimati-a1/progress'"), 'مفيش صيغة تصدير');
+  ['exportProgress', 'importPick', 'importApply', 'importSummary'].forEach((f) => {
+    assert(html.includes('function ' + f), 'ناقص ' + f);
+  });
+  return 'Store + تصدير/استيراد';
+});
+
+check('الاستيراد بيسأل قبل الاستبدال (مفيش استبدال صامت)', () => {
+  const fn = html.slice(html.indexOf('function importApply'), html.indexOf('function importCancel'));
+  assert(fn.includes('Store.save'), 'الاستيراد مش بيكتب');
+  assert(html.includes('id="impYes"') && html.includes('id="impNo"'), 'مفيش تأكيد/إلغاء');
+  assert(html.includes('الملف ده فيه'), 'مفيش ملخص للملف');
+  return 'ملخص + تأكيد';
+});
+
+/* ---------- 8) السحابة مقفولة ومفيش مفاتيح ---------- */
+check('طبقة السحابة موجودة ومقفولة افتراضيًا', () => {
+  assert(html.includes('const CLOUD = {'), 'مفيش CLOUD');
+  assert(/enabled:\s*false/.test(html), 'CLOUD مش مقفول');
+  assert(/url:\s*''/.test(html) && /anonKey:\s*''/.test(html), 'في قيمة مفتاح مكتوبة');
+  ['CloudAuth', 'SyncQueue', 'cloudReady'].forEach((n) => assert(html.includes(n), 'ناقص ' + n));
+  return 'مقفولة، مفيش مفاتيح';
+});
+
 console.log(results.join('\n'));
 console.log(`\n${pass} ناجح · ${fail} فاشل`);
 process.exit(fail ? 1 : 0);

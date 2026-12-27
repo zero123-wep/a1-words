@@ -17,6 +17,8 @@ def compact(p):
 
 head = (root / 'head.html').read_text(encoding='utf-8')
 app  = (root / 'app.js').read_text(encoding='utf-8')
+cloud = (root / 'cloud.js').read_text(encoding='utf-8')
+app = app + '\n' + cloud
 
 js  = 'const WORDS=' + compact(root / 'words.json') + ';'
 js += 'const REF=' + compact(root / 'ref.json') + ';'
