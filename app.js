@@ -9441,7 +9441,16 @@ function aiPost(ep, msgs, ms) {
       body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: 260 }),
       signal: ctl.signal
     }).then((r) => {
-      if (!r.ok) { const e = new Error('http' + r.status); e.status = r.status; if (r.status === 429 || r.status === 503) aiCool(10); throw e; }
+      if (!r.ok) {
+        return r.text().then((t) => {
+          let body = null; try { body = JSON.parse(t); } catch (err) { body = t; }
+          const e = new Error('http' + r.status);
+          e.status = r.status; e.body = body;
+          e.detail = (body && (body.message || body.error || body.detail)) || '';
+          if (r.status === 429 || r.status === 503) aiCool(10);
+          throw e;
+        });
+      }
       return r.json();
     }).then((j) => {
       if (done) return;
@@ -9654,10 +9663,17 @@ function talkErrText(e) {
   const msg = String((e && e.message) || '');
   if (st === 429) return 'وصلت حد المدرّب في الساعة. جرّب تاني بعد شوية، أو كمّل بالقواعد تحت.';
   if (st === 401 || st === 402) return 'جلسة الدخول خلصت. سجّل دخول تاني وارجع كمّل.';
-  if (st === 400) return 'مشكلة في الطلب نفسه. جرّب رسالة أقصر.';
+  const body = (e && e.body) || null;
+  const srv = String((body && (body.message || body.error || body.detail)) || (e && e.detail) || '').slice(0, 90);
+  if (st === 400) {
+    if (/too_long/i.test(srv)) return 'الرسالة طويلة على المدرّب — قصّرها شوية.';
+    if (/bad_messages/i.test(srv)) return 'عدد الرسائل في المحادثة كبر — اقفل المحادثة وابدأ واحدة جديدة.';
+    return 'المدرّب رفض الطلب (' + (srv || 'bad_request') + '). جرّب رسالة أقصر.';
+  }
   if ((e && e.timeout) || /timeout/i.test(msg)) return 'المدرّب اتأخر في الرد. جرّب تاني.';
   if (/ai-not-configured/i.test(msg)) return 'المدرّب محتاج تسجيل دخول. سجّل دخولك وارجع.';
   try { if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'مفيش نت دلوقتي. التصحيح بالقواعد شغال تحت.'; } catch (err) {}
+  if (srv) return 'المحادثة الذكية مش متاحة دلوقتي (' + srv + '). جرّب تاني.';
   return 'المحادثة الذكية مش متاحة دلوقتي. جرّب تاني.';
 }
 /* رد المدرّب بييجي سطرين: EN (إنجليزي بسيط) و AR (تلميح بالعامية). لو الموديل خرج عن الشكل بناخد اللي فيه إنجليزي. */
@@ -11176,7 +11192,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.159';
+const APP_VER = '5.160';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
