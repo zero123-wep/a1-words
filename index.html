@@ -752,10 +752,10 @@ function bdi(t, plain) {
 const BOOK_GOAL = 3;
 function bookCount() { return S.mistakes ? Object.keys(S.mistakes).length : 0; }
 function bookHas(id) { return !!(S.mistakes && S.mistakes[id]); }
-function bookAdd(id) {
+function bookAdd(id, sent) {
   if (!S.mistakes) S.mistakes = {};
   const cur = S.mistakes[id];
-  S.mistakes[id] = { c: 0, t: cur ? cur.t : Date.now() };
+  S.mistakes[id] = { c: 0, t: cur ? cur.t : Date.now(), s: (sent ? String(sent).slice(0, 160) : (cur && cur.s) || '') };
   save();
 }
 function bookRight(id) {
@@ -1093,6 +1093,7 @@ function screenHome() {
 
     ${typeof homeTodayCard === 'function' ? homeTodayCard() : ''}
     ${typeof homeReadCard === 'function' ? homeReadCard() : ''}
+    ${typeof weekCard === 'function' ? weekCard() : ''}
 
     <div class="hero">
       <div class="glow"></div>
@@ -1519,11 +1520,13 @@ function screenTopic(name) {
           <div style="flex:1"><b style="font-size:15px">جلسة مراجعة</b><div class="kbd">كلمة + معنى + نطق، وانت تقول فاكر ولا لأ</div></div>
           <div style="color:var(--muted)">${ico('chev',18)}</div></div>
       </div>
-      <div class="tile" data-quiz="${name}" style="padding:18px;${unlocked ? '' : 'opacity:.55'}">
+      <div class="tile" ${unlocked ? `data-quiz="${name}"` : `data-lockquiz="${name}"`} style="padding:18px;${unlocked ? '' : 'opacity:.8'}">
         <div class="row" style="gap:12px"><div class="ico">${ico(unlocked ? 'brain' : 'lock', 18)}</div>
           <div style="flex:1"><b style="font-size:15px">اختبار الموضوع</b>
-            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}% · ${fmt(st.pool.length)} سؤال` : `${fmt(st.pool.length)} سؤال على كل كلمات الموضوع`) : `يتفتح لما تبدأ ${fmt(40)}% من كلمات الموضوع`}</div></div>
-          <div style="color:var(--muted)">${ico('chev',18)}</div></div>
+            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}% · ${fmt(st.pool.length)} سؤال` : `${fmt(st.pool.length)} سؤال على كل كلمات الموضوع`) : `مقفول لحد ما تبدأ ${fmt(40)}٪ — انت بدأت ${fmt(st.done)} من ${fmt(st.pool.length)} كلمة (${fmt(st.pct)}٪)`}</div>
+            ${unlocked ? '' : `<div style="height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:${Math.min(100, st.pct)}%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>`}
+          </div>
+          <div style="color:var(--muted)">${ico(unlocked ? 'chev' : 'lock', 18)}</div></div>
       </div>
     </div>
     <div class="card" style="padding:14px;margin-top:12px">
@@ -1783,13 +1786,16 @@ function screenBook() {
       ${items.map((w) => {
         const e = S.mistakes[w.id] || {};
         const c = Math.min(e.c || 0, BOOK_GOAL);
-        return `<div class="wrow">
+        return `<div class="wrow" style="flex-direction:column;align-items:stretch;gap:6px"><div class="row" style="justify-content:space-between;gap:10px">
           <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${w.pr ? `<div class="pr">${w.pr}</div>` : ''}</div>
           <div class="row" style="gap:8px;align-items:center">
+            <button class="btn ghost" style="padding:7px 10px;font-size:11px" data-bookex="${w.id}">اشرحلي</button>
             <span class="kbd" style="font-family:Manrope;font-size:10.5px">${fmt(c)}/${fmt(BOOK_GOAL)}</span>
             <span class="dots">${[0, 1, 2].map((i) => `<i class="${i < c ? 'on' : ''}"></i>`).join('')}</span>
             <button class="spk" data-book-del="${w.id}" aria-label="شيل من الدفتر">${ico('trash',16)}</button>
           </div>
+        </div>
+        ${typeof bookExplainHtml === 'function' ? bookExplainHtml(w) : ''}
         </div>`;
       }).join('')}
     </div>
@@ -8981,6 +8987,104 @@ function aiExplainAsk(key, lessonLine, written, q) {
     })
     .catch(() => { AEX[key] = { a: written || 'المدرّب مش متاح دلوقتي — الشرح المكتوب فوق.', busy: false, fallback: true, q: t }; render(); });
 }
+/* ================= شرح خطأ من دفتر الأخطاء + ملخص الأسبوع ================= */
+/* القاعدة من محرّك القواعد، الصياغة من الموديل، والشرح المكتوب بديل دايمًا. */
+let BEX = {};
+function bookSentence(id) {
+  const e = (S.mistakes && S.mistakes[id]) || {};
+  return e.s || '';
+}
+function bookWritten(w) {
+  const parts = [];
+  parts.push('«' + w.en + '» معناها «' + w.ar + '»');
+  if (w.pr) parts.push('النطق: ' + w.pr);
+  const sent = bookSentence(w.id);
+  if (sent) parts.push('اللي جابه هنا: ' + sent);
+  return parts.join(' · ');
+}
+function bookExplain(id) {
+  const w = BYID[id];
+  if (!w) return;
+  const sent = bookSentence(id);
+  BEX[id] = { busy: true, a: null };
+  render();
+  let cached = null;
+  try { cached = localStorage.getItem('a1bx:' + id); } catch (e) {}
+  if (cached) { BEX[id] = { a: cached, busy: false }; render(); return; }
+  const written = bookWritten(w);
+  if (!aiOnline()) { BEX[id] = { a: written, busy: false, fallback: true }; render(); return; }
+  /* القاعدة من المحرك: لو فيه جملة اتغلط فيها، نشوف القاعدة اللي اشتغلت عليها */
+  const rule = sent ? aiRulesFix(sent) : null;
+  const ruleLine = rule && rule.items && rule.items.length ? rule.why : '';
+  const msg = 'Word: ' + w.en + ' (' + w.ar + ')' + (w.pr ? ' pronunciation ' + w.pr : '') +
+    (sent ? '\nHe got this wrong: ' + sent : '') + (ruleLine ? '\nRule (fixed): ' + ruleLine : '') +
+    '\nWrite ONE short Egyptian Arabic line helping him remember this word' + (ruleLine ? ', keeping that rule as given' : '') + '. Max 30 words.';
+  aiQueue(() => aiCall([{ role: 'system', content: AI_SYS + ' You only explain one word; never add a grammar rule that was not given.' }, { role: 'user', content: msg }], { timeout: 12000 }), 1)
+    .then((raw) => {
+      const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 260);
+      if (aiArOk(clean, 6) && (!ruleLine || aiRephraseOk(clean, (rule.items || [])[0] || 'x'))) {
+        try { localStorage.setItem('a1bx:' + id, clean); } catch (e) {}
+        BEX[id] = { a: clean, busy: false };
+      } else { BEX[id] = { a: written, busy: false, fallback: true }; }
+      render();
+    })
+    .catch(() => { BEX[id] = { a: written, busy: false, fallback: true }; render(); });
+}
+function bookExplainHtml(w) {
+  const st = BEX[w.id];
+  if (!st) return '';
+  if (st.busy) return `<div class="kbd" style="margin-top:6px">بفكر…</div>`;
+  return `<div class="fb" style="margin-top:6px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)"><span class="fbline" style="line-height:1.85">${bdi(st.a)}</span></div>`;
+}
+
+/* ---- ملخص الأسبوع: من أرقامه هو، من غير أي مدح مش مدعوم ---- */
+function weekStats() {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = d.toISOString().slice(0, 10);
+    days.push({ k: k, n: (S.days && S.days[k]) || 0 });
+  }
+  const total = days.reduce((a, b) => a + b.n, 0);
+  const active = days.filter((d) => d.n > 0).length;
+  const best = days.slice().sort((a, b) => b.n - a.n)[0];
+  let weak = null, strong = null;
+  try {
+    Object.keys(SKMETA).forEach((k) => {
+      const st = (S.sk && S.sk[k]) || {};
+      if (!st.n || st.n < 3) return;
+      const acc = Math.round(((st.ok || 0) / st.n) * 100);
+      if (!weak || acc < weak.acc) weak = { k: k, acc: acc, n: st.n };
+      if (!strong || acc > strong.acc) strong = { k: k, acc: acc, n: st.n };
+    });
+  } catch (e) {}
+  return { days: days, total: total, active: active, best: best, weak: weak, strong: strong, mis: bookCount(), due: (typeof homeDueN === 'function' ? homeDueN() : 0) };
+}
+function weekSummary() {
+  const s = weekStats();
+  const lines = [];
+  if (!s.total && !Object.keys(S.words || {}).length) return { empty: true, lines: ['لسه مفيش أرقام الأسبوع ده. أول جلسة صغيرة وهتبدأ أرقامك تظهر هنا.'] };
+  lines.push('الأسبوع ده: ' + fmt(s.total) + ' كلمة في ' + fmt(s.active) + ' يوم من ٧' + (s.best && s.best.n ? ' · أكتر يوم ' + fmt(s.best.n) : '') + '.');
+  if (s.strong && s.strong.acc >= 60) lines.push('أحسن حاجة عندك ' + SKMETA[s.strong.k].name + ' (' + fmt(s.strong.acc) + '٪ صح في ' + fmt(s.strong.n) + ' سؤال).');
+  if (s.weak && s.weak.acc < 70) lines.push('اللي محتاج شغل: ' + SKMETA[s.weak.k].name + ' (' + fmt(s.weak.acc) + '٪ في ' + fmt(s.weak.n) + ' سؤال).');
+  else if (!s.weak) lines.push('لسه مفيش مهارة اتمرنت عليها ٣ مرات على الأقل، فمش هحكم على حاجة.');
+  if (s.mis) lines.push('في دفتر الأخطاء ' + fmt(s.mis) + ' كلمة.');
+  /* خطوة واحدة للأسبوع الجاي، من الأرقام */
+  let action;
+  if (s.weak && s.weak.acc < 70) action = 'الأسبوع الجاي: درس ' + SKMETA[s.weak.k].name + ' كل يوم لمدة ٣ أيام.';
+  else if (s.mis >= 3) action = 'الأسبوع الجاي: نضّف دفتر الأخطاء — ' + fmt(s.mis) + ' كلمة محتاجة مراجعة.';
+  else if (s.active < 3) action = 'الأسبوع الجاي: ٣ أيام بس، أي حاجة — الاستمرار أهم من الكمية.';
+  else action = 'الأسبوع الجاي: زوّد كلمة واحدة على هدفك اليومي (' + fmt(S.goal) + ' ← ' + fmt(Math.min(60, S.goal + 5)) + ').';
+  return { empty: false, lines: lines, action: action };
+}
+function weekCard() {
+  const w = weekSummary();
+  return `<div class="card" style="padding:14px;margin-top:12px">
+    <div class="between"><b style="font-size:13px">ملخص الأسبوع</b><span class="kbd">من أرقامك</span></div>
+    <p class="sub" style="margin-top:6px;line-height:1.9">${w.lines.map((l) => bdi(l)).join('<br>')}</p>
+    ${w.action ? `<p class="kbd" style="margin-top:8px;line-height:1.8">${bdi(w.action)}</p>` : ''}
+  </div>`;
+}
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -9123,6 +9227,7 @@ function bind() {
     render();
   }));
   app.querySelectorAll('[data-talkstart]').forEach((b) => b.addEventListener('click', () => { const t = talkTopics().filter((x) => x.id === b.dataset.talkstart)[0]; if (t) talkStart(t); }));
+  app.querySelectorAll('[data-bookex]').forEach((x) => x.addEventListener('click', () => bookExplain(x.dataset.bookex)));
   const axBtn = app.querySelector('[data-aexsend]');
   if (axBtn) axBtn.addEventListener('click', () => {
     const el = document.getElementById('aexIn');
@@ -9206,6 +9311,10 @@ function bind() {
     const items = WORDS.filter((w) => w.t === name).map((w) => ({ ...w, say: w.en }));
     startSession({ mode: 'word', title: name, items });
   }));
+  app.querySelectorAll('[data-lockquiz]').forEach((t) => t.addEventListener('click', () => {
+    const st = topicStats(t.dataset.lockquiz);
+    toast('محتاج تبدأ ' + fmt(40) + '٪ من الكلمات الأول — عندك ' + fmt(st.pct) + '٪ (' + fmt(st.done) + ' من ' + fmt(st.pool.length) + '). جرّب جلسة المراجعة فوق.');
+  }));
   app.querySelectorAll('[data-quiz]').forEach((t) => t.addEventListener('click', () => startQuiz(t.dataset.quiz)));
   app.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
     if (!quiz || quiz.picked !== null) return;
@@ -9216,7 +9325,7 @@ function bind() {
     if (ok) {
       quiz.correct++; addXp(6); sfx('ok'); haptic(10);
       if (bookHas(q.w.id) && bookRight(q.w.id)) toast('خرجت من دفتر الأخطاء: ' + q.w.en);
-    } else { quiz.wrong.push(q.w); bookAdd(q.w.id); sfx('no'); haptic([18, 40, 18]); }
+    } else { quiz.wrong.push(q.w); bookAdd(q.w.id, q.kind === 'ar2en' ? ('اكتب بالإنجليزي: ' + q.w.ar) : ('إيه معنى: ' + q.w.en)); sfx('no'); haptic([18, 40, 18]); }
     render();
     setTimeout(() => {
       quiz.i++; quiz.picked = null;
@@ -9378,7 +9487,7 @@ function bind() {
       RUN.picked = i;
       skHit(it.sec, ok);
       if (it.w) grade(it.w.id, ok ? 2 : 0);
-      if (ok) { RUN.ok++; sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id); }
+      if (ok) { RUN.ok++; sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id, it.q || it.before ? ((it.before || '') + ' ___ ' + (it.after || '')).trim() || it.q : (it.q || '')); }
       const run = b.closest('.run');
       run.querySelectorAll('[data-ans]').forEach((o, k) => { o.disabled = true; if (k === it.a) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
       run.insertAdjacentHTML('beforeend', feedbackHtml(it));
@@ -9435,7 +9544,7 @@ render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---------- كشف النسخة الجديدة ---------- */
-const APP_VER = '5.90';
+const APP_VER = '5.91';
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
 function showUpdateBar(v) {
