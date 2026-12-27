@@ -8583,6 +8583,22 @@ document.addEventListener('click', (e) => {
   e.preventDefault(); e.stopPropagation();
   tapShow(t.getAttribute('data-tapw'));
 }, true);
+/* أزرار مودال النتيجة: معالج مفوّض على المستند — المودال بيتنقل لـ body وبيتعاد بناؤه،
+   واللمس على أندرويد كان بيضيع لما المستمع يتفك. ده بيشتغل مهما حصل. */
+document.addEventListener('click', (e) => {
+  const t = (e.target && e.target.closest) ? e.target.closest('[data-tsaymodalok],[data-tsaymodalretry]') : null;
+  if (!t) return;
+  e.preventDefault();
+  if (t.hasAttribute('data-tsaymodalretry')) {
+    if (typeof TSAY !== 'undefined' && TSAY) TSAY.modal = false;
+    try { document.querySelectorAll('body > [data-tsaymodal]').forEach((x) => x.remove()); } catch (e2) {}
+    if (typeof tsayRetry === 'function') tsayRetry();
+    return;
+  }
+  if (typeof TSAY !== 'undefined' && TSAY) TSAY.modal = false;
+  try { document.querySelectorAll('body > [data-tsaymodal]').forEach((x) => x.remove()); } catch (e2) {}
+  if (typeof render === 'function') render();
+}, true);
 /* ================= صفحة التقدم الشاملة: 7 مهارات من سجل الاستخدام الفعلي ================= */
 function prWordStats() {
   const ws = Object.values(S.words || {});
@@ -10223,11 +10239,11 @@ function tsaySpkPanel(spk) {
 /* مودال النتيجة — بالأرقام والألوان اللي في مواصفات التصميم */
 function tsayModalHtml(S0) {
   const res = S0.res;
-  const ov = 'position:fixed;inset:0;z-index:80;background:rgba(23,16,51,.44);display:flex;align-items:center;justify-content:center;padding:0 24px 64px';
+  const ov = 'position:fixed;inset:0;z-index:80;background:rgba(23,16,51,.44);display:flex;align-items:center;justify-content:center;padding:0 24px 64px;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent';
   const sheet = 'width:100%;max-width:330px;background:var(--surface);border-radius:24px;padding:20px;box-shadow:0 24px 60px -20px rgba(23,16,51,.45)';
   const badge = (kind, icon) => `<div style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:${kind === 'ok' ? 'var(--tint-mint)' : kind === 'mid' ? 'var(--tint-amber)' : 'var(--tint-violet)'};color:${kind === 'ok' ? 'var(--on-mint)' : kind === 'mid' ? 'var(--on-amber)' : 'var(--violet)'}">${ico(icon, 30)}</div>`;
   const lbl = (t) => `<div style="font-size:11.5px;font-weight:800;color:var(--muted);margin:16px 0 6px;display:flex;align-items:center;gap:6px"><i style="width:5px;height:5px;border-radius:50%;background:var(--muted);display:inline-block"></i>${t}</div>`;
-  const acts = (primary, ghost) => `<div style="display:flex;gap:9px;margin-top:16px">${ghost ? `<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" data-tsaymodalok="1">تمام</button>` : ''}<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodal${primary === 'retry' ? 'retry' : 'ok'}="1">${primary === 'retry' ? 'جرّب تاني' : 'تمام'}</button></div>`;
+  const acts = (primary, ghost) => `<div style="display:flex;gap:9px;margin-top:16px">${ghost ? `<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" data-tsaymodalok="1" style="touch-action:manipulation">تمام</button>` : ''}<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodal${primary === 'retry' ? 'retry' : 'ok'}="1" style="touch-action:manipulation">${primary === 'retry' ? 'جرّب تاني' : 'تمام'}</button></div>`;
   if (!res) {
     return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
       ${badge('none', 'micoff')}
@@ -10237,7 +10253,7 @@ function tsayModalHtml(S0) {
         <span style="color:var(--on-amber);flex:none;margin-top:2px">${ico('bulb', 14)}</span>
         <p style="margin:0;font-size:11.5px;line-height:1.8;font-weight:600;color:var(--on-amber)">متكلمش بسرعة. جملة واحدة كفاية، وبلاش دوشة في الخلفية.</p>
       </div>
-      <div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1">جرّب تاني</button></div>
+      <div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1" style="touch-action:manipulation">جرّب تاني</button></div>
     </div></div>`;
   }
   const ok = res.ok;
@@ -11452,7 +11468,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.181';
+const APP_VER = '5.182';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -11679,7 +11695,15 @@ function bind() {
   app.querySelectorAll('[data-tsaymodalok]').forEach((b) => b.addEventListener('click', () => { if (TSAY) { TSAY.modal = false; render(); } }));
   app.querySelectorAll('[data-tsaymodalretry]').forEach((b) => b.addEventListener('click', () => { if (TSAY) { TSAY.modal = false; } tsayRetry(); }));
   const tsm = app.querySelector('[data-tsaymodal]');
-  if (tsm) { try { if (tsm.parentElement !== document.body) document.body.appendChild(tsm); } catch (e) {} }
+  if (tsm) {
+    try {
+      /* مودال قديم سايبه في body كان بيقعد فوق الشاشة ويبلع اللمس — بنشيله */
+      document.querySelectorAll('body > [data-tsaymodal]').forEach((x) => { if (x !== tsm) x.remove(); });
+      if (tsm.parentElement !== document.body) document.body.appendChild(tsm);
+    } catch (e) {}
+  } else {
+    try { document.querySelectorAll('body > [data-tsaymodal]').forEach((x) => x.remove()); } catch (e) {}
+  }
   const tsayS = app.querySelector('[data-tsaysend]'); if (tsayS) tsayS.addEventListener('click', () => { const el = document.getElementById('tsayIn'); if (el && el.value) tsayGrade(el.value); });
   const tsayIn = app.querySelector('#tsayIn'); if (tsayIn) tsayIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (tsayIn.value) tsayGrade(tsayIn.value); } });
   app.querySelectorAll('[data-callstart]').forEach((b) => b.addEventListener('click', () => callStart(b.dataset.callstart || '')));
