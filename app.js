@@ -1619,7 +1619,7 @@ function screenBook() {
       <div class="card" style="margin-top:6px;padding:28px 18px;text-align:center">
         <div style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:var(--success-soft);color:var(--success)">${ico('check', 28)}</div>
         <p style="font-weight:700;margin-top:12px;font-size:16px">الدفتر فاضي</p>
-        <p class="sub" style="margin-top:6px">كل مرة تقول «مش فاكرها» في الجلسة، أو تغلط في الاختبار، الكلمة تيجي هنا أوتوماتيك.</p>
+        <p class="sub" style="margin-top:6px">كل مرة تقول «مش فاكرها» في الجلسة، أو تغلط في أي درس أو اختبار، الكلمة تيجي هنا أوتوماتيك. والدفتر بيتزامن مع حسابك.</p>
         <button class="btn" data-go="words" style="margin-top:14px;width:100%">روح للكلمات وابدأ ${ico('arrow', 18)}</button>
       </div>
     </div></div>`;
@@ -12177,7 +12177,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.264';
+const APP_VER = '5.265';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

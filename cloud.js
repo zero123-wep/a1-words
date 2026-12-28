@@ -9,7 +9,7 @@ const CLOUD = {
   masteryCols: true,           // ميجريشن 20261227000400 اشتغل — الأعمدة التفصيلية بتتزامن
   region: 'eu-west-2',
   /* مزامنة دفتر الأخطاء والإحصاءات — بتتفعّل بعد تنفيذ ميجريشن user_book/user_stats */
-  bookSync: false
+  bookSync: true
 };
 
 /* تشخيص المزامنة — يتقرأ من الكونسول: window.__syncDebug */
@@ -447,6 +447,21 @@ var CloudSync = {
       if (typeof S === 'undefined') return 0;
       const row = r.body[0];
       let changed = 0;
+      /* reset_at أحدث من آخر مسح عرفناه → ده مسح جديد: ناخد قيم السيرفر زي ما هي (صفر)، مش الأكبر */
+      const rAt = Date.parse(row.reset_at || 0) || 0;
+      const localR = Number(S.resetAt || 0);
+      /* المسح بيسري بس لو مفيش نشاط جديد بعده (updated_at <= reset_at) */
+      const updAt = Date.parse(row.updated_at || 0) || 0;
+      if (rAt && rAt > localR && (!updAt || updAt <= rAt + 1500)) {
+        S.resetAt = rAt;
+        S.xp = Math.max(0, Number(row.xp || 0));
+        S.streak = Math.max(0, Number(row.streak || 0));
+        S.lastDay = row.last_day || null;
+        S.days = (row.days && typeof row.days === 'object') ? row.days : {};
+        if (S.mistakes) for (const id in S.mistakes) delete S.mistakes[id];
+        if (typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
+        return 1;
+      }
       const rx = Math.max(0, Number(row.xp || 0)), rs = Math.max(0, Number(row.streak || 0));
       if (rx > Number(S.xp || 0)) { S.xp = rx; changed++; }
       if (rs > Number(S.streak || 0)) { S.streak = rs; changed++; }
