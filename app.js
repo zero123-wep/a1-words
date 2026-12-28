@@ -700,6 +700,9 @@ function pickEnVoice() {
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   try { speechSynthesis.onvoiceschanged = () => { ENVOICE = pickEnVoice(); }; ENVOICE = pickEnVoice(); } catch (e) {}
 }
+/* نص النطق: `say` لو موجود — ٢٣ كلمة `en` بتاعها فيه الرقم ملزوق بالكلمة («0 zero»)
+   فالمحرك كان بيقراها «zero zero». العرض بيفضل `en`، والصوت بياخد `say`. */
+function sayOf(w) { return (w && (w.say || w.en)) || ''; }
 function speak(text, rate) {
   if (!S.sound || !('speechSynthesis' in window)) return;
   try {
@@ -1122,7 +1125,7 @@ function startSession(deck) {
   if (!d.items.length) { toast('مفيش كلمات جديدة، خلصت كل الكلمات'); return; }
   sess = { mode: d.mode, title: d.title || '', q: d.items, i: 0, combo: 0, xp: 0, right: 0, wrong: 0, verify: null, start: Date.now() };
   go('session');
-  setTimeout(() => speak(sess.q[0].say || sess.q[0].en), 320);
+  setTimeout(() => speak(sayOf(sess.q[0])), 320);
 }
 
 /* ===== مكان واحد لتوليد المشتتات =====
@@ -1185,7 +1188,7 @@ function advanceSession(w, g, e) {
   sess.verify = null;
   sess.i++;
   render();
-  if (sess.i < sess.q.length) setTimeout(() => speak(sess.q[sess.i].en), 260);
+  if (sess.i < sess.q.length) setTimeout(() => speak(sayOf(sess.q[sess.i])), 260);
 }
 function screenSession() {
   if (!sess) {
@@ -1356,7 +1359,7 @@ function rowHtml(w) {
   return `<div class="wrow" data-en="${w.en}" data-ar="${w.ar}">
     <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${(PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}</div>
     <div class="row" style="gap:8px"><span class="dot ${cls}"></span>
-      <button class="spk" data-say="${w.en}">${ico('vol',18)}</button></div>
+      <button class="spk" data-say="${sayOf(w)}">${ico('vol',18)}</button></div>
   </div>`;
 }
 /* ---------- achievements ---------- */
@@ -1423,7 +1426,7 @@ function screenTopic(name) {
   const best = (S.quizBest || {})[name];
   return `<div class="screen">
     <div class="between" style="margin-bottom:12px">
-      <div><p class="h1">${st.pool[0]?.ta || name}</p>
+      <div><p class="h1">${st.pool[0]?.ta || ((WORDS.find((w) => w.t === name) || {}).ta) || 'الموضوع'}</p>
         <p class="sub">${cnt(st.pool.length, 'word')} <i class="csep">|</i> ${fmt(st.done)} بدأتها <i class="csep">|</i> ${fmt(st.master)} متقنة</p></div>
       <button class="btn ghost" data-go="words" aria-label="رجوع" style="width:42px;height:42px;padding:0;border-radius:14px">${ico('chev',18,'transform:scaleX(-1)')}</button>
     </div>
@@ -1721,7 +1724,7 @@ function screenBook() {
     </div>
 
     <div class="card" style="margin-top:10px;padding:12px 14px">
-      <div class="lbl" style="margin-bottom:8px">الكلمة تخرج بعد <span class="en">${mdn(BOOK_GOAL)}</span> إجابات صح ورا بعض</div>
+      <div class="lbl" style="margin-bottom:8px">الكلمة تخرج بعد <span class="en">${fmt(BOOK_GOAL)}</span> إجابات صح ورا بعض</div>
       <div class="row" style="gap:8px">
         <div class="btn sm" style="flex:1;background:var(--danger-soft);color:var(--danger);height:40px;font-size:12.5px">مش فاكر</div>
         <div class="btn sm" style="flex:1;background:var(--accent-soft);color:var(--accent-ink);height:40px;font-size:12.5px">صعب</div>
@@ -2629,7 +2632,7 @@ function wordBody(it) {
     <div class="enw" dir="ltr">${w.en}</div>
     <div class="arw">${w.ar}</div>
     ${(PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}
-    <button class="spk big" aria-label="اسمع" data-say="${w.en}">${ico('vol', 22)}</button>
+    <button class="spk big" aria-label="اسمع" data-say="${sayOf(w)}">${ico('vol', 22)}</button>
     ${(RUN && RUN.verify && RUN.verify.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="lbl" style="margin-bottom:10px">قبل ما نعدّها «فاكرها»: اختار المعنى الصح</div>
       <div style="display:flex;flex-direction:column;gap:8px">
@@ -4098,7 +4101,7 @@ function explainBody(k, info) {
           <div style="font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:2px">${w.ar}</div>
           ${(PRON_VISIBLE && w.pr) ? `<div style="font-size:11px;color:var(--muted);margin-top:3px">${w.pr}</div>` : ''}
         </div>
-        <button class="spk" data-say="${w.en}" style="width:34px;height:34px">${ico('vol', 16)}</button>
+        <button class="spk" data-say="${sayOf(w)}" style="width:34px;height:34px">${ico('vol', 16)}</button>
       </div>`).join('')}
     </div>`;
   }
@@ -12320,7 +12323,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.274';
+const APP_VER = '5.275';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12713,7 +12716,7 @@ function bind() {
     const say = quiz.qs[quiz.i].w.en;
     setTimeout(() => speak(say), 260);
   }
-  const hb = $('#hearBtn'); if (hb) hb.addEventListener('click', () => speak(quiz.qs[quiz.i].w.en));
+  const hb = $('#hearBtn'); if (hb) hb.addEventListener('click', () => speak(sayOf(quiz.qs[quiz.i].w)));
   app.querySelectorAll('[data-deck]').forEach((b) => b.addEventListener('click', () => {
     const kind = b.dataset.deck;
     const items = kind === 'irregular'
@@ -12758,7 +12761,7 @@ function bind() {
     xpfly(e, gain + bonus);
     sess.i++;
     render();
-    if (sess.i < sess.q.length) setTimeout(() => speak(sess.q[sess.i].en), 260);
+    if (sess.i < sess.q.length) setTimeout(() => speak(sayOf(sess.q[sess.i])), 260);
   }));
   app.querySelectorAll('[data-vopt]').forEach((b) => b.addEventListener('click', (e) => {
     if (!sess || !sess.verify || sess.verify.picked !== null) return;
