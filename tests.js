@@ -2515,7 +2515,7 @@ check('b60: عارض الجملة — دوسة في أي حتة + خط تلقا�
 check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* b110: groq رجع للترتيب — السيرفر بيرد 200 عليه ومكانش مستخدم */
-  assert(/AI_PROVIDERS = \['gemini', 'groq', 'freeai', 'apisfreellm'\]/.test(src), 'groq مش في الترتيب بعد gemini');
+  assert(src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm']") >= 0, 'groq مش في الترتيب بعد gemini');
   assert(/e\.status === 429 \|\| e\.status === 503/.test(src) && /a === 0 \? 700 : 1800/.test(src), 'مفيش backoff');
   const a = src.indexOf('function talkLocalReply(');
   const b = src.indexOf('function talkVerdict(');
@@ -3860,6 +3860,28 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
     assert(conv.lines.filter((l) => l.bank).length >= 5, 'u' + n + ' ربط المحادثة ناقص');
   });
   return DONE.length + ' وحدة متعمولة (' + DONE.join('/') + ') · ' + adjUnits.length + ' وحدة صفات بتنزل لـ٢ · قالب فريد · صفتين كتير';
+});
+
+check('b113: ٦ مزوّدين بالترتيب + max_tokens ≥ ٤٠ + الرد الفاضي بيتخطى', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("const AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm'];") >= 0, 'قايمة المزوّدين مش ٦ بالترتيب المطلوب');
+  const list = src.slice(src.indexOf('const AI_PROVIDERS ='), src.indexOf(']', src.indexOf('const AI_PROVIDERS =')) + 1);
+  const names = (list.match(/'[a-z]+'/g) || []).map((x) => x.replace(/'/g, ''));
+  assert(names.length === 6, 'عدد المزوّدين ' + names.length);
+  assert(names.join(',') === 'gemini,groq,cloudflare,requesty,freeai,apisfreellm', 'الترتيب: ' + names.join(','));
+  assert(src.indexOf('const AI_MIN_TOKENS = 40;') >= 0, 'مفيش حد أدنى للتوكنز');
+  assert(src.indexOf('max_tokens: Math.max(AI_MIN_TOKENS, (opt && opt.maxTokens) || 260)') >= 0, 'الحد الأدنى مش مطبق على النداء');
+  /* أي maxTokens صريح في الكود لازم يبقى ≥ ٤٠ */
+  const small = [];
+  (src.match(/maxTokens:\s*\d+/g) || []).forEach((m) => { const n = Number(m.replace(/[^0-9]/g, '')); if (n < 40) small.push(m); });
+  assert(small.length === 0, 'نداء بتوكنز أقل من ٤٠: ' + small.join(','));
+  /* الرد الفاضي = فشل للمزوّد والسلسلة تكمّل (b80) */
+  assert(src.indexOf("empty: !String(c || '').trim()") >= 0, 'الرد الفاضي مش معتبر فشل');
+  assert(src.indexOf("kind: 'bad-schema'") >= 0, 'مفيش مسار تخطي للمزوّد');
+  ['provider-cloudflare', 'provider-requesty'].forEach((d) => {
+    assert(fs.existsSync(path.join(ROOT, 'supabase', 'functions', d, 'index.ts')), 'دالة ' + d + ' مش في المستودع');
+  });
+  return names.join(' → ') + ' · حد ٤٠ توكن · الفاضي بيتخطى';
 });
 
 check('b112: stt — gemini → groq whisper، نفس مدخل العميل، وprovider في الرد', () => {

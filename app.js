@@ -13144,7 +13144,10 @@ const AI_EP = [];
    الترتيب هو ترتيب المحاولة: المنسّق الأول (عنده سلسلته وحدّه)، وبعده كل مزوّد لوحده. */
 /* b58: groq مش متظبط على السيرفر (مفيش GROQ_API_KEY) — كل نداء عليه فشل مضمون وبيضيّع وقت */
 /* b110: groq شغال من السيرفر ومكانش في القايمة — بييجي بعد gemini وقبل freeai */
-const AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apisfreellm'];
+/* b113: cloudflare و requesty اشتغلوا بنداء ٢٠٠ من السيرفر — دخلوا السلسلة قبل freeai/apisfreellm */
+const AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm'];
+/* b113: موديلات الـreasoning بترجع content فاضي لو max_tokens صغير — ٤٠ حد أدنى في أي نداء */
+const AI_MIN_TOKENS = 40;
 function aiEps() {
   const out = [];
   try {
@@ -13476,7 +13479,7 @@ function aiPostWith(ep, msgs, ms, opt, url, headers, token) {
     fetch(url, {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ messages: msgs, temperature: (opt && opt.temperature != null) ? opt.temperature : 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined, tag: (opt && opt.tag) || undefined }),
+      body: JSON.stringify({ messages: msgs, temperature: (opt && opt.temperature != null) ? opt.temperature : 0.3, max_tokens: Math.max(AI_MIN_TOKENS, (opt && opt.maxTokens) || 260), expect: (opt && opt.expect) || undefined, tag: (opt && opt.tag) || undefined }),
       signal: ctl.signal
     }).then((r) => {
       if (!r.ok) {
@@ -17145,7 +17148,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.420';
+const APP_VER = '5.421';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
