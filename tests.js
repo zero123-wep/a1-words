@@ -2703,7 +2703,11 @@ check('b60: عارض الجملة — دوسة في أي حتة + خط تلقا�
 check('b59: محادثة حرة — مفيش موضوع قافل ومفيش تحية', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const open = src.slice(src.indexOf('const TALK_FREE_OPEN'), src.indexOf('const TALK_TOPIC_OPEN'));
-  assert(!/[\u0600-\u06FF]/.test(open.replace(/\/\*[\s\S]*?\*\//g, '')), 'افتتاحيات الحر فيها عربي');
+  /* b68: الافتتاحية نفسها إنجليزي بس؛ موضوعها الداخلي بقى عربي (تسمية للتنويع، مش بتتعرض) */
+  const ens = (open.match(/en: '[^']*'/g) || []).map((x) => x.slice(5, -1));
+  assert(ens.length >= 12, 'عدد الافتتاحيات الحرة قليل: ' + ens.length);
+  assert(ens.every((x) => !/[\u0600-\u06FF]/.test(x)), 'افتتاحيات الحر فيها عربي');
+  assert((open.match(/t: '/g) || []).length >= 7, 'مفيش مواضيع متنوعة للافتتاحية');
   assert(open.indexOf('Hi!') < 0 && open.indexOf('Hello') < 0, 'لسه بتفتح بتحية');
   assert(/free: true/.test(src), 'المحادثة الحرة مش معلمة');
   const sys = src.slice(src.indexOf('function talkSys('), src.indexOf('const AI_V3'));
@@ -2818,6 +2822,36 @@ check('b66: فيديوهات الوحدات ٤٥ (عربي) + التسميات +
   assert(olds.every((v) => src.indexOf(v) < 0), 'فيه فيديو قديم لسه في الشجرة');
   assert(news.every((v) => src.indexOf(v) > -1), 'فيه فيديو جديد مش متطبّق');
   return '٤٥ فيديو عربي + ٦ تسميات + ٢٦ استبدال';
+});
+
+check('b68: توكنز الشكل الواحدة + تابات ٤٤ + شارة محدّث + دفتر الأخطاء', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const head = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  /* ١) توكنز */
+  assert(/--r-card:22px/.test(head) && /--r-row:16px/.test(head) && /--r-pill:999px/.test(head) && /--pad-card:16px 18px/.test(head), 'التوكنز ناقصة');
+  assert(/--r:var\(--r-card\)/.test(head), 'كارت .card مش على توكن واحد');
+  /* ٢) مفيش زوايا خارج التوكن */
+  const bad = (head + src).match(/border-radius:(12|14|16|18|20|22|24|28|999)px/g) || [];
+  assert(bad.length === 0, 'لسه زوايا خارج التوكن: ' + bad.slice(0, 4).join(','));
+  /* ٣) زر أساسي كامل ٥٥ */
+  assert(/\.btn\.primary\.full,\.btn\.full\{height:55px;min-height:55px/.test(head), 'ارتفاع الزر مش ٥٥');
+  /* ٤) التابات: Cairo + ٥٦ ارتفاع + ٤٤ عرض */
+  assert(/\.nav button\{font-family:'Cairo'/.test(head), 'تابات الناف بار مش Cairo');
+  assert(/height:56px;min-height:56px;min-width:44px/.test(head), 'مقاس التابات مش موحّد');
+  /* ٥) شارة «محدّث» ١١.٥ وحبر أغمق */
+  assert(/font-size:11.5px;font-weight:700;padding:0 8px;background:var\(--tint-mint\);color:var\(--mint-ink\)/.test(src), 'شارة محدّث لسه صغيرة');
+  /* ٦) تسمية PVID.v + التسميات على PVID بس */
+  const pv = src.slice(src.indexOf('const PVID = '), src.indexOf('const PVID = ') + 4000);
+  assert(/"v":\{[^}]*"lbl":"تحت الفيديو/.test(pv), 'PVID.v من غير تسمية');
+  assert((pv.match(/"lbl":/g) || []).length === 7, 'عدد تسميات PVID مش ٧');
+  /* ٧) محادثة حرة: مدخل مستقل + افتتاحيات متنوعة + استبعاد آخر ٣ */
+  assert(/data-free="1"/.test(src) && /محادثة حرة/.test(src), 'مفيش مدخل محادثة حرة في تاب المحادثة');
+  assert(/\.slice\(-3\)/.test(src) && /TALK_FREE_OPEN\.map\(\(x, i\) => i\)\.filter/.test(src), 'مفيش استبعاد آخر ٣ مواضيع');
+  /* ٨) دفتر الأخطاء: التعريفات قبل الاستخدام (كانت بتقع TDZ) */
+  const bk = src.slice(src.indexOf('function screenBook'), src.indexOf('function screenBook') + 20000);
+  assert(bk.indexOf('const pick = (a1, b1)') < bk.indexOf('const askedT2 = pick('), 'pick معرّفة بعد استخدامها');
+  assert(bk.indexOf('const qT = pick(') < bk.indexOf('const askedT2 = pick('), 'qT معرّفة بعد استخدامها');
+  return 'توكنز + تابات + شارة + محادثة حرة + دفتر سليم';
 });
 
 check('b67: الاختيار محلي حتمي + فيديو الوحدة في درس الاستماع', () => {
