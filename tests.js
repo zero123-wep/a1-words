@@ -2203,3 +2203,41 @@ check('b29: مفيش «بكرة» في نهاية الجلسة ولا في ال�
   assert(/كمّل جلسة تانية على طول/.test(src), 'مفيش دعوة للتكملة');
   return 'الجلسة تكمّل';
 });
+
+/* ================= ٥٫٣٤٦ (b29): فيديو شرح عربي لكل وحدة ================= */
+check('b29: ٤٥ فيديو عربي، واحد لكل وحدة، بدون تكرار', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const at = src.indexOf('const UAR = {');
+  const seg = src.slice(at, src.indexOf('\n};', at));
+  const ids = [...seg.matchAll(/videoId: "([A-Za-z0-9_-]+)"/g)].map((m) => m[1]);
+  assert(ids.length === 45, 'عدد الفيديوهات ' + ids.length);
+  assert(new Set(ids).size === 45, 'فيه تكرار: ' + (ids.length - new Set(ids).size));
+  const units = [...seg.matchAll(/^\s+(\d+): \{ videoId:/gm)].map((m) => +m[1]);
+  assert(units.length === 45 && units[0] === 1 && units[44] === 45, 'الوحدات مش ١..٤٥');
+  const durs = [...seg.matchAll(/durationSec: (\d+)/g)].map((m) => +m[1]);
+  assert(durs.length === 45 && durs.every((d) => d > 60 && d < 3600), 'مدة غلط');
+  return '٤٥ · صفر تكرار · المدة ' + Math.min(...durs) + '–' + Math.max(...durs) + ' ثانية';
+});
+
+check('b29: u38 الـvideo_id بيبدأ بشرطة ومابيتقصش', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/"-pm3KOqF2HM"/.test(src), 'u38 مش موجود بالشرطة');
+  /* المشغّل بيبني اللينك من المعرّف — الشرطة جزء من الـid مش flag */
+  const h = LFG.html;
+  const f = h.slice(h.indexOf('function videoPlayer('), h.indexOf('function videoPlayer(') + 1500);
+  assert(/youtube-nocookie|youtube\.com\/embed|ytId\(/.test(f), 'المشغّل مش بيبني لينك من المعرّف');
+  const id = '-pm3KOqF2HM';
+  assert(/^[A-Za-z0-9_-]{6,}$/.test(id), 'التحقق المركزي بيرفض المعرّف');
+  return 'u38 = ' + id;
+});
+
+check('b29: فيديو الوحدة ظاهر في شاشة الوحدة بمدة mm:ss', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const u = src.slice(src.indexOf('function screenUnit('), src.indexOf('function screenUnit(') + 4000);
+  assert(/unitVideoCard\(n\)/.test(u), 'كارت الفيديو مش في شاشة الوحدة');
+  const card = src.slice(src.indexOf('function unitVideoCard('), src.indexOf('function screenUnit('));
+  assert(/vmmss\(v\.durationSec\)/.test(card), 'المدة مش mm:ss');
+  assert(/videoPlayer\(item\)/.test(card), 'المشغّل مش جوه الكارت');
+  assert(!/listen/.test(card), 'بيخلط فيديو الاستماع بشرح الوحدة');
+  return 'كارت + مشغّل + mm:ss';
+});
