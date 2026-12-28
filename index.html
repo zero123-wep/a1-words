@@ -6633,7 +6633,7 @@ function recFeedback(res, opts) {
   const d = srDiffUI(heard, correct);
   const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : (o.note ? [o.note] : []);
   /* b54: أي فرق ظاهر في «اللي سمعته/الصح» = «قربت»، مش «تمام» */
-  const title = d.same ? 'تمام — سمعتك صح' : (heard ? 'قربت' : 'سمعتك');
+  const title = o.title || (d.same ? 'تمام — سمعتك صح' : (heard ? 'قربت' : 'سمعتك'));
   const retry = o.retry === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9);white-space:nowrap;font-size:13px;padding:0 8px" ${o.retryAttr || 'data-recagain'}="1">${o.retryLabel || 'جرّب تاني'}</button>`;
   const skip = o.skip === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap;font-size:13px;padding:0 8px" ${o.skipAttr || 'data-recwrite'}="1">${o.skipLabel || 'كمّل بالكتابة'}</button>`;
   return `<div data-recfeedback="1">
@@ -15419,6 +15419,70 @@ function talkReactPick() {
   if (TALK) TALK.reactUsed = used.concat([pick]).slice(-3);
   return pick;
 }
+/* b73: بنك أسئلة محلي للمحادثة الحرة — ٨ موضوعات × ٨ أسئلة A1.
+   المحادثة بتشتغل من غير أي موديل، والموديل بقى تحسين اختياري بس. */
+const TALK_QBANK = {
+  intro: ['What is your name?', 'Where are you from?', 'How old are you?', 'Do you have brothers or sisters?',
+    'What do you do?', 'Where do you live now?', 'Are you a student?', 'How are you today?'],
+  day: ['What time do you wake up?', 'What do you eat for breakfast?', 'Do you work in the morning?',
+    'What do you do in the evening?', 'Do you sleep early?', 'What is your favourite day?',
+    'Do you drink tea or coffee?', 'What time do you go to bed?'],
+  work: ['Where do you work?', 'Do you like your job?', 'What do you study?', 'Is your work far from home?',
+    'Do you work with people?', 'What time do you start work?', 'Do you want a new job?',
+    'What is your favourite subject?'],
+  food: ['What is your favourite food?', 'Do you cook at home?', 'Do you like pizza?', 'What do you drink in the morning?',
+    'Do you eat rice every day?', 'What fruit do you like?', 'Do you eat with your family?', 'Can you cook?'],
+  home: ['Do you live in a house or a flat?', 'Who do you live with?', 'Is your room big?',
+    'What is in your room?', 'Do you like your city?', 'Is your home near the shops?',
+    'Do you have a garden?', 'What can you see from your window?'],
+  travel: ['Do you like travel?', 'Where do you want to go?', 'Do you go by bus or by car?',
+    'Have you been to the sea?', 'Do you like the beach?', 'What city do you want to visit?',
+    'Do you travel with your family?', 'Do you like planes?'],
+  hobby: ['What do you do in your free time?', 'Do you play football?', 'Do you watch films?',
+    'What music do you like?', 'Do you read books?', 'Do you use your phone a lot?',
+    'Do you like walking?', 'What do you do on Friday?'],
+  plans: ['What will you do tomorrow?', 'Do you have plans for the weekend?', 'What do you want to learn?',
+    'Do you want to travel next year?', 'What will you eat tonight?', 'Do you want a new phone?',
+    'What do you want to do after work?', 'Are you busy tomorrow?']
+};
+function talkQNorm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+/* نسبة كلمات السؤال اللي موجودة في كلام المستخدم — عشان نمنع الصدى */
+function talkQOverlap(q, u) {
+  const qw = talkQNorm(q).split(' ').filter(Boolean);
+  const uw = talkQNorm(u).split(' ').filter(Boolean);
+  if (!qw.length || !uw.length) return 0;
+  const hit = qw.filter((w) => uw.indexOf(w) >= 0).length;
+  return hit / qw.length;
+}
+function talkQIsEcho(q, u) {
+  const a = talkQNorm(q), b = talkQNorm(u);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  return talkQOverlap(q, u) >= 0.7;   /* نفس كلامه أو قريب منه جدًا */
+}
+function talkBankAll() {
+  const out = [];
+  Object.keys(TALK_QBANK).forEach((k) => TALK_QBANK[k].forEach((q) => out.push({ k: k, q: q })));
+  return out;
+}
+function talkBankPick(lastUser) {
+  /* سجل مستقل للأسئلة اللي اتنطقت من البنك — مش معتمد على TALK.asked */
+  const usedQ = ((TALK && TALK.usedQ) || []).map(talkQNorm);
+  const askedAll = usedQ.concat(((TALK && TALK.asked) || []).map(talkQNorm)).slice(-40);
+  const asked5 = askedAll.slice(-5);
+  const topic = (TALK && TALK.topic) || '';
+  const all = talkBankAll();
+  const fresh = (x) => askedAll.indexOf(talkQNorm(x.q)) < 0 && !talkQIsEcho(x.q, lastUser);
+  const recent = (x) => asked5.indexOf(talkQNorm(x.q)) < 0 && !talkQIsEcho(x.q, lastUser);
+  /* الأولوية: نفس الموضوع + سؤال ماسبقش خالص → أي موضوع ماسبقش → أي حاجة مش في آخر ٥ */
+  let pool = all.filter((x) => fresh(x) && topic && x.k === topic);
+  if (!pool.length) pool = all.filter(fresh);
+  if (!pool.length) pool = all.filter(recent);
+  if (!pool.length) pool = all;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  if (TALK) { TALK.topic = pick.k; TALK.usedQ = ((TALK.usedQ || []).concat([pick.q])).slice(-40); }
+  return pick.q;
+}
 const TALK_ASKS = ['وكمّل: إيه اللي بيحصل بعد كده؟', 'قولّي أكتر عن النقطة دي.', 'وبعدين؟ كمّل كلامك.', 'إيه رأيك في الحكاية دي؟'];
 let TALK_ASK_I = 0;
 function talkAskFor(lastUser, topicAr) {
@@ -15636,6 +15700,14 @@ function talkSend() {
       } else if (isFix) { TALK.lastFix = turnNo; }
       /* جملة صحيحة: برضه تفاعل متغيّر — مش نفس «Good. That works.» كل مرة */
       if (_v2.ok) _tpl.fb = talkReactPick();
+      /* b73: المحادثة الحرة بتشتغل من غير موديل — بنك محلي، ممنوع صدى وممنوع تكرار.
+         الموديل تحسين اختياري: لو سؤاله صالح ومختلف ومفيهوش صدى نستخدمه، غير كده المحلي. */
+      const _weak = String(aiLastEp || '').toLowerCase().indexOf('gemini') < 0;
+      if (_weak || !_tpl.q || talkQIsEcho(_tpl.q, _lastUser) || talkAskedBefore(_tpl.q)) {
+        _tpl.q = talkBankPick(_lastUser);
+        /* السؤال المحلي بيتسجل زي أي سؤال — عشان مفيش تكرار بعد كده */
+        if (_tpl.q) TALK.asked = (TALK.asked || []).concat([_tpl.q]).slice(-40);
+      }
       /* ممنوع جملة كاملة يقولها: أقصى ٨ كلمات لكل جزء */
       if (_tpl.fb.split(/\s+/).length > 8) _tpl.fb = _tpl.fb.split(/\s+/).slice(0, 8).join(' ').replace(/[,;:]$/, '') + '.';
       if (_tpl.q.split(/\s+/).length > 8) _tpl.q = _tpl.q.split(/\s+/).slice(0, 8).join(' ') + '?';
@@ -16535,7 +16607,7 @@ function tsayGrade(said) {
         S.unsure[k] = { t: Date.now(), said: txt, say: String(item.say || ''), by: aiLastEp || 'unknown' };
         save();
       } catch (e) { failNote('دفتر «مش متأكد»', e); }
-      finish({ ok: true, kind: 'ok', src: 'weak', hint: 'مقبولة — مش متأكد من التفاصيل' });
+      finish({ ok: null, kind: 'unsure', src: 'weak', hint: '' });
       return;
     }
     finish(combine(r));
@@ -16698,7 +16770,8 @@ function tsayModalHtml(S0) {
   /* حكم واحد بس: «تمام» / «كلمة X ما وصلتش» / «سمعت: …».
      مفيش نسبة، ومفيش جملة جاهزة، ومفيش «مش متاح». */
   const ok = res.ok === true;
-  const heardOnly = !ok && (res.ok === null || res.ok === undefined);
+  const unsure = res.kind === 'unsure';
+  const heardOnly = !ok && !unsure && (res.ok === null || res.ok === undefined);
   const missWord = String(res.miss || '').trim();
   const heard = String(res.heard || '');
   const fix = String(res.say || '').trim();
@@ -16713,13 +16786,16 @@ function tsayModalHtml(S0) {
   /* «الصح» = جملة الموديل، أو جملة الموقف لو الموديل ما رجّعهاش — التصحيح يبان دايمًا */
   /* b72: لو الإنجليزي سليم مفيش شاشة تصحيح خالص — ولا «الصح» ولا فرق.
      الفرق بيتعرض بس لما يكون فيه غلط حقيقي. */
-  const correctSay = ok ? heard : (fix || String(((S0 && S0.list && S0.list[S0.i]) || {}).say || ''));
+  /* b73: «مش متأكد» مابتعرضش «الصح» ولا فرق — الجملة بتفضل مكانها */
+  const correctSay = (ok || unsure) ? heard : (fix || String(((S0 && S0.list && S0.list[S0.i]) || {}).say || ''));
   const du = srDiffUI(heard, correctSay);
   /* b53: جسم المودال من نفس المكوّن الواحد — مفيش مودال بيتصرف لوحده */
   const rec = recFeedback({ heard: heard, target: correctSay, ok: ok, why: note, verdict: (missWord ? { ok: false, notes: ['كلمة «' + missWord + '» ما وصلتش'] } : null) },
-    { retryAttr: 'data-tsaymodalretry', skipAttr: 'data-tsaymodalok', retry: true, skip: true });
+    unsure
+      ? { retryAttr: 'data-tsaymodalretry', retry: true, skip: false, retryLabel: 'جرّب تاني', title: 'مش متأكد من الجملة دي' }
+      : { retryAttr: 'data-tsaymodalretry', skipAttr: 'data-tsaymodalok', retry: true, skip: true });
   return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
-    ${badge(ok ? 'ok' : 'mid', ok ? 'check' : (heardOnly ? 'vol' : 'pen'))}
+    ${unsure ? badge('mid', 'bulb') : badge(ok ? 'ok' : 'mid', ok ? 'check' : (heardOnly ? 'vol' : 'pen'))}
     ${rec}
   </div></div>`;
 }
@@ -16863,7 +16939,7 @@ function callSay(en, ar) {
   const _raw = String(en || '');
   const _at = _raw.search(/[\u0600-\u06FF]/);
   /* b70: ممنوع نطق أي حرف عربي — بنشيل العربي كله مش بس اللي في الآخر */
-  const _enOnly = (_at > 0 ? _raw.slice(0, _at) : _raw).replace(/[\u0600-\u06FF]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  const _enOnly = (_at > 0 ? _raw.slice(0, _at) : _raw).replace(/[\u0600-\u06FF]+/g, ' ').replace(/[0-9\u0660-\u0669]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
   const _arPart = String(ar || '').trim();
   const _after = () => {
     if (!TALK || !TALK.call) return;
@@ -18180,9 +18256,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.372';
+const APP_VER = '5.373';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '242d01e';
+const BUILD_SHA = '779574d';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

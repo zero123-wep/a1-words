@@ -3191,7 +3191,7 @@ check('b72أ: المصحّح بيحكم على الإنجليزي مش على ا
   assert(/Judge HIS English, not the match/.test(src), 'البرومبت مش بيحكم على الإنجليزي');
   assert(/please\/thanks = ok/.test(src), 'مفيش قاعدة إن please مش غلطة');
   assert(/SAY: his sentence fixed/.test(src), 'SAY مش موجود');
-  assert(/const correctSay = ok \? heard :/.test(src), 'لسه بيعرض «الصح» والفرق وقت الإجابة الصح');
+  assert(/const correctSay = \(ok \|\| unsure\) \? heard :/.test(src), 'لسه بيعرض «الصح» والفرق وقت الإجابة الصح');
   assert(/const OPT = \/\^\(please\|thanks\|/.test(src), 'الحكم المحلي لسه بيعدّ please غلطة');
   assert(/return a \+ ' → ' \+ b;/.test(src), 'سهم الفرق لسه مقلوب');
 
@@ -3233,4 +3233,16 @@ check('b72د: الفحص المحلي الأول — please/الأدب/الصي�
   assert(/aiLastEp = _nm/.test(h), 'مفيش تسجيل للمزوّد اللي رد');
   assert(/const weak = String\(aiLastEp/.test(h), 'مفيش بوابة للمزوّد الضعيف');
   return '٦ حالات · محلي قبل الموديل';
+});
+
+check('b73: بوابة المزوّد = «مش متأكد» مش «تمام» (ومفيش ✓ خضرا)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/kind: 'unsure', src: 'weak'/.test(src), 'المزوّد الضعيف لسه بيرجّع ok:true');
+  assert(/const unsure = res\.kind === 'unsure'/.test(src), 'المودال مش عارف حالة «مش متأكد»');
+  assert(/unsure\s*\?\s*\{ retryAttr: 'data-tsaymodalretry', retry: true, skip: false/.test(src), '«مش متأكد» لسه فيها زرار «تمام»');
+  assert(/title: 'مش متأكد من الجملة دي'/.test(src), 'العنوان مش «مش متأكد من الجملة دي»');
+  assert(/unsure \? badge\('mid', 'bulb'\) : badge\(ok \? 'ok' : 'mid'/.test(src), 'علامة ✓ الخضرا لسه بتظهر في «مش متأكد»');
+  assert(/const correctSay = \(ok \|\| unsure\) \? heard :/.test(src), '«مش متأكد» لسه بتعرض «الصح»');
+  assert(/const title = o\.title \|\|/.test(src), 'مفيش عنوان مخصص للمكوّن');
+  return 'مش متأكد = بلا حكم · جرّب تاني بس';
 });
