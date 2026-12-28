@@ -3880,8 +3880,10 @@ function speechPanel(res, opts) {
   const unavail = !!(verdict && verdict.unavailable);
   const ok = unavail ? false : (verdict ? !!verdict.ok : v.ok);
   const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : [];
-  return `<div class="fb ${unavail ? '' : (ok ? 'ok' : 'bad')}">
-    <b>${unavail ? 'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' : (ok ? 'تمام' : 'محتاج تصحيح')}</b>
+  const tryLine = (!ok && verdict && verdict.tryLine) ? String(verdict.tryLine) : '';
+  return `<div class="fb ${unavail ? '' : (ok ? 'ok' : 'warn')}">
+    <b>${unavail ? 'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' : (ok ? 'تمام' : 'قربت')}</b>
+    ${tryLine ? `<span class="fbline" style="margin-top:6px">جرّب تقول: <span class="en" dir="ltr">${escH(tryLine)}</span></span>` : ''}
     ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}
     ${notes.slice(0, 1).map((n) => `<span class="fbline" style="margin-top:6px">${bdi(n)}</span>`).join('')}
     ${o.note ? `<span class="fbline" style="margin-top:6px">${o.note}</span>` : ''}
@@ -10351,15 +10353,27 @@ const LFBANK = {
     { type: 'rephrase', ar: 'قولها بجملة تانية من غير very:', given: 'The bag is very big.', model: 'The bag is big.', why: 'very مش لازم.' }
   ],
   speak: [
-    { type: 'self', ar: 'عرّف نفسك: اسمك وانت منين.', model: 'My name is Ahmed and I am from Egypt.', why: 'اسمك + البلد.' },
-    { type: 'situation', ar: 'بتقابل حد أول مرة. قوله إنك مبسوط بمعرفته.', model: 'Nice to meet you.', why: 'جملة التعارف.' },
-    { type: 'self', ar: 'قول عندك كام أخ وأخت.', model: 'I have two brothers and one sister.', why: 'الجمع بياخد s.' },
-    { type: 'situation', ar: 'مش فاهم كلمة. اسأل عن معناها بأدب.', model: 'What does this word mean?', why: 'سؤال عن المعنى.' },
-    { type: 'self', ar: 'قول بتشتغل إيه أو بتدرس إيه.', model: 'I study English every day.', why: 'فعل + مفعول.' },
-    { type: 'situation', ar: 'محتاج تعيد الكلام. اطلب من اللي قدامك يكرره.', model: 'Can you repeat that, please?', why: 'طلب مهذب.' },
-    { type: 'self', ar: 'قول بتحب تاكل إيه في الفطار.', model: 'I eat bread and cheese for breakfast.', why: 'for breakfast.' },
-    { type: 'situation', ar: 'بتسأل عن السعر في محل. اسأل السؤال كامل.', model: 'How much does this bag cost?', why: 'how much + does.' },
-    { type: 'self', ar: 'قول إنت ساكن فين.', model: 'I live in Cairo with my family.', why: 'live in + مكان.' }
+    /* كل سؤال بيقول التركيب المطلوب، والشرط اللي بيتقاس في check.alts: أي صيغة من كل مجموعة تكفي */
+    { type: 'self', ar: 'قول اسمك وبلدك: ابدأ بـ My name is وقول بلدك بـ I am from.', model: 'My name is Ahmed and I am from Egypt.', why: 'اسمك + البلد.',
+      /* الصيغ المقبولة واسعة عن قصد: رفض جملة سليمة أخطر من قبول جملة ناقصة */
+      check: { alts: [['my name is', "my name's", 'my name', 'i am called', "i'm ", 'i am '],
+        ['i am from', "i'm from", 'i live in', 'from']], min: 4 } },
+    { type: 'situation', ar: 'قول جملة التعارف: Nice to meet you.', model: 'Nice to meet you.', why: 'جملة التعارف.',
+      check: { alts: [['nice to meet you', 'nice meeting you', 'pleased to meet you']] } },
+    { type: 'self', ar: 'قول عندك كام أخ وأخت، وابدأ بـ I have.', model: 'I have two brothers and one sister.', why: 'الجمع بياخد s.',
+      check: { alts: [['i have', "i've got", 'i have got'], ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']] } },
+    { type: 'situation', ar: 'اسأل عن معنى كلمة، وابدأ بـ What does.', model: 'What does this word mean?', why: 'سؤال عن المعنى.',
+      check: { alts: [['what does', 'what is the meaning', 'what does it mean']] } },
+    { type: 'self', ar: 'قول بتدرس إيه، وابدأ بـ I study.', model: 'I study English every day.', why: 'فعل + مفعول.',
+      check: { alts: [['i study', "i'm studying", 'i am studying']] } },
+    { type: 'situation', ar: 'اطلب من حد يكرر، وابدأ بـ Can you repeat.', model: 'Can you repeat that, please?', why: 'طلب مهذب.',
+      check: { alts: [['can you repeat', 'could you repeat', 'say that again', 'repeat that']] } },
+    { type: 'self', ar: 'قول بتاكل إيه في الفطار، وابدأ بـ I eat.', model: 'I eat bread and cheese for breakfast.', why: 'for breakfast.',
+      check: { alts: [['i eat', 'i have', 'i usually eat']] } },
+    { type: 'situation', ar: 'اسأل عن السعر، وابدأ بـ How much.', model: 'How much does this bag cost?', why: 'how much + does.',
+      check: { alts: [['how much']] } },
+    { type: 'self', ar: 'قول ساكن فين، وابدأ بـ I live in.', model: 'I live in Cairo with my family.', why: 'live in + مكان.',
+      check: { alts: [['i live in', 'i live at', "i'm living in", 'i am living in']] } }
   ],
   listen: [
     { type: 'best', ar: 'اسمع: هو بيصحى الساعة كام؟', say: 'I wake up at seven every morning.', opts: ['سبعة', 'تسعة', 'عشرة'], a: 0, why: 'at seven = الساعة سبعة.' },
@@ -10568,6 +10582,29 @@ function lfWriteQuestions(id, info) {
 /* نوع خطوة النطق من بيانات السؤال نفسها:
    self/situation = سؤال مفتوح → «إجابة» (الحكم على السؤال، مفيش جملة نموذجية)
    best/order/fix/tense/rephrase = فيه جملة مطلوبة → «تقليد» (مقارنة بالنص، من غير نسبة) */
+/* شرط قابل للقياس لكل سؤال كلام: صيغ مقبولة (أي واحدة تكفي) + كلمتين محتوى.
+   مفيش موديل في القرار — الموديل ملاحظة بس. */
+function lfSaySpec(step) {
+  const it = (step && step.item) || {};
+  if (it.check && it.check.alts && it.check.alts.length) return it.check;
+  /* مواقف «ابدأ الكلام»: التركيب اللاتيني اللي في التلميح هو الشرط */
+  const latin = String(it.tip || '').match(/[A-Za-z][A-Za-z' ]{1,}/g) || [];
+  const phrases = latin.map((x) => x.trim().replace(/\s+/g, ' ').toLowerCase())
+    .filter((x) => x.split(' ').length >= 2 || x.length >= 4);
+  if (!phrases.length) return null;
+  return { alts: phrases.map((x) => [x]), min: 2 };
+}
+function lfSayCheck(text, spec) {
+  if (!spec || !spec.alts || !spec.alts.length) return { ok: null, miss: [] };
+  const t = ' ' + lfNormTxt(text) + ' ';
+  const miss = [];
+  spec.alts.forEach((group) => {
+    const hit = group.some((q) => t.indexOf(' ' + lfNormTxt(q) + ' ') >= 0);
+    if (!hit) miss.push(group[0]);
+  });
+  const words = lfNormTxt(text).split(' ').filter(Boolean).length;
+  return { ok: (!miss.length && words >= (spec.min || 2)), miss: miss, words: words };
+}
 /* التلميح اللاتيني (زي «What time + is») بيتقلب لو اتعرض في سياق عربي — يتعرض LTR */
 function lfTipDir(t) {
   const s = String(t || '');
@@ -10580,7 +10617,7 @@ function lfSayKind(q) {
   const t = q && q.type;
   return (t === 'self' || t === 'situation') ? 'answer' : 'copy';
 }
-/* حكم الموديل → اللي الشاشة بتعرضه: تمام / محتاج تصحيح / مش قادر أراجع دلوقتي */
+/* حكم الموديل → اللي الشاشة بتعرضه: تمام / قربت / مش قادر أراجع دلوقتي */
 function lfSayVerdict(v) {
   if (!v) return { unavailable: true, ok: false, notes: [] };
   const bad = (v.answers === false || v.correct === false);
@@ -10592,7 +10629,7 @@ function lfStepFromQ(q, k) {
   if (k === 'speak') return Object.assign({}, base, { t: 'say',
     /* نوع «إجابة» (سؤال مفتوح: self/situation) بيتحكم على السؤال، ونوع «تقليد» بيتقارن بالنص */
     answerType: lfSayKind(q) === 'answer',
-    item: { q: q.ar, model: q.model, ar: '', tip: q.why || '' } });
+    item: { q: q.ar, model: q.model, ar: '', tip: q.why || '', check: q.check || null } });
   if (q.type === 'best') return Object.assign({}, base, { t: 'mcq', item: { q: q.ar, opts: q.opts, a: q.a, why: q.why } });
   if (q.type === 'order') return Object.assign({}, base, { t: 'order', item: { ar: q.ar, words: lfShuffle(String(q.model).replace(/[.!?]$/, '').split(/\s+/)), a: q.model, why: q.why } });
   const fix = !!q.given;
@@ -12666,6 +12703,15 @@ function tsayParse(raw) {
       const h1 = l.match(/^hint\s*[:\uFF1A]\s*(.+)$/i);
       if (h1 && !hint) { hint = h1[1].trim(); return; }
     });
+  /* تسامح مع الردود من غير ليبل: سطر بين تنصيص = SAY، وأول سطر عربي = HINT */
+  if (!say) {
+    const q = rows.filter((l) => /^["«»'].*["«»']$/.test(l) && /[A-Za-z]/.test(l))[0];
+    if (q) say = q.replace(/^["«»']+|["«»']+$/g, '').trim();
+  }
+  if (!hint) {
+    const arLine = rows.filter((l) => /[\u0600-\u06FF]/.test(l) && !/^(answers?|correct|say|hint|why|wrong|model|better|stronger)\b/i.test(l))[0];
+    if (arLine) hint = arLine.replace(/^["«»']+|["«»']+$/g, '').trim();
+  }
   if (answers === null) {
     /* الموديل رد بـCORRECT بس: مفيش «جاوب المطلوب» — مفيش حكم. بس لازم يبان في الكونسول */
     try { if (correct !== null) console.warn('tsayParse: ANSWERS غايب رغم إن CORRECT موجود — الرد:', String(raw || '').slice(0, 160)); } catch (e) {}
@@ -12677,19 +12723,18 @@ function tsayParse(raw) {
    وأي رفض بيرجّع الحكم للمقارنة المحلية من غير ما حد يعرف. عشان كده الطول
    محسوب بالتصميم: شرائح صغيرة + سطرين تعليمة، والتست بيتأكد من السقف. */
 function tsayPrompt(said, item) {
-  const ar = String((item && item.ar) || '').slice(0, 80);
-  const tgt = (item && item.copy) ? String(item.say || '').slice(0, 45) : '';
-  const he = String(said || '').slice(0, 70);
+  const ar = String((item && item.ar) || '').slice(0, 70);
+  const tgt = (item && item.copy) ? String(item.say || '').slice(0, 40) : '';
+  const he = String(said || '').slice(0, 60);
   let s = 'FIRST line, exactly one of: ANSWERS yes / ANSWERS no'
     + '\nTASK: "' + ar + '"';
   if (tgt) s += '\nTARGET: "' + tgt + '"';
   s += '\nHE SAID: "' + he + '"';
-  s += '\nANSWERS = did HE SAID do TASK? Not: is it good English.';
-  if (tgt) {
-    s += ' TARGET given: yes only if he said it or the same meaning.';
-    s += '\nEx: TASK "greet him", HE SAID "I would like a ticket" = no.';
-  }
-  s += '\nCORRECT = is his English fine? yes/no'
+  s += '\nANSWERS = did HE SAID do the whole TASK? Not English quality. A missing part = no.';
+  if (tgt) s += ' TARGET given: yes only if he said it or the same meaning.';
+  if (tgt) s += '\nEx: TASK "greet him", HE SAID "I would like a ticket" = no.';
+  s += '\nLabel each line:'
+    + '\nCORRECT: yes/no (English fine?)'
     + '\nSAY: his sentence fixed'
     + '\nHINT: Arabic, 12 words';
   return s;
@@ -12906,7 +12951,7 @@ function tsayModalHtml(S0) {
       <div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1" style="touch-action:manipulation">جرّب تاني</button></div>
     </div></div>`;
   }
-  /* حكم واحد بس: «تمام» / «محتاج تصحيح» / «مش قادر أراجع دلوقتي».
+  /* حكم واحد بس: «تمام» / «قربت» / «مش قادر أراجع دلوقتي».
      مفيش نسبة، ومفيش جملة جاهزة، ومفيش «كلمات زيادة». */
   const unavail = !!res.unavailable || res.ok === null || res.ok === undefined;
   const ok = res.ok === true;
@@ -12920,7 +12965,7 @@ function tsayModalHtml(S0) {
     </div>`;
   return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
     ${badge(unavail ? 'none' : (ok ? 'ok' : 'mid'), unavail ? 'micoff' : (ok ? 'check' : 'pen'))}
-    <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${unavail ? 'مش قادر أراجع دلوقتي' : (ok ? 'تمام' : 'محتاج تصحيح')}</div>
+    <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${unavail ? 'مش قادر أراجع دلوقتي' : (ok ? 'تمام' : 'قربت')}</div>
     ${unavail ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:6px 0 0">المراجعة مش متاحة دلوقتي، فمفيش حكم على إجابتك. جرّب تاني بعد شوية.</div>` : ''}
     ${heard ? box('اللي سمعته', heard) : ''}
     ${(!ok && !unavail && fix && norm(fix) !== norm(heard)) ? box('جملتك بالصح', fix) : ''}
@@ -12955,7 +13000,7 @@ function screenTSay() {
   const listening = !!(S0.spk && S0.spk.state === 'listening');
   const micBg = listening ? 'var(--violet2)' : 'var(--violet)';
   const pct = '';
-  const okLabel = res ? (res.unavailable ? 'مش قادر أراجع دلوقتي' : (res.kind === 'off' || res.kind === 'wrong' || res.ok !== true) ? 'محتاج تصحيح' : 'تمام') : '';
+  const okLabel = res ? (res.unavailable ? 'مش قادر أراجع دلوقتي' : (res.kind === 'off' || res.kind === 'wrong' || res.ok !== true) ? 'قربت' : 'تمام') : '';
   return `<div class="screen">
     ${hrow}
     <div class="qbar" style="height:6px;margin-bottom:14px"><i style="width:${Math.round((S0.i / total) * 100)}%"></i></div>
@@ -14528,31 +14573,35 @@ function bind() {
         skHit('speak', (res.score || 0) >= 0.7);
         const heard = String(res.heard || '');
         const item = st.item || {};
-        const ask = item.q || st.ar || '';
-        const miss = { verdict: lfSayVerdict(null) };
-        const judged = st.answerType || (typeof aiOnline === 'function' && aiOnline());
-        if (judged && typeof tsayJudge === 'function') {
-          /* «إجابة»: المطلوب هو السؤال. «تقليد»: المطلوب هو الجملة اللي قدامه.
-             الحكم على المطلوب مش على التشابه مع جملة محفوظة. */
-          LF.spk = Object.assign({}, res, { verdict: null });
-          render();
-          tsayJudge(heard, { ar: ask, copy: !st.answerType, say: st.answerType ? '' : String(item.model || '') }).then((v) => {
-            if (!LF || LF.steps[LF.i] !== st) return;
-            LF.spk = Object.assign({}, res, { verdict: lfSayVerdict(v) });
-            render();
-          }).catch(() => { LF.spk = Object.assign({}, res, miss); render(); });
-          return;
-        }
-        /* «تقليد» من غير موديل: المقارنة بالنص شغالة محليًا — من غير نسبة ولا «كلمات زيادة» */
-        if (!st.answerType) {
+        const target = String(item.model || st.say || '');
+        st.tries = (st.tries || 0) + 1;
+        let verdict;
+        if (st.answerType) {
+          /* «إجابة»: شرط قابل للقياس من السؤال نفسه — مفيش موديل في القرار */
+          const chk = lfSayCheck(heard, lfSaySpec(st));
+          if (chk.ok === null) verdict = { ok: true, notes: [] };          /* مفيش شرط = ما نوقفوش */
+          else if (chk.ok) verdict = { ok: true, notes: [] };
+          else verdict = { ok: false, notes: [], retry: st.tries < 2, tryLine: target };
+        } else {
+          /* «تقليد»: المقارنة بالنص شغالة محليًا — من غير نسبة ولا «كلمات زيادة» */
           const v = srView(res);
-          LF.spk = Object.assign({}, res, { verdict: { ok: v.ok, notes: [] } });
-          render();
-          return;
+          verdict = { ok: v.ok, notes: [] };
+          if (!v.ok && st.tries < 2) { verdict.retry = true; verdict.tryLine = target; }
         }
-        /* «إجابة» من غير موديل: مفيش حكم */
-        LF.spk = Object.assign({}, res, miss);
+        LF.spk = Object.assign({}, res, { verdict: verdict });
         render();
+        /* الموديل ملاحظات لغوية بس — مش بيغيّر الحكم ولا بيوقف المهمة */
+        if (typeof tsayJudge === 'function' && typeof aiOnline === 'function' && aiOnline()) {
+          const ask = item.q || st.ar || '';
+          tsayJudge(heard, { ar: ask, copy: !st.answerType, say: st.answerType ? '' : target }).then((v) => {
+            if (!LF || LF.steps[LF.i] !== st || !v || !LF.spk || !LF.spk.verdict) return;
+            const note = String(v.hint || v.why || '').trim();
+            if (!note) return;
+            const cur = LF.spk.verdict;
+            LF.spk = Object.assign({}, LF.spk, { verdict: Object.assign({}, cur, { notes: [note] }) });
+            render();
+          }).catch(() => {});
+        }
         return;
       }
       LF.spk = res;

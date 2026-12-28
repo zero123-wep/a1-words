@@ -1280,7 +1280,7 @@ check('تصنيف خطوة النطق من بيانات السؤال: self/situa
 
 check('بيانات حقيقية: «قول إنت ساكن فين» نوعه self وبيتصنّف إجابة', () => {
   const h = LFG.html;
-  assert(/type: 'self', ar: 'قول إنت ساكن فين\.'/.test(h), 'البند مش موجود في البنك كنوع self');
+  assert(/type: 'self', ar: 'قول ساكن فين، وابدأ بـ I live in\.'/.test(h), 'البند مش موجود في البنك كنوع self بالصياغة القابلة للقياس');
   assert(LFG.M.lfSayKind({ type: 'self' }) === 'answer', 'البند اتصنّف تقليد');
   assert(/type: 'best', ar:/.test(h), 'مفيش بنك نوع best (نوع التقليد)');
   return 'self → answer';
@@ -1312,9 +1312,10 @@ check('شاشة say: نوع «إجابة» ما بيعرضش جملة إنجلي
   assert(/const showModel = !st\.answerType && \(done \|\| LF\.showModel\);/.test(h), 'showModel مش محجوب لنوع الإجابة');
   assert(/st\.answerType \? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة<\/button>`/.test(h), 'زر «وريّني الإجابة» لسه بيظهر لنوع الإجابة');
   assert(/الجملة اللي هتقولها/.test(h), 'عنوان جملة التقليد اتشال');
-  assert(/const judged = st\.answerType \|\| \(typeof aiOnline === 'function' && aiOnline\(\)\);/.test(h), 'الهاندلر مش بيفرّق بين النوعين');
-  assert(/tsayJudge\(heard, \{ ar: ask, copy: !st\.answerType, say: st\.answerType \?/.test(h), 'الحكم مش مبني على السؤال/الجملة');
-  assert(/if \(!st\.answerType\) \{\n          const v = srView\(res\);/.test(h), 'نوع التقليد مش بيرجع للمقارنة المحلية');
+  assert(/const chk = lfSayCheck\(heard, lfSaySpec\(st\)\);/.test(h), 'نوع الإجابة مش بيستخدم الشرط الحتمي');
+  assert(/tsayJudge\(heard, \{ ar: ask, copy: !st\.answerType, say: st\.answerType \? '' : target \}\)/.test(h), 'الملاحظات مش متبعتة للموديل صح');
+  assert(/const v = srView\(res\);/.test(h), 'نوع التقليد مش بيرجع للمقارنة المحلية');
+  assert(/الموديل ملاحظات لغوية بس/.test(h), 'مفيش تعليق بيوضح إن الموديل ملاحظات مش حكم');
   assert(/item: \{ q: x\.q \|\| x\.hint \|\| x\.ar \|\| '', model: x\.model \|\| x\.say \|\| ''/.test(h), 'بند الدرس مش متطبَّع');
   return '6 مواضع';
 });
@@ -1328,7 +1329,7 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
   assert(!/نموذجية|الموقف كان بيطلب/.test(mod), 'لسه بيعرض إجابة نموذجية');
   assert(!/كلمة زيادة|كلمات زيادة/.test(mod), 'لسه بيقول «كلمات زيادة»');
   assert(/مش قادر أراجع دلوقتي/.test(mod), 'حالة عدم توفر الموديل مش معروضة');
-  assert(/تمام/.test(mod) && /محتاج تصحيح/.test(mod), 'الحكمين مش موجودين');
+  assert(/تمام/.test(mod) && /قربت/.test(mod), 'الحكمين مش موجودين');
   const scr = h.slice(h.indexOf('function screenTSay('), h.indexOf('function screenTSay(') + 4000);
   assert(!/res\.pct/.test(scr), 'شاشة TSAY لسه بتقرا res.pct');
   return 'مودال + شاشة';
@@ -1337,9 +1338,9 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
 check('tsayJudge بيسأل «جاوب المطلوب؟» — مش تشابه بجملة محفوظة', () => {
   const h = LFG.html;
   const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
-  assert(/ANSWERS = did HE SAID do TASK\? Not: is it good English\./.test(j), 'السؤال الحاكم مش موجود');
+  assert(/ANSWERS = did HE SAID do the whole TASK\? Not English quality\. A missing part = no\./.test(j), 'السؤال الحاكم مش موجود');
   assert(!/similar|تشابه|شبه/i.test(j), 'لسه بيسأل عن التشابه');
-  assert(/CORRECT = is his English fine/.test(j) && /SAY:/.test(j) && /HINT:/.test(j), 'شكل الرد اتغيّر');
+  assert(/CORRECT: yes\/no/.test(j) && /SAY:/.test(j) && /HINT:/.test(j), 'شكل الرد اتغيّر');
   return 'ok';
 });
 
@@ -1434,10 +1435,11 @@ check('من غير موديل: التقليد بيرفض جملة تانية و�
 check('تعليمة الموديل: «تمام» بس لو الإجابة كاملة — والقدوة موجودة بالحرف', () => {
   const h = LFG.html;
   const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
-  assert(/ANSWERS = did HE SAID do TASK\? Not: is it good English\./.test(j), 'سؤال ANSWERS مش منفصل عن جودة الإنجليزي');
+  assert(/A missing part = no/.test(j), 'قاعدة «الناقص = لا» مش في الفرع العام');
+  assert(/Label each line/.test(j) && /SAY: his sentence fixed/.test(j) && /HINT: Arabic/.test(j), 'طلب الليبلات مش موجود');
   assert(/TARGET given: yes only if he said it or the same meaning\./.test(j), 'قاعدة التقليد مش موجودة');
   assert(/Ex: TASK "greet him", HE SAID "I would like a ticket" = no\./.test(j), 'المثال السلبي مش موجود');
-  assert(/CORRECT = is his English fine\? yes\/no/.test(j), 'CORRECT مش سؤال منفصل');
+  assert(/CORRECT: yes\/no \(English fine\?\)/.test(j), 'CORRECT مش سؤال منفصل');
   assert(!/any correct wording counts|roughly/.test(j), 'لسه فيه صياغة متساهلة قديمة');
   return '3 قواعد + مثال سلبي واحد';
 });
@@ -1530,7 +1532,7 @@ check('طلب الحكم تحت سقف الفانكشن في كل الأنواع
   /* الأربع سطور اللي المحلل بيدوّر عليها لازم تكون في التعليمة */
   ['ANSWERS', 'CORRECT', 'SAY:', 'HINT:'].forEach((k) => assert(real.indexOf(k) >= 0, 'التعليمة مش بتطلب ' + k));
   /* التعليمة لازم تفضل صارمة بعد التقصير */
-  assert(/did HE SAID do TASK/.test(real), 'التقصير شال السؤال الحاكم');
+  assert(/did HE SAID do the whole TASK/.test(real), 'التقصير شال السؤال الحاكم');
   /* نوع التقليد أطول حالة (TARGET + قاعدة + مثال) — لازم يفضل تحت السقف */
   const copyWorst = P('x'.repeat(240), { ar: 'ا'.repeat(200), say: 'y'.repeat(160), copy: true });
   const copyReal = P('I would like a ticket', { ar: 'بتقابل حد أول مرة. قوله إنك مبسوط بمعرفته.', say: 'Nice to meet you.', copy: true });
@@ -1629,4 +1631,83 @@ check('الردود الخام بتاعة اللايف: ANSWERS لو رجع بي
   assert(v1.ok === false && v1.notes.length === 1 && /اسمك/.test(v1.notes[0]), 'حالة «I live in Giza» مش محتاج تصحيح بملاحظة الاسم');
   assert(v2.ok === true && v2.notes.length === 0, 'حالة الاسم الكامل مش «تمام»');
   return 'لأ + ملاحظة · أيوه بلا ملاحظة';
+});
+
+check('الشرط الحتمي: صيغ مقبولة لكل بند + كلمتين محتوى', () => {
+  const h = LFG.html;
+  const grabF = (n) => {
+    const at = h.indexOf('\nfunction ' + n + '(');
+    const open = h.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
+    throw new Error('no ' + n);
+  };
+  const M = new Function([grabF('lfNormTxt'), grabF('lfSaySpec'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSaySpec, lfSayCheck };')();
+  const spec = { alts: [['my name is', "my name's", 'my name', 'i am called', "i'm ", 'i am '], ['i am from', "i'm from", 'i live in', 'from']], min: 4 };
+  const cases = [
+    ['My name is Abdelrahman and I live in Giza', true],
+    ["I'm Abdelrahman and I'm from Giza", true],
+    ['My name is Sara and I am from Cairo', true],
+    ['I live in Giza', false],
+    ['My name is Abdelrahman', false],
+    ['My name is Abdelrahman and', false],
+  ];
+  const bad = [];
+  cases.forEach(([t, want]) => { const r = M.lfSayCheck(t, spec); if (r.ok !== want) bad.push(t + ' → ' + r.ok + ' مش ' + want); });
+  assert(bad.length === 0, bad.join(' | '));
+  /* مواصفة «ابدأ الكلام» بتتولد من التركيب اللاتيني في التلميح */
+  const s2 = M.lfSaySpec({ item: { tip: 'اسأل عن السعر بـ How much وبعدها is a ticket.' } });
+  assert(s2 && s2.alts && s2.alts.length >= 1, 'المواصفة مش بتتولد من التلميح');
+  assert(M.lfSayCheck('How much is a ticket', s2).ok === true, 'جملة مطابقة للتلميح اترفضت');
+  assert(M.lfSayCheck('I like tea', s2).ok === false, 'جملة مالهاش علاقة عدّت');
+  assert(M.lfSaySpec({ item: {} }) === null, 'بند من غير تلميح المفروض مالوش شرط');
+  return cases.length + ' حالة + التوليد من التلميح';
+});
+
+check('الحكم على الشاشة: «تمام»/«قربت» بس + محاولة تانية + مفيش نسبة', () => {
+  const h = LFG.html;
+  const pan = h.slice(h.indexOf('function speechPanel('), h.indexOf('function speakCheck('))
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  assert(/ok \? 'تمام' : 'قربت'/.test(pan), 'الليبلات مش «تمام»/«قربت»');
+  assert(/جرّب تقول:/.test(pan), 'مفيش «جرّب تقول» بعد الفشل');
+  assert(!/محتاج تصحيح/.test(pan), 'لسه فيه «محتاج تصحيح» في اللوحة');
+  const modal = h.slice(h.indexOf('function tsayModalHtml('), h.indexOf('function screenTSay('))
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  assert(/قربت/.test(modal), 'مودال النطق لسه بيقول «محتاج تصحيح»');
+  assert(!/٪|pct|من \$\{fmt/.test(pan), 'لسه فيه نسبة أو «x من y»');
+  const handler = h.slice(h.indexOf('data-lfsay]').valueOf ? h.indexOf("app.querySelectorAll('[data-lfsay]')") : 0);
+  const seg = h.slice(h.indexOf("app.querySelectorAll('[data-lfsay]')"), h.indexOf("app.querySelectorAll('[data-lfsay]')") + 2600);
+  assert(/retry: st\.tries < 2/.test(seg), 'مفيش محاولة تانية');
+  assert(/lfSayCheck\(heard, lfSaySpec\(st\)\)/.test(seg), 'الحكم مش حتمي في نوع الإجابة');
+  return 'ليبلات + محاولة تانية + صفر نسبة';
+});
+
+check('«ناقص جزء = لا» موجودة في الفرع من غير TARGET كمان', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction tsayPrompt(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const P = new Function(h.slice(at, end) + '\nreturn tsayPrompt;')();
+  const answer = P('I live in Giza', { ar: 'قول اسمك وبلدك' });
+  const copy = P('I would like a ticket', { ar: 'اسأل عن الساعة.', say: 'What time is it?', copy: true });
+  assert(/A missing part = no/.test(answer), 'الفرع من غير TARGET ناقصه قاعدة «الناقص = لا»');
+  assert(answer.indexOf('TARGET') < 0, 'TARGET ظهر في فرع الإجابة');
+  assert(/Label each line/.test(answer) && /HINT: Arabic/.test(answer), 'طلب الليبلات مش في فرع الإجابة');
+  assert(/TARGET: "What time is it\?"/.test(copy), 'TARGET مش في فرع التقليد');
+  return 'الفرعين';
+});
+
+check('البارسر بيسامح رد من غير ليبل: تنصيص = SAY، عربي = HINT', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction tsayParse(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const P = new Function(h.slice(at, end) + '\nreturn tsayParse;')();
+  /* الرد الخام اللي الناشر شافه: جملة بين تنصيص + عربي من غير HINT: */
+  const v = P('ANSWERS yes\nCORRECT: no\n"I live in Giza."\nإنت قلت مكان سكنك بس، لازم تقول اسمك كمان');
+  assert(v && v.say === 'I live in Giza.', 'SAY مش متلقط من التنصيص: ' + JSON.stringify(v && v.say));
+  assert(v && /اسمك/.test(v.hint), 'HINT مش متلقط من السطر العربي: ' + JSON.stringify(v && v.hint));
+  return 'SAY + HINT من غير ليبل';
 });
