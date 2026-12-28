@@ -210,8 +210,7 @@ var CloudAuth = {
   async ensureFresh() {
     const s = this.session();
     if (!s) return null;
-    /* b86: هامش ٩٠ ثانية — التوكن اللي بيفضل ٥ ثواني بيوصل منتهي للدالة */
-    if (s.expires_at && s.expires_at - 90000 > Date.now()) return s;
+    if (s.expires_at && s.expires_at > Date.now()) return s;
     const r = await this.refresh();
     if (r && r.ok) return this.session();
     /* فشل شبكة/سيرفر: نرجّع الجلسة القديمة زي ما هي بدل null — الطلب اللي مستني
@@ -386,8 +385,7 @@ var CloudSync = {
         wrong: (e.s || e.said) ? String(e.s || e.said).slice(0, 300) : null,   /* نفس طول q محليًا — عشان الرجوع من السحابة ميقصّش السؤال */
         /* b36: العدد من e.n — e.c هو نص التصحيح، وNumber(نص)=NaN فكان بيرفع null والصف بيترفض 400 */
         /* b77: e.n مش موجود على الصفوف القديمة — بنقرا e.c كمان بدل ما كل صف يبقى 1 */
-        /* b86: تحويل صارم لرقم صحيح — القيمة النصية بترجع 400 من السيرفر */
-        mistake_count: (function () { const raw = (e.n != null ? e.n : e.c); const v = Math.floor(Number(raw)); return (isFinite(v) && v >= 0 && v <= 9999) ? v : 1; })(),
+        mistake_count: (function () { const raw = (e.n != null ? e.n : e.c); const v = Math.floor(Number(raw)); return (isFinite(v) && v >= 0) ? v : 1; })(),
         rule: this.bookPack(e) || (e.rule ? String(e.rule).slice(0, 60) : null),
         last_seen: new Date(Number(e.t) || Date.now()).toISOString()
       });

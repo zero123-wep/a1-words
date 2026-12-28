@@ -969,8 +969,7 @@ function pickEnVoice() {
   return us || en[0];
 }
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-  /* b87: addEventListener بدل دهس أي مستمع تاني */
-  try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { ENVOICE = pickEnVoice(); }); else speechSynthesis.onvoiceschanged = () => { ENVOICE = pickEnVoice(); }; ENVOICE = pickEnVoice(); } catch (e) { failNote('أصوات النظام', e); }
+  try { speechSynthesis.onvoiceschanged = () => { ENVOICE = pickEnVoice(); }; ENVOICE = pickEnVoice(); } catch (e) {}
 }
 /* نص النطق: `say` لو موجود — ٢٣ كلمة `en` بتاعها فيه الرقم ملزوق بالكلمة («0 zero»)
    فالمحرك كان بيقراها «zero zero». العرض بيفضل `en`، والصوت بياخد `say`. */
@@ -1094,22 +1093,7 @@ function _icoBuild(n, s = 18, extra = '') {
 /* ---------- nav ---------- */
 const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['sent', 'الجمل', IC.chat], ['skills', 'المهارات', IC.shield], ['talk', 'محادثة', IC.chat], ['book', 'مراجعة', IC.book], ['progress', 'تقدمي', IC.chart]];
 let route = { name: 'home' };
-/* b86: تنظيف الشاشة قبل أي انتقال — أي مؤقّت/مايك/صوت من الشاشة القديمة يتقفل */
-function screenCleanup() {
-  try { if (typeof sndAbort === 'function') sndAbort(); } catch (e) { failNote('تنظيف الصوت', e); }
-  try { if (typeof sttStop === 'function') sttStop(); } catch (e) { failNote('تنظيف التفريغ', e); }
-  try { if (STT_TMR) { clearTimeout(STT_TMR); STT_TMR = null; } } catch (e) {}
-  try { if (AI_REC) { const r = AI_REC; AI_REC = null; try { r.stop(); } catch (e2) {} } } catch (e) {}
-  try { if (GST_TIMER) { clearTimeout(GST_TIMER); GST_TIMER = null; } } catch (e) {}
-  try { if (typeof ttsStop === 'function') ttsStop(); } catch (e) {}
-  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
-  try { if (typeof AUD !== 'undefined' && AUD) { AUD.pause(); AUD = null; } } catch (e) {}
-  try { if (PURL) { URL.revokeObjectURL(PURL); PURL = null; } } catch (e) {}
-  try { if (typeof callEnd === 'function' && TALK) callEnd(true); } catch (e) {}
-  try { if (TALK && TALK.reqSeq) TALK.reqSeq++; } catch (e) {}   /* أي رد قديم يتلغي */
-  try { TALK = null; } catch (e) {}
-}
-function go(name, params = {}) { try { screenCleanup(); } catch (e) { failNote('تنظيف الشاشة', e); } route = { name, ...params }; render(); }
+function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
   const n = $('#nav');
   const cur = route.name === 'topic' ? 'words' : (route.name === 'tsay' || route.name === 'talk') ? 'talk' : route.name;
@@ -4183,8 +4167,7 @@ function vocabItem(w, pool, dir) {
   const list = shuffleIn([w, ...distract]);
   return {
     kind: 'mcq', sec: 'word', w,
-    /* b86: الإنجليزي جوّه «» بيتعزل بـbdi — وإلا بيتقلب في RTL */
-    q: dir === 'en2ar' ? `إيه معنى «${bdi(escH(w.en))}»؟` : `إيه الكلمة اللي معناها «${escH(w.ar)}»؟`,
+    q: dir === 'en2ar' ? `إيه معنى «${w.en}»؟` : `إيه الكلمة اللي معناها «${w.ar}»؟`,
     opts: list.map((x) => (dir === 'en2ar' ? x.ar : x.en)),
     a: list.findIndex((x) => x.id === w.id)
   };
@@ -6831,8 +6814,7 @@ function gGuidePart(p, i) {
 /* يقسم السطر لأجزاء عربي/إنجليزي ويلف الإنجليزي في span LTR عشان الترتيب مايتلخبطش */
 function mixDir(t) {
   const parts = String(t == null ? '' : t).split(/([A-Za-z][A-Za-z0-9''’\-\s.,!?;:"()/]*)/g);
-  /* b87: أي نص متغيّر بيتفلتر قبل الحقن */
-  return parts.map((x) => (/[A-Za-z]/.test(x) ? `<span dir="ltr" style="unicode-bidi:isolate">${escH(x)}</span>` : escH(x))).join('');
+  return parts.map((x) => (/[A-Za-z]/.test(x) ? `<span dir="ltr" style="unicode-bidi:isolate">${x}</span>` : x)).join('');
 }
 function gGuidePages(G) {
   const pages = [{ t: 'goal' }, { t: 'diag' }];
@@ -9079,7 +9061,7 @@ function autoSkillGuide(k, id) {
         body: ['كل كارت فيه الكلمة ومعناها ونطقها، ودوس على أيقونة الصوت تسمعها.'],
         ex: grp.map((w) => ({ en: w.en, ar: w.ar + ((PRON_VISIBLE && w.pr) ? ' · ' + w.pr : ''), why: 'من كلمات الوحدة' })),
         check: i === 0 ? {
-          q: `إيه معنى «${bdi(escH(grp[0].en))}»؟`,
+          q: `إيه معنى «${grp[0].en}»؟`,
           opts: [grp[0].ar, ...ws.filter((x) => x.en !== grp[0].en).slice(0, 2).map((x) => x.ar)],
           a: 0,
           why: `${grp[0].en} = ${grp[0].ar}.`,
@@ -9135,7 +9117,7 @@ function autoSkillGuide(k, id) {
           table: { head: ['الكلمة', 'المعنى'], rows: (r.gloss || []).slice(0, 8) },
           body: ['دي الكلمات اللي ممكن توقفك في النص.'],
           check: (r.gloss && r.gloss[0]) ? {
-            q: `إيه معنى «${bdi(escH(r.gloss[0][0]))}»؟`,
+            q: `إيه معنى «${r.gloss[0][0]}»؟`,
             opts: [r.gloss[0][1], ...(r.gloss.slice(1, 3).map((g) => g[1]))],
             a: 0,
             why: `${r.gloss[0][0]} = ${r.gloss[0][1]}.`,
@@ -9330,7 +9312,7 @@ function gMakeTranslate(id, base) {
   const opts = gShuffle([pickEx.ar, ...others]);
   return {
     kind: 'mcq', sec: 'grammar',
-    q: `«${bdi(escH(pickEx.en))}» معناها إيه؟`,
+    q: `«${pickEx.en}» معناها إيه؟`,
     opts: opts, a: opts.indexOf(pickEx.ar),
     why: 'من أمثلة الدرس نفسه.',
   };
@@ -9613,8 +9595,7 @@ function storyGlossTap(i) {
   SEP.gloss = { w: pair[0], ar: pair[1] };
   // الكلمة الجديدة تدخل المراجعة بكرة (لأنه قابلها فعلًا)
   const w = WORDS.filter((x) => x.en.toLowerCase() === String(pair[0]).toLowerCase())[0];
-  /* b87: صف الكلمة لازم يبقى فيه rev — أي سحب من السيرفر بيمسح الصفوف اللي بلا rev */
-  if (w && !S.words[w.id]) { S.words[w.id] = mrec({ box: 0, due: (function () { const d = new Date(); d.setDate(d.getDate() + 1); return localDate(d); })(), seen: 1, reps: 0, last: todayKey(), rev: Date.now() }); save(); }
+  if (w && !S.words[w.id]) { S.words[w.id] = { box: 0, due: (function () { const d = new Date(); d.setDate(d.getDate() + 1); return localDate(d); })(), reps: 1, ok: 0, bad: 0, last: todayKey() }; save(); }
   render();
 }
 /* ================= معمل الاستماع: إملاء + محادثات ================= */
@@ -10898,13 +10879,13 @@ function sndResHtml(res, cur, g) {
   if (res.state === 'error') return `<div class="fb" style="margin-top:12px"><b>دوس على المايك واسمح له</b><span class="fbline">${res.msg || 'افتح المايك من إعدادات المتصفح، وبعدها دوس على المايك تاني.'}</span></div>`;
   if (res.v === 'ok') {
     return `<div class="fb ok" style="margin-top:12px">
-      <b>المتصفح سمع «${bdi(escH(res.heard))}» ✓</b>
+      <b>المتصفح سمع «${res.heard}» ✓</b>
       <span class="fbline">كلامك مفهوم للآلة. ده مش تحليل صوت — معناه إن المتصفح فهم الكلمة الصح، ومش معناه إن كل حرف مظبوط.</span>
     </div>`;
   }
   if (res.v === 'swap') {
     return `<div class="fb bad" style="margin-top:12px">
-      <b>المتصفح سمع «${bdi(escH(res.heard))}» مش «${bdi(escH(cur.p.a))}»</b>
+      <b>المتصفح سمع «${res.heard}» مش «${cur.p.a}»</b>
       <span class="fbline">«${cur.p.b}» = ${cur.p.br}. يعني الحرف اللي بيفرق بينهم بان غلط عندك — دي أقوى حاجة الفحص ده بيعرف يقولها بصدق.</span>
       <span class="fbline" style="margin-top:6px"><b>الطريقة:</b> ${g ? g.tip : ''}</span>
     </div>`;
@@ -11130,13 +11111,7 @@ function pronToggleRec() {
     PREC.start(); PRON.rec = true; render();
   }).catch((e) => { const n = (e && e.name) || ''; toast(n === 'NotAllowedError' ? 'المايك مقفول للسايت — القفل جنب اللينك → الأذونات → الميكروفون → سماح' : n === 'NotFoundError' ? 'مفيش مايك متاح' : 'التسجيل فشل (' + (n || 'unknown') + ')'); });
 }
-/* b87: مرجع للـAudio — نقدر نوقفه ونمسح الـblob */
-let PRAUD = null;
-function pronPlayMine() {
-  if (!PURL) return;
-  try { if (PRAUD) { PRAUD.pause(); PRAUD = null; } } catch (e) {}
-  try { PRAUD = new Audio(PURL); PRAUD.play().catch(() => {}); } catch (e) { failNote('تشغيل التسجيل', e); }
-}
+function pronPlayMine() { if (PURL) { const a = new Audio(PURL); a.play(); } }
 function pronCheck() {
   const pool = pronPool().slice(0, 30);
   const p = pool[PRON.i]; if (!p) return;
@@ -13464,8 +13439,7 @@ async function aiCall(msgs, opt) {
           continue;
         }
         if (e && e.status === 401 && a === 0) {
-          /* b86: توكن منتهي — تجديد قسري (مش بس لما expires_at يبان فات) وبعدها محاولة تانية */
-          try { if (typeof CloudAuth !== 'undefined' && CloudAuth.refresh) await CloudAuth.refresh(); } catch (e2) { failNote('تجديد الجلسة', e2); }
+          /* توكن منتهي: نجدّد ونحاول تاني مرة واحدة */
           await aiFresh(6000);
           continue;
         }
@@ -15662,7 +15636,7 @@ function aiCoachRun(txt, target, t0) {
 function lfPulse(el) { if (!el) return; try { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } catch (e) {} }
 function lfScrollNext() {
   setTimeout(() => {
-    const b = app.querySelector('[data-lfnext]');
+    const b = document.querySelector('[data-lfnext]');
     if (!b) return;
     try { b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
     lfPulse(b);
@@ -16590,7 +16564,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.392';
+const APP_VER = '5.390';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
