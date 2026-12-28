@@ -610,10 +610,10 @@ check('B13: المايك لو ما ردّش، الشاشة بتقول وتفضل
 
 check('نسخة واحدة لكل إصدار: APP_VER وCACHE متطابقين', () => {
   const v = (html.match(/const APP_VER = '([0-9.]+)'/) || [])[1];
-  assert(v === '5.330', 'APP_VER = ' + v + ' (المفروض 5.330)');
+  assert(v === '5.331', 'APP_VER = ' + v + ' (المفروض 5.331)');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const c = (sw.match(/const CACHE = '([^']+)'/) || [])[1] || '';
-  assert(c.indexOf('5.330') >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار');
+  assert(c.indexOf('5.331') >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار');
   /* اسم الكاش لازم يكون مشتق من هاش البناء نفسه (مش مكتوب بالإيد) */
   const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'index.html'))).digest('hex').slice(0, 8);
   assert(c === 'a1w-v' + v + '-' + h, 'CACHE = ' + c + ' والمفروض a1w-v' + v + '-' + h + ' (هاش البناء)');

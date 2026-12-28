@@ -10571,7 +10571,14 @@ function lfBuild(k, id) {
     steps.push({ t: 'write', open: true, minWords: 5, ar: 'اكتب جملة واحدة بكلماتك عن النص.', keys: (sec.gloss || []).slice(0, 1).map((g) => g[0]), model: firstSent });
   } else if (k === 'write') {
     steps.push({ t: 'teach', why: why, title: 'قبل ما تكتب', ar: 'الكتابة في المستوى ده: ترتيب كلمات، تكميل فراغ، وبعدها سؤالين إنتاج من أنواع مختلفة. خد بالك من ترتيب الجملة الإنجليزية: فاعل + فعل + باقي الجملة.' });
-    (sec.items || []).filter((x) => x.kind === 'order').slice(0, 1).forEach((x) => steps.push({ t: 'order', item: x }));
+    /* سؤال الترتيب من البنك كان بيتحط زي ما هو — كلماته بترتيبها الصح، فالتمرين بلا معنى.
+       دلوقتي بيخلط، ومضمون إن الترتيب مش الترتيب الصح. */
+    (sec.items || []).filter((x) => x.kind === 'order').slice(0, 1).forEach((x) => {
+      const correct = String((x && (x.a || x.model)) || '').trim();
+      const base = correct ? correct.split(/\s+/) : (Array.isArray(x && x.words) ? x.words.slice() : []);
+      const mixed = base.length > 1 ? lfShuffle(base, 'bank:' + correct) : base;
+      steps.push({ t: 'order', item: Object.assign({}, x, { words: mixed, a: correct || (x && x.a) }) });
+    });
     (sec.items || []).filter((x) => x.kind === 'fill').slice(0, 1).forEach((x) => steps.push({ t: 'mcq', item: Object.assign({}, x, { q: x.q || (((x.before || '') + ' ___ ' + (x.after || '')).trim()) }) }));
     /* سؤال متحقق من البنك + سؤال مركّب على كلمة الدرس نفسها (نص فريد لكل درس) */
     lfWriteQuestions(id, info).forEach((q) => steps.push(lfStepFromQ(q, 'write')));
@@ -14162,7 +14169,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.330';
+const APP_VER = '5.331';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
