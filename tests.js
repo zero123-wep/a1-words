@@ -3687,3 +3687,31 @@ check('b100-ب: حراسة المحاضرة واسعة + أسباب محلية �
   assert(src.indexOf('if (words.length < 2 || words.length > 4) return') >= 0, 'حد الكلمات مش متحقق');
   return '١١ سبب';
 });
+
+check('b101: تصحيحات المحتوى — ٨ كلمات · u3 · u1 · u12 · التكرار', () => {
+  const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
+  const w = (id) => (W.find((e) => e.id === id) || {}).ar || '';
+  const want = { 630: 'معايا فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سنّة (ضرس)', 1093: 'تعبان (حيوان)' };
+  Object.keys(want).forEach((k) => assert(w(Number(k)) === want[k], 'كلمة ' + k + ' = «' + w(Number(k)) + '»'));
+  const r3 = U.u3.read.items;
+  assert(r3[3].opts[0] === 'المدرّسة' && r3[3].opts.indexOf('المدرسة') > 0 && r3[3].a === 0, 'u3.read.3 مش متصلح');
+  assert(r3[5].q.indexOf('لصاحبته') >= 0 && r3[5].why.indexOf('صاحبه') < 0, 'u3.read.5 مش متصلح');
+  assert(U.u1.read.items[0].q === 'مين اللي بيحكي النص؟', 'u1.read.0 مش متصلح');
+  ['I\'m sorry', 'Not now', 'I don\'t know'].forEach((bad) => {
+    assert(U.u1.read.text.indexOf(bad) < 0, 'الخيار «' + bad + '» موجود في النص');
+  });
+  U.u12.grammar.items.forEach((it, i) => assert(it.q.indexOf('«') < 0 && it.q.indexOf('»') < 0, 'u12 سؤال ' + i + ' فيه علامات تنصيص'));
+  const seen = {}; let dup = 0;
+  Object.keys(U).forEach((k) => {
+    U[k].grammar.items.forEach((it) => {
+      const n = it.q.replace(/[\s\.\?\!\u0600-\u06FF]+/g, ' ').trim().toLowerCase();
+      if (seen[n]) dup++; else seen[n] = k;
+    });
+  });
+  const units = Object.keys(U).length;
+  assert(dup <= units * 2, 'التكرار ' + dup + ' أكبر من ٢ لكل وحدة (' + units + ' وحدة)');
+  const had = U.u21.grammar.items.filter((it) => /\bhad\b/i.test(it.q) || /had/.test(it.why)).length;
+  assert(had >= 5, 'u21 مش معظمه had — ' + had);
+  return 'تكرار ' + dup + ' على ' + units + ' وحدة · had في u21: ' + had;
+});

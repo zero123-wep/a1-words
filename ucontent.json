@@ -209,14 +209,14 @@
    ],
    "items": [
     {
-     "q": "إيه اسم صاحب النص؟",
+     "q": "مين اللي بيحكي النص؟",
      "opts": [
       "Ali",
       "Omar",
       "Sara"
      ],
      "a": 1,
-     "why": "النص بيبدأ بـ «My name is Omar» — فالاسم عمر."
+     "why": "النص بيبدأ بـ «My name is Omar» — فاللي بيحكي عمر."
     },
     {
      "q": "سارة منين؟",
@@ -242,8 +242,8 @@
      "q": "سارة قالت إيه أول ما قابلت عمر؟",
      "opts": [
       "Nice to meet you",
-      "Good night",
-      "See you tomorrow"
+      "I'm sorry",
+      "Not now"
      ],
      "a": 0,
      "why": "سارة قالتها لما اتعرّفوا: «Nice to meet you»."
@@ -262,8 +262,8 @@
      "q": "رد على «How are you doing?» بإيه؟",
      "opts": [
       "I'm OK, thanks",
-      "Goodbye",
-      "Sorry"
+      "I don't know",
+      "Not now"
      ],
      "a": 0,
      "why": "«I'm OK, thanks»."
@@ -1110,45 +1110,14 @@
      }
     },
     {
-     "q": "This is ___ friend, Sara.",
+     "q": "___ you help me, please?",
      "opts": [
-      "my",
-      "I",
-      "me"
+      "Could",
+      "Are",
+      "Do"
      ],
      "a": 0,
-     "why": "قبل الاسم بنستخدم my.",
-     "card": {
-      "title": "السؤال عن المعلومات: What's your …? / How old are you?",
-      "explain": [
-       "بنبدأ السؤال بـ What's your + الكلمة: What's your address? What's your phone number?",
-       "العمر ليه سؤال خاص: How old are you? والجواب I am + الرقم + years old."
-      ],
-      "table": {
-       "head": [
-        "السؤال",
-        "المعنى",
-        "مثال"
-       ],
-       "rows": [
-        [
-         "What's your …?",
-         "إيه … بتاعك؟",
-         "What's your address?"
-        ],
-        [
-         "How old are you?",
-         "عندك كام سنة؟",
-         "How old are you? I'm twenty-one."
-        ],
-        [
-         "Where are you from?",
-         "إنت منين؟",
-         "Where are you from? I'm from Egypt."
-        ]
-       ]
-      }
-     }
+     "why": "«Could you …?» طلب مؤدب."
     }
    ]
   },
@@ -1281,12 +1250,12 @@
     {
      "q": "مين قال «good luck»؟",
      "opts": [
-      "المدرسة",
+      "المدرّسة",
       "عمر",
-      "المدرّس"
+      "المدرسة"
      ],
      "a": 0,
-     "why": "المدرسة اللي قالتها."
+     "why": "المدرّسة (الست اللي بتدرّس) هي اللي قالتها — مش المدرسة (المبنى)."
     },
     {
      "q": "عمر رد بإيه؟",
@@ -1299,14 +1268,14 @@
      "why": "آخر سطر في النص."
     },
     {
-     "q": "عمر قال إيه لصاحبه في الحفلة؟",
+     "q": "عمر قال إيه لصاحبته في الحفلة؟",
      "opts": [
       "مبروك",
       "آسف",
       "مع السلامة"
      ],
      "a": 0,
-     "why": "عمر قال «Congratulations!»، وصاحبته ردّت «thank you»."
+     "why": "عمر قال «Congratulations!»، وسارة ردّت «thank you»."
     },
     {
      "q": "الخطاب بيبدأ بإيه؟",
@@ -1633,127 +1602,34 @@
      }
     },
     {
-     "q": "Can you ___ that again, please?",
+     "q": "There are ___ books on the shelf.",
      "opts": [
-      "repeat",
-      "repeats",
-      "repeating"
+      "five",
+      "fives",
+      "fifth"
      ],
      "a": 0,
-     "why": "بعد can بنستخدم الفعل المجرد.",
-     "card": {
-      "title": "الطلب المؤدب + النفي بـ don't",
-      "explain": [
-       "الطلب المؤدب: Can you ... , please? — Can you repeat that, please?",
-       "النفي في المضارع: I don't + الفعل — I don't know / I don't understand."
-      ],
-      "table": {
-       "head": [
-        "الجملة",
-        "المعنى"
-       ],
-       "rows": [
-        [
-         "Can you repeat that, please?",
-         "ممكن تعيد تاني لو سمحت؟"
-        ],
-        [
-         "I don't understand.",
-         "مش فاهم."
-        ],
-        [
-         "What does it mean?",
-         "معناها إيه؟"
-        ],
-        [
-         "How do you spell it?",
-         "بتتكتب إزاي؟"
-        ]
-       ]
-      }
-     }
+     "why": "بعد الرقم الاسم بيبقى جمع."
     },
     {
-     "q": "___ a nice day!",
+     "q": "I have ___ brothers.",
      "opts": [
-      "Have",
-      "Do",
-      "Make"
+      "two",
+      "twos",
+      "second"
      ],
      "a": 0,
-     "why": "التحية: Have a nice day.",
-     "card": {
-      "title": "الطلب المؤدب + النفي بـ don't",
-      "explain": [
-       "الطلب المؤدب: Can you ... , please? — Can you repeat that, please?",
-       "النفي في المضارع: I don't + الفعل — I don't know / I don't understand."
-      ],
-      "table": {
-       "head": [
-        "الجملة",
-        "المعنى"
-       ],
-       "rows": [
-        [
-         "Can you repeat that, please?",
-         "ممكن تعيد تاني لو سمحت؟"
-        ],
-        [
-         "I don't understand.",
-         "مش فاهم."
-        ],
-        [
-         "What does it mean?",
-         "معناها إيه؟"
-        ],
-        [
-         "How do you spell it?",
-         "بتتكتب إزاي؟"
-        ]
-       ]
-      }
-     }
+     "why": "الرقم + اسم جمع."
     },
     {
-     "q": "I don't ___ the question.",
+     "q": "She is ___ years old.",
      "opts": [
-      "understands",
-      "understand",
-      "understanding"
+      "ten",
+      "tens",
+      "tenth"
      ],
-     "a": 1,
-     "why": "بعد don't الفعل بدون s.",
-     "card": {
-      "title": "الطلب المؤدب + النفي بـ don't",
-      "explain": [
-       "الطلب المؤدب: Can you ... , please? — Can you repeat that, please?",
-       "النفي في المضارع: I don't + الفعل — I don't know / I don't understand."
-      ],
-      "table": {
-       "head": [
-        "الجملة",
-        "المعنى"
-       ],
-       "rows": [
-        [
-         "Can you repeat that, please?",
-         "ممكن تعيد تاني لو سمحت؟"
-        ],
-        [
-         "I don't understand.",
-         "مش فاهم."
-        ],
-        [
-         "What does it mean?",
-         "معناها إيه؟"
-        ],
-        [
-         "How do you spell it?",
-         "بتتكتب إزاي؟"
-        ]
-       ]
-      }
-     }
+     "a": 0,
+     "why": "«ten years old»."
     }
    ]
   },
@@ -3163,45 +3039,14 @@
      }
     },
     {
-     "q": "It's ___ first of May.",
+     "q": "The film starts ___ eight o'clock.",
      "opts": [
-      "the",
-      "a",
-      "in"
+      "in",
+      "on",
+      "at"
      ],
-     "a": 0,
-     "why": "التاريخ: on the first of May.",
-     "card": {
-      "title": "التاريخ: in + الشهر · on + اليوم · on the + رقم ترتيبي",
-      "explain": [
-       "الشهور بناخدها in: in May · in July. والأيام on: on Monday · on Friday.",
-       "التاريخ الكامل: on the third of May — بنستخدم رقم ترتيبي بعد the."
-      ],
-      "table": {
-       "head": [
-        "التعبير",
-        "المعنى",
-        "مثال"
-       ],
-       "rows": [
-        [
-         "in + شهر",
-         "في شهر",
-         "My birthday is in April."
-        ],
-        [
-         "on + يوم",
-         "في يوم",
-         "The class is on Monday."
-        ],
-        [
-         "on the + رقم ترتيبي",
-         "في تاريخ معين",
-         "It's on the first of June."
-        ]
-       ]
-      }
-     }
+     "a": 2,
+     "why": "مع الساعة بنقول «at»."
     }
    ],
    "title": "حروف الجر مع الوقت: in / on / at",
@@ -3687,15 +3532,14 @@
      "card": {}
     },
     {
-     "q": "We have lunch ___ the afternoon.",
+     "q": "It's half ___ six. (6:30)",
      "opts": [
-      "at",
-      "in",
-      "on"
+      "past",
+      "to",
+      "at"
      ],
-     "a": 1,
-     "why": "in the morning / in the afternoon / in the evening.",
-     "card": {}
+     "a": 0,
+     "why": "«half past six» يعني ٦ ونص."
     }
    ]
   },
@@ -4629,15 +4473,14 @@
      "card": {}
     },
     {
-     "q": "I go to the gym twice ___ week.",
+     "q": "My sister ___ two cats.",
      "opts": [
-      "in",
-      "a",
-      "the"
+      "have",
+      "has",
+      "having"
      ],
      "a": 1,
-     "why": "«twice a week» = مرتين في الأسبوع.",
-     "card": {}
+     "why": "مع she بنقول «has»."
     }
    ],
    "title": "المفرد والجمع + have / has",
@@ -5103,15 +4946,14 @@
      "card": {}
     },
     {
-     "q": "This is ___ sister.",
+     "q": "I am good ___ English.",
      "opts": [
-      "my",
-      "I",
-      "me"
+      "at",
+      "on",
+      "in"
      ],
      "a": 0,
-     "why": "«my» + الاسم.",
-     "card": {}
+     "why": "«good at» تعبير ثابت."
     }
    ],
    "title": "be + صفة + حرف جر ثابت",
@@ -5509,7 +5351,7 @@
      "why": "الفاعل الجمع يبقى «they»."
     },
     {
-     "q": "«This is» ___ «book». (بتاعها)",
+     "q": "This is ___ book. (بتاعها)",
      "opts": [
       "her",
       "she",
@@ -5589,7 +5431,7 @@
      "why": "«when» = إمتى."
     },
     {
-     "q": "«Can you help» ___? (إحنا)",
+     "q": "Can you help ___? (إحنا)",
      "opts": [
       "we",
       "our",
@@ -5989,37 +5831,34 @@
      "why": "قبل صوت متحرك زي «engineer» بنقول «an»."
     },
     {
-     "q": "___ is my friend. He is from Cairo.",
+     "q": "Is there ___ milk in the fridge?",
      "opts": [
-      "He",
-      "Him",
-      "His"
-     ],
-     "a": 0,
-     "why": "الفاعل يبقى «he».",
-     "card": {}
-    },
-    {
-     "q": "I saw ___ yesterday.",
-     "opts": [
-      "he",
-      "him",
-      "his"
+      "some",
+      "any",
+      "a"
      ],
      "a": 1,
-     "why": "بعد الفعل بنستخدم مفعول: «him».",
-     "card": {}
+     "why": "في السؤال بنقول «any»."
     },
     {
-     "q": "___ are students.",
+     "q": "There ___ a small shop near my house.",
      "opts": [
-      "They",
-      "Their",
-      "Them"
+      "is",
+      "are",
+      "be"
      ],
      "a": 0,
-     "why": "الفاعل الجمع يبقى «they».",
-     "card": {}
+     "why": "مفرد → «there is»."
+    },
+    {
+     "q": "There ___ many students in the class.",
+     "opts": [
+      "is",
+      "are",
+      "was"
+     ],
+     "a": 1,
+     "why": "جمع → «there are»."
     }
    ],
    "title": "some / any + there is / are",
@@ -6426,48 +6265,44 @@
      "card": {}
     },
     {
-     "q": "This book is more interesting ___ that one.",
+     "q": "I ___ a shower every morning.",
      "opts": [
-      "most",
-      "than",
-      "as"
-     ],
-     "a": 1,
-     "why": "المقارنة بـ «than».",
-     "card": {}
-    },
-    {
-     "q": "___ of my friends live in Cairo.",
-     "opts": [
-      "Many",
-      "More",
-      "Most"
-     ],
-     "a": 2,
-     "why": "«most of» = الأغلبية من.",
-     "card": {}
-    },
-    {
-     "q": "She is ___ engineer.",
-     "opts": [
-      "a",
-      "an",
-      "the"
-     ],
-     "a": 1,
-     "why": "قبل صوت متحرك زي «engineer» بنقول «an».",
-     "card": {}
-    },
-    {
-     "q": "___ is my friend. He is from Cairo.",
-     "opts": [
-      "He",
-      "Him",
-      "His"
+      "take",
+      "make",
+      "do"
      ],
      "a": 0,
-     "why": "الفاعل يبقى «he».",
-     "card": {}
+     "why": "«take a shower» تعبير ثابت."
+    },
+    {
+     "q": "She ___ the bus to work.",
+     "opts": [
+      "takes",
+      "makes",
+      "does"
+     ],
+     "a": 0,
+     "why": "«take the bus» تعبير ثابت."
+    },
+    {
+     "q": "We ___ dinner at eight.",
+     "opts": [
+      "have",
+      "make",
+      "do"
+     ],
+     "a": 0,
+     "why": "«have dinner» تعبير ثابت."
+    },
+    {
+     "q": "He ___ his teeth twice a day.",
+     "opts": [
+      "brushes",
+      "washes",
+      "cleans"
+     ],
+     "a": 0,
+     "why": "«brush your teeth» تعبير ثابت."
     }
    ],
    "title": "أفعال شائعة وتعبيراتها الثابتة",
@@ -6937,15 +6772,14 @@
      "card": {}
     },
     {
-     "q": "I don't have ___ money.",
+     "q": "Yesterday I ___ to the market.",
      "opts": [
-      "any",
-      "some",
-      "no"
+      "go",
+      "went",
+      "goed"
      ],
-     "a": 0,
-     "why": "في النفي بنقول «any».",
-     "card": {}
+     "a": 1,
+     "why": "«go» ماضيها الشاذ «went»."
     }
    ]
   },
@@ -9663,59 +9497,54 @@
      "card": {}
     },
     {
-     "q": "I want ___ apple.",
+     "q": "I ___ a big lunch yesterday.",
      "opts": [
-      "some",
-      "a",
-      "an"
-     ],
-     "a": 2,
-     "why": "«apple» بتبدأ بحركة → «an».",
-     "card": {}
-    },
-    {
-     "q": "Can I have ___ water, please?",
-     "opts": [
-      "a",
-      "any",
-      "some"
-     ],
-     "a": 2,
-     "why": "في الطلب بنقول «some».",
-     "card": {}
-    },
-    {
-     "q": "She likes ___ but she doesn't like fish.",
-     "opts": [
-      "chickens",
-      "chicken",
-      "a chicken"
+      "have",
+      "had",
+      "has"
      ],
      "a": 1,
-     "why": "اللحمة غير معدودة، والكلمة «chicken».",
-     "card": {}
+     "why": "ماضي «have» = «had»."
     },
     {
-     "q": "I'd like a glass ___ juice.",
+     "q": "She ___ a headache last night.",
      "opts": [
-      "from",
-      "of",
-      "for"
+      "had",
+      "have",
+      "having"
+     ],
+     "a": 0,
+     "why": "«had» ماضي have."
+    },
+    {
+     "q": "We ___ three big boxes at home.",
+     "opts": [
+      "had",
+      "has",
+      "having"
+     ],
+     "a": 0,
+     "why": "«had» مع we في الماضي."
+    },
+    {
+     "q": "There are two ___ in the kitchen.",
+     "opts": [
+      "dishs",
+      "dishes",
+      "dish"
      ],
      "a": 1,
-     "why": "a glass of juice.",
-     "card": {}
+     "why": "بعد sh بنزيد «es»."
     },
     {
-     "q": "There is ___ milk in the fridge.",
+     "q": "They ___ a good time at the party.",
      "opts": [
-      "a",
-      "any",
-      "some"
+      "had",
+      "have",
+      "has"
      ],
-     "a": 2,
-     "why": "في الجملة المثبتة بنقول «some».",
-     "card": {}
+     "a": 0,
+     "why": "ماضي «have» = «had»."
     }
    ],
    "title": "الماضي البسيط: had + الجمع بـ es",
@@ -10574,26 +10403,24 @@
      "card": {}
     },
     {
-     "q": "I need a new ___ for the winter.",
+     "q": "I need ___ new trousers.",
      "opts": [
-      "coats",
-      "coats'",
-      "coat"
+      "a",
+      "some",
+      "any"
      ],
-     "a": 2,
-     "why": "واحد بس، فالكلمة «coat».",
-     "card": {}
+     "a": 1,
+     "why": "الجمع الدايم بياخد «some»."
     },
     {
-     "q": "He ___ glasses because he can't see well.",
+     "q": "She bought a ___ dress.",
      "opts": [
-      "wears",
-      "wear",
-      "wearing"
+      "beautiful red",
+      "red beautiful",
+      "beauty red"
      ],
      "a": 0,
-     "why": "he → wears.",
-     "card": {}
+     "why": "الصفة قبل الاسم، والرأي قبل اللون."
     }
    ],
    "title": "some مع الجمع الدايم + الصفة قبل الاسم",
@@ -11023,15 +10850,14 @@
      "card": {}
     },
     {
-     "q": "This jacket is ___ blue.",
+     "q": "You should ___ a doctor.",
      "opts": [
-      "darker",
-      "dark",
-      "darkly"
+      "see",
+      "to see",
+      "seeing"
      ],
-     "a": 1,
-     "why": "الصفة بتيجي قبل الاسم، ومن غير «ly».",
-     "card": {}
+     "a": 0,
+     "why": "بعد «should» فعل مجرد."
     }
    ],
    "title": "جمع شاذ: feet / teeth + should + فعل مجرد",
@@ -11445,37 +11271,34 @@
      "card": {}
     },
     {
-     "q": "The doctor works in a ___.",
+     "q": "You must ___ your homework tonight.",
      "opts": [
-      "hospitals",
-      "hospital",
-      "hospital's"
-     ],
-     "a": 1,
-     "why": "مكان واحد، فالكلمة «hospital».",
-     "card": {}
-    },
-    {
-     "q": "You should ___ some water and rest.",
-     "opts": [
-      "drink",
-      "drinking",
-      "drinks"
+      "finish",
+      "to finish",
+      "finishing"
      ],
      "a": 0,
-     "why": "بعد «should» الفعل بيبقى مجرد.",
-     "card": {}
+     "why": "بعد «must» فعل مجرد."
     },
     {
-     "q": "She ___ her hands before eating.",
+     "q": "She is afraid ___ dogs.",
      "opts": [
-      "wash",
-      "washing",
-      "washes"
+      "of",
+      "from",
+      "at"
      ],
-     "a": 2,
-     "why": "she → washes.",
-     "card": {}
+     "a": 0,
+     "why": "«afraid of» تعبير ثابت."
+    },
+    {
+     "q": "I must ___ early tomorrow.",
+     "opts": [
+      "leave",
+      "leaves",
+      "to leave"
+     ],
+     "a": 0,
+     "why": "بعد «must» فعل مجرد."
     }
    ],
    "title": "must + فعل مجرد + afraid of",
@@ -11884,48 +11707,44 @@
      "card": {}
     },
     {
-     "q": "He is ___ of the dentist.",
+     "q": "She is ___ teacher.",
      "opts": [
-      "afraid",
-      "afraids",
-      "fear"
+      "a",
+      "an",
+      "the"
      ],
      "a": 0,
-     "why": "«afraid of» = خايف من.",
-     "card": {}
+     "why": "اسم مفرد معدود بياخد «a»."
     },
     {
-     "q": "My ___ hurt. I walked too much.",
+     "q": "There is ___ old mosque near here.",
      "opts": [
-      "feet",
-      "foot",
-      "foots"
-     ],
-     "a": 0,
-     "why": "جمع «foot» = «feet».",
-     "card": {}
-    },
-    {
-     "q": "I wash my ___ every morning.",
-     "opts": [
-      "tooths",
-      "tooth",
-      "teeth"
-     ],
-     "a": 2,
-     "why": "جمع «tooth» = «teeth».",
-     "card": {}
-    },
-    {
-     "q": "The doctor works in a ___.",
-     "opts": [
-      "hospitals",
-      "hospital",
-      "hospital's"
+      "a",
+      "an",
+      "—"
      ],
      "a": 1,
-     "why": "مكان واحد، فالكلمة «hospital».",
-     "card": {}
+     "why": "قبل حرف متحرك بنقول «an»."
+    },
+    {
+     "q": "I saw a ___ car.",
+     "opts": [
+      "big new",
+      "new big",
+      "bigs new"
+     ],
+     "a": 0,
+     "why": "الحجم قبل الحالة."
+    },
+    {
+     "q": "He lives in ___ small flat.",
+     "opts": [
+      "a",
+      "an",
+      "some"
+     ],
+     "a": 0,
+     "why": "مفرد معدود → «a»."
     }
    ],
    "title": "a + اسم مفرد + الصفة قبل الاسم",
@@ -12330,59 +12149,54 @@
      "card": {}
     },
     {
-     "q": "I ___ tired today.",
+     "q": "Cairo is ___ than Aswan.",
      "opts": [
-      "feels",
-      "feel",
-      "feeling"
+      "busy",
+      "busier",
+      "busiest"
      ],
      "a": 1,
-     "why": "I → feel.",
-     "card": {}
+     "why": "المقارنة: busy → busier."
     },
     {
-     "q": "You must ___ every day to be strong.",
+     "q": "This book is ___ than that one.",
      "opts": [
-      "exercise",
-      "exercising",
-      "exercised"
+      "cheap",
+      "cheaper",
+      "cheapest"
      ],
-     "a": 0,
-     "why": "بعد «must» الفعل بيبقى مجرد.",
-     "card": {}
+     "a": 1,
+     "why": "صفة قصيرة + er."
     },
     {
-     "q": "He is ___ of the dentist.",
+     "q": "My new phone is ___ than the old one.",
      "opts": [
-      "afraid",
-      "afraids",
-      "fear"
+      "good",
+      "better",
+      "best"
      ],
-     "a": 0,
-     "why": "«afraid of» = خايف من.",
-     "card": {}
+     "a": 1,
+     "why": "مقارنة good = better."
     },
     {
-     "q": "My ___ hurt. I walked too much.",
+     "q": "The metro is ___ than the bus.",
      "opts": [
-      "feet",
-      "foot",
-      "foots"
+      "fast",
+      "faster",
+      "fastest"
      ],
-     "a": 0,
-     "why": "جمع «foot» = «feet».",
-     "card": {}
+     "a": 1,
+     "why": "صفة قصيرة + er."
     },
     {
-     "q": "I wash my ___ every morning.",
+     "q": "Today is ___ than yesterday.",
      "opts": [
-      "tooths",
-      "tooth",
-      "teeth"
+      "hot",
+      "hotter",
+      "hottest"
      ],
-     "a": 2,
-     "why": "جمع «tooth» = «teeth».",
-     "card": {}
+     "a": 1,
+     "why": "نضفّع الحرف: hotter."
     }
    ],
    "title": "المقارنة: busier than",
@@ -12808,26 +12622,24 @@
      "card": {}
     },
     {
-     "q": "Our ___ mosque is very old.",
+     "q": "I go to school ___ bus.",
      "opts": [
-      "local",
-      "locally",
-      "near"
+      "by",
+      "on",
+      "in"
      ],
      "a": 0,
-     "why": "«local» = محلي (صفة قبل الاسم).",
-     "card": {}
+     "why": "«by bus» للمواصلات."
     },
     {
-     "q": "I ___ tired today.",
+     "q": "She travels ___ train.",
      "opts": [
-      "feels",
-      "feel",
-      "feeling"
+      "by",
+      "with",
+      "at"
      ],
-     "a": 1,
-     "why": "I → feel.",
-     "card": {}
+     "a": 0,
+     "why": "«by train»."
     }
    ],
    "title": "by / on + المواصلات",
@@ -13241,48 +13053,44 @@
      "card": {}
     },
     {
-     "q": "I go to work ___ foot.",
+     "q": "The bus arrived ___ time.",
      "opts": [
-      "in",
-      "by",
-      "on"
-     ],
-     "a": 2,
-     "why": "«on foot» = ماشي.",
-     "card": {}
-    },
-    {
-     "q": "We travelled ___ plane.",
-     "opts": [
-      "by",
       "on",
-      "in"
+      "in",
+      "at"
      ],
      "a": 0,
-     "why": "by plane / by train / by bus.",
-     "card": {}
+     "why": "«on time» = في الميعاد."
     },
     {
-     "q": "Downtown is ___ than my suburb.",
+     "q": "We ___ work at nine every day.",
      "opts": [
-      "busier",
-      "busy",
-      "busiest"
+      "start",
+      "starts",
+      "starting"
      ],
      "a": 0,
-     "why": "المقارنة: «busier than».",
-     "card": {}
+     "why": "مع we الفعل من غير s."
     },
     {
-     "q": "There is a big ___ in the centre of town.",
+     "q": "We ___ to Alexandria every summer.",
      "opts": [
-      "park",
-      "parks",
-      "parking"
+      "go",
+      "goes",
+      "going"
      ],
      "a": 0,
-     "why": "«a» + اسم مفرد.",
-     "card": {}
+     "why": "مع we الفعل من غير s."
+    },
+    {
+     "q": "They ___ football on Friday.",
+     "opts": [
+      "play",
+      "plays",
+      "playing"
+     ],
+     "a": 0,
+     "why": "مع they الفعل من غير s."
     }
    ],
    "title": "on time + المضارع مع we",
@@ -13725,15 +13533,14 @@
      "card": {}
     },
     {
-     "q": "The ___ to London leaves at 9.",
+     "q": "I'd like ___ a coffee, please.",
      "opts": [
-      "fly",
-      "flying",
-      "flight"
+      "to have",
+      "have",
+      "having"
      ],
-     "a": 2,
-     "why": "«flight» = رحلة طيران (اسم).",
-     "card": {}
+     "a": 0,
+     "why": "«I'd like to» + فعل مجرد."
     }
    ],
    "title": "التسوق: does / can / I'd like to + فعل مجرد",
@@ -14242,15 +14049,14 @@
      "card": {}
     },
     {
-     "q": "Do you have this ___ blue?",
+     "q": "She ___ her emails every morning.",
      "opts": [
-      "in",
-      "on",
-      "at"
+      "read",
+      "reads",
+      "reading"
      ],
-     "a": 0,
-     "why": "«in blue» = باللون الأزرق.",
-     "card": {}
+     "a": 1,
+     "why": "مع she الفعل بياخد s."
     }
    ]
   },
@@ -14721,86 +14527,24 @@
      }
     },
     {
-     "q": "My boss ___ the plan every week.",
+     "q": "He works ___ a nurse.",
      "opts": [
-      "check",
-      "checks",
-      "checking"
-     ],
-     "a": 1,
-     "why": "«my boss» مفرد → checks.",
-     "card": {
-      "title": "المضارع البسيط مع he/she/it + فعل + مفعول",
-      "explain": [
-       "مع he/she/it بنزود s على الفعل: She sends the report.",
-       "النفي بـ doesn't والفعل بيرجع أصله: He doesn't work on Friday."
-      ],
-      "table": {
-       "head": [
-        "الفاعل",
-        "الفعل",
-        "مثال"
-       ],
-       "rows": [
-        [
-         "I / you / we / they",
-         "send",
-         "I send a message."
-        ],
-        [
-         "he / she / it",
-         "sends",
-         "She sends the report."
-        ],
-        [
-         "he / she / it (نفي)",
-         "doesn't send",
-         "He doesn't send letters."
-        ]
-       ]
-      }
-     }
-    },
-    {
-     "q": "We ___ a customer every morning.",
-     "opts": [
-      "call",
-      "calls",
-      "calling"
+      "as",
+      "like",
+      "in"
      ],
      "a": 0,
-     "why": "we + الفعل من غير s: call.",
-     "card": {
-      "title": "المضارع البسيط مع he/she/it + فعل + مفعول",
-      "explain": [
-       "مع he/she/it بنزود s على الفعل: She sends the report.",
-       "النفي بـ doesn't والفعل بيرجع أصله: He doesn't work on Friday."
-      ],
-      "table": {
-       "head": [
-        "الفاعل",
-        "الفعل",
-        "مثال"
-       ],
-       "rows": [
-        [
-         "I / you / we / they",
-         "send",
-         "I send a message."
-        ],
-        [
-         "he / she / it",
-         "sends",
-         "She sends the report."
-        ],
-        [
-         "he / she / it (نفي)",
-         "doesn't send",
-         "He doesn't send letters."
-        ]
-       ]
-      }
-     }
+     "why": "«work as» + الوظيفة."
+    },
+    {
+     "q": "I work ___ home on Sunday.",
+     "opts": [
+      "from",
+      "as",
+      "at"
+     ],
+     "a": 0,
+     "why": "«work from home»."
     }
    ]
   },
@@ -15748,127 +15492,34 @@
      }
     },
     {
-     "q": "___ there a library in your school?",
+     "q": "She can ___ three languages.",
      "opts": [
-      "Is",
+      "speak",
+      "speaks",
+      "to speak"
+     ],
+     "a": 0,
+     "why": "بعد can فعل مجرد."
+    },
+    {
+     "q": "I can't ___ the door.",
+     "opts": [
+      "open",
+      "opens",
+      "opening"
+     ],
+     "a": 0,
+     "why": "بعد can't فعل مجرد."
+    },
+    {
+     "q": "___ you carry this bag, please?",
+     "opts": [
+      "Can",
       "Are",
       "Do"
      ],
      "a": 0,
-     "why": "السؤال عن مفرد: Is there …?",
-     "card": {
-      "title": "there is / there are في الفصل",
-      "explain": [
-       "there is + مفرد، و there are + جمع: There is a computer. There are twenty students.",
-       "النفي والسؤال: There isn't a library. Is there a dictionary?"
-      ],
-      "table": {
-       "head": [
-        "الجملة",
-        "المعنى",
-        "مثال"
-       ],
-       "rows": [
-        [
-         "there is",
-         "فيه (مفرد)",
-         "There is a book on the page."
-        ],
-        [
-         "there are",
-         "فيه (جمع)",
-         "There are thirty students."
-        ],
-        [
-         "Is there …?",
-         "فيه…؟",
-         "Is there a computer?"
-        ]
-       ]
-      }
-     }
-    },
-    {
-     "q": "There ___ a dictionary on the desk.",
-     "opts": [
-      "is",
-      "are",
-      "have"
-     ],
-     "a": 0,
-     "why": "«a dictionary» مفرد.",
-     "card": {
-      "title": "there is / there are في الفصل",
-      "explain": [
-       "there is + مفرد، و there are + جمع: There is a computer. There are twenty students.",
-       "النفي والسؤال: There isn't a library. Is there a dictionary?"
-      ],
-      "table": {
-       "head": [
-        "الجملة",
-        "المعنى",
-        "مثال"
-       ],
-       "rows": [
-        [
-         "there is",
-         "فيه (مفرد)",
-         "There is a book on the page."
-        ],
-        [
-         "there are",
-         "فيه (جمع)",
-         "There are thirty students."
-        ],
-        [
-         "Is there …?",
-         "فيه…؟",
-         "Is there a computer?"
-        ]
-       ]
-      }
-     }
-    },
-    {
-     "q": "There ___ two pens and a ruler in my bag.",
-     "opts": [
-      "is",
-      "are",
-      "has"
-     ],
-     "a": 1,
-     "why": "«two pens» جمع → are.",
-     "card": {
-      "title": "there is / there are في الفصل",
-      "explain": [
-       "there is + مفرد، و there are + جمع: There is a computer. There are twenty students.",
-       "النفي والسؤال: There isn't a library. Is there a dictionary?"
-      ],
-      "table": {
-       "head": [
-        "الجملة",
-        "المعنى",
-        "مثال"
-       ],
-       "rows": [
-        [
-         "there is",
-         "فيه (مفرد)",
-         "There is a book on the page."
-        ],
-        [
-         "there are",
-         "فيه (جمع)",
-         "There are thirty students."
-        ],
-        [
-         "Is there …?",
-         "فيه…؟",
-         "Is there a computer?"
-        ]
-       ]
-      }
-     }
+     "why": "«Can you …?» طلب."
     }
    ]
   },
@@ -16346,45 +15997,14 @@
      }
     },
     {
-     "q": "History is ___ for me.",
+     "q": "___ the door, please.",
      "opts": [
-      "difficult",
-      "difficulty",
-      "difficultly"
+      "Open",
+      "Opens",
+      "Opening"
      ],
      "a": 0,
-     "why": "محتاجين صفة: difficult.",
-     "card": {
-      "title": "can / can't + الفعل الأصلي",
-      "explain": [
-       "can + الفعل من غير to: I can read English. والنفي can't: I can't remember.",
-       "السؤال بـ Can في الأول: Can you explain?"
-      ],
-      "table": {
-       "head": [
-        "الجملة",
-        "المعنى",
-        "مثال"
-       ],
-       "rows": [
-        [
-         "can + فعل",
-         "يقدر",
-         "I can write a paragraph."
-        ],
-        [
-         "can't + فعل",
-         "ما يقدرش",
-         "I can't remember the rule."
-        ],
-        [
-         "Can you …?",
-         "تقدر…؟",
-         "Can you explain?"
-        ]
-       ]
-      }
-     }
+     "why": "الأمر بيبدأ بالفعل المجرد."
     }
    ]
   },
@@ -17202,15 +16822,14 @@
      "card": {}
     },
     {
-     "q": "He ___ football every Friday.",
+     "q": "I prefer tea ___ coffee.",
      "opts": [
-      "play",
-      "plays",
-      "playing"
+      "to",
+      "than",
+      "from"
      ],
-     "a": 1,
-     "why": "لو الفاعل «he» الفعل بياخد «s»: «plays».",
-     "card": {}
+     "a": 0,
+     "why": "«prefer A to B»."
     }
    ],
    "title": "prefer A to B + how often + الظروف",
@@ -18389,37 +18008,34 @@
      "card": {}
     },
     {
-     "q": "An elephant ___ a very big animal.",
+     "q": "There isn't ___ sugar in the cup.",
      "opts": [
-      "am",
-      "are",
-      "is"
-     ],
-     "a": 2,
-     "why": "«elephant» مفرد → «is».",
-     "card": {}
-    },
-    {
-     "q": "I can see two ___ in the river.",
-     "opts": [
-      "fish",
-      "fishes",
-      "fishs"
-     ],
-     "a": 0,
-     "why": "«fish» جمعها غالبًا «fish».",
-     "card": {}
-    },
-    {
-     "q": "The flowers ___ in the garden.",
-     "opts": [
-      "is",
-      "are",
-      "was"
+      "many",
+      "much",
+      "a lot"
      ],
      "a": 1,
-     "why": "«flowers» جمع → «are».",
-     "card": {}
+     "why": "«much» مع غير المعدود."
+    },
+    {
+     "q": "How ___ eggs do you need?",
+     "opts": [
+      "much",
+      "many",
+      "a lot"
+     ],
+     "a": 1,
+     "why": "«many» مع المعدود."
+    },
+    {
+     "q": "She has a very ___ bag.",
+     "opts": [
+      "nice small",
+      "small nice",
+      "nice smalls"
+     ],
+     "a": 0,
+     "why": "الرأي قبل الحجم."
     }
    ],
    "title": "many / much + الصفة قبل الاسم",
@@ -18806,26 +18422,24 @@
      "card": {}
     },
     {
-     "q": "There isn't ___ water in the bottle.",
+     "q": "The lesson was ___ . I learnt a lot.",
      "opts": [
-      "a lot",
-      "much",
-      "many"
+      "interesting",
+      "interested",
+      "interest"
      ],
-     "a": 1,
-     "why": "«water» غير معدود → «much».",
-     "card": {}
+     "a": 0,
+     "why": "الشيء بياخد «-ing»."
     },
     {
-     "q": "There ___ many birds in the tree.",
+     "q": "I am ___ in history.",
      "opts": [
-      "has",
-      "are",
-      "is"
+      "interesting",
+      "interested",
+      "interest"
      ],
      "a": 1,
-     "why": "«birds» جمع → «are».",
-     "card": {}
+     "why": "الشخص بياخد «-ed»."
     }
    ],
    "title": "-ing / -ed + الظرف really",
@@ -19995,48 +19609,44 @@
      "card": {}
     },
     {
-     "q": "I like tea, ___ I don't like coffee.",
+     "q": "I need some ___ about the course.",
      "opts": [
-      "so",
-      "and",
-      "but"
-     ],
-     "a": 2,
-     "why": "«but» للتناقض.",
-     "card": {}
-    },
-    {
-     "q": "Do you want tea ___ coffee?",
-     "opts": [
-      "and",
-      "or",
-      "but"
+      "informations",
+      "information",
+      "an information"
      ],
      "a": 1,
-     "why": "«or» = أو.",
-     "card": {}
+     "why": "«information» غير معدود."
     },
     {
-     "q": "He speaks English ___ French.",
+     "q": "There is a big ___ between the two phones.",
      "opts": [
-      "but",
-      "or",
-      "and"
+      "different",
+      "difference",
+      "differences"
      ],
-     "a": 2,
-     "why": "«and» بتجمع حاجتين.",
-     "card": {}
+     "a": 1,
+     "why": "«a difference» اسم مفرد."
     },
     {
-     "q": "She was tired, ___ she finished the work.",
+     "q": "She gave me a lot of ___ .",
      "opts": [
-      "because",
-      "so",
-      "but"
+      "advices",
+      "advice",
+      "an advice"
      ],
-     "a": 2,
-     "why": "«but» للتناقض.",
-     "card": {}
+     "a": 1,
+     "why": "«advice» غير معدود."
+    },
+    {
+     "q": "How ___ information do you need?",
+     "opts": [
+      "many",
+      "much",
+      "few"
+     ],
+     "a": 1,
+     "why": "«much» مع غير المعدود."
     }
    ],
    "title": "أسماء غير معدودة: information / difference",
@@ -20407,37 +20017,34 @@
      "card": {}
     },
     {
-     "q": "I stayed at home ___ it was raining.",
+     "q": "I bought these shoes ___ the internet.",
      "opts": [
-      "because",
-      "but",
-      "so"
+      "on",
+      "in",
+      "at"
      ],
      "a": 0,
-     "why": "«because» + السبب.",
-     "card": {}
+     "why": "«on the internet»."
     },
     {
-     "q": "It was raining, ___ I stayed at home.",
+     "q": "There are ___ of shops in this street.",
      "opts": [
-      "because",
-      "so",
-      "but"
+      "a lot",
+      "much",
+      "many"
      ],
-     "a": 1,
-     "why": "«so» + النتيجة.",
-     "card": {}
+     "a": 0,
+     "why": "«a lot of» مع الجمع."
     },
     {
-     "q": "I like tea, ___ I don't like coffee.",
+     "q": "I do my shopping ___ .",
      "opts": [
-      "so",
-      "and",
-      "but"
+      "online",
+      "on line",
+      "in line"
      ],
-     "a": 2,
-     "why": "«but» للتناقض.",
-     "card": {}
+     "a": 0,
+     "why": "«online» = على النت."
     }
    ],
    "title": "on the internet + a lot of + online shopping",
