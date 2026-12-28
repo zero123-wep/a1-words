@@ -2057,14 +2057,21 @@ function afterAuth() {
   }
   /* صاحب البيانات مجهول (كل اللي كتبوا قبل ٥٫٢٨٣) وفيه بيانات على الجهاز:
      الشاشة بتظهر دايمًا — عشان البيانات دي ممكن تكون مش بتاعة الحساب اللي داخل. */
-  const unknownOwner = !!(uid && S && !S.owner && Object.keys(S.words || {}).length);
   const localN = Object.keys((S && S.words) || {}).length;
-  if (!localN) { if (uid && S) { S.owner = uid; try { save(); } catch (e) {} } CloudSync.syncNow().then(() => render()); return; }
+  /* «فيه بيانات على الجهاز» مش الكلمات بس: دفتر أخطاء أو XP كفاية إن الشاشة تظهر.
+     كان الشرط على الكلمات لوحدها — جهاز فيه دفتر وXP من غير كلمات كان بيتبنى بصمت. */
+  const localBookN = (typeof bookCount === 'function') ? bookCount() : 0;
+  const hasLocal = localN > 0 || localBookN > 0 || Number((S && S.xp) || 0) > 0;
+  const unknownOwner = !!(uid && S && !S.owner && hasLocal);
+  if (!hasLocal) { if (uid && S) { S.owner = uid; try { save(); } catch (e) {} } CloudSync.syncNow().then(() => render()); return; }
   CloudAuth.ensureFresh().then((session) => {
     if (!session) { render(); return; }
     return CloudSync.peek(session).then((res) => {
       const rows = (res && res.rows) || [];
-      if (!rows.length) { CloudSync.syncNow().then(() => render()); return; }
+      if (!rows.length) {
+        if (unknownOwner) { MERGE = { localN: localN, localXp: S.xp || 0, localBook: localBookN, cloudN: 0, cloudBook: 0, rows: [], unknownOwner: true }; render(); return; }
+        CloudSync.syncNow().then(() => render()); return;
+      }
       const differ = rows.length !== localN || rows.some((r) => !S.words[r.word_id]);
       if (!differ && !unknownOwner) { CloudSync.syncNow().then(() => render()); return; }
       MERGE = { localN: localN, localXp: S.xp || 0, localBook: bookCount(), cloudN: rows.length, cloudBook: (res && res.book) || 0, rows: rows, unknownOwner: unknownOwner };
@@ -2128,6 +2135,47 @@ document.addEventListener('click', (e) => {
 
 
 /* ---------- الحساب: تسجيل ودخول ومزامنة (Supabase Auth) ---------- */
+/* نسخة احتياطية اتحفظت وقت مسح/استبدال: لازم يبقى فيه طريق يرجّعها.
+   قبل كده كانت بتتحفظ وتقعد من غير أي واجهة — فقدان بيانات من وجهة نظر المستخدم. */
+function backupCard() {
+  try {
+    const bw = (S && S._backupWords) || null;
+    const bb = (S && S._backupBook) || null;
+    const n = Object.keys(bw || {}).length + Object.keys(bb || {}).length;
+    if (!n) return '';
+    const when = S._backupAt ? new Date(S._backupAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) : '';
+    return `<div class="card" style="margin-top:14px;padding:16px;border-color:rgba(139,124,255,.4)">
+      <div class="between"><b style="font-size:13.5px">في تقدّم محفوظ على الجهاز</b><span class="kbd">${when}</span></div>
+      <p class="kbd" style="margin-top:8px;line-height:1.9">${fmt(Object.keys(bw || {}).length)} كلمة · ${fmt(Object.keys(bb || {}).length)} في الدفتر — محفوظة من قبل مسح أو استبدال.</p>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn primary" data-bk="restore" style="flex:1;padding:11px">رجّعها</button>
+        <button class="btn ghost" data-bk="drop" style="flex:1;padding:11px">امسحها</button>
+      </div>
+      <p class="kbd" id="bkMsg" style="margin-top:9px;min-height:16px"></p>
+    </div>`;
+  } catch (e) { return ''; }
+}
+function backupDo(kind) {
+  try {
+    if (kind === 'restore') {
+      const bw = S._backupWords || {}, bb = S._backupBook || {};
+      Object.keys(bw).forEach((id) => {
+        const cur = S.words[id], old = bw[id] || {};
+        if (!cur) S.words[id] = old;
+        else S.words[id] = Object.assign({}, old, { rev: Math.max(Number(cur.rev || 0), Number(old.rev || 0)) + 1 });
+      });
+      Object.keys(bb).forEach((id) => { if (!S.mistakes[id]) S.mistakes[id] = bb[id]; });
+      if (S._backupStats && !S.xp) { S.xp = Number(S._backupStats.xp || 0); }
+      delete S._backupWords; delete S._backupBook; delete S._backupStats; delete S._backupAt;
+      save(); render();
+      try { if (typeof CloudSync !== 'undefined') CloudSync.syncNow(); } catch (e) {}
+      toast('رجعت النسخة المحفوظة');
+      return;
+    }
+    delete S._backupWords; delete S._backupBook; delete S._backupStats; delete S._backupAt;
+    save(); render(); toast('اتمسحت النسخة المحفوظة');
+  } catch (e) {}
+}
 function accountCard() {
   const on = (typeof CloudAuth !== 'undefined') && CloudAuth.isIn();
   const u = on ? CloudAuth.user() : null;
@@ -2207,6 +2255,8 @@ function accDo(kind) {
   }).catch((e) => accMsg('مشكلة في الشبكة', true));
 }
 document.addEventListener('click', (e) => {
+  const bk = e.target.closest && e.target.closest('[data-bk]');
+  if (bk) { e.preventDefault(); backupDo(bk.getAttribute('data-bk')); return; }
   const b = e.target.closest && e.target.closest('[data-acc]');
   if (b) { e.preventDefault(); accDo(b.getAttribute('data-acc')); }
 });
@@ -2277,6 +2327,7 @@ function screenSettings() {
     </div>
 
     ${accountCard()}
+    ${backupCard()}
 
     <div class="card" style="margin-top:12px;padding:16px">
       <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
@@ -12431,7 +12482,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.284';
+const APP_VER = '5.285';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
