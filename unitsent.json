@@ -1,0 +1,2974 @@
+{
+ "units": [
+  {
+   "unit": 1,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u1-01",
+     "en": "Hello, I am Omar.",
+     "ar": "أهلا، أنا عمر.",
+     "len": 4
+    },
+    {
+     "id": "u1-02",
+     "en": "My name is Sara.",
+     "ar": "اسمي سارة.",
+     "len": 4
+    },
+    {
+     "id": "u1-03",
+     "en": "How are you?",
+     "ar": "إزيك؟",
+     "len": 3
+    },
+    {
+     "id": "u1-04",
+     "en": "I'm fine, thank you.",
+     "ar": "أنا كويس، شكرًا.",
+     "len": 4
+    },
+    {
+     "id": "u1-05",
+     "en": "Nice to meet you.",
+     "ar": "تشرفت بمعرفتك.",
+     "len": 4
+    },
+    {
+     "id": "u1-06",
+     "en": "Good morning, Omar.",
+     "ar": "صباح الخير يا عمر.",
+     "len": 3
+    },
+    {
+     "id": "u1-07",
+     "en": "See you later, Sara.",
+     "ar": "أشوفك بعدين يا سارة.",
+     "len": 4
+    },
+    {
+     "id": "u1-08",
+     "en": "I'm OK, thanks.",
+     "ar": "أنا تمام، شكرًا.",
+     "len": 3
+    },
+    {
+     "id": "u1-09",
+     "en": "How are you doing?",
+     "ar": "إزيك عامل إيه؟",
+     "len": 4
+    },
+    {
+     "id": "u1-10",
+     "en": "Good night, Omar.",
+     "ar": "تصبح على خير يا عمر.",
+     "len": 3
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u2-01",
+     "en": "Excuse me, are you Sara?",
+     "ar": "لو سمحت، انت سارة؟",
+     "len": 5
+    },
+    {
+     "id": "u2-02",
+     "en": "Yes, I am Omar.",
+     "ar": "أيوه، أنا عمر.",
+     "len": 4
+    },
+    {
+     "id": "u2-03",
+     "en": "No, I am not Sara.",
+     "ar": "لأ، أنا مش سارة.",
+     "len": 5
+    },
+    {
+     "id": "u2-04",
+     "en": "My friend is Sara.",
+     "ar": "صاحبتي سارة.",
+     "len": 4
+    },
+    {
+     "id": "u2-05",
+     "en": "How old are you?",
+     "ar": "عندك كام سنة؟",
+     "len": 4
+    },
+    {
+     "id": "u2-06",
+     "en": "Nice to meet you, Mr Ali.",
+     "ar": "تشرفت بمعرفتك يا أستاذ علي.",
+     "len": 6
+    },
+    {
+     "id": "u2-07",
+     "en": "Of course, my friend.",
+     "ar": "طبعًا يا صاحبي.",
+     "len": 4
+    },
+    {
+     "id": "u2-08",
+     "en": "Maybe he is my friend.",
+     "ar": "يمكن يكون صاحبي.",
+     "len": 5
+    },
+    {
+     "id": "u2-09",
+     "en": "My country is Egypt.",
+     "ar": "بلدي مصر.",
+     "len": 4
+    },
+    {
+     "id": "u2-10",
+     "en": "Can you introduce Sara?",
+     "ar": "تقدر تعرّفني بسارة؟",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 3,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u3-01",
+     "en": "Can you repeat that, please?",
+     "ar": "تقدر تعيد كده لو سمحت؟",
+     "len": 5
+    },
+    {
+     "id": "u3-02",
+     "en": "I don't understand this word.",
+     "ar": "مش فاهم الكلمة دي.",
+     "len": 5
+    },
+    {
+     "id": "u3-03",
+     "en": "What does it mean?",
+     "ar": "معناها إيه؟",
+     "len": 4
+    },
+    {
+     "id": "u3-04",
+     "en": "How do you spell it?",
+     "ar": "بتتكتب إزاي؟",
+     "len": 5
+    },
+    {
+     "id": "u3-05",
+     "en": "I don't know the answer.",
+     "ar": "مش عارف الإجابة.",
+     "len": 5
+    },
+    {
+     "id": "u3-06",
+     "en": "Thank you for your help.",
+     "ar": "شكرًا على مساعدتك.",
+     "len": 5
+    },
+    {
+     "id": "u3-07",
+     "en": "Good luck, Sara.",
+     "ar": "حظ سعيد يا سارة.",
+     "len": 3
+    },
+    {
+     "id": "u3-08",
+     "en": "Happy birthday, dear Sara.",
+     "ar": "عيد ميلاد سعيد يا سارة العزيزة.",
+     "len": 4
+    },
+    {
+     "id": "u3-09",
+     "en": "No problem, my friend.",
+     "ar": "مفيش مشكلة يا صاحبي.",
+     "len": 4
+    },
+    {
+     "id": "u3-10",
+     "en": "Have a nice day.",
+     "ar": "يوم سعيد.",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 4,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u4-01",
+     "en": "I am twenty.",
+     "ar": "أنا عندي عشرين سنة.",
+     "len": 3
+    },
+    {
+     "id": "u4-02",
+     "en": "Two and three is five.",
+     "ar": "اتنين وتلاتة خمسة.",
+     "len": 5
+    },
+    {
+     "id": "u4-03",
+     "en": "Ten and ten is twenty.",
+     "ar": "عشرة وعشرة عشرين.",
+     "len": 5
+    },
+    {
+     "id": "u4-04",
+     "en": "Seven, eight, nine, ten.",
+     "ar": "سبعة، تمانية، تسعة، عشرة.",
+     "len": 4
+    },
+    {
+     "id": "u4-05",
+     "en": "Is it nine?",
+     "ar": "هو تسعة؟",
+     "len": 3
+    },
+    {
+     "id": "u4-06",
+     "en": "Yes, it is nine.",
+     "ar": "أيوه، تسعة.",
+     "len": 4
+    },
+    {
+     "id": "u4-07",
+     "en": "One, two, three, four.",
+     "ar": "واحد، اتنين، تلاتة، أربعة.",
+     "len": 4
+    },
+    {
+     "id": "u4-08",
+     "en": "Twenty and thirty is fifty.",
+     "ar": "عشرين وتلاتين خمسين.",
+     "len": 5
+    },
+    {
+     "id": "u4-09",
+     "en": "I have three, not four.",
+     "ar": "معايا تلاتة مش أربعة.",
+     "len": 5
+    },
+    {
+     "id": "u4-10",
+     "en": "No, it is not eight.",
+     "ar": "لأ، مش تمانية.",
+     "len": 5
+    }
+   ]
+  },
+  {
+   "unit": 5,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u5-01",
+     "en": "How much is it?",
+     "ar": "بكام ده؟",
+     "len": 4
+    },
+    {
+     "id": "u5-02",
+     "en": "It's ten pounds.",
+     "ar": "بعشرة جنيه.",
+     "len": 3
+    },
+    {
+     "id": "u5-03",
+     "en": "This is too expensive.",
+     "ar": "ده غالي أوي.",
+     "len": 4
+    },
+    {
+     "id": "u5-04",
+     "en": "The price is fifty pounds.",
+     "ar": "السعر خمسين جنيه.",
+     "len": 5
+    },
+    {
+     "id": "u5-05",
+     "en": "I don't have any money.",
+     "ar": "معايايش فلوس.",
+     "len": 5
+    },
+    {
+     "id": "u5-06",
+     "en": "It is cheap.",
+     "ar": "ده رخيص.",
+     "len": 3
+    },
+    {
+     "id": "u5-07",
+     "en": "My card is in the bank.",
+     "ar": "كارتاتي في البنك.",
+     "len": 6
+    },
+    {
+     "id": "u5-08",
+     "en": "I have one hundred pounds.",
+     "ar": "معايا مية جنيه.",
+     "len": 5
+    },
+    {
+     "id": "u5-09",
+     "en": "The price is ninety pounds.",
+     "ar": "السعر تسعين جنيه.",
+     "len": 5
+    },
+    {
+     "id": "u5-10",
+     "en": "Is it free?",
+     "ar": "ده ببلاش؟",
+     "len": 3
+    }
+   ]
+  },
+  {
+   "unit": 6,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u6-01",
+     "en": "It is Monday.",
+     "ar": "النهارده الاتنين.",
+     "len": 3
+    },
+    {
+     "id": "u6-02",
+     "en": "Is it Tuesday?",
+     "ar": "هو التلات؟",
+     "len": 3
+    },
+    {
+     "id": "u6-03",
+     "en": "No, it is Wednesday.",
+     "ar": "لأ، الأربع.",
+     "len": 4
+    },
+    {
+     "id": "u6-04",
+     "en": "My birthday is in May.",
+     "ar": "عيد ميلادي في مايو.",
+     "len": 5
+    },
+    {
+     "id": "u6-05",
+     "en": "It is the first of May.",
+     "ar": "ده أول مايو.",
+     "len": 6
+    },
+    {
+     "id": "u6-06",
+     "en": "It is the third of June.",
+     "ar": "ده تالت يونيو.",
+     "len": 6
+    },
+    {
+     "id": "u6-07",
+     "en": "See you on Monday.",
+     "ar": "أشوفك يوم الاتنين.",
+     "len": 4
+    },
+    {
+     "id": "u6-08",
+     "en": "It is the twelfth of December.",
+     "ar": "ده اتناشر ديسمبر.",
+     "len": 6
+    },
+    {
+     "id": "u6-09",
+     "en": "Thursday or Friday?",
+     "ar": "الخميس ولا الجمعة؟",
+     "len": 3
+    },
+    {
+     "id": "u6-10",
+     "en": "It is the twentieth of April.",
+     "ar": "ده عشرين أبريل.",
+     "len": 6
+    }
+   ]
+  },
+  {
+   "unit": 7,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u7-01",
+     "en": "What time is it?",
+     "ar": "الساعة كام؟",
+     "len": 4
+    },
+    {
+     "id": "u7-02",
+     "en": "It is five o'clock.",
+     "ar": "الساعة خمسة.",
+     "len": 4
+    },
+    {
+     "id": "u7-03",
+     "en": "I am early today.",
+     "ar": "أنا بدري النهارده.",
+     "len": 4
+    },
+    {
+     "id": "u7-04",
+     "en": "Today is Monday.",
+     "ar": "النهارده الاتنين.",
+     "len": 3
+    },
+    {
+     "id": "u7-05",
+     "en": "Tomorrow is Tuesday.",
+     "ar": "بكرة التلات.",
+     "len": 3
+    },
+    {
+     "id": "u7-06",
+     "en": "I am late today.",
+     "ar": "أنا متأخر النهارده.",
+     "len": 4
+    },
+    {
+     "id": "u7-07",
+     "en": "My birthday is this week.",
+     "ar": "عيد ميلادي الأسبوع ده.",
+     "len": 5
+    },
+    {
+     "id": "u7-08",
+     "en": "Good evening, Sara.",
+     "ar": "مساء الخير يا سارة.",
+     "len": 3
+    },
+    {
+     "id": "u7-09",
+     "en": "I am never late.",
+     "ar": "أنا عمري ما بتأخر.",
+     "len": 4
+    },
+    {
+     "id": "u7-10",
+     "en": "It is night now.",
+     "ar": "دلوقتي بالليل.",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 8,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u8-01",
+     "en": "It is half past six.",
+     "ar": "الساعة ستة ونص.",
+     "len": 5
+    },
+    {
+     "id": "u8-02",
+     "en": "It's five o'clock.",
+     "ar": "الساعة خمسة.",
+     "len": 3
+    },
+    {
+     "id": "u8-03",
+     "en": "It is half past five.",
+     "ar": "الساعة خمسة ونص.",
+     "len": 5
+    },
+    {
+     "id": "u8-04",
+     "en": "It is quarter past five.",
+     "ar": "الساعة خمسة وربع.",
+     "len": 5
+    },
+    {
+     "id": "u8-05",
+     "en": "It is quarter to six.",
+     "ar": "الساعة ستة إلا ربع.",
+     "len": 5
+    },
+    {
+     "id": "u8-06",
+     "en": "I am early in the morning.",
+     "ar": "أنا بدري الصبح.",
+     "len": 6
+    },
+    {
+     "id": "u8-07",
+     "en": "The weekend is next week.",
+     "ar": "الأجازة الأسبوع الجاي.",
+     "len": 5
+    },
+    {
+     "id": "u8-08",
+     "en": "Summer is next month.",
+     "ar": "الصيف الشهر الجاي.",
+     "len": 4
+    },
+    {
+     "id": "u8-09",
+     "en": "Winter is after autumn.",
+     "ar": "الشتا بعد الخريف.",
+     "len": 4
+    },
+    {
+     "id": "u8-10",
+     "en": "I am here for two hours.",
+     "ar": "أنا هنا لمدة ساعتين.",
+     "len": 6
+    }
+   ]
+  },
+  {
+   "unit": 9,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u9-01",
+     "en": "I am here every day.",
+     "ar": "أنا هنا كل يوم.",
+     "len": 5
+    },
+    {
+     "id": "u9-02",
+     "en": "I am here at the moment.",
+     "ar": "أنا هنا دلوقتي.",
+     "len": 6
+    },
+    {
+     "id": "u9-03",
+     "en": "See you next week.",
+     "ar": "أشوفك الأسبوع الجاي.",
+     "len": 4
+    },
+    {
+     "id": "u9-04",
+     "en": "See you at six o'clock.",
+     "ar": "أشوفك الساعة ستة.",
+     "len": 5
+    },
+    {
+     "id": "u9-05",
+     "en": "I am at the beginning.",
+     "ar": "أنا في البداية.",
+     "len": 5
+    },
+    {
+     "id": "u9-06",
+     "en": "It is midnight now.",
+     "ar": "دلوقتي نص الليل.",
+     "len": 4
+    },
+    {
+     "id": "u9-07",
+     "en": "It is noon now.",
+     "ar": "دلوقتي الضهر.",
+     "len": 4
+    },
+    {
+     "id": "u9-08",
+     "en": "I am here three times a day.",
+     "ar": "أنا هنا تلات مرات في اليوم.",
+     "len": 7
+    },
+    {
+     "id": "u9-09",
+     "en": "I am probably late.",
+     "ar": "أنا غالبًا متأخر.",
+     "len": 4
+    },
+    {
+     "id": "u9-10",
+     "en": "See you later today.",
+     "ar": "أشوفك بعدين النهارده.",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 10,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u10-01",
+     "en": "This is my father.",
+     "ar": "ده بابا.",
+     "len": 4
+    },
+    {
+     "id": "u10-02",
+     "en": "My mother is here.",
+     "ar": "أمي هنا.",
+     "len": 4
+    },
+    {
+     "id": "u10-03",
+     "en": "I have two brothers.",
+     "ar": "عندي أخين.",
+     "len": 4
+    },
+    {
+     "id": "u10-04",
+     "en": "She is my sister.",
+     "ar": "دي أختي.",
+     "len": 4
+    },
+    {
+     "id": "u10-05",
+     "en": "My parents are in Cairo.",
+     "ar": "أهلي في القاهرة.",
+     "len": 5
+    },
+    {
+     "id": "u10-06",
+     "en": "My grandfather is here.",
+     "ar": "جدي هنا.",
+     "len": 4
+    },
+    {
+     "id": "u10-07",
+     "en": "I have one son.",
+     "ar": "عندي ابن واحد.",
+     "len": 4
+    },
+    {
+     "id": "u10-08",
+     "en": "My daughter is a baby.",
+     "ar": "بنتي لسه بيبي.",
+     "len": 5
+    },
+    {
+     "id": "u10-09",
+     "en": "His brother is my friend.",
+     "ar": "أخوه صاحبي.",
+     "len": 5
+    },
+    {
+     "id": "u10-10",
+     "en": "My uncle is in Alexandria.",
+     "ar": "عمي في إسكندرية.",
+     "len": 5
+    }
+   ]
+  },
+  {
+   "unit": 11,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u11-01",
+     "en": "I like my family.",
+     "ar": "أنا بحب عيلتي.",
+     "len": 4
+    },
+    {
+     "id": "u11-02",
+     "en": "She loves her baby.",
+     "ar": "هي بتحب بيبيها.",
+     "len": 4
+    },
+    {
+     "id": "u11-03",
+     "en": "My aunt is married.",
+     "ar": "خالتي متجوزة.",
+     "len": 4
+    },
+    {
+     "id": "u11-04",
+     "en": "My cousin is a boy.",
+     "ar": "ابن خالتي ولد.",
+     "len": 5
+    },
+    {
+     "id": "u11-05",
+     "en": "The man is my father.",
+     "ar": "الراجل ده بابا.",
+     "len": 5
+    },
+    {
+     "id": "u11-06",
+     "en": "The woman is my mother.",
+     "ar": "الست دي أمي.",
+     "len": 5
+    },
+    {
+     "id": "u11-07",
+     "en": "I have two nieces.",
+     "ar": "عندي بنتين أخ.",
+     "len": 4
+    },
+    {
+     "id": "u11-08",
+     "en": "My neighbour is a man.",
+     "ar": "جاري راجل.",
+     "len": 5
+    },
+    {
+     "id": "u11-09",
+     "en": "My wife is here.",
+     "ar": "مراتي هنا.",
+     "len": 4
+    },
+    {
+     "id": "u11-10",
+     "en": "People like my cousin.",
+     "ar": "الناس بتحب ابن خالتي.",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 12,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u12-01",
+     "en": "Where is my friend?",
+     "ar": "صاحبي فين؟",
+     "len": 4
+    },
+    {
+     "id": "u12-02",
+     "en": "Who is this man?",
+     "ar": "الراجل ده مين؟",
+     "len": 4
+    },
+    {
+     "id": "u12-03",
+     "en": "These are my parents.",
+     "ar": "دول أهلي.",
+     "len": 4
+    },
+    {
+     "id": "u12-04",
+     "en": "They are my friends.",
+     "ar": "دول صحابي.",
+     "len": 4
+    },
+    {
+     "id": "u12-05",
+     "en": "We are in Cairo.",
+     "ar": "احنا في القاهرة.",
+     "len": 4
+    },
+    {
+     "id": "u12-06",
+     "en": "What is your name?",
+     "ar": "اسمك إيه؟",
+     "len": 4
+    },
+    {
+     "id": "u12-07",
+     "en": "Why are you late?",
+     "ar": "انت متأخر ليه؟",
+     "len": 4
+    },
+    {
+     "id": "u12-08",
+     "en": "Which one is your mother?",
+     "ar": "أنهي واحدة أمك؟",
+     "len": 5
+    },
+    {
+     "id": "u12-09",
+     "en": "She is with her sister.",
+     "ar": "هي مع أختها.",
+     "len": 5
+    },
+    {
+     "id": "u12-10",
+     "en": "Who are they?",
+     "ar": "دول مين؟",
+     "len": 3
+    }
+   ]
+  },
+  {
+   "unit": 13,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u13-01",
+     "en": "There is a man here.",
+     "ar": "فيه راجل هنا.",
+     "len": 5
+    },
+    {
+     "id": "u13-02",
+     "en": "There are two people here.",
+     "ar": "فيه اتنين هنا.",
+     "len": 5
+    },
+    {
+     "id": "u13-03",
+     "en": "How many brothers do you have?",
+     "ar": "عندك كام أخ؟",
+     "len": 6
+    },
+    {
+     "id": "u13-04",
+     "en": "How much is the card?",
+     "ar": "الكارت بكام؟",
+     "len": 5
+    },
+    {
+     "id": "u13-05",
+     "en": "How old is your father?",
+     "ar": "باباك عنده كام سنة؟",
+     "len": 5
+    },
+    {
+     "id": "u13-06",
+     "en": "There is nothing here.",
+     "ar": "مفيش حاجة هنا.",
+     "len": 4
+    },
+    {
+     "id": "u13-07",
+     "en": "Everyone is here.",
+     "ar": "كل الناس هنا.",
+     "len": 3
+    },
+    {
+     "id": "u13-08",
+     "en": "Both are my friends.",
+     "ar": "الاتنين صحابي.",
+     "len": 4
+    },
+    {
+     "id": "u13-09",
+     "en": "I have more than two.",
+     "ar": "عندي أكتر من اتنين.",
+     "len": 5
+    },
+    {
+     "id": "u13-10",
+     "en": "There is something here.",
+     "ar": "فيه حاجة هنا.",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 14,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u14-01",
+     "en": "I want two pounds.",
+     "ar": "عايز اتنين جنيه.",
+     "len": 4
+    },
+    {
+     "id": "u14-02",
+     "en": "I need a card.",
+     "ar": "محتاج كارت.",
+     "len": 4
+    },
+    {
+     "id": "u14-03",
+     "en": "I know your name.",
+     "ar": "أنا عارف اسمك.",
+     "len": 4
+    },
+    {
+     "id": "u14-04",
+     "en": "I think he is late.",
+     "ar": "أعتقد إنه متأخر.",
+     "len": 5
+    },
+    {
+     "id": "u14-05",
+     "en": "Please sit here.",
+     "ar": "اقعد هنا لو سمحت.",
+     "len": 3
+    },
+    {
+     "id": "u14-06",
+     "en": "I see my father.",
+     "ar": "أنا شايف بابا.",
+     "len": 4
+    },
+    {
+     "id": "u14-07",
+     "en": "I have a question.",
+     "ar": "عندي سؤال.",
+     "len": 4
+    },
+    {
+     "id": "u14-08",
+     "en": "Give me the card.",
+     "ar": "اديني الكارت.",
+     "len": 4
+    },
+    {
+     "id": "u14-09",
+     "en": "I get my card.",
+     "ar": "باخد الكارت.",
+     "len": 4
+    },
+    {
+     "id": "u14-10",
+     "en": "I want to see my mother.",
+     "ar": "عايز أشوف أمي.",
+     "len": 6
+    }
+   ]
+  },
+  {
+   "unit": 15,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u15-01",
+     "en": "I get up early.",
+     "ar": "بصحى بدري.",
+     "len": 4
+    },
+    {
+     "id": "u15-02",
+     "en": "I visit my grandmother.",
+     "ar": "بزور جدتي.",
+     "len": 4
+    },
+    {
+     "id": "u15-03",
+     "en": "I hope you are here.",
+     "ar": "أتمنى تكون هنا.",
+     "len": 5
+    },
+    {
+     "id": "u15-04",
+     "en": "I thank my friend.",
+     "ar": "بشكر صاحبي.",
+     "len": 4
+    },
+    {
+     "id": "u15-05",
+     "en": "I carry my baby.",
+     "ar": "بشيل بيبيي.",
+     "len": 4
+    },
+    {
+     "id": "u15-06",
+     "en": "I listen to my mother.",
+     "ar": "بسمع كلام أمي.",
+     "len": 5
+    },
+    {
+     "id": "u15-07",
+     "en": "I spell my name.",
+     "ar": "بتهجى اسمي.",
+     "len": 4
+    },
+    {
+     "id": "u15-08",
+     "en": "I get up at six o'clock.",
+     "ar": "بصحى الساعة ستة.",
+     "len": 6
+    },
+    {
+     "id": "u15-09",
+     "en": "I follow my father.",
+     "ar": "بروح ورا بابا.",
+     "len": 4
+    },
+    {
+     "id": "u15-10",
+     "en": "I laugh at my brother.",
+     "ar": "بضحك على أخويا.",
+     "len": 5
+    }
+   ]
+  },
+  {
+   "unit": 16,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u16-01",
+     "en": "I can see my friend.",
+     "ar": "أقدر أشوف صاحبي.",
+     "len": 5
+    },
+    {
+     "id": "u16-02",
+     "en": "I cannot see my friend.",
+     "ar": "مش قادر أشوف صاحبي.",
+     "len": 5
+    },
+    {
+     "id": "u16-03",
+     "en": "I must be early.",
+     "ar": "لازم أكون بدري.",
+     "len": 4
+    },
+    {
+     "id": "u16-04",
+     "en": "I should be early.",
+     "ar": "المفروض أكون بدري.",
+     "len": 4
+    },
+    {
+     "id": "u16-05",
+     "en": "I will be there.",
+     "ar": "هكون هناك.",
+     "len": 4
+    },
+    {
+     "id": "u16-06",
+     "en": "I have to wait for my father.",
+     "ar": "لازم أستنى بابا.",
+     "len": 7
+    },
+    {
+     "id": "u16-07",
+     "en": "I ask for help.",
+     "ar": "بطلب مساعدة.",
+     "len": 4
+    },
+    {
+     "id": "u16-08",
+     "en": "I was born in Cairo.",
+     "ar": "اتولدت في القاهرة.",
+     "len": 5
+    },
+    {
+     "id": "u16-09",
+     "en": "I wait for my mother.",
+     "ar": "بستنى أمي.",
+     "len": 5
+    },
+    {
+     "id": "u16-10",
+     "en": "I wake early.",
+     "ar": "بصحى بدري.",
+     "len": 3
+    }
+   ]
+  },
+  {
+   "unit": 17,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u17-01",
+     "en": "My house is in Cairo.",
+     "ar": "بيتي في القاهرة.",
+     "len": 5
+    },
+    {
+     "id": "u17-02",
+     "en": "There are three rooms in my flat.",
+     "ar": "فيه تلات أوض في شقتي.",
+     "len": 7
+    },
+    {
+     "id": "u17-03",
+     "en": "The kitchen is upstairs.",
+     "ar": "المطبخ فوق.",
+     "len": 4
+    },
+    {
+     "id": "u17-04",
+     "en": "My bedroom is upstairs.",
+     "ar": "أوضتي فوق.",
+     "len": 4
+    },
+    {
+     "id": "u17-05",
+     "en": "I sit in the garden.",
+     "ar": "بقعد في الجنينة.",
+     "len": 5
+    },
+    {
+     "id": "u17-06",
+     "en": "My bed is in my bedroom.",
+     "ar": "سريري في أوضتي.",
+     "len": 6
+    },
+    {
+     "id": "u17-07",
+     "en": "The table is in the dining room.",
+     "ar": "الترابيزة في أوضة السفرة.",
+     "len": 7
+    },
+    {
+     "id": "u17-08",
+     "en": "My key is on the table.",
+     "ar": "مفتاحي على الترابيزة.",
+     "len": 6
+    },
+    {
+     "id": "u17-09",
+     "en": "The clock is on the wall.",
+     "ar": "الساعة على الحيطة.",
+     "len": 6
+    },
+    {
+     "id": "u17-10",
+     "en": "There is a picture on the wall.",
+     "ar": "فيه صورة على الحيطة.",
+     "len": 7
+    }
+   ]
+  },
+  {
+   "unit": 18,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u18-01",
+     "en": "I live in a flat.",
+     "ar": "أنا ساكن في شقة.",
+     "len": 5
+    },
+    {
+     "id": "u18-02",
+     "en": "My room is clean.",
+     "ar": "أوضتي نضيفة.",
+     "len": 4
+    },
+    {
+     "id": "u18-03",
+     "en": "The kitchen is dirty.",
+     "ar": "المطبخ وسخ.",
+     "len": 4
+    },
+    {
+     "id": "u18-04",
+     "en": "Open the window, please.",
+     "ar": "افتح الشباك لو سمحت.",
+     "len": 4
+    },
+    {
+     "id": "u18-05",
+     "en": "Close the door, please.",
+     "ar": "اقفل الباب لو سمحت.",
+     "len": 4
+    },
+    {
+     "id": "u18-06",
+     "en": "Turn on the light.",
+     "ar": "ولّع النور.",
+     "len": 4
+    },
+    {
+     "id": "u18-07",
+     "en": "Turn off the television.",
+     "ar": "اقفل التليفزيون.",
+     "len": 4
+    },
+    {
+     "id": "u18-08",
+     "en": "My bag is on the bed.",
+     "ar": "شنطتي على السرير.",
+     "len": 6
+    },
+    {
+     "id": "u18-09",
+     "en": "I live at home with my parents.",
+     "ar": "أنا ساكن في البيت مع أهلي.",
+     "len": 7
+    },
+    {
+     "id": "u18-10",
+     "en": "I rent a flat in Cairo.",
+     "ar": "بأجّر شقة في القاهرة.",
+     "len": 6
+    }
+   ]
+  },
+  {
+   "unit": 19,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u19-01",
+     "en": "I am hungry.",
+     "ar": "أنا جعان.",
+     "len": 3
+    },
+    {
+     "id": "u19-02",
+     "en": "I drink tea in the morning.",
+     "ar": "بشرب شاي الصبح.",
+     "len": 6
+    },
+    {
+     "id": "u19-03",
+     "en": "I eat bread and cheese.",
+     "ar": "باكل عيش وجبنة.",
+     "len": 5
+    },
+    {
+     "id": "u19-04",
+     "en": "My breakfast is bread and milk.",
+     "ar": "فطاري عيش ولبن.",
+     "len": 6
+    },
+    {
+     "id": "u19-05",
+     "en": "I want water, please.",
+     "ar": "عايز ميه لو سمحت.",
+     "len": 4
+    },
+    {
+     "id": "u19-06",
+     "en": "There is sugar in my tea.",
+     "ar": "فيه سكر في الشاي.",
+     "len": 6
+    },
+    {
+     "id": "u19-07",
+     "en": "I eat rice and meat.",
+     "ar": "باكل رز ولحمة.",
+     "len": 5
+    },
+    {
+     "id": "u19-08",
+     "en": "I drink coffee with milk.",
+     "ar": "بشرب قهوة باللبن.",
+     "len": 5
+    },
+    {
+     "id": "u19-09",
+     "en": "My dinner is at six o'clock.",
+     "ar": "عشايا الساعة ستة.",
+     "len": 6
+    },
+    {
+     "id": "u19-10",
+     "en": "I have an egg for breakfast.",
+     "ar": "بفطر بيضة.",
+     "len": 6
+    }
+   ]
+  },
+  {
+   "unit": 20,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u20-01",
+     "en": "I like chicken and rice.",
+     "ar": "بحب الفراخ والرز.",
+     "len": 5
+    },
+    {
+     "id": "u20-02",
+     "en": "There is fish in my sandwich.",
+     "ar": "فيه سمك في الساندويتش.",
+     "len": 6
+    },
+    {
+     "id": "u20-03",
+     "en": "I eat an apple every day.",
+     "ar": "باكل تفاحة كل يوم.",
+     "len": 6
+    },
+    {
+     "id": "u20-04",
+     "en": "My mother makes a cake.",
+     "ar": "أمي بتعمل كيكة.",
+     "len": 5
+    },
+    {
+     "id": "u20-05",
+     "en": "I want a pizza, please.",
+     "ar": "عايز بيتزا لو سمحت.",
+     "len": 5
+    },
+    {
+     "id": "u20-06",
+     "en": "There are tomatoes in my salad.",
+     "ar": "فيه طماطم في السلطة.",
+     "len": 6
+    },
+    {
+     "id": "u20-07",
+     "en": "I drink orange juice.",
+     "ar": "بشرب عصير برتقان.",
+     "len": 4
+    },
+    {
+     "id": "u20-08",
+     "en": "I eat fruit and vegetables.",
+     "ar": "باكل فاكهة وخضار.",
+     "len": 5
+    },
+    {
+     "id": "u20-09",
+     "en": "I have a banana and an apple.",
+     "ar": "معايا موزة وتفاحة.",
+     "len": 7
+    },
+    {
+     "id": "u20-10",
+     "en": "I want chocolate, please.",
+     "ar": "عايز شوكولاتة لو سمحت.",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 21,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u21-01",
+     "en": "The soup is hot.",
+     "ar": "الشوربة سخنة.",
+     "len": 4
+    },
+    {
+     "id": "u21-02",
+     "en": "I cook dinner every day.",
+     "ar": "بطبخ العشا كل يوم.",
+     "len": 5
+    },
+    {
+     "id": "u21-03",
+     "en": "My mother cooks fish.",
+     "ar": "أمي بتطبخ سمك.",
+     "len": 4
+    },
+    {
+     "id": "u21-04",
+     "en": "I want a cup of tea.",
+     "ar": "عايز كوباية شاي.",
+     "len": 6
+    },
+    {
+     "id": "u21-05",
+     "en": "The bill is on the table.",
+     "ar": "الحساب على الترابيزة.",
+     "len": 6
+    },
+    {
+     "id": "u21-06",
+     "en": "I am a vegetarian.",
+     "ar": "أنا نباتي.",
+     "len": 4
+    },
+    {
+     "id": "u21-07",
+     "en": "The food is delicious.",
+     "ar": "الأكل لذيذ.",
+     "len": 4
+    },
+    {
+     "id": "u21-08",
+     "en": "We are in a restaurant.",
+     "ar": "احنا في مطعم.",
+     "len": 5
+    },
+    {
+     "id": "u21-09",
+     "en": "The waiter is here.",
+     "ar": "الجرسون هنا.",
+     "len": 4
+    },
+    {
+     "id": "u21-10",
+     "en": "I drink a glass of water.",
+     "ar": "بشرب كوباية ميه.",
+     "len": 6
+    }
+   ]
+  },
+  {
+   "unit": 22,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u22-01",
+     "en": "This is my T-shirt.",
+     "ar": "دي التيشيرت بتاعي.",
+     "len": 4
+    },
+    {
+     "id": "u22-02",
+     "en": "My jacket is on the bed.",
+     "ar": "الجاكيت بتاعي على السرير.",
+     "len": 6
+    },
+    {
+     "id": "u22-03",
+     "en": "I have two shirts.",
+     "ar": "عندي قميصين.",
+     "len": 4
+    },
+    {
+     "id": "u22-04",
+     "en": "My shoes are here.",
+     "ar": "جزامي هنا.",
+     "len": 4
+    },
+    {
+     "id": "u22-05",
+     "en": "Where is my hat?",
+     "ar": "طاقيتي فين؟",
+     "len": 4
+    },
+    {
+     "id": "u22-06",
+     "en": "I want a coat.",
+     "ar": "عايز بالطو.",
+     "len": 4
+    },
+    {
+     "id": "u22-07",
+     "en": "My wallet is on the table.",
+     "ar": "محفظتي على الترابيزة.",
+     "len": 6
+    },
+    {
+     "id": "u22-08",
+     "en": "I have a ring.",
+     "ar": "عندي خاتم.",
+     "len": 4
+    },
+    {
+     "id": "u22-09",
+     "en": "My glasses are on the desk.",
+     "ar": "نضارتي على المكتب.",
+     "len": 6
+    },
+    {
+     "id": "u22-10",
+     "en": "I have an umbrella.",
+     "ar": "معايا شمسية.",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 23,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u23-01",
+     "en": "I wear a blue shirt.",
+     "ar": "بلبس قميص أزرق.",
+     "len": 5
+    },
+    {
+     "id": "u23-02",
+     "en": "My shoes are black.",
+     "ar": "جزامي أسود.",
+     "len": 4
+    },
+    {
+     "id": "u23-03",
+     "en": "I put on my jacket.",
+     "ar": "بلبس الجاكيت.",
+     "len": 5
+    },
+    {
+     "id": "u23-04",
+     "en": "Take off your coat.",
+     "ar": "اقلع بالطو.",
+     "len": 4
+    },
+    {
+     "id": "u23-05",
+     "en": "Can I try on this shirt?",
+     "ar": "أقدر أقيس القميص ده؟",
+     "len": 6
+    },
+    {
+     "id": "u23-06",
+     "en": "What colour is your bag?",
+     "ar": "شنطتك لونها إيه؟",
+     "len": 5
+    },
+    {
+     "id": "u23-07",
+     "en": "I like the red dress.",
+     "ar": "بحب الفستان الأحمر.",
+     "len": 5
+    },
+    {
+     "id": "u23-08",
+     "en": "My hat is yellow.",
+     "ar": "طاقيتي صفرا.",
+     "len": 4
+    },
+    {
+     "id": "u23-09",
+     "en": "I wear pyjamas at night.",
+     "ar": "بلبس البيجامة بالليل.",
+     "len": 5
+    },
+    {
+     "id": "u23-10",
+     "en": "My swimsuit is in my shopping bag.",
+     "ar": "مايوهي في شنطة الشوبنج.",
+     "len": 7
+    }
+   ]
+  },
+  {
+   "unit": 24,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u24-01",
+     "en": "This is my head.",
+     "ar": "ده راسي.",
+     "len": 4
+    },
+    {
+     "id": "u24-02",
+     "en": "My hands are clean.",
+     "ar": "إيديا نضيفة.",
+     "len": 4
+    },
+    {
+     "id": "u24-03",
+     "en": "I have a toothache.",
+     "ar": "عندي وجع سنان.",
+     "len": 4
+    },
+    {
+     "id": "u24-04",
+     "en": "My eye is red.",
+     "ar": "عيني حمرا.",
+     "len": 4
+    },
+    {
+     "id": "u24-05",
+     "en": "I am sick.",
+     "ar": "أنا عيان.",
+     "len": 3
+    },
+    {
+     "id": "u24-06",
+     "en": "The doctor is here.",
+     "ar": "الدكتور هنا.",
+     "len": 4
+    },
+    {
+     "id": "u24-07",
+     "en": "I have a stomachache.",
+     "ar": "عندي وجع بطن.",
+     "len": 4
+    },
+    {
+     "id": "u24-08",
+     "en": "My hair is black.",
+     "ar": "شعري أسود.",
+     "len": 4
+    },
+    {
+     "id": "u24-09",
+     "en": "The nurse is in the hospital.",
+     "ar": "الممرضة في المستشفى.",
+     "len": 6
+    },
+    {
+     "id": "u24-10",
+     "en": "My teeth are white.",
+     "ar": "سناني بيضا.",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 25,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u25-01",
+     "en": "I feel tired.",
+     "ar": "حاسس إني تعبان.",
+     "len": 3
+    },
+    {
+     "id": "u25-02",
+     "en": "I want to sleep.",
+     "ar": "عايز أنام.",
+     "len": 4
+    },
+    {
+     "id": "u25-03",
+     "en": "I wake up early.",
+     "ar": "بصحى بدري.",
+     "len": 4
+    },
+    {
+     "id": "u25-04",
+     "en": "My head hurts.",
+     "ar": "راسي بتوجعني.",
+     "len": 3
+    },
+    {
+     "id": "u25-05",
+     "en": "What's the matter?",
+     "ar": "مالك؟",
+     "len": 3
+    },
+    {
+     "id": "u25-06",
+     "en": "I take medicine every day.",
+     "ar": "باخد دوا كل يوم.",
+     "len": 5
+    },
+    {
+     "id": "u25-07",
+     "en": "I am healthy.",
+     "ar": "أنا بصحة كويسة.",
+     "len": 3
+    },
+    {
+     "id": "u25-08",
+     "en": "I feel ill.",
+     "ar": "حاسس إني عيان.",
+     "len": 3
+    },
+    {
+     "id": "u25-09",
+     "en": "Get better soon.",
+     "ar": "قوم بالسلامة.",
+     "len": 3
+    },
+    {
+     "id": "u25-10",
+     "en": "The pharmacy is here.",
+     "ar": "الصيدلية هنا.",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "unit": 26,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u26-01",
+     "en": "There is a park in my city.",
+     "ar": "فيه حديقة في مدينتي.",
+     "len": 7
+    },
+    {
+     "id": "u26-02",
+     "en": "There is a cinema in the centre.",
+     "ar": "فيه سينما في السنتر.",
+     "len": 7
+    },
+    {
+     "id": "u26-03",
+     "en": "The post office is in the centre.",
+     "ar": "مكتب البريد في السنتر.",
+     "len": 7
+    },
+    {
+     "id": "u26-04",
+     "en": "My city has a zoo and a park.",
+     "ar": "مدينتي فيها جنينة حيوان وحديقة.",
+     "len": 8
+    },
+    {
+     "id": "u26-05",
+     "en": "The police station is in the centre.",
+     "ar": "قسم الشرطة في السنتر.",
+     "len": 7
+    },
+    {
+     "id": "u26-06",
+     "en": "There is a mosque in my area.",
+     "ar": "فيه جامع في منطقتي.",
+     "len": 7
+    },
+    {
+     "id": "u26-07",
+     "en": "My uncle lives on a farm.",
+     "ar": "عمي ساكن في مزرعة.",
+     "len": 6
+    },
+    {
+     "id": "u26-08",
+     "en": "I like the park in my city.",
+     "ar": "بحب الحديقة اللي في مدينتي.",
+     "len": 7
+    },
+    {
+     "id": "u26-09",
+     "en": "There is a car park here.",
+     "ar": "فيه جراج هنا.",
+     "len": 6
+    },
+    {
+     "id": "u26-10",
+     "en": "There are two cinemas in my city.",
+     "ar": "فيه سينمتين في مدينتي.",
+     "len": 7
+    }
+   ]
+  },
+  {
+   "unit": 27,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u27-01",
+     "en": "My city is big and quiet.",
+     "ar": "مدينتي كبيرة وهادية.",
+     "len": 6
+    },
+    {
+     "id": "u27-02",
+     "en": "This building is tall and new.",
+     "ar": "العمارة دي عالية وجديدة.",
+     "len": 6
+    },
+    {
+     "id": "u27-03",
+     "en": "The bank is next to the post office.",
+     "ar": "البنك جنب مكتب البريد.",
+     "len": 8
+    },
+    {
+     "id": "u27-04",
+     "en": "There is a park near my house.",
+     "ar": "فيه حديقة قريب من بيتي.",
+     "len": 7
+    },
+    {
+     "id": "u27-05",
+     "en": "The old building is very dangerous.",
+     "ar": "العمارة القديمة خطيرة جدًا.",
+     "len": 6
+    },
+    {
+     "id": "u27-06",
+     "en": "The area is busy in the city centre.",
+     "ar": "المنطقة زحمة في وسط البلد.",
+     "len": 8
+    },
+    {
+     "id": "u27-07",
+     "en": "My house is in a quiet suburb.",
+     "ar": "بيتي في ضاحية هادية.",
+     "len": 7
+    },
+    {
+     "id": "u27-08",
+     "en": "The bar is next to the bank.",
+     "ar": "البار جنب البنك.",
+     "len": 7
+    },
+    {
+     "id": "u27-09",
+     "en": "I look at the new buildings.",
+     "ar": "ببص على العمارات الجديدة.",
+     "len": 6
+    },
+    {
+     "id": "u27-10",
+     "en": "The exit is here and there.",
+     "ar": "المخرج هنا وهناك.",
+     "len": 6
+    }
+   ]
+  },
+  {
+   "unit": 28,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u28-01",
+     "en": "I have a ticket and a passport.",
+     "ar": "معايا تذكرة وباسبور.",
+     "len": 7
+    },
+    {
+     "id": "u28-02",
+     "en": "The bus is at the station on time.",
+     "ar": "الاتوبيس في المحطة في ميعاده.",
+     "len": 8
+    },
+    {
+     "id": "u28-03",
+     "en": "I walk to the station every day.",
+     "ar": "بروح المحطة مشي كل يوم.",
+     "len": 7
+    },
+    {
+     "id": "u28-04",
+     "en": "I take a taxi to the airport.",
+     "ar": "بركب تاكسي للمطار.",
+     "len": 7
+    },
+    {
+     "id": "u28-05",
+     "en": "I book a room in a hotel.",
+     "ar": "بحجز أوضة في فندق.",
+     "len": 7
+    },
+    {
+     "id": "u28-06",
+     "en": "My suitcase is big and my bag is small.",
+     "ar": "شنطة سفري كبيرة وشنطتي صغيرة.",
+     "len": 9
+    },
+    {
+     "id": "u28-07",
+     "en": "The train is at the station now.",
+     "ar": "القطر في المحطة دلوقتي.",
+     "len": 7
+    },
+    {
+     "id": "u28-08",
+     "en": "I drive a car to the station every day.",
+     "ar": "بسوق عربية للمحطة كل يوم.",
+     "len": 9
+    },
+    {
+     "id": "u28-09",
+     "en": "There is a map in my bag.",
+     "ar": "فيه خريطة في شنطتي.",
+     "len": 7
+    },
+    {
+     "id": "u28-10",
+     "en": "I like the beach in the summer.",
+     "ar": "بحب البحر في الصيف.",
+     "len": 7
+    }
+   ]
+  },
+  {
+   "unit": 29,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u29-01",
+     "en": "I go to the station and wait.",
+     "ar": "بروح المحطة وبستنى.",
+     "len": 7
+    },
+    {
+     "id": "u29-02",
+     "en": "I come from Cairo and I live here.",
+     "ar": "أنا من القاهرة وساكن هنا.",
+     "len": 8
+    },
+    {
+     "id": "u29-03",
+     "en": "The airport is far and the station is near.",
+     "ar": "المطار بعيد والمحطة قريبة.",
+     "len": 9
+    },
+    {
+     "id": "u29-04",
+     "en": "Where is the airport and the station?",
+     "ar": "المطار والمحطة فين؟",
+     "len": 7
+    },
+    {
+     "id": "u29-05",
+     "en": "How do I get to the station from here?",
+     "ar": "أوصل المحطة من هنا إزاي؟",
+     "len": 9
+    },
+    {
+     "id": "u29-06",
+     "en": "The train is on time and I am here.",
+     "ar": "القطر في ميعاده وأنا هنا.",
+     "len": 9
+    },
+    {
+     "id": "u29-07",
+     "en": "I turn left at the traffic light.",
+     "ar": "ألف شمال عند إشارة المرور.",
+     "len": 7
+    },
+    {
+     "id": "u29-08",
+     "en": "I arrive at the station at six o'clock.",
+     "ar": "أوصل المحطة الساعة ستة.",
+     "len": 8
+    },
+    {
+     "id": "u29-09",
+     "en": "I'd like a ticket to Cairo, please.",
+     "ar": "عايز تذكرة للقاهرة لو سمحت.",
+     "len": 7
+    },
+    {
+     "id": "u29-10",
+     "en": "The traffic is busy and I am late.",
+     "ar": "الزحمة شديدة وأنا متأخر.",
+     "len": 8
+    }
+   ]
+  },
+  {
+   "unit": 30,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u30-01",
+     "en": "I go to the supermarket every day.",
+     "ar": "بروح السوبر ماركت كل يوم.",
+     "len": 7
+    },
+    {
+     "id": "u30-02",
+     "en": "I buy bread from the bakery every day.",
+     "ar": "بشتري عيش من المخبز كل يوم.",
+     "len": 8
+    },
+    {
+     "id": "u30-03",
+     "en": "I want to know how much it costs.",
+     "ar": "عايز أعرف بكام.",
+     "len": 8
+    },
+    {
+     "id": "u30-04",
+     "en": "Can I try it on and pay in cash?",
+     "ar": "أقدر أقيسه وأدفع كاش؟",
+     "len": 9
+    },
+    {
+     "id": "u30-05",
+     "en": "I want a refund because the shirt is small.",
+     "ar": "عايز أرجّع لأن القميص صغير.",
+     "len": 9
+    },
+    {
+     "id": "u30-06",
+     "en": "The price tag is on the shirt.",
+     "ar": "التاج على القميص.",
+     "len": 7
+    },
+    {
+     "id": "u30-07",
+     "en": "I have a shopping list in my bag.",
+     "ar": "معايا ليستة مشتريات في شنطتي.",
+     "len": 8
+    },
+    {
+     "id": "u30-08",
+     "en": "I'd like to buy this present for my mother.",
+     "ar": "عايز أشتري الهدية دي لأمي.",
+     "len": 9
+    },
+    {
+     "id": "u30-09",
+     "en": "The market is busy and the shops are open.",
+     "ar": "السوق زحمة والمحلات فاتحة.",
+     "len": 9
+    },
+    {
+     "id": "u30-10",
+     "en": "I sell my old clothes in the market.",
+     "ar": "ببيع هدومي القديمة في السوق.",
+     "len": 8
+    }
+   ]
+  },
+  {
+   "unit": 31,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u31-01",
+     "en": "I work in an office in the city centre.",
+     "ar": "بشتغل في مكتب في وسط البلد.",
+     "len": 9
+    },
+    {
+     "id": "u31-02",
+     "en": "My company is big and I have a new job.",
+     "ar": "شركتي كبيرة وعندي شغل جديد.",
+     "len": 10
+    },
+    {
+     "id": "u31-03",
+     "en": "I have a meeting today and the deadline is tomorrow.",
+     "ar": "عندي اجتماع النهارده والموعد النهائي بكرة.",
+     "len": 10
+    },
+    {
+     "id": "u31-04",
+     "en": "I send a message and a letter every day.",
+     "ar": "ببعت رسالة وخطاب كل يوم.",
+     "len": 9
+    },
+    {
+     "id": "u31-05",
+     "en": "My father is a driver and he works here.",
+     "ar": "بابا سواق وبيشتغل هنا.",
+     "len": 9
+    },
+    {
+     "id": "u31-06",
+     "en": "I have a plan for my new job.",
+     "ar": "عندي خطة لشغلي الجديد.",
+     "len": 8
+    },
+    {
+     "id": "u31-07",
+     "en": "The customer is here for a meeting with my company.",
+     "ar": "العميل هنا لاجتماع مع شركتي.",
+     "len": 10
+    },
+    {
+     "id": "u31-08",
+     "en": "I send a report to my company every week.",
+     "ar": "ببعت تقرير للشركة كل أسبوع.",
+     "len": 9
+    },
+    {
+     "id": "u31-09",
+     "en": "My job is in an office near my house.",
+     "ar": "شغلي في مكتب قريب من بيتي.",
+     "len": 9
+    },
+    {
+     "id": "u31-10",
+     "en": "She is a singer and she works in a club.",
+     "ar": "هي مغنية وبتشتغل في كلوب.",
+     "len": 10
+    }
+   ]
+  },
+  {
+   "unit": 32,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u32-01",
+     "en": "I work full-time and I start work at eight o'clock.",
+     "ar": "بشتغل دوام كامل وببدأ الساعة تمانية.",
+     "len": 10
+    },
+    {
+     "id": "u32-02",
+     "en": "I look for a job and I have an interview.",
+     "ar": "بدور على شغل وعندي مقابلة.",
+     "len": 10
+    },
+    {
+     "id": "u32-03",
+     "en": "I work hard because I want a promotion.",
+     "ar": "بشتغل بجد عشان عايز ترقية.",
+     "len": 8
+    },
+    {
+     "id": "u32-04",
+     "en": "My team is big and we work together every day.",
+     "ar": "فريقي كبير وبنشتغل مع بعض كل يوم.",
+     "len": 10
+    },
+    {
+     "id": "u32-05",
+     "en": "I work from home and I stop at four o'clock.",
+     "ar": "بشتغل من البيت وبوقف الساعة أربعة.",
+     "len": 10
+    },
+    {
+     "id": "u32-06",
+     "en": "I work as a teacher and I like my job.",
+     "ar": "بشتغل مدرس وبحب شغلي.",
+     "len": 10
+    },
+    {
+     "id": "u32-07",
+     "en": "My sister is a writer and she works from home.",
+     "ar": "أختي كاتبة وبتشتغل من البيت.",
+     "len": 10
+    },
+    {
+     "id": "u32-08",
+     "en": "I work hard for money and for my family.",
+     "ar": "بشتغل بجد عشان الفلوس وعشان عيلتي.",
+     "len": 9
+    },
+    {
+     "id": "u32-09",
+     "en": "My team has a new worker and a new plan.",
+     "ar": "فريقي فيه واحد جديد وخطة جديدة.",
+     "len": 10
+    },
+    {
+     "id": "u32-10",
+     "en": "I work part-time and I have two jobs.",
+     "ar": "بشتغل دوام جزئي وعندي شغلين.",
+     "len": 8
+    }
+   ]
+  },
+  {
+   "unit": 33,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u33-01",
+     "en": "I am a student and my school is very big.",
+     "ar": "أنا طالب ومدرستي كبيرة جدًا.",
+     "len": 10
+    },
+    {
+     "id": "u33-02",
+     "en": "I have a lesson today and my teacher is here.",
+     "ar": "عندي درس النهارده ومدرسي هنا.",
+     "len": 10
+    },
+    {
+     "id": "u33-03",
+     "en": "I have homework and my exam is tomorrow.",
+     "ar": "عندي واجب وامتحاني بكرة.",
+     "len": 8
+    },
+    {
+     "id": "u33-04",
+     "en": "My pen and my book are on the desk.",
+     "ar": "قلمي وكتابي على المكتب.",
+     "len": 9
+    },
+    {
+     "id": "u33-05",
+     "en": "I have an email from my teacher every day.",
+     "ar": "بيجيلي إيميل من مدرسي كل يوم.",
+     "len": 9
+    },
+    {
+     "id": "u33-06",
+     "en": "My phone number is on the first page.",
+     "ar": "رقم تليفوني في أول صفحة.",
+     "len": 8
+    },
+    {
+     "id": "u33-07",
+     "en": "I like English and I have a dictionary.",
+     "ar": "بحب الإنجليزي وعندي قاموس.",
+     "len": 8
+    },
+    {
+     "id": "u33-08",
+     "en": "My classroom is big and my desk is here.",
+     "ar": "فصلي كبير ومكتبي هنا.",
+     "len": 9
+    },
+    {
+     "id": "u33-09",
+     "en": "I have a test in English tomorrow.",
+     "ar": "عندي تست إنجليزي بكرة.",
+     "len": 7
+    },
+    {
+     "id": "u33-10",
+     "en": "I have a book from the library every week.",
+     "ar": "بجيب كتاب من المكتبة كل أسبوع.",
+     "len": 9
+    }
+   ]
+  },
+  {
+   "unit": 34,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u34-01",
+     "en": "I study English every day and I read a book.",
+     "ar": "بدرس إنجليزي كل يوم وبقرا كتاب.",
+     "len": 10
+    },
+    {
+     "id": "u34-02",
+     "en": "I write my name and I listen to my teacher.",
+     "ar": "بكتب اسمي وبسمع كلام مدرسي.",
+     "len": 10
+    },
+    {
+     "id": "u34-03",
+     "en": "I practise English because I want to learn.",
+     "ar": "بتمرن إنجليزي عشان عايز أتعلم.",
+     "len": 8
+    },
+    {
+     "id": "u34-04",
+     "en": "I remember your name but I forget your number.",
+     "ar": "فاكر اسمك بس ناسي رقمك.",
+     "len": 9
+    },
+    {
+     "id": "u34-05",
+     "en": "This is easy but that lesson is difficult.",
+     "ar": "ده سهل بس الدرس ده صعب.",
+     "len": 8
+    },
+    {
+     "id": "u34-06",
+     "en": "I am ready and my classmate is here.",
+     "ar": "أنا جاهز وزميلي هنا.",
+     "len": 8
+    },
+    {
+     "id": "u34-07",
+     "en": "I start my lesson at nine and finish at ten.",
+     "ar": "ببدأ درسي الساعة تسعة وأخلص عشرة.",
+     "len": 10
+    },
+    {
+     "id": "u34-08",
+     "en": "I read the book and I check my spelling.",
+     "ar": "بقرا الكتاب وبراجع التهجية.",
+     "len": 9
+    },
+    {
+     "id": "u34-09",
+     "en": "My classmate and I study together every day.",
+     "ar": "أنا وزميلي بندرس مع بعض كل يوم.",
+     "len": 8
+    },
+    {
+     "id": "u34-10",
+     "en": "The exam is difficult but I am ready.",
+     "ar": "الامتحان صعب بس أنا جاهز.",
+     "len": 8
+    }
+   ]
+  },
+  {
+   "unit": 35,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u35-01",
+     "en": "I take notes and I read the text every day.",
+     "ar": "باخد ملاحظات وبقرا النص كل يوم.",
+     "len": 10
+    },
+    {
+     "id": "u35-02",
+     "en": "My timetable is here and my result is there.",
+     "ar": "جدولي هنا ونتيجتي هناك.",
+     "len": 9
+    },
+    {
+     "id": "u35-03",
+     "en": "I read an article about the topic of the lesson.",
+     "ar": "بقرا مقال عن موضوع الدرس.",
+     "len": 10
+    },
+    {
+     "id": "u35-04",
+     "en": "I check my spelling and I correct my mistakes.",
+     "ar": "براجع التهجية وبصحح غلطاتي.",
+     "len": 9
+    },
+    {
+     "id": "u35-05",
+     "en": "The title is on the first page of the text.",
+     "ar": "العنوان في أول صفحة من النص.",
+     "len": 10
+    },
+    {
+     "id": "u35-06",
+     "en": "The topic of my writing is my family.",
+     "ar": "موضوع كتابتي عيلتي.",
+     "len": 8
+    },
+    {
+     "id": "u35-07",
+     "en": "I read the story and I describe the picture.",
+     "ar": "بقرا القصة وبوصف الصورة.",
+     "len": 9
+    },
+    {
+     "id": "u35-08",
+     "en": "My notes are on the table in the classroom.",
+     "ar": "ملاحظاتي على الترابيزة في الفصل.",
+     "len": 9
+    },
+    {
+     "id": "u35-09",
+     "en": "I write a paragraph about my family and my city.",
+     "ar": "بكتب فقرة عن عيلتي ومدينتي.",
+     "len": 10
+    },
+    {
+     "id": "u35-10",
+     "en": "The list is on the page with the title.",
+     "ar": "الليستة على الصفحة مع العنوان.",
+     "len": 9
+    }
+   ]
+  },
+  {
+   "unit": 36,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u36-01",
+     "en": "My hobby is football and I play every day.",
+     "ar": "هوايتي الكورة وبلعب كل يوم.",
+     "len": 9
+    },
+    {
+     "id": "u36-02",
+     "en": "I play football and I sing a song.",
+     "ar": "بلعب كورة وبغني أغنية.",
+     "len": 8
+    },
+    {
+     "id": "u36-03",
+     "en": "I swim in the sea and I play tennis.",
+     "ar": "بسبح في البحر وبلعب تنس.",
+     "len": 9
+    },
+    {
+     "id": "u36-04",
+     "en": "What do you do in your free time?",
+     "ar": "بتعمل إيه في وقت فراغك؟",
+     "len": 8
+    },
+    {
+     "id": "u36-05",
+     "en": "I like playing football with my friends every week.",
+     "ar": "بحب ألعب كورة مع صحابي كل أسبوع.",
+     "len": 9
+    },
+    {
+     "id": "u36-06",
+     "en": "I don't like watching films at home in the evening.",
+     "ar": "مش بحب أتفرج على أفلام في البيت بالليل.",
+     "len": 10
+    },
+    {
+     "id": "u36-07",
+     "en": "I play tennis and I run every day.",
+     "ar": "بلعب تنس وبجري كل يوم.",
+     "len": 8
+    },
+    {
+     "id": "u36-08",
+     "en": "I enjoy the match because my player wins.",
+     "ar": "بستمتع بالماتش لأن لعيبي كسب.",
+     "len": 8
+    },
+    {
+     "id": "u36-09",
+     "en": "I watch a film and I enjoy it.",
+     "ar": "بتفرج على فيلم وبستمتع بيه.",
+     "len": 8
+    },
+    {
+     "id": "u36-10",
+     "en": "I dance and I sing with my friends.",
+     "ar": "برقص وبغني مع صحابي.",
+     "len": 8
+    }
+   ]
+  },
+  {
+   "unit": 37,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u37-01",
+     "en": "I take a photo with my camera every day.",
+     "ar": "باخد صورة بالكاميرا كل يوم.",
+     "len": 9
+    },
+    {
+     "id": "u37-02",
+     "en": "I play the guitar and my sister plays the piano.",
+     "ar": "بلعب جيتار وأختي بتلعب بيانو.",
+     "len": 10
+    },
+    {
+     "id": "u37-03",
+     "en": "My favourite sport is swimming and I swim every week.",
+     "ar": "رياضتي المفضلة السباحة وبسبح كل أسبوع.",
+     "len": 10
+    },
+    {
+     "id": "u37-04",
+     "en": "I like playing football but I don't like watching it.",
+     "ar": "بحب ألعب كورة بس مش بحب أتفرج عليها.",
+     "len": 10
+    },
+    {
+     "id": "u37-05",
+     "en": "Let's go out and take a photo in the park.",
+     "ar": "يلا نخرج وناخد صورة في الحديقة.",
+     "len": 10
+    },
+    {
+     "id": "u37-06",
+     "en": "I am happy because the film is very funny.",
+     "ar": "أنا مبسوط لأن الفيلم مضحك جدًا.",
+     "len": 9
+    },
+    {
+     "id": "u37-07",
+     "en": "I am bored and I want to relax at home.",
+     "ar": "أنا زهقان وعايز أرتاح في البيت.",
+     "len": 10
+    },
+    {
+     "id": "u37-08",
+     "en": "We are at a party and the band is here.",
+     "ar": "احنا في حفلة والفرقة هنا.",
+     "len": 10
+    },
+    {
+     "id": "u37-09",
+     "en": "I listen to music and relax in my free time.",
+     "ar": "بسمع موسيقى وبسترخي في وقت فراغي.",
+     "len": 10
+    },
+    {
+     "id": "u37-10",
+     "en": "My favourite film is funny and very exciting.",
+     "ar": "فيلمي المفضل مضحك ومشوق جدًا.",
+     "len": 8
+    }
+   ]
+  },
+  {
+   "unit": 38,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u38-01",
+     "en": "What's the weather like in my city today?",
+     "ar": "الجو عامل إيه في مدينتي النهارده؟",
+     "len": 8
+    },
+    {
+     "id": "u38-02",
+     "en": "It's sunny today and I want to play football.",
+     "ar": "الشمس طالعة النهارده وعايز ألعب كورة.",
+     "len": 9
+    },
+    {
+     "id": "u38-03",
+     "en": "It's raining now and I have an umbrella.",
+     "ar": "الدنيا بتمطر دلوقتي ومعايا شمسية.",
+     "len": 8
+    },
+    {
+     "id": "u38-04",
+     "en": "It's cold today and I wear my coat.",
+     "ar": "الجو برد النهارده وبلبس بالطو.",
+     "len": 8
+    },
+    {
+     "id": "u38-05",
+     "en": "It's hot today and I want cold water.",
+     "ar": "الجو حر النهارده وعايز ميه ساقعة.",
+     "len": 8
+    },
+    {
+     "id": "u38-06",
+     "en": "The weather is nice today and I am happy.",
+     "ar": "الجو حلو النهارده وأنا مبسوط.",
+     "len": 9
+    },
+    {
+     "id": "u38-07",
+     "en": "It is windy and cloudy in the morning.",
+     "ar": "فيه هوا ومغيم الصبح.",
+     "len": 8
+    },
+    {
+     "id": "u38-08",
+     "en": "I like the sun but I don't like the wind.",
+     "ar": "بحب الشمس بس مش بحب الهوا.",
+     "len": 10
+    },
+    {
+     "id": "u38-09",
+     "en": "There is ice on the road and it is dangerous.",
+     "ar": "فيه تلج على الطريق وده خطير.",
+     "len": 10
+    },
+    {
+     "id": "u38-10",
+     "en": "The weather is cold in winter and hot in summer.",
+     "ar": "الجو برد في الشتا وحر في الصيف.",
+     "len": 10
+    }
+   ]
+  },
+  {
+   "unit": 39,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u39-01",
+     "en": "I have a cat and a dog in my house.",
+     "ar": "عندي قطة وكلب في بيتي.",
+     "len": 10
+    },
+    {
+     "id": "u39-02",
+     "en": "My dog is big and my cat is small.",
+     "ar": "كلبي كبير وقطتي صغيرة.",
+     "len": 9
+    },
+    {
+     "id": "u39-03",
+     "en": "The bird is in the tree and it sings.",
+     "ar": "العصفورة على الشجرة وبتغني.",
+     "len": 9
+    },
+    {
+     "id": "u39-04",
+     "en": "There is a river and a tree near my house.",
+     "ar": "فيه نهر وشجرة قريب من بيتي.",
+     "len": 10
+    },
+    {
+     "id": "u39-05",
+     "en": "I like animals and I have two cats.",
+     "ar": "بحب الحيوانات وعندي قطتين.",
+     "len": 8
+    },
+    {
+     "id": "u39-06",
+     "en": "The elephant is big but the bird is small.",
+     "ar": "الفيل كبير بس العصفورة صغيرة.",
+     "len": 9
+    },
+    {
+     "id": "u39-07",
+     "en": "My flower is red and my tree is very big.",
+     "ar": "زهرتي حمرا وشجرتي كبيرة جدًا.",
+     "len": 10
+    },
+    {
+     "id": "u39-08",
+     "en": "The lion is dangerous and I am afraid of it.",
+     "ar": "الأسد خطير وأنا خايف منه.",
+     "len": 10
+    },
+    {
+     "id": "u39-09",
+     "en": "I hear a sound in the garden at night.",
+     "ar": "بسمع صوت في الجنينة بالليل.",
+     "len": 9
+    },
+    {
+     "id": "u39-10",
+     "en": "The air is clean in the village and the city.",
+     "ar": "الهوا نضيف في القرية والمدينة.",
+     "len": 10
+    }
+   ]
+  },
+  {
+   "unit": 40,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u40-01",
+     "en": "My father is a good man and he is kind.",
+     "ar": "بابا راجل طيب وحنين.",
+     "len": 10
+    },
+    {
+     "id": "u40-02",
+     "en": "This is a bad day because I am late.",
+     "ar": "ده يوم وحش لأني متأخر.",
+     "len": 9
+    },
+    {
+     "id": "u40-03",
+     "en": "My hair is long and my sister has short hair.",
+     "ar": "شعري طويل وأختي شعرها قصير.",
+     "len": 10
+    },
+    {
+     "id": "u40-04",
+     "en": "My sister is young and she is a student.",
+     "ar": "أختي صغيرة وهي طالبة.",
+     "len": 9
+    },
+    {
+     "id": "u40-05",
+     "en": "I am sad today because my friend is far.",
+     "ar": "أنا زعلان النهارده لأن صاحبي بعيد.",
+     "len": 9
+    },
+    {
+     "id": "u40-06",
+     "en": "He is angry because he is late.",
+     "ar": "هو متعصب لأنه متأخر.",
+     "len": 7
+    },
+    {
+     "id": "u40-07",
+     "en": "The train is fast and the bus is slow.",
+     "ar": "القطر سريع والاتوبيس بطيء.",
+     "len": 9
+    },
+    {
+     "id": "u40-08",
+     "en": "My friend is kind and he helps me every day.",
+     "ar": "صاحبي طيب وبيساعدني كل يوم.",
+     "len": 10
+    },
+    {
+     "id": "u40-09",
+     "en": "This is the same book and the same page.",
+     "ar": "ده نفس الكتاب ونفس الصفحة.",
+     "len": 9
+    },
+    {
+     "id": "u40-10",
+     "en": "This is a different book with a new story.",
+     "ar": "ده كتاب تاني بقصة جديدة.",
+     "len": 9
+    }
+   ]
+  },
+  {
+   "unit": 41,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u41-01",
+     "en": "This is a great film and I like it.",
+     "ar": "ده فيلم عظيم وبحبه.",
+     "len": 9
+    },
+    {
+     "id": "u41-02",
+     "en": "The food is terrible and I want a refund.",
+     "ar": "الأكل وحش وعايز أرجّع وأخد فلوسي.",
+     "len": 9
+    },
+    {
+     "id": "u41-03",
+     "en": "She is a pretty girl and she is very kind.",
+     "ar": "هي بنت حلوة وطيبة جدًا.",
+     "len": 10
+    },
+    {
+     "id": "u41-04",
+     "en": "This book is very useful for my English lesson.",
+     "ar": "الكتاب ده مفيد جدًا لدرس الإنجليزي.",
+     "len": 9
+    },
+    {
+     "id": "u41-05",
+     "en": "My house is large and it has a big garden.",
+     "ar": "بيتي واسع وفيه جنينة كبيرة.",
+     "len": 10
+    },
+    {
+     "id": "u41-06",
+     "en": "This is a special day for my family.",
+     "ar": "ده يوم مميز لعيلتي.",
+     "len": 8
+    },
+    {
+     "id": "u41-07",
+     "en": "I am interested in English and in my new job.",
+     "ar": "أنا مهتم بالإنجليزي وشغلي الجديد.",
+     "len": 10
+    },
+    {
+     "id": "u41-08",
+     "en": "The building is high and the front door is here.",
+     "ar": "العمارة عالية والباب اللي قدام هنا.",
+     "len": 10
+    },
+    {
+     "id": "u41-09",
+     "en": "It is perfect and I am very happy.",
+     "ar": "ده تمام وأنا مبسوط جدًا.",
+     "len": 8
+    },
+    {
+     "id": "u41-10",
+     "en": "That is amazing and I want to see it again.",
+     "ar": "ده رائع وعايز أشوفه تاني.",
+     "len": 10
+    }
+   ]
+  },
+  {
+   "unit": 42,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u42-01",
+     "en": "The book is on the table in my bedroom.",
+     "ar": "الكتاب على الترابيزة في أوضتي.",
+     "len": 9
+    },
+    {
+     "id": "u42-02",
+     "en": "The cat is under the table in the kitchen.",
+     "ar": "القطة تحت الترابيزة في المطبخ.",
+     "len": 9
+    },
+    {
+     "id": "u42-03",
+     "en": "My house is next to the bank and opposite the park.",
+     "ar": "بيتي جنب البنك وقدام الحديقة.",
+     "len": 11
+    },
+    {
+     "id": "u42-04",
+     "en": "The shop is opposite the park on the main road.",
+     "ar": "المحل قدام الحديقة على الطريق الرئيسي.",
+     "len": 10
+    },
+    {
+     "id": "u42-05",
+     "en": "I go to school by bus with my sister.",
+     "ar": "بروح المدرسة بالاتوبيس مع أختي.",
+     "len": 9
+    },
+    {
+     "id": "u42-06",
+     "en": "I am at home with my family in the evening.",
+     "ar": "أنا في البيت مع أهلي بالليل.",
+     "len": 10
+    },
+    {
+     "id": "u42-07",
+     "en": "The keys are in my bag under the book.",
+     "ar": "المفاتيح في شنطتي تحت الكتاب.",
+     "len": 9
+    },
+    {
+     "id": "u42-08",
+     "en": "I sit between my mother and my father at dinner.",
+     "ar": "بقعد بين أمي وأبويا على العشا.",
+     "len": 10
+    },
+    {
+     "id": "u42-09",
+     "en": "I am from Cairo and I live in a small flat.",
+     "ar": "أنا من القاهرة وساكن في شقة صغيرة.",
+     "len": 11
+    },
+    {
+     "id": "u42-10",
+     "en": "The bird is above the tree outside my window.",
+     "ar": "العصفورة فوق الشجرة بره شباكي.",
+     "len": 9
+    }
+   ]
+  },
+  {
+   "unit": 43,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u43-01",
+     "en": "I am tired because I work hard every day.",
+     "ar": "أنا تعبان عشان بشتغل بجد كل يوم.",
+     "len": 9
+    },
+    {
+     "id": "u43-02",
+     "en": "I am hungry, so I want food and water.",
+     "ar": "أنا جعان فمحتاج أكل وميه.",
+     "len": 9
+    },
+    {
+     "id": "u43-03",
+     "en": "I like tea but I don't like coffee.",
+     "ar": "بحب الشاي بس مش بحب القهوة.",
+     "len": 8
+    },
+    {
+     "id": "u43-04",
+     "en": "I like tea and coffee and I drink them here.",
+     "ar": "بحب الشاي والقهوة وبشربهم هنا.",
+     "len": 10
+    },
+    {
+     "id": "u43-05",
+     "en": "I want tea or coffee with my breakfast.",
+     "ar": "عايز شاي أو قهوة مع فطاري.",
+     "len": 8
+    },
+    {
+     "id": "u43-06",
+     "en": "I am tired and hungry and I want to sleep.",
+     "ar": "أنا تعبان وجعان وعايز أنام.",
+     "len": 10
+    },
+    {
+     "id": "u43-07",
+     "en": "I walk through the park and across the road.",
+     "ar": "بمشي من الحديقة وأعدّي الطريق.",
+     "len": 9
+    },
+    {
+     "id": "u43-08",
+     "en": "We are together and we are very happy.",
+     "ar": "احنا مع بعض ومبسوطين جدًا.",
+     "len": 8
+    },
+    {
+     "id": "u43-09",
+     "en": "If I am late, I take a taxi.",
+     "ar": "لو اتأخرت بركب تاكسي.",
+     "len": 8
+    },
+    {
+     "id": "u43-10",
+     "en": "I am really tired because I work from home.",
+     "ar": "أنا تعبان بجد عشان بشتغل من البيت.",
+     "len": 9
+    }
+   ]
+  },
+  {
+   "unit": 44,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u44-01",
+     "en": "I have an idea and I want to tell you.",
+     "ar": "عندي فكرة وعايز أقولها لك.",
+     "len": 10
+    },
+    {
+     "id": "u44-02",
+     "en": "I have a problem and I need your help.",
+     "ar": "عندي مشكلة ومحتاج مساعدتك.",
+     "len": 9
+    },
+    {
+     "id": "u44-03",
+     "en": "This is a fact and I have the information.",
+     "ar": "ده حقيقة ومعايا المعلومات.",
+     "len": 9
+    },
+    {
+     "id": "u44-04",
+     "en": "I need information about the course and the price.",
+     "ar": "محتاج معلومات عن الكورس والسعر.",
+     "len": 9
+    },
+    {
+     "id": "u44-05",
+     "en": "I want a piece of cake with my tea.",
+     "ar": "عايز حتة كيكة مع الشاي.",
+     "len": 9
+    },
+    {
+     "id": "u44-06",
+     "en": "I have a new pair of shoes for the party.",
+     "ar": "عندي جزمة جديدة للحفلة.",
+     "len": 10
+    },
+    {
+     "id": "u44-07",
+     "en": "I am a member of a club in my city.",
+     "ar": "أنا عضو في كلوب في مدينتي.",
+     "len": 10
+    },
+    {
+     "id": "u44-08",
+     "en": "My partner is here and he has a new idea.",
+     "ar": "شريكي هنا وعنده فكرة جديدة.",
+     "len": 10
+    },
+    {
+     "id": "u44-09",
+     "en": "The world is big and life is good.",
+     "ar": "العالم كبير والحياة حلوة.",
+     "len": 8
+    },
+    {
+     "id": "u44-10",
+     "en": "This is a different situation and a different point.",
+     "ar": "ده موقف تاني ونقطة تانية.",
+     "len": 9
+    }
+   ]
+  },
+  {
+   "unit": 45,
+   "count": 10,
+   "sentences": [
+    {
+     "id": "u45-01",
+     "en": "This is a new type and I like it.",
+     "ar": "ده نوع جديد وبحبه.",
+     "len": 9
+    },
+    {
+     "id": "u45-02",
+     "en": "I read a blog about life in my city.",
+     "ar": "بقرا بلوج عن الحياة في مدينتي.",
+     "len": 9
+    },
+    {
+     "id": "u45-03",
+     "en": "I have a lot of work and I am tired.",
+     "ar": "عندي شغل كتير وأنا تعبان.",
+     "len": 10
+    },
+    {
+     "id": "u45-04",
+     "en": "In my opinion, this is the best way.",
+     "ar": "في رأيي دي أحسن طريقة.",
+     "len": 8
+    },
+    {
+     "id": "u45-05",
+     "en": "I watch TV and I read the news every day.",
+     "ar": "بتفرج على التلفزيون وبقرا الأخبار كل يوم.",
+     "len": 10
+    },
+    {
+     "id": "u45-06",
+     "en": "I do online shopping and I pay by card.",
+     "ar": "بعمل شوبنج أونلاين وبدفع بالكارت.",
+     "len": 9
+    },
+    {
+     "id": "u45-07",
+     "en": "The news is good and I am happy today.",
+     "ar": "الأخبار حلوة وأنا مبسوط النهارده.",
+     "len": 9
+    },
+    {
+     "id": "u45-08",
+     "en": "This is the best way to learn English.",
+     "ar": "دي أحسن طريقة تتعلم بيها إنجليزي.",
+     "len": 8
+    },
+    {
+     "id": "u45-09",
+     "en": "I know this object and I use it every day.",
+     "ar": "أنا عارف الحاجة دي وبستخدمها كل يوم.",
+     "len": 10
+    },
+    {
+     "id": "u45-10",
+     "en": "I have some advice about your new job.",
+     "ar": "عندي نصيحة عن شغلك الجديد.",
+     "len": 8
+    }
+   ]
+  }
+ ]
+}

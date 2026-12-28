@@ -2310,3 +2310,76 @@ check('b30: مفيش سجل تغييرات على الشاشة + تسمية وا
   assert(src.indexOf('بيتشغّل هنا جوه المنصة') < 0, 'لسه سطر «بيتشغل هنا جوه المنصة»');
   return 'صفر بانر · تسمية واحدة · سطر واحد';
 });
+
+/* ---------- b31: قسم «الجمل» ---------- */
+function sentData() {
+  const f = path.join(ROOT, 'unitsent.json');
+  assert(fs.existsSync(f), 'unitsent.json مش موجود');
+  return JSON.parse(fs.readFileSync(f, 'utf8'));
+}
+check('b31: ٤٥ وحدة × ١٠ جمل = ٤٥٠ جملة، ومفيش جملة ناقصة', () => {
+  const d = sentData();
+  const units = d.units || [];
+  assert(units.length === 45, 'عدد الوحدات ' + units.length);
+  let n = 0; const ids = new Set(); const bad = [];
+  units.forEach((u, i) => {
+    assert(Number(u.unit) === i + 1, 'ترقيم وحدة غلط عند ' + i + ' → ' + u.unit);
+    assert((u.sentences || []).length === Number(u.count || 10), 'count مش مطابق لعدد الجمل في وحدة ' + u.unit);
+    const ss = u.sentences || [];
+    if (ss.length !== 10) bad.push('وحدة ' + u.id + ': ' + ss.length);
+    ss.forEach((s) => {
+      n++;
+      if (!s.id || !String(s.en || '').trim() || !String(s.ar || '').trim()) bad.push('جملة ناقصة ' + s.id);
+      if (ids.has(s.id)) bad.push('id مكرر ' + s.id);
+      ids.add(s.id);
+      if (typeof s.len !== 'number') bad.push('len مش رقم ' + s.id);
+    });
+  });
+  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
+  assert(n === 450, 'إجمالي الجمل ' + n);
+  return '45 وحدة · 450 جملة · ids فريدة';
+});
+check('b31: التبويب «الجمل» موجود جنب «الكلمات» و«محادثة»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/\[['"]sent['"]\s*,\s*['"]الجمل['"]/.test(src), 'تبويب «الجمل» مش في NAV');
+  assert(/case ['"]sent['"]/.test(src) || /route === ['"]sent['"]/.test(src) || src.indexOf("'sent'") > 0, 'مفيش راوت للجمل');
+  assert(src.indexOf('screenSent') > 0 && src.indexOf('screenSentUnit') > 0, 'شاشات الجمل مش موجودة');
+  return 'تبويب + راوت + شاشتين';
+});
+check('b31: ترتيب الجمل داخل الوحدة تصاعدي حسب len', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/\.sort\(\(\w+,\s*\w+\)\s*=>\s*\(?Number\(\w+\.len/.test(src), 'مفيش ترتيب بـ len');
+  const d = sentData();
+  let bad = 0, kept = 0;
+  (d.units || []).forEach((u) => {
+    const s2 = (u.sentences || []).slice().sort((x, y) => (Number(x.len || 0) - Number(y.len || 0)) || String(x.id).localeCompare(String(y.id)));
+    kept += s2.length;
+    for (let i = 1; i < s2.length; i++) if (Number(s2[i].len) < Number(s2[i - 1].len)) bad++;
+  });
+  assert(bad === 0, 'الترتيب بيطلع غلط في ' + bad + ' موضع');
+  assert(kept === 450, 'الترتيب ضيّع جمل: ' + kept);
+  return 'تصاعدي بالطول · مفيش جملة ضاعت';
+});
+check('b31: «خلصتها» في حقل جديد جانب التقدم القديم بدون تغييره', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/if \(!S\.sentDone\) S\.sentDone = \{\}/.test(src), 'مفيش حقل S.sentDone جديد');
+  assert(/function sentIsDone\(id\)[\s\S]{0,120}?sentDone\(\)/.test(src), 'sentIsDone مش قاري من الحقل الجديد');
+  const m = src.match(/function sentMark\([^)]*\)\s*\{[\s\S]{0,900}?\n\}/);
+  assert(m, 'مفيش sentMark');
+  const body = m[0];
+  assert(/sentDone\(\)/.test(body) && /d\[hit\.id\]\s*=/.test(body), 'sentMark مش بيكتب في حقل الجمل');
+  ['S.done', 'S.ok', 'S.words', 'S.units', 'S.book', 'S.prog', 'S.hist'].forEach((k) => {
+    assert(body.indexOf(k + '[') < 0 && body.indexOf(k + '.') < 0 && body.indexOf(k + ' ') < 0, 'sentMark بيلمس ' + k);
+  });
+  assert(/save\(\)/.test(body), 'sentMark مش بيحفظ');
+  return 'حقل مستقل + مفيش لمس للتقدم القديم';
+});
+check('b31: كل جملة ليها زر سماع، والوحدة المقفولة تفضل مقفولة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const m = src.match(/function screenSentUnit\([\s\S]*?\n\}/);
+  assert(m, 'مفيش screenSentUnit');
+  assert(/data-say=/.test(m[0]), 'مفيش زر سماع في كارت الجملة');
+  assert(/data-sentunit=/.test(src), 'مفيش فتح وحدة من القايمة');
+  assert(/unitUnlocked|unlocked\(/.test(src), 'مفيش فحص قفل للوحدات');
+  return 'زر سماع لكل كارت + قفل محفوظ';
+});

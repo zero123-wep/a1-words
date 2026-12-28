@@ -1053,7 +1053,7 @@ function _icoBuild(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['skills', 'المهارات', IC.shield], ['talk', 'محادثة', IC.chat], ['book', 'مراجعة', IC.book], ['progress', 'تقدمي', IC.chart]];
+const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['sent', 'الجمل', IC.chat], ['skills', 'المهارات', IC.shield], ['talk', 'محادثة', IC.chat], ['book', 'مراجعة', IC.book], ['progress', 'تقدمي', IC.chart]];
 let route = { name: 'home' };
 function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
@@ -3103,6 +3103,90 @@ function unitVideoCard(n) {
     <p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${escH(v.title || '')}</p>
     <p class="kbd" style="margin:6px 0 0" dir="rtl"><bdi>${escH(v.channel || '')}</bdi>${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}</p>
     <div style="margin-top:12px">${videoPlayer(item)}</div>
+  </div>`;
+}
+/* ================= قسم «الجمل»: ٤٥ وحدة × ١٠ جمل ================= */
+function sentUnits() {
+  try { return (typeof USENT !== 'undefined' && USENT && USENT.units) ? USENT.units : []; } catch (e) { return []; }
+}
+function sentOfUnit(n) {
+  const u = sentUnits().filter((x) => Number(x.unit) === Number(n))[0];
+  if (!u) return [];
+  /* الطول بيتدرج: الأقصر الأول — ترتيب حتمي بالمفتاح عند التساوي */
+  return (u.sentences || []).slice().sort((x, y) => (Number(x.len || 0) - Number(y.len || 0)) || String(x.id).localeCompare(String(y.id)));
+}
+function sentDone() { try { if (!S.sentDone) S.sentDone = {}; return S.sentDone; } catch (e) { return {}; } }
+function sentIsDone(id) { const d = sentDone(); return !!d[String(id)]; }
+function sentDoneInUnit(n) { return sentOfUnit(n).filter((x) => sentIsDone(x.id)).length; }
+/* «خلصتها»: الجملة اتقالت صح في المحادثة أو التمرين — مطابقة نصية + صفر ملاحظات قواعد.
+   حقل جديد جنب التقدم القديم: مفيش أي تغيير في تخزين التقدم الموجود. */
+function sentNorm(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function sentFind(t) {
+  const n = sentNorm(t);
+  if (n.length < 3) return null;
+  const all = sentUnits();
+  for (let i = 0; i < all.length; i++) {
+    const ss = all[i].sentences || [];
+    for (let j = 0; j < ss.length; j++) if (sentNorm(ss[j].en) === n) return ss[j];
+  }
+  return null;
+}
+function sentMark(t) {
+  try {
+    const hit = sentFind(t);
+    if (!hit) return false;
+    const d = sentDone();
+    if (d[hit.id]) return false;
+    try { if (typeof LFG !== 'undefined' && LFG && LFG.M && LFG.M.lfAgreeHits && LFG.M.lfAgreeHits(String(t).toLowerCase()).length) return false; } catch (e) {}
+    d[hit.id] = Date.now();
+    save();
+    return true;
+  } catch (e) { return false; }
+}
+function screenSent() {
+  const units = sentUnits();
+  const total = units.reduce((s, u) => s + (u.sentences || []).length, 0);
+  const done = units.reduce((s, u) => s + sentDoneInUnit(u.unit), 0);
+  return `<div class="screen">
+    <p class="h1" style="margin-top:6px">الجمل</p>
+    <p class="sub">${fmt(units.length)} وحدة · ${fmt(total)} جملة — كل جملة من كلمات الوحدات اللي قبلها.</p>
+    <div class="card" style="padding:12px 14px;margin-top:10px">
+      <div class="row" style="justify-content:space-between;margin-bottom:7px"><span class="lbl">اللي خلصته</span><span class="sub mono" style="font-size:12px"><span class="en">${fmt(done)} / ${fmt(total)}</span></span></div>
+      <div class="bar"><i style="width:${total ? Math.round((done / total) * 100) : 0}%"></i></div>
+    </div>
+    ${units.map((u) => {
+      const n = Number(u.unit);
+      const open = (typeof unitUnlocked === 'function') ? unitUnlocked(n) : true;
+      const c = sentDoneInUnit(n);
+      const cnt = (u.sentences || []).length;
+      const ttl = (typeof UNITS_N !== 'undefined' && UNITS_N[n] && UNITS_N[n].title) ? String(UNITS_N[n].title).split('·')[0].trim() : '';
+      return `<button class="qrow" ${open ? `data-sentunit="${n}"` : 'disabled'} style="${open ? '' : 'opacity:.55'}">
+        <span class="ic" style="color:${open ? 'var(--violet)' : 'var(--muted)'}">${ico(open ? 'chat' : 'lock', 18)}</span>
+        <span class="tx"><b>وحدة ${fmt(n)}${ttl ? ' · ' + bdi(ttl) : ''}</b><i>${cnt ? fmt(cnt) + ' جملة' : 'لسه فاضية'}${c ? ' · خلصت ' + fmt(c) : ''}</i></span></button>`;
+    }).join('')}
+  </div>`;
+}
+function screenSentUnit(n) {
+  const list = sentOfUnit(n);
+  if (!list.length) return screenSent();
+  const c = sentDoneInUnit(n);
+  return `<div class="screen">
+    <button class="backbtn" data-go="sent">${ico('chev', 15)} رجوع</button>
+    <p class="h1" style="margin-top:12px">جمل وحدة ${fmt(n)}</p>
+    <p class="sub">${fmt(list.length)} جملة · خلصت ${fmt(c)} — مرتبة من الأقصر للأطول.</p>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px">
+      ${list.map((s) => {
+        const done = sentIsDone(s.id);
+        return `<div class="sbub${done ? ' done' : ''}" data-sent="${escH(s.id)}" data-len="${Number(s.len || 0)}">
+          <button class="sspk" data-say="${String(s.en).replace(/"/g, '&quot;')}" aria-label="اسمع">${ico('vol', 18)}</button>
+          <div class="stx">
+            <b class="sen" dir="ltr">${escH(s.en)}</b>
+            <span class="sar" dir="rtl">${escH(s.ar)}</span>
+            ${done ? `<span class="sdone">خلصتها ✓</span>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
   </div>`;
 }
 function screenUnit(n) {
@@ -9083,7 +9167,7 @@ function wBest(n) { return (S.write && S.write[n] && S.write[n].best) || 0; }
    والجملة نفسها مش بتتحفظ — فالصفوف كانت بتتضخم بكلمات النص مش بأخطاء الجمل. */
 function wFeedReview(flags, said, corrected, q) {
   try {
-    if (!flags || !flags.length) return 0;
+    if (!flags || !flags.length) { sentMark(said); return 0; }
     const sentence = String(said || '').trim();
     if (!sentence) return 0;
     let wid = null;
@@ -12404,6 +12488,7 @@ function talkSend() {
   const lastM = TALK.msgs[TALK.msgs.length - 1];
   const sameQueued = lastM && lastM.role === 'user' && String(lastM.content || '').trim() === txt;
   if (!sameQueued) TALK.msgs.push({ role: 'user', content: txt });
+  try { if (typeof sentMark === 'function') sentMark(txt); } catch (e) {}
   /* كل رسالة بتروح لوحدها: مفيش قفل ومفيش إلغاء لرسالة المستخدم اللي قبلها */
   TALK.pending = (TALK.pending || 0) + 1;
   TALK.busy = true;
@@ -14763,7 +14848,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.348';
+const APP_VER = '5.349';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -14877,6 +14962,8 @@ function render() {
   if (route.name === 'home') html = screenHome();
   else if (route.name === 'test') { if (!RUN || RUN.kind !== 'test' || RUN.u.n !== route.n) RUN = buildTest(UNITS_N[route.n]); html = screenRun(); }
   else if (route.name === 'conv') html = screenConv(route.n);
+  else if (route.name === 'sent') html = screenSent();
+  else if (route.name === 'sentunit') html = screenSentUnit(route.n);
   else if (route.name === 'unit') html = screenUnit(route.n);
   else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenSkills();
@@ -15016,6 +15103,7 @@ function bind() {
     TALK.call = true; callListen();
   });
   const tSend = app.querySelector('[data-talksend]'); if (tSend) tSend.addEventListener('click', () => talkSend());
+  app.querySelectorAll('[data-sentunit]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentunit; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
   const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { if (!TALK) return; if (TALK.end) { TALK = null; go('talk'); return; } if (TALK.call) callEnd(true); talkReview(); });
   const tDone = app.querySelector('[data-talkdone]'); if (tDone) tDone.addEventListener('click', () => { TALK = null; go('talk'); });
   app.querySelectorAll('[data-tsaystart]').forEach((b) => b.addEventListener('click', () => talkOpen(b.dataset.tsaystart)));
