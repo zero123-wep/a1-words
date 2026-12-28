@@ -3400,3 +3400,26 @@ check('b88: كل مدخل لمحادثة حرة بيحط TALK بعد التنظ�
   assert(!/TALK = \{[^;]*;\s*\n\s*go\('talk'\);/.test(src), 'لسه فيه TALK = {…} ثم go(\'talk\')');
   return '٣ مداخل + ترتيب pre';
 });
+
+check('b89: السؤال مرة واحدة · كل دروس القواعد ليها فيديو', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function talkQOnce(fb, q)') >= 0, 'talkQOnce مش موجودة');
+  const tpl = src.slice(src.indexOf('function talkTemplate('), src.indexOf('function talkSplit('));
+  assert(tpl.indexOf('talkQOnce(fb, q)') >= 0, 'talkTemplate مش بتنضف السؤال المكرر');
+  const json = src.slice(src.indexOf('if (/^say\\s*:/i.test(_tpl.fb)) _tpl.fb'), src.indexOf('if (/^say\\s*:/i.test(_tpl.fb)) _tpl.fb') + 500);
+  assert(json.indexOf('talkQOnce(_tpl.fb, _tpl.q)') >= 0, 'مسار JSON مش بينضف السؤال المكرر');
+  const fix = src.slice(src.indexOf('function talkEnFix('), src.indexOf('function talkArFallback('));
+  assert(fix.indexOf('talkQOnce(m.say, m.ask)') >= 0, 'مسار الإصلاح مش بينضف السؤال المكرر');
+  const imp = src.slice(src.indexOf('function importApply()'), src.indexOf('function importApply()') + 2200);
+  assert(imp.indexOf('screenCleanup();') >= 0, 'الاستيراد مش بينضف الحالة القديمة');
+  const m = src.match(/const GVID = (\{.*?\});\n/s);
+  assert(m, 'GVID مش موجود');
+  const g = JSON.parse(m[1]);
+  assert(Object.keys(g).length === 31, 'GVID فيه ' + Object.keys(g).length + ' موضوع مش ٣١');
+  assert(g.questions && g.questions.videoId === 'kVO-Ky6ecbU', 'درس «تكوين السؤال» لسه بلا فيديو');
+  const gm = src.match(/const GRAMMAR_LESSONS = \[(.*?)\n\];/s);
+  const ids = (gm[1].match(/id:\s*'([^']+)'/g) || []).map((s) => s.replace(/.*'([^']+)'.*/, '$1'));
+  const miss = ids.filter((i) => !g[i] || !g[i].url);
+  assert(ids.length === 31 && miss.length === 0, 'دروس بلا فيديو: ' + miss.join(','));
+  return 'سؤال واحد + ٣١/٣١ فيديو';
+});
