@@ -431,7 +431,8 @@ function bookHas(id) { return !!(S.mistakes && S.mistakes[id]); }
 function bookAdd(id, sent) {
   if (!S.mistakes) S.mistakes = {};
   const cur = S.mistakes[id];
-  S.mistakes[id] = { c: 0, t: cur ? cur.t : Date.now(), s: (sent ? String(sent).slice(0, 160) : (cur && cur.s) || '') };
+  /* العدد بيزيد مع كل غلطة — كان بيتصفّر في كل مرة فالمزامنة كانت بتبعت 1 دايمًا */
+  S.mistakes[id] = { c: (cur ? (cur.c || 0) : 0) + 1, t: Date.now(), s: (sent ? String(sent).slice(0, 160) : (cur && cur.s) || '') };
   save();
 }
 function bookRight(id) {
@@ -12176,7 +12177,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.263';
+const APP_VER = '5.264';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
