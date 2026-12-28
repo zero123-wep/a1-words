@@ -2143,7 +2143,7 @@ function sentData() {
   assert(fs.existsSync(f), 'unitsent.json مش موجود');
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
-check('b31: ٤٥ وحدة × ١٠ جمل = ٤٥٠ جملة، ومفيش جملة ناقصة', () => {
+check('b31: ٤٥ وحدة × ٥+ جمل = ٤٤٥ جملة، ومفيش جملة ناقصة', () => {
   const d = sentData();
   const units = d.units || [];
   assert(units.length === 45, 'عدد الوحدات ' + units.length);
@@ -2152,7 +2152,7 @@ check('b31: ٤٥ وحدة × ١٠ جمل = ٤٥٠ جملة، ومفيش جملة
     assert(Number(u.unit) === i + 1, 'ترقيم وحدة غلط عند ' + i + ' → ' + u.unit);
     assert((u.sentences || []).length === Number(u.count || 10), 'count مش مطابق لعدد الجمل في وحدة ' + u.unit);
     const ss = u.sentences || [];
-    if (ss.length !== 10) bad.push('وحدة ' + u.id + ': ' + ss.length);
+    if (ss.length < 5) bad.push('وحدة ' + u.id + ': ' + ss.length);
     ss.forEach((s) => {
       n++;
       if (!s.id || !String(s.en || '').trim() || !String(s.ar || '').trim()) bad.push('جملة ناقصة ' + s.id);
@@ -2162,8 +2162,8 @@ check('b31: ٤٥ وحدة × ١٠ جمل = ٤٥٠ جملة، ومفيش جملة
     });
   });
   assert(bad.length === 0, bad.slice(0, 3).join(' | '));
-  assert(n === 450, 'إجمالي الجمل ' + n);
-  return '45 وحدة · 450 جملة · ids فريدة';
+  assert(n === 445, 'إجمالي الجمل ' + n);
+  return '45 وحدة · 445 جملة · ids فريدة';
 });
 check('b31: التبويب «الجمل» موجود جنب «الكلمات» و«محادثة»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -2183,7 +2183,7 @@ check('b31: ترتيب الجمل داخل الوحدة تصاعدي حسب len'
     for (let i = 1; i < s2.length; i++) if (Number(s2[i].len) < Number(s2[i - 1].len)) bad++;
   });
   assert(bad === 0, 'الترتيب بيطلع غلط في ' + bad + ' موضع');
-  assert(kept === 450, 'الترتيب ضيّع جمل: ' + kept);
+  assert(kept === 445, 'الترتيب ضيّع جمل: ' + kept);
   return 'تصاعدي بالطول · مفيش جملة ضاعت';
 });
 check('b31: «خلصتها» في حقل جديد جانب التقدم القديم بدون تغييره', () => {
@@ -3805,7 +3805,7 @@ check('b107: صفر واحد في كل المسارات · % لاتيني · أ�
   return 'صفر · % · عزل';
 });
 
-check('b110: المرحلة ١ — كلمات متدرَسة + ٣ من الوحدة + قالب واحد + صفتين كتير', () => {
+check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الوحدة (٢ لو ≥٧٠٪ صفات) + قالب واحد + صفتين كتير', () => {
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
   const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'unitsent.json'), 'utf8'));
@@ -3823,16 +3823,33 @@ check('b110: المرحلة ١ — كلمات متدرَسة + ٣ من الوح�
   const seen = {}; let dup = 0;
   S.units.forEach((un) => un.sentences.forEach((it) => { const k = it.en.toLowerCase().replace(/[^a-z ]/g, '').trim(); if (seen[k]) dup++; else seen[k] = 1; }));
   assert(dup === 0, 'فيه ' + dup + ' جملة مكررة');
-  [39, 40, 44].forEach((n) => {
+  /* b111: القاعدة الفرعية بقت أوتوماتيك — أي وحدة ≥٧٠٪ كلماتها صفات بتنزل لـ٢ من الوحدة بدل ٣ */
+  const adjShare = (n) => {
+    const u = uw(n); if (!u.size) return 0;
+    let a = 0; u.forEach((t) => { if (ADJ.has(t)) a++; });
+    return a / u.size;
+  };
+  const adjUnits = S.units.map((x) => x.unit).filter((n) => adjShare(n) >= 0.7);
+  assert(adjUnits.indexOf(41) >= 0, 'القاعدة الفرعية مش شغالة على u41 (كلها صفات): ' + adjShare(41).toFixed(2));
+  assert(adjShare(21) < 0.7, 'u21 اتحسبت صفات غلط: ' + adjShare(21).toFixed(2));
+  /* الوحدات اللي اتعملتلها المرحلة ١ لحد دلوقتي — بتزيد ٥ كل دفعة، والفحص بيلزم اللي في القايمة بس */
+  const DONE = [21, 22, 35, 39, 40, 41, 43, 44, 45];
+  assert(DONE.every((n) => n >= 1 && n <= 45), 'رقم وحدة غلط في القايمة');
+  S.units.filter((x) => DONE.indexOf(x.unit) >= 0).forEach((x) => {
+    const n = x.unit;
     const u = uw(n), al = allowed(n), sigs = {};
-    const items = S.units[n - 1].sentences;
+    const need = adjShare(n) >= 0.7 ? 2 : 3;
+    const items = x.sentences;
     assert(items.length >= 5, 'وحدة ' + n + ' فيها ' + items.length + ' جمل');
     items.forEach((it) => {
-      const c = toks(it.en).filter((t) => !FUNC.has(t));
+      /* الأسماء (Omar, Sara…) مسموحة: أي كلمة بحرف كبير في وسط الجملة مش محسوبة على المتدرَس */
+      const names = new Set();
+      (String(it.en).match(/[A-Za-z']+/g) || []).forEach((wd, i) => { const k = norm(wd.toLowerCase()); if (i > 0 && /^[A-Z]/.test(wd) && !al.has(k)) names.add(k); });
+      const c = toks(it.en).filter((t) => !FUNC.has(t) && !names.has(t));
       const outside = c.filter((t) => !al.has(t));
       assert(outside.length === 0, 'u' + n + ' كلمة بره المتدرَس: ' + outside.join(',') + ' — ' + it.en);
       const fromU = new Set(c.filter((t) => u.has(t)));
-      assert(fromU.size >= 3, 'u' + n + ' أقل من ٣ من الوحدة: ' + it.en);
+      assert(fromU.size >= need, 'u' + n + ' أقل من ' + need + ' من الوحدة: ' + it.en);
       const adjs = c.filter((t) => ADJ.has(t));
       assert(adjs.length <= 2, 'u' + n + ' أكتر من صفتين: ' + it.en);
       const sg = sig(it.en);
@@ -3842,5 +3859,24 @@ check('b110: المرحلة ١ — كلمات متدرَسة + ٣ من الوح�
     const conv = T.conversations.filter((c) => c.unit === n)[0];
     assert(conv.lines.filter((l) => l.bank).length >= 5, 'u' + n + ' ربط المحادثة ناقص');
   });
-  return 'u39/u40/u44: ١٠/١٠ · قالب فريد · صفتين كتير';
+  return DONE.length + ' وحدة متعمولة (' + DONE.join('/') + ') · ' + adjUnits.length + ' وحدة صفات بتنزل لـ٢ · قالب فريد · صفتين كتير';
+});
+
+check('b111: مفيش كحول ولا خنزير في أي محتوى (كلمات + أمثلة + جمل + محادثات + نصوص)', () => {
+  const files = ['words.json', 'unitsent.json', 'talkconv.json', 'ucontent.json'];
+  const bad = [];
+  const re = /\b(beer|wine|pork|ham|bacon|champagne|vodka|whisky|alcohol|pig)\b/i;
+  files.forEach((f) => {
+    const raw = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const m = raw.match(new RegExp(re.source, 'gi'));
+    if (m) bad.push(f + ': ' + Array.from(new Set(m.map((x) => x.toLowerCase()))).join(','));
+  });
+  assert(bad.length === 0, bad.join(' | '));
+  const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  assert(W.length === 1184, 'عدد الكلمات ' + W.length);
+  ['garlic', 'lemon'].forEach((w) => {
+    assert(W.some((e) => e.en === w), 'كلمة ' + w + ' مش في القاموس');
+  });
+  assert(!W.some((e) => e.id === 260 && e.en === 'beer'), 'beer لسه موجود');
+  return '٤ ملفات نضيفة · ١١٨٤ كلمة · garlic/lemon بدل beer/wine';
 });

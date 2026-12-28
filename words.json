@@ -2602,22 +2602,22 @@
  {
   "t": "Food & Drink",
   "ta": "الأكل والشرب",
-  "en": "beer",
-  "ar": "بيرة",
-  "pr": "بير",
+  "en": "garlic",
+  "ar": "ثوم",
+  "pr": "جارلك",
   "id": 260,
-  "ex": "My father drinks beer on Friday.",
-  "exAr": "بابا بيشرب بيرة يوم الجمعة."
+  "ex": "I like garlic in my food.",
+  "exAr": "بحب الثوم في الأكل."
  },
  {
   "t": "Food & Drink",
   "ta": "الأكل والشرب",
-  "en": "wine",
-  "ar": "نبيت",
-  "pr": "واين",
+  "en": "lemon",
+  "ar": "ليمون",
+  "pr": "ليمن",
   "id": 261,
-  "ex": "The wine is on the table.",
-  "exAr": "النبيت على الطاولة."
+  "ex": "The lemon is sour.",
+  "exAr": "الليمون حامي."
  },
  {
   "t": "Food & Drink",
@@ -9516,9 +9516,9 @@
  {
   "t": "Animals & Nature",
   "ta": "الحيوانات والطبيعة",
-  "en": "pig",
-  "ar": "خنزير",
-  "pr": "",
+  "en": "duck",
+  "ar": "بطة",
+  "pr": "دك",
   "id": 1089
  },
  {

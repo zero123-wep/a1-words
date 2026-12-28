@@ -1326,129 +1326,105 @@
    "sentences": [
     {
      "id": "u21-01",
-     "en": "The soup is hot.",
-     "ar": "الشوربة سخنة.",
-     "len": 4
+     "en": "I would like a hot cup of tea and a cold glass of water.",
+     "ar": "عايز كوباية شاي سخن وكوباية مية باردة.",
+     "len": 14
     },
     {
      "id": "u21-02",
-     "en": "I cook dinner every day.",
-     "ar": "بطبخ العشا كل يوم.",
+     "en": "My favourite dish is delicious.",
+     "ar": "طبقتي المفضلة لذيذة.",
      "len": 5
     },
     {
      "id": "u21-03",
-     "en": "My mother cooks fish.",
-     "ar": "أمي بتطبخ سمك.",
-     "len": 4
+     "en": "I like hot food and cold yoghurt.",
+     "ar": "بحب الأكل السخن والزبادي البارد.",
+     "len": 7
     },
     {
      "id": "u21-04",
-     "en": "I want a cup of tea.",
-     "ar": "عايز كوباية شاي.",
-     "len": 6
+     "en": "The restaurant near the cafe has good food.",
+     "ar": "المطعم اللي جنب الكافيه أكله حلو.",
+     "len": 8
     },
     {
      "id": "u21-05",
-     "en": "The bill is on the table.",
-     "ar": "الحساب على الترابيزة.",
-     "len": 6
+     "en": "My favourite restaurant is near the cafe.",
+     "ar": "مطعمي المفضل جنب الكافيه.",
+     "len": 7
     },
     {
      "id": "u21-06",
-     "en": "I am a vegetarian.",
-     "ar": "أنا نباتي.",
-     "len": 4
+     "en": "The waiter and the waitress are at the restaurant.",
+     "ar": "الويتر والويترز في المطعم.",
+     "len": 9
     },
     {
      "id": "u21-07",
-     "en": "The food is delicious.",
-     "ar": "الأكل لذيذ.",
-     "len": 4
+     "en": "The menu has a vegetarian dish and a diet drink.",
+     "ar": "المنيو فيه طبق نباتي ومشروب دايت.",
+     "len": 10
     },
     {
      "id": "u21-08",
-     "en": "We are in a restaurant.",
-     "ar": "احنا في مطعم.",
-     "len": 5
+     "en": "The honey, the cream and the yoghurt are on the table.",
+     "ar": "العسل والقشطة والزبادي على الترابيزة.",
+     "len": 11
     },
     {
      "id": "u21-09",
-     "en": "The waiter is here.",
-     "ar": "الجرسون هنا.",
-     "len": 4
+     "en": "The waiter brings the menu and the bill.",
+     "ar": "الويتر بيجيب المنيو والحساب.",
+     "len": 8
     },
     {
      "id": "u21-10",
-     "en": "I drink a glass of water.",
-     "ar": "بشرب كوباية ميه.",
-     "len": 6
+     "en": "The waiter brings a hot dish and the bill.",
+     "ar": "الويتر بيجيب طبق سخن والحساب.",
+     "len": 9
     }
    ]
   },
   {
    "unit": 22,
-   "count": 10,
+   "count": 6,
    "sentences": [
     {
      "id": "u22-01",
-     "en": "This is my T-shirt.",
-     "ar": "دي التيشيرت بتاعي.",
-     "len": 4
+     "en": "My boots, my shoes and my sandals are new.",
+     "ar": "بوتاتي وجزمي وصناديلي جديدة.",
+     "len": 9
     },
     {
      "id": "u22-02",
-     "en": "My jacket is on the bed.",
-     "ar": "الجاكيت بتاعي على السرير.",
-     "len": 6
+     "en": "I need a new wallet, an umbrella and a coat.",
+     "ar": "محتاج محفظة جديدة وشمسية وبالطو.",
+     "len": 10
     },
     {
      "id": "u22-03",
-     "en": "I have two shirts.",
-     "ar": "عندي قميصين.",
-     "len": 4
+     "en": "I put my shoes, my boots and my umbrella near the door.",
+     "ar": "حطيت جزمي وبوتاتي والشمسية جنب الباب.",
+     "len": 12
     },
     {
      "id": "u22-04",
-     "en": "My shoes are here.",
-     "ar": "جزامي هنا.",
-     "len": 4
+     "en": "I want a new shirt, a nice skirt and a watch.",
+     "ar": "عايز قميص جديد وجيبة حلوة وساعة.",
+     "len": 11
     },
     {
      "id": "u22-05",
-     "en": "Where is my hat?",
-     "ar": "طاقيتي فين؟",
-     "len": 4
+     "en": "The umbrella, the wallet and the glasses are in the bag.",
+     "ar": "الشمسية والمحفظة والنضارة في الشنطة.",
+     "len": 11
     },
     {
      "id": "u22-06",
-     "en": "I want a coat.",
-     "ar": "عايز بالطو.",
-     "len": 4
-    },
-    {
-     "id": "u22-07",
-     "en": "My wallet is on the table.",
-     "ar": "محفظتي على الترابيزة.",
-     "len": 6
-    },
-    {
-     "id": "u22-08",
-     "en": "I have a ring.",
-     "ar": "عندي خاتم.",
-     "len": 4
-    },
-    {
-     "id": "u22-09",
-     "en": "My glasses are on the desk.",
-     "ar": "نضارتي على المكتب.",
-     "len": 6
-    },
-    {
-     "id": "u22-10",
-     "en": "I have an umbrella.",
-     "ar": "معايا شمسية.",
-     "len": 4
+     "en": "I put my ring and my watch next to the glasses.",
+     "ar": "بحط الخاتم والساعة جنب النضارة.",
+     "len": 11
     }
    ]
   },
@@ -2246,67 +2222,61 @@
   },
   {
    "unit": 35,
-   "count": 10,
+   "count": 9,
    "sentences": [
     {
      "id": "u35-01",
-     "en": "I take notes and I read the text every day.",
-     "ar": "باخد ملاحظات وبقرا النص كل يوم.",
-     "len": 10
-    },
-    {
-     "id": "u35-02",
-     "en": "My timetable is here and my result is there.",
-     "ar": "جدولي هنا ونتيجتي هناك.",
+     "en": "I read the article, the paragraph and the text.",
+     "ar": "بقرا المقال والفقرة والنص.",
      "len": 9
     },
     {
-     "id": "u35-03",
-     "en": "I read an article about the topic of the lesson.",
-     "ar": "بقرا مقال عن موضوع الدرس.",
+     "id": "u35-02",
+     "en": "The title of the article is on the first line.",
+     "ar": "عنوان المقال في أول سطر.",
      "len": 10
     },
     {
+     "id": "u35-03",
+     "en": "I compare the two texts and write the result.",
+     "ar": "بقارن النصين وأكتب النتيجة.",
+     "len": 9
+    },
+    {
      "id": "u35-04",
-     "en": "I check my spelling and I correct my mistakes.",
-     "ar": "براجع التهجية وبصحح غلطاتي.",
+     "en": "Our timetable is in the section about the festival.",
+     "ar": "الجدول بتاعنا في القسم اللي عن المهرجان.",
      "len": 9
     },
     {
      "id": "u35-05",
-     "en": "The title is on the first page of the text.",
-     "ar": "العنوان في أول صفحة من النص.",
+     "en": "This rule is in the chart and in the section.",
+     "ar": "القاعدة دي في الجدول وفي القسم.",
      "len": 10
     },
     {
      "id": "u35-06",
-     "en": "The topic of my writing is my family.",
-     "ar": "موضوع كتابتي عيلتي.",
-     "len": 8
+     "en": "We discuss the topic in the dialogue.",
+     "ar": "بنناقش الموضوع في الحوار.",
+     "len": 7
     },
     {
      "id": "u35-07",
-     "en": "I read the story and I describe the picture.",
-     "ar": "بقرا القصة وبوصف الصورة.",
-     "len": 9
+     "en": "The list of topics is on the timetable.",
+     "ar": "لستة الموضوعات على الجدول.",
+     "len": 8
     },
     {
      "id": "u35-08",
-     "en": "My notes are on the table in the classroom.",
-     "ar": "ملاحظاتي على الترابيزة في الفصل.",
+     "en": "The description of the text is in the article.",
+     "ar": "وصف النص في المقال.",
      "len": 9
     },
     {
      "id": "u35-09",
-     "en": "I write a paragraph about my family and my city.",
-     "ar": "بكتب فقرة عن عيلتي ومدينتي.",
-     "len": 10
-    },
-    {
-     "id": "u35-10",
-     "en": "The list is on the page with the title.",
-     "ar": "الليستة على الصفحة مع العنوان.",
-     "len": 9
+     "en": "The topic of the article is the festival.",
+     "ar": "موضوع المقال هو المهرجان.",
+     "len": 8
     }
    ]
   },
@@ -2532,8 +2502,8 @@
     },
     {
      "id": "u39-04",
-     "en": "The elephant is a big animal and the lion is small.",
-     "ar": "الفيل حيوان كبير والأسد صغير.",
+     "en": "The elephant is a big animal and the cat is small.",
+     "ar": "الفيل حيوان كبير والقطة صغيرة.",
      "len": 11
     },
     {
@@ -2568,8 +2538,8 @@
     },
     {
      "id": "u39-10",
-     "en": "We keep a sheep, a pig and a cow on the farm.",
-     "ar": "بنربي خروف وخنزير وبقرة في المزرعة.",
+     "en": "We keep a sheep, a horse and a cow on the farm.",
+     "ar": "بنربي خروف وحصان وبقرة في المزرعة.",
      "len": 12
     }
    ]
@@ -2604,8 +2574,8 @@
     },
     {
      "id": "u40-05",
-     "en": "This film is good, but the other film is the best.",
-     "ar": "الفيلم ده حلو بس الفيلم التاني هو الأحسن.",
+     "en": "This film is good, but the other film is better.",
+     "ar": "الفيلم ده حلو بس الفيلم التاني أحسن.",
      "len": 11
     },
     {
@@ -2646,63 +2616,63 @@
    "sentences": [
     {
      "id": "u41-01",
-     "en": "This is a great film and I like it.",
-     "ar": "ده فيلم عظيم وبحبه.",
+     "en": "The film is great, but the story is terrible.",
+     "ar": "الفيلم عظيم بس القصة وحشة.",
      "len": 9
     },
     {
      "id": "u41-02",
-     "en": "The food is terrible and I want a refund.",
-     "ar": "الأكل وحش وعايز أرجّع وأخد فلوسي.",
-     "len": 9
+     "en": "This is a useful book and the price is fine.",
+     "ar": "ده كتاب مفيد وسعره تمام.",
+     "len": 10
     },
     {
      "id": "u41-03",
-     "en": "She is a pretty girl and she is very kind.",
-     "ar": "هي بنت حلوة وطيبة جدًا.",
-     "len": 10
+     "en": "I am interested in the real story.",
+     "ar": "أنا مهتم بالقصة الحقيقية.",
+     "len": 7
     },
     {
      "id": "u41-04",
-     "en": "This book is very useful for my English lesson.",
-     "ar": "الكتاب ده مفيد جدًا لدرس الإنجليزي.",
-     "len": 9
+     "en": "The front door is large.",
+     "ar": "الباب اللي قدام واسع.",
+     "len": 5
     },
     {
      "id": "u41-05",
-     "en": "My house is large and it has a big garden.",
-     "ar": "بيتي واسع وفيه جنينة كبيرة.",
-     "len": 10
+     "en": "We have enough food and extra chairs.",
+     "ar": "عندنا أكل كفاية وكراسي زيادة.",
+     "len": 7
     },
     {
      "id": "u41-06",
-     "en": "This is a special day for my family.",
-     "ar": "ده يوم مميز لعيلتي.",
-     "len": 8
+     "en": "The answer is negative, not positive.",
+     "ar": "الإجابة سلبية مش إيجابية.",
+     "len": 6
     },
     {
      "id": "u41-07",
-     "en": "I am interested in English and in my new job.",
-     "ar": "أنا مهتم بالإنجليزي وشغلي الجديد.",
-     "len": 10
+     "en": "Everything here is wonderful and perfect.",
+     "ar": "كل حاجة هنا رائعة وتمام.",
+     "len": 6
     },
     {
      "id": "u41-08",
-     "en": "The building is high and the front door is here.",
-     "ar": "العمارة عالية والباب اللي قدام هنا.",
-     "len": 10
+     "en": "It is possible and it is real.",
+     "ar": "ده ممكن وده حقيقي.",
+     "len": 7
     },
     {
      "id": "u41-09",
-     "en": "It is perfect and I am very happy.",
-     "ar": "ده تمام وأنا مبسوط جدًا.",
-     "len": 8
+     "en": "The natural answer is better than the personal one.",
+     "ar": "الإجابة الطبيعية أحسن من الشخصية.",
+     "len": 9
     },
     {
      "id": "u41-10",
-     "en": "That is amazing and I want to see it again.",
-     "ar": "ده رائع وعايز أشوفه تاني.",
-     "len": 10
+     "en": "This is a fantastic and amazing film.",
+     "ar": "ده فيلم رائع وعجيب.",
+     "len": 7
     }
    ]
   },
@@ -2778,63 +2748,63 @@
    "sentences": [
     {
      "id": "u43-01",
-     "en": "I am tired because I work hard every day.",
-     "ar": "أنا تعبان عشان بشتغل بجد كل يوم.",
-     "len": 9
+     "en": "I really like this film, and it is quite good too.",
+     "ar": "أنا بحب الفيلم ده بجد، وهو حلو شوية كمان.",
+     "len": 11
     },
     {
      "id": "u43-02",
-     "en": "I am hungry, so I want food and water.",
-     "ar": "أنا جعان فمحتاج أكل وميه.",
+     "en": "If you come together, we can still go out.",
+     "ar": "لو جيتوا مع بعض، نقدر نخرج برضه.",
      "len": 9
     },
     {
      "id": "u43-03",
-     "en": "I like tea but I don't like coffee.",
-     "ar": "بحب الشاي بس مش بحب القهوة.",
-     "len": 8
+     "en": "I am quite tired, but I still want to go out with you.",
+     "ar": "أنا تعبان شوية، بس لسه عايز أخرج معاك.",
+     "len": 13
     },
     {
      "id": "u43-04",
-     "en": "I like tea and coffee and I drink them here.",
-     "ar": "بحب الشاي والقهوة وبشربهم هنا.",
+     "en": "I really want tea, and I quite like coffee too.",
+     "ar": "عايز شاي بجد، وبحب القهوة شوية كمان.",
      "len": 10
     },
     {
      "id": "u43-05",
-     "en": "I want tea or coffee with my breakfast.",
-     "ar": "عايز شاي أو قهوة مع فطاري.",
-     "len": 8
+     "en": "The book is still out on the table, and the keys are there too.",
+     "ar": "الكتاب لسه بره على الترابيزة، والمفاتيح هناك كمان.",
+     "len": 14
     },
     {
      "id": "u43-06",
-     "en": "I am tired and hungry and I want to sleep.",
-     "ar": "أنا تعبان وجعان وعايز أنام.",
-     "len": 10
+     "en": "If you go out now, it will still be raining when you come back.",
+     "ar": "لو خرجت دلوقتي، هيفضل بتمطر لما ترجع.",
+     "len": 14
     },
     {
      "id": "u43-07",
-     "en": "I walk through the park and across the road.",
-     "ar": "بمشي من الحديقة وأعدّي الطريق.",
-     "len": 9
+     "en": "We walk together through the park and around the town.",
+     "ar": "بنتمشى مع بعض في الجنينة وحوالين البلد.",
+     "len": 10
     },
     {
      "id": "u43-08",
-     "en": "We are together and we are very happy.",
-     "ar": "احنا مع بعض ومبسوطين جدًا.",
-     "len": 8
+     "en": "Take the book out and put it away, then go into the kitchen.",
+     "ar": "طلّع الكتاب وحطه، وبعدين ادخل المطبخ.",
+     "len": 13
     },
     {
      "id": "u43-09",
-     "en": "If I am late, I take a taxi.",
-     "ar": "لو اتأخرت بركب تاكسي.",
-     "len": 8
+     "en": "Go out and look around, but do not go away.",
+     "ar": "اخرج وبص حواليك، بس متغيبش.",
+     "len": 10
     },
     {
      "id": "u43-10",
-     "en": "I am really tired because I work from home.",
-     "ar": "أنا تعبان بجد عشان بشتغل من البيت.",
-     "len": 9
+     "en": "We still sit together and talk for quite a long time at the table.",
+     "ar": "لسه بنقعد مع بعض ونتكلم وقت طويل شوية على الترابيزة.",
+     "len": 14
     }
    ]
   },
@@ -2910,63 +2880,63 @@
    "sentences": [
     {
      "id": "u45-01",
-     "en": "This is a new type and I like it.",
-     "ar": "ده نوع جديد وبحبه.",
-     "len": 9
+     "en": "I read a blog about online shopping.",
+     "ar": "بقرا بلوج عن الشوبنج الأونلاين.",
+     "len": 7
     },
     {
      "id": "u45-02",
-     "en": "I read a blog about life in my city.",
-     "ar": "بقرا بلوج عن الحياة في مدينتي.",
-     "len": 9
+     "en": "In my opinion, this is a new way.",
+     "ar": "في رأيي دي طريقة جديدة.",
+     "len": 8
     },
     {
      "id": "u45-03",
-     "en": "I have a lot of work and I am tired.",
-     "ar": "عندي شغل كتير وأنا تعبان.",
+     "en": "I watch TV, read a blog and do online shopping.",
+     "ar": "بتفرج على التلفزيون وبقرا بلوج وبعمل شوبنج أونلاين.",
      "len": 10
     },
     {
      "id": "u45-04",
-     "en": "In my opinion, this is the best way.",
-     "ar": "في رأيي دي أحسن طريقة.",
+     "en": "This type of activity is my main interest.",
+     "ar": "النوع ده من النشاط هو اهتمامي الأساسي.",
      "len": 8
     },
     {
      "id": "u45-05",
-     "en": "I watch TV and I read the news every day.",
-     "ar": "بتفرج على التلفزيون وبقرا الأخبار كل يوم.",
-     "len": 10
+     "en": "I have a lot of advice and I hope you do well.",
+     "ar": "عندي نصايح كتير وأتمنى إنك تعمل كويس.",
+     "len": 12
     },
     {
      "id": "u45-06",
-     "en": "I do online shopping and I pay by card.",
-     "ar": "بعمل شوبنج أونلاين وبدفع بالكارت.",
-     "len": 9
+     "en": "My interest in this activity is new.",
+     "ar": "اهتمامي بالنشاط ده جديد.",
+     "len": 7
     },
     {
      "id": "u45-07",
-     "en": "The news is good and I am happy today.",
-     "ar": "الأخبار حلوة وأنا مبسوط النهارده.",
-     "len": 9
+     "en": "I use this new object every day and I know it well.",
+     "ar": "بستخدم الحاجة الجديدة دي كل يوم وعارفها كويس.",
+     "len": 12
     },
     {
      "id": "u45-08",
-     "en": "This is the best way to learn English.",
-     "ar": "دي أحسن طريقة تتعلم بيها إنجليزي.",
-     "len": 8
+     "en": "However, I like this way of shopping.",
+     "ar": "بس أنا بحب طريقة الشوبنج دي.",
+     "len": 7
     },
     {
      "id": "u45-09",
-     "en": "I know this object and I use it every day.",
-     "ar": "أنا عارف الحاجة دي وبستخدمها كل يوم.",
-     "len": 10
+     "en": "However, this model is not new.",
+     "ar": "بس الموديل ده مش جديد.",
+     "len": 6
     },
     {
      "id": "u45-10",
-     "en": "I have some advice about your new job.",
-     "ar": "عندي نصيحة عن شغلك الجديد.",
-     "len": 8
+     "en": "I do a lot of things online and I watch TV.",
+     "ar": "بعمل حاجات كتير أونلاين وبتفرج على التلفزيون.",
+     "len": 11
     }
    ]
   }
