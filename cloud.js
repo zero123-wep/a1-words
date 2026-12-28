@@ -135,11 +135,25 @@ var CloudAuth = {
     const s = this.session();
     if (!s || !s.access_token) return { ok: false, reason: 'no_session' };
     const r = await cloudAuth('user', { method: 'PUT', headers: { Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify({ data: { full_name: n } }) });
-    if (r.ok && r.body && r.body.user) {
+    /* PUT /auth/v1/user بيرجّع اليوزر نفسه (مش {user:…}) — بنقبل الشكلين */
+    const u = (r.ok && r.body) ? (r.body.user || r.body) : null;
+    if (u && u.id) {
       const cur = this.session() || {};
-      cur.user = r.body.user; this.saveSession(cur);
+      cur.user = Object.assign({}, cur.user || {}, u);
+      this.saveSession(cur);
     }
     return r;
+  },
+  /* يوزر طازج من السيرفر — الـmetadata مش بتيجي في توكن الدخول */
+  async getUser() {
+    const s = this.session();
+    if (!s || !s.access_token) return null;
+    const r = await cloudAuth('user', { method: 'GET', headers: { Authorization: 'Bearer ' + s.access_token } });
+    if (!r.ok || !r.body || !r.body.id) return null;
+    const cur = this.session() || {};
+    cur.user = Object.assign({}, cur.user || {}, r.body);
+    this.saveSession(cur);
+    return cur.user;
   },
   async signIn(email, password) {
     const r = await cloudAuth('token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email, password: password }) });

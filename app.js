@@ -2012,8 +2012,13 @@ function nameSave() {
   if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) { toast('ادخل بحسابك الأول'); return; }
   if (CloudAuth.setName) {
     CloudAuth.setName(v).then((r) => {
-      if (r && r.ok) { try { syncName(); } catch (e) {} toast(v ? 'الاسم اتحفظ' : 'الاسم اتشال'); render(); }
-      else toast('مقدرتش أحفظ الاسم — جرّب تاني');
+      if (r && r.ok) {
+        /* الجلسة المخزّنة اتحدّثت جوه setName — نعيد القراءة منها ومن السيرفر */
+        try { syncName(); } catch (e) {}
+        toast(v ? 'الاسم اتحفظ' : 'الاسم اتشال');
+        render();
+        if (CloudAuth.getUser) CloudAuth.getUser().then(() => { try { syncName(); } catch (e) {} render(); }).catch(() => {});
+      } else toast('مقدرتش أحفظ الاسم — جرّب تاني');
     }).catch(() => toast('مقدرتش أحفظ الاسم — جرّب تاني'));
   }
 }
@@ -10542,6 +10547,8 @@ function talkSend() {
   /* الدالة بترفض أي طلب فوق ٨ رسائل: بنقص الهيستوري بدل ما الطلب يترفض (system + ٦ = ٧) */
   const hist = TALK.msgs.slice(-6).map((m) => ({ role: m.role, content: m.content }));
   const talkCtx = (typeof coachContext === 'function') ? (' ' + coachContext()) : '';
+  /* موضوع الدرس بالإنجليزي — من TALK.t (العربي في البرومبت بيخلي الموديل يفتكر إنه بيدرّس عربي) */
+  const topicEn = String((TALK.t && (TALK.t.en || TALK.t.words)) || 'everyday English');
   const sysA = talkSys(topicEn);
   const sysB = String(talkCtx || '').trim().slice(0, 1150);
   const msgs = [{ role: 'system', content: sysA }];
@@ -10931,7 +10938,7 @@ function talkUnlocked() {
   if (!S.talkSeedStart) S.talkSeedStart = todayKey();
   const d0 = new Date(String(S.talkSeedStart) + 'T00:00:00');
   const days = Math.max(0, Math.round((Date.now() - d0.getTime()) / 864e5));
-  return Math.min(3 + days, TALK_SEEDS.length);
+  return Math.min(6 + days, TALK_SEEDS.length);
 }
 function talkGenAll() {
   if (!S.talkGen) S.talkGen = {};
@@ -10943,8 +10950,9 @@ function talkGenAll() {
 function talkUsedRecent(id, days) {
   const u = (S.talkUsed && S.talkUsed[id]) || '';
   if (!u) return false;
+  /* القفل يوم واحد: موضوع اتكلم فيه النهاردة يرجع بكرة */
   const d0 = new Date(String(u) + 'T00:00:00').getTime();
-  return (Date.now() - d0) < (days || 3) * 864e5;
+  return (Date.now() - d0) < (days || 1) * 864e5;
 }
 function talkNextSeed() {
   const n = talkUnlocked();
@@ -11041,7 +11049,7 @@ function talkDay() {
   if (!S.talkDay || S.talkDay.date !== d) {
     const n = talkUnlocked();
     const pool = [];
-    for (let i = 0; i < n; i++) if (!talkUsedRecent('s' + i, 3)) pool.push('s' + i);
+    for (let i = 0; i < n; i++) if (!talkUsedRecent('s' + i, 1)) pool.push('s' + i);
     S.talkDay = { date: d, ids: pool.slice(0, 3), count: 0 };
     save();
   }
@@ -11587,7 +11595,12 @@ function screenTalk() {
         let hasFree = false;
         for (let i = 0; i < free; i++) { const id = 's' + i; if ((dy.ids || []).indexOf(id) > -1 || (S.talkGen || {})[id] || talkUsedRecent(id, 3)) continue; hasFree = true; break; }
         const off = !net || atCap || !hasFree;
-        const why = !net ? 'محتاج نت' : atCap ? 'وصلت حد ٦ مواضيع النهاردة — بكرة فيه جديد' : !hasFree ? 'مفيش مواضيع جديدة دلوقتي' : 'افتح موقف من عندك';
+        /* السبب الحقيقي + امتى يرجع — مفيش «مفيش حاجة» من غير تفسير */
+        const avail = (dy.ids || []).length;
+        const why = !net ? 'محتاج نت — جرّب لما الاتصال يرجع'
+          : atCap ? 'الحد اليومي ' + fmt(6) + ' مواضيع — بكرة بعد نص الليل فيه جديد'
+          : !hasFree ? 'كل المواضيع المتاحة اتجهزت (' + cnt(free, 'topic') + ') — بكرة بعد نص الليل بيفتحوا'
+          : 'افتح موقف من عندك';
         return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink);${off ? 'opacity:.6' : ''}" data-talknew ${off ? 'disabled' : ''}>
           <span class="wico" style="width:34px;height:34px;flex:none">${ico('plus', 15)}</span>
           <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
@@ -12619,7 +12632,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.298';
+const APP_VER = '5.301';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13328,6 +13341,12 @@ route = parseHash();
 /* ⚠️ تغيير route ممنوع ينادي الموديل — التوليد في talkOpen/talkNewTopic بس. */
 var NAV_PUSH = false;
 window.addEventListener('hashchange', () => { route = parseHash(); render(); });
+/* الاسم/الـmetadata مش بتيجي في توكن الدخول — بنجيبها من السيرفر مرة عند الإقلاع */
+try {
+  if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn && CloudAuth.isIn() && CloudAuth.getUser) {
+    CloudAuth.getUser().then(() => { try { if (syncName()) render(); } catch (e) {} }).catch(() => {});
+  }
+} catch (e) {}
 window.addEventListener('popstate', () => { NAV_PUSH = false; route = parseHash(); render(); NAV_PUSH = true; });
 /* نسختين لشريط التنقل: ?nav=a أو ?nav=b (الافتراضي ب) */
 (function () {
