@@ -2678,7 +2678,7 @@
     {
      "n": 4,
      "who": "b",
-     "en": "The bird is in the tree.",
+     "en": "The bird is in the tree near the river.",
      "ar": "العصفورة على الشجرة وبتغني.",
      "bank": "u39-02"
     },
@@ -2691,7 +2691,7 @@
     {
      "n": 6,
      "who": "b",
-     "en": "The horse and the cow are animals.",
+     "en": "My cat, my dog and my bird are in the house.",
      "ar": "بحب الحيوانات وعندي قطتين.",
      "bank": "u39-03"
     },
@@ -2704,7 +2704,7 @@
     {
      "n": 8,
      "who": "b",
-     "en": "The elephant, the lion and the snake are animals.",
+     "en": "The elephant and the lion are big animals.",
      "ar": "الفيل كبير بس العصفورة صغيرة.",
      "bank": "u39-04"
     },
@@ -2717,7 +2717,7 @@
     {
      "n": 10,
      "who": "b",
-     "en": "The snake is near the river.",
+     "en": "My flower, my plant and my tree are in the garden.",
      "ar": "الأسد خطير وأنا خايف منه.",
      "bank": "u39-05"
     },
@@ -2730,7 +2730,7 @@
     {
      "n": 12,
      "who": "b",
-     "en": "The flower and the plant are near the tree.",
+     "en": "We have a horse, a cow and a sheep on the farm.",
      "ar": "الهوا نضيف في القرية والمدينة.",
      "bank": "u39-06"
     }
@@ -2750,7 +2750,7 @@
     {
      "n": 2,
      "who": "b",
-     "en": "My father is a good man and he is kind.",
+     "en": "My father is a good, kind and friendly man.",
      "ar": "بابا راجل طيب وحنين.",
      "bank": "u40-01"
     },
@@ -2763,9 +2763,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "My hair is long and my sister has short hair.",
+     "en": "This film is bad, sad and long.",
      "ar": "شعري طويل وأختي شعرها قصير.",
-     "bank": "u40-03"
+     "bank": "u40-02"
     },
     {
      "n": 5,
@@ -2776,9 +2776,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I am sad today because my friend is far.",
+     "en": "My sister is young, kind and friendly.",
      "ar": "أنا زعلان النهارده لأن صاحبي بعيد.",
-     "bank": "u40-05"
+     "bank": "u40-03"
     },
     {
      "n": 7,
@@ -2789,9 +2789,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "He is angry because he is late.",
+     "en": "The train is fast and the bus is slow and full.",
      "ar": "هو متعصب لأنه متأخر.",
-     "bank": "u40-06"
+     "bank": "u40-04"
     },
     {
      "n": 9,
@@ -2802,9 +2802,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "The train is fast and the bus is slow.",
+     "en": "My friend is good, kind and friendly.",
      "ar": "القطر سريع والاتوبيس بطيء.",
-     "bank": "u40-07"
+     "bank": "u40-05"
     },
     {
      "n": 11,
@@ -2815,9 +2815,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "This is the same book and the same page.",
+     "en": "The two books are the same, but the stories are different and long.",
      "ar": "ده نفس الكتاب ونفس الصفحة.",
-     "bank": "u40-09"
+     "bank": "u40-06"
     }
    ]
   },
@@ -2835,7 +2835,7 @@
     {
      "n": 2,
      "who": "b",
-     "en": "This is a great film and I like it.",
+     "en": "The film is great, useful and wonderful.",
      "ar": "ده فيلم عظيم وبحبه.",
      "bank": "u41-01"
     },
@@ -2848,7 +2848,7 @@
     {
      "n": 4,
      "who": "b",
-     "en": "The food is terrible and I want a refund.",
+     "en": "The food is terrible, the music is amazing and the room is not perfect.",
      "ar": "الأكل وحش وعايز أرجّع وأخد فلوسي.",
      "bank": "u41-02"
     },
@@ -2861,9 +2861,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "My house is large and it has a big garden.",
+     "en": "She is pretty, great and wonderful.",
      "ar": "بيتي واسع وفيه جنينة كبيرة.",
-     "bank": "u41-05"
+     "bank": "u41-03"
     },
     {
      "n": 7,
@@ -2874,9 +2874,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "This is a special day for my family.",
+     "en": "This book is useful, great and perfect for my English.",
      "ar": "ده يوم مميز لعيلتي.",
-     "bank": "u41-06"
+     "bank": "u41-04"
     },
     {
      "n": 9,
@@ -2887,9 +2887,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "I am interested in English and in my new job.",
+     "en": "My house is large, wonderful and perfect.",
      "ar": "أنا مهتم بالإنجليزي وشغلي الجديد.",
-     "bank": "u41-07"
+     "bank": "u41-05"
     },
     {
      "n": 11,
@@ -2900,9 +2900,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "It is perfect and I am very happy.",
+     "en": "This is a special, great day and the food is fantastic.",
      "ar": "ده تمام وأنا مبسوط جدًا.",
-     "bank": "u41-09"
+     "bank": "u41-06"
     }
    ]
   },
@@ -3090,7 +3090,7 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I have an idea about the problem.",
+     "en": "I have an idea about the problem and the reason.",
      "ar": "عندي فكرة وعايز أقولها لك.",
      "bank": "u44-01"
     },
@@ -3103,7 +3103,7 @@
     {
      "n": 4,
      "who": "b",
-     "en": "The information is about the course.",
+     "en": "I need information about the course and the details.",
      "ar": "عندي مشكلة ومحتاج مساعدتك.",
      "bank": "u44-02"
     },
@@ -3116,7 +3116,7 @@
     {
      "n": 6,
      "who": "b",
-     "en": "This is a fact, not an idea.",
+     "en": "This is a fact, not an idea, and that is the point.",
      "ar": "محتاج معلومات عن الكورس والسعر.",
      "bank": "u44-03"
     },
@@ -3129,7 +3129,7 @@
     {
      "n": 8,
      "who": "b",
-     "en": "The reason is the situation.",
+     "en": "The reason for the problem is the situation.",
      "ar": "أنا عضو في كلوب في مدينتي.",
      "bank": "u44-04"
     },
@@ -3142,7 +3142,7 @@
     {
      "n": 10,
      "who": "b",
-     "en": "The member and the partner are here.",
+     "en": "Every member has a partner in the course.",
      "ar": "شريكي هنا وعنده فكرة جديدة.",
      "bank": "u44-05"
     },
@@ -3155,7 +3155,7 @@
     {
      "n": 12,
      "who": "b",
-     "en": "This is a detail and that is a fact.",
+     "en": "This is an important detail and the point is the difference.",
      "ar": "العالم كبير والحياة حلوة.",
      "bank": "u44-06"
     }

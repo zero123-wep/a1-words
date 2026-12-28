@@ -3805,31 +3805,33 @@ check('b107: صفر واحد في كل المسارات · % لاتيني · أ�
   return 'صفر · % · عزل';
 });
 
-check('b110: المرحلة ١ — جمل الوحدة على كلماتها (≥٨٠٪) + ربط المحادثة', () => {
+check('b110: المرحلة ١ — كلمات الوحدة + السابقة (٣ على الأقل من الوحدة)', () => {
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
   const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'unitsent.json'), 'utf8'));
   const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'talkconv.json'), 'utf8'));
   const byId = {}; W.forEach((e) => { byId[e.id] = e; });
-  const FUNC = new Set('a an the is am are was were has had does did be i you he she it we they my your his her its our their me him us them this that these those and or but so because to of in on near under over with from for about by between behind do have not no yes there here very please ok'.split(' '));
+  const FUNC = new Set('a an the is am are was were has had does did be i you he she it we they my your his her its our their me him us them this that these those and or but so because to of in on near under over with from for about by between behind do have not no yes there here very please ok than then also just only'.split(' '));
   const norm = (t) => { t = String(t).toLowerCase().replace(/^'+|'+$/g, ''); if (t.length > 4 && t.endsWith('ies')) return t.slice(0, -3) + 'y'; if (t.length > 3 && t.endsWith('es')) return t.slice(0, -2); if (t.length > 2 && t.endsWith('s')) return t.slice(0, -1); return t; };
-  const content = (s) => String(s).toLowerCase().match(/[a-z']+/g) || [];
-  const cov = (s, uset) => {
-    const c = content(s).filter((t) => !FUNC.has(t) && !FUNC.has(norm(t))).map(norm);
-    return c.length ? c.filter((t) => uset.has(t)).length / c.length : 1;
-  };
-  [39, 44].forEach((uid) => {
-    const uset = new Set();
-    (U[uid - 1].words || []).forEach((i) => { if (byId[i]) content(byId[i].en).forEach((t) => uset.add(norm(t))); });
-    const items = S.units[uid - 1].sentences;
-    assert(items.length >= 5, 'وحدة ' + uid + ' فيها ' + items.length + ' جمل — أقل من ٥');
-    items.forEach((it) => assert(cov(it.en, uset) >= 0.8, 'u' + uid + ' جملة أقل من ٨٠٪: ' + it.en));
-    const seen = {}; let dup = 0;
-    S.units.forEach((un) => un.sentences.forEach((it) => { const k = it.en.toLowerCase().replace(/[^a-z ]/g, '').trim(); if (seen[k]) dup++; else seen[k] = 1; }));
-    assert(dup === 0, 'فيه ' + dup + ' جملة مكررة في المنصة');
-    const conv = T.conversations.filter((c) => c.unit === uid)[0];
-    const banked = conv.lines.filter((l) => l.bank).length;
-    assert(banked >= 5, 'u' + uid + ' فيه ' + banked + ' سطر مربوط بس');
+  const toks = (s) => { const out = []; (String(s).toLowerCase().match(/[a-z']+/g) || []).forEach((t) => { t = t.replace(/^'+|'+$/g, ''); if (t) out.push(FUNC.has(t) ? t : norm(t)); }); return out; };
+  const uw = (n) => { const s = new Set(); (U[n - 1].words || []).forEach((i) => { if (byId[i]) toks(byId[i].en).forEach((t) => s.add(t)); }); return s; };
+  const allowed = (n) => { const s = new Set(); for (let k = 1; k <= n; k++) uw(k).forEach((t) => s.add(t)); return s; };
+  const seen = {}; let dup = 0;
+  S.units.forEach((un) => un.sentences.forEach((it) => { const k = it.en.toLowerCase().replace(/[^a-z ]/g, '').trim(); if (seen[k]) dup++; else seen[k] = 1; }));
+  assert(dup === 0, 'فيه ' + dup + ' جملة مكررة');
+  [39, 40, 41, 44].forEach((n) => {
+    const u = uw(n), al = allowed(n);
+    const items = S.units[n - 1].sentences;
+    assert(items.length >= 5, 'وحدة ' + n + ' فيها ' + items.length + ' جمل');
+    items.forEach((it) => {
+      const c = toks(it.en).filter((t) => !FUNC.has(t));
+      const outside = c.filter((t) => !al.has(t));
+      assert(outside.length === 0, 'u' + n + ' كلمة بره المتدرَس: ' + outside.join(',') + ' — ' + it.en);
+      const fromU = new Set(c.filter((t) => u.has(t)));
+      assert(fromU.size >= 3, 'u' + n + ' أقل من ٣ كلمات من الوحدة (' + fromU.size + '): ' + it.en);
+    });
+    const conv = T.conversations.filter((c) => c.unit === n)[0];
+    assert(conv.lines.filter((l) => l.bank).length >= 5, 'u' + n + ' ربط المحادثة ناقص');
   });
-  return 'u39 + u44: ١٠/١٠ فوق ٨٠٪ · ربط ٦ سطور لكل وحدة';
+  return 'u39/u40/u41/u44: ١٠/١٠ · صفر كلمة بره المتدرَس';
 });
