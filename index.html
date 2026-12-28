@@ -4551,7 +4551,7 @@ function screenBook() {
       <div><div class="h1">دفتر الأخطاء</div>
         <div class="kbd" style="font-size:11px;margin-top:2px">${fmt(cur ? bookStreak(cur.id) : 0)} من ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</div>
       </div>
-      <button class="btn ghost" data-go="mistakes" style="font-size:12px;padding:0 12px;height:36px">القايمة</button>
+      
     </div>
     ${cur ? drillHtml({
       i: BOOKP.i, total: totalStart, attr: 'data-bopt', nextAttr: 'data-bnext',
@@ -4564,7 +4564,7 @@ function screenBook() {
       <p style="font-weight:700;margin-top:12px;font-size:16px">خلصت اللعبة دي ✓</p>
       <p class="sub" style="margin-top:6px">${fmt(Number(BOOKP.done) || 0)} كلمة خرجت من الدفتر النهاردة.${total ? ' ' + cnt(total, 'mistake') + ' لسه محتاجة تكرار.' : ' الدفتر فضي تمامًا.'}</p>
       ${(n || total) ? `<button class="btn" id="bookAgain" style="margin-top:14px;width:100%">لعبة تانية على الباقي</button>` : ''}
-      <button class="btn ghost" data-go="mistakes" style="margin-top:8px;width:100%">افتح دفتر الأخطاء كامل</button>
+      
     </div>`}
   </div></div>`;
 }
@@ -19062,9 +19062,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.442';
+const APP_VER = '5.443';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '5ca28a2';
+const BUILD_SHA = '5a5b2e0';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -19256,7 +19256,6 @@ function render() {
   else if (route.name === 'quiz') html = screenQuiz();
   else if (route.name === 'refs') html = screenRefs();
   else if (route.name === 'book') html = screenBook();
-  else if (route.name === 'mistakes') html = screenMistakes();
   else if (route.name === 'settings') html = screenSettings();
   /* b90: الكتابة ما تتقطعش — الرسم بيمسح الخانة اللي بتكتب فيها، فبناخد التركيز والقيمة ونرجّعهم بعد الرسم */
   const _foc = (() => {
