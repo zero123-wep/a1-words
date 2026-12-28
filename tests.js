@@ -3358,3 +3358,45 @@ check('b85: الـTTS بينطق الرد + السؤال بالترتيب، وم
   assert(/It means but/.test(r) && /I like tea/.test(r), 'الرد السليم اتشال');
   return 'رد + سؤال · بلا كلام عن نفسه';
 });
+
+check('b86: screenCleanup في go + RTL بـbdi + تجديد قسري على 401 + mistake_count صارم', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function screenCleanup\(\)/.test(src), 'screenCleanup مش موجودة');
+  assert(/function go\(name, params = \{\}, pre\) \{ try \{ screenCleanup\(\); \}/.test(src), 'go مش بتنادي التنظيف');
+  ['sndAbort', 'ttsStop', 'speechSynthesis.cancel', 'STT_TMR', 'AI_REC', 'GST_TIMER', 'PURL'].forEach((k) => {
+    assert(src.slice(src.indexOf('function screenCleanup('), src.indexOf('function go(name')).indexOf(k) >= 0, 'التنظيف ناقص ' + k);
+  });
+  assert(src.indexOf('`إيه معنى «${bdi(escH(w.en))}»؟`') >= 0, 'سؤال الكلمة لسه مش معزول');
+  assert(src.indexOf('`«${bdi(escH(pickEx.en))}» معناها إيه؟`') >= 0, 'سؤال المثال لسه مش معزول');
+  assert(/CloudAuth\.refresh\) await CloudAuth\.refresh\(\)/.test(src), 'مفيش تجديد قسري على 401');
+  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(/v <= 9999/.test(c), 'mistake_count مش محدود');
+  assert(/s\.expires_at - 90000 > Date\.now\(\)/.test(c), 'هامش التجديد مش ٩٠ ثانية');
+  return 'تنظيف + RTL + 401 + عدد';
+});
+
+check('b87: rev في صف الكلمة · أصوات بـaddEventListener · Audio بمرجع · escH في mixDir', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/S\.words\[w\.id\] = mrec\(\{ box: 0, due:/.test(src), 'صف الكلمة لسه بلا rev');
+  assert(/if \(speechSynthesis\.addEventListener\) speechSynthesis\.addEventListener\('voiceschanged'/.test(src), 'لسه بيدهس المستمع');
+  assert(/addEventListener\('voiceschanged'/.test(src), 'مفيش addEventListener');
+  assert(/let PRAUD = null/.test(src) && /PRAUD\.pause\(\)/.test(src), 'مفيش مرجع للـAudio');
+  assert(/const b = app\.querySelector\('\[data-lfnext\]'\)/.test(src), 'querySelector لسه على المستند');
+  assert(src.indexOf(": escH(x))).join('')") >= 0, 'mixDir لسه بيحقن');
+  return '٤ إصلاحات';
+});
+
+check('b88: كل مدخل لمحادثة حرة بيحط TALK بعد التنظيف وقبل الرسم', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const g = src.slice(src.indexOf('function go(name, params = {}, pre)'), src.indexOf('function renderNav()'));
+  assert(g.indexOf('screenCleanup();') >= 0, 'مفيش تنظيف في go');
+  assert(g.indexOf('pre();') > g.indexOf('screenCleanup();'), 'pre بتتنفّذ قبل التنظيف');
+  assert(g.indexOf('render();') > g.indexOf('pre();'), 'pre بتتنفّذ بعد الرسم');
+  ['homeTalkStart', 'talkStart', 'callStart'].forEach((fn) => {
+    const body = src.slice(src.indexOf('function ' + fn + '('), src.indexOf('function ' + fn + '(') + 1600);
+    assert(body.indexOf("go('talk', {}, () => { TALK = {") >= 0, fn + ': TALK لسه بيتحط قبل التنظيف');
+  });
+  /* الحراسة: ممنوع أي مكان يحط TALK ثم ينادي go('talk') على طول — التنظيف هيمسحه */
+  assert(!/TALK = \{[^;]*;\s*\n\s*go\('talk'\);/.test(src), 'لسه فيه TALK = {…} ثم go(\'talk\')');
+  return '٣ مداخل + ترتيب pre';
+});
