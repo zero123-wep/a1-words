@@ -2276,3 +2276,37 @@ check('b30: العنوان الإنجليزي الأصلي في alt الكارت
   assert(/titleEn: pv\.titleEn \|\| ''/.test(src), 'مسار النطق مش بيتمرر الأصل');
   return 'alt محفوظ';
 });
+
+/* ================= ٥٫٣٤٨ (b30b): ليبل النطق معزول اتجاهيًا + تسمية واحدة + سطر واحد ================= */
+check('b30: ليبل النطق جزئين معزولين — «صوت» مايتقصّش ولا يتقلب', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const at = src.indexOf('const PVID = ');
+  const open = src.indexOf('{', at);
+  let d = 0, end = -1;
+  for (let i = open; i < src.length; i++) { const c = src[i]; if (c === '{') d++; else if (c === '}') { d--; if (d === 0) { end = i + 1; break; } } }
+  const PVID = new Function('return (' + src.slice(open, end) + ')')();
+  const keys = ['th', 'dh', 'p', 'ii', 'ch', 'cluster'];
+  const bad = [];
+  keys.forEach((k) => {
+    const e = PVID[k] || {};
+    if (!/[\u0600-\u06FF]/.test(String(e.labelAr || ''))) bad.push(k + ' labelAr مش عربي');
+    if (!String(e.labelEn || '').trim()) bad.push(k + ' labelEn فاضي');
+    if (/[\u0600-\u06FF]/.test(String(e.labelEn || ''))) bad.push(k + ' labelEn فيه عربي');
+  });
+  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
+  assert(/labelAr \? `<span dir="rtl"/.test(src) && /labelEn \? `<span dir="ltr"/.test(src), 'الليبل مش في عنصرين معزولين');
+  assert(/x\.labelAr \|\| x\.labelEn/.test(src), 'الكارت مش بيستخدم الحقلين');
+  return '٦ ليبلات · جزئين معزولين';
+});
+
+check('b30: مفيش سجل تغييرات على الشاشة + تسمية واحدة + سطر واحد', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('اتغيّر النهاردة') < 0, 'لسه فيه بانر «اتغيّر النهاردة»');
+  assert(src.indexOf('آخر تغيير: ') < 0, 'لسه فيه «آخر تغيير»');
+  assert(/k === 'pron' \? 'مشاهدة نطق' : 'مشاهدة'/.test(src), 'عنوان الشاشة مش «مشاهدة نطق»');
+  assert(!/مشاهدة \(مش شرح\)/.test(src), 'لسه «مشاهدة (مش شرح)»');
+  const lines = (src.match(/شوف الكليب للآخر/g) || []).length;
+  assert(lines === 1, 'سطر «شوف الكليب للآخر» متكرر: ' + lines);
+  assert(src.indexOf('بيتشغّل هنا جوه المنصة') < 0, 'لسه سطر «بيتشغل هنا جوه المنصة»');
+  return 'صفر بانر · تسمية واحدة · سطر واحد';
+});

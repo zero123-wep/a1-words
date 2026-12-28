@@ -2046,6 +2046,18 @@ function importCancel() { IMP = null; render(); }
 
 /* عزل الكلمات الإنجليزية جوّه الجملة العربية — عشان الحروف اللاتينية ما تتقلبش */
 /* escape للنص اللي بيتحط في HTML: بيمنع الحقن وبيسيب & تظهر صح */
+/* عزل اتجاهي: النص المختلط عربي+لاتيني بيتقسم لأجزاء معزولة — العنوان مايتقلبش */
+function bidiMix(t) {
+  const s = String(t == null ? '' : t);
+  const out = [];
+  const re = /([\u0600-\u06FF][\u0600-\u06FF\s،؛؟«»]*)|([^\u0600-\u06FF]+)/g;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    if (m[1]) out.push('<bdi dir="rtl">' + escH(m[1]) + '</bdi>');
+    else if (m[2]) out.push(/[A-Za-z0-9]/.test(m[2]) ? '<bdi dir="ltr">' + escH(m[2]) + '</bdi>' : escH(m[2]));
+  }
+  return out.join('');
+}
 function escH(t) {
   return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -6361,7 +6373,6 @@ function screenSkillLesson(k, id) {
       <div class="big" style="margin-top:12px">${bdi(info.title)}</div>
       <div class="kbd" style="margin-top:6px">${bdi(info.tag)}</div>
     </div>
-    ${(function () { const ch = lessonChanged(k, id); if (!ch) return ''; const fresh = lessonIsNew(k, id); markLessonSeen(k, id); return `<div class="card" style="padding:10px 12px;margin-top:8px;background:var(--tint-mint);border-color:var(--tint-mint-line)"><span class="kbd" style="color:var(--on-mint);font-weight:700">${fresh ? 'اتغيّر النهاردة: ' : 'آخر تغيير: '}${bdi(ch)}</span></div>`; })()}
     <div class="lact">
       <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2">
         <span class="aic">${ico('play', 22)}</span>
@@ -6574,7 +6585,7 @@ function customVideo(k, id) {
 }
 /* مكتبة فيديو القواعد والنطق (من المحتوى) — القواعد بالمعرّف، النطق بمجموعة الصوت */
 const GVID = {"be":{"url":"https://www.youtube.com/watch?v=cE9ypAISRG4","title":"A1 | الدرس 5 | am, is, are | فعل الكينونة am وis وare","channel":"English With Soma","durationSec":149,"ar":1},"there-is-are":{"url":"https://www.youtube.com/watch?v=NK0vnDyH6VE","title":"تعلم there is there are بالتفصيل والامثلة #انجليزي #english","channel":"Ta2sees English","durationSec":461,"ar":1},"demonstratives":{"url":"https://www.youtube.com/watch?v=ih6_uQ-Sv5M","title":"أسماء الإشارة | A1 6 الدرس | This, That, These, Those","channel":"English With Soma","durationSec":355,"ar":1},"possessives":{"url":"https://www.youtube.com/watch?v=1sbrIR3nsd0","title":"الملكية وhave / has | A1 7 الدرس | Have, Has and Possessives","channel":"English With Soma","durationSec":370,"ar":1},"have-got":{"url":"https://www.youtube.com/watch?v=E6jtOkFt5eA","title":"A1 | الدرس 22 | have got | have got","channel":"English With Soma","durationSec":141,"ar":1},"some-any":{"url":"https://www.youtube.com/watch?v=YSmBIWSGWIQ","title":"A1 | الدرس 15 | some and any | some وany","channel":"English With Soma","durationSec":133,"ar":1},"was-were":{"url":"https://www.youtube.com/watch?v=025QlUTLflI","title":"مش I were happy! قول I was happy صح | was و were | A2 درس 1","channel":"English With Soma","durationSec":129,"ar":1},"prepositions-place":{"url":"https://www.youtube.com/watch?v=csbyP0P9neI","title":"in, on, under, in front of , behind , next to , betweenشرح حروف الجر","channel":"دروس أونلاين","durationSec":366,"ar":1},"imperatives":{"url":"https://www.youtube.com/watch?v=J-9sm-jhbG8","title":"شرح استخدام الأمر باللغة الانجليزية            How to use the imperative in English","channel":"شيء عن كل شيء","durationSec":595,"ar":1},"object-pronouns":{"url":"https://www.youtube.com/watch?v=DZVb_WJPEIY","title":"A1 | الدرس 20 | Object Pronouns | ضمائر المفعول","channel":"English With Soma","durationSec":127,"ar":1},"present-simple":{"url":"https://www.youtube.com/watch?v=awiBtnMUb5Q","title":"شرح زمن المضارع البسيط في 6 دقايق | شرح English Present Simple لكل مراحل الثانوية والجامعات","channel":"Fullmark In English - عبدالحميد حامد","durationSec":364,"videoId":"awiBtnMUb5Q","ar":1},"present-continuous":{"url":"https://www.youtube.com/watch?v=ZqQG54yds-Y","title":"4- شرح زمن المضارع المستمر في اللغه الانجليزيه present continuous tense","channel":"دروس أونلاين","durationSec":411,"videoId":"ZqQG54yds-Y","ar":1},"past-simple":{"url":"https://www.youtube.com/watch?v=irmXvww2vR4","title":"زمن الماضي البسيط |past simple | أبسط شرح ممكن تشوفه في حياتك |English grammar","channel":"Neat Schooling - مينا رشاد","durationSec":504,"videoId":"irmXvww2vR4","ar":1},"past-continuous":{"url":"https://www.youtube.com/watch?v=GlbaB-gzXrw","title":"الماضي المستمر في اللغه الانجليزيه : أفضل شرح ع النت  ✅","channel":"ZAmericanEnglish","durationSec":601,"videoId":"GlbaB-gzXrw","ar":1},"present-perfect":{"url":"https://www.youtube.com/watch?v=_eeFz69Z3JE","title":"زمن المضارع التام في اللغة الانجليزية - سوف تتقن هذا الزمن   ✅","channel":"ZAmericanEnglish","durationSec":417,"videoId":"_eeFz69Z3JE","ar":1},"past-perfect":{"url":"https://www.youtube.com/watch?v=vuN0gAQcMNU","title":"الماضي التام بشكل مبسط  Past Perfect","channel":"English اجي تفهم","durationSec":670,"videoId":"vuN0gAQcMNU","ar":1},"future-will":{"url":"https://www.youtube.com/watch?v=TDh-m2xLyg8","title":"3- شرح زمن المستقبل البسيط في اللغه الانجليزيه Future Simple Tense","channel":"دروس أونلاين","durationSec":656,"videoId":"TDh-m2xLyg8","ar":1},"future-going-to":{"url":"https://www.youtube.com/watch?v=h-G0xsYdt78","title":"Future with be going to -شرح لوح -  الاستاذ عرفات القزعة","channel":"الأستاذ عرفات القزعة","durationSec":756,"videoId":"h-G0xsYdt78","ar":1},"comparatives":{"url":"https://www.youtube.com/watch?v=ym-Bwcqcm1k","title":"Comparative من غير لخبطة | شرح المقارنة وإضافة er وmore","channel":"بتاع انجليزى Mr. Mohamed Mostafa","durationSec":633,"videoId":"ym-Bwcqcm1k","ar":1},"superlatives":{"url":"https://www.youtube.com/watch?v=ZWekKIePSi0","title":"صفات التفضيل |  Superlative adjectives","channel":"يلا إنجليزى مع أميرة رشاد Yalla English","durationSec":322,"videoId":"ZWekKIePSi0","ar":1},"modals":{"url":"https://www.youtube.com/watch?v=I19FjnJga_U","title":"Modal verbs قواعد سهلة لاستعمال الأفعال الناقصة","channel":"English اجي تفهم","durationSec":653,"videoId":"I19FjnJga_U","ar":1},"conditionals":{"url":"https://www.youtube.com/watch?v=E-mKHzpn0-Y","title":"شرح قاعدة  if clause type one , First Conditional  ، بأبسط واسرع طريقة","channel":"المعلمة آسيا أبوطوق","durationSec":715,"videoId":"E-mKHzpn0-Y","ar":1},"passive":{"url":"https://www.youtube.com/watch?v=N5F-Q4PvfmQ","title":"المبني للمجهول بدون حفظ! طريقة موحدة لكل الأزمنة - تعلم اللغة الانجليزية","channel":"قاسم إدريس - EnglishToday","durationSec":679,"videoId":"N5F-Q4PvfmQ","ar":1},"reported-speech":{"url":"https://www.youtube.com/watch?v=AgBWzr5JhjE","title":"reported speech in grammar شرح الكلام المنقول و الغير مباشر","channel":"Ammar Adel","durationSec":561,"videoId":"AgBWzr5JhjE","ar":1},"articles":{"url":"https://www.youtube.com/watch?v=8rrbrucTJHA","title":"شرح ( a , an , the ) في اللغه الانجليزيه","channel":"دروس أونلاين","durationSec":640,"videoId":"8rrbrucTJHA","ar":1},"prepositions-time":{"url":"https://www.youtube.com/watch?v=tp9c_e_-YE0","title":"شرح حروف الجر  at-on-in مع الزمن في اللغة الإنجليزية| prepositions of time","channel":"Miss Salma","durationSec":657,"videoId":"tp9c_e_-YE0","ar":1},"countable":{"url":"https://www.youtube.com/watch?v=McWWXw3tNts","title":"افضل درس لمعرفة لمعدود وغير المعدود alittle -a few-how much- ببساطة(درس 76)","channel":"تعلم الانجليزية مع مراد English Language","durationSec":766,"videoId":"McWWXw3tNts","ar":1},"frequency":{"url":"https://www.youtube.com/watch?v=nDtk44rvjlY","title":"ظروف التكرار| Adverbs of Frequency معلومات تسمعها لاول مرة - بشكل رائع وبسيط لا مثيل له","channel":"قناة حاتم محمود English plus with Hatem","durationSec":403,"videoId":"nDtk44rvjlY","ar":1},"relative":{"url":"https://www.youtube.com/watch?v=vQAHdfpJMa4","title":"ضمائر الوصل في اللغة الانجليزية   شرح Relative Pronouns","channel":"Sabry Mohamed","durationSec":457,"videoId":"vQAHdfpJMa4","ar":1},"adverbs":{"url":"https://www.youtube.com/watch?v=9ylugA0MKUo","title":"متى استخدم الصفة والظرف في اللغة الانجليزية | الفرق بين الصفة والظرف في الانجليزية| adverb adjective","channel":"Ali Al Ali","durationSec":679,"videoId":"9ylugA0MKUo","ar":1}};
-const PVID = {"th":{"url":"https://www.youtube.com/watch?v=b4Aj3k65HSo","title":"صوت /θ/ — think · three","channel":"BBC Learning English","durationSec":83,"lbl":"تحت الفيديو: «ده صوت /θ/ زي think وthree — اللسان بين السنان. مش زي /s/ ولا /t/.»","titleEn":"👄 Voiceless consonant /θ/ in 'thin’, ‘think’ & 'path’ - English Pronunciation Tips"},"dh":{"url":"https://www.youtube.com/watch?v=tu1t3Fn5Lw8","title":"صوت /ð/ — this · brother","channel":"BBC Learning English","durationSec":75,"lbl":"تحت الفيديو: «ده صوت /ð/ زي this وbrother — نفس مكان /θ/ بس الحبال الصوتية بتتهز.»","titleEn":"👄 Voiced consonant /ð/ in 'this', 'other' and 'smooth' - English Pronunciation Tips"},"p":{"url":"https://www.youtube.com/watch?v=AZRREr7DqqM","title":"صوت /p/ — pack · pan","channel":"BBC Learning English","durationSec":140,"lbl":"تحت الفيديو: «ده صوت /p/ — الشفتين يتقفلوا وينفتحوا بنَفَس. في العربي مفيش /p/ فبننطقها b.»","titleEn":"👄 Voiceless consonant /p/ in 'pack’, ‘pan’ & ‘pop' - English Pronunciation Tips"},"v":{"url":"https://www.youtube.com/watch?v=TziFuaigf0A","title":"جميع حالات نطق الحرف  ( V )","channel":"تعلم الانجليزية مع مراد English Language","durationSec":264,"videoId":"TziFuaigf0A","ar":1},"ii":{"url":"https://www.youtube.com/watch?v=RZmGzSb-6OM","title":"الصوت الطويل /iː/ — see · tea","channel":"BBC Learning English","durationSec":129,"lbl":"تحت الفيديو: «ده الصوت الطويل /iː/ زي see وtea — أطول من /ɪ/ في sit.»","titleEn":"👄 Long vowel /iː/ in 'fleece’, ‘sea’ & ‘machine’ - English Pronunciation Tips"},"ch":{"url":"https://www.youtube.com/watch?v=06t6jnCp-P8","title":"أصوات ch — chair · school · chef","channel":"BBC Learning English","durationSec":219,"lbl":"تحت الفيديو: «ch بتنطق ٣ طرق: /tʃ/ زي chair، /k/ زي school، /ʃ/ زي chef.»","titleEn":"Why are there 3 ways to pronounce 'ch' in English? Pronunciation lesson 👄"},"cluster":{"url":"https://www.youtube.com/watch?v=ZxKUWoNfetE","title":"تجمع الحروف الساكنة — street · desk","channel":"ElementalEnglish","durationSec":243,"lbl":"تحت الفيديو: «تجمع حرفين ساكنين ورا بعض زي street وdesk — من غير حركة بينهم.»","titleEn":"Consonant Clusters | English Pronunciation Lesson"}};
+const PVID = {"th":{"url":"https://www.youtube.com/watch?v=b4Aj3k65HSo","title":"صوت /θ/ — think · three","channel":"BBC Learning English","durationSec":83,"lbl":"تحت الفيديو: «ده صوت /θ/ زي think وthree — اللسان بين السنان. مش زي /s/ ولا /t/.»","titleEn":"👄 Voiceless consonant /θ/ in 'thin’, ‘think’ & 'path’ - English Pronunciation Tips","labelAr":"صوت","labelEn":"/θ/ — think · three"},"dh":{"url":"https://www.youtube.com/watch?v=tu1t3Fn5Lw8","title":"صوت /ð/ — this · brother","channel":"BBC Learning English","durationSec":75,"lbl":"تحت الفيديو: «ده صوت /ð/ زي this وbrother — نفس مكان /θ/ بس الحبال الصوتية بتتهز.»","titleEn":"👄 Voiced consonant /ð/ in 'this', 'other' and 'smooth' - English Pronunciation Tips","labelAr":"صوت","labelEn":"/ð/ — this · brother"},"p":{"url":"https://www.youtube.com/watch?v=AZRREr7DqqM","title":"صوت /p/ — pack · pan","channel":"BBC Learning English","durationSec":140,"lbl":"تحت الفيديو: «ده صوت /p/ — الشفتين يتقفلوا وينفتحوا بنَفَس. في العربي مفيش /p/ فبننطقها b.»","titleEn":"👄 Voiceless consonant /p/ in 'pack’, ‘pan’ & ‘pop' - English Pronunciation Tips","labelAr":"صوت","labelEn":"/p/ — pack · pan"},"v":{"url":"https://www.youtube.com/watch?v=TziFuaigf0A","title":"جميع حالات نطق الحرف  ( V )","channel":"تعلم الانجليزية مع مراد English Language","durationSec":264,"videoId":"TziFuaigf0A","ar":1},"ii":{"url":"https://www.youtube.com/watch?v=RZmGzSb-6OM","title":"الصوت الطويل /iː/ — see · tea","channel":"BBC Learning English","durationSec":129,"lbl":"تحت الفيديو: «ده الصوت الطويل /iː/ زي see وtea — أطول من /ɪ/ في sit.»","titleEn":"👄 Long vowel /iː/ in 'fleece’, ‘sea’ & ‘machine’ - English Pronunciation Tips","labelAr":"الصوت الطويل","labelEn":"/iː/ — see · tea"},"ch":{"url":"https://www.youtube.com/watch?v=06t6jnCp-P8","title":"أصوات ch — chair · school · chef","channel":"BBC Learning English","durationSec":219,"lbl":"تحت الفيديو: «ch بتنطق ٣ طرق: /tʃ/ زي chair، /k/ زي school، /ʃ/ زي chef.»","titleEn":"Why are there 3 ways to pronounce 'ch' in English? Pronunciation lesson 👄","labelAr":"أصوات","labelEn":"ch — chair · school · chef"},"cluster":{"url":"https://www.youtube.com/watch?v=ZxKUWoNfetE","title":"تجمع الحروف الساكنة — street · desk","channel":"ElementalEnglish","durationSec":243,"lbl":"تحت الفيديو: «تجمع حرفين ساكنين ورا بعض زي street وdesk — من غير حركة بينهم.»","titleEn":"Consonant Clusters | English Pronunciation Lesson","labelAr":"تجمع الحروف الساكنة","labelEn":"street · desk"}};
 
 /* فيديو شرح الدرس: بيتختار بموضوع الدرس — مش بأول وحدة فيه */
 function videoForLesson(k, id) {
@@ -6586,7 +6597,7 @@ function videoForLesson(k, id) {
     if (k === 'pron') {
       const pl = (typeof planLesson === 'function') ? planLesson('pron', id) : null;
       const pv = (pl && pl.sound) ? PVID[pl.sound] : null;
-      if (pv && pv.url) return { source: 'yt', url: pv.url, videoId: ytId(pv), title: pv.title, titleEn: pv.titleEn || '', channel: pv.channel, durationSec: pv.durationSec || 0, topic: 'pron', lbl: pv.lbl || '', ar: pv.ar || 0 };
+      if (pv && pv.url) return { source: 'yt', url: pv.url, videoId: ytId(pv), title: pv.title, titleEn: pv.titleEn || '', labelAr: pv.labelAr || '', labelEn: pv.labelEn || '', channel: pv.channel, durationSec: pv.durationSec || 0, topic: 'pron', lbl: pv.lbl || '', ar: pv.ar || 0 };
     }
   } catch (e) {}
   /* درس مهارة: الفيديو بتاع موضوع الدرس نفسه */
@@ -6718,6 +6729,12 @@ function screenSkillExplain(k, id) {
     const LBL = { vocab: 'شرح الكلمات', grammar: 'شرح القاعدة', listen: 'استماع', skill: 'شرح الدرس بالفيديو' };
     /* فيديو عليه نوت = مش شرح: الوسم بيتغير والنوت بيتعرض تحته */
     const labelled = !!(x && x.lbl);
+    /* ليبل عربي/لاتيني مفصولين: كل جزء في عنصر معزول اتجاهيًا — مايتقلبش ومايتقصّش */
+    if (x.labelAr || x.labelEn) {
+      const la = x.labelAr ? `<span dir="rtl" style="unicode-bidi:isolate">${escH(x.labelAr)}</span>` : '';
+      const le = x.labelEn ? `<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${escH(x.labelEn)}</span>` : '';
+      var vtHtml = la + (la && le ? ' ' : '') + le;
+    }
     let vt = String(x.title || LBL[kind]).replace(/\s+/g, ' ').trim();
     if (/[\u0600-\u06FF]/.test(vt) && /[A-Za-z]/.test(vt)) {
       const chunks = vt.split(/[\u0600-\u06FF]+/).map((y) => y.replace(/^[\s|·,،:;\-–—]+|[\s|·,،:;\-–—]+$/g, '').trim()).filter((y) => /[A-Za-z]/.test(y));
@@ -6729,32 +6746,35 @@ function screenSkillExplain(k, id) {
     const chip = kind === 'listen' ? 'إنجليزي' : ((x.topic && TOPIC_AR[x.topic]) ? topicAr(x.topic) : '');
     return `<div class="card" style="padding:14px;margin-top:12px"${x.titleEn ? ` title="${escH(x.titleEn)}"` : ''}>
       <div class="between" style="margin-bottom:6px">
-        <span class="kbd" style="font-weight:800;color:var(--ink2)">${labelled ? 'مشاهدة (مش شرح)' : (x.cardLabel ? x.cardLabel : (kind === 'grammar' && x.rule ? ('شرح القاعدة: ' + x.rule) : LBL[kind]))}</span>
+        <span class="kbd" style="font-weight:800;color:var(--ink2)">${(kind === 'pron' || labelled) ? 'مشاهدة' : (x.cardLabel ? x.cardLabel : (kind === 'grammar' && x.rule ? ('شرح القاعدة: ' + x.rule) : LBL[kind]))}</span>
         ${chip ? `<span class="kbd">${bdi(chip)}</span>` : ''}
       </div>
       ${kind === 'listen' ? '<p class="kbd" style="margin:0 0 6px;line-height:1.8">كليب إنجليزي للاستماع على نفس موضوع الدرس — مش شرح الدرس.</p>' : ''}
-      ${vLat ? `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="ltr">${escH(vt)}</p>`
-             : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${escH(vt)}</p>`}
+      <p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="rtl">${vtHtml || bidiMix(vt)}</p>
       <p class="kbd" style="margin:6px 0 0" dir="rtl"><bdi>${escH(x.channel || '')}</bdi>${x.durationSec ? ' · ' + vmmss(x.durationSec) : ''}</p>
       <div style="margin-top:12px">${videoPlayer(x)}</div>
       ${labelled ? `<p class="kbd" style="margin:8px 0 0;line-height:1.9;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 11px" dir="rtl">${bdi(String(x.lbl).replace(/^تحت الفيديو:\s*/, ''))}</p>` : ''}
       ${x.note ? `<p class="kbd" style="margin:8px 0 0;line-height:1.9;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 11px" dir="rtl">${bdi(String(x.note))}</p>` : ''}
-      <p class="kbd" style="margin-top:8px;line-height:1.8">بيتشغّل هنا جوه المنصة. لو مشتغلش عندك، فيه زرار تحت يفتحه برة.</p>
     </div>`;
   };
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" ${id === 'video' ? `data-go="skill/${k}"` : `data-sklesson="${k}:${id}"`}>${ico('chev', 15)} رجوع</button>
-      <span class="kbd">شرح بالفيديو</span>
+      <span class="kbd">${k === 'pron' ? 'مشاهدة نطق' : 'مشاهدة'}</span>
     </div>
-    <p class="h1" style="font-size:20px" dir="rtl">${bdi(info.title)}</p>
+    <p class="h1" style="font-size:20px" dir="rtl">${(function () {
+      if (k !== 'pron') return bidiMix(info.title);
+      try { const pl = planLesson('pron', id); const pv = pl && pl.sound ? PVID[pl.sound] : null;
+        if (pv && (pv.labelAr || pv.labelEn)) return (pv.labelAr ? `<span dir="rtl" style="unicode-bidi:isolate">${escH(pv.labelAr)}</span> ` : '') + (pv.labelEn ? `<span dir="ltr" style="unicode-bidi:isolate">${escH(pv.labelEn)}</span>` : '');
+      } catch (e) {}
+      return bidiMix(info.title);
+    })()}</p>
     <div class="kbd" style="margin-top:4px" dir="rtl">${bdi(info.tag)}</div>
-    ${(function () { const ch = lessonChanged(k, id); if (!ch) return ''; const fresh = lessonIsNew(k, id); markLessonSeen(k, id); return `<div class="card" style="padding:10px 12px;margin-top:8px;background:var(--tint-mint);border-color:var(--tint-mint-line)"><span class="kbd" style="color:var(--on-mint);font-weight:700">${fresh ? 'اتغيّر النهاردة: ' : 'آخر تغيير: '}${bdi(ch)}</span></div>`; })()}
     ${vcard(v, 'skill')}${vcard(vv, 'vocab')}${vcard(gv, 'grammar')}${vcard(lv, 'listen')}
     ${(v || vv || gv || lv) ? '' : `<div class="vfall">مفيش فيديو شرح لموضوع الدرس ده لسه — ابدأ التدريب على طول.</div>`}
     <div class="card" style="padding:14px;margin-top:12px">
       <b style="font-size:13px">بعد ${vv ? 'شرح الكلمات' : (v ? 'الفيديو' : (gv ? 'شرح القاعدة' : (lv ? 'الاستماع' : 'الشرح')))}</b>
-      <p class="kbd" style="margin-top:5px;line-height:1.8">${bdi((v && v.lbl) ? 'شوف الكليب للآخر، وبعدها ابدأ التدريب على المهارة نفسها — ده كليب إنجليزي مش شرح.' : ((v || vv || gv) ? 'شوف الفيديو للآخر، وبعدها ابدأ التدريب على المهارة نفسها — أسئلة الفيديو جاية في التحديث اللي بعده.' : 'ابدأ التدريب على المهارة نفسها.'))}</p>
+      <p class="kbd" style="margin-top:5px;line-height:1.8">${bdi((v && v.lbl) ? 'شوف الكليب للآخر، وبعدها ابدأ التدريب.' : ((v || vv || gv) ? 'شوف الفيديو للآخر، وبعدها ابدأ التدريب على المهارة نفسها.' : 'ابدأ التدريب على المهارة نفسها.'))}</p>
     </div>
     <button class="btn primary full" style="margin-top:14px;padding:17px" ${id === 'video' ? `data-go="skill/${k}"` : `data-testme="${k}:${id}"`}>${ico('bolt', 17)} ابدأ التدريب</button>
   </div>`;
@@ -16248,9 +16268,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.347';
+const APP_VER = '5.348';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '101ce43';
+const BUILD_SHA = '3cca5c4';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
