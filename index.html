@@ -2431,7 +2431,7 @@ function runResumeCard() {
   return `<button id="resumeBtn" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:14px 16px;border-radius:22px;border:1px solid var(--tint-violet-line);background:var(--tint-violet);color:var(--on-violet);font-family:inherit;cursor:pointer;text-align:right">
     <span class="row" style="gap:10px;align-items:center">
       <span style="display:inline-flex;width:34px;height:34px;border-radius:12px;align-items:center;justify-content:center;background:var(--surface2);border:1px solid var(--tint-violet-line)">${ico('play', 15)}</span>
-      <span><b style="font-size:13.5px;display:block">كمّل ${runLabel(RUN)}</b>
+      <span><b style="font-size:13.5px;display:block">افتح ${runLabel(RUN)}</b>
       <span style="font-size:11px;font-weight:700;opacity:.85">واقف عند ${fmt(at)} من ${fmt(RUN.steps.length)}</span></span>
     </span>
     <span style="display:inline-flex;opacity:.75">${ico('chev', 16)}</span>
@@ -2696,13 +2696,13 @@ function screenHome() {
     <div class="grid2" style="margin-top:12px">
       <button class="card" data-go="skills" style="padding:14px 16px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%">
         <div style="min-width:0;flex:1">
-          <div class="row" style="gap:8px;align-items:center"><span class="lbl">خطة A1</span><span class="chip" style="height:24px;font-size:11px;padding:0 9px">${fmt(UNITS.length)} وحدة</span></div>
-          <div style="font-size:22px;font-weight:600;letter-spacing:.3px;margin-top:6px;line-height:1.45">${(unitsDone || nextUnitN > 1) ? 'خلصت ' + fmt(unitsDone) + ' من ' + fmt(UNITS.length) + ' وحدة' : (nextUnitN ? ((nextUnitInfo && nextUnitInfo.started) ? 'افتح وحدة ' : 'ابدأ وحدة ') + fmt(nextUnitN) : 'خلصت كل الوحدات')}<br><span class="sub" style="font-size:12.5px;margin:0;font-weight:400;letter-spacing:0">${unitsDone ? 'فاضل ' + fmt(UNITS.length - unitsDone) + ' وحدة على الخطة كاملة' : (nextUnitN ? 'وحدة ' + fmt(nextUnitN) + ' وخطة A1' : 'خطة A1 خلصت')}</span></div>
+          <div class="row" style="gap:8px;align-items:center"><span class="lbl">خطة A1</span><span class="chip" style="height:24px;font-size:11px;padding:0 9px">${fmtLat(UNITS.length)} وحدة</span></div>
+          <div style="font-size:22px;font-weight:600;letter-spacing:.3px;margin-top:6px;line-height:1.45">${(unitsDone || nextUnitN > 1) ? 'خلصت ' + fmtLat(unitsDone) + ' من ' + fmtLat(UNITS.length) + ' وحدة' : (nextUnitN ? ((nextUnitInfo && nextUnitInfo.started) ? 'افتح وحدة ' : 'ابدأ وحدة ') + fmt(nextUnitN) : 'خلصت كل الوحدات')}<br><span class="sub" style="font-size:12.5px;margin:0;font-weight:400;letter-spacing:0">${unitsDone ? 'فاضل ' + fmtLat(UNITS.length - unitsDone) + ' وحدة على الخطة كاملة' : (nextUnitN ? 'وحدة ' + fmt(nextUnitN) + ' وخطة A1' : 'خطة A1 خلصت')}</span></div>
         </div>
         <div style="position:relative;width:64px;height:64px;flex:none">
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
           <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cairo';line-height:1.05;text-align:center">
-            <b style="font-size:10.5px;font-weight:800;line-height:1.25">${fmt(unitsStarted)} من ${fmt(UNITS.length)}</b>
+            <b style="font-size:10.5px;font-weight:800;line-height:1.25">${fmtLat(unitsStarted)} من ${fmtLat(UNITS.length)}</b>
             <span style="font-size:9.5px;font-weight:700;opacity:.75">بدأت</span>
           </div>
         </div>
@@ -2989,7 +2989,7 @@ function screenSession() {
           ${(sess.ask ? sess.ask.opts : []).map((o, i) => `<button class="qopt" data-qopt="${i}" ${sess.ask && sess.ask.picked !== null ? 'disabled' : ''} style="width:100%;${sess.ask && sess.ask.picked !== null && i === sess.ask.a ? 'border-color:var(--mint);background:var(--tint-mint)' : (sess.ask && sess.ask.picked === i ? 'border-color:var(--rose);background:var(--tint-rose)' : '')}"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
         </div>
         ${sess.ask && sess.ask.picked !== null && sess.ask.picked !== sess.ask.a ? explainHtml(explainInPlace('إيه معنى ' + it.en + '؟', sess.ask.opts, sess.ask.opts[sess.ask.picked], it.why || '', 'sess')) : ''}
-        ${sess.ask && sess.ask.picked !== null ? `<button class="btn primary full" style="margin-top:14px" data-qnext="1">${sess.ask.picked === sess.ask.a ? 'صح ✓ كمّل' : 'شفت الصح — كمّل'}</button>` : ''}
+        ${sess.ask && sess.ask.picked !== null ? `<button class="btn primary full" style="margin-top:14px" data-qnext="1">${sess.ask.picked === sess.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
       </div>`)}
     </div>
   </div>`;
@@ -3495,7 +3495,7 @@ function screenBook() {
         ${(BOOKP.ask ? BOOKP.ask.opts : []).map((o, i) => `<button class="qopt" data-bopt="${i}" ${BOOKP.ask && BOOKP.ask.picked !== null ? 'disabled' : ''} style="width:100%;${optCls(i)}"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
       </div>
       ${BOOKP.ask && BOOKP.ask.picked !== null && BOOKP.ask.picked !== BOOKP.ask.a ? explainHtml(explainInPlace('إيه معنى ' + cur.en + '؟', BOOKP.ask.opts, BOOKP.ask.opts[BOOKP.ask.picked], cur.why || '', 'book')) : ''}
-      ${BOOKP.ask && BOOKP.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-bnext="1">${BOOKP.ask.picked === BOOKP.ask.a ? 'صح ✓ كمّل' : 'شفت الصح — كمّل'}</button>` : ''}
+      ${BOOKP.ask && BOOKP.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-bnext="1">${BOOKP.ask.picked === BOOKP.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
     </div>` : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:20px;background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
       <p style="font-weight:700;margin-top:12px;font-size:16px">خلصت اللعبة دي ✓</p>
@@ -4213,7 +4213,7 @@ function unitPathCard() {
   const cur = nextUnit(), done = passedCount();
   const pct = Math.round((done / UNITS.length) * 100);
   return `<div class="card" style="padding:15px;margin-top:12px">
-    <div class="between"><b style="font-size:13.5px">خطة A1</b><span class="kbd">${fmt(done)} من ${fmt(UNITS.length)} وحدة</span></div>
+    <div class="between"><b style="font-size:13.5px">خطة A1</b><span class="kbd">${fmtLat(done)} من ${fmtLat(UNITS.length)} وحدة</span></div>
     <div class="stack" style="margin-top:10px;height:9px"><i style="width:${pct}%;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>
     <button class="urow" data-unit="${cur ? cur.n : UNITS.length}">
       <span class="unum">${cur ? fmt(cur.n) : fmt(UNITS.length)}</span>
@@ -4230,9 +4230,9 @@ function unitPathCard() {
 function screenMap() {
   const cur = nextUnit();
   return `<div class="screen">
-    <div class="between"><button class="backbtn" data-go="home">${ico('chev', 15)} رجوع</button><span class="kbd">${fmt(passedCount())} من ${fmt(UNITS.length)}</span></div>
+    <div class="between"><button class="backbtn" data-go="home">${ico('chev', 15)} رجوع</button><span class="kbd">${fmtLat(passedCount())} من ${fmtLat(UNITS.length)}</span></div>
     <p class="h1" style="margin-top:12px">خريطة الوحدات</p>
-    <p class="sub">${fmt(UNITS.length)} وحدة. كل وحدة بتفتح لما تنجح في اللي قبلها بـ٨٠٪.</p>
+    <p class="sub">${fmtLat(UNITS.length)} وحدة. كل وحدة بتفتح لما تنجح في اللي قبلها بـ٨٠٪.</p>
     <div class="card" style="padding:14px;margin-top:14px">
       <div class="mgrid">${UNITS.map((u) => {
         const ok = unitPassed(u.id), open = unitUnlocked(u.n), isCur = cur && cur.id === u.id && !ok;
@@ -4319,7 +4319,7 @@ function screenUnit(n) {
   const ready = unitReady(u), passed = unitPassed(u.id);
   const best = st.test;
   return `<div class="screen">
-    <div class="between"><button class="backbtn" data-go="home">${ico('chev', 15)} رجوع</button><span class="kbd">وحدة ${fmt(n)} من ${fmt(UNITS.length)}</span></div>
+    <div class="between"><button class="backbtn" data-go="home">${ico('chev', 15)} رجوع</button><span class="kbd">وحدة ${fmtLat(n)} من ${fmtLat(UNITS.length)}</span></div>
     ${(() => { const m = u.title.match(/^(.*?) · جزء ([٠-٩0-9])\/([٠-٩0-9])$/); return `<p class="h1" style="margin-top:12px">${m ? m[1] : u.title}</p>
     ${m ? `<span class="chip" style="margin-top:8px;display:inline-block">جزء ${fmt(+m[2])} من ${fmt(+m[3])}</span>` : ''}`; })()}
     <p class="sub">${c && c.mission ? c.mission : `اتقن ${cnt(u.size, 'word')} واستخدمها في جمل`}</p>
@@ -4656,7 +4656,7 @@ function feedbackHtml(it) {
     tip: ok ? '' : 'شوف الصح فوق وقارنه بإجابتك، وبعدها كمّل.',
     /* B1: كارت الكتابة مالوش autoAdvance — من غير الزرار ده الإجابة الصح بتعمل طريق مسدود.
        الاختيار (MCQ) بيكمّل لوحده، فبياخد الزرار في حالة الغلط بس عشان مايتقدّمش مرتين. */
-    actions: (ok && it.opts && it.opts.length) ? [] : [{ label: (r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'), kind: 'continue', next: true }]
+    actions: (ok && it.opts && it.opts.length) ? [] : [{ label: (r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'التالي'), kind: 'continue', next: true }]
   }) + (ok ? '' : aiOffNote());
 }
 /* كلمة في دفتر الأخطاء وصلت لحد الاستدعاء: الخطوة بتبقى إنتاج عشان الإتقان يبقى قابل للوصول
@@ -4690,7 +4690,7 @@ function wordBody(it) {
       <button class="btn primary full" style="margin-top:10px;padding:13px" data-prodcheck="1">تحقق</button>
     </div>` : (RUN && RUN.prod && RUN.prod.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="fb ${RUN.prod.ok ? 'ok' : 'bad'}"><b>${RUN.prod.ok ? 'كتبتها صح ✓' : 'مش هي'}</b><span class="fbline">${RUN.prod.ok ? '' : 'الصح: '}</span>${RUN.prod.ok ? '' : `<b class="en" dir="ltr">${w.en}</b>`}</div>
-      <button class="btn primary full" style="margin-top:10px;padding:13px" data-prodnext="1">كمّل</button>
+      <button class="btn primary full" style="margin-top:10px;padding:13px" data-prodnext="1">التالي</button>
     </div>` : (RUN && RUN.verify && RUN.verify.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="lbl" style="margin-bottom:10px">إيه معنى الكلمة دي؟</div>
       <div style="display:flex;flex-direction:column;gap:8px">
@@ -4800,7 +4800,7 @@ function speakBody(it) {
     ${(SRES && SRES.state === 'error') ? `<div class="fb" style="background:var(--danger-soft);margin-top:8px"><b>ما سمعتش حاجة</b><span class="fbline">${SRES.code === 'timeout' ? 'المتصفح ما ردّش في ٨ ثواني — يمكن المايك مش متاح أو الإذن مقفول.' : SRES.code === 'not-allowed' ? 'إذن المايك مقفول للسايت — افتحه من إعدادات المتصفح.' : 'ماحصلش تسجيل (' + bdi(SRES.code || 'error') + ').'}</span></div>` : ''}
     ${(SRES && SRES.state === 'error') ? `<button class="btn primary full" style="margin-top:8px;padding:11px" data-scheck>جرّب تاني</button>` : ''}
     ${(SRES && (SRES.state === 'error' || SRES.state === 'unsupported')) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-speakpass>عدّيها من غير احتساب</button>` : ''}
-    <button class="btn full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'}</button>
+    <button class="btn full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'التالي'}</button>
   </div>`;
 }
 function grammarRuleCard(g) {
@@ -4845,7 +4845,7 @@ function runResult() {
       <div class="skills" style="justify-content:center;margin-top:12px">${skills.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 13)}${nm}</span>`).join('')}</div>
       ${r.kind === 'drill' || r.kind === 'lesson' || r.kind === 'review' ? '' : `<button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>`}
       ${r.kind === 'daily' && unitReady(r.u) && !unitPassed(r.u.id) ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">اختبار الوحدة</button>` : ''}
-      ${r.kind === 'lesson' ? `<button class="btn full" style="margin-top:8px" data-startlesson="${r.lesson}">تمرين تاني بنفس الدرس</button><button class="btn full" style="margin-top:8px" data-go="grammar">كل الدروس</button>` : r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : r.kind === 'review' ? `${dueWords().length ? `<button class="btn primary full" style="margin-top:8px" data-go="review" data-fresh="1">كمّل المراجعة · ${fmt(dueWords().length)} كلمة</button>` : ''}<button class="btn full" style="margin-top:8px" data-go="home">الرئيسية</button>` : `<button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>`}
+      ${r.kind === 'lesson' ? `<button class="btn full" style="margin-top:8px" data-startlesson="${r.lesson}">تمرين تاني بنفس الدرس</button><button class="btn full" style="margin-top:8px" data-go="grammar">كل الدروس</button>` : r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : r.kind === 'review' ? `${dueWords().length ? `<button class="btn primary full" style="margin-top:8px" data-go="review" data-fresh="1">افتح المراجعة · ${fmt(dueWords().length)} كلمة</button>` : ''}<button class="btn full" style="margin-top:8px" data-go="home">الرئيسية</button>` : `<button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>`}
     </div>
     </div>
   </div>`;
@@ -5462,7 +5462,7 @@ function screenLesson(id) {
       <b style="font-size:13px">الشرح</b>
       ${L.explain.map((line) => explainLine(bdi(line))).join('')}
     </div>
-    <button class="btn primary full" style="margin-top:12px;padding:16px" data-startlesson="${id}">${ico('bolt', 17)} ${s.n ? 'كمّل التمارين' : 'ابدأ التمارين'} · ${fmt(LESSON_LEN)} أسئلة</button>
+    <button class="btn primary full" style="margin-top:12px;padding:16px" data-startlesson="${id}">${ico('bolt', 17)} ${s.n ? 'افتح التمارين' : 'ابدأ التمارين'} · ${fmt(LESSON_LEN)} أسئلة</button>
     ${s.n ? `<p class="kbd" style="text-align:center;margin-top:8px">تمرنت ${fmt(s.n)} مرة · أحسن نتيجة ${fmt(s.best)}٪</p>` : ''}
     <p class="kbd" style="text-align:center;margin-top:12px">الأسئلة بتتغير كل مرة — نفس الدرس بأسئلة جديدة واختيارات بترتيب مختلف.</p>
   </div>`;
@@ -6006,7 +6006,7 @@ function screenSkillLesson(k, id) {
     <div class="lact">
       <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2">
         <span class="aic">${ico('play', 22)}</span>
-        <span>${lfProg(k, id) > 0 ? 'كمّل الدرس' : 'ابدأ الدرس'}<small>${lfProg(k, id) > 0 ? 'من المكان اللي وقفت فيه' : 'شرح → تدريب → إنتاج'}</small></span>
+        <span>${lfProg(k, id) > 0 ? 'افتح الدرس' : 'ابدأ الدرس'}<small>${lfProg(k, id) > 0 ? 'من المكان اللي وقفت فيه' : 'شرح → تدريب → إنتاج'}</small></span>
       </button>
       <button class="abtn" data-explain="${k}:${id}">
         <span class="aic">${ico('book', 22)}</span>
@@ -6898,7 +6898,7 @@ function screenGuideLesson(k, id, info) {
     </div>
     ${typeof aiExplainBox === 'function' ? aiExplainBox(k + ':' + id, String(info.title || '') + ' — ' + String(info.tag || ''), typeof writtenOf === 'function' ? writtenOf(k, info) : '') : ''}
     <div class="gnav">
-      ${last ? '' : `<button class="btn primary full${pg.t === 'part' && pg.p.check ? ' dim' : ''}" id="gNext" style="padding:16px" data-gstep="next" ${pg.t === 'part' && pg.p.check ? 'disabled' : ''}>${pg.t === 'goal' ? 'يلا نبدأ' : 'كمّل'}</button>`}
+      ${last ? '' : `<button class="btn primary full${pg.t === 'part' && pg.p.check ? ' dim' : ''}" id="gNext" style="padding:16px" data-gstep="next" ${pg.t === 'part' && pg.p.check ? 'disabled' : ''}>${pg.t === 'goal' ? 'يلا نبدأ' : 'التالي'}</button>`}
       ${last ? '' : `<p class="kbd" style="text-align:center;margin-top:8px">الخطوة ${fmt(i + 1)} من ${fmt(pages.length)}</p>`}
     </div>
   </div>`;
@@ -9533,7 +9533,7 @@ function screenStoryEp(n) {
         <input id="storyIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer…" value="${(SEP.typed || '').replace(/"/g, '&quot;')}" ${SEP.picked !== null ? 'disabled' : ''}>
         ${SEP.picked === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-storysend>${ico('check', 16)} تحقق</button>` : ''}`}
       ${SEP.picked !== null ? `<div class="fb ${SEP.picked === q.a ? 'ok' : 'bad'}"><b>${SEP.picked === q.a ? 'صح ✓' : (q.opts ? 'غلط' : 'شوف المثال')}</b>${SEP.picked === q.a ? '' : `<span class="fbline">${q.opts ? 'الصح: ' + q.opts[q.a] : 'مثال للإجابة:'}</span>${!q.opts && q.model ? `<span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}`}</div>` : ''}
-      ${SEP.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-storynext="1">${last ? 'شوف النتيجة' : 'كمّل'}</button>` : ''}
+      ${SEP.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-storynext="1">${last ? 'شوف النتيجة' : 'التالي'}</button>` : ''}
     </div>
   </div>`;
 }
@@ -9771,7 +9771,7 @@ function screenDial(n) {
           <span class="fbline">مثال للإجابة:</span>
           <span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:800;margin-top:4px">${q.model}</span>
         </div>
-        <button class="btn primary full" style="margin-top:12px" data-dialnext="1">${last ? 'شوف النص والنتيجة' : 'كمّله'}</button>`}
+        <button class="btn primary full" style="margin-top:12px" data-dialnext="1">${last ? 'شوف النص والنتيجة' : 'التالي'}</button>`}
       ${DIAL.phase === 'done' ? `<div class="card" style="padding:14px;margin-top:12px">
         <b style="font-size:13px">نص المحادثة</b>
         ${d.lines.map((l) => `<div class="between" style="margin-top:8px"><span class="kbd">${l[0]}</span><span class="en" dir="ltr" style="font-size:13px;text-align:right;flex:1;margin-right:8px">${tapText(l[1])}</span></div>`).join('')}
@@ -10612,7 +10612,7 @@ function screenLevelTest(n) {
       ${LT.res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-ltcheck>${ico('check', 16)} تحقق</button>` : `
         <div class="fb ${LT.res ? 'ok' : 'bad'} pop"><b>${LT.res ? 'صح ✓' : 'مش دقيق'}</b><span class="fbline">الإجابة الصح:</span>
           <span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:800;margin-top:4px">${q.model}</span></div>
-        ${LT.res ? '' : `<button class="btn primary full" style="margin-top:12px" data-ltnext>كمّله</button>`}`}
+        ${LT.res ? '' : `<button class="btn primary full" style="margin-top:12px" data-ltnext>التالي</button>`}`}
     </div>
   </div>`;
 }
@@ -12047,7 +12047,7 @@ function screenLFlow(k, id) {
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write the sentence…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:12px">
         ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
           : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'صح ✓' : 'مش مظبوط'}</b><span class="fbline">الصح:</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${it.a}</span></div>
-             <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+             <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>`}
       </div>
     </div>`;
   }
@@ -12072,7 +12072,7 @@ function screenLFlow(k, id) {
             .concat((fixed && coach.why && !(LF.openNotes && LF.openNotes.length)) ? [{ text: coach.why, kind: 'rule' }] : [])
             .concat(st.model ? [{ text: 'المثال ده مش الطريقة الوحيدة — أي جملة فيها ' + lfMinWordsTxt(st) + ' كلمات وفعل تبقى صح: ' + st.model, kind: 'model' }] : []),
           tip: res ? '' : 'عدّل اللي فوق وبعدها كمّل — مفيش إجابة واحدة صح في الخطوة دي.',
-          actions: [{ label: 'كمّل', kind: 'continue' }]
+          actions: [{ label: 'التالي', kind: 'continue' }]
         });
       } else {
         panel = fbPanel({
@@ -12083,7 +12083,7 @@ function screenLFlow(k, id) {
             .concat(res ? [] : [{ text: 'الصح: ' + (st.model || st.say || ''), kind: 'right' }])
             .concat(st.model ? [{ text: st.model, kind: 'model' }] : []),
           tip: res ? '' : 'قارن إجابتك بالصح، وبعدها كمّل.',
-          actions: [{ label: 'كمّل', kind: 'continue' }]
+          actions: [{ label: 'التالي', kind: 'continue' }]
         });
       }
     }
@@ -12120,7 +12120,7 @@ function screenLFlow(k, id) {
           <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
           ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
         </div>` : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة</button>`}
-        ${(done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`}
+        ${(done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`}
       </div>
     </div>`;
   }
@@ -12133,7 +12133,7 @@ function screenLFlow(k, id) {
         <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع الأصل</button>
         <button class="rec ${res && res.state === 'listening' ? 'on' : ''}" data-lfsay>${res && res.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'سجّل تاني' : 'سجّل وقولها بصوتك')}</button>
         ${speechPanel(res, { best: LF.spkBest || 0 })}
-        ${(done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`}
+        ${(done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`}
       </div>
     </div>`;
   }
@@ -12157,7 +12157,7 @@ function screenLFlow(k, id) {
             .concat(LF.wjline ? [{ text: LF.wjline, kind: 'rule' }] : [])
             .concat(q.model ? [{ text: 'الصح: ' + q.model, kind: 'right' }, { text: q.model, kind: 'model' }] : []),
           tip: (res === true || res === q.a) ? '' : 'اسمع المحادثة مرة كمان وركّز على السطر اللي فيه الإجابة.',
-          actions: [{ label: 'كمّل', kind: 'continue' }] }) : ''}</div>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">كمّل</button>`}
+          actions: [{ label: 'التالي', kind: 'continue' }] }) : ''}</div>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>`}
     </div>`;
   }
   if (st.t === 'rp') {

@@ -758,5 +758,305 @@
  "189": {
   "ex": "We watch a video at night.",
   "exAr": "بنتفرج على فيديو بالليل."
+ },
+ "190": {
+  "ex": "The food here is very good.",
+  "exAr": "الأكل هنا حلو جدا."
+ },
+ "191": {
+  "ex": "I drink tea every morning.",
+  "exAr": "بشرب شاي كل صباح."
+ },
+ "192": {
+  "ex": "We eat dinner at eight.",
+  "exAr": "بناكل العشا الساعة تمانية."
+ },
+ "193": {
+  "ex": "I am hungry now.",
+  "exAr": "أنا جعان دلوقتي."
+ },
+ "194": {
+  "ex": "The boy is very thirsty.",
+  "exAr": "الولد عطشان جدا."
+ },
+ "195": {
+  "ex": "I have breakfast at seven.",
+  "exAr": "بفطر الساعة سبعة."
+ },
+ "196": {
+  "ex": "We have lunch at two.",
+  "exAr": "بنتغدى الساعة اتنين."
+ },
+ "197": {
+  "ex": "Dinner is ready on the table.",
+  "exAr": "العشا جاهز على الطاولة."
+ },
+ "198": {
+  "ex": "This meal is very small.",
+  "exAr": "الوجبة دي صغيرة جدا."
+ },
+ "199": {
+  "ex": "I want a small snack.",
+  "exAr": "عايز سندوتش خفيف."
+ },
+ "200": {
+  "ex": "We buy bread every day.",
+  "exAr": "بنشتري عيش كل يوم."
+ },
+ "201": {
+  "ex": "I put butter on my bread.",
+  "exAr": "بحط زبدة على عيشي."
+ },
+ "202": {
+  "ex": "This cheese is very tasty.",
+  "exAr": "الجبنة دي طعمها حلو جدا."
+ },
+ "203": {
+  "ex": "I eat one egg every morning.",
+  "exAr": "باخد بيضة كل صباح."
+ },
+ "204": {
+  "ex": "The child drinks milk at night.",
+  "exAr": "الطفل بيشرب لبن بالليل."
+ },
+ "205": {
+  "ex": "Please give me some water.",
+  "exAr": "اديني شوية مياه لو سمحت."
+ },
+ "206": {
+  "ex": "My mother likes tea with milk.",
+  "exAr": "أمي بتحب الشاي باللبن."
+ },
+ "207": {
+  "ex": "I drink coffee in the morning.",
+  "exAr": "بشرب قهوة الصبح."
+ },
+ "208": {
+  "ex": "This juice is very cold.",
+  "exAr": "العصير ده بارد جدا."
+ },
+ "209": {
+  "ex": "I take sugar in my tea.",
+  "exAr": "بحط سكر في شايي."
+ },
+ "210": {
+  "ex": "Please pass the salt.",
+  "exAr": "اديني الملح لو سمحت."
+ },
+ "211": {
+  "ex": "This pepper is very hot.",
+  "exAr": "الفلفل ده حار جدا."
+ },
+ "212": {
+  "ex": "We eat rice with chicken.",
+  "exAr": "بناكل رز مع الفراخ."
+ },
+ "213": {
+  "ex": "My sister cooks pasta on Friday.",
+  "exAr": "أختي بتطبخ مكرونة يوم الجمعة."
+ },
+ "214": {
+  "ex": "I don't eat much meat.",
+  "exAr": "مش باكل لحمة كتير."
+ },
+ "215": {
+  "ex": "The chicken is in the oven.",
+  "exAr": "الفراخ في الفرن."
+ },
+ "216": {
+  "ex": "We eat fish every Friday.",
+  "exAr": "بناكل سمك كل جمعة."
+ },
+ "217": {
+  "ex": "This lamb is very good.",
+  "exAr": "اللحمة الضاني دي حلوة جدا."
+ },
+ "218": {
+  "ex": "The soup is hot and tasty.",
+  "exAr": "الشوربة سخنة وطعمها حلو."
+ },
+ "219": {
+  "ex": "I make a salad every day.",
+  "exAr": "بعمل سلطة كل يوم."
+ },
+ "220": {
+  "ex": "I want a cheese sandwich.",
+  "exAr": "عايز سندوتش جبنة."
+ },
+ "221": {
+  "ex": "We order pizza on Saturday.",
+  "exAr": "بنطلب بيتزا يوم السبت."
+ },
+ "222": {
+  "ex": "This burger is very big.",
+  "exAr": "البرجر ده كبير جدا."
+ },
+ "223": {
+  "ex": "I like potato with chicken.",
+  "exAr": "بحب البطاطس مع الفراخ."
+ },
+ "224": {
+  "ex": "The tomato is red and fresh.",
+  "exAr": "الطماطم حمرا وطازة."
+ },
+ "225": {
+  "ex": "Please cut the onion.",
+  "exAr": "قطع البصل لو سمحت."
+ },
+ "226": {
+  "ex": "Carrot is good for your eyes.",
+  "exAr": "الجزر كويس لعنيك."
+ },
+ "227": {
+  "ex": "I put cucumber in the salad.",
+  "exAr": "بحط خيار في السلطة."
+ },
+ "228": {
+  "ex": "This vegetable is very fresh.",
+  "exAr": "الخضار ده طازة جدا."
+ },
+ "229": {
+  "ex": "I eat fruit every morning.",
+  "exAr": "باخد فاكهة كل صباح."
+ },
+ "230": {
+  "ex": "This apple is very sweet.",
+  "exAr": "التفاحة دي سكرية جدا."
+ },
+ "231": {
+  "ex": "The banana is yellow.",
+  "exAr": "الموزة صفرا."
+ },
+ "232": {
+  "ex": "I drink orange juice at breakfast.",
+  "exAr": "بشرب عصير برتقان في الفطار."
+ },
+ "233": {
+  "ex": "The grape is small and sweet.",
+  "exAr": "العنب صغير وسكري."
+ },
+ "234": {
+  "ex": "Strawberry is my favourite fruit.",
+  "exAr": "الفراولة فاكهتي المفضلة."
+ },
+ "235": {
+  "ex": "Watermelon is good in summer.",
+  "exAr": "البطيخ حلو في الصيف."
+ },
+ "236": {
+  "ex": "This mango is very sweet.",
+  "exAr": "المانجة دي سكرية جدا."
+ },
+ "237": {
+  "ex": "My mother makes a cake on Friday.",
+  "exAr": "أمي بتعمل كيك يوم الجمعة."
+ },
+ "238": {
+  "ex": "I like chocolate after dinner.",
+  "exAr": "بحب الشوكولاتة بعد العشا."
+ },
+ "239": {
+  "ex": "The children like ice cream.",
+  "exAr": "الأطفال بيحبوا الآيس كريم."
+ },
+ "240": {
+  "ex": "I put honey in my tea.",
+  "exAr": "بحط عسل في شايي."
+ },
+ "241": {
+  "ex": "I eat yoghurt with fruit.",
+  "exAr": "باخد زبادي مع فاكهة."
+ },
+ "242": {
+  "ex": "My father cooks dinner on Friday.",
+  "exAr": "بابا بيطبخ العشا يوم الجمعة."
+ },
+ "243": {
+  "ex": "This cake is very delicious.",
+  "exAr": "الكيكة دي لذيذة جدا."
+ },
+ "244": {
+  "ex": "The lemon is very sour.",
+  "exAr": "الليمونة حامية جدا."
+ },
+ "245": {
+  "ex": "The soup is very hot now.",
+  "exAr": "الشوربة سخنة جدا دلوقتي."
+ },
+ "246": {
+  "ex": "The water is cold and clean.",
+  "exAr": "المياه باردة ونضيفة."
+ },
+ "247": {
+  "ex": "Please read the menu.",
+  "exAr": "اقرا المنيو لو سمحت."
+ },
+ "248": {
+  "ex": "This restaurant is very good.",
+  "exAr": "المطعم ده حلو جدا."
+ },
+ "249": {
+  "ex": "We meet at the cafe.",
+  "exAr": "بنتقابل في الكافيه."
+ },
+ "250": {
+  "ex": "The waiter brings the menu.",
+  "exAr": "الجرسون بيجيب المنيو."
+ },
+ "251": {
+  "ex": "The waitress is very friendly.",
+  "exAr": "الجرسونة ودودة جدا."
+ },
+ "252": {
+  "ex": "I order a cup of tea.",
+  "exAr": "بطلب كوباية شاي."
+ },
+ "253": {
+  "ex": "Please bring the bill.",
+  "exAr": "جيب الحساب لو سمحت."
+ },
+ "254": {
+  "ex": "I drink a cup of coffee.",
+  "exAr": "بشرب فنجان قهوة."
+ },
+ "255": {
+  "ex": "Please give me a glass.",
+  "exAr": "اديني كوباية لو سمحت."
+ },
+ "256": {
+  "ex": "I buy a bottle of water.",
+  "exAr": "بشتري إزازة مياه."
+ },
+ "257": {
+  "ex": "My favourite food is rice.",
+  "exAr": "أكلي المفضل هو الرز."
+ },
+ "258": {
+  "ex": "My sister is vegetarian.",
+  "exAr": "أختي نباتية."
+ },
+ "259": {
+  "ex": "My diet is simple and healthy.",
+  "exAr": "نظام أكلي بسيط وصحي."
+ },
+ "260": {
+  "ex": "My father drinks beer on Friday.",
+  "exAr": "بابا بيشرب بيرة يوم الجمعة."
+ },
+ "261": {
+  "ex": "The wine is on the table.",
+  "exAr": "النبيت على الطاولة."
+ },
+ "262": {
+  "ex": "I put cream in my coffee.",
+  "exAr": "بحط كريمة في قهوتي."
+ },
+ "263": {
+  "ex": "This dish is very famous here.",
+  "exAr": "الأكلة دي مشهورة جدا هنا."
+ },
+ "264": {
+  "ex": "Cooking is my favourite hobby.",
+  "exAr": "الطبخ هوايتي المفضلة."
  }
 }
