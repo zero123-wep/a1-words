@@ -4,7 +4,7 @@ const WORDS = JSON.parse(fs.readFileSync('words.json', 'utf8'));
 const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
 const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('missing ' + n); return m[0]; };
 const src = ['LF_VSET','LF_FUNC','LF_3S','LF_3S_MAP','LF_VERBS','LF_AGREE','LF_AUX','LF_SING','LF_PLUR','LF_PLUR_BE','LF_NUM','LF_NUM_GUARD','LF_PAST','LF_VERY_VERB','LF_CLAUSE_OK'].map(grabC).join('\n')
-  + ['lfVerbSet','lfVerbForms','lfIsVerb','lfVerbDoubt','lfToks','lfThird','lfAgreeHits','lfNorm','lfSoftNote','lfOpenStrict'].map(grabF).join('\n')
+  + ['lfVerbSet','lfVerbForms','lfIsVerb','lfVerbDoubt','lfToks','lfThird','lfAgreeHits','lfNorm','lfNormTxt','lfSoftNote','lfOpenStrict'].map(grabF).join('\n')
   + '\nreturn { lfAgreeHits, lfOpenStrict, lfSoftNote, lfNorm };';
 const M = new Function('WORDS', src)(WORDS);
 const all = fs.readFileSync(process.argv[2] || '/downloads/sentences-1264-88baa7d5.txt', 'utf8').split('\n').map((s) => s.trim()).filter(Boolean);

@@ -11867,7 +11867,24 @@ function lfSeed(s) { const t = String(s || ''); let h = 2166136261; for (let i =
 function lfQKey(q) { return lfNorm(q.ar) + '|' + lfNorm(q.model || q.say || ''); }
 function lfUsedMap() { const m = {}; (Array.isArray(S.qUsed) ? S.qUsed : []).forEach((k) => { m[k] = 1; }); return m; }
 function lfMarkUsed(q) { try { if (!Array.isArray(S.qUsed)) S.qUsed = []; const k = lfQKey(q); if (S.qUsed.indexOf(k) < 0) S.qUsed.push(k); if (S.qUsed.length > 200) S.qUsed = S.qUsed.slice(-200); save(); } catch (e) {} }
-function lfShuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = lfSeed(r[i] + ':' + i) % (i + 1); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+/* خلط الكلمات: البذرة كانت من الكلمة نفسها، فالترتيب كان بيطلع نفسه كل مرة («دايما الترتيب موجود»).
+   دلوقتي البذرة فيها عدّاد محاولة، ومفيش ترتيب بيطلع مساوي للترتيب الصح. */
+let LF_SHUF_N = 0;
+function lfShuffle(a, salt) {
+  const src = Array.isArray(a) ? a.slice() : [];
+  if (src.length < 2) return src;
+  const key = String(salt == null ? '' : salt);
+  for (let k = 0; k < 12; k++) {
+    const r = src.slice();
+    const n = ++LF_SHUF_N;
+    for (let i = r.length - 1; i > 0; i--) {
+      const j = lfSeed(key + '|' + n + '|' + k + '|' + r[i] + ':' + i) % (i + 1);
+      const t = r[i]; r[i] = r[j]; r[j] = t;
+    }
+    if (r.join(' ') !== src.join(' ')) return r;   /* ممنوع يطلع الترتيب الصح */
+  }
+  return src.slice().reverse();
+}
 /* اختيار من البنك: بيبدأ من موضع مختلف كل جلسة، بيستبعد اللي اتستخدم، وبيبدّل النوع */
 function lfBankPick(k, id, n) {
   const pool = (LFBANK[k] || []).slice();
@@ -12419,7 +12436,7 @@ function grammarExample(L) {
   return '';
 }
 function lfOpenJudge(txt, st) {
-  const min = st.minWords || 4;
+  const min = 1;   /* مفيش حد أدنى للكلمات في الحكم — شرط الفعل بيكفي، وإجابات الصوت قصيرة طبيعية */
   const raw = String(txt || '').trim();
   const toks = raw.split(/\s+/).filter(Boolean);
   const low = raw.toLowerCase();
@@ -12446,7 +12463,7 @@ const LF_3S_MAP = { have: 'has', go: 'goes', do: 'does', watch: 'watches', wash:
    علامة الفعل: الترجمة العربي فيها كلمة بصيغة المضارع (تبدأ بـ ي / ت / أ).
    أي فعل مش معروف مايتعاملش كغلط — الشك يعدّي. */
 /* كلمات وظيفية مش أفعال: الترجمة العربي بتخليها تشبه الفعل («with = بـ») فبتدخل القايمة غلط */
-const LF_FUNC = ['the','a','an','at','with','very','again','of','in','on','to','for','and','but','or','so','from','by','about','after','before','then','than','there','here','this','that','these','those','my','your','his','her','its','our','their','some','any','all','not','no','yes','please','hi','hello','thanks','thank','ok','also','too','much','many','more','most','one','two','three','four','five','six','seven','eight','nine','ten','now','today','tomorrow','yesterday','how','what','when','where','who','why','which','if','because','while','up','down','out','off','over','under','into','near','far','between','during','until','per','each','every','both','few','little','just','only','still','yet','ever','never','always','sometimes','often','usually','really','quite','enough','again'];
+const LF_FUNC = ['the','a','an','at','with','very','again','of','in','on','to','for','and','but','or','so','from','by','about','after','before','then','than','there','here','this','that','these','those','my','your','his','her','its','our','their','some','any','all','not','no','yes','please','hi','hello','thanks','thank','ok','also','too','much','many','more','most','one','two','three','four','five','six','seven','eight','nine','ten','now','today','tomorrow','yesterday','how','what','when','where','who','why','which','if','because','while','up','down','out','off','over','under','into','near','far','between','during','until','per','each','every','both','few','little','just','only','still','yet','ever','never','always','sometimes','often','usually','really','quite','enough','again','oh','ah','hey','bye','ok','sure','maybe','madam','ms','mrs','mr','dear','sir','thanks'];
 let LF_VSET = null;
 function lfVerbSet() {
   if (LF_VSET) return LF_VSET;
@@ -12562,13 +12579,14 @@ function lfAgreeHits(low) {
 }
 
 /* التطبيع: المستخدم بيكتب بالريكورد، والريكورد مش بينزّل ترقيم — فالتطبيع قبل أي حكم */
-function lfNorm(txt) {
-  return String(txt || '').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[.,!?;:'"«»()\[\]\-–—…]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+function lfNormTxt(txt) {
+  /* الفاصلة العليا بتفضل: «doesn't» لازم تفضل كلمة واحدة، وإلا قواعد don't/doesn't عمرها ما هتطابق */
+  return String(txt || '').replace(/[\u2018\u2019\u02BC`\u00B4]/g, "'").replace(/[.,!?;"«»()\[\]\-–—…]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 function lfOpenStrict(txt) {
   const notes = [];
   const raw = String(txt || '').trim();
-  const low = lfNorm(raw);
+  const low = lfNormTxt(raw);
   /* مطابقة الفاعل والفعل أول حاجة — الغلطة الحقيقية قبل أي عدّاد */
   lfAgreeHits(low).forEach((h) => { if (notes.indexOf(h.msg) < 0) notes.push(h.msg); });
   /* by مكان buy */

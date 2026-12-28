@@ -1130,8 +1130,8 @@ function lfChecker() {
   const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
   const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('الدالة ' + n + ' مش موجودة'); return m[0]; };
   const src = ['LF_VSET', 'LF_FUNC', 'LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB'].map(grabC).join('\n')
-    + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNorm', 'lfSoftNote', 'lfOpenStrict'].map(grabF).join('\n')
-    + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNorm };';
+    + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict'].map(grabF).join('\n')
+    + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNormTxt };';
   return { M: new Function('WORDS', src)(WORDS), WORDS, html };
 }
 const LFG = lfChecker();
@@ -1176,7 +1176,8 @@ check('P0 الترقيم: الجملة بتتحاكم على التوكنز — 
   });
   assert(out.length === 0, out.join(' | '));
   /* جملة غلط من غير ترقيم لازم تتصاد بالغلط الحقيقي */
-  const bad = ['i has two brothers', 'my father work in a bank', 'she go to school'];
+  const bad = ['i has two brothers', 'my father work in a bank', 'she go to school',
+    "he don't like tea", "i doesn't work here", 'i have two brother'];
   bad.forEach((x) => assert(M.lfOpenStrict(x).filter((n) => !M.lfSoftNote(n)).length > 0, 'جملة غلط عدّت: ' + x));
   /* ملاحظة الترقيم/الـrun-on تبقى شكلية مش صلبة — عربي وإنجليزي */
   ['Run-on sentence: add a full stop', 'ناقصة نقطة أو فاصلة بين الجزئين', 'missing capital letter at the start',
