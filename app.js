@@ -1364,8 +1364,8 @@ function screenWords() {
         return `<div class="tile wcard2" data-topic="${o.t}">
           <b class="wname">${o.ta || o.t}</b>
           <div class="wprog">
-            <span class="wbar"><i style="width:${p}%;background:${full ? 'var(--mint)' : 'var(--violet)'}"></i></span>
             <span class="kbd wnum">${full ? 'خلص ✓' : (fmt(o.done) + ' من ' + fmt(o.n))}</span>
+            <span class="wbar"><i style="width:${p}%;background:${full ? 'var(--mint)' : 'var(--violet)'}"></i></span>
           </div>
         </div>`;
       }).join('')}
@@ -11417,8 +11417,13 @@ function screenTSay() {
         ? `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">جرّب تاني</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsaynext="1">${S0.i + 1 >= total ? 'خلصت' : 'اللي بعده'}</button></div>`
         : `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayhint="1">تلميح بالعربي</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">جرّب تاني</button></div>`)
       : (micOK ? '' : `<button class="btn ghost full" style="margin-top:14px" data-tsayhint="1">تلميح بالعربي</button>`)}
-    ${!micOK ? `<div class="card" style="padding:14px;margin-top:12px;border-radius:18px"><b style="font-size:12.5px">المتصفح مش بيدعم التسجيل</b><p class="sub" style="margin-top:5px">اكتب الجملة إنجليزي هنا، ونفس التقييم بيتطبق.</p><div class="talkbar" style="margin-top:8px"><input id="tsayIn" class="dictin en" dir="ltr" placeholder="Write the sentence…"><button class="btn primary" data-tsaysend="1">${ico('chev', 16)}</button></div></div>` : ''}
-  </div>`;
+    <div class="card" style="padding:13px 14px;margin-top:12px;border-radius:18px">
+      <b style="font-size:12.5px">${micOK ? 'أو اكتب بدل ما تتكلم' : 'المتصفح مش بيدعم التسجيل — اكتب إجابتك'}</b>
+      <div class="talkbar" style="margin-top:8px">
+        <input id="tsayIn" class="dictin en" dir="ltr" placeholder="Write in English…" ${S0.busy ? 'disabled' : ''}>
+        <button class="btn primary" data-tsaysend="1" style="width:46px;min-height:46px;padding:0" aria-label="ابعت" ${S0.busy ? 'disabled' : ''}>${ico('chev', 16)}</button>
+      </div>
+    </div>`;
 }
 
 /* ---------- وضع المكالمة: المدرب يتكلم ويتسمع ---------- */
@@ -11565,13 +11570,24 @@ function screenTalk() {
           </span>
         </button>`;
       }).join('')}
-      <button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-talknew>
-        <span class="wico" style="width:34px;height:34px;flex:none">${ico('plus', 15)}</span>
-        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
-          <span style="font-size:14px;font-weight:800;line-height:1.5">موضوع جديد</span>
-          <span style="font-size:11.5px;color:var(--muted);font-weight:600">افتح موقف من عندك</span>
-        </span>
-      </button>
+      ${(() => {
+        /* الحالة معروفة قبل الدوس، مش toast بعديه */
+        const dy = talkDay();
+        const net = (typeof aiOnline === 'function') && aiOnline();
+        const atCap = (+dy.count || 0) >= 6 || (dy.ids || []).length >= 6;
+        const free = talkUnlocked();
+        let hasFree = false;
+        for (let i = 0; i < free; i++) { const id = 's' + i; if ((dy.ids || []).indexOf(id) > -1 || (S.talkGen || {})[id] || talkUsedRecent(id, 3)) continue; hasFree = true; break; }
+        const off = !net || atCap || !hasFree;
+        const why = !net ? 'محتاج نت' : atCap ? 'وصلت حد ٦ مواضيع النهاردة — بكرة فيه جديد' : !hasFree ? 'مفيش مواضيع جديدة دلوقتي' : 'افتح موقف من عندك';
+        return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink);${off ? 'opacity:.6' : ''}" data-talknew ${off ? 'disabled' : ''}>
+          <span class="wico" style="width:34px;height:34px;flex:none">${ico('plus', 15)}</span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="font-size:14px;font-weight:800;line-height:1.5">موضوع جديد</span>
+            <span style="font-size:11.5px;color:${off ? 'var(--bad,#C0392B)' : 'var(--muted)'};font-weight:600">${why}</span>
+          </span>
+        </button>`;
+      })()}
       <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواضيع من دروسك</b><span class="kbd" style="font-size:11.5px;font-weight:600">${fmt(ts.length)}</span></div>
       ${ts.map((x) => `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-talkstart="${x.id}">
         <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
@@ -12595,7 +12611,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.296';
+const APP_VER = '5.297';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
