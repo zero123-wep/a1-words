@@ -8,6 +8,8 @@ const el = (html) => { const d = document.createElement('div'); d.innerHTML = ht
    فـ109 تطلع «١0٩» مش «١٠٩». */
 /* التنسيق الوحيد للأرقام في الواجهة: عربي-هندي بالكامل، والصفر «٠» زي باقي الأرقام */
 const fmt = (n) => { const v = Number(n) || 0; return v.toLocaleString('ar-EG'); };
+/* أرقام لاتينية للأرقام الكبيرة على الشاشة — ٥ و٠ الهنديين بيتلخبطوا في خط Cairo */
+const fmtLat = (n) => { const v = Number(n) || 0; return v.toLocaleString('en-US'); };
 /* أي نسبة في الواجهة: رقم، أو «—» لو القيمة مش معروفة — عمرها ما تطلع فاضية قبل علامة النسبة */
 const pctv = (n) => (n == null || n === '' || !isFinite(Number(n))) ? '—' : fmt(Math.round(Number(n)));
 /* أي رقم لاتيني جاي من الداتا (زي «جزء 2/3») بيتحوّل عربي قبل ما يترسم */
@@ -961,12 +963,41 @@ const MD_SK = [['word', '#5B34E8', 'var(--primary-soft)'], ['grammar', '#2B7FE0'
 function mdSkillColor(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[1] : 'var(--primary)'; }
 function mdSkillBg(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[2] : 'var(--primary-soft)'; }
 
+/* أقرب كلمة للإتقان — عشان السطر يقول رقم حقيقي بدل وعد ثابت */
+function closestToMastery() {
+  let best = null;
+  for (const w of WORDS) {
+    const st = S.words[w.id]; if (!st) continue;
+    const m = mrec(st);
+    if (m.recall >= MASTERY.recall && m.produce >= MASTERY.produce && m.box >= MASTERY.box) continue;
+    const score = Math.min(m.recall, MASTERY.recall) / MASTERY.recall + Math.min(m.produce, MASTERY.produce) / MASTERY.produce;
+    if (!best || score > best.score) best = { w: w, m: m, score: score };
+  }
+  return best;
+}
+/* سطر جلسة النهاردة: كل كلمة فيه بتتحسب من الحالة الحقيقية */
+function homeSessionLine(todayN, dueN, leftN) {
+  if (!todayN) return dueN
+    ? 'عندك ' + fmt(dueN) + ' كلمة مستحقة من قبل، وهدف النهاردة ' + fmt(S.goal) + ' كلمة'
+    : 'لسه مابدأتش النهاردة — هدفك ' + fmt(S.goal) + ' كلمة';
+  if (todayN >= S.goal) return 'خلصت هدف النهاردة (' + fmt(S.goal) + ') وعملت ' + fmt(todayN) + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : ' · مفيش حاجة مستحقة');
+  return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة (' + fmt(S.goal) + ')' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
+}
 function screenHome() {
   const todayN = studiedToday();
   /* الرقم الكبير = اللي وصل للإتقان، مش عدد اللي شافه */
+  const dueN = dueWords().length;
+  const leftN = Math.max(0, S.goal - todayN);
+  const nearM = closestToMastery();
+  const homeLine = homeSessionLine(todayN, dueN, leftN);
   const masteredN = (typeof masteredCount === 'function') ? masteredCount() : 0;
   const goalPct = clamp(Math.round((todayN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
+  const goalMet = todayN > 0 && todayN >= S.goal;
+  const masteryDetail = masteredN ? 'و' + fmt(learned) + ' بدأتها' : (nearM ? 'أقرب واحدة: ' + nearM.w.en + ' · ' + fmt(nearM.m.recall) + '/٣ استدعاء و' + fmt(nearM.m.produce) + '/٢ إنتاج' : 'لسه مفيش كلمة بدأتها');
+  const heroBig = goalMet ? 'خلصت هدف النهاردة ✓' : (masteredN ? fmt(masteredN) + ' متقنة' : 'لسه مفيش كلمة وصلت للإتقان');
+  const heroSub = goalMet ? ('عملت ' + fmt(todayN) + ' كلمة · هدفك ' + fmt(S.goal)) : masteryDetail;
+  const heroLine3 = goalMet ? (dueN ? 'فاضل ' + fmt(dueN) + ' مستحقة النهاردة' : masteryDetail) : homeLine;
   const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || '') : '') || '').trim();
   /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
   const shown = name || 'صاحب الحساب';
@@ -1011,9 +1042,9 @@ function screenHome() {
       </div>
       <div class="row" style="gap:12px;margin-top:6px;align-items:center">
         <div class="grow">
-          <div style="font-size:20px;font-weight:700;line-height:1.36">${masteredN ? fmt(masteredN) + ' متقنة' : 'الإتقان محتاج مراجعة على أيام — لسه مفيش كلمة وصلت له'}</div>
-          <div style="font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px">${masteredN ? 'و' + fmt(learned) + ' بدأتها' : 'أول واحدة محتاجة ٣ استدعاء + ٢ إنتاج'}</div>
-          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? (todayN >= S.goal ? 'هدفك ' + fmt(S.goal) + ' كلمة في اليوم · انت عملت ' + fmt(todayN) + ' (زيادة ' + fmt(todayN - S.goal) + ')' : 'فاضل ' + fmt(Math.max(0, S.goal - todayN)) + ' كلمة على الهدف') : 'خطوة واحدة صغيرة وتبدأ'}</div>
+          <div style="font-size:20px;font-weight:700;line-height:1.36">${heroBig}</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px">${heroSub}</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${heroLine3}</div>
         </div>
         <div style="position:relative;width:72px;height:72px">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
@@ -1028,7 +1059,7 @@ function screenHome() {
       <button class="card" data-go="skills" style="padding:14px 16px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%">
         <div style="min-width:0;flex:1">
           <div class="row" style="gap:8px;align-items:center"><span class="lbl">خطة A1</span><span class="chip" style="height:24px;font-size:11px;padding:0 9px">${fmt(UNITS.length)} وحدة</span></div>
-          <div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.3">${(unitsDone || nextUnitN > 1) ? 'خلصت ' + fmt(unitsDone) + ' من ' + fmt(UNITS.length) + ' وحدة' : (nextUnitN ? 'كمّل وحدة ' + fmt(nextUnitN) : 'خلصت كل الوحدات')}<br><span class="sub" style="font-size:12.5px;margin:0">${unitsDone ? 'فاضل ' + fmt(UNITS.length - unitsDone) + ' وحدة على الخطة كاملة' : (nextUnitN ? 'كمّل وحدة ' + fmt(nextUnitN) + ' وخطة A1' : 'خطة A1 خلصت')}</span></div>
+          <div style="font-size:22px;font-weight:600;letter-spacing:.3px;margin-top:6px;line-height:1.45">${(unitsDone || nextUnitN > 1) ? 'خلصت ' + fmt(unitsDone) + ' من ' + fmt(UNITS.length) + ' وحدة' : (nextUnitN ? 'ابدأ وحدة ' + fmt(nextUnitN) : 'خلصت كل الوحدات')}<br><span class="sub" style="font-size:12.5px;margin:0;font-weight:400;letter-spacing:0">${unitsDone ? 'فاضل ' + fmt(UNITS.length - unitsDone) + ' وحدة على الخطة كاملة' : (nextUnitN ? 'وحدة ' + fmt(nextUnitN) + ' وخطة A1' : 'خطة A1 خلصت')}</span></div>
         </div>
         <div style="position:relative;width:64px;height:64px;flex:none">
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
@@ -1237,7 +1268,7 @@ function screenSession() {
         <div class="glow"></div>
         <div style="position:relative">
           <div style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:22px;background:var(--tint-mint);border:1px solid var(--tint-mint-line);color:var(--mint)">${ico('target',30)}</div>
-          <p style="font-family:Manrope;font-size:40px;font-weight:800;letter-spacing:-1.5px;margin:12px 0 2px">${fmt(Math.max(10, S.goal))}</p>
+          <p style="font-family:Manrope;font-size:40px;font-weight:800;letter-spacing:1.5px;margin:12px 0 2px">${fmtLat(Math.max(10, S.goal))}</p>
           <p class="sub" style="margin:0">كلمة جديدة في هدف النهاردة</p>
         </div>
         <div class="mini" style="margin-top:18px">
@@ -1565,11 +1596,12 @@ function quizScope(topic) {
   const on = started.length >= 4 ? 'started' : 'all';
   return { on: on, n: on === 'started' ? started.length : all.length, q: q };
 }
-function quizScopeText(topic) {
+function quizScopeText(topic, lat) {
+  const f = lat ? fmtLat : fmt;
   const sc = quizScope(topic);
   const base = sc.on === 'started' ? 'اللي بدأته' : (topic === '__all__' ? 'كل الكلمات' : 'كل كلمات الموضوع');
   /* الرقم في مكانه لوحده — السطر ده يقول النطاق، إلا لما الطابور يتقصر عن الكل */
-  if (sc.q < sc.n) return 'على ' + fmt(sc.q) + ' سؤال من ' + base + ' (' + fmt(sc.n) + ')' ;
+  if (sc.q < sc.n) return 'على ' + f(sc.q) + ' سؤال من ' + base + ' (' + f(sc.n) + ')' ;
   return 'على ' + base;
 }
 function startQuiz(topic) {
@@ -1622,8 +1654,8 @@ function screenQuizPicker() {
       <div class="between" style="position:relative">
         <div style="text-align:right">
           <div class="kbd" style="font-weight:800">اختبار شامل</div>
-          <div style="font-family:Manrope;font-size:34px;font-weight:800;letter-spacing:-1.2px;margin-top:2px">${fmt(allN)} <span style="font-size:13px;color:var(--violet);font-family:Cairo">سؤال</span></div>
-          <div class="kbd" style="margin-top:4px">${quizScopeText('__all__')}</div>
+          <div style="font-family:Manrope;font-size:34px;font-weight:800;letter-spacing:1.5px;margin-top:2px">${fmtLat(allN)} <span style="font-size:13px;color:var(--violet);font-family:Cairo;letter-spacing:0">سؤال</span></div>
+          <div class="kbd" style="margin-top:4px">${quizScopeText('__all__', true)}</div>
         </div>
         <div class="qbadge">${allBest ? fmt(allBest) + '٪' : 'جديد'}</div>
       </div>
@@ -1716,6 +1748,7 @@ function screenQuizResult() {
     </div>
     <p class="h1" style="margin-top:12px">${pct >= 80 ? 'اختبار نار' : pct >= 50 ? 'كويس، كمّل' : 'محتاج مراجعة'}</p>
     <p class="sub">${fmt(quiz.correct)} صح من ${fmt(total)} · ${quizLabel(quiz.topic)}</p>
+    <p class="kbd" style="margin-top:6px">${pct === best ? 'ده أحسن نتيجة ليك في ' + quizLabel(quiz.topic) : (pct < best ? 'أقل من أحسن نتيجة (' + fmt(best) + '٪) بـ' + fmt(best - pct) + '٪' : 'أحسن من اللي قبلها بـ' + fmt(pct - best) + '٪')}${quiz.wrong.length ? ' · ' + fmt(quiz.wrong.length) + ' كلمة دخلت دفتر الأخطاء' : ''}</p>
 
     <div class="stats" style="margin-top:14px">
       <div class="stat"><b>${fmtTime(secs)}</b><span>الوقت الكلي</span></div>
@@ -13225,7 +13258,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.322';
+const APP_VER = '5.324';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
