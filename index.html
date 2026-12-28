@@ -11940,6 +11940,49 @@ function lfDomainOk(prompt, word) {
   }
   return false;
 }
+/* وسم كل قالب سؤال بموضوعه — السؤال بيتختار من موضوع الدرس، مش بالهاش */
+const LF_SITU_TOPIC = ['shopping', 'friends', 'food', 'travel', 'routine', 'shopping', 'home', 'hobby', 'clothes', 'friends', 'friends', 'family', 'time', 'work', 'food'];
+const LF_SELF_TOPIC = ['routine', 'work', 'home', 'hobby', 'food', 'friends', 'routine', null, 'city', 'time', 'shopping', 'health'];
+const LF_TOPIC_PLATFORM = {
+  home: ['Home & Furniture'], food: ['Food & Drink'], work: ['Work & Office'], family: ['Family'],
+  travel: ['Travel & Transport'], health: ['Body & Health'], shopping: ['Shopping'],
+  routine: ['Time & Dates'], time: ['Time & Dates', 'Days of the Week', 'Months & Seasons'],
+  study: ['School & University'], friends: ['Greetings & Introductions'], weather: ['Weather'],
+  hobby: ['Hobbies'], city: ['City & Places'], clothes: ['Clothes'],
+  numbers: ['Numbers & Money', 'Numbers'], animals: ['Animals & Nature']
+};
+/* كلمات الدرس كاملة (بحقل الموضوع) — مش نصوص بس */
+function lfSpecWordObjs(info) {
+  const out = [];
+  const seen = {};
+  lfSpecWords(info).forEach((en) => {
+    const k = String(en || '').toLowerCase();
+    if (!k || seen[k]) return;
+    const hit = WORDS.filter((w) => String(w.en || '').toLowerCase() === k)[0];
+    if (!hit) return;
+    seen[k] = 1;
+    out.push(hit);
+  });
+  return out;
+}
+/* أسئلة الدرس اللي موضوعها موجود في الدرس فعلاً */
+function lfOpenPool(info) {
+  const tops = {};
+  lfSpecWordObjs(info).forEach((w) => { if (w && w.t) tops[w.t] = 1; });
+  const ok = (t) => t && LF_TOPIC_PLATFORM[t] && LF_TOPIC_PLATFORM[t].some((pl) => tops[pl]);
+  const pool = [];
+  LF_SITU.forEach((q, i) => { if (ok(LF_SITU_TOPIC[i])) pool.push({ q: q, t: LF_SITU_TOPIC[i], kind: 'situation' }); });
+  LF_SELF.forEach((q, i) => { if (ok(LF_SELF_TOPIC[i])) pool.push({ q: q, t: LF_SELF_TOPIC[i], kind: 'self' }); });
+  return pool;
+}
+/* كلمة من موضوع السؤال، ومن كلمات الدرس */
+function lfWordForTopic(info, topic) {
+  const ps = LF_TOPIC_PLATFORM[topic] || [];
+  const ws = lfSpecWordObjs(info).filter((w) => ps.indexOf(w.t) > -1);
+  if (!ws.length) return '';
+  const key = String((info && (info.t || info.topic || info.title)) || '') + topic;
+  return String(ws[lfSeed(key) % ws.length].en || '');
+}
 function lfComposeOpen(id, info, salt, avoid) {
   /* كلمات الدرس نفسها بس — ومن نفس موضوع الدرس لو احتجنا نكمّل.
      قبل 5.326 كان بيكمّل من بنك الكلمات كله بالهاش، فكان بيطلب «اكتب عن أكلك المفضل
@@ -11962,18 +12005,29 @@ function lfComposeOpen(id, info, salt, avoid) {
   /* كلمة واحدة لكل سؤال: كلمتين في جملة واحدة = جزئين = مستحيل على اللي بيكتب بالريكورد */
   /* كلمة واحدة، وبس لو من مجال السؤال. كلمة عشوائية من الدرس = سؤال مستحيل
      («بتقول لصاحبك إنك ساكن فين… فيها take و get»). مفيش كلمة من المجال = مفيش شرط كلمة. */
-  let sit = (lfSeed('t' + id + salt) % 2) === 1;
-  if (avoid === 'situation') sit = false;
-  if (avoid === 'self') sit = true;
-  /* كلمة واحدة، وبس لو من مجال السؤال. كلمة عشوائية = سؤال مستحيل
-     («بتقول لصاحبك إنك ساكن فين… فيها take و get»). مفيش كلمة من المجال = مفيش شرط كلمة. */
-  const promptTxt = sit ? LF_SITU[lfSeed(id + 's' + salt) % LF_SITU.length] : LF_SELF[lfSeed(id + 'e' + salt) % LF_SELF.length];
-  const wordsTxt = (w1 && lfDomainOk(promptTxt, w1)) ? ('كلمة «' + w1 + '»') : '';
+  /* السؤال بيتختار من موضوع الدرس (مش بالهاش)، والكلمة من نفس الموضوع */
+  const pool = lfOpenPool(info);
+  let pick = null;
+  if (pool.length) {
+    const pref = pool.filter((x) => !avoid || x.kind !== avoid);
+    const arr = pref.length ? pref : pool;
+    pick = arr[lfSeed('pool:' + id + salt) % arr.length];
+  }
+  let sit = pick ? (pick.kind === 'situation') : ((lfSeed('t' + id + salt) % 2) === 1);
+  if (!pick) {
+    if (avoid === 'situation') sit = false;
+    if (avoid === 'self') sit = true;
+  }
+  const promptTxt = pick ? pick.q : (sit ? LF_SITU[lfSeed(id + 's' + salt) % LF_SITU.length] : LF_SELF[lfSeed(id + 'e' + salt) % LF_SELF.length]);
+  const topicWord = pick ? lfWordForTopic(info, pick.t) : '';
+  const useWord = topicWord || w1;
+  /* كلمة واحدة بس لو من موضوع السؤال. مفيش كلمة من الموضوع = مفيش شرط كلمة (مش سؤال مستحيل). */
+  const wordsTxt = (useWord && (pick ? !!topicWord : lfDomainOk(promptTxt, w1))) ? ('كلمة «' + useWord + '»') : '';
   if (sit) {
-    const sc = LF_SITU[lfSeed(id + 's' + salt) % LF_SITU.length];
+    const sc = promptTxt;
     return { type: 'situation', ar: sc + '. اكتب الرد بجملة كاملة' + (wordsTxt ? ' فيها ' + wordsTxt + '.' : '.'), model: '', minWords: 1, why: '' };
   }
-  const se = LF_SELF[lfSeed(id + 'e' + salt) % LF_SELF.length];
+  const se = promptTxt;
   /* المطابقة في الضمير: «جملتين» → فيهم، غير كده → فيها */
   const plural = /جملتين|جمل\b|حاجات/.test(se);
   return { type: 'self', ar: se + (wordsTxt ? ('، وخلّي ' + (plural ? 'فيهم ' : 'فيها ') + wordsTxt + '.') : '.'), model: '', minWords: wordsTxt ? 4 : 5, why: '' };
