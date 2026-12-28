@@ -2142,6 +2142,11 @@ const P = {
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="M15 6l-6 6 6 6"/>',
 };
+/* نسخة عربية-هندية حرف بحرف — الصفر يفضل لاتيني (مشكلة رسم ٠ في القاهرة) */
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+function verTxt(v) {
+  return String(v == null ? '' : v).replace(/[0-9]/g, (d) => (d === '0' ? '0' : AR_DIGITS[Number(d)])).replace(/\./g, '٫');
+}
 const _icoCache = new Map();
 function ico(n, s = 18, extra = '') {
   const ck = n + '|' + s + '|' + extra;
@@ -2322,7 +2327,7 @@ function screenHome() {
         </div>
         <div style="position:relative;width:72px;height:72px">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
-          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span class="en">${mdn(goalPct)}%</span></div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span class="en">${mdn(goalPct)}٪</span></div>
         </div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
@@ -2337,7 +2342,7 @@ function screenHome() {
         </div>
         <div style="position:relative;width:64px;height:64px;flex:none">
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
-          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:12.5px;font-weight:700"><span class="en">${mdn(planPct)}%</span></div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:12.5px;font-weight:700"><span class="en">${mdn(planPct)}٪</span></div>
         </div>
       </button>
     </div>
@@ -2371,7 +2376,7 @@ function screenHome() {
       ${ico('chev', 16)}
     </button>` : ''}
 
-    <p class="sub" style="text-align:center;margin:14px 0 6px;font-size:11.5px">التقدم محفوظ على جهازك وبيتزامن مع حسابك · يشتغل أوفلاين<br><span class="en">Learn English</span> · النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
+    <p class="sub" style="text-align:center;margin:14px 0 6px;font-size:11.5px">التقدم محفوظ على جهازك وبيتزامن مع حسابك · يشتغل أوفلاين<br><span class="en">Learn English</span> · النسخة <bdi>${verTxt(APP_VER)}</bdi></p>
   </div></div>`;
 }
 
@@ -2414,7 +2419,7 @@ function progressCard() {
       <span class="kbd"><i class="lg" style="background:var(--track2)"></i> جديدة ${fmt(fresh)}</span>
     </div>
 
-    <div class="between" style="margin-top:16px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>الإنجازات</span><span>${fmt(earned.length)}/${fmt(BADGES.length)}</span></div>
+    <div class="between" style="margin-top:16px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>الإنجازات</span><span>${fmt(earned.length)} من ${fmt(BADGES.length)}</span></div>
     <div class="brow">${chips}</div>
   </div>`;
 }
@@ -2545,7 +2550,7 @@ function screenSession() {
   const label = sess.mode === 'book' ? 'دفتر الأخطاء' : sess.title || (sess.mode === 'word' ? (st.box < 0 ? 'كلمة جديدة' : 'مراجعة · صندوق ' + fmt(st.box + 1)) : 'مراجعة');
   return `<div class="screen" style="min-height:calc(100vh - 170px);display:flex;flex-direction:column">
     <div class="between" style="margin-bottom:10px">
-      <span class="chip">${fmt(sess.i + 1)} / ${fmt(sess.q.length)}</span>
+      <span class="chip">${fmt(sess.i + 1)} من ${fmt(sess.q.length)}</span>
       <span class="chip ${sess.mode === 'word' && st.box < 0 ? 'pill-grad' : ''}">${label}</span>
       <span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${fmt(sess.combo)}</span>
     </div>
@@ -2589,7 +2594,7 @@ function screenSummary() {
           stroke-dasharray="${C}" stroke-dashoffset="${C - (C * acc) / 100}"
           style="transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.3,1);filter:drop-shadow(0 6px 18px rgba(45,225,168,.5))"/>
       </svg>
-      <div class="val"><b>${fmt(acc)}%</b><span>دقة الجلسة</span></div>
+      <div class="val"><b>${fmt(acc)}٪</b><span>دقة الجلسة</span></div>
     </div>
     <p class="h1" style="margin-top:14px">${acc >= 80 ? 'جلسة نار' : acc >= 50 ? 'شغل حلو' : 'بداية كويسة'}</p>
     <p class="sub">${cnt(sess.q.length, 'word')} في ${fmt(mins)} دقيقة</p>
@@ -2656,7 +2661,7 @@ function screenWords() {
             </div>
             <div style="min-width:0;flex:1">
               <b style="font-size:12.5px;line-height:1.65;padding-bottom:1px;display:block">${o.ta || o.t}</b>
-              <div class="kbd en" style="margin-top:3px;color:var(--muted)">${fmt(o.done)}/${fmt(o.n)}</div>
+              <div class="kbd en" style="margin-top:3px;color:var(--muted)">${fmt(o.done)} من ${fmt(o.n)}</div>
             </div>
           </div>
         </div>`;
@@ -2750,7 +2755,7 @@ function screenTopic(name) {
             <i style="display:block;height:100%;width:${st.pct}%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint))"></i>
           </div>
         </div>
-        <div style="font-family:Manrope,sans-serif;font-size:26px;font-weight:800;color:var(--mint)">${fmt(st.pct)}%</div>
+        <div style="font-family:Manrope,sans-serif;font-size:26px;font-weight:800;color:var(--mint)">${fmt(st.pct)}٪</div>
       </div>
     </div>
     <input class="search" id="q" placeholder="دوّر على كلمة في الموضوع ده…" style="margin-top:12px" />
@@ -2771,7 +2776,7 @@ function screenTopic(name) {
       <div class="tile" ${unlocked ? `data-quiz="${name}"` : `data-lockquiz="${name}"`} style="padding:18px;${unlocked ? '' : 'opacity:.8'}">
         <div class="row" style="gap:12px"><div class="ico">${ico(unlocked ? 'brain' : 'lock', 18)}</div>
           <div style="flex:1"><b style="font-size:15px">اختبار الموضوع</b>
-            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}% <i class="csep">|</i> ${cnt(st.pool.length, 'q')}` : `${cnt(st.pool.length, 'q')} على كل كلمات الموضوع`) : `مقفول لحد ما تبدأ ${fmt(40)}٪ — انت بدأت ${fmt(st.done)} من ${cnt(st.pool.length, 'word')} (${fmt(st.pct)}٪)`}</div>
+            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}٪ <i class="csep">|</i> ${cnt(st.pool.length, 'q')}` : `${cnt(st.pool.length, 'q')} على كل كلمات الموضوع`) : `مقفول لحد ما تبدأ ${fmt(40)}٪ — انت بدأت ${fmt(st.done)} من ${cnt(st.pool.length, 'word')} (${fmt(st.pct)}٪)`}</div>
             ${unlocked ? '' : `<div style="height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:${Math.min(100, st.pct)}%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>`}
           </div>
           <div style="color:var(--muted)">${ico(unlocked ? 'chev' : 'lock', 18)}</div></div>
@@ -2898,7 +2903,7 @@ function screenQuiz() {
   const prompt = isListen ? '' : q.kind === 'en2ar' ? q.w.en : q.w.ar;
   return `<div class="screen quiz" style="min-height:calc(100vh - 200px);display:flex;flex-direction:column">
     <div class="qhead">
-      <span class="chip" style="background:var(--tint-violet);color:var(--on-violet);border-color:var(--tint-violet-line)">${fmt(quiz.i + 1)} / ${fmt(quiz.qs.length)}</span>
+      <span class="chip" style="background:var(--tint-violet);color:var(--on-violet);border-color:var(--tint-violet-line)">${fmt(quiz.i + 1)} من ${fmt(quiz.qs.length)}</span>
       <span class="rtag on">${info[0]} · ${info[1]}</span>
       <span class="chip qclock">${ico('clock', 13)} <b id="qtime">${fmtTime(quizElapsed())}</b></span>
     </div>
@@ -2959,7 +2964,7 @@ function screenQuizResult() {
         <circle cx="78" cy="78" r="54" stroke="url(#gq)" stroke-width="12" fill="none" stroke-linecap="round"
           stroke-dasharray="${C}" stroke-dashoffset="${C - (C * pct) / 100}" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.3,1)"/>
       </svg>
-      <div class="val"><b>${fmt(pct)}%</b><span>النتيجة</span></div>
+      <div class="val"><b>${fmt(pct)}٪</b><span>النتيجة</span></div>
     </div>
     <p class="h1" style="margin-top:12px">${pct >= 80 ? 'اختبار نار' : pct >= 50 ? 'كويس، كمّل' : 'محتاج مراجعة'}</p>
     <p class="sub">${fmt(quiz.correct)} صح من ${fmt(total)} · ${quizLabel(quiz.topic)}</p>
@@ -2968,13 +2973,13 @@ function screenQuizResult() {
       <div class="stat"><b>${fmtTime(secs)}</b><span>الوقت الكلي</span></div>
       <div class="stat"><b>${perQ.toFixed(1)}ث</b><span>لكل سؤال</span></div>
       <div class="stat"><b style="color:var(--rose)">${fmt(quiz.wrong.length)}</b><span>غلط</span></div>
-      <div class="stat"><b style="color:var(--amber)">${fmt(best)}%</b><span>أحسن نتيجة</span></div>
+      <div class="stat"><b style="color:var(--amber)">${fmt(best)}٪</b><span>أحسن نتيجة</span></div>
     </div>
 
     <div class="card" style="margin-top:12px;padding:16px;text-align:right">
       <b style="font-size:13px">الأداء في كل جولة</b>
       ${rounds.map((r) => `<div style="margin-top:11px">
-        <div class="between" style="font-size:11.5px;font-weight:800;color:var(--ink2)"><span>${ROUND_INFO[r.r][0]} · ${ROUND_INFO[r.r][1]}</span><span>${fmt(r.right)}/${fmt(r.n)}</span></div>
+        <div class="between" style="font-size:11.5px;font-weight:800;color:var(--ink2)"><span>${ROUND_INFO[r.r][0]} · ${ROUND_INFO[r.r][1]}</span><span>${fmt(r.right)} من ${fmt(r.n)}</span></div>
         <div class="qbar" style="margin-top:6px"><i style="width:${r.pct}%"></i></div></div>`).join('')}
     </div>
 
@@ -3056,7 +3061,7 @@ function screenBook() {
               <div class="sub" style="font-size:12.5px">${w.ar}${(PRON_VISIBLE && w.pr) ? ' · ' + w.pr : ''}</div>
             </div>
             <div class="row" style="gap:6px;flex:0 0 auto">
-              <span class="chip" style="height:28px;font-size:11px;padding:0 9px">${ico('check', 12)} <span class="en">${mdn(c)}/${mdn(BOOK_GOAL)}</span></span>
+              <span class="chip" style="height:28px;font-size:11px;padding:0 9px">${ico('check', 12)} <span class="en">${mdn(c)} من ${mdn(BOOK_GOAL)}</span></span>
               <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--primary-soft);color:var(--primary)" data-drill="${drillForWord(w.id)}" data-drillword="${w.id}" aria-label="درّبني">${ico('bolt', 15)}</button>
               <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--sunken);color:var(--ink2)" data-bookex="${w.id}" aria-label="اشرحلي">${ico('book', 15)}</button>
               <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--sunken);color:var(--ink3)" data-book-del="${w.id}" aria-label="شيل من الدفتر">${ico('trash', 15)}</button>
@@ -3505,14 +3510,14 @@ function screenSettings() {
     ${accountCard()}
 
     <div class="card" style="margin-top:12px;padding:16px">
-      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
+      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <bdi>${verTxt(APP_VER)}</bdi></span></div>
       <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'} · أخطاء مسجّلة: ${fmt((S.errs || []).length)}</p>
       ${(S.errs || []).length ? `<div style="margin-top:10px">${S.errs.slice(-3).reverse().map((e) => `<div class="kbd" style="font-size:11px;margin-top:4px">${new Date(e.t).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · ${e.v} · ${e.m}</div>`).join('')}</div>
       <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح سجل الأخطاء</button>` : '<p class="kbd" style="margin-top:6px">مفيش أخطاء مسجّلة ✓</p>'}
     </div>
     ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:14px"><span class="en">Learn English</span> · ${cnt(WORDS.length, 'word')}<br>النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
+    <p class="kbd" style="text-align:center;margin-top:14px"><span class="en">Learn English</span> · ${cnt(WORDS.length, 'word')}<br>النسخة <bdi>${verTxt(APP_VER)}</bdi></p>
   </div></div>`;
 }
 /* ================= نظام الوحدات والجلسة اليومية ================= */
@@ -3569,7 +3574,7 @@ function unitPathCard() {
     <button class="urow" data-unit="${cur ? cur.n : UNITS.length}">
       <span class="unum">${cur ? fmt(cur.n) : fmt(UNITS.length)}</span>
       <span class="utx"><b>${cur ? cur.title : 'خلصت كل الوحدات'}</b>
-        <i>${cur ? `${fmt(unitStudied(cur))}/${cnt(cur.size, 'word')} اتدربت · ${fmt(unitLessons(cur).length)} درس` : 'مبروك 🎉'}</i>
+        <i>${cur ? `${fmt(unitStudied(cur))} من ${cnt(cur.size, 'word')} اتدربت · ${fmt(unitLessons(cur).length)} درس` : 'مبروك 🎉'}</i>
         ${cur ? `<span class="ubar"><i style="width:${Math.round((unitStudied(cur) / cur.size) * 100)}%"></i></span>` : ''}</span>
       <span class="uside">${ico('chev', 16)}</span>
     </button>
@@ -3597,7 +3602,7 @@ function screenMap() {
     </div>
     ${cur ? `<button class="urow" data-unit="${cur.n}" style="margin-top:12px">
       <span class="unum">${fmt(cur.n)}</span>
-      <span class="utx"><b>${cur.title}</b><i>${fmt(unitStudied(cur))}/${cnt(cur.size, 'word')} اتدربت</i></span>
+      <span class="utx"><b>${cur.title}</b><i>${fmt(unitStudied(cur))} من ${cnt(cur.size, 'word')} اتدربت</i></span>
       <span class="uside">${ico('chev', 16)}</span></button>` : ''}
   </div>`;
 }
@@ -3677,7 +3682,7 @@ function screenUnit(n) {
 
     <div class="card" style="padding:12px 14px;margin-top:12px">
       <div class="row" style="justify-content:space-between;margin-bottom:7px">
-        <span class="lbl">تقدمك في خطة A1</span><span class="sub mono" style="font-size:12px"><span class="en">${mdn(passedCount())} / ${mdn(UNITS.length)}</span></span>
+        <span class="lbl">تقدمك في خطة A1</span><span class="sub mono" style="font-size:12px"><span class="en">${mdn(passedCount())} من ${mdn(UNITS.length)}</span></span>
       </div>
       <div class="bar"><i style="width:${Math.round((passedCount() / UNITS.length) * 100)}%"></i></div>
     </div>
@@ -3685,7 +3690,7 @@ function screenUnit(n) {
     ${unitLessonsBlock(u)}
 
     <div class="card" style="padding:15px;margin-top:14px">
-      <div class="between"><b style="font-size:13px">كلمات الوحدة</b><span class="kbd">${fmt(studied)}/${fmt(ws.length)} اتدربت</span></div>
+      <div class="between"><b style="font-size:13px">كلمات الوحدة</b><span class="kbd">${fmt(studied)} من ${fmt(ws.length)} اتدربت</span></div>
       <div class="stack" style="margin-top:9px;height:9px"><i style="width:${pct}%;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>
       <div class="skills">${SKILLS.map(([k, nm, ic]) => {
         const on = c ? (k === 'word' ? studied > 0 : !!(st[k] || st.sessions)) : k === 'word' && studied > 0;
@@ -3869,7 +3874,7 @@ function runTop() {
   const skills = SKILLS.filter(([k]) => r.steps.some((s) => s.sec === k));
   const due = r.kind === 'review' && r.src === 'due' ? dueWords().length : 0;
   return `<div class="between"><button class="spk" data-quit>${ico('x', 17)}</button>
-      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : r.kind === 'review' ? (r.src === 'new' ? 'كلمات جديدة' : r.src === 'book' ? 'دفتر الأخطاء' : 'مراجعة') : 'تمرين'} · ${fmt(r.i + 1)}/${fmt(r.steps.length)}</span></div>
+      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : r.kind === 'review' ? (r.src === 'new' ? 'كلمات جديدة' : r.src === 'book' ? 'دفتر الأخطاء' : 'مراجعة') : 'تمرين'} · ${fmt(r.i + 1)} من ${fmt(r.steps.length)}</span></div>
     <div class="row" style="gap:8px;margin-top:10px;align-items:center">
       ${stageStrip()}
       ${due ? `<span class="duechip">${cnt(due, 'word')} مستحقة</span>` : ''}
@@ -4926,7 +4931,7 @@ function screenSkillLessons(k) {
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
       <span class="lbody">
         <b class="lt">${bdi(l.title)}</b>
-        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd en">${mdn(pg)}%</span>` : ''}</span>
+        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd en">${mdn(pg)}٪</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
       <span class="lgo">${ico('chev', 15)}</span>
@@ -4964,7 +4969,7 @@ function lessonInfo(k, id) {
   if (!c) return null;
   if (k === 'word') {
     const ws = unitWords(u);
-    return { title: 'كلمات ' + u.title, tag: `${cnt(ws.length, 'word')} · وحدة ${fmt(u.n)}`, stats: `${fmt(unitStudied(u))}/${fmt(ws.length)}`, count: Math.min(8, ws.length), kind: 'word', ref: { u, ws } };
+    return { title: 'كلمات ' + u.title, tag: `${cnt(ws.length, 'word')} · وحدة ${fmt(u.n)}`, stats: `${fmt(unitStudied(u))} من ${fmt(ws.length)}`, count: Math.min(8, ws.length), kind: 'word', ref: { u, ws } };
   }
   const sec = c[k];
   if (!sec || !sec.items || !sec.items.length) return null;
@@ -8583,7 +8588,7 @@ function screenDict() {
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:10px">
       <div><div class="h1">إملاء</div><div class="sub">اسمع الجملة واكتبها زي ما سمعتها</div></div>
-      <span class="chip violet"><span class="en">${mdn(DICT.i + 1)} / ${mdn(DICT.items.length)}</span></span>
+      <span class="chip violet"><span class="en">${mdn(DICT.i + 1)} من ${mdn(DICT.items.length)}</span></span>
     </div>
     <div class="card" style="padding:18px 16px;text-align:center">
       <button class="spk big" data-dictplay aria-label="اسمع الجملة" style="margin:0 auto">${ico('vol', 26)}</button>
@@ -8631,7 +8636,7 @@ function screenDialList() {
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:10px">
       <div><div class="h1">محادثات</div><div class="sub">مواقف قصيرة تتسمعها وتجاوب عليها</div></div>
-      <span class="chip violet"><span class="en">${mdn(open.length)} / ${mdn(DIALOGS.length)}</span></span>
+      <span class="chip violet"><span class="en">${mdn(open.length)} من ${mdn(DIALOGS.length)}</span></span>
     </div>
     <div class="card" style="padding:6px 8px;margin-top:4px">
       ${DIALOGS.map((d) => {
@@ -9478,7 +9483,7 @@ function screenLevelTest(n) {
           const p = LT.per[k]; if (!p) return '';
           const pc = Math.round((p.ok / p.n) * 100);
           return `<div style="margin-top:10px">
-            <div class="between"><span style="font-size:13px">${LTEST_KNAME[k]}</span><span class="kbd" style="font-size:11.5px">${fmt(pc)}٪ · ${fmt(p.ok)}/${fmt(p.n)}</span></div>
+            <div class="between"><span style="font-size:13px">${LTEST_KNAME[k]}</span><span class="kbd" style="font-size:11.5px">${fmt(pc)}٪ · ${fmt(p.ok)} من ${fmt(p.n)}</span></div>
             <div style="height:7px;border-radius:99px;background:var(--surface2);margin-top:5px;overflow:hidden"><div style="height:100%;width:${pc}%;background:linear-gradient(90deg,#8B7CFF,#4B3AE0)"></div></div>
           </div>`;
         }).join('')}
@@ -10361,7 +10366,7 @@ function prSkillRow(k) {
     const wordPct = Math.round((w.mastered / (w.total || 1)) * 100);
     const lessonPct = Math.round((doneN / totN) * 100);
     pct = Math.round((wordPct + lessonPct) / 2);
-    extra = `دروس ${fmt(doneN)}/${fmt(totN)} = ${fmt(lessonPct)}٪ · كلمات ${fmt(w.mastered)}/${fmt(w.total)} = ${fmt(wordPct)}٪ · المتوسط ${fmt(pct)}٪`;
+    extra = `دروس ${fmt(doneN)} من ${fmt(totN)} = ${fmt(lessonPct)}٪ · كلمات ${fmt(w.mastered)} من ${fmt(w.total)} = ${fmt(wordPct)}٪ · المتوسط ${fmt(pct)}٪`;
   } else {
     pct = Math.round((Math.min(lessonsDone, lessonsTotal) / (lessonsTotal || 1)) * 100);
     extra = lessonsTotal ? `${fmt(lessonsDone)} من ${cnt(lessonsTotal, 'lesson')}` : 'مفيش دروس لسه';
@@ -10452,7 +10457,7 @@ function screenProgress() {
         { t: '٥ دروس', ok: lessonsN >= 5, ic: 'bolt', col: 'var(--info)', bg: 'var(--info-soft)' },
       ];
       const got = badges.filter((b) => b.ok).length;
-      return `<div class="sect"><span class="st">الإنجازات</span><span class="sl"><span class="en">${fmt(got)} / ${fmt(badges.length)}</span></span></div>
+      return `<div class="sect"><span class="st">الإنجازات</span><span class="sl"><span class="en">${fmt(got)} من ${fmt(badges.length)}</span></span></div>
       <div class="row" style="gap:8px">
         ${badges.map((b) => `<div class="card" style="flex:1;padding:9px 6px;text-align:center;border-radius:15px;${b.ok ? '' : 'opacity:.5'}">
           <div style="width:30px;height:30px;margin:0 auto;border-radius:10px;background:${b.ok ? b.bg : 'var(--sunken)'};color:${b.ok ? b.col : 'var(--ink4)'};display:flex;align-items:center;justify-content:center">${ico(b.ok ? b.ic : 'lock', 17)}</div>
@@ -10465,7 +10470,7 @@ function screenProgress() {
       ${rows.map((r) => `<button class="rowitem" data-skgo="${r.k}" style="border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
         <span class="lead" style="width:34px;height:34px;border-radius:11px;background:${mdSkillBg(r.k)};color:${mdSkillColor(r.k)}">${ico(r.meta.ic, 17)}</span>
         <span class="grow">
-          <span class="row" style="justify-content:space-between"><b style="font-size:14px">${r.meta.name}</b><span class="sub mono" style="font-size:11.5px"><span class="en">${fmt(r.pct)}%</span></span></span>
+          <span class="row" style="justify-content:space-between"><b style="font-size:14px">${r.meta.name}</b><span class="sub mono" style="font-size:11.5px"><span class="en">${fmt(r.pct)}٪</span></span></span>
           <span class="bar sm" style="margin-top:6px;display:block"><i style="width:${r.pct}%;background:${mdSkillColor(r.k)}"></i></span>
           ${r.k === 'word' && r.extra ? `<span class="sub" style="display:block;margin-top:6px;font-size:11px;line-height:1.6;text-align:right">${r.extra}</span>` : ''}
         </span>
@@ -10475,8 +10480,8 @@ function screenProgress() {
 
     <div class="card" style="padding:13px 14px;margin-top:10px">
       <b style="font-size:14px">قراءة سريعة</b>
-      ${strong ? `<p class="sub" style="margin-top:6px;font-size:12.5px">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class="en">${fmt(strong.acc)}%</span> في <span class="en">${fmt(strong.drills)}</span> تدريب.</p>` : `<p class="sub" style="margin-top:6px;font-size:12.5px">لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
-      ${weak ? `<p class="sub" style="margin-top:4px;font-size:12.5px">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class="en">${fmt(weak.acc)}%</span>.</p>` : ''}
+      ${strong ? `<p class="sub" style="margin-top:6px;font-size:12.5px">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class="en">${fmt(strong.acc)}٪</span> في <span class="en">${fmt(strong.drills)}</span> تدريب.</p>` : `<p class="sub" style="margin-top:6px;font-size:12.5px">لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
+      ${weak ? `<p class="sub" style="margin-top:4px;font-size:12.5px">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class="en">${fmt(weak.acc)}٪</span>.</p>` : ''}
     </div>
   </div></div>`;
 }
@@ -10655,6 +10660,7 @@ function screenLFlow(k, id) {
   if (!st) return screenSkillLessons(k);
   if (st.t === 'teach') {
     return `<div class="screen">${head}
+      <div style="min-height:calc(100vh - 260px);display:flex;flex-direction:column;justify-content:center">
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:15px">${bdi(st.title || 'الشرح')}</b>
         <p class="sub" style="margin-top:8px;line-height:1.9">${bdi(st.ar)}</p>
@@ -10665,6 +10671,7 @@ function screenLFlow(k, id) {
       ${(st.plays || []).map((p, i) => `<button class="card" style="width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;margin-top:9px;font-family:inherit;color:var(--ink);text-align:left" data-lfplay="${String(p).replace(/"/g, '&quot;')}">
         <span class="wico">${ico('vol', 15)}</span><span class="en" dir="ltr" style="font-size:13.5px">${p}</span></button>`).join('')}
       <button class="btn primary full" style="margin-top:14px;padding:15px" data-lfnext="1">${ico('chev', 16)} يلا نبدأ</button>
+      </div>
     </div>`;
   }
   if (st.t === 'passage') {
@@ -13518,7 +13525,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.255';
+const APP_VER = '5.257';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13621,6 +13628,8 @@ function render() {
   }
   const sameRoute = want === lastRouteKey;
   lastRouteKey = want;
+  /* دخول شاشة درس جديدة = أي حالة خطأ قديمة من محاولة سابقة تتمسح */
+  if (!sameRoute && route.name === 'lflow') { try { SRES = null; } catch (e2) {} }
   const app = $('#app');
   try { const nv = $('#nav'); if (nv) nv.style.display = ''; } catch (e) {}
   let html = '';
