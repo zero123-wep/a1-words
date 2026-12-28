@@ -1353,30 +1353,19 @@ function screenWords() {
     <button class="btn primary full" data-go="quiz" style="margin-top:14px">
       ${ico('brain',17)} اختبار شامل · ${fmt(Math.min(quizPool('__all__').length, QUIZ_ALL_CAP))} سؤال
     </button>
-    <button class="lcard" data-deck="irregular" style="margin-top:12px">
-      <span class="lico">${ico('bolt', 18)}</span>
-      <span class="ltx"><b>مراجعة الأفعال الشاذة</b><i>${fmt(REF.irregular.length)} فعل · الماضي والتصريف التالت</i></span>
-      <span class="lend"><span class="lchev">${ico('chev', 15)}</span></span>
+    <button class="tile wcard2 wide" data-deck="irregular" style="margin-top:12px;width:100%;text-align:right;font-family:inherit;color:var(--ink);border:0">
+      <b class="wname" style="display:flex;align-items:center;gap:7px"><span style="color:var(--violet);display:inline-flex">${ico('bolt', 15)}</span>مراجعة الأفعال الشاذة</b>
+      <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل · الماضي والتصريف التالت</span><span class="wgo">${ico('chev', 15)}</span></div>
     </button>
-    <div style="margin-top:14px" class="grid2">
+    <div style="margin-top:14px" class="grid2 wgrid">
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
-        const R = 20, C = 2 * Math.PI * R;
-        const col = p === 0 ? 'var(--track2)' : p < 50 ? 'var(--violet)' : p < 100 ? 'var(--sky)' : 'var(--mint)';
-        return `<div class="tile" data-topic="${o.t}" style="min-height:0;padding:14px">
-          <div class="row" style="gap:10px;align-items:center">
-            <div style="position:relative;width:48px;height:48px;flex:0 0 auto">
-              <svg width="48" height="48" style="transform:rotate(-90deg)">
-                <circle cx="24" cy="24" r="${R}" stroke="var(--track)" stroke-width="4" fill="none"/>
-                <circle cx="24" cy="24" r="${R}" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"
-                  stroke-dasharray="${C}" stroke-dashoffset="${C - (C * p) / 100}"/>
-              </svg>
-              <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Manrope;font-size:${p ? '12px' : '11px'};font-weight:800;color:${p ? 'var(--ink2)' : 'var(--muted)'}">${p ? fmt(p) + '٪' : ico('play', 12)}</span>
-            </div>
-            <div style="min-width:0;flex:1">
-              <b style="font-size:12.5px;line-height:1.65;padding-bottom:1px;display:block">${o.ta || o.t}</b>
-              <div class="kbd" style="margin-top:3px;color:var(--muted)">${fmt(o.done)} من ${fmt(o.n)}</div>
-            </div>
+        const full = p >= 100;
+        return `<div class="tile wcard2" data-topic="${o.t}">
+          <b class="wname">${o.ta || o.t}</b>
+          <div class="wprog">
+            <span class="wbar"><i style="width:${p}%;background:${full ? 'var(--mint)' : 'var(--violet)'}"></i></span>
+            <span class="kbd wnum">${full ? 'خلص ✓' : (fmt(o.done) + ' من ' + fmt(o.n))}</span>
           </div>
         </div>`;
       }).join('')}
@@ -1964,7 +1953,7 @@ function authDo(kind) {
       AUTH.err = r && r.ok ? '' : authErr(r);
       if (r && r.ok) AUTH.view = 'confirm';
       render();
-    });
+    }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — جرّب تاني.'; render(); });
     return;
   }
   const mail = authFieldVal('authMail');
@@ -1977,7 +1966,7 @@ function authDo(kind) {
       if (r && r.ok) { AUTH.view = 'sent'; AUTH.err = ''; }
       else AUTH.err = authErr(r);
       render();
-    });
+    }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — جرّب تاني.'; render(); });
     return;
   }
   if (!mail || mail.indexOf('@') < 1) { AUTH.err = 'اكتب إيميل صح (فيه @).'; render(); return; }
@@ -2137,7 +2126,7 @@ function mergeDo(kind) {
   save();
   render();
   /* وبعدها نسحب الدفتر والإحصاءات من الحساب — مش نسيب بتاعة الحساب القديم */
-  try { CloudSync.pull(CloudAuth.session()).then(() => render()).catch(() => {}); } catch (e) {}
+  try { CloudSync.pull(CloudAuth.session()).then(() => render()).catch(() => { toast('مقدرتش أسحب بيانات الحساب دلوقتي — هحاول تاني لما النت يرجع'); }); } catch (e) {}
   toast('الحساب هو المرجع — نسخة الجهاز محفوظة في النسخة الاحتياطية');
 }
 document.addEventListener('click', (e) => {
@@ -2359,6 +2348,7 @@ function screenSettings() {
     <div class="card" style="margin-top:12px;padding:16px">
       <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
       <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'} · أخطاء مسجّلة: ${fmt((S.errs || []).length)}</p>
+      ${Number(S.talkGenFail || 0) > 0 ? `<p class="kbd" style="margin-top:4px;color:var(--bad,#C0392B)">فشل تجهيز مواقف الكلام: ${fmt(S.talkGenFail)} مرة${S.talkGenFailWhy ? ' · آخر سبب: ' + escH(String(S.talkGenFailWhy)) : ''}</p>` : ''}
       ${Number(S._pushStuck || 0) > 0 ? `<div class="fb" style="background:var(--danger-soft);margin-top:10px"><b>فيه ${fmt(S._pushStuck)} محاولة رفع ما اتأكدتش</b><span class="fbline">التقدّم على الجهاز، بس مش متأكد إنه وصل للسحابة.</span><button class="btn ghost full" data-fixstuck="1" style="margin-top:8px;padding:10px">جرّب ترفعهم تاني</button></div>` : ''}
       ${(S.errs || []).length ? `<div style="margin-top:10px">${S.errs.slice(-3).reverse().map((e) => `<div class="kbd" style="font-size:11px;margin-top:4px">${new Date(e.t).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · ${e.v} · ${e.m}</div>`).join('')}</div>
       <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح سجل الأخطاء</button>` : '<p class="kbd" style="margin-top:6px">مفيش أخطاء مسجّلة ✓</p>'}
@@ -9699,6 +9689,7 @@ function screenLFlow(k, id) {
       if (st.open) {
         /* خطوة مفتوحة: كارت واحد فيه التصحيح والمثال — مفيش «الصح» ولا كارت تاني */
         const coach = (LF.ai && LF.ai.res) ? LF.ai.res : null;
+        if (LF.aiNote) out.push(`<p class="kbd" style="margin-top:8px">${bdi(LF.aiNote)}</p>`);
         const fixed = coach && coach.fixed && lfNorm(coach.fixed) !== lfNorm(LF.typed || '') ? coach.fixed : '';
         panel = fbPanel({
           tone: res ? 'ok' : 'warn',
@@ -10463,6 +10454,8 @@ function aiSpeakInto(inputId) {
 
 /* ---- محادثة A1 ---- */
 let TALK = null;
+/* حالة تجهيز كل موقف كلام: مفيش «جاري» أبدية — يا نجح يا رسالة وزر إعادة */
+let TALK_GEN = {};
 function talkTopics() {
   const done = UNITS.filter((u) => { const st = uState(u.id); return st && (st.done || st.passed); });
   const pool = done.length ? done : UNITS;
@@ -10530,7 +10523,7 @@ function talkSend() {
     TALK.msgs.push({ role: 'assistant', content: par.en || 'Nice! Tell me more.', ar: par.ar });
     TALK.busy = false; render();
     if (!par.en || talkBadEn(par.en)) talkEnFix(idx);   // سطر عربي أو نقحرة = نعيد الطلب مرة واحدة
-    else talkArFill(par.en, idx);   // التلميح دايماً ترجمة للسطر الظاهر، مش سطر الموديل الأصلي
+    /* الترجمة العربية اتشالت: مفيش نداء ترجمة خالص */
     /* مفيش تحليل تلقائي بين الرسايل: التحليل مرة واحدة بس لما يدوس «خلصت الكلام» */
     if (TALK.call) callSay(par.en || 'Nice! Tell me more.');
   }).catch((e) => {
@@ -10680,8 +10673,8 @@ function talkEnFix(i) {
     else { const clean = talkCleanTranslit(m.content); if (clean) m.content = clean; }   // آخر حل: سطر إنجليزي نضيف بدون نقحرة
     m.ar = '';
     render();
-    talkArFill(m.content, i);
-  }).catch(() => {});
+    /* الترجمة العربية اتشالت */
+  }).catch(() => { if (!TALK) return; TALK.err = 'مقدرتش أظبط السطر الإنجليزي — جرّب تكتب تاني.'; render(); });
 }
 /* «مش فاهم»: شرح بالعربي وإعادة صياغة السؤال أبسط، من غير ما المحادثة تتقطع */
 function talkWhy(i) {
@@ -10713,7 +10706,7 @@ function talkArFallback(t) {
 function talkArFill(en, i) {
   if (!TALK || !en) return;
   aiQueue(() => aiCall([
-    { role: 'system', content: 'Translate this English line into short Egyptian colloquial Arabic. Translate every sentence of it, no summary and no omission. Output only the Arabic line, nothing else.' },
+    { role: 'system', content: 'You translate ONE English line into Egyptian colloquial Arabic for an A1 beginner. Rules: (1) Egyptian colloquial Arabic only, simple words a beginner knows - never Modern Standard Arabic. (2) Write a natural Arabic sentence with the same meaning; never translate word by word. If the literal wording sounds wrong in Arabic, say it the way an Egyptian would. (3) Keep an English word in English ONLY when it is the specific word or grammar term the lesson is teaching (for example a vocabulary item or a term like past tense); if you are not sure, translate it into Arabic. Never write an Arabic word in Latin letters and never mix Latin letters into an Arabic word. (4) Translate every sentence of the line: no summary, no omission. (5) Use only Arabic letters and, when rule 3 applies, whole English words - never a half-Latin half-Arabic spelling. (6) Output only the Arabic translation on one line - no explanation, no notes, no quotes, no extra text.' },
     { role: 'user', content: String(en).slice(0, 240) }
   ], { timeout: 12000 }), 1).then((raw) => {
     if (!TALK) return;
@@ -10731,32 +10724,55 @@ function talkRulesLines(mine) {
   });
   return out;
 }
+function talkRepItem(o) {
+  if (!o || typeof o !== 'object') return null;
+  const g = (k) => String(o[k] == null ? '' : o[k]).replace(/\s+/g, ' ').trim().slice(0, 200);
+  const it = { wrong: g('wrong'), why: g('why'), fix: g('fix'), better: g('better'), stronger: g('stronger'), rule: g('rule') };
+  if (!it.wrong && !it.fix) return null;
+  /* «الغلط» و«الصح» متطابقين = مش غلط، متخترعش */
+  const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  if (it.wrong && it.fix && norm(it.wrong) === norm(it.fix)) return null;
+  return it;
+}
+/* لو الموديل وقع: نفس الشكل من محرّك القواعد المحلي */
+function talkRepFromRules(mine) {
+  const items = [];
+  (mine || []).forEach((m) => {
+    const r = aiRulesFix(m);
+    if (!r.ok && r.fixed && r.fixed.trim() !== String(m).trim()) {
+      items.push({ wrong: String(m).trim(), why: String(r.why || ''), fix: String(r.fixed), better: '', stronger: '', rule: '' });
+    }
+  });
+  return { items: items.slice(0, 3), alt: '' };
+}
+function talkRepClean(j, mine) {
+  const raw = (j && Array.isArray(j.items)) ? j.items : [];
+  const items = raw.map(talkRepItem).filter(Boolean).slice(0, 3);
+  const alt = String((j && j.alt) || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (items.length) return { items: items, alt: alt };
+  const rules = talkRepFromRules(mine);
+  if (rules.items.length) return rules;
+  return { items: [], alt: alt };
+}
 function talkReview() {
   if (!TALK || TALK.busy) return;
   const mine = TALK.msgs.filter((m) => m.role === 'user').map((m) => m.content);
   if (!mine.length) { toast('اتكلم الأول شوية'); return; }
-  const ruleLines = talkRulesLines(mine);
-  TALK.busy = true; TALK.end = null; render();
+  TALK.busy = true; TALK.rep = null; render();
   const msg = 'Transcript of an Egyptian A1 beginner:\n' + mine.map((m) => '- ' + m).join('\n') +
-    '\nGive at most 3 short lines in Egyptian colloquial Arabic: each line = the mistake in his sentence, then the correct English. No intro, no English explanation.';
-  aiCall(coachMsgs(msg), { timeout: 15000 }).then((raw) => {
-    const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 600);
+    '\nFind at most 3 REAL mistakes (grammar, wrong word, or a sentence an English speaker would never say). Never invent a mistake. ' +
+    'For each mistake fill: wrong = his exact words; why = the rule in ONE short Egyptian colloquial Arabic line that an A1 learner understands; ' +
+    'fix = the corrected English; better = what a native speaker would actually say in that situation; stronger = a higher-level version of the same idea; ' +
+    'rule = a short Arabic rule to remember. If nothing is wrong, return an empty items list and alt = one better way to say his last sentence. ' +
+    'If the sentence is grammatically correct, items MUST be empty even if you could phrase it better - put that in alt only. ' +
+    'Reply ONLY JSON: {"items":[{"wrong":"","why":"","fix":"","better":"","stronger":"","rule":""}],"alt":""}';
+  aiCall(coachMsgs(msg), { timeout: 18000 }).then((raw) => {
     TALK.busy = false;
-    /* من كلام الموديل بناخد الجمل الإنجليزية اللي تعدي محرّك القواعد بس — مش أي ادّعاء عربي */
-    let modelPart = '';
-    if (aiArOk(clean, 40)) {
-      const eng = (clean.match(/[A-Z][A-Za-z ,.'?!\-]{6,}/g) || []).map((x) => x.trim()).filter((x) => {
-        const r = aiRulesFix(x);
-        return r.ok && r.fixed && r.fixed.trim() === x.replace(/\s+/g, ' ').trim();
-      });
-      modelPart = eng.length ? eng.map((x) => '✓ ' + x).join('\n') : '';
-    }
-    TALK.end = [ruleLines.length ? ruleLines.join('\n') : '', modelPart].filter(Boolean).join('\n\n') || ('القواعد: ' + aiRulesFix(mine[mine.length - 1]).fixed);
+    TALK.rep = talkRepClean(aiParseJson(raw) || {}, mine);
     render();
   }).catch(() => {
     TALK.busy = false;
-    const last = aiRulesFix(mine[mine.length - 1]);
-    TALK.end = (ruleLines.length ? ruleLines.join('\n') + '\n\n' : '') + last.why + '\n' + last.fixed;
+    TALK.rep = talkRepFromRules(mine);
     render();
   });
 }
@@ -10945,37 +10961,63 @@ function talkGenOk(o) {
   return op.length >= 1 && co.length >= 4;
 }
 let TALK_GEN_BUSY = false;
-function talkGenOne(idx, done) {
-  if (TALK_GEN_BUSY || idx < 0) return;
-  if (typeof aiOnline !== 'function' || !aiOnline()) { toast('المدرّب محتاج نت'); return; }
+let TALK_GEN_AT = 0;
+function talkGenOne(idx, done, id) {
+  const gid = id || ('s' + idx);
+  /* القفل: لو مقفول من أكتر من ٣٠ ثانية يبقى مكسور — نفتحه بدل ما الشاشة تموت */
+  if (TALK_GEN_BUSY && (Date.now() - (TALK_GEN_AT || 0)) < 30000) { talkGenFail(gid, 'مشغول بموقف تاني — استنى ثانية'); return; }
+  if (TALK_GEN_BUSY) { TALK_GEN_BUSY = false; TALK_GEN_AT = 0; }
+  if (idx < 0) { talkGenFail(gid, 'موضوع مش معروف'); return; }
+  if (typeof aiOnline !== 'function' || !aiOnline()) { talkGenFail(gid, 'محتاج نت'); return; }
   const day = talkDay();
-  if (day.count >= 6) { toast('وصلت حد ٦ مواضيع النهاردة'); return; }
-  /* العدّاد بيزيد بعد نجاح التوليد بس — محاولة فاشلة مش بتاكل من حد اليوم */
-  TALK_GEN_BUSY = true;
+  if (day.count >= 6) { talkGenFail(gid, 'وصلت حد ٦ مواضيع النهاردة'); return; }
+  /* من هنا التجهيز بدأ فعلًا — الـtoast بيتعرض بعد التأكد */
+  TALK_GEN[gid] = { st: 'busy', at: Date.now() };
+  TALK_GEN_BUSY = true; TALK_GEN_AT = Date.now();
+  toast('بنجهز الموقف…'); render();
   const name = TALK_SEEDS[idx];
-  const sys = 'Make ONE A1 English speaking situation for an Egyptian beginner. Topic: «' + name + '».'
+  const askFull = 'Make ONE A1 English speaking situation for an Egyptian beginner. Topic: «' + name + '».'
     + ' Reply with JSON only (no markdown):'
     + ' {"ar":"الموضوع بالعربي","en":"topic","kind":"موقف بسيط","start":{"en":"one short English line","ar":"ترجمتها"},'
     + ' "openers":[{"ar":"المطلوب بالعربي","say":"English sentence","hint":"تلميح"}],"core":[6 items like openers]}'
     + ' A1 only, 8 words max per English sentence, no Arabic inside "say".';
-  aiCall([{ role: 'system', content: sys }, { role: 'user', content: 'Topic: ' + name }], { timeout: 20000, maxTokens: 800 }).then((raw) => {
-    const o = talkJson(raw);
-    if (!talkGenOk(o)) { TALK_GEN_BUSY = false; return; }
-    const t = {
-      id: 's' + idx,
-      ar: String(o.ar || name).slice(0, 40),
-      en: String(o.en || name).slice(0, 40),
-      kind: String(o.kind || 'موقف بسيط').slice(0, 24),
-      start: (o.start && o.start.en) ? { en: String(o.start.en).slice(0, 120), ar: String(o.start.ar || '').slice(0, 120) } : null,
-      openers: o.openers.filter((x) => x && x.say).slice(0, 2).map((x) => ({ ar: String(x.ar || '').slice(0, 140), say: String(x.say).slice(0, 120), hint: String(x.hint || '').slice(0, 120) })),
-      core: o.core.filter((x) => x && x.say).slice(0, 6).map((x) => ({ ar: String(x.ar || '').slice(0, 140), say: String(x.say).slice(0, 120), hint: String(x.hint || '').slice(0, 120) })),
-      at: Date.now()
-    };
-    S.talkGen[t.id] = t;
-    const d2 = talkDay(); d2.count = (+d2.count || 0) + 1; save();
-    if (typeof done === 'function') done();
-    else if (route && route.name === 'talk') render();
-  }).catch(() => {}).then(() => { TALK_GEN_BUSY = false; });
+  /* محاولة تانية أقصر بكتير — الموديلات الضعيفة بتنفّذها أسهل */
+  const askShort = 'Give 4 A1 English speaking items about «' + name + '» for an Egyptian beginner. JSON only:'
+    + ' {"ar":"الموضوع بالعربي","en":"topic","kind":"موقف بسيط",'
+    + ' "openers":[{"ar":"المطلوب بالعربي","say":"English sentence","hint":"تلميح"}],"core":[{"ar":"...","say":"...","hint":"..."}]}'
+    + ' Exactly 1 opener and 4 core items, 8 words max each, English inside "say" only.';
+  const tryOnce = (sys, timeout) => aiCall([{ role: 'system', content: sys }, { role: 'user', content: 'Topic: ' + name }], { timeout: timeout, maxTokens: 800 })
+    .then((raw) => talkJson(raw)).catch(() => null);
+  let settled = false;
+  const guard = setTimeout(() => { if (!settled) { settled = true; TALK_GEN_BUSY = false; TALK_GEN_AT = 0; talkGenFail(gid, 'الوقت طال'); } }, 40000);
+  tryOnce(askFull, 20000)
+    .then((o1) => {
+      if (talkGenOk(o1)) return o1;
+      /* إعادة محاولة بطلب أقصر */
+      return tryOnce(askShort, 15000).then((o2) => (talkGenOk(o2) ? o2 : null));
+    })
+    .then((o) => {
+      if (settled) return;
+      settled = true; clearTimeout(guard);
+      if (!o) { talkGenFail(gid, 'مقدرتش أجهّز الموقف'); return; }
+      const t = {
+        id: 's' + idx,
+        ar: String(o.ar || name).slice(0, 40),
+        en: String(o.en || name).slice(0, 40),
+        kind: String(o.kind || 'موقف بسيط').slice(0, 24),
+        start: (o.start && o.start.en) ? { en: String(o.start.en).slice(0, 120), ar: String(o.start.ar || '').slice(0, 120) } : null,
+        openers: o.openers.filter((x) => x && x.say).slice(0, 2).map((x) => ({ ar: String(x.ar || '').slice(0, 140), say: String(x.say).slice(0, 120), hint: String(x.hint || '').slice(0, 120) })),
+        core: o.core.filter((x) => x && x.say).slice(0, 6).map((x) => ({ ar: String(x.ar || '').slice(0, 140), say: String(x.say).slice(0, 120), hint: String(x.hint || '').slice(0, 120) })),
+        at: Date.now()
+      };
+      S.talkGen[t.id] = t;
+      const d2 = talkDay(); d2.count = (+d2.count || 0) + 1; save();
+      TALK_GEN[t.id] = null;
+      if (typeof done === 'function') done();
+      else if (route && route.name === 'talk') render();
+    })
+    .catch(() => { if (!settled) { settled = true; clearTimeout(guard); talkGenFail(gid, 'مقدرتش أجهّز الموقف'); } })
+    .then(() => { clearTimeout(guard); TALK_GEN_BUSY = false; TALK_GEN_AT = 0; });
 }
 function tsbTopic(id) {
   for (let i = 0; i < TSB.length; i++) if (TSB[i].id === id) return TSB[i];
@@ -11010,8 +11052,15 @@ function talkOpen(id) {
   if (S.talkGen[id]) { tsayStart(id); return; }
   const day = talkDay();
   if (day.count >= 6) { toast('وصلت حد ٦ مواضيع النهاردة — كمّل باللي موجود، وبكرة فيه مواضيع جديدة'); return; }
-  toast('بنجهز الموقف…');
-  talkGenOne(+String(id).replace('s', ''), () => { if (S.talkGen[id]) tsayStart(id); });
+  talkGenOne(+String(id).replace('s', ''), () => { TALK_GEN[id] = null; if (S.talkGen[id]) tsayStart(id); else render(); }, id);
+}
+/* فشل التوليد: بنقول السبب ونعرض زر إعادة */
+function talkGenFail(id, why) {
+  TALK_GEN[id] = { st: 'fail', msg: why || 'التوليد ماحصلش', at: Date.now() };
+  /* سجل مرئي: عدد مرات فشل تجهيز المواقف — بيتعرض في الإعدادات */
+  try { S.talkGenFail = (+S.talkGenFail || 0) + 1; S.talkGenFailAt = Date.now(); S.talkGenFailWhy = String(why || '').slice(0, 60); save(); } catch (e) {}
+  if (typeof toast === 'function') toast('الموقف ماتجهزش — جرّب تاني');
+  try { render(); } catch (e) {}
 }
 function talkNewTopic() {
   if (TALK_GEN_BUSY) { toast('بنجهز موقف… استنى ثانية وجرّب تاني'); return; }
@@ -11499,11 +11548,17 @@ function screenTalk() {
       <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواقف كلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${cnt(list.length, 'topic')}</span></div>
       ${list.map((x) => {
         const pr = x.ready ? tsbProg(x.id) : { total: 0, pct: 0 };
-        return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
-          <span class="wico" style="width:34px;height:34px;flex:none">${ico('play', 15)}</span>
+        const gs = TALK_GEN[x.id] || null;
+        const sub = x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind))
+          : (gs && gs.st === 'busy') ? 'بنجهز الموقف…'
+          : (gs && gs.st === 'fail') ? (bdi(gs.msg || 'ماتجهزش') + ' — دوس تحاول تاني')
+          : 'دوس تبدأ';
+        const subColor = (gs && gs.st === 'fail') ? 'var(--bad,#C0392B)' : 'var(--muted)';
+        return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}" ${(gs && gs.st === 'busy') ? 'disabled' : ''}>
+          <span class="wico" style="width:34px;height:34px;flex:none">${ico((gs && gs.st === 'fail') ? 'bolt' : 'play', 15)}</span>
           <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
           <span style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</span>
-          <span style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تبدأ'}</span>
+          <span style="font-size:11.5px;color:${subColor};font-weight:600">${sub}</span>
           </span>
         </button>`;
       }).join('')}
@@ -11531,12 +11586,6 @@ function screenTalk() {
     ? `<div class="talkbub me"><p class="en" dir="ltr">${escH(m.content)}</p></div>`
     : `<div class="card" style="padding:12px 14px;border-radius:18px">
         <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${escH(m.content)}</div>
-        <div style="font-size:12px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${bdi(m.ar || talkArFallback(t))}</div>
-        <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
-          <button style="height:32px;border-radius:11px;border:1px solid var(--line2);background:var(--surface2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);padding:0 12px" data-talkwhy="${i}">مش فاهم</button>
-          ${TALK.whyBusy === i ? `<span class="kbd" style="font-size:11px">بشرح…</span>` : ''}
-        </div>
-        ${TALK.why && TALK.why.i === i && TALK.why.text ? `<p class="sub" style="margin-top:8px;line-height:1.85">${bdi(TALK.why.text)}</p>` : ''}
       </div>`).join('');
   return `<div class="screen">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:6px">
@@ -11556,7 +11605,21 @@ function screenTalk() {
     </div>
     ${TALK.err ? `<div class="fb bad" style="margin-top:10px"><b>مش متاح</b><span class="fbline">${bdi(TALK.err)}</span></div>` : ''}
     ${TALK.enc && TALK.call ? `<p class="sub" style="margin-top:10px;line-height:1.85">${bdi(TALK.enc)}</p>` : ''}
-    ${TALK.end ? `<div class="card" style="padding:14px;margin-top:10px"><b style="font-size:13px">تصحيح المحادثة</b><p class="sub" style="margin-top:6px;line-height:1.9;white-space:pre-line">${bdi(TALK.end)}</p><button class="btn primary full" style="margin-top:10px" data-talkdone="1">تمام</button></div>` : ''}
+    ${TALK.rep ? (() => {
+      const row = (label, val, en) => `<div style="display:flex;gap:8px;margin-top:7px;align-items:baseline">
+        <span class="kbd" style="font-size:11px;flex:none;min-width:56px">${label}</span>
+        <span style="font-size:13px;line-height:1.85;${en ? 'direction:ltr;text-align:left;font-weight:700' : ''}">${en ? escH(val) : bdi(val)}</span></div>`;
+      const items = (TALK.rep.items || []).map((it, k) => `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+        ${it.wrong ? row('الغلط', it.wrong, true) : ''}
+        ${it.why ? row('ليه', it.why, false) : ''}
+        ${it.fix ? row('الصح', it.fix, true) : ''}
+        ${it.better ? row('أحسن', it.better, true) : ''}
+        ${it.stronger ? row('أقوى', it.stronger, true) : ''}
+        ${it.rule ? row('تفتكرها', it.rule, false) : ''}</div>`).join('');
+      return `<div class="card" style="padding:14px;margin-top:10px"><b style="font-size:13px">تصحيح المحادثة</b>
+        ${(TALK.rep.items || []).length ? items : `<p class="sub" style="margin-top:8px;line-height:1.9">مفيش غلط 👌 — كلامك سليم.</p>${TALK.rep.alt ? row('أحسن', TALK.rep.alt, true) : ''}`}
+        <button class="btn primary full" style="margin-top:12px" data-talkdone="1">تمام</button></div>`;
+    })() : ''}
     ${TALK.call
       ? `<div style="display:flex;justify-content:center;margin:26px 0 10px"><button style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" data-callmic="1" aria-label="اتكلم">${ico('mic', 34)}</button></div>
         <p style="font-size:11.5px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'استنى المدرّب يخلص كلامه' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>
@@ -11608,7 +11671,7 @@ function aiCoachRun(txt, target, t0) {
       LF.ai = { res: r, ms: { rules: LF.ai.ms.rules, ai: Math.round((aiNow() - start) * 10) / 10 } };
       render();
     }
-  }).catch(() => {});
+  }).catch(() => { if (typeof LF === 'undefined' || !LF) return; LF.aiNote = 'الشرح مش متاح دلوقتي — بنصحّح بالقواعد.'; render(); });
 }
 
 /* ---- حركة مربوطة بالفعل: رد فعل فوري + الخطوة الجاية تحت الإيد ---- */
@@ -12529,7 +12592,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.294';
+const APP_VER = '5.295';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
