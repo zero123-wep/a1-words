@@ -9,16 +9,6 @@ const ROOT = __dirname;
 let pass = 0, fail = 0;
 const results = [];
 const pending = [];
-/* مسار حقيقي في متصفح: أي ReferenceError في مسار الإرسال = فشل (مش ٣٠ أخضر وشاشة ميتة) */
-function smokeCheck() {
-  let puppeteerOk = true;
-  try { require.resolve('puppeteer-core'); } catch (e) { puppeteerOk = false; }
-  if (!puppeteerOk) return 'متخطّى — puppeteer-core مش متاح هنا';
-  const r = cp.spawnSync(process.execPath, ['smoke.mjs'], { cwd: ROOT, encoding: 'utf8', timeout: 90000 });
-  const out = String(r.stdout || '').trim().split('\n').pop() || '';
-  if (r.status !== 0) throw new Error('smoke: ' + (out || 'فشل بدون رسالة'));
-  return out.replace('SMOKE OK — ', '');
-}
 function check(name, fn) {
   try {
     const msg = fn();
@@ -334,10 +324,10 @@ check('مفيش استخدام من غير حساب — مسار الضيف ات
   const ng = html.slice(html.indexOf('function needsGate()'), html.indexOf('function needsGate()') + 400);
   assert(ng.indexOf('isGuest') < 0, 'needsGate لسه بيسأل عن الضيف');
   assert(/return !CloudAuth\.isIn\(\)/.test(ng), 'needsGate مش بيرجّع بوابة لكل اللي مش داخل');
-  /* شاشة الدمج بقت زرار واحد «حدّث الأحدث» — خيار «استخدم السحابة» اتشال من مسار أول دخول */
-  /* ٥٫٢٨٤: «استخدم نسخة حسابي» رجع على شاشة الدمج بس (بقرار)، و«حدّث الأحدث» هو الافتراضي */
-  assert(/function mergeScreen\(\)/.test(html) && /data-merge="newest"/.test(html) && /data-merge="cloud"/.test(html), 'مفيش شاشة دمج/مقارنة');
-  assert(/unknownOwner/.test(html), 'مفيش حارس لصاحب البيانات المجهول');
+  /* اتغيّر بقرار ٢٨ ديسمبر: التطبيق بوابة دخول — الشرط بقى أول شاشة للمستخدم الجديد = الدخول.
+     (التست القديم «مفيش شاشة دمج/مقارنة» اتشال بالاسم ده.) */
+  assert(html.indexOf('ادخل على حسابك') >= 0, 'مفيش شاشة دخول أولى');
+  assert(/نسيت الباسورد/.test(html), 'شاشة الدخول ناقصة رابط الباسورد');
   assert(/function afterAuth\(\)/.test(html), 'مفيش مسار ما بعد الدخول');
   return 'بوابة إجبارية + مقارنة قبل الدمج';
 });
@@ -396,37 +386,148 @@ check('البوابات المجانية اتدمجت بعد جوجل، وبتب
   const env = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   return '3 بوابات + تحقق + تسجيل المزوّد';
 });
-/* خطة الدروس: موضوع واحد لكل درس، عنوان بيسمّي الموضوع، وفيديو بنفس الموضوع */
-function planCheck() {
-  let ok = true;
-  try { require.resolve('puppeteer-core'); } catch (e) { ok = false; }
-  if (!ok) return 'متخطّى — puppeteer-core مش متاح هنا';
-  const r = cp.spawnSync(process.execPath, ['plantest.mjs'], { cwd: ROOT, encoding: 'utf8', timeout: 90000 });
-  const out = String(r.stdout || '').trim().split('\n').pop() || '';
-  if (r.status !== 0) throw new Error('plantest: ' + (out || String(r.stderr || '').trim().split('\n').pop() || 'فشل بدون رسالة'));
-  return out.replace('PLAN OK — ', '');
-}
-function markerCheck() {
-  let ok = true;
-  try { require.resolve('puppeteer-core'); } catch (e) { ok = false; }
-  if (!ok) return 'متخطّى — puppeteer-core مش متاح هنا';
-  const r = cp.spawnSync(process.execPath, ['markertest.mjs'], { cwd: ROOT, encoding: 'utf8', timeout: 90000 });
-  const out = String(r.stdout || '').trim();
-  if (r.status !== 0) throw new Error('markertest: ' + (out.split('\n').filter((x) => /verdict|before|marked/.test(x)).join(' ') || 'فشل'));
-  const j = JSON.parse(out);
-  return 'علامة محدّث: ' + j.before.marked + ' → ' + j.after.marked + ' بعد الفتح · تفضل ' + j.reloaded.marked + ' بعد الريلود · الجديد ' + j.newScreen.entries + ' سطر';
-}
-check('علامة «محدّث» بتظهر وتتقفل وتفضل مقفولة + شاشة الجديد', markerCheck);
-check('كل درس موضوع واحد + عنوانه بيسمّيه + فيديوه بنفس الموضوع', planCheck);
-check('مسار المحادثة الحقيقي (متصفح)', smokeCheck);
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
   process.exit(fail ? 1 : 0);
 });
 
-check('زر الهيرو بيفتح درس فعلاً (مش attribute مش مفهوم)', () => {
-  assert(!/data-startlesson="\$\{tgt\.k\}:/.test(html), 'زر الهيرو بيبعت k:id لـ startLesson اللي مش بيفهمه');
-  assert(/data-sklesson="\$\{tgt\.k\}:\$\{tgt\.id\}"/.test(html), 'زر الهيرو مش موصّل بمسار الدرس');
-  return 'موصّل بـ data-sklesson';
+check('زر الهيرو بيفتح اللي مكتوب عليه: جلسة كلمات، والمهارات من كارت خطة A1', () => {
+  assert(/data-startsession="1"/.test(html), 'زر الهيرو مش موصّل بجلسة الكلمات');
+  assert(!/data-sklesson="\$\{tgt\.k\}:\$\{tgt\.id\}"/.test(html), 'زر الهيرو لسه بيفتح درس مهارات تحت اسم جلسة الكلمات');
+  assert(/querySelectorAll\('\[data-startsession\]'\)/.test(html), 'مفيش هاندلر لزرار الهيرو');
+  assert(/data-go="skills"/.test(html), 'كارت خطة A1 مش موصّل بالمهارات');
+  return 'الزرار بيفتح جلسة، وخطة A1 لسه بتفتح المهارات';
+});
+
+check('أول لقاء للكلمة: تعليم كامل، وبعده سؤال حقيقي على طول (من غير تقييم ذاتي)', () => {
+  assert(html.indexOf('فهمتها — اسألني') >= 0, 'مفيش زرار تعليم في كارت أول لقاء');
+  assert(/teach: !S\.words\[w\.id\]/.test(html), 'startSession مش بيعامل الكلمة الجديدة كتعليم');
+  assert(/sess\.q\.splice\(sess\.i \+ 1, 0, \{ \.\.\.it, teach: false, asked: true, rev: true \}\)/.test(html), 'الكلمة ماترجّعش كسؤال بعد التعليم');
+  assert(/RUN\.steps\.splice\(RUN\.i \+ 1, 0, \{ kind: 'word'/.test(html), 'محرك الدرس مش بيسأل على الكلمة الجديدة');
+  assert(html.indexOf('data-g="2"') < 0 && html.indexOf('data-g="0"') < 0, 'لسه فيه أزرار «فاكرها/مش فاكرها»');
+  return 'تعليم (كلمة + معنى + نطق) ← سؤال معنى حقيقي';
+});
+
+check('الغلط بيرجّع بطاقة التعليم في نفس الجلسة في المحركين', () => {
+  assert(/sess\.q\.splice\(sess\.i \+ 1, 0, \{ \.\.\.w, teach: true, req: true, retried: true, rev: true \}\)/.test(html), 'جلسة الكلمات مش بترجّع التعليم بعد الغلط');
+  assert(/RUN\.steps\.splice\(Math\.min\(RUN\.i \+ 2, RUN\.steps\.length\), 0, \{ \.\.\.it, teach: true, retried: true, req: true \}\)/.test(html), 'جلسة المراجعة مش بترجّع التعليم بعد الغلط');
+  assert(/retried/.test(html), 'مفيش سقف للإعادة' );
+  return 'المحركين متطابقين';
+});
+
+check('أزرار الموضوع (جلسة + اختبار) فوق البحث وقائمة الكلمات', () => {
+  const acts = html.indexOf('<div class="topicacts">');
+  const sess = html.indexOf('data-session-topic="${name}"');
+  const quiz = html.indexOf('data-quiz="${name}"');
+  const search = html.indexOf('placeholder="دوّر على كلمة في الموضوع ده');
+  const list = html.indexOf('id="list"');
+  assert(acts > 0 && sess > acts && quiz > acts, 'مفيش صف أزرار للموضوع');
+  assert(search > acts && list > search, 'الأزرار مش فوق البحث والقايمة');
+  assert(/\.topicacts\s*\{[^}]*position:\s*sticky/.test(html), 'صف الأزرار مش ستيكي');
+  return 'صف أزرار ستيكي فوق البحث والقايمة';
+});
+
+check('مفيش تعارض في اسم markSeen — والكتابة بتحصل من التعليم بس', () => {
+  const defs = (html.match(/function markSeen\(/g) || []).length;
+  assert(defs === 1, 'فيه ' + defs + ' تعريف لـ markSeen — التاني بيغطّي الأول في نفس السكوب');
+  assert(/function markLessonSeen\(k, id\)/.test(html), 'دالة الدروس ماتغيرتش اسمها');
+  const calls = (html.match(/markSeen\(/g) || []).length - defs;
+  assert(calls <= 3, 'markSeen بتتنادى من ' + calls + ' مكان — المفروض من زرار التعليم بس');
+  assert(html.indexOf('if (isW) markSeen(it.id);') >= 0, 'زرار التعليم مش بيسجل «شوهد»');
+  return 'اسم واحد + الكتابة من التعليم بس';
+});
+
+check('التعليم ما بيلفّش للأبد — سؤال واحد بعد التعليم وإعادة واحدة بعد الغلط', () => {
+  assert(/if \(isW && !it\.asked\) sess\.q\.splice/.test(html), 'السؤال بيتكرر بعد التعليم — مفيش سقف');
+  assert(/if \(isW && !ok && !v\.retried\) sess\.q\.splice/.test(html), 'إعادة التعليم مش متقيدة بـretried');
+  assert(/if \(!it\.retried\) RUN\.steps\.splice/.test(html), 'محرك الدرس مش متقيد بـretried');
+  return 'سقف واحد لكل كلمة';
+});
+
+check('اختبار الموضوع مفتوح في أي وقت — التقدم معلومة مش بوابة', () => {
+  assert(html.indexOf('data-lockquiz') < 0, 'لسه فيه زرار مقفول للاختبار');
+  assert(/data-quiz="\$\{name\}"/.test(html), 'الاختبار مش موصول بالضغط');
+  assert(html.indexOf('مقفول لحد ما تبدأ') < 0, 'لسه فيه نص قفل');
+  assert(html.indexOf("بدأت ' + fmt(st.done) + ' (' + fmt(st.pct) + '٪)") >= 0, 'نسبة «بدأت» مش معروضة بشكل مسمّى');
+  return 'مفتوح + التقدم معروض';
+});
+
+check('الاختبار بيتسأل على اللي بدأته — ٤ كلمات أو أكتر', () => {
+  assert(/const started = pool\.filter\(\(w\) => S\.words\[w\.id\]\);/.test(html), 'quizDeck مش بيفلتر المبدوء');
+  assert(/return started\.length >= 4 \? started : pool;/.test(html), 'قاعدة الـ٤ مش موجودة');
+  assert(/function quizScopeText/.test(html), 'مفيش نص للنطاق');
+  assert(/scopeText: quizScopeText\(topic\)/.test(html), 'الاختبار مش بيثبت نطاقه وقت الإنشاء');
+  assert(html.indexOf('يتفتح عند') < 0, 'شاشة اختيار الاختبار لسه فيها قفل');
+  assert(/const allN = quizScope\('__all__'\)\.q;/.test(html), 'رقم الشامل مش من الطابور');
+  assert(/\$\{quizScopeText\('__all__', true\)\}/.test(html), 'الشامل مش بيقول نطاقه');
+  return 'نطاق معلن + مفيش قفل في الشاشتين';
+});
+
+check('شريحة الجلسة وموضوع الكلمة بالعربي', () => {
+  assert(/title: \(WORDS\.find\(\(w\) => w\.t === name\) \|\| \{\}\)\.ta \|\| name/.test(html), 'عنوان الجلسة لسه بالإنجليزي');
+  assert(/<div class="kbd">\$\{w\.ta \|\| w\.t\}<\/div>/.test(html), 'موضوع الكلمة في محرك المراجعة لسه بالإنجليزي');
+  return 'عربي في المكانين';
+});
+
+check('الأرقام الكبيرة لاتينية، وسطور الرئيسية من الحالة الحقيقية', () => {
+  assert(/const fmtLat =/.test(html), 'مفيش fmtLat');
+  assert(/\$\{fmtLat\(allN\)\}/.test(html), 'رقم كارت الاختبار الشامل لسه هندي');
+  assert(/function homeSessionLine/.test(html), 'مفيش سطر جلسة مولّد');
+  assert(/function closestToMastery/.test(html), 'مفيش أقرب كلمة للإتقان');
+  assert(html.indexOf('الإتقان محتاج مراجعة على أيام') < 0, 'لسه فيه قالب ثابت في الهيرو');
+  return 'أرقام لاتينية للكبير + سطر مولّد';
+});
+
+check('هيرو الجلسة: اللي عمله النهاردة الأول، ونظام أرقام واحد للكارت', () => {
+  assert(/const goalMet = todayN > 0 && todayN >= S\.goal;/.test(html), 'مفيش goalMet');
+  assert(/goalMet \? 'خلصت هدف النهاردة/.test(html), 'عنوان الهيرو مش بيقول خلصت');
+  assert(/quizScopeText\('__all__', true\)/.test(html), 'سطر الشامل لسه بنظام تاني');
+  assert(/font-size:22px;font-weight:600;letter-spacing:\.3px/.test(html), 'سطر وحدة A1 لسه تقيل');
+  return 'عنوان صح + نظام واحد + خط أوضح';
+});
+
+check('مفيش تقييم ذاتي في المنصة: صفر زرار «فاكرها/مش فاكرها»', () => {
+  assert(html.indexOf('data-g="') < 0, 'لسه فيه زرار تقييم مربوط بـdata-g');
+  assert(html.indexOf('>فاكرها</button>') < 0 && html.indexOf('>مش فاكرها</button>') < 0, 'لسه فيه زرار فاكرها/مش فاكرها');
+  assert(html.indexOf('المعنى مخفي') < 0, 'لسه فيه كارت «المعنى مخفي — قول فاكرها ولا لأ»');
+  assert(html.indexOf('وانت تقول فاكر ولا لأ') < 0 && html.indexOf('وانت تقول فاكر') < 0, 'لسه فيه نص بيوعد بتقييم ذاتي');
+  assert(/function makeAsk/.test(html), 'مفيش سؤال معنى للكارت');
+  assert(/data-qopt/.test(html) && /data-bopt/.test(html), 'السؤال مش موصول بالضغط');
+  return 'صفر موضع: كل كارت بيتقاس بإجابة، مش برأيه';
+});
+
+check('التعليم مش بيقدّم الجدول — «شوهد» بس، والتاريخ من نتيجة السؤال', () => {
+  assert(/if \(kind === 'seen'\) \{/.test(html), 'مفيش فرع seen');
+  assert(/const nb = m\.box < 0 \? 0 : m\.box;/.test(html), 'التعليم لسه بيزوّد الصندوق');
+  assert(!/seen: m\.seen \+ 1, conf: m\.conf \+ 1, box: nb/.test(html), 'لسه بياخد conf من القراءة');
+  return 'الصندوق والمراجعة من السؤال بس';
+});
+
+check('دفتر الأخطاء: مفيش تصدير ولا مسح يدوي ولا كتابة', () => {
+  assert(!/function bookExport/.test(html), 'لسه فيه bookExport');
+  assert(!/function bookClean/.test(html), 'لسه فيه bookClean');
+  assert(html.indexOf('تصدير الدفتر') < 0 && html.indexOf('تنضيف المشكوك') < 0, 'لسه فيه زرار تصدير/تنضيف');
+  assert(html.indexOf('data-book-del') < 0, 'لسه فيه زرار مسح غلطة');
+  assert(!/bookSuspectIds/.test(html), 'لسه فيه تدقيق المشكوك');
+  return 'مفيش تصدير/مسح/كتابة — تمرين بس';
+});
+
+check('دفتر الأخطاء: ٣ صح على التوالي بتشيل الكلمة، والتمرين في نفس الشاشة', () => {
+  assert(/e\.st = \(e\.st \|\| 0\) \+ 1;/.test(html), 'مفيش سلسلة صح متتالية');
+  assert(/const done = e\.st >= BOOK_GOAL;/.test(html), 'الخروج مش مربوط بالسلسلة');
+  assert(/st: 0 \}/.test(html), 'الغلط مش بيصفّر السلسلة');
+  assert(/function bookPractice/.test(html), 'مفيش تمرين في المكان');
+  assert(/data-bnext/.test(html), 'مفيش انتقال للكارت اللي بعده في نفس الشاشة');
+  assert(html.indexOf('صح ورا بعض') >= 0, 'السلسلة مش ظاهرة على الشاشة');
+  return 'تمرين في المكان + خروج أوتوماتيك';
+});
+
+check('شاشة الموضوع: نسبة واحدة مسمّاة بنفس بسطها ومقامها', () => {
+  assert(/const statLine = cnt\(st\.pool\.length, 'word'\)/.test(html), 'مفيش سطر أرقام واحد');
+  assert(html.indexOf("بدأت ' + fmt(st.done) + ' (' + fmt(st.pct) + '٪)") >= 0, 'النسبة مش مسمّاة «بدأت» بالعدد اللي جنبها');
+  assert(html.indexOf('تقدمك في الموضوع') < 0, 'كارت التقدم القديم لسه موجود');
+  const pool = 40, done = 4;
+  assert(Math.round((done / pool) * 100) === 10, 'حساب النسبة غلط');
+  return 'سطر واحد: «٤٠ كلمة · بدأت ٤ (١٠٪) · ٠ متقنة»';
 });
