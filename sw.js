@@ -1,4 +1,4 @@
-const CACHE = 'a1w-v5.333-99aa7a7c';
+const CACHE = 'a1w-v5.334-dfba71dc';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   /* النسخة الجديدة تاخد المكان على طول — مفيش انتظار لموافقة */
@@ -12,6 +12,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  /* سكربت الـSW نفسه عمره ما يتخزن: قراءة رقم النسخة لازم تيجي من الشبكة */
+  if (url.pathname.endsWith('/sw.js')) return;
   const nav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (nav) {
     e.respondWith(fetch(req, { cache: 'no-store' }).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('./index.html', c)); return r; })

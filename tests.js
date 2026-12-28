@@ -610,10 +610,12 @@ check('B13: المايك لو ما ردّش، الشاشة بتقول وتفضل
 
 check('نسخة واحدة لكل إصدار: APP_VER وCACHE متطابقين', () => {
   const v = (html.match(/const APP_VER = '([0-9.]+)'/) || [])[1];
-  assert(v === '5.333', 'APP_VER = ' + v + ' (المفروض 5.333)');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const vApp = (appSrc.match(/const APP_VER = '([0-9.]+)'/) || [])[1];
+  assert(vApp && v === vApp, 'APP_VER في index (' + v + ') مش زي app.js (' + vApp + ')');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const c = (sw.match(/const CACHE = '([^']+)'/) || [])[1] || '';
-  assert(c.indexOf('5.333') >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار');
+  assert(c.indexOf(v) >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار ' + v);
   /* اسم الكاش لازم يكون مشتق من هاش البناء نفسه (مش مكتوب بالإيد) */
   const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'index.html'))).digest('hex').slice(0, 8);
   assert(c === 'a1w-v' + v + '-' + h, 'CACHE = ' + c + ' والمفروض a1w-v' + v + '-' + h + ' (هاش البناء)');
@@ -1039,8 +1041,9 @@ check('fmt بقت لاتينية وfmtLat نفسها (نظام واحد)', () =>
   assert(/const fmt = \(n\) => \{[^}]*toLocaleString\('en-US'\)/.test(html), 'fmt لسه مش en-US');
   assert(/const fmtLat = fmt;/.test(html), 'fmtLat مش مساوية لـfmt');
   assert(html.indexOf("'٩٩+'") < 0, 'شارة «٩٩+» لسه هندي');
-  assert(html.indexOf("'99+'") >= 0, 'شارة «99+» مش موجودة');
-  return 'fmt=en-US · fmtLat=fmt · 99+';
+  /* ٢٨ ديسمبر: رقم الشارة اتشال من شريط التنقّل — كان بيعدّ كلمات الدفتر والمستخدم قراه «أخطاء جمل» */
+  assert(!/k === 'book' && bc/.test(html), 'شارة العدد رجعت للشريط');
+  return 'fmt=en-US · fmtLat=fmt · مفيش رقم على الشريط';
 });
 
 /* ---------- «مفيش كلمات» مع وجود كلمات ---------- */
@@ -1309,13 +1312,14 @@ check('حكم الموديل: الخمس جمل + مفيش موديل', () => {
 
 check('شاشة say: نوع «إجابة» ما بيعرضش جملة إنجليزية ولا «وريّني الإجابة»', () => {
   const h = LFG.html;
-  assert(/const showModel = !st\.answerType && \(done \|\| LF\.showModel\);/.test(h), 'showModel مش محجوب لنوع الإجابة');
-  assert(/st\.answerType \? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة<\/button>`/.test(h), 'زر «وريّني الإجابة» لسه بيظهر لنوع الإجابة');
+  assert(/const showModel = !st\.answerType;/.test(h), 'showModel مش محجوب لنوع الإجابة');
+  assert(h.indexOf('وريّني الإجابة') < 0, '«وريّني الإجابة» لسه في الملف');
+  assert(h.indexOf('data-lfshow') < 0 && h.indexOf('data-speakshow') < 0, 'زر الإجابة لسه مربوط');
   assert(/الجملة اللي هتقولها/.test(h), 'عنوان جملة التقليد اتشال');
   assert(/const chk = lfSayCheck\(heard, lfSaySpec\(st\)\);/.test(h), 'نوع الإجابة مش بيستخدم الشرط الحتمي');
-  assert(/tsayJudge\(heard, \{ ar: ask, copy: !st\.answerType, say: st\.answerType \? '' : target \}\)/.test(h), 'الملاحظات مش متبعتة للموديل صح');
+  assert(/tsayJudge\(heard, \{ ar: ask, copy: false \}\)/.test(h), 'الموديل مش بيتسأل السؤال الحاكم');
   assert(/const v = srView\(res\);/.test(h), 'نوع التقليد مش بيرجع للمقارنة المحلية');
-  assert(/الموديل ملاحظات لغوية بس/.test(h), 'مفيش تعليق بيوضح إن الموديل ملاحظات مش حكم');
+  assert(/صمام أمان اتجاه واحد/.test(h), 'مفيش تعليق بيوضح إن الفحص المحلي صمام اتجاه واحد');
   assert(/item: \{ q: x\.q \|\| x\.hint \|\| x\.ar \|\| '', model: x\.model \|\| x\.say \|\| ''/.test(h), 'بند الدرس مش متطبَّع');
   return '6 مواضع';
 });
@@ -1670,15 +1674,16 @@ check('الحكم على الشاشة: «تمام»/«قربت» بس + محاو
   const pan = h.slice(h.indexOf('function speechPanel('), h.indexOf('function speakCheck('))
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   assert(/ok \? 'تمام' : 'قربت'/.test(pan), 'الليبلات مش «تمام»/«قربت»');
-  assert(/جرّب تقول:/.test(pan), 'مفيش «جرّب تقول» بعد الفشل');
+  assert(!/جرّب تقول/.test(pan), '«جرّب تقول» رجع للتلميح');
+  assert(/بستراجع الإجابة/.test(pan), 'حالة الانتظار مش معروضة');
   assert(!/محتاج تصحيح/.test(pan), 'لسه فيه «محتاج تصحيح» في اللوحة');
   const modal = h.slice(h.indexOf('function tsayModalHtml('), h.indexOf('function screenTSay('))
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   assert(/قربت/.test(modal), 'مودال النطق لسه بيقول «محتاج تصحيح»');
   assert(!/٪|pct|من \$\{fmt/.test(pan), 'لسه فيه نسبة أو «x من y»');
   const handler = h.slice(h.indexOf('data-lfsay]').valueOf ? h.indexOf("app.querySelectorAll('[data-lfsay]')") : 0);
-  const seg = h.slice(h.indexOf("app.querySelectorAll('[data-lfsay]')"), h.indexOf("app.querySelectorAll('[data-lfsay]')") + 2600);
-  assert(/retry: st\.tries < 2/.test(seg), 'مفيش محاولة تانية');
+  const seg = h.slice(h.indexOf("app.querySelectorAll('[data-lfsay]')"), h.indexOf("app.querySelectorAll('[data-lfsay]')") + 3600);
+  assert(/st\.tries < 2/.test(seg) && /retry = true/.test(seg), 'مفيش محاولة تانية');
   assert(/lfSayCheck\(heard, lfSaySpec\(st\)\)/.test(seg), 'الحكم مش حتمي في نوع الإجابة');
   return 'ليبلات + محاولة تانية + صفر نسبة';
 });
@@ -1730,8 +1735,50 @@ check('بصمة البناء في index.html = كوميت الهيد نفسه', 
 
 check('الـSW بيسأل عن نسخة جديدة في كل فتح (مش مستني المتصفح)', () => {
   const h = LFG.html;
-  const seg = h.slice(h.indexOf("navigator.serviceWorker.register('./sw.js')"), h.indexOf("navigator.serviceWorker.register('./sw.js')") + 900);
+  const seg = h.slice(h.indexOf("navigator.serviceWorker.register('./sw.js')"), h.indexOf("navigator.serviceWorker.register('./sw.js')") + 2600);
   assert(/reg\.update\(\)/.test(seg), 'مفيش reg.update() — المتصفح بيؤجّل الفحص');
   assert(/visibilitychange/.test(seg), 'مفيش فحص عند الرجوع للتبويب');
+  assert(/CACHE = 'a1w-v\(\[0-9\.\]\+\)-/.test(seg), 'الشريط مش بيقرا رقم النسخة من sw.js');
+  assert(/verNewer\(m\[1\], APP_VER\)/.test(seg), 'الشريط مش بيقارن النسخة الجديدة بالصفحة');
   return 'update + visibilitychange';
+});
+
+/* ================= ٥٫٣٣٤: شاشة النطق (المسار اللي مبيسمعش) + شاشة الكلام ================= */
+check('النطق: المايك بيبدأ بعد ما الكلام يتقفل، والسبب الحقيقي بيتقال', () => {
+  const h = LFG.html;
+  const sc = h.slice(h.indexOf('function speakCheck('), h.indexOf('function speakSelfPass('));
+  assert(sc.length > 400, 'speakCheck مش موجودة');
+  /* صوت الجهاز + مايك شغال = التعرف بيتقطع على الموبايل */
+  assert(/ttsStop\(\)/.test(sc), 'مفيش قفل للكلام قبل ما المايك يبدأ');
+  assert(sc.indexOf('ttsStop()') < sc.indexOf('rec.start()'), 'قفل الكلام بعد بدء التسجيل');
+  assert(/SR_LAST = rec;/.test(sc), 'التسجيل مش مسجّل في SR_LAST — مفيش حد يقدر يوقفه');
+  /* onend ما يبلعش السبب: الإذن المرفوض ≠ «مسمعتش صوت» */
+  assert(/micPermState\(\)\.then/.test(sc), 'onend مش بيسأل عن حالة الإذن');
+  assert(/st === 'denied' \? 'not-allowed'/.test(sc), 'الرفض مش بيتحوّل لرسالة إذن');
+  /* الكلام التلقائي ما يشتغلش والمايك شغال */
+  assert(/const micOn = \(\) =>/.test(h) && /&& !micOn\(\)/.test(h), 'الكلام التلقائي لسه بيشتغل والمايك شغال');
+  /* كل أزرار التسجيل مربوطة، مش أول واحد بس */
+  assert(/querySelectorAll\('\[data-scheck\]'\)\.forEach/.test(h), 'زرار «جرّب تاني» مش مربوط');
+  return 'ttsStop→start · SR_LAST · إذن · كلام مش متداخل';
+});
+
+check('مطابقة النطق: الترتيب حر، والرقم والكلمة حاجة واحدة، وصيغ الجمع', () => {
+  const h = LFG.html;
+  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
+  const grabF = (n) => {
+    const at = h.indexOf('\nfunction ' + n + '(');
+    const open = h.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
+    throw new Error('no ' + n);
+  };
+  const M = new Function([grabF('lfNormTxt'), grabC('LF_CHK_NUMW'), grabF('lfChkToks'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSayCheck };')();
+  const spec = { alts: [['two brothers'], ['one sister']], min: 2 };
+  const yes = ['Two brothers and one sister', 'one sister and two brothers', '2 brothers and 1 sister',
+    'I have one sister and two brothers', 'two brother and one sister'];
+  const no = ['I have one sister', 'two brothers', 'I have a sister'];
+  const bad = yes.filter((t) => M.lfSayCheck(t, spec).ok !== true).map((t) => 'اترفضت: ' + t)
+    .concat(no.filter((t) => M.lfSayCheck(t, spec).ok !== false).map((t) => 'عدّت غلط: ' + t));
+  assert(bad.length === 0, bad.join(' | '));
+  return yes.length + ' تعدّي · ' + no.length + ' مرفوضة';
 });

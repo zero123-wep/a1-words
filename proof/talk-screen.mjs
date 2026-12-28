@@ -14,13 +14,17 @@ const fake = `<script>
   window.__heard = '';
   window.__srStarts = 0; window.__srAborts = 0; window.__tts = 0; window.__order = [];
   function FakeSR(){}
+  window.__srAuto = false;
   FakeSR.prototype.start = function(){ window.__srStarts++; window.__order.push('sr:start'); var self = this;
+    if (!window.__srAuto) return;
     setTimeout(function(){ try { self.onresult({ results: [[{ transcript: window.__heard }]] }); } catch(e) {} }, 40); };
   FakeSR.prototype.abort = function(){ window.__srAborts++; window.__order.push('sr:abort'); };
   FakeSR.prototype.stop = function(){};
   window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;
-  window.speechSynthesis = { speak: function(u){ window.__tts++; window.__order.push('tts'); setTimeout(function(){ try { u.onend && u.onend(); } catch(e) {} }, 30); }, cancel: function(){}, getVoices: function(){ return []; } };
-  window.SpeechSynthesisUtterance = function(t){ this.text = t; this.lang=''; };
+  var FakeTTS = { speak: function(u){ window.__tts++; window.__order.push('tts'); setTimeout(function(){ try { u.onend && u.onend(); } catch(e) {} }, 30); }, cancel: function(){}, getVoices: function(){ return []; } };
+  var FakeUtt = function(t){ this.text = t; this.lang = ''; };
+  try { Object.defineProperty(window, 'speechSynthesis', { value: FakeTTS, configurable: true, writable: true }); } catch(e) { window.speechSynthesis = FakeTTS; }
+  try { Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: FakeUtt, configurable: true, writable: true }); } catch(e) { window.SpeechSynthesisUtterance = FakeUtt; }
 })();
 </script>`;
 
@@ -28,76 +32,90 @@ const driver = `<script>
 window.addEventListener('load', function(){
   var out = [];
   function check(name, cond, extra) { out.push({ name: name, pass: !!cond, extra: extra || '' }); }
+  function dump() {
+    var pre = document.createElement('pre'); pre.id = 'results';
+    pre.textContent = btoa(unescape(encodeURIComponent(JSON.stringify(out))));
+    document.body.appendChild(pre);
+  }
   setTimeout(function(){
     try {
       CloudAuth.isIn = function(){ return true; };
       CloudAuth.user = function(){ return { mail:'s@e.com', name:'طالب' }; };
       var topic = TSB[0];
-      TALK = { t: topic, msgs: [{ role:'assistant', say:'Hi! Let\\'s talk.', ask:'Where are you going today?' }], asked: ['Where are you going today?'], busy:false, st:'listen', call:true, typed:'', err:null };
+      TALK = { t: topic, msgs: [{ role:'assistant', say:'Hi! Let\\'s talk.', ask:'Where are you going today?' }], asked: ['Where are you going today?'], busy:false, st:'listen', call:true };
       route = { name:'talk' };
       render();
-      TALK.call = true; TALK.st = 'listen';
+      TALK.call = true;
 
-      /* ١) المايك يتقفل قبل البوت ما يتكلم */
-      var before = window.__srAborts;
-      callSay('Hello there.');
-      check('srStop قبل الـTTS', window.__srAborts > before && window.__order.indexOf('tts') > window.__order.lastIndexOf('sr:abort'), window.__order.join(','));
+      /* ---- المسار الحقيقي: المايك شغال ← البوت بيتكلم ← المايك يرجع ---- */
+      callListen();
+    } catch (e) { out.push({ name:'EXCEPTION', pass:false, extra:String(e && e.message) }); dump(); return; }
 
-      /* ٢) بعد الكلام، المايك يرجع لوحده */
-      setTimeout(function(){
-        var starts0 = window.__srStarts;
-        setTimeout(function(){
-          check('المايك رجع لوحده بعد الكلام', window.__srStarts > starts0, 'starts ' + starts0 + '→' + window.__srStarts);
-
-          /* ٣) الصدى: الكلام المسمع = نفس آخر سطر قاله البوت */
-          window.__heard = 'Hi! Let\\'s talk. Where are you going today?';
-          var st0 = window.__srStarts;
-          var b = document.querySelector('[data-talkmic]') || document.querySelector('[data-talksend]');
-          callListen();
-          setTimeout(function(){
-            check('الصدى ما وقفش المايك', window.__srStarts > st0, 'starts ' + st0 + '→' + window.__srStarts);
-            check('الصدى اتقال للمستخدم', /سمعت صوتي/.test(String(TALK.enc || '')), String(TALK.enc || ''));
-
-            /* ٤) «مش فاهم»: نفس السؤال يرجع، مش سؤال جديد */
-            var askedBefore = (TALK.asked || []).slice(-1)[0];
-            TALK.msgs.push({ role:'user', content:"I don't understand this question" });
-            var t = talkTurn('', "I don't understand this question");
-            check('«مش فاهم» اتعرف عليه', t.understood === false, JSON.stringify(t.understood));
-            check('talkNoUnderstand بالعربي', talkNoUnderstand('مش فاهم السؤال') === true);
-
-            /* ٥) الكارت بيقرا من نفس تصحيح الشات */
-            TALK.msgs = [
-              { role:'user', content:'I have one sister and two Brother' },
-              { role:'assistant', say:'I have one sister and two brothers.', note:'الجمع بتاع brother هو brothers مش brother.', ask:"What is your sister's name?" },
-              { role:'user', content:"I don't understand this question" },
-              { role:'assistant', say:'No problem.', note:'معلش — هقوله تاني بالراحة.', ask:"What is your sister's name?" }
-            ];
-            TALK.busy = false;
-            talkReview();
-            var rep = TALK.rep || { items: [] };
-            check('الكارت فيه الغلطة اللي الشات صححها', rep.items.length === 1 && /brother/i.test(rep.items[0].wrong), JSON.stringify(rep.items));
-            var h = document.querySelector('.card');
-            var cards = Array.prototype.slice.call(document.querySelectorAll('.card')).map(function(x){return x.textContent;}).join(' | ');
-            check('الكارت مش بيقول «مفيش غلط»', cards.indexOf('مفيش غلط') < 0, cards.slice(0, 120));
-
-            /* ٦) قاعدة رقم + جمع في المحرك المحلي */
-            var r = aiRulesFix('I have one sister and two Brother');
-            check('رقم + جمع اتصلحت محليًا', r.ok === false && /two brothers/i.test(r.fixed), r.fixed + ' | ok=' + r.ok);
-
-            /* ٧) مفيش «أخطاء» على شارة الكلمات */
-            var navTxt = (document.getElementById('nav') || {}).textContent || '';
-            check('الشارة اتسمّت مراجعة', navTxt.indexOf('مراجعة') > -1 && navTxt.indexOf('أخطاء') < 0, navTxt.slice(0, 60));
-          }, 400);
-        }, 200);
-      }, 200);
-    } catch (e) {
-      out.push({ name:'EXCEPTION', pass:false, extra:String(e && e.message) });
-    }
     setTimeout(function(){
-      var pre = document.createElement('pre'); pre.id = 'results';
-      pre.textContent = btoa(unescape(encodeURIComponent(JSON.stringify(out))));
-      document.body.appendChild(pre);
-    }, 1600);
+      try {
+        /* ١) المايك يتقفل قبل البوت ما يتكلم */
+        var aborts0 = window.__srAborts, tts0 = window.__tts, startsBefore = window.__srStarts;
+        callSay('Hello there.');
+        var ord = window.__order.slice();
+        check('srStop قبل الـTTS', window.__srAborts > aborts0 && window.__tts > tts0 && ord.lastIndexOf('sr:abort') < ord.lastIndexOf('tts'), ord.join(','));
+        check('الميك اتقفل فعلًا وقت الكلام', TALK.st === 'speak' || window.__srAborts > aborts0, 'st=' + TALK.st + ' aborts=' + window.__srAborts);
+      } catch (e) { out.push({ name:'EXCEPTION-1', pass:false, extra:String(e && e.message) }); }
+
+      /* ٢) بعد ما الكلام يخلص، المايك يرجع لوحده */
+      setTimeout(function(){
+        try {
+          setTimeout(function(){
+            try {
+              check('المايك رجع لوحده بعد الكلام', window.__srStarts > startsBefore && TALK.st === 'listen', 'starts ' + startsBefore + '→' + window.__srStarts + ' st=' + TALK.st);
+
+              /* ٣) الصدى: الكلام المسموع = نفس آخر سطر قاله البوت */
+              TALK.msgs.push({ role:'assistant', say:'Hello there my friend today', content:'Hello there my friend today' });
+              window.__heard = 'Hello there my friend today';
+              window.__srAuto = true;
+              var st0 = window.__srStarts;
+              callListen();
+              setTimeout(function(){
+                try {
+                  check('الصدى اتقال للمستخدم', /سمعت صوتي/.test(String(TALK.enc || '')), String(TALK.enc || ''));
+                  check('الصدى ما وقفش المايك', window.__srStarts > st0, 'starts ' + st0 + '→' + window.__srStarts);
+                  window.__srAuto = false;
+                } catch (e) { out.push({ name:'EXCEPTION-3', pass:false, extra:String(e && e.message) }); }
+
+                try {
+                  /* ٤) «مش فاهم»: نفس السؤال يرجع، مش سؤال جديد */
+                  var t = talkTurn('', "I don't understand this question");
+                  check('«مش فاهم» اتعرف عليه', t.understood === false, JSON.stringify(t.understood));
+                  check('talkNoUnderstand بالعربي', talkNoUnderstand('مش فاهم السؤال') === true);
+
+                  /* ٥) الكارت بيقرا من نفس تصحيح الشات */
+                  TALK.msgs = [
+                    { role:'user', content:'I have one sister and two Brother' },
+                    { role:'assistant', say:'I have one sister and two brothers.', content:'I have one sister and two brothers.', note:'الجمع بتاع brother هو brothers مش brother.', ask:"What is your sister's name?" },
+                    { role:'user', content:"I don't understand this question" },
+                    { role:'assistant', say:'No problem.', content:'No problem.', note:'معلش — هقوله تاني بالراحة.', ask:"What is your sister's name?" }
+                  ];
+                  TALK.busy = false;
+                  talkReview();
+                  var rep = TALK.rep || { items: [] };
+                  check('الكارت فيه الغلطة اللي الشات صححها', rep.items.length === 1 && /brother/i.test(rep.items[0].wrong), JSON.stringify(rep.items));
+                  var cards = Array.prototype.slice.call(document.querySelectorAll('.card')).map(function(x){return x.textContent;}).join(' | ');
+                  check('الكارت مش بيقول «مفيش غلط»', cards.indexOf('مفيش غلط') < 0, cards.slice(0, 120));
+
+                  /* ٦) قاعدة رقم + جمع في المحرك المحلي */
+                  var r = aiRulesFix('I have one sister and two Brother');
+                  check('رقم + جمع اتصلحت محليًا', r.ok === false && /two brothers/i.test(r.fixed), r.fixed + ' | ok=' + r.ok);
+
+                  /* ٧) مفيش «أخطاء» على شارة الكلمات */
+                  var navTxt = (document.getElementById('nav') || {}).textContent || '';
+                  check('الشارة اتسمّت مراجعة', navTxt.indexOf('مراجعة') > -1 && navTxt.indexOf('أخطاء') < 0, navTxt.slice(0, 60));
+                } catch (e) { out.push({ name:'EXCEPTION-4', pass:false, extra:String(e && e.message) }); }
+                dump();
+              }, 1000);
+            } catch (e) { out.push({ name:'EXCEPTION-2', pass:false, extra:String(e && e.message) }); dump(); }
+          }, 250);
+        } catch (e) { out.push({ name:'EXCEPTION-1b', pass:false, extra:String(e && e.message) }); dump(); }
+      }, 150);
+    }, 150);
   }, 700);
 });
 </script>`;

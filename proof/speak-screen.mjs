@@ -31,13 +31,8 @@ window.addEventListener('load', function(){
     var lines = Array.prototype.slice.call(document.querySelectorAll('.fb .fbline')).map(function(x){ return x.textContent; });
     return { verdict: b ? b.textContent.trim() : '', lines: lines };
   }
-  function stepFor(idx){
-    var item = LFBANK.speak[idx];
-    return lfStepFromQ(item, 'speak');
-  }
-  function copyStep(){
-    return lfStepFromQ({ type:'rephrase', ar:'اسأل عن الساعة.', model:'What time is it?', why:'What time + is' }, 'speak');
-  }
+  function stepFor(idx){ return lfStepFromQ(LFBANK.speak[idx], 'speak'); }
+  function copyStep(){ return lfStepFromQ({ type:'rephrase', ar:'اسأل عن الساعة.', model:'What time is it?', why:'What time + is' }, 'speak'); }
   function mount(st){
     LF = { k:'speak', id:'write-1', u:{ n:1, ar:'الوحدة ١', en:'Unit 1' }, steps:[st], i:0, ok:0, wrong:0, picked:null, typed:'', res:null, spkBest:0 };
     LF.spk = null;
@@ -50,44 +45,47 @@ window.addEventListener('load', function(){
       var b = document.querySelector('[data-lfsay]');
       if (!b) return res({ verdict: 'NO-BUTTON', lines: [] });
       b.click();
-      setTimeout(function(){ res(panel()); }, 260);
+      setTimeout(function(){ res(panel()); }, 300);
     });
   }
+  window.aiOnline = function(){ return true; };
+  window.tsayJudge = function(){ return Promise.resolve(window.__judge); };
+
   var cases = [
-    { name:'ساكن فين + I live in Giza', idx:8, heard:'I live in Giza', want:'تمام' },
-    { name:'ساكن فين + I live in Cairo with my family', idx:8, heard:'I live in Cairo with my family', want:'تمام' },
-    { name:'ساكن فين + Giza لوحدها', idx:8, heard:'Giza', want:'قربت' },
-    { name:"ساكن فين + I don't live in Giza", idx:8, heard:"I don't live in Giza", want:'قربت' },
-    { name:'اسمك وبلدك + I live in Giza (ناقص الاسم)', idx:0, heard:'I live in Giza', want:'قربت' },
-    { name:'اسمك وبلدك + My name is Abdelrahman and I live in Giza', idx:0, heard:'My name is Abdelrahman and I live in Giza', want:'تمام' },
-    { name:"اسمك وبلدك + I'm Abdelrahman and I'm from Giza (صيغة تانية)", idx:0, heard:"I'm Abdelrahman and I'm from Giza", want:'تمام' },
-    { name:'السعر + How much is this?', idx:7, heard:'How much is this?', want:'تمام' },
-    { name:'تقليد What time is it? + I would like a ticket', copy:true, heard:'I would like a ticket', want:'قربت' },
-    { name:'تقليد What time is it? + نفس الجملة', copy:true, heard:'What time is it', want:'تمام' }
+    { name:'إجابة: الموديل قال جاوب', idx:8, heard:'I live in Giza', judge:{ answers:true }, want:'تمام' },
+    { name:'إجابة: الموديل قال لأ والفحص المحلي وافق → صمام اتجاه واحد', idx:0, heard:"I'm Abdelrahman and I'm from Giza", judge:{ answers:false }, want:'تمام' },
+    { name:'إجابة: الموديل قال لأ والفحص المحلي كمان لأ', idx:0, heard:'I live in Giza', judge:{ answers:false, hint:'ناقص اسمك' }, want:'قربت' },
+    { name:'إجابة: الموديل مش متاح → مفيش حكم', idx:8, heard:'I live in Giza', judge:null, want:'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' },
+    { name:'إجابة: الجملة الإنجليزي مش معروضة', idx:8, heard:'I live in Giza', judge:{ answers:true }, want:'تمام', noModel:true },
+    { name:'تقليد: نفس الجملة', copy:true, heard:'What time is it', judge:{ answers:true }, want:'تمام' },
+    { name:'تقليد: جملة تانية', copy:true, heard:'I would like a ticket', judge:{ answers:true }, want:'قربت' }
   ];
   (async function(){
     try {
       CloudAuth.isIn = function(){ return true; };
       CloudAuth.user = function(){ return { mail:'s@e.com', name:'طالب' }; };
+      if (document.querySelector('[data-speakshow],[data-lfshow]')) out.push({ name:'زر الإجابة موجود في الصفحة', pass:false, got:'' });
       for (var i = 0; i < cases.length; i++) {
         var c = cases[i];
-        var st = c.copy ? copyStep() : stepFor(c.idx);
-        mount(st);
+        window.__judge = c.judge;
+        mount(c.copy ? copyStep() : stepFor(c.idx));
         var r1 = await say(c.heard);
-        var dom1 = { next: !!document.querySelector('[data-lfnext]'), say: !!document.querySelector('[data-lfsay]'), sayLabel: (document.querySelector('[data-lfsay]') || {}).textContent || '' };
-        var row = { name:c.name, want:c.want, got:r1.verdict, lines:r1.lines, pass:(r1.verdict === c.want), dom: dom1 };
-        /* فشل + محاولة تانية مفتوحة = ممنوع «التالي» */
-        if (c.want === 'قربت' && dom1.next) row.pass = false;
-        /* محاولة تانية: بعد الفشل، الإجابة الصح لازم تعدّي على نفس الخطوة */
-        if (c.want === 'قربت' && c.idx === 8) {
-          var r2 = await say('I live in Cairo');
-          var dom2 = { next: !!document.querySelector('[data-lfnext]') };
-          row.retry = { got: r2.verdict, pass: (r2.verdict === 'تمام' && dom2.next), lines: r2.lines };
-          if (!row.retry.pass) row.pass = false;
+        var next = !!document.querySelector('[data-lfnext]');
+        var row = { name:c.name, want:c.want, got:r1.verdict, lines:r1.lines, pass:(r1.verdict === c.want) };
+        if (c.noModel) {
+          var leaked = !!document.querySelector('.model');
+          row.pass = row.pass && !leaked;
+          if (leaked) row.got += ' (ظهرت جملة إنجليزي)';
         }
-        if (c.want === 'قربت' && row.lines.join(' ').indexOf('جرّب تقول') < 0) row.pass = false;
+        if (r1.lines.join(' ').indexOf('جرّب تقول') > -1) { row.pass = false; row.got += ' (جرّب تقول)'; }
+        if (r1.verdict === 'قربت' && next) { row.pass = false; row.got += ' (التالي مفتوح)'; }
         out.push(row);
       }
+      window.__judge = { answers:true };
+      mount(stepFor(0));
+      await say('I live in Giza');
+      var r2 = await say('My name is Abdelrahman and I live in Giza');
+      out.push({ name:'محاولة تانية على نفس الخطوة', want:'تمام', got:r2.verdict, pass:(r2.verdict === 'تمام' && !!document.querySelector('[data-lfnext]')) });
     } catch (e) {
       out.push({ name:'EXCEPTION', error: String(e && e.message), pass:false });
     }

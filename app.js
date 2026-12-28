@@ -978,9 +978,8 @@ let route = { name: 'home' };
 function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
   const n = $('#nav');
-  const bc = bookCount();
   const cur = route.name === 'topic' ? 'words' : (route.name === 'tsay' || route.name === 'talk') ? 'talk' : route.name;
-  n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '99+' : fmt(bc)}</i>` : ''}<span>${label}</span></button>`).join('');
+  n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
 }
 document.addEventListener('click', (e) => {
   const mg = e.target.closest('[data-micgrant]');
@@ -3507,13 +3506,11 @@ function speakBody(it) {
     ${it.tip ? `<p class="tip" dir="rtl">${bdi(it.tip)}</p>` : ''}
     <button class="rec ${SRES && SRES.state === 'listening' ? 'on' : ''}" data-scheck>${SRES && SRES.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'جرّب تاني' : 'سجّل وقولها بصوتك')}</button>
     ${speakResultHtml(it)}
-    ${showModel ? `<div class="model">
+    ${`<div class="model">
       <div class="between"><span class="kbd">الجملة اللي هتقولها</span><button class="spk sm" data-say="${it.model}">${ico('vol', 15)}</button></div>
       <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
       ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
-    </div>` : (isTest ? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-speakshow>وريّني الإجابة</button>`)}
-    ${(SRES && SRES.state === 'error') ? `<div class="fb" style="background:var(--danger-soft);margin-top:8px"><b>ما سمعتش حاجة</b><span class="fbline">${SRES.code === 'timeout' ? 'المتصفح ما ردّش في ٨ ثواني — يمكن المايك مش متاح أو الإذن مقفول.' : SRES.code === 'not-allowed' ? 'إذن المايك مقفول للسايت — افتحه من إعدادات المتصفح.' : 'ماحصلش تسجيل (' + bdi(SRES.code || 'error') + ').'}</span></div>` : ''}
-    ${(SRES && SRES.state === 'error') ? `<button class="btn primary full" style="margin-top:8px;padding:11px" data-scheck>جرّب تاني</button>` : ''}
+    </div>`}
     ${(SRES && (SRES.state === 'error' || SRES.state === 'unsupported')) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-speakpass>عدّيها من غير احتساب</button>` : ''}
     <button class="btn full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'التالي'}</button>
   </div>`;
@@ -3866,10 +3863,13 @@ function speechPanel(res, opts) {
   if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح بالإنجليزي</span></div>`;
   if (res.state === 'unsupported') return `<div class="fb bad"><b>التسجيل مش شغال على المتصفح ده</b><span class="fbline">المتصفح مابيدعمش التعرف على الكلام. جرّب من Chrome على أندرويد أو الكمبيوتر. الخطوة دي مش هتتحسب من غير ما تتقال بصوت.</span></div>`;
   if (res.state === 'error') {
-    const need = res.code === 'need-permission';
-    return `<div class="fb bad"><b>${need ? 'محتاج إذن المايك' : 'ماحصلش تسجيل'}</b><span class="fbline">${srErrText(res.code)}</span>
+    /* العنوان بيقول السبب الحقيقي: إذن مرفوض ≠ «ماحصلش تسجيل» ≠ «مسمعتش صوت» */
+    const perm = res.code === 'need-permission' || res.code === 'not-allowed' || res.code === 'service-not-allowed' || res.code === 'PermissionDenied' || res.code === 'permission-denied';
+    const label = perm ? (res.code === 'need-permission' ? 'محتاج إذن المايك' : 'المايك مقفول للسايت')
+      : (res.code === 'no-speech' ? 'مسمعتش صوت' : 'التسجيل وقف');
+    return `<div class="fb bad"><b>${label}</b><span class="fbline">${srErrText(res.code)}</span>
       <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-        ${need ? `<button class="btn primary" style="padding:10px 14px" data-micgrant>اسمح بالمايك</button>` : ''}
+        ${perm ? `<button class="btn primary" style="padding:10px 14px" data-micgrant>اسمح بالمايك</button>` : ''}
         <button class="btn ghost" style="padding:10px 14px" data-scheck>جرّب تاني</button>
       </div></div>`;
   }
@@ -3880,10 +3880,11 @@ function speechPanel(res, opts) {
   const unavail = !!(verdict && verdict.unavailable);
   const ok = unavail ? false : (verdict ? !!verdict.ok : v.ok);
   const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : [];
-  const tryLine = (!ok && verdict && verdict.tryLine) ? String(verdict.tryLine) : '';
+  const pending = !!(verdict && verdict.pending);
+  if (pending) return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b><span class="spin"></span> بستراجع الإجابة…</b>
+    ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}</div>`;
   return `<div class="fb ${unavail ? '' : (ok ? 'ok' : 'warn')}">
     <b>${unavail ? 'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' : (ok ? 'تمام' : 'قربت')}</b>
-    ${tryLine ? `<span class="fbline" style="margin-top:6px">جرّب تقول: <span class="en" dir="ltr">${lfMixAr(tryLine)}</span></span>` : ''}
     ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}
     ${notes.slice(0, 1).map((n) => `<span class="fbline" style="margin-top:6px">${bdi(n)}</span>`).join('')}
     ${o.note ? `<span class="fbline" style="margin-top:6px">${o.note}</span>` : ''}
@@ -3893,8 +3894,13 @@ function speakCheck(target) {
   if (!SR) { SRES = { state: 'unsupported' }; render(); return; }
   let rec;
   try { rec = new SR(); } catch (e) { SRES = { state: 'unsupported' }; render(); return; }
+  /* صوت الجهاز والمايك شغال = التعرف بيتقطع على الموبايل. مسار المحادثة بيقفل المايك
+     قبل أي كلام (srStop)، وهنا العكس: بنقفل الكلام قبل ما المايك يبدأ. */
+  try { ttsStop(); } catch (e0) {}
+  SR_LAST = rec;
   rec.lang = 'en-US'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
   SRES = { state: 'listening' };
+  render();   /* الشاشة تتحدث قبل ما التسجيل يبدأ — نفس ترتيب مسار المحادثة */
   /* مهلة: لو المتصفح ما ردّش في ٨ ثواني، الحالة تتقفل برسالة بدل «بسمعك…» للأبد */
   let settled = false;
   const fail = (code) => { if (settled) return; settled = true; try { clearTimeout(timer); } catch (e) {} try { rec.abort && rec.abort(); } catch (e) {} SRES = { state: 'error', code: code }; render(); };
@@ -3923,9 +3929,17 @@ function speakCheck(target) {
     }
     render();
   };
-  rec.onend = () => { try { clearTimeout(timer); } catch (e2) {} if (SRES && SRES.state === 'listening') { SRES = { state: 'error', code: 'no-speech' }; render(); } };
+  rec.onend = () => {
+    try { clearTimeout(timer); } catch (e2) {}
+    if (!SRES || SRES.state !== 'listening') return;
+    /* السبب الحقيقي: الإذن مرفوض ≠ «مسمعتش صوت» */
+    micPermState().then((st) => {
+      if (!SRES || SRES.state !== 'listening') return;
+      SRES = { state: 'error', code: st === 'denied' ? 'not-allowed' : (st === 'prompt' ? 'need-permission' : 'no-speech') };
+      render();
+    }).catch(() => { if (SRES && SRES.state === 'listening') { SRES = { state: 'error', code: 'no-speech' }; render(); } });
+  };
   try { rec.start(); } catch (e) { fail('start'); return; }
-  render();
 }
 function speakSelfPass() {
   if (!RUN || !RUN.steps[RUN.i] || RUN.steps[RUN.i].kind !== 'speak') return;
@@ -10598,16 +10612,30 @@ function lfSaySpec(step) {
   if (!phrases.length) return null;
   return { alts: phrases.map((x) => [x]), min: 2 };
 }
+/* توكنز للمقارنة: «2» و«two» حاجة واحدة، و«brothers/brother» حاجة واحدة، والترتيب حر */
+const LF_CHK_NUMW = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
+/* توكنز المقارنة: «2» و«two» حاجة واحدة، «brothers/brother» حاجة واحدة، والترتيب حر */
+function lfChkToks(t) {
+  return lfNormTxt(t).split(' ').map((w) => {
+    let x = String(w || '').toLowerCase().replace(/[^a-z0-9']/g, '');
+    if (!x) return '';
+    Object.keys(LF_CHK_NUMW).forEach((k) => { if (x === LF_CHK_NUMW[k]) x = k; });
+    if (x.length > 3 && /ies$/.test(x)) x = x.slice(0, -3) + 'y';
+    else if (x.length > 4 && /(ches|shes|xes|sses)$/.test(x)) x = x.slice(0, -2);
+    else if (x.length > 3 && /s$/.test(x) && !/ss$/.test(x)) x = x.slice(0, -1);
+    return x;
+  }).filter(Boolean);
+}
 function lfSayCheck(text, spec) {
   if (!spec || !spec.alts || !spec.alts.length) return { ok: null, miss: [] };
-  const t = ' ' + lfNormTxt(text) + ' ';
+  const got = lfChkToks(text);
+  const has = (w) => got.indexOf(w) > -1;
   const miss = [];
   spec.alts.forEach((group) => {
-    const hit = group.some((q) => t.indexOf(' ' + lfNormTxt(q) + ' ') >= 0);
+    const hit = group.some((q) => lfChkToks(q).every(has));
     if (!hit) miss.push(group[0]);
   });
-  const words = lfNormTxt(text).split(' ').filter(Boolean).length;
-  return { ok: (!miss.length && words >= (spec.min || 2)), miss: miss, words: words };
+  return { ok: (!miss.length && got.length >= (spec.min || 2)), miss: miss, words: got.length };
 }
 /* أي لاتيني جوه جملة عربية بيتحوّط في bdi عشان مايتقلبش في العرض */
 function lfMixAr(t) {
@@ -11011,22 +11039,23 @@ function screenLFlow(k, id) {
     /* رسالة الفشل نتيجة محاولة حقيقية في الجلسة دي — مش حالة مشتقة من تقدم متخزن */
     if (res && res.state === 'error' && !LF._tried) res = null;
     const done = !!(res && res.state === 'done');
-    /* نوع «إجابة»: مفيش جملة نموذجية أصلًا — السؤال هو المطلوب */
-    const showModel = !st.answerType && (done || LF.showModel);
+    /* نوع «إجابة»: مفيش جملة نموذجية أصلًا — السؤال هو المطلوب، ومفيش زر إجابة */
+    const showModel = !st.answerType;
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:14px">${lfMixAr(it.q)}</b>
         ${it.tip ? `<p class="kbd" dir="${lfTipDir(it.tip)}" style="margin-top:6px;text-align:right">${lfMixAr(it.tip)}</p>` : ''}
         <button class="rec ${res && res.state === 'listening' ? 'on' : ''}" data-lfsay>${res && res.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'سجّل تاني' : 'سجّل وقولها بصوتك')}</button>
         ${speechPanel(res, { best: LF.spkBest || 0 })}
-        ${(st.answerType && done) ? '' : (showModel ? `<div class="model">
+        ${!showModel ? '' : `<div class="model">
           <div class="between"><span class="kbd">الجملة اللي هتقولها</span><button class="spk sm" data-lfplay="${String(it.model).replace(/"/g, '&quot;')}">${ico('vol', 15)}</button></div>
           <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
           ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
-        </div>` : (st.answerType ? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة</button>`))}
+        </div>`}
         ${(() => {
           /* محاولة تانية مفتوحة = مفيش «التالي»: لازم يقولها تاني أو يتخطى بنفسه */
           const v = res && res.verdict;
+          if (done && v && v.pending) return '';
           if (done && v && v.retry && !v.ok) return `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfsay>${ico('mic', 15)} جرّب تاني</button><button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfskip="1">تخطّي</button>`;
           return (done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`;
         })()}
@@ -14321,7 +14350,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.333';
+const APP_VER = '5.334';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -14648,31 +14677,42 @@ function bind() {
         const target = String(item.model || st.say || '');
         st.tries = (st.tries || 0) + 1;
         let verdict;
+        const canAsk = typeof tsayJudge === 'function' && typeof aiOnline === 'function' && aiOnline();
         if (st.answerType) {
-          /* «إجابة»: شرط قابل للقياس من السؤال نفسه — مفيش موديل في القرار */
-          const chk = lfSayCheck(heard, lfSaySpec(st));
-          if (chk.ok === null) verdict = { ok: true, notes: [] };          /* مفيش شرط = ما نوقفوش */
-          else if (chk.ok) verdict = { ok: true, notes: [] };
-          else verdict = { ok: false, notes: [], retry: st.tries < 2, tryLine: target };
+          /* «إجابة»: الحكم للموديل على سؤال واحد — «هل الرد ده بيجاوب على السؤال؟»
+             ومفيش حكم محلي هنا خالص: الفحص المحلي صمام أمان اتجاه واحد بس (تحت). */
+          verdict = canAsk ? { ok: false, pending: true, notes: [] } : { unavailable: true, ok: false, notes: [] };
         } else {
-          /* «تقليد»: المقارنة بالنص شغالة محليًا — من غير نسبة ولا «كلمات زيادة» */
+          /* «تقليد»: الجملة قدامه — مقارنة بالنص مش حكم على إجابة */
           const v = srView(res);
           verdict = { ok: v.ok, notes: [] };
-          if (!v.ok && st.tries < 2) { verdict.retry = true; verdict.tryLine = target; }
+          if (!v.ok && st.tries < 2) verdict.retry = true;
         }
         LF.spk = Object.assign({}, res, { verdict: verdict });
         render();
-        /* الموديل ملاحظات لغوية بس — مش بيغيّر الحكم ولا بيوقف المهمة */
-        if (typeof tsayJudge === 'function' && typeof aiOnline === 'function' && aiOnline()) {
+        if (st.answerType && canAsk) {
           const ask = item.q || st.ar || '';
-          tsayJudge(heard, { ar: ask, copy: !st.answerType, say: st.answerType ? '' : target }).then((v) => {
-            if (!LF || LF.steps[LF.i] !== st || !v || !LF.spk || !LF.spk.verdict) return;
+          Promise.resolve(tsayJudge(heard, { ar: ask, copy: false })).then((v) => {
+            if (!LF || LF.steps[LF.i] !== st || !LF.spk) return;
+            if (!v) {
+              /* الموديل ما ردّش: ما بنحكمش — بنقول إننا مش قادرين نراجع دلوقتي */
+              LF.spk = Object.assign({}, LF.spk, { verdict: { unavailable: true, ok: false, notes: [] } });
+              render();
+              return;
+            }
+            let ok = (v.answers !== false);
+            /* صمام أمان اتجاه واحد: يقدر يحوّل الرفض لـ«تمام»، وعمره ما بيرفض */
+            if (!ok) { const chk = lfSayCheck(heard, lfSaySpec(st)); if (chk.ok === true) ok = true; }
             const note = String(v.hint || v.why || '').trim();
-            if (!note) return;
-            const cur = LF.spk.verdict;
-            LF.spk = Object.assign({}, LF.spk, { verdict: Object.assign({}, cur, { notes: [note] }) });
+            const nv = { ok: ok, notes: note ? [note] : [] };
+            if (!ok && st.tries < 2) nv.retry = true;
+            LF.spk = Object.assign({}, LF.spk, { verdict: nv });
             render();
-          }).catch(() => {});
+          }).catch(() => {
+            if (!LF || LF.steps[LF.i] !== st || !LF.spk) return;
+            LF.spk = Object.assign({}, LF.spk, { verdict: { unavailable: true, ok: false, notes: [] } });
+            render();
+          });
         }
         return;
       }
@@ -14680,7 +14720,6 @@ function bind() {
       render();
     });
   }));
-  app.querySelectorAll('[data-lfshow]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.showModel = true; render(); } }));
   const mdOk = app.querySelector('[data-lfmodalok]'); if (mdOk) mdOk.addEventListener('click', () => { LFMODAL = null; closeModal(); render(); });
   const mdWrap = app.querySelector('[data-lfmodal]');
   if (mdWrap) mdWrap.addEventListener('click', (e) => { if (e.target === mdWrap) { LFMODAL = null; closeModal(); render(); } });
@@ -15041,15 +15080,15 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     if (nx) nx.addEventListener('click', nextStep);
     const rc = app.querySelector('[data-rec]');
     if (rc) rc.addEventListener('click', toggleRec);
-    const sc = app.querySelector('[data-scheck]');
-    if (sc) sc.addEventListener('click', () => { const it = RUN && RUN.steps[RUN.i]; if (it) speakCheck(it.model); });
+    app.querySelectorAll('[data-scheck]').forEach((sc) => sc.addEventListener('click', () => { const it = RUN && RUN.steps[RUN.i]; if (it) speakCheck(it.model); }));
     const spkPass = app.querySelector('[data-speakpass]');
     if (spkPass) spkPass.addEventListener('click', speakSelfPass);
-    if (RUN && !RUN.done && RUN.steps[RUN.i] && RUN.spokeFor !== RUN.i) {
+    const micOn = () => { try { return !!(SRES && SRES.state === 'listening'); } catch (e) { return false; } };
+    if (RUN && !RUN.done && RUN.steps[RUN.i] && RUN.spokeFor !== RUN.i && !micOn()) {
       RUN.spokeFor = RUN.i;
       const it = RUN.steps[RUN.i];
       const say = it.kind === 'word' ? it.w.en : it.say;
-      if (say) setTimeout(() => speak(say), 300);
+      if (say) setTimeout(() => { if (!micOn()) speak(say); }, 300);
     }
   }
   const rb = $('#resetBtn');
@@ -15109,7 +15148,20 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then((reg) => {
-    const notify = () => { try { showUpdateBar(APP_VER); } catch (e) {} };
+    /* رقم الشريط = نسخة الـSW الجديدة، ومش بيظهر غير لو هي أحدث من الصفحة.
+       لو مقدرناش نقرا الرقم، مفيش شريط: شريط غلط أوحش من مفيش شريط. */
+    const notify = () => {
+      try {
+        fetch('./sw.js?ts=' + Date.now(), { cache: 'no-store' })
+          .then((r) => r.text())
+          .then((t) => {
+            const m = String(t).match(/CACHE = 'a1w-v([0-9.]+)-/);
+            if (!m) return;
+            if (verNewer(m[1], APP_VER)) showUpdateBar(m[1]);
+          })
+          .catch(() => {});
+      } catch (e) {}
+    };
     /* المتصفح بيؤجّل فحص sw.js — فبنسأله بنفسنا في كل فتحة وكل رجوع للتبويب.
        لما اسم الكاش يتغير، النسخة الجديدة تتسجّل، والتحديث يظهر في الشريط. */
     const ask = () => { try { reg.update(); } catch (e) {} };
