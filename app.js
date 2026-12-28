@@ -1334,7 +1334,8 @@ function screenHome() {
   const goalPct = clamp(Math.round((wordsN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
   const goalMet = wordsN > 0 && wordsN >= S.goal;
-  const masteryDetail = masteredN ? 'و' + fmt(learned) + ' بدأتها' : (nearM ? 'أقرب كلمة للاتقان: ' + nearM.w.en + ' — ' + (nearM.m.recall >= 2 ? 'فاضل لها استدعاء واحد' : 'فاضل لها استدعاءين') : 'لسه مفيش كلمة بدأتها');
+  /* مفيش رقم ناقص أحسن من رقم غلط: السطر بيسمّي الكلمة بس، من غير عدّ استدعاء/إنتاج */
+  const masteryDetail = masteredN ? 'و' + fmt(learned) + ' بدأتها' : (nearM ? 'أقرب كلمة للاتقان: ' + nearM.w.en : 'لسه مفيش كلمة بدأتها');
   const heroBig = goalMet ? 'خلصت هدف النهاردة ✓' : (masteredN ? fmt(masteredN) + ' متقنة' : 'لسه مفيش كلمة وصلت للإتقان');
   /* B9: الرقم عدد إجابات، والهدف عدد كلمات — لازم الاسم يقول كده */
   const heroSub = goalMet ? ('عملت ' + fmt(todayN) + ' إجابة النهاردة · هدفك ' + fmt(S.goal) + ' كلمة جديدة') : masteryDetail;

@@ -995,3 +995,19 @@ check('سؤال بلا why والموديل فشل: «الصح: …» بيظهر
   assert(f({ why: '', rule: '' }) === '', 'بيطلع صندوق فاضي لما مفيش شرح');
   return 'شرح فاضي → مفيش صندوق · «الصح» لسه بيظهر';
 });
+
+/* ---------- سطر أقرب كلمة: مفيش رقم ---------- */
+check('سطر «أقرب كلمة للاتقان» بلا أرقام ناقصة (recall=0 و recall=2)', () => {
+  const line = (html.match(/const masteryDetail = [^\n]*/) || [])[0];
+  assert(line, 'masteryDetail مش موجود');
+  assert(line.indexOf('استدعاء') < 0, 'السطر لسه بيعدّ الاستدعاءات: ' + line);
+  assert(/أقرب كلمة للاتقان/.test(line), 'السطر مش بيسمّي الكلمة');
+  /* الحالة الواقعية: نفس التعبير بيتنفّذ بأي عدّاد من غير ما يطلع رقم */
+  const fn = new Function('masteredN', 'learned', 'nearM', 'fmt',
+    'return (function(){ ' + line + ' return masteryDetail; })();');
+  const r0 = fn(0, 0, { w: { en: 'hello' }, m: { recall: 0, produce: 0 } }, (x) => String(x));
+  const r2 = fn(0, 0, { w: { en: 'hello' }, m: { recall: 2, produce: 0 } }, (x) => String(x));
+  assert(r0 === 'أقرب كلمة للاتقان: hello', 'recall=0 طلع: ' + r0);
+  assert(r2 === 'أقرب كلمة للاتقان: hello', 'recall=2 طلع: ' + r2);
+  return 'recall=0 و recall=2 → نفس الجملة بلا أرقام';
+});
