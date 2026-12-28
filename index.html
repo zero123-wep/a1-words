@@ -280,6 +280,8 @@ html[data-theme="dark"] .mode .sw{border-color:rgba(255,255,255,.2)}
   background:var(--ico-grad);border:1px solid var(--line2)}
 /* rows */
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line)}
+/* صفوف كتير في نفس الشاشة: الرسم يتأجل للي ظاهر بس */
+.wrow{content-visibility:auto;contain-intrinsic-size:auto 56px}
 .wrow:last-child{border-bottom:0}
 .wrow .l .en{font-family:Manrope,sans-serif;font-size:16px;font-weight:800}
 .wrow .l .ar{font-size:13px;color:var(--ink2);margin-top:2px}
@@ -2140,7 +2142,16 @@ const P = {
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="M15 6l-6 6 6 6"/>',
 };
+const _icoCache = new Map();
 function ico(n, s = 18, extra = '') {
+  const ck = n + '|' + s + '|' + extra;
+  const hit = _icoCache.get(ck);
+  if (hit) return hit;
+  const out = _icoBuild(n, s, extra);
+  if (_icoCache.size < 400) _icoCache.set(ck, out);
+  return out;
+}
+function _icoBuild(n, s = 18, extra = '') {
   return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;vertical-align:-.15em;${extra}">${P[n] || ''}</svg>`;
 }
 
@@ -13507,7 +13518,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.254';
+const APP_VER = '5.255';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -14268,7 +14279,9 @@ const CLOUD = {
   anonKey: 'sb_publishable_PKT0lj_seHaDgGBKO_r_Og_zoHsYx6W',      // publishable — آمن في المتصفح
   project: 'lwidkpzpcfyncmhvwizr',
   masteryCols: true,           // ميجريشن 20261227000400 اشتغل — الأعمدة التفصيلية بتتزامن
-  region: 'eu-west-2'
+  region: 'eu-west-2',
+  /* مزامنة دفتر الأخطاء والإحصاءات — بتتفعّل بعد تنفيذ ميجريشن user_book/user_stats */
+  bookSync: false
 };
 
 /* تشخيص المزامنة — يتقرأ من الكونسول: window.__syncDebug */
@@ -14316,7 +14329,9 @@ const WIPE_TABLES = [
   'lesson_progress',
   'activity_log',
   'client_telemetry',
-  'coach_calls'
+  'coach_calls',
+  'user_book',
+  'user_stats'
 ];
 async function cloudWipeAll() {
   const s = (typeof CloudAuth !== 'undefined' && CloudAuth.session) ? CloudAuth.session() : null;
@@ -14324,7 +14339,8 @@ async function cloudWipeAll() {
   const token = s && s.access_token;
   if (!uid || !token) return { ok: false, reason: 'no_user' };
   const detail = {};
-  for (const t of WIPE_TABLES) {
+  const tables = WIPE_TABLES.filter((t) => CLOUD.bookSync || (t !== 'user_book' && t !== 'user_stats'));
+  for (const t of tables) {
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
     detail[t] = { ok: r.ok, status: r.status || 0 };
   }
@@ -14494,6 +14510,33 @@ var CloudSync = {
     return out;
   },
 
+  /* دفتر الأخطاء — صف لكل عنصر */
+  bookSnapshot() {
+    const M = (typeof S !== 'undefined' && S.mistakes) ? S.mistakes : {};
+    const out = [];
+    for (const id in M) {
+      const e = M[id] || {};
+      out.push({
+        item_id: String(id).slice(0, 120),
+        wrong: e.s ? String(e.s).slice(0, 160) : null,
+        mistake_count: Math.max(0, Number(e.c || 1)),
+        rule: e.r ? String(e.r).slice(0, 60) : null,
+        last_seen: new Date(Number(e.t) || Date.now()).toISOString()
+      });
+    }
+    return out;
+  },
+  /* الإحصاءات — صف واحد */
+  statsSnapshot() {
+    if (typeof S === 'undefined') return null;
+    return {
+      xp: Math.max(0, Number(S.xp || 0)),
+      streak: Math.max(0, Number(S.streak || 0)),
+      last_day: S.lastDay || null,
+      days: (S.days && typeof S.days === 'object') ? S.days : {}
+    };
+  },
+
   /* سجل الدروس اللي خلصها (أي مهارة) */
   lessonSnapshot() {
     const L = (typeof S !== 'undefined' && S.lessons) ? S.lessons : {};
@@ -14549,7 +14592,32 @@ var CloudSync = {
       if (r2.ok) lessons = body2.length;
       else { ok = false; if (!error) error = r2.body; }
     }
-    return { ok: ok, status: status, pushed: pushed, lessons: lessons, error: error };
+    /* دفتر الأخطاء: upsert على (user_id,item_id) — mistake_count مش count */
+    let book = 0;
+    const brows = CLOUD.bookSync ? this.bookSnapshot() : [];
+    if (brows.length) {
+      const body3 = brows.map((r) => Object.assign({ user_id: uid }, r));
+      const r3 = await cloudRest('user_book?on_conflict=user_id,item_id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(body3)
+      }, token);
+      if (r3.ok) book = body3.length;
+      else { ok = false; if (!error) error = r3.body; }
+    }
+    /* الإحصاءات: upsert على user_id */
+    let stats = 0;
+    const st = CLOUD.bookSync ? this.statsSnapshot() : null;
+    if (st) {
+      const r4 = await cloudRest('user_stats?on_conflict=user_id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify([Object.assign({ user_id: uid }, st)])
+      }, token);
+      if (r4.ok) stats = 1;
+      else { ok = false; if (!error) error = r4.body; }
+    }
+    return { ok: ok, status: status, pushed: pushed, lessons: lessons, book: book, stats: stats, error: error };
   },
 
   /* دمج: السيرفر أحدث → ياخد، المحلي أحدث → يفضل */
@@ -14598,8 +14666,69 @@ var CloudSync = {
     const rows = Array.isArray(r.body) ? r.body : [];
     const applied = this.merge(rows);
     const lessons = await this.pullLessons(token);
+    const book = CLOUD.bookSync ? await this.pullBook(token) : 0;
+    const stats = CLOUD.bookSync ? await this.pullStats(token) : 0;
     this.lastSync = Date.now();
-    return { ok: true, rows: rows.length, applied: applied, lessons: lessons };
+    return { ok: true, rows: rows.length, applied: applied, lessons: lessons, book: book, stats: stats };
+  },
+
+  /* دفتر الأخطاء: greatest على mistake_count — مش جمع، ومش آخر كتابة */
+  async pullBook(token) {
+    try {
+      const r = await cloudRest('user_book?select=item_id,wrong,mistake_count,rule,last_seen,updated_at', { method: 'GET' }, token);
+      if (!r.ok || !Array.isArray(r.body)) return 0;
+      if (typeof S === 'undefined') return 0;
+      if (!S.mistakes) S.mistakes = {};
+      let changed = 0;
+      r.body.forEach((row) => {
+        const id = String(row.item_id || '');
+        if (!id) return;
+        const seen = Date.parse(row.last_seen || row.updated_at || 0) || 0;
+        const cur = S.mistakes[id];
+        const remoteCount = Math.max(0, Number(row.mistake_count || 0));
+        if (!cur) { S.mistakes[id] = { c: remoteCount, t: seen, s: row.wrong || '', r: row.rule || undefined }; changed++; return; }
+        const localCount = Math.max(0, Number(cur.c || 0));
+        const best = Math.max(localCount, remoteCount);   /* greatest */
+        const t = Math.max(Number(cur.t || 0), seen);
+        if (best !== localCount || t !== Number(cur.t || 0) || (!cur.s && row.wrong)) {
+          S.mistakes[id] = { c: best, t: t, s: cur.s || row.wrong || '', r: cur.r || row.rule || undefined };
+          changed++;
+        }
+      });
+      if (changed && typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
+      return changed;
+    } catch (e) { return 0; }
+  },
+  /* الإحصاءات: greatest للـxp والستريك · reset_at بيحسم المسح */
+  async pullStats(token) {
+    try {
+      const r = await cloudRest('user_stats?select=xp,streak,last_day,days,reset_at,updated_at', { method: 'GET' }, token);
+      if (!r.ok || !Array.isArray(r.body) || !r.body.length) return 0;
+      if (typeof S === 'undefined') return 0;
+      const row = r.body[0];
+      let changed = 0;
+      const rx = Math.max(0, Number(row.xp || 0)), rs = Math.max(0, Number(row.streak || 0));
+      if (rx > Number(S.xp || 0)) { S.xp = rx; changed++; }
+      if (rs > Number(S.streak || 0)) { S.streak = rs; changed++; }
+      if (row.last_day && String(row.last_day) > String(S.lastDay || '')) { S.lastDay = String(row.last_day); changed++; }
+      if (row.days && typeof row.days === 'object') {
+        S.days = S.days || {};
+        for (const k in row.days) {
+          const v = Math.max(0, Number(row.days[k] || 0));
+          if (v > Number(S.days[k] || 0)) { S.days[k] = v; changed++; }
+        }
+      }
+      /* مسح على جهاز تاني = أي خطأ أقدم من reset_at يتمسح هنا كمان */
+      const reset = Date.parse(row.reset_at || 0) || 0;
+      if (reset && S.mistakes) {
+        for (const id in S.mistakes) {
+          const t = Number((S.mistakes[id] || {}).t || 0);
+          if (!t || t < reset) { delete S.mistakes[id]; changed++; }
+        }
+      }
+      if (changed && typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
+      return changed;
+    } catch (e) { return 0; }
   },
 
   /* دروس خلصت على جهاز تاني — بترجع للسجل المحلي */

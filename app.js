@@ -751,7 +751,16 @@ const P = {
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="M15 6l-6 6 6 6"/>',
 };
+const _icoCache = new Map();
 function ico(n, s = 18, extra = '') {
+  const ck = n + '|' + s + '|' + extra;
+  const hit = _icoCache.get(ck);
+  if (hit) return hit;
+  const out = _icoBuild(n, s, extra);
+  if (_icoCache.size < 400) _icoCache.set(ck, out);
+  return out;
+}
+function _icoBuild(n, s = 18, extra = '') {
   return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;vertical-align:-.15em;${extra}">${P[n] || ''}</svg>`;
 }
 
@@ -12118,7 +12127,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.254';
+const APP_VER = '5.255';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
