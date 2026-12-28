@@ -622,7 +622,7 @@ check('اختبار الموضوع مفتوح في أي وقت — التقدم 
   assert(html.indexOf('data-lockquiz') < 0, 'لسه فيه زرار مقفول للاختبار');
   assert(/data-quiz="\$\{name\}"/.test(html), 'الاختبار مش موصول بالضغط');
   assert(html.indexOf('مقفول لحد ما تبدأ') < 0, 'لسه فيه نص قفل');
-  assert(html.indexOf("بدأت ' + fmt(st.done) + ' (' + fmt(st.pct) + '٪)") >= 0, 'نسبة «بدأت» مش معروضة بشكل مسمّى');
+  assert(html.indexOf("بدأت ' + fmt(st.done) + ' (' + fmt(st.pct) + '%)") >= 0, 'نسبة «بدأت» مش معروضة بشكل مسمّى');
   return 'مفتوح + التقدم معروض';
 });
 
@@ -700,11 +700,11 @@ check('دفتر الأخطاء: ٣ صح على التوالي بتشيل الك�
 
 check('شاشة الموضوع: نسبة واحدة مسمّاة بنفس بسطها ومقامها', () => {
   assert(/const statLine = cnt\(st\.pool\.length, 'word'\)/.test(html), 'مفيش سطر أرقام واحد');
-  assert(html.indexOf("بدأت ' + fmt(st.done) + ' (' + fmt(st.pct) + '٪)") >= 0, 'النسبة مش مسمّاة «بدأت» بالعدد اللي جنبها');
+  assert(html.indexOf("بدأت ' + fmt(st.done) + ' (' + fmt(st.pct) + '%)") >= 0, 'النسبة مش مسمّاة «بدأت» بالعدد اللي جنبها');
   assert(html.indexOf('تقدمك في الموضوع') < 0, 'كارت التقدم القديم لسه موجود');
   const pool = 40, done = 4;
   assert(Math.round((done / pool) * 100) === 10, 'حساب النسبة غلط');
-  return 'سطر واحد: «٤٠ كلمة · بدأت ٤ (١٠٪) · ٠ متقنة»';
+  return 'سطر واحد: «٤٠ كلمة · بدأت ٤ (١٠%) · ٠ متقنة»';
 });
 
 check('سؤال كتابة بإجابة صحيحة: زرار «كمّل» موجود والجلسة بتتقدّم (B1)', () => {
@@ -1067,7 +1067,7 @@ check('دفتر الأخطاء: سطر الشرح المكرر بيتشال، و
   assert(sameMeaning('second مش معناه الأول', 'كلمة second معناها الثاني مش الأول') === true, 'الجملتين المتكررتين عدّوا');
   assert(sameMeaning('second معناها الثاني مش الأول', 'الفعل بيتصرّف مع he و she') === false, 'جملتين مختلفتين اتشالوا');
   assert(html.indexOf('if (fallback && fallback.why && outWhy !== fallback.why && sameMeaning(outWhy, fallback.why))') >= 0, 'الحرس مش موصول بمسار الشرح');
-  return 'تشابه ٥٠٪+ = سطر واحد · الحرس موصول';
+  return 'تشابه ٥٠%+ = سطر واحد · الحرس موصول';
 });
 
 /* ---------- حرس الشرح: سطر واحد على الأقل ---------- */
@@ -1143,7 +1143,7 @@ check('الأرقام: كل واجهة المنصة لاتينية (33 يظهر 
   assert(f('٢٠') === '20', '٢٠ مش 20: ' + f('٢٠'));
   assert(f('خلصت ٣١ من ٤٥ درس') === 'خلصت 31 من 45 درس', 'السطر العربي مش لاتيني');
   assert(f('٤٥ وحدة') === '45 وحدة', 'عدّاد الوحدات مش لاتيني');
-  assert(f('٧٥٪') === '75%', 'النسبة العربية لسه مختلطة: ' + f('٧٥٪'));
+  assert(f('٧٥%') === '75%', 'النسبة العربية لسه مختلطة: ' + f('٧٥%'));
   assert(f('١٬١٨٤') === '1,184', 'الفاصل الألفي مش متحوّل: ' + f('١٬١٨٤'));
   assert(!/const adg|\.adg\{/.test(html), 'كلاس adg لسه موجود');
   return '٣٣→33 · ٢٠→20 · ٣١→31 · ٤٥→45';
@@ -2231,7 +2231,7 @@ check('b32: الدقة خرجت من معادلة التوصية', () => {
   assert(fn, 'skillNeed مش موجودة');
   assert(fn.indexOf('accGap') < 0, 'لسه فيه accGap جوه المعادلة');
   assert(!/need: Math\.round\([^)]*acc/.test(fn), 'الدقة لسه داخلة في need');
-  assert(/\(100 - cov\) \* 0\.8/.test(fn), 'الأوزان مش تغطية ٨٠٪ + إهمال ٢٠٪');
+  assert(/\(100 - cov\) \* 0\.8/.test(fn), 'الأوزان مش تغطية ٨٠% + إهمال ٢٠%');
   const why = (src.match(/function skillWhy\(w\) \{[\s\S]*?\n\}\n/) || [])[0];
   assert(why && why.indexOf('دقتك') < 0, 'skillWhy لسه بيقول «دقتك»');
   return 'تغطية + إهمال بس';
@@ -2256,7 +2256,7 @@ check('b32: حارس سطر التوصية بيرفض النسبة والنص ا
   assert(fn, 'recoLineOk مش موجودة');
   const f = new Function(fn + '; return recoLineOk;')();
   assert(f('بتنسى الـ-s في الفعل مع he/she — افتح درس الأفعال الشائعة') === true, 'سطر عادي اترفض');
-  assert(f('دقتك ٥٩٪ في القواعد') === false, 'سطر فيه نسبة عدّى');
+  assert(f('دقتك ٥٩% في القواعد') === false, 'سطر فيه نسبة عدّى');
   assert(f('accuracy 59 percent') === false, 'سطر إنجليزي عدّى');
   assert(f('جرّب تاني بعدين') === false, 'رسالة ممنوعة عدّت');
   assert(f('') === false, 'سطر فاضي عدّى');
@@ -2567,7 +2567,7 @@ check('b64: زرار الصوت بره كارت الجملة — الجملة ب
   /* ٢) الزرار في الشريط العلوي: بينه وبين العدد سطر واحد بس (مفيش data-decktoggle بينهم) */
   const head = d.slice(sayIdx, d.indexOf('</div>', d.indexOf('من ${fmt(total)}')));
   assert(/data-decksay/.test(head) && /من \$\{fmt\(total\)\}/.test(head), 'الزرار مش جنب العدّاد في الشريط العلوي');
-  /* ٣) الجملة مش محبوسة في صف flex مع الزرار — العرض ١٠٠٪ ومفيش justify-content:center على الحاوية */
+  /* ٣) الجملة مش محبوسة في صف flex مع الزرار — العرض ١٠٠% ومفيش justify-content:center على الحاوية */
   const wrap = d.slice(d.indexOf('<!-- b64'), d.indexOf('data-decktoggle'));
   assert(/width:100%/.test(wrap), 'حاوية الجملة مش بعرض كامل');
   assert(!/display:flex/.test(wrap), 'الجملة لسه في صف flex');
@@ -2901,8 +2901,8 @@ check('20: الاسم بيتحفظ وقت التسجيل مش بعد ما الخ
 
 check('22: «تقدمك» و«متقنة» — نفس الرقم بنفس الاسم', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(!/دروس خلصت \$\{fmt\(r\.pct\)\}٪/.test(src), 'الرقم المركّب لسه مسمّى «دروس خلصت»');
-  assert(/تقدمك \$\{fmt\(r\.pct\)\}٪/.test(src), 'التسمية الجديدة مش موجودة');
+  assert(!/دروس خلصت \$\{fmt\(r\.pct\)\}%/.test(src), 'الرقم المركّب لسه مسمّى «دروس خلصت»');
+  assert(/تقدمك \$\{fmt\(r\.pct\)\}%/.test(src), 'التسمية الجديدة مش موجودة');
   assert(/متقنة \$\{_n\(w\.mastered\)\}/.test(src), 'عدد الكلمات المتقنة لسه مسمّى «كلمات»');
   return 'label = metric';
 });
@@ -3788,4 +3788,16 @@ check('b106: شاشة التقدم — صفر واحد · أرقام معزول�
   assert(a.indexOf('data-verdiag="1">') >= 0 && a.indexOf('<div class="card" style="padding:11px 14px;margin-top:10px;text-align:center" data-verdiag="1">') < 0, 'كارت النسخة لسه كارت');
   assert(a.indexOf('النسخة <span class="en" dir="ltr">${APP_VER}</span>') >= 0, 'رقم النسخة مش معزول/مش لاتيني');
   return '٣ عيوب';
+});
+
+check('b107: صفر واحد في كل المسارات · % لاتيني · أرقام معزولة في كل شاشة', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(a.indexOf('function zeroSlots() { return 0; }') >= 0, 'zeroSlots لسه بتحوّل الصفر لشرطة');
+  assert(a.indexOf("if (t === '0' || t === '\\u0660') { node.textContent = '\\u2014'; n++; }") < 0, 'sweepNumbers لسه بتحوّل الصفر لشرطة');
+  assert(a.indexOf('function isolateNums(root)') >= 0 && a.indexOf('isolateNums(app);') >= 0, 'عزل الأرقام مش موصول بالرسم');
+  assert(a.indexOf('٪') < 0, 'لسه فيه علامة نسبة عربية في app.js');
+  assert(a.indexOf('<span style="unicode-bidi:isolate">·</span>') >= 0, 'الفاصل · مش معزول');
+  assert(a.indexOf('شغال: <span class="en" dir="ltr">') >= 0, 'صياغة «شغال: N» مش موجودة');
+  assert(a.indexOf('إنجاز · اتحقق') >= 0, 'صياغة «N إنجاز» مش موجودة');
+  return 'صفر · % · عزل';
 });
