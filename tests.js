@@ -2515,7 +2515,7 @@ check('b60: عارض الجملة — دوسة في أي حتة + خط تلقا�
 check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* b110: groq رجع للترتيب — السيرفر بيرد 200 عليه ومكانش مستخدم */
-  assert(src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm']") >= 0, 'groq مش في الترتيب بعد gemini');
+  assert(src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm']") >= 0, 'groq مش في الترتيب بعد gemini');
   assert(/e\.status === 429 \|\| e\.status === 503/.test(src) && /a === 0 \? 700 : 1800/.test(src), 'مفيش backoff');
   const a = src.indexOf('function talkLocalReply(');
   const b = src.indexOf('function talkVerdict(');
@@ -3870,13 +3870,21 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
 
 check('b113: ٦ مزوّدين بالترتيب + max_tokens ≥ ٤٠ + الرد الفاضي بيتخطى', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf("const AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm'];") >= 0, 'قايمة المزوّدين مش ٦ بالترتيب المطلوب');
+  assert(src.indexOf("const AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm'];") >= 0, 'قايمة المزوّدين مش ٧ بالترتيب المطلوب');
   const list = src.slice(src.indexOf('const AI_PROVIDERS ='), src.indexOf(']', src.indexOf('const AI_PROVIDERS =')) + 1);
   const names = (list.match(/'[a-z]+'/g) || []).map((x) => x.replace(/'/g, ''));
-  assert(names.length === 6, 'عدد المزوّدين ' + names.length);
-  assert(names.join(',') === 'gemini,groq,cloudflare,requesty,freeai,apisfreellm', 'الترتيب: ' + names.join(','));
+  assert(names.length === 7, 'عدد المزوّدين ' + names.length);
+  assert(names.join(',') === 'gemini,groq,cloudflare,requesty,zai,freeai,apisfreellm', 'الترتيب: ' + names.join(','));
   assert(src.indexOf('const AI_MIN_TOKENS = 40;') >= 0, 'مفيش حد أدنى للتوكنز');
-  assert(src.indexOf('max_tokens: Math.max(AI_MIN_TOKENS, (opt && opt.maxTokens) || 260)') >= 0, 'الحد الأدنى مش مطبق على النداء');
+  assert(src.indexOf('max_tokens: Math.max(minTok, (opt && opt.maxTokens) || 260)') >= 0, 'الحد الأدنى مش مطبق على النداء');
+  assert(src.indexOf("const minTok = (ep && ep.name === 'provider-zai') ? AI_MIN_TOKENS_ZAI : AI_MIN_TOKENS;") >= 0, 'حد zai مش مربوط بالمزوّد');
+  assert(src.indexOf('const AI_MIN_TOKENS_ZAI = 220;') >= 0, 'حد zai مش ٢٢٠');
+  /* ٤٢٩ من مزوّد واحد مايوقفش السلسلة: break على الحلقة الداخلية، والسلسلة تكمّل على اللي بعده */
+  const loop = src.slice(src.indexOf('async function aiCall('), src.indexOf('throw last || new Error(\'ai-down\')'));
+  assert(loop.indexOf('e.status === 429') >= 0, 'مفيش تعامل مع ٤٢٩');
+  assert(/if \(e && \(e\.status === 402 \|\| e\.status === 429 \|\| e\.status === 400 \|\| e\.status === 401\)\) break;/.test(loop), '٤٢٩ مش بيكمّل للسلسلة');
+  assert(loop.indexOf('return _r;') >= 0 && loop.indexOf('for (let i = 0; i < eps.length; i++)') >= 0, 'السلسلة مش بتلف على المزوّدين');
+  assert(src.indexOf("kind: 'bad-schema'") >= 0 && src.indexOf("empty: !String(c || '').trim()") >= 0, 'الرد الفاضي مش فشل');
   /* أي maxTokens صريح في الكود لازم يبقى ≥ ٤٠ */
   const small = [];
   (src.match(/maxTokens:\s*\d+/g) || []).forEach((m) => { const n = Number(m.replace(/[^0-9]/g, '')); if (n < 40) small.push(m); });

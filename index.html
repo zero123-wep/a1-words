@@ -14769,9 +14769,11 @@ const AI_EP = [];
 /* b58: groq مش متظبط على السيرفر (مفيش GROQ_API_KEY) — كل نداء عليه فشل مضمون وبيضيّع وقت */
 /* b110: groq شغال من السيرفر ومكانش في القايمة — بييجي بعد gemini وقبل freeai */
 /* b113: cloudflare و requesty اشتغلوا بنداء ٢٠٠ من السيرفر — دخلوا السلسلة قبل freeai/apisfreellm */
-const AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm'];
+const AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm'];
 /* b113: موديلات الـreasoning بترجع content فاضي لو max_tokens صغير — ٤٠ حد أدنى في أي نداء */
 const AI_MIN_TOKENS = 40;
+/* b115: z.ai موديل reasoning — بأقل من ٢٢٠ توكن بيرجع content فاضي (502 empty) لأن التفكير بياخد التوكنز */
+const AI_MIN_TOKENS_ZAI = 220;
 function aiEps() {
   const out = [];
   try {
@@ -15094,6 +15096,8 @@ function aiPost(ep, msgs, ms, opt) {
   return aiPostWith(ep, msgs, ms, opt, url, headers, null);
 }
 function aiPostWith(ep, msgs, ms, opt, url, headers, token) {
+  /* b115: حد z.ai أعلى من الباقي — نفس النداء، بس سقف توكنز يسمح للتفكير يخلص */
+  const minTok = (ep && ep.name === 'provider-zai') ? AI_MIN_TOKENS_ZAI : AI_MIN_TOKENS;
   if (token) { headers['Authorization'] = 'Bearer ' + token; headers['apikey'] = CLOUD.anonKey; }
   return new Promise((res, rej) => {
     let done = false;
@@ -15103,7 +15107,7 @@ function aiPostWith(ep, msgs, ms, opt, url, headers, token) {
     fetch(url, {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ messages: msgs, temperature: (opt && opt.temperature != null) ? opt.temperature : 0.3, max_tokens: Math.max(AI_MIN_TOKENS, (opt && opt.maxTokens) || 260), expect: (opt && opt.expect) || undefined, tag: (opt && opt.tag) || undefined }),
+      body: JSON.stringify({ messages: msgs, temperature: (opt && opt.temperature != null) ? opt.temperature : 0.3, max_tokens: Math.max(minTok, (opt && opt.maxTokens) || 260), expect: (opt && opt.expect) || undefined, tag: (opt && opt.tag) || undefined }),
       signal: ctl.signal
     }).then((r) => {
       if (!r.ok) {
@@ -18772,9 +18776,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.422';
+const APP_VER = '5.423';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'cdd01b7';
+const BUILD_SHA = 'cd466f4';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
