@@ -9409,7 +9409,7 @@ function screenLFlow(k, id) {
   if (LF._step !== LF.i) { LF._step = LF.i; try { SRES = null; } catch (e2) {} }
   const st = LF.steps[LF.i];
   const head = lfHead(LF);
-  if (!st) return screenSkillLessons(k);
+  if (!st) return LF.i >= (LF.steps || []).length ? lfDoneScreen() : screenSkillLessons(k);
   if (st.t === 'teach') {
     return `<div class="screen">${head}
       <div style="min-height:calc(100vh - 260px);display:flex;flex-direction:column;justify-content:center">
@@ -9591,6 +9591,12 @@ function screenLFlow(k, id) {
       </div>
     </div>`;
   }
+  return lfDoneScreen();
+}
+/* شاشة ختام الدرس — مكان واحد بيسجّل الدرس (كانت كود ميت: أي درس بيخلص كان بيرجع لقائمة الدروس
+   من غير ما يسجّل، فعدّاد «تدريب محلول» كان بيفضل صفر لكل الدروس) */
+function lfDoneScreen() {
+  const head = lfHead(LF);
   const r = lfSaveDone();
   return `<div class="screen">${head}
     <div class="card" style="padding:20px;margin-top:10px;text-align:center">
@@ -12279,7 +12285,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.271';
+const APP_VER = '5.272';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
