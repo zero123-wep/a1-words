@@ -2818,10 +2818,10 @@ function screenBook() {
     </div>` : ''}
 
     ${cur ? `<div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <div class="between">
+      <div class="between" style="flex-wrap:wrap;gap:6px">
         <span class="chip">التكرار ${fmt(Math.min(BOOKP.i + 1, n))} من ${fmt(n)}</span>
-        <span class="chip" style="display:inline-block;margin-top:8px;background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">${fmt(bookStreak(cur.id))} من ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</span>
       </div>
+      <div style="margin-top:8px"><span class="chip" style="background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">${fmt(bookStreak(cur.id))} من ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</span></div>
       <div class="enw en" style="font-family:Manrope;font-size:30px;font-weight:800;text-align:center;margin:14px 0 6px">${cur.en}${wHint(cur)}</div>
       <button class="spk" style="margin:0 auto 12px" aria-label="اسمع" data-say="${sayOf(cur)}">${ico('vol', 18)}</button>
       <p class="kbd" style="text-align:center;margin-bottom:10px">إيه معناها؟</p>
@@ -17144,7 +17144,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.413';
+const APP_VER = '5.414';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
