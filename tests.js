@@ -1523,14 +1523,6 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
   return 'مودال + شاشة';
 });
 
-check('tsayJudge بيسأل «جاوب المطلوب؟» — مش تشابه بجملة محفوظة', () => {
-  const h = LFG.html;
-  const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
-  assert(/ANSWERS = did HE SAID do the whole TASK\? Not English\. Missing part = no\./.test(j), 'السؤال الحاكم مش موجود');
-  assert(!/similar|تشابه|شبه/i.test(j), 'لسه بيسأل عن التشابه');
-  assert(/CORRECT: yes\/no/.test(j) && /SAY:/.test(j) && /HINT:/.test(j), 'شكل الرد اتغيّر');
-  return 'ok';
-});
 
 check('b76: مفيش موديل = «الخدمة واقفة» — مفيش حكم محلي ولا نسبة', () => {
   const h = LFG.html;
@@ -1573,34 +1565,6 @@ check('مسار الشاشة: كل خطوة say بتطلع بسؤال مكتوب
 });
 
 /* ---------- حكم النطق: تعليمة صارمة + تحليل + مسار من غير موديل ---------- */
-check('تحليل رد الموديل: الأربع حالات بتطلع الحكم الصح على الشاشة', () => {
-  const h = LFG.html;
-  const grabF = (n) => {
-    const at = h.indexOf('\nfunction ' + n + '(');
-    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
-    const open = h.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
-    throw new Error('الدالة ' + n + ' مش مقفولة');
-  };
-  const M = new Function([grabF('tsayParse'), grabF('lfSayVerdict')].join('\n') + '\nreturn { tsayParse, lfSayVerdict };')();
-  const cases = [
-    ['I live in Giza', 'ANSWERS no\nCORRECT yes\nHINT: الاسم ناقص', false],
-    ['My name is Abdelrahman and I live in Giza', 'ANSWERS yes\nCORRECT yes', true],
-    ['I would like a ticket', 'ANSWERS no\nCORRECT yes\nHINT: مش رد على السؤال', false],
-    ['What time is it?', 'ANSWERS yes\nCORRECT yes', true],
-  ];
-  const bad = [];
-  cases.forEach(([said, raw, want]) => {
-    const v = M.lfSayVerdict(M.tsayParse(raw));
-    if (v.ok !== want) bad.push(said + ' → ' + v.ok + ' مش ' + want);
-    if (!want && !(v.notes.length === 1 && v.notes[0])) bad.push(said + ': مفيش ملاحظة واحدة');
-    if (want && v.notes.length) bad.push(said + ': ملاحظة مع «تمام»');
-  });
-  assert(bad.length === 0, bad.join(' | '));
-  assert(M.tsayParse('كلام مالوش لازمة') === null, 'رد مش مفهوم لازم يرجع null (مفيش حكم)');
-  return '4 حالات + رد مش مفهوم';
-});
 
 check('من غير موديل: التقليد بيرفض جملة تانية ويقبل نفس الجملة', () => {
   const h = LFG.html;
@@ -1622,18 +1586,6 @@ check('من غير موديل: التقليد بيرفض جملة تانية و�
   return 'صفر من ٦ كلمات مشتركة = رفض';
 });
 
-check('تعليمة الموديل: «تمام» بس لو الإجابة كاملة — والقدوة موجودة بالحرف', () => {
-  const h = LFG.html;
-  const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
-  assert(/Missing part = no/.test(j), 'قاعدة «الناقص = لا» مش في الفرع العام');
-  assert(/Label each line:/.test(j) && /SAY: his sentence fixed/.test(j) && /HINT: Arabic/.test(j), 'طلب الليبلات مش موجود');
-  assert(/TARGET given: yes if same meaning\./.test(j), 'قاعدة المعنى مش موجودة');
-  assert(/Ex: TASK "greet him", HE SAID "I would like a ticket" = no\./.test(j), 'المثال السلبي مش موجود');
-  assert(/CORRECT: yes\/no \(English fine\?\)/.test(j), 'CORRECT مش سؤال منفصل');
-  assert(/Same meaning = yes/.test(j), 'قاعدة «نفس المعنى بكلام تاني = صح» مش موجودة');
-  assert(/please\/thanks = ok/.test(j), 'قاعدة إن please مش غلطة مش موجودة');
-  return '3 قواعد + مثال سلبي واحد';
-});
 
 check('تلميح لاتيني بيتعرض LTR (مش «is + What time»)', () => {
   const h = LFG.html;
@@ -1704,44 +1656,7 @@ check('قياس على read-1: كام كلمة من النص بقت قابلة �
 });
 
 /* ---------- طول الطلب: الفانكشن بترفض فوق ~٧٠٠ حرف ---------- */
-check('طلب الحكم تحت سقف الفانكشن في كل الأنواع (السقف اللي عدّى ٧٠٠)', () => {
-  const h = LFG.html;
-  const at = h.indexOf('\nfunction tsayPrompt(');
-  assert(at > 0, 'tsayPrompt مش موجودة');
-  const open = h.indexOf('{', at);
-  let depth = 0, end = -1;
-  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
-  const P = new Function(h.slice(at, end) + '\nreturn tsayPrompt;')();
-  const idm = h.match(/const TUTOR_IDENTITY = '([^']*)'/);
-  const ID = idm ? idm[1] : '';
-  const worst = P('x'.repeat(240), { ar: 'ا'.repeat(200), say: 'y'.repeat(160) });
-  const real = P('I live in Giza', { ar: 'عرّف نفسك: اسمك وانت منين.', say: 'answer the question in a full English sentence' });
-  const totalWorst = ID.length + worst.length;
-  const totalReal = ID.length + real.length;
-  assert(totalWorst < 700, 'أسوأ حالة ' + totalWorst + ' حرف — فوق السقف');
-  assert(totalReal < 500, 'الحالة العادية ' + totalReal + ' حرف');
-  /* الأربع سطور اللي المحلل بيدوّر عليها لازم تكون في التعليمة */
-  ['ANSWERS', 'CORRECT', 'SAY:', 'HINT:'].forEach((k) => assert(real.indexOf(k) >= 0, 'التعليمة مش بتطلب ' + k));
-  /* التعليمة لازم تفضل صارمة بعد التقصير */
-  assert(/did HE SAID do the whole TASK/.test(real), 'التقصير شال السؤال الحاكم');
-  /* نوع التقليد أطول حالة (TARGET + قاعدة + مثال) — لازم يفضل تحت السقف */
-  const copyWorst = P('x'.repeat(240), { ar: 'ا'.repeat(200), say: 'y'.repeat(160), copy: true });
-  const copyReal = P('I would like a ticket', { ar: 'بتقابل حد أول مرة. قوله إنك مبسوط بمعرفته.', say: 'Nice to meet you.', copy: true });
-  assert(ID.length + copyWorst.length < 700, 'أسوأ حالة تقليد ' + (ID.length + copyWorst.length) + ' حرف — فوق السقف');
-  assert(/TARGET: "Nice to meet you\."/.test(copyReal), 'التقليد مش بيبعت TARGET');
-  assert(copyReal.indexOf('TARGET') < 0 ? false : true, 'ok');
-  assert(/TARGET/.test(copyReal) && !/TARGET/.test(real), 'TARGET بيظهر في نوع الإجابة');
-  return 'عادي ' + totalReal + ' · أسوأ ' + totalWorst + ' · تقليد ' + (ID.length + copyReal.length) + '/' + (ID.length + copyWorst.length) + ' حرف';
-});
 
-check('الحكم: مفيش رسالة system زايدة + رفض الطول بيتسجّل', () => {
-  const h = LFG.html;
-  const j = h.slice(h.indexOf('async function tsayJudge('), h.indexOf('function tsayGrade('));
-  assert(/aiCall\(\[\{ role: 'user', content: msg \}\]/.test(j), 'النداء لسه بيبعت رسالة system (بتتضاف للطول)');
-  assert(/const msg = tsayPrompt\(said, item\);/.test(j), 'النداء مش بيستخدم tsayPrompt');
-  assert(/console\.warn/.test(j) && /too\[_ \]\?long/i.test(j), 'رفض الطول مش بيتسجّل');
-  return 'نداء واحد + تحذير';
-});
 
 check('نمط الكلمات بيتحط وقت الرسم (مش بعد أول ضغطة)', () => {
   const h = LFG.html;
@@ -1770,59 +1685,8 @@ check('read-1: النص اتقسّم ٣ باراجرافات من غير ما ك
   return paras.length + ' باراجراف · ' + words.split(' ').length + ' كلمة زي ما هي';
 });
 
-check('ANSWERS أول تعليمة في البرومبت (الموديل ماكانش بيرجّعها)', () => {
-  const h = LFG.html;
-  const at = h.indexOf('\nfunction tsayPrompt(');
-  const open = h.indexOf('{', at);
-  let depth = 0, end = -1;
-  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
-  const P = new Function(h.slice(at, end) + '\nreturn tsayPrompt;')();
-  const msg = P('I live in Giza', { ar: 'عرّف نفسك: اسمك وانت منين.', say: 'answer the question in a full English sentence' });
-  const first = msg.split('\n')[0];
-  assert(/^FIRST line, exactly one of: ANSWERS yes \/ ANSWERS no$/.test(first), 'أول سطر مش أمر صريح بـANSWERS: ' + first);
-  assert(msg.indexOf('ANSWERS') < 60, 'ANSWERS مش في أول البرومبت');
-  return 'أول سطر: ' + first.slice(0, 40) + '…';
-});
 
-check('البارسر بيقبل صيغ ANSWERS المختلفة وسامح في الشكل', () => {
-  const h = LFG.html;
-  const at = h.indexOf('\nfunction tsayParse(');
-  const open = h.indexOf('{', at);
-  let depth = 0, end = -1;
-  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
-  const P = new Function(h.slice(at, end) + '\nreturn tsayParse;')();
-  const yes = ['ANSWERS yes', 'ANSWERS: yes', 'ANSWER: yes', 'answers - yes', 'ANSWERS = yes', '**ANSWERS** yes', '  answers   :   yes  ', 'ANSWERS YES'];
-  const no = ['ANSWERS no', 'ANSWER: no', 'answers – no', 'ANSWERS = no', '**answers** no'];
-  const bad = [];
-  yes.forEach((r) => { const v = P(r + '\nCORRECT yes'); if (!v || v.answers !== true) bad.push('مقبلش: ' + r); });
-  no.forEach((r) => { const v = P(r + '\nCORRECT yes'); if (!v || v.answers !== false) bad.push('مقبلش: ' + r); });
-  assert(bad.length === 0, bad.join(' | '));
-  /* غياب ANSWERS = مفيش حكم، حتى لو CORRECT موجود */
-  const miss = P('CORRECT: no\nHINT: إنت قلت مكان سكنك بس، لازم تقول اسمك كمان');
-  assert(miss === null, 'استنتج حكم من CORRECT لوحده');
-  /* الردود الخام اللي الناشر جابها */
-  const live1 = P('CORRECT: no\nSAY: I live in Giza.\nHINT: إنت قلت مكان سكنك بس، لازم تقول اسمك كمان');
-  const live2 = P('CORRECT: yes\nSAY: My name is Abdelrahman and I live in Giza.');
-  assert(live1 === null && live2 === null, 'ردود اللايف (من غير ANSWERS) لازم ترجع null');
-  return yes.length + ' صيغة قبول · ' + no.length + ' رفض · غياب ANSWERS = null';
-});
 
-check('الردود الخام بتاعة اللايف: ANSWERS لو رجع بيتحول لحكم صح', () => {
-  const h = LFG.html;
-  const grab = (n) => {
-    const at = h.indexOf('\nfunction ' + n + '(');
-    const open = h.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
-    throw new Error('no ' + n);
-  };
-  const M = new Function([grab('tsayParse'), grab('lfSayVerdict')].join('\n') + '\nreturn { tsayParse, lfSayVerdict };')();
-  const v1 = M.lfSayVerdict(M.tsayParse('ANSWERS no\nCORRECT: no\nHINT: إنت قلت مكان سكنك بس، لازم تقول اسمك كمان'));
-  const v2 = M.lfSayVerdict(M.tsayParse('ANSWERS yes\nCORRECT: yes\nSAY: My name is Abdelrahman and I live in Giza.'));
-  assert(v1.ok === false && v1.notes.length === 1 && /اسمك/.test(v1.notes[0]), 'حالة «I live in Giza» مش محتاج تصحيح بملاحظة الاسم');
-  assert(v2.ok === true && v2.notes.length === 0, 'حالة الاسم الكامل مش «تمام»');
-  return 'لأ + ملاحظة · أيوه بلا ملاحظة';
-});
 
 check('الشرط الحتمي: صيغ مقبولة لكل بند + كلمتين محتوى', () => {
   const h = LFG.html;
@@ -1866,35 +1730,7 @@ check('b76: الحكم على الشاشة — «تمام» أو «الإجاب�
   assert(/بستراجع الإجابة/.test(pan), 'حالة الانتظار مش معروضة');
 });
 
-check('«ناقص جزء = لا» موجودة في الفرع من غير TARGET كمان', () => {
-  const h = LFG.html;
-  const at = h.indexOf('\nfunction tsayPrompt(');
-  const open = h.indexOf('{', at);
-  let depth = 0, end = -1;
-  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
-  const P = new Function(h.slice(at, end) + '\nreturn tsayPrompt;')();
-  const answer = P('I live in Giza', { ar: 'قول اسمك وبلدك' });
-  const copy = P('I would like a ticket', { ar: 'اسأل عن الساعة.', say: 'What time is it?', copy: true });
-  assert(/Missing part = no/.test(answer), 'الفرع من غير TARGET ناقصه قاعدة «الناقص = لا»');
-  assert(answer.indexOf('TARGET') < 0, 'TARGET ظهر في فرع الإجابة');
-  assert(/Label each line:/.test(answer) && /HINT: Arabic/.test(answer), 'طلب الليبلات مش في فرع الإجابة');
-  assert(/TARGET: "What time is it\?"/.test(copy), 'TARGET مش في فرع التقليد');
-  return 'الفرعين';
-});
 
-check('البارسر بيسامح رد من غير ليبل: تنصيص = SAY، عربي = HINT', () => {
-  const h = LFG.html;
-  const at = h.indexOf('\nfunction tsayParse(');
-  const open = h.indexOf('{', at);
-  let depth = 0, end = -1;
-  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
-  const P = new Function(h.slice(at, end) + '\nreturn tsayParse;')();
-  /* الرد الخام اللي الناشر شافه: جملة بين تنصيص + عربي من غير HINT: */
-  const v = P('ANSWERS yes\nCORRECT: no\n"I live in Giza."\nإنت قلت مكان سكنك بس، لازم تقول اسمك كمان');
-  assert(v && v.say === 'I live in Giza.', 'SAY مش متلقط من التنصيص: ' + JSON.stringify(v && v.say));
-  assert(v && /اسمك/.test(v.hint), 'HINT مش متلقط من السطر العربي: ' + JSON.stringify(v && v.hint));
-  return 'SAY + HINT من غير ليبل';
-});
 
 check('بصمة البناء في index.html = كوميت الهيد نفسه', () => {
   const h = LFG.html;
@@ -1990,25 +1826,6 @@ check('شاشة الكتابة: زرار «التالي» واحد بس بعد �
 });
 
 /* ================= ٥٫٣٣٨ (b22): المحادثة مش قفص ================= */
-check('المحادثة: تعليمة «متكررش قائمة الكلمات» + حارس على الردود', () => {
-  const h = LFG.html;
-  /* b70: التعليمة بقت «متكررش سؤال موجود في التاريخ» بدل «قائمة الكلمات» (الافتتاحية بقت أسئلة مواضيع) */
-  assert(/Never repeat a question that is already in the history/.test(h), 'التعليمة مش موجودة');
-  /* b70: نفس الشرط بصياغة التعليمات الجديدة */
-  assert(/continues from what he just said/.test(h), 'مفيش شرط البناء على آخر كلام');
-  /* b70: نفس الشرط — «about the same thing he talked about» + تعليمة الاتجاه في talkSys */
-  assert(/about the same thing he talked about/.test(h) && /Never steer him back/.test(h), 'مفيش شرط اتباع اتجاه المستخدم');
-  const at = h.indexOf('\nfunction talkStripList(');
-  const open = h.indexOf('{', at); let d = 0, end = 0;
-  for (let i = open; i < h.length; i++) { if (h[i] === '{') d++; else if (h[i] === '}') { d--; if (!d) { end = i + 2; break; } } }
-  const f = new Function(h.slice(at, end) + '\nreturn talkStripList;')();
-  const raw = 'Welcome back. Today: hello · hi · hey · good morning. Ask me one question.';
-  assert(f(raw, 0) === raw, 'الدور الأول لازم يفضل زي ما هو');
-  const s2 = f(raw, 2);
-  assert(s2.indexOf('Today:') < 0, 'قائمة الكلمات لسه في الرد: ' + s2);
-  assert(/Ask me one question/.test(s2), 'شال الكلام كله بدل القائمة');
-  return 'تعليمة + حارس';
-});
 
 /* ================= ٥٫٣٤٠ (b24): كل رد بسؤال عربي ================= */
 check('المحادثة: كل رد بينتهي بسؤال عربي مصري واحد', () => {
@@ -2691,21 +2508,6 @@ check('b60: عارض الجملة — دوسة في أي حتة + خط تلقا�
   return 'دوسة كاملة + auto-fit';
 });
 
-check('b59: محادثة حرة — مفيش موضوع قافل ومفيش تحية', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const open = src.slice(src.indexOf('const TALK_FREE_OPEN'), src.indexOf('const TALK_TOPIC_OPEN'));
-  /* b68: الافتتاحية نفسها إنجليزي بس؛ موضوعها الداخلي بقى عربي (تسمية للتنويع، مش بتتعرض) */
-  const ens = (open.match(/en: '[^']*'/g) || []).map((x) => x.slice(5, -1));
-  assert(ens.length >= 12, 'عدد الافتتاحيات الحرة قليل: ' + ens.length);
-  assert(ens.every((x) => !/[\u0600-\u06FF]/.test(x)), 'افتتاحيات الحر فيها عربي');
-  assert((open.match(/t: '/g) || []).length >= 7, 'مفيش مواضيع متنوعة للافتتاحية');
-  assert(open.indexOf('Hi!') < 0 && open.indexOf('Hello') < 0, 'لسه بتفتح بتحية');
-  assert(/free: true/.test(src), 'المحادثة الحرة مش معلمة');
-  const sys = src.slice(src.indexOf('function talkSys('), src.indexOf('const AI_V3'));
-  assert(/FREE conversation/.test(sys) && /Never open with a greeting/.test(sys), 'تعليمات الحر مش موجودة');
-  assert(/data-talkchip/.test(src), 'مفيش مواضيع مقترحة');
-  return 'حر + بدون تحية + شيبس';
-});
 
 check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -3161,15 +2963,6 @@ check('b71ج: stt ملف واحد بدون import نسبي (الـeditor بين�
   return 'ملف واحد · ' + f.split('\n').length + ' سطر';
 });
 
-check('b72أ: المصحّح بيحكم على الإنجليزي مش على التطابق النصي', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/Judge HIS English, not the match/.test(src), 'البرومبت مش بيحكم على الإنجليزي');
-  assert(/please\/thanks = ok/.test(src), 'مفيش قاعدة إن please مش غلطة');
-  assert(/SAY: his sentence fixed/.test(src), 'SAY مش موجود');
-  assert(/const correctSay = \(ok \|\| unsure\) \? heard :/.test(src), 'لسه بيعرض «الصح» والفرق وقت الإجابة الصح');
-  assert(/return a \+ ' → ' \+ b;/.test(src), 'سهم الفرق لسه مقلوب');
-
-});
 
 check('b72ب: نصوص أزرار التصحيح — كلمتين، مفيش «كفّل»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -3240,48 +3033,19 @@ check('b74: كل موقف في العشرة جملته النموذجية بتح
   return TSB.length + ' موقف · كله متطابق';
 });
 
-check('b75أ: قاعدة المحتوى — ٨ صيغ للشاي صح و٣ غلط', () => {
-  const h = LFG.html;
-  const at = h.indexOf('\nconst TSAY_OPT');
-  const end = h.indexOf('function tsayGrade(', at);
-  const M = new Function(h.slice(at, end) + '\nreturn {v: tsayLocalVerdict, c: tsayContent};')();
-  const REF = 'Can I have tea, please?';
-  const good = ['can you give me a cup of tea', 'could i get some tea', "i'd like tea", 'tea please',
-    'can i have a tea please', 'i want a cup of tea', 'would you give me tea', 'give me tea please'];
-  const bad = ['i tea want', 'give me a coffee', 'can you give me a tea yesterday'];
-  const gb = good.filter((x) => (M.v(x, REF) || {}).ok !== true);
-  const bb = bad.filter((x) => (M.v(x, REF) || {}).ok === true);
-  assert(!gb.length, 'صيغ سليمة اترفضت: ' + gb.join(' · '));
-  assert(!bb.length, 'صيغ غلط اتقبلت: ' + bb.join(' · '));
-  /* الماضي مش صيغة بديلة */
-  assert((M.v('i go to school yesterday', 'I went to school yesterday.') || {}).ok !== true, '«go» اتقبلت مكان «went»');
-  assert((M.v('i went to school yesterday', 'I went to school yesterday.') || {}).ok === true, 'الماضي الصح اترفض');
-  return '٨ صح · ٣ غلط';
-});
 
 check('b76: ممنوع أي تلميح عربي متولّد آليًا في شاشة التصحيح', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const g = src.slice(src.indexOf('function tsayGrade('), src.indexOf('function tsayListen('));
-  assert(!/ما وصلتش/.test(src), 'لسه فيه «ما وصلتش»');
+  /* b76: «ما وصلتش» مسموحة بس جوه منع البرومبت، ممنوعة كتلميح متولّد */
+  const hintUses = (src.match(/hint:[^\n]*ما وصلتش/g) || []);
+  assert(!hintUses.length, 'لسه بتتولّد كتلميح');
   assert(g.indexOf("hint: 'كلمة") < 0, 'لسه بيبني تلميح من كلمة');
   const mod = src.slice(src.indexOf('function tsayModalHtml('), src.indexOf('function screenTSay('));
   assert(!/hint: '[^']*[A-Za-z][^']*'/.test(mod), 'فيه تلميح لاتيني متولّد');
   return 'صفر تلميح آلي';
 });
 
-check('b76ج: الموديل يرد على سؤال المستخدم قبل ما يسأل (معنى/إزاي أقول)', () => {
-  const h = LFG.html;
-  const at = h.indexOf('\nconst AI_FREE_SYS');
-  const end = h.indexOf('\nfunction talkSys(', at);
-  const sys = new Function(h.slice(at, end) + '\nreturn AI_FREE_SYS;')();
-  assert(/If the user asks a question, answer it first\. Never ignore a question\./.test(sys), 'قاعدة «جاوب الأول» مش موجودة');
-  assert(/one short Arabic line with the meaning/.test(sys), 'قاعدة معنى الكلمة بالعربي مش موجودة');
-  assert(/give that English sentence, then ask him to say it/.test(sys), 'قاعدة «إزاي أقول» مش موجودة');
-  assert(/Arabic is allowed only|except a meaning or a rule/.test(sys), 'قاعدة العربي في الشرح بس مش موجودة');
-  assert(/reaction be the whole reply/.test(sys), 'قاعدة إن التفاعل مش الرد كله مش موجودة');
-  assert(sys.length <= 1150, 'البرومبت ' + sys.length + ' حرف — هيتقص قبل ما يوصل للموديل');
-  return sys.length + ' حرف · ٥ قواعد';
-});
 
 check('b76د: حالة «بيفكر…» ظاهرة والرد مش بيتحكم عليه قبل ما يوصل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -3291,4 +3055,85 @@ check('b76د: حالة «بيفكر…» ظاهرة والرد مش بيتحكم
   assert(!/talkPushLocal\(txt\)/.test(g), 'لسه بيرد محلي قبل الرد');
   assert(/20000/.test(g), 'مهلة الانتظار مش ٢٠ ثانية');
   assert(/الخدمة بطيئة دلوقتي/.test(g), 'مفيش رسالة «الخدمة بطيئة»');
+});
+
+check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK) ومفيش JSON', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const at = src.indexOf('const AI_FREE_SYS = ');
+  const line = src.slice(at, src.indexOf('\n', at));
+  const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
+  assert(S.length === 2016, 'طول البرومبت ' + S.length + ' مش ٢٠١٦');
+  assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
+  assert(/^REPLY:/m.test(S) || /REPLY: <your reaction/.test(S), 'سطر REPLY مش موجود');
+  assert(/ASK: <exactly one short question/.test(S), 'سطر ASK مش موجود');
+  assert(/Never use JSON/.test(S), 'منع JSON مش موجود');
+  assert(/Always answer his question in REPLY/.test(S), 'قاعدة الإجابة على سؤاله مش موجودة');
+  assert(/Never reuse a reaction you used in the last five turns/.test(S), 'تنويع الرد مش موجود');
+  assert(S.indexOf('يعني إيه') >= 0, 'مثال «يعني إيه» مش موجود');
+  assert(S.indexOf('إزاي أقول') >= 0, 'مثال «إزاي أقول» مش موجود');
+  return S.length + ' حرف · REPLY/ASK';
+});
+
+check('b76-ت: برومبت التصحيح بالحرف + عقد JSON {ok,corrected,why_ar}', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const at = src.indexOf('const TSAY_GRADE_SYS = ');
+  const line = src.slice(at, src.indexOf('\n', at));
+  const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
+  assert(S.length === 1691, 'طول برومبت التصحيح ' + S.length + ' مش ١٦٩١');
+  assert(/You are NOT comparing his sentence to the model sentence/.test(S), 'قاعدة «مش مقارنة» مش موجودة');
+  assert(/When in doubt, ok = true/.test(S), 'قاعدة الشك مش موجودة');
+  assert(/\{"ok": true\|false, "corrected":/.test(S), 'عقد JSON مش موجود');
+  assert(/Maximum 12 words/.test(S), 'حد why_ar مش موجود');
+  assert(/Never write "ما وصلتش"/.test(S), 'منع النص المكسّر مش موجود');
+  return S.length + ' حرف · JSON';
+});
+
+check('b76-ب: البارسر بيقرا JSON بس، والردود الغلط بترجع null', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction tsayParse(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const P = new Function(h.slice(at, end) + '\nreturn tsayParse;')();
+  assert(P('{"ok":true,"corrected":"","why_ar":""}').ok === true, 'ok:true مش بيتقرا');
+  const bad = P('{"ok":false,"corrected":"I went to school yesterday.","why_ar":"لازم went مش go"}');
+  assert(bad.ok === false && bad.corrected === 'I went to school yesterday.' && /went/.test(bad.why_ar), 'حالة الغلط مش بتتقرا');
+  assert(P('ANSWERS yes\nCORRECT: yes\nSAY: x') === null, 'الرد القديم لسه بيتقبل');
+  assert(P('hello') === null && P('{"corrected":"x"}' ) === null, 'رد من غير ok بيتقبل');
+  assert(P('```json\n{"ok":true,"corrected":"","why_ar":""}\n```').ok === true, 'كود بلوك مش بيتفك');
+  return 'JSON فقط';
+});
+
+check('b76-ج: تقسيم البرومبت الطويل — نفس النص بالحرف وتحت سقف الفانكشن', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction sysParts(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const F = new Function(h.slice(at, end) + '\nreturn sysParts;')();
+  const free = (function () { const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'); const a = src.indexOf('const AI_FREE_SYS = '); const line = src.slice(a, src.indexOf('\n', a)); return JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, '')); })();
+  const parts = F(free);
+  assert(parts.length >= 2, 'البرومبت الطويل ماتقسّمش');
+  parts.forEach((p) => assert(p.length <= 1150, 'جزء ' + p.length + ' حرف — فوق السقف'));
+  assert(parts.join(' ').replace(/\s+/g, ' ') === free.replace(/\s+/g, ' '), 'التقسيم غيّر النص');
+  assert(F('short').length === 1, 'النص القصير اتقسّم');
+  return parts.length + ' أجزاء · نفس النص';
+});
+
+check('b76-د: بارسر المحادثة REPLY:/ASK: — سطرين، وبلا سؤال بيرجع فاضي', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction talkParseFree(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const P = new Function(h.slice(at, end) + '\nreturn talkParseFree;')();
+  const a = P('REPLY: Nice. Tea is a drink.\nASK: Do you drink tea every day?');
+  assert(a.reply === 'Nice. Tea is a drink.' && a.ask === 'Do you drink tea every day?', 'الصيغة السليمة مش بتتفك: ' + JSON.stringify(a));
+  const b = P('Nice, that is good. What do you drink?');
+  assert(/What do you drink\?/.test(b.ask) && /Nice/.test(b.reply), 'الاحتياطي بسطر السؤال مش شغال: ' + JSON.stringify(b));
+  const c = P('REPLY: Sure thing.');
+  assert(c.ask === '' && /Sure thing/.test(c.reply), 'رد من غير سؤال مش بيتعامل صح');
+  const d = P('REPLY: يعني إيه tea؟ يعني الشاي. Example: I drink tea.\nASK: Do you like tea?');
+  assert(/الشاي/.test(d.reply) && /Do you like tea/.test(d.ask), 'شرح عربي في REPLY مش بيتحفظ');
+  return 'REPLY/ASK + احتياطي';
 });

@@ -6641,7 +6641,9 @@ function recFeedback(res, opts) {
   const unavail = !!(verdict && verdict.unavailable);
   const ok = unavail ? false : (verdict ? !!verdict.ok : !!(res && res.ok));
   const d = srDiffUI(heard, correct);
-  const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : (o.note ? [o.note] : []);
+  /* b76: why_ar بييجي مع res — بيتعرض زي ما هو */
+  const _note = o.note || (res && res.note) || '';
+  const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : (_note ? [_note] : []);
   /* b54: أي فرق ظاهر في «اللي سمعته/الصح» = «قربت»، مش «تمام» */
   const title = o.title || (d.same ? 'تمام — سمعتك صح' : (heard ? 'الإجابة محتاجة تعديل' : 'سمعتك'));
   const retry = o.retry === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9);white-space:nowrap;font-size:13px;padding:0 8px" ${o.retryAttr || 'data-recagain'}="1">${o.retryLabel || 'جرّب تاني'}</button>`;
@@ -14656,22 +14658,29 @@ function talkName() {
 }
 /* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
 /* b70: برومبت المحادثة الحرة — محادثة مش تصحيح. التصحيح مرة كل ٣ أدوار وبس لو الغلط بيمنع الفهم */
-const AI_FREE_SYS = 'You are a friendly English conversation partner for one A1 Egyptian learner. '
-  + 'Write ONLY in English, never one Arabic letter, except a meaning or a rule explained in one short Arabic line. '
-  + 'Reply with JSON only: {"feedback":"...","question":"..."} - both required. '
-  + 'If the user asks a question, answer it first. Never ignore a question. '
-  + 'Asks what a word or rule means, or for a translation: one short Arabic line with the meaning, one short English example, then one follow-up question. '
-  + 'Asks how to say something: give that English sentence, then ask him to say it. '
-  + 'feedback: max 8 words, usually just a short reaction. Never let the reaction be the whole reply - after it there must be real content that answers him. '
-  + 'Only if a mistake blocks understanding, write "Better: " then his sentence with that one mistake fixed, at most once every three turns. Never "Say:". '
-  + 'question: ONE short A1 question, max 8 words, about what he just said. Never repeat a question already in the history. '
-  + 'Easy A1 words only. No emoji, no long praise. ';
+const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your reaction to what he said, plus your answer if he asked a question>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets, quotes or markdown. Never write anything before REPLY:.\n\nTHE REPLY LINE\n- A short natural reaction to what he just said (2 to 5 words), then, if he asked you a question, the answer in one or two short sentences.\n- Vary the reaction every single time. Never reuse a reaction you used in the last five turns.\n- If his English has a real mistake, put the correct form naturally inside the reaction, once: he says \"I go to school yesterday\" and you write \"You went to school yesterday? Nice.\" Do not lecture, do not stop the conversation. Correct at most once every three turns.\n- If his English is fine, say nothing about it.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nWHEN HE ASKS ABOUT ENGLISH\n- \"What does X mean?\" / \"يعني إيه X\": in REPLY give the Arabic meaning in one short line, then one short English example.\n- \"How do I say ...?\" / \"إزاي أقول ...\": in REPLY give the English sentence.\n- Grammar questions (\"what is the past of go\", \"explain present simple\"): in REPLY answer in one short line with one example.\n- Arabic is allowed ONLY inside REPLY for these short explanations. Everything else is English.\n- Always answer his question in REPLY. Never answer only with an ASK.\n\nNEVER\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Never write more than 40 words in total.\n";
+/* b76: الفانكشن بترفض أي رسالة أطول من ١٢٠٠ حرف — بنقسّم البرومبت الطويل على رسايل system
+   بنفس النص بالحرف، من غير أي قص. */
+function sysParts(txt) {
+  const s = String(txt || '');
+  if (s.length <= 1150) return [s];
+  const out = [];
+  let rest = s;
+  while (rest.length > 1150) {
+    let cut = rest.lastIndexOf('\n', 1150);
+    if (cut < 400) cut = rest.lastIndexOf(' ', 1150);
+    if (cut < 400) cut = 1150;
+    out.push(rest.slice(0, cut));
+    rest = rest.slice(cut).replace(/^\s+/, '');
+  }
+  if (rest) out.push(rest);
+  return out;
+}
 function talkSys(topicEn, extra) {
   /* b59: محادثة حرة = أي موضوع يختاره هو، والمدرّب يمشي وراه */
   if (TALK && TALK.t && TALK.t.free) {
-    return (AI_FREE_SYS + ' This is a FREE conversation: there is no fixed topic. '
-      + 'Follow whatever he talks about and ask about that. Never steer him back to greetings or to a lesson word list. '
-      + 'Never open with a greeting; start with one open question.').slice(0, 1180);
+    /* b76: البرومبت بالحرف زي ما هو — بيتقسّم على رسايل system لو أطول من سقف الفانكشن */
+    return AI_FREE_SYS;
   }
   const words = (typeof TSB !== 'undefined' && topicEn) ? '' : '';
   const base = String(AI_TALK_SYS).replace('{NAME}', talkName());
@@ -15570,6 +15579,41 @@ function talkPushLocal(txt) {
   if (TALK.call) callSay(local.say, local.ask);
   return local;
 }
+/* b76: عقد المحادثة الحرة REPLY:/ASK: — لو مش كده، آخر سطر فيه «؟» يبقى السؤال */
+function talkParseFree(raw) {
+  const s = String(raw || '');
+  const lines = s.split('\n').map((l) => l.trim()).filter(Boolean);
+  const iR = lines.findIndex((l) => /^REPLY\s*:/i.test(l));
+  const iA = lines.findIndex((l) => /^ASK\s*:/i.test(l));
+  let reply = '', ask = '';
+  if (iA >= 0) ask = lines[iA].replace(/^ASK\s*:\s*/i, '').trim();
+  if (iR >= 0) reply = lines.slice(iR, (iA > iR ? iA : lines.length)).join(' ').replace(/^REPLY\s*:\s*/i, '').trim();
+  if (!ask) {
+    const q = lines.filter((l) => /\?\s*$/.test(l)).pop();
+    if (q) {
+      /* آخر جملة فيها «؟» = السؤال، واللي قبلها = الرد */
+      const qs = q.match(/[^.!?]*\?/g) || [];
+      const askPart = qs.length ? qs[qs.length - 1].trim() : q.replace(/^ASK\s*:\s*/i, '').trim();
+      const rest = q.slice(0, q.length - askPart.length).trim();
+      ask = askPart;
+      if (!reply) reply = (rest + ' ' + lines.filter((l) => l !== q && !/^ASK\s*:/i.test(l)).join(' ')).replace(/\s+/g, ' ').trim();
+    }
+  }
+  if (!reply) reply = lines.filter((l) => !/^ASK\s*:/i.test(l) && l !== ask).join(' ').trim();
+  return { reply: reply, ask: ask };
+}
+async function talkFreeFix(raw, msgs) {
+  const p = talkParseFree(raw);
+  if (p.ask) return JSON.stringify({ feedback: p.reply, question: p.ask });
+  /* مفيش سؤال خالص → محاولة تانية واحدة */
+  try {
+    const r2 = await aiCall(msgs, { timeout: 9000, maxTokens: 120, tag: 'talk', talk: true, en: true });
+    const p2 = talkParseFree(r2);
+    return JSON.stringify({ feedback: p2.reply || p.reply, question: p2.ask || '' });
+  } catch (e) {
+    return JSON.stringify({ feedback: p.reply, question: '' });
+  }
+}
 function talkSend() {
   if (!TALK) return;
   const el = document.getElementById('talkIn');
@@ -15609,11 +15653,12 @@ function talkSend() {
   const topicEn = String((TALK.t && (TALK.t.en || TALK.t.words)) || 'everyday English');
   const sysA = talkSys(topicEn);
   const sysB = String(talkCtx || '').trim().slice(0, 1150);
-  const msgs = [{ role: 'system', content: sysA }];
-  if (sysB) msgs.push({ role: 'system', content: sysB });
+  const msgs = sysParts(sysA).map((p) => ({ role: 'system', content: p }));
+  if (sysB) msgs.push({ role: 'system', content: String(sysB).slice(0, 1150) });
   hist.forEach((m) => msgs.push(m));
   while (msgs.length > 12) msgs.splice(1, 1);
-  aiCall(msgs, { timeout: 9000, maxTokens: 120, expect: 'json', tag: 'talk', en: true, talk: true }).then((raw) => {
+  aiCall(msgs, { timeout: 9000, maxTokens: 120, tag: 'talk', en: true, talk: true }).then(async (raw) => {
+    if (TALK && TALK.t && TALK.t.free) raw = await talkFreeFix(raw, msgs);
     if (!TALK) return;                          /* b70: رد الموديل المتأخر بيتقبل — مش بيترمي */
     done = true;
     const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا بناء محلي كامل — مفيش قص */
@@ -15644,8 +15689,9 @@ function talkSend() {
       const isFix = /^better\s*:/i.test(String(turn.say || '')) || (!_v2.ok && _tpl.fb !== 'Good. That works.');
       /* b76: مفيش تفاعل جاهز — الرد من الموديل زي ما هو */
       if (isFix && turnNo - lastFix < 3) { TALK.lastFix = turnNo; }
-      /* ممنوع جملة كاملة يقولها: أقصى ٨ كلمات لكل جزء */
-      if (_tpl.fb.split(/\s+/).length > 8) _tpl.fb = _tpl.fb.split(/\s+/).slice(0, 8).join(' ').replace(/[,;:]$/, '') + '.';
+      /* b76: رد الموديل بيتعرض زي ما هو (العربي مسموح في الشرح)، والسؤال أقصى ٨ كلمات */
+      _tpl.fb = String(turn.say || '').replace(/^\s*(say|better)\s*:\s*/i, '').trim();
+      _tpl.q = String(turn.ask || '').trim();
       if (_tpl.q.split(/\s+/).length > 8) _tpl.q = _tpl.q.split(/\s+/).slice(0, 8).join(' ') + '?';
       if (/^say\s*:/i.test(_tpl.fb)) _tpl.fb = 'Nice.';
     }
@@ -16348,158 +16394,43 @@ function tsayStart(id) {
 }
 /* ---------- تقييم «ابدأ الكلام»: الموديل بيحكم على المعنى، والمحلي بيقبل بس ---------- */
 function tsayParse(raw) {
-    const rows = String(raw || '').replace(/```/g, '').split('\n')
-      .map((l) => l.replace(/[*_`]/g, '').trim())   /* **ANSWERS** و_ANSWERS_ = نفس السطر */
-      .filter(Boolean);
-    let answers = null, correct = null, say = '', hint = '', why = '', wrong = '', better = '', stronger = '', model = '';
-    rows.forEach((l) => {
-      const a1 = l.match(/^answers?\s*[:\uFF1A=\-–—]?\s*(yes|no|ايوه|أيوه|لأ|لا)/i);
-      if (a1 && answers === null) { answers = /^(yes|ايوه|أيوه)$/i.test(a1[1]); return; }
-      const c1 = l.match(/^correct\s*[:\uFF1A=\-–—]?\s*(yes|no|ايوه|أيوه|لأ|لا)/i);
-      if (c1 && correct === null) { correct = /^(yes|ايوه|أيوه)$/i.test(c1[1]); return; }
-      const s1 = l.match(/^say\s*[:\uFF1A]\s*(.+)$/i);
-      if (s1 && !say) { say = s1[1].replace(/^["«»]+|["«»]+$/g, '').trim(); return; }
-      const m1 = l.match(/^model\s*[:\uFF1A]\s*(.+)$/i);
-      if (m1 && !model) { model = m1[1].replace(/^["«»]+|["«»]+$/g, '').trim(); return; }
-      const y1 = l.match(/^why\s*[:\uFF1A]\s*(.+)$/i);
-      if (y1 && !why) { why = y1[1].trim(); return; }
-      const w1 = l.match(/^wrong\s*[:\uFF1A]\s*(.+)$/i);
-      if (w1 && !wrong) { const wv = w1[1].trim(); wrong = /^none$/i.test(wv) ? '' : wv; return; }
-      const b1 = l.match(/^better\s*[:\uFF1A]\s*(.+)$/i);
-      if (b1 && !better) { better = b1[1].replace(/^["«»]+|["«»]+$/g, '').trim(); return; }
-      const g1 = l.match(/^stronger\s*[:\uFF1A]\s*(.+)$/i);
-      if (g1 && !stronger) { stronger = g1[1].replace(/^["«»]+|["«»]+$/g, '').trim(); return; }
-      const h1 = l.match(/^hint\s*[:\uFF1A]\s*(.+)$/i);
-      if (h1 && !hint) { hint = h1[1].trim(); return; }
-    });
-  /* تسامح مع الردود من غير ليبل: سطر بين تنصيص = SAY، وأول سطر عربي = HINT */
-  if (!say) {
-    const q = rows.filter((l) => /^["«»'].*["«»']$/.test(l) && /[A-Za-z]/.test(l))[0];
-    if (q) say = q.replace(/^["«»']+|["«»']+$/g, '').trim();
-  }
-  if (!hint) {
-    const arLine = rows.filter((l) => /[\u0600-\u06FF]/.test(l) && !/^(answers?|correct|say|hint|why|wrong|model|better|stronger)\b/i.test(l))[0];
-    if (arLine) hint = arLine.replace(/^["«»']+|["«»']+$/g, '').trim();
-  }
-  if (answers === null) {
-    /* الموديل رد بـCORRECT بس: مفيش «جاوب المطلوب» — مفيش حكم. بس لازم يبان في الكونسول */
-    try { if (correct !== null) console.warn('tsayParse: ANSWERS غايب رغم إن CORRECT موجود — الرد:', String(raw || '').slice(0, 160)); } catch (e) {}
-    return null;
-  }
-    return { answers: answers, correct: correct === null ? answers : correct, say: say.slice(0, 160), why: why.slice(0, 160), wrong: wrong.slice(0, 40), hint: hint.slice(0, 160), better: better.slice(0, 160), stronger: stronger.slice(0, 160), model: model.slice(0, 160) };
+  const s = String(raw || '').replace(/```/g, ' ');
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  let j = null;
+  try { j = JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+  if (!j || typeof j.ok !== 'boolean') return null;
+  return {
+    ok: j.ok,
+    corrected: String(j.corrected || '').slice(0, 160),
+    why_ar: String(j.why_ar || '').slice(0, 120)
+  };
 }
-/* البرومبت القصير: الفانكشن بترفض أي طلب فوق ~٧٠٠ حرف بـmessage_too_long،
-   وأي رفض بيرجّع الحكم للمقارنة المحلية من غير ما حد يعرف. عشان كده الطول
-   محسوب بالتصميم: شرائح صغيرة + سطرين تعليمة، والتست بيتأكد من السقف. */
-function tsayPrompt(said, item) {
+const TSAY_GRADE_SYS = "You are grading one spoken English attempt by Abdelrahman, an Egyptian Arabic speaker at level A1. He was given a task in Arabic and a model sentence in English.\n\nYOUR JOB\nDecide whether HIS English is correct and does the task. You are NOT comparing his sentence to the model sentence. A different sentence that is correct English and achieves the same task is CORRECT.\n\nCORRECT (ok = true) when:\n- His sentence is grammatical English at A1 level.\n- It does what the task asks (asks for something, answers a question, describes something, greets, thanks, refuses...).\n- Politeness words (please, thanks, sir) may be present or absent. Missing \"please\" is never an error.\n- He uses a different but valid wording, a contraction, or a synonym. That is correct.\n- You are not sure. When in doubt, ok = true.\n\nINCORRECT (ok = false) only when there is a real error:\n- Wrong tense or verb form for the time meant (\"I go to school yesterday\").\n- Wrong word that changes the meaning.\n- Broken word order that an English speaker would not say.\n- A required piece of meaning is missing, or he did a different task.\n- He said something that is not English at all.\n\nOUTPUT\nOne JSON object, nothing else:\n{\"ok\": true|false, \"corrected\": \"<a natural correct English sentence, only when ok is false; empty string when ok is true>\", \"why_ar\": \"<one short line of Egyptian colloquial Arabic naming the actual mistake, only when ok is false; empty string when ok is true>\"}\n\nRULES FOR why_ar\n- Proper Egyptian Arabic. No Latin letters except an English word you are quoting, wrapped in «».\n- Name the real mistake only. Never invent one. Never write \"ما وصلتش\" or any generated fragment.\n- Maximum 12 words.\n";
+function tsayUserMsg(said, item) {
   const ar = String((item && item.ar) || '').slice(0, 70);
-  const tgt = (item && item.copy) ? String(item.say || '').slice(0, 40) : '';
-  const he = String(said || '').slice(0, 60);
-  let s = 'FIRST line, exactly one of: ANSWERS yes / ANSWERS no'
-    + '\nTASK: "' + ar + '"';
-  if (tgt) s += '\nTARGET: "' + tgt + '"';
-  s += '\nHE SAID: "' + he + '"';
-  s += '\nANSWERS = did HE SAID do the whole TASK? Not English. Missing part = no.';
-  if (tgt) s += ' TARGET given: yes if same meaning.';
-  if (tgt) s += '\nEx: TASK "greet him", HE SAID "I would like a ticket" = no.';
-  /* b72: الحكم على الإنجليزي نفسه — مش مقارنة حرفية بأي جملة مرجعية.
-     «please» مش غلطة، وأي جملة سليمة بتؤدي الغرض = صح. */
-  s += '\nJudge HIS English, not the match. Same meaning = yes. please/thanks = ok.';
-  s += '\nLabel each line:'
-    + '\nCORRECT: yes/no (English fine?)'
-    + '\nSAY: his sentence fixed'
-    + '\nHINT: Arabic, 12 words';
-  return s;
+  const tgt = String((item && item.say) || '').slice(0, 60);
+  return 'TASK (Arabic, what he was asked to do): "' + ar + '"\n'
+    + 'MODEL SENTENCE (reference only - never compare word by word): "' + tgt + '"\n'
+    + 'HE SAID: "' + String(said || '').slice(0, 80) + '"';
 }
 async function tsayJudge(said, item) {
   if (typeof aiOnline !== 'function' || !aiOnline()) return null;
-  const msg = tsayPrompt(said, item);
+  const user = tsayUserMsg(said, item);
+  const build = () => sysParts(TSAY_GRADE_SYS).map((p) => ({ role: 'system', content: p })).concat([{ role: 'user', content: user }]);
   try {
-    /* مفيش رسالة system خاصة: التوتور بيحط هويته القصيرة بنفسه،
-       وأي رسالة system مننا بتتضاف للطول اللي الفانكشن بترفضه */
-    const raw = await aiQueue(() => aiCall([{ role: 'user', content: msg }], { maxTokens: 140 }));
-    return tsayParse(raw);
-
+    const raw = await aiQueue(() => aiCall(build(), { maxTokens: 160 }));
+    const one = tsayParse(raw);
+    if (one) return one;
+    /* b76: رد مش JSON → محاولة تانية واحدة بنفس العقد */
+    const raw2 = await aiQueue(() => aiCall(build().concat([{ role: 'user', content: 'Return ONLY the JSON object now.' }]), { maxTokens: 160 }));
+    const two = tsayParse(raw2);
+    if (two) return two;
+    /* لسه مش JSON → ok:true، ممنوع نعرض تصحيح من غير JSON صالح */
+    return { ok: true, corrected: '', why_ar: '', noJson: true };
   } catch (e) {
-    /* رفض بسبب طول الطلب = عيب في الطلب مش «الموديل مش متاح» — لازم يبان */
-    try {
-      const body = (e && e.body) || {};
-      const det = String((e && e.detail) || body.error || body.message || '');
-      if (e && e.status === 400 && /too[_ ]?long/i.test(det)) console.warn('tsayJudge: الطلب طويل — الفانكشن رفضته (' + msg.length + ' حرف): ' + det);
-    } catch (e2) {}
     return null;
   }
-}
-/* b72: الحكم المحلي الأول — تطبيع + كلمات أدب + صيغ مقبولة.
-   الموديل بيتنده بس لما الفحص المحلي مايحكمش (فرق حقيقي في الفعل/الزمن/الكلمة). */
-const TSAY_OPT = /^(please|thanks|thank|sir|madam|maam|ok|okay|now|then|just|really|very|a|an|the)$/;
-const TSAY_EXP = [[/\bi'm\b/g, 'i am'], [/\bcan't\b/g, 'cannot'], [/\bdon't\b/g, 'do not'], [/\bdoesn't\b/g, 'does not'],
-  [/\bdidn't\b/g, 'did not'], [/\bit's\b/g, 'it is'], [/\bi'd\b/g, 'i would'], [/\bi'll\b/g, 'i will'],
-  [/\bwould like\b/g, 'want'], [/\bwould love\b/g, 'want'], [/\bi'd like\b/g, 'want'], [/\bkindly\b/g, '']];
-function tsayNorm(x) {
-  let s = String(x || '').toLowerCase().replace(/[\u2019']/g, "'");
-  TSAY_EXP.forEach((p) => { s = s.replace(p[0], p[1]); });
-  return s.replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-}
-function tsayWords(x) { return tsayNorm(x).split(' ').filter((w) => w && !TSAY_OPT.test(w)); }
-/* نفس الكلمات المؤثرة بنفس الترتيب = نفس المعنى (please/the/… مش بتفرق) */
-function tsaySame(a, b) {
-  const x = tsayWords(a), y = tsayWords(b);
-  if (!x.length || !y.length) return false;
-  if (x.join(' ') === y.join(' ')) return true;
-  /* اختلاف صيغة الطلب بس: can you / could you / can i / could i / may i */
-  const cut = (arr) => arr.join(' ').replace(/^(can|could|would|may|will)\s+(you|i)\s+/, '');
-  return cut(x) === cut(y);
-}
-/* بدائل محلية مقبولة للسؤال — من غير أي نداء موديل */
-function tsayAlts(say) {
-  const s = String(say || '').trim();
-  const out = [s];
-  const strip = s.replace(/[,\s]*please[.?!]*$/i, '.').replace(/[,\s]*please\b/i, '');
-  out.push(strip);
-  out.push(strip.replace(/^could you\b/i, 'can you'));
-  out.push(strip.replace(/^can you\b/i, 'could you'));
-  out.push(strip.replace(/^can i\b/i, 'could i'));
-  out.push(strip.replace(/^i would like\b/i, 'can i have'));
-  return out.filter(Boolean);
-}
-/* b75: قاعدة المحتوى — الكلمات الوظيفية بتتشال، والباقي هو المعنى.
-   كل كلمة محتوى في الجملة النموذجية لازم تكون في كلامه (بجذر بسيط) — الصيغة مش مهمة. */
-const TSAY_FUNC = /^(can|could|would|will|shall|may|might|must|i|you|he|she|we|they|me|him|her|us|them|my|your|his|its|our|their|please|a|an|the|some|any|have|has|had|give|gives|get|gets|want|wants|like|likes|need|needs|ok|okay|now|just|thanks|thank|sir|madam|to|of|for|is|are|am|was|were|be|been|being|it|this|that|these|those|there|here|and|or|so|very|really|do|does|did|also|too|yes|well|hi|hello|excuse|sorry)$/;
-const TSAY_TIME = /^(yesterday|today|tomorrow|tonight|morning|evening|night|week|month|year|ago|last|next)$/;
-const TSAY_NEG = /^(not|no|never|nothing|nobody|none|dont|doesnt|didnt|cant|cannot|wont|isnt|arent)$/;
-function tsayStem(w) {
-  const s = String(w || '');
-  if (s.length > 4 && /ies$/.test(s)) return s.slice(0, -3) + 'y';
-  if (s.length > 4 && /(ches|shes|xes|ses)$/.test(s)) return s.slice(0, -2);
-  if (s.length > 3 && /s$/.test(s) && !/ss$/.test(s)) return s.slice(0, -1);
-  return s;
-}
-function tsayContent(x) {
-  return tsayNorm(x).split(' ').filter((w) => w && !TSAY_FUNC.test(w)).map(tsayStem);
-}
-function tsayLocalVerdict(heard, say) {
-  const h = tsayNorm(heard), r = tsayNorm(say);
-  if (!h || !r) return null;
-  if (h === r) return { ok: true, kind: 'ok' };
-  const hw = tsayNorm(heard).split(' ').filter(Boolean);
-  const rw = tsayNorm(say).split(' ').filter(Boolean);
-  const hc = tsayContent(heard), rc = tsayContent(say);
-  if (!rc.length) return null;
-  /* كل كلمة محتوى في النموذج لازم تكون عنده */
-  if (!rc.every((w) => hc.indexOf(w) >= 0)) return null;   /* ناقص معنى → الموديل يحكم */
-  /* نفي أو زمن مش في النموذج = معنى مختلف */
-  const extra = hw.filter((w) => rw.indexOf(w) < 0);
-  if (extra.some((w) => TSAY_NEG.test(w))) return { ok: false, kind: 'wrong' };
-  if (extra.some((w) => TSAY_TIME.test(w))) return { ok: false, kind: 'wrong' };
-  /* فعل في آخر الجملة = ترتيب مكسور («i tea want») */
-  const last = hw[hw.length - 1] || '';
-  if (/^(want|wants|like|likes|need|needs|give|gives|get|gets|have|has)$/.test(last)) return { ok: false, kind: 'wrong' };
-  /* نفس ترتيب كلمات المحتوى */
-  const hcInR = hc.filter((w) => rc.indexOf(w) >= 0);
-  const rcInH = rc.filter((w) => hc.indexOf(w) >= 0);
-  if (hcInR.join(' ') !== rcInH.join(' ')) return { ok: false, kind: 'wrong' };
-  return { ok: true, kind: 'ok' };
 }
 function tsayGrade(said) {
   const S0 = TSAY;
@@ -16528,13 +16459,8 @@ function tsayGrade(said) {
   };
   /* حكم واحد: جاوب المطلوب ولا لأ + تصحيح جملته هو. مفيش نسبة ومفيش «كلمات زيادة». */
   const combine = (r) => {
-    if (r.answers === false) {
-      return { ok: false, kind: 'off', say: r.say, why: r.why, wrong: r.wrong, hint: r.hint || 'الجملة مش بتجاوب على السؤال. جرّب رد مباشر على اللي اتطلب.', src: 'ai' };
-    }
-    if (r.correct === false) {
-      return { ok: false, kind: 'wrong', say: r.say, why: r.why, wrong: r.wrong, hint: r.hint, src: 'ai' };
-    }
-    return { ok: true, kind: 'ok', say: r.say, why: r.why, hint: r.hint, src: 'ai' };
+    if (r && r.ok === false) return { ok: false, kind: 'wrong', say: r.corrected || '', why: r.why_ar || '', src: 'ai' };
+    return { ok: true, kind: 'ok', src: 'ai' };
   };
   /* b76: الحكم من الموديل فقط — مفيش أي مقارنة نصية بالجملة النموذجية.
      مفيش موديل = «الخدمة واقفة»، مش «تمام» ومش «قربت». */
@@ -16721,7 +16647,8 @@ function tsayModalHtml(S0) {
   const du = srDiffUI(heard, correctSay);
   /* b53: جسم المودال من نفس المكوّن الواحد — مفيش مودال بيتصرف لوحده */
   /* b76: مفيش أي تلميح عربي متولّد آليًا من كلمة */
-  const rec = recFeedback({ heard: heard, target: correctSay, ok: ok, why: note },
+  /* b76: why_ar بيتعرض زي ما هو — مفيش أي عربي متولّد من عندنا */
+  const rec = recFeedback({ heard: heard, target: correctSay, ok: ok, note: note },
     unsure
       ? { retryAttr: 'data-tsaymodalretry', retry: true, skip: false, retryLabel: 'جرّب تاني', title: (res.kind === 'down' ? 'مش قادر أقيّم دلوقتي — الخدمة واقفة' : 'مش متأكد من الجملة دي') }
       : (ok
@@ -18190,9 +18117,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.376';
+const APP_VER = '5.377';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '14ba151';
+const BUILD_SHA = 'fede3e6';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
