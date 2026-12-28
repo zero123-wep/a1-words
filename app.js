@@ -12860,6 +12860,12 @@ function talkName() {
 }
 /* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
 function talkSys(topicEn, extra) {
+  /* b59: محادثة حرة = أي موضوع يختاره هو، والمدرّب يمشي وراه */
+  if (TALK && TALK.t && TALK.t.free) {
+    return (AI_TALK_SYS + ' This is a FREE conversation: there is no fixed topic. '
+      + 'Follow whatever he talks about and ask about that. Never steer him back to greetings or to a lesson word list. '
+      + 'Never open with a greeting; start with one open question.').slice(0, 1180);
+  }
   const words = (typeof TSB !== 'undefined' && topicEn) ? '' : '';
   const base = String(AI_TALK_SYS).replace('{NAME}', talkName());
   return ('TOPIC: ' + String(topicEn || 'everyday English') + '. ' + base
@@ -13474,6 +13480,15 @@ const TALK_OPEN = [
   (w) => ({ en: 'Hi again! Today: ' + w + '. Ask me one question with one of these words.', ar: 'أهلاً تاني! النهاردة: ' + w + '. اسألني سؤال بكلمة من دول.' }),
   (w) => ({ en: 'Welcome back. Today: ' + w + '. Say one short sentence with each word you like.', ar: 'أهلاً برجوعك. النهاردة: ' + w + '. قول جملة قصيرة بكل كلمة تحبها.' })
 ];
+/* b59: المحادثة الحرة بتفتح بسؤال مفتوح — مش تحية ومش «Today: words» */
+const TALK_FREE_OPEN = [
+  { en: 'What did you do today?' },
+  { en: 'How is your day going?' },
+  { en: 'What are you doing right now?' },
+  { en: 'Tell me one thing you like.' },
+  { en: 'What will you do tomorrow?' },
+  { en: 'Where are you now?' }
+];
 /* B12: الموضوع اللي عنده start ثابت بقى ليه ٤ افتتاحيات من نفس الموضوع — بدل جملة واحدة كل يوم */
 const TALK_TOPIC_OPEN = [
   (s) => ({ en: s.en, ar: s.ar || '' }),
@@ -13543,6 +13558,17 @@ function talkFixReply(txt, lastUser, assistantTurns, topicAr) {
 }
 function talkGreet(t) {
   const w = (t && t.words) || 'everyday English';
+  if (t && t.free) {
+    const d0 = todayKey();
+    if (!S.talkOpen || S.talkOpen.d !== d0 || !Array.isArray(S.talkOpen.freeUsed)) S.talkOpen = { d: d0, used: [], freeUsed: [] };
+    if (!Array.isArray(S.talkOpen.freeUsed)) S.talkOpen.freeUsed = [];
+    let k = -1;
+    for (let i = 0; i < TALK_FREE_OPEN.length; i++) { if (S.talkOpen.freeUsed.indexOf(i) < 0) { k = i; break; } }
+    if (k < 0) { S.talkOpen.freeUsed = []; k = Math.floor(Math.random() * TALK_FREE_OPEN.length); }
+    S.talkOpen.freeUsed.push(k);
+    try { save(); } catch (e) {}
+    return { en: TALK_FREE_OPEN[k].en, ar: '' };
+  }
   const d = todayKey();
   if (!S.talkOpen || S.talkOpen.d !== d || !Array.isArray(S.talkOpen.used)) S.talkOpen = { d: d, used: [] };
   const start = (t && t.start && t.start.en) ? t.start : null;
@@ -15050,7 +15076,7 @@ function screenTalk() {
     : (callOK() ? `<button class="btn primary" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callstart="1">${ico('vol', 13)} اتكلم</button>` : '');
   const head = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:6px">
       ${back}
-      <div style="text-align:right;flex:1"><div style="font-size:15px;font-weight:800">${TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${bdi(t.words || t.en || '')}</div></div>
+      <div style="text-align:right;flex:1"><div style="font-size:15px;font-weight:800">${(t && t.free) || TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${(t && t.free) ? 'أي موضوع تختاره' : 'A1 · ' + bdi(t.words || t.en || '')}</div></div>
       ${callBtn}
     </div>`;
   /* b57: قالب واحد لكل رسالة مدرّب — سطر فيدباك + سطر سؤال، إنجليزي بس */
@@ -15062,6 +15088,10 @@ function screenTalk() {
   const userOf = (m) => `<div style="display:flex;justify-content:flex-start"><div style="background:var(--tint-violet);border-radius:16px;padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(m.content)}</span></div></div>`;
   const bubbles = TALK.msgs.map((m) => m.role === 'user' ? userOf(m) : bubbleOf(m)).join('');
   const skin = talkSkin();
+  /* b59: موضوعات مقترحة — اختيارية، مش قيد */
+  const chipsHtml = (t && t.free && !TALK.msgs.length) ? `<div style="display:flex;gap:7px;overflow:auto;padding:2px 0 8px">
+    ${['Work', 'Family', 'Food', 'Travel'].map((w) => `<button data-talkchip="${w}" style="flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;font-family:inherit;font-size:12px;font-weight:800;color:var(--ink2)">${w}</button>`).join('')}
+  </div>` : '';
   const lastA = TALK.msgs.filter((m) => m.role === 'assistant').slice(-1)[0] || null;
   const lastU = TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || null;
   const greetHtml = (TALK.call || TALK.msgs.length) ? '' : (() => { const g = talkGreet(t); return `<div class="card" style="padding:12px 14px;border-radius:18px">
@@ -15099,7 +15129,7 @@ function screenTalk() {
     ${head}
     ${TALK.call ? callBar() : ''}
     <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px">
-      ${greetHtml}${bubbles}${busyHtml}${tail}
+      ${chipsHtml}${greetHtml}${bubbles}${busyHtml}${tail}
       <div id="talkEnd"></div>
     </div>
     <div style="position:sticky;bottom:0;background:var(--bg);padding:8px 0 14px;border-top:1px solid var(--line)">
@@ -15342,7 +15372,7 @@ function homeReadCard() {
 
 /* محادثة حرّة من الرئيسية بضغطة واحدة */
 function homeTalkStart(text) {
-  TALK = { t: { ar: 'محادثة حرة', words: 'everyday English' }, msgs: [], busy: false, end: null, typed: '', err: null, from: 'home' };
+  TALK = { t: { free: true, ar: 'محادثة حرة', words: '' }, msgs: [], busy: false, end: null, typed: '', err: null, from: 'home' };
   go('talk');
   const t = String(text || '').trim();
   if (t) {
@@ -16127,7 +16157,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.358';
+const APP_VER = '5.359';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -16371,6 +16401,7 @@ function bind() {
     if (ok) { sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
     render();
   }));
+  app.querySelectorAll('[data-talkchip]').forEach((b) => b.addEventListener('click', () => { const w = b.dataset.talkchip; if (!w) return; TALK.typed = 'I want to talk about ' + String(w).toLowerCase() + '.'; try { talkSend(); } catch (e) {} }));
   app.querySelectorAll('[data-talkstart]').forEach((b) => b.addEventListener('click', () => { const t = talkTopics().filter((x) => x.id === b.dataset.talkstart)[0]; if (t) talkStart(t); }));
   const errClear = $('#errClear');
   if (errClear) errClear.addEventListener('click', () => { S.errs = []; save(); render(); toast('اتمسح'); });

@@ -2660,6 +2660,18 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   return 'English only + قالب واحد';
 });
 
+check('b59: محادثة حرة — مفيش موضوع قافل ومفيش تحية', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const open = src.slice(src.indexOf('const TALK_FREE_OPEN'), src.indexOf('const TALK_TOPIC_OPEN'));
+  assert(!/[\u0600-\u06FF]/.test(open.replace(/\/\*[\s\S]*?\*\//g, '')), 'افتتاحيات الحر فيها عربي');
+  assert(open.indexOf('Hi!') < 0 && open.indexOf('Hello') < 0, 'لسه بتفتح بتحية');
+  assert(/free: true/.test(src), 'المحادثة الحرة مش معلمة');
+  const sys = src.slice(src.indexOf('function talkSys('), src.indexOf('const AI_V3'));
+  assert(/FREE conversation/.test(sys) && /Never open with a greeting/.test(sys), 'تعليمات الحر مش موجودة');
+  assert(/data-talkchip/.test(src), 'مفيش مواضيع مقترحة');
+  return 'حر + بدون تحية + شيبس';
+});
+
 check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(!/AI_PROVIDERS = \[[^\]]*'groq'/.test(src), 'groq لسه في الترتيب');
