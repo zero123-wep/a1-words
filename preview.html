@@ -3455,17 +3455,19 @@ function afterAuth() {
     CloudSync.syncNow().then(() => CloudSync.pull(CloudAuth.session())).then(() => { render(); toast('الجهاز كان فيه بيانات حساب تاني (' + fmt(other) + ' كلمة) — محفوظة كنسخة احتياطية، وحسابك جاي من السحابة'); }).catch(() => render());
     return;
   }
-  if (uid && S && !S.owner) { S.owner = uid; try { save(); } catch (e) {} }
+  /* صاحب البيانات مجهول (كل اللي كتبوا قبل ٥٫٢٨٣) وفيه بيانات على الجهاز:
+     الشاشة بتظهر دايمًا — عشان البيانات دي ممكن تكون مش بتاعة الحساب اللي داخل. */
+  const unknownOwner = !!(uid && S && !S.owner && Object.keys(S.words || {}).length);
   const localN = Object.keys((S && S.words) || {}).length;
-  if (!localN) { CloudSync.syncNow().then(() => render()); return; }
+  if (!localN) { if (uid && S) { S.owner = uid; try { save(); } catch (e) {} } CloudSync.syncNow().then(() => render()); return; }
   CloudAuth.ensureFresh().then((session) => {
     if (!session) { render(); return; }
     return CloudSync.peek(session).then((res) => {
       const rows = (res && res.rows) || [];
       if (!rows.length) { CloudSync.syncNow().then(() => render()); return; }
       const differ = rows.length !== localN || rows.some((r) => !S.words[r.word_id]);
-      if (!differ) { CloudSync.syncNow().then(() => render()); return; }
-      MERGE = { localN: localN, localXp: S.xp || 0, localBook: bookCount(), cloudN: rows.length, rows: rows };
+      if (!differ && !unknownOwner) { CloudSync.syncNow().then(() => render()); return; }
+      MERGE = { localN: localN, localXp: S.xp || 0, localBook: bookCount(), cloudN: rows.length, cloudBook: (res && res.book) || 0, rows: rows, unknownOwner: unknownOwner };
       render();
     });
   }).catch(() => { render(); });
@@ -3475,20 +3477,22 @@ function mergeScreen() {
   return `<div class="gate"><div class="gate-in">
     <div class="gate-brand">
       <div class="gate-logo" aria-label="Learn English"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M20 16v32h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16h12M38 32h10M38 48h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
-      <p class="h1" style="margin-top:12px">فيه تقدّم لحساب تاني على الجهاز ده</p>
+      <p class="h1" style="margin-top:12px">${m.unknownOwner ? 'فيه تقدّم على الجهاز ده' : 'فيه تقدّم لحساب تاني على الجهاز ده'}</p>
       <p class="sub" style="margin-top:4px">قبل ما نكمّل — مفيش دمج من غير موافقتك</p>
     </div>
     <div class="card" style="padding:15px;text-align:right">
-      <div class="between"><b style="font-size:13px">على الجهاز (حساب تاني)</b><span class="kbd">${cnt(m.localN, 'word')} · ${cnt(m.localBook, 'word')} في الدفتر</span></div>
+      <div class="between"><b style="font-size:13px">${m.unknownOwner ? 'على الجهاز' : 'على الجهاز (حساب تاني)'}</b><span class="kbd">${cnt(m.localN, 'word')} · ${cnt(m.localBook, 'word')} في الدفتر</span></div>
       <div class="between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:13px">حسابك على السحابة</b><span class="kbd">${cnt(m.cloudN, 'word')} محفوظة</span></div>
     </div>
     <button class="btn primary full" data-merge="newest" style="margin-top:14px">حدّث الأحدث</button>
     <p class="kbd" style="text-align:center;margin-top:6px">لكل جزء على حدة (كلمات · دروس · دفتر · إحصاءات) الأحدث هو اللي بيفوز. مفيش حاجة بتضيع.</p>
-    <p class="kbd" style="text-align:center;margin-top:8px;opacity:.8">محتاج تبدأ من نسخة السحابة؟ موجود في الإعدادات — مش هنا.</p>
+    <button class="btn full" data-merge="cloud" style="margin-top:10px">استخدم نسخة حسابي</button>
+    <p class="kbd" style="text-align:center;margin-top:6px">نسخة الجهاز بتتحفظ كنسخة احتياطية جوه التطبيق قبل الاستبدال.</p>
   </div></div>`;
 }
 function mergeDo(kind) {
   if (!MERGE) return;
+  try { const u = currentUid(); if (u) { S.owner = u; } } catch (e) {}
   const rows = MERGE.rows;
   if (kind === 'newest' || kind === 'both') {
     const applied = CloudSync.merge(rows);
@@ -13827,7 +13831,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.283';
+const APP_VER = '5.284';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
