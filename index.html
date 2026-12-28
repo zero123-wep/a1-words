@@ -9650,7 +9650,7 @@ const STORY = [
       { t: 'main', q: 'الحلقة بتتكلم عن إيه؟', opts: ['رجوع يوسف البيت وحكايته لأمه', 'مشكلة في القطر', 'يوم دراسة صعب'], a: 0 },
       { t: 'detail', q: 'كتب في النوتة كام كلمة جديدة؟', opts: ['تلاتة', 'اتنين', 'خمسة'], a: 0 },
       { t: 'short', q: 'كتب إيه في النوتة؟ (اكتب كلمة واحدة على الأقل)', hint: 'اكتب كلمة من الكلمات اللي كتبها', keys: ['beach', 'deep', 'umbrella'], model: 'Beach, deep and umbrella.' },
-      { t: 'prod', q: 'اكتب جملتين: حاجة عملتها النهاردة وحاجة هتعملها بكرة.', hint: 'استخدم I did / I will — جملتين قصيرتين', keys: ['i'], model: 'Today I studied English. Tomorrow I will play football with Karim.' }
+      { t: 'prod', q: 'اكتب جملة واحدة: حاجة عملتها النهاردة.', hint: 'استخدم I did / I will — جملتين قصيرتين', keys: ['i'], model: 'Today I studied English. Tomorrow I will play football with Karim.' }
     ]
   },
 ];
@@ -11805,7 +11805,7 @@ const LF_TYPES = {
 const LFBANK = {
   write: [
     { type: 'fix', ar: 'الجملة دي فيها غلطة واحدة في الفعل. اكتبها صح:', given: 'My brother go to school every day.', model: 'My brother goes to school every day.', why: 'مع he/she/it الفعل بياخد s.' },
-    { type: 'self', ar: 'اكتب جملتين عن يومك: بتصحى إمتى وبتروح فين.', model: 'I wake up at seven and I go to work.', why: 'فاعل + فعل + باقي الجملة.' },
+    { type: 'self', ar: 'اكتب جملة عن يومك: بتصحى إمتى.', model: 'I wake up at seven and I go to work.', why: 'فاعل + فعل + باقي الجملة.' },
     { type: 'tense', ar: 'حوّل الجملة دي للماضي:', given: 'I eat breakfast at home.', model: 'I ate breakfast at home.', why: 'eat في الماضي بتبقى ate.' },
     { type: 'situation', ar: 'واحد بيسألك «What do you do?» — رد بجملة كاملة.', model: 'I am a student and I study English.', why: 'الرد بيقول شغلك أو دراستك.' },
     { type: 'rephrase', ar: 'قول نفس المعنى بطريقة تانية:', given: 'I like tea very much.', model: 'I love tea.', why: 'like very much = love.' },
@@ -11919,35 +11919,12 @@ const LF_SITU = [
   'بتشرح لحد بتشتغل إيه', 'بتسأل عن حاجة في الفطار'
 ];
 const LF_SELF = [
-  'اكتب جملتين عن يومك', 'اكتب عن شغلك أو دراستك', 'اكتب عن البيت اللي ساكن فيه',
+  'اكتب جملة عن يومك', 'اكتب عن شغلك أو دراستك', 'اكتب عن البيت اللي ساكن فيه',
   'اكتب عن هوايتك', 'اكتب عن أكلك المفضل', 'اكتب عن صاحبك المفضل',
   'اكتب عن آخر يوم في الأسبوع', 'اكتب عن حاجة محتاجها دلوقتي',
   'اكتب عن مكان بتحب تروحه', 'اكتب عن ميعاد بتحب تصحى فيه',
   'اكتب عن حاجة اشتريتها قريب', 'اكتب عن يوم تعبان'
 ];
-/* مجال السؤال → مواضيع الكلمات اللي تنفع معاه */
-function lfDomainOk(prompt, word) {
-  const MAP = [
-    [/ساكن|البيت|شقة|أوضة|جيران|بيتك/, ['home', 'house', 'family', 'place']],
-    [/أكل|فطار|غدا|عشا|مطعم|قهوة|شاي/, ['food', 'drink']],
-    [/شغل|بتشتغل|دراسة|جامعة|مدرسة/, ['work', 'school', 'job', 'study']],
-    [/عيلة|عيلتك|أخو|أخت|أب|أم/, ['family', 'people']],
-    [/ميعاد|ساعة|وقت|يوم|تصحى|أسبوع/, ['time', 'day', 'routine', 'numbers']],
-    [/بتشتري|مقاس|سعر|فلوس|محل/, ['shop', 'clothes', 'money', 'shopping']],
-    [/دكتور|تعبان|صحة|دوا/, ['health', 'body', 'medicine']],
-    [/مكان|تروح|رحلة|سفر|شارع/, ['place', 'city', 'travel', 'transport']],
-    [/هواية|بتحب|لعب|موسيقى|رياضة/, ['hobby', 'sport', 'free', 'games']]
-  ];
-  const pr = String(prompt || '');
-  const w = String(word || '').toLowerCase();
-  if (!pr || !w) return false;
-  const hit = WORDS.filter((x) => String(x.en || '').toLowerCase() === w)[0];
-  const wTopic = String((hit && hit.t) || '').toLowerCase();
-  for (let i = 0; i < MAP.length; i++) {
-    if (MAP[i][0].test(pr)) return MAP[i][1].some((k) => wTopic.indexOf(k) >= 0);
-  }
-  return false;
-}
 /* مجال السؤال → مواضيع الكلمات اللي تنفع معاه */
 function lfDomainOk(prompt, word) {
   const MAP = [

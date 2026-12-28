@@ -1249,3 +1249,19 @@ check('قياس فعلي: الجمل اللي شكا منها المستخدم �
   assert(miss.length === 0, miss.join(' | '));
   return pass.length + ' صح عدّوا · ' + reject.length + ' غلط اتلقطوا';
 });
+
+check('مفيش دالة معرّفة مرتين في نفس النطاق (lfIsVerb وlfDomainOk اتكرروا قبل كده)', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const names = [...html.matchAll(/\nfunction ([A-Za-z_$][\w$]*)\(/g)].map((m) => m[1]);
+  /* استثناء واحد معروف ومحتاج قرار: sameMeaning لها تنفيذين مختلفين (arKeyWords وmeanTokens)،
+     والتانية هي اللي بتغلب. مسجّل هنا لحد ما يتقرر أنهي واحدة الصح. */
+  const KNOWN = { sameMeaning: 1 };
+  const seen = {}, dup = [];
+  names.forEach((n) => { if (seen[n]) { if (dup.indexOf(n) < 0 && !KNOWN[n]) dup.push(n); } else seen[n] = 1; });
+  assert(dup.length === 0, 'دوال معرّفة أكتر من مرة: ' + dup.join(' · '));
+  const cnames = [...html.matchAll(/\nconst ([A-Za-z_$][\w$]*) =/g)].map((m) => m[1]);
+  const cseen = {}, cdup = [];
+  cnames.forEach((n) => { if (cseen[n]) { if (cdup.indexOf(n) < 0) cdup.push(n); } else cseen[n] = 1; });
+  assert(cdup.length === 0, 'ثوابت مكررة: ' + cdup.join(' · '));
+  return names.length + ' دالة · ' + cnames.length + ' ثابت · مفيش تكرار';
+});
