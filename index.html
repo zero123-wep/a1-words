@@ -16673,8 +16673,13 @@ var CloudSync = {
   /* الإحصاءات — صف واحد */
   statsSnapshot() {
     if (typeof S === 'undefined') return null;
+    /* حرس: الصفر المحلي مش بيمسح رقم أكبر على السيرفر. القيمة اللي شوفناها في آخر سحب
+       هي الأرضية — إلا لو فيه مسح صريح (reset_at) اتعالج في pullStats وحدّد الأرضية بنفسه. */
+    const localXp = Math.max(0, Number(S.xp || 0));
+    const floor = Math.max(0, Number(S._xpFloor || 0));
+    const xp = (localXp === 0 && floor > 0) ? floor : localXp;
     return {
-      xp: Math.max(0, Number(S.xp || 0)),
+      xp: xp,
       streak: Math.max(0, Number(S.streak || 0)),
       last_day: S.lastDay || null,
       days: (S.days && typeof S.days === 'object') ? S.days : {}
@@ -16893,6 +16898,8 @@ var CloudSync = {
       if (typeof S === 'undefined') return 0;
       const row = r.body[0];
       let changed = 0;
+      /* أرضية الـxp: أكبر رقم شوفناه على السيرفر — الصفر المحلي مش بينزل تحتها */
+      try { S._xpFloor = Math.max(Number(S._xpFloor || 0), Number(row.xp || 0)); } catch (e) {}
       /* reset_at أحدث من آخر مسح عرفناه → ده مسح جديد: ناخد قيم السيرفر زي ما هي (صفر)، مش الأكبر */
       const rAt = Date.parse(row.reset_at || 0) || 0;
       const localR = Number(S.resetAt || 0);
@@ -16903,6 +16910,7 @@ var CloudSync = {
       if (rAt && rAt > localR) {
         S.resetAt = rAt;
         S.xp = Math.max(0, Number(row.xp || 0));
+        S._xpFloor = Math.max(0, Number(row.xp || 0));
         S.streak = Math.max(0, Number(row.streak || 0));
         S.lastDay = row.last_day || null;
         S.days = (row.days && typeof row.days === 'object') ? row.days : {};

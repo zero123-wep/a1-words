@@ -1079,3 +1079,11 @@ check('الفرع الأعمى (الموديل غلط وملاحظاته اتش�
   assert(html.indexOf("S.diag.lastBlind = String(txt || '').slice(0, 80)") >= 0, 'آخر جملة عدّت بالفرع مش محفوظة');
   return 'blindOk + lastBlind بيتسجلوا مع كل مرة';
 });
+
+/* ---------- XP: الصفر المحلي مش بيمسح رقم السيرفر ---------- */
+check('XP: الصفر المحلي مش بيترفع فوق قيمة أكبر على السيرفر', () => {
+  assert(html.indexOf('S._xpFloor') >= 0, 'أرضية الـxp مش موجودة');
+  assert(/const xp = \(localXp === 0 && floor > 0\) \? floor : localXp;/.test(html), 'حرس الرفع مش موجود');
+  assert(/xp: xp,/.test(html), 'الحرس مش موصول بالسناب شوت');
+  return 'أرضية + حرس رفع + موصول';
+});
