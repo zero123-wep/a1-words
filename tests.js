@@ -1782,3 +1782,29 @@ check('مطابقة النطق: الترتيب حر، والرقم والكلم�
   assert(bad.length === 0, bad.join(' | '));
   return yes.length + ' تعدّي · ' + no.length + ' مرفوضة';
 });
+
+/* ================= ٥٫٣٣٥ (b19) ================= */
+check('قاعدة «an» قبل حرف ساكن: «an Egypt» مرفوضة والصح بيعدّي', () => {
+  const h = LFG.html;
+  const grabF = (n) => { const at = h.indexOf('\nfunction ' + n + '('); const open = h.indexOf('{', at); let d = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') d++; else if (c === '}') { d--; if (!d) return h.slice(at, i + 2); } } throw new Error('no ' + n); };
+  const M = LFG.M;
+  const bad = ['my name is aldrahman I am from an Egypt', 'I have an brother'];
+  const good = ['I am from Egypt', 'I have a brother', 'It took an hour'];
+  const wrong = bad.filter((t) => M.lfOpenStrict(t).filter((n) => !M.lfSoftNote(n)).length === 0).map((t) => 'عدّت غلط: ' + t)
+    .concat(good.filter((t) => M.lfOpenStrict(t).filter((n) => !M.lfSoftNote(n)).length > 0).map((t) => 'رفض كاذب: ' + t));
+  assert(wrong.length === 0, wrong.join(' | '));
+  return bad.length + ' مرفوضة · ' + good.length + ' عدّت';
+});
+
+check('شاشة الكتابة: زرار «التالي» واحد بس بعد الحكم', () => {
+  const h = LFG.html;
+  const at = h.indexOf("if (st.t === 'write')");
+  const seg = h.slice(at, at + 4200);
+  assert(seg.length > 500, 'بلوك الكتابة مش موجود');
+  /* الزرار جوه الكارت مرة واحدة، والزرار التاني بره الكارت هو اللي بيفضل */
+  const inCard = (seg.match(/data-lfnext/g) || []).length;
+  assert(inCard <= 1, 'زرار «التالي» متكرر جوه الكارت: ' + inCard);
+  assert(!/res === false \? [^\n]*تحقق تاني<\/button>`\s*:\s*`<button[^\n]*data-lfnext/.test(seg), 'زرار التالي اتضاف جوه الكارت تاني');
+  return 'زرار واحد';
+});

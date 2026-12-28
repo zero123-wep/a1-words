@@ -12498,8 +12498,7 @@ function screenLFlow(k, id) {
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
         ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b><span class="spin"></span> بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات — تقدر تعدّل إجابتك في أي وقت</span></div>`
           : (res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
-            : panel + (res === false ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق تاني</button>`
-              : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">${ico('chev', 15)} التالي</button>`))}
+            : panel + (res === false ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق تاني</button>` : ''))}
         ${noteLine}
         ${(st.open || typeof aiCoachHTML !== 'function') ? '' : aiCoachHTML()}
       </div>
@@ -12792,6 +12791,21 @@ function lfOpenStrict(txt) {
   /* by مكان buy */
   if (/\b(want|wants|need|needs|try|tries|tried|going|go|goes)\s+(to\s+)?by\b/.test(low)) notes.push('المفروض «buy» (يشتري) مش «by».');
   if (/\bfrom in\b/.test(low)) notes.push('«from in» غلط — قول «from».');
+  /* an قبل كلمة مش متوترة: «an brother» غلط */
+  const AN_OK = /^(hour|hours|honest|honour|honor|heir|mba|fbi|sms|sos)\b/;
+  for (const mm of low.matchAll(/\ban\s+([a-z][a-z'-]*)/g)) {
+    const ww = mm[1];
+    if (AN_OK.test(ww) || /^[aeiou]/.test(ww)) continue;
+    notes.push('«an ' + ww + '» غلط — «an» قبل الكلمات اللي بتبدأ بحرف متوترة بس، ومع الكلمات دي بنقول «a».');
+    break;
+  }
+  /* بلد/مكان معروف بأداة: «from an Egypt» و«in a Cairo» غلط */
+  const PLACES = /^(egypt|cairo|giza|alexandria|america|england|london|france|paris|germany|saudi|dubai|sudan|jordan|kuwait|qatar|italy|spain|turkey|china|japan|india)\b/;
+  for (const mm of low.matchAll(/\b(from|in|to)\s+(a|an)\s+([a-z][a-z'-]*)/g)) {
+    if (!PLACES.test(mm[3])) continue;
+    notes.push('«' + mm[2] + ' ' + mm[3] + '» غلط بعد «' + mm[1] + '» — البلد أو المدينة بتتقال من غير a/an: «' + mm[1] + ' ' + mm[3] + '».');
+    break;
+  }
   if (/\bi (is|are)\b/.test(low)) notes.push('مع I بنقول «I am» مش «I is / I are».');
   if (/\b(is|are|am) (is|are|am)\b/.test(low)) notes.push('فعل be مرة واحدة في الجملة.');
   /* am/is/are + فعل مجرد — أشهر غلطة عند A1 */
@@ -15847,7 +15861,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.334';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'cc7e5eb';
+const BUILD_SHA = 'd34c6ce';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -16209,7 +16223,12 @@ function bind() {
             render();
           }).catch(() => {
             if (!LF || LF.steps[LF.i] !== st || !LF.spk) return;
-            LF.spk = Object.assign({}, LF.spk, { verdict: { unavailable: true, ok: false, notes: [] } });
+            /* السلسلة كلها سقطت: المحلي يحكم ويكمّل — مفيش «مش قادر أراجع» */
+            const chk = lfSayCheck(heard, lfSaySpec(st));
+            const okL = (chk.ok !== false);
+            const nvL = { ok: okL, notes: [] };
+            if (!okL && st.tries < 2) nvL.retry = true;
+            LF.spk = Object.assign({}, LF.spk, { verdict: nvL });
             render();
           });
         }

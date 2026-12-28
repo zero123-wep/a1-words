@@ -67,7 +67,8 @@ window.addEventListener('load', function(){
       var body = scr.textContent;
       check('كتابة: الشاشة حكمت محلي', /تمام|قربت/.test(body), body.replace(/\s+/g,' ').slice(0, 90));
       check('كتابة: مفيش «مش قادر أراجع» على الشاشة', body.indexOf('مش قادر أراجع') < 0, body.replace(/\s+/g,' ').slice(0, 90));
-      check('كتابة: فيه قرار (تحقق تاني أو التالي)', !!document.querySelector('[data-lfnext],[data-lfcheck]'), '');
+      var nx = document.querySelectorAll('[data-lfnext]').length;
+      check('كتابة: حكم صدر وزرار التالي مش مكرر', LF.res !== null && nx <= 1, 'res=' + JSON.stringify(LF.res) + ' next=' + nx);
 
       var n = 0;
       window.fetch = function(url){
