@@ -125,7 +125,7 @@ window.addEventListener('load', function(){
           var mt = txt();
           var btns = Array.prototype.map.call(document.querySelectorAll('[data-merge]'), function(b){ return b.getAttribute('data-merge') + ':' + clean(b.textContent); });
           check('قرار واحد أساسي: «استخدم نسخة حسابي» فوق', /^cloud:استخدم نسخة حسابي/.test(btns[0] || ''), btns.join(' | '));
-          check('«حدّث الأحدث» بقى ثانوي تحته', /^newest:حدّث الأحدث/.test(btns[1] || ''), btns.join(' | '));
+          check('«خد الأحدث في كل جزء» بقى ثانوي تحته', /^newest:خد الأحدث في كل جزء/.test(btns[1] || ''), btns.join(' | '));
           var prim = document.querySelector('[data-merge="cloud"]');
           check('الأساسي بنفسجي والتاني outline', !!prim && /btn primary/.test(prim.className) && /btn ghost/.test(document.querySelector('[data-merge="newest"]').className), '');
           check('أرقام القرار بالنظام اللاتيني (مفيش صفر هندي)', mt.indexOf('٠') < 0 && /57/.test(mt), mt.slice(0, 140));

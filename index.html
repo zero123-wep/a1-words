@@ -1506,6 +1506,53 @@ body.has-updbar .md,body.has-updbar .screen{padding-top:58px}
 .sbub .sdone{font-size:11px;font-weight:800;color:var(--violet)}
 .sbub .sspk{flex:none;width:20px;height:20px;min-width:20px;min-height:20px;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);opacity:.7;display:grid;place-items:center}
 .sbub .sspk svg{width:18px;height:18px;stroke-width:1.8}
+
+/* ===== b36: عارض الجمل — جملة واحدة في الشاشة ===== */
+.sv{display:flex;flex-direction:column;min-height:calc(100dvh - 210px);padding-bottom:8px}
+.svtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.svtop .lbl{font-size:12.5px;font-weight:700;color:var(--muted)}
+.svdone{font-size:11.5px;font-weight:800;color:var(--violet)}
+.svcard{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:26px 18px;text-align:center;touch-action:pan-y}
+.sven{font-size:30px;line-height:1.5;font-weight:800;letter-spacing:-.2px;text-align:center;margin:0}
+.svkey{font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;color:var(--violet);background:rgba(139,124,255,.16);border:0;border-radius:10px;padding:0 4px;margin:0;cursor:pointer}
+.svtr{font-size:17px;line-height:1.8;color:var(--ink2);font-weight:600;min-height:34px;opacity:0;transform:translateY(10px);transition:opacity .28s ease-out,transform .28s ease-out;pointer-events:none}
+.svtr.on{opacity:1;transform:none;pointer-events:auto}
+.svtr.on{display:block}
+.svrow{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px}
+.svnav{width:52px;height:52px;min-width:52px;min-height:52px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.svnav svg{transform:rotate(180deg)}
+.svnav[data-svnext] svg{transform:rotate(0deg)}
+.svspk{width:64px;height:64px;min-width:64px;min-height:64px;border-radius:22px;border:0;background:linear-gradient(140deg,#8B7CFF,#4B3AE0);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 14px 26px -16px rgba(99,85,232,.9)}
+.svtog{margin:14px auto 0;min-height:44px;padding:0 20px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.svtog.on{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
+
+/* ===== b36: مكتبة الجمل ===== */
+.svsearch{display:flex;align-items:center;gap:9px;margin-top:12px;padding:0 13px;min-height:48px;border-radius:16px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.svsearch input{flex:1;min-width:0;border:0;background:none;font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);outline:none;padding:12px 0}
+.svrowc{width:100%;text-align:right;display:flex;flex-direction:column;gap:6px;padding:13px 14px;margin-bottom:9px;border-radius:16px;background:var(--surface);border:1px solid var(--line);font-family:inherit;color:var(--ink);cursor:pointer}
+.svrowt{font-size:15px;font-weight:800;line-height:1.6;display:block;text-align:right}
+.svrowi{display:flex;gap:8px;align-items:center}
+.svrowi .svdone,.svrowi .svsaved{font-size:11px;font-weight:800}
+.svrowi .svsaved{color:var(--muted)}
+.svempty{font-size:13px;color:var(--muted);font-weight:600;text-align:center;padding:22px 10px;line-height:1.9}
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.svct{width:100%;border:0;background:none;font-family:inherit;padding:0;cursor:pointer;text-align:right}
+.sven2{display:block;font-size:18px;font-weight:800;line-height:1.55;text-align:right}
+.svcb{display:flex;align-items:center;gap:8px;margin-top:10px}
+.svmini{width:38px;height:38px;min-width:38px;min-height:38px;border-radius:12px;border:1px solid var(--line);background:var(--sunken);color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.svmini.on,.svmini2.on{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
+.svkey2{color:var(--violet);background:rgba(139,124,255,.16);border-radius:8px;padding:0 3px;font-weight:800}
+.svmini2{min-height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--sunken);color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.svtr2{margin-top:10px;font-size:13.5px;line-height:1.9;color:var(--ink2);font-weight:600;min-height:40px;opacity:0;transform:translateY(10px);transition:opacity .28s ease-out,transform .28s ease-out;pointer-events:none}
+.svtr2.on{opacity:1;transform:none;pointer-events:auto}
+.svask{display:flex;gap:8px;margin-top:0;height:0;overflow:hidden;opacity:0;transition:opacity .24s ease-out}
+.svask.on{opacity:1;margin-top:10px;height:auto;overflow:visible}
+.svask button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--sunken);color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.svask button.yes{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
+.svc{position:relative}
+.svopen2{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.svopen2 svg{transform:rotate(180deg)}
+.svct2{width:100%;padding:0 34px;text-align:right;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1690,7 +1737,8 @@ function cnt(n, kind) {
     note: ['ملاحظة واحدة', 'ملاحظتين', 'ملاحظات', 'ملاحظة'],
     topic: ['موضوع واحد', 'موضوعين', 'مواضيع', 'موضوع'],
     unit: ['وحدة واحدة', 'وحدتين', 'وحدات', 'وحدة'],
-    mistake: ['غلطة واحدة', 'غلطتين', 'غلطات', 'غلطة']
+    mistake: ['غلطة واحدة', 'غلطتين', 'غلطات', 'غلطة'],
+    sentence: ['جملة واحدة', 'جملتين', 'جمل', 'جملة']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return fmt(0) + ' ' + F[3];   /* b32: الصفر زي باقي الأرقام — مفيش صفر هندي */
@@ -2912,6 +2960,16 @@ function homeRecoCard() {
    أرقامه الحقيقية: تغطية دروس المهارة + دقتها + بقالها قد إيه ما اتشغلتش. */
 const SKILL_ORDER = ['word', 'grammar', 'listen', 'read', 'write', 'pron', 'speak'];
 function skillAccPct(k) { const st = (S.sk && S.sk[k]) || {}; return st.n ? Math.round(((st.ok || 0) / st.n) * 100) : null; }
+/* b36: بدل رقم دقة خام على شاشة المهارات — كلمة مفهومة */
+function skWord(k) {
+  const s = skStat(k);
+  if (!s || !s.n) return '';
+  const a = skAcc(k);
+  if (a == null) return '';
+  if (a >= 85) return 'ثابت فيها';
+  if (a >= 60) return 'ماشي كويس';
+  return 'محتاج مراجعة';
+}
 function skillNeed(k) {
   /* b32: الدقة خرجت من المعادلة نهائي — الاختيار من التغطية والإهمال بس،
      واللي بيقترح الدرس بالاسم هو الموديل (recoKick). */
@@ -4429,7 +4487,7 @@ function mergeScreen() {
     </div>
     <button class="btn primary full" data-merge="cloud" style="margin-top:14px">استخدم نسخة حسابي</button>
     <p class="mnote">التقدّم اللي على السحابة هو اللي هيفضل على كل أجهزتك، ونسخة الجهاز بتتحفظ كنسخة احتياطية جوه التطبيق قبل الاستبدال.</p>
-    <button class="btn ghost full" data-merge="newest" style="margin-top:12px">حدّث الأحدث</button>
+    <button class="btn ghost full" data-merge="newest" style="margin-top:12px">خد الأحدث في كل جزء</button>
     <p class="mnote">كل جزء لوحده (كلمات · دروس · دفتر · إحصاءات) الأحدث فيه بيفوز — مفيش حاجة بتضيع.</p>
   </div></div>`;
 }
@@ -4927,52 +4985,273 @@ function sentMark(t) {
     return true;
   } catch (e) { return false; }
 }
+/* ===== b36: «مكتبة الجمل» — رفوف + رف مفتوح + عارض. نفس الـ٤٥٠ جملة بالحرف ===== */
+const SENT_STOP = ('i you he she it we they me him her us them my your his its our their this that these those a an the '
+  + 'am is are was were be been do does did not no yes and or but to of in on at for with from by about as so very too '
+  + 'here there what where when who how why can could will would should must have has had please thanks thank ok oh').split(' ');
+let SV = null;          /* العارض: { list, i, tr, spoke } */
+let SENTQ = '';         /* نص البحث */
+const SVTR = {};        /* ترجمة كل كارت مفتوحة ولا لأ */
+function sentTokens(en) {
+  return String(en || '').toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean);
+}
+function sentWordOf(tok) {
+  const t = String(tok || '').toLowerCase().replace(/^'+|'+$/g, '');
+  for (let i = 0; i < WORDS.length; i++) { const en = String(WORDS[i].en || '').toLowerCase().trim(); if (en === t) return WORDS[i]; }
+  return null;
+}
+/* الجملة «عدّت عليه» = كل كلمة فيها موجودة في القاموس ومتدرّسة فعلًا */
+function sentStudied(s) {
+  const toks = sentTokens(s.en);
+  let known = 0;
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (SENT_STOP.indexOf(t) > -1) continue;
+    const w = sentWordOf(t);
+    if (!w) continue;
+    known++;
+    const st = S.words[w.id];
+    if (!st || !(Number(st.reps || 0) > 0 || Number(st.seen || 0) > 0)) return false;
+  }
+  return known > 0;
+}
+function sentLastTouched(s) {
+  let best = 0;
+  sentTokens(s.en).forEach((t) => {
+    if (SENT_STOP.indexOf(t) > -1) return;
+    const w = sentWordOf(t);
+    if (!w) return;
+    const st = S.words[w.id];
+    if (st && Number(st.last || 0) > best) best = Number(st.last || 0);
+  });
+  return best;
+}
+/* الكلمة الهدف: كلمة من القاموس جوه الجملة (الأطول الأول) — هي اللي بتتضوّي */
+function sentKey(s) {
+  const toks = String(s.en || '').replace(/[^A-Za-z' ]/g, ' ').split(/\s+/).filter(Boolean);
+  let best = null;
+  toks.forEach((t) => {
+    const w = sentWordOf(t);
+    if (!w) return;
+    const score = String(t).length + (S.words[w.id] ? 5 : 0);
+    if (!best || score > best.score) best = { tok: t, score: score };
+  });
+  if (best) return best.tok;
+  toks.forEach((t) => {
+    if (SENT_STOP.indexOf(t.toLowerCase()) > -1) return;
+    if (!best || t.length > best.tok.length) best = { tok: t };
+  });
+  return best ? best.tok : (toks[0] || '');
+}
+function sentFlat() {
+  const out = [];
+  try {
+    sentUnits().forEach((u) => (u.sentences || []).forEach((s) => out.push({ id: s.id, en: String(s.en || ''), ar: String(s.ar || ''), u: Number(u.unit) || 0 })));
+  } catch (e) {}
+  return out;
+}
+function sentOfShelf(n) { return sentFlat().filter((s) => Number(s.u) === Number(n)); }
+/* جمل النهاردة: اللي كل كلماتها عدّت عليه، الأحدث الأول */
+function sentStudiedList() {
+  const out = sentFlat().filter(sentStudied).map((s) => ({ id: s.id, en: s.en, ar: s.ar, u: s.u, at: sentLastTouched(s) }));
+  out.sort((x, y) => (y.at - x.at));
+  return out;
+}
+function sentSavedMap() { if (!S.sentSaved || typeof S.sentSaved !== 'object') S.sentSaved = {}; return S.sentSaved; }
+function sentIsSaved(id) { return !!sentSavedMap()[String(id)]; }
+function sentToggleSave(id) {
+  const m = sentSavedMap();
+  const k = String(id);
+  if (m[k]) delete m[k]; else m[k] = Date.now();
+  save();
+  render();
+  toast(m[k] ? 'اتحفظت في حصيلتك' : 'اتشالت من حصيلتك');
+}
+/* b36: رف «محتاجة مراجعة» — الجمل اللي قال «مش عارفها» */
+function sentReviewMap() { if (!S.sentReview || typeof S.sentReview !== 'object') S.sentReview = {}; return S.sentReview; }
+function sentIsReview(id) { return !!sentReviewMap()[String(id)]; }
+function sentReviewList() {
+  const m = sentReviewMap();
+  const out = sentFlat().filter((s) => m[String(s.id)]);
+  out.sort((x, y) => Number(m[String(y.id)] || 0) - Number(m[String(x.id)] || 0));
+  return out;
+}
+function sentMarkKnown(id) {
+  const k = String(id);
+  sentSavedMap()[k] = Date.now();
+  delete sentReviewMap()[k];
+  save(); render(); toast('اتحفظت في حصيلتك');
+}
+function sentMarkUnknown(id) {
+  const k = String(id);
+  sentReviewMap()[k] = Date.now();
+  delete sentSavedMap()[k];
+  save(); render(); toast('حطيتها في محتاجة مراجعة');
+}
+function sentSavedList() {
+  const m = sentSavedMap();
+  const all = sentFlat();
+  const out = all.filter((s) => m[String(s.id)]);
+  out.sort((x, y) => Number(m[String(y.id)] || 0) - Number(m[String(x.id)] || 0));
+  return out;
+}
+function sentSearch(q) {
+  const raw = String(q || '').trim();
+  if (!raw) return [];
+  const t = raw.toLowerCase();
+  return sentFlat().filter((s) => s.en.toLowerCase().indexOf(t) > -1 || String(s.ar).indexOf(raw) > -1).slice(0, 60);
+}
+/* الجملة مع الكلمة الهدف مضوّية (والبحث بيلوّن كلمة البحث كمان) */
+function svSentenceHtml(s, hl, plain) {
+  const key = sentKey(s);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hlLow = String(hl || '').trim().toLowerCase();
+  let html = '';
+  let usedKey = false;
+  String(s.en).split(/(\s+)/).forEach((part) => {
+    const bare = part.replace(/[^A-Za-z']/g, '');
+    if (!bare) { html += esc(part); return; }
+    const low = bare.toLowerCase();
+    const isKey = !usedKey && low === String(key).toLowerCase();
+    const isHit = hlLow && (low === hlLow || low.indexOf(hlLow) === 0);
+    if (isKey) usedKey = true;
+    if (isKey || isHit) {
+      html += plain
+        ? '<b class="svkey2" dir="ltr">' + esc(part) + '</b>'
+        : '<button class="svkey" data-svword="' + esc(bare) + '" dir="ltr">' + esc(part) + '</button>';
+    } else html += esc(part);
+  });
+  if (!usedKey) html = (plain ? '<b class="svkey2" dir="ltr">' + esc(key) + '</b>' : '<button class="svkey" data-svword="' + esc(key) + '" dir="ltr">' + esc(key) + '</button>') + ' ' + esc(String(s.en));
+  let done = false;
+  try { done = (typeof sentIsDone === 'function') && sentIsDone(s.id); } catch (e) { done = false; }
+  return { en: html, done: done, key: key };
+}
+/* ---------- ١) الرفوف ---------- */
 function screenSent() {
+  const studied = sentStudiedList();
+  const saved = sentSavedList();
+  const rev = sentReviewList();
   const units = sentUnits();
-  const total = units.reduce((s, u) => s + (u.sentences || []).length, 0);
-  const done = units.reduce((s, u) => s + sentDoneInUnit(u.unit), 0);
+  const res = SENTQ ? sentSearch(SENTQ) : [];
   return `<div class="screen">
-    <p class="h1" style="margin-top:6px">الجمل</p>
-    <p class="sub">${fmt(units.length)} وحدة · ${fmt(total)} جملة — كل جملة من كلمات الوحدات اللي قبلها.</p>
-    <div class="card" style="padding:12px 14px;margin-top:10px">
-      <div class="row" style="justify-content:space-between;margin-bottom:7px"><span class="lbl">اللي خلصته</span><span class="sub mono" style="font-size:12px"><span class="en">${fmt(done)} / ${fmt(total)}</span></span></div>
-      <div class="bar"><i style="width:${total ? Math.round((done / total) * 100) : 0}%"></i></div>
+    <p class="h1" style="margin-top:6px">مكتبة الجمل</p>
+    <p class="sub">اتعلم جمل جديدة ووسّع حصيلتك — من كلمات الوحدات اللي بتذاكرها.</p>
+    <div class="svsearch">
+      <input id="sentQ" dir="auto" placeholder="دوّر بكلمة إنجليزي أو عربي" value="${escH(SENTQ)}">
     </div>
+    ${SENTQ ? (res.length
+      ? `<div class="sect" style="margin:14px 0 8px"><span class="st">${cnt(res.length, 'sentence')}</span></div>
+         ${res.map((s) => svRow(s, SENTQ)).join('')}`
+      : `<p class="svempty">مفيش جملة فيها الكلمة دي — جرّب كلمة تانية.</p>`) : ''}
+    ${!SENTQ ? `
+    ${rev.length ? `<button class="qrow" data-svreview="1" style="margin-top:14px">
+      <span class="ic" style="color:var(--warn)">${ico('bolt', 18)}</span>
+      <span class="tx"><b>محتاجة مراجعة</b><i>${rev.length === 1 ? 'جملة واحدة محتاجة مراجعة' : cnt(rev.length, 'sentence') + ' محتاجة مراجعة'}</i></span>
+    </button>` : ''}
+    <button class="qrow" data-svsaved="1" style="margin-top:14px">
+      <span class="ic" style="color:var(--violet)">${ico('book', 18)}</span>
+      <span class="tx"><b>حصيلتي</b><i>${saved.length ? (saved.length === 1 ? 'جملة واحدة في حصيلتك' : cnt(saved.length, 'sentence') + ' في حصيلتك') : 'الجمل اللي هتحفظها هتتجمع هنا'}</i></span>
+    </button>
+    ${studied.length ? `<div class="sect" style="margin:18px 0 8px"><span class="st">جمل النهاردة</span></div>
+      ${studied.slice(0, 10).map((s) => svRow(s, '')).join('')}` : ''}
+    <div class="sect" style="margin:18px 0 8px"><span class="st">الرفوف</span><span class="kbd" style="font-size:11.5px">${fmt(units.length)} رف</span></div>
     ${units.map((u) => {
       const n = Number(u.unit);
+      const c = (u.sentences || []).length;
+      const done = sentDoneInUnit(n);
       const open = (typeof unitUnlocked === 'function') ? unitUnlocked(n) : true;
-      const c = sentDoneInUnit(n);
-      const cnt = (u.sentences || []).length;
-      const ttl = (typeof UNITS_N !== 'undefined' && UNITS_N[n] && UNITS_N[n].title) ? String(UNITS_N[n].title).split('·')[0].trim() : '';
-      return `<button class="qrow" ${open ? `data-sentunit="${n}"` : 'disabled'} style="${open ? '' : 'opacity:.55'}">
-        <span class="ic" style="color:${open ? 'var(--violet)' : 'var(--muted)'}">${ico(open ? 'chat' : 'lock', 18)}</span>
-        <span class="tx"><b>وحدة ${fmt(n)}${ttl ? ' · ' + bdi(ttl) : ''}</b><i>${cnt ? fmt(cnt) + ' جملة' : 'لسه فاضية'}${c ? ' · خلصت ' + fmt(c) : ''}</i></span></button>`;
-    }).join('')}
+      return `<button class="qrow" ${open ? `data-sentshelf="${n}"` : 'disabled'} style="${open ? '' : 'opacity:.55'}">
+        <span class="ic" style="color:${open ? 'var(--violet)' : 'var(--muted)'}">${ico(open ? 'book' : 'lock', 18)}</span>
+        <span class="tx"><b>وحدة ${fmt(n)}</b><i>${c ? cnt(c, 'sentence') : 'لسه فاضية'}${done ? ' · خلصت ' + fmt(done) : ''}</i></span>
+      </button>`;
+    }).join('')}` : ''}
   </div>`;
 }
+/* صف جملة مختصر في الرفوف / البحث */
+function svRow(s, hl) {
+  const h = svSentenceHtml(s, hl, true);
+  return `<button class="svrowc" data-svopen="${escH(s.id)}" data-svu="${s.u}">
+    <span class="svrowt" dir="ltr">${h.en}</span>
+    <span class="svrowi">${h.done ? '<b class="svdone">خلصتها ✓</b>' : ''}${sentIsSaved(s.id) ? '<b class="svsaved">محفوظة</b>' : ''}${sentIsReview(s.id) ? '<b class="svsaved">مراجعة</b>' : ''}</span>
+  </button>`;
+}
+/* ---------- ٢) الرف المفتوح ---------- */
 function screenSentUnit(n) {
-  const list = sentOfUnit(n);
+  const list = sentOfShelf(n);
   if (!list.length) return screenSent();
-  const c = sentDoneInUnit(n);
   return `<div class="screen">
-    <button class="backbtn" data-go="sent">${ico('chev', 15)} رجوع</button>
-    <p class="h1" style="margin-top:12px">جمل وحدة ${fmt(n)}</p>
-    <p class="sub">${fmt(list.length)} جملة · خلصت ${fmt(c)} — مرتبة من الأقصر للأطول.</p>
-    <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px">
-      ${list.map((s) => {
-        const done = sentIsDone(s.id);
-        return `<div class="sbub${done ? ' done' : ''}" data-sent="${escH(s.id)}" data-len="${Number(s.len || 0)}">
-          <button class="sspk" data-say="${String(s.en).replace(/"/g, '&quot;')}" aria-label="اسمع">${ico('vol', 18)}</button>
-          <div class="stx">
-            <b class="sen" dir="ltr">${escH(s.en)}</b>
-            <span class="sar" dir="rtl">${escH(s.ar)}</span>
-            ${done ? `<span class="sdone">خلصتها ✓</span>` : ''}
+    <button class="backbtn" data-go="sent">${ico('chev', 15)} رجوع للمكتبة</button>
+    <p class="h1" style="margin-top:12px">رف وحدة ${fmt(n)}</p>
+    <p class="sub">${cnt(list.length, 'sentence')} في الرف ده — دوس على الكارت تظهر الترجمة، والسهم يفتحها كبيرة.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      ${list.map((s, i) => {
+        const h = svSentenceHtml(s, '', true);
+        const open = !!SVTR[s.id];
+        return `<div class="svc" data-svcard2="${escH(s.id)}">
+          <button class="svopen2" data-svopen="${escH(s.id)}" data-svu="${n}" data-svi="${i}" aria-label="افتحها كبيرة">${ico('chev', 15)}</button>
+          <div class="svct2"><span class="sven2" dir="ltr">${h.en}</span></div>
+          <div class="svcb">
+            <button class="svmini" data-svsay2="${escH(s.en)}" aria-label="اسمع">${ico('vol', 16)}</button>
+            <button class="svmini2" data-svtr2="${escH(s.id)}">الترجمة</button>
+            ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
+          </div>
+          <div class="svtr2${open ? ' on' : ''}" dir="rtl">${escH(s.ar)}</div>
+          <div class="svask${open ? ' on' : ''}">
+            <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
+            <button data-svunk="${escH(s.id)}">مش عارفها</button>
           </div>
         </div>`;
       }).join('')}
     </div>
   </div>`;
 }
+/* ---------- ٣) العارض ---------- */
+function screenSentView() {
+  if (!SV || !SV.list || !SV.list.length) return screenSent();
+  const s = SV.list[SV.i] || SV.list[0];
+  const h = svSentenceHtml(s, '');
+  return `<div class="screen sv">
+    <div class="svtop">
+      <button class="backbtn" data-svback="1">${ico('chev', 15)} رجوع</button>
+      ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
+    </div>
+    <div class="svcard" data-svcard="1">
+      <p class="sven" dir="ltr">${h.en}</p>
+      <div class="svtr${SV.tr ? ' on' : ''}" dir="rtl">${escH(s.ar)}</div>
+      <div class="svask${SV.tr ? ' on' : ''}">
+        <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
+        <button data-svunk="${escH(s.id)}">مش عارفها</button>
+      </div>
+    </div>
+    <div class="svrow">
+      <button class="svnav" data-svprev="1" aria-label="اللي قبلها">${ico('chev', 20)}</button>
+      <button class="svspk" data-svsay="1" aria-label="اسمع الجملة">${ico('vol', 22)}</button>
+      <button class="svnav" data-svnext="1" aria-label="اللي بعدها">${ico('chev', 20)}</button>
+    </div>
+    <button class="svtog${SV.tr ? ' on' : ''}" data-svtr="1">${SV.tr ? 'اخفي الترجمة' : 'الترجمة'}</button>
+  </div>`;
+}
+function svOpen(id, list, idx) {
+  const arr = (list && list.length) ? list : sentFlat();
+  let i = (typeof idx === 'number' && idx >= 0) ? idx : arr.findIndex((x) => String(x.id) === String(id));
+  if (i < 0) i = 0;
+  SV = { list: arr, i: i, tr: false, spoke: false };
+  go('sentview');
+}
+function svCur() { return (SV && SV.list) ? (SV.list[SV.i] || null) : null; }
+function svMove(d) {
+  if (!SV || !SV.list.length) return;
+  SV.i = (SV.i + d + SV.list.length) % SV.list.length;
+  SV.spoke = false;
+  render();
+}
+function svSay(word) {
+  const s = svCur();
+  if (!s) return;
+  try { speak(word ? String(word) : String(s.en)); } catch (e) {}
+  if (SV) SV.spoke = true;
+}
+
 function screenUnit(n) {
   const u = UNITS_N[n];
   if (!u) return screenHome();
@@ -6282,7 +6561,7 @@ function screenSkills() {
           </div>
           <div style="font-size:14px;font-weight:700;margin-top:6px">${m.name}</div>
           <div class="bar sm" style="margin-top:5px"><i style="width:${pct}%;background:${col}"></i></div>
-          <div class="sub" dir="rtl" style="margin-top:4px;font-size:11.5px">${started ? 'خلصت ' + fmt(pg.done) + '\u00A0من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? '<br>دقتك ' + fmt(skAcc(k)) + '٪ من أول ما بدأت' : ''}</div>
+          <div class="sub" dir="rtl" style="margin-top:4px;font-size:11.5px">${started ? 'خلصت ' + fmt(pg.done) + '\u00A0من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? '<br>' + skWord(k) : ''}</div>
         </button>`;
       }).join('')}
       <button class="card" data-go="review" data-fresh="1" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
@@ -6313,7 +6592,7 @@ function skTile(k, wide) {
   const pips = pg.started
     ? `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`
     : `<span class="sub" style="font-size:11px">لسه مبدتش</span>`;
-  const meta = `<i dir="rtl">${pg.started ? 'خلصت ' + fmt(pg.done) + '\u00A0من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? '<br>دقتك ' + fmt(skAcc(k)) + '٪ من أول ما بدأت' : ''}</i>`;;;;
+  const meta = `<i dir="rtl">${pg.started ? 'خلصت ' + fmt(pg.done) + '\u00A0من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? '<br>' + skWord(k) : ''}</i>`;
   if (wide) return `<button class="skcard wide" data-skgo="${k}">
     <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
     <span class="skwrap"><b>${m.name}</b>${meta}${pips}</span>
@@ -16671,9 +16950,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.354';
+const APP_VER = '5.355';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'fefd827';
+const BUILD_SHA = 'a530e1d';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -16780,13 +17059,18 @@ function render() {
   /* دخول شاشة درس جديدة = أي حالة خطأ قديمة من محاولة سابقة تتمسح */
   if (!sameRoute && route.name === 'lflow') { try { SRES = null; } catch (e2) {} lfDropStaleErrors(typeof LF !== 'undefined' ? LF : null); }
   const app = $('#app');
-  try { const nv = $('#nav'); if (nv) nv.style.display = ''; } catch (e) {}
+  try {
+    const nv = $('#nav');
+    /* b36: العارض شاشة كاملة — التنقّل السفلي بيختفي (الرجوع بسهم، والسحب بينقل) */
+    if (nv) nv.style.display = (route.name === 'sentview') ? 'none' : '';
+  } catch (e) {}
   let html = '';
   if (route.name === 'home') html = screenHome();
   else if (route.name === 'test') { if (!RUN || RUN.kind !== 'test' || RUN.u.n !== route.n) RUN = buildTest(UNITS_N[route.n]); html = screenRun(); }
   else if (route.name === 'conv') html = screenConv(route.n);
   else if (route.name === 'sent') html = screenSent();
   else if (route.name === 'sentunit') html = screenSentUnit(route.n);
+  else if (route.name === 'sentview') html = screenSentView();
   else if (route.name === 'unit') html = screenUnit(route.n);
   else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenSkills();
@@ -16844,6 +17128,10 @@ function render() {
   bind();
   /* b32: نداء التوصية بعد أول رسم — الموديل مش في المسار الحرج */
   if (route.name === 'home') { try { setTimeout(() => { try { recoKick(); } catch (e) {} }, 60); } catch (e) {} }
+  /* b36: صوت الجملة بيشتغل لوحده أول ما التبويب يتفتح (الضغطة اللي فتحته gesture) */
+  if (route.name === 'sentview') {
+    try { setTimeout(() => { try { if (SV && !SV.spoke) svSay(); } catch (e) {} }, 140); } catch (e) {}
+  }
   /* b33: محاولة رفع صامتة بعد الرسم لو فيه حاجة معلّقة */
   try { setTimeout(() => { try { pushRetrySilent(); } catch (e) {} }, 400); } catch (e) {}
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
@@ -16931,6 +17219,56 @@ function bind() {
   });
   const tSend = app.querySelector('[data-talksend]'); if (tSend) tSend.addEventListener('click', () => talkSend());
   app.querySelectorAll('[data-sentunit]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentunit; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
+  /* b36: عارض الجمل — تنقّل، صوت، ترجمة، وسحب */
+  app.querySelectorAll('[data-svprev]').forEach((b) => b.addEventListener('click', () => svMove(-1)));
+  app.querySelectorAll('[data-svsaved]').forEach((b) => b.addEventListener('click', () => { const l = sentSavedList(); if (l.length) svOpen(l[0].id, l, 0); }));
+  app.querySelectorAll('[data-sentshelf]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentshelf; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
+  app.querySelectorAll('[data-svopen]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.svopen;
+    const i = Number(b.dataset.svi);
+    const n = Number(b.dataset.svu) || 0;
+    let list = [];
+    if (SENTQ) list = sentSearch(SENTQ);
+    else if (n) list = sentOfShelf(n);
+    svOpen(id, list, Number.isFinite(i) ? i : -1);
+  }));
+  app.querySelectorAll('[data-svback]').forEach((b) => b.addEventListener('click', () => { const n = SV && svCur() ? svCur().u : 0; route = n ? { name: 'sentunit', n: n } : { name: 'sent' }; render(); }));
+  app.querySelectorAll('[data-svsay2]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); try { speak(b.dataset.svsay2); } catch (er) {} }));
+  app.querySelectorAll('[data-svknow]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); sentMarkKnown(b.dataset.svknow); }));
+  app.querySelectorAll('[data-svunk]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); sentMarkUnknown(b.dataset.svunk); }));
+  app.querySelectorAll('[data-svreview]').forEach((b) => b.addEventListener('click', () => { const l = sentReviewList(); if (l.length) svOpen(l[0].id, l, 0); }));
+  /* b36: الضغط في أي حتة من الكارت بيكشف الترجمة (ما عدا الأزرار والكلمة المضوّية) */
+  app.querySelectorAll('[data-svcard2]').forEach((c) => c.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    const id = c.dataset.svcard2; SVTR[id] = !SVTR[id]; render();
+  }));
+  app.querySelectorAll('[data-svcard]').forEach((c) => c.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    if (!SV) return; SV.tr = !SV.tr; render();
+  }));
+  app.querySelectorAll('[data-svtr2]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const id = b.dataset.svtr2; SVTR[id] = !SVTR[id]; render(); }));
+  (function () {
+    const q = app.querySelector('#sentQ');
+    if (q) q.addEventListener('input', () => { SENTQ = q.value; const host = document.getElementById('app'); if (host) { const scr = screenSent(); host.innerHTML = scr; bind(); try { const nq = host.querySelector('#sentQ'); if (nq) { nq.focus(); nq.setSelectionRange(SENTQ.length, SENTQ.length); } } catch (er) {} } });
+  })();
+  app.querySelectorAll('[data-svnext]').forEach((b) => b.addEventListener('click', () => svMove(1)));
+  app.querySelectorAll('[data-svsay]').forEach((b) => b.addEventListener('click', () => svSay()));
+  app.querySelectorAll('[data-svword]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); svSay(b.dataset.svword); }));
+  app.querySelectorAll('[data-svtr]').forEach((b) => b.addEventListener('click', () => { if (!SV) return; SV.tr = !SV.tr; render(); }));
+  (function () {
+    const card = app.querySelector('[data-svcard]');
+    if (!card || card.dataset.sw) return;
+    card.dataset.sw = '1';
+    let x0 = null;
+    card.addEventListener('touchstart', (e) => { try { x0 = e.touches[0].clientX; } catch (er) { x0 = null; } }, { passive: true });
+    card.addEventListener('touchend', (e) => {
+      if (x0 == null) return;
+      let dx = 0;
+      try { dx = e.changedTouches[0].clientX - x0; } catch (er) { dx = 0; }
+      x0 = null;
+      if (Math.abs(dx) > 40) svMove(dx > 0 ? -1 : 1);
+    }, { passive: true });
+  })();
   const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { if (!TALK) return; if (TALK.end) { TALK = null; go('talk'); return; } if (TALK.call) callEnd(true); talkReview(); });
   const tDone = app.querySelector('[data-talkdone]'); if (tDone) tDone.addEventListener('click', () => { TALK = null; go('talk'); });
   app.querySelectorAll('[data-tsaystart]').forEach((b) => b.addEventListener('click', () => talkOpen(b.dataset.tsaystart)));
