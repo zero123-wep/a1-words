@@ -971,7 +971,7 @@ function screenHome() {
       ${ico('chev', 16)}
     </button>` : ''}
 
-    <p class="sub" style="text-align:center;margin:14px 0 6px;font-size:11.5px">التقدم محفوظ على جهازك وبيتزامن مع حسابك · يشتغل أوفلاين<br><span class="en">Learn English</span> · النسخة ${fmt(+APP_VER)}</p>
+    <p class="sub" style="text-align:center;margin:14px 0 6px;font-size:11.5px">التقدم محفوظ على جهازك وبيتزامن مع حسابك · يشتغل أوفلاين<br><span class="en">Learn English</span> · النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
   </div></div>`;
 }
 
@@ -2105,14 +2105,14 @@ function screenSettings() {
     ${accountCard()}
 
     <div class="card" style="margin-top:12px;padding:16px">
-      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة ${APP_VER}</span></div>
+      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
       <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'} · أخطاء مسجّلة: ${fmt((S.errs || []).length)}</p>
       ${(S.errs || []).length ? `<div style="margin-top:10px">${S.errs.slice(-3).reverse().map((e) => `<div class="kbd" style="font-size:11px;margin-top:4px">${new Date(e.t).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · ${e.v} · ${e.m}</div>`).join('')}</div>
       <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح سجل الأخطاء</button>` : '<p class="kbd" style="margin-top:6px">مفيش أخطاء مسجّلة ✓</p>'}
     </div>
     ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:14px"><span class="en">Learn English</span> · ${cnt(WORDS.length, 'word')}<br>النسخة ${fmt(+APP_VER)}</p>
+    <p class="kbd" style="text-align:center;margin-top:14px"><span class="en">Learn English</span> · ${cnt(WORDS.length, 'word')}<br>النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
   </div></div>`;
 }
 /* ================= نظام الوحدات والجلسة اليومية ================= */
@@ -9181,7 +9181,8 @@ function lfStart(k, id) {
   const keep = LF && LF.k === k && String(LF.id) === String(id) && !LF.done && LF.i < (LF.steps || []).length;
   const r = keep ? LF : lfBuild(k, id);
   if (!r) { toast('الدرس ده مش جاهز لسه'); return; }
-  LF = r; go('lflow', { k: k, id: id });
+  try { SRES = null; } catch (e2) {}
+  LF = r; LF._step = LF.i; go('lflow', { k: k, id: id });
 }
 function lfSaveDone() {
   if (LF.saved && LF.lastRes) return LF.lastRes;
@@ -9248,6 +9249,7 @@ function lfHead(LF) {
 function screenLFlow(k, id) {
   if (!LF || LF.k !== k || String(LF.id) !== String(id)) LF = lfBuild(k, id);
   if (!LF) return screenSkillLessons(k);
+  if (LF._step !== LF.i) { LF._step = LF.i; try { SRES = null; } catch (e2) {} }
   const st = LF.steps[LF.i];
   const head = lfHead(LF);
   if (!st) return screenSkillLessons(k);
@@ -11564,7 +11566,7 @@ function gsFallbackOld() {
   } catch (e) {}
   return { title: 'My day', lines: ['I am a student.', 'I go to school every day.', 'I like English.', 'My friend is happy.', 'We play football.'], questions: [], fixed: true };
 }
-let GST = null;
+let GST = null, GST_TIMER = null;
 function gsPlan() {
   const plans = [
     { t: 'a student at school', w: ['student', 'school', 'friend', 'happy', 'book'] },
@@ -11592,6 +11594,11 @@ function gsStart(force) {
   const cached = force ? null : gsCached();
   if (cached) { GST = { story: cached, state: 'ok', cached: true }; if (!route || route.name !== 'genstory') go('genstory'); return; }
   GST = { story: null, state: 'busy', tries: 0 };
+  /* سقف زمني: لو التوليد علّق، ما نسيبهوش «بيجهز» للأبد */
+  try { clearTimeout(GST_TIMER); } catch (e2) {}
+  GST_TIMER = setTimeout(() => {
+    try { if (GST && GST.state === 'busy') { GST = { story: gsFallback(), state: 'ok', fallback: true }; render(); } } catch (e2) {}
+  }, 10000);
   if (!route || route.name !== 'genstory') go('genstory');
   gsTry(0);
 }
@@ -11616,7 +11623,7 @@ function gsTry(n, bad) {
     })
     .catch(() => {
       if (n < 2) { gsTry(n + 1, bad); return; }
-      GS = { story: gsFallback(), state: 'ok', fallback: true };
+      GST = { story: gsFallback(), state: 'ok', fallback: true };
       render();
     });
 }
@@ -12111,7 +12118,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.252';
+const APP_VER = '5.253';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
