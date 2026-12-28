@@ -7,71 +7,6 @@
   "level": "A1",
   "conversations": [
    {
-    "title": "في الجامعة — تعارف",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Excuse me. Are you Miss Sara?",
-      "ar": "لو سمحت. إنت الآنسة سارة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I am Sara. And you are Mr Omar, yes?",
-      "ar": "أيوه، أنا سارة. وإنت الأستاذ عمر، صح؟"
-     },
-     {
-      "who": "Sara",
-      "en": "No, madam, I am not Mr Omar. I am his friend.",
-      "ar": "لأ يا سيدة، أنا مش الأستاذ عمر. أنا صاحبه."
-     },
-     {
-      "who": "Omar",
-      "en": "OK. Are you from Egypt?",
-      "ar": "تمام. إنت من مصر؟"
-     },
-     {
-      "who": "Sara",
-      "en": "Yes, of course. My nationality is Egyptian, and my country is Egypt.",
-      "ar": "أيوه، طبعاً. جنسيتي مصرية، وبلدي مصر."
-     },
-     {
-      "who": "Omar",
-      "en": "What language do you speak?",
-      "ar": "بتتكلم أنهي لغة؟"
-     },
-     {
-      "who": "Sara",
-      "en": "I speak Arabic, and I talk in English with my friend.",
-      "ar": "بتكلم عربي، وبتكلم إنجليزي مع صاحبي."
-     },
-     {
-      "who": "Omar",
-      "en": "Sure. Can you introduce me to him?",
-      "ar": "أكيد. تقدر تعرفني عليه؟"
-     },
-     {
-      "who": "Sara",
-      "en": "Maybe later. His age is twenty. How old are you?",
-      "ar": "يمكن بعدين. عمره عشرين سنة. عندك كام سنة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I am twenty-one. My birthday is in May.",
-      "ar": "عندي واحد وعشرين. عيد ميلادي في مايو."
-     },
-     {
-      "who": "Sara",
-      "en": "My address is 12 Al-Nour Street, and this is my phone number. We can have a conversation in English.",
-      "ar": "عنواني ١٢ شارع النور، وده رقم تليفوني. نقدر نعمل محادثة بالإنجليزي."
-     },
-     {
-      "who": "Omar",
-      "en": "Thank you. Nice to meet you too. My teacher is Mrs Ali, and Ms Mona is her friend.",
-      "ar": "شكراً. وأنا كمان تشرفت بمعرفتك. مدرستي المدام علي، والآنسة منى صاحبتها."
-     }
-    ]
-   },
-   {
     "title": "أول يوم في مكان جديد",
     "lines": [
      {
@@ -124,7 +59,8 @@
       "en": "Thank you. That's very kind.",
       "ar": "شكرًا. ده لطف منك."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "تعارف بين شخصين",
@@ -179,7 +115,8 @@
       "en": "Sure, that's a good idea.",
       "ar": "أكيد، دي فكرة حلوة."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "في الأتوبيس",
@@ -704,201 +641,6 @@
   "level": "A1-A2",
   "conversations": [
    {
-    "title": "طلبات بسيطة — على المكتب",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What do you want? Do you need a pen?",
-      "ar": "عايز إيه؟ محتاج قلم؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I want to see my friend and give him a book. I need a pen too.",
-      "ar": "عايز أشوف صاحبي وأديله كتاب. ومحتاج قلم كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "I have two pens. Do you take one?",
-      "ar": "معايا قلمين. تاخد واحد؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I take one. Thank you.",
-      "ar": "أيوه، هاخد واحد. شكراً."
-     },
-     {
-      "who": "Sara",
-      "en": "Where do you put the book? Do you keep it here?",
-      "ar": "بتحط الكتاب فين؟ بتحتفظ بيه هنا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I put it on the table and I stay here. I sit on this chair.",
-      "ar": "بحطه على الطاولة وبفضل هنا. بقعد على الكرسي ده."
-     },
-     {
-      "who": "Sara",
-      "en": "Can you make tea? Do you stop work at six?",
-      "ar": "تعرف تعمل شاي؟ بتوقف شغل الساعة ستة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I make tea every day, and I stop work at six. I get the small cup and I use it.",
-      "ar": "أيوه، بعمل شاي كل يوم، وبوقف شغل الساعة ستة. بجيب الكوباية الصغيرة وبستخدمها."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you hear me? Do you think it is late?",
-      "ar": "بتسمعني؟ تفتكر إنه متأخر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I hear you, and I think it can be late. Be careful!",
-      "ar": "سامعك، وافتكر إنه ممكن يتأخر. خد بالك!"
-     },
-     {
-      "who": "Sara",
-      "en": "Look at this photo. Do you know this man? Can you bring it and find your friend?",
-      "ar": "بص على الصورة دي. تعرف الراجل ده؟ تقدر تجيبها وتلاقي صاحبك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I try. He stands near the door, and I show you the photo. I do not see him.",
-      "ar": "بحاول. هو واقف جنب الباب، وبوريك الصورة. بس مش شايفه."
-     }
-    ]
-   },
-   {
-    "title": "أول يوم شغل",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Where do you work?",
-      "ar": "بتشتغل فين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I work in an office in the city centre. My company is big.",
-      "ar": "بشتغل في مكتب في وسط البلد. شركتي كبيرة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have a meeting today? Is the interview today?",
-      "ar": "عندك اجتماع النهاردة؟ المقابلة النهاردة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I have a meeting today, and the interview is tomorrow. The deadline is tomorrow too.",
-      "ar": "عندي اجتماع النهاردة، والمقابلة بكرة. وآخر ميعاد للتسليم بكرة كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you send a message every day?",
-      "ar": "بتبعت رسالة كل يوم؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I send a message, a letter and a report every day, and I call the customer.",
-      "ar": "ببعت رسالة وخطاب وتقرير كل يوم، وبكلم العميل."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have a form for the customer?",
-      "ar": "عندك استمارة للعميل؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and the customer is here for a meeting about business.",
-      "ar": "أيوه، والعميل هنا لاجتماع عن البيزنس."
-     },
-     {
-      "who": "Sara",
-      "en": "Is your job near your house? What does your family do?",
-      "ar": "شغلك قريب من بيتك؟ عيلتك بتشتغل إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My job is near my house, the pay is good, and I have a plan for next year. My father is a farmer, my brother is a driver and my uncle is a police officer.",
-      "ar": "شغلي قريب من بيتي، والدفع كويس، وعندي خطة للسنة الجاية. أبويا فالح، وأخويا سواق، وعمي ظابط شرطة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is she a singer? Is your sister a shop assistant?",
-      "ar": "هي مطربة؟ أختك بائعة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "She is a singer, my sister is a shop assistant, and her friend is an actor. My cousin is an actress, and my friend is an artist.",
-      "ar": "هي مطربة، وأختي بائعة، وصاحبها ممثل. وبنت خالتي ممثلة، وصاحبي فنان."
-     }
-    ]
-   },
-   {
-    "title": "مقابلة شغل",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Do you work full-time?",
-      "ar": "بتشتغل دوام كامل؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I work full-time, and I start work at eight o'clock. My brother works in the police.",
-      "ar": "بشتغل دوام كامل، وببدأ شغل الساعة تمانية. وأخويا بيشتغل في الشرطة."
-     },
-     {
-      "who": "Sara",
-      "en": "Why do you work hard? Do you want more money?",
-      "ar": "بتشتغل بجد ليه؟ عايز فلوس أكتر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I work hard because I want a promotion, a new post and more money.",
-      "ar": "بشتغل بجد علشان عايز ترقية ومنصب جديد وفلوس أكتر."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you work in an office or from home? Is this your career?",
-      "ar": "بتشتغل في مكتب ولا من البيت؟ ده مسارك المهني؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I work in an office, and sometimes I work from home. This is my career.",
-      "ar": "بشتغل في مكتب، وساعات بشتغل من البيت. وده مساري المهني."
-     },
-     {
-      "who": "Sara",
-      "en": "What do you do?",
-      "ar": "بتشتغل إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I work as a teacher, but I want to be a writer.",
-      "ar": "بشتغل مدرس، بس عايز أبقى كاتب."
-     },
-     {
-      "who": "Sara",
-      "en": "Is your team big? What is your best skill?",
-      "ar": "فريقك كبير؟ أحسن مهارة عندك إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My team has a new worker and a new product. I have overtime, my break time is at twelve, and my best skill is writing.",
-      "ar": "فريقي فيه عامل جديد ومنتج جديد. عندي وقت إضافي، ووقت الراحة الساعة اتناشر، وأحسن مهارة عندي الكتابة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you work part-time? Do you look for a job?",
-      "ar": "بتشتغل دوام جزئي؟ بتدور على شغل؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No, I work full-time, and I look for a job in a big company. I want to get a job there, and I apply for a job every week. I finish work at four, and success is important.",
-      "ar": "لأ، بشتغل دوام كامل، وبدور على شغل في شركة كبيرة. عايز ألاقي شغل هناك، وبقدم على وظيفة كل أسبوع. وبخلص شغل الساعة أربعة، والنجاح مهم."
-     }
-    ]
-   },
-   {
     "title": "مقابلة عمل",
     "lines": [
      {
@@ -956,7 +698,8 @@
       "en": "Great. We'll call you soon.",
       "ar": "عظيم. هنتصل بيك قريب."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "أول يوم في الشغل",
@@ -1011,7 +754,8 @@
       "en": "Thank you. You are very helpful.",
       "ar": "شكرًا. إنتي متعاونة جدًا."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "طلب أجازة",
@@ -1506,461 +1250,6 @@
   "level": "A1-A2",
   "conversations": [
    {
-    "title": "في الشارع — الوقت",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Excuse me, what time is it?",
-      "ar": "لو سمحت، الساعة كام؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is five o'clock. We are late.",
-      "ar": "الساعة خمسة. إحنا متأخرين."
-     },
-     {
-      "who": "Sara",
-      "en": "Are you late every day, in the morning and the afternoon?",
-      "ar": "بتتأخر كل يوم، الصبح وبعد الضهر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No, I am never late. I am usually early.",
-      "ar": "لأ، عمري ما بتأخر. عادةً بكون بدري."
-     },
-     {
-      "who": "Sara",
-      "en": "How many minutes in an hour?",
-      "ar": "الساعة فيها كام دقيقة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Sixty minutes in an hour, and sixty seconds in a minute.",
-      "ar": "الستين دقيقة في الساعة، وستين ثانية في الدقيقة."
-     },
-     {
-      "who": "Sara",
-      "en": "What do you do in the evening?",
-      "ar": "بتعمل إيه في المسا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Sometimes I study, and often I sleep early at night.",
-      "ar": "ساعات بذاكر، وكثير بنام بدري بالليل."
-     },
-     {
-      "who": "Sara",
-      "en": "Yesterday was a long day, and today is long too. And tomorrow?",
-      "ar": "امبارح كان يوم طويل، والنهاردة طويل كمان. وبكرة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Tomorrow is Friday. The week is short, but the year is long, and then the month is over soon.",
-      "ar": "بكرة الجمعة. الأسبوع قصير، بس السنة طويلة، وبعدين الشهر يخلص قريب."
-     },
-     {
-      "who": "Sara",
-      "en": "It is six o'clock now. Do you sleep soon?",
-      "ar": "الساعة ستة دلوقتي. هتنام قريب؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, tonight I sleep early. I always sleep at night.",
-      "ar": "أيوه، الليلة بنام بدري. دايماً بنام بالليل."
-     }
-    ]
-   },
-   {
-    "title": "في المحطة — ميعاد القطر",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What time is it now?",
-      "ar": "الساعة كام دلوقتي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It's five o'clock in the morning.",
-      "ar": "الساعة خمسة الصبح."
-     },
-     {
-      "who": "Sara",
-      "en": "The train is at half past five, so we have half an hour before it.",
-      "ar": "القطر خمسة ونص، يعني فاضل نص ساعة قبله."
-     },
-     {
-      "who": "Omar",
-      "en": "And the next train is at quarter to six, not quarter past five.",
-      "ar": "والقطر اللي بعده ستة إلا ربع، مش خمسة وربع."
-     },
-     {
-      "who": "Sara",
-      "en": "What is the date today? Is it a weekday or the weekend?",
-      "ar": "النهاردة تاريخ كام؟ يوم في الأسبوع ولا ويك إند؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is the first of May. Look at the calendar.",
-      "ar": "أول مايو. بص على التقويم."
-     },
-     {
-      "who": "Sara",
-      "en": "When was your last trip?",
-      "ar": "آخر رحلة ليك كانت إمتى؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Two months ago, in the summer. I travel in spring and autumn, and in the winter I stay at home.",
-      "ar": "من شهرين، في الصيف. بسافر في الربيع والخريف، وفي الشتا بقعد في البيت."
-     },
-     {
-      "who": "Sara",
-      "en": "We leave in a moment. Do you stay here until the train comes?",
-      "ar": "هنمشي بعد لحظة. هتقعد هنا لحد ما القطر يجي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I have time during the trip, so I read a book.",
-      "ar": "أيوه، عندي وقت خلال الرحلة، فبقرأ كتاب."
-     },
-     {
-      "who": "Sara",
-      "en": "In the past, I went by bus. In the future, I want a ticket for the plane.",
-      "ar": "زمان كنت بروح بالأتوبيس. وفي المستقبل عايز تذكرة طيارة."
-     },
-     {
-      "who": "Omar",
-      "en": "After the trip, come to my house. The train is here now.",
-      "ar": "بعد الرحلة تعالا بيتي. القطر وصل دلوقتي."
-     }
-    ]
-   },
-   {
-    "title": "السؤال عن مكان في المدينة",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Is there a park in your area?",
-      "ar": "فيه جنينة في منطقتك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "There is a park in my area, and a big building in the city centre.",
-      "ar": "فيه جنينة في منطقتي، وعمارة كبيرة في وسط البلد."
-     },
-     {
-      "who": "Sara",
-      "en": "Where is the post office?",
-      "ar": "مكتب البريد فين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The post office is next to the police station, and the mosque is behind it.",
-      "ar": "مكتب البريد جنب قسم الشرطة، والجامع وراه."
-     },
-     {
-      "who": "Sara",
-      "en": "Is your town big? Is the capital big?",
-      "ar": "بلدك كبيرة؟ العاصمة كبيرة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My town is small, and the capital is big. My village is small too.",
-      "ar": "بلدتي صغيرة، والعاصمة كبيرة. وقريتي صغيرة كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a cinema or a theatre?",
-      "ar": "فيه سينما ولا مسرح؟"
-     },
-     {
-      "who": "Omar",
-      "en": "There is a cinema, and the theatre is in the centre.",
-      "ar": "فيه سينما، والمسرح في الوسط."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a club and a gym?",
-      "ar": "فيه نادي وجيم؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and the swimming pool is next to the gym. The car park is behind the building.",
-      "ar": "أيوه، وحمام السباحة جنب الجيم. والباركنج ورا العمارة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you like the zoo and the farm?",
-      "ar": "بتحب حديقة الحيوان والمزرعة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I like the zoo, and the farm is a nice place. The local shop has a big shop window.",
-      "ar": "بحب حديقة الحيوان، والمزرعة مكان لطيف. والمحل المحلي فيه فاترينة كبيرة."
-     }
-    ]
-   },
-   {
-    "title": "وصف المنطقة",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Is your city quiet?",
-      "ar": "مدينتك هادية؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The suburb is quiet, but downtown is busy every day.",
-      "ar": "الضواحي هادية، لكن وسط البلد زحمة كل يوم."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the park far from your house?",
-      "ar": "الجنينة بعيدة عن بيتك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No, the park near my house is in the city centre, next to the bank.",
-      "ar": "لأ، الجنينة اللي قريب من بيتي في وسط البلد، جنب البنك."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the road dangerous for a pedestrian?",
-      "ar": "الطريق خطر على الماشي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and there is a new lamp post and an old bench at the exit.",
-      "ar": "أيوه، وفيه عمود نور جديد ودكة قديمة عند المخرج."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the market big or small?",
-      "ar": "السوق كبير ولا صغير؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is big and modern, and the tall building is popular with people.",
-      "ar": "كبير وحديث، والعمارة الطويلة مشهورة عند الناس."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a pool near the city?",
-      "ar": "فيه حمام سباحة قريب من المدينة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, a nice small pool, and it is not dangerous.",
-      "ar": "أيوه، حمام سباحة صغير ولطيف، ومش خطر."
-     },
-     {
-      "who": "Sara",
-      "en": "Are the shops new?",
-      "ar": "المحلات جديدة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Some shops are new, and the old shop is still good.",
-      "ar": "فيه محلات جديدة، والمحل القديم لسه كويس."
-     }
-    ]
-   },
-   {
-    "title": "في المحطة — خطة سفر",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Do you travel a lot?",
-      "ar": "بتسافر كتير؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I travel every year. This trip is my first flight, and I ride a bike and a motorbike at home.",
-      "ar": "بسافر كل سنة. الرحلة دي أول طيران ليا، وبركب عجلة وموتوسيكل في البلد."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have a ticket and a passport?",
-      "ar": "معاك تذكرة وجواز سفر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I have a ticket, a passport and a visa. I book a room in a hotel.",
-      "ar": "معايا تذكرة وجواز سفر وتأشيرة. وحجزت أوضة في فندق."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the hotel near the beach and the sea?",
-      "ar": "الفندق قريب من الشط والبحر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and the mountain is behind the hotel. I drive a car to the beach.",
-      "ar": "أيوه، والجبل ورا الفندق. بسوق عربية للشط."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you check in at the airport? Is the plane big?",
-      "ar": "بتعمل إجراءات السفر في المطار؟ الطيارة كبيرة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I check in at the airport, and the plane is big. My luggage and my suitcase are here.",
-      "ar": "أيوه، بعمل الإجراءات في المطار، والطيارة كبيرة. شنط السفر والشنطة بتاعتي هنا."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you visit the museum? Are you a tourist?",
-      "ar": "بتزور المتحف؟ إنت سائح؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I am a tourist, and I visit the museum and the old street. I have a map.",
-      "ar": "أنا سائح، وبزور المتحف والشارع القديم. ومعايا خريطة."
-     },
-     {
-      "who": "Sara",
-      "en": "How do you go to the station? By bus, by taxi or by train?",
-      "ar": "بتروح المحطة إزاي؟ بالأتوبيس ولا التاكسي ولا القطر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I walk to the bus stop, and then I take the bus. The journey is short, and the road is good.",
-      "ar": "بمشي لموقف الأتوبيس، وبعدين بركب الأتوبيس. المشوار قصير، والطريق كويس."
-     }
-    ]
-   },
-   {
-    "title": "السؤال عن الطريق والمحطة",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Excuse me, where is the airport? Is it far from here?",
-      "ar": "لو سمحت، المطار فين؟ بعيد من هنا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, it is twenty kilometres to the north, and the station is in the east.",
-      "ar": "أيوه، عشرين كيلومتر ناحية الشمال، والمحطة في الشرق."
-     },
-     {
-      "who": "Sara",
-      "en": "How do I get to the station?",
-      "ar": "أروح المحطة إزاي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Go left at the traffic light, then turn near the bank.",
-      "ar": "روح شمال عند إشارة المرور، وبعدين لف جنب البنك."
-     },
-     {
-      "who": "Sara",
-      "en": "I'd like a ticket to Cairo, please. One-way?",
-      "ar": "عايز تذكرة للقاهرة لو سمحت. ذهاب فقط؟"
-     },
-     {
-      "who": "Omar",
-      "en": "A one-way ticket or a return ticket? Platform number four, and the train leaves at nine.",
-      "ar": "تذكرة ذهاب فقط ولا ذهاب وعودة؟ الرصيف رقم أربعة، والقطر بيمشي الساعة تسعة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the train on time? Can I rent a car there?",
-      "ar": "القطر في الميعاد؟ أقدر أأجر عربية هناك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It arrives at twelve, on time. The traffic is bad in the south and the west, so take a boat to the island.",
-      "ar": "بيوصل الساعة اتناشر في الميعاد. المرور وحش في الجنوب والغرب، فخد مركب للجزيرة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the island far? I want to take my bicycle.",
-      "ar": "الجزيرة بعيدة؟ عايز آخد عجلتي."
-     },
-     {
-      "who": "Omar",
-      "en": "It is one kilometre, five hundred metres from here, and the boat does not wait.",
-      "ar": "على بعد كيلومتر وخمسميت متر من هنا، والمركب مش بتستنى."
-     },
-     {
-      "who": "Sara",
-      "en": "I am on vacation, so I can come back later. When does the plane land?",
-      "ar": "أنا في أجازة، فأقدر أجي بعدين. الطيارة بتهبط إمتى؟"
-     },
-     {
-      "who": "Omar",
-      "en": "At eight. The road is slow for one mile, so come early.",
-      "ar": "الساعة تمانية. الطريق بطيء لمسافة ميل، فتعالى بدري."
-     }
-    ]
-   },
-   {
-    "title": "وصف البيت والطريق",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What is the name of your street?",
-      "ar": "اسم شارعك إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The name of the street is Al-Nour, in a small area next to the mosque.",
-      "ar": "اسم الشارع النور، في منطقة صغيرة جنب الجامع."
-     },
-     {
-      "who": "Sara",
-      "en": "Is your flat opposite the market?",
-      "ar": "شقتك قصاد السوق؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, it is opposite the market and behind the bakery.",
-      "ar": "أيوه، قصاد السوق وورا الفرن."
-     },
-     {
-      "who": "Sara",
-      "en": "What is above the door and below the window?",
-      "ar": "إيه اللي فوق الباب وتحت الشباك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "A clock above the door, a picture on the wall, and a box below the window.",
-      "ar": "ساعة فوق الباب، وصورة على الحيطة، وصندوق تحت الشباك."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a light over the table outside, between the door and the tree?",
-      "ar": "فيه نور فوق الطاولة بره، بين الباب والشجرة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and the cat is under the table with a small chair.",
-      "ar": "أيوه، والقطة تحت الطاولة مع كرسي صغير."
-     },
-     {
-      "who": "Sara",
-      "en": "Can I come without my car? Do you wait for me at the door?",
-      "ar": "أقدر أجي من غير عربيتي؟ بتستناني عند الباب؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Come by bus: go up the street, then down to the mosque. I wait for you at seven o'clock.",
-      "ar": "تعالى بالأتوبيس: اطلع الشارع، وبعدين انزل ناحية الجامع. هستناك الساعة سبعة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a park in front of the flat, far from the city centre?",
-      "ar": "فيه جنينة قدام الشقة، بعيدة عن وسط البلد؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No, it is about two kilometres from the centre. I have a key for the door, and I talk about the flat every day.",
-      "ar": "لأ، على بعد حوالي كيلومترين من الوسط. معايا مفتاح الباب، وبحكي عن الشقة كل يوم."
-     }
-    ]
-   },
-   {
     "title": "في المطار",
     "lines": [
      {
@@ -2013,7 +1302,8 @@
       "en": "Thanks a lot.",
       "ar": "شكرًا جزيلاً."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "في الفندق",
@@ -2068,7 +1358,8 @@
       "en": "Here is your key.",
       "ar": "اتفضل المفتاح."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "حجز تذكرة قطر",
@@ -2593,331 +1884,6 @@
   "level": "A1-A2",
   "conversations": [
    {
-    "title": "في المحل — السعر والدفع",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Hello. How much is this book? Is it cheap?",
-      "ar": "أهلاً. الكتاب ده بكام؟ رخيص؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is ten pounds. The price is on the book, and a million people read it.",
-      "ar": "بعشرة جنيه. السعر مكتوب على الكتاب، ومليون واحد بيقراه."
-     },
-     {
-      "who": "Sara",
-      "en": "And how much is it for the big dictionary?",
-      "ar": "والقاموس الكبير ده بكام؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Ninety pounds. The cost is the same in every shop.",
-      "ar": "بتسعين جنيه. والتكلفة هي هي في كل محل."
-     },
-     {
-      "who": "Sara",
-      "en": "Ninety pounds? That is too expensive for me.",
-      "ar": "تسعين جنيه؟ ده غالي أوي عليا."
-     },
-     {
-      "who": "Omar",
-      "en": "It is expensive, but one hundred minus ninety is ten, so you have ten pounds change.",
-      "ar": "غالي، بس مية ناقص تسعين عشرة، ففاضل معاك عشرة جنيه فكة."
-     },
-     {
-      "who": "Sara",
-      "en": "I have a note of fifty pounds. Fifty plus twenty is seventy.",
-      "ar": "معايا ورقة خمسين جنيه. خمسين زائد عشرين سبعين."
-     },
-     {
-      "who": "Omar",
-      "en": "Seventy pounds is good. Do you pay by card?",
-      "ar": "سبعين جنيه تمام. بتدفع بالكارت؟"
-     },
-     {
-      "who": "Sara",
-      "en": "I do not have any money on my card today. I pay in cash.",
-      "ar": "معايايش فلوس على الكارت النهاردة. بدفع كاش."
-     },
-     {
-      "who": "Omar",
-      "en": "Then go to the bank next to the shop, and take this small book for free.",
-      "ar": "يبقى روح البنك اللي جنب المحل، وخد الكتاب الصغير ده مجاناً."
-     },
-     {
-      "who": "Sara",
-      "en": "My father spends a thousand pounds on books. Is he rich?",
-      "ar": "أبويا بيصرف ألف جنيه على الكتب. هو غني؟"
-     },
-     {
-      "who": "Omar",
-      "en": "He is not rich, and my uncle is poor. He spends one dollar and fifty cents, or one euro.",
-      "ar": "هو مش غني، وعمي فقير. بيصرف دولار وخمسين سنت، أو يورو."
-     }
-    ]
-   },
-   {
-    "title": "في سوق الفاكهة — أكل اليوم",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What do you eat for lunch?",
-      "ar": "بتاكل إيه في الغدا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Chicken with potato, tomato and onion, and a salad with cucumber and carrot.",
-      "ar": "فراخ مع بطاطس وطماطم وبصل، وسلطة بخيار وجزر."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you eat fish or lamb?",
-      "ar": "بتاكل سمك ولا لحمة ضاني؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I eat fish on Friday, and lamb with soup on Sunday.",
-      "ar": "باكل سمك يوم الجمعة، وضاني مع شوربة يوم الحد."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a vegetable sandwich for me?",
-      "ar": "فيه سندوتش خضار ليا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and there is pizza and a burger too.",
-      "ar": "أيوه، وفيه بيتزا وبرجر كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "What fruit do you like?",
-      "ar": "بتحب إيه من الفاكهة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I like apple, banana, orange, grape, strawberry, mango and watermelon.",
-      "ar": "بحب التفاح والموز والبرتقان والعنب والفراولة والمانجة والبطيخ."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you want a cake with chocolate or ice cream?",
-      "ar": "عايز كيك بالشوكولاتة ولا آيس كريم؟"
-     },
-     {
-      "who": "Omar",
-      "en": "A cake with chocolate, please, and ice cream for my sister.",
-      "ar": "كيك بالشوكولاتة لو سمحت، وآيس كريم لأختي."
-     },
-     {
-      "who": "Sara",
-      "en": "And what do you drink with the meal?",
-      "ar": "وبتشرب إيه مع الأكل؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Water, and sometimes juice.",
-      "ar": "مياه، وساعات عصير."
-     }
-    ]
-   },
-   {
-    "title": "في محل هدوم",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What is this?",
-      "ar": "إيه ده؟"
-     },
-     {
-      "who": "Omar",
-      "en": "These are my clothes: a shirt, a T-shirt and trousers.",
-      "ar": "دي هدومي: قميص وتي شيرت وبنطلون."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you like these jeans?",
-      "ar": "بتحب الجينز ده؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and I like the shorts and the skirt too.",
-      "ar": "أيوه، وبحب الشورت والجيبة كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "Is this your dress?",
-      "ar": "ده فستانك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No, it is my sister's dress, and this is her jacket.",
-      "ar": "لأ، ده فستان أختي، وده الجاكيت بتاعها."
-     },
-     {
-      "who": "Sara",
-      "en": "Where is your coat? Is it cold?",
-      "ar": "بالطو فين؟ الجو برد؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My coat and my sweater are in the bag.",
-      "ar": "بالطو والبلوفر بتاعي في الشنطة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have new shoes?",
-      "ar": "عندك جزم جديدة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I have shoes, boots and sandals, and this is my hat and my scarf.",
-      "ar": "عندي جزم وبوت وصنادل، ودي البرنيطة والسكارف بتاعي."
-     },
-     {
-      "who": "Sara",
-      "en": "Where is your ring? Is this your watch?",
-      "ar": "خاتمك فين؟ الساعة دي بتاعتك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My ring is at home, and this is my watch. My glasses are here, and my wallet and umbrella are in the bag.",
-      "ar": "خاتمي في البيت، ودي ساعتي. ونضارتي هنا، ومحفظتي والشمسية في الشنطة."
-     }
-    ]
-   },
-   {
-    "title": "المقاس واللون",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What do you wear at work?",
-      "ar": "بتلبس إيه في الشغل؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I wear a white shirt and black trousers.",
-      "ar": "بلبس قميص أبيض وبنطلون أسود."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you like this blue shirt? Is the colour nice?",
-      "ar": "بتحب القميص الأزرق ده؟ اللون حلو؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I like the green one and the yellow one too.",
-      "ar": "بحب الأخضر والأصفر كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "Put on your jacket. It is cold.",
-      "ar": "البس الجاكيت. الجو برد."
-     },
-     {
-      "who": "Omar",
-      "en": "OK, and I take off my sweater.",
-      "ar": "تمام، وهاقلع البلوفر."
-     },
-     {
-      "who": "Sara",
-      "en": "Can I try on this red dress?",
-      "ar": "ممكن أقيس الفستان الأحمر ده؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and try the pink one and the purple one.",
-      "ar": "أيوه، وقيس الوردي والبنفسجي."
-     },
-     {
-      "who": "Sara",
-      "en": "Are there brown shoes? I want grey shoes.",
-      "ar": "فيه جزم بني؟ عايز جزم رمادي."
-     },
-     {
-      "who": "Omar",
-      "en": "The brown shoes are here, and the grey shoes are in the clothes shop.",
-      "ar": "الجزم البني هنا، والجزم الرمادي في محل الهدوم."
-     },
-     {
-      "who": "Sara",
-      "en": "Where is your shopping bag? Is your pyjamas in it?",
-      "ar": "شنطة التسوق بتاعتك فين؟ البيجامة فيها؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My shopping bag is here, and my pyjamas and my swimsuit are in it. The dark colour is better.",
-      "ar": "شنطة التسوق هنا، والبيجامة والمايوه فيها. اللون الغامق أحسن."
-     }
-    ]
-   },
-   {
-    "title": "في السوبر ماركت — شراء",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Where do you buy your food?",
-      "ar": "بتشتري أكل بيتك منين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "At the supermarket, with a shopping list and a trolley.",
-      "ar": "من السوبر ماركت، بقائمة مشتريات وترولي."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you buy bread at the bakery?",
-      "ar": "بتشتري العيش من الفرن؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and meat at the butcher, and medicine at the chemist. The toy shop and the shoe shop are in the market.",
-      "ar": "أيوه، واللحمة من الجزار، والدوا من الصيدلية. محل اللعب ومحل الجزم في السوق."
-     },
-     {
-      "who": "Sara",
-      "en": "I'm just looking, thanks. How much does it cost?",
-      "ar": "أنا بتفرج بس، شكراً. ده بكام؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The price tag says twenty pounds. Do you want it?",
-      "ar": "ورقة السعر مكتوب عليها عشرين جنيه. عايزه؟"
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have this in blue? Can I try it on?",
-      "ar": "عندك ده بالأزرق؟ ممكن أقيسه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, this is blue, and you can try it on in the shop.",
-      "ar": "أيوه، ده أزرق، وتقدر تقيسه في المحل."
-     },
-     {
-      "who": "Sara",
-      "en": "I'd like to buy this present. Can I pay by card?",
-      "ar": "عايز أشتري الهدية دي. أقدر أدفع بالكارت؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, or pay in cash at the cash desk. For a refund, come back with the price tag.",
-      "ar": "أيوه، أو ادفع كاش عند الكاشير. لو عايز استرجاع، ارجع بورقة السعر."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you sell presents in the bookshop? Is there online shopping too?",
-      "ar": "بتتبيعوا هدايا في المكتبة؟ فيه شراء أونلاين كمان؟"
-     },
-     {
-      "who": "Omar",
-      "en": "We sell presents in the bookshop. You can order online at the shopping centre too.",
-      "ar": "بنبيع هدايا في المكتبة. وتقدر تطلب أونلاين من المركز التجاري كمان."
-     }
-    ]
-   },
-   {
     "title": "في محل هدوم",
     "lines": [
      {
@@ -2965,7 +1931,8 @@
       "en": "Good. I'll take it.",
       "ar": "تمام. هاخده."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "في السوبر ماركت",
@@ -3015,7 +1982,8 @@
       "en": "Good. Let's pay at the counter.",
       "ar": "تمام. يلا ندفع على الكاشير."
      }
-    ]
+    ],
+    "level": "A1"
    }
   ],
   "openers": [
@@ -3091,136 +2059,6 @@
   "level": "A1-A2",
   "conversations": [
    {
-    "title": "الفطار",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Are you hungry?",
-      "ar": "إنت جعان؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I am hungry and thirsty.",
-      "ar": "أنا جعان وعطشان."
-     },
-     {
-      "who": "Sara",
-      "en": "What do you eat for breakfast?",
-      "ar": "بتاكل إيه في الفطار؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Bread with butter and cheese, and an egg.",
-      "ar": "عيش بالزبدة والجبنة، وبيضة."
-     },
-     {
-      "who": "Sara",
-      "en": "What do you drink?",
-      "ar": "بتشرب إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I drink milk and tea with sugar, and juice sometimes.",
-      "ar": "بشرب لبن وشاي بالسكر، وعصير ساعات."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you eat rice and meat for lunch?",
-      "ar": "بتاكل رز ولحمة في الغدا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, rice with meat, and pasta for dinner sometimes.",
-      "ar": "أيوه، رز باللحمة، ومكرونة في العشا ساعات."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you want a snack?",
-      "ar": "عايز سندوتش خفيف؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, a snack, and water with it.",
-      "ar": "أيوه، سندوتش خفيف، ومياه معاه."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you add salt and pepper to the food?",
-      "ar": "بتحط ملح وفلفل على الأكل؟"
-     },
-     {
-      "who": "Omar",
-      "en": "A little salt and pepper, and coffee after the meal.",
-      "ar": "شوية ملح وفلفل، وقهوة بعد الوجبة."
-     }
-    ]
-   },
-   {
-    "title": "في المطعم — طلب الأكل",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Can I see the menu, please?",
-      "ar": "ممكن أشوف المنيو لو سمحت؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Of course. The waiter is here, and the waitress has the menu.",
-      "ar": "طبعاً. الجرسون هنا، والجرسونة معاها المنيو."
-     },
-     {
-      "who": "Sara",
-      "en": "What is your favourite food in this restaurant?",
-      "ar": "إيه أكلك المفضل في المطعم ده؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The fish dish with garlic and lemon. It is delicious.",
-      "ar": "طبق السمك بالثوم والليمون. ده لذيذ."
-     },
-     {
-      "who": "Sara",
-      "en": "Is it hot or cold?",
-      "ar": "سخن ولا بارد؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is hot, and the soup is hot too. At the cafe next to us, the yoghurt is cold, with honey.",
-      "ar": "سخن، والشوربة سخنة كمان. في الكافيه اللي جنبنا، الزبادي بارد بالعسل."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the lemon sour?",
-      "ar": "الليمون حامض؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, a little sour. And the cream in the cake is good.",
-      "ar": "أيوه، حامض شوية. والكريمة في الكيك حلوة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the soup vegetarian? I am on a diet.",
-      "ar": "الشوربة نباتي؟ أنا عامل رجيم."
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, it is vegetarian. The cook uses garlic and lemon, and the cooking here is simple.",
-      "ar": "أيوه، نباتي. الطباخ بيستخدم الثوم والليمون، والطبخ هنا بسيط."
-     },
-     {
-      "who": "Sara",
-      "en": "Can we order now? And the bill, please.",
-      "ar": "نطلب دلوقتي؟ والحساب لو سمحت."
-     },
-     {
-      "who": "Omar",
-      "en": "Yes. Do you want a cup of tea, a glass of water or a bottle of juice?",
-      "ar": "أيوه. عايز فنجان شاي، ولا كوباية مياه، ولا إزازة عصير؟"
-     }
-    ]
-   },
-   {
     "title": "في مطعم",
     "lines": [
      {
@@ -3273,7 +2111,8 @@
       "en": "Good choice. Your food is coming soon.",
       "ar": "اختيار حلو. الأكل جاي حالاً."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "في الكافيه",
@@ -3318,7 +2157,8 @@
       "en": "Thank you. Enjoy your tea.",
       "ar": "شكرًا. استمتعي بالشاي."
      }
-    ]
+    ],
+    "level": "A1"
    }
   ],
   "openers": [
@@ -3403,136 +2243,6 @@
     "title": "عند الدكتور",
     "lines": [
      {
-      "who": "Sara",
-      "en": "Are you sick?",
-      "ar": "إنت عيان؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, my body is tired and my head hurts.",
-      "ar": "أيوه، جسمي تعبان وراسي بيوجعني."
-     },
-     {
-      "who": "Sara",
-      "en": "What is the problem? Is it your tooth?",
-      "ar": "المشكلة إيه؟ سنك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No, I have a toothache in one tooth, and my teeth are not good.",
-      "ar": "لأ، عندي وجع سنان في سنة، وسناني مش حلوة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have a stomachache?",
-      "ar": "عندك وجع بطن؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and my back hurts too.",
-      "ar": "أيوه، وضهري بيوجعني كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the doctor here? Is the nurse in the hospital?",
-      "ar": "الدكتور هنا؟ الممرضة في المستشفى؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The doctor is here, and the nurse is in the hospital.",
-      "ar": "الدكتور هنا، والممرضة في المستشفى."
-     },
-     {
-      "who": "Sara",
-      "en": "Can you show me your face? Your hair is long. Open your mouth.",
-      "ar": "تقدر توريني وشك؟ شعرك طويل. افتح بقك."
-     },
-     {
-      "who": "Omar",
-      "en": "OK. My eye and my nose are red, and my ear hurts.",
-      "ar": "تمام. عيني ومناخيري حمرا، وودني بتوجعني."
-     },
-     {
-      "who": "Sara",
-      "en": "Give me your hand and your arm. Can you move your leg and your foot?",
-      "ar": "اديني إيدك ودراعك. تقدر تحرك رجلك وقدمك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My hand and my arm are here. My leg is OK, and my feet are cold.",
-      "ar": "إيدي ودراعي هنا. رجلي كويسة، وقدمي باردة."
-     }
-    ]
-   },
-   {
-    "title": "في الصيدلية",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What's the matter?",
-      "ar": "فيه إيه؟ مالك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I feel ill. My head hurts and I have a headache.",
-      "ar": "حاسس إني تعبان. راسي بيوجعني وعندي صداع."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you cough? Are you tired?",
-      "ar": "بتكح؟ إنت تعبان؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I cough at night, and I feel tired.",
-      "ar": "أيوه، بكح بالليل، وحاسس إني تعبان."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you sleep well? Do you wake up early?",
-      "ar": "بتنام كويس؟ بتصحى بدري؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I sleep late, and I wake up early.",
-      "ar": "بنام متأخر، وبصحى بدري."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you take medicine? Do you exercise?",
-      "ar": "بتاخد دوا؟ بتتمرن؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I take medicine every day, and I exercise in the morning. My doctor is a handsome man.",
-      "ar": "باخد دوا كل يوم، وبتمرن الصبح. ودكتوري راجل وسيم."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have a hospital appointment?",
-      "ar": "عندك ميعاد في المستشفى؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, my appointment is on Monday, and the pharmacy is here. My feeling is better now.",
-      "ar": "أيوه، ميعادي الاتنين، والصيدلية هنا. إحساسي أحسن دلوقتي."
-     },
-     {
-      "who": "Sara",
-      "en": "Get better soon. Eat well and be healthy.",
-      "ar": "قوم بالسلامة. كل كويس وخليك صحي."
-     },
-     {
-      "who": "Omar",
-      "en": "I am not afraid. I am strong, my health is good, and my baby is beautiful with blonde hair.",
-      "ar": "أنا مش خايف. أنا قوي، وصحتي كويسة، وبيبي بتاعي جميل وشعره أشقر."
-     }
-    ]
-   },
-   {
-    "title": "عند الدكتور",
-    "lines": [
-     {
       "who": "Doctor",
       "en": "Good morning. What's the problem?",
       "ar": "صباح الخير. المشكلة إيه؟"
@@ -3582,7 +2292,8 @@
       "en": "Thank you, doctor.",
       "ar": "شكرًا يا دكتور."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "في الصيدلية",
@@ -3632,7 +2343,8 @@
       "en": "Thank you very much.",
       "ar": "شكرًا جزيلاً."
      }
-    ]
+    ],
+    "level": "A1"
    }
   ],
   "openers": [
@@ -3714,461 +2426,6 @@
   "level": "A1-A2",
   "conversations": [
    {
-    "title": "في الجامعة — أول يوم",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Hello. Good morning.",
-      "ar": "أهلاً. صباح الخير."
-     },
-     {
-      "who": "Omar",
-      "en": "Hey! Good morning. How are you?",
-      "ar": "يا هلا! صباح الخير. إزيك؟"
-     },
-     {
-      "who": "Sara",
-      "en": "I'm fine, thank you. And you?",
-      "ar": "أنا بخير، شكراً. وإنت؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I'm OK, thanks. How are you doing?",
-      "ar": "أنا كويس، شكراً. عامل إيه؟"
-     },
-     {
-      "who": "Sara",
-      "en": "My name is Sara. What is your name?",
-      "ar": "اسمي سارة. اسمك إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Hi, Sara. I am Omar. Nice to meet you.",
-      "ar": "هاي سارة. أنا عمر. تشرفت بمعرفتك."
-     },
-     {
-      "who": "Sara",
-      "en": "Nice to meet you too. Nice to see you here.",
-      "ar": "أنا كمان تشرفت. سعيد إني شفتك هنا."
-     },
-     {
-      "who": "Omar",
-      "en": "Nice to see you. Is this your first day?",
-      "ar": "سعيد برؤيتك. ده أول يوم ليك؟"
-     },
-     {
-      "who": "Sara",
-      "en": "Good afternoon. What is your first name? I know your last name only.",
-      "ar": "مساء الخير. اسمك الأول إيه؟ أنا عارف اسم عيلتك بس."
-     },
-     {
-      "who": "Omar",
-      "en": "My first name is Omar, and my surname is Ali.",
-      "ar": "اسمي الأول عمر، ولقبي علي."
-     },
-     {
-      "who": "Sara",
-      "en": "Good evening. Sorry, I go now. See you later.",
-      "ar": "مساء الخير. آسف، أنا ماشي دلوقتي. أشوفك بعدين."
-     },
-     {
-      "who": "Omar",
-      "en": "Goodbye, bye. Good night. See you tomorrow.",
-      "ar": "مع السلامة، باي. تصبح على خير. أشوفك بكرة."
-     }
-    ]
-   },
-   {
-    "title": "في الفصل — مش فاهم كلمة",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Do you understand this sentence?",
-      "ar": "فاهم الجملة دي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No, I don't understand. What does it mean?",
-      "ar": "لأ، مش فاهم. معناها إيه؟"
-     },
-     {
-      "who": "Sara",
-      "en": "I don't know. Ask the teacher, and she can tell you.",
-      "ar": "مش عارف. اسأل المدرسة، وهي تقدر تحكيلك."
-     },
-     {
-      "who": "Omar",
-      "en": "Can you repeat that, please?",
-      "ar": "ممكن تعيد تاني لو سمحت؟"
-     },
-     {
-      "who": "Sara",
-      "en": "Yeah. The word is \"surname\". How do you spell it?",
-      "ar": "أيوه. الكلمة هي \"surname\". بتتكتب إزاي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "S-U-R-N-A-M-E. Oh, I understand now.",
-      "ar": "إس-يو-آر-إن-إيه-إم-إي. آه، فهمت دلوقتي."
-     },
-     {
-      "who": "Sara",
-      "en": "Can you say an example in a sentence?",
-      "ar": "تقدر تقول مثال في جملة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes: \"My surname is Ali.\" Do you understand the meaning?",
-      "ar": "أيوه: \"لقبي علي\". فاهم المعنى؟"
-     },
-     {
-      "who": "Sara",
-      "en": "Yes. Thank you for your help.",
-      "ar": "أيوه. شكراً على مساعدتك."
-     },
-     {
-      "who": "Omar",
-      "en": "No problem. Answer one question, please.",
-      "ar": "مفيش مشكلة. جاوب على سؤال واحد لو سمحت."
-     },
-     {
-      "who": "Sara",
-      "en": "What else? Say the word again. Happy birthday! Congratulations on your test too.",
-      "ar": "إيه تاني؟ قول الكلمة تاني. عيد ميلاد سعيد! ومبروك على اختبارك كمان."
-     },
-     {
-      "who": "Omar",
-      "en": "Thank you, dear Sara. Good luck, and have a nice day.",
-      "ar": "شكراً يا عزيزتي سارة. حظ سعيد، ويوم سعيد."
-     }
-    ]
-   },
-   {
-    "title": "في الفصل — الأرقام",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Count from one to ten, please.",
-      "ar": "اعد من واحد لعشرة لو سمحت."
-     },
-     {
-      "who": "Omar",
-      "en": "One, two, three, four, five, six, seven, eight, nine, ten.",
-      "ar": "واحد، اتنين، تلاتة، أربعة، خمسة، ستة، سبعة، تمانية، تسعة، عشرة."
-     },
-     {
-      "who": "Sara",
-      "en": "And from eleven?",
-      "ar": "ومن حداشر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
-      "ar": "حداشر، اتناشر، تلاتاشر، أربعتاشر، خمستاشر، ستاشر، سبعتاشر، تمانتاشر، تسعتاشر، عشرين."
-     },
-     {
-      "who": "Sara",
-      "en": "What is twenty plus one?",
-      "ar": "عشرين زائد واحد؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Twenty-one.",
-      "ar": "واحد وعشرين."
-     },
-     {
-      "who": "Sara",
-      "en": "And from thirty to eighty?",
-      "ar": "ومن تلاتين لتمانين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Thirty, forty, fifty, sixty, seventy, eighty.",
-      "ar": "تلاتين، أربعين، خمسين، ستين، سبعين، تمانين."
-     },
-     {
-      "who": "Sara",
-      "en": "What is a hundred plus a hundred?",
-      "ar": "مية زائد مية؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Two hundred. And a thousand is ten hundred.",
-      "ar": "ميتين. والألف عشرة مية."
-     },
-     {
-      "who": "Sara",
-      "en": "And a million?",
-      "ar": "والمليون؟"
-     },
-     {
-      "who": "Omar",
-      "en": "A million is very big, and this number is a hundred and one, not zero.",
-      "ar": "المليون كبير أوي، والرقم ده مية وواحد، مش صفر."
-     }
-    ]
-   },
-   {
-    "title": "في الجامعة — الجدول والتواريخ",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What day is it today? Monday?",
-      "ar": "النهاردة يوم إيه؟ الاتنين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No, today is Tuesday. Monday was yesterday, and Wednesday is tomorrow.",
-      "ar": "لأ، النهاردة التلات. الاتنين كان امبارح، والأربع بكرة."
-     },
-     {
-      "who": "Sara",
-      "en": "And the other days? Thursday, Friday, Saturday and Sunday?",
-      "ar": "وباقي الأيام؟ الخميس والجمعة والسبت والحد؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes. Friday is the weekend here, and Sunday is the first day of the week.",
-      "ar": "أيوه. الجمعة الويك إند هنا، والحد أول يوم في الأسبوع."
-     },
-     {
-      "who": "Sara",
-      "en": "When is your birthday? Is it on the twentieth of August?",
-      "ar": "عيد ميلادك إمتى؟ يوم عشرين أغسطس؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, on the thirtieth of August. My sister's birthday is on the twenty-first of January.",
-      "ar": "أيوه، يوم تلاتين أغسطس. وعيد ميلاد أختي يوم واحد وعشرين يناير."
-     },
-     {
-      "who": "Sara",
-      "en": "What month is it now? Is today the twentieth of December?",
-      "ar": "إحنا في شهر إيه دلوقتي؟ النهاردة عشرين ديسمبر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, it is December. January, February, March, April, May, June, July, August, September, October and November are the other months.",
-      "ar": "أيوه، إحنا في ديسمبر. يناير وفبراير ومارس وأبريل ومايو ويونيو ويوليو وأغسطس وسبتمبر وأكتوبر ونوفمبر هما الشهور التانية."
-     },
-     {
-      "who": "Sara",
-      "en": "Which month is the second? February or March?",
-      "ar": "أنهي شهر هو التاني؟ فبراير ولا مارس؟"
-     },
-     {
-      "who": "Omar",
-      "en": "February is the second, March is the third, April is the fourth, May is the fifth, June is the sixth and July is the seventh.",
-      "ar": "فبراير التاني، ومارس التالت، وأبريل الرابع، ومايو الخامس، ويونيو السادس، ويوليو السابع."
-     },
-     {
-      "who": "Sara",
-      "en": "Say the eighth, the ninth, the tenth, the eleventh and the twelfth month.",
-      "ar": "قول الشهر التامن والتاسع والعاشر والحادي عشر والتاني عشر."
-     },
-     {
-      "who": "Omar",
-      "en": "August, September, October, November and December. The hundredth day of the year is in April.",
-      "ar": "أغسطس وسبتمبر وأكتوبر ونوفمبر وديسمبر. واليوم المية في السنة في أبريل."
-     }
-    ]
-   },
-   {
-    "title": "في الفصل — الجامعة",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Are you a student at the university?",
-      "ar": "إنت طالب في الجامعة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I am a student, and my college is big. My school was small.",
-      "ar": "أيوه، أنا طالب، وكليتي كبيرة. ومدرستي كانت صغيرة."
-     },
-     {
-      "who": "Sara",
-      "en": "What is your favourite subject?",
-      "ar": "مادتك المفضلة إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "English, Arabic, science, history and geography. I like every subject.",
-      "ar": "إنجليزي وعربي وعلوم وتاريخ وجغرافيا. بحب كل المواد."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have a class today? Is the classroom open?",
-      "ar": "عندك حصة النهاردة؟ الفصل مفتوح؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I have a class today, and the lesson is in the classroom.",
-      "ar": "عندي حصة النهاردة، والدرس في الفصل."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have homework and a test?",
-      "ar": "عندك واجب واختبار؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I have homework, and my exam is tomorrow. The test is on page ten.",
-      "ar": "عندي واجب، وامتحاني بكرة. والاختبار في صفحة عشرة."
-     },
-     {
-      "who": "Sara",
-      "en": "Where is your pen? Is the teacher here?",
-      "ar": "قلمك فين؟ المدرس هنا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My pen, my pencil and my ruler are on the book, and the teacher is here. My notebook and paper are here too.",
-      "ar": "قلمي وقلم الرصاص والمسطرة على الكتاب، والمدرس هنا. وكشكولي وورقي هنا كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have a computer? What is your phone number?",
-      "ar": "عندك كمبيوتر؟ رقم تليفونك إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I have a computer and a mouse, and I use the internet. My email is on the website of the library, and I have a dictionary.",
-      "ar": "عندي كمبيوتر وماوس، وبستخدم الإنترنت. إيميلي على موقع المكتبة، وعندي قاموس."
-     }
-    ]
-   },
-   {
-    "title": "مراجعة الدرس مع زميل",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Do you study English at school?",
-      "ar": "بتذاكر إنجليزي في المدرسة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I study English and art, and I like music and sport.",
-      "ar": "أيوه، بذاكر إنجليزي وفن، وبحب الموسيقى والرياضة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the lesson easy or difficult?",
-      "ar": "الدرس سهل ولا صعب؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is difficult, but it is interesting, and I learn new words.",
-      "ar": "صعب، بس ممتع، وبتعلم كلمات جديدة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you read and write in the class?",
-      "ar": "بتقرأ وتكتب في الحصة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I read and I write, and I listen to the teacher. Then I practise at home.",
-      "ar": "بقرأ وبكتب، وبسمع المدرس. وبعدين بتدرب في البيت."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you remember every word? Do you forget the new words?",
-      "ar": "بتفتكر كل كلمة؟ بتنسى الكلمات الجديدة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I remember some words, and I forget the hard ones. The teacher can explain them.",
-      "ar": "بفتكر بعض الكلمات، وبنسى الصعب. والمدرس يقدر يشرحهم."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you check your homework? Are you ready to start?",
-      "ar": "بتراجع واجبك؟ جاهز تبدأ؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I check it, and I correct my mistakes. One answer is wrong and the others are right. I am ready to start, and I finish at the end of the day.",
-      "ar": "براجعه، وبصحح غلطاتي. إجابة واحدة غلط والباقي صح. وأنا جاهز أبدأ، وبخلص في آخر اليوم."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the break long? Is the holiday long? Is the book boring?",
-      "ar": "الفسحة طويلة؟ الأجازة طويلة؟ الكتاب ممل؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The break is short and the holiday is long. My classmate and I begin a project in a group, and the book is not boring. It is important.",
-      "ar": "الفسحة قصيرة والأجازة طويلة. زميلي وأنا بنبدأ مشروع في مجموعة، والكتاب مش ممل. وهو مهم."
-     }
-    ]
-   },
-   {
-    "title": "مشكلة وحلها — مشروع الكورس",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Do you have an idea for the course project?",
-      "ar": "عندك فكرة لمشروع الكورس؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I have an idea, but I have a problem.",
-      "ar": "أيوه، عندي فكرة، بس عندي مشكلة."
-     },
-     {
-      "who": "Sara",
-      "en": "What is the reason?",
-      "ar": "السبب إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I do not have all the information about the course, and I do not understand the situation.",
-      "ar": "معايايش كل المعلومات عن الكورس، ومش فاهم الموقف."
-     },
-     {
-      "who": "Sara",
-      "en": "I have a piece of information for you: the project is in a pair, and every detail is on this paper.",
-      "ar": "عندي معلومة ليك: المشروع في جوز، وكل تفصيلة على الورقة دي."
-     },
-     {
-      "who": "Omar",
-      "en": "A pair? Then every member needs a partner, and that is a fact.",
-      "ar": "جوز؟ يبقى كل عضو محتاج شريك، ودي حقيقة."
-     },
-     {
-      "who": "Sara",
-      "en": "What is the difference between this course and the other one?",
-      "ar": "الفرق إيه بين الكورس ده والتاني؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The difference is in the style of the writing, and that is my point.",
-      "ar": "الفرق في أسلوب الكتابة، ودي وجهة نظري."
-     },
-     {
-      "who": "Sara",
-      "en": "What part of the project is difficult?",
-      "ar": "أنهي جزء في المشروع صعب؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The last part is difficult, and this thing is a problem for me.",
-      "ar": "الجزء الأخير صعب، والحاجة دي مشكلة ليا."
-     },
-     {
-      "who": "Sara",
-      "en": "The world is big and life is short. Do you have another idea?",
-      "ar": "العالم كبير والحياة قصيرة. عندك فكرة تانية؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, this event is a small thing in my life, so we start today.",
-      "ar": "أيوه، الحدث ده حاجة صغيرة في حياتي، فيلا نبدأ النهاردة."
-     }
-    ]
-   },
-   {
     "title": "بعد المحاضرة",
     "lines": [
      {
@@ -4216,7 +2473,8 @@
       "en": "Fine. I'll bring my notes.",
       "ar": "تمام. هجيب ملاحظاتي."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "مذاكرة مع صاحب",
@@ -4266,7 +2524,8 @@
       "en": "Good. Let's start now.",
       "ar": "تمام. يلا نبدأ دلوقتي."
      }
-    ]
+    ],
+    "level": "A1"
    }
   ],
   "openers": [
@@ -4341,402 +2600,203 @@
   ]
  },
  {
+  "id": "tech",
+  "titleAr": "التكنولوجيا",
+  "titleEn": "Technology",
+  "icon": "bolt",
+  "level": "A1-A2",
+  "conversations": [
+   {
+    "title": "مشكلة في اللابتوب",
+    "lines": [
+     {
+      "who": "Omar",
+      "en": "My laptop is very slow today.",
+      "ar": "اللابتوب عندي بطيء جدًا النهارده."
+     },
+     {
+      "who": "Assistant",
+      "en": "When did you buy it?",
+      "ar": "اشتريته إمتى؟"
+     },
+     {
+      "who": "Omar",
+      "en": "Two years ago.",
+      "ar": "من سنتين."
+     },
+     {
+      "who": "Assistant",
+      "en": "Do you have many programs on it?",
+      "ar": "عليه برامج كتير؟"
+     },
+     {
+      "who": "Omar",
+      "en": "Yes, a lot.",
+      "ar": "أيوه، كتير."
+     },
+     {
+      "who": "Assistant",
+      "en": "I can clean it for you.",
+      "ar": "أقدر أنضفهولك."
+     },
+     {
+      "who": "Omar",
+      "en": "Will I lose my files?",
+      "ar": "هخسر ملفاتي؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "No, I'll save them first.",
+      "ar": "لا، هعمل نسخة منهم الأول."
+     },
+     {
+      "who": "Omar",
+      "en": "Good. How long will it take?",
+      "ar": "تمام. هياخد وقت قد إيه؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "About one hour.",
+      "ar": "حوالي ساعة."
+     }
+    ],
+    "level": "A1"
+   },
+   {
+    "title": "الإنترنت في البيت",
+    "lines": [
+     {
+      "who": "Nour",
+      "en": "The internet is not working at home.",
+      "ar": "النت مش شغال في البيت."
+     },
+     {
+      "who": "Assistant",
+      "en": "Did you restart the router?",
+      "ar": "عملتي إعادة تشغيل للراوتر؟"
+     },
+     {
+      "who": "Nour",
+      "en": "Yes, I did. But it's still off.",
+      "ar": "أيوه عملت. بس لسه فاصل."
+     },
+     {
+      "who": "Assistant",
+      "en": "Is the cable connected well?",
+      "ar": "الكابل متوصل كويس؟"
+     },
+     {
+      "who": "Nour",
+      "en": "I think so.",
+      "ar": "أظن أيوه."
+     },
+     {
+      "who": "Assistant",
+      "en": "I'll send a worker to check it.",
+      "ar": "هبعت فني يبص عليه."
+     },
+     {
+      "who": "Nour",
+      "en": "When will he come?",
+      "ar": "هيجي إمتى؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "This afternoon, after two.",
+      "ar": "النهارده بعد الضهر، بعد اتنين."
+     },
+     {
+      "who": "Nour",
+      "en": "OK, I'll be at home.",
+      "ar": "تمام، هكون في البيت."
+     },
+     {
+      "who": "Assistant",
+      "en": "Good. He will call you first.",
+      "ar": "تمام. هيكلمك الأول."
+     }
+    ],
+    "level": "A1"
+   }
+  ],
+  "openers": [
+   {
+    "en": "My phone is not working.",
+    "ar": "تليفوني مش شغال."
+   },
+   {
+    "en": "Can you help me with my laptop?",
+    "ar": "ممكن تساعدني في اللابتوب؟"
+   },
+   {
+    "en": "I forgot my password.",
+    "ar": "نسيت كلمة السر."
+   },
+   {
+    "en": "How do I send a photo?",
+    "ar": "أبعت صورة إزاي؟"
+   },
+   {
+    "en": "The internet is very slow.",
+    "ar": "النت بطيء جدًا."
+   },
+   {
+    "en": "I want to learn a new program.",
+    "ar": "عايز أتعلم برنامج جديد."
+   }
+  ],
+  "questions": [
+   {
+    "qEn": "Do you use a computer every day?",
+    "qAr": "بتستخدم كمبيوتر كل يوم؟",
+    "aEn": "Yes, I use it for work and study.",
+    "aAr": "أيوه، بستخدمه في الشغل والدراسة."
+   },
+   {
+    "qEn": "What do you do on the internet?",
+    "qAr": "بتعمل إيه على النت؟",
+    "aEn": "I watch videos and talk to my friends.",
+    "aAr": "بتفرج على فيديوهات وبكلم صحابي."
+   },
+   {
+    "qEn": "How can I open this file?",
+    "qAr": "أفتح الملف ده إزاي؟",
+    "aEn": "You can open it with this program.",
+    "aAr": "تقدر تفتحه بالبرنامج ده."
+   },
+   {
+    "qEn": "Is your phone new?",
+    "qAr": "تليفونك جديد؟",
+    "aEn": "No, I bought it two years ago.",
+    "aAr": "لا، اشتريته من سنتين."
+   },
+   {
+    "qEn": "Can you send me the photo?",
+    "qAr": "ممكن تبعتلي الصورة؟",
+    "aEn": "Yes, I'll send it now.",
+    "aAr": "أيوه، هبعتها دلوقتي."
+   },
+   {
+    "qEn": "Why is the internet slow?",
+    "qAr": "النت بطيء ليه؟",
+    "aEn": "Maybe many people are using it.",
+    "aAr": "يمكن ناس كتير بتستخدمه."
+   },
+   {
+    "qEn": "Do you like new technology?",
+    "qAr": "بتحب التكنولوجيا الجديدة؟",
+    "aEn": "Yes, but I need time to learn it.",
+    "aAr": "أيوه، بس محتاج وقت أتعلمها."
+   }
+  ]
+ },
+ {
   "id": "family",
   "titleAr": "الأسرة والأصحاب",
   "titleEn": "Family and Friends",
   "icon": "link",
   "level": "A1-A2",
   "conversations": [
-   {
-    "title": "تعريف بالعيلة — صورة",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Who is this man in the photo?",
-      "ar": "مين الراجل ده في الصورة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "He is my father. My family is in this photo.",
-      "ar": "ده أبويا. عيلتي كلها في الصورة دي."
-     },
-     {
-      "who": "Sara",
-      "en": "And the woman next to him?",
-      "ar": "والست اللي جنبه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "She is my mother. I call her mum, and I call him dad.",
-      "ar": "دي أمي. بناديها ماما، وبناديه بابا."
-     },
-     {
-      "who": "Sara",
-      "en": "Is this your brother?",
-      "ar": "ده أخوك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, this is my brother, and this is my sister.",
-      "ar": "أيوه، ده أخويا، ودي أختي."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have children?",
-      "ar": "عندك أطفال؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I have one son and one daughter. The baby is my daughter, and she is a child. I am a happy parent.",
-      "ar": "عندي ابن وبنت. البيبي دي بنتي وهي طفلة، وأنا أب مبسوط."
-     },
-     {
-      "who": "Sara",
-      "en": "Who are the old man and the old woman?",
-      "ar": "مين الراجل الكبير والست الكبيرة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My grandfather and my grandmother. I say grandpa and grandma to them.",
-      "ar": "جدي وجدتي. بناديهم جدي وجدتي."
-     },
-     {
-      "who": "Sara",
-      "en": "Are your parents here? Is your uncle here too?",
-      "ar": "والديك هنا؟ عمك هنا كمان؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My parents are here. My grandparents are in the garden with their grandson and granddaughter, and my uncle is not here.",
-      "ar": "أبوي وأمي هنا. جدي وجدتي في الجنينة مع حفيدهم وحفيدتهم، وعمي مش هنا."
-     }
-    ]
-   },
-   {
-    "title": "كلام عن الأقارب",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Tell me about your aunt.",
-      "ar": "احكيلي عن عمتك."
-     },
-     {
-      "who": "Omar",
-      "en": "My aunt is married, and her husband is a doctor.",
-      "ar": "عمتي متجوزة، وجوزها دكتور."
-     },
-     {
-      "who": "Sara",
-      "en": "Is she your mother's sister?",
-      "ar": "هي أخت أمك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and she is the wife of my uncle. Her son is my cousin.",
-      "ar": "أيوه، وهي مرات عمي. وابنها ابن خالتي."
-     },
-     {
-      "who": "Sara",
-      "en": "Who is the woman at the door?",
-      "ar": "مين الست اللي على الباب؟"
-     },
-     {
-      "who": "Omar",
-      "en": "She is my neighbour, and the man next to her is her husband.",
-      "ar": "دي جارتنا، والراجل اللي جنبها جوزها."
-     },
-     {
-      "who": "Sara",
-      "en": "Are the men and women of your family here? Is your cousin the groom?",
-      "ar": "رجالة عيلتك وستاتها هنا؟ ابن خالتك هو العريس؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, my cousin is the groom, and all the people are here.",
-      "ar": "أيوه، ابن خالتي هو العريس، وكل الناس هنا."
-     },
-     {
-      "who": "Sara",
-      "en": "Is that boy your nephew?",
-      "ar": "الولد ده ابن أخوك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and the girl next to him is my niece. The boy is a teenager, and the girl is a child.",
-      "ar": "أيوه، والبنت اللي جنبه بنت أخويا. الولد مراهق، والبنت طفلة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you like your family?",
-      "ar": "بتحب عيلتك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I love my family. Every person here is kind, and the adults are very good to us.",
-      "ar": "أنا بحب عيلتي. كل شخص هنا طيب، والكبار طيبين معانا أوي."
-     }
-    ]
-   },
-   {
-    "title": "في البيت — صور العيلة",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Who is this man?",
-      "ar": "مين الراجل ده؟"
-     },
-     {
-      "who": "Omar",
-      "en": "He is my father, and she is my mother.",
-      "ar": "هو أبويا، وهي أمي."
-     },
-     {
-      "who": "Sara",
-      "en": "And these children? Are they your brothers?",
-      "ar": "والأطفال دول؟ دول إخواتك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, they are my brothers, and those two girls are my sisters. Their names are Sara and Mona.",
-      "ar": "أيوه، دول إخواتي، والبنتين دول أخواتي. أسماؤهم سارة ومنى."
-     },
-     {
-      "who": "Sara",
-      "en": "What is your name? Where are you from?",
-      "ar": "اسمك إيه؟ إنت منين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I am Omar. We are from Egypt, and this is our house.",
-      "ar": "أنا عمر. إحنا من مصر، وده بيتنا."
-     },
-     {
-      "who": "Sara",
-      "en": "When do you visit them, and which room is your room?",
-      "ar": "بتزورهم إمتى، وأنهي أوضة أوضتك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I visit them on Friday, and my room is next to the kitchen.",
-      "ar": "بزورهم يوم الجمعة، وأوضتي جنب المطبخ."
-     },
-     {
-      "who": "Sara",
-      "en": "How do you know my sister? Do you talk to her every day?",
-      "ar": "تعرف أختي إزاي؟ بتتكلم معاها كل يوم؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I talk to her and to him, and they know me well.",
-      "ar": "أيوه، بتكلم معاها ومعاه، وهما يعرفوني كويس."
-     },
-     {
-      "who": "Sara",
-      "en": "Is that your brother? Why does he work with us?",
-      "ar": "ده أخوك؟ ليه بيشتغل معانا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No, that is his friend. It is his car, and its door is open.",
-      "ar": "لأ، ده صاحبه. دي عربيته، وبابها مفتوح."
-     }
-    ]
-   },
-   {
-    "title": "زيارة الجدة",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Do you get up early? Do you visit your grandmother?",
-      "ar": "بتصحى بدري؟ بتزور جدتك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I get up at six and I visit my grandmother every day.",
-      "ar": "بصحى الساعة ستة وبزور جدتي كل يوم."
-     },
-     {
-      "who": "Sara",
-      "en": "Can you carry this bag for her? Can you pick up the paper?",
-      "ar": "تقدر تشيل الشنطة دي ليها؟ تقدر تشيل الورق من الأرض؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I carry the bag and I fill the glass with water.",
-      "ar": "أيوه، بشيل الشنطة وبملا الكوباية مياه."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you climb the tree in her garden, or do you follow her to the market?",
-      "ar": "بتطلع الشجرة في جنينتها، ولا بتمشي وراها للسوق؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I follow her, and I do not climb the tree. I sit and listen to her.",
-      "ar": "بمشي وراها، ومش بطلع الشجرة. بقعد وأسمعها."
-     },
-     {
-      "who": "Sara",
-      "en": "Does she teach you English? Can you spell your name?",
-      "ar": "هي بتدرسك إنجليزي؟ تقدر تتهجى اسمك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes: O-M-A-R. She teaches me, and I choose a book about a bird. We cut paper, build a small house, and the bird can fly.",
-      "ar": "أيوه: أو-إم-إيه-آر. بتدرسني، وبختار كتاب عن طير. وبنقطع ورق ونبني بيت صغير، والطير يقدر يطير."
-     },
-     {
-      "who": "Sara",
-      "en": "Does the bird fall? Do you laugh at the story?",
-      "ar": "الطير بيقع؟ بتضحك على القصة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The bird falls, but it does not die. I believe the story, and I laugh.",
-      "ar": "الطير بيقع، بس مش بيموت. بصدق القصة، وبضحك."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you hope to visit her again? Do you decide now? Do you join her in the garden?",
-      "ar": "بتأمل تزورها تاني؟ هتقرر دلوقتي؟ بتنضم ليها في الجنينة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I thank her and I return home at six. I want to become a teacher like her.",
-      "ar": "أيوه، بشكرها وبرجع البيت الساعة ستة. عايز أبقى مدرس زيها."
-     }
-    ]
-   },
-   {
-    "title": "وصف البيت",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Where is your house?",
-      "ar": "بيتك فين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My flat is in a big house, and this is my home.",
-      "ar": "شقتي في بيت كبير، وده بيتي."
-     },
-     {
-      "who": "Sara",
-      "en": "Is your bedroom upstairs? Is there a balcony?",
-      "ar": "أوضة نومك فوق؟ فيه بلكونة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, the bedroom is upstairs, and the balcony is next to it. The kitchen is downstairs.",
-      "ar": "أيوه، أوضة النوم فوق، والبلكونة جنبها. والمطبخ تحت."
-     },
-     {
-      "who": "Sara",
-      "en": "What is in the living room? Is there a garden?",
-      "ar": "إيه في أوضة القعدة؟ فيه جنينة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "A sofa, a table, a chair and a clock on the wall. The garden is outside the door.",
-      "ar": "كنبة وطاولة وكرسي وساعة على الحيطة. والجنينة بره الباب."
-     },
-     {
-      "who": "Sara",
-      "en": "And the dining room? Is there a desk in the room?",
-      "ar": "وأوضة السفرة؟ فيه مكتب في الأوضة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The dining room has a table and a picture. The desk is in my room, next to the window.",
-      "ar": "أوضة السفرة فيها طاولة وصورة. والمكتب في أوضتي، جنب الشباك."
-     },
-     {
-      "who": "Sara",
-      "en": "Where is the bathroom? Is the bed in the bedroom?",
-      "ar": "الحمام فين؟ السرير في أوضة النوم؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The bathroom is next to the bedroom and it has a shower. The bed is there, and the wardrobe and the drawer are next to it.",
-      "ar": "الحمام جنب أوضة النوم وفيه دش. والسرير هناك، والدوالب والدرج جنبه."
-     },
-     {
-      "who": "Sara",
-      "en": "Is this your apartment? Where is the key?",
-      "ar": "دي شقتك؟ المفتاح فين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "This is my apartment, and the key is on the table. The kitchen has a light, a microwave and a washing machine, and the floor is clean.",
-      "ar": "دي شقتي، والمفتاح على الطاولة. المطبخ فيه نور وميكروويف وغسالة، والأرضية نضيفة."
-     }
-    ]
-   },
-   {
-    "title": "تنظيف وترتيب البيت",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Where do you live? Do you own your flat?",
-      "ar": "بتسكن فين؟ الشقة ملكك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I do not own it. I rent a flat with a flatmate, and I am at home in it.",
-      "ar": "مش ملكي. بآجر شقة مع شريك، وأنا في بيتي فيها."
-     },
-     {
-      "who": "Sara",
-      "en": "Is your room clean or dirty? Do you open the window?",
-      "ar": "أوضتك نضيفة ولا وسخة؟ بتفتح الشباك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is clean, and I do the housework. I open the window and close the door.",
-      "ar": "نضيفة، وبعمل شغل البيت. بفتح الشباك وبقفل الباب."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you wash your clothes in the machine? Is the television on?",
-      "ar": "بتغسل هدومك في الغسالة؟ التليفزيون شغال؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I wash them in the machine and I put them in the basket. The television and the radio are off.",
-      "ar": "أيوه، بغسلهم في الغسالة وبحطهم في السلة. والتليفزيون والراديو مقفولين."
-     },
-     {
-      "who": "Sara",
-      "en": "Turn on the light, please. Is the video on?",
-      "ar": "شغل النور لو سمحت. الفيديو شغال؟"
-     },
-     {
-      "who": "Omar",
-      "en": "OK, I turn on the light and turn off the air conditioner. The video is off.",
-      "ar": "تمام، بشغل النور وبطفي التكييف. والفيديو مقفول."
-     },
-     {
-      "who": "Sara",
-      "en": "Where is the plug? Is the telephone here? Do you have a box?",
-      "ar": "الفيشة فين؟ التليفون هنا؟ عندك صندوق؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The plug is near the door, the telephone is on the table, and the box has my toothbrush and toothpaste. My bag is next to the box.",
-      "ar": "الفيشة جنب الباب، والتليفون على الطاولة، والصندوق فيه فرشاة سناني والمعجون. وشنطتي جنب الصندوق."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a bath or a toilet in the bathroom? Is the tap open? Do you have a pillow and a blanket?",
-      "ar": "فيه بانيو ولا تواليت في الحمام؟ الحنفية مفتوحة؟ عندك مخدة وبطانية؟"
-     },
-     {
-      "who": "Omar",
-      "en": "There is a bath and a toilet, and the tap is closed. My pillow and blanket are on the bed, and I move them in the morning.",
-      "ar": "فيه بانيو وتواليت، والحنفية مقفولة. مخدتي وبطانيتي على السرير، وبحركهم الصبح."
-     }
-    ]
-   },
    {
     "title": "عزومة العيلة",
     "lines": [
@@ -4790,7 +2850,8 @@
       "en": "Don't worry. I'll be there at two.",
       "ar": "متقلقيش. هكون هناك الساعة اتنين."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "كلام مع صاحب قديم",
@@ -4845,7 +2906,8 @@
       "en": "Sure. Let's have tea together next week.",
       "ar": "أكيد. ناخد شاي مع بعض الأسبوع الجاي."
      }
-    ]
+    ],
+    "level": "A1"
    }
   ],
   "openers": [
@@ -4927,331 +2989,6 @@
   "level": "A1-A2",
   "conversations": [
    {
-    "title": "وقت الفراغ",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What is your hobby in your free time?",
-      "ar": "هوايتك إيه في وقت فراغك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "My hobby is football, and I play every day. I enjoy it.",
-      "ar": "هوايتي الكورة، وبلعب كل يوم. وبستمتع بيها."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you play tennis or volleyball?",
-      "ar": "بتلعب تنس ولا كرة طايرة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I play tennis, but I hate volleyball. I prefer football.",
-      "ar": "بلعب تنس، بس بكره الكرة الطايرة. وفضّل الكورة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you swim or run?",
-      "ar": "بتعوم ولا بتجري؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I swim and I run in the morning.",
-      "ar": "بعوم وبجري الصبح."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you sing or dance?",
-      "ar": "بتغني ولا بترقص؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I do not sing, but I dance with my friends. I draw and paint too.",
-      "ar": "مش بغني، بس برقص مع أصحابي. وبرسم وألون كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you watch the match? Does your player win?",
-      "ar": "بتتفرج على الماتش؟ لاعبك بيكسب؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I watch the game, and my player wins. My team can lose sometimes.",
-      "ar": "بتفرج على اللعبة، ولاعبي بيكسب. وفريقي ممكن يخسر ساعات."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you like films and songs?",
-      "ar": "بتحب الأفلام والأغاني؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I like every film and every movie. I listen to a song, and I read a magazine, a newspaper and a programme about the video game. My camera and my photo are here.",
-      "ar": "بحب كل فيلم وكل موفي. وبسمع أغنية، وبقرأ مجلة وجريدة وبرنامج عن لعبة الفيديو. وكاميرتي وصورتي هنا."
-     }
-    ]
-   },
-   {
-    "title": "خطة نهاية الأسبوع",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What do you do in your free time?",
-      "ar": "بتعمل إيه في وقت فراغك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I like playing football, and my favourite sport is swimming. I have a new ball.",
-      "ar": "بحب ألعب كورة، ورياضتي المفضلة العوم. وعندي كورة جديدة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you take a photo with your camera?",
-      "ar": "بتصور بكاميرتك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I take a photo, and I have a photograph of my favourite player. He is a star.",
-      "ar": "بصور، وعندي صورة فوتوغرافية للاعيبي المفضل. هو نجم."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you play the guitar?",
-      "ar": "بتعزف جيتار؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I play the guitar, and my sister plays the piano and the violin.",
-      "ar": "بعزف جيتار، وأختي بتعزف بيانو وكمان."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a concert on Friday?",
-      "ar": "فيه حفلة موسيقية يوم الجمعة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and the band is good. There is a party after the concert.",
-      "ar": "أيوه، والفرقة كويسة. وفيه حفلة بعد الحفلة الموسيقية."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you play cards? Are you bored?",
-      "ar": "بتلعب كوتشينة؟ إنت زهقان؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I play cards with my friends, and I am not bored. The painting is beautiful.",
-      "ar": "بلعب كوتشينة مع أصحابي، ومش زهقان. واللوحة جميلة."
-     },
-     {
-      "who": "Sara",
-      "en": "Let's go out. Are you excited?",
-      "ar": "يلا نخرج. إنت متحمس؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I do not like watching TV, but I like this film. It is fun and funny, and I am happy. The dancing and the dancer are exciting, and I relax with my friends.",
-      "ar": "مش بحب أتفرج على التليفزيون، بس بحب الفيلم ده. هو متعة ومضحك، وأنا مبسوط. والرقص والراقص مثيرين، وبسترخي مع أصحابي."
-     }
-    ]
-   },
-   {
-    "title": "كلام عن الجو",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What's the weather like today?",
-      "ar": "الجو عامل إيه النهاردة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The weather is nice today. It is sunny and warm.",
-      "ar": "الجو حلو النهاردة. الشمس طالعة ودافي."
-     },
-     {
-      "who": "Sara",
-      "en": "Is it raining?",
-      "ar": "بتشتي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "No. It's raining in the north, but here there is sunshine and a little wind.",
-      "ar": "لأ. بتشتي في الشمال، بس هنا فيه شمس وريح خفيفة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is it cold in the morning? Is it a hot day?",
-      "ar": "الجو برد الصبح؟ يوم حر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It's cold in the winter, but it is cool in the morning and it's hot in the afternoon.",
-      "ar": "الجو برد في الشتا، بس بارد شوية الصبح وحر بعد الضهر."
-     },
-     {
-      "who": "Sara",
-      "en": "Is it windy and cloudy?",
-      "ar": "فيه ريح وغايم؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, it is windy and cloudy today.",
-      "ar": "أيوه، فيه ريح وغايم النهاردة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there snow in the winter? Is there ice?",
-      "ar": "فيه تلج في الشتا؟ فيه تلج متجمد؟"
-     },
-     {
-      "who": "Omar",
-      "en": "There is snow and rain in the winter, and it is a snowy, rainy day. The ice is on the road.",
-      "ar": "فيه تلج ومطر في الشتا، واليوم مثلج وممطر. والتلج المتجمد على الطريق."
-     },
-     {
-      "who": "Sara",
-      "en": "Is it foggy? Is there fog?",
-      "ar": "فيه شبورة؟ فيه شبورة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "There is fog in the morning, and it is a cold day. The sun is not here.",
-      "ar": "فيه شبورة الصبح، واليوم برد. والشمس مش موجودة."
-     }
-    ]
-   },
-   {
-    "title": "وصف لاعب مشهور",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Is this the famous player? Is he kind and friendly?",
-      "ar": "ده اللاعب المشهور؟ هو طيب وودود؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, he is famous, kind and friendly, and he is the best player in the country.",
-      "ar": "أيوه، مشهور وطيب وودود، وأحسن لاعب في البلد."
-     },
-     {
-      "who": "Sara",
-      "en": "Is he young or old? Is he fast?",
-      "ar": "هو صغير ولا كبير؟ هو سريع؟"
-     },
-     {
-      "who": "Omar",
-      "en": "He is young and very fast. His hair is short, and his brother is old and slow.",
-      "ar": "هو صغير وسريع أوي. شعره قصير، وأخوه كبير وبطيء."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the match long? Are all the chairs full?",
-      "ar": "الماتش طويل؟ كل الكراسي مليانة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The match is long, and all the chairs are full. Many people are here.",
-      "ar": "الماتش طويل، وكل الكراسي مليانة. ناس كتير هنا."
-     },
-     {
-      "who": "Sara",
-      "en": "Are some of them sad and angry? Why?",
-      "ar": "فيه منهم زعلانين وغضبانين؟ ليه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, some people are sad and angry because the match is bad, and they do not have much money.",
-      "ar": "أيوه، ناس زعلانة وغضبانة علشان الماتش وحش، ومعاهمش فلوس كتير."
-     },
-     {
-      "who": "Sara",
-      "en": "Is his brother a good player too? Is he better than the other players?",
-      "ar": "أخوه لاعب كويس كمان؟ أحسن من اللاعبين التانيين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "He is good, but not better than his brother. Only a few people know him, and he has little time.",
-      "ar": "هو كويس، بس مش أحسن من أخوه. ناس قليلة تعرفه، ووقته قليل."
-     },
-     {
-      "who": "Sara",
-      "en": "Is this story true or false? Do you have any water?",
-      "ar": "القصة دي صح ولا غلط؟ معاك مياه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is true, every word, and I have a little water for you. I also have another photo of the same player, but it is different.",
-      "ar": "صح، كل كلمة، ومعايا شوية مياه ليك. وعندي كمان صورة تانية لنفس اللاعب، بس مختلفة."
-     }
-    ]
-   },
-   {
-    "title": "في السينما — رأي في فيلم",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What do you think of this film?",
-      "ar": "رأيك إيه في الفيلم ده؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is great. The story is wonderful, the main actor is amazing and the film is fantastic.",
-      "ar": "ده عظيم. القصة رائعة، والممثل الأساسي مذهل، والفيلم جامد."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the story real? Is it a common story?",
-      "ar": "القصة حقيقية؟ قصة شائعة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is not real, but it is possible. It is a common story, and it is only a film.",
-      "ar": "مش حقيقية، بس ممكنة. قصة شائعة، وهو فيلم بس."
-     },
-     {
-      "who": "Sara",
-      "en": "Is it similar to the other film? Is it special?",
-      "ar": "شبه الفيلم التاني؟ مميز؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, it is similar, but this film is perfect and the other one is terrible.",
-      "ar": "أيوه شبهه، بس الفيلم ده مثالي والتاني فظيع."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the end positive or negative?",
-      "ar": "النهاية إيجابية ولا سلبية؟"
-     },
-     {
-      "who": "Omar",
-      "en": "It is positive, and it is natural for the people in the story. It is useful for my English too.",
-      "ar": "إيجابية، وطبيعية للناس في القصة. ومفيد لإنجليزيتي كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the cinema large? Are there enough chairs? Is the price high?",
-      "ar": "السينما كبيرة؟ فيه كراسي كفاية؟ السعر عالي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The cinema is large and pretty, we have enough chairs and two extra tickets, and the price is fine, not high.",
-      "ar": "السينما كبيرة وجميلة، عندنا كراسي كفاية وتذكرتين زيادة، والسعر كويس مش عالي."
-     },
-     {
-      "who": "Sara",
-      "en": "Are you interested in the story? Is it your personal story?",
-      "ar": "إنت مهتم بالقصة؟ دي قصتك الشخصية؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I am interested, but it is not my personal story. I have a quick question: is that fat cat in front of the door yours?",
-      "ar": "أنا مهتم، بس مش قصتي الشخصية. عندي سؤال سريع: القطة التخينة اللي قدام الباب دي بتاعتك؟"
-     }
-    ]
-   },
-   {
     "title": "الكورة يوم الجمعة",
     "lines": [
      {
@@ -5299,7 +3036,8 @@
       "en": "I'll be there. I love football.",
       "ar": "هكون هناك. أنا بحب الكورة."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "وقت الفراغ",
@@ -5349,7 +3087,8 @@
       "en": "Yes, I'd like that.",
       "ar": "أيوه، يعجبني كده."
      }
-    ]
+    ],
+    "level": "A1"
    }
   ],
   "openers": [
@@ -5431,71 +3170,6 @@
   "level": "A1-A2",
   "conversations": [
    {
-    "title": "الكمية والعدد",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "How many brothers do you have? How old are they?",
-      "ar": "عندك كام أخ؟ عندهم كام سنة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Two brothers. Each one is older than me, and the older one is thirty.",
-      "ar": "اتنين. كل واحد أكبر مني، والكبير عنده تلاتين."
-     },
-     {
-      "who": "Sara",
-      "en": "How much is this book? How long is your class?",
-      "ar": "الكتاب ده بكام؟ الحصة قد إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The book is ten pounds, and the class is two hours. Both are good.",
-      "ar": "الكتاب بعشرة جنيه، والحصة ساعتين. الاتنين كويسين."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a park near here? Are there any shops?",
-      "ar": "فيه جنينة قريبة من هنا؟ فيه محلات؟"
-     },
-     {
-      "who": "Omar",
-      "en": "There is a park, and there are two shops. Somebody says an old woman lives near the park.",
-      "ar": "فيه جنينة، وفيه محلين. وحد بيقول إن ست كبيرة ساكنة قريب من الجنينة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is anyone at home? Is everybody there?",
-      "ar": "فيه حد في البيت؟ كل الناس هناك؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Nobody is at home. No one is there, and everyone is out.",
-      "ar": "محدش في البيت. ولا حد هناك، وكل الناس بره."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have something for me? Does someone know anything about the test?",
-      "ar": "عندك حاجة ليا؟ فيه حد يعرف أي حاجة عن الاختبار؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I have nothing for you, and I know nothing about it.",
-      "ar": "معايا ولا حاجة ليك، ومعرفش عنه ولا حاجة."
-     },
-     {
-      "who": "Sara",
-      "en": "How often do you study? Do you know everything?",
-      "ar": "بتذاكر كل قد إيه؟ تعرف كل حاجة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Every day. I know most of the book, and I want more. Do it yourself, as I do!",
-      "ar": "كل يوم. عارف معظم الكتاب، وعايز أكتر. اعملها بنفسك زي ما بعمل!"
-     }
-    ]
-   },
-   {
     "title": "في البنك",
     "lines": [
      {
@@ -5548,7 +3222,8 @@
       "en": "You're welcome. Have a good day.",
       "ar": "العفو. يوم سعيد."
      }
-    ]
+    ],
+    "level": "A1"
    },
    {
     "title": "بنقسم الحساب",
@@ -5598,7 +3273,8 @@
       "en": "OK. See you soon.",
       "ar": "تمام. أشوفك قريب."
      }
-    ]
+    ],
+    "level": "A1"
    }
   ],
   "openers": [
@@ -5669,596 +3345,6 @@
     "qAr": "بتستلف فلوس من صحابك؟",
     "aEn": "No, I don't like to borrow.",
     "aAr": "لا، مش بحب أستلف."
-   }
-  ]
- },
- {
-  "id": "daily",
-  "titleAr": "مواقف يومية",
-  "titleEn": "Everyday Situations",
-  "icon": "chat",
-  "level": "A1",
-  "conversations": [
-   {
-    "title": "الروتين اليومي",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "What is your routine every day?",
-      "ar": "روتينك كل يوم إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I get up at six o'clock, and at night I sleep early.",
-      "ar": "بصحى الساعة ستة، وبالليل بنام بدري."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you work on Monday, and when do you eat?",
-      "ar": "بتشتغل يوم الاتنين، وبتاكل إمتى؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I work on Monday, and I eat three times a day: in the morning, at noon and at night.",
-      "ar": "أيوه، بشتغل الاتنين، وباكل تلات مرات في اليوم: الصبح، والضهر، وبالليل."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you ever study English? Once a week?",
-      "ar": "بتذاكر إنجليزي أبداً؟ مرة في الأسبوع؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, once a week with my friend, and twice a week alone.",
-      "ar": "أيوه، مرة في الأسبوع مع صاحبي، ومرتين في الأسبوع لوحدي."
-     },
-     {
-      "who": "Sara",
-      "en": "How long do you study? For two hours?",
-      "ar": "بتذاكر قد إيه؟ لمدة ساعتين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "For two hours, from eight o'clock until midnight sometimes.",
-      "ar": "لمدة ساعتين، من تمانية لحد نص الليل ساعات."
-     },
-     {
-      "who": "Sara",
-      "en": "These days you work quickly. Are you busy at the moment?",
-      "ar": "الأيام دي بتشتغل بسرعة. مشغول في الوقت الحالي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, at the moment I have a final test in December, so I probably study more.",
-      "ar": "أيوه، في الوقت الحالي عندي امتحان أخير في ديسمبر، فغالباً بذاكر أكتر."
-     },
-     {
-      "who": "Sara",
-      "en": "Last week you were on vacation, and next week is the beginning of December.",
-      "ar": "الأسبوع اللي فات كنت في أجازة، والأسبوع الجاي بداية ديسمبر."
-     },
-     {
-      "who": "Omar",
-      "en": "Yes. This morning I went to the doctor, and later I even worked for a short period.",
-      "ar": "أيوه. الصبح النهاردة رحت للدكتور، وبعدين حتى اشتغلت فترة قصيرة."
-     }
-    ]
-   },
-   {
-    "title": "استئذان والتزام",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Can you help me with the table?",
-      "ar": "تقدر تساعدني في الطاولة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I could help you, but I cannot stay long.",
-      "ar": "كنت أقدر أساعدك، بس مش أقدر أقعد كتير."
-     },
-     {
-      "who": "Sara",
-      "en": "Will you come at six? Please listen carefully.",
-      "ar": "هتيجي الساعة ستة؟ اسمع بتركيز لو سمحت."
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I will come, and I will wait for you.",
-      "ar": "أيوه، هاجي، وهستناك."
-     },
-     {
-      "who": "Sara",
-      "en": "Must I wake up early and prepare the food?",
-      "ar": "لازم أصحى بدري وأجهز الأكل؟"
-     },
-     {
-      "who": "Omar",
-      "en": "You must wake up at six, and you should prepare the food and add salt.",
-      "ar": "لازم تصحى الساعة ستة، ويفضل تجهز الأكل وتضيف ملح."
-     },
-     {
-      "who": "Sara",
-      "en": "Would you let me use your car? I have to ask for it.",
-      "ar": "تسمحلي أستخدم عربيتك؟ لازم أطلبها."
-     },
-     {
-      "who": "Omar",
-      "en": "I would, but you have to ask my father first.",
-      "ar": "كنت هسمح، بس لازم تسأل أبويا الأول."
-     },
-     {
-      "who": "Sara",
-      "en": "Where were you born? Can you create a new plan?",
-      "ar": "اتولدت فين؟ تقدر تعمل خطة جديدة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I was born in Cairo, and I can create a new plan. The city grows fast.",
-      "ar": "اتولدت في القاهرة، وأقدر أعمل خطة جديدة. المدينة بتكبر بسرعة."
-     },
-     {
-      "who": "Sara",
-      "en": "What will happen? Do not lie to me. Do you include the chairs?",
-      "ar": "هيحصل إيه؟ متكذبش عليا. هتشمل الكراسي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I imagine it, I include the chairs, and I agree with you. We share the work.",
-      "ar": "أنا متخيلها، وهشمل الكراسي، وأوافقك. وهنقسم الشغل."
-     }
-    ]
-   },
-   {
-    "title": "مناقشة موضوع",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Do you take notes in the class?",
-      "ar": "بتاخد ملاحظات في الحصة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I take notes, and my notes are in a list.",
-      "ar": "أيوه، باخد ملاحظات، وملاحظاتي في قائمة."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you read an article every day?",
-      "ar": "بتقرأ مقال كل يوم؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I read the article, the paragraph and the text, and the title is on the first line.",
-      "ar": "بقرأ المقال والفقرة والنص، والعنوان في أول سطر."
-     },
-     {
-      "who": "Sara",
-      "en": "What is the topic of the article?",
-      "ar": "موضوع المقال إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The topic is the culture of the festival in the last century, and the story of the scientist is in this section.",
-      "ar": "الموضوع هو ثقافة المهرجان في القرن اللي فات، وقصة العلام في القسم ده."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you discuss the text? Do you describe the picture?",
-      "ar": "بتناقش النص؟ بتوصف الصورة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "We discuss it, and I write a description of the picture. Then we compare the two texts.",
-      "ar": "بنناقشه، وبكتب وصف للصورة. وبعدين بنقارن النصين."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the spelling of this phrase correct? Does it mean a rule?",
-      "ar": "تهجئة العبارة دي صح؟ معناها قاعدة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The spelling is correct, and it means a rule. Do you guess the answer?",
-      "ar": "التهجئة صح، ومعناها قاعدة. بتخمن الإجابة؟"
-     },
-     {
-      "who": "Sara",
-      "en": "Is the timetable complete? Where is the result?",
-      "ar": "الجدول كامل؟ النتيجة فين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The timetable is complete, and the result is in the chart. I want to improve my writing and my reading, and the practice and the dialogue help me. The design of the book is nice too.",
-      "ar": "الجدول كامل، والنتيجة في الرسم البياني. عايز أحسن كتابتي وقراءتي، والتمرين والحوار بيساعدوني. وتصميم الكتاب حلو كمان."
-     }
-    ]
-   },
-   {
-    "title": "في جنينة الحيوان",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Do you like animals?",
-      "ar": "بتحب الحيوانات؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I have a cat, a dog and a bird at home.",
-      "ar": "أيوه، عندي قطة وكلب وطير في البيت."
-     },
-     {
-      "who": "Sara",
-      "en": "What sound does the bird make?",
-      "ar": "الطير بيعمل صوت إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "A small, nice sound every morning.",
-      "ar": "صوت صغير ولطيف كل صباح."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a farm near the river?",
-      "ar": "فيه مزرعة قريب من النهر؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, with a cow, a horse, a sheep and a duck.",
-      "ar": "أيوه، فيها بقرة وحصان وخروف وبطة."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the elephant in the zoo?",
-      "ar": "الفيل في حديقة الحيوان؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and the lion is a dangerous animal there.",
-      "ar": "أيوه، والسبع حيوان خطر هناك."
-     },
-     {
-      "who": "Sara",
-      "en": "Is there a snake under the tree? Do not make a fire here.",
-      "ar": "فيه تعبان تحت الشجرة؟ متولعش نار هنا."
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, there is. Keep the fire away from the flower and the plant.",
-      "ar": "أيوه، فيه. خلي النار بعيدة عن الزهرة والنبات."
-     },
-     {
-      "who": "Sara",
-      "en": "Is the air clean here, and do you read about space?",
-      "ar": "الهوا نضيف هنا، وبتقرأ عن الفضاء؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The air is clean, and I read about space every day.",
-      "ar": "الهوا نضيف، وبقرأ عن الفضاء كل يوم."
-     }
-    ]
-   },
-   {
-    "title": "أسباب واختيارات",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Why are you tired?",
-      "ar": "إنت تعبان ليه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Because I walked across the city and through the market.",
-      "ar": "علشان مشيت عبر المدينة ومن خلال السوق."
-     },
-     {
-      "who": "Sara",
-      "en": "Did you go around the old mosque too?",
-      "ar": "لفيت حوالين الجامع القديم كمان؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and into the garden, out of the back door, and away from the cars.",
-      "ar": "أيوه، ودخلت الجنينة، وخرجت من الباب اللي ورا، وبعدت عن العربيات."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you want tea or coffee?",
-      "ar": "عايز شاي ولا قهوة؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Just tea, please, and a little sugar too.",
-      "ar": "شاي بس لو سمحت، وشوية سكر كمان."
-     },
-     {
-      "who": "Sara",
-      "en": "I am quite hungry also. Are you still tired?",
-      "ar": "أنا جعان شوية كمان. إنت لسه تعبان؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, but I really like this cafe, so let's eat together.",
-      "ar": "أيوه، بس أنا بحب الكافيه ده بجد، فيلا ناكل مع بعض."
-     },
-     {
-      "who": "Sara",
-      "en": "If you want, we go out of the house and sit outside.",
-      "ar": "لو عايز، نخرج من البيت ونقعد بره."
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, and take your jacket off. It is very hot.",
-      "ar": "أيوه، واقلع الجاكيت. الجو حر أوي."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you go out every day? Is the market busy because of the people?",
-      "ar": "بتخرج كل يوم؟ السوق زحمة بسبب الناس؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, because of the people and the cars. I stay out of the market, and I go home.",
-      "ar": "أيوه، بسبب الناس والعربيات. بفضل بعيد عن السوق، وبروح البيت."
-     }
-    ]
-   },
-   {
-    "title": "رأي ونصيحة",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "You look happy. What is the news?",
-      "ar": "شكلك مبسوط. الأخبار إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "The news is good: I read a blog about online shopping.",
-      "ar": "الخبر حلو: قرأت بلوج عن التسوق الأونلاين."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you buy things online?",
-      "ar": "بتشتري حاجات أونلاين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I watch TV, read a blog and do online shopping. It is my interest.",
-      "ar": "بتفرج على التليفزيون، وبقرأ بلوج، وبتسوق أونلاين. ده اهتمامي."
-     },
-     {
-      "who": "Sara",
-      "en": "What is your opinion?",
-      "ar": "رأيك إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "In my opinion, this is a new way, however the price is not good.",
-      "ar": "في رأيي، دي طريقة جديدة، لكن السعر مش كويس."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have any advice for me?",
-      "ar": "عندك نصيحة ليا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I have a lot of advice: read the statement before you buy, and look at the type of the object.",
-      "ar": "أيوه، عندي نصايح كتير: اقرأ الإفادة قبل ما تشتري، وبص على نوع الشيء."
-     },
-     {
-      "who": "Sara",
-      "en": "Is this activity good? Is it your main interest?",
-      "ar": "النشاط ده كويس؟ ده اهتمامك الأساسي؟"
-     },
-     {
-      "who": "Omar",
-      "en": "This activity is good, and the reader can learn well. My interest is new.",
-      "ar": "النشاط ده كويس، والقارئ يقدر يتعلم كويس. واهتمامي جديد."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have a model of this? What is your next action?",
-      "ar": "عندك موديل منه؟ تصرفك الجاي إيه؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I have a model, and the visitor has a lot of questions. My next action is simple.",
-      "ar": "عندي موديل، والزائر عنده أسئلة كتير. وتصرفي الجاي بسيط."
-     }
-    ]
-   }
-  ],
-  "openers": [],
-  "questions": []
- },
- {
-  "id": "tech",
-  "titleAr": "التكنولوجيا",
-  "titleEn": "Technology",
-  "icon": "bolt",
-  "level": "A1-A2",
-  "conversations": [
-   {
-    "title": "مشكلة في اللابتوب",
-    "lines": [
-     {
-      "who": "Omar",
-      "en": "My laptop is very slow today.",
-      "ar": "اللابتوب عندي بطيء جدًا النهارده."
-     },
-     {
-      "who": "Assistant",
-      "en": "When did you buy it?",
-      "ar": "اشتريته إمتى؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Two years ago.",
-      "ar": "من سنتين."
-     },
-     {
-      "who": "Assistant",
-      "en": "Do you have many programs on it?",
-      "ar": "عليه برامج كتير؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, a lot.",
-      "ar": "أيوه، كتير."
-     },
-     {
-      "who": "Assistant",
-      "en": "I can clean it for you.",
-      "ar": "أقدر أنضفهولك."
-     },
-     {
-      "who": "Omar",
-      "en": "Will I lose my files?",
-      "ar": "هخسر ملفاتي؟"
-     },
-     {
-      "who": "Assistant",
-      "en": "No, I'll save them first.",
-      "ar": "لا، هعمل نسخة منهم الأول."
-     },
-     {
-      "who": "Omar",
-      "en": "Good. How long will it take?",
-      "ar": "تمام. هياخد وقت قد إيه؟"
-     },
-     {
-      "who": "Assistant",
-      "en": "About one hour.",
-      "ar": "حوالي ساعة."
-     }
-    ]
-   },
-   {
-    "title": "الإنترنت في البيت",
-    "lines": [
-     {
-      "who": "Nour",
-      "en": "The internet is not working at home.",
-      "ar": "النت مش شغال في البيت."
-     },
-     {
-      "who": "Assistant",
-      "en": "Did you restart the router?",
-      "ar": "عملتي إعادة تشغيل للراوتر؟"
-     },
-     {
-      "who": "Nour",
-      "en": "Yes, I did. But it's still off.",
-      "ar": "أيوه عملت. بس لسه فاصل."
-     },
-     {
-      "who": "Assistant",
-      "en": "Is the cable connected well?",
-      "ar": "الكابل متوصل كويس؟"
-     },
-     {
-      "who": "Nour",
-      "en": "I think so.",
-      "ar": "أظن أيوه."
-     },
-     {
-      "who": "Assistant",
-      "en": "I'll send a worker to check it.",
-      "ar": "هبعت فني يبص عليه."
-     },
-     {
-      "who": "Nour",
-      "en": "When will he come?",
-      "ar": "هيجي إمتى؟"
-     },
-     {
-      "who": "Assistant",
-      "en": "This afternoon, after two.",
-      "ar": "النهارده بعد الضهر، بعد اتنين."
-     },
-     {
-      "who": "Nour",
-      "en": "OK, I'll be at home.",
-      "ar": "تمام، هكون في البيت."
-     },
-     {
-      "who": "Assistant",
-      "en": "Good. He will call you first.",
-      "ar": "تمام. هيكلمك الأول."
-     }
-    ]
-   }
-  ],
-  "openers": [
-   {
-    "en": "My phone is not working.",
-    "ar": "تليفوني مش شغال."
-   },
-   {
-    "en": "Can you help me with my laptop?",
-    "ar": "ممكن تساعدني في اللابتوب؟"
-   },
-   {
-    "en": "I forgot my password.",
-    "ar": "نسيت كلمة السر."
-   },
-   {
-    "en": "How do I send a photo?",
-    "ar": "أبعت صورة إزاي؟"
-   },
-   {
-    "en": "The internet is very slow.",
-    "ar": "النت بطيء جدًا."
-   },
-   {
-    "en": "I want to learn a new program.",
-    "ar": "عايز أتعلم برنامج جديد."
-   }
-  ],
-  "questions": [
-   {
-    "qEn": "Do you use a computer every day?",
-    "qAr": "بتستخدم كمبيوتر كل يوم؟",
-    "aEn": "Yes, I use it for work and study.",
-    "aAr": "أيوه، بستخدمه في الشغل والدراسة."
-   },
-   {
-    "qEn": "What do you do on the internet?",
-    "qAr": "بتعمل إيه على النت؟",
-    "aEn": "I watch videos and talk to my friends.",
-    "aAr": "بتفرج على فيديوهات وبكلم صحابي."
-   },
-   {
-    "qEn": "How can I open this file?",
-    "qAr": "أفتح الملف ده إزاي؟",
-    "aEn": "You can open it with this program.",
-    "aAr": "تقدر تفتحه بالبرنامج ده."
-   },
-   {
-    "qEn": "Is your phone new?",
-    "qAr": "تليفونك جديد؟",
-    "aEn": "No, I bought it two years ago.",
-    "aAr": "لا، اشتريته من سنتين."
-   },
-   {
-    "qEn": "Can you send me the photo?",
-    "qAr": "ممكن تبعتلي الصورة؟",
-    "aEn": "Yes, I'll send it now.",
-    "aAr": "أيوه، هبعتها دلوقتي."
-   },
-   {
-    "qEn": "Why is the internet slow?",
-    "qAr": "النت بطيء ليه؟",
-    "aEn": "Maybe many people are using it.",
-    "aAr": "يمكن ناس كتير بتستخدمه."
-   },
-   {
-    "qEn": "Do you like new technology?",
-    "qAr": "بتحب التكنولوجيا الجديدة؟",
-    "aEn": "Yes, but I need time to learn it.",
-    "aAr": "أيوه، بس محتاج وقت أتعلمها."
    }
   ]
  }

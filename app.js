@@ -16171,7 +16171,7 @@ function screenTalkTopic(id) {
   return `<div class="screen"><div class="md">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-talkback="1">${ico('chev', 15)} المواضيع</button>
-      <span class="chip">${escH(t.level || 'A1')}</span>
+      <span class="chip" dir="ltr" style="unicode-bidi:isolate">${escH(t.level || 'A1')}</span>
     </div>
     <div class="head" style="margin-bottom:6px">
       <div><div class="h1">${escH(t.titleAr)}</div><div class="sub">${escH(t.titleEn)}</div></div>
@@ -17372,7 +17372,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.437';
+const APP_VER = '5.438';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
