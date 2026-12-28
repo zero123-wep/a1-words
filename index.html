@@ -2424,7 +2424,7 @@ function homeSessionLine(todayN, dueN, leftN) {
   if (!todayN) return dueN
     ? 'عندك ' + fmt(dueN) + ' كلمة مستحقة من قبل، وهدف النهاردة ' + fmt(S.goal) + ' كلمة'
     : 'لسه مابدأتش النهاردة — هدفك ' + fmt(S.goal) + ' كلمة';
-  if (todayN >= S.goal) return 'خلصت هدف النهاردة (' + fmt(S.goal) + ') وعملت ' + fmt(todayN) + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : ' · مفيش حاجة مستحقة');
+  if (todayN >= S.goal) return 'خلصت هدف النهاردة (' + fmt(S.goal) + ' كلمة) وعملت ' + fmt(todayN) + ' إجابة' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : ' · مفيش حاجة مستحقة');
   return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة (' + fmt(S.goal) + ')' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
 }
 /* ===== سطر جلسة النهاردة =====
@@ -2444,7 +2444,7 @@ function homeLineLocal() {
   const n = homeLineNums();
   /* نفس الحساب اللي 5.324 نشره (homeSessionLine) — الأساس لما الموديل مش متاح */
   try { if (typeof homeSessionLine === 'function') return homeSessionLine(n.today, n.due, n.left); } catch (e) {}
-  return n.today ? 'عملت ' + cnt(n.today, 'word') + ' النهاردة وهدفك ' + cnt(n.goal, 'word') + '.' : 'لسه مابدأتش النهاردة — هدفك ' + cnt(n.goal, 'word') + '.';
+  return n.today ? 'عملت ' + fmt(n.today) + ' إجابة النهاردة وهدفك ' + cnt(n.goal, 'word') + ' جديدة.' : 'لسه مابدأتش النهاردة — هدفك ' + cnt(n.goal, 'word') + '.';
 }
 let HOME_LINE_BUSY = 0;
 function homeLineKick() {
@@ -2491,7 +2491,8 @@ function screenHome() {
   const goalMet = todayN > 0 && todayN >= S.goal;
   const masteryDetail = masteredN ? 'و' + fmt(learned) + ' بدأتها' : (nearM ? 'أقرب واحدة: ' + nearM.w.en + ' · ' + fmt(nearM.m.recall) + '/٣ استدعاء و' + fmt(nearM.m.produce) + '/٢ إنتاج' : 'لسه مفيش كلمة بدأتها');
   const heroBig = goalMet ? 'خلصت هدف النهاردة ✓' : (masteredN ? fmt(masteredN) + ' متقنة' : 'لسه مفيش كلمة وصلت للإتقان');
-  const heroSub = goalMet ? ('عملت ' + fmt(todayN) + ' مراجعة النهاردة · هدفك ' + fmt(S.goal)) : masteryDetail;
+  /* B9: الرقم عدد إجابات، والهدف عدد كلمات — لازم الاسم يقول كده */
+  const heroSub = goalMet ? ('عملت ' + fmt(todayN) + ' إجابة النهاردة · هدفك ' + fmt(S.goal) + ' كلمة جديدة') : masteryDetail;
   const heroLine3 = goalMet ? (dueN ? 'فاضل ' + fmt(dueN) + ' مستحقة النهاردة' : masteryDetail) : homeLine;
   const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || '') : '') || '').trim();
   /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
@@ -2501,6 +2502,15 @@ function screenHome() {
   const liveSess = !!(sess && sess.q && sess.q.length && sess.i < sess.q.length);
   const tgt = live ? null : nextTarget();
   const unitsDone = passedCount();
+  /* B8: «٠ من ٤٠» كان بيقف على صفر لأن اللي بيتقاس هو «الوحدة عدّت بالكامل».
+     الوحدة بتتحسب «بدأت» أول ما أي كلمة فيها تتدرس — فالرقم بيتحرك مع شغله فعلًا. */
+  const unitsStarted = (() => {
+    let k = 0;
+    try {
+      UNITS.forEach((u) => { if (unitPassed(u.id) || (u.words || []).some((id) => S.words && S.words[id])) k++; });
+    } catch (e) {}
+    return k;
+  })();
   /* الوحدة اللي المستخدم بدأها ولسه مخلّصهاش — الزرار يكمّلها مش يبدأ من الأول */
   const nextUnit = (() => {
     const started = UNITS.find((u) => { const st = uState(u.id); return !st.passed && unitSections(u).some((k) => st[k]); });
@@ -2559,8 +2569,8 @@ function screenHome() {
         <div style="position:relative;width:64px;height:64px;flex:none">
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
           <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cairo';line-height:1.05;text-align:center">
-            <b style="font-size:13px;font-weight:800">${fmt(unitsDone)} من ${fmt(UNITS.length)}</b>
-            <span style="font-size:11px;font-weight:700;opacity:.75">وحدة</span>
+            <b style="font-size:12.5px;font-weight:800">${fmt(unitsStarted)} من ${fmt(UNITS.length)}</b>
+            <span style="font-size:10.5px;font-weight:700;opacity:.75">بدأت · ${fmt(unitsDone)} خلصت</span>
           </div>
         </div>
       </button>
@@ -2623,7 +2633,7 @@ function progressCard() {
   return `<div class="card" style="padding:16px;margin-top:12px">
     <div class="between"><b style="font-size:13.5px">تقدمي</b><span class="kbd">${fmt(started)} بدأتها <i class="csep">|</i> ${fmt(mastered)} متقنة</span></div>
 
-    <div class="between" style="margin-top:14px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>آخر 28 يوم</span><span>${fmt(S.days[todayKey()] || 0)} مراجعة النهاردة</span></div>
+    <div class="between" style="margin-top:14px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>آخر 28 يوم</span><span>${fmt(S.days[todayKey()] || 0)} إجابة النهاردة</span></div>
     <div class="heat" style="margin-top:8px">${heat.join('')}</div>
 
     <div class="between" style="margin-top:16px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>توزيع الحفظ</span><span>${cnt(started, 'word')}</span></div>
@@ -2788,8 +2798,8 @@ function screenSession() {
         <b style="font-size:13px">إزاي الجلسة بتشتغل</b>
         <div class="steps" style="margin-top:10px">
           <div class="step"><i>١</i><span>أول مرة تشوف الكلمة، بنعرضها بالمعنى والنطق، والنطق بيشتغل لوحده</span></div>
-          <div class="step"><i>٢</i><span>بعدها على طول بنسألك سؤال حقيقي على معناها — مش بنسألك «فاكرها ولا لأ»</span></div>
-          <div class="step"><i>٣</i><span>لو غلطت، بطاقة التعليم ترجع لك في نفس الجلسة، وبعدها السؤال تاني</span></div>
+          <div class="step"><i>٢</i><span>جلسة الكلمات الجديدة تعليم بس — مفيش أسئلة فيها. الأسئلة في المراجعة بعد ما الكلمة تعدّي عليها فترة</span></div>
+          <div class="step"><i>٣</i><span>وفي المراجعة لو غلطت، بطاقة التعليم ترجع لك في نفس الجلسة، وبعدها السؤال تاني</span></div>
         </div>
       </div>
       <div class="card" style="padding:16px;margin-top:12px">
@@ -2811,7 +2821,7 @@ function screenSession() {
   if (!it.teach && !(isWord && sess.mode === 'book' && bookNeedsProduce(it)) && (!sess.ask || sess.ask.key !== askKey)) sess.ask = makeAsk(it, sess, isWord);
   return `<div class="screen" style="min-height:calc(100dvh - 96px);padding-bottom:8px;display:flex;flex-direction:column">
     <div class="between" style="margin-bottom:10px">
-      <span class="chip">كارت ${fmt(sess.i + 1)} من ${fmt(sess.q.length)}</span>
+      <span class="chip">${sess.kind === 'learn' ? 'كلمة' : 'كارت'} ${fmt(sess.i + 1)} من ${fmt(sess.q.length)}</span>
       <span class="chip ${it.teach ? 'pill-grad' : ''}">${it.teach ? 'كلمة جديدة' : label}</span>
       <span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${fmt(sess.combo)}</span>
     </div>
@@ -2838,12 +2848,13 @@ function screenSession() {
         <div class="col" style="gap:9px">
           ${(sess.ask ? sess.ask.opts : []).map((o, i) => `<button class="qopt" data-qopt="${i}" ${sess.ask && sess.ask.picked !== null ? 'disabled' : ''} style="width:100%;${sess.ask && sess.ask.picked !== null && i === sess.ask.a ? 'border-color:var(--mint);background:var(--tint-mint)' : (sess.ask && sess.ask.picked === i ? 'border-color:var(--rose);background:var(--tint-rose)' : '')}"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
         </div>
+        ${sess.ask && sess.ask.picked !== null && sess.ask.picked !== sess.ask.a ? explainHtml(explainInPlace('إيه معنى ' + it.en + '؟', sess.ask.opts, sess.ask.opts[sess.ask.picked], it.why || '', 'sess')) : ''}
         ${sess.ask && sess.ask.picked !== null ? `<button class="btn primary full" style="margin-top:14px" data-qnext="1">${sess.ask.picked === sess.ask.a ? 'صح ✓ كمّل' : 'شفت الصح — كمّل'}</button>` : ''}
       </div>`)}
       ${it.teach ? `<div class="grades" style="grid-template-columns:1fr;margin-top:auto">
         <button class="btn primary full" data-teachdone="1" style="padding:15px">فهمتها — اسألني</button>
       </div>` : ''}
-      <p class="kbd" style="text-align:center;margin-top:10px">باقي ${fmt(Math.max(0, sess.q.length - sess.i - 1))} كارت · ${label}</p>
+      <p class="kbd" style="text-align:center;margin-top:10px">باقي ${fmt(Math.max(0, sess.q.length - sess.i - 1))} ${sess.kind === 'learn' ? 'كلمة' : 'كارت'} · ${label}</p>
     </div>
   </div>`;
 }
@@ -3324,6 +3335,7 @@ function screenBook() {
       <div class="col" style="gap:9px">
         ${(BOOKP.ask ? BOOKP.ask.opts : []).map((o, i) => `<button class="qopt" data-bopt="${i}" ${BOOKP.ask && BOOKP.ask.picked !== null ? 'disabled' : ''} style="width:100%;${optCls(i)}"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
       </div>
+      ${BOOKP.ask && BOOKP.ask.picked !== null && BOOKP.ask.picked !== BOOKP.ask.a ? explainHtml(explainInPlace('إيه معنى ' + cur.en + '؟', BOOKP.ask.opts, BOOKP.ask.opts[BOOKP.ask.picked], cur.why || '', 'book')) : ''}
       ${BOOKP.ask && BOOKP.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-bnext="1">${BOOKP.ask.picked === BOOKP.ask.a ? 'صح ✓ كمّل' : 'شفت الصح — كمّل'}</button>` : ''}
     </div>` : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:20px;background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
@@ -4446,6 +4458,28 @@ function aiExplainLines(it, key) {
   }).catch(() => { AI_EXPLAIN[k] = { failed: 1 }; });
   return { why: String(it.why || ''), rule: '' };
 }
+/* B2: الشرح الذكي في كل مسار غلط — الدفتر وكارت الكلمة كانوا بيعرضوا الصح بس من غير سبب.
+   نفس aiExplainWrong بتاعة محرك الدرس، ومفتاح كاش مستقل لكل شاشة عشان مايتلخبطش مع الدرس. */
+function explainInPlace(qText, opts, pickedText, why, tag) {
+  const key = 'X|' + String(tag || '') + '|' + String(qText || '') + '|' + String(pickedText || '');
+  const c = AI_EXPLAIN[key];
+  if (c && (c.why || c.rule)) return c;
+  if (c && (c.failed || c.pending)) return { why: String(why || ''), rule: '' };
+  AI_EXPLAIN[key] = { pending: 1 };
+  try {
+    aiExplainWrong(String(qText || ''), opts || [], pickedText || '', '', String(why || '')).then((r) => {
+      AI_EXPLAIN[key] = r;
+      try { render(); } catch (e) {}
+    }).catch(() => { AI_EXPLAIN[key] = { failed: 1 }; });
+  } catch (e) { AI_EXPLAIN[key] = { failed: 1 }; }
+  return { why: String(why || ''), rule: '' };
+}
+function explainHtml(ex) {
+  if (!ex) return '';
+  const lines = [ex.why, ex.rule].filter((x) => x && String(x).trim());
+  if (!lines.length) return '';
+  return `<div class="fb" style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)">${lines.map((x) => `<span class="fbline" style="display:block;line-height:1.85">${bdi(x)}</span>`).join('')}</div>`;
+}
 function feedbackHtml(it) {
   const r = RUN, ok = r.picked === it.a, right = it.opts ? it.opts[it.a] : it.a;
   const lines = [];
@@ -4461,7 +4495,9 @@ function feedbackHtml(it) {
     title: ok ? 'صح ✓' : 'الإجابة دي محتاجة تعديل',
     lines: lines,
     tip: ok ? '' : 'شوف الصح فوق وقارنه بإجابتك، وبعدها كمّل.',
-    actions: ok ? [] : [{ label: (r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'), kind: 'continue', next: true }]
+    /* B1: كارت الكتابة مالوش autoAdvance — من غير الزرار ده الإجابة الصح بتعمل طريق مسدود.
+       الاختيار (MCQ) بيكمّل لوحده، فبياخد الزرار في حالة الغلط بس عشان مايتقدّمش مرتين. */
+    actions: (ok && it.opts && it.opts.length) ? [] : [{ label: (r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'), kind: 'continue', next: true }]
   }) + (ok ? '' : aiOffNote());
 }
 /* كلمة في دفتر الأخطاء وصلت لحد الاستدعاء: الخطوة بتبقى إنتاج عشان الإتقان يبقى قابل للوصول
@@ -14999,7 +15035,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.326';
+const APP_VER = '5.327';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -15429,8 +15465,8 @@ function bind() {
     const it = sess.q[sess.i];
     const isW = sess.mode === 'word' || sess.mode === 'book';
     if (isW) markSeen(it.id);
-    /* التعليم بيسجل «شوهد» بس، والكلمة تتسأل عليها سؤال حقيقي بعدها على طول */
-    if (isW && !it.asked) sess.q.splice(sess.i + 1, 0, { ...it, teach: false, asked: true, rev: true });
+    /* قرار المستخدم ٢٨ ديسمبر: جلسة الكلمات الجديدة تعليم بس — صفر أسئلة.
+       التعليم بيسجل «شوهد» بس، والسؤال مكانه المراجعة بعد ما الكلمة تعدّي عليها فترة. */
     sess.ask = null;
     sess.i++;
     render();
@@ -15584,8 +15620,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       if (!RUN || !RUN.steps[RUN.i]) return;
       const it = RUN.steps[RUN.i], w = it.w;
       markSeen(w.id);
-      /* الكلمة الجديدة تتسأل عليها سؤال حقيقي بعدها على طول */
-      RUN.steps.splice(RUN.i + 1, 0, { kind: 'word', sec: it.sec || 'word', w: w, req: false, teach: false });
+      /* قرار المستخدم: تعليم بس في أول لقاء — مفيش سؤال في نفس الجلسة */
       RUN.verify = null;
       RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null;
       if (RUN.i >= RUN.steps.length) finishRun(); else render();
