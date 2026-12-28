@@ -14839,11 +14839,11 @@ async function tsayJudge(said, item) {
   const user = tsayUserMsg(said, item);
   const build = () => sysParts(TSAY_GRADE_SYS).map((p) => ({ role: 'system', content: p })).concat([{ role: 'user', content: user }]);
   try {
-    const raw = await aiQueue(() => aiCall(build(), { maxTokens: 160 }));
+    const raw = await aiQueue(() => aiCall(build(), { maxTokens: 400 }));
     const one = tsayParse(raw);
     if (one) return one;
     /* b76: رد مش JSON → محاولة تانية واحدة بنفس العقد */
-    const raw2 = await aiQueue(() => aiCall(build().concat([{ role: 'user', content: 'Return ONLY the JSON object now.' }]), { maxTokens: 160 }));
+    const raw2 = await aiQueue(() => aiCall(build().concat([{ role: 'user', content: 'Return ONLY the JSON object now.' }]), { maxTokens: 400 }));
     const two = tsayParse(raw2);
     if (two) return two;
     /* لسه مش JSON → ok:true، ممنوع نعرض تصحيح من غير JSON صالح */
@@ -16539,7 +16539,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.380';
+const APP_VER = '5.381';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

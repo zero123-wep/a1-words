@@ -170,7 +170,7 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 
 .nav .inner{display:flex;gap:4px;background:var(--nav-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border:1px solid var(--line2);border-radius:var(--r-card);padding:7px;box-shadow:var(--card-shadow);width:100%;max-width:452px}
-.nav button{flex:1;border:0;background:transparent;border-radius:var(--r-card);padding:8px 2px;font-family:inherit;font-size:11px;
+.nav button{flex:1;min-height:44px;min-width:44px;border:0;background:transparent;border-radius:var(--r-card);padding:8px 2px;font-family:inherit;font-size:11px;
   font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:.24s cubic-bezier(.2,.9,.3,1)}
 .nav button.on{color:#fff;background:linear-gradient(140deg,#8B7CFF,#4B3AE0);box-shadow:0 12px 24px -14px rgba(99,85,232,.8)}
 .nav svg{width:19px;height:19px}
@@ -812,7 +812,7 @@ html[data-theme="dark"]{color-scheme:dark}
   .screen{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
   #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 }
-#nav button{color:var(--muted);font-weight:700;position:relative;background:none;border:0}
+#nav button{color:var(--muted);font-weight:700;position:relative;background:none;border:0;min-height:44px;min-width:44px}
 #nav button.on{color:var(--violet)}
 #nav button.on svg{color:var(--violet)}
 #nav button.on:before{content:'';position:absolute;inset:4px 8px auto;height:44px;border-radius:var(--r-card);background:var(--tint-violet);z-index:-1}
@@ -16451,11 +16451,11 @@ async function tsayJudge(said, item) {
   const user = tsayUserMsg(said, item);
   const build = () => sysParts(TSAY_GRADE_SYS).map((p) => ({ role: 'system', content: p })).concat([{ role: 'user', content: user }]);
   try {
-    const raw = await aiQueue(() => aiCall(build(), { maxTokens: 160 }));
+    const raw = await aiQueue(() => aiCall(build(), { maxTokens: 400 }));
     const one = tsayParse(raw);
     if (one) return one;
     /* b76: رد مش JSON → محاولة تانية واحدة بنفس العقد */
-    const raw2 = await aiQueue(() => aiCall(build().concat([{ role: 'user', content: 'Return ONLY the JSON object now.' }]), { maxTokens: 160 }));
+    const raw2 = await aiQueue(() => aiCall(build().concat([{ role: 'user', content: 'Return ONLY the JSON object now.' }]), { maxTokens: 400 }));
     const two = tsayParse(raw2);
     if (two) return two;
     /* لسه مش JSON → ok:true، ممنوع نعرض تصحيح من غير JSON صالح */
@@ -18151,9 +18151,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.380';
+const APP_VER = '5.381';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '78618c9';
+const BUILD_SHA = '404b1f0';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
