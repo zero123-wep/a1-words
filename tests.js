@@ -4189,3 +4189,63 @@ check('b111: مفيش كحول ولا خنزير في أي محتوى (كلما�
   assert(!W.some((e) => e.id === 260 && e.en === 'beer'), 'beer لسه موجود');
   return '٤ ملفات نضيفة · ١١٨٤ كلمة · garlic/lemon بدل beer/wine';
 });
+
+/* ================= ٥٫٤٤٨ (b139): أسئلة مولّدة لكل موضوع + «موضوع جديد» + «افتح موضوع» ================= */
+check('b139: الأسئلة المولّدة — نداء واحد على المزوّد، كاش في localStorage، وسقف ٨', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const seg = src.slice(src.indexOf('async function talkAskGen('), src.indexOf('function talkAskBlock('));
+  assert(seg.length > 200, 'talkAskGen مش موجودة');
+  assert(/tag: 'talkask'/.test(seg), 'النداء من غير tag');
+  assert(/expect: 'json'/.test(seg), 'النداء مش طالب JSON');
+  assert(/talkAskPut\(/.test(seg), 'مفيش كاش بعد النجاح');
+  assert(/TALK_ASK_BUSY = null/.test(seg), 'حالة التوليد مش بتتقفل');
+  assert(/talkAskClean\(/.test(seg), 'مفيش تنضيف للرد');
+  const clean = src.slice(src.indexOf('function talkAskClean('), src.indexOf('async function talkAskGen('));
+  assert(/TALK_ASK_MAX/.test(clean), 'سقف الأسئلة مش ثابت مسمّى');
+  assert(/indexOf\('\{\'\)/.test(clean) && /lastIndexOf\('\}'\)/.test(clean), 'مش بياخد JSON من نص حواليه كلام');
+  return 'نداء واحد · JSON · كاش · سقف ' + (src.match(/const TALK_ASK_MAX = (\d+)/) || [])[1];
+});
+
+check('b139: الـprompt — ٦–٨ أسئلة، ≤٢ yes/no، ممنوع أسماء علم، عربي بدون تشكيل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const sys = src.slice(src.indexOf('function talkAskSys()'), src.indexOf('function talkAskClean('));
+  assert(/6 to 8 questions/.test(sys), 'مفيش عدد الأسئلة');
+  assert(/At most 2 of them yes\/no/.test(sys), 'مفيش حد yes/no');
+  assert(/What, Where, Why, How, When, Who or Which/.test(sys), 'مفيش قايمة wh-');
+  assert(/No person names, no Mr, Mrs, Ms or titles/.test(sys), 'مفيش منع أسماء العلم');
+  assert(/no diacritics or harakat/.test(sys), 'مفيش منع التشكيل');
+  assert(!/Mr\. Ahmed|Sara|Hassan/.test(sys), 'فيه اسم علم في البرومبت');
+  const w = src.slice(src.indexOf('function talkAskWords('), src.indexOf('function talkAskStore('));
+  assert(/t\.titleEn/.test(w) && /t\.openers/.test(w) && /t\.conversations/.test(w), 'كلمات الموضوع مش من الموضوع نفسه');
+  return '٦–٨ · wh- · بدون أسماء · بدون تشكيل';
+});
+
+check('b139: الشاشة — زرار «أسئلة جديدة» + سبينر + fallback للأسئلة الجاهزة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const seg = src.slice(src.indexOf('function talkAskBlock('), src.indexOf('function screenTalkTopics('));
+  assert(/data-talkask=/.test(seg), 'مفيش زرار أسئلة جديدة');
+  assert(/أسئلة جديدة/.test(seg), 'نص الزرار مش موجود');
+  assert(/class="spin"/.test(seg), 'مفيش سبينر');
+  assert(/الأسئلة دي جاهزة — دوس «أسئلة جديدة» لما النت يرجع/.test(seg), 'مفيش سطر الـfallback');
+  assert(/t\.questions/.test(seg), 'مفيش رجوع للأسئلة الثابتة');
+  const topic = src.slice(src.indexOf('function screenTalkTopic(id)'), src.indexOf('function screenTalk()'));
+  assert(/\$\{talkAskBlock\(t\)\}/.test(topic), 'شاشة الموضوع مش بتحط بلوك الأسئلة');
+  assert(!/أسئلة بتتسأل في الموضوع ده/.test(src), 'بلوك الأسئلة القديم لسه موجود');
+  return 'زرار · سبينر · fallback · بلوك واحد';
+});
+
+check('b139: «افتح موضوع» بيفتح محادثة حقيقية، و«موضوع جديد» بيتحفظ ويتفتح', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const h = src.slice(src.indexOf("[data-talkchat]"), src.indexOf('[data-talkask]'));
+  assert(/talkStart\(/.test(h), 'زرار المحادثة مش بيفتح محادثة');
+  assert(!/TALK = null; go\('talk'\)/.test(h), 'لسه بيرجّع لقايمة المواضيع');
+  assert(/TALK_LIB_OPEN = null/.test(h), 'TALK_LIB_OPEN مش بيتقفل قبل المحادثة');
+  const mk = src.slice(src.indexOf('[data-talkmkgo]'), src.indexOf('[data-talkmkgo]') + 900);
+  assert(/talkMkSave\(/.test(mk), 'الموضوع الجديد مش بيتحفظ');
+  assert(/talkAskGen\(id\)/.test(mk), 'الموضوع الجديد مش بيولّد أسئلته');
+  const rt = src.slice(src.indexOf("route.name === 'talk') html ="), src.indexOf("route.name === 'talk') html =") + 160);
+  assert(/TALK \? screenTalk\(\)/.test(rt), 'الراوت مش بيرندر شاشة المحادثة لما TALK مفتوح');
+  const lib = src.slice(src.indexOf('function talkLibTopics()'), src.indexOf('function talkLibTopicOf('));
+  assert(/talkMkList\(\)/.test(lib) && /mine: true/.test(lib), 'مواضيع المستخدم مش بتتضاف للقايمة');
+  return 'محادثة حقيقية · موضوع جديد محفوظ · راوت متصل';
+});

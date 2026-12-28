@@ -16128,20 +16128,157 @@ function talkChip(m) {
 }
 /* b128: مكتبة محادثات بالمواضيع — نفس راوت talk، والموضوع في route.topic */
 let TALK_LIB_OPEN = null;
-function talkLibTopics() { return (typeof TALKLIB !== 'undefined' && Array.isArray(TALKLIB)) ? TALKLIB : []; }
+/* b139: مواضيع المستخدم اللي بيعملها بنفسه — متخزنة في localStorage وبتتضاف على مواضيع الدروس */
+const TALK_MK_KEY = 'a1.talkmk';
+let TALK_MK = null;
+function talkMkList() {
+  try { const j = JSON.parse(localStorage.getItem(TALK_MK_KEY) || '[]'); return Array.isArray(j) ? j.filter((x) => x && x.id) : []; } catch (e) { return []; }
+}
+function talkMkSave(list) { try { localStorage.setItem(TALK_MK_KEY, JSON.stringify(list)); } catch (e) {} }
+function talkLibTopics() {
+  const base = (typeof TALKLIB !== 'undefined' && Array.isArray(TALKLIB)) ? TALKLIB.slice() : [];
+  talkMkList().forEach((x) => {
+    if (base.some((b) => b.id === x.id)) return;
+    base.push({ id: x.id, titleAr: x.titleAr, titleEn: x.titleEn || x.titleAr, icon: 'plus', level: 'A1', conversations: [], openers: [], questions: [], mine: true });
+  });
+  return base;
+}
 function talkLibTopicOf(id) { return talkLibTopics().filter((t) => t.id === id)[0] || null; }
+
+/* b139: أسئلة مولّدة لكل موضوع — بتتولّد عند الطلب بس وبتتكاش في localStorage */
+const TALK_ASK_KEY = 'a1.talkask';
+const TALK_ASK_MAX = 8;
+let TALK_ASK_BUSY = null;
+const TALK_ASK_ERR = {};
+const TALK_ASK_STOP = { the: 1, a: 1, an: 1, i: 1, you: 1, he: 1, she: 1, it: 1, we: 1, they: 1, me: 1, my: 1, your: 1, his: 1, her: 1, our: 1, their: 1, is: 1, am: 1, are: 1, was: 1, were: 1, be: 1, do: 1, does: 1, did: 1, to: 1, of: 1, in: 1, on: 1, at: 1, for: 1, with: 1, and: 1, or: 1, but: 1, not: 1, no: 1, yes: 1, this: 1, that: 1, these: 1, those: 1, can: 1, will: 1, going: 1, have: 1, has: 1, had: 1, so: 1, if: 1, up: 1, out: 1, about: 1, from: 1, here: 1, there: 1, very: 1, just: 1, now: 1, today: 1, please: 1, thank: 1, thanks: 1, ok: 1, okay: 1, good: 1, sure: 1, need: 1, want: 1, tell: 1, get: 1, got: 1, one: 1, two: 1, three: 1, minute: 1, little: 1, more: 1, any: 1, all: 1, what: 1, who: 1, how: 1, when: 1, where: 1, why: 1 };
+const TALK_ASK_STOP2 = { whats: 1, thats: 1, dont: 1, doesnt: 1, didnt: 1, cant: 1, wont: 1, im: 1, ive: 1, youre: 1, theyre: 1, hes: 1, shes: 1, lets: 1, isnt: 1, arent: 1, wasnt: 1, werent: 1, havent: 1, hasnt: 1, ill: 1, id: 1, youll: 1, well: 1, wanna: 1, gonna: 1 };
+function talkAskWords(t) {
+  const out = [], seen = {};
+  const push = (w) => {
+    w = String(w || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (w.length < 3 || TALK_ASK_STOP[w] || TALK_ASK_STOP2[w] || seen[w]) return;
+    /* b139: «interview» و«interviews» مش كلمتين — الجذر الواحد بيتحسب مرة */
+    const stem = w.replace(/(ies)$/, 'y').replace(/(es|s)$/, '');
+    if (seen['#' + stem]) return;
+    seen[w] = 1; seen['#' + stem] = 1; out.push(w);
+  };
+  const take = (s) => String(s || '').split(/[^A-Za-z']+/).forEach(push);
+  take(t.titleEn);
+  ((t.openers || []).slice(0, 6)).forEach((o) => take(o.en));
+  ((t.conversations || []).slice(0, 3)).forEach((c) => (c.lines || []).forEach((l) => take(l.en)));
+  return out.slice(0, 26);
+}
+function talkAskStore() { try { const j = JSON.parse(localStorage.getItem(TALK_ASK_KEY) || '{}'); return (j && typeof j === 'object' && !Array.isArray(j)) ? j : {}; } catch (e) { return {}; } }
+function talkAskGet(id) { const v = talkAskStore()[id]; return (v && Array.isArray(v.qs) && v.qs.length) ? v : null; }
+function talkAskPut(id, v) { try { const s = talkAskStore(); s[id] = v; localStorage.setItem(TALK_ASK_KEY, JSON.stringify(s)); } catch (e) {} }
+function talkAskSys() {
+  return 'You write A1 English conversation practice questions for an Egyptian adult beginner. '
+    + 'Return JSON only, nothing around it: {"questions":[{"qEn":"","qAr":"","aEn":"","aAr":""}]} '
+    + 'Rules: 6 to 8 questions. At most 2 of them yes/no; every other one starts with What, Where, Why, How, When, Who or Which. '
+    + 'Use the topic words you are given plus basic A1 words only. No person names, no Mr, Mrs, Ms or titles. '
+    + 'qEn: 4 to 10 words, simple present or simple past only, no idioms. aEn: a short natural answer, 3 to 8 words. '
+    + 'qAr and aAr: plain Egyptian colloquial Arabic with no diacritics or harakat. Every field must be filled.';
+}
+function talkAskClean(raw) {
+  let j = raw;
+  if (typeof j === 'string') {
+    const s = j.indexOf('{'), e = j.lastIndexOf('}');
+    if (s < 0 || e <= s) return [];
+    try { j = JSON.parse(j.slice(s, e + 1)); } catch (e2) { return []; }
+  }
+  const arr = (j && Array.isArray(j.questions)) ? j.questions : [];
+  const out = [];
+  arr.forEach((q) => {
+    if (!q || typeof q !== 'object') return;
+    const qEn = String(q.qEn || q.q || '').trim(), aEn = String(q.aEn || q.a || '').trim();
+    const qAr = String(q.qAr || '').trim(), aAr = String(q.aAr || '').trim();
+    if (!qEn || !qAr || !aAr || !/[A-Za-z]/.test(qEn)) return;
+    if (out.some((x) => x.qEn.toLowerCase() === qEn.toLowerCase())) return;
+    out.push({ qEn: qEn, qAr: qAr, aEn: aEn, aAr: aAr });
+  });
+  return out.slice(0, TALK_ASK_MAX);
+}
+async function talkAskGen(id, force) {
+  if (TALK_ASK_BUSY) return;
+  const t = talkLibTopicOf(id);
+  if (!t) return;
+  TALK_ASK_ERR[id] = '';
+  if (!callOK()) { TALK_ASK_ERR[id] = 'off'; render(); return; }
+  TALK_ASK_BUSY = id; render();
+  try {
+    const words = talkAskWords(t);
+    const usr = 'Topic: ' + String(t.titleEn || '') + ' (' + String(t.titleAr || '') + '). '
+      + (words.length ? ('Topic words: ' + words.join(', ') + '. ') : '')
+      + 'Write 7 questions about this topic for A1 practice. Make them different from each other.';
+    const raw = await aiCall([{ role: 'system', content: talkAskSys() }, { role: 'user', content: usr }], { timeout: 20000, maxTokens: 900, expect: 'json', temperature: 0.85, tag: 'talkask' });
+    const qs = talkAskClean(raw);
+    if (!qs.length) throw new Error('empty');
+    const prev = talkAskGet(id);
+    talkAskPut(id, { qs: qs, at: Date.now(), n: ((prev && prev.n) || 0) + 1 });
+  } catch (e) {
+    TALK_ASK_ERR[id] = String((e && e.message) || e || 'fail').slice(0, 60);
+  }
+  TALK_ASK_BUSY = null;
+  render();
+}
+function talkAskBlock(t) {
+  const g = talkAskGet(t.id), busy = TALK_ASK_BUSY === t.id, err = TALK_ASK_ERR[t.id];
+  const qs = g ? g.qs : ((t.questions || []).length ? t.questions : []);
+  const head = `<div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">أسئلة الموضوع</b>
+      <button class="btn ghost" style="height:32px;padding:0 12px;border-radius:11px;font-size:12px;font-weight:800;flex:none" data-talkask="${escH(t.id)}"${busy ? ' disabled' : ''}>${busy ? 'بيولّد…' : (g ? 'أسئلة جديدة' : 'ولّد أسئلة')}</button></div>`;
+  if (busy) {
+    return head + `<div class="card" style="padding:16px;display:flex;align-items:center;gap:12px">
+      <span class="spin" style="flex:none"></span>
+      <div style="flex:1;min-width:0"><b style="font-size:13.5px">بجهّز أسئلة جديدة…</b><div class="kbd" style="font-size:11.5px;margin-top:3px">بياخد ٤–٦ ثواني</div></div></div>`;
+  }
+  const note = (!g && err) ? `<p class="kbd" style="font-size:11.5px;margin:2px 0 8px">الأسئلة دي جاهزة — دوس «أسئلة جديدة» لما النت يرجع.</p>`
+    : (g ? `<p class="kbd" style="font-size:11.5px;margin:2px 0 8px">مولّدة للموضوع ده · ${fmt(g.qs.length)} أسئلة</p>` : '');
+  if (!qs.length) {
+    return head + note + `<div class="card" style="padding:16px"><b style="font-size:13.5px">لسه مفيش أسئلة للموضوع ده</b><div class="kbd" style="font-size:11.5px;margin-top:4px">دوس «ولّد أسئلة» وأنا أعملك مجموعة.</div></div>`;
+  }
+  return head + note + `<div class="col" style="gap:8px;padding-bottom:0">
+      ${qs.map((q) => `<details class="card" style="padding:12px 14px">
+        <summary style="cursor:pointer;font-weight:700;font-size:13.5px">${escH(q.qAr || q.qEn)}</summary>
+        <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;margin-top:8px;font-size:13.5px">${escH(q.qEn)}</div>
+        <div style="margin-top:6px;font-size:13px;color:var(--success)">${escH(q.aAr || '')}</div>
+        <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2)">${escH(q.aEn || '')}</div>
+      </details>`).join('')}
+    </div>`;
+}
+
 function screenTalkTopics() {
   const ts = talkLibTopics();
+  if (TALK_MK !== null) {
+    return `<div class="screen"><div class="md">
+      <div class="between" style="margin-bottom:8px">
+        <button class="backbtn" data-talkmkback="1">${ico('chev', 15)} المواضيع</button>
+      </div>
+      <div class="head" style="margin-bottom:10px"><div><div class="h1">موضوع جديد</div><div class="sub">اكتب الموضوع اللي عايز تتكلم فيه — وأنا أجهّزلك أسئلته</div></div></div>
+      <div class="card" style="padding:15px">
+        <label for="talkmk" style="font-size:12.5px;font-weight:800;color:var(--ink2)">اسم الموضوع</label>
+        <input id="talkmk" class="inp" autocomplete="off" value="${escH(TALK_MK || '')}" placeholder="مثال: الشغل · السفر · الكورة" style="width:100%;padding:11px;border-radius:var(--r-card);border:1px solid var(--line);font-family:inherit;margin-top:8px;background:var(--surface);color:var(--ink)">
+        <button class="btn primary full" data-talkmkgo="1" style="height:48px;margin-top:12px">أنشئ الموضوع</button>
+      </div>
+      <p class="kbd" style="font-size:11.5px;margin-top:10px">الموضوع بيتحفظ على جهازك ويفضل معاك.</p>
+    </div></div>`;
+  }
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:8px">
       <div><div class="h1">محادثات</div><div class="sub">موضوعات تتكلم فيها — محادثة كاملة وجمل تفتح بيها وأسئلة</div></div>
     </div>
+    <button class="card" data-talkmk="1" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-bottom:10px;font-family:inherit;color:var(--ink);border-color:rgba(45,225,168,.35);background:linear-gradient(160deg,rgba(45,225,168,.10),rgba(139,124,255,.05))">
+      <span class="wico" style="flex:none">${ico('plus', 16)}</span>
+      <span style="flex:1;min-width:0">
+        <b style="font-size:14px;display:block">موضوع جديد</b>
+        <span class="kbd" style="font-size:11.5px">اعمل موضوع على مزاجك</span>
+      </span>
+      ${ico('chev', 14, 'transform:rotate(180deg)')}</button>
     <div class="col" style="gap:10px;padding-bottom:0">
       ${ts.map((t) => `<button class="card" data-talktopic="${escH(t.id)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;font-family:inherit;color:var(--ink)">
         <span class="wico" style="flex:none">${ico(t.icon || 'chat', 16)}</span>
         <span style="flex:1;min-width:0">
           <b style="font-size:14px;display:block">${escH(t.titleAr)}</b>
-          <span class="kbd" style="font-size:11.5px">${escH(t.titleEn)} · ${fmt((t.conversations || []).length)} محادثة</span>
+          <span class="kbd" style="font-size:11.5px">${escH(t.titleEn)} · ${t.mine ? 'موضوعك' : (fmt((t.conversations || []).length) + ' محادثة')}</span>
         </span>
         ${ico('chev', 14, 'transform:rotate(180deg)')}</button>`).join('')}
     </div>
@@ -16174,15 +16311,7 @@ function screenTalkTopic(id) {
       <div class="card" style="padding:12px 14px;margin-bottom:10px">
         ${ops.map((o) => `<div style="padding:6px 0"><div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:14px">${escH(o.en)}</div><div dir="rtl" style="font-size:12.5px;color:var(--ink3)">${escH(o.ar)}</div></div>`).join('')}
       </div>` : ''}
-    ${qs.length ? `<div class="sect"><span class="st">أسئلة بتتسأل في الموضوع ده</span></div>
-      <div class="col" style="gap:8px;padding-bottom:0">
-        ${qs.map((q) => `<details class="card" style="padding:12px 14px">
-          <summary style="cursor:pointer;font-weight:700;font-size:13.5px">${escH(q.qAr || q.qEn)}</summary>
-          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;margin-top:8px;font-size:13.5px">${escH(q.qEn)}</div>
-          <div style="margin-top:6px;font-size:13px;color:var(--success)">${escH(q.aAr || '')}</div>
-          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2)">${escH(q.aEn || '')}</div>
-        </details>`).join('')}
-      </div>` : `<div style="height:96px"></div>`}
+    ${talkAskBlock(t)}
   </div></div>`;
 }
 function screenTalk() {
@@ -17355,7 +17484,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.447';
+const APP_VER = '5.448';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -17535,7 +17664,7 @@ function render() {
   else if (route.name === 'rplist') html = screenRpList();
   else if (route.name === 'rp') html = screenRp(route.n);
   else if (route.name === 'pron') html = screenPron(route.i);
-  else if (route.name === 'talk') html = (route.topic || TALK_LIB_OPEN) ? screenTalkTopic(route.topic || TALK_LIB_OPEN) : screenTalkTopics();
+  else if (route.name === 'talk') html = TALK ? screenTalk() : ((route.topic || TALK_LIB_OPEN) ? screenTalkTopic(route.topic || TALK_LIB_OPEN) : screenTalkTopics());
   else if (route.name === 'tsay') html = screenTSay();
   else if (route.name === 'genstory') { if (!GST) gsStart(false); html = screenGenStory(); }
   else if (route.name === 'leveltests') html = screenLevelTests();
@@ -17970,7 +18099,30 @@ function bind() {
   const rpSendBtn = app.querySelector('[data-rpsend]'); if (rpSendBtn) rpSendBtn.addEventListener('click', () => rpSend());
   app.querySelectorAll('[data-talktopic]').forEach((b) => b.addEventListener('click', () => { TALK_LIB_OPEN = b.dataset.talktopic; go('talk'); }));
   app.querySelectorAll('[data-talkback]').forEach((b) => b.addEventListener('click', () => { TALK_LIB_OPEN = null; go('talk'); }));
-  app.querySelectorAll('[data-talkchat]').forEach((b) => b.addEventListener('click', () => { TALK = null; go('talk'); }));
+  /* b139: «افتح موضوع» بيفتح محادثة حقيقية على الموضوع ده — مش يرجع لقايمة المواضيع */
+  app.querySelectorAll('[data-talkchat]').forEach((b) => b.addEventListener('click', () => {
+    const lt = talkLibTopicOf(b.dataset.talkchat);
+    if (!lt) return;
+    TALK_LIB_OPEN = null;
+    talkStart({ id: lt.id, ar: lt.titleAr, en: lt.titleEn, words: (talkAskWords(lt).slice(0, 8).join(', ') || lt.titleEn) });
+  }));
+  app.querySelectorAll('[data-talkask]').forEach((b) => b.addEventListener('click', () => { talkAskGen(b.dataset.talkask); }));
+  app.querySelectorAll('[data-talkmk]').forEach((b) => b.addEventListener('click', () => { TALK_MK = ''; go('talk'); }));
+  app.querySelectorAll('[data-talkmkback]').forEach((b) => b.addEventListener('click', () => { TALK_MK = null; go('talk'); }));
+  const mkIn = app.querySelector('#talkmk'); if (mkIn) mkIn.addEventListener('input', () => { TALK_MK = mkIn.value; });
+  app.querySelectorAll('[data-talkmkgo]').forEach((b) => b.addEventListener('click', () => {
+    const el = app.querySelector('#talkmk');
+    const name = String((el && el.value) || TALK_MK || '').trim();
+    if (!name) { toast('اكتب اسم الموضوع الأول'); return; }
+    const id = 'u' + Date.now().toString(36);
+    const list = talkMkList();
+    list.push({ id: id, titleAr: name, titleEn: name, at: Date.now() });
+    talkMkSave(list);
+    TALK_MK = null;
+    TALK_LIB_OPEN = id;
+    go('talk');
+    talkAskGen(id);
+  }));
   app.querySelectorAll('[data-topic]').forEach((t) => t.addEventListener('click', () => go('topic', { topic: t.dataset.topic })));
   app.querySelectorAll('[data-session-topic]').forEach((t) => t.addEventListener('click', () => {
     startTopicSession(t.dataset.sessionTopic);
