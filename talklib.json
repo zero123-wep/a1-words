@@ -7,118 +7,6 @@
   "level": "A1",
   "conversations": [
    {
-    "title": "أول يوم في مكان جديد",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Hi, are you new here?",
-      "ar": "أهلاً، إنت جديد هنا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, this is my first day.",
-      "ar": "أيوه، النهارده أول يوم ليا."
-     },
-     {
-      "who": "Sara",
-      "en": "Welcome! My name is Sara.",
-      "ar": "أهلاً بيك! اسمي سارة."
-     },
-     {
-      "who": "Omar",
-      "en": "Nice to meet you, Sara. I'm Omar.",
-      "ar": "تشرفنا يا سارة. أنا عمر."
-     },
-     {
-      "who": "Sara",
-      "en": "Nice to meet you too. Where are you from?",
-      "ar": "تشرفنا برضه. إنت منين؟"
-     },
-     {
-      "who": "Omar",
-      "en": "I'm from Giza. And you?",
-      "ar": "أنا من الجيزة. وإنتي؟"
-     },
-     {
-      "who": "Sara",
-      "en": "I'm from Cairo. Do you study here?",
-      "ar": "أنا من القاهرة. بتدرس هنا؟"
-     },
-     {
-      "who": "Omar",
-      "en": "Yes, I study computer science.",
-      "ar": "أيوه، بدرس علوم حاسب."
-     },
-     {
-      "who": "Sara",
-      "en": "Good. I can show you the classroom.",
-      "ar": "تمام. أقدر أوريك الفصل."
-     },
-     {
-      "who": "Omar",
-      "en": "Thank you. That's very kind.",
-      "ar": "شكرًا. ده لطف منك."
-     }
-    ],
-    "level": "A1"
-   },
-   {
-    "title": "تعارف بين شخصين",
-    "lines": [
-     {
-      "who": "Mona",
-      "en": "Excuse me, is this seat free?",
-      "ar": "لو سمحت، المكان ده فاضي؟"
-     },
-     {
-      "who": "Hassan",
-      "en": "Yes, please sit down.",
-      "ar": "أيوه، اتفضلي اقعدي."
-     },
-     {
-      "who": "Mona",
-      "en": "Thank you. I'm Mona.",
-      "ar": "شكرًا. أنا منى."
-     },
-     {
-      "who": "Hassan",
-      "en": "I'm Hassan. Nice to meet you.",
-      "ar": "أنا حسن. تشرفنا."
-     },
-     {
-      "who": "Mona",
-      "en": "Nice to meet you too. Do you work here?",
-      "ar": "تشرفنا. بتشتغل هنا؟"
-     },
-     {
-      "who": "Hassan",
-      "en": "No, I'm a student. I study English.",
-      "ar": "لا، أنا طالب. بدرس إنجليزي."
-     },
-     {
-      "who": "Mona",
-      "en": "Me too! Which level are you in?",
-      "ar": "وأنا كمان! إنت في أي مستوى؟"
-     },
-     {
-      "who": "Hassan",
-      "en": "Level one. It's easy so far.",
-      "ar": "المستوى الأول. سهل لحد دلوقتي."
-     },
-     {
-      "who": "Mona",
-      "en": "Good. Maybe we can study together.",
-      "ar": "حلو. ممكن نذاكر مع بعض."
-     },
-     {
-      "who": "Hassan",
-      "en": "Sure, that's a good idea.",
-      "ar": "أكيد، دي فكرة حلوة."
-     }
-    ],
-    "level": "A1"
-   },
-   {
     "title": "في الأتوبيس",
     "level": "A1",
     "lines": [
@@ -560,6 +448,108 @@
       "ar": "تمام. هسجل النهارده."
      }
     ]
+   },
+   {
+    "title": "في مكتب البريد",
+    "level": "A1",
+    "lines": [
+     {
+      "who": "Omar",
+      "en": "Good morning. I want to send this letter.",
+      "ar": "صباح الخير. عايز أبعت الجواب ده."
+     },
+     {
+      "who": "Assistant",
+      "en": "Where is it going?",
+      "ar": "رايح فين؟"
+     },
+     {
+      "who": "Omar",
+      "en": "To Alexandria. What's the price?",
+      "ar": "الإسكندرية. بكام؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "Ten pounds.",
+      "ar": "عشرة جنيه."
+     },
+     {
+      "who": "Omar",
+      "en": "Here you are. By the way, I'm Omar.",
+      "ar": "اتفضل. بالمناسبة، أنا عمر."
+     },
+     {
+      "who": "Assistant",
+      "en": "I'm the assistant here. Nice to meet you.",
+      "ar": "أنا المساعد هنا. تشرفنا."
+     },
+     {
+      "who": "Omar",
+      "en": "Nice to meet you too. Do you work here alone?",
+      "ar": "تشرفنا. بتشتغل هنا لوحدك؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "No, with two other people.",
+      "ar": "لا، مع اتنين تانيين."
+     },
+     {
+      "who": "Omar",
+      "en": "Good. Thank you for your help.",
+      "ar": "تمام. شكرًا على مساعدتك."
+     }
+    ]
+   },
+   {
+    "title": "في الكورس الصيفي",
+    "level": "A2",
+    "lines": [
+     {
+      "who": "Sara",
+      "en": "Hello. Is this the summer course?",
+      "ar": "أهلاً. ده الكورس الصيفي؟"
+     },
+     {
+      "who": "Teacher",
+      "en": "Yes. Are you a new student?",
+      "ar": "أيوه. إنتي طالبة جديدة؟"
+     },
+     {
+      "who": "Sara",
+      "en": "Yes, my name is Sara. I'm from Giza.",
+      "ar": "أيوه، اسمي سارة. أنا من الجيزة."
+     },
+     {
+      "who": "Teacher",
+      "en": "Welcome, Sara. Do you work or study?",
+      "ar": "أهلاً يا سارة. بتشتغلي ولا بتدرسي؟"
+     },
+     {
+      "who": "Sara",
+      "en": "I'm a student at the university.",
+      "ar": "أنا طالبة في الجامعة."
+     },
+     {
+      "who": "Teacher",
+      "en": "Good. Do you want to study English only?",
+      "ar": "تمام. عايزة تدرسي إنجليزي بس؟"
+     },
+     {
+      "who": "Sara",
+      "en": "Yes, I want to speak better.",
+      "ar": "أيوه، عايزة أتكلم أحسن."
+     },
+     {
+      "who": "Teacher",
+      "en": "We have a class every Sunday.",
+      "ar": "عندنا كلاس كل يوم حد."
+     },
+     {
+      "who": "Sara",
+      "en": "Great. I'll be here.",
+      "ar": "عظيم. هكون هنا."
+     }
+    ]
    }
   ],
   "openers": [
@@ -640,123 +630,6 @@
   "icon": "target",
   "level": "A1-A2",
   "conversations": [
-   {
-    "title": "مقابلة عمل",
-    "lines": [
-     {
-      "who": "Sara",
-      "en": "Good morning. Please sit down.",
-      "ar": "صباح الخير. اتفضل اقعد."
-     },
-     {
-      "who": "Hassan",
-      "en": "Good morning. Thank you.",
-      "ar": "صباح الخير. شكرًا."
-     },
-     {
-      "who": "Sara",
-      "en": "Tell me about yourself.",
-      "ar": "كلمني عن نفسك."
-     },
-     {
-      "who": "Hassan",
-      "en": "I'm Hassan. I finished my studies last year.",
-      "ar": "أنا حسن. خلصت دراستي السنة اللي فاتت."
-     },
-     {
-      "who": "Sara",
-      "en": "What did you study?",
-      "ar": "درست إيه؟"
-     },
-     {
-      "who": "Hassan",
-      "en": "I studied computer science.",
-      "ar": "درست علوم حاسب."
-     },
-     {
-      "who": "Sara",
-      "en": "Do you have any work experience?",
-      "ar": "عندك خبرة في الشغل؟"
-     },
-     {
-      "who": "Hassan",
-      "en": "Yes, I worked in a small office for six months.",
-      "ar": "أيوه، اشتغلت في مكتب صغير ست شهور."
-     },
-     {
-      "who": "Sara",
-      "en": "Good. Can you start next week?",
-      "ar": "تمام. تقدر تبدأ الأسبوع الجاي؟"
-     },
-     {
-      "who": "Hassan",
-      "en": "Yes, I can start on Sunday.",
-      "ar": "أيوه، أقدر أبدأ يوم الحد."
-     },
-     {
-      "who": "Sara",
-      "en": "Great. We'll call you soon.",
-      "ar": "عظيم. هنتصل بيك قريب."
-     }
-    ],
-    "level": "A1"
-   },
-   {
-    "title": "أول يوم في الشغل",
-    "lines": [
-     {
-      "who": "Mona",
-      "en": "Hi, you must be the new assistant.",
-      "ar": "أهلاً، إنت أكيد المساعد الجديد."
-     },
-     {
-      "who": "Ali",
-      "en": "Yes, I'm Ali. Today is my first day.",
-      "ar": "أيوه، أنا علي. النهارده أول يوم ليا."
-     },
-     {
-      "who": "Mona",
-      "en": "Welcome. I'm Mona. I work in this office.",
-      "ar": "أهلاً بيك. أنا منى. بشتغل في المكتب ده."
-     },
-     {
-      "who": "Ali",
-      "en": "Thank you. Where is my desk?",
-      "ar": "شكرًا. مكتبي فين؟"
-     },
-     {
-      "who": "Mona",
-      "en": "It's next to the window.",
-      "ar": "جنب الشباك."
-     },
-     {
-      "who": "Ali",
-      "en": "Good. What time do we start work?",
-      "ar": "تمام. بنبدأ الشغل الساعة كام؟"
-     },
-     {
-      "who": "Mona",
-      "en": "We start at nine and finish at five.",
-      "ar": "بنبدأ الساعة تسعة ونخلص خمسة."
-     },
-     {
-      "who": "Ali",
-      "en": "And what about the break?",
-      "ar": "والاستراحة؟"
-     },
-     {
-      "who": "Mona",
-      "en": "We have a break at one.",
-      "ar": "عندنا استراحة الساعة واحدة."
-     },
-     {
-      "who": "Ali",
-      "en": "Thank you. You are very helpful.",
-      "ar": "شكرًا. إنتي متعاونة جدًا."
-     }
-    ],
-    "level": "A1"
-   },
    {
     "title": "طلب أجازة",
     "level": "A1",
@@ -1169,6 +1042,108 @@
       "ar": "شكرًا على كل حاجة."
      }
     ]
+   },
+   {
+    "title": "اتصال من الشركة",
+    "level": "A2",
+    "lines": [
+     {
+      "who": "Sara",
+      "en": "Hello, is this Hassan?",
+      "ar": "أهلاً، إنت حسن؟"
+     },
+     {
+      "who": "Hassan",
+      "en": "Yes, speaking.",
+      "ar": "أيوه، أنا."
+     },
+     {
+      "who": "Sara",
+      "en": "This is Sara from the company.",
+      "ar": "أنا سارة من الشركة."
+     },
+     {
+      "who": "Hassan",
+      "en": "Oh, hello. How can I help you?",
+      "ar": "أهلاً. أقدر أساعدك إزاي؟"
+     },
+     {
+      "who": "Sara",
+      "en": "We want you to start on Sunday.",
+      "ar": "عايزين تبدأ يوم الحد."
+     },
+     {
+      "who": "Hassan",
+      "en": "That's great news. Thank you.",
+      "ar": "ده خبر عظيم. شكرًا."
+     },
+     {
+      "who": "Sara",
+      "en": "Come at nine and ask for me.",
+      "ar": "تعالى الساعة تسعة واطلبني."
+     },
+     {
+      "who": "Hassan",
+      "en": "I will. Is there anything to bring?",
+      "ar": "هاجي. فيه حاجة أجيبها؟"
+     },
+     {
+      "who": "Sara",
+      "en": "Yes, your ID and a photo.",
+      "ar": "أيوه، بطاقتك وصورة."
+     },
+     {
+      "who": "Hassan",
+      "en": "OK. See you on Sunday.",
+      "ar": "تمام. أشوفك يوم الحد."
+     }
+    ]
+   },
+   {
+    "title": "تسليم شغل قبل المعاد",
+    "level": "A1",
+    "lines": [
+     {
+      "who": "Mona",
+      "en": "Do you have the report for me?",
+      "ar": "معاك التقرير بتاعي؟"
+     },
+     {
+      "who": "Ali",
+      "en": "Almost. I need one more hour.",
+      "ar": "تقريبًا. محتاج ساعة كمان."
+     },
+     {
+      "who": "Mona",
+      "en": "The manager wants it before three.",
+      "ar": "المدير عايزه قبل تلاتة."
+     },
+     {
+      "who": "Ali",
+      "en": "I'll send it at two.",
+      "ar": "هبعته الساعة اتنين."
+     },
+     {
+      "who": "Mona",
+      "en": "Please check the numbers again.",
+      "ar": "راجع الأرقام تاني لو سمحت."
+     },
+     {
+      "who": "Ali",
+      "en": "I did, but I'll check them once more.",
+      "ar": "راجعتهم، بس هراجعهم مرة كمان."
+     },
+     {
+      "who": "Mona",
+      "en": "Good. And put your name on it.",
+      "ar": "تمام. وحط اسمك عليه."
+     },
+     {
+      "who": "Ali",
+      "en": "OK. I'll call you when it's ready.",
+      "ar": "تمام. هكلمك لما يبقى جاهز."
+     }
+    ]
    }
   ],
   "openers": [
@@ -1249,118 +1224,6 @@
   "icon": "rocket",
   "level": "A1-A2",
   "conversations": [
-   {
-    "title": "في المطار",
-    "lines": [
-     {
-      "who": "Assistant",
-      "en": "Good morning. Can I see your ticket, please?",
-      "ar": "صباح الخير. ممكن أشوف تذكرتك لو سمحت؟"
-     },
-     {
-      "who": "Nour",
-      "en": "Yes, here it is.",
-      "ar": "أيوه، اهي."
-     },
-     {
-      "who": "Assistant",
-      "en": "Thank you. How many bags do you have?",
-      "ar": "شكرًا. معاك كام شنطة؟"
-     },
-     {
-      "who": "Nour",
-      "en": "I have one big bag and a small one.",
-      "ar": "معايا شنطة كبيرة وواحدة صغيرة."
-     },
-     {
-      "who": "Assistant",
-      "en": "Please put them on the scale.",
-      "ar": "حطهم على الميزان لو سمحت."
-     },
-     {
-      "who": "Nour",
-      "en": "Is the flight on time?",
-      "ar": "الطيارة في معادها؟"
-     },
-     {
-      "who": "Assistant",
-      "en": "Yes, it leaves at ten.",
-      "ar": "أيوه، بتقوم الساعة عشرة."
-     },
-     {
-      "who": "Nour",
-      "en": "Which gate is it?",
-      "ar": "البوابة رقم كام؟"
-     },
-     {
-      "who": "Assistant",
-      "en": "Gate five, on the left.",
-      "ar": "البوابة خمسة، على الشمال."
-     },
-     {
-      "who": "Nour",
-      "en": "Thanks a lot.",
-      "ar": "شكرًا جزيلاً."
-     }
-    ],
-    "level": "A1"
-   },
-   {
-    "title": "في الفندق",
-    "lines": [
-     {
-      "who": "Hassan",
-      "en": "Good evening. I have a room for two nights.",
-      "ar": "مساء الخير. عندي أوضة لليلتين."
-     },
-     {
-      "who": "Assistant",
-      "en": "What's your name, please?",
-      "ar": "اسمك إيه لو سمحت؟"
-     },
-     {
-      "who": "Hassan",
-      "en": "My name is Hassan Ali.",
-      "ar": "اسمي حسن علي."
-     },
-     {
-      "who": "Assistant",
-      "en": "Yes, I found it. Room twelve.",
-      "ar": "أيوه، لقيته. أوضة رقم اتناشر."
-     },
-     {
-      "who": "Hassan",
-      "en": "What time is breakfast?",
-      "ar": "الفطار الساعة كام؟"
-     },
-     {
-      "who": "Assistant",
-      "en": "From seven to ten.",
-      "ar": "من سبعة لعشرة."
-     },
-     {
-      "who": "Hassan",
-      "en": "Is there internet in the room?",
-      "ar": "فيه نت في الأوضة؟"
-     },
-     {
-      "who": "Assistant",
-      "en": "Yes, it's free.",
-      "ar": "أيوه، ومجاني."
-     },
-     {
-      "who": "Hassan",
-      "en": "Great. Thank you.",
-      "ar": "عظيم. شكرًا."
-     },
-     {
-      "who": "Assistant",
-      "en": "Here is your key.",
-      "ar": "اتفضل المفتاح."
-     }
-    ],
-    "level": "A1"
-   },
    {
     "title": "حجز تذكرة قطر",
     "level": "A1",
@@ -1801,6 +1664,113 @@
       "who": "Omar",
       "en": "Don't worry. They will find it.",
       "ar": "متقلقيش. هيلاقوها."
+     }
+    ]
+   },
+   {
+    "title": "أكل في القطر",
+    "level": "A1",
+    "lines": [
+     {
+      "who": "Nour",
+      "en": "Is there food on this train?",
+      "ar": "فيه أكل في القطر ده؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "Yes, a small cart comes later.",
+      "ar": "أيوه، عربية صغيرة بتيجي بعدين."
+     },
+     {
+      "who": "Nour",
+      "en": "What does it have?",
+      "ar": "فيه إيه؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "Sandwiches, tea and water.",
+      "ar": "ساندوتشات وشاي ومية."
+     },
+     {
+      "who": "Nour",
+      "en": "How much is a sandwich?",
+      "ar": "الساندوتش بكام؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "Twenty pounds.",
+      "ar": "بعشرين جنيه."
+     },
+     {
+      "who": "Nour",
+      "en": "I'll take one with tea.",
+      "ar": "هاخد واحد مع شاي."
+     },
+     {
+      "who": "Assistant",
+      "en": "It will come in ten minutes.",
+      "ar": "هيوصل في عشر دقايق."
+     },
+     {
+      "who": "Nour",
+      "en": "Thank you. Where is the toilet?",
+      "ar": "شكرًا. الحمام فين؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "At the end of this carriage.",
+      "ar": "في آخر العربة دي."
+     }
+    ]
+   },
+   {
+    "title": "السؤال عن فندق قريب",
+    "level": "A1",
+    "lines": [
+     {
+      "who": "Ali",
+      "en": "Is there a hotel near the station?",
+      "ar": "فيه فندق قريب من المحطة؟"
+     },
+     {
+      "who": "Hassan",
+      "en": "Yes, two small ones on this street.",
+      "ar": "أيوه، اتنين صغيرين في الشارع ده."
+     },
+     {
+      "who": "Ali",
+      "en": "Which one is cheaper?",
+      "ar": "أنهي واحد أرخص؟"
+     },
+     {
+      "who": "Hassan",
+      "en": "The one on the left.",
+      "ar": "اللي على الشمال."
+     },
+     {
+      "who": "Ali",
+      "en": "Is it clean?",
+      "ar": "نضيف؟"
+     },
+     {
+      "who": "Hassan",
+      "en": "Yes, my cousin stayed there.",
+      "ar": "أيوه، ابن عمي قعد فيه."
+     },
+     {
+      "who": "Ali",
+      "en": "How much for one night?",
+      "ar": "بكام الليلة؟"
+     },
+     {
+      "who": "Hassan",
+      "en": "About four hundred pounds.",
+      "ar": "حوالي أربعميت جنيه."
+     },
+     {
+      "who": "Ali",
+      "en": "That's fine. Thank you.",
+      "ar": "ده تمام. شكرًا."
      }
     ]
    }
@@ -2330,6 +2300,108 @@
       "ar": "لا، شكرًا."
      }
     ]
+   },
+   {
+    "title": "في محل النضارات",
+    "level": "A1",
+    "lines": [
+     {
+      "who": "Hassan",
+      "en": "I need glasses for reading.",
+      "ar": "محتاج نضارة للقراية."
+     },
+     {
+      "who": "Assistant",
+      "en": "Do you have a paper from the doctor?",
+      "ar": "معاك ورقة من الدكتور؟"
+     },
+     {
+      "who": "Hassan",
+      "en": "Yes, I brought it with me.",
+      "ar": "أيوه، جبتها معايا."
+     },
+     {
+      "who": "Assistant",
+      "en": "Try these two.",
+      "ar": "جرب الاتنين دول."
+     },
+     {
+      "who": "Hassan",
+      "en": "The letters are clear with this one.",
+      "ar": "الحروف واضحة في دي."
+     },
+     {
+      "who": "Assistant",
+      "en": "That's good. It costs four hundred.",
+      "ar": "ده حلو. بتكلف أربعميت."
+     },
+     {
+      "who": "Hassan",
+      "en": "Is the frame strong?",
+      "ar": "الإطار قوي؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "Yes, it has a one-year guarantee.",
+      "ar": "أيوه، معاه ضمان سنة."
+     },
+     {
+      "who": "Hassan",
+      "en": "OK. I'll take them.",
+      "ar": "تمام. هاخدها."
+     }
+    ]
+   },
+   {
+    "title": "الدفع في الكاشير",
+    "level": "A2",
+    "lines": [
+     {
+      "who": "Mona",
+      "en": "How much is everything?",
+      "ar": "كل ده بكام؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "Two hundred and forty pounds.",
+      "ar": "ميتين وأربعين جنيه."
+     },
+     {
+      "who": "Mona",
+      "en": "Can I use my card?",
+      "ar": "أقدر أستخدم الكارت بتاعي؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "The machine is not working today.",
+      "ar": "الماكينة مش شغالة النهارده."
+     },
+     {
+      "who": "Mona",
+      "en": "Do you have a cash machine near here?",
+      "ar": "فيه ماكينة فلوس قريبة من هنا؟"
+     },
+     {
+      "who": "Assistant",
+      "en": "Yes, next to the door.",
+      "ar": "أيوه، جنب الباب."
+     },
+     {
+      "who": "Mona",
+      "en": "OK. I'll get the money.",
+      "ar": "تمام. هجيب الفلوس."
+     },
+     {
+      "who": "Assistant",
+      "en": "I'll keep your things here.",
+      "ar": "هسيب حاجاتك هنا."
+     },
+     {
+      "who": "Mona",
+      "en": "Thank you. I'll be back in two minutes.",
+      "ar": "شكرًا. هرجع في دقيقتين."
+     }
+    ]
    }
   ],
   "openers": [
@@ -2856,6 +2928,103 @@
       "ar": "اتفضل الفلوس. شكرًا."
      }
     ]
+   },
+   {
+    "title": "طلب زيادة في المطعم",
+    "level": "A1",
+    "lines": [
+     {
+      "who": "Ali",
+      "en": "Excuse me, can I have more bread?",
+      "ar": "لو سمحت، ممكن عيش زيادة؟"
+     },
+     {
+      "who": "Waiter",
+      "en": "Yes, sir. How many pieces?",
+      "ar": "أيوه يا فندم. كام قطعة؟"
+     },
+     {
+      "who": "Ali",
+      "en": "Three, please. And more water.",
+      "ar": "تلاتة لو سمحت. ومية زيادة."
+     },
+     {
+      "who": "Waiter",
+      "en": "Right away.",
+      "ar": "حالاً."
+     },
+     {
+      "who": "Ali",
+      "en": "Also, the rice is a little cold.",
+      "ar": "وكمان الرز ساقع شوية."
+     },
+     {
+      "who": "Waiter",
+      "en": "I'll bring a hot plate for you.",
+      "ar": "هجيبلك طبق سخن."
+     },
+     {
+      "who": "Ali",
+      "en": "Thank you. That's kind.",
+      "ar": "شكرًا. ده لطف."
+     },
+     {
+      "who": "Waiter",
+      "en": "Sorry about that, sir.",
+      "ar": "آسف على ده يا فندم."
+     }
+    ]
+   },
+   {
+    "title": "في مطعم سمك",
+    "level": "A2",
+    "lines": [
+     {
+      "who": "Hassan",
+      "en": "What fish do you have today?",
+      "ar": "عندكم سمك إيه النهارده؟"
+     },
+     {
+      "who": "Waiter",
+      "en": "We have sea bass and tilapia.",
+      "ar": "عندنا قاروص وبلطي."
+     },
+     {
+      "who": "Hassan",
+      "en": "Which one is better for grilling?",
+      "ar": "أنهي أحسن للشوي؟"
+     },
+     {
+      "who": "Waiter",
+      "en": "The sea bass is very good.",
+      "ar": "القاروص حلو جدًا."
+     },
+     {
+      "who": "Hassan",
+      "en": "Is it fresh?",
+      "ar": "طازة؟"
+     },
+     {
+      "who": "Waiter",
+      "en": "Yes, it came this morning.",
+      "ar": "أيوه، وصل النهارده الصبح."
+     },
+     {
+      "who": "Hassan",
+      "en": "OK, one sea bass with rice.",
+      "ar": "تمام، قاروصة مع رز."
+     },
+     {
+      "who": "Waiter",
+      "en": "Do you want it with lemon?",
+      "ar": "تحبها بليمون؟"
+     },
+     {
+      "who": "Hassan",
+      "en": "Yes, and a small salad.",
+      "ar": "أيوه، وسلطة صغيرة."
+     }
+    ]
    }
   ],
   "openers": [
@@ -3371,6 +3540,103 @@
       "who": "Nour",
       "en": "OK, I'll try. Thank you.",
       "ar": "تمام، هجرب. شكرًا."
+     }
+    ]
+   },
+   {
+    "title": "قياس الضغط",
+    "level": "A1",
+    "lines": [
+     {
+      "who": "Doctor",
+      "en": "Your blood pressure is a little high.",
+      "ar": "ضغطك عالي شوية."
+     },
+     {
+      "who": "Hassan",
+      "en": "Is that a problem?",
+      "ar": "ده مشكلة؟"
+     },
+     {
+      "who": "Doctor",
+      "en": "Not now. Do you eat a lot of salt?",
+      "ar": "مش دلوقتي. بتاكل ملح كتير؟"
+     },
+     {
+      "who": "Hassan",
+      "en": "Yes, I like salty food.",
+      "ar": "أيوه، بحب الأكل المالح."
+     },
+     {
+      "who": "Doctor",
+      "en": "Eat less salt and walk every day.",
+      "ar": "قلل الملح وامشي كل يوم."
+     },
+     {
+      "who": "Hassan",
+      "en": "Will I take medicine?",
+      "ar": "هاخد دوا؟"
+     },
+     {
+      "who": "Doctor",
+      "en": "No, we will check it again in a month.",
+      "ar": "لا، هنقيسه تاني بعد شهر."
+     },
+     {
+      "who": "Hassan",
+      "en": "OK. Thank you.",
+      "ar": "تمام. شكرًا."
+     }
+    ]
+   },
+   {
+    "title": "ألم في المعدة",
+    "level": "A2",
+    "lines": [
+     {
+      "who": "Doctor",
+      "en": "Where does it hurt?",
+      "ar": "بيوجعك فين؟"
+     },
+     {
+      "who": "Mona",
+      "en": "Here, under my chest.",
+      "ar": "هنا، تحت صدري."
+     },
+     {
+      "who": "Doctor",
+      "en": "When do you feel it?",
+      "ar": "بتحسي بيه إمتى؟"
+     },
+     {
+      "who": "Mona",
+      "en": "After I eat, especially at night.",
+      "ar": "بعد الأكل، خصوصًا بالليل."
+     },
+     {
+      "who": "Doctor",
+      "en": "Do you eat late?",
+      "ar": "بتاكلي متأخر؟"
+     },
+     {
+      "who": "Mona",
+      "en": "Yes, sometimes at eleven.",
+      "ar": "أيوه، ساعات الساعة حداشر."
+     },
+     {
+      "who": "Doctor",
+      "en": "Eat early and eat less at night.",
+      "ar": "كلي بدري وقللي الأكل بالليل."
+     },
+     {
+      "who": "Mona",
+      "en": "Do I need a test?",
+      "ar": "محتاجة تحليل؟"
+     },
+     {
+      "who": "Doctor",
+      "en": "Yes, a small test in the morning.",
+      "ar": "أيوه، تحليل صغير الصبح."
      }
     ]
    }
@@ -5738,8 +6004,8 @@
      },
      {
       "who": "Mona",
-      "en": "Is it far?",
-      "ar": "بعيد؟"
+      "en": "Is it a long way?",
+      "ar": "المسافة طويلة؟"
      },
      {
       "who": "Hassan",
@@ -6685,8 +6951,8 @@
      },
      {
       "who": "Ali",
-      "en": "About forty minutes.",
-      "ar": "حوالي أربعين دقيقة."
+      "en": "Forty minutes, sometimes more.",
+      "ar": "أربعين دقيقة، وساعات أكتر."
      },
      {
       "who": "Omar",
@@ -6716,8 +6982,8 @@
      },
      {
       "who": "Nour",
-      "en": "Did you eat anything?",
-      "ar": "أكلتي حاجة؟"
+      "en": "Have you eaten anything today?",
+      "ar": "أكلتي حاجة النهارده؟"
      },
      {
       "who": "Sara",
