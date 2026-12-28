@@ -304,8 +304,16 @@ const Store = {
   }
 };
 let SAVE_FAILED = false;
+let PENDING_SAVE = false;
+/* نقطة واحدة للإقلاع: أول ما الكتابة تتفتح، أي حفظ كان مستني بيتنفّذ */
+function markBooted() {
+  BOOTED = true;
+  if (PENDING_SAVE) { PENDING_SAVE = false; try { save(); } catch (e) {} }
+}
 function save() {
-  if (!BOOTED) { try { console.warn('blocked save before boot'); } catch (e) {} return false; }
+  /* قبل الإقلاع: ممنوع نكتب فوق تقدّم المستخدم، بس ممنوع كمان نضيّع الكتابة —
+     بنسجّلها وننفّذها أول ما الإقلاع يخلص. */
+  if (!BOOTED) { PENDING_SAVE = true; return false; }
   let ok = true;
   try { S.savedAt = Date.now(); Store.save(S); } catch (e) { ok = false; }
   if (!ok && !SAVE_FAILED) {
@@ -9997,7 +10005,8 @@ function coachSys() {
     + ' (3) Only when CURRENT STEP type is choice may you say «الصح» and name the right option.'
     + ' (4) When the learner talks about progress, name the exact thing he finished today with its score from LEARNER CONTEXT.'
     + ' (5) Never invent numbers or activities that are not in the blocks.'
-    + ' (6) Keep it short and friendly: A1 English for examples, Egyptian Arabic for explanation, max 45 words.';
+    + ' (6) Keep it short and friendly: A1 English for examples, Egyptian Arabic for explanation, max 45 words.'
+    + ' (7) Some words have no written pronunciation in the data. Never invent a transliteration: if PRONUNCIATION is absent for a word, tell the learner to use the listen button instead.';
 }
 /* السياق في رسالة تانية — الدالة بترفض أي رسالة فوق ١٢٠٠ حرف */
 function coachCtxMsg() {
@@ -12369,7 +12378,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.280';
+const APP_VER = '5.281';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12844,7 +12853,7 @@ function bind() {
   if (sb) sb.addEventListener('click', () => { S.sound = !S.sound; save(); render(); });
   app.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
     S.theme = b.dataset.themeSet; save(); applyTheme();
-setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش قفل كتابة دايم */ render();
+setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة دايم */ render();
     toast('الوضع: ' + ({ light: 'فاتح', white: 'أبيض', dark: 'غامق' }[S.theme]));
   }));
   app.querySelectorAll('[data-book-del]').forEach((b) => b.addEventListener('click', (e) => {
@@ -13098,7 +13107,7 @@ try {
 } catch (e) {}
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
-try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { BOOTED = true; }).catch(() => { BOOTED = true; }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
+try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { markBooted(); }).catch(() => { markBooted(); }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 /* الجلسة والتشغيل: localStorage أولًا، ولو ضاع نرجّعهم من IDB */
 try { sess = loadSess(); } catch (e) {}
 /* الجلسة المنتهية مش سبب بوابة دخول: التطبيق بيفتح على الحساب والتجديد بيحصل في الخلفية */
