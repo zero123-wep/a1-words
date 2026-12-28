@@ -846,8 +846,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I get up early.",
-     "ar": "بصحى بدري.",
+     "en": "I get up early and spell my name.",
+     "ar": "بصحى بدري وبهجّي اسمي.",
      "bank": "u15-01"
     },
     {
@@ -859,8 +859,8 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I visit my grandmother.",
-     "ar": "بزور جدتي.",
+     "en": "I spell my name, listen to my family and thank them.",
+     "ar": "بهجّي اسمي، وبسمع كلام أهلي، وبشكرهم.",
      "bank": "u15-02"
     },
     {
@@ -872,9 +872,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I listen to my mother.",
-     "ar": "بسمع كلام أمي.",
-     "bank": "u15-06"
+     "en": "I believe and I hope to visit my family.",
+     "ar": "بآمن وبتمنى أزور أهلي.",
+     "bank": "u15-03"
     },
     {
      "n": 7,
@@ -885,9 +885,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I get up at six o'clock.",
-     "ar": "بصحى الساعة ستة.",
-     "bank": "u15-08"
+     "en": "I decide to join and visit my family.",
+     "ar": "قررت أنضم وأزور أهلي.",
+     "bank": "u15-04"
     }
    ]
   },
@@ -1639,7 +1639,7 @@
      "n": 4,
      "who": "b",
      "en": "The post office is in the centre.",
-     "ar": "مكتب البريد في السنتر.",
+     "ar": "مكتب البريد في وسط البلد.",
      "bank": "u26-03"
     },
     {
@@ -1743,14 +1743,14 @@
     {
      "n": 9,
      "who": "a",
-     "en": "So where is the bar?",
-     "ar": "والبار فين؟"
+     "en": "So where is the cafe?",
+     "ar": "والكافيه فين؟"
     },
     {
      "n": 10,
      "who": "b",
-     "en": "The bar is next to the bank.",
-     "ar": "البار جنب البنك.",
+     "en": "The cafe is next to the bank.",
+     "ar": "الكافيه جنب البنك.",
      "bank": "u27-08"
     }
    ]
@@ -1769,8 +1769,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I have a ticket and a passport.",
-     "ar": "معايا تذكرة وباسبور.",
+     "en": "I take a taxi to the station with my luggage.",
+     "ar": "بروح بالتاكسي للمحطة مع شنطة السفر.",
      "bank": "u28-01"
     },
     {
@@ -1782,9 +1782,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I walk to the station every day.",
-     "ar": "بروح المحطة مشي كل يوم.",
-     "bank": "u28-03"
+     "en": "My passport and my ticket are in my suitcase.",
+     "ar": "جواز السفر والتذكرة في شنطة السفر.",
+     "bank": "u28-02"
     },
     {
      "n": 5,
@@ -1795,9 +1795,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I book a room in a hotel.",
-     "ar": "بحجز أوضة في فندق.",
-     "bank": "u28-05"
+     "en": "The train stops at the station near the hotel.",
+     "ar": "القطار بيقف في المحطة اللي جنب الهوتيل.",
+     "bank": "u28-03"
     },
     {
      "n": 7,
@@ -1808,9 +1808,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "The train is at the station now.",
-     "ar": "القطر في المحطة دلوقتي.",
-     "bank": "u28-07"
+     "en": "I ride a bike on the road and walk on the street.",
+     "ar": "بركب عجلة على الطريق وبمشي في الشارع.",
+     "bank": "u28-04"
     },
     {
      "n": 9,
@@ -1821,9 +1821,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "I like the beach in the summer.",
-     "ar": "بحب البحر في الصيف.",
-     "bank": "u28-10"
+     "en": "My trip to the beach is a short journey by car.",
+     "ar": "رحلتي للبحر سفرية قصيرة بالعربية.",
+     "bank": "u28-05"
     }
    ]
   },
@@ -1966,7 +1966,7 @@
      "n": 10,
      "who": "b",
      "en": "The shop in the centre sells shoes and toys.",
-     "ar": "المحل اللي في السنتر بيبيع جزم ولعب.",
+     "ar": "المحل اللي في وسط البلد بيبيع جزم ولعب.",
      "bank": "u30-05"
     }
    ]
@@ -1985,8 +1985,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I work in an office in the city centre.",
-     "ar": "بشتغل في مكتب في وسط البلد.",
+     "en": "I work in an office and I have a meeting today.",
+     "ar": "بشتغل في مكتب وعندي اجتماع النهاردة.",
      "bank": "u31-01"
     },
     {
@@ -1998,9 +1998,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I have a meeting today and the deadline is tomorrow.",
-     "ar": "عندي اجتماع النهارده والموعد النهائي بكرة.",
-     "bank": "u31-03"
+     "en": "The company sends a letter and a message to the customer.",
+     "ar": "الشركة بتبعت خطاب ورسالة للعميل.",
+     "bank": "u31-02"
     },
     {
      "n": 5,
@@ -2011,9 +2011,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I send a message and a letter every day.",
-     "ar": "ببعت رسالة وخطاب كل يوم.",
-     "bank": "u31-04"
+     "en": "The police officer calls the driver.",
+     "ar": "ظابط الشرطة بيكلم السواق.",
+     "bank": "u31-03"
     },
     {
      "n": 7,
@@ -2024,9 +2024,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "The customer is here for a meeting with my company.",
-     "ar": "العميل هنا لاجتماع مع شركتي.",
-     "bank": "u31-07"
+     "en": "I fill in the form and go to the interview for the job.",
+     "ar": "بملا الاستمارة وأروح المقابلة بتاعة الشغل.",
+     "bank": "u31-04"
     },
     {
      "n": 9,
@@ -2037,9 +2037,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "My job is in an office near my house.",
-     "ar": "شغلي في مكتب قريب من بيتي.",
-     "bank": "u31-09"
+     "en": "The singer and the artist work in the shop.",
+     "ar": "المغني والرسام بيشتغلوا في المحل.",
+     "bank": "u31-05"
     },
     {
      "n": 11,
@@ -2050,9 +2050,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "She is a singer and she works in a club.",
-     "ar": "هي مغنية وبتشتغل في كلوب.",
-     "bank": "u31-10"
+     "en": "The farmer pays the assistant.",
+     "ar": "المزارع بيدفع للمساعد.",
+     "bank": "u31-06"
     }
    ]
   },
@@ -2070,8 +2070,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I work full-time and I start work at eight o'clock.",
-     "ar": "بشتغل دوام كامل وببدأ الساعة تمانية.",
+     "en": "I work full time in an office.",
+     "ar": "بشتغل فل تايم في مكتب.",
      "bank": "u32-01"
     },
     {
@@ -2083,9 +2083,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I work hard because I want a promotion.",
-     "ar": "بشتغل بجد عشان عايز ترقية.",
-     "bank": "u32-03"
+     "en": "I look for a job and I apply for it.",
+     "ar": "بدور على شغل وبقدم عليه.",
+     "bank": "u32-02"
     },
     {
      "n": 5,
@@ -2096,9 +2096,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I work from home and I stop at four o'clock.",
-     "ar": "بشتغل من البيت وبوقف الساعة أربعة.",
-     "bank": "u32-05"
+     "en": "I work overtime and I get more money.",
+     "ar": "بشتغل أوفر تايم وباخد فلوس أكتر.",
+     "bank": "u32-03"
     },
     {
      "n": 7,
@@ -2109,9 +2109,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I work as a teacher and I like my job.",
-     "ar": "بشتغل مدرس وبحب شغلي.",
-     "bank": "u32-06"
+     "en": "Our team finishes the product and we start a new part.",
+     "ar": "فريقنا بيخلص المنتج ونبدأ جزء جديد.",
+     "bank": "u32-04"
     },
     {
      "n": 9,
@@ -2122,9 +2122,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "My team has a new worker and a new plan.",
-     "ar": "فريقي فيه واحد جديد وخطة جديدة.",
-     "bank": "u32-09"
+     "en": "The teacher and the writer work from home.",
+     "ar": "المدرس والكاتب بيشتغلوا من البيت.",
+     "bank": "u32-05"
     },
     {
      "n": 11,
@@ -2135,9 +2135,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "I work part-time and I have two jobs.",
-     "ar": "بشتغل دوام جزئي وعندي شغلين.",
-     "bank": "u32-10"
+     "en": "The police officer starts work at eight.",
+     "ar": "ظابط الشرطة بيبدأ شغل الساعة تمانية.",
+     "bank": "u32-06"
     }
    ]
   },
@@ -2410,8 +2410,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "My hobby is football and I play every day.",
-     "ar": "هوايتي الكورة وبلعب كل يوم.",
+     "en": "My hobby is football and I play every week.",
+     "ar": "هوايتي الكورة وببلعب كل أسبوع.",
      "bank": "u36-01"
     },
     {
@@ -2423,9 +2423,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I swim in the sea and I play tennis.",
-     "ar": "بسبح في البحر وبلعب تنس.",
-     "bank": "u36-03"
+     "en": "I like to draw and paint in my free time.",
+     "ar": "بحب أرسم وألوان في وقت فراغي.",
+     "bank": "u36-02"
     },
     {
      "n": 5,
@@ -2436,9 +2436,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "What do you do in your free time?",
-     "ar": "بتعمل إيه في وقت فراغك؟",
-     "bank": "u36-04"
+     "en": "I sing a song and dance with my friends.",
+     "ar": "بغني أغنية وأرقص مع صحابي.",
+     "bank": "u36-03"
     },
     {
      "n": 7,
@@ -2449,9 +2449,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I like playing football with my friends every week.",
-     "ar": "بحب ألعب كورة مع صحابي كل أسبوع.",
-     "bank": "u36-05"
+     "en": "She plays tennis and I play volleyball.",
+     "ar": "هي بتلعب تنس وأنا بيلعب ڤولي.",
+     "bank": "u36-04"
     },
     {
      "n": 9,
@@ -2462,9 +2462,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "I enjoy the match because my player wins.",
-     "ar": "بستمتع بالماتش لأن لعيبي كسب.",
-     "bank": "u36-08"
+     "en": "I take a photo of the game with my camera.",
+     "ar": "باخد صورة للماتش بالكاميرا.",
+     "bank": "u36-05"
     },
     {
      "n": 11,
@@ -2475,9 +2475,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "I dance and I sing with my friends.",
-     "ar": "برقص وبغني مع صحابي.",
-     "bank": "u36-10"
+     "en": "He is a good player and he wants to win the match.",
+     "ar": "هو لاعب شاطر وعايز يكسب الماتش.",
+     "bank": "u36-06"
     }
    ]
   },
@@ -2934,7 +2934,7 @@
      "n": 4,
      "who": "b",
      "en": "Put the bag down next to the door and go outside.",
-     "ar": "حط الشنطة تحت جنب الباب واخرج بره.",
+     "ar": "حط الشنطة جنب الباب.",
      "bank": "u42-02"
     },
     {
@@ -3058,7 +3058,7 @@
      "n": 10,
      "who": "b",
      "en": "The book is still out on the table, and the keys are there too.",
-     "ar": "الكتاب لسه بره على الترابيزة، والمفاتيح هناك كمان.",
+     "ar": "الكتاب لسه على الترابيزة.",
      "bank": "u43-05"
     },
     {

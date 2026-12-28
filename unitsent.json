@@ -884,67 +884,55 @@
   },
   {
    "unit": 15,
-   "count": 10,
+   "count": 8,
    "sentences": [
     {
      "id": "u15-01",
-     "en": "I get up early.",
-     "ar": "بصحى بدري.",
-     "len": 4
+     "en": "I get up early and spell my name.",
+     "ar": "بصحى بدري وبهجّي اسمي.",
+     "len": 8
     },
     {
      "id": "u15-02",
-     "en": "I visit my grandmother.",
-     "ar": "بزور جدتي.",
-     "len": 4
+     "en": "I spell my name, listen to my family and thank them.",
+     "ar": "بهجّي اسمي، وبسمع كلام أهلي، وبشكرهم.",
+     "len": 11
     },
     {
      "id": "u15-03",
-     "en": "I hope you are here.",
-     "ar": "أتمنى تكون هنا.",
-     "len": 5
+     "en": "I believe and I hope to visit my family.",
+     "ar": "بآمن وبتمنى أزور أهلي.",
+     "len": 9
     },
     {
      "id": "u15-04",
-     "en": "I thank my friend.",
-     "ar": "بشكر صاحبي.",
-     "len": 4
+     "en": "I decide to join and visit my family.",
+     "ar": "قررت أنضم وأزور أهلي.",
+     "len": 8
     },
     {
      "id": "u15-05",
-     "en": "I carry my baby.",
-     "ar": "بشيل بيبيي.",
-     "len": 4
+     "en": "I listen, follow and then pick the answer.",
+     "ar": "بسمع، وأتابع، وبعدين أختار الإجابة.",
+     "len": 8
     },
     {
      "id": "u15-06",
-     "en": "I listen to my mother.",
-     "ar": "بسمع كلام أمي.",
-     "len": 5
+     "en": "I fill the card, spell my name and return it.",
+     "ar": "بملا الكارت، وأهجّي اسمي، وأرجّعه.",
+     "len": 10
     },
     {
      "id": "u15-07",
-     "en": "I spell my name.",
-     "ar": "بتهجى اسمي.",
-     "len": 4
+     "en": "I climb up and pick, then I fall.",
+     "ar": "بطلع وأقطف، وبعدين أقع.",
+     "len": 8
     },
     {
      "id": "u15-08",
-     "en": "I get up at six o'clock.",
-     "ar": "بصحى الساعة ستة.",
-     "len": 6
-    },
-    {
-     "id": "u15-09",
-     "en": "I follow my father.",
-     "ar": "بروح ورا بابا.",
-     "len": 4
-    },
-    {
-     "id": "u15-10",
-     "en": "I laugh at my brother.",
-     "ar": "بضحك على أخويا.",
-     "len": 5
+     "en": "I believe you can become a good friend and visit me.",
+     "ar": "بآمن إنك تقدر تبقى صاحب كويس وتزورني.",
+     "len": 11
     }
    ]
   },
@@ -1680,8 +1668,8 @@
     },
     {
      "id": "u27-08",
-     "en": "The bar is next to the bank.",
-     "ar": "البار جنب البنك.",
+     "en": "The cafe is next to the bank.",
+     "ar": "الكافيه جنب البنك.",
      "len": 7
     },
     {
@@ -1700,67 +1688,55 @@
   },
   {
    "unit": 28,
-   "count": 10,
+   "count": 8,
    "sentences": [
     {
      "id": "u28-01",
-     "en": "I have a ticket and a passport.",
-     "ar": "معايا تذكرة وباسبور.",
-     "len": 7
+     "en": "I take a taxi to the station with my luggage.",
+     "ar": "بروح بالتاكسي للمحطة مع شنطة السفر.",
+     "len": 10
     },
     {
      "id": "u28-02",
-     "en": "The bus is at the station on time.",
-     "ar": "الاتوبيس في المحطة في ميعاده.",
-     "len": 8
+     "en": "My passport and my ticket are in my suitcase.",
+     "ar": "جواز السفر والتذكرة في شنطة السفر.",
+     "len": 9
     },
     {
      "id": "u28-03",
-     "en": "I walk to the station every day.",
-     "ar": "بروح المحطة مشي كل يوم.",
-     "len": 7
+     "en": "The train stops at the station near the hotel.",
+     "ar": "القطار بيقف في المحطة اللي جنب الهوتيل.",
+     "len": 9
     },
     {
      "id": "u28-04",
-     "en": "I take a taxi to the airport.",
-     "ar": "بركب تاكسي للمطار.",
-     "len": 7
+     "en": "I ride a bike on the road and walk on the street.",
+     "ar": "بركب عجلة على الطريق وبمشي في الشارع.",
+     "len": 12
     },
     {
      "id": "u28-05",
-     "en": "I book a room in a hotel.",
-     "ar": "بحجز أوضة في فندق.",
-     "len": 7
+     "en": "My trip to the beach is a short journey by car.",
+     "ar": "رحلتي للبحر سفرية قصيرة بالعربية.",
+     "len": 11
     },
     {
      "id": "u28-06",
-     "en": "My suitcase is big and my bag is small.",
-     "ar": "شنطة سفري كبيرة وشنطتي صغيرة.",
-     "len": 9
+     "en": "The hotel near the airport has a room for us.",
+     "ar": "الهوتيل اللي جنب المطار فيه أوضة لينا.",
+     "len": 10
     },
     {
      "id": "u28-07",
-     "en": "The train is at the station now.",
-     "ar": "القطر في المحطة دلوقتي.",
-     "len": 7
-    },
-    {
-     "id": "u28-08",
-     "en": "I drive a car to the station every day.",
-     "ar": "بسوق عربية للمحطة كل يوم.",
+     "en": "The plane flies over the mountain to the sea.",
+     "ar": "الطيارة بتطير فوق الجبل للبحر.",
      "len": 9
     },
     {
-     "id": "u28-09",
-     "en": "There is a map in my bag.",
-     "ar": "فيه خريطة في شنطتي.",
-     "len": 7
-    },
-    {
-     "id": "u28-10",
-     "en": "I like the beach in the summer.",
-     "ar": "بحب البحر في الصيف.",
-     "len": 7
+     "id": "u28-08",
+     "en": "The map and the ticket for the journey are in my bag.",
+     "ar": "الخريطة والتذكرة بتاعة السفرية في شنطتي.",
+     "len": 12
     }
    ]
   },
@@ -1904,66 +1880,60 @@
   },
   {
    "unit": 31,
-   "count": 10,
+   "count": 9,
    "sentences": [
     {
      "id": "u31-01",
-     "en": "I work in an office in the city centre.",
-     "ar": "بشتغل في مكتب في وسط البلد.",
-     "len": 9
+     "en": "I work in an office and I have a meeting today.",
+     "ar": "بشتغل في مكتب وعندي اجتماع النهاردة.",
+     "len": 11
     },
     {
      "id": "u31-02",
-     "en": "My company is big and I have a new job.",
-     "ar": "شركتي كبيرة وعندي شغل جديد.",
-     "len": 10
+     "en": "The company sends a letter and a message to the customer.",
+     "ar": "الشركة بتبعت خطاب ورسالة للعميل.",
+     "len": 11
     },
     {
      "id": "u31-03",
-     "en": "I have a meeting today and the deadline is tomorrow.",
-     "ar": "عندي اجتماع النهارده والموعد النهائي بكرة.",
-     "len": 10
+     "en": "The police officer calls the driver.",
+     "ar": "ظابط الشرطة بيكلم السواق.",
+     "len": 6
     },
     {
      "id": "u31-04",
-     "en": "I send a message and a letter every day.",
-     "ar": "ببعت رسالة وخطاب كل يوم.",
-     "len": 9
+     "en": "I fill in the form and go to the interview for the job.",
+     "ar": "بملا الاستمارة وأروح المقابلة بتاعة الشغل.",
+     "len": 13
     },
     {
      "id": "u31-05",
-     "en": "My father is a driver and he works here.",
-     "ar": "بابا سواق وبيشتغل هنا.",
+     "en": "The singer and the artist work in the shop.",
+     "ar": "المغني والرسام بيشتغلوا في المحل.",
      "len": 9
     },
     {
      "id": "u31-06",
-     "en": "I have a plan for my new job.",
-     "ar": "عندي خطة لشغلي الجديد.",
-     "len": 8
+     "en": "The farmer pays the assistant.",
+     "ar": "المزارع بيدفع للمساعد.",
+     "len": 5
     },
     {
      "id": "u31-07",
-     "en": "The customer is here for a meeting with my company.",
-     "ar": "العميل هنا لاجتماع مع شركتي.",
-     "len": 10
+     "en": "My plan for work is in the message.",
+     "ar": "خطتي للشغل في الرسالة.",
+     "len": 8
     },
     {
      "id": "u31-08",
-     "en": "I send a report to my company every week.",
-     "ar": "ببعت تقرير للشركة كل أسبوع.",
-     "len": 9
+     "en": "I send a letter to the office about the business.",
+     "ar": "ببعت خطاب للمكتب عن البيزنس.",
+     "len": 10
     },
     {
      "id": "u31-09",
-     "en": "My job is in an office near my house.",
-     "ar": "شغلي في مكتب قريب من بيتي.",
-     "len": 9
-    },
-    {
-     "id": "u31-10",
-     "en": "She is a singer and she works in a club.",
-     "ar": "هي مغنية وبتشتغل في كلوب.",
+     "en": "My job has a deadline and I send the report.",
+     "ar": "شغلي ليه ميعاد نهائي وببعت التقرير.",
      "len": 10
     }
    ]
@@ -1974,62 +1944,62 @@
    "sentences": [
     {
      "id": "u32-01",
-     "en": "I work full-time and I start work at eight o'clock.",
-     "ar": "بشتغل دوام كامل وببدأ الساعة تمانية.",
-     "len": 10
+     "en": "I work full time in an office.",
+     "ar": "بشتغل فل تايم في مكتب.",
+     "len": 7
     },
     {
      "id": "u32-02",
-     "en": "I look for a job and I have an interview.",
-     "ar": "بدور على شغل وعندي مقابلة.",
+     "en": "I look for a job and I apply for it.",
+     "ar": "بدور على شغل وبقدم عليه.",
      "len": 10
     },
     {
      "id": "u32-03",
-     "en": "I work hard because I want a promotion.",
-     "ar": "بشتغل بجد عشان عايز ترقية.",
+     "en": "I work overtime and I get more money.",
+     "ar": "بشتغل أوفر تايم وباخد فلوس أكتر.",
      "len": 8
     },
     {
      "id": "u32-04",
-     "en": "My team is big and we work together every day.",
-     "ar": "فريقي كبير وبنشتغل مع بعض كل يوم.",
-     "len": 10
+     "en": "Our team finishes the product and we start a new part.",
+     "ar": "فريقنا بيخلص المنتج ونبدأ جزء جديد.",
+     "len": 11
     },
     {
      "id": "u32-05",
-     "en": "I work from home and I stop at four o'clock.",
-     "ar": "بشتغل من البيت وبوقف الساعة أربعة.",
-     "len": 10
+     "en": "The teacher and the writer work from home.",
+     "ar": "المدرس والكاتب بيشتغلوا من البيت.",
+     "len": 8
     },
     {
      "id": "u32-06",
-     "en": "I work as a teacher and I like my job.",
-     "ar": "بشتغل مدرس وبحب شغلي.",
-     "len": 10
+     "en": "The police officer starts work at eight.",
+     "ar": "ظابط الشرطة بيبدأ شغل الساعة تمانية.",
+     "len": 7
     },
     {
      "id": "u32-07",
-     "en": "My sister is a writer and she works from home.",
-     "ar": "أختي كاتبة وبتشتغل من البيت.",
+     "en": "I take a break at work and post a message.",
+     "ar": "باخد بريك في الشغل وببعت رسالة.",
      "len": 10
     },
     {
      "id": "u32-08",
-     "en": "I work hard for money and for my family.",
-     "ar": "بشتغل بجد عشان الفلوس وعشان عيلتي.",
-     "len": 9
+     "en": "The worker posts the product to the office.",
+     "ar": "العامل بيبعت المنتج للمكتب.",
+     "len": 8
     },
     {
      "id": "u32-09",
-     "en": "My team has a new worker and a new plan.",
-     "ar": "فريقي فيه واحد جديد وخطة جديدة.",
-     "len": 10
+     "en": "I want a promotion and a new skill for my job.",
+     "ar": "عايز ترقية ومهارة جديدة لشغلي.",
+     "len": 11
     },
     {
      "id": "u32-10",
-     "en": "I work part-time and I have two jobs.",
-     "ar": "بشتغل دوام جزئي وعندي شغلين.",
+     "en": "My career is hard but I get money.",
+     "ar": "مسيرتي صعبة بس باخد فلوس.",
      "len": 8
     }
    ]
@@ -2228,67 +2198,61 @@
   },
   {
    "unit": 36,
-   "count": 10,
+   "count": 9,
    "sentences": [
     {
      "id": "u36-01",
-     "en": "My hobby is football and I play every day.",
-     "ar": "هوايتي الكورة وبلعب كل يوم.",
+     "en": "My hobby is football and I play every week.",
+     "ar": "هوايتي الكورة وببلعب كل أسبوع.",
      "len": 9
     },
     {
      "id": "u36-02",
-     "en": "I play football and I sing a song.",
-     "ar": "بلعب كورة وبغني أغنية.",
-     "len": 8
+     "en": "I like to draw and paint in my free time.",
+     "ar": "بحب أرسم وألوان في وقت فراغي.",
+     "len": 10
     },
     {
      "id": "u36-03",
-     "en": "I swim in the sea and I play tennis.",
-     "ar": "بسبح في البحر وبلعب تنس.",
+     "en": "I sing a song and dance with my friends.",
+     "ar": "بغني أغنية وأرقص مع صحابي.",
      "len": 9
     },
     {
      "id": "u36-04",
-     "en": "What do you do in your free time?",
-     "ar": "بتعمل إيه في وقت فراغك؟",
-     "len": 8
+     "en": "She plays tennis and I play volleyball.",
+     "ar": "هي بتلعب تنس وأنا بيلعب ڤولي.",
+     "len": 7
     },
     {
      "id": "u36-05",
-     "en": "I like playing football with my friends every week.",
-     "ar": "بحب ألعب كورة مع صحابي كل أسبوع.",
-     "len": 9
-    },
-    {
-     "id": "u36-06",
-     "en": "I don't like watching films at home in the evening.",
-     "ar": "مش بحب أتفرج على أفلام في البيت بالليل.",
+     "en": "I take a photo of the game with my camera.",
+     "ar": "باخد صورة للماتش بالكاميرا.",
      "len": 10
     },
     {
+     "id": "u36-06",
+     "en": "He is a good player and he wants to win the match.",
+     "ar": "هو لاعب شاطر وعايز يكسب الماتش.",
+     "len": 12
+    },
+    {
      "id": "u36-07",
-     "en": "I play tennis and I run every day.",
-     "ar": "بلعب تنس وبجري كل يوم.",
-     "len": 8
+     "en": "I hate to lose a game.",
+     "ar": "بكره أخسر ماتش.",
+     "len": 6
     },
     {
      "id": "u36-08",
-     "en": "I enjoy the match because my player wins.",
-     "ar": "بستمتع بالماتش لأن لعيبي كسب.",
-     "len": 8
+     "en": "We watch a programme, a film or a video at home.",
+     "ar": "بنشاهد برنامج أو فيلم أو فيديو في البيت.",
+     "len": 11
     },
     {
      "id": "u36-09",
-     "en": "I watch a film and I enjoy it.",
-     "ar": "بتفرج على فيلم وبستمتع بيه.",
-     "len": 8
-    },
-    {
-     "id": "u36-10",
-     "en": "I dance and I sing with my friends.",
-     "ar": "برقص وبغني مع صحابي.",
-     "len": 8
+     "en": "I run, swim and play a game in the summer.",
+     "ar": "بجري وأعوم وألعب لعبة في الصيف.",
+     "len": 10
     }
    ]
   },

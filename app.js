@@ -1103,6 +1103,7 @@ const IC = {
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M18.5 7H21M4 17h3.5M13 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="10.2" cy="17" r="2.2"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V5.4A1.4 1.4 0 0 1 10.6 4h2.8a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.6 7l.8 12.2A1.9 1.9 0 0 0 9.3 21h5.4a1.9 1.9 0 0 0 1.9-1.8L17.4 7"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.6l4.6 4.6L19.4 7"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg>',
@@ -1525,7 +1526,11 @@ function recoMistakeLine(f) {
     const tail = (word && /^[A-Za-z][A-Za-z' -]*$/.test(word) && word.toLowerCase() !== said.toLowerCase())
       ? ' — راجع كلمة «' + word.slice(0, 20) + '»'
       : ' — راجع القاعدة.';
-    return 'كتبت «' + said.slice(0, 40) + '» والصح «' + right.slice(0, 40) + '»' + tail;
+    /* b122: ممنوع القص في نص كلمة — الجملة تتعرض كاملة أو تختفي */
+    const cut = (v) => (v.length <= 60 ? v : '');
+    const sFull = cut(said), rFull = cut(right);
+    if (!sFull || !rFull) continue;
+    return 'كتبت «' + sFull + '» والصح «' + rFull + '»' + tail;
   }
   return '';
 }
@@ -2256,14 +2261,20 @@ function screenSession() {
         <input id="sprodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب الكلمة…" style="width:100%">
         <button class="btn primary full" style="margin-top:10px;padding:13px" data-sprodcheck="1">تحقق</button>
       </div>` : `<div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px">
-        <p class="kbd" style="text-align:center">${isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح'}</p>
-        <div class="enw en" style="font-family:Manrope;font-size:30px;font-weight:800;text-align:center;margin:8px 0 10px">${it.en}${wHint(it)}</div>
-        <button class="spk" style="margin:0 auto 12px" aria-label="اسمع" data-say="${sayOf(it)}">${ico('vol', 18)}</button>
-        <div class="col" style="gap:9px">
-          ${(sess.ask ? sess.ask.opts : []).map((o, i) => `<button class="qopt" data-qopt="${i}" ${sess.ask && sess.ask.picked !== null ? 'disabled' : ''} style="width:100%;${sess.ask && sess.ask.picked !== null && i === sess.ask.a ? 'border-color:var(--mint);background:var(--tint-mint)' : (sess.ask && sess.ask.picked === i ? 'border-color:var(--rose);background:var(--tint-rose)' : '')}"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
+        <div class="qhero">
+          <div class="qw">${it.en}${wHint(it)}</div>
+          <button class="spk" aria-label="اسمع" data-say="${sayOf(it)}">${ico('vol', 18)}</button>
+          <div class="qh">${isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح'}</div>
+        </div>
+        <div class="col" style="gap:8px;margin-top:12px">
+          ${(sess.ask ? sess.ask.opts : []).map((o, i) => {
+            const a = sess.ask, locked = a && a.picked !== null;
+            const st = !locked ? '' : (i === a.a ? 'good' : (a.picked === i ? 'bad' : ''));
+            return qOptRow('data-qopt', i, o, st, locked);
+          }).join('')}
         </div>
         ${sess.ask && sess.ask.picked !== null && sess.ask.picked !== sess.ask.a ? explainHtml(explainInPlace('إيه معنى ' + it.en + '؟', sess.ask.opts, sess.ask.opts[sess.ask.picked], it.why || '', 'sess')) : ''}
-        ${sess.ask && sess.ask.picked !== null ? `<button class="btn primary full" style="margin-top:14px" data-qnext="1">${sess.ask.picked === sess.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
+        ${sess.ask && sess.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px;height:48px;padding:0 14px" data-qnext="1">${sess.ask.picked === sess.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
       </div>`)}
     </div>
   </div>`;
@@ -2621,10 +2632,8 @@ function screenQuiz() {
           else if (idx === quiz.picked) cls += ' bad';
         }
         const letter = ['A', 'B', 'C', 'D'][idx] || '';
-        return `<button class="${cls}" data-opt="${idx}" ${quiz.picked !== null ? 'disabled' : ''}>
-          <span class="lt">${letter}</span>
-          <span class="tx">${q.kind === 'ar2en' ? `<span class="en">${txt}</span>` : txt}</span>
-        </button>`;
+        const st2 = cls.indexOf('good') >= 0 ? 'good' : cls.indexOf('bad') >= 0 ? 'bad' : '';
+        return qOptRow('data-opt', idx, (q.kind === 'ar2en' ? `<span class="en">${txt}</span>` : txt), st2, quiz.picked !== null);
       }).join('')}
     </div>
 
@@ -2822,7 +2831,7 @@ function screenBook() {
   };
   return `<div class="screen"><div class="md">
     <div class="head">
-      <div><div class="h1">دفتر الأخطاء</div><div class="sub">${cnt(total, 'mistake')} محتاجة تكرار</div></div>
+      <div><div class="h1">دفتر الأخطاء</div></div>
     </div>
 
     ${bookRecoCard()}
@@ -2848,14 +2857,20 @@ function screenBook() {
         <span class="chip">التكرار ${fmt(Math.min(BOOKP.i + 1, n))} من ${fmt(n)}</span>
       </div>
       <div style="margin-top:8px"><span class="chip" style="background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">${fmt(bookStreak(cur.id))} من ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</span></div>
-      <div class="enw en" style="font-family:Manrope;font-size:30px;font-weight:800;text-align:center;margin:14px 0 6px">${cur.en}${wHint(cur)}</div>
-      <button class="spk" style="margin:0 auto 12px" aria-label="اسمع" data-say="${sayOf(cur)}">${ico('vol', 18)}</button>
-      <p class="kbd" style="text-align:center;margin-bottom:10px">إيه معناها؟</p>
+      <div class="qhero">
+        <div class="qw">${cur.en}${wHint(cur)}</div>
+        <button class="spk" aria-label="اسمع" data-say="${sayOf(cur)}">${ico('vol', 18)}</button>
+        <div class="qh">إيه معناها؟</div>
+      </div>
       <div class="col" style="gap:9px">
-        ${(BOOKP.ask ? BOOKP.ask.opts : []).map((o, i) => `<button class="qopt" data-bopt="${i}" ${BOOKP.ask && BOOKP.ask.picked !== null ? 'disabled' : ''} style="width:100%;${optCls(i)}"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
+        ${(BOOKP.ask ? BOOKP.ask.opts : []).map((o, i) => {
+          const a = BOOKP.ask, locked = a && a.picked !== null;
+          const st = !locked ? '' : (i === a.a ? 'good' : (a.picked === i ? 'bad' : ''));
+          return qOptRow('data-bopt', i, o, st, locked);
+        }).join('')}
       </div>
       ${BOOKP.ask && BOOKP.ask.picked !== null && BOOKP.ask.picked !== BOOKP.ask.a ? explainHtml(explainInPlace('إيه معنى ' + cur.en + '؟', BOOKP.ask.opts, BOOKP.ask.opts[BOOKP.ask.picked], cur.why || '', 'book')) : ''}
-      ${BOOKP.ask && BOOKP.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-bnext="1">${BOOKP.ask.picked === BOOKP.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
+      ${BOOKP.ask && BOOKP.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px;height:48px;padding:0 14px" data-bnext="1">${BOOKP.ask.picked === BOOKP.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
     </div>` : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:var(--r-card);background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
       <p style="font-weight:700;margin-top:12px;font-size:16px">خلصت اللعبة دي ✓</p>
@@ -4529,7 +4544,7 @@ function nextStep() {
 
 /* ===== شرح الخطأ بالموديل: المفتاح هو مصدر الحقيقة، والموديل ما بيغيّروش ===== */
 const AI_EXPLAIN = {};
-const AI_EXPLAIN_SYS = 'You explain ONE wrong answer to an Egyptian A1 beginner. Arabic only: Egyptian colloquial, words a beginner already knows, no English explanation of an English mistake. The correct answer is GIVEN to you and is not yours to decide. Never invent or change it. If you think the given answer is wrong, do not correct it and do not explain: return {"disagree":true,"why":"","right":"","rule":""}. Otherwise return JSON only: {"disagree":false,"why":"سبب واحد قصير بالعامية المصرية (٦ كلمات أو أقل) ليه اختياره غلط","right":"الإجابة الصح زي ما اتعطتلك بالحرف","rule":"قاعدة واحدة في جملة واحدة بالعامية المصرية"} Never praise, never greet, never write a paragraph, no markdown.';
+const AI_EXPLAIN_SYS = 'You explain ONE wrong answer to an Egyptian A1 beginner. Arabic only: Egyptian colloquial, words a beginner already knows, no English explanation of an English mistake. The correct answer is GIVEN to you and is not yours to decide. Never invent or change it. If you think the given answer is wrong, do not correct it and do not explain: return {"disagree":true,"why":"","right":"","rule":""}. Otherwise return JSON only: {"disagree":false,"why":"سبب واحد قصير بالعامية المصرية (٦ كلمات أو أقل) ليه اختياره غلط","right":"الإجابة الصح زي ما اتعطتلك بالحرف","rule":"قاعدة واحدة في جملة واحدة بالعامية المصرية"} Never repeat the text of any option (wrong or right) word-for-word inside "why" — name the rule instead (الفعل، الاسم، الصفة، الزمن، المعنى، الجمع، حرف الجر). Two sentences maximum. Never praise, never greet, never write a paragraph, no markdown.';
 function aiExplainParse(raw) {
   try {
     const t = String(raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -4559,6 +4574,19 @@ function aiRightOk(right, key) {
   if (!bw.length) return true;
   return (bw.filter((w) => aw.indexOf(w) > -1).length / bw.length) >= 0.8;
 }
+/* b122: حراسة مخرَج الشرح — الشرح لازم يشرح قاعدة، مش يكرر الاختيار الغلط.
+   مرفوض لو: فيه نص أي اختيار حرفيًا · أقصر من ٢٥ حرف · مفيهوش إشارة لقاعدة. */
+const EXPLAIN_RULE_WORDS = /(الفعل|الاسم|الصفة|الزمن|المعنى|الجمع|حرف الجر|الضمير|السؤال|النفي|الماضي|المضارع|المفرد|الجملة)/;
+function explainTextOk(txt, opts) {
+  const t = String(txt || '').trim();
+  if (t.length < 25) return false;
+  const list = Array.isArray(opts) ? opts : [];
+  for (let i = 0; i < list.length; i++) {
+    const o = String(list[i] == null ? '' : list[i]).trim();
+    if (o.length >= 2 && t.indexOf(o) >= 0) return false;
+  }
+  return EXPLAIN_RULE_WORDS.test(t);
+}
 function aiExplainWrong(q, opts, picked, key, why) {
   const fallback = { why: String(why || ''), rule: '' };
   if (typeof aiCall !== 'function') return Promise.resolve(fallback);
@@ -4567,9 +4595,12 @@ function aiExplainWrong(q, opts, picked, key, why) {
   const user = 'السؤال: ' + String(q || '') + '\nالاختيارات: ' + ((opts || []).join('، ') || 'سؤال مفتوح — مفيش اختيارات')
     + (chose ? '\nاللي اختاره: ' + chose : '')
     + '\nالإجابة الصح (معطاة، ممنوع تغييرها): ' + String(key || '');
+  /* b122: ٤ ثواني سقف للشرح — الشرح مالوش لازمة يتأخر أكتر من كده */
+  const ask = (eps) => aiCall([{ role: 'system', content: AI_EXPLAIN_SYS }, { role: 'user', content: user }],
+    Object.assign({ timeout: 4000, maxTokens: 200, expect: 'json', temperature: 0.2 }, eps ? { eps: eps } : {}));
   let p;
   try {
-    p = aiCall([{ role: 'system', content: AI_EXPLAIN_SYS }, { role: 'user', content: user }], { timeout: 12000, maxTokens: 200, expect: 'json', temperature: 0.2 });
+    p = ask(null);
   } catch (e) { return Promise.resolve(fallback); }
   return Promise.resolve(p).then((raw) => {
     const j = aiExplainParse(raw);
@@ -4582,7 +4613,20 @@ function aiExplainWrong(q, opts, picked, key, why) {
     /* right لازم يطابق المفتاح بالحرف — لو اختلف، المفتاح هو اللي بيتعرض (والسطر «الصح: …» أصلًا بيعرضه) */
     /* لو الموديل شايف إن الصح حاجة تانية، كلامه مش آمن يتعرض — بنرجع لنص it.why */
     if (!aiRightOk(j.right, key)) { aiExplainLog({ q }, picked, key); return fallback; }
-    return out;
+    /* b122: شرح بيقول «معناها مش عارف» أو بيكرر الاختيار = مرفوض، وبنجرّب مزوّد تاني مرة واحدة */
+    if (!explainTextOk(outWhy, opts)) {
+      const bad = (typeof aiLastEp !== 'undefined') ? aiLastEp : '';
+      const rest = (typeof aiEps === 'function') ? aiEps().filter((e) => e && e.name !== bad) : [];
+      if (!rest.length) return fallback;
+      return Promise.resolve(ask(rest)).then((raw2) => {
+        const j2 = aiExplainParse(raw2);
+        if (!j2 || j2.disagree === true) return fallback;
+        const w2 = String(j2.why || '').trim();
+        if (!aiRightOk(j2.right, key) || !explainTextOk(w2, opts)) return fallback;
+        return { why: w2, rule: String(j2.rule || '').trim(), ai: true };
+      }).catch(() => fallback);
+    }
+    return Object.assign(out, { ai: true });
   }).catch(() => fallback);
 }
 /* ===== حرس التكرار: سطر شرح بيقول نفس معنى السطر اللي فوقه =====
@@ -4653,12 +4697,19 @@ function explainLines(why, rule) {
   return [w, r];
 }
 
+/* b122: صف اختيار واحد لكل الشاشات — نفس الشكل، أيقونة ✓/✗، ومفيش أرقام كبيرة */
+function qOptRow(attr, i, text, state, disabled) {
+  const st = state === 'good' ? 'good' : state === 'bad' ? 'bad' : '';
+  const ic = st === 'good' ? ico('check', 13) : st === 'bad' ? ico('x', 13) : '';
+  return `<button class="qopt${st ? ' ' + st : ''}" ${attr}="${i}" ${disabled ? 'disabled' : ''}><span class="ic">${ic}</span><span class="tx">${text}</span></button>`;
+}
 function explainHtml(ex) {
   if (!ex) return '';
   const lines = explainLines(ex.why, ex.rule);
   if (!lines.length) return '';
-  /* b120: عنوان «ليه؟» ظاهر — الشرح الذكي بيتعرف عليه من نظرة، والسطر الجاهز بيظهر فورًا لو الموديل اتأخر */
-  return `<div class="fb" style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)"><span class="fbline" style="display:block;font-weight:800;line-height:1.6">ليه؟</span>${lines.map((x) => `<span class="fbline" style="display:block;line-height:1.85">${bdi(x)}</span>`).join('')}</div>`;
+  /* b122: «ليه؟» للموديل بس — لو رجعنا للسطر الجاهز مبنسميهوش شرح AI */
+  const head = ex.ai ? '<div class="why-t">ليه؟</div>' : '';
+  return `<div class="why">${head}${lines.map((x) => `<div class="why-l">${bdi(x)}</div>`).join('')}</div>`;
 }
 /* 52: «الصح:» كانت بتسقط علامة الاستفهام — الجملة تتعرض كاملة بعلامتها */
 function sentPunct(x) {
@@ -4721,7 +4772,11 @@ function wordBody(it) {
     </div>` : (RUN && RUN.verify && RUN.verify.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="lbl" style="margin-bottom:10px">إيه معنى الكلمة دي؟</div>
       <div style="display:flex;flex-direction:column;gap:8px">
-        ${RUN.verify.opts.map((o, i) => `<button class="qopt" data-vopt="${i}" style="width:100%"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
+        ${RUN.verify.opts.map((o, i) => {
+          const vp = RUN.verify.picked;
+          const st = (vp == null) ? '' : (i === RUN.verify.a ? 'good' : (vp === i ? 'bad' : ''));
+          return qOptRow('data-vopt', i, o, st, vp != null);
+        }).join('')}
       </div>
     </div>` : it.teach ? `<div class="row" style="gap:8px;margin-top:18px;width:100%">
       <button class="btn primary full" data-teachdone="1">فهمتها — كمّل</button>
@@ -17185,7 +17240,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.428';
+const APP_VER = '5.430';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

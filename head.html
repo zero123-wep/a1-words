@@ -223,6 +223,22 @@ html[data-theme="dark"] .mode .sw{border-color:rgba(255,255,255,.2)}
 .qopt.bad{background:var(--tint-rose);border-color:var(--tint-rose-line);color:var(--on-rose)}
 .qopt.bad .lt{background:rgba(217,59,92,.18);color:var(--on-rose)}
 .qopt[disabled]{cursor:default}
+/* b122: صفوف اختيارات أهدى + بلوك سؤال موحّد + بلوك «ليه؟» بلا إطار */
+.qopt{min-height:46px;padding:10px 12px;border-radius:var(--r-row);gap:10px;background:var(--card);border:1px solid var(--line2)}
+.qopt .lt{width:20px;height:20px;border-radius:6px;font-size:10px;background:transparent}
+.qopt .ic{width:16px;height:16px;flex:none;display:grid;place-items:center;opacity:0}
+.qopt.good{background:var(--success-soft);border-color:var(--success);color:var(--ink)}
+.qopt.good .ic{opacity:1;color:var(--success)}
+.qopt.good .lt{background:transparent;color:var(--muted)}
+.qopt.bad{background:var(--tint-rose);border-color:var(--rose);color:var(--ink)}
+.qopt.bad .ic{opacity:1;color:var(--rose)}
+.qopt.bad .lt{background:transparent;color:var(--muted)}
+.qhero{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-card);padding:14px 12px}
+.qhero .qw{font-family:Manrope;font-size:29px;font-weight:800;line-height:1.15;text-align:center;color:var(--ink)}
+.qhero .qh{font-size:11.5px;font-weight:700;color:var(--muted)}
+.why{background:var(--tint-violet);border:0;border-radius:var(--r-row);padding:11px 12px;margin-top:10px}
+.why-t{font-weight:800;font-size:12px;color:var(--on-violet);margin-bottom:4px}
+.why-l{font-size:12.5px;line-height:1.85;color:var(--ink)}
 .qhear{width:82px;height:82px;margin:0 auto;display:grid;place-items:center;border-radius:var(--r-card);border:1px solid var(--tint-violet-line);background:var(--tint-violet);color:var(--on-violet);cursor:pointer}
 .qlist{display:grid;gap:9px}
 .qrow{display:flex;align-items:center;gap:11px;width:100%;padding:var(--pad-card);border-radius:var(--r-card);border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;cursor:pointer;text-align:right;box-shadow:var(--card-shadow)}
@@ -818,8 +834,9 @@ html[data-theme="dark"]{color-scheme:dark}
      margin-inline:auto بيوسّطه تحت عمود المحتوى زي #app بالظبط. */
   #nav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--nav-bg);border-top:1px solid var(--line);
     margin-inline:auto;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  .screen{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
-  #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+  /* b122: المحتوى ياخد ارتفاع الشريط + ٨px عشان آخر كارت مايتقطعش */
+  .screen{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  #app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   /* b119: ٧ عناصر على ٣٦٠–٣٩٠px كانوا بيكسروا سطرين و«تقدمي» بتنزل تحت الشريط.
      سطر واحد دايمًا: flex بلا wrap + الأزرار بتتقاسم العرض + خط أصغر شوية. */
   #nav{display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;padding-inline:4px}
@@ -1320,9 +1337,10 @@ body.nav-b #nav button{min-height:56px;gap:4px;border-radius:var(--r-row);transi
 body.nav-b #nav button svg{position:relative;z-index:1;transition:transform .26s cubic-bezier(.2,.9,.3,1),color .2s ease}
 body.nav-b #nav button.on{color:var(--violet);background:transparent;box-shadow:none}
 body.nav-b #nav button.on:after{display:none}
-body.nav-b #nav button.on:before{content:'';position:absolute;top:-16px;left:50%;margin-left:-22px;width:44px;height:44px;border-radius:15px;
-  background:linear-gradient(150deg,#6A45F0,#4A22D0);box-shadow:0 12px 20px -9px rgba(91,52,232,.75);z-index:0;inset:-16px auto auto 50%}
-body.nav-b #nav button.on svg{color:#fff;transform:translateY(-11px)}
+/* b122: التاب النشط جوه ارتفاع الشريط — كان بيرتفع 16px ويغطي المحتوى */
+body.nav-b #nav button.on:before{content:'';position:absolute;top:6px;left:50%;margin-left:-22px;width:44px;height:36px;border-radius:var(--r-card);
+  background:var(--tint-violet);box-shadow:none;z-index:0;inset:6px auto auto 50%}
+body.nav-b #nav button.on svg{color:var(--violet);transform:none}
 body.nav-b #nav button.on span{font-weight:800;margin-top:5px}
 body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 
@@ -1629,3 +1647,14 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
 <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
+
+/* b122b: أوفيررايد نهائي — التاب النشط جوه الشريط على الموبايل، مفيش أي رفع */
+@media (max-width:1023px){
+  #nav button.on:before{inset:8px auto auto 50% !important;top:8px !important;left:50% !important;margin-left:-20px !important;
+    width:40px !important;height:32px !important;border-radius:var(--r-card) !important;background:var(--tint-violet) !important;
+    box-shadow:none !important;transform:none !important}
+  #nav button.on:after{display:none !important}
+  #nav button.on svg{transform:none !important;color:var(--violet) !important}
+  #nav button{min-height:56px;overflow:hidden}
+  #nav{overflow:hidden}
+}

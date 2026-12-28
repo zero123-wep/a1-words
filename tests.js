@@ -2143,7 +2143,7 @@ function sentData() {
   assert(fs.existsSync(f), 'unitsent.json مش موجود');
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
-check('b31: ٤٥ وحدة × ٥+ جمل = 432 جملة، ومفيش جملة ناقصة', () => {
+check('b31: ٤٥ وحدة × ٥+ جمل = 426 جملة، ومفيش جملة ناقصة', () => {
   const d = sentData();
   const units = d.units || [];
   assert(units.length === 45, 'عدد الوحدات ' + units.length);
@@ -2162,8 +2162,8 @@ check('b31: ٤٥ وحدة × ٥+ جمل = 432 جملة، ومفيش جملة ن�
     });
   });
   assert(bad.length === 0, bad.slice(0, 3).join(' | '));
-  assert(n === 432, 'إجمالي الجمل ' + n);
-  return '45 وحدة · 432 جملة · ids فريدة';
+  assert(n === 426, 'إجمالي الجمل ' + n);
+  return '45 وحدة · 426 جملة · ids فريدة';
 });
 check('b31: التبويب «الجمل» موجود جنب «الكلمات» و«محادثة»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -2183,7 +2183,7 @@ check('b31: ترتيب الجمل داخل الوحدة تصاعدي حسب len'
     for (let i = 1; i < s2.length; i++) if (Number(s2[i].len) < Number(s2[i - 1].len)) bad++;
   });
   assert(bad === 0, 'الترتيب بيطلع غلط في ' + bad + ' موضع');
-  assert(kept === 432, 'الترتيب ضيّع جمل: ' + kept);
+  assert(kept === 426, 'الترتيب ضيّع جمل: ' + kept);
   return 'تصاعدي بالطول · مفيش جملة ضاعت';
 });
 check('b31: «خلصتها» في حقل جديد جانب التقدم القديم بدون تغييره', () => {
@@ -3697,7 +3697,7 @@ check('b101: تصحيحات المحتوى — ٨ كلمات · u3 · u1 · u12 
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
   const w = (id) => (W.find((e) => e.id === id) || {}).ar || '';
-  const want = { 630: 'معايايش فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سنّة (ضرس)', 1093: 'تعبان (حيوان)' };
+  const want = { 630: 'معايايش فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سنّة', 1093: 'تعبان (حيوان)' };
   Object.keys(want).forEach((k) => assert(w(Number(k)) === want[k], 'كلمة ' + k + ' = «' + w(Number(k)) + '»'));
   const r3 = U.u3.read.items;
   assert(r3[3].opts[0] === 'المدرّسة' && r3[3].opts.indexOf('المدرسة') > 0 && r3[3].a === 0, 'u3.read.3 مش متصلح');
@@ -3753,7 +3753,7 @@ check('b104: الداتا المدمجة = الملفات المنشورة + ت�
   const g630 = (w.find((e) => e.id === 630) || {}).ar;
   assert(g630 === 'معايايش فلوس', 'words.json لسه فيه 630 القديم: ' + g630);
   const g1022 = (w.find((e) => e.id === 1022) || {}).ar;
-  assert(g1022 === 'ولا حاجة', 'words.json لسه فيه 1022 القديم: ' + g1022);
+  assert(g1022 === 'ولا حاجة (الضمائر وأدوات الاستفهام)', 'words.json لسه فيه 1022 القديم: ' + g1022);
   return '٦ ملفات مطابقة للمدمج';
 });
 
@@ -3833,7 +3833,7 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
   assert(adjUnits.indexOf(41) >= 0, 'القاعدة الفرعية مش شغالة على u41 (كلها صفات): ' + adjShare(41).toFixed(2));
   assert(adjShare(21) < 0.7, 'u21 اتحسبت صفات غلط: ' + adjShare(21).toFixed(2));
   /* الوحدات اللي اتعملتلها المرحلة ١ لحد دلوقتي — بتزيد ٥ كل دفعة، والفحص بيلزم اللي في القايمة بس */
-  const DONE = [2, 12, 14, 16, 20, 21, 22, 23, 30, 34, 35, 38, 39, 40, 41, 42, 43, 44, 45];
+  const DONE = [2, 12, 14, 15, 16, 20, 21, 22, 23, 28, 30, 31, 32, 34, 35, 36, 38, 39, 40, 41, 42, 43, 44, 45];
   assert(DONE.every((n) => n >= 1 && n <= 45), 'رقم وحدة غلط في القايمة');
   S.units.filter((x) => DONE.indexOf(x.unit) >= 0).forEach((x) => {
     const n = x.unit;
@@ -3866,6 +3866,55 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
     });
   });
   return DONE.length + ' وحدة متعمولة (' + DONE.join('/') + ') · ' + adjUnits.length + ' وحدة صفات بتنزل لـ٢ · قالب فريد · صفتين كتير';
+});
+
+check('b122: الشريط السفلي — التاب النشط جوه الشريط على 390px (السكينة الفعلية مش سكينة تانية)', () => {
+  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  /* الإصلاح لازم يبقى في أوفيررايد على الموبايل نفسه، مش في body.nav-a / body.nav-b */
+  const mq = h.slice(h.lastIndexOf('@media (max-width:1023px)'));
+  assert(mq.indexOf('#nav button.on:before{inset:8px auto auto 50% !important') >= 0, 'الأوفيررايد مش في ميديا الموبايل');
+  assert(mq.indexOf('top:8px !important') >= 0 && mq.indexOf('height:32px !important') >= 0, 'الارتفاع/الـtop مش متثبتين');
+  assert(mq.indexOf('box-shadow:none !important') >= 0, 'لسه فيه ظل/رفع');
+  assert(mq.indexOf('#nav button.on:after{display:none !important}') >= 0, 'النقطة السفلية لسه بتطلع بره');
+  assert(h.indexOf('top:-16px;left:50%;margin-left:-22px;width:44px;height:44px') < 0, 'قاعدة الرفع القديمة لسه موجودة');
+  assert(h.indexOf('inset:-16px auto auto 50%') < 0, 'لسه فيه inset سالب بيرفع التاب');
+  return 'top 8px · height 32px · مفيش رفع · الأوفيررايد في ميديا الموبايل';
+});
+
+check('b123: القاموس — مفيش كحول/خنزير، ومفيش ترجمتين متطابقتين، والمعرّفات سليمة', () => {
+  const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const bad = W.filter((e) => /^(bar|wine|beer|pig|pork|ham|bacon|vodka|whisky)$/i.test(String(e.en || '').trim()));
+  assert(bad.length === 0, 'كلمات ممنوعة: ' + bad.map((e) => e.id + ':' + e.en).join(','));
+  const seen = {};
+  const dup = [];
+  W.forEach((e) => {
+    const a = String(e.ar || '').replace(/\s+/g, ' ').trim();
+    if (!a) return;
+    if (seen[a]) dup.push(seen[a] + '/' + e.id + ' = ' + a);
+    seen[a] = e.id;
+  });
+  assert(dup.length === 0, 'ترجمات مكررة: ' + dup.slice(0, 3).join(' | '));
+  const ids = W.map((e) => e.id);
+  assert(new Set(ids).size === ids.length, 'معرّفات مكررة');
+  assert(W.length === 1184, 'عدد الكلمات ' + W.length);
+  const gaps = [];
+  for (let i = 1; i <= Math.max.apply(null, ids); i++) if (ids.indexOf(i) < 0) gaps.push(i);
+  const known = [1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153, 1154, 1155, 1156, 1157, 1158, 1186, 1187, 1188, 1189, 1191, 1192, 1193, 1194, 1195, 1196, 1197];
+  assert(gaps.join(',') === known.join(','), 'فيه فجوة معرّفات جديدة: ' + gaps.join(','));
+  return '١١٨٤ كلمة · صفر ممنوع · صفر ترجمة مكررة · الفجوات معروفة (٢٧)';
+});
+
+check('b124: حراسة شرح الغلط — ترفض تكرار الاختيار والقصر وتشترط ذكر القاعدة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function explainTextOk(') >= 0, 'مفيش حراسة على نص الشرح');
+  assert(src.indexOf('if (t.length < 25) return false;') >= 0, 'الحد الأدنى للطول مش ٢٥');
+  assert(src.indexOf("if (o.length >= 2 && t.indexOf(o) >= 0) return false;") >= 0, 'تكرار نص الاختيار مش مرفوض');
+  assert(src.indexOf('const EXPLAIN_RULE_WORDS =') >= 0, 'مفيش شرط ذكر القاعدة');
+  assert(src.indexOf('timeout: 4000, maxTokens: 200, expect: \'json\'') >= 0, 'سقف الشرح مش ٤ ثواني');
+  assert(src.indexOf('aiEps().filter((e) => e && e.name !== bad)') >= 0, 'مفيش إعادة على مزوّد تاني');
+  assert(src.indexOf("const head = ex.ai ? '<div class=\"why-t\">ليه؟</div>' : '';") >= 0, '«ليه؟» بيظهر للسطر الجاهز كمان');
+  assert(src.indexOf('Never repeat the text of any option') >= 0, 'البرومبت مش بيمنع تكرار الاختيار');
+  return 'طول ٢٥ · ممنوع تكرار الاختيار · لازم قاعدة · ٤ث · إعادة على مزوّد';
 });
 
 check('b120: أسماء رفوف الجمل فيها الجزء + شرح «ليه؟» موصول في الدفتر والمفردات', () => {

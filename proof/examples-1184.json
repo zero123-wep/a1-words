@@ -164,12 +164,12 @@
   "exAr": "صاحبي عمر هنا."
  },
  "41": {
-  "ex": "My boyfriend is a good man.",
-  "exAr": "حبيبي راجل كويس."
+  "ex": "We have a guest today.",
+  "exAr": "عندنا ضيف النهاردة."
  },
  "42": {
-  "ex": "My girlfriend likes English.",
-  "exAr": "حبيبتي بتحب الإنجليزي."
+  "ex": "Our host is very kind.",
+  "exAr": "مضيفنا طيب جدا."
  },
  "43": {
   "ex": "My age is twenty-one.",
@@ -977,7 +977,7 @@
  },
  "244": {
   "ex": "The lemon is very sour.",
-  "exAr": "الليمونة حامية جدا."
+  "exAr": "الليمونة حامضة جدا."
  },
  "245": {
   "ex": "The soup is very hot now.",
@@ -1045,7 +1045,7 @@
  },
  "261": {
   "ex": "The lemon is sour.",
-  "exAr": "الليمون حامي."
+  "exAr": "الليمون حامض."
  },
  "262": {
   "ex": "I put cream in my coffee.",
@@ -1385,7 +1385,7 @@
  },
  "346": {
   "ex": "Good food is good for health.",
-  "exAr": "الأكل الحلو مفيد للصحة."
+  "exAr": "الأكل الصحي مفيد للصحة."
  },
  "347": {
   "ex": "I have a good feeling today.",
@@ -1602,5 +1602,9 @@
  "791": {
   "ex": "The weather is nice today, let's walk.",
   "exAr": "الجو حلو النهارده، خلينا نمشي."
+ },
+ "767": {
+  "ex": "I drink soda with my lunch.",
+  "exAr": "بشرب صودا مع الغدا."
  }
 }
