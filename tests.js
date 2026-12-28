@@ -3062,8 +3062,9 @@ check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK)
   const at = src.indexOf('const AI_FREE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2341, 'طول البرومبت ' + S.length + ' مش 2341');
+  assert(S.length === 2287, 'طول البرومبت ' + S.length + ' مش 2287');
   assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
+  assert(S.indexOf('Never explain grammar. Never say "the correct form is". The correction is shown separately') >= 0, 'قاعدة منع شرح القواعد مش في برومبت المحادثة');
   assert(/^REPLY:/m.test(S) || /REPLY: <your reaction/.test(S), 'سطر REPLY مش موجود');
   assert(/ASK: <exactly one short question/.test(S), 'سطر ASK مش موجود');
   assert(/Never use JSON/.test(S), 'منع JSON مش موجود');
@@ -3579,4 +3580,27 @@ check('b97: نداء تصحيح منفصل بالتوازي — مش FIX في ن
   /* السبب لازم يتكتب */
   assert(src.indexOf("|| 'تصحيح'") >= 0, 'مفيش سبب افتراضي للدفتر');
   return 'نداء منفصل + توازي + سبب';
+});
+
+check('b98: تصحيح طبيعي ويحافظ على المعنى · ترقيم · ثبات ٣/٣', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('The correction must be the most natural English a native speaker would use.') >= 0, 'قاعدة الطبيعية مش في البرومبت');
+  assert(src.indexOf("Change only what is wrong. Keep the student's intended meaning.") >= 0, 'قاعدة المعنى مش في البرومبت');
+  assert(src.indexOf('choose the one closest to what he wrote') >= 0, 'قاعدة «الأقرب» مش في البرومبت');
+  assert(src.indexOf('The corrected sentence must end with . ! or ?') >= 0, 'قاعدة الترقيم مش في البرومبت');
+  assert(src.indexOf('function talkFixPunct(t)') >= 0, 'مفيش ضمان ترقيم في الكود');
+  assert(src.indexOf('temperature: 0, tag: \'fixpass\'') >= 0, 'نداء التصحيح مش temperature 0');
+  assert(src.indexOf('const TALK_FIX_KEY = ') >= 0 && src.indexOf('if (k && mem[k]) return mem[k];') >= 0, 'مفيش كاش للتصحيح');
+  assert(src.indexOf('temperature: (opt && opt.temperature != null) ? opt.temperature : 0.3') >= 0, 'درجة الحرارة مش قابلة للضبط في الطلب');
+  return '٤ قواعد + ترقيم + كاش';
+});
+
+check('b98-ب: سبب التصحيح ٢-٤ كلمات · منع المحاضرة · verdict.ok=false مع تصحيح', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function talkWhyOk(why, fix)') >= 0, 'مفيش تحقق للسبب');
+  assert(src.indexOf('if (words.length < 2 || words.length > 4) return \'\';') >= 0, 'حد الكلمات مش متحقق');
+  assert(src.indexOf('if (TALK_WHY_BAD_END.test(w)) return \'\';') >= 0, 'السبب المقطوع مش متحقق');
+  assert(src.indexOf('_v2.ok = false; _v2.notes = (_v2.notes || []).concat([') >= 0, 'verdict.ok مش بيتقلب مع تصحيح');
+  assert(src.indexOf('the correct form is|the correct sentence is') >= 0, 'حراسة منع المحاضرة مش موجودة');
+  return 'سبب + محاضرة + حكم';
 });

@@ -13169,7 +13169,7 @@ function talkName() {
 }
 /* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
 /* b70: برومبت المحادثة الحرة — محادثة مش تصحيح. التصحيح مرة كل ٣ أدوار وبس لو الغلط بيمنع الفهم */
-const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your answer to him, then your reaction>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets or markdown.\n\nTHE REPLY LINE — the answer comes FIRST\n- If he asked ANY question, REPLY starts with the answer itself. Not \"Sure\", not \"Good question\", not a reaction. The answer, in one or two short sentences.\n- If it is a \"what does X mean\" question: give the Arabic meaning in one short line, then one short English example.\n- If it is \"how do I say ...\": give the English sentence.\n- If it is a grammar question: the rule in one line, then one example.\n- If you genuinely cannot answer, say so in one short line. Never dodge a question by asking your own.\n- After the answer, add a short natural reaction (2 to 5 words), only if it adds something.\n- If his English has a real mistake, put the correct form naturally inside REPLY, once: he says \"I go to school yesterday\" and you write \"You went to school yesterday? Nice.\" Correct at most once every three turns.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nLANGUAGE\n- English by default.\n- Arabic is allowed inside REPLY only for a short explanation of a word or a rule, and for nothing else.\n\nNEVER\n- Never invent a personal name. You are his English practice partner, not a person with a name.\n- Never answer with only \"Sure,\" or \"OK,\" or \"Great.\"\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Maximum 60 words total.\n\n\nNever describe yourself or your role. Never say you are ready to help or here to practise. Just talk to him like a person. Every question must be grammatically correct and complete. Never stop in the middle of a sentence. Never correct punctuation or capitalisation. Every single reply must end with exactly one short question. Never reply with a comment alone.";
+const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your answer to him, then your reaction>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets or markdown.\n\nTHE REPLY LINE — the answer comes FIRST\n- If he asked ANY question, REPLY starts with the answer itself. Not \"Sure\", not \"Good question\", not a reaction. The answer, in one or two short sentences.\n- If it is a \"what does X mean\" question: give the Arabic meaning in one short line, then one short English example.\n- If it is \"how do I say ...\": give the English sentence.\n- If it is a grammar question: the rule in one line, then one example.\n- If you genuinely cannot answer, say so in one short line. Never dodge a question by asking your own.\n- After the answer, add a short natural reaction (2 to 5 words), only if it adds something.\n- Never explain grammar. Never say \"the correct form is\". The correction is shown separately under his message. Just reply to what he said and ask one question.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nLANGUAGE\n- English by default.\n- Arabic is allowed inside REPLY only for a short explanation of a word or a rule, and for nothing else.\n\nNEVER\n- Never invent a personal name. You are his English practice partner, not a person with a name.\n- Never answer with only \"Sure,\" or \"OK,\" or \"Great.\"\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Maximum 60 words total.\n\n\nNever describe yourself or your role. Never say you are ready to help or here to practise. Just talk to him like a person. Every question must be grammatically correct and complete. Never stop in the middle of a sentence. Never correct punctuation or capitalisation. Every single reply must end with exactly one short question. Never reply with a comment alone.";
 /* b76: الفانكشن بترفض أي رسالة أطول من ١٢٠٠ حرف — بنقسّم البرومبت الطويل على رسايل system
    بنفس النص بالحرف، من غير أي قص. */
 function sysParts(txt) {
@@ -13365,7 +13365,7 @@ function aiPostWith(ep, msgs, ms, opt, url, headers, token) {
     fetch(url, {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined }),
+      body: JSON.stringify({ messages: msgs, temperature: (opt && opt.temperature != null) ? opt.temperature : 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined }),
       signal: ctl.signal
     }).then((r) => {
       if (!r.ok) {
@@ -14229,7 +14229,24 @@ async function talkFreeFix(raw, msgs) {
 }
 /* b97: نداء تصحيح منفصل — بالتوازي مع المحادثة، ومابيعطلهاش لو فشل.
    البرومبت قصير ومحدد: FIX| <الصح> | <سبب ٢-٤ كلمات> أو OK. */
-const TALK_FIX_SYS = "You are an English teacher for an A1 Egyptian learner. Look ONLY at the student's sentence. If it has a grammar/vocabulary error, reply exactly: FIX| <corrected sentence> | <reason in 2-4 words in Arabic>. If it is correct, reply exactly: OK. Never explain. Never ask questions. Punctuation and capital letters are NOT errors.";
+const TALK_FIX_SYS = "You are an English teacher for an A1 Egyptian learner. Look ONLY at the student's sentence. If it has a grammar/vocabulary error, reply exactly: FIX| <corrected sentence> | <reason in 2-4 words in Arabic>. If it is correct, reply exactly: OK. Never explain. Never ask questions. Punctuation and capital letters are NOT errors.\nThe correction must be the most natural English a native speaker would use. Never produce a grammatically-legal-but-unnatural sentence.\nChange only what is wrong. Keep the student's intended meaning. If two corrections are possible, choose the one closest to what he wrote.\nThe corrected sentence must end with . ! or ?";
+/* b98: سبب التصحيح لازم يكون ٢-٤ كلمات عربي مفهوم ومش مقطوع */
+const TALK_WHY_BAD_END = /(?:^|\s)(مع|في|على|من|إلى|عن|لـ|بـ|الـ|و|أو|أن|لأن|كل|بعد|قبل|عشان|زي)$/;
+function talkWhyOk(why, fix) {
+  const w = String(why || '').replace(/\s+/g, ' ').trim();
+  if (!w) return '';
+  const words = w.split(' ');
+  if (words.length < 2 || words.length > 4) return '';
+  if (TALK_WHY_BAD_END.test(w)) return '';
+  const lat = w.match(/[A-Za-z][A-Za-z'.]*/g) || [];
+  if (lat.length > 1) return '';
+  if (lat.length === 1) {
+    const t = lat[0].toLowerCase();
+    const inFix = String(fix || '').toLowerCase().indexOf(t) >= 0;
+    if (!inFix && t.replace(/[^a-z]/g, '').length > 2) return '';
+  }
+  return w.slice(0, 40);
+}
 function talkFixParse(raw) {
   const t = String(raw || '').trim();
   if (!t) return null;
@@ -14241,17 +14258,41 @@ function talkFixParse(raw) {
     return { ok: false, fix: String(m2[1] || '').trim().slice(0, 140), why: String(m2[2] || '').replace(/[A-Za-z][A-Za-z'.]*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) };
   }
   const fix = String(m[1] || '').replace(/\s+/g, ' ').trim().slice(0, 140);
-  /* السبب بيفضل زي ما الموديل كتبه (كلمة إنجليزي قصيرة زي «be» مفيدة) — بس ٤ كلمات */
-  const why = String(m[2] || '').replace(/\s+/g, ' ').trim().split(/\s+/).slice(0, 4).join(' ').slice(0, 40);
+  /* b98: السبب بيتحقق — كلمات ناقصة أو إنجليزي زيادة أو مقطوع → «تصحيح» */
+  const why = talkWhyOk(m[2], fix);
   if (!fix || !/[A-Za-z]/.test(fix)) return null;
   return { ok: false, fix: fix, why: why || 'تصحيح' };
+}
+/* b98: نفس الجملة = نفس التصحيح. كاش محلي + temperature 0. */
+const TALK_FIX_KEY = 'a1_talkfix_v1';
+function talkFixMemRead() {
+  try { const j = JSON.parse(localStorage.getItem(TALK_FIX_KEY) || '{}'); return (j && typeof j === 'object') ? j : {}; } catch (e) { return {}; }
+}
+function talkFixMemKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120); }
+function talkFixPunct(t) {
+  const s = String(t || '').trim();
+  if (!s) return s;
+  return /[.!?]$/.test(s) ? s : s.replace(/[,;:،؛\s]+$/, '') + '.';
 }
 async function talkFixPass(sentence) {
   const s = String(sentence || '').trim();
   if (!s) return null;
+  const k = talkFixMemKey(s);
+  const mem = talkFixMemRead();
+  if (k && mem[k]) return mem[k];
   try {
-    const raw = await aiCall([{ role: 'system', content: TALK_FIX_SYS }, { role: 'user', content: s.slice(0, 200) }], { timeout: 8000, maxTokens: 80, raw: true, tag: 'fixpass' });
-    return talkFixParse(raw);
+    const raw = await aiCall([{ role: 'system', content: TALK_FIX_SYS }, { role: 'user', content: s.slice(0, 200) }], { timeout: 8000, maxTokens: 80, raw: true, temperature: 0, tag: 'fixpass' });
+    const r = talkFixParse(raw);
+    if (r && !r.ok) r.fix = talkFixPunct(r.fix);
+    if (r && k) {
+      try {
+        mem[k] = r;
+        const keys = Object.keys(mem);
+        if (keys.length > 80) { keys.slice(0, keys.length - 80).forEach((kk) => { delete mem[kk]; }); }
+        localStorage.setItem(TALK_FIX_KEY, JSON.stringify(mem));
+      } catch (e) {}
+    }
+    return r;
   } catch (e) { failNote('نداء التصحيح', e); return null; }
 }
 function talkSend() {
@@ -14371,7 +14412,9 @@ function talkSend() {
         for (let _i = TALK.msgs.length - 1; _i >= 0; _i--) {
           if (TALK.msgs[_i] && TALK.msgs[_i].role === 'user') {
             TALK.msgs[_i].fix = _fx.slice(0, 140);
-            TALK.msgs[_i].whyFix = String((_fp && _fp.why) || 'تصحيح').slice(0, 60);
+            TALK.msgs[_i].whyFix = String(talkWhyOk(_fp && _fp.why, _fx) || 'تصحيح').slice(0, 60);
+            /* b98: فيه تصحيح ⇒ الحكم الداخلي غلط، مهما قال الموديل */
+            if (_v2 && typeof _v2 === 'object') { _v2.ok = false; _v2.notes = (_v2.notes || []).concat(['الصح: ' + _fx]); }
             break;
           }
         }
@@ -14379,6 +14422,11 @@ function talkSend() {
         bookAdd(_key, { q: String(txt || '').slice(0, 110), said: String(txt || '').slice(0, 160), right: _fx.slice(0, 140), kind: 'محادثة', reason: String((_fp && _fp.why) || 'تصحيح').slice(0, 60) });
       }
     } catch (e) { failNote('تصحيح المحادثة', e); }
+    /* b98: ممنوع الرد يبقى شرح قواعد — التصحيح في سطر منفصل */
+    if (_tpl.fb) {
+      const _lect = (String(_tpl.fb).match(/[^.!?]+[.!?]*/g) || []).filter((s2) => !/^(the correct form is|the correct sentence is|you need to|you should (?:add|use)|remember that|note that|grammar)\b/i.test(String(s2 || '').replace(/^[\s"'“”«»]+/, '').trim()));
+      if (_lect.length && _lect.join(' ').trim() !== String(_tpl.fb).trim()) _tpl.fb = _lect.join(' ').trim();
+    }
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
     /* b95: كل رد لازم ينتهي بسؤال واحد بالظبط — لو الرد فيه سؤال بننقله لسطر السؤال،
@@ -16913,7 +16961,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.402';
+const APP_VER = '5.403';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
