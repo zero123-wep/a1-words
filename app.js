@@ -10506,7 +10506,7 @@ function lfComposeOpen(id, info, salt, avoid) {
   if (avoid === 'self') sit = true;
   if (sit) {
     const sc = LF_SITU[lfSeed(id + 's' + salt) % LF_SITU.length];
-    return { type: 'situation', ar: sc + '. اكتب الرد بجملة كاملة' + (wordsTxt ? ' فيها ' + wordsTxt + '.' : ' (خمس كلمات على الأقل).'), model: '', minWords: wordsTxt ? 4 : 5, why: '' };
+    return { type: 'situation', ar: sc + '. اكتب الرد بجملة كاملة' + (wordsTxt ? ' فيها ' + wordsTxt + '.' : '.'), model: '', minWords: 1, why: '' };
   }
   const se = LF_SELF[lfSeed(id + 'e' + salt) % LF_SELF.length];
   /* المطابقة في الضمير: «جملتين» → فيهم، غير كده → فيها */
@@ -10861,7 +10861,7 @@ function screenLFlow(k, id) {
         <b style="font-size:14px">${st.ar || 'اكتب إجابتك'}</b>
         ${st.typeLabel ? `<p class="kbd" style="margin-top:6px">نوع السؤال: ${bdi(st.typeLabel)}</p>` : ''}
         ${st.given ? `<div class="model" style="margin-top:9px"><span class="kbd">الجملة اللي هتشتغل عليها</span><b class="en" dir="ltr" style="font-size:15px;display:block;margin-top:4px">${bdi(st.given)}</b></div>` : ''}
-        ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب ${lfMinWordsTxt(st)} كلمات على الأقل وفيهم فعل.</p>` : (st.judge === 'fix' ? `<p class="kbd" style="margin-top:6px">اكتب الجملة كاملة بعد التصحيح — مش الكلمة لوحدها.</p>` : '')}
+        ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب جملة كاملة فيها فعل.</p>` : (st.judge === 'fix' ? `<p class="kbd" style="margin-top:6px">اكتب الجملة كاملة بعد التصحيح — مش الكلمة لوحدها.</p>` : '')}
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
         ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b><span class="spin"></span> بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات — تقدر تعدّل إجابتك في أي وقت</span></div>`
