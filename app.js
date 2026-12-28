@@ -2230,7 +2230,7 @@ function screenBook() {
       <div><div class="h1">دفتر الأخطاء</div><div class="sub">${cnt(total, 'mistake')} محتاجة تكرار</div></div>
     </div>
 
-    <div class="card" style="padding:15px 16px">
+    ${n ? `<div class="card" style="padding:15px 16px">
       <div class="between">
         <div>
           <div class="lbl">فاضل في التمرين</div>
@@ -2244,7 +2244,7 @@ function screenBook() {
       <div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:var(--success)"></i></div>
       <div class="kbd" style="margin-top:8px">${fmt(BOOK_GOAL)} إجابات صح ورا بعض</div>
       <div class="kbd" style="margin-top:2px">والكلمة تتشال من الدفتر لوحدها</div>
-    </div>
+    </div>` : ''}
 
     ${cur ? `<div class="card" style="margin-top:10px;padding:16px">
       <div class="between">
@@ -2262,8 +2262,8 @@ function screenBook() {
     </div>` : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:20px;background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
       <p style="font-weight:700;margin-top:12px;font-size:16px">خلصت اللعبة دي ✓</p>
-      <p class="sub" style="margin-top:6px">${fmt(BOOKP.done)} كلمة خرجت من الدفتر النهاردة. ${n ? cnt(n, 'word') + ' لسه محتاجة تكرار.' : 'الدفتر فضي تمامًا.'}</p>
-      ${n ? `<button class="btn" id="bookAgain" style="margin-top:14px;width:100%">لعبة تانية على الباقي</button>` : ''}
+      <p class="sub" style="margin-top:6px">${fmt(BOOKP.done)} كلمة خرجت من الدفتر النهاردة.${total ? ' ' + cnt(total, 'mistake') + ' لسه محتاجة تكرار.' : ' الدفتر فضي تمامًا.'}</p>
+      ${(n || total) ? `<button class="btn" id="bookAgain" style="margin-top:14px;width:100%">لعبة تانية على الباقي</button>` : ''}
     </div>`}
 
     <div class="sect"><span class="st">اللي لسه محتاج تكرار</span><span class="sl">${cnt(total, 'mistake')}</span></div>
@@ -14712,7 +14712,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.342';
+const APP_VER = '5.343';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
