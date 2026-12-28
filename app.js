@@ -14351,10 +14351,24 @@ function talkGreet(t) {
     usedArr.push(pick);
   }
   try { save(); } catch (e) {}
-  return pool[pick];
+  const g = pool[pick] || { en: '', ar: '' };
+  /* b140: «Hi again!» و«Welcome back» ممنوعين في أول محادثة للمستخدم */
+  if (!(typeof TALK !== 'undefined' && TALK && TALK.repeat)) {
+    g.en = String(g.en || '').replace(/^Hi again!/, 'Hi!').replace(/^Welcome back\./, 'Welcome.');
+    g.ar = String(g.ar || '').replace(/^أهلاً تاني!/, 'أهلاً!').replace(/^أهلاً برجوعك\./, 'أهلاً.');
+  }
+  return g;
+}
+/* b140: قايمة كلمات الموضوع — مكان واحد للهيدر ولسطر القايمة */
+function talkWordsOf(t) {
+  const raw = String((t && (t.words || t.en)) || '');
+  return raw.split(/[·,،]/).map((x) => x.trim()).filter(Boolean);
 }
 function talkStart(t) {
-  go('talk', {}, () => { TALK = { t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill' }; });
+  /* b140: «Hi!» أول مرة و«Hi again!» بعد كده — الجلسة بتعرف هي أول مرة ولا لأ */
+  const repeat = !!(S && S.talkSeen);
+  try { if (S) { S.talkSeen = true; save(); } } catch (e) {}
+  go('talk', {}, () => { TALK = { t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill', repeat: repeat }; });
 }
 /* رد محلي كامل: تأكيد قصير + سؤال عربي على كلامه. مفيش رسالة خطأ ومفيش رد فاضي — أبدًا. */
 function talkLocalReply(txt) {
@@ -16174,7 +16188,7 @@ function talkAskPut(id, v) { try { const s = talkAskStore(); s[id] = v; localSto
 function talkAskSys() {
   return 'You write A1 English conversation practice questions for an Egyptian adult beginner. '
     + 'Return JSON only, nothing around it: {"questions":[{"qEn":"","qAr":"","aEn":"","aAr":""}]} '
-    + 'Rules: 6 to 8 questions. At most 2 of them yes/no; every other one starts with What, Where, Why, How, When, Who or Which. '
+    + 'Rules: return 7 questions, never fewer than 6. At most 2 of them yes/no; every other one starts with What, Where, Why, How, When, Who or Which. '
     + 'Use the topic words you are given plus basic A1 words only. No person names, no Mr, Mrs, Ms or titles. '
     + 'qEn: 4 to 10 words, simple present or simple past only, no idioms. aEn: a short natural answer, 3 to 8 words. '
     + 'qAr and aAr: plain Egyptian colloquial Arabic with no diacritics or harakat. Every field must be filled.';
@@ -16210,8 +16224,13 @@ async function talkAskGen(id, force) {
     const usr = 'Topic: ' + String(t.titleEn || '') + ' (' + String(t.titleAr || '') + '). '
       + (words.length ? ('Topic words: ' + words.join(', ') + '. ') : '')
       + 'Write 7 questions about this topic for A1 practice. Make them different from each other.';
-    const raw = await aiCall([{ role: 'system', content: talkAskSys() }, { role: 'user', content: usr }], { timeout: 20000, maxTokens: 900, expect: 'json', temperature: 0.85, tag: 'talkask' });
-    const qs = talkAskClean(raw);
+    /* b141: أقل من ٥ أسئلة = رد ناقص — إعادة نداء واحدة بس، وبعدها نعرض اللي وصل */
+    let qs = [];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const raw = await aiCall([{ role: 'system', content: talkAskSys() }, { role: 'user', content: usr }], { timeout: 20000, maxTokens: 900, expect: 'json', temperature: 0.85, tag: 'talkask' });
+      qs = talkAskClean(raw);
+      if (qs.length >= 5) break;
+    }
     if (!qs.length) throw new Error('empty');
     const prev = talkAskGet(id);
     talkAskPut(id, { qs: qs, at: Date.now(), n: ((prev && prev.n) || 0) + 1 });
@@ -16224,28 +16243,37 @@ async function talkAskGen(id, force) {
 function talkAskBlock(t) {
   const g = talkAskGet(t.id), busy = TALK_ASK_BUSY === t.id, err = TALK_ASK_ERR[t.id];
   const qs = g ? g.qs : ((t.questions || []).length ? t.questions : []);
-  const head = `<div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">أسئلة الموضوع</b>
-      <button class="btn ghost" style="height:32px;padding:0 12px;border-radius:11px;font-size:12px;font-weight:800;flex:none" data-talkask="${escH(t.id)}"${busy ? ' disabled' : ''}>${busy ? 'بيولّد…' : (g ? 'أسئلة جديدة' : 'ولّد أسئلة')}</button></div>`;
+  const head = `<div class="between" style="margin:6px 0 10px"><b style="font-size:13.5px;font-weight:800">أسئلة الموضوع</b>
+      <span style="display:flex;align-items:center;gap:8px;flex:none">
+        ${qs.length ? `<span class="kbd" style="font-size:11.5px;font-weight:700">${fmt(qs.length)} أسئلة</span>` : ''}
+        <button class="btn ghost" style="height:32px;padding:0 12px;border-radius:11px;font-size:12px;font-weight:800;flex:none" data-talkask="${escH(t.id)}"${busy ? ' disabled' : ''}>${busy ? 'بيولّد…' : (g ? 'أسئلة جديدة' : 'ولّد أسئلة')}</button>
+      </span></div>`;
   if (busy) {
     return head + `<div class="card" style="padding:16px;display:flex;align-items:center;gap:12px">
       <span class="spin" style="flex:none"></span>
       <div style="flex:1;min-width:0"><b style="font-size:13.5px">بجهّز أسئلة جديدة…</b><div class="kbd" style="font-size:11.5px;margin-top:3px">بياخد ٤–٦ ثواني</div></div></div>`;
   }
-  const note = (!g && err) ? `<p class="kbd" style="font-size:11.5px;margin:2px 0 8px">الأسئلة دي جاهزة — دوس «أسئلة جديدة» لما النت يرجع.</p>`
-    : (g ? `<p class="kbd" style="font-size:11.5px;margin:2px 0 8px">مولّدة للموضوع ده · ${fmt(g.qs.length)} أسئلة</p>` : '');
+  const fbNote = (!g && err) ? `<p class="kbd" style="font-size:11.5px;margin:0 0 8px">الأسئلة دي جاهزة — دوس «أسئلة جديدة» لما النت يرجع.</p>` : '';
   if (!qs.length) {
-    return head + note + `<div class="card" style="padding:16px"><b style="font-size:13.5px">لسه مفيش أسئلة للموضوع ده</b><div class="kbd" style="font-size:11.5px;margin-top:4px">دوس «ولّد أسئلة» وأنا أعملك مجموعة.</div></div>`;
+    return head + fbNote + `<div class="card" style="padding:16px"><b style="font-size:13.5px">لسه مفيش أسئلة للموضوع ده</b><div class="kbd" style="font-size:11.5px;margin-top:4px">دوس «ولّد أسئلة» وأنا أعملك مجموعة.</div></div>`;
   }
-  return head + note + `<div class="col" style="gap:8px;padding-bottom:0">
-      ${qs.map((q) => `<details class="card" style="padding:12px 14px">
-        <summary style="cursor:pointer;font-weight:700;font-size:13.5px">${escH(q.qAr || q.qEn)}</summary>
-        <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;margin-top:8px;font-size:13.5px">${escH(q.qEn)}</div>
-        <div style="margin-top:6px;font-size:13px;color:var(--success)">${escH(q.aAr || '')}</div>
-        <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2)">${escH(q.aEn || '')}</div>
-      </details>`).join('')}
-    </div>`;
+  return head + fbNote + qs.map((q, i) => `<div class="card" style="padding:14px;margin-bottom:12px">
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <span style="flex:none;width:22px;height:22px;border-radius:8px;background:var(--tint-violet);color:var(--violet);font-size:11.5px;font-weight:900;display:grid;place-items:center">${fmt(i + 1)}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:16.5px;font-weight:800;line-height:1.55">${escH(q.qAr || q.qEn)}</div>
+          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5">${escH(q.qEn)}</div>
+        </div>
+      </div>
+      <details style="margin-top:10px">
+        <summary style="list-style:none;cursor:pointer;height:40px;border-radius:11px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--ink2)">الرد</summary>
+        <div style="margin-top:10px;background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:var(--r-row);padding:10px 12px">
+          <div style="font-size:13.5px;color:var(--ink);font-weight:700;line-height:1.6">${escH(q.aAr || '')}</div>
+          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.5">${escH(q.aEn || '')}</div>
+        </div>
+      </details>
+    </div>`).join('');
 }
-
 function screenTalkTopics() {
   const ts = talkLibTopics();
   if (TALK_MK !== null) {
@@ -16297,6 +16325,7 @@ function screenTalkTopic(id) {
       <div><div class="h1">${escH(t.titleAr)}</div><div class="sub">${escH(t.titleEn)}</div></div>
     </div>
     <button class="btn primary full" data-talkchat="${escH(t.id)}" style="height:48px;margin-bottom:12px">اتكلم معايا في الموضوع ده</button>
+    ${talkAskBlock(t)}
     ${convs.map((c) => `<div class="card" style="padding:14px 15px;margin-bottom:10px">
       <b style="font-size:14px">${escH(c.title || '')}</b>
       <div class="col" style="gap:8px;margin-top:10px">
@@ -16311,7 +16340,6 @@ function screenTalkTopic(id) {
       <div class="card" style="padding:12px 14px;margin-bottom:10px">
         ${ops.map((o) => `<div style="padding:6px 0"><div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:14px">${escH(o.en)}</div><div dir="rtl" style="font-size:12.5px;color:var(--ink3)">${escH(o.ar)}</div></div>`).join('')}
       </div>` : ''}
-    ${talkAskBlock(t)}
   </div></div>`;
 }
 function screenTalk() {
@@ -16387,9 +16415,12 @@ function screenTalk() {
   const callBtn = TALK.call
     ? `<button class="btn ghost" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callend="1">إنهاء المكالمة</button>`
     : (callOK() ? `<button class="btn primary" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callstart="1">${ico('vol', 13)} اتكلم</button>` : '');
+  /* b140: قايمة كلمات الموضوع مش في الهيدر — الهيدر بيقول العدد، والقايمة في سطر يفتح */
+  const _tws = (t && !t.free && TALK.from !== 'home') ? talkWordsOf(t) : [];
+  const wordsBox = _tws.length ? `<details class="card" style="padding:8px 12px;margin-bottom:8px"><summary style="cursor:pointer;font-size:12px;font-weight:800;color:var(--ink2)">كلمات الموضوع · ${fmt(_tws.length)}</summary><div style="margin-top:6px;font-size:12.5px;color:var(--ink2);text-align:left">${ltr(_tws.join(' · '))}</div></details>` : '';
   const head = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:6px">
       ${back}
-      <div style="text-align:right;flex:1"><div style="font-size:15px;font-weight:800">${(t && t.free) || TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${(t && t.free) ? 'أي موضوع تختاره' : 'A1 · ' + bdi(t.words || t.en || '')}</div></div>
+      <div style="text-align:right;flex:1"><div style="font-size:15px;font-weight:800">${(t && t.free) || TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${(t && t.free) ? 'أي موضوع تختاره' : (ltr('A1') + ' · ' + fmt(talkWordsOf(t).length) + ' كلمة')}</div></div>
       ${callBtn}
     </div>`;
   /* b57: قالب واحد لكل رسالة مدرّب — سطر فيدباك + سطر سؤال، إنجليزي بس */
@@ -16452,7 +16483,7 @@ function screenTalk() {
 
   /* ===== أ · شات كامل: الرسايل بتاخد الشاشة وبتسكرول، وشريط تحت ثابت ===== */
   if (skin === 'a') return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
-    ${head}
+    ${head}${wordsBox}
     ${TALK.call ? callBar() : ''}
     <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px">
       ${chipsHtml}${greetHtml}${bubbles}${busyHtml}${tail}
@@ -16470,7 +16501,7 @@ function screenTalk() {
 
   /* ===== ب · تبادل مركّز: آخر جملة في كارت كبير، والميك تحته مباشرة ===== */
   if (skin === 'b') return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
-    ${head}
+    ${head}${wordsBox}
     <div style="display:flex;gap:6px;overflow:auto;padding:6px 0 10px;opacity:.55">
       ${TALK.msgs.slice(-6).map((m) => `<span class="kbd" dir="ltr" style="flex:none;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface2);border-radius:9px;padding:5px 8px;font-size:10.5px">${escH(talkChip(m))}</span>`).join('')}
     </div>
@@ -17484,7 +17515,12 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.448';
+const APP_VER = '5.450';
+/* b140: كاش الأسئلة المولّدة من نسخة قديمة يتمسح مرة واحدة عند الترقية — أول توليد يبقى بالبرومبت الجديد */
+try {
+  const _avk = 'a1.talkask_v';
+  if (localStorage.getItem(_avk) !== APP_VER) { localStorage.removeItem('a1.talkask'); localStorage.setItem(_avk, APP_VER); }
+} catch (e) {}
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

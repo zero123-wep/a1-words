@@ -4209,7 +4209,7 @@ check('b139: الأسئلة المولّدة — نداء واحد على الم
 check('b139: الـprompt — ٦–٨ أسئلة، ≤٢ yes/no، ممنوع أسماء علم، عربي بدون تشكيل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const sys = src.slice(src.indexOf('function talkAskSys()'), src.indexOf('function talkAskClean('));
-  assert(/6 to 8 questions/.test(sys), 'مفيش عدد الأسئلة');
+  assert(/never fewer than 6/.test(sys), 'مفيش حد أدنى ٦ أسئلة');
   assert(/At most 2 of them yes\/no/.test(sys), 'مفيش حد yes/no');
   assert(/What, Where, Why, How, When, Who or Which/.test(sys), 'مفيش قايمة wh-');
   assert(/No person names, no Mr, Mrs, Ms or titles/.test(sys), 'مفيش منع أسماء العلم');
@@ -4248,4 +4248,77 @@ check('b139: «افتح موضوع» بيفتح محادثة حقيقية، و«
   const lib = src.slice(src.indexOf('function talkLibTopics()'), src.indexOf('function talkLibTopicOf('));
   assert(/talkMkList\(\)/.test(lib) && /mine: true/.test(lib), 'مواضيع المستخدم مش بتتضاف للقايمة');
   return 'محادثة حقيقية · موضوع جديد محفوظ · راوت متصل';
+});
+
+/* ================= ٥٫٤٤٩ (b140): هيدر المحادثة + «Hi!» أول مرة + كاش الأسئلة ================= */
+check('b140: هيدر المحادثة — A1 في ltr والعدد بدل قايمة مقلوبة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const seg = src.slice(src.indexOf('const head = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px'), src.indexOf('/* b57: قالب واحد لكل رسالة مدرّب'));
+  assert(/ltr\('A1'\)/.test(seg), 'A1 مش ملفوف في ltr');
+  assert(!/'A1 · ' \+ bdi\(/.test(seg), 'لسه بيعرض A1 من غير ltr');
+  assert(/talkWordsOf\(t\)\.length/.test(seg), 'الهيدر مش بيعرض عدد الكلمات');
+  assert(!/bdi\(t\.words/.test(seg), 'الهيدر لسه بيلف قايمة الكلمات');
+  return 'A1 داخل ltr · العدد في الهيدر';
+});
+
+check('b140: قايمة كلمات الموضوع — ltr واحدة بعد join، ومكانها سطر بيفتح', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const seg = src.slice(src.indexOf('const _tws ='), src.indexOf('const head = `<div style="display:flex'));
+  assert(/talkWordsOf\(t\)/.test(seg), 'مفيش قايمة كلمات');
+  assert(/ltr\(_tws\.join\(' · '\)\)/.test(seg), 'القايمة مش ملفوفة في ltr واحدة بعد join');
+  assert(/<details/.test(seg), 'القايمة مش في سطر بيفتح');
+  assert(/wordsBox\}/.test(src), 'القايمة مش محطوطة في الشات');
+  const h = src.slice(src.indexOf('function talkWordsOf('), src.indexOf('function talkStart('));
+  assert(/split\(/.test(h), 'مفيش تقسيم للكلمات');
+  return 'ltr واحدة · join · details';
+});
+
+check('b140: «Hi!» أول مرة و«Hi again!» بعد كده', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const st = src.slice(src.indexOf('function talkStart('), src.indexOf('function talkLocalReply('));
+  assert(/S\.talkSeen/.test(st), 'مفيش علم أول مرة');
+  assert(/repeat: repeat/.test(st), 'الجلسة مش شايلة repeat');
+  const g = src.slice(src.indexOf('function talkGreet('), src.indexOf('function talkStart('));
+  assert(/TALK\.repeat/.test(g), 'الافتتاحية مش بتقرا repeat');
+  assert(/\^Hi again!/.test(g), 'مفيش استبدال لـ«Hi again!»');
+  assert(/\^أهلاً تاني!/.test(g), 'مفيش استبدال للعربي');
+  return 'Hi! أول مرة · Hi again! بعدها';
+});
+
+check('b140: كاش الأسئلة القديم يتمسح مرة عند الترقية', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf("const _avk = 'a1.talkask_v'");
+  assert(i > 0, 'مفيش مفتاح نسخة للكاش');
+  const seg = src.slice(i - 220, i + 220);
+  assert(/removeItem\('a1\.talkask'\)/.test(seg), 'مفيش مسح للكاش القديم');
+  assert(/APP_VER/.test(seg), 'المسح مش مربوط بالنسخة');
+  return 'مسح مرة واحدة لكل نسخة';
+});
+
+/* ================= ٥٫٤٥٠ (b141): كروت أسئلة الموضوع بالشكل اللي المستخدم طلبه ================= */
+check('b141: كارت لكل سؤال — رقم + عربي ١٦٫٥ + إنجليزي ١٣ LTR + «الرد» مقفول', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const seg = src.slice(src.indexOf('function talkAskBlock('), src.indexOf('function screenTalkTopics('));
+  assert(/margin-bottom:12px/.test(seg), 'مفيش مسافة ١٢px بين الكروت');
+  assert(/font-size:16\.5px/.test(seg), 'السؤال العربي مش ١٦٫٥');
+  assert(/dir="ltr"[^>]*font-size:13px[^>]*>\$\{escH\(q\.qEn\)\}/.test(seg), 'الإنجليزي مش ١٣px LTR تحت العربي');
+  assert(/<details/.test(seg) && /الرد/.test(seg), 'مفيش زرار «الرد» بيفتح ويقفل');
+  assert(!/<details[^>]*\bopen\b/.test(seg), 'الرد مفتوح افتراضيًا — لازم يبقى مقفول');
+  assert(/tint-mint/.test(seg), 'بلوك الرد مش ملوّن');
+  assert(/q\.aAr/.test(seg) && /q\.aEn/.test(seg), 'الرد العربي والإنجليزي مش كاملين');
+  assert(!/مولّدة للموضوع ده/.test(seg), 'لسه فيه سطر «مولّدة للموضوع ده»');
+  assert(/أسئلة الموضوع/.test(seg) && /أسئلة جديدة/.test(seg), 'الهيدر مش مكتمل');
+  const topic = src.slice(src.indexOf('function screenTalkTopic(id)'), src.indexOf('function screenTalk()'));
+  const iBtn = topic.indexOf('data-talkchat'), iAsk = topic.indexOf('talkAskBlock(t)'), iConv = topic.indexOf('convs.map');
+  assert(iBtn > 0 && iAsk > iBtn && iConv > iAsk, 'الترتيب غلط: لازم زرار المحادثة ← الأسئلة ← المحادثات');
+  return 'كروت · ١٢px · الرد مقفول · الترتيب صح';
+});
+
+check('b141: أقل من ٥ أسئلة = إعادة نداء واحدة بس', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const seg = src.slice(src.indexOf('async function talkAskGen('), src.indexOf('function talkAskBlock('));
+  assert(/attempt < 2/.test(seg), 'مفيش سقف محاولتين');
+  assert(/qs\.length >= 5\) break/.test(seg), 'مفيش شرط ٥ أسئلة');
+  assert(/never fewer than 6/.test(src), 'البرومبت مش بيطلب ٦ على الأقل');
+  return 'محاولتين · حد ٥';
 });
