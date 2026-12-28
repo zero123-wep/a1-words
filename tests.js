@@ -1160,7 +1160,8 @@ check('الهيرو: رقم الإجابات مايتقالش عليه «كلم�
 
 /* ---------- خطوة بلا why والموديل فشل ---------- */
 check('سؤال بلا why والموديل فشل: «الصح: …» بيظهر ومفيش صندوق شرح فاضي', () => {
-  assert(html.indexOf("if (!ok) lines.push({ text: 'الصح: ' + right, kind: 'right' });") >= 0, 'سطر «الصح» مش موجود');
+  /* 52: السطر بقى بيمرّر الجملة على sentPunct عشان علامة الاستفهام تفضل */
+  assert(html.indexOf("if (!ok) lines.push({ text: 'الصح: ' + sentPunct(right), kind: 'right' });") >= 0, 'سطر «الصح» مش موجود');
   const m = html.match(/function explainHtml\(ex\) \{[\s\S]*?\n\}/);
   assert(m, 'explainHtml مش موجودة');
   const pre = (html.match(/const AR_STOP_WORDS = \[[\s\S]*?\nfunction explainLines\(why, rule\) \{[\s\S]*?\n\}/) || [])[0];

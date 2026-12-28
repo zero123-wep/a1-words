@@ -4283,11 +4283,18 @@ function explainHtml(ex) {
   if (!lines.length) return '';
   return `<div class="fb" style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)">${lines.map((x) => `<span class="fbline" style="display:block;line-height:1.85">${bdi(x)}</span>`).join('')}</div>`;
 }
+/* 52: «الصح:» كانت بتسقط علامة الاستفهام — الجملة تتعرض كاملة بعلامتها */
+function sentPunct(x) {
+  const t = String(x == null ? '' : x).trim();
+  if (!t) return t;
+  if (/[.!?]$/.test(t)) return t;
+  return t + (/^(how|what|where|when|who|why|which|do|does|did|is|are|am|was|were|can|could|would|should|will|shall|may|have|has|must)\b/i.test(t) ? '?' : '.');
+}
 function feedbackHtml(it) {
   const r = RUN, ok = r.picked === it.a, right = it.opts ? it.opts[it.a] : it.a;
   const lines = [];
   if (r.typed) lines.push({ text: 'إجابتك: ' + r.typed, kind: 'mine' });
-  if (!ok) lines.push({ text: 'الصح: ' + right, kind: 'right' });
+  if (!ok) lines.push({ text: 'الصح: ' + sentPunct(right), kind: 'right' });
   if (!ok) {
     const ex = aiExplainLines(it, right);   /* الشرح القصير + القاعدة، والنص الحالي احتياطي */
     explainLines(ex.why, ex.rule).forEach((x) => lines.push({ text: x, kind: 'rule' }));
@@ -12110,7 +12117,7 @@ function screenLFlow(k, id) {
           title: res ? 'صح ✓' : (LF.near ? 'قربت — كلمة واحدة' : 'الإجابة دي محتاجة تعديل'),
           lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
             .concat(LF.wjline ? [{ text: LF.wjline, kind: 'rule' }] : [])
-            .concat(res ? [] : [{ text: 'الصح: ' + (st.model || st.say || ''), kind: 'right' }])
+            .concat(res ? [] : [{ text: 'الصح: ' + sentPunct(st.model || st.say || ''), kind: 'right' }])
             /* سطر المثال مابيتكررش لو الطالب كتب نفس الجملة (كانت بتطلع مرتين: «إجابتك: X» + X عريان) */
             .concat((st.model && lfNorm(st.model) !== lfNorm(LF.typed || '')) ? [{ text: st.model, kind: 'model' }] : []),
           tip: res ? '' : 'قارن إجابتك بالصح، وبعدها كمّل.',
@@ -12195,7 +12202,7 @@ function screenLFlow(k, id) {
           title: (res === true || res === q.a) ? 'صح ✓' : (LF.near ? 'قربت — كلمة واحدة' : 'الإجابة دي مش اللي في المحادثة'),
           lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
             .concat(LF.wjline ? [{ text: LF.wjline, kind: 'rule' }] : [])
-            .concat(q.model ? [{ text: 'الصح: ' + q.model, kind: 'right' }, { text: q.model, kind: 'model' }] : []),
+            .concat(q.model ? [{ text: 'الصح: ' + sentPunct(q.model), kind: 'right' }, { text: sentPunct(q.model), kind: 'model' }] : []),
           tip: (res === true || res === q.a) ? '' : 'اسمع المحادثة مرة كمان وركّز على السطر اللي فيه الإجابة.',
           actions: [{ label: 'التالي', kind: 'continue' }] }) : ''}</div>` : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>`}
     </div>`;
