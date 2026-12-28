@@ -4703,3 +4703,22 @@ check('b157: مفيش سؤال كتابة بيطلب جزئين أو ضميري�
   assert(bad.length === 0, 'لسه ' + bad.length + ': ' + bad.slice(0, 4).join(' | '));
   return '٣٢٤ سؤال · صفر جزئين';
 });
+
+check('b159: حساب جديد بيبدأ من صفر (XP/دفتر/تاريخ خطة مش بيتسرّبوا)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const f = src.slice(src.indexOf('function hasAnyLocalState('), src.indexOf('function resetForNewAccount('));
+  assert(/bookCount\(\)/.test(f) && /S\.xp/.test(f) && /S\.created/.test(f), 'الفحص لسه على الكلمات بس');
+  const a = src.slice(src.indexOf('function afterAuth('), src.indexOf('function afterAuth(') + 900);
+  assert(/hasAnyLocalState\(\)/.test(a), 'afterAuth لسه بيشترط كلمات');
+  const r = src.slice(src.indexOf('function resetForNewAccount('), src.indexOf('function afterAuth('));
+  assert(/S\.created = todayKey\(\)/.test(r), 'تاريخ الحساب القديم لسه بيتسرّب');
+  return 'صفر لحساب جديد';
+});
+
+check('b159: الجلسة الجديدة بتتحسب في عدّاد النهاردة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const f = src.slice(src.indexOf('function wordsToday('), src.indexOf('function studiedToday('));
+  assert(/S\.newToday/.test(f), 'العدّاد مش بيقرا جديد النهاردة');
+  assert(/S\.newToday = \{ d: todayKey\(\), ids: \[\] \}/.test(src), 'مفيش تسجيل للكلمة الجديدة');
+  return 'عدّاد + سجل جديد';
+});

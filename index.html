@@ -2734,9 +2734,14 @@ function wordsToday() {
   try {
     const t = todayKey();
     const st = S.words || {};
-    let n = 0;
-    Object.keys(st).forEach((id) => { const w = st[id]; if (w && w.last === t) n++; });
-    return n;
+    const hit = {};
+    Object.keys(st).forEach((id) => { const w = st[id]; if (w && w.last === t) hit[id] = 1; });
+    /* b159: الكلمة الجديدة بتتسجل last=null ساعات — بنعدّها من سجل «جديد النهاردة» */
+    try {
+      const nt = S.newToday;
+      if (nt && nt.d === t && Array.isArray(nt.ids)) nt.ids.forEach((id) => { if (st[id]) hit[id] = 1; });
+    } catch (e) {}
+    return Object.keys(hit).length;
   } catch (e) { return 0; }
 }
 
@@ -4976,12 +4981,26 @@ let MERGE = null;
 /* حساب جديد على جهاز مستعمل: لازم يبدأ نضيف. مفيش حاجة تتدمج — الحساب لسه اتعمل،
    فأي بيانات على الجهاز بتاعة صاحبه مش بتاعته (كانت بتترفع معاه للسحابة). */
 function currentUid() { try { const x = (typeof CloudAuth !== 'undefined' && CloudAuth.session) ? CloudAuth.session() : null; return (x && x.user && x.user.id) || ''; } catch (e) { return ''; } }
+/* b159: «فيه حاجة على الجهاز» مش الكلمات بس — XP أو دفتر أو جلسة أو تاريخ خطة كفاية */
+function hasAnyLocalState() {
+  try {
+    const words = Object.keys((S && S.words) || {}).length;
+    const book = (typeof bookCount === 'function') ? bookCount() : Object.keys((S && S.mistakes) || {}).length;
+    const xp = Number((S && S.xp) || 0);
+    const days = Object.keys((S && S.days) || {}).length;
+    const created = !!(S && S.created);
+    const sess = !!(S && (S.sess || S.run || S.lastDay));
+    return words > 0 || book > 0 || xp > 0 || days > 0 || created || sess;
+  } catch (e) { return false; }
+}
 function resetForNewAccount() {
   try {
     S._backupWords = Object.assign({}, S.words || {});
     S._backupBook = Object.assign({}, S.mistakes || {});
-    S._backupStats = { xp: S.xp, streak: S.streak, days: S.days, lastDay: S.lastDay };
+    S._backupStats = { xp: S.xp, streak: S.streak, days: S.days, lastDay: S.lastDay, created: S.created };
     S._backupAt = Date.now();
+    /* الحساب الجديد بياخد تاريخ بداية جديد — تاريخ الخطة القديم مايتسرّبش */
+    S.created = todayKey();
     S.words = {}; S.mistakes = {}; S.xp = 0; S.streak = 0; S.days = {}; S.lastDay = null;
     S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.resetAt = 0; S.skBackfilled = 0;
     try { clearSess(); } catch (e) { failNote('تصفير الحساب', e); }
@@ -4995,7 +5014,7 @@ function resetForNewAccount() {
 function afterAuth() {
   const uid = currentUid();
   /* بيانات الجهاز بتاعة حساب تاني: ممنوع تتدمج أو تترفع مع الحساب الجديد */
-  if (uid && S && S.owner && S.owner !== uid && Object.keys(S.words || {}).length) {
+  if (uid && S && S.owner && S.owner !== uid && hasAnyLocalState()) {
     const other = Object.keys(S.words || {}).length;
     resetForNewAccount();
     try { S.owner = uid; save(); } catch (e) { failNote('تسجيل الدخول', e); }
@@ -11755,7 +11774,14 @@ function storyGlossTap(i) {
   // الكلمة الجديدة تدخل المراجعة بكرة (لأنه قابلها فعلًا)
   const w = WORDS.filter((x) => x.en.toLowerCase() === String(pair[0]).toLowerCase())[0];
   /* b87: صف الكلمة لازم يبقى فيه rev — أي سحب من السيرفر بيمسح الصفوف اللي بلا rev */
-  if (w && !S.words[w.id]) { S.words[w.id] = mrec({ box: 0, due: (function () { const d = new Date(); d.setDate(d.getDate() + 1); return localDate(d); })(), seen: 1, reps: 0, last: todayKey(), rev: Date.now() }); save(); }
+  if (w && !S.words[w.id]) {
+    S.words[w.id] = mrec({ box: 0, due: (function () { const d = new Date(); d.setDate(d.getDate() + 1); return localDate(d); })(), seen: 1, reps: 0, last: todayKey(), rev: Date.now() });
+    try {
+      if (!S.newToday || S.newToday.d !== todayKey()) S.newToday = { d: todayKey(), ids: [] };
+      if (S.newToday.ids.indexOf(w.id) < 0) S.newToday.ids.push(w.id);
+    } catch (e) {}
+    save();
+  }
   render();
 }
 /* ================= معمل الاستماع: إملاء + محادثات ================= */
@@ -19862,7 +19888,7 @@ function wpCard() {
 const APP_VER = '5.464';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c9c5597';
+const BUILD_SHA = 'eb85d12';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
