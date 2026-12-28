@@ -3761,7 +3761,8 @@ function screenSent() {
 /* b57: تلات أشكال لصفحة المحادثة — نفس الداتا ونفس الأحداث، الفرق في الشكل بس.
    S.talkSkin بيختار: a (شات كامل) · b (تبادل مركّز) · c (فقاعات زي الواتس). */
 function talkSkin() {
-  const k = String((S && S.talkSkin) || 'a');
+  /* b62: شكل المحادثة النهائي = ب (قرار المستخدم) */
+  const k = String((S && S.talkSkin) || 'b');
   return (k === 'b' || k === 'c') ? k : 'a';
 }
 function sentSkin() {
@@ -16198,7 +16199,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.361';
+const APP_VER = '5.362';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
