@@ -13348,6 +13348,7 @@ function tutorMsgs(msgs) {
   if (i >= 0) arr[i] = { role: 'system', content: (sys + ' TASK: ' + arr[i].content).slice(0, 1200) };
   return arr;
 }
+let aiLastEp = '';
 async function aiCall(msgs, opt) {
   /* السلسلة: كل مزوّد متاح بالترتيب. مفيش استسلام بعد أول فشل. */
   let eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
@@ -13372,7 +13373,12 @@ async function aiCall(msgs, opt) {
   for (let i = 0; i < eps.length; i++) {
     /* b70: محاولة واحدة لكل مزوّد في نداء المحادثة — السرعة أهم من المحاولة التانية */
     for (let a = 0; a < ((opt && opt.talk) ? 1 : 2); a++) {
-      try { return await aiPost(eps[i], msgs, (opt && opt.timeout) || 15000, opt); }
+      try {
+        const _nm = (eps[i] && eps[i].name) || '';
+        const _r = await aiPost(eps[i], msgs, (opt && opt.timeout) || 15000, opt);
+        aiLastEp = _nm;   /* b72: مين رد فعلاً — الحكم بيتغيّر لو مش gemini */
+        return _r;
+      }
       catch (e) {
         last = e;
         const kind = aiErrKind(e);
@@ -14810,6 +14816,47 @@ async function tsayJudge(said, item) {
     return null;
   }
 }
+/* b72: الحكم المحلي الأول — تطبيع + كلمات أدب + صيغ مقبولة.
+   الموديل بيتنده بس لما الفحص المحلي مايحكمش (فرق حقيقي في الفعل/الزمن/الكلمة). */
+const TSAY_OPT = /^(please|thanks|thank|sir|madam|maam|ok|okay|now|then|just|really|very|a|an|the)$/;
+const TSAY_EXP = [[/\bi'm\b/g, 'i am'], [/\bcan't\b/g, 'cannot'], [/\bdon't\b/g, 'do not'], [/\bdoesn't\b/g, 'does not'],
+  [/\bdidn't\b/g, 'did not'], [/\bit's\b/g, 'it is'], [/\bi'd\b/g, 'i would'], [/\bi'll\b/g, 'i will'],
+  [/\bwould like\b/g, 'want'], [/\bwould love\b/g, 'want'], [/\bi'd like\b/g, 'want'], [/\bkindly\b/g, '']];
+function tsayNorm(x) {
+  let s = String(x || '').toLowerCase().replace(/[\u2019']/g, "'");
+  TSAY_EXP.forEach((p) => { s = s.replace(p[0], p[1]); });
+  return s.replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function tsayWords(x) { return tsayNorm(x).split(' ').filter((w) => w && !TSAY_OPT.test(w)); }
+/* نفس الكلمات المؤثرة بنفس الترتيب = نفس المعنى (please/the/… مش بتفرق) */
+function tsaySame(a, b) {
+  const x = tsayWords(a), y = tsayWords(b);
+  if (!x.length || !y.length) return false;
+  if (x.join(' ') === y.join(' ')) return true;
+  /* اختلاف صيغة الطلب بس: can you / could you / can i / could i / may i */
+  const cut = (arr) => arr.join(' ').replace(/^(can|could|would|may|will)\s+(you|i)\s+/, '');
+  return cut(x) === cut(y);
+}
+/* بدائل محلية مقبولة للسؤال — من غير أي نداء موديل */
+function tsayAlts(say) {
+  const s = String(say || '').trim();
+  const out = [s];
+  const strip = s.replace(/[,\s]*please[.?!]*$/i, '.').replace(/[,\s]*please\b/i, '');
+  out.push(strip);
+  out.push(strip.replace(/^could you\b/i, 'can you'));
+  out.push(strip.replace(/^can you\b/i, 'could you'));
+  out.push(strip.replace(/^can i\b/i, 'could i'));
+  out.push(strip.replace(/^i would like\b/i, 'can i have'));
+  return out.filter(Boolean);
+}
+function tsayLocalVerdict(heard, say) {
+  const h = tsayNorm(heard), r = tsayNorm(say);
+  if (!h || !r) return null;
+  if (h === r) return { ok: true, kind: 'ok' };
+  if (tsaySame(heard, say)) return { ok: true, kind: 'ok' };
+  if (tsayAlts(say).some((x) => tsaySame(heard, x) || tsayNorm(heard) === tsayNorm(x))) return { ok: true, kind: 'ok' };
+  return null;   /* محتاج حكم الموديل */
+}
 function tsayGrade(said) {
   const S0 = TSAY;
   if (!S0) return;
@@ -14866,8 +14913,27 @@ function tsayGrade(said) {
     }
     finish({ ok: null, kind: 'heard', src: 'local', hint: 'سمعت: ' + txt });
   };
+  /* b72: لو الفحص المحلي حكم، مفيش أي نداء موديل — أسرع ومش بيصرف quota */
+  const lv = tsayLocalVerdict(txt, String(item.say || ''));
+  if (lv) { finish({ ok: lv.ok, kind: lv.kind, src: 'local' }); return; }
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
-  tsayJudge(txt, item).then((r) => { if (r) finish(combine(r)); else local(); }).catch(() => local());
+  tsayJudge(txt, item).then((r) => {
+    if (!r) { local(); return; }
+    /* b72: اللي رد مش gemini (مزوّد مجاني ضعيف)؟ ممنوع نعرض تصحيح منه —
+       بنعرض «مقبولة» ونسجّل الحالة «مش متأكد» في الدفتر، مش غلط. */
+    const weak = String(aiLastEp || '').toLowerCase().indexOf('gemini') < 0;
+    if (weak) {
+      try {
+        S.unsure = (S.unsure && typeof S.unsure === 'object') ? S.unsure : {};
+        const k = 'u|' + String(item.id || item.ar || '').slice(0, 40);
+        S.unsure[k] = { t: Date.now(), said: txt, say: String(item.say || ''), by: aiLastEp || 'unknown' };
+        save();
+      } catch (e) { failNote('دفتر «مش متأكد»', e); }
+      finish({ ok: true, kind: 'ok', src: 'weak', hint: 'مقبولة — مش متأكد من التفاصيل' });
+      return;
+    }
+    finish(combine(r));
+  }).catch(() => local());
 }
 function tsayListen() {
   const S0 = TSAY;

@@ -3209,3 +3209,28 @@ check('b72ج: زرار إعادة المحاولة كلمتين — «جرّب �
   assert(/o\.retryLabel \|\| 'جرّب تاني'/.test(src), 'نص زرار الإعادة مش «جرّب تاني»');
   assert(src.indexOf('>دوس المايك وقولها تاني</button>') < 0, 'لسه فيه زرار طويل جوه المودال');
 });
+
+check('b72د: الفحص المحلي الأول — please/الأدب/الصيغة المقبولة = صح بدون أي نداء موديل', () => {
+  const h = LFG.html;
+  const pick = (name) => {
+    const at = h.indexOf('\nfunction ' + name + '(');
+    if (at < 0) return null;
+    const open = h.indexOf('{', at);
+    let depth = 0, end = -1;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+    return h.slice(at, end);
+  };
+  const pre = h.slice(h.indexOf('const TSAY_OPT ='), h.indexOf('function tsayGrade('));
+  const fnSrc = pre + '\n' + ['tsayNorm', 'tsayWords', 'tsaySame', 'tsayAlts', 'tsayLocalVerdict'].map(pick).join('\n');
+  const M = new Function(fnSrc + '\nreturn {same:tsaySame, verdict:tsayLocalVerdict, alts:tsayAlts};')();
+  assert(M.same('can you give me a cup of tea', 'Can you give me a cup of tea, please?') === true, 'please لسه بتفرق');
+  assert(M.same('what time is it', 'What time is it?') === true, 'الترقيم لسه بيفرق');
+  assert(M.same('i want a ticket', 'I would like a ticket.') === true, 'would like مقابل want لسه بيفرق');
+  assert(M.same('i go to school yesterday', 'I went to school yesterday.') === false, 'الزمن الغلط بيتقبل');
+  assert((M.verdict('can you give me a cup of tea', 'Can you give me a cup of tea, please?') || {}).ok === true, 'الحكم المحلي مش بيقبل الجملة');
+  assert(M.verdict('i go to school yesterday', 'I went to school yesterday.') === null, 'الحكم المحلي بيحكم في حالة محتاجة موديل');
+  assert(/const lv = tsayLocalVerdict\(txt/.test(h) && /if \(lv\) \{ finish/.test(h), 'الفحص المحلي مش قبل النداء');
+  assert(/aiLastEp = _nm/.test(h), 'مفيش تسجيل للمزوّد اللي رد');
+  assert(/const weak = String\(aiLastEp/.test(h), 'مفيش بوابة للمزوّد الضعيف');
+  return '٦ حالات · محلي قبل الموديل';
+});
