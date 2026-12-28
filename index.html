@@ -16527,13 +16527,43 @@ function tsayAlts(say) {
   out.push(strip.replace(/^i would like\b/i, 'can i have'));
   return out.filter(Boolean);
 }
+/* b75: قاعدة المحتوى — الكلمات الوظيفية بتتشال، والباقي هو المعنى.
+   كل كلمة محتوى في الجملة النموذجية لازم تكون في كلامه (بجذر بسيط) — الصيغة مش مهمة. */
+const TSAY_FUNC = /^(can|could|would|will|shall|may|might|must|i|you|he|she|we|they|me|him|her|us|them|my|your|his|its|our|their|please|a|an|the|some|any|have|has|had|give|gives|get|gets|want|wants|like|likes|need|needs|ok|okay|now|just|thanks|thank|sir|madam|to|of|for|is|are|am|was|were|be|been|being|it|this|that|these|those|there|here|and|or|so|very|really|do|does|did|also|too|yes|well|hi|hello|excuse|sorry)$/;
+const TSAY_TIME = /^(yesterday|today|tomorrow|tonight|morning|evening|night|week|month|year|ago|last|next)$/;
+const TSAY_NEG = /^(not|no|never|nothing|nobody|none|dont|doesnt|didnt|cant|cannot|wont|isnt|arent)$/;
+function tsayStem(w) {
+  const s = String(w || '');
+  if (s.length > 4 && /ies$/.test(s)) return s.slice(0, -3) + 'y';
+  if (s.length > 4 && /(ches|shes|xes|ses)$/.test(s)) return s.slice(0, -2);
+  if (s.length > 3 && /s$/.test(s) && !/ss$/.test(s)) return s.slice(0, -1);
+  return s;
+}
+function tsayContent(x) {
+  return tsayNorm(x).split(' ').filter((w) => w && !TSAY_FUNC.test(w)).map(tsayStem);
+}
 function tsayLocalVerdict(heard, say) {
   const h = tsayNorm(heard), r = tsayNorm(say);
   if (!h || !r) return null;
   if (h === r) return { ok: true, kind: 'ok' };
-  if (tsaySame(heard, say)) return { ok: true, kind: 'ok' };
-  if (tsayAlts(say).some((x) => tsaySame(heard, x) || tsayNorm(heard) === tsayNorm(x))) return { ok: true, kind: 'ok' };
-  return null;   /* محتاج حكم الموديل */
+  const hw = tsayNorm(heard).split(' ').filter(Boolean);
+  const rw = tsayNorm(say).split(' ').filter(Boolean);
+  const hc = tsayContent(heard), rc = tsayContent(say);
+  if (!rc.length) return null;
+  /* كل كلمة محتوى في النموذج لازم تكون عنده */
+  if (!rc.every((w) => hc.indexOf(w) >= 0)) return null;   /* ناقص معنى → الموديل يحكم */
+  /* نفي أو زمن مش في النموذج = معنى مختلف */
+  const extra = hw.filter((w) => rw.indexOf(w) < 0);
+  if (extra.some((w) => TSAY_NEG.test(w))) return { ok: false, kind: 'wrong' };
+  if (extra.some((w) => TSAY_TIME.test(w))) return { ok: false, kind: 'wrong' };
+  /* فعل في آخر الجملة = ترتيب مكسور («i tea want») */
+  const last = hw[hw.length - 1] || '';
+  if (/^(want|wants|like|likes|need|needs|give|gives|get|gets|have|has)$/.test(last)) return { ok: false, kind: 'wrong' };
+  /* نفس ترتيب كلمات المحتوى */
+  const hcInR = hc.filter((w) => rc.indexOf(w) >= 0);
+  const rcInH = rc.filter((w) => hc.indexOf(w) >= 0);
+  if (hcInR.join(' ') !== rcInH.join(' ')) return { ok: false, kind: 'wrong' };
+  return { ok: true, kind: 'ok' };
 }
 function tsayGrade(said) {
   const S0 = TSAY;
@@ -16582,11 +16612,14 @@ function tsayGrade(said) {
     }
     if (tot && miss.length === 0 && extra <= 1) { finish({ ok: true, kind: 'ok', src: 'local' }); return; }
     if (miss.length === 1) {
-      finish({ ok: false, kind: 'word', src: 'local', miss: miss[0], hint: 'قولها تاني' });
+      /* b75: ممنوع عربي متولّد مكسّر — الكلمة لازم تكون إنجليزي ≥٣ حروف، وإلا مفيش تلميح */
+      const m1 = String(miss[0] || '').replace(/[^A-Za-z]/g, '');
+      finish({ ok: false, kind: 'word', src: 'local', miss: m1.length >= 3 ? m1 : '', hint: 'قولها تاني' });
       return;
     }
     if (miss.length === 2) {
-      finish({ ok: false, kind: 'word', src: 'local', miss: miss[0], hint: '«' + miss[0] + '» و«' + miss[1] + '» ما وصلوش — قولهم تاني' });
+      const m2 = [String(miss[0] || ''), String(miss[1] || '')].map((x) => x.replace(/[^A-Za-z]/g, '')).filter((x) => x.length >= 3);
+      finish({ ok: false, kind: 'word', src: 'local', miss: m2[0] || '', hint: m2.length > 1 ? ('ناقص كلمتين: ' + m2[0] + ' و' + m2[1]) : 'قولها تاني' });
       return;
     }
     finish({ ok: null, kind: 'heard', src: 'local', hint: 'سمعت: ' + txt });
@@ -18256,9 +18289,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.374';
+const APP_VER = '5.375';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd4265ef';
+const BUILD_SHA = 'd5c1477';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

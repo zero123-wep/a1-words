@@ -2210,7 +2210,8 @@ check('b29: حكم النطق محلي لما الموديل يقع (تمام / 
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const g = src.slice(src.indexOf('function tsayGrade('), src.indexOf('function tsayListen('));
   assert(/miss\.length === 0 && extra <= 1/.test(g), 'مفيش شرط المطابقة الواضحة');
-  assert(/miss: miss\[0\]/.test(g), 'الكلمة الناقصة مش بترجع باسمها');
+  /* b75: الكلمة الناقصة بترجع بعد فلترة الحروف الوظيفية (≥٣ حروف إنجليزي) */
+  assert(/miss: m1\.length >= 3 \? m1 : ''/.test(g), 'الكلمة الناقصة مش بترجع باسمها');
   assert(/kind: 'heard'/.test(g), 'مفيش حالة «سمعتك»');
   const rec = src.slice(src.indexOf('function recFeedback('), src.indexOf('function speechPanel('));
   const mod = (src.slice(src.indexOf('function tsayModalHtml('), src.indexOf('function screenTSay(')) + rec)
@@ -3280,4 +3281,36 @@ check('b74: كل موقف في العشرة جملته النموذجية بتح
   });
   assert(!bad.length, 'مواقف مش متطابقة: ' + bad.slice(0, 4).join(' · '));
   return TSB.length + ' موقف · كله متطابق';
+});
+
+check('b75أ: قاعدة المحتوى — ٨ صيغ للشاي صح و٣ غلط', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nconst TSAY_OPT');
+  const end = h.indexOf('function tsayGrade(', at);
+  const M = new Function(h.slice(at, end) + '\nreturn {v: tsayLocalVerdict, c: tsayContent};')();
+  const REF = 'Can I have tea, please?';
+  const good = ['can you give me a cup of tea', 'could i get some tea', "i'd like tea", 'tea please',
+    'can i have a tea please', 'i want a cup of tea', 'would you give me tea', 'give me tea please'];
+  const bad = ['i tea want', 'give me a coffee', 'can you give me a tea yesterday'];
+  const gb = good.filter((x) => (M.v(x, REF) || {}).ok !== true);
+  const bb = bad.filter((x) => (M.v(x, REF) || {}).ok === true);
+  assert(!gb.length, 'صيغ سليمة اترفضت: ' + gb.join(' · '));
+  assert(!bb.length, 'صيغ غلط اتقبلت: ' + bb.join(' · '));
+  /* الماضي مش صيغة بديلة */
+  assert((M.v('i go to school yesterday', 'I went to school yesterday.') || {}).ok !== true, '«go» اتقبلت مكان «went»');
+  assert((M.v('i went to school yesterday', 'I went to school yesterday.') || {}).ok === true, 'الماضي الصح اترفض');
+  return '٨ صح · ٣ غلط';
+});
+
+check('b75ب: ممنوع عربي متولّد مكسّر في شاشة التصحيح', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const g = src.slice(src.indexOf('function tsayGrade('), src.indexOf('function tsayListen('));
+  assert(!/hint: 'كلمة «' \+ miss/.test(g), 'لسه بيبني «كلمة X ما وصلتش» من غير فلتر');
+  assert(/m1\.length >= 3/.test(g) && /m2\.length > 1/.test(g), 'مفيش فلتر للكلمة قبل التلميح');
+  assert(!/ما وصلتش/.test(g), 'لسه فيه «ما وصلتش»');
+  /* ممنوع تلميح فيه كلمة لاتينية جوّه جملة عربية من غير عزل */
+  const hints = (g.match(/hint: '[^']*'/g) || []).map((x) => x.replace(/^hint: '/, '').replace(/'$/, ''));
+  const bad = hints.filter((x) => /[\u0600-\u06FF]/.test(x) && /[A-Za-z]/.test(x) && !/\+/.test(x));
+  assert(!bad.length, 'تلميح عربي فيه لاتيني من غير عزل: ' + bad.join(' · '));
+  return hints.length + ' تلميح سليم';
 });
