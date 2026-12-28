@@ -2049,6 +2049,11 @@ function applyWord(id, kind, ok, today) {
   return st;
 }
 function markSeen(id) { return applyWord(id, 'seen', true); }
+/* كلمة اتشافت بس ماتسألتش عليها ولا مرة — لازم تتسأل في أول لقاء بعد كده، مش بعد لقاءين */
+function seenUntested(id) {
+  const m = mrec(S.words[id]);
+  return m.seen > 0 && m.recall === 0 && m.produce === 0;
+}
 /* g>=2 = «فاكرها» · req = بطاقة راجعة في نفس الجلسة · kind: recall | produce */
 function grade(id, g, req, kind) {
   const k = kind || 'recall';
@@ -2459,7 +2464,7 @@ function screenHome() {
         </div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
-      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : (tgt ? `data-sklesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>${(live || liveSess) ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
+      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
     </div>
 
     <div class="grid2" style="margin-top:12px">
@@ -2596,7 +2601,9 @@ function startSession(deck) {
     d = { mode: 'word', title: '', items: [...due, ...fresh].slice(0, Math.max(10, S.goal)) };
   }
   if (!d.items.length) { toast('مفيش كلمات جديدة، خلصت كل الكلمات'); return; }
-  sess = { mode: d.mode, title: d.title || '', q: d.items, i: 0, combo: 0, xp: 0, right: 0, wrong: 0, verify: null, start: Date.now() };
+  /* أول لقاء لأي كلمة ملهاش سجل = كارت تعليم، مش سؤال */
+  const items = (d.mode === 'word' || d.mode === 'book') ? d.items.map((w) => ({ ...w, teach: !S.words[w.id] })) : d.items;
+  sess = { mode: d.mode, title: d.title || '', q: items, i: 0, combo: 0, xp: 0, right: 0, wrong: 0, verify: null, start: Date.now() };
   go('session');
   setTimeout(() => speak(sayOf(sess.q[0])), 320);
 }
@@ -2674,7 +2681,7 @@ function screenSession() {
         <div style="position:relative">
           <div style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:22px;background:var(--tint-mint);border:1px solid var(--tint-mint-line);color:var(--mint)">${ico('target',30)}</div>
           <p style="font-family:Manrope;font-size:40px;font-weight:800;letter-spacing:-1.5px;margin:12px 0 2px">${fmt(Math.max(10, S.goal))}</p>
-          <p class="sub" style="margin:0">كلمة في الجلسة دي</p>
+          <p class="sub" style="margin:0">كلمة جديدة في هدف النهاردة</p>
         </div>
         <div class="mini" style="margin-top:18px">
           <div class="m"><b>${fmt(due)}</b><span>مستحقة</span></div>
@@ -2686,9 +2693,9 @@ function screenSession() {
       <div class="card" style="padding:16px;margin-top:12px">
         <b style="font-size:13px">إزاي الجلسة بتشتغل</b>
         <div class="steps" style="margin-top:10px">
-          <div class="step"><i>١</i><span>الكلمة ومعناها ونطقها بيظهروا مع بعض، والنطق بيشتغل لوحده</span></div>
-          <div class="step"><i>٢</i><span>تقول فاكرها ولا مش فاكرها — ولو الكلمة شوفتها قبل كده بنسألك سؤال تأكيد صغير</span></div>
-          <div class="step"><i>٣</i><span>اللي مش فاكرها بيرجع لك تاني قريب، واللي فاكرها بيبعد</span></div>
+          <div class="step"><i>١</i><span>أول مرة تشوف الكلمة، بنعرضها بالمعنى والنطق، والنطق بيشتغل لوحده — وتقول «فهمتها»</span></div>
+          <div class="step"><i>٢</i><span>بعد كام كارت بنسألك عليها والمعنى مخفي: فاكرها ولا لأ</span></div>
+          <div class="step"><i>٣</i><span>لو مش فاكرها، بطاقة التعليم ترجع لك في نفس الجلسة، وبعدها تتسأل تاني</span></div>
         </div>
       </div>
       <div class="card" style="padding:16px;margin-top:12px">
@@ -2704,11 +2711,11 @@ function screenSession() {
   const it = sess.q[sess.i];
   const isWord = sess.mode === 'word' || sess.mode === 'book';
   const st = isWord ? wstate(it.id) : null;
-  const label = sess.mode === 'book' ? 'دفتر الأخطاء' : sess.title || (sess.mode === 'word' ? (st.box < 0 ? 'كلمة جديدة' : 'مراجعة · صندوق ' + fmt(st.box + 1)) : 'مراجعة');
+  const label = it.teach ? 'كلمة جديدة' : sess.mode === 'book' ? 'دفتر الأخطاء' : sess.title || (sess.mode === 'word' ? (st.box < 0 ? 'كلمة جديدة' : 'مراجعة · صندوق ' + fmt(st.box + 1)) : 'مراجعة');
   return `<div class="screen" style="min-height:calc(100dvh - 96px);padding-bottom:8px;display:flex;flex-direction:column">
     <div class="between" style="margin-bottom:10px">
-      <span class="chip">${fmt(sess.i + 1)} من ${fmt(sess.q.length)}</span>
-      <span class="chip ${sess.mode === 'word' && st.box < 0 ? 'pill-grad' : ''}">${label}</span>
+      <span class="chip">${fmt(sess.i + 1)} من ${fmt(sess.q.length)} كارت</span>
+      <span class="chip ${(sess.mode === 'word' && st.box < 0) || it.teach ? 'pill-grad' : ''}">${label}</span>
       <span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${fmt(sess.combo)}</span>
     </div>
     <div style="height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-bottom:14px">
@@ -2724,11 +2731,16 @@ function screenSession() {
         ${sess.verify.picked !== null ? `<button class="btn primary full" style="margin-top:14px" data-vnext="1">${sess.verify.picked === sess.verify.a ? 'تمام ✓ كمّل' : 'شفت الصح — كمّل'}</button>` : ''}
       </div>` : `<div class="wcard" id="card" style="flex:1;display:grid;place-content:center">
         <div class="enw en">${it.en}</div>
-        <div class="arw">${it.ar}</div>
+        ${it.teach ? `<div class="arw">${it.ar}</div>
         ${it.pr ? `<div class="prw">${it.pr}</div>` : ''}
-        ${it.note ? `<div class="hint">${it.note}</div>` : ''}
+        ${it.note ? `<div class="hint">${it.note}</div>` : ''}` : (isWord && seenUntested(it.id) ? `<button class="spk big" style="margin-top:14px" aria-label="اسمع" data-say="${sayOf(it)}">${ico('vol', 22)}</button>
+        <div class="kbd" style="margin-top:10px">المعنى مخفي — قول فاكرها ولا لأ</div>` : `<div class="arw">${it.ar}</div>
+        ${it.pr ? `<div class="prw">${it.pr}</div>` : ''}
+        ${it.note ? `<div class="hint">${it.note}</div>` : ''}`)}
       </div>`}
-      ${isWord && !sess.verify && bookNeedsProduce(it) ? `<div class="card" style="margin-top:14px;padding:14px">
+      ${it.teach ? `<div class="grades" style="grid-template-columns:1fr;margin-top:auto">
+        <button class="btn primary full" data-teachdone="1" style="padding:15px">تمام، اسألني بعد كام كارت</button>
+      </div>` : isWord && !sess.verify && bookNeedsProduce(it) ? `<div class="card" style="margin-top:14px;padding:14px">
         <div class="lbl" style="margin-bottom:8px">تعرفها كويس — اكتبها بالإنجليزي من غير ما تبص</div>
         <input id="sprodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word…" style="width:100%">
         <button class="btn primary full" style="margin-top:10px;padding:13px" data-sprodcheck="1">تحقق</button>
@@ -2736,7 +2748,7 @@ function screenSession() {
         <button class="g0" data-g="0">مش فاكرها</button>
         <button class="g3" data-g="2">فاكرها</button>
       </div>`}
-      <p class="kbd" style="text-align:center;margin-top:10px">باقي ${cnt(sess.q.length - sess.i - 1, 'word')} في الجلسة</p>
+      <p class="kbd" style="text-align:center;margin-top:10px">باقي ${fmt(sess.q.length - sess.i - 1)} كارت في الجلسة</p>
     </div>
   </div>`;
 }
@@ -2758,7 +2770,7 @@ function screenSummary() {
       <div class="val"><b>${fmt(acc)}٪</b><span>دقة الجلسة</span></div>
     </div>
     <p class="h1" style="margin-top:14px">${acc >= 80 ? 'جلسة نار' : acc >= 50 ? 'شغل حلو' : 'بداية كويسة'}</p>
-    <p class="sub">${cnt(sess.q.length, 'word')} في ${fmt(mins)} دقيقة</p>
+    <p class="sub">${fmt(sess.q.length)} كارت في ${fmt(mins)} دقيقة</p>
     <div class="stats" style="margin-top:16px">
       <div class="stat"><b style="color:var(--mint)">${fmt(sess.right)}</b><span>فاكرها</span></div>
       <div class="stat"><b style="color:var(--rose)">${fmt(sess.wrong)}</b><span>مش فاكرها</span></div>
@@ -2888,7 +2900,7 @@ function topicStats(name) {
 }
 function screenTopic(name) {
   const st = topicStats(name);
-  const unlocked = st.pct >= 40;
+  /* مفيش قفل على الاختبار: التقدم معلومة، مش بوابة */
   const best = (S.quizBest || {})[name];
   return `<div class="screen">
     <div class="between" style="margin-bottom:12px">
@@ -2908,6 +2920,8 @@ function screenTopic(name) {
         <div style="font-family:Manrope,sans-serif;font-size:26px;font-weight:800;color:var(--mint)">${fmt(st.pct)}٪</div>
       </div>
     </div>
+    <button class="btn primary full" data-session-topic="${name}" style="margin-top:12px;padding:15px">ابدأ جلسة مراجعة</button>
+    <p class="kbd" style="margin-top:6px;text-align:center">هنعلّمك الكلمة الأول، وبعدها نسألك عليها</p>
     <input class="search" id="q" placeholder="دوّر على كلمة في الموضوع ده…" style="margin-top:12px" />
     <div class="card" style="margin-top:10px;overflow:hidden" id="list">
       ${st.pool.map(rowHtml).join('')}
@@ -2923,13 +2937,13 @@ function screenTopic(name) {
           <div style="flex:1"><b style="font-size:15px">جلسة مراجعة</b><div class="kbd">كلمة + معنى + نطق، وانت تقول فاكر ولا لأ</div></div>
           <div style="color:var(--muted)">${ico('chev',18)}</div></div>
       </div>
-      <div class="tile" ${unlocked ? `data-quiz="${name}"` : `data-lockquiz="${name}"`} style="padding:18px;${unlocked ? '' : 'opacity:.8'}">
-        <div class="row" style="gap:12px"><div class="ico">${ico(unlocked ? 'brain' : 'lock', 18)}</div>
+      <div class="tile" data-quiz="${name}" style="padding:18px">
+        <div class="row" style="gap:12px"><div class="ico">${ico('brain', 18)}</div>
           <div style="flex:1"><b style="font-size:15px">اختبار الموضوع</b>
-            <div class="kbd">${unlocked ? (best ? `أحسن نتيجة: ${fmt(best)}٪ <i class="csep">|</i> ${cnt(st.pool.length, 'q')}` : `${cnt(st.pool.length, 'q')} على كل كلمات الموضوع`) : `مقفول لحد ما تبدأ ${fmt(40)}٪ — انت بدأت ${fmt(st.done)} من ${cnt(st.pool.length, 'word')} (${fmt(st.pct)}٪)`}</div>
-            ${unlocked ? '' : `<div style="height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:${Math.min(100, st.pct)}%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint))"></i></div>`}
+            <div class="kbd">${best ? `أحسن نتيجة: ${fmt(best)}٪ <i class="csep">|</i> ${cnt(st.pool.length, 'q')}` : `${cnt(st.pool.length, 'q')} على كل كلمات الموضوع`}</div>
+            <div class="kbd" style="margin-top:4px">بدأت ${fmt(st.done)} من ${cnt(st.pool.length, 'word')} (${fmt(st.pct)}٪)</div>
           </div>
-          <div style="color:var(--muted)">${ico(unlocked ? 'chev' : 'lock', 18)}</div></div>
+          <div style="color:var(--muted)">${ico('chev', 18)}</div></div>
       </div>
     </div>
     <div class="card" style="padding:14px;margin-top:12px">
@@ -2976,7 +2990,6 @@ function pickOthers(w, pool) {
 }
 function startQuiz(topic) {
   const pool = quizPool(topic);
-  if (topic !== '__all__' && topicStats(topic).pct < 40) { toast('الاختبار بيتفتح لما تبدأ ٤٠% من كلمات الموضوع'); return; }
   if (pool.length < 4) { toast('محتاج ٤ كلمات على الأقل في الموضوع ده'); return; }
   const deck = quizDeck(topic);
   const n = deck.length, a = Math.ceil(n / 3), b = Math.ceil((2 * n) / 3);
@@ -4195,7 +4208,7 @@ function buildReview(limit, src) {
     : src === 'book' ? shuffleIn(bookWords()).slice(0, limit || 20)
     : shuffleIn(dueWords()).slice(0, limit || 20);
   if (!pool.length) return null;
-  const steps = pool.map((w) => ({ kind: 'word', sec: 'word', w: w, req: false }));
+  const steps = pool.map((w) => ({ kind: 'word', sec: 'word', w: w, req: false, teach: !S.words[w.id] }));
   return { kind: 'review', src: src || 'due', u: nextUnit(), lvl: 1, steps: steps, i: 0, ok: 0, picked: null, built: [], done: false };
 }
 
@@ -4339,11 +4352,12 @@ function normTyped(s) {
 }
 function wordBody(it) {
   const w = it.w;
+  const hideAr = !it.teach && it.kind === 'word' && seenUntested(w.id);
   return `<div class="run wordrun">
     <div class="kbd">${w.t}</div>
     <div class="enw" dir="ltr">${w.en}</div>
-    <div class="arw">${w.ar}</div>
-    ${(PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}
+    ${hideAr ? `<div class="kbd">المعنى مخفي — قول فاكرها ولا لأ</div>` : `<div class="arw">${w.ar}</div>`}
+    ${(!hideAr && PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}
     <button class="spk big" aria-label="اسمع" data-say="${sayOf(w)}">${ico('vol', 22)}</button>
     ${(RUN && RUN.src === 'book' && !RUN.prod && bookNeedsProduce(w)) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="lbl" style="margin-bottom:8px">تعرفها كويس — اكتبها بالإنجليزي من غير ما تبص</div>
@@ -4357,6 +4371,8 @@ function wordBody(it) {
       <div style="display:flex;flex-direction:column;gap:8px">
         ${RUN.verify.opts.map((o, i) => `<button class="qopt" data-vopt="${i}" style="width:100%"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
       </div>
+    </div>` : it.teach ? `<div class="row" style="gap:8px;margin-top:18px;width:100%">
+      <button class="btn primary full" data-teachdone="1">تمام، اسألني بعد كام كارت</button>
     </div>` : `<div class="row" style="gap:8px;margin-top:18px;width:100%">
       <button class="btn full bad2" data-g="0">مش فاكرها</button>
       <button class="btn primary full" data-g="2">فاكرها</button>
@@ -5395,7 +5411,7 @@ function mergeSeenLs(st) {
   return st;
 }
 function lessonSeen(k, id) { const key = k + ':' + id; return seenMap()[key] === CONTENT_DATE || seenLsGet()[key] === 1; }
-function markSeen(k, id) {
+function markLessonSeen(k, id) {
   const key = k + ':' + id;
   seenLsPut(key);                       /* متزامن: مفيش حاجة تقدر تمسحه */
   const m = seenMap();
@@ -5658,7 +5674,7 @@ function screenSkillLesson(k, id) {
       <div class="big" style="margin-top:12px">${bdi(info.title)}</div>
       <div class="kbd" style="margin-top:6px">${bdi(info.tag)}</div>
     </div>
-    ${(function () { const ch = lessonChanged(k, id); if (!ch) return ''; const fresh = lessonIsNew(k, id); markSeen(k, id); return `<div class="card" style="padding:10px 12px;margin-top:8px;background:var(--tint-mint);border-color:var(--tint-mint-line)"><span class="kbd" style="color:var(--on-mint);font-weight:700">${fresh ? 'اتغيّر النهاردة: ' : 'آخر تغيير: '}${bdi(ch)}</span></div>`; })()}
+    ${(function () { const ch = lessonChanged(k, id); if (!ch) return ''; const fresh = lessonIsNew(k, id); markLessonSeen(k, id); return `<div class="card" style="padding:10px 12px;margin-top:8px;background:var(--tint-mint);border-color:var(--tint-mint-line)"><span class="kbd" style="color:var(--on-mint);font-weight:700">${fresh ? 'اتغيّر النهاردة: ' : 'آخر تغيير: '}${bdi(ch)}</span></div>`; })()}
     <div class="lact">
       <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2">
         <span class="aic">${ico('play', 22)}</span>
@@ -6046,7 +6062,7 @@ function screenSkillExplain(k, id) {
     </div>
     <p class="h1" style="font-size:20px" dir="rtl">${bdi(info.title)}</p>
     <div class="kbd" style="margin-top:4px" dir="rtl">${bdi(info.tag)}</div>
-    ${(function () { const ch = lessonChanged(k, id); if (!ch) return ''; const fresh = lessonIsNew(k, id); markSeen(k, id); return `<div class="card" style="padding:10px 12px;margin-top:8px;background:var(--tint-mint);border-color:var(--tint-mint-line)"><span class="kbd" style="color:var(--on-mint);font-weight:700">${fresh ? 'اتغيّر النهاردة: ' : 'آخر تغيير: '}${bdi(ch)}</span></div>`; })()}
+    ${(function () { const ch = lessonChanged(k, id); if (!ch) return ''; const fresh = lessonIsNew(k, id); markLessonSeen(k, id); return `<div class="card" style="padding:10px 12px;margin-top:8px;background:var(--tint-mint);border-color:var(--tint-mint-line)"><span class="kbd" style="color:var(--on-mint);font-weight:700">${fresh ? 'اتغيّر النهاردة: ' : 'آخر تغيير: '}${bdi(ch)}</span></div>`; })()}
     ${vcard(v, 'skill')}${vcard(vv, 'vocab')}${vcard(gv, 'grammar')}${vcard(lv, 'listen')}
     ${(v || vv || gv || lv) ? '' : `<div class="vfall">مفيش فيديو شرح لموضوع الدرس ده لسه — ابدأ التدريب على طول.</div>`}
     <div class="card" style="padding:14px;margin-top:12px">
@@ -14624,7 +14640,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.320';
+const APP_VER = '5.321';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -14988,10 +15004,6 @@ function bind() {
     const items = WORDS.filter((w) => w.t === name).map((w) => ({ ...w, say: w.en }));
     startSession({ mode: 'word', title: name, items });
   }));
-  app.querySelectorAll('[data-lockquiz]').forEach((t) => t.addEventListener('click', () => {
-    const st = topicStats(t.dataset.lockquiz);
-    toast('محتاج تبدأ ' + fmt(40) + '٪ من الكلمات الأول — عندك ' + fmt(st.pct) + '٪ (' + fmt(st.done) + ' من ' + fmt(st.pool.length) + '). جرّب جلسة المراجعة فوق.');
-  }));
   app.querySelectorAll('[data-quiz]').forEach((t) => t.addEventListener('click', () => startQuiz(t.dataset.quiz)));
   app.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
     if (!quiz || quiz.picked !== null) return;
@@ -15043,17 +15055,28 @@ function bind() {
   app.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); speak(b.dataset.say); }));
 
   const start = $('#startBtn'); if (start) start.addEventListener('click', () => { startSession(); });
+  app.querySelectorAll('[data-startsession]').forEach((b) => b.addEventListener('click', () => startSession()));
   const again = $('#againBtn'); if (again) again.addEventListener('click', () => {
     const wasBook = sess && sess.mode === 'book';
     sess = null;
     if (wasBook && bookCount()) startBookSession(); else startSession();
   });
+  app.querySelectorAll('[data-teachdone]').forEach((b) => b.addEventListener('click', () => {
+    if (!sess || sess.i >= sess.q.length) return;
+    const w = sess.q[sess.i];
+    /* التعليم بيسجل «شوهد» بس، والكلمة ترجع في نفس الجلسة كسؤال مخفي المعنى */
+    markSeen(w.id);
+    sess.q.splice(Math.min(sess.i + 4, sess.q.length), 0, { ...w, teach: false, req: true, retried: !!w.retried });
+    sess.i++;
+    render();
+    if (sess.i < sess.q.length) setTimeout(() => { if (sess && sess.q[sess.i]) speak(sayOf(sess.q[sess.i])); }, 260);
+  }));
   app.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', (e) => {
     if (!sess) return;
     const g = +b.dataset.g;
     const w = sess.q[sess.i];
     const isWord = sess.mode === 'word' || sess.mode === 'book';
-    if (isWord && g >= 2 && !sess.verify && (wstate(w.id).box >= 1 || (sess.mode === 'book' && bookHas(w.id)))) {
+    if (isWord && g >= 2 && !sess.verify && (seenUntested(w.id) || wstate(w.id).box >= 1 || (sess.mode === 'book' && bookHas(w.id)))) {
       /* الكلمة شوفتها قبل كده → «فاكرها» بتفتح تأكيد حقيقي، والنتيجة هي اللي بتحسب */
       markSeen(w.id);
       sess.verify = makeVerify(w);
@@ -15075,6 +15098,10 @@ function bind() {
     if (g >= 2) { sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
     if (isWord) addStudy(1);
     xpfly(e, gain + bonus);
+    /* الغلط: بطاقة التعليم ترجع في نفس الجلسة بدل ما تستنى بكرة */
+    if (isWord && g < 2 && !w.retried) {
+      sess.q.splice(Math.min(sess.i + 3, sess.q.length), 0, { ...w, teach: true, req: true, retried: true });
+    }
     sess.i++;
     render();
     if (sess.i < sess.q.length) setTimeout(() => speak(sayOf(sess.q[sess.i])), 260);
@@ -15196,6 +15223,14 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     const sp = app.querySelector('[data-speedstop]'); if (sp) sp.addEventListener('click', stopSpeed);
     const quit = app.querySelector('[data-quit]');
     if (quit) quit.addEventListener('click', () => { RUN = null; go('home'); });
+    app.querySelectorAll('[data-teachdone]').forEach((b) => b.addEventListener('click', () => {
+      if (!RUN || !RUN.steps[RUN.i]) return;
+      const it = RUN.steps[RUN.i], w = it.w;
+      markSeen(w.id);
+      RUN.steps.splice(Math.min(RUN.i + 4, RUN.steps.length), 0, { ...it, teach: false, req: true });
+      RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null;
+      if (RUN.i >= RUN.steps.length) finishRun(); else render();
+    }));
     const pchk = app.querySelector('[data-prodcheck]');
     if (pchk) pchk.addEventListener('click', () => {
       if (!RUN || !RUN.steps[RUN.i]) return;
@@ -15221,12 +15256,12 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       if (!RUN || !RUN.steps[RUN.i]) return;
       const it = RUN.steps[RUN.i], g = +b.dataset.g, w = it.w;
       /* دفتر الأخطاء: «فاكرها» لوحدها مش دليل — بنسأل معنى حقيقي والنتيجة هي اللي تحسب */
-      if (route.name === 'bookrun' && g >= 2 && !RUN.verify && it.kind === 'word') { RUN.verify = makeVerify(w); render(); return; }
+      if ((route.name === 'bookrun' || seenUntested(w.id)) && g >= 2 && !RUN.verify && it.kind === 'word') { RUN.verify = makeVerify(w); render(); return; }
       grade(w.id, g, !!it.req, (it.kind === 'speak' || it.kind === 'pron' || it.kind === 'fill' || it.kind === 'order') ? 'produce' : 'recall'); addStudy(1);
       if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
       else {
         skHit('word', false); bookAdd(w.id); sfx('no'); haptic([18, 40, 18]);
-        if (RUN.kind === 'review' && !it.req) { const copy = { ...it, req: true }; RUN.steps.splice(Math.min(RUN.i + 5, RUN.steps.length), 0, copy); }
+        if (!it.retried) { const copy = { ...it, teach: true, req: true, retried: true }; RUN.steps.splice(Math.min(RUN.i + 3, RUN.steps.length), 0, copy); }
       }
       RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null;
       if (RUN.i >= RUN.steps.length) finishRun(); else render();
