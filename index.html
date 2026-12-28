@@ -2751,6 +2751,15 @@ function homeLineGen() {
   return bdi(homeLineLocal());
 }
 
+/* حالات الهيرو التلاتة — دالة نقية عشان تتست بالسلوك مش بالنص */
+function heroLines(s) {
+  const wordsN = +s.wordsN || 0, goal = +s.goal || 0, todayN = +s.todayN || 0;
+  const nearM = s.nearM;
+  const nearOk = !!(nearM && (nearM.m.recall || 0) >= 1);
+  if (!wordsN) return { big: 'هدفك النهاردة ' + fmt(goal) + ' كلمة', sub: '' };
+  if (s.goalMet) return { big: 'خلصت هدف النهاردة ✓', sub: 'عملت ' + fmt(todayN) + ' إجابة · هدفك ' + fmt(goal) + ' كلمة' };
+  return { big: fmt(wordsN) + ' من ' + fmt(goal) + ' كلمة', sub: nearOk ? ('أقرب كلمة للاتقان: ' + nearM.w.en) : '' };
+}
 function screenHome() {
   const todayN = studiedToday();
   const wordsN = wordsToday();   /* لازم قبل أي استخدام — كان معرّف بعد leftN وده كان بيكسر الرسم (شاشة بيضا) */
@@ -2758,28 +2767,14 @@ function screenHome() {
   const dueN = dueWords().length;
   const leftN = Math.max(0, S.goal - wordsN);
   const nearM = closestToMastery();
-  const homeLine = homeSessionLine(wordsN, dueN, leftN);
   const masteredN = (typeof masteredCount === 'function') ? masteredCount() : 0;
   const goalPct = clamp(Math.round((wordsN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
   const goalMet = wordsN > 0 && wordsN >= S.goal;
   /* مفيش رقم ناقص أحسن من رقم غلط: السطر بيسمّي الكلمة بس، من غير عدّ استدعاء/إنتاج */
-  /* الهيرو تلات حالات بس (قاعدة المفكر ٢٨ ديسمبر): مفيش صفر بالكلام، الحلقة بتقول 0% */
-  const nearOk = !!(nearM && (nearM.m.recall || 0) >= 1);
-  let heroBig, heroSub;
-  if (!wordsN) {
-    heroBig = 'هدفك النهاردة ' + fmt(S.goal) + ' كلمة';
-    heroSub = '';
-  } else if (goalMet) {
-    heroBig = 'خلصت هدف النهاردة ✓';
-    heroSub = 'عملت ' + fmt(todayN) + ' إجابة · هدفك ' + fmt(S.goal) + ' كلمة';
-  } else {
-    heroBig = fmt(wordsN) + ' من ' + fmt(S.goal) + ' كلمة';
-    heroSub = nearOk ? ('أقرب كلمة للاتقان: ' + nearM.w.en) : '';
-  }
-  /* الرقم مرة واحدة على الكارت: heroSub فيه «عملت X إجابة · هدفك Y» فالسطر التالت ميعيدهوش */
-  const heroLine3 = goalMet ? (dueN ? 'فاضل ' + fmt(dueN) + ' مستحقة النهاردة' : '') : homeLine;
-  const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || '') : '') || '').trim();
+  const HL = heroLines({ wordsN: wordsN, goalMet: goalMet, goal: S.goal, todayN: todayN, nearM: nearM });
+  const heroBig = HL.big, heroSub = HL.sub;
+
   /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
   const shown = name || 'صاحب الحساب';
   const live = RUN && !RUN.done && RUN.steps && RUN.steps.length;

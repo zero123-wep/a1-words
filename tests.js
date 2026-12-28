@@ -560,7 +560,7 @@ check('الوحدات: «بدأت» بيتحرك مع الشغل، و«خلصت�
 });
 
 check('الرقم والهدف بيتكلموا نفس اللغة (B9)', () => {
-  assert(/' إجابة · هدفك ' \+ fmt\(S\.goal\) \+ ' كلمة'/.test(html), 'سطر الهيرو مش بيسمّي المقياسين');
+  assert(html.indexOf("' إجابة · هدفك ' + fmt(goal) + ' كلمة'") >= 0, 'سطر الهيرو مش بيسمّي المقياسين');
   assert(!/مراجعة النهاردة · هدفك/.test(html), 'لسه فيه «مراجعة» جنب «هدفك»');
   assert(/إجابة النهاردة/.test(html), 'مفيش تسمية «إجابة»');
   return 'إجابات مقابل هدف كلمات — مسمّى';
@@ -572,10 +572,7 @@ check('نص زرار التعليم بيوصّف اللي بيحصل فعلًا 
   return 'الزرار بيقول التالية';
 });
 
-check('الرئيسية: الرقم مرة واحدة على الكارت (ملاحظة ٢)', () => {
-  assert(/const heroLine3 = goalMet \? \(dueN \? 'فاضل ' \+ fmt\(dueN\) \+ ' مستحقة النهاردة' : ''\)/.test(html), 'السطر التالت لسه بيعيد الرقم');
-  return 'رقم واحد مرة واحدة';
-});
+
 
 check('افتتاحية المحادثة متغيّرة بمستوى A1 ومن غير تكرار في نفس اليوم (B12)', () => {
   assert(/const TALK_OPEN = \[/.test(html), 'مفيش بنك افتتاحيات');
@@ -997,12 +994,30 @@ check('سؤال بلا why والموديل فشل: «الصح: …» بيظهر
 });
 
 /* ---------- سطر أقرب كلمة: مفيش رقم ---------- */
-check('سطر «أقرب كلمة للاتقان»: بلا أرقام ناقصة، وبس لما الكلمة ليها استدعاء', () => {
-  const line = (html.match(/heroSub = nearOk \? \('أقرب كلمة للاتقان: ' \+ nearM\.w\.en\) : ''/) || [])[0];
-  assert(line, 'سطر «أقرب كلمة» مش موجود في الهيرو');
-  assert(line.indexOf('استدعاء') < 0, 'السطر لسه بيعدّ الاستدعاءات: ' + line);
-  assert(html.indexOf('nearOk = !!(nearM && (nearM.m.recall || 0) >= 1)') >= 0, 'شرط «استدعاء واحد على الأقل» مش موجود');
-  return 'جملة واحدة بلا أرقام + شرط recall>=1';
+check('هيرو: «أقرب كلمة» بتظهر بس لما recall >= 1 وبلا أرقام', () => {
+  const src = (html.match(/function heroLines\(s\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(src, 'heroLines مش موجودة');
+  const f = new Function('fmt', src + '; return heroLines;')((x) => String(x));
+  const near = (r) => ({ w: { en: 'hello' }, m: { recall: r, produce: 0 } });
+  assert(f({ wordsN: 7, goal: 20, todayN: 9, nearM: near(0) }).sub === '', 'recall=0 لسه بيعرض «أقرب كلمة»');
+  assert(f({ wordsN: 7, goal: 20, todayN: 9, nearM: near(1) }).sub === 'أقرب كلمة للاتقان: hello', 'recall=1 مش بيعرض الكلمة');
+  assert(f({ wordsN: 7, goal: 20, todayN: 9, nearM: near(2) }).sub === 'أقرب كلمة للاتقان: hello', 'recall=2 مش بيعرض الكلمة');
+  assert(!/استدعاء|إنتاج|[0-9]/.test(f({ wordsN: 7, goal: 20, todayN: 9, nearM: near(2) }).sub), 'السطر فيه أرقام');
+  return 'recall 0 → مفيش · 1 و2 → الكلمة · بلا أرقام';
+});
+
+check('هيرو: الحالات التلاتة (صفر / ٧ / ٢٠) — العنوان والسطر', () => {
+  const src = (html.match(/function heroLines\(s\) \{[\s\S]*?\n\}\n/) || [])[0];
+  const f = new Function('fmt', src + '; return heroLines;')((x) => String(x));
+  const zero = f({ wordsN: 0, goal: 20, todayN: 0, goalMet: false, nearM: null });
+  assert(zero.big === 'هدفك النهاردة 20 كلمة' && zero.sub === '', 'حالة الصفر غلط: ' + JSON.stringify(zero));
+  const mid = f({ wordsN: 7, goal: 20, todayN: 12, goalMet: false, nearM: { w: { en: 'hello' }, m: { recall: 1 } } });
+  assert(mid.big === '7 من 20 كلمة', 'حالة ٧ غلط: ' + mid.big);
+  const done = f({ wordsN: 20, goal: 20, todayN: 26, goalMet: true, nearM: null });
+  assert(done.big === 'خلصت هدف النهاردة ✓', 'حالة ٢٠ غلط: ' + done.big);
+  assert(done.sub === 'عملت 26 إجابة · هدفك 20 كلمة', 'سطر الإتمام غلط: ' + done.sub);
+  assert(zero.big.indexOf('مفيش') < 0 && zero.big.indexOf('لسه') < 0, 'حالة الصفر بتحكي صفر بالكلام');
+  return 'صفر/٧/٢٠ كلهم صح';
 });
 
 /* ---------- خصائص HTML: placeholder / aria-label / title ---------- */
