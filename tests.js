@@ -3358,3 +3358,19 @@ check('b85: الـTTS بينطق الرد + السؤال بالترتيب، وم
   assert(/It means but/.test(r) && /I like tea/.test(r), 'الرد السليم اتشال');
   return 'رد + سؤال · بلا كلام عن نفسه';
 });
+
+check('b86: screenCleanup في go + RTL بـbdi + تجديد قسري على 401 + mistake_count صارم', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function screenCleanup\(\)/.test(src), 'screenCleanup مش موجودة');
+  assert(/function go\(name, params = \{\}\) \{ try \{ screenCleanup\(\); \}/.test(src), 'go مش بتنادي التنظيف');
+  ['sndAbort', 'ttsStop', 'speechSynthesis.cancel', 'STT_TMR', 'AI_REC', 'GST_TIMER', 'PURL'].forEach((k) => {
+    assert(src.slice(src.indexOf('function screenCleanup('), src.indexOf('function go(name')).indexOf(k) >= 0, 'التنظيف ناقص ' + k);
+  });
+  assert(src.indexOf('`إيه معنى «${bdi(escH(w.en))}»؟`') >= 0, 'سؤال الكلمة لسه مش معزول');
+  assert(src.indexOf('`«${bdi(escH(pickEx.en))}» معناها إيه؟`') >= 0, 'سؤال المثال لسه مش معزول');
+  assert(/CloudAuth\.refresh\) await CloudAuth\.refresh\(\)/.test(src), 'مفيش تجديد قسري على 401');
+  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(/v <= 9999/.test(c), 'mistake_count مش محدود');
+  assert(/s\.expires_at - 90000 > Date\.now\(\)/.test(c), 'هامش التجديد مش ٩٠ ثانية');
+  return 'تنظيف + RTL + 401 + عدد';
+});
