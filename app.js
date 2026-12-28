@@ -952,7 +952,10 @@ function screenHome() {
         </div>
         <div style="position:relative;width:64px;height:64px;flex:none">
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
-          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:12.5px;font-weight:700"><span class="en">${mdn(planPct)}٪</span></div>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cairo';line-height:1.05;text-align:center">
+            <b style="font-size:13px;font-weight:800">${fmt(unitsDone)} من ${fmt(UNITS.length)}</b>
+            <span style="font-size:9.5px;font-weight:700;opacity:.75">وحدة</span>
+          </div>
         </div>
       </button>
     </div>
@@ -12177,7 +12180,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.266';
+const APP_VER = '5.267';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
