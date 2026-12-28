@@ -1436,7 +1436,7 @@ check('تعليمة الموديل: «تمام» بس لو الإجابة كام
   const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
   assert(/ANSWERS yes only if he did the whole task/.test(j), 'قاعدة «الإجابة الكاملة» مش في التعليمة');
   assert(/a missing part = no/.test(j), 'قاعدة «الناقص = لأ» مش في التعليمة');
-  assert(/For copying: yes only if same sentence or same meaning/.test(j), 'قاعدة التقليد مش موجودة');
+  assert(/Copy: yes only if same sentence or same meaning/.test(j), 'قاعدة التقليد مش موجودة');
   assert(!/any correct wording counts|roughly/.test(j), 'لسه فيه صياغة متساهلة قديمة');
   assert(!/because the name is missing/.test(j), 'الأمثلة الطويلة رجعت (بتكسر سقف الطول)');
   return '3 قواعد تحت السقف';
@@ -1569,4 +1569,58 @@ check('read-1: النص اتقسّم ٣ باراجرافات من غير ما ك
   assert(/split\(\/\\n\{2,\}\/\)/.test(h), 'الشاشة مش بتقسّم على الفاصل');
   assert(/data-lfplay="\$\{String\(st\.text\)\.replace\(\/\\s\+\/g, ' '\)\.trim\(\)\.slice\(0, 120\)/.test(h), 'الصوت مش بينضّف الفاصل');
   return paras.length + ' باراجراف · ' + words.split(' ').length + ' كلمة زي ما هي';
+});
+
+check('ANSWERS أول تعليمة في البرومبت (الموديل ماكانش بيرجّعها)', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction tsayPrompt(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const P = new Function(h.slice(at, end) + '\nreturn tsayPrompt;')();
+  const msg = P('I live in Giza', { ar: 'عرّف نفسك: اسمك وانت منين.', say: 'answer the question in a full English sentence' });
+  const first = msg.split('\n')[0];
+  assert(/^FIRST line, exactly one of: ANSWERS yes \/ ANSWERS no$/.test(first), 'أول سطر مش أمر صريح بـANSWERS: ' + first);
+  assert(msg.indexOf('ANSWERS') < 60, 'ANSWERS مش في أول البرومبت');
+  return 'أول سطر: ' + first.slice(0, 40) + '…';
+});
+
+check('البارسر بيقبل صيغ ANSWERS المختلفة وسامح في الشكل', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction tsayParse(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const P = new Function(h.slice(at, end) + '\nreturn tsayParse;')();
+  const yes = ['ANSWERS yes', 'ANSWERS: yes', 'ANSWER: yes', 'answers - yes', 'ANSWERS = yes', '**ANSWERS** yes', '  answers   :   yes  ', 'ANSWERS YES'];
+  const no = ['ANSWERS no', 'ANSWER: no', 'answers – no', 'ANSWERS = no', '**answers** no'];
+  const bad = [];
+  yes.forEach((r) => { const v = P(r + '\nCORRECT yes'); if (!v || v.answers !== true) bad.push('مقبلش: ' + r); });
+  no.forEach((r) => { const v = P(r + '\nCORRECT yes'); if (!v || v.answers !== false) bad.push('مقبلش: ' + r); });
+  assert(bad.length === 0, bad.join(' | '));
+  /* غياب ANSWERS = مفيش حكم، حتى لو CORRECT موجود */
+  const miss = P('CORRECT: no\nHINT: إنت قلت مكان سكنك بس، لازم تقول اسمك كمان');
+  assert(miss === null, 'استنتج حكم من CORRECT لوحده');
+  /* الردود الخام اللي الناشر جابها */
+  const live1 = P('CORRECT: no\nSAY: I live in Giza.\nHINT: إنت قلت مكان سكنك بس، لازم تقول اسمك كمان');
+  const live2 = P('CORRECT: yes\nSAY: My name is Abdelrahman and I live in Giza.');
+  assert(live1 === null && live2 === null, 'ردود اللايف (من غير ANSWERS) لازم ترجع null');
+  return yes.length + ' صيغة قبول · ' + no.length + ' رفض · غياب ANSWERS = null';
+});
+
+check('الردود الخام بتاعة اللايف: ANSWERS لو رجع بيتحول لحكم صح', () => {
+  const h = LFG.html;
+  const grab = (n) => {
+    const at = h.indexOf('\nfunction ' + n + '(');
+    const open = h.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
+    throw new Error('no ' + n);
+  };
+  const M = new Function([grab('tsayParse'), grab('lfSayVerdict')].join('\n') + '\nreturn { tsayParse, lfSayVerdict };')();
+  const v1 = M.lfSayVerdict(M.tsayParse('ANSWERS no\nCORRECT: no\nHINT: إنت قلت مكان سكنك بس، لازم تقول اسمك كمان'));
+  const v2 = M.lfSayVerdict(M.tsayParse('ANSWERS yes\nCORRECT: yes\nSAY: My name is Abdelrahman and I live in Giza.'));
+  assert(v1.ok === false && v1.notes.length === 1 && /اسمك/.test(v1.notes[0]), 'حالة «I live in Giza» مش محتاج تصحيح بملاحظة الاسم');
+  assert(v2.ok === true && v2.notes.length === 0, 'حالة الاسم الكامل مش «تمام»');
+  return 'لأ + ملاحظة · أيوه بلا ملاحظة';
 });

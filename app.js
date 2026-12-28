@@ -8560,7 +8560,8 @@ async function aiDialReview(txt, q, d) {
     + '\nThen up to 2 lines, each ONE short note in Egyptian Arabic. If OK and nothing to add, write nothing after the first line.';
   try {
     const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You judge one short answer to a listening-comprehension question. Output only OK or MISTAKE on the first line, then up to 2 very short notes in Egyptian Arabic.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
-    const rows = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+    const rows = String(raw || '').replace(/```/g, '').split('\n')
+      .filter(Boolean);
     if (!rows.length) return null;
     const first = rows[0].toLowerCase();
     const verdict = /^mistake|^غلط|^خطأ/.test(first) ? false : /^ok|^تمام/.test(first) ? true : null;
@@ -12641,12 +12642,14 @@ function tsayStart(id) {
 }
 /* ---------- تقييم «ابدأ الكلام»: الموديل بيحكم على المعنى، والمحلي بيقبل بس ---------- */
 function tsayParse(raw) {
-    const rows = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+    const rows = String(raw || '').replace(/```/g, '').split('\n')
+      .map((l) => l.replace(/[*_`]/g, '').trim())   /* **ANSWERS** و_ANSWERS_ = نفس السطر */
+      .filter(Boolean);
     let answers = null, correct = null, say = '', hint = '', why = '', wrong = '', better = '', stronger = '', model = '';
     rows.forEach((l) => {
-      const a1 = l.match(/^answers?\s*[:\uFF1A-]?\s*(yes|no|ايوه|أيوه|لأ|لا)/i);
+      const a1 = l.match(/^answers?\s*[:\uFF1A=\-–—]?\s*(yes|no|ايوه|أيوه|لأ|لا)/i);
       if (a1 && answers === null) { answers = /^(yes|ايوه|أيوه)$/i.test(a1[1]); return; }
-      const c1 = l.match(/^correct\s*[:\uFF1A-]?\s*(yes|no|ايوه|أيوه|لأ|لا)/i);
+      const c1 = l.match(/^correct\s*[:\uFF1A=\-–—]?\s*(yes|no|ايوه|أيوه|لأ|لا)/i);
       if (c1 && correct === null) { correct = /^(yes|ايوه|أيوه)$/i.test(c1[1]); return; }
       const s1 = l.match(/^say\s*[:\uFF1A]\s*(.+)$/i);
       if (s1 && !say) { say = s1[1].replace(/^["«»]+|["«»]+$/g, '').trim(); return; }
@@ -12663,18 +12666,23 @@ function tsayParse(raw) {
       const h1 = l.match(/^hint\s*[:\uFF1A]\s*(.+)$/i);
       if (h1 && !hint) { hint = h1[1].trim(); return; }
     });
-  if (answers === null) return null;
+  if (answers === null) {
+    /* الموديل رد بـCORRECT بس: مفيش «جاوب المطلوب» — مفيش حكم. بس لازم يبان في الكونسول */
+    try { if (correct !== null) console.warn('tsayParse: ANSWERS غايب رغم إن CORRECT موجود — الرد:', String(raw || '').slice(0, 160)); } catch (e) {}
+    return null;
+  }
     return { answers: answers, correct: correct === null ? answers : correct, say: say.slice(0, 160), why: why.slice(0, 160), wrong: wrong.slice(0, 40), hint: hint.slice(0, 160), better: better.slice(0, 160), stronger: stronger.slice(0, 160), model: model.slice(0, 160) };
 }
 /* البرومبت القصير: الفانكشن بترفض أي طلب فوق ~٧٠٠ حرف بـmessage_too_long،
    وأي رفض بيرجّع الحكم للمقارنة المحلية من غير ما حد يعرف. عشان كده الطول
    محسوب بالتصميم: شرائح صغيرة + سطرين تعليمة، والتست بيتأكد من السقف. */
 function tsayPrompt(said, item) {
-  const ar = String((item && item.ar) || '').slice(0, 90);
-  const must = String((item && item.say) || '').slice(0, 60);
-  const he = String(said || '').slice(0, 90);
-  return 'Mark one spoken A1 answer. Task (Arabic): "' + ar + '". Must say: "' + must + '". He said: "' + he + '".'
-    + '\nANSWERS yes only if he did the whole task; a missing part = no. For copying: yes only if same sentence or same meaning.'
+  const ar = String((item && item.ar) || '').slice(0, 80);
+  const must = String((item && item.say) || '').slice(0, 50);
+  const he = String(said || '').slice(0, 80);
+  return 'FIRST line, exactly one of: ANSWERS yes / ANSWERS no'
+    + '\nTask (Arabic): "' + ar + '". Must say: "' + must + '". He said: "' + he + '".'
+    + '\nANSWERS yes only if he did the whole task; a missing part = no. Copy: yes only if same sentence or same meaning.'
     + '\nCORRECT yes/no'
     + '\nSAY: <his sentence, fixed>'
     + '\nHINT: <Arabic, 12 words>';
