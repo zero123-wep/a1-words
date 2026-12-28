@@ -11789,7 +11789,7 @@ function screenProgress() {
 
     <div class="card" style="padding:11px 14px;margin-top:10px;text-align:center">
       <span class="sub" style="font-size:11.5px;font-weight:700">النسخة <span class="en" dir="ltr">${APP_VER}</span> · بناء <span class="en" dir="ltr">${BUILD_SHA}</span></span>
-      ${(S.aiLog && S.aiLog.length) ? `<div class="sub" style="font-size:11px;margin-top:6px;opacity:.85">آخر رفض مزوّد: <span class="en" dir="ltr">${escH(String(S.aiLog[0].n))} (${fmt(S.aiLog[0].s)})</span> · ${fmt((S.aiLog || []).length)} في السجل</div>` : ''}
+      ${(S.aiLog && S.aiLog.length) ? `<div class="sub" style="font-size:11px;margin-top:6px;opacity:.85">آخر رفض مزوّد: <span class="en" dir="ltr">${escH(String(S.aiLog[0].n))} (${fmt(S.aiLog[0].s)})${S.aiLog[0].k ? ' · ' + escH(String(S.aiLog[0].k)) : ''}</span> · ${fmt((S.aiLog || []).length)} في السجل</div>` : ''}
     </div>
 
     <div class="card" style="padding:13px 14px;margin-top:10px">
@@ -13024,11 +13024,21 @@ function aiEps() {
   } catch (e) {}
   return out;
 }
+/* نوع الرفض من جسم الرد نفسه — ٤٠١ واحدة مش كلها حاجة واحدة */
+function aiErrKind(e) {
+  const b = (e && e.body) || {};
+  const s = JSON.stringify(b || '') + ' ' + String((e && e.detail) || '');
+  if (/UNAUTHORIZED_LEGACY_JWT|LEGACY_JWT/i.test(s)) return 'legacy-jwt';
+  if (/UNAUTHORIZED_INVALID_JWT_FORMAT|UNAUTHORIZED_.*JWT|Invalid JWT/i.test(s)) return 'invalid-format';
+  if (/unauthorized/i.test(s)) return 'inner-unauthorized';
+  if ((e && (e.timeout || e.status === 0)) || /network|timeout/i.test(s)) return 'auth-down';
+  return '';
+}
 /* سجل أي مزوّد بيرفض — بيتشاف في «تقدّمي» جنب رقم النسخة، مش مستخبي في الكونسول */
-function aiLogFail(name, status) {
+function aiLogFail(name, status, kind) {
   try {
     if (!S.aiLog) S.aiLog = [];
-    S.aiLog.unshift({ n: String(name || '?'), s: Number(status || 0), t: Date.now() });
+    S.aiLog.unshift({ n: String(name || '?'), s: Number(status || 0), k: String(kind || ''), t: Date.now() });
     S.aiLog = S.aiLog.slice(0, 8);
     save();
   } catch (e) {}
@@ -13360,14 +13370,35 @@ async function aiCall(msgs, opt) {
   await aiFresh(6000);
   if (!eps.length) throw new Error('ai-not-configured');
   msgs = tutorMsgs(msgs);
+  /* التوكن الميت مايتبعتش ٦ مرات: لو الجلسة منتهية والـrefresh فشل، بنسقط للمحلي على طول */
+  try {
+    const se = (typeof CloudAuth !== 'undefined' && CloudAuth.session) ? CloudAuth.session() : null;
+    if (se && se.expires_at) {
+      const ms2 = Number(se.expires_at) < 1e12 ? Number(se.expires_at) * 1000 : Number(se.expires_at);
+      if (ms2 <= Date.now() + 5000) { aiLogFail('session', 401, 'auth-down'); throw Object.assign(new Error('ai-auth'), { status: 401, kind: 'auth-down' }); }
+    }
+  } catch (eAuth) { if (eAuth && eAuth.kind === 'auth-down') throw eAuth; }
   let last = null;
   for (let i = 0; i < eps.length; i++) {
     for (let a = 0; a < 2; a++) {
       try { return await aiPost(eps[i], msgs, (opt && opt.timeout) || 15000, opt); }
       catch (e) {
         last = e;
-        /* رفض المزوّد بيتسجل باسمه — عشان السبب الحقيقي يبان بدل ما يفضل مستخبي */
-        try { aiLogFail((eps[i] && eps[i].name) || ('ep' + i), (e && e.status) || 0); } catch (e3) {}
+        const kind = aiErrKind(e);
+        /* رفض المزوّد بيتسجل باسمه وسببه — عشان السبب الحقيقي يبان بدل ما يفضل مستخبي */
+        try { aiLogFail((eps[i] && eps[i].name) || ('ep' + i), (e && e.status) || 0, kind); } catch (e3) {}
+        /* JWT قديم/تالف: جدّد وأعد المحاولة مرة على نفس المزوّد */
+        if ((kind === 'legacy-jwt' || kind === 'invalid-format') && !(opt && opt._refreshed)) {
+          await aiFresh(6000);
+          return aiCall(msgs, Object.assign({}, opt || {}, { _refreshed: true }));
+        }
+        /* ٤٠١ الداخلية = فحص المصادقة جوه الدالة اتعثر، مش توكن غلط: مرتين بفاصل قصير */
+        /* إعادة المحاولة على المنسّق (أول مزوّد) مرتين؛ الباقي محاولة زيادة واحدة بس —
+           ممنوع نضرب ١٨ نداء بتوكن ميت */
+        if (kind === 'inner-unauthorized' && a < (i === 0 ? 2 : 1)) {
+          await new Promise((rr) => setTimeout(rr, a === 0 ? 300 : 1200));
+          continue;
+        }
         if (e && e.status >= 500 && a === 0) {
           /* عطل مؤقت عند المزوّد: ثانية ونص ونحاول تاني، من غير ما نعطّل المدرّب */
           await new Promise((res2) => setTimeout(res2, 1500));
@@ -15859,9 +15890,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.335';
+const APP_VER = '5.336';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '9ca1fb4';
+const BUILD_SHA = '2f6706a';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

@@ -62,7 +62,7 @@ window.addEventListener('load', function(){
       if (inp) { inp.value = LF.typed; inp.dispatchEvent(new Event('input', { bubbles: true })); }
       var btn = document.querySelector('[data-lfcheck]');
       if (btn) btn.click();
-      await new Promise(function(r){ setTimeout(r, 1500); });
+      await new Promise(function(r){ setTimeout(r, 9000); });
       var scr = document.querySelector('.screen') || document.body;
       var body = scr.textContent;
       check('كتابة: الشاشة حكمت محلي', /تمام|قربت/.test(body), body.replace(/\s+/g,' ').slice(0, 90));
@@ -83,9 +83,38 @@ window.addEventListener('load', function(){
       render();
       var in2 = document.getElementById('lfIn'); if (in2) { in2.value = LF.typed; }
       var b2 = document.querySelector('[data-lfcheck]'); if (b2) b2.click();
-      await new Promise(function(r){ setTimeout(r, 1200); });
+      await new Promise(function(r){ setTimeout(r, 9000); });
       check('سلسلة: الرابع رد → الحكم من الموديل', LF.res === true, 'res=' + JSON.stringify(LF.res));
       check('سلسلة: اتنادى أكتر من مزوّد قبل ما يرد', n >= 4, 'n=' + n);
+
+      var n2 = 0;
+      window.fetch = function(url){
+        if (String(url).indexOf('rest/v1') > -1) return resp(200, []);
+        n2++;
+        if (n2 === 1) return resp(401, { error: 'unauthorized' });
+        return resp(200, { content: 'OK' });
+      };
+      LF = { k:'write', id:'write-1', u:{ n:1, ar:'الوحدة ١', en:'Unit 1' }, steps:[{ t:'write', open:true, judge:'open', ar:'اكتب جملة', model:'', minWords:0, keys:[], why:'' }], i:0, ok:0, wrong:0, picked:null, typed:'', res:null, spkBest:0 };
+      LF.typed = 'I live in Giza';
+      route = { name:'lflow', k:'write', id:'write-1' };
+      render();
+      var in3 = document.getElementById('lfIn'); if (in3) in3.value = LF.typed;
+      var b3 = document.querySelector('[data-lfcheck]'); if (b3) b3.click();
+      await new Promise(function(r){ setTimeout(r, 9000); });
+      check('٤٠١ داخلي مرة → إعادة محاولة ونجاح', LF.res === true && n2 >= 2, 'res=' + JSON.stringify(LF.res) + ' n=' + n2);
+      check('السبب اتسجل باسمه', (S.aiLog || []).some(function(x){ return x.k === 'inner-unauthorized'; }), JSON.stringify((S.aiLog||[]).slice(0,2)));
+
+      S.aiLog = [];
+      var n3 = 0;
+      window.fetch = function(url){
+        if (String(url).indexOf('rest/v1') > -1) return resp(200, []);
+        n3++;
+        if (n3 === 1) return resp(401, { code: 'UNAUTHORIZED_LEGACY_JWT', message: 'Invalid JWT' });
+        return resp(200, { content: 'OK' });
+      };
+      var g2 = null; try { g2 = await aiCall([{ role:'user', content:'hi' }], { timeout: 3000 }); } catch (e) { g2 = 'ERR'; }
+      check('JWT قديم → تجديد وإعادة محاولة', g2 === 'OK', String(g2));
+      check('سبب legacy-jwt اتسجل', (S.aiLog || []).some(function(x){ return x.k === 'legacy-jwt'; }), JSON.stringify((S.aiLog||[]).slice(0,2)));
 
       /* ٤) شاشة الكلام: كل المزوّدين رفضوا → الحكم محلي، مش «مش قادر» */
       window.aiOnline = function(){ return true; };
@@ -98,7 +127,7 @@ window.addEventListener('load', function(){
       window.__heard = 'I live in Giza';
       var sb = document.querySelector('[data-lfsay]');
       if (sb) sb.click();
-      await new Promise(function(r){ setTimeout(r, 900); });
+      await new Promise(function(r){ setTimeout(r, 2500); });
       var pan = document.querySelector('.fb');
       var txt = pan ? pan.textContent.replace(/\\s+/g, ' ') : '';
       check('كلام: مفيش موديل → حكم محلي', /تمام|قربت/.test(txt), txt.slice(0, 90));
@@ -129,7 +158,7 @@ const first = html.indexOf('<script');
 const harness = html.slice(0, first) + fakeMic + html.slice(first).replace('</body>', driver + '</body>');
 const tmp = path.join(os.tmpdir(), 'chain.html');
 fs.writeFileSync(tmp, harness);
-const dom = cp.execFileSync('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--virtual-time-budget=25000', '--dump-dom', 'file://' + tmp], { maxBuffer: 64 * 1024 * 1024 }).toString();
+const dom = cp.execFileSync('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--virtual-time-budget=90000', '--dump-dom', 'file://' + tmp], { maxBuffer: 64 * 1024 * 1024 }).toString();
 const m = dom.match(/<pre id="results">([^<]*)<\/pre>/);
 if (!m) { console.log('NO RESULTS'); process.exit(2); }
 const rows = JSON.parse(Buffer.from(m[1], 'base64').toString('utf8'));
