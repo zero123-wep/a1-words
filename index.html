@@ -12032,6 +12032,14 @@ function lfWriteQuestions(id, info) {
 /* نوع خطوة النطق من بيانات السؤال نفسها:
    self/situation = سؤال مفتوح → «إجابة» (الحكم على السؤال، مفيش جملة نموذجية)
    best/order/fix/tense/rephrase = فيه جملة مطلوبة → «تقليد» (مقارنة بالنص، من غير نسبة) */
+/* التلميح اللاتيني (زي «What time + is») بيتقلب لو اتعرض في سياق عربي — يتعرض LTR */
+function lfTipDir(t) {
+  const s = String(t || '');
+  const ar = (s.match(/[\u0600-\u06FF]/g) || []).length;
+  const la = (s.match(/[A-Za-z]/g) || []).length;
+  /* فيه عربي؟ يبقى RTL زي باقي الشاشة. لاتيني صافي؟ LTR عشان مايتقلبش. */
+  return (!ar && la) ? 'ltr' : 'rtl';
+}
 function lfSayKind(q) {
   const t = q && q.type;
   return (t === 'self' || t === 'situation') ? 'answer' : 'copy';
@@ -12413,7 +12421,7 @@ function screenLFlow(k, id) {
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:14px">${it.q}</b>
-        ${it.tip ? `<p class="kbd" dir="rtl" style="margin-top:6px">${bdi(it.tip)}</p>` : ''}
+        ${it.tip ? `<p class="kbd" dir="${lfTipDir(it.tip)}" style="margin-top:6px${lfTipDir(it.tip) === 'ltr' ? ';text-align:right' : ''}">${lfTipDir(it.tip) === 'ltr' ? escH(it.tip) : bdi(it.tip)}</p>` : ''}
         <button class="rec ${res && res.state === 'listening' ? 'on' : ''}" data-lfsay>${res && res.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'سجّل تاني' : 'سجّل وقولها بصوتك')}</button>
         ${speechPanel(res, { best: LF.spkBest || 0 })}
         ${(st.answerType && done) ? '' : (showModel ? `<div class="model">
@@ -14092,23 +14100,7 @@ function tsayStart(id) {
   go('tsay');
 }
 /* ---------- تقييم «ابدأ الكلام»: الموديل بيحكم على المعنى، والمحلي بيقبل بس ---------- */
-async function tsayJudge(said, item) {
-  if (typeof aiOnline !== 'function' || !aiOnline()) return null;
-  const msg = 'Situation given to an Egyptian A1 learner, in Egyptian Arabic: "' + String(item.ar || '').slice(0, 200) + '".'
-    + '\nWhat he has to do, in plain English: "' + String(item.say || '').slice(0, 160) + '".'
-    + '\nHe said (speech transcript): "' + String(said || '').slice(0, 240) + '".'
-    + '\nAnswer only in these four lines, in this order, and nothing else:'
-    + '\nANSWERS yes  or  ANSWERS no   (does his sentence do the job that was asked? any correct wording counts)'
-    + '\nCORRECT yes  or  CORRECT no   (is the English of his own sentence acceptable for A1, ignoring tiny slips?)'
-    + '\nSAY: <HIS OWN sentence, corrected: same meaning as his, only the mistakes fixed, 10 words max. If his sentence is already correct, repeat it unchanged>'
-    + '\nMODEL: <one natural English sentence that does the situation asks, 10 words max>'
-    + '\nWHY: <one short line in Egyptian Arabic explaining why SAY is better here, 14 words max>'
-    + '\nWRONG: <the single word in his sentence that is wrong, or NONE>'
-    + '\nHINT: <one very short hint in Egyptian Arabic, 12 words max, about what to fix or what is missing>'
-    + '\nBETTER: <what a native speaker would actually say in this situation, 10 words max>'
-    + '\nSTRONGER: <the same idea at A2 level, 12 words max>';
-  try {
-    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short spoken A1 English sentence from an Egyptian beginner. Answer only in the exact four lines asked.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
+function tsayParse(raw) {
     const rows = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
     let answers = null, correct = null, say = '', hint = '', why = '', wrong = '', better = '', stronger = '', model = '';
     rows.forEach((l) => {
@@ -14131,8 +14123,33 @@ async function tsayJudge(said, item) {
       const h1 = l.match(/^hint\s*[:\uFF1A]\s*(.+)$/i);
       if (h1 && !hint) { hint = h1[1].trim(); return; }
     });
-    if (answers === null) return null;
+  if (answers === null) return null;
     return { answers: answers, correct: correct === null ? answers : correct, say: say.slice(0, 160), why: why.slice(0, 160), wrong: wrong.slice(0, 40), hint: hint.slice(0, 160), better: better.slice(0, 160), stronger: stronger.slice(0, 160), model: model.slice(0, 160) };
+}
+async function tsayJudge(said, item) {
+  if (typeof aiOnline !== 'function' || !aiOnline()) return null;
+  const msg = 'Situation given to an Egyptian A1 learner, in Egyptian Arabic: "' + String(item.ar || '').slice(0, 200) + '".'
+    + '\nWhat he has to do, in plain English: "' + String(item.say || '').slice(0, 160) + '".'
+    + '\nHe said (speech transcript): "' + String(said || '').slice(0, 240) + '".'
+    + '\nMark it strictly, like a teacher marking one answer.'
+    + '\nANSWERS yes only if his sentence does the WHOLE job that was asked. If it leaves out something the task asked for, ANSWERS no.'
+    + '\nExample: asked "introduce yourself: your name and where you are from" and he said "I live in Giza" -> ANSWERS no, because the name is missing.'
+    + '\nIf the task was to say one exact sentence, ANSWERS yes only if he said that sentence or the same meaning in other words. A different sentence about something else -> ANSWERS no.'
+    + '\nExample: task "What time is it?" and he said "I would like a ticket" -> ANSWERS no.'
+    + '\nAnswer only in these lines, in this order, and nothing else:'
+    + '\nANSWERS yes  or  ANSWERS no   (does his sentence do the whole job that was asked? the same meaning in other words still counts yes)'
+    + '\nCORRECT yes  or  CORRECT no   (is the English of his own sentence acceptable for A1, ignoring tiny slips?)'
+    + '\nSAY: <HIS OWN sentence, corrected: same meaning as his, only the mistakes fixed, 10 words max. If his sentence is already correct, repeat it unchanged>'
+    + '\nMODEL: <one natural English sentence that does the situation asks, 10 words max>'
+    + '\nWHY: <one short line in Egyptian Arabic explaining why SAY is better here, 14 words max>'
+    + '\nWRONG: <the single word in his sentence that is wrong, or NONE>'
+    + '\nHINT: <one very short hint in Egyptian Arabic, 12 words max, about what to fix or what is missing>'
+    + '\nBETTER: <what a native speaker would actually say in this situation, 10 words max>'
+    + '\nSTRONGER: <the same idea at A2 level, 12 words max>';
+  try {
+    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short spoken A1 English sentence from an Egyptian beginner. Answer only in the exact four lines asked.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
+    return tsayParse(raw);
+
   } catch (e) { return null; }
 }
 function tsayGrade(said) {

@@ -1337,9 +1337,9 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
 check('tsayJudge بيسأل «جاوب المطلوب؟» — مش تشابه بجملة محفوظة', () => {
   const h = LFG.html;
   const j = h.slice(h.indexOf('async function tsayJudge('), h.indexOf('function tsayGrade('));
-  assert(/does his sentence do the job that was asked/.test(j), 'السؤال الحاكم مش موجود');
+  assert(/does the WHOLE job that was asked/.test(j), 'السؤال الحاكم مش موجود');
   assert(!/similar|تشابه|شبه/i.test(j), 'لسه بيسأل عن التشابه');
-  assert(/ANSWER[S]? only in these four lines|Answer only in these four lines/.test(j), 'شكل الرد اتغيّر');
+  assert(/Answer only in these lines, in this order/.test(j), 'شكل الرد اتغيّر');
   return 'ok';
 });
 
@@ -1379,4 +1379,79 @@ check('مسار الشاشة: كل خطوة say بتطلع بسؤال مكتوب
   if (cp.item.model !== 'What time is it?') bad.push('جملة التقليد مش محفوظة');
   assert(bad.length === 0, bad.slice(0, 3).join(' | '));
   return M.LFBANK.speak.length + ' بند إجابة + بند تقليد';
+});
+
+/* ---------- حكم النطق: تعليمة صارمة + تحليل + مسار من غير موديل ---------- */
+check('تحليل رد الموديل: الأربع حالات بتطلع الحكم الصح على الشاشة', () => {
+  const h = LFG.html;
+  const grabF = (n) => {
+    const at = h.indexOf('\nfunction ' + n + '(');
+    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
+    const open = h.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
+    throw new Error('الدالة ' + n + ' مش مقفولة');
+  };
+  const M = new Function([grabF('tsayParse'), grabF('lfSayVerdict')].join('\n') + '\nreturn { tsayParse, lfSayVerdict };')();
+  const cases = [
+    ['I live in Giza', 'ANSWERS no\nCORRECT yes\nHINT: الاسم ناقص', false],
+    ['My name is Abdelrahman and I live in Giza', 'ANSWERS yes\nCORRECT yes', true],
+    ['I would like a ticket', 'ANSWERS no\nCORRECT yes\nHINT: مش رد على السؤال', false],
+    ['What time is it?', 'ANSWERS yes\nCORRECT yes', true],
+  ];
+  const bad = [];
+  cases.forEach(([said, raw, want]) => {
+    const v = M.lfSayVerdict(M.tsayParse(raw));
+    if (v.ok !== want) bad.push(said + ' → ' + v.ok + ' مش ' + want);
+    if (!want && !(v.notes.length === 1 && v.notes[0])) bad.push(said + ': مفيش ملاحظة واحدة');
+    if (want && v.notes.length) bad.push(said + ': ملاحظة مع «تمام»');
+  });
+  assert(bad.length === 0, bad.join(' | '));
+  assert(M.tsayParse('كلام مالوش لازمة') === null, 'رد مش مفهوم لازم يرجع null (مفيش حكم)');
+  return '4 حالات + رد مش مفهوم';
+});
+
+check('من غير موديل: التقليد بيرفض جملة تانية ويقبل نفس الجملة', () => {
+  const h = LFG.html;
+  const grabF = (n) => {
+    const at = h.indexOf('\nfunction ' + n + '(');
+    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
+    const open = h.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
+    throw new Error('الدالة ' + n + ' مش مقفولة');
+  };
+  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
+  const M = new Function([grabC('SR_EXPAND'), grabF('normTxt'), grabF('srNorm'), grabF('srScore'), grabF('srView')].join('\n') + '\nreturn { srScore, srView };')();
+  const t = 'What time is it?';
+  const other = M.srView(M.srScore(t, 'I would like a ticket'));
+  const same = M.srView(M.srScore(t, 'what time is it'));
+  assert(other.ok === false, 'جملة تانية عدّت في التقليد');
+  assert(same.ok === true, 'نفس الجملة اترفضت في التقليد');
+  return 'صفر من ٦ كلمات مشتركة = رفض';
+});
+
+check('تعليمة الموديل: «تمام» بس لو الإجابة كاملة — والقدوة موجودة بالحرف', () => {
+  const h = LFG.html;
+  const j = h.slice(h.indexOf('async function tsayJudge('), h.indexOf('function tsayGrade('));
+  assert(/does the WHOLE job that was asked/.test(j), 'قاعدة «الإجابة الكاملة» مش في التعليمة');
+  assert(/because the name is missing/.test(j), 'مثال الاسم الناقص مش في التعليمة');
+  assert(/What time is it\?" and he said "I would like a ticket" -> ANSWERS no/.test(j), 'مثال التقليد الغلط مش في التعليمة');
+  assert(/same meaning in other words/.test(j), 'قاعدة المعنى المطابق في التقليد مش موجودة');
+  assert(!/any correct wording counts/.test(j), 'لسه فيه صياغة متساهلة قديمة');
+  return '4 قواعد';
+});
+
+check('تلميح لاتيني بيتعرض LTR (مش «is + What time»)', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction lfTipDir(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const D = new Function(h.slice(at, end) + '\nreturn lfTipDir;')();
+  assert(D('What time + is') === 'ltr', 'تلميح لاتيني اتعرض RTL');
+  assert(D('اسمك + البلد.') === 'rtl', 'تلميح عربي اتعرض LTR');
+  assert(D('live in + مكان') === 'rtl', 'تلميح مختلط غالب عليه العربي لازم RTL');
+  assert(/dir="\$\{lfTipDir\(it\.tip\)\}"/.test(h), 'الشاشة مش بتستخدم lfTipDir');
+  return '3 حالات';
 });
