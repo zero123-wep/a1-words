@@ -15851,12 +15851,41 @@ async function talkFreeFix(raw, msgs) {
     return JSON.stringify({ feedback: p.reply, question: '', fix: p.fix || '', whyFix: p.whyFix || '' });
   }
 }
+/* b97: نداء تصحيح منفصل — بالتوازي مع المحادثة، ومابيعطلهاش لو فشل.
+   البرومبت قصير ومحدد: FIX| <الصح> | <سبب ٢-٤ كلمات> أو OK. */
+const TALK_FIX_SYS = "You are an English teacher for an A1 Egyptian learner. Look ONLY at the student's sentence. If it has a grammar/vocabulary error, reply exactly: FIX| <corrected sentence> | <reason in 2-4 words in Arabic>. If it is correct, reply exactly: OK. Never explain. Never ask questions. Punctuation and capital letters are NOT errors.";
+function talkFixParse(raw) {
+  const t = String(raw || '').trim();
+  if (!t) return null;
+  if (/^OK\b/i.test(t)) return { ok: true };
+  const m = t.match(/FIX\s*\|\s*([^|\n]+)\|\s*([^|\n]*)/i);
+  if (!m) {
+    const m2 = t.match(/^FIX\s*[:\-]\s*([^|\n]+)(?:\|([^|\n]*))?/i);
+    if (!m2) return null;
+    return { ok: false, fix: String(m2[1] || '').trim().slice(0, 140), why: String(m2[2] || '').replace(/[A-Za-z][A-Za-z'.]*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) };
+  }
+  const fix = String(m[1] || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  /* السبب بيفضل زي ما الموديل كتبه (كلمة إنجليزي قصيرة زي «be» مفيدة) — بس ٤ كلمات */
+  const why = String(m[2] || '').replace(/\s+/g, ' ').trim().split(/\s+/).slice(0, 4).join(' ').slice(0, 40);
+  if (!fix || !/[A-Za-z]/.test(fix)) return null;
+  return { ok: false, fix: fix, why: why || 'تصحيح' };
+}
+async function talkFixPass(sentence) {
+  const s = String(sentence || '').trim();
+  if (!s) return null;
+  try {
+    const raw = await aiCall([{ role: 'system', content: TALK_FIX_SYS }, { role: 'user', content: s.slice(0, 200) }], { timeout: 8000, maxTokens: 80, raw: true, tag: 'fixpass' });
+    return talkFixParse(raw);
+  } catch (e) { failNote('نداء التصحيح', e); return null; }
+}
 function talkSend() {
   if (!TALK) return;
   const el = document.getElementById('talkIn');
   const txt = ((el && el.value) || TALK.typed || '').trim();
   if (!txt) { toast('اكتب سطر الأول'); return; }
   if (txt.length > 300) { toast('خلّيها قصيرة — ٣٠٠ حرف'); return; }
+  /* b97: نداء التصحيح بيتبعت في نفس لحظة نداء المحادثة — مفيش زمن زيادة */
+  const _fixP = (TALK.t && TALK.t.free) ? talkFixPass(txt) : Promise.resolve(null);
   TALK.typed = ''; TALK.err = null;
   /* نفس الرسالة لسه في الآخر من غير رد؟ ما نضيفهاش تاني (إعادة إرسال بعد فشل) */
   const lastM = TALK.msgs[TALK.msgs.length - 1];
@@ -15900,7 +15929,8 @@ function talkSend() {
     if (TALK.t && TALK.t.free && hist.length) {
       const li = hist.length - 1;
       if (hist[li] && hist[li].role === 'user') {
-        hist[li] = { role: 'user', content: String(hist[li].content || '') + '\n\n(After your two lines: if the English above has a REAL mistake, add one final line exactly like this — FIX: <his sentence corrected> — <2 to 4 words in Egyptian Arabic naming the mistake>. Punctuation and capitalisation are never mistakes. If his sentence is fine, write no FIX line.)' };
+        /* b97: التصحيح بقى نداء منفصل — مفيش أي تعليمات FIX في نداء المحادثة */
+        hist[li] = { role: 'user', content: String(hist[li].content || '') };
       }
     }
   } catch (e) { failNote('تعليمات التصحيح', e); }
@@ -15956,20 +15986,21 @@ function talkSend() {
        وساعتها مفيش ردّ تصحيح جاهز — تفاعل قصير عشوائي بس. */
     const _norm = (x) => String(x || '').toLowerCase().replace(/[\s.!?,;:،…]+/g, ' ').trim();
     if (_norm(_tpl.fb) && _norm(_tpl.fb) === _norm(_lastUser)) _tpl.fb = '';
-    /* b96: التصحيح سطر تحت رسالة المستخدم + يتسجل في دفتر الأخطاء (مش جوه الرد، ومش بالصوت) */
+    /* b97: التصحيح من نداء مستقل — مش من نص الرد */
     try {
-      const _fx = String(turn.fix || '').trim();
+      const _fp = await _fixP;
+      const _fx = String((_fp && !_fp.ok && _fp.fix) || '').trim();
       const _n = (s2) => String(s2 || '').toLowerCase().replace(/[\s.!?,;:،…]+/g, ' ').trim();
       if (_fx && /[A-Za-z]/.test(_fx) && _n(_fx) !== _n(txt) && TALK && TALK.msgs) {
         for (let _i = TALK.msgs.length - 1; _i >= 0; _i--) {
           if (TALK.msgs[_i] && TALK.msgs[_i].role === 'user') {
             TALK.msgs[_i].fix = _fx.slice(0, 140);
-            TALK.msgs[_i].whyFix = String(turn.whyFix || '').slice(0, 60);
+            TALK.msgs[_i].whyFix = String((_fp && _fp.why) || 'تصحيح').slice(0, 60);
             break;
           }
         }
         const _key = 'talk:' + String(txt || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-        bookAdd(_key, { q: String(txt || '').slice(0, 110), said: String(txt || '').slice(0, 160), right: _fx.slice(0, 140), kind: 'محادثة', reason: String(turn.whyFix || '').slice(0, 60) });
+        bookAdd(_key, { q: String(txt || '').slice(0, 110), said: String(txt || '').slice(0, 160), right: _fx.slice(0, 140), kind: 'محادثة', reason: String((_fp && _fp.why) || 'تصحيح').slice(0, 60) });
       }
     } catch (e) { failNote('تصحيح المحادثة', e); }
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
@@ -18506,9 +18537,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.401';
+const APP_VER = '5.402';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'bcd6027';
+const BUILD_SHA = '41eb041';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

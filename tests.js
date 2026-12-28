@@ -3565,3 +3565,18 @@ check('b96: فراغ شاشات التمرين · بلاسهولدر عربي ·
   assert(src.indexOf('function talkChip(m)') >= 0, 'شريط الرسايل مش منضف');
   return '٥ إصلاحات';
 });
+
+check('b97: نداء تصحيح منفصل بالتوازي — مش FIX في نص الرد', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('async function talkFixPass(sentence)') >= 0, 'talkFixPass مش موجودة');
+  assert(src.indexOf('Look ONLY at the student') >= 0, 'برومبت التصحيح مش موجود');
+  assert(src.indexOf('maxTokens: 80') >= 0, 'سقف نداء التصحيح مش ٨٠');
+  assert(src.indexOf('const _fixP = (TALK.t && TALK.t.free) ? talkFixPass(txt) : Promise.resolve(null);') >= 0, 'النداء مش متوازي مع المحادثة');
+  assert(src.indexOf('const _fp = await _fixP;') >= 0, 'نتيجة التصحيح مش مستخدمة');
+  /* مفيش تعليمات FIX في نداء المحادثة */
+  assert(src.indexOf('write no FIX line') < 0, 'لسه فيه تعليمات FIX في نداء المحادثة');
+  assert(src.indexOf("'\n\n(After your two lines") < 0, 'لسه بيطلب FIX من رد المحادثة');
+  /* السبب لازم يتكتب */
+  assert(src.indexOf("|| 'تصحيح'") >= 0, 'مفيش سبب افتراضي للدفتر');
+  return 'نداء منفصل + توازي + سبب';
+});
