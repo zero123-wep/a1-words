@@ -3868,6 +3868,23 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
   return DONE.length + ' وحدة متعمولة (' + DONE.join('/') + ') · ' + adjUnits.length + ' وحدة صفات بتنزل لـ٢ · قالب فريد · صفتين كتير';
 });
 
+check('b120: أسماء رفوف الجمل فيها الجزء + شرح «ليه؟» موصول في الدفتر والمفردات', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("const shelfName = _latin ? (shortName + ' · جزء ' + _latin) : shortName;") >= 0, 'اسم الرف مش فيه الجزء');
+  assert(src.indexOf(".replace(/\\s*من\\s*/, '/')") >= 0, 'الجزء مش بصيغة 1/3');
+  assert(src.indexOf('/·\\s*ال?جزء\\s*([^·]+)$/') >= 0, 'الـmatch مش بيقبل «الجزء» — الجزء مش هيظهر خالص');
+  const shelf = src.slice(src.indexOf('data-sentshelf="${n}"'), src.indexOf('function screenSentUnit('));
+  assert(shelf.indexOf('${shelfName}') >= 0, 'الصف مش بيستخدم الاسم الجديد');
+  assert(shelf.indexOf('${fmt(n)}</span>') < 0 || shelf.indexOf('width:26px') < 0, 'لسه فيه رقم منفصل قبل الاسم');
+  assert(src.indexOf('ليه؟') >= 0, 'مفيش عنوان «ليه؟» في صندوق الشرح');
+  ['book', 'sess'].forEach((tag) => {
+    assert(src.indexOf("explainInPlace('إيه معنى ' + cur.en + '؟'") >= 0 || src.indexOf("explainInPlace('إيه معنى ' + it.en + '؟'") >= 0, 'الشرح مش موصول في ' + tag);
+  });
+  assert(src.indexOf("'book'))") >= 0 && src.indexOf("'sess'))") >= 0, 'الوسم book/sess مش متمرر');
+  assert(src.indexOf('function explainInPlace(') >= 0 && src.indexOf('aiExplainWrong(String(qText') >= 0, 'explainInPlace مش بينادي الموديل');
+  return 'اسم الرف بالجزء · «ليه؟» في الدفتر والمفردات';
+});
+
 check('b119: الشريط السفلي سطر واحد على ٣٦٠–٣٩٠ + سطر التوصية من said/right بس', () => {
   const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
   assert(h.indexOf('#nav{display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;padding-inline:4px}') >= 0, 'الشريط مش سطر واحد');
