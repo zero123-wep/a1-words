@@ -2644,7 +2644,12 @@ check('b54a: كارت الرف — الدوس بيوري الترجمة، مش �
   assert(/data-decktoggle="\$\{escH\(s\.id\)\}"[^>]*pointer-events:none/.test(d), 'الكلمات لسه بتاخد الدوسة');
   assert(!/data-svword/.test(d), 'الكارت فيه زرار كلمة');
   assert(/svSentenceHtml\(s, '', true\)/.test(d), 'الجملة مش نص عادي');
-  assert(/min-height:40px/.test(d) && /height:\$\{open \? 'auto' : '40px'\}/.test(d), 'سلوت الترجمة مش ٤٠px');
+  /* b55: السلوت ثابت ٤٠px والترجمة absolute — الجملة مبتتحركش */
+  assert(/position:relative;height:40px/.test(d) && /position:absolute;left:0;right:0;top:0/.test(d), 'سلوت الترجمة مش ثابت ٤٠px');
+  const rowSrc = src.slice(src.indexOf('data-sentshelf="${n}"'), src.indexOf('function deckHtml('));
+  assert(/height:56px/.test(rowSrc), 'صف الرف مش ٥٦px');
+  assert(!/text-overflow:ellipsis/.test(rowSrc), 'صف الرف لسه بيقص العنوان');
+  assert(!/cnt\(c, 'sentence'\)/.test(rowSrc), '«١٠ جمل» لسه في الصف');
   return 'pointer-events + سلوت ٤٠px';
 });
 

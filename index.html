@@ -5301,13 +5301,12 @@ function screenSent() {
       /* b54 (شكل «ج» المثبّت): سطر ٤٨px — بادج رقم بلون الوحدة · عنوان سطر واحد · شريط ٣px · عدد الجمل · السهم جنب النص */
       const col = SVC[n % SVC.length];
       const pctBar = c ? Math.round((Math.min(done, c) / c) * 100) : 0;
-      return `<button data-sentshelf="${n}" style="width:100%;height:48px;display:flex;align-items:center;gap:8px;padding:0 9px;margin:0 0 5px;background:var(--surface);border:1px solid var(--line);border-radius:11px;font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.65'}">
+      return `<button data-sentshelf="${n}" style="width:100%;height:56px;display:flex;align-items:center;gap:8px;padding:0 9px;margin:0 0 5px;background:var(--surface);border:1px solid var(--line);border-radius:11px;font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.65'}">
         <span style="flex:none;width:24px;height:24px;border-radius:7px;background:${col}1f;color:${col};display:grid;place-items:center;font-size:10.5px;font-weight:900">${fmt(n)}</span>
-        <span style="flex:1;min-width:0;font-size:11.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</span>
-        <!-- b54: السهم جنب النص مباشرةً، مش في أقصى الشمال -->
+        <!-- b55: العنوان بياخد المساحة كلها سطرين، من غير «١٠ جمل» ومن غير أي «…» -->
+        <span style="flex:1;min-width:0;font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word">وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</span>
         <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
-        <span style="flex:none;width:54px;height:3px;border-radius:99px;background:var(--track2);overflow:hidden"><i style="display:block;height:3px;width:${pctBar}%;background:${col};border-radius:99px"></i></span>
-        <span style="flex:none;font-size:9.5px;font-weight:700;color:var(--muted);min-width:34px;text-align:left">${c ? cnt(c, 'sentence') : 'لسه فاضية'}</span>
+        ${pctBar ? `<span style="flex:none;width:46px;height:3px;border-radius:99px;background:var(--track2);overflow:hidden"><i style="display:block;height:3px;width:${pctBar}%;background:${col};border-radius:99px"></i></span>` : ''}
       </button>`;
     }).join('')}` : ''}
   </div>`;
@@ -5426,8 +5425,9 @@ function deckHtml(n, list) {
           <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:28px;height:28px;color:var(--violet);background:rgba(255,255,255,.6);flex:none">${ico('vol', 17)}</button>
         </div>
         <!-- b54: السلوت المحجوز للترجمة نزل من ٥٦ لـ٤٠px عشان الفراغ تحت الجملة يختفي -->
-        <div style="min-height:40px;height:${open ? 'auto' : '40px'};overflow:hidden;display:flex;align-items:flex-start;justify-content:center;margin-top:6px;width:100%">
-          <div data-decktr="${escH(s.id)}" style="${open ? 'opacity:1' : 'opacity:0;visibility:hidden'};transition:opacity .18s ease;background:rgba(255,255,255,.75);border-radius:16px;padding:8px 14px;text-align:center">
+        <!-- b55: السلوت ثابت ٤٠px والترجمة absolute جوّاه — الجملة مبتتحركش لما الترجمة تظهر -->
+        <div style="position:relative;height:40px;margin-top:6px;width:100%">
+          <div data-decktr="${escH(s.id)}" style="${open ? 'opacity:1;visibility:visible' : 'opacity:0;visibility:hidden'};position:absolute;left:0;right:0;top:0;transition:opacity .18s ease;background:rgba(255,255,255,.75);border-radius:16px;padding:8px 14px;text-align:center">
             <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
           </div>
         </div>
@@ -17606,9 +17606,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.356';
+const APP_VER = '5.357';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '3ebea7c';
+const BUILD_SHA = 'e78428f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
