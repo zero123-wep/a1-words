@@ -1001,14 +1001,14 @@ function screenHome() {
 
     <div class="homehero" style="background:linear-gradient(165deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:var(--r);padding:16px;color:#fff;box-shadow:0 20px 34px -24px rgba(91,52,232,.95)">
       <div class="row" style="justify-content:space-between;gap:10px">
-        <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.85)">جلسة النهاردة${live ? ' · خطوة ' + fmt(stepNow) + ' / ' + fmt(stepAll) : ''}</span>
+        <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.85)">جلسة النهاردة${live ? ' · جولة أولى ' + fmt(stepNow) + ' / ' + fmt(stepAll) : ''}</span>
         <span class="chip" style="height:26px;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:11.5px;padding:0 10px">${ico('clock', 13)} ${cnt(Math.max(3, Math.round(S.goal / 2.5)), 'min')}</span>
       </div>
       <div class="row" style="gap:12px;margin-top:6px;align-items:center">
         <div class="grow">
-          <div style="font-size:20px;font-weight:700;line-height:1.36">${masteredN ? fmt(masteredN) + ' متقنة' : 'لسه مفيش كلمة وصلت للإتقان'}</div>
+          <div style="font-size:20px;font-weight:700;line-height:1.36">${masteredN ? fmt(masteredN) + ' متقنة' : 'الإتقان محتاج مراجعة على أيام — لسه مفيش كلمة وصلت له'}</div>
           <div style="font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px">${masteredN ? 'و' + fmt(learned) + ' بدأتها' : 'أول واحدة محتاجة ٣ استدعاء + ٢ إنتاج'}</div>
-          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? (todayN >= S.goal ? 'عدّيت هدفك (' + fmt(S.goal) + ') بـ' + fmt(todayN - S.goal) + ' كلمة زيادة' : 'فاضل ' + fmt(Math.max(0, S.goal - todayN)) + ' كلمة على الهدف') : 'خطوة واحدة صغيرة وتبدأ'}</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${todayN ? (todayN >= S.goal ? 'هدفك ' + fmt(S.goal) + ' كلمة في اليوم · انت عملت ' + fmt(todayN) + ' (زيادة ' + fmt(todayN - S.goal) + ')' : 'فاضل ' + fmt(Math.max(0, S.goal - todayN)) + ' كلمة على الهدف') : 'خطوة واحدة صغيرة وتبدأ'}</div>
         </div>
         <div style="position:relative;width:72px;height:72px">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
@@ -2801,15 +2801,79 @@ function autoAdvance(ok) {
 }
 function nextStep() {
   if (!RUN) return;
-  RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null; SRES = null;
+  RUN.i++; RUN.picked = null; RUN.typed = ''; RUN.built = []; RECURL = null; SRES = null;
   if (RUN.i >= RUN.steps.length) finishRun(); else render();
+}
+
+/* ===== شرح الخطأ بالموديل: المفتاح هو مصدر الحقيقة، والموديل ما بيغيّروش ===== */
+const AI_EXPLAIN = {};
+const AI_EXPLAIN_SYS = 'You explain ONE wrong answer to an Egyptian A1 beginner. Arabic only: Egyptian colloquial, words a beginner already knows, no English explanation of an English mistake. The correct answer is GIVEN to you and is not yours to decide. Never invent or change it. If you think the given answer is wrong, do not correct it and do not explain: return {"disagree":true,"why":"","right":"","rule":""}. Otherwise return JSON only: {"disagree":false,"why":"سبب واحد قصير بالعامية المصرية (٦ كلمات أو أقل) ليه اختياره غلط","right":"الإجابة الصح زي ما اتعطتلك بالحرف","rule":"قاعدة واحدة في جملة واحدة بالعامية المصرية"} Never praise, never greet, never write a paragraph, no markdown.';
+function aiExplainParse(raw) {
+  try {
+    const t = String(raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0 || b <= a) return null;
+    const o = JSON.parse(t.slice(a, b + 1));
+    return (o && typeof o === 'object') ? o : null;
+  } catch (e) { return null; }
+}
+function aiExplainLog(it, picked, key) {
+  try {
+    if (!S.aiDis) S.aiDis = [];
+    S.aiDis.push({ q: String(it.q || '').slice(0, 120), picked: String(picked || '').slice(0, 60), key: String(key || '').slice(0, 60), at: Date.now() });
+    if (S.aiDis.length > 50) S.aiDis = S.aiDis.slice(-50);
+    save();
+  } catch (e) {}
+}
+/* بترجّع {why, rule} — وفي كل فشل بترجّع نص it.why */
+function aiExplainWrong(q, opts, picked, key, why) {
+  const fallback = { why: String(why || ''), rule: '' };
+  if (typeof aiCall !== 'function') return Promise.resolve(fallback);
+  const user = 'السؤال: ' + String(q || '') + '\nالاختيارات: ' + (opts || []).join('، ') + '\nاللي اختاره: ' + String(picked || '') + '\nالإجابة الصح (معطاة، ممنوع تغييرها): ' + String(key || '');
+  let p;
+  try {
+    p = aiCall([{ role: 'system', content: AI_EXPLAIN_SYS }, { role: 'user', content: user }], { timeout: 12000, maxTokens: 200, expect: 'json', temperature: 0.2 });
+  } catch (e) { return Promise.resolve(fallback); }
+  return Promise.resolve(p).then((raw) => {
+    const j = aiExplainParse(raw);
+    if (!j) return fallback;
+    if (j.disagree === true) { aiExplainLog({ q }, picked, key); return fallback; }
+    const out = { why: String(j.why || '').trim() || fallback.why, rule: String(j.rule || '').trim() };
+    /* right لازم يطابق المفتاح بالحرف — لو اختلف، المفتاح هو اللي بيتعرض (والسطر «الصح: …» أصلًا بيعرضه) */
+    /* لو الموديل شايف إن الصح حاجة تانية، كلامه مش آمن يتعرض — بنرجع لنص it.why */
+    if (String(j.right || '').trim() !== String(key || '').trim()) { aiExplainLog({ q }, picked, key); return fallback; }
+    return out;
+  }).catch(() => fallback);
+}
+function aiExplainLines(it, key) {
+  const picked = (RUN && RUN.picked != null && it.opts) ? it.opts[RUN.picked] : '';
+  const k = String(it.q || '') + '|' + String(picked);
+  const c = AI_EXPLAIN[k];
+  if (c && c.why) return c;
+  if (c && (c.failed || c.pending)) return { why: String(it.why || ''), rule: '' };
+  AI_EXPLAIN[k] = { pending: 1 };
+  /* هوية الشاشة وقت الطلب: لو اتنقل لخطوة تانية، الرد ميتلكش الشاشة دي وميعملش render */
+  const ownerI = (RUN && RUN.i != null) ? RUN.i : null;
+  const ownerRoute = (typeof route !== 'undefined' && route) ? route.name : null;
+  aiExplainWrong(it.q || '', it.opts || [], picked, key, it.why || '').then((r) => {
+    AI_EXPLAIN[k] = r;
+    const sameStep = (RUN && RUN.i != null) ? RUN.i === ownerI : ownerI === null;
+    const sameRoute = ((typeof route !== 'undefined' && route) ? route.name : null) === ownerRoute;
+    if (!sameStep || !sameRoute) return;
+    try { render(); } catch (e) {}
+  }).catch(() => { AI_EXPLAIN[k] = { failed: 1 }; });
+  return { why: String(it.why || ''), rule: '' };
 }
 function feedbackHtml(it) {
   const r = RUN, ok = r.picked === it.a, right = it.opts ? it.opts[it.a] : it.a;
   const lines = [];
   if (r.typed) lines.push({ text: 'إجابتك: ' + r.typed, kind: 'mine' });
   if (!ok) lines.push({ text: 'الصح: ' + right, kind: 'right' });
-  if (it.why) lines.push({ text: it.why, kind: 'rule' });
+  if (!ok) {
+    const ex = aiExplainLines(it, right);   /* الشرح القصير + القاعدة، والنص الحالي احتياطي */
+    if (ex.why) lines.push({ text: ex.why, kind: 'rule' });
+    if (ex.rule) lines.push({ text: ex.rule, kind: 'rule' });
+  } else if (it.why) lines.push({ text: it.why, kind: 'rule' });
   return fbPanel({
     tone: ok ? 'ok' : 'warn',
     title: ok ? 'صح ✓' : 'الإجابة دي محتاجة تعديل',
@@ -2917,7 +2981,7 @@ function typeBody(it) {
     <p class="q">اكتب الإجابة بنفسك</p>
     <p class="sentence">${it.before || ''}${done ? `<b class="en" style="color:var(--violet);border-bottom:2px dashed var(--line)">${((okNow ? (r.typed || it.a) : it.a) || '').replace(/</g,'&lt;')}</b>` : '<span class="blank">____</span>'}${it.after || ''}</p>
     ${it.ar ? `<p class="kbd" style="text-align:center">${it.ar}</p>` : ''}
-    <input id="typeIn" class="typein" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" value="${done ? val : ''}" ${done ? 'disabled' : ''} placeholder="اكتب هنا بالإنجليزي" style="width:100%;margin-top:14px;padding:15px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-size:17px;font-weight:700;text-align:center;font-family:inherit" />
+    <input id="typeIn" class="typein" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="try{RUN.typed=this.value}catch(e){}" value="${done ? val : ((typeof RUN !== 'undefined' && RUN && RUN.typed) ? RUN.typed : '')}" ${done ? 'disabled' : ''} placeholder="اكتب هنا بالإنجليزي" style="width:100%;margin-top:14px;padding:15px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-size:17px;font-weight:700;text-align:center;font-family:inherit" />
     ${done ? '' : `<button class="btn full" data-typecheck style="margin-top:12px">تحقّق</button>`}
     ${done ? feedbackHtml(it) : ''}
   </div>`;
@@ -3898,9 +3962,11 @@ function markSeen(k, id) {
 function lessonIsNew(k, id) { return !!lessonChanged(k, id) && !lessonSeen(k, id); }
 /* بصمة السجل: المفتاح بيتكتب متزامن، فالعلامة مش معتمدة على توقيت الحفظ */
 function clFp() { try { return String(CHANGELOG.length) + ':' + (CHANGELOG[0] ? CHANGELOG[0].d : ''); } catch (e) { return '0'; } }
-function clSeen() { try { return localStorage.getItem('a1_cl_seen') === clFp(); } catch (e) { return !!S.seenChangelog; } }
-function clMarkSeen() { try { localStorage.setItem('a1_cl_seen', clFp()); } catch (e) {} S.seenChangelog = 1; try { save(); } catch (e) {} }
-function newCount() { try { if (clSeen()) return 0; return CHANGELOG.length; } catch (e) { return 0; } }
+/* عدد المقروء بيتخزن كرقم: الجديد = الطول - المقروء، مش الطول كله */
+function clReadN() { try { const v = parseInt(localStorage.getItem('a1_cl_n') || '0', 10) || 0; return Math.max(0, Math.min(CHANGELOG.length, v)); } catch (e) { return S.seenChangelog ? CHANGELOG.length : 0; } }
+function clMarkSeen() { try { localStorage.setItem('a1_cl_n', String(CHANGELOG.length)); localStorage.setItem('a1_cl_seen', clFp()); } catch (e) {} S.seenChangelog = 1; try { save(); } catch (e) {} }
+function newCount() { try { return Math.max(0, CHANGELOG.length - clReadN()); } catch (e) { return 0; } }
+function clSeen() { try { return newCount() === 0; } catch (e) { return !!S.seenChangelog; } }
 
 const SKILL_PLAN = (function () {
   const plan = {};
@@ -9606,8 +9672,10 @@ function prSkillRow(k) {
     const doneN = wl.filter((l) => l.done).length, totN = wl.length || 1;
     const wordPct = Math.round((w.mastered / (w.total || 1)) * 100);
     const lessonPct = Math.round((doneN / totN) * 100);
-    pct = lessonPct;   /* صفحة المهارة هي المرجع: نسبة الدروس اللي خلصت */
-    extra = `دروس ${fmt(doneN)} من ${fmt(totN)} = ${fmt(lessonPct)}٪ · كلمات ${fmt(w.mastered)} من ${fmt(w.total)} = ${fmt(wordPct)}٪ · المتوسط ${fmt(pct)}٪`;
+    /* المتوسط = متوسط الرقمين المعروضين على نفس السطر، مش أعلى واحد فيهم */
+    const avgPct = Math.round((lessonPct + wordPct) / 2);
+    pct = avgPct;
+    extra = `دروس ${fmt(doneN)} من ${fmt(totN)} = ${fmt(lessonPct)}٪ · كلمات ${fmt(w.mastered)} من ${fmt(w.total)} = ${fmt(wordPct)}٪ · <span style="white-space:nowrap">المتوسط ${fmt(avgPct)}٪</span>`;
   } else {
     pct = Math.round((Math.min(lessonsDone, lessonsTotal) / (lessonsTotal || 1)) * 100);
     extra = lessonsTotal ? `${fmt(lessonsDone)} من ${cnt(lessonsTotal, 'lesson')}` : 'مفيش دروس لسه';
@@ -13113,7 +13181,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.317';
+const APP_VER = '5.320';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

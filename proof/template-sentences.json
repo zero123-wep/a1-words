@@ -1,0 +1,270 @@
+[
+ {
+  "line": 1295,
+  "t": "`} <p class=\"kbd\" style=\"text-align:center;margin-top:10px\">باقي ${cnt(sess.q.length - sess.i - 1, 'word')} في الجلسة</p> </div> </div>`"
+ },
+ {
+  "line": 1486,
+  "t": "`أحسن نتيجة: ${fmt(best)}٪ <i class=\"csep\">|</i> ${cnt(st.pool.length, 'q')}`"
+ },
+ {
+  "line": 1486,
+  "t": "`${cnt(st.pool.length, 'q')} على كل كلمات الموضوع`"
+ },
+ {
+  "line": 1486,
+  "t": "`مقفول لحد ما تبدأ ${fmt(40)}٪ — انت بدأت ${fmt(st.done)} من ${cnt(st.pool.length, 'word')} (${fmt(st.pct)}٪)`"
+ },
+ {
+  "line": 1502,
+  "t": "`<div class=\"kbd\" style=\"margin-top:8px;text-align:center\">و${cnt(st.pool.length - 6, 'word')} كمان جوه الجلسة</div>`"
+ },
+ {
+  "line": 1590,
+  "t": "`<div class=\"qnote\" style=\"margin-top:12px\">${ico('book',14)} بيركز على ${cnt(bc, 'word')} من دفتر الأخطاء</div>`"
+ },
+ {
+  "line": 1644,
+  "t": "`; }).join('')} </div> <p class=\"kbd\" style=\"text-align:center;margin-top:14px\">${quiz.correct ? fmt(quiz.correct) + ' صح' : 'يلا، أول سؤال'} · باقي $"
+ },
+ {
+  "line": 1688,
+  "t": "`<div style=\"margin-top:11px\"> <div class=\"between\" style=\"font-size:11.5px;font-weight:800;color:var(--ink2)\"><span>${ROUND_INFO[r.r][0]} · ${ROUND_I"
+ },
+ {
+  "line": 1699,
+  "t": "`<button class=\"btn ghost full\" data-go=\"book\" style=\"margin-top:8px\">دفتر الأخطاء · ${fmt(bookCount())}</button>`"
+ },
+ {
+  "line": 1773,
+  "t": "`<span class=\"chip\" style=\"height:28px;font-size:11px;padding:0 9px;background:var(--tint-rose);color:var(--on-rose);border-color:var(--tint-rose-line"
+ },
+ {
+  "line": 2365,
+  "t": "`<button class=\"${plan().days === d ? 'on' : ''}\" data-plan-days=\"${d}\">${fmt(d)} يوم</button>`"
+ },
+ {
+  "line": 2406,
+  "t": "`<p class=\"kbd\" style=\"margin-top:4px;color:var(--bad,#C0392B)\">فشل تجهيز مواقف الكلام: ${fmt(S.talkGenFail)} مرة${S.talkGenFailWhy ? ' · آخر سبب: ' +"
+ },
+ {
+  "line": 2484,
+  "t": "`${fmt(unitStudied(cur))} من ${cnt(cur.size, 'word')} اتدربت · ${fmt(unitLessons(cur).length)} درس`"
+ },
+ {
+  "line": 2502,
+  "t": "` : 'disabled'} title=\"وحدة ${fmt(u.n)} · ${u.title}\">${ok ? ico('check', 14) : fmt(u.n)}</button>`"
+ },
+ {
+  "line": 2510,
+  "t": "`<button class=\"urow\" data-unit=\"${cur.n}\" style=\"margin-top:12px\"> <span class=\"unum\">${fmt(cur.n)}</span> <span class=\"utx\"><b>${cur.title}</b><i>${"
+ },
+ {
+  "line": 2574,
+  "t": "` : ''}</p> <button class=\"btn primary full\" style=\"margin-top:16px\" data-unit=\"${n - 1}\">ارجع للوحدة ${fmt(n - 1)}</button> </div> </div>`"
+ },
+ {
+  "line": 2584,
+  "t": "`<div class=\"screen\"> <div class=\"between\"><button class=\"backbtn\" data-go=\"home\">${ico('chev', 15)} رجوع</button><span class=\"kbd\">وحدة ${fmt(n)} من "
+ },
+ {
+  "line": 2587,
+  "t": "`<span class=\"chip\" style=\"margin-top:8px;display:inline-block\">جزء ${fmt(+m[2])} من ${fmt(+m[3])}</span>`"
+ },
+ {
+  "line": 2588,
+  "t": "`اتقن ${cnt(u.size, 'word')} واستخدمها في جمل`"
+ },
+ {
+  "line": 2612,
+  "t": "`أحسن نتيجة ${fmt(best || 0)}٪`"
+ },
+ {
+  "line": 2613,
+  "t": "`لازم تتدرب على ${fmt(Math.ceil(ws.length * 0.8))} كلمة من ${fmt(ws.length)} الأول.`"
+ },
+ {
+  "line": 2617,
+  "t": "`<button class=\"btn full\" style=\"margin-top:10px\" data-unit=\"${n + 1}\">الوحدة ${fmt(n + 1)} · ${UNITS_N[n + 1].title}</button>`"
+ },
+ {
+  "line": 2791,
+  "t": "`<span class=\"duechip\">${cnt(due, 'word')} مستحقة</span>`"
+ },
+ {
+  "line": 2999,
+  "t": "`<button class=\"btn primary full\" style=\"margin-top:8px\" data-go=\"review\" data-fresh=\"1\">كمّل المراجعة · ${fmt(dueWords().length)} كلمة</button>`"
+ },
+ {
+  "line": 3165,
+  "t": "`${fmt(s.n)} تمرين · دقة ${fmt(skAcc(k))}٪`"
+ },
+ {
+  "line": 3167,
+  "t": "`مستوى ${fmt(lv)} من ${fmt(5)}`"
+ },
+ {
+  "line": 3171,
+  "t": "`فاضل ${fmt(nd.left)} إجابة صح للمستوى ${fmt(lv + 1)}`"
+ },
+ {
+  "line": 3293,
+  "t": "`<div class=\"fb ${okTone ? 'ok' : 'bad'}\"> <b>${okTone ? 'تمام — المتصفح فهمك' : 'محتاج تحاول تاني'} · ${fmt(pct)}٪</b> <span class=\"fbline\">قلت ${fmt"
+ },
+ {
+  "line": 3353,
+  "t": "`<div class=\"fb ok\"> <b>تمام — المتصفح فهمك · ${fmt(pct)}٪</b> <span class=\"fbline\">قلت ${fmt(hitN)} من ${cnt(totN, 'word')} صح. ده مش تحليل صوت — معن"
+ },
+ {
+  "line": 3359,
+  "t": "`<div class=\"fb bad\"> <b>محتاج تحاول تاني · ${fmt(pct)}٪</b> <span class=\"fbline\">سمع: «${SRES.heard || '—'}» — قلت ${fmt(hitN)} من ${cnt(totN, 'word'"
+ },
+ {
+  "line": 3615,
+  "t": "`<p class=\"kbd\" style=\"text-align:center;margin-top:8px\">تمرنت ${fmt(s.n)} مرة · أحسن نتيجة ${fmt(s.best)}٪</p>`"
+ },
+ {
+  "line": 3645,
+  "t": "`<div class=\"card\" style=\"padding:14px;margin-top:12px\"><div class=\"between\"><b style=\"font-size:13px\">أحسن قياس</b><span class=\"kbd\">${fmt(best)} كلم"
+ },
+ {
+  "line": 3648,
+  "t": "`<div class=\"between\" style=\"margin-top:8px\"><span class=\"kbd\">${h.date}</span><span style=\"font-size:12.5px\">${fmt(h.wpm)} كلمة/دقيقة · ${cnt(h.words"
+ },
+ {
+  "line": 3670,
+  "t": "`أسرع من المعدل بـ ${cnt(diff, 'word')}`"
+ },
+ {
+  "line": 3670,
+  "t": "`أقل من المعدل بـ ${cnt(-diff, 'word')} — عادي، السرعة بتيجي بالتدريب`"
+ },
+ {
+  "line": 3671,
+  "t": "`${fmt(wpm)} كلمة/دقيقة · ${msg}`"
+ },
+ {
+  "line": 3731,
+  "t": "` · دقة ${fmt(skAcc(k))}٪`"
+ },
+ {
+  "line": 4080,
+  "t": "`<span class=\"kbd\">${pctv(pg)}٪</span>`"
+ },
+ {
+  "line": 4087,
+  "t": "`<p class=\"kbd\" style=\"text-align:center;margin-top:12px\">تمرنت ${fmt(s.n)} مرة · دقة ${fmt(skAcc(k))}٪ · أحسن جولة ${fmt(s.best)}٪</p>`"
+ },
+ {
+  "line": 4118,
+  "t": "`${cnt(ws.length, 'word')} · وحدة ${fmt(u.n)}`"
+ },
+ {
+  "line": 4118,
+  "t": "`${fmt(unitStudied(u))} من ${fmt(ws.length)}`"
+ },
+ {
+  "line": 4122,
+  "t": "`وحدة ${fmt(u.n)} · ${fmt(sec.items.length)} تمارين`"
+ },
+ {
+  "line": 4179,
+  "t": "`من ${fmt(c)} إلى ${fmt(c)} جمل`"
+ },
+ {
+  "line": 4179,
+  "t": "`من ${fmt(c)} إلى ${fmt(c)} `"
+ },
+ {
+  "line": 4181,
+  "t": "`${cnt(info.ref.ws.length, 'word')} من الوحدة: المعنى والنطق، وبعدها اختبار عليها.`"
+ },
+ {
+  "line": 4184,
+  "t": "`${fmt(n)} تدريبات: ترتيب كلمات وتكميل جملة، وبعدها جملة كاملة تكتبها بنفسك.`"
+ },
+ {
+  "line": 4185,
+  "t": "`${fmt(n)} أزواج من الأصوات المتشابهة مع تفسير الفرق، وبعدها تسجيل تقارنه بالنموذج.`"
+ },
+ {
+  "line": 4186,
+  "t": "`${fmt(n)} جمل نموذجية`"
+ },
+ {
+  "line": 5051,
+  "t": "`<p class=\"kbd\" style=\"text-align:center;margin-top:8px\">الخطوة ${fmt(i + 1)} من ${fmt(pages.length)}</p>`"
+ },
+ {
+  "line": 7221,
+  "t": "`في آخر الدرس ده هتعرف تستخدم ${cnt(ws.length, 'word')} من «${u.title}» في جمل، مش تحفظها لوحدها.`"
+ },
+ {
+  "line": 7630,
+  "t": "`<button class=\"btn primary full\" style=\"margin-top:10px;padding:16px\" data-story=\"${next.n}\">${ico('book', 16)} اقرا الحلقة ${fmt(next.n)} — ${next.t"
+ },
+ {
+  "line": 7637,
+  "t": "`خلصتها · ${fmt(sc)}٪`"
+ },
+ {
+  "line": 7637,
+  "t": "`تفتح بعد الوحدة ${fmt(storyNeed(e.n))}`"
+ },
+ {
+  "line": 7874,
+  "t": "`أحسن ${fmt(best)}٪`"
+ },
+ {
+  "line": 7874,
+  "t": "`تفتح بعد الوحدة ${fmt(d.unlock)}`"
+ },
+ {
+  "line": 8411,
+  "t": "` <div class=\"fb bad pop\"><b>فيه ${fmt(r.flags.length)} غلطة</b></div> ${r.flags.map((f) => `"
+ },
+ {
+  "line": 9194,
+  "t": "`<div class=\"fb ${res.ok ? 'ok' : 'bad'}\" style=\"margin-top:12px\"> <b>${res.ok ? 'المتصفح فهمك ✓' : 'المتصفح سمع كلام تاني'}</b> <span class=\"fbline\">"
+ },
+ {
+  "line": 9614,
+  "t": "`دروس ${fmt(doneN)} من ${fmt(totN)} = ${fmt(lessonPct)}٪ · كلمات ${fmt(w.mastered)} من ${fmt(w.total)} = ${fmt(wordPct)}٪ · <span style=\"white-space:n"
+ },
+ {
+  "line": 9617,
+  "t": "`${fmt(lessonsDone)} من ${cnt(lessonsTotal, 'lesson')}`"
+ },
+ {
+  "line": 9631,
+  "t": "`قبل ${cnt(d, 'day')} (${last})`"
+ },
+ {
+  "line": 9705,
+  "t": "`<div class=\"sect\"><span class=\"st\">الإنجازات</span><span class=\"sl\"><span class=\"en\">${fmt(got)} من ${fmt(badges.length)}</span></span></div> <div cl"
+ },
+ {
+  "line": 9710,
+  "t": "`; })()} <div class=\"sect\"><span class=\"st\">المهارات</span><span class=\"sl\">${fmt(active.length)} شغالة</span></div> <div class=\"card\" style=\"padding:"
+ },
+ {
+  "line": 9728,
+  "t": "`<p class=\"sub\" style=\"margin-top:6px;font-size:12.5px\">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class=\"en\">${fmt(strong.acc)}٪</span> في <sp"
+ },
+ {
+  "line": 9729,
+  "t": "`<p class=\"sub\" style=\"margin-top:4px;font-size:12.5px\">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class=\"en\">${fmt(weak.acc)}٪</span>.</"
+ },
+ {
+  "line": 10191,
+  "t": "`اكتب ${(LF_NUMW[min] || fmt(min))} كلمات على الأقل — انت كتبت ${fmt(toks.length)}.`"
+ },
+ {
+  "line": 12093,
+  "t": "`; })()} <div class=\"between\" style=\"margin:18px 0 8px\"><b style=\"font-size:13px;font-weight:800\">مواضيع من دروسك</b><span class=\"kbd\" style=\"font-siz"
+ },
+ {
+  "line": 12100,
+  "t": "`<p class=\"kbd\" style=\"margin-top:10px\">المدرّب في راحة ${fmt(aiCoolLeft())} دقيقة بعد ضغط على السيرفر، وبعدها يرجع يرد عادي.</p>`"
+ }
+]
