@@ -14552,7 +14552,7 @@ function aiPost(ep, msgs, ms, opt) {
     }).then((r) => {
       if (!r.ok) {
         return r.text().then((t) => {
-          try { aiUseRec((opt && opt.tag) || 'other', false); } catch (e3) {}
+          try { aiUseRec((opt && opt.tag) || 'other', false, 'http' + r.status, { provider: (ep && ep.name) || '', model: '' }); } catch (e3) {}
           let body = null; try { body = JSON.parse(t); } catch (err) { body = t; }
           const e = new Error('http' + r.status);
           e.status = r.status; e.body = body;
@@ -14573,8 +14573,10 @@ function aiPost(ep, msgs, ms, opt) {
       const tag0 = (opt && opt.tag) || 'other';
       const c = (j && typeof j.content === 'string') ? j.content
         : (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
-      if (!c) { try { aiUseRec(tag0, false); } catch (e3) {} rej(new Error('empty')); return; }
-      try { aiUseRec(tag0, true); } catch (e3) {}
+      const _model = String((j && (j.model || j.model_id || (j.meta && j.meta.model))) || '');
+      const _prov = String((j && (j.provider || j.provider_name)) || (ep && ep.name) || '');
+      if (!c) { try { aiUseRec(tag0, false, 'رد فاضي', { provider: _prov, model: _model }); } catch (e3) {} rej(new Error('empty')); return; }
+      try { aiUseRec(tag0, true, '', { provider: _prov, model: _model }); } catch (e3) {}
       res(String(c));
     }).catch((e) => {
       if (done) return;
@@ -14712,16 +14714,29 @@ const AI_PURPOSES = [
   ['pron', 'النطق', 'بتقيّم نطقك']
 ];
 function aiUseMap() { if (!S.aiUse || typeof S.aiUse !== 'object') S.aiUse = {}; return S.aiUse; }
-function aiUseRec(tag, ok, why) {
+function aiUseRec(tag, ok, why, meta) {
   try {
     const m = aiUseMap();
     const d = todayKey();
     if (m.day !== d) { m.day = d; m.n = {}; }
     if (!m.n || typeof m.n !== 'object') m.n = {};
     const k = String(tag || 'other');
-    const r = m.n[k] || { n: 0, ok: 0, last: 0, lastOk: 0 };
-    r.n++; r.last = Date.now(); if (!ok) { r.bad = Number(r.bad || 0) + 1; r.why = String(why || "").slice(0, 60); }
+    const r = m.n[k] || { n: 0, ok: 0, last: 0, lastOk: 0, models: {} };
+    if (!r.models || typeof r.models !== 'object') r.models = {};
+    r.n++; r.last = Date.now(); if (!ok) { r.bad = Number(r.bad || 0) + 1; r.why = String(why || '').slice(0, 60); }
     if (ok) { r.ok++; r.lastOk = r.last; }
+    /* أسماء الموديل/المزوّد الحقيقية اللي رجعت من النداء — مفيش اسم مختلق */
+    const mm = (meta && meta.model) ? String(meta.model).slice(0, 60) : '';
+    const pv = (meta && meta.provider) ? String(meta.provider).slice(0, 40) : '';
+    if (mm || pv) {
+      const key = (pv ? pv : '—') + ' · ' + (mm ? mm : '—');
+      const row = r.models[key] || { n: 0, ok: 0, bad: 0, last: 0 };
+      row.n++; row.last = r.last;
+      if (ok) row.ok++; else row.bad++;
+      r.models[key] = row;
+      r.lastModel = key;
+      r.lastModelOk = !!ok;
+    }
     m.n[k] = r;
     m.last = r.last;
     save();
@@ -14789,7 +14804,10 @@ function aiUseRows() {
     const bad = r ? Number(r.bad || 0) : 0;
     /* النقطة بتوصف آخر نداء بس (تصحيح Main ١٦) — العيب كان في العداد اللي بيعدّ المرفوض نجاح */
     const state = !times ? 'never' : ((lastRej >= last || lastOk < last) ? 'rejected' : 'ok');
+    const models = Object.keys((r && r.models) || {}).map((key) => ({ key: key, n: Number(r.models[key].n || 0), ok: Number(r.models[key].ok || 0), bad: Number(r.models[key].bad || 0), last: Number(r.models[key].last || 0) }))
+      .sort((x, y) => y.last - x.last);
     return { k: k, name: name, why: why, n: times, ok: oks, bad: bad, last: last, lastOk: lastOk,
+      models: models, lastModel: (r && r.lastModel) || '', lastModelOk: !!(r && r.lastModelOk),
       state: state, why_bad: (r && r.why) ? String(r.why) : '',
       green: state === 'ok', warn: state === 'rejected',
       /* «الأكتر استخدامًا» تتشال عن نموذج أغلب ردوده مرفوضة */
@@ -14801,11 +14819,11 @@ function aiModelsCard() {
   const last = Number((aiUseMap() || {}).last || 0);
   const stTxt = (r) => r.state === 'ok' ? r.why
     : r.state === 'rejected' ? ('آخر نداء اترفض' + (r.why_bad ? ' — ' + bdi(r.why_bad) : '') + ' · بيستخدم البديل')
-    : 'مااتنداش لسه';
+    : 'لسه ماتناداش';
   return `<div class="card" style="margin-top:12px;padding:16px">
     <div class="between"><b style="font-size:13.5px">النماذج</b><span class="kbd" style="font-size:11.5px">${last ? 'آخر نداء: ' + aiAgo(last) : 'مفيش أي نداء لسه'}</span></div>
     ${rows.map((r) => `<div class="between" style="margin-top:14px;gap:10px;align-items:flex-start">
-      <span class="grow" style="min-width:0"><b style="font-size:13px;display:block"><i class="aidot${r.green ? ' on' : (r.warn ? ' warn' : '')}"></i>${r.name}${r.top ? '<span class="kbd" style="font-size:10.5px;margin-inline-start:6px">الأكتر استخدامًا</span>' : ''}</b><span class="kbd" style="display:block;line-height:1.7;font-size:11.5px">${stTxt(r)}</span></span>
+      <span class="grow" style="min-width:0"><b style="font-size:13px;display:block"><i class="aidot${r.green ? ' on' : (r.warn ? ' warn' : '')}"></i>${r.name}${r.top ? '<span class="kbd" style="font-size:10.5px;margin-inline-start:6px">الأكتر استخدامًا</span>' : ''}</b><span class="kbd" style="display:block;line-height:1.7;font-size:11.5px">${stTxt(r)}</span>${(r.models && r.models.length) ? `<span style="display:block;margin-top:5px;line-height:1.9">${r.models.slice(0, 4).map((mm) => `<span class="kbd" style="display:block;font-size:11px;direction:ltr;text-align:right"><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800">${escH(mm.key)}</bdi> — ${fmt(mm.ok)} نجاح${mm.bad ? ' · ' + fmt(mm.bad) + ' فشل' : ''}</span>`).join('')}</span>` : ''}${r.lastModel ? `<span class="kbd" style="display:block;margin-top:4px;font-size:11px">آخر نداء: <bdi dir="ltr" style="unicode-bidi:isolate">${escH(r.lastModel)}</bdi> ${r.lastModelOk ? '(نجح)' : '(اترفض)'}</span>` : ''}</span>
       <span class="kbd" style="font-size:11.5px;text-align:left;flex:none;line-height:1.7">${r.last ? aiAgo(r.last) : '—'}<br>${r.n ? fmt(r.ok) + ' نجاح' + (r.bad ? ' · ' + fmt(r.bad) + ' فشل' : '') + '<br>فشل ' + fmt(Math.round((r.bad / r.n) * 100)) + '٪' : '—'}</span>
     </div>`).join('')}
   </div>`;
@@ -17510,7 +17528,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.355';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '6b69b2e';
+const BUILD_SHA = '6d11901';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

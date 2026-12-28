@@ -2616,13 +2616,17 @@ check('b31b: الفيديو بيشتغل من youtube-nocookie', () => {
 check('b36: قسم «النماذج» بيقرا من سجل نداءات حقيقي مش أرقام مكتوبة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/function aiUseRec\(tag, ok/.test(src), 'مفيش تسجيل نداءات');
-  assert(/aiUseRec\(tag0, true\)/.test(src), 'النداء الناجح مش بيتسجل');
-  assert(/aiUseRec\(\(opt && opt\.tag\) \|\| 'other', false\)/.test(src), 'النداء الفاشل مش بيتسجل');
+  /* b53: النداء الناجح بقى بيسجل اسم الموديل والمزوّد كمان */
+  assert(/aiUseRec\(tag0, true, '', \{ provider: _prov, model: _model \}\)/.test(src), 'النداء الناجح مش بيتسجل');
+  /* b53: النداء الفاشل بقى بيسجل المزوّد كمان */
+  assert(/aiUseRec\(\(opt && opt\.tag\) \|\| 'other', false, 'http' \+ r\.status, \{ provider:/.test(src), 'النداء الفاشل مش بيتسجل');
   assert(/function aiModelsCard\(\)/.test(src) && /\$\{aiModelsCard\(\)\}/.test(src), 'الكارت مش مركّب في الإعدادات');
   assert(/AI_PURPOSES/.test(src) && /توصية الدرس/.test(src) && /تصحيح الكتابة/.test(src) && /المحادثة/.test(src) && /النطق/.test(src), 'مفيش صفوف المسارات');
   assert(/tag: 'reco'/.test(src) && /tag: 'fix'/.test(src) && /tag: 'talk'/.test(src) && /tag: 'pron'/.test(src), 'المسارات مش موسومة');
   assert(!/aidot on">/.test(src), 'نقطة خضرا مكتوبة بالإيد');
-  assert(/آخر نداء/.test(src) && /مااتنداش لسه/.test(src) && /الأكتر استخدامًا/.test(src), 'نصوص الحالة ناقصة');
+  /* b53: التصحيح اللغوي «لسه ماتناداش» + أسماء الموديلات */
+  assert(/آخر نداء/.test(src) && /لسه ماتناداش/.test(src) && /الأكتر استخدامًا/.test(src), 'نصوص الحالة ناقصة');
+  assert(/lastModel/.test(src) && /provider: _prov, model: _model/.test(src), 'اسم الموديل مش بيتسجل');
   return 'سجل حقيقي + نقطة من الحالة + أكتر استخدامًا';
 });
 
