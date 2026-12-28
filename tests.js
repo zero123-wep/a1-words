@@ -3374,3 +3374,14 @@ check('b86: screenCleanup في go + RTL بـbdi + تجديد قسري على 401
   assert(/s\.expires_at - 90000 > Date\.now\(\)/.test(c), 'هامش التجديد مش ٩٠ ثانية');
   return 'تنظيف + RTL + 401 + عدد';
 });
+
+check('b87: rev في صف الكلمة · أصوات بـaddEventListener · Audio بمرجع · escH في mixDir', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/S\.words\[w\.id\] = mrec\(\{ box: 0, due:/.test(src), 'صف الكلمة لسه بلا rev');
+  assert(/if \(speechSynthesis\.addEventListener\) speechSynthesis\.addEventListener\('voiceschanged'/.test(src), 'لسه بيدهس المستمع');
+  assert(/addEventListener\('voiceschanged'/.test(src), 'مفيش addEventListener');
+  assert(/let PRAUD = null/.test(src) && /PRAUD\.pause\(\)/.test(src), 'مفيش مرجع للـAudio');
+  assert(/const b = app\.querySelector\('\[data-lfnext\]'\)/.test(src), 'querySelector لسه على المستند');
+  assert(src.indexOf(": escH(x))).join('')") >= 0, 'mixDir لسه بيحقن');
+  return '٤ إصلاحات';
+});

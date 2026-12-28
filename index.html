@@ -2584,7 +2584,8 @@ function pickEnVoice() {
   return us || en[0];
 }
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-  try { speechSynthesis.onvoiceschanged = () => { ENVOICE = pickEnVoice(); }; ENVOICE = pickEnVoice(); } catch (e) {}
+  /* b87: addEventListener بدل دهس أي مستمع تاني */
+  try { if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { ENVOICE = pickEnVoice(); }); else speechSynthesis.onvoiceschanged = () => { ENVOICE = pickEnVoice(); }; ENVOICE = pickEnVoice(); } catch (e) { failNote('أصوات النظام', e); }
 }
 /* نص النطق: `say` لو موجود — ٢٣ كلمة `en` بتاعها فيه الرقم ملزوق بالكلمة («0 zero»)
    فالمحرك كان بيقراها «zero zero». العرض بيفضل `en`، والصوت بياخد `say`. */
@@ -8445,7 +8446,8 @@ function gGuidePart(p, i) {
 /* يقسم السطر لأجزاء عربي/إنجليزي ويلف الإنجليزي في span LTR عشان الترتيب مايتلخبطش */
 function mixDir(t) {
   const parts = String(t == null ? '' : t).split(/([A-Za-z][A-Za-z0-9''’\-\s.,!?;:"()/]*)/g);
-  return parts.map((x) => (/[A-Za-z]/.test(x) ? `<span dir="ltr" style="unicode-bidi:isolate">${x}</span>` : x)).join('');
+  /* b87: أي نص متغيّر بيتفلتر قبل الحقن */
+  return parts.map((x) => (/[A-Za-z]/.test(x) ? `<span dir="ltr" style="unicode-bidi:isolate">${escH(x)}</span>` : escH(x))).join('');
 }
 function gGuidePages(G) {
   const pages = [{ t: 'goal' }, { t: 'diag' }];
@@ -11226,7 +11228,8 @@ function storyGlossTap(i) {
   SEP.gloss = { w: pair[0], ar: pair[1] };
   // الكلمة الجديدة تدخل المراجعة بكرة (لأنه قابلها فعلًا)
   const w = WORDS.filter((x) => x.en.toLowerCase() === String(pair[0]).toLowerCase())[0];
-  if (w && !S.words[w.id]) { S.words[w.id] = { box: 0, due: (function () { const d = new Date(); d.setDate(d.getDate() + 1); return localDate(d); })(), reps: 1, ok: 0, bad: 0, last: todayKey() }; save(); }
+  /* b87: صف الكلمة لازم يبقى فيه rev — أي سحب من السيرفر بيمسح الصفوف اللي بلا rev */
+  if (w && !S.words[w.id]) { S.words[w.id] = mrec({ box: 0, due: (function () { const d = new Date(); d.setDate(d.getDate() + 1); return localDate(d); })(), seen: 1, reps: 0, last: todayKey(), rev: Date.now() }); save(); }
   render();
 }
 /* ================= معمل الاستماع: إملاء + محادثات ================= */
@@ -12742,7 +12745,13 @@ function pronToggleRec() {
     PREC.start(); PRON.rec = true; render();
   }).catch((e) => { const n = (e && e.name) || ''; toast(n === 'NotAllowedError' ? 'المايك مقفول للسايت — القفل جنب اللينك → الأذونات → الميكروفون → سماح' : n === 'NotFoundError' ? 'مفيش مايك متاح' : 'التسجيل فشل (' + (n || 'unknown') + ')'); });
 }
-function pronPlayMine() { if (PURL) { const a = new Audio(PURL); a.play(); } }
+/* b87: مرجع للـAudio — نقدر نوقفه ونمسح الـblob */
+let PRAUD = null;
+function pronPlayMine() {
+  if (!PURL) return;
+  try { if (PRAUD) { PRAUD.pause(); PRAUD = null; } } catch (e) {}
+  try { PRAUD = new Audio(PURL); PRAUD.play().catch(() => {}); } catch (e) { failNote('تشغيل التسجيل', e); }
+}
 function pronCheck() {
   const pool = pronPool().slice(0, 30);
   const p = pool[PRON.i]; if (!p) return;
@@ -17268,7 +17277,7 @@ function aiCoachRun(txt, target, t0) {
 function lfPulse(el) { if (!el) return; try { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } catch (e) {} }
 function lfScrollNext() {
   setTimeout(() => {
-    const b = document.querySelector('[data-lfnext]');
+    const b = app.querySelector('[data-lfnext]');
     if (!b) return;
     try { b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
     lfPulse(b);
@@ -18196,9 +18205,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.391';
+const APP_VER = '5.392';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '4b48c43';
+const BUILD_SHA = '162bca4';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
