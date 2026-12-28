@@ -592,7 +592,8 @@ function bdi(t, plain) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
   const ar = !plain && /[\u0600-\u06FF]/.test(s);
-  const iso = (x) => `<bdi dir="ltr" style="display:inline-block">${x}</bdi>`;
+  /* عزل + هامش رفيع حوالين المقطع الإنجليزي عشان علامة الترقيم العربي ما تلزقش فيه */
+  const iso = (x) => `<bdi dir="ltr" style="display:inline-block;unicode-bidi:isolate;margin:0 2px">${x}</bdi>`;
   /* الأجزاء اللي بين «» بتتعزل زي ما هي — من غير أي تنصيص زيادة ومن غير تقطيع */
   return s.split(/(«[^»]*»)/).map((seg) => {
     if (/^«[^»]*»$/.test(seg)) return /[A-Za-z]/.test(seg) ? iso(seg.slice(1, -1)) : seg;
@@ -4370,15 +4371,16 @@ function listenBody(it) {
   return `<div class="run">
     <p class="q" style="font-size:13px;color:var(--muted)">اسمع واختار</p>
     <button class="spk big" aria-label="اسمع" data-say="${it.say}">${ico('vol', 22)}</button>
-    <p class="q" dir="auto" style="margin-top:12px">${it.q}</p>
+    <p class="q" dir="rtl" style="margin-top:12px">${bdi(String(it.q))}</p>
     <div class="opts">${it.opts.map((o, i) => {
       const cls = r.picked === null ? '' : i === it.a ? 'ok' : i === r.picked ? 'bad' : '';
       return `<button class="opt ${cls}" data-ans="${i}" dir="auto" ${r.picked !== null ? 'disabled' : ''}>${o}</button>`;
     }).join('')}</div>
     ${r.picked !== null ? `<div style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px">
       <span class="kbd" style="font-size:11px">الكلمة اللي سمعتها</span>
-      <div class="en" dir="ltr" style="font-size:19px;font-weight:800;text-align:left;margin-top:3px">${escH(String(it.say || ''))}</div>
-      ${it.q ? `<div class="kbd" style="font-size:11.5px;margin-top:4px">${bdi(String(it.q))}</div>` : ''}
+      ${(String(it.q || '').toLowerCase().indexOf(String(it.say || '').toLowerCase()) > -1)
+        ? `<div class="kbd" style="font-size:12.5px;margin-top:4px;line-height:1.8">${bdi(String(it.q))}</div>`
+        : `<div class="en" dir="ltr" style="font-size:19px;font-weight:800;text-align:left;margin-top:3px">${escH(String(it.say || ''))}</div>${it.q ? `<div class="kbd" style="font-size:11.5px;margin-top:4px">${bdi(String(it.q))}</div>` : ''}`}
     </div>` : ''}
     ${r.picked !== null ? feedbackHtml(it) : ''}
   </div>`;
