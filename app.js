@@ -11150,11 +11150,13 @@ async function tsayJudge(said, item) {
     + '\nSAY: <one short natural English sentence for this situation, 10 words max, different from his if his was wrong>'
     + '\nWHY: <one short line in Egyptian Arabic explaining why SAY is better here, 14 words max>'
     + '\nWRONG: <the single word in his sentence that is wrong, or NONE>'
-    + '\nHINT: <one very short hint in Egyptian Arabic, 12 words max, about what to fix or what is missing>';
+    + '\nHINT: <one very short hint in Egyptian Arabic, 12 words max, about what to fix or what is missing>'
+    + '\nBETTER: <what a native speaker would actually say in this situation, 10 words max>'
+    + '\nSTRONGER: <the same idea at A2 level, 12 words max>';
   try {
     const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short spoken A1 English sentence from an Egyptian beginner. Answer only in the exact four lines asked.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
     const rows = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
-    let answers = null, correct = null, say = '', hint = '', why = '', wrong = '';
+    let answers = null, correct = null, say = '', hint = '', why = '', wrong = '', better = '', stronger = '';
     rows.forEach((l) => {
       const a1 = l.match(/^answers?\s*[:\uFF1A-]?\s*(yes|no|ايوه|أيوه|لأ|لا)/i);
       if (a1 && answers === null) { answers = /^(yes|ايوه|أيوه)$/i.test(a1[1]); return; }
@@ -11166,11 +11168,15 @@ async function tsayJudge(said, item) {
       if (y1 && !why) { why = y1[1].trim(); return; }
       const w1 = l.match(/^wrong\s*[:\uFF1A]\s*(.+)$/i);
       if (w1 && !wrong) { const wv = w1[1].trim(); wrong = /^none$/i.test(wv) ? '' : wv; return; }
+      const b1 = l.match(/^better\s*[:\uFF1A]\s*(.+)$/i);
+      if (b1 && !better) { better = b1[1].replace(/^["«»]+|["«»]+$/g, '').trim(); return; }
+      const g1 = l.match(/^stronger\s*[:\uFF1A]\s*(.+)$/i);
+      if (g1 && !stronger) { stronger = g1[1].replace(/^["«»]+|["«»]+$/g, '').trim(); return; }
       const h1 = l.match(/^hint\s*[:\uFF1A]\s*(.+)$/i);
       if (h1 && !hint) { hint = h1[1].trim(); return; }
     });
     if (answers === null) return null;
-    return { answers: answers, correct: correct === null ? answers : correct, say: say.slice(0, 160), why: why.slice(0, 160), wrong: wrong.slice(0, 40), hint: hint.slice(0, 160) };
+    return { answers: answers, correct: correct === null ? answers : correct, say: say.slice(0, 160), why: why.slice(0, 160), wrong: wrong.slice(0, 40), hint: hint.slice(0, 160), better: better.slice(0, 160), stronger: stronger.slice(0, 160) };
   } catch (e) { return null; }
 }
 function tsayGrade(said) {
@@ -11327,6 +11333,51 @@ function tsaySpkPanel(spk) {
   return '';
 }
 /* مودال النتيجة — بالأرقام والألوان اللي في مواصفات التصميم */
+/* ---------- كارت تصحيح «موقف كلام»: الفرق الحقيقي بس + قاعدة مشتقة من الجملة ---------- */
+function tsayToks(x) { return String(x || '').toLowerCase().replace(/[.,!?;:]/g, '').split(/\s+/).filter(Boolean); }
+function tsayDiff(heard, target) {
+  const h = tsayToks(heard), t = tsayToks(target);
+  const same = h.length === t.length && h.every((w, i) => w === t[i]);
+  const sortSame = h.slice().sort().join(' ') === t.slice().sort().join(' ');
+  const positional = t.reduce((n, w, i) => n + (h[i] === w ? 1 : 0), 0);
+  const overlap = t.filter((w) => h.indexOf(w) > -1).length;
+  const missing = t.filter((w) => h.indexOf(w) < 0);
+  const extra = h.filter((w) => t.indexOf(w) < 0);
+  /* ترتيب = مفيش ولا كلمة في مكانها الصح، لكن الكلمات نفسها موجودة */
+  const type = same ? 'ok'
+    : sortSame ? 'order'
+    : (positional === 0 && overlap >= 2) ? 'order'
+    : (missing.length && !extra.length) ? 'missing'
+    : (extra.length && !missing.length) ? 'extra'
+    : 'word';
+  const raw = String(target || '').trim().split(/\s+/).filter(Boolean);
+  let rule = '';
+  if (type === 'order' && raw.length >= 3) {
+    rule = 'الفاعل (' + raw[0] + ') بعدين الفعل (' + raw[1] + ') بعدين المفعول (' + raw.slice(2).join(' ') + ')';
+    if (extra.length) rule += ' · وكمان «' + extra.join(' · ') + '» مش صح هنا';
+  } else if (type === 'missing') rule = 'ناقص في جملتك: ' + missing.join(' · ');
+  else if (type === 'extra') rule = 'زيادة مش محتاجة: ' + extra.join(' · ');
+  else if (type === 'word') {
+    const pairs = extra.map((w, i) => w + ' ← ' + (missing[i] || missing[0] || ''));
+    rule = 'استبدل: ' + (pairs.length ? pairs.join(' · ') : (missing.join(' · ') || extra.join(' · ')));
+  }
+  const label = { ok: 'سليمة', order: 'الترتيب مقلوب', missing: 'ناقصة كلمة', extra: 'فيها زيادة', word: 'كلمة مش مناسبة' }[type];
+  return { type, label, rule, missing, extra, positional, overlap };
+}
+
+/* الهايلايت على الفرق الحقيقي بس: كلمة موجودة في الصح في نفس مكانها مش بتتحمر */
+function tsayMark(heard, target) {
+  const h = String(heard || '').split(/\s+/).filter(Boolean);
+  const t = tsayToks(target);
+  return h.map((w, i) => {
+    const clean = tsayToks(w)[0] || '';
+    const samePos = t[i] === clean;
+    const anywhere = t.indexOf(clean) > -1;
+    if (samePos) return escH(w);
+    if (anywhere) return '<span style="text-decoration:underline;text-decoration-style:dotted;color:var(--muted)">' + escH(w) + '</span>';
+    return '<span style="color:var(--on-rose);text-decoration:line-through">' + escH(w) + '</span>';
+  }).join(' ');
+}
 function tsayModalHtml(S0) {
   const res = S0.res;
   const ov = 'position:fixed;inset:0;z-index:80;background:rgba(23,16,51,.44);display:flex;align-items:center;justify-content:center;padding:0 24px 64px;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent';
@@ -11348,29 +11399,33 @@ function tsayModalHtml(S0) {
   }
   const ok = res.ok;
   const heard = String(res.heard || '');
-  const wrong = String(res.wrong || '');
-  let heardHtml = escH(heard);
-  if (wrong) {
-    const w = wrong.replace(/[<>&]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    heardHtml = heardHtml.replace(new RegExp('\\b' + w + '\\b', 'i'), (m) => `<span style="color:var(--on-rose);text-decoration:line-through">${m}</span>`);
-  }
+  const target = String(res.say || (S0.list && S0.list[S0.i] && S0.list[S0.i].say) || '');
+  const D = tsayDiff(heard, target);
+  const row = (label, val, en) => val ? `<div style="display:flex;gap:8px;margin-top:7px;align-items:baseline">
+      <span class="kbd" style="font-size:11px;flex:none;min-width:56px">${label}</span>
+      <span style="${en ? 'direction:ltr;text-align:left;font-weight:700;' : ''}font-size:13px;line-height:1.85">${en ? val : bdi(val)}</span></div>` : '';
+  /* «ليه» من نوع الغلط الفعلي — مش سطر عام */
+  const whyLine = ok ? '' : (D.type === 'order' ? 'الترتيب مقلوب — الكلمات موجودة بس مكانها مش صح'
+    : D.type === 'missing' ? 'فيه كلمة ناقصة'
+    : D.type === 'extra' ? 'فيه كلمة زيادة مش محتاجها'
+    : D.type === 'word' ? 'الكلمات مش اللي الموقف بيطلبها'
+    : String(res.why || 'محتاج تعديل'));
+  const better = String(res.better || '') || (target && target !== heard ? target : '');
+  const stronger = String(res.stronger || '') || 'ضيف مكان أو وقت للجملة عشان تبقى أطول';
   return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
     ${badge(ok ? 'ok' : 'mid', ok ? 'check' : 'pen')}
-    <div dir="ltr" style="font-size:34px;line-height:1;font-weight:800;text-align:center;letter-spacing:-.5px;color:${ok ? 'var(--on-mint)' : 'var(--on-amber)'}">${res.pct != null ? fmt(res.pct) : ''}<small style="font-size:17px;font-weight:800">٪</small></div>
-    <div style="font-size:16px;line-height:1.5;font-weight:800;text-align:center;margin:8px 0 0">${ok ? 'تمام! إجابتك صح' : (res.kind === 'off' ? 'محتاج تعديل — مش جاوبت المطلوب' : 'قريّب — محتاج تعديل')}</div>
-    <div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:4px 0 0">${ok ? 'جملة كاملة وواضحة، كمّل كده' : (res.kind === 'off' ? 'الجملة مش بترد على اللي اتطلب منك' : 'فهمنا اللي عايزه، بس الجملة ناقصة شوية')}</div>
-    ${lbl('اللي سمعته')}
+    <div dir="ltr" style="font-size:34px;line-height:1;font-weight:800;text-align:center;letter-spacing:-.5px;color:${ok ? 'var(--on-mint)' : 'var(--on-amber)'}">${res.pct != null ? fmt(res.pct) : ''}<small style="font-size:16px">٪</small></div>
+    <div style="font-size:16px;line-height:1.5;font-weight:800;text-align:center;margin:8px 0 0">${ok ? 'تمام! إجابتك صح' : (res.kind === 'off' ? 'محتاج تعديل — مش جاوبت المطلوب' : (D.type === 'order' ? 'الترتيب محتاج تعديل' : 'قريب — محتاج تعديل'))}</div>
+    <div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:4px 0 0">${ok ? 'جملة كاملة وواضحة، كمّل كده' : (res.kind === 'off' ? 'الجملة مش بتعمل اللي الموقف بيطلبه' : D.label)}</div>
+    ${lbl('تصحيح الإجابة')}
     <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px">
-      <div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${heardHtml}</div>
-      ${res.heardAr ? `<div dir="rtl" style="font-size:12px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:6px">${bdi(res.heardAr)}</div>` : ''}
+      ${ok ? row('الحكم', 'مفيش غلط — جملتك سليمة', false) : row('الغلط', tsayMark(heard, target), true)}
+      ${ok ? '' : row('ليه', whyLine, false)}
+      ${row('الصح', escH(ok ? heard : target), true)}
+      ${row('أحسن', escH(better), true)}
+      ${row('أقوى', escH(stronger), true)}
+      ${ok ? '' : row('تفتكرها', D.rule || 'ركّز على ترتيب الجملة: فاعل ← فعل ← مفعول', false)}
     </div>
-    ${!ok && res.say ? `${lbl('الأصح')}
-      <div style="background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);border-radius:14px;padding:11px 13px">
-        <div style="font-size:11px;font-weight:800;color:var(--violet);margin-bottom:4px">جملة طبيعية في الموقف ده</div>
-        <div dir="ltr" style="font-size:15px;line-height:1.45;font-weight:700;text-align:left;color:var(--ink)">${escH(res.say)}</div>
-        ${res.sayAr ? `<div dir="rtl" style="font-size:12px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${bdi(res.sayAr)}</div>` : ''}
-        ${res.why ? `<div dir="rtl" style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;margin-top:5px">${bdi(res.why)}</div>` : ''}
-      </div>` : ''}
     ${(!ok && res.hint) ? `<div style="display:flex;gap:7px;align-items:flex-start;margin-top:10px;background:var(--tint-amber);border-radius:12px;padding:9px 11px">
       <span style="color:var(--on-amber);flex:none;margin-top:2px">${ico('bulb', 14)}</span>
       <p dir="rtl" style="margin:0;font-size:11.5px;line-height:1.8;font-weight:600;color:var(--on-amber)">${bdi(res.hint)}</p>
@@ -12632,7 +12687,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.301';
+const APP_VER = '5.302';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
