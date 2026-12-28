@@ -56,7 +56,7 @@
   --mini-bg:#FFFFFF;
   --card-grad:#FFFFFF;
   --tile-grad:#FFFFFF;
-  --nav-bg:rgba(255,255,255,.94);
+  --nav-bg:rgba(255,255,255,.97);
   --toast-bg:rgba(23,16,51,.94);
   --quiz-grad:linear-gradient(160deg,#FFFFFF,#FAF9FF);
   --ico-grad:linear-gradient(150deg,rgba(91,52,232,.10),rgba(14,159,110,.08));
@@ -93,7 +93,7 @@ html[data-theme="dark"]{
   --mini-bg:rgba(255,255,255,.06);
   --card-grad:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
   --tile-grad:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
-  --nav-bg:rgba(16,20,44,.72);
+  --nav-bg:rgba(16,20,44,.9);
   --toast-bg:rgba(20,25,52,.96);
   --quiz-grad:linear-gradient(150deg,rgba(139,124,255,.26) 0%,rgba(76,201,240,.10) 55%,rgba(45,225,168,.10) 100%);
   --ico-grad:linear-gradient(150deg,rgba(139,124,255,.32),rgba(45,225,168,.2));
@@ -114,7 +114,7 @@ html[data-theme="white"]{
   --mini-bg:#F7F9FC;
   --card-grad:linear-gradient(180deg,#FFFFFF,#FFFFFF);
   --tile-grad:linear-gradient(180deg,#FFFFFF,#FBFCFE);
-  --nav-bg:rgba(255,255,255,.93);
+  --nav-bg:rgba(255,255,255,.97);
   --quiz-grad:linear-gradient(160deg,#FFFFFF 0%,#F5F8FF 60%,#F1FBF7 100%);
   --ico-grad:linear-gradient(150deg,rgba(99,85,232,.10),rgba(15,169,124,.09));
   --card-in:inset 0 1px 0 rgba(255,255,255,1);
@@ -168,7 +168,7 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 
 .nav .inner{display:flex;gap:4px;background:var(--nav-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border:1px solid var(--line2);border-radius:24px;padding:7px;box-shadow:var(--card-shadow);width:100%;max-width:452px}
-.nav button{flex:1;border:0;background:transparent;border-radius:18px;padding:8px 2px;font-family:inherit;font-size:10.5px;
+.nav button{flex:1;border:0;background:transparent;border-radius:18px;padding:8px 2px;font-family:inherit;font-size:11px;
   font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:.24s cubic-bezier(.2,.9,.3,1)}
 .nav button.on{color:#fff;background:linear-gradient(140deg,#8B7CFF,#4B3AE0);box-shadow:0 12px 24px -14px rgba(99,85,232,.8)}
 .nav svg{width:19px;height:19px}
@@ -187,7 +187,7 @@ html[data-theme="dark"] .mode{background:rgba(255,255,255,.06);border-color:rgba
 html[data-theme="dark"] .mode b{color:#F2F5FF}
 html[data-theme="dark"] .mode>span:last-child{color:#98A2C0}
 html[data-theme="dark"] .mode .sw{border-color:rgba(255,255,255,.2)}
-.mode>span:last-child{display:block;font-size:9px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.3}
+.mode>span:last-child{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.3}
 .mode .sw{display:block;height:40px;border-radius:11px;overflow:hidden;border:1px solid var(--line2);padding-top:1px}
 .mode .sw i{display:block;height:5px;border-radius:99px;margin:5px 7px 0}
 .mode .sw.light{background:linear-gradient(180deg,#F8FAFE,#E7EBF8)}
@@ -201,7 +201,7 @@ html[data-theme="dark"] .mode .sw{border-color:rgba(255,255,255,.2)}
 .qarena .glow{position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--glow-c),transparent 70%);filter:blur(42px);top:-100px;left:-70px}
 .qbadge{display:grid;place-items:center;min-width:62px;height:62px;padding:0 8px;border-radius:20px;background:var(--tint-violet);border:1px solid var(--tint-violet-line);color:var(--on-violet);font-family:Manrope,sans-serif;font-weight:800;font-size:14px}
 .qnote{display:flex;align-items:center;gap:7px;justify-content:center;font-size:11.5px;font-weight:800;color:var(--on-rose);background:var(--tint-rose);border:1px solid var(--tint-rose-line);border-radius:14px;padding:8px 10px}
-.rtag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--track);border:1px solid var(--line)}
+.rtag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;color:var(--muted);background:var(--track);border:1px solid var(--line)}
 .rtag.on{color:var(--on-violet);background:var(--tint-violet);border-color:var(--tint-violet-line)}
 .qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .qclock{font-family:Manrope,sans-serif;font-size:11.5px;font-variant-numeric:tabular-nums}
@@ -226,14 +226,14 @@ html[data-theme="dark"] .mode .sw{border-color:rgba(255,255,255,.2)}
 .qrow .ic{display:inline-flex;flex:none}
 .qrow .tx{flex:1;min-width:0}
 .qrow .tx b{display:block;font-size:13px}
-.qrow .tx i{display:block;font-style:normal;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.qrow .tx i{display:block;font-style:normal;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
 /* merged progress section */
 .stack{display:flex;height:11px;border-radius:999px;overflow:hidden;background:var(--track)}
 .stack i{display:block;height:100%}
 .lg{display:inline-block;width:7px;height:7px;border-radius:99px;margin-left:5px;vertical-align:middle}
 .brow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start;width:100%;margin-top:9px}
 .bchip{display:inline-flex;align-items:center;gap:5px;flex:none;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);
-  background:var(--surface2);color:var(--muted);font-size:10.5px;font-weight:800;white-space:nowrap;opacity:.62}
+  background:var(--surface2);color:var(--muted);font-size:11px;font-weight:800;white-space:nowrap;opacity:.62}
 .bchip b{font-weight:800}
 .bchip.on{color:var(--on-mint);background:var(--tint-mint);border-color:var(--tint-mint-line);opacity:1}
 /* error notebook progress dots */
@@ -245,7 +245,7 @@ html[data-theme="dark"] .mode .sw{border-color:rgba(255,255,255,.2)}
 .ring svg{transform:rotate(-90deg)}
 .ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .ring .val b{font-family:Manrope,sans-serif;font-size:30px;font-weight:800;letter-spacing:-1px}
-.ring .val span{font-size:10.5px;color:var(--muted);font-weight:800}
+.ring .val span{font-size:11px;color:var(--muted);font-weight:800}
 /* word card */
 .wcard{position:relative;border-radius:30px;padding:34px 22px;min-height:258px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:14px;overflow:hidden;
@@ -318,7 +318,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
   color:var(--muted);cursor:pointer;transition:.2s}
 .seg button.on{background:linear-gradient(140deg,#8B7CFF,#4B3AE0);color:#fff;box-shadow:0 10px 22px -12px rgba(123,92,255,.9)}
 .empty{text-align:center;color:var(--muted);font-size:13px;font-weight:800;padding:28px 10px}
-.kbd{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.6}
+.kbd{font-size:11px;color:var(--muted);font-weight:700;line-height:1.6}
 /* home hero */
 .hero{padding:20px;border-radius:28px;position:relative;overflow:hidden;
   background:var(--hero-grad);
@@ -328,14 +328,14 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .mini{display:flex;gap:8px}
 .mini .m{flex:1;padding:11px 10px;border-radius:16px;background:var(--mini-bg);border:1px solid var(--line);text-align:center}
 .mini .m b{font-family:Manrope,sans-serif;font-size:17px;font-weight:800;display:block}
-.mini .m span{font-size:9.5px;color:var(--muted);font-weight:800}
+.mini .m span{font-size:11px;color:var(--muted);font-weight:800}
 .badge{padding:14px 10px;border-radius:20px;background:var(--surface);border:1px solid var(--line);text-align:center}
 .badge.off{opacity:.45;filter:grayscale(1)}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-delay:0s!important;transition:none!important}}
 
 .steps{display:grid;gap:9px}
 .step{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:var(--ink2);line-height:1.7;font-weight:600}
-.step i{flex:none;width:20px;height:20px;border-radius:99px;background:rgba(139,124,255,.16);border:1px solid rgba(139,124,255,.3);color:#CFC7FF;font-style:normal;font-size:10.5px;font-weight:800;display:grid;place-items:center;margin-top:1px;font-family:Manrope,sans-serif}
+.step i{flex:none;width:20px;height:20px;border-radius:99px;background:rgba(139,124,255,.16);border:1px solid rgba(139,124,255,.3);color:#CFC7FF;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px;font-family:Manrope,sans-serif}
 
 .opt{background:#FFFFFF;border:1px solid var(--line2);border-radius:16px;color:var(--ink);box-shadow:0 3px 12px -8px rgba(20,26,44,.45);transition:transform .12s ease, box-shadow .12s ease}
 .opt:active{transform:scale(.985)}
@@ -349,12 +349,12 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .unode.cur{background:var(--tint-violet);border-color:var(--tint-violet-line);color:var(--on-violet);box-shadow:0 6px 16px -8px var(--violet)}
 .unode[disabled]{opacity:.5;cursor:default}
 .skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
-.sk{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px;
+.sk{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;
   border:1px solid var(--line2);color:var(--muted);background:var(--surface2)}
 .sk.on{color:var(--on-mint);background:var(--tint-mint);border-color:var(--tint-mint-line)}
 .secs{display:flex;gap:5px;overflow:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
 .secs::-webkit-scrollbar{display:none}
-.sec{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap;
+.sec{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap;
   border:1px solid var(--line2);color:var(--muted);background:var(--surface2)}
 .sec.cur{color:var(--on-violet);background:var(--tint-violet);border-color:var(--tint-violet-line)}
 .sec.past{opacity:.55}
@@ -375,7 +375,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .passage{width:100%;padding:14px;border-radius:18px;background:var(--surface2);border:1px solid var(--line2)}
 .ptext{font-size:15px;line-height:2;margin:8px 0 0;color:var(--ink);direction:ltr;text-align:left;unicode-bidi:isolate}
 .gloss{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.g{font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line2);color:var(--muted)}
+.g{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line2);color:var(--muted)}
 .sentence{font-size:18px;font-weight:800;text-align:center;line-height:1.9;margin:6px 0 2px;direction:ltr;unicode-bidi:isolate}
 .blank{display:inline-block;min-width:64px;border-bottom:2px dashed var(--violet);margin:0 4px}
 .orderbar{width:100%;min-height:56px;display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:16px;border:1px dashed var(--line2);background:var(--surface2)}
@@ -410,10 +410,10 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
   font-family:Manrope,sans-serif;font-weight:800;font-size:13px}
 .utx{flex:1;min-width:0;display:block}
 .utx b{display:block;font-size:12.5px;line-height:1.4}
-.utx i{display:block;font-style:normal;font-size:10.5px;opacity:.75;font-weight:700;margin-top:2px}
+.utx i{display:block;font-style:normal;font-size:11px;opacity:.75;font-weight:700;margin-top:2px}
 .uside{display:inline-flex;opacity:.6}
 .mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
-.legend{display:flex;gap:14px;margin-top:12px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.legend{display:flex;gap:14px;margin-top:12px;font-size:11px;font-weight:700;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center}
 .mnode{aspect-ratio:1;display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid var(--line2);
   background:var(--surface2);color:var(--muted);font-family:Manrope,sans-serif;font-size:11.5px;font-weight:800;cursor:pointer}
@@ -449,7 +449,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .ltx b{display:block;font-size:13.5px;line-height:1.45;font-weight:800}
 .ltx i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}
 .lend{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
-.lmin{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--tint-mint);
+.lmin{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--tint-mint);
   color:var(--on-mint);border:1px solid var(--tint-mint-line);white-space:nowrap}
 .lchev{display:inline-flex;opacity:.45}
 /* unit row card */
@@ -488,7 +488,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .abtn:active{transform:scale(.975)}
 .abtn .aic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;
   background:var(--tint-violet);color:var(--on-violet)}
-.abtn small{display:block;font-weight:700;font-size:10.5px;opacity:.7;margin-top:3px}
+.abtn small{display:block;font-weight:700;font-size:11px;opacity:.7;margin-top:3px}
 .abtn.primary{background:linear-gradient(135deg,var(--violet),#8b7bff);color:#fff;border-color:transparent;
   box-shadow:0 12px 26px rgba(109,93,252,.32)}
 .abtn.primary .aic{background:rgba(255,255,255,.2);color:#fff}
@@ -514,9 +514,9 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .gex{background:var(--mini-bg);border:1px solid var(--line);border-radius:15px;padding:11px 12px;margin-top:9px}
 .gex .e{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:800;direction:ltr;unicode-bidi:isolate;text-align:left;color:var(--ink)}
 .gex .a{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px}
-.gex .w{display:inline-block;font-size:10.5px;font-weight:800;color:var(--on-mint);background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:999px;padding:3px 9px;margin-top:7px}
+.gex .w{display:inline-block;font-size:11px;font-weight:800;color:var(--on-mint);background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:999px;padding:3px 9px;margin-top:7px}
 .gtab{width:100%;border-collapse:collapse;margin-top:11px;font-size:12px}
-.gtab th{text-align:right;font-size:10.5px;color:var(--muted);font-weight:800;padding:6px 8px;border-bottom:1px solid var(--line2)}
+.gtab th{text-align:right;font-size:11px;color:var(--muted);font-weight:800;padding:6px 8px;border-bottom:1px solid var(--line2)}
 .gtab td{padding:10px 8px;border-bottom:1px solid var(--line2);font-weight:700;color:var(--ink2);line-height:1.65}
 .gtab tr:last-child td{border-bottom:none}
 .gtab td.ltr{direction:ltr;unicode-bidi:isolate;text-align:left;font-weight:800;color:var(--ink)}
@@ -580,7 +580,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .hskico{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;flex:none;
   background:var(--tint-violet);border:1px solid var(--tint-violet-line);color:var(--on-violet)}
 .hsknm{flex:1;font-size:12px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hsklv{font-size:10.5px;font-weight:800;color:var(--muted)}
+.hsklv{font-size:11px;font-weight:800;color:var(--muted)}
 .hlink{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:11px;padding:10px;
   border-radius:14px;border:1px solid var(--line);background:transparent;font-family:inherit;font-size:12px;
   font-weight:800;color:var(--ink2);cursor:pointer}
@@ -662,7 +662,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .lring{position:relative;width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center}
 .lring svg{position:absolute;inset:0}
 .lnum{position:relative;font-size:11.5px;font-weight:800;color:var(--ink2)}
-.lnum2{position:absolute;top:8px;left:10px;font-size:10.5px;font-weight:800;color:var(--muted);opacity:.85}
+.lnum2{position:absolute;top:8px;left:10px;font-size:11px;font-weight:800;color:var(--muted);opacity:.85}
 .lcard2.done .lnum{color:#0d7a58}
 .lbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .lt{font-size:14.5px;font-weight:800;line-height:1.35}
@@ -746,7 +746,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .wbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
 .wbar i{width:100%;border-radius:9px;background:var(--track);min-height:4px}
 .wbar i.on{background:linear-gradient(180deg,var(--violet),var(--violet2))}
-.wbar span{font-size:10px;color:var(--muted);font-weight:700}
+.wbar span{font-size:11px;color:var(--muted);font-weight:700}
 .badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:7px 11px;border-radius:999px;background:var(--track);color:var(--muted);border:1px solid var(--line)}
 .badge.on{background:var(--tint-violet);color:var(--on-violet);border-color:var(--tint-violet-line)}
@@ -776,7 +776,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 html{color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark}
 /* ===== شريط التنقل: تبويب نشط بشكل حبة لافندر + نقطة ===== */
-#nav{background:var(--nav-bg);border-top:1px solid var(--line);backdrop-filter:blur(14px)}
+#nav{background:var(--nav-bg);border-top:1px solid var(--line);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
 /* الموبايل: الشريط ثابت في الشاشة. كان static فكان بينزل آخر الصفحة ويختفي على أي محتوى طويل. */
 @media (max-width:1023px){
   /* #nav هو الشريط الحقيقي (جوه body، مش جوه .nav) — ثابت في الشاشة وبخلفيته هو،
@@ -975,10 +975,10 @@ input.search{border-radius:14px;font-size:15px}
 /* ٦ تابات على الشاشات الضيقة: مسافات أضيق عشان التسميات ما تتزنقش */
 @media (max-width:374px){
   .nav .inner{gap:2px;padding:6px}
-  .nav button{font-size:10px;padding:7px 1px}
+  .nav button{font-size:11px;padding:7px 1px}
 }
 .nav svg{width:21px;height:21px}
-.nav .nb{background:var(--rose);font-size:9px;padding:2px 4px}
+.nav .nb{background:var(--rose);font-size:11px;padding:2px 4px}
 .side-extra{display:none!important}
 
 /* أسطح التمارين */
@@ -1177,7 +1177,7 @@ html[data-theme="dark"] .md{
   font-family:inherit;color:var(--ink);text-align:center}
 .md .mode.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
 .md .mode b{display:block;font-size:12px;margin-top:6px;font-weight:700}
-.md .mode>span:last-child{display:block;font-size:9.5px;color:var(--ink3);font-weight:600;margin-top:2px;line-height:1.3}
+.md .mode>span:last-child{display:block;font-size:11px;color:var(--ink3);font-weight:600;margin-top:2px;line-height:1.3}
 .md .mode .sw{display:block;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding-top:1px}
 .md .mode .sw i{display:block;height:4px;border-radius:99px;margin:4px 6px 0}
 .md .mode .sw.light{background:linear-gradient(180deg,#FBFAFF,#EFECE4)}
@@ -1859,6 +1859,8 @@ function bookAdd(id, sent) {
   const cur = S.mistakes[id];
   /* العدد بيزيد مع كل غلطة — كان بيتصفّر في كل مرة فالمزامنة كانت بتبعت 1 دايمًا */
   S.mistakes[id] = { c: (cur ? (cur.c || 0) : 0) + 1, t: Date.now(), s: (sent ? String(sent).slice(0, 160) : (cur && cur.s) || '') };
+  /* رجعت للدفتر بعد مسح → شاهد الحذف بيتشال */
+  try { if (S.bookDeleted && S.bookDeleted[id]) delete S.bookDeleted[id]; } catch (e) {}
   save();
 }
 function bookRight(id) {
@@ -1871,7 +1873,17 @@ function bookRight(id) {
   save();
   return done;
 }
-function bookDrop(id) { if (S.mistakes && S.mistakes[id]) { delete S.mistakes[id]; save(); } }
+/* المسح لازم يسافر مع الحساب: حذف محلي + شاهد حذف (tombstone) بيتزامن،
+   وإلا جهاز تاني بيرفع نسخته القديمة فالكلمة ترجع. */
+function bookDrop(id) {
+  if (!S.mistakes || !S.mistakes[id]) return;
+  const ts = Date.now();
+  delete S.mistakes[id];
+  if (!S.bookDeleted) S.bookDeleted = {};
+  S.bookDeleted[id] = ts;
+  save();
+  try { if (typeof CloudSync !== 'undefined' && CloudSync.bookDropRemote) CloudSync.bookDropRemote(id, ts); } catch (e) {}
+}
 function bookWords() { return WORDS.filter((w) => bookHas(w.id)); }
 
 /* ===== تدقيق دفتر الأخطاء =====
@@ -2401,7 +2413,7 @@ function screenHome() {
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
           <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cairo';line-height:1.05;text-align:center">
             <b style="font-size:13px;font-weight:800">${fmt(unitsDone)} من ${fmt(UNITS.length)}</b>
-            <span style="font-size:9.5px;font-weight:700;opacity:.75">وحدة</span>
+            <span style="font-size:11px;font-weight:700;opacity:.75">وحدة</span>
           </div>
         </div>
       </button>
@@ -2743,11 +2755,11 @@ function screenWords() {
                 <circle cx="24" cy="24" r="${R}" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"
                   stroke-dasharray="${C}" stroke-dashoffset="${C - (C * p) / 100}"/>
               </svg>
-              <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Manrope;font-size:${p ? '9.5px' : '11px'};font-weight:800;color:${p ? 'var(--ink2)' : 'var(--muted)'}">${p ? p + '%' : ico('play', 12)}</span>
+              <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Manrope;font-size:${p ? '12px' : '11px'};font-weight:800;color:${p ? 'var(--ink2)' : 'var(--muted)'}">${p ? fmt(p) + '٪' : ico('play', 12)}</span>
             </div>
             <div style="min-width:0;flex:1">
               <b style="font-size:12.5px;line-height:1.65;padding-bottom:1px;display:block">${o.ta || o.t}</b>
-              <div class="kbd en" style="margin-top:3px;color:var(--muted)">${fmt(o.done)} من ${fmt(o.n)}</div>
+              <div class="kbd" style="margin-top:3px;color:var(--muted)">${fmt(o.done)} من ${fmt(o.n)}</div>
             </div>
           </div>
         </div>`;
@@ -2949,8 +2961,8 @@ function screenQuizPicker() {
     const best = (S.quizBest || {})[o.t];
     return `<button class="qrow" ${unlocked ? `data-quiz="${o.t}"` : 'disabled'} style="${unlocked ? '' : 'opacity:.5'}">
       <span class="ic" style="color:${unlocked ? 'var(--violet)' : 'var(--muted)'}">${ico(unlocked ? 'brain' : 'lock', 18)}</span>
-      <span class="tx"><b>${o.ta || o.t}</b><i>${unlocked ? (best ? 'أحسن نتيجة ' + fmt(best) + '٪' : 'جاهز للاختبار') : 'يتفتح عند ' + fmt(40) + '%'}</i></span>
-      <span class="kbd" style="font-family:Manrope;font-size:10.5px">${unlocked ? fmt(st.pool.length) : ''}</span>
+      <span class="tx"><b>${o.ta || o.t}</b><i>${unlocked ? (best ? 'أحسن نتيجة ' + fmt(best) + '٪' : 'جاهز للاختبار') : 'يتفتح عند ' + fmt(40) + '٪'}</i></span>
+      <span class="kbd" style="font-family:Manrope;font-size:11px">${unlocked ? fmt(st.pool.length) : ''}</span>
     </button>`;
   }).join('');
   return `<div class="screen">
@@ -4302,6 +4314,12 @@ const SKMETA = {
 if (typeof P === 'object') {
   P.book = '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>';
   P.play = '<path d="M6 4l14 8-14 8z"/>';
+  /* أيقونات كانت مستخدمة في الكود ومش موجودة في الخريطة — كانت بتطلع دايرة فاضية */
+  P.plus = '<path d="M12 5v14"/><path d="M5 12h14"/>';
+  P.arrow = '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>';
+  P.refresh = '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>';
+  P.spark = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>';
+  P.user = '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>';
 }
 function skStat(k) { if (!S.sk) S.sk = {}; if (!S.sk[k]) S.sk[k] = { n: 0, ok: 0, best: 0 }; return S.sk[k]; }
 /* عدّاد المهارات: الدروس اللي خلصت قبل ٥٫٢٧٢ مكانت بتتسجّل خالص (lfSaveDone كانت كود ميت)،
@@ -5101,7 +5119,7 @@ function screenSkillLessons(k) {
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
       <span class="lbody">
         <b class="lt">${bdi(l.title)}</b>
-        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd en">${mdn(pg)}٪</span>` : ''}</span>
+        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd">${fmt(pg)}٪</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
       <span class="lgo">${ico('chev', 15)}</span>
@@ -10631,7 +10649,7 @@ function screenProgress() {
       <div class="row" style="gap:8px">
         ${badges.map((b) => `<div class="card" style="flex:1;padding:9px 6px;text-align:center;border-radius:15px;${b.ok ? '' : 'opacity:.5'}">
           <div style="width:30px;height:30px;margin:0 auto;border-radius:10px;background:${b.ok ? b.bg : 'var(--sunken)'};color:${b.ok ? b.col : 'var(--ink4)'};display:flex;align-items:center;justify-content:center">${ico(b.ok ? b.ic : 'lock', 17)}</div>
-          <div style="font-size:10.5px;font-weight:600;margin-top:5px">${b.t}</div></div>`).join('')}
+          <div style="font-size:11px;font-weight:600;margin-top:5px">${b.t}</div></div>`).join('')}
       </div>`;
     })()}
 
@@ -12738,13 +12756,21 @@ function screenTalk() {
       <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواقف كلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${cnt(list.length, 'topic')}</span></div>
       ${list.map((x) => {
         const pr = x.ready ? tsbProg(x.id) : { total: 0, pct: 0 };
-        return `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
-          <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
-          <div style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تبدأ'}</div>
-          ${x.ready ? `<div style="height:4px;border-radius:999px;background:var(--track);overflow:hidden"><i style="display:block;height:100%;width:${pr.pct}%;background:var(--violet);border-radius:999px"></i></div>` : ''}
+        return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
+          <span class="wico" style="width:34px;height:34px;flex:none">${ico('play', 15)}</span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</span>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تبدأ'}</span>
+          </span>
         </button>`;
       }).join('')}
-      <button class="btn ghost full" style="margin-top:2px;padding:12px" data-talknew>${ico('plus', 14)} موضوع جديد</button>
+      <button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-talknew>
+        <span class="wico" style="width:34px;height:34px;flex:none">${ico('plus', 15)}</span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:14px;font-weight:800;line-height:1.5">موضوع جديد</span>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600">افتح موقف من عندك</span>
+        </span>
+      </button>
       <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواضيع من دروسك</b><span class="kbd" style="font-size:11.5px;font-weight:600">${fmt(ts.length)}</span></div>
       ${ts.map((x) => `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-talkstart="${x.id}">
         <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
@@ -13465,7 +13491,7 @@ function scCoachCard() {
 
     <div style="margin-top:12px">
       ${msgs.length ? msgs.map((m) => `<div class="talkbub ${m.who === 'me' ? 'me' : 'them'}">
-        ${m.tier ? `<span class="kbd" style="font-size:10.5px">${tierName[m.tier]}</span>` : ''}
+        ${m.tier ? `<span class="kbd" style="font-size:11px">${tierName[m.tier]}</span>` : ''}
         <p style="font-size:13.5px;line-height:1.7">${bdi(m.t)}</p></div>`).join('') : `<div class="talkbub them"><p style="font-size:13.5px;line-height:1.7">قول زي ما تحب: «قلّل الكلمات اليومية» · «خلّي المراجعة ١٠» · «ركّز على القواعد» · «إنت شغال على إيه في المنصة دي؟»</p></div>`}
       ${SC.busy ? `<div class="talkbub them"><p class="kbd">…بيكتب</p></div>` : ''}
     </div>
@@ -13727,7 +13753,7 @@ function wpCard() {
       : 'background:var(--surface2);color:var(--muted)';
     const tick = isToday && done ? `<span class="spk" style="width:22px;height:22px;background:var(--mint);color:#08251C">${ico('check', 13)}</span>` : '';
     return `<button ${attr} style="width:100%;display:flex;align-items:center;gap:9px;padding:9px 0;background:none;border:0;border-top:1px solid var(--line);font-family:inherit;color:var(--ink);text-align:right;cursor:pointer">
-      <span style="flex:0 0 auto;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:999px;${chipStyle}">${chip}</span>
+      <span style="flex:0 0 auto;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;${chipStyle}">${chip}</span>
       <span style="flex:1;min-width:0">
         <b style="display:block;font-size:13px;line-height:1.6">${bdi(it.t)}</b>
         ${it.why ? `<span class="kbd" style="display:block;margin-top:1px">${bdi(it.why)}</span>` : ''}
@@ -13743,7 +13769,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.279';
+const APP_VER = '5.280';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -14809,9 +14835,22 @@ var CloudSync = {
   /* دفتر الأخطاء — صف لكل عنصر */
   bookSnapshot() {
     const M = (typeof S !== 'undefined' && S.mistakes) ? S.mistakes : {};
+    const DEL = (typeof S !== 'undefined' && S.bookDeleted) ? S.bookDeleted : {};
+    const TOMB = '__deleted__';
+    const CUT = Date.now() - 30 * 24 * 3600 * 1000;   /* الشواهد الأقدم من ٣٠ يوم بتتشال */
     const out = [];
+    for (const id in DEL) {
+      const ts = Number(DEL[id] || 0);
+      if (!ts) continue;
+      if (ts < CUT) { try { delete S.bookDeleted[id]; } catch (e) {} continue; }
+      const local = M[id];
+      /* الكلمة اترجعت بعد المسح → الشاهد مالوش لازمة */
+      if (local && Number(local.t || 0) > ts) { try { delete S.bookDeleted[id]; } catch (e) {} continue; }
+      out.push({ item_id: String(id).slice(0, 120), wrong: null, mistake_count: 0, rule: TOMB, last_seen: new Date(ts).toISOString() });
+    }
     for (const id in M) {
       const e = M[id] || {};
+      if (DEL[id] && Number(DEL[id] || 0) >= Number(e.t || 0)) continue;   /* مش بنرفع اللي اتشال */
       out.push({
         item_id: String(id).slice(0, 120),
         wrong: e.s ? String(e.s).slice(0, 160) : null,
@@ -14969,6 +15008,23 @@ var CloudSync = {
     return { ok: true, rows: rows.length, applied: applied, lessons: lessons, book: book, stats: stats };
   },
 
+  /* مسح كلمة من دفتر الأخطاء على السيرفر: بنكتب شاهد حذف مكان الصف
+     (بدل DELETE أعمى — الصف اللي بيتشال بيترجع من أي جهاز لسه معاه النسخة القديمة) */
+  async bookDropRemote(id, ts) {
+    try {
+      const s = (typeof CloudAuth !== 'undefined' && CloudAuth.session) ? CloudAuth.session() : null;
+      const uid = s && s.user && s.user.id;
+      const token = s && s.access_token;
+      if (!uid || !token) return false;
+      const row = [{ user_id: uid, item_id: String(id).slice(0, 120), wrong: null, mistake_count: 0, rule: '__deleted__', last_seen: new Date(Number(ts) || Date.now()).toISOString() }];
+      const r = await cloudRest('user_book?on_conflict=user_id,item_id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(row)
+      }, token);
+      return !!(r && r.ok);
+    } catch (e) { return false; }
+  },
   /* دفتر الأخطاء: greatest على mistake_count — مش جمع، ومش آخر كتابة */
   async pullBook(token) {
     try {
@@ -14977,10 +15033,20 @@ var CloudSync = {
       if (typeof S === 'undefined') return 0;
       if (!S.mistakes) S.mistakes = {};
       let changed = 0;
+      if (!S.bookDeleted) S.bookDeleted = {};
       r.body.forEach((row) => {
         const id = String(row.item_id || '');
         if (!id) return;
         const seen = Date.parse(row.last_seen || row.updated_at || 0) || 0;
+        /* شاهد حذف من جهاز تاني: بنمسح محليًا لو نسختنا أقدم منه */
+        if (String(row.rule || '') === '__deleted__') {
+          const cur0 = S.mistakes[id];
+          if (!cur0) { S.bookDeleted[id] = Math.max(Number(S.bookDeleted[id] || 0), seen); return; }
+          if (Number(cur0.t || 0) <= seen) { delete S.mistakes[id]; S.bookDeleted[id] = seen; changed++; }
+          return;
+        }
+        /* عندنا شاهد أحدث من الصف ده → الصف قديم، ميتضافش */
+        if (S.bookDeleted[id] && Number(S.bookDeleted[id]) >= seen) return;
         const cur = S.mistakes[id];
         const remoteCount = Math.max(0, Number(row.mistake_count || 0));
         if (!cur) { S.mistakes[id] = { c: remoteCount, t: seen, s: row.wrong || '', rule: row.rule || undefined }; changed++; return; }

@@ -459,6 +459,8 @@ function bookAdd(id, sent) {
   const cur = S.mistakes[id];
   /* العدد بيزيد مع كل غلطة — كان بيتصفّر في كل مرة فالمزامنة كانت بتبعت 1 دايمًا */
   S.mistakes[id] = { c: (cur ? (cur.c || 0) : 0) + 1, t: Date.now(), s: (sent ? String(sent).slice(0, 160) : (cur && cur.s) || '') };
+  /* رجعت للدفتر بعد مسح → شاهد الحذف بيتشال */
+  try { if (S.bookDeleted && S.bookDeleted[id]) delete S.bookDeleted[id]; } catch (e) {}
   save();
 }
 function bookRight(id) {
@@ -471,7 +473,17 @@ function bookRight(id) {
   save();
   return done;
 }
-function bookDrop(id) { if (S.mistakes && S.mistakes[id]) { delete S.mistakes[id]; save(); } }
+/* المسح لازم يسافر مع الحساب: حذف محلي + شاهد حذف (tombstone) بيتزامن،
+   وإلا جهاز تاني بيرفع نسخته القديمة فالكلمة ترجع. */
+function bookDrop(id) {
+  if (!S.mistakes || !S.mistakes[id]) return;
+  const ts = Date.now();
+  delete S.mistakes[id];
+  if (!S.bookDeleted) S.bookDeleted = {};
+  S.bookDeleted[id] = ts;
+  save();
+  try { if (typeof CloudSync !== 'undefined' && CloudSync.bookDropRemote) CloudSync.bookDropRemote(id, ts); } catch (e) {}
+}
 function bookWords() { return WORDS.filter((w) => bookHas(w.id)); }
 
 /* ===== تدقيق دفتر الأخطاء =====
@@ -1001,7 +1013,7 @@ function screenHome() {
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
           <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cairo';line-height:1.05;text-align:center">
             <b style="font-size:13px;font-weight:800">${fmt(unitsDone)} من ${fmt(UNITS.length)}</b>
-            <span style="font-size:9.5px;font-weight:700;opacity:.75">وحدة</span>
+            <span style="font-size:11px;font-weight:700;opacity:.75">وحدة</span>
           </div>
         </div>
       </button>
@@ -1343,11 +1355,11 @@ function screenWords() {
                 <circle cx="24" cy="24" r="${R}" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"
                   stroke-dasharray="${C}" stroke-dashoffset="${C - (C * p) / 100}"/>
               </svg>
-              <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Manrope;font-size:${p ? '9.5px' : '11px'};font-weight:800;color:${p ? 'var(--ink2)' : 'var(--muted)'}">${p ? p + '%' : ico('play', 12)}</span>
+              <span style="position:absolute;inset:0;display:grid;place-items:center;font-family:Manrope;font-size:${p ? '12px' : '11px'};font-weight:800;color:${p ? 'var(--ink2)' : 'var(--muted)'}">${p ? fmt(p) + '٪' : ico('play', 12)}</span>
             </div>
             <div style="min-width:0;flex:1">
               <b style="font-size:12.5px;line-height:1.65;padding-bottom:1px;display:block">${o.ta || o.t}</b>
-              <div class="kbd en" style="margin-top:3px;color:var(--muted)">${fmt(o.done)} من ${fmt(o.n)}</div>
+              <div class="kbd" style="margin-top:3px;color:var(--muted)">${fmt(o.done)} من ${fmt(o.n)}</div>
             </div>
           </div>
         </div>`;
@@ -1549,8 +1561,8 @@ function screenQuizPicker() {
     const best = (S.quizBest || {})[o.t];
     return `<button class="qrow" ${unlocked ? `data-quiz="${o.t}"` : 'disabled'} style="${unlocked ? '' : 'opacity:.5'}">
       <span class="ic" style="color:${unlocked ? 'var(--violet)' : 'var(--muted)'}">${ico(unlocked ? 'brain' : 'lock', 18)}</span>
-      <span class="tx"><b>${o.ta || o.t}</b><i>${unlocked ? (best ? 'أحسن نتيجة ' + fmt(best) + '٪' : 'جاهز للاختبار') : 'يتفتح عند ' + fmt(40) + '%'}</i></span>
-      <span class="kbd" style="font-family:Manrope;font-size:10.5px">${unlocked ? fmt(st.pool.length) : ''}</span>
+      <span class="tx"><b>${o.ta || o.t}</b><i>${unlocked ? (best ? 'أحسن نتيجة ' + fmt(best) + '٪' : 'جاهز للاختبار') : 'يتفتح عند ' + fmt(40) + '٪'}</i></span>
+      <span class="kbd" style="font-family:Manrope;font-size:11px">${unlocked ? fmt(st.pool.length) : ''}</span>
     </button>`;
   }).join('');
   return `<div class="screen">
@@ -2902,6 +2914,12 @@ const SKMETA = {
 if (typeof P === 'object') {
   P.book = '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>';
   P.play = '<path d="M6 4l14 8-14 8z"/>';
+  /* أيقونات كانت مستخدمة في الكود ومش موجودة في الخريطة — كانت بتطلع دايرة فاضية */
+  P.plus = '<path d="M12 5v14"/><path d="M5 12h14"/>';
+  P.arrow = '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>';
+  P.refresh = '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>';
+  P.spark = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>';
+  P.user = '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>';
 }
 function skStat(k) { if (!S.sk) S.sk = {}; if (!S.sk[k]) S.sk[k] = { n: 0, ok: 0, best: 0 }; return S.sk[k]; }
 /* عدّاد المهارات: الدروس اللي خلصت قبل ٥٫٢٧٢ مكانت بتتسجّل خالص (lfSaveDone كانت كود ميت)،
@@ -3701,7 +3719,7 @@ function screenSkillLessons(k) {
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
       <span class="lbody">
         <b class="lt">${bdi(l.title)}</b>
-        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd en">${mdn(pg)}٪</span>` : ''}</span>
+        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd">${fmt(pg)}٪</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
       <span class="lgo">${ico('chev', 15)}</span>
@@ -9231,7 +9249,7 @@ function screenProgress() {
       <div class="row" style="gap:8px">
         ${badges.map((b) => `<div class="card" style="flex:1;padding:9px 6px;text-align:center;border-radius:15px;${b.ok ? '' : 'opacity:.5'}">
           <div style="width:30px;height:30px;margin:0 auto;border-radius:10px;background:${b.ok ? b.bg : 'var(--sunken)'};color:${b.ok ? b.col : 'var(--ink4)'};display:flex;align-items:center;justify-content:center">${ico(b.ok ? b.ic : 'lock', 17)}</div>
-          <div style="font-size:10.5px;font-weight:600;margin-top:5px">${b.t}</div></div>`).join('')}
+          <div style="font-size:11px;font-weight:600;margin-top:5px">${b.t}</div></div>`).join('')}
       </div>`;
     })()}
 
@@ -11338,13 +11356,21 @@ function screenTalk() {
       <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواقف كلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${cnt(list.length, 'topic')}</span></div>
       ${list.map((x) => {
         const pr = x.ready ? tsbProg(x.id) : { total: 0, pct: 0 };
-        return `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
-          <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
-          <div style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تبدأ'}</div>
-          ${x.ready ? `<div style="height:4px;border-radius:999px;background:var(--track);overflow:hidden"><i style="display:block;height:100%;width:${pr.pct}%;background:var(--violet);border-radius:999px"></i></div>` : ''}
+        return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
+          <span class="wico" style="width:34px;height:34px;flex:none">${ico('play', 15)}</span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</span>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600">${x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تبدأ'}</span>
+          </span>
         </button>`;
       }).join('')}
-      <button class="btn ghost full" style="margin-top:2px;padding:12px" data-talknew>${ico('plus', 14)} موضوع جديد</button>
+      <button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-talknew>
+        <span class="wico" style="width:34px;height:34px;flex:none">${ico('plus', 15)}</span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:14px;font-weight:800;line-height:1.5">موضوع جديد</span>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600">افتح موقف من عندك</span>
+        </span>
+      </button>
       <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواضيع من دروسك</b><span class="kbd" style="font-size:11.5px;font-weight:600">${fmt(ts.length)}</span></div>
       ${ts.map((x) => `<button class="card" style="width:100%;text-align:right;padding:13px 14px;margin-bottom:10px;border-radius:18px;display:flex;flex-direction:column;gap:7px;font-family:inherit;color:var(--ink)" data-talkstart="${x.id}">
         <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
@@ -12065,7 +12091,7 @@ function scCoachCard() {
 
     <div style="margin-top:12px">
       ${msgs.length ? msgs.map((m) => `<div class="talkbub ${m.who === 'me' ? 'me' : 'them'}">
-        ${m.tier ? `<span class="kbd" style="font-size:10.5px">${tierName[m.tier]}</span>` : ''}
+        ${m.tier ? `<span class="kbd" style="font-size:11px">${tierName[m.tier]}</span>` : ''}
         <p style="font-size:13.5px;line-height:1.7">${bdi(m.t)}</p></div>`).join('') : `<div class="talkbub them"><p style="font-size:13.5px;line-height:1.7">قول زي ما تحب: «قلّل الكلمات اليومية» · «خلّي المراجعة ١٠» · «ركّز على القواعد» · «إنت شغال على إيه في المنصة دي؟»</p></div>`}
       ${SC.busy ? `<div class="talkbub them"><p class="kbd">…بيكتب</p></div>` : ''}
     </div>
@@ -12327,7 +12353,7 @@ function wpCard() {
       : 'background:var(--surface2);color:var(--muted)';
     const tick = isToday && done ? `<span class="spk" style="width:22px;height:22px;background:var(--mint);color:#08251C">${ico('check', 13)}</span>` : '';
     return `<button ${attr} style="width:100%;display:flex;align-items:center;gap:9px;padding:9px 0;background:none;border:0;border-top:1px solid var(--line);font-family:inherit;color:var(--ink);text-align:right;cursor:pointer">
-      <span style="flex:0 0 auto;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:999px;${chipStyle}">${chip}</span>
+      <span style="flex:0 0 auto;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;${chipStyle}">${chip}</span>
       <span style="flex:1;min-width:0">
         <b style="display:block;font-size:13px;line-height:1.6">${bdi(it.t)}</b>
         ${it.why ? `<span class="kbd" style="display:block;margin-top:1px">${bdi(it.why)}</span>` : ''}
@@ -12343,7 +12369,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.279';
+const APP_VER = '5.280';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

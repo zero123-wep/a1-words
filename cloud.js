@@ -293,9 +293,22 @@ var CloudSync = {
   /* دفتر الأخطاء — صف لكل عنصر */
   bookSnapshot() {
     const M = (typeof S !== 'undefined' && S.mistakes) ? S.mistakes : {};
+    const DEL = (typeof S !== 'undefined' && S.bookDeleted) ? S.bookDeleted : {};
+    const TOMB = '__deleted__';
+    const CUT = Date.now() - 30 * 24 * 3600 * 1000;   /* الشواهد الأقدم من ٣٠ يوم بتتشال */
     const out = [];
+    for (const id in DEL) {
+      const ts = Number(DEL[id] || 0);
+      if (!ts) continue;
+      if (ts < CUT) { try { delete S.bookDeleted[id]; } catch (e) {} continue; }
+      const local = M[id];
+      /* الكلمة اترجعت بعد المسح → الشاهد مالوش لازمة */
+      if (local && Number(local.t || 0) > ts) { try { delete S.bookDeleted[id]; } catch (e) {} continue; }
+      out.push({ item_id: String(id).slice(0, 120), wrong: null, mistake_count: 0, rule: TOMB, last_seen: new Date(ts).toISOString() });
+    }
     for (const id in M) {
       const e = M[id] || {};
+      if (DEL[id] && Number(DEL[id] || 0) >= Number(e.t || 0)) continue;   /* مش بنرفع اللي اتشال */
       out.push({
         item_id: String(id).slice(0, 120),
         wrong: e.s ? String(e.s).slice(0, 160) : null,
@@ -453,6 +466,23 @@ var CloudSync = {
     return { ok: true, rows: rows.length, applied: applied, lessons: lessons, book: book, stats: stats };
   },
 
+  /* مسح كلمة من دفتر الأخطاء على السيرفر: بنكتب شاهد حذف مكان الصف
+     (بدل DELETE أعمى — الصف اللي بيتشال بيترجع من أي جهاز لسه معاه النسخة القديمة) */
+  async bookDropRemote(id, ts) {
+    try {
+      const s = (typeof CloudAuth !== 'undefined' && CloudAuth.session) ? CloudAuth.session() : null;
+      const uid = s && s.user && s.user.id;
+      const token = s && s.access_token;
+      if (!uid || !token) return false;
+      const row = [{ user_id: uid, item_id: String(id).slice(0, 120), wrong: null, mistake_count: 0, rule: '__deleted__', last_seen: new Date(Number(ts) || Date.now()).toISOString() }];
+      const r = await cloudRest('user_book?on_conflict=user_id,item_id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(row)
+      }, token);
+      return !!(r && r.ok);
+    } catch (e) { return false; }
+  },
   /* دفتر الأخطاء: greatest على mistake_count — مش جمع، ومش آخر كتابة */
   async pullBook(token) {
     try {
@@ -461,10 +491,20 @@ var CloudSync = {
       if (typeof S === 'undefined') return 0;
       if (!S.mistakes) S.mistakes = {};
       let changed = 0;
+      if (!S.bookDeleted) S.bookDeleted = {};
       r.body.forEach((row) => {
         const id = String(row.item_id || '');
         if (!id) return;
         const seen = Date.parse(row.last_seen || row.updated_at || 0) || 0;
+        /* شاهد حذف من جهاز تاني: بنمسح محليًا لو نسختنا أقدم منه */
+        if (String(row.rule || '') === '__deleted__') {
+          const cur0 = S.mistakes[id];
+          if (!cur0) { S.bookDeleted[id] = Math.max(Number(S.bookDeleted[id] || 0), seen); return; }
+          if (Number(cur0.t || 0) <= seen) { delete S.mistakes[id]; S.bookDeleted[id] = seen; changed++; }
+          return;
+        }
+        /* عندنا شاهد أحدث من الصف ده → الصف قديم، ميتضافش */
+        if (S.bookDeleted[id] && Number(S.bookDeleted[id]) >= seen) return;
         const cur = S.mistakes[id];
         const remoteCount = Math.max(0, Number(row.mistake_count || 0));
         if (!cur) { S.mistakes[id] = { c: remoteCount, t: seen, s: row.wrong || '', rule: row.rule || undefined }; changed++; return; }
