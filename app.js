@@ -8,6 +8,8 @@ const el = (html) => { const d = document.createElement('div'); d.innerHTML = ht
    فـ109 تطلع «١0٩» مش «١٠٩». */
 /* التنسيق الوحيد للأرقام في الواجهة: عربي-هندي بالكامل، والصفر «٠» زي باقي الأرقام */
 const fmt = (n) => { const v = Number(n) || 0; return v.toLocaleString('ar-EG'); };
+/* أي نسبة في الواجهة: رقم، أو «—» لو القيمة مش معروفة — عمرها ما تطلع فاضية قبل علامة النسبة */
+const pctv = (n) => (n == null || n === '' || !isFinite(Number(n))) ? '—' : fmt(Math.round(Number(n)));
 /* أي رقم لاتيني جاي من الداتا (زي «جزء 2/3») بيتحوّل عربي قبل ما يترسم */
 
 /* ================= لوحة تغذية راجعة موحّدة ================= */
@@ -3877,7 +3879,7 @@ function screenSkillLessons(k) {
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
       <span class="lbody">
         <b class="lt">${bdi(l.title)}${tagTxt ? ` <span class="chip" style="height:20px;font-size:11px;padding:0 8px;vertical-align:middle">${bdi(tagTxt)}</span>` : ''}</b>
-        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd">${fmt(pg)}٪</span>` : ''}</span>
+        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd">${pctv(pg)}٪</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
       <span class="lgo">${ico('chev', 15)}</span>
@@ -4212,8 +4214,7 @@ function videoPlayer(v) {
     return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${app}" data-vkind="video" aria-label="شغّل الفيديو">
       <img src="${base}/thumbnail.jpg" alt="" loading="lazy">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
-    </button>
-    <p class="vmeta">${bdi(v.title || '')}</p>`;
+    </button>`;
   }
   const seg = (v.segmentStartSec != null) ? '&start=' + v.segmentStartSec + (v.segmentEndSec != null ? '&end=' + v.segmentEndSec : '') : '';
   const vid = ytId(v);
@@ -4224,7 +4225,6 @@ function videoPlayer(v) {
       <img src="${poster}" alt="" loading="lazy">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>
-    <p class="vmeta"><span dir="auto">${v.channel}</span>${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}${v.segmentStartSec != null ? `<span class="vseg">من ${vmmss(v.segmentStartSec)} لـ ${vmmss(v.segmentEndSec || v.durationSec)}</span>` : ''}</p>
     <p class="kbd" style="margin-top:8px;line-height:1.8"><button class="alink" data-vfail="${escH(app)}" style="font-family:inherit;font-size:11.5px;background:none;border:0;color:var(--muted);text-decoration:underline;padding:0">الفيديو مش شغال؟</button></p>`;
 }
 function videoPlayInline(btn) {
@@ -8148,7 +8148,7 @@ function screenWrite(n) {
     }).join('')}
     ${!done ? `<button class="btn primary full" style="margin-top:12px;padding:15px" data-wcheck>${ico('check', 16)} صحح كتابتي</button>`
       : `<div class="card" style="padding:16px;margin-top:12px;text-align:center">
-          <b style="font-size:24px">${fmt(WRITE.score)}٪</b>
+          <b style="font-size:24px">${pctv(WRITE.score)}٪</b>
           <p class="kbd" style="margin-top:4px">${WRITE.score === 100 ? 'كل الجمل سليمة — تمام' : 'الجمل السليمة: ' + fmt(WRITE.res.filter((x) => x.ok).length) + ' من ٣'}</p>
           <div class="row" style="gap:8px;margin-top:12px">
             <button class="btn ghost" style="flex:1;padding:12px" data-wagain>اكتب تاني</button>
@@ -9845,7 +9845,7 @@ function lfDoneScreen() {
     <div class="card" style="padding:20px;margin-top:10px;text-align:center">
       <span class="wico" style="width:56px;height:56px;margin:0 auto">${ico('check', 28)}</span>
       <p class="h1" style="font-size:19px;margin-top:10px">خلصت الدرس</p>
-      <p class="kbd" style="margin-top:6px">${fmt(r.pct)}٪ صح · ${fmt(r.total)} خطوة</p>
+      <p class="kbd" style="margin-top:6px">${pctv(r.pct)}٪ صح · ${fmt(r.total)} خطوة</p>
       <p class="sub" style="margin-top:8px">الدرس ده اتسجل في ${SKMETA[LF.k].name}.${lessonHasWordSteps() ? ' اللي غلطت فيه من الكلمات هتلاقيه في دفتر الأخطاء.' : ''}</p>
     </div>
     <div class="row" style="gap:8px;margin-top:12px">
@@ -11485,7 +11485,7 @@ function tsayModalHtml(S0) {
     : String(res.why || 'محتاج تعديل'));
   return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
     ${badge(ok ? 'ok' : 'mid', ok ? 'check' : 'pen')}
-    <div dir="ltr" style="font-size:34px;line-height:1;font-weight:800;text-align:center;letter-spacing:-.5px;color:${ok ? 'var(--on-mint)' : 'var(--on-amber)'}">${res.pct != null ? fmt(res.pct) : ''}<small style="font-size:16px">٪</small></div>
+    <div dir="ltr" style="font-size:34px;line-height:1;font-weight:800;text-align:center;letter-spacing:-.5px;color:${ok ? 'var(--on-mint)' : 'var(--on-amber)'}">${pctv(res.pct)}<small style="font-size:16px">٪</small></div>
     <div style="font-size:16px;line-height:1.5;font-weight:800;text-align:center;margin:8px 0 0">${ok ? 'تمام! إجابتك صح' : (D.type === 'order' ? 'الترتيب محتاج تعديل' : 'قريب — محتاج تعديل')}</div>
     <div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:4px 0 0">${ok ? 'جملة كاملة وواضحة، كمّل كده' : D.label}</div>
     ${lbl('تصحيح جملتك')}
@@ -11517,7 +11517,7 @@ function screenTSay() {
       ${hrow}
       <div class="card" style="padding:18px;margin-top:6px;text-align:center;border-radius:20px">
         <b style="font-size:16px">خلصت «${bdi(t.ar)}»</b>
-        <p class="sub" style="margin-top:8px;line-height:1.9">قلت ${fmt(total)} جملة بصوتك. نسبة الموضوع: ${fmt(pr.pct)}٪</p>
+        <p class="sub" style="margin-top:8px;line-height:1.9">قلت ${fmt(total)} جملة بصوتك. نسبة الموضوع: ${pctv(pr.pct)}٪</p>
         <div style="display:flex;gap:10px;margin-top:16px">
           <button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-go="talk">موضوع تاني</button>
           <button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsaystart="${t.id}">جولة تانية</button>
@@ -12760,7 +12760,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.305';
+const APP_VER = '5.306';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
