@@ -1093,7 +1093,7 @@ function screenHome() {
         <div class="grow">
           <div style="font-size:20px;font-weight:700;line-height:1.36">${heroBig}</div>
           <div style="font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px">${heroSub}</div>
-          <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${homeLineGen()}</div>
+          ${goalMet ? '' : `<div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${homeLineGen()}</div>`}
         </div>
         <div style="position:relative;width:72px;height:72px">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
@@ -1113,8 +1113,8 @@ function screenHome() {
         <div style="position:relative;width:64px;height:64px;flex:none">
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
           <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cairo';line-height:1.05;text-align:center">
-            <b style="font-size:12.5px;font-weight:800">${fmt(unitsStarted)} من ${fmt(UNITS.length)}</b>
-            <span style="font-size:10.5px;font-weight:700;opacity:.75">بدأت · ${fmt(unitsDone)} خلصت</span>
+            <b style="font-size:12px;font-weight:800">${fmt(unitsStarted)}/${fmt(UNITS.length)}</b>
+            <span style="font-size:9.5px;font-weight:700;opacity:.75">بدأت</span>
           </div>
         </div>
       </button>
@@ -1396,7 +1396,7 @@ function screenSession() {
         ${sess.ask && sess.ask.picked !== null ? `<button class="btn primary full" style="margin-top:14px" data-qnext="1">${sess.ask.picked === sess.ask.a ? 'صح ✓ كمّل' : 'شفت الصح — كمّل'}</button>` : ''}
       </div>`)}
       ${it.teach ? `<div class="grades" style="grid-template-columns:1fr;margin-top:auto">
-        <button class="btn primary full" data-teachdone="1" style="padding:15px">فهمتها — التالية</button>
+        <button class="btn primary full" data-teachdone="1" style="padding:15px">فهمتها — كمّل</button>
       </div>` : ''}
       <p class="kbd" style="text-align:center;margin-top:10px">باقي ${fmt(Math.max(0, sess.q.length - sess.i - 1))} ${sess.kind === 'learn' ? 'كلمة' : 'كارت'} · ${label}</p>
     </div>
@@ -3082,7 +3082,7 @@ function wordBody(it) {
         ${RUN.verify.opts.map((o, i) => `<button class="qopt" data-vopt="${i}" style="width:100%"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
       </div>
     </div>` : it.teach ? `<div class="row" style="gap:8px;margin-top:18px;width:100%">
-      <button class="btn primary full" data-teachdone="1">فهمتها — التالية</button>
+      <button class="btn primary full" data-teachdone="1">فهمتها — كمّل</button>
     </div>` : ''}
   </div>`;
 }
