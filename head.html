@@ -1651,6 +1651,24 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
   #nav button{min-height:56px;overflow:hidden}
   #nav{overflow:hidden}
 }
+
+/* ===== b124: هيكل التمرين — شاشة واحدة = سؤال واحد ===== */
+.dr{display:flex;flex-direction:column;min-height:calc(100dvh - 160px);gap:0;padding-bottom:86px}
+.drbar{display:flex;gap:4px;align-items:center;margin-top:2px}
+.drbar i{flex:1 1 0;height:4px;border-radius:var(--r-pill);background:var(--track)}
+.drbar i.on{background:var(--violet)}
+.drbar i.cur{background:var(--violet);opacity:.5}
+.drcount{font-size:11.5px;font-weight:700;color:var(--ink3);margin:7px 2px 0}
+.drmid{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;text-align:center;padding:8px 0}
+.drword{font-family:Manrope,'Cairo',sans-serif;font-size:38px;font-weight:800;line-height:1.15;letter-spacing:.4px}
+.drword.en{font-family:Manrope,sans-serif}
+.drsay{width:46px;height:46px;min-width:46px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);color:var(--violet);display:grid;place-items:center;cursor:pointer}
+.drq{font-size:12.5px;font-weight:700;color:var(--ink3)}
+.drfoot{position:static;margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+.drsheet{background:var(--surface);border-radius:var(--r-card) var(--r-card) 0 0;box-shadow:0 -12px 30px rgba(12,14,32,.12);padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-bottom:0}
+.drwhy{background:var(--sunken);border:1px solid var(--line);border-radius:var(--r-row);padding:10px 12px;animation:whyIn .18s ease-out}
+@keyframes whyIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.drnext{height:48px;min-height:48px;width:100%;font-weight:800;font-size:15px}
 </style>
 </head>
 <body>

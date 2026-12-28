@@ -2262,22 +2262,20 @@ function screenSession() {
         <div class="lbl" style="margin-bottom:8px">تعرفها كويس — اكتبها بالإنجليزي من غير ما تبص</div>
         <input id="sprodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب الكلمة…" style="width:100%">
         <button class="btn primary full" style="margin-top:10px;padding:13px" data-sprodcheck="1">تحقق</button>
-      </div>` : `<div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px">
-        <div class="qhero">
-          <div class="qw">${it.en}${wHint(it)}</div>
-          <button class="spk" aria-label="اسمع" data-say="${sayOf(it)}">${ico('vol', 18)}</button>
-          <div class="qh">${isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح'}</div>
-        </div>
-        <div class="col" style="gap:8px;margin-top:12px">
-          ${(sess.ask ? sess.ask.opts : []).map((o, i) => {
-            const a = sess.ask, locked = a && a.picked !== null;
-            const st = !locked ? '' : (i === a.a ? 'good' : (a.picked === i ? 'bad' : ''));
-            return qOptRow('data-qopt', i, o, st, locked, a && a.picked === i);
-          }).join('')}
-        </div>
-        ${sess.ask && sess.ask.picked !== null && sess.ask.picked !== sess.ask.a ? explainHtml(explainInPlace('إيه معنى ' + it.en + '؟', sess.ask.opts, sess.ask.opts[sess.ask.picked], it.why || whyFallback(it, sess.ask.opts[sess.ask.a]), 'sess')) : ''}
-        ${sess.ask && sess.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px;height:48px;padding:0 14px" data-qnext="1">${sess.ask.picked === sess.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
-      </div>`)}
+      </div>` : (() => {
+        const a = sess.ask, picked = a ? a.picked : null;
+        const why = (picked !== null && picked !== a.a)
+          ? explainHtml(explainInPlace('إيه معنى ' + it.en + '؟', a.opts, a.opts[picked], it.why || whyFallback(it, a.opts[a.a]), 'sess'))
+          : '';
+        return drillHtml({
+          i: sess.i, total: sess.q.length, attr: 'data-qopt', nextAttr: 'data-qnext',
+          word: it.en + wHint(it), say: sayOf(it),
+          q: isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح',
+          opts: (a ? a.opts : []).map((o, k) => ({ text: o, state: picked === null ? '' : (k === a.a ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
+          locked: picked !== null, why,
+          nextLabel: picked === null ? '' : (picked === a.a ? 'صح ✓ التالي' : 'شفت الصح — التالي')
+        });
+      })())}
     </div>
   </div>`;
 }
@@ -2602,46 +2600,31 @@ function screenQuiz() {
   const isListen = q.kind === 'listen';
   const info = ROUND_INFO[q.round];
   const hint = isListen ? 'اسمع الكلمة واختار معناها' : q.kind === 'en2ar' ? 'إيه معناها؟' : 'إيه الكلمة الإنجليزية؟';
-  const prompt = isListen ? '' : q.kind === 'en2ar' ? q.w.en : q.w.ar;
-  return `<div class="screen quiz" style="min-height:calc(100vh - 200px);display:flex;flex-direction:column">
-    <div class="qhead">
-      <span class="chip" style="background:var(--tint-violet);color:var(--on-violet);border-color:var(--tint-violet-line)">${fmt(quiz.i + 1)} من ${fmt(quiz.qs.length)}</span>
-      <span class="rtag on">${info[0]} · ${info[1]}</span>
+  const picked = quiz.picked;
+  const rightIdx = q.opts.findIndex((o) => o.id === q.w.id);
+  const optText = (o) => (q.kind === 'ar2en' ? o.en : o.ar);
+  /* b124: نفس هيكل التمرين — شاشة واحدة = سؤال واحد، الاختيارات في شيت سفلي، وزرار واحد */
+  const why = (picked !== null && picked !== rightIdx)
+    ? explainHtml(explainInPlace('إيه معنى «' + (q.w.en || '') + '»؟', q.opts.map(optText), optText(q.opts[picked]), q.why || whyFallback(q.w, optText(q.opts[rightIdx])), 'quiz'))
+    : '';
+  return `<div class="screen"><div class="md">
+    <div class="head" style="margin-bottom:6px">
+      <div><div class="h1">اختبار</div><div class="kbd" style="font-size:11px;margin-top:2px">${info[0]} · ${info[1]}</div></div>
       <span class="chip qclock">${ico('clock', 13)} <b id="qtime">${fmtTime(quizElapsed())}</b></span>
     </div>
-    <div class="qbar"><i style="width:${(quiz.i / quiz.qs.length) * 100}%"></i></div>
-    <p class="kbd" style="margin-top:8px;text-align:center">${quiz.scopeText || quizScopeText(quiz.topic)}</p>
-
-    <div style="flex:1;display:grid;place-items:center;margin-top:10px">
-    <div class="qarena" style="width:100%;min-height:${isListen ? 200 : 168}px;display:grid;place-content:center">
-      <div class="glow"></div>
-      <div style="position:relative">
-        ${isListen
-          ? `<button id="hearBtn" class="qhear">${ico('vol', 38)}</button>
-             <div class="kbd" style="margin-top:12px;font-weight:800">اضغط تسمعها تاني</div>`
-          : `<div class="${q.kind === 'en2ar' ? 'enw en' : 'arw'}" style="${q.kind === 'en2ar' ? '' : 'font-size:27px'}">${prompt}</div>
-             <div class="kbd" style="margin-top:10px;font-weight:800">${hint}</div>`}
-      </div>
-    </div>
-    </div>
-
-    <div class="qopts">
-      ${q.opts.map((o, idx) => {
-        const txt = q.kind === 'ar2en' ? o.en : o.ar;
-        let cls = 'qopt';
-        if (quiz.picked !== null) {
-          if (o.id === q.w.id) cls += ' good';
-          else if (idx === quiz.picked) cls += ' bad';
-        }
-        const st2 = cls.indexOf('good') >= 0 ? 'good' : cls.indexOf('bad') >= 0 ? 'bad' : '';
-        return qOptRow('data-opt', idx, (q.kind === 'ar2en' ? `<span class="en">${txt}</span>` : txt), st2, quiz.picked !== null, quiz.picked === idx);
-      }).join('')}
-    </div>
-    ${quiz.picked !== null ? (quiz.picked === q.opts.findIndex((o) => o.id === q.w.id) ? '' : explainHtml(explainInPlace('إيه معنى «' + (q.w.en || '') + '»؟', q.opts.map((o) => (q.kind === 'ar2en' ? o.en : o.ar)), q.kind === 'ar2en' ? q.opts[quiz.picked].en : q.opts[quiz.picked].ar, q.why || whyFallback(q.w, (q.kind === 'ar2en' ? q.opts.filter((o) => o.id === q.w.id)[0].en : q.opts.filter((o) => o.id === q.w.id)[0].ar)), 'quiz'))) : ''}
-    ${quiz.picked !== null ? `<button class="btn primary full" style="margin-top:12px;height:48px;padding:0 14px" data-optnext="1">${quiz.picked === q.opts.findIndex((o) => o.id === q.w.id) ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
-
-    <p class="kbd" style="text-align:center;margin-top:14px">${(quiz.i || 0) > 0 ? fmt(quiz.correct) + ' صح' : 'يلا، أول سؤال'} · باقي ${cnt(quiz.qs.length - quiz.i - 1, 'q')}</p>
-  </div>`;
+    ${drillHtml({
+      i: quiz.i, total: quiz.qs.length, attr: 'data-opt', nextAttr: 'data-optnext',
+      word: isListen ? (q.w.en || '') : (q.kind === 'en2ar' ? q.w.en : q.w.ar),
+      say: sayOf(q.w), q: hint,
+      opts: q.opts.map((o, k) => ({ text: qOptInner(q, o), state: picked === null ? '' : (k === rightIdx ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
+      locked: picked !== null, why,
+      nextLabel: picked === null ? '' : (picked === rightIdx ? 'صح ✓ التالي' : 'شفت الصح — التالي')
+    })}
+  </div></div>`;
+}
+/* نص الاختيار في الاختبار: en2ar بيعرض العربي، وar2en بيعرض الإنجليزي بخط لاتيني */
+function qOptInner(q, o) {
+  return q.kind === 'ar2en' ? `<span class="en">${o.en}</span>` : o.ar;
 }
 
 /* ---------- result ---------- */
@@ -2825,63 +2808,47 @@ function screenBook() {
   if (cur && (!BOOKP.ask || BOOKP.ask.key !== String(cur.id))) BOOKP.ask = bookAskFor(cur.id);
   const totalStart = Math.max(1, Math.max(BOOKP.start, BOOKP.done + n));
   const pct = Math.min(100, Math.round((BOOKP.done / totalStart) * 100));
-  const optCls = (i) => {
-    const a = BOOKP.ask;
-    if (!a || a.picked === null) return '';
-    if (i === a.a) return 'border-color:var(--mint);background:var(--tint-mint)';
-    if (a.picked === i) return 'border-color:var(--rose);background:var(--tint-rose)';
-    return '';
-  };
+  const a = BOOKP.ask;
+  const opts = a ? a.opts : [];
+  const picked = a ? a.picked : null;
+  const rightTxt = a ? opts[a.a] : '';
+  /* b124: الهيكل الجديد — سؤال واحد في الشاشة، مفيش كروت فوق السؤال، ومفيش قايمة غلطات هنا */
+  const why = (cur && picked !== null && picked !== a.a)
+    ? explainHtml(explainInPlace('إيه معنى ' + cur.en + '؟', opts, opts[picked], cur.why || whyFallback(cur, rightTxt), 'book'))
+    : '';
   return `<div class="screen"><div class="md">
-    <div class="head">
-      <div><div class="h1">دفتر الأخطاء</div></div>
+    <div class="head" style="margin-bottom:6px">
+      <div><div class="h1">دفتر الأخطاء</div>
+        <div class="kbd" style="font-size:11px;margin-top:2px">${fmt(cur ? bookStreak(cur.id) : 0)} من ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</div>
+      </div>
+      <button class="btn ghost" data-go="mistakes" style="font-size:12px;padding:0 12px;height:36px">القايمة</button>
     </div>
-
-    ${bookRecoCard()}
-
-    ${n ? `<div class="card" style="padding:15px 16px">
-      <div class="between">
-        <div>
-          <div class="lbl">فاضل في التمرين</div>
-          <div class="num" style="font-size:34px;font-weight:700;line-height:1.15;margin-top:2px"><span>${fmt(n)}</span></div>
-        </div>
-        <div style="text-align:left">
-          <div class="lbl">خلصت في اللعبة دي</div>
-          <div class="num" style="font-size:34px;font-weight:700;line-height:1.15;margin-top:2px;color:var(--success)"><span>${fmt(Number(BOOKP.done) || 0)}</span></div>
-        </div>
-      </div>
-      <div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:var(--success)"></i></div>
-      <div class="kbd" style="margin-top:8px">${fmt(BOOK_GOAL)} إجابات صح ورا بعض</div>
-      <div class="kbd" style="margin-top:2px">والكلمة تتشال من الدفتر</div>
-    </div>` : ''}
-
-    ${cur ? `<div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <div class="between" style="flex-wrap:wrap;gap:6px">
-        <span class="chip">التكرار ${fmt(Math.min(BOOKP.i + 1, n))} من ${fmt(n)}</span>
-      </div>
-      <div style="margin-top:8px"><span class="chip" style="background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">${fmt(bookStreak(cur.id))} من ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</span></div>
-      <div class="qhero">
-        <div class="qw">${cur.en}${wHint(cur)}</div>
-        <button class="spk" aria-label="اسمع" data-say="${sayOf(cur)}">${ico('vol', 18)}</button>
-        <div class="qh">إيه معناها؟</div>
-      </div>
-      <div class="col" style="gap:9px">
-        ${(BOOKP.ask ? BOOKP.ask.opts : []).map((o, i) => {
-          const a = BOOKP.ask, locked = a && a.picked !== null;
-          const st = !locked ? '' : (i === a.a ? 'good' : (a.picked === i ? 'bad' : ''));
-          return qOptRow('data-bopt', i, o, st, locked, a && a.picked === i);
-        }).join('')}
-      </div>
-      ${BOOKP.ask && BOOKP.ask.picked !== null && BOOKP.ask.picked !== BOOKP.ask.a ? explainHtml(explainInPlace('إيه معنى ' + cur.en + '؟', BOOKP.ask.opts, BOOKP.ask.opts[BOOKP.ask.picked], cur.why || whyFallback(cur, BOOKP.ask.opts[BOOKP.ask.a]), 'book')) : ''}
-      ${BOOKP.ask && BOOKP.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px;height:48px;padding:0 14px" data-bnext="1">${BOOKP.ask.picked === BOOKP.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
-    </div>` : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
+    ${cur ? drillHtml({
+      i: BOOKP.i, total: totalStart, attr: 'data-bopt', nextAttr: 'data-bnext',
+      word: cur.en + wHint(cur), say: sayOf(cur), q: 'إيه معناها؟',
+      opts: opts.map((o, k2) => ({ text: o, state: picked === null ? '' : (k2 === a.a ? 'good' : (picked === k2 ? 'bad' : '')), picked: picked === k2 })),
+      locked: picked !== null, why,
+      nextLabel: picked === null ? '' : (picked === a.a ? 'صح ✓ التالي' : 'شفت الصح — التالي')
+    }) : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:var(--r-card);background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
       <p style="font-weight:700;margin-top:12px;font-size:16px">خلصت اللعبة دي ✓</p>
       <p class="sub" style="margin-top:6px">${fmt(Number(BOOKP.done) || 0)} كلمة خرجت من الدفتر النهاردة.${total ? ' ' + cnt(total, 'mistake') + ' لسه محتاجة تكرار.' : ' الدفتر فضي تمامًا.'}</p>
       ${(n || total) ? `<button class="btn" id="bookAgain" style="margin-top:14px;width:100%">لعبة تانية على الباقي</button>` : ''}
+      <button class="btn ghost" data-go="mistakes" style="margin-top:8px;width:100%">افتح دفتر الأخطاء كامل</button>
     </div>`}
+  </div></div>`;
+}
 
-    <div class="sect"><span class="st">اللي لسه محتاج تكرار</span><span class="sl">${cnt(total, 'mistake')}</span></div>
+/* b124: صفحة دفتر الأخطاء — القايمة والشرح هنا. شاشة التمرين (#/book) بقت سؤال واحد بس. */
+function screenMistakes() {
+  const allKeys = (S.mistakes ? Object.keys(S.mistakes) : []).filter(bookRealKey);
+  const total = allKeys.length;
+  if (!total) return screenBook();
+  const cur = null;
+  return `<div class="screen"><div class="md">
+    <div class="head"><div><div class="h1">دفتر الأخطاء</div><div class="sub">كل غلطة اتسجلت — واللي لسه محتاج تكرار</div></div></div>
+
+        <div class="sect"><span class="st">اللي لسه محتاج تكرار</span><span class="sl">${cnt(total, 'mistake')}</span></div>
     <div class="card" style="padding:var(--pad-card)">
       ${allKeys.map((k) => {
         const e = S.mistakes[k] || {};
@@ -2926,6 +2893,7 @@ function screenBook() {
     </div>
   </div></div>`;
 }
+
 
 /* ---------- الإعدادات ---------- */
 const MODES = [
@@ -4708,6 +4676,32 @@ function qOptRow(attr, i, text, state, disabled, picked) {
   /* b123: حالة الانتقال بتفضل في الـDOM — selected على اللي اتختار، correct على الصح، wrong على الغلط */
   const dom = (st === 'good' ? ' correct' : st === 'bad' ? ' wrong' : '') + (picked ? ' selected' : '');
   return `<button class="qopt${st ? ' ' + st : ''}${dom}" ${attr}="${i}" ${disabled ? 'disabled' : ''} aria-pressed="${picked ? 'true' : 'false'}"><span class="ic">${ic}</span><span class="tx">${text}</span></button>`;
+}
+/* b124: هيكل التمرين — شاشة واحدة = سؤال واحد.
+   فوق: شريط تقدم رفيع + عدّاد. النص في وسط الشاشة رأسيًا. الاختيارات في شيت سفلي ملزوق،
+   وزرار واحد ٤٨px تحته. «ليه؟» بينزل بين الشيت والزرار. */
+function drillHtml(o) {
+  const total = Math.max(1, +o.total || 1);
+  const i = Math.max(0, Math.min(+o.i || 0, total - 1));
+  const segs = Array.from({ length: total }).map((_, k) => `<i class="${k < i ? 'on' : k === i ? 'cur' : ''}"></i>`).join('');
+  const opts = o.opts || [];
+  const locked = !!o.locked;
+  return `<div class="dr">
+    <div class="drbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${i + 1}">${segs}</div>
+    <div class="drcount">${fmt(i + 1)} من ${fmt(total)}${o.note ? ' · ' + o.note : ''}</div>
+    <div class="drmid">
+      <div class="drword${/[A-Za-z]/.test(String(o.word)) ? ' en' : ''}">${o.word}</div>
+      ${o.say ? `<button class="drsay" aria-label="اسمع" data-say="${o.say}">${ico('vol', 20)}</button>` : ''}
+      ${o.q ? `<div class="drq">${o.q}</div>` : ''}
+    </div>
+    <div class="drfoot">
+      <div class="drsheet">
+        ${opts.map((x, k) => qOptRow(o.attr || 'data-qopt', k, x.text, x.state || '', locked, x.picked)).join('')}
+      </div>
+      ${o.why ? `<div class="drwhy">${o.why}</div>` : ''}
+      ${o.nextLabel ? `<button class="btn primary drnext" ${o.nextAttr || 'data-qnext'}="1">${o.nextLabel}</button>` : ''}
+    </div>
+  </div>`;
 }
 /* b123: «ليه؟» لازم يظهر دايمًا بعد أي إجابة — لو مفيش شرح محلي، بنبني سطر من الصح نفسه */
 function whyFallback(word, right) {
@@ -9747,7 +9741,10 @@ const STORY = [
 
 const STORY_STEP = 3;   // حلقة كل ٣ وحدات بعد الأولى
 function storyNeed(n) { return n === 1 ? 1 : STORY_STEP * (n - 1) + 1; }
-function storyIsOpen(n) { return passedCount() >= storyNeed(n); }
+/* b124: «تفتح بعد الوحدة N» معناها إنها مفتوحة لما توصل الوحدة N —
+   passedCount() كانت بتعدّ الوحدات اللي عدّت بس، فالحلقة ١ تفضل مقفولة والمستخدم واقف على الوحدة ١. */
+function unitReached() { return passedCount() + 1; }
+function storyIsOpen(n) { return unitReached() >= storyNeed(n); }
 function storyDone(n) { return !!(S.story && S.story.done && S.story.done[n]); }
 function storyScore(n) { return S.story && S.story.scores ? (S.story.scores[n] || 0) : 0; }
 function storyNext() { for (let i = 0; i < STORY.length; i++) { const e = STORY[i]; if (storyIsOpen(e.n) && !storyDone(e.n)) return e; } return null; }
@@ -10036,7 +10033,7 @@ function screenDialList() {
     </div>
     <div class="card" style="padding:6px 8px;margin-top:4px">
       ${DIALOGS.map((d) => {
-        const isOpen = passedCount() >= d.unlock;
+        const isOpen = unitReached() >= d.unlock;
         const best = S.listen && S.listen.dial ? (S.listen.dial[d.n] || 0) : 0;
         return `<button class="wrow" data-dial="${isOpen ? d.n : ''}" ${isOpen ? '' : 'disabled'} style="width:100%;text-align:right">
           <div class="l"><div class="en" style="font-size:13.5px;font-weight:700;color:${isOpen ? 'var(--ink)' : 'var(--ink2)'}">${d.place}</div><div class="ar" style="color:${isOpen ? 'var(--ink3)' : 'var(--muted)'}">${isOpen ? (best ? `أحسن ${fmt(best)}%` : 'مفتوحة') : `تفتح بعد الوحدة ${fmt(d.unlock)}`}</div></div>
@@ -17255,7 +17252,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.431';
+const APP_VER = '5.432';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -17289,6 +17286,12 @@ function parseHash() {
   if (h === 'sent') return { name: 'sent' };
   if (h === 'skills') return { name: 'skills' };
   if (h === 'book') return { name: 'book' };
+  /* b124: روابط محفوظة كانت 404 — rp وpron مسجّلين في الرسم بس مش في قراءة الهاش */
+  if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
+  if (h === 'rp') return { name: 'rplist' };
+  if (h.startsWith('pron/')) return { name: 'pron', i: +h.slice(5) || 1 };
+  if (h === 'pron') return { name: 'pron', i: 1 };
+  if (h === 'rplist') return { name: 'rplist' };
   if (h.startsWith('shelf/')) return { name: 'sentunit', n: +h.slice(6) || 1 };
   if (h === 'shelf') return { name: 'sentunit', n: 1 };
   /* روابط قديمة/مكتوبة بالإيد بـsentunit كانت بتضرب 404 — بتروح للرف الصح */
@@ -17441,6 +17444,7 @@ function render() {
   else if (route.name === 'quiz') html = screenQuiz();
   else if (route.name === 'refs') html = screenRefs();
   else if (route.name === 'book') html = screenBook();
+  else if (route.name === 'mistakes') html = screenMistakes();
   else if (route.name === 'settings') html = screenSettings();
   /* b90: الكتابة ما تتقطعش — الرسم بيمسح الخانة اللي بتكتب فيها، فبناخد التركيز والقيمة ونرجّعهم بعد الرسم */
   const _foc = (() => {

@@ -1602,5 +1602,3133 @@
  "767": {
   "ex": "I drink soda with my lunch.",
   "exAr": "بشرب صودا مع الغدا."
+ },
+ "579": {
+  "ex": "I have one brother.",
+  "exAr": "عندي أخ واحد."
+ },
+ "580": {
+  "ex": "I have two sisters.",
+  "exAr": "عندي أختين."
+ },
+ "581": {
+  "ex": "There are three books here.",
+  "exAr": "فيه تلات كتب هنا."
+ },
+ "582": {
+  "ex": "We have four chairs.",
+  "exAr": "عندنا أربع كراسي."
+ },
+ "583": {
+  "ex": "I get up at five o'clock.",
+  "exAr": "بصحى الساعة خمسة."
+ },
+ "584": {
+  "ex": "My brother is six years old.",
+  "exAr": "أخويا عنده ست سنين."
+ },
+ "585": {
+  "ex": "There are seven days in a week.",
+  "exAr": "فيه سبع أيام في الأسبوع."
+ },
+ "586": {
+  "ex": "My father works eight hours.",
+  "exAr": "أبويا بيشتغل تمانية ساعات."
+ },
+ "587": {
+  "ex": "The class starts at nine.",
+  "exAr": "الحصة بتبدأ الساعة تسعة."
+ },
+ "588": {
+  "ex": "I have ten pounds.",
+  "exAr": "معايا عشرة جنيه."
+ },
+ "589": {
+  "ex": "My sister is eleven years old.",
+  "exAr": "أختي عندها حداشر سنة."
+ },
+ "590": {
+  "ex": "There are twelve months in a year.",
+  "exAr": "فيه اتناشر شهر في السنة."
+ },
+ "591": {
+  "ex": "My cousin is thirteen years old.",
+  "exAr": "ابن عمي عنده تلاتاشر سنة."
+ },
+ "592": {
+  "ex": "There are fourteen students here.",
+  "exAr": "فيه أربعتاشر طالب هنا."
+ },
+ "593": {
+  "ex": "My brother is fifteen years old.",
+  "exAr": "أخويا عنده خمستاشر سنة."
+ },
+ "594": {
+  "ex": "I have sixteen books.",
+  "exAr": "عندي ستاشر كتاب."
+ },
+ "595": {
+  "ex": "There are seventeen pages in the book.",
+  "exAr": "فيه سبعتاشر صفحة في الكتاب."
+ },
+ "596": {
+  "ex": "She is eighteen years old.",
+  "exAr": "هي عندها تمانتاشر سنة."
+ },
+ "597": {
+  "ex": "There are nineteen chairs.",
+  "exAr": "فيه تسعتاشر كرسي."
+ },
+ "598": {
+  "ex": "I have twenty pounds.",
+  "exAr": "معايا عشرين جنيه."
+ },
+ "599": {
+  "ex": "There are thirty students in my class.",
+  "exAr": "فيه تلاتين طالب في فصلي."
+ },
+ "600": {
+  "ex": "My father is forty years old.",
+  "exAr": "أبويا عنده أربعين سنة."
+ },
+ "601": {
+  "ex": "The book costs fifty pounds.",
+  "exAr": "الكتاب بخمسين جنيه."
+ },
+ "602": {
+  "ex": "An hour has sixty minutes.",
+  "exAr": "الساعة فيها ستين دقيقة."
+ },
+ "603": {
+  "ex": "My grandfather is seventy years old.",
+  "exAr": "جدي عنده سبعين سنة."
+ },
+ "604": {
+  "ex": "There are eighty people here.",
+  "exAr": "فيه تمانين واحد هنا."
+ },
+ "1142": {
+  "ex": "The score is three to zero.",
+  "exAr": "النتيجة تلاتة لصفر."
+ },
+ "1190": {
+  "ex": "My sister is twenty-one years old.",
+  "exAr": "أختي عندها واحد وعشرين سنة."
+ },
+ "1198": {
+  "ex": "This bag costs a hundred pounds.",
+  "exAr": "الشنطة دي بمية جنيه."
+ },
+ "1199": {
+  "ex": "There are a hundred and one books.",
+  "exAr": "فيه مية وواحد كتاب."
+ },
+ "1200": {
+  "ex": "I have two hundred pounds.",
+  "exAr": "معايا ميتين جنيه."
+ },
+ "1201": {
+  "ex": "A thousand pounds is a lot.",
+  "exAr": "ألف جنيه مبلغ كبير."
+ },
+ "1202": {
+  "ex": "A million is a big number.",
+  "exAr": "المليون رقم كبير."
+ },
+ "605": {
+  "ex": "There are ninety small bags.",
+  "exAr": "فيه تسعين شنطة صغيرة."
+ },
+ "606": {
+  "ex": "One hundred is a big number.",
+  "exAr": "المية رقم كبير."
+ },
+ "607": {
+  "ex": "I have a thousand pounds.",
+  "exAr": "معايا ألف جنيه."
+ },
+ "608": {
+  "ex": "He has one million pounds.",
+  "exAr": "عنده مليون جنيه."
+ },
+ "609": {
+  "ex": "Ten plus five is fifteen.",
+  "exAr": "عشرة زايد خمسة خمستاشر."
+ },
+ "610": {
+  "ex": "Twenty minus five is fifteen.",
+  "exAr": "عشرين ناقص خمسة خمستاشر."
+ },
+ "611": {
+  "ex": "This note is one pound.",
+  "exAr": "الورقة دي جنيه واحد."
+ },
+ "612": {
+  "ex": "This is one dollar.",
+  "exAr": "ده دولار واحد."
+ },
+ "613": {
+  "ex": "This is one euro.",
+  "exAr": "ده يورو واحد."
+ },
+ "614": {
+  "ex": "I have one cent.",
+  "exAr": "معايا سنت واحد."
+ },
+ "615": {
+  "ex": "The price is five pounds.",
+  "exAr": "السعر خمسة جنيه."
+ },
+ "616": {
+  "ex": "How much does it cost?",
+  "exAr": "بيكلف كام؟"
+ },
+ "617": {
+  "ex": "This bag is cheap.",
+  "exAr": "الشنطة دي رخيصة."
+ },
+ "618": {
+  "ex": "The red bag is expensive.",
+  "exAr": "الشنطة الحمرا غالية."
+ },
+ "619": {
+  "ex": "The water is free.",
+  "exAr": "المياه مجانية."
+ },
+ "620": {
+  "ex": "I pay by card.",
+  "exAr": "بدفع بالكارت."
+ },
+ "621": {
+  "ex": "The bank is near here.",
+  "exAr": "البنك قريب من هنا."
+ },
+ "622": {
+  "ex": "I pay with a note.",
+  "exAr": "بدفع بورقة فلوس."
+ },
+ "623": {
+  "ex": "I spend ten pounds every day.",
+  "exAr": "بصرف عشرة جنيه كل يوم."
+ },
+ "624": {
+  "ex": "My uncle is rich.",
+  "exAr": "عمي غني."
+ },
+ "625": {
+  "ex": "He is poor, but happy.",
+  "exAr": "هو فقير بس مبسوط."
+ },
+ "626": {
+  "ex": "Here is your change.",
+  "exAr": "اتفضل الباقي."
+ },
+ "627": {
+  "ex": "How much is it, please?",
+  "exAr": "بكام لو سمحت؟"
+ },
+ "628": {
+  "ex": "It's ten pounds, please.",
+  "exAr": "بعشرة جنيه لو سمحت."
+ },
+ "629": {
+  "ex": "This jacket is too expensive.",
+  "exAr": "الجاكيت ده غالي أوي."
+ },
+ "630": {
+  "ex": "Sorry, I don't have any money.",
+  "exAr": "آسف، معايايش فلوس."
+ },
+ "1159": {
+  "ex": "The first day is Monday.",
+  "exAr": "أول يوم هو الاتنين."
+ },
+ "1160": {
+  "ex": "My room is on the second floor.",
+  "exAr": "أوضتي في الدور التاني."
+ },
+ "1161": {
+  "ex": "March is the third month.",
+  "exAr": "مارس هو الشهر التالت."
+ },
+ "1162": {
+  "ex": "April is the fourth month.",
+  "exAr": "أبريل هو الشهر الرابع."
+ },
+ "1163": {
+  "ex": "May is the fifth month.",
+  "exAr": "مايو هو الشهر الخامس."
+ },
+ "1164": {
+  "ex": "June is the sixth month.",
+  "exAr": "يونيو هو الشهر السادس."
+ },
+ "1165": {
+  "ex": "July is the seventh month.",
+  "exAr": "يوليو هو الشهر السابع."
+ },
+ "1166": {
+  "ex": "August is the eighth month.",
+  "exAr": "أغسطس هو الشهر التامن."
+ },
+ "1203": {
+  "ex": "September is the ninth month.",
+  "exAr": "سبتمبر هو الشهر التاسع."
+ },
+ "1204": {
+  "ex": "October is the tenth month.",
+  "exAr": "أكتوبر هو الشهر العاشر."
+ },
+ "1205": {
+  "ex": "November is the eleventh month.",
+  "exAr": "نوفمبر هو الشهر الحداشر."
+ },
+ "1206": {
+  "ex": "December is the twelfth month.",
+  "exAr": "ديسمبر هو الشهر الاتناشر."
+ },
+ "1207": {
+  "ex": "My birthday is the twentieth of April.",
+  "exAr": "عيد ميلادي عشرين أبريل."
+ },
+ "1208": {
+  "ex": "Her birthday is the twenty-first of May.",
+  "exAr": "عيد ميلادها واحد وعشرين مايو."
+ },
+ "1209": {
+  "ex": "The thirtieth of April is a Sunday.",
+  "exAr": "تلاتين أبريل يوم الحد."
+ },
+ "1210": {
+  "ex": "This is the hundredth page.",
+  "exAr": "دي الصفحة المية."
+ },
+ "1167": {
+  "ex": "I have English on Monday.",
+  "exAr": "عندي إنجليزي يوم الاتنين."
+ },
+ "1168": {
+  "ex": "My exam is on Tuesday.",
+  "exAr": "امتحاني يوم التلات."
+ },
+ "1169": {
+  "ex": "We play football on Wednesday.",
+  "exAr": "بنلعب كورة يوم الأربع."
+ },
+ "1170": {
+  "ex": "The test is on Thursday.",
+  "exAr": "الاختبار يوم الخميس."
+ },
+ "1171": {
+  "ex": "Friday is my favourite day.",
+  "exAr": "الجمعة يومي المفضل."
+ },
+ "1172": {
+  "ex": "I visit my aunt on Saturday.",
+  "exAr": "بزور خالتي يوم السبت."
+ },
+ "1173": {
+  "ex": "I rest on Sunday.",
+  "exAr": "برتاح يوم الحد."
+ },
+ "1174": {
+  "ex": "January is cold in Cairo.",
+  "exAr": "يناير برد في القاهرة."
+ },
+ "1175": {
+  "ex": "We have a holiday in February.",
+  "exAr": "عندنا إجازة في فبراير."
+ },
+ "1176": {
+  "ex": "Spring starts in March.",
+  "exAr": "الربيع يبدأ في مارس."
+ },
+ "1177": {
+  "ex": "My birthday is in April.",
+  "exAr": "عيد ميلادي في أبريل."
+ },
+ "1178": {
+  "ex": "May is a warm month.",
+  "exAr": "مايو شهر دافي."
+ },
+ "1179": {
+  "ex": "The exam is in June.",
+  "exAr": "الامتحان في يونيو."
+ },
+ "1180": {
+  "ex": "July is very hot.",
+  "exAr": "يوليو حر أوي."
+ },
+ "1181": {
+  "ex": "We travel in August.",
+  "exAr": "بنسافر في أغسطس."
+ },
+ "1182": {
+  "ex": "School starts in September.",
+  "exAr": "المدرسة بتبدأ في سبتمبر."
+ },
+ "1183": {
+  "ex": "October is a nice month.",
+  "exAr": "أكتوبر شهر حلو."
+ },
+ "1184": {
+  "ex": "It rains in November.",
+  "exAr": "بتمطر في نوفمبر."
+ },
+ "1185": {
+  "ex": "December is the last month.",
+  "exAr": "ديسمبر آخر شهر."
+ },
+ "498": {
+  "ex": "What time is it now?",
+  "exAr": "الساعة كام دلوقتي؟"
+ },
+ "499": {
+  "ex": "I study for one hour.",
+  "exAr": "بدرس لمدة ساعة."
+ },
+ "500": {
+  "ex": "Wait one minute, please.",
+  "exAr": "استنى دقيقة لو سمحت."
+ },
+ "501": {
+  "ex": "Wait a second, please.",
+  "exAr": "استنى ثانية لو سمحت."
+ },
+ "502": {
+  "ex": "I get up at six o'clock.",
+  "exAr": "بصحى الساعة ستة."
+ },
+ "503": {
+  "ex": "I drink tea in the morning.",
+  "exAr": "بشرب شاي في الصبح."
+ },
+ "504": {
+  "ex": "We have lunch in the afternoon.",
+  "exAr": "بنتغدا بعد الضهر."
+ },
+ "505": {
+  "ex": "I study in the evening.",
+  "exAr": "بدرس في المسا."
+ },
+ "506": {
+  "ex": "I sleep at night.",
+  "exAr": "بنام بالليل."
+ },
+ "507": {
+  "ex": "Friday is a good day.",
+  "exAr": "الجمعة يوم حلو."
+ },
+ "508": {
+  "ex": "There are seven days in a week.",
+  "exAr": "فيه سبع أيام في الأسبوع."
+ },
+ "509": {
+  "ex": "Next month is June.",
+  "exAr": "الشهر الجاي يونيو."
+ },
+ "510": {
+  "ex": "This year is good.",
+  "exAr": "السنة دي حلوة."
+ },
+ "511": {
+  "ex": "Today is Monday.",
+  "exAr": "النهاردة الاتنين."
+ },
+ "512": {
+  "ex": "Tomorrow is Tuesday.",
+  "exAr": "بكرة التلات."
+ },
+ "513": {
+  "ex": "Yesterday was Sunday.",
+  "exAr": "امبارح كان الحد."
+ },
+ "514": {
+  "ex": "I study tonight.",
+  "exAr": "هدرس الليلة."
+ },
+ "515": {
+  "ex": "I am busy now.",
+  "exAr": "أنا مشغول دلوقتي."
+ },
+ "516": {
+  "ex": "I eat, then I sleep.",
+  "exAr": "باكل، بعدين بنام."
+ },
+ "517": {
+  "ex": "I will see you soon.",
+  "exAr": "هشوفك قريب."
+ },
+ "518": {
+  "ex": "I get up early.",
+  "exAr": "بصحى بدري."
+ },
+ "519": {
+  "ex": "He is late today.",
+  "exAr": "هو متأخر النهاردة."
+ },
+ "520": {
+  "ex": "I always drink tea in the morning.",
+  "exAr": "بشرب شاي دايمًا في الصبح."
+ },
+ "521": {
+  "ex": "I usually get up at six.",
+  "exAr": "بصحى عادة الساعة ستة."
+ },
+ "522": {
+  "ex": "We often play football.",
+  "exAr": "بنلعب كورة كتير."
+ },
+ "523": {
+  "ex": "Sometimes I study at night.",
+  "exAr": "ساعات بدرس بالليل."
+ },
+ "524": {
+  "ex": "I never drink coffee.",
+  "exAr": "عمري ما بشرب قهوة."
+ },
+ "525": {
+  "ex": "I drink tea before work.",
+  "exAr": "بشرب شاي قبل الشغل."
+ },
+ "526": {
+  "ex": "After work I walk home.",
+  "exAr": "بعد الشغل بمشي البيت."
+ },
+ "527": {
+  "ex": "I sleep during the day.",
+  "exAr": "بنام خلال النهار."
+ },
+ "528": {
+  "ex": "I work until five o'clock.",
+  "exAr": "بشتغل لحد الساعة خمسة."
+ },
+ "529": {
+  "ex": "This is my first day.",
+  "exAr": "ده أول يوم ليا."
+ },
+ "530": {
+  "ex": "Next week I visit my uncle.",
+  "exAr": "الأسبوع الجاي بزور عمي."
+ },
+ "531": {
+  "ex": "Last week was very busy.",
+  "exAr": "الأسبوع اللي فات كان مشغول أوي."
+ },
+ "532": {
+  "ex": "I came here two days ago.",
+  "exAr": "جيت هنا من يومين."
+ },
+ "533": {
+  "ex": "Wait a moment, please.",
+  "exAr": "استنى لحظة لو سمحت."
+ },
+ "534": {
+  "ex": "I rest at the weekend.",
+  "exAr": "برتاح في الويك إند."
+ },
+ "535": {
+  "ex": "I work every weekday.",
+  "exAr": "بشتغل كل يوم في الأسبوع."
+ },
+ "536": {
+  "ex": "What is the date today?",
+  "exAr": "التاريخ النهاردة إيه؟"
+ },
+ "537": {
+  "ex": "My calendar is on the wall.",
+  "exAr": "التقويم بتاعي على الحيطة."
+ },
+ "538": {
+  "ex": "Spring is my favourite season.",
+  "exAr": "الربيع فصلي المفضل."
+ },
+ "539": {
+  "ex": "In summer we swim in the sea.",
+  "exAr": "في الصيف بنعوم في البحر."
+ },
+ "540": {
+  "ex": "Autumn is cool and nice.",
+  "exAr": "الخريف بارد شوية وحلو."
+ },
+ "541": {
+  "ex": "In winter I wear a coat.",
+  "exAr": "في الشتا بلبس بالطو."
+ },
+ "542": {
+  "ex": "I don't think about the past.",
+  "exAr": "مش بفكر في الماضي."
+ },
+ "543": {
+  "ex": "In the future I want a new job.",
+  "exAr": "في المستقبل عايز شغل جديد."
+ },
+ "544": {
+  "ex": "I wait for half an hour.",
+  "exAr": "بستنى نص ساعة."
+ },
+ "545": {
+  "ex": "It is a quarter past five.",
+  "exAr": "الساعة خمسة وربع."
+ },
+ "546": {
+  "ex": "What time is it, please?",
+  "exAr": "الساعة كام لو سمحت؟"
+ },
+ "547": {
+  "ex": "It's five o'clock in the morning.",
+  "exAr": "الساعة خمسة الصبح."
+ },
+ "548": {
+  "ex": "The bus comes at half past five.",
+  "exAr": "الباص بيجي خمسة ونص."
+ },
+ "549": {
+  "ex": "I drink tea at quarter past five.",
+  "exAr": "بشرب شاي خمسة وربع."
+ },
+ "550": {
+  "ex": "I leave home at quarter to six.",
+  "exAr": "بخرج من البيت ستة إلا ربع."
+ },
+ "551": {
+  "ex": "In the morning the street is quiet.",
+  "exAr": "في الصبح الشارع هادي."
+ },
+ "552": {
+  "ex": "I read at night.",
+  "exAr": "بقرا بالليل."
+ },
+ "553": {
+  "ex": "I study English every day.",
+  "exAr": "بدرس إنجليزي كل يوم."
+ },
+ "554": {
+  "ex": "I play football once a week.",
+  "exAr": "بلعب كورة مرة في الأسبوع."
+ },
+ "555": {
+  "ex": "She visits us twice a week.",
+  "exAr": "بتزورنا مرتين في الأسبوع."
+ },
+ "556": {
+  "ex": "I take this medicine three times a day.",
+  "exAr": "باخد الدوا ده تلات مرات في اليوم."
+ },
+ "557": {
+  "ex": "I study for two hours.",
+  "exAr": "بدرس لمدة ساعتين."
+ },
+ "558": {
+  "ex": "I am busy at the moment.",
+  "exAr": "أنا مشغول في الوقت الحالي."
+ },
+ "559": {
+  "ex": "These days I study a lot.",
+  "exAr": "الأيام دي بدرس كتير."
+ },
+ "560": {
+  "ex": "Last week I started a new book.",
+  "exAr": "الأسبوع اللي فات بدأت كتاب جديد."
+ },
+ "561": {
+  "ex": "Next week I have a test.",
+  "exAr": "الأسبوع الجاي عندي اختبار."
+ },
+ "562": {
+  "ex": "This morning I read ten pages.",
+  "exAr": "الصبح النهاردة قريت عشر صفحات."
+ },
+ "563": {
+  "ex": "On Monday I have English.",
+  "exAr": "يوم الاتنين عندي إنجليزي."
+ },
+ "564": {
+  "ex": "In December I have a holiday.",
+  "exAr": "في ديسمبر عندي إجازة."
+ },
+ "565": {
+  "ex": "The lesson starts at six o'clock.",
+  "exAr": "الحصة بتبدأ الساعة ستة."
+ },
+ "566": {
+  "ex": "I sleep before midnight.",
+  "exAr": "بنام قبل نص الليل."
+ },
+ "567": {
+  "ex": "We eat lunch at noon.",
+  "exAr": "بنتغدا الضهر بالظبط."
+ },
+ "568": {
+  "ex": "The beginning is easy.",
+  "exAr": "البداية سهلة."
+ },
+ "569": {
+  "ex": "I will call you later.",
+  "exAr": "هكلمك بعدين."
+ },
+ "570": {
+  "ex": "I read the book once.",
+  "exAr": "قريت الكتاب مرة واحدة."
+ },
+ "571": {
+  "ex": "This is the final page.",
+  "exAr": "دي آخر صفحة."
+ },
+ "572": {
+  "ex": "My routine is simple.",
+  "exAr": "الروتين بتاعي بسيط."
+ },
+ "573": {
+  "ex": "This is a short period.",
+  "exAr": "دي فترة قصيرة."
+ },
+ "574": {
+  "ex": "I will probably pass the test.",
+  "exAr": "هعدي الاختبار غالبًا."
+ },
+ "575": {
+  "ex": "He reads the page quickly.",
+  "exAr": "بيقرا الصفحة بسرعة."
+ },
+ "576": {
+  "ex": "Do you ever study at night?",
+  "exAr": "بتدرس بالليل في أي وقت؟"
+ },
+ "577": {
+  "ex": "I even study at noon.",
+  "exAr": "حتى بدرس الضهر."
+ },
+ "578": {
+  "ex": "I read the page twice.",
+  "exAr": "بقرا الصفحة مرتين."
+ },
+ "980": {
+  "ex": "I am a teacher.",
+  "exAr": "أنا مدرس."
+ },
+ "981": {
+  "ex": "You are my friend.",
+  "exAr": "انت صاحبي."
+ },
+ "982": {
+  "ex": "He is my brother.",
+  "exAr": "هو أخويا."
+ },
+ "983": {
+  "ex": "She is my sister.",
+  "exAr": "هي أختي."
+ },
+ "984": {
+  "ex": "It is a big house.",
+  "exAr": "ده بيت كبير."
+ },
+ "985": {
+  "ex": "We are students here.",
+  "exAr": "احنا طلبة هنا."
+ },
+ "986": {
+  "ex": "They are my friends.",
+  "exAr": "دول أصحابي."
+ },
+ "987": {
+  "ex": "Give me the book.",
+  "exAr": "اديني الكتاب."
+ },
+ "988": {
+  "ex": "I see him every day.",
+  "exAr": "بشوفه كل يوم."
+ },
+ "989": {
+  "ex": "I call her every night.",
+  "exAr": "بكلمها كل ليلة."
+ },
+ "990": {
+  "ex": "Come with us, please.",
+  "exAr": "تعالى معانا لو سمحت."
+ },
+ "991": {
+  "ex": "I know them well.",
+  "exAr": "أنا عارفهم كويس."
+ },
+ "992": {
+  "ex": "This is my bag.",
+  "exAr": "دي شنطتي."
+ },
+ "993": {
+  "ex": "Is this your book?",
+  "exAr": "ده كتابك؟"
+ },
+ "994": {
+  "ex": "His name is Ali.",
+  "exAr": "اسمه علي."
+ },
+ "995": {
+  "ex": "The cat likes its food.",
+  "exAr": "القطة بتحب أكلها."
+ },
+ "996": {
+  "ex": "Our school is big.",
+  "exAr": "مدرستنا كبيرة."
+ },
+ "997": {
+  "ex": "Their house is near.",
+  "exAr": "بيتهم قريب."
+ },
+ "998": {
+  "ex": "This is my friend.",
+  "exAr": "ده صاحبي."
+ },
+ "999": {
+  "ex": "That bag is yours.",
+  "exAr": "الشنطة دي بتاعتك."
+ },
+ "1000": {
+  "ex": "These are my books.",
+  "exAr": "دول كتبي."
+ },
+ "1001": {
+  "ex": "Those chairs are new.",
+  "exAr": "الكراسي دي جديدة."
+ },
+ "1002": {
+  "ex": "Who is that man?",
+  "exAr": "الراجل ده مين؟"
+ },
+ "1003": {
+  "ex": "What is your name?",
+  "exAr": "اسمك إيه؟"
+ },
+ "1004": {
+  "ex": "Where is the bank?",
+  "exAr": "البنك فين؟"
+ },
+ "1005": {
+  "ex": "When is your exam?",
+  "exAr": "امتحانك إمتى؟"
+ },
+ "1006": {
+  "ex": "Why are you late?",
+  "exAr": "انت متأخر ليه؟"
+ },
+ "1007": {
+  "ex": "Which bag is yours?",
+  "exAr": "أنهي شنطة بتاعتك؟"
+ },
+ "1008": {
+  "ex": "How are you today?",
+  "exAr": "إزيك النهاردة؟"
+ },
+ "1009": {
+  "ex": "How many books do you have?",
+  "exAr": "عندك كام كتاب؟"
+ },
+ "1010": {
+  "ex": "How much water do you drink?",
+  "exAr": "بتشرب مياه قد إيه؟"
+ },
+ "1011": {
+  "ex": "How old is your son?",
+  "exAr": "ابنك عنده كام سنة؟"
+ },
+ "1012": {
+  "ex": "How long is the film?",
+  "exAr": "الفيلم قد إيه؟"
+ },
+ "1013": {
+  "ex": "How often do you study?",
+  "exAr": "بتدرس كل قد إيه؟"
+ },
+ "1014": {
+  "ex": "Someone is at the door.",
+  "exAr": "فيه حد على الباب."
+ },
+ "1015": {
+  "ex": "Somebody calls the teacher.",
+  "exAr": "حد بينادي المدرس."
+ },
+ "1016": {
+  "ex": "Is anyone at home?",
+  "exAr": "فيه أي حد في البيت؟"
+ },
+ "1017": {
+  "ex": "Everyone is happy today.",
+  "exAr": "كل الناس مبسوطة النهاردة."
+ },
+ "1018": {
+  "ex": "Nobody is in the class.",
+  "exAr": "محدش في الفصل."
+ },
+ "1019": {
+  "ex": "I want something cold.",
+  "exAr": "عايز حاجة ساقعة."
+ },
+ "1020": {
+  "ex": "I don't need anything.",
+  "exAr": "مش محتاج أي حاجة."
+ },
+ "1021": {
+  "ex": "Everything is ready now.",
+  "exAr": "كل حاجة جاهزة دلوقتي."
+ },
+ "1022": {
+  "ex": "There is nothing in the box.",
+  "exAr": "مفيش حاجة في العلبة."
+ },
+ "1023": {
+  "ex": "There is a book on the table.",
+  "exAr": "فيه كتاب على الترابيزة."
+ },
+ "1024": {
+  "ex": "There are two chairs.",
+  "exAr": "فيه كرسيين."
+ },
+ "1025": {
+  "ex": "Look at yourself in the mirror.",
+  "exAr": "بص لنفسك في المراية."
+ },
+ "1026": {
+  "ex": "Each student has a book.",
+  "exAr": "كل طالب عنده كتاب."
+ },
+ "1027": {
+  "ex": "Both children are happy.",
+  "exAr": "الاطفال الاتنين مبسوطين."
+ },
+ "1028": {
+  "ex": "Everybody in the class likes tea.",
+  "exAr": "كل الناس في الفصل بيحبوا الشاي."
+ },
+ "1029": {
+  "ex": "No one is in the garden.",
+  "exAr": "محدش في الجنينة."
+ },
+ "1030": {
+  "ex": "I need more water.",
+  "exAr": "محتاج مياه أكتر."
+ },
+ "1031": {
+  "ex": "Most students go home.",
+  "exAr": "أغلب الطلبة بيروحوا البيت."
+ },
+ "1032": {
+  "ex": "She is taller than me.",
+  "exAr": "هي أطول مني."
+ },
+ "1033": {
+  "ex": "The book is on the table.",
+  "exAr": "الكتاب على الترابيزة."
+ },
+ "1034": {
+  "ex": "I have a car.",
+  "exAr": "عندي عربية."
+ },
+ "1035": {
+  "ex": "I eat an apple every day.",
+  "exAr": "باكل تفاحة كل يوم."
+ },
+ "1036": {
+  "ex": "She is as kind as her mother.",
+  "exAr": "هي طيبة زي أمها."
+ },
+ "849": {
+  "ex": "I want to be a teacher.",
+  "exAr": "عايز أبقى مدرس."
+ },
+ "850": {
+  "ex": "I have a small bag.",
+  "exAr": "عندي شنطة صغيرة."
+ },
+ "851": {
+  "ex": "I do my homework at home.",
+  "exAr": "بعمل واجبي في البيت."
+ },
+ "852": {
+  "ex": "I get a message every day.",
+  "exAr": "بيجيلي رسالة كل يوم."
+ },
+ "853": {
+  "ex": "Give me the pen, please.",
+  "exAr": "اديني القلم لو سمحت."
+ },
+ "854": {
+  "ex": "I take the bus to work.",
+  "exAr": "بركب الباص للشغل."
+ },
+ "855": {
+  "ex": "I make tea for my mother.",
+  "exAr": "بعمل شاي لأمي."
+ },
+ "856": {
+  "ex": "Put the book on the table.",
+  "exAr": "حط الكتاب على الترابيزة."
+ },
+ "857": {
+  "ex": "I see my friend every day.",
+  "exAr": "بشوف صاحبي كل يوم."
+ },
+ "858": {
+  "ex": "Look at this picture.",
+  "exAr": "بص على الصورة دي."
+ },
+ "859": {
+  "ex": "I hear a sound outside.",
+  "exAr": "بسمع صوت بره."
+ },
+ "860": {
+  "ex": "I know the answer.",
+  "exAr": "أنا عارف الإجابة."
+ },
+ "861": {
+  "ex": "I think it is easy.",
+  "exAr": "أنا شايف إنه سهل."
+ },
+ "862": {
+  "ex": "I want a cup of tea.",
+  "exAr": "عايز كوباية شاي."
+ },
+ "863": {
+  "ex": "I need your help, please.",
+  "exAr": "محتاج مساعدتك لو سمحت."
+ },
+ "864": {
+  "ex": "I try to study every day.",
+  "exAr": "بحاول أدرس كل يوم."
+ },
+ "865": {
+  "ex": "I use my phone every day.",
+  "exAr": "بستخدم تليفوني كل يوم."
+ },
+ "866": {
+  "ex": "I can't find my keys.",
+  "exAr": "مش لاقي مفاتيحي."
+ },
+ "867": {
+  "ex": "Keep your book in your bag.",
+  "exAr": "سيب كتابك في شنطتك."
+ },
+ "868": {
+  "ex": "Bring your book tomorrow.",
+  "exAr": "هات كتابك بكرة."
+ },
+ "869": {
+  "ex": "Show me your homework.",
+  "exAr": "وريني واجبك."
+ },
+ "870": {
+  "ex": "I stay at home on Friday.",
+  "exAr": "بقعد في البيت يوم الجمعة."
+ },
+ "871": {
+  "ex": "Stop the car, please.",
+  "exAr": "وقف العربية لو سمحت."
+ },
+ "872": {
+  "ex": "Sit next to me, please.",
+  "exAr": "اقعد جنبي لو سمحت."
+ },
+ "873": {
+  "ex": "I stand at the bus stop.",
+  "exAr": "بوقف في موقف الأتوبيس."
+ },
+ "874": {
+  "ex": "I get up at six every day.",
+  "exAr": "بصحى الساعة ستة كل يوم."
+ },
+ "875": {
+  "ex": "I carry my bag to school.",
+  "exAr": "بشيل شنطتي للمدرسة."
+ },
+ "876": {
+  "ex": "We climb the hill on Friday.",
+  "exAr": "بنطلع التلة يوم الجمعة."
+ },
+ "877": {
+  "ex": "Be careful, don't fall!",
+  "exAr": "خد بالك، ما تقعش!"
+ },
+ "878": {
+  "ex": "Birds fly in the sky.",
+  "exAr": "الطيور بتطير في السما."
+ },
+ "879": {
+  "ex": "We laugh at his story.",
+  "exAr": "بنضحك على حكايته."
+ },
+ "880": {
+  "ex": "Choose one book, please.",
+  "exAr": "اختار كتاب واحد لو سمحت."
+ },
+ "881": {
+  "ex": "I decide to study today.",
+  "exAr": "بقرر أدرس النهاردة."
+ },
+ "882": {
+  "ex": "I believe your story.",
+  "exAr": "أنا بصدق حكايتك."
+ },
+ "883": {
+  "ex": "I hope you are fine.",
+  "exAr": "أتمنى تكون بخير."
+ },
+ "884": {
+  "ex": "Plants die without water.",
+  "exAr": "النباتات بتموت من غير مياه."
+ },
+ "885": {
+  "ex": "I want to become a teacher.",
+  "exAr": "عايز أبقى مدرس."
+ },
+ "886": {
+  "ex": "They build a new school.",
+  "exAr": "هما بيبنوا مدرسة جديدة."
+ },
+ "887": {
+  "ex": "Cut the bread, please.",
+  "exAr": "اقطع العيش لو سمحت."
+ },
+ "888": {
+  "ex": "Fill the bottle with water.",
+  "exAr": "املا الإزازة مياه."
+ },
+ "889": {
+  "ex": "Please follow me to the class.",
+  "exAr": "اتبعني للفصل لو سمحت."
+ },
+ "890": {
+  "ex": "I want to join your club.",
+  "exAr": "عايز أنضم لناديكم."
+ },
+ "891": {
+  "ex": "Don't laugh at your friend.",
+  "exAr": "ما تضحكش على صاحبك."
+ },
+ "892": {
+  "ex": "Pick up your bag, please.",
+  "exAr": "شيل شنطتك لو سمحت."
+ },
+ "893": {
+  "ex": "I return the book tomorrow.",
+  "exAr": "برجع الكتاب بكرة."
+ },
+ "894": {
+  "ex": "Can you spell your name?",
+  "exAr": "تقدر تتهجى اسمك؟"
+ },
+ "895": {
+  "ex": "I teach English at school.",
+  "exAr": "بدرس إنجليزي في المدرسة."
+ },
+ "896": {
+  "ex": "I thank you for your help.",
+  "exAr": "بشكرك على مساعدتك."
+ },
+ "897": {
+  "ex": "I visit my grandmother every Friday.",
+  "exAr": "بزور جدتي كل جمعة."
+ },
+ "898": {
+  "ex": "I listen to English every day.",
+  "exAr": "بستمع لإنجليزي كل يوم."
+ },
+ "899": {
+  "ex": "I ask for a cup of tea.",
+  "exAr": "بطلب كوباية شاي."
+ },
+ "900": {
+  "ex": "I wait for the bus.",
+  "exAr": "بستنى الباص."
+ },
+ "901": {
+  "ex": "Listen carefully to the teacher.",
+  "exAr": "اسمع المدرس بتركيز."
+ },
+ "902": {
+  "ex": "I agree with you.",
+  "exAr": "أنا موافق معاك."
+ },
+ "903": {
+  "ex": "Add some sugar, please.",
+  "exAr": "ضيف شوية سكر لو سمحت."
+ },
+ "904": {
+  "ex": "We create a new website.",
+  "exAr": "بنعمل ويبسايت جديد."
+ },
+ "905": {
+  "ex": "Children grow very fast.",
+  "exAr": "الأطفال بيكبروا بسرعة أوي."
+ },
+ "906": {
+  "ex": "What will happen tomorrow?",
+  "exAr": "إيه اللي هيحصل بكرة؟"
+ },
+ "907": {
+  "ex": "Imagine a big house.",
+  "exAr": "تخيل بيت كبير."
+ },
+ "908": {
+  "ex": "The price includes breakfast.",
+  "exAr": "السعر شامل الفطار."
+ },
+ "909": {
+  "ex": "Let me help you.",
+  "exAr": "خليني أساعدك."
+ },
+ "910": {
+  "ex": "Don't lie on the floor.",
+  "exAr": "ما تستلقاش على الأرض."
+ },
+ "911": {
+  "ex": "I prepare the food at home.",
+  "exAr": "بجهز الأكل في البيت."
+ },
+ "912": {
+  "ex": "We share the cake.",
+  "exAr": "بنقسم الكيكة."
+ },
+ "913": {
+  "ex": "I can swim very well.",
+  "exAr": "أنا بعرف أعوم كويس."
+ },
+ "914": {
+  "ex": "I cannot come today.",
+  "exAr": "مش قادر أجي النهاردة."
+ },
+ "915": {
+  "ex": "I could not sleep last night.",
+  "exAr": "مقدرتش أنام امبارح بالليل."
+ },
+ "916": {
+  "ex": "You must drink water.",
+  "exAr": "لازم تشرب مياه."
+ },
+ "917": {
+  "ex": "You should sleep early.",
+  "exAr": "يفضل تنام بدري."
+ },
+ "918": {
+  "ex": "I will visit you tomorrow.",
+  "exAr": "هزورك بكرة."
+ },
+ "919": {
+  "ex": "I would like some tea.",
+  "exAr": "عايز شوية شاي."
+ },
+ "920": {
+  "ex": "I have to work today.",
+  "exAr": "مضطر أشتغل النهاردة."
+ },
+ "921": {
+  "ex": "I was born in Cairo.",
+  "exAr": "أنا اتولدت في القاهرة."
+ },
+ "922": {
+  "ex": "I wake my brother at six.",
+  "exAr": "بصحّي أخويا الساعة ستة."
+ },
+ "724": {
+  "ex": "Cairo is a big city.",
+  "exAr": "القاهرة مدينة كبيرة."
+ },
+ "725": {
+  "ex": "My town is small.",
+  "exAr": "بلدتي صغيرة."
+ },
+ "726": {
+  "ex": "My uncle lives in a village.",
+  "exAr": "عمي ساكن في قرية."
+ },
+ "727": {
+  "ex": "Cairo is the capital of Egypt.",
+  "exAr": "القاهرة عاصمة مصر."
+ },
+ "728": {
+  "ex": "I live in a quiet area.",
+  "exAr": "أنا ساكن في منطقة هادية."
+ },
+ "729": {
+  "ex": "This building is very tall.",
+  "exAr": "العمارة دي طويلة أوي."
+ },
+ "730": {
+  "ex": "The post office is near here.",
+  "exAr": "مكتب البريد قريب من هنا."
+ },
+ "731": {
+  "ex": "The police station is next to the bank.",
+  "exAr": "قسم الشرطة جنب البنك."
+ },
+ "732": {
+  "ex": "The children play in the park.",
+  "exAr": "الأطفال بيلعبوا في الجنينة."
+ },
+ "733": {
+  "ex": "We watch a film at the cinema.",
+  "exAr": "بنشوف فيلم في السينما."
+ },
+ "734": {
+  "ex": "There is a theatre in the centre.",
+  "exAr": "فيه مسرح في الوسط."
+ },
+ "735": {
+  "ex": "I play football at the club.",
+  "exAr": "بلعب كورة في النادي."
+ },
+ "736": {
+  "ex": "My brother goes to the gym.",
+  "exAr": "أخويا بيروح الجيم."
+ },
+ "737": {
+  "ex": "The swimming pool is very big.",
+  "exAr": "حمام السباحة كبير أوي."
+ },
+ "738": {
+  "ex": "The mosque is near my house.",
+  "exAr": "الجامع قريب من بيتي."
+ },
+ "739": {
+  "ex": "The shops are in the centre.",
+  "exAr": "المحلات في الوسط."
+ },
+ "740": {
+  "ex": "The car park is behind the building.",
+  "exAr": "الباركنج ورا العمارة."
+ },
+ "741": {
+  "ex": "This is a nice place.",
+  "exAr": "ده مكان حلو."
+ },
+ "742": {
+  "ex": "We buy from the local shop.",
+  "exAr": "بنشتري من المحل المحلي."
+ },
+ "743": {
+  "ex": "We visit the zoo on Friday.",
+  "exAr": "بنزور حديقة الحيوان يوم الجمعة."
+ },
+ "744": {
+  "ex": "My uncle has a big farm.",
+  "exAr": "عمي عنده مزرعة كبيرة."
+ },
+ "745": {
+  "ex": "Look at the shop window.",
+  "exAr": "بص على فاترينة المحل."
+ },
+ "746": {
+  "ex": "A pedestrian walks on this street.",
+  "exAr": "المار بيتمشى في الشارع ده."
+ },
+ "747": {
+  "ex": "I work downtown in the city.",
+  "exAr": "بشتغل في وسط البلد."
+ },
+ "748": {
+  "ex": "I live in a quiet suburb.",
+  "exAr": "أنا ساكن في ضواحي هادية."
+ },
+ "749": {
+  "ex": "The exit is on the left.",
+  "exAr": "المخرج على الشمال."
+ },
+ "750": {
+  "ex": "We sit on a bench.",
+  "exAr": "بنقعد على دكة."
+ },
+ "751": {
+  "ex": "The lamp post is near the park.",
+  "exAr": "عمود النور جنب الجنينة."
+ },
+ "752": {
+  "ex": "The street is very quiet.",
+  "exAr": "الشارع هادي أوي."
+ },
+ "753": {
+  "ex": "My father is busy today.",
+  "exAr": "أبويا مشغول النهاردة."
+ },
+ "754": {
+  "ex": "This road is dangerous.",
+  "exAr": "الطريق ده خطر."
+ },
+ "755": {
+  "ex": "This building is very modern.",
+  "exAr": "العمارة دي حديثة أوي."
+ },
+ "756": {
+  "ex": "My grandfather is old.",
+  "exAr": "جدي كبير في السن."
+ },
+ "757": {
+  "ex": "I have a new phone.",
+  "exAr": "عندي تليفون جديد."
+ },
+ "758": {
+  "ex": "Their house is big.",
+  "exAr": "بيتهم كبير."
+ },
+ "759": {
+  "ex": "My room is small.",
+  "exAr": "أوضتي صغيرة."
+ },
+ "760": {
+  "ex": "My office is in a tall building.",
+  "exAr": "مكتبي في عمارة طويلة."
+ },
+ "761": {
+  "ex": "Your bag is very nice.",
+  "exAr": "شنطتك حلوة أوي."
+ },
+ "762": {
+  "ex": "The park is near my house.",
+  "exAr": "الجنينة قريبة من بيتي."
+ },
+ "763": {
+  "ex": "I work in the city centre.",
+  "exAr": "بشتغل في وسط البلد."
+ },
+ "764": {
+  "ex": "The shop is next to the bank.",
+  "exAr": "المحل جنب البنك."
+ },
+ "765": {
+  "ex": "The pool is full of water.",
+  "exAr": "حمام السباحة مليان مياه."
+ },
+ "766": {
+  "ex": "This park is very popular.",
+  "exAr": "الجنينة دي مشهورة أوي."
+ },
+ "658": {
+  "ex": "I want to travel to Turkey.",
+  "exAr": "عايز أسافر تركيا."
+ },
+ "659": {
+  "ex": "We have a nice trip.",
+  "exAr": "عندنا رحلة حلوة."
+ },
+ "660": {
+  "ex": "The journey takes three hours.",
+  "exAr": "المشوار بياخد تلات ساعات."
+ },
+ "661": {
+  "ex": "The airport is far from here.",
+  "exAr": "المطار بعيد من هنا."
+ },
+ "662": {
+  "ex": "The plane is very fast.",
+  "exAr": "الطيارة سريعة أوي."
+ },
+ "663": {
+  "ex": "Our flight is at nine.",
+  "exAr": "رحلتنا الساعة تسعة."
+ },
+ "664": {
+  "ex": "I buy a ticket for the train.",
+  "exAr": "بشتري تذكرة للقطر."
+ },
+ "665": {
+  "ex": "My passport is in my bag.",
+  "exAr": "جواز سفري في شنطتي."
+ },
+ "666": {
+  "ex": "My luggage is very heavy.",
+  "exAr": "شنط السفر بتاعتي تقيلة أوي."
+ },
+ "667": {
+  "ex": "I have one big suitcase.",
+  "exAr": "عندي شنطة سفر كبيرة."
+ },
+ "668": {
+  "ex": "We check in at the airport.",
+  "exAr": "بنعمل إجراءات السفر في المطار."
+ },
+ "669": {
+  "ex": "I go by train to Cairo.",
+  "exAr": "بروح القاهرة بالقطر."
+ },
+ "670": {
+  "ex": "The station is near the hotel.",
+  "exAr": "المحطة قريبة من الفندق."
+ },
+ "671": {
+  "ex": "I take the bus to work.",
+  "exAr": "بركب الباص للشغل."
+ },
+ "672": {
+  "ex": "The bus stop is over there.",
+  "exAr": "موقف الأتوبيس هناك."
+ },
+ "673": {
+  "ex": "We take a taxi to the airport.",
+  "exAr": "بناخد تاكسي للمطار."
+ },
+ "674": {
+  "ex": "My father has a new car.",
+  "exAr": "أبويا عنده عربية جديدة."
+ },
+ "675": {
+  "ex": "I drive to work every day.",
+  "exAr": "بسوق للشغل كل يوم."
+ },
+ "676": {
+  "ex": "I ride my bike to school.",
+  "exAr": "بركب عجلتي للمدرسة."
+ },
+ "677": {
+  "ex": "My bike is very old.",
+  "exAr": "عجلتي قديمة أوي."
+ },
+ "678": {
+  "ex": "He goes by motorbike.",
+  "exAr": "بيروح بالموتوسيكل."
+ },
+ "679": {
+  "ex": "I walk to the shop.",
+  "exAr": "بمشي للمحل."
+ },
+ "680": {
+  "ex": "The road is very long.",
+  "exAr": "الطريق طويل أوي."
+ },
+ "681": {
+  "ex": "My street is quiet.",
+  "exAr": "شارعي هادي."
+ },
+ "682": {
+  "ex": "I look at the map.",
+  "exAr": "ببص على الخريطة."
+ },
+ "683": {
+  "ex": "We sleep in a small hotel.",
+  "exAr": "بننام في فندق صغير."
+ },
+ "684": {
+  "ex": "I want to book a room.",
+  "exAr": "عايز أحجز أوضة."
+ },
+ "685": {
+  "ex": "The children play on the beach.",
+  "exAr": "الأطفال بيلعبوا على الشط."
+ },
+ "686": {
+  "ex": "The sea is very blue.",
+  "exAr": "البحر أزرق أوي."
+ },
+ "687": {
+  "ex": "We climb the mountain.",
+  "exAr": "بنطلع الجبل."
+ },
+ "688": {
+  "ex": "The museum is open today.",
+  "exAr": "المتحف مفتوح النهاردة."
+ },
+ "689": {
+  "ex": "A tourist asks about the hotel.",
+  "exAr": "سائح بيسأل عن الفندق."
+ },
+ "690": {
+  "ex": "I need a visa for Turkey.",
+  "exAr": "محتاج تأشيرة لتركيا."
+ },
+ "691": {
+  "ex": "We want to rent a car.",
+  "exAr": "عايزين نأجر عربية."
+ },
+ "692": {
+  "ex": "The traffic is very bad.",
+  "exAr": "المرور وحش أوي."
+ },
+ "693": {
+  "ex": "Stop at the traffic light.",
+  "exAr": "قف عند إشارة المرور."
+ },
+ "694": {
+  "ex": "Turn left at the bank.",
+  "exAr": "خد شمال عند البنك."
+ },
+ "695": {
+  "ex": "Turn right after the school.",
+  "exAr": "خد يمين بعد المدرسة."
+ },
+ "696": {
+  "ex": "The bank is near here.",
+  "exAr": "البنك قريب من هنا."
+ },
+ "697": {
+  "ex": "The airport is far.",
+  "exAr": "المطار بعيد."
+ },
+ "698": {
+  "ex": "The sea is in the north.",
+  "exAr": "البحر في الشمال."
+ },
+ "699": {
+  "ex": "Aswan is in the south.",
+  "exAr": "أسوان في الجنوب."
+ },
+ "700": {
+  "ex": "The sun comes from the east.",
+  "exAr": "الشمس بتطلع من الشرق."
+ },
+ "701": {
+  "ex": "Alexandria is in the west.",
+  "exAr": "إسكندرية في الغرب."
+ },
+ "702": {
+  "ex": "Please come here now.",
+  "exAr": "تعالى هنا دلوقتي لو سمحت."
+ },
+ "703": {
+  "ex": "The shop is there.",
+  "exAr": "المحل هناك."
+ },
+ "704": {
+  "ex": "I go to school by bus.",
+  "exAr": "بروح المدرسة بالباص."
+ },
+ "705": {
+  "ex": "Come with me, please.",
+  "exAr": "تعالى معايا لو سمحت."
+ },
+ "706": {
+  "ex": "We arrive at nine.",
+  "exAr": "بنوصل الساعة تسعة."
+ },
+ "707": {
+  "ex": "I leave home at seven.",
+  "exAr": "بخرج من البيت الساعة سبعة."
+ },
+ "708": {
+  "ex": "Wait for me, please.",
+  "exAr": "استنى عليا لو سمحت."
+ },
+ "709": {
+  "ex": "The train is on time.",
+  "exAr": "القطر في الميعاد."
+ },
+ "710": {
+  "ex": "The train leaves from platform number two.",
+  "exAr": "القطر بيقوم من رصيف رقم اتنين."
+ },
+ "711": {
+  "ex": "I buy a one-way ticket.",
+  "exAr": "بشتري تذكرة ذهاب فقط."
+ },
+ "712": {
+  "ex": "She buys a return ticket.",
+  "exAr": "بتشتري تذكرة ذهاب وعودة."
+ },
+ "713": {
+  "ex": "How do I get to the station?",
+  "exAr": "أروح المحطة إزاي؟"
+ },
+ "714": {
+  "ex": "Where is the airport, please?",
+  "exAr": "المطار فين لو سمحت؟"
+ },
+ "715": {
+  "ex": "I'd like a ticket to Cairo.",
+  "exAr": "عايز تذكرة للقاهرة."
+ },
+ "716": {
+  "ex": "The boat is near the land.",
+  "exAr": "المركب قريب من الأرض."
+ },
+ "717": {
+  "ex": "My bicycle is new.",
+  "exAr": "عجلتي جديدة."
+ },
+ "718": {
+  "ex": "We visit a small island.",
+  "exAr": "بنزور جزيرة صغيرة."
+ },
+ "719": {
+  "ex": "The station is one kilometre away.",
+  "exAr": "المحطة بعيدة كيلومتر واحد."
+ },
+ "720": {
+  "ex": "The door is one metre wide.",
+  "exAr": "الباب عرضه متر واحد."
+ },
+ "721": {
+  "ex": "The beach is one mile away.",
+  "exAr": "الشط بعيد ميل واحد."
+ },
+ "722": {
+  "ex": "The land near the sea is green.",
+  "exAr": "الأرض جنب البحر خضرا."
+ },
+ "723": {
+  "ex": "We are on vacation this week.",
+  "exAr": "احنا في أجازة الأسبوع ده."
+ },
+ "449": {
+  "ex": "I work in a big office.",
+  "exAr": "بشتغل في مكتب كبير."
+ },
+ "450": {
+  "ex": "My job is very good.",
+  "exAr": "شغلي كويس أوي."
+ },
+ "451": {
+  "ex": "My office is near the bank.",
+  "exAr": "مكتبي قريب من البنك."
+ },
+ "452": {
+  "ex": "He works in a big company.",
+  "exAr": "بيشتغل في شركة كبيرة."
+ },
+ "453": {
+  "ex": "Our business is small.",
+  "exAr": "شغلنا صغير."
+ },
+ "454": {
+  "ex": "A customer wants a new phone.",
+  "exAr": "عميل عايز تليفون جديد."
+ },
+ "455": {
+  "ex": "I pay for the coffee.",
+  "exAr": "بدفع حساب القهوة."
+ },
+ "456": {
+  "ex": "I have an interview today.",
+  "exAr": "عندي مقابلة عمل النهاردة."
+ },
+ "457": {
+  "ex": "The meeting starts at ten.",
+  "exAr": "الاجتماع بيبدأ الساعة عشرة."
+ },
+ "458": {
+  "ex": "I write a letter to my friend.",
+  "exAr": "بكتب خطاب لصاحبي."
+ },
+ "459": {
+  "ex": "I write the report today.",
+  "exAr": "بكتب التقرير النهاردة."
+ },
+ "460": {
+  "ex": "I send a message to Ali.",
+  "exAr": "ببعت رسالة لعلي."
+ },
+ "461": {
+  "ex": "I call my mother every day.",
+  "exAr": "بكلم أمي كل يوم."
+ },
+ "462": {
+  "ex": "The deadline is on Thursday.",
+  "exAr": "آخر ميعاد التسليم يوم الخميس."
+ },
+ "463": {
+  "ex": "I have a good plan.",
+  "exAr": "عندي خطة حلوة."
+ },
+ "464": {
+  "ex": "I send the email now.",
+  "exAr": "ببعت الإيميل دلوقتي."
+ },
+ "465": {
+  "ex": "Please fill this form.",
+  "exAr": "املا الاستمارة دي لو سمحت."
+ },
+ "466": {
+  "ex": "My brother is a driver.",
+  "exAr": "أخويا سواق."
+ },
+ "467": {
+  "ex": "My uncle is a farmer.",
+  "exAr": "عمي فلاح."
+ },
+ "468": {
+  "ex": "My father is a police officer.",
+  "exAr": "أبويا ظابط شرطة."
+ },
+ "469": {
+  "ex": "She is a shop assistant.",
+  "exAr": "هي بائعة."
+ },
+ "470": {
+  "ex": "My cousin is an artist.",
+  "exAr": "ابن عمي فنان."
+ },
+ "471": {
+  "ex": "He is a famous actor.",
+  "exAr": "هو ممثل مشهور."
+ },
+ "472": {
+  "ex": "She is a good actress.",
+  "exAr": "هي ممثلة كويسة."
+ },
+ "473": {
+  "ex": "My sister is a singer.",
+  "exAr": "أختي مطربة."
+ },
+ "474": {
+  "ex": "He is a good writer.",
+  "exAr": "هو كاتب كويس."
+ },
+ "475": {
+  "ex": "Every worker has a car.",
+  "exAr": "كل عامل عنده عربية."
+ },
+ "476": {
+  "ex": "My career is important for me.",
+  "exAr": "مساري المهني مهم ليا."
+ },
+ "477": {
+  "ex": "Reading is a good skill.",
+  "exAr": "القراية مهارة حلوة."
+ },
+ "478": {
+  "ex": "Our team is very strong.",
+  "exAr": "فريقنا قوي أوي."
+ },
+ "479": {
+  "ex": "I have a part-time job.",
+  "exAr": "عندي شغل دوام جزئي."
+ },
+ "480": {
+  "ex": "She has a full-time job.",
+  "exAr": "عندها شغل دوام كامل."
+ },
+ "481": {
+  "ex": "He works overtime today.",
+  "exAr": "هو بيشتغل وقت إضافي النهاردة."
+ },
+ "482": {
+  "ex": "We rest at break time.",
+  "exAr": "بنرتاح في وقت الراحة."
+ },
+ "483": {
+  "ex": "I start work at nine.",
+  "exAr": "ببدأ الشغل الساعة تسعة."
+ },
+ "484": {
+  "ex": "I finish work at five.",
+  "exAr": "بخلص الشغل الساعة خمسة."
+ },
+ "485": {
+  "ex": "I want to get a job.",
+  "exAr": "عايز ألاقي شغل."
+ },
+ "486": {
+  "ex": "I apply for a job online.",
+  "exAr": "بقدم على وظيفة على النت."
+ },
+ "487": {
+  "ex": "I look for a job every day.",
+  "exAr": "بدور على شغل كل يوم."
+ },
+ "488": {
+  "ex": "You must work hard.",
+  "exAr": "لازم تشتغل بجد."
+ },
+ "489": {
+  "ex": "I work in an office in Cairo.",
+  "exAr": "بشتغل في مكتب في القاهرة."
+ },
+ "490": {
+  "ex": "I work from home on Friday.",
+  "exAr": "بشتغل من البيت يوم الجمعة."
+ },
+ "491": {
+  "ex": "I work as a teacher in a school.",
+  "exAr": "أنا بشتغل مدرس في مدرسة."
+ },
+ "492": {
+  "ex": "I need money for the bus.",
+  "exAr": "محتاج فلوس للباص."
+ },
+ "493": {
+  "ex": "He gets a promotion today.",
+  "exAr": "هو خد ترقية النهاردة."
+ },
+ "494": {
+  "ex": "This product is very good.",
+  "exAr": "المنتج ده كويس أوي."
+ },
+ "495": {
+  "ex": "The party is a big success.",
+  "exAr": "الحفلة نجاح كبير."
+ },
+ "496": {
+  "ex": "I read your post today.",
+  "exAr": "قريت منشورك النهاردة."
+ },
+ "497": {
+  "ex": "The police are near the bank.",
+  "exAr": "الشرطة قريبة من البنك."
+ },
+ "350": {
+  "ex": "My school is very big.",
+  "exAr": "مدرستي كبيرة أوي."
+ },
+ "351": {
+  "ex": "My sister is at university.",
+  "exAr": "أختي في الجامعة."
+ },
+ "352": {
+  "ex": "My brother is at college.",
+  "exAr": "أخويا في الكلية."
+ },
+ "353": {
+  "ex": "My class starts at eight.",
+  "exAr": "فصلي بيبدأ الساعة تمانية."
+ },
+ "354": {
+  "ex": "The classroom is very big.",
+  "exAr": "الفصل كبير أوي."
+ },
+ "355": {
+  "ex": "The lesson is easy today.",
+  "exAr": "الدرس سهل النهاردة."
+ },
+ "356": {
+  "ex": "My teacher is very kind.",
+  "exAr": "مدرسي طيب أوي."
+ },
+ "357": {
+  "ex": "I am a student here.",
+  "exAr": "أنا طالب هنا."
+ },
+ "358": {
+  "ex": "English is my favourite subject.",
+  "exAr": "الإنجليزي مادتي المفضلة."
+ },
+ "359": {
+  "ex": "I do my homework every day.",
+  "exAr": "بعمل واجبي كل يوم."
+ },
+ "360": {
+  "ex": "I have an exam tomorrow.",
+  "exAr": "عندي امتحان بكرة."
+ },
+ "361": {
+  "ex": "The test is very easy.",
+  "exAr": "الاختبار سهل أوي."
+ },
+ "362": {
+  "ex": "This book is very nice.",
+  "exAr": "الكتاب ده حلو أوي."
+ },
+ "363": {
+  "ex": "My notebook is on the desk.",
+  "exAr": "كشكولي على المكتب."
+ },
+ "364": {
+  "ex": "I write with a blue pen.",
+  "exAr": "بكتب بقلم جاف أزرق."
+ },
+ "365": {
+  "ex": "I draw with a pencil.",
+  "exAr": "برسم بقلم رصاص."
+ },
+ "366": {
+  "ex": "My ruler is thirty centimetres.",
+  "exAr": "مسطرتي تلاتين سنتيمتر."
+ },
+ "367": {
+  "ex": "Open your book at page ten.",
+  "exAr": "افتح كتابك على صفحة عشرة."
+ },
+ "368": {
+  "ex": "I need some paper, please.",
+  "exAr": "محتاج ورق لو سمحت."
+ },
+ "369": {
+  "ex": "I use a dictionary in class.",
+  "exAr": "بستخدم قاموس في الفصل."
+ },
+ "370": {
+  "ex": "The library is very quiet.",
+  "exAr": "المكتبة هادية أوي."
+ },
+ "371": {
+  "ex": "My computer is very old.",
+  "exAr": "الكمبيوتر بتاعي قديم أوي."
+ },
+ "372": {
+  "ex": "The mouse is next to the computer.",
+  "exAr": "الماوس جنب الكمبيوتر."
+ },
+ "373": {
+  "ex": "I use the internet every day.",
+  "exAr": "بستخدم النت كل يوم."
+ },
+ "374": {
+  "ex": "I send an email to my teacher.",
+  "exAr": "ببعت إيميل لمدرسي."
+ },
+ "375": {
+  "ex": "This website is very useful.",
+  "exAr": "الويبسايت ده مفيد أوي."
+ },
+ "376": {
+  "ex": "My phone is in my bag.",
+  "exAr": "تليفوني في شنطتي."
+ },
+ "377": {
+  "ex": "What is your phone number?",
+  "exAr": "رقم تليفونك كام؟"
+ },
+ "378": {
+  "ex": "I study English every day.",
+  "exAr": "بدرس إنجليزي كل يوم."
+ },
+ "379": {
+  "ex": "I speak Arabic at home.",
+  "exAr": "بتكلم عربي في البيت."
+ },
+ "380": {
+  "ex": "Science is my favourite subject.",
+  "exAr": "العلوم مادتي المفضلة."
+ },
+ "381": {
+  "ex": "We study history on Monday.",
+  "exAr": "بندرس تاريخ يوم الاتنين."
+ },
+ "382": {
+  "ex": "Geography is very interesting.",
+  "exAr": "الجغرافيا ممتعة أوي."
+ },
+ "383": {
+  "ex": "Art is my favourite lesson.",
+  "exAr": "الفن درسي المفضل."
+ },
+ "384": {
+  "ex": "I listen to music at night.",
+  "exAr": "بسمع موسيقى بالليل."
+ },
+ "385": {
+  "ex": "Sport is good for you.",
+  "exAr": "الرياضة كويسة ليك."
+ },
+ "386": {
+  "ex": "We play in the break.",
+  "exAr": "بنلعب في الفسحة."
+ },
+ "387": {
+  "ex": "The holiday starts next week.",
+  "exAr": "الأجازة بتبدأ الأسبوع الجاي."
+ },
+ "388": {
+  "ex": "I study English at home.",
+  "exAr": "بدرس إنجليزي في البيت."
+ },
+ "389": {
+  "ex": "I learn new words every day.",
+  "exAr": "بتعلم كلمات جديدة كل يوم."
+ },
+ "390": {
+  "ex": "I read a book every week.",
+  "exAr": "بقرا كتاب كل أسبوع."
+ },
+ "391": {
+  "ex": "I write my name here.",
+  "exAr": "بكتب اسمي هنا."
+ },
+ "392": {
+  "ex": "I listen to the teacher.",
+  "exAr": "بسمع المدرس."
+ },
+ "393": {
+  "ex": "I practise English every day.",
+  "exAr": "بتدرب على الإنجليزي كل يوم."
+ },
+ "394": {
+  "ex": "I remember your name.",
+  "exAr": "أنا فاكر اسمك."
+ },
+ "395": {
+  "ex": "Don't forget your book.",
+  "exAr": "ما تنساش كتابك."
+ },
+ "396": {
+  "ex": "Please explain the lesson.",
+  "exAr": "اشرح الدرس لو سمحت."
+ },
+ "397": {
+  "ex": "Check your answers, please.",
+  "exAr": "راجع إجاباتك لو سمحت."
+ },
+ "398": {
+  "ex": "Your answer is correct.",
+  "exAr": "إجابتك صح."
+ },
+ "399": {
+  "ex": "I have one mistake.",
+  "exAr": "عندي غلطة واحدة."
+ },
+ "400": {
+  "ex": "You are right about that.",
+  "exAr": "انت صح في كده."
+ },
+ "401": {
+  "ex": "This answer is wrong.",
+  "exAr": "الإجابة دي غلط."
+ },
+ "402": {
+  "ex": "This test is very easy.",
+  "exAr": "الاختبار ده سهل أوي."
+ },
+ "403": {
+  "ex": "The exam is very difficult.",
+  "exAr": "الامتحان صعب أوي."
+ },
+ "404": {
+  "ex": "English is hard for me.",
+  "exAr": "الإنجليزي صعب عليا."
+ },
+ "405": {
+  "ex": "The film is very boring.",
+  "exAr": "الفيلم ممل أوي."
+ },
+ "406": {
+  "ex": "This story is very interesting.",
+  "exAr": "القصة دي ممتعة أوي."
+ },
+ "407": {
+  "ex": "This lesson is very important.",
+  "exAr": "الدرس ده مهم أوي."
+ },
+ "408": {
+  "ex": "I am ready for the exam.",
+  "exAr": "أنا جاهز للامتحان."
+ },
+ "409": {
+  "ex": "The class begins at nine.",
+  "exAr": "الفصل بيبدأ الساعة تسعة."
+ },
+ "410": {
+  "ex": "I start work at eight.",
+  "exAr": "ببدأ الشغل الساعة تمانية."
+ },
+ "411": {
+  "ex": "I finish my homework now.",
+  "exAr": "بخلص واجبي دلوقتي."
+ },
+ "412": {
+  "ex": "The end of the story is sad.",
+  "exAr": "نهاية القصة حزينة."
+ },
+ "413": {
+  "ex": "My classmate is very kind.",
+  "exAr": "زميلي في الفصل طيب أوي."
+ },
+ "414": {
+  "ex": "We work in one group.",
+  "exAr": "بنشتغل في مجموعة واحدة."
+ },
+ "415": {
+  "ex": "Our project is about school.",
+  "exAr": "مشروعنا عن المدرسة."
+ },
+ "416": {
+  "ex": "I write notes in class.",
+  "exAr": "بكتب ملاحظات في الفصل."
+ },
+ "417": {
+  "ex": "The timetable is on the wall.",
+  "exAr": "جدول الحصص على الحيطة."
+ },
+ "418": {
+  "ex": "My result is very good.",
+  "exAr": "نتيجتي كويسة أوي."
+ },
+ "419": {
+  "ex": "I read a short article.",
+  "exAr": "بقرا مقال قصير."
+ },
+ "420": {
+  "ex": "Read the first paragraph.",
+  "exAr": "اقرا الفقرة الأولى."
+ },
+ "421": {
+  "ex": "This phrase is very useful.",
+  "exAr": "العبارة دي مفيدة أوي."
+ },
+ "422": {
+  "ex": "My spelling is not good.",
+  "exAr": "التهجئة بتاعتي مش كويسة."
+ },
+ "423": {
+  "ex": "Read the text, please.",
+  "exAr": "اقرا النص لو سمحت."
+ },
+ "424": {
+  "ex": "I practise my writing every day.",
+  "exAr": "بتدرب على الكتابة كل يوم."
+ },
+ "425": {
+  "ex": "Reading is my favourite hobby.",
+  "exAr": "القراية هوايتي المفضلة."
+ },
+ "426": {
+  "ex": "I need more practice.",
+  "exAr": "محتاج تمرين أكتر."
+ },
+ "427": {
+  "ex": "We discuss the text in class.",
+  "exAr": "بنناقش النص في الفصل."
+ },
+ "428": {
+  "ex": "Describe your house, please.",
+  "exAr": "اوصف بيتك لو سمحت."
+ },
+ "429": {
+  "ex": "This description is very short.",
+  "exAr": "الوصف ده قصير أوي."
+ },
+ "430": {
+  "ex": "Compare these two pictures.",
+  "exAr": "قارن بين الصورتين دول."
+ },
+ "431": {
+  "ex": "Complete the sentence, please.",
+  "exAr": "كمل الجملة لو سمحت."
+ },
+ "432": {
+  "ex": "I want to improve my English.",
+  "exAr": "عايز أحسن إنجليزيتي."
+ },
+ "433": {
+  "ex": "Guess the meaning of the word.",
+  "exAr": "خمن معنى الكلمة."
+ },
+ "434": {
+  "ex": "What does this word mean?",
+  "exAr": "الكلمة دي معناها إيه؟"
+ },
+ "435": {
+  "ex": "Look at the chart, please.",
+  "exAr": "بص على الرسم البياني لو سمحت."
+ },
+ "436": {
+  "ex": "I like this design.",
+  "exAr": "بحب التصميم ده."
+ },
+ "437": {
+  "ex": "Read the dialogue with your friend.",
+  "exAr": "اقرا الحوار مع صاحبك."
+ },
+ "438": {
+  "ex": "The title is on the first page.",
+  "exAr": "العنوان في الصفحة الأولى."
+ },
+ "439": {
+  "ex": "The topic is about food.",
+  "exAr": "الموضوع عن الأكل."
+ },
+ "440": {
+  "ex": "Read the last section.",
+  "exAr": "اقرا القسم الأخير."
+ },
+ "441": {
+  "ex": "I write a list of words.",
+  "exAr": "بكتب قائمة كلمات."
+ },
+ "442": {
+  "ex": "Read the first line.",
+  "exAr": "اقرا السطر الأول."
+ },
+ "443": {
+  "ex": "This story is very funny.",
+  "exAr": "القصة دي مضحكة أوي."
+ },
+ "444": {
+  "ex": "This rule is easy.",
+  "exAr": "القاعدة دي سهلة."
+ },
+ "445": {
+  "ex": "He is a famous scientist.",
+  "exAr": "هو عالم مشهور."
+ },
+ "446": {
+  "ex": "The book is from the last century.",
+  "exAr": "الكتاب من القرن اللي فات."
+ },
+ "447": {
+  "ex": "I like Arabic culture.",
+  "exAr": "بحب الثقافة العربية."
+ },
+ "448": {
+  "ex": "The festival is in April.",
+  "exAr": "المهرجان في أبريل."
+ },
+ "792": {
+  "ex": "My hobby is football.",
+  "exAr": "هوايتي الكورة."
+ },
+ "793": {
+  "ex": "I read in my free time.",
+  "exAr": "بقرا في وقت فراغي."
+ },
+ "794": {
+  "ex": "I enjoy playing football.",
+  "exAr": "بستمتع بلعب الكورة."
+ },
+ "795": {
+  "ex": "I hate cold weather.",
+  "exAr": "بكره الجو البارد."
+ },
+ "796": {
+  "ex": "I prefer tea to coffee.",
+  "exAr": "بفضل الشاي على القهوة."
+ },
+ "797": {
+  "ex": "I play football every Friday.",
+  "exAr": "بلعب كورة كل جمعة."
+ },
+ "798": {
+  "ex": "I can dance very well.",
+  "exAr": "أعرف أرقص كويس أوي."
+ },
+ "799": {
+  "ex": "She can sing very well.",
+  "exAr": "هي بتغني كويس أوي."
+ },
+ "800": {
+  "ex": "I draw a small house.",
+  "exAr": "برسم بيت صغير."
+ },
+ "801": {
+  "ex": "I paint the wall blue.",
+  "exAr": "بلون الحيطة أزرق."
+ },
+ "802": {
+  "ex": "I swim in the sea.",
+  "exAr": "بعوم في البحر."
+ },
+ "803": {
+  "ex": "I run every morning.",
+  "exAr": "بجري كل صباح."
+ },
+ "804": {
+  "ex": "I play football with my friends.",
+  "exAr": "بلعب كورة مع أصحابي."
+ },
+ "805": {
+  "ex": "She plays tennis on Friday.",
+  "exAr": "بتلعب تنس يوم الجمعة."
+ },
+ "806": {
+  "ex": "We play volleyball at the club.",
+  "exAr": "بنلعب كرة طايرة في النادي."
+ },
+ "807": {
+  "ex": "This game is very easy.",
+  "exAr": "اللعبة دي سهلة أوي."
+ },
+ "808": {
+  "ex": "He is a good player.",
+  "exAr": "هو لاعب كويس."
+ },
+ "809": {
+  "ex": "The match starts at eight.",
+  "exAr": "الماتش بيبدأ الساعة تمانية."
+ },
+ "810": {
+  "ex": "I want to win today.",
+  "exAr": "عايز أكسب النهاردة."
+ },
+ "811": {
+  "ex": "We don't want to lose.",
+  "exAr": "مش عايزين نخسر."
+ },
+ "812": {
+  "ex": "We watch a film at night.",
+  "exAr": "بنشوف فيلم بالليل."
+ },
+ "813": {
+  "ex": "This movie is very nice.",
+  "exAr": "الفيلم ده حلو أوي."
+ },
+ "814": {
+  "ex": "I like this song.",
+  "exAr": "بحب الأغنية دي."
+ },
+ "815": {
+  "ex": "I read a magazine every week.",
+  "exAr": "بقرا مجلة كل أسبوع."
+ },
+ "816": {
+  "ex": "My father reads the newspaper.",
+  "exAr": "أبويا بيقرا الجريدة."
+ },
+ "817": {
+  "ex": "I watch a TV programme.",
+  "exAr": "بتفرج على برنامج تليفزيوني."
+ },
+ "818": {
+  "ex": "My brother plays a video game.",
+  "exAr": "أخويا بيلعب لعبة فيديو."
+ },
+ "819": {
+  "ex": "I have a small camera.",
+  "exAr": "عندي كاميرا صغيرة."
+ },
+ "820": {
+  "ex": "This photo is very nice.",
+  "exAr": "الصورة دي حلوة أوي."
+ },
+ "821": {
+  "ex": "This photograph is very old.",
+  "exAr": "الصورة الفوتوغرافية دي قديمة أوي."
+ },
+ "822": {
+  "ex": "I take a photo of the sea.",
+  "exAr": "بصور البحر."
+ },
+ "823": {
+  "ex": "I play the guitar.",
+  "exAr": "بلعب جيتار."
+ },
+ "824": {
+  "ex": "She plays the piano well.",
+  "exAr": "بتعزف بيانو كويس."
+ },
+ "825": {
+  "ex": "He plays the violin.",
+  "exAr": "بيعزف كمان."
+ },
+ "826": {
+  "ex": "The concert starts at eight.",
+  "exAr": "الحفلة الموسيقية بتبدأ الساعة تمانية."
+ },
+ "827": {
+  "ex": "We have a party today.",
+  "exAr": "عندنا حفلة النهاردة."
+ },
+ "828": {
+  "ex": "We play cards at night.",
+  "exAr": "بنلعب كوتشينة بالليل."
+ },
+ "829": {
+  "ex": "This painting is very beautiful.",
+  "exAr": "اللوحة دي جميلة أوي."
+ },
+ "830": {
+  "ex": "I relax at the weekend.",
+  "exAr": "برتاح في الويك إند."
+ },
+ "831": {
+  "ex": "Football is a lot of fun.",
+  "exAr": "الكورة متعة كبيرة."
+ },
+ "832": {
+  "ex": "My friend is a funny man.",
+  "exAr": "صاحبي راجل مضحك."
+ },
+ "833": {
+  "ex": "I am happy today.",
+  "exAr": "أنا مبسوط النهاردة."
+ },
+ "834": {
+  "ex": "The children are bored.",
+  "exAr": "الأطفال زهقانين."
+ },
+ "835": {
+  "ex": "The match is very exciting.",
+  "exAr": "الماتش مثير أوي."
+ },
+ "836": {
+  "ex": "I am excited about the trip.",
+  "exAr": "أنا متحمس للرحلة."
+ },
+ "837": {
+  "ex": "Football is my favourite sport.",
+  "exAr": "الكورة رياضتي المفضلة."
+ },
+ "838": {
+  "ex": "What do you do in your free time?",
+  "exAr": "بتعمل إيه في وقت فراغك؟"
+ },
+ "839": {
+  "ex": "I like playing football with my friends.",
+  "exAr": "بحب ألعب كورة مع أصحابي."
+ },
+ "840": {
+  "ex": "I don't like watching TV at night.",
+  "exAr": "مش بحب أتفرج على التليفزيون بالليل."
+ },
+ "841": {
+  "ex": "My favourite sport is swimming.",
+  "exAr": "رياضتي المفضلة العوم."
+ },
+ "842": {
+  "ex": "Let's go out tonight.",
+  "exAr": "يلا نخرج الليلة."
+ },
+ "843": {
+  "ex": "Dancing is a lot of fun.",
+  "exAr": "الرقص متعة كبيرة."
+ },
+ "844": {
+  "ex": "My sister is a good dancer.",
+  "exAr": "أختي راقصة كويسة."
+ },
+ "845": {
+  "ex": "My sister plays in a band.",
+  "exAr": "أختي بتعزف في فرقة."
+ },
+ "846": {
+  "ex": "The children play with a ball.",
+  "exAr": "الأطفال بيلعبوا بكورة."
+ },
+ "847": {
+  "ex": "Swimming is good for you.",
+  "exAr": "العوم كويس ليك."
+ },
+ "848": {
+  "ex": "The singer is a big star.",
+  "exAr": "المطرب نجم كبير."
+ },
+ "1083": {
+  "ex": "The cat is a small animal.",
+  "exAr": "القطة حيوان صغير."
+ },
+ "1084": {
+  "ex": "My cat is white.",
+  "exAr": "قطتي بيضا."
+ },
+ "1085": {
+  "ex": "My dog is very big.",
+  "exAr": "كلبي كبير أوي."
+ },
+ "1086": {
+  "ex": "The bird is in the tree.",
+  "exAr": "العصفورة على الشجرة."
+ },
+ "1087": {
+  "ex": "The horse runs very fast.",
+  "exAr": "الحصان بيجري بسرعة أوي."
+ },
+ "1088": {
+  "ex": "The cow gives us milk.",
+  "exAr": "البقرة بتدينا لبن."
+ },
+ "1089": {
+  "ex": "The duck swims in the river.",
+  "exAr": "البطة بتعوم في النهر."
+ },
+ "1090": {
+  "ex": "The sheep is white.",
+  "exAr": "الخروف أبيض."
+ },
+ "1091": {
+  "ex": "An elephant is very big.",
+  "exAr": "الفيل كبير أوي."
+ },
+ "1092": {
+  "ex": "The lion is a strong animal.",
+  "exAr": "السبع حيوان قوي."
+ },
+ "1093": {
+  "ex": "There is a snake in the garden.",
+  "exAr": "فيه تعبان في الجنينة."
+ },
+ "1094": {
+  "ex": "The tree is very tall.",
+  "exAr": "الشجرة طويلة أوي."
+ },
+ "1095": {
+  "ex": "This flower is red.",
+  "exAr": "الزهرة دي حمرا."
+ },
+ "1096": {
+  "ex": "The plant needs water.",
+  "exAr": "النبات محتاج مياه."
+ },
+ "1097": {
+  "ex": "The river is very long.",
+  "exAr": "النهر طويل أوي."
+ },
+ "1098": {
+  "ex": "The air is clean here.",
+  "exAr": "الهوا نضيف هنا."
+ },
+ "1099": {
+  "ex": "We make a fire at night.",
+  "exAr": "بنعمل نار بالليل."
+ },
+ "1100": {
+  "ex": "The stars are in space.",
+  "exAr": "النجوم في الفضاء."
+ },
+ "1101": {
+  "ex": "The sound is very loud.",
+  "exAr": "الصوت عالي أوي."
+ },
+ "923": {
+  "ex": "This book is very good.",
+  "exAr": "الكتاب ده كويس أوي."
+ },
+ "924": {
+  "ex": "The weather is bad today.",
+  "exAr": "الجو وحش النهاردة."
+ },
+ "925": {
+  "ex": "Her hair is very long.",
+  "exAr": "شعرها طويل أوي."
+ },
+ "926": {
+  "ex": "The story is very short.",
+  "exAr": "القصة قصيرة أوي."
+ },
+ "927": {
+  "ex": "My brother is very young.",
+  "exAr": "أخويا صغير في السن أوي."
+ },
+ "928": {
+  "ex": "I am sad today.",
+  "exAr": "أنا زعلان النهاردة."
+ },
+ "929": {
+  "ex": "My father is angry with me.",
+  "exAr": "أبويا غضبان مني."
+ },
+ "930": {
+  "ex": "The train is very fast.",
+  "exAr": "القطر سريع أوي."
+ },
+ "931": {
+  "ex": "The bus is very slow.",
+  "exAr": "الباص بطيء أوي."
+ },
+ "932": {
+  "ex": "She is kind to children.",
+  "exAr": "هي طيبة مع الأطفال."
+ },
+ "933": {
+  "ex": "My neighbours are very friendly.",
+  "exAr": "جيراني ودودين أوي."
+ },
+ "934": {
+  "ex": "He is a famous singer.",
+  "exAr": "هو مطرب مشهور."
+ },
+ "935": {
+  "ex": "The bus is full today.",
+  "exAr": "الباص مليان النهاردة."
+ },
+ "936": {
+  "ex": "This story is true.",
+  "exAr": "القصة دي حقيقية."
+ },
+ "937": {
+  "ex": "This answer is false.",
+  "exAr": "الإجابة دي غير صحيحة."
+ },
+ "938": {
+  "ex": "We are in the same class.",
+  "exAr": "احنا في نفس الفصل."
+ },
+ "939": {
+  "ex": "Our bags are different.",
+  "exAr": "شنطنا مختلفة."
+ },
+ "940": {
+  "ex": "This book is better.",
+  "exAr": "الكتاب ده أحسن."
+ },
+ "941": {
+  "ex": "He is the best player.",
+  "exAr": "هو أحسن لاعب."
+ },
+ "942": {
+  "ex": "Many people live here.",
+  "exAr": "ناس كتير ساكنة هنا."
+ },
+ "943": {
+  "ex": "I don't have much time.",
+  "exAr": "معايايش وقت كتير."
+ },
+ "944": {
+  "ex": "I have a few books.",
+  "exAr": "عندي شوية كتب."
+ },
+ "945": {
+  "ex": "I have a little money.",
+  "exAr": "معايا شوية فلوس."
+ },
+ "946": {
+  "ex": "All my friends are here.",
+  "exAr": "كل أصحابي هنا."
+ },
+ "947": {
+  "ex": "I have some bread.",
+  "exAr": "عندي شوية عيش."
+ },
+ "948": {
+  "ex": "I don't have any money.",
+  "exAr": "معايايش فلوس."
+ },
+ "949": {
+  "ex": "Every student has a book.",
+  "exAr": "كل طالب عنده كتاب."
+ },
+ "950": {
+  "ex": "The other shop is cheaper.",
+  "exAr": "المحل التاني أرخص."
+ },
+ "951": {
+  "ex": "I want another cup of tea.",
+  "exAr": "عايز كوباية شاي تانية."
+ },
+ "952": {
+  "ex": "I have only one brother.",
+  "exAr": "عندي أخ واحد بس."
+ },
+ "953": {
+  "ex": "This is a real story.",
+  "exAr": "دي قصة حقيقية."
+ },
+ "954": {
+  "ex": "The cat is very fat.",
+  "exAr": "القطة تخينة أوي."
+ },
+ "955": {
+  "ex": "The wall is very high.",
+  "exAr": "الحيطة عالية أوي."
+ },
+ "956": {
+  "ex": "This is a quick answer.",
+  "exAr": "دي إجابة سريعة."
+ },
+ "957": {
+  "ex": "Your English is perfect.",
+  "exAr": "إنجليزيتك مثالية."
+ },
+ "958": {
+  "ex": "The film is terrible.",
+  "exAr": "الفيلم فظيع."
+ },
+ "959": {
+  "ex": "This idea is great.",
+  "exAr": "الفكرة دي عظيمة."
+ },
+ "960": {
+  "ex": "The view is amazing.",
+  "exAr": "المنظر مذهل."
+ },
+ "961": {
+  "ex": "Your work is fantastic.",
+  "exAr": "شغلك رائع."
+ },
+ "962": {
+  "ex": "This name is very common.",
+  "exAr": "الاسم ده شائع أوي."
+ },
+ "963": {
+  "ex": "I have enough money.",
+  "exAr": "معايا فلوس كفاية."
+ },
+ "964": {
+  "ex": "I need an extra chair.",
+  "exAr": "محتاج كرسي زيادة."
+ },
+ "965": {
+  "ex": "I am fine today.",
+  "exAr": "أنا كويس النهاردة."
+ },
+ "966": {
+  "ex": "Sit in the front.",
+  "exAr": "اقعد في القدام."
+ },
+ "967": {
+  "ex": "This room is very large.",
+  "exAr": "الأوضة دي كبيرة أوي."
+ },
+ "968": {
+  "ex": "This is the main street.",
+  "exAr": "ده الشارع الأساسي."
+ },
+ "969": {
+  "ex": "This juice is natural.",
+  "exAr": "العصير ده طبيعي."
+ },
+ "970": {
+  "ex": "Don't be negative today.",
+  "exAr": "متكونش سلبي النهاردة."
+ },
+ "971": {
+  "ex": "Be positive about your exam.",
+  "exAr": "خليك إيجابي في امتحانك."
+ },
+ "972": {
+  "ex": "Is it possible today?",
+  "exAr": "ده ممكن النهاردة؟"
+ },
+ "973": {
+  "ex": "Your sister is very pretty.",
+  "exAr": "أختك جميلة أوي."
+ },
+ "974": {
+  "ex": "Today is a special day.",
+  "exAr": "النهاردة يوم مميز."
+ },
+ "975": {
+  "ex": "Our houses are similar.",
+  "exAr": "بيوتنا متشابهة."
+ },
+ "976": {
+  "ex": "This book is very useful.",
+  "exAr": "الكتاب ده مفيد أوي."
+ },
+ "977": {
+  "ex": "We have a wonderful day.",
+  "exAr": "عندنا يوم رائع."
+ },
+ "978": {
+  "ex": "I am interested in English.",
+  "exAr": "أنا مهتم بالإنجليزي."
+ },
+ "979": {
+  "ex": "This is my personal book.",
+  "exAr": "ده كتابي الشخصي."
+ },
+ "1037": {
+  "ex": "The pen is in my bag.",
+  "exAr": "القلم في شنطتي."
+ },
+ "1038": {
+  "ex": "The book is on the table.",
+  "exAr": "الكتاب على الترابيزة."
+ },
+ "1039": {
+  "ex": "I am at home now.",
+  "exAr": "أنا في البيت دلوقتي."
+ },
+ "1040": {
+  "ex": "I go to school by bus.",
+  "exAr": "بروح المدرسة بالباص."
+ },
+ "1041": {
+  "ex": "I am from Egypt.",
+  "exAr": "أنا من مصر."
+ },
+ "1042": {
+  "ex": "I go with my friend.",
+  "exAr": "بروح مع صاحبي."
+ },
+ "1043": {
+  "ex": "I drink tea without sugar.",
+  "exAr": "بشرب شاي من غير سكر."
+ },
+ "1044": {
+  "ex": "This gift is for you.",
+  "exAr": "الهدية دي ليك."
+ },
+ "1045": {
+  "ex": "This is a cup of tea.",
+  "exAr": "دي كوباية شاي."
+ },
+ "1046": {
+  "ex": "I go by bus.",
+  "exAr": "بروح بالباص."
+ },
+ "1047": {
+  "ex": "We talk about school.",
+  "exAr": "بنتكلم عن المدرسة."
+ },
+ "1048": {
+  "ex": "The cat is under the table.",
+  "exAr": "القطة تحت الترابيزة."
+ },
+ "1049": {
+  "ex": "The lamp is over the table.",
+  "exAr": "اللمبة فوق الترابيزة."
+ },
+ "1050": {
+  "ex": "The picture is above the door.",
+  "exAr": "الصورة فوق الباب."
+ },
+ "1051": {
+  "ex": "The box is below the window.",
+  "exAr": "العلبة تحت الشباك."
+ },
+ "1052": {
+  "ex": "The bank is between two shops.",
+  "exAr": "البنك بين محلين."
+ },
+ "1053": {
+  "ex": "The garden is behind the house.",
+  "exAr": "الجنينة ورا البيت."
+ },
+ "1054": {
+  "ex": "The car is in front of the house.",
+  "exAr": "العربية قدام البيت."
+ },
+ "1055": {
+  "ex": "Sit next to me.",
+  "exAr": "اقعد جنبي."
+ },
+ "1056": {
+  "ex": "The mosque is opposite my school.",
+  "exAr": "الجامع قصاد مدرستي."
+ },
+ "1057": {
+  "ex": "The children play outside.",
+  "exAr": "الأطفال بيلعبوا بره."
+ },
+ "1058": {
+  "ex": "I go up the stairs.",
+  "exAr": "بطلع السلم."
+ },
+ "1059": {
+  "ex": "I go down the stairs.",
+  "exAr": "بنزل السلم."
+ },
+ "1060": {
+  "ex": "She goes into the shop.",
+  "exAr": "هي بتدخل المحل."
+ },
+ "1061": {
+  "ex": "He comes out of the house.",
+  "exAr": "هو بيخرج من البيت."
+ },
+ "1062": {
+  "ex": "We walk through the park.",
+  "exAr": "بنمشي من خلال الجنينة."
+ },
+ "1063": {
+  "ex": "We walk across the street.",
+  "exAr": "بنعدي الشارع."
+ },
+ "1064": {
+  "ex": "We sit around the table.",
+  "exAr": "بنقعد حوالين الترابيزة."
+ },
+ "1065": {
+  "ex": "I am happy because you are here.",
+  "exAr": "أنا مبسوط علشان انت هنا."
+ },
+ "1066": {
+  "ex": "I am tired, so I sleep.",
+  "exAr": "أنا تعبان، فبنام."
+ },
+ "1067": {
+  "ex": "I am tired but happy.",
+  "exAr": "أنا تعبان بس مبسوط."
+ },
+ "1068": {
+  "ex": "I like tea and coffee.",
+  "exAr": "بحب الشاي والقهوة."
+ },
+ "1069": {
+  "ex": "Do you want tea or coffee?",
+  "exAr": "عايز شاي ولا قهوة؟"
+ },
+ "1070": {
+  "ex": "I also like football.",
+  "exAr": "أنا كمان بحب الكورة."
+ },
+ "1071": {
+  "ex": "The bag is too big.",
+  "exAr": "الشنطة كبيرة أوي."
+ },
+ "1072": {
+  "ex": "If you are tired, sleep.",
+  "exAr": "لو تعبان، نام."
+ },
+ "1073": {
+  "ex": "This film is really good.",
+  "exAr": "الفيلم ده كويس بجد."
+ },
+ "1074": {
+  "ex": "This book is very nice.",
+  "exAr": "الكتاب ده حلو أوي."
+ },
+ "1075": {
+  "ex": "The test is quite easy.",
+  "exAr": "الاختبار سهل شوية."
+ },
+ "1076": {
+  "ex": "I am just a student.",
+  "exAr": "أنا طالب بس."
+ },
+ "1077": {
+  "ex": "I am still at work.",
+  "exAr": "أنا لسه في الشغل."
+ },
+ "1078": {
+  "ex": "We study together every day.",
+  "exAr": "بندرس مع بعض كل يوم."
+ },
+ "1079": {
+  "ex": "The shop is off the main road.",
+  "exAr": "المحل بعيد عن الطريق الرئيسي."
+ },
+ "1080": {
+  "ex": "My father is out now.",
+  "exAr": "أبويا بره دلوقتي."
+ },
+ "1081": {
+  "ex": "The school is far away.",
+  "exAr": "المدرسة بعيدة."
+ },
+ "1082": {
+  "ex": "I am late because of the rain.",
+  "exAr": "أنا متأخر بسبب المطر."
+ },
+ "1102": {
+  "ex": "I have a good idea.",
+  "exAr": "عندي فكرة حلوة."
+ },
+ "1103": {
+  "ex": "I have a small problem.",
+  "exAr": "عندي مشكلة صغيرة."
+ },
+ "1104": {
+  "ex": "What is the reason?",
+  "exAr": "السبب إيه؟"
+ },
+ "1105": {
+  "ex": "This situation is difficult.",
+  "exAr": "الموقف ده صعب."
+ },
+ "1106": {
+  "ex": "I need more information.",
+  "exAr": "محتاج معلومات أكتر."
+ },
+ "1107": {
+  "ex": "This is a true fact.",
+  "exAr": "دي حقيقة."
+ },
+ "1108": {
+  "ex": "I need one thing.",
+  "exAr": "محتاج حاجة واحدة."
+ },
+ "1109": {
+  "ex": "The party is a big event.",
+  "exAr": "الحفلة حدث كبير."
+ },
+ "1110": {
+  "ex": "I take an English course.",
+  "exAr": "باخد كورس إنجليزي."
+ },
+ "1111": {
+  "ex": "Tell me one detail.",
+  "exAr": "قوللي تفصيلة واحدة."
+ },
+ "1112": {
+  "ex": "There is a small difference.",
+  "exAr": "فيه فرق صغير."
+ },
+ "1113": {
+  "ex": "I like your style.",
+  "exAr": "بحب ستايلك."
+ },
+ "1114": {
+  "ex": "This is a good point.",
+  "exAr": "دي نقطة كويسة."
+ },
+ "1115": {
+  "ex": "This is my favourite part.",
+  "exAr": "ده الجزء المفضل عندي."
+ },
+ "1116": {
+  "ex": "I eat a piece of cake.",
+  "exAr": "باكل قطعة كيكة."
+ },
+ "1117": {
+  "ex": "I buy a pair of shoes.",
+  "exAr": "بشتري جوز جزم."
+ },
+ "1118": {
+  "ex": "I am a member of the club.",
+  "exAr": "أنا عضو في النادي."
+ },
+ "1119": {
+  "ex": "He is my work partner.",
+  "exAr": "هو شريكي في الشغل."
+ },
+ "1120": {
+  "ex": "The world is very big.",
+  "exAr": "العالم كبير أوي."
+ },
+ "1121": {
+  "ex": "My life is good.",
+  "exAr": "حياتي حلوة."
+ },
+ "1122": {
+  "ex": "This object is very old.",
+  "exAr": "الشيء ده قديم أوي."
+ },
+ "1123": {
+  "ex": "What type of car is this?",
+  "exAr": "ده نوع عربية إيه؟"
+ },
+ "1124": {
+  "ex": "This is a good action.",
+  "exAr": "ده تصرف كويس."
+ },
+ "1125": {
+  "ex": "Football is my favourite activity.",
+  "exAr": "الكورة نشاطي المفضل."
+ },
+ "1126": {
+  "ex": "Thank you for your advice.",
+  "exAr": "شكرا على نصيحتك."
+ },
+ "1127": {
+  "ex": "I read a new blog.",
+  "exAr": "بقرا بلوج جديد."
+ },
+ "1128": {
+  "ex": "However, I am tired now.",
+  "exAr": "لكن، أنا تعبان دلوقتي."
+ },
+ "1129": {
+  "ex": "I have an interest in music.",
+  "exAr": "عندي اهتمام بالموسيقى."
+ },
+ "1130": {
+  "ex": "I have a lot of books.",
+  "exAr": "عندي كتب كتير."
+ },
+ "1131": {
+  "ex": "This is a new model.",
+  "exAr": "ده موديل جديد."
+ },
+ "1132": {
+  "ex": "I buy things online.",
+  "exAr": "بشتري حاجات أونلاين."
+ },
+ "1133": {
+  "ex": "I want your opinion.",
+  "exAr": "عايز رأيك."
+ },
+ "1134": {
+  "ex": "Every reader likes this blog.",
+  "exAr": "كل قارئ بيحب البلوج ده."
+ },
+ "1135": {
+  "ex": "I like online shopping.",
+  "exAr": "بحب التسوق الأونلاين."
+ },
+ "1136": {
+  "ex": "This statement is true.",
+  "exAr": "الإفادة دي صحيحة."
+ },
+ "1137": {
+  "ex": "I watch TV at night.",
+  "exAr": "بتفرج على التليفزيون بالليل."
+ },
+ "1138": {
+  "ex": "A visitor comes today.",
+  "exAr": "زائر جاي النهاردة."
+ },
+ "1139": {
+  "ex": "This is a good way.",
+  "exAr": "دي طريقة كويسة."
+ },
+ "1140": {
+  "ex": "He speaks English well.",
+  "exAr": "هو بيتكلم إنجليزي كويس."
+ },
+ "1141": {
+  "ex": "I watch the news every day.",
+  "exAr": "بتفرج على الأخبار كل يوم."
  }
 }

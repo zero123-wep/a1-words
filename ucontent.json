@@ -1689,85 +1689,89 @@
   },
   "read": {
    "title": "My class",
-   "text": "My name is Nada. I am nineteen years old. In my class there are thirty-three students. I have two brothers and one sister. My phone number is 0100 123 4567. My teacher is Mr Ali. He is forty years old.\n\nIn my class the numbers are easy. There are eighteen boys and fifteen girls, and thirty-three desks. Ten students come by bus, eleven walk, and twelve come by car. Sixteen books and seventeen pens are on the table. Sixty pages and seventy words are in the first lesson. My father works with numbers: two hundred pounds a week, a hundred and one days a year, and a million dreams! The price of a pen is zero — it is free.",
+   "text": "My brother is eight years old, and today he does his maths homework at home. My father is a teacher, and he helps us with the homework. «Maths is easy,» he tells us. «Count the chairs.» «One, two, three, four, five, six, seven, eight, nine, ten.» «Good. Now count the books: eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.»\n\nThen my father writes a big number on the paper: twenty-one. «And what is this?» «A hundred!» my brother says. «No, it is a hundred and one.» My father writes two hundred, a thousand and a million. «A million is a lot of money,» he says. «And zero is nothing.» My sister writes the score of the football match: three to zero. In the street there are thirty cars, forty bikes, fifty trees, sixty windows, seventy doors and eighty people. «You are right!» my father says, and my brother is happy.",
    "gloss": [
     [
-     "class",
-     "فصل"
+     "count",
+     "يعد"
     ],
     [
-     "students",
-     "طلبة"
+     "score",
+     "نتيجة"
     ],
     [
-     "brothers",
-     "إخوات"
+     "money",
+     "فلوس"
     ],
     [
-     "years old",
-     "سنة (للعمر)"
+     "paper",
+     "ورق"
+    ],
+    [
+     "homework",
+     "واجب"
     ]
    ],
    "items": [
     {
-     "q": "ندا عندها كام سنة؟",
+     "q": "أخوه عنده كام سنة؟",
      "opts": [
-      "٢٠",
-      "٩٠",
-      "١٩"
-     ],
-     "a": 2,
-     "why": "«I am nineteen years old» — ندا عندها ١٩ سنة."
-    },
-    {
-     "q": "كام طالب في الفصل؟",
-     "opts": [
-      "٣",
-      "١٣",
-      "٣٣"
-     ],
-     "a": 2,
-     "why": "«thirty-three students» = ١٨ ولد + ١٥ بنت = ٣٣، و١٠ باص + ١١ مشي + ١٢ عربية = ٣٣ كمان."
-    },
-    {
-     "q": "عندها كام أخ؟",
-     "opts": [
-      "تلاتة",
-      "اتنين",
-      "واحد"
-     ],
-     "a": 1,
-     "why": "«I have two brothers» — عندها أخين."
-    },
-    {
-     "q": "المدرس عنده كام سنة؟",
-     "opts": [
-      "١٤",
-      "٤٠",
-      "٤"
-     ],
-     "a": 1,
-     "why": "«He is forty years old» — المدرس عنده ٤٠ سنة."
-    },
-    {
-     "q": "فيه كام ولد في الفصل؟",
-     "opts": [
-      "١٨",
-      "١٥",
-      "٣٣"
-     ],
-     "a": 0,
-     "why": "«eighteen boys»."
-    },
-    {
-     "q": "سعر القلم كام؟",
-     "opts": [
-      "صفر (ببلاش)",
-      "مية",
+      "تمانية",
+      "سبعة",
       "عشرة"
      ],
      "a": 0,
-     "why": "«The price of a pen is zero»."
+     "why": "«My brother is eight years old»."
+    },
+    {
+     "q": "أبوه قاله يعد إيه الأول؟",
+     "opts": [
+      "الكتب",
+      "الكراسي",
+      "العربيات"
+     ],
+     "a": 1,
+     "why": "«Count the chairs, my father says»."
+    },
+    {
+     "q": "الكتب طلعت كام؟",
+     "opts": [
+      "عشرة",
+      "مية",
+      "عشرين"
+     ],
+     "a": 2,
+     "why": "«eleven, twelve … twenty»."
+    },
+    {
+     "q": "الرقم اللي أبوهم كتبه على الورق إيه؟",
+     "opts": [
+      "مية وواحد",
+      "مية",
+      "ألف"
+     ],
+     "a": 0,
+     "why": "«No, it is a hundred and one»."
+    },
+    {
+     "q": "أخته كتبت نتيجة الماتش إيه؟",
+     "opts": [
+      "اتنين لصفر",
+      "تلاتة لصفر",
+      "مية لصفر"
+     ],
+     "a": 1,
+     "why": "«three to zero»."
+    },
+    {
+     "q": "في الشارع فيه كام عربية؟",
+     "opts": [
+      "أربعين",
+      "خمسين",
+      "تلاتين"
+     ],
+     "a": 2,
+     "why": "«there are thirty cars»."
     }
    ]
   },
@@ -2635,99 +2639,85 @@
   },
   "read": {
    "title": "My week",
-   "text": "My name is Nada. I am a student. From Sunday to Thursday I go to school. On Friday I visit my family. On Saturday I play football with my friends. My birthday is in April, on the tenth. The first month of the year is January, and the twelfth month is December. Summer is my favourite season, because we have a long holiday.\n\nThe sixth day of the week is Friday, and the seventh is Saturday. The eleventh month is November, and the hundredth day of the year is in April.",
+   "text": "My sister has a big calendar in her room. «The first day of school is on Monday, the third of September,» she says. «The second day is on Tuesday, the fourth. On Wednesday, the fifth, there is a test. On Thursday, the sixth, we have a football match. «We rest on Friday, the seventh, and on Saturday, the eighth. Sunday, the ninth, is a school day too.»»\n\nThen she reads the months: January, February, March, April, May, June, July, August, September, October, November and December. «In October, the tenth month, we have a holiday. In November, the eleventh month, there is an exam. In December, the twelfth month, the weather is cold.» Then she finds a problem: her calendar says «the thirty-first of April», but April has only thirty days. She looks at the last line: «The twentieth of April is my birthday, and the twenty-first of April is my sister's birthday. The thirtieth of April is the last day of the month, and the hundredth day of the year is in April too.»",
    "gloss": [
     [
-     "visit",
-     "أزور"
+     "calendar",
+     "تقويم"
     ],
     [
-     "family",
-     "عيلة"
-    ],
-    [
-     "season",
-     "فصل من السنة"
+     "months",
+     "شهور"
     ],
     [
      "holiday",
      "أجازة"
     ],
     [
-     "twelfth",
-     "الثاني عشر"
+     "last",
+     "آخر"
     ]
    ],
    "items": [
     {
-     "q": "ندى بتروح المدرسة من إمتى لإمتى؟",
+     "q": "أول يوم مدرسة يوم إيه؟",
      "opts": [
-      "الحد للخميس",
-      "الاتنين للجمعة",
-      "السبت للحد"
-     ],
-     "a": 0,
-     "why": "«From Sunday to Thursday»."
-    },
-    {
-     "q": "بتعمل إيه يوم الجمعة؟",
-     "opts": [
-      "بتزور عيلتها",
-      "بتلعب كورة",
-      "بتروح المدرسة"
-     ],
-     "a": 0,
-     "why": "«On Friday I visit my family»."
-    },
-    {
-     "q": "عيد ميلادها في أنهي تاريخ؟",
-     "opts": [
-      "١٠ أبريل",
-      "١٢ أبريل",
-      "٣ أبريل"
-     ],
-     "a": 0,
-     "why": "«in April, on the tenth»."
-    },
-    {
-     "q": "أول شهر في السنة إيه؟",
-     "opts": [
-      "يناير",
-      "ديسمبر",
-      "مايو"
-     ],
-     "a": 0,
-     "why": "«The first month is January»."
-    },
-    {
-     "q": "بتحب الصيف ليه؟",
-     "opts": [
-      "عشان الأجازة الطويلة",
-      "عشان الحر",
-      "عشان المدرسة"
-     ],
-     "a": 0,
-     "why": "«because we have a long holiday»."
-    },
-    {
-     "q": "اليوم السادس في الأسبوع إيه؟",
-     "opts": [
-      "الجمعة",
-      "التلات",
-      "الأربع"
-     ],
-     "a": 0,
-     "why": "«the sixth day is Friday» — بعد الخميس."
-    },
-    {
-     "q": "اليوم السابع إيه؟",
-     "opts": [
-      "السبت",
-      "الأربع",
+      "الحد",
+      "الاتنين",
       "الجمعة"
      ],
+     "a": 1,
+     "why": "«The first day of school is on Monday, the third of September»."
+    },
+    {
+     "q": "الاختبار يوم إيه؟",
+     "opts": [
+      "الأربعاء",
+      "الخميس",
+      "السبت"
+     ],
      "a": 0,
-     "why": "«the seventh is Saturday» — آخر يوم في الأسبوع."
+     "why": "«On Wednesday, the fifth, there is a test»."
+    },
+    {
+     "q": "ماتش الكورة يوم إيه؟",
+     "opts": [
+      "الجمعة",
+      "الاتنين",
+      "الخميس"
+     ],
+     "a": 2,
+     "why": "«On Thursday, the sixth, we have a football match»."
+    },
+    {
+     "q": "إجازة في شهر إيه؟",
+     "opts": [
+      "نوفمبر",
+      "أكتوبر",
+      "ديسمبر"
+     ],
+     "a": 1,
+     "why": "«In October, the tenth month, we have a holiday»."
+    },
+    {
+     "q": "المشكلة اللي لقيتها إيه؟",
+     "opts": [
+      "التقويم مكتوب فيه تلاتين وواحد أبريل وأبريل ٣٠ يوم بس",
+      "مفيش إجازة",
+      "التقويم قديم"
+     ],
+     "a": 0,
+     "why": "«her calendar says the thirty-first of April, but April has only thirty days»."
+    },
+    {
+     "q": "عيد ميلادها إمتى؟",
+     "opts": [
+      "عشرين أبريل",
+      "واحد وعشرين أبريل",
+      "تلاتين أبريل"
+     ],
+     "a": 0,
+     "why": "«The twentieth of April is my birthday»."
     }
    ]
   },
@@ -3151,99 +3141,99 @@
   },
   "read": {
    "title": "My day",
-   "text": "My name is Hany. I usually get up at six o'clock. I have breakfast and then I go to work by bus. I start work at eight and finish at four. I sometimes have lunch with my friends. In the evening I study English for one hour. I never watch TV at night because I am tired.\n\nToday is Monday. Tomorrow is Tuesday and yesterday was Sunday. Now I am at home, and soon I will sleep. Tonight I study for one hour. I work every day for a week, and then I rest for a month. Every year I learn something new. I always drink tea in the morning, and I often read at night. The second lesson is my favourite.",
+   "text": "What time is it? It is seven o'clock in the morning. I get up early every day, and I never get up late. In the afternoon I am at school, and in the evening I study for one hour. At night I sleep for eight hours. My clock is on the wall, and the time is the same every morning. The second is short, and the minute is long.\n\nToday is Monday, tomorrow is Tuesday, and «yesterday» is the day before today. Today my father is late for work, so he runs to the bus. Tonight I study English for thirty minutes, and now I write a letter. Then I go to bed soon. Every week I read one book, every month I visit my uncle, and every year I learn something new. My mother always drinks tea in the morning, and my father usually reads at night. I often play football, sometimes I swim, and I never watch TV in the day. A minute is sixty seconds, and a day is twenty-four hours.",
    "gloss": [
     [
+     "time",
+     "وقت"
+    ],
+    [
+     "early",
+     "بدري"
+    ],
+    [
+     "late",
+     "متأخر"
+    ],
+    [
      "usually",
-     "عادةً"
+     "عادة"
     ],
     [
-     "breakfast",
-     "فطار"
-    ],
-    [
-     "start",
-     "أبدأ"
-    ],
-    [
-     "finish",
-     "أخلص"
-    ],
-    [
-     "tired",
-     "تعبان"
+     "sometimes",
+     "ساعات"
     ]
    ],
    "items": [
     {
-     "q": "هاني بيصحى الساعة كام؟",
+     "q": "الساعة كام في الصبح؟",
      "opts": [
-      "8:00",
-      "4:00",
-      "6:00"
-     ],
-     "a": 2,
-     "why": "at six o'clock."
-    },
-    {
-     "q": "بيروح الشغل إزاي؟",
-     "opts": [
-      "بالعربية",
-      "بالأتوبيس",
-      "ماشي"
+      "ستة",
+      "سبعة",
+      "تمانية"
      ],
      "a": 1,
-     "why": "by bus."
+     "why": "«It is seven o'clock in the morning»."
     },
     {
-     "q": "بيبدأ شغل الساعة كام؟",
+     "q": "هو بيصحى بدري ولا متأخر؟",
      "opts": [
-      "6",
-      "4",
-      "8"
+      "متأخر دايمًا",
+      "ساعات",
+      "بدري دايمًا"
      ],
      "a": 2,
-     "why": "I start work at eight."
+     "why": "«I get up early every day, and I never get up late»."
     },
     {
-     "q": "بيعمل إيه بالليل؟",
+     "q": "بيدرس إنجليزي كام دقيقة بالليل؟",
      "opts": [
-      "بيدرس إنجليزي",
-      "بيخرج",
-      "بيتفرج على تلفزيون"
-     ],
-     "a": 0,
-     "why": "In the evening I study English."
-    },
-    {
-     "q": "ليه مش بيتفرج على تلفزيون بالليل؟",
-     "opts": [
-      "لأنه مشغول",
-      "لأنه تعبان",
-      "لأنه مش بيحبه"
+      "ستين",
+      "تلاتين",
+      "عشرين"
      ],
      "a": 1,
-     "why": "because I am tired."
+     "why": "«Tonight I study English for thirty minutes»."
     },
     {
-     "q": "النهاردة إيه؟",
+     "q": "أبوه راح يجري على الباص ليه؟",
      "opts": [
-      "الاتنين",
-      "التلات",
-      "الحد"
+      "عشان متأخر على الشغل",
+      "عشان الرياضة",
+      "عشان المطر"
      ],
      "a": 0,
-     "why": "«Today is Monday»."
+     "why": "«Today my father is late for work, so he runs to the bus»."
     },
     {
-     "q": "بيشرب إيه الصبح؟",
+     "q": "بيروح لعمه كل إيه؟",
      "opts": [
-      "شاي",
-      "قهوة",
-      "لبن"
+      "كل أسبوع",
+      "كل سنة",
+      "كل شهر"
+     ],
+     "a": 2,
+     "why": "«every month I visit my uncle»."
+    },
+    {
+     "q": "الدقيقة كام ثانية؟",
+     "opts": [
+      "ستين",
+      "مية",
+      "تلاتين"
      ],
      "a": 0,
-     "why": "«I always drink tea»."
+     "why": "«A minute is sixty seconds»."
+    },
+    {
+     "q": "هو بيعمل إيه بالليل؟",
+     "opts": [
+      "بيتفرج على التليفزيون",
+      "بيجري",
+      "بينام تمانية ساعات"
+     ],
+     "a": 2,
+     "why": "«At night I sleep for eight hours»."
     }
    ]
   },
@@ -4591,99 +4581,99 @@
   },
   "read": {
    "title": "My family",
-   "text": "My name is Salma. My family is small. My father is an engineer and my mother is a teacher. I have one brother. His name is Karim and he is fifteen. My grandparents live near us. My grandmother makes the best food. We have lunch together every Friday. Next month my cousin is coming from Dubai.\n\nMy dad and my mum visit my grandfather and my grandma every Friday. Their grandson and granddaughter play in the garden.",
+   "text": "My name is Salma. Our family is small: my father, my mother, my brother and me. My father is an engineer and my mother is a teacher. I have one brother. His name is Karim and he is fifteen. My grandparents live near us, and my grandmother makes the best food. We have lunch together every Friday. My dad works in a big company, and my mum works at home.\n\nToday my uncle visits us with his family. He has one son and one daughter, and his daughter is my sister's friend. The baby is very small, and the children play with him. My grandfather and my grandma sit in the garden, and my grandpa tells a funny story. My dad and my mum laugh. Then the baby cries, and everybody helps. «Every parent needs a holiday!» my mother says. Every child in the family is happy. My parents have four children in the house today. My grandparents have one grandson and one granddaughter: Karim and me.",
    "gloss": [
     [
-     "engineer",
-     "مهندس"
+     "family",
+     "عيلة"
     ],
     [
-     "small",
-     "صغير"
+     "grandparents",
+     "الجد والجدة"
     ],
     [
-     "near",
-     "قريب من"
+     "grandson",
+     "حفيد"
     ],
     [
-     "together",
-     "مع بعض"
+     "granddaughter",
+     "حفيدة"
     ],
     [
-     "cousin",
-     "ابن عم/خال"
+     "uncle",
+     "عم / خال"
     ]
    ],
    "items": [
     {
-     "q": "عيلة سلمى كبيرة؟",
+     "q": "عيلة سلمى عاملة إزاي؟",
      "opts": [
-      "لأ، صغيرة",
-      "أيوه كبيرة",
-      "مش معروف"
+      "صغيرة",
+      "كبيرة أوي",
+      "مفيش عيلة"
      ],
      "a": 0,
-     "why": "My family is small."
+     "why": "«My family is small»."
     },
     {
-     "q": "باباها بيشتغل إيه؟",
+     "q": "أبوها بيشتغل إيه؟",
      "opts": [
       "مدرس",
       "دكتور",
       "مهندس"
      ],
      "a": 2,
-     "why": "My father is an engineer."
+     "why": "«My father is an engineer»."
     },
     {
      "q": "أخوها عنده كام سنة؟",
      "opts": [
-      "15",
-      "20",
-      "10"
+      "عشرة",
+      "خمستاشر",
+      "عشرين"
      ],
-     "a": 0,
-     "why": "he is fifteen."
+     "a": 1,
+     "why": "«His name is Karim and he is fifteen»."
     },
     {
      "q": "مين بيعمل أحسن أكل؟",
      "opts": [
       "جدتها",
-      "أختها",
-      "مامتها"
+      "أمها",
+      "عمتها"
      ],
      "a": 0,
-     "why": "My grandmother makes the best food."
+     "why": "«my grandmother makes the best food»."
     },
     {
-     "q": "بيتجمعوا على الغدا إمتى؟",
+     "q": "عمها جاي معاه كام ولد؟",
      "opts": [
-      "كل حد",
-      "كل جمعة",
-      "كل يوم"
+      "اتنين",
+      "تلاتة",
+      "واحد"
+     ],
+     "a": 2,
+     "why": "«He has one son and one daughter»."
+    },
+    {
+     "q": "البيبي عمل إيه؟",
+     "opts": [
+      "ضحك",
+      "عيّط",
+      "نام"
      ],
      "a": 1,
-     "why": "every Friday."
+     "why": "«Then the baby cries»."
     },
     {
-     "q": "بيزوروا مين كل جمعة؟",
+     "q": "الجد والجدة عندهم كام حفيد؟",
      "opts": [
-      "الجد والجدة",
-      "العم",
-      "الخال"
+      "اتنين",
+      "تلاتة",
+      "واحد"
      ],
-     "a": 0,
-     "why": "«my grandfather and my grandma»."
-    },
-    {
-     "q": "مين بيلعب في الجنينة؟",
-     "opts": [
-      "الحفيد والحفيدة",
-      "الولاد",
-      "الكلب"
-     ],
-     "a": 0,
-     "why": "«Their grandson and granddaughter play»."
+     "a": 2,
+     "why": "«My grandparents have one grandson and one granddaughter»."
     }
    ]
   },
@@ -5545,79 +5535,89 @@
   },
   "read": {
    "title": "A message from Dina",
-   "text": "Hi! This is Dina. I am writing about my family. My parents live in Tanta. My brother is a student and his wife is a teacher. They have a baby girl. We visit them every month. My favourite cousin is Salma. She is funny and she helps me with English. What about you? Who is your favourite person in your family?",
+   "text": "This is a small bag. It is not my bag, and it is not your bag. The bag is open, and its colour is blue. «Whose bag is this?» I ask. «It is her bag,» she says. «No, it is his bag,» my brother says. «Who is he?» «He is my friend Ali.» She is my sister, and she is happy to help. We look in the bag together, and my sister writes a small note.\n\nWe look in the bag: there is a book, a pen and a phone. «These are Ali's books, and those are his pens,» my sister says. «What is in that box?» «It is his watch.» «Where is he now?» «He is at home.» «Why is his bag here?» «Because he is with us today.» «When is he here?» «At four o'clock.» «Which phone is his?» «This one.» «How is he today?» «He is fine.» We give him his bag, and he says: «Thank you, you are good friends. Give it to me, please.» My sister and my brother open their bags, and they are happy too. Ali gives us a cake, and we eat it with them in our school.",
    "gloss": [
     [
-     "writing",
-     "بكتب"
+     "whose",
+     "بتاع مين"
     ],
     [
-     "funny",
-     "مضحك"
+     "these",
+     "دول"
     ],
     [
-     "helps",
-     "بيساعد"
+     "those",
+     "دول (بعيد)"
     ],
     [
-     "favourite",
-     "المفضل"
+     "because",
+     "علشان"
     ],
     [
-     "about",
-     "عن"
+     "us",
+     "احنا (مفعول)"
     ]
    ],
    "items": [
     {
-     "q": "دينا بتكتب عن إيه؟",
+     "q": "الشنطة لونها إيه؟",
      "opts": [
-      "شغلها",
-      "عيلتها",
-      "سفرها"
+      "أحمر",
+      "أزرق",
+      "أسود"
      ],
      "a": 1,
-     "why": "about my family."
+     "why": "«The bag is open, and its colour is blue»."
     },
     {
-     "q": "أهلها ساكنين فين؟",
+     "q": "أخته قالت الشنطة بتاعة مين؟",
      "opts": [
-      "طنطا",
-      "القاهرة",
-      "الجيزة"
+      "بتاعتها",
+      "بتاعة علي",
+      "بتاعة أخوها"
      ],
      "a": 0,
-     "why": "live in Tanta."
+     "why": "«It is her bag, my sister says»."
     },
     {
-     "q": "مرات أخوها بتشتغل إيه؟",
+     "q": "في الشنطة إيه؟",
      "opts": [
-      "ممرضة",
-      "مدرسة",
-      "مهندسة"
-     ],
-     "a": 1,
-     "why": "his wife is a teacher."
-    },
-    {
-     "q": "بيزوروهم كل قد إيه؟",
-     "opts": [
-      "كل أسبوع",
-      "كل يوم",
-      "كل شهر"
+      "هدوم",
+      "أكل",
+      "كتاب وقلم وتليفون"
      ],
      "a": 2,
-     "why": "every month."
+     "why": "«there is a book, a pen and a phone»."
     },
     {
-     "q": "سلمى بتساعد دينا في إيه؟",
+     "q": "علي فين دلوقتي؟",
      "opts": [
-      "الإنجليزي",
-      "الرياضيات",
-      "الشغل"
+      "في المدرسة",
+      "في البيت",
+      "في الشغل"
      ],
-     "a": 0,
-     "why": "she helps me with English."
+     "a": 1,
+     "why": "«Where is he now? He is at home»."
+    },
+    {
+     "q": "علي جه إمتى؟",
+     "opts": [
+      "الساعة ستة",
+      "الساعة أربعة",
+      "بكرة"
+     ],
+     "a": 1,
+     "why": "«When is he here? At four o'clock»."
+    },
+    {
+     "q": "علي جابلهم إيه؟",
+     "opts": [
+      "كتاب",
+      "شنطة",
+      "كيك"
+     ],
+     "a": 2,
+     "why": "«Ali gives us a cake»."
     }
    ]
   },
@@ -6409,99 +6409,85 @@
   },
   "read": {
    "title": "A busy morning",
-   "text": "I get up at six o'clock. I take a shower and get dressed. Then I make coffee and have breakfast. I put my keys and phone in my bag and I leave home at seven. I take the bus to work. Sometimes I don't find a seat, so I stand. I start work at eight and I have a break at eleven.\n\nI want to be a teacher, so I try to read every day. I bring my book to the cafe and sit near the window. I stop reading when my friend comes, and we stay for an hour. Before bed I see my family and we talk about the day.",
+   "text": "I get up at six o'clock. I take a shower and get dressed. Then I make coffee and have breakfast. I put my keys and phone in my bag, and I leave home at seven. I take the bus to work. Sometimes I don't find a seat, so I stand. I want to be at work before eight, and I need my bag for that. I keep my bag near the door.\n\nToday I need to be at work early, because I have a meeting at eight. I look in my bag: no keys! I think about the last place. «Do you see my keys?» I ask my sister. «I hear them! They are in the door.» «Show me,» I ask her. «I must bring my keys every day.» I give her a big smile, and she brings me a cup of tea. «Keep your keys in your bag,» she tells me. «I know,» I say. «I try every day!» I cannot stay at home today. I use my phone to call a taxi, and I sit in the car. «Stop here, please,» I say to the driver, and he shows me the way to my office.",
    "gloss": [
     [
-     "shower",
-     "دش"
-    ],
-    [
-     "get dressed",
-     "ألبس"
-    ],
-    [
-     "leave",
-     "أسيب / أمشي"
+     "keys",
+     "مفاتيح"
     ],
     [
      "seat",
-     "كرسي / مكان أقعد فيه"
+     "مكان للقعدة"
     ],
     [
-     "break",
-     "بريك"
+     "taxi",
+     "تاكسي"
+    ],
+    [
+     "office",
+     "مكتب"
     ]
    ],
    "items": [
     {
      "q": "بيصحى الساعة كام؟",
      "opts": [
-      "6",
-      "8",
-      "7"
+      "سبعة",
+      "ستة",
+      "تمانية"
      ],
-     "a": 0,
-     "why": "at six o'clock."
+     "a": 1,
+     "why": "«I get up at six o'clock»."
     },
     {
-     "q": "بيعمل إيه الأول؟",
+     "q": "الاجتماع الساعة كام؟",
      "opts": [
-      "بياخد دش",
-      "بيفطر",
-      "بيشرب قهوة"
+      "تمانية",
+      "ستة",
+      "عشرة"
      ],
      "a": 0,
-     "why": "I take a shower..."
+     "why": "«I have a meeting at eight»."
     },
     {
-     "q": "بيسيب البيت الساعة كام؟",
+     "q": "هو بيدور على إيه؟",
      "opts": [
-      "7",
-      "6",
-      "8"
+      "مفاتيحه",
+      "تليفونه",
+      "شنطته"
      ],
      "a": 0,
-     "why": "I leave home at seven."
+     "why": "«I look in my bag: no keys!»"
     },
     {
-     "q": "بيروح الشغل إزاي؟",
+     "q": "المفاتيح كانت فين؟",
      "opts": [
-      "بالأتوبيس",
-      "ماشي",
-      "بالعربية"
+      "تحت السرير",
+      "في الباب",
+      "في الشنطة"
      ],
-     "a": 0,
-     "why": "I take the bus to work."
+     "a": 1,
+     "why": "«They are in the door»."
     },
     {
-     "q": "ليه بيقف في الأتوبيس؟",
+     "q": "أخته جابتله إيه؟",
      "opts": [
-      "لأنه مش بيلاقي مكان",
-      "لأنه بيحب يقف",
-      "لأنه نازل قريب"
+      "قهوة",
+      "أكل",
+      "كوباية شاي"
      ],
-     "a": 0,
-     "why": "I don't find a seat, so I stand."
+     "a": 2,
+     "why": "«she brings me a cup of tea»."
     },
     {
-     "q": "عايز يبقى إيه؟",
+     "q": "راح الشغل إزاي؟",
      "opts": [
-      "مدرّس",
-      "دكتور",
-      "مهندس"
+      "بالباص",
+      "بتاكسي",
+      "ماشي"
      ],
-     "a": 0,
-     "why": "«I want to be a teacher»."
-    },
-    {
-     "q": "بيقعد فين؟",
-     "opts": [
-      "جنب الشباك",
-      "بره",
-      "على الأرض"
-     ],
-     "a": 0,
-     "why": "«sit near the window»."
+     "a": 1,
+     "why": "«I use my phone to call a taxi, and I sit in the car»."
     }
    ]
   },
@@ -8277,99 +8263,89 @@
   },
   "read": {
    "title": "My flatmate",
-   "text": "I share a flat with my friend Ali. We rent it near the university. Ali is a good flatmate. He washes the dishes and I clean the bathroom. On Fridays we do the housework together. The air conditioner in my room is old, and the tap in the bathroom is broken. We must call the landlord this week.\n\nAt home I have a small box and a basket near the door. My bag is on the chair, near the toilet. I open the window and close the door. Then I turn on the television and listen to the radio. The telephone is on the table, next to the plug. I move the pillow to the bed. My friend wants to rent a flat near me, and he watches a video about it.",
+   "text": "I share a flat with my friend Ali. We rent a flat near the university. Ali is a good flatmate. He washes the dishes and I clean the bathroom. On Fridays we do the housework together. The air conditioner in my room is old, and the tap in the bathroom is broken. The toilet is next to the bath. In summer I turn on the air conditioner every night. I want to move to a bigger room next year, because my box and my basket are in the kitchen.\n\nToday is a bad day. The washing machine stops, and the water is on the floor. «Turn off the tap!» Ali says. I turn off the tap and open the window. My clothes are dirty, so I must wash my clothes by hand. My bag is on the floor, and Ali puts the clothes in a basket. «Close the door, please,» he says. «We must call the landlord.» I use the telephone and he turns on the television. Then I take my toothbrush and toothpaste from the bath, and I put my pillow and my blanket on the bed. «We own a lot of things,» Ali calls from the kitchen. «And we need a plug for the machine.» We move the box near the door together. At night I listen to the radio, and we watch a video. We live at home in a clean flat again.",
    "gloss": [
     [
-     "share",
-     "أشارك"
+     "flatmate",
+     "شريك في الشقة"
     ],
     [
-     "rent",
-     "أجّر"
+     "housework",
+     "شغل البيت"
     ],
     [
-     "dishes",
-     "أطباق"
+     "basket",
+     "سلة"
     ],
     [
-     "landlord",
-     "صاحب الملك"
+     "plug",
+     "فيشة"
     ],
     [
-     "broken",
-     "باظ / مكسور"
+     "blanket",
+     "بطانية"
     ]
    ],
    "items": [
     {
-     "q": "بيسكن مع مين؟",
+     "q": "هو ساكن مع مين؟",
      "opts": [
-      "صاحبه علي",
-      "لوحده",
-      "أخوه"
+      "مع علي",
+      "مع أخوه",
+      "لوحده"
      ],
      "a": 0,
-     "why": "with my friend Ali."
+     "why": "«I share a flat with my friend Ali»."
     },
     {
-     "q": "مين بينضف الحمام؟",
+     "q": "إيه اللي مكسور في الحمام؟",
      "opts": [
-      "محدش",
-      "الكاتب",
-      "علي"
-     ],
-     "a": 1,
-     "why": "I clean the bathroom."
-    },
-    {
-     "q": "بيعملوا شغل البيت إمتى؟",
-     "opts": [
-      "الجمعة",
-      "السبت",
-      "كل يوم"
-     ],
-     "a": 0,
-     "why": "On Fridays."
-    },
-    {
-     "q": "إيه اللي باظ في الحمام؟",
-     "opts": [
-      "الدش",
-      "التواليت",
+      "الباب",
+      "التكييف",
       "الحنفية"
      ],
      "a": 2,
-     "why": "the tap in the bathroom is broken."
+     "why": "«the tap in the bathroom is broken»."
     },
     {
-     "q": "لازم يعملوا إيه الأسبوع ده؟",
+     "q": "الغسالة عملت إيه؟",
      "opts": [
-      "يكلموا صاحب الملك",
-      "يشتروا غسالة",
-      "ينقلوا"
+      "وقفت والمياه وقعت على الأرض",
+      "اشتغلت كويس",
+      "اتحرقت"
      ],
      "a": 0,
-     "why": "call the landlord."
+     "why": "«The washing machine stops, and the water is on the floor»."
     },
     {
-     "q": "فيه إيه جنب الباب؟",
+     "q": "علي قاله يعمل إيه؟",
      "opts": [
-      "علبة وسلة",
-      "طاولة",
-      "تليفون"
+      "يفتح الباب",
+      "ينادي صاحبه",
+      "يقفل الحنفية"
      ],
-     "a": 0,
-     "why": "«a small box and a basket near the door»."
+     "a": 2,
+     "why": "«Turn off the tap!»"
     },
     {
-     "q": "صاحبه عايز يعمل إيه؟",
+     "q": "علي حط الهدوم فين؟",
      "opts": [
-      "يأجر شقة",
-      "يشتري بيت",
-      "يسافر"
+      "على السرير",
+      "في السلة",
+      "في الدولاب"
+     ],
+     "a": 1,
+     "why": "«Ali puts the clothes in a basket»."
+    },
+    {
+     "q": "مين اللي بيتفرج على التليفزيون؟",
+     "opts": [
+      "علي",
+      "الراوي",
+      "جاره"
      ],
      "a": 0,
-     "why": "«wants to rent a flat»."
+     "why": "«I use the telephone and he turns on the television»."
     }
    ]
   },
@@ -8730,99 +8706,99 @@
   },
   "read": {
    "title": "Breakfast in my house",
-   "text": "In my house breakfast is simple. We have bread, cheese, eggs and tea. My father drinks coffee, not tea. My sister doesn't eat eggs because she doesn't like them. She has milk and a banana. We have lunch at three in the afternoon and dinner at nine. My mother cooks rice and chicken on Fridays.\n\nFor breakfast I eat a small snack: bread with butter, salt and pepper. Lunch is my big meal: pasta with meat and a little cheese. In the evening I drink tea and eat fruit.",
+   "text": "In my house breakfast is simple. We have bread, butter, cheese, one egg for every person and tea. My father drinks coffee, not tea. My sister doesn't eat eggs, because she doesn't like them, so she has milk and some bread. I like cheese on my bread.\n\nToday I am very hungry at eleven, so I have a snack: a sandwich with cheese and a glass of juice. At one o'clock we have lunch: rice, meat and a little salt and pepper. My mother cooks pasta on Monday, and we have dinner at nine. «Is there any water?» I ask. «Yes, and there is some milk in the bottle.» In the evening I am thirsty, so I drink tea with sugar. My favourite meal is breakfast. Every meal is good food for me.",
    "gloss": [
     [
-     "simple",
-     "بسيط"
+     "hungry",
+     "جعان"
     ],
     [
-     "because",
-     "لأن"
+     "thirsty",
+     "عطشان"
     ],
     [
-     "cooks",
-     "بتطبخ"
+     "snack",
+     "سندوتش خفيف"
     ],
     [
-     "afternoon",
-     "بعد الضهر"
+     "meal",
+     "وجبة"
     ],
     [
-     "dinner",
-     "عشا"
+     "juice",
+     "عصير"
     ]
    ],
    "items": [
     {
-     "q": "الفطار في بيتهم إيه؟",
+     "q": "الفطار فيه إيه؟",
      "opts": [
-      "عيش وجبنة وبيض وشاي",
-      "بيتزا",
-      "فاكهة بس"
+      "رز ولحمة",
+      "مكرونة",
+      "عيش وزبدة وجبنة وبيض وشاي"
      ],
-     "a": 0,
-     "why": "bread, cheese, eggs and tea."
+     "a": 2,
+     "why": "«We have bread, butter, cheese, eggs and tea»."
     },
     {
-     "q": "باباه بيشرب إيه؟",
+     "q": "أبوها بيشرب إيه؟",
      "opts": [
       "شاي",
-      "لبن",
-      "قهوة"
+      "قهوة",
+      "لبن"
+     ],
+     "a": 1,
+     "why": "«My father drinks coffee, not tea»."
+    },
+    {
+     "q": "أخته مش بتاكل البيض ليه؟",
+     "opts": [
+      "عشان هي عيانة",
+      "عشان مش بتحبه",
+      "عشان مش موجود"
+     ],
+     "a": 1,
+     "why": "«she doesn't eat eggs, because she doesn't like them»."
+    },
+    {
+     "q": "الساعة حداشر عمل إيه؟",
+     "opts": [
+      "نام",
+      "راح الشغل",
+      "أكل سندوتش وجبنة وعصير"
      ],
      "a": 2,
-     "why": "My father drinks coffee."
+     "why": "«I have a snack: a sandwich with cheese and a glass of juice»."
     },
     {
-     "q": "أخته بتاكل بيض؟",
+     "q": "الغدا الساعة كام؟",
      "opts": [
-      "لأ، مش بتحبه",
-      "أيوه كل يوم",
-      "ساعات"
+      "واحدة",
+      "تلاتة",
+      "تسعة"
      ],
      "a": 0,
-     "why": "she doesn't like them."
+     "why": "«At one o'clock we have lunch»."
     },
     {
-     "q": "بتفطر إيه بدل البيض؟",
+     "q": "العشا الساعة كام؟",
      "opts": [
-      "لبن وموزة",
-      "جبنة",
-      "عصير"
-     ],
-     "a": 0,
-     "why": "milk and a banana."
-    },
-    {
-     "q": "مامته بتطبخ إيه يوم الجمعة؟",
-     "opts": [
-      "سمك",
-      "مكرونة",
-      "رز وفراخ"
+      "واحدة",
+      "سبعة",
+      "تسعة"
      ],
      "a": 2,
-     "why": "rice and chicken on Fridays."
+     "why": "«we have dinner at nine»."
     },
     {
-     "q": "بيتاكل إيه على الفطار؟",
+     "q": "هو عطشان بالليل فشرب إيه؟",
      "opts": [
-      "سناك صغير",
-      "عشاء كبير",
-      "لحمة"
+      "شاي بسكر",
+      "عصير",
+      "لبن"
      ],
      "a": 0,
-     "why": "«a small snack»."
-    },
-    {
-     "q": "الغدا بيتكون من إيه؟",
-     "opts": [
-      "باستا باللحمة",
-      "سمك",
-      "سلطة"
-     ],
-     "a": 0,
-     "why": "«pasta with meat»."
+     "why": "«In the evening I am thirsty, so I drink tea with sugar»."
     }
    ]
   },
@@ -9617,99 +9593,99 @@
   },
   "read": {
    "title": "Dinner out",
-   "text": "Last night we went to a small restaurant near the Nile. The waiter brought the menu and we ordered soup, fish and salad. The fish was delicious, but the soup was too hot for me. My friend is a vegetarian, so she ordered pasta with vegetables. At the end we asked for the bill and paid by card. It was a good meal.\n\nMy favourite food is fish with rice. My mother is a good cook, and she loves cooking. She puts honey and cream in the cake. The waitress brings the dish to our table. My father drinks tea, and my mother drinks water. She says: «A good diet is a simple diet.»",
+   "text": "Last night we went to a small restaurant near the Nile. The waiter brought the menu and we ordered soup, fish and salad. The fish was delicious, but the soup was too hot for me. Next to the restaurant there was a cafe, and the restaurant was full of people. There were a lot of dishes on the menu: rice with meat, pasta, and a special dish with lemon and garlic.\n\nMy friend is a vegetarian, so she ordered pasta with garlic and vegetables. The waitress brought a bottle of water and a glass for me. «Do you have any lemon?» my friend asked. «Yes, and we have fresh cream for the dessert.» The coffee was hot and the yoghurt was cold and sour. My friend had a cup of tea with honey. «Who can cook like this?» I asked. «The cooking here is very good,» she said. «This dish is my favourite food.» «Is there any meat in it?» «No, it is a vegetarian dish.» We want to order the same dish again next week. At the end we asked for the bill. The diet of my friend is healthy, and my diet is not!",
    "gloss": [
     [
-     "brought",
-     "جاب"
+     "delicious",
+     "لذيذ"
     ],
     [
-     "ordered",
-     "طلبنا"
+     "sour",
+     "حامض"
     ],
     [
-     "at the end",
-     "في الآخر"
+     "bill",
+     "الحساب"
     ],
     [
-     "paid",
-     "دفعنا"
+     "dish",
+     "طبق / أكلة"
     ],
     [
-     "meal",
-     "وجبة"
+     "vegetarian",
+     "نباتي"
     ]
    ],
    "items": [
     {
-     "q": "راحوا فين؟",
+     "q": "راحوا المطعم إمتى؟",
      "opts": [
-      "كافيه",
-      "مطعم صغير جنب النيل",
-      "بيت صاحبهم"
+      "النهاردة الصبح",
+      "امبارح بالليل",
+      "الأسبوع الجاي"
      ],
      "a": 1,
-     "why": "a small restaurant near the Nile."
+     "why": "«Last night we went to a small restaurant near the Nile»."
     },
     {
      "q": "طلبوا إيه؟",
      "opts": [
       "شوربة وسمك وسلطة",
-      "بيتزا",
-      "فراخ ورز"
+      "مكرونة بس",
+      "لحمة ورز"
      ],
      "a": 0,
-     "why": "soup, fish and salad."
+     "why": "«we ordered soup, fish and salad»."
     },
     {
-     "q": "إيه اللي كان حار أوي؟",
+     "q": "الشوربة كانت عاملة إزاي؟",
+     "opts": [
+      "باردة",
+      "حامضة",
+      "سخنة أوي"
+     ],
+     "a": 2,
+     "why": "«the soup was too hot for me»."
+    },
+    {
+     "q": "صحبته طلبت إيه؟",
+     "opts": [
+      "سمك",
+      "مكرونة بثوم وخضار",
+      "فراخ"
+     ],
+     "a": 1,
+     "why": "«she ordered pasta with garlic and vegetables»."
+    },
+    {
+     "q": "الزبادي كان إيه؟",
+     "opts": [
+      "حلو",
+      "بارد وحامض",
+      "سخن"
+     ],
+     "a": 1,
+     "why": "«the yoghurt was cold and sour»."
+    },
+    {
+     "q": "صحبته شربت إيه؟",
+     "opts": [
+      "شاي بعسل",
+      "قهوة",
+      "عصير"
+     ],
+     "a": 0,
+     "why": "«My friend had a cup of tea with honey»."
+    },
+    {
+     "q": "الأكل اللي هي بتحبه إيه؟",
      "opts": [
       "السمك",
       "الشوربة",
-      "السلطة"
+      "الطبق اللي طلبته"
      ],
-     "a": 1,
-     "why": "the soup was too hot."
-    },
-    {
-     "q": "صاحبته طلبت إيه وليه؟",
-     "opts": [
-      "لحمة",
-      "مكرونة بخضار لأنها نباتية",
-      "سمك"
-     ],
-     "a": 1,
-     "why": "she is a vegetarian, so she ordered pasta with vegetables."
-    },
-    {
-     "q": "دفعوا إزاي؟",
-     "opts": [
-      "بالكارت",
-      "كاش",
-      "من غير فلوس"
-     ],
-     "a": 0,
-     "why": "paid by card."
-    },
-    {
-     "q": "أكلته المفضلة إيه؟",
-     "opts": [
-      "سمك مع رز",
-      "فراخ",
-      "لحمة"
-     ],
-     "a": 0,
-     "why": "«My favourite food is fish with rice»."
-    },
-    {
-     "q": "مين بيجيب الأكل للطاولة؟",
-     "opts": [
-      "الويترس",
-      "الطباخ",
-      "أبوه"
-     ],
-     "a": 0,
-     "why": "«The waitress brings the dish»."
+     "a": 2,
+     "why": "«This dish is my favourite food»."
     }
    ]
   },
@@ -10058,89 +10034,89 @@
   },
   "read": {
    "title": "What I wear",
-   "text": "I work in an office, so I wear a shirt and trousers from Sunday to Thursday. On Friday I wear jeans and a T-shirt. In winter I wear a coat, a scarf and boots. In summer I wear shorts and sandals. I always carry an umbrella in my bag because the weather changes quickly in Cairo. I don't like shopping for clothes, but I like new shoes. My sister wears a skirt in summer. She keeps her money in a wallet and looks at her new watch.",
+   "text": "My sister and I want to visit our aunt in Alexandria. We open the wardrobe and look at our clothes. «I need a shirt, a T-shirt, trousers and jeans,» I say. «And shorts for the beach.» My shoes are near the door, and my sandals are under the bed.\n\nMy sister takes a skirt, a dress, a jacket, a coat and a sweater. «It is cold in the evening, so take a scarf and boots,» my mother says. My father puts a hat on his head, and his glasses are in his hand. He puts his watch and his ring in his wallet. «Don't forget the umbrella,» she adds. «The weather is bad this week.» We have two bags now, and my sister's bag is very heavy.",
    "gloss": [
     [
-     "wear",
-     "يلبس"
+     "wardrobe",
+     "دوالب"
     ],
     [
-     "winter",
-     "الشتا"
+     "heavy",
+     "تقيل"
     ],
     [
-     "carry",
-     "يشيل"
+     "forget",
+     "ينسى"
     ],
     [
      "weather",
-     "الجو"
+     "الطقس"
     ],
     [
-     "quickly",
-     "بسرعة"
+     "boots",
+     "بوت"
     ]
    ],
    "items": [
     {
-     "q": "بيلبس إيه في الشغل؟",
+     "q": "هما رايحين فين؟",
      "opts": [
-      "جينز وتي شيرت",
-      "قميص وبنطلون",
+      "إسكندرية",
+      "أسوان",
+      "طنطا"
+     ],
+     "a": 0,
+     "why": "«We want to visit our aunt in Alexandria»."
+    },
+    {
+     "q": "هو محتاج إيه للبحر؟",
+     "opts": [
+      "بالطو",
+      "بلوفر",
       "شورت"
      ],
-     "a": 1,
-     "why": "a shirt and trousers."
-    },
-    {
-     "q": "بيلبس إيه يوم الجمعة؟",
-     "opts": [
-      "قميص",
-      "بالطو",
-      "جينز وتي شيرت"
-     ],
      "a": 2,
-     "why": "On Friday I wear jeans and a T-shirt."
+     "why": "«And shorts for the beach»."
     },
     {
-     "q": "بيلبس إيه في الشتا؟",
+     "q": "الجزمة الرياضية فين؟",
      "opts": [
-      "تي شيرت",
-      "شورت وصندل",
-      "بالطو وسكارف وبوت"
-     ],
-     "a": 2,
-     "why": "a coat, a scarf and boots."
-    },
-    {
-     "q": "ليه بيشيل شمسية؟",
-     "opts": [
-      "لأن الجو بيتغير بسرعة",
-      "لأنها هدية",
-      "لأنه بيحبها"
+      "جنب الباب",
+      "تحت السرير",
+      "في الدولاب"
      ],
      "a": 0,
-     "why": "because the weather changes quickly."
+     "why": "«My shoes are near the door»."
     },
     {
-     "q": "بيحب يشتري إيه؟",
+     "q": "أمه قالت ياخد إيه عشان الجو بارد بالليل؟",
      "opts": [
-      "هدوم",
-      "جزم جديدة",
-      "مفيش حاجة"
+      "قبعة",
+      "سكارف وبوت",
+      "نضارة"
      ],
      "a": 1,
-     "why": "I like new shoes."
+     "why": "«It is cold in the evening, so take a scarf and boots»."
     },
     {
-     "q": "أخته بتلبس إيه في الصيف؟",
+     "q": "أبوه حط إيه في المحفظة؟",
      "opts": [
-      "جيبة",
-      "بنطلون",
-      "جاكيت"
+      "ساعته والخاتم",
+      "النضارة",
+      "المفتاح"
      ],
      "a": 0,
-     "why": "«wears a skirt»."
+     "why": "«He takes his watch and his ring off, and he puts them in his wallet»."
+    },
+    {
+     "q": "أمه قالت ما ينسوش إيه؟",
+     "opts": [
+      "الجزمة",
+      "الجاكيت",
+      "الشمسية"
+     ],
+     "a": 2,
+     "why": "«Don't forget the umbrella»."
     }
    ]
   },
@@ -10489,89 +10465,99 @@
   },
   "read": {
    "title": "Shopping for a party",
-   "text": "Nour wants a dress for her friend's party. She goes to a clothes shop in the mall. She tries on three dresses: a red one, a blue one and a dark green one. The red dress is too long and the blue one is too expensive. She buys the green dress and a pink bag. She puts the old dress in a shopping bag and takes the bus home. Nour's swimsuit is white and her jacket is grey. She likes both colours.",
+   "text": "Nour wants a dress for her friend's party. She goes to a clothes shop in the mall. She tries on three dresses: a red one, a blue one and a dark green one. The red dress is too long, and the blue one is too expensive. She buys the green dress and a pink bag. She puts the old dress in a shopping bag.\n\nThe shop has many colours: black, white, yellow, brown, grey and purple. Nour likes the purple pyjamas in the window, but she doesn't need them. Her sister needs a swimsuit for the sea. «What colour do you want?» Nour asks. «Blue or green,» her sister says. «Can I try on this dress?» Nour asks the man. «Of course.» She puts on the green dress and looks in the mirror. At home her mother says: «Take off your shoes and put on your pyjamas.» Her sister wants to wear the blue swimsuit.",
    "gloss": [
-    [
-     "party",
-     "حفلة"
-    ],
-    [
-     "mall",
-     "مول"
-    ],
     [
      "tries on",
      "بتقيس"
     ],
     [
-     "expensive",
-     "غالي"
+     "colours",
+     "ألوان"
     ],
     [
-     "old",
-     "قديم"
+     "pyjamas",
+     "بيجامة"
+    ],
+    [
+     "swimsuit",
+     "مايوه"
+    ],
+    [
+     "shopping bag",
+     "شنطة التسوق"
     ]
    ],
    "items": [
     {
-     "q": "نور عايزة إيه؟",
+     "q": "نور عايزة تشتري إيه؟",
      "opts": [
-      "شنطة بس",
-      "فستان لحفلة",
+      "بيجامة",
+      "فستان",
       "جزمة"
      ],
      "a": 1,
-     "why": "a dress for her friend's party."
+     "why": "«Nour wants a dress for her friend's party»."
     },
     {
-     "q": "قاست كام فستان؟",
+     "q": "الفستان الأحمر فيه عيب إيه؟",
      "opts": [
-      "3",
-      "1",
-      "2"
+      "غالي أوي",
+      "طويل أوي",
+      "صغير أوي"
+     ],
+     "a": 1,
+     "why": "«The red dress is too long»."
+    },
+    {
+     "q": "الفستان الأزرق فيه عيب إيه؟",
+     "opts": [
+      "غالي أوي",
+      "طويل أوي",
+      "قديم"
      ],
      "a": 0,
-     "why": "three dresses."
+     "why": "«the blue one is too expensive»."
     },
     {
-     "q": "مشكلة الفستان الأحمر إيه؟",
+     "q": "نور اشترت أنهي فستان؟",
      "opts": [
-      "صغير أوي",
-      "غالي أوي",
-      "طويل أوي"
+      "أحمر",
+      "أزرق",
+      "أخضر غامق"
      ],
      "a": 2,
-     "why": "too long."
+     "why": "«She buys the green dress» — والفستان الأخضر الغامق هو اللي قاسته."
     },
     {
-     "q": "اشترت إيه في الآخر؟",
+     "q": "الشنطة اللي اشترتها لونها إيه؟",
      "opts": [
-      "فستان أحمر",
-      "فستان أخضر وشنطة وردي",
-      "فستان أزرق"
-     ],
-     "a": 1,
-     "why": "the green dress and a pink bag."
-    },
-    {
-     "q": "رجعت البيت إزاي؟",
-     "opts": [
-      "بالتاكسي",
-      "بالأتوبيس",
-      "ماشي"
-     ],
-     "a": 1,
-     "why": "takes the bus home."
-    },
-    {
-     "q": "لون المايوه إيه؟",
-     "opts": [
-      "أبيض",
-      "رمادي",
-      "أزرق"
+      "وردي",
+      "أسود",
+      "بني"
      ],
      "a": 0,
-     "why": "«Her swimsuit is white»."
+     "why": "«She buys the green dress and a pink bag»."
+    },
+    {
+     "q": "البيجامة اللي في الفاترينة لونها إيه؟",
+     "opts": [
+      "أصفر",
+      "رمادي",
+      "بنفسجي"
+     ],
+     "a": 2,
+     "why": "«Nour likes the purple pyjamas in the window»."
+    },
+    {
+     "q": "أختها محتاجة إيه للبحر؟",
+     "opts": [
+      "فستان",
+      "مايوه",
+      "شنطة"
+     ],
+     "a": 1,
+     "why": "«Her sister needs a swimsuit for the sea»."
     }
    ]
   },
@@ -10930,99 +10916,89 @@
   },
   "read": {
    "title": "At the doctor",
-   "text": "Sami is not well today. He has a headache and a stomachache. His mother takes him to the doctor. The doctor asks: What did you eat yesterday? Sami says: pizza, ice cream and chocolate. The doctor says: You must drink water and eat vegetables. You should rest today and you can go to school tomorrow.\n\nMy body is tired today. I wash my face and my hair every morning. My eye hurts, and my ear is red. My nose is small and my mouth is dry. My arm is strong and my leg is long. When I am sick, I stay at home and drink water.",
+   "text": "My body is tired today. My head hurts, my eye is red and my ear is hot. «What's the problem?» the doctor asks. «My nose is closed, and my mouth is dry.» He looks at my hair, my face and my back. I am at the hospital now, and the doctor is a kind man. He asks me about my body and my food.\n\n«Open your mouth and show me your teeth,» he says. «Your tooth is bad, and you have a toothache.» He looks at my arm, my hand, my leg and my foot. «Your feet are cold.» «My stomachache is bad too,» I say. «You should sleep early and you should drink water,» the doctor says. «You are sick, but you are not very sick. A nurse can give you the medicine.» I go to the hospital every year, but today I go home happy.",
    "gloss": [
     [
-     "not well",
-     "تعبان"
+     "body",
+     "جسم"
     ],
     [
-     "rest",
-     "يرتاح"
+     "toothache",
+     "وجع سنان"
     ],
     [
-     "tomorrow",
-     "بكرة"
+     "stomachache",
+     "وجع بطن"
     ],
     [
-     "vegetables",
-     "خضار"
+     "nurse",
+     "ممرضة"
     ],
     [
-     "asks",
-     "بيسأل"
+     "medicine",
+     "دوا"
     ]
    ],
    "items": [
     {
-     "q": "سامي بيشتكي من إيه؟",
+     "q": "إيه اللي بيوجعه؟",
      "opts": [
-      "وجع راس وبطن",
-      "وجع ودن",
-      "وجع سنان"
+      "رجله",
+      "راسه",
+      "إيده"
      ],
-     "a": 0,
-     "why": "a headache and a stomachache."
+     "a": 1,
+     "why": "«My head hurts»."
     },
     {
-     "q": "أكل إيه امبارح؟",
+     "q": "عينه عاملة إزاي؟",
      "opts": [
-      "رز وفراخ",
-      "سلطة",
-      "بيتزا وآيس كريم وشوكولاتة"
+      "زرقا",
+      "مقفولة",
+      "حمرا"
      ],
      "a": 2,
-     "why": "pizza, ice cream and chocolate."
+     "why": "«my eye is red»."
     },
     {
-     "q": "الدكتور قال له ياكل إيه؟",
+     "q": "الدكتور شاف فيه إيه؟",
      "opts": [
-      "خضار",
-      "بيتزا",
-      "حلويات"
+      "سنه وحشة",
+      "إيد مكسورة",
+      "ودن مقطوعة"
      ],
      "a": 0,
-     "why": "eat vegetables."
+     "why": "«Your tooth is bad, and you have a toothache»."
     },
     {
-     "q": "لازم يعمل إيه النهاردة؟",
+     "q": "رجله إيه؟",
      "opts": [
-      "يرتاح",
-      "يروح المدرسة",
-      "يشتغل"
+      "رجلها ساقعة",
+      "رجلها سخنة",
+      "رجلها وجعاها"
      ],
-     "a": 0,
-     "why": "You should rest today."
+     "a": 1,
+     "why": "«Your feet are cold»."
     },
     {
-     "q": "هيروح المدرسة إمتى؟",
+     "q": "الدكتور نصحه يعمل إيه؟",
      "opts": [
-      "الأسبوع الجاي",
-      "النهاردة",
-      "بكرة"
+      "ياكل كتير",
+      "يجري",
+      "ينام بدري ويشرب مياه"
      ],
      "a": 2,
-     "why": "tomorrow."
+     "why": "«You should sleep early and you should drink water»."
     },
     {
-     "q": "بيغسل إيه كل صباح؟",
+     "q": "مين بيدي الدوا؟",
      "opts": [
-      "وشه وشعره",
-      "إيده",
-      "رجله"
+      "الممرضة",
+      "الدكتور",
+      "أخته"
      ],
      "a": 0,
-     "why": "«I wash my face and my hair»."
-    },
-    {
-     "q": "بيعمل إيه لما يكون تعبان؟",
-     "opts": [
-      "يقعد في البيت",
-      "يخرج",
-      "يشتغل"
-     ],
-     "a": 0,
-     "why": "«When I am sick, I stay at home»."
+     "why": "«A nurse can give you the medicine»."
     }
    ]
   },
@@ -11367,99 +11343,89 @@
   },
   "read": {
    "title": "At the pharmacy",
-   "text": "Hana feels ill. She has a headache and a cough. She goes to the pharmacy near her house. The pharmacist asks: What's the matter? She says: My head hurts and I can't sleep. He gives her some medicine and says: Take it twice a day and drink a lot of water. You should rest and sleep early.\n\nI wake up at seven and take my medicine. Today I have a hospital appointment. My sister is beautiful, and her hair is blonde. My brother is handsome too.",
+   "text": "Today I feel tired, and I have a cough. «What's the matter?» my mother asks. «I feel ill, and I have a headache. My head hurts,» I say. «You must go to the pharmacy and take medicine.» My mother gives me a warm drink, and she says I must stay in bed.\n\nI have a hospital appointment at ten, so I must wake up early. My sister is beautiful, and she is not ill: she is healthy. My brother is handsome and strong, because he does exercise every day. «Health is important,» my mother says. «You must sleep well, and you must not be afraid of the doctor.» My feeling is bad today, but my sister says: «You get better soon.» Her hair is blonde, and she smiles. I must sleep in the afternoon too.",
    "gloss": [
     [
-     "pharmacist",
-     "الصيدلي"
+     "cough",
+     "كحة"
     ],
     [
-     "medicine",
-     "دوا"
+     "tired",
+     "تعبان"
     ],
     [
-     "rest",
-     "يرتاح"
+     "healthy",
+     "سليم"
     ],
     [
-     "a lot of",
-     "كتير من"
+     "afraid",
+     "خايف"
     ],
     [
-     "early",
-     "بدري"
+     "feeling",
+     "إحساس"
     ]
    ],
    "items": [
     {
-     "q": "هنا حاسة بإيه؟",
+     "q": "عنده إيه؟",
      "opts": [
-      "صداع وكحة",
-      "كسر",
+      "وجع سنان",
+      "كحة وصداع",
       "وجع بطن"
      ],
-     "a": 0,
-     "why": "a headache and a cough."
-    },
-    {
-     "q": "راحت فين؟",
-     "opts": [
-      "مستشفى",
-      "صيدلية جنب بيتها",
-      "دكتور أسنان"
-     ],
      "a": 1,
-     "why": "the pharmacy near her house."
+     "why": "«I have a cough … I have a headache»."
     },
     {
-     "q": "إيه اللي مش قادرة تعمله؟",
+     "q": "أمه قالتله يروح فين؟",
      "opts": [
-      "تاكل",
-      "تمشي",
-      "تنام"
+      "المستشفى",
+      "الشغل",
+      "الصيدلية"
      ],
      "a": 2,
-     "why": "I can't sleep."
+     "why": "«You must go to the pharmacy and take medicine»."
     },
     {
-     "q": "الدوا كام مرة في اليوم؟",
+     "q": "ميعاده في المستشفى الساعة كام؟",
      "opts": [
-      "مرتين",
-      "مرة",
-      "٣ مرات"
-     ],
-     "a": 0,
-     "why": "twice a day."
-    },
-    {
-     "q": "الصيدلي نصحها تعمل إيه؟",
-     "opts": [
-      "ترتاح وتنام بدري",
-      "تعمل رياضة",
-      "تشتغل"
-     ],
-     "a": 0,
-     "why": "rest and sleep early."
-    },
-    {
-     "q": "بيصحى الساعة كام؟",
-     "opts": [
+      "عشرة",
       "سبعة",
-      "ستة",
-      "تمانية"
+      "اتنين"
      ],
      "a": 0,
-     "why": "«I wake up at seven»."
+     "why": "«I have a hospital appointment at ten»."
     },
     {
-     "q": "عنده إيه النهاردة؟",
+     "q": "أخته عاملة إزاي؟",
      "opts": [
-      "ميعاد في المستشفى",
-      "شغل",
-      "سفر"
+      "عيانة",
+      "تعبانة",
+      "سليمة وجميلة"
+     ],
+     "a": 2,
+     "why": "«she is not ill: she is healthy»."
+    },
+    {
+     "q": "أخوه قوي ليه؟",
+     "opts": [
+      "عشان بياكل كتير",
+      "عشان بيعمل رياضة كل يوم",
+      "عشان بينام"
+     ],
+     "a": 1,
+     "why": "«he does exercise every day»."
+    },
+    {
+     "q": "أمه قالتله ما يخافش من مين؟",
+     "opts": [
+      "الدكتور",
+      "الممرضة",
+      "الصيدلي"
      ],
      "a": 0,
-     "why": "«a hospital appointment»."
+     "why": "«you must not be afraid of the doctor»."
     }
    ]
   },
@@ -11813,99 +11779,89 @@
   },
   "read": {
    "title": "My city",
-   "text": "I live in a big city. There are a lot of buildings, shops and restaurants. In the centre there is a big square with a mosque and a park. My favourite place is the library, because it is quiet. There is a cinema and a theatre near my house. The city is busy, but the people are friendly.\n\nNear my house there is a police station and a sports club. My uncle works on a farm outside the city. In the shop window I see a new phone.",
+   "text": "My name is Hany, and I live in a big city in Egypt. In my area there is a big building, a small park and a mosque. Near my house there is a post office and a police station. My favourite place is the park, because it is quiet. I go to school by bus every morning. The city is busy, but the people are friendly.\n\nToday my cousin from a small village visits me. «Our village has a farm and one shop,» he says. «Your city is big!» My town is not the capital, but it is big. I show him the centre: there is a cinema, a theatre and a big club. Then we go to the swimming pool and the gym. In the shop window there is a picture of a local zoo, so we visit the zoo too. Every city has a car park and a good place for children.",
    "gloss": [
     [
-     "buildings",
-     "عمارات"
+     "area",
+     "منطقة"
     ],
     [
-     "square",
-     "ميدان"
+     "post office",
+     "مكتب البريد"
     ],
     [
-     "library",
-     "مكتبة"
+     "police station",
+     "قسم الشرطة"
     ],
     [
-     "quiet",
-     "هادي"
+     "village",
+     "قرية"
     ],
     [
-     "busy",
-     "مزدحم"
+     "local",
+     "محلي"
     ]
    ],
    "items": [
     {
-     "q": "ساكن فين؟",
+     "q": "هاني ساكن فين؟",
      "opts": [
       "قرية",
       "بلدة صغيرة",
       "مدينة كبيرة"
      ],
      "a": 2,
-     "why": "a big city."
+     "why": "«I live in a big city»."
     },
     {
-     "q": "فيه إيه في الوسط؟",
-     "opts": [
-      "مستشفى",
-      "ميدان كبير بجامع وجنينة",
-      "سوق"
-     ],
-     "a": 1,
-     "why": "a big square with a mosque and a park."
-    },
-    {
-     "q": "مفضله إيه؟",
+     "q": "المكان المفضل عنده إيه؟",
      "opts": [
       "السينما",
-      "المكتبة",
-      "الجنينة"
+      "الجنينة",
+      "المسجد"
      ],
      "a": 1,
-     "why": "My favourite place is the library."
+     "why": "«My favourite place is the park, because it is quiet»."
     },
     {
-     "q": "ليه بيحب المكتبة؟",
+     "q": "جنب بيته إيه؟",
      "opts": [
-      "لأنها كبيرة",
-      "لأنها هادية",
-      "لأنها قريبة"
+      "مكتب بريد وقسم شرطة",
+      "مطار",
+      "مزرعة"
      ],
-     "a": 1,
-     "why": "because it is quiet."
+     "a": 0,
+     "why": "«Near my house there is a post office and a police station»."
     },
     {
-     "q": "الناس في المدينة إيه؟",
+     "q": "قريبه جاي منين؟",
      "opts": [
-      "مش ودودين",
-      "مشغولين أوي",
-      "ودودين"
+      "القاهرة",
+      "مدينة كبيرة",
+      "قرية صغيرة"
      ],
      "a": 2,
-     "why": "the people are friendly."
+     "why": "«my cousin from a small village visits me»."
     },
     {
-     "q": "فيه إيه قريب من بيته؟",
+     "q": "في وسط المدينة إيه؟",
      "opts": [
-      "قسم شرطة ونادي",
-      "مدرسة",
-      "مطار"
-     ],
-     "a": 0,
-     "why": "«a police station and a sports club»."
-    },
-    {
-     "q": "عمه بيشتغل فين؟",
-     "opts": [
+      "سينما ومسرح ونادي",
       "مزرعة",
-      "مكتب",
-      "مستشفى"
+      "حديقة حيوان بس"
      ],
      "a": 0,
-     "why": "«works on a farm»."
+     "why": "«there is a cinema, a theatre and a big club»."
+    },
+    {
+     "q": "راحوا حديقة الحيوان ليه؟",
+     "opts": [
+      "عشان قريبة",
+      "عشان فيه صورة في فاترينة المحل",
+      "عشان هي مجانية"
+     ],
+     "a": 1,
+     "why": "«In the shop window there is a picture of a local zoo, so we visit the zoo too»."
     }
    ]
   },
@@ -12269,89 +12225,99 @@
   },
   "read": {
    "title": "Two places",
-   "text": "I live in a suburb. It is quiet and the buildings are new. There is a small park near my house with benches and tall trees. My office is downtown, in the city centre. Downtown is busy and noisy, but it is modern. I go there by bus every morning. The bus stop is next to a big bank. The park is nice and very popular with families. In the evening we sit in a small cafe near the river.",
+   "text": "I live in a suburb. It is quiet and the buildings are new. There is a small park near my house with benches and tall trees. My office is downtown, in the city centre. Downtown is busy and noisy, but it is modern. Yesterday I left my office late, and the bus was full, so I walked home from downtown to my suburb. It took one hour. I go there by bus every morning.\n\nThe bus stop is next to the bank, and a big lamp post is near it. In the shop next to the bank I buy a soda, and I sit on a bench. The park near my house is nice and very clean. In the evening many pedestrians walk in the city centre, and the old street there is dangerous for cars. My suburb is quieter than downtown, and downtown is busier than my suburb. The new pool in my area is popular with children, and a pedestrian can sit on a bench at the exit of the park.",
    "gloss": [
     [
      "suburb",
      "ضواحي"
     ],
     [
-     "noisy",
-     "مزعج"
+     "downtown",
+     "وسط البلد"
     ],
     [
-     "tall",
-     "طويل"
+     "bench",
+     "دكة"
     ],
     [
-     "office",
-     "مكتب"
+     "pedestrians",
+     "مارّين على رجلهم"
     ],
     [
-     "benches",
-     "دكات"
+     "exit",
+     "مخرج"
     ]
    ],
    "items": [
     {
-     "q": "ساكن فين؟",
+     "q": "هو ساكن فين؟",
      "opts": [
+      "ضواحي",
       "وسط البلد",
-      "ضواحي هادية",
       "قرية"
      ],
+     "a": 0,
+     "why": "«I live in a suburb»."
+    },
+    {
+     "q": "الضواحي عاملة إزاي؟",
+     "opts": [
+      "زحمة وقديمة",
+      "هادية والمباني جديدة",
+      "خطرة"
+     ],
      "a": 1,
-     "why": "a suburb... quiet."
+     "why": "«It is quiet and the buildings are new»."
     },
     {
      "q": "مكتبه فين؟",
      "opts": [
-      "القرية",
       "الضواحي",
+      "جنب البيت",
       "وسط البلد"
      ],
      "a": 2,
-     "why": "My office is downtown."
-    },
-    {
-     "q": "وسط البلد إيه؟",
-     "opts": [
-      "هادي وقديم",
-      "زحمة وحديث",
-      "فاضي"
-     ],
-     "a": 1,
-     "why": "busy and noisy, but it is modern."
+     "why": "«My office is downtown, in the city centre»."
     },
     {
      "q": "بيروح الشغل إزاي؟",
      "opts": [
-      "بالعربية",
-      "ماشي",
-      "بالأتوبيس"
-     ],
-     "a": 2,
-     "why": "I go there by bus."
-    },
-    {
-     "q": "موقف الأتوبيس جنب إيه؟",
-     "opts": [
-      "جنينة",
-      "بنك كبير",
-      "جامع"
+      "بالعجلة",
+      "بالباص",
+      "ماشي"
      ],
      "a": 1,
-     "why": "next to a big bank."
+     "why": "«I go there by bus every morning»."
     },
     {
-     "q": "الجنينة معمولة ليه؟",
+     "q": "موقف الأتوبيس فين؟",
      "opts": [
-      "مشهورة عند العائلات",
-      "فاضية",
-      "وحشة"
+      "جنب البنك",
+      "جنب الجنينة",
+      "جنب المدرسة"
      ],
      "a": 0,
-     "why": "«very popular with families»."
+     "why": "«The bus stop is next to the bank»."
+    },
+    {
+     "q": "الشارع القديم في وسط البلد خطير على مين؟",
+     "opts": [
+      "المشاة",
+      "العجل",
+      "العربيات"
+     ],
+     "a": 2,
+     "why": "«the old street there is dangerous for cars»."
+    },
+    {
+     "q": "حمام السباحة الجديد محبوب عند مين؟",
+     "opts": [
+      "الأطفال",
+      "السواقين",
+      "الطلبة"
+     ],
+     "a": 0,
+     "why": "«The new pool in my area is popular with children»."
     }
    ]
   },
@@ -12708,99 +12674,99 @@
   },
   "read": {
    "title": "A trip to Alexandria",
-   "text": "Last summer my family travelled to Alexandria. We booked a small hotel near the sea. We went by train because it is cheap and fast. The journey took three hours. We visited the museum and the beach. My brother lost his ticket, but the man at the station helped him. Next year we want to travel by plane to Turkey.\n\nAt the bus stop I wait for the bus, but today I ride my bike instead. My brother rides his motorbike. I walk along the road and cross the street to the market. I look at the map, because I want to see the mountain outside the city. A taxi is too expensive for me.",
+   "text": "Last summer my family travelled to Alexandria by train. We travelled in August, and the train was full. We booked a small hotel near the sea, and we had a ticket for the train. The journey took three hours, and our tickets were cheap. At the station a man helped my brother with his luggage. We had two big bags and one small suitcase. Then we walked to the museum and to the beach.\n\nIn Alexandria we went to the airport to meet my uncle. His flight arrived on time, and he had a passport and a visa. He carried one big suitcase. At the airport we must check in for our next flight. My uncle has a car, but my father doesn't like to drive in a big city, so we took a taxi. My uncle wanted to ride a bike, so we went on the mountain road on a motorbike. At the bus stop near the hotel we bought a map of the street. From the hotel we can walk to the beach. A tourist told us about a nice trip to the beach. Next year we want to travel by plane, and we want to book a room in the same hotel again.",
    "gloss": [
     [
-     "booked",
-     "حجزنا"
+     "travelled",
+     "سافرنا"
     ],
     [
      "journey",
-     "الرحلة"
+     "المشوار"
     ],
     [
-     "lost",
-     "ضايع"
+     "luggage",
+     "شنط السفر"
     ],
     [
-     "helped",
-     "ساعد"
+     "passport",
+     "جواز سفر"
     ],
     [
-     "cheap",
-     "رخيص"
+     "suitcase",
+     "شنطة سفر"
     ]
    ],
    "items": [
     {
-     "q": "سافروا فين؟",
-     "opts": [
-      "تركيا",
-      "اسكندرية",
-      "أسوان"
-     ],
-     "a": 1,
-     "why": "to Alexandria."
-    },
-    {
-     "q": "حجزوا إيه؟",
-     "opts": [
-      "فندق صغير جنب البحر",
-      "أوضة في المطار",
-      "شقة"
-     ],
-     "a": 0,
-     "why": "a small hotel near the sea."
-    },
-    {
-     "q": "راحوا إزاي؟",
+     "q": "راحوا إسكندرية إزاي؟",
      "opts": [
       "بالطيارة",
-      "بالعربية",
-      "بالقطر"
+      "بالقطر",
+      "بالعربية"
      ],
-     "a": 2,
-     "why": "by train."
+     "a": 1,
+     "why": "«my family travelled to Alexandria by train»."
     },
     {
-     "q": "الرحلة خدت قد إيه؟",
+     "q": "المشوار خد كام ساعة؟",
      "opts": [
       "ساعة",
-      "يوم",
-      "٣ ساعات"
+      "خمس ساعات",
+      "تلات ساعات"
      ],
      "a": 2,
-     "why": "three hours."
+     "why": "«The journey took three hours»."
     },
     {
-     "q": "السنة الجاية عايزين يسافروا فين؟",
+     "q": "التذاكر كانت إيه؟",
      "opts": [
-      "تركيا",
-      "اسكندرية",
-      "أسوان"
+      "غالية",
+      "بلاش",
+      "رخيصة"
+     ],
+     "a": 2,
+     "why": "«our tickets were cheap»."
+    },
+    {
+     "q": "مين ساعد أخوه في المحطة؟",
+     "opts": [
+      "عمه",
+      "راجل في المحطة",
+      "السواق"
+     ],
+     "a": 1,
+     "why": "«a man helped my brother with his luggage»."
+    },
+    {
+     "q": "عمه وصل بالمطار ولا لأ؟",
+     "opts": [
+      "أيوه، رحلته وصلت في الميعاد",
+      "لأ، اتأخر",
+      "راح بالقطر"
      ],
      "a": 0,
-     "why": "by plane to Turkey."
+     "why": "«His flight arrived on time»."
     },
     {
-     "q": "بيركب إيه النهاردة؟",
+     "q": "راحوا المطار ليه؟",
+     "opts": [
+      "عشان يسافروا",
+      "عشان يشتروا تذاكر",
+      "عشان يقابلوا عمه"
+     ],
+     "a": 2,
+     "why": "«we went to the airport to meet my uncle»."
+    },
+    {
+     "q": "ركبوا إيه على طريق الجبل؟",
      "opts": [
       "عجلة",
-      "أتوبيس",
-      "تاكسي"
+      "موتوسيكل",
+      "عربية"
      ],
-     "a": 0,
-     "why": "«I ride my bike»."
-    },
-    {
-     "q": "بيشوف إيه على الخريطة؟",
-     "opts": [
-      "الجبال",
-      "البحر",
-      "المطار"
-     ],
-     "a": 0,
-     "why": "«the mountain outside the city»."
+     "a": 1,
+     "why": "«we went on the mountain road on a motorbike»."
     }
    ]
   },
@@ -13163,99 +13129,99 @@
   },
   "read": {
    "title": "Getting to the island",
-   "text": "Last weekend we went to an island near the coast. First we took a train to the port. The train was on time. Then we bought two return tickets for the boat. The boat left from platform number two. The journey was thirty kilometres and it took one hour. On the island we rented bicycles and went to the beach in the north.\n\nIn the south the weather is hot, and in the east the sun comes up early. In the west the sun goes down over the sea. I rent a car and drive one mile to the port. At the desk I say: «I'd like a ticket to Cairo, please.» The man asks: «One-way ticket?» and I answer: «Yes, please. Where is the airport?» I need a vacation!",
+   "text": "We are on vacation this week. We want to rent a car, but the traffic in the city is bad. At the traffic light we wait, then we turn left. Our hotel is near the port, not far from here. We go there by bicycle, because the island is small: it is two kilometres from east to west, and one mile from north to south.\n\nAt the port I ask: «How do I get to the station?» A man says: «Go there and turn left. The station is one kilometre from here, and the boat is one metre from the land.» My sister asks at the desk: «Where is the airport?» and «I'd like a ticket to Cairo.» The man sells her a one-way ticket and a return ticket for the train. «The train leaves from platform number two and arrives on time,» he says. We arrive at the port at nine, and we leave at six. We wait for the boat, and then we come back to the hotel. The land near the sea is green.",
    "gloss": [
     [
-     "port",
-     "مينا"
+     "traffic",
+     "زحمة / مرور"
     ],
     [
-     "return tickets",
-     "تذاكر ذهاب وعودة"
+     "island",
+     "جزيرة"
     ],
     [
-     "rented",
-     "أجرنا"
+     "rent",
+     "يأجر"
     ],
     [
-     "coast",
-     "ساحل"
+     "platform number",
+     "رقم الرصيف"
     ],
     [
-     "north",
-     "شمال"
+     "return ticket",
+     "تذكرة ذهاب وعودة"
     ]
    ],
    "items": [
     {
-     "q": "راحوا فين؟",
+     "q": "عايزين يأجروا إيه؟",
      "opts": [
-      "جزيرة قريبة من الساحل",
-      "مدينة كبيرة",
-      "قرية في الجبل"
+      "عربية",
+      "عجلة",
+      "مركب"
      ],
      "a": 0,
-     "why": "an island near the coast."
+     "why": "«We want to rent a car»."
     },
     {
-     "q": "راحوا المحطة إزاي؟",
+     "q": "المرور في المدينة إيه؟",
      "opts": [
-      "بالأتوبيس",
+      "كويس",
+      "مفيش مرور",
+      "وحش"
+     ],
+     "a": 2,
+     "why": "«the traffic in the city is bad»."
+    },
+    {
+     "q": "بيروحوا المينا إزاي؟",
+     "opts": [
       "بالعربية",
-      "بالقطر"
-     ],
-     "a": 2,
-     "why": "we took a train to the port."
-    },
-    {
-     "q": "القطر كان في الميعاد؟",
-     "opts": [
-      "مش معروف",
-      "لأ متأخر",
-      "أيوه"
-     ],
-     "a": 2,
-     "why": "The train was on time."
-    },
-    {
-     "q": "الرحلة كانت قد إيه؟",
-     "opts": [
-      "٣ كيلومتر",
-      "٣٠ كيلومتر",
-      "١٣ كيلومتر"
+      "بالعجلة",
+      "ماشي"
      ],
      "a": 1,
-     "why": "thirty kilometres."
+     "why": "«We go there by bicycle»."
     },
     {
-     "q": "عملوا إيه في الجزيرة؟",
+     "q": "الجزيرة كبيرة ولا صغيرة؟",
      "opts": [
-      "أجروا عجل وراحوا الشط",
-      "رجعوا",
-      "ناموا"
-     ],
-     "a": 0,
-     "why": "rented bicycles and went to the beach."
-    },
-    {
-     "q": "بيروح فين بالعربية؟",
-     "opts": [
-      "المينا",
-      "المطار",
-      "الجامعة"
-     ],
-     "a": 0,
-     "why": "«drive one mile to the port»."
-    },
-    {
-     "q": "التذكرة رايح بس ولا رايح جاي؟",
-     "opts": [
-      "رايح بس",
-      "رايح جاي",
+      "صغيرة",
+      "كبيرة",
       "مش معروف"
      ],
      "a": 0,
-     "why": "«One-way ticket»."
+     "why": "«the island is small: it is two kilometres from east to west»."
+    },
+    {
+     "q": "تذكرة القطر اللي اشتروها إيه؟",
+     "opts": [
+      "ذهاب بس",
+      "ذهاب وعودة",
+      "مفيش تذكرة"
+     ],
+     "a": 1,
+     "why": "«The man sells her a one-way ticket and a return ticket»."
+    },
+    {
+     "q": "القطر بيقوم من رصيف رقم كام؟",
+     "opts": [
+      "اتنين",
+      "واحد",
+      "تلاتة"
+     ],
+     "a": 0,
+     "why": "«The train leaves from platform number two»."
+    },
+    {
+     "q": "المحطة بعيدة عن المينا؟",
+     "opts": [
+      "أيوه، بعيدة أوي",
+      "مش عارفين",
+      "لأ، كيلومتر واحد"
+     ],
+     "a": 2,
+     "why": "«The station is one kilometre from here»."
     }
    ]
   },
@@ -13635,109 +13601,99 @@
   },
   "read": {
    "title": "Shopping for a present",
-   "text": "Sara wants a present for her friend. She goes to a shopping centre. First she looks in a bookshop, then a toy shop. She finds a small bag in a shop, but she doesn't like the colour. The shop assistant asks: Can I help you? Sara says: Do you have this in black? He brings a black one. She tries it on and pays by card. It costs 250 pounds.\n\nOn Friday Sara goes to the supermarket with a shopping list. She takes a trolley and walks between the shelves. The market near her house sells fresh fruit. At the shoe shop she looks at the price tag and asks: «How much does it cost?» Then she goes to the chemist for medicine. She pays by card at the cash desk. Sometimes she does online shopping and orders online.",
+   "text": "Sara wants a present for her friend. She goes to a shopping centre with a long shopping list. First she looks in a bookshop, then in a toy shop. She finds a small bag, but she doesn't like the colour. The shop assistant asks: «Can I help you?» «I'm just looking, thanks,» Sara says. In the supermarket she takes a trolley and buys bread and milk.\n\nAt the market she wants to sell her old shoes. The butcher sells meat next to the bakery, and at the chemist she asks: «How much does it cost?» «Twenty pounds.» In the shoe shop she asks: «Can I try it on?» and «Do you have this in blue?» The price tag says fifteen, so she says: «I'd like to buy this.» At the cash desk she asks: «Can I pay in cash?» She pays in cash, and she can pay by card too. If the shoes are small, she wants a refund. Next week she wants to order online, because online shopping is easy.",
    "gloss": [
     [
      "present",
      "هدية"
     ],
     [
-     "assistant",
-     "البائع"
+     "trolley",
+     "ترولي"
     ],
     [
-     "brings",
-     "بيجيب"
+     "price tag",
+     "ورقة السعر"
     ],
     [
-     "tries it on",
-     "بتقيس"
+     "cash desk",
+     "الكاشير"
     ],
     [
-     "costs",
-     "بيكلف"
+     "refund",
+     "استرجاع الفلوس"
     ]
    ],
    "items": [
     {
      "q": "سارة عايزة تشتري إيه؟",
      "opts": [
-      "أكل",
+      "هدوم ليها",
       "هدية لصاحبتها",
-      "هدوم ليها"
+      "أكل"
      ],
      "a": 1,
-     "why": "a present for her friend."
+     "why": "«Sara wants a present for her friend»."
     },
     {
-     "q": "راحت فين الأول؟",
+     "q": "دخلت أنهي محلين الأول؟",
      "opts": [
-      "سوبر ماركت",
-      "مركز تجاري",
-      "سوق"
-     ],
-     "a": 1,
-     "why": "a shopping centre."
-    },
-    {
-     "q": "مش عاجبها إيه في الشنطة؟",
-     "opts": [
-      "اللون",
-      "المقاس",
-      "السعر"
+      "مكتبة ومحل لعب أطفال",
+      "جزار وصيدلية",
+      "فرن وسوبر ماركت"
      ],
      "a": 0,
-     "why": "she doesn't like the colour."
+     "why": "«First she looks in a bookshop, then in a toy shop»."
     },
     {
-     "q": "طلبت لون إيه؟",
+     "q": "في السوبر ماركت عملت إيه؟",
      "opts": [
-      "أزرق",
-      "بني",
-      "أسود"
+      "باعت جزمة",
+      "دفعت كاش",
+      "خدت ترولي واشترت عيش ولبن"
      ],
      "a": 2,
-     "why": "in black."
+     "why": "«she takes a trolley and buys bread and milk»."
     },
     {
-     "q": "دفعت إزاي وكام؟",
+     "q": "السعر اللي على ورقة السعر كام؟",
      "opts": [
-      "بالكارت، ٢٠٠ جنيه",
-      "كاش، ١٥٠ جنيه",
-      "بالكارت، ٢٥٠ جنيه"
-     ],
-     "a": 2,
-     "why": "pays by card. It costs 250 pounds."
-    },
-    {
-     "q": "بيروح السوبر ماركت بإيه؟",
-     "opts": [
-      "قايمة مشتريات",
-      "شنطة",
-      "كارت"
+      "خمستاشر",
+      "عشرين",
+      "مية"
      ],
      "a": 0,
-     "why": "«with a shopping list»."
+     "why": "«The price tag says fifteen»."
     },
     {
-     "q": "بيدفع إزاي؟",
+     "q": "دفعت إزاي في الكاشير؟",
      "opts": [
       "بالكارت",
-      "كاش",
-      "بشيك"
+      "بالنت",
+      "كاش"
      ],
-     "a": 0,
-     "why": "«I pay by card»."
+     "a": 2,
+     "why": "«she pays in cash»."
     },
     {
-     "q": "بتشتري الدوا من فين؟",
+     "q": "هي عايزة ترجع الفلوس ليه؟",
      "opts": [
-      "الصيدلية",
-      "السوبر ماركت",
-      "محل الجزمة"
+      "لو الجزمة كبيرة",
+      "لو الجزمة صغيرة",
+      "لو اللون مش عاجبها"
      ],
-     "a": 0,
-     "why": "«she goes to the chemist»."
+     "a": 1,
+     "why": "«If the shoes are small, she wants a refund»."
+    },
+    {
+     "q": "هتطلب من النت إمتى؟",
+     "opts": [
+      "النهاردة",
+      "الأسبوع الجاي",
+      "الشهر الجاي"
+     ],
+     "a": 1,
+     "why": "«Next week she wants to order online»."
     }
    ]
   },
@@ -14104,7 +14060,7 @@
   },
   "read": {
    "title": "My first job",
-   "text": "My name is Adel. I work in a small office in Cairo. I have a job in a company that sells computers. Every morning I send messages and answer the phone. My meeting starts at ten. My boss is a kind man and he checks my report every week. The deadline for the report is on Thursday. This year I want a promotion.\n\nMy neighbour is a farmer, and his brother is a police officer. My sister is an artist, and my cousin is an actor — his wife is an actress. A singer lives in our street. Every morning I write a letter and fill in a form for my business.",
+   "text": "My name is Adel. I work in a small office in Cairo. I have a job in a company that sells computers. Every morning I send messages and answer the phone. I send a message to my boss about the plan for the week. My meeting starts at ten. My boss is a kind man, and he checks my report every week. The deadline for the report is on Thursday. I work from nine to five, and I like my job. This year I want a promotion.\n\nToday a customer calls about a new computer. He wants a form, so I send it by email and I plan a meeting with him. «Can you pay now?» the customer asks. The customer calls me at nine, and I call him back at ten. Our business is small, but we have many customers. My sister has an interview for a new job next week: she wants to work in a big company. My father is a police officer, my brother is a driver, and my uncle is a farmer. Mona, my friend, is a shop assistant, and her sister is a singer. An actor and an actress work in the theatre near my office, and my cousin is an artist: he draws pictures and writes a letter to his office every month. The company pays good money.",
    "gloss": [
     [
      "company",
@@ -14116,15 +14072,15 @@
     ],
     [
      "deadline",
-     "آخر ميعاد"
+     "آخر ميعاد للتسليم"
     ],
     [
-     "promotion",
-     "ترقية"
+     "interview",
+     "مقابلة عمل"
     ],
     [
-     "boss",
-     "مدير"
+     "customer",
+     "عميل"
     ]
    ],
    "items": [
@@ -14132,71 +14088,71 @@
      "q": "عادل بيشتغل فين؟",
      "opts": [
       "مكتب صغير في القاهرة",
-      "شركة في دبي",
-      "من البيت"
+      "مصنع",
+      "مدرسة"
      ],
      "a": 0,
-     "why": "«a small office in Cairo»."
+     "why": "«I work in a small office in Cairo»."
     },
     {
      "q": "الشركة بتبيع إيه؟",
      "opts": [
-      "كمبيوترات",
       "عربيات",
-      "أكل"
+      "هدوم",
+      "كمبيوترات"
      ],
-     "a": 0,
-     "why": "«sells computers»."
+     "a": 2,
+     "why": "«a company that sells computers»."
     },
     {
-     "q": "الاجتماع بيبدأ إمتى؟",
+     "q": "الاجتماع بيبدأ الساعة كام؟",
      "opts": [
-      "١٠",
-      "٩",
-      "٨"
+      "تسعة",
+      "حداشر",
+      "عشرة"
      ],
-     "a": 0,
-     "why": "«starts at ten»."
+     "a": 2,
+     "why": "«My meeting starts at ten»."
     },
     {
      "q": "آخر ميعاد للتقرير إمتى؟",
      "opts": [
+      "الاتنين",
       "الخميس",
-      "الجمعة",
-      "السبت"
+      "الجمعة"
      ],
-     "a": 0,
-     "why": "«on Thursday»."
+     "a": 1,
+     "why": "«The deadline for the report is on Thursday»."
     },
     {
-     "q": "عادل عايز إيه السنة دي؟",
+     "q": "العميل عايز إيه؟",
      "opts": [
-      "ترقية",
-      "أجازة",
-      "شركة جديدة"
+      "استمارة",
+      "تقرير",
+      "مكالمة"
      ],
      "a": 0,
-     "why": "«I want a promotion»."
+     "why": "«He wants a form»."
     },
     {
-     "q": "جارَه بيشتغل إيه؟",
+     "q": "أخته عندها إيه الأسبوع الجاي؟",
      "opts": [
-      "فلاح",
-      "ممثل",
-      "مغني"
+      "اجتماع",
+      "إجازة",
+      "مقابلة عمل"
      ],
-     "a": 0,
-     "why": "«My neighbour is a farmer»."
+     "a": 2,
+     "why": "«My sister has an interview for a new job next week»."
     },
     {
-     "q": "بيكتب إيه كل صباح؟",
+     "q": "ابن عمه الفنان بيعمل إيه؟",
      "opts": [
-      "خطاب",
-      "قصة",
-      "إيميل"
+      "بيغني",
+      "بيرسم ويكتب خطاب",
+      "بيشتغل في مكتب"
      ],
-     "a": 0,
-     "why": "«I write a letter»."
+     "a": 1,
+     "why": "«he draws pictures and writes a letter to his office every month»."
     }
    ]
   },
@@ -14592,99 +14548,99 @@
   },
   "read": {
    "title": "Two jobs",
-   "text": "Sara has two jobs. In the morning she works as a teacher in a school. In the afternoon she works part-time in a bookshop. She wants a full-time job in a big company, so she is looking for a job now. Her brother works from home. He is a writer and he works hard every day. Sara says a good skill is more important than a big salary.\n\nOmar wants to get a job. He looks for a job in a big company. He wants to work in an office, so he can start work at nine and finish work at five. He works hard every day because he wants a promotion, and he must look for a job with a better post. His product is new, and its success is important for him. His sister works in a post office, and his uncle is a police officer.",
+   "text": "My brother Ali works as a driver in a small company. He works in an office, but he wants to work from home. Every day he looks for a job on the internet. «I want to look for a job in a big company,» he says. Last week he found a post in a big company, so he applied for a job there. He can apply for a job today, because the company needs a worker now.\n\nThe company sells a new product, and the team is small. Ali has a good skill: he can write emails in English. He works hard, and his manager says: «You must work hard.» He wants to work in an office with a computer. Then the manager says: «You can get a job with us, but it is part-time first.» Ali says: «I want a full-time job, because I need the money.» We start work at nine and finish work at five every day, but today Ali does overtime after break time. At the end the manager gives him a promotion. «Your career is good, and this is a success for our team,» the manager says. My sister is a writer, my uncle works for the police, and I work as a teacher.",
    "gloss": [
     [
-     "part-time",
-     "دوام جزئي"
-    ],
-    [
-     "full-time",
-     "دوام كامل"
+     "career",
+     "مسار مهني"
     ],
     [
      "skill",
      "مهارة"
     ],
     [
-     "salary",
-     "مرتب"
+     "overtime",
+     "وقت إضافي"
     ],
     [
-     "writer",
-     "كاتب"
+     "promotion",
+     "ترقية"
+    ],
+    [
+     "product",
+     "منتج"
     ]
    ],
    "items": [
     {
-     "q": "سارة بتشتغل كام شغلانة؟",
+     "q": "علي بيشتغل إيه؟",
      "opts": [
-      "اتنين",
-      "واحدة",
-      "تلاتة"
+      "سواق",
+      "مدرس",
+      "كاتب"
      ],
      "a": 0,
-     "why": "«two jobs»."
+     "why": "«My brother Ali works as a driver»."
     },
     {
-     "q": "بتشتغل مدرسة إمتى؟",
+     "q": "علي بيدور على شغل فين؟",
      "opts": [
-      "الصبح",
-      "بعد الضهر",
-      "بالليل"
+      "في الجرنان",
+      "في الشارع",
+      "على النت"
+     ],
+     "a": 2,
+     "why": "«he looks for a job on the internet»."
+    },
+    {
+     "q": "علي لقى إيه الأسبوع اللي فات؟",
+     "opts": [
+      "منصب في شركة كبيرة",
+      "شغل في مكتبة",
+      "وظيفة مدرس"
      ],
      "a": 0,
-     "why": "«in the morning»."
+     "why": "«Last week he found a post in a big company»."
     },
     {
-     "q": "عايزة وظيفة إيه؟",
+     "q": "مهارة علي إيه؟",
+     "opts": [
+      "يسوق",
+      "يكتب إيميلات بالإنجليزي",
+      "يطبخ"
+     ],
+     "a": 1,
+     "why": "«he can write emails in English»."
+    },
+    {
+     "q": "المدير قاله الشغل إيه في الأول؟",
      "opts": [
       "دوام كامل",
       "دوام جزئي",
       "وقت إضافي"
      ],
-     "a": 0,
-     "why": "«a full-time job»."
+     "a": 1,
+     "why": "«it is part-time first»."
     },
     {
-     "q": "أخوها بيشتغل فين؟",
+     "q": "علي محتاج إيه؟",
      "opts": [
-      "من البيت",
-      "في مكتب",
-      "في محل"
+      "عربية",
+      "إجازة",
+      "فلوس"
      ],
-     "a": 0,
-     "why": "«works from home»."
+     "a": 2,
+     "why": "«I want a full-time job, because I need the money»."
     },
     {
-     "q": "إيه الأهم عند سارة؟",
+     "q": "آخر اليوم المدير عمله إيه؟",
      "opts": [
-      "المهارة",
-      "المرتب",
-      "الأجازة"
+      "ترقية",
+      "عتاب",
+      "خصم"
      ],
      "a": 0,
-     "why": "«a good skill is more important»."
-    },
-    {
-     "q": "عمر عايز إيه؟",
-     "opts": [
-      "يلاقي شغل",
-      "يسافر",
-      "ياخد أجازة"
-     ],
-     "a": 0,
-     "why": "«wants to get a job»."
-    },
-    {
-     "q": "بيشتغل ليه بجد؟",
-     "opts": [
-      "عشان عايز ترقية",
-      "عشان الفلوس بس",
-      "عشان صاحبه"
-     ],
-     "a": 0,
-     "why": "«because he wants a promotion»."
+     "why": "«the manager gives him a promotion»."
     }
    ]
   },
@@ -15079,99 +15035,99 @@
   },
   "read": {
    "title": "My school day",
-   "text": "My school is big. There are forty students in my class and there is one classroom for every group. My favourite subject is English, but I also like history and geography. Every lesson is forty minutes. At break I go to the library and read a book or a page from a dictionary. After school I do my homework with my notebook and a pen. Next week we have an exam in science.\n\nAfter school I want to go to university or college. In my bag there is a pencil, paper, my phone and a mouse for the computer. The internet at home is fast, so I send an email and open the website of the school. My number is new, and I also study Arabic.",
+   "text": "I am a student at a university in Cairo. My school was small, but my university is big. There is a big library in my college, and there are two computer rooms. In my classroom there are thirty students and one teacher. My class is at nine. Today there is a test in English, and there are ten pages in it. My favourite subject is science, and my sister likes history and geography.\n\nBefore the lesson I look in my bag: there is a book, a notebook, a dictionary, one pen, one pencil, a ruler and some paper. There is no phone and no mouse! «You can use my phone,» my friend says. «And there is a computer in the library, with internet.» The teacher writes a number on the paper: «Open your book at page twenty.» Then she says: «There is a website with the homework, and there is an email for the exam results.» After the test I sit in the library and read about Arabic culture. There is a big exam next month, so there are many books on my table.",
    "gloss": [
+    [
+     "university",
+     "جامعة"
+    ],
+    [
+     "college",
+     "كلية"
+    ],
     [
      "subject",
      "مادة دراسية"
     ],
     [
-     "break",
-     "فسحة"
+     "dictionary",
+     "قاموس"
     ],
     [
      "library",
      "مكتبة"
-    ],
-    [
-     "homework",
-     "واجب"
-    ],
-    [
-     "exam",
-     "امتحان"
     ]
    ],
    "items": [
     {
-     "q": "كام طالب في فصله؟",
+     "q": "هو طالب فين؟",
      "opts": [
-      "٤٠",
-      "١٤",
-      "٤"
+      "مدرسة صغيرة",
+      "جامعة في القاهرة",
+      "كلية في إسكندرية"
      ],
-     "a": 0,
-     "why": "«forty students»."
+     "a": 1,
+     "why": "«I am a student at a university in Cairo»."
     },
     {
-     "q": "مادته المفضلة إيه؟",
+     "q": "في الكلية إيه؟",
+     "opts": [
+      "ملعب",
+      "مصنع",
+      "مكتبة كبيرة وأوضتين كمبيوتر"
+     ],
+     "a": 2,
+     "why": "«There is a big library in my college, and there are two computer rooms»."
+    },
+    {
+     "q": "الامتحان النهاردة في إيه؟",
      "opts": [
       "إنجليزي",
-      "تاريخ",
-      "علوم"
-     ],
-     "a": 0,
-     "why": "«My favourite subject is English»."
-    },
-    {
-     "q": "بيروح فين في الفسحة؟",
-     "opts": [
-      "المكتبة",
-      "الملعب",
-      "البيت"
-     ],
-     "a": 0,
-     "why": "«At break I go to the library»."
-    },
-    {
-     "q": "بيعمل الواجب بإيه؟",
-     "opts": [
-      "كشكول وقلم",
-      "كمبيوتر",
-      "موبايل"
-     ],
-     "a": 0,
-     "why": "«with my notebook and a pen»."
-    },
-    {
-     "q": "الامتحان في أنهي مادة؟",
-     "opts": [
       "علوم",
-      "إنجليزي",
-      "جغرافيا"
+      "تاريخ"
      ],
      "a": 0,
-     "why": "«an exam in science»."
+     "why": "«Today there is a test in English»."
     },
     {
-     "q": "بعد المدرسة عايز يروح فين؟",
+     "q": "الامتحان كام صفحة؟",
      "opts": [
-      "الجامعة أو الكلية",
-      "الشغل",
-      "البيت"
+      "عشرة",
+      "خمسة",
+      "عشرين"
      ],
      "a": 0,
-     "why": "«go to university or college»."
+     "why": "«there are ten pages in it»."
     },
     {
-     "q": "في شنطته إيه؟",
+     "q": "إيه اللي مش موجود في شنطته؟",
      "opts": [
-      "قلم وورق وتليفون",
-      "كتاب بس",
-      "أكل"
+      "قاموس",
+      "مسطرة",
+      "تليفون وماوس"
+     ],
+     "a": 2,
+     "why": "«There is no phone and no mouse!»"
+    },
+    {
+     "q": "المدرس قالت يفتحوا الكتاب على صفحة كام؟",
+     "opts": [
+      "عشرة",
+      "عشرين",
+      "مية"
+     ],
+     "a": 1,
+     "why": "«Open your book at page twenty»."
+    },
+    {
+     "q": "هو بيقرا عن إيه في المكتبة؟",
+     "opts": [
+      "الثقافة العربية",
+      "الرياضة",
+      "الطقس"
      ],
      "a": 0,
-     "why": "«a pencil, paper, my phone»."
+     "why": "«read about Arabic culture»."
     }
    ]
   },
@@ -15567,99 +15523,99 @@
   },
   "read": {
    "title": "How I study",
-   "text": "My name is Nour. I study at a secondary school. I like art and music, but science is difficult for me. In the break I listen to music with my classmate and we practise English together. I can read a short story in English, but I can't write a long paragraph. My teacher says: check your writing, correct your mistakes, and remember the new words. This week we have a group project about music.\n\nEvery answer is right or wrong, and the exam is hard but important. Lessons begin at eight and start with a short test. They finish at two, and the end of the day is a holiday for me.",
+   "text": "Today our class starts a new project. My group has four students: Ali, Mona, Sara and me. The project is about art and music, and it is very interesting. «You can read this book, and you can listen to this song,» the teacher says. «Check your writing before you finish. A small mistake is not a problem, but it is important to correct it.» We start today and finish on Monday.\n\nAt break I remember something: my notebook is at home! Ali says: «Don't worry. You can write on this paper.» Mona cannot explain the project to us, because she is not ready. Sara can practise the song, and she can sing well. Sport is easy for Ali, but English is difficult for him. The history lesson is boring, but science is hard and interesting. We can learn a lot from this project. «Is this answer right or wrong?» I ask. «It is right,» the teacher answers. «Now we begin the end of the lesson: study page ten, and don't forget the test.» My classmate says: «The holiday is next week, so we can finish the project on Monday.»",
    "gloss": [
+    [
+     "project",
+     "مشروع"
+    ],
+    [
+     "group",
+     "مجموعة"
+    ],
     [
      "practise",
      "يتدرب"
-    ],
-    [
-     "classmate",
-     "زميل في الفصل"
-    ],
-    [
-     "paragraph",
-     "فقرة"
     ],
     [
      "mistake",
      "غلطة"
     ],
     [
-     "project",
-     "مشروع"
+     "boring",
+     "ممل"
     ]
    ],
    "items": [
     {
-     "q": "نور بتحب إيه؟",
+     "q": "المشروع عن إيه؟",
      "opts": [
-      "رسم وموسيقى",
-      "علوم",
-      "تاريخ"
-     ],
-     "a": 0,
-     "why": "«I like art and music»."
-    },
-    {
-     "q": "المادة الصعبة عليها إيه؟",
-     "opts": [
-      "علوم",
-      "إنجليزي",
-      "رسم"
-     ],
-     "a": 0,
-     "why": "«science is difficult for me»."
-    },
-    {
-     "q": "بتتدرب إنجليزي مع مين؟",
-     "opts": [
-      "زميلها",
-      "مدرسه",
-      "أخوها"
-     ],
-     "a": 0,
-     "why": "«with my classmate»."
-    },
-    {
-     "q": "بتقدر تعمل إيه بالإنجليزي؟",
-     "opts": [
-      "تقرا قصة قصيرة",
-      "تكتب فقرة طويلة",
-      "تتكلم بسرعة"
-     ],
-     "a": 0,
-     "why": "«I can read a short story»."
-    },
-    {
-     "q": "المشروع بتاعهم عن إيه؟",
-     "opts": [
-      "موسيقى",
       "رياضة",
-      "علوم"
+      "تاريخ",
+      "فن وموسيقى"
      ],
-     "a": 0,
-     "why": "«a group project about music»."
+     "a": 2,
+     "why": "«The project is about art and music»."
     },
     {
-     "q": "الدروس بتبدأ إمتى؟",
+     "q": "المجموعة فيها كام طالب؟",
      "opts": [
-      "الساعة ٨",
-      "الساعة ٢",
-      "الساعة ١٠"
+      "تلاتة",
+      "أربعة",
+      "خمسة"
      ],
-     "a": 0,
-     "why": "«begin at eight»."
+     "a": 1,
+     "why": "«My group has four students»."
     },
     {
-     "q": "الامتحان عامل إيه؟",
+     "q": "المدرس قال يراجعوا إيه؟",
      "opts": [
-      "صعب ومهم",
-      "سهل",
-      "قصير"
+      "الرسم",
+      "الكتابة",
+      "الصوت"
+     ],
+     "a": 1,
+     "why": "«Check your writing before you finish»."
+    },
+    {
+     "q": "هو نسا إيه؟",
+     "opts": [
+      "كشكوله في البيت",
+      "الكتاب",
+      "القلم"
      ],
      "a": 0,
-     "why": "«hard but important»."
+     "why": "«my notebook is at home!»"
+    },
+    {
+     "q": "مين مش جاهزة تشرح المشروع؟",
+     "opts": [
+      "سارة",
+      "علي",
+      "منى"
+     ],
+     "a": 2,
+     "why": "«Mona cannot explain the project to us, because she is not ready»."
+    },
+    {
+     "q": "مين شاطر في الرياضة؟",
+     "opts": [
+      "سارة",
+      "منى",
+      "علي"
+     ],
+     "a": 2,
+     "why": "«Sport is easy for Ali»."
+    },
+    {
+     "q": "الدرس اللي ممل إيه؟",
+     "opts": [
+      "العلوم",
+      "التاريخ",
+      "الفن"
+     ],
+     "a": 1,
+     "why": "«The history lesson is boring»."
     }
    ]
   },
@@ -16052,99 +16008,89 @@
   },
   "read": {
    "title": "My reading lesson",
-   "text": "Every Monday I have a reading lesson. The teacher gives us a text about a scientist from the last century. First I read the title and the first paragraph. Then I guess the meaning of every new phrase. I write the important words in my notes and I check the spelling. After that we discuss the text with our group and describe the chart on page six. My reading is better now, but my writing needs more practice.\n\nThe teacher gives us a timetable and a list of words. She writes a description of the task on the board. We read a dialogue and then complete the section. I want to improve my writing, and I design a small poster for the class.",
+   "text": "Today the teacher gives us a new text. «Read the title and look at the chart,» the teacher says. «Then read the first paragraph and the last line. Don't write in the book.» The topic is a festival in Egypt, and the article is about a scientist from the last century. There is a timetable on the wall, and the reading lesson is at ten.\n\n«Complete the list of notes and compare your answers with your friend,» she says. «Discuss the description in your group. Describe the picture in one phrase, and don't guess the meaning of every word. What does this word mean?» My spelling is bad, so I do a practice exercise every day, and my reading and writing improve. The dialogue in the text has a funny title. There is a section about culture in the book, and the last section is a story. «Remember this rule: the result is important, but the practice is more important,» she adds. Then we design a small chart about our festival.",
    "gloss": [
-    [
-     "title",
-     "عنوان"
-    ],
     [
      "paragraph",
      "فقرة"
     ],
     [
-     "phrase",
-     "عبارة"
+     "spelling",
+     "التهجئة"
     ],
     [
-     "notes",
-     "ملاحظات"
+     "rule",
+     "قاعدة"
     ],
     [
-     "chart",
-     "رسم بياني"
+     "century",
+     "قرن"
+    ],
+    [
+     "festival",
+     "مهرجان"
     ]
    ],
    "items": [
     {
-     "q": "الدرس ده إمتى؟",
+     "q": "المدرس طلبت يقرأوا إيه الأول؟",
      "opts": [
-      "كل اتنين",
-      "كل حد",
-      "كل جمعة"
+      "العنوان والرسم البياني",
+      "الفقرة الأخيرة",
+      "القاموس"
      ],
      "a": 0,
-     "why": "«Every Monday»."
+     "why": "«Read the title and look at the chart»."
     },
     {
-     "q": "النص عن مين؟",
+     "q": "موضوع النص إيه؟",
      "opts": [
-      "عالم",
-      "مطرب",
-      "سواق"
+      "عالم في القرن الجاي",
+      "مهرجان في مصر",
+      "مدرسة"
      ],
-     "a": 0,
-     "why": "«a scientist»."
+     "a": 1,
+     "why": "«The topic is a festival in Egypt»."
     },
     {
-     "q": "بيعمل إيه الأول؟",
+     "q": "المقال عن مين؟",
      "opts": [
-      "يقرا العنوان والفقرة الأولى",
-      "يكتب الفقرة",
-      "يناقش المجموعة"
+      "عالم من القرن اللي فات",
+      "مدرس",
+      "طالب"
      ],
      "a": 0,
-     "why": "«First I read the title»."
+     "why": "«the article is about a scientist from the last century»."
     },
     {
-     "q": "بيكتب إيه في الملاحظات؟",
+     "q": "المدرس قالت يعملوا إيه بالقائمة؟",
      "opts": [
-      "الكلمات المهمة",
-      "النتيجة",
-      "القواعد كلها"
+      "يمسحوها",
+      "يترجموها",
+      "يكملوها ويقارنوا الإجابات"
      ],
-     "a": 0,
-     "why": "«the important words»."
+     "a": 2,
+     "why": "«Complete the list of notes and compare your answers»."
     },
     {
-     "q": "إيه اللي محتاج تدريب أكتر؟",
+     "q": "هو بيعمل تمرين كل يوم ليه؟",
      "opts": [
-      "الكتابة",
-      "القراءة",
-      "الاستماع"
+      "عشان التهجئة بتاعته وحشة",
+      "عشان بيحب الرسم",
+      "عشان الامتحان"
      ],
      "a": 0,
-     "why": "«my writing needs more practice»."
+     "why": "«My spelling is bad, so I do a practice exercise every day»."
     },
     {
-     "q": "المدرّسة بتدي إيه؟",
+     "q": "القاعدة اللي في آخر الدرس إيه؟",
      "opts": [
-      "جدول وقايمة كلمات",
-      "امتحان",
-      "كتاب"
+      "مفيش قاعدة",
+      "القاعدة صعبة",
+      "النتيجة مهمة بس التمرين أهم"
      ],
-     "a": 0,
-     "why": "«a timetable and a list of words»."
-    },
-    {
-     "q": "عايز يحسّن إيه؟",
-     "opts": [
-      "الكتابة",
-      "الكلام",
-      "القراءة"
-     ],
-     "a": 0,
-     "why": "«improve my writing»."
+     "a": 2,
+     "why": "«the result is important, but the practice is more important»."
     }
    ]
   },
@@ -16501,89 +16447,99 @@
   },
   "read": {
    "title": "My free time",
-   "text": "My name is Hana. In my free time I enjoy playing tennis with my sister. I don't like watching football on TV, but my brother loves it. He plays football every Friday and he is a good player. On Sunday I read a magazine or a newspaper, and sometimes I watch a programme about films. I also take photos with my camera. My favourite photo is of my family in the garden.\n\nI prefer music to sport, but I also dance and sing at home. My sister likes to paint and run in the park. My brother plays volleyball every Friday, and he hates to lose. After the game we watch a movie and listen to a song.",
+   "text": "My hobby is sport, and I have a lot of free time on Friday. In the morning I play football with my friends, and my sister plays tennis. My father and I prefer volleyball, and my mother enjoys dancing. My brother hates sport: he plays a video game all day. I enjoy sport, and we play every Friday. I hate the rain, because we cannot play in the garden.\n\nToday there is a big match on the television. Our player can run fast, and he can win today. «Don't lose this game!» my father says. After the match we watch a film, and my sister can sing a song from the movie. My mother can dance well, and she can draw a picture of the match on a big paper. My father can paint the picture in blue. I read a magazine and a newspaper, and there is a programme about football on the radio. My sister takes a photo with her camera, and the photo is very funny. In summer we swim in the sea, and in winter we run in the park.",
    "gloss": [
+    [
+     "hobby",
+     "هواية"
+    ],
     [
      "free time",
      "وقت الفراغ"
+    ],
+    [
+     "match",
+     "ماتش"
     ],
     [
      "player",
      "لاعب"
     ],
     [
-     "magazine",
-     "مجلة"
-    ],
-    [
      "programme",
      "برنامج"
-    ],
-    [
-     "camera",
-     "كاميرا"
     ]
    ],
    "items": [
     {
-     "q": "هنا بتستمتع بلعب إيه؟",
+     "q": "هوايته إيه؟",
      "opts": [
-      "كرة طايرة",
-      "تنس",
-      "كورة قدم"
+      "رسم",
+      "رياضة",
+      "قراية"
      ],
      "a": 1,
-     "why": "«I enjoy playing tennis» — بتستمتع بلعب التنس."
+     "why": "«My hobby is sport»."
     },
     {
-     "q": "مين بيحب كورة القدم؟",
+     "q": "بيلعب كورة إمتى؟",
      "opts": [
-      "هي",
-      "أخوها",
-      "أختها"
-     ],
-     "a": 1,
-     "why": "«my brother loves it» — أخوها هو اللي بيحب كورة القدم."
-    },
-    {
-     "q": "بتقرا إيه يوم الحد؟",
-     "opts": [
-      "كتاب قواعد",
-      "رسايل",
-      "مجلة أو جريدة"
+      "بالليل",
+      "يوم الحد",
+      "يوم الجمعة الصبح"
      ],
      "a": 2,
-     "why": "«On Sunday I read a magazine or a newspaper»."
+     "why": "«In the morning I play football with my friends» — يوم الفراغ بتاعه الجمعة."
     },
     {
-     "q": "أحب صورة عندها لمين؟",
+     "q": "أخته بتلعب إيه؟",
      "opts": [
-      "عيلتها في الجنينة",
-      "صحابها في المدرسة",
-      "فريق الكورة"
-     ],
-     "a": 0,
-     "why": "«My favourite photo is of my family in the garden»."
-    },
-    {
-     "q": "بيفضل إيه؟",
-     "opts": [
-      "المزيكا",
-      "الرياضة",
-      "الأفلام"
-     ],
-     "a": 0,
-     "why": "«I prefer music to sport»."
-    },
-    {
-     "q": "أخوه بيلعب إيه؟",
-     "opts": [
-      "فولي بول",
       "تنس",
-      "كورة"
+      "كورة",
+      "كرة طايرة"
      ],
      "a": 0,
-     "why": "«plays volleyball»."
+     "why": "«my sister plays tennis»."
+    },
+    {
+     "q": "مين بيكره الرياضة؟",
+     "opts": [
+      "أبوه",
+      "أخوه",
+      "أمه"
+     ],
+     "a": 1,
+     "why": "«My brother hates sport»."
+    },
+    {
+     "q": "بيلعبوا إيه في الصيف؟",
+     "opts": [
+      "بيعوموا في البحر",
+      "بيجروا في الجنينة",
+      "بيلعبوا كورة"
+     ],
+     "a": 0,
+     "why": "«In summer we swim in the sea»."
+    },
+    {
+     "q": "اللاعب بتاعهم بيعمل إيه؟",
+     "opts": [
+      "بيغني",
+      "بيجري بسرعة",
+      "بيرسم"
+     ],
+     "a": 1,
+     "why": "«Our player can run fast»."
+    },
+    {
+     "q": "مين بيصوّر الصورة؟",
+     "opts": [
+      "أمه",
+      "أبوه",
+      "أخته"
+     ],
+     "a": 2,
+     "why": "«My sister takes a photo with her camera»."
     }
    ]
   },
@@ -16902,23 +16858,23 @@
   },
   "read": {
    "title": "My favourite things",
-   "text": "My name is Adel. I play the guitar in a small band with two friends. We practise on Tuesday and we play at a party or a concert every month. I prefer music to sport, but I also play football with my brother. On Friday I relax at home: I take a photo of my painting and I listen to my favourite songs. I am excited about our next concert because a lot of people will come.\n\nWhat do you do in your free time? I like playing football, and I don't like watching TV. My favourite sport is swimming. My sister plays the piano and the violin, and she is a good dancer; she loves dancing. On Saturday we play cards, take a photograph, and then let's go out together. I am happy when I play, and I am bored when I stay at home.",
+   "text": "«What do you do in your free time?» my friend asks me. «I like playing football, but I don't like watching TV,» I say. «My favourite sport is swimming.» My sister is a dancer: she prefers dancing to swimming, and she plays the guitar in a band. Every week she practises the piano and the violin at home, and she is very happy when she plays music.\n\nTonight there is a concert in our club, and the band plays the piano and the violin. «Let's go out,» my sister says. At the concert I take a photo, and a man gives me a photograph of the band. On the wall there is a painting of the singer. The music is exciting, and everybody is excited. The singer is a star. My sister is happy, but my brother is bored. For him, cards are more fun. Then a funny man with a ball makes us laugh, and we relax in the garden. After the concert there is a party in the club, and my sister dances with the band. I prefer music to cards.",
    "gloss": [
-    [
-     "band",
-     "فرقة موسيقية"
-    ],
-    [
-     "practise",
-     "يتمرن"
-    ],
     [
      "concert",
      "حفلة موسيقية"
     ],
     [
-     "painting",
-     "لوحة"
+     "band",
+     "فرقة موسيقية"
+    ],
+    [
+     "relax",
+     "يرتاح"
+    ],
+    [
+     "bored",
+     "زهقان"
     ],
     [
      "excited",
@@ -16927,63 +16883,74 @@
    ],
    "items": [
     {
-     "q": "عادل بيلعب إيه في الفرقة؟",
+     "q": "صاحبه سأله إيه؟",
      "opts": [
-      "جيتار",
-      "كمان",
-      "بيانو"
-     ],
-     "a": 0,
-     "why": "«I play the guitar in a small band» — بيلعب جيتار."
-    },
-    {
-     "q": "بيتمرنوا إمتى؟",
-     "opts": [
-      "كل يوم",
-      "يوم الجمعة",
-      "يوم الثلاثاء"
+      "إسمك إيه",
+      "إنت ساكن فين",
+      "بتعمل إيه في وقت فراغك"
      ],
      "a": 2,
-     "why": "«We practise on Tuesday» — التمرين يوم الثلاثاء."
+     "why": "«What do you do in your free time?»"
     },
     {
-     "q": "بيفضل إيه عن إيه؟",
+     "q": "هو بيحب يعمل إيه؟",
      "opts": [
-      "بيفضل الموسيقى على الرياضة",
-      "بيفضل التلفزيون على كرة القدم"
+      "يتفرج على التليفزيون",
+      "يلعب كورة",
+      "يرسم"
+     ],
+     "a": 1,
+     "why": "«I like playing football, but I don't like watching TV»."
+    },
+    {
+     "q": "رياضته المفضلة إيه؟",
+     "opts": [
+      "العوم",
+      "الكورة",
+      "التنس"
      ],
      "a": 0,
-     "why": "«I prefer music to sport» — بيفضل الموسيقى على الرياضة."
+     "why": "«My favourite sport is swimming»."
     },
     {
-     "q": "متحمس ليه؟",
+     "q": "أخته بتلعب إيه في الفرقة؟",
      "opts": [
-      "للسفر",
-      "للماتش الجاي",
-      "للحفلة الجاية"
+      "جيتار",
+      "بيانو",
+      "كمان"
+     ],
+     "a": 0,
+     "why": "«she plays the guitar in a band»."
+    },
+    {
+     "q": "الفرقة بتعزف إيه في الحفلة؟",
+     "opts": [
+      "جيتار وكمان",
+      "بيانو بس",
+      "بيانو وكمان"
      ],
      "a": 2,
-     "why": "«I am excited about our next concert» — متحمس للحفلة الجاية."
+     "why": "«the band plays the piano and the violin»."
     },
     {
-     "q": "بيعمل إيه في وقت فراغه؟",
+     "q": "أخوه حاسس بإيه؟",
      "opts": [
-      "بيلعب كورة",
-      "بيتفرج على تلفزيون",
-      "بينام"
+      "مبسوط",
+      "زهقان",
+      "متضايق"
      ],
-     "a": 0,
-     "why": "«I like playing football»."
+     "a": 1,
+     "why": "«my brother is bored»."
     },
     {
-     "q": "أخته بتعزف إيه؟",
+     "q": "بعد الحفلة فيه إيه؟",
      "opts": [
-      "بيانو وفيولين",
-      "جيتار",
-      "طبلة"
+      "مشوار",
+      "سينما",
+      "حفلة في النادي"
      ],
-     "a": 0,
-     "why": "«plays the piano and the violin»."
+     "a": 2,
+     "why": "«After the concert there is a party in the club»."
     }
    ]
   },
@@ -17306,89 +17273,99 @@
   },
   "read": {
    "title": "The weather in my city",
-   "text": "I live in Cairo. In summer it is very hot and sunny, and the sun is strong at noon. Many people stay at home in the afternoon. In winter it is cool, and sometimes it is rainy and windy. I like winter because I can walk in the street. My friend lives in a cold country. In his city there is snow and ice in winter, and it is foggy in the morning. He says the weather is nice in spring.\n\nToday it's hot, and the weather is nice today. Yesterday was a cold day, and last week was a hot day too. In winter the sky is cloudy and sometimes snowy. In spring there is sunshine every morning.",
+   "text": "The weather is nice today. It's sunny, and the sun is hot. In the morning the weather is warm, and there is a lot of sunshine. «What's the weather like?» I ask my friend. «It's hot,» he says. «In Alexandria it is hot too.» We want to go to the beach in the afternoon. My sister wants to swim, and my brother wants to play with a ball.\n\nBut at two o'clock the sky is cloudy, and then it's raining. The rain is heavy, there is wind and fog, and the street is foggy. It is windy near the sea too. «It's cold now,» my mother says. «Take a jacket.» So we stay at home and play cards. On the mountain there is snow, and the road is snowy, but in Cairo we have ice in the fridge, not in the garden. Today is a hot day in Cairo, but the evening is cool. In summer the weather is warm, and in autumn it is cool. I like the sunshine. A cold day is better than a rainy day.",
    "gloss": [
     [
-     "at noon",
-     "وقت الظهر"
+     "weather",
+     "الطقس"
     ],
     [
-     "strong",
-     "قوي"
+     "cloudy",
+     "غايم"
     ],
     [
-     "country",
-     "بلد"
+     "fog",
+     "شبورة"
     ],
     [
-     "spring",
-     "الربيع"
+     "snow",
+     "تلج"
     ],
     [
-     "foggy",
-     "فيه شبورة"
+     "cool",
+     "بارد شوية"
     ]
    ],
    "items": [
     {
-     "q": "الصيف في القاهرة عامل إيه؟",
-     "opts": [
-      "بارد وممطر",
-      "فيه تلج",
-      "حر ومشمس"
-     ],
-     "a": 2,
-     "why": "«In summer it is very hot and sunny» — حر ومشمس."
-    },
-    {
-     "q": "الشتا في القاهرة عامل إيه؟",
-     "opts": [
-      "فيه تلج دايمًا",
-      "بارد شوية وأحيانًا ممطر",
-      "حر جدًا"
-     ],
-     "a": 1,
-     "why": "«In winter it is cool, and sometimes it is rainy» — بارد شوية وأحيانًا ممطر."
-    },
-    {
-     "q": "بيحب الشتا ليه؟",
-     "opts": [
-      "عشان يقدر يمشي في الشارع",
-      "عشان التلج",
-      "عشان الحر"
-     ],
-     "a": 0,
-     "why": "«I like winter because I can walk in the street»."
-    },
-    {
-     "q": "في بلد صاحبه في الشتا فيه إيه؟",
-     "opts": [
-      "شمس طول اليوم",
-      "مطر بس",
-      "تلج وشبورة"
-     ],
-     "a": 2,
-     "why": "«there is snow and ice in winter, and it is foggy in the morning»."
-    },
-    {
      "q": "الجو النهاردة عامل إيه؟",
      "opts": [
-      "حر وحلو",
-      "برد",
-      "ممطر"
+      "مشمس وحر",
+      "ممطر",
+      "مثلج"
      ],
      "a": 0,
-     "why": "«it's hot»."
+     "why": "«It's sunny, and the sun is hot»."
     },
     {
-     "q": "الجو في الشتا عامل إيه؟",
+     "q": "صاحبه قال الجو في إسكندرية إيه؟",
      "opts": [
-      "غايم وساعات تلج",
-      "مشمس",
-      "حر"
+      "بارد",
+      "حر كمان",
+      "ممطر"
+     ],
+     "a": 1,
+     "why": "«It's hot there too»."
+    },
+    {
+     "q": "الساعة اتنين حصل إيه؟",
+     "opts": [
+      "طلعت الشمس",
+      "بقى فيه سحاب وبدأت تمطر",
+      "وقّع تلج"
+     ],
+     "a": 1,
+     "why": "«at two o'clock the sky is cloudy, and then it's raining»."
+    },
+    {
+     "q": "أمه قالتله ياخد إيه؟",
+     "opts": [
+      "جاكيت",
+      "شمسية",
+      "كاب"
      ],
      "a": 0,
-     "why": "«cloudy and sometimes snowy»."
+     "why": "«Take a jacket»."
+    },
+    {
+     "q": "قعدوا في البيت يعملوا إيه؟",
+     "opts": [
+      "يتفرجوا على فيلم",
+      "يناموا",
+      "يلعبوا كوتشينة"
+     ],
+     "a": 2,
+     "why": "«So we stay at home and play cards»."
+    },
+    {
+     "q": "التلج فين؟",
+     "opts": [
+      "على الجبل",
+      "في القاهرة",
+      "في الجنينة"
+     ],
+     "a": 0,
+     "why": "«On the mountain there is snow»."
+    },
+    {
+     "q": "هو بيحب إيه؟",
+     "opts": [
+      "المطر",
+      "الشبورة",
+      "نور الشمس"
+     ],
+     "a": 2,
+     "why": "«I like the sunshine»."
     }
    ]
   },
@@ -17704,89 +17681,99 @@
   },
   "read": {
    "title": "In the countryside",
-   "text": "My grandfather lives in the countryside. His house is near a river and there are many trees around it. He has a horse, two cows and a lot of sheep. My favourite animal there is the horse because it is fast and strong. In the morning the birds sing in the trees, and the air is clean. At night we sit near the fire and listen to the sounds of the animals.\n\nOn the farm there is a horse and many plants. In space there are no animals, only stars.",
+   "text": "My uncle has a small farm near the river. There is a cow, three sheep and a lot of ducks there. There is a duck near the water, and there is a flower in the window of the house. Near the house there are tall trees and small flowers, and there is a big plant in the garden. The air is clean, and there is a bird in every tree.\n\nToday I visit the farm with my dog. My cat stays at home. «There is a new animal in the field,» my uncle says. «Is it an elephant?» I ask. «No, we have no elephants here,» he says. It is a big horse! There is a lion on the television in his room, but there are no lions here. Then there is a sound under the tree: a snake! We run to the house, and my uncle makes a fire for tea. In the evening I look at the stars in space, and I listen to the sound of the river.",
    "gloss": [
     [
-     "countryside",
-     "الريف"
-    ],
-    [
-     "around",
-     "حوالين"
+     "farm",
+     "مزرعة"
     ],
     [
      "sheep",
-     "خرفان"
+     "خروف"
     ],
     [
-     "sounds",
-     "أصوات"
+     "snake",
+     "تعبان"
     ],
     [
-     "clean",
-     "نظيف"
+     "river",
+     "نهر"
+    ],
+    [
+     "sound",
+     "صوت"
     ]
    ],
    "items": [
     {
-     "q": "جدّه ساكن فين؟",
+     "q": "المزرعة فين؟",
      "opts": [
       "في المدينة",
-      "على البحر",
-      "في الريف"
+      "جنب النهر",
+      "جنب البحر"
+     ],
+     "a": 1,
+     "why": "«My uncle has a small farm near the river»."
+    },
+    {
+     "q": "في المزرعة إيه؟",
+     "opts": [
+      "بقرة وتلات خرفان وبط",
+      "فيل وسبع",
+      "جمل"
+     ],
+     "a": 0,
+     "why": "«There is a cow, three sheep and a lot of ducks there»."
+    },
+    {
+     "q": "هو راح المزرعة مع مين؟",
+     "opts": [
+      "مع قطته",
+      "لوحده",
+      "مع كلبه"
      ],
      "a": 2,
-     "why": "«My grandfather lives in the countryside» — ساكن في الريف."
+     "why": "«Today I visit the farm with my dog»."
     },
     {
-     "q": "بيته جنب إيه؟",
+     "q": "الحيوان الجديد اللي في الأرض إيه؟",
      "opts": [
-      "نهر",
-      "بحر",
-      "جبل"
+      "فيل",
+      "حصان كبير",
+      "سبع"
+     ],
+     "a": 1,
+     "why": "«It is a big horse, not an elephant!»"
+    },
+    {
+     "q": "فيه سبع فين؟",
+     "opts": [
+      "في الأرض",
+      "على التليفزيون",
+      "تحت الشجرة"
+     ],
+     "a": 1,
+     "why": "«There is a lion on the television in his room, but there are no lions here»."
+    },
+    {
+     "q": "الصوت اللي تحت الشجرة كان إيه؟",
+     "opts": [
+      "تعبان",
+      "عصفورة",
+      "قطة"
      ],
      "a": 0,
-     "why": "«His house is near a river» — بيته جنب نهر."
+     "why": "«Then there is a sound under the tree: a snake!»"
     },
     {
-     "q": "عنده أنهي حيوانات؟",
+     "q": "عمه عمل إيه؟",
      "opts": [
-      "حصان وبقر وخرفان",
-      "أسد وفيل",
-      "قطط وكلاب بس"
-     ],
-     "a": 0,
-     "why": "«He has a horse, two cows and a lot of sheep»."
-    },
-    {
-     "q": "بيسكن جنب النار ليه بالليل؟",
-     "opts": [
-      "عشان ينام",
-      "عشان ياكل",
-      "عشان يسمع أصوات الحيوانات"
+      "أكل",
+      "قهوة",
+      "نار للشاي"
      ],
      "a": 2,
-     "why": "«At night we sit near the fire and listen to the sounds of the animals»."
-    },
-    {
-     "q": "فيه إيه في المزرعة؟",
-     "opts": [
-      "حصان ونباتات",
-      "كلاب",
-      "طيور"
-     ],
-     "a": 0,
-     "why": "«a horse and many plants»."
-    },
-    {
-     "q": "فيه إيه في الفضاء؟",
-     "opts": [
-      "نجوم",
-      "حيوانات",
-      "مياه"
-     ],
-     "a": 0,
-     "why": "«only stars»."
+     "why": "«my uncle makes a fire for tea»."
     }
    ]
   },
@@ -18108,89 +18095,99 @@
   },
   "read": {
    "title": "My best friend",
-   "text": "My best friend is called Omar. He is tall and he is not fat. He is very kind and friendly, and he is famous in our school because he is good at football. He is fast, but he is not angry when he loses. We are different in one thing: I am quiet and he is not. He has many friends, and he always has a true story to tell.\n\nMy day was bad yesterday: the road was long and the film was short. I felt sad, but today is the same. A little water and some bread are enough for me, and every day I walk for an hour.",
+   "text": "We have a new neighbour. He is a young man with a short name: Sam. He is kind and friendly, and he is famous in our street because he is a fast runner. There is a long road near our house, and every morning he runs there. Sam is young, but he is not sad and he is not angry. He is kind to all the people in the street, and he is friendly with the children. There is much noise in the street every morning, because he runs fast.\n\nToday there is a race in the park. Many people come, and the park is full of people. Every runner has a different shirt. «Is this story true or false?» my little brother asks. «It is true!» I say. Sam is fast, and another man is fast too, but the other runners are slow. In the end Sam is the best: he is better than all of them. My brother is sad for one minute, then he is happy. My father is angry about the bad weather, but the same rain is good for the flowers. Some people go home early, and a few people stay. We do not have any money, but we have a good day.",
    "gloss": [
     [
-     "best friend",
-     "أعز صاحب"
+     "neighbour",
+     "جار"
     ],
     [
      "famous",
      "مشهور"
     ],
     [
-     "loses",
-     "يخسر"
-    ],
-    [
-     "quiet",
-     "هادي"
+     "race",
+     "سباق"
     ],
     [
      "true",
      "حقيقي"
+    ],
+    [
+     "angry",
+     "غضبان"
     ]
    ],
    "items": [
     {
-     "q": "صاحب عمر شكله إيه؟",
+     "q": "الجار الجديد اسمه إيه؟",
      "opts": [
-      "قصير وتخين",
-      "طويل ومش تخين",
-      "طويل وتخين"
+      "عمر",
+      "سام",
+      "علي"
      ],
      "a": 1,
-     "why": "«He is tall and he is not fat» — طويل ومش تخين."
+     "why": "«a young man with a short name: Sam»."
     },
     {
-     "q": "مشهور في المدرسة ليه؟",
+     "q": "سام مشهور ليه؟",
      "opts": [
-      "عشان شاطر في الكورة",
-      "عشان شاطر في الرياضيات",
-      "عشان غني"
+      "عشان بيجري بسرعة",
+      "عشان غني",
+      "عشان مدرس"
      ],
      "a": 0,
-     "why": "«he is famous in our school because he is good at football»."
+     "why": "«he is famous in our street because he is a fast runner»."
     },
     {
-     "q": "بيعمل إيه لما يخسر؟",
+     "q": "النهاردة فيه إيه في الجنينة؟",
      "opts": [
-      "بيغضب",
-      "بيزعل وينام",
-      "مبيغضبش"
+      "حفلة",
+      "ماتش كورة",
+      "سباق"
      ],
      "a": 2,
-     "why": "«he is not angry when he loses» — مبيغضبش لما يخسر."
+     "why": "«Today there is a race in the park»."
     },
     {
-     "q": "الفرق بينهم في إيه؟",
+     "q": "كل لاعب لابس إيه؟",
      "opts": [
-      "واحد هادي والتاني لأ",
-      "واحد غني والتاني فقير",
-      "واحد طويل والتاني قصير"
+      "نفس القميص",
+      "قميص مختلف",
+      "بدلة"
      ],
-     "a": 0,
-     "why": "«I am quiet and he is not» — واحد هادي والتاني لأ."
+     "a": 1,
+     "why": "«every runner has a different shirt»."
     },
     {
-     "q": "إمبارح كان يومه عامل إيه؟",
+     "q": "مين أحسن واحد في الآخر؟",
      "opts": [
-      "وحش",
-      "حلو",
-      "عادي"
+      "سام",
+      "أخوه الصغير",
+      "أبوه"
      ],
      "a": 0,
-     "why": "«My day was bad»."
+     "why": "«In the end Sam is the best»."
     },
     {
-     "q": "بيمشي قد إيه كل يوم؟",
+     "q": "أبوه زعلان من إيه؟",
      "opts": [
-      "ساعة",
-      "نص ساعة",
-      "ساعتين"
+      "السباق",
+      "الجار",
+      "الطقس الوحش"
      ],
-     "a": 0,
-     "why": "«every day I walk for an hour»."
+     "a": 2,
+     "why": "«My father is angry about the bad weather»."
+    },
+    {
+     "q": "كام واحد قعد بعد السباق؟",
+     "opts": [
+      "كل الناس",
+      "قليلين",
+      "محدش"
+     ],
+     "a": 1,
+     "why": "«a few people stay»."
     }
    ]
   },
@@ -18512,79 +18509,99 @@
   },
   "read": {
    "title": "A special place",
-   "text": "There is a small cafe near my house. It is not famous, but it is wonderful. The coffee is great and the cakes are amazing. The chairs are old but they are very comfortable, and the music is quiet. The price is not high, and the place is perfect for reading a book. The only problem is that it is small, so you must go early. I think it is a special place in our town.\n\nMy friend is not fat and not thin — he is fine. He is quick and strong. A large cafe is in the front of the street, and a pretty garden is behind it. This is a common place for young people. The coffee is natural and the price is extra low. It is possible to sit outside. Two chairs are similar, but one has a negative point and the other a positive one.",
+   "text": "Today is a special day at our school. A man comes with a large camera: he is the main photographer. He is really interested in his work, and he says: «A perfect photo is possible!» The front row is for the young students, and the high wall behind us is a good place for the teachers. There is not enough space for all the parents, so they stand outside. The photographer is quick: he takes the photo in one minute. «This is an amazing day,» the photographer says.\n\nThe photo is not perfect: it is terrible! My friend is fat in the photo, and my face looks funny. «It is only a photo,» he says. «It is really not a real problem.» «Be quick, please!» the teacher calls. We take another photo with an extra chair, and this one is great. «It is really fantastic,» the teacher says. «It is quite pretty, and it is similar to the old photo on the wall.» The negative is in the camera, and the positive is on the paper. There is enough light now, so the colours are natural. «This is a useful photo for the school website,» the teacher explains. «Is it your personal photo?» «No, it is common to all the students.» «Fine. It is a wonderful day,» my friend says.",
    "gloss": [
     [
-     "comfortable",
-     "مريح"
+     "photographer",
+     "مصور"
     ],
     [
      "perfect",
      "مثالي"
     ],
     [
-     "must",
-     "لازم"
+     "terrible",
+     "فظيع"
     ],
     [
-     "town",
-     "بلدة"
+     "natural",
+     "طبيعي"
     ],
     [
-     "special",
-     "مميز"
+     "personal",
+     "شخصي"
     ]
    ],
    "items": [
     {
-     "q": "الكافيه مشهور؟",
+     "q": "مين جه المدرسة؟",
      "opts": [
-      "لأ، وسيء",
-      "أيوه ومشهور جدًا",
-      "لأ، بس رائع"
+      "مدرس جديد",
+      "دكتور",
+      "مصور بكاميرا كبيرة"
      ],
      "a": 2,
-     "why": "«It is not famous, but it is wonderful» — مش مشهور بس رائع."
+     "why": "«A man comes with a large camera: he is the main photographer»."
     },
     {
-     "q": "الكراسي عاملة إيه؟",
+     "q": "الصف الأول لمين؟",
      "opts": [
-      "قديمة ومش مريحة",
-      "قديمة بس مريحة",
-      "جديدة وغالية"
+      "للطلبة الصغيرين",
+      "للمدرسين",
+      "للمصور"
+     ],
+     "a": 0,
+     "why": "«The front row is for the young students»."
+    },
+    {
+     "q": "الصورة الأولى طلعت إيه؟",
+     "opts": [
+      "فظيعة",
+      "مثالية",
+      "حلوة"
+     ],
+     "a": 0,
+     "why": "«The photo is not perfect: it is terrible!»"
+    },
+    {
+     "q": "عملوا إيه عشان يصلحوا الصورة؟",
+     "opts": [
+      "مسحوها",
+      "سابوها",
+      "صورة تانية بكرسي زيادة"
+     ],
+     "a": 2,
+     "why": "«We take another photo with an extra chair»."
+    },
+    {
+     "q": "الصورة التانية شبه إيه؟",
+     "opts": [
+      "صورة في الجرنان",
+      "الصورة القديمة على الحيطة",
+      "مفيش"
      ],
      "a": 1,
-     "why": "«The chairs are old but they are very comfortable»."
+     "why": "«it is similar to the old photo on the wall»."
     },
     {
-     "q": "السعر عامل إيه؟",
+     "q": "النور كفاية عشان إيه؟",
      "opts": [
-      "مش عالي",
-      "مفيش سعر",
-      "غالي جدًا"
-     ],
-     "a": 0,
-     "why": "«The price is not high» — السعر مش عالي."
-    },
-    {
-     "q": "المشكلة الوحيدة إيه؟",
-     "opts": [
-      "إنه بعيد",
-      "إنه غالي",
-      "إنه صغير"
+      "الصورة تطلع غامقة",
+      "مفيش حاجة",
+      "الألوان تبان طبيعية"
      ],
      "a": 2,
-     "why": "«The only problem is that it is small» — المشكلة إنه صغير."
+     "why": "«There is enough light now, so the colours are natural»."
     },
     {
-     "q": "المكان ده مين بيروحه؟",
+     "q": "الصورة دي لمين؟",
      "opts": [
-      "الشباب",
-      "الأطفال",
-      "المدرسين"
+      "للمدرس بس",
+      "لكل الطلبة",
+      "للمصور"
      ],
-     "a": 0,
-     "why": "«a common place for young people»."
+     "a": 1,
+     "why": "«it is common to all the students»."
     }
    ]
   },
@@ -18907,89 +18924,99 @@
   },
   "read": {
    "title": "My street",
-   "text": "I live in a small street in Cairo. My flat is on the third floor. In front of my building there is a small shop, and next to the shop there is a bank. Behind the bank there is a garden with a big tree. My school is between the bank and the hospital. I go to school by bus, and I come home at four o'clock. On Friday I sit under the tree in the garden and read a book.\n\nI come from Cairo. I go to work without my car, because the bus is better for me. I read about the city and I look over the bridge. The sun is above the houses, and the river is below the road. Outside the market, people walk up and down the street.",
+   "text": "My phone is not in my bag. I look for it at home, in the kitchen and on the table. I look in the living room and in the bedroom too. My sister is with me, and she looks under the bed and behind the door. There is a lamp on the table, and there is a box below the window. «Is your phone in the car?» she says. «No.» I sit on the sofa and think about the last place.\n\n«Is it between the sofa and the wall?» she asks. «Not there.» «Is it above the clock, or below the window?» «No, it is not.» The cat sits in front of the TV, and my keys are next to the lamp. I go up the stairs, and then down again. Outside the house there is a small shop opposite the mosque. The man in the shop has my phone: it is on a box over the door! I go to him by car with my father, and I come back from the shop with my phone. «Thank you for your help,» I say. I come home without my money, because I buy a soda for him. My sister talks about the phone for one hour.",
    "gloss": [
     [
-     "third floor",
-     "الدور التالت"
+     "behind",
+     "ورا"
     ],
     [
-     "building",
-     "عمارة"
+     "between",
+     "بين"
     ],
     [
-     "hospital",
-     "مستشفى"
+     "opposite",
+     "قصاد"
     ],
     [
-     "garden",
-     "جنينة"
+     "above",
+     "فوق"
     ],
     [
-     "in front of",
-     "قدام"
+     "without",
+     "من غير"
     ]
    ],
    "items": [
     {
-     "q": "ساكن فين؟",
+     "q": "التليفون كان فين في الأول؟",
      "opts": [
-      "في الريف",
-      "في الإسكندرية",
-      "في القاهرة"
-     ],
-     "a": 2,
-     "why": "«I live in a small street in Cairo» — ساكن في القاهرة."
-    },
-    {
-     "q": "شقته في الدور الكام؟",
-     "opts": [
-      "الخامس",
-      "التالت",
-      "الأول"
-     ],
-     "a": 1,
-     "why": "«My flat is on the third floor» — الدور التالت."
-    },
-    {
-     "q": "جنب المحل فيه إيه؟",
-     "opts": [
-      "مستشفى",
-      "جنينة",
-      "بنك"
-     ],
-     "a": 2,
-     "why": "«next to the shop there is a bank» — جنب المحل بنك."
-    },
-    {
-     "q": "بيرجع البيت الساعة كام؟",
-     "opts": [
-      "٥",
-      "٤",
-      "٨"
-     ],
-     "a": 1,
-     "why": "«I come home at four o'clock» — بيرجع الساعة ٤."
-    },
-    {
-     "q": "بيروح الشغل إزاي؟",
-     "opts": [
-      "بالأتوبيس",
-      "بالعربية",
-      "ماشي"
+      "مش في الشنطة",
+      "على الترابيزة",
+      "في المطبخ"
      ],
      "a": 0,
-     "why": "«the bus is better for me»."
+     "why": "«My phone is not in my bag»."
     },
     {
-     "q": "الشمس فين؟",
+     "q": "أخته بصت فين؟",
      "opts": [
-      "فوق البيوت",
-      "تحت الكوبري",
-      "جنب النهر"
+      "في المطبخ",
+      "تحت السرير وورا الباب",
+      "في الشنطة"
+     ],
+     "a": 1,
+     "why": "«she looks under the bed and behind the door»."
+    },
+    {
+     "q": "القطة قعدة فين؟",
+     "opts": [
+      "قدام التليفزيون",
+      "تحت الترابيزة",
+      "على السرير"
      ],
      "a": 0,
-     "why": "«The sun is above the houses»."
+     "why": "«The cat sits in front of the TV»."
+    },
+    {
+     "q": "المفاتيح فين؟",
+     "opts": [
+      "في الباب",
+      "تحت الكرسي",
+      "جنب اللمبة"
+     ],
+     "a": 2,
+     "why": "«my keys are next to the lamp»."
+    },
+    {
+     "q": "التليفون كان فين في الآخر؟",
+     "opts": [
+      "تحت السرير",
+      "على كرتونة فوق الباب",
+      "في الشنطة"
+     ],
+     "a": 1,
+     "why": "«it is on a box over the door»"
+    },
+    {
+     "q": "المحل قصاد إيه؟",
+     "opts": [
+      "الجامع",
+      "المدرسة",
+      "البنك"
+     ],
+     "a": 0,
+     "why": "«there is a small shop opposite the mosque»."
+    },
+    {
+     "q": "هو رجع البيت من غير إيه؟",
+     "opts": [
+      "تليفونه",
+      "أخته",
+      "فلوسه"
+     ],
+     "a": 2,
+     "why": "«I come home without my money, because I buy a soda for him»."
     }
    ]
   },
@@ -19307,89 +19334,89 @@
   },
   "read": {
    "title": "A busy day",
-   "text": "Yesterday was a difficult day. I woke up late because my alarm was broken, so I did not have breakfast. I took the bus, but it was very slow because of the traffic. I arrived at work at ten o'clock. In the evening I wanted to go out with my friends, but I was very tired. I stayed at home and watched a film. It was long, but it was really good.\n\nI walked into the shop and took my keys out of my bag. I went across the street and around the corner. It was quite late, but I was still awake. My friend and I walked together, and then he went away.",
+   "text": "Yesterday I went out with my friend. We walked through the park and across the bridge, and then around the old market. The market is very big, and it is really nice. There are a lot of small shops in it, and there is a river behind the bridge. We talked about our work and about our families, and we looked at the old shops near the market. We walked for two hours.\n\nWe went into a small shop because of the rain. The shop is off the main street, and there is also a small garden behind it. «Do you want tea or juice?» my friend asked. «Tea, please. And a cake too.» The shop was quite small, but the tea was very good. We sat together and talked about our work. Then my friend looked for his phone: it was not in his pocket! We went out of the shop and looked around. It was still on the table, just under the plate. «If you put it in your bag, it is safe,» I said. He laughed, and we walked away from the market together. I was tired, so we took a taxi.",
    "gloss": [
     [
-     "alarm",
-     "منبه"
+     "through",
+     "من خلال"
     ],
     [
-     "traffic",
-     "زحمة"
+     "across",
+     "عبر"
     ],
     [
-     "arrived",
-     "وصلت"
+     "around",
+     "حوالين"
     ],
     [
-     "broke",
-     "بوظ / اتكسر"
+     "because of",
+     "بسبب"
     ],
     [
-     "difficult",
-     "صعب"
+     "away",
+     "بعيد"
     ]
    ],
    "items": [
     {
-     "q": "اتأخر في الصحيان ليه؟",
+     "q": "هو خرج مع مين؟",
      "opts": [
-      "عشان كان تعبان",
-      "عشان المنبه كان بايظ",
-      "عشان نام متأخر"
-     ],
-     "a": 1,
-     "why": "«I woke up late because my alarm was broken»."
-    },
-    {
-     "q": "وصل الشغل الساعة كام؟",
-     "opts": [
-      "٩",
-      "١٠",
-      "٨"
-     ],
-     "a": 1,
-     "why": "«I arrived at work at ten o'clock» — وصل الساعة ١٠."
-    },
-    {
-     "q": "الأتوبيس كان عامل إيه؟",
-     "opts": [
-      "واقف",
-      "سريع جدًا",
-      "بطيء جدًا بسبب الزحمة"
+      "مع أخوه",
+      "لوحده",
+      "مع صحبه"
      ],
      "a": 2,
-     "why": "«it was very slow because of the traffic» — بطيء بسبب الزحمة."
+     "why": "«Yesterday I went out with my friend»."
     },
     {
-     "q": "عمل إيه بالليل؟",
+     "q": "مشوا فين؟",
      "opts": [
-      "راح الشغل تاني",
-      "خرج مع صحابه",
-      "فضل في البيت واتفرج على فيلم"
+      "في الجنينة وعلى الكوبري وحوالين السوق",
+      "في المول",
+      "في المدرسة"
+     ],
+     "a": 0,
+     "why": "«We walked through the park and across the bridge, and then around the old market»."
+    },
+    {
+     "q": "دخلوا المحل ليه؟",
+     "opts": [
+      "عشان الجو حر",
+      "بسبب المطر",
+      "عشان الأكل"
+     ],
+     "a": 1,
+     "why": "«We went into a small shop because of the rain»."
+    },
+    {
+     "q": "صحبه طلب إيه؟",
+     "opts": [
+      "عصير",
+      "قهوة",
+      "شاي وكيك"
      ],
      "a": 2,
-     "why": "«I stayed at home and watched a film»."
+     "why": "«Tea, please. And a cake too» — ده كلام صحبه."
     },
     {
-     "q": "طلع إيه من الشنطة؟",
+     "q": "التليفون كان فين؟",
      "opts": [
-      "مفاتيحه",
-      "فلوسه",
-      "تليفونه"
+      "في جيبه",
+      "على الترابيزة تحت الطبق",
+      "في الشنطة"
      ],
-     "a": 0,
-     "why": "«took my keys out of my bag»."
+     "a": 1,
+     "why": "«It was still on the table, just under the plate»."
     },
     {
-     "q": "كان لسه صاحي؟",
+     "q": "صحبه ضحك ليه؟",
      "opts": [
-      "أيوه، كان لسه صاحي",
-      "لأ، كان نايم",
-      "مش معروف"
+      "عشان النصيحة",
+      "عشان الأكل",
+      "عشان المطر"
      ],
      "a": 0,
-     "why": "«I was still awake»."
+     "why": "«If you put it in your bag, it is safe, I said. He laughed»."
     }
    ]
   },
@@ -19715,88 +19742,89 @@
   },
   "read": {
    "title": "A small problem",
-   "text": "My friend and I want to start a small project. We have a good idea, but there is one problem: we need more information about the price. The main reason is that we do not have much money. My friend says the difference between a good project and a great project is the details. I think he is right. We wrote every detail on one piece of paper, and now we are ready to start.\n\nEvery situation in life teaches a thing or two. Last week a big event changed my style of work. The main point was simple: every part of the project needs a partner. The world is big, and life is short, so we work together.",
+   "text": "My friend and I take a course in English at the club. He is my partner in the class, and we are members of a small group of six. Every member of the group can speak for two minutes. Today the teacher gives us a problem: «Write about one important event in your life. Give one idea and one reason for it.» My partner writes a list of ideas, and I write a list of reasons.\n\nI write about my first day at work. I give every fact and every detail: the time, the place and the people. «The world of work is new for me,» I write. «Is there a difference between your style and your partner's style?» the teacher asks. «Yes, but there is one point in the text that is the same.» «What is the information in the last part?» «It is a piece of advice from my father.» I read it again: every thing in it is true, and the situation is easy to describe. There is a pair of photos in my text: one from the first day and one from today.",
    "gloss": [
     [
-     "project",
-     "مشروع"
+     "course",
+     "دورة / كورس"
+    ],
+    [
+     "partner",
+     "شريك"
     ],
     [
      "detail",
      "تفصيلة"
     ],
     [
-     "ready",
-     "جاهز"
+     "advice",
+     "نصيحة"
     ],
     [
-     "price",
-     "سعر"
-    ],
-    [
-     "reason",
-     "سبب"
+     "situation",
+     "موقف"
     ]
    ],
    "items": [
     {
-     "q": "عايزين يعملوا إيه؟",
+     "q": "هو بيدرس إيه وفين؟",
      "opts": [
-      "شركة كبيرة",
-      "مشروع صغير",
-      "رحلة"
-     ],
-     "a": 1,
-     "why": "«We want to start a small project» — مشروع صغير."
-    },
-    {
-     "q": "المشكلة إيه؟",
-     "opts": [
-      "محتاجين معلومات أكتر عن السعر",
-      "مفيش مكان",
-      "مفيش وقت"
-     ],
-     "a": 0,
-     "why": "«we need more information about the price»."
-    },
-    {
-     "q": "السبب الأساسي إيه؟",
-     "opts": [
-      "مفيش وقت",
-      "مفيش فلوس كفاية",
-      "مفيش أفكار"
-     ],
-     "a": 1,
-     "why": "«The main reason is that we do not have much money»."
-    },
-    {
-     "q": "كتبوا التفاصيل فين؟",
-     "opts": [
-      "على الموبايل",
-      "في الكمبيوتر",
-      "على ورقة"
+      "رياضة في المدرسة",
+      "رسم في البيت",
+      "إنجليزي في النادي"
      ],
      "a": 2,
-     "why": "«We wrote every detail on one piece of paper» — على ورقة."
+     "why": "«My friend and I take a course in English at the club»."
     },
     {
-     "q": "إيه أهم نقطة في المشروع؟",
+     "q": "المجموعة فيها كام واحد؟",
      "opts": [
-      "كل جزء محتاج شريك",
-      "المشروع كبير",
-      "الوقت طويل"
+      "ستة",
+      "أربعة",
+      "عشرة"
      ],
      "a": 0,
-     "why": "«every part of the project needs a partner»."
+     "why": "«we are members of a small group of six»."
     },
     {
-     "q": "إيه اللي اتغير الأسبوع اللي فات؟",
+     "q": "المدرس طلب يكتبوا عن إيه؟",
      "opts": [
-      "أسلوب شغله",
-      "بيته"
+      "رحلة",
+      "حدث مهم في حياتهم",
+      "شغل"
+     ],
+     "a": 1,
+     "why": "«Write about one important event in your life»."
+    },
+    {
+     "q": "هو كتب عن إيه؟",
+     "opts": [
+      "أول يوم مدرسة",
+      "رحلة",
+      "أول يوم شغل"
+     ],
+     "a": 2,
+     "why": "«I write about my first day at work»."
+    },
+    {
+     "q": "النصيحة في آخر جزء من مين؟",
+     "opts": [
+      "من المدرس",
+      "من أبوه",
+      "من صحبه"
+     ],
+     "a": 1,
+     "why": "«It is a piece of advice from my father»."
+    },
+    {
+     "q": "في النص كام صورة؟",
+     "opts": [
+      "جوز صور",
+      "تلات صور",
+      "مفيش"
      ],
      "a": 0,
-     "why": "«a big event changed my style of work»."
+     "why": "«There is a pair of photos in my text»."
     }
    ]
   },
@@ -20117,89 +20145,89 @@
   },
   "read": {
    "title": "Learning online",
-   "text": "I learn English online. Every morning I read a short blog and I listen to the news. In my opinion, this is the best way to learn, because I can study at any time. However, there is one problem: a lot of information on the internet is not true. My teacher gave me good advice. She said: check the facts, write your opinion in your notebook, and use the new words in a real sentence. Now I feel that my English is better.\n\nEvery object has a type, and every action is an activity. My main interest is English, and my model is a good reader. This statement is true for me: I watch TV in English and I read every day.",
+   "text": "My sister has a blog on the internet. She writes about online shopping, and she writes every day. Her blog is about one type of object: small things for the house. She puts a photo of every object on the internet, and she gives advice about the price. Every reader can write a statement under the photo, and she has a lot of readers. She works on it for two hours every evening.\n\nLast week a visitor writes a statement: «Your advice is good, however your photos are bad.» My sister reads it and changes her way of work. «Every opinion is useful,» she says. «It is a lot of work, but I like it.» She adds a model photo and a small video, and she writes the news about a new shop. Her interest is in shopping, so she writes well about it. «This activity takes a lot of time,» she adds. «However, it is my favourite action of the day.» On the TV there is a programme about blogs, and my sister is in it! Her readers send her a lot of messages, and she answers all of them.",
    "gloss": [
     [
-     "online",
-     "أونلاين"
+     "blog",
+     "بلوج"
     ],
     [
-     "opinion",
-     "رأي"
+     "statement",
+     "إفادة / جملة"
     ],
     [
      "advice",
      "نصيحة"
     ],
     [
-     "facts",
-     "حقائق"
+     "visitor",
+     "زائر"
     ],
     [
-     "true",
-     "صحيح"
+     "opinion",
+     "رأي"
     ]
    ],
    "items": [
     {
-     "q": "بيتعلم إنجليزي إزاي؟",
+     "q": "أخته بتكتب عن إيه؟",
      "opts": [
-      "في مدرسة",
-      "أونلاين",
-      "مع صاحب"
+      "شراء من النت",
+      "رياضة",
+      "طبخ"
+     ],
+     "a": 0,
+     "why": "«She writes about online shopping»."
+    },
+    {
+     "q": "البلوج بتاعها عن إيه بالظبط؟",
+     "opts": [
+      "هدوم",
+      "نوع واحد من الأشياء: حاجات صغيرة للبيت",
+      "عربيات"
      ],
      "a": 1,
-     "why": "«I learn English online» — بيتعلم أونلاين."
+     "why": "«Her blog is about one type of object: small things for the house»."
     },
     {
-     "q": "بيعمل إيه كل صباح؟",
+     "q": "الزائر كتب إيه؟",
      "opts": [
-      "بيتفرج على فيلم",
-      "بيشتري حاجات",
-      "بيقرا بلوج ويسمع الأخبار"
+      "البلوج وحش",
+      "شكرا",
+      "نصيحتها حلوة بس صورها وحشة"
      ],
      "a": 2,
-     "why": "«Every morning I read a short blog and I listen to the news»."
+     "why": "«Your advice is good, however your photos are bad»."
     },
     {
-     "q": "المشكلة إيه في الإنترنت؟",
+     "q": "أخته عملت إيه بعد التعليق؟",
      "opts": [
-      "مفيش معلومات",
-      "غالي",
-      "معلومات كتير مش صحيحة"
+      "قفلت البلوج",
+      "مسحت التعليق",
+      "غيّرت طريقة شغلها"
      ],
      "a": 2,
-     "why": "«a lot of information on the internet is not true»."
+     "why": "«My sister reads it and changes her way of work»."
     },
     {
-     "q": "نصيحة المدرّسة إيه؟",
+     "q": "هي بتقول على الشغل إيه؟",
      "opts": [
-      "يتأكد من الحقائق ويكتب رأيه",
-      "يسافر",
-      "يبطل قراءة"
+      "شغل كتير بس بتحبه",
+      "شغل سهل",
+      "مش بتحبه"
      ],
      "a": 0,
-     "why": "«check the facts, write your opinion in your notebook»."
+     "why": "«It is a lot of work, but I like it»."
     },
     {
-     "q": "اهتمامه الأساسي إيه؟",
+     "q": "هي ظهرت فين؟",
      "opts": [
-      "الإنجليزي",
-      "الرياضة",
-      "المزيكا"
+      "في الجرنان",
+      "في برنامج على التليفزيون",
+      "في الراديو"
      ],
-     "a": 0,
-     "why": "«My main interest is English»."
-    },
-    {
-     "q": "بيتفرج على التلفزيون بأي لغة؟",
-     "opts": [
-      "إنجليزي",
-      "عربي",
-      "فرنساوي"
-     ],
-     "a": 0,
-     "why": "«I watch TV in English»."
+     "a": 1,
+     "why": "«On the TV there is a programme about blogs, and my sister is in it!»"
     }
    ]
   },

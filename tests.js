@@ -1273,7 +1273,8 @@ check('XP: الصفر المحلي مش بيترفع فوق قيمة أكبر ع
 
 /* ---------- دفتر الأخطاء: رقم واحد من مصدر واحد ---------- */
 check('دفتر الأخطاء: «فاضل» و«التكرار من» من نفس المصدر', () => {
-  assert(html.indexOf('التكرار ${fmt(Math.min(BOOKP.i + 1, n))} من ${fmt(n)}') >= 0, 'شريحة التكرار لسه بتقرا من الطابور مش من الدفتر');
+  /* b124: التمرين بقى هيكل واحد (drillHtml) — العدّاد من BOOKP.i والطابور، مش شريحة مستقلة */
+  assert(html.indexOf("i: BOOKP.i, total: totalStart, attr: 'data-bopt'") >= 0, 'عدّاد التمرين مش من BOOKP');
   assert(html.indexOf('BOOKP.q.length') === html.lastIndexOf('BOOKP.q.length') || html.indexOf('من ${fmt(BOOKP.q.length)}') < 0, 'لسه فيه رقم من الطابور في الشريحة');
   assert(html.indexOf('while (curId != null && !bookHas(curId)') >= 0, 'حراسة الكلمة اللي خرجت من الدفتر مش موجودة');
   return 'رقم واحد + تخطي الكلمة اللي خرجت';
@@ -3946,6 +3947,20 @@ check('b123: مفيش CSS خام في الصفحة · الفيدباك بيفض�
   assert(a.indexOf('function whyFallback(') >= 0, 'مفيش شرح محلي احتياطي');
   assert(a.indexOf("const head = '<div class=\"why-t\">ليه؟</div>';") >= 0, 'عنوان «ليه؟» مش ظاهر دايمًا');
   return 'CSS جوه style · selected/correct/wrong · زرار تالي · صفر مؤقت';
+});
+
+check('b124: «تفتح بعد الوحدة N» مفتوحة عند الوحدة N · هيكل التمرين · راوتس مش 404', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(a.indexOf('function unitReached() { return passedCount() + 1; }') >= 0, 'وحدة الوصول مش موجودة');
+  assert(a.indexOf('function storyIsOpen(n) { return unitReached() >= storyNeed(n); }') >= 0, 'شرط فتح الحلقة لسه بالوحدات اللي عدّت');
+  assert(a.indexOf('const isOpen = unitReached() >= d.unlock;') >= 0, 'شرط فتح المحادثة لسه بالوحدات اللي عدّت');
+  assert(a.indexOf('function drillHtml(') >= 0, 'هيكل التمرين مش موجود');
+  assert(a.indexOf("i: BOOKP.i, total: totalStart, attr: 'data-bopt'") >= 0, 'دفتر الأخطاء مش على الهيكل الجديد');
+  assert(a.indexOf("attr: 'data-qopt', nextAttr: 'data-qnext'") >= 0, 'الجلسة مش على الهيكل الجديد');
+  assert(a.indexOf("attr: 'data-opt', nextAttr: 'data-optnext'") >= 0, 'الاختبار مش على الهيكل الجديد');
+  assert(a.indexOf("h.startsWith('rp/')") >= 0 && a.indexOf("h.startsWith('pron/')") >= 0, 'روابط rp/pron لسه 404');
+  assert(a.indexOf('function screenMistakes()') >= 0, 'صفحة قايمة الأخطاء مش موجودة');
+  return 'وحدة N مفتوحة · ٣ شاشات على drillHtml · rp/pron متصلين';
 });
 
 check('b123: القاموس — مفيش كحول/خنزير، ومفيش ترجمتين متطابقتين، والمعرّفات سليمة', () => {
