@@ -3279,3 +3279,12 @@ check('b78-د: شاشة التصحيح بتعرض الجملتين بتعليم 
   assert(g.indexOf('pairs.map') < 0, 'لسه بيعرض سطر الفرق كلمة بكلمة');
   return 'جملتين متعلّمين';
 });
+
+check('b79: سقف ٦ رسايل في أي نداء محادثة (نظام ≤٢ + تاريخ ٤)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('const hist = TALK.msgs.slice(-4)') >= 0, 'التاريخ لسه ٦ رسايل');
+  assert(/while \(msgs\.length > 6\) msgs\.splice/.test(src), 'مفيش سقف صارم ٦');
+  const g = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
+  assert(/sysParts\(sysA\)/.test(g), 'النظام مش متقسّم');
+  return '≤٦';
+});

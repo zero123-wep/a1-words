@@ -14064,7 +14064,8 @@ function talkSend() {
   }, 20000);
   /* الدالة بترفض أي طلب فوق ٨ رسائل: system + system + ٦ = ٨ بالظبط.
      ورسالة المساعد بتحمل السؤال اللي اتسأل — قبل كده كان content = say بس، فالموديل ماكانش شايف سؤاله. */
-  const hist = TALK.msgs.slice(-6).map((m) => ({
+  /* b79: ٤ رسائل تاريخ بس (دورين كاملين) — مع رسالة/رسالتين system = ٦ بالكتير في أي نداء */
+  const hist = TALK.msgs.slice(-4).map((m) => ({
     role: m.role,
     content: (m.role === 'assistant') ? String(m.content || m.say || '') + (m.ask ? ' ' + m.ask : '') : String(m.content || '')
   }));
@@ -14078,7 +14079,8 @@ function talkSend() {
   const msgs = sysParts(sysA).map((p) => ({ role: 'system', content: p }));
   if (sysB) msgs.push({ role: 'system', content: String(sysB).slice(0, 1150) });
   hist.forEach((m) => msgs.push(m));
-  while (msgs.length > 12) msgs.splice(1, 1);
+  /* b79: سقف صارم — ٦ رسايل في أي نداء (توكنز أقل = حصة أطول) */
+  while (msgs.length > 6) msgs.splice(msgs.length > 2 ? 1 : 0, 1);
   aiCall(msgs, { timeout: 9000, maxTokens: 400, tag: 'talk', en: true, talk: true }).then(async (raw) => {
     if (TALK && TALK.t && TALK.t.free) raw = await talkFreeFix(raw, msgs);
     if (!TALK) return;                          /* b70: رد الموديل المتأخر بيتقبل — مش بيترمي */
@@ -16541,7 +16543,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.383';
+const APP_VER = '5.384';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
