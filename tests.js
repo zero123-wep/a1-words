@@ -910,29 +910,7 @@ check('الشرح المكرر: سطر واحد بيفضل، ومستحيل يب
   return 'مكرر → سطر واحد · مختلف → سطرين · صفر سطر مستحيل';
 });
 
-/* ---------- أرضية خط النص العربي ---------- */
-check('أرضية ١٢٫٥px: مسحة واحدة على أي نص عربي صغير، وموصولة بالرسم', () => {
-  assert(/const MIN_AR_FONT = 12\.5;/.test(html), 'الثابت MIN_AR_FONT مش موجود');
-  assert(/function minArabicFont\(root\)/.test(html), 'الدالة مش موجودة');
-  assert(html.indexOf('minArabicFont(app)') >= 0, 'المسحة مش موصولة بالرسم');
-  assert(html.indexOf('minArabicFont(app)') > html.indexOf('markArDigits(app)'), 'المسحة بتتنفذ قبل الأرقام');
-  assert(!/\.topiclist \.wrow \.l \.ar\{font-size:10\.5px/.test(html), 'الترجمة في القايمة رجعت ١٠٫٥px');
-  return '١٢٫٥px · مسحة واحدة · موصولة بعد الأرقام';
-});
 
-/* ---------- نظام أرقام واحد ---------- */
-check('أرقام: العربي هندي واللاتيني للإنجليزي بس — مسحة واحدة + حرس', () => {
-  assert(/function arDigitsOnly\(root\)/.test(html), 'arDigitsOnly مش موجودة');
-  assert(html.indexOf('arDigitsOnly(app)') >= 0, 'المسحة مش موصولة بالرسم');
-  const m = html.match(/function latToArDigits\(str\) \{[\s\S]*?\n\}/);
-  assert(m, 'latToArDigits مش موجودة');
-  const f = new Function(m[0] + '; return latToArDigits;')();
-  assert(f('متقنة 0 · بتراجع 40') === 'متقنة ٠ · بتراجع ٤٠', 'التحويل مش مظبوط: ' + f('متقنة 0 · بتراجع 40'));
-  assert(f('بدقة 90٪') === 'بدقة ٩٠٪', 'النسبة مش متحوّلة');
-  assert(f('45') === '٤٥', 'الرقم لوحده مش متحوّل');
-  assert(f('خطة A1 · 45 وحدة') === 'خطة A1 · ٤٥ وحدة', 'التوكن الإنجليزي اتلمس: ' + f('خطة A1 · 45 وحدة'));
-  return '٠→٠ · 40→٤٠ · 90→٩٠ · 45→٤٥';
-});
 
 /* ---------- B4 عند العرض: السطر الوحش المتخزّن ---------- */
 check('B4: سطر متخزّن وحش بيتشال وقت الرسم ويتعرض السطر المحلي', () => {
@@ -974,12 +952,18 @@ check('الصفر: «—» في الخانة الرقمية و«مفيش» في 
   return '٠ → — · ٣ → ٣ · موصولة بخانة متقنة';
 });
 
-/* ---------- توكن إنجليزي مايتلمسش ---------- */
-check('الأرقام: A1.2 و MP3 و B2 و 5.329 مايتلمسوش في مسحة الأرقام', () => {
-  const m = html.match(/function latToArDigits\(str\) \{[\s\S]*?\n\}/);
-  assert(m, 'latToArDigits مش موجودة');
-  const f = new Function(m[0] + '; return latToArDigits;')();
-  ['A1.2', 'MP3', 'B2', '5.329', 'A1'].forEach((t) => assert(f(t) === t, 'التوكن ' + t + ' اتلمس → ' + f(t)));
-  assert(f('خطة A1 · 45 وحدة') === 'خطة A1 · ٤٥ وحدة', 'المزيج مش مظبوط');
-  return 'A1 · A1.2 · MP3 · B2 · 5.329 سليمين · 45 → ٤٥';
+/* ---------- كل أرقام الواجهة لاتينية ---------- */
+check('الأرقام: كل واجهة المنصة لاتينية (33 يظهر 33 · 20 يظهر 20)', () => {
+  assert(/function allDigitsLatin\(root\)/.test(html), 'allDigitsLatin مش موجودة');
+  assert(html.indexOf('allDigitsLatin(app)') >= 0, 'المسحة مش موصولة بالرسم');
+  assert(html.indexOf('arDigitsOnly(app)') < 0, 'المسحة الهندية القديمة لسه موصولة');
+  const m = html.match(/const AR_NUM_RUN = [^\n]*\nfunction toLatDigits\(str\) \{[\s\S]*?\n\}/);
+  assert(m, 'toLatDigits مش موجودة');
+  const f = new Function(m[0] + '; return toLatDigits;')();
+  assert(f('٣٣') === '33', '٣٣ مش 33: ' + f('٣٣'));
+  assert(f('٢٠') === '20', '٢٠ مش 20: ' + f('٢٠'));
+  assert(f('خلصت ٣١ من ٤٥ درس') === 'خلصت 31 من 45 درس', 'السطر العربي مش لاتيني');
+  assert(f('٤٥ وحدة') === '45 وحدة', 'عدّاد الوحدات مش لاتيني');
+  assert(!/const adg|\.adg\{/.test(html), 'كلاس adg لسه موجود');
+  return '٣٣→33 · ٢٠→20 · ٣١→31 · ٤٥→45';
 });

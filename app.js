@@ -82,7 +82,33 @@ function minArabicFont(root) {
   } catch (e) { return 0; }
 }
 
-/* ===== نظام أرقام واحد: العربي هندي، واللاتيني للإنجليزي بس =====
+/* ===== قرار المفكر (٢٨ ديسمبر): كل أرقام الواجهة لاتينية =====
+   العلة في الخط نفسه (٥ و٠ بيتقروا نقطة، ٣٣ بتتقري ٣) مش في المقاس، فالحل نظام واحد لاتيني
+   في كل واجهة. الأرقام العربية الهندية في النصوص بتتحوّل هنا مرة واحدة بعد كل رسم. */
+const AR_NUM_RUN = /[\u0660-\u0669\u06F0-\u06F9]+/g;
+function toLatDigits(str) {
+  return String(str || '').replace(AR_NUM_RUN, (d) => d.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x06F0)));
+}
+function allDigitsLatin(root) {
+  try {
+    if (!root || !root.ownerDocument || !root.ownerDocument.createTreeWalker) return 0;
+    const doc = root.ownerDocument;
+    const w = doc.createTreeWalker(root, 4 /* SHOW_TEXT */, null);
+    const hits = [];
+    let t;
+    while ((t = w.nextNode())) { if (t.nodeValue && AR_NUM_RUN.test(t.nodeValue)) hits.push(t); }
+    let n = 0;
+    hits.forEach((node) => {
+      const v = node.nodeValue;
+      const out = toLatDigits(v);
+      if (out !== v) { node.nodeValue = out; n++; }
+    });
+    return n;
+  } catch (e) { return 0; }
+}
+
+/* ===== (ملغي) نظام أرقام واحد: العربي هندي، واللاتيني للإنجليزي بس =====
    عيب على اللايف: «متقنة 0 · بتراجع 40 · لسه ١٬١٤٤» و«بدقة ٩٠٪ في 20 تدريب» — نظامين في جملة واحدة.
    القاعدة هنا مرة واحدة: أي عنصر نصه عربي و فيه رقم لاتيني، الرقم بيتحوّل هندي.
    الإنجليزي (‎.en و[dir=ltr]‎) بيتساب لاتيني زي ما هو. */
@@ -14112,9 +14138,7 @@ function render() {
   else if (route.name === 'settings') html = screenSettings();
   app.innerHTML = html;
   try { fixLtrDigits(app); } catch (e) { failNote('مسحة الأرقام', e); }
-  try { markArDigits(app); } catch (e) { failNote('مسحة الأرقام الهندية', e); }
-  try { minArabicFont(app); } catch (e) { failNote('أرضية خط العربي', e); }
-  try { arDigitsOnly(app); } catch (e) { failNote('أرقام عربية موحّدة', e); }
+  try { allDigitsLatin(app); } catch (e) { failNote('أرقام لاتينية', e); }
   app.classList.toggle('still', sameRoute);
   bind();
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
