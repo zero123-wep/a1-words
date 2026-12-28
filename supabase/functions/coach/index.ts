@@ -77,15 +77,16 @@ async function callProvider(
   }
 }
 
-const PER_HOUR = 40;
+/* b58: مفيش سقف ساعي — كان PER_HOUR = 40 */
 const PROVIDER_TIMEOUT_MS = 8000;
 const COOLDOWN_MS = 5 * 60 * 1000;
 const coolUntil: Record<string, number> = {};
 
 function providerList(): string[] {
   /* كل المزوّدين المتاحين بالترتيب — مش اتنين بس. PROVIDERS في البيئة بيغلب لو موجود. */
-  const raw = Deno.env.get('PROVIDERS') || 'gemini,groq,freeai,apiaifree,apisfreellm';
-  return raw.split(',').map((s) => s.trim()).filter(Boolean);
+  const raw = Deno.env.get('PROVIDERS') || 'gemini,freeai,apiaifree,apisfreellm';
+  /* b58: groq مالوش مفتاح على السيرفر — بيتشال حتى لو PROVIDERS لسه فيه */
+  return raw.split(',').map((s) => s.trim()).filter(Boolean).filter((n) => n !== 'groq');
 }
 
 async function countCalls(token: string): Promise<number | null> {
@@ -146,9 +147,10 @@ Deno.serve(async (req: Request) => {
   const parsed = parseMsgs(parsedBody);
   if ('error' in parsed) return json({ error: parsed.error }, 400);
 
+  /* b58: السقف ٤٠/ساعة اتشال — كان بيرجّع 429 «busy» قبل ما يكلّم أي مزوّد.
+     العدّاد لسه بيتسجل للتشخيص، بس مبيوقفش أي نداء. */
   const count = await countCalls(token);
-  if (count === null) return json({ error: 'rate_check_failed' }, 500);
-  if (count >= PER_HOUR) return json({ error: 'busy', message: 'المدرّب مش متاح دلوقتي', per_hour: PER_HOUR }, 429);
+  if (count === null) { /* فشل العدّ مش سبب لرفض النداء */ }
 
   await logCall(token, user.id);
 
@@ -162,11 +164,16 @@ Deno.serve(async (req: Request) => {
   const tried: string[] = [];
   for (const name of providerList()) {
     if ((coolUntil[name] || 0) > Date.now()) { tried.push(name + ':cooling'); continue; }
-    const res = await callProviderFn(name, body, authHeader);
+    let res = await callProviderFn(name, body, authHeader);
+    /* b58: ٤٢٩/٥٠٣ = ضغط مؤقت — محاولة واحدة كمان بنفس المزوّد بعد وقفة قصيرة */
+    if (!res.ok && (res.status === 429 || res.status === 503)) {
+      await new Promise((r) => setTimeout(r, 600));
+      res = await callProviderFn(name, body, authHeader);
+    }
     if (res.ok && res.body && typeof res.body.content === 'string') {
       /* سجل مين رد — عشان نعرف لو مزوّد بيرجّع ردود غلط أو بيختفي */
       await logCall(token, user.id, 'ok:' + name);
-      return json({ content: res.body.content, provider: name, remaining: Math.max(0, PER_HOUR - count - 1) });
+      return json({ content: res.body.content, provider: name, remaining: null });
     }
     if (res.status === 429) coolUntil[name] = Date.now() + COOLDOWN_MS;
     tried.push(name + ':' + ((res.body && res.body.error) || res.status));
