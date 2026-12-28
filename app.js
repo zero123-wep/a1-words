@@ -903,6 +903,12 @@ function screenHome() {
   const live = RUN && !RUN.done && RUN.steps && RUN.steps.length;
   const tgt = live ? null : nextTarget();
   const unitsDone = passedCount();
+  /* الوحدة اللي المستخدم بدأها ولسه مخلّصهاش — الزرار يكمّلها مش يبدأ من الأول */
+  const nextUnit = (() => {
+    const started = UNITS.find((u) => { const st = uState(u.id); return !st.passed && unitSections(u).some((k) => st[k]); });
+    return started || UNITS.find((u) => !unitPassed(u.id)) || null;
+  })();
+  const nextUnitN = nextUnit ? (UNITS.findIndex((u) => u.id === nextUnit.id) + 1) : 0;
   const dq = dueWords().length;
   const dw = dailyWord();
   const today = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).replace('،', '');
@@ -941,14 +947,14 @@ function screenHome() {
         </div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
-      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${live ? 'id="resumeBtn"' : (tgt ? `data-sklesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>${live ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'} ${ico('arrow', 19)}</button>
+      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${live ? 'id="resumeBtn"' : (tgt ? `data-sklesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>${live ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
     </div>
 
     <div class="grid2" style="margin-top:12px">
       <button class="card" data-go="skills" style="padding:14px 16px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%">
         <div style="min-width:0;flex:1">
           <div class="row" style="gap:8px;align-items:center"><span class="lbl">خطة A1</span><span class="chip" style="height:24px;font-size:11px;padding:0 9px">${fmt(UNITS.length)} وحدة</span></div>
-          <div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.3">${unitsDone ? 'خلصت <span class="en">' + mdn(unitsDone) + '</span> من <span class="en">' + mdn(UNITS.length) + '</span> وحدة' : 'ابدأ أول وحدة'}<br><span class="sub" style="font-size:12.5px;margin:0">${unitsDone ? 'فاضل <span class="en">' + mdn(UNITS.length - unitsDone) + '</span> وحدة على الخطة كاملة' : 'ابدأ أول وحدة وكمّل خطة A1'}</span></div>
+          <div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.3">${(unitsDone || nextUnitN > 1) ? 'خلصت ' + fmt(unitsDone) + ' من ' + fmt(UNITS.length) + ' وحدة' : (nextUnitN ? 'كمّل وحدة ' + fmt(nextUnitN) : 'خلصت كل الوحدات')}}<br><span class="sub" style="font-size:12.5px;margin:0">${unitsDone ? 'فاضل ' + fmt(UNITS.length - unitsDone) + ' وحدة على الخطة كاملة' : (nextUnitN ? 'كمّل وحدة ' + fmt(nextUnitN) + ' وخطة A1' : 'خطة A1 خلصت')}</span></div>
         </div>
         <div style="position:relative;width:64px;height:64px;flex:none">
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
@@ -1677,9 +1683,9 @@ function screenBook() {
             <div class="row" style="gap:6px;flex:0 0 auto">
               <span class="chip" style="height:28px;font-size:11px;padding:0 9px">${ico('check', 12)} ${fmt(okN)} من ${fmt(BOOK_GOAL)} صح</span>
               ${wrongN > 1 ? `<span class="chip" style="height:28px;font-size:11px;padding:0 9px;background:var(--tint-rose);color:var(--on-rose);border-color:var(--tint-rose-line)">غلطت ${fmt(wrongN)}</span>` : ''}
-              <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--primary-soft);color:var(--primary)" data-drill="${drillForWord(w.id)}" data-drillword="${w.id}" aria-label="درّبني">${ico('bolt', 15)}</button>
-              <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--sunken);color:var(--ink2)" data-bookex="${w.id}" aria-label="اشرحلي">${ico('book', 15)}</button>
-              <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--sunken);color:var(--ink3)" data-book-del="${w.id}" aria-label="شيل من الدفتر">${ico('trash', 15)}</button>
+              <button class="iconbtn" style="width:44px;height:44px;border-radius:12px;background:var(--primary-soft);color:var(--primary)" data-drill="${drillForWord(w.id)}" data-drillword="${w.id}" aria-label="درّبني">${ico('bolt', 15)}</button>
+              <button class="iconbtn" style="width:44px;height:44px;border-radius:12px;background:var(--sunken);color:var(--ink2)" data-bookex="${w.id}" aria-label="اشرحلي">${ico('book', 15)}</button>
+              <button class="iconbtn" style="width:44px;height:44px;border-radius:12px;background:var(--sunken);color:var(--ink3)" data-book-del="${w.id}" aria-label="شيل من الدفتر">${ico('trash', 15)}</button>
             </div>
           </div>
           <div class="bar sm" style="margin-top:8px"><i style="width:${Math.round((okN / BOOK_GOAL) * 100)}%;background:var(--success)"></i></div>
@@ -1954,11 +1960,11 @@ function mergeScreen() {
   return `<div class="gate"><div class="gate-in">
     <div class="gate-brand">
       <div class="gate-logo" aria-label="Learn English"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M20 16v32h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16h12M38 32h10M38 48h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
-      <p class="h1" style="margin-top:12px">على الجهاز ده فيه تقدم</p>
+      <p class="h1" style="margin-top:12px">فيه تقدّم لحساب تاني على الجهاز ده</p>
       <p class="sub" style="margin-top:4px">قبل ما نكمّل — مفيش دمج من غير موافقتك</p>
     </div>
     <div class="card" style="padding:15px;text-align:right">
-      <div class="between"><b style="font-size:13px">الجهاز ده</b><span class="kbd">${cnt(m.localN, 'word')} · ${cnt(m.localBook, 'word')} في الدفتر</span></div>
+      <div class="between"><b style="font-size:13px">على الجهاز (حساب تاني)</b><span class="kbd">${cnt(m.localN, 'word')} · ${cnt(m.localBook, 'word')} في الدفتر</span></div>
       <div class="between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:13px">حسابك على السحابة</b><span class="kbd">${cnt(m.cloudN, 'word')} محفوظة</span></div>
     </div>
     <button class="btn primary full" data-merge="both" style="margin-top:14px">ضمّهم مع بعض</button>
@@ -1974,15 +1980,26 @@ function mergeDo(kind) {
     const applied = CloudSync.merge(rows);
     MERGE = null;
     save();
-    CloudSync.syncNow().then(() => { render(); toast(applied ? 'اتدمجوا — ' + cnt(applied, 'word') + ' اتحدّثت من السحابة' : 'الجهاز كان أحدث — اترفع للسحابة'); });
+    CloudSync.syncNow().then(() => CloudSync.pull(CloudAuth.session())).then(() => { render(); toast(applied ? 'اتدمجوا — ' + cnt(applied, 'word') + ' اتحدّثت من السحابة' : 'الجهاز كان أحدث — اترفع للسحابة'); });
     return;
   }
-  try { S._backupWords = Object.assign({}, S.words || {}); S._backupAt = Date.now(); } catch (e) {}
+  try {
+    S._backupWords = Object.assign({}, S.words || {});
+    S._backupBook = Object.assign({}, S.mistakes || {});
+    S._backupStats = { xp: S.xp, streak: S.streak, days: S.days, lastDay: S.lastDay };
+    S._backupAt = Date.now();
+  } catch (e) {}
+  /* الحساب هو المرجع: كل حاجة خاصة بالحساب تتمسح، مش الكلمات بس */
   S.words = {};
+  S.mistakes = {};
+  S.xp = 0; S.streak = 0; S.days = {}; S.lastDay = null;
+  S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.resetAt = 0;
   CloudSync.merge(rows);
   MERGE = null;
   save();
   render();
+  /* وبعدها نسحب الدفتر والإحصاءات من الحساب — مش نسيب بتاعة الحساب القديم */
+  try { CloudSync.pull(CloudAuth.session()).then(() => render()).catch(() => {}); } catch (e) {}
   toast('الحساب هو المرجع — نسخة الجهاز محفوظة في النسخة الاحتياطية');
 }
 document.addEventListener('click', (e) => {
@@ -2155,6 +2172,20 @@ function unitPassed(id) { return !!uState(id).passed; }
 function unitUnlocked(n) { if (n <= 1) return true; const p = UNITS_N[n - 1]; return p ? unitPassed(p.id) : true; }
 function unitWords(u) { return u.words.map((id) => BYID[id]).filter(Boolean); }
 function contentOf(u) { return (typeof UCONTENT !== 'undefined' && UCONTENT[u.id]) || null; }
+/* الوحدة «بتعدّي» لما كل الأقسام اللي ليها محتوى فيها تخلص */
+function unitSections(u) {
+  const c = contentOf(u); if (!c) return [];
+  return ['read', 'listen', 'write', 'speak', 'pron'].filter((k) => c[k] && Array.isArray(c[k].items) && c[k].items.length);
+}
+function unitMarkIfDone(id) {
+  try {
+    const u = UNITS_N[id] || UNITS.find((x) => x.id === id); if (!u) return false;
+    const need = unitSections(u); if (!need.length) return false;
+    const st = uState(u.id);
+    if (need.every((k) => st[k])) { if (!st.passed) { st.passed = 1; st.passedAt = Date.now(); save(); } return true; }
+  } catch (e) {}
+  return false;
+}
 function passedCount() { return UNITS.filter((u) => unitPassed(u.id)).length; }
 function nextUnit() { for (const u of UNITS) if (!unitPassed(u.id)) return u; return UNITS[UNITS.length - 1]; }
 function unitStudied(u) { const ws = unitWords(u); return ws.filter((w) => S.words[w.id]).length; }
@@ -2292,12 +2323,12 @@ function screenUnit(n) {
   return `<div class="screen">
     <div class="between"><button class="backbtn" data-go="home">${ico('chev', 15)} رجوع</button><span class="kbd">وحدة ${fmt(n)} من ${fmt(UNITS.length)}</span></div>
     ${(() => { const m = u.title.match(/^(.*?) · جزء ([٠-٩0-9])\/([٠-٩0-9])$/); return `<p class="h1" style="margin-top:12px">${m ? m[1] : u.title}</p>
-    ${m ? `<span class="chip" style="margin-top:8px;display:inline-block">جزء ${m[2]} من ${m[3]}</span>` : ''}`; })()}
+    ${m ? `<span class="chip" style="margin-top:8px;display:inline-block">جزء ${fmt(+m[2])} من ${fmt(+m[3])}</span>` : ''}`; })()}
     <p class="sub">${c && c.mission ? c.mission : `اتقن ${cnt(u.size, 'word')} واستخدمها في جمل`}</p>
 
     <div class="card" style="padding:12px 14px;margin-top:12px">
       <div class="row" style="justify-content:space-between;margin-bottom:7px">
-        <span class="lbl">تقدمك في خطة A1</span><span class="sub mono" style="font-size:12px"><span class="en">${mdn(passedCount())} من ${mdn(UNITS.length)}</span></span>
+        <span class="lbl">تقدمك في خطة A1</span><span class="sub mono" style="font-size:12px"><span class="en">${fmt(passedCount())} من ${fmt(UNITS.length)}</span></span>
       </div>
       <div class="bar"><i style="width:${Math.round((passedCount() / UNITS.length) * 100)}%"></i></div>
     </div>
@@ -9229,6 +9260,7 @@ function lfSaveDone() {
   /* درس المهارة ممكن يكون لامم أكتر من وحدة — بنعلّم كل وحداته خلصت */
   const pl = (typeof planLesson === 'function') ? planLesson(LF.k, LF.id) : null;
   if (pl && pl.units && pl.units.length) pl.units.forEach((n) => { const uu = UNITS_N[n]; if (uu) { const st2 = uState(uu.id); st2[LF.k] = true; } });
+  if (pl && pl.units && pl.units.length) pl.units.forEach((n) => unitMarkIfDone(n));
   if (LF.k === 'grammar' && typeof gStat === 'function') { const g = gStat(LF.id); if (!g.done) g.done = 1; }
   /* الخطوة اللي اتعدّت «من غير احتساب» مالهاش مكان في المقام — مش بتتحسب بصفر */
   /* كل خطوة بتتحسب مرة واحدة من علامتها هي: النسبة والعدّاد من نفس المصدر */
@@ -12182,7 +12214,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.268';
+const APP_VER = '5.270';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
