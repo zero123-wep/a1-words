@@ -3470,16 +3470,15 @@ function mergeScreen() {
       <div class="between"><b style="font-size:13px">على الجهاز (حساب تاني)</b><span class="kbd">${cnt(m.localN, 'word')} · ${cnt(m.localBook, 'word')} في الدفتر</span></div>
       <div class="between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:13px">حسابك على السحابة</b><span class="kbd">${cnt(m.cloudN, 'word')} محفوظة</span></div>
     </div>
-    <button class="btn primary full" data-merge="both" style="margin-top:14px">ضمّهم مع بعض</button>
-    <p class="kbd" style="text-align:center;margin-top:6px">لكل كلمة، الأحدث هو اللي بيفوز. مفيش كلمة بتضيع.</p>
-    <button class="btn full" data-merge="cloud" style="margin-top:10px">استخدم حسابي زي ما هو</button>
-    <p class="kbd" style="text-align:center;margin-top:6px">نسخة الجهاز بتتحفظ في نسخة احتياطية جوه التطبيق قبل الاستبدال.</p>
+    <button class="btn primary full" data-merge="newest" style="margin-top:14px">حدّث الأحدث</button>
+    <p class="kbd" style="text-align:center;margin-top:6px">لكل جزء على حدة (كلمات · دروس · دفتر · إحصاءات) الأحدث هو اللي بيفوز. مفيش حاجة بتضيع.</p>
+    <p class="kbd" style="text-align:center;margin-top:8px;opacity:.8">محتاج تبدأ من نسخة السحابة؟ موجود في الإعدادات — مش هنا.</p>
   </div></div>`;
 }
 function mergeDo(kind) {
   if (!MERGE) return;
   const rows = MERGE.rows;
-  if (kind === 'both') {
+  if (kind === 'newest' || kind === 'both') {
     const applied = CloudSync.merge(rows);
     MERGE = null;
     save();
@@ -3538,6 +3537,8 @@ function accountCard() {
       <button class="btn primary" data-acc="sync" style="flex:1;padding:11px">زامن دلوقتي</button>
       <button class="btn" data-acc="out" style="flex:1;padding:11px">خروج</button>
     </div>
+    <p class="kbd" style="margin-top:10px;line-height:1.9">عايز تبدأ من نسخة السحابة؟ ده بيمسح اللي على الجهاز.</p>
+    <button class="btn ghost full" data-acc="fromcloud" style="margin-top:6px;padding:11px">ابدأ من نسخة السحابة</button>
     <p class="kbd" id="accMsg" style="margin-top:9px;min-height:16px"></p>
   </div>`;
 }
@@ -3553,6 +3554,23 @@ function accDo(kind) {
   const passEl = document.getElementById('accPass');
   const mail = mailEl ? mailEl.value.trim() : '';
   const pass = passEl ? passEl.value : '';
+  if (kind === 'fromcloud') {
+    const ok = (typeof window !== 'undefined' && window.confirm) ? window.confirm('هيتمسح تقدّم الجهاز ويتبدّل بنسخة حسابك على السحابة. نسخة احتياطية بتتحفظ جوه التطبيق. تكمّل؟') : false;
+    if (!ok) { accMsg('اتلغى — مفيش حاجة اتغيّرت'); return; }
+    try {
+      S._backupWords = Object.assign({}, S.words || {});
+      S._backupBook = Object.assign({}, S.mistakes || {});
+      S._backupAt = Date.now();
+      S.words = {}; S.mistakes = {}; S.xp = 0; S.streak = 0; S.days = {}; S.lastDay = null;
+      S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.bookDeleted = {}; S.skBackfilled = 0;
+      try { clearSess(); } catch (e) {}
+      try { clearRun(); } catch (e) {}
+      save();
+    } catch (e) {}
+    accMsg('بجيب نسخة السحابة…');
+    CloudSync.syncNow().then(() => CloudSync.pull(CloudAuth.session())).then(() => { render(); toast('بقت نسخة السحابة'); }).catch(() => { render(); accMsg('مقدرتش أجيب نسخة السحابة — جرّب تاني', true); });
+    return;
+  }
   if (kind === 'out') {
     CloudAuth.signOut().then(() => { AUTH = { view: 'in', busy: false, err: '', mail: '', name: '', done: null }; accMsg('خرجت. تقدمك على الجهاز زي ما هو.'); render(); });
     return;
@@ -4063,6 +4081,18 @@ function feedbackHtml(it) {
     actions: ok ? [] : [{ label: (r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'كمّل'), kind: 'continue', next: true }]
   });
 }
+/* كلمة في دفتر الأخطاء وصلت لحد الاستدعاء: الخطوة بتبقى إنتاج عشان الإتقان يبقى قابل للوصول
+   من السطح اللي المستخدم بيلاقي فيه الكلمة (جلسة الدفتر كانت recall بس، فproduce كان بيقف على صفر للأبد). */
+function bookNeedsProduce(w) {
+  try {
+    if (!w) return false;
+    const m = mrec(S.words[w.id]);
+    return m.recall >= MASTERY.recall && m.produce < MASTERY.produce;
+  } catch (e) { return false; }
+}
+function normTyped(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
 function wordBody(it) {
   const w = it.w;
   return `<div class="run wordrun">
@@ -4071,7 +4101,14 @@ function wordBody(it) {
     <div class="arw">${w.ar}</div>
     ${(PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}
     <button class="spk big" aria-label="اسمع" data-say="${sayOf(w)}">${ico('vol', 22)}</button>
-    ${(RUN && RUN.verify && RUN.verify.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
+    ${(RUN && RUN.src === 'book' && !RUN.prod && bookNeedsProduce(w)) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
+      <div class="lbl" style="margin-bottom:8px">تعرفها كويس — اكتبها بالإنجليزي من غير ما تبص</div>
+      <input id="prodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word…" style="width:100%">
+      <button class="btn primary full" style="margin-top:10px;padding:13px" data-prodcheck="1">تحقق</button>
+    </div>` : (RUN && RUN.prod && RUN.prod.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
+      <div class="fb ${RUN.prod.ok ? 'ok' : 'bad'}"><b>${RUN.prod.ok ? 'كتبتها صح ✓' : 'مش هي'}</b><span class="fbline">${RUN.prod.ok ? '' : 'الصح: '}</span>${RUN.prod.ok ? '' : `<b class="en" dir="ltr">${w.en}</b>`}</div>
+      <button class="btn primary full" style="margin-top:10px;padding:13px" data-prodnext="1">كمّل</button>
+    </div>` : (RUN && RUN.verify && RUN.verify.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="lbl" style="margin-bottom:10px">قبل ما نعدّها «فاكرها»: اختار المعنى الصح</div>
       <div style="display:flex;flex-direction:column;gap:8px">
         ${RUN.verify.opts.map((o, i) => `<button class="qopt" data-vopt="${i}" style="width:100%"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
@@ -13778,7 +13815,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.281';
+const APP_VER = '5.282';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -14323,6 +14360,27 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     const sp = app.querySelector('[data-speedstop]'); if (sp) sp.addEventListener('click', stopSpeed);
     const quit = app.querySelector('[data-quit]');
     if (quit) quit.addEventListener('click', () => { RUN = null; go('home'); });
+    const pchk = app.querySelector('[data-prodcheck]');
+    if (pchk) pchk.addEventListener('click', () => {
+      if (!RUN || !RUN.steps[RUN.i]) return;
+      const it = RUN.steps[RUN.i], w = it.w;
+      const el = document.getElementById('prodIn');
+      const typed = el ? el.value : '';
+      const ok = normTyped(typed) === normTyped(w.en) || normTyped(typed) === normTyped(sayOf(w));
+      RUN.prod = { w: w, ok: ok, typed: typed };
+      if (ok) {
+        grade(w.id, 2, false, 'produce'); addStudy(1);
+        RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10);
+        if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en);
+      } else {
+        /* الغلط ما بيتحسبش إنتاج */
+        grade(w.id, 0, false, 'produce'); addStudy(1);
+        skHit('word', false); bookAdd(w.id); sfx('no'); haptic([18, 40, 18]);
+      }
+      render();
+    });
+    const pnxt = app.querySelector('[data-prodnext]');
+    if (pnxt) pnxt.addEventListener('click', () => { if (RUN) { RUN.prod = null; nextStep(); } });
     app.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
       if (!RUN || !RUN.steps[RUN.i]) return;
       const it = RUN.steps[RUN.i], g = +b.dataset.g, w = it.w;
