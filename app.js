@@ -10713,7 +10713,7 @@ function screenWrite(n) {
     ${t.items.map((it, i) => {
       const r = done ? WRITE.res[i] : null;
       return `<div class="card" style="padding:14px;margin-top:10px">
-        <div class="between"><b style="font-size:13px">جملة ${fmt(i + 1)}</b><span class="kbd">${it.hint}</span></div>
+        <div class="between"><b style="font-size:13px">جملة ${arNum(i + 1)}</b><span class="kbd">${it.hint}</span></div>
         <input id="wIn${i}" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب جملتك بالإنجليزي…" value="${(WRITE.texts[i] || '').replace(/"/g, '&quot;')}" ${done ? 'disabled' : ''}>
         ${r ? `<div style="margin-top:10px">
           ${r.ok ? `<div class="fb ok pop"><b>سليمة ✓</b></div>` : `
