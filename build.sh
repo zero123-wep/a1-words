@@ -33,6 +33,7 @@ js  = 'const WORDS=' + compact(root / 'words.json') + ';'
 js += 'const REF=' + compact(root / 'ref.json') + ';'
 js += 'const UNITS=' + compact(root / 'units.json') + ';'
 js += 'const UCONTENT=' + compact(root / 'ucontent.json') + ';'
+js += 'const TALKC=' + compact(root / 'talkconv.json') + ';'
 
 html = head + '\n<script>\n' + js + '\n</script>\n<script>\n' + app + '\n</script>\n</body>\n</html>\n'
 build_id = _hl.sha256(html.encode('utf-8')).hexdigest()[:7]

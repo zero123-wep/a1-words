@@ -675,7 +675,8 @@ check('B6: معاني words.json (مصدر المشتتات) نضيفة، و«ت
   });
   assert(bad.length === 0, 'في ' + bad.length + ' معنى وحش: ' + JSON.stringify(bad.slice(0, 3)));
   assert(!words.some((w) => w.ar === 'ترابيزة'), 'لسه «ترابيزة» في words.json');
-  assert(html.indexOf('ترابيزة') < 0, 'لسه «ترايزة/ترابيزة» بتوصل للشاشة');
+  /* ٢٨ ديسمبر: المحادثات فيها الكلمة كمحتوى — الحرس على كود الواجهة نفسه */
+  assert(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').indexOf('ترابيزة') < 0, 'لسه «ترايزة/ترابيزة» في كود الواجهة');
   /* المشتتات: كل كلمة ليها ٣ خيارات مختلفة، ومفيش خيار فيه حروف لاتينية أو رقم هندي */
   const key = (x) => String(x || '').toLowerCase().replace(/[()[\]{}«»"'\/\-–—,.:;!?]/g, ' ').split(/\s+/).filter((t) => t.length > 1);
   const same = (a, b) => { const A = key(a), B = key(b); return A.some((t) => B.indexOf(t) >= 0); };
@@ -1852,4 +1853,34 @@ check('٤٠١ الشبكة (auth-down) بيعمل إعادة محاولة', () =
   assert(/kind === 'auth-down' && a < 1/.test(seg), 'auth-down مش بيعيد المحاولة');
   assert(/setTimeout\(rr, 600\)/.test(seg), 'مفيش فاصل بين المحاولتين');
   return 'auth-down × 2';
+});
+
+/* ================= ٥٫٣٤١ (b25): محادثات الوحدات ================= */
+check('محادثات الوحدات: ٤٥ محادثة، كل سطر إنجليزي وعربي، وأسطر المتعلّم من البنك', () => {
+  const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'talkconv.json'), 'utf8')).conversations;
+  assert(C.length === 45, 'عدد المحادثات ' + C.length);
+  const units = new Set(C.map((c) => Number(c.unit)));
+  assert(units.size === 45, 'الوحدات المغطاة ' + units.size);
+  let bad = [], learner = 0, lines = 0;
+  C.forEach((c) => {
+    if (!c.place) bad.push('u' + c.unit + ' من غير مكان');
+    (c.lines || []).forEach((l) => {
+      lines++;
+      if (!/[A-Za-z]/.test(String(l.en || ''))) bad.push('u' + c.unit + '#' + l.n + ' إنجليزي فاضي');
+      if (!/[\u0600-\u06FF]/.test(String(l.ar || ''))) bad.push('u' + c.unit + '#' + l.n + ' عربي فاضي');
+      if (l.who === 'b') learner++;
+      if (l.who !== 'a' && l.who !== 'b') bad.push('u' + c.unit + '#' + l.n + ' who غلط');
+    });
+  });
+  assert(bad.length === 0, bad.slice(0, 4).join(' | '));
+  assert(lines === 450, 'عدد الأسطر ' + lines);
+  assert(learner === 225, 'أسطر المتعلّم ' + learner);
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction convHtml(');
+  const seg = h.slice(at, h.indexOf('\nfunction screenConv('));
+  assert(seg.length > 300, 'convHtml مش موجودة');
+  assert(!/aiCall|tsayJudge|aiQueue/.test(seg), 'عرض المحادثة بينادي موديل');
+  assert(/data-say=/.test(seg), 'مفيش زرار سماع لكل سطر');
+  assert(/دورك/.test(seg), 'أسطر المتعلّم مش معلّمة');
+  return lines + ' سطر · ' + learner + ' للمتعلّم';
 });

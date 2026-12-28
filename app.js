@@ -990,6 +990,14 @@ document.addEventListener('click', (e) => {
        .catch(() => { micPermState().then((s2) => { SRES = { state: 'error', code: s2 === 'denied' ? 'not-allowed' : 'need-permission' }; render(); }).catch(() => {}); });
     return;
   }
+  const cb1 = e.target.closest('[data-convgo]'); if (cb1) { CONV = { n: +cb1.dataset.convgo, hide: false }; go('conv', { n: +cb1.dataset.convgo }); return; }
+  const cb2 = e.target.closest('[data-convhide]'); if (cb2) { const n2 = +cb2.dataset.convhide; CONV = { n: n2, hide: !(CONV && CONV.n === n2 && CONV.hide) }; render(); return; }
+  const cb3 = e.target.closest('[data-convsay]');
+  if (cb3) {
+    const c2 = convOf(+cb3.dataset.convsay);
+    if (c2) { try { speakSeq((c2.lines || []).map((l) => l.en), .9); } catch (e2) {} }
+    return;
+  }
   const g = e.target.closest('[data-go]');
   if (g) { if (g.dataset.fresh) clearRun(); go(g.dataset.go); return; }
   let b;
@@ -3003,6 +3011,7 @@ function screenUnit(n) {
     ${(() => { const m = u.title.match(/^(.*?) · جزء ([٠-٩0-9])\/([٠-٩0-9])$/); return `<p class="h1" style="margin-top:12px">${m ? m[1] : u.title}</p>
     ${m ? `<span class="chip" style="margin-top:8px;display:inline-block">جزء ${fmt(+m[2])} من ${fmt(+m[3])}</span>` : ''}`; })()}
     <p class="sub">${c && c.mission ? c.mission : `اتقن ${cnt(u.size, 'word')} واستخدمها في جمل`}</p>
+    ${convHtml(n)}
 
     <div class="card" style="padding:12px 14px;margin-top:12px">
       <div class="row" style="justify-content:space-between;margin-bottom:7px">
@@ -13397,6 +13406,51 @@ function callEnd(quiet) {
 }
 
 /* ⚠️ ممنوع أي نداء موديل في هذه الدالة. التوليد مسموح في talkOpen / talkNewTopic بس (٥.١٩٢ شالت setTimeout كان هنا). */
+/* ===== محادثة الوحدة: نص محلي بحت، إنجليزي + عربي، وكل سطر له سماع ===== */
+let CONV = { n: 0, hide: false };
+function convOf(n) {
+  try {
+    const list = (typeof TALKC !== 'undefined' && TALKC && TALKC.conversations) ? TALKC.conversations : [];
+    return list.filter((c) => Number(c.unit) === Number(n))[0] || null;
+  } catch (e) { return null; }
+}
+function convHtml(n) {
+  const c = convOf(n);
+  if (!c) return '';
+  const hide = !!(CONV && CONV.hide && Number(CONV.n) === Number(n));
+  const rows = (c.lines || []).map((l) => {
+    const me = l.who === 'b';
+    if (me && hide) return `<div class="convline me hid" data-convline="${l.n}"><span class="kbd">سطرك — قوله بنفسك</span></div>`;
+    return `<div class="convline${me ? ' me' : ''}" data-convline="${l.n}">
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <button class="spk sm" data-say="${String(l.en).replace(/"/g, '&quot;')}" aria-label="اسمع">${ico('vol', 15)}</button>
+        <div style="flex:1;min-width:0">
+          ${me ? `<span class="chip" style="display:inline-block;font-size:10.5px;margin-bottom:3px">دورك</span>` : ''}
+          <b class="en" dir="ltr" style="display:block;font-size:14px;font-weight:800">${escH(l.en)}</b>
+          <span class="sub" style="display:block;font-size:12.5px;margin-top:2px">${escH(l.ar)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="card" style="padding:14px;margin-top:10px" id="convBox">
+    <div class="between" style="margin-bottom:8px"><b style="font-size:13.5px">محادثة الوحدة ${fmt(n)}</b><span class="kbd" style="font-size:11px">${escH(c.place || '')}</span></div>
+    ${rows}
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn ghost" style="padding:10px 14px" data-convhide="${n}">${hide ? 'ورجّع أسطري' : 'اخفِ أسطري وجرّب'}</button>
+      <button class="btn ghost" style="padding:10px 14px" data-convsay="${n}">${ico('vol', 15)} اسمع الكل</button>
+    </div>
+  </div>`;
+}
+function screenConv(n) {
+  const c = convOf(n);
+  if (!c) return screenTalk();
+  return `<div class="screen">
+    <button class="backbtn" data-go="talk">${ico('chev', 15)} رجوع للمحادثة</button>
+    <p class="h1" style="margin-top:12px">محادثة الوحدة ${fmt(n)}</p>
+    <p class="sub">${escH(c.place || '')}</p>
+    ${convHtml(n)}
+  </div>`;
+}
 function screenTalk() {
   if (!TALK) {
     const ts = talkTopics();
@@ -13408,6 +13462,13 @@ function screenTalk() {
         <div><p class="h1" style="font-size:24px;margin:0">محادثة</p><p class="sub" style="margin-top:4px">اتكلم إنجليزي من أول يوم، مواضيع قصيرة على مستواك.</p></div>
         ${callOK() ? `<button class="btn primary" style="height:40px;padding:0 16px;border-radius:14px;font-size:13px;font-weight:800;flex:none" data-callstart="">${ico('vol', 15)} اتكلم</button>` : ''}
       </div>
+      ${(() => {
+        const nu = (typeof nextUnit === 'function' && nextUnit()) ? nextUnit().n : 1;
+        const mine = ((typeof TALKC !== 'undefined' && TALKC && TALKC.conversations) ? TALKC.conversations : []).filter((c) => Number(c.unit) <= nu);
+        if (!mine.length) return '';
+        return `<div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">محادثات الوحدات</b><span class="kbd" style="font-size:11px">${fmt(mine.length)}</span></div>`
+          + mine.slice(-6).reverse().map((c) => `<button class="qrow" data-convgo="${c.unit}"><span class="ic" style="color:var(--violet)">${ico('chat', 18)}</span><span class="tx"><b>محادثة الوحدة ${fmt(c.unit)}</b><i>${escH(c.place || '')} · ${fmt((c.lines || []).length)} سطر</i></span></button>`).join('');
+      })()}
       <div class="between" style="margin:18px 0 8px"><b style="font-size:13px;font-weight:800">مواقف كلام</b><span class="kbd" style="font-size:11.5px;font-weight:600">${cnt(list.length, 'topic')}</span></div>
       ${list.map((x) => {
         const pr = x.ready ? tsbProg(x.id) : { total: 0, pct: 0 };
@@ -14472,7 +14533,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.340';
+const APP_VER = '5.341';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -14585,6 +14646,7 @@ function render() {
   let html = '';
   if (route.name === 'home') html = screenHome();
   else if (route.name === 'test') { if (!RUN || RUN.kind !== 'test' || RUN.u.n !== route.n) RUN = buildTest(UNITS_N[route.n]); html = screenRun(); }
+  else if (route.name === 'conv') html = screenConv(route.n);
   else if (route.name === 'unit') html = screenUnit(route.n);
   else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenSkills();
