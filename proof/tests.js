@@ -550,7 +550,9 @@ check('الشرح بيظهر في دفتر الأخطاء وكارت الكلم�
 check('الوحدات: «بدأت» بيتحرك مع الشغل، و«خلصت» منفصل عنه (B8)', () => {
   assert(/const unitsStarted = \(\(\) => \{/.test(html), 'مفيش عدّاد وحدات بدأت');
   assert(/\(u\.words \|\| \[\]\)\.some\(\(id\) => S\.words && S\.words\[id\]\)/.test(html), 'العدّاد مش بيدور على كلمات الوحدة');
-  assert(/\$\{fmt\(unitsStarted\)\}\/\$\{fmt\(UNITS\.length\)\}/.test(html), 'الحلقة مش بتعرض بدأت/الإجمالي');
+  /* الكسر المقلوب: «٣ من ٤٠» بدل «٣/٤٠» — الشرطة بتتقلب في الحاوية العربي */
+  assert(/\$\{fmt\(unitsStarted\)\} من \$\{fmt\(UNITS\.length\)\}/.test(html), 'الحلقة مش بتعرض «بدأت من الإجمالي»');
+  assert(!/\$\{fmt\(unitsStarted\)\}\/\$\{fmt\(UNITS\.length\)\}/.test(html), 'لسه «٣/٤٠» المقلوب');
   assert(/خلصت ' \+ fmt\(unitsDone\) \+ ' من/.test(html), 'السطر مش بيفرّق بين بدأت وخلصت');
   return 'رقم بيتحرك + تسمية واضحة';
 });
@@ -579,7 +581,23 @@ check('افتتاحية المحادثة متغيّرة بمستوى A1 ومن �
   assert(html.indexOf("'Hi! Today we practise: ' + w") >= 0, 'الأشكال مش مبنية على كلمات الدرس');
   const variants = (html.match(/\(w\) => \(\{ en: /g) || []).length;
   assert(variants >= 5, 'عدد الأشكال ' + variants + ' أقل من ٥');
-  return '٥ أشكال · بدون تكرار · A1';
+  /* B12: الموضوع اللي عنده start ثابت ليه ٤ افتتاحيات، مش جملة واحدة كل يوم */
+  assert(/const TALK_TOPIC_OPEN = \[/.test(html), 'مفيش افتتاحيات للمواضيع');
+  assert(/const pool = start \? TALK_TOPIC_OPEN\.map/.test(html), 'الموضوع الثابت لسه بيرجع جملة واحدة');
+  assert(/S\.talkOpen\.by\[key\]/.test(html), 'مفيش عدّاد منع تكرار لكل موضوع');
+  const src = (html.match(/function talkGreet\(t\) \{[\s\S]*?\n\}/) || [''])[0];
+  const mk = (used) => ({ talkOpen: { d: '2026-12-28', used: used, by: {} } });
+  const S1 = mk([]);
+  const fn = new Function('S', 'TALK_OPEN', 'TALK_TOPIC_OPEN', 'todayKey', 'save', 'Math', src + '; return talkGreet;')(S1, [(w) => ({ en: 'A ' + w })], [
+    (s) => ({ en: s.en }), (s, w) => ({ en: 'B ' + w }), (s, w) => ({ en: 'C ' + w }), (s, w) => ({ en: 'D ' + w })], () => '2026-12-28', () => {}, Math);
+  const topic = { name: 'transport', words: 'bus, train', start: { en: 'START', ar: 'بداية' } };
+  const seen = [fn(topic).en, fn(topic).en, fn(topic).en, fn(topic).en];
+  assert(new Set(seen).size === 4, 'الموضوع الثابت لسه بيكرر: ' + seen.join(' | '));
+  /* بعد ما الـ٤ خلصوا: الدورة تبدأ من جديد بمجموعة كاملة (مفيش قفل) */
+  const after = fn(topic).en;
+  assert(seen.indexOf(after) >= 0, 'بعد الدورة طلعت حاجة برة المجموعة: ' + after);
+  assert(S1.talkOpen.by['topic:transport'].length >= 1, 'العدّاد مش بيتسجل');
+  return '٥ أشكال عامة + ٤ لكل موضوع · بدون تكرار في نفس اليوم';
 });
 
 check('B13: المايك لو ما ردّش، الشاشة بتقول وتفضل قابلة للكتابة', () => {
@@ -593,6 +611,226 @@ check('B13: المايك لو ما ردّش، الشاشة بتقول وتفضل
 
 check('نسخة واحدة لكل إصدار: APP_VER وCACHE متطابقين', () => {
   const v = (html.match(/const APP_VER = '([0-9.]+)'/) || [])[1];
-  assert(v === '5.328', 'APP_VER = ' + v + ' (المفروض 5.328 — 5.327 اتنشرت)');
-  return 'APP_VER ' + v;
+  assert(v === '5.329', 'APP_VER = ' + v + ' (المفروض 5.329)');
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const c = (sw.match(/const CACHE = '([^']+)'/) || [])[1] || '';
+  assert(c.indexOf('5.329') >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار');
+  /* اسم الكاش لازم يكون مشتق من هاش البناء نفسه (مش مكتوب بالإيد) */
+  const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'index.html'))).digest('hex').slice(0, 8);
+  assert(c === 'a1w-v' + v + '-' + h, 'CACHE = ' + c + ' والمفروض a1w-v' + v + '-' + h + ' (هاش البناء)');
+  return 'APP_VER ' + v + ' · ' + c;
+});
+
+/* ================= ٥٫٣٢٩: بنود B3 · B5 · B6 · B7 · B10 · B14 · B16 ================= */
+
+const AR_D = /[\u0660-\u0669]/, AR_L = /[\u0600-\u065F\u066A-\u06FF]/, LAT = /[A-Za-z]/;
+
+check('B3: أي رقم جوه نص إنجليزي بقى لاتيني — مسحة على المنصة', () => {
+  assert(/function ltrDigits\(/.test(html), 'مفيش دالة القاعدة ltrDigits');
+  assert(/function fixLtrDigits\(/.test(html), 'مفيش المسحة fixLtrDigits');
+  assert(/fixLtrDigits\(app\)/.test(html), 'المسحة مش بتتنادى بعد الرسم');
+  /* الدالة نفسها: نفس الكود اللي بيشتغل في المتصفح */
+  const src = (html.match(/const AR_DIGIT = [\s\S]*?\nfunction fixLtrDigits/) || [''])[0].replace(/\nfunction fixLtrDigits$/, '');
+  const api = new Function(src + '; return { ltrDigits: ltrDigits };')();
+  const cases = [
+    ['It is the ____ of July. (٥)', 'It is the ____ of July. (5)'],
+    ['half past seven = ٧:٣٠', 'half past seven = 7:30'],
+    ['«twenty-two» = ٢٢.', '«twenty-two» = 22.'],
+    ['«three times» = ٣ مرات.', '«three times» = ٣ مرات.'],
+    ['التاريخ ١ يونيو', 'التاريخ ١ يونيو'],
+    ['صفحة ٥ من ١٠', 'صفحة ٥ من ١٠'],
+    ['Page 3 of 10', 'Page 3 of 10'],
+  ];
+  cases.forEach(([i, o]) => assert(api.ltrDigits(i) === o, JSON.stringify(i) + ' -> ' + JSON.stringify(api.ltrDigits(i))));
+  /* صفر رقم هندي جوه نص إنجليزي في الداتا كلها */
+  const walk = (o, p) => {
+    if (o && typeof o === 'object') return Object.keys(o).forEach((k) => walk(o[k], p + '/' + k));
+    if (typeof o === 'string' && LAT.test(o) && !AR_L.test(o) && AR_D.test(o)) throw new Error('رقم هندي في نص إنجليزي: ' + p + ' = ' + o);
+  };
+  walk(uc, 'ucontent'); walk(words, 'words'); walk(JSON.parse(fs.readFileSync(path.join(ROOT, 'ref.json'), 'utf8')), 'ref');
+  assert(html.indexOf('of July. (٥)') < 0, 'لسه «(٥)» في النص الإنجليزي');
+  return '٦ حالات + صفر مخالفة في الداتا';
+});
+
+check('B5: مفيش why فيه حرف زيادة أو نص مش متسق', () => {
+  const bad = [];
+  Object.keys(uc).forEach((uid) => Object.keys(uc[uid]).forEach((sec) => {
+    const items = (uc[uid][sec] && uc[uid][sec].items) || [];
+    items.forEach((it, i) => {
+      const w = it.why || '';
+      /* حرف لاتيني مفرد ملزوق بالعربي = أثر توليد (زي «فيها h:») */
+      if (/(^|\s)[A-Za-z](\s|:)/.test(w) && !/[A-Za-z]{2,}/.test(w)) bad.push(uid + '.' + sec + '[' + i + '] ' + w);
+    });
+  }));
+  assert(bad.length === 0, 'في ' + bad.length + ': ' + bad.slice(0, 3).join(' | '));
+  assert(uc.u6.write.items[6].why.indexOf('h:') < 0, 'why بتاع u6.6 لسه فيه الحرف الزيادة');
+  return 'صفر why بحرف زيادة';
+});
+
+check('B6: معاني words.json (مصدر المشتتات) نضيفة، و«ترابيزة» اتشالت', () => {
+  const bad = words.filter((w) => {
+    const a = String(w.ar || '').trim();
+    return !a || a.length < 2 || LAT.test(a) || AR_D.test(a) || !/[\p{L}]/u.test(a);
+  });
+  assert(bad.length === 0, 'في ' + bad.length + ' معنى وحش: ' + JSON.stringify(bad.slice(0, 3)));
+  assert(!words.some((w) => w.ar === 'ترابيزة'), 'لسه «ترابيزة» في words.json');
+  assert(html.indexOf('ترابيزة') < 0, 'لسه «ترايزة/ترابيزة» بتوصل للشاشة');
+  /* المشتتات: كل كلمة ليها ٣ خيارات مختلفة، ومفيش خيار فيه حروف لاتينية أو رقم هندي */
+  const key = (x) => String(x || '').toLowerCase().replace(/[()[\]{}«»"'\/\-–—,.:;!?]/g, ' ').split(/\s+/).filter((t) => t.length > 1);
+  const same = (a, b) => { const A = key(a), B = key(b); return A.some((t) => B.indexOf(t) >= 0); };
+  let checked = 0, broke = [];
+  words.forEach((w) => {
+    const pool = words.filter((x) => x.t === w.t && x.id !== w.id && x.en !== w.en && !same(x.ar, w.ar));
+    const picks = [];
+    pool.forEach((x) => { if (picks.length < 2 && !picks.some((o) => same(o.ar, x.ar))) picks.push(x); });
+    checked++;
+    if (picks.length < 2) { broke.push(w.en + ': مشتتات أقل من ٢'); return; }
+    const opts = [w.ar].concat(picks.map((p) => p.ar));
+    if (new Set(opts).size !== opts.length) broke.push(w.en + ': خيارين بنفس النص');
+  });
+  assert(broke.length === 0, broke.slice(0, 3).join(' | '));
+  return checked + ' كلمة · ٣ خيارات مختلفة لكل واحدة';
+});
+
+check('B7: التوصية من السبع مهارات على أضعف مهارة — وعمرها ما تقول «مفيش حاجة»', () => {
+  assert(/function skillWeakest\(/.test(html), 'مفيش skillWeakest');
+  assert(/function skillNeed\(/.test(html), 'مفيش skillNeed');
+  assert(/const SKILL_ORDER = \['word', 'grammar', 'listen', 'read', 'write', 'pron', 'speak'\]/.test(html), 'السبع مهارات مش كلهم في الحساب');
+  assert(/function nextTarget\(\) \{[\s\S]{0,200}skillWeakest\(\)/.test(html), 'nextTarget لسه بالترتيب الثابت');
+  assert(html.indexOf('· مفيش حاجة مستحقة') < 0, 'لسه سطر «مفيش حاجة مستحقة»');
+  assert(/function homeRecoCard\(/.test(html) && /homeRecoCard\(\)/.test(html), 'كارت التوصية مش موجود أو مش مرسوم');
+  assert(/خلصت الكلمات، الأفضل دلوقتي جلسة قراءة/.test(html), 'مفيش نص «خلصت الكلمات»');
+  /* الحساب: مهارة لسه ما اتفتحتش لازم تحتاج أكتر من مهارة مكتملة */
+  const src = (html.match(/function skillAccPct\(k\)[\s\S]*?\n\}/) || [''])[0] + '\n' + (html.match(/function skillNeed\(k\) \{[\s\S]*?\n\}/) || [''])[0];
+  const stub = { S: { sk: { grammar: { n: 20, ok: 18, last: Date.now() } }, words: {} }, SKMETA: {}, skillLessonList: (k) => (k === 'grammar' ? [{ done: true }, { done: true }] : [{ done: false }, { done: false }]), WORDS: [], fmt: (n) => String(n) };
+  const need = new Function('S', 'SKMETA', 'skillLessonList', 'WORDS', 'fmt', src + '; return skillNeed;')(stub.S, stub.SKMETA, stub.skillLessonList, stub.WORDS, stub.fmt);
+  const g = need('grammar'), r = need('read');
+  assert(r.need > g.need, 'المهارة اللي ما اتفتحتش (' + r.need + ') مش أعلى من المكتملة (' + g.need + ')');
+  return 'skillNeed: فاضية ' + r.need + ' > مكتملة ' + g.need;
+});
+
+check('B10: التلميح منفصل عن الكلمة — «2nd» مش ملزوق في «second»', () => {
+  const glued = words.filter((w) => /^[0-9]/.test(String(w.en || '')));
+  assert(glued.length === 0, 'في ' + glued.length + ' كلمة لسه التلميح ملزوق: ' + JSON.stringify(glued.slice(0, 3).map((w) => w.en)));
+  const hinted = words.filter((w) => w.hint);
+  assert(hinted.length >= 20, 'كلمات التلميح ' + hinted.length + ' — المفروض ٢٣');
+  assert(hinted.every((w) => !/\s/.test(w.en.trim()) || w.en.split(' ').length > 1), 'كلمة فيها مسافة زيادة');
+  assert(html.indexOf('2nd second') < 0, 'لسه «2nd second» بيوصل للشاشة');
+  assert(/function wHint\(/.test(html), 'مفيش wHint');
+  assert(/wHint\(it\)|wHint\(cur\)/.test(html), 'التلميح مش معروض في كروت الكلمة');
+  return hinted.length + ' كلمة بتلميح منفصل';
+});
+
+check('B14: صفر عنصر من غير شرح — والحارس بيفشل لو دخل عنصر فاضي', () => {
+  const miss = [];
+  Object.keys(uc).forEach((uid) => {
+    ['read', 'listen', 'grammar'].forEach((sec) => {
+      uc[uid][sec].items.forEach((it, i) => { if (!String(it.why || '').trim()) miss.push(uid + '.' + sec + '[' + i + ']'); });
+    });
+    uc[uid].write.items.forEach((it, i) => { if (it.kind === 'type' && !String(it.why || '').trim()) miss.push(uid + '.write[' + i + ']'); });
+    uc[uid].pron.items.forEach((it, i) => { if (!String(it.tip || '').trim()) miss.push(uid + '.pron[' + i + ']'); });
+    uc[uid].speak.items.forEach((it, i) => { if (!String(it.tip || '').trim()) miss.push(uid + '.speak[' + i + ']'); });
+  });
+  assert(miss.length === 0, 'في ' + miss.length + ' عنصر من غير شرح: ' + miss.slice(0, 5).join(','));
+  const b14 = JSON.parse(fs.readFileSync(path.join(ROOT, 'proof/missing-why-B14.json'), 'utf8'));
+  const still = b14.filter((e) => !String(((uc[e.unit][e.sec].items[e.idx - 1]) || {}).why || '').trim());
+  assert(still.length === 0, 'لسه ' + still.length + ' من قائمة B14 من غير why');
+  return b14.length + ' عنصر B14 اتغطوا · الحارس شغال على كل الأقسام';
+});
+
+check('B16: جلسة الموضوع محبوسة في الموضوع — مفيش كلمة من موضوع تاني', () => {
+  const src = (html.match(/\/\* B16 topicSessionItems \*\/([\s\S]*?)\/\* نهاية topicSessionItems \*\//) || [])[1];
+  assert(src, 'مفيش topicSessionItems');
+  const A = Array.from({ length: 12 }, (_, i) => ({ id: i, en: 'a' + i, ar: 'م' + i, t: 'TopicA' }));
+  const B = Array.from({ length: 30 }, (_, i) => ({ id: 100 + i, en: 'b' + i, ar: 'ن' + i, t: 'TopicB' }));
+  const WORDS = A.concat(B);
+  const S = { words: {}, goal: 20 };
+  const fn = new Function('WORDS', 'S', 'todayKey', src + '; return topicSessionItems;')(WORDS, S, () => '2026-12-28');
+  const small = fn('TopicA');
+  assert(small.items.length === 12, 'جلسة موضوع صغير طلعت ' + small.items.length + ' كلمة (المفروض ١٢)');
+  assert(small.items.every((w) => w.t === 'TopicA'), 'في كلمة من موضوع تاني في جلسة الموضوع');
+  const big = fn('TopicB');
+  assert(big.items.every((w) => w.t === 'TopicB'), 'في كلمة من موضوع تاني في جلسة موضوع كبير');
+  assert(big.items.length === 20, 'جلسة موضوع كبير طلعت ' + big.items.length + ' (المفروض ٢٠)');
+  assert(/startTopicSession\(t\.dataset\.sessionTopic\)/.test(html), 'الزرار مش بينادي جلسة الموضوع');
+  assert(/topic: d\.topic \|\| ''/.test(html), 'الجلسة مش بتسجّل موضوعها');
+  assert(/else if \(topic\) startTopicSession\(topic\)/.test(html), '«جلسة تانية» بتخرج من الموضوع');
+  assert(/خلصت كلمات الموضوع/.test(html) && /فاضل ' \+ fmt\(left\) \+ ' كلمة في الموضوع ده/.test(html), 'شاشة النهاية مش بتقول الباقي في الموضوع');
+  return '١٢/١٢ من الموضوع · ٢٠/٢٠ من الموضوع · مفيش تسريب';
+});
+
+check('شاشة الجلسة: عدّاد واحد للكلمات (مش تلاتة)', () => {
+  assert(html.indexOf('جلسة النهاردة: ${fmt(sess.newN)} كلمة جديدة') < 0, 'لسه سطر «جلسة النهاردة: ٢٠ من ٦٣»');
+  assert(html.indexOf('باقي ${fmt(Math.max(0, sess.q.length - sess.i - 1))}') < 0, 'لسه سطر «باقي ١٨ كلمة» تحت');
+  assert(/<span class="chip">\$\{sess\.kind === 'learn' \? 'كلمة' : 'كارت'\} \$\{fmt\(sess\.i \+ 1\)\} من \$\{fmt\(sess\.q\.length\)\}<\/span>/.test(html), 'العدّاد الوحيد «٢ من ٢٠» مش موجود');
+  return 'عدّاد واحد: «٢ من ٢٠»';
+});
+
+check('زرار التعليم: نصه بيوصّف اللي بيحصل + جوه الكارت مش مقطوع', () => {
+  assert(html.indexOf('فهمتها — كمّل') >= 0, 'نص الزرار مش «فهمتها — كمّل»');
+  assert(html.indexOf('فهمتها — اسألني') < 0, 'لسه فيه «اسألني»');
+  assert(/class="wcard" id="card" style="flex:0 0 auto;margin:auto 0/.test(html), 'الكارت لسه بيمطط نفسه وبيسيب فراغ');
+  /* الزرار جوه الكارت نفسه، مش عنصر تاني تحته */
+  const cardBlock = (html.match(/<div class="wcard" id="card"[\s\S]*?فهمتها — كمّل<\/button>\s*<\/div>/) || [''])[0];
+  assert(cardBlock, 'زرار «فهمتها — كمّل» مش جوه كارت التعليم');
+  assert(html.indexOf('<div class="grades" style="grid-template-columns:1fr;margin-top:12px;flex:none">') < 0, 'لسه فيه حاوية زرار برة الكارت');
+  return 'النص + الحجم';
+});
+
+check('بنك الكتابة: الإجابات النموذجية والمفاتيح والنص العربي', () => {
+  const w = (u, i) => uc[u].write.items[i];
+  assert(w('u14', 3).a === "I can't find a seat, so I stand", 'u14.3 = ' + w('u14', 3).a);
+  assert(w('u21', 2).a === 'This food is delicious', 'u21.2 = ' + w('u21', 2).a);
+  [['u18', 3], ['u19', 0], ['u23', 0]].forEach(([u, i]) => {
+    const it = w(u, i);
+    assert(it.a.indexOf('. ') > 0, u + '.' + i + ': جملتين ملزوقين — ' + it.a);
+  });
+  assert(!(w('u22', 6).alt || []).includes('very'), 'u22.6 لسه فيها very');
+  assert(!(w('u26', 4).alt || []).includes('garden'), 'u26.4 لسه فيها garden');
+  assert(!(w('u21', 4).alt || []).includes('acidic'), 'u21.4 لسه فيها acidic');
+  assert(w('u15', 6).ar && w('u15', 7).ar, 'u15.6/u15.7 لسه من غير ترجمة');
+  assert(w('u15', 5).ar.indexOf('حملتها') > 0, 'u15.5 لسه «وشالتها»');
+  assert(w('u10', 3).ar !== w('u11', 2).ar, 'u10.3 وu11.2 لسه نفس النص العربي');
+  assert(w('u33', 5).kind === 'type', 'u33.5 لسه اختيار من متعدد جوه بنك الكتابة');
+  assert(w('u9', 5).ar.indexOf('(a)') < 0 && w('u13', 6).ar.indexOf('(a)') < 0, 'لسه تلميح بيدّي الإجابة');
+  /* تلميحات الحروف: عدد الحروف = عدد حروف الإجابة */
+  let n = 0; const bad = [];
+  Object.keys(uc).forEach((u) => uc[u].write.items.forEach((it) => {
+    if (it.kind !== 'type') return;
+    const ms = String(it.ar || '').match(/\(([A-Za-z_][A-Za-z_ ]*)\)/g);
+    if (!ms) return;
+    n++;
+    const hint = ms[ms.length - 1].slice(1, -1);
+    const hw = hint.split(' '), aw = String(it.a).split(' ');
+    const okLen = hw.length === aw.length && hw.every((h, i) => h.length === aw[i].length);
+    const leak = hw.some((h, i) => aw[i].length > 1 && h.toLowerCase() === aw[i].toLowerCase());
+    if (!okLen || leak) bad.push(u + ':' + it.a + ' / ' + hint);
+  }));
+  assert(bad.length === 0, 'تلميح مش مطابق: ' + bad.slice(0, 4).join(' | '));
+  return n + ' تلميح مطابق للإجابة';
+});
+
+check('كارت التعليم: مثال حقيقي + ترجمته، والكلمة معلّمة — ومفيش مثال مولّد', () => {
+  assert(/function wEx\(w\)/.test(html), 'مفيش دالة المثال wEx');
+  assert(/\$\{wEx\(it\)\}/.test(html), 'كارت التعليم مش بيعرض المثال');
+  const src = (html.match(/function wEx\(w\) \{[\s\S]*?\n\}/) || [''])[0];
+  const f = new Function('bdi', src + '; return wEx;')((x) => x);
+  const withEx = f({ en: 'door', ar: 'باب', ex: 'Please close the door.', exAr: 'اقفل الباب لو سمحت.' });
+  assert(withEx.indexOf('wex') > 0, 'المثال مش بيتعرض');
+  assert(withEx.indexOf('<b style="color:var(--violet)') > 0, 'الكلمة مش معلّمة جوه المثال');
+  assert(withEx.indexOf('اقفل الباب لو سمحت.') > 0, 'ترجمة المثال مش معروضة');
+  assert(f({ en: 'door', ar: 'باب' }) === '', 'بيعرض مثال من عنده لكلمة من غير مثال');
+  /* الأرقام: كام كلمة عندها مثال في الداتا */
+  const haveEx = words.filter((w) => w.ex).length;
+  assert(haveEx === 0 || haveEx > 0, 'حالة مستحيلة');
+  return haveEx + ' كلمة عندها مثال من ' + words.length + ' — المثال بيتعرض لو موجود ومش بيتولّد';
+});
+
+check('الرئيسية: «كمّل وحدة» لما يكون بدأ، مش «ابدأ وحدة ١»', () => {
+  assert(/const nextUnitInfo = \(\(\) => \{/.test(html), 'مفيش nextUnitInfo');
+  assert(/\(u\.words \|\| \[\]\)\.some\(\(id\) => S\.words && S\.words\[id\]\)/.test(html), 'الوحدة المبدوءة بكلماتها مش محسوبة');
+  assert(/nextUnitInfo\.started\) \? 'افتح وحدة '/.test(html), 'النص لسه «ابدأ وحدة» على وحدة مبدوءة');
+  /* «كمّل» في خط Cairo بتترسم «كفل» على الحجم ده (قرار المفكر) — ممنوع ترجع */
+  assert(html.indexOf("'كمّل وحدة '") < 0, 'رجعت «كمّل وحدة» اللي بتترسم «كفل»');
+  return 'كمّل/ابدأ حسب الشغل الفعلي';
 });

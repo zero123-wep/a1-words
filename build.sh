@@ -28,4 +28,17 @@ js += 'const UCONTENT=' + compact(root / 'ucontent.json') + ';'
 html = head + '\n<script>\n' + js + '\n</script>\n<script>\n' + app + '\n</script>\n</body>\n</html>\n'
 out.write_text(html, encoding='utf-8')
 print('built', out, len(html), 'chars')
+
+# ===== اسم الكاش في sw.js بيتشتق من هاش البناء نفسه — ممنوع يتكتب بالإيد =====
+# لو البناء اتغير (حتى في نفس الإصدار) الهاش بيتغير، فالمتصفح بيسيب الكاش القديم كله.
+import hashlib, re
+h = hashlib.sha256(out.read_bytes()).hexdigest()[:8]
+ver = re.search(r"const APP_VER = '([0-9.]+)'", app).group(1)
+swp = root / 'sw.js'
+sw = swp.read_text(encoding='utf-8')
+new_cache = "const CACHE = 'a1w-v" + ver + "-" + h + "';"
+sw2 = re.sub(r"const CACHE = '[^']*';", new_cache, sw, count=1)
+if sw2 != sw:
+    swp.write_text(sw2, encoding='utf-8')
+print('cache', new_cache, '· sha256(index)', hashlib.sha256(out.read_bytes()).hexdigest()[:16])
 PY

@@ -1171,7 +1171,7 @@
   "t": "Home & Furniture",
   "ta": "البيت والأثاث",
   "en": "table",
-  "ar": "ترابيزة",
+  "ar": "طاولة",
   "pr": "تيبل",
   "id": 146
  },
@@ -1403,7 +1403,7 @@
   "t": "Home & Furniture",
   "ta": "البيت والأثاث",
   "en": "turn on",
-  "ar": "يشغ ل",
+  "ar": "يشغّل",
   "pr": "",
   "id": 175
  },
@@ -3571,7 +3571,7 @@
   "t": "School & University",
   "ta": "المدرسة والجامعة",
   "en": "century",
-  "ar": "قرن (١٠٠ سنة)",
+  "ar": "قرن (مية سنة)",
   "pr": "",
   "id": 446
  },
@@ -5707,7 +5707,7 @@
   "t": "Travel & Transport",
   "ta": "السفر والمواصلات",
   "en": "how do I get to the station?",
-  "ar": "ش ن أروح المحطة إزاي؟",
+  "ar": "أروح المحطة إزاي؟",
   "pr": "",
   "id": 713
  },
@@ -8547,7 +8547,7 @@
   "t": "Prepositions & Linkers",
   "ta": "حروف الجر والروابط",
   "en": "and",
-  "ar": "و",
+  "ar": "و (ربط)",
   "pr": "",
   "id": 1068
  },
@@ -9138,209 +9138,232 @@
  {
   "t": "Numbers",
   "ta": "الأرقام من ٠ إلى مليون",
-  "en": "0 zero",
+  "en": "zero",
   "ar": "صفر",
   "pr": "",
   "id": 1142,
-  "say": "zero"
+  "say": "zero",
+  "hint": "0"
  },
  {
   "t": "Numbers",
   "ta": "الأرقام من ٠ إلى مليون",
-  "en": "21 twenty-one",
-  "ar": "٢١",
+  "en": "twenty-one",
+  "ar": "واحد وعشرين",
   "pr": "",
   "id": 1190,
-  "say": "twenty-one"
+  "say": "twenty-one",
+  "hint": "21"
  },
  {
   "t": "Numbers",
   "ta": "الأرقام من ٠ إلى مليون",
-  "en": "100 a hundred",
+  "en": "a hundred",
   "ar": "مية",
   "pr": "",
   "id": 1198,
-  "say": "a hundred"
+  "say": "a hundred",
+  "hint": "100"
  },
  {
   "t": "Numbers",
   "ta": "الأرقام من ٠ إلى مليون",
-  "en": "101 a hundred and one",
+  "en": "a hundred and one",
   "ar": "مية وواحد",
   "pr": "",
   "id": 1199,
-  "say": "a hundred and one"
+  "say": "a hundred and one",
+  "hint": "101"
  },
  {
   "t": "Numbers",
   "ta": "الأرقام من ٠ إلى مليون",
-  "en": "200 two hundred",
+  "en": "two hundred",
   "ar": "ميتين",
   "pr": "",
   "id": 1200,
-  "say": "two hundred"
+  "say": "two hundred",
+  "hint": "200"
  },
  {
   "t": "Numbers",
   "ta": "الأرقام من ٠ إلى مليون",
-  "en": "1,000 a thousand",
+  "en": "a thousand",
   "ar": "ألف",
   "pr": "",
   "id": 1201,
-  "say": "a thousand"
+  "say": "a thousand",
+  "hint": "1,000"
  },
  {
   "t": "Numbers",
   "ta": "الأرقام من ٠ إلى مليون",
-  "en": "1,000,000 a million",
+  "en": "a million",
   "ar": "مليون",
   "pr": "",
   "id": 1202,
-  "say": "a million"
+  "say": "a million",
+  "hint": "1,000,000"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "1st first",
+  "en": "first",
   "ar": "الأول",
   "pr": "",
   "id": 1159,
-  "say": "first"
+  "say": "first",
+  "hint": "1st"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "2nd second",
+  "en": "second",
   "ar": "الثاني",
   "pr": "",
   "id": 1160,
-  "say": "second"
+  "say": "second",
+  "hint": "2nd"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "3rd third",
+  "en": "third",
   "ar": "الثالث",
   "pr": "",
   "id": 1161,
-  "say": "third"
+  "say": "third",
+  "hint": "3rd"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "4th fourth",
+  "en": "fourth",
   "ar": "الرابع",
   "pr": "",
   "id": 1162,
-  "say": "fourth"
+  "say": "fourth",
+  "hint": "4th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "5th fifth",
+  "en": "fifth",
   "ar": "الخامس",
   "pr": "",
   "id": 1163,
-  "say": "fifth"
+  "say": "fifth",
+  "hint": "5th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "6th sixth",
+  "en": "sixth",
   "ar": "السادس",
   "pr": "",
   "id": 1164,
-  "say": "sixth"
+  "say": "sixth",
+  "hint": "6th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "7th seventh",
+  "en": "seventh",
   "ar": "السابع",
   "pr": "",
   "id": 1165,
-  "say": "seventh"
+  "say": "seventh",
+  "hint": "7th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "8th eighth",
+  "en": "eighth",
   "ar": "الثامن",
   "pr": "",
   "id": 1166,
-  "say": "eighth"
+  "say": "eighth",
+  "hint": "8th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "9th ninth",
+  "en": "ninth",
   "ar": "التاسع",
   "pr": "",
   "id": 1203,
-  "say": "ninth"
+  "say": "ninth",
+  "hint": "9th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "10th tenth",
+  "en": "tenth",
   "ar": "العاشر",
   "pr": "",
   "id": 1204,
-  "say": "tenth"
+  "say": "tenth",
+  "hint": "10th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "11th eleventh",
+  "en": "eleventh",
   "ar": "الحادي عشر",
   "pr": "",
   "id": 1205,
-  "say": "eleventh"
+  "say": "eleventh",
+  "hint": "11th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "12th twelfth",
+  "en": "twelfth",
   "ar": "الثاني عشر",
   "pr": "",
   "id": 1206,
-  "say": "twelfth"
+  "say": "twelfth",
+  "hint": "12th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "20th twentieth",
+  "en": "twentieth",
   "ar": "العشرون",
   "pr": "",
   "id": 1207,
-  "say": "twentieth"
+  "say": "twentieth",
+  "hint": "20th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "21st twenty-first",
+  "en": "twenty-first",
   "ar": "الحادي والعشرون",
   "pr": "",
   "id": 1208,
-  "say": "twenty-first"
+  "say": "twenty-first",
+  "hint": "21st"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "30th thirtieth",
+  "en": "thirtieth",
   "ar": "الثلاثون",
   "pr": "",
   "id": 1209,
-  "say": "thirtieth"
+  "say": "thirtieth",
+  "hint": "30th"
  },
  {
   "t": "Ordinal Numbers",
   "ta": "الأرقام الترتيبية",
-  "en": "100th hundredth",
+  "en": "hundredth",
   "ar": "المائة",
   "pr": "",
   "id": 1210,
-  "say": "hundredth"
+  "say": "hundredth",
+  "hint": "100th"
  },
  {
   "t": "Days of the Week",
