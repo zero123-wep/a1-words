@@ -235,15 +235,32 @@ const Store = {
   /* بنكتب في IDB بعد localStorage — بترتيب مضمون: آخر كتابة هي اللي بتفوز */
   _mq: null,
   _ready: false,
-  mirror(raw) {
+  mirror(raw, key) {
     /* قبل ما نعرف نسخة IDB، ممنوع نكتب فوقها — الحفظ في localStorage شغال عادي */
+    const k = key || 'current';
     if (!this._ready) return this._mq || Promise.resolve(false);
     try {
       this._mq = (this._mq || Promise.resolve())
-        .then(() => this.idbPut('state', raw, 'current'))
+        .then(() => this.idbPut('state', raw, k))
         .catch(() => false);
       return this._mq;
     } catch (e) { return Promise.resolve(false); }
+  },
+  /* مفتاح مستقل (جلسة/تشغيل): localStorage أولًا، وIDB مرآة، ورجوع من IDB لو المحلي ضاع */
+  kvSave(key, raw) {
+    try { localStorage.setItem(key, raw); } catch (e) { return false; }
+    this.mirror(raw, key);
+    return true;
+  },
+  kvLoad(key) {
+    try { const raw = localStorage.getItem(key); if (raw) return raw; } catch (e) {}
+    return null;
+  },
+  kvRestore(key) {
+    return this.idbGet('state', key).then((raw) => {
+      if (!raw) return false;
+      try { localStorage.setItem(key, raw); return true; } catch (e) { return false; }
+    }).catch(() => false);
   },
   /* نضمن إن آخر كتابة وصلت قبل ما الصفحة تتقفل */
   flush() {
@@ -290,6 +307,7 @@ function save() {
     try { toast('مش قادر أحفظ دلوقتي — التقدّم لسه في الشاشة، جرّب تفتح التطبيق تاني أو فضّي مساحة.'); } catch (e) {}
   }
   if (ok) SAVE_FAILED = false;
+  try { saveSess(); } catch (e) {}
   try { if (typeof CloudSync !== 'undefined') CloudSync.markDirty(); } catch (e) {}
   return ok;
 }
@@ -311,7 +329,9 @@ function progressSnapshot() {
     version: EXPORT_VERSION,
     appVersion: (typeof APP_VER !== 'undefined' ? APP_VER : ''),
     exportedAt: new Date().toISOString(),
-    state: S
+    state: S,
+    session: (() => { try { const raw = localStorage.getItem('a1_sess_v1'); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } })(),
+    run: (() => { try { const raw = localStorage.getItem('a1_run_v2'); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } })()
   };
 }
 function exportProgress() {
@@ -548,7 +568,13 @@ function scheduleAnswer(st, kind, ok, today) {
   return { ...m, ...inc, box: nb, ok: m.ok + 1, reps: m.reps + 1, due: addDays(t, gap), last: t, rev: Date.now(), dirty: 1 };
 }
 /* ==MASTERY-END== */
-function applyWord(id, kind, ok, today) { const st = scheduleAnswer(S.words[id], kind, ok, today); S.words[id] = st; return st; }
+function applyWord(id, kind, ok, today) {
+  const st = scheduleAnswer(S.words[id], kind, ok, today);
+  S.words[id] = st;
+  /* كل كتابة على تقدّم كلمة بتتحفظ فورًا — قبل كده «فاكرها» كانت بتضيع على الريلود */
+  try { save(); } catch (e) {}
+  return st;
+}
 function markSeen(id) { return applyWord(id, 'seen', true); }
 /* g>=2 = «فاكرها» · req = بطاقة راجعة في نفس الجلسة · kind: recall | produce */
 function grade(id, g, req, kind) {
@@ -805,7 +831,11 @@ document.addEventListener('click', (e) => {
   if ((b = e.target.closest('[data-explain]'))) { const p = b.dataset.explain.split(':'); go('explain', { k: p[0], id: p[1] }); return; }
   if ((b = e.target.closest('[data-testme]'))) { const p = b.dataset.testme.split(':'); startSkillTest(p[0], p[1]); return; }
   if ((b = e.target.closest('[data-lfstart]'))) { const p = b.dataset.lfstart.split(':'); lfStart(p[0], p[1]); return; }
-  if ((b = e.target.closest('#resumeBtn'))) { runGo(RUN); return; }
+  if ((b = e.target.closest('#resumeBtn'))) {
+    if (RUN && !RUN.done && RUN.steps && RUN.steps.length) { runGo(RUN); return; }
+    if (sess) { go('session'); return; }
+    return;
+  }
   if ((b = e.target.closest('[data-gstep]'))) {
     const d = b.dataset.gstep;
     if (d === 'next') { GSTEP.i++; }
@@ -901,6 +931,8 @@ function screenHome() {
   /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
   const shown = name || 'صاحب الحساب';
   const live = RUN && !RUN.done && RUN.steps && RUN.steps.length;
+  /* جلسة النهاردة بقت بتتعاش بعد الريلود — فالزرار لازم يعرف إن فيه جلسة مفتوحة */
+  const liveSess = !!(sess && sess.q && sess.q.length && sess.i < sess.q.length);
   const tgt = live ? null : nextTarget();
   const unitsDone = passedCount();
   /* الوحدة اللي المستخدم بدأها ولسه مخلّصهاش — الزرار يكمّلها مش يبدأ من الأول */
@@ -947,7 +979,7 @@ function screenHome() {
         </div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
-      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${live ? 'id="resumeBtn"' : (tgt ? `data-sklesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>${live ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
+      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : (tgt ? `data-sklesson="${tgt.k}:${tgt.id}"` : 'data-go="skills"')}>${(live || liveSess) ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
     </div>
 
     <div class="grid2" style="margin-top:12px">
@@ -1050,6 +1082,32 @@ function dailyWord() {
 function masteredCount() { return Object.values(S.words).filter((w) => masteryOf(w).mastered).length; }
 /* ---------- session ---------- */
 let sess = null;
+const SESSKEY = 'a1_sess_v1';
+function saveSess() {
+  try {
+    if (!sess) { localStorage.removeItem(SESSKEY); return; }
+    const o = { ...sess };
+    o.day = todayKey();
+    o.qIds = (sess.q || []).map((w) => (w && w.id != null ? String(w.id) : null)).filter(Boolean);
+    delete o.q;
+    const raw = JSON.stringify(o);
+    if (typeof Store !== 'undefined' && Store.kvSave) Store.kvSave(SESSKEY, raw); else localStorage.setItem(SESSKEY, raw);
+  } catch (e) {}
+}
+function loadSess() {
+  try {
+    const raw = localStorage.getItem(SESSKEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || o.day !== todayKey()) return null;
+    const q = (o.qIds || []).map((id) => BYID[id]).filter(Boolean);
+    if (!q.length) return null;
+    const out = { ...o, q };
+    delete out.day; delete out.qIds;
+    return out;
+  } catch (e) { return null; }
+}
+function clearSess() { sess = null; try { localStorage.removeItem(SESSKEY); } catch (e) {} }
 function startSession(deck) {
   let d = deck;
   if (!d) {
@@ -2452,6 +2510,7 @@ function saveRunSoon() {
   clearTimeout(RUN_SAVE_T);
   RUN_SAVE_T = setTimeout(() => { try { saveRun(); } catch (e) {} }, 260);
 }
+let RUN_FAILED = false;
 function saveRun() {
   try {
     if (!RUN) { localStorage.removeItem(RUNKEY); return; }
@@ -2459,9 +2518,15 @@ function saveRun() {
     delete o.c;
     o.uN = o.u ? o.u.n : null;
     o.savedDay = todayKey();
+    o.savedAt = Date.now();
     delete o.u;
-    localStorage.setItem(RUNKEY, JSON.stringify(o));
-  } catch (e) {}
+    const raw = JSON.stringify(o);
+    /* نفس مسار Store: localStorage + مرآة IDB + بلاغ لو الحفظ فشل */
+    if (typeof Store !== 'undefined' && Store.kvSave) Store.kvSave(RUNKEY, raw); else localStorage.setItem(RUNKEY, raw);
+    RUN_FAILED = false;
+  } catch (e) {
+    if (!RUN_FAILED) { RUN_FAILED = true; try { toast('مش قادر أحفظ الجلسة دلوقتي — كمّل وافتح التطبيق تاني.'); } catch (e2) {} }
+  }
 }
 function loadRun() {
   try {
@@ -12214,7 +12279,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.270';
+const APP_VER = '5.271';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12944,6 +13009,10 @@ try {
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
 try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { BOOTED = true; }).catch(() => { BOOTED = true; }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
+/* الجلسة والتشغيل: localStorage أولًا، ولو ضاع نرجّعهم من IDB */
+try { sess = loadSess(); } catch (e) {}
+try { Store.kvRestore('a1_sess_v1').then((ok) => { if (ok && !sess) { sess = loadSess(); if (sess) { try { render(); } catch (e) {} } } }).catch(() => {}); } catch (e) {}
+try { Store.kvRestore('a1_run_v2').then((ok) => { if (ok && !RUN) { const r = loadRun(); if (r) RUN = r; } }).catch(() => {}); } catch (e) {}
 
 /* الديسكتوب: الشريط جوه حاوية بتعمل containing block فـposition:fixed بيتزح */
 try {
