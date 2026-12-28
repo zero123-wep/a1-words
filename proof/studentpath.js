@@ -4,7 +4,7 @@ const WORDS = JSON.parse(fs.readFileSync('words.json', 'utf8'));
 const gc = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
 const gf = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('missing ' + n); return m[0]; };
 const src = ['LF_VSET', 'LF_FUNC', 'LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_VERY_VERB', 'LF_CLAUSE_OK', 'LF_NUMW', 'LF_STOP', 'LF_CONTENT'].map(gc).join('\n')
-  + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict', 'lfOpenJudge'].map(gf).join('\n')
+  + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNorm', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict', 'lfOpenJudge'].map(gf).join('\n')
   + '\nreturn { lfOpenStrict, lfOpenJudge, lfSoftNote, lfNorm };';
 const M = new Function('WORDS', 'fmt', src)(WORDS, (n) => String(n));
 

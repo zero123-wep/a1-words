@@ -10978,11 +10978,13 @@ function lfOpenJudge(txt, st) {
   if (/\b(is|are|am) (is|are|am)\b/i.test(low)) errs.push('فعل be مرة واحدة في الجملة.');
   const notes = errs.slice(0, 2);
   if (toks.length < min) notes.unshift(`اكتب ${(LF_NUMW[min] || fmt(min))} كلمات على الأقل — انت كتبت ${fmt(toks.length)}.`);
-  if (!hasVerb) notes.unshift('الجملة محتاجة فعل: am / is / are / have / like / go …');
+  /* «محتاجة فعل» بس لو مفيش غير كلمة معنى واحدة — أي جملة أطول الشك فيها يعدّي */
+  const weakVerb = !hasVerb && content.length <= 1;
+  if (weakVerb) notes.unshift('الجملة محتاجة فعل: am / is / are / have / like / go …');
   if (!content.length) notes.push('اكتب كلمة معنى حقيقية بترد على السؤال (اسم، مكان، حاجة بتحبها…).');
   if (!notes.length) {
   }
-  const ok = toks.length >= min && hasVerb && content.length > 0;
+  const ok = toks.length >= min && (hasVerb || !weakVerb) && content.length > 0;
   return { ok: ok, notes: notes.slice(0, 2), words: toks.length };
 }
 /* فاحص محلي متشدد — بوابة أولى بس. القرار النهائي من الموديل (aiOpenReview) */
