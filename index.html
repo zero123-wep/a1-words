@@ -5090,43 +5090,42 @@ function backupDo(kind) {
     save(); render(); toast('اتمسحت النسخة المحفوظة');
   } catch (e) { failNote('النسخة الاحتياطية', e); }
 }
+let ACCREST = false;
 function accountCard() {
   const on = (typeof CloudAuth !== 'undefined') && CloudAuth.isIn();
   const u = on ? CloudAuth.user() : null;
   const mail = (u && u.email) ? u.email : '';
   const last = (typeof CloudSync !== 'undefined' && CloudSync.lastSync) ? new Date(CloudSync.lastSync).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
   if (!on) {
-    return `<div class="card" style="margin-top:14px;padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">الحساب</b><span class="kbd">ضيف</span></div>
-      <p class="kbd" style="margin-top:8px;line-height:1.8">سجّل دخولك عشان تقدمك يتحفظ على حسابك ويرجع لك على أي جهاز.</p>
-      <input id="accMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل" style="margin-top:10px;width:100%;padding:11px;border-radius:var(--r-card);border:1px solid var(--line);font-family:inherit">
-      <input id="accPass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (6 حروف على الأقل)" style="margin-top:8px;width:100%;padding:11px;border-radius:var(--r-card);border:1px solid var(--line);font-family:inherit">
+    return `<div class="card" style="margin-top:10px;padding:14px">
+      <div class="between"><b style="font-size:13px">الحساب</b><span class="kbd">ضيف</span></div>
+      <input id="accMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل" style="margin-top:10px;width:100%;padding:10px;border-radius:var(--r-card);border:1px solid var(--line);font-family:inherit">
+      <input id="accPass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (6 حروف على الأقل)" style="margin-top:8px;width:100%;padding:10px;border-radius:var(--r-card);border:1px solid var(--line);font-family:inherit">
       <div style="display:flex;gap:8px;margin-top:10px">
-        <button class="btn primary" data-acc="in" style="flex:1;padding:11px">دخول</button>
-        <button class="btn ghost" data-acc="up" style="flex:1;padding:11px">حساب جديد</button>
+        <button class="btn primary" data-acc="in" style="flex:1;padding:10px">دخول</button>
+        <button class="btn ghost" data-acc="up" style="flex:1;padding:10px">حساب جديد</button>
       </div>
-      <p class="kbd" id="accMsg" style="margin-top:9px;min-height:16px"></p>
+      <p class="kbd" id="accMsg" style="margin-top:8px;min-height:14px"></p>
     </div>`;
   }
-  return `<div class="card" style="margin-top:14px;padding:var(--pad-card)">
-    <div class="between"><b style="font-size:13.5px">الحساب</b><span class="kbd"><bdi dir="ltr" style="display:inline-block;unicode-bidi:isolate">${escH(mail)}</bdi></span></div>
-    <p class="kbd" style="margin-top:8px">آخر مزامنة: ${last || 'لسه'}${(typeof SyncQueue !== 'undefined' && SyncQueue.size()) ? ' · فيه ' + cnt(SyncQueue.size(), 'تغيير') + ' لسه ما اتزامنش' : ' · كله متزامن ✓'}</p>
-    <div style="margin-top:12px">
-      <p class="kbd" style="margin-bottom:6px">اسمك (بيستخدمه المدرّب في المحادثة)</p>
-      <div style="display:flex;gap:8px">
-        <input id="myName" class="inp" type="text" autocomplete="name" placeholder="اكتب اسمك" value="${escH(identityName() || '')}" style="flex:1;padding:11px">
-        <button class="btn primary" data-namesave="1" style="padding:11px 16px">حفظ</button>
-      </div>
+  const pend = (typeof SyncQueue !== 'undefined' && SyncQueue.size()) ? ' · فيه ' + cnt(SyncQueue.size(), 'تغيير') + ' لسه ما اتزامنش' : ' · كله متزامن ✓';
+  return `<div class="card" style="margin-top:10px;padding:13px 14px">
+    <div class="between" style="gap:8px">
+      <span class="kbd" style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis"><bdi dir="ltr" style="unicode-bidi:isolate">${escH(mail)}</bdi></span>
+      <span class="kbd" style="font-size:11px;flex:none">${last ? 'آخر مزامنة ' + last : 'لسه'} · ${pend}</span>
     </div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="btn primary" data-acc="sync" style="flex:1;padding:11px">زامن دلوقتي</button>
-      <button class="btn" data-acc="out" style="flex:1;padding:11px">خروج</button>
+    <div style="display:flex;gap:6px;margin-top:9px">
+      <button class="btn ghost" data-acc="sync" style="flex:1;padding:8px;font-size:12px">زامن</button>
+      <button class="btn ghost" data-acc="out" style="flex:1;padding:8px;font-size:12px">خروج</button>
+      <button class="btn ghost" id="accRestore" style="flex:1;padding:8px;font-size:12px">استرجاع</button>
     </div>
-    <p class="kbd" style="margin-top:10px;line-height:1.9">عايز تبدأ من نسخة السحابة؟ ده بيمسح اللي على الجهاز.</p>
-    <button class="btn ghost full" data-acc="fromcloud" style="margin-top:6px;padding:11px">ابدأ من نسخة السحابة</button>
-    <p class="kbd" id="accMsg" style="margin-top:9px;min-height:16px"></p>
+    ${ACCREST ? `<p class="kbd" style="margin-top:8px;line-height:1.8">الاسترجاع بيمسح اللي على الجهاز وبيبدأ من نسخة السحابة.</p>
+      <button class="btn ghost full" data-acc="fromcloud" style="margin-top:6px;padding:9px;font-size:12px">ابدأ من نسخة السحابة</button>` : ''}
+    <p class="kbd" id="accMsg" style="margin-top:8px;min-height:14px"></p>
   </div>`;
 }
+
+
 function accMsg(t, bad) {
   const el = document.getElementById('accMsg');
   if (!el) return;
@@ -5247,7 +5246,7 @@ function screenSettings() {
       <div class="seg" style="margin-top:8px">
         ${SESSION_MIN.map((m) => `<button class="${plan().min === m ? 'on' : ''}" data-session-min="${m}">${m === 0 ? 'الكل' : fmt(m) + ' د'}</button>`).join('')}
       </div>
-      <div class="between" style="margin-top:14px"><span class="kbd">أخلص A1 في</span><span class="kbd">${planStats().finishLabel}</span></div>
+      <div class="between" style="margin-top:14px"><span class="kbd">أخلص ${ltr('A1')} في</span><span class="kbd">${planStats().finishLabel}</span></div>
       <div class="seg" style="margin-top:8px">
         ${PLAN_DAYS.map((d) => `<button class="${plan().days === d ? 'on' : ''}" data-plan-days="${d}">${fmt(d)} يوم</button>`).join('')}
       </div>
@@ -5266,10 +5265,7 @@ function screenSettings() {
         <button class="btn ghost full" style="margin-top:8px;padding:11px" id="impNo">إلغاء</button>
       </div>` : ''}
       <button class="btn ghost full" id="resetBtn" style="margin-top:10px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
-      <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;margin-top:10px;font-family:inherit;color:var(--ink);cursor:pointer">
-        <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book', 18)}</span><b style="font-size:13px">دفتر الأخطاء</b></span>
-        <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} غلطة</span>
-      </button>
+      
       ${accountCard()}
       ${backupCard()}
     </div>
@@ -13596,7 +13592,11 @@ function screenProgress() {
     ['يوم ورا بعض', S.streak || 0, 'fire', 'var(--accent-ink)', 'var(--accent-soft)'],
     ['تدريب محلول', totalDrills, 'bolt', 'var(--info)', 'var(--info-soft)'],
   ];
-  return `<div class="screen"><div class="md">
+return `<div class="screen"><div class="md">
+      <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;margin-bottom:10px;font-family:inherit;color:var(--ink);cursor:pointer">
+      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book', 18)}</span><b style="font-size:13px">دفتر الأخطاء</b></span>
+      <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} غلطة</span>
+    </button>
     <div class="head">
       <div><div class="h1">تقدمك</div><div class="sub">آخر ٢٨ يوم <span style="unicode-bidi:isolate">·</span> من سجلك على الجهاز</div></div>
       <span class="chip violet">${ico('trophy', 14)} مستوى <span class="en">${fmt(lv)}</span></span>
@@ -19045,9 +19045,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.446';
+const APP_VER = '5.447';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'f7c66ad';
+const BUILD_SHA = '4265bdb';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -19804,6 +19804,8 @@ const sessAdvance = (e) => {
   app.querySelectorAll('[data-goal]').forEach((b) => b.addEventListener('click', () => { S.goal = +b.dataset.goal; save(); try { S.reco = null; } catch (e) {} render(); toast('كلمات جديدة في اليوم: ' + fmt(S.goal)); }));
   const goal = $('#goal');
   if (goal) goal.addEventListener('change', () => { S.goal = +goal.value; save(); try { S.reco = null; } catch (e) {} toast('أقصى جديد في اليوم: ' + S.goal + ' كلمة'); });
+  const ar = $('#accRestore');
+  if (ar) ar.addEventListener('click', () => { ACCREST = !ACCREST; render(); });
   const sb = $('#soundBtn');
   if (sb) sb.addEventListener('click', () => { S.sound = !S.sound; save(); render(); });
   app.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
