@@ -14148,14 +14148,21 @@ function tsayParse(raw) {
    محسوب بالتصميم: شرائح صغيرة + سطرين تعليمة، والتست بيتأكد من السقف. */
 function tsayPrompt(said, item) {
   const ar = String((item && item.ar) || '').slice(0, 80);
-  const must = String((item && item.say) || '').slice(0, 50);
-  const he = String(said || '').slice(0, 80);
-  return 'FIRST line, exactly one of: ANSWERS yes / ANSWERS no'
-    + '\nTask (Arabic): "' + ar + '". Must say: "' + must + '". He said: "' + he + '".'
-    + '\nANSWERS yes only if he did the whole task; a missing part = no. Copy: yes only if same sentence or same meaning.'
-    + '\nCORRECT yes/no'
-    + '\nSAY: <his sentence, fixed>'
-    + '\nHINT: <Arabic, 12 words>';
+  const tgt = (item && item.copy) ? String(item.say || '').slice(0, 45) : '';
+  const he = String(said || '').slice(0, 70);
+  let s = 'FIRST line, exactly one of: ANSWERS yes / ANSWERS no'
+    + '\nTASK: "' + ar + '"';
+  if (tgt) s += '\nTARGET: "' + tgt + '"';
+  s += '\nHE SAID: "' + he + '"';
+  s += '\nANSWERS = did HE SAID do TASK? Not: is it good English.';
+  if (tgt) {
+    s += ' TARGET given: yes only if he said it or the same meaning.';
+    s += '\nEx: TASK "greet him", HE SAID "I would like a ticket" = no.';
+  }
+  s += '\nCORRECT = is his English fine? yes/no'
+    + '\nSAY: his sentence fixed'
+    + '\nHINT: Arabic, 12 words';
+  return s;
 }
 async function tsayJudge(said, item) {
   if (typeof aiOnline !== 'function' || !aiOnline()) return null;
@@ -15999,7 +16006,7 @@ function bind() {
              الحكم على المطلوب مش على التشابه مع جملة محفوظة. */
           LF.spk = Object.assign({}, res, { verdict: null });
           render();
-          tsayJudge(heard, { ar: ask, say: st.answerType ? 'answer the question in a full English sentence' : String(item.model || '') }).then((v) => {
+          tsayJudge(heard, { ar: ask, copy: !st.answerType, say: st.answerType ? '' : String(item.model || '') }).then((v) => {
             if (!LF || LF.steps[LF.i] !== st) return;
             LF.spk = Object.assign({}, res, { verdict: lfSayVerdict(v) });
             render();

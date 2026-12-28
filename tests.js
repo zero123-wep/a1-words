@@ -1313,7 +1313,7 @@ check('شاشة say: نوع «إجابة» ما بيعرضش جملة إنجلي
   assert(/st\.answerType \? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة<\/button>`/.test(h), 'زر «وريّني الإجابة» لسه بيظهر لنوع الإجابة');
   assert(/الجملة اللي هتقولها/.test(h), 'عنوان جملة التقليد اتشال');
   assert(/const judged = st\.answerType \|\| \(typeof aiOnline === 'function' && aiOnline\(\)\);/.test(h), 'الهاندلر مش بيفرّق بين النوعين');
-  assert(/tsayJudge\(heard, \{ ar: ask, say: st\.answerType \?/.test(h), 'الحكم مش مبني على السؤال/الجملة');
+  assert(/tsayJudge\(heard, \{ ar: ask, copy: !st\.answerType, say: st\.answerType \?/.test(h), 'الحكم مش مبني على السؤال/الجملة');
   assert(/if \(!st\.answerType\) \{\n          const v = srView\(res\);/.test(h), 'نوع التقليد مش بيرجع للمقارنة المحلية');
   assert(/item: \{ q: x\.q \|\| x\.hint \|\| x\.ar \|\| '', model: x\.model \|\| x\.say \|\| ''/.test(h), 'بند الدرس مش متطبَّع');
   return '6 مواضع';
@@ -1337,9 +1337,9 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
 check('tsayJudge بيسأل «جاوب المطلوب؟» — مش تشابه بجملة محفوظة', () => {
   const h = LFG.html;
   const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
-  assert(/did the whole task/.test(j), 'السؤال الحاكم مش موجود');
+  assert(/ANSWERS = did HE SAID do TASK\? Not: is it good English\./.test(j), 'السؤال الحاكم مش موجود');
   assert(!/similar|تشابه|شبه/i.test(j), 'لسه بيسأل عن التشابه');
-  assert(/CORRECT yes\/no/.test(j) && /SAY:/.test(j) && /HINT:/.test(j), 'شكل الرد اتغيّر');
+  assert(/CORRECT = is his English fine/.test(j) && /SAY:/.test(j) && /HINT:/.test(j), 'شكل الرد اتغيّر');
   return 'ok';
 });
 
@@ -1434,12 +1434,12 @@ check('من غير موديل: التقليد بيرفض جملة تانية و�
 check('تعليمة الموديل: «تمام» بس لو الإجابة كاملة — والقدوة موجودة بالحرف', () => {
   const h = LFG.html;
   const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
-  assert(/ANSWERS yes only if he did the whole task/.test(j), 'قاعدة «الإجابة الكاملة» مش في التعليمة');
-  assert(/a missing part = no/.test(j), 'قاعدة «الناقص = لأ» مش في التعليمة');
-  assert(/Copy: yes only if same sentence or same meaning/.test(j), 'قاعدة التقليد مش موجودة');
+  assert(/ANSWERS = did HE SAID do TASK\? Not: is it good English\./.test(j), 'سؤال ANSWERS مش منفصل عن جودة الإنجليزي');
+  assert(/TARGET given: yes only if he said it or the same meaning\./.test(j), 'قاعدة التقليد مش موجودة');
+  assert(/Ex: TASK "greet him", HE SAID "I would like a ticket" = no\./.test(j), 'المثال السلبي مش موجود');
+  assert(/CORRECT = is his English fine\? yes\/no/.test(j), 'CORRECT مش سؤال منفصل');
   assert(!/any correct wording counts|roughly/.test(j), 'لسه فيه صياغة متساهلة قديمة');
-  assert(!/because the name is missing/.test(j), 'الأمثلة الطويلة رجعت (بتكسر سقف الطول)');
-  return '3 قواعد تحت السقف';
+  return '3 قواعد + مثال سلبي واحد';
 });
 
 check('تلميح لاتيني بيتعرض LTR (مش «is + What time»)', () => {
@@ -1511,7 +1511,7 @@ check('قياس على read-1: كام كلمة من النص بقت قابلة �
 });
 
 /* ---------- طول الطلب: الفانكشن بترفض فوق ~٧٠٠ حرف ---------- */
-check('طلب الحكم تحت السقف: أسوأ حالة ٦٠١ حرف (السقف اللي عدّى ٧٠٠)', () => {
+check('طلب الحكم تحت سقف الفانكشن في كل الأنواع (السقف اللي عدّى ٧٠٠)', () => {
   const h = LFG.html;
   const at = h.indexOf('\nfunction tsayPrompt(');
   assert(at > 0, 'tsayPrompt مش موجودة');
@@ -1530,9 +1530,15 @@ check('طلب الحكم تحت السقف: أسوأ حالة ٦٠١ حرف (ا�
   /* الأربع سطور اللي المحلل بيدوّر عليها لازم تكون في التعليمة */
   ['ANSWERS', 'CORRECT', 'SAY:', 'HINT:'].forEach((k) => assert(real.indexOf(k) >= 0, 'التعليمة مش بتطلب ' + k));
   /* التعليمة لازم تفضل صارمة بعد التقصير */
-  assert(/whole task/.test(real) && /missing part = no/.test(real), 'التقصير شال شرط الإجابة الكاملة');
-  assert(/same sentence or same meaning/.test(real), 'التقصير شال شرط التقليد');
-  return 'عادي ' + totalReal + ' · أسوأ ' + totalWorst + ' حرف';
+  assert(/did HE SAID do TASK/.test(real), 'التقصير شال السؤال الحاكم');
+  /* نوع التقليد أطول حالة (TARGET + قاعدة + مثال) — لازم يفضل تحت السقف */
+  const copyWorst = P('x'.repeat(240), { ar: 'ا'.repeat(200), say: 'y'.repeat(160), copy: true });
+  const copyReal = P('I would like a ticket', { ar: 'بتقابل حد أول مرة. قوله إنك مبسوط بمعرفته.', say: 'Nice to meet you.', copy: true });
+  assert(ID.length + copyWorst.length < 700, 'أسوأ حالة تقليد ' + (ID.length + copyWorst.length) + ' حرف — فوق السقف');
+  assert(/TARGET: "Nice to meet you\."/.test(copyReal), 'التقليد مش بيبعت TARGET');
+  assert(copyReal.indexOf('TARGET') < 0 ? false : true, 'ok');
+  assert(/TARGET/.test(copyReal) && !/TARGET/.test(real), 'TARGET بيظهر في نوع الإجابة');
+  return 'عادي ' + totalReal + ' · أسوأ ' + totalWorst + ' · تقليد ' + (ID.length + copyReal.length) + '/' + (ID.length + copyWorst.length) + ' حرف';
 });
 
 check('الحكم: مفيش رسالة system زايدة + رفض الطول بيتسجّل', () => {
