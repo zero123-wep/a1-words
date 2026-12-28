@@ -13376,9 +13376,30 @@ function talkLocalReply(txt) {
   return local;
 }
 /* رد محلي في المحادثة — نفس شكل الرد العادي بالظبط */
+/* 36: حكم واحد لكل تيرن — بيتخزن مع التيرن، والشات وكارت التصحيح بيقرأوا منه بس.
+   قبل كده: الشات بيقرا aiRulesFix والكارت بيقرا ملاحظات الموديل، فبيتناقضوا. */
+function talkVerdict(said, modelSay, modelNote) {
+  const sent = String(said || '').trim();
+  const r = (typeof aiRulesFix === 'function') ? aiRulesFix(sent) : { ok: true, fixed: sent, why: '' };
+  const rulesOk = !!(r && r.ok);
+  const mNote = String(modelNote || '').trim();
+  /* الموديل هو الحكم: لو ملاحظته مش «سليمة» يبقى فيه حاجة — والقواعد بتأكد أو تنفي */
+  const modelBad = !!mNote && !/سليمة|مفيش غلط|تمام/.test(mNote);
+  const ok = rulesOk && !modelBad;
+  const fixed = String((r && r.fixed) || modelSay || sent || '').trim();
+  const notes = [];
+  if (!ok) {
+    const why = String((r && r.why) || '').trim();
+    if (why) notes.push(why);
+    if (modelBad && mNote && mNote !== why) notes.push(mNote);
+    if (fixed && fixed.toLowerCase() !== sent.toLowerCase()) notes.push('الصح: ' + fixed);
+  }
+  return { sent: sent, ok: ok, fixed: ok ? '' : fixed, notes: notes, at: Date.now() };
+}
 function talkPushLocal(txt) {
   const local = talkLocalReply(txt);
-  TALK.msgs.push({ role: 'assistant', say: local.say, note: local.note, ask: local.ask, content: local.say });
+  const _v1 = talkVerdict((TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || {}).content || txt, local.say, local.note);
+  TALK.msgs.push({ role: 'assistant', say: local.say, note: _v1.ok ? local.note : (_v1.notes[0] || local.note), verdict: _v1, ask: local.ask, content: local.say });
   if (local.ask) TALK.asked = (TALK.asked || []).concat([local.ask]).slice(-12);
   TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
   TALK.busy = TALK.pending > 0;
@@ -13449,7 +13470,8 @@ function talkSend() {
     const _lastUser = (TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || {}).content || '';
     const _rp = talkReplyParts(turn.say, _lastUser, _aTurns, (TALK.t && (TALK.t.ar || TALK.t.name)) || '');
     const _say = _rp.say;
-    TALK.msgs.push({ role: 'assistant', say: _say || turn.say, note: turn.note, ask: _rp.ask, content: _say || turn.say });
+    const _v2 = talkVerdict(_lastUser, _say || turn.say, turn.note);
+    TALK.msgs.push({ role: 'assistant', say: _say || turn.say, note: _v2.ok ? turn.note : (_v2.notes[0] || turn.note), verdict: _v2, ask: _rp.ask, content: _say || turn.say });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -13712,11 +13734,14 @@ function talkReview() {
   for (let i = 0; i < msgs.length; i++) {
     const u = msgs[i], nx = msgs[i + 1];
     if (!u || u.role !== 'user' || !nx || nx.role !== 'assistant') continue;
-    const note = String(nx.note || '').trim();
+    /* 36: الكارت بيقرا الحكم المخزّن مع التيرن — مفيش أي مصدر تاني */
+    const v = nx.verdict || null;
+    if (v && v.ok) continue;
+    const note = String(v ? (v.notes || []).join(' · ') : (nx.note || '')).trim();
     if (!note || /سليمة|مفيش غلط/.test(note)) continue;
     /* لفة «مش فاهم» مش غلطة: الرد بيشرح السؤال مش بيصحح جملة */
     if (talkNoUnderstand(u.content) || /معلش|هقوله تاني|هشرح/.test(note)) continue;
-    const wrong = String(u.content || '').trim(), fix = String(nx.say || '').trim();
+    const wrong = String(u.content || '').trim(), fix = String((v && v.fixed) || nx.say || '').trim();
     if (!fix || fix.toLowerCase() === wrong.toLowerCase()) continue;
     items.push({ wrong: wrong, fix: fix, why: note, better: '', stronger: '', rule: '' });
   }
@@ -14469,6 +14494,10 @@ function screenTSay() {
     <div class="qbar" style="height:6px;margin-bottom:14px"><i style="width:${Math.round((S0.i / total) * 100)}%"></i></div>
     <div class="card" style="padding:14px 16px;border-radius:20px">
       <div style="font-size:15px;line-height:1.9;font-weight:600">${bdi(item.ar)}</div>
+      ${item.say ? `<div style="display:flex;align-items:center;gap:8px;margin-top:9px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:9px 11px">
+        <button class="svsnd" data-tsaysay="${escH(String(item.say))}" aria-label="اسمع الجملة">${ico('vol', 17)}</button>
+        <span class="en" dir="ltr" style="font-size:15.5px;font-weight:800;text-align:left;flex:1">${escH(String(item.say))}</span>
+      </div>` : ''}
       <div style="font-size:11.5px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${item.opener ? 'دي أول جملة تقولها عشان تبدأ الكلام.' : 'متقلقش من الغلط، إحنا بنشوف اللي فهمناه من كلامك.'}</div>
     </div>
     ${micOK ? `<div style="display:flex;justify-content:center;margin:26px 0 10px">
@@ -16145,6 +16174,8 @@ function bind() {
   app.querySelectorAll('[data-tsaystart]').forEach((b) => b.addEventListener('click', () => talkOpen(b.dataset.tsaystart)));
   const tNew = app.querySelector('[data-talknew]'); if (tNew) tNew.addEventListener('click', () => talkNewTopic());
   const tsayM = app.querySelector('[data-tsaymic]'); if (tsayM) tsayM.addEventListener('click', () => tsayListen());
+  /* 44: سماع الجملة الإنجليزية المطلوبة من غير ما تلمس المايك */
+  app.querySelectorAll('[data-tsaysay]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); try { ttsStop(); } catch (e0) {} speak(b.dataset.tsaysay); }));
   const tsayH = app.querySelector('[data-tsayhint]'); if (tsayH) tsayH.addEventListener('click', () => { if (TSAY) { TSAY.hint = true; render(); } });
   const tsayN = app.querySelector('[data-tsaynext]'); if (tsayN) tsayN.addEventListener('click', () => tsayNext());
   const tsayR = app.querySelector('[data-tsayretry]'); if (tsayR) tsayR.addEventListener('click', () => tsayRetry());
