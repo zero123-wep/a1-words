@@ -3823,14 +3823,16 @@ function deckHtml(n, list) {
       <span class="kbd" style="font-size:12px">${fmt(i + 1)} من ${fmt(total)}</span>
     </div>
     <div style="height:2px;border-radius:999px;background:var(--track);overflow:hidden;margin-bottom:2px"><i style="display:block;height:100%;width:${pct}%;background:var(--violet)"></i></div>
-    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px">
-      <div style="display:flex;align-items:center;gap:10px;justify-content:center;width:100%">
-        <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:28px;line-height:1.42;font-weight:800;text-align:center;cursor:pointer">${en}</div>
-        <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:26px;height:26px;color:var(--muted);background:none;flex:none">${ico('vol', 16)}</button>
-      </div>
-      <div style="min-height:58px;display:flex;align-items:flex-start;justify-content:center;margin-top:10px;width:100%">
-        <div data-decktr="${escH(s.id)}" style="${open ? 'opacity:1' : 'opacity:0;visibility:hidden'};transition:opacity .18s ease;background:var(--surface2);border-radius:16px;padding:10px 16px;text-align:center">
-          <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
+    <div style="flex:1;display:flex;flex-direction:column">
+      <div style="margin-top:18vh;height:54vh;background:var(--tint-violet);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px">
+        <div style="display:flex;align-items:center;gap:10px;justify-content:center;width:100%">
+          <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:33px;line-height:1.4;font-weight:800;text-align:center;cursor:pointer">${en}</div>
+          <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:28px;height:28px;color:var(--violet);background:rgba(255,255,255,.6);flex:none">${ico('vol', 17)}</button>
+        </div>
+        <div style="min-height:56px;display:flex;align-items:flex-start;justify-content:center;margin-top:12px;width:100%">
+          <div data-decktr="${escH(s.id)}" style="${open ? 'opacity:1' : 'opacity:0;visibility:hidden'};transition:opacity .18s ease;background:rgba(255,255,255,.75);border-radius:16px;padding:10px 16px;text-align:center">
+            <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
+          </div>
         </div>
       </div>
     </div>
