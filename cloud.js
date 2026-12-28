@@ -72,20 +72,8 @@ async function cloudWipeAll() {
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
     detail[t] = { ok: r.ok, status: r.status || 0 };
   }
-  /* بعد المسح: بنسجّل reset_at على السيرفر — عشان أي جهاز تاني يعرف إن الدفتر اتمسح
-     ويمسح نسخته المحلية القديمة بدل ما يرجّعها بالمزامنة */
-  let resetAt = null;
-  try {
-    const st = await cloudRest('user_stats?on_conflict=user_id', {
-      method: 'POST',
-      headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
-      body: JSON.stringify([{ user_id: uid, xp: 0, streak: 0, days: {}, last_day: null, reset_at: new Date().toISOString() }])
-    }, token);
-    if (st.ok && Array.isArray(st.body) && st.body[0]) resetAt = st.body[0].reset_at || null;
-    else if (!st.ok) detail.user_stats_reset = { ok: false, status: st.status || 0 };
-  } catch (e) {}
   try { SyncQueue.clear(); } catch (e) {}
-  return { ok: Object.keys(detail).every((k) => detail[k].ok), resetAt: resetAt, detail };
+  return { ok: Object.keys(detail).every((k) => detail[k].ok), detail };
 }
 const cloudAuth = (path, opts) => cloudReq('auth/v1', path, opts);
 
