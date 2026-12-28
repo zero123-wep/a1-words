@@ -497,6 +497,7 @@ let PENDING_SAVE = false;
 function markBooted() {
   BOOTED = true;
   try { bookMigrate(); } catch (e) { failNote('ترحيل الدفتر', e); }
+  try { if (typeof bookRekey === 'function') bookRekey(); } catch (e) { failNote('إعادة مفتاح الدفتر', e); }
   if (PENDING_SAVE) { PENDING_SAVE = false; try { save(); } catch (e) {} }
 }
 function save() {
@@ -738,8 +739,15 @@ function bookSentKey(s) {
 function bookIsSent(k) { return String(k || '').indexOf('s|') === 0; }
 function bookAdd(id, info) {
   if (!S.mistakes) S.mistakes = {};
-  /* الغلطة في جملة → مفتاحها الجملة نفسها؛ في كلمة → مفتاحها الكلمة */
-  const key = (info && typeof info === 'object' && info.key) ? String(info.key).slice(0, 110) : String(id);
+  /* b126: الغلطة في جملة/قاعدة/كتابة مفتاحها الجملة نفسها — مش معرّف كلمة مفردات. */
+  const kk = String((info && (info.kind || info.k)) || '');
+  const sentKind = /قواعد|قاعدة|جملة|كتاب|ترتيب|grammar|write/i.test(kk);
+  let key = (info && typeof info === 'object' && info.key) ? String(info.key).slice(0, 110) : '';
+  if (!key && sentKind) {
+    const sent = String((info && (info.right || info.c)) || '').trim() || String((info && (info.said || info.s)) || '').trim();
+    if (sent) key = bookSentKey(sent);
+  }
+  if (!key) key = String(id);
   const cur = S.mistakes[key];
   const f = bookFields(info, cur);
   /* العدد بيزيد مع كل غلطة — كان بيتصفّر في كل مرة فالمزامنة كانت بتبعت 1 دايمًا */
@@ -748,6 +756,30 @@ function bookAdd(id, info) {
   /* رجعت للدفتر بعد مسح → شاهد الحذف بيتشال */
   try { if (S.bookDeleted && S.bookDeleted[key]) delete S.bookDeleted[key]; } catch (e) {}
   save();
+}
+/* b126: هجرة الغلطات القديمة — غلطة قواعد/كتابة مفتاحها معرّف كلمة بتتنقل لمفتاح الجملة. */
+function bookRekey() {
+  try {
+    if (!S.mistakes) return 0;
+    let moved = 0;
+    Object.keys(S.mistakes).forEach((k) => {
+      const e = S.mistakes[k]; if (!e) return;
+      if (bookIsSent(k)) return;
+      if (!BYID[k]) return;
+      const kind = String(e.kind || e.k || '');
+      if (!/قواعد|قاعدة|جملة|كتاب|ترتيب|grammar|write/i.test(kind)) return;
+      const sent = String(e.c || e.right || '').trim();
+      if (!sent || sent.indexOf('غير معروف') >= 0) return;
+      const nk = bookSentKey(sent);
+      if (nk === k) return;
+      const prev = S.mistakes[nk] || {};
+      S.mistakes[nk] = { ...prev, ...e, c: Number(prev.c || 0) + Number(e.c || 0), n: Math.max(Number(prev.n || 0), Number(e.n || 0)) };
+      delete S.mistakes[k];
+      moved++;
+    });
+    if (moved) save();
+    return moved;
+  } catch (e) { return 0; }
 }
 /* الصفوف القديمة بتتحول للشكل الجديد بـ«غير معروف» — ممنوع تتمسح */
 function bookMigrate() {
@@ -3973,7 +4005,7 @@ function screenSent() {
     ${!SENTQ ? `
     <!-- b54: «حصيلتي» و«محتاجة مراجعة» شرايط رفيعة ٣٦px فوق — مش كروت واخدة مساحة -->
     <div style="display:flex;gap:8px;margin-top:12px">
-      <button data-svsaved="1" style="flex:1;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--violet);cursor:pointer">حصيلتي · ${fmt(saved.length)}</button>
+      <button data-svsaved="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--violet);cursor:pointer">حصيلتي · ${fmt(saved.length)}</button>
       ${rev.length ? `<button data-svreview="1" style="flex:1;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-amber);border:1px solid rgba(217,119,6,.2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--on-amber);cursor:pointer">محتاجة مراجعة · ${fmt(rev.length)}</button>` : ''}
     </div>
     <div class="sect" style="margin:18px 0 8px"><span class="st">الرفوف</span><span class="kbd" style="font-size:11.5px">${fmt(units.length)} رف</span></div>
@@ -17262,7 +17294,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.433';
+const APP_VER = '5.434';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
