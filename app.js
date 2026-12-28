@@ -2909,7 +2909,7 @@ function screenMistakes() {
       <div><div class="h1">دفتر الأخطاء</div>
         <div class="sub">${fmt(keys.length)} ${keys.length === 1 ? 'غلطة محتاجة تكرار' : 'غلطات محتاجة تكرار'}</div></div>
     </div>
-    <div class="col" style="gap:10px;padding-bottom:96px">
+    <div class="col" style="gap:10px;padding-bottom:0">
     ${keys.map((k) => {
       const e = S.mistakes[k] || {};
       const w = BYID[k] || null;
@@ -5816,19 +5816,11 @@ function screenSkills() {
           <div class="sub" dir="rtl" style="margin-top:4px;font-size:11.5px">${started ? 'خلصت ' + fmt(pg.done) + '\u00A0من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? '<br>' + skWord(k) : ''}</div>
         </button>`;
       }).join('')}
-      <button class="card" data-go="review" data-fresh="1" style="padding:12px;border-radius:var(--r-card);text-align:right;font-family:inherit;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
-        <div class="lead" style="width:34px;height:34px;border-radius:11px;background:#fff;color:var(--primary)">${ico('refresh', 18)}</div>
-        <div style="font-size:14px;font-weight:700;margin-top:6px">مراجعة الكل</div>
-        <div class="sub" style="margin-top:4px;font-size:11.5px">${dq ? cnt(dq, 'word') + ' مستحقة' : 'مفيش مستحق'}</div>
-      </button>
+      
     </div>
 
     <div class="card" style="margin-top:12px;padding:var(--pad-card)">
-      <button class="rowitem" data-go="progress" style="width:100%;border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
-        <span class="lead" style="width:34px;height:34px;border-radius:11px;background:var(--success-soft);color:var(--success)">${ico('chart', 17)}</span>
-        <span class="grow"><b style="font-size:14px">صفحة التقدم</b><span class="sub" style="display:block;font-size:11.5px">مستوى كل مهارة ودقة تدريبك من سجلك</span></span>
-        ${ico('chev', 15)}
-      </button>
+      
       <button class="rowitem" data-go="leveltests" style="width:100%;border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
         <span class="lead" style="width:34px;height:34px;border-radius:11px;background:var(--info-soft);color:var(--info)">${ico('target', 17)}</span>
         <span class="grow"><b style="font-size:14px">امتحان المستوى</b><span class="sub" style="display:block;font-size:11.5px">٢٢ سؤال كل ٥ وحدات — A1.1 ولا A1.2 ولا A1.3</span></span>
@@ -11618,7 +11610,7 @@ function screenRpList() {
     </div>
     <p class="h1" style="font-size:20px">مواقف حقيقية</p>
     <p class="sub" style="margin-top:4px">التطبيق بيمثل دور، وانت بترد. تقدر تختار رد من المقترحين، أو تكتب ردك بكلماتك.</p>
-    <div style="margin-top:12px;padding-bottom:96px">
+    <div style="margin-top:12px;padding-bottom:0">
       ${SCENES.map((s) => {
         const on = unitReached() >= s.unlock;
         const sv = rpSaved(s.n);
@@ -16153,7 +16145,7 @@ function screenTalkTopics() {
     <div class="head" style="margin-bottom:8px">
       <div><div class="h1">محادثات</div><div class="sub">موضوعات تتكلم فيها — محادثة كاملة وجمل تفتح بيها وأسئلة</div></div>
     </div>
-    <div class="col" style="gap:10px;padding-bottom:96px">
+    <div class="col" style="gap:10px;padding-bottom:0">
       ${ts.map((t) => `<button class="card" data-talktopic="${escH(t.id)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;font-family:inherit;color:var(--ink)">
         <span class="wico" style="flex:none">${ico(t.icon || 'chat', 16)}</span>
         <span style="flex:1;min-width:0">
@@ -16192,7 +16184,7 @@ function screenTalkTopic(id) {
         ${ops.map((o) => `<div style="padding:6px 0"><div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:14px">${escH(o.en)}</div><div dir="rtl" style="font-size:12.5px;color:var(--ink3)">${escH(o.ar)}</div></div>`).join('')}
       </div>` : ''}
     ${qs.length ? `<div class="sect"><span class="st">أسئلة بتتسأل في الموضوع ده</span></div>
-      <div class="col" style="gap:8px;padding-bottom:96px">
+      <div class="col" style="gap:8px;padding-bottom:0">
         ${qs.map((q) => `<details class="card" style="padding:12px 14px">
           <summary style="cursor:pointer;font-weight:700;font-size:13.5px">${escH(q.qAr || q.qEn)}</summary>
           <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;margin-top:8px;font-size:13.5px">${escH(q.qEn)}</div>
@@ -17372,7 +17364,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.443';
+const APP_VER = '5.444';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
