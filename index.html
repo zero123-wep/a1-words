@@ -36,7 +36,7 @@
   --ink:#171033; --ink2:#3B3552; --muted:#6E6885;
   --surface:#FFFFFF; --surface2:#FBFAFF;
   --line:rgba(23,16,51,.07); --line2:rgba(23,16,51,.13);
-  --mint:#0E9F6E; --mint2:#0B7F58; --violet:#5B34E8; --violet2:#4A22D0;
+  --mint:#0C9265; --mint2:#0A7C56; --violet:#5B34E8; --violet2:#4A22D0;
   --amber:#D98A00; --rose:#C9304F; --sky:#2B7FE0;
   --track:#EDEAF6; --track2:#E2DDF2;
   --tint-mint:rgba(14,159,110,.12); --tint-mint-line:rgba(14,159,110,.26); --on-mint:#0A6E52;
@@ -176,7 +176,7 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 .nav svg{width:19px;height:19px}
 .nav button{position:relative}
 .nav button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav .nb{position:absolute;top:1px;left:50%;margin-left:4px;background:var(--rose);color:#fff;font-family:Manrope,sans-serif;
+.nav .nb{position:absolute;top:1px;left:50%;margin-left:4px;min-width:16px;background:var(--rose);color:#fff;font-family:Manrope,sans-serif;
   font-size:8.5px;font-weight:800;font-style:normal;line-height:1;padding:2.5px 4.5px;border-radius:999px;min-width:14px;text-align:center}
 /* settings: theme modes */
 .modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
@@ -1438,6 +1438,8 @@ html[data-theme="dark"] .stage.done{color:#E3DEFF}
 /* كروت الكلمات — قاعدة أخيرة عشان تكسب أي override للموبايل */
 .grid2 .wcard2{height:90px!important;min-height:90px!important;padding:12px 13px!important;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
 .grid2 .wcard2.wide{height:auto!important;min-height:0!important;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.nav>*{min-width:44px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.toast button,.toast .btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */
@@ -1557,9 +1559,11 @@ function minArabicFont(root) {
    القاعدة هنا مرة واحدة: أي عنصر نصه عربي و فيه رقم لاتيني، الرقم بيتحوّل هندي.
    الإنجليزي (‎.en و[dir=ltr]‎) بيتساب لاتيني زي ما هو. */
 /* رقم لاتيني مش جزء من توكن إنجليزي (A1 · A1.2 · MP3) — دي تتساب لاتيني */
-const LAT_RUN = /(?<![A-Za-z0-9])[0-9]+(?![A-Za-z])/g;
+/* رقم لاتيني مش جزء من توكن إنجليزي (A1 · A1.2 · MP3) ولا إصدار (5.329) — دي تتساب لاتيني */
 function latToArDigits(str) {
-  return String(str || '').replace(LAT_RUN, (d) => d.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[+c]));
+  /* مسحة واحدة: التوكن الإنجليزي والإصدار بيتسابوا زي ما هما، وأي رقم لوحده بيتحوّل هندي */
+  return String(str || '').replace(/[A-Za-z][A-Za-z0-9]*(?:[.\-][0-9A-Za-z]+)*|[0-9]+(?:\.[0-9]+)+|[0-9]+/g, (m) =>
+    (/^[0-9]+$/.test(m) ? m.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[+c]) : m));
 }
 function arDigitsOnly(root) {
   try {
@@ -2330,6 +2334,10 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 function sayOf(w) { return (w && (w.say || w.en)) || ''; }
 /* مثال الكلمة: بيتعرض بس لو الداتا فيها مثال حقيقي (w.ex + w.exAr).
    ممنوع توليد مثال من عندنا — المثال محتوى بيتعلّم منه، فبييجي من الداتا أو مفيش. */
+/* الصفر كقيمة مش رقم: «٠» في الأرقام الهندية نقطة على الخط الصغير، فبيتقري أثر rendering.
+   في الخانات الرقمية بنكتب «—»، وفي الجمل بنكتب «مفيش». */
+function zeroDash(v) { return (Number(v) || 0) ? fmt(v) : '—'; }
+
 function wEx(w) {
   if (!w || !w.ex) return '';
   const esc = String(w.en || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -2686,6 +2694,8 @@ function homeLineOk(txt, n) {
   return true;
 }
 
+/* نسخة سطر الهيرو المخزّن: أي سطر بنسخة أقدم بيتشال ويتولّد من جديد */
+const HOME_LINE_V = 2;
 function homeLineKick() {
   const t = todayKey();
   if (S.homeLine && S.homeLine.d === t) return;
@@ -2704,7 +2714,7 @@ function homeLineKick() {
     const nums = clean.match(/[0-9٠-٩]+/g) || [];
     if (nums.some((x) => allowed.indexOf(mdn(x)) < 0)) return;   /* رقم مش في المعطيات = مرفوض */
     if (!homeLineOk(clean, n)) return;   /* B4: كلام يخالف الأرقام = مرفوض، والسطر المحلي بياخد مكانه */
-    S.homeLine = { d: t, txt: clean };
+    S.homeLine = { d: t, txt: clean, v: HOME_LINE_V };
     save();
     try { if (route && route.name === 'home') render(); } catch (e) {}
   }).catch(() => { HOME_LINE_BUSY = 0; });
@@ -2713,7 +2723,16 @@ function homeLineKick() {
 function homeLineGen() {
   const t = todayKey();
   const c = S.homeLine;
-  if (c && c.d === t && c.txt) return bdi(c.txt);
+  if (c && c.d === t && c.txt) {
+    /* الحرس عند العرض مش عند التخزين بس: الكتابة بتحصل مرة، والعرض كل مرة.
+       سطر قديم وحش متخزّن عند المستخدم لازم يتشال من هنا، مش يفضل معروض للأبد. */
+    let okLine = false;
+    try { okLine = (c.v === HOME_LINE_V) && homeLineOk(c.txt, homeLineNums()); } catch (e) { okLine = false; }
+    if (okLine) return bdi(c.txt);
+    try { delete S.homeLine; save(); } catch (e) {}
+    homeLineKick();
+    return bdi(homeLineLocal());
+  }
   homeLineKick();
   return bdi(homeLineLocal());
 }
@@ -2896,7 +2915,7 @@ function progressCard() {
       <i style="width:${pctOf(fresh)}%;background:var(--track2)"></i>
     </div>
     <div class="row" style="gap:12px;margin-top:9px;flex-wrap:wrap">
-      <span class="kbd"><i class="lg" style="background:var(--mint)"></i> متقنة ${fmt(mastered)}</span>
+      <span class="kbd"><i class="lg" style="background:var(--mint)"></i> متقنة ${zeroDash(mastered)}</span>
       <span class="kbd"><i class="lg" style="background:var(--sky)"></i> بتراجع ${fmt(working)}</span>
       <span class="kbd"><i class="lg" style="background:var(--track2)"></i> جديدة ${fmt(fresh)}</span>
     </div>
@@ -3605,7 +3624,7 @@ function screenBook() {
 
     ${cur ? `<div class="card" style="margin-top:10px;padding:16px">
       <div class="between">
-        <span class="chip">تكرار ${fmt(Math.min(BOOKP.i + 1, BOOKP.q.length))} من ${fmt(BOOKP.q.length)}</span>
+        <span class="chip">التكرار ${fmt(Math.min(BOOKP.i + 1, BOOKP.q.length))} من ${fmt(BOOKP.q.length)}</span>
         <span class="chip" style="background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">${fmt(bookStreak(cur.id))} من ${fmt(BOOK_GOAL)} صح ورا بعض</span>
       </div>
       <div class="enw en" style="font-family:Manrope;font-size:30px;font-weight:800;text-align:center;margin:14px 0 6px">${cur.en}${wHint(cur)}</div>

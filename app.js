@@ -87,9 +87,11 @@ function minArabicFont(root) {
    القاعدة هنا مرة واحدة: أي عنصر نصه عربي و فيه رقم لاتيني، الرقم بيتحوّل هندي.
    الإنجليزي (‎.en و[dir=ltr]‎) بيتساب لاتيني زي ما هو. */
 /* رقم لاتيني مش جزء من توكن إنجليزي (A1 · A1.2 · MP3) — دي تتساب لاتيني */
-const LAT_RUN = /(?<![A-Za-z0-9])[0-9]+(?![A-Za-z])/g;
+/* رقم لاتيني مش جزء من توكن إنجليزي (A1 · A1.2 · MP3) ولا إصدار (5.329) — دي تتساب لاتيني */
 function latToArDigits(str) {
-  return String(str || '').replace(LAT_RUN, (d) => d.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[+c]));
+  /* مسحة واحدة: التوكن الإنجليزي والإصدار بيتسابوا زي ما هما، وأي رقم لوحده بيتحوّل هندي */
+  return String(str || '').replace(/[A-Za-z][A-Za-z0-9]*(?:[.\-][0-9A-Za-z]+)*|[0-9]+(?:\.[0-9]+)+|[0-9]+/g, (m) =>
+    (/^[0-9]+$/.test(m) ? m.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[+c]) : m));
 }
 function arDigitsOnly(root) {
   try {
@@ -860,6 +862,10 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 function sayOf(w) { return (w && (w.say || w.en)) || ''; }
 /* مثال الكلمة: بيتعرض بس لو الداتا فيها مثال حقيقي (w.ex + w.exAr).
    ممنوع توليد مثال من عندنا — المثال محتوى بيتعلّم منه، فبييجي من الداتا أو مفيش. */
+/* الصفر كقيمة مش رقم: «٠» في الأرقام الهندية نقطة على الخط الصغير، فبيتقري أثر rendering.
+   في الخانات الرقمية بنكتب «—»، وفي الجمل بنكتب «مفيش». */
+function zeroDash(v) { return (Number(v) || 0) ? fmt(v) : '—'; }
+
 function wEx(w) {
   if (!w || !w.ex) return '';
   const esc = String(w.en || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1216,6 +1222,8 @@ function homeLineOk(txt, n) {
   return true;
 }
 
+/* نسخة سطر الهيرو المخزّن: أي سطر بنسخة أقدم بيتشال ويتولّد من جديد */
+const HOME_LINE_V = 2;
 function homeLineKick() {
   const t = todayKey();
   if (S.homeLine && S.homeLine.d === t) return;
@@ -1234,7 +1242,7 @@ function homeLineKick() {
     const nums = clean.match(/[0-9٠-٩]+/g) || [];
     if (nums.some((x) => allowed.indexOf(mdn(x)) < 0)) return;   /* رقم مش في المعطيات = مرفوض */
     if (!homeLineOk(clean, n)) return;   /* B4: كلام يخالف الأرقام = مرفوض، والسطر المحلي بياخد مكانه */
-    S.homeLine = { d: t, txt: clean };
+    S.homeLine = { d: t, txt: clean, v: HOME_LINE_V };
     save();
     try { if (route && route.name === 'home') render(); } catch (e) {}
   }).catch(() => { HOME_LINE_BUSY = 0; });
@@ -1243,7 +1251,16 @@ function homeLineKick() {
 function homeLineGen() {
   const t = todayKey();
   const c = S.homeLine;
-  if (c && c.d === t && c.txt) return bdi(c.txt);
+  if (c && c.d === t && c.txt) {
+    /* الحرس عند العرض مش عند التخزين بس: الكتابة بتحصل مرة، والعرض كل مرة.
+       سطر قديم وحش متخزّن عند المستخدم لازم يتشال من هنا، مش يفضل معروض للأبد. */
+    let okLine = false;
+    try { okLine = (c.v === HOME_LINE_V) && homeLineOk(c.txt, homeLineNums()); } catch (e) { okLine = false; }
+    if (okLine) return bdi(c.txt);
+    try { delete S.homeLine; save(); } catch (e) {}
+    homeLineKick();
+    return bdi(homeLineLocal());
+  }
   homeLineKick();
   return bdi(homeLineLocal());
 }
@@ -1426,7 +1443,7 @@ function progressCard() {
       <i style="width:${pctOf(fresh)}%;background:var(--track2)"></i>
     </div>
     <div class="row" style="gap:12px;margin-top:9px;flex-wrap:wrap">
-      <span class="kbd"><i class="lg" style="background:var(--mint)"></i> متقنة ${fmt(mastered)}</span>
+      <span class="kbd"><i class="lg" style="background:var(--mint)"></i> متقنة ${zeroDash(mastered)}</span>
       <span class="kbd"><i class="lg" style="background:var(--sky)"></i> بتراجع ${fmt(working)}</span>
       <span class="kbd"><i class="lg" style="background:var(--track2)"></i> جديدة ${fmt(fresh)}</span>
     </div>
@@ -2135,7 +2152,7 @@ function screenBook() {
 
     ${cur ? `<div class="card" style="margin-top:10px;padding:16px">
       <div class="between">
-        <span class="chip">تكرار ${fmt(Math.min(BOOKP.i + 1, BOOKP.q.length))} من ${fmt(BOOKP.q.length)}</span>
+        <span class="chip">التكرار ${fmt(Math.min(BOOKP.i + 1, BOOKP.q.length))} من ${fmt(BOOKP.q.length)}</span>
         <span class="chip" style="background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">${fmt(bookStreak(cur.id))} من ${fmt(BOOK_GOAL)} صح ورا بعض</span>
       </div>
       <div class="enw en" style="font-family:Manrope;font-size:30px;font-weight:800;text-align:center;margin:14px 0 6px">${cur.en}${wHint(cur)}</div>

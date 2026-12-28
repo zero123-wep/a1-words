@@ -924,7 +924,7 @@ check('أرضية ١٢٫٥px: مسحة واحدة على أي نص عربي صغ
 check('أرقام: العربي هندي واللاتيني للإنجليزي بس — مسحة واحدة + حرس', () => {
   assert(/function arDigitsOnly\(root\)/.test(html), 'arDigitsOnly مش موجودة');
   assert(html.indexOf('arDigitsOnly(app)') >= 0, 'المسحة مش موصولة بالرسم');
-  const m = html.match(/const LAT_RUN = \/[^\n]*\nfunction latToArDigits\(str\) \{[\s\S]*?\n\}/);
+  const m = html.match(/function latToArDigits\(str\) \{[\s\S]*?\n\}/);
   assert(m, 'latToArDigits مش موجودة');
   const f = new Function(m[0] + '; return latToArDigits;')();
   assert(f('متقنة 0 · بتراجع 40') === 'متقنة ٠ · بتراجع ٤٠', 'التحويل مش مظبوط: ' + f('متقنة 0 · بتراجع 40'));
@@ -932,4 +932,54 @@ check('أرقام: العربي هندي واللاتيني للإنجليزي �
   assert(f('45') === '٤٥', 'الرقم لوحده مش متحوّل');
   assert(f('خطة A1 · 45 وحدة') === 'خطة A1 · ٤٥ وحدة', 'التوكن الإنجليزي اتلمس: ' + f('خطة A1 · 45 وحدة'));
   return '٠→٠ · 40→٤٠ · 90→٩٠ · 45→٤٥';
+});
+
+/* ---------- B4 عند العرض: السطر الوحش المتخزّن ---------- */
+check('B4: سطر متخزّن وحش بيتشال وقت الرسم ويتعرض السطر المحلي', () => {
+  const okSrc = (html.match(/function homeLineOk\(txt, n\) \{[\s\S]*?\n\}/) || [])[0];
+  const genSrc = (html.match(/function homeLineGen\(\) \{[\s\S]*?\n\}/) || [])[0];
+  assert(okSrc && genSrc, 'homeLineOk أو homeLineGen مش موجودين');
+  const V = (html.match(/const HOME_LINE_V = (\d+);/) || [])[1];
+  assert(V, 'HOME_LINE_V مش موجود');
+  const S = { homeLine: { d: '2026-12-28', txt: 'خلصت كلمات النهاردة كله وزيادة، ابدأ راجع كلمات كتاب الأخطاء' } };
+  let saved = 0, kicked = 0;
+  const env = {
+    S: S, HOME_LINE_V: +V,
+    todayKey: () => '2026-12-28',
+    homeLineNums: () => ({ today: 11, goal: 20, left: 9, over: 0, mastered: 0, started: 11, due: 0, streak: 1 }),
+    homeLineLocal: () => 'فاضل ٩ كلمة على هدف النهاردة (٢٠)',
+    homeLineKick: () => { kicked++; },
+    bdi: (x) => String(x),
+    save: () => { saved++; },
+    fmt: (x) => String(x)
+  };
+  const fn = new Function('S', 'HOME_LINE_V', 'todayKey', 'homeLineNums', 'homeLineLocal', 'homeLineKick', 'bdi', 'save', 'fmt',
+    okSrc + '\n' + genSrc + '\nreturn homeLineGen();');
+  const shown = fn(env.S, env.HOME_LINE_V, env.todayKey, env.homeLineNums, env.homeLineLocal, env.homeLineKick, env.bdi, env.save, env.fmt);
+  assert(shown.indexOf('خلصت كلمات النهاردة') < 0, 'السطر الوحش المتخزّن لسه بيتعرض: ' + shown);
+  assert(shown === 'فاضل ٩ كلمة على هدف النهاردة (٢٠)', 'مش السطر المحلي: ' + shown);
+  assert(!S.homeLine, 'السطر المتخزّن ما اتشالش');
+  assert(saved === 1, 'التخزين ما اتنضفش');
+  return 'متخزّن وحش → اتشال + السطر المحلي + save';
+});
+
+/* ---------- الصفر كقيمة ---------- */
+check('الصفر: «—» في الخانة الرقمية و«مفيش» في الجملة، ومفيش «٠» لوحده', () => {
+  assert(/function zeroDash\(v\)/.test(html), 'zeroDash مش موجودة');
+  const m = html.match(/function zeroDash\(v\) \{[^}]*\}/);
+  const f = new Function('fmt', m[0] + '; return zeroDash;')((x) => String(x).replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[+c]));
+  assert(f(0) === '—', 'الصفر مش «—»: ' + f(0));
+  assert(f(3) === '٣', 'الرقم الصح اتلخبط: ' + f(3));
+  assert(html.indexOf('متقنة ${zeroDash(mastered)}') >= 0, 'خانة «متقنة» مش موصولة بـzeroDash');
+  return '٠ → — · ٣ → ٣ · موصولة بخانة متقنة';
+});
+
+/* ---------- توكن إنجليزي مايتلمسش ---------- */
+check('الأرقام: A1.2 و MP3 و B2 و 5.329 مايتلمسوش في مسحة الأرقام', () => {
+  const m = html.match(/function latToArDigits\(str\) \{[\s\S]*?\n\}/);
+  assert(m, 'latToArDigits مش موجودة');
+  const f = new Function(m[0] + '; return latToArDigits;')();
+  ['A1.2', 'MP3', 'B2', '5.329', 'A1'].forEach((t) => assert(f(t) === t, 'التوكن ' + t + ' اتلمس → ' + f(t)));
+  assert(f('خطة A1 · 45 وحدة') === 'خطة A1 · ٤٥ وحدة', 'المزيج مش مظبوط');
+  return 'A1 · A1.2 · MP3 · B2 · 5.329 سليمين · 45 → ٤٥';
 });
