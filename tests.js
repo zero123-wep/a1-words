@@ -2499,7 +2499,7 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   assert(/tag: 'talk', en: true/.test(src), 'نداء المحادثة مش موسوم en');
   /* القالب الواحد بيتطبق على كل رد قبل العرض */
   assert(/function talkTemplate\(/.test(src) && /const _tpl = talkTemplate\(/.test(src), 'القالب مش متطبق');
-  assert(/note: '', verdict: _v2, ask: _proto\(_tpl\.q\)/.test(src), 'لسه بيحط سطر تالت');
+  assert(/note: '', verdict: _v2, ask: _q/.test(src), 'لسه بيحط سطر تالت');
   const qb = src.slice(src.indexOf('const TALK_Q ='), src.indexOf('function talkNoAr'));
   assert(!/[\u0600-\u06FF]/.test(qb.replace(/\/\*[\s\S]*?\*\//g, '')), 'بنك الأسئلة فيه عربي');
   return 'English only + قالب واحد';
@@ -4386,4 +4386,42 @@ check('b145: ملي الفراغ — كلمات تساعدك + ابدأ بـ ف�
   const h = src.slice(src.indexOf("[data-starter]"), src.indexOf("[data-starter]") + 420);
   assert(/el\.value = v/.test(h), 'البداية مش بتدخل الحقل');
   return 'مساعد ×٥ · لف · ٤٤ · LTR';
+});
+
+/* ================= ٥٫٤٥٥ (b146): منع تكرار السؤال + سقف ١٢ كلمة ================= */
+check('b146: سؤال مكرر أو قريب بيتشال ويتولّد بداله — بحد أقصى محاولتين', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function talkQNear\(/.test(src), 'مفيش مقارنة قريبة');
+  const near = src.slice(src.indexOf('function talkQNear('), src.indexOf('function talkQHistory('));
+  assert(/0\.75/.test(near), 'حد التشابه مش 75%');
+  assert(/x === y/.test(near), 'مفيش مقارنة حرفية');
+  assert(/function talkQIsDup\(/.test(src) && /function talkQHistory\(/.test(src), 'مفيش فحص تاريخ');
+  const push = src.slice(src.indexOf('b146: سؤال مكرر'), src.indexOf('b146: سؤال مكرر') + 700);
+  assert(/_a < 2/.test(push), 'مفيش سقف محاولتين');
+  assert(/talkQIsDup\(_q\)/.test(push), 'الفحص مش متطبق قبل العرض');
+  assert(/talkFreshAsk\(\)/.test(push), 'مفيش بديل');
+  assert(/talkQRemember\(_q\)/.test(push), 'السؤال الجديد مش بيتسجل');
+  const fn = new Function(src.slice(src.indexOf('function talkQNorm('), src.indexOf('function talkQHistory(')) + '; return talkQNear;')();
+  assert(fn('What do you do at work?', 'What do you do at work') === true, 'السؤال الحرفي مش متمسك');
+  assert(fn('What do you do at work?', 'What do you do at work every day?') === true, 'القريب مش متمسك');
+  assert(fn('What do you do at work?', 'Where is your office?') === false, 'سؤال مختلف اتمسك');
+  return 'حرفي + قريب 75% · محاولتين · بديل';
+});
+
+check('b146: سقف ١٢ كلمة للسؤال', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const _cs = src.indexOf('function talkQCap(');
+  const capSrc = src.slice(_cs, src.indexOf('\nfunction ', _cs + 10));
+  assert(/max \|\| 12/.test(capSrc), 'السقف مش ١٢');
+  assert(/words\.slice\(0, lim\)/.test(capSrc), 'مفيش قص');
+  assert(/\\\?/.test(capSrc), 'مفيش ضمان علامة السؤال');
+  const fn = new Function(capSrc + '; return talkQCap;')();
+  const long = 'What do you think about the new manager in your office and his plan for next month?';
+  const out = fn(long, 12);
+  assert(out.split(' ').length === 12, 'القص مش ١٢ كلمة: ' + out.split(' ').length);
+  assert(/\?$/.test(out), 'مفيش علامة سؤال بعد القص');
+  assert(fn('Where is your office', 12) === 'Where is your office?', 'السؤال القصير اتغير');
+  const push = src.slice(src.indexOf('b146: سؤال مكرر'), src.indexOf('b146: سؤال مكرر') + 700);
+  assert(/talkQCap\(_proto\(_tpl\.q\), 12\)/.test(push), 'السقف مش متطبق على سؤال الموديل');
+  return '١٢ كلمة · علامة سؤال · متطبق';
 });

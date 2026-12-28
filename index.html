@@ -16182,6 +16182,42 @@ function talkQRemember(q) {
   if (!n) return;
   TALK.askSeen = (TALK.askSeen || []).concat([n]).slice(-40);
 }
+/* b146: منع تكرار السؤال في الكود — حرفيًا أو قريب (75% كلمات مشتركة) */
+function talkQNorm(q) {
+  return String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function talkQNear(a, b) {
+  const x = talkQNorm(a), y = talkQNorm(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const A = x.split(' ').filter(Boolean), B = y.split(' ').filter(Boolean);
+  if (!A.length || !B.length) return false;
+  const setB = {}; B.forEach((w) => { setB[w] = 1; });
+  const inter = A.filter((w) => setB[w]).length;
+  const uni = new Set(A.concat(B)).size;
+  return (inter / uni) >= 0.75;
+}
+function talkQHistory() {
+  const out = [];
+  try { (TALK.msgs || []).forEach((m) => { if (m.role === 'assistant' && m.ask) out.push(m.ask); }); } catch (e) {}
+  try { (TALK.askSeen || []).forEach((q) => out.push(q)); } catch (e) {}
+  return out;
+}
+function talkQIsDup(q) {
+  const h = talkQHistory();
+  for (let i = 0; i < h.length; i++) { if (talkQNear(q, h[i])) return true; }
+  return false;
+}
+/* b146: سقف ١٢ كلمة للسؤال — يتقص ولو لسه طويل نستبدله */
+function talkQCap(q, max) {
+  const lim = max || 12;
+  let t = String(q || '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  const words = t.split(' ');
+  if (words.length > lim) t = words.slice(0, lim).join(' ').replace(/[,;:]$/, '') + '?';
+  if (!/\?$/.test(t)) t = t.replace(/[.!]*$/, '') + '?';
+  return t;
+}
 async function talkFreeFix(raw, msgs) {
   const p = talkParseFree(raw);
   if (p.ask && !talkQSeen(p.ask)) { talkQRemember(p.ask); return JSON.stringify({ feedback: p.reply, question: p.ask, fix: p.fix || '', whyFix: p.whyFix || '' }); }
@@ -16481,7 +16517,11 @@ function talkSend() {
     if (_tpl.q && !talkAskedBefore(_tpl.q)) TALK.asked = (TALK.asked || []).concat([_tpl.q]).slice(-40);
     /* b96: ممنوع نص بروتوكول (REPLY:/ASK:/FIX:) يوصل لأي عنصر في الشاشة */
     const _proto = (s2) => String(s2 == null ? '' : s2).split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
-    TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb), note: '', verdict: _v2, ask: _proto(_tpl.q), content: _proto(_tpl.fb), ar: String((turn && turn.ar) || '').trim().slice(0, 220) });
+    /* b146: سؤال مكرر أو قريب من سؤال قديم → بديل، بحد أقصى محاولتين، وبعدها نقبل اللي رجع */
+    let _q = talkQCap(_proto(_tpl.q), 12);
+    for (let _a = 0; _a < 2 && _q && talkQIsDup(_q); _a++) { _q = talkQCap(talkFreshAsk(), 12); }
+    if (_q) talkQRemember(_q);
+    TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb), note: '', verdict: _v2, ask: _q, content: _proto(_tpl.fb), ar: String((turn && turn.ar) || '').trim().slice(0, 220) });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -18140,7 +18180,8 @@ function chatSkin() {
     if (n >= 1 && n <= 5) return n;
   } catch (e) {}
   const s = Number(S && S.chatStyle);
-  return (s >= 1 && s <= 5) ? s : 0;
+  /* b146: الشكل ١ هو المعتمد — افتراضي */
+  return (s >= 1 && s <= 5) ? s : 1;
 }
 function chatWordChips(t, big) {
   const ws = talkWordsOf(t).slice(0, 8);
@@ -18163,6 +18204,9 @@ function chatHelp(t) {
 function chatSkinHtml(n, c) {
   const t = c.t;
   const teacherLine = (c.lastA && (c.lastA.ask || c.lastA.say)) || (c.greet ? c.greet.en : '');
+  /* b146: سطر العربي يظهر تحت أي شكل للسؤال — كارت أو سؤال كبير */
+  const arText = ((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || (c.greet && c.greet.ar) || '').trim();
+  const arHtml = arText ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(arText)}</div>` : '';
   const back = c.back;
   const avatar = `<span style="flex:none;width:34px;height:34px;border-radius:50%;background:#5b34e8;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900">A1</span>`;
   const micRound = (h) => `<button data-callmic="1" style="width:${h}px;height:${h}px;border-radius:50%;background:var(--violet);color:#fff;border:0;display:grid;place-items:center;box-shadow:0 14px 28px -16px rgba(91,52,232,.9);font-family:inherit;flex:none" aria-label="اتكلم">${ico('mic', Math.round(h * 0.36))}</button>`;
@@ -18178,7 +18222,7 @@ function chatSkinHtml(n, c) {
         <div style="display:flex;align-items:center;gap:8px">${avatar}<div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${escH(String(t.en || t.ar || ''))}</span></div></div>
         <div class="card" style="padding:14px;border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;border:1px solid var(--tint-violet-line);background:var(--tint-violet)">
           <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left;line-height:1.5">${escH(teacherLine)}</div>
-          ${((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || (c.greet && c.greet.ar)) ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:5px;text-align:right">${escH((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || c.greet.ar)}</div>` : ''}
+          ${arHtml}
         </div>
         ${c.bubbles}
         ${c.busyHtml}${c.help}
@@ -18187,11 +18231,12 @@ function chatSkinHtml(n, c) {
     </div>`;
   }
   if (n === 2) {
-    const tips = ['ابدأ بـ «I…»', 'استخدم كلمة من دول', 'جملة قصيرة تكفي'];
+    const tips = ['استخدم كلمة من دول', 'جملة قصيرة تكفي'];
     return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
       ${header()}
       <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center">
         <div class="en" dir="ltr" style="font-size:22px;font-weight:800;line-height:1.45;color:var(--ink)">${escH(teacherLine)}</div>
+        ${arHtml}
         <div style="display:flex;flex-direction:column;gap:7px;align-items:center">
           ${tips.map((x) => `<span style="font-size:12.5px;font-weight:700;color:var(--ink2);background:var(--surface2);border-radius:var(--r-pill);padding:6px 13px">${escH(x)}</span>`).join('')}
         </div>
@@ -18209,7 +18254,7 @@ function chatSkinHtml(n, c) {
         <div class="card" style="padding:14px;border-radius:var(--r-row);border:1px solid var(--tint-violet-line);background:var(--surface);box-shadow:0 10px 24px -20px rgba(23,16,51,.5)">
           <div style="font-size:11.5px;font-weight:800;color:var(--violet);margin-bottom:4px">المدرّس</div>
           <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left;line-height:1.5">${escH(teacherLine)}</div>
-          ${((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || (c.greet && c.greet.ar)) ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:5px;text-align:right">${escH((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || c.greet.ar)}</div>` : ''}
+          ${arHtml}
         </div>
         ${c.bubbles}${c.busyHtml}${c.help}
       </div>
@@ -18230,12 +18275,13 @@ function chatSkinHtml(n, c) {
         <div class="card" style="padding:16px;border:1px solid var(--tint-violet-line);background:var(--tint-violet)">
           <div style="font-size:11.5px;font-weight:800;color:var(--violet);margin-bottom:6px">سؤال المدرّس</div>
           <div class="en" dir="ltr" style="font-size:18px;font-weight:800;text-align:left;line-height:1.45">${escH(teacherLine)}</div>
+          ${arHtml}
         </div>
         ${c.bubbles}${c.busyHtml}${c.help}
       </div>
       <div style="display:flex;align-items:center;gap:8px;padding:8px 0 14px">
-        ${field}
         ${aiSR() ? micInline : ''}
+        ${field}
         ${sendBtn}
       </div>
       ${c.tail}
@@ -18244,8 +18290,8 @@ function chatSkinHtml(n, c) {
   return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
     <div style="background:linear-gradient(160deg,var(--tint-violet),var(--tint-mint));border-radius:0 0 var(--r-card) var(--r-card);padding:12px 14px 16px;margin:0 -14px">
       ${header()}
-      <div class="en" dir="ltr" style="font-size:19px;font-weight:800;text-align:left;line-height:1.45;color:var(--ink);margin-bottom:10px">${escH(teacherLine)}</div>
-      ${chatWordChips(t, true)}
+      <div class="en" dir="ltr" style="font-size:19px;font-weight:800;text-align:left;line-height:1.45;color:var(--ink);margin-bottom:6px">${escH(teacherLine)}</div>
+      ${arHtml}
     </div>
     <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 0 10px">
       ${c.bubbles}${c.busyHtml}${c.help}
@@ -19441,14 +19487,14 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.453';
+const APP_VER = '5.455';
 /* b140: كاش الأسئلة المولّدة من نسخة قديمة يتمسح مرة واحدة عند الترقية — أول توليد يبقى بالبرومبت الجديد */
 try {
   const _avk = 'a1.talkask_v';
   if (localStorage.getItem(_avk) !== APP_VER) { localStorage.removeItem('a1.talkask'); localStorage.setItem(_avk, APP_VER); }
 } catch (e) {}
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '520fa9d';
+const BUILD_SHA = '4e64312';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
