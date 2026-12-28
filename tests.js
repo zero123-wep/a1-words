@@ -2502,8 +2502,9 @@ check('b33: كل درس ليه قاعدة، والبرومبت بيطابق با
   assert(/function lessonRule\(skill, l\)/.test(src), 'مفيش lessonRule');
   const rules = (src.match(/^  '[a-z0-9-]+': '/gm) || []).length;
   assert(rules >= 39, 'عدد القواعد قليل: ' + rules);
-  assert(/القاعدة: ' \+ l\.rule/.test(src), 'القواعد مش داخلة القايمة اللي بتتبعت للموديل');
-  assert(/whose RULE is the thing that fixes his mistake/.test(src), 'مفيش أمر صريح يطابق بالقاعدة');
+  /* b66: القايمة بقت id=rule (نفس القاعدة، صيغة أقصر) والأمر بقى Pick by RULE */
+  assert(/String\(l\.id\) \+ '=' \+ String\(l\.rule/.test(src), 'القواعد مش داخلة القايمة اللي بتتبعت للموديل');
+  assert(/Pick by RULE: the lesson whose rule fixes his mistake/.test(src), 'مفيش أمر صريح يطابق بالقاعدة');
   assert(/lesson_id\":\"none/.test(src), 'مفيش مسار «مفيش درس مطابق»');
   assert(/o\.lesson_id \|\| o\.id/.test(src), 'مفيش حارس بيتحقق من lesson_id');
   assert(/مش مطابق\|مفيش درس\|أقرب درس/.test(src), 'مفيش حارس على كلام «مش مطابق»');
@@ -2792,6 +2793,52 @@ check('b65: زرار الصوت في الشريط أيقونة بس — مفيش
   return 'أيقونة بس + لمس 44';
 });
 
+check('b66: فيديوهات الوحدات ٤٥ (عربي) + التسميات + الاستبدالات', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const api = new Function(src.slice(src.indexOf('const UVID = '), src.indexOf(';', src.indexOf('const UVID = ')) + 1) + '; return UVID;')();
+  const keys = Object.keys(api);
+  assert(keys.length === 45, 'عدد مدخلات UVID مش ٤٥: ' + keys.length);
+  const ids = keys.map((k) => String(api[k].videoId || ''));
+  assert(ids.every((v) => /^[A-Za-z0-9_-]{11}$/.test(v)), 'فيه معرّف يوتيوب غلط');
+  assert(new Set(ids).size === ids.length, 'فيه فيديو مكرر في UVID');
+  assert(keys.every((k) => api[k].lang === 'ar'), 'فيه مدخل مش عربي');
+  assert(!!api['6'] && !!api['6'].url, 'الوحدة ٦ مفيهاش فيديو');
+  const want = ['ir_LwHco4ag','BHFXrO7ZSbo','4NnpDPY5rpE','pI3CrFMsduY','YFOkPXrARWc','8cbj6Ps892U','q_bAo_n0pDU','HH78Zq8zW7k','QGDXB7w5EHA','S_deJPyvtfo','zHK1T3B7vDY','2pRs3o-EDZs','kVO-Ky6ecbU','7Vc5JFrqUAI','oSNLR7zep_E','YQO2OTxlBXA','m8VUaW1b_z8','3ExGobtdW4E','AidzhGk270s','dL1A3dSmNPA','wNs7o3H2Z84','LPFa4xRJ7y4','heRvD9Snb9A','LBdAxKWOz1c','h284oO1jZF0','XoePRfLdO4g','2oQg0PKAy2w','BZlnj4VEdrQ','pL4mwBpXWFc','OxXjOqForjk','AZZCsweJaiw','gBhK2m_CdQc','3hJi5LWXWLE','8Dr6xb2rh5w','etRgL7_6TE0','ZXREajpjFPE','1TKzuFbxp4w','-pm3KOqF2HM','Th9S81mblxo','5ko1npmYzVE','me6jvj03v9E','Q8gMUILX6xk','hHpeyZ2eaIY','xTo6LepX5zk','8cFdS5W6fag'];
+  assert(want.every((v) => ids.indexOf(v) > -1), 'فيه فيديو من الملف مش متطبّق');
+  /* التسميات الستة */
+  const pv = src.slice(src.indexOf('const PVID = '), src.indexOf('const PVID = ') + 4000);
+  ['th', 'dh', 'p', 'ii', 'ch', 'cluster'].forEach((k) => {
+    assert(new RegExp('"' + k + '":\\{[^}]*"lbl":"تحت الفيديو').test(pv), 'تسمية ناقصة: ' + k);
+  });
+  /* الاستبدالات الـ٢٦: القديم مش موجود والجديد موجود */
+  const olds = ['nPy8H4ZLmCQ','rkN97LSQBaI','0SpKTsZ5S4A','fCkL-lGTayo','ffJr9CG3k2k','gCs4knrlnD4','PQGiD2zd1Rg','VY5nh_-1phQ','MGLedoA3SSE','cUbV5B8ieck','Ynwg38Pi1cQ','De_54szvmFM','lGcXggbeLH8','FAhpT7BH7GE','jz8Fy5qQXu8','1PY6xIDkIj4','0bHeJbPkAHA','ck-_lvYFBbY','L-wTVCByxzk','9UcMv067TAE','GinSHimulAo','zuMlA5mLODg','iPPZKkgA1Zc','ppyws3Gd2E','rT01xBA_XhI','NnVJEZjehsc'];
+  const news = ['k1rB-4AAUt0','a6XG5miaU_w','kFvFJ5JzOnU','xTo6LepX5zk','p7cHi-d_RJo','awiBtnMUb5Q','ZqQG54yds-Y','irmXvww2vR4','GlbaB-gzXrw','_eeFz69Z3JE','vuN0gAQcMNU','TDh-m2xLyg8','h-G0xsYdt78','ym-Bwcqcm1k','ZWekKIePSi0','I19FjnJga_U','E-mKHzpn0-Y','N5F-Q4PvfmQ','AgBWzr5JhjE','8rrbrucTJHA','tp9c_e_-YE0','McWWXw3tNts','nDtk44rvjlY','vQAHdfpJMa4','9ylugA0MKUo','TziFuaigf0A'];
+  assert(olds.every((v) => src.indexOf(v) < 0), 'فيه فيديو قديم لسه في الشجرة');
+  assert(news.every((v) => src.indexOf(v) > -1), 'فيه فيديو جديد مش متطبّق');
+  return '٤٥ فيديو عربي + ٦ تسميات + ٢٦ استبدال';
+});
+
+check('b66: التوصية رسالتين بس + retry واحد + سجل من غير تكرار + سقوط محلي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* ١) system + user واحد — مفيش رسايل تانية */
+  const ms = src.slice(src.indexOf('function recoMsgs('), src.indexOf('function recoLocal('));
+  assert(/return \[\{ role: 'system', content: \(recoSysText\(\) \+ fix\)\.slice\(0, 1150\) \}, \{ role: 'user', content: recoUserText\(f, budget\) \}\];/.test(ms), 'الطلب مش رسالتين بالظبط');
+  /* ٢) سقف حجم: ≤١١٥٠ لكل رسالة (حد الدالة ١٢٠٠) و٤٠٠٠ إجمالي */
+  assert(/Math\.min\(1150, Number\(budget\) \|\| 1150\)/.test(src), 'مفيش سقف على رسالة البيانات');
+  assert(/slice\(0, 1150\)/.test(ms), 'مفيش سقف على رسالة التعليمات');
+  /* ٣) retry واحد على 400/429/5xx */
+  assert(/const once = \(\) => ask\(1150\)\.catch/.test(src), 'مفيش retry');
+  assert(/if \(st === 400 \|\| \(e1 && e1\.timeout\)\) return ask\(700\);/.test(src), 'الـretry مش بيصغّر المدخل');
+  /* ٤) نفس سبب الفشل يتسجل مرة واحدة بعدّاد */
+  assert(/top\.c = Number\(top\.c \|\| 1\) \+ 1/.test(src) && /600000/.test(src), 'سجل الفشل لسه بيكرر نفس السبب');
+  /* ٥) سقوط محلي من الدفتر */
+  assert(/function recoLocal\(\)/.test(src), 'مفيش توصية محلية');
+  assert(/\.catch\(\(\) => \{\s*RECO_BUSY = 0;/.test(src) && /recoLocal\(\) && route && route\.name === 'home'/.test(src), 'الفشل مش بينزل للمحلي');
+  /* الرسالة الخام بتتخطى tutorMsgs اللي كان بيزوّد system ويقصّ */
+  assert(/if \(!\(opt && opt\.raw\)\) msgs = tutorMsgs\(msgs\)/.test(src), 'الرسالة الخام لسه بتتلفف');
+  return 'رسالتين + retry + سجل واحد + محلي';
+});
+
 check('b64ج: الرف بيفتح على أول كارت دايمًا — مفيش resume', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(!/deckPos|deckResumeShelf|S\.deckPos/.test(src), 'لسه فيه حفظ مكان للكارت');
@@ -2823,16 +2870,17 @@ check('b53b: التوصية بتبعت الغلطات والكتالوج كام�
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* النداء بيمشي بالرسالة كاملة — القص عند ٩٠٠ كان بيقطع آخر الرسالة */
   /* b54: ٦٠٠٠ كان كبير على الدالة (٤٠٠) — ٢٦٠٠ */
-  assert(/aiCall\(coachMsgs\(msg, 2600\)/.test(src), 'الرسالة لسه بتتقص عند ٩٠٠');
-  assert(/String\(userText \|\| ''\)\.slice\(0, lim\)/.test(src), 'القص مش متحكم فيه');
+  /* b66: الرسالة بقت من recoMsgs — system + user واحد، وكل رسالة تحت حد الدالة */
+  assert(/aiCall\(recoMsgs\(f, bud\), \{ raw: true/.test(src), 'التوصية مش بتستخدم recoMsgs');
+  assert(/function recoMsgs\(f, budget\)/.test(src), 'مفيش باني رسائل للتوصية');
   /* آخر الرسالة فيه الغلطات والكتالوج */
   const a = src.indexOf("const msg = 'TASK: pick ONE lesson");
   const b = src.indexOf("aiQueue(() => aiCall(coachMsgs(msg", a);
   const body = src.slice(a, b);
-  assert(/CATALOG:/.test(body) && /LAST MISTAKES \(newest first\):/.test(body), 'الكتالوج أو الغلطات مش في الرسالة');
-  const kick = src.slice(src.indexOf('function recoKick('), b);
-  assert(/misTxt/.test(body) && /const misTxt = f\.mistakes\.length/.test(kick), 'الغلطات مش متوصّلة بالرسالة');
-  assert(body.indexOf('CATALOG:') < body.indexOf('LAST MISTAKES'), 'ترتيب الرسالة اتغيّر');
+  const user = src.slice(src.indexOf('function recoUserText('), src.indexOf('function recoMsgs('));
+  assert(/MISTAKES \(newest first\)/.test(user) && /LESSONS id=rule/.test(user), 'الغلطات أو الدروس مش في الرسالة');
+  assert(/\(f\.mistakes \|\| \[\]\)\.slice\(0, 8\)/.test(user), 'الغلطات مش متوصّلة بالرسالة');
+  assert(user.indexOf('MISTAKES (newest first)') < user.indexOf('LESSONS id=rule'), 'ترتيب الرسالة اتغيّر');
   /* الـid لازم يكون في الكتالوج، والمُحقِّق بيطبّعه */
   assert(/opt\.ids\.indexOf\(j\.lesson_id\) < 0/.test(src), 'مفيش تحقق من الـid');
   assert(/replace\(\/\[\\\[\\\]\\"'\`\\s\]\/g, ''\)/.test(src), 'الـid مش بيتطبّع');
