@@ -2638,6 +2638,16 @@ check('b36: قسم «النماذج» بيقرا من سجل نداءات حقي
   return 'سجل حقيقي + نقطة من الحالة + أكتر استخدامًا';
 });
 
+check('b54a: كارت الرف — الدوس بيوري الترجمة، مش درس كلمة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const d = src.slice(src.indexOf('function deckHtml('), src.indexOf('function screenSentUnit('));
+  assert(/data-decktoggle="\$\{escH\(s\.id\)\}"[^>]*pointer-events:none/.test(d), 'الكلمات لسه بتاخد الدوسة');
+  assert(!/data-svword/.test(d), 'الكارت فيه زرار كلمة');
+  assert(/svSentenceHtml\(s, '', true\)/.test(d), 'الجملة مش نص عادي');
+  assert(/min-height:40px/.test(d) && /height:\$\{open \? 'auto' : '40px'\}/.test(d), 'سلوت الترجمة مش ٤٠px');
+  return 'pointer-events + سلوت ٤٠px';
+});
+
 check('b53b: التوصية بتبعت الغلطات والكتالوج كاملين + الـid المرفوض بيتبدّل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* النداء بيمشي بالرسالة كاملة — القص عند ٩٠٠ كان بيقطع آخر الرسالة */
