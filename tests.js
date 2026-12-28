@@ -2018,7 +2018,7 @@ check('b76: المحادثة — مفيش رد محلي ومفيش رسالة م
   const seg = src.slice(src.indexOf('\nfunction talkSend('), src.indexOf('\nfunction talkLangLine('));
   assert(!/مش متاح|جرّب بعدين|وصلت الحد|بكرة|حد المدرّب|المدرّب في راحة/.test(seg), 'لسه فيه رسالة منع في المحادثة');
   assert(/talkDown\(/.test(seg) && !/talkPushLocal\(txt\)/.test(seg), 'لسه بيرد محلي بدل «الخدمة واقفة»');
-  assert(/الخدمة واقفة دلوقتي/.test(src) && /الخدمة بطيئة دلوقتي/.test(src), 'نصوص «الخدمة واقفة/بطيئة» مش موجودة');
+  assert(/الخدمة واقفة دلوقتي/.test(src) && /مقدرتش أرد، جرّب تاني/.test(src), 'نصوص «الخدمة واقفة» / «مقدرتش أرد» مش موجودة');
   assert(!/id="talkIn"[^>]*disabled/.test(src), 'حقل الكتابة بيتقفل');
   assert(!/data-talksend="1"[^>]*disabled/.test(src), 'زرار الإرسال بيتقفل');
   return 'موديل فقط · الخدمة واقفة';
@@ -2398,7 +2398,8 @@ check('b34: المحادثة بتفتح بموقف محلي فورًا ومفي�
   });
   /* «جرّب تاني» ممنوعة في مسار المحادثة تحديدًا (شاشات تانية لسه فيها — مذكورة للتقرير) */
   const talkZone = (src.match(/function talkGenOne[\s\S]*?function talkNewTopic/) || [''])[0] + (src.match(/function screenTalk\(\)[\s\S]*?\n\}\n/) || [''])[0] + (src.match(/function talkOpen\(id\)[\s\S]*?\n\}\n/) || [''])[0];
-  assert(talkZone.indexOf('جرّب تاني') < 0 && talkZone.indexOf('جرّب تانى') < 0, 'لسه «جرّب تاني» في مسار المحادثة');
+  /* b154: «جرّب تاني» بقت مسموحة على زرار إعادة المحاولة بس (قرار المستخدم) */
+  assert(/data-talkretry/.test(src) && talkZone.indexOf('جرّب بعدين') < 0, 'زرار «جرّب تاني» مش موجود أو لسه فيه «جرّب بعدين»');
   assert(/toast\('بنجهز الموقف/.test(src) === false, 'لسه بيقول «بنجهز الموقف…»');
   const open = (src.match(/function talkOpen\(id\) \{[\s\S]*?\n\}\n/) || [])[0];
   assert(open && /tsayStart\(id\)/.test(open), 'الفتح مش فوري بالمحلي');
@@ -2494,7 +2495,8 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   const a = src.indexOf('const AI_TALK_SYS');
   const b = src.indexOf('/* الاسم من الحساب', a);
   const sys = src.slice(a, b);
-  assert(!/[\u0600-\u06FF]/.test(sys.replace(/\/\*[\s\S]*?\*\//g, '')), 'تعليمات المدرب فيها عربي');
+  /* b154: مثال الترجمة في التعليمات عربي — بيتشال قبل الفحص */
+  assert(!/[\u0600-\u06FF]/.test(sys.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{"feedback"[\s\S]*?\}/g, '')), 'تعليمات المدرب فيها عربي');
   assert(/"feedback":"\.\.\."/.test(sys) && /"question":"\.\.\."/.test(sys), 'القالب مش في التعليمات');
   /* b70: الفيدباك بقى «Better: <جملته مصحّحة>» — ممنوع «Say:» */
   assert(/Good\. That works\./.test(sys) && /Better: /.test(sys) && !/Say: /.test(sys), 'صياغة الفيدباك مش محددة');
@@ -3096,7 +3098,7 @@ check('b76د: حالة «بيفكر…» ظاهرة والرد مش بيتحكم
   const g = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
   assert(!/talkPushLocal\(txt\)/.test(g), 'لسه بيرد محلي قبل الرد');
   assert(/20000/.test(g), 'مهلة الانتظار مش ٢٠ ثانية');
-  assert(/الخدمة بطيئة دلوقتي/.test(g), 'مفيش رسالة «الخدمة بطيئة»');
+  assert(/مقدرتش أرد، جرّب تاني/.test(g), 'مفيش رسالة «مقدرتش أرد، جرّب تاني»');
 });
 
 check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK) ومفيش JSON', () => {
@@ -4317,9 +4319,10 @@ check('b141: كارت لكل سؤال — رقم + عربي ١٦٫٥ + إنجل�
   assert(!/مولّدة للموضوع ده/.test(seg), 'لسه فيه سطر «مولّدة للموضوع ده»');
   assert(/أسئلة الموضوع/.test(seg) && /أسئلة جديدة/.test(seg), 'الهيدر مش مكتمل');
   const topic = src.slice(src.indexOf('function screenTalkTopic(id)'), src.indexOf('function screenTalk()'));
-  const iChat = topic.indexOf('talkInline(t)'), iAsk = topic.indexOf('talkAskBlock(t)'), iConv = topic.indexOf('convs.map');
-  assert(iChat > 0 && iConv > iChat && iAsk > iConv, 'الترتيب غلط: المحادثة المدمجة ← المحادثات ← الأسئلة');
-  assert(topic.indexOf('data-talkchat') < 0, 'لسه فيه زرار بيوديك شاشة تانية');
+  /* b154: الزر بدل المحادثة المدمجة */
+  const iChat = topic.indexOf('data-talktopicstart'), iAsk = topic.indexOf('talkAskBlock(t)'), iConv = topic.indexOf('convs.map');
+  assert(iChat > 0 && iConv > iChat && iAsk > iConv, 'الترتيب غلط: الزر ← المحادثات ← جمل تفتح ← الأسئلة');
+  assert(topic.indexOf('talkInline(t)') < 0, 'لسه المحادثة مدمجة');
   return 'كروت · ١٢px · الرد مقفول · الترتيب صح';
 });
 
@@ -4383,17 +4386,13 @@ check('b145: ملي الفراغ — كلمات تساعدك + ابدأ بـ ف�
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/function chatHelp\(/.test(src), 'مفيش بلوك مساعدة');
   const help = src.slice(src.indexOf('function chatHelp('), src.indexOf('function chatSkinHtml('));
-  assert(/كلمات تساعدك/.test(help) && /ابدأ بـ/.test(help), 'البلوك مش فيه الكلمات والبدايات');
-  assert(/data-starter=/.test(help), 'البدايات مش أزرار');
-  assert(/min-height:44px/.test(help), 'أزرار البدايات أقل من ٤٤');
-  assert(/dir="ltr"/.test(help) && /ltr\(x\)/.test(help), 'البدايات مش معزولة LTR');
+  assert(/كلمات تساعدك/.test(help), 'بلوك «كلمات تساعدك» مش موجود');
+  assert(!/ابدأ بـ/.test(help) && !/data-starter/.test(src), '«ابدأ بـ» لسه موجود (المستخدم طلب شيله)');
   const skins = src.slice(src.indexOf('function chatSkinHtml('), src.indexOf('function screenTalk() {'));
   const n = (skins.match(/\$\{c\.help\}/g) || []).length;
   assert(n === 5, 'بلوك المساعدة مش في الخمسة كلهم: ' + n);
   const chips = src.slice(src.indexOf('function chatWordChips('), src.indexOf('function chatHelp('));
   assert(/flex-wrap:wrap/.test(chips), 'شرائح الكلمات مش بتلف');
-  const h = src.slice(src.indexOf("[data-starter]"), src.indexOf("[data-starter]") + 420);
-  assert(/el\.value = v/.test(h), 'البداية مش بتدخل الحقل');
   return 'مساعد ×٥ · لف · ٤٤ · LTR';
 });
 
@@ -4511,13 +4510,15 @@ check('b149: الأسئلة المبنية تظهر فورًا، والسبين�
 check('b150: المحادثة مفتوحة في صفحة الموضوع — مفيش زر، والترتيب صح', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const topic = src.slice(src.indexOf('function screenTalkTopic(id)'), src.indexOf('/* b143: ٥ أشكال لشاشة المحادثة'));
-  assert(!/data-talkchat/.test(topic), 'لسه فيه زرار محادثة في صفحة الموضوع');
-  assert(/\$\{talkInline\(t\)\}/.test(topic), 'المحادثة مش مدمجة');
-  const iChat = topic.indexOf('talkInline(t)'), iConv = topic.indexOf('convs.map'), iAsk = topic.indexOf('talkAskBlock(t)');
-  assert(iChat > 0 && iConv > iChat && iAsk > iConv, 'الترتيب غلط');
+  /* b154: المستخدم طلب إرجاع الزر بدل المحادثة المدمجة */
+  assert(!/\$\{talkInline\(t\)\}/.test(topic), 'لسه المحادثة مدمجة في صفحة الموضوع');
+  assert(/data-talktopicstart=/.test(topic), 'مفيش زر «اتكلم معايا في الموضوع ده»');
+  const iChat = topic.indexOf('data-talktopicstart'), iConv = topic.indexOf('convs.map'), iAsk = topic.indexOf('talkAskBlock(t)');
+  assert(iChat > 0 && iConv > iChat && iAsk > iConv, 'الترتيب غلط: الزر ← المحادثات ← جمل تفتح ← الأسئلة');
   const inline = src.slice(src.indexOf('function talkInline('), src.indexOf('function screenTalkTopics('));
   assert(/id="talkIn"/.test(inline) && /data-talksend="1"/.test(inline), 'مفيش حقل أو زرار إرسال');
-  assert(/data-starter=/.test(inline), 'مفيش جمل بداية');
+  assert(/data-talktopicstart/.test(src) && /talkStart\(t\)/.test(src), 'زرار الموضوع مش موصول ببدء المحادثة');
+  assert(!/data-starter/.test(inline), 'لسه فيه جمل بداية (المستخدم طلب شيلها)');
   assert(/talkEnsureSession\(t\)/.test(inline), 'الجلسة مش بتتفتح تلقائي');
   assert(!/data-go="talk"/.test(inline), 'فيه تنقل لشاشة تانية');
   return 'مدمجة · بلا زر · الترتيب صح';
@@ -4558,4 +4559,128 @@ check('b151: سيجمنت كلمات/جمل + الوحدات في المهارا
   const seg = src.slice(src.indexOf('function segKJ('), src.indexOf('function screenWords()'));
   assert(/min-height:44px/.test(seg), 'أزرار السيجمنت أقل من ٤٤');
   return 'سيجمنت · وحدات · ٤٤';
+});
+
+/* ================= ٥٫٤٦٤ (b153): كلمات تساعدك تتشال + دمج الرفوف + الأفاتار ================= */
+check('b153: الكلمة المستخدمة تتشال من الشرائح — جذع + case-insensitive + بتتحفظ', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const stem = src.slice(src.indexOf('function wordStem('), src.indexOf('function wordsUsedIn('));
+  const f = new Function(stem + '; return wordStem;')();
+  assert(f('working') === 'work' && f('works') === 'work' && f('Work') === 'work', 'الجذع مش موحّد: ' + f('working') + '/' + f('works'));
+  assert(f('appointment') === 'appointment', 'الجذع بياكل كلمة سليمة');
+  const mark = src.slice(src.indexOf('function markWordsUsed('), src.indexOf('function wordsLeft('));
+  assert(/S\.wordsUsed\[id\]/.test(mark) && /save\(\)/.test(mark), 'الحالة مش بتتحفظ');
+  const left = src.slice(src.indexOf('function wordsLeft('), src.indexOf('function chatHelp('));
+  assert(/used\.indexOf\(wordStem\(w\)\) < 0/.test(left), 'الفلترة مش بالجذع');
+  const send = src.slice(src.indexOf('b153: كلمات استخدمها'), src.indexOf('b153: كلمات استخدمها') + 200);
+  assert(/markWordsUsed\(TALK\.t\.id, txt\)/.test(send), 'مش بيتسجل عند الإرسال');
+  const help = src.slice(src.indexOf('function chatHelp('), src.indexOf('function chatSkinHtml('));
+  assert(/if \(!ws\.length\) return ''/.test(help), 'البلوك مش بيتشال لما يخلص');
+  assert(!/talkGreet|role === 'assistant'/.test(help), 'بيحسب من كلام المدرّس');
+  return 'جذع · حفظ · بلوك بيتشال';
+});
+
+check('b153: دمج رفوف الجمل بمجموعة الجمل — والراوتس القديمة شغالة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const g = src.slice(src.indexOf('function sentGroups()'), src.indexOf('function screenSentTopic('));
+  assert(/sigOf/.test(g) && /bySig/.test(g), 'مفيش دمج بالبصمة');
+  assert(/\.sort\(\)\.join\('\|'\)/.test(g), 'البصمة مش مجموعة الجمل');
+  assert(/senttopic/.test(src) && /data-sentshelf/.test(src), 'راوت الموضوع أو الرفوف القديمة اتشالت');
+  return 'دمج بالجمل · الراوتس شغالة';
+});
+
+check('b153: الأفاتار سطر واحد + الشريط مغمّق', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* b154: الأفاتار بقى عنصر واحد .tav بسطر واحد */
+  const n = (src.match(/avChip\(/g) || []).length;
+  assert(n >= 3, 'الأفاتار مش على العنصر الموحّد: ' + n);
+  const head = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  const tav = head.slice(head.indexOf('.tav{'), head.indexOf('.tav.cur{'));
+  assert(/white-space:nowrap/.test(tav) && /line-height:1/.test(tav) && /align-items:center/.test(tav), 'الأفاتار مش سطر واحد');
+  assert(!/border-radius:50%;background:#5b34e8[^`]*>A1</.test(src), 'لسه فيه أفاتار قديم');
+  const nav = head.slice(head.indexOf('.nav button{'), head.indexOf('.nav button.on{'));
+  assert(/color:var\(--ink2\)/.test(nav), 'الشريط لسه بلون باهت');
+  return 'tav ×' + n + ' · nowrap · ink2';
+});
+
+check('b153: مؤشر «خلصت س من ص أسئلة» بيتحدث وبيتحفظ', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const f = src.slice(src.indexOf('function askDoneOf('), src.indexOf('function wordsLeft('));
+  assert(/S\.askDone/.test(f) && /save\(\)/.test(f), 'الحالة مش بتتحفظ');
+  assert(/Math\.min\(Number\(total\)/.test(f), 'مفيش سقف للعدد');
+  assert(src.indexOf('markAskDone(TALK.t.id') >= 0, 'مش بيتحدث عند الإجابة');
+  assert(/خلصت \$\{fmtAr\(done\)\} من \$\{fmtAr\(qs\.length\)\} أسئلة/.test(src), 'المؤشر مش في صفحة الموضوع');
+  assert(/width:\$\{pct\}%/.test(src), 'مفيش شريط تقدم');
+  return 'عدّاد + شريط + حفظ';
+});
+
+/* ================= ٥٫٤٦٤ (b154): تلميع + العيبين ================= */
+check('b154: الحقل ممنوع يفضل مقفول — مهلة ٢٠ث + «جرّب تاني»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const w = src.slice(src.indexOf('function talkWatchdog('), src.indexOf('function talkDown('));
+  assert(/20000/.test(w) && /TALK\.busy = false/.test(w) && /TALK\.pending = 0/.test(w), 'الحارس مش بيرجّع الحقل');
+  assert(/مقدرتش أرد، جرّب تاني/.test(w), 'مفيش سطر الخطأ');
+  assert(/talkWatchdog\(\)/.test(src.slice(src.indexOf('function render()'), src.indexOf('function render()') + 200)), 'الحارس مش بيتنادى');
+  assert(/data-talkretry/.test(src) && /talkSend\(\)/.test(src), 'زرار الإعادة مش موصول');
+  assert(/TALK\.busyAt = Date\.now\(\)/.test(src), 'مفيش وقت بداية للانتظار');
+  return '٢٠ث · finally · إعادة';
+});
+
+check('b154: العربي ترجمة حرفية للفقاعة بس — حارس بيرفض الملخص', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const f = src.slice(src.indexOf('function talkArOk('), src.indexOf('function talkSys('));
+  const talkName = () => 'Abdelrahman';
+  const fn = new Function('talkName', f + '; return talkArOk;')(talkName);
+  assert(fn('تمام. ده شغال. شغلك إيه؟', 'Good. That works.', 'What is your job?') === true, 'الترجمة السليمة اترفضت');
+  assert(fn('اسمك عبدالرحمن. من مصر. شغلك إيه؟', 'Good. That works.', 'What is your job?') === false, 'الملخص عدّى');
+  const sys = src.slice(src.indexOf('const AI_TALK_SYS'), src.indexOf('/* الاسم من الحساب'));
+  assert(/LITERAL translation/.test(sys) && /"ar":"تمام. ده شغال. شغلك إيه؟"/.test(sys), 'القاعدة أو المثال مش في البرومبت');
+  assert(/talkArOk\(turn\.ar/.test(src), 'الحارس مش متوصل بالرد');
+  return 'قاعدة + مثال + حارس';
+});
+
+check('b154: عرض ٧٢٠px على الديسكتوب + التلميع (فقاعة/شرائح/إدخال/سجل/شريط/أفاتار)', () => {
+  const head = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/@media \(min-width:1024px\)\{\.talkscreen\{max-width:720px/.test(head), 'مفيش حد ٧٢٠px');
+  assert(/class="screen talkscreen"/.test(src), 'الشاشة مش عليها كلاس العرض');
+  ['\\.tbub\\{', '\\.wchip\\{', '\\.tbar\\{', '\\.trow\\{', '\\.tav\\{', '\\.tprog\\{'].forEach((k) => {
+    assert(new RegExp(k).test(head), 'ناقص ستايل ' + k);
+  });
+  const bub = head.slice(head.indexOf('.tbub{'), head.indexOf('.tbub .ten{'));
+  assert(/linear-gradient\(160deg, rgba\(91,52,232,\.11\), rgba\(91,52,232,\.05\)\)/.test(bub), 'تدرّج الفقاعة مش زي المواصفة');
+  assert(/rgba\(91,52,232,\.18\)/.test(bub) && /var\(--r-bub\)/.test(bub), 'حد أو زاوية الفقاعة مش زي المواصفة');
+  assert(/--r-bub:18px/.test(head) && /--r-log:14px/.test(head), 'توكنز الزوايا الجديدة ناقصة');
+  assert(/--blob-op:\.45/.test(head), 'الخلفية مش متغمّقة');
+  assert(/radial-gradient\(60% 30% at 50% 0%, rgba\(91,52,232,\.07\)/.test(head), 'تدرّج أعلى الصفحة ناقص');
+  assert(/--card-shadow:0 1px 2px rgba\(23,16,51,\.05\), 0 8px 20px -16px/.test(head), 'ظل الكروت مش زي المواصفة');
+  const prog = head.slice(head.indexOf('.tprog{'), head.indexOf('.tprog>i{'));
+  assert(/height:3px/.test(prog), 'شريط التقدم مش ٣px');
+  const tav = head.slice(head.indexOf('.tav{'), head.indexOf('.tav.cur{'));
+  assert(/width:32px;height:32px/.test(tav), 'الأفاتار مش ٣٢');
+  return '٧٢٠px + فقاعة + شرائح + إدخال + سجل + ٣px + أفاتار';
+});
+
+check('b154: العدادات العربية بأرقام هندية + اسم وحدة ٥', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const f = src.slice(src.indexOf('const fmtAr ='), src.indexOf('\n', src.indexOf('const fmtAr =')));
+  const fmtAr = new Function(f.replace('const fmtAr =', 'return') + ';')();
+  assert(fmtAr(3) === '٣' && fmtAr(27) === '٢٧', 'التحويل مش هندي: ' + fmtAr(3));
+  assert(/خلصت ' \+ fmtAr\(/.test(src), 'عدّاد التقدم مش هندي');
+  assert(/if \(Number\(n\) === 5\) return 'الفلوس والأسعار'/.test(src), 'وحدة ٥ ماغيّرتش اسمها');
+  return '٣/٧ هندي + الفلوس والأسعار';
+});
+
+check('b154: «أسئلة جديدة» بتضيف مكتبة — مفيش تكرار، ترقيم مستمر', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const gen = src.slice(src.indexOf('async function talkAskGen('), src.indexOf('/* b142/b147: ٥ أشكال'));
+  assert(/lib\.concat\(fresh\)/.test(gen), 'مفيش إضافة للمكتبة');
+  assert(/talkQNear\(/.test(gen) && /dup\) return;/.test(gen), 'مفيش استبعاد للمكرر');
+  assert(/b: batch/.test(gen), 'المجموعة الجديدة مش متعلّمة');
+  assert(/مفيش جديد، جرّب تاني/.test(gen), 'مفيش رسالة «مفيش جديد»');
+  const acc = src.slice(src.indexOf('function qaAccordion('), src.indexOf('function qaFlip('));
+  assert(/arNum\(i \+ 1\)/.test(acc), 'الترقيم مش مستمر');
+  assert(/جديد/.test(acc), 'مفيش فاصل «جديد» بين المجموعات');
+  assert(src.indexOf('arNum(qs.length)') >= 0, 'العداد مش ديناميكي بأرقام هندية');
+  return 'مكتبة · dedupe · جديد · ترقيم مستمر';
 });

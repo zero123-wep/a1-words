@@ -46,13 +46,14 @@
   --on-solid:#FFFFFF;
   --shadow:0 18px 40px -28px rgba(30,20,70,.34), 0 2px 6px -4px rgba(30,20,70,.08);
   --appbg:
+    radial-gradient(60% 30% at 50% 0%, rgba(91,52,232,.07), transparent 70%),
     radial-gradient(90% 55% at 100% 0%, #F0ECFF 0%, transparent 60%),
     radial-gradient(70% 45% at 0% 100%, #EAF7F1 0%, transparent 62%),
     linear-gradient(180deg,#FAF9F6 0%, #F7F6F3 55%, #F5F4F1 100%);
   --b1c:radial-gradient(circle at 35% 35%,#D9D0FF,#F1EDFF 55%,transparent 72%);
   --b2c:radial-gradient(circle at 35% 35%,#A9EFDA,#E9FBF4 55%,transparent 72%);
   --b3c:radial-gradient(circle at 35% 35%,#FFE3AE,#FFF7E7 60%,transparent 72%);
-  --blob-op:.42;
+  --blob-op:.45;
   --hero-grad:linear-gradient(160deg,#6A45F0 0%,#5B34E8 45%,#4A22D0 100%);
   --glow-c:rgba(91,52,232,.30);
   --mini-bg:#FFFFFF;
@@ -63,8 +64,9 @@
   --quiz-grad:linear-gradient(160deg,#FFFFFF,#FAF9FF);
   --ico-grad:linear-gradient(150deg,rgba(91,52,232,.10),rgba(14,159,110,.08));
   --card-in:inset 0 1px 0 rgba(255,255,255,.9);
-  --card-shadow:0 14px 34px -24px rgba(30,20,70,.30), 0 1px 3px -2px rgba(30,20,70,.06);
+  --card-shadow:0 1px 2px rgba(23,16,51,.05), 0 8px 20px -16px rgba(23,16,51,.35);
   --r:26px;
+  --r-bub:18px; --r-log:14px;
 
   --card:#FFFFFF; --paper:#FFFFFF; --sunken:#F2F3F7; --ink2:#4A4F5C; --ink3:#676C79;}
 html[data-theme="dark"]{
@@ -171,7 +173,8 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 .nav .inner{display:flex;gap:4px;background:var(--nav-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border:1px solid var(--line2);border-radius:var(--r-card);padding:7px;box-shadow:var(--card-shadow);width:100%;max-width:452px}
 .nav button{flex:1;min-height:44px;min-width:44px;border:0;background:transparent;border-radius:var(--r-card);padding:8px 2px;font-family:inherit;font-size:11px;
-  font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:.24s cubic-bezier(.2,.9,.3,1)}
+  font-weight:800;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:.24s cubic-bezier(.2,.9,.3,1)}
+.nav button svg{opacity:.85}
 .nav button.on{color:#fff;background:linear-gradient(140deg,#8B7CFF,#4B3AE0);box-shadow:0 12px 24px -14px rgba(99,85,232,.8)}
 .nav svg{width:19px;height:19px}
 .nav button{position:relative}
@@ -1032,7 +1035,10 @@ input.search{border-radius:var(--r-card);font-size:15px}
 .nav{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:var(--nav-bg);
   border-top:1px solid var(--line);box-shadow:0 -6px 18px -14px rgba(23,16,51,.5);backdrop-filter:blur(18px)}
 .nav .inner{gap:2px;border:0;border-radius:0;padding:0;box-shadow:none;max-width:480px;background:var(--nav-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.nav button{font-size:11px;font-weight:600;gap:5px;padding:7px 2px;border-radius:var(--r-card);color:var(--muted)}
+.nav button{font-size:11px;font-weight:600;gap:5px;padding:7px 2px;border-radius:var(--r-card);color:var(--ink2);transition:background .18s,color .18s}
+.nav button.on{background:rgba(91,52,232,.10);color:var(--violet);padding:6px 10px}
+.nav button svg{width:24px;height:24px}
+.nav button .lbl,.nav button span{font-size:11px;font-weight:700}
 .nav button.on{background:transparent;color:var(--violet);box-shadow:none}
 .nav button.on svg{stroke-width:2.3}
 /* ٦ تابات على الشاشات الضيقة: مسافات أضيق عشان التسميات ما تتزنقش */
@@ -1500,6 +1506,40 @@ html[data-theme="dark"] .stage.done{color:#E3DEFF}
 .convspk{flex:none;width:30px;height:30px;min-height:30px;padding:0;opacity:.8}
 .convline.me{background:var(--tint-violet);border-inline-start:4px solid var(--violet);border-radius:var(--r-card);margin:7px 0;padding:9px 10px;border-bottom:0}
 .convtag{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:var(--violet);border-radius:var(--r-pill);padding:1px 7px;margin-inline-start:6px;vertical-align:middle}
+
+/* ===== b154: تلميع شاشة المحادثة (قيم محلل التصميم) ===== */
+.talkscreen{max-width:100%}
+@media (min-width:1024px){.talkscreen{max-width:720px;margin-left:auto;margin-right:auto}}
+.tbub{background:linear-gradient(160deg, rgba(91,52,232,.11), rgba(91,52,232,.05));border:1px solid rgba(91,52,232,.18);border-radius:var(--r-bub) var(--r-bub) var(--r-bub) 6px;box-shadow:0 1px 2px rgba(23,16,51,.04),0 14px 30px -22px rgba(91,52,232,.55);padding:13px 15px}
+.tbub .ten{font-size:16px;font-weight:600;line-height:1.5;text-align:left;color:var(--ink)}
+.tbub .tar{margin-top:8px;padding-top:9px;border-top:1px solid rgba(91,52,232,.12);font-size:13px;font-weight:500;color:#6E6885;line-height:1.6;text-align:right}
+html[data-theme="dark"] .tbub{background:linear-gradient(160deg, rgba(154,139,255,.16), rgba(154,139,255,.07));border-color:rgba(154,139,255,.26);box-shadow:0 14px 30px -22px rgba(154,139,255,.35)}
+html[data-theme="dark"] .tbub .tar{color:#A8AEC4;border-top-color:rgba(154,139,255,.18)}
+.wchip{background:rgba(14,159,110,.08);border:1px solid rgba(14,159,110,.22);color:#0B5A44;font-size:13px;font-weight:700;padding:10px 14px;border-radius:var(--r-pill);box-shadow:0 2px 0 rgba(14,159,110,.20);white-space:nowrap;font-family:inherit}
+.wchip:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(14,159,110,.20)}
+html[data-theme="dark"] .wchip{background:rgba(18,238,146,.10);border-color:rgba(18,238,146,.26);color:#8FF3C4;box-shadow:0 2px 0 rgba(18,238,146,.18)}
+.tbar{display:flex;align-items:center;gap:8px;padding:8px 0 14px}
+.tbar input{flex:1;min-width:0;background:#FBFAFF;border:1px solid rgba(23,16,51,.10);box-shadow:inset 0 1px 2px rgba(23,16,51,.04);border-radius:var(--r-bub);padding:13px 14px;font-family:inherit;color:var(--ink)}
+.tbar input::placeholder{font-size:15px;color:var(--muted)}
+html[data-theme="dark"] .tbar input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none;color:var(--ink)}
+.tmic{width:48px;min-width:48px;height:52px;border-radius:var(--r-bub);background:rgba(91,52,232,.10);border:1px solid rgba(91,52,232,.22);color:var(--violet);display:grid;place-items:center;font-family:inherit}
+.tmic.on{background:#5B34E8;color:#fff;animation:tpulse 1.2s ease-in-out infinite}
+@keyframes tpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.tsend{width:52px;min-width:52px;height:52px;border-radius:var(--r-bub);box-shadow:0 3px 0 #4A22D0}
+.tsend:active{transform:translateY(2px);box-shadow:none}
+.tlog{display:flex;flex-direction:column}
+.tlog>.trow+.trow{border-top:1px solid rgba(23,16,51,.06)}
+html[data-theme="dark"] .tlog>.trow+.trow{border-top-color:rgba(255,255,255,.07)}
+.trow{padding:10px 12px;border-radius:var(--r-log);background:none}
+.trow .tname{font-size:12px;font-weight:700;color:var(--ink2)}
+.trow .tar2{font-size:13px;color:#4A4F5C;line-height:1.65}
+.trow .ten2{font-size:15px;line-height:1.5;text-align:left}
+.tav{width:32px;height:32px;border-radius:var(--r-pill);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1;white-space:nowrap;letter-spacing:0;flex:none;overflow:hidden;background:rgba(91,52,232,.10);color:var(--violet);border:1px solid rgba(91,52,232,.18)}
+.tav.cur{box-shadow:0 0 0 2px var(--violet)}
+.tprog{height:3px;background:var(--track);overflow:hidden;border-radius:0}
+.tprog>i{display:block;height:3px;background:#5B34E8;transition:width .35s}
+.qcard{border-inline-start:3px solid rgba(91,52,232,.30);box-shadow:var(--card-shadow)}
+
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */
