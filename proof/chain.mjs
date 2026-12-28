@@ -69,6 +69,23 @@ window.addEventListener('load', function(){
       check('كتابة: مفيش «مش قادر أراجع» على الشاشة', body.indexOf('مش قادر أراجع') < 0, body.replace(/\s+/g,' ').slice(0, 90));
       check('كتابة: فيه قرار (تحقق تاني أو التالي)', !!document.querySelector('[data-lfnext],[data-lfcheck]'), '');
 
+      var n = 0;
+      window.fetch = function(url){
+        n++;
+        if (n === 4) return resp(200, { content: 'OK' });
+        if (String(url).indexOf('rest/v1') > -1) return resp(200, []);
+        return resp(401, { error: 'unauthorized' });
+      };
+      LF = { k:'write', id:'write-1', u:{ n:1, ar:'الوحدة ١', en:'Unit 1' }, steps:[{ t:'write', open:true, judge:'open', ar:'اكتب جملة عن نفسك', model:'', minWords:0, keys:[], why:'' }], i:0, ok:0, wrong:0, picked:null, typed:'', res:null, spkBest:0 };
+      LF.typed = 'I has two brothers';
+      route = { name:'lflow', k:'write', id:'write-1' };
+      render();
+      var in2 = document.getElementById('lfIn'); if (in2) { in2.value = LF.typed; }
+      var b2 = document.querySelector('[data-lfcheck]'); if (b2) b2.click();
+      await new Promise(function(r){ setTimeout(r, 1200); });
+      check('سلسلة: الرابع رد → الحكم من الموديل', LF.res === true, 'res=' + JSON.stringify(LF.res));
+      check('سلسلة: اتنادى أكتر من مزوّد قبل ما يرد', n >= 4, 'n=' + n);
+
       /* ٤) شاشة الكلام: كل المزوّدين رفضوا → الحكم محلي، مش «مش قادر» */
       window.aiOnline = function(){ return true; };
       window.tsayJudge = function(){ return Promise.resolve(null); };

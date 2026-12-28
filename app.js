@@ -11434,7 +11434,8 @@ function lfOpenCheck(txt, st) {
       try { S.diag = S.diag || {}; S.diag.blindOk = (S.diag.blindOk || 0) + 1; S.diag.lastBlind = String(txt || '').slice(0, 80); save(); } catch (e) {}
       finish(true, [], 'ai'); return;
     }
-    if (r.ok && (!base.ok || fatal.length)) { local(); return; }                        /* الشرط أو الجرامر مش متحقق */
+    /* الموديل هو الحكم: لو قال «تمام» بنمشي بقوله، والقواعد المحلية ملاحظات.
+       المحلي ما يسبقش الموديل — مكانه آخر السلسلة بس. */
     finish(r.ok && hard.length === 0 ? true : r.ok, notes, 'ai');
   }).catch(() => local());
 }
