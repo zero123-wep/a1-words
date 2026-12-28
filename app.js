@@ -10478,6 +10478,29 @@ function lfDomainOk(prompt, word) {
   }
   return false;
 }
+/* مجال السؤال → مواضيع الكلمات اللي تنفع معاه */
+function lfDomainOk(prompt, word) {
+  const MAP = [
+    [/ساكن|البيت|شقة|أوضة|جيران|بيتك/, ['home', 'house', 'family', 'place']],
+    [/أكل|فطار|غدا|عشا|مطعم|قهوة|شاي/, ['food', 'drink']],
+    [/شغل|بتشتغل|دراسة|جامعة|مدرسة/, ['work', 'school', 'job', 'study']],
+    [/عيلة|عيلتك|أخو|أخت|أب|أم/, ['family', 'people']],
+    [/ميعاد|ساعة|وقت|يوم|تصحى|أسبوع/, ['time', 'day', 'routine', 'numbers']],
+    [/بتشتري|مقاس|سعر|فلوس|محل/, ['shop', 'clothes', 'money', 'shopping']],
+    [/دكتور|تعبان|صحة|دوا/, ['health', 'body', 'medicine']],
+    [/مكان|تروح|رحلة|سفر|شارع/, ['place', 'city', 'travel', 'transport']],
+    [/هواية|بتحب|لعب|موسيقى|رياضة/, ['hobby', 'sport', 'free', 'games']]
+  ];
+  const pr = String(prompt || '');
+  const w = String(word || '').toLowerCase();
+  if (!pr || !w) return false;
+  const hit = WORDS.filter((x) => String(x.en || '').toLowerCase() === w)[0];
+  const wTopic = String((hit && hit.t) || '').toLowerCase();
+  for (let i = 0; i < MAP.length; i++) {
+    if (MAP[i][0].test(pr)) return MAP[i][1].some((k) => wTopic.indexOf(k) >= 0);
+  }
+  return false;
+}
 function lfComposeOpen(id, info, salt, avoid) {
   /* كلمات الدرس نفسها بس — ومن نفس موضوع الدرس لو احتجنا نكمّل.
      قبل 5.326 كان بيكمّل من بنك الكلمات كله بالهاش، فكان بيطلب «اكتب عن أكلك المفضل
@@ -10500,10 +10523,13 @@ function lfComposeOpen(id, info, salt, avoid) {
   /* كلمة واحدة لكل سؤال: كلمتين في جملة واحدة = جزئين = مستحيل على اللي بيكتب بالريكورد */
   /* كلمة واحدة، وبس لو من مجال السؤال. كلمة عشوائية من الدرس = سؤال مستحيل
      («بتقول لصاحبك إنك ساكن فين… فيها take و get»). مفيش كلمة من المجال = مفيش شرط كلمة. */
-  const wordsTxt = w1 ? ('كلمة «' + w1 + '»') : '';
   let sit = (lfSeed('t' + id + salt) % 2) === 1;
   if (avoid === 'situation') sit = false;
   if (avoid === 'self') sit = true;
+  /* كلمة واحدة، وبس لو من مجال السؤال. كلمة عشوائية = سؤال مستحيل
+     («بتقول لصاحبك إنك ساكن فين… فيها take و get»). مفيش كلمة من المجال = مفيش شرط كلمة. */
+  const promptTxt = sit ? LF_SITU[lfSeed(id + 's' + salt) % LF_SITU.length] : LF_SELF[lfSeed(id + 'e' + salt) % LF_SELF.length];
+  const wordsTxt = (w1 && lfDomainOk(promptTxt, w1)) ? ('كلمة «' + w1 + '»') : '';
   if (sit) {
     const sc = LF_SITU[lfSeed(id + 's' + salt) % LF_SITU.length];
     return { type: 'situation', ar: sc + '. اكتب الرد بجملة كاملة' + (wordsTxt ? ' فيها ' + wordsTxt + '.' : '.'), model: '', minWords: 1, why: '' };
@@ -10790,7 +10816,7 @@ function screenLFlow(k, id) {
         <b style="font-size:14px">${st.ar}</b>
         <button class="spk big" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}" style="margin:12px auto 0;width:74px;height:74px" aria-label="اسمع">${ico('vol', 26)}</button>
         <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}">${ico('vol', 14)} اسمع تاني</button>
-        <input id="lfIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write what you hear…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:12px">
+        <input id="lfIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write what you hear…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res === true ? 'disabled' : ''} style="margin-top:12px">
         ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
           : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'صح ✓' : 'قريب'}</b><span class="fbline">${res ? '' : 'الجملة الصح:'}</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${st.say}</span></div>
              <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">${ico('chev', 15)} كمّل</button>`}
@@ -10818,7 +10844,7 @@ function screenLFlow(k, id) {
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:14px">رتّب الكلمات: ${it.ar || ''}</b>
-        <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">${it.words.map((w, i) => `<button class="btn ghost" style="padding:9px 12px" data-lforder="${i}">${w}</button>`).join('')}</div>
+        <div class="row" dir="ltr" style="gap:6px;flex-wrap:wrap;margin-top:10px;direction:ltr">${it.words.map((w, i) => `<button class="btn ghost" style="padding:9px 12px" data-lforder="${i}">${w}</button>`).join('')}</div>
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write the sentence…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:12px">
         ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
           : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'صح ✓' : 'مش مظبوط'}</b><span class="fbline">الصح:</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${it.a}</span></div>
@@ -10872,7 +10898,8 @@ function screenLFlow(k, id) {
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
         ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b><span class="spin"></span> بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات — تقدر تعدّل إجابتك في أي وقت</span></div>`
-          : (res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>` : panel)}
+          : (res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
+            : panel + (res === false ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق تاني</button>` : ''))}
         ${noteLine}
         ${(st.open || typeof aiCoachHTML !== 'function') ? '' : aiCoachHTML()}
       </div>
@@ -11321,9 +11348,11 @@ function lfCheck() {
       return;
     } else if (st.judge === 'fix') {
       /* معيار صريح: الصيغة الصح موجودة والغلطة اتشالت، وبعدها المثال النموذجي كامل */
-      ok = lfFixOk(txt, st);
+      /* أي إجابة على «صحّح الجملة» لازم تمر على قواعد المصحّح — كان بيدي ✓ على «He don't like tea» */
+      const bad = lfOpenStrict(txt).filter((n) => !lfSoftNote(n));
+      ok = lfFixOk(txt, st) && bad.length === 0;
       LF.near = false;
-      LF.wjline = ok ? '' : ('كان المفروض: ' + String(st.model || ''));
+      LF.wjline = ok ? '' : (bad.length ? bad[0] : ('كان المفروض: ' + String(st.model || '')));
     } else {
       const n = lfNorm(txt), toks = n.split(' ').filter(Boolean);
       const target = st.model || st.say || '';

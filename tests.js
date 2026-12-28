@@ -1218,7 +1218,7 @@ check('أسئلة الكتابة المتولّدة: كلمة واحدة لكل 
     throw new Error('الدالة ' + n + ' مش مقفولة');
   };
   const src = ['LF_SITU', 'LF_SELF'].map(grabC).join('\n')
-    + ['lfSeed', 'lfSpecWords', 'lfComposeOpen'].map(grabF).join('\n')
+    + ['lfSeed', 'lfSpecWords', 'lfDomainOk', 'lfComposeOpen'].map(grabF).join('\n')
     + '\nreturn { lfComposeOpen };';
   const M = new Function('WORDS', src)(WORDS);
   const topics = [...new Set(WORDS.map((w) => w.t))];
