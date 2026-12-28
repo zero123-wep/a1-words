@@ -1858,7 +1858,7 @@ check('الحكم على الشاشة: «تمام»/«قربت» بس + محاو
   const rec = h.slice(h.indexOf('function recFeedback('), h.indexOf('function speechPanel('));
   const pan = (h.slice(h.indexOf('function speechPanel('), h.indexOf('function speakCheck(')) + rec)
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-  assert(/ok \? 'تمام' : \(heard \? 'قربت' : 'سمعتك'\)/.test(pan), 'الليبلات مش «تمام»/«قربت»');
+  assert(/d\.same \? 'تمام — سمعتك صح' : \(heard \? 'قربت' : 'سمعتك'\)/.test(pan), 'الليبلات مش «تمام»/«قربت»');
   assert(!/جرّب تقول/.test(pan), '«جرّب تقول» رجع للتلميح');
   /* b53: «محتاج تصحيح» مش من كلام المكوّن — العنوان «تمام»/«قربت»/«سمعتك» بس */
   const recOnly = rec.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -2626,7 +2626,8 @@ check('b36: قسم «النماذج» بيقرا من سجل نداءات حقي
   /* b53: النداء الناجح بقى بيسجل اسم الموديل والمزوّد كمان */
   assert(/aiUseRec\(tag0, true, '', \{ provider: _prov, model: _model \}\)/.test(src), 'النداء الناجح مش بيتسجل');
   /* b53: النداء الفاشل بقى بيسجل المزوّد كمان */
-  assert(/aiUseRec\(\(opt && opt\.tag\) \|\| 'other', false, 'http' \+ r\.status, \{ provider:/.test(src), 'النداء الفاشل مش بيتسجل');
+  /* b54: سبب الرفض الحقيقي (نص الرد) بقى بيتسجل مع الحالة */
+  assert(/aiUseRec\(\(opt && opt\.tag\) \|\| 'other', false, 'http' \+ r\.status \+ ' · ' \+/.test(src), 'النداء الفاشل مش بيتسجل');
   assert(/function aiModelsCard\(\)/.test(src) && /\$\{aiModelsCard\(\)\}/.test(src), 'الكارت مش مركّب في الإعدادات');
   assert(/AI_PURPOSES/.test(src) && /توصية الدرس/.test(src) && /تصحيح الكتابة/.test(src) && /المحادثة/.test(src) && /النطق/.test(src), 'مفيش صفوف المسارات');
   assert(/tag: 'reco'/.test(src) && /tag: 'fix'/.test(src) && /tag: 'talk'/.test(src) && /tag: 'pron'/.test(src), 'المسارات مش موسومة');
@@ -2640,7 +2641,8 @@ check('b36: قسم «النماذج» بيقرا من سجل نداءات حقي
 check('b53b: التوصية بتبعت الغلطات والكتالوج كاملين + الـid المرفوض بيتبدّل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* النداء بيمشي بالرسالة كاملة — القص عند ٩٠٠ كان بيقطع آخر الرسالة */
-  assert(/aiCall\(coachMsgs\(msg, 6000\)/.test(src), 'الرسالة لسه بتتقص عند ٩٠٠');
+  /* b54: ٦٠٠٠ كان كبير على الدالة (٤٠٠) — ٢٦٠٠ */
+  assert(/aiCall\(coachMsgs\(msg, 2600\)/.test(src), 'الرسالة لسه بتتقص عند ٩٠٠');
   assert(/String\(userText \|\| ''\)\.slice\(0, lim\)/.test(src), 'القص مش متحكم فيه');
   /* آخر الرسالة فيه الغلطات والكتالوج */
   const a = src.indexOf("const msg = 'TASK: pick ONE lesson");
@@ -2664,7 +2666,8 @@ check('b53a: تعليمات واحدة + مُحقِّق واحد لكل المو
   assert(/const AI_SPEC = \{/.test(src), 'مفيش AI_SPEC');
   assert(/const sys = \(AI_SPEC\.sys \+ ' ' \+ AI_SPEC\.style\)/.test(src), 'التعليمات مش من AI_SPEC');
   assert(!/const sys = TUTOR_IDENTITY\.slice/.test(src), 'لسه فيه نسخة تعليمات قديمة');
-  assert(/spec: AI_SPEC\.id/.test(src), 'الـspec مش مبعوت مع النداء');
+  /* b54: الدالة رفضت الحقل الزيادة (٤٠٠) — التعليمات بتتبني محليًا من AI_SPEC ومايتبعتش وسم */
+  assert(!/spec: AI_SPEC\.id/.test(src), 'حقل spec رجع للـpayload');
   /* مُحقِّق واحد + الرد المرفوض بيتبدّل بموديل تاني */
   assert(/function validateReply\(raw, opt\)/.test(src), 'مفيش validateReply');
   assert(/kind: 'bad-schema'/.test(src), 'الرد المرفوض مش بيروح لموديل تاني');

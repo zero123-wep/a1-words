@@ -2964,7 +2964,7 @@ function recoKick() {
       + 'LAST MISTAKES (newest first):\n' + misTxt
       + (RECO_FIX ? ('\n' + RECO_FIX) : '');
     const recoIds = f.cat.reduce((a, sk) => a.concat(sk.lessons.map((l) => String(l.id))), []);
-    aiQueue(() => aiCall(coachMsgs(msg, 6000), { timeout: 16000, maxTokens: 260, tag: 'reco', expect: 'json', ids: recoIds }), 0).then((raw) => {
+    aiQueue(() => aiCall(coachMsgs(msg, 2600), { timeout: 16000, maxTokens: 260, tag: 'reco', expect: 'json', ids: recoIds }), 0).then((raw) => {
       RECO_BUSY = 0;
       const o = recoParse(raw);
       if (!o) { aiUseBad('reco', 'رد غير مقروء'); return; }
@@ -5266,6 +5266,8 @@ function svSentenceHtml(s, hl, plain) {
   return { en: html, done: done, key: key };
 }
 /* ---------- ١) الرفوف ---------- */
+/* b54: ألوان الوحدات في القايمة المضغوطة (بتقسّم القايمة بصريًا) */
+const SVC = ['#5B34E8', '#0E9F6E', '#D97706', '#DC2626', '#0891B2', '#7C3AED'];
 function screenSent() {
   const studied = sentStudiedList();
   const saved = sentSavedList();
@@ -5283,14 +5285,11 @@ function screenSent() {
          <div class="svres">${res.map((s, i) => svCardHtml(s, SENTQ, s.u, i)).join('')}</div>`
       : `<p class="svempty">مفيش جملة فيها الكلمة دي — جرّب كلمة تانية.</p>`) : ''}
     ${!SENTQ ? `
-    ${rev.length ? `<button class="qrow" data-svreview="1" style="margin-top:14px">
-      <span class="ic" style="color:var(--warn)">${ico('bolt', 18)}</span>
-      <span class="tx"><b>محتاجة مراجعة</b><i>${rev.length === 1 ? 'جملة واحدة محتاجة مراجعة' : cnt(rev.length, 'sentence') + ' محتاجة مراجعة'}</i></span>
-    </button>` : ''}
-    <button class="qrow" data-svsaved="1" style="margin-top:14px">
-      <span class="ic" style="color:var(--violet)">${ico('book', 18)}</span>
-      <span class="tx"><b>حصيلتي</b><i>${saved.length ? (saved.length === 1 ? 'جملة واحدة في حصيلتك' : cnt(saved.length, 'sentence') + ' في حصيلتك') : 'الجمل اللي هتحفظها هتتجمع هنا'}</i></span>
-    </button>
+    <!-- b54: «حصيلتي» و«محتاجة مراجعة» شرايط رفيعة ٣٦px فوق — مش كروت واخدة مساحة -->
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button data-svsaved="1" style="flex:1;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--violet);cursor:pointer">حصيلتي · ${fmt(saved.length)}</button>
+      ${rev.length ? `<button data-svreview="1" style="flex:1;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-amber);border:1px solid rgba(217,119,6,.2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--on-amber);cursor:pointer">محتاجة مراجعة · ${fmt(rev.length)}</button>` : ''}
+    </div>
     <div class="sect" style="margin:18px 0 8px"><span class="st">الرفوف</span><span class="kbd" style="font-size:11.5px">${fmt(units.length)} رف</span></div>
     ${units.map((u) => {
       const n = Number(u.unit);
@@ -5299,10 +5298,16 @@ function screenSent() {
       /* b36: مفيش أقفال — كل رف بيتفتح في أي وقت، واللي لسه مابدأهوش باهت شوية بس */
       const started = done > 0 || (typeof unitPassed === 'function' && UNITS_N[n] && unitPassed(UNITS_N[n].id));
       const ttl = UAR_N[n] || '';
-      return `<button class="qrow" data-sentshelf="${n}" style="${started ? '' : 'opacity:.6'}">
-        <span class="ic" style="color:${started ? 'var(--violet)' : 'var(--muted)'}">${ico('book', 18)}</span>
-        <span class="tx"><b>وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</b><i>${c ? cnt(c, 'sentence') : 'لسه فاضية'}${done ? ' · خلصت ' + fmt(done) : ''}</i></span>
-        <span style="flex:none;color:var(--muted);margin-inline-start:6px">${ico('chev', 14, 'transform:rotate(180deg)')}</span>
+      /* b54 (شكل «ج» المثبّت): سطر ٤٨px — بادج رقم بلون الوحدة · عنوان سطر واحد · شريط ٣px · عدد الجمل · السهم جنب النص */
+      const col = SVC[n % SVC.length];
+      const pctBar = c ? Math.round((Math.min(done, c) / c) * 100) : 0;
+      return `<button data-sentshelf="${n}" style="width:100%;height:48px;display:flex;align-items:center;gap:8px;padding:0 9px;margin:0 0 5px;background:var(--surface);border:1px solid var(--line);border-radius:11px;font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.65'}">
+        <span style="flex:none;width:24px;height:24px;border-radius:7px;background:${col}1f;color:${col};display:grid;place-items:center;font-size:10.5px;font-weight:900">${fmt(n)}</span>
+        <span style="flex:1;min-width:0;font-size:11.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</span>
+        <!-- b54: السهم جنب النص مباشرةً، مش في أقصى الشمال -->
+        <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
+        <span style="flex:none;width:54px;height:3px;border-radius:99px;background:var(--track2);overflow:hidden"><i style="display:block;height:3px;width:${pctBar}%;background:${col};border-radius:99px"></i></span>
+        <span style="flex:none;font-size:9.5px;font-weight:700;color:var(--muted);min-width:34px;text-align:left">${c ? cnt(c, 'sentence') : 'لسه فاضية'}</span>
       </button>`;
     }).join('')}` : ''}
   </div>`;
@@ -5415,13 +5420,14 @@ function deckHtml(n, list) {
     </div>
     <div style="height:2px;border-radius:999px;background:var(--track);overflow:hidden;margin-bottom:2px"><i style="display:block;height:100%;width:${pct}%;background:var(--violet)"></i></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;transform:translateY(-8%)">
-      <div style="margin:0 auto;width:88%;background:var(--tint-violet);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px">
+      <div style="margin:0 auto;width:88%;background:var(--tint-violet);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px 14px">
         <div style="display:flex;align-items:center;gap:10px;justify-content:center;width:100%">
-          <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:33px;line-height:1.4;font-weight:800;text-align:center;cursor:pointer">${en}</div>
+          <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:33px;line-height:1.4;font-weight:800;text-align:center;cursor:pointer;pointer-events:none">${en}</div>
           <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:28px;height:28px;color:var(--violet);background:rgba(255,255,255,.6);flex:none">${ico('vol', 17)}</button>
         </div>
-        <div style="min-height:56px;display:flex;align-items:flex-start;justify-content:center;margin-top:12px;width:100%">
-          <div data-decktr="${escH(s.id)}" style="${open ? 'opacity:1' : 'opacity:0;visibility:hidden'};transition:opacity .18s ease;background:rgba(255,255,255,.75);border-radius:16px;padding:10px 16px;text-align:center">
+        <!-- b54: السلوت المحجوز للترجمة نزل من ٥٦ لـ٤٠px عشان الفراغ تحت الجملة يختفي -->
+        <div style="min-height:40px;height:${open ? 'auto' : '40px'};overflow:hidden;display:flex;align-items:flex-start;justify-content:center;margin-top:6px;width:100%">
+          <div data-decktr="${escH(s.id)}" style="${open ? 'opacity:1' : 'opacity:0;visibility:hidden'};transition:opacity .18s ease;background:rgba(255,255,255,.75);border-radius:16px;padding:8px 14px;text-align:center">
             <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
           </div>
         </div>
@@ -6462,7 +6468,8 @@ function recFeedback(res, opts) {
   const ok = unavail ? false : (verdict ? !!verdict.ok : !!(res && res.ok));
   const d = srDiffUI(heard, correct);
   const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : (o.note ? [o.note] : []);
-  const title = d.same ? 'تمام — سمعتك صح' : (ok ? 'تمام' : (heard ? 'قربت' : 'سمعتك'));
+  /* b54: أي فرق ظاهر في «اللي سمعته/الصح» = «قربت»، مش «تمام» */
+  const title = d.same ? 'تمام — سمعتك صح' : (heard ? 'قربت' : 'سمعتك');
   const retry = o.retry === false ? '' : `<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" ${o.retryAttr || 'data-recagain'}="1">دوس المايك وقولها تاني</button>`;
   const skip = o.skip === false ? '' : `<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" ${o.skipAttr || 'data-recwrite'}="1">${o.skipLabel || 'تمام — كمّل بالكتابة'}</button>`;
   return `<div data-recfeedback="1">
@@ -14574,12 +14581,16 @@ function aiPost(ep, msgs, ms, opt) {
     fetch(url, {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined, spec: AI_SPEC.id }),
+      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined }),
       signal: ctl.signal
     }).then((r) => {
       if (!r.ok) {
         return r.text().then((t) => {
-          try { aiUseRec((opt && opt.tag) || 'other', false, 'http' + r.status, { provider: (ep && ep.name) || '', model: '' }); } catch (e3) {}
+          /* b54: السبب الحقيقي للـ٤٠٠ كان بيتخبى — بنسجل نص الرد نفسه */
+          try {
+            let _b = t; try { const _j = JSON.parse(t); _b = _j.message || _j.error || _j.detail || _j.msg || t; } catch (e4) {}
+            aiUseRec((opt && opt.tag) || 'other', false, 'http' + r.status + ' · ' + String(_b || '').replace(/\s+/g, ' ').slice(0, 80), { provider: (ep && ep.name) || '', model: '' });
+          } catch (e3) {}
           let body = null; try { body = JSON.parse(t); } catch (err) { body = t; }
           const e = new Error('http' + r.status);
           e.status = r.status; e.body = body;
@@ -14886,7 +14897,7 @@ function aiUseRows() {
 function aiModelsCard() {
   const rows = aiUseRows();
   const last = Number((aiUseMap() || {}).last || 0);
-  const stTxt = (r) => r.state === 'ok' ? r.why
+  const stTxt = (r) => r.state === 'ok' ? (r.lastModel ? 'بيستخدم ' + bdi(r.lastModel) : r.why)
     : r.state === 'rejected' ? ('آخر نداء اترفض' + (r.why_bad ? ' — ' + bdi(r.why_bad) : '') + ' · بيستخدم البديل')
     : 'لسه ماتناداش';
   return `<div class="card" style="margin-top:12px;padding:16px">
@@ -16213,11 +16224,10 @@ function tsayModalHtml(S0) {
   const du = srDiffUI(heard, correctSay);
   /* b53: جسم المودال من نفس المكوّن الواحد — مفيش مودال بيتصرف لوحده */
   const rec = recFeedback({ heard: heard, target: correctSay, ok: ok, why: note, verdict: (missWord ? { ok: false, notes: ['كلمة «' + missWord + '» ما وصلتش'] } : null) },
-    { retryAttr: 'data-tsaymodalretry', skipAttr: 'data-tsaymodalok', retry: !ok, skip: !ok });
+    { retryAttr: 'data-tsaymodalretry', skipAttr: 'data-tsaymodalok', retry: true, skip: true });
   return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
     ${badge(ok ? 'ok' : 'mid', ok ? 'check' : (heardOnly ? 'vol' : 'pen'))}
     ${rec}
-    ${ok ? acts('ok', false) : ''}
   </div></div>`;
 }
 function screenTSay() {
@@ -17596,9 +17606,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.355';
+const APP_VER = '5.356';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'f7c3d7a';
+const BUILD_SHA = '3ebea7c';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
