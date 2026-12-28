@@ -56,6 +56,31 @@ const out = await p.evaluate(() => {
       if (lc && vv && lc.videoId === vv.videoId) bad.push(l.id + ': الاستماع هو نفسه شرح الكلمات');
     });
   });
+  /* ===== ٦٣ مدخل: كل فيديو شرح عربي معتمد، أو مدخل عليه نوت عربي، ومفيش id مشترك ===== */
+  const entries = [];
+  VIDEOS.forEach((v) => entries.push({ table: 'VIDEOS', key: v.topic, id: ytId(v), lbl: v.lbl || '', ar: v.ar || 0 }));
+  Object.keys(GVID).forEach((k) => entries.push({ table: 'GVID', key: k, id: ytId(GVID[k]), lbl: GVID[k].lbl || '', ar: GVID[k].ar || 0 }));
+  Object.keys(PVID).forEach((k) => entries.push({ table: 'PVID', key: k, id: ytId(PVID[k]), lbl: PVID[k].lbl || '', ar: PVID[k].ar || 0 }));
+  entries.forEach((e) => {
+    if (!e.id) bad.push(e.table + ':' + e.key + ': مفيش videoId صالح');
+    if (!e.ar && !e.lbl) bad.push(e.table + ':' + e.key + ': لا معتمد عربي ولا عليه نوت');
+    if (e.ar && e.lbl) bad.push(e.table + ':' + e.key + ': عليه نوت ومعتمد عربي في نفس الوقت');
+  });
+  /* ممنوع نفس الفيديو في موضوعين */
+  const byId = {};
+  entries.forEach((e) => { const t = e.table + ':' + e.key; byId[e.id] = byId[e.id] || []; if (byId[e.id].indexOf(t) < 0) byId[e.id].push(t); });
+  Object.keys(byId).forEach((id) => { if (byId[id].length > 1) bad.push('فيديو ' + id + ' مستخدم في ' + byId[id].join(' + ')); });
+  /* الوحدات: فيديو الكلمات لازم id صالح، وميتكررش بين موضوعين مختلفين */
+  const uarByTopic = {};
+  Object.keys(UAR).forEach((u) => {
+    const v = UAR[u];
+    if (!v || !/^[A-Za-z0-9_-]{6,}$/.test(String(v.videoId || ''))) bad.push('وحدة ' + u + ': videoId مش صالح');
+    const tp = unitTopic(U[u]);
+    uarByTopic[v.videoId] = uarByTopic[v.videoId] || {};
+    uarByTopic[v.videoId][tp] = 1;
+  });
+  Object.keys(uarByTopic).forEach((id) => { const tps = Object.keys(uarByTopic[id]); if (tps.length > 1) bad.push('فيديو كلمات ' + id + ' في موضوعين: ' + tps.join('+')); });
+
   /* صفر عنوان مكرر */
   ['read', 'listen', 'write', 'speak'].forEach((k) => {
     const seen = {};
@@ -66,10 +91,11 @@ const out = await p.evaluate(() => {
     if (vocabVideoForLesson(k, l.id)) withVocab++;
     if (grammarVideoForLesson(k, l.id)) withGrammar++;
   }));
-  return { total, bad, titles, withVocab, withGrammar };
+  const stats = { entries: entries.length, approved: entries.filter((e) => e.ar).length, labelled: entries.filter((e) => e.lbl).length, vocab: Object.keys(UAR).length };
+  return { total, bad, titles, withVocab, withGrammar, stats };
 });
 console.log(JSON.stringify(out));
 if (out.bad.length) { console.error('BAD (' + out.bad.length + ') ' + out.bad.slice(0, 6).join(' | ')); await b.close(); if (srv) srv.kill(); process.exit(1); }
-console.log('PLAN OK — ' + out.total + ' درس · شرح كلمات ' + out.withVocab + '/' + out.total + ' · شرح قاعدة ' + out.withGrammar + '/' + out.total + ' · ٠ مخالف');
+console.log('PLAN OK — ' + out.total + ' درس · شرح كلمات ' + out.withVocab + '/' + out.total + ' · شرح قاعدة ' + out.withGrammar + '/' + out.total + ' · مداخل ' + out.stats.entries + ' (عربي معتمد ' + out.stats.approved + ' · عليه نوت ' + out.stats.labelled + ') · وحدات ' + out.stats.vocab + ' · ٠ مخالف');
 await b.close();
 if (srv) srv.kill();
