@@ -958,9 +958,9 @@ check('الأرقام: كل واجهة المنصة لاتينية (33 يظهر 
   assert(/function allDigitsLatin\(root\)/.test(html), 'allDigitsLatin مش موجودة');
   assert(html.indexOf('allDigitsLatin(app)') >= 0, 'المسحة مش موصولة بالرسم');
   assert(html.indexOf('arDigitsOnly(app)') < 0, 'المسحة الهندية القديمة لسه موصولة');
-  const m = html.match(/const AR_NUM_RUN = [^\n]*\nfunction toLatDigits\(str\) \{[\s\S]*?\n\}/);
+  const m = html.match(/function toLatDigits\(str\) \{[\s\S]*?\n\}/);
   assert(m, 'toLatDigits مش موجودة');
-  const f = new Function(m[0] + '; return toLatDigits;')();
+  const f = new Function('const AR_NUM_RUN = /[\\u0660-\\u0669\\u06F0-\\u06F9]+/g;' + m[0] + '; return toLatDigits;')();
   assert(f('٣٣') === '33', '٣٣ مش 33: ' + f('٣٣'));
   assert(f('٢٠') === '20', '٢٠ مش 20: ' + f('٢٠'));
   assert(f('خلصت ٣١ من ٤٥ درس') === 'خلصت 31 من 45 درس', 'السطر العربي مش لاتيني');

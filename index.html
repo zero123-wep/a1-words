@@ -1528,40 +1528,32 @@ function fixLtrDigits(root) {
 /* ===== أرضية خط النص العربي: ١٢٫٥px في مكان واحد =====
    المراجع أثبت إن ٣ عيوب النهاردة (٤٥→٤٠ · ٣٣→٣ · «أسئال» بدل «أسئلة») كلهم من مقاس ١١–١١٫٥px،
    مش من الأرقام ولا من الإملاء. القاعدة هنا مرة واحدة: أي عنصر نصه عربي وماينزلش تحت ١٢٫٥px. */
-const MIN_AR_FONT = 12.5;
-function minArabicFont(root) {
-  try {
-    if (!root || !root.querySelectorAll || typeof getComputedStyle !== 'function') return 0;
-    const els = root.querySelectorAll('*');
-    let n = 0;
-    for (let i = 0; i < els.length; i++) {
-      const el = els[i];
-      if (el.children && el.children.length) continue;      /* أوراق بس */
-      const t = el.textContent || '';
-      if (!/[\u0600-\u06FF]/.test(t)) continue;
-      let cs;
-      try { cs = getComputedStyle(el); } catch (e) { continue; }
-      if (!cs || parseFloat(cs.fontSize) >= MIN_AR_FONT) continue;
-      try {
-        if (el.closest && el.closest('svg')) continue;
-        el.style.fontSize = MIN_AR_FONT + 'px';
-        n++;
-      } catch (e) { /* سيبها */ }
-    }
-    return n;
-  } catch (e) { return 0; }
-}
 
 /* ===== قرار المفكر (٢٨ ديسمبر): كل أرقام الواجهة لاتينية =====
    العلة في الخط نفسه (٥ و٠ بيتقروا نقطة، ٣٣ بتتقري ٣) مش في المقاس، فالحل نظام واحد لاتيني
    في كل واجهة. الأرقام العربية الهندية في النصوص بتتحوّل هنا مرة واحدة بعد كل رسم. */
 const AR_NUM_RUN = /[\u0660-\u0669\u06F0-\u06F9]+/g;
+const AR_NUM_ANY = /[\u0660-\u0669\u06F0-\u06F9]/;   /* بلا g: .test() على regex بـg بيحرّك lastIndex ويخطّي عُقد */
 function toLatDigits(str) {
   return String(str || '')
     .replace(AR_NUM_RUN, (d) => d.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
       .replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x06F0)))
     /* الفواصل والنسبة العربية بتفضل عربية بعد تحويل الأرقام → «75٪» و«1٬184» مختلط */
     .replace(/\u066C/g, ',').replace(/\u066B/g, '.').replace(/\u066A/g, '%');
+}
+function zeroSlots(root) {
+  try {
+    if (!root || !root.querySelectorAll) return 0;
+    const els = root.querySelectorAll('*');
+    let n = 0;
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      if (el.children && el.children.length) continue;
+      const t = (el.textContent || '').trim();
+      if (t === '0' || t === '\u0660') { el.textContent = '\u2014'; n++; }   /* «—» في الخانة الرقمية */
+    }
+    return n;
+  } catch (e) { return 0; }
 }
 function allDigitsLatin(root) {
   try {
@@ -1570,7 +1562,7 @@ function allDigitsLatin(root) {
     const w = doc.createTreeWalker(root, 4 /* SHOW_TEXT */, null);
     const hits = [];
     let t;
-    while ((t = w.nextNode())) { if (t.nodeValue && AR_NUM_RUN.test(t.nodeValue)) hits.push(t); }
+    while ((t = w.nextNode())) { if (t.nodeValue && AR_NUM_ANY.test(t.nodeValue)) hits.push(t); }
     let n = 0;
     hits.forEach((node) => {
       const v = node.nodeValue;
@@ -1592,63 +1584,7 @@ function latToArDigits(str) {
   return String(str || '').replace(/[A-Za-z][A-Za-z0-9]*(?:[.\-][0-9A-Za-z]+)*|[0-9]+(?:\.[0-9]+)+|[0-9]+/g, (m) =>
     (/^[0-9]+$/.test(m) ? m.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[+c]) : m));
 }
-function arDigitsOnly(root) {
-  try {
-    if (!root || !root.querySelectorAll || typeof getComputedStyle !== 'function') return 0;
-    const els = root.querySelectorAll('*');
-    let n = 0;
-    for (let i = 0; i < els.length; i++) {
-      const el = els[i];
-      if (el.children && el.children.length) continue;          /* أوراق بس */
-      const t = el.textContent || '';
-      if (!/[\u0600-\u06FF]/.test(t) || !/[0-9]/.test(t)) continue;
-      let ltr = false;
-      try { ltr = !!(el.closest && el.closest('[dir="ltr"],.en,.enw,.prw,input,textarea,code,pre')); } catch (e) { ltr = false; }
-      if (ltr) continue;
-      /* النص اللي فيه حروف لاتينية كتير = جملة إنجليزية، مايتلمسش */
-      const latinLetters = (t.match(/[A-Za-z]/g) || []).length;
-      const arabicLetters = (t.match(/[\u0621-\u064A]/g) || []).length;
-      if (latinLetters > arabicLetters) continue;
-      el.textContent = latToArDigits(t);
-      n++;
-    }
-    return n;
-  } catch (e) { return 0; }
-}
 
-const AR_RUN = /[\u0660-\u0669\u06F0-\u06F9]+/g;
-function markArDigits(root) {
-  try {
-    if (!root || typeof document === 'undefined' || !root.ownerDocument) return 0;
-    const doc = root.ownerDocument || document;
-    const w = doc.createTreeWalker(root, 4 /* SHOW_TEXT */, null);
-    const hits = [];
-    let t;
-    while ((t = w.nextNode())) { if (t.nodeValue && AR_RUN.test(t.nodeValue)) hits.push(t); }
-    let n = 0;
-    hits.forEach((node) => {
-      const pe = node.parentElement;
-      try {
-        if (pe && pe.closest && pe.closest('script,style,.adg,[dir="ltr"],.en,.enw,.prw,input,textarea')) return;
-      } catch (e) { return; }
-      const v = node.nodeValue;
-      const frag = doc.createDocumentFragment();
-      let last = 0, m;
-      AR_RUN.lastIndex = 0;
-      while ((m = AR_RUN.exec(v))) {
-        if (m.index > last) frag.appendChild(doc.createTextNode(v.slice(last, m.index)));
-        const sp = doc.createElement('span');
-        sp.className = 'adg';
-        sp.textContent = m[0];
-        frag.appendChild(sp);
-        last = m.index + m[0].length;
-      }
-      if (last < v.length) frag.appendChild(doc.createTextNode(v.slice(last)));
-      if (node.parentNode) { node.parentNode.replaceChild(frag, node); n++; }
-    });
-    return n;
-  } catch (e) { return 0; }
-}
 
 /* ================= لوحة تغذية راجعة موحّدة ================= */
 /* fbPanel({tone:'ok'|'warn'|'neutral', title, lines:[string | {text, kind:'mine'|'right'|'rule'|'model'}], tip, actions:[{label, kind:'continue'|'replay'|'close'}]}) */
@@ -15641,6 +15577,7 @@ function render() {
   app.innerHTML = html;
   try { fixLtrDigits(app); } catch (e) { failNote('مسحة الأرقام', e); }
   try { allDigitsLatin(app); } catch (e) { failNote('أرقام لاتينية', e); }
+  try { zeroSlots(app); } catch (e) { failNote('خانات الصفر', e); }
   app.classList.toggle('still', sameRoute);
   bind();
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
