@@ -11773,6 +11773,10 @@ function screenProgress() {
     </div>
 
 
+    <div class="card" style="padding:11px 14px;margin-top:10px;text-align:center">
+      <span class="sub" style="font-size:11.5px;font-weight:700">النسخة <span class="en" dir="ltr">${APP_VER}</span> · بناء <span class="en" dir="ltr">${BUILD_SHA}</span></span>
+    </div>
+
     <div class="card" style="padding:13px 14px;margin-top:10px">
       <b style="font-size:14px">قراءة سريعة</b>
       ${strong ? `<p class="sub" style="margin-top:6px;font-size:12.5px">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class="en">${fmt(strong.acc)}٪</span> في <span class="en">${fmt(strong.drills)}</span> تدريب.</p>` : `<p class="sub" style="margin-top:6px;font-size:12.5px">لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
@@ -15739,7 +15743,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.332';
+const APP_VER = '5.333';
+/* بصمة البناء: build.sh بيحط أول ٧ حروف من الكوميت مكان d15c021 */
+const BUILD_SHA = 'd15c021';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -16526,6 +16532,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then((reg) => {
     const notify = () => { try { showUpdateBar(APP_VER); } catch (e) {} };
+    /* المتصفح بيؤجّل فحص sw.js — فبنسأله بنفسنا في كل فتحة وكل رجوع للتبويب.
+       لما اسم الكاش يتغير، النسخة الجديدة تتسجّل، والتحديث يظهر في الشريط. */
+    const ask = () => { try { reg.update(); } catch (e) {} };
+    ask();
+    setTimeout(ask, 4000);
+    try { document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(); }); } catch (e) {}
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
       if (!nw) return;

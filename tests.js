@@ -610,10 +610,10 @@ check('B13: المايك لو ما ردّش، الشاشة بتقول وتفضل
 
 check('نسخة واحدة لكل إصدار: APP_VER وCACHE متطابقين', () => {
   const v = (html.match(/const APP_VER = '([0-9.]+)'/) || [])[1];
-  assert(v === '5.332', 'APP_VER = ' + v + ' (المفروض 5.332)');
+  assert(v === '5.333', 'APP_VER = ' + v + ' (المفروض 5.333)');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const c = (sw.match(/const CACHE = '([^']+)'/) || [])[1] || '';
-  assert(c.indexOf('5.332') >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار');
+  assert(c.indexOf('5.333') >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار');
   /* اسم الكاش لازم يكون مشتق من هاش البناء نفسه (مش مكتوب بالإيد) */
   const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'index.html'))).digest('hex').slice(0, 8);
   assert(c === 'a1w-v' + v + '-' + h, 'CACHE = ' + c + ' والمفروض a1w-v' + v + '-' + h + ' (هاش البناء)');
@@ -1710,4 +1710,25 @@ check('البارسر بيسامح رد من غير ليبل: تنصيص = SAY،
   assert(v && v.say === 'I live in Giza.', 'SAY مش متلقط من التنصيص: ' + JSON.stringify(v && v.say));
   assert(v && /اسمك/.test(v.hint), 'HINT مش متلقط من السطر العربي: ' + JSON.stringify(v && v.hint));
   return 'SAY + HINT من غير ليبل';
+});
+
+check('بصمة البناء في index.html = كوميت الهيد نفسه', () => {
+  const h = LFG.html;
+  const m = h.match(/const BUILD_SHA = '([^']*)'/);
+  assert(m, 'BUILD_SHA مش موجودة في index.html');
+  assert(m[1] !== '__BUILD_SHA__', 'البناء ما استبدلش البصمة (الليس-هولدر لسه)');
+  let head = '';
+  try { head = cp.execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: ROOT }).toString().trim(); } catch (e) { return 'git مش متاح — اتخطى'; }
+  assert(m[1] === head, 'البصمة ' + m[1] + ' مش كوميت الهيد ' + head + ' — البناء قديم');
+  /* وعلامة ظاهرة في شاشة «تقدّمي»، مش مخفية */
+  assert(/النسخة <span class="en" dir="ltr">\$\{APP_VER\}<\/span> · بناء/.test(h), 'علامة النسخة مش ظاهرة في تقدّمي');
+  return 'بناء ' + m[1];
+});
+
+check('الـSW بيسأل عن نسخة جديدة في كل فتح (مش مستني المتصفح)', () => {
+  const h = LFG.html;
+  const seg = h.slice(h.indexOf("navigator.serviceWorker.register('./sw.js')"), h.indexOf("navigator.serviceWorker.register('./sw.js')") + 900);
+  assert(/reg\.update\(\)/.test(seg), 'مفيش reg.update() — المتصفح بيؤجّل الفحص');
+  assert(/visibilitychange/.test(seg), 'مفيش فحص عند الرجوع للتبويب');
+  return 'update + visibilitychange';
 });

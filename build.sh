@@ -20,6 +20,14 @@ def compact(p):
 
 head = (root / 'head.html').read_text(encoding='utf-8')
 app  = (root / 'app.js').read_text(encoding='utf-8')
+
+# بصمة البناء: أول ٧ حروف من الكوميت — تتبدل في البناء بس، والمصدر بيفضل بليس-هولدر
+import subprocess
+try:
+    sha = subprocess.check_output(['git', 'rev-parse', '--short=7', 'HEAD'], cwd=str(root)).decode().strip()
+except Exception:
+    sha = 'local'
+app = app.replace('__BUILD_SHA__', sha)
 cloud = (root / 'cloud.js').read_text(encoding='utf-8')
 app = app + '\n' + cloud
 
