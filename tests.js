@@ -1538,7 +1538,7 @@ check('مسار الشاشة: كل خطوة say بتطلع بسؤال مكتوب
     for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
     throw new Error('الدالة ' + n + ' مش مقفولة');
   };
-  const src = [grabC('LF_TYPES'), grabC('LFBANK'), grabF('lfSayKind'), grabF('lfShuffle'), grabF('lfStepFromQ')].join('\n')
+  const src = [grabC('LF_TYPES'), grabC('LFBANK'), grabF('lfSayKind'), grabF('lfShuffle'), grabF('lfSplitQs'), grabF('lfStepFromQ')].join('\n')
     + '\nreturn { lfStepFromQ: lfStepFromQ, LFBANK: LFBANK };';
   const M = new Function(src)();
   const bad = [];
@@ -2051,6 +2051,82 @@ check('محادثات الوحدات: ٤٥ محادثة، كل سطر إنجلي
   assert(seg.length > 300, 'convHtml مش موجودة');
   assert(!/aiCall|tsayJudge|aiQueue/.test(seg), 'عرض المحادثة بينادي موديل');
   assert(/data-say=/.test(seg), 'مفيش زرار سماع لكل سطر');
-  assert(/دورك/.test(seg), 'أسطر المتعلّم مش معلّمة');
+  /* ٥٫٣٤٢: التمييز بالجهة واللون والاسم — مش بشارة، وممنوع «دورك» */
+  assert(!/دورك/.test(seg), 'لفظ «دورك» لسه في المحادثة');
+  assert(/crow\$\{me \? ' me' : ''\}/.test(seg) || /class="crow/.test(seg), 'أسطر المتعلّم مش على ناحية لوحدها');
+  assert(/cbub/.test(seg) && /cspk/.test(seg), 'الفقاعة أو زرار السماع مش موجودين');
+  assert(/class="cw"/.test(seg) && /You/.test(seg), 'اسم المتكلم مش فوق الفقاعة');
   return lines + ' سطر · ' + learner + ' للمتعلّم';
+});
+
+/* ================= ٥٫٣٤٢ (b26): سؤال المدرّب عربي دايمًا + بند الكلام سؤال واحد ================= */
+function b26Fns() {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const grabF = (n) => {
+    const at = html.indexOf('\nfunction ' + n + '(');
+    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
+    const open = html.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < html.length; i++) {
+      const c = html[i];
+      if (c === '{') depth++;
+      else if (c === '}') { depth--; if (depth === 0) return html.slice(at, i + 2); }
+    }
+    throw new Error('الدالة ' + n + ' مش مقفولة');
+  };
+  const names = ['talkHasAr', 'talkKeyWord', 'talkAskFor', 'talkStripList', 'talkFixReply', 'talkReplyParts', 'lfSplitQs', 'lfSayKind'];
+  const src = names.map(grabF).join('\n')
+    + '\nreturn { talkHasAr, talkKeyWord, talkAskFor, talkFixReply, talkReplyParts, lfSplitQs, lfSayKind };';
+  return { M: new Function('TALK', 'TALK_ASK_BANK', src)(null, ['What else can you tell me?']), html };
+}
+const B26 = b26Fns();
+const AR = /[\u0600-\u06FF]/;
+
+check('b26: سؤال المدرّب عربي دايمًا ومش فاضي (٦ حالات من ردود الموديل)', () => {
+  const cases = [
+    { say: 'Nice sentence! Where do you go at the weekend?', lu: 'I will buy milk and eggs' },
+    { say: 'Good. Tell me more about transport.', lu: 'I take the bus to work' },
+    { say: 'I will buy milk and eggs.', lu: 'I will buy milk and eggs' },
+    { say: 'قولّي أكتر عن اللبن؟', lu: 'I buy milk every day' },
+    { say: '', lu: 'My sister will cook dinner' },
+    { say: 'Great work today.', lu: 'Hello' }
+  ];
+  const bad = [];
+  cases.forEach((c, i) => {
+    const r = B26.M.talkReplyParts(c.say, c.lu, 1, 'المواصلات');
+    if (!r.ask || !String(r.ask).trim()) bad.push('#' + i + ' فاضي');
+    else if (!AR.test(r.ask)) bad.push('#' + i + ' مش عربي: ' + r.ask);
+    if (/[A-Za-z]{3}/.test(String(r.ask).replace(/«[^»]*»/g, ''))) bad.push('#' + i + ' فيه إنجليزي: ' + r.ask);
+  });
+  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
+  return cases.length + ' حالة · كلها عربي ومش فاضية';
+});
+
+check('b26: السؤال بيبني على آخر جملة قالها المستخدم مش على موضوع الجلسة', () => {
+  const r = B26.M.talkReplyParts('Nice! Where do you go at the weekend?', 'I will buy milk and eggs', 1, 'المواصلات');
+  assert(!/المواصلات/.test(r.ask), 'السؤال رجع لموضوع الجلسة: ' + r.ask);
+  assert(!/^وكمّل معايا: قولّي حاجة تانية عن/.test(r.ask), 'السؤال وقع على الرد العام: ' + r.ask);
+  assert(/(تاكل|milk|eggs)/.test(r.ask), 'السؤال مبناش على كلامه: ' + r.ask);
+  const r2 = B26.M.talkReplyParts('Good.', 'I want to buy a bicycle', 1, 'المواصلات');
+  assert(/bicycle/i.test(r2.ask), 'السؤال مذكرش كلمة المستخدم: ' + r2.ask);
+  return 'لبن وبيض → سؤال أكل · bicycle → «قلت «bicycle»»';
+});
+
+check('b26: السؤال العربي بيتقرا صوتيًا بالعربي (من العربي مش من الإنجليزي)', () => {
+  assert(/callSay\(_say \|\| turn\.say, _rp\.ask\)/.test(B26.html), 'النداء مش بيبعت السؤال العربي');
+  assert(/ttsSpeak\(_arPart, 'ar'/.test(B26.html), 'مفيش قراءة عربية للسؤال');
+  assert(!/callSay\(turn\.say \+ \(turn\.ask \? ' ' \+ turn\.ask : ''\)\)/.test(B26.html), 'لسه بيقرا السؤال الإنجليزي');
+  assert(/_at = _raw\.search/.test(B26.html), 'فصل العربي عن الإنجليزي مش موجود في callSay');
+  assert(/_enOnly \? ttsSpeak\(_enOnly, 'en'/.test(B26.html), 'الإنجليزي مايتكلمش لوحده');
+  return 'callSay(en, ar) → ttsSpeak(ar, ar)';
+});
+
+check('b26: بند الكلام = سؤال واحد (البند المركّب بيتقسّم)', () => {
+  const q = 'إيه اسمك؟ وساكن فين؟ وبتحب تاكل إيه؟';
+  const parts = B26.M.lfSplitQs(q);
+  assert(parts.length === 3, 'التقسيم طلع ' + parts.length + ': ' + JSON.stringify(parts));
+  assert(parts.every((x) => /[?؟]$/.test(x)), 'جزء مش سؤال');
+  assert(B26.M.lfSplitQs('إيه اسمك؟').length === 1, 'سؤال واحد اتقسّم');
+  assert(B26.M.lfSplitQs('I like tea. What about you?').length === 1, 'جملة عادية اتقسمت');
+  return '٣ أسئلة في بند واحد → ٣ بنود';
 });

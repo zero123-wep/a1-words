@@ -23,7 +23,9 @@ window.addEventListener('load', function(){
       check('فيها أسطر', lines() > 2, 'lines=' + lines());
       var txt = box ? box.textContent : '';
       check('كل سطر إنجليزي وعربي', /[A-Za-z]{3}/.test(txt) && /[\u0600-\u06FF]/.test(txt), txt.slice(0, 60));
-      check('أسطر المتعلّم معلّمة «دورك»', /دورك/.test(txt), '');
+      check('مفيش «دورك» على الشاشة', !/دورك/.test(txt), '');
+      check('أسطر المتعلّم على ناحية لوحدها بلون مختلف', document.querySelectorAll('.crow.me .cbub.me').length > 0, 'me=' + document.querySelectorAll('.crow.me .cbub.me').length);
+      check('اسم المتكلم فوق أول فقاعة لكل واحد', document.querySelectorAll('.cw').length >= 2, 'cw=' + document.querySelectorAll('.cw').length);
       check('فيها زرار سماع لكل سطر', document.querySelectorAll('[data-say]').length >= lines(), 'spk=' + document.querySelectorAll('[data-say]').length);
       var before = lines();
       var hb = document.querySelector('[data-convhide]');

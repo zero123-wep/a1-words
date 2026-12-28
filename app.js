@@ -10790,10 +10790,23 @@ function lfSayVerdict(v) {
   const bad = (v.answers === false || v.correct === false);
   return { ok: !bad, notes: bad ? [v.why || v.hint || 'الجملة مش بتجاوب على السؤال. جرّب رد مباشر على اللي اتطلب.'] : [] };
 }
+/* بند الكلام = سؤال واحد. النص اللي فيه أكتر من سؤال بيتقسّم بنود مستقلة. */
+function lfSplitQs(txt) {
+  const s = String(txt || '').trim();
+  const parts = s.split(/(?<=[?؟])\s+/).map((x) => x.trim()).filter(Boolean);
+  if (parts.length < 2) return [s];
+  const qs = parts.filter((x) => /[?؟]$/.test(x));
+  return qs.length >= 2 ? qs : [s];
+}
 function lfStepFromQ(q, k) {
   const base = { gen: 1, qtype: q.type, typeLabel: (LF_TYPES[q.type] || {}).label || '' };
   if (q.say) return Object.assign({}, base, { t: 'mcq', item: { q: q.ar, opts: q.opts, a: q.a, why: q.why }, say: q.say });
-  if (k === 'speak') return Object.assign({}, base, { t: 'say',
+  if (k === 'speak') {
+    const qs = lfSplitQs(q.ar);
+    return Object.assign({}, base, { t: 'say', answerType: lfSayKind(q) === 'answer',
+      item: { q: (qs.length > 1 ? qs[0] : q.ar), model: q.model, ar: '', tip: q.why || '', check: q.check || null } });
+  }
+  if (k === '__never') return Object.assign({}, base, { t: 'say',
     /* نوع «إجابة» (سؤال مفتوح: self/situation) بيتحكم على السؤال، ونوع «تقليد» بيتقارن بالنص */
     answerType: lfSayKind(q) === 'answer',
     item: { q: q.ar, model: q.model, ar: '', tip: q.why || '', check: q.check || null } });
@@ -12237,16 +12250,33 @@ function talkStripList(txt, assistantTurns) {
 }
 /* كل رد لازم ينتهي بسؤال واحد بالعربي المصري — لو مفيش سؤال، أو السؤال إنجليزي، نضيف/نبدّل */
 function talkHasAr(x) { return /[\u0600-\u06FF]/.test(String(x || '')); }
+/* كلمة من جملة المستخدم نفسه — السؤال يبني عليها مش على موضوع الجلسة */
+function talkKeyWord(lastUser) {
+  const stop = /^(i|you|he|she|it|we|they|the|a|an|and|or|but|is|am|are|was|were|will|would|can|could|do|does|did|to|in|on|at|of|for|with|my|your|his|her|its|our|their|this|that|very|so|too|not|no|yes|be|have|has|had|go|going|me|him|them|us)$/i;
+  const ws = String(lastUser || '').replace(/[^A-Za-z' ]/g, ' ').split(/\s+/).filter((w) => w && !stop.test(w));
+  if (!ws.length) return '';
+  return ws[ws.length - 1].toLowerCase();
+}
 function talkAskFor(lastUser, topicAr) {
   const s = String(lastUser || '').toLowerCase();
   if (/\b(work|job|school|university|study)\b/.test(s)) return 'وبتشتغل أو بتدرس فين؟';
   if (/\b(family|mother|father|brother|sister|son|daughter)\b/.test(s)) return 'وإيه أكتر حاجة بتحبها في عيلتك؟';
-  if (/\b(food|eat|drink|tea|coffee|rice|chicken)\b/.test(s)) return 'وبتحب تاكل إيه أكتر من ده؟';
+  if (/\b(food|eat|drink|tea|coffee|rice|chicken|cook|cooking|dinner|lunch|breakfast|milk|eggs|bread)\b/.test(s)) return 'وبتحب تاكل إيه أكتر من ده؟';
   if (/\b(home|house|room|flat|city|town|street)\b/.test(s)) return 'وإيه أحسن حاجة في المكان اللي ساكن فيه؟';
   if (/\b(morning|evening|night|time|hour|day)\b/.test(s)) return 'وبتعمل إيه بعد كده عادةً؟';
   if (/\b(friend|friends|meet)\b/.test(s)) return 'وبتقابلهم فين عادةً؟';
+  const kw = talkKeyWord(lastUser);
+  if (kw) return 'قلت «' + kw + '» — قولّي أكتر عنه: إيه اللي بيحصل بعد كده؟';
   const t = String(topicAr || '').trim();
   return t ? ('وكمّل معايا: قولّي حاجة تانية عن ' + t + '؟') : 'وكمّل معايا: قولّي حاجة تانية عن يومك؟';
+}
+/* بيرجّع { say, ask } — ask عربي دايمًا ومش فاضي */
+function talkReplyParts(txt, lastUser, assistantTurns, topicAr) {
+  const say = talkFixReply(txt, lastUser, assistantTurns, topicAr);
+  const parts = String(say).split(/(?<=[.!?؟])\s+/).filter(Boolean);
+  const last = parts.length ? parts[parts.length - 1].trim() : '';
+  const ask = (/[?؟]$/.test(last) && talkHasAr(last)) ? last : talkAskFor(lastUser, topicAr);
+  return { say: say, ask: ask };
 }
 function talkFixReply(txt, lastUser, assistantTurns, topicAr) {
   let s = talkStripList(txt, assistantTurns);
@@ -12346,11 +12376,13 @@ function talkSend() {
     const idx = TALK.msgs.length;
     const _aTurns = TALK.msgs.filter((m) => m.role === 'assistant').length;
     const _lastUser = (TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || {}).content || '';
-    const _say = talkFixReply(turn.say, _lastUser, _aTurns, (TALK.t && (TALK.t.ar || TALK.t.name)) || '');
-    TALK.msgs.push({ role: 'assistant', say: _say || turn.say, note: turn.note, ask: turn.ask, content: _say || turn.say });
+    const _rp = talkReplyParts(turn.say, _lastUser, _aTurns, (TALK.t && (TALK.t.ar || TALK.t.name)) || '');
+    const _say = _rp.say;
+    TALK.msgs.push({ role: 'assistant', say: _say || turn.say, note: turn.note, ask: _rp.ask, content: _say || turn.say });
     TALK.busy = false; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
-    if (TALK.call) callSay(turn.say + (turn.ask ? ' ' + turn.ask : ''));
+    if (_rp.ask && !talkAskedBefore(_rp.ask)) TALK.asked = (TALK.asked || []).concat([_rp.ask]).slice(-12);
+    if (TALK.call) callSay(_say || turn.say, _rp.ask);
   }).catch((e) => {
     if (!TALK) return;
     TALK.busy = false;
@@ -12361,11 +12393,12 @@ function talkSend() {
       local.say = 'No problem.';
       if (!local.note) local.note = 'معلش — هقوله تاني بالراحة.';
     }
+    local.ask = (/[?؟]$/.test(String(local.ask || '')) && talkHasAr(local.ask)) ? local.ask : talkAskFor(txt, String((TALK.t && (TALK.t.ar || TALK.t.name)) || ''));
     TALK.msgs.push({ role: 'assistant', say: local.say, note: local.note, ask: local.ask, content: local.say, offline: true });
     if (local.ask && local.understood !== false) TALK.asked = (TALK.asked || []).concat([local.ask]).slice(-12);
     TALK.err = talkErrText(e);
     render();
-    if (TALK.call) callSay(local.say + (local.ask ? ' ' + local.ask : ''));
+    if (TALK.call) callSay(local.say, local.ask);
   });
 }
 /* سبب الفشل الحقيقي — بدل ما المحادثة تسكت */
@@ -12566,7 +12599,8 @@ function talkEnFix(i) {
     /* ما نمسحش سؤال أصلي موجود، وما نكررش سؤال اتسأل */
     if (turn.fromJson) {
       m.say = turn.say; m.note = turn.note; m.content = turn.say;
-      if (!m.ask && turn.ask && !talkAskedBefore(turn.ask)) { m.ask = turn.ask; TALK.asked = (TALK.asked || []).concat([turn.ask]).slice(-12); }
+      if (!m.ask || !talkHasAr(m.ask)) m.ask = talkReplyParts(String(m.say || ''), said, 0, String((TALK.t && (TALK.t.ar || TALK.t.name)) || '')).ask;
+      if (m.ask && !talkAskedBefore(m.ask)) TALK.asked = (TALK.asked || []).concat([m.ask]).slice(-12);
     }
     render();
   }).catch(() => { if (!TALK) return; TALK.err = 'مقدرتش أظبط الرد — جرّب تكتب تاني.'; render(); });
@@ -13438,7 +13472,17 @@ function callSay(en, ar) {
   try { srStop(); } catch (e) {}
   TALK.st = 'speak'; TALK.enc = '';
   render();
-  const ok = ttsSpeak(en, 'en', () => { if (!TALK || !TALK.call) return; callListen(); });
+  /* الإنجليزي بصوت إنجليزي والعربي بصوت عربي — مش سطر واحد بصوت غلط */
+  const _raw = String(en || '');
+  const _at = _raw.search(/[\u0600-\u06FF]/);
+  const _enOnly = (_at > 0 ? _raw.slice(0, _at) : _raw).trim();
+  const _arPart = String(ar || '').trim();
+  const _after = () => {
+    if (!TALK || !TALK.call) return;
+    if (_arPart && talkHasAr(_arPart)) { try { ttsSpeak(_arPart, 'ar', () => { if (TALK && TALK.call) callListen(); }); return; } catch (e) {} }
+    callListen();
+  };
+  const ok = _enOnly ? ttsSpeak(_enOnly, 'en', _after) : (setTimeout(_after, 0), true);
   if (!ok) { TALK.st = 'listen'; render(); callListen(); }
 }
 /* رجوع للاستماع من غير تدخل المستخدم */
@@ -13542,27 +13586,37 @@ function convOf(n) {
     return list.filter((c) => Number(c.unit) === Number(n))[0] || null;
   } catch (e) { return null; }
 }
+/* محادثة بين شخصين: رأس فيه اسمين وصورتين، وفقاعات يمين وشمال — مفيش شارات ولا «دورك» */
 function convHtml(n) {
   const c = convOf(n);
   if (!c) return '';
   const hide = !!(CONV && CONV.hide && Number(CONV.n) === Number(n));
-  const rows = (c.lines || []).map((l) => {
+  const lines = c.lines || [];
+  const seen = {};   /* الاسم مرة واحدة بس لكل متكلم — الجهة واللون بيكفّوا بعده */
+  const rows = lines.map((l) => {
     const me = l.who === 'b';
-    if (me && hide) return `<div class="convline me hid" data-convline="${l.n}"><span class="kbd">سطرك — قوله بنفسك</span></div>`;
-    return `<div class="convline${me ? ' me' : ''}" data-convline="${l.n}">
-      <div class="convtx">
-        <b class="en" dir="ltr" style="display:block;font-size:14px;font-weight:800">${escH(l.en)}</b>
-        <span class="sub" style="display:block;font-size:12.5px;margin-top:2px">${escH(l.ar)}${me ? ' <span class="convtag">دورك</span>' : ''}</span>
-      </div>
-      <button class="spk sm convspk" data-say="${String(l.en).replace(/"/g, '&quot;')}" aria-label="اسمع">${ico('vol', 14)}</button>
-    </div>`;
+    const name = me ? 'You' : 'Sara';
+    const head = seen[l.who] ? '' : `<div class="cw">${escH(name)}</div>`;
+    seen[l.who] = 1;
+    if (me && hide) return `<div class="crow${me ? ' me' : ''} hid" data-convline="${l.n}">${head}<div class="cbub me hid"><span class="chid">سطرك — قوله بنفسك</span></div></div>`;
+    return `<div class="crow${me ? ' me' : ''}" data-convline="${l.n}">${head}
+      <div class="cbub${me ? ' me' : ''}">
+        <div class="ctx"><b class="en" dir="ltr">${escH(l.en)}</b><span class="ar" dir="rtl">${escH(l.ar)}</span></div>
+        <button class="spk cspk" data-say="${String(l.en).replace(/"/g, '&quot;')}" aria-label="اسمع">${ico('vol', 12)}</button>
+      </div></div>`;
   }).join('');
-  return `<div class="card" style="padding:14px;margin-top:10px" id="convBox">
-    <div class="between" style="margin-bottom:8px"><b style="font-size:13.5px">محادثة الوحدة ${fmt(n)}</b><span class="kbd" style="font-size:11px">${escH(c.place || '')}</span></div>
-    ${rows}
-    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
-      <button class="btn ghost" style="padding:10px 14px" data-convhide="${n}">${hide ? 'ورجّع أسطري' : 'اخفِ أسطري وجرّب'}</button>
-      <button class="btn ghost" style="padding:10px 14px" data-convsay="${n}">${ico('vol', 15)} اسمع الكل</button>
+  return `<div class="convwrap" id="convBox">
+    <div class="cvhead">
+      <div class="cvttl"><b>محادثة الوحدة ${fmt(n)}</b><span>${escH(c.place || '')}</span></div>
+      <div class="cvpeers">
+        <div class="cvpeer"><span class="cav a">S</span><i>Sara</i></div>
+        <div class="cvpeer"><span class="cav b">Y</span><i>You</i></div>
+      </div>
+    </div>
+    <div class="cvstream">${rows}</div>
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn ghost" style="padding:10px 14px" data-convhide="${n}">${hide ? 'ورجّع أسطري' : 'جرّب: اخفي سطوري'}</button>
+      <button class="btn ghost" style="padding:10px 14px" data-convsay="${n}">${ico('vol', 15)} اسمع المحادثة</button>
     </div>
   </div>`;
 }
@@ -13652,7 +13706,7 @@ function screenTalk() {
     : `<div class="card" style="padding:12px 14px;border-radius:18px">
         <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${escH(m.say || m.content || '')}</div>
         ${m.note ? `<div style="font-size:12px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${bdi(m.note)}</div>` : ''}
-        ${m.ask ? `<div class="en" dir="ltr" style="font-size:14px;font-weight:700;text-align:left;margin-top:6px;color:var(--ink2)">${escH(m.ask)}</div>` : ''}
+        ${m.ask ? (talkHasAr(m.ask) ? `<div class="ar" dir="rtl" style="font-size:14px;font-weight:700;text-align:right;margin-top:6px;color:var(--ink2)">${escH(m.ask)}</div>` : `<div class="en" dir="ltr" style="font-size:14px;font-weight:700;text-align:left;margin-top:6px;color:var(--ink2)">${escH(m.ask)}</div>`) : ''}
       </div>`).join('');
   return `<div class="screen">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:6px">
@@ -14658,7 +14712,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.341';
+const APP_VER = '5.342';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
