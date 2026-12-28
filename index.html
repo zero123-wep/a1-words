@@ -13743,7 +13743,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.277';
+const APP_VER = '5.278';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -14475,6 +14475,8 @@ try { document.addEventListener('visibilitychange', () => { if (document.visibil
 try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { BOOTED = true; }).catch(() => { BOOTED = true; }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 /* الجلسة والتشغيل: localStorage أولًا، ولو ضاع نرجّعهم من IDB */
 try { sess = loadSess(); } catch (e) {}
+/* الجلسة المنتهية مش سبب بوابة دخول: التطبيق بيفتح على الحساب والتجديد بيحصل في الخلفية */
+try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn && CloudAuth.isIn() && CloudAuth.ensureFresh) setTimeout(() => { try { CloudAuth.ensureFresh().catch(() => {}); } catch (e) {} }, 1200); } catch (e) {}
 try { backfillSkills(); } catch (e) {}
 try { Store.kvRestore('a1_sess_v1').then((ok) => { if (ok && !sess) { sess = loadSess(); if (sess) { try { render(); } catch (e) {} } } }).catch(() => {}); } catch (e) {}
 try { Store.kvRestore('a1_run_v2').then((ok) => { if (ok && !RUN) { const r = loadRun(); if (r) RUN = r; } }).catch(() => {}); } catch (e) {}
@@ -14648,20 +14650,42 @@ var CloudAuth = {
     if (r.ok) this._store(r.body);
     return r;
   },
+  _refreshP: null,
+  /* نداء واحد بس في المرة: الـrefresh token بيتحرق بعد أول استخدام، فنداءين متوازيين
+     = التاني بيروح بتوكن ميت → يفشل → كان بيمسح الجلسة ويطلّع المستخدم برّه. */
   async refresh() {
     const s = this.session();
     if (!s || !s.refresh_token) return { ok: false, reason: 'no_refresh' };
-    const r = await cloudAuth('token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) });
-    if (r.ok) this._store(r.body);
-    else this.saveSession(null);
-    return r;
+    if (this._refreshP) return this._refreshP;
+    this._refreshP = (async () => {
+      try {
+        const r = await cloudAuth('token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) });
+        if (r && r.ok) { this._store(r.body); return r; }
+        /* الجلسة تتمسح بس لما السيرفر يرفض الـrefresh token نفسه.
+           شبكة مقطوعة أو ٥٠٠/٥٠٣ مش سبب يطلّع المستخدم برّه. */
+        const st = (r && r.status) || 0;
+        const body = (r && r.body) || {};
+        const code = String((body && (body.error_description || body.error || body.msg || body.message)) || '') + ' ' + JSON.stringify(body || {});
+        const definite = (st === 400 || st === 401 || st === 403) && /invalid_grant|refresh_token_not_found|invalid refresh|token is expired|expired/i.test(code);
+        if (definite) this.saveSession(null);
+        return r || { ok: false, status: st, reason: 'refresh_failed' };
+      } catch (e) {
+        return { ok: false, status: 0, reason: 'network', error: String(e && e.message || e) };
+      } finally {
+        this._refreshP = null;
+      }
+    })();
+    return this._refreshP;
   },
   async ensureFresh() {
     const s = this.session();
     if (!s) return null;
     if (s.expires_at && s.expires_at > Date.now()) return s;
     const r = await this.refresh();
-    return r.ok ? this.session() : null;
+    if (r && r.ok) return this.session();
+    /* فشل شبكة/سيرفر: نرجّع الجلسة القديمة زي ما هي بدل null — الطلب اللي مستني
+       مايفشلش، والسيرفر هو اللي يقرر لو التوكن مرفوض. */
+    return this.session() || null;
   },
   async signOut() {
     const s = this.session();

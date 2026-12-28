@@ -12343,7 +12343,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.277';
+const APP_VER = '5.278';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13075,6 +13075,8 @@ try { document.addEventListener('visibilitychange', () => { if (document.visibil
 try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { BOOTED = true; }).catch(() => { BOOTED = true; }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 /* الجلسة والتشغيل: localStorage أولًا، ولو ضاع نرجّعهم من IDB */
 try { sess = loadSess(); } catch (e) {}
+/* الجلسة المنتهية مش سبب بوابة دخول: التطبيق بيفتح على الحساب والتجديد بيحصل في الخلفية */
+try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn && CloudAuth.isIn() && CloudAuth.ensureFresh) setTimeout(() => { try { CloudAuth.ensureFresh().catch(() => {}); } catch (e) {} }, 1200); } catch (e) {}
 try { backfillSkills(); } catch (e) {}
 try { Store.kvRestore('a1_sess_v1').then((ok) => { if (ok && !sess) { sess = loadSess(); if (sess) { try { render(); } catch (e) {} } } }).catch(() => {}); } catch (e) {}
 try { Store.kvRestore('a1_run_v2').then((ok) => { if (ok && !RUN) { const r = loadRun(); if (r) RUN = r; } }).catch(() => {}); } catch (e) {}
