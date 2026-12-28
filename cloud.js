@@ -318,6 +318,35 @@ var CloudSync = {
     return out;
   },
 
+  /* حقول الغلطة الزيادة بتتسافر JSON مضغوط في عمود rule.
+     السؤال (q) مسافر أصلاً في عمود wrong — مش متكرر هنا.
+     ممنوع أي مفتاح يتصادم مع شاهد الحذف '__deleted__' (الـJSON بيبدأ بـ{). */
+  bookPack(e) {
+    try {
+      const j = {
+        a: String((e && e.said) || '').slice(0, 150),
+        e: String((e && e.right) || '').slice(0, 150),
+        r: String((e && e.reason) || '').slice(0, 120),
+        k: String((e && e.kind) || '').slice(0, 12)
+      };
+      if (!j.a && !j.e && !j.r && !j.k) return null;
+      let str = JSON.stringify(j);
+      if (str.length > 450) {
+        j.a = j.a.slice(0, 90); j.e = j.e.slice(0, 90); j.r = j.r.slice(0, 70);
+        str = JSON.stringify(j);
+      }
+      return str.length <= 450 ? str : null;
+    } catch (x) { return null; }
+  },
+  bookUnpack(raw) {
+    try {
+      const str = String(raw || '');
+      if (!str || str.charAt(0) !== '{') return null;
+      const j = JSON.parse(str);
+      if (!j || typeof j !== 'object') return null;
+      return { said: String(j.a || ''), right: String(j.e || ''), reason: String(j.r || ''), kind: String(j.k || '') };
+    } catch (x) { return null; }
+  },
   /* دفتر الأخطاء — صف لكل عنصر */
   bookSnapshot(since) {
     const M = (typeof S !== 'undefined' && S.mistakes) ? S.mistakes : {};
@@ -341,9 +370,9 @@ var CloudSync = {
       if (since && Number(e.t || 0) <= since) continue;
       out.push({
         item_id: String(id).slice(0, 120),
-        wrong: e.s ? String(e.s).slice(0, 160) : null,
+        wrong: e.s ? String(e.s).slice(0, 300) : null,   /* نفس طول q محليًا — عشان الرجوع من السحابة ميقصّش السؤال */
         mistake_count: Math.max(0, Number(e.c || 1)),
-        rule: e.rule ? String(e.rule).slice(0, 60) : null,
+        rule: this.bookPack(e) || (e.rule ? String(e.rule).slice(0, 60) : null),
         last_seen: new Date(Number(e.t) || Date.now()).toISOString()
       });
     }
@@ -423,7 +452,17 @@ var CloudSync = {
     const brows = CLOUD.bookSync ? this.bookSnapshot(since) : [];
     if (brows.length) {
       const body3 = brows.map((r) => Object.assign({ user_id: uid }, r));
-      const r3 = await POST('user_book?on_conflict=user_id,item_id', body3);
+      let r3 = await POST('user_book?on_conflict=user_id,item_id', body3);
+      /* لو عمود rule رفض الـJSON (نوعه أقصر من الحقول الزيادة): نرفع الحقول القديمة بس.
+         الأولوية إن مفيش صف يضيع — الحقول الزيادة تفضل محفوظة على الجهاز. */
+      if (!r3.ok) {
+        const plain = body3.map((row) => (String(row.rule || '').charAt(0) === '{') ? Object.assign({}, row, { rule: null }) : row);
+        const r3b = await POST('user_book?on_conflict=user_id,item_id', plain);
+        if (r3b.ok) {
+          r3 = r3b;
+          try { S.diag = S.diag || {}; S.diag.bookPlain = (S.diag.bookPlain || 0) + 1; } catch (e) {}
+        }
+      }
       const back3 = Array.isArray(r3.body) ? r3.body.length : -1;
       if (r3.ok && back3 === body3.length) book = body3.length;
       else { ok = false; if (!error) { error = r3.ok ? 'count_mismatch' : r3.body; mismatch = mismatch || { table: 'user_book', sent: body3.length, back: back3 }; } }
@@ -556,12 +595,29 @@ var CloudSync = {
         if (S.bookDeleted[id] && Number(S.bookDeleted[id]) >= seen) return;
         const cur = S.mistakes[id];
         const remoteCount = Math.max(0, Number(row.mistake_count || 0));
-        if (!cur) { S.mistakes[id] = { c: remoteCount, t: seen, s: row.wrong || '', rule: row.rule || undefined }; changed++; return; }
+        const un = this.bookUnpack(row.rule);
+        if (!cur) {
+          S.mistakes[id] = {
+            c: remoteCount, t: seen, s: row.wrong || '', q: row.wrong || '',
+            said: un ? un.said : '', right: un ? un.right : '', reason: un ? un.reason : '', kind: un ? un.kind : '',
+            rule: row.rule || undefined
+          };
+          changed++; return;
+        }
         const localCount = Math.max(0, Number(cur.c || 0));
         const best = Math.max(localCount, remoteCount);   /* greatest */
         const t = Math.max(Number(cur.t || 0), seen);
-        if (best !== localCount || t !== Number(cur.t || 0) || (!cur.s && row.wrong)) {
-          S.mistakes[id] = { c: best, t: t, s: cur.s || row.wrong || '', ok: cur.ok || 0, rule: cur.rule || row.rule || undefined };
+        if (best !== localCount || t !== Number(cur.t || 0) || (!cur.s && row.wrong) || (un && (!cur.said || !cur.right))) {
+          const un2 = this.bookUnpack(row.rule);
+          S.mistakes[id] = {
+            c: best, t: t, s: cur.s || row.wrong || '', ok: cur.ok || 0,
+            q: cur.q || cur.s || row.wrong || '',
+            said: cur.said || (un2 ? un2.said : ''),
+            right: cur.right || (un2 ? un2.right : ''),
+            reason: cur.reason || (un2 ? un2.reason : ''),
+            kind: cur.kind || (un2 ? un2.kind : ''),
+            rule: cur.rule || row.rule || undefined
+          };
           changed++;
         }
       });

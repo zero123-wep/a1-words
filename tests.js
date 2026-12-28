@@ -386,6 +386,176 @@ check('البوابات المجانية اتدمجت بعد جوجل، وبتب
   const env = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   return '3 بوابات + تحقق + تسجيل المزوّد';
 });
+
+/* ================= دفتر الأخطاء: صف الغلطة ================= */
+const APP_SRC = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+const CLOUD_SRC = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+/* استخراج دالة من المصدر: ماسح بيفهم السلاسل والتعليقات عشان الأقواس جواها متتلخبطش */
+function grabFn(src, name) {
+  let at = src.indexOf('function ' + name + '(');
+  if (at < 0) at = src.indexOf(name + '(');   /* طريقة كائن: bookPack(e) { */
+  assert(at >= 0, 'مفيش دالة ' + name);
+  let i = src.indexOf('{', at), d = 0, state = 0;
+  for (; i < src.length; i++) {
+    const c = src[i], n = src[i + 1];
+    if (state === 0) {
+      if (c === "'") state = 1;
+      else if (c === '"') state = 2;
+      else if (c === '`') state = 3;
+      else if (c === '/' && n === '/') { state = 4; i++; }
+      else if (c === '/' && n === '*') { state = 5; i++; }
+      else if (c === '{') d++;
+      else if (c === '}') { d--; if (!d) return src.slice(at, i + 1); }
+    } else if (state === 1) { if (c === '\\') i++; else if (c === "'") state = 0; }
+    else if (state === 2) { if (c === '\\') i++; else if (c === '"') state = 0; }
+    else if (state === 3) { if (c === '\\') i++; else if (c === '`') state = 0; }
+    else if (state === 4) { if (c === '\n') state = 0; }
+    else if (state === 5) { if (c === '*' && n === '/') { state = 0; i++; } }
+  }
+  assert(false, 'قوس مش مقفول في ' + name);
+}
+const BOOK_SRC = "const BOOK_UNKNOWN = 'غير معروف';\n" +
+  ['bookRealKey', 'bookFields', 'bookAdd', 'bookMigrate', 'bookCount', 'optText', 'bookSentKey', 'bookIsSent', 'wFeedReview'].map((n) => grabFn(APP_SRC, n)).join('\n');
+function bookApi() {
+  const S = { mistakes: {} };
+  const st = { saves: 0, notes: 0 };
+  const api = new Function('S', 'save', 'failNote', 'WORDS',
+    BOOK_SRC + '; return { bookAdd, bookMigrate, bookCount, bookRealKey, wFeedReview, bookSentKey, bookIsSent };')(
+    S, () => { st.saves++; }, () => { st.notes++; }, words);
+  return { S: S, st: st, api: api };
+}
+
+check('دفتر الأخطاء: صف الغلطة فيه الخمسة كاملين', () => {
+  const t = bookApi();
+  t.api.bookAdd(words[0].id, { q: 'إيه معنى «' + words[0].en + '»؟', said: 'wrong-typing', right: words[0].en, kind: 'كلمة', reason: 'إملاء' });
+  const r = t.S.mistakes[words[0].id];
+  ['q', 'said', 'right', 'kind', 'reason'].forEach((k) => assert(r[k], 'حقل ناقص: ' + k + ' → ' + JSON.stringify(r)));
+  assert(r.said === 'wrong-typing' && r.right === words[0].en && r.kind === 'كلمة' && r.reason === 'إملاء', 'القيم مش زي ما اتبعتت');
+  assert(r.c === 1 && r.t > 0, 'العدّاد/الوقت مش مظبوطين');
+  return 'خمسة + العدّاد';
+});
+
+check('دفتر الأخطاء: أي حقل مش موجود = «غير معروف» مش فاضي', () => {
+  const t = bookApi();
+  t.api.bookAdd(words[0].id, { right: words[0].en });
+  const r = t.S.mistakes[words[0].id];
+  assert(r.said === 'غير معروف', 'said: ' + r.said);
+  assert(r.kind === 'غير معروف' && r.reason === 'غير معروف' && r.q === 'غير معروف', 'باقي الحقول مش «غير معروف»');
+  assert(r.right === words[0].en, 'الصح اتلخبط');
+  return 'غير معروف';
+});
+
+check('دفتر الأخطاء: جملة واحدة = صف واحد (مش صف لكل كلمة)', () => {
+  const t = bookApi();
+  const flags = [{ word: words[0].en, ar: 'ملاحظة ١' }, { word: words[1].en, ar: 'ملاحظة ٢' }, { word: words[2].en, ar: 'ملاحظة ٣' }];
+  const n = t.api.wFeedReview(flags, 'I goed to school yesterday', 'I went to school yesterday', 'ترجم الجملة');
+  assert(n === 1, 'عدد الصفوف المكتوبة: ' + n);
+  assert(t.api.bookCount() === 1, 'الدفتر فيه ' + t.api.bookCount() + ' صف');
+  const key = Object.keys(t.S.mistakes)[0];
+  assert(t.api.bookIsSent(key), 'مفتاح صف الجملة مش الجملة: ' + key);
+  assert(key.indexOf('i goed to school') > 0, 'الجملة مش في المفتاح: ' + key);
+  const r = t.S.mistakes[key];
+  assert(r.said === 'I goed to school yesterday', 'اللي كتبه مش محفوظ: ' + r.said);
+  assert(r.right === 'I went to school yesterday', 'الصح مش محفوظ: ' + r.right);
+  assert(r.kind === 'جملة', 'النوع: ' + r.kind);
+  assert(r.q === 'ترجم الجملة', 'السؤال: ' + r.q);
+  return '٣ ملاحظات → صف واحد';
+});
+
+check('دفتر الأخطاء: مفتاح الصف = الجملة للجملة، والكلمة للكلمة', () => {
+  const t = bookApi();
+  const flags = [{ word: words[0].en, ar: 'ملاحظة' }];
+  t.api.wFeedReview(flags, 'I goed to school', 'I went to school', 'س');
+  t.api.wFeedReview(flags, 'I goed to school', 'I went to school', 'س');
+  assert(t.api.bookCount() === 1, 'نفس الجملة عملت ' + t.api.bookCount() + ' صف');
+  const k = Object.keys(t.S.mistakes)[0];
+  assert(t.S.mistakes[k].c === 2, 'العدّاد: ' + t.S.mistakes[k].c);
+  t.api.bookAdd(words[1].id, { q: 'س', said: 'x', right: 'y', kind: 'كلمة', reason: 'ر' });
+  assert(!!t.S.mistakes[words[1].id], 'غلطة الكلمة مفتاحها مش الكلمة');
+  assert(!t.api.bookIsSent(words[1].id), 'مفتاح الكلمة اتلخبط بصف جملة');
+  assert(t.api.bookCount() === 2, 'العدد: ' + t.api.bookCount());
+  return 'جملة + كلمة';
+});
+
+check('دفتر الأخطاء: جملة من غير «اللي كتبه» مبتكتبش صف', () => {
+  const t = bookApi();
+  const flags = [{ word: words[0].en, ar: 'ملاحظة' }];
+  const n = t.api.wFeedReview(flags, '', 'I went to school', 'ترجم');
+  assert(n === 0 && t.api.bookCount() === 0, 'كتب صف من غير نص: ' + t.api.bookCount());
+  return 'مفيش صف';
+});
+
+check('دفتر الأخطاء: الصفوف القديمة بتتحول للشكل الجديد ومفيش صف بيتمسح', () => {
+  const t = bookApi();
+  t.S.mistakes[words[0].id] = { c: 3, t: 1700000000000, s: 'إيه معنى: ' + words[0].en, st: 0 };
+  t.S.mistakes[words[1].id] = { c: 1, t: 1700000000001, s: '' };
+  const n = t.api.bookMigrate();
+  assert(n === 2, 'اترحّل ' + n + ' من ٢');
+  const a = t.S.mistakes[words[0].id], b = t.S.mistakes[words[1].id];
+  assert(a && b, 'صف اتمسح في الترحيل');
+  assert(a.c === 3 && a.t === 1700000000000, 'العدّاد أو الوقت اتغير في الترحيل');
+  assert(a.q === 'إيه معنى: ' + words[0].en, 'السؤال مش واخد من s: ' + a.q);
+  assert(a.said === 'غير معروف' && a.right === 'غير معروف' && a.kind === 'غير معروف' && a.reason === 'غير معروف', 'الحقول مش «غير معروف»');
+  assert(b.q === 'غير معروف', 'صف من غير نص: ' + b.q);
+  assert(t.api.bookCount() === 2, 'العدد اتغير');
+  return '٢ صف · ولا واحد اتمسح';
+});
+
+check('دفتر الأخطاء: العدّاد بيعدّ غلطات حقيقية مش كلمات', () => {
+  const t = bookApi();
+  t.api.bookAdd(words[0].id, { q: 'س', said: 'a', right: 'b', kind: 'كلمة', reason: 'ر' });
+  t.api.bookAdd(words[0].id, { q: 'س', said: 'a', right: 'b', kind: 'كلمة', reason: 'ر' });
+  t.api.bookAdd(words[1].id, { q: 'س', said: 'c', right: 'd', kind: 'كلمة', reason: 'ر' });
+  assert(t.api.bookCount() === 2, 'العدّاد: ' + t.api.bookCount() + ' والمفروض ٢');
+  assert(t.S.mistakes[words[0].id].c === 2, 'عدّاد الغلطة الواحدة: ' + t.S.mistakes[words[0].id].c);
+  return '٢ صف · ٣ غلطات';
+});
+
+check('دفتر الأخطاء: كل نداء bookAdd بيمرر الحقول (مفيش نداء بالكلمة بس)', () => {
+  const after = APP_SRC.slice(APP_SRC.indexOf('function bookAdd(id, info)'));
+  const all = (after.match(/bookAdd\(/g) || []).length - 1;
+  const withObj = (after.match(/bookAdd\([^,]+,\s*(\{|extra)/g) || []).length;
+  assert(all > 0, 'مفيش نداءات');
+  assert(all === withObj, 'فيه ' + (all - withObj) + ' نداء من غير كائن الحقول من ' + all);
+  return all + ' نداء · كلهم بكائن';
+});
+
+check('السحابة: حقول الغلطة بتتسافر في عمود rule وترجع زي ما هي', () => {
+  const src = 'const O = { ' + grabFn(CLOUD_SRC, 'bookPack') + ',\n' + grabFn(CLOUD_SRC, 'bookUnpack') + ' };';
+  const api = new Function(src + '; return { bookPack: O.bookPack, bookUnpack: O.bookUnpack };')();
+  const row = { said: 'I goed', right: 'I went', kind: 'جملة', reason: 'تصريف الفعل' };
+  const packed = api.bookPack(row);
+  assert(packed && packed.charAt(0) === '{', 'مش JSON: ' + packed);
+  assert(packed.length <= 450, 'طويل: ' + packed.length);
+  assert(packed !== '__deleted__', 'بيتصادم مع شاهد الحذف');
+  const back = api.bookUnpack(packed);
+  assert(back.said === 'I goed' && back.right === 'I went' && back.kind === 'جملة' && back.reason === 'تصريف الفعل', 'الرجوع مختلف: ' + JSON.stringify(back));
+  assert(api.bookUnpack('__deleted__') === null, 'شاهد الحذف اتفك كأنه صف');
+  assert(api.bookUnpack(null) === null && api.bookUnpack('') === null, 'المدخل الفاضي مش آمن');
+  const big = api.bookPack({ said: 'x'.repeat(400), right: 'y'.repeat(400), kind: 'جملة', reason: 'z'.repeat(400) });
+  assert(big && big.length <= 450, 'القص مش شغال: ' + (big || '').length);
+  return packed.length + ' حرف · رجوع سليم';
+});
+
+check('السحابة: لو عمود rule رفض الحقول الزيادة، الرفع بيكمّل بالحقول القديمة', () => {
+  const seg = CLOUD_SRC.slice(CLOUD_SRC.indexOf("user_book?on_conflict=user_id,item_id"));
+  const block = seg.slice(0, 900);
+  assert(/if \(!r3\.ok\)/.test(block), 'مفيش محاولة تانية لما الرفع يفشل');
+  assert(/rule: null/.test(block), 'المحاولة التانية مش شايلة الحقول القديمة بس');
+  assert(/charAt\(0\) === '\{'/.test(block), 'مش بيفرّق بين JSON وشاهد الحذف');
+  return 'محاولة تانية بـrule:null';
+});
+
+check('دفتر الأخطاء: الشاشات بتقول «غلطة» والصفوف بتبيّن اللي اتكتب', () => {
+  assert(/cnt\(bookCount\(\), 'mistake'\)/.test(html), 'كارت الرئيسية لسه بيعدّ كلمات');
+  assert(/fmt\(bookCount\(\)\)\} غلطة/.test(html), 'زرار الدفتر لسه بيقول كلمة');
+  assert(/غلطة واحدة/.test(html) && /غلطتين/.test(html), 'صيغة «غلطة» مش موجودة في عدّاد الأرقام');
+  assert(html.indexOf("'كتبت:'") > 0 && html.indexOf("'الصح:'") > 0, 'الصف مش بيبيّن اللي اتكتب والصح');
+  assert(html.indexOf('unicode-bidi:isolate') > 0, 'القيم مش معزولة اتجاهيًا');
+  assert(html.indexOf('data-book-del') < 0, 'زرار مسح غلطة رجع');
+  return 'غلطة + اللي اتكتب';
+});
+
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
