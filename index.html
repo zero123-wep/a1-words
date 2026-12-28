@@ -5314,6 +5314,12 @@ function screenSent() {
 /* ===== كارت الجملة: مكوّن واحد بتلات سكينات (قرار Main) =====
    نفس الداتا ونفس الأحداث في التلاتة، والفرق في الشكل بس. الافتراضي `word`،
    و`S.sentSkin` بيختار — تغيير التصميم = سطر واحد، مش إعادة بناء. */
+/* b57: تلات أشكال لصفحة المحادثة — نفس الداتا ونفس الأحداث، الفرق في الشكل بس.
+   S.talkSkin بيختار: a (شات كامل) · b (تبادل مركّز) · c (فقاعات زي الواتس). */
+function talkSkin() {
+  const k = String((S && S.talkSkin) || 'a');
+  return (k === 'b' || k === 'c') ? k : 'a';
+}
 function sentSkin() {
   const k = String((S && S.sentSkin) || 'deck');
   return (k === 'editorial' || k === 'flash' || k === 'word') ? k : 'deck';
@@ -13779,7 +13785,7 @@ function screenLFlow(k, id) {
         ${st.typeLabel ? `<p class="kbd" style="margin-top:6px">نوع السؤال: ${bdi(st.typeLabel)}</p>` : ''}
         ${st.given ? `<div class="model" style="margin-top:9px"><span class="kbd">الجملة اللي هتشتغل عليها</span><b class="en" dir="ltr" style="font-size:15px;display:block;margin-top:4px">${bdi(st.given)}</b></div>` : ''}
         ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب جملة كاملة فيها فعل.</p>` : (st.judge === 'fix' ? `<p class="kbd" style="margin-top:6px">اكتب الجملة كاملة بعد التصحيح — مش الكلمة لوحدها.</p>` : '')}
-        <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res === true ? 'disabled' : ''} style="margin-top:10px">
+        <input id="lfIn" class="dictin en" dir="ltr" placeholder="اكتب بالإنجليزي…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res === true ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
         ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b><span class="spin"></span> بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات — تقدر تعدّل إجابتك في أي وقت</span></div>`
           : (res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
@@ -16615,36 +16621,41 @@ function screenTalk() {
   const callBtn = TALK.call
     ? `<button class="btn ghost" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callend="1">إنهاء المكالمة</button>`
     : (callOK() ? `<button class="btn primary" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callstart="1">${ico('vol', 13)} اتكلم</button>` : '');
-  const bubbles = TALK.msgs.map((m, i) => m.role === 'user'
-    ? `<div class="talkbub me"><p class="en" dir="ltr">${escH(m.content)}</p></div>`
-    : `<div class="card" style="padding:12px 14px;border-radius:18px">
-        <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${escH(m.say || m.content || '')}</div>
-        ${m.note ? `<div style="font-size:12px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${bdi(m.note)}</div>` : ''}
-        ${m.ask ? (talkHasAr(m.ask) ? `<div class="ar" dir="rtl" style="font-size:14px;font-weight:700;text-align:right;margin-top:6px;color:var(--ink2)">${escH(m.ask)}</div>` : `<div class="en" dir="ltr" style="font-size:14px;font-weight:700;text-align:left;margin-top:6px;color:var(--ink2)">${escH(m.ask)}</div>`) : ''}
-      </div>`).join('');
-  return `<div class="screen">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:6px">
+  const head = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:6px">
       ${back}
       <div style="text-align:right;flex:1"><div style="font-size:15px;font-weight:800">${TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${bdi(t.words || t.en || '')}</div></div>
       ${callBtn}
-    </div>
-    ${TALK.call ? callBar() : ''}
-    <div class="talkwrap">
-      ${TALK.call || TALK.msgs.length ? '' : (() => { const g = talkGreet(t); return `<div class="card" style="padding:12px 14px;border-radius:18px">
+    </div>`;
+  /* b57: قالب واحد لكل رسالة مدرّب — سطر فيدباك + سطر سؤال، إنجليزي بس */
+  const bubbleOf = (m) => `<div class="card" style="padding:12px 14px;border-radius:18px">
+        <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${escH(m.say || m.content || '')}</div>
+        ${m.ask ? `<div class="en" dir="ltr" style="font-size:14px;font-weight:700;text-align:left;margin-top:6px;color:var(--ink2)">${escH(m.ask)}</div>` : ''}
+      </div>`;
+  /* b57: رسالة المستخدم على اليمين في RTL */
+  const userOf = (m) => `<div style="display:flex;justify-content:flex-start"><div style="background:var(--tint-violet);border-radius:16px;padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(m.content)}</span></div></div>`;
+  const bubbles = TALK.msgs.map((m) => m.role === 'user' ? userOf(m) : bubbleOf(m)).join('');
+  const skin = talkSkin();
+  const lastA = TALK.msgs.filter((m) => m.role === 'assistant').slice(-1)[0] || null;
+  const lastU = TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || null;
+  const greetHtml = (TALK.call || TALK.msgs.length) ? '' : (() => { const g = talkGreet(t); return `<div class="card" style="padding:12px 14px;border-radius:18px">
         <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${g.en}</div>
-        <div style="font-size:12px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${bdi(g.ar)}</div>
-      </div>`; })()}
-      ${bubbles}
-      ${TALK.busy ? `<div class="card" style="padding:12px 14px;border-radius:18px"><span class="kbd">…بيكتب</span></div>` : ''}
-      <div id="talkEnd"></div>
-    </div>
+      </div>`; })();
+  const busyHtml = TALK.busy ? `<div class="card" style="padding:12px 14px;border-radius:18px"><span class="kbd">…بيكتب</span></div>` : '';
+  const micBig = `<button data-callmic="1" style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" aria-label="اتكلم">${ico('mic', 34)}</button>`;
+  const micHint = `<p style="font-size:11.5px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'المدرّب بيتكلم — دوس المايك تقطعه وتتكلم' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>`;
+  const inputBar = `<div class="talkbar">
+        ${aiSR() ? `<button class="btn ghost" style="padding:14px 16px" data-talkmic="1" aria-label="اتكلم">${ico('vol', 16)}</button>` : ''}
+        <input id="talkIn" class="dictin en" dir="ltr" placeholder="اكتب بالإنجليزي…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}">
+        <button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة">${ico('chev', 16)}</button>
+      </div>`;
+  const tail = `
     ${TALK.err ? `<p class="kbd" style="margin-top:10px;line-height:1.85">${bdi(TALK.err)}</p>` : ''}
     ${TALK.enc && TALK.call ? `<p class="sub" style="margin-top:10px;line-height:1.85">${bdi(TALK.enc)}</p>` : ''}
     ${TALK.rep ? (() => {
       const row = (label, val, en) => `<div style="display:flex;gap:8px;margin-top:7px;align-items:baseline">
         <span class="kbd" style="font-size:11px;flex:none;min-width:56px">${label}</span>
         <span style="font-size:13px;line-height:1.85;${en ? 'direction:ltr;text-align:left;font-weight:700' : ''}">${en ? escH(val) : bdi(val)}</span></div>`;
-      const items = (TALK.rep.items || []).map((it, k) => `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+      const items = (TALK.rep.items || []).map((it) => `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
         ${it.wrong ? row('الغلط', it.wrong, true) : ''}
         ${it.why ? row('ليه', it.why, false) : ''}
         ${it.fix ? row('الصح', it.fix, true) : ''}
@@ -16654,22 +16665,73 @@ function screenTalk() {
       return `<div class="card" style="padding:14px;margin-top:10px"><b style="font-size:13px">تصحيح المحادثة</b>
         ${(TALK.rep.items || []).length ? items : `<p class="sub" style="margin-top:8px;line-height:1.9">مفيش غلط 👌 — كلامك سليم.</p>${TALK.rep.alt ? row('أحسن', TALK.rep.alt, true) : ''}`}
         <button class="btn primary full" style="margin-top:12px" data-talkdone="1">تمام</button></div>`;
-    })() : ''}
-    ${TALK.call
-      ? `<div style="display:flex;justify-content:center;margin:26px 0 10px"><button data-callmic="1" style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" data-callmic="1" aria-label="اتكلم">${ico('mic', 34)}</button></div>
-        <p style="font-size:11.5px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'المدرّب بيتكلم — دوس المايك تقطعه وتتكلم' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>
-        <div style="text-align:center;margin-top:10px"><button style="background:none;border:0;font-family:inherit;font-size:11.5px;color:var(--muted);text-decoration:underline;padding:6px" data-callend="1">الكتابة بدل الكلام</button></div>`
-      : `<div class="talkbar">
-        ${aiSR() ? `<button class="btn ghost" style="padding:14px 16px" data-talkmic="1" aria-label="اتكلم">${ico('vol', 16)}</button>` : ''}
-        <input id="talkIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}">
-        <button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة">${ico('chev', 16)}</button>
-      </div>`}
-    <div style="display:flex;gap:10px;margin-top:10px">
-      <button class="btn ghost" style="flex:1;height:48px;border-radius:16px" data-talkend="1">${TALK.end ? 'تمام' : 'خلصت الكلام'}</button>
+    })() : ''}`;
+
+  /* ===== أ · شات كامل: الرسايل بتاخد الشاشة وبتسكرول، وشريط تحت ثابت ===== */
+  if (skin === 'a') return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+    ${head}
+    ${TALK.call ? callBar() : ''}
+    <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px">
+      ${greetHtml}${bubbles}${busyHtml}${tail}
+      <div id="talkEnd"></div>
+    </div>
+    <div style="position:sticky;bottom:0;background:var(--bg);padding:8px 0 14px;border-top:1px solid var(--line)">
+      ${TALK.call
+        ? `<div style="display:flex;flex-direction:column;align-items:center;gap:8px">${micBig}${micHint}<button style="background:none;border:0;font-family:inherit;font-size:11.5px;color:var(--muted);text-decoration:underline;padding:4px" data-callend="1">الكتابة بدل الكلام</button></div>`
+        : inputBar}
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn ghost" style="flex:1;height:44px;border-radius:14px" data-talkend="1">${TALK.end ? 'تمام' : 'خلصت الكلام'}</button>
+      </div>
+    </div>
+  </div>`;
+
+  /* ===== ب · تبادل مركّز: آخر جملة في كارت كبير، والميك تحته مباشرة ===== */
+  if (skin === 'b') return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+    ${head}
+    <div style="display:flex;gap:6px;overflow:auto;padding:6px 0 10px;opacity:.55">
+      ${TALK.msgs.slice(-6).map((m) => `<span class="kbd" dir="ltr" style="flex:none;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface2);border-radius:9px;padding:5px 8px;font-size:10.5px">${escH(String(m.say || m.content || '') + (m.ask ? ' ' + m.ask : ''))}</span>`).join('')}
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
+      ${lastU ? `<div style="display:flex;justify-content:flex-start"><div style="background:var(--tint-violet);border-radius:16px;padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(lastU.content)}</span></div></div>` : ''}
+      <div class="card" style="padding:18px 16px;border-radius:22px">
+        <div class="en" dir="ltr" style="font-size:20px;line-height:1.5;font-weight:800;text-align:left">${escH((lastA && lastA.say) || (greetHtml ? talkGreet(t).en : 'Good. That works.'))}</div>
+        ${lastA && lastA.ask ? `<div class="en" dir="ltr" style="font-size:16px;line-height:1.5;font-weight:700;text-align:left;margin-top:8px;color:var(--violet)">${escH(lastA.ask)}</div>` : ''}
+      </div>
+      ${busyHtml}
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 12px">
+      ${TALK.call ? micBig + micHint + `<button style="background:none;border:0;font-family:inherit;font-size:11.5px;color:var(--muted);text-decoration:underline;padding:4px" data-callend="1">الكتابة بدل الكلام</button>` : `<button data-callstart="1" style="width:88px;height:88px;border-radius:50%;background:var(--violet);color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" aria-label="اتكلم">${ico('mic', 32)}</button>`}
+      ${inputBar}
+      <button class="btn ghost" style="width:100%;height:42px;border-radius:14px" data-talkend="1">${TALK.end ? 'تمام' : 'خلصت الكلام'}</button>
+    </div>
+    ${tail}
+  </div>`;
+
+  /* ===== ج · فقاعات زي الواتس: المستخدم يمين والمدرّب شمال، والإدخال تحت ===== */
+  const waRow = (m) => m.role === 'user'
+    ? `<div style="display:flex;justify-content:flex-start"><div style="background:var(--violet);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 13px;max-width:76%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(m.content)}</span></div></div>`
+    : `<div style="display:flex;justify-content:flex-end"><div style="background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 13px;max-width:80%">
+        <span class="en" dir="ltr" style="display:block;font-size:14.5px;font-weight:800">${escH(m.say || m.content || '')}</span>
+        ${m.ask ? `<span class="en" dir="ltr" style="display:block;font-size:13.5px;font-weight:700;margin-top:4px;color:var(--violet)">${escH(m.ask)}</span>` : ''}
+      </div></div>`;
+  return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+    ${head}
+    ${TALK.call ? callBar() : ''}
+    <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0 10px;background:var(--sunken);border-radius:16px;padding-inline:8px">
+      ${greetHtml ? `<div style="display:flex;justify-content:flex-start"><div style="background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 13px;max-width:80%"><span class="en" dir="ltr" style="font-size:14.5px;font-weight:800">${escH(talkGreet(t).en)}</span></div></div>` : ''}
+      ${TALK.msgs.map(waRow).join('')}
+      ${busyHtml}${tail}
+      <div id="talkEnd"></div>
+    </div>
+    <div style="padding:8px 0 14px;border-top:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:8px">
+        ${inputBar.replace('<div class="talkbar">', '<div class="talkbar" style="flex:1;margin:0">')}
+      </div>
+      ${TALK.call ? `<div style="text-align:center;margin-top:6px"><button style="background:none;border:0;font-family:inherit;font-size:11.5px;color:var(--muted);text-decoration:underline;padding:4px" data-callend="1">الكتابة بدل الكلام</button></div>` : ''}
+      <button class="btn primary full" style="margin-top:8px;height:42px;border-radius:14px" data-talkend="1">${TALK.end ? 'تمام' : 'خلصت الكلام'}</button>
     </div>
   </div>`;
 }
-
 /* ---- المدرّب جوه نفس الكارت: حكم فوري بالقواعد، وبعده حكم الموديل في نفس المكان ---- */
 function aiEsc(t) { return String(t == null ? '' : t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
 function aiCoachHTML() {
@@ -17638,9 +17700,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.357';
+const APP_VER = '5.358';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '10f959b';
+const BUILD_SHA = 'b70d129';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
