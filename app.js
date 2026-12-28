@@ -994,7 +994,7 @@ function screenHome() {
       </div>
       <div class="row" style="gap:8px">
         <span class="chip amber">${ico('fire', 15)} ${S.streak ? fmt(S.streak) + ' يوم' : 'لسه'}</span>
-        <button class="iconbtn solid" aria-label="الإعدادات" data-go="settings">${ico('gear', 19)}</button>
+        <button class="iconbtn solid" aria-label="الإعدادات" data-go="settings" style="position:relative">${ico('gear', 19)}${newCount() ? '<span style="position:absolute;top:5px;left:7px;width:8px;height:8px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 2px var(--surface)"></span>' : ''}</button>
       </div>
     </div>
 
@@ -2306,7 +2306,8 @@ document.addEventListener('click', (e) => {
 });
 
 function screenNew() {
-  const seen = !!S.seenChangelog;
+  const seen = clSeen();
+  if (!seen) clMarkSeen();   /* فتح السجل = قراءته، فالنقطة بتطفي */
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-go="settings">${ico('chev', 15)} رجوع</button>
@@ -3698,10 +3699,10 @@ function screenSkills() {
           <div class="sub" style="margin-top:4px;font-size:11.5px">${started ? fmt(pg.done) + ' من ' + cnt(n, 'lesson') + ' خلصت' : cnt(n, 'lesson')}${s.n ? ' · دقة ' + fmt(skAcc(k)) + '٪' : ''}</div>
         </button>`;
       }).join('')}
-      <button class="card" data-go="review" data-fresh="1" style="padding:12px;border-radius:18px;background:var(--primary-soft);border-color:transparent;text-align:right;font-family:inherit;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
+      <button class="card" data-go="review" data-fresh="1" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
         <div class="lead" style="width:34px;height:34px;border-radius:11px;background:#fff;color:var(--primary)">${ico('refresh', 18)}</div>
-        <div style="font-size:14px;font-weight:700;margin-top:6px;color:var(--primary)">مراجعة الكل</div>
-        <div class="sub" style="margin-top:4px;font-size:11.5px;color:var(--primary);opacity:.85">${dq ? cnt(dq, 'word') + ' مستحقة' : 'مفيش مستحق'}</div>
+        <div style="font-size:14px;font-weight:700;margin-top:6px">مراجعة الكل</div>
+        <div class="sub" style="margin-top:4px;font-size:11.5px">${dq ? cnt(dq, 'word') + ' مستحقة' : 'مفيش مستحق'}</div>
       </button>
     </div>
 
@@ -3793,58 +3794,58 @@ function topicAr(t) { return TOPIC_AR[t] || String(t || ''); }
 const TVID = {};
 /* فيديو الكلمات العربي لكل وحدة (٤٥ وحدة، كلها فيديو واحد لكل وحدة) — بيتختار منه شرح الكلمات للدرس */
 const UAR = {
-  1: { videoId: "ir_LwHco4ag", title: "تعلم الإنجليزية l عبارات التحية الأساسية بالإنجليزي  -  Greetings", channel: "ilearn - أتعلم", durationSec: 193 },
-  2: { videoId: "BHFXrO7ZSbo", title: "التحية والسؤال عن الأحوال باللغة الإنجليزية - Greetings in English", channel: "English With Samir", durationSec: 324 },
-  3: { videoId: "4NnpDPY5rpE", title: "الفرق بين SAY و TELL و SPEAK و TALK | لا ترتكب هذه الأخطاء في الإنجليزية! 🇬🇧", channel: "English_step_ar", durationSec: 297 },
-  4: { videoId: "pI3CrFMsduY", title: "تعلم الأرقام الإنجليزية : كورس تعليم اللغة الإنجليزية للمبتدئين من الصفر : ٩", channel: "ZAmericanEnglish", durationSec: 843 },
-  5: { videoId: "YFOkPXrARWc", title: "💲كيف نسأل ونجيب عن الأسعار في اللغة الانجليزية؟ / عبارات محادثة عن الأسعار | Prices in English", channel: "ENGLIZYA", durationSec: 338 },
-  6: { videoId: "8cbj6Ps892U", title: "تعلم الأيام والشهور والفصول باللغة الإنجليزية - مراجعة للمبتدئين - Days, Months, Seasons", channel: "English With Samir", durationSec: 455 },
-  7: { videoId: "q_bAo_n0pDU", title: "كلمات انجليزية عن الوقت : كورس تعلم اللغة الانجليزية من الصفر: ١٠", channel: "ZAmericanEnglish", durationSec: 829 },
-  8: { videoId: "HH78Zq8zW7k", title: "كيف تقرأ الساعة في اللغة الانجليزية؟ الساعة كام بالانجليزي؟", channel: "دروس أونلاين", durationSec: 830 },
-  9: { videoId: "QGDXB7w5EHA", title: "شرح ظروف التكرار في اللغة الإنجليزية Adverbs of Frequency", channel: "Miss Salma", durationSec: 431 },
-  10: { videoId: "S_deJPyvtfo", title: "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كلمات عن العائلة : الحلقة 3", channel: "ZAmericanEnglish", durationSec: 737 },
-  11: { videoId: "zHK1T3B7vDY", title: "أسماء الأقارب والعائلة الكبيرة بالانجليزي (27 كلمة) للأقرباء والعائلة الكبيرة باللغة الإنجليزية", channel: "Zainab Hajjar زينب حجار", durationSec: 568 },
-  12: { videoId: "2pRs3o-EDZs", title: "الضمائر في اللغة الانجليزية كورس تعلم اللغة الانجليزية من الصفر للمبتدئين", channel: "Taleek", durationSec: 483 },
-  13: { videoId: "kVO-Ky6ecbU", title: "تكوين السؤال بأداة استفهام في اللغة الإنجليزية: شرح القواعد من الأفلام للمبتدئين", channel: "ZAmericanEnglish", durationSec: 713 },
-  14: { videoId: "7Vc5JFrqUAI", title: "الأفعال 💯في اللغة الانجليزية / 1|| عربي/انجليزي || Verbs ||  صوت وصورة || سلسلة 1000 كلمة انجليزي", channel: "1000 كلمة انجليزي", durationSec: 250 },
-  15: { videoId: "oSNLR7zep_E", title: "الماضي البسيط في اللغة الانجليزية - تعلم قواعد اللغة الانجليزية - شرح الازمنة simple past ✅", channel: "ZAmericanEnglish", durationSec: 494 },
-  16: { videoId: "YQO2OTxlBXA", title: "الافعال المركبة في اللغة الانجليزية وتصحيح اخطاء شائعه phrasal verbs  ✅", channel: "ZAmericanEnglish", durationSec: 607 },
-  17: { videoId: "m8VUaW1b_z8", title: "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين: كلمات المنزل والفصل : الحلقة 4", channel: "ZAmericanEnglish", durationSec: 657 },
-  18: { videoId: "3ExGobtdW4E", title: "مفردات الحمام باللغة الانجليزية bathroom vocabulary 🛁", channel: "LinguaWay", durationSec: 235 },
-  19: { videoId: "AidzhGk270s", title: "تعلم مفردات الأكل والمشروبات باللغة الإنجليزية | Food & Drinks vocabulary", channel: "Miss Salma", durationSec: 597 },
-  20: { videoId: "dL1A3dSmNPA", title: "مفردات الطعام باللغة الانجليزية والعربية -  learn food vocabulary in English and Arabic", channel: "English Club", durationSec: 673 },
-  21: { videoId: "wNs7o3H2Z84", title: "أهم ( خمسة أسئلة إنجليزية  + إجابات )  للتحدث في أي مطعم باللغة الإنجليزية  !", channel: "تعلم الانجليزية مع مراد English Language", durationSec: 572 },
-  22: { videoId: "LPFa4xRJ7y4", title: "الملابس باللغة الإنجليزية ـ تعلم نطق الملابس بالانجليزي 🥾👗 Clothes in English", channel: "English Daily Learning With Saf", durationSec: 779 },
-  23: { videoId: "heRvD9Snb9A", title: "تعلم الإنجليزية للمبتدئين | الدرس 15: الألوان والملابس | Kelma English", channel: "Kelma English", durationSec: 852 },
-  24: { videoId: "LBdAxKWOz1c", title: "كلمات عن أجزاء الجسم باللغة الإنجليزية : كورس تعليم اللغة الإنجليزية للمبتدئين مجانا  : ١٣", channel: "ZAmericanEnglish", durationSec: 881 },
-  25: { videoId: "h284oO1jZF0", title: "تعلم مفردات مجال الصحة باللغة الإنجليزية | Health Vocabulary", channel: "Miss Salma", durationSec: 970 },
-  26: { videoId: "XoePRfLdO4g", title: "أسماء الأماكن العامة باللغة الانجليزية 📍 Public Places", channel: "LinguaWay", durationSec: 608 },
-  27: { videoId: "2oQg0PKAy2w", title: "صفات المقارنة والتفضيل في اللغة الانجليزية (أبسط شرح)", channel: "(افهم إنجليزي) Mr\\Mohammed Adly", durationSec: 505 },
-  28: { videoId: "BZlnj4VEdrQ", title: "تعلم مفردات عن السفر والمطار في اللغة الانجليزية", channel: "Taleek", durationSec: 525 },
-  29: { videoId: "pL4mwBpXWFc", title: "الاتجاهات في اللغة الإنجليزية - شرح مفصل بالأمثلة - Giving Directions in English", channel: "English With Samir", durationSec: 766 },
-  30: { videoId: "OxXjOqForjk", title: "تعلّم العبارات الإنجليزية الأساسية في السوبر ماركت | الإنجليزية للعرب", channel: "Speak Ella", durationSec: 507 },
-  31: { videoId: "AZZCsweJaiw", title: "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين : تعلم الوظائف باللغة الإنجليزية : الحلقة 2", channel: "ZAmericanEnglish", durationSec: 477 },
-  32: { videoId: "gBhK2m_CdQc", title: "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين : تكملة كلمات الوظائف : الحلقة 5", channel: "ZAmericanEnglish", durationSec: 732 },
-  33: { videoId: "3hJi5LWXWLE", title: "كورس جمل و عبارات [ انجليزية ] تستخدم في المدرسة /1", channel: "1000 كلمة انجليزي", durationSec: 392 },
-  34: { videoId: "8Dr6xb2rh5w", title: "شرح can could shall should ought to في اللغة الانجليزية : افعال المودال : الافعال الناقصة modal ✅", channel: "ZAmericanEnglish", durationSec: 773 },
-  35: { videoId: "etRgL7_6TE0", title: "The imperative- صيغة الأمر فى الانجليزية", channel: "Learn English with Adel", durationSec: 372 },
-  36: { videoId: "ZXREajpjFPE", title: "الهوايات في اللغة الإنجليزية للمبتدئين | Hobbies in English", channel: "Zero English | تعلم الإنجليزية من الصفر", durationSec: 381 },
-  37: { videoId: "1TKzuFbxp4w", title: "كورس اهم خمس الاف كلمة في الانجليزية - الهوايات وأوقات الفراغ", channel: "Taleek", durationSec: 387 },
-  38: { videoId: "-pm3KOqF2HM", title: "(22)فصول السنة بالإنجليزي والتحدث عن الطقس  seasons of the year/weather", channel: "English Start", durationSec: 618 },
-  39: { videoId: "Th9S81mblxo", title: "تعلم اللغة الإنجليزية للمبتدئين : الدرس السادس : مفردات عن الحيوانات", channel: "ZAmericanEnglish", durationSec: 501 },
-  40: { videoId: "5ko1npmYzVE", title: "الصفات في اللغة الإنجليزية من الأفلام : شرح قواعد اللغة الإنجليزية كاملة : الحلقة ٧", channel: "ZAmericanEnglish", durationSec: 780 },
-  41: { videoId: "me6jvj03v9E", title: "#17 الصفات المنتهية ب كورس قواعد الإنجليزية المستوى الثاني ed و ing", channel: "Learn English with Sondos AbdelHalim", durationSec: 557 },
-  42: { videoId: "Q8gMUILX6xk", title: "شرح حروف الجر  in - on - at  في اللغه الانجليزيه  ✅", channel: "ZAmericanEnglish", durationSec: 551 },
-  43: { videoId: "hHpeyZ2eaIY", title: "and, but, or, so, because- شرح الروابط الأساسية فى الانجليزية", channel: "Learn English with Adel", durationSec: 511 },
-  44: { videoId: "xTo6LepX5zk", title: "تعلم اهم الكلمات والمصطلحات في اللغة الانجليزية  ✅", channel: "ZAmericanEnglish", durationSec: 774 },
-  45: { videoId: "8cFdS5W6fag", title: "أهم 50 كلمة والأكثر إستخداماً في اللغة الإنجليزية + صوت و صورة | the most common 50 words in English", channel: "AdamAcademy", durationSec: 612 }
+  1: { videoId: "ir_LwHco4ag", title: "شرح عربي: التحيات والتعريف بالنفس - جزء ١/٣", channel: "ilearn - أتعلم", cardLabel: "شرح عربي للوحدة" },
+  2: { videoId: "BHFXrO7ZSbo", title: "شرح عربي: التحيات والتعريف بالنفس - جزء ٢/٣", channel: "English With Samir", cardLabel: "شرح عربي للوحدة" },
+  3: { videoId: "4NnpDPY5rpE", title: "شرح عربي: التحيات والتعريف بالنفس - جزء ٣/٣", channel: "English_step_ar", cardLabel: "شرح عربي للوحدة" },
+  4: { videoId: "pI3CrFMsduY", title: "شرح عربي: الأرقام من ٠ إلى مليون + الأرقام والفلوس - جزء ١/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  5: { videoId: "YFOkPXrARWc", title: "شرح عربي: الأرقام والفلوس - جزء ٢/٢", channel: "ENGLIZYA", cardLabel: "شرح عربي للوحدة" },
+  6: { videoId: "8cbj6Ps892U", title: "شرح عربي: الأرقام الترتيبية + أيام الأسبوع + الشهور والفصول", channel: "English With Samir", cardLabel: "شرح عربي للوحدة", note: "بيغطي معظم الوحدة: ناقصه الترتيب من 11th لـ 100th." },
+  7: { videoId: "q_bAo_n0pDU", title: "شرح عربي: الوقت والتواريخ - جزء ١/٣", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  8: { videoId: "HH78Zq8zW7k", title: "شرح عربي: الوقت والتواريخ - جزء ٢/٣", channel: "دروس أونلاين", cardLabel: "شرح عربي للوحدة" },
+  9: { videoId: "QGDXB7w5EHA", title: "شرح عربي: الوقت والتواريخ - جزء ٣/٣", channel: "Miss Salma", cardLabel: "شرح عربي للوحدة" },
+  10: { videoId: "S_deJPyvtfo", title: "شرح عربي: العيلة - جزء ١/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  11: { videoId: "zHK1T3B7vDY", title: "شرح عربي: العيلة - جزء ٢/٢", channel: "Zainab Hajjar زينب حجار", cardLabel: "شرح عربي للوحدة" },
+  12: { videoId: "2pRs3o-EDZs", title: "شرح عربي: الضمائر وأدوات الاستفهام - جزء ١/٢", channel: "Taleek", cardLabel: "شرح عربي للوحدة" },
+  13: { videoId: "kVO-Ky6ecbU", title: "شرح عربي: الضمائر وأدوات الاستفهام - جزء ٢/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  14: { videoId: "7Vc5JFrqUAI", title: "شرح عربي: الأفعال الشائعة - جزء ١/٣", channel: "1000 كلمة انجليزي", cardLabel: "شرح عربي للوحدة" },
+  15: { videoId: "oSNLR7zep_E", title: "شرح عربي: الأفعال الشائعة - جزء ٢/٣", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  16: { videoId: "YQO2OTxlBXA", title: "شرح عربي: الأفعال الشائعة - جزء ٣/٣", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  17: { videoId: "m8VUaW1b_z8", title: "شرح عربي: البيت والأثاث - جزء ١/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  18: { videoId: "3ExGobtdW4E", title: "شرح عربي: البيت والأثاث - جزء ٢/٢", channel: "LinguaWay", cardLabel: "شرح عربي للوحدة" },
+  19: { videoId: "AidzhGk270s", title: "شرح عربي: الأكل والشرب - جزء ١/٣", channel: "Miss Salma", cardLabel: "شرح عربي للوحدة" },
+  20: { videoId: "dL1A3dSmNPA", title: "شرح عربي: الأكل والشرب - جزء ٢/٣", channel: "English Club", cardLabel: "شرح عربي للوحدة" },
+  21: { videoId: "wNs7o3H2Z84", title: "شرح عربي: الأكل والشرب - جزء ٣/٣", channel: "تعلم الانجليزية مع مراد English Language", cardLabel: "شرح عربي للوحدة" },
+  22: { videoId: "LPFa4xRJ7y4", title: "شرح عربي: الملابس - جزء ١/٢", channel: "English Daily Learning With Saf", cardLabel: "شرح عربي للوحدة" },
+  23: { videoId: "heRvD9Snb9A", title: "شرح عربي: الملابس - جزء ٢/٢", channel: "Kelma English", cardLabel: "شرح عربي للوحدة", note: "بيغطي معظم الوحدة: ناقصه wear و put on و take off." },
+  24: { videoId: "LBdAxKWOz1c", title: "شرح عربي: الجسم والصحة - جزء ١/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  25: { videoId: "h284oO1jZF0", title: "شرح عربي: الجسم والصحة - جزء ٢/٢", channel: "Miss Salma", cardLabel: "شرح عربي للوحدة" },
+  26: { videoId: "XoePRfLdO4g", title: "شرح عربي: المدينة والأماكن - جزء ١/٢", channel: "LinguaWay", cardLabel: "شرح عربي للوحدة" },
+  27: { videoId: "2oQg0PKAy2w", title: "شرح عربي: المدينة والأماكن - جزء ٢/٢", channel: "(افهم إنجليزي) Mr\\Mohammed Adly", cardLabel: "شرح عربي للوحدة" },
+  28: { videoId: "BZlnj4VEdrQ", title: "شرح عربي: السفر والمواصلات - جزء ١/٢", channel: "Taleek", cardLabel: "شرح عربي للوحدة" },
+  29: { videoId: "pL4mwBpXWFc", title: "شرح عربي: السفر والمواصلات - جزء ٢/٢", channel: "English With Samir", cardLabel: "شرح عربي للوحدة" },
+  30: { videoId: "OxXjOqForjk", title: "شرح عربي: التسوق", channel: "Speak Ella", cardLabel: "شرح عربي للوحدة" },
+  31: { videoId: "AZZCsweJaiw", title: "شرح عربي: الشغل والمكتب - جزء ١/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  32: { videoId: "gBhK2m_CdQc", title: "شرح عربي: الشغل والمكتب - جزء ٢/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  33: { videoId: "3hJi5LWXWLE", title: "شرح عربي: المدرسة والجامعة - جزء ١/٣", channel: "1000 كلمة انجليزي", cardLabel: "شرح عربي للوحدة" },
+  34: { videoId: "8Dr6xb2rh5w", title: "شرح عربي: المدرسة والجامعة - جزء ٢/٣", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  35: { videoId: "etRgL7_6TE0", title: "شرح عربي: المدرسة والجامعة - جزء ٣/٣", channel: "Learn English with Adel", cardLabel: "شرح عربي للوحدة" },
+  36: { videoId: "ZXREajpjFPE", title: "شرح عربي: الهوايات - جزء ١/٢", channel: "Zero English | تعلم الإنجليزية من الصفر", cardLabel: "شرح عربي للوحدة" },
+  37: { videoId: "1TKzuFbxp4w", title: "شرح عربي: الهوايات - جزء ٢/٢", channel: "Taleek", cardLabel: "شرح عربي للوحدة" },
+  38: { videoId: "-pm3KOqF2HM", title: "شرح عربي: الطقس", channel: "English Start", cardLabel: "شرح عربي للوحدة" },
+  39: { videoId: "Th9S81mblxo", title: "شرح عربي: الحيوانات والطبيعة", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  40: { videoId: "5ko1npmYzVE", title: "شرح عربي: الصفات - جزء ١/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  41: { videoId: "me6jvj03v9E", title: "شرح عربي: الصفات - جزء ٢/٢", channel: "Learn English with Sondos AbdelHalim", cardLabel: "شرح عربي للوحدة" },
+  42: { videoId: "Q8gMUILX6xk", title: "شرح عربي: حروف الجر والروابط - جزء ١/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  43: { videoId: "hHpeyZ2eaIY", title: "شرح عربي: حروف الجر والروابط - جزء ٢/٢", channel: "Learn English with Adel", cardLabel: "شرح عربي للوحدة" },
+  44: { videoId: "xTo6LepX5zk", title: "شرح عربي: كلمات ومفاهيم عامة - جزء ١/٢", channel: "ZAmericanEnglish", cardLabel: "شرح عربي للوحدة" },
+  45: { videoId: "8cFdS5W6fag", title: "شرح عربي: كلمات ومفاهيم عامة - جزء ٢/٢", channel: "AdamAcademy", cardLabel: "شرح عربي للوحدة" }
 };
 /* شرح القاعدة لكل وحدة — ثلاث حالات: مدخل موجود في جدول تاني (GVT_REF)، فيديو جديد (GVT)، أو مفيش كارت قواعد عن قصد (GVT_NONE: فيديو الوحدة بيغطي القواعد) */
 const GVT_REF = {"1":{"table":"GVID","key":"be"},"2":{"table":"VIDEOS","key":"questions"},"5":{"table":"GVID","key":"there-is-are"},"6":{"table":"GVID","key":"prepositions-time"},"7":{"table":"GVID","key":"prepositions-time"},"9":{"table":"VIDEOS","key":"frequency"},"11":{"table":"GVID","key":"be"},"12":{"table":"VIDEOS","key":"pronouns"},"13":{"table":"GVID","key":"some-any"},"15":{"table":"VIDEOS","key":"past_simple"},"17":{"table":"GVID","key":"there-is-are"},"18":{"table":"VIDEOS","key":"present_simple"},"19":{"table":"GVID","key":"some-any"},"20":{"table":"GVID","key":"articles"},"21":{"table":"VIDEOS","key":"past_simple"},"24":{"table":"GVID","key":"modals"},"26":{"table":"GVID","key":"articles"},"27":{"table":"VIDEOS","key":"comparatives"},"29":{"table":"VIDEOS","key":"present_simple"},"31":{"table":"VIDEOS","key":"present_simple"},"33":{"table":"GVID","key":"there-is-are"},"34":{"table":"VIDEOS","key":"modals"},"35":{"table":"GVID","key":"imperatives"},"38":{"table":"GVID","key":"be"},"39":{"table":"GVID","key":"there-is-are"},"40":{"table":"VIDEOS","key":"countable_uncountable"},"42":{"table":"VIDEOS","key":"prepositions"},"44":{"table":"VIDEOS","key":"countable_uncountable"},"45":{"table":"VIDEOS","key":"countable_uncountable"}};
 const GVT = {"3":{"videoId":"bcXHQ02lgaE","title":"كيف نطلب بأدب باللغة الإنجليزية - How to Ask Polite Questions in English - Polite Request","channel":"English With Samir","durationSec":297,"ar":1},"8":{"videoId":"ajc0SfFPhpk","title":"شرح للطريقة الثانية في الساعة واستخدام quarter past & quarter to","channel":"Translator Yabreen","durationSec":143,"ar":1},"10":{"videoId":"3S7xzeSguHQ","title":"have و  has  شرح مبسط للمبتدئين - تعلم اللغة الانجليزية","channel":"قاسم إدريس - EnglishToday","durationSec":563,"ar":1},"16":{"videoId":"mIpqQu9yz5k","title":"🔥 50 Phrasal Verbs جديدة هتخليك تتكلم إنجليزي بطلاقة | أشهر الأفعال المركبة في الإنجليزية (Part 2)","channel":"Engineer Language","durationSec":536,"ar":1},"22":{"videoId":"yujqPxlANX8","title":"كلمات إنجليزية جمع ليس لها مفرد plurals with no singular forms","channel":"Galal Hasanin","durationSec":779,"ar":1},"23":{"videoId":"8LRLpRo6c4E","title":"ترتيب الصفات في اللغة الإنجليزية - أسهل شرح هتشوفه👌❤","channel":"محمد عبد القوي","durationSec":323,"ar":1},"25":{"videoId":"Hs52owpWFsM","title":"شرح MUST & MUSTN’T بكل سهولة","channel":"Ta2sees English","durationSec":489,"ar":1},"28":{"videoId":"yTEI1GXYKRE","title":"هل نقول on the bus أم in the car؟ | حروف الجر مع المواصلات in وon وby","channel":"Wafi وافي","durationSec":380,"ar":1},"30":{"videoId":"gr0ai4azG_Y","title":"الفرق بين want و would like في الانجليزية","channel":"English اجي تفهم","durationSec":443,"ar":1},"36":{"videoId":"BIcGYNDUOJw","title":"شرح قاعدة gerund تحويل الفعل الى اسم : قواعد اللغة الانجليزية كاملة : المستوى الثاني 1","channel":"ZAmericanEnglish","durationSec":1028,"ar":1},"37":{"videoId":"hyj6Nj41O0s","title":"ابسط طريقة شرح  الفرق بين prefer - would rather","channel":"The Way To English by Nabawy Boghdady","durationSec":628,"ar":1},"41":{"videoId":"L1sa_ZQAjlc","title":"قم بتحسين مستواك واعرف الفرق بين الصفات المنتهيه بـ ing و ed","channel":"U-Nobles","durationSec":192,"ar":1},"43":{"videoId":"hNHMutY6E3k","title":"أسهل طريقة لفهم روابط الجمل في الإنجليزية (and, but, so, because) 🚀","channel":"Mr. Basem Anwar","durationSec":312,"ar":1}};
 const GVT_NONE = {"4":1,"14":1,"32":1};
 /* اسم القاعدة بالعربي لكل وحدة — بيتكتب على كارت «شرح القاعدة» عشان مايتلبّسش */
-const GVT_RULE = {"1":"فعل «be»: «am» / is / «are»","2":"السؤال عن المعلومات: What's your …? / How old are you?","3":"الطلب المؤدب + النفي بـ don't","4":"الأرقام والجمع","5":"السعر والكمية: how much + there is / are","6":"التاريخ: in + الشهر · on + اليوم · on the + رقم ترتيبي","7":"حروف الجر مع الوقت: in / on / at","8":"الساعة: half past / quarter past / quarter to","9":"التكرار: how often + once / twice / three times","10":"المفرد والجمع + have / has","11":"be + صفة + حرف جر ثابت","12":"ضمائر الفاعل والمفعول + أدوات الاستفهام","13":"some / any + there is / are","14":"أفعال شائعة وتعبيراتها الثابتة","15":"الماضي البسيط: فعل + ed / الأفعال الشاذة","16":"أفعال شائعة: ask for / wait for / listen to + let","17":"there is / are + حروف المكان","18":"المضارع البسيط: الفعل + s","19":"some / any + at مع الساعة","20":"الجمع بـ es + a / an / some","21":"الماضي البسيط: had + الجمع بـ es","22":"كلمات الجمع الدايم: jeans / trousers / glasses","23":"some مع الجمع الدايم + الصفة قبل الاسم","24":"جمع شاذ: feet / teeth + should + فعل مجرد","25":"must + فعل مجرد + afraid of","26":"a + اسم مفرد + الصفة قبل الاسم","27":"المقارنة: busier than","28":"by / on + المواصلات","29":"on time + المضارع مع we","30":"التسوق: does / can / I'd like to + فعل مجرد","31":"المضارع البسيط مع he/she/it + فعل + مفعول","32":"أفعال الشغل: work as / work in / work from","33":"there is / there are في الفصل","34":"can / can't + الفعل الأصلي","35":"الأمر: اقرأ / ما تكتبش","36":"enjoy / hate + فعل + ing","37":"prefer A to B + how often + الظروف","38":"الطقس: It is + What's the weather like?","39":"there is / are + مفرد وجمع","40":"many / much + الصفة قبل الاسم","41":"-ing / -ed + الظرف really","42":"حروف الجر: in / on / at","43":"الروابط: because / so / but","44":"أسماء غير معدودة: information / difference","45":"on the internet + a lot of + online shopping"};
+const GVT_RULE = {"1":"فعل «be»: «am» / is / «are»","2":"السؤال عن المعلومات: What's your …? / How old are you?","3":"الطلب المؤدب + النفي بـ don't","4":"الأرقام والجمع","5":"there is / are: المفرد والجمع","6":"التاريخ: in + الشهر · on + اليوم · on the + رقم ترتيبي","7":"حروف الجر مع الوقت: in / on / at","8":"الساعة: half past / quarter past / quarter to","9":"التكرار: how often + once / twice / three times","10":"المفرد والجمع + have / has","11":"be + صفة + حرف جر ثابت","12":"ضمائر الفاعل والمفعول + أدوات الاستفهام","13":"some / any + there is / are","14":"أفعال شائعة وتعبيراتها الثابتة","15":"الماضي البسيط: فعل + ed / الأفعال الشاذة","16":"أفعال شائعة: ask for / wait for / listen to + let","17":"there is / are + حروف المكان","18":"المضارع البسيط: الفعل + s","19":"some / any + at مع الساعة","20":"الجمع بـ es + a / an / some","21":"الماضي البسيط: had + الجمع بـ es","22":"كلمات الجمع الدايم: jeans / trousers / glasses","23":"some مع الجمع الدايم + الصفة قبل الاسم","24":"جمع شاذ: feet / teeth + should + فعل مجرد","25":"must + فعل مجرد + afraid of","26":"a + اسم مفرد + الصفة قبل الاسم","27":"المقارنة: busier than","28":"by / on + المواصلات","29":"on time + المضارع مع we","30":"التسوق: does / can / I'd like to + فعل مجرد","31":"المضارع البسيط مع he/she/it + فعل + مفعول","32":"أفعال الشغل: work as / work in / work from","33":"there is / there are في الفصل","34":"can / can't + الفعل الأصلي","35":"الأمر: اقرأ / ما تكتبش","36":"enjoy / hate + فعل + ing","37":"prefer A to B + how often + الظروف","38":"الطقس: It is + What's the weather like?","39":"there is / are + مفرد وجمع","40":"many / much + الصفة قبل الاسم","41":"-ing / -ed + الظرف really","42":"حروف الجر: in / on / at","43":"الروابط: because / so / but","44":"أسماء غير معدودة: information / difference","45":"on the internet + a lot of + online shopping"};
 
 
 /* ===== الجديد: سجل تغييرات بالكلام العادي، بتاريخه، وكل سطر اتشحن فعلًا ===== */
@@ -3870,14 +3871,35 @@ function lessonChanged(k, id) {
   return '';
 }
 function seenMap() { if (!S.seen) S.seen = {}; return S.seen; }
-function lessonSeen(k, id) { return seenMap()[k + ':' + id] === CONTENT_DATE; }
+/* علامة «محدّث» بتتكتب في مفتاح لوحده متزامن — عشان الإقلاع ميمسحهاش:
+   save() بيستنى BOOTED، وhydrate بيعيد تحميل S بعد كده، فالعلامة كانت بتضيع في أول ثانية. */
+function seenLsKey() { try { return 'a1_seen_' + CONTENT_DATE; } catch (e) { return 'a1_seen'; } }
+function seenLsGet() { try { const o = JSON.parse(localStorage.getItem(seenLsKey()) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+function seenLsPut(key) { try { const o = seenLsGet(); o[key] = 1; localStorage.setItem(seenLsKey(), JSON.stringify(o)); return true; } catch (e) { return false; } }
+/* أي حالة بترجع من التخزين بتضم علامات الموسم الحالي — مفيش مسار بيرجّعها فاضية */
+function mergeSeenLs(st) {
+  try {
+    const o = seenLsGet(); const keys = Object.keys(o);
+    if (!keys.length || !st) return st;
+    if (!st.seen) st.seen = {};
+    keys.forEach((k) => { st.seen[k] = CONTENT_DATE; });
+  } catch (e) {}
+  return st;
+}
+function lessonSeen(k, id) { const key = k + ':' + id; return seenMap()[key] === CONTENT_DATE || seenLsGet()[key] === 1; }
 function markSeen(k, id) {
+  const key = k + ':' + id;
+  seenLsPut(key);                       /* متزامن: مفيش حاجة تقدر تمسحه */
   const m = seenMap();
-  if (m[k + ':' + id] === CONTENT_DATE) return;
-  m[k + ':' + id] = CONTENT_DATE; try { save(); } catch (e) {}
+  if (m[key] === CONTENT_DATE) return;
+  m[key] = CONTENT_DATE; try { save(); } catch (e) {}
 }
 function lessonIsNew(k, id) { return !!lessonChanged(k, id) && !lessonSeen(k, id); }
-function newCount() { try { return CHANGELOG.filter((x) => !S.seenChangelog).length; } catch (e) { return 0; } }
+/* بصمة السجل: المفتاح بيتكتب متزامن، فالعلامة مش معتمدة على توقيت الحفظ */
+function clFp() { try { return String(CHANGELOG.length) + ':' + (CHANGELOG[0] ? CHANGELOG[0].d : ''); } catch (e) { return '0'; } }
+function clSeen() { try { return localStorage.getItem('a1_cl_seen') === clFp(); } catch (e) { return !!S.seenChangelog; } }
+function clMarkSeen() { try { localStorage.setItem('a1_cl_seen', clFp()); } catch (e) {} S.seenChangelog = 1; try { save(); } catch (e) {} }
+function newCount() { try { if (clSeen()) return 0; return CHANGELOG.length; } catch (e) { return 0; } }
 
 const SKILL_PLAN = (function () {
   const plan = {};
@@ -4373,10 +4395,11 @@ function videoForLesson(k, id) {
 function vocabVideoForLesson(k, id) {
   const lesson = (typeof planLesson === 'function') ? planLesson(k, id) : null;
   if (!lesson || !lesson.units || !lesson.units.length) return null;
-  for (let i = 0; i < lesson.units.length; i++) {
-    const u = UAR[String(lesson.units[i])];
+  const us = lesson.units.slice().sort((a, b) => (+a) - (+b));   /* حتمي: أقل وحدة بالرقم، مش ترتيب المصفوفة */
+  for (let i = 0; i < us.length; i++) {
+    const u = UAR[String(us[i])];
     if (u && u.videoId) {
-      return { source: 'yt', videoId: u.videoId, title: u.title || '', channel: u.channel || '', durationSec: u.durationSec || 0, unit: lesson.units[i], topic: lesson.topics[0], topics: lesson.topics.slice() };
+      return { source: 'yt', videoId: u.videoId, title: u.title || '', channel: u.channel || '', durationSec: u.durationSec || 0, unit: us[i], topic: lesson.topics[0], topics: lesson.topics.slice(), cardLabel: u.cardLabel || '', note: u.note || '' };
     }
   }
   return null;
@@ -4493,7 +4516,7 @@ function screenSkillExplain(k, id) {
     const chip = kind === 'listen' ? 'إنجليزي' : ((x.topic && TOPIC_AR[x.topic]) ? topicAr(x.topic) : '');
     return `<div class="card" style="padding:14px;margin-top:12px">
       <div class="between" style="margin-bottom:6px">
-        <span class="kbd" style="font-weight:800;color:var(--ink2)">${labelled ? 'مشاهدة (مش شرح)' : (kind === 'grammar' && x.rule ? ('شرح القاعدة: ' + x.rule) : LBL[kind])}</span>
+        <span class="kbd" style="font-weight:800;color:var(--ink2)">${labelled ? 'مشاهدة (مش شرح)' : (x.cardLabel ? x.cardLabel : (kind === 'grammar' && x.rule ? ('شرح القاعدة: ' + x.rule) : LBL[kind]))}</span>
         ${chip ? `<span class="kbd">${bdi(chip)}</span>` : ''}
       </div>
       ${kind === 'listen' ? '<p class="kbd" style="margin:0 0 6px;line-height:1.8">كليب إنجليزي للاستماع على نفس موضوع الدرس — مش شرح الدرس.</p>' : ''}
@@ -4502,6 +4525,7 @@ function screenSkillExplain(k, id) {
       <p class="kbd" style="margin:6px 0 0" dir="rtl"><bdi>${escH(x.channel || '')}</bdi>${x.durationSec ? ' · ' + vmmss(x.durationSec) : ''}</p>
       <div style="margin-top:12px">${videoPlayer(x)}</div>
       ${labelled ? `<p class="kbd" style="margin:8px 0 0;line-height:1.9;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 11px" dir="rtl">${bdi(String(x.lbl).replace(/^تحت الفيديو:\s*/, ''))}</p>` : ''}
+      ${x.note ? `<p class="kbd" style="margin:8px 0 0;line-height:1.9;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 11px" dir="rtl">${bdi(String(x.note))}</p>` : ''}
       <p class="kbd" style="margin-top:8px;line-height:1.8">بيتشغّل هنا جوه المنصة. لو مشتغلش عندك، فيه زرار تحت يفتحه برة.</p>
     </div>`;
   };
@@ -13088,7 +13112,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.314';
+const APP_VER = '5.316';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13876,7 +13900,7 @@ try {
 } catch (e) {}
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
-try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { markBooted(); }).catch(() => { markBooted(); }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
+try { Store.hydrate().then((back) => { if (back) { S = mergeSeenLs(load()); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { markBooted(); }).catch(() => { markBooted(); }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 /* الجلسة والتشغيل: localStorage أولًا، ولو ضاع نرجّعهم من IDB */
 try { sess = loadSess(); } catch (e) {}
 /* الجلسة المنتهية مش سبب بوابة دخول: التطبيق بيفتح على الحساب والتجديد بيحصل في الخلفية */
