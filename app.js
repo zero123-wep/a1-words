@@ -3500,7 +3500,9 @@ function skillLessonList(k) {
       const sc = sndGroupScore(l.sound);
       const all = sc[1] || 0, okn = sc[0] || 0;
       const pr = lessonRec('pron', l.id);
-      const stat = pr.done ? 'خلصت · افتحه للمراجعة' : (all && okn ? fmt(okn) + ' من ' + fmt(all) : 'لسه ما بدأتش');
+      const lp = (S.lp || {})['pron:' + l.id];
+      const partial = (lp && lp.total) ? fmt(Math.min(lp.best || 0, lp.total)) + ' من ' + fmt(lp.total) : '';
+      const stat = pr.done ? 'خلصت · افتحه للمراجعة' : (partial ? 'بدأته · ' + partial : (all && okn ? fmt(okn) + ' من ' + fmt(all) : 'لسه ما بدأتش'));
       return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: stat, lvl: l.lvl, done: pr.done, prog: pr.done ? 100 : (all ? Math.round((okn / all) * 100) : 0) };
     }
     const us = l.units.map((n) => UNITS_N[n]).filter(Boolean);
@@ -12143,7 +12145,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.261';
+const APP_VER = '5.262';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12794,6 +12796,21 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
 
 /* ---------- boot ---------- */
 applyTheme();
+/* تنظيف عند الإقلاع: أي حالة خطأ متخزنة من نسخة قديمة تتمسح — الخطأ بيوصف لحظة مش حالة */
+try {
+  const stripErr = (o, depth) => {
+    if (!o || typeof o !== 'object' || depth > 4) return;
+    for (const k in o) {
+      const v = o[k];
+      if (v && typeof v === 'object') {
+        if (v.state === 'error') { try { delete o[k]; } catch (e) {} }
+        else stripErr(v, depth + 1);
+      }
+    }
+  };
+  stripErr(S, 0);
+  stripErr(RUN, 0);
+} catch (e) {}
 const _render = render;
 /* ⚠️ render ممنوع ينادي الموديل — أي توليد هنا بيولّد نداء مع كل رسمة. */
 render = function () { _render.apply(this, arguments); saveRunSoon(); };

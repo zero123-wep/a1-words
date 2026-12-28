@@ -314,7 +314,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
   padding:9px 18px;border-radius:999px;font-weight:900;font-size:13px;z-index:30;box-shadow:0 18px 36px -16px rgba(255,92,122,.9);
   animation:tin .26s ease both}
 .seg{display:flex;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:transparent;border-radius:12px;padding:10px 6px;font-family:inherit;font-weight:800;font-size:12px;
+.seg button{flex:1;min-height:44px;border:0;background:transparent;border-radius:12px;padding:10px 6px;font-family:inherit;font-weight:800;font-size:12px;
   color:var(--muted);cursor:pointer;transition:.2s}
 .seg button.on{background:linear-gradient(140deg,#8B7CFF,#4B3AE0);color:#fff;box-shadow:0 10px 22px -12px rgba(123,92,255,.9)}
 .empty{text-align:center;color:var(--muted);font-size:13px;font-weight:800;padding:28px 10px}
@@ -1185,7 +1185,9 @@ html[data-theme="dark"] .md{
 .md .mode .sw.light i{background:rgba(23,16,51,.14)}
 .md .mode .sw.white i{background:rgba(23,16,51,.16)}
 .md .mode .sw.dark i{background:rgba(255,255,255,.2)}
-.md input[type=range]{accent-color:var(--primary)}
+.md input[type=range]{accent-color:var(--primary);height:44px;display:block}
+.md input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px}
+.md input[type=range]::-webkit-slider-thumb{margin-top:-7px}
 .md .rowitem{display:flex;align-items:center;gap:12px;padding:13px 0;width:100%}
 .md .rowitem+.rowitem{border-top:1px solid var(--line)}
 .md .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--s1)}
@@ -4897,7 +4899,9 @@ function skillLessonList(k) {
       const sc = sndGroupScore(l.sound);
       const all = sc[1] || 0, okn = sc[0] || 0;
       const pr = lessonRec('pron', l.id);
-      const stat = pr.done ? 'خلصت · افتحه للمراجعة' : (all && okn ? fmt(okn) + ' من ' + fmt(all) : 'لسه ما بدأتش');
+      const lp = (S.lp || {})['pron:' + l.id];
+      const partial = (lp && lp.total) ? fmt(Math.min(lp.best || 0, lp.total)) + ' من ' + fmt(lp.total) : '';
+      const stat = pr.done ? 'خلصت · افتحه للمراجعة' : (partial ? 'بدأته · ' + partial : (all && okn ? fmt(okn) + ' من ' + fmt(all) : 'لسه ما بدأتش'));
       return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: stat, lvl: l.lvl, done: pr.done, prog: pr.done ? 100 : (all ? Math.round((okn / all) * 100) : 0) };
     }
     const us = l.units.map((n) => UNITS_N[n]).filter(Boolean);
@@ -13540,7 +13544,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.261';
+const APP_VER = '5.262';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -14191,6 +14195,21 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
 
 /* ---------- boot ---------- */
 applyTheme();
+/* تنظيف عند الإقلاع: أي حالة خطأ متخزنة من نسخة قديمة تتمسح — الخطأ بيوصف لحظة مش حالة */
+try {
+  const stripErr = (o, depth) => {
+    if (!o || typeof o !== 'object' || depth > 4) return;
+    for (const k in o) {
+      const v = o[k];
+      if (v && typeof v === 'object') {
+        if (v.state === 'error') { try { delete o[k]; } catch (e) {} }
+        else stripErr(v, depth + 1);
+      }
+    }
+  };
+  stripErr(S, 0);
+  stripErr(RUN, 0);
+} catch (e) {}
 const _render = render;
 /* ⚠️ render ممنوع ينادي الموديل — أي توليد هنا بيولّد نداء مع كل رسمة. */
 render = function () { _render.apply(this, arguments); saveRunSoon(); };
@@ -14368,8 +14387,20 @@ async function cloudWipeAll() {
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
     detail[t] = { ok: r.ok, status: r.status || 0 };
   }
+  /* بعد المسح: بنسجّل reset_at على السيرفر — عشان أي جهاز تاني يعرف إن الدفتر اتمسح
+     ويمسح نسخته المحلية القديمة بدل ما يرجّعها بالمزامنة */
+  let resetAt = null;
+  try {
+    const st = await cloudRest('user_stats?on_conflict=user_id', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify([{ user_id: uid, xp: 0, streak: 0, days: {}, last_day: null, reset_at: new Date().toISOString() }])
+    }, token);
+    if (st.ok && Array.isArray(st.body) && st.body[0]) resetAt = st.body[0].reset_at || null;
+    else if (!st.ok) detail.user_stats_reset = { ok: false, status: st.status || 0 };
+  } catch (e) {}
   try { SyncQueue.clear(); } catch (e) {}
-  return { ok: Object.keys(detail).every((k) => detail[k].ok), detail };
+  return { ok: Object.keys(detail).every((k) => detail[k].ok), resetAt: resetAt, detail };
 }
 const cloudAuth = (path, opts) => cloudReq('auth/v1', path, opts);
 
