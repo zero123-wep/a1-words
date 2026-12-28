@@ -11038,10 +11038,12 @@ function openNoteLang(n) {
   return /(بالعربي|بالعربية|بالانجليزي|بالإنكليزي|بالانجليزى|عربي|انجليزي|إنجليزي|arabic|english)/i.test(String(n || ''));
 }
 function openNoteOnAnswer(n, answer) {
-  const toks = String(answer || '').toLowerCase().match(/[a-z']{3,}/g) || [];
-  if (!toks.length) return true;
-  const s = String(n || '').toLowerCase();
-  return toks.some((t) => s.indexOf(t) >= 0);
+  /* ملاحظة عربية من غير أي كلمة إنجليزي = ملاحظة جرامر عامة → بتفضل.
+     ولو فيها كلمة إنجليزي، لازم تكون من جملة الطالب نفسها. */
+  const toks = String(answer || '').toLowerCase().match(/[a-z']{2,}/g) || [];
+  const noteToks = String(n || '').toLowerCase().match(/[a-z']{2,}/g) || [];
+  if (!noteToks.length) return true;
+  return noteToks.some((t) => toks.indexOf(t) >= 0);
 }
 
 /* ملاحظة «شكلية» (نقطة/حرف كبير) ما تسقّطش الجملة — بتتقال بالاسم وبس */
@@ -11089,7 +11091,10 @@ function lfOpenCheck(txt, st) {
     const hard = notes.filter((n) => !lfSoftNote(n));
     if (!r.ok && hard.length === 0 && base.ok) { finish(true, notes, 'ai'); return; }   /* اعتراضه شكلي بس */
     /* الموديل اعترض بملاحظة اتشالت (لغة أو مش على جملته) والقواعد المحلية موافقة → الجملة صح */
-    if (!r.ok && modelNotes.length === 0 && base.ok && fatal.length === 0) { finish(true, [], 'ai'); return; }
+    if (!r.ok && modelNotes.length === 0 && base.ok && fatal.length === 0) {
+      try { S.diag = S.diag || {}; S.diag.blindOk = (S.diag.blindOk || 0) + 1; S.diag.lastBlind = String(txt || '').slice(0, 80); save(); } catch (e) {}
+      finish(true, [], 'ai'); return;
+    }
     if (r.ok && (!base.ok || fatal.length)) { local(); return; }                        /* الشرط أو الجرامر مش متحقق */
     finish(r.ok && hard.length === 0 ? true : r.ok, notes, 'ai');
   }).catch(() => local());
