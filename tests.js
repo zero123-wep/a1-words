@@ -2241,3 +2241,38 @@ check('b29: فيديو الوحدة ظاهر في شاشة الوحدة بمدة
   assert(!/listen/.test(card), 'بيخلط فيديو الاستماع بشرح الوحدة');
   return 'كارت + مشغّل + mm:ss';
 });
+
+/* ================= ٥٫٣٤٧ (b30): تسميات فيديوهات النطق الستة ================= */
+check('b30: ٦ تسميات نطق عربية + الأصل الإنجليزي محفوظ + الـ٣١ id ما اتلمسوش', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const at = src.indexOf('const PVID = ');
+  const open = src.indexOf('{', at);
+  let d = 0, end = -1;
+  for (let i = open; i < src.length; i++) { const c = src[i]; if (c === '{') d++; else if (c === '}') { d--; if (d === 0) { end = i + 1; break; } } }
+  const PVID = new Function('return (' + src.slice(open, end) + ')')();
+  const want = {
+    th: 'صوت /θ/ — think · three', dh: 'صوت /ð/ — this · brother', p: 'صوت /p/ — pack · pan',
+    ii: 'الصوت الطويل /iː/ — see · tea', ch: 'أصوات ch — chair · school · chef', cluster: 'تجمع الحروف الساكنة — street · desk'
+  };
+  const bad = [];
+  Object.keys(want).forEach((k) => {
+    const e = PVID[k];
+    if (!e) { bad.push(k + ' مش موجود'); return; }
+    if (e.title !== want[k]) bad.push(k + ' العنوان ' + e.title);
+    if (!/[\u0600-\u06FF]/.test(String(e.title || ''))) bad.push(k + ' العنوان مش عربي');
+    if (!String(e.titleEn || '').trim()) bad.push(k + ' الأصل الإنجليزي ضاع');
+    if (!/[\u0600-\u06FF]/.test(String(e.lbl || ''))) bad.push(k + ' السطر تحت المشغّل مش عربي');
+  });
+  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
+  const keep = ['rKeQ1wBKGUY','5TjpEcrNbCc','ssp4xahm824','26qCP6YLfiA','Q8gMUILX6xk','kVO-Ky6ecbU','2pRs3o-EDZs','LGhvfBpRIno','PRp7qezu02A','FoxJ1JzYnbs','QnPo6gTOnpU','QGDXB7w5EHA','8Dr6xb2rh5w','_xQPRZkqG5c','cfYSzcZSw3U','TEr_PtMli0w','oBzkMfEXj1s','8QehpHhgN04','7_-J6-zNYF0','WQkHHVEcSHU','qOwV9wEfGiE','cE9ypAISRG4','NK0vnDyH6VE','ih6_uQ-Sv5M','1sbrIR3nsd0','E6jtOkFt5eA','YSmBIWSGWIQ','025QlUTLflI','csbyP0P9neI','J-9sm-jhbG8','DZVb_WJPEIY'];
+  const miss = keep.filter((id) => src.indexOf(id) < 0);
+  assert(miss.length === 0, 'ids ضاعت: ' + miss.slice(0, 3).join(','));
+  return '٦ تسميات · ٣١ id زي ما هي';
+});
+
+check('b30: العنوان الإنجليزي الأصلي في alt الكارت (مرجع مش عنوان)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/x\.titleEn \? ` title="\$\{escH\(x\.titleEn\)\}"`/.test(src), 'الأصل الإنجليزي مش محفوظ في title/alt');
+  assert(/titleEn: pv\.titleEn \|\| ''/.test(src), 'مسار النطق مش بيتمرر الأصل');
+  return 'alt محفوظ';
+});
