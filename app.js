@@ -8978,7 +8978,7 @@ function prSkillRow(k) {
     const doneN = wl.filter((l) => l.done).length, totN = wl.length || 1;
     const wordPct = Math.round((w.mastered / (w.total || 1)) * 100);
     const lessonPct = Math.round((doneN / totN) * 100);
-    pct = Math.round((wordPct + lessonPct) / 2);
+    pct = lessonPct;   /* صفحة المهارة هي المرجع: نسبة الدروس اللي خلصت */
     extra = `دروس ${fmt(doneN)} من ${fmt(totN)} = ${fmt(lessonPct)}٪ · كلمات ${fmt(w.mastered)} من ${fmt(w.total)} = ${fmt(wordPct)}٪ · المتوسط ${fmt(pct)}٪`;
   } else {
     pct = Math.round((Math.min(lessonsDone, lessonsTotal) / (lessonsTotal || 1)) * 100);
@@ -9236,13 +9236,13 @@ function lfSaveDone() {
   const got = counted.reduce((a, s) => a + stepCredit(s), 0);
   const pct = total ? Math.round((got / total) * 100) : 100;
   if (!S.sk) S.sk = {};
-  const s = skStat(LF.k); s.n += 0; s.best = Math.max(s.best || 0, pct); s.done = (s.done || 0) + 1;
+  const s = skStat(LF.k); s.n = (s.n || 0) + 1; s.ok = (s.ok || 0) + (pct >= 70 ? 1 : 0); s.best = Math.max(s.best || 0, pct); s.done = (s.done || 0) + 1;
   /* سجل الدرس نفسه: عشان يظهر في صفحة التقدم ويتزامن مع السحابة */
   if (!S.lessons) S.lessons = {};
   S.lessons[LF.k + ':' + LF.id] = { done: 1, score: Math.max(0, Math.min(100, pct)), at: Date.now() };
   if (!S.lp) S.lp = {};
-  const stepsN = Math.max(1, LF.steps.length - 1);
-  S.lp[lfKey(LF.k, LF.id)] = { best: stepsN, total: stepsN, at: Date.now() };
+  const stepsN = Math.max(1, total);   /* نفس مقام العداد والنسبة — مصدر واحد */
+  S.lp[lfKey(LF.k, LF.id)] = { best: Math.round((pct / 100) * stepsN), total: stepsN, at: Date.now() };
 
   /* الدرس لازم يسجّل في نفس الأماكن اللي الشاشات بتقرا منها:
      words (بدأتها/متقنتها) · mistakes (دفتر الأخطاء) · xp · days */
@@ -12177,7 +12177,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.265';
+const APP_VER = '5.266';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
