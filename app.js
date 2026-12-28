@@ -2175,7 +2175,7 @@ function screenBook() {
     ${cur ? `<div class="card" style="margin-top:10px;padding:16px">
       <div class="between">
         <span class="chip">التكرار ${fmt(Math.min(BOOKP.i + 1, n))} من ${fmt(n)}</span>
-        <span class="chip" style="background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">${fmt(bookStreak(cur.id))} من ${fmt(BOOK_GOAL)} صح ورا بعض</span>
+        <span class="chip" style="background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">${fmt(bookStreak(cur.id))} من ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</span>
       </div>
       <div class="enw en" style="font-family:Manrope;font-size:30px;font-weight:800;text-align:center;margin:14px 0 6px">${cur.en}${wHint(cur)}</div>
       <button class="spk" style="margin:0 auto 12px" aria-label="اسمع" data-say="${sayOf(cur)}">${ico('vol', 18)}</button>
