@@ -2493,7 +2493,8 @@ function screenHome() {
   const heroBig = goalMet ? 'خلصت هدف النهاردة ✓' : (masteredN ? fmt(masteredN) + ' متقنة' : 'لسه مفيش كلمة وصلت للإتقان');
   /* B9: الرقم عدد إجابات، والهدف عدد كلمات — لازم الاسم يقول كده */
   const heroSub = goalMet ? ('عملت ' + fmt(todayN) + ' إجابة النهاردة · هدفك ' + fmt(S.goal) + ' كلمة جديدة') : masteryDetail;
-  const heroLine3 = goalMet ? (dueN ? 'فاضل ' + fmt(dueN) + ' مستحقة النهاردة' : masteryDetail) : homeLine;
+  /* الرقم مرة واحدة على الكارت: heroSub فيه «عملت X إجابة · هدفك Y» فالسطر التالت ميعيدهوش */
+  const heroLine3 = goalMet ? (dueN ? 'فاضل ' + fmt(dueN) + ' مستحقة النهاردة' : '') : homeLine;
   const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || '') : '') || '').trim();
   /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
   const shown = name || 'صاحب الحساب';
@@ -2852,7 +2853,7 @@ function screenSession() {
         ${sess.ask && sess.ask.picked !== null ? `<button class="btn primary full" style="margin-top:14px" data-qnext="1">${sess.ask.picked === sess.ask.a ? 'صح ✓ كمّل' : 'شفت الصح — كمّل'}</button>` : ''}
       </div>`)}
       ${it.teach ? `<div class="grades" style="grid-template-columns:1fr;margin-top:auto">
-        <button class="btn primary full" data-teachdone="1" style="padding:15px">فهمتها — اسألني</button>
+        <button class="btn primary full" data-teachdone="1" style="padding:15px">فهمتها — التالية</button>
       </div>` : ''}
       <p class="kbd" style="text-align:center;margin-top:10px">باقي ${fmt(Math.max(0, sess.q.length - sess.i - 1))} ${sess.kind === 'learn' ? 'كلمة' : 'كارت'} · ${label}</p>
     </div>
@@ -4538,7 +4539,7 @@ function wordBody(it) {
         ${RUN.verify.opts.map((o, i) => `<button class="qopt" data-vopt="${i}" style="width:100%"><span class="lt">${fmt(i + 1)}</span><span>${o}</span></button>`).join('')}
       </div>
     </div>` : it.teach ? `<div class="row" style="gap:8px;margin-top:18px;width:100%">
-      <button class="btn primary full" data-teachdone="1">فهمتها — اسألني</button>
+      <button class="btn primary full" data-teachdone="1">فهمتها — التالية</button>
     </div>` : ''}
   </div>`;
 }
@@ -12720,10 +12721,26 @@ function talkTopics() {
   return out.slice(0, 8);
 }
 /* افتتاحية الموضوع: المدرب يبدأ من نفس الموضوع، مش كلام عام */
+/* B12: الافتتاحية كانت قالب واحد ثابت. دلوقتي ٥ أشكال بمستوى A1 مبنيّة على كلمات الدرس،
+   ومنع تكرار في نفس اليوم (S.talkOpen = { d: 'YYYY-MM-DD', used: [..] }). */
+const TALK_OPEN = [
+  (w) => ({ en: 'Hi! Today we practise: ' + w + '. Tell me one thing about you.', ar: 'أهلاً! النهاردة هنتدرب على ' + w + '. قوللي حاجة واحدة عن نفسك.' }),
+  (w) => ({ en: 'Hello! Let us use ' + w + ' today. What did you do this morning?', ar: 'أهلاً! هنستخدم ' + w + ' النهاردة. عملت إيه الصبح؟' }),
+  (w) => ({ en: 'Good to see you. Today: ' + w + '. Ask me one question with these words.', ar: 'نوّرت. النهاردة: ' + w + '. اسألني سؤال واحد بالكلمات دي.' }),
+  (w) => ({ en: 'Hi again! I will start: I like ' + w + '. And you?', ar: 'أهلاً تاني! أنا هبدأ: أنا بحب ' + w + '. وإنت؟' }),
+  (w) => ({ en: 'Welcome back. Say three short sentences about your day using ' + w + '.', ar: 'أهلاً برجوعك. قول تلات جمل قصيرة عن يومك باستخدام ' + w + '.' })
+];
 function talkGreet(t) {
   if (t && t.start && t.start.en) return { en: t.start.en, ar: t.start.ar || '' };
   const w = (t && t.words) || 'everyday English';
-  return { en: 'Hi! Today we practise: ' + w + '. Tell me one thing about you.', ar: 'أهلاً! النهاردة هنتدرب على ' + w + '. قوللي حاجة واحدة عن نفسك.' };
+  const d = todayKey();
+  if (!S.talkOpen || S.talkOpen.d !== d || !Array.isArray(S.talkOpen.used)) S.talkOpen = { d: d, used: [] };
+  let pick = -1;
+  for (let i = 0; i < TALK_OPEN.length; i++) { if (S.talkOpen.used.indexOf(i) < 0) { pick = i; break; } }
+  if (pick < 0) { S.talkOpen.used = []; pick = Math.floor(Math.random() * TALK_OPEN.length); }
+  S.talkOpen.used.push(pick);
+  try { save(); } catch (e) {}
+  return TALK_OPEN[pick](w);
 }
 function talkStart(t) {
   TALK = { t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill' };
