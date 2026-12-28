@@ -12396,19 +12396,22 @@ function talkGenOne(idx, done, id) {
     + ' "openers":[{"ar":"المطلوب بالعربي","say":"English sentence","hint":"تلميح"}],"core":[6 items like openers]}'
     + ' A1 only, 8 words max per English sentence, no Arabic inside "say".';
   /* محاولة تانية أقصر بكتير — الموديلات الضعيفة بتنفّذها أسهل */
-  const askShort = 'Give 4 A1 English speaking items about «' + name + '» for an Egyptian beginner. JSON only:'
-    + ' {"ar":"الموضوع بالعربي","en":"topic","kind":"موقف بسيط",'
-    + ' "openers":[{"ar":"المطلوب بالعربي","say":"English sentence","hint":"تلميح"}],"core":[{"ar":"...","say":"...","hint":"..."}]}'
-    + ' Exactly 1 opener and 4 core items, 8 words max each, English inside "say" only.';
-  const tryOnce = (sys, timeout) => aiCall([{ role: 'system', content: sys }, { role: 'user', content: 'Topic: ' + name }], { timeout: timeout, maxTokens: 800 })
+  /* المحاولة التانية: أصغر طلب ممكن — من غير start ومن غير kind */
+  const askShort = 'JSON only for «' + name + '» (A1 English speaking):'
+    + ' {"ar":"' + name + '","en":"' + name + '","openers":[{"ar":"مطلوب","say":"English line","hint":"تلميح"}],'
+    + ' "core":[{"ar":"مطلوب","say":"English line","hint":"تلميح"},{"ar":"مطلوب","say":"English line","hint":"تلميح"},'
+    + '{"ar":"مطلوب","say":"English line","hint":"تلميح"},{"ar":"مطلوب","say":"English line","hint":"تلميح"}]}'
+    + ' Exactly 1 opener and 4 core, 8 words max, English only inside "say".';
+  const tryOnce = (sys, timeout, maxTokens) => aiCall([{ role: 'system', content: sys }, { role: 'user', content: 'Topic: ' + name }], { timeout: timeout, maxTokens: maxTokens })
     .then((raw) => talkJson(raw)).catch(() => null);
   let settled = false;
-  const guard = setTimeout(() => { if (!settled) { settled = true; TALK_GEN_BUSY = false; TALK_GEN_AT = 0; talkGenFail(gid, 'الوقت طال'); } }, 40000);
-  tryOnce(askFull, 20000)
+  /* المستخدم يشوف الفشل بدري: ٢٥ ثانية للمحاولتين مع بعض */
+  const guard = setTimeout(() => { if (!settled) { settled = true; TALK_GEN_BUSY = false; TALK_GEN_AT = 0; talkGenFail(gid, 'الوقت طال'); } }, 25000);
+  tryOnce(askFull, 14000, 700)
     .then((o1) => {
       if (talkGenOk(o1)) return o1;
-      /* إعادة محاولة بطلب أقصر */
-      return tryOnce(askShort, 15000).then((o2) => (talkGenOk(o2) ? o2 : null));
+      /* إعادة محاولة بطلب أصغر + توكنز أقل (المزوّد المجاني بيرد في ١–٤ ثواني على الصغير) */
+      return tryOnce(askShort, 9000, 340).then((o2) => (talkGenOk(o2) ? o2 : null));
     })
     .then((o) => {
       if (settled) return;
@@ -14006,7 +14009,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.295';
+const APP_VER = '5.296';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
