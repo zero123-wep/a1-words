@@ -716,6 +716,9 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .vseg{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
 .vposter{position:relative;display:block;border:0;padding:0;padding-top:56.25%;cursor:pointer;background:#0B0F1A}
 .vposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+/* لو البوستر مش موجود: تدرّج هادي + أيقونة تشغيل — مش مربع أسود */
+.vposter.noimg{background:linear-gradient(140deg,#3A2E7A,#5B34E8 60%,#2B7FE0)}
+.vposter.noimg .vplay i{background:rgba(255,255,255,.96)}
 .vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .vplay i{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:999px;background:rgba(255,255,255,.92);color:#12172A;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .vfall{margin-top:8px;font-size:11.5px;line-height:1.8;color:var(--ink2);background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px}
@@ -5803,7 +5806,7 @@ function videoPlayer(v) {
     const base = 'https://' + BUNNY.hostname + '/' + v.videoId;
     const app = base + '/play_720p.mp4';
     return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${app}" data-vkind="video" aria-label="شغّل الفيديو">
-      <img src="${base}/thumbnail.jpg" alt="" loading="lazy">
+      <img src="${base}/thumbnail.jpg" alt="" loading="eager" decoding="async" onerror="this.style.display='none';this.parentNode.classList.add('noimg')">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>`;
   }
@@ -5813,7 +5816,7 @@ function videoPlayer(v) {
   const poster = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
   const app = 'https://youtu.be/' + vid + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
   return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${src}" data-vkind="iframe" aria-label="شغّل الفيديو">
-      <img src="${poster}" alt="" loading="lazy">
+      <img src="${poster}" alt="" loading="eager" decoding="async" onerror="this.style.display='none';this.parentNode.classList.add('noimg')">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>
     <p class="kbd" style="margin-top:8px;line-height:1.8"><button class="alink" data-vfail="${escH(app)}" style="font-family:inherit;font-size:11.5px;background:none;border:0;color:var(--muted);text-decoration:underline;padding:0">الفيديو مش شغال؟</button></p>`;
@@ -14452,7 +14455,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.310';
+const APP_VER = '5.311';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

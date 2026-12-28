@@ -4363,7 +4363,7 @@ function videoPlayer(v) {
     const base = 'https://' + BUNNY.hostname + '/' + v.videoId;
     const app = base + '/play_720p.mp4';
     return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${app}" data-vkind="video" aria-label="شغّل الفيديو">
-      <img src="${base}/thumbnail.jpg" alt="" loading="lazy">
+      <img src="${base}/thumbnail.jpg" alt="" loading="eager" decoding="async" onerror="this.style.display='none';this.parentNode.classList.add('noimg')">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>`;
   }
@@ -4373,7 +4373,7 @@ function videoPlayer(v) {
   const poster = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
   const app = 'https://youtu.be/' + vid + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
   return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${src}" data-vkind="iframe" aria-label="شغّل الفيديو">
-      <img src="${poster}" alt="" loading="lazy">
+      <img src="${poster}" alt="" loading="eager" decoding="async" onerror="this.style.display='none';this.parentNode.classList.add('noimg')">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>
     <p class="kbd" style="margin-top:8px;line-height:1.8"><button class="alink" data-vfail="${escH(app)}" style="font-family:inherit;font-size:11.5px;background:none;border:0;color:var(--muted);text-decoration:underline;padding:0">الفيديو مش شغال؟</button></p>`;
@@ -13012,7 +13012,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.310';
+const APP_VER = '5.311';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
