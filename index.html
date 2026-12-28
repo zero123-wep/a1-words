@@ -2322,6 +2322,11 @@ function bidiMix(t) {
   }
   return out.join('');
 }
+/* b136: دالة واحدة لكل سلسلة لاتينية وسط عربي — بدل ترقيع موضع موضع. */
+function ltr(s) { return '<bdi dir="ltr" style="unicode-bidi:isolate">' + escH(String(s == null ? '' : s)) + '</bdi>'; }
+function ltrIn(s) {
+  return String(s == null ? '' : s).replace(/(A[12](?:\.[0-9])?(?:\s*[-–]\s*A[12](?:\.[0-9])?)?|[0-9]+\s*\/\s*[0-9]+)/g, (m) => ltr(m));
+}
 function escH(t) {
   return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -7513,7 +7518,7 @@ function screenSkills() {
       
       <button class="rowitem" data-go="leveltests" style="width:100%;border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
         <span class="lead" style="width:34px;height:34px;border-radius:11px;background:var(--info-soft);color:var(--info)">${ico('target', 17)}</span>
-        <span class="grow"><b style="font-size:14px">امتحان المستوى</b><span class="sub" style="display:block;font-size:11.5px">٢٢ سؤال كل ٥ وحدات — A1.1 ولا A1.2 ولا A1.3</span></span>
+        <span class="grow"><b style="font-size:14px">امتحان المستوى</b><span class="sub" style="display:block;font-size:11.5px">٢٢ سؤال كل ٥ وحدات — ${ltr('A1.1')} ولا ${ltr('A1.2')} ولا ${ltr('A1.3')}</span></span>
         ${ico('chev', 15)}
       </button>
     </div>
@@ -19054,9 +19059,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.444';
+const APP_VER = '5.445';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '0f20f9a';
+const BUILD_SHA = '625d475';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
