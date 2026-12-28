@@ -3868,6 +3868,21 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
   return DONE.length + ' وحدة متعمولة (' + DONE.join('/') + ') · ' + adjUnits.length + ' وحدة صفات بتنزل لـ٢ · قالب فريد · صفتين كتير';
 });
 
+check('b119: الشريط السفلي سطر واحد على ٣٦٠–٣٩٠ + سطر التوصية من said/right بس', () => {
+  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(h.indexOf('#nav{display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;padding-inline:4px}') >= 0, 'الشريط مش سطر واحد');
+  assert(h.indexOf('#nav button{flex:1 1 0;min-width:0;padding:6px 1px;font-size:10px') >= 0, 'الأزرار مش بتتقاسم العرض');
+  assert(h.indexOf('@media (max-width:359px)') >= 0 && h.indexOf('#nav button span{display:none}') >= 0, 'مفيش وضع أيقونة بس للأضيق من ٣٦٠');
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function recoMistakeLine(') >= 0, 'مفيش بناء لسطر الغلطة');
+  assert(src.indexOf("'أكتر غلطة عندك «'") < 0, 'البناء القديم المكسور لسه موجود');
+  assert(src.indexOf('t.replace(/^[a-z][a-z0-9_]{1,15}\\s*:\\s*/i') >= 0, 'مفيش شيل للمفتاح الداخلي');
+  assert(src.indexOf('/^[0-9\\s.,%\\u066A]+$/.test(right)') >= 0, 'الرقم لوحده مش مرفوض');
+  assert(src.indexOf('محتاج غلطات أكتر') >= 0, 'مفيش بديل لما مفيش غلطة صالحة');
+  assert(src.indexOf("said.indexOf(':') >= 0") >= 0, 'لسه ممكن يطلع مفتاح فيه نقطتين');
+  return 'سطر واحد + سطر توصية نضيف';
+});
+
 check('b118: coach — سبعة مزوّدين بلا فلتر، مهل مناسبة، والفاضي بيتخطى', () => {
   const s = fs.readFileSync(path.join(ROOT, 'supabase', 'functions', 'coach', 'index.ts'), 'utf8');
   assert(s.indexOf("const ALL_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm'];") >= 0, 'قايمة coach مش السبعة');

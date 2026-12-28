@@ -1501,11 +1501,37 @@ function recoPick(f) {
   const anyFresh = notDone.filter(fresh);
   return inTopic[0] || anyFresh[0] || notDone[0] || all[0] || null;
 }
+/* b119: السطر المحلي بيتبني من said/right الحقيقيين بس.
+   كان بيطبع مفتاح داخلي («talk:he go to work») ورقم مكان الجملة الصح («والصح «1»»). */
+function recoCleanEn(v) {
+  let t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  /* أي مفتاح داخلي بالشكل «talk:...» أو «fix:...» يتشال من الأول */
+  t = t.replace(/^[a-z][a-z0-9_]{1,15}\s*:\s*/i, '').trim();
+  return t;
+}
+function recoMistakeLine(f) {
+  const list = Array.isArray(f && f.mistakes) ? f.mistakes : [];
+  for (let i = 0; i < list.length; i++) {
+    const m = list[i] || {};
+    const said = recoCleanEn(m.said);
+    const right = recoCleanEn(m.right);
+    const word = recoCleanEn(m.word);
+    if (!said || !right) continue;
+    /* لازم إنجليزي حقيقي في الاتنين، ومفيش مفتاح داخلي فاضل */
+    if (!/[A-Za-z]/.test(said) || !/[A-Za-z]/.test(right)) continue;
+    if (said.indexOf(':') >= 0 || right.indexOf(':') >= 0 || word.indexOf(':') >= 0) continue;
+    /* الرقم لوحده مش تصحيح */
+    if (/^[0-9\s.,%\u066A]+$/.test(right) || /^[0-9\s.,%\u066A]+$/.test(said)) continue;
+    const tail = (word && /^[A-Za-z][A-Za-z' -]*$/.test(word) && word.toLowerCase() !== said.toLowerCase())
+      ? ' — راجع كلمة «' + word.slice(0, 20) + '»'
+      : ' — راجع القاعدة.';
+    return 'كتبت «' + said.slice(0, 40) + '» والصح «' + right.slice(0, 40) + '»' + tail;
+  }
+  return '';
+}
 function recoLocalLine(pick, f) {
-  const top = (f.mistakes || [])[0];
-  const line = top
-    ? 'أكتر غلطة عندك «' + String(top.word || '').slice(0, 20) + '»: كتبت «' + String(top.said || '').slice(0, 40) + '» والصح «' + String(top.right || '').slice(0, 40) + '» — راجع قاعدة الدرس ده.'
-    : 'الدرس ده هو اللي جاي في ترتيبك — ابدأه.';
+  const ml = recoMistakeLine(f);
+  const line = ml || 'محتاج غلطات أكتر عشان أرشحلك درس — كمّل تمرين النهاردة.';
   const out = String(line).slice(0, 160);
   if (recoLineOk(out)) return out;
   return ('راجع الدرس ده: ' + String((pick && pick.title) || '')).slice(0, 160);
@@ -17157,7 +17183,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.426';
+const APP_VER = '5.427';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
