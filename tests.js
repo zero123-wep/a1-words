@@ -3062,13 +3062,15 @@ check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK)
   const at = src.indexOf('const AI_FREE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2047, 'طول البرومبت ' + S.length + ' مش ٢٠٤٧');
+  assert(S.length === 2194, 'طول البرومبت ' + S.length + ' مش 2194');
   assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
   assert(/^REPLY:/m.test(S) || /REPLY: <your reaction/.test(S), 'سطر REPLY مش موجود');
   assert(/ASK: <exactly one short question/.test(S), 'سطر ASK مش موجود');
   assert(/Never use JSON/.test(S), 'منع JSON مش موجود');
   assert(/the answer comes FIRST/.test(S), 'قاعدة «الإجابة الأول» مش موجودة');
   assert(/Never dodge a question/.test(S), 'منع التهرب من السؤال مش موجود');
+  assert(/Never describe yourself or your role/.test(S), 'منع وصف نفسه مش موجود');
+  assert(/Just talk to him like a person/.test(S), 'قاعدة الكلام الطبيعي مش موجودة');
   assert(/60 words/.test(S), 'سقف ٦٠ كلمة مش موجود');
   assert(/what does .* mean/i.test(S), 'قاعدة معنى الكلمة مش موجودة');
   assert(/how do i say/i.test(S), 'قاعدة «إزاي أقول» مش موجودة');
