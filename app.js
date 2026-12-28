@@ -2305,12 +2305,36 @@ document.addEventListener('click', (e) => {
   if (e.target.closest && e.target.closest('[data-namesave]')) { e.preventDefault(); nameSave(); return; }
 });
 
+function screenNew() {
+  const seen = !!S.seenChangelog;
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="settings">${ico('chev', 15)} رجوع</button>
+      <span class="kbd">${fmt(CHANGELOG.length)} تغيير</span>
+    </div>
+    <p class="h1" style="font-size:20px">الجديد في المنصة</p>
+    <p class="sub" style="margin-top:4px">كل سطر اتغيّر فعلًا في يومه — مش خطة ولا وعد.</p>
+    ${CHANGELOG.map((x) => `<div class="card" style="padding:13px 15px;margin-top:8px">
+      <div class="between" style="align-items:flex-start;gap:8px">
+        <span style="flex:1;font-size:13.5px;font-weight:700;line-height:1.8">${bdi(x.t)}</span>
+        <span class="kbd" style="flex:none">${bdi(x.d)}</span>
+      </div>
+      ${x.go ? `<button class="alink" data-go="${x.go.replace('#/', '')}" style="margin-top:6px;font-family:inherit;font-size:12px;background:none;border:0;color:var(--violet);font-weight:800;padding:0">افتح المكان ←</button>` : ''}
+    </div>`).join('')}
+    ${seen ? '' : `<button class="btn ghost full" style="margin-top:14px" data-newseen="1">تمام، شفت الجديد</button>`}
+  </div>`;
+}
 function screenSettings() {
   const cur = S.theme || 'light';
   const curLabel = cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح';
   return `<div class="screen"><div class="md">
     <p class="h1">الإعدادات</p>
     <p class="sub">شكل التطبيق والصوت وبياناتك</p>
+    <button class="card" data-go="new" style="width:100%;margin-top:10px;padding:13px 15px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:right;color:var(--ink)">
+      <span class="wico">${ico('bolt', 16)}</span>
+      <span style="flex:1"><b style="font-size:13.5px;display:block">الجديد في المنصة</b><span class="kbd">${fmt(CHANGELOG.length)} تغيير بتاريخه — وشوف إيه اللي اتغيّر في دروسك</span></span>
+      ${ico('chev', 14)}
+    </button>
 
 
     <div class="card" style="margin-top:12px;padding:16px">
@@ -3823,6 +3847,38 @@ const GVT_NONE = {"4":1,"14":1,"32":1};
 const GVT_RULE = {"1":"فعل «be»: «am» / is / «are»","2":"السؤال عن المعلومات: What's your …? / How old are you?","3":"الطلب المؤدب + النفي بـ don't","4":"الأرقام والجمع","5":"السعر والكمية: how much + there is / are","6":"التاريخ: in + الشهر · on + اليوم · on the + رقم ترتيبي","7":"حروف الجر مع الوقت: in / on / at","8":"الساعة: half past / quarter past / quarter to","9":"التكرار: how often + once / twice / three times","10":"المفرد والجمع + have / has","11":"be + صفة + حرف جر ثابت","12":"ضمائر الفاعل والمفعول + أدوات الاستفهام","13":"some / any + there is / are","14":"أفعال شائعة وتعبيراتها الثابتة","15":"الماضي البسيط: فعل + ed / الأفعال الشاذة","16":"أفعال شائعة: ask for / wait for / listen to + let","17":"there is / are + حروف المكان","18":"المضارع البسيط: الفعل + s","19":"some / any + at مع الساعة","20":"الجمع بـ es + a / an / some","21":"الماضي البسيط: had + الجمع بـ es","22":"كلمات الجمع الدايم: jeans / trousers / glasses","23":"some مع الجمع الدايم + الصفة قبل الاسم","24":"جمع شاذ: feet / teeth + should + فعل مجرد","25":"must + فعل مجرد + afraid of","26":"a + اسم مفرد + الصفة قبل الاسم","27":"المقارنة: busier than","28":"by / on + المواصلات","29":"on time + المضارع مع we","30":"التسوق: does / can / I'd like to + فعل مجرد","31":"المضارع البسيط مع he/she/it + فعل + مفعول","32":"أفعال الشغل: work as / work in / work from","33":"there is / there are في الفصل","34":"can / can't + الفعل الأصلي","35":"الأمر: اقرأ / ما تكتبش","36":"enjoy / hate + فعل + ing","37":"prefer A to B + how often + الظروف","38":"الطقس: It is + What's the weather like?","39":"there is / are + مفرد وجمع","40":"many / much + الصفة قبل الاسم","41":"-ing / -ed + الظرف really","42":"حروف الجر: in / on / at","43":"الروابط: because / so / but","44":"أسماء غير معدودة: information / difference","45":"on the internet + a lot of + online shopping"};
 
 
+/* ===== الجديد: سجل تغييرات بالكلام العادي، بتاريخه، وكل سطر اتشحن فعلًا ===== */
+const CONTENT_DATE = '2026-12-28';
+const CHANGELOG = [
+  { d: '2026-12-28', t: 'كل درس بقى متجمّع بموضوعه — عنوان الدرس بقى يوصف اللي جواه فعلًا', go: '#/skill/write' },
+  { d: '2026-12-28', t: 'كل درس بقى له فيديو كلمات بالعربي (٤٥ وحدة)', go: '#/skill/write' },
+  { d: '2026-12-28', t: '٢٦ فيديو قواعد اتغيّروا بفيديوهات عربي تشرح نفس القاعدة', go: '#/grammar' },
+  { d: '2026-12-28', t: 'كارت «شرح القاعدة» بقى يقول اسم القاعدة اللي بيشرحها', go: '#/skill/write' },
+  { d: '2026-12-28', t: '٦ كليبات نطق بقى تحتها شرح عربي، واتسمّت «مشاهدة» مش «شرح»', go: '#/skill/pron' },
+  { d: '2026-12-28', t: 'كارت «استماع» منفصل، ومكتوب عليه إنه مش شرح الدرس', go: '#/skill/listen' },
+  { d: '2026-12-28', t: 'كارت الغلط بقى ٦ أجزاء دايمًا — «أحسن» و«أقوى» مايغيبوش', go: '#/talk' },
+  { d: '2026-12-28', t: 'شاشة امتحان المستوى: أرقام أوضح، و«فاضلك كام وحدة» على الامتحان الجاي', go: '#/leveltests' },
+  { d: '2026-12-28', t: 'فيه شريط «نسخة جديدة» بيحدّث التطبيق بدوسة واحدة', go: '' }
+];
+/* مين اللي اتغيّر فعلًا بتاريخ النهاردة — نفس مصدر الحقيقة للسجل والعلامة */
+function lessonChanged(k, id) {
+  if (k === 'read' || k === 'listen' || k === 'write' || k === 'speak') return 'الدرس اتجمّع بموضوعه وبقى له فيديو كلمات عربي';
+  if (k === 'pron') return 'اتضاف شرح عربي تحت كليب النطق';
+  if (k === 'grammar') {
+    try { const g = GVID[String(id)]; if (g && g.ar) return 'فيديو الشرح اتغيّر لواحد عربي'; } catch (e) {}
+  }
+  return '';
+}
+function seenMap() { if (!S.seen) S.seen = {}; return S.seen; }
+function lessonSeen(k, id) { return seenMap()[k + ':' + id] === CONTENT_DATE; }
+function markSeen(k, id) {
+  const m = seenMap();
+  if (m[k + ':' + id] === CONTENT_DATE) return;
+  m[k + ':' + id] = CONTENT_DATE; try { save(); } catch (e) {}
+}
+function lessonIsNew(k, id) { return !!lessonChanged(k, id) && !lessonSeen(k, id); }
+function newCount() { try { return CHANGELOG.filter((x) => !S.seenChangelog).length; } catch (e) { return 0; } }
+
 const SKILL_PLAN = (function () {
   const plan = {};
   const MAXU = 3;
@@ -3991,10 +4047,11 @@ function screenSkillLessons(k) {
         /* الحالة لكل الصفوف (مش الحالة في صف والنوع في صف)، والنوع شارة جنب العنوان */
         const meta = done ? 'خلصت · افتحه للمراجعة' : cur ? (started ? 'درسك الحالي' : 'لسه ما بدأتش') : 'لسه ما بدأتش';
         const tagTxt = l.tag || l.sub || '';
+        const isNew = lessonIsNew(k, l.id);
         return `<button class="lrow ${state}" data-sklesson="${k}:${l.id}" style="--sk:${col}">
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
       <span class="lbody">
-        <b class="lt">${bdi(l.title)}${tagTxt ? ` <span class="chip" style="height:20px;font-size:11px;padding:0 8px;vertical-align:middle">${bdi(tagTxt)}</span>` : ''}</b>
+        <b class="lt">${bdi(l.title)}${tagTxt ? ` <span class="chip" style="height:20px;font-size:11px;padding:0 8px;vertical-align:middle">${bdi(tagTxt)}</span>` : ''}${isNew ? ` <span class="chip" style="height:20px;font-size:10.5px;padding:0 7px;vertical-align:middle;background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">محدّث</span>` : ''}</b>
         <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd">${pctv(pg)}٪</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
@@ -4069,6 +4126,7 @@ function screenSkillLesson(k, id) {
       <div class="big" style="margin-top:12px">${bdi(info.title)}</div>
       <div class="kbd" style="margin-top:6px">${bdi(info.tag)}</div>
     </div>
+    ${(function () { const ch = lessonChanged(k, id); if (!ch) return ''; const fresh = lessonIsNew(k, id); markSeen(k, id); return `<div class="card" style="padding:10px 12px;margin-top:8px;background:var(--tint-mint);border-color:var(--tint-mint-line)"><span class="kbd" style="color:var(--on-mint);font-weight:700">${fresh ? 'اتغيّر النهاردة: ' : 'آخر تغيير: '}${bdi(ch)}</span></div>`; })()}
     <div class="lact">
       <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2">
         <span class="aic">${ico('play', 22)}</span>
@@ -4454,6 +4512,7 @@ function screenSkillExplain(k, id) {
     </div>
     <p class="h1" style="font-size:20px" dir="rtl">${bdi(info.title)}</p>
     <div class="kbd" style="margin-top:4px" dir="rtl">${bdi(info.tag)}</div>
+    ${(function () { const ch = lessonChanged(k, id); if (!ch) return ''; const fresh = lessonIsNew(k, id); markSeen(k, id); return `<div class="card" style="padding:10px 12px;margin-top:8px;background:var(--tint-mint);border-color:var(--tint-mint-line)"><span class="kbd" style="color:var(--on-mint);font-weight:700">${fresh ? 'اتغيّر النهاردة: ' : 'آخر تغيير: '}${bdi(ch)}</span></div>`; })()}
     ${vcard(v, 'skill')}${vcard(vv, 'vocab')}${vcard(gv, 'grammar')}${vcard(lv, 'listen')}
     ${(v || vv || gv || lv) ? '' : `<div class="vfall">مفيش فيديو شرح لموضوع الدرس ده لسه — ابدأ التدريب على طول.</div>`}
     <div class="card" style="padding:14px;margin-top:12px">
@@ -13029,7 +13088,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.313';
+const APP_VER = '5.314';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13076,6 +13135,7 @@ function parseHash() {
   if (h === 'talk') return { name: 'talk' };
   if (h === 'genstory') return { name: 'genstory' };
   if (h === 'leveltests') return { name: 'leveltests' };
+  if (h === 'new') return { name: 'new' };
   if (h.startsWith('leveltest/')) return { name: 'leveltest', n: +h.slice(10) || 0 };
   if (h.startsWith('technique/')) { const p = h.slice(10).split('/'); return { name: 'technique', k: p[0], id: p[1] }; }
   if (h.startsWith('write/')) return { name: 'write', n: +h.slice(6) || 1 };
@@ -13176,6 +13236,7 @@ function render() {
   else if (route.name === 'tsay') html = screenTSay();
   else if (route.name === 'genstory') { if (!GST) gsStart(false); html = screenGenStory(); }
   else if (route.name === 'leveltests') html = screenLevelTests();
+  else if (route.name === 'new') html = screenNew();
   else if (route.name === 'leveltest') html = screenLevelTest(route.n);
   else if (route.name === 'story') html = screenStory();
   else if (route.name === 'storyep') html = screenStoryEp(route.n);
@@ -13299,6 +13360,8 @@ function bind() {
   if (route.name === 'talk' && TALK) { try { const w = document.querySelector('.talkwrap'); if (w) w.scrollTop = w.scrollHeight; } catch (e) {} }
   app.querySelectorAll('[data-lfcheck]').forEach((b) => b.addEventListener('click', () => lfCheck()));
   app.querySelectorAll('[data-vplay]').forEach((b) => b.addEventListener('click', () => videoPlayInline(b)));
+  const nseen = app.querySelector('[data-newseen]');
+  if (nseen) nseen.addEventListener('click', () => { S.seenChangelog = 1; try { save(); } catch (e) {} render(); });
   app.querySelectorAll('[data-vfail]').forEach((b) => b.addEventListener('click', () => {
     const u = b.getAttribute('data-vfail') || '';
     const host = b.closest('.card') || b.parentElement;
