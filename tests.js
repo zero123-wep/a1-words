@@ -306,7 +306,9 @@ check('المدرب بيمر على Edge Function بس — مفيش مفتاح �
     assert(html.indexOf(h) < 0, 'لسه فيه بوابة مجهولة في الكود: ' + h);
   });
   assert(/functions\/v1\/coach/.test(html), 'مفيش مسار الـEdge Function');
-  assert(html.indexOf("headers['Authorization'] = 'Bearer ' + CloudAuth.session().access_token") > -1, 'الطلب مش بيبعت توكن المستخدم');
+  /* b56: التوكن من جلسة طازة بعد فحص الصلاحية — المنتهي بيتجدد قبل الإرسال */
+  assert(html.indexOf("headers['Authorization'] = 'Bearer ' + se.access_token") > -1, 'الطلب مش بيبعت توكن المستخدم');
+  assert(html.indexOf('exp <= Date.now() + 15000') > -1, 'مفيش فحص صلاحية قبل النداء');
   assert(/AI_EP = \[\];/.test(html), 'لسه فيه endpoint مباشر');
   const fn = fs.readFileSync(path.join(ROOT, 'supabase/functions/coach/index.ts'), 'utf8');
   const prov = fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-gemini/index.ts'), 'utf8') + fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-groq/index.ts'), 'utf8');
@@ -2636,6 +2638,36 @@ check('b36: قسم «النماذج» بيقرا من سجل نداءات حقي
   assert(/آخر نداء/.test(src) && /لسه ماتناداش/.test(src) && /الأكتر استخدامًا/.test(src), 'نصوص الحالة ناقصة');
   assert(/lastModel/.test(src) && /provider: _prov, model: _model/.test(src), 'اسم الموديل مش بيتسجل');
   return 'سجل حقيقي + نقطة من الحالة + أكتر استخدامًا';
+});
+
+check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك + سؤال)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* التعليمات إنجليزي بالكامل */
+  const a = src.indexOf('const AI_TALK_SYS');
+  const b = src.indexOf('/* الاسم من الحساب', a);
+  const sys = src.slice(a, b);
+  assert(!/[\u0600-\u06FF]/.test(sys.replace(/\/\*[\s\S]*?\*\//g, '')), 'تعليمات المدرب فيها عربي');
+  assert(/"feedback":"\.\.\."/.test(sys) && /"question":"\.\.\."/.test(sys), 'القالب مش في التعليمات');
+  assert(/Good\. That works\./.test(sys) && /Say: /.test(sys), 'صياغة الفيدباك مش محددة');
+  /* المُحقِّق بيرفض أي عربي في رد المدرب */
+  assert(/opt\.en && \/\[\\u0600-\\u06FF\]\//.test(src), 'المُحقِّق مش بيرفض العربي');
+  assert(/tag: 'talk', en: true/.test(src), 'نداء المحادثة مش موسوم en');
+  /* القالب الواحد بيتطبق على كل رد قبل العرض */
+  assert(/function talkTemplate\(/.test(src) && /const _tpl = talkTemplate\(/.test(src), 'القالب مش متطبق');
+  assert(/note: '', verdict: _v2, ask: _tpl\.q/.test(src), 'لسه بيحط سطر تالت');
+  const qb = src.slice(src.indexOf('const TALK_Q ='), src.indexOf('function talkNoAr'));
+  assert(!/[\u0600-\u06FF]/.test(qb.replace(/\/\*[\s\S]*?\*\//g, '')), 'بنك الأسئلة فيه عربي');
+  return 'English only + قالب واحد';
+});
+
+check('b56b: كروت المكتبة صفر تنقّل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const a = src.indexOf('function svCardHtml(');
+  const b = src.indexOf('function screenSentUnit(');
+  const cards = src.slice(a, b);
+  assert(cards.indexOf('data-svopen') < 0, 'لسه فيه data-svopen في الكروت');
+  assert(cards.indexOf('data-svtr2') > -1, 'مفيش مفتاح ترجمة في الكارت');
+  return 'الكارت بيقلب الترجمة بس';
 });
 
 check('b54a: كارت الرف — الدوس بيوري الترجمة، مش درس كلمة', () => {

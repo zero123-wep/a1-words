@@ -5323,7 +5323,7 @@ function sentCardWord(s, hl, n, i, h, open) {
   return `<div class="svc svc-w" data-svcard2="${escH(s.id)}" style="background:var(--tint-violet);border:0;border-radius:22px;padding:16px 16px 14px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
       <span style="background:var(--violet);color:#fff;font-weight:800;font-size:15px;padding:7px 14px;border-radius:14px;direction:ltr">${escH(word)}</span>
-      <button class="svopen2" data-svopen="${escH(s.id)}" data-svu="${Number(n) || 0}" data-svi="${(i == null) ? '' : i}" aria-label="افتحها كبيرة">${ico('chev', 14)}</button>
+      <button class="svopen2" data-svtr2="${escH(s.id)}" aria-label="الترجمة">${ico('chev', 14)}</button>
     </div>
     <div class="sven2" dir="ltr" style="font-size:20px;line-height:1.55;font-weight:800;margin-top:12px">${h.en}</div>
     <div style="height:1px;background:var(--line);margin:12px 0 0"></div>
@@ -5352,7 +5352,7 @@ function sentCardEditorial(s, hl, n, i, h, open) {
           <span style="flex:1"></span>
           <button data-svknow="${escH(s.id)}" style="background:none;border:0;font-family:inherit;font-weight:800;font-size:12.5px;color:var(--violet)">عرفتها</button>
           <button data-svunk="${escH(s.id)}" style="background:none;border:0;font-family:inherit;font-weight:800;font-size:12.5px;color:var(--muted)">مش عارفها</button>
-          <button class="svopen2" data-svopen="${escH(s.id)}" data-svu="${Number(n) || 0}" data-svi="${(i == null) ? '' : i}" aria-label="افتحها كبيرة">${ico('chev', 14)}</button>
+          <button class="svopen2" data-svtr2="${escH(s.id)}" aria-label="الترجمة">${ico('chev', 14)}</button>
         </div>
         <div class="svtr2${open ? ' on' : ''}" dir="rtl"><span>${escH(s.ar)}</span></div>
       </div>
@@ -5368,7 +5368,7 @@ function sentCardFlash(s, hl, n, i, h, open) {
         <div style="margin-top:8px;direction:ltr"><span style="background:#fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px">${escH(word)}</span></div>
       </div>
       <button class="svsnd" data-svsay2="${escH(s.en)}" aria-label="اسمع">${ico('vol', 17)}</button>
-      <button class="svopen2" data-svopen="${escH(s.id)}" data-svu="${Number(n) || 0}" data-svi="${(i == null) ? '' : i}" aria-label="افتحها كبيرة">${ico('chev', 14)}</button>
+      <button class="svopen2" data-svtr2="${escH(s.id)}" aria-label="الترجمة">${ico('chev', 14)}</button>
     </div>
     <div class="svtr2${open ? ' on' : ''}" dir="rtl" style="background:#fff;border-radius:14px;padding:9px 12px;margin-top:10px"><span>${escH(s.ar)}</span></div>
     <button class="svtrline" data-svtr2="${escH(s.id)}">الترجمة</button>
@@ -5392,7 +5392,7 @@ function svCardHtml(s, hl, n, i) {
 /* صف جملة مختصر في الرفوف / البحث */
 function svRow(s, hl) {
   const h = svSentenceHtml(s, hl, true);
-  return `<button class="svrowc" data-svopen="${escH(s.id)}" data-svu="${s.u}">
+  return `<button class="svrowc" data-svtr2="${escH(s.id)}">
     <span class="svrowt" dir="ltr">${h.en}</span>
     <span class="svrowi">${h.done ? '<b class="svdone">خلصتها ✓</b>' : ''}${sentIsSaved(s.id) ? '<b class="svsaved">محفوظة</b>' : ''}${sentIsReview(s.id) ? '<b class="svsaved">مراجعة</b>' : ''}</span>
   </button>`;
@@ -14420,21 +14420,15 @@ function coachMsgs(userText, max) {
 }
 
 /* مدرّب محادثة حقيقي: اسم المتعلّم من حسابه، هدف الجلسة، تصحيح، صعوبة متزايدة — سطر إنجليزي واحد بس */
-const AI_TALK_SYS = 'You are a real English TUTOR running one short speaking session with an Egyptian A1 beginner named {NAME}. '
-  + '(12) NEVER repeat the word list or the topic line after your first message. ONE question only, built on the LAST thing he said. If the lesson words are done, keep a normal A1 conversation going in the direction HE took it. '
-  + '(13) Follow him: if he talks about something else, stay there. Never drag him back to the topic. '
-  + '(14) EVERY reply ends with exactly ONE question, and that question is in Egyptian Arabic (English only for the corrected sentence). No question = broken turn.'
-  + 'Rules: (1) Simple A1 English: two short sentences (8 words max), then ONE easy question. '
-  + '(2) If his sentence has a clear mistake (be, 3rd person s, past tense, preposition, word order), correct it in «say» and explain in one short Egyptian Arabic line in «note». '
-  + '(3) If it is fine, «note» says «جملتك سليمة». '
-  + '(4) Ask for a FULL sentence only while he has not produced one yet; once he writes a full sentence, stop asking for it. '
-  + '(5) Use the lesson words when they fit, and repeat a word he got wrong two turns later. '
-  + '(6) Get slightly harder as you go. '
-  + '(7) Never invent a name, a number, or a fact about him. '
-  + '(8) Reply with JSON only: {"say":"...","note":"...","ask":"...","understood":true} - all required, nothing outside the JSON. '
-  + '(11) If he says he does not understand the question (in Arabic or English), set "understood":false, put the Arabic meaning of THAT question in «note» plus one short explanation, and put the SAME question back in «ask». Never move to a new question in that turn. '
-  + '(9) If he asks your name or his own name, answer from CONTEXT; never say you do not know it. '
-  + '(10) NEVER ask a question you already asked. The list ASKED ALREADY in CONTEXT is what you asked before - do not repeat or paraphrase any of them. If you have nothing new to ask, do not ask: say one short comment instead and leave «ask» empty. ';
+/* b56: المدرب إنجليزي بس — صفر عربي في أي رد. قالب واحد: سطر فيدباك + سطر سؤال. */
+const AI_TALK_SYS = 'You are an English tutor for one A1 Egyptian learner. '
+  + 'You write ONLY in English. Never write Arabic letters, not even one word. '
+  + 'Reply with JSON only: {"feedback":"...","question":"..."} - both required, nothing outside the JSON. '
+  + 'feedback: max 8 words. If his sentence was correct write exactly "Good. That works." If it had a mistake write "Say: " then his sentence fixed, nothing else. Never explain grammar, never praise more, no emoji. '
+  + 'question: ONE short A1 question (max 8 words) about the last thing he said. If you have nothing new to ask, repeat the current topic question. '
+  + 'Use only easy A1 words. Never mention Arabic, never translate. '
+  + 'NEVER repeat the word list or the topic line after your first message. '
+  + 'Every reply is built on the LAST thing he said. If he changes subject, follow him and Never drag him back to the topic. ';
 /* الاسم من الحساب — مش بنسأله كل مرة */
 function talkName() {
   try { const n = (typeof identityName === 'function') ? String(identityName() || '').trim() : ''; return n || 'the learner'; } catch (e) { return 'the learner'; }
@@ -14570,9 +14564,25 @@ function aiPost(ep, msgs, ms, opt) {
   const isFn = /\/functions\/v1\//.test(url);
   const headers = { 'Content-Type': 'application/json' };
   if (isFn) {
-    headers['Authorization'] = 'Bearer ' + CloudAuth.session().access_token;
+    /* b56: التوكن كان بيتبعت منتهي بعد ساعة → ٤٠١. بنقرأ الصلاحية ونجدّد قبل الإرسال. */
+    let se = null;
+    try { se = CloudAuth.session(); } catch (e0) { se = null; }
+    const expRaw = se && se.expires_at ? Number(se.expires_at) : 0;
+    const exp = expRaw && expRaw < 1e12 ? expRaw * 1000 : expRaw;
+    if (!se || !se.access_token || (exp && exp <= Date.now() + 15000)) {
+      return aiFresh(6000).then(() => {
+        let s2 = null; try { s2 = CloudAuth.session(); } catch (e1) { s2 = null; }
+        if (!s2 || !s2.access_token) throw Object.assign(new Error('ai-auth'), { status: 401, kind: 'auth-down' });
+        return aiPostWith(ep, msgs, ms, opt, url, headers, s2.access_token);
+      });
+    }
+    headers['Authorization'] = 'Bearer ' + se.access_token;
     headers['apikey'] = CLOUD.anonKey;
   }
+  return aiPostWith(ep, msgs, ms, opt, url, headers, null);
+}
+function aiPostWith(ep, msgs, ms, opt, url, headers, token) {
+  if (token) { headers['Authorization'] = 'Bearer ' + token; headers['apikey'] = CLOUD.anonKey; }
   return new Promise((res, rej) => {
     let done = false;
     const ctl = new AbortController();
@@ -14697,6 +14707,7 @@ function validateReply(raw, opt) {
     if (opt && Array.isArray(opt.ids) && opt.ids.length && j.lesson_id && !/^(none|-)?$/i.test(j.lesson_id) && opt.ids.indexOf(j.lesson_id) < 0) {
       return { ok: false, why: 'id مش في الكتالوج', text: t, json: j };
     }
+    if (opt && opt.en && /[\u0600-\u06FF]/.test(t)) return { ok: false, why: 'فيه عربي في رد المدرب', text: t, json: j };
     return { ok: true, why: '', text: t, json: j };
   }
   return { ok: true, why: '', text: t };
@@ -15219,7 +15230,7 @@ function talkSend() {
   if (sysB) msgs.push({ role: 'system', content: sysB });
   hist.forEach((m) => msgs.push(m));
   while (msgs.length > 12) msgs.splice(1, 1);
-  aiCall(msgs, { timeout: 15000, maxTokens: 320, expect: 'json' }).then((raw) => {
+  aiCall(msgs, { timeout: 15000, maxTokens: 320, expect: 'json', tag: 'talk', en: true }).then((raw) => {
     if (!TALK || done) return;                 /* المهلة سبقت: الرد المحلي اتحط خلاص */
     done = true;
     const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا بناء محلي كامل — مفيش قص */
@@ -15240,7 +15251,9 @@ function talkSend() {
     const _rp = talkReplyParts(turn.say, _lastUser, _aTurns, (TALK.t && (TALK.t.ar || TALK.t.name)) || '');
     const _say = _rp.say;
     const _v2 = talkVerdict(_lastUser, _say || turn.say, turn.note);
-    TALK.msgs.push({ role: 'assistant', say: _say || turn.say, note: _v2.ok ? turn.note : (_v2.notes[0] || turn.note), verdict: _v2, ask: _rp.ask, content: _say || turn.say });
+    /* b56: قالب واحد — سطر فيدباك إنجليزي + سطر سؤال إنجليزي، مفيش عربي ومفيش سطر تالت */
+    const _tpl = talkTemplate(_say || turn.say, _rp.ask || turn.ask, !!_v2.ok, _say || turn.say);
+    TALK.msgs.push({ role: 'assistant', say: _tpl.fb, note: '', verdict: _v2, ask: _tpl.q, content: _tpl.fb });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -15368,7 +15381,7 @@ function talkTurn(raw, said) {
   const j = (typeof aiParseJson === 'function') ? (aiParseJson(raw) || null) : null;
   const clean = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 200);
   if (j && typeof j === 'object') {
-    const say = clean(j.say, 180), note = clean(j.note, 160), ask = clean(j.ask, 160);
+    const say = clean(j.feedback || j.say, 180), note = clean(j.note, 160), ask = clean(j.question || j.ask, 160);
     const understood = (j.understood === false || j.understood === 'false') ? false : true;
     if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, understood: understood, fromJson: true };
   }
@@ -15377,10 +15390,29 @@ function talkTurn(raw, said) {
   /* احتياطي محلي: تصحيح بالقواعد + سطر عربي + سؤال بسيط — كله كامل، صفر قص */
   const r = (typeof aiRulesFix === 'function') ? aiRulesFix(said) : { ok: true, fixed: said, why: '' };
   const fixed = String((r && r.fixed) || said || '').trim();
-  const note = (r && !r.ok && r.why) ? String(r.why).slice(0, 160) : 'جملتك سليمة';
+  const note = '';   /* b56: مفيش سطر عربي تحت الفيدباك */
   /* رد احتياطي: تلات بدائل، كلها جمل إرشاد مش أسئلة — وواحد منهم بلا أي متابعة */
-  const pick = ['Good. Say one more sentence.', 'Nice. Keep going.', ''][(TALK && TALK.msgs ? TALK.msgs.length : 0) % 3];
+  const pick = ['What else can you tell me?', 'Tell me one more thing.', 'And then what?'][(TALK && TALK.msgs ? TALK.msgs.length : 0) % 3];
   return { say: fixed, note: note, ask: pick, fromJson: false };
+}
+/* b56: أي حرف عربي في رد المدرب بيشيله — والقوالب الافتراضية إنجليزي */
+const TALK_Q = ['What did you do today?', 'Where do you live?', 'What do you like to eat?', 'Who is with you now?', 'What time do you wake up?', 'Do you like coffee?', 'What is your favourite day?', 'How do you go to work?'];
+function talkNoAr(s) {
+  return String(s == null ? '' : s).replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+/* القالب الواحد: {fb: فيدباك ≤ ٨ كلمات, q: سؤال واحد} — مفيش سطر تالت */
+function talkTemplate(say, ask, ok, fixed) {
+  let fb = talkNoAr(say);
+  if (!ok) {
+    const f = talkNoAr(fixed || '');
+    fb = f ? ('Say: ' + f) : (fb || 'Say it again, please.');
+  } else if (!fb || fb.split(/\s+/).length > 8 || !/[A-Za-z]/.test(fb)) {
+    fb = 'Good. That works.';
+  }
+  let q = talkNoAr(ask);
+  if (!q || !/[A-Za-z]/.test(q)) q = TALK_Q[(TALK && TALK.msgs ? TALK.msgs.length : 0) % TALK_Q.length];
+  if (q.split(/\s+/).length > 12) q = q.split(/\s+/).slice(0, 12).join(' ') + '?';
+  return { fb: fb.slice(0, 90), q: q.slice(0, 90) };
 }
 function talkSplit(raw) {
   const clean = String(raw || '').replace(/```/g, '').replace(/\*\*/g, '').trim();
@@ -17608,7 +17640,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.357';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'e78428f';
+const BUILD_SHA = '10f959b';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
