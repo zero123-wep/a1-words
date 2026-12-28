@@ -1,4 +1,4 @@
-/* مزوّد provider-requesty — ملف واحد بدون أي import نسبي.
+/* مزوّد provider-requesty — ملف واحد بدون أي import نسبي. (b116: سقف ٩٠٠ توكن ومهلة ٢٥ ثانية — الموديل بطيء)
    نفس منطق provider-groq بالحرف: تحقق توكن → حد الساعة → بناء الرسايل → نداء → رد {content, provider, model}.
    رد فاضي = 502 + empty:true عشان السلسلة تكمّل. */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
@@ -70,7 +70,7 @@ async function callProvider(
   opts: { maxTokens?: number; temperature?: number; timeoutMs?: number; extraHeaders?: Record<string, string> } = {}
 ): Promise<{ ok: true; content: string } | { ok: false; status: number; reason: string; empty?: boolean }> {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), opts.timeoutMs || 8000);
+  const timer = setTimeout(() => ctl.abort(), opts.timeoutMs || 25000);
   try {
     const r = await fetch(baseUrl.replace(/\/$/, '') + '/chat/completions', {
       method: 'POST',
@@ -79,7 +79,7 @@ async function callProvider(
         model,
         messages: msgs,
         temperature: typeof opts.temperature === 'number' ? Math.min(1, Math.max(0, opts.temperature)) : 0.3,
-        max_tokens: Math.min(800, Math.max(40, opts.maxTokens || 260))
+        max_tokens: Math.min(900, Math.max(40, opts.maxTokens || 260))
       }),
       signal: ctl.signal
     });
@@ -119,7 +119,7 @@ Deno.serve(async (req: Request) => {
   if (!key) return json({ error: 'not_configured' }, 503);
 
   const b = body as { max_tokens?: number; temperature?: number };
-  const out = await callProvider(BASE, key, MODEL, parsed.msgs, { maxTokens: b.max_tokens, temperature: b.temperature });
+  const out = await callProvider(BASE, key, MODEL, parsed.msgs, { maxTokens: b.max_tokens, temperature: b.temperature, timeoutMs: 25000 });
   if (!out.ok) {
     const st = out.status === 429 ? 429 : 502;
     return json({ error: out.reason, provider: 'provider-requesty', model: MODEL, empty: !!(out as any).empty }, st);

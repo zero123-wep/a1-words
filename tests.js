@@ -3484,7 +3484,7 @@ check('b93: مفيش رد مقطوع — تكميل + حراسة عرض + سقف
   assert(src.indexOf("aiComplete(raw, build()") >= 0, 'tsay مش بيحمي الرد');
   assert(src.indexOf('maxTokens: 800, tag: \'talk\'') >= 0, 'سقف المحادثة مش ٨٠٠');
   const fn = fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-cloudflare/index.ts'), 'utf8');
-  assert(fn.indexOf('Math.min(800, Math.max(40') >= 0, 'سقف الدالة لسه ٤٠٠');
+  assert(fn.indexOf('Math.min(800, Math.max(40') >= 0 || fn.indexOf('Math.min(900, Math.max(40') >= 0, 'سقف الدالة أقل من ٨٠٠');
   assert(src.indexOf('Every question must be grammatically correct and complete') >= 0, 'قاعدة السؤال المظبوط مش في البرومبت');
   return 'تكميل + حراسة + ٨٠٠';
 });
@@ -3866,6 +3866,26 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
     });
   });
   return DONE.length + ' وحدة متعمولة (' + DONE.join('/') + ') · ' + adjUnits.length + ' وحدة صفات بتنزل لـ٢ · قالب فريد · صفتين كتير';
+});
+
+check('b116: المزوّدين الأربعة — سقف ٩٠٠ توكن داخلي، مهلة requesty ٢٥ ثانية، والعميل بيستنى', () => {
+  const F = (d) => fs.readFileSync(path.join(ROOT, 'supabase', 'functions', d, 'index.ts'), 'utf8');
+  const provs = ['provider-groq', 'provider-cloudflare', 'provider-requesty', 'provider-zai'];
+  provs.forEach((d) => {
+    const s = F(d);
+    assert(s.indexOf('max_tokens: Math.min(900, Math.max(40, opts.maxTokens || 260))') >= 0, d + ': السقف الداخلي مش ٩٠٠');
+    assert(s.indexOf("empty: !!(out as any).empty") >= 0 || s.indexOf('reason: \'empty\'') >= 0, d + ': الرد الفاضي مش معلّم');
+    assert(s.indexOf('provider_limit') >= 0, d + ': حد المزوّد مش موجود');
+    assert(!/from '\.\.\/_shared/.test(s), d + ': لسه بيستورد _shared — لازم ملف واحد');
+  });
+  const req = F('provider-requesty');
+  assert(req.indexOf('opts.timeoutMs || 25000') >= 0 && req.indexOf('timeoutMs: 25000') >= 0, 'requesty: المهلة مش ٢٥ ثانية');
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("(_nm === 'provider-requesty') ? Math.max(26000, (opt && opt.timeout) || 0)") >= 0, 'العميل مش بيستنى requesty');
+  assert(src.indexOf("(_nm === 'provider-cloudflare' || _nm === 'provider-zai') ? Math.max(22000") >= 0, 'العميل مش بيستنى cloudflare/zai');
+  const groq = F('provider-groq');
+  assert(groq.indexOf("Deno.env.get('GROQ_API_KEY')") >= 0 && groq.indexOf("'https://api.groq.com/openai/v1'") >= 0, 'groq: المفتاح أو العنوان اتغير');
+  return '٤ دوال · سقف ٩٠٠ · requesty ٢٥ث · العميل ٢٦ث/٢٢ث';
 });
 
 check('b113: ٦ مزوّدين بالترتيب + max_tokens ≥ ٤٠ + الرد الفاضي بيتخطى', () => {

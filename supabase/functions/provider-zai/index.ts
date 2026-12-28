@@ -70,7 +70,7 @@ async function callProvider(
   opts: { maxTokens?: number; temperature?: number; timeoutMs?: number; extraHeaders?: Record<string, string> } = {}
 ): Promise<{ ok: true; content: string } | { ok: false; status: number; reason: string; empty?: boolean }> {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), opts.timeoutMs || 8000);
+  const timer = setTimeout(() => ctl.abort(), opts.timeoutMs || 20000);
   try {
     const r = await fetch(baseUrl.replace(/\/$/, '') + '/chat/completions', {
       method: 'POST',
@@ -79,7 +79,7 @@ async function callProvider(
         model,
         messages: msgs,
         temperature: typeof opts.temperature === 'number' ? Math.min(1, Math.max(0, opts.temperature)) : 0.3,
-        max_tokens: Math.min(800, Math.max(40, opts.maxTokens || 260))
+        max_tokens: Math.min(900, Math.max(40, opts.maxTokens || 260))
       }),
       signal: ctl.signal
     });

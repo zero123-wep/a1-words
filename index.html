@@ -15320,7 +15320,11 @@ async function aiCall(msgs, opt) {
     for (let a = 0; a < ((opt && opt.talk) ? 1 : 2); a++) {
       try {
         const _nm = (eps[i] && eps[i].name) || '';
-        const _r = await aiPost(eps[i], msgs, (opt && opt.timeout) || 15000, opt);
+        /* b116: المزوّدين البطيئين (reasoning) ليهم مهلة أطول من العميل — من غيرها النداء بيتقطع قبل ما يرد */
+        const _tmo = (_nm === 'provider-requesty') ? Math.max(26000, (opt && opt.timeout) || 0)
+          : (_nm === 'provider-cloudflare' || _nm === 'provider-zai') ? Math.max(22000, (opt && opt.timeout) || 0)
+          : ((opt && opt.timeout) || 15000);
+        const _r = await aiPost(eps[i], msgs, _tmo, opt);
         aiLastEp = _nm;   /* b72: مين رد فعلاً — الحكم بيتغيّر لو مش gemini */
         return _r;
       }
@@ -18776,9 +18780,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.423';
+const APP_VER = '5.424';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'cd466f4';
+const BUILD_SHA = '6b85561';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
