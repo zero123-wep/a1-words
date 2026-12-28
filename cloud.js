@@ -262,11 +262,13 @@ var CloudSync = {
   running: false,
 
   /* snapshot محلي: كل كلمة ليها rev (وقت آخر تعديل) */
-  snapshot() {
+  snapshot(dirtyOnly) {
     const words = (typeof S !== 'undefined' && S.words) ? S.words : {};
     const out = [];
     for (const id in words) {
       const w = words[id] || {};
+      /* رفع اللي اتغيّر بس — رفع ١١٨٤ كلمة كل ٢٠ ثانية مش مزامنة، ده نسخ احتياطي متكرر */
+      if (dirtyOnly && !w.dirty) continue;
       const row = {
         word_id: String(id),
         mastery_state: cloudState(w),
@@ -291,7 +293,7 @@ var CloudSync = {
   },
 
   /* دفتر الأخطاء — صف لكل عنصر */
-  bookSnapshot() {
+  bookSnapshot(since) {
     const M = (typeof S !== 'undefined' && S.mistakes) ? S.mistakes : {};
     const DEL = (typeof S !== 'undefined' && S.bookDeleted) ? S.bookDeleted : {};
     const TOMB = '__deleted__';
@@ -300,6 +302,7 @@ var CloudSync = {
     for (const id in DEL) {
       const ts = Number(DEL[id] || 0);
       if (!ts) continue;
+      if (since && ts <= since) continue;
       if (ts < CUT) { try { delete S.bookDeleted[id]; } catch (e) {} continue; }
       const local = M[id];
       /* الكلمة اترجعت بعد المسح → الشاهد مالوش لازمة */
@@ -309,6 +312,7 @@ var CloudSync = {
     for (const id in M) {
       const e = M[id] || {};
       if (DEL[id] && Number(DEL[id] || 0) >= Number(e.t || 0)) continue;   /* مش بنرفع اللي اتشال */
+      if (since && Number(e.t || 0) <= since) continue;
       out.push({
         item_id: String(id).slice(0, 120),
         wrong: e.s ? String(e.s).slice(0, 160) : null,
@@ -331,12 +335,13 @@ var CloudSync = {
   },
 
   /* سجل الدروس اللي خلصها (أي مهارة) */
-  lessonSnapshot() {
+  lessonSnapshot(since) {
     const L = (typeof S !== 'undefined' && S.lessons) ? S.lessons : {};
     const out = [];
     for (const key in L) {
       const r = L[key] || {};
       if (!r.done) continue;
+      if (since && Number(r.at || 0) <= since) continue;
       const sc = Number(r.score);
       out.push({
         lesson_id: String(key).slice(0, 64),
@@ -352,65 +357,59 @@ var CloudSync = {
     const token = session.access_token;
     const uid = (session.user && session.user.id) || null;
     if (!uid) return { ok: false, reason: 'no_user' };
-    const rows = this.snapshot();
-    let pushed = 0, lessons = 0, ok = true, status = 0, error = null;
+    const since = Number((typeof S !== 'undefined' && S._lastPush) || 0);
+    const rows = this.snapshot(true);          /* المتغيّر بس */
+    let pushed = 0, lessons = 0, book = 0, stats = 0, ok = true, status = 0, error = null, mismatch = null;
+    const POST = (path, body) => cloudRest(path, {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify(body)
+    }, token);
     if (rows.length) {
       const body = rows.map((r) => Object.assign({ user_id: uid }, r));
-      const r = await cloudRest('user_word_progress?on_conflict=user_id,word_id', {
-        method: 'POST',
-        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify(body)
-      }, token);
-      ok = r.ok; status = r.status; error = r.ok ? null : r.body;
-      if (r.ok) {
+      const r = await POST('user_word_progress?on_conflict=user_id,word_id', body);
+      status = r.status;
+      const back = Array.isArray(r.body) ? r.body.length : -1;
+      if (!r.ok) { ok = false; error = r.body; }
+      else if (back !== body.length) { ok = false; mismatch = { sent: body.length, back: back }; error = 'count_mismatch'; }
+      else {
         pushed = body.length;
-        /* اللي اترفع خلاص مبقاش dirty — يقدر يستقبل تحديث السحابة بعد كده */
+        /* ممنوع نشيل dirty قبل تأكيد الكتابة — ده كان بيمسح العلم والبيانات تضيع بصمت */
         try {
-          rows.forEach((row) => {
-            const w = S.words && S.words[row.word_id];
-            if (w && w.dirty) { delete w.dirty; }
-          });
+          rows.forEach((row) => { const w = S.words && S.words[row.word_id]; if (w && w.dirty) delete w.dirty; });
           if (typeof save === 'function') save();
         } catch (e) {}
       }
     }
-    const lrows = this.lessonSnapshot();
+    const lrows = this.lessonSnapshot(since);
     if (lrows.length) {
       const body2 = lrows.map((r) => Object.assign({ user_id: uid }, r));
-      const r2 = await cloudRest('lesson_progress?on_conflict=user_id,lesson_id', {
-        method: 'POST',
-        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify(body2)
-      }, token);
-      if (r2.ok) lessons = body2.length;
-      else { ok = false; if (!error) error = r2.body; }
+      const r2 = await POST('lesson_progress?on_conflict=user_id,lesson_id', body2);
+      const back2 = Array.isArray(r2.body) ? r2.body.length : -1;
+      if (r2.ok && back2 === body2.length) lessons = body2.length;
+      else { ok = false; if (!error) { error = r2.ok ? 'count_mismatch' : r2.body; mismatch = mismatch || { table: 'lesson_progress', sent: body2.length, back: back2 }; } }
     }
-    /* دفتر الأخطاء: upsert على (user_id,item_id) — mistake_count مش count */
-    let book = 0;
-    const brows = CLOUD.bookSync ? this.bookSnapshot() : [];
+    const brows = CLOUD.bookSync ? this.bookSnapshot(since) : [];
     if (brows.length) {
       const body3 = brows.map((r) => Object.assign({ user_id: uid }, r));
-      const r3 = await cloudRest('user_book?on_conflict=user_id,item_id', {
-        method: 'POST',
-        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify(body3)
-      }, token);
-      if (r3.ok) book = body3.length;
-      else { ok = false; if (!error) error = r3.body; }
+      const r3 = await POST('user_book?on_conflict=user_id,item_id', body3);
+      const back3 = Array.isArray(r3.body) ? r3.body.length : -1;
+      if (r3.ok && back3 === body3.length) book = body3.length;
+      else { ok = false; if (!error) { error = r3.ok ? 'count_mismatch' : r3.body; mismatch = mismatch || { table: 'user_book', sent: body3.length, back: back3 }; } }
     }
-    /* الإحصاءات: upsert على user_id */
-    let stats = 0;
     const st = CLOUD.bookSync ? this.statsSnapshot() : null;
     if (st) {
-      const r4 = await cloudRest('user_stats?on_conflict=user_id', {
-        method: 'POST',
-        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify([Object.assign({ user_id: uid }, st)])
-      }, token);
+      const r4 = await POST('user_stats?on_conflict=user_id', [Object.assign({ user_id: uid }, st)]);
       if (r4.ok) stats = 1;
       else { ok = false; if (!error) error = r4.body; }
     }
-    return { ok: ok, status: status, pushed: pushed, lessons: lessons, book: book, stats: stats, error: error };
+    /* بعد رفعة ناجحة ومتحققة: نعلّم لحد فين رفعنا */
+    if (ok) {
+      try { if (typeof S !== 'undefined') { S._lastPush = Date.now(); if (typeof save === 'function') save(); } } catch (e) {}
+    } else if (mismatch) {
+      try { if (typeof S !== 'undefined') { S._pushStuck = (Number(S._pushStuck || 0) || 0) + 1; } } catch (e) {}
+    }
+    return { ok: ok, status: status, pushed: pushed, lessons: lessons, book: book, stats: stats, error: error, mismatch: mismatch };
   },
 
   /* دمج: السيرفر أحدث → ياخد، المحلي أحدث → يفضل */
@@ -607,11 +606,11 @@ var CloudSync = {
         SyncQueue.markDone(op.id);
       }
     }
-    return { ok: true, pushed: pushed, failed: failed, queued: SyncQueue.size() };
+    return { ok: failed === 0, pushed: pushed, failed: failed, queued: SyncQueue.size() };
   },
 
   async syncNow() {
-    if (this.running) return { ok: false, reason: 'busy' };
+    if (this.running) return { ok: true, skipped: 'busy' };
     this.running = true;
     try {
       const flushed = await this.flush();
