@@ -972,7 +972,7 @@ function screenHome() {
   const nextUnitN = nextUnit ? (UNITS.findIndex((u) => u.id === nextUnit.id) + 1) : 0;
   const dq = dueWords().length;
   const dw = dailyWord();
-  const today = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).replace('،', '');
+  const today = new Date().toLocaleDateString('ar-EG-u-nu-arab', { weekday: 'long', day: 'numeric', month: 'long' }).replace('،', '');
   const stepNow = live ? Math.min(RUN.i + 1, RUN.steps.length) : 0;
   const stepAll = live ? RUN.steps.length : 0;
   const planPct = Math.round((unitsDone / UNITS.length) * 100);
@@ -2062,7 +2062,12 @@ function afterAuth() {
      كان الشرط على الكلمات لوحدها — جهاز فيه دفتر وXP من غير كلمات كان بيتبنى بصمت. */
   const localBookN = (typeof bookCount === 'function') ? bookCount() : 0;
   const hasLocal = localN > 0 || localBookN > 0 || Number((S && S.xp) || 0) > 0;
-  const unknownOwner = !!(uid && S && !S.owner && hasLocal);
+  /* تشخيص: بنسجّل مدخلات القرار عشان لو الشاشة مظهرتش نعرف ليه بالظبط */
+  const dbg = { uid: !!uid, owner: (S && S.owner) || null, words: localN, book: localBookN, xp: Number((S && S.xp) || 0), hasLocal: hasLocal, savedAt: Number((S && S.savedAt) || 0) };
+  try { if (S) S._mergeDbg = dbg; } catch (e) {}
+  try { console.info('[merge-check]', dbg); } catch (e) {}
+  /* صاحب البيانات مجهول + الجهاز مستخدم قبل كده (أو فيه بيانات) → نسأل */
+  const unknownOwner = !!(uid && S && !S.owner && (hasLocal || Number((S && S.savedAt) || 0) > 0));
   if (!hasLocal) { if (uid && S) { S.owner = uid; try { save(); } catch (e) {} } CloudSync.syncNow().then(() => render()); return; }
   CloudAuth.ensureFresh().then((session) => {
     if (!session) { render(); return; }
@@ -2143,7 +2148,7 @@ function backupCard() {
     const bb = (S && S._backupBook) || null;
     const n = Object.keys(bw || {}).length + Object.keys(bb || {}).length;
     if (!n) return '';
-    const when = S._backupAt ? new Date(S._backupAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) : '';
+    const when = S._backupAt ? new Date(S._backupAt).toLocaleDateString('ar-EG-u-nu-arab', { day: 'numeric', month: 'long' }) : '';
     return `<div class="card" style="margin-top:14px;padding:16px;border-color:rgba(139,124,255,.4)">
       <div class="between"><b style="font-size:13.5px">في تقدّم محفوظ على الجهاز</b><span class="kbd">${when}</span></div>
       <p class="kbd" style="margin-top:8px;line-height:1.9">${fmt(Object.keys(bw || {}).length)} كلمة · ${fmt(Object.keys(bb || {}).length)} في الدفتر — محفوظة من قبل مسح أو استبدال.</p>
@@ -2255,6 +2260,19 @@ function accDo(kind) {
   }).catch((e) => accMsg('مشكلة في الشبكة', true));
 }
 document.addEventListener('click', (e) => {
+  const fs = e.target.closest && e.target.closest('[data-fixstuck]');
+  if (fs) {
+    e.preventDefault();
+    try {
+      Object.keys(S.words || {}).forEach((id) => { S.words[id].dirty = 1; });
+      S._pushStuck = 0; S._lastPush = 0; save();
+      try { CloudSync.markDirty(); } catch (e) {}
+      const ses = CloudAuth.session();
+      const go = ses ? CloudSync.push(ses).then((r) => ({ ok: !!(r && r.ok) })) : Promise.resolve({ ok: false });
+      go.then((r) => { render(); toast(r.ok ? 'اترفعوا ✓' : 'لسه فيه مشكلة — جرّب بعد شوية'); });
+    } catch (err) { toast('مش قادر — جرّب تاني'); }
+    return;
+  }
   const bk = e.target.closest && e.target.closest('[data-bk]');
   if (bk) { e.preventDefault(); backupDo(bk.getAttribute('data-bk')); return; }
   const b = e.target.closest && e.target.closest('[data-acc]');
@@ -2274,6 +2292,7 @@ function screenSettings() {
         <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:12px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
       <div class="between" style="margin-top:18px"><b style="font-size:13.5px">الهدف اليومي</b><span class="chip">${cnt(S.goal, 'word')}</span></div>
       <input type="range" id="goal" min="5" max="60" step="5" value="${S.goal}" style="width:100%;margin-top:14px;accent-color:var(--violet)" />
+      <div class="between" style="margin-top:6px;font-size:11.5px;color:var(--ink3);font-weight:700"><span>${fmt(5)}</span><span>${fmt(60)}</span></div>
     </div>
 
     <p class="kbd" style="margin-top:10px;line-height:1.8">مواقف الكلام المتولّدة محفوظة على الجهاز ده — لو دخلت من جهاز تاني بتتولّد من جديد.</p>
@@ -2291,7 +2310,7 @@ function screenSettings() {
     <div class="card" style="margin-top:12px;padding:16px">
       <div class="between"><b style="font-size:13.5px">أخلص A1 في</b><span class="kbd">${planStats().finishLabel}</span></div>
       <div class="seg" style="margin-top:10px">
-        ${PLAN_DAYS.map((d) => `<button class="${plan().days === d ? 'on' : ''}" data-plan-days="${d}">${d} يوم</button>`).join('')}
+        ${PLAN_DAYS.map((d) => `<button class="${plan().days === d ? 'on' : ''}" data-plan-days="${d}">${fmt(d)} يوم</button>`).join('')}
       </div>
       <p class="kbd" style="margin-top:10px">هدفك اليومي ${fmt(S.goal)} كلمة. على الوتيرة دي تخلص ${planStats().finishLabel} — باقي ${fmt(planStats().unitsLeft)} وحدة و${fmt(planStats().wordsLeft)} كلمة.</p>
     </div>
@@ -2299,7 +2318,7 @@ function screenSettings() {
     <div class="card" style="margin-top:12px;padding:16px">
       <div class="between"><b style="font-size:13.5px">طول الجلسة اليومية</b><span class="kbd">${plan().min === 0 ? 'الكل' : fmt(plan().min) + ' دقيقة'}</span></div>
       <div class="seg" style="margin-top:10px">
-        ${SESSION_MIN.map((m) => `<button class="${plan().min === m ? 'on' : ''}" data-session-min="${m}">${m === 0 ? 'الكل' : m + ' د'}</button>`).join('')}
+        ${SESSION_MIN.map((m) => `<button class="${plan().min === m ? 'on' : ''}" data-session-min="${m}">${m === 0 ? 'الكل' : fmt(m) + ' د'}</button>`).join('')}
       </div>
       <p class="kbd" style="margin-top:10px">الجلسة هتبقى حوالي ${fmt(sessionCap())} كلمة + ${fmt(skillCap())} سؤال لكل مهارة. المهارات السبعة موجودة في كل الأحوال.</p>
     </div>
@@ -2332,6 +2351,7 @@ function screenSettings() {
     <div class="card" style="margin-top:12px;padding:16px">
       <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
       <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'} · أخطاء مسجّلة: ${fmt((S.errs || []).length)}</p>
+      ${Number(S._pushStuck || 0) > 0 ? `<div class="fb" style="background:var(--danger-soft);margin-top:10px"><b>فيه ${fmt(S._pushStuck)} محاولة رفع ما اتأكدتش</b><span class="fbline">التقدّم على الجهاز، بس مش متأكد إنه وصل للسحابة.</span><button class="btn ghost full" data-fixstuck="1" style="margin-top:8px;padding:10px">جرّب ترفعهم تاني</button></div>` : ''}
       ${(S.errs || []).length ? `<div style="margin-top:10px">${S.errs.slice(-3).reverse().map((e) => `<div class="kbd" style="font-size:11px;margin-top:4px">${new Date(e.t).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · ${e.v} · ${e.m}</div>`).join('')}</div>
       <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح سجل الأخطاء</button>` : '<p class="kbd" style="margin-top:6px">مفيش أخطاء مسجّلة ✓</p>'}
     </div>
@@ -2392,7 +2412,7 @@ function planStats() {
   const delta = studied - expected;
   const finish = new Date(); finish.setDate(finish.getDate() + daysLeft - 1);
   const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  return { p, total, studied, unitsLeft: UNITS.length - passedCount(), elapsed, daysLeft, wordsLeft, perDay, expected, delta, finishLabel: `${finish.getDate()} ${MONTHS[finish.getMonth()]}` };
+  return { p, total, studied, unitsLeft: UNITS.length - passedCount(), elapsed, daysLeft, wordsLeft, perDay, expected, delta, finishLabel: `${fmt(finish.getDate())} ${MONTHS[finish.getMonth()]}` };
 }
 function sessionCap() { const p = plan(); return p.min === 0 ? 14 : Math.max(4, Math.round(p.min / 2)); }
 function skillCap() { const p = plan(); return p.min === 0 ? 5 : p.min <= 10 ? 2 : p.min <= 20 ? 3 : 4; }
@@ -3497,7 +3517,7 @@ function screenGrammar() {
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
       <div><p class="h1">القواعد كاملة</p><p class="sub">${cnt(total, 'lesson')} مرتّبين من A1 لفوق — ابدأ بالأساسيات وامشي بالترتيب</p></div>
-      <button class="spk" data-go="skills">${ico('chev', 18)}</button>
+      <button class="spk" data-go="skills" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
     </div>
     <div class="card" style="padding:14px;margin-top:10px">
       <div class="between"><b style="font-size:13px">تقدمك في الكورس</b><span class="kbd">${fmt(done)} من ${cnt(total, 'lesson')}</span></div>
@@ -3535,7 +3555,7 @@ function screenLesson(id) {
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
       <div><p class="h1" style="font-size:21px">${bdi(L.title)}</p><div class="kbd">${bdi(L.tag)}</div></div>
-      <button class="spk" data-go="grammar">${ico('chev', 18)}</button>
+      <button class="spk" data-go="grammar" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
     </div>
     <div class="card" style="padding:15px;margin-top:12px">
       <b style="font-size:13px">الشرح</b>
@@ -3561,7 +3581,7 @@ function screenSpeed() {
   return `<div class="screen center">
     <div class="between" style="margin-bottom:6px">
       <div><p class="h1">سرعة القراءة</p><p class="sub">اقرا النص بالطريقة العادية، ومتقفش عند كلمة مش فاهمها</p></div>
-      <button class="spk" data-go="skills" aria-label="رجوع للمهارات">${ico('chev', 18)}</button>
+      <button class="spk" data-go="skills" aria-label="رجوع للمهارات">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
     </div>
     <div class="body-center">
     <div class="card" style="padding:16px;text-align:center">
@@ -3593,7 +3613,7 @@ function stopSpeed() {
   const secs = Math.max(1, (Date.now() - SPEEDSTART) / 1000);
   const wpm = Math.round((SPEEDT.words / secs) * 60);
   if (!S.speed) S.speed = [];
-  S.speed.push({ date: new Date().toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' }), wpm, words: SPEEDT.words, secs, id: SPEEDT.id });
+  S.speed.push({ date: new Date().toLocaleDateString('ar-EG-u-nu-arab', { day: '2-digit', month: '2-digit' }), wpm, words: SPEEDT.words, secs, id: SPEEDT.id });
   if (S.speed.length > 60) S.speed = S.speed.slice(-60);
   save();
   const diff = wpm - SPEED_TARGET;
@@ -3815,7 +3835,7 @@ function screenSkillLessons(k) {
       <div class="row" style="gap:10px;align-items:center">
         <div><p class="h1" style="font-size:20px">${m.name}</p><div class="kbd">مستوى ${fmt(lv)} من ٥ · ${fmt(pg.done)} من ${cnt(list.length, 'lesson')} خلصت</div></div>
       </div>
-      <button class="spk" aria-label="رجوع" data-go="skills">${ico('chev', 18)}</button>
+      <button class="spk" aria-label="رجوع" data-go="skills">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
     </div>
     <p class="sub">${m.what}</p>
     ${k === 'read' ? `<button class="btn primary full" style="margin-top:10px" data-go="genstory">${ico('book', 16)} قصة جديدة على مستواك</button><button class="btn full" style="margin-top:8px" data-go="speed">${ico('clock', 16)} اختبار سرعة القراءة</button>` : ''}
@@ -3826,11 +3846,13 @@ function screenSkillLessons(k) {
         const started = pg > 0;
         const state = done ? 'done' : cur ? 'cur' : 'new';
         const col = mdSkillColor(k);
-        const meta = done ? 'خلصت · افتحه للمراجعة' : cur ? (started ? 'درسك الحالي' : 'لسه ما بدأتش') : (l.sub || l.tag || '');
+        /* الحالة لكل الصفوف (مش الحالة في صف والنوع في صف)، والنوع شارة جنب العنوان */
+        const meta = done ? 'خلصت · افتحه للمراجعة' : cur ? (started ? 'درسك الحالي' : 'لسه ما بدأتش') : 'لسه ما بدأتش';
+        const tagTxt = l.tag || l.sub || '';
         return `<button class="lrow ${state}" data-sklesson="${k}:${l.id}" style="--sk:${col}">
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
       <span class="lbody">
-        <b class="lt">${bdi(l.title)}</b>
+        <b class="lt">${bdi(l.title)}${tagTxt ? ` <span class="chip" style="height:20px;font-size:11px;padding:0 8px;vertical-align:middle">${bdi(tagTxt)}</span>` : ''}</b>
         <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd">${fmt(pg)}٪</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
@@ -7297,7 +7319,7 @@ function screenStory() {
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
       <div><p class="h1">الحكاية</p><p class="sub">رواية قصيرة عن يوسف في القاهرة — حلقة كل ٣ وحدات</p></div>
-      <button class="spk" data-go="home" aria-label="رجوع">${ico('chev', 18)}</button>
+      <button class="spk" data-go="home" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
     </div>
     ${next ? `<button class="btn primary full" style="margin-top:10px;padding:16px" data-story="${next.n}">${ico('book', 16)} اقرا الحلقة ${fmt(next.n)} — ${next.title}</button>` : ''}
     <div class="card" style="padding:8px;margin-top:12px">
@@ -7467,7 +7489,7 @@ function screenListenLab() {
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
       <div><p class="h1">الاستماع</p><p class="sub">كلام إنجليزي طبيعي — من غير ما تشوف النص</p></div>
-      <button class="spk" data-go="skills" aria-label="رجوع">${ico('chev', 18)}</button>
+      <button class="spk" data-go="skills" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
     </div>
     <button class="card" data-lstart="dict" style="width:100%;text-align:right;padding:16px;margin-top:12px;font-family:inherit;color:var(--ink)">
       <div class="between"><b style="font-size:14px">إملاء</b><span class="kbd">${fmt(done)} جملة</span></div>
@@ -12482,7 +12504,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.286';
+const APP_VER = '5.289';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12946,7 +12968,7 @@ function bind() {
 
   app.querySelectorAll('[data-reftab]').forEach((b) => b.addEventListener('click', () => { refTab = b.dataset.reftab; render(); }));
   app.querySelectorAll('[data-plan-days]').forEach((b) => b.addEventListener('click', () => {
-    plan().days = +b.dataset.planDays; save(); render(); toast('الخطة: ' + plan().days + ' يوم');
+    plan().days = +b.dataset.planDays; save(); render(); toast('الخطة: ' + fmt(plan().days) + ' يوم');
   }));
   app.querySelectorAll('[data-session-min]').forEach((b) => b.addEventListener('click', () => {
     plan().min = +b.dataset.sessionMin; save(); render(); toast('طول الجلسة اتغيّر');
