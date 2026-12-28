@@ -1336,10 +1336,10 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
 
 check('tsayJudge بيسأل «جاوب المطلوب؟» — مش تشابه بجملة محفوظة', () => {
   const h = LFG.html;
-  const j = h.slice(h.indexOf('async function tsayJudge('), h.indexOf('function tsayGrade('));
-  assert(/does the WHOLE job that was asked/.test(j), 'السؤال الحاكم مش موجود');
+  const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
+  assert(/did the whole task/.test(j), 'السؤال الحاكم مش موجود');
   assert(!/similar|تشابه|شبه/i.test(j), 'لسه بيسأل عن التشابه');
-  assert(/Answer only in these lines, in this order/.test(j), 'شكل الرد اتغيّر');
+  assert(/CORRECT yes\/no/.test(j) && /SAY:/.test(j) && /HINT:/.test(j), 'شكل الرد اتغيّر');
   return 'ok';
 });
 
@@ -1433,13 +1433,13 @@ check('من غير موديل: التقليد بيرفض جملة تانية و�
 
 check('تعليمة الموديل: «تمام» بس لو الإجابة كاملة — والقدوة موجودة بالحرف', () => {
   const h = LFG.html;
-  const j = h.slice(h.indexOf('async function tsayJudge('), h.indexOf('function tsayGrade('));
-  assert(/does the WHOLE job that was asked/.test(j), 'قاعدة «الإجابة الكاملة» مش في التعليمة');
-  assert(/because the name is missing/.test(j), 'مثال الاسم الناقص مش في التعليمة');
-  assert(/What time is it\?" and he said "I would like a ticket" -> ANSWERS no/.test(j), 'مثال التقليد الغلط مش في التعليمة');
-  assert(/same meaning in other words/.test(j), 'قاعدة المعنى المطابق في التقليد مش موجودة');
-  assert(!/any correct wording counts/.test(j), 'لسه فيه صياغة متساهلة قديمة');
-  return '4 قواعد';
+  const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
+  assert(/ANSWERS yes only if he did the whole task/.test(j), 'قاعدة «الإجابة الكاملة» مش في التعليمة');
+  assert(/a missing part = no/.test(j), 'قاعدة «الناقص = لأ» مش في التعليمة');
+  assert(/For copying: yes only if same sentence or same meaning/.test(j), 'قاعدة التقليد مش موجودة');
+  assert(!/any correct wording counts|roughly/.test(j), 'لسه فيه صياغة متساهلة قديمة');
+  assert(!/because the name is missing/.test(j), 'الأمثلة الطويلة رجعت (بتكسر سقف الطول)');
+  return '3 قواعد تحت السقف';
 });
 
 check('تلميح لاتيني بيتعرض LTR (مش «is + What time»)', () => {
@@ -1454,4 +1454,99 @@ check('تلميح لاتيني بيتعرض LTR (مش «is + What time»)', () =
   assert(D('live in + مكان') === 'rtl', 'تلميح مختلط غالب عليه العربي لازم RTL');
   assert(/dir="\$\{lfTipDir\(it\.tip\)\}"/.test(h), 'الشاشة مش بتستخدم lfTipDir');
   return '3 حالات';
+});
+
+/* ---------- القراءة: الكلمة اللي مالهاش معنى ما تبقاش عنصر بيوعد ---------- */
+check('القراءة: كل كلمة قابلة للضغط عندها معنى — ومفيش «مش في قائمة كلماتك»', () => {
+  const h = LFG.html;
+  const grabF = (n) => {
+    const at = h.indexOf('\nfunction ' + n + '(');
+    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
+    const open = h.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
+    throw new Error('الدالة ' + n + ' مش مقفولة');
+  };
+  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
+  const M = new Function('WORDS', [grabC('STORY'), 'let TAPIDX = null;', grabF('tapIndex'), grabF('tapForms'), grabF('tapLook'), grabF('tapWordHtml'), grabF('tapText')].join('\n')
+    + '\nreturn { tapText, tapLook };')(LFG.WORDS);
+  /* كلمة في المنهج → عنصر · كلمة برّه → نص عادي · كلمة بمعنى محفوظ → عنصر */
+  const inWord = LFG.WORDS[0].en;
+  const outWord = 'zzznotaword';
+  const htmlIn = M.tapText('I like ' + inWord + '.', []);
+  const htmlOut = M.tapText('Omar said ' + outWord + '.', []);
+  const htmlGloss = M.tapText('Omar is here.', [['Omar', 'اسم علم']]);
+  assert(/data-tapw/.test(htmlIn), 'كلمة في المنهج مش قابلة للضغط');
+  assert(!/data-tapw/.test(htmlOut) && /zzznotaword/.test(htmlOut), 'كلمة برّه المنهج لسه بتفتح شيت');
+  assert(/data-gloss/.test(htmlGloss) && /class="tapw"/.test(htmlGloss), 'كلمة بمعنى محفوظ شكلها مختلف');
+  /* والنمط واحد: خط منقّط تحت الحرف، مش على خط الأساس */
+  assert(/text-underline-offset:3px/.test(h), 'مفيش text-underline-offset');
+  assert(!/border-bottom:1px dotted rgba\(90,110,170/.test(h), 'لسه فيه border-bottom على الكلمات');
+  return '3 حالات + النمط';
+});
+
+check('قياس على read-1: كام كلمة من النص بقت قابلة للضغط', () => {
+  const h = LFG.html;
+  const grabF = (n) => {
+    const at = h.indexOf('\nfunction ' + n + '(');
+    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
+    const open = h.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
+    throw new Error('الدالة ' + n + ' مش مقفولة');
+  };
+  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
+  const UC = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
+  const sec = UC.u1 && UC.u1.read;
+  assert(sec && sec.text, 'مفيش نص read في u1');
+  const M = new Function('WORDS', [grabC('STORY'), 'let TAPIDX = null;', grabF('tapIndex'), grabF('tapForms'), grabF('tapLook'), grabF('tapWordHtml'), grabF('tapText')].join('\n')
+    + '\nreturn { tapText };')(LFG.WORDS);
+  const words = String(sec.text).split(/\s+/).filter((w) => /[A-Za-z]/.test(w));
+  const out = M.tapText(sec.text, sec.gloss || []);
+  const taps = (out.match(/data-tapw/g) || []).length;
+  const gl = (out.match(/data-gloss/g) || []).length;
+  assert(taps + gl > 0, 'مفيش أي كلمة قابلة للضغط في النص');
+  assert(taps + gl < words.length, 'كل الكلمات لسه قابلة للضغط');
+  return words.length + ' كلمة · ' + (taps + gl) + ' قابلة للضغط (' + gl + ' بمعنى محفوظ)';
+});
+
+/* ---------- طول الطلب: الفانكشن بترفض فوق ~٧٠٠ حرف ---------- */
+check('طلب الحكم تحت السقف: أسوأ حالة ٦٠١ حرف (السقف اللي عدّى ٧٠٠)', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction tsayPrompt(');
+  assert(at > 0, 'tsayPrompt مش موجودة');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const P = new Function(h.slice(at, end) + '\nreturn tsayPrompt;')();
+  const idm = h.match(/const TUTOR_IDENTITY = '([^']*)'/);
+  const ID = idm ? idm[1] : '';
+  const worst = P('x'.repeat(240), { ar: 'ا'.repeat(200), say: 'y'.repeat(160) });
+  const real = P('I live in Giza', { ar: 'عرّف نفسك: اسمك وانت منين.', say: 'answer the question in a full English sentence' });
+  const totalWorst = ID.length + worst.length;
+  const totalReal = ID.length + real.length;
+  assert(totalWorst < 700, 'أسوأ حالة ' + totalWorst + ' حرف — فوق السقف');
+  assert(totalReal < 500, 'الحالة العادية ' + totalReal + ' حرف');
+  /* الأربع سطور اللي المحلل بيدوّر عليها لازم تكون في التعليمة */
+  ['ANSWERS', 'CORRECT', 'SAY:', 'HINT:'].forEach((k) => assert(real.indexOf(k) >= 0, 'التعليمة مش بتطلب ' + k));
+  /* التعليمة لازم تفضل صارمة بعد التقصير */
+  assert(/whole task/.test(real) && /missing part = no/.test(real), 'التقصير شال شرط الإجابة الكاملة');
+  assert(/same sentence or same meaning/.test(real), 'التقصير شال شرط التقليد');
+  return 'عادي ' + totalReal + ' · أسوأ ' + totalWorst + ' حرف';
+});
+
+check('الحكم: مفيش رسالة system زايدة + رفض الطول بيتسجّل', () => {
+  const h = LFG.html;
+  const j = h.slice(h.indexOf('async function tsayJudge('), h.indexOf('function tsayGrade('));
+  assert(/aiCall\(\[\{ role: 'user', content: msg \}\]/.test(j), 'النداء لسه بيبعت رسالة system (بتتضاف للطول)');
+  assert(/const msg = tsayPrompt\(said, item\);/.test(j), 'النداء مش بيستخدم tsayPrompt');
+  assert(/console\.warn/.test(j) && /too\[_ \]\?long/i.test(j), 'رفض الطول مش بيتسجّل');
+  return 'نداء واحد + تحذير';
+});
+
+check('نمط الكلمات بيتحط وقت الرسم (مش بعد أول ضغطة)', () => {
+  const h = LFG.html;
+  const t = h.slice(h.indexOf('function tapText('), h.indexOf('function tapText(') + 400);
+  assert(/tapCss\(\)/.test(t), 'tapText مش بتنادي tapCss — الخط المنقّط مش بيبان');
+  return 'ok';
 });

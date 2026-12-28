@@ -10062,10 +10062,14 @@ function tapLook(w) {
 function tapWordHtml(word, glossMap) {
   if (!/[A-Za-z]/.test(word)) return word;
   const key = word.toLowerCase().replace(/[^a-z']/g, '');
-  if (glossMap && glossMap[key] !== undefined) return `<u data-gloss="${glossMap[key]}" style="cursor:pointer;text-decoration-style:dotted">${word}</u>`;
+  if (glossMap && glossMap[key] !== undefined) return `<span class="tapw" data-gloss="${glossMap[key]}">${word}</span>`;
+  /* الكلمة اللي مش هتلاقي معنى ما تبقاش عنصر بيوعد بالضغط: نص عادي.
+     عنصر بيفتح «مش في قائمة كلماتك» بيعلّم المستخدم إن الضغط مش مفيد. */
+  if (!tapLook(word)) return word;
   return `<span class="tapw" data-tapw="${word.replace(/"/g, '')}">${word}</span>`;
 }
 function tapText(text, glossPairs) {
+  try { tapCss(); } catch (e) {}   /* النمط لازم يبان من أول رسم، مش بعد أول ضغطة */
   const gm = {};
   (glossPairs || []).forEach((p, i) => { gm[String(p[0]).toLowerCase()] = i; });
   return String(text).split(/(\s+)/).map((chunk) => {
@@ -10079,7 +10083,8 @@ function tapCss() {
   if (document.getElementById('tapcss')) return;
   const st = document.createElement('style');
   st.id = 'tapcss';
-  st.textContent = '.tapw{cursor:pointer;border-bottom:1px dotted rgba(90,110,170,.35)}.tapw:active{background:var(--tint-blue,rgba(90,120,220,.15))}'
+  /* نمط واحد لكل كلمة قابلة للضغط: خط منقّط تحت الحرف مش على خط الأساس (كان بيلمس الحروف) */
+  st.textContent = '.tapw{cursor:pointer;text-decoration:underline dotted;text-decoration-color:rgba(90,110,170,.5);text-decoration-thickness:1px;text-underline-offset:3px}.tapw:active{background:var(--tint-blue,rgba(90,120,220,.15))}'
     + '#tapsheet{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--card,#fff);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(20,30,60,.22);padding:16px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;max-height:60vh}'
     + '#tapsheet.on{transform:translateY(0)}#tapbg{position:fixed;inset:0;background:rgba(10,15,35,.32);z-index:9998;opacity:0;pointer-events:none;transition:opacity .2s}#tapbg.on{opacity:1;pointer-events:auto}'
     + '#tapsheet .tw{font-size:19px;font-weight:800}#tapsheet .ta{font-size:15px;margin-top:6px;color:var(--ink)}#tapsheet .tp{font-size:12.5px;color:var(--muted);margin-top:4px}';
@@ -12656,31 +12661,37 @@ function tsayParse(raw) {
   if (answers === null) return null;
     return { answers: answers, correct: correct === null ? answers : correct, say: say.slice(0, 160), why: why.slice(0, 160), wrong: wrong.slice(0, 40), hint: hint.slice(0, 160), better: better.slice(0, 160), stronger: stronger.slice(0, 160), model: model.slice(0, 160) };
 }
+/* البرومبت القصير: الفانكشن بترفض أي طلب فوق ~٧٠٠ حرف بـmessage_too_long،
+   وأي رفض بيرجّع الحكم للمقارنة المحلية من غير ما حد يعرف. عشان كده الطول
+   محسوب بالتصميم: شرائح صغيرة + سطرين تعليمة، والتست بيتأكد من السقف. */
+function tsayPrompt(said, item) {
+  const ar = String((item && item.ar) || '').slice(0, 90);
+  const must = String((item && item.say) || '').slice(0, 60);
+  const he = String(said || '').slice(0, 90);
+  return 'Mark one spoken A1 answer. Task (Arabic): "' + ar + '". Must say: "' + must + '". He said: "' + he + '".'
+    + '\nANSWERS yes only if he did the whole task; a missing part = no. For copying: yes only if same sentence or same meaning.'
+    + '\nCORRECT yes/no'
+    + '\nSAY: <his sentence, fixed>'
+    + '\nHINT: <Arabic, 12 words>';
+}
 async function tsayJudge(said, item) {
   if (typeof aiOnline !== 'function' || !aiOnline()) return null;
-  const msg = 'Situation given to an Egyptian A1 learner, in Egyptian Arabic: "' + String(item.ar || '').slice(0, 200) + '".'
-    + '\nWhat he has to do, in plain English: "' + String(item.say || '').slice(0, 160) + '".'
-    + '\nHe said (speech transcript): "' + String(said || '').slice(0, 240) + '".'
-    + '\nMark it strictly, like a teacher marking one answer.'
-    + '\nANSWERS yes only if his sentence does the WHOLE job that was asked. If it leaves out something the task asked for, ANSWERS no.'
-    + '\nExample: asked "introduce yourself: your name and where you are from" and he said "I live in Giza" -> ANSWERS no, because the name is missing.'
-    + '\nIf the task was to say one exact sentence, ANSWERS yes only if he said that sentence or the same meaning in other words. A different sentence about something else -> ANSWERS no.'
-    + '\nExample: task "What time is it?" and he said "I would like a ticket" -> ANSWERS no.'
-    + '\nAnswer only in these lines, in this order, and nothing else:'
-    + '\nANSWERS yes  or  ANSWERS no   (does his sentence do the whole job that was asked? the same meaning in other words still counts yes)'
-    + '\nCORRECT yes  or  CORRECT no   (is the English of his own sentence acceptable for A1, ignoring tiny slips?)'
-    + '\nSAY: <HIS OWN sentence, corrected: same meaning as his, only the mistakes fixed, 10 words max. If his sentence is already correct, repeat it unchanged>'
-    + '\nMODEL: <one natural English sentence that does the situation asks, 10 words max>'
-    + '\nWHY: <one short line in Egyptian Arabic explaining why SAY is better here, 14 words max>'
-    + '\nWRONG: <the single word in his sentence that is wrong, or NONE>'
-    + '\nHINT: <one very short hint in Egyptian Arabic, 12 words max, about what to fix or what is missing>'
-    + '\nBETTER: <what a native speaker would actually say in this situation, 10 words max>'
-    + '\nSTRONGER: <the same idea at A2 level, 12 words max>';
+  const msg = tsayPrompt(said, item);
   try {
-    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short spoken A1 English sentence from an Egyptian beginner. Answer only in the exact four lines asked.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
+    /* مفيش رسالة system خاصة: التوتور بيحط هويته القصيرة بنفسه،
+       وأي رسالة system مننا بتتضاف للطول اللي الفانكشن بترفضه */
+    const raw = await aiQueue(() => aiCall([{ role: 'user', content: msg }], { maxTokens: 140 }));
     return tsayParse(raw);
 
-  } catch (e) { return null; }
+  } catch (e) {
+    /* رفض بسبب طول الطلب = عيب في الطلب مش «الموديل مش متاح» — لازم يبان */
+    try {
+      const body = (e && e.body) || {};
+      const det = String((e && e.detail) || body.error || body.message || '');
+      if (e && e.status === 400 && /too[_ ]?long/i.test(det)) console.warn('tsayJudge: الطلب طويل — الفانكشن رفضته (' + msg.length + ' حرف): ' + det);
+    } catch (e2) {}
+    return null;
+  }
 }
 function tsayGrade(said) {
   const S0 = TSAY;
