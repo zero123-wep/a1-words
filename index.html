@@ -11863,7 +11863,9 @@ function lfWhy(k, id, info) {
   const title = String((info && info.title) || '');
   return 'المهارة: ' + (m.what || '') + (title ? ' · الدرس: ' + title : '') + ' وليه: ' + (LF_WHY[k] || '');
 }
-function lfSeed(s) { const t = String(s || ''); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h); }
+function lfSeed(s) {
+  const t = String(s || ''); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h);
+}
 function lfQKey(q) { return lfNorm(q.ar) + '|' + lfNorm(q.model || q.say || ''); }
 function lfUsedMap() { const m = {}; (Array.isArray(S.qUsed) ? S.qUsed : []).forEach((k) => { m[k] = 1; }); return m; }
 function lfMarkUsed(q) { try { if (!Array.isArray(S.qUsed)) S.qUsed = []; const k = lfQKey(q); if (S.qUsed.indexOf(k) < 0) S.qUsed.push(k); if (S.qUsed.length > 200) S.qUsed = S.qUsed.slice(-200); save(); } catch (e) {} }
@@ -11923,6 +11925,29 @@ const LF_SELF = [
   'اكتب عن مكان بتحب تروحه', 'اكتب عن ميعاد بتحب تصحى فيه',
   'اكتب عن حاجة اشتريتها قريب', 'اكتب عن يوم تعبان'
 ];
+/* مجال السؤال → مواضيع الكلمات اللي تنفع معاه */
+function lfDomainOk(prompt, word) {
+  const MAP = [
+    [/ساكن|البيت|شقة|أوضة|جيران|بيتك/, ['home', 'house', 'family', 'place']],
+    [/أكل|فطار|غدا|عشا|مطعم|قهوة|شاي/, ['food', 'drink']],
+    [/شغل|بتشتغل|دراسة|جامعة|مدرسة/, ['work', 'school', 'job', 'study']],
+    [/عيلة|عيلتك|أخو|أخت|أب|أم/, ['family', 'people']],
+    [/ميعاد|ساعة|وقت|يوم|تصحى|أسبوع/, ['time', 'day', 'routine', 'numbers']],
+    [/بتشتري|مقاس|سعر|فلوس|محل/, ['shop', 'clothes', 'money', 'shopping']],
+    [/دكتور|تعبان|صحة|دوا/, ['health', 'body', 'medicine']],
+    [/مكان|تروح|رحلة|سفر|شارع/, ['place', 'city', 'travel', 'transport']],
+    [/هواية|بتحب|لعب|موسيقى|رياضة/, ['hobby', 'sport', 'free', 'games']]
+  ];
+  const pr = String(prompt || '');
+  const w = String(word || '').toLowerCase();
+  if (!pr || !w) return false;
+  const hit = WORDS.filter((x) => String(x.en || '').toLowerCase() === w)[0];
+  const wTopic = String((hit && hit.t) || '').toLowerCase();
+  for (let i = 0; i < MAP.length; i++) {
+    if (MAP[i][0].test(pr)) return MAP[i][1].some((k) => wTopic.indexOf(k) >= 0);
+  }
+  return false;
+}
 function lfComposeOpen(id, info, salt, avoid) {
   /* كلمات الدرس نفسها بس — ومن نفس موضوع الدرس لو احتجنا نكمّل.
      قبل 5.326 كان بيكمّل من بنك الكلمات كله بالهاش، فكان بيطلب «اكتب عن أكلك المفضل
@@ -11943,6 +11968,8 @@ function lfComposeOpen(id, info, salt, avoid) {
   /* كلمتين من نفس الدرس = تركيبة فريدة لكل درس. لو مفيش كلمتين بنسأل سؤال عادي
      من غير أي كلمة إجبارية — أحسن من كلمة مش على المقاس. */
   /* كلمة واحدة لكل سؤال: كلمتين في جملة واحدة = جزئين = مستحيل على اللي بيكتب بالريكورد */
+  /* كلمة واحدة، وبس لو من مجال السؤال. كلمة عشوائية من الدرس = سؤال مستحيل
+     («بتقول لصاحبك إنك ساكن فين… فيها take و get»). مفيش كلمة من المجال = مفيش شرط كلمة. */
   const wordsTxt = w1 ? ('كلمة «' + w1 + '»') : '';
   let sit = (lfSeed('t' + id + salt) % 2) === 1;
   if (avoid === 'situation') sit = false;
@@ -12281,7 +12308,7 @@ function screenLFlow(k, id) {
             .concat((LF.openNotes || []).slice(0, 3).map((n) => ({ text: n, kind: 'rule' })))
             .concat(fixed ? [{ text: 'التصحيح: ' + fixed, kind: 'right' }] : [])
             .concat((fixed && coach.why && !(LF.openNotes && LF.openNotes.length)) ? [{ text: coach.why, kind: 'rule' }] : [])
-            .concat(st.model ? [{ text: 'المثال ده مش الطريقة الوحيدة — أي جملة فيها ' + lfMinWordsTxt(st) + ' كلمات وفعل تبقى صح: ' + st.model, kind: 'model' }] : []),
+            .concat(st.model ? [{ text: 'المثال ده مش الطريقة الوحيدة — أي جملة كاملة فيها فعل تبقى صح: ' + st.model, kind: 'model' }] : []),
           tip: res ? '' : 'عدّل اللي فوق وبعدها كمّل — مفيش إجابة واحدة صح في الخطوة دي.',
           actions: [{ label: 'التالي', kind: 'continue' }]
         });
@@ -12447,14 +12474,14 @@ function lfOpenJudge(txt, st) {
   if (/\bi (is|are)\b/i.test(low)) errs.push('مع I بنقول «I am» مش «I is / I are».');
   if (/\b(is|are|am) (is|are|am)\b/i.test(low)) errs.push('فعل be مرة واحدة في الجملة.');
   const notes = errs.slice(0, 2);
-  if (toks.length < min) notes.unshift(`اكتب ${(LF_NUMW[min] || fmt(min))} كلمات على الأقل — انت كتبت ${fmt(toks.length)}.`);
+  /* مفيش حكم على عدد الكلمات: المستخدم بيجاوب بصوته، و«I am fine» إجابة كاملة */
   /* «محتاجة فعل» بس لو مفيش غير كلمة معنى واحدة — أي جملة أطول الشك فيها يعدّي */
   const weakVerb = !hasVerb && content.length <= 1;
   if (weakVerb) notes.unshift('الجملة محتاجة فعل: am / is / are / have / like / go …');
   if (!content.length) notes.push('اكتب كلمة معنى حقيقية بترد على السؤال (اسم، مكان، حاجة بتحبها…).');
   if (!notes.length) {
   }
-  const ok = toks.length >= min && (hasVerb || !weakVerb) && content.length > 0;
+  const ok = (hasVerb || !weakVerb) && content.length > 0;
   return { ok: ok, notes: notes.slice(0, 2), words: toks.length };
 }
 /* فاحص محلي متشدد — بوابة أولى بس. القرار النهائي من الموديل (aiOpenReview) */
@@ -12678,7 +12705,7 @@ function lfOpenCheck(txt, st) {
   const arLetters = (String(txt || '').match(/[\u0621-\u064A]/g) || []).length;
   const enWords = (String(txt || '').match(/[A-Za-z][A-Za-z']*/g) || []).length;
   if (arLetters > enWords * 2) { finish(false, ['اكتب بالإنجليزي — العربي مش بيتحسب هنا.'], 'local'); return; }
-  if (toks.length < min) { finish(false, ['اكتب ' + (LF_NUMW[min] || fmt(min)) + ' كلمات على الأقل — انت كتبت ' + fmt(toks.length) + '.'], 'local'); return; }
+  /* مفيش بوابة عدد كلمات هنا كمان */
   const local = () => {
     /* ملاحظة محلية صلبة = رفض بقاعدة اتأكدت. مفيش ملاحظة = مش بنقول «صح» من غير الموديل:
        «صح» على جملة غلط بتعلّم الغلط، و«مش قادر أراجع» بتقول الحقيقة. */
