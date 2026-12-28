@@ -66,7 +66,7 @@ export async function callProvider(
         model,
         messages: msgs,
         temperature: typeof opts.temperature === 'number' ? Math.min(1, Math.max(0, opts.temperature)) : 0.3,
-        max_tokens: Math.min(400, Math.max(40, opts.maxTokens || 260))
+        max_tokens: Math.min(800, Math.max(40, opts.maxTokens || 260))
       }),
       signal: ctl.signal
     });

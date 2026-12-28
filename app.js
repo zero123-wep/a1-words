@@ -14282,7 +14282,12 @@ function talkWhyLocal(said, fix) {
   if (/^\s*(i|you|we|they)\s+(am|is|are|have|need|want|see|eat|drink|buy)\s+(?!a\b|an\b|the\b|my\b|your\b|his\b|her\b|this\b|that\b|some\b|any\b|no\b|two\b|three\b|many\b|much\b|a lot)/i.test(sl) && /\b(a|an)\s+\w+/i.test(fl)) return 'ناقص a/an';
   return 'تصحيح';
 }
-function talkWhyFinal(why, said, fix) { return talkWhyOk(why, fix) || talkWhyLocal(said, fix); }
+/* b102: القاعدة المحلية الأول — سبب الموديل بديل بس لو مفيش قاعدة طابقت (كان العكس فسبب مقطوع بيعدّي) */
+function talkWhyFinal(why, said, fix) {
+  const local = talkWhyLocal(said, fix);
+  if (local && local !== 'تصحيح') return local;
+  return talkWhyOk(why, fix) || local || 'تصحيح';
+}
 function talkFixParse(raw) {
   const t = String(raw || '').trim();
   if (!t) return null;
@@ -17025,7 +17030,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.406';
+const APP_VER = '5.408';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

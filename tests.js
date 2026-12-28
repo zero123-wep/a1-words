@@ -3667,6 +3667,7 @@ check('b100-٨: limitProvider حيّة وبترفض عند فشل العدّ', (
   assert(g.indexOf('export async function limitProvider(') >= 0, 'الدالة مش موجودة');
   assert(g.indexOf('if (error) return { ok: false, count: -1 };') >= 0, 'لسه fail-open');
   assert(gem.indexOf('await limitProvider(who.supa') >= 0 && groq.indexOf('await limitProvider(who.supa') >= 0, 'مش متنادية في المزوّدين');
+  assert(g.indexOf('max_tokens: Math.min(800, Math.max(40, opts.maxTokens || 260))') >= 0, 'سقف التوكنز لسه ٤٠٠');
   return 'fail-closed';
 });
 check('b100-٩: التصحيح بيتأجل لبعد المحادثة', () => {
@@ -3692,7 +3693,7 @@ check('b101: تصحيحات المحتوى — ٨ كلمات · u3 · u1 · u12 
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
   const w = (id) => (W.find((e) => e.id === id) || {}).ar || '';
-  const want = { 630: 'معايا فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سنّة (ضرس)', 1093: 'تعبان (حيوان)' };
+  const want = { 630: 'معايايش فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سنّة (ضرس)', 1093: 'تعبان (حيوان)' };
   Object.keys(want).forEach((k) => assert(w(Number(k)) === want[k], 'كلمة ' + k + ' = «' + w(Number(k)) + '»'));
   const r3 = U.u3.read.items;
   assert(r3[3].opts[0] === 'المدرّسة' && r3[3].opts.indexOf('المدرسة') > 0 && r3[3].a === 0, 'u3.read.3 مش متصلح');
@@ -3714,4 +3715,17 @@ check('b101: تصحيحات المحتوى — ٨ كلمات · u3 · u1 · u12 
   const had = U.u21.grammar.items.filter((it) => /\bhad\b/i.test(it.q) || /had/.test(it.why)).length;
   assert(had >= 5, 'u21 مش معظمه had — ' + had);
   return 'تكرار ' + dup + ' على ' + units + ' وحدة · had في u21: ' + had;
+});
+
+check('b102: النفي في الترجمة + أولوية القاعدة المحلية', () => {
+  const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const NEG_EN = /\b(don't|doesn't|didn't|can't|cannot|won't|isn't|aren't|wasn't|weren't|not|never|nothing)\b|n't\b/i;
+  const NEG_AR = /مش|مب|مفيش|معايايش|ماعنديش|ما |لا |لم |لن |غير|أبدا|محدش|ولا|بلاش|مينفعش/;
+  const bad = W.filter((e) => NEG_EN.test(String(e.en || '')) && !NEG_AR.test(String(e.ar || '')));
+  assert(bad.length === 0, 'ترجمة منفية بقت موجبة: ' + bad.map((e) => e.id + '=' + e.ar).join(' · '));
+  const w630 = (W.find((e) => e.id === 630) || {}).ar;
+  assert(w630 === 'معايايش فلوس', '630 = «' + w630 + '»');
+  assert(src.indexOf('const local = talkWhyLocal(said, fix);\n  if (local && local !== \'تصحيح\') return local;') >= 0, 'القاعدة المحلية مش الأول');
+  return 'النفي سليم · المحلي أول';
 });
