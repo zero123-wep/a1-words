@@ -10843,9 +10843,14 @@ function screenLFlow(k, id) {
     </div>`;
   }
   if (st.t === 'passage') {
+    /* النص متقسّم على المشاهد بفاصل سطرين: باراجراف لكل مشهد، والكلام نفسه ما اتغيرش */
+    const paras = String(st.text || '').split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+    const body = paras.length > 1
+      ? paras.map((x) => `<p class="storytx" dir="ltr" style="margin-top:10px">${tapText(x, st.gloss || [])}</p>`).join('')
+      : `<p class="storytx" dir="ltr">${tapText(st.text, st.gloss || [])}</p>`;
     return `<div class="screen">${head}
-      <div class="card" style="padding:16px;margin-top:8px"><p class="storytx" dir="ltr">${tapText(st.text, st.gloss || [])}</p></div>
-      <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.text).slice(0, 120).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع النص</button>
+      <div class="card" style="padding:16px;margin-top:8px">${body}</div>
+      <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.text).replace(/\s+/g, ' ').trim().slice(0, 120).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع النص</button>
       <button class="btn primary full" style="margin-top:10px;padding:15px" data-lfnext="1">خلاص قرأت</button>
     </div>`;
   }

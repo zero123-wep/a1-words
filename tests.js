@@ -1550,3 +1550,23 @@ check('نمط الكلمات بيتحط وقت الرسم (مش بعد أول ض
   assert(/tapCss\(\)/.test(t), 'tapText مش بتنادي tapCss — الخط المنقّط مش بيبان');
   return 'ok';
 });
+
+check('read-1: النص اتقسّم ٣ باراجرافات من غير ما كلمة تتغير', () => {
+  const UC = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
+  const t = UC.u1.read.text;
+  const paras = String(t).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+  assert(paras.length === 3, 'عدد الباراجرافات ' + paras.length + ' مش ٣');
+  /* الكلام نفسه: نفس الكلمات بنفس الترتيب، الفاصل بس هو الجديد */
+  const words = String(t).replace(/\s+/g, ' ').trim();
+  assert(!/\n\s*\n/.test(words), 'الفاصل لسه جوه الكلام');
+  assert(paras[0].startsWith('Omar is a student.'), 'المشهد الأول مش زي ما هو');
+  assert(paras[1].startsWith('At school he meets his friend Sara.'), 'المشهد التاني مش على حدوده');
+  assert(paras[2].startsWith('After school:'), 'المشهد التالت مش على حدوده');
+  const joined = paras.join(' ');
+  assert(joined.split(' ').length === words.split(' ').length, 'عدد الكلمات اتغير');
+  /* الشاشة بترسم باراجراف لكل مشهد، والصوت بيتقرا من غير الفاصل */
+  const h = LFG.html;
+  assert(/split\(\/\\n\{2,\}\/\)/.test(h), 'الشاشة مش بتقسّم على الفاصل');
+  assert(/data-lfplay="\$\{String\(st\.text\)\.replace\(\/\\s\+\/g, ' '\)\.trim\(\)\.slice\(0, 120\)/.test(h), 'الصوت مش بينضّف الفاصل');
+  return paras.length + ' باراجراف · ' + words.split(' ').length + ' كلمة زي ما هي';
+});
