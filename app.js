@@ -2305,7 +2305,7 @@ function screenSession() {
           q: isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح',
           opts: (a ? a.opts : []).map((o, k) => ({ text: o, state: picked === null ? '' : (k === a.a ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
           locked: picked !== null, why,
-          nextLabel: picked === null ? '' : (picked === a.a ? 'صح ✓ التالي' : 'شفت الصح — التالي')
+          nextLabel: picked === null ? '' : (picked !== a.a ? 'شفت الصح — التالي' : (sess.i + 1 >= sess.q.length ? 'خلصت — النهاية' : ''))
         });
       })())}
     </div>
@@ -2650,7 +2650,7 @@ function screenQuiz() {
       say: sayOf(q.w), q: hint,
       opts: q.opts.map((o, k) => ({ text: qOptInner(q, o), state: picked === null ? '' : (k === rightIdx ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
       locked: picked !== null, why,
-      nextLabel: picked === null ? '' : (picked === rightIdx ? 'صح ✓ التالي' : 'شفت الصح — التالي')
+      nextLabel: picked === null ? '' : (picked !== rightIdx ? 'شفت الصح — التالي' : (quiz.i + 1 >= quiz.qs.length ? 'خلصت — النتيجة' : ''))
     })}
   </div></div>`;
 }
@@ -2860,7 +2860,7 @@ function screenBook() {
       word: cur.en + wHint(cur), say: sayOf(cur), q: 'إيه معناها؟',
       opts: opts.map((o, k2) => ({ text: o, state: picked === null ? '' : (k2 === a.a ? 'good' : (picked === k2 ? 'bad' : '')), picked: picked === k2 })),
       locked: picked !== null, why,
-      nextLabel: picked === null ? '' : (picked === a.a ? 'صح ✓ التالي' : 'شفت الصح — التالي')
+      nextLabel: picked === null ? '' : (picked !== a.a ? 'شفت الصح — التالي' : (BOOKP.i + 1 >= BOOKP.q.length ? 'خلصت — النهاية' : ''))
     }) : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:var(--r-card);background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
       <p style="font-weight:700;margin-top:12px;font-size:16px">خلصت اللعبة دي ✓</p>
@@ -4718,6 +4718,17 @@ function qOptRow(attr, i, text, state, disabled, picked) {
   /* b123: حالة الانتقال بتفضل في الـDOM — selected على اللي اتختار، correct على الصح، wrong على الغلط */
   const dom = (st === 'good' ? ' correct' : st === 'bad' ? ' wrong' : '') + (picked ? ' selected' : '');
   return `<button class="qopt${st ? ' ' + st : ''}${dom}" ${attr}="${i}" ${disabled ? 'disabled' : ''} aria-pressed="${picked ? 'true' : 'false'}"><span class="ic">${ic}</span><span class="tx">${text}</span></button>`;
+}
+/* b127: إجابة صح = مفيش زرار؛ تقدّم تلقائي بعد ٧٠٠ms، وبيتلغى لو المستخدم لمس الشاشة.
+   إجابة غلط = الزرار بس، ومفيش تقدّم تلقائي. آخر سؤال = زرار النهاية في الحالتين. */
+let DRILL_TIMER = null;
+function drillCancelAuto() { if (DRILL_TIMER) { clearTimeout(DRILL_TIMER); DRILL_TIMER = null; } }
+function drillAutoNext(fn) {
+  drillCancelAuto();
+  if (typeof fn !== 'function') return;
+  DRILL_TIMER = setTimeout(() => { DRILL_TIMER = null; try { fn(); } catch (e) { failNote('تقدّم التمرين', e); } }, 700);
+  const cancel = () => { drillCancelAuto(); document.removeEventListener('pointerdown', cancel, true); };
+  document.addEventListener('pointerdown', cancel, true);
 }
 /* b124: هيكل التمرين — شاشة واحدة = سؤال واحد.
    فوق: شريط تقدم رفيع + عدّاد. النص في وسط الشاشة رأسيًا. الاختيارات في شيت سفلي ملزوق،
@@ -17294,7 +17305,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.434';
+const APP_VER = '5.435';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -17941,10 +17952,10 @@ function bind() {
       sfx('no'); haptic([18, 40, 18]);
     }
     render();
+    if (ok && quiz.i + 1 < quiz.qs.length) drillAutoNext(quizAdvance);
   }));
   /* b123: مفيش انتقال غير لما «التالي» يتداس — خطوة واحدة بس مهما اتداس مرتين بسرعة */
-  app.querySelectorAll('[data-optnext]').forEach((b) => b.addEventListener('click', (e) => {
-    e.preventDefault();
+  const quizAdvance = () => {
     if (!quiz || quiz.picked === null) return;
     if (quiz.step) return;
     quiz.step = 1;
@@ -17959,7 +17970,8 @@ function bind() {
     }
     quiz.step = 0;
     render();
-  }));
+  };
+  app.querySelectorAll('[data-optnext]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); drillCancelAuto(); quizAdvance(); }));
   const qa = $('#quizAgain'); if (qa) qa.addEventListener('click', () => startQuiz(quiz.topic));
   if (quiz && quiz.qs[quiz.i] && quiz.qs[quiz.i].kind === 'listen' && quiz.spokeFor !== quiz.i) {
     quiz.spokeFor = quiz.i;
@@ -18017,9 +18029,9 @@ function bind() {
     v.picked = i;
     if (isW) grade(v.w.id, ok ? 2 : 0, false, 'recall');
     render();
-    if (ok) { sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
+    if (ok) { sfx('ok'); haptic(10); if (sess && sess.i + 1 < sess.q.length) drillAutoNext(() => sessAdvance()); } else { sfx('no'); haptic([18, 40, 18]); }
   }));
-  app.querySelectorAll('[data-qnext]').forEach((b) => b.addEventListener('click', (e) => {
+const sessAdvance = (e) => {
     if (!sess || !sess.ask || sess.ask.picked === null) return;
     const v = sess.ask, ok = v.picked === v.a, w = v.w;
     const isW = sess.mode === 'word' || sess.mode === 'book';
@@ -18027,7 +18039,8 @@ function bind() {
     /* الغلط: بطاقة التعليم ترجع في نفس الجلسة، وبعدها السؤال تاني — مرة واحدة بس */
     if (isW && !ok && !v.retried) sess.q.splice(sess.i + 1, 0, { ...w, teach: true, req: true, retried: true, rev: true });
     advanceSession(w, ok ? 2 : 0, e);
-  }));
+  };
+  app.querySelectorAll('[data-qnext]').forEach((b) => b.addEventListener('click', (e) => { drillCancelAuto(); sessAdvance(e); }));
 
   const q = $('#q');
   if (q) q.addEventListener('input', () => {
@@ -18076,9 +18089,10 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       BOOKP.wrong++; BOOKP.res = { id: id, ok: false, removed: false };
     }
     render();
-    if (ok) { sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
+    if (ok) { sfx('ok'); haptic(10); if (BOOKP.i + 1 < BOOKP.q.length) drillAutoNext(bookAdvance); }
+    else { sfx('no'); haptic([18, 40, 18]); }
   }));
-  app.querySelectorAll('[data-bnext]').forEach((b) => b.addEventListener('click', () => {
+  const bookAdvance = () => {
     if (!BOOKP) return;
     const r = BOOKP.res; BOOKP.res = null; BOOKP.ask = null;
     if (r) {
@@ -18087,7 +18101,8 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       else BOOKP.i++;
     }
     render();
-  }));
+  };
+  app.querySelectorAll('[data-bnext]').forEach((b) => b.addEventListener('click', () => { drillCancelAuto(); bookAdvance(); }));
   const bAg = $('#bookAgain');
   if (bAg) bAg.addEventListener('click', () => { BOOKP = null; bookPractice(); render(); });
   /* معمل الاستماع */
