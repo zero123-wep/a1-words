@@ -273,7 +273,8 @@ var SyncQueue = {
     if (!o) return null;
     o.tries = (o.tries || 0) + 1;
     o.state = o.tries >= this.maxTries ? 'failed' : 'pending';
-    o.nextAt = Date.now() + this.backoff(o.tries);
+    /* b100: failed كان بيقف للأبد والمزامنة بتسكت — بقى بيتراجع بعد ٣٠ دقيقة */
+    o.nextAt = Date.now() + (o.state === 'failed' ? 30 * 60 * 1000 : this.backoff(o.tries));
     this.write(list);
     return o;
   },
@@ -284,9 +285,11 @@ var SyncQueue = {
   },
   due(now) {
     const t = now || Date.now();
-    return this.read().filter((o) => o.state === 'pending' && (o.nextAt || 0) <= t);
+    /* b100: failed جزء من الطابور — بيترجع بعد ٣٠ دقيقة بدل ما يقف بصمت */
+    return this.read().filter((o) => (o.state === 'pending' || o.state === 'failed') && (o.nextAt || 0) <= t);
   },
   size() { return this.read().length; },
+  stuck() { return this.read().filter((o) => o.state === 'failed').length; },
   clear() { this.write([]); }
 };
 
@@ -347,15 +350,17 @@ var CloudSync = {
     try {
       /* b36: الشكل المحلي هو {n, s, c} — من غيره كان الـpack بيرجع null ومفيش said/right بيتحفظ */
       const j = {
+        /* b100: السؤال (q) كان مش مسافر خالص، والجهاز التاني بيحط said مكانه */
+        q: String((e && (e.q || e.question || e.wrong || e.said || e.s)) || '').slice(0, 150),
         a: String((e && (e.said || e.s)) || '').slice(0, 150),
         e: String((e && (e.right || e.c)) || '').slice(0, 150),
         r: String((e && (e.reason || e.r || e.rule)) || '').slice(0, 120),
         k: String((e && (e.kind || e.k)) || '').slice(0, 12)
       };
-      if (!j.a && !j.e && !j.r && !j.k) return null;
+      if (!j.q && !j.a && !j.e && !j.r && !j.k) return null;
       let str = JSON.stringify(j);
       if (str.length > 450) {
-        j.a = j.a.slice(0, 90); j.e = j.e.slice(0, 90); j.r = j.r.slice(0, 70);
+        j.q = j.q.slice(0, 90); j.a = j.a.slice(0, 90); j.e = j.e.slice(0, 90); j.r = j.r.slice(0, 70);
         str = JSON.stringify(j);
       }
       return str.length <= 450 ? str : null;
@@ -367,7 +372,7 @@ var CloudSync = {
       if (!str || str.charAt(0) !== '{') return null;
       const j = JSON.parse(str);
       if (!j || typeof j !== 'object') return null;
-      return { said: String(j.a || ''), right: String(j.e || ''), reason: String(j.r || ''), kind: String(j.k || '') };
+      return { q: String(j.q || ''), said: String(j.a || ''), right: String(j.e || ''), reason: String(j.r || ''), kind: String(j.k || '') };
     } catch (x) { return null; }
   },
   /* دفتر الأخطاء — صف لكل عنصر */
@@ -517,7 +522,22 @@ var CloudSync = {
     if (ok) {
       try { if (typeof S !== 'undefined') { S._lastPush = Date.now(); if (typeof save === 'function') save(); } } catch (e) {}
     } else if (mismatch) {
-      try { if (typeof S !== 'undefined') { S._pushStuck = (Number(S._pushStuck || 0) || 0) + 1; } } catch (e) {}
+      /* b100: الصف كان بيفضل dirty للأبد وميتجمّد على نسخة الجهاز — بعد ٣ محاولات بنقفل العلم ونسجّل تعارض */
+      try {
+        if (typeof S !== 'undefined') {
+          const _st = (Number(S._pushStuck || 0) || 0) + 1;
+          S._pushStuck = _st;
+          if (_st >= 3) {
+            rows.forEach((row) => {
+              const w = S.words && S.words[row.word_id];
+              if (w && w.dirty) { delete w.dirty; w.rev = Math.max(Number(w.rev || w.r || 0), Date.now()); }
+            });
+            S._pushConflict = { at: Date.now(), table: (mismatch && mismatch.table) || 'user_word_progress', sent: mismatch.sent, back: mismatch.back };
+            S._pushStuck = 0;
+            if (typeof save === 'function') save();
+          }
+        }
+      } catch (e) {}
     }
     return { ok: ok, status: status, pushed: pushed, lessons: lessons, book: book, stats: stats, error: error, mismatch: mismatch };
   },
@@ -628,7 +648,7 @@ var CloudSync = {
         const un = this.bookUnpack(row.rule);
         if (!cur) {
           S.mistakes[id] = {
-            n: remoteCount, t: seen, s: (un && un.said) || row.wrong || '', q: (un && un.said) || row.wrong || '',
+            n: remoteCount, t: seen, s: (un && un.said) || row.wrong || '', q: (un && un.q) || row.wrong || (un && un.said) || '',
             c: (un && un.right) || '',
             said: un ? un.said : '', right: un ? un.right : '', reason: un ? un.reason : '', kind: un ? un.kind : '',
             rule: row.rule || undefined
@@ -681,7 +701,8 @@ var CloudSync = {
         S.streak = Math.max(0, Number(row.streak || 0));
         S.lastDay = row.last_day || null;
         S.days = (row.days && typeof row.days === 'object') ? row.days : {};
-        if (S.mistakes) for (const id in S.mistakes) delete S.mistakes[id];
+        /* b100: المسح بيمسح اللي قبل reset_at بس — قبل كده كان بيمسح الدفتر كله على كل جهاز */
+        if (S.mistakes) for (const id in S.mistakes) { const t = Number((S.mistakes[id] || {}).t || 0); if (!t || t < rAt) delete S.mistakes[id]; }
         if (typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
         return 1;
       }
@@ -780,7 +801,9 @@ var CloudSync = {
       const session = CloudAuth.session();
       const pulled = session ? await this.pull(session) : { ok: false };
       const flushed = await this.flush();
-      return { ok: true, flushed: flushed, pulled: pulled, lastSync: this.lastSync };
+      /* b100: ok:true والرفع فاشل = «اتزامن ✓» كدبة */
+      const _ok = !!(flushed && flushed.ok) && !(pulled && pulled.ok === false);
+      return { ok: _ok, flushed: flushed, pulled: pulled, lastSync: this.lastSync };
     } catch (e) {
       return { ok: false, error: String((e && e.message) || e) };
     }
@@ -964,7 +987,8 @@ CloudAuth.consumeRedirect = function () {
     this.saveSession(s);
     history.replaceState(null, '', location.pathname + location.search);
     /* نجيب بيانات المستخدم */
-    cloudAuth('user', { method: 'GET' }).then((r) => {
+    /* b100: النداء كان بيتبعت من غير توكن → anon → ٤٠١ → session.user فاضل null والمزامنة عمرها ما تبدأ */
+    cloudAuth('user', { method: 'GET', headers: { Authorization: 'Bearer ' + access } }).then((r) => {
       if (r.ok && r.body) { const cur = this.session(); if (cur) { cur.user = r.body; this.saveSession(cur); } }
     });
     return { ok: true };

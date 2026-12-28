@@ -31,6 +31,35 @@ async function userClient(req: Request) {
   return { supa, userId: data.user.id, token };
 }
 
+/* b100: عدّاد stt — ١٠/ساعة للمستخدم، وبيرجع ٤٢٩ مع retry_after */
+const STT_PER_HOUR = 10;
+function restUrl(path: string): string {
+  return (Deno.env.get('SUPABASE_URL') || '').replace(/\/$/, '') + '/rest/v1/' + path;
+}
+async function countStt(token: string): Promise<{ n: number; oldest: number } | null> {
+  try {
+    const since = new Date(Date.now() - 3600e3).toISOString();
+    const r = await fetch(restUrl('coach_calls?select=id,created_at&kind=eq.stt&created_at=gte.' + encodeURIComponent(since) + '&order=created_at.asc&limit=1'), {
+      headers: { Authorization: 'Bearer ' + token, apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', Prefer: 'count=exact', Range: '0-0' }
+    });
+    if (!r.ok) return null;
+    const total = (r.headers.get('content-range') || '').split('/')[1];
+    const n = total ? Number(total) : 0;
+    let oldest = 0;
+    try { const j = await r.json(); if (Array.isArray(j) && j[0] && j[0].created_at) oldest = Date.parse(j[0].created_at) || 0; } catch { /* مش حرج */ }
+    return { n: n, oldest: oldest };
+  } catch { return null; }
+}
+async function logStt(token: string, userId: string): Promise<void> {
+  try {
+    await fetch(restUrl('coach_calls'), {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ user_id: userId, kind: 'stt' })
+    });
+  } catch { /* السجل مش حرج */ }
+}
+
 const BASE = Deno.env.get('GEMINI_BASE_URL_NATIVE') || 'https://generativelanguage.googleapis.com/v1beta';
 const MODEL = Deno.env.get('GEMINI_STT_MODEL') || Deno.env.get('GEMINI_MODEL') || 'gemini-2.0-flash';
 
@@ -92,6 +121,13 @@ Deno.serve(async (req: Request) => {
   const who = await userClient(req);
   if ('error' in who) return json({ error: 'unauthorized' }, 401);
 
+  /* b100: السقف — ١٠ تحويلات/ساعة لكل مستخدم */
+  const lim = await countStt(who.token);
+  if (lim && lim.n >= STT_PER_HOUR) {
+    const wait = lim.oldest ? Math.max(1, Math.ceil((lim.oldest + 3600e3 - Date.now()) / 1000)) : 600;
+    return json({ error: 'rate_limited', limit: STT_PER_HOUR, retry_after: wait }, 429);
+  }
+
   let body: { audio?: unknown; mime?: unknown; lang?: unknown } = {};
   try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
 
@@ -110,6 +146,7 @@ Deno.serve(async (req: Request) => {
   if (!out.ok) return json({ error: out.reason, provider: 'gemini', model: MODEL }, out.status === 429 ? 429 : 502);
 
   const text = looksSane(out.text);
+  await logStt(who.token, who.userId);
   if (!text) return json({ text: '', empty: true, provider: 'gemini', model: MODEL });
   return json({ text, provider: 'gemini', model: MODEL });
 });

@@ -83,15 +83,15 @@ export async function callProvider(
   }
 }
 
-/* حد نداءات المزوّد لكل مستخدم — العدّاد بيتحرّك جوه دالة المزوّد نفسها،
-   في معاملة واحدة (insert + count) عشان التوازي ما يعدّيش الحد. */
+/* b100: حد نداءات المزوّد لكل مستخدم — بقت حيّة (gemini و groq بينادوها) وبترجع ok:false عند فشل العدّ. */
 export const PROVIDER_PER_HOUR = 40;
 export async function limitProvider(supa: any, provider: string): Promise<{ ok: boolean; count: number }> {
   try {
     const { data, error } = await supa.rpc('bump_provider_calls', { p_provider: provider });
-    if (error) return { ok: true, count: -1 };     /* فشل العدّ ما يوقفش الخدمة */
+    if (error) return { ok: false, count: -1 };     /* فشل العدّ = مفيش إذن (مش fail-open) */
     const n = Number(data);
     if (!isFinite(n) || n < 0) return { ok: false, count: 0 };
     return { ok: n <= PROVIDER_PER_HOUR, count: n };
-  } catch { return { ok: true, count: -1 }; }
+  } catch { return { ok: false, count: -1 }; }
 }
+

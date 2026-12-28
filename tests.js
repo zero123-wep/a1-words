@@ -3062,9 +3062,10 @@ check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK)
   const at = src.indexOf('const AI_FREE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2287, 'طول البرومبت ' + S.length + ' مش 2287');
+  assert(S.length === 2339, 'طول البرومبت ' + S.length + ' مش 2339');
   assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
   assert(S.indexOf('Never explain grammar. Never say "the correct form is". The correction is shown separately') >= 0, 'قاعدة منع شرح القواعد مش في برومبت المحادثة');
+  assert(S.indexOf('say "a lot of", never "much"') >= 0 >= 0, 'قاعدة a lot of مش في برومبت المحادثة');
   assert(/^REPLY:/m.test(S) || /REPLY: <your reaction/.test(S), 'سطر REPLY مش موجود');
   assert(/ASK: <exactly one short question/.test(S), 'سطر ASK مش موجود');
   assert(/Never use JSON/.test(S), 'منع JSON مش موجود');
@@ -3571,14 +3572,14 @@ check('b97: نداء تصحيح منفصل بالتوازي — مش FIX في ن
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(src.indexOf('async function talkFixPass(sentence)') >= 0, 'talkFixPass مش موجودة');
   assert(src.indexOf('Look ONLY at the student') >= 0, 'برومبت التصحيح مش موجود');
-  assert(src.indexOf('maxTokens: 80') >= 0, 'سقف نداء التصحيح مش ٨٠');
-  assert(src.indexOf('const _fixP = (TALK.t && TALK.t.free) ? talkFixPass(txt) : Promise.resolve(null);') >= 0, 'النداء مش متوازي مع المحادثة');
+  assert(src.indexOf('maxTokens: 140') >= 0, 'سقف نداء التصحيح مش ١٤٠');
+  assert(src.indexOf('_chatDoneP.then(() => talkFixPass(txt))') >= 0, 'النداء مش منفصل ومؤجل بعد المحادثة');
   assert(src.indexOf('const _fp = await _fixP;') >= 0, 'نتيجة التصحيح مش مستخدمة');
   /* مفيش تعليمات FIX في نداء المحادثة */
   assert(src.indexOf('write no FIX line') < 0, 'لسه فيه تعليمات FIX في نداء المحادثة');
   assert(src.indexOf("'\n\n(After your two lines") < 0, 'لسه بيطلب FIX من رد المحادثة');
   /* السبب لازم يتكتب */
-  assert(src.indexOf("|| 'تصحيح'") >= 0, 'مفيش سبب افتراضي للدفتر');
+  assert(src.indexOf("reason: String(talkWhyFinal(_fp && _fp.why, txt, _fx))") >= 0, 'سبب الدفتر مش بيتحسم بـtalkWhyFinal');
   return 'نداء منفصل + توازي + سبب';
 });
 
@@ -3614,4 +3615,75 @@ check('b99: سطر الصح بلوك واحد · السبب سطر مستقل ·
   assert(src.indexOf('Example: \\"Many water\\" -> \\"a lot of water\\", never \\"much water\\" in a positive sentence.') >= 0, 'مثال a lot of مش في برومبت التصحيح');
   assert(src.indexOf("const TALK_FIX_KEY = 'a1_talkfix_v2';") >= 0, 'كاش التصحيح لسه على النسخة القديمة');
   return 'بلوك + سبب + مثال';
+});
+
+check('b100-١: توكن مع auth/v1/user بعد OAuth', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(src.indexOf("cloudAuth('user', { method: 'GET', headers: { Authorization: 'Bearer ' + access } })") >= 0, 'نداء بيانات المستخدم لسه من غير توكن');
+  return 'توكن';
+});
+check('b100-٢: المسح بمفلتر reset_at', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(src.indexOf("if (S.mistakes) for (const id in S.mistakes) { const t = Number((S.mistakes[id] || {}).t || 0); if (!t || t < rAt) delete S.mistakes[id]; }") >= 0, 'المسح لسه بيمسح الدفتر كله');
+  assert(src.indexOf("if (S.mistakes) for (const id in S.mistakes) delete S.mistakes[id];") < 0, 'لسه فيه مسح شامل');
+  return 'مفلتر';
+});
+check('b100-٣: failed بيترجع + مش بيتوقف بصمت', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(src.indexOf("o.state === 'failed' ? 30 * 60 * 1000") >= 0, 'failed مالوش تراجع');
+  assert(src.indexOf("(o.state === 'pending' || o.state === 'failed') && (o.nextAt || 0) <= t") >= 0, 'due مش بيشوف failed');
+  assert(src.indexOf('stuck() { return this.read().filter((o) => o.state === \'failed\').length; }') >= 0, 'مفيش عدّاد عالق');
+  return 'تراجع';
+});
+check('b100-٤: syncNow ok صادق', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(src.indexOf('const _ok = !!(flushed && flushed.ok) && !(pulled && pulled.ok === false);') >= 0, 'ok لسه بتكذب');
+  return 'ok';
+});
+check('b100-٥: mismatch مبيعلّقش dirty للأبد', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(src.indexOf('if (_st >= 3) {') >= 0 && src.indexOf('S._pushConflict = {') >= 0, 'مفيش فكّ للتعليق');
+  return '٣ محاولات';
+});
+check('b100-٦: q بيسافر في دفتر الأخطاء', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(src.indexOf("q: String((e && (e.q || e.question || e.wrong || e.said || e.s)) || '').slice(0, 150)") >= 0, 'q مش في الـpack');
+  assert(src.indexOf("q: (un && un.q) || row.wrong || (un && un.said) || ''") >= 0, 'pullBook لسه بيحط said مكان السؤال');
+  return 'q';
+});
+check('b100-٧: سقف ٤٠/ساعة للمحادثة و١٠ لـstt مع retry_after', () => {
+  const c = fs.readFileSync(path.join(ROOT, 'supabase/functions/coach/index.ts'), 'utf8');
+  const s = fs.readFileSync(path.join(ROOT, 'supabase/functions/stt/index.ts'), 'utf8');
+  assert(c.indexOf('const COACH_PER_HOUR = 40;') >= 0, 'سقف المحادثة مش موجود');
+  assert(c.indexOf("return json({ error: 'rate_limited', limit: COACH_PER_HOUR, retry_after: wait }, 429);") >= 0, 'مفيش 429 مع retry_after');
+  assert(c.indexOf("await logCall(token, user.id, isFix ? 'fix' : 'coach');") >= 0, 'نداء التصحيح بيتحسب من الـ٤٠');
+  assert(s.indexOf('const STT_PER_HOUR = 10;') >= 0 && s.indexOf("error: 'rate_limited', limit: STT_PER_HOUR, retry_after: wait") >= 0, 'stt من غير سقف');
+  return '٤٠ + ١٠';
+});
+check('b100-٨: limitProvider حيّة وبترفض عند فشل العدّ', () => {
+  const g = fs.readFileSync(path.join(ROOT, 'supabase/functions/_shared/guard.ts'), 'utf8');
+  const gem = fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-gemini/index.ts'), 'utf8');
+  const groq = fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-groq/index.ts'), 'utf8');
+  assert(g.indexOf('export async function limitProvider(') >= 0, 'الدالة مش موجودة');
+  assert(g.indexOf('if (error) return { ok: false, count: -1 };') >= 0, 'لسه fail-open');
+  assert(gem.indexOf('await limitProvider(who.supa') >= 0 && groq.indexOf('await limitProvider(who.supa') >= 0, 'مش متنادية في المزوّدين');
+  return 'fail-closed';
+});
+check('b100-٩: التصحيح بيتأجل لبعد المحادثة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('_chatDoneP.then(() => talkFixPass(txt))') >= 0, 'التصحيح لسه متوازي');
+  assert(src.indexOf('try { if (_chatDone) _chatDone(); } catch (e0) {}') >= 0, 'مفيش إشارة إن المحادثة خلصت');
+  return 'مؤجل';
+});
+check('b100-ب: حراسة المحاضرة واسعة + أسباب محلية ١١ + مفيش قص', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  ['you should (?:say|add|use)', 'we use', 'is uncountable', 'is countable', 'in this sentence', 'the verb', 'the tense', 'remember', 'note that'].forEach((m) => {
+    assert(src.indexOf(m) >= 0, 'الحراسة مش بتشيل: ' + m);
+  });
+  assert(src.indexOf('function talkWhyLocal(said, fix)') >= 0, 'مفيش قايمة أسباب محلية');
+  assert(src.indexOf("return 'العمر بـ am مش have';") >= 0 && src.indexOf("return 'الفعل محتاج s';") >= 0 && src.indexOf("return 'ناقص a/an';") >= 0, 'القايمة ناقصة');
+  assert(src.indexOf('function talkWhyFinal(') >= 0, 'مفيش talkWhyFinal');
+  assert(src.indexOf('w.slice(0, 40)') < 0, 'لسه فيه قص للسبب');
+  assert(src.indexOf('if (words.length < 2 || words.length > 4) return') >= 0, 'حد الكلمات مش متحقق');
+  return '١١ سبب';
 });

@@ -14793,7 +14793,7 @@ function talkName() {
 }
 /* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
 /* b70: برومبت المحادثة الحرة — محادثة مش تصحيح. التصحيح مرة كل ٣ أدوار وبس لو الغلط بيمنع الفهم */
-const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your answer to him, then your reaction>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets or markdown.\n\nTHE REPLY LINE — the answer comes FIRST\n- If he asked ANY question, REPLY starts with the answer itself. Not \"Sure\", not \"Good question\", not a reaction. The answer, in one or two short sentences.\n- If it is a \"what does X mean\" question: give the Arabic meaning in one short line, then one short English example.\n- If it is \"how do I say ...\": give the English sentence.\n- If it is a grammar question: the rule in one line, then one example.\n- If you genuinely cannot answer, say so in one short line. Never dodge a question by asking your own.\n- After the answer, add a short natural reaction (2 to 5 words), only if it adds something.\n- Never explain grammar. Never say \"the correct form is\". The correction is shown separately under his message. Just reply to what he said and ask one question.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nLANGUAGE\n- English by default.\n- Arabic is allowed inside REPLY only for a short explanation of a word or a rule, and for nothing else.\n\nNEVER\n- Never invent a personal name. You are his English practice partner, not a person with a name.\n- Never answer with only \"Sure,\" or \"OK,\" or \"Great.\"\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Maximum 60 words total.\n\n\nNever describe yourself or your role. Never say you are ready to help or here to practise. Just talk to him like a person. Every question must be grammatically correct and complete. Never stop in the middle of a sentence. Never correct punctuation or capitalisation. Every single reply must end with exactly one short question. Never reply with a comment alone.";
+const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your answer to him, then your reaction>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets or markdown.\n\nTHE REPLY LINE — the answer comes FIRST\n- If he asked ANY question, REPLY starts with the answer itself. Not \"Sure\", not \"Good question\", not a reaction. The answer, in one or two short sentences.\n- If it is a \"what does X mean\" question: give the Arabic meaning in one short line, then one short English example.\n- If it is \"how do I say ...\": give the English sentence.\n- If it is a grammar question: the rule in one line, then one example.\n- If you genuinely cannot answer, say so in one short line. Never dodge a question by asking your own.\n- After the answer, add a short natural reaction (2 to 5 words), only if it adds something.\n- Never explain grammar. Never say \"the correct form is\". The correction is shown separately under his message. Just reply to what he said and ask one question.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nLANGUAGE\n- English by default.\n- Arabic is allowed inside REPLY only for a short explanation of a word or a rule, and for nothing else.\n\nNEVER\n- Never invent a personal name. You are his English practice partner, not a person with a name.\n- Never answer with only \"Sure,\" or \"OK,\" or \"Great.\"\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Maximum 60 words total.\n\n\nFor uncountable nouns say \"a lot of\", never \"much\". Never describe yourself or your role. Never say you are ready to help or here to practise. Just talk to him like a person. Every question must be grammatically correct and complete. Never stop in the middle of a sentence. Never correct punctuation or capitalisation. Every single reply must end with exactly one short question. Never reply with a comment alone.";
 /* b76: الفانكشن بترفض أي رسالة أطول من ١٢٠٠ حرف — بنقسّم البرومبت الطويل على رسايل system
    بنفس النص بالحرف، من غير أي قص. */
 function sysParts(txt) {
@@ -14989,7 +14989,7 @@ function aiPostWith(ep, msgs, ms, opt, url, headers, token) {
     fetch(url, {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ messages: msgs, temperature: (opt && opt.temperature != null) ? opt.temperature : 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined }),
+      body: JSON.stringify({ messages: msgs, temperature: (opt && opt.temperature != null) ? opt.temperature : 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined, tag: (opt && opt.tag) || undefined }),
       signal: ctl.signal
     }).then((r) => {
       if (!r.ok) {
@@ -15857,20 +15857,56 @@ const TALK_FIX_SYS = "You are an English teacher for an A1 Egyptian learner. Loo
 /* b98: سبب التصحيح لازم يكون ٢-٤ كلمات عربي مفهوم ومش مقطوع */
 const TALK_WHY_BAD_END = /(?:^|\s)(مع|في|على|من|إلى|عن|لـ|بـ|الـ|و|أو|أن|لأن|كل|بعد|قبل|عشان|زي)$/;
 function talkWhyOk(why, fix) {
-  const w = String(why || '').replace(/\s+/g, ' ').trim();
+  let w = String(why || '').replace(/\s+/g, ' ').trim();
+  if (!w) return '';
+  /* b100: شيل الكلمات الإنجليزية الزيادة بس — العربي المفهوم يفضل. مفيش أي قص (القص كان بيقطع نص الكلمة) */
+  const fixLow = String(fix || '').toLowerCase();
+  w = w.split(' ').filter((t) => {
+    if (!/[A-Za-z]/.test(t)) return true;
+    const bare = t.replace(/[^A-Za-z']/g, '').toLowerCase();
+    if (!bare) return true;
+    if (bare.length <= 2) return true;                 /* am / s / ing / be */
+    return fixLow.indexOf(bare) >= 0;                  /* much مسموحة بس لو في التصحيح */
+  }).join(' ').replace(/\s+/g, ' ').trim();
   if (!w) return '';
   const words = w.split(' ');
-  if (words.length < 2 || words.length > 4) return '';
-  if (TALK_WHY_BAD_END.test(w)) return '';
-  const lat = w.match(/[A-Za-z][A-Za-z'.]*/g) || [];
-  if (lat.length > 1) return '';
-  if (lat.length === 1) {
-    const t = lat[0].toLowerCase();
-    const inFix = String(fix || '').toLowerCase().indexOf(t) >= 0;
-    if (!inFix && t.replace(/[^a-z]/g, '').length > 2) return '';
-  }
-  return w.slice(0, 40);
+  if (words.length < 2 || words.length > 4) return '';  /* ٢-٤ كلمات، ومفيش قص */
+  if (TALK_WHY_BAD_END.test(w)) return '';              /* مقطوع في الآخر */
+  if (!/[\u0600-\u06FF]/.test(w)) return '';           /* لازم عربي مفهوم */
+  return w;
 }
+
+/* b100: أسباب محلية — بديل لما سبب الموديل يترفض. بتحدد السبب بس؛ التصحيح نفسه دايماً من الموديل. */
+const TALK_UNCOUNT = '(water|milk|tea|coffee|rice|bread|money|time|information|advice|news|homework|music|food|sugar|salt|air|rain|snow|hair|paper|cheese|butter|oil|juice|soup|meat|fruit|traffic|weather)';
+const TALK_BASEVERB = '(go|do|have|like|want|need|play|eat|drink|work|study|live|watch|read|make|take|come|see|know|say|get|give|think|look|use|open|close|speak|help|try|start|stop|run|sit|stand|sleep|buy|write|drive|wash|teach|learn|ask|answer|call|find|put|tell|feel|leave|meet|pay|show|turn|wait|walk|talk|listen|wear|cook|clean|draw|fly|jump|smile|laugh|travel|swim)';
+function talkWhyLocal(said, fix) {
+  const s = String(said || ''), f = String(fix || '');
+  if (!s) return 'تصحيح';
+  const L = (t) => String(t || '').toLowerCase();
+  const sl = L(s), fl = L(f);
+  /* ١ العمر */
+  if (/\b(have|has)\s+(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+years?\b/i.test(sl) || /\byears?\s+old\b/i.test(sl) && /\b(have|has)\b/i.test(sl)) return 'العمر بـ am مش have';
+  /* ١٠ he/she/it + have */
+  if (/\b(he|she|it)\s+have\b/i.test(sl)) return 'مع he/she بنقول has';
+  /* ٣ he/she/it + don't */
+  if (/\b(he|she|it)\s+(don't|dont|do not)\b/i.test(sl)) return 'مع he/she بنقول doesn\'t';
+  /* ٢ he/she/it + فعل من غير s */
+  if (new RegExp('\\b(he|she|it)\\s+' + TALK_BASEVERB + '\\b', 'i').test(sl) && /\b(he|she|it)\s+\w+(s|es|ies)\b/i.test(fl)) return 'الفعل محتاج s';
+  /* ٤ ماضي */
+  if (/\b(yesterday|last\s+(week|month|year|night)|ago|last\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/i.test(sl) && new RegExp('\\b(he|she|it|i|we|they|you)\\s+' + TALK_BASEVERB + '\\b', 'i').test(sl)) return 'زمن الماضي';
+  /* ٥ am/is/are + فعل مجرد */
+  if (new RegExp('\\b(am|is|are)\\s+' + TALK_BASEVERB + '\\b', 'i').test(sl)) return 'بعد am/is/are بيجي ing';
+  /* ٦ many + غير معدود */
+  if (new RegExp('\\bmany\\s+' + TALK_UNCOUNT + '\\b', 'i').test(sl)) return 'many لللي بيتعد';
+  /* ٧ much + جمع معدود */
+  if (/\bmuch\s+\w+s\b/i.test(sl) && !new RegExp('\\bmuch\\s+' + TALK_UNCOUNT + '\\b', 'i').test(sl)) return 'much لللي مابيتعدش';
+  /* ٨ ناقص to */
+  if (/\b(want|need|would like|wants|needs)\s+(?!to\b)/i.test(sl) && new RegExp('\\b(want|need|would like|wants|needs)\\s+to\\b', 'i').test(fl)) return 'ناقص to';
+  /* ٩ ناقص a/an */
+  if (/^\s*(i|you|we|they)\s+(am|is|are|have|need|want|see|eat|drink|buy)\s+(?!a\b|an\b|the\b|my\b|your\b|his\b|her\b|this\b|that\b|some\b|any\b|no\b|two\b|three\b|many\b|much\b|a lot)/i.test(sl) && /\b(a|an)\s+\w+/i.test(fl)) return 'ناقص a/an';
+  return 'تصحيح';
+}
+function talkWhyFinal(why, said, fix) { return talkWhyOk(why, fix) || talkWhyLocal(said, fix); }
 function talkFixParse(raw) {
   const t = String(raw || '').trim();
   if (!t) return null;
@@ -15879,13 +15915,13 @@ function talkFixParse(raw) {
   if (!m) {
     const m2 = t.match(/^FIX\s*[:\-]\s*([^|\n]+)(?:\|([^|\n]*))?/i);
     if (!m2) return null;
-    return { ok: false, fix: String(m2[1] || '').trim().slice(0, 140), why: String(m2[2] || '').replace(/[A-Za-z][A-Za-z'.]*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) };
+    return { ok: false, fix: String(m2[1] || '').trim().slice(0, 140), why: talkWhyOk(String(m2[2] || ''), String(m2[1] || '')) };
   }
   const fix = String(m[1] || '').replace(/\s+/g, ' ').trim().slice(0, 140);
   /* b98: السبب بيتحقق — كلمات ناقصة أو إنجليزي زيادة أو مقطوع → «تصحيح» */
   const why = talkWhyOk(m[2], fix);
   if (!fix || !/[A-Za-z]/.test(fix)) return null;
-  return { ok: false, fix: fix, why: why || 'تصحيح' };
+  return { ok: false, fix: fix, why: why };
 }
 /* b98: نفس الجملة = نفس التصحيح. كاش محلي + temperature 0. */
 const TALK_FIX_KEY = 'a1_talkfix_v2';
@@ -15898,6 +15934,12 @@ function talkFixPunct(t) {
   if (!s) return s;
   return /[.!?]$/.test(s) ? s : s.replace(/[,;:،؛\s]+$/, '') + '.';
 }
+function talkFixMemoGet(sentence) {
+  const k = talkFixMemKey(sentence);
+  if (!k) return null;
+  const mem = talkFixMemRead();
+  return (mem && mem[k]) ? mem[k] : null;
+}
 async function talkFixPass(sentence) {
   const s = String(sentence || '').trim();
   if (!s) return null;
@@ -15905,9 +15947,13 @@ async function talkFixPass(sentence) {
   const mem = talkFixMemRead();
   if (k && mem[k]) return mem[k];
   try {
-    const raw = await aiCall([{ role: 'system', content: TALK_FIX_SYS }, { role: 'user', content: s.slice(0, 200) }], { timeout: 8000, maxTokens: 80, raw: true, temperature: 0, tag: 'fixpass' });
+    const raw = await aiCall([{ role: 'system', content: TALK_FIX_SYS }, { role: 'user', content: s.slice(0, 200) }], { timeout: 8000, maxTokens: 140, raw: true, temperature: 0, tag: 'fixpass' });
     const r = talkFixParse(raw);
-    if (r && !r.ok) r.fix = talkFixPunct(r.fix);
+    if (r && !r.ok) {
+      r.fix = talkFixPunct(r.fix);
+      /* b100: رد الموديل اللي مش منتهي بترقيم = غالبًا مقطوع → السبب بيترفض ويتحسم محليًا */
+      if (raw && !/[.!?؟]\s*$/.test(String(raw).trim())) r.why = '';
+    }
     if (r && k) {
       try {
         mem[k] = r;
@@ -15925,8 +15971,11 @@ function talkSend() {
   const txt = ((el && el.value) || TALK.typed || '').trim();
   if (!txt) { toast('اكتب سطر الأول'); return; }
   if (txt.length > 300) { toast('خلّيها قصيرة — ٣٠٠ حرف'); return; }
-  /* b97: نداء التصحيح بيتبعت في نفس لحظة نداء المحادثة — مفيش زمن زيادة */
-  const _fixP = (TALK.t && TALK.t.free) ? talkFixPass(txt) : Promise.resolve(null);
+  /* b100: التصحيح ميجريش متوازي مع المحادثة وبيزاحمها على aiQueue — يبدأ بعد ما المحادثة ترجّع، أو من الكاش فورًا */
+  let _chatDone = null;
+  const _chatDoneP = new Promise((res) => { _chatDone = res; });
+  const _fixCached = (TALK.t && TALK.t.free) ? talkFixMemoGet(txt) : null;
+  const _fixP = _fixCached ? Promise.resolve(_fixCached) : ((TALK.t && TALK.t.free) ? _chatDoneP.then(() => talkFixPass(txt)) : Promise.resolve(null));
   TALK.typed = ''; TALK.err = null;
   /* نفس الرسالة لسه في الآخر من غير رد؟ ما نضيفهاش تاني (إعادة إرسال بعد فشل) */
   const lastM = TALK.msgs[TALK.msgs.length - 1];
@@ -15979,6 +16028,8 @@ function talkSend() {
   /* b79: سقف صارم — ٦ رسايل في أي نداء (توكنز أقل = حصة أطول) */
   while (msgs.length > 6) msgs.splice(msgs.length > 2 ? 1 : 0, 1);
   aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', en: true, talk: true }).then(async (raw) => {
+    /* b100: المحادثة رجعت — دلوقتي بس يبدأ نداء التصحيح */
+    try { if (_chatDone) _chatDone(); } catch (e0) {}
     /* b93: الرد المقطوع بيتكمّل نداء واحد، وإلا بيتقص عند آخر جملة كاملة + «…» */
     raw = await aiComplete(raw, msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', en: true, talk: true });
     if (TALK && TALK.t && TALK.t.free) raw = await talkFreeFix(raw, msgs);
@@ -16036,20 +16087,23 @@ function talkSend() {
         for (let _i = TALK.msgs.length - 1; _i >= 0; _i--) {
           if (TALK.msgs[_i] && TALK.msgs[_i].role === 'user') {
             TALK.msgs[_i].fix = _fx.slice(0, 140);
-            TALK.msgs[_i].whyFix = String(talkWhyOk(_fp && _fp.why, _fx) || 'تصحيح').slice(0, 60);
+            TALK.msgs[_i].whyFix = String(talkWhyFinal(_fp && _fp.why, txt, _fx));
             /* b98: فيه تصحيح ⇒ الحكم الداخلي غلط، مهما قال الموديل */
             if (_v2 && typeof _v2 === 'object') { _v2.ok = false; _v2.notes = (_v2.notes || []).concat(['الصح: ' + _fx]); }
             break;
           }
         }
         const _key = 'talk:' + String(txt || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-        bookAdd(_key, { q: String(txt || '').slice(0, 110), said: String(txt || '').slice(0, 160), right: _fx.slice(0, 140), kind: 'محادثة', reason: String((_fp && _fp.why) || 'تصحيح').slice(0, 60) });
+        bookAdd(_key, { q: String(txt || '').slice(0, 110), said: String(txt || '').slice(0, 160), right: _fx.slice(0, 140), kind: 'محادثة', reason: String(talkWhyFinal(_fp && _fp.why, txt, _fx)) });
       }
     } catch (e) { failNote('تصحيح المحادثة', e); }
     /* b98: ممنوع الرد يبقى شرح قواعد — التصحيح في سطر منفصل */
     if (_tpl.fb) {
-      const _lect = (String(_tpl.fb).match(/[^.!?]+[.!?]*/g) || []).filter((s2) => !/^(the correct form is|the correct sentence is|you need to|you should (?:add|use)|remember that|note that|grammar)\b/i.test(String(s2 || '').replace(/^[\s"'“”«»]+/, '').trim()));
-      if (_lect.length && _lect.join(' ').trim() !== String(_tpl.fb).trim()) _tpl.fb = _lect.join(' ').trim();
+      /* b100: أي جملة فيها شرح قواعد بتتشال — مش بس اللي بتبدأ بيه */
+      const _LECT = /(the correct form is|the correct sentence is|you need to|you should (?:say|add|use)|we use|we don't use|we do not use|is uncountable|is countable|uncountable noun|countable noun|is not correct|in this sentence|the verb|the tense|remember|note that|grammar)/i;
+      const _lect = (String(_tpl.fb).match(/[^.!?]+[.!?]*/g) || []).filter((s2) => !_LECT.test(String(s2 || '').replace(/^[\s"'“”«»]+/, '').trim()));
+      const _keep = _lect.join(' ').replace(/\s+/g, ' ').trim().replace(/^[\s"'“”«».,;:!?\-]+/, '').trim();
+      if (_keep !== String(_tpl.fb).trim()) _tpl.fb = _keep;
     }
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
@@ -16083,7 +16137,8 @@ function talkSend() {
     if (!TALK || TALK.reqSeq !== reqId) return;
     try { if (typeof cloudTelemetry === 'function') cloudTelemetry('coach_down', { status: (e && e.status) || 0 }); } catch (e3) {}
     /* b84: ٥٠٣ busy = «مشغول» مش «واقف» */
-    const _busy = (e && (e.status === 503 || e.kind === 'busy')) || /\bbusy\b/i.test(String((e && (e.message || e.detail)) || ''));
+    /* b100: ٤٢٩ (حد الساعة) = مشغول مش واقف */
+    const _busy = (e && (e.status === 503 || e.status === 429 || e.kind === 'busy')) || /\bbusy\b|rate_limited/i.test(String((e && (e.message || e.detail)) || ''));
     talkDown(_busy ? 'الخدمة مشغولة دلوقتي، جرّب تاني' : 'الخدمة واقفة دلوقتي');
   });
 }
@@ -18594,9 +18649,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.404';
+const APP_VER = '5.405';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'db2d757';
+const BUILD_SHA = 'aae1de2';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -20007,7 +20062,8 @@ var SyncQueue = {
     if (!o) return null;
     o.tries = (o.tries || 0) + 1;
     o.state = o.tries >= this.maxTries ? 'failed' : 'pending';
-    o.nextAt = Date.now() + this.backoff(o.tries);
+    /* b100: failed كان بيقف للأبد والمزامنة بتسكت — بقى بيتراجع بعد ٣٠ دقيقة */
+    o.nextAt = Date.now() + (o.state === 'failed' ? 30 * 60 * 1000 : this.backoff(o.tries));
     this.write(list);
     return o;
   },
@@ -20018,9 +20074,11 @@ var SyncQueue = {
   },
   due(now) {
     const t = now || Date.now();
-    return this.read().filter((o) => o.state === 'pending' && (o.nextAt || 0) <= t);
+    /* b100: failed جزء من الطابور — بيترجع بعد ٣٠ دقيقة بدل ما يقف بصمت */
+    return this.read().filter((o) => (o.state === 'pending' || o.state === 'failed') && (o.nextAt || 0) <= t);
   },
   size() { return this.read().length; },
+  stuck() { return this.read().filter((o) => o.state === 'failed').length; },
   clear() { this.write([]); }
 };
 
@@ -20081,15 +20139,17 @@ var CloudSync = {
     try {
       /* b36: الشكل المحلي هو {n, s, c} — من غيره كان الـpack بيرجع null ومفيش said/right بيتحفظ */
       const j = {
+        /* b100: السؤال (q) كان مش مسافر خالص، والجهاز التاني بيحط said مكانه */
+        q: String((e && (e.q || e.question || e.wrong || e.said || e.s)) || '').slice(0, 150),
         a: String((e && (e.said || e.s)) || '').slice(0, 150),
         e: String((e && (e.right || e.c)) || '').slice(0, 150),
         r: String((e && (e.reason || e.r || e.rule)) || '').slice(0, 120),
         k: String((e && (e.kind || e.k)) || '').slice(0, 12)
       };
-      if (!j.a && !j.e && !j.r && !j.k) return null;
+      if (!j.q && !j.a && !j.e && !j.r && !j.k) return null;
       let str = JSON.stringify(j);
       if (str.length > 450) {
-        j.a = j.a.slice(0, 90); j.e = j.e.slice(0, 90); j.r = j.r.slice(0, 70);
+        j.q = j.q.slice(0, 90); j.a = j.a.slice(0, 90); j.e = j.e.slice(0, 90); j.r = j.r.slice(0, 70);
         str = JSON.stringify(j);
       }
       return str.length <= 450 ? str : null;
@@ -20101,7 +20161,7 @@ var CloudSync = {
       if (!str || str.charAt(0) !== '{') return null;
       const j = JSON.parse(str);
       if (!j || typeof j !== 'object') return null;
-      return { said: String(j.a || ''), right: String(j.e || ''), reason: String(j.r || ''), kind: String(j.k || '') };
+      return { q: String(j.q || ''), said: String(j.a || ''), right: String(j.e || ''), reason: String(j.r || ''), kind: String(j.k || '') };
     } catch (x) { return null; }
   },
   /* دفتر الأخطاء — صف لكل عنصر */
@@ -20251,7 +20311,22 @@ var CloudSync = {
     if (ok) {
       try { if (typeof S !== 'undefined') { S._lastPush = Date.now(); if (typeof save === 'function') save(); } } catch (e) {}
     } else if (mismatch) {
-      try { if (typeof S !== 'undefined') { S._pushStuck = (Number(S._pushStuck || 0) || 0) + 1; } } catch (e) {}
+      /* b100: الصف كان بيفضل dirty للأبد وميتجمّد على نسخة الجهاز — بعد ٣ محاولات بنقفل العلم ونسجّل تعارض */
+      try {
+        if (typeof S !== 'undefined') {
+          const _st = (Number(S._pushStuck || 0) || 0) + 1;
+          S._pushStuck = _st;
+          if (_st >= 3) {
+            rows.forEach((row) => {
+              const w = S.words && S.words[row.word_id];
+              if (w && w.dirty) { delete w.dirty; w.rev = Math.max(Number(w.rev || w.r || 0), Date.now()); }
+            });
+            S._pushConflict = { at: Date.now(), table: (mismatch && mismatch.table) || 'user_word_progress', sent: mismatch.sent, back: mismatch.back };
+            S._pushStuck = 0;
+            if (typeof save === 'function') save();
+          }
+        }
+      } catch (e) {}
     }
     return { ok: ok, status: status, pushed: pushed, lessons: lessons, book: book, stats: stats, error: error, mismatch: mismatch };
   },
@@ -20362,7 +20437,7 @@ var CloudSync = {
         const un = this.bookUnpack(row.rule);
         if (!cur) {
           S.mistakes[id] = {
-            n: remoteCount, t: seen, s: (un && un.said) || row.wrong || '', q: (un && un.said) || row.wrong || '',
+            n: remoteCount, t: seen, s: (un && un.said) || row.wrong || '', q: (un && un.q) || row.wrong || (un && un.said) || '',
             c: (un && un.right) || '',
             said: un ? un.said : '', right: un ? un.right : '', reason: un ? un.reason : '', kind: un ? un.kind : '',
             rule: row.rule || undefined
@@ -20415,7 +20490,8 @@ var CloudSync = {
         S.streak = Math.max(0, Number(row.streak || 0));
         S.lastDay = row.last_day || null;
         S.days = (row.days && typeof row.days === 'object') ? row.days : {};
-        if (S.mistakes) for (const id in S.mistakes) delete S.mistakes[id];
+        /* b100: المسح بيمسح اللي قبل reset_at بس — قبل كده كان بيمسح الدفتر كله على كل جهاز */
+        if (S.mistakes) for (const id in S.mistakes) { const t = Number((S.mistakes[id] || {}).t || 0); if (!t || t < rAt) delete S.mistakes[id]; }
         if (typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
         return 1;
       }
@@ -20514,7 +20590,9 @@ var CloudSync = {
       const session = CloudAuth.session();
       const pulled = session ? await this.pull(session) : { ok: false };
       const flushed = await this.flush();
-      return { ok: true, flushed: flushed, pulled: pulled, lastSync: this.lastSync };
+      /* b100: ok:true والرفع فاشل = «اتزامن ✓» كدبة */
+      const _ok = !!(flushed && flushed.ok) && !(pulled && pulled.ok === false);
+      return { ok: _ok, flushed: flushed, pulled: pulled, lastSync: this.lastSync };
     } catch (e) {
       return { ok: false, error: String((e && e.message) || e) };
     }
@@ -20698,7 +20776,8 @@ CloudAuth.consumeRedirect = function () {
     this.saveSession(s);
     history.replaceState(null, '', location.pathname + location.search);
     /* نجيب بيانات المستخدم */
-    cloudAuth('user', { method: 'GET' }).then((r) => {
+    /* b100: النداء كان بيتبعت من غير توكن → anon → ٤٠١ → session.user فاضل null والمزامنة عمرها ما تبدأ */
+    cloudAuth('user', { method: 'GET', headers: { Authorization: 'Bearer ' + access } }).then((r) => {
       if (r.ok && r.body) { const cur = this.session(); if (cur) { cur.user = r.body; this.saveSession(cur); } }
     });
     return { ok: true };

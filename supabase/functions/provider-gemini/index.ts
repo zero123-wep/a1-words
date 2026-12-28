@@ -1,5 +1,5 @@
 /* مزوّد Gemini (Google) — مفتاحه من سره هو بس. متوافق OpenAI عن طريق endpoint جوجل. */
-import { cors, json, parseMsgs, userClient, callProvider } from '../_shared/guard.ts';
+import { cors, json, parseMsgs, userClient, callProvider, limitProvider, PROVIDER_PER_HOUR } from '../_shared/guard.ts';
 
 const BASE = Deno.env.get('GEMINI_BASE_URL') || 'https://generativelanguage.googleapis.com/v1beta/openai';
 const MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite';
@@ -10,6 +10,10 @@ Deno.serve(async (req: Request) => {
 
   const who = await userClient(req);
   if ('error' in who) return json({ error: who.error }, 401);
+
+  /* b100: حد المزوّد لكل مستخدم — كان ناقص خالص هنا */
+  const lim = await limitProvider(who.supa, 'provider-gemini');
+  if (!lim.ok) return json({ error: 'provider_limit', limit: PROVIDER_PER_HOUR, count: lim.count }, 429);
 
   let body: unknown = {};
   try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }

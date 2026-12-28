@@ -77,7 +77,9 @@ async function callProvider(
   }
 }
 
-/* b58: مفيش سقف ساعي — كان PER_HOUR = 40 */
+/* b100: السقف رجع — ٤٠ رسالة/ساعة للمستخدم. نداء التصحيح (tag=fixpass) بيتسجل 'fix' ومبيتحسبش
+   من الـ٤٠ عشان المحادثة بقت نداءين لكل رسالة. */
+const COACH_PER_HOUR = 40;
 /* b70: ٢٥٠٠ms لكل مزوّد + ميزانية كلية ~٧ ث للطلب */
 const PROVIDER_TIMEOUT_MS = 2500;
 const TOTAL_BUDGET_MS = 7000;
@@ -91,15 +93,18 @@ function providerList(): string[] {
   return raw.split(',').map((s) => s.trim()).filter(Boolean).filter((n) => n !== 'groq');
 }
 
-async function countCalls(token: string): Promise<number | null> {
+async function countCalls(token: string): Promise<{ n: number; oldest: number } | null> {
   try {
     const since = new Date(Date.now() - 3600e3).toISOString();
-    const url = SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/coach_calls?select=id&kind=eq.coach&created_at=gte.' + encodeURIComponent(since);
+    const url = SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/coach_calls?select=id,created_at&kind=eq.coach&created_at=gte.' + encodeURIComponent(since) + '&order=created_at.asc&limit=1';
     const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token, apikey: SUPABASE_ANON, Prefer: 'count=exact', Range: '0-0' } });
     if (!r.ok) return null;
     const cr = r.headers.get('content-range') || '';
     const total = cr.split('/')[1];
-    return total ? Number(total) : 0;
+    const n = total ? Number(total) : 0;
+    let oldest = 0;
+    try { const j = await r.json(); if (Array.isArray(j) && j[0] && j[0].created_at) oldest = Date.parse(j[0].created_at) || 0; } catch { /* مش حرج */ }
+    return { n: n, oldest: oldest };
   } catch { return null; }
 }
 
@@ -149,12 +154,16 @@ Deno.serve(async (req: Request) => {
   const parsed = parseMsgs(parsedBody);
   if ('error' in parsed) return json({ error: parsed.error }, 400);
 
-  /* b58: السقف ٤٠/ساعة اتشال — كان بيرجّع 429 «busy» قبل ما يكلّم أي مزوّد.
-     العدّاد لسه بيتسجل للتشخيص، بس مبيوقفش أي نداء. */
-  const count = await countCalls(token);
-  if (count === null) { /* فشل العدّ مش سبب لرفض النداء */ }
+  /* b100: السقف رجع. فشل العدّ مش سبب لرفض النداء (fail-open) — لكن لو العدّ شغال الحد بيتطبق. */
+  const tag = String((parsedBody as { tag?: string }).tag || '');
+  const isFix = tag === 'fixpass';
+  const lim = await countCalls(token);
+  if (lim && lim.n >= COACH_PER_HOUR) {
+    const wait = lim.oldest ? Math.max(1, Math.ceil((lim.oldest + 3600e3 - Date.now()) / 1000)) : 600;
+    return json({ error: 'rate_limited', limit: COACH_PER_HOUR, retry_after: wait }, 429);
+  }
 
-  await logCall(token, user.id);
+  await logCall(token, user.id, isFix ? 'fix' : 'coach');
 
   const authHeader = req.headers.get('Authorization') || '';
   const body = JSON.stringify({
