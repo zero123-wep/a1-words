@@ -933,7 +933,7 @@ function screenHome() {
       <button class="card" data-go="skills" style="padding:14px 16px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%">
         <div style="min-width:0;flex:1">
           <div class="row" style="gap:8px;align-items:center"><span class="lbl">خطة A1</span><span class="chip" style="height:24px;font-size:11px;padding:0 9px">${fmt(UNITS.length)} وحدة</span></div>
-          <div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.3">${unitsDone ? 'خلصت <span class="en">' + mdn(unitsDone) + '</span> من <span class="en">' + mdn(UNITS.length) + '</span> وحدة' : 'لسه ما بدأتش'}<br><span class="sub" style="font-size:12.5px;margin:0">${unitsDone ? 'فاضل <span class="en">' + mdn(UNITS.length - unitsDone) + '</span> وحدة على الخطة كاملة' : 'ابدأ أول وحدة وكمّل خطة A1'}</span></div>
+          <div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.3">${unitsDone ? 'خلصت <span class="en">' + mdn(unitsDone) + '</span> من <span class="en">' + mdn(UNITS.length) + '</span> وحدة' : 'ابدأ أول وحدة'}<br><span class="sub" style="font-size:12.5px;margin:0">${unitsDone ? 'فاضل <span class="en">' + mdn(UNITS.length - unitsDone) + '</span> وحدة على الخطة كاملة' : 'ابدأ أول وحدة وكمّل خطة A1'}</span></div>
         </div>
         <div style="position:relative;width:64px;height:64px;flex:none">
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
@@ -3321,7 +3321,7 @@ function screenSkills() {
         return `<button class="card" data-skgo="${k}" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;color:inherit;cursor:pointer">
           <div class="row" style="justify-content:space-between;align-items:flex-start">
             <div class="lead" style="width:34px;height:34px;border-radius:11px;background:${bg};color:${col}">${ico(m.ic, 18)}</div>
-            <div style="text-align:left">${pips}<div class="sub" style="font-size:10.5px;margin-top:4px;color:${started ? col : 'var(--muted)'}">${started ? 'المستوى ' + fmt(lv) + ' من ٥' : 'لسه مبدتش'}</div></div>
+            <div style="text-align:left">${pips}<div class="sub" style="font-size:12px;margin-top:4px;color:${started ? col : 'var(--muted)'}">${started ? 'المستوى ' + fmt(lv) + ' من ٥' : 'لسه مبدتش'}</div></div>
           </div>
           <div style="font-size:14px;font-weight:700;margin-top:6px">${m.name}</div>
           <div class="bar sm" style="margin-top:5px"><i style="width:${pct}%;background:${col}"></i></div>
@@ -12118,7 +12118,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.253';
+const APP_VER = '5.254';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
