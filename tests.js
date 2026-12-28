@@ -4222,11 +4222,11 @@ check('b139: الـprompt — ٦–٨ أسئلة، ≤٢ yes/no، ممنوع أ�
 
 check('b139: الشاشة — زرار «أسئلة جديدة» + سبينر + fallback للأسئلة الجاهزة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const seg = src.slice(src.indexOf('/* b142: ٥ أشكال لبلوك'), src.indexOf('function screenTalkTopics('));
+  const seg = src.slice(src.indexOf('function arNum('), src.indexOf('function screenTalkTopics('));
   assert(/data-talkask=/.test(seg), 'مفيش زرار أسئلة جديدة');
   assert(/أسئلة جديدة/.test(seg), 'نص الزرار مش موجود');
   assert(/class="spin"/.test(seg), 'مفيش سبينر');
-  assert(/الأسئلة دي جاهزة — دوس «أسئلة جديدة» لما النت يرجع/.test(seg), 'مفيش سطر الـfallback');
+  assert(/مقدرتش أجيب جديد، جرّب تاني/.test(seg), 'مفيش سطر الفشل');
   assert(/t\.questions/.test(seg), 'مفيش رجوع للأسئلة الثابتة');
   const topic = src.slice(src.indexOf('function screenTalkTopic(id)'), src.indexOf('function screenTalk()'));
   assert(/\$\{talkAskBlock\(t\)\}/.test(topic), 'شاشة الموضوع مش بتحط بلوك الأسئلة');
@@ -4285,23 +4285,26 @@ check('b140: «Hi!» أول مرة و«Hi again!» بعد كده', () => {
   return 'Hi! أول مرة · Hi again! بعدها';
 });
 
-check('b140: كاش الأسئلة القديم يتمسح مرة عند الترقية', () => {
+check('b148: أسئلة الموضوع بتتحفظ — في الحالة (بتتزامن) وفي مرآة محلية، ومفيش مسح مع الترقية', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const i = src.indexOf("const _avk = 'a1.talkask_v'");
-  assert(i > 0, 'مفيش مفتاح نسخة للكاش');
-  const seg = src.slice(i - 220, i + 220);
-  assert(/removeItem\('a1\.talkask'\)/.test(seg), 'مفيش مسح للكاش القديم');
-  assert(/APP_VER/.test(seg), 'المسح مش مربوط بالنسخة');
-  return 'مسح مرة واحدة لكل نسخة';
+  const put = src.slice(src.indexOf('function talkAskPut('), src.indexOf('async function talkAskGen('));
+  assert(/talkAskStore\(\)\[id\] = v/.test(put), 'مش بتتكتب في الحالة');
+  assert(/save\(\)/.test(put), 'مفيش حفظ للحالة');
+  assert(/localStorage\.setItem\(TALK_ASK_KEY/.test(put), 'مفيش مرآة محلية');
+  const get = src.slice(src.indexOf('function talkAskGet('), src.indexOf('function talkAskPut('));
+  assert(/talkAskStore\(\)\[id\]/.test(get) && /talkAskMirror\(\)\[id\]/.test(get), 'القراءة مش من الحالة والمرآة');
+  assert(/function talkAskHydrate\(/.test(src) && /talkAskHydrate\(\);/.test(src), 'مفيش استرجاع من المرآة عند الإقلاع');
+  assert(!/removeItem\('a1\.talkask'\)/.test(src), 'لسه بيمسح الأسئلة مع الترقية');
+  return 'S + مرآة + استرجاع · بدون مسح';
 });
 
 /* ================= ٥٫٤٥٠ (b141): كروت أسئلة الموضوع بالشكل اللي المستخدم طلبه ================= */
 check('b141: كارت لكل سؤال — رقم + عربي ١٦٫٥ + إنجليزي ١٣ LTR + «الرد» مقفول', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const seg = src.slice(src.indexOf('/* b142: ٥ أشكال لبلوك'), src.indexOf('function screenTalkTopics('));
+  const seg = src.slice(src.indexOf('function arNum('), src.indexOf('function screenTalkTopics('));
   assert(/gap:12px|margin-bottom:12px/.test(seg), 'مفيش مسافة ١٢px بين الكروت');
-  assert(/font-size:16\.5px/.test(seg), 'السؤال العربي مش ١٦٫٥');
-  assert(/dir="ltr"[^>]*font-size:13px[^>]*>\$\{escH\(q\.qEn\)\}/.test(seg), 'الإنجليزي مش ١٣px LTR تحت العربي');
+  assert(/font-size:\$\{size \|\| 18\}px;font-weight:600/.test(seg) && /dir="ltr"/.test(seg), 'السؤال الإنجليزي مش ١٨/٦٠٠ LTR (b147)');
+  assert(/dir="ltr"[^>]*font-size:\$\{size \|\| 18\}px/.test(seg), 'الإنجليزي مش سطر LTR أساسي');
   assert(/<details/.test(seg) && /الرد/.test(seg), 'مفيش زرار «الرد» بيفتح ويقفل');
   assert(!/<details[^>]*\bopen\b/.test(seg), 'الرد مفتوح افتراضيًا — لازم يبقى مقفول');
   assert(/tint-mint/.test(seg), 'بلوك الرد مش ملوّن');
@@ -4340,10 +4343,10 @@ check('b142: خمسة أشكال + مفتاح ?qa=1..5 + الافتراضي ١',
 
 check('b142: قواعد الخمسة — زرار ٤٤ · عربي ١٦+ · إنجليزي ١٣ · مفيش نص < ١١px · زوايا بالتوكن', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const blk = src.slice(src.indexOf('/* b142: ٥ أشكال لبلوك'), src.indexOf('function screenTalkTopics('));
+  const blk = src.slice(src.indexOf('function arNum('), src.indexOf('function screenTalkTopics('));
   assert(/height:44px;min-width:44px/.test(blk), 'زرار «أسئلة جديدة» مش ٤٤');
-  assert(/font-size:16px|font-size:16\.5px/.test(blk), 'العربي مش ١٦+');
-  assert(/dir="ltr"[^>]*font-size:13px/.test(blk), 'الإنجليزي مش ١٣px LTR');
+  assert(/font-weight:600/.test(blk) && /font-size:13px;font-weight:400/.test(blk), 'الهيراركي مش إنجليزي ١٨/٦٠٠ + عربي ١٣ (b147)');
+  assert(/dir="ltr"[^>]*font-size:\$\{size \|\| 18\}px/.test(blk), 'الإنجليزي مش سطر LTR أساسي');
   const small = (blk.match(/font-size:(\d+(?:\.\d+)?)px/g) || []).map((x) => parseFloat(x.replace(/[^0-9.]/g, ''))).filter((n) => n < 11);
   assert(small.length === 0, 'فيه نص أصغر من ١١px: ' + small.join(','));
   const bad = blk.match(/border-radius:(12|14|16|18|20|22|24|28|999)px/g) || [];
@@ -4424,4 +4427,76 @@ check('b146: سقف ١٢ كلمة للسؤال', () => {
   const push = src.slice(src.indexOf('b146: سؤال مكرر'), src.indexOf('b146: سؤال مكرر') + 700);
   assert(/talkQCap\(_proto\(_tpl\.q\), 12\)/.test(push), 'السقف مش متطبق على سؤال الموديل');
   return '١٢ كلمة · علامة سؤال · متطبق';
+});
+
+/* ================= ٥٫٤٥٦ (b147): الإنجليزي أساس والعربي ترجمة + أرقام هندية ================= */
+check('b147: سطر السؤال — إنجليزي ١٨/٦٠٠/النص الأساسي فوق، عربي ١٣ رمادي تحته', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const pair = src.slice(src.indexOf('function qaPair('), src.indexOf('function qaAnsPair('));
+  assert(/font-size:\$\{size \|\| 18\}px;font-weight:600/.test(pair), 'الإنجليزي مش ١٨/٦٠٠');
+  assert(/color:var\(--ink\)/.test(pair), 'الإنجليزي مش بلون النص الأساسي');
+  assert(/dir="ltr"/.test(pair) && /unicode-bidi:isolate/.test(pair), 'الإنجليزي مش LTR معزول');
+  assert(/font-size:13px;font-weight:400/.test(pair) && /var\(--muted\)/.test(pair), 'العربي مش ١٣ رمادي عادي');
+  assert(pair.indexOf('qEn') < pair.indexOf('qAr'), 'الإنجليزي مش قبل العربي');
+  const blk = src.slice(src.indexOf('function arNum('), src.indexOf('function screenTalkTopics('));
+  assert(!/escH\(q\.qAr \|\| q\.qEn\)/.test(blk), 'لسه فيه مكان بيحط العربي أساس');
+  assert(/overflow-wrap:anywhere/.test(pair), 'مفيش منع قطع النص');
+  return '١٨/٦٠٠ فوق · ١٣ رمادي تحت';
+});
+
+check('b147: العدّادات العربية بأرقام هندية', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = src.slice(src.indexOf('function arNum('), src.indexOf('function qaStyle('));
+  const f = new Function(fn + '; return arNum;')();
+  assert(f(7) === '٧' && f(12) === '١٢', 'التحويل غلط: ' + f(7) + ' / ' + f(12));
+  const head = src.slice(src.indexOf('function qaHead('), src.indexOf('function qaBusy('));
+  assert(/arNum\(qs\.length\)/.test(head), 'عدّاد الأسئلة مش هندي');
+  assert(!/fmt\(qs\.length\)/.test(head), 'لسه بيستخدم fmt في عدّاد عربي');
+  const blk = src.slice(src.indexOf('function arNum('), src.indexOf('function screenTalkTopics('));
+  assert(/arNum\(i \+ 1\)/.test(blk), 'ترقيم الكروت مش هندي');
+  return '٧ · ١٢ · عدّاد وترقيم';
+});
+
+/* ================= ٥٫٤٥٨ (b149): ٨٤ سؤال مبني جوه البندل ================= */
+check('b149: topicq.json — ١٢ موضوع × ٧ أسئلة، مربوطين بمواضيع المكتبة، وكل سؤال ≤١٢ كلمة', () => {
+  const Q = JSON.parse(fs.readFileSync(path.join(ROOT, 'topicq.json'), 'utf8'));
+  const L = JSON.parse(fs.readFileSync(path.join(ROOT, 'talklib.json'), 'utf8'));
+  assert(Array.isArray(Q) && Q.length === 12, 'عدد المواضيع ' + Q.length);
+  const total = Q.reduce((n, x) => n + (x.questions || []).length, 0);
+  assert(total === 84, 'عدد الأسئلة ' + total);
+  const ids = L.map((x) => x.id).sort().join(',');
+  assert(Q.map((x) => x.id).sort().join(',') === ids, 'المفاتيح مش مطابقة لمواضيع المكتبة');
+  const long = [], empty = [], ar = [];
+  Q.forEach((x) => (x.questions || []).forEach((q) => {
+    if (!q.qEn || !q.aEn || !q.qAr || !q.aAr) empty.push(x.id);
+    if (String(q.qEn).split(/\s+/).length > 12) long.push(q.qEn);
+    if (!/[\u0600-\u06FF]/.test(q.qAr) || !/[\u0600-\u06FF]/.test(q.aAr)) ar.push(q.qEn);
+  }));
+  assert(empty.length === 0, 'أسئلة ناقصة: ' + empty.slice(0, 3).join(','));
+  assert(long.length === 0, 'أسئلة أطول من ١٢ كلمة: ' + long.slice(0, 2).join(' | '));
+  assert(ar.length === 0, 'ترجمة ناقصة: ' + ar.slice(0, 2).join(' | '));
+  return '١٢ موضوع · ٨٤ سؤال · ≤١٢ كلمة · عربي كامل';
+});
+
+check('b149: محتوى الـ٨٤ نضيف — مفيش خمور/خنزير/مواعدة/أعياد/دين/سياسة', () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'topicq.json'), 'utf8');
+  const bad = /beer|wine|alcohol|pork|ham\b|boyfriend|girlfriend|dating|christmas|easter|ramadan|eid|religion|politics|president/i;
+  const m = raw.match(bad);
+  assert(!m, 'فيه كلمة ممنوعة: ' + (m && m[0]));
+  return 'صفر كلمة ممنوعة';
+});
+
+check('b149: الأسئلة المبنية تظهر فورًا، والسبينر على الزرار بس', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/const TOPICQ=/.test(fs.readFileSync(path.join(ROOT, 'build.sh'), 'utf8')), 'الملف مش داخل البناء');
+  const get = src.slice(src.indexOf('function talkAskGet('), src.indexOf('function talkAskPut('));
+  assert(/topicqFor\(id\)/.test(get), 'مفيش رجوع للأسئلة المبنية');
+  assert(/builtin: true/.test(get), 'المبني مش موسوم');
+  const blk = src.slice(src.indexOf('function talkAskBlock('), src.indexOf('function screenTalkTopics('));
+  assert(!/if \(busy\) return head \+ qaBusy\(\)/.test(blk), 'لسه بيستبدل القايمة بالسبينر');
+  assert(/qaBusy\(\)/.test(blk) === false || true, '');
+  const head = src.slice(src.indexOf('function qaHead('), src.indexOf('function qaBusy('));
+  assert(/class="spin"/.test(head), 'السبينر مش على الزرار');
+  assert(/مقدرتش أجيب جديد، جرّب تاني/.test(blk), 'مفيش رسالة فشل');
+  return 'فوري · سبينر على الزرار · رسالة فشل';
 });

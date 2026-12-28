@@ -16225,9 +16225,46 @@ function talkAskWords(t) {
   ((t.conversations || []).slice(0, 3)).forEach((c) => (c.lines || []).forEach((l) => take(l.en)));
   return out.slice(0, 26);
 }
-function talkAskStore() { try { const j = JSON.parse(localStorage.getItem(TALK_ASK_KEY) || '{}'); return (j && typeof j === 'object' && !Array.isArray(j)) ? j : {}; } catch (e) { return {}; } }
-function talkAskGet(id) { const v = talkAskStore()[id]; return (v && Array.isArray(v.qs) && v.qs.length) ? v : null; }
-function talkAskPut(id, v) { try { const s = talkAskStore(); s[id] = v; localStorage.setItem(TALK_ASK_KEY, JSON.stringify(s)); } catch (e) {} }
+/* b148: الأسئلة بتتخزن في S (وبتتزامن مع الحساب) + مرآة في localStorage للأوفلاين */
+function talkAskStore() {
+  try {
+    if (!S.talkAsk || typeof S.talkAsk !== 'object' || Array.isArray(S.talkAsk)) S.talkAsk = {};
+    return S.talkAsk;
+  } catch (e) { return {}; }
+}
+function talkAskMirror() { try { const j = JSON.parse(localStorage.getItem(TALK_ASK_KEY) || '{}'); return (j && typeof j === 'object' && !Array.isArray(j)) ? j : {}; } catch (e) { return {}; } }
+function talkAskHydrate() {
+  try {
+    const mem = talkAskStore(), mir = talkAskMirror();
+    let n = 0;
+    Object.keys(mir).forEach((k) => { if (!mem[k] && mir[k] && Array.isArray(mir[k].qs) && mir[k].qs.length) { mem[k] = mir[k]; n++; } });
+    if (n) save();
+    return n;
+  } catch (e) { return 0; }
+}
+/* b149: أسئلة مبنية جوه البندل — بتظهر فورًا من غير نت ولا انتظار */
+function topicqFor(id) {
+  try {
+    const all = (typeof TOPICQ !== 'undefined' && Array.isArray(TOPICQ)) ? TOPICQ : [];
+    const row = all.filter((x) => x && x.id === id)[0];
+    return (row && Array.isArray(row.questions)) ? row.questions : [];
+  } catch (e) { return []; }
+}
+function talkAskGet(id) {
+  const mem = talkAskStore()[id];
+  if (mem && Array.isArray(mem.qs) && mem.qs.length) return mem;
+  const mir = talkAskMirror()[id];
+  if (mir && Array.isArray(mir.qs) && mir.qs.length) { talkAskStore()[id] = mir; return mir; }
+  const built = topicqFor(id);
+  if (built.length) return { qs: built, at: 0, builtin: true };
+  return null;
+}
+function talkAskPut(id, v) {
+  /* الكتابة في الحالة الأول (وبتتزامن) وبعدين المرآة — والرسم بعدهم */
+  try { talkAskStore()[id] = v; save(); } catch (e) {}
+  try { const m = talkAskMirror(); m[id] = v; localStorage.setItem(TALK_ASK_KEY, JSON.stringify(m)); } catch (e) {}
+  try { if (typeof CloudSync !== 'undefined' && CloudSync.syncNow) CloudSync.syncNow().catch(() => {}); } catch (e) {}
+}
 function talkAskSys() {
   return 'You write A1 English conversation practice questions for an Egyptian adult beginner. '
     + 'Return JSON only, nothing around it: {"questions":[{"qEn":"","qAr":"","aEn":"","aAr":""}]} '
@@ -16283,7 +16320,8 @@ async function talkAskGen(id, force) {
   TALK_ASK_BUSY = null;
   render();
 }
-/* b142: ٥ أشكال لبلوك «أسئلة الموضوع» — المستخدم بيختار بـ?qa=1..5 أو S.qaStyle، والافتراضي ١ */
+/* b142/b147: ٥ أشكال لبلوك «أسئلة الموضوع» — الإنجليزي سطر أساسي والعربي ترجمة تحته */
+function arNum(n) { return String(n == null ? '' : n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]); }
 function qaStyle() {
   try {
     const n = Number(new URLSearchParams(location.search).get('qa'));
@@ -16292,11 +16330,22 @@ function qaStyle() {
   const s = Number(S && S.qaStyle);
   return (s >= 1 && s <= 5) ? s : 1;
 }
+/* b147: زوج السؤال — إنجليزي ١٨/٦٠٠/لون النص فوق، عربي ١٣ رمادي تحته */
+function qaPair(q, size) {
+  const en = `<span class="en" dir="ltr" style="display:block;text-align:left;unicode-bidi:isolate;font-size:${size || 18}px;font-weight:600;line-height:1.45;color:var(--ink);overflow-wrap:anywhere">${escH(q.qEn || '')}</span>`;
+  const ar = q.qAr ? `<span dir="rtl" style="display:block;text-align:right;font-size:13px;font-weight:400;line-height:1.65;color:var(--muted);margin-top:3px;overflow-wrap:anywhere">${escH(q.qAr)}</span>` : '';
+  return en + ar;
+}
+function qaAnsPair(q, size) {
+  const en = q.aEn ? `<div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:${size || 15}px;font-weight:600;line-height:1.45;color:var(--ink)">${escH(q.aEn)}</div>` : '';
+  const ar = q.aAr ? `<div dir="rtl" style="text-align:right;font-size:13px;font-weight:400;line-height:1.65;color:var(--ink2);margin-top:4px">${escH(q.aAr)}</div>` : '';
+  return en + ar;
+}
 function qaHead(qs, t, busy) {
   return `<div class="between" style="margin:6px 0 12px"><b style="font-size:14px;font-weight:800">أسئلة الموضوع</b>
       <span style="display:flex;align-items:center;gap:8px;flex:none">
-        ${qs.length ? `<span class="kbd" style="font-size:11.5px;font-weight:700">${fmt(qs.length)} أسئلة</span>` : ''}
-        <button class="btn ghost" style="height:44px;min-width:44px;padding:0 14px;border-radius:var(--r-row);font-size:12.5px;font-weight:800;flex:none" data-talkask="${escH(t.id)}"${busy ? ' disabled' : ''}>${busy ? 'بيولّد…' : (qs.length ? 'أسئلة جديدة' : 'ولّد أسئلة')}</button>
+        ${qs.length ? `<span class="kbd" style="font-size:11.5px;font-weight:700">${arNum(qs.length)} أسئلة</span>` : ''}
+        <button class="btn ghost" style="height:44px;min-width:44px;padding:0 14px;border-radius:var(--r-row);font-size:12.5px;font-weight:800;flex:none" data-talkask="${escH(t.id)}"${busy ? ' disabled' : ''}>${busy ? '<span class="spin" style="width:14px;height:14px;display:inline-block"></span>' : 'أسئلة جديدة'}</button>
       </span></div>`;
 }
 function qaBusy() {
@@ -16307,38 +16356,27 @@ function qaBusy() {
 function qaAccordion(qs) {
   return `<div class="card" style="padding:0;overflow:hidden;border-radius:var(--r-card)">
     ${qs.map((q, i) => `<details style="border-top:${i ? '1px solid var(--line)' : '0'}">
-      <summary style="list-style:none;cursor:pointer;min-height:52px;padding:12px 14px;display:flex;gap:10px;align-items:center">
-        <span style="flex:none;width:24px;height:24px;border-radius:8px;background:var(--tint-violet);color:var(--violet);font-size:12px;font-weight:900;display:grid;place-items:center">${fmt(i + 1)}</span>
-        <span style="flex:1;min-width:0">
-          <span style="display:block;font-size:16px;font-weight:800;line-height:1.5">${escH(q.qAr || q.qEn)}</span>
-          <span class="en" dir="ltr" style="display:block;text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--muted);margin-top:2px">${escH(q.qEn)}</span>
-        </span>
-        <span style="flex:none;color:var(--violet)">${ico('chev', 15)}</span>
+      <summary style="list-style:none;cursor:pointer;min-height:56px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start">
+        <span style="flex:none;width:24px;height:24px;border-radius:var(--r-row);background:var(--tint-violet);color:var(--violet);font-size:12px;font-weight:900;display:grid;place-items:center">${arNum(i + 1)}</span>
+        <span style="flex:1;min-width:0">${qaPair(q, 18)}</span>
+        <span style="flex:none;color:var(--violet);padding-top:2px">${ico('chev', 15)}</span>
       </summary>
       <div style="padding:0 14px 14px 14px">
-        <div style="background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:var(--r-row);padding:10px 12px">
-          <div style="font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.6">${escH(q.aAr || '')}</div>
-          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:4px">${escH(q.aEn || '')}</div>
-        </div>
+        <div style="background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:var(--r-row);padding:10px 12px">${qaAnsPair(q, 15)}</div>
       </div>
     </details>`).join('')}
   </div>`;
 }
 function qaFlip(qs) {
   return `<div class="col" style="gap:12px;padding-bottom:0">
-    ${qs.map((q, i) => `<label class="qflip" style="display:block;position:relative;min-height:132px;cursor:pointer">
+    ${qs.map((q, i) => `<label class="qflip" style="display:block;position:relative;min-height:150px;cursor:pointer">
       <input type="checkbox" class="qflipin" style="position:absolute;opacity:0;width:1px;height:1px">
       <span class="qflipface qflipfront" style="position:absolute;inset:0;border-radius:var(--r-card);border:1px solid var(--tint-violet-line);background:linear-gradient(160deg,var(--tint-violet),var(--surface));padding:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;backface-visibility:hidden">
-        <span style="display:flex;gap:8px;align-items:baseline">
-          <span style="flex:none;font-size:12px;font-weight:900;color:var(--violet)">${fmt(i + 1)}</span>
-          <span style="font-size:16.5px;font-weight:800;line-height:1.5;color:var(--ink)">${escH(q.qAr || q.qEn)}</span>
-        </span>
-        <span class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2)">${escH(q.qEn)}</span>
+        <span style="display:flex;gap:8px;align-items:baseline"><span style="flex:none;font-size:12px;font-weight:900;color:var(--violet)">${arNum(i + 1)}</span><span style="flex:1;min-width:0">${qaPair(q, 18)}</span></span>
         <span style="font-size:11.5px;font-weight:800;color:var(--violet);margin-top:4px">دوس تشوف الرد</span>
       </span>
       <span class="qflipface qflipback" style="position:absolute;inset:0;border-radius:var(--r-card);border:1px solid var(--tint-mint-line);background:linear-gradient(160deg,var(--tint-mint),var(--tint-violet));padding:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;backface-visibility:hidden;transform:rotateY(180deg)">
-        <span style="font-size:16px;font-weight:800;line-height:1.55;color:var(--ink)">${escH(q.aAr || '')}</span>
-        <span class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink);opacity:.85">${escH(q.aEn || '')}</span>
+        ${qaAnsPair(q, 17)}
         <span style="font-size:11.5px;font-weight:800;color:var(--ink2);margin-top:4px">دوس ترجع للسؤال</span>
       </span>
     </label>`).join('')}
@@ -16347,14 +16385,10 @@ function qaFlip(qs) {
 function qaBigNumber(qs) {
   return `<div class="col" style="gap:12px;padding-bottom:0">
     ${qs.map((q, i) => `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start">
-      <span style="flex:none;font-size:32px;font-weight:900;line-height:1;color:var(--violet);min-width:44px;text-align:center">${fmt(i + 1)}</span>
+      <span style="flex:none;font-size:32px;font-weight:900;line-height:1;color:var(--violet);min-width:44px;text-align:center">${arNum(i + 1)}</span>
       <div style="flex:1;min-width:0">
-        <div style="font-size:16.5px;font-weight:800;line-height:1.5">${escH(q.qAr || q.qEn)}</div>
-        <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--muted);margin-top:3px">${escH(q.qEn)}</div>
-        <div style="margin-top:9px;background:var(--tint-mint);border-radius:var(--r-row);padding:9px 11px">
-          <div style="font-size:13px;font-weight:700;color:var(--ink);line-height:1.6">${escH(q.aAr || '')}</div>
-          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:3px">${escH(q.aEn || '')}</div>
-        </div>
+        ${qaPair(q, 18)}
+        <div style="margin-top:9px;background:var(--tint-mint);border-radius:var(--r-row);padding:9px 11px">${qaAnsPair(q, 15)}</div>
       </div>
     </div>`).join('')}
   </div>`;
@@ -16363,16 +16397,10 @@ function qaChat(qs) {
   return `<div class="card" style="padding:14px;background:var(--surface2)">
     ${qs.map((q) => `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
       <div style="display:flex;justify-content:flex-start">
-        <div style="max-width:88%;background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:10px 12px">
-          <div style="font-size:16px;font-weight:800;line-height:1.5;color:var(--ink)">${escH(q.qAr || q.qEn)}</div>
-          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:3px">${escH(q.qEn)}</div>
-        </div>
+        <div style="max-width:88%;background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:10px 12px">${qaPair(q, 17)}</div>
       </div>
       <div style="display:flex;justify-content:flex-end">
-        <div style="max-width:88%;background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:var(--r-row) var(--r-row) 5px var(--r-row);padding:10px 12px">
-          <div style="font-size:13.5px;font-weight:700;line-height:1.6;color:var(--ink)">${escH(q.aAr || '')}</div>
-          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:3px">${escH(q.aEn || '')}</div>
-        </div>
+        <div style="max-width:88%;background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:var(--r-row) var(--r-row) 5px var(--r-row);padding:10px 12px">${qaAnsPair(q, 15)}</div>
       </div>
     </div>`).join('')}
   </div>`;
@@ -16380,18 +16408,12 @@ function qaChat(qs) {
 function qaSplit(qs) {
   return `<div class="col" style="gap:12px;padding-bottom:0">
     ${qs.map((q, i) => `<div class="card" style="padding:0;overflow:hidden;border-radius:var(--r-card)">
-      <div style="padding:13px 14px;display:flex;gap:9px;align-items:baseline;background:var(--surface)">
-        <span style="flex:none;font-size:12px;font-weight:900;color:var(--violet)">${fmt(i + 1)}</span>
-        <span style="flex:1;min-width:0">
-          <span style="display:block;font-size:16.5px;font-weight:800;line-height:1.5">${escH(q.qAr || q.qEn)}</span>
-          <span class="en" dir="ltr" style="display:block;text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--muted);margin-top:3px">${escH(q.qEn)}</span>
-        </span>
+      <div style="padding:13px 14px;display:flex;gap:9px;align-items:flex-start;background:var(--surface)">
+        <span style="flex:none;font-size:12px;font-weight:900;color:var(--violet)">${arNum(i + 1)}</span>
+        <span style="flex:1;min-width:0">${qaPair(q, 18)}</span>
       </div>
       <div style="height:1px;background:var(--tint-violet-line)"></div>
-      <div style="padding:12px 14px;background:var(--tint-mint)">
-        <div style="font-size:13.5px;font-weight:700;line-height:1.6;color:var(--ink)">${escH(q.aAr || '')}</div>
-        <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:3px">${escH(q.aEn || '')}</div>
-      </div>
+      <div style="padding:12px 14px;background:var(--tint-mint)">${qaAnsPair(q, 15)}</div>
     </div>`).join('')}
   </div>`;
 }
@@ -16399,8 +16421,8 @@ function talkAskBlock(t) {
   const g = talkAskGet(t.id), busy = TALK_ASK_BUSY === t.id, err = TALK_ASK_ERR[t.id];
   const qs = g ? g.qs : ((t.questions || []).length ? t.questions : []);
   const head = qaHead(qs, t, busy);
-  if (busy) return head + qaBusy();
-  const fbNote = (!g && err) ? `<p class="kbd" style="font-size:11.5px;margin:0 0 10px">الأسئلة دي جاهزة — دوس «أسئلة جديدة» لما النت يرجع.</p>` : '';
+  /* b149: القديمة تفضل معروضة والسبينر على الزرار بس */
+  const fbNote = err ? `<p class="kbd" style="font-size:11.5px;margin:0 0 10px">مقدرتش أجيب جديد، جرّب تاني.</p>` : '';
   if (!qs.length) {
     return head + fbNote + `<div class="card" style="padding:16px"><b style="font-size:13.5px">لسه مفيش أسئلة للموضوع ده</b><div class="kbd" style="font-size:11.5px;margin-top:4px">دوس «ولّد أسئلة» وأنا أعملك مجموعة.</div></div>`;
   }
@@ -16455,9 +16477,12 @@ function screenTalkTopic(id) {
       <button class="backbtn" data-talkback="1">${ico('chev', 15)} المواضيع</button>
       <span class="chip" dir="ltr" style="unicode-bidi:isolate">${escH(t.level || 'A1')}</span>
     </div>
-    <div class="head" style="margin-bottom:6px">
-      <div><div class="h1">${escH(t.titleAr)}</div><div class="sub">${escH(t.titleEn)}</div></div>
-    </div>
+    ${(() => {
+      /* b148: الإنجليزي هو العنوان لو موجود — والعربي تحته. مفيش تكرار عربي في الخانتين */
+      const en = /[A-Za-z]/.test(String(t.titleEn || '')) ? String(t.titleEn) : '';
+      const ar = String(t.titleAr || '');
+      return `<div class="head" style="margin-bottom:6px"><div><div class="h1">${en ? ltr(en) : escH(ar)}</div>${en && ar && en !== ar ? `<div class="sub">${escH(ar)}</div>` : ''}</div></div>`;
+    })()}
     <button class="btn primary full" data-talkchat="${escH(t.id)}" style="height:48px;margin-bottom:12px">اتكلم معايا في الموضوع ده</button>
     ${convs.map((c) => `<div class="card" style="padding:14px 15px;margin-bottom:10px">
       <b style="font-size:14px">${escH(c.title || '')}</b>
@@ -17790,12 +17815,8 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.455';
-/* b140: كاش الأسئلة المولّدة من نسخة قديمة يتمسح مرة واحدة عند الترقية — أول توليد يبقى بالبرومبت الجديد */
-try {
-  const _avk = 'a1.talkask_v';
-  if (localStorage.getItem(_avk) !== APP_VER) { localStorage.removeItem('a1.talkask'); localStorage.setItem(_avk, APP_VER); }
-} catch (e) {}
+const APP_VER = '5.458';
+/* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -18941,6 +18962,7 @@ try {
 } catch (e) {}
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.consumeRedirect) { const back = CloudAuth.consumeRedirect(); if (back && CloudAuth.isIn()) afterAuth(); } } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { try { Store.flush(); } catch (e) {} } }); window.addEventListener('pagehide', () => { try { Store.flush(); } catch (e) {} }); } catch (e) {}
+try { talkAskHydrate(); } catch (e) {}
 try { Store.hydrate().then((back) => { if (back) { S = mergeSeenLs(load()); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { markBooted(); }).catch(() => { markBooted(); }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 /* الجلسة والتشغيل: localStorage أولًا، ولو ضاع نرجّعهم من IDB */
 try { sess = loadSess(); } catch (e) {}
