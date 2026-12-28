@@ -6,7 +6,8 @@ const el = (html) => { const d = document.createElement('div'); d.innerHTML = ht
    متغيّرهاش لـ«٠» من غير موافقته. */
 /* قاعدة المستخدم: الصفر لاتيني في أي رقم — «٠» في خط Cairo بتتقري شرطة.
    فـ109 تطلع «١0٩» مش «١٠٩». */
-const fmt = (n) => { const v = Number(n) || 0; return v.toLocaleString('ar-EG').replace(/\u0660/g, '0'); };
+/* التنسيق الوحيد للأرقام في الواجهة: عربي-هندي بالكامل، والصفر «٠» زي باقي الأرقام */
+const fmt = (n) => { const v = Number(n) || 0; return v.toLocaleString('ar-EG'); };
 /* أي رقم لاتيني جاي من الداتا (زي «جزء 2/3») بيتحوّل عربي قبل ما يترسم */
 
 /* ================= لوحة تغذية راجعة موحّدة ================= */
@@ -807,10 +808,10 @@ const P = {
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="M15 6l-6 6 6 6"/>',
 };
-/* نسخة عربية-هندية حرف بحرف — الصفر يفضل لاتيني (مشكلة رسم ٠ في القاهرة) */
+/* نسخة عربية-هندية حرف بحرف — نفس قاعدة fmt: الصفر «٠» */
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 function verTxt(v) {
-  return String(v == null ? '' : v).replace(/[0-9]/g, (d) => (d === '0' ? '0' : AR_DIGITS[Number(d)])).replace(/\./g, '٫');
+  return String(v == null ? '' : v).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]).replace(/\./g, '٫');
 }
 const _icoCache = new Map();
 function ico(n, s = 18, extra = '') {
@@ -1238,9 +1239,9 @@ function screenSession() {
       <div class="card" style="padding:16px;margin-top:12px">
         <b style="font-size:13px">إزاي الجلسة بتشتغل</b>
         <div class="steps" style="margin-top:10px">
-          <div class="step"><i>1</i><span>الكلمة ومعناها ونطقها بيظهروا مع بعض، والنطق بيشتغل لوحده</span></div>
-          <div class="step"><i>2</i><span>تقول فاكرها ولا مش فاكرها — ولو الكلمة شوفتها قبل كده بنسألك سؤال تأكيد صغير</span></div>
-          <div class="step"><i>3</i><span>اللي مش فاكرها بيرجع لك تاني قريب، واللي فاكرها بيبعد</span></div>
+          <div class="step"><i>١</i><span>الكلمة ومعناها ونطقها بيظهروا مع بعض، والنطق بيشتغل لوحده</span></div>
+          <div class="step"><i>٢</i><span>تقول فاكرها ولا مش فاكرها — ولو الكلمة شوفتها قبل كده بنسألك سؤال تأكيد صغير</span></div>
+          <div class="step"><i>٣</i><span>اللي مش فاكرها بيرجع لك تاني قريب، واللي فاكرها بيبعد</span></div>
         </div>
       </div>
       <div class="card" style="padding:16px;margin-top:12px">
@@ -12077,6 +12078,13 @@ function scSettings() {
   };
 }
 function scLine(t) { return { t: String(t || ''), at: Date.now() }; }
+/* تحية أو كلام عابر — بيرد ترحيب، ومش بيتسجل في «مطلوبات» */
+const SC_GREET = /^(اهلا|أهلا|هلا|هاي|هالو|السلام|سلام|صباح|مساء|ازيك|إزيك|عامل ايه|اخبارك|شكرا|شكرًا|تسلم|تمام|ماشي|اوك|أوك|ok|hi|hello)/i;
+/* «مطلوبات» للطلبات الحقيقية بس: طلب تغيير في المنصة */
+function scIsChangeAsk(t) {
+  return /(عايز|عاوز|محتاج|محتاجين|ممكن|ياريت|ضيف|ضيفوا|زودوا|شيلوا|غيّروا|غيروا|خلّي|خلي|اعملوا|ميزة|خاصية|feature)/.test(String(t || ''));
+}
+const SC_HELP = 'أهلاً بيك 👋 أنا المدرّب. أقدر أظبط هدفك اليومي، طول الجلسة، تركيزك على مهارة، موضوع المحادثة، وأقفل/أفتح أقسام — جرّب: «قلّل الكلمات» أو «ركّز على القواعد».';
 let SC = { msgs: [], busy: false };
 
 /* ---- المستوى الأول: مُحلّل قواعد أوفلاين ---- */
@@ -12087,6 +12095,7 @@ function scParse(text) {
   const has = (re) => re.test(t);
   const num = (t.match(/[0-9٠-٩]+/) || [''])[0];
   const toN = (x) => x ? Number(String(x).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) : null;
+  if (SC_GREET.test(t) && t.length <= 22) return { action: 'hello' };
   if (has(/انت شغال|بتعمل ايه|بتعمل إيه|المنصة دي فيها ايه|المنصة فيها ايه|امكانيات|إمكانيات/)) return { action: 'capability' };
   if (has(/قصة/) && has(/جديد|جديدة|تانية|اعمل|اعملي|ولد/)) return { action: 'story_new' };
   if (has(/موضوع/) && has(/غير|بدل|جديد/)) {
@@ -12166,9 +12175,14 @@ function scApply(it) {
     case 'capability': {
       return { tier: 2, say: 'شغال على المنصة دي: ' + SC_CAPS.has.join(' · ') + '. ولسه ناقص: ' + SC_CAPS.missing.join(' · ') + '.' };
     }
+    case 'hello': {
+      return { tier: 0, say: SC_HELP };
+    }
     case 'unsupported': {
-      const w = scState();
       const txt = String(it.value || '').slice(0, 120);
+      /* الكلام العابر ميتسجلش — «مطلوبات» لطلبات التغيير بس */
+      if (!scIsChangeAsk(txt)) return { tier: 0, say: SC_HELP };
+      const w = scState();
       if (txt && w.wants.indexOf(txt) < 0) w.wants.push(txt);
       save();
       return { tier: 3, say: 'ده محتاج تغيير في المنصة نفسها، وأنا مش بقدر أعدّل كود التطبيق من جوه. سجلته في «مطلوبات» جوه الإعدادات، ومش هقولك تم وأنا معمولتهاش.' };
@@ -12191,8 +12205,12 @@ function scSend(text) {
     if (r) { SC.msgs.push({ who: 'coach', t: r.say, tier: r.tier }); render(); return; }
   }
   if (!aiOnline()) {
-    const w = scState(); w.wants.push(t.slice(0, 120)); save();
-    SC.msgs.push({ who: 'coach', t: 'المدرّب مش متاح دلوقتي، فمش هخمن. سجلت طلبك في «مطلوبات» وهتلاقيه في الإعدادات.', tier: 3 });
+    if (scIsChangeAsk(t)) {
+      const w = scState(); if (w.wants.indexOf(t.slice(0, 120)) < 0) w.wants.push(t.slice(0, 120)); save();
+      SC.msgs.push({ who: 'coach', t: 'المدرّب مش متاح دلوقتي، فمش هخمن. سجلت طلبك في «مطلوبات» وهتلاقيه في الإعدادات.', tier: 3 });
+    } else {
+      SC.msgs.push({ who: 'coach', t: SC_HELP, tier: 0 });
+    }
     render(); return;
   }
   SC.busy = true; render();
@@ -12511,7 +12529,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.292';
+const APP_VER = '5.293';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
