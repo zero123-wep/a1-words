@@ -3862,6 +3862,51 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
   return DONE.length + ' وحدة متعمولة (' + DONE.join('/') + ') · ' + adjUnits.length + ' وحدة صفات بتنزل لـ٢ · قالب فريد · صفتين كتير';
 });
 
+check('b112: stt — gemini → groq whisper، نفس مدخل العميل، وprovider في الرد', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'supabase', 'functions', 'stt', 'index.ts'), 'utf8');
+  assert(src.indexOf('https://api.groq.com/openai/v1/audio/transcriptions') >= 0, 'عنوان groq مش موجود');
+  assert(src.indexOf("'whisper-large-v3-turbo'") >= 0, 'موديل whisper مش موجود');
+  assert(src.indexOf("Deno.env.get('GROQ_API_KEY')") >= 0, 'مفتاح GROQ_API_KEY مش مقروء');
+  const iGem = src.indexOf('async function callGemini(');
+  const iGroq = src.indexOf('async function callGroq(');
+  const iChain = src.indexOf('callGroq(gkey, mime, b64, lang)');
+  assert(iGem >= 0 && iGroq >= 0 && iChain > iGroq, 'دالة groq مش موجودة أو مش مستدعاة');
+  assert(iChain > iGem, 'groq بيتنادى قبل gemini');
+  assert(src.indexOf('first.status === 429 || first.status === 404') >= 0, 'السلسلة مش بتكمل على 429/404');
+  assert(src.indexOf("provider: 'gemini'") >= 0 && src.indexOf("provider: 'groq'") >= 0, 'provider مش في الرد');
+  ['body.audio', 'body.mime', 'body.lang'].forEach((k) => assert(src.indexOf(k) >= 0, 'مدخل العميل اتغير: ' + k));
+  assert(src.indexOf('const STT_PER_HOUR = 10;') >= 0, 'سقف stt اتغير');
+  assert(src.indexOf("form.append('model', GROQ_STT_MODEL)") >= 0, 'الموديل مش متمرر في الـform');
+  assert(src.indexOf("form.append('file'") >= 0 && src.indexOf('new Blob([bytes]') >= 0, 'الصوت مش متمرر كملف');
+  return 'gemini → groq · whisper-large-v3-turbo · provider في الرد';
+});
+
+check('b112: ممنوع سؤالين بنفس النص داخل نفس القسم في نفس الوحدة', () => {
+  const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
+  const bad = []; let n = 0;
+  Object.keys(C).forEach((uk) => {
+    const u = C[uk];
+    if (!u || typeof u !== 'object') return;
+    Object.keys(u).forEach((sk) => {
+      const sec = u[sk];
+      if (!sec || typeof sec !== 'object' || !Array.isArray(sec.items)) return;
+      const seen = {};
+      sec.items.forEach((it, i) => {
+        const q = String((it && it.q) || '').trim();
+        if (!q) return;
+        n++;
+        if (seen[q]) bad.push(uk + '.' + sk + ' [' + seen[q] + '=' + i + '] ' + q);
+        else seen[q] = i;
+      });
+    });
+  });
+  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
+  const g = (C.u21.grammar.items || []).map((x) => x.q);
+  assert(g[7] === 'I ___ a shower this morning.', 'سؤال u21 رقم ٨ مش متصلح: ' + g[7]);
+  assert(g[6] !== g[7], 'u21 grammar ٧ و٨ لسه نفس السؤال');
+  return n + ' سؤال · مفيش نص مكرر في نفس القسم · u21 grammar ٨ متصلح';
+});
+
 check('b111: مفيش كحول ولا خنزير في أي محتوى (كلمات + أمثلة + جمل + محادثات + نصوص)', () => {
   const files = ['words.json', 'unitsent.json', 'talkconv.json', 'ucontent.json'];
   const bad = [];

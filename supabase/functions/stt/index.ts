@@ -1,7 +1,7 @@
-/* STT — تحويل الكلام لإنجليزي مكتوب عن طريق Gemini (صوت inline).
-   POST { audio: "<base64>", mime: "audio/webm;codecs=opus", lang: "en" } → { text: "..." }
+/* STT — تحويل الكلام لإنجليزي مكتوب. السلسلة: gemini → groq whisper (b112).
+   POST { audio: "<base64>", mime: "audio/webm;codecs=opus", lang: "en" } → { text: "...", provider: "gemini"|"groq" }
    حد ١٥ ثانية صوت: السيرفر بيرفض أي حمولة أكبر من الحد الآمن لـ١٥ ثانية.
-   مفيش أي مفتاح هنا — المفتاح من أسرار المشروع (GEMINI_API_KEY أو AI_API_KEY). */
+   مفيش أي مفتاح هنا — المفاتيح من أسرار المشروع (GEMINI_API_KEY/AI_API_KEY و GROQ_API_KEY). */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 
 /* ---------- الحارس متضمّن جوه الملف (الـeditor بينشر ملف واحد) ---------- */
@@ -64,6 +64,9 @@ const BASE = Deno.env.get('GEMINI_BASE_URL_NATIVE') || 'https://generativelangua
 /* b110: gemini-2.0-flash بيرجع 404 من الـendpoint ده — الاسم القديم مش متاح.
    الأولوية: سر الدالة الخاص بالـSTT، وبعده موديل المحادثة، وبعده موديل معروف شغال. */
 const MODEL = Deno.env.get('GEMINI_STT_MODEL') || Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash';
+/* b112: بديل مجاني على نفس مفتاح GROQ_API_KEY — بيشتغل لما حصة جوجل تخلص (429) أو الموديل يتشال (404) */
+const GROQ_STT_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
+const GROQ_STT_MODEL = Deno.env.get('GROQ_STT_MODEL') || 'whisper-large-v3-turbo';
 
 /* ١٥ ثانية أوبوس ≈ ٤٠–٦٠KB؛ بنسمح ٤٠٠KB base64 (≈٣٠٠KB صوت) وبعدها نرفض */
 const MAX_B64 = 400 * 1024;
@@ -116,6 +119,39 @@ async function callGemini(key: string, mime: string, b64: string, lang: string) 
   }
 }
 
+/* b112: groq whisper — نفس مدخل العميل بالظبط، بيرجع نص خام ونفس الشكل { text } */
+async function callGroq(key: string, mime: string, b64: string, lang: string) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const ext = /ogg/.test(mime) ? 'ogg' : /mp4|m4a|aac/.test(mime) ? 'm4a' : /wav/.test(mime) ? 'wav' : /mpeg|mp3/.test(mime) ? 'mp3' : 'webm';
+    const form = new FormData();
+    form.append('file', new Blob([bytes], { type: mime }), 'clip.' + ext);
+    form.append('model', GROQ_STT_MODEL);
+    form.append('response_format', 'json');
+    form.append('temperature', '0');
+    if (lang === 'en') form.append('language', 'en');
+    const r = await fetch(GROQ_STT_URL, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key },
+      body: form,
+      signal: ctl.signal
+    });
+    clearTimeout(timer);
+    if (!r.ok) return { ok: false as const, status: r.status, reason: 'provider_' + r.status };
+    const j = await r.json();
+    const text = String((j && (j.text || (j.transcription as string))) || '').trim();
+    if (!text) return { ok: false as const, status: 502, reason: 'empty' };
+    return { ok: true as const, text };
+  } catch (e) {
+    clearTimeout(timer);
+    return { ok: false as const, status: 504, reason: (e as Error).name === 'AbortError' ? 'timeout' : 'network' };
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors() });
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
@@ -142,13 +178,31 @@ Deno.serve(async (req: Request) => {
   if (!/^[a-z]{2}$/.test(lang)) return json({ error: 'bad_lang' }, 400);
 
   const key = Deno.env.get('GEMINI_API_KEY') || Deno.env.get('AI_API_KEY');
-  if (!key) return json({ error: 'not_configured' }, 503);
+  const gkey = Deno.env.get('GROQ_API_KEY') || '';
+  if (!key && !gkey) return json({ error: 'not_configured' }, 503);
 
-  const out = await callGemini(key, mime, b64, lang);
-  if (!out.ok) return json({ error: out.reason, provider: 'gemini', model: MODEL }, out.status === 429 ? 429 : 502);
+  /* b112: gemini الأول — ولو 429 (حصة) أو 404 (موديل مش متاح) أو مفيش مفتاح، groq whisper بدل ما نرجّع خطأ */
+  let first: { ok: boolean; status?: number; reason?: string; text?: string } | null = null;
+  if (key) first = await callGemini(key, mime, b64, lang);
+  if (first && first.ok) {
+    const t = looksSane(String(first.text || ''));
+    await logStt(who.token, who.userId);
+    if (!t) return json({ text: '', empty: true, provider: 'gemini', model: MODEL });
+    return json({ text: t, provider: 'gemini', model: MODEL });
+  }
 
-  const text = looksSane(out.text);
-  await logStt(who.token, who.userId);
-  if (!text) return json({ text: '', empty: true, provider: 'gemini', model: MODEL });
-  return json({ text, provider: 'gemini', model: MODEL });
+  const retryOnGroq = !key || !first || first.status === 429 || first.status === 404 || first.reason === 'network' || first.reason === 'timeout';
+  if (retryOnGroq && gkey) {
+    const g = await callGroq(gkey, mime, b64, lang);
+    if (g.ok) {
+      const t = looksSane(String(g.text || ''));
+      await logStt(who.token, who.userId);
+      if (!t) return json({ text: '', empty: true, provider: 'groq', model: GROQ_STT_MODEL });
+      return json({ text: t, provider: 'groq', model: GROQ_STT_MODEL });
+    }
+    /* الاتنين وقعوا — بنرجّع آخر سبب، وبنقول إن جربنا الاتنين */
+    return json({ error: g.reason, provider: 'groq', model: GROQ_STT_MODEL, fallback_from: 'gemini', gemini_error: first ? first.reason : 'no_key' }, g.status === 429 ? 429 : 502);
+  }
+
+  return json({ error: (first && first.reason) || 'provider_error', provider: 'gemini', model: MODEL }, first && first.status === 429 ? 429 : 502);
 });
