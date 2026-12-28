@@ -2660,6 +2660,18 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   return 'English only + قالب واحد';
 });
 
+check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/AI_PROVIDERS = \[[^\]]*'groq'/.test(src), 'groq لسه في الترتيب');
+  assert(/e\.status === 429 \|\| e\.status === 503/.test(src) && /a === 0 \? 700 : 1800/.test(src), 'مفيش backoff');
+  const a = src.indexOf('function talkLocalReply(');
+  const b = src.indexOf('function talkVerdict(');
+  const loc = src.slice(a, b);
+  assert(/talkTemplate\(/.test(loc), 'الرد المحلي مش على القالب');
+  assert(!/[\u0600-\u06FF]/.test(loc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')), 'الرد المحلي فيه عربي');
+  return 'backoff + تدوير + قالب إنجليزي';
+});
+
 check('b56b: كروت المكتبة صفر تنقّل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const a = src.indexOf('function svCardHtml(');

@@ -12728,7 +12728,8 @@ function aiEndpoint() {
 const AI_EP = [];
 /* المزوّدين المتاحين على السيرفر — كلهم دوال Edge بتاخد توكن المستخدم، مفيش مفتاح في المتصفح.
    الترتيب هو ترتيب المحاولة: المنسّق الأول (عنده سلسلته وحدّه)، وبعده كل مزوّد لوحده. */
-const AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apiaifree', 'apisfreellm'];
+/* b58: groq مش متظبط على السيرفر (مفيش GROQ_API_KEY) — كل نداء عليه فشل مضمون وبيضيّع وقت */
+const AI_PROVIDERS = ['gemini', 'freeai', 'apiaifree', 'apisfreellm'];
 function aiEps() {
   const out = [];
   try {
@@ -13192,8 +13193,12 @@ async function aiCall(msgs, opt) {
           await new Promise((rr) => setTimeout(rr, a === 0 ? 300 : 1200));
           continue;
         }
+        if (e && (e.status === 429 || e.status === 503) && a < 2) {
+          /* b58: ضغط/تحديد معدل — backoff متزايد قبل ما نجرّب نفس المزوّد، وبعدين ندوّر */
+          await new Promise((res2) => setTimeout(res2, a === 0 ? 700 : 1800));
+          continue;
+        }
         if (e && e.status >= 500 && a === 0) {
-          /* عطل مؤقت عند المزوّد: ثانية ونص ونحاول تاني، من غير ما نعطّل المدرّب */
           await new Promise((res2) => setTimeout(res2, 1500));
           continue;
         }
@@ -13569,13 +13574,14 @@ function talkLocalReply(txt) {
   if (!local || typeof local !== 'object') local = { say: '', note: '', ask: '' };
   if (!String(local.say || '').trim()) {
     const said = String(txt || '').trim();
-    local.say = /[A-Za-z]/.test(said) ? 'Good.' : 'تمام!';
-    if (!local.note) local.note = 'كمّل معايا بالإنجليزي.';
+    local.say = 'Good.';
+    if (!local.note) local.note = '';
   }
   const rp = talkReplyParts(String(local.say || ''), txt, (TALK.msgs || []).filter((m) => m.role === 'assistant').length, topicAr);
-  local.say = rp.say;
-  local.ask = rp.ask;
-  return local;
+  /* b58: نفس القالب الإنجليزي في الفallback المحلي — مفيش عربي ومفيش سطر تالت */
+  const _v = (typeof aiRulesFix === 'function') ? aiRulesFix(String(txt || '')) : { ok: true, fixed: txt };
+  const _tpl = talkTemplate(rp.say || local.say, rp.ask || local.ask, !!(_v && _v.ok), (_v && _v.fixed) || '');
+  return { say: _tpl.fb, note: '', ask: _tpl.q };
 }
 /* رد محلي في المحادثة — نفس شكل الرد العادي بالظبط */
 /* 36: حكم واحد لكل تيرن — بيتخزن مع التيرن، والشات وكارت التصحيح بيقرأوا منه بس.
