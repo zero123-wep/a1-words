@@ -16241,19 +16241,37 @@ function talkVerdict(said, modelSay, modelNote) {
 /* b76: مفيش رد محلي خالص — لو الموديل مش متاح الشاشة تقول الخدمة واقفة */
 /* b154: الحقل ممنوع يفضل مقفول — أي انتظار أطول من ٢٠ث بيتقفل لوحده */
 /* b155: عدّادات المحادثة تفضل هندية مهما كان المسار اللي حوّل الأرقام */
-function fixKeepArDigits() {
+/* b158: أي رقم جوّه نص عربي في الواجهة كلها بأرقام هندية — الإنجليزي والأكواد والنسخ تفضل لاتينية */
+function fixArabicDigits() {
   try {
-    const els = document.querySelectorAll('.keepar');
-    for (let i = 0; i < els.length; i++) {
-      const w = document.createTreeWalker(els[i], NodeFilter.SHOW_TEXT, null);
-      let t;
-      while ((t = w.nextNode())) {
-        const v = t.nodeValue;
-        if (v && /[0-9]/.test(v)) t.nodeValue = v.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
-      }
+    const root = document.getElementById('app') || document.body;
+    if (!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let t;
+    while ((t = w.nextNode())) {
+      const v = t.nodeValue;
+      if (!v || !/[0-9]/.test(v)) continue;
+      const pe = t.parentElement;
+      if (!pe) continue;
+      try {
+        if (pe.closest('.en,.enw,.prw,.keep-lat,code,pre,input,textarea,option,script,style,[data-lat]')) continue;
+      } catch (e2) {}
+      const hasAr = /[\u0600-\u06FF]/.test(v);
+      const digitsOnly = /^\s*[0-9]+\s*$/.test(v);
+      let arabicCtx = false;
+      try {
+        const box = pe.closest('.keepar,[dir="rtl"]') || (pe.tagName === 'BDI' ? pe.parentElement : null);
+        arabicCtx = !!(box && /[\u0600-\u06FF]/.test(box.textContent || ''));
+      } catch (e3) { arabicCtx = false; }
+      let ltrBlock = false;
+      try { ltrBlock = !!(pe.closest('[dir="ltr"]:not(bdi)')); } catch (e4) { ltrBlock = false; }
+      if (ltrBlock) continue;
+      if (!hasAr && !(digitsOnly && arabicCtx)) continue;
+      t.nodeValue = v.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
     }
   } catch (e) {}
 }
+function fixKeepArDigits() { fixArabicDigits(); }
 function talkWatchdog() {
   try {
     if (!TALK || !TALK.busy) return;
@@ -19844,7 +19862,7 @@ function wpCard() {
 const APP_VER = '5.464';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '6598114';
+const BUILD_SHA = 'c9c5597';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -19942,7 +19960,7 @@ try { document.addEventListener('visibilitychange', () => { if (document.hidden 
 
 function render() {
   try { if (typeof talkWatchdog === 'function') talkWatchdog(); } catch (e) {}
-  try { if (typeof fixKeepArDigits === 'function') setTimeout(fixKeepArDigits, 0); } catch (e) {}
+  try { if (typeof fixArabicDigits === 'function') setTimeout(fixArabicDigits, 0); } catch (e) {}
   /* الخروج من شاشة المحادثة بيقفل المكالمة والصوت */
   try { if (TALK && TALK.call && route.name !== 'talk') callEnd(true); } catch (e) {}
   try {
