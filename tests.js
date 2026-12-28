@@ -1129,7 +1129,7 @@ function lfChecker() {
   const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const grabC = (n) => { const m = html.match(new RegExp('const ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
   const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('الدالة ' + n + ' مش موجودة'); return m[0]; };
-  const src = ['LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_CLAUSE_OK','LF_VERY_VERB'].map(grabC).join('\n')
+  const src = ['LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB'].map(grabC).join('\n')
     + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNorm', 'lfSoftNote', 'lfOpenStrict'].map(grabF).join('\n')
     + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNorm };';
   return { M: new Function('WORDS', src)(WORDS), WORDS, html };
@@ -1185,4 +1185,28 @@ check('P0 الترقيم: الجملة بتتحاكم على التوكنز — 
   const n = (LFG.html.match(/Ignore punctuation, capitalization and run-on sentences completely/g) || []).length;
   assert(n >= 2, 'تعليمة «تجاهل الترقيم» مش في رسالة الموديل وسيستمها (لقيت ' + n + ')');
   return '٤ جمل صح من غير ترقيم عدّت · ٣ غلط اتلقطوا · ٥ ملاحظات ترقيم بقت شكلية';
+});
+
+check('أسئلة الكتابة المتولّدة: كلمة واحدة لكل سؤال — مفيش «الكلمتين» ولا ضميرين', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const grabC = (n) => { const m = html.match(new RegExp('const ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
+  const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('الدالة ' + n + ' مش موجودة'); return m[0]; };
+  const src = ['LF_SITU', 'LF_SELF'].map(grabC).join('\n')
+    + ['lfSeed', 'lfSpecWords', 'lfComposeOpen'].map(grabF).join('\n')
+    + '\nreturn { lfComposeOpen };';
+  const M = new Function('WORDS', src)(WORDS);
+  const topics = [...new Set(WORDS.map((w) => w.t))];
+  const bad = [];
+  topics.forEach((t, i) => {
+    const info = { t, ref: { ws: WORDS.filter((w) => w.t === t).map((w) => w.en) } };
+    [0, 1].forEach((salt) => {
+      const q = M.lfComposeOpen('write-' + i, info, salt, salt ? 'situation' : 'self');
+      const txt = String(q.ar || '');
+      const words = (txt.match(/كلمة «[^»]+»/g) || []).length;
+      if (/الكلمتين/.test(txt) || words > 1) bad.push(t + ': ' + txt);
+    });
+  });
+  assert(bad.length === 0, 'أسئلة بتطلب أكتر من كلمة: ' + bad.slice(0, 3).join(' | '));
+  return topics.length * 2 + ' سؤال متولّد، كلهم كلمة واحدة';
 });

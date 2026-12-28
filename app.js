@@ -3516,7 +3516,7 @@ function speakBody(it) {
     <button class="rec ${SRES && SRES.state === 'listening' ? 'on' : ''}" data-scheck>${SRES && SRES.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'جرّب تاني' : 'سجّل وقولها بصوتك')}</button>
     ${speakResultHtml(it)}
     ${showModel ? `<div class="model">
-      <div class="between"><span class="kbd">نموذج الإجابة</span><button class="spk sm" data-say="${it.model}">${ico('vol', 15)}</button></div>
+      <div class="between"><span class="kbd">الجملة اللي هتقولها</span><button class="spk sm" data-say="${it.model}">${ico('vol', 15)}</button></div>
       <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
       ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
     </div>` : (isTest ? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-speakshow>وريّني الإجابة</button>`)}
@@ -10455,7 +10455,8 @@ function lfComposeOpen(id, info, salt, avoid) {
   const w2 = rest.length ? rest[lfSeed('w2' + id + salt) % rest.length] : '';
   /* كلمتين من نفس الدرس = تركيبة فريدة لكل درس. لو مفيش كلمتين بنسأل سؤال عادي
      من غير أي كلمة إجبارية — أحسن من كلمة مش على المقاس. */
-  const wordsTxt = (w1 && w2) ? ('الكلمتين «' + w1 + '» و«' + w2 + '»') : '';
+  /* كلمة واحدة لكل سؤال: كلمتين في جملة واحدة = جزئين = مستحيل على اللي بيكتب بالريكورد */
+  const wordsTxt = w1 ? ('كلمة «' + w1 + '»') : '';
   let sit = (lfSeed('t' + id + salt) % 2) === 1;
   if (avoid === 'situation') sit = false;
   if (avoid === 'self') sit = true;
@@ -10523,7 +10524,7 @@ function lfBuild(k, id) {
     });
     /* المثال من النص نفسه — مش جملة عامة */
     const firstSent = (() => { try { const t = String((texts[0] && texts[0].text) || '').trim(); const m = t.match(/^[^.!?]{8,120}[.!?]/); return m ? m[0].trim() : ''; } catch (e) { return ''; } })();
-    steps.push({ t: 'write', open: true, minWords: 5, ar: 'اكتب جملة واحدة بكلماتك عن النص: مين فيه، وبيعمل إيه؟', keys: (sec.gloss || []).slice(0, 2).map((g) => g[0]), model: firstSent });
+    steps.push({ t: 'write', open: true, minWords: 5, ar: 'اكتب جملة واحدة بكلماتك عن النص.', keys: (sec.gloss || []).slice(0, 1).map((g) => g[0]), model: firstSent });
   } else if (k === 'write') {
     steps.push({ t: 'teach', why: why, title: 'قبل ما تكتب', ar: 'الكتابة في المستوى ده: ترتيب كلمات، تكميل فراغ، وبعدها سؤالين إنتاج من أنواع مختلفة. خد بالك من ترتيب الجملة الإنجليزية: فاعل + فعل + باقي الجملة.' });
     (sec.items || []).filter((x) => x.kind === 'order').slice(0, 1).forEach((x) => steps.push({ t: 'order', item: x }));
@@ -10804,7 +10805,8 @@ function screenLFlow(k, id) {
           lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
             .concat(LF.wjline ? [{ text: LF.wjline, kind: 'rule' }] : [])
             .concat(res ? [] : [{ text: 'الصح: ' + (st.model || st.say || ''), kind: 'right' }])
-            .concat(st.model ? [{ text: st.model, kind: 'model' }] : []),
+            /* سطر المثال مابيتكررش لو الطالب كتب نفس الجملة (كانت بتطلع مرتين: «إجابتك: X» + X عريان) */
+            .concat((st.model && lfNorm(st.model) !== lfNorm(LF.typed || '')) ? [{ text: st.model, kind: 'model' }] : []),
           tip: res ? '' : 'قارن إجابتك بالصح، وبعدها كمّل.',
           actions: [{ label: 'التالي', kind: 'continue' }]
         });
@@ -10839,7 +10841,7 @@ function screenLFlow(k, id) {
         <button class="rec ${res && res.state === 'listening' ? 'on' : ''}" data-lfsay>${res && res.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'سجّل تاني' : 'سجّل وقولها بصوتك')}</button>
         ${speechPanel(res, { best: LF.spkBest || 0 })}
         ${showModel ? `<div class="model">
-          <div class="between"><span class="kbd">نموذج الإجابة</span><button class="spk sm" data-lfplay="${String(it.model).replace(/"/g, '&quot;')}">${ico('vol', 15)}</button></div>
+          <div class="between"><span class="kbd">الجملة اللي هتقولها</span><button class="spk sm" data-lfplay="${String(it.model).replace(/"/g, '&quot;')}">${ico('vol', 15)}</button></div>
           <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
           ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
         </div>` : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة</button>`}
@@ -11037,6 +11039,8 @@ const LF_NUM = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
 /* حرس الأرقام: وحدات القياس والكسور — «two hundred pounds» · «six o'clock» */
 const LF_NUM_GUARD = ['hundred', 'thousand', 'million', 'billion', 'percent', 'o\'clock', 'hours', 'minutes', 'days', 'years', 'months', 'weeks', 'kilos', 'metres', 'meters', 'litres', 'liters', 'pounds', 'dollars', 'euros', 'degrees'];
 /* very + فعل: قايمة مغلقة لأفعال مش صفات كمان («very clean» صفة صح) */
+/* ماضي مش صيغة أساس: «he went / she came / he said» صح — القاعدة ماتضربش عليه */
+const LF_PAST = ['went', 'came', 'said', 'saw', 'ate', 'drank', 'took', 'gave', 'made', 'got', 'had', 'did', 'ran', 'swam', 'spoke', 'wrote', 'read', 'slept', 'woke', 'bought', 'sold', 'taught', 'thought', 'found', 'told', 'brought', 'kept', 'left', 'met', 'paid', 'sat', 'stood', 'sent', 'spent', 'won', 'flew', 'drove', 'chose', 'fell', 'felt', 'grew', 'heard', 'held', 'lost', 'rode', 'rang', 'rose', 'sang', 'threw', 'understood', 'wore', 'began', 'became', 'built', 'caught', 'forgot', 'knew', 'put', 'shut', 'hit', 'cost', 'cut', 'let', 'set'];
 const LF_VERY_VERB = ['like', 'love', 'want', 'need', 'hate', 'enjoy', 'prefer', 'go', 'come', 'study', 'play', 'eat', 'drink', 'speak', 'read', 'write', 'learn', 'teach', 'watch', 'listen', 'walk', 'run', 'sleep', 'swim', 'buy', 'sell', 'travel', 'visit', 'try', 'use', 'help'];
 const LF_CLAUSE_OK = /^(and|but|or|so|because|if|when|while|that|then|also|too|now|today|yesterday)$/;
 function lfToks(low) {
@@ -11067,12 +11071,12 @@ function lfAgreeHits(low) {
     if (LF_PLUR.indexOf(a) >= 0 && LF_PLUR_BE.test(b)) hits.push({ rule: 'R11', msg: '«' + a + '» جمع، فبنقول are / were / have مش «' + b + '».' });
     /* R12: he/she/it + فعل في صيغة الأساس — حرس: أداة قبله أو بعده */
     if (a === 'he' || a === 'she' || a === 'it') {
-      if (!LF_AUX.test(prev) && !LF_AUX.test(b) && !/s$/.test(b) && lfIsVerb(b)) {
+      if (!LF_AUX.test(prev) && !LF_AUX.test(b) && !/s$/.test(b) && !/ed$/.test(b) && LF_PAST.indexOf(b) < 0 && lfIsVerb(b)) {
         hits.push({ rule: 'R12', msg: 'مع he/she/it الفعل بياخد s: «' + lfThird(b) + '» مش «' + b + '».' });
       }
     }
     /* R13: فاعل اسم مفرد مغلق + فعل في صيغة الأساس */
-    if (LF_SING.indexOf(a) >= 0 && !LF_AUX.test(b) && !/s$/.test(b) && lfIsVerb(b)) {
+    if (LF_SING.indexOf(a) >= 0 && !LF_AUX.test(b) && !/s$/.test(b) && !/ed$/.test(b) && LF_PAST.indexOf(b) < 0 && lfIsVerb(b)) {
       hits.push({ rule: 'R13', msg: 'مع الفاعل المفرد الفعل بياخد s: «' + lfThird(b) + '» مش «' + b + '».' });
     }
     /* R14: رقم + اسم مفرد — بحرس الوحدات */
@@ -11116,9 +11120,7 @@ function lfOpenStrict(txt) {
     if (notes.indexOf(note) < 0) notes.push(note);
     break;
   }
-  /* فعل في أول الجملة من غير فاعل */
-  const firstW = (low.match(/^\s*([a-z']+)/) || [])[1] || '';
-  if (LF_3S.test(firstW)) notes.push('الجملة محتاجة فاعل قبل الفعل: I / he / she / they … (' + firstW + ' لوحدها مش جملة).');
+  /* مفيش قاعدة «فاعل قبل الفعل»: «See you tomorrow» و«Wash your hands» جمل صح (أمر) */
   /* مفيش أي حكم على الترقيم: المستخدم بيكتب بالريكورد والريكورد مش بينزّل نقط ولا فواصل */
   return notes;
 }
@@ -11188,9 +11190,12 @@ function lfOpenCheck(txt, st) {
   if (arLetters > enWords * 2) { finish(false, ['اكتب بالإنجليزي — العربي مش بيتحسب هنا.'], 'local'); return; }
   if (toks.length < min) { finish(false, ['اكتب ' + (LF_NUMW[min] || fmt(min)) + ' كلمات على الأقل — انت كتبت ' + fmt(toks.length) + '.'], 'local'); return; }
   const local = () => {
-    const n = fatal.concat(soft).slice(0, 3);
-    if (!n.length) n.push('مش متأكد من القواعد — راجعها.');
-    finish(base.ok && fatal.length === 0, n, 'local');
+    /* ملاحظة محلية صلبة = رفض بقاعدة اتأكدت. مفيش ملاحظة = مش بنقول «صح» من غير الموديل:
+       «صح» على جملة غلط بتعلّم الغلط، و«مش قادر أراجع» بتقول الحقيقة. */
+    if (fatal.length) { finish(false, fatal.concat(soft).slice(0, 3), 'local'); return; }
+    LF.openChecking = false;
+    LF.res = null; LF.openNotes = []; render();
+    try { toast('مش قادر أراجع دلوقتي — جرّب تاني بعد شوية'); } catch (e) {}
   };
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   LF.openChecking = true; LF.res = null; render();
@@ -13162,7 +13167,6 @@ function aiCoachHTML() {
   const r = a.res;
   return `<div class="card aicard" style="padding:14px;margin-top:10px">
     <b style="font-size:13px">${r.ok ? 'اللي عملته صح' : 'التصحيح'}</b>
-    <div class="en" dir="ltr" style="font-size:14px;font-weight:800;margin-top:6px;text-align:left">${aiEsc(r.fixed)}</div>
     <p class="sub" style="margin-top:6px;line-height:1.85">${bdi(r.why)}</p>
   </div>`;
 }

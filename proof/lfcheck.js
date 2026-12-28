@@ -3,7 +3,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const WORDS = JSON.parse(fs.readFileSync('words.json', 'utf8'));
 const grabC = (n) => { const m = html.match(new RegExp('const ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
 const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('missing ' + n); return m[0]; };
-const src = ['LF_3S','LF_3S_MAP','LF_VERBS','LF_AGREE','LF_AUX','LF_SING','LF_PLUR','LF_PLUR_BE','LF_NUM','LF_NUM_GUARD','LF_VERY_VERB','LF_CLAUSE_OK'].map(grabC).join('\n')
+const src = ['LF_3S','LF_3S_MAP','LF_VERBS','LF_AGREE','LF_AUX','LF_SING','LF_PLUR','LF_PLUR_BE','LF_NUM','LF_NUM_GUARD','LF_PAST','LF_VERY_VERB','LF_CLAUSE_OK'].map(grabC).join('\n')
   + ['lfVerbSet','lfVerbForms','lfIsVerb','lfVerbDoubt','lfToks','lfThird','lfAgreeHits','lfOpenStrict'].map(grabF).join('\n')
   + '\nreturn { lfAgreeHits, lfOpenStrict, lfIsVerb };';
 const M = new Function('WORDS', src)(WORDS);
