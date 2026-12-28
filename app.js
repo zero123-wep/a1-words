@@ -14274,7 +14274,7 @@ function wpCard() {
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.333';
-/* بصمة البناء: build.sh بيحط أول ٧ حروف من الكوميت مكان __BUILD_SHA__ */
+/* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
 function hashOf(r) {

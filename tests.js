@@ -1717,9 +1717,11 @@ check('بصمة البناء في index.html = كوميت الهيد نفسه', 
   const m = h.match(/const BUILD_SHA = '([^']*)'/);
   assert(m, 'BUILD_SHA مش موجودة في index.html');
   assert(m[1] !== '__BUILD_SHA__', 'البناء ما استبدلش البصمة (الليس-هولدر لسه)');
-  let head = '';
-  try { head = cp.execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: ROOT }).toString().trim(); } catch (e) { return 'git مش متاح — اتخطى'; }
-  assert(m[1] === head, 'البصمة ' + m[1] + ' مش كوميت الهيد ' + head + ' — البناء قديم');
+  assert(/^[0-9a-f]{7}$/.test(m[1]), 'البصمة مش ٧ حروف هيكس: ' + m[1]);
+  /* البصمة = هاش المحتوى نفسه: نرجّع الليس-هولدر ونحسب، لازم تطلع نفس القيمة */
+  const back = html.replace("const BUILD_SHA = '" + m[1] + "'", "const BUILD_SHA = '__BUILD_SHA__'");
+  const id = require('crypto').createHash('sha256').update(back).digest('hex').slice(0, 7);
+  assert(id === m[1], 'البصمة ' + m[1] + ' مش هاش المحتوى ' + id);
   /* وعلامة ظاهرة في شاشة «تقدّمي»، مش مخفية */
   assert(/النسخة <span class="en" dir="ltr">\$\{APP_VER\}<\/span> · بناء/.test(h), 'علامة النسخة مش ظاهرة في تقدّمي');
   return 'بناء ' + m[1];

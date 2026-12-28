@@ -22,12 +22,10 @@ head = (root / 'head.html').read_text(encoding='utf-8')
 app  = (root / 'app.js').read_text(encoding='utf-8')
 
 # بصمة البناء: أول ٧ حروف من الكوميت — تتبدل في البناء بس، والمصدر بيفضل بليس-هولدر
-import subprocess
-try:
-    sha = subprocess.check_output(['git', 'rev-parse', '--short=7', 'HEAD'], cwd=str(root)).decode().strip()
-except Exception:
-    sha = 'local'
-app = app.replace('__BUILD_SHA__', sha)
+# بصمة البناء = هاش المحتوى نفسه (مش الكوميت: الكوميت بيتغير بعد الكتابة فيعمل حلقة).
+# بنحسب الهاش على النص بالليس-هولدر، وبعدها بنحط أول ٧ حروف مكانه.
+import hashlib as _hl
+app = app
 cloud = (root / 'cloud.js').read_text(encoding='utf-8')
 app = app + '\n' + cloud
 
@@ -37,6 +35,8 @@ js += 'const UNITS=' + compact(root / 'units.json') + ';'
 js += 'const UCONTENT=' + compact(root / 'ucontent.json') + ';'
 
 html = head + '\n<script>\n' + js + '\n</script>\n<script>\n' + app + '\n</script>\n</body>\n</html>\n'
+build_id = _hl.sha256(html.encode('utf-8')).hexdigest()[:7]
+html = html.replace('__BUILD_SHA__', build_id)
 out.write_text(html, encoding='utf-8')
 print('built', out, len(html), 'chars')
 
