@@ -1522,7 +1522,7 @@ function mdRing(pct, size, stroke, color, track) {
     + `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track || 'rgba(255,255,255,.25)'}" stroke-width="${stroke}"/>`
     + `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color || '#fff'}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}"/></svg>`;
 }
-const MD_SK = [['word', '#5B34E8', 'var(--primary-soft)'], ['grammar', '#2B7FE0', 'var(--info-soft)'], ['listen', '#0E7C7C', '#E2F2F2'], ['read', '#0E9F6E', '#E7F3EA'], ['write', '#8A5800', '#F8EFDC'], ['pron', '#D93B5C', '#FBE9F0'], ['speak', '#8A5800', '#FBEDE6']];
+const MD_SK = [['word', '#5B34E8', 'var(--primary-soft)'], ['grammar', '#2B7FE0', 'var(--info-soft)'], ['listen', '#5B34E8', 'var(--primary-soft)'], ['read', '#0E9F6E', '#E7F3EA'], ['write', '#8A5800', '#F8EFDC'], ['pron', '#D93B5C', '#FBE9F0'], ['speak', '#8A5800', '#FBEDE6']];
 function mdSkillColor(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[1] : 'var(--primary)'; }
 function mdSkillBg(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[2] : 'var(--primary-soft)'; }
 
@@ -5707,9 +5707,11 @@ function screenSkillLessons(k) {
         const isNew = lessonIsNew(k, l.id);
         return `<button class="lrow ${state}" data-sklesson="${k}:${l.id}" style="--sk:${col}">
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
+      <!-- b58: «محدّث» في عمود ثابت جنب الرقم — مكانها مايتحركش لما العنوان يلف -->
+      <span class="lflag">${isNew ? `<span class="chip" style="height:20px;font-size:10.5px;padding:0 7px;background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">محدّث</span>` : ''}</span>
       <span class="lbody">
-        <b class="lt">${bdi(l.title)}${tagTxt ? ` <span class="chip" style="height:20px;font-size:11px;padding:0 8px;vertical-align:middle">${bdi(tagTxt)}</span>` : ''}${isNew ? ` <span class="chip" style="height:20px;font-size:10.5px;padding:0 7px;vertical-align:middle;background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">محدّث</span>` : ''}</b>
-        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd">تقدم الدرس ${pctv(pg)}٪</span>` : ''}</span>
+        <b class="lt">${bdi(l.title)}</b>
+        <span class="lmeta"><span class="kbd">${tagTxt ? `<span class="chip" style="height:19px;font-size:10.5px;padding:0 7px;vertical-align:middle">${bdi(tagTxt)}</span> · ` : ''}${meta}</span>${pg && !done ? `<span class="kbd">تقدم الدرس ${pctv(pg)}٪</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
       <span class="lgo">${ico('chev', 15)}</span>

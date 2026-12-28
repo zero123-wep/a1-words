@@ -1361,7 +1361,9 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
   border:1px solid var(--line);font-family:inherit;color:var(--ink);text-align:right;cursor:pointer}
 .lrow:active{transform:scale(.985)}
 .lnum{width:36px;height:36px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;font-size:13.5px;font-weight:800;
-  background:rgba(91,52,232,.10);color:var(--sk);border:1px solid rgba(91,52,232,.14)}
+  background:rgba(91,52,232,.10);color:var(--ink);border:1px solid rgba(91,52,232,.14)}
+/* b58: عمود ثابت لشارة «محدّث» — مكانها مايتحركش لما العنوان يلف */
+.lflag{flex:0 0 auto;width:46px;display:flex;align-items:center;justify-content:flex-end}
 .lbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .lt{font-size:13.5px;font-weight:700;line-height:1.55;display:block}
 .lmeta{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1372,7 +1374,7 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 
 /* خلصت = الكارت الملون (أزرق الهوية، هادي مش صارخ) */
 .lrow.done{background:#DCE9FB;border-color:#C7DCF6}
-.lrow.done .lnum{background:var(--card);color:#2B7FE0;border-color:#BFD8F5}
+.lrow.done .lnum{background:var(--card);color:var(--ink);border-color:var(--line2)}
 .lrow.done .lt{color:#153A66;font-weight:700}
 .lrow.done .lmeta .kbd{color:#3C6390}
 .lrow.done .lbar{background:rgba(43,127,224,.20)}
@@ -1381,7 +1383,7 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 
 /* الحالي = تمييز أخف: خلفية فاتحة جدًا + حد أزرق */
 .lrow.cur{background:var(--card);border-color:#2B7FE0;box-shadow:0 0 0 1px #2B7FE0 inset,0 12px 24px -22px rgba(43,127,224,.9)}
-.lrow.cur .lnum{background:#2B7FE0;color:#fff;border-color:transparent}
+.lrow.cur .lnum{background:var(--violet);color:#fff;border-color:transparent}
 .lrow.cur .lt{color:var(--ink);font-weight:800}
 .lrow.cur .lmeta .kbd{color:#1F63B8;font-weight:700}
 .lrow.cur .lgo{color:#2B7FE0}
@@ -1416,7 +1418,7 @@ html[data-theme="dark"] .ltest.next .lmeta{color:#BBD6F7}
 body.has-updbar .screen{padding-top:56px}
 
 /* لسه = أبيض بسيط */
-.lrow.new .lnum{background:rgba(91,52,232,.08);color:var(--sk);border-color:rgba(20,22,31,.08)}
+.lrow.new .lnum{background:rgba(91,52,232,.08);color:var(--ink);border-color:rgba(20,22,31,.08)}
 /* ===== الوضع الليلي: صفوف الدروس (خلصت/الحالي/لسه) ===== */
 html[data-theme="dark"] .lrow.done{background:rgba(43,127,224,.18);border-color:rgba(43,127,224,.45)}
 html[data-theme="dark"] .lrow.done .lt{color:#E3EEFB}
@@ -3107,7 +3109,7 @@ function mdRing(pct, size, stroke, color, track) {
     + `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track || 'rgba(255,255,255,.25)'}" stroke-width="${stroke}"/>`
     + `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color || '#fff'}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}"/></svg>`;
 }
-const MD_SK = [['word', '#5B34E8', 'var(--primary-soft)'], ['grammar', '#2B7FE0', 'var(--info-soft)'], ['listen', '#0E7C7C', '#E2F2F2'], ['read', '#0E9F6E', '#E7F3EA'], ['write', '#8A5800', '#F8EFDC'], ['pron', '#D93B5C', '#FBE9F0'], ['speak', '#8A5800', '#FBEDE6']];
+const MD_SK = [['word', '#5B34E8', 'var(--primary-soft)'], ['grammar', '#2B7FE0', 'var(--info-soft)'], ['listen', '#5B34E8', 'var(--primary-soft)'], ['read', '#0E9F6E', '#E7F3EA'], ['write', '#8A5800', '#F8EFDC'], ['pron', '#D93B5C', '#FBE9F0'], ['speak', '#8A5800', '#FBEDE6']];
 function mdSkillColor(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[1] : 'var(--primary)'; }
 function mdSkillBg(k) { const f = MD_SK.find((x) => x[0] === k); return f ? f[2] : 'var(--primary-soft)'; }
 
@@ -7292,9 +7294,11 @@ function screenSkillLessons(k) {
         const isNew = lessonIsNew(k, l.id);
         return `<button class="lrow ${state}" data-sklesson="${k}:${l.id}" style="--sk:${col}">
       <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
+      <!-- b58: «محدّث» في عمود ثابت جنب الرقم — مكانها مايتحركش لما العنوان يلف -->
+      <span class="lflag">${isNew ? `<span class="chip" style="height:20px;font-size:10.5px;padding:0 7px;background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">محدّث</span>` : ''}</span>
       <span class="lbody">
-        <b class="lt">${bdi(l.title)}${tagTxt ? ` <span class="chip" style="height:20px;font-size:11px;padding:0 8px;vertical-align:middle">${bdi(tagTxt)}</span>` : ''}${isNew ? ` <span class="chip" style="height:20px;font-size:10.5px;padding:0 7px;vertical-align:middle;background:var(--tint-mint);color:var(--on-mint);border-color:var(--tint-mint-line)">محدّث</span>` : ''}</b>
-        <span class="lmeta"><span class="kbd">${meta}</span>${pg && !done ? `<span class="kbd">تقدم الدرس ${pctv(pg)}٪</span>` : ''}</span>
+        <b class="lt">${bdi(l.title)}</b>
+        <span class="lmeta"><span class="kbd">${tagTxt ? `<span class="chip" style="height:19px;font-size:10.5px;padding:0 7px;vertical-align:middle">${bdi(tagTxt)}</span> · ` : ''}${meta}</span>${pg && !done ? `<span class="kbd">تقدم الدرس ${pctv(pg)}٪</span>` : ''}</span>
         ${pg > 0 || done ? `<span class="lbar"><i style="width:${done ? 100 : pg}%"></i></span>` : ''}
       </span>
       <span class="lgo">${ico('chev', 15)}</span>
@@ -17712,7 +17716,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.358';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '0e6dad4';
+const BUILD_SHA = 'dbebc76';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

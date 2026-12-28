@@ -1361,7 +1361,9 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
   border:1px solid var(--line);font-family:inherit;color:var(--ink);text-align:right;cursor:pointer}
 .lrow:active{transform:scale(.985)}
 .lnum{width:36px;height:36px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;font-size:13.5px;font-weight:800;
-  background:rgba(91,52,232,.10);color:var(--sk);border:1px solid rgba(91,52,232,.14)}
+  background:rgba(91,52,232,.10);color:var(--ink);border:1px solid rgba(91,52,232,.14)}
+/* b58: عمود ثابت لشارة «محدّث» — مكانها مايتحركش لما العنوان يلف */
+.lflag{flex:0 0 auto;width:46px;display:flex;align-items:center;justify-content:flex-end}
 .lbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .lt{font-size:13.5px;font-weight:700;line-height:1.55;display:block}
 .lmeta{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1372,7 +1374,7 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 
 /* خلصت = الكارت الملون (أزرق الهوية، هادي مش صارخ) */
 .lrow.done{background:#DCE9FB;border-color:#C7DCF6}
-.lrow.done .lnum{background:var(--card);color:#2B7FE0;border-color:#BFD8F5}
+.lrow.done .lnum{background:var(--card);color:var(--ink);border-color:var(--line2)}
 .lrow.done .lt{color:#153A66;font-weight:700}
 .lrow.done .lmeta .kbd{color:#3C6390}
 .lrow.done .lbar{background:rgba(43,127,224,.20)}
@@ -1381,7 +1383,7 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 
 /* الحالي = تمييز أخف: خلفية فاتحة جدًا + حد أزرق */
 .lrow.cur{background:var(--card);border-color:#2B7FE0;box-shadow:0 0 0 1px #2B7FE0 inset,0 12px 24px -22px rgba(43,127,224,.9)}
-.lrow.cur .lnum{background:#2B7FE0;color:#fff;border-color:transparent}
+.lrow.cur .lnum{background:var(--violet);color:#fff;border-color:transparent}
 .lrow.cur .lt{color:var(--ink);font-weight:800}
 .lrow.cur .lmeta .kbd{color:#1F63B8;font-weight:700}
 .lrow.cur .lgo{color:#2B7FE0}
@@ -1416,7 +1418,7 @@ html[data-theme="dark"] .ltest.next .lmeta{color:#BBD6F7}
 body.has-updbar .screen{padding-top:56px}
 
 /* لسه = أبيض بسيط */
-.lrow.new .lnum{background:rgba(91,52,232,.08);color:var(--sk);border-color:rgba(20,22,31,.08)}
+.lrow.new .lnum{background:rgba(91,52,232,.08);color:var(--ink);border-color:rgba(20,22,31,.08)}
 /* ===== الوضع الليلي: صفوف الدروس (خلصت/الحالي/لسه) ===== */
 html[data-theme="dark"] .lrow.done{background:rgba(43,127,224,.18);border-color:rgba(43,127,224,.45)}
 html[data-theme="dark"] .lrow.done .lt{color:#E3EEFB}
