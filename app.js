@@ -1956,7 +1956,7 @@ function screenQuizPicker() {
     return `<button class="qrow" data-quiz="${o.t}">
       <span class="ic" style="color:var(--violet)">${ico('brain', 18)}</span>
       <span class="tx"><b>${o.ta || o.t}</b><i>${quizScopeText(o.t)}${best ? ' · أحسن نتيجة ' + fmt(best) + '٪' : ''}</i></span>
-      <span class="kbd" style="font-family:Manrope;font-size:11px">${fmt(sc.q)}</span>
+      <span class="kbd" style="font-family:Cairo;font-size:12px;font-weight:700">${cnt(sc.q, 'word')}</span>
     </button>`;
   }).join('');
   return `<div class="screen">
@@ -1973,7 +1973,7 @@ function screenQuizPicker() {
         </div>
         <div class="qbadge">${allBest ? fmt(allBest) + '٪' : 'جديد'}</div>
       </div>
-      ${bc ? `<div class="qnote" style="margin-top:12px">${ico('book',14)} بيركز على ${cnt(bc, 'word')} من دفتر الأخطاء</div>` : ''}
+      ${bc ? `<div class="qnote" style="margin-top:12px">بيركز على ${cnt(bc, 'word')} من دفتر الأخطاء</div>` : ''}
       <div class="row" style="gap:6px;margin-top:12px;justify-content:center;flex-wrap:wrap">
         ${[1, 2, 3].map((r) => `<span class="rtag">${ROUND_INFO[r][0]}</span>`).join('')}
       </div>
@@ -14443,7 +14443,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.338';
+const APP_VER = '5.339';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
