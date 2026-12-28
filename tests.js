@@ -3305,3 +3305,27 @@ check('b80: رد فاضي = فشل عادي (٥٠٢) مش auth-down، والبا
   assert(/I study English every day/.test(p.reply) && !/ASK/.test(p.reply), 'الرد قبل ASK مش صح: ' + JSON.stringify(p));
   return '502 · ASK substring';
 });
+
+check('b81: التلات دوال provider — ملف واحد بدون import نسبي، MAX_MSGS=24، ورد فاضي = 502', () => {
+  ['provider-cloudflare', 'provider-requesty', 'provider-zai'].forEach((n) => {
+    const f = fs.readFileSync(path.join(ROOT, 'supabase/functions/' + n + '/index.ts'), 'utf8');
+    assert(!/from '\.[./]/.test(f), n + ': فيه import نسبي');
+    assert(!/_shared\/guard/.test(f), n + ': لسه بيعتمد على guard');
+    ['function cors(', 'function json(', 'async function userClient(', 'function parseMsgs(', 'async function callProvider(', 'async function limitProvider('].forEach((k) => {
+      assert(f.indexOf(k) >= 0, n + ': الحارس ناقص ' + k);
+    });
+    assert(/const MAX_MSGS = 24/.test(f), n + ': MAX_MSGS مش ٢٤');
+    assert(/const MAX_CHARS = 1200/.test(f), n + ': MAX_CHARS مش ١٢٠٠');
+    assert(/status: 502, reason: 'empty', empty: true/.test(f), n + ': الرد الفاضي مش 502+empty');
+    assert(/import \{ createClient \} from 'https:\/\/esm\.sh/.test(f), n + ': createClient مش من esm.sh');
+    assert(f.indexOf("provider: '" + n + "'") >= 0, n + ': اسم المزوّد مش في الرد');
+  });
+  const cf = fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-cloudflare/index.ts'), 'utf8');
+  assert(cf.indexOf('CF_ACCOUNT_ID') >= 0 && cf.indexOf('CF_AI_TOKEN') >= 0, 'cloudflare: الأسرار مش مقروءة');
+  assert(cf.indexOf('@cf/openai/gpt-oss-20b') >= 0, 'cloudflare: الموديل الافتراضي مش صح');
+  const rq = fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-requesty/index.ts'), 'utf8');
+  assert(rq.indexOf('https://router.requesty.ai/v1') >= 0 && rq.indexOf('REQ_API_KEY') >= 0, 'requesty: الإعداد مش صح');
+  const zai = fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-zai/index.ts'), 'utf8');
+  assert(zai.indexOf('https://api.z.ai/api/paas/v4') >= 0 && zai.indexOf('ZAI_API_KEY') >= 0, 'zai: الإعداد مش صح');
+  return '٣ دوال · ملف واحد';
+});
