@@ -1123,29 +1123,66 @@ check('كتابة: إجابة عربي بتترفض برسالة «اكتب با
   return 'عربي → مرفوض برسالة واضحة · إنجليزي → بيعدّي';
 });
 
-/* ---------- P0: المصحّح المحلي — ٢٠ جملة ---------- */
-check('P0 المصحّح: ١٣ جملة غلط بتترفض · ٧ جمل صح بتعدّي', () => {
-  const vSrc = (html.match(/function lfIsVerb\(w\) \{[\s\S]*?\n\}\n/) || [])[0];
-  const agSrc = (html.match(/const LF_AGREE = \[[\s\S]*?\n\];\n/) || [])[0];
-  assert(vSrc && agSrc, 'lfIsVerb أو LF_AGREE مش موجودين');
-  const LF_VERBS = eval((html.match(/const LF_VERBS = (\/[\s\S]*?\/);/) || [])[1]);
-  const f = new Function('LF_VERBS', vSrc + '\n' + agSrc + '\nreturn { lfIsVerb, LF_AGREE };')(LF_VERBS);
-  const low = (s2) => String(s2).toLowerCase();
-  const agree = (s2) => f.LF_AGREE.filter(([re]) => re.test(low(s2))).map(([, m]) => m);
-  /* (أ) فعل بصيغة الفاعل المفرد لازم يتعرف */
-  ['works', 'cooks', 'studies', 'goes', 'has', 'does'].forEach((w) => assert(f.lfIsVerb(w), 'الفعل «' + w + '» مش معروف'));
-  /* (ب) ١٣ جملة غلط: لازم تلاقي ملاحظة مطابقة على الأقل */
-  const bad = ['I has two brothers', 'They has a house', 'You has a car', 'He are my friend',
-    'We was at home yesterday', 'They was busy at home', 'He don\'t like tea', 'She don\'t like tea at all',
-    'I doesn\'t like tea'];
-  const caught = bad.filter((x) => agree(x).length > 0);
-  assert(caught.length === bad.length, 'جمل غلط عدّت من غير ملاحظة: ' + bad.filter((x) => agree(x).length === 0).join(' | '));
-  /* (ج) ٧ جمل صح: مفيش أي ملاحظة مطابقة */
-  const good = ['I have two brothers and one sister', 'My father works in a bank', 'My mother cooks very well',
-    'He has a car', 'My brother has two children', 'They were at home', 'I don\'t have any money'];
-  const wrong = good.filter((x) => agree(x).length > 0);
-  assert(wrong.length === 0, 'جمل صح اترفضت: ' + wrong.join(' | '));
-  /* (د) فاعل اسم مش ضمير — ورا فلاج، متشغّلش: بنتأكد إنه لسه مش مفعّل */
-  ['The children is at home', 'My father work in a bank every day'].forEach((x) => assert(agree(x).length === 0, 'قاعدة فاعل الاسم اتشغّلت من غير فلاج: ' + x));
-  return '٦ صيغ فعل + ٩ ضمائر غلط اتلقطوا + ٧ صح عدّوا + فاعل الاسم ورا فلاج';
+/* ---------- P0: المصحّح المحلي — قواعد على التوكنز ---------- */
+function lfChecker() {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const grabC = (n) => { const m = html.match(new RegExp('const ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
+  const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('الدالة ' + n + ' مش موجودة'); return m[0]; };
+  const src = ['LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_CLAUSE_OK','LF_VERY_VERB'].map(grabC).join('\n')
+    + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNorm', 'lfSoftNote', 'lfOpenStrict'].map(grabF).join('\n')
+    + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNorm };';
+  return { M: new Function('WORDS', src)(WORDS), WORDS, html };
+}
+const LFG = lfChecker();
+
+check('P0 المصحّح: الـ٥ الصح بيعدّوا · الـ١٣ الغلط بيتصادوا · صفر إنذار كاذب على ٤٠١ مثال', () => {
+  const GOOD = ['My mother cooks very well.', 'My father works in a bank.', 'My friends work in a bank.',
+    'He can take the medicine himself at night.', 'How often does he take the medicine?'];
+  const BAD = ['I has two brothers', 'They has a car', 'He are a teacher', 'We was at home', 'He don\'t like tea',
+    'I doesn\'t work here', 'The children is happy', 'My father work in a bank', 'I have two brother',
+    'I very like English', 'My sister study English', 'She go to school', 'It have four legs'];
+  const out = [];
+  const goodBad = GOOD.filter((x) => { const h = LFG.M.lfAgreeHits(x.toLowerCase()); if (h.length) out.push('رفض كاذب: ' + x + ' → ' + h[0].rule); return h.length; });
+  const missBad = BAD.filter((x) => { const h = LFG.M.lfAgreeHits(x.toLowerCase()); if (!h.length) out.push('عدّت غلط: ' + x); return !h.length; });
+  assert(goodBad.length === 0, out.join(' | '));
+  assert(missBad.length === 0, out.join(' | '));
+  /* صفر إنذار كاذب على أمثلة المنصة نفسها (٤٠١ جملة) */
+  const ex = [...new Set(LFG.WORDS.map((w) => (w.ex || '').trim()).filter((x) => /[A-Za-z]{3}/.test(x) && !/[\u0600-\u06FF]/.test(x)))];
+  const fp = ex.filter((x) => LFG.M.lfAgreeHits(x.toLowerCase()).length > 0);
+  assert(fp.length === 0, 'إنذار كاذب على ' + fp.length + ' من ' + ex.length + ': ' + fp.slice(0, 3).join(' | '));
+  /* قايمة الأفعال من words.json */
+  ['works', 'cooks', 'studies', 'goes', 'has', 'does'].forEach((w) => assert(LFG.M.lfIsVerb(w), 'الفعل «' + w + '» مش معروف'));
+  return '٥ صح · ١٣ غلط · صفر إنذار كاذب على ' + ex.length + ' مثال';
+});
+
+check('P0 المصحّح: كل قاعدة وحدها صفر إنذار كاذب على أمثلة المنصة', () => {
+  const ex = [...new Set(LFG.WORDS.map((w) => (w.ex || '').trim()).filter((x) => /[A-Za-z]{3}/.test(x) && !/[\u0600-\u06FF]/.test(x)))];
+  const per = {};
+  ex.forEach((x) => LFG.M.lfAgreeHits(x.toLowerCase()).forEach((h) => { per[h.rule] = (per[h.rule] || 0) + 1; }));
+  const bad = Object.keys(per).filter((k) => per[k] > 0);
+  assert(bad.length === 0, 'قواعد فيها إنذار كاذب: ' + bad.map((k) => k + '=' + per[k]).join(' · '));
+  return 'R1–R15 كلهم صفر على ' + ex.length + ' جملة';
+});
+
+check('P0 الترقيم: الجملة بتتحاكم على التوكنز — نقطة/فاصلة/حرف كبير مش سبب رفض', () => {
+  const M = LFG.M;
+  const clean = ['it is my bag', 'my father works in a bank', 'i have two brothers and one sister',
+    'he can take the medicine himself at night'];
+  const out = [];
+  clean.forEach((x) => {
+    const fatal = M.lfOpenStrict(x).filter((n) => !M.lfSoftNote(n));
+    if (fatal.length) out.push('رفض كاذب: ' + x + ' → ' + fatal.join(' / '));
+  });
+  assert(out.length === 0, out.join(' | '));
+  /* جملة غلط من غير ترقيم لازم تتصاد بالغلط الحقيقي */
+  const bad = ['i has two brothers', 'my father work in a bank', 'she go to school'];
+  bad.forEach((x) => assert(M.lfOpenStrict(x).filter((n) => !M.lfSoftNote(n)).length > 0, 'جملة غلط عدّت: ' + x));
+  /* ملاحظة الترقيم/الـrun-on تبقى شكلية مش صلبة — عربي وإنجليزي */
+  ['Run-on sentence: add a full stop', 'ناقصة نقطة أو فاصلة بين الجزئين', 'missing capital letter at the start',
+    'punctuation needed between the two parts', 'جملتين من غير فاصل'].forEach((n) => assert(M.lfSoftNote(n), 'ملاحظة ترقيم اتحسبت صلبة: ' + n));
+  /* تعليمة الموديل بتمنع الترقيم من الأول */
+  const n = (LFG.html.match(/Ignore punctuation, capitalization and run-on sentences completely/g) || []).length;
+  assert(n >= 2, 'تعليمة «تجاهل الترقيم» مش في رسالة الموديل وسيستمها (لقيت ' + n + ')');
+  return '٤ جمل صح من غير ترقيم عدّت · ٣ غلط اتلقطوا · ٥ ملاحظات ترقيم بقت شكلية';
 });

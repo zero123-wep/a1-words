@@ -10951,7 +10951,7 @@ function lfOpenJudge(txt, st) {
   const raw = String(txt || '').trim();
   const toks = raw.split(/\s+/).filter(Boolean);
   const low = raw.toLowerCase();
-  const hasVerb = toks.some((t) => { const c = t.toLowerCase().replace(/[^a-z']/g, ''); return lfIsVerb(c) || /'(m|s|re|ve|ll|d)$/.test(c); });
+  const hasVerb = toks.some((t) => { const c = t.toLowerCase().replace(/[^a-z']/g, ''); return lfIsVerb(c) || lfVerbDoubt(c) || /'(m|s|re|ve|ll|d)$/.test(c); });
   const content = toks.map((t) => t.toLowerCase().replace(/[^a-z']/g, '')).filter((t) => t && t.length > 1 && !LF_STOP.test(t));
   const errs = [];
   if (/\bfrom in\b/i.test(low)) errs.push('«from in Egypt» غلط — قول «from Egypt».');
@@ -10962,8 +10962,6 @@ function lfOpenJudge(txt, st) {
   if (!hasVerb) notes.unshift('الجملة محتاجة فعل: am / is / are / have / like / go …');
   if (!content.length) notes.push('اكتب كلمة معنى حقيقية بترد على السؤال (اسم، مكان، حاجة بتحبها…).');
   if (!notes.length) {
-    if (/^[a-z]/.test(raw)) notes.push('ابدأ الجملة بحرف كبير.');
-    else if (!/[.!?]$/.test(raw)) notes.push('اقفل الجملة بنقطة.');
   }
   const ok = toks.length >= min && hasVerb && content.length > 0;
   return { ok: ok, notes: notes.slice(0, 2), words: toks.length };
@@ -10980,34 +10978,125 @@ function lfIsVerb(w) {
   return base !== c && LF_VERBS.test(base);
 }
 /* قواعد مطابقة الفاعل والفعل — ضمائر بس (دقة عالية، صفر إنذارات كاذبة) */
+/* ---------- قايمة الأفعال: مصدرها words.json نفسه (١١٨٤ كلمة) ----------
+   علامة الفعل: الترجمة العربي فيها كلمة بصيغة المضارع (تبدأ بـ ي / ت / أ).
+   أي فعل مش معروف مايتعاملش كغلط — الشك يعدّي. */
+let LF_VSET = null;
+function lfVerbSet() {
+  if (LF_VSET) return LF_VSET;
+  const s = new Set();
+  try {
+    (typeof WORDS !== 'undefined' ? WORDS : []).forEach((w) => {
+      const en = String((w && w.en) || '').toLowerCase().trim();
+      if (!/^[a-z]{2,}$/.test(en)) return;
+      const toks = String((w && w.ar) || '').match(/[\u0621-\u064A]+/g) || [];
+      if (toks.some((t) => 'يتبأ'.indexOf(t[0]) >= 0)) s.add(en);
+    });
+  } catch (e) {}
+  return (LF_VSET = s);
+}
+/* تصريفات الكلمة اللي بترجع للأصل: works→work · studies→study · goes→go · watches→watch */
+function lfVerbForms(w) {
+  const c = String(w || '').toLowerCase().replace(/[^a-z']/g, '');
+  const out = [c];
+  if (/ies$/.test(c)) out.push(c.slice(0, -3) + 'y');
+  if (/(ches|shes|xes|sses)$/.test(c)) out.push(c.slice(0, -2));
+  if (/es$/.test(c)) out.push(c.slice(0, -2));
+  if (/s$/.test(c)) out.push(c.slice(0, -1));
+  if (/ing$/.test(c)) out.push(c.slice(0, -3), c.slice(0, -3) + 'e');
+  if (/ed$/.test(c)) out.push(c.slice(0, -2), c.slice(0, -1));
+  return out;
+}
+function lfIsVerb(w) {
+  return lfVerbForms(w).some((c) => LF_VERBS.test(c) || lfVerbSet().has(c));
+}
+/* صيغة فعل مش معروفة (s / es / ed / ing) = احتمال فعل، مش دليل غلط */
+function lfVerbDoubt(w) {
+  const c = String(w || '').toLowerCase().replace(/[^a-z']/g, '');
+  return c.length > 3 && /(s|es|ed|ing)$/.test(c);
+}
+/* قواعد مطابقة الفاعل/الفعل — كلها على التوكنز، مش regex على أزواج كلمات
+   (regex مش بيرجّع مطابقات متراكبة: «my father work» بيمسك «my father» ويفوّت «father work») */
 const LF_AGREE = [
-  [/\bi\s+has\b/, 'مع I بنقول «have» مش «has».'],
-  [/\b(you|we|they)\s+has\b/, 'مع you / we / they بنقول «have» مش «has».'],
-  [/\b(he|she|it)\s+have\b/, 'مع he / she / it بنقول «has» مش «have».'],
-  [/\bi\s+(is|are)\b/, 'مع I بنقول «am» مش «is / are».'],
-  [/\b(he|she|it)\s+are\b/, 'مع he / she / it بنقول «is» مش «are».'],
-  [/\b(you|we|they)\s+is\b/, 'مع you / we / they بنقول «are» مش «is».'],
-  [/\b(i|he|she|it)\s+were\b/, 'مع I / he / she / it بنقول «was» مش «were».'],
-  [/\b(you|we|they)\s+was\b/, 'مع you / we / they بنقول «were» مش «was».'],
-  [/\b(i|you|we|they)\s+(doesn't|isn't|wasn't|hasn't)\b/, 'مع I / you / we / they: «don\'t» · «aren\'t» · «weren\'t» · «haven\'t».'],
-  [/\b(he|she|it)\s+(don't|aren't|weren't|haven't)\b/, 'مع he / she / it: «doesn\'t» · «isn\'t» · «wasn\'t» · «hasn\'t».']
+  [['i'], ['has'], 'مع I بنقول «have» مش «has».'],
+  [['you', 'we', 'they'], ['has'], 'مع you / we / they بنقول «have» مش «has».'],
+  [['he', 'she', 'it'], ['have'], 'مع he / she / it بنقول «has» مش «have».'],
+  [['i'], ['is', 'are'], 'مع I بنقول «am» مش «is / are».'],
+  [['he', 'she', 'it'], ['are'], 'مع he / she / it بنقول «is» مش «are».'],
+  [['you', 'we', 'they'], ['is'], 'مع you / we / they بنقول «are» مش «is».'],
+  [['i', 'he', 'she', 'it'], ['were'], 'مع I / he / she / it بنقول «was» مش «were».'],
+  [['you', 'we', 'they'], ['was'], 'مع you / we / they بنقول «were» مش «was».'],
+  [['i', 'you', 'we', 'they'], ["doesn't", "isn't", "wasn't", "hasn't"], 'مع I / you / we / they: «don\'t» · «aren\'t» · «weren\'t» · «haven\'t».'],
+  [['he', 'she', 'it'], ["don't", "aren't", "weren't", "haven't"], 'مع he / she / it: «doesn\'t» · «isn\'t» · «wasn\'t» · «hasn\'t».']
 ];
+const LF_AUX = /^(do|does|did|can|could|will|would|should|must|may|might|have|has|is|are|was|were|am|be|been)$/;
+const LF_SING = ['father', 'mother', 'brother', 'sister', 'friend', 'teacher', 'son', 'daughter', 'child', 'man', 'woman', 'city', 'house', 'car', 'name', 'phone', 'uncle', 'aunt', 'cousin', 'neighbour', 'boss', 'doctor', 'nurse', 'student', 'family', 'country', 'school', 'office', 'company', 'flat', 'park', 'shop', 'job', 'exam', 'word', 'sentence', 'question', 'answer', 'book', 'film', 'day', 'year', 'month', 'week', 'money', 'water', 'food', 'tea', 'coffee', 'time', 'place', 'thing', 'person'];
+const LF_PLUR = ['children', 'people', 'men', 'women', 'feet', 'teeth', 'parents', 'grandparents', 'police'];
+const LF_PLUR_BE = /^(is|was|has|does|doesn't|isn't|wasn't|hasn't)$/;
+const LF_NUM = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'many', 'several'];
+/* حرس الأرقام: وحدات القياس والكسور — «two hundred pounds» · «six o'clock» */
+const LF_NUM_GUARD = ['hundred', 'thousand', 'million', 'billion', 'percent', 'o\'clock', 'hours', 'minutes', 'days', 'years', 'months', 'weeks', 'kilos', 'metres', 'meters', 'litres', 'liters', 'pounds', 'dollars', 'euros', 'degrees'];
+/* very + فعل: قايمة مغلقة لأفعال مش صفات كمان («very clean» صفة صح) */
+const LF_VERY_VERB = ['like', 'love', 'want', 'need', 'hate', 'enjoy', 'prefer', 'go', 'come', 'study', 'play', 'eat', 'drink', 'speak', 'read', 'write', 'learn', 'teach', 'watch', 'listen', 'walk', 'run', 'sleep', 'swim', 'buy', 'sell', 'travel', 'visit', 'try', 'use', 'help'];
+const LF_CLAUSE_OK = /^(and|but|or|so|because|if|when|while|that|then|also|too|now|today|yesterday)$/;
+function lfToks(low) {
+  return String(low || '').replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+}
+function lfThird(v) {
+  const c = String(v || '').toLowerCase();
+  if (LF_3S_MAP[c]) return LF_3S_MAP[c];
+  if (/(s|sh|ch|x|z)$/.test(c)) return c + 'es';
+  if (/[^aeiou]y$/.test(c)) return c.slice(0, -1) + 'ies';
+  return c + 's';
+}
+/* كل قواعد المطابقة، كل واحدة باسمها عشان تتقاس لوحدها */
+function lfAgreeHits(low) {
+  const hits = [];
+  const t = lfToks(low);
+  for (let i = 0; i < t.length - 1; i++) {
+    const a = t[i], b = t[i + 1], prev = i ? t[i - 1] : '';
+    /* R1–R10: ضمير + فعل مساعد */
+    LF_AGREE.forEach(([prons, verbs, msg], k) => {
+      if (prons.indexOf(a) < 0 || verbs.indexOf(b) < 0) return;
+      if (k === 5 && prev && !LF_CLAUSE_OK.test(prev)) return;   /* who called you is — you مفعول */
+      if (k === 6 && a !== 'i' && /^if$/.test(prev)) return;     /* If he were — شرط تخيلي */
+      const rule = 'R' + (k + 1);
+      if (!hits.some((h) => h.rule === rule)) hits.push({ rule, msg });
+    });
+    /* R11: فاعل جمع مغلق + is/was/has/does */
+    if (LF_PLUR.indexOf(a) >= 0 && LF_PLUR_BE.test(b)) hits.push({ rule: 'R11', msg: '«' + a + '» جمع، فبنقول are / were / have مش «' + b + '».' });
+    /* R12: he/she/it + فعل في صيغة الأساس — حرس: أداة قبله أو بعده */
+    if (a === 'he' || a === 'she' || a === 'it') {
+      if (!LF_AUX.test(prev) && !LF_AUX.test(b) && !/s$/.test(b) && lfIsVerb(b)) {
+        hits.push({ rule: 'R12', msg: 'مع he/she/it الفعل بياخد s: «' + lfThird(b) + '» مش «' + b + '».' });
+      }
+    }
+    /* R13: فاعل اسم مفرد مغلق + فعل في صيغة الأساس */
+    if (LF_SING.indexOf(a) >= 0 && !LF_AUX.test(b) && !/s$/.test(b) && lfIsVerb(b)) {
+      hits.push({ rule: 'R13', msg: 'مع الفاعل المفرد الفعل بياخد s: «' + lfThird(b) + '» مش «' + b + '».' });
+    }
+    /* R14: رقم + اسم مفرد — بحرس الوحدات */
+    if (LF_NUM.indexOf(a) >= 0 && LF_SING.indexOf(b) >= 0 && !/s$/.test(b) && LF_NUM_GUARD.indexOf(b) < 0 && !lfIsVerb(b)) {
+      hits.push({ rule: 'R14', msg: 'بعد الرقم الاسم بيبقى جمع: «' + b + 's» مش «' + b + '».' });
+    }
+    /* R15: very + فعل */
+    if ((a === 'very' || a === 'too') && LF_VERY_VERB.indexOf(b) >= 0) {
+      hits.push({ rule: 'R15', msg: 'very بتوصف صفة مش فعل — قول: I like English very much.' });
+    }
+  }
+  return hits;
+}
 
+/* التطبيع: المستخدم بيكتب بالريكورد، والريكورد مش بينزّل ترقيم — فالتطبيع قبل أي حكم */
+function lfNorm(txt) {
+  return String(txt || '').replace(/[.,!?;:'"«»()\[\]\-–—…]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+}
 function lfOpenStrict(txt) {
   const notes = [];
   const raw = String(txt || '').trim();
-  const low = raw.toLowerCase();
+  const low = lfNorm(raw);
   /* مطابقة الفاعل والفعل أول حاجة — الغلطة الحقيقية قبل أي عدّاد */
-  LF_AGREE.forEach(([re, msg]) => { if (re.test(low)) notes.push(msg); });
-  /* he/she/it + فعل من غير s */
-  const segs = low.match(/\b(he|she|it)\s+([a-z']+)/g) || [];
-  segs.forEach((seg) => {
-    const v = seg.split(/\s+/)[1] || '';
-    if (!LF_3S.test(v)) return;
-    const fixed = LF_3S_MAP[v] || (v + 's');
-    const n = 'مع he/she/it الفعل بياخد s: «' + fixed + '» مش «' + v + '».';
-    if (notes.indexOf(n) < 0) notes.push(n);
-  });
+  lfAgreeHits(low).forEach((h) => { if (notes.indexOf(h.msg) < 0) notes.push(h.msg); });
   /* by مكان buy */
   if (/\b(want|wants|need|needs|try|tries|tried|going|go|goes)\s+(to\s+)?by\b/.test(low)) notes.push('المفروض «buy» (يشتري) مش «by».');
   if (/\bfrom in\b/.test(low)) notes.push('«from in» غلط — قول «from».');
@@ -11030,8 +11119,7 @@ function lfOpenStrict(txt) {
   /* فعل في أول الجملة من غير فاعل */
   const firstW = (low.match(/^\s*([a-z']+)/) || [])[1] || '';
   if (LF_3S.test(firstW)) notes.push('الجملة محتاجة فاعل قبل الفعل: I / he / she / they … (' + firstW + ' لوحدها مش جملة).');
-  if (raw && !/[.!?]$/.test(raw)) notes.push('اقفل الجملة بنقطة.');
-  if (raw && /^[a-z]/.test(raw)) notes.push('ابدأ الجملة بحرف كبير.');
+  /* مفيش أي حكم على الترقيم: المستخدم بيكتب بالريكورد والريكورد مش بينزّل نقط ولا فواصل */
   return notes;
 }
 function lfMinWords(st) { const n = Number(st && st.minWords); return n >= 3 ? n : 5; }
@@ -11042,13 +11130,14 @@ function lfMinWordsTxt(st) { const n = lfMinWords(st); return LF_NUMW[n] || fmt(
 async function aiOpenReview(text, question) {
   if (typeof aiOnline !== 'function' || !aiOnline()) return null;
   const msg = 'Open writing task for an A1 Egyptian learner.'
+    + '\nThe learner speaks their answer by voice dictation. Ignore punctuation, capitalization and run-on sentences completely — never mention them. Judge only the words and the grammar.'
     + '\nQuestion given: "' + String(question || '').slice(0, 180) + '".'
     + '\nLearner answer: "' + String(text || '').slice(0, 300) + '".'
     + '\nReply in EXACTLY this format and nothing else:'
     + '\nFirst line: OK (understandable, no clear grammar mistake) or MISTAKE.'
-    + '\nThen up to 3 lines, each ONE short note in Egyptian Arabic about a clear mistake in HIS OWN sentence (verb form, wrong word, preposition, word order, missing punctuation). No praise, no greeting, no model sentence, no «الصح».';
+    + '\nThen up to 3 lines, each ONE short note in Egyptian Arabic about a clear mistake in HIS OWN sentence (verb form, wrong word, preposition, word order, never punctuation, capitalization or run-on). No praise, no greeting, no model sentence, no «الصح».';
   try {
-    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short A1 English sentence. Output only OK or MISTAKE on the first line, then up to 3 very short notes in Egyptian Arabic.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
+    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short A1 English sentence. The learner speaks their answer by voice dictation. Ignore punctuation, capitalization and run-on sentences completely — never mention them. Judge only the words and the grammar. Output only OK or MISTAKE on the first line, then up to 3 very short notes in Egyptian Arabic.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
     const lines = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
     if (!lines.length) return null;
     const first = lines[0].toLowerCase();
@@ -11073,7 +11162,7 @@ function openNoteOnAnswer(n, answer) {
 }
 
 /* ملاحظة «شكلية» (نقطة/حرف كبير) ما تسقّطش الجملة — بتتقال بالاسم وبس */
-function lfSoftNote(n) { return /نقطة|حرف كبير|فاصلة|فاصل|comma|period|capital/i.test(String(n || '')); }
+function lfSoftNote(n) { return /نقطة|فاصلة|فاصل|حرف كبير|جملتين|جملة واحدة|جزئين|ترقيم|comma|period|capital|punctuation|full stop|run-on|run on|sentence/i.test(String(n || '')); }
 function lfOpenCheck(txt, st) {
   const min = lfMinWords(st);
   const toks = String(txt || '').split(/\s+/).filter(Boolean);
