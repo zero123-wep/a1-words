@@ -67,7 +67,7 @@ async function cloudWipeAll() {
   const token = s && s.access_token;
   if (!uid || !token) return { ok: false, reason: 'no_user' };
   const detail = {};
-  const tables = WIPE_TABLES.filter((t) => CLOUD.bookSync || (t !== 'user_book' && t !== 'user_stats'));
+  const tables = WIPE_TABLES;
   for (const t of tables) {
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
     detail[t] = { ok: r.ok, status: r.status || 0 };

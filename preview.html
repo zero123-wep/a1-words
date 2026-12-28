@@ -2863,7 +2863,7 @@ function screenQuizPicker() {
     const best = (S.quizBest || {})[o.t];
     return `<button class="qrow" ${unlocked ? `data-quiz="${o.t}"` : 'disabled'} style="${unlocked ? '' : 'opacity:.5'}">
       <span class="ic" style="color:${unlocked ? 'var(--violet)' : 'var(--muted)'}">${ico(unlocked ? 'brain' : 'lock', 18)}</span>
-      <span class="tx"><b>${o.ta || o.t}</b><i>${unlocked ? (best ? 'أحسن نتيجة ' + fmt(best) + '%' : 'جاهز للاختبار') : 'يتفتح عند ' + fmt(40) + '%'}</i></span>
+      <span class="tx"><b>${o.ta || o.t}</b><i>${unlocked ? (best ? 'أحسن نتيجة ' + fmt(best) + '٪' : 'جاهز للاختبار') : 'يتفتح عند ' + fmt(40) + '%'}</i></span>
       <span class="kbd" style="font-family:Manrope;font-size:10.5px">${unlocked ? fmt(st.pool.length) : ''}</span>
     </button>`;
   }).join('');
@@ -2878,7 +2878,7 @@ function screenQuizPicker() {
           <div class="kbd" style="font-weight:800">اختبار شامل على اللي ذاكرته</div>
           <div style="font-family:Manrope;font-size:34px;font-weight:800;letter-spacing:-1.2px;margin-top:2px">${fmt(allN)} <span style="font-size:13px;color:var(--violet);font-family:Cairo">سؤال</span></div>
         </div>
-        <div class="qbadge">${allBest ? fmt(allBest) + '%' : 'جديد'}</div>
+        <div class="qbadge">${allBest ? fmt(allBest) + '٪' : 'جديد'}</div>
       </div>
       ${bc ? `<div class="qnote" style="margin-top:12px">${ico('book',14)} بيركز على ${cnt(bc, 'word')} من دفتر الأخطاء</div>` : ''}
       <div class="row" style="gap:6px;margin-top:12px;justify-content:center;flex-wrap:wrap">
@@ -4891,7 +4891,8 @@ function skillLessonList(k) {
       const sc = sndGroupScore(l.sound);
       const all = sc[1] || 0, okn = sc[0] || 0;
       const pr = lessonRec('pron', l.id);
-      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: 'صوت', lvl: l.lvl, done: pr.done, prog: pr.done ? 100 : (all ? Math.round((okn / all) * 100) : 0) };
+      const stat = pr.done ? 'خلصت · افتحه للمراجعة' : (all && okn ? fmt(okn) + ' من ' + fmt(all) : 'لسه ما بدأتش');
+      return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: stat, lvl: l.lvl, done: pr.done, prog: pr.done ? 100 : (all ? Math.round((okn / all) * 100) : 0) };
     }
     const us = l.units.map((n) => UNITS_N[n]).filter(Boolean);
     let count = 0;
@@ -10581,12 +10582,20 @@ function lfProg(k, id) {
     return Math.max(0, Math.min(100, Math.round((p.best / p.total) * 100)));
   } catch (e) { return 0; }
 }
+/* خطأ محاولة سابقة بيوصف لحظة — مش حالة. بنرميه عند أي دخول، ونسيب الموضع */
+function lfDropStaleErrors(L) {
+  if (!L) return;
+  try { if (L.spk && L.spk.state === 'error') L.spk = null; } catch (e) {}
+  try { if (L.res && L.res.state === 'error') L.res = null; } catch (e) {}
+  try { if (L.ai && L.ai.res && L.ai.res.state === 'error') L.ai = null; } catch (e) {}
+}
 function lfStart(k, id) {
   /* لو راجع لنفس الدرس اللي سايبه في النص: نكمّل من مكانه بدل ما نرجّع من الأول */
   const keep = LF && LF.k === k && String(LF.id) === String(id) && !LF.done && LF.i < (LF.steps || []).length;
   const r = keep ? LF : lfBuild(k, id);
   if (!r) { toast('الدرس ده مش جاهز لسه'); return; }
   try { SRES = null; } catch (e2) {}
+  lfDropStaleErrors(r);
   LF = r; LF._step = LF.i; go('lflow', { k: k, id: id });
 }
 function lfSaveDone() {
@@ -13525,7 +13534,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.258';
+const APP_VER = '5.260';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13629,7 +13638,7 @@ function render() {
   const sameRoute = want === lastRouteKey;
   lastRouteKey = want;
   /* دخول شاشة درس جديدة = أي حالة خطأ قديمة من محاولة سابقة تتمسح */
-  if (!sameRoute && route.name === 'lflow') { try { SRES = null; } catch (e2) {} }
+  if (!sameRoute && route.name === 'lflow') { try { SRES = null; } catch (e2) {} lfDropStaleErrors(typeof LF !== 'undefined' ? LF : null); }
   const app = $('#app');
   try { const nv = $('#nav'); if (nv) nv.style.display = ''; } catch (e) {}
   let html = '';
@@ -14348,7 +14357,7 @@ async function cloudWipeAll() {
   const token = s && s.access_token;
   if (!uid || !token) return { ok: false, reason: 'no_user' };
   const detail = {};
-  const tables = WIPE_TABLES.filter((t) => CLOUD.bookSync || (t !== 'user_book' && t !== 'user_stats'));
+  const tables = WIPE_TABLES;
   for (const t of tables) {
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
     detail[t] = { ok: r.ok, status: r.status || 0 };
