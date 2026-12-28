@@ -2443,7 +2443,7 @@ function _icoBuild(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['skills', 'المهارات', IC.shield], ['talk', 'محادثة', IC.chat], ['book', 'أخطاء', IC.book], ['progress', 'تقدمي', IC.chart]];
+const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['skills', 'المهارات', IC.shield], ['talk', 'محادثة', IC.chat], ['book', 'مراجعة', IC.book], ['progress', 'تقدمي', IC.chart]];
 let route = { name: 'home' };
 function go(name, params = {}) { route = { name, ...params }; render(); }
 function renderNav() {
@@ -13054,7 +13054,8 @@ const AI_TALK_SYS = 'You are a real English TUTOR running one short speaking ses
   + '(5) Use the lesson words when they fit, and repeat a word he got wrong two turns later. '
   + '(6) Get slightly harder as you go. '
   + '(7) Never invent a name, a number, or a fact about him. '
-  + '(8) Reply with JSON only: {"say":"...","note":"...","ask":"..."} - all three required, nothing outside the JSON. '
+  + '(8) Reply with JSON only: {"say":"...","note":"...","ask":"...","understood":true} - all required, nothing outside the JSON. '
+  + '(11) If he says he does not understand the question (in Arabic or English), set "understood":false, put the Arabic meaning of THAT question in «note» plus one short explanation, and put the SAME question back in «ask». Never move to a new question in that turn. '
   + '(9) If he asks your name or his own name, answer from CONTEXT; never say you do not know it. '
   + '(10) NEVER ask a question you already asked. The list ASKED ALREADY in CONTEXT is what you asked before - do not repeat or paraphrase any of them. If you have nothing new to ask, do not ask: say one short comment instead and leave «ask» empty. ';
 /* الاسم من الحساب — مش بنسأله كل مرة */
@@ -13071,7 +13072,7 @@ function talkSys(topicEn, extra) {
 }
 const AI_V3 = 'watch|play|study|like|live|work|want|need|eat|drink|read|write|speak|come|make|take|get|know|think|see|look|help|open|close|start|finish|love|hate|walk|run|swim|sleep|wear|buy|say|tell|give|use|try|carry|wash|fix|miss|pass|teach|cook|clean|drive|ride|sit|stand|feel|call|ask|answer|listen|travel|visit|learn|remember|forget|understand|change|choose|pay|send|bring|sing|dance|draw|paint|count|smile|fly|meet|leave|arrive|stop|turn|show|push|pull';
 const AI_RE3 = new RegExp('\\b(he|she|it)\\s+(not\\s+)?(' + AI_V3 + ')\\b', 'gi');
-const AI_GRAMMAR_TAGS = ['be', 'dont', 'has', '3s', 'q', 'an', 'apos', 'I', 'prep'];
+const AI_GRAMMAR_TAGS = ['be', 'dont', 'has', '3s', 'q', 'an', 'apos', 'I', 'prep', 'plural'];
 const AI_IRR3 = { go: 'goes', do: 'does', have: 'has', be: 'is' };
 const AI_APOS = { dont: "don't", doesnt: "doesn't", didnt: "didn't", cant: "can't", wont: "won't", isnt: "isn't", arent: "aren't", wasnt: "wasn't", werent: "weren't", havent: "haven't", hasnt: "hasn't", im: "I'm", ive: "I've", youre: "you're", theyre: "they're", hes: "he's", shes: "she's" };
 const AI_WHY = {
@@ -13135,6 +13136,16 @@ function aiRulesFix(text) {
   s = s.replace(/\b(an)\s+([bcdfgjklmnpqrstvwxyz]\w*)/gi, (m, a, w) => {
     if (/^(hour|honest|honor|honour)/i.test(w)) return m;
     push('an'); return a.replace(/an/i, (x) => (x[0] === 'A' ? 'A' : 'a')) + ' ' + w;
+  });
+  /* رقم أكبر من ١ + اسم مفرد → جمع: «two brother» → «two brothers» */
+  s = s.replace(/\b(two|three|four|five|six|seven|eight|nine|ten|[2-9]|10)\s+([A-Za-z]{3,})\b/gi, (m, num, w) => {
+    const low = String(w).toLowerCase();
+    const IRREG = ['people', 'children', 'men', 'women', 'feet', 'teeth', 'sheep', 'fish', 'mice', 'money', 'time', 'water',
+      'bread', 'rice', 'homework', 'information', 'news', 'police', 'staff', 'deer', 'clock', 'bedroom', 'pence', 'series'];
+    if (/s$/.test(low) || IRREG.indexOf(low) > -1) return m;
+    push('plural');
+    const pl = /(ch|sh|x|z|ss)$/.test(low) ? w + 'es' : (/[^aeiou]y$/.test(low) ? w.slice(0, -1) + 'ies' : w + 's');
+    return num + ' ' + pl;
   });
   s = s.replace(/\bi\b/g, () => { push('I'); return 'I'; });
   if (/^[a-z]/.test(s)) { s = s[0].toUpperCase() + s.slice(1); push('cap'); }
@@ -13516,9 +13527,17 @@ function talkSend() {
   aiCall(msgs, { timeout: 15000, maxTokens: 320, expect: 'json' }).then((raw) => {
     if (!TALK || TALK.tok2 !== tTok) return;   /* رد متأخر بعد ما المهلة قفلت: مايتضافش */
     const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا بناء محلي كامل — مفيش قص */
-    /* ممنوع نفس السؤال يتكرر: لو الموديل أعاد سؤال اتسأل، بنجيبه من بنك محلي */
-    if (turn.ask && talkAskedBefore(turn.ask)) turn.ask = talkFreshAsk();
-    if (turn.ask) { TALK.asked = (TALK.asked || []).concat([turn.ask]).slice(-12); }
+    /* «مش فاهم»: نعيد نفس السؤال بشرح — مش سؤال جديد، ومش بنسجله كسؤال جديد */
+    if (turn.understood === false) {
+      const lastQ = (TALK.asked || []).slice(-1)[0] || '';
+      turn.ask = lastQ || turn.ask;
+      if (!turn.say) turn.say = 'No problem.';
+      if (!turn.note) turn.note = 'معلش — هقوله تاني بالراحة.';
+    } else {
+      /* ممنوع نفس السؤال يتكرر: لو الموديل أعاد سؤال اتسأل، بنجيبه من بنك محلي */
+      if (turn.ask && talkAskedBefore(turn.ask)) turn.ask = talkFreshAsk();
+      if (turn.ask) { TALK.asked = (TALK.asked || []).concat([turn.ask]).slice(-12); }
+    }
     const idx = TALK.msgs.length;
     TALK.msgs.push({ role: 'assistant', say: turn.say, note: turn.note, ask: turn.ask, content: turn.say });
     TALK.busy = false; render();
@@ -13527,9 +13546,18 @@ function talkSend() {
   }).catch((e) => {
     if (!TALK) return;
     TALK.busy = false;
+    /* المدرّب مش متاح؟ المحادثة ما تقفش: رد محلي كامل (تصحيح بالقواعد + سؤال) والسبب تحت */
+    const local = talkTurn('', txt);
+    if (local.understood === false) {
+      local.ask = (TALK.asked || []).slice(-1)[0] || '';
+      local.say = 'No problem.';
+      if (!local.note) local.note = 'معلش — هقوله تاني بالراحة.';
+    }
+    TALK.msgs.push({ role: 'assistant', say: local.say, note: local.note, ask: local.ask, content: local.say, offline: true });
+    if (local.ask && local.understood !== false) TALK.asked = (TALK.asked || []).concat([local.ask]).slice(-12);
     TALK.err = talkErrText(e);
-    if (TALK.call) { TALK.call = false; TALK.st = 'idle'; try { ttsStop(); srStop(); } catch (err) {} }
     render();
+    if (TALK.call) callSay(local.say + (local.ask ? ' ' + local.ask : ''));
   });
 }
 /* سبب الفشل الحقيقي — بدل ما المحادثة تسكت */
@@ -13656,13 +13684,22 @@ function talkFreshAsk() {
   const t = String((TALK && TALK.t && (TALK.t.en || TALK.t.words)) || 'your day');
   return 'What else can you tell me about ' + t + '?';
 }
+/* الطالب بيقول إنه مش فاهم السؤال — بالعربي أو بالإنجليزي */
+function talkNoUnderstand(t) {
+  const s = String(t || '').toLowerCase().replace(/[^a-z\u0600-\u06FF ]/g, ' ');
+  return /(don t|do not|dont|cant|can not)\s+(understand|get it|follow)|what does .* mean|مش فاهم|مش فاهمة|مش فاهمه|مش عارف|مش عارفة|مش واضح|مش مفهوم|ما فهمت|مافهمتش|مفهمتش/.test(s);
+}
+
 function talkTurn(raw, said) {
   const j = (typeof aiParseJson === 'function') ? (aiParseJson(raw) || null) : null;
   const clean = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 200);
   if (j && typeof j === 'object') {
     const say = clean(j.say, 180), note = clean(j.note, 160), ask = clean(j.ask, 160);
-    if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, fromJson: true };
+    const understood = (j.understood === false || j.understood === 'false') ? false : true;
+    if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, understood: understood, fromJson: true };
   }
+  /* الطالب بيقول مش فاهم: مسار شرح، مش سؤال جديد — بيتعرف محليًا كمان */
+  if (talkNoUnderstand(said)) return { say: '', note: '', ask: '', understood: false, fromJson: false };
   /* احتياطي محلي: تصحيح بالقواعد + سطر عربي + سؤال بسيط — كله كامل، صفر قص */
   const r = (typeof aiRulesFix === 'function') ? aiRulesFix(said) : { ok: true, fixed: said, why: '' };
   const fixed = String((r && r.fixed) || said || '').trim();
@@ -13783,25 +13820,26 @@ function talkRepClean(j, mine) {
 }
 function talkReview() {
   if (!TALK || TALK.busy) return;
-  const mine = TALK.msgs.filter((m) => m.role === 'user').map((m) => m.content);
+  const msgs = TALK.msgs || [];
+  const mine = msgs.filter((m) => m.role === 'user').map((m) => m.content);
   if (!mine.length) { toast('اتكلم الأول شوية'); return; }
-  TALK.busy = true; TALK.rep = null; render();
-  const msg = 'Transcript of an Egyptian A1 beginner:\n' + mine.map((m) => '- ' + m).join('\n') +
-    '\nFind at most 3 REAL mistakes (grammar, wrong word, or a sentence an English speaker would never say). Never invent a mistake. ' +
-    'For each mistake fill: wrong = his exact words; why = the rule in ONE short Egyptian colloquial Arabic line that an A1 learner understands; ' +
-    'fix = the corrected English; better = what a native speaker would actually say in that situation; stronger = a higher-level version of the same idea; ' +
-    'rule = a short Arabic rule to remember. If nothing is wrong, return an empty items list and alt = one better way to say his last sentence. ' +
-    'If the sentence is grammatically correct, items MUST be empty even if you could phrase it better - put that in alt only. ' +
-    'Reply ONLY JSON: {"items":[{"wrong":"","why":"","fix":"","better":"","stronger":"","rule":""}],"alt":""}';
-  aiCall(coachMsgs(msg), { timeout: 18000 }).then((raw) => {
-    TALK.busy = false;
-    TALK.rep = talkRepClean(aiParseJson(raw) || {}, mine);
-    render();
-  }).catch(() => {
-    TALK.busy = false;
-    TALK.rep = talkRepFromRules(mine);
-    render();
-  });
+  /* مصدر واحد للحكم: نفس التصحيح اللي ظهر في الشات. مفيش نداء تاني ولا حكم تاني. */
+  const items = [];
+  for (let i = 0; i < msgs.length; i++) {
+    const u = msgs[i], nx = msgs[i + 1];
+    if (!u || u.role !== 'user' || !nx || nx.role !== 'assistant') continue;
+    const note = String(nx.note || '').trim();
+    if (!note || /سليمة|مفيش غلط/.test(note)) continue;
+    /* لفة «مش فاهم» مش غلطة: الرد بيشرح السؤال مش بيصحح جملة */
+    if (talkNoUnderstand(u.content) || /معلش|هقوله تاني|هشرح/.test(note)) continue;
+    const wrong = String(u.content || '').trim(), fix = String(nx.say || '').trim();
+    if (!fix || fix.toLowerCase() === wrong.toLowerCase()) continue;
+    items.push({ wrong: wrong, fix: fix, why: note, better: '', stronger: '', rule: '' });
+  }
+  /* الشات مالقاش حاجة؟ المحرك المحلي بيحاول — برضه نفس المصدر، مفيش موديل تاني */
+  const out = items.length ? items.slice(-3) : (talkRepFromRules(mine).items || []);
+  TALK.rep = { items: out, alt: '' };
+  render();
 }
 /* ================= «ابدأ الكلام»: بنك مواضيع المحادثة =================
    كل موضوع: مداخل مختلفة تبدأ بيها الكلام + جُمل أساسية.
@@ -14578,10 +14616,18 @@ function callBar() {
 }
 function callSay(en, ar) {
   if (!TALK) return;
+  /* المايك يتقفل قبل البوت ما يتكلم — الصدى مش هيتحل غير كده */
+  try { srStop(); } catch (e) {}
   TALK.st = 'speak'; TALK.enc = '';
   render();
   const ok = ttsSpeak(en, 'en', () => { if (!TALK || !TALK.call) return; callListen(); });
   if (!ok) { TALK.st = 'listen'; render(); callListen(); }
+}
+/* رجوع للاستماع من غير تدخل المستخدم */
+function callRelisten(ms) {
+  if (!TALK || !TALK.call) return;
+  try { clearTimeout(TALK.relistenT); } catch (e) {}
+  TALK.relistenT = setTimeout(() => { if (TALK && TALK.call) callListen(); }, ms || 700);
 }
 function callListen() {
   if (!TALK || !TALK.call) return;
@@ -14611,7 +14657,7 @@ function callListen() {
     if (TALK.silTimer) { clearTimeout(TALK.silTimer); TALK.silTimer = null; }
     if (res.state === 'done') {
       const said = String(res.heard || '').replace(/\s+/g, ' ').trim();
-      if (!said) { TALK.st = 'listen'; TALK.enc = 'مسمعتش حاجة. دوس المايك واتكلم تاني.'; render(); return; }
+      if (!said) { TALK.st = 'listen'; TALK.enc = 'مسمعتش حاجة. جرّب تاني.'; render(); callRelisten(700); return; }
       /* صدى صوتنا نفسه: نفس آخر سطر اتكلم — مش مدخل المستخدم */
       const normT = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
       const lastSaid = TALK.msgs.filter((m) => m.role === 'assistant').slice(-1)[0];
@@ -14621,7 +14667,9 @@ function callListen() {
       const common = hw.filter((w) => lw.indexOf(w) > -1).length;
       /* ٧٠٪ من كلمات اللي اتسمع موجودة في آخر سطر اتكلم = صدى صوتنا */
       if (hw.length >= 3 && lastTxt && (common / hw.length) >= 0.7) {
-        TALK.st = 'listen'; TALK.enc = 'سمعت صوتي أنا — اتكلم إنت.'; render(); return;
+        TALK.st = 'listen'; TALK.enc = 'سمعت صوتي أنا — اتكلم إنت.'; render();
+        callRelisten(900);   /* المايك يرجع لوحده، مش يستنى المستخدم يدوس */
+        return;
       }
       TALK.st = 'think'; TALK.enc = ''; TALK.typed = said;
       render();
@@ -15745,7 +15793,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.333';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '2c18489';
+const BUILD_SHA = 'a7095c1';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

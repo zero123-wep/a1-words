@@ -1635,6 +1635,7 @@ check('الردود الخام بتاعة اللايف: ANSWERS لو رجع بي
 
 check('الشرط الحتمي: صيغ مقبولة لكل بند + كلمتين محتوى', () => {
   const h = LFG.html;
+  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
   const grabF = (n) => {
     const at = h.indexOf('\nfunction ' + n + '(');
     const open = h.indexOf('{', at);
@@ -1642,7 +1643,7 @@ check('الشرط الحتمي: صيغ مقبولة لكل بند + كلمتين
     for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
     throw new Error('no ' + n);
   };
-  const M = new Function([grabF('lfNormTxt'), grabF('lfSaySpec'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSaySpec, lfSayCheck };')();
+  const M = new Function([grabF('lfNormTxt'), grabC('LF_CHK_NUMW'), grabF('lfChkToks'), grabF('lfSaySpec'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSaySpec, lfSayCheck };')();
   const spec = { alts: [['my name is', "my name's", 'my name', 'i am called', "i'm ", 'i am '], ['i am from', "i'm from", 'i live in', 'from']], min: 4 };
   const cases = [
     ['My name is Abdelrahman and I live in Giza', true],
