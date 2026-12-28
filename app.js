@@ -10448,28 +10448,7 @@ const LF_SELF = [
   'اكتب عن حاجة اشتريتها قريب', 'اكتب عن يوم تعبان'
 ];
 /* مجال السؤال → مواضيع الكلمات اللي تنفع معاه */
-function lfDomainOk(prompt, word) {
-  const MAP = [
-    [/ساكن|البيت|شقة|أوضة|جيران|بيتك/, ['home', 'house', 'family', 'place']],
-    [/أكل|فطار|غدا|عشا|مطعم|قهوة|شاي/, ['food', 'drink']],
-    [/شغل|بتشتغل|دراسة|جامعة|مدرسة/, ['work', 'school', 'job', 'study']],
-    [/عيلة|عيلتك|أخو|أخت|أب|أم/, ['family', 'people']],
-    [/ميعاد|ساعة|وقت|يوم|تصحى|أسبوع/, ['time', 'day', 'routine', 'numbers']],
-    [/بتشتري|مقاس|سعر|فلوس|محل/, ['shop', 'clothes', 'money', 'shopping']],
-    [/دكتور|تعبان|صحة|دوا/, ['health', 'body', 'medicine']],
-    [/مكان|تروح|رحلة|سفر|شارع/, ['place', 'city', 'travel', 'transport']],
-    [/هواية|بتحب|لعب|موسيقى|رياضة/, ['hobby', 'sport', 'free', 'games']]
-  ];
-  const pr = String(prompt || '');
-  const w = String(word || '').toLowerCase();
-  if (!pr || !w) return false;
-  const hit = WORDS.filter((x) => String(x.en || '').toLowerCase() === w)[0];
-  const wTopic = String((hit && hit.t) || '').toLowerCase();
-  for (let i = 0; i < MAP.length; i++) {
-    if (MAP[i][0].test(pr)) return MAP[i][1].some((k) => wTopic.indexOf(k) >= 0);
-  }
-  return false;
-}
+
 /* وسم كل قالب سؤال بموضوعه — السؤال بيتختار من موضوع الدرس، مش بالهاش */
 const LF_SITU_TOPIC = ['shopping', 'friends', 'food', 'travel', 'routine', 'shopping', 'home', 'hobby', 'clothes', 'friends', 'friends', 'family', 'time', 'work', 'food'];
 const LF_SELF_TOPIC = ['routine', 'work', 'home', 'hobby', 'food', 'friends', 'routine', null, 'city', 'time', 'shopping', 'health'];
@@ -10549,10 +10528,10 @@ function lfComposeOpen(id, info, salt, avoid) {
     if (avoid === 'self') sit = true;
   }
   const promptTxt = pick ? pick.q : (sit ? LF_SITU[lfSeed(id + 's' + salt) % LF_SITU.length] : LF_SELF[lfSeed(id + 'e' + salt) % LF_SELF.length]);
+  /* كلمة واحدة بس لو جاية من موضوع السؤال. الـpool فاضي أو مفيش كلمة من الموضوع = مفيش شرط كلمة.
+     مفيش رجوع لتخمين المجال: «يومك + fifteen» أسوأ من مفيش شرط. */
   const topicWord = pick ? lfWordForTopic(info, pick.t) : '';
-  const useWord = topicWord || w1;
-  /* كلمة واحدة بس لو من موضوع السؤال. مفيش كلمة من الموضوع = مفيش شرط كلمة (مش سؤال مستحيل). */
-  const wordsTxt = (useWord && (pick ? !!topicWord : lfDomainOk(promptTxt, w1))) ? ('كلمة «' + useWord + '»') : '';
+  const wordsTxt = topicWord ? ('كلمة «' + topicWord + '»') : '';
   if (sit) {
     const sc = promptTxt;
     return { type: 'situation', ar: sc + '. اكتب الرد بجملة كاملة' + (wordsTxt ? ' فيها ' + wordsTxt + '.' : '.'), model: '', minWords: 1, why: '' };
@@ -10625,7 +10604,7 @@ function lfBuild(k, id) {
     (sec.items || []).filter((x) => x.kind === 'order').slice(0, 1).forEach((x) => {
       const correct = String((x && (x.a || x.model)) || '').trim();
       const base = correct ? correct.split(/\s+/) : (Array.isArray(x && x.words) ? x.words.slice() : []);
-      const mixed = base.length > 1 ? lfShuffle(base, 'bank:' + correct) : base;
+      const mixed = base.length > 1 ? lfShuffle(base, 'bank:' + correct + ':' + Date.now() + ':' + Math.random()) : base;
       steps.push({ t: 'order', item: Object.assign({}, x, { words: mixed, a: correct || (x && x.a) }) });
     });
     (sec.items || []).filter((x) => x.kind === 'fill').slice(0, 1).forEach((x) => steps.push({ t: 'mcq', item: Object.assign({}, x, { q: x.q || (((x.before || '') + ' ___ ' + (x.after || '')).trim()) }) }));
@@ -10918,7 +10897,7 @@ function screenLFlow(k, id) {
         ${st.typeLabel ? `<p class="kbd" style="margin-top:6px">نوع السؤال: ${bdi(st.typeLabel)}</p>` : ''}
         ${st.given ? `<div class="model" style="margin-top:9px"><span class="kbd">الجملة اللي هتشتغل عليها</span><b class="en" dir="ltr" style="font-size:15px;display:block;margin-top:4px">${bdi(st.given)}</b></div>` : ''}
         ${st.open ? `<p class="kbd" style="margin-top:6px">جملة من عندك — مفيش إجابة واحدة صح. اكتب جملة كاملة فيها فعل.</p>` : (st.judge === 'fix' ? `<p class="kbd" style="margin-top:6px">اكتب الجملة كاملة بعد التصحيح — مش الكلمة لوحدها.</p>` : '')}
-        <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:10px">
+        <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res === true ? 'disabled' : ''} style="margin-top:10px">
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
         ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b><span class="spin"></span> بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات — تقدر تعدّل إجابتك في أي وقت</span></div>`
           : (res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
