@@ -482,7 +482,7 @@ check('الأرقام الكبيرة لاتينية، وسطور الرئيسي�
 
 check('هيرو الجلسة: اللي عمله النهاردة الأول، ونظام أرقام واحد للكارت', () => {
   assert(/const goalMet = wordsN > 0 && wordsN >= S\.goal;/.test(html), 'goalMet مش مبني على الكلمات المتدرّسة (كان بيقارن إجابات بهدف كلمات)');
-  assert(/goalMet \? 'خلصت هدف النهاردة/.test(html), 'عنوان الهيرو مش بيقول خلصت');
+  assert(html.indexOf("'خلصت هدف النهاردة ✓'") >= 0, 'عنوان الهيرو مش بيقول خلصت');
   assert(/quizScopeText\('__all__', true\)/.test(html), 'سطر الشامل لسه بنظام تاني');
   assert(/font-size:22px;font-weight:600;letter-spacing:\.3px/.test(html), 'سطر وحدة A1 لسه تقيل');
   return 'عنوان صح + نظام واحد + خط أوضح';
@@ -560,7 +560,7 @@ check('الوحدات: «بدأت» بيتحرك مع الشغل، و«خلصت�
 });
 
 check('الرقم والهدف بيتكلموا نفس اللغة (B9)', () => {
-  assert(/إجابة النهاردة · هدفك /.test(html), 'سطر الهيرو لسه «مراجعة» قصاد هدف كلمات');
+  assert(/' إجابة · هدفك ' \+ fmt\(S\.goal\) \+ ' كلمة'/.test(html), 'سطر الهيرو مش بيسمّي المقياسين');
   assert(!/مراجعة النهاردة · هدفك/.test(html), 'لسه فيه «مراجعة» جنب «هدفك»');
   assert(/إجابة النهاردة/.test(html), 'مفيش تسمية «إجابة»');
   return 'إجابات مقابل هدف كلمات — مسمّى';
@@ -997,19 +997,12 @@ check('سؤال بلا why والموديل فشل: «الصح: …» بيظهر
 });
 
 /* ---------- سطر أقرب كلمة: مفيش رقم ---------- */
-check('سطر «أقرب كلمة للاتقان» بلا أرقام ناقصة (recall=0 و recall=2)', () => {
-  const line = (html.match(/const masteryDetail = [^\n]*/) || [])[0];
-  assert(line, 'masteryDetail مش موجود');
+check('سطر «أقرب كلمة للاتقان»: بلا أرقام ناقصة، وبس لما الكلمة ليها استدعاء', () => {
+  const line = (html.match(/heroSub = nearOk \? \('أقرب كلمة للاتقان: ' \+ nearM\.w\.en\) : ''/) || [])[0];
+  assert(line, 'سطر «أقرب كلمة» مش موجود في الهيرو');
   assert(line.indexOf('استدعاء') < 0, 'السطر لسه بيعدّ الاستدعاءات: ' + line);
-  assert(/أقرب كلمة للاتقان/.test(line), 'السطر مش بيسمّي الكلمة');
-  /* الحالة الواقعية: نفس التعبير بيتنفّذ بأي عدّاد من غير ما يطلع رقم */
-  const fn = new Function('masteredN', 'learned', 'nearM', 'fmt',
-    'return (function(){ ' + line + ' return masteryDetail; })();');
-  const r0 = fn(0, 0, { w: { en: 'hello' }, m: { recall: 0, produce: 0 } }, (x) => String(x));
-  const r2 = fn(0, 0, { w: { en: 'hello' }, m: { recall: 2, produce: 0 } }, (x) => String(x));
-  assert(r0 === 'أقرب كلمة للاتقان: hello', 'recall=0 طلع: ' + r0);
-  assert(r2 === 'أقرب كلمة للاتقان: hello', 'recall=2 طلع: ' + r2);
-  return 'recall=0 و recall=2 → نفس الجملة بلا أرقام';
+  assert(html.indexOf('nearOk = !!(nearM && (nearM.m.recall || 0) >= 1)') >= 0, 'شرط «استدعاء واحد على الأقل» مش موجود');
+  return 'جملة واحدة بلا أرقام + شرط recall>=1';
 });
 
 /* ---------- خصائص HTML: placeholder / aria-label / title ---------- */

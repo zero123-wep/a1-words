@@ -2764,10 +2764,19 @@ function screenHome() {
   const learned = Object.keys(S.words).length;
   const goalMet = wordsN > 0 && wordsN >= S.goal;
   /* مفيش رقم ناقص أحسن من رقم غلط: السطر بيسمّي الكلمة بس، من غير عدّ استدعاء/إنتاج */
-  const masteryDetail = masteredN ? 'و' + fmt(learned) + ' بدأتها' : (nearM ? 'أقرب كلمة للاتقان: ' + nearM.w.en : 'لسه مفيش كلمة بدأتها');
-  const heroBig = goalMet ? 'خلصت هدف النهاردة ✓' : (masteredN ? fmt(masteredN) + ' متقنة' : 'لسه مفيش كلمة وصلت للإتقان');
-  /* B9: الرقم عدد إجابات، والهدف عدد كلمات — لازم الاسم يقول كده */
-  const heroSub = goalMet ? ('عملت ' + fmt(todayN) + ' إجابة النهاردة · هدفك ' + fmt(S.goal) + ' كلمة جديدة') : masteryDetail;
+  /* الهيرو تلات حالات بس (قاعدة المفكر ٢٨ ديسمبر): مفيش صفر بالكلام، الحلقة بتقول 0% */
+  const nearOk = !!(nearM && (nearM.m.recall || 0) >= 1);
+  let heroBig, heroSub;
+  if (!wordsN) {
+    heroBig = 'هدفك النهاردة ' + fmt(S.goal) + ' كلمة';
+    heroSub = '';
+  } else if (goalMet) {
+    heroBig = 'خلصت هدف النهاردة ✓';
+    heroSub = 'عملت ' + fmt(todayN) + ' إجابة · هدفك ' + fmt(S.goal) + ' كلمة';
+  } else {
+    heroBig = fmt(wordsN) + ' من ' + fmt(S.goal) + ' كلمة';
+    heroSub = nearOk ? ('أقرب كلمة للاتقان: ' + nearM.w.en) : '';
+  }
   /* الرقم مرة واحدة على الكارت: heroSub فيه «عملت X إجابة · هدفك Y» فالسطر التالت ميعيدهوش */
   const heroLine3 = goalMet ? (dueN ? 'فاضل ' + fmt(dueN) + ' مستحقة النهاردة' : '') : homeLine;
   const name = (S.name || (typeof AUTH !== 'undefined' && AUTH ? (AUTH.name || '') : '') || '').trim();
@@ -2834,12 +2843,11 @@ function screenHome() {
         <div class="grow">
           <div style="font-size:20px;font-weight:700;line-height:1.36">${heroBig}</div>
           <div style="font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px">${heroSub}</div>
-          ${goalMet ? '' : `<div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${homeLineGen()}</div>`}
         </div>
         <div style="text-align:center"><div style="position:relative;width:72px;height:72px;margin:0 auto">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
           <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span>${fmt(goalPct)}%</span></div>
-        </div><div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${fmt(wordsN)} كلمة اتعلمتها النهاردة</div></div>
+        </div>${wordsN ? `<div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${fmt(wordsN)} كلمة اتعلمتها النهاردة</div>` : ''}</div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
       <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
