@@ -69,13 +69,14 @@ window.addEventListener('load', function(){
       var cat = recoCatalog();
       var pick = null;
       cat.forEach(function(s){
-        s.lessons.forEach(function(l){ if (!pick && /[\u0600-\u06FF]/.test(l.title) && !/[0-9\/]/.test(l.title)) pick = { k: s.k, title: l.title, name: s.name }; });
+        s.lessons.forEach(function(l){ if (!pick && /[\u0600-\u06FF]/.test(l.title) && !/[0-9\/]/.test(l.title)) pick = { k: s.k, id: l.id, title: l.title, name: s.name }; });
       });
       var line = 'بتنسى الـ-s في الفعل مع he/she — افتح درس الأفعال الشائعة';
       var pickRule = '';
       recoCatalog().forEach(function(s){ s.lessons.forEach(function(l){ if (l.title === pick.title) pickRule = l.rule; }); });
-      window.aiCall = function(){ return Promise.resolve(JSON.stringify({ skill: pick.name, lesson: pick.title, rule: pickRule, line: line })); };
-      RECO_LAST_TRY = 0; RECO_BUSY = 0;
+      window.aiCall = function(){ return Promise.resolve(JSON.stringify({ lesson_id: String(pick.id), line: line, evidence: 'غلطت 4 مرات في الـ s مع he/she/it' })); };
+      RECO_LAST_TRY = 0; RECO_BUSY = 0; RECO_RETRIED = 0; RECO_FIX = '';
+      AI_Q.items.length = 0; AI_Q.busy = 0;
       recoKick();
       setTimeout(function(){
         var card = recoCard();
@@ -88,8 +89,9 @@ window.addEventListener('load', function(){
 
         /* ٢ب) قاعدة مش مطابقة للدرس اللي اختاره = مرفوض */
         seed();
-        window.aiCall = function(){ return Promise.resolve(JSON.stringify({ skill: pick.name, lesson: pick.title, rule: 'الملكية: my / your / his / her', line: line })); };
-        RECO_LAST_TRY = 0; RECO_BUSY = 0;
+        window.aiCall = function(){ return Promise.resolve(JSON.stringify({ lesson_id: String(pick.id), line: line, evidence: 'غلطت في الـ s مع he' })); };
+        RECO_LAST_TRY = 0; RECO_BUSY = 0; RECO_RETRIED = 0; RECO_FIX = '';
+        AI_Q.items.length = 0; AI_Q.busy = 0;
         render();
         recoKick();
         setTimeout(function(){
@@ -99,7 +101,7 @@ window.addEventListener('load', function(){
 
           /* ٢ج) «مفيش درس مطابق» = مفيش توجيه لدرس غلط */
           seed();
-          window.aiCall = function(){ return Promise.resolve(JSON.stringify({ skill:'', lesson:'none', rule:'', line:'الغلطة هنا في الـ-s بتاعة he/she، ومفيش درس مخصص ليها' })); };
+          window.aiCall = function(){ return Promise.resolve(JSON.stringify({ lesson_id:'none', line:'الغلطة هنا في الـ-s بتاعة he/she، ومفيش درس مخصص ليها', evidence:'' })); };
           RECO_LAST_TRY = 0; RECO_BUSY = 0;
           render();
           recoKick();
@@ -111,7 +113,8 @@ window.addEventListener('load', function(){
         /* ٣) الموديل واقع: الكارت المحسوب يفضل، بدون رسالة خطأ */
         seed();
         window.aiCall = function(){ return Promise.reject(new Error('provider down')); };
-        RECO_LAST_TRY = 0; RECO_BUSY = 0;
+        RECO_LAST_TRY = 0; RECO_BUSY = 0; RECO_RETRIED = 0; RECO_FIX = '';
+        AI_Q.items.length = 0; AI_Q.busy = 0;
         render();
         recoKick();
         setTimeout(function(){
@@ -134,10 +137,10 @@ window.addEventListener('load', function(){
           check('مفيش رسالة منع في مودال الدمج', BAN.every(function(w){ return mt.indexOf(w) < 0; }), '');
 
           dump();
-        }, 250);
-          }, 250);
-        }, 250);
-      }, 250);
+        }, 2600);
+          }, 2600);
+        }, 2600);
+      }, 2600);
     } catch (e) { out.push({ name:'EXCEPTION', pass:false, extra:String(e && e.message) }); dump(); }
   }, 700);
 });

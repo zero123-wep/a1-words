@@ -1264,15 +1264,15 @@ function recoParse(raw) {
   } catch (e) { return null; }
 }
 /* مطابقة الدرس: بالعنوان أو بالمعرّف — ولا حاجة، الرد بيترفض */
+function recoSlug(t) { return String(t || '').toLowerCase().replace(/[\[\]\"'`\s_\-.]/g, ''); }
 function recoFind(o) {
   const cat = recoCatalog();
-  const wid = String((o && (o.lesson_id || o.id)) || '').trim();
-  const want = (wid || String((o && o.lesson) || '')).toLowerCase().trim();
+  const want = recoSlug(o && (o.lesson_id || o.id)) || recoSlug(o && o.lesson);
   if (!want) return null;
   for (const s of cat) {
     for (const l of s.lessons) {
       const t = l.title.toLowerCase().trim();
-      if (t === want || l.id === want) return { k: s.k, id: l.id, title: l.title, skill: s.name };
+      if (recoSlug(l.id) === want || recoSlug(t) === want) return { k: s.k, id: l.id, title: l.title, skill: s.name };
     }
   }
   for (const s of cat) {
@@ -1309,6 +1309,7 @@ function recoFresh() {
   if (!hit) return null;
   return { k: hit.k, id: hit.id, title: hit.title, skill: hit.skill, line: r.line, ev: String(r.ev || '') };
 }
+let RECO_FIX = '', RECO_RETRIED = 0;
 function recoKick() {
   try {
     if (typeof aiOnline !== 'function' || !aiOnline()) return;
@@ -1341,7 +1342,8 @@ function recoKick() {
       + 'VALID LESSON IDS (choose exactly one, copied character by character from this list — never invent an id): ' + f.cat.map((s) => s.lessons.map((l) => l.id).join(', ')).join(' , ') + '\n'
       + 'SKILL COVERAGE: ' + covTxt + '\n'
       + 'CURRENT UNIT: ' + f.unitNow + '\n'
-      + 'LAST MISTAKES (newest first):\n' + misTxt;
+      + 'LAST MISTAKES (newest first):\n' + misTxt
+      + (RECO_FIX ? ('\n' + RECO_FIX) : '');
     aiQueue(() => aiCall(coachMsgs(msg), { timeout: 16000, maxTokens: 260, tag: 'reco' }), 0).then((raw) => {
       RECO_BUSY = 0;
       const o = recoParse(raw);
@@ -1351,7 +1353,16 @@ function recoKick() {
       if (/مش مطابق|مفيش درس|أقرب درس|اقرب درس/.test(o.line || '')) return;
       if (!recoLineOk(o.line)) return;
       const hit = recoFind(o);
-      if (!hit) return;
+      if (!hit) {
+        if (!RECO_RETRIED) {
+          RECO_RETRIED = 1;
+          const ids30 = f.cat.reduce((a, sk) => a.concat(sk.lessons.map((l) => String(l.id))), []).slice(0, 30).join(', ');
+          RECO_FIX = 'IMPORTANT: your previous lesson_id "' + String(o.lesson_id || '') + '" is NOT in the catalog. Reply again with lesson_id copied EXACTLY from this list, without brackets and without quotes: ' + ids30;
+          RECO_BUSY = 0; RECO_LAST_TRY = 0;
+          setTimeout(() => { try { recoKick(); } catch (e2) {} }, 20);
+        }
+        return;
+      }
       /* حارس القاعدة: الموديل لازم ينسخ قاعدة الدرس اللي اختاره — لو مش مطابقة، الرد مرفوض */
       const cat = recoCatalog();
       let rule = '';
@@ -1360,6 +1371,7 @@ function recoKick() {
       if (!rule || norm(o.rule) !== norm(rule)) return;
       const seen = Array.isArray(S.recoSeen) ? S.recoSeen : [];
       if (seen.indexOf(hit.title) > -1) return;   /* مش هنكرر نفس التوصية */
+      RECO_FIX = ''; RECO_RETRIED = 0;
       S.reco = { d: todayKey(), sig: recoSig(), title: hit.title, k: hit.k, id: hit.id, line: o.line, ev: String(o.evidence || '').slice(0, 120), at: Date.now() };
       S.recoSeen = seen.concat([hit.title]).slice(-4);
       save();
