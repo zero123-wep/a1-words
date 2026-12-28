@@ -1011,3 +1011,17 @@ check('سطر «أقرب كلمة للاتقان» بلا أرقام ناقصة 
   assert(r2 === 'أقرب كلمة للاتقان: hello', 'recall=2 طلع: ' + r2);
   return 'recall=0 و recall=2 → نفس الجملة بلا أرقام';
 });
+
+/* ---------- خصائص HTML: placeholder / aria-label / title ---------- */
+check('مفيش رقم هندي في placeholder أو aria-label أو title (قراءة HTML مش DOM)', () => {
+  const bad = [];
+  const re = /(placeholder|aria-label|title)="([^"]*)"/g;
+  let m;
+  while ((m = re.exec(html))) {
+    if (/[\u0660-\u0669]/.test(m[2])) bad.push(m[1] + '=' + m[2].slice(0, 40));
+  }
+  assert(bad.length === 0, 'خصائص فيها أرقام هندية: ' + bad.slice(0, 5).join(' | '));
+  assert(/function attrsLatin\(root\)/.test(html), 'attrsLatin مش موجودة');
+  assert(html.indexOf('attrsLatin(app)') >= 0, 'مسحة الخصائص مش موصولة');
+  return 'صفر خاصية فيها رقم هندي + المسحة موصولة';
+});

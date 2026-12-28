@@ -71,6 +71,25 @@ function toLatDigits(str) {
     /* الفواصل والنسبة العربية بتفضل عربية بعد تحويل الأرقام → «75٪» و«1٬184» مختلط */
     .replace(/\u066C/g, ',').replace(/\u066B/g, '.').replace(/\u066A/g, '%');
 }
+/* المسحة النصية بتوصل عقد النص بس — placeholder وaria-label وtitle خصائص، فلازم مسحة تانية. */
+const AR_ATTRS = ['placeholder', 'aria-label', 'title'];
+function attrsLatin(root) {
+  try {
+    if (!root || !root.querySelectorAll) return 0;
+    const els = root.querySelectorAll('[placeholder],[aria-label],[title]');
+    let n = 0;
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      for (let j = 0; j < AR_ATTRS.length; j++) {
+        const v = el.getAttribute(AR_ATTRS[j]);
+        if (!v || !AR_NUM_ANY.test(v)) continue;
+        const out = toLatDigits(v);
+        if (out !== v) { el.setAttribute(AR_ATTRS[j], out); n++; }
+      }
+    }
+    return n;
+  } catch (e) { return 0; }
+}
 function zeroSlots(root) {
   try {
     if (!root || !root.querySelectorAll) return 0;
@@ -2253,7 +2272,7 @@ function authErr(r) {
   if (/invalid login credentials/i.test(m)) return 'الإيميل أو الباسورد مش صح. جرّب تاني أو استرجع الباسورد.';
   if (/email not confirmed/i.test(m + code)) return 'لازم تأكد إيميلك الأول. اضغط «ابعتلي لينك التأكيد تاني».';
   if (/over_email_send_rate_limit|rate limit/i.test(m + code)) return 'بعتنالك إيميلات كتير دلوقتي — استنى شوية وجرّب تاني.';
-  if (/weak.?password|password.*(short|least)/i.test(m)) return 'الباسورد ضعيف — ٦ حروف على الأقل.';
+  if (/weak.?password|password.*(short|least)/i.test(m)) return 'الباسورد ضعيف — 6 حروف على الأقل.';
   if (/invalid.*email|email.*invalid/i.test(m + code)) return 'الإيميل ده مش شكله صح — راجع الكتابة.';
   if (/network|fetch|timeout/i.test(m)) return 'مفيش اتصال بالنت — جرّب تاني لما الشبكة ترجع.';
   if (/signup.*disabled/i.test(m)) return 'التسجيل مقفول دلوقتي.';
@@ -2271,7 +2290,7 @@ function authBrand() {
   return `<div class="gate-brand">
     <div class="gate-logo" aria-label="Learn English"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M20 16v32h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16h12M38 32h10M38 48h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
     <p class="h1" style="margin-top:12px">Learn English</p>
-    <p class="sub" style="margin-top:4px">١١٨٤ كلمة · ٧ مهارات · خطة يومية على مقاسك</p>
+    <p class="sub" style="margin-top:4px">1184 كلمة · 7 مهارات · خطة يومية على مقاسك</p>
   </div>`;
 }
 function authMsgBlock() {
@@ -2301,7 +2320,7 @@ function screenAuth() {
   } else if (v === 'up') {
     body = `${authField('authName', 'text', 'اسمك (اختياري)', 'name')}
       ${authField('authMail', 'email', 'الإيميل', 'email')}
-      ${authField('authPass', 'password', 'الباسورد (٦ حروف على الأقل)', 'new-password')}
+      ${authField('authPass', 'password', 'الباسورد (6 حروف على الأقل)', 'new-password')}
       ${authMsgBlock()}
       ${authBtn('اعمل حسابي', 'up', true)}
       <div class="auth-links"><button class="alink" data-auth="go-in">عندي حساب — ادخل</button></div>`;
@@ -2373,7 +2392,7 @@ function authDo(kind) {
     return;
   }
   if (!mail || mail.indexOf('@') < 1) { AUTH.err = 'اكتب إيميل صح (فيه @).'; render(); return; }
-  if (pass.length < 6) { AUTH.err = 'الباسورد ٦ حروف على الأقل.'; render(); return; }
+  if (pass.length < 6) { AUTH.err = 'الباسورد 6 حروف على الأقل.'; render(); return; }
   AUTH.busy = true; AUTH.err = ''; AUTH.mail = mail; render();
   const call = kind === 'up' ? CloudAuth.signUp(mail, pass) : CloudAuth.signIn(mail, pass);
   call.then((r) => {
@@ -2608,7 +2627,7 @@ function accountCard() {
       <div class="between"><b style="font-size:13.5px">الحساب</b><span class="kbd">ضيف</span></div>
       <p class="kbd" style="margin-top:8px;line-height:1.8">سجّل دخولك عشان تقدمك يتحفظ على حسابك ويرجع لك على أي جهاز.</p>
       <input id="accMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل" style="margin-top:10px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);font-family:inherit">
-      <input id="accPass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (٦ حروف على الأقل)" style="margin-top:8px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);font-family:inherit">
+      <input id="accPass" class="inp" type="password" autocomplete="current-password" placeholder="الباسورد (6 حروف على الأقل)" style="margin-top:8px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);font-family:inherit">
       <div style="display:flex;gap:8px;margin-top:10px">
         <button class="btn primary" data-acc="in" style="flex:1;padding:11px">دخول</button>
         <button class="btn ghost" data-acc="up" style="flex:1;padding:11px">حساب جديد</button>
@@ -14108,6 +14127,7 @@ function render() {
   try { fixLtrDigits(app); } catch (e) { failNote('مسحة الأرقام', e); }
   try { allDigitsLatin(app); } catch (e) { failNote('أرقام لاتينية', e); }
   try { zeroSlots(app); } catch (e) { failNote('خانات الصفر', e); }
+  try { attrsLatin(app); } catch (e) { failNote('خصائص لاتينية', e); }
   app.classList.toggle('still', sameRoute);
   bind();
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
