@@ -13478,10 +13478,11 @@ function aiPost(ep, msgs, ms, opt) {
           const e = new Error('http' + r.status);
           e.status = r.status; e.body = body;
           e.detail = (body && (body.message || body.error || body.detail)) || '';
-          /* ٤٢٩: بنحترم الدقايق اللي السيرفر قالها. ٥٠٣: عطل مؤقت عند المزوّد — دقيقة ونحاول تاني */
+          /* ٤٢٩: المزوّد ده بس يرتاح (مش المنصة كلها) — والسلسلة تكمّل على اللي بعده.
+             مفيش قفل عام: المنصة ما تقولش «مش متاح» ولا تقفل الإدخال. */
           if (r.status === 429) {
             const mm = Number((body && (body.retry_after_minutes || (body.detail && body.detail.retry_after_minutes))) || 0);
-            aiCool(mm > 0 ? Math.min(mm, 30) : 1);
+            aiRest(ep, mm > 0 ? Math.min(mm, 60) : 15);
           }
           throw e;
         });
@@ -13553,7 +13554,7 @@ function tutorMsgs(msgs) {
 }
 async function aiCall(msgs, opt) {
   /* السلسلة: كل مزوّد متاح بالترتيب. مفيش استسلام بعد أول فشل. */
-  const eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
+  let eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
   /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
   await aiFresh(6000);
   if (!eps.length) throw new Error('ai-not-configured');
@@ -13566,6 +13567,10 @@ async function aiCall(msgs, opt) {
       if (ms2 <= Date.now() + 5000) { aiLogFail('session', 401, 'auth-down'); throw Object.assign(new Error('ai-auth'), { status: 401, kind: 'auth-down' }); }
     }
   } catch (eAuth) { if (eAuth && eAuth.kind === 'auth-down') throw eAuth; }
+  /* المزوّدين اللي ضربوا حد مؤخرًا مش بنضربهم تاني في نفس الدقيقة */
+  const live = eps.filter((ep) => !aiRested(ep));
+  if (eps.length && !live.length) throw Object.assign(new Error('rate-limited'), { status: 429 });
+  eps = live.length ? live : eps;
   let last = null;
   for (let i = 0; i < eps.length; i++) {
     for (let a = 0; a < 2; a++) {
@@ -13609,6 +13614,13 @@ async function aiCall(msgs, opt) {
 }
 /* لو المزوّد رجّع 429/quota: بنوقف نداءات المدرّب ١٠ دقايق ونرجع للشرح المكتوب بهدوء */
 let AI_COOL = 0;
+/* مزوّد ارتاح بعد ٤٢٩: بنسيب له فرصة تاني بعد شوية، والباقي بيشتغل مكانه */
+const AI_REST = {};
+function aiRestName(ep) { return String((ep && ep.name) || (ep && ep.u) || 'ep'); }
+function aiRest(ep, min) {
+  try { AI_REST[aiRestName(ep)] = Date.now() + (min || 15) * 60000; } catch (e) {}
+}
+function aiRested(ep) { try { return Number(AI_REST[aiRestName(ep)] || 0) > Date.now(); } catch (e) { return false; } }
 function aiCooling() { return AI_COOL > Date.now(); }
 function aiCool(min) { AI_COOL = Date.now() + (min || 10) * 60000; try { S.aiCoolAt = Date.now(); save(); } catch (e) {} }
 function aiOnline() {
@@ -13689,9 +13701,9 @@ function aiSpeakInto(inputId) {
       got = true;
       AI_REC = null;
       try {
-        if (TALK) { TALK.err = 'مسمعتش حاجة — جرّب تاني أو اكتب في الخانة تحت.'; render(); }
+        if (TALK) { TALK.err = 'مسمعتش حاجة — اكتب في الخانة تحت، أو دوس المايك واتكلم تاني.'; render(); }
       } catch (e2) { failNote('رسالة مفيش صوت', e2); }
-      toast('مسمعتش حاجة — جرّب تاني أو اكتب');
+      toast('مسمعتش حاجة — اكتب في الخانة تحت أو دوس المايك');
     };
     const wd = setTimeout(() => {
       try { r.stop(); } catch (e3) { failNote('إيقاف المايك', e3); }
@@ -13704,7 +13716,7 @@ function aiSpeakInto(inputId) {
       if (el && txt) { el.value = txt; if (TALK) TALK.typed = txt; if (typeof LF !== 'undefined' && LF) LF.typed = txt; }
       AI_REC = null;
     };
-    r.onerror = () => { got = true; try { clearTimeout(wd); } catch (e5) {} AI_REC = null; toast('مش سمعت — جرّب تاني'); };
+    r.onerror = () => { got = true; try { clearTimeout(wd); } catch (e5) {} AI_REC = null; toast('مش سمعت — اكتب في الخانة تحت'); };
     r.onend = () => { try { clearTimeout(wd); } catch (e6) {} AI_REC = null; if (!got) noHear(); };
     r.start();
   } catch (e) { AI_REC = null; failNote('تشغيل المايك', e); }
@@ -13724,7 +13736,7 @@ function talkTopics() {
     seen[name] = 1;
     out.push({ id: u.id, n: u.n, ar: name, en: (u.topics && u.topics[0]) || '', words: unitWords(u).slice(0, 4).map((w) => w.en).join(' · ') });
   });
-  return out.slice(0, 8);
+  return out;   /* مفيش سقف على عدد المواضيع */
 }
 /* افتتاحية الموضوع: المدرب يبدأ من نفس الموضوع، مش كلام عام */
 /* B12: الافتتاحية كانت قالب واحد ثابت. دلوقتي ٥ أشكال بمستوى A1 مبنيّة على كلمات الدرس،
@@ -13820,33 +13832,58 @@ function talkStart(t) {
   TALK = { t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill' };
   go('talk');
 }
+/* رد محلي كامل: تأكيد قصير + سؤال عربي على كلامه. مفيش رسالة خطأ ومفيش رد فاضي — أبدًا. */
+function talkLocalReply(txt) {
+  const topicAr = String((TALK && TALK.t && (TALK.t.ar || TALK.t.name)) || '');
+  let local = null;
+  try { local = talkTurn('', txt); } catch (e) { local = null; }
+  if (!local || typeof local !== 'object') local = { say: '', note: '', ask: '' };
+  if (!String(local.say || '').trim()) {
+    const said = String(txt || '').trim();
+    local.say = /[A-Za-z]/.test(said) ? 'Good.' : 'تمام!';
+    if (!local.note) local.note = 'كمّل معايا بالإنجليزي.';
+  }
+  const rp = talkReplyParts(String(local.say || ''), txt, (TALK.msgs || []).filter((m) => m.role === 'assistant').length, topicAr);
+  local.say = rp.say;
+  local.ask = rp.ask;
+  return local;
+}
+/* رد محلي في المحادثة — نفس شكل الرد العادي بالظبط */
+function talkPushLocal(txt) {
+  const local = talkLocalReply(txt);
+  TALK.msgs.push({ role: 'assistant', say: local.say, note: local.note, ask: local.ask, content: local.say });
+  if (local.ask) TALK.asked = (TALK.asked || []).concat([local.ask]).slice(-12);
+  TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
+  TALK.busy = TALK.pending > 0;
+  TALK.err = null;
+  render();
+  if (TALK.call) callSay(local.say, local.ask);
+  return local;
+}
 function talkSend() {
-  if (!TALK || TALK.busy) return;
+  if (!TALK) return;
   const el = document.getElementById('talkIn');
   const txt = ((el && el.value) || TALK.typed || '').trim();
   if (!txt) { toast('اكتب سطر الأول'); return; }
   if (txt.length > 300) { toast('خلّيها قصيرة — ٣٠٠ حرف'); return; }
-  if (typeof aiCooling === 'function' && aiCooling()) {
-    TALK.err = 'المدرّب في راحة ' + fmt(aiCoolLeft()) + ' دقيقة بعد ضغط على السيرفر. جرّب بعدها.';
-    if (TALK.call) { TALK.call = false; TALK.st = 'idle'; try { ttsStop(); srStop(); } catch (e2) {} }
-    render();
-    return;
-  }
   TALK.typed = ''; TALK.err = null;
   /* نفس الرسالة لسه في الآخر من غير رد؟ ما نضيفهاش تاني (إعادة إرسال بعد فشل) */
   const lastM = TALK.msgs[TALK.msgs.length - 1];
   const sameQueued = lastM && lastM.role === 'user' && String(lastM.content || '').trim() === txt;
   if (!sameQueued) TALK.msgs.push({ role: 'user', content: txt });
+  /* كل رسالة بتروح لوحدها: مفيش قفل ومفيش إلغاء لرسالة المستخدم اللي قبلها */
+  TALK.pending = (TALK.pending || 0) + 1;
   TALK.busy = true;
   render();
-  const tTok = (TALK.tok2 = (TALK.tok2 || 0) + 1);
+  /* مفيش موديل متاح دلوقتي (حد/ضغط/دخول)؟ الرد المحلي بياخد مكانه فورًا — من غير أي بانر */
+  if (typeof aiCooling === 'function' && aiCooling()) { talkPushLocal(txt); return; }
+  let done = false;
   setTimeout(() => {
-    if (!TALK || TALK.tok2 !== tTok || !TALK.busy) return;
-    TALK.busy = false;
-    TALK.err = talkErrText({ timeout: true });
-    if (TALK.call) { TALK.call = false; TALK.st = 'idle'; try { ttsStop(); srStop(); } catch (e2) {} }
-    render();
-  }, 25000);
+    if (!TALK || done) return;
+    done = true;
+    /* الموديل اتأخر: المحادثة ما تقفش، ورد محلي كامل بياخد مكانه */
+    talkPushLocal(txt);
+  }, 20000);
   /* الدالة بترفض أي طلب فوق ٨ رسائل: system + system + ٦ = ٨ بالظبط.
      ورسالة المساعد بتحمل السؤال اللي اتسأل — قبل كده كان content = say بس، فالموديل ماكانش شايف سؤاله. */
   const hist = TALK.msgs.slice(-6).map((m) => ({
@@ -13865,7 +13902,8 @@ function talkSend() {
   hist.forEach((m) => msgs.push(m));
   while (msgs.length > 12) msgs.splice(1, 1);
   aiCall(msgs, { timeout: 15000, maxTokens: 320, expect: 'json' }).then((raw) => {
-    if (!TALK || TALK.tok2 !== tTok) return;   /* رد متأخر بعد ما المهلة قفلت: مايتضافش */
+    if (!TALK || done) return;                 /* المهلة سبقت: الرد المحلي اتحط خلاص */
+    done = true;
     const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا بناء محلي كامل — مفيش قص */
     /* «مش فاهم»: نعيد نفس السؤال بشرح — مش سؤال جديد، ومش بنسجله كسؤال جديد */
     if (turn.understood === false) {
@@ -13884,49 +13922,20 @@ function talkSend() {
     const _rp = talkReplyParts(turn.say, _lastUser, _aTurns, (TALK.t && (TALK.t.ar || TALK.t.name)) || '');
     const _say = _rp.say;
     TALK.msgs.push({ role: 'assistant', say: _say || turn.say, note: turn.note, ask: _rp.ask, content: _say || turn.say });
-    TALK.busy = false; render();
+    TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
+    TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
     if (_rp.ask && !talkAskedBefore(_rp.ask)) TALK.asked = (TALK.asked || []).concat([_rp.ask]).slice(-12);
     if (TALK.call) callSay(_say || turn.say, _rp.ask);
   }).catch((e) => {
-    if (!TALK) return;
-    TALK.busy = false;
-    /* المدرّب مش متاح؟ المحادثة ما تقفش: رد محلي كامل (تصحيح بالقواعد + سؤال) والسبب تحت */
-    const local = talkTurn('', txt);
-    if (local.understood === false) {
-      local.ask = (TALK.asked || []).slice(-1)[0] || '';
-      local.say = 'No problem.';
-      if (!local.note) local.note = 'معلش — هقوله تاني بالراحة.';
-    }
-    local.ask = (/[?؟]$/.test(String(local.ask || '')) && talkHasAr(local.ask)) ? local.ask : talkAskFor(txt, String((TALK.t && (TALK.t.ar || TALK.t.name)) || ''));
-    TALK.msgs.push({ role: 'assistant', say: local.say, note: local.note, ask: local.ask, content: local.say, offline: true });
-    if (local.ask && local.understood !== false) TALK.asked = (TALK.asked || []).concat([local.ask]).slice(-12);
-    TALK.err = talkErrText(e);
-    render();
-    if (TALK.call) callSay(local.say, local.ask);
+    if (!TALK || done) return;
+    done = true;
+    /* كل المزوّدين فشلوا (شبكة/حد/رفض): رد محلي كامل — مفيش رسالة خطأ ومفيش قفل */
+    try { if (typeof cloudTelemetry === 'function') cloudTelemetry('coach_local_fallback', { status: (e && e.status) || 0 }); } catch (e3) {}
+    talkPushLocal(txt);
   });
 }
 /* سبب الفشل الحقيقي — بدل ما المحادثة تسكت */
-function talkErrText(e) {
-  const st = e && e.status;
-  const msg = String((e && e.message) || '');
-  if (st === 429) return 'وصلت حد المدرّب في الساعة. جرّب تاني بعد شوية، أو كمّل بالقواعد تحت.';
-  if (st === 401 || st === 402) return 'جلسة الدخول خلصت. سجّل دخول تاني وارجع كمّل.';
-  const body = (e && e.body) || null;
-  const srv = String((body && (body.message || body.error || body.detail)) || (e && e.detail) || '').slice(0, 90);
-  /* التفاصيل التقنية للقياس، مش للمستخدم: كان بيشوف «(http404)» و«bad_request» في نص عربي */
-  try { if (typeof cloudTelemetry === 'function') cloudTelemetry('coach_error', { status: (e && e.status) || 0, detail: srv.slice(0, 120), code: String(msg || '').slice(0, 60) }); } catch (err) {}
-  if (st === 400) {
-    if (/too_long/i.test(srv)) return 'الرسالة طويلة على المدرّب — قصّرها شوية.';
-    if (/bad_messages/i.test(srv)) return 'عدد الرسائل في المحادثة كبر — اقفل المحادثة وابدأ واحدة جديدة.';
-    return 'المدرّب مش قادر يفهم الطلب ده. جرّب رسالة أقصر وأوضح.';
-  }
-  if ((e && e.timeout) || /timeout/i.test(msg)) return 'المدرّب اتأخر في الرد. جرّب تاني.';
-  if (/ai-not-configured/i.test(msg)) return (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) ? 'المدرّب مش متاح دلوقتي. التصحيح بالقواعد شغال تحت.' : 'المدرّب محتاج تسجيل دخول. سجّل دخولك وارجع.';
-  try { if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'مفيش نت دلوقتي. التصحيح بالقواعد شغال تحت.'; } catch (err) {}
-  if (st === 404 || st === 503 || st === 502 || st === 500) return 'المدرّب مش متاح دلوقتي. التصحيح بالقواعد شغال تحت، وكل حاجة تانية زي ما هي.';
-  return 'المحادثة الذكية مش متاحة دلوقتي. جرّب تاني بعد شوية.';
-}
 /* رد المدرّب بييجي سطرين: EN (إنجليزي بسيط) و AR (تلميح بالعامية). لو الموديل خرج عن الشكل بناخد اللي فيه إنجليزي. */
 /* السطر الإنجليزي لازم يبقى إنجليزي، والتلميح لازم يبقى ترجمة قصيرة: بنفصل حسب الحروف */
 function talkLangLine(s) {
@@ -14108,7 +14117,7 @@ function talkEnFix(i) {
       if (m.ask && !talkAskedBefore(m.ask)) TALK.asked = (TALK.asked || []).concat([m.ask]).slice(-12);
     }
     render();
-  }).catch(() => { if (!TALK) return; TALK.err = 'مقدرتش أظبط الرد — جرّب تكتب تاني.'; render(); });
+  }).catch(() => { /* إصلاح الرد فشل: الرد اللي ظاهر بيفضل زي ما هو — مفيش رسالة خطأ */ });
 }
 function talkArFallback(t) {
   const a = (t && t.ar) ? String(t.ar) : 'الموضوع';
@@ -14332,10 +14341,8 @@ function tsbOpen(i) { return true; }
 const TALK_SEEDS = ['المقهى', 'المواصلات', 'السوق', 'المطعم', 'المطار', 'الفندق', 'الطبيب', 'الصيدلية', 'البنك', 'المدرسة', 'العمل', 'الجيم', 'المكتبة', 'محل الملابس', 'محطة البنزين', 'الكوافير', 'البحر', 'الحديقة', 'قسم الشرطة', 'مكتب البريد', 'السوبر ماركت', 'محل الفطور', 'ورشة التصليح', 'المول', 'الحلاق', 'المستشفى', 'محطة القطر', 'التاكسي', 'الجيران', 'حفلة عيد ميلاد'];
 /* البركة بتكبر موضوع كل يوم — تبدأ بـ٣ وتزيد واحد كل يوم */
 function talkUnlocked() {
-  if (!S.talkSeedStart) S.talkSeedStart = todayKey();
-  const d0 = new Date(String(S.talkSeedStart) + 'T00:00:00');
-  const days = Math.max(0, Math.round((Date.now() - d0.getTime()) / 864e5));
-  return Math.min(6 + days, TALK_SEEDS.length);
+  /* مفيش قفل ولا عدّاد: كل المواضيع مفتوحة من أول يوم، يفتح اللي هو عايزه وقت ما يحب */
+  return TALK_SEEDS.length;
 }
 function talkGenAll() {
   if (!S.talkGen) S.talkGen = {};
@@ -14379,13 +14386,11 @@ let TALK_GEN_LAST_ERR = null;
 function talkGenOne(idx, done, id) {
   const gid = id || ('s' + idx);
   /* القفل: لو مقفول من أكتر من ٣٠ ثانية يبقى مكسور — نفتحه بدل ما الشاشة تموت */
-  if (TALK_GEN_BUSY && (Date.now() - (TALK_GEN_AT || 0)) < 30000) { talkGenFail(gid, 'مشغول بموقف تاني — استنى ثانية'); return; }
+  if (TALK_GEN_BUSY && (Date.now() - (TALK_GEN_AT || 0)) < 30000) { return; }   /* بيجهّز موقف تاني — مفيش رسالة، الطلب بيتساب */
   if (TALK_GEN_BUSY) { TALK_GEN_BUSY = false; TALK_GEN_AT = 0; }
   if (idx < 0) { talkGenFail(gid, 'موضوع مش معروف'); return; }
   if (typeof aiOnline !== 'function' || !aiOnline()) { talkGenFail(gid, 'محتاج نت'); return; }
   const day = talkDay();
-  /* السقف بيمنع موضوعات جديدة — مش بيسدّ موضوع من موضوعات النهاردة نفسه */
-  if (day.count >= 6 && (day.ids || []).indexOf(gid) < 0) { talkGenFail(gid, 'وصلت حد ٦ مواضيع النهاردة'); return; }
   /* من هنا التجهيز بدأ فعلًا — الـtoast بيتعرض بعد التأكد */
   TALK_GEN[gid] = { st: 'busy', at: Date.now() };
   TALK_GEN_BUSY = true; TALK_GEN_AT = Date.now();
@@ -14484,9 +14489,6 @@ function talkDayCards() {
 function talkOpen(id) {
   if (!S.talkGen) S.talkGen = {};
   if (S.talkGen[id]) { tsayStart(id); return; }
-  const day = talkDay();
-  /* الموضوع اللي في يومه بيتفتح دايمًا: كان الحد بيقفل الموضوعات الستة نفسها واليد فاضية */
-  if (day.count >= 6 && (day.ids || []).indexOf(id) < 0) { toast('وصلت حد ٦ مواضيع النهاردة — الموضوعات اللي عندك مفتوحة، وبكرة فيه مواضيع جديدة'); return; }
   talkGenOne(+String(id).replace('s', ''), () => { TALK_GEN[id] = null; if (S.talkGen[id]) tsayStart(id); else render(); }, id);
 }
 /* فشل التوليد: بنقول السبب ونعرض زر إعادة */
@@ -14494,14 +14496,10 @@ function talkGenFail(id, why) {
   TALK_GEN[id] = { st: 'fail', msg: why || 'التوليد ماحصلش', at: Date.now() };
   /* سجل مرئي: عدد مرات فشل تجهيز المواقف — بيتعرض في الإعدادات */
   try { S.talkGenFail = (+S.talkGenFail || 0) + 1; S.talkGenFailAt = Date.now(); S.talkGenFailWhy = String(why || '').slice(0, 60); save(); } catch (e) {}
-  if (typeof toast === 'function') toast('الموقف ماتجهزش — جرّب تاني');
   try { render(); } catch (e) {}
 }
 function talkNewTopic() {
-  if (TALK_GEN_BUSY) { toast('بنجهز موقف… استنى ثانية وجرّب تاني'); return; }
-  const day = talkDay();
-  /* السقف: ٣ مواضيع تلقائية + ٣ بزرار = ٦ توليد في اليوم. مفيش نداء غير كده */
-  if (day.count >= 6 || day.ids.length >= 6) { toast('وصلت حد ٦ مواضيع النهاردة — كمّل باللي موجود، وبكرة فيه مواضيع جديدة'); return; }
+  if (TALK_GEN_BUSY) { return; }   /* بيجهّز موقف تاني — مفيش رسالة ولا قفل */
   const n = talkUnlocked();
   for (let i = 0; i < n; i++) {
     const id = 's' + i;
@@ -15138,9 +15136,14 @@ function screenConv(n) {
 function screenTalk() {
   if (!TALK) {
     const ts = talkTopics();
-    /* مواقف النهاردة من المخزن. مفيش أي نداء موديل هنا — التوليد بس لما المستخدم يفتح موضوع متجهزش */
-    const cards = talkDayCards();
-    const list = cards.length ? cards : TSB.map((x) => ({ id: x.id, ar: x.ar, kind: x.kind, ready: true, total: 1 + x.core.length }));
+    /* كل المواقف ظاهرة من أول يوم — مش ٣ في اليوم. مفيش أي نداء موديل هنا */
+    const list = TALK_SEEDS.map((seed, i) => {
+      const id = 's' + i;
+      const g = (S.talkGen || {})[id];
+      const base = TSB[i] || {};
+      return g ? { id: id, ar: g.ar, kind: g.kind, ready: true, total: 1 + g.core.length }
+        : { id: id, ar: seed, kind: base.kind || 'موقف بسيط', ready: false, total: 0 };
+    });
     return `<div class="screen">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:6px">
         <div><p class="h1" style="font-size:24px;margin:0">محادثة</p><p class="sub" style="margin-top:4px">اتكلم إنجليزي من أول يوم، مواضيع قصيرة على مستواك.</p></div>
@@ -15162,7 +15165,7 @@ function screenTalk() {
           : (gs && gs.st === 'fail') ? (bdi(gs.msg || 'ماتجهزش') + ' — دوس تحاول تاني')
           : 'دوس تبدأ';
         const subColor = (gs && gs.st === 'fail') ? 'var(--danger)' : 'var(--muted)';
-        return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}" ${(gs && gs.st === 'busy') ? 'disabled' : ''}>
+        return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
           <span class="wico" style="width:34px;height:34px;flex:none">${ico((gs && gs.st === 'fail') ? 'bolt' : 'play', 15)}</span>
           <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
           <span style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</span>
@@ -15171,25 +15174,12 @@ function screenTalk() {
         </button>`;
       }).join('')}
       ${(() => {
-        /* الحالة معروفة قبل الدوس، مش toast بعديه */
-        const dy = talkDay();
-        const net = (typeof aiOnline === 'function') && aiOnline();
-        const atCap = (+dy.count || 0) >= 6 || (dy.ids || []).length >= 6;
-        const free = talkUnlocked();
-        let hasFree = false;
-        for (let i = 0; i < free; i++) { const id = 's' + i; if ((dy.ids || []).indexOf(id) > -1 || (S.talkGen || {})[id] || talkUsedRecent(id, 3)) continue; hasFree = true; break; }
-        const off = !net || atCap || !hasFree;
-        /* السبب الحقيقي + امتى يرجع — مفيش «مفيش حاجة» من غير تفسير */
-        const avail = (dy.ids || []).length;
-        const why = !net ? 'محتاج نت — جرّب لما الاتصال يرجع'
-          : atCap ? 'الحد اليومي ' + fmt(6) + ' مواضيع — بكرة بعد نص الليل فيه جديد'
-          : !hasFree ? 'كل المواضيع المتاحة اتجهزت (' + cnt(free, 'topic') + ') — بكرة بعد نص الليل بيفتحوا'
-          : 'افتح موقف من عندك';
-        return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink);${off ? 'opacity:.6' : ''}" data-talknew ${off ? 'disabled' : ''}>
+        /* مفيش حد يومي ومفيش عدّاد: الزر شغال دايمًا، والتجهيز بيتصرف لوحده */
+        return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-talknew>
           <span class="wico" style="width:34px;height:34px;flex:none">${ico('plus', 15)}</span>
           <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
             <span style="font-size:14px;font-weight:800;line-height:1.5">موضوع جديد</span>
-            <span style="font-size:11.5px;color:${off ? 'var(--danger)' : 'var(--muted)'};font-weight:600">${why}</span>
+            <span style="font-size:11.5px;color:var(--muted);font-weight:600">افتح موقف جديد وقت ما تحب</span>
           </span>
         </button>`;
       })()}
@@ -15198,7 +15188,7 @@ function screenTalk() {
         <div style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</div>
         <div style="font-size:11.5px;color:var(--muted);font-weight:600" dir="ltr">${x.words}</div>
       </button>`).join('')}
-      ${!aiTalkOn() ? `<p class="kbd" style="margin-top:10px">المدرّب محتاج تسجيل دخول ونت. سجّل دخولك وارجع، والتصحيح بالقواعد شغال عادي.</p>` : (aiCooling() ? `<p class="kbd" style="margin-top:10px">المدرّب في راحة ${fmt(aiCoolLeft())} دقيقة بعد ضغط على السيرفر، وبعدها يرجع يرد عادي.</p>` : '')}
+      ${!aiTalkOn() ? `<p class="kbd" style="margin-top:10px">المحادثة شغالة بالقواعد والردود الجاهزة. سجّل دخولك لو عايز المدرّب يرد بنفسه.</p>` : ''}
     </div>`;
   }
   const t = TALK.t;
@@ -15229,7 +15219,7 @@ function screenTalk() {
       ${TALK.busy ? `<div class="card" style="padding:12px 14px;border-radius:18px"><span class="kbd">…بيكتب</span></div>` : ''}
       <div id="talkEnd"></div>
     </div>
-    ${TALK.err ? `<div class="fb bad" style="margin-top:10px"><b>مش متاح</b><span class="fbline">${bdi(TALK.err)}</span></div>` : ''}
+    ${TALK.err ? `<p class="kbd" style="margin-top:10px;line-height:1.85">${bdi(TALK.err)}</p>` : ''}
     ${TALK.enc && TALK.call ? `<p class="sub" style="margin-top:10px;line-height:1.85">${bdi(TALK.enc)}</p>` : ''}
     ${TALK.rep ? (() => {
       const row = (label, val, en) => `<div style="display:flex;gap:8px;margin-top:7px;align-items:baseline">
@@ -15252,8 +15242,8 @@ function screenTalk() {
         <div style="text-align:center;margin-top:10px"><button style="background:none;border:0;font-family:inherit;font-size:11.5px;color:var(--muted);text-decoration:underline;padding:6px" data-callend="1">الكتابة بدل الكلام</button></div>`
       : `<div class="talkbar">
         ${aiSR() ? `<button class="btn ghost" style="padding:14px 16px" data-talkmic="1" aria-label="اتكلم">${ico('vol', 16)}</button>` : ''}
-        <input id="talkIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}" ${TALK.busy ? 'disabled' : ''}>
-        <button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة" ${TALK.busy ? 'disabled' : ''}>${ico('chev', 16)}</button>
+        <input id="talkIn" class="dictin en" dir="ltr" placeholder="Write in English…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}">
+        <button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة">${ico('chev', 16)}</button>
       </div>`}
     <div style="display:flex;gap:10px;margin-top:10px">
       <button class="btn ghost" style="flex:1;height:48px;border-radius:16px" data-talkend="1">${TALK.end ? 'تمام' : 'خلصت الكلام'}</button>
@@ -16217,9 +16207,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.343';
+const APP_VER = '5.344';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '9f8b045';
+const BUILD_SHA = '8b54a50';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

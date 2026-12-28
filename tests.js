@@ -771,7 +771,9 @@ check('افتتاحية المحادثة متغيّرة بمستوى A1 ومن �
 
 check('B13: المايك لو ما ردّش، الشاشة بتقول وتفضل قابلة للكتابة', () => {
   assert(/const noHear = \(\) => \{/.test(html), 'مفيش مسار «مفيش صوت»');
-  assert(/مسمعتش حاجة — جرّب تاني أو اكتب في الخانة تحت/.test(html), 'مفيش رسالة صريحة');
+  assert(/مسمعتش حاجة — اكتب في الخانة تحت/.test(html), 'مفيش رسالة صريحة');
+  const talkSeg = html.slice(html.indexOf('\nfunction talkSend('), html.indexOf('\nfunction talkLangLine('));
+  assert(!/مش متاح|حد المدرّب|المدرّب في راحة|جرّب تاني بعد شوية/.test(talkSeg), 'لسه فيه رسالة «مش متاح» في المحادثة');
   assert(/setTimeout\(\(\) => \{\s*try \{ r\.stop\(\); \}/.test(html), 'مفيش حرس وقت');
   assert(/12000/.test(html), 'الحرس مش محدد بمدة');
   assert(/if \(!got\) noHear\(\);/.test(html), 'onend مش بيتعامل مع «مفيش نتيجة»');
@@ -2129,4 +2131,38 @@ check('b26: بند الكلام = سؤال واحد (البند المركّب �
   assert(B26.M.lfSplitQs('إيه اسمك؟').length === 1, 'سؤال واحد اتقسّم');
   assert(B26.M.lfSplitQs('I like tea. What about you?').length === 1, 'جملة عادية اتقسمت');
   return '٣ أسئلة في بند واحد → ٣ بنود';
+});
+
+/* ================= ٥٫٣٤٤ (b28): مفيش حد ومفيش قفل ولا رسالة «مش متاح» ================= */
+check('b28: مفيش حد يومي على المواضيع ولا عدّاد ولا «بكرة»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const bad = [];
+  if (/day\.count >= 6|count >= 6/.test(src)) bad.push('لسه فيه شرط حد ٦');
+  if (/وصلت حد/.test(src)) bad.push('لسه فيه «وصلت حد»');
+  if (/بكرة فيه مواضيع|بكرة بعد نص الليل/.test(src)) bad.push('لسه فيه «بكرة»');
+  if (/out\.slice\(0, 8\)/.test(src)) bad.push('قايمة المواضيع لسه مقصوصة ٨');
+  assert(bad.length === 0, bad.join(' | '));
+  const fn = src.slice(src.indexOf('function talkUnlocked()'), src.indexOf('function talkGenAll()'));
+  assert(/return TALK_SEEDS\.length/.test(fn), 'talkUnlocked لسه بيفتح بالعدّاد');
+  return 'صفر حد · كل المواضيع مفتوحة';
+});
+
+check('b28: المحادثة ما تقولش «مش متاح» وما تقفلش الإدخال', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const seg = src.slice(src.indexOf('\nfunction talkSend('), src.indexOf('\nfunction talkLangLine('));
+  assert(!/مش متاح|حد المدرّب|المدرّب في راحة|جرّب تاني/.test(seg), 'لسه فيه رسالة منع في المحادثة');
+  assert(/talkPushLocal\(txt\)/.test(seg), 'مفيش رد محلي بديل');
+  assert(!/id="talkIn"[^>]*disabled/.test(src), 'حقل الكتابة بيتقفل');
+  assert(!/data-talksend="1"[^>]*disabled/.test(src), 'زرار الإرسال بيتقفل');
+  assert(/function talkLocalReply/.test(src) && /talkAskFor\(/.test(src), 'الرد المحلي مش بيضمن سؤال عربي');
+  return 'رد محلي + سؤال عربي · الحقل والزرار مفتوحين';
+});
+
+check('b28: 429 على مزوّد بيريّحه هو بس — مش المنصة كلها', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function aiRest\(/.test(src) && /function aiRested\(/.test(src), 'مفيش راحة لكل مزوّد');
+  const post = src.slice(src.indexOf('function aiPost('), src.indexOf('const AI_Q ='));
+  assert(/aiRest\(ep,/.test(post) && !/aiCool\(/.test(post), '429 لسه بيقفل كل حاجة');
+  assert(/eps = live\.length \? live : eps/.test(src), 'السلسلة مش بتتخطى المزوّد المستريح');
+  return 'راحة لكل مزوّد + السلسلة تكمّل على الباقي';
 });
