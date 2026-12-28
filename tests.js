@@ -3562,7 +3562,7 @@ check('b96: فراغ شاشات التمرين · بلاسهولدر عربي ·
   /* ٥ تصحيح المحادثة */
   assert(src.indexOf("let fix = '', whyFix = '';") >= 0, 'مفيش قراءة لسطر FIX');
   assert(src.indexOf('bookAdd(_key, { q:') >= 0, 'التصحيح مش بيتسجل في دفتر الأخطاء');
-  assert(src.indexOf('الصح: <span class="en" dir="ltr">') >= 0, 'سطر التصحيح مش معروض تحت الرسالة');
+  assert(src.indexOf('const fixBlock = (fix, why) =>') >= 0 && src.indexOf('${fixBlock(m.fix, m.whyFix)}') >= 0, 'سطر التصحيح مش معروض تحت الرسالة');
   assert(src.indexOf('function talkChip(m)') >= 0, 'شريط الرسايل مش منضف');
   return '٥ إصلاحات';
 });
@@ -3603,4 +3603,15 @@ check('b98-ب: سبب التصحيح ٢-٤ كلمات · منع المحاضرة
   assert(src.indexOf('_v2.ok = false; _v2.notes = (_v2.notes || []).concat([') >= 0, 'verdict.ok مش بيتقلب مع تصحيح');
   assert(src.indexOf('the correct form is|the correct sentence is') >= 0, 'حراسة منع المحاضرة مش موجودة');
   return 'سبب + محاضرة + حكم';
+});
+
+check('b99: سطر الصح بلوك واحد · السبب سطر مستقل · مثال a lot of في البرومبت', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('const fixBlock = (fix, why) =>') >= 0, 'مفيش بلوك لسطر الصح');
+  assert(src.indexOf('class="talkwhy"') >= 0 && src.indexOf('white-space:nowrap') >= 0, 'السبب ممكن يتقسم');
+  assert((src.match(/\$\{fixBlock\(/g) || []).length === 2, 'بلوك الصح مش مستخدم في المكانين');
+  assert(src.indexOf('الصح: <span class="en" dir="ltr">') < 0, 'لسه فيه سطر الصح القديم المقسوم');
+  assert(src.indexOf('Example: \\"Many water\\" -> \\"a lot of water\\", never \\"much water\\" in a positive sentence.') >= 0, 'مثال a lot of مش في برومبت التصحيح');
+  assert(src.indexOf("const TALK_FIX_KEY = 'a1_talkfix_v2';") >= 0, 'كاش التصحيح لسه على النسخة القديمة');
+  return 'بلوك + سبب + مثال';
 });

@@ -15853,7 +15853,7 @@ async function talkFreeFix(raw, msgs) {
 }
 /* b97: نداء تصحيح منفصل — بالتوازي مع المحادثة، ومابيعطلهاش لو فشل.
    البرومبت قصير ومحدد: FIX| <الصح> | <سبب ٢-٤ كلمات> أو OK. */
-const TALK_FIX_SYS = "You are an English teacher for an A1 Egyptian learner. Look ONLY at the student's sentence. If it has a grammar/vocabulary error, reply exactly: FIX| <corrected sentence> | <reason in 2-4 words in Arabic>. If it is correct, reply exactly: OK. Never explain. Never ask questions. Punctuation and capital letters are NOT errors.\nThe correction must be the most natural English a native speaker would use. Never produce a grammatically-legal-but-unnatural sentence.\nChange only what is wrong. Keep the student's intended meaning. If two corrections are possible, choose the one closest to what he wrote.\nThe corrected sentence must end with . ! or ?";
+const TALK_FIX_SYS = "You are an English teacher for an A1 Egyptian learner. Look ONLY at the student's sentence. If it has a grammar/vocabulary error, reply exactly: FIX| <corrected sentence> | <reason in 2-4 words in Arabic>. If it is correct, reply exactly: OK. Never explain. Never ask questions. Punctuation and capital letters are NOT errors.\nThe correction must be the most natural English a native speaker would use. Never produce a grammatically-legal-but-unnatural sentence.\nChange only what is wrong. Keep the student's intended meaning. If two corrections are possible, choose the one closest to what he wrote.\nThe corrected sentence must end with . ! or ?\nExample: \"Many water\" -> \"a lot of water\", never \"much water\" in a positive sentence.";
 /* b98: سبب التصحيح لازم يكون ٢-٤ كلمات عربي مفهوم ومش مقطوع */
 const TALK_WHY_BAD_END = /(?:^|\s)(مع|في|على|من|إلى|عن|لـ|بـ|الـ|و|أو|أن|لأن|كل|بعد|قبل|عشان|زي)$/;
 function talkWhyOk(why, fix) {
@@ -15888,7 +15888,7 @@ function talkFixParse(raw) {
   return { ok: false, fix: fix, why: why || 'تصحيح' };
 }
 /* b98: نفس الجملة = نفس التصحيح. كاش محلي + temperature 0. */
-const TALK_FIX_KEY = 'a1_talkfix_v1';
+const TALK_FIX_KEY = 'a1_talkfix_v2';
 function talkFixMemRead() {
   try { const j = JSON.parse(localStorage.getItem(TALK_FIX_KEY) || '{}'); return (j && typeof j === 'object') ? j : {}; } catch (e) { return {}; }
 }
@@ -17507,10 +17507,19 @@ function screenTalk() {
         <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${escH(m.say || m.content || '')}</div>
         ${m.ask ? `<div class="en" dir="ltr" style="font-size:14px;font-weight:700;text-align:left;margin-top:6px;color:var(--ink2)">${escH(m.ask)}</div>` : ''}
       </div>`;
+  /* b99: سطر الصح بلوك واحد — الجملة في سطر، والسبب في سطر تحته، وممنوع يتقسم في نص كلمة */
+  const fixBlock = (fix, why) => {
+    const f = String(fix || '').trim(), w = String(why || '').trim();
+    if (!f) return '';
+    return `<div class="talkfix" style="max-width:88%;padding:0 4px;display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.7;color:var(--ink2);font-weight:700">
+      <div dir="rtl" style="display:flex;gap:5px;align-items:baseline;justify-content:flex-start;flex-wrap:nowrap;min-width:0"><span style="flex:none">الصح:</span><span class="en" dir="ltr" style="flex:1;min-width:0;text-align:left">${escH(f)}</span></div>
+      ${w ? `<div dir="rtl" class="talkwhy" style="color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${bdi(w)}</div>` : ''}
+    </div>`;
+  };
   /* b57: رسالة المستخدم على اليمين في RTL */
   const userOf = (m) => `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">
       <div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(m.content)}</span></div>
-      ${m.fix ? `<div style="max-width:78%;padding:0 4px;font-size:12px;line-height:1.7;color:var(--ink2);font-weight:700">الصح: <span class="en" dir="ltr">${escH(m.fix)}</span>${m.whyFix ? ` <span style="color:var(--muted)">· ${bdi(m.whyFix)}</span>` : ''}</div>` : ''}
+      ${fixBlock(m.fix, m.whyFix)}
     </div>`;
   const bubbles = TALK.msgs.map((m) => m.role === 'user' ? userOf(m) : bubbleOf(m)).join('');
   const skin = talkSkin();
@@ -17576,7 +17585,7 @@ function screenTalk() {
       ${TALK.msgs.slice(-6).map((m) => `<span class="kbd" dir="ltr" style="flex:none;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface2);border-radius:9px;padding:5px 8px;font-size:10.5px">${escH(talkChip(m))}</span>`).join('')}
     </div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
-      ${lastU ? `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(lastU.content)}</span></div>${lastU.fix ? `<div style="max-width:78%;padding:0 4px;font-size:12px;line-height:1.7;color:var(--ink2);font-weight:700">الصح: <span class="en" dir="ltr">${escH(lastU.fix)}</span>${lastU.whyFix ? ` <span style="color:var(--muted)">· ${bdi(lastU.whyFix)}</span>` : ''}</div>` : ''}</div>` : ''}
+      ${lastU ? `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(lastU.content)}</span></div>${fixBlock(lastU.fix, lastU.whyFix)}</div>` : ''}
       <div class="card" style="padding:18px 16px;border-radius:var(--r-card)">
         <div class="en" dir="ltr" style="font-size:20px;line-height:1.5;font-weight:800;text-align:left">${escH((lastA && lastA.say) || (greetHtml ? talkGreet(t).en : ''))}</div>
         ${lastA && lastA.ask ? `<div class="en" dir="ltr" style="font-size:16px;line-height:1.5;font-weight:700;text-align:left;margin-top:8px;color:var(--violet)">${escH(lastA.ask)}</div>` : ''}
@@ -18585,9 +18594,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.403';
+const APP_VER = '5.404';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'f8363c9';
+const BUILD_SHA = 'db2d757';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
