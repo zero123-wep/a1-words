@@ -532,7 +532,21 @@ function importPick(file) {
 function importApply() {
   if (!IMP || !IMP.snap || !IMP.snap.state) { toast('مفيش ملف مستورد'); return; }
   const before = { words: Object.keys(S.words || {}).length, xp: S.xp || 0 };
-  Store.save({ ...DEFAULT(), ...IMP.snap.state });
+  const st = { ...DEFAULT(), ...IMP.snap.state };
+  /* b72: الاستيراد بيرجّع الكلمات **ودفتر الأخطاء** مع بعض.
+     الدفتر المستورد بياخد بصمة وقت جديدة (t = دلوقتي) وبشواهد حذفه بتتمسح،
+     عشان شواهد المسح / reset_at اللي على السيرفر ما تمسحهوش بعد الريفريش.
+     مسار المسح نفسه مالمسناهوش — المسح الصريح بس هو اللي بيمسح. */
+  const now = Date.now();
+  const impBook = (st.mistakes && typeof st.mistakes === 'object') ? st.mistakes : {};
+  const freshBook = {};
+  Object.keys(impBook).forEach((id) => {
+    const e = impBook[id] || {};
+    freshBook[id] = { ...e, t: now, s: e.s || e.said || '', q: e.q || e.s || e.said || '' };
+  });
+  st.mistakes = freshBook;
+  st.bookDeleted = {};
+  Store.save(st);
   S = load();
   IMP = null;
   save();
@@ -4991,7 +5005,7 @@ function srDiffUI(heard, correct) {
   const pairs = d.pairs.filter((p) => p.a.length || p.b.length).map((p) => {
     const a = p.a.length ? '«' + p.a.join(' ') + '»' : '—';
     const b = p.b.length ? '«' + p.b.join(' ') + '»' : '—';
-    return a + ' ← ' + b;
+    return a + ' → ' + b;
   });
   return {
     /* التعليم على اللي اتغير بس: الغلط في «اللي سمعته»، والصح في «الصح» */
@@ -5014,8 +5028,8 @@ function recFeedback(res, opts) {
   const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : (o.note ? [o.note] : []);
   /* b54: أي فرق ظاهر في «اللي سمعته/الصح» = «قربت»، مش «تمام» */
   const title = d.same ? 'تمام — سمعتك صح' : (heard ? 'قربت' : 'سمعتك');
-  const retry = o.retry === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" ${o.retryAttr || 'data-recagain'}="1">دوس المايك وقولها تاني</button>`;
-  const skip = o.skip === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" ${o.skipAttr || 'data-recwrite'}="1">${o.skipLabel || 'تمام — كمّل بالكتابة'}</button>`;
+  const retry = o.retry === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9);white-space:nowrap;font-size:13px;padding:0 8px" ${o.retryAttr || 'data-recagain'}="1">${o.retryLabel || 'جرّب تاني'}</button>`;
+  const skip = o.skip === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap;font-size:13px;padding:0 8px" ${o.skipAttr || 'data-recwrite'}="1">${o.skipLabel || 'كمّل بالكتابة'}</button>`;
   return `<div data-recfeedback="1">
     <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${title}</div>
     ${d.html}
@@ -14765,9 +14779,12 @@ function tsayPrompt(said, item) {
     + '\nTASK: "' + ar + '"';
   if (tgt) s += '\nTARGET: "' + tgt + '"';
   s += '\nHE SAID: "' + he + '"';
-  s += '\nANSWERS = did HE SAID do the whole TASK? Not English quality. A missing part = no.';
-  if (tgt) s += ' TARGET given: yes only if he said it or the same meaning.';
+  s += '\nANSWERS = did HE SAID do the whole TASK? Not English. Missing part = no.';
+  if (tgt) s += ' TARGET given: yes if same meaning.';
   if (tgt) s += '\nEx: TASK "greet him", HE SAID "I would like a ticket" = no.';
+  /* b72: الحكم على الإنجليزي نفسه — مش مقارنة حرفية بأي جملة مرجعية.
+     «please» مش غلطة، وأي جملة سليمة بتؤدي الغرض = صح. */
+  s += '\nJudge HIS English, not the match. Same meaning = yes. please/thanks = ok.';
   s += '\nLabel each line:'
     + '\nCORRECT: yes/no (English fine?)'
     + '\nSAY: his sentence fixed'
@@ -14830,7 +14847,9 @@ function tsayGrade(said) {
      المستخدم لازم يخرج من الشاشة وهو عارف حاجة — مفيش «مش متاح» أبدًا. */
   const local = () => {
     const tot = Number(sc0.tot || 0);
-    const miss = (sc0.diff || []).filter((d) => !d.ok).map((d) => d.w);
+    /* b72: «please/thanks/sir» مش غلطة — جملة سليمة من غيرهم برضه صح */
+    const OPT = /^(please|thanks|thank|sir|madam|maam|too|now|then|just|really|very|ok|okay)$/i;
+    const miss = (sc0.diff || []).filter((d) => !d.ok).map((d) => d.w).filter((w) => !OPT.test(String(w || '').replace(/[^A-Za-z]/g, '')));
     const extra = (sc0.extra || []).length;
     if (!String(item.say || '').trim()) {
       finish({ ok: null, kind: 'heard', src: 'local', hint: 'سمعت: ' + txt });
@@ -15020,7 +15039,9 @@ function tsayModalHtml(S0) {
       <div dir="ltr" style="font-size:13.5px;font-weight:700;text-align:left;margin-top:3px">${escH(val)}</div>
     </div>`;
   /* «الصح» = جملة الموديل، أو جملة الموقف لو الموديل ما رجّعهاش — التصحيح يبان دايمًا */
-  const correctSay = fix || String(((S0 && S0.list && S0.list[S0.i]) || {}).say || '');
+  /* b72: لو الإنجليزي سليم مفيش شاشة تصحيح خالص — ولا «الصح» ولا فرق.
+     الفرق بيتعرض بس لما يكون فيه غلط حقيقي. */
+  const correctSay = ok ? heard : (fix || String(((S0 && S0.list && S0.list[S0.i]) || {}).say || ''));
   const du = srDiffUI(heard, correctSay);
   /* b53: جسم المودال من نفس المكوّن الواحد — مفيش مودال بيتصرف لوحده */
   const rec = recFeedback({ heard: heard, target: correctSay, ok: ok, why: note, verdict: (missWord ? { ok: false, notes: ['كلمة «' + missWord + '» ما وصلتش'] } : null) },
@@ -16487,7 +16508,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.371';
+const APP_VER = '5.372';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

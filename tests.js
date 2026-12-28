@@ -1525,7 +1525,7 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
 check('tsayJudge بيسأل «جاوب المطلوب؟» — مش تشابه بجملة محفوظة', () => {
   const h = LFG.html;
   const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
-  assert(/ANSWERS = did HE SAID do the whole TASK\? Not English quality\. A missing part = no\./.test(j), 'السؤال الحاكم مش موجود');
+  assert(/ANSWERS = did HE SAID do the whole TASK\? Not English\. Missing part = no\./.test(j), 'السؤال الحاكم مش موجود');
   assert(!/similar|تشابه|شبه/i.test(j), 'لسه بيسأل عن التشابه');
   assert(/CORRECT: yes\/no/.test(j) && /SAY:/.test(j) && /HINT:/.test(j), 'شكل الرد اتغيّر');
   return 'ok';
@@ -1625,12 +1625,13 @@ check('من غير موديل: التقليد بيرفض جملة تانية و�
 check('تعليمة الموديل: «تمام» بس لو الإجابة كاملة — والقدوة موجودة بالحرف', () => {
   const h = LFG.html;
   const j = h.slice(h.indexOf('function tsayPrompt('), h.indexOf('function tsayJudge('));
-  assert(/A missing part = no/.test(j), 'قاعدة «الناقص = لا» مش في الفرع العام');
-  assert(/Label each line/.test(j) && /SAY: his sentence fixed/.test(j) && /HINT: Arabic/.test(j), 'طلب الليبلات مش موجود');
-  assert(/TARGET given: yes only if he said it or the same meaning\./.test(j), 'قاعدة التقليد مش موجودة');
+  assert(/Missing part = no/.test(j), 'قاعدة «الناقص = لا» مش في الفرع العام');
+  assert(/Label each line:/.test(j) && /SAY: his sentence fixed/.test(j) && /HINT: Arabic/.test(j), 'طلب الليبلات مش موجود');
+  assert(/TARGET given: yes if same meaning\./.test(j), 'قاعدة المعنى مش موجودة');
   assert(/Ex: TASK "greet him", HE SAID "I would like a ticket" = no\./.test(j), 'المثال السلبي مش موجود');
   assert(/CORRECT: yes\/no \(English fine\?\)/.test(j), 'CORRECT مش سؤال منفصل');
-  assert(!/any correct wording counts|roughly/.test(j), 'لسه فيه صياغة متساهلة قديمة');
+  assert(/Same meaning = yes/.test(j), 'قاعدة «نفس المعنى بكلام تاني = صح» مش موجودة');
+  assert(/please\/thanks = ok/.test(j), 'قاعدة إن please مش غلطة مش موجودة');
   return '3 قواعد + مثال سلبي واحد';
 });
 
@@ -1887,9 +1888,9 @@ check('«ناقص جزء = لا» موجودة في الفرع من غير TARGE
   const P = new Function(h.slice(at, end) + '\nreturn tsayPrompt;')();
   const answer = P('I live in Giza', { ar: 'قول اسمك وبلدك' });
   const copy = P('I would like a ticket', { ar: 'اسأل عن الساعة.', say: 'What time is it?', copy: true });
-  assert(/A missing part = no/.test(answer), 'الفرع من غير TARGET ناقصه قاعدة «الناقص = لا»');
+  assert(/Missing part = no/.test(answer), 'الفرع من غير TARGET ناقصه قاعدة «الناقص = لا»');
   assert(answer.indexOf('TARGET') < 0, 'TARGET ظهر في فرع الإجابة');
-  assert(/Label each line/.test(answer) && /HINT: Arabic/.test(answer), 'طلب الليبلات مش في فرع الإجابة');
+  assert(/Label each line:/.test(answer) && /HINT: Arabic/.test(answer), 'طلب الليبلات مش في فرع الإجابة');
   assert(/TARGET: "What time is it\?"/.test(copy), 'TARGET مش في فرع التقليد');
   return 'الفرعين';
 });
@@ -3183,4 +3184,28 @@ check('b71ج: stt ملف واحد بدون import نسبي (الـeditor بين�
   assert(/import \{ createClient \} from 'https:\/\/esm\.sh/.test(f), 'createClient لازم يفضل من esm.sh');
   assert(/looksSane/.test(f) && /MAX_B64/.test(f) && /callGemini/.test(f), 'منطق stt مش كامل');
   return 'ملف واحد · ' + f.split('\n').length + ' سطر';
+});
+
+check('b72أ: المصحّح بيحكم على الإنجليزي مش على التطابق النصي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/Judge HIS English, not the match/.test(src), 'البرومبت مش بيحكم على الإنجليزي');
+  assert(/please\/thanks = ok/.test(src), 'مفيش قاعدة إن please مش غلطة');
+  assert(/SAY: his sentence fixed/.test(src), 'SAY مش موجود');
+  assert(/const correctSay = ok \? heard :/.test(src), 'لسه بيعرض «الصح» والفرق وقت الإجابة الصح');
+  assert(/const OPT = \/\^\(please\|thanks\|/.test(src), 'الحكم المحلي لسه بيعدّ please غلطة');
+  assert(/return a \+ ' → ' \+ b;/.test(src), 'سهم الفرق لسه مقلوب');
+
+});
+
+check('b72ب: نصوص أزرار التصحيح — كلمتين، مفيش «كفّل»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/كفّل/.test(src), 'لسه فيه «كفّل»');
+  assert(/\{o\.skipLabel \|\| 'كمّل بالكتابة'\}/.test(src), 'نص الزرار مش «كمّل بالكتابة»');
+  assert(/white-space:nowrap;font-size:13px/.test(src), 'الزرار ممكن يلف على تلات سطور');
+});
+
+check('b72ج: زرار إعادة المحاولة كلمتين — «جرّب تاني»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/o\.retryLabel \|\| 'جرّب تاني'/.test(src), 'نص زرار الإعادة مش «جرّب تاني»');
+  assert(src.indexOf('>دوس المايك وقولها تاني</button>') < 0, 'لسه فيه زرار طويل جوه المودال');
 });
