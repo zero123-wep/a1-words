@@ -1441,6 +1441,14 @@ html[data-theme="dark"] .stage.done{color:#E3DEFF}
 .grid2 .wcard2.wide{height:auto!important;min-height:0!important;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
 .nav>button,.nav>a{min-width:44px;min-height:44px}
 .toast button,.toast .btn{min-height:44px;min-width:44px}
+
+/* ===== محادثة الوحدة: تمييز واضح لدور المتعلّم ===== */
+.convline{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.convline:last-child{border-bottom:0}
+.convtx{flex:1;min-width:0}
+.convspk{flex:none;width:30px;height:30px;min-height:30px;padding:0;opacity:.8}
+.convline.me{background:var(--tint-violet);border-inline-start:4px solid var(--violet);border-radius:12px;margin:7px 0;padding:9px 10px;border-bottom:0}
+.convtag{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:var(--violet);border-radius:999px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */
@@ -1642,8 +1650,7 @@ function cnt(n, kind) {
     min: ['دقيقة واحدة', 'دقيقتين', 'دقايق', 'دقيقة'],
     note: ['ملاحظة واحدة', 'ملاحظتين', 'ملاحظات', 'ملاحظة'],
     topic: ['موضوع واحد', 'موضوعين', 'مواضيع', 'موضوع'],
-    unit: ['وحدة واحدة', 'وحدتين', 'وحدات', 'وحدة'],
-    mistake: ['غلطة واحدة', 'غلطتين', 'غلطات', 'غلطة']
+    unit: ['وحدة واحدة', 'وحدتين', 'وحدات', 'وحدة']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return '٠ ' + F[3];
@@ -1908,7 +1915,6 @@ let PENDING_SAVE = false;
 /* نقطة واحدة للإقلاع: أول ما الكتابة تتفتح، أي حفظ كان مستني بيتنفّذ */
 function markBooted() {
   BOOTED = true;
-  try { bookMigrate(); } catch (e) { failNote('ترحيل الدفتر', e); }
   if (PENDING_SAVE) { PENDING_SAVE = false; try { save(); } catch (e) {} }
 }
 function save() {
@@ -2061,77 +2067,16 @@ function bdi(t, plain) {
 /* عمود النطق العربي مخفي من العرض بقرار المفكر — البيانات (pr) باقية في words.json زي ما هي */
 const PRON_VISIBLE = false;
 const BOOK_GOAL = 3;
-/* الصف الحقيقي: كلمة من البنك، أو صف عنده «اللي كتبه» أو «الصح».
-   صف الاتنين فيه «غير معروف» مفيش فيه فايدة تعليمية — بيتشال من العرض والعدّاد. */
-function bookRealKey(k) {
-  try {
-    if (BYID[k]) return true;
-    const e = (S.mistakes && S.mistakes[k]) || {};
-    const unknown = (v) => { const t = String(v || '').trim(); return !t || t === 'غير معروف'; };
-    return !(unknown(e.said) && unknown(e.right));
-  } catch (e) { return true; }
-}
-function bookCount() { return S.mistakes ? Object.keys(S.mistakes).filter(bookRealKey).length : 0; }
-/* نص الاختيار: ممكن يكون سلسلة أو كائن {id,en,ar} */
-function optText(o) { return (o && typeof o === 'object') ? String(o.en || o.ar || o.id || '') : String(o == null ? '' : o); }
-/* «اللي كتبه» في خطوة درس: المكتوب، أو الاختيار اللي اتعلم عليه */
-function lfSaid(s) {
-  try {
-    if (!s) return '';
-    if (s.said) return String(s.said).slice(0, 300);
-    const it = s.item || {};
-    if (s.picked != null && it.opts) return optText(it.opts[s.picked]).slice(0, 300);
-    if (s.picked != null && it.a) return optText(it.a).slice(0, 300);
-    return '';
-  } catch (e) { return ''; }
-}
+function bookCount() { return S.mistakes ? Object.keys(S.mistakes).length : 0; }
 function bookHas(id) { return !!(S.mistakes && S.mistakes[id]); }
-const BOOK_UNKNOWN = 'غير معروف';
-/* الصف بيمسك الغلطة كاملة: السؤال · اللي كتبه · الصح · النوع · السبب.
-   أي حقل مش موجود بيتكتب «غير معروف» صريح — ممنوع صف ناقص يتظاهر إنه كامل. */
-function bookFields(info, cur) {
-  const o = (info && typeof info === 'object') ? info : { q: (info == null ? '' : String(info)) };
-  const pick = (k, max) => {
-    const v = String((o[k] == null ? '' : o[k]) || '').trim();
-    if (v) return v.slice(0, max);
-    const old = String((cur && cur[k]) || '').trim();
-    return old ? old.slice(0, max) : BOOK_UNKNOWN;
-  };
-  return { q: pick('q', 300), said: pick('said', 300), right: pick('right', 300), kind: pick('kind', 24), reason: pick('reason', 300) };
-}
-/* مفتاح الجملة: نفس الجملة = نفس الصف، ولو اتكتبت تاني بتتجمّع عليه */
-function bookSentKey(s) {
-  return 's|' + String(s || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 100);
-}
-function bookIsSent(k) { return String(k || '').indexOf('s|') === 0; }
-function bookAdd(id, info) {
+function bookAdd(id, sent) {
   if (!S.mistakes) S.mistakes = {};
-  /* الغلطة في جملة → مفتاحها الجملة نفسها؛ في كلمة → مفتاحها الكلمة */
-  const key = (info && typeof info === 'object' && info.key) ? String(info.key).slice(0, 110) : String(id);
-  const cur = S.mistakes[key];
-  const f = bookFields(info, cur);
+  const cur = S.mistakes[id];
   /* العدد بيزيد مع كل غلطة — كان بيتصفّر في كل مرة فالمزامنة كانت بتبعت 1 دايمًا */
-  S.mistakes[key] = { ...(cur || {}), ...f, s: f.q, c: (cur ? (cur.c || 0) : 0) + 1, t: Date.now(), st: 0 };
+  S.mistakes[id] = { ...(cur || {}), c: (cur ? (cur.c || 0) : 0) + 1, t: Date.now(), s: (sent ? String(sent).slice(0, 160) : (cur && cur.s) || ''), st: 0 };
   /* رجعت للدفتر بعد مسح → شاهد الحذف بيتشال */
-  try { if (S.bookDeleted && S.bookDeleted[key]) delete S.bookDeleted[key]; } catch (e) {}
+  try { if (S.bookDeleted && S.bookDeleted[id]) delete S.bookDeleted[id]; } catch (e) {}
   save();
-}
-/* الصفوف القديمة بتتحول للشكل الجديد بـ«غير معروف» — ممنوع تتمسح */
-function bookMigrate() {
-  try {
-    if (!S.mistakes) return 0;
-    let n = 0;
-    Object.keys(S.mistakes).forEach((id) => {
-      const e = S.mistakes[id]; if (!e) return;
-      let touched = false;
-      ['q', 'said', 'right', 'kind', 'reason'].forEach((k) => {
-        if (!String(e[k] || '').trim()) { e[k] = (k === 'q' ? String(e.s || '').trim() : '') || BOOK_UNKNOWN; touched = true; }
-      });
-      if (touched) n++;
-    });
-    if (n) save();
-    return n;
-  } catch (e) { return 0; }
 }
 function bookRight(id) {
   const e = S.mistakes && S.mistakes[id];
@@ -2224,17 +2169,12 @@ function seenUntested(id) {
   return m.seen > 0 && m.recall === 0 && m.produce === 0;
 }
 /* g>=2 = إجابة صح · req = بطاقة راجعة في نفس الجلسة · kind: recall | produce */
-function grade(id, g, req, kind, said, q, extra) {
+function grade(id, g, req, kind) {
   const k = kind || 'recall';
   if (g >= 2) return applyWord(id, req ? 'recall' : k, true);
   /* أي غلطة على كلمة بتتسجل في دفتر الأخطاء من هنا — مكان واحد لكل المسارات
      (الدرس كان بيعدّي من غير ما يسجّل، فالوعد في شاشة النتيجة مكانش بيتنفّذ). */
-  try {
-    const w = WORDS.filter((x) => String(x.id) === String(id))[0];
-    if (w) {
-      bookAdd(id, extra || { q: q || ('إيه معنى «' + (w.en || '') + '»؟'), said: said || '', right: w.en || '', kind: 'كلمة', reason: '' });
-    }
-  } catch (e) {}
+  try { if (WORDS.some((w) => String(w.id) === String(id))) bookAdd(id); } catch (e) {}
   return applyWord(id, k, false);
 }
 function studiedWordIds() {
@@ -2442,7 +2382,7 @@ function speakSeq(lines, rate, gap) {
 /* ---------- icons ---------- */
 const IC = {
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3.1 1.9"/></svg>',
-  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5.3 8.4 4.7 5.6 4.7H4v13.1h1.6c2.8 0 4.8.6 6.4 1.9 1.6-1.3 3.6-1.9 6.4-1.9H20V4.7h-1.6c-2.8 0-4.8.6-6.4 1.9z"/><path d="M12 6.6v13.1"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h10.2A1.8 1.8 0 0 1 18.5 5.3v15.2H6.5z"/><path d="M6.5 3.5A2.5 2.5 0 0 0 4 6v12a2.5 2.5 0 0 0 2.5 2.5"/><path d="M9.8 3.5v6.2l2-1.6 2 1.6V3.5"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M18.5 7H21M4 17h3.5M13 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="10.2" cy="17" r="2.2"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.2 7V5.4A1.4 1.4 0 0 1 10.6 4h2.8a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6.6 7l.8 12.2A1.9 1.9 0 0 0 9.3 21h5.4a1.9 1.9 0 0 0 1.9-1.8L17.4 7"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.6l4.6 4.6L19.4 7"/></svg>',
@@ -2454,6 +2394,7 @@ const IC = {
   mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',
   layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
   shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 6v5.6c0 4.2-2.9 7.7-7 9.2-4.1-1.5-7-5-7-9.2V6z"/><path d="m9.2 12 2 2 3.6-3.8"/></svg>',
@@ -2491,7 +2432,6 @@ const P = {
   clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3.1 1.9"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="M15 6l-6 6 6 6"/>',
-  book: '<path d="M12 6.6C10.4 5.3 8.4 4.7 5.6 4.7H4v13.1h1.6c2.8 0 4.8.6 6.4 1.9 1.6-1.3 3.6-1.9 6.4-1.9H20V4.7h-1.6c-2.8 0-4.8.6-6.4 1.9z"/><path d="M12 6.6v13.1"/>',
 };
 /* نسخة عربية-هندية حرف بحرف — نفس قاعدة fmt: الصفر «٠» */
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -2967,7 +2907,7 @@ function screenHome() {
 
     ${bookCount() ? `<button class="card" style="margin-top:10px;padding:12px 14px;width:100%;display:flex;align-items:center;gap:10px;text-align:right;font-family:inherit;color:inherit;cursor:pointer" data-go="book">
       <span class="lead" style="width:34px;height:34px;border-radius:11px;background:var(--danger-soft);color:var(--danger)">${ico('book', 17)}</span>
-      <span class="grow"><b style="font-size:14px">دفتر الأخطاء</b><span class="sub" style="display:block">${cnt(bookCount(), 'mistake')} محفوظة</span></span>
+      <span class="grow"><b style="font-size:14px">دفتر الأخطاء</b><span class="sub" style="display:block">${cnt(bookCount(), 'word')} محفوظة</span></span>
       ${ico('chev', 16)}
     </button>` : ''}
 
@@ -3125,12 +3065,7 @@ function advanceSession(w, g, e) {
     sess.combo++; sess.right++;
     if (bookHas(w.id) && bookRight(w.id)) { sess.graduated = (sess.graduated || 0) + 1; toast('خرجت من دفتر الأخطاء: ' + w.en); }
   } else {
-    sess.combo = 0; sess.wrong++; sess.wrongList = sess.wrongList || []; sess.wrongList.push(w);
-    try {
-      const v = sess.verify || null;
-      const said = v && v.picked != null ? optText(v.opts[v.picked]) : String((sess.typed) || '');
-      bookAdd(w.id, { q: 'إيه معنى «' + (w.en || '') + '»؟', said: said, right: w.ar || w.en || '', kind: 'كلمة', reason: '' });
-    } catch (e) { failNote('دفتر الأخطاء: اللي كتبه', e); }
+    sess.combo = 0; sess.wrong++; sess.wrongList = sess.wrongList || []; sess.wrongList.push(w); bookAdd(w.id);
   }
   const bonus = Math.min(sess.combo, 5);
   sess.xp += gain + bonus;
@@ -3525,7 +3460,7 @@ function screenQuizPicker() {
         </div>
         <div class="qbadge">${allBest ? fmt(allBest) + '٪' : 'جديد'}</div>
       </div>
-      ${bc ? `<div class="qnote" style="margin-top:12px">${ico('book',14)} بيركز على ${cnt(bc, 'mistake')} من دفتر الأخطاء</div>` : ''}
+      ${bc ? `<div class="qnote" style="margin-top:12px">بيركز على ${cnt(bc, 'word')} من دفتر الأخطاء</div>` : ''}
       <div class="row" style="gap:6px;margin-top:12px;justify-content:center;flex-wrap:wrap">
         ${[1, 2, 3].map((r) => `<span class="rtag">${ROUND_INFO[r][0]}</span>`).join('')}
       </div>
@@ -3664,11 +3599,9 @@ function bookAskFor(id) {
 function bookStreak(id) { const e = S.mistakes && S.mistakes[id]; return e ? Math.min(BOOK_GOAL, e.st || 0) : 0; }
 
 function screenBook() {
-  const items = bookWords();                 /* الكلمات اللي داخلة التمرين */
-  const allKeys = (S.mistakes ? Object.keys(S.mistakes) : []).filter(bookRealKey);   /* صفوف الغلطات الحقيقية */
+  const items = bookWords();
   const n = items.length;
-  const total = allKeys.length;
-  if (!total) {
+  if (!n) {
     BOOKP = null;
     return `<div class="screen"><div class="md">
       <div class="head"><div><div class="h1">دفتر الأخطاء</div><div class="sub">الكلمات اللي بتنساها بتتسجل هنا لوحدها</div></div>
@@ -3698,13 +3631,14 @@ function screenBook() {
   };
   return `<div class="screen"><div class="md">
     <div class="head">
-      <div><div class="h1">دفتر الأخطاء</div><div class="sub">${cnt(total, 'mistake')} محتاجة تكرار</div></div>
+      <div><div class="h1">دفتر الأخطاء</div><div class="sub">${cnt(n, 'word')} محتاجة تكرار</div></div>
+      <span class="chip rose">${ico('book', 14)} <span>${fmt(n)}</span></span>
     </div>
 
     <div class="card" style="padding:15px 16px">
       <div class="between">
         <div>
-          <div class="lbl">فاضل في التمرين</div>
+          <div class="lbl">فاضل في الدفتر</div>
           <div class="num" style="font-size:34px;font-weight:700;line-height:1.15;margin-top:2px"><span>${fmt(n)}</span></div>
         </div>
         <div style="text-align:left">
@@ -3713,8 +3647,7 @@ function screenBook() {
         </div>
       </div>
       <div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:var(--success)"></i></div>
-      <div class="kbd" style="margin-top:8px">${fmt(BOOK_GOAL)} إجابات صح ورا بعض</div>
-      <div class="kbd" style="margin-top:2px">والكلمة تتشال من الدفتر لوحدها</div>
+      <div class="kbd" style="margin-top:8px">${fmt(BOOK_GOAL)} إجابات صح ورا بعض والكلمة تتشال من الدفتر لوحدها</div>
     </div>
 
     ${cur ? `<div class="card" style="margin-top:10px;padding:16px">
@@ -3737,35 +3670,18 @@ function screenBook() {
       ${n ? `<button class="btn" id="bookAgain" style="margin-top:14px;width:100%">لعبة تانية على الباقي</button>` : ''}
     </div>`}
 
-    <div class="sect"><span class="st">اللي لسه محتاج تكرار</span><span class="sl">${cnt(total, 'mistake')}</span></div>
+    <div class="sect"><span class="st">اللي لسه محتاج تكرار</span><span class="sl">${cnt(n, 'word')}</span></div>
     <div class="card" style="padding:2px 14px">
-      ${allKeys.map((k) => {
-        const e = S.mistakes[k] || {};
-        const w = BYID[k] || null;                 /* صف الجملة مالوش كلمة في البنك */
-        const isSent = bookIsSent(k);
-        const st = w ? bookStreak(w.id) : 0;
-        const dots = w ? Array.from({ length: BOOK_GOAL }).map((_, d) => `<i style="display:block;width:8px;height:8px;border-radius:99px;background:${d < st ? 'var(--success)' : 'var(--track)'}"></i>`).join('') : '';
-        /* الخمسة بيظهروا كلهم — اللي مش معروف بيقول «غير معروف» بدل ما يتخبى.
-           كل قيمة في عنصر لوحدها معزولة (unicode-bidi:isolate) عشان الإنجليزي مايقفزش قدّام العربي */
-        const raw = (v) => String(v || '').trim() || BOOK_UNKNOWN;
-        const val = (v) => escH(raw(v));
-        const line = (label, v, color) => `<div style="display:flex;gap:6px;align-items:baseline;min-width:0">
-            <span style="flex:none;${color ? 'color:' + color : ''}">${label}</span>
-            <span dir="auto" style="unicode-bidi:isolate;flex:1;min-width:0;overflow-wrap:anywhere;text-align:start">${val(v)}</span>
-          </div>`;
-        const det = [];
-        if (!isSent) det.push(line('كتبت:', e.said, 'var(--rose)'));
-        det.push(line('الصح:', e.right, 'var(--success)'));
-        det.push(line('السؤال:', e.q, 'var(--ink-3)'));
-        if (raw(e.reason) !== BOOK_UNKNOWN) det.push(line('السبب:', e.reason, ''));
-        det.push(`<div><span class="chip" style="padding:1px 7px;font-size:11px">${val(e.kind)}</span></div>`);
+      ${items.map((w) => {
+        const st = bookStreak(w.id);
+        const e = S.mistakes[w.id] || {};
+        const dots = Array.from({ length: BOOK_GOAL }).map((_, k) => `<i style="display:block;width:8px;height:8px;border-radius:99px;background:${k < st ? 'var(--success)' : 'var(--track)'}"></i>`).join('');
         return `<div class="row" style="justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)">
           <div style="min-width:0">
-            <div class="${w ? 'en' : ''}" dir="auto" style="font-size:15.5px;font-weight:700;text-align:start;unicode-bidi:isolate">${w ? w.en : val(raw(e.said) !== BOOK_UNKNOWN ? e.said : e.q)}</div>
-            <div class="sub" style="font-size:12.5px">${w ? w.ar : 'غلطة في جملة'}${(Number(e.c || 0) > 1) ? ' · غلطت ' + fmt(e.c) + ' مرات' : ''}</div>
-            <div class="sub" style="font-size:12px;margin-top:4px;line-height:1.7;display:flex;flex-direction:column;gap:2px">${det.join('')}</div>
+            <div class="en" style="font-size:15.5px;font-weight:700">${w.en}</div>
+            <div class="sub" style="font-size:12.5px">${w.ar}${(Number(e.c || 0) > 1) ? ' · غلطت ' + fmt(e.c) + ' مرات' : ''}</div>
           </div>
-          ${w ? `<div class="row" style="gap:5px;flex:0 0 auto">${dots}</div>` : ''}
+          <div class="row" style="gap:5px;flex:0 0 auto">${dots}</div>
         </div>`;
       }).join('')}
     </div>
@@ -4366,7 +4282,7 @@ function screenSettings() {
     <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
       <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book',18)}</span>
         <b style="font-size:13.5px">دفتر الأخطاء</b></span>
-      <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} غلطة</span>
+      <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} كلمة</span>
     </button>
 
     ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
@@ -10513,32 +10429,12 @@ let WRITE = null;
 function wOpen() { return WTASKS.filter((t) => passedCount() >= t.unlock); }
 function wBest(n) { return (S.write && S.write[n] && S.write[n].best) || 0; }
 
-/* جملة واحدة = صف واحد. قبل كده كانت كل كلمة عليها ملاحظة تتحول صف لوحدها،
-   والجملة نفسها مش بتتحفظ — فالصفوف كانت بتتضخم بكلمات النص مش بأخطاء الجمل. */
-function wFeedReview(flags, said, corrected, q) {
-  try {
-    if (!flags || !flags.length) return 0;
-    const sentence = String(said || '').trim();
-    if (!sentence) return 0;
-    let wid = null;
-    for (let i = 0; i < flags.length; i++) {
-      const f = flags[i] || {};
-      if (!f.word) continue;
-      const w = WORDS.filter((x) => String(x.en || '').toLowerCase().trim() === String(f.word).toLowerCase().trim())[0];
-      if (w) { wid = w.id; break; }
-    }
-    if (wid == null) return 0;
-    const first = flags[0] || {};
-    bookAdd(wid, {
-      key: bookSentKey(sentence),
-      q: String(q || '').trim() || sentence,
-      said: sentence,
-      right: String(corrected || '').trim() || BOOK_UNKNOWN,
-      kind: 'جملة',
-      reason: String(first.ar || first.kind || '').trim() || BOOK_UNKNOWN
-    });
-    return 1;
-  } catch (e) { return 0; }
+function wFeedReview(flags) {
+  flags.forEach((f) => {
+    if (!f.word) return;
+    const w = WORDS.filter((x) => String(x.en || '').toLowerCase().trim() === f.word)[0];
+    if (w) bookAdd(w.id);
+  });
 }
 
 function screenWriteLab() {
@@ -10629,7 +10525,7 @@ function wCheck() {
       if (!hitAnchor) r.offTopic = true;
     }
     if (!r.flags.length && String(WRITE.texts[i] || '').trim()) okCount++;
-    wFeedReview(r.flags, WRITE.texts[i], r.corrected, (t.items[i] && (t.items[i].hint || t.items[i].ar || t.items[i].q)) || '');
+    wFeedReview(r.flags);
     res.push(r);
   });
   WRITE.res = res;
@@ -12446,16 +12342,7 @@ function lfSaveDone() {
       if (w && w.id) {
         applyWord(w.id, 'mcq', ok, today);
         wordHits++;
-        if (!ok) {
-          const sit = s.item || {};
-          bookAdd(w.id, {
-            q: String(s.ar || sit.ar || s.q || ('إيه معنى «' + (w.en || '') + '»؟')).slice(0, 300),
-            said: lfSaid(s),
-            right: String(w.en || '').slice(0, 300),
-            kind: s.t === 'order' ? 'ترتيب' : (s.t === 'write' || s.t === 'gen' ? 'جملة' : 'كلمة'),
-            reason: String(s.why || '').slice(0, 300)
-          });
-        }
+        if (!ok) bookAdd(w.id, 'إيه معنى: ' + (w.en || ''));
         else if (bookHas(w.id)) bookRight(w.id);
         if (ok) xpGain += 6;
       } else if (ok) xpGain += 3;
@@ -13080,7 +12967,6 @@ function lfCheck() {
   }
   try { const m0 = document.getElementById('lfMsg'); if (m0) m0.remove(); } catch (e) { failNote('تصحيح الكتابة', e); }
   LF.typed = txt;
-  try { st.said = txt; } catch (e) {}
   let ok = false;
   if (st.t === 'dict') ok = lfDictOk(txt, st.say);
   else if (st.t === 'dial') {
@@ -13121,13 +13007,7 @@ function lfCheck() {
       const cand = [st.w && st.w.id, it.w && it.w.id, it.id, it.word && it.word.id, st.id].filter((x) => x != null);
       let wid = cand.find((x) => WORDS.some((w) => String(w.id) === String(x)));
       if (wid == null && it.en) { const m = WORDS.filter((w) => w.en === it.en)[0]; if (m) wid = m.id; }
-      if (wid != null) bookAdd(wid, {
-        q: String(st.ar || it.q || st.q || '').slice(0, 300),
-        said: String(txt || '').slice(0, 300),
-        right: String(it.en || st.model || st.say || '').slice(0, 300),
-        kind: st.t === 'order' ? 'ترتيب' : 'قاعدة',
-        reason: String(it.why || st.why || '').slice(0, 300)
-      });
+      if (wid != null) bookAdd(wid, (it.en || st.say || st.model || st.q || '').slice(0, 160));
     }
   } catch (e) { failNote('تصحيح الكتابة', e); }
   LF.res = ok; if (ok) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
@@ -15021,14 +14901,11 @@ function convHtml(n) {
     const me = l.who === 'b';
     if (me && hide) return `<div class="convline me hid" data-convline="${l.n}"><span class="kbd">سطرك — قوله بنفسك</span></div>`;
     return `<div class="convline${me ? ' me' : ''}" data-convline="${l.n}">
-      <div style="display:flex;align-items:flex-start;gap:8px">
-        <button class="spk sm" data-say="${String(l.en).replace(/"/g, '&quot;')}" aria-label="اسمع">${ico('vol', 15)}</button>
-        <div style="flex:1;min-width:0">
-          ${me ? `<span class="chip" style="display:inline-block;font-size:10.5px;margin-bottom:3px">دورك</span>` : ''}
-          <b class="en" dir="ltr" style="display:block;font-size:14px;font-weight:800">${escH(l.en)}</b>
-          <span class="sub" style="display:block;font-size:12.5px;margin-top:2px">${escH(l.ar)}</span>
-        </div>
+      <div class="convtx">
+        <b class="en" dir="ltr" style="display:block;font-size:14px;font-weight:800">${escH(l.en)}</b>
+        <span class="sub" style="display:block;font-size:12.5px;margin-top:2px">${escH(l.ar)}${me ? ' <span class="convtag">دورك</span>' : ''}</span>
       </div>
+      <button class="spk sm convspk" data-say="${String(l.en).replace(/"/g, '&quot;')}" aria-label="اسمع">${ico('vol', 14)}</button>
     </div>`;
   }).join('');
   return `<div class="card" style="padding:14px;margin-top:10px" id="convBox">
@@ -16134,7 +16011,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.341';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '7345307';
+const BUILD_SHA = '8954c2b';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -16579,17 +16456,7 @@ function bind() {
     if (ok) {
       quiz.correct++; addXp(6); sfx('ok'); haptic(10);
       if (bookHas(q.w.id) && bookRight(q.w.id)) toast('خرجت من دفتر الأخطاء: ' + q.w.en);
-    } else {
-      quiz.wrong.push(q.w);
-      bookAdd(q.w.id, {
-        q: q.kind === 'ar2en' ? ('اكتب بالإنجليزي: ' + (q.w.ar || '')) : ('إيه معنى «' + (q.w.en || '') + '»؟'),
-        said: optText(q.opts && q.opts[quiz.picked]),
-        right: q.w.en || '',
-        kind: 'اختبار',
-        reason: q.why || ''
-      });
-      sfx('no'); haptic([18, 40, 18]);
-    }
+    } else { quiz.wrong.push(q.w); bookAdd(q.w.id, q.kind === 'ar2en' ? ('اكتب بالإنجليزي: ' + q.w.ar) : ('إيه معنى: ' + q.w.en)); sfx('no'); haptic([18, 40, 18]); }
     render();
     setTimeout(() => {
       quiz.i++; quiz.picked = null;
@@ -16809,9 +16676,8 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
         if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en);
       } else {
         /* الغلط ما بيتحسبش إنتاج */
-        grade(w.id, 0, false, 'produce', String((RUN.prod && RUN.prod.typed) || ''), 'اكتب الكلمة: ' + (w.ar || w.en || ''));
-        addStudy(1);
-        skHit('word', false); sfx('no'); haptic([18, 40, 18]);
+        grade(w.id, 0, false, 'produce'); addStudy(1);
+        skHit('word', false); bookAdd(w.id); sfx('no'); haptic([18, 40, 18]);
       }
       render();
     });
@@ -16825,9 +16691,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       grade(w.id, g, !!it.req, 'recall'); addStudy(1);
       if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
       else {
-        skHit('word', false);
-        bookAdd(w.id, { q: 'إيه معنى «' + (w.en || '') + '»؟', said: optText(it.opts && it.opts[+b.dataset.vopt]), right: w.ar || w.en || '', kind: 'كلمة', reason: '' });
-        sfx('no'); haptic([18, 40, 18]);
+        skHit('word', false); bookAdd(w.id); sfx('no'); haptic([18, 40, 18]);
         /* الغلط: بطاقة التعليم ترجع في نفس الجلسة، وبعدها السؤال تاني — مرة واحدة بس */
         if (!it.retried) RUN.steps.splice(Math.min(RUN.i + 2, RUN.steps.length), 0, { ...it, teach: true, retried: true, req: true });
       }
@@ -16840,17 +16704,9 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       const ok = i === it.a;
       RUN.picked = i;
       skHit(it.sec, ok);
-      const row = {
-        q: String(it.q || ((it.before || '') + ' ___ ' + (it.after || '')) || '').slice(0, 300),
-        said: optText(it.opts && it.opts[i]),
-        right: optText(it.opts && it.opts[it.a]),
-        kind: 'اختبار',
-        reason: String(it.why || '').slice(0, 300)
-      };
-      /* grade بيسجّل الغلطة بنفسه — نداء واحد، مش اتنين (كانت الغلطة الواحدة بتتعدّ مرتين) */
-      if (it.w) grade(it.w.id, ok ? 2 : 0, false, 'produce', row.said, row.q, row);
+      if (it.w) grade(it.w.id, ok ? 2 : 0, false, 'produce');
       addStudy(1);
-      if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
+      if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id, it.q || it.before ? ((it.before || '') + ' ___ ' + (it.after || '')).trim() || it.q : (it.q || '')); }
       const run = b.closest('.run');
       run.querySelectorAll('[data-ans]').forEach((o, k) => { o.disabled = true; if (k === it.a) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
       run.insertAdjacentHTML('beforeend', feedbackHtml(it));
@@ -17411,35 +17267,6 @@ var CloudSync = {
     return out;
   },
 
-  /* حقول الغلطة الزيادة بتتسافر JSON مضغوط في عمود rule.
-     السؤال (q) مسافر أصلاً في عمود wrong — مش متكرر هنا.
-     ممنوع أي مفتاح يتصادم مع شاهد الحذف '__deleted__' (الـJSON بيبدأ بـ{). */
-  bookPack(e) {
-    try {
-      const j = {
-        a: String((e && e.said) || '').slice(0, 150),
-        e: String((e && e.right) || '').slice(0, 150),
-        r: String((e && e.reason) || '').slice(0, 120),
-        k: String((e && e.kind) || '').slice(0, 12)
-      };
-      if (!j.a && !j.e && !j.r && !j.k) return null;
-      let str = JSON.stringify(j);
-      if (str.length > 450) {
-        j.a = j.a.slice(0, 90); j.e = j.e.slice(0, 90); j.r = j.r.slice(0, 70);
-        str = JSON.stringify(j);
-      }
-      return str.length <= 450 ? str : null;
-    } catch (x) { return null; }
-  },
-  bookUnpack(raw) {
-    try {
-      const str = String(raw || '');
-      if (!str || str.charAt(0) !== '{') return null;
-      const j = JSON.parse(str);
-      if (!j || typeof j !== 'object') return null;
-      return { said: String(j.a || ''), right: String(j.e || ''), reason: String(j.r || ''), kind: String(j.k || '') };
-    } catch (x) { return null; }
-  },
   /* دفتر الأخطاء — صف لكل عنصر */
   bookSnapshot(since) {
     const M = (typeof S !== 'undefined' && S.mistakes) ? S.mistakes : {};
@@ -17463,9 +17290,9 @@ var CloudSync = {
       if (since && Number(e.t || 0) <= since) continue;
       out.push({
         item_id: String(id).slice(0, 120),
-        wrong: e.s ? String(e.s).slice(0, 300) : null,   /* نفس طول q محليًا — عشان الرجوع من السحابة ميقصّش السؤال */
+        wrong: e.s ? String(e.s).slice(0, 160) : null,
         mistake_count: Math.max(0, Number(e.c || 1)),
-        rule: this.bookPack(e) || (e.rule ? String(e.rule).slice(0, 60) : null),
+        rule: e.rule ? String(e.rule).slice(0, 60) : null,
         last_seen: new Date(Number(e.t) || Date.now()).toISOString()
       });
     }
@@ -17545,17 +17372,7 @@ var CloudSync = {
     const brows = CLOUD.bookSync ? this.bookSnapshot(since) : [];
     if (brows.length) {
       const body3 = brows.map((r) => Object.assign({ user_id: uid }, r));
-      let r3 = await POST('user_book?on_conflict=user_id,item_id', body3);
-      /* لو عمود rule رفض الـJSON (نوعه أقصر من الحقول الزيادة): نرفع الحقول القديمة بس.
-         الأولوية إن مفيش صف يضيع — الحقول الزيادة تفضل محفوظة على الجهاز. */
-      if (!r3.ok) {
-        const plain = body3.map((row) => (String(row.rule || '').charAt(0) === '{') ? Object.assign({}, row, { rule: null }) : row);
-        const r3b = await POST('user_book?on_conflict=user_id,item_id', plain);
-        if (r3b.ok) {
-          r3 = r3b;
-          try { S.diag = S.diag || {}; S.diag.bookPlain = (S.diag.bookPlain || 0) + 1; } catch (e) {}
-        }
-      }
+      const r3 = await POST('user_book?on_conflict=user_id,item_id', body3);
       const back3 = Array.isArray(r3.body) ? r3.body.length : -1;
       if (r3.ok && back3 === body3.length) book = body3.length;
       else { ok = false; if (!error) { error = r3.ok ? 'count_mismatch' : r3.body; mismatch = mismatch || { table: 'user_book', sent: body3.length, back: back3 }; } }
@@ -17688,29 +17505,12 @@ var CloudSync = {
         if (S.bookDeleted[id] && Number(S.bookDeleted[id]) >= seen) return;
         const cur = S.mistakes[id];
         const remoteCount = Math.max(0, Number(row.mistake_count || 0));
-        const un = this.bookUnpack(row.rule);
-        if (!cur) {
-          S.mistakes[id] = {
-            c: remoteCount, t: seen, s: row.wrong || '', q: row.wrong || '',
-            said: un ? un.said : '', right: un ? un.right : '', reason: un ? un.reason : '', kind: un ? un.kind : '',
-            rule: row.rule || undefined
-          };
-          changed++; return;
-        }
+        if (!cur) { S.mistakes[id] = { c: remoteCount, t: seen, s: row.wrong || '', rule: row.rule || undefined }; changed++; return; }
         const localCount = Math.max(0, Number(cur.c || 0));
         const best = Math.max(localCount, remoteCount);   /* greatest */
         const t = Math.max(Number(cur.t || 0), seen);
-        if (best !== localCount || t !== Number(cur.t || 0) || (!cur.s && row.wrong) || (un && (!cur.said || !cur.right))) {
-          const un2 = this.bookUnpack(row.rule);
-          S.mistakes[id] = {
-            c: best, t: t, s: cur.s || row.wrong || '', ok: cur.ok || 0,
-            q: cur.q || cur.s || row.wrong || '',
-            said: cur.said || (un2 ? un2.said : ''),
-            right: cur.right || (un2 ? un2.right : ''),
-            reason: cur.reason || (un2 ? un2.reason : ''),
-            kind: cur.kind || (un2 ? un2.kind : ''),
-            rule: cur.rule || row.rule || undefined
-          };
+        if (best !== localCount || t !== Number(cur.t || 0) || (!cur.s && row.wrong)) {
+          S.mistakes[id] = { c: best, t: t, s: cur.s || row.wrong || '', ok: cur.ok || 0, rule: cur.rule || row.rule || undefined };
           changed++;
         }
       });

@@ -13550,14 +13550,11 @@ function convHtml(n) {
     const me = l.who === 'b';
     if (me && hide) return `<div class="convline me hid" data-convline="${l.n}"><span class="kbd">سطرك — قوله بنفسك</span></div>`;
     return `<div class="convline${me ? ' me' : ''}" data-convline="${l.n}">
-      <div style="display:flex;align-items:flex-start;gap:8px">
-        <button class="spk sm" data-say="${String(l.en).replace(/"/g, '&quot;')}" aria-label="اسمع">${ico('vol', 15)}</button>
-        <div style="flex:1;min-width:0">
-          ${me ? `<span class="chip" style="display:inline-block;font-size:10.5px;margin-bottom:3px">دورك</span>` : ''}
-          <b class="en" dir="ltr" style="display:block;font-size:14px;font-weight:800">${escH(l.en)}</b>
-          <span class="sub" style="display:block;font-size:12.5px;margin-top:2px">${escH(l.ar)}</span>
-        </div>
+      <div class="convtx">
+        <b class="en" dir="ltr" style="display:block;font-size:14px;font-weight:800">${escH(l.en)}</b>
+        <span class="sub" style="display:block;font-size:12.5px;margin-top:2px">${escH(l.ar)}${me ? ' <span class="convtag">دورك</span>' : ''}</span>
       </div>
+      <button class="spk sm convspk" data-say="${String(l.en).replace(/"/g, '&quot;')}" aria-label="اسمع">${ico('vol', 14)}</button>
     </div>`;
   }).join('');
   return `<div class="card" style="padding:14px;margin-top:10px" id="convBox">
