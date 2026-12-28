@@ -1065,7 +1065,8 @@ function ico(n, s = 18, extra = '') {
   return out;
 }
 function _icoBuild(n, s = 18, extra = '') {
-  return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;vertical-align:-.15em;${extra}">${P[n] || ''}</svg>`;
+  /* 47: اسم أيقونة مش موجود كان بيرسم مربع فاضي — بقى دايرة بسيطة بدل الفراغ */
+  return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;vertical-align:-.15em;${extra}">${P[n] || '<circle cx="12" cy="12" r="6.5"/>'}</svg>`;
 }
 
 /* ---------- nav ---------- */
@@ -3712,6 +3713,7 @@ function screenSent() {
       return `<button class="qrow" data-sentshelf="${n}" style="${started ? '' : 'opacity:.6'}">
         <span class="ic" style="color:${started ? 'var(--violet)' : 'var(--muted)'}">${ico('book', 18)}</span>
         <span class="tx"><b>وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</b><i>${c ? cnt(c, 'sentence') : 'لسه فاضية'}${done ? ' · خلصت ' + fmt(done) : ''}</i></span>
+        <span style="flex:none;color:var(--muted);margin-inline-start:6px">${ico('chev', 14, 'transform:rotate(180deg)')}</span>
       </button>`;
     }).join('')}` : ''}
   </div>`;
