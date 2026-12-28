@@ -5,7 +5,9 @@
   "en": "hello",
   "ar": "أهلا / مرحبا",
   "pr": "هِلو",
-  "id": 0
+  "id": 0,
+  "ex": "Hello, my name is Sara.",
+  "exAr": "أهلا، اسمي سارة."
  },
  {
   "t": "Greetings & Introductions",
@@ -13,7 +15,9 @@
   "en": "hi",
   "ar": "هاي / مرحبا",
   "pr": "هاي",
-  "id": 1
+  "id": 1,
+  "ex": "Hi Omar, how are you?",
+  "exAr": "هاي عمر، إزيك؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -21,7 +25,9 @@
   "en": "hey",
   "ar": "يا (تحية بين الأصحاب)",
   "pr": "هيه",
-  "id": 2
+  "id": 2,
+  "ex": "Hey Ali, this is my friend.",
+  "exAr": "يا علي، ده صاحبي."
  },
  {
   "t": "Greetings & Introductions",
@@ -29,7 +35,9 @@
   "en": "good morning",
   "ar": "صباح الخير",
   "pr": "",
-  "id": 3
+  "id": 3,
+  "ex": "Good morning, Mr Hassan.",
+  "exAr": "صباح الخير يا أستاذ حسن."
  },
  {
   "t": "Greetings & Introductions",
@@ -37,7 +45,9 @@
   "en": "good afternoon",
   "ar": "مساء الخير (بعد الظهر)",
   "pr": "",
-  "id": 4
+  "id": 4,
+  "ex": "Good afternoon, Mrs Hassan.",
+  "exAr": "مساء الخير يا مدام حسن."
  },
  {
   "t": "Greetings & Introductions",
@@ -45,7 +55,9 @@
   "en": "good evening",
   "ar": "مساء الخير",
   "pr": "",
-  "id": 5
+  "id": 5,
+  "ex": "Good evening, my friend.",
+  "exAr": "مساء الخير يا صاحبي."
  },
  {
   "t": "Greetings & Introductions",
@@ -53,7 +65,9 @@
   "en": "good night",
   "ar": "تصبح على خير",
   "pr": "",
-  "id": 6
+  "id": 6,
+  "ex": "Good night, see you tomorrow.",
+  "exAr": "تصبح على خير، أشوفك بكرة."
  },
  {
   "t": "Greetings & Introductions",
@@ -61,7 +75,9 @@
   "en": "goodbye",
   "ar": "مع السلامة",
   "pr": "جُدباي",
-  "id": 7
+  "id": 7,
+  "ex": "Goodbye, have a nice day.",
+  "exAr": "مع السلامة، يوم سعيد."
  },
  {
   "t": "Greetings & Introductions",
@@ -69,7 +85,9 @@
   "en": "bye",
   "ar": "سلام / باي",
   "pr": "باي",
-  "id": 8
+  "id": 8,
+  "ex": "Bye Sara, see you later.",
+  "exAr": "سلام يا سارة، أشوفك بعدين."
  },
  {
   "t": "Greetings & Introductions",
@@ -77,7 +95,9 @@
   "en": "see you",
   "ar": "أشوفك",
   "pr": "",
-  "id": 9
+  "id": 9,
+  "ex": "See you at school.",
+  "exAr": "أشوفك في المدرسة."
  },
  {
   "t": "Greetings & Introductions",
@@ -85,7 +105,9 @@
   "en": "see you later",
   "ar": "أشوفك بعدين",
   "pr": "",
-  "id": 10
+  "id": 10,
+  "ex": "See you later at the cafe.",
+  "exAr": "أشوفك بعدين في الكافيه."
  },
  {
   "t": "Greetings & Introductions",
@@ -93,7 +115,9 @@
   "en": "see you tomorrow",
   "ar": "أشوفك بكرة",
   "pr": "",
-  "id": 11
+  "id": 11,
+  "ex": "See you tomorrow in class.",
+  "exAr": "أشوفك بكرة في الحصة."
  },
  {
   "t": "Greetings & Introductions",
@@ -101,7 +125,9 @@
   "en": "nice to meet you",
   "ar": "تشرفت بمعرفتك",
   "pr": "",
-  "id": 12
+  "id": 12,
+  "ex": "Nice to meet you, Miss Mona.",
+  "exAr": "تشرفت بمعرفتك يا آنسة منى."
  },
  {
   "t": "Greetings & Introductions",
@@ -109,7 +135,9 @@
   "en": "nice to see you",
   "ar": "سعيد برؤيتك",
   "pr": "",
-  "id": 13
+  "id": 13,
+  "ex": "Nice to see you again, Omar.",
+  "exAr": "سعيد برؤيتك تاني يا عمر."
  },
  {
   "t": "Greetings & Introductions",
@@ -117,7 +145,9 @@
   "en": "name",
   "ar": "اسم",
   "pr": "نيم",
-  "id": 14
+  "id": 14,
+  "ex": "Please write your name here.",
+  "exAr": "اكتب اسمك هنا لو سمحت."
  },
  {
   "t": "Greetings & Introductions",
@@ -125,7 +155,9 @@
   "en": "first name",
   "ar": "الاسم الأول",
   "pr": "",
-  "id": 15
+  "id": 15,
+  "ex": "My first name is Abdelrahman.",
+  "exAr": "اسمي الأول عبدالرحمن."
  },
  {
   "t": "Greetings & Introductions",
@@ -133,7 +165,9 @@
   "en": "last name",
   "ar": "اسم العيلة",
   "pr": "",
-  "id": 16
+  "id": 16,
+  "ex": "My last name is El Mahi.",
+  "exAr": "اسمي الأخير الماحي."
  },
  {
   "t": "Greetings & Introductions",
@@ -141,7 +175,9 @@
   "en": "surname",
   "ar": "اللقب",
   "pr": "سِرنيم",
-  "id": 17
+  "id": 17,
+  "ex": "Please write your surname here.",
+  "exAr": "اكتب لقبك هنا لو سمحت."
  },
  {
   "t": "Greetings & Introductions",
@@ -149,7 +185,9 @@
   "en": "my name is",
   "ar": "اسمي",
   "pr": "",
-  "id": 18
+  "id": 18,
+  "ex": "My name is Nada Ali.",
+  "exAr": "اسمي ندا علي."
  },
  {
   "t": "Greetings & Introductions",
@@ -157,7 +195,9 @@
   "en": "I am",
   "ar": "أنا",
   "pr": "",
-  "id": 19
+  "id": 19,
+  "ex": "I am a student here.",
+  "exAr": "أنا طالب هنا."
  },
  {
   "t": "Greetings & Introductions",
@@ -165,7 +205,9 @@
   "en": "how are you?",
   "ar": "إزيك؟",
   "pr": "",
-  "id": 20
+  "id": 20,
+  "ex": "Hello Sara, how are you?",
+  "exAr": "أهلا سارة، إزيك؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -173,7 +215,9 @@
   "en": "how are you doing?",
   "ar": "إزيك عامل إيه؟",
   "pr": "",
-  "id": 21
+  "id": 21,
+  "ex": "Hi Omar, how are you doing?",
+  "exAr": "هاي عمر، إزيك عامل إيه؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -181,7 +225,9 @@
   "en": "I'm fine",
   "ar": "أنا بخير",
   "pr": "",
-  "id": 22
+  "id": 22,
+  "ex": "I'm fine, thank you.",
+  "exAr": "أنا بخير، شكرا."
  },
  {
   "t": "Greetings & Introductions",
@@ -189,7 +235,9 @@
   "en": "I'm OK",
   "ar": "أنا كويس",
   "pr": "",
-  "id": 23
+  "id": 23,
+  "ex": "I'm OK, and you?",
+  "exAr": "أنا كويس، وأنت؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -197,7 +245,9 @@
   "en": "and you?",
   "ar": "وأنت؟",
   "pr": "",
-  "id": 24
+  "id": 24,
+  "ex": "I am fine, and you?",
+  "exAr": "أنا بخير، وأنت؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -205,7 +255,9 @@
   "en": "thank you",
   "ar": "شكرا",
   "pr": "",
-  "id": 25
+  "id": 25,
+  "ex": "Thank you for your help.",
+  "exAr": "شكرا على مساعدتك."
  },
  {
   "t": "Greetings & Introductions",
@@ -213,7 +265,9 @@
   "en": "thanks",
   "ar": "شكرا",
   "pr": "ثانكس",
-  "id": 26
+  "id": 26,
+  "ex": "Thanks for your help today.",
+  "exAr": "شكرا على مساعدتك النهاردة."
  },
  {
   "t": "Greetings & Introductions",
@@ -221,7 +275,9 @@
   "en": "sorry",
   "ar": "آسف",
   "pr": "سوري",
-  "id": 27
+  "id": 27,
+  "ex": "Sorry, I am late.",
+  "exAr": "آسف، أنا متأخر."
  },
  {
   "t": "Greetings & Introductions",
@@ -229,7 +285,9 @@
   "en": "excuse me",
   "ar": "لو سمحت (لجذب الانتباه)",
   "pr": "",
-  "id": 28
+  "id": 28,
+  "ex": "Excuse me, what is your name?",
+  "exAr": "لو سمحت، اسمك إيه؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -237,7 +295,9 @@
   "en": "yes",
   "ar": "أيوه",
   "pr": "يِس",
-  "id": 29
+  "id": 29,
+  "ex": "Yes, I understand the question.",
+  "exAr": "أيوه، أنا فاهم السؤال."
  },
  {
   "t": "Greetings & Introductions",
@@ -245,7 +305,9 @@
   "en": "no",
   "ar": "لأ",
   "pr": "نو",
-  "id": 30
+  "id": 30,
+  "ex": "No, I don't know.",
+  "exAr": "لأ، مش عارف."
  },
  {
   "t": "Greetings & Introductions",
@@ -253,7 +315,9 @@
   "en": "maybe",
   "ar": "يمكن",
   "pr": "ميبي",
-  "id": 31
+  "id": 31,
+  "ex": "Maybe he is at home.",
+  "exAr": "يمكن هو في البيت."
  },
  {
   "t": "Greetings & Introductions",
@@ -261,7 +325,9 @@
   "en": "OK",
   "ar": "تمام",
   "pr": "أوكيه",
-  "id": 32
+  "id": 32,
+  "ex": "OK, see you tomorrow.",
+  "exAr": "تمام، أشوفك بكرة."
  },
  {
   "t": "Greetings & Introductions",
@@ -269,7 +335,9 @@
   "en": "of course",
   "ar": "طبعا",
   "pr": "",
-  "id": 33
+  "id": 33,
+  "ex": "Of course, I can help you.",
+  "exAr": "طبعا، أقدر أساعدك."
  },
  {
   "t": "Greetings & Introductions",
@@ -277,7 +345,9 @@
   "en": "sure",
   "ar": "أكيد",
   "pr": "شور",
-  "id": 34
+  "id": 34,
+  "ex": "Sure, I can repeat the word.",
+  "exAr": "أكيد، أقدر أعيد الكلمة."
  },
  {
   "t": "Greetings & Introductions",
@@ -285,7 +355,9 @@
   "en": "Mr",
   "ar": "الأستاذ / السيد",
   "pr": "",
-  "id": 35
+  "id": 35,
+  "ex": "Mr Ali is my teacher.",
+  "exAr": "أستاذ علي مدرسي."
  },
  {
   "t": "Greetings & Introductions",
@@ -293,7 +365,9 @@
   "en": "Mrs",
   "ar": "المدام / السيدة",
   "pr": "مِسِز",
-  "id": 36
+  "id": 36,
+  "ex": "Mrs Hassan is my mother.",
+  "exAr": "مدام حسن أمي."
  },
  {
   "t": "Greetings & Introductions",
@@ -301,7 +375,9 @@
   "en": "Miss",
   "ar": "آنسة",
   "pr": "مِس",
-  "id": 37
+  "id": 37,
+  "ex": "Miss Mona is my sister.",
+  "exAr": "آنسة منى أختي."
  },
  {
   "t": "Greetings & Introductions",
@@ -309,7 +385,9 @@
   "en": "Ms",
   "ar": "السيدة (بدون حالة اجتماعية)",
   "pr": "مِز",
-  "id": 38
+  "id": 38,
+  "ex": "Ms Hana is my neighbour.",
+  "exAr": "السيدة هنا جارتي."
  },
  {
   "t": "Greetings & Introductions",
@@ -317,7 +395,9 @@
   "en": "madam",
   "ar": "يا سيدة / حضرتك",
   "pr": "مادِم",
-  "id": 39
+  "id": 39,
+  "ex": "Madam, your phone is here.",
+  "exAr": "يا سيدة، تليفونك هنا."
  },
  {
   "t": "Greetings & Introductions",
@@ -325,7 +405,9 @@
   "en": "friend",
   "ar": "صاحب / صديق",
   "pr": "فرِند",
-  "id": 40
+  "id": 40,
+  "ex": "My friend Omar is here.",
+  "exAr": "صاحبي عمر هنا."
  },
  {
   "t": "Greetings & Introductions",
@@ -333,7 +415,9 @@
   "en": "boyfriend",
   "ar": "صاحب / حبيب",
   "pr": "بويفرِند",
-  "id": 41
+  "id": 41,
+  "ex": "My boyfriend is a good man.",
+  "exAr": "حبيبي راجل كويس."
  },
  {
   "t": "Greetings & Introductions",
@@ -341,7 +425,9 @@
   "en": "girlfriend",
   "ar": "صاحبة / حبيبة",
   "pr": "جِرلفرِند",
-  "id": 42
+  "id": 42,
+  "ex": "My girlfriend likes English.",
+  "exAr": "حبيبتي بتحب الإنجليزي."
  },
  {
   "t": "Greetings & Introductions",
@@ -349,7 +435,9 @@
   "en": "age",
   "ar": "العمر / السن",
   "pr": "إيج",
-  "id": 43
+  "id": 43,
+  "ex": "My age is twenty-one.",
+  "exAr": "سنّي واحد وعشرين."
  },
  {
   "t": "Greetings & Introductions",
@@ -357,7 +445,9 @@
   "en": "how old are you?",
   "ar": "عندك كام سنة؟",
   "pr": "",
-  "id": 44
+  "id": 44,
+  "ex": "How old are you, Sara?",
+  "exAr": "عندك كام سنة يا سارة؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -365,7 +455,9 @@
   "en": "birthday",
   "ar": "عيد الميلاد",
   "pr": "بِرثدي",
-  "id": 45
+  "id": 45,
+  "ex": "My birthday is in May.",
+  "exAr": "عيد ميلادي في مايو."
  },
  {
   "t": "Greetings & Introductions",
@@ -373,7 +465,9 @@
   "en": "address",
   "ar": "العنوان",
   "pr": "إدرِس",
-  "id": 46
+  "id": 46,
+  "ex": "This is my home address.",
+  "exAr": "ده عنوان بيتي."
  },
  {
   "t": "Greetings & Introductions",
@@ -381,7 +475,9 @@
   "en": "phone number",
   "ar": "رقم التليفون",
   "pr": "",
-  "id": 47
+  "id": 47,
+  "ex": "My phone number is 0100 123 4567.",
+  "exAr": "رقم تليفوني 0100 123 4567."
  },
  {
   "t": "Greetings & Introductions",
@@ -389,7 +485,9 @@
   "en": "country",
   "ar": "البلد",
   "pr": "كَنتري",
-  "id": 48
+  "id": 48,
+  "ex": "Egypt is a big country.",
+  "exAr": "مصر بلد كبيرة."
  },
  {
   "t": "Greetings & Introductions",
@@ -397,7 +495,9 @@
   "en": "nationality",
   "ar": "الجنسية",
   "pr": "ناشِنالِتي",
-  "id": 49
+  "id": 49,
+  "ex": "My nationality is Egyptian.",
+  "exAr": "جنسيتي مصرية."
  },
  {
   "t": "Greetings & Introductions",
@@ -405,7 +505,9 @@
   "en": "language",
   "ar": "اللغة",
   "pr": "لانججوِج",
-  "id": 50
+  "id": 50,
+  "ex": "English is a beautiful language.",
+  "exAr": "الإنجليزي لغة جميلة."
  },
  {
   "t": "Greetings & Introductions",
@@ -413,7 +515,9 @@
   "en": "meet",
   "ar": "يقابل / يتعرف على",
   "pr": "ميت",
-  "id": 51
+  "id": 51,
+  "ex": "I meet my friends every Friday.",
+  "exAr": "بقابل صحابي كل جمعة."
  },
  {
   "t": "Greetings & Introductions",
@@ -421,7 +525,9 @@
   "en": "introduce",
   "ar": "يعرف شخصا بشخص",
   "pr": "إنترِدوس",
-  "id": 52
+  "id": 52,
+  "ex": "I introduce my friend to Sara.",
+  "exAr": "أعرّف صاحبي بسارة."
  },
  {
   "t": "Greetings & Introductions",
@@ -429,7 +535,9 @@
   "en": "conversation",
   "ar": "محادثة",
   "pr": "كونڤِسيشن",
-  "id": 53
+  "id": 53,
+  "ex": "This conversation is very short.",
+  "exAr": "المحادثة دي قصيرة جدا."
  },
  {
   "t": "Greetings & Introductions",
@@ -437,7 +545,9 @@
   "en": "talk",
   "ar": "يتكلم",
   "pr": "توك",
-  "id": 54
+  "id": 54,
+  "ex": "I talk to my teacher.",
+  "exAr": "بتكلم مع مدرسي."
  },
  {
   "t": "Greetings & Introductions",
@@ -445,7 +555,9 @@
   "en": "speak",
   "ar": "يتحدث",
   "pr": "سپيك",
-  "id": 55
+  "id": 55,
+  "ex": "I speak English at school.",
+  "exAr": "بتكلم إنجليزي في المدرسة."
  },
  {
   "t": "Greetings & Introductions",
@@ -453,7 +565,9 @@
   "en": "say",
   "ar": "يقول",
   "pr": "سيه",
-  "id": 56
+  "id": 56,
+  "ex": "I say hello every morning.",
+  "exAr": "بقول «هاي» كل صباح."
  },
  {
   "t": "Greetings & Introductions",
@@ -461,7 +575,9 @@
   "en": "tell",
   "ar": "يحكي / يقول لشخص",
   "pr": "تِل",
-  "id": 57
+  "id": 57,
+  "ex": "I tell my mother everything.",
+  "exAr": "بحكي لأمي كل حاجة."
  },
  {
   "t": "Greetings & Introductions",
@@ -469,7 +585,9 @@
   "en": "ask",
   "ar": "يسأل",
   "pr": "أاسك",
-  "id": 58
+  "id": 58,
+  "ex": "I ask my teacher a question.",
+  "exAr": "بسأل مدرسي سؤال."
  },
  {
   "t": "Greetings & Introductions",
@@ -477,7 +595,9 @@
   "en": "answer",
   "ar": "يجاوب / إجابة",
   "pr": "أانسِر",
-  "id": 59
+  "id": 59,
+  "ex": "Please answer the question.",
+  "exAr": "جاوب على السؤال لو سمحت."
  },
  {
   "t": "Greetings & Introductions",
@@ -485,7 +605,9 @@
   "en": "understand",
   "ar": "يفهم",
   "pr": "أندِستاند",
-  "id": 60
+  "id": 60,
+  "ex": "I understand the question now.",
+  "exAr": "أنا فاهم السؤال دلوقتي."
  },
  {
   "t": "Greetings & Introductions",
@@ -493,7 +615,9 @@
   "en": "repeat",
   "ar": "يعيد / يكرر",
   "pr": "رِپيت",
-  "id": 61
+  "id": 61,
+  "ex": "Please repeat the word.",
+  "exAr": "عيد الكلمة لو سمحت."
  },
  {
   "t": "Greetings & Introductions",
@@ -501,7 +625,9 @@
   "en": "again",
   "ar": "تاني / مرة أخرى",
   "pr": "إجِن",
-  "id": 62
+  "id": 62,
+  "ex": "Please say the word again.",
+  "exAr": "قول الكلمة تاني لو سمحت."
  },
  {
   "t": "Greetings & Introductions",
@@ -509,7 +635,9 @@
   "en": "question",
   "ar": "سؤال",
   "pr": "كوِستشِن",
-  "id": 63
+  "id": 63,
+  "ex": "This question is very easy.",
+  "exAr": "السؤال ده سهل جدا."
  },
  {
   "t": "Greetings & Introductions",
@@ -517,7 +645,9 @@
   "en": "word",
   "ar": "كلمة",
   "pr": "وِرد",
-  "id": 64
+  "id": 64,
+  "ex": "This word is new to me.",
+  "exAr": "الكلمة دي جديدة عليا."
  },
  {
   "t": "Greetings & Introductions",
@@ -525,7 +655,9 @@
   "en": "sentence",
   "ar": "جملة",
   "pr": "سِنتِنس",
-  "id": 65
+  "id": 65,
+  "ex": "Please read this short sentence.",
+  "exAr": "اقرا الجملة القصيرة دي لو سمحت."
  },
  {
   "t": "Greetings & Introductions",
@@ -533,7 +665,9 @@
   "en": "meaning",
   "ar": "المعنى",
   "pr": "مينِنج",
-  "id": 66
+  "id": 66,
+  "ex": "The meaning is very clear.",
+  "exAr": "المعنى واضح جدا."
  },
  {
   "t": "Greetings & Introductions",
@@ -541,7 +675,9 @@
   "en": "example",
   "ar": "مثال",
   "pr": "إجزامپِل",
-  "id": 67
+  "id": 67,
+  "ex": "Please give me an example.",
+  "exAr": "اديني مثال لو سمحت."
  },
  {
   "t": "Greetings & Introductions",
@@ -549,7 +685,9 @@
   "en": "help",
   "ar": "يساعد / مساعدة",
   "pr": "هِلپ",
-  "id": 68
+  "id": 68,
+  "ex": "I help my mother at home.",
+  "exAr": "بساعد أمي في البيت."
  },
  {
   "t": "Greetings & Introductions",
@@ -557,7 +695,9 @@
   "en": "good luck",
   "ar": "حظ سعيد",
   "pr": "",
-  "id": 69
+  "id": 69,
+  "ex": "Good luck with your exam.",
+  "exAr": "حظ سعيد في امتحانك."
  },
  {
   "t": "Greetings & Introductions",
@@ -565,7 +705,9 @@
   "en": "have a nice day",
   "ar": "يوم سعيد",
   "pr": "",
-  "id": 70
+  "id": 70,
+  "ex": "Have a nice day at work.",
+  "exAr": "يوم سعيد في شغلك."
  },
  {
   "t": "Greetings & Introductions",
@@ -573,7 +715,9 @@
   "en": "congratulations",
   "ar": "مبروك",
   "pr": "كِنجراتشِليشِنز",
-  "id": 71
+  "id": 71,
+  "ex": "Congratulations on your new job.",
+  "exAr": "مبروك على شغلك الجديد."
  },
  {
   "t": "Greetings & Introductions",
@@ -581,7 +725,9 @@
   "en": "happy birthday",
   "ar": "عيد ميلاد سعيد",
   "pr": "",
-  "id": 72
+  "id": 72,
+  "ex": "Happy birthday, my dear friend.",
+  "exAr": "عيد ميلاد سعيد يا صاحبي العزيز."
  },
  {
   "t": "Greetings & Introductions",
@@ -589,7 +735,9 @@
   "en": "happy new year",
   "ar": "سنة سعيدة",
   "pr": "",
-  "id": 73
+  "id": 73,
+  "ex": "Happy new year to your family.",
+  "exAr": "سنة سعيدة لعيلتك."
  },
  {
   "t": "Greetings & Introductions",
@@ -597,7 +745,9 @@
   "en": "no problem",
   "ar": "مفيش مشكلة",
   "pr": "",
-  "id": 74
+  "id": 74,
+  "ex": "No problem, I can help.",
+  "exAr": "مفيش مشكلة، أقدر أساعد."
  },
  {
   "t": "Greetings & Introductions",
@@ -605,7 +755,9 @@
   "en": "I don't know",
   "ar": "مش عارف",
   "pr": "",
-  "id": 75
+  "id": 75,
+  "ex": "Sorry, I don't know the answer.",
+  "exAr": "آسف، مش عارف الإجابة."
  },
  {
   "t": "Greetings & Introductions",
@@ -613,7 +765,9 @@
   "en": "I don't understand",
   "ar": "مش فاهم",
   "pr": "",
-  "id": 76
+  "id": 76,
+  "ex": "I don't understand this word.",
+  "exAr": "مش فاهم الكلمة دي."
  },
  {
   "t": "Greetings & Introductions",
@@ -621,7 +775,9 @@
   "en": "can you repeat that, please?",
   "ar": "ممكن تعيد تاني لو سمحت؟",
   "pr": "",
-  "id": 77
+  "id": 77,
+  "ex": "Can you repeat that, please?",
+  "exAr": "ممكن تعيد تاني لو سمحت؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -629,7 +785,9 @@
   "en": "how do you spell it?",
   "ar": "بتتكتب إزاي؟",
   "pr": "",
-  "id": 78
+  "id": 78,
+  "ex": "How do you spell it, please?",
+  "exAr": "بتتكتب إزاي لو سمحت؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -637,7 +795,9 @@
   "en": "what does it mean?",
   "ar": "معناها إيه؟",
   "pr": "",
-  "id": 79
+  "id": 79,
+  "ex": "What does it mean in Arabic?",
+  "exAr": "معناها إيه بالعربي؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -645,7 +805,9 @@
   "en": "dear",
   "ar": "عزيزي (في أول الخطاب)",
   "pr": "دِر",
-  "id": 80
+  "id": 80,
+  "ex": "Dear Sara, how are you?",
+  "exAr": "عزيزتي سارة، إزيك؟"
  },
  {
   "t": "Greetings & Introductions",
@@ -653,7 +815,9 @@
   "en": "yeah",
   "ar": "أيوه",
   "pr": "يِ",
-  "id": 81
+  "id": 81,
+  "ex": "Yeah, I am fine today.",
+  "exAr": "أيوه، أنا كويس النهاردة."
  },
  {
   "t": "Greetings & Introductions",
@@ -661,7 +825,9 @@
   "en": "oh",
   "ar": "آه / ياااه",
   "pr": "أو",
-  "id": 82
+  "id": 82,
+  "ex": "Oh, thank you very much.",
+  "exAr": "آه، شكرا جدا."
  },
  {
   "t": "Greetings & Introductions",
@@ -669,7 +835,9 @@
   "en": "else",
   "ar": "تاني / غير كده",
   "pr": "إلس",
-  "id": 83
+  "id": 83,
+  "ex": "What else do you need?",
+  "exAr": "محتاج إيه تاني؟"
  },
  {
   "t": "Family",
@@ -677,7 +845,9 @@
   "en": "family",
   "ar": "العيلة",
   "pr": "فامِلي",
-  "id": 84
+  "id": 84,
+  "ex": "My family is at home.",
+  "exAr": "عيلتي في البيت."
  },
  {
   "t": "Family",
@@ -685,7 +855,9 @@
   "en": "father",
   "ar": "أب / بابا",
   "pr": "فاذِر",
-  "id": 85
+  "id": 85,
+  "ex": "My father works in a bank.",
+  "exAr": "بابا بيشتغل في بنك."
  },
  {
   "t": "Family",
@@ -693,7 +865,9 @@
   "en": "mother",
   "ar": "أم / ماما",
   "pr": "مَذِر",
-  "id": 86
+  "id": 86,
+  "ex": "My mother drinks tea every day.",
+  "exAr": "أمي بتشرب شاي كل يوم."
  },
  {
   "t": "Family",
@@ -701,7 +875,9 @@
   "en": "dad",
   "ar": "بابا",
   "pr": "داد",
-  "id": 87
+  "id": 87,
+  "ex": "My dad is a teacher.",
+  "exAr": "بابا مدرس."
  },
  {
   "t": "Family",
@@ -709,7 +885,9 @@
   "en": "mum",
   "ar": "ماما",
   "pr": "مَم",
-  "id": 88
+  "id": 88,
+  "ex": "My mum is at home.",
+  "exAr": "ماما في البيت."
  },
  {
   "t": "Family",
@@ -717,7 +895,9 @@
   "en": "parent",
   "ar": "أب أو أم",
   "pr": "پِرِنت",
-  "id": 89
+  "id": 89,
+  "ex": "Every parent loves children.",
+  "exAr": "كل أب أو أم بيحب الأطفال."
  },
  {
   "t": "Family",
@@ -725,7 +905,9 @@
   "en": "parents",
   "ar": "الوالدين",
   "pr": "پِرِنتس",
-  "id": 90
+  "id": 90,
+  "ex": "My parents live in Cairo.",
+  "exAr": "أهلي ساكنين في القاهرة."
  },
  {
   "t": "Family",
@@ -733,7 +915,9 @@
   "en": "son",
   "ar": "ابن",
   "pr": "سَن",
-  "id": 91
+  "id": 91,
+  "ex": "My son is a student.",
+  "exAr": "ابني طالب."
  },
  {
   "t": "Family",
@@ -741,7 +925,9 @@
   "en": "daughter",
   "ar": "بنت",
   "pr": "دوتِر",
-  "id": 92
+  "id": 92,
+  "ex": "My daughter studies English at school.",
+  "exAr": "بنتي بتدرس إنجليزي في المدرسة."
  },
  {
   "t": "Family",
@@ -749,7 +935,9 @@
   "en": "child",
   "ar": "طفل",
   "pr": "تشايلد",
-  "id": 93
+  "id": 93,
+  "ex": "The child is very small.",
+  "exAr": "الطفل صغير جدا."
  },
  {
   "t": "Family",
@@ -757,7 +945,9 @@
   "en": "children",
   "ar": "أطفال",
   "pr": "تشِلدرِن",
-  "id": 94
+  "id": 94,
+  "ex": "The children play in the garden.",
+  "exAr": "الأطفال بيلعبوا في الجنينة."
  },
  {
   "t": "Family",
@@ -765,7 +955,9 @@
   "en": "baby",
   "ar": "بيبي / طفل صغير",
   "pr": "بيبي",
-  "id": 95
+  "id": 95,
+  "ex": "The baby sleeps at night.",
+  "exAr": "البيبي بينام بالليل."
  },
  {
   "t": "Family",
@@ -773,7 +965,9 @@
   "en": "brother",
   "ar": "أخ",
   "pr": "برَذِر",
-  "id": 96
+  "id": 96,
+  "ex": "My brother is nineteen.",
+  "exAr": "أخويا عنده تسعتاشر سنة."
  },
  {
   "t": "Family",
@@ -781,7 +975,9 @@
   "en": "sister",
   "ar": "أخت",
   "pr": "سِستِر",
-  "id": 97
+  "id": 97,
+  "ex": "My sister speaks English.",
+  "exAr": "أختي بتتكلم إنجليزي."
  },
  {
   "t": "Family",
@@ -789,7 +985,9 @@
   "en": "grandfather",
   "ar": "جد",
   "pr": "جراندفاذِر",
-  "id": 98
+  "id": 98,
+  "ex": "My grandfather lives in the village.",
+  "exAr": "جدي ساكن في الريف."
  },
  {
   "t": "Family",
@@ -797,7 +995,9 @@
   "en": "grandmother",
   "ar": "جدة",
   "pr": "جراندمَذِر",
-  "id": 99
+  "id": 99,
+  "ex": "My grandmother makes good food.",
+  "exAr": "جدتي بتعمل أكل حلو."
  },
  {
   "t": "Family",
@@ -805,7 +1005,9 @@
   "en": "grandpa",
   "ar": "جدي",
   "pr": "جرامپا",
-  "id": 100
+  "id": 100,
+  "ex": "Grandpa is in the garden.",
+  "exAr": "جدي في الجنينة."
  },
  {
   "t": "Family",
@@ -813,7 +1015,9 @@
   "en": "grandma",
   "ar": "جدتي",
   "pr": "جرانما",
-  "id": 101
+  "id": 101,
+  "ex": "Grandma drinks tea with milk.",
+  "exAr": "جدتي بتشرب شاي باللبن."
  },
  {
   "t": "Family",
@@ -821,7 +1025,9 @@
   "en": "grandson",
   "ar": "حفيد",
   "pr": "جراندسَن",
-  "id": 102
+  "id": 102,
+  "ex": "His grandson is a small boy.",
+  "exAr": "حفيده ولد صغير."
  },
  {
   "t": "Family",
@@ -829,7 +1035,9 @@
   "en": "granddaughter",
   "ar": "حفيدة",
   "pr": "",
-  "id": 103
+  "id": 103,
+  "ex": "Her granddaughter has a small cat.",
+  "exAr": "حفيدتها عندها قطة صغيرة."
  },
  {
   "t": "Family",
@@ -837,7 +1045,9 @@
   "en": "grandparents",
   "ar": "الجد والجدة",
   "pr": "",
-  "id": 104
+  "id": 104,
+  "ex": "My grandparents live near us.",
+  "exAr": "جدودي ساكنين جنبنا."
  },
  {
   "t": "Family",
@@ -845,7 +1055,9 @@
   "en": "uncle",
   "ar": "عم / خال",
   "pr": "أنكِل",
-  "id": 105
+  "id": 105,
+  "ex": "My uncle works in a school.",
+  "exAr": "عمي بيشتغل في مدرسة."
  },
  {
   "t": "Family",
@@ -853,7 +1065,9 @@
   "en": "aunt",
   "ar": "عمة / خالة",
   "pr": "أا",
-  "id": 106
+  "id": 106,
+  "ex": "My aunt has beautiful flowers.",
+  "exAr": "خالتي عندها ورد جميل."
  },
  {
   "t": "Family",
@@ -861,7 +1075,9 @@
   "en": "cousin",
   "ar": "ابن العم أو الخال",
   "pr": "كَزن",
-  "id": 107
+  "id": 107,
+  "ex": "My cousin is my friend.",
+  "exAr": "ابن خالتي صاحبي."
  },
  {
   "t": "Family",
@@ -869,7 +1085,9 @@
   "en": "nephew",
   "ar": "ابن الأخ أو الأخت",
   "pr": "نِڤيو",
-  "id": 108
+  "id": 108,
+  "ex": "My nephew is five years old.",
+  "exAr": "ابن أخويا عنده خمس سنين."
  },
  {
   "t": "Family",
@@ -877,7 +1095,9 @@
   "en": "niece",
   "ar": "بنت الأخ أو الأخت",
   "pr": "نيس",
-  "id": 109
+  "id": 109,
+  "ex": "My niece has a pink dress.",
+  "exAr": "بنت أخويا عندها فستان وردي."
  },
  {
   "t": "Family",
@@ -885,7 +1105,9 @@
   "en": "husband",
   "ar": "جوز / زوج",
   "pr": "هَزبِند",
-  "id": 110
+  "id": 110,
+  "ex": "Her husband works in a hotel.",
+  "exAr": "جوزها بيشتغل في فندق."
  },
  {
   "t": "Family",
@@ -893,7 +1115,9 @@
   "en": "wife",
   "ar": "مرات / زوجة",
   "pr": "وايف",
-  "id": 111
+  "id": 111,
+  "ex": "His wife speaks two languages.",
+  "exAr": "مراته بتتكلم لغتين."
  },
  {
   "t": "Family",
@@ -901,7 +1125,9 @@
   "en": "married",
   "ar": "متجوز",
   "pr": "مارِد",
-  "id": 112
+  "id": 112,
+  "ex": "My brother is married now.",
+  "exAr": "أخويا متجوز دلوقتي."
  },
  {
   "t": "Family",
@@ -909,7 +1135,9 @@
   "en": "groom",
   "ar": "عريس",
   "pr": "جروم",
-  "id": 113
+  "id": 113,
+  "ex": "The groom is very happy today.",
+  "exAr": "العريس مبسوط جدا النهاردة."
  },
  {
   "t": "Family",
@@ -917,7 +1145,9 @@
   "en": "man",
   "ar": "راجل",
   "pr": "مان",
-  "id": 114
+  "id": 114,
+  "ex": "That man is my father.",
+  "exAr": "الراجل ده بابا."
  },
  {
   "t": "Family",
@@ -925,7 +1155,9 @@
   "en": "woman",
   "ar": "ست",
   "pr": "وُمِن",
-  "id": 115
+  "id": 115,
+  "ex": "This woman is my teacher.",
+  "exAr": "الست دي مدرستي."
  },
  {
   "t": "Family",
@@ -933,7 +1165,9 @@
   "en": "men",
   "ar": "رجالة",
   "pr": "مِن",
-  "id": 116
+  "id": 116,
+  "ex": "The men work in the factory.",
+  "exAr": "الرجالة بيشتغلوا في المصنع."
  },
  {
   "t": "Family",
@@ -941,7 +1175,9 @@
   "en": "women",
   "ar": "ستات",
   "pr": "وِمِن",
-  "id": 117
+  "id": 117,
+  "ex": "The women sit in the garden.",
+  "exAr": "الستات قاعدين في الجنينة."
  },
  {
   "t": "Family",
@@ -949,7 +1185,9 @@
   "en": "boy",
   "ar": "ولد",
   "pr": "بوي",
-  "id": 118
+  "id": 118,
+  "ex": "The boy plays football every day.",
+  "exAr": "الولد بيلعب كورة كل يوم."
  },
  {
   "t": "Family",
@@ -957,7 +1195,9 @@
   "en": "girl",
   "ar": "بنت",
   "pr": "جِرل",
-  "id": 119
+  "id": 119,
+  "ex": "The girl reads a book.",
+  "exAr": "البنت بتقرا كتاب."
  },
  {
   "t": "Family",
@@ -965,7 +1205,9 @@
   "en": "people",
   "ar": "ناس",
   "pr": "پيپِل",
-  "id": 120
+  "id": 120,
+  "ex": "Many people live in Cairo.",
+  "exAr": "ناس كتير ساكنين في القاهرة."
  },
  {
   "t": "Family",
@@ -973,7 +1215,9 @@
   "en": "person",
   "ar": "شخص",
   "pr": "پِرسِن",
-  "id": 121
+  "id": 121,
+  "ex": "He is a good person.",
+  "exAr": "هو شخص كويس."
  },
  {
   "t": "Family",
@@ -981,7 +1225,9 @@
   "en": "adult",
   "ar": "شخص كبير",
   "pr": "أادَلت",
-  "id": 122
+  "id": 122,
+  "ex": "An adult can drive a car.",
+  "exAr": "الشخص الكبير يقدر يسوق عربية."
  },
  {
   "t": "Family",
@@ -989,7 +1235,9 @@
   "en": "teenager",
   "ar": "مراهق",
   "pr": "تينيجِر",
-  "id": 123
+  "id": 123,
+  "ex": "The teenager listens to music every day.",
+  "exAr": "المراهق بيسمع موسيقى كل يوم."
  },
  {
   "t": "Family",
@@ -997,7 +1245,9 @@
   "en": "neighbour",
   "ar": "الجار",
   "pr": "نيبِر",
-  "id": 124
+  "id": 124,
+  "ex": "My neighbour is very friendly.",
+  "exAr": "جاري ودود جدا."
  },
  {
   "t": "Family",
@@ -1005,7 +1255,9 @@
   "en": "love",
   "ar": "حب / يحب",
   "pr": "لَڤ",
-  "id": 125
+  "id": 125,
+  "ex": "I love my family very much.",
+  "exAr": "بحب عيلتي أوي."
  },
  {
   "t": "Family",
@@ -1013,7 +1265,9 @@
   "en": "like",
   "ar": "يعجبني",
   "pr": "لايك",
-  "id": 126
+  "id": 126,
+  "ex": "I like English and football.",
+  "exAr": "بحب الإنجليزي والكورة."
  },
  {
   "t": "Home & Furniture",
@@ -1021,7 +1275,9 @@
   "en": "house",
   "ar": "بيت",
   "pr": "هاوس",
-  "id": 127
+  "id": 127,
+  "ex": "My house is near the school.",
+  "exAr": "بيتي جنب المدرسة."
  },
  {
   "t": "Home & Furniture",
@@ -1029,7 +1285,9 @@
   "en": "home",
   "ar": "البيت / المنزل",
   "pr": "هوم",
-  "id": 128
+  "id": 128,
+  "ex": "I am at home now.",
+  "exAr": "أنا في البيت دلوقتي."
  },
  {
   "t": "Home & Furniture",
@@ -1037,7 +1295,9 @@
   "en": "flat",
   "ar": "شقة",
   "pr": "فلات",
-  "id": 129
+  "id": 129,
+  "ex": "Our flat has two rooms.",
+  "exAr": "شقتنا فيها أوضتين."
  },
  {
   "t": "Home & Furniture",
@@ -1045,7 +1305,9 @@
   "en": "apartment",
   "ar": "شقة",
   "pr": "إپاتمِنت",
-  "id": 130
+  "id": 130,
+  "ex": "This apartment is very small.",
+  "exAr": "الشقة دي صغيرة جدا."
  },
  {
   "t": "Home & Furniture",
@@ -1053,7 +1315,9 @@
   "en": "room",
   "ar": "أوضة",
   "pr": "رُم",
-  "id": 131
+  "id": 131,
+  "ex": "My room is clean today.",
+  "exAr": "أوضتي نضيفة النهاردة."
  },
  {
   "t": "Home & Furniture",
@@ -1061,7 +1325,9 @@
   "en": "bedroom",
   "ar": "أوضة النوم",
   "pr": "بِدروم",
-  "id": 132
+  "id": 132,
+  "ex": "The bedroom is next to the bathroom.",
+  "exAr": "أوضة النوم جنب الحمام."
  },
  {
   "t": "Home & Furniture",
@@ -1069,7 +1335,9 @@
   "en": "bathroom",
   "ar": "الحمام",
   "pr": "باثرُم",
-  "id": 133
+  "id": 133,
+  "ex": "The bathroom has a small window.",
+  "exAr": "الحمام فيه شباك صغير."
  },
  {
   "t": "Home & Furniture",
@@ -1077,7 +1345,9 @@
   "en": "kitchen",
   "ar": "المطبخ",
   "pr": "كِتشِن",
-  "id": 134
+  "id": 134,
+  "ex": "My mother cooks in the kitchen.",
+  "exAr": "أمي بتطبخ في المطبخ."
  },
  {
   "t": "Home & Furniture",
@@ -1085,7 +1355,9 @@
   "en": "living room",
   "ar": "أوضة القعدة",
   "pr": "",
-  "id": 135
+  "id": 135,
+  "ex": "We watch television in the living room.",
+  "exAr": "بنتفرج على التليفزيون في أوضة القعدة."
  },
  {
   "t": "Home & Furniture",
@@ -1093,7 +1365,9 @@
   "en": "dining room",
   "ar": "أوضة السفرة",
   "pr": "",
-  "id": 136
+  "id": 136,
+  "ex": "The dining room has a big table.",
+  "exAr": "أوضة السفرة فيها طاولة كبيرة."
  },
  {
   "t": "Home & Furniture",
@@ -1101,7 +1375,9 @@
   "en": "garden",
   "ar": "الجنينة",
   "pr": "جادِن",
-  "id": 137
+  "id": 137,
+  "ex": "The children play in the garden.",
+  "exAr": "الأطفال بيلعبوا في الجنينة."
  },
  {
   "t": "Home & Furniture",
@@ -1109,7 +1385,9 @@
   "en": "balcony",
   "ar": "البلكونة",
   "pr": "بالكِني",
-  "id": 138
+  "id": 138,
+  "ex": "The balcony is next to my room.",
+  "exAr": "البلكونة جنب أوضتي."
  },
  {
   "t": "Home & Furniture",
@@ -1117,7 +1395,9 @@
   "en": "door",
   "ar": "باب",
   "pr": "دور",
-  "id": 139
+  "id": 139,
+  "ex": "Please close the door.",
+  "exAr": "اقفل الباب لو سمحت."
  },
  {
   "t": "Home & Furniture",
@@ -1125,7 +1405,9 @@
   "en": "window",
   "ar": "شباك",
   "pr": "وِندو",
-  "id": 140
+  "id": 140,
+  "ex": "Open the window, please.",
+  "exAr": "افتح الشباك لو سمحت."
  },
  {
   "t": "Home & Furniture",
@@ -1133,7 +1415,9 @@
   "en": "wall",
   "ar": "حيطة",
   "pr": "وول",
-  "id": 141
+  "id": 141,
+  "ex": "The wall is white and clean.",
+  "exAr": "الحيطة بيضا ونضيفة."
  },
  {
   "t": "Home & Furniture",
@@ -1141,7 +1425,9 @@
   "en": "floor",
   "ar": "أرضية / دور",
   "pr": "فلور",
-  "id": 142
+  "id": 142,
+  "ex": "My flat is on the third floor.",
+  "exAr": "شقتي في الدور التالت."
  },
  {
   "t": "Home & Furniture",
@@ -1149,7 +1435,9 @@
   "en": "upstairs",
   "ar": "الدور العلوي",
   "pr": "أپستِز",
-  "id": 143
+  "id": 143,
+  "ex": "The bedrooms are upstairs.",
+  "exAr": "أوض النوم فوق."
  },
  {
   "t": "Home & Furniture",
@@ -1157,7 +1445,9 @@
   "en": "downstairs",
   "ar": "الدور اللي تحت",
   "pr": "داونستِز",
-  "id": 144
+  "id": 144,
+  "ex": "The kitchen is downstairs.",
+  "exAr": "المطبخ تحت."
  },
  {
   "t": "Home & Furniture",
@@ -1165,7 +1455,9 @@
   "en": "key",
   "ar": "مفتاح",
   "pr": "كي",
-  "id": 145
+  "id": 145,
+  "ex": "I have my house key.",
+  "exAr": "معايا مفتاح البيت."
  },
  {
   "t": "Home & Furniture",
@@ -1173,7 +1465,9 @@
   "en": "table",
   "ar": "طاولة",
   "pr": "تيبل",
-  "id": 146
+  "id": 146,
+  "ex": "The books are on the table.",
+  "exAr": "الكتب على الطاولة."
  },
  {
   "t": "Home & Furniture",
@@ -1181,7 +1475,9 @@
   "en": "chair",
   "ar": "كرسي",
   "pr": "تشِر",
-  "id": 147
+  "id": 147,
+  "ex": "This chair is very comfortable.",
+  "exAr": "الكرسي ده مريح جدا."
  },
  {
   "t": "Home & Furniture",
@@ -1189,7 +1485,9 @@
   "en": "desk",
   "ar": "مكتب",
   "pr": "دِسك",
-  "id": 148
+  "id": 148,
+  "ex": "My desk is in my bedroom.",
+  "exAr": "مكتبي في أوضة النوم."
  },
  {
   "t": "Home & Furniture",
@@ -1197,7 +1495,9 @@
   "en": "bed",
   "ar": "سرير",
   "pr": "بِد",
-  "id": 149
+  "id": 149,
+  "ex": "The bed is next to the window.",
+  "exAr": "السرير جنب الشباك."
  },
  {
   "t": "Home & Furniture",
@@ -1205,7 +1505,9 @@
   "en": "sofa",
   "ar": "كنبة",
   "pr": "سوفِ",
-  "id": 150
+  "id": 150,
+  "ex": "The sofa is in the living room.",
+  "exAr": "الكنبة في أوضة القعدة."
  },
  {
   "t": "Home & Furniture",
@@ -1213,7 +1515,9 @@
   "en": "drawer",
   "ar": "درج",
   "pr": "درور",
-  "id": 151
+  "id": 151,
+  "ex": "My keys are in the drawer.",
+  "exAr": "مفاتيحي في الدرج."
  },
  {
   "t": "Home & Furniture",
@@ -1221,7 +1525,9 @@
   "en": "wardrobe",
   "ar": "دوالب هدوم",
   "pr": "وودروب",
-  "id": 152
+  "id": 152,
+  "ex": "My clothes are in the wardrobe.",
+  "exAr": "هدومي في دوالب الهدوم."
  },
  {
   "t": "Home & Furniture",
@@ -1229,7 +1535,9 @@
   "en": "light",
   "ar": "نور / لمبة",
   "pr": "لايت",
-  "id": 153
+  "id": 153,
+  "ex": "Please turn off the light.",
+  "exAr": "اطفي النور لو سمحت."
  },
  {
   "t": "Home & Furniture",
@@ -1237,7 +1545,9 @@
   "en": "clock",
   "ar": "ساعة (حيطة)",
   "pr": "كلوك",
-  "id": 154
+  "id": 154,
+  "ex": "The clock is on the wall.",
+  "exAr": "الساعة على الحيطة."
  },
  {
   "t": "Home & Furniture",
@@ -1245,7 +1555,9 @@
   "en": "picture",
   "ar": "صورة",
   "pr": "پِكتشِر",
-  "id": 155
+  "id": 155,
+  "ex": "This picture is of my family.",
+  "exAr": "الصورة دي بتاعت عيلتي."
  },
  {
   "t": "Home & Furniture",
@@ -1253,7 +1565,9 @@
   "en": "microwave",
   "ar": "ميكروويف",
   "pr": "مايكروويڤ",
-  "id": 156
+  "id": 156,
+  "ex": "The microwave is in the kitchen.",
+  "exAr": "الميكروويف في المطبخ."
  },
  {
   "t": "Home & Furniture",
@@ -1261,7 +1575,9 @@
   "en": "washing machine",
   "ar": "غسالة",
   "pr": "",
-  "id": 157
+  "id": 157,
+  "ex": "The washing machine is new.",
+  "exAr": "الغسالة جديدة."
  },
  {
   "t": "Home & Furniture",
@@ -1269,7 +1585,9 @@
   "en": "shower",
   "ar": "دش",
   "pr": "شوِر",
-  "id": 158
+  "id": 158,
+  "ex": "I take a shower every morning.",
+  "exAr": "باخد دش كل صباح."
  },
  {
   "t": "Home & Furniture",
@@ -1277,7 +1595,9 @@
   "en": "bath",
   "ar": "بانيو",
   "pr": "باث",
-  "id": 159
+  "id": 159,
+  "ex": "The bath is very clean.",
+  "exAr": "البانيو نضيف جدا."
  },
  {
   "t": "Home & Furniture",
@@ -1285,7 +1605,9 @@
   "en": "toilet",
   "ar": "تواليت",
   "pr": "تويلِت",
-  "id": 160
+  "id": 160,
+  "ex": "The toilet is next to the bath.",
+  "exAr": "التواليت جنب البانيو."
  },
  {
   "t": "Home & Furniture",
@@ -1293,7 +1615,9 @@
   "en": "tap",
   "ar": "الحنفية",
   "pr": "تاپ",
-  "id": 161
+  "id": 161,
+  "ex": "Please close the tap.",
+  "exAr": "اقفل الحنفية لو سمحت."
  },
  {
   "t": "Home & Furniture",
@@ -1301,7 +1625,9 @@
   "en": "toothbrush",
   "ar": "فرشاة سنان",
   "pr": "توثبرَش",
-  "id": 162
+  "id": 162,
+  "ex": "My toothbrush is in the bathroom.",
+  "exAr": "فرشاة سناني في الحمام."
  },
  {
   "t": "Home & Furniture",
@@ -1309,7 +1635,9 @@
   "en": "toothpaste",
   "ar": "معجون سنان",
   "pr": "توثپيست",
-  "id": 163
+  "id": 163,
+  "ex": "We need new toothpaste.",
+  "exAr": "محتاجين معجون سنان جديد."
  },
  {
   "t": "Home & Furniture",
@@ -1317,7 +1645,9 @@
   "en": "pillow",
   "ar": "مخدة",
   "pr": "پِلو",
-  "id": 164
+  "id": 164,
+  "ex": "My pillow is on the bed.",
+  "exAr": "مخدتي على السرير."
  },
  {
   "t": "Home & Furniture",
@@ -1325,7 +1655,9 @@
   "en": "blanket",
   "ar": "بطانية",
   "pr": "بلانجكِت",
-  "id": 165
+  "id": 165,
+  "ex": "I need a warm blanket.",
+  "exAr": "محتاج بطانية دافية."
  },
  {
   "t": "Home & Furniture",
@@ -1333,7 +1665,9 @@
   "en": "box",
   "ar": "صندوق / علبة",
   "pr": "بوكس",
-  "id": 166
+  "id": 166,
+  "ex": "The box is under the table.",
+  "exAr": "الصندوق تحت الطاولة."
  },
  {
   "t": "Home & Furniture",
@@ -1341,7 +1675,9 @@
   "en": "basket",
   "ar": "سلة",
   "pr": "باسكِت",
-  "id": 167
+  "id": 167,
+  "ex": "The basket is full of clothes.",
+  "exAr": "السلة مليانة هدوم."
  },
  {
   "t": "Home & Furniture",
@@ -1349,7 +1685,9 @@
   "en": "bag",
   "ar": "شنطة",
   "pr": "باج",
-  "id": 168
+  "id": 168,
+  "ex": "My bag is on the chair.",
+  "exAr": "شنطتي على الكرسي."
  },
  {
   "t": "Home & Furniture",
@@ -1357,7 +1695,9 @@
   "en": "housework",
   "ar": "شغل البيت",
   "pr": "هاوسوِرك",
-  "id": 169
+  "id": 169,
+  "ex": "I do the housework every Saturday.",
+  "exAr": "بعمل شغل البيت كل سبت."
  },
  {
   "t": "Home & Furniture",
@@ -1365,7 +1705,9 @@
   "en": "clean",
   "ar": "ينضف / نضيف",
   "pr": "كلين",
-  "id": 170
+  "id": 170,
+  "ex": "I clean my room every day.",
+  "exAr": "بنضف أوضتي كل يوم."
  },
  {
   "t": "Home & Furniture",
@@ -1373,7 +1715,9 @@
   "en": "dirty",
   "ar": "وسخ",
   "pr": "دِرتي",
-  "id": 171
+  "id": 171,
+  "ex": "My shoes are very dirty.",
+  "exAr": "جزامتي وسخة جدا."
  },
  {
   "t": "Home & Furniture",
@@ -1381,7 +1725,9 @@
   "en": "wash",
   "ar": "يغسل",
   "pr": "ووش",
-  "id": 172
+  "id": 172,
+  "ex": "I wash the dishes after dinner.",
+  "exAr": "بغسل الأطباق بعد العشا."
  },
  {
   "t": "Home & Furniture",
@@ -1389,7 +1735,9 @@
   "en": "open",
   "ar": "يفتح",
   "pr": "أوپِن",
-  "id": 173
+  "id": 173,
+  "ex": "Please open the window now.",
+  "exAr": "افتح الشباك دلوقتي لو سمحت."
  },
  {
   "t": "Home & Furniture",
@@ -1397,7 +1745,9 @@
   "en": "close",
   "ar": "يقفل",
   "pr": "كلوز",
-  "id": 174
+  "id": 174,
+  "ex": "Please close the door quietly.",
+  "exAr": "اقفل الباب بهدوء لو سمحت."
  },
  {
   "t": "Home & Furniture",
@@ -1405,7 +1755,9 @@
   "en": "turn on",
   "ar": "يشغّل",
   "pr": "",
-  "id": 175
+  "id": 175,
+  "ex": "I turn on the television at night.",
+  "exAr": "بشغّل التليفزيون بالليل."
  },
  {
   "t": "Home & Furniture",
@@ -1413,7 +1765,9 @@
   "en": "turn off",
   "ar": "يطفي",
   "pr": "",
-  "id": 176
+  "id": 176,
+  "ex": "Please turn off the radio.",
+  "exAr": "اطفي الراديو لو سمحت."
  },
  {
   "t": "Home & Furniture",
@@ -1421,7 +1775,9 @@
   "en": "live",
   "ar": "يعيش / يسكن",
   "pr": "لِڤ",
-  "id": 177
+  "id": 177,
+  "ex": "I live in a small flat.",
+  "exAr": "ساكن في شقة صغيرة."
  },
  {
   "t": "Home & Furniture",
@@ -1429,7 +1785,9 @@
   "en": "move",
   "ar": "ينقل / يتحرك",
   "pr": "موڤ",
-  "id": 178
+  "id": 178,
+  "ex": "We move to a new house.",
+  "exAr": "بننتقل لبيت جديد."
  },
  {
   "t": "Home & Furniture",
@@ -1437,7 +1795,9 @@
   "en": "own",
   "ar": "يملك",
   "pr": "أون",
-  "id": 179
+  "id": 179,
+  "ex": "They own a big house.",
+  "exAr": "هما بيملكوا بيت كبير."
  },
  {
   "t": "Home & Furniture",
@@ -1445,7 +1805,9 @@
   "en": "air conditioner",
   "ar": "تكييف",
   "pr": "",
-  "id": 180
+  "id": 180,
+  "ex": "The air conditioner is in my room.",
+  "exAr": "التكييف في أوضتي."
  },
  {
   "t": "Home & Furniture",
@@ -1453,7 +1815,9 @@
   "en": "plug",
   "ar": "فيشة",
   "pr": "پلَج",
-  "id": 181
+  "id": 181,
+  "ex": "The plug is next to the bed.",
+  "exAr": "الفيشة جنب السرير."
  },
  {
   "t": "Home & Furniture",
@@ -1461,7 +1825,9 @@
   "en": "flatmate",
   "ar": "شريك في الشقة",
   "pr": "فلاتميت",
-  "id": 182
+  "id": 182,
+  "ex": "My flatmate is very quiet.",
+  "exAr": "شريكي في الشقة هادي جدا."
  },
  {
   "t": "Home & Furniture",
@@ -1469,7 +1835,9 @@
   "en": "rent a flat",
   "ar": "يأجر شقة",
   "pr": "",
-  "id": 183
+  "id": 183,
+  "ex": "We rent a flat in Cairo.",
+  "exAr": "بنأجر شقة في القاهرة."
  },
  {
   "t": "Home & Furniture",
@@ -1477,7 +1845,9 @@
   "en": "at home",
   "ar": "في البيت",
   "pr": "",
-  "id": 184
+  "id": 184,
+  "ex": "My father is at home today.",
+  "exAr": "بابا في البيت النهاردة."
  },
  {
   "t": "Home & Furniture",
@@ -1485,7 +1855,9 @@
   "en": "machine",
   "ar": "ماكينة",
   "pr": "مِشين",
-  "id": 185
+  "id": 185,
+  "ex": "This machine is very old.",
+  "exAr": "الماكينة دي قديمة جدا."
  },
  {
   "t": "Home & Furniture",
@@ -1493,7 +1865,9 @@
   "en": "telephone",
   "ar": "تليفون",
   "pr": "تِلِفون",
-  "id": 186
+  "id": 186,
+  "ex": "The telephone is on the desk.",
+  "exAr": "التليفون على المكتب."
  },
  {
   "t": "Home & Furniture",
@@ -1501,7 +1875,9 @@
   "en": "television",
   "ar": "تليفزيون",
   "pr": "تِلِڤِچِن",
-  "id": 187
+  "id": 187,
+  "ex": "The television is in the living room.",
+  "exAr": "التليفزيون في أوضة القعدة."
  },
  {
   "t": "Home & Furniture",
@@ -1509,7 +1885,9 @@
   "en": "radio",
   "ar": "راديو",
   "pr": "ريديو",
-  "id": 188
+  "id": 188,
+  "ex": "I listen to the radio in the morning.",
+  "exAr": "بسمع الراديو الصبح."
  },
  {
   "t": "Home & Furniture",
@@ -1517,7 +1895,9 @@
   "en": "video",
   "ar": "فيديو",
   "pr": "ڤِديو",
-  "id": 189
+  "id": 189,
+  "ex": "We watch a video at night.",
+  "exAr": "بنتفرج على فيديو بالليل."
  },
  {
   "t": "Food & Drink",
@@ -1525,7 +1905,9 @@
   "en": "food",
   "ar": "أكل",
   "pr": "فُد",
-  "id": 190
+  "id": 190,
+  "ex": "The food here is very good.",
+  "exAr": "الأكل هنا حلو جدا."
  },
  {
   "t": "Food & Drink",
@@ -1533,7 +1915,9 @@
   "en": "drink",
   "ar": "يشرب / مشروب",
   "pr": "درِنك",
-  "id": 191
+  "id": 191,
+  "ex": "I drink tea every morning.",
+  "exAr": "بشرب شاي كل صباح."
  },
  {
   "t": "Food & Drink",
@@ -1541,7 +1925,9 @@
   "en": "eat",
   "ar": "ياكل",
   "pr": "إيت",
-  "id": 192
+  "id": 192,
+  "ex": "We eat dinner at eight.",
+  "exAr": "بناكل العشا الساعة تمانية."
  },
  {
   "t": "Food & Drink",
@@ -1549,7 +1935,9 @@
   "en": "hungry",
   "ar": "جعان",
   "pr": "هَنججري",
-  "id": 193
+  "id": 193,
+  "ex": "I am hungry now.",
+  "exAr": "أنا جعان دلوقتي."
  },
  {
   "t": "Food & Drink",
@@ -1557,7 +1945,9 @@
   "en": "thirsty",
   "ar": "عطشان",
   "pr": "ثِرستي",
-  "id": 194
+  "id": 194,
+  "ex": "The boy is very thirsty.",
+  "exAr": "الولد عطشان جدا."
  },
  {
   "t": "Food & Drink",
@@ -1565,7 +1955,9 @@
   "en": "breakfast",
   "ar": "فطار",
   "pr": "بريكفاست",
-  "id": 195
+  "id": 195,
+  "ex": "I have breakfast at seven.",
+  "exAr": "بفطر الساعة سبعة."
  },
  {
   "t": "Food & Drink",
@@ -1573,7 +1965,9 @@
   "en": "lunch",
   "ar": "غدا",
   "pr": "لَنتش",
-  "id": 196
+  "id": 196,
+  "ex": "We have lunch at two.",
+  "exAr": "بنتغدى الساعة اتنين."
  },
  {
   "t": "Food & Drink",
@@ -1581,7 +1975,9 @@
   "en": "dinner",
   "ar": "عشا",
   "pr": "دِنِر",
-  "id": 197
+  "id": 197,
+  "ex": "Dinner is ready on the table.",
+  "exAr": "العشا جاهز على الطاولة."
  },
  {
   "t": "Food & Drink",
@@ -1589,7 +1985,9 @@
   "en": "meal",
   "ar": "وجبة",
   "pr": "ميل",
-  "id": 198
+  "id": 198,
+  "ex": "This meal is very small.",
+  "exAr": "الوجبة دي صغيرة جدا."
  },
  {
   "t": "Food & Drink",
@@ -1597,7 +1995,9 @@
   "en": "snack",
   "ar": "سندوتش خفيف / تسالي",
   "pr": "سناك",
-  "id": 199
+  "id": 199,
+  "ex": "I want a small snack.",
+  "exAr": "عايز سندوتش خفيف."
  },
  {
   "t": "Food & Drink",
@@ -1605,7 +2005,9 @@
   "en": "bread",
   "ar": "عيش",
   "pr": "برِد",
-  "id": 200
+  "id": 200,
+  "ex": "We buy bread every day.",
+  "exAr": "بنشتري عيش كل يوم."
  },
  {
   "t": "Food & Drink",
@@ -1613,7 +2015,9 @@
   "en": "butter",
   "ar": "زبدة",
   "pr": "بَتِر",
-  "id": 201
+  "id": 201,
+  "ex": "I put butter on my bread.",
+  "exAr": "بحط زبدة على عيشي."
  },
  {
   "t": "Food & Drink",
@@ -1621,7 +2025,9 @@
   "en": "cheese",
   "ar": "جبنة",
   "pr": "تشيز",
-  "id": 202
+  "id": 202,
+  "ex": "This cheese is very tasty.",
+  "exAr": "الجبنة دي طعمها حلو جدا."
  },
  {
   "t": "Food & Drink",
@@ -1629,7 +2035,9 @@
   "en": "egg",
   "ar": "بيضة",
   "pr": "إج",
-  "id": 203
+  "id": 203,
+  "ex": "I eat one egg every morning.",
+  "exAr": "باخد بيضة كل صباح."
  },
  {
   "t": "Food & Drink",
@@ -1637,7 +2045,9 @@
   "en": "milk",
   "ar": "لبن",
   "pr": "مِلك",
-  "id": 204
+  "id": 204,
+  "ex": "The child drinks milk at night.",
+  "exAr": "الطفل بيشرب لبن بالليل."
  },
  {
   "t": "Food & Drink",
@@ -1645,7 +2055,9 @@
   "en": "water",
   "ar": "مياه",
   "pr": "ووتِر",
-  "id": 205
+  "id": 205,
+  "ex": "Please give me some water.",
+  "exAr": "اديني شوية مياه لو سمحت."
  },
  {
   "t": "Food & Drink",
@@ -1653,7 +2065,9 @@
   "en": "tea",
   "ar": "شاي",
   "pr": "تي",
-  "id": 206
+  "id": 206,
+  "ex": "My mother likes tea with milk.",
+  "exAr": "أمي بتحب الشاي باللبن."
  },
  {
   "t": "Food & Drink",
@@ -1661,7 +2075,9 @@
   "en": "coffee",
   "ar": "قهوة",
   "pr": "كوفي",
-  "id": 207
+  "id": 207,
+  "ex": "I drink coffee in the morning.",
+  "exAr": "بشرب قهوة الصبح."
  },
  {
   "t": "Food & Drink",
@@ -1669,7 +2085,9 @@
   "en": "juice",
   "ar": "عصير",
   "pr": "جوس",
-  "id": 208
+  "id": 208,
+  "ex": "This juice is very cold.",
+  "exAr": "العصير ده بارد جدا."
  },
  {
   "t": "Food & Drink",
@@ -1677,7 +2095,9 @@
   "en": "sugar",
   "ar": "سكر",
   "pr": "شُجِر",
-  "id": 209
+  "id": 209,
+  "ex": "I take sugar in my tea.",
+  "exAr": "بحط سكر في شايي."
  },
  {
   "t": "Food & Drink",
@@ -1685,7 +2105,9 @@
   "en": "salt",
   "ar": "ملح",
   "pr": "سولت",
-  "id": 210
+  "id": 210,
+  "ex": "Please pass the salt.",
+  "exAr": "اديني الملح لو سمحت."
  },
  {
   "t": "Food & Drink",
@@ -1693,7 +2115,9 @@
   "en": "pepper",
   "ar": "فلفل",
   "pr": "پِپِر",
-  "id": 211
+  "id": 211,
+  "ex": "This pepper is very hot.",
+  "exAr": "الفلفل ده حار جدا."
  },
  {
   "t": "Food & Drink",
@@ -1701,7 +2125,9 @@
   "en": "rice",
   "ar": "رز",
   "pr": "رايس",
-  "id": 212
+  "id": 212,
+  "ex": "We eat rice with chicken.",
+  "exAr": "بناكل رز مع الفراخ."
  },
  {
   "t": "Food & Drink",
@@ -1709,7 +2135,9 @@
   "en": "pasta",
   "ar": "مكرونة",
   "pr": "پاستِ",
-  "id": 213
+  "id": 213,
+  "ex": "My sister cooks pasta on Friday.",
+  "exAr": "أختي بتطبخ مكرونة يوم الجمعة."
  },
  {
   "t": "Food & Drink",
@@ -1717,7 +2145,9 @@
   "en": "meat",
   "ar": "لحمة",
   "pr": "ميت",
-  "id": 214
+  "id": 214,
+  "ex": "I don't eat much meat.",
+  "exAr": "مش باكل لحمة كتير."
  },
  {
   "t": "Food & Drink",
@@ -1725,7 +2155,9 @@
   "en": "chicken",
   "ar": "فراخ",
   "pr": "تشِكِن",
-  "id": 215
+  "id": 215,
+  "ex": "The chicken is in the oven.",
+  "exAr": "الفراخ في الفرن."
  },
  {
   "t": "Food & Drink",
@@ -1733,7 +2165,9 @@
   "en": "fish",
   "ar": "سمك",
   "pr": "فِش",
-  "id": 216
+  "id": 216,
+  "ex": "We eat fish every Friday.",
+  "exAr": "بناكل سمك كل جمعة."
  },
  {
   "t": "Food & Drink",
@@ -1741,7 +2175,9 @@
   "en": "lamb",
   "ar": "لحمة ضاني",
   "pr": "لام",
-  "id": 217
+  "id": 217,
+  "ex": "This lamb is very good.",
+  "exAr": "اللحمة الضاني دي حلوة جدا."
  },
  {
   "t": "Food & Drink",
@@ -1749,7 +2185,9 @@
   "en": "soup",
   "ar": "شوربة",
   "pr": "سوپ",
-  "id": 218
+  "id": 218,
+  "ex": "The soup is hot and tasty.",
+  "exAr": "الشوربة سخنة وطعمها حلو."
  },
  {
   "t": "Food & Drink",
@@ -1757,7 +2195,9 @@
   "en": "salad",
   "ar": "سلطة",
   "pr": "سالِد",
-  "id": 219
+  "id": 219,
+  "ex": "I make a salad every day.",
+  "exAr": "بعمل سلطة كل يوم."
  },
  {
   "t": "Food & Drink",
@@ -1765,7 +2205,9 @@
   "en": "sandwich",
   "ar": "سندوتش",
   "pr": "ساندوِج",
-  "id": 220
+  "id": 220,
+  "ex": "I want a cheese sandwich.",
+  "exAr": "عايز سندوتش جبنة."
  },
  {
   "t": "Food & Drink",
@@ -1773,7 +2215,9 @@
   "en": "pizza",
   "ar": "بيتزا",
   "pr": "پيتسِ",
-  "id": 221
+  "id": 221,
+  "ex": "We order pizza on Saturday.",
+  "exAr": "بنطلب بيتزا يوم السبت."
  },
  {
   "t": "Food & Drink",
@@ -1781,7 +2225,9 @@
   "en": "burger",
   "ar": "برجر",
   "pr": "بِرجِر",
-  "id": 222
+  "id": 222,
+  "ex": "This burger is very big.",
+  "exAr": "البرجر ده كبير جدا."
  },
  {
   "t": "Food & Drink",
@@ -1789,7 +2235,9 @@
   "en": "potato",
   "ar": "بطاطس",
   "pr": "پِتيتو",
-  "id": 223
+  "id": 223,
+  "ex": "I like potato with chicken.",
+  "exAr": "بحب البطاطس مع الفراخ."
  },
  {
   "t": "Food & Drink",
@@ -1797,7 +2245,9 @@
   "en": "tomato",
   "ar": "طماطم",
   "pr": "تِماتو",
-  "id": 224
+  "id": 224,
+  "ex": "The tomato is red and fresh.",
+  "exAr": "الطماطم حمرا وطازة."
  },
  {
   "t": "Food & Drink",
@@ -1805,7 +2255,9 @@
   "en": "onion",
   "ar": "بصل",
   "pr": "أنيِن",
-  "id": 225
+  "id": 225,
+  "ex": "Please cut the onion.",
+  "exAr": "قطع البصل لو سمحت."
  },
  {
   "t": "Food & Drink",
@@ -1813,7 +2265,9 @@
   "en": "carrot",
   "ar": "جزر",
   "pr": "كارِت",
-  "id": 226
+  "id": 226,
+  "ex": "Carrot is good for your eyes.",
+  "exAr": "الجزر كويس لعنيك."
  },
  {
   "t": "Food & Drink",
@@ -1821,7 +2275,9 @@
   "en": "cucumber",
   "ar": "خيار",
   "pr": "كيوكَمبِر",
-  "id": 227
+  "id": 227,
+  "ex": "I put cucumber in the salad.",
+  "exAr": "بحط خيار في السلطة."
  },
  {
   "t": "Food & Drink",
@@ -1829,7 +2285,9 @@
   "en": "vegetable",
   "ar": "خضار",
   "pr": "ڤِجتِبِل",
-  "id": 228
+  "id": 228,
+  "ex": "This vegetable is very fresh.",
+  "exAr": "الخضار ده طازة جدا."
  },
  {
   "t": "Food & Drink",
@@ -1837,7 +2295,9 @@
   "en": "fruit",
   "ar": "فاكهة",
   "pr": "فروت",
-  "id": 229
+  "id": 229,
+  "ex": "I eat fruit every morning.",
+  "exAr": "باخد فاكهة كل صباح."
  },
  {
   "t": "Food & Drink",
@@ -1845,7 +2305,9 @@
   "en": "apple",
   "ar": "تفاحة",
   "pr": "أاپِل",
-  "id": 230
+  "id": 230,
+  "ex": "This apple is very sweet.",
+  "exAr": "التفاحة دي سكرية جدا."
  },
  {
   "t": "Food & Drink",
@@ -1853,7 +2315,9 @@
   "en": "banana",
   "ar": "موزة",
   "pr": "بِنانِ",
-  "id": 231
+  "id": 231,
+  "ex": "The banana is yellow.",
+  "exAr": "الموزة صفرا."
  },
  {
   "t": "Food & Drink",
@@ -1861,7 +2325,9 @@
   "en": "orange",
   "ar": "برتقانة",
   "pr": "أورِنج",
-  "id": 232
+  "id": 232,
+  "ex": "I drink orange juice at breakfast.",
+  "exAr": "بشرب عصير برتقان في الفطار."
  },
  {
   "t": "Food & Drink",
@@ -1869,7 +2335,9 @@
   "en": "grape",
   "ar": "عنب",
   "pr": "جريپ",
-  "id": 233
+  "id": 233,
+  "ex": "The grape is small and sweet.",
+  "exAr": "العنب صغير وسكري."
  },
  {
   "t": "Food & Drink",
@@ -1877,7 +2345,9 @@
   "en": "strawberry",
   "ar": "فراولة",
   "pr": "ستروبِري",
-  "id": 234
+  "id": 234,
+  "ex": "Strawberry is my favourite fruit.",
+  "exAr": "الفراولة فاكهتي المفضلة."
  },
  {
   "t": "Food & Drink",
@@ -1885,7 +2355,9 @@
   "en": "watermelon",
   "ar": "بطيخ",
   "pr": "ووتِمِلِن",
-  "id": 235
+  "id": 235,
+  "ex": "Watermelon is good in summer.",
+  "exAr": "البطيخ حلو في الصيف."
  },
  {
   "t": "Food & Drink",
@@ -1893,7 +2365,9 @@
   "en": "mango",
   "ar": "مانجة",
   "pr": "مانجو",
-  "id": 236
+  "id": 236,
+  "ex": "This mango is very sweet.",
+  "exAr": "المانجة دي سكرية جدا."
  },
  {
   "t": "Food & Drink",
@@ -1901,7 +2375,9 @@
   "en": "cake",
   "ar": "كيك / تورتة",
   "pr": "كيك",
-  "id": 237
+  "id": 237,
+  "ex": "My mother makes a cake on Friday.",
+  "exAr": "أمي بتعمل كيك يوم الجمعة."
  },
  {
   "t": "Food & Drink",
@@ -1909,7 +2385,9 @@
   "en": "chocolate",
   "ar": "شوكوالتة",
   "pr": "تشوكِلِت",
-  "id": 238
+  "id": 238,
+  "ex": "I like chocolate after dinner.",
+  "exAr": "بحب الشوكولاتة بعد العشا."
  },
  {
   "t": "Food & Drink",
@@ -1917,7 +2395,9 @@
   "en": "ice cream",
   "ar": "آيس كريم",
   "pr": "",
-  "id": 239
+  "id": 239,
+  "ex": "The children like ice cream.",
+  "exAr": "الأطفال بيحبوا الآيس كريم."
  },
  {
   "t": "Food & Drink",
@@ -1925,7 +2405,9 @@
   "en": "honey",
   "ar": "عسل",
   "pr": "هَني",
-  "id": 240
+  "id": 240,
+  "ex": "I put honey in my tea.",
+  "exAr": "بحط عسل في شايي."
  },
  {
   "t": "Food & Drink",
@@ -1933,7 +2415,9 @@
   "en": "yoghurt",
   "ar": "زبادي",
   "pr": "يوجِت",
-  "id": 241
+  "id": 241,
+  "ex": "I eat yoghurt with fruit.",
+  "exAr": "باخد زبادي مع فاكهة."
  },
  {
   "t": "Food & Drink",
@@ -1941,7 +2425,9 @@
   "en": "cook",
   "ar": "يطبخ",
   "pr": "كُك",
-  "id": 242
+  "id": 242,
+  "ex": "My father cooks dinner on Friday.",
+  "exAr": "بابا بيطبخ العشا يوم الجمعة."
  },
  {
   "t": "Food & Drink",
@@ -1949,7 +2435,9 @@
   "en": "delicious",
   "ar": "لذيذ",
   "pr": "دِلِشِس",
-  "id": 243
+  "id": 243,
+  "ex": "This cake is very delicious.",
+  "exAr": "الكيكة دي لذيذة جدا."
  },
  {
   "t": "Food & Drink",
@@ -1957,7 +2445,9 @@
   "en": "sour",
   "ar": "حامض",
   "pr": "ساوِر",
-  "id": 244
+  "id": 244,
+  "ex": "The lemon is very sour.",
+  "exAr": "الليمونة حامية جدا."
  },
  {
   "t": "Food & Drink",
@@ -1965,7 +2455,9 @@
   "en": "hot",
   "ar": "سخن / حار",
   "pr": "هوت",
-  "id": 245
+  "id": 245,
+  "ex": "The soup is very hot now.",
+  "exAr": "الشوربة سخنة جدا دلوقتي."
  },
  {
   "t": "Food & Drink",
@@ -1973,7 +2465,9 @@
   "en": "cold",
   "ar": "بارد",
   "pr": "كولد",
-  "id": 246
+  "id": 246,
+  "ex": "The water is cold and clean.",
+  "exAr": "المياه باردة ونضيفة."
  },
  {
   "t": "Food & Drink",
@@ -1981,7 +2475,9 @@
   "en": "menu",
   "ar": "المنيو",
   "pr": "مِنيو",
-  "id": 247
+  "id": 247,
+  "ex": "Please read the menu.",
+  "exAr": "اقرا المنيو لو سمحت."
  },
  {
   "t": "Food & Drink",
@@ -1989,7 +2485,9 @@
   "en": "restaurant",
   "ar": "مطعم",
   "pr": "رِستِرونت",
-  "id": 248
+  "id": 248,
+  "ex": "This restaurant is very good.",
+  "exAr": "المطعم ده حلو جدا."
  },
  {
   "t": "Food & Drink",
@@ -1997,7 +2495,9 @@
   "en": "cafe",
   "ar": "كافيه",
   "pr": "كافيه",
-  "id": 249
+  "id": 249,
+  "ex": "We meet at the cafe.",
+  "exAr": "بنتقابل في الكافيه."
  },
  {
   "t": "Food & Drink",
@@ -2005,7 +2505,9 @@
   "en": "waiter",
   "ar": "جرسون",
   "pr": "ويتِر",
-  "id": 250
+  "id": 250,
+  "ex": "The waiter brings the menu.",
+  "exAr": "الجرسون بيجيب المنيو."
  },
  {
   "t": "Food & Drink",
@@ -2013,7 +2515,9 @@
   "en": "waitress",
   "ar": "جرسونة",
   "pr": "ويترِس",
-  "id": 251
+  "id": 251,
+  "ex": "The waitress is very friendly.",
+  "exAr": "الجرسونة ودودة جدا."
  },
  {
   "t": "Food & Drink",
@@ -2021,7 +2525,9 @@
   "en": "order",
   "ar": "يطلب / طلب",
   "pr": "أودِر",
-  "id": 252
+  "id": 252,
+  "ex": "I order a cup of tea.",
+  "exAr": "بطلب كوباية شاي."
  },
  {
   "t": "Food & Drink",
@@ -2029,7 +2535,9 @@
   "en": "bill",
   "ar": "الحساب",
   "pr": "بِل",
-  "id": 253
+  "id": 253,
+  "ex": "Please bring the bill.",
+  "exAr": "جيب الحساب لو سمحت."
  },
  {
   "t": "Food & Drink",
@@ -2037,7 +2545,9 @@
   "en": "cup",
   "ar": "فنجان / كوباية",
   "pr": "كَپ",
-  "id": 254
+  "id": 254,
+  "ex": "I drink a cup of coffee.",
+  "exAr": "بشرب فنجان قهوة."
  },
  {
   "t": "Food & Drink",
@@ -2045,7 +2555,9 @@
   "en": "glass",
   "ar": "كوباية / كوب",
   "pr": "جلاس",
-  "id": 255
+  "id": 255,
+  "ex": "Please give me a glass.",
+  "exAr": "اديني كوباية لو سمحت."
  },
  {
   "t": "Food & Drink",
@@ -2053,7 +2565,9 @@
   "en": "bottle",
   "ar": "إزازة",
   "pr": "بوتِل",
-  "id": 256
+  "id": 256,
+  "ex": "I buy a bottle of water.",
+  "exAr": "بشتري إزازة مياه."
  },
  {
   "t": "Food & Drink",
@@ -2061,7 +2575,9 @@
   "en": "favourite food",
   "ar": "الأكل المفضل",
   "pr": "",
-  "id": 257
+  "id": 257,
+  "ex": "My favourite food is rice.",
+  "exAr": "أكلي المفضل هو الرز."
  },
  {
   "t": "Food & Drink",
@@ -2069,7 +2585,9 @@
   "en": "vegetarian",
   "ar": "نباتي (مياكلش لحمة)",
   "pr": "ڤِجِتِريِن",
-  "id": 258
+  "id": 258,
+  "ex": "My sister is vegetarian.",
+  "exAr": "أختي نباتية."
  },
  {
   "t": "Food & Drink",
@@ -2077,7 +2595,9 @@
   "en": "diet",
   "ar": "نظام أكل / رجيم",
   "pr": "دايِت",
-  "id": 259
+  "id": 259,
+  "ex": "My diet is simple and healthy.",
+  "exAr": "نظام أكلي بسيط وصحي."
  },
  {
   "t": "Food & Drink",
@@ -2085,7 +2605,9 @@
   "en": "beer",
   "ar": "بيرة",
   "pr": "بير",
-  "id": 260
+  "id": 260,
+  "ex": "My father drinks beer on Friday.",
+  "exAr": "بابا بيشرب بيرة يوم الجمعة."
  },
  {
   "t": "Food & Drink",
@@ -2093,7 +2615,9 @@
   "en": "wine",
   "ar": "نبيت",
   "pr": "واين",
-  "id": 261
+  "id": 261,
+  "ex": "The wine is on the table.",
+  "exAr": "النبيت على الطاولة."
  },
  {
   "t": "Food & Drink",
@@ -2101,7 +2625,9 @@
   "en": "cream",
   "ar": "كريمة",
   "pr": "كريم",
-  "id": 262
+  "id": 262,
+  "ex": "I put cream in my coffee.",
+  "exAr": "بحط كريمة في قهوتي."
  },
  {
   "t": "Food & Drink",
@@ -2109,7 +2635,9 @@
   "en": "dish",
   "ar": "طبق / أكلة",
   "pr": "دِش",
-  "id": 263
+  "id": 263,
+  "ex": "This dish is very famous here.",
+  "exAr": "الأكلة دي مشهورة جدا هنا."
  },
  {
   "t": "Food & Drink",
@@ -2117,7 +2645,9 @@
   "en": "cooking",
   "ar": "الطبخ",
   "pr": "كُكِنج",
-  "id": 264
+  "id": 264,
+  "ex": "Cooking is my favourite hobby.",
+  "exAr": "الطبخ هوايتي المفضلة."
  },
  {
   "t": "Clothes",
@@ -2125,7 +2655,9 @@
   "en": "clothes",
   "ar": "هدوم",
   "pr": "كلوذز",
-  "id": 265
+  "id": 265,
+  "ex": "My clothes are clean.",
+  "exAr": "هدومي نضيفة."
  },
  {
   "t": "Clothes",
@@ -2133,7 +2665,9 @@
   "en": "shirt",
   "ar": "قميص",
   "pr": "شِرت",
-  "id": 266
+  "id": 266,
+  "ex": "His shirt is white.",
+  "exAr": "قميصه أبيض."
  },
  {
   "t": "Clothes",
@@ -2141,7 +2675,9 @@
   "en": "T-shirt",
   "ar": "تي شيرت",
   "pr": "تيشِرت",
-  "id": 267
+  "id": 267,
+  "ex": "I wear a black T-shirt.",
+  "exAr": "بلبس تي شيرت أسود."
  },
  {
   "t": "Clothes",
@@ -2149,7 +2685,9 @@
   "en": "trousers",
   "ar": "بنطلون",
   "pr": "تراوزِز",
-  "id": 268
+  "id": 268,
+  "ex": "These trousers are too long.",
+  "exAr": "البنطلون ده طويل أوي."
  },
  {
   "t": "Clothes",
@@ -2157,7 +2695,9 @@
   "en": "jeans",
   "ar": "جينز",
   "pr": "جينز",
-  "id": 269
+  "id": 269,
+  "ex": "My jeans are blue.",
+  "exAr": "الجينز بتاعي أزرق."
  },
  {
   "t": "Clothes",
@@ -2165,7 +2705,9 @@
   "en": "shorts",
   "ar": "شورت",
   "pr": "شورتس",
-  "id": 270
+  "id": 270,
+  "ex": "He wears shorts in summer.",
+  "exAr": "بيلبس شورت في الصيف."
  },
  {
   "t": "Clothes",
@@ -2173,7 +2715,9 @@
   "en": "skirt",
   "ar": "جيبة",
   "pr": "سكِرت",
-  "id": 271
+  "id": 271,
+  "ex": "Her skirt is red.",
+  "exAr": "الجيبة بتاعتها حمرا."
  },
  {
   "t": "Clothes",
@@ -2181,7 +2725,9 @@
   "en": "dress",
   "ar": "فستان",
   "pr": "درِس",
-  "id": 272
+  "id": 272,
+  "ex": "This dress is very pretty.",
+  "exAr": "الفستان ده حلو أوي."
  },
  {
   "t": "Clothes",
@@ -2189,7 +2735,9 @@
   "en": "jacket",
   "ar": "جاكيت",
   "pr": "جاكِت",
-  "id": 273
+  "id": 273,
+  "ex": "I put on my jacket.",
+  "exAr": "لبست الجاكيت بتاعي."
  },
  {
   "t": "Clothes",
@@ -2197,7 +2745,9 @@
   "en": "coat",
   "ar": "بالطو",
   "pr": "كوت",
-  "id": 274
+  "id": 274,
+  "ex": "It is cold, wear a coat.",
+  "exAr": "الجو برد، البس بالطو."
  },
  {
   "t": "Clothes",
@@ -2205,7 +2755,9 @@
   "en": "sweater",
   "ar": "بلوفر",
   "pr": "",
-  "id": 275
+  "id": 275,
+  "ex": "She wears a grey sweater.",
+  "exAr": "بتلبس بلوفر رمادي."
  },
  {
   "t": "Clothes",
@@ -2213,7 +2765,9 @@
   "en": "shoes",
   "ar": "جزمة",
   "pr": "",
-  "id": 276
+  "id": 276,
+  "ex": "My shoes are new.",
+  "exAr": "جزمتي جديدة."
  },
  {
   "t": "Clothes",
@@ -2221,7 +2775,9 @@
   "en": "boots",
   "ar": "بوت",
   "pr": "",
-  "id": 277
+  "id": 277,
+  "ex": "These boots are brown.",
+  "exAr": "البوت ده بني."
  },
  {
   "t": "Clothes",
@@ -2229,7 +2785,9 @@
   "en": "sandals",
   "ar": "صندل",
   "pr": "",
-  "id": 278
+  "id": 278,
+  "ex": "I wear sandals at home.",
+  "exAr": "بلبس صندل في البيت."
  },
  {
   "t": "Clothes",
@@ -2237,7 +2795,9 @@
   "en": "hat",
   "ar": "قبعة / برنيطة",
   "pr": "هات",
-  "id": 279
+  "id": 279,
+  "ex": "His hat is black.",
+  "exAr": "قبعته سودا."
  },
  {
   "t": "Clothes",
@@ -2245,7 +2805,9 @@
   "en": "scarf",
   "ar": "سكارف / طرحة",
   "pr": "",
-  "id": 280
+  "id": 280,
+  "ex": "She has a pink scarf.",
+  "exAr": "عندها سكارف وردي."
  },
  {
   "t": "Clothes",
@@ -2253,7 +2815,9 @@
   "en": "ring",
   "ar": "خاتم",
   "pr": "",
-  "id": 281
+  "id": 281,
+  "ex": "This ring is from my mother.",
+  "exAr": "الخاتم ده من أمي."
  },
  {
   "t": "Clothes",
@@ -2261,7 +2825,9 @@
   "en": "watch",
   "ar": "ساعة إيد",
   "pr": "",
-  "id": 282
+  "id": 282,
+  "ex": "My watch is on the desk.",
+  "exAr": "ساعة إيدي على المكتب."
  },
  {
   "t": "Clothes",
@@ -2269,7 +2835,9 @@
   "en": "glasses",
   "ar": "نضارة",
   "pr": "جلاسِز",
-  "id": 283
+  "id": 283,
+  "ex": "I need my glasses to read.",
+  "exAr": "محتاج النضارة بتاعتي عشان أقرا."
  },
  {
   "t": "Clothes",
@@ -2277,7 +2845,9 @@
   "en": "wallet",
   "ar": "محفظة",
   "pr": "",
-  "id": 284
+  "id": 284,
+  "ex": "My wallet is in my bag.",
+  "exAr": "محفظتي في الشنطة."
  },
  {
   "t": "Clothes",
@@ -2285,7 +2855,9 @@
   "en": "umbrella",
   "ar": "شمسية",
   "pr": "",
-  "id": 285
+  "id": 285,
+  "ex": "Take an umbrella with you.",
+  "exAr": "خد شمسية معاك."
  },
  {
   "t": "Clothes",
@@ -2293,7 +2865,9 @@
   "en": "wear",
   "ar": "يلبس",
   "pr": "",
-  "id": 286
+  "id": 286,
+  "ex": "I wear a shirt to work.",
+  "exAr": "بلبس قميص في الشغل."
  },
  {
   "t": "Clothes",
@@ -2301,7 +2875,9 @@
   "en": "put on",
   "ar": "يلبس (حاجة)",
   "pr": "",
-  "id": 287
+  "id": 287,
+  "ex": "Put on your shoes now.",
+  "exAr": "البس جزمتك دلوقتي."
  },
  {
   "t": "Clothes",
@@ -2309,7 +2885,9 @@
   "en": "take off",
   "ar": "يقلع (حاجة)",
   "pr": "",
-  "id": 288
+  "id": 288,
+  "ex": "Take off your coat here.",
+  "exAr": "اقلع بالطو هنا."
  },
  {
   "t": "Clothes",
@@ -2317,7 +2895,9 @@
   "en": "try on",
   "ar": "يقيس (هدوم)",
   "pr": "",
-  "id": 289
+  "id": 289,
+  "ex": "Can I try on this jacket?",
+  "exAr": "ممكن أقيس الجاكيت ده؟"
  },
  {
   "t": "Clothes",
@@ -2325,7 +2905,9 @@
   "en": "colour",
   "ar": "لون",
   "pr": "",
-  "id": 290
+  "id": 290,
+  "ex": "What colour is your bag?",
+  "exAr": "شنطتك لونها إيه؟"
  },
  {
   "t": "Clothes",
@@ -2333,7 +2915,9 @@
   "en": "black",
   "ar": "أسود",
   "pr": "بلاك",
-  "id": 291
+  "id": 291,
+  "ex": "My shoes are black.",
+  "exAr": "جزمتي سودا."
  },
  {
   "t": "Clothes",
@@ -2341,7 +2925,9 @@
   "en": "white",
   "ar": "أبيض",
   "pr": "",
-  "id": 292
+  "id": 292,
+  "ex": "Her dress is white.",
+  "exAr": "فستانها أبيض."
  },
  {
   "t": "Clothes",
@@ -2349,7 +2935,9 @@
   "en": "red",
   "ar": "أحمر",
   "pr": "",
-  "id": 293
+  "id": 293,
+  "ex": "I like the red shirt.",
+  "exAr": "عجبني القميص الأحمر."
  },
  {
   "t": "Clothes",
@@ -2357,7 +2945,9 @@
   "en": "blue",
   "ar": "أزرق",
   "pr": "",
-  "id": 294
+  "id": 294,
+  "ex": "The sky is blue today.",
+  "exAr": "السما زرقا النهارده."
  },
  {
   "t": "Clothes",
@@ -2365,7 +2955,9 @@
   "en": "green",
   "ar": "أخضر",
   "pr": "",
-  "id": 295
+  "id": 295,
+  "ex": "He has a green hat.",
+  "exAr": "عنده قبعة خضرا."
  },
  {
   "t": "Clothes",
@@ -2373,7 +2965,9 @@
   "en": "yellow",
   "ar": "أصفر",
   "pr": "يِلو",
-  "id": 296
+  "id": 296,
+  "ex": "This shirt is yellow.",
+  "exAr": "القميص ده أصفر."
  },
  {
   "t": "Clothes",
@@ -2381,7 +2975,9 @@
   "en": "brown",
   "ar": "بني",
   "pr": "",
-  "id": 297
+  "id": 297,
+  "ex": "My boots are dark brown.",
+  "exAr": "البوت بتاعي بني غامق."
  },
  {
   "t": "Clothes",
@@ -2389,7 +2985,9 @@
   "en": "grey",
   "ar": "رمادي",
   "pr": "",
-  "id": 298
+  "id": 298,
+  "ex": "I wear a grey coat.",
+  "exAr": "بلبس بالطو رمادي."
  },
  {
   "t": "Clothes",
@@ -2397,7 +2995,9 @@
   "en": "pink",
   "ar": "وردي",
   "pr": "",
-  "id": 299
+  "id": 299,
+  "ex": "Her scarf is pink.",
+  "exAr": "السكارف بتاعها وردي."
  },
  {
   "t": "Clothes",
@@ -2405,7 +3005,9 @@
   "en": "purple",
   "ar": "بنفسجي",
   "pr": "پِرپل",
-  "id": 300
+  "id": 300,
+  "ex": "She likes the purple dress.",
+  "exAr": "عجبها الفستان البنفسجي."
  },
  {
   "t": "Clothes",
@@ -2413,7 +3015,9 @@
   "en": "dark",
   "ar": "غامق",
   "pr": "",
-  "id": 301
+  "id": 301,
+  "ex": "I wear dark colours at night.",
+  "exAr": "بلبس ألوان غامقة بالليل."
  },
  {
   "t": "Clothes",
@@ -2421,7 +3025,9 @@
   "en": "pyjamas",
   "ar": "بيجامة",
   "pr": "",
-  "id": 302
+  "id": 302,
+  "ex": "I sleep in my pyjamas.",
+  "exAr": "بنام بالبيجامة."
  },
  {
   "t": "Clothes",
@@ -2429,7 +3035,9 @@
   "en": "swimsuit",
   "ar": "مايوه",
   "pr": "",
-  "id": 303
+  "id": 303,
+  "ex": "She puts her swimsuit in the bag.",
+  "exAr": "حطت المايوه في الشنطة."
  },
  {
   "t": "Clothes",
@@ -2437,7 +3045,9 @@
   "en": "shopping bag",
   "ar": "شنطة التسوق",
   "pr": "",
-  "id": 304
+  "id": 304,
+  "ex": "My shopping bag is very heavy.",
+  "exAr": "شنطة التسوق بتاعتي تقيلة أوي."
  },
  {
   "t": "Clothes",
@@ -2445,7 +3055,9 @@
   "en": "clothes shop",
   "ar": "محل هدوم",
   "pr": "",
-  "id": 305
+  "id": 305,
+  "ex": "The clothes shop opens at nine.",
+  "exAr": "محل الهدوم بيفتح الساعة تسعة."
  },
  {
   "t": "Body & Health",
@@ -2453,7 +3065,9 @@
   "en": "body",
   "ar": "الجسم",
   "pr": "بودي",
-  "id": 306
+  "id": 306,
+  "ex": "My body needs rest today.",
+  "exAr": "جسمي محتاج راحة النهارده."
  },
  {
   "t": "Body & Health",
@@ -2461,7 +3075,9 @@
   "en": "head",
   "ar": "راس",
   "pr": "",
-  "id": 307
+  "id": 307,
+  "ex": "My head is hot.",
+  "exAr": "راسي سخنة."
  },
  {
   "t": "Body & Health",
@@ -2469,7 +3085,9 @@
   "en": "hair",
   "ar": "شعر",
   "pr": "",
-  "id": 308
+  "id": 308,
+  "ex": "Her hair is long and black.",
+  "exAr": "شعرها طويل وأسود."
  },
  {
   "t": "Body & Health",
@@ -2477,7 +3095,9 @@
   "en": "face",
   "ar": "وش",
   "pr": "",
-  "id": 309
+  "id": 309,
+  "ex": "Wash your face every morning.",
+  "exAr": "اغسل وشك كل صباح."
  },
  {
   "t": "Body & Health",
@@ -2485,7 +3105,9 @@
   "en": "eye",
   "ar": "عين",
   "pr": "أاي",
-  "id": 310
+  "id": 310,
+  "ex": "My eye is red today.",
+  "exAr": "عيني حمرا النهارده."
  },
  {
   "t": "Body & Health",
@@ -2493,7 +3115,9 @@
   "en": "ear",
   "ar": "ودن",
   "pr": "",
-  "id": 311
+  "id": 311,
+  "ex": "His ear is warm.",
+  "exAr": "ودنه سخنة."
  },
  {
   "t": "Body & Health",
@@ -2501,7 +3125,9 @@
   "en": "nose",
   "ar": "مناخير",
   "pr": "",
-  "id": 312
+  "id": 312,
+  "ex": "The baby has a small nose.",
+  "exAr": "البيبي مناخيره صغيرة."
  },
  {
   "t": "Body & Health",
@@ -2509,7 +3135,9 @@
   "en": "mouth",
   "ar": "بق",
   "pr": "",
-  "id": 313
+  "id": 313,
+  "ex": "Open your mouth, please.",
+  "exAr": "افتح بقك، لو سمحت."
  },
  {
   "t": "Body & Health",
@@ -2517,7 +3145,9 @@
   "en": "tooth",
   "ar": "سنة",
   "pr": "توث",
-  "id": 314
+  "id": 314,
+  "ex": "My tooth hurts a lot.",
+  "exAr": "سناني بتوجعني أوي."
  },
  {
   "t": "Body & Health",
@@ -2525,7 +3155,9 @@
   "en": "teeth",
   "ar": "سنان",
   "pr": "",
-  "id": 315
+  "id": 315,
+  "ex": "Brush your teeth every night.",
+  "exAr": "اغسل سنانك كل ليلة."
  },
  {
   "t": "Body & Health",
@@ -2533,7 +3165,9 @@
   "en": "arm",
   "ar": "دراع",
   "pr": "",
-  "id": 316
+  "id": 316,
+  "ex": "My arm is very strong.",
+  "exAr": "دراعي قوي أوي."
  },
  {
   "t": "Body & Health",
@@ -2541,7 +3175,9 @@
   "en": "hand",
   "ar": "إيد",
   "pr": "",
-  "id": 317
+  "id": 317,
+  "ex": "Wash your hands before dinner.",
+  "exAr": "اغسل إيديك قبل العشا."
  },
  {
   "t": "Body & Health",
@@ -2549,7 +3185,9 @@
   "en": "leg",
   "ar": "رجل",
   "pr": "",
-  "id": 318
+  "id": 318,
+  "ex": "His leg is fine now.",
+  "exAr": "رجله كويسة دلوقتي."
  },
  {
   "t": "Body & Health",
@@ -2557,7 +3195,9 @@
   "en": "foot",
   "ar": "قدم",
   "pr": "فُت",
-  "id": 319
+  "id": 319,
+  "ex": "My foot is small.",
+  "exAr": "قدمي صغيرة."
  },
  {
   "t": "Body & Health",
@@ -2565,7 +3205,9 @@
   "en": "feet",
   "ar": "أقدام",
   "pr": "",
-  "id": 320
+  "id": 320,
+  "ex": "My feet are tired.",
+  "exAr": "أقدامي تعبانة."
  },
  {
   "t": "Body & Health",
@@ -2573,7 +3215,9 @@
   "en": "back",
   "ar": "الضهر",
   "pr": "",
-  "id": 321
+  "id": 321,
+  "ex": "His back hurts from work.",
+  "exAr": "ضهره بيوجعه من الشغل."
  },
  {
   "t": "Body & Health",
@@ -2581,7 +3225,9 @@
   "en": "doctor",
   "ar": "دكتور",
   "pr": "",
-  "id": 322
+  "id": 322,
+  "ex": "The doctor is very kind.",
+  "exAr": "الدكتور طيب أوي."
  },
  {
   "t": "Body & Health",
@@ -2589,7 +3235,9 @@
   "en": "nurse",
   "ar": "ممرضة",
   "pr": "نِرس",
-  "id": 323
+  "id": 323,
+  "ex": "The nurse gives me water.",
+  "exAr": "الممرضة بتديني مية."
  },
  {
   "t": "Body & Health",
@@ -2597,7 +3245,9 @@
   "en": "hospital",
   "ar": "مستشفى",
   "pr": "",
-  "id": 324
+  "id": 324,
+  "ex": "My father works in a hospital.",
+  "exAr": "أبويا بيشتغل في مستشفى."
  },
  {
   "t": "Body & Health",
@@ -2605,7 +3255,9 @@
   "en": "sick",
   "ar": "عيان",
   "pr": "",
-  "id": 325
+  "id": 325,
+  "ex": "My brother is sick today.",
+  "exAr": "أخويا عيان النهارده."
  },
  {
   "t": "Body & Health",
@@ -2613,7 +3265,9 @@
   "en": "toothache",
   "ar": "وجع سنان",
   "pr": "",
-  "id": 326
+  "id": 326,
+  "ex": "I have a bad toothache.",
+  "exAr": "عندي وجع سنان وحش."
  },
  {
   "t": "Body & Health",
@@ -2621,7 +3275,9 @@
   "en": "stomachache",
   "ar": "وجع بطن",
   "pr": "",
-  "id": 327
+  "id": 327,
+  "ex": "She has a stomachache.",
+  "exAr": "عندها وجع بطن."
  },
  {
   "t": "Body & Health",
@@ -2629,7 +3285,9 @@
   "en": "cough",
   "ar": "كحة / يكح",
   "pr": "كوف",
-  "id": 328
+  "id": 328,
+  "ex": "I have a bad cough.",
+  "exAr": "عندي كحة وحشة."
  },
  {
   "t": "Body & Health",
@@ -2637,7 +3295,9 @@
   "en": "feel",
   "ar": "يحس",
   "pr": "",
-  "id": 329
+  "id": 329,
+  "ex": "I feel tired today.",
+  "exAr": "حاسس إني تعبان النهارده."
  },
  {
   "t": "Body & Health",
@@ -2645,7 +3305,9 @@
   "en": "tired",
   "ar": "تعبان",
   "pr": "",
-  "id": 330
+  "id": 330,
+  "ex": "The children are tired now.",
+  "exAr": "العيال تعبانين دلوقتي."
  },
  {
   "t": "Body & Health",
@@ -2653,7 +3315,9 @@
   "en": "sleep",
   "ar": "ينام",
   "pr": "",
-  "id": 331
+  "id": 331,
+  "ex": "I sleep for eight hours.",
+  "exAr": "بنام تمن ساعات."
  },
  {
   "t": "Body & Health",
@@ -2661,7 +3325,9 @@
   "en": "wake up",
   "ar": "يصحى",
   "pr": "",
-  "id": 332
+  "id": 332,
+  "ex": "I wake up at six.",
+  "exAr": "بصحى الساعة ستة."
  },
  {
   "t": "Body & Health",
@@ -2669,7 +3335,9 @@
   "en": "healthy",
   "ar": "سليم / صحي",
   "pr": "",
-  "id": 333
+  "id": 333,
+  "ex": "My grandfather is still healthy.",
+  "exAr": "جدي لسه سليم."
  },
  {
   "t": "Body & Health",
@@ -2677,7 +3345,9 @@
   "en": "hospital appointment",
   "ar": "ميعاد في المستشفى",
   "pr": "",
-  "id": 334
+  "id": 334,
+  "ex": "I have a hospital appointment today.",
+  "exAr": "عندي ميعاد في المستشفى النهارده."
  },
  {
   "t": "Body & Health",
@@ -2685,7 +3355,9 @@
   "en": "pharmacy",
   "ar": "صيدلية",
   "pr": "فامِسي",
-  "id": 335
+  "id": 335,
+  "ex": "The pharmacy is near my house.",
+  "exAr": "الصيدلية قريبة من بيتي."
  },
  {
   "t": "Body & Health",
@@ -2693,7 +3365,9 @@
   "en": "take medicine",
   "ar": "ياخد الدوا",
   "pr": "",
-  "id": 336
+  "id": 336,
+  "ex": "I take medicine for my cough.",
+  "exAr": "باخد دوا للكحة."
  },
  {
   "t": "Body & Health",
@@ -2701,7 +3375,9 @@
   "en": "I feel ill",
   "ar": "أنا حاسس إني تعبان",
   "pr": "",
-  "id": 337
+  "id": 337,
+  "ex": "I feel ill this morning.",
+  "exAr": "حاسس إني تعبان الصبح ده."
  },
  {
   "t": "Body & Health",
@@ -2709,7 +3385,9 @@
   "en": "what's the matter?",
   "ar": "ملاك؟ / فيه إيه؟",
   "pr": "",
-  "id": 338
+  "id": 338,
+  "ex": "What's the matter, are you ok?",
+  "exAr": "فيه إيه، إنت كويس؟"
  },
  {
   "t": "Body & Health",
@@ -2717,7 +3395,9 @@
   "en": "I have a headache",
   "ar": "عندي صداع",
   "pr": "",
-  "id": 339
+  "id": 339,
+  "ex": "I have a headache today.",
+  "exAr": "عندي صداع النهارده."
  },
  {
   "t": "Body & Health",
@@ -2725,7 +3405,9 @@
   "en": "my head hurts",
   "ar": "راسي بيوجعني",
   "pr": "",
-  "id": 340
+  "id": 340,
+  "ex": "My head hurts this evening.",
+  "exAr": "راسي بيوجعني المسا ده."
  },
  {
   "t": "Body & Health",
@@ -2733,7 +3415,9 @@
   "en": "get better",
   "ar": "يتحسن / يقوم بالسلامة",
   "pr": "",
-  "id": 341
+  "id": 341,
+  "ex": "I hope you get better soon.",
+  "exAr": "أتمنى تقوم بالسلامة قريب."
  },
  {
   "t": "Body & Health",
@@ -2741,7 +3425,9 @@
   "en": "exercise",
   "ar": "رياضة / يتمرن",
   "pr": "",
-  "id": 342
+  "id": 342,
+  "ex": "He does exercise every day.",
+  "exAr": "بيعمل رياضة كل يوم."
  },
  {
   "t": "Body & Health",
@@ -2749,7 +3435,9 @@
   "en": "strong",
   "ar": "قوي",
   "pr": "",
-  "id": 343
+  "id": 343,
+  "ex": "My uncle is very strong.",
+  "exAr": "عمي قوي أوي."
  },
  {
   "t": "Body & Health",
@@ -2757,7 +3445,9 @@
   "en": "handsome",
   "ar": "وسيم",
   "pr": "",
-  "id": 344
+  "id": 344,
+  "ex": "Her brother is handsome.",
+  "exAr": "أخوها وسيم."
  },
  {
   "t": "Body & Health",
@@ -2765,7 +3455,9 @@
   "en": "beautiful",
   "ar": "جميل",
   "pr": "بيوتِفِل",
-  "id": 345
+  "id": 345,
+  "ex": "The garden is beautiful.",
+  "exAr": "الجنينة جميلة."
  },
  {
   "t": "Body & Health",
@@ -2773,7 +3465,9 @@
   "en": "health",
   "ar": "الصحة",
   "pr": "",
-  "id": 346
+  "id": 346,
+  "ex": "Good food is good for health.",
+  "exAr": "الأكل الحلو مفيد للصحة."
  },
  {
   "t": "Body & Health",
@@ -2781,7 +3475,9 @@
   "en": "feeling",
   "ar": "إحساس / شعور",
   "pr": "",
-  "id": 347
+  "id": 347,
+  "ex": "I have a good feeling today.",
+  "exAr": "عندي إحساس حلو النهارده."
  },
  {
   "t": "Body & Health",
@@ -2789,7 +3485,9 @@
   "en": "afraid",
   "ar": "خايف",
   "pr": "",
-  "id": 348
+  "id": 348,
+  "ex": "The dog is afraid of water.",
+  "exAr": "الكلب خايف من المية."
  },
  {
   "t": "Body & Health",
@@ -2797,7 +3495,9 @@
   "en": "blonde",
   "ar": "أشقر",
   "pr": "",
-  "id": 349
+  "id": 349,
+  "ex": "Her hair is blonde.",
+  "exAr": "شعرها أشقر."
  },
  {
   "t": "School & University",

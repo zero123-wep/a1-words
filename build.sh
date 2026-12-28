@@ -5,6 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 OUT="${1:-index.html}"
+
+# الأمثلة بتتدمج في words.json من المصدر الوحيد قبل البناء — ممنوع الكتابة في الاتنين بالإيد
+python3 proof/merge-examples.py
 python3 - "$OUT" <<'PY'
 import json, pathlib, sys
 

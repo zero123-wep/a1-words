@@ -613,10 +613,10 @@ check('B13: المايك لو ما ردّش، الشاشة بتقول وتفضل
 
 check('نسخة واحدة لكل إصدار: APP_VER وCACHE متطابقين', () => {
   const v = (html.match(/const APP_VER = '([0-9.]+)'/) || [])[1];
-  assert(v === '5.329', 'APP_VER = ' + v + ' (المفروض 5.329)');
+  assert(v === '5.330', 'APP_VER = ' + v + ' (المفروض 5.330)');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const c = (sw.match(/const CACHE = '([^']+)'/) || [])[1] || '';
-  assert(c.indexOf('5.329') >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار');
+  assert(c.indexOf('5.330') >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار');
   /* اسم الكاش لازم يكون مشتق من هاش البناء نفسه (مش مكتوب بالإيد) */
   const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'index.html'))).digest('hex').slice(0, 8);
   assert(c === 'a1w-v' + v + '-' + h, 'CACHE = ' + c + ' والمفروض a1w-v' + v + '-' + h + ' (هاش البناء)');
@@ -845,4 +845,25 @@ check('«كمّل» مش بتترسم «كفل»: زرار صغير ممنوع �
   assert(html.indexOf('كمّل جلستك') >= 0, 'زرار الهيرو اتغير (كان معتمد)');
   assert(html.indexOf('صح ✓ التالي') >= 0 && html.indexOf('شفت الصح — التالي') >= 0, 'أزرار الإجابة لسه «كمّل»');
   return 'صفر زرار «كمّل» صغير · الهيرو والتعليم زي ما هما';
+});
+
+/* ---------- الأمثلة: مصدر واحد، وwords.json بيتولّد منه ---------- */
+check('الأمثلة: كل مثال في المصدر موجود في words.json بنفس النص، ومفيش ex فاضي', () => {
+  const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'proof', 'examples-1184.json'), 'utf8'));
+  const ids = new Set(words.map((w) => String(w.id)));
+  const orphans = Object.keys(src).filter((k) => !ids.has(k));
+  assert(orphans.length === 0, 'id في المصدر مش في words.json: ' + orphans.slice(0, 5).join(','));
+  let drift = 0, empty = 0, shown = 0;
+  words.forEach((w) => {
+    const e = src[String(w.id)];
+    if (e) {
+      if (w.ex !== e.ex || (w.exAr || '') !== (e.exAr || '')) drift++;
+      if (!String(w.ex || '').trim() || !String(w.exAr || '').trim()) empty++;
+      if (w.ex) shown++;
+    } else if (w.ex || w.exAr) { drift++; }
+  });
+  assert(drift === 0, drift + ' كلمة words.json مش مطابقة للمصدر (شغّل proof/merge-examples.py)');
+  assert(empty === 0, empty + ' مثال نصه فاضي');
+  assert(shown === Object.keys(src).length, 'عدد الأمثلة في words.json (' + shown + ') مش زي المصدر (' + Object.keys(src).length + ')');
+  return shown + ' مثال متطابق مع المصدر، صفر انحراف';
 });

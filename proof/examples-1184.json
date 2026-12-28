@@ -1058,5 +1058,345 @@
  "264": {
   "ex": "Cooking is my favourite hobby.",
   "exAr": "الطبخ هوايتي المفضلة."
+ },
+ "265": {
+  "ex": "My clothes are clean.",
+  "exAr": "هدومي نضيفة."
+ },
+ "266": {
+  "ex": "His shirt is white.",
+  "exAr": "قميصه أبيض."
+ },
+ "267": {
+  "ex": "I wear a black T-shirt.",
+  "exAr": "بلبس تي شيرت أسود."
+ },
+ "268": {
+  "ex": "These trousers are too long.",
+  "exAr": "البنطلون ده طويل أوي."
+ },
+ "269": {
+  "ex": "My jeans are blue.",
+  "exAr": "الجينز بتاعي أزرق."
+ },
+ "270": {
+  "ex": "He wears shorts in summer.",
+  "exAr": "بيلبس شورت في الصيف."
+ },
+ "271": {
+  "ex": "Her skirt is red.",
+  "exAr": "الجيبة بتاعتها حمرا."
+ },
+ "272": {
+  "ex": "This dress is very pretty.",
+  "exAr": "الفستان ده حلو أوي."
+ },
+ "273": {
+  "ex": "I put on my jacket.",
+  "exAr": "لبست الجاكيت بتاعي."
+ },
+ "274": {
+  "ex": "It is cold, wear a coat.",
+  "exAr": "الجو برد، البس بالطو."
+ },
+ "275": {
+  "ex": "She wears a grey sweater.",
+  "exAr": "بتلبس بلوفر رمادي."
+ },
+ "276": {
+  "ex": "My shoes are new.",
+  "exAr": "جزمتي جديدة."
+ },
+ "277": {
+  "ex": "These boots are brown.",
+  "exAr": "البوت ده بني."
+ },
+ "278": {
+  "ex": "I wear sandals at home.",
+  "exAr": "بلبس صندل في البيت."
+ },
+ "279": {
+  "ex": "His hat is black.",
+  "exAr": "قبعته سودا."
+ },
+ "280": {
+  "ex": "She has a pink scarf.",
+  "exAr": "عندها سكارف وردي."
+ },
+ "281": {
+  "ex": "This ring is from my mother.",
+  "exAr": "الخاتم ده من أمي."
+ },
+ "282": {
+  "ex": "My watch is on the desk.",
+  "exAr": "ساعة إيدي على المكتب."
+ },
+ "283": {
+  "ex": "I need my glasses to read.",
+  "exAr": "محتاج النضارة بتاعتي عشان أقرا."
+ },
+ "284": {
+  "ex": "My wallet is in my bag.",
+  "exAr": "محفظتي في الشنطة."
+ },
+ "285": {
+  "ex": "Take an umbrella with you.",
+  "exAr": "خد شمسية معاك."
+ },
+ "286": {
+  "ex": "I wear a shirt to work.",
+  "exAr": "بلبس قميص في الشغل."
+ },
+ "287": {
+  "ex": "Put on your shoes now.",
+  "exAr": "البس جزمتك دلوقتي."
+ },
+ "288": {
+  "ex": "Take off your coat here.",
+  "exAr": "اقلع بالطو هنا."
+ },
+ "289": {
+  "ex": "Can I try on this jacket?",
+  "exAr": "ممكن أقيس الجاكيت ده؟"
+ },
+ "290": {
+  "ex": "What colour is your bag?",
+  "exAr": "شنطتك لونها إيه؟"
+ },
+ "291": {
+  "ex": "My shoes are black.",
+  "exAr": "جزمتي سودا."
+ },
+ "292": {
+  "ex": "Her dress is white.",
+  "exAr": "فستانها أبيض."
+ },
+ "293": {
+  "ex": "I like the red shirt.",
+  "exAr": "عجبني القميص الأحمر."
+ },
+ "294": {
+  "ex": "The sky is blue today.",
+  "exAr": "السما زرقا النهارده."
+ },
+ "295": {
+  "ex": "He has a green hat.",
+  "exAr": "عنده قبعة خضرا."
+ },
+ "296": {
+  "ex": "This shirt is yellow.",
+  "exAr": "القميص ده أصفر."
+ },
+ "297": {
+  "ex": "My boots are dark brown.",
+  "exAr": "البوت بتاعي بني غامق."
+ },
+ "298": {
+  "ex": "I wear a grey coat.",
+  "exAr": "بلبس بالطو رمادي."
+ },
+ "299": {
+  "ex": "Her scarf is pink.",
+  "exAr": "السكارف بتاعها وردي."
+ },
+ "300": {
+  "ex": "She likes the purple dress.",
+  "exAr": "عجبها الفستان البنفسجي."
+ },
+ "301": {
+  "ex": "I wear dark colours at night.",
+  "exAr": "بلبس ألوان غامقة بالليل."
+ },
+ "302": {
+  "ex": "I sleep in my pyjamas.",
+  "exAr": "بنام بالبيجامة."
+ },
+ "303": {
+  "ex": "She puts her swimsuit in the bag.",
+  "exAr": "حطت المايوه في الشنطة."
+ },
+ "304": {
+  "ex": "My shopping bag is very heavy.",
+  "exAr": "شنطة التسوق بتاعتي تقيلة أوي."
+ },
+ "305": {
+  "ex": "The clothes shop opens at nine.",
+  "exAr": "محل الهدوم بيفتح الساعة تسعة."
+ },
+ "306": {
+  "ex": "My body needs rest today.",
+  "exAr": "جسمي محتاج راحة النهارده."
+ },
+ "307": {
+  "ex": "My head is hot.",
+  "exAr": "راسي سخنة."
+ },
+ "308": {
+  "ex": "Her hair is long and black.",
+  "exAr": "شعرها طويل وأسود."
+ },
+ "309": {
+  "ex": "Wash your face every morning.",
+  "exAr": "اغسل وشك كل صباح."
+ },
+ "310": {
+  "ex": "My eye is red today.",
+  "exAr": "عيني حمرا النهارده."
+ },
+ "311": {
+  "ex": "His ear is warm.",
+  "exAr": "ودنه سخنة."
+ },
+ "312": {
+  "ex": "The baby has a small nose.",
+  "exAr": "البيبي مناخيره صغيرة."
+ },
+ "313": {
+  "ex": "Open your mouth, please.",
+  "exAr": "افتح بقك، لو سمحت."
+ },
+ "314": {
+  "ex": "My tooth hurts a lot.",
+  "exAr": "سناني بتوجعني أوي."
+ },
+ "315": {
+  "ex": "Brush your teeth every night.",
+  "exAr": "اغسل سنانك كل ليلة."
+ },
+ "316": {
+  "ex": "My arm is very strong.",
+  "exAr": "دراعي قوي أوي."
+ },
+ "317": {
+  "ex": "Wash your hands before dinner.",
+  "exAr": "اغسل إيديك قبل العشا."
+ },
+ "318": {
+  "ex": "His leg is fine now.",
+  "exAr": "رجله كويسة دلوقتي."
+ },
+ "319": {
+  "ex": "My foot is small.",
+  "exAr": "قدمي صغيرة."
+ },
+ "320": {
+  "ex": "My feet are tired.",
+  "exAr": "أقدامي تعبانة."
+ },
+ "321": {
+  "ex": "His back hurts from work.",
+  "exAr": "ضهره بيوجعه من الشغل."
+ },
+ "322": {
+  "ex": "The doctor is very kind.",
+  "exAr": "الدكتور طيب أوي."
+ },
+ "323": {
+  "ex": "The nurse gives me water.",
+  "exAr": "الممرضة بتديني مية."
+ },
+ "324": {
+  "ex": "My father works in a hospital.",
+  "exAr": "أبويا بيشتغل في مستشفى."
+ },
+ "325": {
+  "ex": "My brother is sick today.",
+  "exAr": "أخويا عيان النهارده."
+ },
+ "326": {
+  "ex": "I have a bad toothache.",
+  "exAr": "عندي وجع سنان وحش."
+ },
+ "327": {
+  "ex": "She has a stomachache.",
+  "exAr": "عندها وجع بطن."
+ },
+ "328": {
+  "ex": "I have a bad cough.",
+  "exAr": "عندي كحة وحشة."
+ },
+ "329": {
+  "ex": "I feel tired today.",
+  "exAr": "حاسس إني تعبان النهارده."
+ },
+ "330": {
+  "ex": "The children are tired now.",
+  "exAr": "العيال تعبانين دلوقتي."
+ },
+ "331": {
+  "ex": "I sleep for eight hours.",
+  "exAr": "بنام تمن ساعات."
+ },
+ "332": {
+  "ex": "I wake up at six.",
+  "exAr": "بصحى الساعة ستة."
+ },
+ "333": {
+  "ex": "My grandfather is still healthy.",
+  "exAr": "جدي لسه سليم."
+ },
+ "334": {
+  "ex": "I have a hospital appointment today.",
+  "exAr": "عندي ميعاد في المستشفى النهارده."
+ },
+ "335": {
+  "ex": "The pharmacy is near my house.",
+  "exAr": "الصيدلية قريبة من بيتي."
+ },
+ "336": {
+  "ex": "I take medicine for my cough.",
+  "exAr": "باخد دوا للكحة."
+ },
+ "337": {
+  "ex": "I feel ill this morning.",
+  "exAr": "حاسس إني تعبان الصبح ده."
+ },
+ "338": {
+  "ex": "What's the matter, are you ok?",
+  "exAr": "فيه إيه، إنت كويس؟"
+ },
+ "339": {
+  "ex": "I have a headache today.",
+  "exAr": "عندي صداع النهارده."
+ },
+ "340": {
+  "ex": "My head hurts this evening.",
+  "exAr": "راسي بيوجعني المسا ده."
+ },
+ "341": {
+  "ex": "I hope you get better soon.",
+  "exAr": "أتمنى تقوم بالسلامة قريب."
+ },
+ "342": {
+  "ex": "He does exercise every day.",
+  "exAr": "بيعمل رياضة كل يوم."
+ },
+ "343": {
+  "ex": "My uncle is very strong.",
+  "exAr": "عمي قوي أوي."
+ },
+ "344": {
+  "ex": "Her brother is handsome.",
+  "exAr": "أخوها وسيم."
+ },
+ "345": {
+  "ex": "The garden is beautiful.",
+  "exAr": "الجنينة جميلة."
+ },
+ "346": {
+  "ex": "Good food is good for health.",
+  "exAr": "الأكل الحلو مفيد للصحة."
+ },
+ "347": {
+  "ex": "I have a good feeling today.",
+  "exAr": "عندي إحساس حلو النهارده."
+ },
+ "348": {
+  "ex": "The dog is afraid of water.",
+  "exAr": "الكلب خايف من المية."
+ },
+ "349": {
+  "ex": "Her hair is blonde.",
+  "exAr": "شعرها أشقر."
  }
 }

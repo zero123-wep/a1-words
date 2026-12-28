@@ -51,6 +51,44 @@ function fixLtrDigits(root) {
   } catch (e) { return 0; }
 }
 
+/* ===== إصلاح الخط نفسه: الأرقام الهندية على الخط الصغير =====
+   شكوى المفكر: «أي رقم فيه ٥ على خط صغير هيتقرا ٠، زي ٥٠٪ أو ٢٥ كلمة». الحل هنا مرة واحدة
+   على مستوى الخط مش شاشة شاشة: كل رقم هندي بيتلف في span.adg، والقاعدة في CSS بتدي
+   مسافة بين الأرقام وأرضية حجم (font-size:max(1em,12px)) — فالـ٥ مش بتتحول لنقطة. */
+const AR_RUN = /[\u0660-\u0669\u06F0-\u06F9]+/g;
+function markArDigits(root) {
+  try {
+    if (!root || typeof document === 'undefined' || !root.ownerDocument) return 0;
+    const doc = root.ownerDocument || document;
+    const w = doc.createTreeWalker(root, 4 /* SHOW_TEXT */, null);
+    const hits = [];
+    let t;
+    while ((t = w.nextNode())) { if (t.nodeValue && AR_RUN.test(t.nodeValue)) hits.push(t); }
+    let n = 0;
+    hits.forEach((node) => {
+      const pe = node.parentElement;
+      try {
+        if (pe && pe.closest && pe.closest('script,style,.adg,[dir="ltr"],.en,.enw,.prw,input,textarea')) return;
+      } catch (e) { return; }
+      const v = node.nodeValue;
+      const frag = doc.createDocumentFragment();
+      let last = 0, m;
+      AR_RUN.lastIndex = 0;
+      while ((m = AR_RUN.exec(v))) {
+        if (m.index > last) frag.appendChild(doc.createTextNode(v.slice(last, m.index)));
+        const sp = doc.createElement('span');
+        sp.className = 'adg';
+        sp.textContent = m[0];
+        frag.appendChild(sp);
+        last = m.index + m[0].length;
+      }
+      if (last < v.length) frag.appendChild(doc.createTextNode(v.slice(last)));
+      if (node.parentNode) { node.parentNode.replaceChild(frag, node); n++; }
+    });
+    return n;
+  } catch (e) { return 0; }
+}
+
 /* ================= لوحة تغذية راجعة موحّدة ================= */
 /* fbPanel({tone:'ok'|'warn'|'neutral', title, lines:[string | {text, kind:'mine'|'right'|'rule'|'model'}], tip, actions:[{label, kind:'continue'|'replay'|'close'}]}) */
 function fbPanel(o) {
@@ -13786,7 +13824,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.329';
+const APP_VER = '5.330';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13947,6 +13985,7 @@ function render() {
   else if (route.name === 'settings') html = screenSettings();
   app.innerHTML = html;
   try { fixLtrDigits(app); } catch (e) { failNote('مسحة الأرقام', e); }
+  try { markArDigits(app); } catch (e) { failNote('مسحة الأرقام الهندية', e); }
   app.classList.toggle('still', sameRoute);
   bind();
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
