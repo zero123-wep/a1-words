@@ -5753,7 +5753,9 @@
   "en": "shop",
   "ar": "محل",
   "pr": "",
-  "id": 631
+  "id": 631,
+  "ex": "The shop is open now.",
+  "exAr": "المحل فاتح دلوقتي."
  },
  {
   "t": "Shopping",
@@ -5761,7 +5763,9 @@
   "en": "supermarket",
   "ar": "سوبر ماركت",
   "pr": "",
-  "id": 632
+  "id": 632,
+  "ex": "I buy milk at the supermarket.",
+  "exAr": "بشتري اللبن من السوبر ماركت."
  },
  {
   "t": "Shopping",
@@ -5769,7 +5773,9 @@
   "en": "market",
   "ar": "سوق",
   "pr": "",
-  "id": 633
+  "id": 633,
+  "ex": "The market is very busy today.",
+  "exAr": "السوق زحمة أوي النهارده."
  },
  {
   "t": "Shopping",
@@ -5777,7 +5783,9 @@
   "en": "buy",
   "ar": "يشتري",
   "pr": "باي",
-  "id": 634
+  "id": 634,
+  "ex": "I want to buy a new pen.",
+  "exAr": "عايز أشتري قلم جديد."
  },
  {
   "t": "Shopping",
@@ -5785,7 +5793,9 @@
   "en": "sell",
   "ar": "يبيع",
   "pr": "",
-  "id": 635
+  "id": 635,
+  "ex": "They sell fresh bread here.",
+  "exAr": "بيبيعوا عيش طازة هنا."
  },
  {
   "t": "Shopping",
@@ -5793,7 +5803,9 @@
   "en": "trolley",
   "ar": "ترولي",
   "pr": "",
-  "id": 636
+  "id": 636,
+  "ex": "My trolley is full of food.",
+  "exAr": "الترولي بتاعي مليان أكل."
  },
  {
   "t": "Shopping",
@@ -5801,7 +5813,9 @@
   "en": "shopping list",
   "ar": "قائمة مشتريات",
   "pr": "",
-  "id": 637
+  "id": 637,
+  "ex": "I write a shopping list at home.",
+  "exAr": "بكتب قائمة مشتريات في البيت."
  },
  {
   "t": "Shopping",
@@ -5809,7 +5823,9 @@
   "en": "shopping centre",
   "ar": "مركز تجاري",
   "pr": "",
-  "id": 638
+  "id": 638,
+  "ex": "The shopping centre is near the park.",
+  "exAr": "المركز التجاري قريب من الجنينة."
  },
  {
   "t": "Shopping",
@@ -5817,7 +5833,9 @@
   "en": "online shopping",
   "ar": "شراء من النت",
   "pr": "",
-  "id": 639
+  "id": 639,
+  "ex": "Online shopping saves me time.",
+  "exAr": "الشراء من النت بيوفر وقتي."
  },
  {
   "t": "Shopping",
@@ -5825,7 +5843,9 @@
   "en": "order online",
   "ar": "يطلب من النت",
   "pr": "",
-  "id": 640
+  "id": 640,
+  "ex": "We order online every month.",
+  "exAr": "بنطلب من النت كل شهر."
  },
  {
   "t": "Shopping",
@@ -5833,7 +5853,9 @@
   "en": "present",
   "ar": "هدية",
   "pr": "",
-  "id": 641
+  "id": 641,
+  "ex": "This present is for my mother.",
+  "exAr": "الهدية دي لأمي."
  },
  {
   "t": "Shopping",
@@ -5841,7 +5863,9 @@
   "en": "bookshop",
   "ar": "مكتبة (محل كتب)",
   "pr": "",
-  "id": 642
+  "id": 642,
+  "ex": "The bookshop closes at eight.",
+  "exAr": "المكتبة بتقفل الساعة تمنية."
  },
  {
   "t": "Shopping",
@@ -5849,7 +5873,9 @@
   "en": "bakery",
   "ar": "فرن (محل)",
   "pr": "",
-  "id": 643
+  "id": 643,
+  "ex": "The bakery smells very nice.",
+  "exAr": "ريحة الفرن حلوة أوي."
  },
  {
   "t": "Shopping",
@@ -5857,7 +5883,9 @@
   "en": "butcher",
   "ar": "جزار",
   "pr": "بُتشِر",
-  "id": 644
+  "id": 644,
+  "ex": "The butcher gives me fresh meat.",
+  "exAr": "الجزار بيديني لحمة طازة."
  },
  {
   "t": "Shopping",
@@ -5865,7 +5893,9 @@
   "en": "chemist",
   "ar": "صيدلية",
   "pr": "",
-  "id": 645
+  "id": 645,
+  "ex": "The chemist is next to the bank.",
+  "exAr": "الصيدلية جنب البنك."
  },
  {
   "t": "Shopping",
@@ -5873,7 +5903,9 @@
   "en": "toy shop",
   "ar": "محل لعب أطفال",
   "pr": "",
-  "id": 646
+  "id": 646,
+  "ex": "The toy shop has many dolls.",
+  "exAr": "محل اللعب فيه عرايس كتير."
  },
  {
   "t": "Shopping",
@@ -5881,7 +5913,9 @@
   "en": "shoe shop",
   "ar": "محل جزم",
   "pr": "",
-  "id": 647
+  "id": 647,
+  "ex": "My shoes come from the shoe shop.",
+  "exAr": "جزامي من محل الجزم."
  },
  {
   "t": "Shopping",
@@ -5889,7 +5923,9 @@
   "en": "price tag",
   "ar": "ورقة السعر",
   "pr": "",
-  "id": 648
+  "id": 648,
+  "ex": "The price tag says twenty pounds.",
+  "exAr": "ورقة السعر مكتوب فيها عشرين جنيه."
  },
  {
   "t": "Shopping",
@@ -5897,7 +5933,9 @@
   "en": "cash desk",
   "ar": "الكاشير",
   "pr": "",
-  "id": 649
+  "id": 649,
+  "ex": "Please pay at the cash desk.",
+  "exAr": "لو سمحت ادفع عند الكاشير."
  },
  {
   "t": "Shopping",
@@ -5905,7 +5943,9 @@
   "en": "pay by card",
   "ar": "يدفع بالكارت",
   "pr": "",
-  "id": 650
+  "id": 650,
+  "ex": "Can I pay by card here?",
+  "exAr": "ممكن أدفع بالكارت هنا؟"
  },
  {
   "t": "Shopping",
@@ -5913,7 +5953,9 @@
   "en": "pay in cash",
   "ar": "يدفع كاش",
   "pr": "",
-  "id": 651
+  "id": 651,
+  "ex": "I pay in cash in small shops.",
+  "exAr": "بدفع كاش في المحلات الصغيرة."
  },
  {
   "t": "Shopping",
@@ -5921,7 +5963,9 @@
   "en": "refund",
   "ar": "استرجاع الفلوس",
   "pr": "",
-  "id": 652
+  "id": 652,
+  "ex": "She asks for a refund.",
+  "exAr": "طلبت استرجاع الفلوس."
  },
  {
   "t": "Shopping",
@@ -5929,7 +5973,9 @@
   "en": "how much does it cost?",
   "ar": "ت بكام ده؟",
   "pr": "",
-  "id": 653
+  "id": 653,
+  "ex": "How much does it cost, please?",
+  "exAr": "لو سمحت، ده بكام؟"
  },
  {
   "t": "Shopping",
@@ -5937,7 +5983,9 @@
   "en": "can I try it on?",
   "ar": "ممكن أقيسه؟",
   "pr": "",
-  "id": 654
+  "id": 654,
+  "ex": "Can I try it on first?",
+  "exAr": "ممكن أقيسه الأول؟"
  },
  {
   "t": "Shopping",
@@ -5945,7 +5993,9 @@
   "en": "do you have this in blue?",
   "ar": "عندك ده بالأزرق؟",
   "pr": "",
-  "id": 655
+  "id": 655,
+  "ex": "Do you have this in blue?",
+  "exAr": "عندك ده بالأزرق؟"
  },
  {
   "t": "Shopping",
@@ -5953,7 +6003,9 @@
   "en": "I'm just looking, thanks",
   "ar": "ثانكس أنا بتفرج بس، شكرا",
   "pr": "",
-  "id": 656
+  "id": 656,
+  "ex": "I'm just looking, thanks.",
+  "exAr": "أنا بتفرج بس، شكرا."
  },
  {
   "t": "Shopping",
@@ -5961,7 +6013,9 @@
   "en": "I'd like to buy this",
   "ar": "عايز أشتري ده",
   "pr": "",
-  "id": 657
+  "id": 657,
+  "ex": "I'd like to buy this, please.",
+  "exAr": "عايز أشتري ده، لو سمحت."
  },
  {
   "t": "Travel & Transport",
@@ -6849,7 +6903,9 @@
   "en": "weather",
   "ar": "الطقس",
   "pr": "",
-  "id": 768
+  "id": 768,
+  "ex": "The weather is nice today.",
+  "exAr": "الجو حلو النهارده."
  },
  {
   "t": "Weather",
@@ -6857,7 +6913,9 @@
   "en": "sun",
   "ar": "الشمس",
   "pr": "",
-  "id": 769
+  "id": 769,
+  "ex": "The sun is strong at noon.",
+  "exAr": "الشمس قوية وقت الضهر."
  },
  {
   "t": "Weather",
@@ -6865,7 +6923,9 @@
   "en": "sunny",
   "ar": "مشمس",
   "pr": "",
-  "id": 770
+  "id": 770,
+  "ex": "It is a sunny morning.",
+  "exAr": "الصبح ده مشمس."
  },
  {
   "t": "Weather",
@@ -6873,7 +6933,9 @@
   "en": "rain",
   "ar": "مطر / تمطر",
   "pr": "",
-  "id": 771
+  "id": 771,
+  "ex": "Rain makes the street clean.",
+  "exAr": "المطر بينضف الشارع."
  },
  {
   "t": "Weather",
@@ -6881,7 +6943,9 @@
   "en": "rainy",
   "ar": "ممطر",
   "pr": "",
-  "id": 772
+  "id": 772,
+  "ex": "It is a rainy day in winter.",
+  "exAr": "ده يوم ممطر في الشتا."
  },
  {
   "t": "Weather",
@@ -6889,7 +6953,9 @@
   "en": "snow",
   "ar": "تلج",
   "pr": "",
-  "id": 773
+  "id": 773,
+  "ex": "Snow covers the cold hills.",
+  "exAr": "التلج بيغطي التلال الباردة."
  },
  {
   "t": "Weather",
@@ -6897,7 +6963,9 @@
   "en": "snowy",
   "ar": "مثلج",
   "pr": "",
-  "id": 774
+  "id": 774,
+  "ex": "The snowy road is very quiet.",
+  "exAr": "الطريق المثلج هادي أوي."
  },
  {
   "t": "Weather",
@@ -6905,7 +6973,9 @@
   "en": "wind",
   "ar": "ريح",
   "pr": "",
-  "id": 775
+  "id": 775,
+  "ex": "The wind moves the trees.",
+  "exAr": "الريح بتحرك الشجر."
  },
  {
   "t": "Weather",
@@ -6913,7 +6983,9 @@
   "en": "windy",
   "ar": "فيه ريح",
   "pr": "",
-  "id": 776
+  "id": 776,
+  "ex": "It is windy near the sea.",
+  "exAr": "فيه ريح جنب البحر."
  },
  {
   "t": "Weather",
@@ -6921,7 +6993,9 @@
   "en": "cloudy",
   "ar": "غايم",
   "pr": "",
-  "id": 777
+  "id": 777,
+  "ex": "The sky is cloudy this evening.",
+  "exAr": "السما غايمة المسا ده."
  },
  {
   "t": "Weather",
@@ -6929,7 +7003,9 @@
   "en": "warm",
   "ar": "دافي",
   "pr": "",
-  "id": 778
+  "id": 778,
+  "ex": "The water is warm today.",
+  "exAr": "المية دافية النهارده."
  },
  {
   "t": "Weather",
@@ -6937,7 +7013,9 @@
   "en": "cool",
   "ar": "بارد شوية",
   "pr": "",
-  "id": 779
+  "id": 779,
+  "ex": "The evening air is cool.",
+  "exAr": "هوا المسا بارد شوية."
  },
  {
   "t": "Weather",
@@ -6945,7 +7023,9 @@
   "en": "fog",
   "ar": "شبورة",
   "pr": "",
-  "id": 780
+  "id": 780,
+  "ex": "Fog covers the whole street.",
+  "exAr": "الشبورة بتغطي الشارع كله."
  },
  {
   "t": "Weather",
@@ -6953,7 +7033,9 @@
   "en": "foggy",
   "ar": "فيه شبورة",
   "pr": "",
-  "id": 781
+  "id": 781,
+  "ex": "It is foggy on the bridge.",
+  "exAr": "فيه شبورة على الكوبري."
  },
  {
   "t": "Weather",
@@ -6961,7 +7043,9 @@
   "en": "ice",
   "ar": "تلج (مياه متجمدة)",
   "pr": "",
-  "id": 782
+  "id": 782,
+  "ex": "I put ice in my drink.",
+  "exAr": "بحط تلج في الشربات."
  },
  {
   "t": "Weather",
@@ -6969,7 +7053,9 @@
   "en": "sunshine",
   "ar": "شمس (نور)",
   "pr": "",
-  "id": 783
+  "id": 783,
+  "ex": "Sunshine comes through the window.",
+  "exAr": "نور الشمس بيدخل من الشباك."
  },
  {
   "t": "Weather",
@@ -6977,7 +7063,9 @@
   "en": "hot day",
   "ar": "يوم حر",
   "pr": "",
-  "id": 784
+  "id": 784,
+  "ex": "It is a very hot day.",
+  "exAr": "ده يوم حر أوي."
  },
  {
   "t": "Weather",
@@ -6985,7 +7073,9 @@
   "en": "cold day",
   "ar": "يوم برد",
   "pr": "",
-  "id": 785
+  "id": 785,
+  "ex": "We wear coats on a cold day.",
+  "exAr": "بنلبس بالطو في يوم البرد."
  },
  {
   "t": "Weather",
@@ -6993,7 +7083,9 @@
   "en": "it's raining",
   "ar": "بتشتي",
   "pr": "",
-  "id": 786
+  "id": 786,
+  "ex": "It's raining outside now.",
+  "exAr": "بتشتي بره دلوقتي."
  },
  {
   "t": "Weather",
@@ -7001,7 +7093,9 @@
   "en": "it's hot",
   "ar": "الجو حر",
   "pr": "",
-  "id": 787
+  "id": 787,
+  "ex": "It's hot in summer here.",
+  "exAr": "الجو حر هنا في الصيف."
  },
  {
   "t": "Weather",
@@ -7009,7 +7103,9 @@
   "en": "it's cold",
   "ar": "الجو برد",
   "pr": "",
-  "id": 788
+  "id": 788,
+  "ex": "It's cold in winter here.",
+  "exAr": "الجو برد هنا في الشتا."
  },
  {
   "t": "Weather",
@@ -7017,7 +7113,9 @@
   "en": "it's sunny",
   "ar": "الشمس طالعة",
   "pr": "",
-  "id": 789
+  "id": 789,
+  "ex": "It's sunny, so we go out.",
+  "exAr": "الشمس طالعة، فهنخرج."
  },
  {
   "t": "Weather",
@@ -7025,7 +7123,9 @@
   "en": "what's the weather like?",
   "ar": "الجو عامل إيه؟",
   "pr": "",
-  "id": 790
+  "id": 790,
+  "ex": "What's the weather like today?",
+  "exAr": "الجو عامل إيه النهارده؟"
  },
  {
   "t": "Weather",
@@ -7033,7 +7133,9 @@
   "en": "the weather is nice today",
   "ar": "الجو حلو النهاردة",
   "pr": "",
-  "id": 791
+  "id": 791,
+  "ex": "The weather is nice today, let's walk.",
+  "exAr": "الجو حلو النهارده، خلينا نمشي."
  },
  {
   "t": "Hobbies",

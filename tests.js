@@ -882,3 +882,14 @@ check('B4: سطر الهيرو المولّد مرفوض لو قال «خلصت�
   assert(html.indexOf('if (!homeLineOk(clean, n)) return;') >= 0, 'الحرس مش موصول بمسار السطر المولّد');
   return 'حرس B4 موصول · ٤ حالات متأكدة';
 });
+
+/* ---------- حرس تكرار الشرح ---------- */
+check('دفتر الأخطاء: سطر الشرح المكرر بيتشال، والداتا هي اللي بتفضل', () => {
+  const m = html.match(/const AR_STOP_WORDS = \[[\s\S]*?\nfunction sameMeaning\(a, b\) \{[\s\S]*?\n\}/);
+  assert(m, 'sameMeaning مش موجودة');
+  const sameMeaning = new Function(m[0] + '; return sameMeaning;')();
+  assert(sameMeaning('second مش معناه الأول', 'كلمة second معناها الثاني مش الأول') === true, 'الجملتين المتكررتين عدّوا');
+  assert(sameMeaning('second معناها الثاني مش الأول', 'الفعل بيتصرّف مع he و she') === false, 'جملتين مختلفتين اتشالوا');
+  assert(html.indexOf('if (fallback && fallback.why && outWhy !== fallback.why && sameMeaning(outWhy, fallback.why))') >= 0, 'الحرس مش موصول بمسار الشرح');
+  return 'تشابه ٥٠٪+ = سطر واحد · الحرس موصول';
+});

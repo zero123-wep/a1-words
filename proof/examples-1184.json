@@ -1398,5 +1398,209 @@
  "349": {
   "ex": "Her hair is blonde.",
   "exAr": "شعرها أشقر."
+ },
+ "631": {
+  "ex": "The shop is open now.",
+  "exAr": "المحل فاتح دلوقتي."
+ },
+ "632": {
+  "ex": "I buy milk at the supermarket.",
+  "exAr": "بشتري اللبن من السوبر ماركت."
+ },
+ "633": {
+  "ex": "The market is very busy today.",
+  "exAr": "السوق زحمة أوي النهارده."
+ },
+ "634": {
+  "ex": "I want to buy a new pen.",
+  "exAr": "عايز أشتري قلم جديد."
+ },
+ "635": {
+  "ex": "They sell fresh bread here.",
+  "exAr": "بيبيعوا عيش طازة هنا."
+ },
+ "636": {
+  "ex": "My trolley is full of food.",
+  "exAr": "الترولي بتاعي مليان أكل."
+ },
+ "637": {
+  "ex": "I write a shopping list at home.",
+  "exAr": "بكتب قائمة مشتريات في البيت."
+ },
+ "638": {
+  "ex": "The shopping centre is near the park.",
+  "exAr": "المركز التجاري قريب من الجنينة."
+ },
+ "639": {
+  "ex": "Online shopping saves me time.",
+  "exAr": "الشراء من النت بيوفر وقتي."
+ },
+ "640": {
+  "ex": "We order online every month.",
+  "exAr": "بنطلب من النت كل شهر."
+ },
+ "641": {
+  "ex": "This present is for my mother.",
+  "exAr": "الهدية دي لأمي."
+ },
+ "642": {
+  "ex": "The bookshop closes at eight.",
+  "exAr": "المكتبة بتقفل الساعة تمنية."
+ },
+ "643": {
+  "ex": "The bakery smells very nice.",
+  "exAr": "ريحة الفرن حلوة أوي."
+ },
+ "644": {
+  "ex": "The butcher gives me fresh meat.",
+  "exAr": "الجزار بيديني لحمة طازة."
+ },
+ "645": {
+  "ex": "The chemist is next to the bank.",
+  "exAr": "الصيدلية جنب البنك."
+ },
+ "646": {
+  "ex": "The toy shop has many dolls.",
+  "exAr": "محل اللعب فيه عرايس كتير."
+ },
+ "647": {
+  "ex": "My shoes come from the shoe shop.",
+  "exAr": "جزامي من محل الجزم."
+ },
+ "648": {
+  "ex": "The price tag says twenty pounds.",
+  "exAr": "ورقة السعر مكتوب فيها عشرين جنيه."
+ },
+ "649": {
+  "ex": "Please pay at the cash desk.",
+  "exAr": "لو سمحت ادفع عند الكاشير."
+ },
+ "650": {
+  "ex": "Can I pay by card here?",
+  "exAr": "ممكن أدفع بالكارت هنا؟"
+ },
+ "651": {
+  "ex": "I pay in cash in small shops.",
+  "exAr": "بدفع كاش في المحلات الصغيرة."
+ },
+ "652": {
+  "ex": "She asks for a refund.",
+  "exAr": "طلبت استرجاع الفلوس."
+ },
+ "653": {
+  "ex": "How much does it cost, please?",
+  "exAr": "لو سمحت، ده بكام؟"
+ },
+ "654": {
+  "ex": "Can I try it on first?",
+  "exAr": "ممكن أقيسه الأول؟"
+ },
+ "655": {
+  "ex": "Do you have this in blue?",
+  "exAr": "عندك ده بالأزرق؟"
+ },
+ "656": {
+  "ex": "I'm just looking, thanks.",
+  "exAr": "أنا بتفرج بس، شكرا."
+ },
+ "657": {
+  "ex": "I'd like to buy this, please.",
+  "exAr": "عايز أشتري ده، لو سمحت."
+ },
+ "768": {
+  "ex": "The weather is nice today.",
+  "exAr": "الجو حلو النهارده."
+ },
+ "769": {
+  "ex": "The sun is strong at noon.",
+  "exAr": "الشمس قوية وقت الضهر."
+ },
+ "770": {
+  "ex": "It is a sunny morning.",
+  "exAr": "الصبح ده مشمس."
+ },
+ "771": {
+  "ex": "Rain makes the street clean.",
+  "exAr": "المطر بينضف الشارع."
+ },
+ "772": {
+  "ex": "It is a rainy day in winter.",
+  "exAr": "ده يوم ممطر في الشتا."
+ },
+ "773": {
+  "ex": "Snow covers the cold hills.",
+  "exAr": "التلج بيغطي التلال الباردة."
+ },
+ "774": {
+  "ex": "The snowy road is very quiet.",
+  "exAr": "الطريق المثلج هادي أوي."
+ },
+ "775": {
+  "ex": "The wind moves the trees.",
+  "exAr": "الريح بتحرك الشجر."
+ },
+ "776": {
+  "ex": "It is windy near the sea.",
+  "exAr": "فيه ريح جنب البحر."
+ },
+ "777": {
+  "ex": "The sky is cloudy this evening.",
+  "exAr": "السما غايمة المسا ده."
+ },
+ "778": {
+  "ex": "The water is warm today.",
+  "exAr": "المية دافية النهارده."
+ },
+ "779": {
+  "ex": "The evening air is cool.",
+  "exAr": "هوا المسا بارد شوية."
+ },
+ "780": {
+  "ex": "Fog covers the whole street.",
+  "exAr": "الشبورة بتغطي الشارع كله."
+ },
+ "781": {
+  "ex": "It is foggy on the bridge.",
+  "exAr": "فيه شبورة على الكوبري."
+ },
+ "782": {
+  "ex": "I put ice in my drink.",
+  "exAr": "بحط تلج في الشربات."
+ },
+ "783": {
+  "ex": "Sunshine comes through the window.",
+  "exAr": "نور الشمس بيدخل من الشباك."
+ },
+ "784": {
+  "ex": "It is a very hot day.",
+  "exAr": "ده يوم حر أوي."
+ },
+ "785": {
+  "ex": "We wear coats on a cold day.",
+  "exAr": "بنلبس بالطو في يوم البرد."
+ },
+ "786": {
+  "ex": "It's raining outside now.",
+  "exAr": "بتشتي بره دلوقتي."
+ },
+ "787": {
+  "ex": "It's hot in summer here.",
+  "exAr": "الجو حر هنا في الصيف."
+ },
+ "788": {
+  "ex": "It's cold in winter here.",
+  "exAr": "الجو برد هنا في الشتا."
+ },
+ "789": {
+  "ex": "It's sunny, so we go out.",
+  "exAr": "الشمس طالعة، فهنخرج."
+ },
+ "790": {
+  "ex": "What's the weather like today?",
+  "exAr": "الجو عامل إيه النهارده؟"
+ },
+ "791": {
+  "ex": "The weather is nice today, let's walk.",
+  "exAr": "الجو حلو النهارده، خلينا نمشي."
  }
 }

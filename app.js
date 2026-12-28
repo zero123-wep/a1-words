@@ -3179,13 +3179,38 @@ function aiExplainWrong(q, opts, picked, key, why) {
     const j = aiExplainParse(raw);
     if (!j) return fallback;
     if (j.disagree === true) { aiExplainLog({ q }, picked, key); return fallback; }
-    const out = { why: String(j.why || '').trim() || fallback.why, rule: String(j.rule || '').trim() };
+    let outWhy = String(j.why || '').trim() || fallback.why;
+    /* الحرس: الموديل بيكرر معنى السطر اللي فوقه → سطر الداتا بس */
+    if (fallback && fallback.why && outWhy !== fallback.why && sameMeaning(outWhy, fallback.why)) outWhy = fallback.why;
+    const out = { why: outWhy, rule: String(j.rule || '').trim() };
     /* right لازم يطابق المفتاح بالحرف — لو اختلف، المفتاح هو اللي بيتعرض (والسطر «الصح: …» أصلًا بيعرضه) */
     /* لو الموديل شايف إن الصح حاجة تانية، كلامه مش آمن يتعرض — بنرجع لنص it.why */
     if (!aiRightOk(j.right, key)) { aiExplainLog({ q }, picked, key); return fallback; }
     return out;
   }).catch(() => fallback);
 }
+/* ===== حرس التكرار: سطر شرح بيقول نفس معنى السطر اللي فوقه =====
+   عيب على اللايف في دفتر الأخطاء: «second مش معناه الأول» + «كلمة second معناها الثاني مش الأول».
+   نفس المعنى مرتين. القاعدة: لو تشابه كلمات المعنى عالي (٥٠٪+)، سطر الموديل بيتشال وسطر
+   الداتا هو اللي بيفضل — الداتا أصدق وأقصر. */
+const AR_STOP_WORDS = ['كلمة','معناها','معناه','معنى','مش','اللي','ده','دي','في','من','على','إن','ان','هو','هي','و','أو','او','لا','بس','زي','زى','يعني','يعنى','ال'];
+function meanTokens(txt) {
+  const t = String(txt || '').toLowerCase()
+    .replace(/[\u064B-\u0652\u0670]/g, '')
+    .replace(/[\u060C\u061B\u061F.,!?؟«»"'()\[\]{}:;\-–—]/g, ' ')
+    .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  return t.split(/\s+/).filter((x) => x && AR_STOP_WORDS.indexOf(x) < 0 && x.length > 1);
+}
+function sameMeaning(a, b) {
+  const A = meanTokens(a), B = meanTokens(b);
+  if (!A.length || !B.length) return false;
+  const setB = {};
+  B.forEach((x) => { setB[x] = 1; });
+  let hit = 0;
+  A.forEach((x) => { if (setB[x]) hit++; });
+  return hit / Math.min(A.length, B.length) >= 0.5;
+}
+
 function aiExplainLines(it, key) {
   const picked = (RUN && RUN.picked != null && it.opts && it.opts.length) ? it.opts[RUN.picked] : String((RUN && RUN.typed) || '');
   const k = String(it.q || '') + '|' + String(picked);
