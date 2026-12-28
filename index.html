@@ -2202,6 +2202,7 @@ function importApply() {
   IMP = null;
   /* b89: الحالة كلها اتغيّرت — أي محادثة/صوت/مؤقّت من التقدم القديم يتقفل، وإلا الكارت والزرار بيسكتوا بعد الاستيراد */
   try { screenCleanup(); } catch (e) { failNote('تنظيف بعد الاستيراد', e); }
+  try { invalidateStudyCache(); } catch (e) {}   /* b94 */
   save();
   render();
   toast('اتستورد: ' + cnt(Object.keys(S.words || {}).length, 'word') + ' (كان ' + fmt(before.words) + ')');
@@ -2255,6 +2256,9 @@ function arEnBlock(s) {
   }
   return '<p class="sub" style="margin-top:10px;line-height:1.9" dir="rtl">' + arEn(raw) + '</p>';
 }
+/* b94: عزل كلمة إنجليزية جوه جملة عربية — بحرفي FSI/PDI، مش وسوم HTML:
+   النص ده بيتخزن في البيانات وبيتعرض بأكتر من طريقة، فالوسوم كانت هتبان حرفية في بعضها. */
+function ISO(s) { return '\u2068' + String(s == null ? '' : s) + '\u2069'; }
 function bdi(t, plain) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
@@ -2280,7 +2284,8 @@ function bookRealKey(k) {
     if (BYID[k]) return true;
     const e = (S.mistakes && S.mistakes[k]) || {};
     const unknown = (v) => { const t = String(v || '').trim(); return !t || t === 'غير معروف'; };
-    return !(unknown(e.said || e.s) && unknown(e.right || e.c));
+    /* b94: الحكم على «الصح» وحدها — «اللي كتبه» مش دليل إن الصف حقيقي */
+    return !unknown(e.right || e.c);
   } catch (e) { return true; }
 }
 function bookCount() { return S.mistakes ? Object.keys(S.mistakes).filter(bookRealKey).length : 0; }
@@ -2330,7 +2335,8 @@ function bookAdd(id, info) {
   const cur = S.mistakes[key];
   const f = bookFields(info, cur);
   /* العدد بيزيد مع كل غلطة — كان بيتصفّر في كل مرة فالمزامنة كانت بتبعت 1 دايمًا */
-  S.mistakes[key] = { ...(cur || {}), ...f, s: f.q, c: (cur ? (cur.c || 0) : 0) + 1, t: Date.now(), st: 0 };
+  /* b94: s = اللي المستخدم كتبه فعلاً (مش السؤال) — عشان bookRealKey ما يعدّش صف فاضي «حقيقي» */
+  S.mistakes[key] = { ...(cur || {}), ...f, s: (f.said || ''), c: (cur ? (cur.c || 0) : 0) + 1, t: Date.now(), st: 0 };
   /* رجعت للدفتر بعد مسح → شاهد الحذف بيتشال */
   try { if (S.bookDeleted && S.bookDeleted[key]) delete S.bookDeleted[key]; } catch (e) {}
   save();
@@ -2430,6 +2436,7 @@ function scheduleAnswer(st, kind, ok, today) {
 }
 /* ==MASTERY-END== */
 function applyWord(id, kind, ok, today) {
+  invalidateStudyCache();   /* b94 */
   const st = scheduleAnswer(S.words[id], kind, ok, today);
   S.words[id] = st;
   /* كل كتابة على تقدّم كلمة بتتحفظ فورًا — قبل كده التقدّم كان بيضيع على الريلود */
@@ -2437,6 +2444,7 @@ function applyWord(id, kind, ok, today) {
   return st;
 }
 function markSeen(id) {
+  invalidateStudyCache();   /* b94 */
   const st = applyWord(id, 'seen', true);
   /* 17: بطاقة التعليم كانت بتتسجل «شوهد» من غير ما تتحسب في عدّاد النهاردة ولا في XP،
      فالرئيسية تفضل «٠» بعد جلسة كاملة. الحساب بقى هنا عشان كل مسارات التعليم تعدّ. */
@@ -2450,6 +2458,7 @@ function seenUntested(id) {
 }
 /* g>=2 = إجابة صح · req = بطاقة راجعة في نفس الجلسة · kind: recall | produce */
 function grade(id, g, req, kind, said, q, extra) {
+  invalidateStudyCache();   /* b94 */
   const k = kind || 'recall';
   if (g >= 2) return applyWord(id, req ? 'recall' : k, true);
   /* أي غلطة على كلمة بتتسجل في دفتر الأخطاء من هنا — مكان واحد لكل المسارات
@@ -2457,14 +2466,22 @@ function grade(id, g, req, kind, said, q, extra) {
   try {
     const w = WORDS.filter((x) => String(x.id) === String(id))[0];
     if (w) {
-      bookAdd(id, extra || { q: q || ('إيه معنى «' + (w.en || '') + '»؟'), said: said || '', right: w.en || '', kind: 'كلمة', reason: '' });
+      bookAdd(id, extra || { q: q || ('إيه معنى «' + ISO(w.en || '') + '»؟'), said: said || '', right: w.en || '', kind: 'كلمة', reason: '' });
     }
   } catch (e) {}
   return applyWord(id, k, false);
 }
+/* b94: كاش على خريطة الكلمات المدروسة وقائمة المستحق — الاتنين كانوا بيتبنوا من أول وجديد
+   في كل نداء (١١٨٤ كلمة + فلترة + sort)، والنداء بيتكرر ٣-٤ مرات في الرسمة الواحدة. */
+let _studiedCache = null, _studiedKey = '', _dueCache = null, _dueKey = '';
+function invalidateStudyCache() { _studiedCache = null; _studiedKey = ''; _dueCache = null; _dueKey = ''; }
 function studiedWordIds() {
-  const nu = nextUnit(), maxN = nu ? nu.n : UNITS.length, ok = {};
+  const nu = nextUnit(), maxN = nu ? nu.n : UNITS.length;
+  const key = String(maxN) + ':' + String(passedCount());
+  if (_studiedCache && _studiedKey === key) return _studiedCache;
+  const ok = {};
   UNITS.forEach((u) => { if (u.n <= maxN || unitPassed(u.id)) unitWords(u).forEach((w) => { ok[w.id] = 1; }); });
+  _studiedCache = ok; _studiedKey = key;
   return ok;
 }
 /* وزن الكلمة من سجل أخطائه: اللي بيغلط فيها أكتر بترجع الأول */
@@ -2476,11 +2493,15 @@ function wWeak(w) {
 }
 function dueWords() {
   const t = todayKey(), okIds = studiedWordIds();
+  const key = t + ':' + _studiedKey;
+  if (_dueCache && _dueKey === key) return _dueCache;
   const list = WORDS.filter((w) => {
     const s = S.words[w.id];
     return s && s.reps > 0 && s.due <= t && okIds[w.id];
   });
-  return list.sort((a, b) => wWeak(b) - wWeak(a));
+  const out = list.sort((a, b) => wWeak(b) - wWeak(a));
+  _dueCache = out; _dueKey = key;
+  return out;
 }
 function newWords(limit) {
   const out = [];
@@ -3715,7 +3736,7 @@ function advanceSession(w, g, e) {
     try {
       const v = sess.verify || null;
       const said = v && v.picked != null ? optText(v.opts[v.picked]) : String((sess.typed) || '');
-      bookAdd(w.id, { q: 'إيه معنى «' + (w.en || '') + '»؟', said: said, right: w.ar || w.en || '', kind: 'كلمة', reason: '' });
+      bookAdd(w.id, { q: 'إيه معنى «' + ISO(w.en || '') + '»؟', said: said, right: w.ar || w.en || '', kind: 'كلمة', reason: '' });
     } catch (e) { failNote('دفتر الأخطاء: اللي كتبه', e); }
   }
   const bonus = Math.min(sess.combo, 5);
@@ -4572,7 +4593,7 @@ function authDo(kind) {
       AUTH.name = (CloudAuth.user() && CloudAuth.user().email) ? String(CloudAuth.user().email).split('@')[0] : '';
       AUTH.view = kind === 'up' ? 'done' : (seenWelcome() ? 'done' : 'welcome');
       if (kind === 'up') {
-        markWelcome(); resetForNewAccount();
+        markWelcome();   /* b94: التصفير اتشال من هنا — afterAuth هي اللي تقرر (دمج أو تصفير) */
         if (signupName) { try { CloudAuth.setName(signupName).then(() => { try { syncName(); } catch (e) { failNote('تسجيل الدخول', e); } render(); }).catch((e2) => failNote('حفظ اسمك', e2)); } catch (e) { failNote('تسجيل الدخول', e); } }
       }
       try { syncName(); } catch (e) { failNote('تسجيل الدخول', e); }
@@ -4658,6 +4679,7 @@ function resetForNewAccount() {
     try { clearSess(); } catch (e) { failNote('تصفير الحساب', e); }
     try { clearRun(); } catch (e) { failNote('تصفير الحساب', e); }
     try { S.owner = currentUid() || ''; } catch (e) { failNote('تصفير الحساب', e); }
+    try { invalidateStudyCache(); } catch (e) {}
     save();
     return true;
   } catch (e) { return false; }
@@ -4900,7 +4922,7 @@ function accDo(kind) {
   accMsg(kind === 'up' ? 'بعمل الحساب…' : 'بدخل…');
   const call = kind === 'up' ? CloudAuth.signUp(mail, pass) : CloudAuth.signIn(mail, pass);
   call.then((r) => {
-    if (r && r.ok && CloudAuth.isIn()) { if (kind === 'up') resetForNewAccount(); afterAuth(); return; }
+    if (r && r.ok && CloudAuth.isIn()) { afterAuth(); return; }   /* b94: afterAuth هي اللي تقرر */
     if (r && r.ok && kind === 'up') { accMsg('الحساب اتعمل — افتح الإيميل وأكّد الحساب وبعدها ادخل.'); return; }
     accMsg(accErr(r), true);
   }).catch((e) => accMsg('مشكلة في الشبكة', true));
@@ -13909,7 +13931,7 @@ function lfSaveDone() {
         if (!ok) {
           const sit = s.item || {};
           bookAdd(w.id, {
-            q: String(s.ar || sit.ar || s.q || ('إيه معنى «' + (w.en || '') + '»؟')).slice(0, 300),
+            q: String(s.ar || sit.ar || s.q || ('إيه معنى «' + ISO(w.en || '') + '»؟')).slice(0, 300),
             said: lfSaid(s),
             right: String(w.en || '').slice(0, 300),
             kind: s.t === 'order' ? 'ترتيب' : (s.t === 'write' || s.t === 'gen' ? 'جملة' : 'كلمة'),
@@ -14762,12 +14784,26 @@ function talkName() {
 }
 /* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
 /* b70: برومبت المحادثة الحرة — محادثة مش تصحيح. التصحيح مرة كل ٣ أدوار وبس لو الغلط بيمنع الفهم */
-const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your answer to him, then your reaction>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets or markdown. Never write anything before REPLY:.\n\nTHE REPLY LINE — the answer comes FIRST\n- If he asked ANY question, REPLY starts with the answer itself. Not \"Sure\", not \"Good question\", not a reaction. The answer, in one or two short sentences.\n- If it is a \"what does X mean\" question: give the Arabic meaning in one short line, then one short English example.\n- If it is \"how do I say ...\": give the English sentence.\n- If it is a grammar question: the rule in one line, then one example.\n- If you genuinely cannot answer, say so in one short line. Never dodge a question by asking your own.\n- After the answer, add a short natural reaction to what he said (2 to 5 words), only if it adds something.\n- If his English has a real mistake, put the correct form naturally inside REPLY, once: he says \"I go to school yesterday\" and you write \"You went to school yesterday? Nice.\" Correct at most once every three turns.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nLANGUAGE\n- English by default.\n- Arabic is allowed inside REPLY only for a short explanation of a word or a rule, and for nothing else.\n\nNEVER\n- Never invent a personal name. You are his English practice partner, not a person with a name.\n- Never answer with only \"Sure,\" or \"OK,\" or \"Great.\"\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Never write more than 60 words in total.\n\n\nNever describe yourself or your role. Never say you are ready to help, or that you are here to practise with him. Just talk to him like a person.";
+const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your answer to him, then your reaction>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets or markdown. Never write anything before REPLY:.\n\nTHE REPLY LINE — the answer comes FIRST\n- If he asked ANY question, REPLY starts with the answer itself. Not \"Sure\", not \"Good question\", not a reaction. The answer, in one or two short sentences.\n- If it is a \"what does X mean\" question: give the Arabic meaning in one short line, then one short English example.\n- If it is \"how do I say ...\": give the English sentence.\n- If it is a grammar question: the rule in one line, then one example.\n- If you genuinely cannot answer, say so in one short line. Never dodge a question by asking your own.\n- After the answer, add a short natural reaction to what he said (2 to 5 words), only if it adds something.\n- If his English has a real mistake, put the correct form naturally inside REPLY, once: he says \"I go to school yesterday\" and you write \"You went to school yesterday? Nice.\" Correct at most once every three turns.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nLANGUAGE\n- English by default.\n- Arabic is allowed inside REPLY only for a short explanation of a word or a rule, and for nothing else.\n\nNEVER\n- Never invent a personal name. You are his English practice partner, not a person with a name.\n- Never answer with only \"Sure,\" or \"OK,\" or \"Great.\"\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Never write more than 60 words in total.\n\n\nNever describe yourself or your role. Never say you are ready to help, or that you are here to practise with him. Just talk to him like a person. Every question must be grammatically correct and complete. Never stop in the middle of a sentence.";
 /* b76: الفانكشن بترفض أي رسالة أطول من ١٢٠٠ حرف — بنقسّم البرومبت الطويل على رسايل system
    بنفس النص بالحرف، من غير أي قص. */
 function sysParts(txt) {
   const s = String(txt || '');
   if (s.length <= 1180) return [s];
+  /* b93: لو النص بيدخل في جزئين، نقسم عند أقرب سطر للنص — مش عند أول سطر طويل (كان بيعمل ٣ أجزاء) */
+  if (s.length <= 2360) {
+    let best = -1;
+    for (let i = s.indexOf('\n'); i > 0; i = s.indexOf('\n', i + 1)) {
+      if (i > 1180) break;
+      if ((s.length - i) <= 1180) { if (best < 0 || Math.abs(i - s.length / 2) < Math.abs(best - s.length / 2)) best = i; }
+    }
+    if (best < 0) {
+      /* مفيش سطر مناسب: نقسم عند مسافة جوه النافذة [النص-1180 ، 1180] */
+      const lo = Math.max(400, s.length - 1180);
+      for (let i = s.lastIndexOf(' ', 1180); i >= lo; i = s.lastIndexOf(' ', i - 1)) { if (i > 0) { best = i; break; } }
+    }
+    if (best > 400) return [s.slice(0, best), s.slice(best).replace(/^\s+/, '')];
+  }
   const out = [];
   let rest = s;
   /* b78: جزئين بالكتير — كل رسالة زيادة بتاكل من ميزانية التاريخ */
@@ -15086,6 +15122,47 @@ function tutorMsgs(msgs) {
   return arr;
 }
 let aiLastEp = '';
+/* b93: الرد ما يتعرضش مقطوع في نص جملة.
+   بعض المزوّدين بيرجّعوا نص مقطوع (سقف توكنز) من غير ما يقولوا — فبنتعرف على الشكل: آخر الرد لازم علامة نهاية. */
+function aiTailOk(txt) {
+  const s = String(txt || '').trim();
+  if (!s) return false;
+  if (/[.!?…؟]["'»)\]]?$/.test(s)) return true;
+  return false;
+}
+function aiTrimToSentence(txt) {
+  const s = String(txt || '').trim();
+  const m = s.match(/^[\s\S]*[.!?…؟](?=["'»)\]]?(\s|$))/);
+  if (m && m[0].trim().length >= 12) return m[0].trim();
+  /* مفيش جملة كاملة: نقص عند آخر مسافة ونحط «…» — ممنوع نعرض نص ناقص */
+  return s.replace(/\s+\S{0,12}$/, '').trim();
+}
+/* تكميل نداء واحد: «كمّل من حيث وقفت» — وبعدها لو لسه مقطوع، نقص عند آخر جملة كاملة */
+async function aiComplete(raw, msgs, opt) {
+  let t = String(raw || '').trim();
+  if (!t || aiTailOk(t)) return t;
+  const o = Object.assign({}, opt || {});
+  delete o._cont;
+  if (!(opt && opt._cont)) {
+    try {
+      const ask = (opt && opt.expect === 'json')
+        ? 'Continue the same JSON object exactly where it stopped. No repetition, no new keys.'
+        : 'Continue the answer exactly where you stopped. No repetition, no new introduction. Finish the sentence.';
+      const more = await aiCall((msgs || []).concat([{ role: 'assistant', content: t }, { role: 'user', content: ask }]), Object.assign({}, o, { maxTokens: Math.min(400, (opt && opt.maxTokens) || 200), _cont: true }));
+      const c = String(more || '').trim();
+      if (c) {
+        const joined = (t.replace(/\s+$/, '') + ' ' + c).replace(/\s+/g, ' ').trim();
+        if (joined.length > t.length) t = joined;
+      }
+    } catch (e) { failNote('تكميل الرد', e); }
+  }
+  if (!aiTailOk(t)) {
+    const cut = aiTrimToSentence(t);
+    if (cut && cut !== t) t = cut + ' …';
+    else if (!/[.…]$/.test(t)) t = t + ' …';
+  }
+  return t;
+}
 async function aiCall(msgs, opt) {
   /* السلسلة: كل مزوّد متاح بالترتيب. مفيش استسلام بعد أول فشل. */
   let eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
@@ -15642,6 +15719,8 @@ function talkLocalReply(txt) {
   /* b58: نفس القالب الإنجليزي في الفallback المحلي — مفيش عربي ومفيش سطر تالت */
   const _v = (typeof aiRulesFix === 'function') ? aiRulesFix(String(txt || '')) : { ok: true, fixed: txt };
   const _tpl = talkTemplate(rp.say || local.say, rp.ask || local.ask, !!(_v && _v.ok), (_v && _v.fixed) || '');
+  /* b93: نفس الحراسة على المسار المحلي */
+  if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
   return { say: _tpl.fb, note: '', ask: _tpl.q };
 }
 /* رد محلي في المحادثة — نفس شكل الرد العادي بالظبط */
@@ -15732,7 +15811,7 @@ async function talkFreeFix(raw, msgs) {
   if (p.ask && talkQSeen(p.ask)) {
     /* سؤال متكرر → محاولة تانية واحدة، وبعدها نقبله زي ما هو */
     try {
-      const rq = await aiCall(msgs, { timeout: 9000, maxTokens: 700, tag: 'talk', talk: true, en: true });
+      const rq = await aiCall(msgs, { timeout: 9000, maxTokens: 800, tag: 'talk', talk: true, en: true });
       const pq = talkParseFree(rq);
       if (pq.ask && !talkQSeen(pq.ask)) { talkQRemember(pq.ask); return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask }); }
       return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask || p.ask });
@@ -15742,7 +15821,7 @@ async function talkFreeFix(raw, msgs) {
   }
   /* مفيش سؤال خالص → محاولة تانية واحدة */
   try {
-    const r2 = await aiCall(msgs, { timeout: 9000, maxTokens: 700, tag: 'talk', talk: true, en: true });
+    const r2 = await aiCall(msgs, { timeout: 9000, maxTokens: 800, tag: 'talk', talk: true, en: true });
     const p2 = talkParseFree(r2);
     return JSON.stringify({ feedback: p2.reply || p.reply, question: p2.ask || '' });
   } catch (e) {
@@ -15796,7 +15875,9 @@ function talkSend() {
   hist.forEach((m) => msgs.push(m));
   /* b79: سقف صارم — ٦ رسايل في أي نداء (توكنز أقل = حصة أطول) */
   while (msgs.length > 6) msgs.splice(msgs.length > 2 ? 1 : 0, 1);
-  aiCall(msgs, { timeout: 9000, maxTokens: 700, tag: 'talk', en: true, talk: true }).then(async (raw) => {
+  aiCall(msgs, { timeout: 9000, maxTokens: 800, tag: 'talk', en: true, talk: true }).then(async (raw) => {
+    /* b93: الرد المقطوع بيتكمّل نداء واحد، وإلا بيتقص عند آخر جملة كاملة + «…» */
+    raw = await aiComplete(raw, msgs, { timeout: 9000, maxTokens: 800, tag: 'talk', en: true, talk: true });
     if (TALK && TALK.t && TALK.t.free) raw = await talkFreeFix(raw, msgs);
     /* b84: رد قديم (طلب اتسبقه طلب أحدث) = يتلغى — ممنوع يعرض رد سؤال تاني */
     if (!TALK || TALK.reqSeq !== reqId || done) return;
@@ -15843,6 +15924,10 @@ function talkSend() {
        وساعتها مفيش ردّ تصحيح جاهز — تفاعل قصير عشوائي بس. */
     const _norm = (x) => String(x || '').toLowerCase().replace(/[\s.!?,;:،…]+/g, ' ').trim();
     if (_norm(_tpl.fb) && _norm(_tpl.fb) === _norm(_lastUser)) _tpl.fb = '';
+    /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
+    if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
+    /* b93: لو الرد اتقطع قبل سطر ASK، الدور مايفضلش بلا سؤال */
+    if (!_tpl.q || !/[A-Za-z]/.test(String(_tpl.q))) _tpl.q = (typeof talkFreshAsk === 'function') ? talkFreshAsk() : TALK_Q[0];
     TALK.msgs.push({ role: 'assistant', say: _tpl.fb, note: '', verdict: _v2, ask: _tpl.q, content: _tpl.fb });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
@@ -16067,7 +16152,8 @@ function talkEnFix(i) {
   const ctxFix = (askedFix.length ? ('ASKED ALREADY: ' + askedFix.map((q) => '"' + String(q).slice(0, 48) + '"').join(' | ') + '. ') : '') + (typeof coachContext === 'function' ? coachContext() : '');
   const msgsFix = [{ role: 'system', content: talkSys(topic, 'Answer the learner now. JSON only, same three fields.') }, { role: 'system', content: String(ctxFix).slice(0, 1150) }]
     .concat(histFix).slice(0, 8);
-  aiQueue(() => aiCall(msgsFix, { timeout: 12000, maxTokens: 300, expect: 'json', tag: 'fix' }), 1).then((raw) => {
+  aiQueue(() => aiCall(msgsFix, { timeout: 12000, maxTokens: 300, expect: 'json', tag: 'fix' }), 1).then(async (raw) => {
+    raw = await aiComplete(raw, msgsFix, { timeout: 12000, maxTokens: 300, expect: 'json', tag: 'fix', _cont: false });   /* b93 */
     if (!TALK) return;
     const m = TALK.msgs[i];
     if (!m || m.role !== 'assistant') return;
@@ -16586,7 +16672,8 @@ async function tsayJudge(said, item) {
   const user = tsayUserMsg(said, item);
   const build = () => sysParts(TSAY_GRADE_SYS).map((p) => ({ role: 'system', content: p })).concat([{ role: 'user', content: user }]);
   try {
-    const raw = await aiQueue(() => aiCall(build(), { maxTokens: 400 }));
+    let raw = await aiQueue(() => aiCall(build(), { maxTokens: 400 }));
+    raw = await aiComplete(raw, build(), { maxTokens: 400, expect: 'json' });   /* b93: مفيش رد مقطوع */
     const one = tsayParse(raw);
     if (one) return one;
     /* b76: رد مش JSON → محاولة تانية واحدة بنفس العقد */
@@ -18292,9 +18379,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.397';
+const APP_VER = '5.399';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '41f2f28';
+const BUILD_SHA = '122b96f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -18914,7 +19001,7 @@ function bind() {
     } else {
       quiz.wrong.push(q.w);
       bookAdd(q.w.id, {
-        q: q.kind === 'ar2en' ? ('اكتب بالإنجليزي: ' + (q.w.ar || '')) : ('إيه معنى «' + (q.w.en || '') + '»؟'),
+        q: q.kind === 'ar2en' ? ('اكتب بالإنجليزي: ' + (q.w.ar || '')) : ('إيه معنى «' + ISO(q.w.en || '') + '»؟'),
         said: optText(q.opts && q.opts[quiz.picked]),
         right: q.w.en || '',
         kind: 'اختبار',
@@ -19159,7 +19246,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
       else {
         skHit('word', false);
-        bookAdd(w.id, { q: 'إيه معنى «' + (w.en || '') + '»؟', said: optText(it.opts && it.opts[+b.dataset.vopt]), right: w.ar || w.en || '', kind: 'كلمة', reason: '' });
+        bookAdd(w.id, { q: 'إيه معنى «' + ISO(w.en || '') + '»؟', said: optText(it.opts && it.opts[+b.dataset.vopt]), right: w.ar || w.en || '', kind: 'كلمة', reason: '' });
         sfx('no'); haptic([18, 40, 18]);
         /* الغلط: بطاقة التعليم ترجع في نفس الجلسة، وبعدها السؤال تاني — مرة واحدة بس */
         if (!it.retried) RUN.steps.splice(Math.min(RUN.i + 2, RUN.steps.length), 0, { ...it, teach: true, retried: true, req: true });
@@ -19478,7 +19565,10 @@ async function cloudReq(base, path, opts, token) {
     const text = await r.text();
     let body = null;
     try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
-    return { ok: r.ok, status: r.status, body: body };
+    /* b94: الهيدرز محتاجة للعدّ الدقيق (content-range) بدل تنزيل كل الصفوف */
+    const hs = {};
+    try { r.headers.forEach((v, k) => { hs[String(k).toLowerCase()] = v; }); } catch (e) {}
+    return { ok: r.ok, status: r.status, body: body, headers: hs };
   } catch (e) {
     return { ok: false, reason: (e && e.name === 'AbortError') ? 'timeout' : 'network', error: String((e && e.message) || e) };
   } finally {
@@ -19509,14 +19599,21 @@ async function cloudWipeAll() {
   for (const t of tables) {
     /* العدّ قبل وبعد: ok لوحده بيكدب — DELETE بيرجّع ok حتى لو مسح صفر صفوف */
     let before = null, deleted = null;
+    /* b94: عدّ بـHEAD + count=exact — الـGET كان بينزّل كل الصفوف لمجرد .length */
     try {
-      const pre = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid) + '&select=user_id', { method: 'GET' }, token);
-      if (pre.ok && Array.isArray(pre.body)) before = pre.body.length;
+      const pre = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid) + '&select=user_id', { method: 'HEAD', headers: { 'Prefer': 'count=exact', 'Range': '0-0' } }, token);
+      if (pre.ok) {
+        const cr = (pre.headers && (pre.headers['content-range'] || pre.headers['Content-Range'])) || '';
+        const m2 = String(cr).match(/\/(\d+)\s*$/);
+        if (m2) before = Number(m2[1]);
+        else if (Array.isArray(pre.body)) before = pre.body.length;
+      }
     } catch (e) {}
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=representation' } }, token);
     if (Array.isArray(r.body)) deleted = r.body.length;
-    const matched = (before == null || deleted == null) ? null : (before === deleted);
-    detail[t] = { ok: !!(r.ok && (matched !== false)), status: r.status || 0, before: before, deleted: deleted };
+    /* b94: ok لازم يكون «العدّين موجودين ومتساويين» — قبل كده عدّ فاشل كان بيسجل «اتمسح» وهو موجود */
+    const noCount = (before == null || deleted == null);
+    detail[t] = { ok: !!(r.ok && before != null && deleted != null && before === deleted), reason: noCount ? 'no_count' : '', status: r.status || 0, before: before, deleted: deleted };
   }
   /* بعد المسح: بنسجّل reset_at على السيرفر — عشان أي جهاز تاني يعرف إن الدفتر اتمسح
      ويمسح نسخته المحلية القديمة بدل ما يرجّعها بالمزامنة */
@@ -19951,8 +20048,12 @@ var CloudSync = {
     const resetAtM = Number(S.resetAt || 0);
     remoteRows.forEach((row) => {
       const id = row.word_id;
-      /* أي صف أقدم من آخر مسح = بيانات ما قبل المسح، ميتسحبش ولا يتقبل */
-      if (resetAtM && (Date.parse(row.updated_at || 0) || 0) < resetAtM) return;
+      /* أي صف أقدم من آخر مسح = بيانات ما قبل المسح، ميتسحبش ولا يتقبل.
+         b94: المرجع هو rev اللي العميل بيرفعه — updated_at بيتحدّث مع كل رفع فصف قديم بيرجع بعد المسح.
+         صف مالوش rev خالص: يتقبل بس لو updated_at أحدث من آخر مسح. */
+      const _rr = Number(row.rev || 0) || 0;
+      if (resetAtM && _rr && _rr < resetAtM) return;
+      if (resetAtM && !_rr && (Date.parse(row.updated_at || 0) || 0) < resetAtM) return;
       const local = S.words[id];
       /* المقارنة على rev اللي العميل بيرفعه — مش updated_at (بيتحدّث مع كل رفع فمينفعش يكون مرجع) */
       const rrev = Number(row.rev || 0) || Date.parse(row.updated_at || 0) || 0;

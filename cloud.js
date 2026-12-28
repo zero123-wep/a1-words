@@ -46,7 +46,10 @@ async function cloudReq(base, path, opts, token) {
     const text = await r.text();
     let body = null;
     try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
-    return { ok: r.ok, status: r.status, body: body };
+    /* b94: الهيدرز محتاجة للعدّ الدقيق (content-range) بدل تنزيل كل الصفوف */
+    const hs = {};
+    try { r.headers.forEach((v, k) => { hs[String(k).toLowerCase()] = v; }); } catch (e) {}
+    return { ok: r.ok, status: r.status, body: body, headers: hs };
   } catch (e) {
     return { ok: false, reason: (e && e.name === 'AbortError') ? 'timeout' : 'network', error: String((e && e.message) || e) };
   } finally {
@@ -77,14 +80,21 @@ async function cloudWipeAll() {
   for (const t of tables) {
     /* العدّ قبل وبعد: ok لوحده بيكدب — DELETE بيرجّع ok حتى لو مسح صفر صفوف */
     let before = null, deleted = null;
+    /* b94: عدّ بـHEAD + count=exact — الـGET كان بينزّل كل الصفوف لمجرد .length */
     try {
-      const pre = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid) + '&select=user_id', { method: 'GET' }, token);
-      if (pre.ok && Array.isArray(pre.body)) before = pre.body.length;
+      const pre = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid) + '&select=user_id', { method: 'HEAD', headers: { 'Prefer': 'count=exact', 'Range': '0-0' } }, token);
+      if (pre.ok) {
+        const cr = (pre.headers && (pre.headers['content-range'] || pre.headers['Content-Range'])) || '';
+        const m2 = String(cr).match(/\/(\d+)\s*$/);
+        if (m2) before = Number(m2[1]);
+        else if (Array.isArray(pre.body)) before = pre.body.length;
+      }
     } catch (e) {}
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=representation' } }, token);
     if (Array.isArray(r.body)) deleted = r.body.length;
-    const matched = (before == null || deleted == null) ? null : (before === deleted);
-    detail[t] = { ok: !!(r.ok && (matched !== false)), status: r.status || 0, before: before, deleted: deleted };
+    /* b94: ok لازم يكون «العدّين موجودين ومتساويين» — قبل كده عدّ فاشل كان بيسجل «اتمسح» وهو موجود */
+    const noCount = (before == null || deleted == null);
+    detail[t] = { ok: !!(r.ok && before != null && deleted != null && before === deleted), reason: noCount ? 'no_count' : '', status: r.status || 0, before: before, deleted: deleted };
   }
   /* بعد المسح: بنسجّل reset_at على السيرفر — عشان أي جهاز تاني يعرف إن الدفتر اتمسح
      ويمسح نسخته المحلية القديمة بدل ما يرجّعها بالمزامنة */
@@ -519,8 +529,12 @@ var CloudSync = {
     const resetAtM = Number(S.resetAt || 0);
     remoteRows.forEach((row) => {
       const id = row.word_id;
-      /* أي صف أقدم من آخر مسح = بيانات ما قبل المسح، ميتسحبش ولا يتقبل */
-      if (resetAtM && (Date.parse(row.updated_at || 0) || 0) < resetAtM) return;
+      /* أي صف أقدم من آخر مسح = بيانات ما قبل المسح، ميتسحبش ولا يتقبل.
+         b94: المرجع هو rev اللي العميل بيرفعه — updated_at بيتحدّث مع كل رفع فصف قديم بيرجع بعد المسح.
+         صف مالوش rev خالص: يتقبل بس لو updated_at أحدث من آخر مسح. */
+      const _rr = Number(row.rev || 0) || 0;
+      if (resetAtM && _rr && _rr < resetAtM) return;
+      if (resetAtM && !_rr && (Date.parse(row.updated_at || 0) || 0) < resetAtM) return;
       const local = S.words[id];
       /* المقارنة على rev اللي العميل بيرفعه — مش updated_at (بيتحدّث مع كل رفع فمينفعش يكون مرجع) */
       const rrev = Number(row.rev || 0) || Date.parse(row.updated_at || 0) || 0;

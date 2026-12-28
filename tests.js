@@ -3062,7 +3062,7 @@ check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK)
   const at = src.indexOf('const AI_FREE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2194, 'طول البرومبت ' + S.length + ' مش 2194');
+  assert(S.length === 2293, 'طول البرومبت ' + S.length + ' مش 2293');
   assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
   assert(/^REPLY:/m.test(S) || /REPLY: <your reaction/.test(S), 'سطر REPLY مش موجود');
   assert(/ASK: <exactly one short question/.test(S), 'سطر ASK مش موجود');
@@ -3215,7 +3215,7 @@ check('b77-٩: شريط التحديث بيوقف الفحص الدوري', () =
 
 check('b77-ج: المحادثة — max_tokens ٤٠٠ + ذاكرة أسئلة (مفيش بنك)', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/maxTokens: 700, tag: 'talk'/.test(src), 'max_tokens مش ٧٠٠');
+  assert(/maxTokens: 800, tag: 'talk'/.test(src), 'max_tokens مش ٨٠٠');
   assert(/function talkQSeen\(/.test(src) && /function talkQRemember\(/.test(src), 'مفيش ذاكرة أسئلة');
   assert(/talkQSeen\(p\.ask\)/.test(src), 'السؤال المتكرر مش بيتفحص');
   assert(!/TALK_QBANK|talkBankPick/.test(src), 'رجع بنك أسئلة محلي');
@@ -3464,4 +3464,56 @@ check('b92: ٤٠٩ في القياس مايطلّعش المستخدم · قيم
   assert(src.indexOf("escH(AUTH.name || '')") >= 0, 'اسم شاشة الترحيب لسه بيتحقن');
   assert(src.indexOf('escH(name.slice(0, 1))') >= 0, 'حرف الأفاتار لسه بيتحقن');
   return '409 + ٤ مواضع حقن';
+});
+
+check('b93: مفيش رد مقطوع — تكميل + حراسة عرض + سقف ٨٠٠', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function aiTailOk(txt)') >= 0, 'aiTailOk مش موجودة');
+  assert(src.indexOf('function aiTrimToSentence(txt)') >= 0, 'aiTrimToSentence مش موجودة');
+  assert(src.indexOf('async function aiComplete(raw, msgs, opt)') >= 0, 'aiComplete مش موجودة');
+  assert(src.indexOf("Continue the answer exactly where you stopped") >= 0, 'مفيش نداء تكميل');
+  assert(src.indexOf("aiTrimToSentence(_tpl.fb) + ' …'") >= 0, 'مفيش حراسة عرض في المحادثة');
+  assert(src.indexOf('raw = await aiComplete(raw, msgs, { timeout: 9000, maxTokens: 800') >= 0, 'المحادثة مش بتكمّل الرد');
+  assert(src.indexOf("aiComplete(raw, msgsFix") >= 0, 'المصحّح مش بيحمي الرد');
+  assert(src.indexOf("aiComplete(raw, build()") >= 0, 'tsay مش بيحمي الرد');
+  assert(src.indexOf('maxTokens: 800, tag: \'talk\'') >= 0, 'سقف المحادثة مش ٨٠٠');
+  const fn = fs.readFileSync(path.join(ROOT, 'supabase/functions/provider-cloudflare/index.ts'), 'utf8');
+  assert(fn.indexOf('Math.min(800, Math.max(40') >= 0, 'سقف الدالة لسه ٤٠٠');
+  assert(src.indexOf('Every question must be grammatically correct and complete') >= 0, 'قاعدة السؤال المظبوط مش في البرومبت');
+  return 'تكميل + حراسة + ٨٠٠';
+});
+
+check('b94: دمج عند التسجيل · بوابة rev · عدّ HEAD · ok صارم · مصدر الدفتر · كاش المستحق · عزل السؤال', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  /* ١ التسجيل مابيصفّرش */
+  const up = src.slice(src.indexOf("const call = kind === 'up' ? CloudAuth.signUp(mail, pass, signupName)"), src.indexOf("const call = kind === 'up' ? CloudAuth.signUp(mail, pass, signupName)") + 700);
+  assert(up.indexOf('resetForNewAccount()') < 0, 'التسجيل لسه بيصفّر قبل afterAuth');
+  const up2 = src.slice(src.indexOf("const call = kind === 'up' ? CloudAuth.signUp(mail, pass) :"), src.indexOf("const call = kind === 'up' ? CloudAuth.signUp(mail, pass) :") + 500);
+  assert(up2.indexOf('resetForNewAccount()') < 0, 'مسار التسجيل التاني لسه بيصفّر');
+  /* ٢ بوابة rev */
+  assert(c.indexOf('const _rr = Number(row.rev || 0) || 0;') >= 0, 'بوابة rev مش موجودة');
+  assert(c.indexOf('if (resetAtM && _rr && _rr < resetAtM) return;') >= 0, 'rev مش هو المرجع');
+  assert(c.indexOf('if (resetAtM && !_rr && (Date.parse(row.updated_at || 0) || 0) < resetAtM) return;') >= 0, 'صف بلا rev مش محروس');
+  /* ٣ HEAD + count */
+  assert(c.indexOf("method: 'HEAD'") >= 0 && c.indexOf("'Prefer': 'count=exact'") >= 0, 'العدّ لسه GET كامل');
+  assert(c.indexOf('content-range') >= 0, 'content-range مش مقروء');
+  /* ٤ ok صارم */
+  assert(c.indexOf('ok: !!(r.ok && before != null && deleted != null && before === deleted)') >= 0, 'ok لسه بيكدب');
+  assert(c.indexOf("reason: noCount ? 'no_count' : ''") >= 0, 'سبب no_count مش موجود');
+  /* ٥ مصدر الدفتر */
+  assert(src.indexOf('s: (f.said || \'\')') >= 0, 'الدفتر لسه بيحط السؤال في المصدر');
+  assert(src.indexOf('return !unknown(e.right || e.c);') >= 0, 'الحكم لسه على الاتنين');
+  /* ٦ كاش */
+  assert(src.indexOf('function invalidateStudyCache()') >= 0, 'مفيش كاش');
+  assert(src.indexOf('if (_dueCache && _dueKey === key) return _dueCache;') >= 0, 'كاش المستحق مش مستخدم');
+  assert(src.indexOf('if (_studiedCache && _studiedKey === key) return _studiedCache;') >= 0, 'كاش المدروسة مش مستخدم');
+  ['applyWord', 'markSeen', 'grade'].forEach((fn) => {
+    const b = src.slice(src.indexOf('function ' + fn + '('), src.indexOf('function ' + fn + '(') + 200);
+    assert(b.indexOf('invalidateStudyCache()') >= 0, fn + ' مش بيفضّي الكاش');
+  });
+  /* ٧ عزل */
+  assert(src.indexOf('function ISO(s)') >= 0, 'ISO مش موجودة');
+  assert((src.match(/ISO\(w\.en \|\| ''\)/g) || []).length >= 2, 'سؤال الدفتر لسه بلا عزل');
+  return '٦ + عزل';
 });
