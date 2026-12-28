@@ -2531,3 +2531,34 @@ check('b33: فوتر المدرب اتحدّث مع السقف الجديد', ()
   assert(/مستحق النهاردة /.test(src), 'مفيش المستحق في الفوتر');
   return 'سقف + مستحق';
 });
+
+/* ---------- b34: مفيش «جرّب تاني» في المحادثة ---------- */
+check('b34: المحادثة بتفتح بموقف محلي فورًا ومفيش رسائل فشل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/const TALK_LOCAL = \[/.test(src), 'مفيش مكتبة المواقف المحلية');
+  assert(/function talkLocalSit\(/.test(src), 'مفيش talkLocalSit');
+  assert(/function talkSwapOk\(/.test(src), 'مفيش قرار التبديل');
+  ['الوقت طال','مقدرتش أجهّز','دوس تحاول','بنجهز الموقف','المدرّب اتأخر'].forEach((w) => {
+    assert(src.indexOf(w) < 0, 'لسه فيه «' + w + '» في الكود');
+  });
+  /* «جرّب تاني» ممنوعة في مسار المحادثة تحديدًا (شاشات تانية لسه فيها — مذكورة للتقرير) */
+  const talkZone = (src.match(/function talkGenOne[\s\S]*?function talkNewTopic/) || [''])[0] + (src.match(/function screenTalk\(\)[\s\S]*?\n\}\n/) || [''])[0] + (src.match(/function talkOpen\(id\)[\s\S]*?\n\}\n/) || [''])[0];
+  assert(talkZone.indexOf('جرّب تاني') < 0 && talkZone.indexOf('جرّب تانى') < 0, 'لسه «جرّب تاني» في مسار المحادثة');
+  assert(/toast\('بنجهز الموقف/.test(src) === false, 'لسه بيقول «بنجهز الموقف…»');
+  const open = (src.match(/function talkOpen\(id\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(open && /tsayStart\(id\)/.test(open), 'الفتح مش فوري بالمحلي');
+  assert(open && /setTimeout\(\(\) => \{ try \{ talkGenOne/.test(open), 'الموديل مش شغال في الخلفية');
+  assert(/if \(!talkSwapOk\(cur, started\)\)/.test(src), 'التبديل مش بيستخدم talkSwapOk');
+  const fail = (src.match(/function talkGenFail\(id, why\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(fail && /talkLocalSit/.test(fail), 'talkGenFail مش بيبني محلي');
+  assert(fail && /S\.talkGenFail = /.test(fail), 'عدّاد المحلي مش بيتسجّل');
+  return 'فوري + صامت + تبديل محكوم';
+});
+check('b34: مكتبة المواقف المحلية كاملة لكل موضوع', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const seeds = (src.match(/const TALK_SEEDS = \[([\s\S]*?)\];/) || [])[1] || '';
+  const n = (seeds.match(/'/g) || []).length / 2;
+  const rows = (src.match(/\["[^"]+", "[^"]+", "[^"]+"\]/g) || []).length;
+  assert(rows >= n * 5, 'المواقف المحلية ' + rows + ' والمفروض على الأقل ' + (n * 5));
+  return n + ' موضوع × ٥ جمل';
+});

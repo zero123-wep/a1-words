@@ -14790,12 +14790,11 @@ function talkGenOne(idx, done, id) {
   if (TALK_GEN_BUSY && (Date.now() - (TALK_GEN_AT || 0)) < 30000) { return; }   /* بيجهّز موقف تاني — مفيش رسالة، الطلب بيتساب */
   if (TALK_GEN_BUSY) { TALK_GEN_BUSY = false; TALK_GEN_AT = 0; }
   if (idx < 0) { talkGenFail(gid, 'موضوع مش معروف'); return; }
-  if (typeof aiOnline !== 'function' || !aiOnline()) { talkGenFail(gid, 'محتاج نت'); return; }
+  if (typeof aiOnline !== 'function' || !aiOnline()) { talkGenFail(gid, 'بدون اتصال'); return; }
   const day = talkDay();
   /* من هنا التجهيز بدأ فعلًا — الـtoast بيتعرض بعد التأكد */
   TALK_GEN[gid] = { st: 'busy', at: Date.now() };
   TALK_GEN_BUSY = true; TALK_GEN_AT = Date.now();
-  toast('بنجهز الموقف…'); render();
   const name = TALK_SEEDS[idx];
   const askFull = 'Make ONE A1 English speaking situation for an Egyptian beginner. Topic: «' + name + '».'
     + ' Reply with JSON only (no markdown):'
@@ -14822,7 +14821,7 @@ function talkGenOne(idx, done, id) {
   let settled = false;
   /* المستخدم يشوف الفشل بدري: ٢٥ ثانية للمحاولتين مع بعض */
   /* سقف الحالة: ٢٠ ثانية مهما حصل — وبعدها القفل يفتح ورسالة تظهر */
-  const guard = setTimeout(() => { if (!settled) { settled = true; TALK_GEN_BUSY = false; TALK_GEN_AT = 0; talkGenFail(gid, 'الوقت طال — جرّب تاني'); } }, 20000);
+  const guard = setTimeout(() => { if (!settled) { settled = true; TALK_GEN_BUSY = false; TALK_GEN_AT = 0; talkGenFail(gid, 'انتهى وقت التجهيز'); } }, 20000);
   tryOnce(askFull, 14000, 700)
     .then((o1) => {
       if (talkGenOk(o1)) return o1;
@@ -14832,14 +14831,7 @@ function talkGenOne(idx, done, id) {
     .then((o) => {
       if (settled) return;
       settled = true; clearTimeout(guard);
-      if (!o) {
-        const e = TALK_GEN_LAST_ERR || {};
-        const st = Number(e && (e.status || (String(e.message || '').match(/^http(\d+)/) || [])[1])) || 0;
-        const msg = (st === 429 || st === 503) ? 'الموقف لسه بيتجهز — دوس عليه يكمّل'
-          : (e && (e.timeout || st === 504)) ? 'المدرّب اتأخر — جرّب تاني'
-          : 'مقدرتش أجهّز الموقف — جرّب تاني';
-        talkGenFail(gid, msg); return;
-      }
+      if (!o) { talkGenFail(gid, 'رد مش صالح'); return; }
       const t = {
         id: 's' + idx,
         ar: String(o.ar || name).slice(0, 40),
@@ -14850,13 +14842,17 @@ function talkGenOne(idx, done, id) {
         core: o.core.filter((x) => x && x.say).slice(0, 6).map((x) => ({ ar: String(x.ar || '').slice(0, 140), say: String(x.say).slice(0, 120), hint: String(x.hint || '').slice(0, 120) })),
         at: Date.now()
       };
+      const cur = S.talkGen[t.id];
+      const started = (typeof TSAY !== 'undefined' && TSAY && TSAY.tid === t.id && (TSAY.i > 0 || TSAY.res != null || TSAY.done));
+      if (!talkSwapOk(cur, started)) { TALK_GEN[t.id] = null; return; }
       S.talkGen[t.id] = t;
       const d2 = talkDay(); d2.count = (+d2.count || 0) + 1; save();
       TALK_GEN[t.id] = null;
       if (typeof done === 'function') done();
       else if (route && route.name === 'talk') render();
+      else if (route && route.name === 'tsay' && TSAY && TSAY.tid === t.id) { try { tsayStart(t.id); } catch (e) {} }
     })
-    .catch(() => { if (!settled) { settled = true; clearTimeout(guard); talkGenFail(gid, 'مقدرتش أجهّز الموقف'); } })
+    .catch(() => { if (!settled) { settled = true; clearTimeout(guard); talkGenFail(gid, 'خطأ في النداء'); } })
     .then(() => { clearTimeout(guard); TALK_GEN_BUSY = false; TALK_GEN_AT = 0; });
 }
 function tsbTopic(id) {
@@ -14889,14 +14885,47 @@ function talkDayCards() {
 /* النداء الوحيد المسموح: المستخدم فتح موضوع مالوش نسخة مخزّنة */
 function talkOpen(id) {
   if (!S.talkGen) S.talkGen = {};
-  if (S.talkGen[id]) { tsayStart(id); return; }
-  talkGenOne(+String(id).replace('s', ''), () => { TALK_GEN[id] = null; if (S.talkGen[id]) tsayStart(id); else render(); }, id);
+  const idx = +String(id).replace('s', '');
+  const cur = S.talkGen[id];
+  if (cur && !cur.local) { tsayStart(id); return; }      /* نسخة الموديل موجودة */
+  if (!cur) { S.talkGen[id] = talkLocalSit(idx, id); save(); }
+  tsayStart(id);                                          /* الشات بيفتح على طول */
+  /* الموديل بيحسّن في الخلفية — لو رجّع قبل ما تبدأ، بيتبدّل بهدوء */
+  try { setTimeout(() => { try { talkGenOne(idx, null, id); } catch (e) {} }, 30); } catch (e) {}
 }
 /* فشل التوليد: بنقول السبب ونعرض زر إعادة */
+const TALK_LOCAL = [["Hello, table for one, please.", "أهلاً، طاولة لفرد لو سمحت.", "ابدأ بالتحية"], ["Can I have a coffee, please?", "ممكن قهوة لو سمحت؟", "اطلب حاجة"], ["Do you have tea?", "عندكم شاي؟", "اسأل عن حاجة تانية"], ["How much is it?", "بكام؟", "اسأل عن السعر"], ["Thank you, goodbye.", "شكرًا، سلام.", "اقفل الكلام"], ["Excuse me, where is the bus stop?", "لو سمحت، فين موقف الأتوبيس؟", "اسأل عن المكان"], ["How far is it?", "هو بعيد قد إيه؟", "اسأل عن المسافة"], ["One ticket, please.", "تذكرة واحدة لو سمحت.", "اطلب تذكرة"], ["Which bus goes to the city?", "أنهي أتوبيس بيروح المدينة؟", "اسأل عن الخط"], ["Thank you very much.", "شكرًا جزيلاً.", "اشكر"], ["How much is this?", "ده بكام؟", "اسأل عن السعر"], ["It is too expensive.", "ده غالي أوي.", "قول رأيك"], ["Do you have a smaller size?", "عندك مقاس أصغر؟", "اطلب مقاس"], ["I will take it.", "هاخده.", "قول إنك هتشتري"], ["Can I pay by card?", "ممكن أدفع بالكارت؟", "اسأل عن الدفع"], ["A table for two, please.", "طاولة لاتنين لو سمحت.", "ابدأ بالحجز"], ["Can I see the menu?", "ممكن أشوف المنيو؟", "اطلب المنيو"], ["I would like chicken and rice.", "عايز فراخ ورز.", "اطلب أكل"], ["No spicy, please.", "من غير شطة لو سمحت.", "وضّح طلبك"], ["The bill, please.", "الحساب لو سمحت.", "اطلب الحساب"], ["Where is the gate?", "فين البوابة؟", "اسأل عن المكان"], ["Here is my passport.", "اتفضل الجواز.", "قدّم حاجة"], ["I have one bag.", "معايا شنطة واحدة.", "قول حاجتك"], ["What time is boarding?", "الطيران الساعة كام؟", "اسأل عن الوقت"], ["Thank you for your help.", "شكرًا على مساعدتك.", "اشكر"], ["I have a reservation.", "عندي حجز.", "قول إن عندك حجز"], ["Can I see the room?", "ممكن أشوف الأوضة؟", "اطلب تشوف"], ["Is breakfast included?", "الفطار شامل؟", "اسأل عن الخدمة"], ["The key, please.", "المفتاح لو سمحت.", "اطلب المفتاح"], ["Thank you, good night.", "شكرًا، تصبح على خير.", "اقفل"], ["I do not feel well.", "أنا مش حاسس إني كويس.", "قول حالتك"], ["I have a headache.", "عندي صداع.", "وصف العرض"], ["Since yesterday.", "من امبارح.", "قول من إمتى"], ["Do I need medicine?", "محتاج دوا؟", "اسأل عن العلاج"], ["Thank you, doctor.", "شكرًا يا دكتور.", "اشكر"], ["I need something for a cold.", "عايز حاجة للبرد.", "اطلب دوا"], ["How many times a day?", "كام مرة في اليوم؟", "اسأل عن الجرعة"], ["Is it safe for children?", "آمن للأطفال؟", "اسأل"], ["How much is it?", "بكام؟", "اسأل عن السعر"], ["Thank you.", "شكرًا.", "اشكر"], ["I want to open an account.", "عايز أفتح حساب.", "قول طلبك"], ["What do I need?", "محتاج إيه؟", "اسأل عن المستندات"], ["Here is my ID.", "اتفضل البطاقة.", "قدّم حاجة"], ["How long does it take?", "بياخد وقت قد إيه؟", "اسأل عن الوقت"], ["Thank you for your help.", "شكرًا على مساعدتك.", "اشكر"], ["This is my first day.", "ده أول يوم ليا.", "عرّف بنفسك"], ["Where is my class?", "فين فصلي؟", "اسأل عن المكان"], ["My name is Omar.", "اسمي عمر.", "قول اسمك"], ["Can you repeat that?", "ممكن تعيد؟", "اطلب توضيح"], ["Nice to meet you.", "تشرّفت بمعرفتك.", "اقفل بلطف"], ["Good morning, I am new here.", "صباح الخير، أنا جديد هنا.", "ابدأ بالتحية"], ["Where is my desk?", "فين مكتبي؟", "اسأل عن المكان"], ["I need help with this.", "محتاج مساعدة في ده.", "اطلب مساعدة"], ["What time is the meeting?", "الاجتماع الساعة كام؟", "اسأل عن الوقت"], ["Thank you, see you later.", "شكرًا، أشوفك بعدين.", "اقفل"], ["How much is a month?", "الشهر بكام؟", "اسأل عن السعر"], ["I want to start today.", "عايز أبدأ النهاردة.", "قول طلبك"], ["Where is the locker room?", "فين غرفة تغيير الهدوم؟", "اسأل عن المكان"], ["Can you show me the machine?", "ممكن توريني الجهاز؟", "اطلب مساعدة"], ["Thank you.", "شكرًا.", "اشكر"], ["I want to borrow this book.", "عايز أستعير الكتاب ده.", "قول طلبك"], ["How long can I keep it?", "أقدر أخليه قد إيه؟", "اسأل عن المدة"], ["Do you have books for beginners?", "عندكم كتب للمبتدئين؟", "اسأل"], ["Where do I return it?", "أرجّعه فين؟", "اسأل عن المكان"], ["Thank you.", "شكرًا.", "اشكر"], ["Can I try this on?", "ممكن أجرّبه؟", "اطلب تجربة"], ["It is too big.", "ده كبير أوي.", "قول رأيك"], ["Do you have it in blue?", "عندك منه أزرق؟", "اسأل عن لون"], ["How much is it?", "بكام؟", "اسأل عن السعر"], ["I will take it, thanks.", "هاخده، شكرًا.", "قول إنك هتشتري"], ["Fill it up, please.", "املاها لو سمحت.", "اطلب"], ["Twenty litres, please.", "عشرين لتر لو سمحت.", "حدد الكمية"], ["Can I pay by card?", "ممكن أدفع بالكارت؟", "اسأل عن الدفع"], ["Where is the air pump?", "فين منفاخ الهوا؟", "اسأل عن المكان"], ["Thank you.", "شكرًا.", "اشكر"], ["I want a haircut, please.", "عايز أحلق لو سمحت.", "قول طلبك"], ["Not too short.", "مش قصير أوي.", "وضّح"], ["How much is it?", "بكام؟", "اسأل عن السعر"], ["Just a little shorter.", "أقصر شوية بس.", "وضّح أكتر"], ["Thank you, looks good.", "شكرًا، شكله حلو.", "اشكر"], ["The water is cold today.", "المية ساقعة النهاردة.", "علّق"], ["Do you want to swim?", "عايز تعوم؟", "اسأل"], ["Let us sit here.", "تعالى نقعد هنا.", "اقترح"], ["Be careful, the waves are big.", "خد بالك، الموج كبير.", "حذّر"], ["This is nice.", "ده جميل.", "علّق"], ["Let us walk a little.", "تعالى نمشي شوية.", "اقترح"], ["The weather is nice today.", "الجو حلو النهاردة.", "علّق"], ["Do you have water?", "معاك مية؟", "اسأل"], ["Let us sit under the tree.", "تعالى نقعد تحت الشجرة.", "اقترح"], ["Time to go home.", "وقت نروح البيت.", "اقفل"], ["I lost my bag.", "شنطتي ضاعت.", "قول المشكلة"], ["It was near the station.", "كانت جنب المحطة.", "حدد المكان"], ["Here is my passport.", "اتفضل الجواز.", "قدّم حاجة"], ["Can you help me?", "ممكن تساعدني؟", "اطلب مساعدة"], ["Thank you very much.", "شكرًا جزيلاً.", "اشكر"], ["I want to send this letter.", "عايز أبعت الجواب ده.", "قول طلبك"], ["How much is a stamp?", "الطابع بكام؟", "اسأل عن السعر"], ["It is for Cairo.", "رايح القاهرة.", "حدد الوجهة"], ["How many days does it take?", "بياخد كام يوم؟", "اسأل عن الوقت"], ["Thank you.", "شكرًا.", "اشكر"], ["Where is the milk?", "فين اللبن؟", "اسأل عن المكان"], ["Do you have fresh bread?", "عندكم عيش طازة؟", "اسأل"], ["Two kilos of rice, please.", "اتنين كيلو رز لو سمحت.", "اطلب"], ["How much in total?", "الإجمالي كام؟", "اسأل عن السعر"], ["Thank you, bye.", "شكرًا، سلام.", "اقفل"], ["One falafel sandwich, please.", "ساندويتش طعمية واحد لو سمحت.", "اطلب"], ["With cheese, please.", "بالجبنة لو سمحت.", "حدد"], ["Is it hot?", "ده سخن؟", "اسأل"], ["How much?", "بكام؟", "اسأل عن السعر"], ["Thank you.", "شكرًا.", "اشكر"], ["My car is broken.", "عربيتي عطلانة.", "قول المشكلة"], ["It makes a strange noise.", "بتعمل صوت غريب.", "وصف المشكلة"], ["How long will it take?", "هياخد وقت قد إيه؟", "اسأل عن الوقت"], ["How much will it cost?", "هيكلف كام؟", "اسأل عن السعر"], ["Thank you.", "شكرًا.", "اشكر"], ["Where is the elevator?", "فين الأسانسير؟", "اسأل عن المكان"], ["I am just looking.", "أنا بتفرج بس.", "قول للموظف"], ["Can I try this?", "ممكن أجرّب ده؟", "اطلب"], ["Where is the exit?", "فين الخروج؟", "اسأل"], ["Thank you.", "شكرًا.", "اشكر"], ["Just a trim, please.", "قصّ خفيف بس لو سمحت.", "اطلب"], ["The same style, please.", "نفس القصة لو سمحت.", "وضّح"], ["A little shorter on top.", "أقصر شوية من فوق.", "وضّح أكتر"], ["How much is it?", "بكام؟", "اسأل عن السعر"], ["Thank you.", "شكرًا.", "اشكر"], ["I need to see a doctor.", "محتاج أشوف دكتور.", "قول طلبك"], ["I have a fever.", "عندي حرارة.", "وصف العرض"], ["It started last night.", "بدأ من ليلة امبارح.", "قول من إمتى"], ["Where is the lab?", "فين المعمل؟", "اسأل عن المكان"], ["Thank you.", "شكرًا.", "اشكر"], ["Two tickets to Alexandria, please.", "تذكرتين للإسكندرية لو سمحت.", "اطلب تذاكر"], ["What time does it leave?", "بيتحرك الساعة كام؟", "اسأل عن الوقت"], ["Which platform?", "أنهي رصيف؟", "اسأل عن المكان"], ["Is it direct?", "مباشر؟", "اسأل"], ["Thank you.", "شكرًا.", "اشكر"], ["To the airport, please.", "للمطار لو سمحت.", "قول الوجهة"], ["How much to the center?", "للداخل بكام؟", "اسأل عن السعر"], ["Stop here, please.", "قف هنا لو سمحت.", "اطلب"], ["Can you wait five minutes?", "ممكن تستنى خمس دقايق؟", "اطلب"], ["Thank you.", "شكرًا.", "اشكر"], ["Hello, I am your new neighbour.", "أهلاً، أنا جارك الجديد.", "عرّف بنفسك"], ["Nice to meet you.", "تشرّفت بمعرفتك.", "اقفل بلطف"], ["Do you need any help?", "محتاج أي مساعدة؟", "اعرض مساعدة"], ["See you tomorrow.", "أشوفك بكرة.", "اقفل"], ["Good night.", "تصبح على خير.", "اقفل"], ["Happy birthday!", "كل سنة وأنت طيب!", "ابدأ بالتحية"], ["This gift is for you.", "الهدية دي ليك.", "قدّم الهدية"], ["How old are you today?", "عندك كام سنة النهاردة؟", "اسأل"], ["The cake is delicious.", "التورتة لذيذة.", "علّق"], ["Thank you for coming.", "شكرًا إنك جيت.", "اقفل"]];
+/* قرار التبديل: بنبدّل بس لو اللي موجود محلي والمستخدم لسه ما بدأش */
+function talkSwapOk(cur, started) {
+  if (started && cur && cur.local) return false;
+  if (cur && !cur.local) return false;
+  return true;
+}
+/* ===== b34: موقف محلي جاهز من اسم الموضوع — الشات بيفتح على طول ===== */
+function talkLocalSit(idx, gid) {
+  const seed = TALK_SEEDS[idx] || 'موقف';
+  const base = (idx >= 0 ? idx : 0) * 5;
+  const rows = TALK_LOCAL.slice(base, base + 5);
+  const safe = rows.length === 5 ? rows : TALK_LOCAL.slice(0, 5);
+  const toItem = (r) => ({ ar: String(r[1]), say: String(r[0]), hint: String(r[2]) });
+  return {
+    id: gid,
+    ar: seed,
+    en: seed,
+    kind: 'موقف بسيط',
+    start: { en: safe[0][0], ar: safe[0][1] },
+    openers: [toItem(safe[0])],
+    core: safe.slice(1).map(toItem),
+    at: Date.now(),
+    local: 1
+  };
+}
 function talkGenFail(id, why) {
-  TALK_GEN[id] = { st: 'fail', msg: why || 'التوليد ماحصلش', at: Date.now() };
-  /* سجل مرئي: عدد مرات فشل تجهيز المواقف — بيتعرض في الإعدادات */
+  /* b34: مفيش فشل ظاهر — الموقف بيتبني محليًا على طول، والعدّاد بيفضل بيتسجل */
+  if (!S.talkGen) S.talkGen = {};
   try { S.talkGenFail = (+S.talkGenFail || 0) + 1; S.talkGenFailAt = Date.now(); S.talkGenFailWhy = String(why || '').slice(0, 60); save(); } catch (e) {}
+  TALK_GEN[id] = null;
+  if (!S.talkGen[id]) S.talkGen[id] = talkLocalSit(+String(id).replace('s', ''), id);
   try { render(); } catch (e) {}
 }
 function talkNewTopic() {
@@ -15443,7 +15472,7 @@ function callListen() {
     if (TALK.silTimer) { clearTimeout(TALK.silTimer); TALK.silTimer = null; }
     if (res.state === 'done') {
       const said = String(res.heard || '').replace(/\s+/g, ' ').trim();
-      if (!said) { TALK.st = 'listen'; TALK.enc = 'مسمعتش حاجة. جرّب تاني.'; render(); callRelisten(700); return; }
+      if (!said) { TALK.st = 'listen'; TALK.enc = ''; render(); callRelisten(700); return; }
       /* صدى صوتنا نفسه: نفس آخر سطر اتكلم — مش مدخل المستخدم */
       const normT = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
       const lastSaid = TALK.msgs.filter((m) => m.role === 'assistant').slice(-1)[0];
@@ -15555,6 +15584,10 @@ function screenConv(n) {
   </div>`;
 }
 function screenTalk() {
+  /* b34: أي حالة فشل قديمة من نسخة سابقة تتمسح — الكارت يترجع طبيعي */
+  try {
+    Object.keys(TALK_GEN || {}).forEach((k) => { if (TALK_GEN[k] && TALK_GEN[k].st === 'fail') delete TALK_GEN[k]; });
+  } catch (e) {}
   if (!TALK) {
     const ts = talkTopics();
     /* كل المواقف ظاهرة من أول يوم — مش ٣ في اليوم. مفيش أي نداء موديل هنا */
@@ -15581,13 +15614,10 @@ function screenTalk() {
       ${list.map((x) => {
         const pr = x.ready ? tsbProg(x.id) : { total: 0, pct: 0 };
         const gs = TALK_GEN[x.id] || null;
-        const sub = x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind))
-          : (gs && gs.st === 'busy') ? 'بنجهز الموقف…'
-          : (gs && gs.st === 'fail') ? (bdi(gs.msg || 'ماتجهزش') + ' — دوس تحاول تاني')
-          : 'دوس تبدأ';
-        const subColor = (gs && gs.st === 'fail') ? 'var(--danger)' : 'var(--muted)';
+        const sub = x.ready ? (fmt(pr.total) + ' جُمل · ' + bdi(x.kind)) : 'دوس تبدأ';
+        const subColor = 'var(--muted)';
         return `<button class="card" style="width:100%;text-align:right;padding:11px 14px;margin-bottom:9px;border-radius:16px;display:flex;flex-direction:row;align-items:center;gap:10px;font-family:inherit;color:var(--ink)" data-tsaystart="${x.id}">
-          <span class="wico" style="width:34px;height:34px;flex:none">${ico((gs && gs.st === 'fail') ? 'bolt' : 'play', 15)}</span>
+          <span class="wico" style="width:34px;height:34px;flex:none">${ico('play', 15)}</span>
           <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
           <span style="font-size:14px;font-weight:800;line-height:1.5">${bdi(x.ar)}</span>
           <span style="font-size:11.5px;color:${subColor};font-weight:600">${sub}</span>
@@ -16634,9 +16664,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.352';
+const APP_VER = '5.353';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'cb15aea';
+const BUILD_SHA = '920e6e1';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -17596,7 +17626,8 @@ document.addEventListener('visibilitychange', () => {
   try {
     if (typeof TALK_GEN_BUSY !== 'undefined' && TALK_GEN_BUSY && (Date.now() - (TALK_GEN_AT || 0)) > 10000) {
       TALK_GEN_BUSY = false; TALK_GEN_AT = 0;
-      Object.keys(TALK_GEN || {}).forEach((k) => { if (TALK_GEN[k] && TALK_GEN[k].st === 'busy') TALK_GEN[k] = { st: 'fail', msg: 'الوقت طال — جرّب تاني', at: Date.now() }; });
+      /* b34: القفل المعلّق بيتمسح بهدوء — الكارت يترجع «دوس تبدأ»، مفيش حالة فشل */
+      Object.keys(TALK_GEN || {}).forEach((k) => { if (TALK_GEN[k] && TALK_GEN[k].st === 'busy') delete TALK_GEN[k]; });
       try { render(); } catch (e) {}
     }
   } catch (e) {}
