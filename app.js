@@ -1336,7 +1336,7 @@ function recoKick() {
       + 'SKILL COVERAGE: ' + covTxt + '\n'
       + 'CURRENT UNIT: ' + f.unitNow + '\n'
       + 'LAST MISTAKES (newest first):\n' + misTxt;
-    aiQueue(() => aiCall(coachMsgs(msg), { timeout: 16000, maxTokens: 260 }), 0).then((raw) => {
+    aiQueue(() => aiCall(coachMsgs(msg), { timeout: 16000, maxTokens: 260, tag: 'reco' }), 0).then((raw) => {
       RECO_BUSY = 0;
       const o = recoParse(raw);
       if (!o) return;
@@ -3139,6 +3139,8 @@ function screenSettings() {
     <p class="sub">شكل التطبيق والصوت وبياناتك</p>
 
 
+    ${aiModelsCard()}
+
     <div class="card" style="margin-top:12px;padding:16px">
       <div class="between"><b style="font-size:13.5px">النطق والأصوات</b>
         <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:12px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
@@ -3421,6 +3423,8 @@ function sentMark(t) {
   } catch (e) { return false; }
 }
 /* ===== b36: «مكتبة الجمل» — رفوف + رف مفتوح + عارض. نفس الـ٤٥٠ جملة بالحرف ===== */
+/* b36: عنوان عربي لكل وحدة برقمها — من ملف المستخدم (a1-units-45-arabic) */
+const UAR_N = {"1": "التحيات والتعريف بالنفس", "2": "التحيات والتعريف بالنفس", "3": "التحيات والتعريف بالنفس", "4": "الأرقام من ٠ إلى مليون + الأرقام والفلوس", "5": "الأرقام والفلوس", "6": "الأرقام الترتيبية + أيام الأسبوع + الشهور والفصول", "7": "الوقت والتواريخ", "8": "الوقت والتواريخ", "9": "الوقت والتواريخ", "10": "العيلة", "11": "العيلة", "12": "الضمائر وأدوات الاستفهام", "13": "الضمائر وأدوات الاستفهام", "14": "الأفعال الشائعة", "15": "الأفعال الشائعة", "16": "الأفعال الشائعة", "17": "البيت والأثاث", "18": "البيت والأثاث", "19": "الأكل والشرب", "20": "الأكل والشرب", "21": "الأكل والشرب", "22": "الملابس", "23": "الملابس", "24": "الجسم والصحة", "25": "الجسم والصحة", "26": "المدينة والأماكن", "27": "المدينة والأماكن", "28": "السفر والمواصلات", "29": "السفر والمواصلات", "30": "التسوق", "31": "الشغل والمكتب", "32": "الشغل والمكتب", "33": "المدرسة والجامعة", "34": "المدرسة والجامعة", "35": "المدرسة والجامعة", "36": "الهوايات", "37": "الهوايات", "38": "الطقس", "39": "الحيوانات والطبيعة", "40": "الصفات", "41": "الصفات", "42": "حروف الجر والروابط", "43": "حروف الجر والروابط", "44": "كلمات ومفاهيم عامة", "45": "كلمات ومفاهيم عامة"};
 const SENT_STOP = ('i you he she it we they me him her us them my your his its our their this that these those a an the '
   + 'am is are was were be been do does did not no yes and or but to of in on at for with from by about as so very too '
   + 'here there what where when who how why can could will would should must have has had please thanks thank ok oh').split(' ');
@@ -3576,7 +3580,7 @@ function screenSent() {
     </div>
     ${SENTQ ? (res.length
       ? `<div class="sect" style="margin:14px 0 8px"><span class="st">${cnt(res.length, 'sentence')}</span></div>
-         ${res.map((s) => svRow(s, SENTQ)).join('')}`
+         <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">${res.map((s, i) => svCardHtml(s, SENTQ, s.u, i)).join('')}</div>`
       : `<p class="svempty">مفيش جملة فيها الكلمة دي — جرّب كلمة تانية.</p>`) : ''}
     ${!SENTQ ? `
     ${rev.length ? `<button class="qrow" data-svreview="1" style="margin-top:14px">
@@ -3594,12 +3598,33 @@ function screenSent() {
       const n = Number(u.unit);
       const c = (u.sentences || []).length;
       const done = sentDoneInUnit(n);
-      const open = (typeof unitUnlocked === 'function') ? unitUnlocked(n) : true;
-      return `<button class="qrow" ${open ? `data-sentshelf="${n}"` : 'disabled'} style="${open ? '' : 'opacity:.55'}">
-        <span class="ic" style="color:${open ? 'var(--violet)' : 'var(--muted)'}">${ico(open ? 'book' : 'lock', 18)}</span>
-        <span class="tx"><b>وحدة ${fmt(n)}</b><i>${c ? cnt(c, 'sentence') : 'لسه فاضية'}${done ? ' · خلصت ' + fmt(done) : ''}</i></span>
+      /* b36: مفيش أقفال — كل رف بيتفتح في أي وقت، واللي لسه مابدأهوش باهت شوية بس */
+      const started = done > 0 || (typeof unitPassed === 'function' && UNITS_N[n] && unitPassed(UNITS_N[n].id));
+      const ttl = UAR_N[n] || '';
+      return `<button class="qrow" data-sentshelf="${n}" style="${started ? '' : 'opacity:.6'}">
+        <span class="ic" style="color:${started ? 'var(--violet)' : 'var(--muted)'}">${ico('book', 18)}</span>
+        <span class="tx"><b>وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</b><i>${c ? cnt(c, 'sentence') : 'لسه فاضية'}${done ? ' · خلصت ' + fmt(done) : ''}</i></span>
       </button>`;
     }).join('')}` : ''}
+  </div>`;
+}
+/* b36: كارت الجملة الكامل — نفسه في الرف وفي نتايج البحث */
+function svCardHtml(s, hl, n, i) {
+  const h = svSentenceHtml(s, hl, true);
+  const open = !!SVTR[s.id];
+  return `<div class="svc" data-svcard2="${escH(s.id)}">
+    <button class="svopen2" data-svopen="${escH(s.id)}" data-svu="${Number(n) || 0}" data-svi="${(i == null) ? '' : i}" aria-label="افتحها كبيرة">${ico('chev', 14)}</button>
+    <div class="svct2"><span class="sven2" dir="ltr">${h.en}</span></div>
+    <div class="svcb">
+      <button class="svmini" data-svsay2="${escH(s.en)}" aria-label="اسمع">${ico('vol', 16)}</button>
+      <button class="svmini2" data-svtr2="${escH(s.id)}">الترجمة</button>
+      ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
+    </div>
+    <div class="svtr2${open ? ' on' : ''}" dir="rtl"><span>${escH(s.ar)}</span></div>
+    <div class="svask${open ? ' on' : ''}">
+      <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
+      <button data-svunk="${escH(s.id)}">مش عارفها</button>
+    </div>
   </div>`;
 }
 /* صف جملة مختصر في الرفوف / البحث */
@@ -3619,24 +3644,7 @@ function screenSentUnit(n) {
     <p class="h1" style="margin-top:12px">رف وحدة ${fmt(n)}</p>
     <p class="sub">${cnt(list.length, 'sentence')} في الرف ده — دوس على الكارت تظهر الترجمة، والسهم يفتحها كبيرة.</p>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
-      ${list.map((s, i) => {
-        const h = svSentenceHtml(s, '', true);
-        const open = !!SVTR[s.id];
-        return `<div class="svc" data-svcard2="${escH(s.id)}">
-          <button class="svopen2" data-svopen="${escH(s.id)}" data-svu="${n}" data-svi="${i}" aria-label="افتحها كبيرة">${ico('chev', 15)}</button>
-          <div class="svct2"><span class="sven2" dir="ltr">${h.en}</span></div>
-          <div class="svcb">
-            <button class="svmini" data-svsay2="${escH(s.en)}" aria-label="اسمع">${ico('vol', 16)}</button>
-            <button class="svmini2" data-svtr2="${escH(s.id)}">الترجمة</button>
-            ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
-          </div>
-          <div class="svtr2${open ? ' on' : ''}" dir="rtl">${escH(s.ar)}</div>
-          <div class="svask${open ? ' on' : ''}">
-            <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
-            <button data-svunk="${escH(s.id)}">مش عارفها</button>
-          </div>
-        </div>`;
-      }).join('')}
+      ${list.map((s, i) => svCardHtml(s, '', n, i)).join('')}
     </div>
   </div>`;
 }
@@ -3652,7 +3660,7 @@ function screenSentView() {
     </div>
     <div class="svcard" data-svcard="1">
       <p class="sven" dir="ltr">${h.en}</p>
-      <div class="svtr${SV.tr ? ' on' : ''}" dir="rtl">${escH(s.ar)}</div>
+      <div class="svtr${SV.tr ? ' on' : ''}" dir="rtl"><span>${escH(s.ar)}</span></div>
       <div class="svask${SV.tr ? ' on' : ''}">
         <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
         <button data-svunk="${escH(s.id)}">مش عارفها</button>
@@ -12133,7 +12141,7 @@ async function aiOpenReview(text, question) {
     + '\nFirst line: OK (understandable, no clear grammar mistake) or MISTAKE.'
     + '\nThen up to 3 lines, each ONE short note in Egyptian Arabic about a clear mistake in HIS OWN sentence (verb form, wrong word, preposition, word order, never punctuation, capitalization or run-on). No praise, no greeting, no model sentence, no «الصح».';
   try {
-    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short A1 English sentence. The learner speaks their answer by voice dictation. Ignore punctuation, capitalization and run-on sentences completely — never mention them. Judge only the words and the grammar. Output only OK or MISTAKE on the first line, then up to 3 very short notes in Egyptian Arabic.' }, { role: 'user', content: msg }], { timeout: 14000 }), 1);
+    const raw = await aiQueue(() => aiCall([{ role: 'system', content: 'You grade one short A1 English sentence. The learner speaks their answer by voice dictation. Ignore punctuation, capitalization and run-on sentences completely — never mention them. Judge only the words and the grammar. Output only OK or MISTAKE on the first line, then up to 3 very short notes in Egyptian Arabic.' }, { role: 'user', content: msg }], { timeout: 14000, tag: 'pron' }), 1);
     const lines = String(raw || '').replace(/```/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
     if (!lines.length) return null;
     const first = lines[0].toLowerCase();
@@ -12589,6 +12597,7 @@ function aiPost(ep, msgs, ms, opt) {
     }).then((r) => {
       if (!r.ok) {
         return r.text().then((t) => {
+          try { aiUseRec((opt && opt.tag) || 'other', false); } catch (e3) {}
           let body = null; try { body = JSON.parse(t); } catch (err) { body = t; }
           const e = new Error('http' + r.status);
           e.status = r.status; e.body = body;
@@ -12606,9 +12615,11 @@ function aiPost(ep, msgs, ms, opt) {
     }).then((j) => {
       if (done) return;
       done = true; clearTimeout(t);
+      const tag0 = (opt && opt.tag) || 'other';
       const c = (j && typeof j.content === 'string') ? j.content
         : (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
-      if (!c) { rej(new Error('empty')); return; }
+      if (!c) { try { aiUseRec(tag0, false); } catch (e3) {} rej(new Error('empty')); return; }
+      try { aiUseRec(tag0, true); } catch (e3) {}
       res(String(c));
     }).catch((e) => {
       if (done) return;
@@ -12738,6 +12749,66 @@ function aiRest(ep, min) {
 function aiRested(ep) { try { return Number(AI_REST[aiRestName(ep)] || 0) > Date.now(); } catch (e) { return false; } }
 function aiCooling() { return AI_COOL > Date.now(); }
 function aiCool(min) { AI_COOL = Date.now() + (min || 10) * 60000; try { S.aiCoolAt = Date.now(); save(); } catch (e) {} }
+/* b36: سجل استخدام النماذج — كل رقم هنا من نداء حقيقي، مفيش حاجة مكتوبة بالإيد */
+const AI_PURPOSES = [
+  ['reco', 'توصية الدرس', 'بتختار درس واحد من غلطاتك'],
+  ['fix', 'تصحيح الكتابة', 'بتصلّح الجملة اللي كتبتها'],
+  ['talk', 'المحادثة', 'بترد عليك في الكلام'],
+  ['pron', 'النطق', 'بتقيّم نطقك']
+];
+function aiUseMap() { if (!S.aiUse || typeof S.aiUse !== 'object') S.aiUse = {}; return S.aiUse; }
+function aiUseRec(tag, ok) {
+  try {
+    const m = aiUseMap();
+    const d = todayKey();
+    if (m.day !== d) { m.day = d; m.n = {}; }
+    if (!m.n || typeof m.n !== 'object') m.n = {};
+    const k = String(tag || 'other');
+    const r = m.n[k] || { n: 0, ok: 0, last: 0, lastOk: 0 };
+    r.n++; r.last = Date.now();
+    if (ok) { r.ok++; r.lastOk = r.last; }
+    m.n[k] = r;
+    m.last = r.last;
+    save();
+  } catch (e) {}
+}
+function aiAgo(t) {
+  if (!t) return '—';
+  const d = Math.max(0, Date.now() - Number(t));
+  const m = Math.floor(d / 60000);
+  if (m < 1) return 'منذ لحظات';
+  if (m === 1) return 'منذ دقيقة';
+  if (m < 60) return 'منذ ' + fmt(m) + ' دقيقة';
+  const h = Math.floor(m / 60);
+  if (h === 1) return 'منذ ساعة';
+  if (h < 24) return 'منذ ' + fmt(h) + ' ساعة';
+  const dd = Math.floor(h / 24);
+  return dd === 1 ? 'منذ يوم' : 'منذ ' + fmt(dd) + ' يوم';
+}
+function aiUseRows() {
+  const m = aiUseMap();
+  const n = (m.n && typeof m.n === 'object') ? m.n : {};
+  let best = '', bestN = 0;
+  Object.keys(n).forEach((k) => { const v = Number((n[k] || {}).n || 0); if (v > bestN) { bestN = v; best = k; } });
+  return AI_PURPOSES.map(([k, name, why]) => {
+    const r = n[k] || null;
+    return { k: k, name: name, why: why, n: r ? Number(r.n || 0) : 0, ok: r ? Number(r.ok || 0) : 0,
+      last: r ? Number(r.last || 0) : 0, lastOk: r ? Number(r.lastOk || 0) : 0,
+      green: !!(r && Number(r.ok || 0) > 0 && Number(r.lastOk || 0) >= Number(r.last || 0)),
+      top: !!best && best === k && bestN > 0 };
+  });
+}
+function aiModelsCard() {
+  const rows = aiUseRows();
+  const last = Number((aiUseMap() || {}).last || 0);
+  return `<div class="card" style="margin-top:12px;padding:16px">
+    <div class="between"><b style="font-size:13.5px">النماذج</b><span class="kbd" style="font-size:11.5px">${last ? 'آخر نداء: ' + aiAgo(last) : 'مفيش أي نداء لسه'}</span></div>
+    ${rows.map((r) => `<div class="between" style="margin-top:14px;gap:10px;align-items:flex-start">
+      <span class="grow" style="min-width:0"><b style="font-size:13px;display:block"><i class="aidot${r.green ? ' on' : ''}"></i>${r.name}${r.top ? '<span class="kbd" style="font-size:10.5px;margin-inline-start:6px">الأكتر استخدامًا</span>' : ''}</b><span class="kbd" style="display:block;line-height:1.7;font-size:11.5px">${r.why}${r.n === 0 ? ' · مااتنداش لسه' : (r.green ? '' : ' · آخر محاولة فشلت')}</span></span>
+      <span class="kbd" style="font-size:11.5px;text-align:left;flex:none;line-height:1.7">${r.last ? aiAgo(r.last) : '—'}<br>${r.n ? fmt(r.n) + ' مرة النهاردة' : '—'}</span>
+    </div>`).join('')}
+  </div>`;
+}
 function aiOnline() {
   try {
     if (navigator.onLine === false) return false;
@@ -12773,7 +12844,7 @@ async function aiFreeWrite(text, opt) {
     + ' Write ONE line in Egyptian Arabic: say if the meaning is understandable, name at most ONE clear mistake (or say مفيش غلط واضح),'
     + ' and if useful add a short English sentence labelled «مثال:» — never label it «الصح».';
   try {
-    const raw = await aiQueue(() => aiCall(coachMsgs(msg), { timeout: 14000 }), (o.prio == null ? 1 : o.prio));
+    const raw = await aiQueue(() => aiCall(coachMsgs(msg), { timeout: 14000, tag: 'talk' }), (o.prio == null ? 1 : o.prio));
     const clean = String(raw || '').replace(/```/g, '').trim().replace(/\s+/g, ' ').slice(0, 260);
     return clean || null;
   } catch (e) { return null; }
@@ -13221,7 +13292,7 @@ function talkEnFix(i) {
   const ctxFix = (askedFix.length ? ('ASKED ALREADY: ' + askedFix.map((q) => '"' + String(q).slice(0, 48) + '"').join(' | ') + '. ') : '') + (typeof coachContext === 'function' ? coachContext() : '');
   const msgsFix = [{ role: 'system', content: talkSys(topic, 'Answer the learner now. JSON only, same three fields.') }, { role: 'system', content: String(ctxFix).slice(0, 1150) }]
     .concat(histFix).slice(0, 8);
-  aiQueue(() => aiCall(msgsFix, { timeout: 12000, maxTokens: 300, expect: 'json' }), 1).then((raw) => {
+  aiQueue(() => aiCall(msgsFix, { timeout: 12000, maxTokens: 300, expect: 'json', tag: 'fix' }), 1).then((raw) => {
     if (!TALK) return;
     const m = TALK.msgs[i];
     if (!m || m.role !== 'assistant') return;

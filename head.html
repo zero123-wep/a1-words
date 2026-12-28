@@ -1515,8 +1515,9 @@ body.has-updbar .md,body.has-updbar .screen{padding-top:58px}
 .svcard{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:26px 18px;text-align:center;touch-action:pan-y}
 .sven{font-size:30px;line-height:1.5;font-weight:800;letter-spacing:-.2px;text-align:center;margin:0}
 .svkey{font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;color:var(--violet);background:rgba(139,124,255,.16);border:0;border-radius:10px;padding:0 4px;margin:0;cursor:pointer}
-.svtr{font-size:17px;line-height:1.8;color:var(--ink2);font-weight:600;min-height:34px;opacity:0;transform:translateY(10px);transition:opacity .28s ease-out,transform .28s ease-out;pointer-events:none}
-.svtr.on{opacity:1;transform:none;pointer-events:auto}
+.svtr{display:grid;grid-template-rows:0fr;font-size:17px;line-height:1.8;color:var(--ink2);font-weight:600;opacity:0;transition:grid-template-rows .28s ease-out,opacity .28s ease-out}
+.svtr>span{overflow:hidden;display:block}
+.svtr.on{grid-template-rows:1fr;opacity:1}
 .svtr.on{display:block}
 .svrow{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px}
 .svnav{width:52px;height:52px;min-width:52px;min-height:52px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);display:grid;place-items:center;cursor:pointer}
@@ -1543,13 +1544,16 @@ body.has-updbar .md,body.has-updbar .screen{padding-top:58px}
 .svmini.on,.svmini2.on{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
 .svkey2{color:var(--violet);background:rgba(139,124,255,.16);border-radius:8px;padding:0 3px;font-weight:800}
 .svmini2{min-height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--sunken);color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-.svtr2{margin-top:10px;font-size:13.5px;line-height:1.9;color:var(--ink2);font-weight:600;min-height:40px;opacity:0;transform:translateY(10px);transition:opacity .28s ease-out,transform .28s ease-out;pointer-events:none}
-.svtr2.on{opacity:1;transform:none;pointer-events:auto}
+.svtr2{display:grid;grid-template-rows:0fr;margin-top:0;font-size:13.5px;line-height:1.9;color:var(--ink2);font-weight:600;opacity:0;transition:grid-template-rows .28s ease-out,opacity .28s ease-out,margin-top .28s ease-out}
+.svtr2>span{overflow:hidden;display:block}
+.svtr2.on{grid-template-rows:1fr;opacity:1;margin-top:10px}
 .svask{display:flex;gap:8px;margin-top:0;height:0;overflow:hidden;opacity:0;transition:opacity .24s ease-out}
 .svask.on{opacity:1;margin-top:10px;height:auto;overflow:visible}
 .svask button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--sunken);color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .svask button.yes{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
 .svc{position:relative}
+.aidot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-inline-end:7px;vertical-align:middle}
+.aidot.on{background:#22c55e}
 .svopen2{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .svopen2 svg{transform:rotate(180deg)}
 .svct2{width:100%;padding:0 34px;text-align:right;cursor:pointer}

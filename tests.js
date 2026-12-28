@@ -2387,8 +2387,8 @@ check('b31/b36: مكتبة الجمل — بحث + حصيلتي + رفوف + ع�
   assert(/data-svsaved/.test(lib), 'مفيش «حصيلتي»');
   assert(/data-sentshelf/.test(lib), 'مفيش رفوف');
   assert(/جمل النهاردة/.test(lib), 'مفيش قسم جمل النهاردة');
-  assert(shelf && /data-svtr2/.test(shelf) && /data-svcard2/.test(shelf), 'الرف المفتوح مش فيه ترجمة/كشف بالضغط');
-  assert(/data-svknow/.test(shelf) && /data-svunk/.test(shelf), 'الرف المفتوح مش فيه تقييم ذاتي');
+  assert(shelf && /svCardHtml\(s, '', n, i\)/.test(shelf) && /data-svcard2/.test(src), 'الرف المفتوح مش بيستخدم كارت فيه كشف بالضغط');
+  assert(/function svCardHtml\(s, hl, n, i\)/.test(src) && /data-svknow/.test(src) && /data-svunk/.test(src), 'الكارت مش فيه تقييم ذاتي');
   assert(!/data-svsave/.test(shelf), 'لسه فيه زر حفظ قديم (اتشال في b36)');
   assert(/sentReviewList/.test(src) && /data-svreview/.test(src), 'مفيش رف محتاجة مراجعة');
   assert(view && /data-svsay/.test(view) && /data-svprev/.test(view) && /data-svnext/.test(view), 'العارض مش فيه صوت/تنقّل');
@@ -2603,4 +2603,17 @@ check('b31b: الفيديو بيشتغل من youtube-nocookie', () => {
   assert(src.indexOf("'https://www.youtube.com/embed/'") < 0, 'لسه فيه embed قديم');
   assert(/iv_load_policy=3/.test(src), 'مفيش إخفاء للتعليقات');
   return 'nocookie + rel=0 + iv_load_policy=3';
+});
+
+check('b36: قسم «النماذج» بيقرا من سجل نداءات حقيقي مش أرقام مكتوبة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function aiUseRec\(tag, ok\)/.test(src), 'مفيش تسجيل نداءات');
+  assert(/aiUseRec\(tag0, true\)/.test(src), 'النداء الناجح مش بيتسجل');
+  assert(/aiUseRec\(\(opt && opt\.tag\) \|\| 'other', false\)/.test(src), 'النداء الفاشل مش بيتسجل');
+  assert(/function aiModelsCard\(\)/.test(src) && /\$\{aiModelsCard\(\)\}/.test(src), 'الكارت مش مركّب في الإعدادات');
+  assert(/AI_PURPOSES/.test(src) && /توصية الدرس/.test(src) && /تصحيح الكتابة/.test(src) && /المحادثة/.test(src) && /النطق/.test(src), 'مفيش صفوف المسارات');
+  assert(/tag: 'reco'/.test(src) && /tag: 'fix'/.test(src) && /tag: 'talk'/.test(src) && /tag: 'pron'/.test(src), 'المسارات مش موسومة');
+  assert(!/aidot on">/.test(src), 'نقطة خضرا مكتوبة بالإيد');
+  assert(/آخر نداء/.test(src) && /مااتنداش لسه/.test(src) && /الأكتر استخدامًا/.test(src), 'نصوص الحالة ناقصة');
+  return 'سجل حقيقي + نقطة من الحالة + أكتر استخدامًا';
 });

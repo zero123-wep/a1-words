@@ -90,7 +90,7 @@ window.addEventListener('load', function(){
       check('صف «حصيلتي» موجود', !!q('[data-svsaved]') && /حصيلتي/.test(clean(q('[data-svsaved]').textContent)), '');
       var shelves = qa('.qrow').filter(function(b){ return /^وحدة/.test(clean(b.textContent)); });
       check('٤٥ رف وحدة معروضين', shelves.length === 45, 'عدد ' + shelves.length);
-      check('الرفوف المفتوحة بس هي اللي بتتفتح (١-٤ لأن ١-٣ خلصوا)', qa('[data-sentshelf]').length === 4 && qa('.qrow[disabled]').length === 41, 'مفتوح ' + qa('[data-sentshelf]').length + ' · مقفول ' + qa('.qrow[disabled]').length);
+      check('كل الرفوف مفتوحة (مفيش أقفال)', qa('[data-sentshelf]').length === 45 && qa('.qrow[disabled]').length === 0, 'مفتوح ' + qa('[data-sentshelf]').length + ' · مقفول ' + qa('.qrow[disabled]').length);
       check('جمل النهاردة ظاهرة (فيها جمل كلماتها كلها متعلمة)', /جمل النهاردة/.test(t1), '');
       var studied = sentStudiedList();
       check('جمل النهاردة ≤ ١٠ ومش فاضية', studied.length > 0 && studied.length <= 10, 'عدد ' + studied.length);
@@ -100,16 +100,17 @@ window.addEventListener('load', function(){
 
       /* ---------- ٢) البحث ---------- */
       type('think');
-      var rows = qa('.svrowc');
+      var rows = qa('.svc');
       check('البحث بالإنجليزي بيرجّع نتايج', rows.length > 0, 'عدد ' + rows.length);
       check('كل نتيجة فيها كلمة البحث', rows.length > 0 && rows.every(function(r){ return /think/i.test(clean(r.textContent)); }), clean((rows[0]||{textContent:''}).textContent).slice(0,50));
-      check('كلمة البحث متلوّنة في النتيجة', qa('.svrowc b.svkey2').some(function(b){ return /think/i.test(clean(b.textContent)); }), '');
+      check('كلمة البحث متلوّنة في النتيجة', qa('.svc b.svkey2').some(function(b){ return /think/i.test(clean(b.textContent)); }), '');
       var cntTxt = clean((q('.sect .st') || { textContent:'' }).textContent);
       check('عدد النتايج مكتوب في العنوان', cntTxt === cnt(rows.length, 'sentence') || rows.length > 60, cntTxt + ' ↔ ' + cnt(rows.length, 'sentence'));
+      check('نتيجة البحث كارت كامل (صوت + ترجمة + تقييم)', !!rows[0].querySelector('[data-svsay2]') && !!rows[0].querySelector('[data-svtr2]') && !!rows[0].querySelector('[data-svknow]'), '');
       check('نتايج البحث من غير إنجليزي في الواجهة', !latin(uiText().replace(/think/gi, '')), '');
       /* فتح نتيجة */
-      var wantEn = clean(rows[0].querySelector('.svrowt').textContent);
-      rows[0].click();
+      var wantEn = clean(rows[0].querySelector('.sven2').textContent);
+      rows[0].querySelector('.svopen2').click();
       check('الضغط على نتيجة بيفتح العارض', route.name === 'sentview' && !!q('.sven'), route.name);
       check('العارض فاتح على نفس الجملة', clean(q('.sven').textContent) === wantEn, clean(q('.sven').textContent) + ' ↔ ' + wantEn);
       check('الترجمة مخفية افتراضيًا في العارض', !q('.svtr.on'), '');
@@ -118,12 +119,12 @@ window.addEventListener('load', function(){
       var arWord = '';
       flat.forEach(function(s){ if (!arWord) { var m = String(s.ar).match(/[\\u0621-\\u064A]{4,}/); if (m) arWord = m[0]; } });
       type(arWord);
-      var arows = qa('.svrowc');
+      var arows = qa('.svc');
       check('البحث بالعربي بيرجّع نتايج', arows.length > 0 && arows.every(function(r){ return true; }), arWord + ' → ' + arows.length);
       check('نتايج البحث العربي فيها الكلمة فعلًا', arows.length > 0 && sentSearch(arWord).length === arows.length, '');
       /* بحث من غير نتيجة */
       type('zzzz');
-      check('بحث من غير نتيجة: صفوف صفر', qa('.svrowc').length === 0, 'عدد ' + qa('.svrowc').length);
+      check('بحث من غير نتيجة: كروت صفر', qa('.svc').length === 0, 'عدد ' + qa('.svrowc').length);
       var empty = q('.svempty');
       check('بحث من غير نتيجة: رسالة رمادي مفهومة', !!empty && /مفيش جملة فيها الكلمة دي/.test(clean(empty.textContent)), empty ? clean(empty.textContent) : 'مفيش');
       check('بحث من غير نتيجة: مفيش أحمر ولا رسالة خطأ', !q('.err') && !q('.bad') && BAN.every(function(w){ return txt().indexOf(w) < 0; }), '');
@@ -138,7 +139,7 @@ window.addEventListener('load', function(){
       }), '');
       check('مفيش زر «حفظتها» قديم على الكارت', qa('[data-svsave]').length === 0, 'عدد ' + qa('[data-svsave]').length);
       check('الترجمة المخفية مش باينة خالص (شفافية صفر)', qa('.svtr2').every(function(d){ return getComputedStyle(d).opacity === '0'; }), (qa('.svtr2')[0] ? getComputedStyle(qa('.svtr2')[0]).opacity : 'مفيش'));
-      check('مساحة الترجمة محجوزة من الأول (مفيش قفزة)', qa('.svtr2').every(function(d){ return d.getBoundingClientRect().height >= 30; }), qa('.svtr2').length ? String(Math.round(qa('.svtr2')[0].getBoundingClientRect().height)) : '0');
+      check('مفيش مساحة محجوزة للترجمة (الكارت مبطّنش فاضي)', qa('.svtr2').every(function(d){ return d.getBoundingClientRect().height < 4; }), qa('.svtr2').length ? String(Math.round(qa('.svtr2')[0].getBoundingClientRect().height)) : '0');
       check('مفيش عدّادات جوه الكروت', qa('.svc').every(function(c){ return !/[\\d٠-٩]+\\s*\\/\\s*[\\d٠-٩]+/.test(clean(c.textContent)); }), '');
       check('الترجمة مخفية في كل الكروت', qa('.svtr2.on').length === 0, '');
       check('مفيش إنجليزي في واجهة الرف', !latin(uiText()), (uiText().match(/[A-Za-z]+/g) || []).slice(0,4).join(','));
@@ -199,7 +200,7 @@ window.addEventListener('load', function(){
       var cur = svCur();
       check('العارض فاتح على الجملة اللي دوست عليها', clean(q('.sven').textContent) === String(cur.en), clean(q('.sven').textContent).slice(0,40));
       check('فيه سهمين وصوت وزرار ترجمة', !!(q('[data-svprev]') && q('[data-svnext]') && q('[data-svsay]') && q('[data-svtr]')), '');
-      check('الترجمة في العارض مخفية ومساحتها محجوزة', getComputedStyle(q('.svtr')).opacity === '0' && q('.svtr').getBoundingClientRect().height >= 24, getComputedStyle(q('.svtr')).opacity);
+      check('الترجمة في العارض مخفية', getComputedStyle(q('.svtr')).opacity === '0', getComputedStyle(q('.svtr')).opacity);
       q('[data-svcard]').click();
       check('الضغط في أي حتة في العارض بيكشف الترجمة', !!q('.svtr.on'), '');
       check('وزرارين التقييم بيظهروا في العارض', !!q('.svask.on'), '');
