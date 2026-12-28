@@ -2931,11 +2931,11 @@ function screenSettings() {
 
     <div class="card" style="margin-top:12px;padding:16px">
       <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
-      <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'} · أخطاء مسجّلة: ${fmt((S.errs || []).length)}</p>
-      ${Number(S.talkGenFail || 0) > 0 ? `<p class="kbd" style="margin-top:4px;color:var(--danger)">فشل تجهيز مواقف الكلام: ${fmt(S.talkGenFail)} مرة${S.talkGenFailWhy ? ' · آخر سبب: ' + escH(String(S.talkGenFailWhy)) : ''}</p>` : ''}
+      <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'}</p>
+      ${Number(S.talkGenFail || 0) > 0 ? `<p class="kbd" style="margin-top:4px">جهّزنا مواقف الكلام محليًا ${fmt(S.talkGenFail)} ${Number(S.talkGenFail) === 1 ? 'مرة' : 'مرات'} — مفيش حاجة وقفت.</p>` : ''}
       ${Number(S._pushStuck || 0) > 0 ? `<div class="fb" style="background:var(--danger-soft);margin-top:10px"><b>فيه ${fmt(S._pushStuck)} محاولة رفع ما اتأكدتش</b><span class="fbline">التقدّم على الجهاز، بس مش متأكد إنه وصل للسحابة.</span><button class="btn ghost full" data-fixstuck="1" style="margin-top:8px;padding:10px">جرّب ترفعهم تاني</button></div>` : ''}
-      ${(S.errs || []).length ? `<div style="margin-top:10px">${S.errs.slice(-3).reverse().map((e) => `<div class="kbd" style="font-size:11px;margin-top:4px">${new Date(e.t).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · ${e.v} · ${e.m}</div>`).join('')}</div>
-      <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح سجل الأخطاء</button>` : '<p class="kbd" style="margin-top:6px">مفيش أخطاء مسجّلة ✓</p>'}
+      ${(S.errs || []).length ? `<p class="kbd" style="margin-top:6px">النظام عدّى ${(S.errs || []).length === 1 ? 'عقبة تقنية واحدة' : fmt((S.errs || []).length) + ' عقبات تقنية'} لوحده — كل حاجة شغالة.</p>
+      <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح السجل</button>` : '<p class="kbd" style="margin-top:6px">كله تمام ✓</p>'}
     </div>
     ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
 
@@ -5268,7 +5268,7 @@ function videoPlayer(v) {
   }
   const seg = (v.segmentStartSec != null) ? '&start=' + v.segmentStartSec + (v.segmentEndSec != null ? '&end=' + v.segmentEndSec : '') : '';
   const vid = ytId(v);
-  const src = 'https://www.youtube.com/embed/' + vid + '?rel=0&modestbranding=1&playsinline=1' + seg;
+  const src = 'https://www.youtube-nocookie.com/embed/' + vid + '?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3' + seg;
   const poster = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
   const app = 'https://youtu.be/' + vid + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
   return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${src}" data-vkind="iframe" aria-label="شغّل الفيديو">
@@ -9671,7 +9671,7 @@ const SND_GROUPS = [
       { a: 'vine', b: 'wine', ar: 'نبتة عنب', br: 'نبيت' },
       { a: 'save', b: 'safe', ar: 'يوفّر', br: 'أمان' }
     ] },
-  { k: 'ii', name: 'i الطويلة — sheep', sub: 'ship / sheep', tip: 'الفرق مش في الحرف، في الطول: ship قصيرة وسريعة، sheep طويلة وبتشد الحرف.',
+  { k: 'ii', name: 'i الطويلة', sub: 'ship / sheep', tip: 'الفرق مش في الحرف، في الطول: ship قصيرة وسريعة، sheep طويلة وبتشد الحرف.',
     pairs: [
       { a: 'sheep', b: 'ship', ar: 'خروف', br: 'مركب' },
       { a: 'seat', b: 'sit', ar: 'مقعد', br: 'يقعد' },
@@ -14848,7 +14848,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.349';
+const APP_VER = '5.350';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

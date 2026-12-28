@@ -2383,3 +2383,28 @@ check('b31: كل جملة ليها زر سماع، والوحدة المقفول
   assert(/unitUnlocked|unlocked\(/.test(src), 'مفيش فحص قفل للوحدات');
   return 'زر سماع لكل كارت + قفل محفوظ';
 });
+
+/* ---------- b31b: نصوص الخطأ + الدرس ٥ + مصدر الفيديو ---------- */
+check('b31b: شاشة الإعدادات مفيش فيها نص خطأ إنجليزي خام', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/e\.m\}/.test(src), 'لسه بيطبع e.m الخام في الإعدادات');
+  assert(!/escH\(String\(S\.talkGenFailWhy\)\)/.test(src), 'لسه بيطبع سبب فشل التجهيز الخام');
+  assert(src.indexOf('النظام عدّى') > 0, 'مفيش سطر عربي هادي مكان سجل الأخطاء');
+  assert(/function authErr\(r\)/.test(src) && /return 'حصلت مشكلة مش متوقعة/.test(src), 'authErr مش بيرجّع عربي في الآخر');
+  return 'صفر نص إنجليزي · سطر عربي هادي';
+});
+check('b31b: الدرس ٥ في النطق مفيش فيه تكرار «sheep»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/i الطويلة — sheep/.test(src), 'لسه الاسم فيه sheep');
+  assert(/k: 'ii', name: 'i الطويلة', sub: 'ship \/ sheep'/.test(src), 'الاسم والشارة مش مضبوطين');
+  const m = src.match(/k: 'ii', name: '[^']*', sub: '([^']*)'/);
+  assert(m && (m[1].match(/sheep/g) || []).length === 1, 'sheep متكرر في الشارة');
+  return 'اسم «i الطويلة» + شارة «ship / sheep»';
+});
+check('b31b: الفيديو بيشتغل من youtube-nocookie', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/youtube-nocookie\.com\/embed\//.test(src), 'مش بيستخدم nocookie');
+  assert(src.indexOf("'https://www.youtube.com/embed/'") < 0, 'لسه فيه embed قديم');
+  assert(/iv_load_policy=3/.test(src), 'مفيش إخفاء للتعليقات');
+  return 'nocookie + rel=0 + iv_load_policy=3';
+});
