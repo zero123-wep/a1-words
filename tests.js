@@ -2004,9 +2004,12 @@ check('شاشة الكتابة: زرار «التالي» واحد بس بعد �
 /* ================= ٥٫٣٣٨ (b22): المحادثة مش قفص ================= */
 check('المحادثة: تعليمة «متكررش قائمة الكلمات» + حارس على الردود', () => {
   const h = LFG.html;
-  assert(/NEVER repeat the word list or the topic line after your first message/.test(h), 'التعليمة مش موجودة');
-  assert(/built on the LAST thing he said/.test(h), 'مفيش شرط البناء على آخر كلام');
-  assert(/Never drag him back to the topic/.test(h), 'مفيش شرط اتباع اتجاه المستخدم');
+  /* b70: التعليمة بقت «متكررش سؤال موجود في التاريخ» بدل «قائمة الكلمات» (الافتتاحية بقت أسئلة مواضيع) */
+  assert(/Never repeat a question that is already in the history/.test(h), 'التعليمة مش موجودة');
+  /* b70: نفس الشرط بصياغة التعليمات الجديدة */
+  assert(/continues from what he just said/.test(h), 'مفيش شرط البناء على آخر كلام');
+  /* b70: نفس الشرط — «about the same thing he talked about» + تعليمة الاتجاه في talkSys */
+  assert(/about the same thing he talked about/.test(h) && /Never steer him back/.test(h), 'مفيش شرط اتباع اتجاه المستخدم');
   const at = h.indexOf('\nfunction talkStripList(');
   const open = h.indexOf('{', at); let d = 0, end = 0;
   for (let i = open; i < h.length; i++) { if (h[i] === '{') d++; else if (h[i] === '}') { d--; if (!d) { end = i + 2; break; } } }
@@ -2651,9 +2654,11 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   const sys = src.slice(a, b);
   assert(!/[\u0600-\u06FF]/.test(sys.replace(/\/\*[\s\S]*?\*\//g, '')), 'تعليمات المدرب فيها عربي');
   assert(/"feedback":"\.\.\."/.test(sys) && /"question":"\.\.\."/.test(sys), 'القالب مش في التعليمات');
-  assert(/Good\. That works\./.test(sys) && /Say: /.test(sys), 'صياغة الفيدباك مش محددة');
+  /* b70: الفيدباك بقى «Better: <جملته مصحّحة>» — ممنوع «Say:» */
+  assert(/Good\. That works\./.test(sys) && /Better: /.test(sys) && !/Say: /.test(sys), 'صياغة الفيدباك مش محددة');
   /* المُحقِّق بيرفض أي عربي في رد المدرب */
-  assert(/opt\.en && \/\[\\u0600-\\u06FF\]\//.test(src), 'المُحقِّق مش بيرفض العربي');
+  /* b70: العربي بيتشال من الرد بدل رفضه بالكامل */
+  assert(/opt\.en && \/\[\\u0600-\\u06FF\]\//.test(src) && /رد عربي بالكامل/.test(src), 'المُحقِّق مش بيتعامل مع العربي');
   assert(/tag: 'talk', en: true/.test(src), 'نداء المحادثة مش موسوم en');
   /* القالب الواحد بيتطبق على كل رد قبل العرض */
   assert(/function talkTemplate\(/.test(src) && /const _tpl = talkTemplate\(/.test(src), 'القالب مش متطبق');
@@ -2824,6 +2829,32 @@ check('b66: فيديوهات الوحدات ٤٥ (عربي) + التسميات +
   return '٤٥ فيديو عربي + ٦ تسميات + ٢٦ استبدال';
 });
 
+check('b70: محرك المحادثة — Better بدل Say + سؤال الموديل + موقف الكلام مخفي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const a = src.indexOf('const AI_TALK_SYS');
+  const b = src.indexOf('/* الاسم من الحساب', a);
+  const sys = src.slice(a, b);
+  assert(/Better: /.test(sys) && !/Say: /.test(sys), 'التعليمات لسه بتقول Say:');
+  assert(/Never repeat a question that is already in the history/.test(sys), 'مفيش منع تكرار السؤال');
+  const tpl = src.slice(src.indexOf('function talkTemplate('), src.indexOf('function talkTemplate(') + 900);
+  assert(tpl.indexOf('(say|better|you said)') > -1, 'القالب مش بيشيل «Say:»');
+  assert(/if \(!ok && f\) fb = f;/.test(tpl), 'القالب مش بياخد الجملة المصحّحة');
+  /* سؤال الموديل هو اللي يظهر */
+  assert(/talkTemplate\(_say \|\| turn\.say, turn\.ask \|\| _rp\.ask/.test(src), 'سؤال الموديل مش اللي يظهر');
+  /* حكم الموديل «Good. That works.» مقبول */
+  assert(src.indexOf('const modelOk = /^good') > -1 && src.indexOf('const ok = modelOk || (rulesOk && !modelBad);') > -1, 'حكم الموديل مش مقبول');
+  /* العربي بيتشال بدل رفض الرد */
+  assert(/t = t\.replace\(\/\[\\u0600-\\u06FF\]\+\/g, ' '\)/.test(src), 'العربي مش بيتشال');
+  /* موقف الكلام: مفيش جملة إنجليزية قبل المحاولة */
+  const ts = src.slice(src.indexOf('function screenTsay'), src.indexOf('function screenTsay') + 6000);
+  assert(src.indexOf('(res || S0.shown) && item.say') > -1, 'الجملة مش مخفية قبل المحاولة');
+  assert(src.indexOf('data-tsayshow') > -1 && src.indexOf('وريّني الجملة') > -1, 'مفيش زرار «وريّني الجملة»');
+  /* مفيش رد محلي وهمي بعد ٢٠ ث */
+  assert(/\}, 40000\);/.test(src), 'المهلة المحلية لسه ٢٠ ث');
+  assert(!/apiaifree/.test(src), 'apiaifree لسه في مزوّدين العميل');
+  return 'Better + سؤال الموديل + جملة مخفية';
+});
+
 check('b69: مراجعة فاضية + افتتاحية محفوظة + مايك + دالة stt', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* ١٥) مفيش سقوط صامت على الرئيسية */
@@ -2916,7 +2947,7 @@ check('b66: التوصية رسالتين بس + retry واحد + سجل من غ
   assert(/const pick = recoLocal\(\);/.test(src) && /if \(!pick\) return;/.test(src), 'الاختيار المحلي مش أول خطوة');
   assert(/\.catch\(\(\) => \{ RECO_BUSY = 0; \}\)/.test(src), 'الفشل مش بيتعامل معاه بهدوء');
   /* الرسالة الخام بتتخطى tutorMsgs اللي كان بيزوّد system ويقصّ */
-  assert(/if \(!\(opt && opt\.raw\)\) msgs = tutorMsgs\(msgs\)/.test(src), 'الرسالة الخام لسه بتتلفف');
+  assert(/if \(!\(opt && \(opt\.raw \|\| opt\.talk\)\)\) msgs = tutorMsgs\(msgs\)/.test(src), 'الرسالة الخام لسه بتتلفف');
   return 'رسالتين + retry + سجل واحد + محلي';
 });
 

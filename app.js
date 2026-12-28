@@ -12854,7 +12854,7 @@ const AI_EP = [];
 /* المزوّدين المتاحين على السيرفر — كلهم دوال Edge بتاخد توكن المستخدم، مفيش مفتاح في المتصفح.
    الترتيب هو ترتيب المحاولة: المنسّق الأول (عنده سلسلته وحدّه)، وبعده كل مزوّد لوحده. */
 /* b58: groq مش متظبط على السيرفر (مفيش GROQ_API_KEY) — كل نداء عليه فشل مضمون وبيضيّع وقت */
-const AI_PROVIDERS = ['gemini', 'freeai', 'apiaifree', 'apisfreellm'];
+const AI_PROVIDERS = ['gemini', 'freeai', 'apisfreellm'];
 function aiEps() {
   const out = [];
   try {
@@ -12976,14 +12976,14 @@ function coachMsgs(userText, max) {
 
 /* مدرّب محادثة حقيقي: اسم المتعلّم من حسابه، هدف الجلسة، تصحيح، صعوبة متزايدة — سطر إنجليزي واحد بس */
 /* b56: المدرب إنجليزي بس — صفر عربي في أي رد. قالب واحد: سطر فيدباك + سطر سؤال. */
-const AI_TALK_SYS = 'You are an English tutor for one A1 Egyptian learner. '
+const AI_TALK_SYS = 'You are an English conversation tutor for one A1 Egyptian learner. '
   + 'You write ONLY in English. Never write Arabic letters, not even one word. '
-  + 'Reply with JSON only: {"feedback":"...","question":"..."} - both required, nothing outside the JSON. '
-  + 'feedback: max 8 words. If his sentence was correct write exactly "Good. That works." If it had a mistake write "Say: " then his sentence fixed, nothing else. Never explain grammar, never praise more, no emoji. '
-  + 'question: ONE short A1 question (max 8 words) about the last thing he said. If you have nothing new to ask, repeat the current topic question. '
-  + 'Use only easy A1 words. Never mention Arabic, never translate. '
-  + 'NEVER repeat the word list or the topic line after your first message. '
-  + 'Every reply is built on the LAST thing he said. If he changes subject, follow him and Never drag him back to the topic. ';
+  + 'Reply with JSON only: {"feedback":"...","question":"..."} - both fields required, nothing outside the JSON. '
+  + 'feedback: ONE short line, max 8 words. If his sentence is already correct write exactly "Good. That works." '
+  + 'If it has a mistake, write exactly "Better: " then HIS OWN sentence with only that mistake fixed - never add words, never change his meaning. '
+  + 'Never write "Say:", never write "You said:", and never repeat his sentence back unchanged. '
+  + 'question: ONE new A1 question (max 8 words) that continues from what he just said, about the same thing he talked about. Never repeat a question that is already in the history. '
+  + 'Use only easy A1 words. Never mention Arabic, never translate, no emoji, no praise beyond "Good. That works.". ';
 /* الاسم من الحساب — مش بنسأله كل مرة */
 function talkName() {
   try { const n = (typeof identityName === 'function') ? String(identityName() || '').trim() : ''; return n || 'the learner'; } catch (e) { return 'the learner'; }
@@ -13268,7 +13268,12 @@ function validateReply(raw, opt) {
     if (opt && Array.isArray(opt.ids) && opt.ids.length && j.lesson_id && !/^(none|-)?$/i.test(j.lesson_id) && opt.ids.indexOf(j.lesson_id) < 0) {
       return { ok: false, why: 'id مش في الكتالوج', text: t, json: j };
     }
-    if (opt && opt.en && /[\u0600-\u06FF]/.test(t)) return { ok: false, why: 'فيه عربي في رد المدرب', text: t, json: j };
+    if (opt && opt.en && /[\u0600-\u06FF]/.test(t)) {
+      /* b70: العربي بيتشال من الرد بدل ما الرد كله يترفض */
+      const ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
+      if (ar > t.replace(/\s/g, '').length * 0.4) return { ok: false, why: 'رد عربي بالكامل', text: t, json: j };
+      t = t.replace(/[\u0600-\u06FF]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    }
     return { ok: true, why: '', text: t, json: j };
   }
   return { ok: true, why: '', text: t };
@@ -13294,7 +13299,7 @@ async function aiCall(msgs, opt) {
   await aiFresh(6000);
   if (!eps.length) throw new Error('ai-not-configured');
   /* b66: بعض النداءات (التوصية) بتبني رسالتها بنفسها — tutorMsgs كان بيزوّد system ويقصّ المحتوى */
-  if (!(opt && opt.raw)) msgs = tutorMsgs(msgs);
+  if (!(opt && (opt.raw || opt.talk))) msgs = tutorMsgs(msgs);
   /* التوكن الميت مايتبعتش ٦ مرات: لو الجلسة منتهية والـrefresh فشل، بنسقط للمحلي على طول */
   try {
     const se = (typeof CloudAuth !== 'undefined' && CloudAuth.session) ? CloudAuth.session() : null;
@@ -13309,7 +13314,8 @@ async function aiCall(msgs, opt) {
   eps = live.length ? live : eps;
   let last = null;
   for (let i = 0; i < eps.length; i++) {
-    for (let a = 0; a < 2; a++) {
+    /* b70: محاولة واحدة لكل مزوّد في نداء المحادثة — السرعة أهم من المحاولة التانية */
+    for (let a = 0; a < ((opt && opt.talk) ? 1 : 2); a++) {
       try { return await aiPost(eps[i], msgs, (opt && opt.timeout) || 15000, opt); }
       catch (e) {
         last = e;
@@ -13848,7 +13854,9 @@ function talkVerdict(said, modelSay, modelNote) {
   const mNote = String(modelNote || '').trim();
   /* الموديل هو الحكم: لو ملاحظته مش «سليمة» يبقى فيه حاجة — والقواعد بتأكد أو تنفي */
   const modelBad = !!mNote && !/سليمة|مفيش غلط|تمام/.test(mNote);
-  const ok = rulesOk && !modelBad;
+  /* b70: «Good. That works.» من الموديل = حكم سليم، مش تعارض مع القواعد */
+  const modelOk = /^good\.?\s*that works/i.test(String(modelSay || ''));
+  const ok = modelOk || (rulesOk && !modelBad);
   const fixed = String((r && r.fixed) || modelSay || sent || '').trim();
   const notes = [];
   if (!ok) {
@@ -13890,12 +13898,12 @@ function talkSend() {
   /* مفيش موديل متاح دلوقتي (حد/ضغط/دخول)؟ الرد المحلي بياخد مكانه فورًا — من غير أي بانر */
   if (typeof aiCooling === 'function' && aiCooling()) { talkPushLocal(txt); return; }
   let done = false;
+  /* b70: مفيش رد محلي وهمي بعد ٢٠ ثانية — بنستنى لحد ٤٠ ث والمؤشر شغال */
   setTimeout(() => {
     if (!TALK || done) return;
     done = true;
-    /* الموديل اتأخر: المحادثة ما تقفش، ورد محلي كامل بياخد مكانه */
     talkPushLocal(txt);
-  }, 20000);
+  }, 40000);
   /* الدالة بترفض أي طلب فوق ٨ رسائل: system + system + ٦ = ٨ بالظبط.
      ورسالة المساعد بتحمل السؤال اللي اتسأل — قبل كده كان content = say بس، فالموديل ماكانش شايف سؤاله. */
   const hist = TALK.msgs.slice(-6).map((m) => ({
@@ -13913,8 +13921,8 @@ function talkSend() {
   if (sysB) msgs.push({ role: 'system', content: sysB });
   hist.forEach((m) => msgs.push(m));
   while (msgs.length > 12) msgs.splice(1, 1);
-  aiCall(msgs, { timeout: 15000, maxTokens: 320, expect: 'json', tag: 'talk', en: true }).then((raw) => {
-    if (!TALK || done) return;                 /* المهلة سبقت: الرد المحلي اتحط خلاص */
+  aiCall(msgs, { timeout: 9000, maxTokens: 120, expect: 'json', tag: 'talk', en: true, talk: true }).then((raw) => {
+    if (!TALK) return;                          /* b70: رد الموديل المتأخر بيتقبل — مش بيترمي */
     done = true;
     const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا بناء محلي كامل — مفيش قص */
     /* «مش فاهم»: نعيد نفس السؤال بشرح — مش سؤال جديد، ومش بنسجله كسؤال جديد */
@@ -13935,7 +13943,11 @@ function talkSend() {
     const _say = _rp.say;
     const _v2 = talkVerdict(_lastUser, _say || turn.say, turn.note);
     /* b56: قالب واحد — سطر فيدباك إنجليزي + سطر سؤال إنجليزي، مفيش عربي ومفيش سطر تالت */
-    const _tpl = talkTemplate(_say || turn.say, _rp.ask || turn.ask, !!_v2.ok, _say || turn.say);
+    /* b70: سؤال الموديل هو اللي يظهر — مش بنك الأسئلة الجاهز */
+    const _tpl = talkTemplate(_say || turn.say, turn.ask || _rp.ask, !!_v2.ok, _say || turn.say);
+    /* الفيدباك ما يبقاش هو نفسه جملة المستخدم */
+    /* b70: المقارنة بالحرف مش بالحالة — «I go…» مش صدى لـ«i go…»، دي تصحيح */
+    if (_tpl.fb.trim().replace(/[.!?]$/, '') === String(_lastUser || '').trim().replace(/[.!?]$/, '')) _tpl.fb = _v2.ok ? 'Good. That works.' : 'Try that sentence once more.';
     TALK.msgs.push({ role: 'assistant', say: _tpl.fb, note: '', verdict: _v2, ask: _tpl.q, content: _tpl.fb });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
@@ -14085,16 +14097,13 @@ function talkNoAr(s) {
 }
 /* القالب الواحد: {fb: فيدباك ≤ ٨ كلمات, q: سؤال واحد} — مفيش سطر تالت */
 function talkTemplate(say, ask, ok, fixed) {
-  let fb = talkNoAr(say);
-  if (!ok) {
-    const f = talkNoAr(fixed || '');
-    fb = f ? ('Say: ' + f) : (fb || 'Say it again, please.');
-  } else if (!fb || fb.split(/\s+/).length > 8 || !/[A-Za-z]/.test(fb)) {
-    fb = 'Good. That works.';
-  }
-  /* b58: «Good. That works.:» و«..» اتشالوا — سطر واحد نضيف */
+  /* b70: «Say:» و«Better:» بيتشالوا من العميل — الفيدباك هو جملته هو مصحّحة، مش قالب */
+  const strip = (s) => talkNoAr(s).replace(/^(say|better|you said)\s*:\s*/i, '').trim();
+  let fb = strip(say);
+  const f = strip(fixed || '');
+  if (!ok && f) fb = f;
+  if (!fb || fb.split(/\s+/).length > 10 || !/[A-Za-z]/.test(fb)) fb = ok ? 'Good. That works.' : 'Try that sentence once more.';
   fb = fb.replace(/\s+([.!؟?،,؛:])/g, '$1').replace(/([.!؟?])(\s*[.!؟?،,؛:])+$/g, '$1').replace(/[\s:،,؛;]+$/g, '').trim();
-  if (!fb) fb = ok ? 'Good. That works.' : 'Say it again, please.';
   let q = talkNoAr(ask);
   if (!q || !/[A-Za-z]/.test(q)) q = TALK_Q[(TALK && TALK.msgs ? TALK.msgs.length : 0) % TALK_Q.length];
   if (q.split(/\s+/).length > 12) q = q.split(/\s+/).slice(0, 12).join(' ') + '?';
@@ -14981,11 +14990,16 @@ function screenTSay() {
     <div class="qbar" style="height:6px;margin-bottom:14px"><i style="width:${Math.round((S0.i / total) * 100)}%"></i></div>
     <div class="card" style="padding:14px 16px;border-radius:var(--r-card)">
       <div style="font-size:15px;line-height:1.9;font-weight:600">${bdi(item.ar)}</div>
-      ${item.say ? `<div style="display:flex;align-items:center;gap:8px;margin-top:9px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-card);padding:9px 11px">
-        <button class="svsnd" data-tsaysay="${escH(String(item.say))}" aria-label="اسمع الجملة">${ico('vol', 17)}</button>
-        <span class="en" dir="ltr" style="font-size:15.5px;font-weight:800;text-align:left;flex:1">${escH(String(item.say))}</span>
+      <!-- b70: الجملة النموذجية مخفية قبل المحاولة — تظهر بعد المحاولة أو بزرار «وريّني الجملة» -->
+      ${(res || S0.shown) && item.say ? `<div style="margin-top:10px">
+        <div style="font-size:11px;color:var(--muted);font-weight:800;margin-bottom:5px">الجملة النموذجية</div>
+        <div style="display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-card);padding:9px 11px">
+          <button class="svsnd" data-tsaysay="${escH(String(item.say))}" aria-label="اسمع الجملة">${ico('vol', 17)}</button>
+          <span class="en" dir="ltr" style="font-size:15.5px;font-weight:800;text-align:left;flex:1">${escH(String(item.say))}</span>
+        </div>
       </div>` : ''}
-      <div style="font-size:11.5px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${item.opener ? 'دي أول جملة تقولها عشان تبدأ الكلام.' : 'متقلقش من الغلط، إحنا بنشوف اللي فهمناه من كلامك.'}</div>
+      ${(!res && !S0.shown && item.say) ? `<button class="btn ghost" style="margin-top:10px;height:36px;padding:0 12px;font-size:11.5px;border-radius:var(--r-pill)" data-tsayshow="1">${ico('eye', 14)} وريّني الجملة</button>` : ''}
+      <div style="font-size:11.5px;line-height:1.8;color:var(--muted);margin-top:6px;font-weight:600">${(!res && !S0.shown) ? 'قول اللي تقدر عليه بالراحة — الجملة تظهر بعد محاولتك.' : (item.opener ? 'دي أول جملة تقولها عشان تبدأ الكلام.' : 'متقلقش من الغلط، إحنا بنشوف اللي فهمناه من كلامك.')}</div>
     </div>
     ${micOK ? `<div style="display:flex;justify-content:center;margin:26px 0 10px">
       <button style="width:96px;height:96px;border-radius:50%;background:${micBg};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" data-tsaymic="1" aria-label="اتكلم">${ico('mic', 34)}</button>
@@ -16399,7 +16413,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.369';
+const APP_VER = '5.370';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -16818,6 +16832,7 @@ function bind() {
   }
   const tsayS = app.querySelector('[data-tsaysend]'); if (tsayS) tsayS.addEventListener('click', () => { const el = document.getElementById('tsayIn'); if (el && el.value) tsayGrade(el.value); });
   const tsayIn = app.querySelector('#tsayIn'); if (tsayIn) tsayIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (tsayIn.value) tsayGrade(tsayIn.value); } });
+  app.querySelectorAll('[data-tsayshow]').forEach((b) => b.addEventListener('click', () => { if (S0) S0.shown = 1; render(); }));
   app.querySelectorAll('[data-callstart]').forEach((b) => b.addEventListener('click', () => callStart(b.dataset.callstart || '')));
   app.querySelectorAll('[data-callend]').forEach((b) => b.addEventListener('click', () => { if (TALK && TALK.call) callEnd(); }));
   /* b69 P4: الهاندلر المكرر اتشال — كان بيعمل start تاني على نفس الدوسة (فوق في نفس الدالة) */

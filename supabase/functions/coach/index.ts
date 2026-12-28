@@ -78,13 +78,15 @@ async function callProvider(
 }
 
 /* b58: مفيش سقف ساعي — كان PER_HOUR = 40 */
-const PROVIDER_TIMEOUT_MS = 8000;
+/* b70: ٢٥٠٠ms لكل مزوّد + ميزانية كلية ~٧ ث للطلب */
+const PROVIDER_TIMEOUT_MS = 2500;
+const TOTAL_BUDGET_MS = 7000;
 const COOLDOWN_MS = 5 * 60 * 1000;
 const coolUntil: Record<string, number> = {};
 
 function providerList(): string[] {
   /* كل المزوّدين المتاحين بالترتيب — مش اتنين بس. PROVIDERS في البيئة بيغلب لو موجود. */
-  const raw = Deno.env.get('PROVIDERS') || 'gemini,freeai,apiaifree,apisfreellm';
+  const raw = Deno.env.get('PROVIDERS') || 'gemini,freeai,apisfreellm';
   /* b58: groq مالوش مفتاح على السيرفر — بيتشال حتى لو PROVIDERS لسه فيه */
   return raw.split(',').map((s) => s.trim()).filter(Boolean).filter((n) => n !== 'groq');
 }
@@ -162,7 +164,10 @@ Deno.serve(async (req: Request) => {
   });
 
   const tried: string[] = [];
+  const t0 = Date.now();
   for (const name of providerList()) {
+    /* b70: ميزانية كلية — بعد ٧ ث بنرد بأسرع حاجة، مفيش انتظار لسلسلة مزوّدين */
+    if (Date.now() - t0 > TOTAL_BUDGET_MS) { tried.push('budget'); break; }
     if ((coolUntil[name] || 0) > Date.now()) { tried.push(name + ':cooling'); continue; }
     let res = await callProviderFn(name, body, authHeader);
     /* b58: ٤٢٩/٥٠٣ = ضغط مؤقت — محاولة واحدة كمان بنفس المزوّد بعد وقفة قصيرة */
