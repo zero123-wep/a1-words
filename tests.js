@@ -3230,3 +3230,15 @@ check('b77-د: البرومبتين الجديدين فيهما منع الاس�
   assert(/wrong word order/i.test(G), 'قاعدة ترتيب الكلمات مش موجودة');
   return 'منع الاسم + أمثلة';
 });
+
+check('b78-أ: wpKey محلي + سقف أسئلة واحد + مفيش مفاتيح ميتة + escH على الرد', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function wpKey(i) { return localDate(wpDate(i)); }') >= 0, 'wpKey لسه UTC');
+  const _wk = src.slice(src.indexOf('function wpKey'), src.indexOf('function wpName'));
+  assert(_wk.indexOf('toISOString') < 0, 'wpKey لسه بيستخدم toISOString');
+  const caps = (src.match(/TALK\.asked \(\)|TALK\.asked \|\| \[\]\)\.concat\([^)]*\)\.slice\(-(\d+)\)/g) || []);
+  assert(!/\.concat\(\[[^\]]*\]\)\.slice\(-12\)/.test(src), 'لسه فيه سقف ١٢ للأسئلة');
+  assert(src.indexOf("if (it.action === 'section_off') S.off[it.value] = true; else delete S.off[it.value];") >= 0, 'لسه بيحط false');
+  assert(src.indexOf('escH(RP.typed || ') >= 0, 'الرد لسه بيتهرّب بـreplace بس');
+  return '٤ إصلاحات';
+});

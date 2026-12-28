@@ -12919,7 +12919,7 @@ function screenRp(n) {
         ${t.opts.map((o) => `<button class="btn ghost full" style="margin-bottom:7px;padding:12px;font-family:inherit" data-rpopt="${o.replace(/"/g, '&quot;')}"><span class="en" dir="ltr" style="font-size:13.5px">${o}</span></button>`).join('')}
       </div>
       <div style="margin-top:10px;display:flex;gap:7px">
-        <input class="en" id="rpIn" dir="ltr" placeholder="أو اكتب ردك بالإنجليزي" value="${(RP.typed || '').replace(/"/g, '&quot;')}" style="flex:1;padding:12px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;text-align:left">
+        <input class="en" id="rpIn" dir="ltr" placeholder="أو اكتب ردك بالإنجليزي" value="${escH(RP.typed || '')}" style="flex:1;padding:12px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;text-align:left">
         <button class="btn primary" style="padding:12px 15px" data-rpsend>${ico('check', 16)}</button>
       </div>
       ${RP.fb ? `<div class="fb bad" style="margin-top:10px"><b>الرد ده مش واضح في الموقف</b><span class="fbline">ممكن تقول: <span class="en" dir="ltr">${RP.fb}</span></span>
@@ -15579,7 +15579,7 @@ function talkPushLocal(txt) {
   const local = talkLocalReply(txt);
   const _v1 = talkVerdict((TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || {}).content || txt, local.say, local.note);
   TALK.msgs.push({ role: 'assistant', say: local.say, note: _v1.ok ? local.note : (_v1.notes[0] || local.note), verdict: _v1, ask: local.ask, content: local.say });
-  if (local.ask) TALK.asked = (TALK.asked || []).concat([local.ask]).slice(-12);
+  if (local.ask) TALK.asked = (TALK.asked || []).concat([local.ask]).slice(-40);
   TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
   TALK.busy = TALK.pending > 0;
   TALK.err = null;
@@ -15703,7 +15703,7 @@ function talkSend() {
     } else {
       /* ممنوع نفس السؤال يتكرر: لو الموديل أعاد سؤال اتسأل، بنجيبه من بنك محلي */
       if (turn.ask && talkAskedBefore(turn.ask)) turn.ask = talkFreshAsk();
-      if (turn.ask) { TALK.asked = (TALK.asked || []).concat([turn.ask]).slice(-12); }
+      if (turn.ask) { TALK.asked = (TALK.asked || []).concat([turn.ask]).slice(-40); }
     }
     const idx = TALK.msgs.length;
     const _aTurns = TALK.msgs.filter((m) => m.role === 'assistant').length;
@@ -15736,7 +15736,7 @@ function talkSend() {
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
-    if (_rp.ask && !talkAskedBefore(_rp.ask)) TALK.asked = (TALK.asked || []).concat([_rp.ask]).slice(-12);
+    if (_rp.ask && !talkAskedBefore(_rp.ask)) TALK.asked = (TALK.asked || []).concat([_rp.ask]).slice(-40);
     /* b70: في المحادثة الحرة بننطق السؤال بس — مش الفيدباك ومش التصحيح */
     if (TALK.call) { if (TALK.t && TALK.t.free) callSay(_tpl.q, ''); else callSay(_say || turn.say, _rp.ask); }
   }).catch((e) => {
@@ -15945,7 +15945,7 @@ function talkEnFix(i) {
     if (turn.fromJson) {
       m.say = turn.say; m.note = turn.note; m.content = turn.say;
       if (!m.ask || !talkHasAr(m.ask)) m.ask = talkReplyParts(String(m.say || ''), said, 0, String((TALK.t && (TALK.t.ar || TALK.t.name)) || '')).ask;
-      if (m.ask && !talkAskedBefore(m.ask)) TALK.asked = (TALK.asked || []).concat([m.ask]).slice(-12);
+      if (m.ask && !talkAskedBefore(m.ask)) TALK.asked = (TALK.asked || []).concat([m.ask]).slice(-40);
     }
     render();
   }).catch(() => { /* إصلاح الرد فشل: الرد اللي ظاهر بيفضل زي ما هو — مفيش رسالة خطأ */ });
@@ -17781,7 +17781,8 @@ function scApply(it) {
     case 'section_off':
     case 'section_on': {
       if (!S.off) S.off = {};
-      S.off[it.value] = it.action === 'section_off';
+      /* b78: delete بدل false — مفيش مفاتيح ميتة بتتراكم */
+      if (it.action === 'section_off') S.off[it.value] = true; else delete S.off[it.value];
       save();
       return { tier: 1, say: 'تمام — ' + SC_SECTIONS[it.value] + (it.action === 'section_off' ? ' اتقفلت.' : ' اتفتحت.') };
     }
@@ -18038,7 +18039,8 @@ function weekCard() {
 const WP_DAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
 
 function wpDate(i) { const d = new Date(); d.setDate(d.getDate() + i); return d; }
-function wpKey(i) { return wpDate(i).toISOString().slice(0, 10); }
+/* b78: نفس مفتاح اليوم المحلي — مش UTC */
+function wpKey(i) { return localDate(wpDate(i)); }
 function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 /* سلّم مش درجات: تغيّر صغير في الرقم ما يعيدش كتابة الخطة كل شوية */
 function wpBucket(n) { n = n || 0; return n >= 20 ? 20 : n >= 10 ? 10 : n >= 5 ? 5 : n > 0 ? 1 : 0; }
@@ -18149,9 +18151,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.379';
+const APP_VER = '5.380';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '31f4480';
+const BUILD_SHA = '78618c9';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
