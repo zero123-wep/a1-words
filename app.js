@@ -1034,7 +1034,10 @@ function sayOf(w) { return (w && (w.say || w.en)) || ''; }
    ممنوع توليد مثال من عندنا — المثال محتوى بيتعلّم منه، فبييجي من الداتا أو مفيش. */
 /* الصفر كقيمة مش رقم: «٠» في الأرقام الهندية نقطة على الخط الصغير، فبيتقري أثر rendering.
    في الخانات الرقمية بنكتب «—»، وفي الجمل بنكتب «مفيش». */
-function zeroDash(v) { return (Number(v) || 0) ? fmt(v) : '—'; }
+/* b106: «0» للصفر الحقيقي — «—» للحالة المجهولة بس (v مفيش خالص) */
+/* b106: رقم معزول اتجاهيًا وقت العرض — الأرقام لاتينية زي ما هي */
+function numIso(v) { return '<span class="en" dir="ltr" style="unicode-bidi:isolate">' + fmt(v) + '</span>'; }
+function zeroDash(v) { return (v == null || v === '') ? '—' : '<span class="en" dir="ltr">' + fmt(v) + '</span>'; }
 
 function wEx(w) {
   if (!w || !w.ex) return '';
@@ -1990,7 +1993,7 @@ function progressCard() {
       + (earned.length > 5 ? `<span class="bchip">+${fmt(earned.length - 5)}</span>` : '')
     : `<span class="kbd">لسه مفيش إنجازات — خلّص أول جلسة وهيتفتح أول واحد</span>`;
   return `<div class="card" style="padding:var(--pad-card);margin-top:12px">
-    <div class="between"><b style="font-size:13.5px">تقدمي</b><span class="kbd">${fmt(started)} بدأتها <i class="csep">|</i> ${fmt(mastered)} متقنة</span></div>
+    <div class="between"><b style="font-size:13.5px">تقدمي</b><span class="kbd">${numIso(started)} بدأتها <i class="csep">|</i> ${numIso(mastered)} متقنة</span></div>
 
     <div class="between" style="margin-top:14px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>آخر 28 يوم</span><span>${fmt(S.days[todayKey()] || 0)} إجابة النهاردة</span></div>
     <div class="heat" style="margin-top:8px">${heat.join('')}</div>
@@ -2003,11 +2006,11 @@ function progressCard() {
     </div>
     <div class="row" style="gap:12px;margin-top:9px;flex-wrap:wrap">
       <span class="kbd"><i class="lg" style="background:var(--mint)"></i> متقنة ${zeroDash(mastered)}</span>
-      <span class="kbd"><i class="lg" style="background:var(--sky)"></i> بتراجع ${fmt(working)}</span>
-      <span class="kbd"><i class="lg" style="background:var(--track2)"></i> جديدة ${fmt(fresh)}</span>
+      <span class="kbd"><i class="lg" style="background:var(--sky)"></i> بتراجع ${numIso(working)}</span>
+      <span class="kbd"><i class="lg" style="background:var(--track2)"></i> جديدة ${numIso(fresh)}</span>
     </div>
 
-    <div class="between" style="margin-top:16px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>الإنجازات</span><span>${fmt(earned.length)} من ${fmt(BADGES.length)}</span></div>
+    <div class="between" style="margin-top:16px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>الإنجازات</span><span>${numIso(earned.length)} من ${numIso(BADGES.length)}</span></div>
     <div class="brow">${chips}</div>
   </div>`;
 }
@@ -11620,7 +11623,9 @@ function prSkillRow(k) {
        عشان محدش يقراها كأنها نسبة واحدة من عنصر واحد. */
     const avgPct = Math.round((lessonPct + wordPct) / 2);
     pct = avgPct;
-    extra = `دروس ${fmt(doneN)} من ${fmt(totN)} = ${fmt(lessonPct)}٪ · متقنة ${fmt(w.mastered)} من ${fmt(w.total)} = ${fmt(wordPct)}٪ · <span style="white-space:nowrap">درجة مركّبة ${fmt(avgPct)}٪</span>`;
+    /* b106: الأرقام معزولة اتجاهيًا (dir=ltr) عشان الفاصلة ماتتفلش في سطر عربي */
+    const _n = (v) => '<span class="en" dir="ltr" style="unicode-bidi:isolate">' + fmt(v) + '</span>';
+    extra = `دروس ${_n(doneN)} من ${_n(totN)} = ${_n(lessonPct)}٪<br>متقنة ${_n(w.mastered)} من ${_n(w.total)} = ${_n(wordPct)}٪ · درجة مركّبة ${_n(avgPct)}٪`;
   } else {
     pct = Math.round((Math.min(lessonsDone, lessonsTotal) / (lessonsTotal || 1)) * 100);
     extra = lessonsTotal ? `${fmt(lessonsDone)} من ${cnt(lessonsTotal, 'lesson')}` : 'مفيش دروس لسه';
@@ -11727,17 +11732,17 @@ function screenProgress() {
         <span class="grow">
           <span class="row" style="justify-content:space-between"><b style="font-size:14px">${r.meta.name}</b><span class="sub mono" style="font-size:11.5px"><span class="en">تقدمك ${fmt(r.pct)}٪</span></span></span>
           <span class="bar sm" style="margin-top:6px;display:block"><i style="width:${r.pct}%;background:${mdSkillColor(r.k)}"></i></span>
-          ${r.k === 'word' && r.extra ? `<span class="sub" style="display:block;margin-top:6px;font-size:11px;line-height:1.6;text-align:right">${r.extra}</span>` : ''}
+          ${r.k === 'word' && r.extra ? `<span class="sub" style="display:block;margin-top:6px;font-size:12px;line-height:1.7;text-align:right">${r.extra}</span>` : ''}
         </span>
       </button>`).join('')}
     </div>
 
 
-    <div class="card" style="padding:11px 14px;margin-top:10px;text-align:center" data-verdiag="1">
-      <span class="sub" style="font-size:11.5px;font-weight:700">النسخة ${arDigits(APP_VER)}</span>
+    <p class="sub" style="margin-top:14px;text-align:center;font-size:11.5px;font-weight:700" data-verdiag="1">
+      النسخة <span class="en" dir="ltr">${APP_VER}</span>
       ${S.devDiag ? `<div class="sub" style="font-size:11px;margin-top:6px;opacity:.85">بناء <span class="en" dir="ltr">${escH(String(BUILD_SHA || ''))}</span></div>
-      ${(S.aiLog && S.aiLog.length) ? `<div class="sub" style="font-size:11px;margin-top:6px;opacity:.85">آخر رفض مزوّد: <span class="en" dir="ltr">${escH(String(S.aiLog[0].n))} (${fmt(S.aiLog[0].s)})${S.aiLog[0].k ? ' · ' + escH(String(S.aiLog[0].k)) : ''}</span> · ${fmt((S.aiLog || []).length)} في السجل</div>` : ''}` : ''}
-    </div>
+      ${(S.aiLog && S.aiLog.length) ? `<span class="sub" style="display:block;font-size:11px;margin-top:6px;opacity:.85">آخر رفض مزوّد: <span class="en" dir="ltr">${escH(String(S.aiLog[0].n))} (${fmt(S.aiLog[0].s)})${S.aiLog[0].k ? ' · ' + escH(String(S.aiLog[0].k)) : ''}</span> · ${fmt((S.aiLog || []).length)} في السجل</span>` : ''}` : ''}
+    </p>
 
     <div class="card" style="padding:var(--pad-card);margin-top:10px">
       <b style="font-size:14px">قراءة سريعة</b>
@@ -17037,7 +17042,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.410';
+const APP_VER = '5.411';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

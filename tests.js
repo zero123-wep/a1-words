@@ -1123,10 +1123,12 @@ check('الصفر: «—» في الخانة الرقمية و«مفيش» في 
   assert(/function zeroDash\(v\)/.test(html), 'zeroDash مش موجودة');
   const m = html.match(/function zeroDash\(v\) \{[^}]*\}/);
   const f = new Function('fmt', m[0] + '; return zeroDash;')((x) => String(x).replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[+c]));
-  assert(f(0) === '—', 'الصفر مش «—»: ' + f(0));
-  assert(f(3) === '٣', 'الرقم الصح اتلخبط: ' + f(3));
+  /* b106: الصفر بقى «0» (لاتيني ومعزول)، و«—» للحالة المجهولة بس */
+  assert(String(f(0)).indexOf('—') < 0 && String(f(0)).indexOf('٠') >= 0, 'الصفر مش رقم: ' + f(0));
+  assert(f(null) === '—', 'المجهول مش «—»: ' + f(null));
+  assert(String(f(3)).indexOf('٣') >= 0, 'الرقم الصح اتلخبط: ' + f(3));
   assert(html.indexOf('متقنة ${zeroDash(mastered)}') >= 0, 'خانة «متقنة» مش موصولة بـzeroDash');
-  return '٠ → — · ٣ → ٣ · موصولة بخانة متقنة';
+  return '0 → رقم · null → — · 3 → ٣ · موصولة بخانة متقنة';
 });
 
 /* ---------- كل أرقام الواجهة لاتينية ---------- */
@@ -1743,7 +1745,7 @@ check('بصمة البناء في index.html = كوميت الهيد نفسه', 
   const id = require('crypto').createHash('sha256').update(back).digest('hex').slice(0, 7);
   assert(id === m[1], 'البصمة ' + m[1] + ' مش هاش المحتوى ' + id);
   /* سطر النسخة ظاهر للمتعلم، وبصمة البناء ورا التشخيص المخفي (٧ دوسات) — مش في وشه */
-  assert(/data-verdiag="1">\s*<span class="sub" style="font-size:11.5px;font-weight:700">النسخة \$\{arDigits\(APP_VER\)\}<\/span>/.test(h), 'سطر النسخة مش ظاهر في تقدّمي');
+  assert(/data-verdiag="1">\s*النسخة <span class="en" dir="ltr">\$\{APP_VER\}<\/span>/.test(h), 'سطر النسخة مش ظاهر في تقدّمي');
   assert(/S\.devDiag \? `[\s\S]{0,200}BUILD_SHA/.test(h), 'بصمة البناء مش متاحة في التشخيص المخفي');
   assert(!/النسخة <span class="en" dir="ltr">\$\{APP_VER\}<\/span> · بناء/.test(h), 'بصمة البناء لسه في وش المتعلم');
   return 'بناء ' + m[1];
@@ -2901,7 +2903,7 @@ check('22: «تقدمك» و«متقنة» — نفس الرقم بنفس الا
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(!/دروس خلصت \$\{fmt\(r\.pct\)\}٪/.test(src), 'الرقم المركّب لسه مسمّى «دروس خلصت»');
   assert(/تقدمك \$\{fmt\(r\.pct\)\}٪/.test(src), 'التسمية الجديدة مش موجودة');
-  assert(/متقنة \$\{fmt\(w\.mastered\)\}/.test(src), 'عدد الكلمات المتقنة لسه مسمّى «كلمات»');
+  assert(/متقنة \$\{_n\(w\.mastered\)\}/.test(src), 'عدد الكلمات المتقنة لسه مسمّى «كلمات»');
   return 'label = metric';
 });
 
@@ -3775,4 +3777,15 @@ check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () 
   assert(a.indexOf("String(cut0).replace(/\\s+\\S*$/, '')") >= 0, '٢٤ الكلمة المقطوعة لسه');
   assert(s.indexOf('waitUntil(update)') >= 0, '٢٥ مفيش stale-while-revalidate مربوط');
   return '١٦ بند';
+});
+
+check('b106: شاشة التقدم — صفر واحد · أرقام معزولة · كارت النسخة سطر', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(a.indexOf("function zeroDash(v) { return (v == null || v === '') ? '—' : ") >= 0, 'zeroDash لسه بتحوّل الصفر لشرطة');
+  assert(a.indexOf('function numIso(v)') >= 0, 'مفيش عزل اتجاهي للأرقام');
+  assert(a.indexOf('دروس ${_n(doneN)} من ${_n(totN)}') >= 0, 'سطر الـ٣ قيم مش معزول');
+  assert(a.indexOf('font-size:12px;line-height:1.7;text-align:right">${r.extra}') >= 0, 'سطر الـ٣ قيم لسه ١١px');
+  assert(a.indexOf('data-verdiag="1">') >= 0 && a.indexOf('<div class="card" style="padding:11px 14px;margin-top:10px;text-align:center" data-verdiag="1">') < 0, 'كارت النسخة لسه كارت');
+  assert(a.indexOf('النسخة <span class="en" dir="ltr">${APP_VER}</span>') >= 0, 'رقم النسخة مش معزول/مش لاتيني');
+  return '٣ عيوب';
 });
