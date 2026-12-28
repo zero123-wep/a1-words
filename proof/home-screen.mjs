@@ -87,9 +87,9 @@ window.addEventListener('load', function(){
         check('التوصية مفيهاش نسبة ولا دقة', ct.indexOf('٪') < 0 && ct.indexOf('دقتك') < 0, ct.slice(0, 120));
         check('مفيش نص إنجليزي تقني في التوصية', !/ServiceWorker|Failed|Error|undefined/.test(ct), ct.slice(0, 120));
 
-        /* ٢ب) قاعدة مش مطابقة للدرس اللي اختاره = مرفوض */
+        /* ٢ب) id مش موجود في الكتالوج = مرفوض (الحارس على الأصل مش على نص القاعدة) */
         seed();
-        window.aiCall = function(){ return Promise.resolve(JSON.stringify({ lesson_id: String(pick.id), line: line, evidence: 'غلطت في الـ s مع he' })); };
+        window.aiCall = function(){ return Promise.resolve(JSON.stringify({ lesson_id: 'lesson-not-in-catalog-99', line: line, evidence: 'غلطت في الـ s مع he' })); };
         RECO_LAST_TRY = 0; RECO_BUSY = 0; RECO_RETRIED = 0; RECO_FIX = '';
         AI_Q.items.length = 0; AI_Q.busy = 0;
         render();
@@ -97,7 +97,7 @@ window.addEventListener('load', function(){
         setTimeout(function(){
           var c2 = recoCard();
           var t2 = c2 ? clean(c2.textContent) : '';
-          check('قاعدة مش مطابقة = الرد مرفوض والكارت يفضل محسوب', t2.indexOf('بتنسى الـ-s') < 0, t2.slice(0, 100));
+          check('id مش في الكتالوج = الرد مرفوض والكارت يفضل محسوب', t2.indexOf('بتنسى الـ-s') < 0, t2.slice(0, 100));
 
           /* ٢ج) «مفيش درس مطابق» = مفيش توجيه لدرس غلط */
           seed();

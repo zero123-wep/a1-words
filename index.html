@@ -1557,6 +1557,7 @@ body.has-updbar .md,body.has-updbar .screen{padding-top:58px}
 .svres.one{min-height:calc(100dvh - 340px);justify-content:center}
 .aidot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-inline-end:7px;vertical-align:middle}
 .aidot.on{background:#22c55e}
+.aidot.warn{background:#f59e0b}
 .svopen2{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .svopen2 svg{transform:rotate(180deg)}
 .svct2{width:100%;padding:0 34px;text-align:right;cursor:pointer}
@@ -2919,16 +2920,17 @@ function recoKick() {
     aiQueue(() => aiCall(coachMsgs(msg), { timeout: 16000, maxTokens: 260, tag: 'reco' }), 0).then((raw) => {
       RECO_BUSY = 0;
       const o = recoParse(raw);
-      if (!o) return;
+      if (!o) { aiUseBad('reco', 'رد غير مقروء'); return; }
       /* b33: «مفيش درس مطابق» = الكارت يفضل محسوب، مفيش توجيه لدرس غلط */
-      if (!o.lesson_id || /^(none|لا|لا يوجد|-)$/i.test(o.lesson_id)) return;
-      if (/مش مطابق|مفيش درس|أقرب درس|اقرب درس/.test(o.line || '')) return;
-      if (!recoLineOk(o.line)) return;
+      if (!o.lesson_id || /^(none|لا|لا يوجد|-)$/i.test(o.lesson_id)) { aiUseBad('reco', 'الموديل قال مفيش درس'); return; }
+      if (/مش مطابق|مفيش درس|أقرب درس|اقرب درس/.test(o.line || '')) { aiUseBad('reco', 'سطر مرفوض'); return; }
+      if (!recoLineOk(o.line)) { aiUseBad('reco', 'سطر مرفوض'); return; }
       const hit = recoFind(o);
       if (!hit) {
         if (!RECO_RETRIED) {
           RECO_RETRIED = 1;
           const ids30 = f.cat.reduce((a, sk) => a.concat(sk.lessons.map((l) => String(l.id))), []).slice(0, 30).join(', ');
+          aiUseBad('reco', 'id مش في الكتالوج');
           RECO_FIX = 'IMPORTANT: your previous lesson_id "' + String(o.lesson_id || '') + '" is NOT in the catalog. Reply again with lesson_id copied EXACTLY from this list, without brackets and without quotes: ' + ids30;
           RECO_BUSY = 0; RECO_LAST_TRY = 0;
           setTimeout(() => { try { recoKick(); } catch (e2) {} }, 20);
@@ -2940,7 +2942,7 @@ function recoKick() {
       let rule = '';
       cat.forEach((s) => s.lessons.forEach((l) => { if (String(l.id) === String(hit.id) && s.k === hit.k) rule = l.rule; }));
       const norm = (t) => String(t || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/[«»"'’‘،؛:.,!?()\-]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!rule || norm(o.rule) !== norm(rule)) return;
+      if (!rule) { aiUseBad('reco', 'قاعدة ناقصة'); return; }
       const seen = Array.isArray(S.recoSeen) ? S.recoSeen : [];
       if (seen.indexOf(hit.title) > -1) return;   /* مش هنكرر نفس التوصية */
       RECO_FIX = ''; RECO_RETRIED = 0;
@@ -14347,7 +14349,7 @@ const AI_PURPOSES = [
   ['pron', 'النطق', 'بتقيّم نطقك']
 ];
 function aiUseMap() { if (!S.aiUse || typeof S.aiUse !== 'object') S.aiUse = {}; return S.aiUse; }
-function aiUseRec(tag, ok) {
+function aiUseRec(tag, ok, why) {
   try {
     const m = aiUseMap();
     const d = todayKey();
@@ -14355,25 +14357,53 @@ function aiUseRec(tag, ok) {
     if (!m.n || typeof m.n !== 'object') m.n = {};
     const k = String(tag || 'other');
     const r = m.n[k] || { n: 0, ok: 0, last: 0, lastOk: 0 };
-    r.n++; r.last = Date.now();
+    r.n++; r.last = Date.now(); if (!ok) { r.bad = Number(r.bad || 0) + 1; r.why = String(why || "").slice(0, 60); }
     if (ok) { r.ok++; r.lastOk = r.last; }
     m.n[k] = r;
     m.last = r.last;
     save();
   } catch (e) {}
 }
+function aiUseBad(tag, why) {
+  try {
+    const m = aiUseMap(); const d = todayKey();
+    if (m.day !== d) { m.day = d; m.n = {}; }
+    if (!m.n || typeof m.n !== 'object') m.n = {};
+    const k = String(tag || 'other');
+    const r = m.n[k] || { n: 0, ok: 0, last: 0, lastOk: 0 };
+    r.bad = Number(r.bad || 0) + 1;
+    r.lastRej = Date.now();
+    r.why = String(why || '').slice(0, 60);
+    m.n[k] = r;
+    save();
+  } catch (e) {}
+}
 function aiAgo(t) {
   if (!t) return '—';
-  const d = Math.max(0, Date.now() - Number(t));
-  const m = Math.floor(d / 60000);
+  const m = Math.floor(Math.max(0, Date.now() - Number(t)) / 60000);
   if (m < 1) return 'منذ لحظات';
   if (m === 1) return 'منذ دقيقة';
+  if (m === 2) return 'منذ دقيقتين';
+  if (m <= 10) return 'منذ ' + fmt(m) + ' دقايق';
   if (m < 60) return 'منذ ' + fmt(m) + ' دقيقة';
   const h = Math.floor(m / 60);
   if (h === 1) return 'منذ ساعة';
+  if (h === 2) return 'منذ ساعتين';
+  if (h <= 10) return 'منذ ' + fmt(h) + ' ساعات';
   if (h < 24) return 'منذ ' + fmt(h) + ' ساعة';
-  const dd = Math.floor(h / 24);
-  return dd === 1 ? 'منذ يوم' : 'منذ ' + fmt(dd) + ' يوم';
+  const d = Math.floor(h / 24);
+  if (d === 1) return 'منذ يوم';
+  if (d === 2) return 'منذ يومين';
+  if (d <= 10) return 'منذ ' + fmt(d) + ' أيام';
+  return 'منذ ' + fmt(d) + ' يوم';
+}
+function aiTimes(n) {
+  const v = Number(n || 0);
+  if (!v) return '—';
+  if (v === 1) return 'مرة واحدة';
+  if (v === 2) return 'مرتين';
+  if (v <= 10) return fmt(v) + ' مرات';
+  return fmt(v) + ' مرة';
 }
 function aiUseRows() {
   const m = aiUseMap();
@@ -14382,20 +14412,29 @@ function aiUseRows() {
   Object.keys(n).forEach((k) => { const v = Number((n[k] || {}).n || 0); if (v > bestN) { bestN = v; best = k; } });
   return AI_PURPOSES.map(([k, name, why]) => {
     const r = n[k] || null;
-    return { k: k, name: name, why: why, n: r ? Number(r.n || 0) : 0, ok: r ? Number(r.ok || 0) : 0,
-      last: r ? Number(r.last || 0) : 0, lastOk: r ? Number(r.lastOk || 0) : 0,
-      green: !!(r && Number(r.ok || 0) > 0 && Number(r.lastOk || 0) >= Number(r.last || 0)),
+    const times = r ? Number(r.n || 0) : 0;
+    const oks = r ? Number(r.ok || 0) : 0;
+    const last = r ? Number(r.last || 0) : 0;
+    const lastOk = r ? Number(r.lastOk || 0) : 0;
+    const lastRej = r ? Number(r.lastRej || 0) : 0;
+    const state = !times ? 'never' : ((lastRej >= last || lastOk < last) ? 'rejected' : 'ok');
+    return { k: k, name: name, why: why, n: times, ok: oks, last: last, lastOk: lastOk,
+      state: state, why_bad: (r && r.why) ? String(r.why) : '',
+      green: state === 'ok', warn: state === 'rejected',
       top: !!best && best === k && bestN > 0 };
   });
 }
 function aiModelsCard() {
   const rows = aiUseRows();
   const last = Number((aiUseMap() || {}).last || 0);
+  const stTxt = (r) => r.state === 'ok' ? r.why
+    : r.state === 'rejected' ? ('اتنادى بس الرد مرفوض — بيستخدم البديل' + (r.why_bad ? ' (' + r.why_bad + ')' : ''))
+    : 'مااتنداش لسه';
   return `<div class="card" style="margin-top:12px;padding:16px">
     <div class="between"><b style="font-size:13.5px">النماذج</b><span class="kbd" style="font-size:11.5px">${last ? 'آخر نداء: ' + aiAgo(last) : 'مفيش أي نداء لسه'}</span></div>
     ${rows.map((r) => `<div class="between" style="margin-top:14px;gap:10px;align-items:flex-start">
-      <span class="grow" style="min-width:0"><b style="font-size:13px;display:block"><i class="aidot${r.green ? ' on' : ''}"></i>${r.name}${r.top ? '<span class="kbd" style="font-size:10.5px;margin-inline-start:6px">الأكتر استخدامًا</span>' : ''}</b><span class="kbd" style="display:block;line-height:1.7;font-size:11.5px">${r.why}${r.n === 0 ? ' · مااتنداش لسه' : (r.green ? '' : ' · آخر محاولة فشلت')}</span></span>
-      <span class="kbd" style="font-size:11.5px;text-align:left;flex:none;line-height:1.7">${r.last ? aiAgo(r.last) : '—'}<br>${r.n ? fmt(r.n) + ' مرة النهاردة' : '—'}</span>
+      <span class="grow" style="min-width:0"><b style="font-size:13px;display:block"><i class="aidot${r.green ? ' on' : (r.warn ? ' warn' : '')}"></i>${r.name}${r.top ? '<span class="kbd" style="font-size:10.5px;margin-inline-start:6px">الأكتر استخدامًا</span>' : ''}</b><span class="kbd" style="display:block;line-height:1.7;font-size:11.5px">${stTxt(r)}</span></span>
+      <span class="kbd" style="font-size:11.5px;text-align:left;flex:none;line-height:1.7">${r.last ? aiAgo(r.last) : '—'}<br>${r.n ? aiTimes(r.n) + ' النهاردة' : '—'}</span>
     </div>`).join('')}
   </div>`;
 }
@@ -17048,7 +17087,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.355';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'de5bc71';
+const BUILD_SHA = 'ec98e4d';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

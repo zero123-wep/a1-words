@@ -2607,7 +2607,7 @@ check('b31b: الفيديو بيشتغل من youtube-nocookie', () => {
 
 check('b36: قسم «النماذج» بيقرا من سجل نداءات حقيقي مش أرقام مكتوبة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/function aiUseRec\(tag, ok\)/.test(src), 'مفيش تسجيل نداءات');
+  assert(/function aiUseRec\(tag, ok/.test(src), 'مفيش تسجيل نداءات');
   assert(/aiUseRec\(tag0, true\)/.test(src), 'النداء الناجح مش بيتسجل');
   assert(/aiUseRec\(\(opt && opt\.tag\) \|\| 'other', false\)/.test(src), 'النداء الفاشل مش بيتسجل');
   assert(/function aiModelsCard\(\)/.test(src) && /\$\{aiModelsCard\(\)\}/.test(src), 'الكارت مش مركّب في الإعدادات');
