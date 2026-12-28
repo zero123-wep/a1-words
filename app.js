@@ -13697,7 +13697,8 @@ async function aiCall(msgs, opt) {
       try {
         const _nm = (eps[i] && eps[i].name) || '';
         /* b116: المزوّدين البطيئين (reasoning) ليهم مهلة أطول من العميل — من غيرها النداء بيتقطع قبل ما يرد */
-        const _tmo = (_nm === 'provider-requesty') ? Math.max(26000, (opt && opt.timeout) || 0)
+        const _tmo = (_nm === 'coach') ? Math.max(50000, (opt && opt.timeout) || 0)
+          : (_nm === 'provider-requesty') ? Math.max(26000, (opt && opt.timeout) || 0)
           : (_nm === 'provider-cloudflare' || _nm === 'provider-zai') ? Math.max(22000, (opt && opt.timeout) || 0)
           : ((opt && opt.timeout) || 15000);
         const _r = await aiPost(eps[i], msgs, _tmo, opt);
@@ -17156,7 +17157,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.424';
+const APP_VER = '5.426';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

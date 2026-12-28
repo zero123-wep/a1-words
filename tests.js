@@ -3833,7 +3833,7 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
   assert(adjUnits.indexOf(41) >= 0, 'القاعدة الفرعية مش شغالة على u41 (كلها صفات): ' + adjShare(41).toFixed(2));
   assert(adjShare(21) < 0.7, 'u21 اتحسبت صفات غلط: ' + adjShare(21).toFixed(2));
   /* الوحدات اللي اتعملتلها المرحلة ١ لحد دلوقتي — بتزيد ٥ كل دفعة، والفحص بيلزم اللي في القايمة بس */
-  const DONE = [12, 14, 16, 20, 21, 22, 35, 39, 40, 41, 42, 43, 44, 45];
+  const DONE = [2, 12, 14, 16, 20, 21, 22, 23, 30, 34, 35, 38, 39, 40, 41, 42, 43, 44, 45];
   assert(DONE.every((n) => n >= 1 && n <= 45), 'رقم وحدة غلط في القايمة');
   S.units.filter((x) => DONE.indexOf(x.unit) >= 0).forEach((x) => {
     const n = x.unit;
@@ -3866,6 +3866,45 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
     });
   });
   return DONE.length + ' وحدة متعمولة (' + DONE.join('/') + ') · ' + adjUnits.length + ' وحدة صفات بتنزل لـ٢ · قالب فريد · صفتين كتير';
+});
+
+check('b118: coach — سبعة مزوّدين بلا فلتر، مهل مناسبة، والفاضي بيتخطى', () => {
+  const s = fs.readFileSync(path.join(ROOT, 'supabase', 'functions', 'coach', 'index.ts'), 'utf8');
+  assert(s.indexOf("const ALL_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm'];") >= 0, 'قايمة coach مش السبعة');
+  assert(s.indexOf("n !== 'groq'") < 0, 'لسه فيه فلتر بيشيل groq');
+  assert(s.indexOf("'gemini,freeai,apisfreellm'") < 0, 'القايمة الافتراضية القديمة لسه موجودة');
+  const need = { gemini: 10000, groq: 12000, cloudflare: 20000, requesty: 25000, zai: 20000, freeai: 12000, apisfreellm: 12000 };
+  Object.keys(need).forEach((k) => {
+    assert(s.indexOf('  ' + k + ': ' + need[k]) >= 0, 'مهلة ' + k + ' مش ' + need[k]);
+  });
+  assert(s.indexOf('const TOTAL_BUDGET_MS = 45000;') >= 0, 'الميزانية الكلية مش ٤٥ ث');
+  assert(s.indexOf('Math.min(PROVIDER_TIMEOUTS[name] || DEFAULT_PROVIDER_TIMEOUT_MS, budgetLeft)') >= 0, 'مهلة المزوّد مش محدودة بالميزانية');
+  assert(s.indexOf("typeof res.body.content === 'string' && res.body.content.trim()") >= 0, 'الرد الفاضي مش معتبر فشل');
+  assert(s.indexOf("error: 'busy'") >= 0 && s.indexOf('for (const name of providerList())') >= 0, 'مفيش حلقة على القايمة');
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("(_nm === 'coach') ? Math.max(50000") >= 0, 'العميل مش بيستنى coach');
+  return '٧ مزوّدين · مهل ١٠–٢٥ث · ميزانية ٤٥ث · الفاضي بيتخطى · العميل ٥٠ث';
+});
+
+check('b117: مفيش كلمتين في جملة واحدة ليهم نفس الترجمة العربي', () => {
+  const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'unitsent.json'), 'utf8'));
+  const ar = {};
+  W.forEach((e) => { const a = String(e.ar || '').trim(); if (a && !ar[e.en.toLowerCase()]) ar[e.en.toLowerCase()] = a; });
+  const FUNC = new Set('a an the is am are was were has had does did be i you he she it we they my your his her its our their me him us them this that these those and or but so because to of in on near under over with from for about by between behind do have not no yes there here very please ok than then also just only'.split(' '));
+  const bad = [];
+  S.units.forEach((u) => (u.sentences || []).forEach((it) => {
+    const seen = {};
+    (String(it.en).toLowerCase().match(/[a-z']+/g) || []).forEach((t) => {
+      if (FUNC.has(t)) return;
+      const a = ar[t];
+      if (!a) return;
+      if (seen[a] && seen[a] !== t) bad.push('u' + u.unit + ': ' + seen[a] + '/' + t + ' = ' + a + ' — ' + it.en);
+      seen[a] = t;
+    });
+  }));
+  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
+  return 'مفيش كلمتين بنفس الترجمة في نفس الجملة';
 });
 
 check('b116: المزوّدين الأربعة — سقف ٩٠٠ توكن داخلي، مهلة requesty ٢٥ ثانية، والعميل بيستنى', () => {

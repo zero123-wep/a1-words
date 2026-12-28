@@ -79,9 +79,9 @@
     {
      "n": 2,
      "who": "b",
-     "en": "Yes, I am Omar.",
-     "ar": "أيوه، أنا عمر.",
-     "bank": "u2-02"
+     "en": "Excuse me, your name and your phone number?",
+     "ar": "لو سمحت، اسمك ورقم تليفونك؟",
+     "bank": "u2-01"
     },
     {
      "n": 3,
@@ -92,9 +92,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "Nice to meet you, Mr Ali.",
-     "ar": "تشرفت بمعرفتك يا أستاذ علي.",
-     "bank": "u2-06"
+     "en": "I introduce my friend and we meet your friend.",
+     "ar": "أعرّفك على صاحبي ونقابل صاحبك.",
+     "bank": "u2-02"
     },
     {
      "n": 5,
@@ -105,9 +105,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "My country is Egypt.",
-     "ar": "بلدي مصر.",
-     "bank": "u2-09"
+     "en": "We have a conversation and we talk about the course.",
+     "ar": "بنعمل محادثة ونتكلم عن الكورس.",
+     "bank": "u2-03"
     },
     {
      "n": 7,
@@ -118,8 +118,8 @@
     {
      "n": 8,
      "who": "b",
-     "en": "My friend is Sara.",
-     "ar": "صاحبتي سارة.",
+     "en": "Are you sure this is your phone number?",
+     "ar": "متأكد إن ده رقم تليفونك؟",
      "bank": "u2-04"
     }
    ]
@@ -1409,8 +1409,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I wear a blue shirt.",
-     "ar": "بلبس قميص أزرق.",
+     "en": "My bag is black and my shoes are brown.",
+     "ar": "شنطتي سودا وجزمي بني.",
      "bank": "u23-01"
     },
     {
@@ -1422,9 +1422,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I put on my jacket.",
-     "ar": "بلبس الجاكيت.",
-     "bank": "u23-03"
+     "en": "She wears a blue dress and a white hat.",
+     "ar": "هي لابسة فستان أزرق وقبعة بيضة.",
+     "bank": "u23-02"
     },
     {
      "n": 5,
@@ -1435,9 +1435,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "Can I try on this shirt?",
-     "ar": "أقدر أقيس القميص ده؟",
-     "bank": "u23-05"
+     "en": "Take off your coat and put on your pyjamas.",
+     "ar": "اقلع البالطو والبس البيچامة.",
+     "bank": "u23-03"
     },
     {
      "n": 7,
@@ -1448,9 +1448,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "What colour is your bag?",
-     "ar": "شنطتك لونها إيه؟",
-     "bank": "u23-06"
+     "en": "The red swimsuit is in the bag.",
+     "ar": "مايوه السباحة الأحمر في الشنطة.",
+     "bank": "u23-04"
     },
     {
      "n": 9,
@@ -1461,9 +1461,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "I wear pyjamas at night.",
-     "ar": "بلبس البيجامة بالليل.",
-     "bank": "u23-09"
+     "en": "I try the grey trousers in the shop.",
+     "ar": "بجرب البنطلون الرمادي في المحل.",
+     "bank": "u23-05"
     }
    ]
   },
@@ -1913,8 +1913,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I go to the supermarket every day.",
-     "ar": "بروح السوبر ماركت كل يوم.",
+     "en": "I buy bread at the bakery and milk at the supermarket.",
+     "ar": "بشتري عيش من المخبز ولبن من السوبر ماركت.",
      "bank": "u30-01"
     },
     {
@@ -1926,9 +1926,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I want to know how much it costs.",
-     "ar": "عايز أعرف بكام.",
-     "bank": "u30-03"
+     "en": "How much does this cost at the market?",
+     "ar": "ده بكام في السوق؟",
+     "bank": "u30-02"
     },
     {
      "n": 5,
@@ -1939,9 +1939,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "Can I try it on and pay in cash?",
-     "ar": "أقدر أقيسه وأدفع كاش؟",
-     "bank": "u30-04"
+     "en": "Can I pay by card or in cash?",
+     "ar": "أقدر أدفع بالكارت ولا كاش؟",
+     "bank": "u30-03"
     },
     {
      "n": 7,
@@ -1952,9 +1952,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I want a refund because the shirt is small.",
-     "ar": "عايز أرجّع لأن القميص صغير.",
-     "bank": "u30-05"
+     "en": "I want a refund and I want to pay with my card.",
+     "ar": "عايز أرجّع الحاجة وعايز أدفع بالكارت.",
+     "bank": "u30-04"
     },
     {
      "n": 9,
@@ -1965,9 +1965,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "I'd like to buy this present for my mother.",
-     "ar": "عايز أشتري الهدية دي لأمي.",
-     "bank": "u30-08"
+     "en": "The shop in the centre sells shoes and toys.",
+     "ar": "المحل اللي في السنتر بيبيع جزم ولعب.",
+     "bank": "u30-05"
     }
    ]
   },
@@ -2240,8 +2240,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I study English every day and I read a book.",
-     "ar": "بدرس إنجليزي كل يوم وبقرا كتاب.",
+     "en": "I study English, listen to music and practise every day.",
+     "ar": "بدرس إنجليزي، وبسمع موسيقى، وبتدرب كل يوم.",
      "bank": "u34-01"
     },
     {
@@ -2253,9 +2253,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I practise English because I want to learn.",
-     "ar": "بتمرن إنجليزي عشان عايز أتعلم.",
-     "bank": "u34-03"
+     "en": "The lesson is difficult but I listen and I check my answers.",
+     "ar": "الدرس صعب بس بسمع وبصحح إجاباتي.",
+     "bank": "u34-02"
     },
     {
      "n": 5,
@@ -2266,9 +2266,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "This is easy but that lesson is difficult.",
-     "ar": "ده سهل بس الدرس ده صعب.",
-     "bank": "u34-05"
+     "en": "I read a book, write the answer and study the words.",
+     "ar": "بقرا كتاب، وأكتب الإجابة، وذاكر الكلمات.",
+     "bank": "u34-03"
     },
     {
      "n": 7,
@@ -2279,9 +2279,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I start my lesson at nine and finish at ten.",
-     "ar": "ببدأ درسي الساعة تسعة وأخلص عشرة.",
-     "bank": "u34-07"
+     "en": "I learn the words and I remember them, I do not forget them.",
+     "ar": "بتعلم الكلمات وفاكرها، مش بنساها.",
+     "bank": "u34-04"
     },
     {
      "n": 9,
@@ -2292,9 +2292,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "My classmate and I study together every day.",
-     "ar": "أنا وزميلي بندرس مع بعض كل يوم.",
-     "bank": "u34-09"
+     "en": "The test is easy but the project is difficult and interesting.",
+     "ar": "الاختبار سهل بس المشروع صعب ومشوق.",
+     "bank": "u34-05"
     },
     {
      "n": 11,
@@ -2305,9 +2305,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "The exam is difficult but I am ready.",
-     "ar": "الامتحان صعب بس أنا جاهز.",
-     "bank": "u34-10"
+     "en": "My classmate is ready to study for the test.",
+     "ar": "زميلي في الفصل جاهز يذاكر للاختبار.",
+     "bank": "u34-06"
     }
    ]
   },
@@ -2580,9 +2580,9 @@
     {
      "n": 2,
      "who": "b",
-     "en": "The weather is nice today and I am happy.",
-     "ar": "الجو حلو النهارده وأنا مبسوط.",
-     "bank": "u38-06"
+     "en": "The weather is hot and sunny today.",
+     "ar": "الجو حر ومشمس النهاردة.",
+     "bank": "u38-01"
     },
     {
      "n": 3,
@@ -2593,9 +2593,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "It's raining now and I have an umbrella.",
-     "ar": "الدنيا بتمطر دلوقتي ومعايا شمسية.",
-     "bank": "u38-03"
+     "en": "The weather is cold and windy in the morning.",
+     "ar": "الجو برد وفيه هوا الصبح.",
+     "bank": "u38-02"
     },
     {
      "n": 5,
@@ -2606,9 +2606,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "It's cold today and I wear my coat.",
-     "ar": "الجو برد النهارده وبلبس بالطو.",
-     "bank": "u38-04"
+     "en": "It is raining and the weather is cool.",
+     "ar": "الدنيا بتمطر والجو بارد شوية.",
+     "bank": "u38-03"
     },
     {
      "n": 7,
@@ -2619,9 +2619,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "It's hot today and I want cold water.",
-     "ar": "الجو حر النهارده وعايز ميه ساقعة.",
-     "bank": "u38-05"
+     "en": "The weather is cold and there is snow and ice.",
+     "ar": "الجو برد وفيه تلج وجليد.",
+     "bank": "u38-04"
     },
     {
      "n": 9,
@@ -2632,9 +2632,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "It is windy and cloudy in the morning.",
-     "ar": "فيه هوا ومغيم الصبح.",
-     "bank": "u38-07"
+     "en": "The sun is out and the day is warm.",
+     "ar": "الشمس طلعت والنهار دافي.",
+     "bank": "u38-05"
     },
     {
      "n": 11,
@@ -2645,9 +2645,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "The weather is cold in winter and hot in summer.",
-     "ar": "الجو برد في الشتا وحر في الصيف.",
-     "bank": "u38-10"
+     "en": "The weather is foggy and cloudy this morning.",
+     "ar": "الجو شبورة وسحاب الصبح ده.",
+     "bank": "u38-06"
     }
    ]
   },

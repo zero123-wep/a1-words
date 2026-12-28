@@ -68,67 +68,61 @@
   },
   {
    "unit": 2,
-   "count": 10,
+   "count": 9,
    "sentences": [
     {
      "id": "u2-01",
-     "en": "Excuse me, are you Sara?",
-     "ar": "لو سمحت، انت سارة؟",
-     "len": 5
+     "en": "Excuse me, your name and your phone number?",
+     "ar": "لو سمحت، اسمك ورقم تليفونك؟",
+     "len": 8
     },
     {
      "id": "u2-02",
-     "en": "Yes, I am Omar.",
-     "ar": "أيوه، أنا عمر.",
-     "len": 4
+     "en": "I introduce my friend and we meet your friend.",
+     "ar": "أعرّفك على صاحبي ونقابل صاحبك.",
+     "len": 9
     },
     {
      "id": "u2-03",
-     "en": "No, I am not Sara.",
-     "ar": "لأ، أنا مش سارة.",
-     "len": 5
+     "en": "We have a conversation and we talk about the course.",
+     "ar": "بنعمل محادثة ونتكلم عن الكورس.",
+     "len": 10
     },
     {
      "id": "u2-04",
-     "en": "My friend is Sara.",
-     "ar": "صاحبتي سارة.",
-     "len": 4
+     "en": "Are you sure this is your phone number?",
+     "ar": "متأكد إن ده رقم تليفونك؟",
+     "len": 8
     },
     {
      "id": "u2-05",
-     "en": "How old are you?",
-     "ar": "عندك كام سنة؟",
-     "len": 4
+     "en": "Nice to meet you, madam, and thank you for the talk.",
+     "ar": "تشرّفت بمعرفتك يا مدام، وشكرًا على الكلام.",
+     "len": 11
     },
     {
      "id": "u2-06",
-     "en": "Nice to meet you, Mr Ali.",
-     "ar": "تشرفت بمعرفتك يا أستاذ علي.",
-     "len": 6
+     "en": "Excuse me, madam, is this your phone?",
+     "ar": "لو سمحت يا مدام، ده تليفونك؟",
+     "len": 7
     },
     {
      "id": "u2-07",
-     "en": "Of course, my friend.",
-     "ar": "طبعًا يا صاحبي.",
-     "len": 4
+     "en": "We talk about the course and the country.",
+     "ar": "بنتكلم عن الكورس والبلد.",
+     "len": 8
     },
     {
      "id": "u2-08",
-     "en": "Maybe he is my friend.",
-     "ar": "يمكن يكون صاحبي.",
-     "len": 5
+     "en": "Sure, we meet and we talk.",
+     "ar": "أكيد، نتقابل ونتكلم.",
+     "len": 6
     },
     {
      "id": "u2-09",
-     "en": "My country is Egypt.",
-     "ar": "بلدي مصر.",
-     "len": 4
-    },
-    {
-     "id": "u2-10",
-     "en": "Can you introduce Sara?",
-     "ar": "تقدر تعرّفني بسارة؟",
-     "len": 4
+     "en": "Your friend is old. How old is he?",
+     "ar": "صاحبك كبير في السن. عنده كام سنة؟",
+     "len": 8
     }
    ]
   },
@@ -1380,63 +1374,63 @@
    "sentences": [
     {
      "id": "u23-01",
-     "en": "I wear a blue shirt.",
-     "ar": "بلبس قميص أزرق.",
-     "len": 5
+     "en": "My bag is black and my shoes are brown.",
+     "ar": "شنطتي سودا وجزمي بني.",
+     "len": 9
     },
     {
      "id": "u23-02",
-     "en": "My shoes are black.",
-     "ar": "جزامي أسود.",
-     "len": 4
+     "en": "She wears a blue dress and a white hat.",
+     "ar": "هي لابسة فستان أزرق وقبعة بيضة.",
+     "len": 9
     },
     {
      "id": "u23-03",
-     "en": "I put on my jacket.",
-     "ar": "بلبس الجاكيت.",
-     "len": 5
+     "en": "Take off your coat and put on your pyjamas.",
+     "ar": "اقلع البالطو والبس البيچامة.",
+     "len": 9
     },
     {
      "id": "u23-04",
-     "en": "Take off your coat.",
-     "ar": "اقلع بالطو.",
-     "len": 4
+     "en": "The red swimsuit is in the bag.",
+     "ar": "مايوه السباحة الأحمر في الشنطة.",
+     "len": 7
     },
     {
      "id": "u23-05",
-     "en": "Can I try on this shirt?",
-     "ar": "أقدر أقيس القميص ده؟",
-     "len": 6
+     "en": "I try the grey trousers in the shop.",
+     "ar": "بجرب البنطلون الرمادي في المحل.",
+     "len": 8
     },
     {
      "id": "u23-06",
-     "en": "What colour is your bag?",
-     "ar": "شنطتك لونها إيه؟",
-     "len": 5
+     "en": "This shirt is dark blue and that one is pink.",
+     "ar": "القميص ده أزرق غامق وده وردي.",
+     "len": 10
     },
     {
      "id": "u23-07",
-     "en": "I like the red dress.",
-     "ar": "بحب الفستان الأحمر.",
-     "len": 5
+     "en": "I wear black shoes and a brown jacket to the shop.",
+     "ar": "بلبس جزم سودا وجاكيت بني للمحل.",
+     "len": 11
     },
     {
      "id": "u23-08",
-     "en": "My hat is yellow.",
-     "ar": "طاقيتي صفرا.",
-     "len": 4
+     "en": "The colour of my bag is purple and my pyjamas are grey.",
+     "ar": "لون شنطتي موف والبيچامة رمادي.",
+     "len": 12
     },
     {
      "id": "u23-09",
-     "en": "I wear pyjamas at night.",
-     "ar": "بلبس البيجامة بالليل.",
-     "len": 5
+     "en": "I like the green colour but not the yellow one.",
+     "ar": "بحب اللون الأخضر بس مش الأصفر.",
+     "len": 10
     },
     {
      "id": "u23-10",
-     "en": "My swimsuit is in my shopping bag.",
-     "ar": "مايوهي في شنطة الشوبنج.",
-     "len": 7
+     "en": "Is this cloth white or grey?",
+     "ar": "القماش ده أبيض ولا رمادي؟",
+     "len": 6
     }
    ]
   },
@@ -1838,67 +1832,73 @@
   },
   {
    "unit": 30,
-   "count": 10,
+   "count": 11,
    "sentences": [
     {
      "id": "u30-01",
-     "en": "I go to the supermarket every day.",
-     "ar": "بروح السوبر ماركت كل يوم.",
-     "len": 7
+     "en": "I buy bread at the bakery and milk at the supermarket.",
+     "ar": "بشتري عيش من المخبز ولبن من السوبر ماركت.",
+     "len": 11
     },
     {
      "id": "u30-02",
-     "en": "I buy bread from the bakery every day.",
-     "ar": "بشتري عيش من المخبز كل يوم.",
+     "en": "How much does this cost at the market?",
+     "ar": "ده بكام في السوق؟",
      "len": 8
     },
     {
      "id": "u30-03",
-     "en": "I want to know how much it costs.",
-     "ar": "عايز أعرف بكام.",
+     "en": "Can I pay by card or in cash?",
+     "ar": "أقدر أدفع بالكارت ولا كاش؟",
      "len": 8
     },
     {
      "id": "u30-04",
-     "en": "Can I try it on and pay in cash?",
-     "ar": "أقدر أقيسه وأدفع كاش؟",
-     "len": 9
+     "en": "I want a refund and I want to pay with my card.",
+     "ar": "عايز أرجّع الحاجة وعايز أدفع بالكارت.",
+     "len": 12
     },
     {
      "id": "u30-05",
-     "en": "I want a refund because the shirt is small.",
-     "ar": "عايز أرجّع لأن القميص صغير.",
+     "en": "The shop in the centre sells shoes and toys.",
+     "ar": "المحل اللي في السنتر بيبيع جزم ولعب.",
      "len": 9
     },
     {
      "id": "u30-06",
-     "en": "The price tag is on the shirt.",
-     "ar": "التاج على القميص.",
-     "len": 7
+     "en": "I look at the price tag and try the shoes on.",
+     "ar": "ببص على التاج وبقيس الجزم.",
+     "len": 11
     },
     {
      "id": "u30-07",
-     "en": "I have a shopping list in my bag.",
-     "ar": "معايا ليستة مشتريات في شنطتي.",
-     "len": 8
+     "en": "The chemist is next to the butcher and the bookshop.",
+     "ar": "الصيدلية جنب الجزار ومكتبة الكتب.",
+     "len": 10
     },
     {
      "id": "u30-08",
-     "en": "I'd like to buy this present for my mother.",
-     "ar": "عايز أشتري الهدية دي لأمي.",
-     "len": 9
+     "en": "I order online and pay with my card.",
+     "ar": "بطلب أونلاين وأدفع بالكارت.",
+     "len": 8
     },
     {
      "id": "u30-09",
-     "en": "The market is busy and the shops are open.",
-     "ar": "السوق زحمة والمحلات فاتحة.",
-     "len": 9
+     "en": "My shopping list from the shop is in my bag at home.",
+     "ar": "لستة الشوبنج من المحل في شنطتي في البيت.",
+     "len": 12
     },
     {
      "id": "u30-10",
-     "en": "I sell my old clothes in the market.",
-     "ar": "ببيع هدومي القديمة في السوق.",
-     "len": 8
+     "en": "I buy a present for my friend at the market.",
+     "ar": "بشتري هدية لصاحبي من السوق.",
+     "len": 10
+    },
+    {
+     "id": "u30-11",
+     "en": "I buy food at the supermarket and the trolley is big.",
+     "ar": "بشتري أكل من السوبر ماركت والعربية كبيرة.",
+     "len": 11
     }
    ]
   },
@@ -2106,63 +2106,63 @@
    "sentences": [
     {
      "id": "u34-01",
-     "en": "I study English every day and I read a book.",
-     "ar": "بدرس إنجليزي كل يوم وبقرا كتاب.",
+     "en": "I study English, listen to music and practise every day.",
+     "ar": "بدرس إنجليزي، وبسمع موسيقى، وبتدرب كل يوم.",
      "len": 10
     },
     {
      "id": "u34-02",
-     "en": "I write my name and I listen to my teacher.",
-     "ar": "بكتب اسمي وبسمع كلام مدرسي.",
-     "len": 10
+     "en": "The lesson is difficult but I listen and I check my answers.",
+     "ar": "الدرس صعب بس بسمع وبصحح إجاباتي.",
+     "len": 12
     },
     {
      "id": "u34-03",
-     "en": "I practise English because I want to learn.",
-     "ar": "بتمرن إنجليزي عشان عايز أتعلم.",
-     "len": 8
+     "en": "I read a book, write the answer and study the words.",
+     "ar": "بقرا كتاب، وأكتب الإجابة، وذاكر الكلمات.",
+     "len": 11
     },
     {
      "id": "u34-04",
-     "en": "I remember your name but I forget your number.",
-     "ar": "فاكر اسمك بس ناسي رقمك.",
-     "len": 9
+     "en": "I learn the words and I remember them, I do not forget them.",
+     "ar": "بتعلم الكلمات وفاكرها، مش بنساها.",
+     "len": 13
     },
     {
      "id": "u34-05",
-     "en": "This is easy but that lesson is difficult.",
-     "ar": "ده سهل بس الدرس ده صعب.",
-     "len": 8
+     "en": "The test is easy but the project is difficult and interesting.",
+     "ar": "الاختبار سهل بس المشروع صعب ومشوق.",
+     "len": 11
     },
     {
      "id": "u34-06",
-     "en": "I am ready and my classmate is here.",
-     "ar": "أنا جاهز وزميلي هنا.",
-     "len": 8
-    },
-    {
-     "id": "u34-07",
-     "en": "I start my lesson at nine and finish at ten.",
-     "ar": "ببدأ درسي الساعة تسعة وأخلص عشرة.",
-     "len": 10
-    },
-    {
-     "id": "u34-08",
-     "en": "I read the book and I check my spelling.",
-     "ar": "بقرا الكتاب وبراجع التهجية.",
+     "en": "My classmate is ready to study for the test.",
+     "ar": "زميلي في الفصل جاهز يذاكر للاختبار.",
      "len": 9
     },
     {
+     "id": "u34-07",
+     "en": "We work in a group and finish the project.",
+     "ar": "بنشتغل في جروب ونخلص المشروع.",
+     "len": 9
+    },
+    {
+     "id": "u34-08",
+     "en": "Sport is important and art is interesting.",
+     "ar": "الرياضة مهمة والفن مشوق.",
+     "len": 7
+    },
+    {
      "id": "u34-09",
-     "en": "My classmate and I study together every day.",
-     "ar": "أنا وزميلي بندرس مع بعض كل يوم.",
+     "en": "Check your answer and correct the wrong words.",
+     "ar": "راجع إجابتك وصحح الكلمات الغلط.",
      "len": 8
     },
     {
      "id": "u34-10",
-     "en": "The exam is difficult but I am ready.",
-     "ar": "الامتحان صعب بس أنا جاهز.",
-     "len": 8
+     "en": "We finish the project and start the test after the break.",
+     "ar": "بنخلص المشروع ونبدأ الاختبار بعد البريك.",
+     "len": 11
     }
    ]
   },
@@ -2364,62 +2364,62 @@
    "sentences": [
     {
      "id": "u38-01",
-     "en": "What's the weather like in my city today?",
-     "ar": "الجو عامل إيه في مدينتي النهارده؟",
-     "len": 8
+     "en": "The weather is hot and sunny today.",
+     "ar": "الجو حر ومشمس النهاردة.",
+     "len": 7
     },
     {
      "id": "u38-02",
-     "en": "It's sunny today and I want to play football.",
-     "ar": "الشمس طالعة النهارده وعايز ألعب كورة.",
+     "en": "The weather is cold and windy in the morning.",
+     "ar": "الجو برد وفيه هوا الصبح.",
      "len": 9
     },
     {
      "id": "u38-03",
-     "en": "It's raining now and I have an umbrella.",
-     "ar": "الدنيا بتمطر دلوقتي ومعايا شمسية.",
+     "en": "It is raining and the weather is cool.",
+     "ar": "الدنيا بتمطر والجو بارد شوية.",
      "len": 8
     },
     {
      "id": "u38-04",
-     "en": "It's cold today and I wear my coat.",
-     "ar": "الجو برد النهارده وبلبس بالطو.",
-     "len": 8
+     "en": "The weather is cold and there is snow and ice.",
+     "ar": "الجو برد وفيه تلج وجليد.",
+     "len": 10
     },
     {
      "id": "u38-05",
-     "en": "It's hot today and I want cold water.",
-     "ar": "الجو حر النهارده وعايز ميه ساقعة.",
-     "len": 8
-    },
-    {
-     "id": "u38-06",
-     "en": "The weather is nice today and I am happy.",
-     "ar": "الجو حلو النهارده وأنا مبسوط.",
+     "en": "The sun is out and the day is warm.",
+     "ar": "الشمس طلعت والنهار دافي.",
      "len": 9
     },
     {
-     "id": "u38-07",
-     "en": "It is windy and cloudy in the morning.",
-     "ar": "فيه هوا ومغيم الصبح.",
+     "id": "u38-06",
+     "en": "The weather is foggy and cloudy this morning.",
+     "ar": "الجو شبورة وسحاب الصبح ده.",
      "len": 8
     },
     {
+     "id": "u38-07",
+     "en": "It is a sunny day with a light wind.",
+     "ar": "يوم مشمس فيه هوا خفيفة.",
+     "len": 9
+    },
+    {
      "id": "u38-08",
-     "en": "I like the sun but I don't like the wind.",
-     "ar": "بحب الشمس بس مش بحب الهوا.",
-     "len": 10
+     "en": "I like the sunshine and the warm weather.",
+     "ar": "بحب الشمس والجو الدافي.",
+     "len": 8
     },
     {
      "id": "u38-09",
-     "en": "There is ice on the road and it is dangerous.",
-     "ar": "فيه تلج على الطريق وده خطير.",
-     "len": 10
+     "en": "It is rainy today and the wind is cold.",
+     "ar": "النهاردة مطرة والهوا بارد.",
+     "len": 9
     },
     {
      "id": "u38-10",
-     "en": "The weather is cold in winter and hot in summer.",
-     "ar": "الجو برد في الشتا وحر في الصيف.",
+     "en": "There is fog and ice and the weather is cold.",
+     "ar": "فيه شبورة وجليد والجو برد.",
      "len": 10
     }
    ]

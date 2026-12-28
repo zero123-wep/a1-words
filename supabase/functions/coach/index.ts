@@ -52,17 +52,30 @@ async function userFromToken(token: string): Promise<{ id: string } | null> {
 /* b100: السقف رجع — ٤٠ رسالة/ساعة للمستخدم. نداء التصحيح (tag=fixpass) بيتسجل 'fix' ومبيتحسبش
    من الـ٤٠ عشان المحادثة بقت نداءين لكل رسالة. */
 const COACH_PER_HOUR = 40;
-/* b70: ٢٥٠٠ms لكل مزوّد + ميزانية كلية ~٧ ث للطلب */
-const PROVIDER_TIMEOUT_MS = 2500;
-const TOTAL_BUDGET_MS = 7000;
+/* b118: مهلة لكل مزوّد حسب سرعته + ميزانية كلية بتغطي السلسلة كلها.
+   قبل كده كانت ٢٥٠٠ms للكل و٧ ث إجمالي — المزوّدين البطيئين (reasoning) كانوا بيقعوا تايم أوت دايمًا. */
+const PROVIDER_TIMEOUTS: Record<string, number> = {
+  gemini: 10000,
+  groq: 12000,
+  cloudflare: 20000,
+  requesty: 25000,
+  zai: 20000,
+  freeai: 12000,
+  apisfreellm: 12000
+};
+const DEFAULT_PROVIDER_TIMEOUT_MS = 12000;
+const TOTAL_BUDGET_MS = 45000;
 const COOLDOWN_MS = 5 * 60 * 1000;
 const coolUntil: Record<string, number> = {};
 
+const ALL_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm'];
 function providerList(): string[] {
-  /* كل المزوّدين المتاحين بالترتيب — مش اتنين بس. PROVIDERS في البيئة بيغلب لو موجود. */
-  const raw = Deno.env.get('PROVIDERS') || 'gemini,freeai,apisfreellm';
-  /* b58: groq مالوش مفتاح على السيرفر — بيتشال حتى لو PROVIDERS لسه فيه */
-  return raw.split(',').map((s) => s.trim()).filter(Boolean).filter((n) => n !== 'groq');
+  /* b118: كل السبعة بالترتيب — groq بقى شغال (كان بيتشال بالقوة من b58 لما كان مالوش مفتاح). */
+  const raw = Deno.env.get('PROVIDERS') || ALL_PROVIDERS.join(',');
+  const list = raw.split(',').map((s) => s.trim()).filter(Boolean);
+  /* لو PROVIDERS في البيئة ناقص، بنكمّل بالباقي بدل ما السلسلة تبقى قصيرة */
+  ALL_PROVIDERS.forEach((n) => { if (list.indexOf(n) < 0) list.push(n); });
+  return list;
 }
 
 async function countCalls(token: string): Promise<{ n: number; oldest: number } | null> {
@@ -90,10 +103,12 @@ async function logCall(token: string, userId: string, kind = 'coach'): Promise<v
   } catch { /* السجل مش حرج */ }
 }
 
-async function callProviderFn(name: string, body: string, authHeader: string) {
+async function callProviderFn(name: string, body: string, authHeader: string, budgetLeft: number) {
   const url = SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/provider-' + name;
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), PROVIDER_TIMEOUT_MS);
+  /* b118: مهلة المزوّد محدودة بالباقي من الميزانية الكلية */
+  const ms = Math.max(1500, Math.min(PROVIDER_TIMEOUTS[name] || DEFAULT_PROVIDER_TIMEOUT_MS, budgetLeft));
+  const timer = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(url, {
       method: 'POST',
@@ -147,18 +162,20 @@ Deno.serve(async (req: Request) => {
   const tried: string[] = [];
   const t0 = Date.now();
   for (const name of providerList()) {
-    /* b70: ميزانية كلية — بعد ٧ ث بنرد بأسرع حاجة، مفيش انتظار لسلسلة مزوّدين */
-    if (Date.now() - t0 > TOTAL_BUDGET_MS) { tried.push('budget'); break; }
+    const left = TOTAL_BUDGET_MS - (Date.now() - t0);
+    /* b118: الميزانية بتقفل بعد ٤٥ ث — بس بعد ما كل واحد خد مهلته المناسبة */
+    if (left < 1500) { tried.push('budget'); break; }
     if ((coolUntil[name] || 0) > Date.now()) { tried.push(name + ':cooling'); continue; }
     /* b105: محاولة واحدة لكل مزوّد — الكولداون في الذاكرة مش مشترك بين النسخ، فالتكرار بيضاعف الحمل */
-    const res = await callProviderFn(name, body, authHeader);
-    if (res.ok && res.body && typeof res.body.content === 'string') {
+    const res = await callProviderFn(name, body, authHeader, left);
+    /* b118: الرد الفاضي (content فاضي أو مسافات) = فشل للمزوّد، والسلسلة تكمّل */
+    if (res.ok && res.body && typeof res.body.content === 'string' && res.body.content.trim()) {
       /* سجل مين رد — عشان نعرف لو مزوّد بيرجّع ردود غلط أو بيختفي */
       await logCall(token, user.id, 'ok:' + name);
       return json({ content: res.body.content, provider: name, remaining: null });
     }
     if (res.status === 429) coolUntil[name] = Date.now() + COOLDOWN_MS;
-    tried.push(name + ':' + ((res.body && res.body.error) || res.status));
+    tried.push(name + ':' + ((res.body && res.body.error) || (res.ok ? 'empty' : res.status)));
   }
 
   return json({ error: 'busy', message: 'المدرب مش متاح دلوقتي', tried }, 503);
