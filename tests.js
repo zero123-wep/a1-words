@@ -2671,13 +2671,14 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
 check('b63: الرف مابيلفّش + حالة إتمام + علامة مقروء', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(!/% list\.length/.test(src), 'لسه فيه لف بالمودولو');
-  assert(/Math\.min\(list\.length - 1, DECKI \+ \(dx < 0 \? 1 : -1\)\)/.test(src), 'السحب مش محدود');
+  /* b71: منطق التنقل كله في deckMove (لمس + ماوس + أسهم) */
+  assert(/Math\.min\(list\.length - 1, DECKI \+ \(dir > 0 \? 1 : -1\)\)/.test(src), 'السحب مش محدود');
   assert(/deckMarkDone/.test(src) && /deckIsDone/.test(src), 'مفيش تعليم مقروء');
   const d = src.slice(src.indexOf('function deckHtml('), src.indexOf('function screenSentUnit('));
   /* b64: حالة الإتمام انتقلت من شاشة الكارت لكارت الرف — بلوك النهاية والنقط اتشالوا من deckHtml */
   assert(!/خلصت الرف ده/.test(d) && !/ارجع للرفوف/.test(d), 'بلوك النهاية لسه في الكارت');
   assert(!/const dots =/.test(d), 'النقط لسه تحت الكارت');
-  assert(/dx < 0 && DECKI >= list\.length - 1/.test(src) && /deckMarkDone\(shelfN\); DECKI = 0; DECKI_SHELF = null; route = \{ name: 'sent' \};/.test(src), 'السحب بعد آخر كارت مش بيخرج');
+  assert(/dir > 0 && DECKI >= list\.length - 1/.test(src) && /deckMarkDone\(n\); DECKI = 0; DECKI_SHELF = null; route = \{ name: 'sent' \};/.test(src), 'السحب بعد آخر كارت مش بيخرج');
   assert(/deckIsDone\(n\)/.test(src), 'علامة المقروء مش في القايمة');
   return 'بدون لف + إتمام + علامة';
 });
@@ -2958,7 +2959,7 @@ check('b64ج: الرف بيفتح على أول كارت دايمًا — مفي
   assert(/if \(DECKI_SHELF !== n\) \{ DECKI_SHELF = n; DECKI = 0; \}/.test(unit), 'الدخول مش بيبدأ من أول كارت');
   assert(/if \(!\(DECKI >= 0 && DECKI < list\.length\)\) DECKI = 0;/.test(unit), 'مفيش حماية من رقم مش موجود');
   assert(/if \(h === 'shelf'\) return \{ name: 'sentunit', n: 1 \};/.test(src), '#/shelf مش بيروح لأول رف');
-  assert(/deckMarkDone\(shelfN\); DECKI = 0; DECKI_SHELF = null; route = \{ name: 'sent' \};/.test(src), 'الخروج بعد آخر كارت مش بيرجع لأول كارت');
+  assert(/deckMarkDone\(n\); DECKI = 0; DECKI_SHELF = null; route = \{ name: 'sent' \};/.test(src), 'الخروج بعد آخر كارت مش بيرجع لأول كارت');
   return 'أول كارت + مفيش تخزين';
 });
 
@@ -3145,4 +3146,41 @@ check('27: مؤشر المزامنة بيقرا الطابور الحقيقي', 
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/SyncQueue\.size\(\)\) \? ' · فيه '/.test(src), 'المؤشر مش بيقرا حجم الطابور');
   return 'الطابور هو المصدر';
+});
+check('b71: «Try that sentence once more.» ممنوع + الصدى بيتحول لتفاعل قصير + المحادثة الحرة محادثة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/Try that sentence once more/i.test(src), 'لسه فيه «Try that sentence once more.»');
+  assert(/const TALK_REACT = \['Nice\.', 'Good\.', 'Really\?', 'Tell me more\.'/.test(src), 'قايمة التفاعل القصير مش موجودة');
+  assert(/_norm\(_tpl\.fb\) === _norm\(_lastUser\)/.test(src), 'حارس الصدى مش بيتجاهل الحالة والترقيم');
+  assert(/const _norm = \(x\) => String\(x \|\| ''\)\.toLowerCase\(\)/.test(src), 'مقارنة الصدى مش lowercase');
+  assert(/AI_FREE_SYS/.test(src) && /TALK\.t\.free/.test(src), 'برومبت المحادثة الحرة مش مربوط');
+  assert(/if \(TALK\.call\) \{ if \(TALK\.t && TALK\.t\.free\) callSay\(_tpl\.q, ''\);/.test(src), 'في المحادثة الحرة لازم السؤال بس يتنطق');
+  assert(/turnNo - lastFix < 3/.test(src), 'تصحيح واحد كل ٣ أدوار مش مطبّق');
+  assert(/deckMove/.test(src) && /data-deckarrow/.test(src), 'تنقّل الكارت (لمس/ماوس/أسهم) مش موجود');
+  assert(/button\[disabled\], \[aria-disabled="true"\]/.test(src), 'زرار مقفول مالوش تفسير');
+  assert(/insertBefore\(d, document\.body\.firstChild\)/.test(src), 'شريط النسخة الجديدة مش فوق المحتوى');
+});
+
+check('b71ب: التنويع على الشاشة — ١٦ رد قصير وممنوع تكرار آخر ٣', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const m = src.match(/const TALK_REACT = \[([\s\S]*?)\];/);
+  assert(m, 'قايمة التفاعل مش موجودة');
+  const n = (m[1].match(/'[^']+'/g) || []).length;
+  assert(n >= 12, 'القايمة ' + n + ' رد بس — المطلوب ١٢+');
+  assert(/function talkReactPick\(\)/.test(src), 'مفيش دالة اختيار');
+  assert(/\.slice\(-3\)/.test(src) && /used\.indexOf\(x\) < 0/.test(src), 'مفيش استبعاد لآخر ٣ ردود');
+  assert(!/_tpl\.fb = REACT\[/.test(src), 'لسه فيه قايمة ردود محلية جوه البلوك');
+  return n + ' رد · استبعاد آخر ٣';
+});
+
+check('b71ج: stt ملف واحد بدون import نسبي (الـeditor بينشر ملف واحد)', () => {
+  const f = fs.readFileSync(path.join(ROOT, 'supabase/functions/stt/index.ts'), 'utf8');
+  assert(!/from '\.[./]/.test(f), 'لسه فيه import نسبي');
+  assert(!/_shared\/guard/.test(f), 'لسه بيعتمد على guard');
+  ['function cors(', 'function json(', 'async function userClient('].forEach((k) => {
+    assert(f.indexOf(k) >= 0, 'الحارس مش متضمّن: ' + k);
+  });
+  assert(/import \{ createClient \} from 'https:\/\/esm\.sh/.test(f), 'createClient لازم يفضل من esm.sh');
+  assert(/looksSane/.test(f) && /MAX_B64/.test(f) && /callGemini/.test(f), 'منطق stt مش كامل');
+  return 'ملف واحد · ' + f.split('\n').length + ' سطر';
 });

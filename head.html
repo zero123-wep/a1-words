@@ -566,11 +566,11 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .gtab th.ltr{text-align:left}
 
 /* ---------- شريط النسخة الجديدة ---------- */
-#updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:99;
+#updbar{position:relative;left:0;transform:none;top:0;margin:8px auto 0;z-index:99;
   display:flex;align-items:center;gap:10px;background:var(--toast-bg);color:#fff;border-radius:var(--r-pill);padding:9px 10px 9px 16px;
   font-size:12px;font-weight:800;box-shadow:0 14px 34px -14px rgba(0,0,0,.6);animation:updin .35s cubic-bezier(.2,.9,.3,1)}
 #updbar button{border:none;border-radius:var(--r-pill);background:#fff;color:#141A2C;font-weight:800;font-size:12px;padding:7px 14px;cursor:pointer}
-@keyframes updin{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes updin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 
 /* ---------- شرح الدرس: خطوات ---------- */
 .gstepbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -1414,8 +1414,8 @@ html[data-theme="dark"] .ltest.next{background:rgba(43,127,224,.16);border-color
 html[data-theme="dark"] .ltest.next .lt{color:#E7EFFC}
 html[data-theme="dark"] .ltest.next .lmeta{color:#BBD6F7}
 
-/* شريط «فيه نسخة جديدة»: ما يغطّيش أول سطر في أي شاشة */
-body.has-updbar .screen{padding-top:56px}
+/* b71: الشريط بقى في التدفق (مش fixed) فمش محتاج حشو يعوّضه */
+body.has-updbar .screen{padding-top:0}
 
 /* لسه = أبيض بسيط */
 .lrow.new .lnum{background:rgba(91,52,232,.08);color:var(--ink);border-color:rgba(20,22,31,.08)}
@@ -1462,7 +1462,7 @@ html[data-theme="dark"] .stage.done{color:#E3DEFF}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */
-body.has-updbar .md,body.has-updbar .screen{padding-top:58px}
+body.has-updbar .md{padding-top:0}
 .topicacts{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px 0;background:var(--bg0)}
 .topicacts .btn{width:100%;padding:10px 10px;font-size:13px;white-space:nowrap}
 .topicq{margin:0;text-align:center;line-height:1.6;font-size:12px}
@@ -1493,8 +1493,8 @@ body.has-updbar .md,body.has-updbar .screen{padding-top:58px}
 .crow{display:flex;flex-direction:column;align-items:flex-start;max-width:100%;width:100%}
 .crow.me{align-items:flex-end}
 .cw{font-size:10.5px;font-weight:800;color:var(--muted);margin:0 8px 3px}
-.cbub{display:flex;align-items:flex-end;gap:6px;max-width:90%;background:#f4f5f9;border:1px solid var(--line);border-radius:var(--r-row);border-start-start-radius:5px;padding:8px 10px}
-.cbub.me{background:var(--tint-violet,#efe9ff);border-color:#d9cdfb;border-radius:var(--r-row);border-start-end-radius:5px;flex-direction:row-reverse}
+.cbub{display:flex;align-items:flex-end;gap:6px;max-width:90%;background:var(--surface2,#f4f5f9);border:1px solid var(--line);border-radius:var(--r-row);border-start-start-radius:5px;padding:8px 10px}
+.cbub.me{background:var(--tint-violet,#efe9ff);border-color:var(--tint-violet-line,#d9cdfb);border-radius:var(--r-row);border-start-end-radius:5px;flex-direction:row-reverse}
 .cbub .ctx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cbub b.en{font-size:15px;font-weight:800;line-height:1.35;text-align:start}
 .cbub span.ar{font-size:12px;color:var(--ink2,#5b6070);line-height:1.4;text-align:start}
@@ -1589,6 +1589,9 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
 .btn.primary.full,.btn.full{height:55px;min-height:55px;padding-top:0;padding-bottom:0;align-items:center;justify-content:center}
 /* شارة «محدّث»: ١١.٥px وحبر أغمق */
 .lflag .chip{font-size:11.5px;font-weight:700;color:var(--mint-ink);height:22px}
+/* b71: أسهم الكارت للكمبيوتر بس — اللمس بيسحب */
+.deckarrows{display:flex}
+@media (hover:none){ .deckarrows{display:none} }
 /* شارة العدد في صف الدرس: معلومة نصية مش كبسولة بحدود */
 .lmeta .ltag{font-weight:700;color:var(--ink3)}
 </style>

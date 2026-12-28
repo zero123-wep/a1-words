@@ -1079,7 +1079,14 @@ function renderNav() {
   const cur = route.name === 'topic' ? 'words' : (route.name === 'tsay' || route.name === 'talk') ? 'talk' : route.name;
   n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
 }
+/* b71: أي زرار مقفول يشرح إمتى بيفتح بدل ما يفضل ساكت */
 document.addEventListener('click', (e) => {
+  const lb = e.target.closest && e.target.closest('button[disabled], [aria-disabled="true"]');
+  if (lb) {
+    const why = lb.getAttribute('data-lockwhy') || (lb.hasAttribute('data-test') ? 'الاختبار بيفتح لما تخلّص كلمات الوحدة.' : lb.hasAttribute('data-check') ? 'كمّل الإجابة الأول.' : 'لسه مقفول — بيفتح لما تخلّص الخطوة اللي قبله.');
+    toast(why);
+    return;
+  }
   const mg = e.target.closest('[data-micgrant]');
   if (mg) {
     mg.disabled = true;
@@ -2473,7 +2480,7 @@ function screenQuiz() {
       }).join('')}
     </div>
 
-    <p class="kbd" style="text-align:center;margin-top:14px">${quiz.correct ? fmt(quiz.correct) + ' صح' : 'يلا، أول سؤال'} · باقي ${cnt(quiz.qs.length - quiz.i - 1, 'q')}</p>
+    <p class="kbd" style="text-align:center;margin-top:14px">${(quiz.i || 0) > 0 ? fmt(quiz.correct) + ' صح' : 'يلا، أول سؤال'} · باقي ${cnt(quiz.qs.length - quiz.i - 1, 'q')}</p>
   </div>`;
 }
 
@@ -3895,6 +3902,22 @@ function talkFitSize(en) {
 function deckDoneMap() { if (!S.deckDone || typeof S.deckDone !== 'object') S.deckDone = {}; return S.deckDone; }
 function deckMarkDone(n) { try { const m = deckDoneMap(); if (!m[n]) { m[n] = Date.now(); save(); } } catch (e) {} }
 function deckIsDone(n) { try { return !!deckDoneMap()[n]; } catch (e) { return false; } }
+/* b71: تنقّل الكارت في مكان واحد — لمس، ماوس، أسهم */
+function deckMove(dir) {
+  try {
+    const n = (typeof route !== 'undefined' && route && route.n) ? +route.n : 0;
+    const list = sentOfShelf(n);
+    if (!list.length) return;
+    /* b63: مفيش لف — آخر جملة هي النهاية وأول جملة هي البداية */
+    /* b64: السحب بعد آخر كارت بيخرج على طول لقايمة الرفوف */
+    if (dir > 0 && DECKI >= list.length - 1) {
+      deckMarkDone(n); DECKI = 0; DECKI_SHELF = null; route = { name: 'sent' }; render(); return;
+    }
+    const nxt = Math.max(0, Math.min(list.length - 1, DECKI + (dir > 0 ? 1 : -1)));
+    if (nxt !== DECKI) { DECKI = nxt; if (DECKI === list.length - 1) deckMarkDone(n); }
+    render();
+  } catch (e) {}
+}
 function deckHtml(n, list) {
   const total = list.length;
   const i = Math.max(0, Math.min(total - 1, DECKI));
@@ -3913,6 +3936,11 @@ function deckHtml(n, list) {
         <!-- b65: أيقونة بس — مفيش مربع ولا إطار ولا خلفية ولا ظل، ومساحة اللمس ٤٤×٤٤ -->
         <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:44px;height:44px;margin:-7px 0;padding:0;color:var(--violet);background:none;border:0;box-shadow:none;outline:0;flex:none">${ico('vol', 18)}</button>
         <span class="kbd" style="font-size:12px">${fmt(i + 1)} من ${fmt(total)}</span>
+        <!-- b71: أسهم للكمبيوتر (اللمس بيسحب) -->
+        <span class="deckarrows" style="display:flex;gap:4px">
+          <button class="svsnd" data-deckarrow="-1" aria-label="اللي قبلها" style="width:34px;height:34px;color:var(--ink2);background:none;border:0;box-shadow:none;flex:none">${ico('chev', 16)}</button>
+          <button class="svsnd" data-deckarrow="1" aria-label="اللي بعدها" style="width:34px;height:34px;color:var(--ink2);background:none;border:0;box-shadow:none;flex:none">${ico('chev', 16, 'transform:rotate(180deg)')}</button>
+        </span>
       </div>
     </div>
     <div style="height:2px;border-radius:var(--r-pill);background:var(--track);overflow:hidden;margin-bottom:2px"><i style="display:block;height:100%;width:${pct}%;background:var(--violet)"></i></div>
@@ -3925,7 +3953,7 @@ function deckHtml(n, list) {
         <!-- b54: السلوت المحجوز للترجمة نزل من ٥٦ لـ٤٠px عشان الفراغ تحت الجملة يختفي -->
         <!-- b55: السلوت ثابت ٤٠px والترجمة absolute جوّاه — الجملة مبتتحركش لما الترجمة تظهر -->
         <div style="position:relative;height:40px;margin-top:6px;width:100%">
-          <div data-decktr="${escH(s.id)}" style="${open ? 'opacity:1;visibility:visible' : 'opacity:0;visibility:hidden'};position:absolute;left:0;right:0;top:0;transition:opacity .18s ease;background:rgba(255,255,255,.75);border-radius:var(--r-row);padding:8px 14px;text-align:center">
+          <div data-decktr="${escH(s.id)}" style="${open ? 'opacity:1;visibility:visible' : 'opacity:0;visibility:hidden'};position:absolute;left:0;right:0;top:0;transition:opacity .18s ease;background:var(--surface2);border-radius:var(--r-row);padding:8px 14px;text-align:center">
             <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
           </div>
         </div>
@@ -4024,8 +4052,8 @@ function screenUnit(n) {
   const best = st.test;
   return `<div class="screen">
     <div class="between"><button class="backbtn" data-go="home">${ico('chev', 15)} رجوع</button><span class="kbd">وحدة ${fmtLat(n)} من ${fmtLat(UNITS.length)}</span></div>
-    ${(() => { const m = u.title.match(/^(.*?) · جزء ([٠-٩0-9])\/([٠-٩0-9])$/); return `<p class="h1" style="margin-top:12px">${m ? m[1] : u.title}</p>
-    ${m ? `<span class="chip" style="margin-top:8px;display:inline-block">جزء ${fmt(+m[2])} من ${fmt(+m[3])}</span>` : ''}`; })()}
+    ${(() => { const m = u.title.match(/^(.*?) · جزء ([٠-٩0-9]+)\s*(?:\/|من)\s*([٠-٩0-9]+)$/); return `<p class="h1" style="margin-top:12px">${m ? m[1] : u.title}</p>
+    ${m ? `<span class="chip" style="margin-top:8px;display:inline-block">جزء ${fmt(+latDigits(m[2]))} من ${fmt(+latDigits(m[3]))}</span>` : ''}`; })()}
     <p class="sub">${c && c.mission ? c.mission : `اتقن ${cnt(u.size, 'word')} واستخدمها في جمل`}</p>
     ${unitVideoCard(n)}
     ${convHtml(n)}
@@ -12758,6 +12786,12 @@ function lfOpenCheck(txt, st) {
   }).catch(() => local());
 }
 function lfCheck() {
+  /* b71: الخانة فاضية = مفيش إجابة، مفيش تصحيح ومفيش تسجيل في الدفتر */
+  try {
+    const _in = document.getElementById('lfIn');
+    const _v = _in ? String(_in.value || '').trim() : String((LF && LF.typed) || '').trim();
+    if (!_v) { toast('اكتب الأول'); return; }
+  } catch (e) {}
   const t0 = (typeof aiNow === 'function') ? aiNow() : Date.now();
   const st = LF.steps[LF.i];
   const el = document.getElementById('lfIn');
@@ -12989,10 +13023,18 @@ function talkName() {
   try { const n = (typeof identityName === 'function') ? String(identityName() || '').trim() : ''; return n || 'the learner'; } catch (e) { return 'the learner'; }
 }
 /* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
+/* b70: برومبت المحادثة الحرة — محادثة مش تصحيح. التصحيح مرة كل ٣ أدوار وبس لو الغلط بيمنع الفهم */
+const AI_FREE_SYS = 'You are a friendly English conversation partner for one A1 Egyptian learner. '
+  + 'You write ONLY in English, never one Arabic letter. '
+  + 'Reply with JSON only: {"feedback":"...","question":"..."} - both required. '
+  + 'feedback: max 8 words. Usually just react: "Nice.", "Good.", "Really?", "Tell me more.", or one short remark about what he said. '
+  + 'Only if his sentence has a mistake that blocks understanding, write "Better: " then his own sentence with that one mistake fixed. Never do this more than once every three turns. Never write "Say:". Never write a sentence for him to repeat. '
+  + 'question: ONE short A1 question, max 8 words, about the same thing he just said. Never repeat a question already in the history. '
+  + 'Let him do most of the talking. Use only easy A1 words. No Arabic, no translation, no emoji, no long praise. ';
 function talkSys(topicEn, extra) {
   /* b59: محادثة حرة = أي موضوع يختاره هو، والمدرّب يمشي وراه */
   if (TALK && TALK.t && TALK.t.free) {
-    return (AI_TALK_SYS + ' This is a FREE conversation: there is no fixed topic. '
+    return (AI_FREE_SYS + ' This is a FREE conversation: there is no fixed topic. '
       + 'Follow whatever he talks about and ask about that. Never steer him back to greetings or to a lesson word list. '
       + 'Never open with a greeting; start with one open question.').slice(0, 1180);
   }
@@ -13738,6 +13780,19 @@ function talkKeyWord(lastUser) {
   if (!ws.length) return '';
   return ws[ws.length - 1].toLowerCase();
 }
+/* b71: ممنوع ردّ التصحيح الجاهز اللي كان بيقول «جرّب الجملة دي تاني» — تفاعل قصير بس.
+   والتفاعل نفسه لازم يتنوّع: ١٦ رد قصير، وممنوع يتكرر أي رد من آخر ٣ استخدمتهم. */
+const TALK_REACT = ['Nice.', 'Good.', 'Really?', 'Tell me more.', 'That sounds good.', 'OK, go on.',
+  'Got it.', 'Cool.', 'Sure.', 'Right.', 'Makes sense.', 'Interesting.', 'And then?', 'Sounds fun.',
+  'Fair enough.', 'Oh, nice.'];
+function talkReactPick() {
+  const used = (TALK && Array.isArray(TALK.reactUsed)) ? TALK.reactUsed : [];
+  const pool = TALK_REACT.filter((x) => used.indexOf(x) < 0);
+  const src2 = pool.length ? pool : TALK_REACT;
+  const pick = src2[Math.floor(Math.random() * src2.length)];
+  if (TALK) TALK.reactUsed = used.concat([pick]).slice(-3);
+  return pick;
+}
 const TALK_ASKS = ['وكمّل: إيه اللي بيحصل بعد كده؟', 'قولّي أكتر عن النقطة دي.', 'وبعدين؟ كمّل كلامك.', 'إيه رأيك في الحكاية دي؟'];
 let TALK_ASK_I = 0;
 function talkAskFor(lastUser, topicAr) {
@@ -13944,16 +13999,34 @@ function talkSend() {
     const _v2 = talkVerdict(_lastUser, _say || turn.say, turn.note);
     /* b56: قالب واحد — سطر فيدباك إنجليزي + سطر سؤال إنجليزي، مفيش عربي ومفيش سطر تالت */
     /* b70: سؤال الموديل هو اللي يظهر — مش بنك الأسئلة الجاهز */
-    const _tpl = talkTemplate(_say || turn.say, turn.ask || _rp.ask, !!_v2.ok, _say || turn.say);
+    let _tpl = talkTemplate(_say || turn.say, turn.ask || _rp.ask, !!_v2.ok, _say || turn.say);
+    /* b70: المحادثة الحرة = محادثة. تصحيح واحد كل ٣ أدوار بالكتير، والباقي تفاعل قصير */
+    if (TALK.t && TALK.t.free) {
+      const turnNo = TALK.msgs.filter((m) => m.role === 'assistant').length;
+      const lastFix = Number(TALK.lastFix || 0);
+      const isFix = /^better\s*:/i.test(String(turn.say || '')) || (!_v2.ok && _tpl.fb !== 'Good. That works.');
+      if (isFix && turnNo - lastFix < 3) {
+        _tpl.fb = talkReactPick();
+      } else if (isFix) { TALK.lastFix = turnNo; }
+      /* جملة صحيحة: برضه تفاعل متغيّر — مش نفس «Good. That works.» كل مرة */
+      if (_v2.ok) _tpl.fb = talkReactPick();
+      /* ممنوع جملة كاملة يقولها: أقصى ٨ كلمات لكل جزء */
+      if (_tpl.fb.split(/\s+/).length > 8) _tpl.fb = _tpl.fb.split(/\s+/).slice(0, 8).join(' ').replace(/[,;:]$/, '') + '.';
+      if (_tpl.q.split(/\s+/).length > 8) _tpl.q = _tpl.q.split(/\s+/).slice(0, 8).join(' ') + '?';
+      if (/^say\s*:/i.test(_tpl.fb)) _tpl.fb = 'Nice.';
+    }
     /* الفيدباك ما يبقاش هو نفسه جملة المستخدم */
-    /* b70: المقارنة بالحرف مش بالحالة — «I go…» مش صدى لـ«i go…»، دي تصحيح */
-    if (_tpl.fb.trim().replace(/[.!?]$/, '') === String(_lastUser || '').trim().replace(/[.!?]$/, '')) _tpl.fb = _v2.ok ? 'Good. That works.' : 'Try that sentence once more.';
+    /* b71: المقارنة بتتجاهل الحالة وعلامات الترقيم — «I work in a shop.» على «i work in a shop» صدى مش تصحيح.
+       وساعتها مفيش ردّ تصحيح جاهز — تفاعل قصير عشوائي بس. */
+    const _norm = (x) => String(x || '').toLowerCase().replace(/[\s.!?,;:،…]+/g, ' ').trim();
+    if (_norm(_tpl.fb) && _norm(_tpl.fb) === _norm(_lastUser)) _tpl.fb = (TALK.t && TALK.t.free) ? talkReactPick() : (_v2.ok ? 'Good. That works.' : talkReactPick());
     TALK.msgs.push({ role: 'assistant', say: _tpl.fb, note: '', verdict: _v2, ask: _tpl.q, content: _tpl.fb });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
     if (_rp.ask && !talkAskedBefore(_rp.ask)) TALK.asked = (TALK.asked || []).concat([_rp.ask]).slice(-12);
-    if (TALK.call) callSay(_say || turn.say, _rp.ask);
+    /* b70: في المحادثة الحرة بننطق السؤال بس — مش الفيدباك ومش التصحيح */
+    if (TALK.call) { if (TALK.t && TALK.t.free) callSay(_tpl.q, ''); else callSay(_say || turn.say, _rp.ask); }
   }).catch((e) => {
     if (!TALK || done) return;
     done = true;
@@ -14102,7 +14175,7 @@ function talkTemplate(say, ask, ok, fixed) {
   let fb = strip(say);
   const f = strip(fixed || '');
   if (!ok && f) fb = f;
-  if (!fb || fb.split(/\s+/).length > 10 || !/[A-Za-z]/.test(fb)) fb = ok ? 'Good. That works.' : 'Try that sentence once more.';
+  if (!fb || fb.split(/\s+/).length > 10 || !/[A-Za-z]/.test(fb)) fb = (ok && !(TALK && TALK.t && TALK.t.free)) ? 'Good. That works.' : talkReactPick();
   fb = fb.replace(/\s+([.!؟?،,؛:])/g, '$1').replace(/([.!؟?])(\s*[.!؟?،,؛:])+$/g, '$1').replace(/[\s:،,؛;]+$/g, '').trim();
   let q = talkNoAr(ask);
   if (!q || !/[A-Za-z]/.test(q)) q = TALK_Q[(TALK && TALK.msgs ? TALK.msgs.length : 0) % TALK_Q.length];
@@ -15096,7 +15169,8 @@ function callSay(en, ar) {
   /* الإنجليزي بصوت إنجليزي والعربي بصوت عربي — مش سطر واحد بصوت غلط */
   const _raw = String(en || '');
   const _at = _raw.search(/[\u0600-\u06FF]/);
-  const _enOnly = (_at > 0 ? _raw.slice(0, _at) : _raw).trim();
+  /* b70: ممنوع نطق أي حرف عربي — بنشيل العربي كله مش بس اللي في الآخر */
+  const _enOnly = (_at > 0 ? _raw.slice(0, _at) : _raw).replace(/[\u0600-\u06FF]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
   const _arPart = String(ar || '').trim();
   const _after = () => {
     if (!TALK || !TALK.call) return;
@@ -15407,7 +15481,7 @@ function screenTalk() {
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
       ${lastU ? `<div style="display:flex;justify-content:flex-start"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(lastU.content)}</span></div></div>` : ''}
       <div class="card" style="padding:18px 16px;border-radius:var(--r-card)">
-        <div class="en" dir="ltr" style="font-size:20px;line-height:1.5;font-weight:800;text-align:left">${escH((lastA && lastA.say) || (greetHtml ? talkGreet(t).en : 'Good. That works.'))}</div>
+        <div class="en" dir="ltr" style="font-size:20px;line-height:1.5;font-weight:800;text-align:left">${escH((lastA && lastA.say) || (greetHtml ? talkGreet(t).en : talkReactPick()))}</div>
         ${lastA && lastA.ask ? `<div class="en" dir="ltr" style="font-size:16px;line-height:1.5;font-weight:700;text-align:left;margin-top:8px;color:var(--violet)">${escH(lastA.ask)}</div>` : ''}
       </div>
       ${busyHtml}
@@ -16413,7 +16487,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.370';
+const APP_VER = '5.371';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -16710,7 +16784,7 @@ function bind() {
   app.querySelectorAll('[data-sentunit]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentunit; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
   /* b36: عارض الجمل — تنقّل، صوت، ترجمة، وسحب */
   app.querySelectorAll('[data-svprev]').forEach((b) => b.addEventListener('click', () => svMove(-1)));
-  app.querySelectorAll('[data-svsaved]').forEach((b) => b.addEventListener('click', () => { const l = sentSavedList(); if (l.length) svOpen(l[0].id, l, 0); }));
+  app.querySelectorAll('[data-svsaved]').forEach((b) => b.addEventListener('click', () => { const l = sentSavedList(); if (l.length) svOpen(l[0].id, l, 0); else toast('مفيش محظوظ لسه — علّم جملة بـ«حفظ» وهيظهر هنا'); }));
   app.querySelectorAll('[data-sentshelf]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentshelf; if (n) { try { location.hash = '#/shelf/' + n; } catch (e) {} route = { name: 'sentunit', n: n }; render(); } }));
   app.querySelectorAll('[data-svopen]').forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.svopen;
@@ -16745,6 +16819,14 @@ function bind() {
   const deck = app.querySelector('[data-deckshelf]');
   if (deck) {
     let x0 = null, y0 = null;
+    /* b71: سحب بالماوس كمان (الكمبيوتر) — نفس منطق اللمس */
+    deck.addEventListener('mousedown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+    deck.addEventListener('mouseup', (e) => {
+      if (x0 == null) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+      deckMove(dx < 0 ? 1 : -1);
+    });
     deck.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) { x0 = t.clientX; y0 = t.clientY; } }, { passive: true });
     deck.addEventListener('touchend', (e) => {
       if (x0 == null) return;
@@ -16753,19 +16835,10 @@ function bind() {
       const dx = t.clientX - x0, dy = t.clientY - y0;
       x0 = null;
       if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
-      const list = sentOfShelf(+deck.dataset.deckshelf);
-      if (!list.length) return;
-      /* b63: مفيش لف — آخر جملة هي النهاية وأول جملة هي البداية */
-      /* b64: السحب بعد آخر كارت بيخرج على طول لقايمة الرفوف (نفس اللي كان بيعمله زرار «ارجع للرفوف») */
-      const shelfN = +deck.dataset.deckshelf;
-      if (dx < 0 && DECKI >= list.length - 1) {
-        deckMarkDone(shelfN); DECKI = 0; DECKI_SHELF = null; route = { name: 'sent' }; render(); return;
-      }
-      const nxt = Math.max(0, Math.min(list.length - 1, DECKI + (dx < 0 ? 1 : -1)));
-      if (nxt !== DECKI) { DECKI = nxt; if (DECKI === list.length - 1) deckMarkDone(shelfN); }
-      render();
+      deckMove(dx < 0 ? 1 : -1);
     }, { passive: true });
   }
+  app.querySelectorAll('[data-deckarrow]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); deckMove(+b.dataset.deckarrow); }));
   app.querySelectorAll('[data-svcard2]').forEach((c) => c.addEventListener('click', (e) => {
     if (e.target.closest && e.target.closest('button')) return;
     const id = c.dataset.svcard2;
@@ -17494,7 +17567,8 @@ function showUpdateBar(v) {
   const d = document.createElement('div');
   d.id = 'updbar';
   d.innerHTML = `<span>فيه نسخة جديدة${v ? ' (' + v + ')' : ''} — اضغط للتحديث</span><button id="updgo">تحديث</button>`;
-  document.body.appendChild(d);
+  /* b71: في التدفق فوق المحتوى — مايغطّيش أي سطر ولا يتغطّى */
+  document.body.insertBefore(d, document.body.firstChild);
   try { document.body.classList.add('has-updbar'); } catch (e) {}
   document.getElementById('updgo').addEventListener('click', () => {
     /* النسخة الجديدة تاخد المكان، وبعدها reload نظيف */

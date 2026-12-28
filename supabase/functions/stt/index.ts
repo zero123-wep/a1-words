@@ -2,7 +2,34 @@
    POST { audio: "<base64>", mime: "audio/webm;codecs=opus", lang: "en" } → { text: "..." }
    حد ١٥ ثانية صوت: السيرفر بيرفض أي حمولة أكبر من الحد الآمن لـ١٥ ثانية.
    مفيش أي مفتاح هنا — المفتاح من أسرار المشروع (GEMINI_API_KEY أو AI_API_KEY). */
-import { cors, json, userClient } from '../_shared/guard.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+
+/* ---------- الحارس متضمّن جوه الملف (الـeditor بينشر ملف واحد) ---------- */
+const ALLOW_ORIGIN = Deno.env.get('ALLOW_ORIGIN') || 'https://zero123-wep.github.io';
+
+function cors(): Record<string, string> {
+  return {
+    'Access-Control-Allow-Origin': ALLOW_ORIGIN,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin'
+  };
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { ...cors(), 'Content-Type': 'application/json' } });
+}
+
+async function userClient(req: Request) {
+  const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!token) return { error: 'unauthorized' as const };
+  const url = Deno.env.get('SUPABASE_URL')!;
+  const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
+  const supa = createClient(url, anon, { global: { headers: { Authorization: 'Bearer ' + token } } });
+  const { data, error } = await supa.auth.getUser();
+  if (error || !data || !data.user) return { error: 'unauthorized' as const };
+  return { supa, userId: data.user.id, token };
+}
 
 const BASE = Deno.env.get('GEMINI_BASE_URL_NATIVE') || 'https://generativelanguage.googleapis.com/v1beta';
 const MODEL = Deno.env.get('GEMINI_STT_MODEL') || Deno.env.get('GEMINI_MODEL') || 'gemini-2.0-flash';
