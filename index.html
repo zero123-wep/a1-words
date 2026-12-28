@@ -5220,94 +5220,80 @@ function screenNew() {
 }
 function screenSettings() {
   const cur = S.theme || 'light';
-  const curLabel = cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح';
+  const GOALS = [10, 20, 30, 45, 60];
   return `<div class="screen"><div class="md">
-    <p class="h1">الإعدادات</p>
-    <p class="sub">شكل التطبيق والصوت وبياناتك</p>
+    <div class="head" style="margin-bottom:10px"><div><div class="h1">الإعدادات</div><div class="sub">الشكل والصوت والخطة وبياناتك</div></div></div>
 
+    <div class="card" style="padding:var(--pad-card)">
+      <div class="between"><b style="font-size:13.5px">الوضع</b><span class="kbd">${cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح'}</span></div>
+      <div class="seg" style="margin-top:10px">
+        ${MODES.map(([k, label]) => `<button class="${cur === k ? 'on' : ''}" data-theme-set="${k}">${label}</button>`).join('')}
+      </div>
+    </div>
 
-    ${aiModelsCard()}
-
-    <div class="card" style="margin-top:12px;padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">النطق والأصوات</b>
+    <div class="card" style="margin-top:10px;padding:var(--pad-card)">
+      <div class="between"><b style="font-size:13.5px">الصوت والنطق</b>
         <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:12px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
-      <div class="between" style="margin-top:18px"><b style="font-size:13.5px">هدفك اليومي — أقصى كلمات جديدة</b><span class="chip">${fmt(S.goal)} جديدة</span></div>
-      <p class="kbd" style="margin-top:6px;line-height:1.8">ده سقف الجديد بس — المستحق للمراجعة بيتحسب لوحده كل يوم من اللي محتاجك فعلًا.</p>
-      <input type="range" id="goal" min="5" max="60" step="5" value="${S.goal}" style="width:100%;margin-top:14px;accent-color:var(--violet)" />
-      <div class="between" style="margin-top:6px;font-size:11.5px;color:var(--ink3);font-weight:700"><span>${fmt(5)}</span><span>${fmt(60)}</span></div>
+      <p class="kbd" style="margin-top:8px">النطق بيشتغل مع الكلمات والجلسات والامتحان.</p>
     </div>
 
-    <p class="kbd" style="margin-top:10px;line-height:1.8">مواقف الكلام المتولّدة محفوظة على الجهاز ده — لو دخلت من جهاز تاني بتتولّد من جديد.</p>
-
-    <div class="card" style="margin-top:14px;padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">الوضع</b><span class="kbd">${curLabel}</span></div>
-      <div class="modes" style="margin-top:12px">
-        ${MODES.map(([k, label, desc]) => `<button class="mode ${cur === k ? 'on' : ''}" data-theme-set="${k}">
-          <span class="sw ${k}"><i></i><i></i><i></i></span>
-          <b>${label}</b><span>${desc}</span>
-        </button>`).join('')}
+    <div class="card" style="margin-top:10px;padding:var(--pad-card)">
+      <b style="font-size:13.5px">الخطة اليومية</b>
+      <div class="between" style="margin-top:12px"><span class="kbd">هدفك اليومي — أقصى كلمات جديدة</span><span class="chip">${fmt(S.goal)}</span></div>
+      <div class="seg" style="margin-top:8px">
+        ${GOALS.map((g) => `<button class="${Number(S.goal) === g ? 'on' : ''}" data-goal="${g}">${fmt(g)}</button>`).join('')}
       </div>
-    </div>
-
-    <div class="card" style="margin-top:12px;padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">أخلص A1 في</b><span class="kbd">${planStats().finishLabel}</span></div>
-      <div class="seg" style="margin-top:10px">
-        ${PLAN_DAYS.map((d) => `<button class="${plan().days === d ? 'on' : ''}" data-plan-days="${d}">${fmt(d)} يوم</button>`).join('')}
-      </div>
-      <p class="kbd" style="margin-top:10px">هدفك اليومي ${fmt(S.goal)} كلمة. على الوتيرة دي تخلص ${planStats().finishLabel} — باقي ${fmt(planStats().unitsLeft)} وحدة و${fmt(planStats().wordsLeft)} كلمة.</p>
-    </div>
-
-    <div class="card" style="margin-top:12px;padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">طول الجلسة اليومية</b><span class="kbd">${plan().min === 0 ? 'الكل' : fmt(plan().min) + ' دقيقة'}</span></div>
-      <div class="seg" style="margin-top:10px">
+      <div class="between" style="margin-top:14px"><span class="kbd">طول الجلسة</span><span class="kbd">${plan().min === 0 ? 'الكل' : fmt(plan().min) + ' دقيقة'}</span></div>
+      <div class="seg" style="margin-top:8px">
         ${SESSION_MIN.map((m) => `<button class="${plan().min === m ? 'on' : ''}" data-session-min="${m}">${m === 0 ? 'الكل' : fmt(m) + ' د'}</button>`).join('')}
       </div>
-      <p class="kbd" style="margin-top:10px">الجلسة هتبقى حوالي ${fmt(sessionWords())} كلمة + ${fmt(skillCap())} سؤال لكل مهارة. المهارات السبعة موجودة في كل الأحوال.</p>
+      <div class="between" style="margin-top:14px"><span class="kbd">أخلص A1 في</span><span class="kbd">${planStats().finishLabel}</span></div>
+      <div class="seg" style="margin-top:8px">
+        ${PLAN_DAYS.map((d) => `<button class="${plan().days === d ? 'on' : ''}" data-plan-days="${d}">${fmt(d)} يوم</button>`).join('')}
+      </div>
+      <p class="kbd" style="margin-top:10px;line-height:1.8">باقي ${fmt(planStats().unitsLeft)} وحدة و${fmt(planStats().wordsLeft)} كلمة.</p>
     </div>
 
-    <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
-      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book',18)}</span>
-        <b style="font-size:13.5px">دفتر الأخطاء</b></span>
-      <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} غلطة</span>
-    </button>
-
-    ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
-    <div class="card" style="margin-top:12px;padding:var(--pad-card)">
-      <b style="font-size:13.5px">بياناتك</b>
-      <p class="kbd" style="margin-top:6px;line-height:1.9">تقدّمك محفوظ على جهازك، وبيتزامن مع حسابك لما يكون فيه نت. يشتغل أوفلاين عادي. تقدر تصدّر نسخة تحتفظ بها في أي وقت، أو تستوردها على جهاز تاني.</p>
-      <button class="btn primary full" style="margin-top:12px;padding:12px" id="expBtn">${ico('check', 15)} صدّر تقدمي في ملف</button>
+    <div class="card" style="margin-top:10px;padding:var(--pad-card)">
+      <b style="font-size:13.5px">بياناتك وحسابك</b>
+      <p class="kbd" style="margin-top:6px;line-height:1.9">تقدّمك على جهازك وبيتزامن مع حسابك لما يكون فيه نت.</p>
+      <button class="btn primary full" style="margin-top:10px;padding:12px" id="expBtn">${ico('check', 15)} صدّر تقدمي في ملف</button>
       <label class="btn ghost full" style="margin-top:8px;padding:12px;display:block;text-align:center;cursor:pointer">استورد ملف تقدم<input id="impFile" type="file" accept="application/json,.json" style="display:none"></label>
-      ${IMP ? `<div class="card" style="margin-top:12px;padding:12px;background:var(--surface2)">
+      ${IMP ? `<div class="card" style="margin-top:10px;padding:12px;background:var(--surface2)">
         <b style="font-size:12.5px">الملف ده فيه</b>
         <p class="kbd" style="margin-top:6px;line-height:1.9">${bdi(cnt(IMP.sum.words, 'word') + ' · ' + cnt(IMP.sum.mistakes, 'word') + ' في دفتر الأخطاء · ' + fmt(IMP.sum.days) + ' يوم مسجّل')}${IMP.sum.exportedAt ? `<br>اتصدّر: ${bdi(IMP.sum.exportedAt.slice(0, 10))}` : ''}${IMP.sum.valid ? '' : '<br>⚠ صيغة الملف مش معروفة'}</p>
-        <p class="kbd" style="margin-top:6px">تقدمك الحالي: ${bdi(cnt(Object.keys(S.words || {}).length, 'word'))}</p>
         <button class="btn primary full" style="margin-top:10px;padding:12px" id="impYes">استبدل بتقدم الملف</button>
         <button class="btn ghost full" style="margin-top:8px;padding:11px" id="impNo">إلغاء</button>
       </div>` : ''}
-      <button class="btn ghost full" id="resetBtn" style="margin-top:12px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
+      <button class="btn ghost full" id="resetBtn" style="margin-top:10px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
+      <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;margin-top:10px;font-family:inherit;color:var(--ink);cursor:pointer">
+        <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book', 18)}</span><b style="font-size:13px">دفتر الأخطاء</b></span>
+        <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} غلطة</span>
+      </button>
+      ${accountCard()}
+      ${backupCard()}
     </div>
 
-    ${accountCard()}
-    ${backupCard()}
-
-    <div class="card" style="margin-top:12px;padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
-      <p class="kbd" style="margin-top:8px">${(() => {
+    <details class="card" style="margin-top:10px;padding:var(--pad-card)">
+      <summary style="cursor:pointer;font-weight:800;font-size:13.5px">عن التطبيق</summary>
+      <p class="kbd" style="margin-top:8px"><span class="en" dir="ltr">Learn English</span> · ${cnt(WORDS.length, 'word')} · النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
+      ${aiModelsCard()}
+      ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
+      ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
+      <div class="between" style="margin-top:12px"><b style="font-size:13px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
+      <p class="kbd" style="margin-top:6px">${(() => {
         const b = Number((S.perf && S.perf.boot) || 0);
         if (!b) return 'فتح التطبيق: تمام';
         if (b < 1000) return 'فتح التطبيق: أقل من ثانية';
         return 'فتح التطبيق في ' + String(Math.round((b / 1000) * 10) / 10).replace('.', '٫') + ' ثانية';
       })()}</p>
-      ${Number(S.talkGenFail || 0) > 0 ? `<p class="kbd" style="margin-top:4px">جهّزنا مواقف الكلام محليًا ${fmt(S.talkGenFail)} ${Number(S.talkGenFail) === 1 ? 'مرة' : 'مرات'} — مفيش حاجة وقفت.</p>` : ''}
-      ${Number(S._pushStuck || 0) > 0 ? `<p class="kbd" style="margin-top:4px">التقدّم محفوظ على جهازك، وهيترفع لوحده أول ما الشبكة ترجع.</p>` : ''}
-      ${(S.errs || []).length ? `<p class="kbd" style="margin-top:6px">النظام عدّى ${(S.errs || []).length === 1 ? 'عقبة تقنية واحدة' : fmt((S.errs || []).length) + ' عقبات تقنية'} لوحده — كل حاجة شغالة.</p>
-      <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح السجل</button>` : '<p class="kbd" style="margin-top:6px">كله تمام ✓</p>'}
-    </div>
-    ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
-
-    <p class="kbd" style="text-align:center;margin-top:14px"><span class="en">Learn English</span> · ${cnt(WORDS.length, 'word')}<br>النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
+      ${Number(S._pushStuck || 0) > 0 ? '<p class="kbd" style="margin-top:4px">التقدّم محفوظ على جهازك، وهيترفع لوحده أول ما الشبكة ترجع.</p>' : ''}
+      <p class="kbd" style="margin-top:6px">${(S.errs || []).length ? 'النظام عدّى ' + fmt((S.errs || []).length) + ' عقبة تقنية لوحده — كل حاجة شغالة.' : 'كله تمام ✓'}</p>
+      ${(S.errs || []).length ? `<button class="btn ghost full" style="margin-top:8px;padding:10px;font-size:12px" id="errClear">امسح السجل</button>` : ''}
+    </details>
   </div></div>`;
 }
+
 /* ================= نظام الوحدات والجلسة اليومية ================= */
 const BYID = {};
 WORDS.forEach((w) => { BYID[w.id] = w; });
@@ -19059,9 +19045,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.445';
+const APP_VER = '5.446';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '625d475';
+const BUILD_SHA = 'f7c66ad';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -19815,6 +19801,7 @@ const sessAdvance = (e) => {
   app.querySelectorAll('[data-session-min]').forEach((b) => b.addEventListener('click', () => {
     plan().min = +b.dataset.sessionMin; save(); render(); toast('طول الجلسة اتغيّر');
   }));
+  app.querySelectorAll('[data-goal]').forEach((b) => b.addEventListener('click', () => { S.goal = +b.dataset.goal; save(); try { S.reco = null; } catch (e) {} render(); toast('كلمات جديدة في اليوم: ' + fmt(S.goal)); }));
   const goal = $('#goal');
   if (goal) goal.addEventListener('change', () => { S.goal = +goal.value; save(); try { S.reco = null; } catch (e) {} toast('أقصى جديد في اليوم: ' + S.goal + ' كلمة'); });
   const sb = $('#soundBtn');
