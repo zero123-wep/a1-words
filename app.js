@@ -4402,7 +4402,7 @@ function screenGuideLesson(k, id, info) {
   }
 
   return `<div class="screen">
-    ${gGuideStepHead(k, id, i, pages.length)}
+    ${pg.t === 'goal' ? '' : gGuideStepHead(k, id, i, pages.length)}
     <div class="between" style="margin-bottom:6px">
       <button class="backbtn" data-sklesson="${k}:${id}">${ico('chev', 15)} الدرس</button>
       <span class="kbd">${pg.t === 'goal' ? '' : pg.t === 'diag' ? 'جرّب الأول' : pg.t === 'end' ? 'الخلاصة' : 'شرح'}</span>
@@ -9234,12 +9234,14 @@ function lfHead(LF) {
   const m = SKMETA[LF.k];
   const graded = LF.steps.filter((s) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(s.t) > -1 && !s.skipped);
   const total = graded.length;
-  const pos = graded.indexOf(LF.steps[LF.i]) > -1 ? graded.indexOf(LF.steps[LF.i]) : total;
+  const idx = graded.indexOf(LF.steps[LF.i]);
+  const started = idx > -1;          /* لسه في الشرح = التمرين ما بدأش، فالعدّاد ميعدّش */
+  const pos = started ? idx : 0;
   return `<div class="between" style="margin-bottom:12px;padding-top:6px">
     <button class="backbtn" data-skgo="${LF.k}">${ico('chev', 15)} ${m.name}</button>
-    <span class="kbd">${fmt(Math.min(pos + 1, total))} من ${fmt(total)}</span>
+    <span class="kbd">${started ? fmt(Math.min(pos + 1, total)) + ' من ' + fmt(total) : ''}</span>
   </div>
-  <div class="qbar" style="height:6px"><i style="width:${Math.round((pos / Math.max(1, total)) * 100)}%"></i></div>`;
+  <div class="qbar" style="height:6px"><i style="width:${started ? Math.round(((pos + 1) / Math.max(1, total)) * 100) : 0}%"></i></div>`;
 }
 function screenLFlow(k, id) {
   if (!LF || LF.k !== k || String(LF.id) !== String(id)) LF = lfBuild(k, id);
@@ -12107,7 +12109,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.250';
+const APP_VER = '5.251';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
