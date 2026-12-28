@@ -5396,26 +5396,32 @@ function deckHtml(n, list) {
   const total = list.length;
   const i = Math.max(0, Math.min(total - 1, DECKI));
   const s = list[i];
-  const h = svSentenceHtml(s, '', true);
+  /* الفاصلة كانت جوه التظليل — بنطلعها برّه الوسم */
+  const raw = svSentenceHtml(s, '', true).en;
+  const en = String(raw).replace(/(<[^>]+>)([^<]*?)([,.;:!?]+)(<\/[^>]+>)/g, '$1$2$4$3');
   const open = !!SVTR[s.id];
   const dots = list.map((x, k) => `<i style="width:6px;height:6px;border-radius:50%;display:block;background:${k === i ? 'var(--violet)' : 'var(--track2)'}"></i>`).join('');
-  return `<div class="screen" data-deck="${n}" style="min-height:calc(100vh - 130px);display:flex;flex-direction:column">
-    <div class="between" style="margin-bottom:2px">
+  const pct = total ? Math.round(((i + 1) / total) * 100) : 0;
+  return `<div class="screen" data-deck="${n}" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+    <div class="between" style="margin-bottom:6px">
       <button class="backbtn" data-go="sent">${ico('chev', 15)} المكتبة</button>
       <span class="kbd" style="font-size:12px">${fmt(i + 1)} من ${fmt(total)}</span>
     </div>
-    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translateY(-8%);padding:0 2px">
-      <div style="display:flex;align-items:flex-start;gap:8px;width:100%;justify-content:center">
-        <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:28px;line-height:1.42;font-weight:800;text-align:center;cursor:pointer">${h.en}</div>
-        <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="margin-top:6px;width:26px;height:26px;color:var(--muted);background:none">${ico('vol', 16)}</button>
+    <div style="height:2px;border-radius:999px;background:var(--track);overflow:hidden;margin-bottom:2px"><i style="display:block;height:100%;width:${pct}%;background:var(--violet)"></i></div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px">
+      <div style="display:flex;align-items:center;gap:10px;justify-content:center;width:100%">
+        <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:28px;line-height:1.42;font-weight:800;text-align:center;cursor:pointer">${en}</div>
+        <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:26px;height:26px;color:var(--muted);background:none;flex:none">${ico('vol', 16)}</button>
       </div>
-      <div data-decktr="${escH(s.id)}" style="${open ? '' : 'display:none'};background:var(--surface2);border-radius:16px;padding:10px 16px;margin-top:12px;text-align:center">
-        <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
+      <div style="min-height:58px;display:flex;align-items:flex-start;justify-content:center;margin-top:10px;width:100%">
+        <div data-decktr="${escH(s.id)}" style="${open ? 'opacity:1' : 'opacity:0;visibility:hidden'};transition:opacity .18s ease;background:var(--surface2);border-radius:16px;padding:10px 16px;text-align:center">
+          <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
+        </div>
       </div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:18px">
-        <div style="display:flex;gap:5px;direction:ltr">${dots}</div>
-        <span class="kbd" style="font-size:11.5px">اسحب يمين أو شمال</span>
-      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-bottom:22px">
+      <div style="display:flex;gap:5px;direction:ltr">${dots}</div>
+      <span class="kbd" style="font-size:11.5px">اسحب يمين أو شمال</span>
     </div>
   </div>`;
 }
@@ -17463,7 +17469,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.355';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'b911140';
+const BUILD_SHA = '01e91be';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
