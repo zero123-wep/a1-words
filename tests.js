@@ -1128,7 +1128,19 @@ function lfChecker() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('الدالة ' + n + ' مش موجودة'); return m[0]; };
+  /* استخراج بالتوازن: أي دالة مكتوبة في سطر واحد كانت بتخلط الاستخراج وتكسر التست (TDZ) */
+  const grabF = (n) => {
+    const at = html.indexOf('\nfunction ' + n + '(');
+    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
+    const open = html.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < html.length; i++) {
+      const c = html[i];
+      if (c === '{') depth++;
+      else if (c === '}') { depth--; if (depth === 0) return html.slice(at, i + 2); }
+    }
+    throw new Error('الدالة ' + n + ' مش مقفولة');
+  };
   const src = ['LF_VSET', 'LF_FUNC', 'LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB'].map(grabC).join('\n')
     + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict'].map(grabF).join('\n')
     + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNormTxt };';
@@ -1192,7 +1204,19 @@ check('أسئلة الكتابة المتولّدة: كلمة واحدة لكل 
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('الدالة ' + n + ' مش موجودة'); return m[0]; };
+  /* استخراج بالتوازن: أي دالة مكتوبة في سطر واحد كانت بتخلط الاستخراج وتكسر التست (TDZ) */
+  const grabF = (n) => {
+    const at = html.indexOf('\nfunction ' + n + '(');
+    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
+    const open = html.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < html.length; i++) {
+      const c = html[i];
+      if (c === '{') depth++;
+      else if (c === '}') { depth--; if (depth === 0) return html.slice(at, i + 2); }
+    }
+    throw new Error('الدالة ' + n + ' مش مقفولة');
+  };
   const src = ['LF_SITU', 'LF_SELF'].map(grabC).join('\n')
     + ['lfSeed', 'lfSpecWords', 'lfComposeOpen'].map(grabF).join('\n')
     + '\nreturn { lfComposeOpen };';
@@ -1210,4 +1234,18 @@ check('أسئلة الكتابة المتولّدة: كلمة واحدة لكل 
   });
   assert(bad.length === 0, 'أسئلة بتطلب أكتر من كلمة: ' + bad.slice(0, 3).join(' | '));
   return topics.length * 2 + ' سؤال متولّد، كلهم كلمة واحدة';
+});
+
+check('قياس فعلي: الجمل اللي شكا منها المستخدم والمراجعين — نتيجتها على المسار الحقيقي', () => {
+  const M = LFG.M;
+  const path = (txt) => M.lfOpenStrict(txt).filter((n) => !M.lfSoftNote(n));
+  const pass = ['He came late because of the rain.', 'Miss Mona is my sister.', 'Grandma drinks tea with milk.',
+    'Go straight and turn left at the traffic light.', 'What does this word mean?', 'I am fine', 'I live in Giza',
+    'See you at the school.', 'Take the medicine twice a day'];
+  const reject = ["He don't like tea", "I doesn't work here", 'I have two brother', 'She go to school', 'It have four legs'];
+  const bad = pass.filter((x) => path(x).length > 0).map((x) => 'رفض كاذب: ' + x + ' → ' + path(x)[0]);
+  const miss = reject.filter((x) => path(x).length === 0).map((x) => 'عدّت غلط: ' + x);
+  assert(bad.length === 0, bad.join(' | '));
+  assert(miss.length === 0, miss.join(' | '));
+  return pass.length + ' صح عدّوا · ' + reject.length + ' غلط اتلقطوا';
 });
