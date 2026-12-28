@@ -4222,7 +4222,7 @@ check('b139: الـprompt — ٦–٨ أسئلة، ≤٢ yes/no، ممنوع أ�
 
 check('b139: الشاشة — زرار «أسئلة جديدة» + سبينر + fallback للأسئلة الجاهزة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const seg = src.slice(src.indexOf('function talkAskBlock('), src.indexOf('function screenTalkTopics('));
+  const seg = src.slice(src.indexOf('/* b142: ٥ أشكال لبلوك'), src.indexOf('function screenTalkTopics('));
   assert(/data-talkask=/.test(seg), 'مفيش زرار أسئلة جديدة');
   assert(/أسئلة جديدة/.test(seg), 'نص الزرار مش موجود');
   assert(/class="spin"/.test(seg), 'مفيش سبينر');
@@ -4298,8 +4298,8 @@ check('b140: كاش الأسئلة القديم يتمسح مرة عند الت�
 /* ================= ٥٫٤٥٠ (b141): كروت أسئلة الموضوع بالشكل اللي المستخدم طلبه ================= */
 check('b141: كارت لكل سؤال — رقم + عربي ١٦٫٥ + إنجليزي ١٣ LTR + «الرد» مقفول', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const seg = src.slice(src.indexOf('function talkAskBlock('), src.indexOf('function screenTalkTopics('));
-  assert(/margin-bottom:12px/.test(seg), 'مفيش مسافة ١٢px بين الكروت');
+  const seg = src.slice(src.indexOf('/* b142: ٥ أشكال لبلوك'), src.indexOf('function screenTalkTopics('));
+  assert(/gap:12px|margin-bottom:12px/.test(seg), 'مفيش مسافة ١٢px بين الكروت');
   assert(/font-size:16\.5px/.test(seg), 'السؤال العربي مش ١٦٫٥');
   assert(/dir="ltr"[^>]*font-size:13px[^>]*>\$\{escH\(q\.qEn\)\}/.test(seg), 'الإنجليزي مش ١٣px LTR تحت العربي');
   assert(/<details/.test(seg) && /الرد/.test(seg), 'مفيش زرار «الرد» بيفتح ويقفل');
@@ -4310,7 +4310,7 @@ check('b141: كارت لكل سؤال — رقم + عربي ١٦٫٥ + إنجل�
   assert(/أسئلة الموضوع/.test(seg) && /أسئلة جديدة/.test(seg), 'الهيدر مش مكتمل');
   const topic = src.slice(src.indexOf('function screenTalkTopic(id)'), src.indexOf('function screenTalk()'));
   const iBtn = topic.indexOf('data-talkchat'), iAsk = topic.indexOf('talkAskBlock(t)'), iConv = topic.indexOf('convs.map');
-  assert(iBtn > 0 && iAsk > iBtn && iConv > iAsk, 'الترتيب غلط: لازم زرار المحادثة ← الأسئلة ← المحادثات');
+  assert(iBtn > 0 && iConv > iBtn && iAsk > iConv, 'الترتيب غلط: لازم زرار المحادثة ← المحادثات ← الأسئلة في الآخر');
   return 'كروت · ١٢px · الرد مقفول · الترتيب صح';
 });
 
@@ -4321,4 +4321,69 @@ check('b141: أقل من ٥ أسئلة = إعادة نداء واحدة بس', (
   assert(/qs\.length >= 5\) break/.test(seg), 'مفيش شرط ٥ أسئلة');
   assert(/never fewer than 6/.test(src), 'البرومبت مش بيطلب ٦ على الأقل');
   return 'محاولتين · حد ٥';
+});
+
+/* ================= ٥٫٤٥١ (b142): ٥ أشكال لبلوك الأسئلة ================= */
+check('b142: خمسة أشكال + مفتاح ?qa=1..5 + الافتراضي ١', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  ['qaAccordion', 'qaFlip', 'qaBigNumber', 'qaChat', 'qaSplit'].forEach((f) => {
+    assert(new RegExp('function ' + f + '\\(').test(src), 'الشكل ' + f + ' مش موجود');
+  });
+  const st = src.slice(src.indexOf('function qaStyle('), src.indexOf('function qaHead('));
+  assert(/URLSearchParams\(location\.search\)\.get\('qa'\)/.test(st), 'مفيش مفتاح ?qa=');
+  assert(/S\.qaStyle/.test(st), 'مفيش S.qaStyle');
+  assert(/return \(s >= 1 && s <= 5\) \? s : 1;/.test(st), 'الافتراضي مش ١');
+  const blk = src.slice(src.indexOf('function talkAskBlock('), src.indexOf('function screenTalkTopics('));
+  assert(/st === 2 \? qaFlip/.test(blk) && /st === 5 \? qaSplit/.test(blk), 'التوزيع مش مربوط بالمفتاح');
+  return '٥ أشكال · ?qa · افتراضي ١';
+});
+
+check('b142: قواعد الخمسة — زرار ٤٤ · عربي ١٦+ · إنجليزي ١٣ · مفيش نص < ١١px · زوايا بالتوكن', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const blk = src.slice(src.indexOf('/* b142: ٥ أشكال لبلوك'), src.indexOf('function screenTalkTopics('));
+  assert(/height:44px;min-width:44px/.test(blk), 'زرار «أسئلة جديدة» مش ٤٤');
+  assert(/font-size:16px|font-size:16\.5px/.test(blk), 'العربي مش ١٦+');
+  assert(/dir="ltr"[^>]*font-size:13px/.test(blk), 'الإنجليزي مش ١٣px LTR');
+  const small = (blk.match(/font-size:(\d+(?:\.\d+)?)px/g) || []).map((x) => parseFloat(x.replace(/[^0-9.]/g, ''))).filter((n) => n < 11);
+  assert(small.length === 0, 'فيه نص أصغر من ١١px: ' + small.join(','));
+  const bad = blk.match(/border-radius:(12|14|16|18|20|22|24|28|999)px/g) || [];
+  assert(bad.length === 0, 'زوايا خارج التوكن: ' + bad.slice(0, 3).join(','));
+  assert(/tint-violet/.test(blk) && /tint-mint/.test(blk), 'مفيش لون في الأشكال');
+  return '٤٤ · ١٦+ · ١٣ · صفر نص صغير · توكنز';
+});
+
+/* ================= ٥٫٤٥٣ (b145): العربي مكتوب تحت كل رد + ملي الفراغ ================= */
+check('b145: AR: مع كل رد — البرومبت بيطلبه والبارس بيقراه، ولو غاب مفيش سطر فاضي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const sys = src.slice(src.indexOf('const AI_TALK_SYS'), src.indexOf('function talkName('));
+  assert(/"ar":"\.\.\."/.test(sys), 'البرومبت مش بيطلب حقل ar');
+  assert(/Egyptian colloquial Arabic/.test(sys), 'البرومبت مش بيحدد العربي');
+  assert(/no harakat/.test(sys), 'البرومبت مش بيمنع التشكيل');
+  const turn = src.slice(src.indexOf('function talkTurn('), src.indexOf('const TALK_Q ='));
+  assert(/j\.ar \|\| j\.arTr \|\| j\.arabic/.test(turn), 'البارس مش بيقرا ar');
+  assert(/ar: arTr/.test(turn), 'الترجمة مش بتخرج من talkTurn');
+  const i = src.indexOf("TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb)");
+  const push = src.slice(i, i + 260);
+  assert(/ar: String\(\(turn && turn\.ar\)/.test(push), 'الترجمة مش بتتخزن مع الرسالة');
+  const line = src.slice(src.indexOf('const arLine ='), src.indexOf('const bubbleOf ='));
+  assert(/x \?/.test(line), 'arLine مش بيمنع السطر الفاضي');
+  return 'AR في البرومبت · بارس · تخزين · بدون سطر فاضي';
+});
+
+check('b145: ملي الفراغ — كلمات تساعدك + ابدأ بـ في الخمسة، وشرائح الكلمات بتلف', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function chatHelp\(/.test(src), 'مفيش بلوك مساعدة');
+  const help = src.slice(src.indexOf('function chatHelp('), src.indexOf('function chatSkinHtml('));
+  assert(/كلمات تساعدك/.test(help) && /ابدأ بـ/.test(help), 'البلوك مش فيه الكلمات والبدايات');
+  assert(/data-starter=/.test(help), 'البدايات مش أزرار');
+  assert(/min-height:44px/.test(help), 'أزرار البدايات أقل من ٤٤');
+  assert(/dir="ltr"/.test(help) && /ltr\(x\)/.test(help), 'البدايات مش معزولة LTR');
+  const skins = src.slice(src.indexOf('function chatSkinHtml('), src.indexOf('function screenTalk() {'));
+  const n = (skins.match(/\$\{c\.help\}/g) || []).length;
+  assert(n === 5, 'بلوك المساعدة مش في الخمسة كلهم: ' + n);
+  const chips = src.slice(src.indexOf('function chatWordChips('), src.indexOf('function chatHelp('));
+  assert(/flex-wrap:wrap/.test(chips), 'شرائح الكلمات مش بتلف');
+  const h = src.slice(src.indexOf("[data-starter]"), src.indexOf("[data-starter]") + 420);
+  assert(/el\.value = v/.test(h), 'البداية مش بتدخل الحقل');
+  return 'مساعد ×٥ · لف · ٤٤ · LTR';
 });

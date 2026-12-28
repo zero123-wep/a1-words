@@ -1531,6 +1531,12 @@ body.has-updbar .md{padding-top:0}
 /* b139: حرف الأڤاتار لازم يتقري — خلفية غامقة ثابتة في الفاتح والغامق (6.8:1 و5.2:1 مع الأبيض) */
 .cav{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:#fff;background:#5b34e8}
 .cav.a{background:#0a7a79}
+/* b142: كارت بوجهين — السؤال قدام، دوس ينقلب على الرد */
+.qflip{perspective:1000px}
+.qflip .qflipface{transition:transform .45s ease;will-change:transform}
+.qflip .qflipin:checked ~ .qflipfront{transform:rotateY(-180deg)}
+.qflip .qflipin:checked ~ .qflipback{transform:rotateY(0deg)}
+.qflip .qflipin:focus-visible ~ .qflipfront{outline:2px solid var(--violet);outline-offset:2px}
 .cvstream{display:flex;flex-direction:column;gap:9px;padding:12px 0 4px}
 .crow{display:flex;flex-direction:column;align-items:flex-start;max-width:100%;width:100%}
 .crow.me{align-items:flex-end}

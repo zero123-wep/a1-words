@@ -13411,8 +13411,9 @@ function coachMsgs(userText, max) {
 /* مدرّب محادثة حقيقي: اسم المتعلّم من حسابه، هدف الجلسة، تصحيح، صعوبة متزايدة — سطر إنجليزي واحد بس */
 /* b56: المدرب إنجليزي بس — صفر عربي في أي رد. قالب واحد: سطر فيدباك + سطر سؤال. */
 const AI_TALK_SYS = 'You are an English conversation tutor for one A1 Egyptian learner. '
-  + 'You write ONLY in English. Never write Arabic letters, not even one word. '
-  + 'Reply with JSON only: {"feedback":"...","question":"..."} - both fields required, nothing outside the JSON. '
+  + 'The feedback and question are ALWAYS in English. The ar field is ALWAYS Egyptian colloquial Arabic, no diacritics. '
+  + 'Reply with JSON only: {"feedback":"...","question":"...","ar":"..."} - all three fields required, nothing outside the JSON. '
+  + 'ar: one line, the Arabic translation of feedback then the question, max 20 words, plain Egyptian Arabic, no harakat. '
   + 'feedback: ONE short line, max 8 words. If his sentence is already correct write exactly "Good. That works." '
   + 'If it has a mistake, write exactly "Better: " then HIS OWN sentence with only that mistake fixed - never add words, never change his meaning. '
   + 'Never write "Say:", never write "You said:", and never repeat his sentence back unchanged. '
@@ -14783,7 +14784,7 @@ function talkSend() {
     if (_tpl.q && !talkAskedBefore(_tpl.q)) TALK.asked = (TALK.asked || []).concat([_tpl.q]).slice(-40);
     /* b96: ممنوع نص بروتوكول (REPLY:/ASK:/FIX:) يوصل لأي عنصر في الشاشة */
     const _proto = (s2) => String(s2 == null ? '' : s2).split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
-    TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb), note: '', verdict: _v2, ask: _proto(_tpl.q), content: _proto(_tpl.fb) });
+    TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb), note: '', verdict: _v2, ask: _proto(_tpl.q), content: _proto(_tpl.fb), ar: String((turn && turn.ar) || '').trim().slice(0, 220) });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -14950,9 +14951,11 @@ function talkTurn(raw, said) {
   const clean = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 200);
   if (j && typeof j === 'object') {
     const say = clean(j.feedback || j.say, 180), note = clean(j.note, 160), ask = clean(j.question || j.ask, 160);
+    /* b145: ترجمة عربية مكتوبة تحت الفقاعة — الصوت إنجليزي بس */
+    const arTr = clean(j.ar || j.arTr || j.arabic, 220);
     const fix = clean(j.fix, 140), whyFix = clean(j.whyFix, 60);
     const understood = (j.understood === false || j.understood === 'false') ? false : true;
-    if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, fix: fix, whyFix: whyFix, understood: understood, fromJson: true };
+    if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, ar: arTr, fix: fix, whyFix: whyFix, understood: understood, fromJson: true };
   }
   /* الطالب بيقول مش فاهم: مسار شرح، مش سؤال جديد — بيتعرف محليًا كمان */
   if (talkNoUnderstand(said)) return { say: '', note: '', ask: '', understood: false, fromJson: false };
@@ -16240,39 +16243,130 @@ async function talkAskGen(id, force) {
   TALK_ASK_BUSY = null;
   render();
 }
+/* b142: ٥ أشكال لبلوك «أسئلة الموضوع» — المستخدم بيختار بـ?qa=1..5 أو S.qaStyle، والافتراضي ١ */
+function qaStyle() {
+  try {
+    const n = Number(new URLSearchParams(location.search).get('qa'));
+    if (n >= 1 && n <= 5) return n;
+  } catch (e) {}
+  const s = Number(S && S.qaStyle);
+  return (s >= 1 && s <= 5) ? s : 1;
+}
+function qaHead(qs, t, busy) {
+  return `<div class="between" style="margin:6px 0 12px"><b style="font-size:14px;font-weight:800">أسئلة الموضوع</b>
+      <span style="display:flex;align-items:center;gap:8px;flex:none">
+        ${qs.length ? `<span class="kbd" style="font-size:11.5px;font-weight:700">${fmt(qs.length)} أسئلة</span>` : ''}
+        <button class="btn ghost" style="height:44px;min-width:44px;padding:0 14px;border-radius:var(--r-row);font-size:12.5px;font-weight:800;flex:none" data-talkask="${escH(t.id)}"${busy ? ' disabled' : ''}>${busy ? 'بيولّد…' : (qs.length ? 'أسئلة جديدة' : 'ولّد أسئلة')}</button>
+      </span></div>`;
+}
+function qaBusy() {
+  return `<div class="card" style="padding:18px;display:flex;align-items:center;gap:12px">
+      <span class="spin" style="flex:none"></span>
+      <div style="flex:1;min-width:0"><b style="font-size:13.5px">بجهّز أسئلة جديدة…</b><div class="kbd" style="font-size:11.5px;margin-top:3px">بياخد ٤–٦ ثواني</div></div></div>`;
+}
+function qaAccordion(qs) {
+  return `<div class="card" style="padding:0;overflow:hidden;border-radius:var(--r-card)">
+    ${qs.map((q, i) => `<details style="border-top:${i ? '1px solid var(--line)' : '0'}">
+      <summary style="list-style:none;cursor:pointer;min-height:52px;padding:12px 14px;display:flex;gap:10px;align-items:center">
+        <span style="flex:none;width:24px;height:24px;border-radius:8px;background:var(--tint-violet);color:var(--violet);font-size:12px;font-weight:900;display:grid;place-items:center">${fmt(i + 1)}</span>
+        <span style="flex:1;min-width:0">
+          <span style="display:block;font-size:16px;font-weight:800;line-height:1.5">${escH(q.qAr || q.qEn)}</span>
+          <span class="en" dir="ltr" style="display:block;text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--muted);margin-top:2px">${escH(q.qEn)}</span>
+        </span>
+        <span style="flex:none;color:var(--violet)">${ico('chev', 15)}</span>
+      </summary>
+      <div style="padding:0 14px 14px 14px">
+        <div style="background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:var(--r-row);padding:10px 12px">
+          <div style="font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.6">${escH(q.aAr || '')}</div>
+          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:4px">${escH(q.aEn || '')}</div>
+        </div>
+      </div>
+    </details>`).join('')}
+  </div>`;
+}
+function qaFlip(qs) {
+  return `<div class="col" style="gap:12px;padding-bottom:0">
+    ${qs.map((q, i) => `<label class="qflip" style="display:block;position:relative;min-height:132px;cursor:pointer">
+      <input type="checkbox" class="qflipin" style="position:absolute;opacity:0;width:1px;height:1px">
+      <span class="qflipface qflipfront" style="position:absolute;inset:0;border-radius:var(--r-card);border:1px solid var(--tint-violet-line);background:linear-gradient(160deg,var(--tint-violet),var(--surface));padding:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;backface-visibility:hidden">
+        <span style="display:flex;gap:8px;align-items:baseline">
+          <span style="flex:none;font-size:12px;font-weight:900;color:var(--violet)">${fmt(i + 1)}</span>
+          <span style="font-size:16.5px;font-weight:800;line-height:1.5;color:var(--ink)">${escH(q.qAr || q.qEn)}</span>
+        </span>
+        <span class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2)">${escH(q.qEn)}</span>
+        <span style="font-size:11.5px;font-weight:800;color:var(--violet);margin-top:4px">دوس تشوف الرد</span>
+      </span>
+      <span class="qflipface qflipback" style="position:absolute;inset:0;border-radius:var(--r-card);border:1px solid var(--tint-mint-line);background:linear-gradient(160deg,var(--tint-mint),var(--tint-violet));padding:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;backface-visibility:hidden;transform:rotateY(180deg)">
+        <span style="font-size:16px;font-weight:800;line-height:1.55;color:var(--ink)">${escH(q.aAr || '')}</span>
+        <span class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink);opacity:.85">${escH(q.aEn || '')}</span>
+        <span style="font-size:11.5px;font-weight:800;color:var(--ink2);margin-top:4px">دوس ترجع للسؤال</span>
+      </span>
+    </label>`).join('')}
+  </div>`;
+}
+function qaBigNumber(qs) {
+  return `<div class="col" style="gap:12px;padding-bottom:0">
+    ${qs.map((q, i) => `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start">
+      <span style="flex:none;font-size:32px;font-weight:900;line-height:1;color:var(--violet);min-width:44px;text-align:center">${fmt(i + 1)}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:16.5px;font-weight:800;line-height:1.5">${escH(q.qAr || q.qEn)}</div>
+        <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--muted);margin-top:3px">${escH(q.qEn)}</div>
+        <div style="margin-top:9px;background:var(--tint-mint);border-radius:var(--r-row);padding:9px 11px">
+          <div style="font-size:13px;font-weight:700;color:var(--ink);line-height:1.6">${escH(q.aAr || '')}</div>
+          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:3px">${escH(q.aEn || '')}</div>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+function qaChat(qs) {
+  return `<div class="card" style="padding:14px;background:var(--surface2)">
+    ${qs.map((q) => `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+      <div style="display:flex;justify-content:flex-start">
+        <div style="max-width:88%;background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:10px 12px">
+          <div style="font-size:16px;font-weight:800;line-height:1.5;color:var(--ink)">${escH(q.qAr || q.qEn)}</div>
+          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:3px">${escH(q.qEn)}</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end">
+        <div style="max-width:88%;background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:var(--r-row) var(--r-row) 5px var(--r-row);padding:10px 12px">
+          <div style="font-size:13.5px;font-weight:700;line-height:1.6;color:var(--ink)">${escH(q.aAr || '')}</div>
+          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:3px">${escH(q.aEn || '')}</div>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+function qaSplit(qs) {
+  return `<div class="col" style="gap:12px;padding-bottom:0">
+    ${qs.map((q, i) => `<div class="card" style="padding:0;overflow:hidden;border-radius:var(--r-card)">
+      <div style="padding:13px 14px;display:flex;gap:9px;align-items:baseline;background:var(--surface)">
+        <span style="flex:none;font-size:12px;font-weight:900;color:var(--violet)">${fmt(i + 1)}</span>
+        <span style="flex:1;min-width:0">
+          <span style="display:block;font-size:16.5px;font-weight:800;line-height:1.5">${escH(q.qAr || q.qEn)}</span>
+          <span class="en" dir="ltr" style="display:block;text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--muted);margin-top:3px">${escH(q.qEn)}</span>
+        </span>
+      </div>
+      <div style="height:1px;background:var(--tint-violet-line)"></div>
+      <div style="padding:12px 14px;background:var(--tint-mint)">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.6;color:var(--ink)">${escH(q.aAr || '')}</div>
+        <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:3px">${escH(q.aEn || '')}</div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
 function talkAskBlock(t) {
   const g = talkAskGet(t.id), busy = TALK_ASK_BUSY === t.id, err = TALK_ASK_ERR[t.id];
   const qs = g ? g.qs : ((t.questions || []).length ? t.questions : []);
-  const head = `<div class="between" style="margin:6px 0 10px"><b style="font-size:13.5px;font-weight:800">أسئلة الموضوع</b>
-      <span style="display:flex;align-items:center;gap:8px;flex:none">
-        ${qs.length ? `<span class="kbd" style="font-size:11.5px;font-weight:700">${fmt(qs.length)} أسئلة</span>` : ''}
-        <button class="btn ghost" style="height:32px;padding:0 12px;border-radius:11px;font-size:12px;font-weight:800;flex:none" data-talkask="${escH(t.id)}"${busy ? ' disabled' : ''}>${busy ? 'بيولّد…' : (g ? 'أسئلة جديدة' : 'ولّد أسئلة')}</button>
-      </span></div>`;
-  if (busy) {
-    return head + `<div class="card" style="padding:16px;display:flex;align-items:center;gap:12px">
-      <span class="spin" style="flex:none"></span>
-      <div style="flex:1;min-width:0"><b style="font-size:13.5px">بجهّز أسئلة جديدة…</b><div class="kbd" style="font-size:11.5px;margin-top:3px">بياخد ٤–٦ ثواني</div></div></div>`;
-  }
-  const fbNote = (!g && err) ? `<p class="kbd" style="font-size:11.5px;margin:0 0 8px">الأسئلة دي جاهزة — دوس «أسئلة جديدة» لما النت يرجع.</p>` : '';
+  const head = qaHead(qs, t, busy);
+  if (busy) return head + qaBusy();
+  const fbNote = (!g && err) ? `<p class="kbd" style="font-size:11.5px;margin:0 0 10px">الأسئلة دي جاهزة — دوس «أسئلة جديدة» لما النت يرجع.</p>` : '';
   if (!qs.length) {
     return head + fbNote + `<div class="card" style="padding:16px"><b style="font-size:13.5px">لسه مفيش أسئلة للموضوع ده</b><div class="kbd" style="font-size:11.5px;margin-top:4px">دوس «ولّد أسئلة» وأنا أعملك مجموعة.</div></div>`;
   }
-  return head + fbNote + qs.map((q, i) => `<div class="card" style="padding:14px;margin-bottom:12px">
-      <div style="display:flex;gap:10px;align-items:flex-start">
-        <span style="flex:none;width:22px;height:22px;border-radius:8px;background:var(--tint-violet);color:var(--violet);font-size:11.5px;font-weight:900;display:grid;place-items:center">${fmt(i + 1)}</span>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:16.5px;font-weight:800;line-height:1.55">${escH(q.qAr || q.qEn)}</div>
-          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5">${escH(q.qEn)}</div>
-        </div>
-      </div>
-      <details style="margin-top:10px">
-        <summary style="list-style:none;cursor:pointer;height:40px;border-radius:11px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--ink2)">الرد</summary>
-        <div style="margin-top:10px;background:var(--tint-mint);border:1px solid var(--tint-mint-line);border-radius:var(--r-row);padding:10px 12px">
-          <div style="font-size:13.5px;color:var(--ink);font-weight:700;line-height:1.6">${escH(q.aAr || '')}</div>
-          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.5">${escH(q.aEn || '')}</div>
-        </div>
-      </details>
-    </div>`).join('');
+  const st = qaStyle();
+  const body = st === 2 ? qaFlip(qs) : st === 3 ? qaBigNumber(qs) : st === 4 ? qaChat(qs) : st === 5 ? qaSplit(qs) : qaAccordion(qs);
+  return head + fbNote + body;
 }
 function screenTalkTopics() {
   const ts = talkLibTopics();
@@ -16325,7 +16419,6 @@ function screenTalkTopic(id) {
       <div><div class="h1">${escH(t.titleAr)}</div><div class="sub">${escH(t.titleEn)}</div></div>
     </div>
     <button class="btn primary full" data-talkchat="${escH(t.id)}" style="height:48px;margin-bottom:12px">اتكلم معايا في الموضوع ده</button>
-    ${talkAskBlock(t)}
     ${convs.map((c) => `<div class="card" style="padding:14px 15px;margin-bottom:10px">
       <b style="font-size:14px">${escH(c.title || '')}</b>
       <div class="col" style="gap:8px;margin-top:10px">
@@ -16340,8 +16433,135 @@ function screenTalkTopic(id) {
       <div class="card" style="padding:12px 14px;margin-bottom:10px">
         ${ops.map((o) => `<div style="padding:6px 0"><div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:14px">${escH(o.en)}</div><div dir="rtl" style="font-size:12.5px;color:var(--ink3)">${escH(o.ar)}</div></div>`).join('')}
       </div>` : ''}
+    ${talkAskBlock(t)}
   </div></div>`;
 }
+/* b143: ٥ أشكال لشاشة المحادثة مع المدرّس — ?chat=1..5 أو S.chatStyle */
+function chatSkin() {
+  try {
+    const n = Number(new URLSearchParams(location.search).get('chat'));
+    if (n >= 1 && n <= 5) return n;
+  } catch (e) {}
+  const s = Number(S && S.chatStyle);
+  return (s >= 1 && s <= 5) ? s : 0;
+}
+function chatWordChips(t, big) {
+  const ws = talkWordsOf(t).slice(0, 8);
+  if (!ws.length) return '';
+  return `<div style="display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 8px">
+    ${ws.map((w) => `<span style="flex:none;border:1px solid var(--tint-violet-line);background:var(--tint-violet);color:var(--ink);border-radius:var(--r-pill);padding:${big ? '8px 14px' : '6px 12px'};font-size:${big ? '13px' : '12px'};font-weight:800;white-space:nowrap">${escH(w)}</span>`).join('')}
+  </div>`;
+}
+/* b145: ملي الفراغ — كلمات تساعدك + جمل بداية بتدخل الحقل */
+function chatHelp(t) {
+  const ws = talkWordsOf(t).slice(0, 8);
+  const starters = ['I work in an office.', 'I start work at nine.', 'My job is easy.'];
+  return `<div style="margin-top:6px;display:flex;flex-direction:column;gap:8px;padding-top:10px">
+    <div style="font-size:12px;font-weight:800;color:var(--ink2)">كلمات تساعدك</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px">${ws.map((w) => `<span style="border:1px solid var(--tint-violet-line);background:var(--tint-violet);color:var(--ink);border-radius:var(--r-pill);padding:7px 12px;font-size:12.5px;font-weight:800">${escH(w)}</span>`).join('')}</div>
+    <div style="font-size:12px;font-weight:800;color:var(--ink2);margin-top:4px">ابدأ بـ</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px">${starters.map((x) => `<button data-starter="${escH(x)}" dir="ltr" style="border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r-pill);padding:9px 13px;font-family:inherit;font-size:12.5px;font-weight:800;min-height:44px;cursor:pointer;unicode-bidi:isolate;text-align:left">${ltr(x)}</button>`).join('')}</div>
+  </div>`;
+}
+function chatSkinHtml(n, c) {
+  const t = c.t;
+  const teacherLine = (c.lastA && (c.lastA.ask || c.lastA.say)) || (c.greet ? c.greet.en : '');
+  const back = c.back;
+  const avatar = `<span style="flex:none;width:34px;height:34px;border-radius:50%;background:#5b34e8;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900">A1</span>`;
+  const micRound = (h) => `<button data-callmic="1" style="width:${h}px;height:${h}px;border-radius:50%;background:var(--violet);color:#fff;border:0;display:grid;place-items:center;box-shadow:0 14px 28px -16px rgba(91,52,232,.9);font-family:inherit;flex:none" aria-label="اتكلم">${ico('mic', Math.round(h * 0.36))}</button>`;
+  const micInline = `<button class="btn ghost" style="width:48px;min-width:48px;height:48px;padding:0" data-talkmic="1" aria-label="اتكلم">${ico('mic', 18)}</button>`;
+  const field = `<input id="talkIn" class="dictin en" dir="ltr" placeholder="اكتب بالإنجليزي…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}" style="flex:1;min-width:0">`;
+  const sendBtn = `<button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة" style="width:48px;min-width:48px;height:48px;padding:0">${ico('chev', 16)}</button>`;
+  const header = (extra) => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${back}<div style="flex:1;min-width:0;text-align:right"><div style="font-size:15px;font-weight:800">${(t && t.free) || TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${ltr('A1')} · ${fmt(talkWordsOf(t).length)} كلمة</div></div>${extra || ''}</div>`;
+
+  if (n === 1) {
+    return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+      ${header()}
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px">
+        <div style="display:flex;align-items:center;gap:8px">${avatar}<div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${escH(String(t.en || t.ar || ''))}</span></div></div>
+        <div class="card" style="padding:14px;border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;border:1px solid var(--tint-violet-line);background:var(--tint-violet)">
+          <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left;line-height:1.5">${escH(teacherLine)}</div>
+          ${((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || (c.greet && c.greet.ar)) ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:5px;text-align:right">${escH((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || c.greet.ar)}</div>` : ''}
+        </div>
+        ${c.bubbles}
+        ${c.busyHtml}${c.help}
+      </div>
+      ${c.inputBar}${c.tail}
+    </div>`;
+  }
+  if (n === 2) {
+    const tips = ['ابدأ بـ «I…»', 'استخدم كلمة من دول', 'جملة قصيرة تكفي'];
+    return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+      ${header()}
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center">
+        <div class="en" dir="ltr" style="font-size:22px;font-weight:800;line-height:1.45;color:var(--ink)">${escH(teacherLine)}</div>
+        <div style="display:flex;flex-direction:column;gap:7px;align-items:center">
+          ${tips.map((x) => `<span style="font-size:12.5px;font-weight:700;color:var(--ink2);background:var(--surface2);border-radius:var(--r-pill);padding:6px 13px">${escH(x)}</span>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:4px">${micRound(84)}</div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted)">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : 'دوس المايك واتكلم'}</div>
+        ${c.bubbles}${c.busyHtml}${c.help}
+      </div>
+      ${c.inputBar}${c.tail}
+    </div>`;
+  }
+  if (n === 3) {
+    return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0;background:linear-gradient(180deg,var(--tint-amber),transparent 42%)">
+      ${header()}
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 0 10px">
+        <div class="card" style="padding:14px;border-radius:var(--r-row);border:1px solid var(--tint-violet-line);background:var(--surface);box-shadow:0 10px 24px -20px rgba(23,16,51,.5)">
+          <div style="font-size:11.5px;font-weight:800;color:var(--violet);margin-bottom:4px">المدرّس</div>
+          <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left;line-height:1.5">${escH(teacherLine)}</div>
+          ${((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || (c.greet && c.greet.ar)) ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:5px;text-align:right">${escH((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || c.greet.ar)}</div>` : ''}
+        </div>
+        ${c.bubbles}${c.busyHtml}${c.help}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 0 14px">
+        ${aiSR() ? micInline : ''}
+        ${field}${sendBtn}
+      </div>
+      ${c.tail}
+    </div>`;
+  }
+  if (n === 4) {
+    const step = TALK.st === 'listen' ? 1 : (TALK.msgs.filter((m) => m.role === 'user').length ? 3 : 2);
+    const pill = (i, label) => `<span style="flex:1;text-align:center;font-size:12px;font-weight:800;padding:9px 6px;border-radius:var(--r-pill);${i === step ? 'background:var(--violet);color:#fff' : 'background:var(--surface2);color:var(--ink2)'}">${fmt(i)} ${label}</span>`;
+    return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+      ${header()}
+      <div style="display:flex;gap:6px;margin-bottom:12px">${pill(1, 'اسمع')}${pill(2, 'رد')}${pill(3, 'صحّح')}</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="padding:16px;border:1px solid var(--tint-violet-line);background:var(--tint-violet)">
+          <div style="font-size:11.5px;font-weight:800;color:var(--violet);margin-bottom:6px">سؤال المدرّس</div>
+          <div class="en" dir="ltr" style="font-size:18px;font-weight:800;text-align:left;line-height:1.45">${escH(teacherLine)}</div>
+        </div>
+        ${c.bubbles}${c.busyHtml}${c.help}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 0 14px">
+        ${field}
+        ${aiSR() ? micInline : ''}
+        ${sendBtn}
+      </div>
+      ${c.tail}
+    </div>`;
+  }
+  return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+    <div style="background:linear-gradient(160deg,var(--tint-violet),var(--tint-mint));border-radius:0 0 var(--r-card) var(--r-card);padding:12px 14px 16px;margin:0 -14px">
+      ${header()}
+      <div class="en" dir="ltr" style="font-size:19px;font-weight:800;text-align:left;line-height:1.45;color:var(--ink);margin-bottom:10px">${escH(teacherLine)}</div>
+      ${chatWordChips(t, true)}
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 0 10px">
+      ${c.bubbles}${c.busyHtml}${c.help}
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 0 14px">
+      ${field}
+      ${aiSR() ? micInline : ''}
+      ${sendBtn}
+    </div>
+    ${c.tail}
+  </div>`;
+}
+
 function screenTalk() {
   /* b34: أي حالة فشل قديمة من نسخة سابقة تتمسح — الكارت يترجع طبيعي */
   try {
@@ -16424,9 +16644,12 @@ function screenTalk() {
       ${callBtn}
     </div>`;
   /* b57: قالب واحد لكل رسالة مدرّب — سطر فيدباك + سطر سؤال، إنجليزي بس */
+  /* b144: الصوت إنجليزي بس — العربي مكتوب تحت الفقاعة كترجمة، مش منطوق */
+  const arLine = (x) => x ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(x)}</div>` : '';
   const bubbleOf = (m) => `<div class="card" style="padding:var(--pad-card);border-radius:var(--r-card)">
         <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${escH(m.say || m.content || '')}</div>
         ${m.ask ? `<div class="en" dir="ltr" style="font-size:14px;font-weight:700;text-align:left;margin-top:6px;color:var(--ink2)">${escH(m.ask)}</div>` : ''}
+        ${arLine(m.ar || m.arSay || m.arAsk || '')}
       </div>`;
   /* b99: سطر الصح بلوك واحد — الجملة في سطر، والسبب في سطر تحته، وممنوع يتقسم في نص كلمة */
   const fixBlock = (fix, why) => {
@@ -16482,6 +16705,12 @@ function screenTalk() {
     })() : ''}`;
 
   /* ===== أ · شات كامل: الرسايل بتاخد الشاشة وبتسكرول، وشريط تحت ثابت ===== */
+  /* b143: خمس أشكال للمحادثة — بتشتغل لما ?chat=1..5 أو S.chatStyle */
+  const _cs = chatSkin();
+  /* b143: الكارت/الهيدر بيوري آخر سؤال — فمش بنكرره في الفقاعات */
+  const _skinMsgs = (() => { const arr = TALK.msgs.slice(); for (let i = arr.length - 1; i >= 0; i--) { if (arr[i].role === 'assistant') { arr.splice(i, 1); break; } } return arr; })();
+  const _skinBubbles = _skinMsgs.map((m) => (m.role === 'user' ? userOf(m) : bubbleOf(m))).join('');
+  if (_cs) return chatSkinHtml(_cs, { t: t, back: back, bubbles: _skinBubbles, busyHtml: busyHtml, greet: greetHtml ? talkGreet(t) : null, lastA: lastA, inputBar: inputBar, tail: tail, help: chatHelp(t) });
   if (skin === 'a') return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
     ${head}${wordsBox}
     ${TALK.call ? callBar() : ''}
@@ -17515,7 +17744,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.450';
+const APP_VER = '5.453';
 /* b140: كاش الأسئلة المولّدة من نسخة قديمة يتمسح مرة واحدة عند الترقية — أول توليد يبقى بالبرومبت الجديد */
 try {
   const _avk = 'a1.talkask_v';
@@ -18143,6 +18372,13 @@ function bind() {
     talkStart({ id: lt.id, ar: lt.titleAr, en: lt.titleEn, words: (talkAskWords(lt).slice(0, 8).join(', ') || lt.titleEn) });
   }));
   app.querySelectorAll('[data-talkask]').forEach((b) => b.addEventListener('click', () => { talkAskGen(b.dataset.talkask); }));
+  /* b145: «ابدأ بـ» بيدخل الجملة في الحقل على طول */
+  app.querySelectorAll('[data-starter]').forEach((b) => b.addEventListener('click', () => {
+    const v = b.dataset.starter || '';
+    if (typeof TALK !== 'undefined' && TALK) TALK.typed = v;
+    const el = document.getElementById('talkIn');
+    if (el) { el.value = v; try { el.focus(); } catch (e) {} }
+  }));
   app.querySelectorAll('[data-talkmk]').forEach((b) => b.addEventListener('click', () => { TALK_MK = ''; go('talk'); }));
   app.querySelectorAll('[data-talkmkback]').forEach((b) => b.addEventListener('click', () => { TALK_MK = null; go('talk'); }));
   const mkIn = app.querySelector('#talkmk'); if (mkIn) mkIn.addEventListener('input', () => { TALK_MK = mkIn.value; });
