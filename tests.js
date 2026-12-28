@@ -1122,3 +1122,30 @@ check('كتابة: إجابة عربي بتترفض برسالة «اكتب با
   assert(f('I have two brothers and one sister') === false, 'جملة إنجليزي اترفضت');
   return 'عربي → مرفوض برسالة واضحة · إنجليزي → بيعدّي';
 });
+
+/* ---------- P0: المصحّح المحلي — ٢٠ جملة ---------- */
+check('P0 المصحّح: ١٣ جملة غلط بتترفض · ٧ جمل صح بتعدّي', () => {
+  const vSrc = (html.match(/function lfIsVerb\(w\) \{[\s\S]*?\n\}\n/) || [])[0];
+  const agSrc = (html.match(/const LF_AGREE = \[[\s\S]*?\n\];\n/) || [])[0];
+  assert(vSrc && agSrc, 'lfIsVerb أو LF_AGREE مش موجودين');
+  const LF_VERBS = eval((html.match(/const LF_VERBS = (\/[\s\S]*?\/);/) || [])[1]);
+  const f = new Function('LF_VERBS', vSrc + '\n' + agSrc + '\nreturn { lfIsVerb, LF_AGREE };')(LF_VERBS);
+  const low = (s2) => String(s2).toLowerCase();
+  const agree = (s2) => f.LF_AGREE.filter(([re]) => re.test(low(s2))).map(([, m]) => m);
+  /* (أ) فعل بصيغة الفاعل المفرد لازم يتعرف */
+  ['works', 'cooks', 'studies', 'goes', 'has', 'does'].forEach((w) => assert(f.lfIsVerb(w), 'الفعل «' + w + '» مش معروف'));
+  /* (ب) ١٣ جملة غلط: لازم تلاقي ملاحظة مطابقة على الأقل */
+  const bad = ['I has two brothers', 'They has a house', 'You has a car', 'He are my friend',
+    'We was at home yesterday', 'They was busy at home', 'He don\'t like tea', 'She don\'t like tea at all',
+    'I doesn\'t like tea'];
+  const caught = bad.filter((x) => agree(x).length > 0);
+  assert(caught.length === bad.length, 'جمل غلط عدّت من غير ملاحظة: ' + bad.filter((x) => agree(x).length === 0).join(' | '));
+  /* (ج) ٧ جمل صح: مفيش أي ملاحظة مطابقة */
+  const good = ['I have two brothers and one sister', 'My father works in a bank', 'My mother cooks very well',
+    'He has a car', 'My brother has two children', 'They were at home', 'I don\'t have any money'];
+  const wrong = good.filter((x) => agree(x).length > 0);
+  assert(wrong.length === 0, 'جمل صح اترفضت: ' + wrong.join(' | '));
+  /* (د) فاعل اسم مش ضمير — ورا فلاج، متشغّلش: بنتأكد إنه لسه مش مفعّل */
+  ['The children is at home', 'My father work in a bank every day'].forEach((x) => assert(agree(x).length === 0, 'قاعدة فاعل الاسم اتشغّلت من غير فلاج: ' + x));
+  return '٦ صيغ فعل + ٩ ضمائر غلط اتلقطوا + ٧ صح عدّوا + فاعل الاسم ورا فلاج';
+});

@@ -12394,7 +12394,7 @@ function lessonHasWordSteps() {
 function lfNext() { if (!LF) return; LFMODAL = null; try { const s0 = LF.steps[LF.i]; if (s0) s0.answered = 1; } catch (e) {} LF.i++; lfProgSave(); LF.picked = null; LF.res = null; LF.typed = ''; LF.ai = null; LF.near = false; LF.spk = null; LF.spkBest = 0; LF.showModel = false; LF.skipped = false; render(); }
 /* الخطوات المفتوحة (اكتب جملة عن نفسك / عن النص) ملهاش إجابة واحدة.
    بنقيّم: عدد كلمات كفاية + فيه فعل، وبعدها تنبيهات على أخطاء واضحة بس. */
-const LF_VERBS = /^(am|is|are|was|were|be|been|have|has|had|do|does|did|go|goes|going|went|come|comes|came|like|likes|love|loves|live|lives|work|works|study|studies|eat|eats|drink|drinks|play|plays|want|wants|need|needs|can|could|will|would|should|must|make|makes|take|takes|get|gets|got|see|sees|saw|read|reads|write|writes|speak|speaks|say|says|said|watch|watches|help|helps|start|starts|finish|finishes|look|looks|buy|buys|learn|learns|teach|teaches|sit|sits|run|runs|walk|walks|sleep|sleeps|wake|wakes|try|tries|use|uses|call|calls|open|opens|close|closes|know|knows|think|thinks|feel|feels|find|finds|give|gives|put|tell|tells|ask|asks|answer|answers|become|becomes|begin|begins|bring|brings|build|builds|catch|choose|drive|fall|fight|fly|forget|grow|hear|hold|keep|leave|lose|meet|pay|ride|ring|rise|sell|send|show|shut|sing|spend|stand|swim|throw|understand|wear|win|visit|visits|travel|travels|enjoy|enjoys|hope|hopes|prefer|prefers|wear|wears|cost|costs|matter|happen|happens)$/;
+const LF_VERBS = /^(am|is|are|was|were|be|been|have|has|had|do|does|did|go|goes|going|went|come|comes|came|like|likes|love|loves|live|lives|work|works|study|studies|eat|eats|drink|drinks|play|plays|want|wants|need|needs|can|could|will|would|should|must|make|makes|take|takes|get|gets|got|see|sees|saw|read|reads|write|writes|speak|speaks|say|says|said|watch|watches|help|helps|start|starts|finish|finishes|look|looks|buy|buys|learn|learns|teach|teaches|sit|sits|run|runs|walk|walks|sleep|sleeps|wake|wakes|try|tries|use|uses|call|calls|open|opens|close|closes|know|knows|think|thinks|feel|feels|find|finds|give|gives|put|tell|tells|ask|asks|answer|answers|become|becomes|begin|begins|bring|brings|build|builds|catch|choose|drive|fall|fight|fly|forget|grow|hear|hold|keep|leave|lose|meet|pay|ride|ring|rise|sell|send|show|shut|sing|spend|stand|swim|throw|understand|wear|win|visit|visits|travel|travels|enjoy|enjoys|hope|hopes|prefer|prefers|wear|wears|cost|costs|matter|happens|happen|cook|cooks|clean|cleans|wash|washes|listen|listens|dance|dances|draw|draws|paint|paints|count|counts|spell|spells|stop|stops|wait|waits|arrive|arrives|return|returns|carry|carries|worry|worries)$/;
 const LF_STOP = /^(the|a|an|is|am|are|was|were|be|been|and|or|but|to|of|in|on|at|it|its|this|that|these|those|i|my|me|mine|you|your|he|she|his|her|we|us|our|they|them|their|not|no|do|does|did|very|so|with|for|from|as|if|then|there|here|too|also|just|now|today|and|is|are)$/;
 /* سؤال مفتوح: بنقارن الإجابة بالسؤال نفسه، مش بإجابة محفوظة.
    الشروط: كلمات كفاية + فعل + كلمة معنى حقيقية بترد على السؤال. */
@@ -12421,7 +12421,7 @@ function lfOpenJudge(txt, st) {
   const raw = String(txt || '').trim();
   const toks = raw.split(/\s+/).filter(Boolean);
   const low = raw.toLowerCase();
-  const hasVerb = toks.some((t) => { const c = t.toLowerCase().replace(/[^a-z']/g, ''); return LF_VERBS.test(c) || /'(m|s|re|ve|ll|d)$/.test(c); });
+  const hasVerb = toks.some((t) => { const c = t.toLowerCase().replace(/[^a-z']/g, ''); return lfIsVerb(c) || /'(m|s|re|ve|ll|d)$/.test(c); });
   const content = toks.map((t) => t.toLowerCase().replace(/[^a-z']/g, '')).filter((t) => t && t.length > 1 && !LF_STOP.test(t));
   const errs = [];
   if (/\bfrom in\b/i.test(low)) errs.push('«from in Egypt» غلط — قول «from Egypt».');
@@ -12441,10 +12441,34 @@ function lfOpenJudge(txt, st) {
 /* فاحص محلي متشدد — بوابة أولى بس. القرار النهائي من الموديل (aiOpenReview) */
 const LF_3S = /^(want|go|like|live|work|study|play|have|do|say|eat|drink|watch|need|help|make|take|come|see|know|think|look|get|give|read|write|speak|buy|try|use|call|open|close|start|finish|love|feel|find|bring|send|keep|leave|meet|pay|sit|stand|run|walk|sleep|wake|teach|learn|travel|enjoy|hope|prefer|visit|wash|miss|fix|carry|worry|fly|cry)$/;
 const LF_3S_MAP = { have: 'has', go: 'goes', do: 'does', watch: 'watches', wash: 'watches', miss: 'misses', fix: 'fixes', carry: 'carries', worry: 'worries', fly: 'flies', cry: 'cries', study: 'studies', try: 'tries', say: 'says', play: 'plays', buy: 'buys', like: 'likes', want: 'wants' };
+/* فعل ولا لأ — بالتصريف: works→work · studies→study · goes→go · has→have · does→do */
+function lfIsVerb(w) {
+  const c = String(w || '').toLowerCase().replace(/[^a-z']/g, '');
+  if (!c) return false;
+  if (LF_VERBS.test(c)) return true;
+  const base = c.replace(/ies$/, 'y').replace(/(ches|shes|xes|sses)$/, (m) => m.slice(0, -2)).replace(/es$/, '').replace(/s$/, '');
+  return base !== c && LF_VERBS.test(base);
+}
+/* قواعد مطابقة الفاعل والفعل — ضمائر بس (دقة عالية، صفر إنذارات كاذبة) */
+const LF_AGREE = [
+  [/\bi\s+has\b/, 'مع I بنقول «have» مش «has».'],
+  [/\b(you|we|they)\s+has\b/, 'مع you / we / they بنقول «have» مش «has».'],
+  [/\b(he|she|it)\s+have\b/, 'مع he / she / it بنقول «has» مش «have».'],
+  [/\bi\s+(is|are)\b/, 'مع I بنقول «am» مش «is / are».'],
+  [/\b(he|she|it)\s+are\b/, 'مع he / she / it بنقول «is» مش «are».'],
+  [/\b(you|we|they)\s+is\b/, 'مع you / we / they بنقول «are» مش «is».'],
+  [/\b(i|he|she|it)\s+were\b/, 'مع I / he / she / it بنقول «was» مش «were».'],
+  [/\b(you|we|they)\s+was\b/, 'مع you / we / they بنقول «were» مش «was».'],
+  [/\b(i|you|we|they)\s+(doesn't|isn't|wasn't|hasn't)\b/, 'مع I / you / we / they: «don\'t» · «aren\'t» · «weren\'t» · «haven\'t».'],
+  [/\b(he|she|it)\s+(don't|aren't|weren't|haven't)\b/, 'مع he / she / it: «doesn\'t» · «isn\'t» · «wasn\'t» · «hasn\'t».']
+];
+
 function lfOpenStrict(txt) {
   const notes = [];
   const raw = String(txt || '').trim();
   const low = raw.toLowerCase();
+  /* مطابقة الفاعل والفعل أول حاجة — الغلطة الحقيقية قبل أي عدّاد */
+  LF_AGREE.forEach(([re, msg]) => { if (re.test(low)) notes.push(msg); });
   /* he/she/it + فعل من غير s */
   const segs = low.match(/\b(he|she|it)\s+([a-z']+)/g) || [];
   segs.forEach((seg) => {
