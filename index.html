@@ -2680,7 +2680,7 @@ function homeSessionLine(todayN, dueN, leftN) {
     const tail = rec ? (rec.k === 'word' && wordsFinished()
       ? ' · خلصت الكلمات، الأفضل دلوقتي جلسة قراءة'
       : ' · أضعف مهارة عندك ' + rec.name + ' — درس واحد النهاردة') : '';
-    return 'خلصت هدف النهاردة (' + fmt(S.goal) + ' كلمة) وعملت ' + fmt(todayN) + ' إجابة' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : '') + tail;
+    return 'خلصت هدف النهاردة (' + fmt(S.goal) + ' كلمة)' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : '') + tail;
   }
   return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة (' + fmt(S.goal) + ')' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
 }
