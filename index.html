@@ -2207,6 +2207,13 @@ function lfSaid(s) {
 }
 function bookHas(id) { return !!(S.mistakes && S.mistakes[id]); }
 const BOOK_UNKNOWN = 'غير معروف';
+function bookKindAr(k) {
+  const t = String(k || '').trim();
+  if (!t) return BOOK_UNKNOWN;
+  if (/[\u0600-\u06FF]/.test(t)) return t;
+  const m = { grammar: 'قواعد', spell: 'إملاء', spelling: 'إملاء', word: 'كلمة', vocab: 'كلمة', write: 'كتابة', writing: 'كتابة', listen: 'استماع', speak: 'تحدث', read: 'قراءة', pron: 'نطق', meaning: 'معنى' };
+  return m[t.toLowerCase()] || 'خطأ';
+}
 /* الصف بيمسك الغلطة كاملة: السؤال · اللي كتبه · الصح · النوع · السبب.
    أي حقل مش موجود بيتكتب «غير معروف» صريح — ممنوع صف ناقص يتظاهر إنه كامل. */
 function bookFields(info, cur) {
@@ -4169,15 +4176,20 @@ function screenBook() {
             <span dir="auto" style="unicode-bidi:isolate;flex:1;min-width:0;overflow-wrap:anywhere;text-align:start">${val(v)}</span>
           </div>`;
         const det = [];
-        if (!isSent) det.push(line('كتبت:', e.said, 'var(--rose)'));
-        det.push(line('الصح:', e.right, 'var(--success)'));
-        det.push(line('السؤال:', e.q, 'var(--ink-3)'));
+        /* b36: الشكل المحلي {n,s,c} — من غيره كل صف كان بيطلع «غير معروف» */
+        const pick = (a1, b1) => { const x = String(a1 || '').trim(); return (x && x !== BOOK_UNKNOWN) ? x : String(b1 || ''); };
+        const saidT = pick(e.said, e.s);
+        const rightT = pick(e.right, e.c);
+        const qT = pick(e.q, pick(e.s, e.said));
+        if (!isSent) det.push(line('كتبت:', saidT, 'var(--rose)'));
+        det.push(line('الصح:', rightT, 'var(--success)'));
+        det.push(line('السؤال:', qT, 'var(--ink-3)'));
         if (raw(e.reason) !== BOOK_UNKNOWN) det.push(line('السبب:', e.reason, ''));
-        det.push(`<div><span class="chip" style="padding:1px 7px;font-size:11px">${val(e.kind)}</span></div>`);
+        det.push(`<div><span class="chip" style="padding:1px 7px;font-size:11px">${val(bookKindAr(e.kind || e.k))}</span></div>`);
         return `<div class="row" style="justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)">
           <div style="min-width:0">
             <div class="${w ? 'en' : ''}" dir="auto" style="font-size:15.5px;font-weight:700;text-align:start;unicode-bidi:isolate">${w ? w.en : val(raw(e.said) !== BOOK_UNKNOWN ? e.said : e.q)}</div>
-            <div class="sub" style="font-size:12.5px">${w ? w.ar : 'غلطة في جملة'}${(Number(e.c || 0) > 1) ? ' · غلطت ' + fmt(e.c) + ' مرات' : ''}</div>
+            <div class="sub" style="font-size:12.5px">${w ? w.ar : 'غلطة في جملة'}${(Number(e.n || 0) > 1) ? ' · غلطت ' + fmt(e.n) + ' مرات' : ''}</div>
             <div class="sub" style="font-size:12px;margin-top:4px;line-height:1.7;display:flex;flex-direction:column;gap:2px">${det.join('')}</div>
           </div>
           ${w ? `<div class="row" style="gap:5px;flex:0 0 auto">${dots}</div>` : ''}
@@ -17132,7 +17144,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.355';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '75ed973';
+const BUILD_SHA = 'de27761';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
