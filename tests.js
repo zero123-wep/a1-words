@@ -2824,6 +2824,28 @@ check('b66: فيديوهات الوحدات ٤٥ (عربي) + التسميات +
   return '٤٥ فيديو عربي + ٦ تسميات + ٢٦ استبدال';
 });
 
+check('b69: مراجعة فاضية + افتتاحية محفوظة + مايك + دالة stt', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* ١٥) مفيش سقوط صامت على الرئيسية */
+  assert(/function screenReviewEmpty\(src\)/.test(src) && /مفيش حاجة مستحقة للمراجعة النهاردة/.test(src), 'مفيش شاشة «مفيش مستحق»');
+  assert(/html = RUN \? screenRun\(\) : screenReviewEmpty\(src\);/.test(src), 'المراجعة لسه بتقع على الرئيسية');
+  /* ١٦) آخر ٣ افتتاحيات في localStorage بمفتاح خاص + منع تكرار السابقة */
+  assert(/const TALK_OPEN_KEY = 'a1_talk_open3'/.test(src), 'مفيش مفتاح تخزين للافتتاحيات');
+  assert(/localStorage\.setItem\(TALK_OPEN_KEY/.test(src) && /localStorage\.getItem\(TALK_OPEN_KEY/.test(src), 'التخزين مش بيتقرأ/يتكتب');
+  assert(/k === last\[last\.length - 1\] && pool\.length > 1/.test(src), 'مفيش منع تكرار الافتتاحية السابقة');
+  /* مايك: أسباب حقيقية + استئناف + بديل سيرفر */
+  assert(/const code = \(e && e\.error\) \|\| 'error';/.test(src) && /srErrText\(code\)/.test(src), 'خطأ المايك مش بيوصل للنص');
+  assert(/setTimeout\(noHear, 800\)/.test(src), 'مفيش وقفة بعد stop');
+  assert(/function sttRecordFallback\(tok\)/.test(src) && /functions\/v1\/stt/.test(src), 'مفيش بديل سيرفر للكلام');
+  assert(/STT_TMR = setTimeout\(\(\) => \{ sttStopRec\(\); \}, 15000\)/.test(src), 'حد ١٥ ثانية مش مطبّق');
+  /* دالة stt موجودة وبتستخدم Gemini */
+  const stt = fs.readFileSync(path.join(ROOT, 'supabase/functions/stt/index.ts'), 'utf8');
+  assert(/generateContent/.test(stt) && /inlineData/.test(stt) && /GEMINI_API_KEY/.test(stt), 'دالة stt مش على Gemini');
+  assert(/MAX_B64/.test(stt) && /audio_too_long/.test(stt), 'مفيش حد لحجم الصوت');
+  assert(/function looksSane/.test(stt), 'مفيش تحقق من نص الرد');
+  return 'مراجعة فاضية + افتتاحية محفوظة + مايك + stt';
+});
+
 check('b68: توكنز الشكل الواحدة + تابات ٤٤ + شارة محدّث + دفتر الأخطاء', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const head = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');

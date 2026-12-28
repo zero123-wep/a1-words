@@ -5793,6 +5793,22 @@ function loadRun() {
 function clearRun() { RUN = null; try { localStorage.removeItem(RUNKEY); } catch (e) {} }
 
 /* ---------- مراجعة النهاردة / كلمات جديدة ---------- */
+/* b69: شاشة «مفيش حاجة مستحقة» — بتظهر لما buildReview ترجع null بدل السقوط على الرئيسية */
+function screenReviewEmpty(src) {
+  const why = src === 'book' ? 'دفتر الأخطاء فاضي — مفيش غلطة محفوظة.' : src === 'new' ? 'مفيش كلمات جديدة مستحقة النهاردة.' : 'مفيش حاجة مستحقة للمراجعة النهاردة.';
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button>
+      <span class="kbd">${src === 'book' ? 'دفتر الأخطاء' : 'المراجعة'}</span>
+    </div>
+    <div class="card" style="padding:24px 18px;text-align:center;margin-top:10px">
+      <div style="display:inline-grid;place-items:center;width:56px;height:56px;border-radius:var(--r-card);background:var(--tint-mint);color:var(--on-mint)">${ico('check', 26)}</div>
+      <p style="font-weight:800;margin-top:12px;font-size:16px">مفيش حاجة مستحقة للمراجعة النهاردة</p>
+      <p class="sub" style="margin-top:6px;line-height:1.9">${bdi(why)} كل الكلمات اللي بدأتها اتظبطت — ارجع بكرة أو كمّل درس جديد.</p>
+      <button class="btn primary full" style="margin-top:14px" data-go="home">${ico('home', 16)} الرئيسية</button>
+    </div>
+  </div>`;
+}
 function buildReview(limit, src) {
   const pool = src === 'new' ? newWords(limit || 5)
     : src === 'book' ? shuffleIn(bookWords()).slice(0, limit || 20)
@@ -15134,11 +15150,14 @@ async function aiCorrect(text, ctx) {
 /* ---- كلام: بس لو المتصفح بيدعم التعرف على الكلام ---- */
 function aiSR() { try { return window.SpeechRecognition || window.webkitSpeechRecognition || null; } catch (e) { return null; } }
 let AI_REC = null;
-function aiSpeakInto(inputId) {
+async function aiSpeakInto(inputId) {
   const SR = aiSR();
   if (!SR) { toast('المتصفح ده مش بيدعم الكلام — اكتب عادي'); return; }
   try {
     if (AI_REC) { try { AI_REC.stop(); } catch (e) {} AI_REC = null; return; }
+    /* b69 P3: صوت الجهاز يقف قبل المايك، والإذن يتطلب قبل التسجيل */
+    try { ttsStop(); } catch (e0) {}
+    try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((tr) => tr.stop()); } catch (e1) { /* الإذن مرفوض — الخطأ بيظهر في onerror */ }
     const r = new SR();
     r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
     AI_REC = r;
@@ -15156,7 +15175,8 @@ function aiSpeakInto(inputId) {
     };
     const wd = setTimeout(() => {
       try { r.stop(); } catch (e3) { failNote('إيقاف المايك', e3); }
-      noHear();
+      /* b69 P2: النتيجة المتأخرة كانت بتضيع — بنستنى ٨٠٠ms بعد stop قبل ما نقول مفيش صوت */
+      setTimeout(noHear, 800);
     }, 12000);
     r.onresult = (ev) => {
       const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
@@ -15165,10 +15185,83 @@ function aiSpeakInto(inputId) {
       if (el && txt) { el.value = txt; if (TALK) TALK.typed = txt; if (typeof LF !== 'undefined' && LF) LF.typed = txt; }
       AI_REC = null;
     };
-    r.onerror = () => { got = true; try { clearTimeout(wd); } catch (e5) {} AI_REC = null; toast('مش سمعت — اكتب في الخانة تحت'); };
+    r.onerror = (e) => {
+      got = true; try { clearTimeout(wd); } catch (e5) {} AI_REC = null;
+      const code = (e && e.error) || 'error';
+      if (TALK) { TALK.err = srErrText(code); render(); }
+      toast(srErrText(code));
+    };
     r.onend = () => { try { clearTimeout(wd); } catch (e6) {} AI_REC = null; if (!got) noHear(); };
     r.start();
   } catch (e) { AI_REC = null; failNote('تشغيل المايك', e); }
+}
+
+/* ---- b69: بديل سيرفر للكلام — لما المتصفح يفشل في التعرف، بنسجل ونبعت الصوت لدالة stt ---- */
+let STT_REC = null, STT_CHUNKS = [], STT_TMR = null;
+function sttUrl() {
+  try { const u = String(aiEndpoint() || ''); if (!u) return ''; return u.replace(/\/functions\/v1\/[^/]+$/, '/functions/v1/stt'); } catch (e) { return ''; }
+}
+function sttOk() { try { return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); } catch (e) { return false; } }
+function sttStopRec() {
+  try { if (STT_TMR) { clearTimeout(STT_TMR); STT_TMR = null; } } catch (e) {}
+  try { if (STT_REC && STT_REC.state !== 'inactive') STT_REC.stop(); } catch (e) {}
+}
+function sttPost(blob) {
+  return new Promise((res) => {
+    const url = sttUrl();
+    if (!url) return res('');
+    let se = null; try { se = CloudAuth.session(); } catch (e) { se = null; }
+    if (!se || !se.access_token) return res('');
+    const fr = new FileReader();
+    fr.onload = () => {
+      const b64 = String(fr.result || '').replace(/^data:[^;]+;base64,/, '');
+      const ctl = new AbortController();
+      const tmo = setTimeout(() => { try { ctl.abort(); } catch (e) {} res(''); }, 12000);
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + se.access_token, apikey: CLOUD.anonKey },
+        body: JSON.stringify({ audio: b64, mime: blob.type || 'audio/webm;codecs=opus', lang: 'en' }),
+        signal: ctl.signal
+      }).then((r) => r.json()).then((j) => { clearTimeout(tmo); res(String((j && j.text) || '')); }).catch(() => { clearTimeout(tmo); res(''); });
+    };
+    fr.onerror = () => res('');
+    try { fr.readAsDataURL(blob); } catch (e) { res(''); }
+  });
+}
+/* بيسجل ١٥ ثانية بالكتير، وبعدها يبعت الصوت ويستخدم النص */
+function sttRecordFallback(tok) {
+  if (!sttOk() || STT_REC) return false;
+  const go2 = (stream) => {
+    try {
+      const mime = (typeof recMime === 'function' ? recMime() : '') || '';
+      STT_REC = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      STT_CHUNKS = [];
+      STT_REC.ondataavailable = (e) => { if (e && e.data && e.data.size) STT_CHUNKS.push(e.data); };
+      STT_REC.onstop = () => {
+        try { stream.getTracks().forEach((x) => x.stop()); } catch (e) {}
+        const blob = new Blob(STT_CHUNKS, { type: (STT_REC && STT_REC.mimeType) || 'audio/webm' });
+        STT_REC = null; STT_CHUNKS = [];
+        if (TALK && TALK.tok === tok) { TALK.enc = 'بفرّغ اللي قلته…'; render(); }
+        sttPost(blob).then((text) => {
+          if (!TALK || TALK.tok !== tok) return;
+          const said = String(text || '').replace(/\s+/g, ' ').trim();
+          if (!said) { TALK.st = 'listen'; TALK.enc = 'مسمعتش كلام واضح — دوس المايك تاني أو اكتب السطر.'; render(); return; }
+          TALK.st = 'think'; TALK.enc = ''; TALK.typed = said; render();
+          talkSend();
+        });
+      };
+      STT_REC.start();
+      STT_TMR = setTimeout(() => { sttStopRec(); }, 15000);
+      if (TALK && TALK.tok === tok) { TALK.st = 'listen'; TALK.enc = 'بسمعك (تسجيل بديل)…'; render(); }
+      return true;
+    } catch (e) { STT_REC = null; return false; }
+  };
+  try {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(go2).catch(() => {
+      if (TALK) { TALK.enc = srErrText('not-allowed'); render(); }
+    });
+    return true;
+  } catch (e) { return false; }
 }
 
 /* ---- محادثة A1 ---- */
@@ -15200,6 +15293,7 @@ const TALK_OPEN = [
 ];
 /* b59: المحادثة الحرة بتفتح بسؤال مفتوح — مش تحية ومش «Today: words» */
 /* b68: محادثة حرة — افتتاحية من موضوع مختلف كل جلسة، ممنوع نفس الافتتاحية مرتين ورا بعض */
+const TALK_OPEN_KEY = 'a1_talk_open3';
 const TALK_FREE_OPEN = [
   { t: 'الشغل', en: 'What do you do at work or school?' },
   { t: 'السفر', en: 'Where would you like to travel one day?' },
@@ -15289,12 +15383,18 @@ function talkGreet(t) {
     const d0 = todayKey();
     if (!S.talkOpen || typeof S.talkOpen !== 'object') S.talkOpen = { d: d0, used: [], freeUsed: [] };
     if (!Array.isArray(S.talkOpen.freeUsed)) S.talkOpen.freeUsed = [];
-    /* آخر ٣ مواضيع مستبعدة — والافتتاحية نفسها مستحيل تتكرر مرتين ورا بعض */
-    const last = S.talkOpen.freeUsed.slice(-3);
+    /* b69: آخر ٣ افتتاحيات في مفتاح localStorage خاص — بتفضل بعد إعادة تحميل الصفحة */
+    let last = [];
+    try { const raw = localStorage.getItem(TALK_OPEN_KEY); const arr = JSON.parse(raw || '[]'); if (Array.isArray(arr)) last = arr.map(Number).filter((n) => n >= 0 && n < TALK_FREE_OPEN.length).slice(-3); } catch (e) { last = []; }
+    if (!last.length) last = S.talkOpen.freeUsed.slice(-3);
     const avail = TALK_FREE_OPEN.map((x, i) => i).filter((i) => last.indexOf(i) < 0);
     const pool = avail.length ? avail : TALK_FREE_OPEN.map((x, i) => i);
-    const k = pool[Math.floor(Math.random() * pool.length)];
-    S.talkOpen.freeUsed = last.concat([k]).slice(-3);
+    let k = pool[Math.floor(Math.random() * pool.length)];
+    /* لو الاختيار طلع نفس اللي قبله بالظبط، خد اللي بعده */
+    if (last.length && k === last[last.length - 1] && pool.length > 1) k = pool[(pool.indexOf(k) + 1) % pool.length];
+    const keep = last.concat([k]).slice(-3);
+    try { localStorage.setItem(TALK_OPEN_KEY, JSON.stringify(keep)); } catch (e) {}
+    S.talkOpen.freeUsed = keep;
     S.talkOpen.d = d0;
     try { save(); } catch (e) {}
     return { en: TALK_FREE_OPEN[k].en, ar: '', topic: TALK_FREE_OPEN[k].t };
@@ -16609,6 +16709,8 @@ function callListen() {
     render();
     return;
   }
+  /* b69 P5: صوت الجهاز يقف قبل ما نسمع — كان بيتسجل ويتحسب كلام المستخدم */
+  try { ttsStop(); } catch (e0) {}
   TALK.st = 'listen'; TALK.enc = ''; TALK.silent = 0;
   TALK.tok = (TALK.tok || 0) + 1;
   const tok = TALK.tok;
@@ -16648,13 +16750,17 @@ function callListen() {
       talkSend();
       return;
     }
+    /* b69: أي فشل من المتصفح → تسجيل بديل على السيرفر (مرة واحدة في الجلسة) */
+    if (!TALK.sttTried && sttOk() && res.code !== 'aborted') {
+      TALK.sttTried = 1;
+      if (sttRecordFallback(tok)) return;
+    }
     TALK.st = 'listen';
     /* كل فشل يقول سببه بالاسم — والمحادثة ما تسكتش: محاولة إعادة واحدة أوتوماتيك */
     const code = String(res.code || 'مش معروف');
-    TALK.enc = res.code === 'no-speech'
-      ? 'مسمعتش صوت — المايك لسه شغال، اتكلم تاني (بسمعك).'
-      : ('المايك وقف (' + code + '). دوس المايك تاني أو اكتب السطر.');
-    if (TALK.call && !TALK.restarting && (res.code === 'no-speech' || res.code === 'aborted')) {
+    TALK.enc = srErrText(res.code) + (res.code === 'no-speech' ? ' المايك لسه شغال.' : '');
+    /* b69 P5: retry واحد كمان على not-allowed / service-not-allowed / network مع سبب حقيقي */
+    if (TALK.call && !TALK.restarting && (res.code === 'no-speech' || res.code === 'aborted' || res.code === 'network')) {
       TALK.restarting = 1;
       setTimeout(() => { TALK.restarting = 0; if (TALK && TALK.call && TALK.st === 'listen') callListen(); }, 1800);
     }
@@ -17896,9 +18002,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.368';
+const APP_VER = '5.369';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '1781c2a';
+const BUILD_SHA = 'a995864';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -18050,7 +18156,8 @@ function render() {
   else if (route.name === 'review' || route.name === 'newwords' || route.name === 'bookrun') {
     const src = route.name === 'newwords' ? 'new' : route.name === 'bookrun' ? 'book' : 'due';
     if (!RUN || RUN.kind !== 'review' || RUN.src !== src) RUN = buildReview(src === 'new' ? 5 : 20, src);
-    html = RUN ? screenRun() : screenHome();
+    /* b69: مفيش مستحق = شاشة تقول كده، مش سقوط صامت على الرئيسية */
+    html = RUN ? screenRun() : screenReviewEmpty(src);
   }
   else if (route.name === 'daily') { if (!RUN || RUN.kind !== 'daily') RUN = buildDaily(); html = RUN ? screenRun() : screenHome(); }
   else if (route.name === 'listenlab') html = screenListenLab();
@@ -18316,7 +18423,7 @@ function bind() {
   const tsayIn = app.querySelector('#tsayIn'); if (tsayIn) tsayIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (tsayIn.value) tsayGrade(tsayIn.value); } });
   app.querySelectorAll('[data-callstart]').forEach((b) => b.addEventListener('click', () => callStart(b.dataset.callstart || '')));
   app.querySelectorAll('[data-callend]').forEach((b) => b.addEventListener('click', () => { if (TALK && TALK.call) callEnd(); }));
-  app.querySelectorAll('[data-callmic]').forEach((b) => b.addEventListener('click', () => { if (TALK && TALK.call) callListen(); }));
+  /* b69 P4: الهاندلر المكرر اتشال — كان بيعمل start تاني على نفس الدوسة (فوق في نفس الدالة) */
   const tIn = app.querySelector('#talkIn');
   if (tIn) {
     tIn.addEventListener('input', () => { if (TALK) TALK.typed = tIn.value; });
