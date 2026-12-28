@@ -3343,3 +3343,18 @@ check('b84: معرّف لكل طلب — الرد القديم بيتلغي، و
   assert(/20000/.test(g), 'تايم آوت الشاشة مش ٢٠ ثانية');
   return 'reqId + busy';
 });
+
+check('b85: الـTTS بينطق الرد + السؤال بالترتيب، وممنوع كلام عن نفسه', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/callSay\(\[talkSpeakable\(_tpl\.fb\), _tpl\.q\]/.test(src), 'الـTTS لسه بينطق السؤال بس');
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction talkSpeakable(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const F = new Function(h.slice(at, end) + '\nreturn talkSpeakable;')();
+  const r = F('It means but. I am ready to help you practice your English. I like tea.');
+  assert(r.indexOf('ready to help') < 0, 'كلام عن نفسه لسه بيتنطق');
+  assert(/It means but/.test(r) && /I like tea/.test(r), 'الرد السليم اتشال');
+  return 'رد + سؤال · بلا كلام عن نفسه';
+});

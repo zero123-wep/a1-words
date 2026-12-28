@@ -14138,7 +14138,8 @@ function talkSend() {
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
     if (_rp.ask && !talkAskedBefore(_rp.ask)) TALK.asked = (TALK.asked || []).concat([_rp.ask]).slice(-40);
     /* b70: في المحادثة الحرة بننطق السؤال بس — مش الفيدباك ومش التصحيح */
-    if (TALK.call) { if (TALK.t && TALK.t.free) callSay(_tpl.q, ''); else callSay(_say || turn.say, _rp.ask); }
+    /* b85: في المحادثة الحرة بننطق الرد كله — الإجابة الأول بعدين السؤال */
+    if (TALK.call) { if (TALK.t && TALK.t.free) callSay([talkSpeakable(_tpl.fb), _tpl.q].filter(Boolean).join(' '), ''); else callSay(_say || turn.say, _rp.ask); }
   }).catch((e) => {
     if (!TALK || done) return;
     done = true;
@@ -15224,6 +15225,14 @@ function callBar() {
       <span style="width:7px;height:7px;border-radius:50%;background:currentColor"></span>${one.t}
     </div>
   </div>`;
+}
+/* b85: ممنوع نطق كلام عن نفسه أو عن دوره */
+function talkSpeakable(txt) {
+  return String(txt || '')
+    .replace(/([.!?])\s+/g, '$1\u0001').split('\u0001')
+    .filter((s) => !/\b(ready to help|here to (help|practi[cs]e)|as an ai|i am an ai|i'm an ai|language model|practice your english|your english partner)\b/i.test(s))
+    .join(' ')
+    .trim();
 }
 function callSay(en, ar) {
   if (!TALK) return;
@@ -16555,7 +16564,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.389';
+const APP_VER = '5.390';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
