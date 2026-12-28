@@ -4521,61 +4521,71 @@ function screenBook() {
   </div></div>`;
 }
 
-/* b124: صفحة دفتر الأخطاء — القايمة والشرح هنا. شاشة التمرين (#/book) بقت سؤال واحد بس. */
+/* b124b: صفحة دفتر الأخطاء — كارت لكل غلطة، والبيانات من السجل الحقيقي مش من placeholders.
+   ممنوع: السؤال مرتين · «كتبت: غلط» · سبب قواعد على سؤال مفردات · سطر فاضي. */
+const BOOK_FAKE = ['غلط', 'غير معروف', '', '—', '-', 'undefined', 'null'];
+function bookReal(v) {
+  const t = String(v == null ? '' : v).trim();
+  return BOOK_FAKE.indexOf(t) < 0 && t.indexOf('غير معروف') < 0 ? t : '';
+}
+function bookKindTag(e) {
+  const k = String((e && (e.kind || e.k)) || '');
+  if (/قواعد|grammar/i.test(k)) return 'قواعد';
+  if (/اختبار|quiz|test/i.test(k)) return 'اختبار';
+  if (/مفردات|word/i.test(k)) return 'مفردات';
+  if (/كتاب|write/i.test(k)) return 'كتابة';
+  return 'غلطة';
+}
+function bookWhyReal(e, isSent) {
+  /* السبب الحقيقي بس: جملة أو قاعدة — مش سبب قواعد على سؤال معنى كلمة */
+  const r = bookReal(e && e.reason);
+  if (!r) return '';
+  if (!isSent && bookKindTag(e) !== 'قواعد') return '';
+  return r;
+}
 function screenMistakes() {
-  const allKeys = (S.mistakes ? Object.keys(S.mistakes) : []).filter(bookRealKey);
-  const total = allKeys.length;
-  if (!total) return screenBook();
-  const cur = null;
+  const keys = (S.mistakes ? Object.keys(S.mistakes) : []).filter(bookRealKey);
+  if (!keys.length) return screenBook();
   return `<div class="screen"><div class="md">
-    <div class="head"><div><div class="h1">دفتر الأخطاء</div><div class="sub">كل غلطة اتسجلت — واللي لسه محتاج تكرار</div></div></div>
-
-        <div class="sect"><span class="st">اللي لسه محتاج تكرار</span><span class="sl">${cnt(total, 'mistake')}</span></div>
-    <div class="card" style="padding:var(--pad-card)">
-      ${allKeys.map((k) => {
-        const e = S.mistakes[k] || {};
-        const w = BYID[k] || null;                 /* صف الجملة مالوش كلمة في البنك */
-        const isSent = bookIsSent(k);
-        const st = w ? bookStreak(w.id) : 0;
-        const dots = w ? Array.from({ length: BOOK_GOAL }).map((_, d) => `<i style="display:block;width:8px;height:8px;border-radius:99px;background:${d < st ? 'var(--success)' : 'var(--track)'}"></i>`).join('') : '';
-        /* الخمسة بيظهروا كلهم — اللي مش معروف بيقول «غير معروف» بدل ما يتخبى.
-           كل قيمة في عنصر لوحدها معزولة (unicode-bidi:isolate) عشان الإنجليزي مايقفزش قدّام العربي */
-        const raw = (v) => String(v || '').trim() || BOOK_UNKNOWN;
-        const val = (v) => escH(raw(v));
-        const line = (label, v, color) => `<div style="display:flex;gap:6px;align-items:baseline;min-width:0">
-            <span style="flex:none;${color ? 'color:' + color : ''}">${label}</span>
-            <span dir="auto" style="unicode-bidi:isolate;flex:1;min-width:0;overflow-wrap:anywhere;text-align:start">${val(v)}</span>
-          </div>`;
-        /* b36: عنوان الصف = اللي اتسأل فعلاً؛ لو مش هو الكلمة، العنوان هو السؤال ونوع الغلطة تحته */
-        /* b68: التعريف كان بعد الاستخدام (TDZ) — شاشة دفتر الأخطاء كانت بتقع */
-        const pick = (a1, b1) => { const x = String(a1 || '').trim(); return (x && x !== BOOK_UNKNOWN) ? x : String(b1 || ''); };
-        const qT = pick(e.q, pick(e.s, e.said));
-        const askedT2 = pick(qT, pick(e.s, e.said));
-        const isTheWord = !!(w && askedT2 && String(askedT2).toLowerCase().trim() === String(w.en).toLowerCase().trim());
-        const rowTitle = askedT2 || (w ? w.en : BOOK_UNKNOWN);
-        const rowSub = isTheWord ? (w.ar || '') : (askedT2 ? bookKindAr(e.kind || e.k) : (w ? (w.ar || '') : 'غلطة في جملة'));
-        const det = [];
-        /* b36: الشكل المحلي {n,s,c} — من غيره كل صف كان بيطلع «غير معروف» */
-        const saidT = pick(e.said, e.s);
-        const rightT = pick(e.right, e.c);
-        if (!isSent) det.push(line('كتبت:', saidT, 'var(--rose)'));
-        det.push(line('الصح:', rightT, 'var(--success)'));
-        det.push(line('السؤال:', qT, 'var(--ink-3)'));
-        if (raw(e.reason) !== BOOK_UNKNOWN) det.push(line('السبب:', e.reason, ''));
-        det.push(`<div><span class="chip" style="padding:1px 7px;font-size:11px">${val(bookKindAr(e.kind || e.k))}</span></div>`);
-        return `<div class="row" style="justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)">
-          <div style="min-width:0">
-            <div class="${w ? 'en' : ''}" dir="auto" style="font-size:15.5px;font-weight:700;text-align:start;unicode-bidi:isolate">${escH(rowTitle)}</div>
-            <div class="sub" style="font-size:12.5px">${escH(rowSub)}${(Number(e.n || 0) > 1) ? ' · غلطت ' + fmt(e.n) + ' مرات' : ''}</div>
-            <div class="sub" style="font-size:12px;margin-top:4px;line-height:1.7;display:flex;flex-direction:column;gap:2px">${det.join('')}</div>
-          </div>
-
-        </div>`;
-      }).join('')}
+    <div class="head" style="margin-bottom:8px">
+      <div><div class="h1">دفتر الأخطاء</div>
+        <div class="sub">${fmt(keys.length)} ${keys.length === 1 ? 'غلطة محتاجة تكرار' : 'غلطات محتاجة تكرار'}</div></div>
     </div>
+    <div class="col" style="gap:10px;padding-bottom:96px">
+    ${keys.map((k) => {
+      const e = S.mistakes[k] || {};
+      const w = BYID[k] || null;
+      const tag = bookKindTag(e);
+      /* b125b: العنوان من الغلطة نفسها — قواعد/كتابة = الجملة الصح، مفردات = الكلمة.
+         ممنوع تظهر كلمة مفردات على كارت قواعد. */
+      const sentMode = bookIsSent(k) || tag === 'قواعد' || tag === 'كتابة';
+      const vw = sentMode ? null : w;
+      const said = sentMode ? (bookReal(e.s) || bookReal(e.said)) : (bookReal(e.said) || bookReal(e.s));
+      const right = sentMode ? (bookReal(e.c) || bookReal(e.right)) : (bookReal(e.right) || bookReal(e.c) || (vw ? vw.ar : ''));
+      const wrong = sentMode ? (bookReal(e.s) || bookReal(e.said)) : '';
+      const title = sentMode ? (right || wrong || '') : (vw ? vw.en : bookReal(e.q));
+      const clean = String(title || '').replace(/^إيه معنى\s*/, '').replace(/[«»؟?]/g, '').trim();
+      const why = bookWhyReal(e, sentMode);
+      const n = Number(e.n || 0);
+      const showSaid = said && said.toLowerCase() !== String(right).toLowerCase();
+      const showRight = right && String(right).trim() !== String(clean).trim();
+      return `<div class="card" style="padding:14px 15px">
+        <div class="between" style="align-items:flex-start;gap:8px">
+          <div style="min-width:0;flex:1">
+            <div class="en" dir="auto" style="font-size:${sentMode ? 16 : 19}px;font-weight:800;text-align:start;unicode-bidi:isolate;line-height:1.35">${escH(clean)}</div>
+            ${(vw && vw.ar && String(vw.ar).trim() !== String(right).trim()) ? `<div class="sub" style="margin-top:2px;font-size:12.5px">${escH(vw.ar)}</div>` : ''}
+          </div>
+          <span class="chip" style="flex:none;font-size:11px;height:22px">${escH(tag)}${n > 1 ? ' · ' + fmt(n) + ' مرات' : ''}</span>
+        </div>
+        ${showSaid ? `<div style="margin-top:8px;font-size:13px"><span style="color:var(--rose);font-weight:700">كتبت:</span> <span dir="auto" style="unicode-bidi:isolate">${escH(said)}</span></div>` : ''}
+        ${showRight ? `<div style="margin-top:3px;font-size:13px"><span style="color:var(--success);font-weight:700">الصح:</span> <span dir="auto" style="unicode-bidi:isolate">${escH(right)}</span></div>` : ''}
+        ${why ? `<div style="margin-top:8px;font-size:12px;color:var(--ink3);line-height:1.75"><b style="color:var(--ink2)">ليه؟</b> ${escH(why)}</div>` : ''}
+        ${vw ? `<button class="btn ghost" data-bword="${vw.id}" style="margin-top:10px;width:100%;height:40px;font-size:13px">اتمرن على دي</button>`
+             : `<button class="btn ghost" data-go="grammar" style="margin-top:10px;width:100%;height:40px;font-size:13px">اتمرن على القاعدة دي</button>`}
+      </div>`;
+    }).join('')}
   </div></div>`;
 }
-
 
 /* ---------- الإعدادات ---------- */
 const MODES = [
@@ -13239,9 +13249,9 @@ function screenRpList() {
     </div>
     <p class="h1" style="font-size:20px">مواقف حقيقية</p>
     <p class="sub" style="margin-top:4px">التطبيق بيمثل دور، وانت بترد. تقدر تختار رد من المقترحين، أو تكتب ردك بكلماتك.</p>
-    <div style="margin-top:12px">
+    <div style="margin-top:12px;padding-bottom:96px">
       ${SCENES.map((s) => {
-        const on = passedCount() >= s.unlock;
+        const on = unitReached() >= s.unlock;
         const sv = rpSaved(s.n);
         return on ? `<button class="card" data-rp="${s.n}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:var(--pad-card);margin-bottom:8px;font-family:inherit;color:var(--ink)">
           <span class="wico" style="flex:none">${sv ? ico('check', 15) : ico('play', 14)}</span>
@@ -18934,9 +18944,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.432';
+const APP_VER = '5.433';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c17dfa7';
+const BUILD_SHA = '5d91049';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -19692,6 +19702,14 @@ function bind() {
     S.theme = b.dataset.themeSet; save(); applyTheme();
 setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة دايم */ render();
     toast('الوضع: ' + ({ light: 'فاتح', white: 'أبيض', dark: 'غامق' }[S.theme]));
+  }));
+  app.querySelectorAll('[data-bword]').forEach((b) => b.addEventListener('click', () => {
+    const id = +b.dataset.bword;
+    if (!id) return;
+    bookPractice();
+    if (BOOKP) { BOOKP.q = [id]; BOOKP.i = 0; BOOKP.ask = null; BOOKP.start = 1; }
+    go('book');
+    render();
   }));
   app.querySelectorAll('[data-bopt]').forEach((b) => b.addEventListener('click', (e) => {
     if (!BOOKP || !BOOKP.ask || BOOKP.ask.picked !== null) return;

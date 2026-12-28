@@ -552,7 +552,8 @@ check('دفتر الأخطاء: الشاشات بتقول «غلطة» والص�
   assert(/cnt\(bookCount\(\), 'mistake'\)/.test(html), 'كارت الرئيسية لسه بيعدّ كلمات');
   assert(/fmt\(bookCount\(\)\)\} غلطة/.test(html), 'زرار الدفتر لسه بيقول كلمة');
   assert(/غلطة واحدة/.test(html) && /غلطتين/.test(html), 'صيغة «غلطة» مش موجودة في عدّاد الأرقام');
-  assert(html.indexOf("'كتبت:'") > 0 && html.indexOf("'الصح:'") > 0, 'الصف مش بيبيّن اللي اتكتب والصح');
+  /* b124b: الصفحة بقت كروت — «كتبت:» و«الصح:» نصوص ظاهرة في الكارت */
+  assert(html.indexOf('كتبت:') > 0 && html.indexOf('الصح:') > 0, 'الكارت مش بيبيّن اللي اتكتب والصح');
   assert(html.indexOf('unicode-bidi:isolate') > 0, 'القيم مش معزولة اتجاهيًا');
   assert(html.indexOf('data-book-del') < 0, 'زرار مسح غلطة رجع');
   return 'غلطة + اللي اتكتب';
@@ -2722,9 +2723,10 @@ check('b68: توكنز الشكل الواحدة + تابات ٤٤ + شارة م
   assert(/data-free="1"/.test(src) && /محادثة حرة/.test(src), 'مفيش مدخل محادثة حرة في تاب المحادثة');
   assert(/\.slice\(-3\)/.test(src) && /TALK_FREE_OPEN\.map\(\(x, i\) => i\)\.filter/.test(src), 'مفيش استبعاد آخر ٣ مواضيع');
   /* ٨) دفتر الأخطاء: التعريفات قبل الاستخدام (كانت بتقع TDZ) */
-  const bk = src.slice(src.indexOf('function screenBook'), src.indexOf('function screenBook') + 20000);
-  assert(bk.indexOf('const pick = (a1, b1)') < bk.indexOf('const askedT2 = pick('), 'pick معرّفة بعد استخدامها');
-  assert(bk.indexOf('const qT = pick(') < bk.indexOf('const askedT2 = pick('), 'qT معرّفة بعد استخدامها');
+  /* b124b: الكود ده اتنقل لصفحة القايمة screenMistakes */
+  const bk = src.slice(src.indexOf('function screenMistakes'), src.indexOf('function screenMistakes') + 20000);
+  assert(bk.indexOf('const sentMode = bookIsSent(k)') > 0 && bk.indexOf('const title = sentMode') > bk.indexOf('const sentMode = bookIsSent(k)'), 'ترتيب تعريفات الكارت غلط');
+  assert(bk.indexOf('const title = sentMode') > 0, 'عنوان الكارت مش معرّف');
   return 'توكنز + تابات + شارة + محادثة حرة + دفتر سليم';
 });
 
