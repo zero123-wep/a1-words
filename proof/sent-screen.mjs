@@ -91,10 +91,7 @@ window.addEventListener('load', function(){
       var shelves = qa('.qrow').filter(function(b){ return /^وحدة/.test(clean(b.textContent)); });
       check('٤٥ رف وحدة معروضين', shelves.length === 45, 'عدد ' + shelves.length);
       check('كل الرفوف مفتوحة (مفيش أقفال)', qa('[data-sentshelf]').length === 45 && qa('.qrow[disabled]').length === 0, 'مفتوح ' + qa('[data-sentshelf]').length + ' · مقفول ' + qa('.qrow[disabled]').length);
-      check('جمل النهاردة ظاهرة (فيها جمل كلماتها كلها متعلمة)', /جمل النهاردة/.test(t1), '');
-      var studied = sentStudiedList();
-      check('جمل النهاردة ≤ ١٠ ومش فاضية', studied.length > 0 && studied.length <= 10, 'عدد ' + studied.length);
-      check('كل جملة في «جمل النهاردة» كلماتها متعلمة فعلًا', studied.every(function(s){ return sentStudied(s); }), '');
+      check('قسم «جمل النهاردة» اتشال خلاص', t1.indexOf('جمل النهاردة') < 0, t1.slice(0, 80));
       check('مفيش إنجليزي في واجهة الرفوف', !latin(uiText()), (uiText().match(/[A-Za-z]+/g) || []).slice(0,4).join(','));
       check('مفيش رسالة منع على الرفوف', BAN.every(function(w){ return t1.indexOf(w) < 0; }), '');
 

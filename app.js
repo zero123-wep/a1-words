@@ -610,7 +610,7 @@ function bookRealKey(k) {
     if (BYID[k]) return true;
     const e = (S.mistakes && S.mistakes[k]) || {};
     const unknown = (v) => { const t = String(v || '').trim(); return !t || t === 'غير معروف'; };
-    return !(unknown(e.said) && unknown(e.right));
+    return !(unknown(e.said || e.s) && unknown(e.right || e.c));
   } catch (e) { return true; }
 }
 function bookCount() { return S.mistakes ? Object.keys(S.mistakes).filter(bookRealKey).length : 0; }
@@ -2489,7 +2489,7 @@ function startBookSession() {
 let BOOKP = null;
 function bookPractice() {
   const items = bookWords().slice().sort((a, b) => wWeak(b) - wWeak(a));
-  BOOKP = { q: items.map((w) => w.id), i: 0, ask: null, res: null, done: 0, right: 0, wrong: 0, start: items.length };
+  BOOKP = { total: (typeof bookCount === 'function' ? bookCount() : 0), q: items.map((w) => w.id), i: 0, ask: null, res: null, done: 0, right: 0, wrong: 0, start: items.length };
   return BOOKP;
 }
 function bookAskFor(id) {
@@ -3631,8 +3631,6 @@ function screenSent() {
       <span class="ic" style="color:var(--violet)">${ico('book', 18)}</span>
       <span class="tx"><b>حصيلتي</b><i>${saved.length ? (saved.length === 1 ? 'جملة واحدة في حصيلتك' : cnt(saved.length, 'sentence') + ' في حصيلتك') : 'الجمل اللي هتحفظها هتتجمع هنا'}</i></span>
     </button>
-    ${studied.length ? `<div class="sect" style="margin:18px 0 8px"><span class="st">جمل النهاردة</span></div>
-      ${studied.slice(0, 10).map((s) => svRow(s, '')).join('')}` : ''}
     <div class="sect" style="margin:18px 0 8px"><span class="st">الرفوف</span><span class="kbd" style="font-size:11.5px">${fmt(units.length)} رف</span></div>
     ${units.map((u) => {
       const n = Number(u.unit);
@@ -3654,12 +3652,12 @@ function svCardHtml(s, hl, n, i) {
   const open = !!SVTR[s.id];
   return `<div class="svc" data-svcard2="${escH(s.id)}">
     <button class="svopen2" data-svopen="${escH(s.id)}" data-svu="${Number(n) || 0}" data-svi="${(i == null) ? '' : i}" aria-label="افتحها كبيرة">${ico('chev', 14)}</button>
-    <div class="svct2"><span class="sven2" dir="ltr">${h.en}</span></div>
-    <div class="svcb">
-      <button class="svmini" data-svsay2="${escH(s.en)}" aria-label="اسمع">${ico('vol', 16)}</button>
-      <button class="svmini2" data-svtr2="${escH(s.id)}">الترجمة</button>
-      ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
+    <div class="svct2">
+      <span class="sven2" dir="ltr">${h.en}</span>
+      <button class="svsnd" data-svsay2="${escH(s.en)}" aria-label="اسمع">${ico('vol', 18)}</button>
     </div>
+    <button class="svtrline" data-svtr2="${escH(s.id)}">الترجمة</button>
+    ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
     <div class="svtr2${open ? ' on' : ''}" dir="rtl"><span>${escH(s.ar)}</span></div>
     <div class="svask${open ? ' on' : ''}">
       <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
@@ -5565,28 +5563,49 @@ function wjAlign(a, b) {
   while (j > 0) { pairs.push([-1, j - 1, 'missing']); j--; }
   return pairs.reverse();
 }
+/* b36: مرادفات وأشكال أرقام بتتعدّ صح — «fast» مقبول لـ«quick»، و«4th» = «fourth» = «4» */
+const WJ_NUM = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10,
+  eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19,
+  twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90,
+  first:1, second:2, third:3, fourth:4, fifth:5, sixth:6, seventh:7, eighth:8, ninth:9, tenth:10,
+  eleventh:11, twelfth:12, thirteenth:13, fourteenth:14, fifteenth:15, sixteenth:16, seventeenth:17, eighteenth:18, nineteenth:19,
+  twentieth:20, thirtieth:30, fortieth:40, fiftieth:50, sixtieth:60, seventieth:70, eightieth:80, ninetieth:90 };
+const WJ_SYN = { fast:'quick', quick:'quick', quickly:'quick', big:'large', large:'large', huge:'large',
+  small:'little', little:'little', tiny:'little', begin:'start', start:'start', finish:'end', end:'end',
+  buy:'purchase', purchase:'purchase', obtain:'get', talk:'speak', speak:'speak',
+  home:'house', house:'house', kid:'child', child:'child', kids:'child', children:'child',
+  mom:'mother', mother:'mother', mum:'mother', dad:'father', father:'father', happy:'glad', glad:'happy' };
+function wjCanon(w) {
+  const t = String(w || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!t) return '';
+  const m = t.match(/^(\d+)(st|nd|rd|th)?$/);
+  if (m) return '#' + Number(m[1]);
+  if (WJ_NUM[t] != null) return '#' + WJ_NUM[t];
+  return WJ_SYN[t] || t;
+}
 function wordJudge(typed, target) {
   const a = wjTok(typed), b = wjTok(target);
   if (!b.length) return { ok: false, wrong: [], close: false, emptyTarget: true };
   if (!a.length) return { ok: false, wrong: [], close: false };
   /* إجابة قصيرة (كلمة أو جملة ناقصة): نحكم على كلماته هو، والباقي من الصح مش غلطة */
+  const aC = a.map(wjCanon), bC = b.map(wjCanon);
   const setB = {};
-  b.forEach((w) => { setB[w] = 1; });
-  const notIn = a.filter((w) => !setB[w]);
+  bC.forEach((w) => { setB[w] = 1; });
+  const notIn = a.filter((w, i) => !setB[aC[i]]);
   const matchedN = a.length - notIn.length;
-  const levOk = notIn.length === 1 && (typeof lev1 === 'function') && b.some((w) => lev1(notIn[0], w));
+  const levOk = notIn.length === 1 && (typeof lev1 === 'function') && bC.some((w) => lev1(wjCanon(notIn[0]), w));
   if (a.length <= b.length && notIn.length <= 1 && (matchedN >= 1 || levOk)) {
     const wrong = [];
     if (notIn.length === 1) {
       const bad = notIn[0];
       let want = '';
-      for (let i = 0; i < b.length; i++) { if (typeof lev1 === 'function' && lev1(bad, b[i])) { want = b[i]; break; } }
-      if (!want) { const at = a.indexOf(bad); if (b[at] && !setB[bad]) want = b[at]; }
+      for (let i = 0; i < b.length; i++) { if (typeof lev1 === 'function' && lev1(wjCanon(bad), bC[i])) { want = b[i]; break; } }
+      if (!want) { const at = a.indexOf(bad); if (b[at] && !setB[wjCanon(bad)]) want = b[at]; }
       wrong.push({ got: bad, want: want });
     }
     return { ok: true, wrong: wrong, close: wrong.length > 0, same: a.length - notIn.length, total: b.length, subset: true };
   }
-  const pairs = wjAlign(a, b);
+  const pairs = wjAlign(aC, bC);
   const same = pairs.filter((p) => p[2] === 'same');
   const extra = pairs.filter((p) => p[2] === 'extra').map((p) => a[p[0]]);
   const missing = pairs.filter((p) => p[2] === 'missing').map((p) => b[p[1]]);
@@ -16172,6 +16191,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     v.picked = k;
     if (ok) {
       grade(id, 2, false, 'recall');
+      try { S.xp = Math.max(0, Number(S.xp || 0)) + 2; } catch (e) {}
       const removed = bookRight(id);
       BOOKP.right++; BOOKP.res = { id: id, ok: true, removed: removed };
       if (removed) { BOOKP.done++; toast('خرجت من الدفتر: ' + v.w.en); }

@@ -2386,7 +2386,7 @@ check('b31/b36: مكتبة الجمل — بحث + حصيلتي + رفوف + ع�
   assert(lib && /id="sentQ"/.test(lib), 'مفيش بحث في المكتبة');
   assert(/data-svsaved/.test(lib), 'مفيش «حصيلتي»');
   assert(/data-sentshelf/.test(lib), 'مفيش رفوف');
-  assert(/جمل النهاردة/.test(lib), 'مفيش قسم جمل النهاردة');
+  assert(!/جمل النهاردة/.test(lib), 'قسم «جمل النهاردة» لسه موجود في شاشة الرفوف (المستخدم طلب شيله في b36h)');
   assert(shelf && /svCardHtml\(s, '', n, i\)/.test(shelf) && /data-svcard2/.test(src), 'الرف المفتوح مش بيستخدم كارت فيه كشف بالضغط');
   assert(/function svCardHtml\(s, hl, n, i\)/.test(src) && /data-svknow/.test(src) && /data-svunk/.test(src), 'الكارت مش فيه تقييم ذاتي');
   assert(!/data-svsave/.test(shelf), 'لسه فيه زر حفظ قديم (اتشال في b36)');
@@ -2616,4 +2616,13 @@ check('b36: قسم «النماذج» بيقرا من سجل نداءات حقي
   assert(!/aidot on">/.test(src), 'نقطة خضرا مكتوبة بالإيد');
   assert(/آخر نداء/.test(src) && /مااتنداش لسه/.test(src) && /الأكتر استخدامًا/.test(src), 'نصوص الحالة ناقصة');
   return 'سجل حقيقي + نقطة من الحالة + أكتر استخدامًا';
+});
+
+check('b36h: الكتابة بتقبل المرادف وأشكال الأرقام (fast/quick · 4th/fourth)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function wjCanon\(w\)/.test(src), 'مفيش wjCanon');
+  assert(/WJ_SYN/.test(src) && /fast:\s*'quick'/.test(src), 'مفيش جدول مرادفات');
+  assert(/WJ_NUM/.test(src) && /fourth:\s*4/.test(src), 'مفيش أشكال الأرقام');
+  assert(/a\.map\(wjCanon\)/.test(src) && /wjAlign\(aC, bC\)/.test(src), 'المقارنة مش على الشكل الموحّد');
+  return 'مرادفات + أرقام';
 });

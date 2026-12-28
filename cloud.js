@@ -323,11 +323,12 @@ var CloudSync = {
      ممنوع أي مفتاح يتصادم مع شاهد الحذف '__deleted__' (الـJSON بيبدأ بـ{). */
   bookPack(e) {
     try {
+      /* b36: الشكل المحلي هو {n, s, c} — من غيره كان الـpack بيرجع null ومفيش said/right بيتحفظ */
       const j = {
-        a: String((e && e.said) || '').slice(0, 150),
-        e: String((e && e.right) || '').slice(0, 150),
-        r: String((e && e.reason) || '').slice(0, 120),
-        k: String((e && e.kind) || '').slice(0, 12)
+        a: String((e && (e.said || e.s)) || '').slice(0, 150),
+        e: String((e && (e.right || e.c)) || '').slice(0, 150),
+        r: String((e && (e.reason || e.r || e.rule)) || '').slice(0, 120),
+        k: String((e && (e.kind || e.k)) || '').slice(0, 12)
       };
       if (!j.a && !j.e && !j.r && !j.k) return null;
       let str = JSON.stringify(j);
@@ -370,8 +371,9 @@ var CloudSync = {
       if (since && Number(e.t || 0) <= since) continue;
       out.push({
         item_id: String(id).slice(0, 120),
-        wrong: e.s ? String(e.s).slice(0, 300) : null,   /* نفس طول q محليًا — عشان الرجوع من السحابة ميقصّش السؤال */
-        mistake_count: Math.max(0, Number(e.c || 1)),
+        wrong: (e.s || e.said) ? String(e.s || e.said).slice(0, 300) : null,   /* نفس طول q محليًا — عشان الرجوع من السحابة ميقصّش السؤال */
+        /* b36: العدد من e.n — e.c هو نص التصحيح، وNumber(نص)=NaN فكان بيرفع null والصف بيترفض 400 */
+        mistake_count: (function () { const v = Math.floor(Number(e.n)); return (isFinite(v) && v >= 0) ? v : 1; })(),
         rule: this.bookPack(e) || (e.rule ? String(e.rule).slice(0, 60) : null),
         last_seen: new Date(Number(e.t) || Date.now()).toISOString()
       });
@@ -598,20 +600,22 @@ var CloudSync = {
         const un = this.bookUnpack(row.rule);
         if (!cur) {
           S.mistakes[id] = {
-            c: remoteCount, t: seen, s: row.wrong || '', q: row.wrong || '',
+            n: remoteCount, t: seen, s: (un && un.said) || row.wrong || '', q: (un && un.said) || row.wrong || '',
+            c: (un && un.right) || '',
             said: un ? un.said : '', right: un ? un.right : '', reason: un ? un.reason : '', kind: un ? un.kind : '',
             rule: row.rule || undefined
           };
           changed++; return;
         }
-        const localCount = Math.max(0, Number(cur.c || 0));
+        const localCount = Math.max(0, Number(cur.n || cur.c || 0));
         const best = Math.max(localCount, remoteCount);   /* greatest */
         const t = Math.max(Number(cur.t || 0), seen);
         if (best !== localCount || t !== Number(cur.t || 0) || (!cur.s && row.wrong) || (un && (!cur.said || !cur.right))) {
           const un2 = this.bookUnpack(row.rule);
           S.mistakes[id] = {
-            c: best, t: t, s: cur.s || row.wrong || '', ok: cur.ok || 0,
+            n: best, t: t, s: cur.s || (un2 ? un2.said : '') || row.wrong || '', ok: cur.ok || 0,
             q: cur.q || cur.s || row.wrong || '',
+            c: cur.c || (un2 ? un2.right : ''),
             said: cur.said || (un2 ? un2.said : ''),
             right: cur.right || (un2 ? un2.right : ''),
             reason: cur.reason || (un2 ? un2.reason : ''),
@@ -737,9 +741,10 @@ var CloudSync = {
     if (this.running) return { ok: true, skipped: 'busy' };
     this.running = true;
     try {
-      const flushed = await this.flush();
+      /* b36: السحب قبل الرفع — جهاز جديد بيبدأ xp صفر، فلو رفع الأول كان بيمسح رقم الحساب */
       const session = CloudAuth.session();
       const pulled = session ? await this.pull(session) : { ok: false };
+      const flushed = await this.flush();
       return { ok: true, flushed: flushed, pulled: pulled, lastSync: this.lastSync };
     } finally {
       this.running = false;
