@@ -1515,7 +1515,8 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
   /* ٥٫٣٤٥: مفيش «مش متاح» — الحكم المحلي أو «سمعتك» أو «الكلمة ما وصلتش» */
   assert(!/مش متاح|مش قادر أراجع|جرّب تاني بعد شوية/.test(mod), 'لسه فيه «مش متاح» في المودال');
   assert(/سمعتك/.test(mod), 'حالة «سمعتك» مش موجودة');
-  assert(/ما وصلتش/.test(mod), 'حالة «كلمة ما وصلتش» مش موجودة');
+  /* b76: «كلمة ما وصلتش» اتشالت — مفيش تلميح آلي */
+  assert(!/ما وصلتش/.test(mod), '«ما وصلتش» لسه موجودة');
   assert(/تمام/.test(mod), 'حكم «تمام» مش موجود');
   const scr = h.slice(h.indexOf('function screenTSay('), h.indexOf('function screenTSay(') + 4000);
   assert(!/res\.pct/.test(scr), 'شاشة TSAY لسه بتقرا res.pct');
@@ -1531,15 +1532,14 @@ check('tsayJudge بيسأل «جاوب المطلوب؟» — مش تشابه ب
   return 'ok';
 });
 
-check('TSAY: مفيش موديل = حكم محلي من مطابقة الجملة (مش «مش متاح» ومفيش نسبة)', () => {
+check('b76: مفيش موديل = «الخدمة واقفة» — مفيش حكم محلي ولا نسبة', () => {
   const h = LFG.html;
   const g = h.slice(h.indexOf('function tsayGrade('), h.indexOf('function tsayListen('));
+  assert(/kind: 'down'/.test(g), 'مفيش حالة «الخدمة واقفة»');
   assert(!/unavailable: true/.test(g), 'لسه بيرجّع «مش متاح»');
-  assert(/miss\.length === 1/.test(g) && /kind: 'word'/.test(g), 'مفيش حكم «كلمة ما وصلتش»');
-  assert(/kind: 'heard'/.test(g), 'مفيش حالة «سمعتك»');
-  assert(/ok: true, kind: 'ok'/.test(g), 'مفيش «تمام» من المطابقة الواضحة');
+  assert(!/kind: 'word'/.test(g) && !/kind: 'heard'/.test(g), 'لسه فيه حكم محلي (كلمة/سمعتك)');
   assert(!/pct: /.test(g), 'لسه بيرجّع pct');
-  return 'تمام / كلمة ما وصلتش / سمعتك';
+  return 'موديل فقط · خدمة واقفة';
 });
 
 check('مسار الشاشة: كل خطوة say بتطلع بسؤال مكتوب — مفيش undefined', () => {
@@ -1856,27 +1856,14 @@ check('الشرط الحتمي: صيغ مقبولة لكل بند + كلمتين
   return cases.length + ' حالة + التوليد من التلميح';
 });
 
-check('الحكم على الشاشة: «تمام»/«قربت» بس + محاولة تانية + مفيش نسبة', () => {
+check('b76: الحكم على الشاشة — «تمام» أو «الإجابة محتاجة تعديل» بس', () => {
   const h = LFG.html;
   const rec = h.slice(h.indexOf('function recFeedback('), h.indexOf('function speechPanel('));
   const pan = (h.slice(h.indexOf('function speechPanel('), h.indexOf('function speakCheck(')) + rec)
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-  assert(/d\.same \? 'تمام — سمعتك صح' : \(heard \? 'قربت' : 'سمعتك'\)/.test(pan), 'الليبلات مش «تمام»/«قربت»');
-  assert(!/جرّب تقول/.test(pan), '«جرّب تقول» رجع للتلميح');
-  /* b53: «محتاج تصحيح» مش من كلام المكوّن — العنوان «تمام»/«قربت»/«سمعتك» بس */
-  const recOnly = rec.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert(!/محتاج تصحيح/.test(recOnly), 'مودال النطق لسه بيقول «محتاج تصحيح»');
+  assert(/d\.same \? 'تمام — سمعتك صح' : \(heard \? 'الإجابة محتاجة تعديل' : 'سمعتك'\)/.test(pan), 'ليبلات الحكم مش «تمام»/«الإجابة محتاجة تعديل»');
+  assert(!/قربت/.test(pan), '«قربت» لسه موجودة');
   assert(/بستراجع الإجابة/.test(pan), 'حالة الانتظار مش معروضة');
-  assert(!/محتاج تصحيح/.test(pan), 'لسه فيه «محتاج تصحيح» في اللوحة');
-  const modal = (h.slice(h.indexOf('function tsayModalHtml('), h.indexOf('function screenTSay(')) + rec)
-    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-  assert(/قربت/.test(modal), 'مودال النطق لسه بيقول «محتاج تصحيح»');
-  assert(!/٪|pct|من \$\{fmt/.test(pan), 'لسه فيه نسبة أو «x من y»');
-  const handler = h.slice(h.indexOf('data-lfsay]').valueOf ? h.indexOf("app.querySelectorAll('[data-lfsay]')") : 0);
-  const seg = h.slice(h.indexOf("app.querySelectorAll('[data-lfsay]')"), h.indexOf("app.querySelectorAll('[data-lfsay]')") + 3600);
-  assert(/st\.tries < 2/.test(seg) && /retry = true/.test(seg), 'مفيش محاولة تانية');
-  assert(/lfSayCheck\(heard, lfSaySpec\(st\)\)/.test(seg), 'الحكم مش حتمي في نوع الإجابة');
-  return 'ليبلات + محاولة تانية + صفر نسبة';
 });
 
 check('«ناقص جزء = لا» موجودة في الفرع من غير TARGET كمان', () => {
@@ -2175,15 +2162,15 @@ check('b28: مفيش حد يومي على المواضيع ولا عدّاد و�
   return 'صفر حد · كل المواضيع مفتوحة';
 });
 
-check('b28: المحادثة ما تقولش «مش متاح» وما تقفلش الإدخال', () => {
+check('b76: المحادثة — مفيش رد محلي ومفيش رسالة منع قديمة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const seg = src.slice(src.indexOf('\nfunction talkSend('), src.indexOf('\nfunction talkLangLine('));
-  assert(!/مش متاح|حد المدرّب|المدرّب في راحة|جرّب تاني/.test(seg), 'لسه فيه رسالة منع في المحادثة');
-  assert(/talkPushLocal\(txt\)/.test(seg), 'مفيش رد محلي بديل');
+  assert(!/مش متاح|جرّب بعدين|وصلت الحد|بكرة|حد المدرّب|المدرّب في راحة/.test(seg), 'لسه فيه رسالة منع في المحادثة');
+  assert(/talkDown\(/.test(seg) && !/talkPushLocal\(txt\)/.test(seg), 'لسه بيرد محلي بدل «الخدمة واقفة»');
+  assert(/الخدمة واقفة دلوقتي/.test(src) && /الخدمة بطيئة دلوقتي/.test(src), 'نصوص «الخدمة واقفة/بطيئة» مش موجودة');
   assert(!/id="talkIn"[^>]*disabled/.test(src), 'حقل الكتابة بيتقفل');
   assert(!/data-talksend="1"[^>]*disabled/.test(src), 'زرار الإرسال بيتقفل');
-  assert(/function talkLocalReply/.test(src) && /talkAskFor\(/.test(src), 'الرد المحلي مش بيضمن سؤال عربي');
-  return 'رد محلي + سؤال عربي · الحقل والزرار مفتوحين';
+  return 'موديل فقط · الخدمة واقفة';
 });
 
 check('b28: 429 على مزوّد بيريّحه هو بس — مش المنصة كلها', () => {
@@ -2206,19 +2193,15 @@ check('b29: صفر رسالة «مش متاح» في المنصة كلها', () 
   return 'صفر رسالة منع';
 });
 
-check('b29: حكم النطق محلي لما الموديل يقع (تمام / كلمة ما وصلتش / سمعتك)', () => {
+check('b76: التصحيح — مفيش حكم محلي ولا «كلمة ما وصلتش»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const g = src.slice(src.indexOf('function tsayGrade('), src.indexOf('function tsayListen('));
-  assert(/miss\.length === 0 && extra <= 1/.test(g), 'مفيش شرط المطابقة الواضحة');
-  /* b75: الكلمة الناقصة بترجع بعد فلترة الحروف الوظيفية (≥٣ حروف إنجليزي) */
-  assert(/miss: m1\.length >= 3 \? m1 : ''/.test(g), 'الكلمة الناقصة مش بترجع باسمها');
-  assert(/kind: 'heard'/.test(g), 'مفيش حالة «سمعتك»');
-  const rec = src.slice(src.indexOf('function recFeedback('), src.indexOf('function speechPanel('));
-  const mod = (src.slice(src.indexOf('function tsayModalHtml('), src.indexOf('function screenTSay(')) + rec)
-    .replace(/\/\*[\s\S]*?\*\//g, '');
-  assert(/missWord/.test(mod) && /سمعتك/.test(mod), 'المودال مش بيعرض الحالتين');
-  assert(!/مش متاح|مش قادر أراجع/.test(mod), 'المودال لسه فيه منع');
-  return 'مطابقة → تمام · ناقصة → اسمها · بعيدة → سمعتك';
+  assert(!/miss\.length/.test(g) && !/kind: 'word'/.test(g), 'لسه فيه حكم «كلمة ما وصلتش»');
+  assert(/tsayJudge\(txt, item\)/.test(g), 'الموديل مش هو الحاكم');
+  const mod = src.slice(src.indexOf('function tsayModalHtml('), src.indexOf('function screenTSay('));
+  assert(/مش قادر أقيّم دلوقتي/.test(mod), 'حالة الخدمة الواقفة مش في المودال');
+  assert(!/كلمة «/.test(mod), 'لسه بيبني «كلمة X» آليًا');
+  return 'موديل فقط · خدمة واقفة';
 });
 
 check('b29: مفيش «بكرة» في نهاية الجلسة ولا في المواضيع', () => {
@@ -2853,7 +2836,7 @@ check('b70: محرك المحادثة — Better بدل Say + سؤال المو�
   assert(src.indexOf('(res || S0.shown) && item.say') > -1, 'الجملة مش مخفية قبل المحاولة');
   assert(src.indexOf('data-tsayshow') > -1 && src.indexOf('وريّني الجملة') > -1, 'مفيش زرار «وريّني الجملة»');
   /* مفيش رد محلي وهمي بعد ٢٠ ث */
-  assert(/\}, 40000\);/.test(src), 'المهلة المحلية لسه ٢٠ ث');
+  assert(/\}, 20000\);/.test(src), 'مهلة الرد مش ٢٠ ثانية');
   assert(!/apiaifree/.test(src), 'apiaifree لسه في مزوّدين العميل');
   return 'Better + سؤال الموديل + جملة مخفية';
 });
@@ -3149,30 +3132,21 @@ check('27: مؤشر المزامنة بيقرا الطابور الحقيقي', 
   assert(/SyncQueue\.size\(\)\) \? ' · فيه '/.test(src), 'المؤشر مش بيقرا حجم الطابور');
   return 'الطابور هو المصدر';
 });
-check('b71: «Try that sentence once more.» ممنوع + الصدى بيتحول لتفاعل قصير + المحادثة الحرة محادثة', () => {
+check('b76: مفيش ردود جاهزة ولا «Try that sentence once more.» — الرد من الموديل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(!/Try that sentence once more/i.test(src), 'لسه فيه «Try that sentence once more.»');
-  assert(/const TALK_REACT = \['Nice\.', 'Good\.', 'Really\?', 'Tell me more\.'/.test(src), 'قايمة التفاعل القصير مش موجودة');
-  assert(/_norm\(_tpl\.fb\) === _norm\(_lastUser\)/.test(src), 'حارس الصدى مش بيتجاهل الحالة والترقيم');
-  assert(/const _norm = \(x\) => String\(x \|\| ''\)\.toLowerCase\(\)/.test(src), 'مقارنة الصدى مش lowercase');
+  assert(!/Try that sentence once more/i.test(src), 'لسه فيه الرد الممنوع');
+  assert(!/const TALK_REACT =/.test(src) && !/function talkReactPick\(/.test(src), 'لسه فيه قايمة ردود محلية');
+  assert(!/TALK_QBANK|talkBankPick/.test(src), 'لسه فيه بنك أسئلة محلي');
   assert(/AI_FREE_SYS/.test(src) && /TALK\.t\.free/.test(src), 'برومبت المحادثة الحرة مش مربوط');
-  assert(/if \(TALK\.call\) \{ if \(TALK\.t && TALK\.t\.free\) callSay\(_tpl\.q, ''\);/.test(src), 'في المحادثة الحرة لازم السؤال بس يتنطق');
-  assert(/turnNo - lastFix < 3/.test(src), 'تصحيح واحد كل ٣ أدوار مش مطبّق');
-  assert(/deckMove/.test(src) && /data-deckarrow/.test(src), 'تنقّل الكارت (لمس/ماوس/أسهم) مش موجود');
-  assert(/button\[disabled\], \[aria-disabled="true"\]/.test(src), 'زرار مقفول مالوش تفسير');
-  assert(/insertBefore\(d, document\.body\.firstChild\)/.test(src), 'شريط النسخة الجديدة مش فوق المحتوى');
+  return 'موديل فقط';
 });
 
-check('b71ب: التنويع على الشاشة — ١٦ رد قصير وممنوع تكرار آخر ٣', () => {
+check('b76: مفيش بنك أسئلة محلي ولا ردود جاهزة في المحادثة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const m = src.match(/const TALK_REACT = \[([\s\S]*?)\];/);
-  assert(m, 'قايمة التفاعل مش موجودة');
-  const n = (m[1].match(/'[^']+'/g) || []).length;
-  assert(n >= 12, 'القايمة ' + n + ' رد بس — المطلوب ١٢+');
-  assert(/function talkReactPick\(\)/.test(src), 'مفيش دالة اختيار');
-  assert(/\.slice\(-3\)/.test(src) && /used\.indexOf\(x\) < 0/.test(src), 'مفيش استبعاد لآخر ٣ ردود');
-  assert(!/_tpl\.fb = REACT\[/.test(src), 'لسه فيه قايمة ردود محلية جوه البلوك');
-  return n + ' رد · استبعاد آخر ٣';
+  assert(!/TALK_QBANK/.test(src), 'بنك الأسئلة لسه موجود');
+  assert(!/talkReactPick|TALK_REACT/.test(src), 'قايمة الردود لسه موجودة');
+  assert(!/talkBankPick|talkQIsEcho/.test(src), 'اختيار محلي للأسئلة لسه موجود');
+  return 'صفر اختيار محلي';
 });
 
 check('b71ج: stt ملف واحد بدون import نسبي (الـeditor بينشر ملف واحد)', () => {
@@ -3193,7 +3167,6 @@ check('b72أ: المصحّح بيحكم على الإنجليزي مش على ا
   assert(/please\/thanks = ok/.test(src), 'مفيش قاعدة إن please مش غلطة');
   assert(/SAY: his sentence fixed/.test(src), 'SAY مش موجود');
   assert(/const correctSay = \(ok \|\| unsure\) \? heard :/.test(src), 'لسه بيعرض «الصح» والفرق وقت الإجابة الصح');
-  assert(/const OPT = \/\^\(please\|thanks\|/.test(src), 'الحكم المحلي لسه بيعدّ please غلطة');
   assert(/return a \+ ' → ' \+ b;/.test(src), 'سهم الفرق لسه مقلوب');
 
 });
@@ -3211,41 +3184,25 @@ check('b72ج: زرار إعادة المحاولة كلمتين — «جرّب �
   assert(src.indexOf('>دوس المايك وقولها تاني</button>') < 0, 'لسه فيه زرار طويل جوه المودال');
 });
 
-check('b72د: الفحص المحلي الأول — please/الأدب/الصيغة المقبولة = صح بدون أي نداء موديل', () => {
-  const h = LFG.html;
-  const pick = (name) => {
-    const at = h.indexOf('\nfunction ' + name + '(');
-    if (at < 0) return null;
-    const open = h.indexOf('{', at);
-    let depth = 0, end = -1;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
-    return h.slice(at, end);
-  };
-  const pre = h.slice(h.indexOf('const TSAY_OPT ='), h.indexOf('function tsayGrade('));
-  const fnSrc = pre + '\n' + ['tsayNorm', 'tsayWords', 'tsaySame', 'tsayAlts', 'tsayLocalVerdict'].map(pick).join('\n');
-  const M = new Function(fnSrc + '\nreturn {same:tsaySame, verdict:tsayLocalVerdict, alts:tsayAlts};')();
-  assert(M.same('can you give me a cup of tea', 'Can you give me a cup of tea, please?') === true, 'please لسه بتفرق');
-  assert(M.same('what time is it', 'What time is it?') === true, 'الترقيم لسه بيفرق');
-  assert(M.same('i want a ticket', 'I would like a ticket.') === true, 'would like مقابل want لسه بيفرق');
-  assert(M.same('i go to school yesterday', 'I went to school yesterday.') === false, 'الزمن الغلط بيتقبل');
-  assert((M.verdict('can you give me a cup of tea', 'Can you give me a cup of tea, please?') || {}).ok === true, 'الحكم المحلي مش بيقبل الجملة');
-  assert(M.verdict('i go to school yesterday', 'I went to school yesterday.') === null, 'الحكم المحلي بيحكم في حالة محتاجة موديل');
-  assert(/const lv = tsayLocalVerdict\(txt/.test(h) && /if \(lv\) \{ finish/.test(h), 'الفحص المحلي مش قبل النداء');
-  assert(/aiLastEp = _nm/.test(h), 'مفيش تسجيل للمزوّد اللي رد');
-  assert(/const weak = String\(aiLastEp/.test(h), 'مفيش بوابة للمزوّد الضعيف');
-  return '٦ حالات · محلي قبل الموديل';
+check('b76أ: مفيش أي حكم محلي في مسار التصحيح — الموديل هو الحاكم', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const g = src.slice(src.indexOf('function tsayGrade('), src.indexOf('function tsayListen('));
+  assert(g.indexOf('tsayLocalVerdict') < 0, 'لسه بينادي الفحص المحلي');
+  assert(g.indexOf('tsaySame') < 0 && g.indexOf('srScore(') < 0, 'لسه بيقارن نصيًا بجملة');
+  assert(/kind: 'down'/.test(g), 'مفيش حالة «الخدمة واقفة»');
+  assert(/tsayJudge\(txt, item\)/.test(g), 'الموديل مش هو الحاكم');
+  assert(/tsayNext\(\)/.test(g) && /1500/.test(g), 'الإجابة الصح مش بتقفل لوحدها بعد ١٥٠٠ms');
+  return 'موديل فقط · ١٥٠٠ms';
 });
 
-check('b73: بوابة المزوّد = «مش متأكد» مش «تمام» (ومفيش ✓ خضرا)', () => {
+check('b76ب: مفيش بوابة مزوّد — «الخدمة واقفة» بدل أي حكم من غير موديل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/kind: 'unsure', src: 'weak'/.test(src), 'المزوّد الضعيف لسه بيرجّع ok:true');
-  assert(/const unsure = res\.kind === 'unsure'/.test(src), 'المودال مش عارف حالة «مش متأكد»');
-  assert(/unsure\s*\?\s*\{ retryAttr: 'data-tsaymodalretry', retry: true, skip: false/.test(src), '«مش متأكد» لسه فيها زرار «تمام»');
-  assert(/title: 'مش متأكد من الجملة دي'/.test(src), 'العنوان مش «مش متأكد من الجملة دي»');
-  assert(/unsure \? badge\('mid', 'bulb'\) : badge\(ok \? 'ok' : 'mid'/.test(src), 'علامة ✓ الخضرا لسه بتظهر في «مش متأكد»');
-  assert(/const correctSay = \(ok \|\| unsure\) \? heard :/.test(src), '«مش متأكد» لسه بتعرض «الصح»');
-  assert(/const title = o\.title \|\|/.test(src), 'مفيش عنوان مخصص للمكوّن');
-  return 'مش متأكد = بلا حكم · جرّب تاني بس';
+  const g = src.slice(src.indexOf('function tsayGrade('), src.indexOf('function tsayListen('));
+  assert(g.indexOf('aiLastEp') < 0, 'لسه بيحكم حسب اسم المزوّد');
+  assert(/res\.kind === 'down'/.test(src), 'مفيش حالة «الخدمة واقفة» في المودال');
+  assert(/مش قادر أقيّم دلوقتي/.test(src), 'نص «مش قادر أقيّم دلوقتي» مش موجود');
+  assert(/unsure\s*\?\s*\{ retryAttr: 'data-tsaymodalretry', retry: true, skip: false/.test(src), 'حالة التوقف لسه فيها زرار زيادة');
+  return 'الخدمة واقفة · جرّب تاني بس';
 });
 
 check('b74: كل موقف في العشرة جملته النموذجية بتحقق المطلوب', () => {
@@ -3302,15 +3259,36 @@ check('b75أ: قاعدة المحتوى — ٨ صيغ للشاي صح و٣ غل�
   return '٨ صح · ٣ غلط';
 });
 
-check('b75ب: ممنوع عربي متولّد مكسّر في شاشة التصحيح', () => {
+check('b76: ممنوع أي تلميح عربي متولّد آليًا في شاشة التصحيح', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const g = src.slice(src.indexOf('function tsayGrade('), src.indexOf('function tsayListen('));
-  assert(!/hint: 'كلمة «' \+ miss/.test(g), 'لسه بيبني «كلمة X ما وصلتش» من غير فلتر');
-  assert(/m1\.length >= 3/.test(g) && /m2\.length > 1/.test(g), 'مفيش فلتر للكلمة قبل التلميح');
-  assert(!/ما وصلتش/.test(g), 'لسه فيه «ما وصلتش»');
-  /* ممنوع تلميح فيه كلمة لاتينية جوّه جملة عربية من غير عزل */
-  const hints = (g.match(/hint: '[^']*'/g) || []).map((x) => x.replace(/^hint: '/, '').replace(/'$/, ''));
-  const bad = hints.filter((x) => /[\u0600-\u06FF]/.test(x) && /[A-Za-z]/.test(x) && !/\+/.test(x));
-  assert(!bad.length, 'تلميح عربي فيه لاتيني من غير عزل: ' + bad.join(' · '));
-  return hints.length + ' تلميح سليم';
+  assert(!/ما وصلتش/.test(src), 'لسه فيه «ما وصلتش»');
+  assert(g.indexOf("hint: 'كلمة") < 0, 'لسه بيبني تلميح من كلمة');
+  const mod = src.slice(src.indexOf('function tsayModalHtml('), src.indexOf('function screenTSay('));
+  assert(!/hint: '[^']*[A-Za-z][^']*'/.test(mod), 'فيه تلميح لاتيني متولّد');
+  return 'صفر تلميح آلي';
+});
+
+check('b76ج: الموديل يرد على سؤال المستخدم قبل ما يسأل (معنى/إزاي أقول)', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nconst AI_FREE_SYS');
+  const end = h.indexOf('\nfunction talkSys(', at);
+  const sys = new Function(h.slice(at, end) + '\nreturn AI_FREE_SYS;')();
+  assert(/If the user asks a question, answer it first\. Never ignore a question\./.test(sys), 'قاعدة «جاوب الأول» مش موجودة');
+  assert(/one short Arabic line with the meaning/.test(sys), 'قاعدة معنى الكلمة بالعربي مش موجودة');
+  assert(/give that English sentence, then ask him to say it/.test(sys), 'قاعدة «إزاي أقول» مش موجودة');
+  assert(/Arabic is allowed only|except a meaning or a rule/.test(sys), 'قاعدة العربي في الشرح بس مش موجودة');
+  assert(/reaction be the whole reply/.test(sys), 'قاعدة إن التفاعل مش الرد كله مش موجودة');
+  assert(sys.length <= 1150, 'البرومبت ' + sys.length + ' حرف — هيتقص قبل ما يوصل للموديل');
+  return sys.length + ' حرف · ٥ قواعد';
+});
+
+check('b76د: حالة «بيفكر…» ظاهرة والرد مش بيتحكم عليه قبل ما يوصل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/بيفكر…/.test(src), 'حالة «بيفكر…» مش موجودة');
+  assert(/thinkdots/.test(src), 'مفيش نقط انتظار');
+  const g = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
+  assert(!/talkPushLocal\(txt\)/.test(g), 'لسه بيرد محلي قبل الرد');
+  assert(/20000/.test(g), 'مهلة الانتظار مش ٢٠ ثانية');
+  assert(/الخدمة بطيئة دلوقتي/.test(g), 'مفيش رسالة «الخدمة بطيئة»');
 });

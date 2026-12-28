@@ -1589,6 +1589,12 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
 .btn.primary.full,.btn.full{height:55px;min-height:55px;padding-top:0;padding-bottom:0;align-items:center;justify-content:center}
 /* شارة «محدّث»: ١١.٥px وحبر أغمق */
 .lflag .chip{font-size:11.5px;font-weight:700;color:var(--mint-ink);height:22px}
+/* b76: نقط الانتظار في المحادثة */
+.thinkdots{display:inline-flex;gap:3px}
+.thinkdots i{width:5px;height:5px;border-radius:50%;background:var(--muted);display:inline-block;animation:think 1.1s infinite}
+.thinkdots i:nth-child(2){animation-delay:.15s}
+.thinkdots i:nth-child(3){animation-delay:.3s}
+@keyframes think{0%,60%,100%{opacity:.25}30%{opacity:1}}
 /* b71: أسهم الكارت للكمبيوتر بس — اللمس بيسحب */
 .deckarrows{display:flex}
 @media (hover:none){ .deckarrows{display:none} }
@@ -2152,6 +2158,8 @@ function importApply() {
   });
   st.mistakes = freshBook;
   st.bookDeleted = {};
+  /* b76: بصمة مسح جديدة — وإلا reset_at القديم على السيرفر يمسح الدفتر بعد الريفريش */
+  st.resetAt = now;
   Store.save(st);
   S = load();
   IMP = null;
@@ -2701,8 +2709,10 @@ function renderNav() {
 }
 /* b71: أي زرار مقفول يشرح إمتى بيفتح بدل ما يفضل ساكت */
 document.addEventListener('click', (e) => {
-  const lb = e.target.closest && e.target.closest('button[disabled], [aria-disabled="true"]');
+  const lb = e.target.closest && e.target.closest('button[disabled], [aria-disabled="true"], .islocked');
   if (lb) {
+    /* b76: الأزرار المقفولة مابتبعتش click لو disabled — فبنمنع التنفيذ ونشرح بدل ما نسكت */
+    e.preventDefault(); e.stopPropagation();
     const why = lb.getAttribute('data-lockwhy') || (lb.hasAttribute('data-test') ? 'الاختبار بيفتح لما تخلّص كلمات الوحدة.' : lb.hasAttribute('data-check') ? 'كمّل الإجابة الأول.' : 'لسه مقفول — بيفتح لما تخلّص الخطوة اللي قبله.');
     toast(why);
     return;
@@ -5058,7 +5068,7 @@ function screenMap() {
     <div class="card" style="padding:14px;margin-top:14px">
       <div class="mgrid">${UNITS.map((u) => {
         const ok = unitPassed(u.id), open = unitUnlocked(u.n), isCur = cur && cur.id === u.id && !ok;
-        return `<button class="mnode ${ok ? 'done' : ''} ${isCur ? 'cur' : ''} ${open ? '' : 'off'}" ${open ? `data-unit="${u.n}"` : 'disabled'} title="وحدة ${fmt(u.n)} · ${u.title}">${ok ? ico('check', 14) : fmt(u.n)}</button>`;
+        return `<button class="mnode ${ok ? 'done' : ''} ${isCur ? 'cur' : ''} ${open ? '' : 'off'} ${open ? '' : 'islocked'}" ${open ? `data-unit="${u.n}"` : 'aria-disabled="true" data-lockwhy="الوحدة دي بتفتح بعد اللي قبلها"'} title="وحدة ${fmt(u.n)} · ${u.title}">${ok ? ico('check', 14) : fmt(u.n)}</button>`;
       }).join('')}</div>
       <div class="legend">
         <span><i class="lg" style="background:var(--mint)"></i> خلصتها</span>
@@ -5702,7 +5712,7 @@ function screenUnit(n) {
     <div class="card" style="padding:15px;margin-top:12px">
       <div class="between"><b style="font-size:13px">اختبار الوحدة</b><span class="kbd">${passed ? `أحسن نتيجة ${fmt(best || 0)}٪` : ready ? 'جاهز' : 'محتاج ٨٠٪ من الكلمات'}</span></div>
       <p class="sub" style="margin-top:6px">${passed ? 'الوحدة اللي بعدها مفتوحة. تقدر تعيد الاختبار في أي وقت.' : ready ? '٢٦ سؤال على كل مهارات الوحدة: كلمات وقواعد واستماع وقراءة وكتابة ونطق، وسؤالين تحدث بتتقيّم من صوتك. النجاح ٨٠٪.' : `لازم تتدرب على ${fmt(Math.ceil(ws.length * 0.8))} كلمة من ${fmt(ws.length)} الأول.`}</p>
-      <button class="btn full" style="margin-top:10px" data-test="${n}" ${ready ? '' : 'disabled'}>${passed ? 'أعد الاختبار' : 'ابدأ اختبار الوحدة'}</button>
+      <button class="btn full ${ready ? '' : 'islocked'}" style="margin-top:10px" data-test="${n}" ${ready ? '' : 'aria-disabled="true" data-lockwhy="الاختبار بيفتح لما تخلّص كلمات الوحدة"'}>${passed ? 'أعد الاختبار' : 'ابدأ اختبار الوحدة'}</button>
     </div>
 
     ${passed && UNITS_N[n + 1] ? `<button class="btn full" style="margin-top:10px" data-unit="${n + 1}">الوحدة ${fmt(n + 1)} · ${UNITS_N[n + 1].title}</button>` : ''}
@@ -6633,7 +6643,7 @@ function recFeedback(res, opts) {
   const d = srDiffUI(heard, correct);
   const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : (o.note ? [o.note] : []);
   /* b54: أي فرق ظاهر في «اللي سمعته/الصح» = «قربت»، مش «تمام» */
-  const title = o.title || (d.same ? 'تمام — سمعتك صح' : (heard ? 'قربت' : 'سمعتك'));
+  const title = o.title || (d.same ? 'تمام — سمعتك صح' : (heard ? 'الإجابة محتاجة تعديل' : 'سمعتك'));
   const retry = o.retry === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9);white-space:nowrap;font-size:13px;padding:0 8px" ${o.retryAttr || 'data-recagain'}="1">${o.retryLabel || 'جرّب تاني'}</button>`;
   const skip = o.skip === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap;font-size:13px;padding:0 8px" ${o.skipAttr || 'data-recwrite'}="1">${o.skipLabel || 'كمّل بالكتابة'}</button>`;
   return `<div data-recfeedback="1">
@@ -6660,7 +6670,7 @@ function speechPanel(res, opts) {
       </div></div>`;
   }
   /* مفيش نسبة ومفيش «كان المفروض» ومفيش «كلمات زيادة»: النسبة رقم بيدّعي مقام
-     والجملة المحفوظة مش مقياس. اللي بيفضل: «تمام» أو «محتاج تصحيح» + اللي سمعناه. */
+     والجملة المحفوظة مش مقياس. اللي بيفضل: «تمام» أو «الإجابة محتاجة تعديل» + اللي سمعناه. */
   const v = srView(res);
   const verdict = res && res.verdict ? res.verdict : null;
   const unavail = !!(verdict && verdict.unavailable);
@@ -11287,6 +11297,8 @@ function screenDict() {
 
 function dictCheck() {
   const it = DICT.items[DICT.i];
+  /* b76: حقل فاضي = «اكتب الأول» — ممنوع تعليم أي كلمة */
+  if (!String(DICT.typed || '').trim()) { toast('اكتب الأول'); return; }
   const norm = (t) => String(t || '').toLowerCase().replace(/[.,!?;:'"’]/g, '').replace(/\s+/g, ' ').trim();
   const target = norm(it.say).split(' ');
   const got = norm(DICT.typed).split(' ');
@@ -14645,12 +14657,15 @@ function talkName() {
 /* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
 /* b70: برومبت المحادثة الحرة — محادثة مش تصحيح. التصحيح مرة كل ٣ أدوار وبس لو الغلط بيمنع الفهم */
 const AI_FREE_SYS = 'You are a friendly English conversation partner for one A1 Egyptian learner. '
-  + 'You write ONLY in English, never one Arabic letter. '
+  + 'Write ONLY in English, never one Arabic letter, except a meaning or a rule explained in one short Arabic line. '
   + 'Reply with JSON only: {"feedback":"...","question":"..."} - both required. '
-  + 'feedback: max 8 words. Usually just react: "Nice.", "Good.", "Really?", "Tell me more.", or one short remark about what he said. '
-  + 'Only if his sentence has a mistake that blocks understanding, write "Better: " then his own sentence with that one mistake fixed. Never do this more than once every three turns. Never write "Say:". Never write a sentence for him to repeat. '
-  + 'question: ONE short A1 question, max 8 words, about the same thing he just said. Never repeat a question already in the history. '
-  + 'Let him do most of the talking. Use only easy A1 words. No Arabic, no translation, no emoji, no long praise. ';
+  + 'If the user asks a question, answer it first. Never ignore a question. '
+  + 'Asks what a word or rule means, or for a translation: one short Arabic line with the meaning, one short English example, then one follow-up question. '
+  + 'Asks how to say something: give that English sentence, then ask him to say it. '
+  + 'feedback: max 8 words, usually just a short reaction. Never let the reaction be the whole reply - after it there must be real content that answers him. '
+  + 'Only if a mistake blocks understanding, write "Better: " then his sentence with that one mistake fixed, at most once every three turns. Never "Say:". '
+  + 'question: ONE short A1 question, max 8 words, about what he just said. Never repeat a question already in the history. '
+  + 'Easy A1 words only. No emoji, no long praise. ';
 function talkSys(topicEn, extra) {
   /* b59: محادثة حرة = أي موضوع يختاره هو، والمدرّب يمشي وراه */
   if (TALK && TALK.t && TALK.t.free) {
@@ -15406,83 +15421,7 @@ function talkKeyWord(lastUser) {
   if (!ws.length) return '';
   return ws[ws.length - 1].toLowerCase();
 }
-/* b71: ممنوع ردّ التصحيح الجاهز اللي كان بيقول «جرّب الجملة دي تاني» — تفاعل قصير بس.
-   والتفاعل نفسه لازم يتنوّع: ١٦ رد قصير، وممنوع يتكرر أي رد من آخر ٣ استخدمتهم. */
-const TALK_REACT = ['Nice.', 'Good.', 'Really?', 'Tell me more.', 'That sounds good.', 'OK, go on.',
-  'Got it.', 'Cool.', 'Sure.', 'Right.', 'Makes sense.', 'Interesting.', 'And then?', 'Sounds fun.',
-  'Fair enough.', 'Oh, nice.'];
-function talkReactPick() {
-  const used = (TALK && Array.isArray(TALK.reactUsed)) ? TALK.reactUsed : [];
-  const pool = TALK_REACT.filter((x) => used.indexOf(x) < 0);
-  const src2 = pool.length ? pool : TALK_REACT;
-  const pick = src2[Math.floor(Math.random() * src2.length)];
-  if (TALK) TALK.reactUsed = used.concat([pick]).slice(-3);
-  return pick;
-}
-/* b73: بنك أسئلة محلي للمحادثة الحرة — ٨ موضوعات × ٨ أسئلة A1.
-   المحادثة بتشتغل من غير أي موديل، والموديل بقى تحسين اختياري بس. */
-const TALK_QBANK = {
-  intro: ['What is your name?', 'Where are you from?', 'How old are you?', 'Do you have brothers or sisters?',
-    'What do you do?', 'Where do you live now?', 'Are you a student?', 'How are you today?'],
-  day: ['What time do you wake up?', 'What do you eat for breakfast?', 'Do you work in the morning?',
-    'What do you do in the evening?', 'Do you sleep early?', 'What is your favourite day?',
-    'Do you drink tea or coffee?', 'What time do you go to bed?'],
-  work: ['Where do you work?', 'Do you like your job?', 'What do you study?', 'Is your work far from home?',
-    'Do you work with people?', 'What time do you start work?', 'Do you want a new job?',
-    'What is your favourite subject?'],
-  food: ['What is your favourite food?', 'Do you cook at home?', 'Do you like pizza?', 'What do you drink in the morning?',
-    'Do you eat rice every day?', 'What fruit do you like?', 'Do you eat with your family?', 'Can you cook?'],
-  home: ['Do you live in a house or a flat?', 'Who do you live with?', 'Is your room big?',
-    'What is in your room?', 'Do you like your city?', 'Is your home near the shops?',
-    'Do you have a garden?', 'What can you see from your window?'],
-  travel: ['Do you like travel?', 'Where do you want to go?', 'Do you go by bus or by car?',
-    'Have you been to the sea?', 'Do you like the beach?', 'What city do you want to visit?',
-    'Do you travel with your family?', 'Do you like planes?'],
-  hobby: ['What do you do in your free time?', 'Do you play football?', 'Do you watch films?',
-    'What music do you like?', 'Do you read books?', 'Do you use your phone a lot?',
-    'Do you like walking?', 'What do you do on Friday?'],
-  plans: ['What will you do tomorrow?', 'Do you have plans for the weekend?', 'What do you want to learn?',
-    'Do you want to travel next year?', 'What will you eat tonight?', 'Do you want a new phone?',
-    'What do you want to do after work?', 'Are you busy tomorrow?']
-};
-function talkQNorm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
-/* نسبة كلمات السؤال اللي موجودة في كلام المستخدم — عشان نمنع الصدى */
-function talkQOverlap(q, u) {
-  const qw = talkQNorm(q).split(' ').filter(Boolean);
-  const uw = talkQNorm(u).split(' ').filter(Boolean);
-  if (!qw.length || !uw.length) return 0;
-  const hit = qw.filter((w) => uw.indexOf(w) >= 0).length;
-  return hit / qw.length;
-}
-function talkQIsEcho(q, u) {
-  const a = talkQNorm(q), b = talkQNorm(u);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  return talkQOverlap(q, u) >= 0.7;   /* نفس كلامه أو قريب منه جدًا */
-}
-function talkBankAll() {
-  const out = [];
-  Object.keys(TALK_QBANK).forEach((k) => TALK_QBANK[k].forEach((q) => out.push({ k: k, q: q })));
-  return out;
-}
-function talkBankPick(lastUser) {
-  /* سجل مستقل للأسئلة اللي اتنطقت من البنك — مش معتمد على TALK.asked */
-  const usedQ = ((TALK && TALK.usedQ) || []).map(talkQNorm);
-  const askedAll = usedQ.concat(((TALK && TALK.asked) || []).map(talkQNorm)).slice(-40);
-  const asked5 = askedAll.slice(-5);
-  const topic = (TALK && TALK.topic) || '';
-  const all = talkBankAll();
-  const fresh = (x) => askedAll.indexOf(talkQNorm(x.q)) < 0 && !talkQIsEcho(x.q, lastUser);
-  const recent = (x) => asked5.indexOf(talkQNorm(x.q)) < 0 && !talkQIsEcho(x.q, lastUser);
-  /* الأولوية: نفس الموضوع + سؤال ماسبقش خالص → أي موضوع ماسبقش → أي حاجة مش في آخر ٥ */
-  let pool = all.filter((x) => fresh(x) && topic && x.k === topic);
-  if (!pool.length) pool = all.filter(fresh);
-  if (!pool.length) pool = all.filter(recent);
-  if (!pool.length) pool = all;
-  const pick = pool[Math.floor(Math.random() * pool.length)];
-  if (TALK) { TALK.topic = pick.k; TALK.usedQ = ((TALK.usedQ || []).concat([pick.q])).slice(-40); }
-  return pick.q;
-}
+/* b76: مفيش قايمة ردود ولا بنك أسئلة محلي — الرد بييجي من الموديل زي ما هو. */
 const TALK_ASKS = ['وكمّل: إيه اللي بيحصل بعد كده؟', 'قولّي أكتر عن النقطة دي.', 'وبعدين؟ كمّل كلامك.', 'إيه رأيك في الحكاية دي؟'];
 let TALK_ASK_I = 0;
 function talkAskFor(lastUser, topicAr) {
@@ -15612,6 +15551,13 @@ function talkVerdict(said, modelSay, modelNote) {
   }
   return { sent: sent, ok: ok, fixed: ok ? '' : fixed, notes: notes, at: Date.now() };
 }
+/* b76: مفيش رد محلي خالص — لو الموديل مش متاح الشاشة تقول الخدمة واقفة */
+function talkDown(msg) {
+  if (!TALK) return;
+  TALK.pending = 0; TALK.busy = false;
+  TALK.err = msg || 'الخدمة واقفة دلوقتي';
+  render();
+}
 function talkPushLocal(txt) {
   const local = talkLocalReply(txt);
   const _v1 = talkVerdict((TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || {}).content || txt, local.say, local.note);
@@ -15641,14 +15587,15 @@ function talkSend() {
   TALK.busy = true;
   render();
   /* مفيش موديل متاح دلوقتي (حد/ضغط/دخول)؟ الرد المحلي بياخد مكانه فورًا — من غير أي بانر */
-  if (typeof aiCooling === 'function' && aiCooling()) { talkPushLocal(txt); return; }
+  if (typeof aiCooling === 'function' && aiCooling()) { talkDown('الخدمة واقفة دلوقتي'); return; }
   let done = false;
   /* b70: مفيش رد محلي وهمي بعد ٢٠ ثانية — بنستنى لحد ٤٠ ث والمؤشر شغال */
+  /* b76: ٢٠ ثانية وبعدها «الخدمة بطيئة» — مش رد محلي وهمي */
   setTimeout(() => {
     if (!TALK || done) return;
     done = true;
-    talkPushLocal(txt);
-  }, 40000);
+    talkDown('الخدمة بطيئة دلوقتي — جرّب تاني');
+  }, 20000);
   /* الدالة بترفض أي طلب فوق ٨ رسائل: system + system + ٦ = ٨ بالظبط.
      ورسالة المساعد بتحمل السؤال اللي اتسأل — قبل كده كان content = say بس، فالموديل ماكانش شايف سؤاله. */
   const hist = TALK.msgs.slice(-6).map((m) => ({
@@ -15695,19 +15642,8 @@ function talkSend() {
       const turnNo = TALK.msgs.filter((m) => m.role === 'assistant').length;
       const lastFix = Number(TALK.lastFix || 0);
       const isFix = /^better\s*:/i.test(String(turn.say || '')) || (!_v2.ok && _tpl.fb !== 'Good. That works.');
-      if (isFix && turnNo - lastFix < 3) {
-        _tpl.fb = talkReactPick();
-      } else if (isFix) { TALK.lastFix = turnNo; }
-      /* جملة صحيحة: برضه تفاعل متغيّر — مش نفس «Good. That works.» كل مرة */
-      if (_v2.ok) _tpl.fb = talkReactPick();
-      /* b73: المحادثة الحرة بتشتغل من غير موديل — بنك محلي، ممنوع صدى وممنوع تكرار.
-         الموديل تحسين اختياري: لو سؤاله صالح ومختلف ومفيهوش صدى نستخدمه، غير كده المحلي. */
-      const _weak = String(aiLastEp || '').toLowerCase().indexOf('gemini') < 0;
-      if (_weak || !_tpl.q || talkQIsEcho(_tpl.q, _lastUser) || talkAskedBefore(_tpl.q)) {
-        _tpl.q = talkBankPick(_lastUser);
-        /* السؤال المحلي بيتسجل زي أي سؤال — عشان مفيش تكرار بعد كده */
-        if (_tpl.q) TALK.asked = (TALK.asked || []).concat([_tpl.q]).slice(-40);
-      }
+      /* b76: مفيش تفاعل جاهز — الرد من الموديل زي ما هو */
+      if (isFix && turnNo - lastFix < 3) { TALK.lastFix = turnNo; }
       /* ممنوع جملة كاملة يقولها: أقصى ٨ كلمات لكل جزء */
       if (_tpl.fb.split(/\s+/).length > 8) _tpl.fb = _tpl.fb.split(/\s+/).slice(0, 8).join(' ').replace(/[,;:]$/, '') + '.';
       if (_tpl.q.split(/\s+/).length > 8) _tpl.q = _tpl.q.split(/\s+/).slice(0, 8).join(' ') + '?';
@@ -15717,7 +15653,7 @@ function talkSend() {
     /* b71: المقارنة بتتجاهل الحالة وعلامات الترقيم — «I work in a shop.» على «i work in a shop» صدى مش تصحيح.
        وساعتها مفيش ردّ تصحيح جاهز — تفاعل قصير عشوائي بس. */
     const _norm = (x) => String(x || '').toLowerCase().replace(/[\s.!?,;:،…]+/g, ' ').trim();
-    if (_norm(_tpl.fb) && _norm(_tpl.fb) === _norm(_lastUser)) _tpl.fb = (TALK.t && TALK.t.free) ? talkReactPick() : (_v2.ok ? 'Good. That works.' : talkReactPick());
+    if (_norm(_tpl.fb) && _norm(_tpl.fb) === _norm(_lastUser)) _tpl.fb = '';
     TALK.msgs.push({ role: 'assistant', say: _tpl.fb, note: '', verdict: _v2, ask: _tpl.q, content: _tpl.fb });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
@@ -15728,9 +15664,9 @@ function talkSend() {
   }).catch((e) => {
     if (!TALK || done) return;
     done = true;
-    /* كل المزوّدين فشلوا (شبكة/حد/رفض): رد محلي كامل — مفيش رسالة خطأ ومفيش قفل */
-    try { if (typeof cloudTelemetry === 'function') cloudTelemetry('coach_local_fallback', { status: (e && e.status) || 0 }); } catch (e3) {}
-    talkPushLocal(txt);
+    /* b76: كل المزوّدين فشلوا → «الخدمة واقفة»، ومفيش أي رد محلي */
+    try { if (typeof cloudTelemetry === 'function') cloudTelemetry('coach_down', { status: (e && e.status) || 0 }); } catch (e3) {}
+    talkDown('الخدمة واقفة دلوقتي');
   });
 }
 /* سبب الفشل الحقيقي — بدل ما المحادثة تسكت */
@@ -15873,7 +15809,7 @@ function talkTemplate(say, ask, ok, fixed) {
   let fb = strip(say);
   const f = strip(fixed || '');
   if (!ok && f) fb = f;
-  if (!fb || fb.split(/\s+/).length > 10 || !/[A-Za-z]/.test(fb)) fb = (ok && !(TALK && TALK.t && TALK.t.free)) ? 'Good. That works.' : talkReactPick();
+  if (!fb || fb.split(/\s+/).length > 10 || !/[A-Za-z]/.test(fb)) fb = ok ? 'Good. That works.' : '';
   fb = fb.replace(/\s+([.!؟?،,؛:])/g, '$1').replace(/([.!؟?])(\s*[.!؟?،,؛:])+$/g, '$1').replace(/[\s:،,؛;]+$/g, '').trim();
   let q = talkNoAr(ask);
   if (!q || !/[A-Za-z]/.test(q)) q = TALK_Q[(TALK && TALK.msgs ? TALK.msgs.length : 0) % TALK_Q.length];
@@ -16574,8 +16510,6 @@ function tsayGrade(said) {
   if (!txt) { S0.empty = true; S0.res = null; S0.busy = false; S0.modal = true; render(); return; }
   S0.empty = false;
   S0.busy = true; S0.res = null; S0.said = txt; render();
-  const sc0 = srScore(item.say, txt);
-  const pron = Math.max(0, Math.min(100, Math.round((sc0.score || 0) * 100)));
   const finish = (v) => {
     if (TSAY !== S0 || S0.list[S0.i] !== item) return;
     S0.busy = false;
@@ -16583,7 +16517,12 @@ function tsayGrade(said) {
     S0.modal = true;
     S0.tries = (S0.tries || 0) + 1;
     if (!S0.res.sayAr && item && item.sayAr) S0.res.sayAr = item.sayAr;   /* مخزّنة مع الجملة */
-    if (v.ok === true) { try { sfx('ok'); haptic(12); } catch (e) {} } else if (v.ok === false) { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
+    if (v.ok === true) {
+      try { sfx('ok'); haptic(12); } catch (e) {}
+      /* b76: صح = الشاشة تقفل لوحدها وتنقل للسؤال اللي بعده */
+      try { clearTimeout(TSAY.okT); } catch (e) {}
+      TSAY.okT = setTimeout(() => { if (TSAY === S0) { try { tsayNext(); } catch (e) {} } }, 1500);
+    } else if (v.ok === false) { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
     render();
     tsayTr(S0.res);
   };
@@ -16597,54 +16536,13 @@ function tsayGrade(said) {
     }
     return { ok: true, kind: 'ok', say: r.say, why: r.why, hint: r.hint, src: 'ai' };
   };
-  /* حكم محلي حقيقي من مطابقة اللي اتسمع بالجملة المطلوبة (نفس srScore بتاع التمرين):
-     مطابقة واضحة → تمام · كلمة واحدة ناقصة → اسمها بالاسم · بعيد خالص → «سمعت: …».
-     المستخدم لازم يخرج من الشاشة وهو عارف حاجة — مفيش «مش متاح» أبدًا. */
-  const local = () => {
-    const tot = Number(sc0.tot || 0);
-    /* b72: «please/thanks/sir» مش غلطة — جملة سليمة من غيرهم برضه صح */
-    const OPT = /^(please|thanks|thank|sir|madam|maam|too|now|then|just|really|very|ok|okay)$/i;
-    const miss = (sc0.diff || []).filter((d) => !d.ok).map((d) => d.w).filter((w) => !OPT.test(String(w || '').replace(/[^A-Za-z]/g, '')));
-    const extra = (sc0.extra || []).length;
-    if (!String(item.say || '').trim()) {
-      finish({ ok: null, kind: 'heard', src: 'local', hint: 'سمعت: ' + txt });
-      return;
-    }
-    if (tot && miss.length === 0 && extra <= 1) { finish({ ok: true, kind: 'ok', src: 'local' }); return; }
-    if (miss.length === 1) {
-      /* b75: ممنوع عربي متولّد مكسّر — الكلمة لازم تكون إنجليزي ≥٣ حروف، وإلا مفيش تلميح */
-      const m1 = String(miss[0] || '').replace(/[^A-Za-z]/g, '');
-      finish({ ok: false, kind: 'word', src: 'local', miss: m1.length >= 3 ? m1 : '', hint: 'قولها تاني' });
-      return;
-    }
-    if (miss.length === 2) {
-      const m2 = [String(miss[0] || ''), String(miss[1] || '')].map((x) => x.replace(/[^A-Za-z]/g, '')).filter((x) => x.length >= 3);
-      finish({ ok: false, kind: 'word', src: 'local', miss: m2[0] || '', hint: m2.length > 1 ? ('ناقص كلمتين: ' + m2[0] + ' و' + m2[1]) : 'قولها تاني' });
-      return;
-    }
-    finish({ ok: null, kind: 'heard', src: 'local', hint: 'سمعت: ' + txt });
-  };
-  /* b72: لو الفحص المحلي حكم، مفيش أي نداء موديل — أسرع ومش بيصرف quota */
-  const lv = tsayLocalVerdict(txt, String(item.say || ''));
-  if (lv) { finish({ ok: lv.ok, kind: lv.kind, src: 'local' }); return; }
-  if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
+  /* b76: الحكم من الموديل فقط — مفيش أي مقارنة نصية بالجملة النموذجية.
+     مفيش موديل = «الخدمة واقفة»، مش «تمام» ومش «قربت». */
+  if (typeof aiOnline !== 'function' || !aiOnline()) { finish({ ok: null, kind: 'down', src: 'none' }); return; }
   tsayJudge(txt, item).then((r) => {
-    if (!r) { local(); return; }
-    /* b72: اللي رد مش gemini (مزوّد مجاني ضعيف)؟ ممنوع نعرض تصحيح منه —
-       بنعرض «مقبولة» ونسجّل الحالة «مش متأكد» في الدفتر، مش غلط. */
-    const weak = String(aiLastEp || '').toLowerCase().indexOf('gemini') < 0;
-    if (weak) {
-      try {
-        S.unsure = (S.unsure && typeof S.unsure === 'object') ? S.unsure : {};
-        const k = 'u|' + String(item.id || item.ar || '').slice(0, 40);
-        S.unsure[k] = { t: Date.now(), said: txt, say: String(item.say || ''), by: aiLastEp || 'unknown' };
-        save();
-      } catch (e) { failNote('دفتر «مش متأكد»', e); }
-      finish({ ok: null, kind: 'unsure', src: 'weak', hint: '' });
-      return;
-    }
+    if (!r) { finish({ ok: null, kind: 'down', src: 'none' }); return; }
     finish(combine(r));
-  }).catch(() => local());
+  }).catch(() => finish({ ok: null, kind: 'down', src: 'none' }));
 }
 function tsayListen() {
   const S0 = TSAY;
@@ -16800,12 +16698,11 @@ function tsayModalHtml(S0) {
       <div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1" style="touch-action:manipulation">جرّب تاني</button></div>
     </div></div>`;
   }
-  /* حكم واحد بس: «تمام» / «كلمة X ما وصلتش» / «سمعت: …».
+  /* حكم واحد بس: «تمام — إجابتك صحيحة» / تصحيح / «الخدمة واقفة».
      مفيش نسبة، ومفيش جملة جاهزة، ومفيش «مش متاح». */
   const ok = res.ok === true;
-  const unsure = res.kind === 'unsure';
+  const unsure = res.kind === 'unsure' || res.kind === 'down';
   const heardOnly = !ok && !unsure && (res.ok === null || res.ok === undefined);
-  const missWord = String(res.miss || '').trim();
   const heard = String(res.heard || '');
   const fix = String(res.say || '').trim();
   const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
@@ -16823,10 +16720,13 @@ function tsayModalHtml(S0) {
   const correctSay = (ok || unsure) ? heard : (fix || String(((S0 && S0.list && S0.list[S0.i]) || {}).say || ''));
   const du = srDiffUI(heard, correctSay);
   /* b53: جسم المودال من نفس المكوّن الواحد — مفيش مودال بيتصرف لوحده */
-  const rec = recFeedback({ heard: heard, target: correctSay, ok: ok, why: note, verdict: (missWord ? { ok: false, notes: ['كلمة «' + missWord + '» ما وصلتش'] } : null) },
+  /* b76: مفيش أي تلميح عربي متولّد آليًا من كلمة */
+  const rec = recFeedback({ heard: heard, target: correctSay, ok: ok, why: note },
     unsure
-      ? { retryAttr: 'data-tsaymodalretry', retry: true, skip: false, retryLabel: 'جرّب تاني', title: 'مش متأكد من الجملة دي' }
-      : { retryAttr: 'data-tsaymodalretry', skipAttr: 'data-tsaymodalok', retry: true, skip: true });
+      ? { retryAttr: 'data-tsaymodalretry', retry: true, skip: false, retryLabel: 'جرّب تاني', title: (res.kind === 'down' ? 'مش قادر أقيّم دلوقتي — الخدمة واقفة' : 'مش متأكد من الجملة دي') }
+      : (ok
+        ? { retry: false, skip: false, title: 'تمام — إجابتك صحيحة' }
+        : { retryAttr: 'data-tsaymodalretry', skipAttr: 'data-tsaymodalok', retry: true, skip: true }));
   return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
     ${unsure ? badge('mid', 'bulb') : badge(ok ? 'ok' : 'mid', ok ? 'check' : (heardOnly ? 'vol' : 'pen'))}
     ${rec}
@@ -17229,7 +17129,8 @@ function screenTalk() {
   const greetHtml = (TALK.call || TALK.msgs.length) ? '' : (() => { const g = talkGreet(t); return `<div class="card" style="padding:var(--pad-card);border-radius:var(--r-card)">
         <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left">${g.en}</div>
       </div>`; })();
-  const busyHtml = TALK.busy ? `<div class="card" style="padding:var(--pad-card);border-radius:var(--r-card)"><span class="kbd">…بيكتب</span></div>` : '';
+  /* b76: الرد ممكن ياخد ١٠–١٥ ثانية — لازم حالة انتظار واضحة ومفيش حكم قبل الرد */
+  const busyHtml = TALK.busy ? `<div class="card" style="padding:var(--pad-card);border-radius:var(--r-card);display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:12px">بيفكر…</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
   const micBig = `<button data-callmic="1" style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" aria-label="اتكلم">${ico('mic', 34)}</button>`;
   const micHint = `<p style="font-size:11.5px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'المدرّب بيتكلم — دوس المايك تقطعه وتتكلم' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>`;
   const inputBar = `<div class="talkbar">
@@ -17283,7 +17184,7 @@ function screenTalk() {
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
       ${lastU ? `<div style="display:flex;justify-content:flex-start"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(lastU.content)}</span></div></div>` : ''}
       <div class="card" style="padding:18px 16px;border-radius:var(--r-card)">
-        <div class="en" dir="ltr" style="font-size:20px;line-height:1.5;font-weight:800;text-align:left">${escH((lastA && lastA.say) || (greetHtml ? talkGreet(t).en : talkReactPick()))}</div>
+        <div class="en" dir="ltr" style="font-size:20px;line-height:1.5;font-weight:800;text-align:left">${escH((lastA && lastA.say) || (greetHtml ? talkGreet(t).en : ''))}</div>
         ${lastA && lastA.ask ? `<div class="en" dir="ltr" style="font-size:16px;line-height:1.5;font-weight:700;text-align:left;margin-top:8px;color:var(--violet)">${escH(lastA.ask)}</div>` : ''}
       </div>
       ${busyHtml}
@@ -18289,9 +18190,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.375';
+const APP_VER = '5.376';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd5c1477';
+const BUILD_SHA = '14ba151';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -18586,7 +18487,7 @@ function bind() {
   app.querySelectorAll('[data-sentunit]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentunit; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
   /* b36: عارض الجمل — تنقّل، صوت، ترجمة، وسحب */
   app.querySelectorAll('[data-svprev]').forEach((b) => b.addEventListener('click', () => svMove(-1)));
-  app.querySelectorAll('[data-svsaved]').forEach((b) => b.addEventListener('click', () => { const l = sentSavedList(); if (l.length) svOpen(l[0].id, l, 0); else toast('مفيش محظوظ لسه — علّم جملة بـ«حفظ» وهيظهر هنا'); }));
+  app.querySelectorAll('[data-svsaved]').forEach((b) => b.addEventListener('click', () => { const l = sentSavedList(); if (l.length) svOpen(l[0].id, l, 0); else toast('مفيش محفوظ لسه — علّم جملة بـ«حفظ» وهيظهر هنا'); }));
   app.querySelectorAll('[data-sentshelf]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentshelf; if (n) { try { location.hash = '#/shelf/' + n; } catch (e) {} route = { name: 'sentunit', n: n }; render(); } }));
   app.querySelectorAll('[data-svopen]').forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.svopen;
