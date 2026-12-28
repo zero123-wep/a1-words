@@ -3013,9 +3013,9 @@ function explainInPlace(qText, opts, pickedText, why, tag) {
   try {
     aiExplainWrong(String(qText || ''), opts || [], pickedText || '', '', String(why || '')).then((r) => {
       AI_EXPLAIN[key] = r;
-      try { render(); } catch (e) {}
-    }).catch(() => { AI_EXPLAIN[key] = { failed: 1 }; });
-  } catch (e) { AI_EXPLAIN[key] = { failed: 1 }; }
+      try { render(); } catch (e) { failNote('رسم الشرح', e); }
+    }).catch((e) => { AI_EXPLAIN[key] = { failed: 1 }; failNote('الشرح الذكي', e); });
+  } catch (e) { AI_EXPLAIN[key] = { failed: 1 }; failNote('الشرح الذكي', e); }
   return { why: String(why || ''), rule: '' };
 }
 function explainHtml(ex) {
@@ -11235,16 +11235,33 @@ function aiSpeakInto(inputId) {
     const r = new SR();
     r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
     AI_REC = r;
+    /* B13: لو المايك ما ردّش خالص (مفيش صوت ومفيش خطأ) الشاشة ما تسكتش —
+       بعد ١٢ ثانية بنقفل التسجيل ونقول السبب، والخانة النصية فضلت متاحة طول الوقت. */
+    let got = false;
+    const noHear = () => {
+      if (got) return;
+      got = true;
+      AI_REC = null;
+      try {
+        if (TALK) { TALK.err = 'مسمعتش حاجة — جرّب تاني أو اكتب في الخانة تحت.'; render(); }
+      } catch (e2) { failNote('رسالة مفيش صوت', e2); }
+      toast('مسمعتش حاجة — جرّب تاني أو اكتب');
+    };
+    const wd = setTimeout(() => {
+      try { r.stop(); } catch (e3) { failNote('إيقاف المايك', e3); }
+      noHear();
+    }, 12000);
     r.onresult = (ev) => {
       const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+      got = true; try { clearTimeout(wd); } catch (e4) {}
       const el = document.getElementById(inputId);
       if (el && txt) { el.value = txt; if (TALK) TALK.typed = txt; if (typeof LF !== 'undefined' && LF) LF.typed = txt; }
       AI_REC = null;
     };
-    r.onerror = () => { AI_REC = null; toast('مش سمعت — جرّب تاني'); };
-    r.onend = () => { AI_REC = null; };
+    r.onerror = () => { got = true; try { clearTimeout(wd); } catch (e5) {} AI_REC = null; toast('مش سمعت — جرّب تاني'); };
+    r.onend = () => { try { clearTimeout(wd); } catch (e6) {} AI_REC = null; if (!got) noHear(); };
     r.start();
-  } catch (e) { AI_REC = null; toast('المتصفح رفض المايك'); }
+  } catch (e) { AI_REC = null; failNote('تشغيل المايك', e); }
 }
 
 /* ---- محادثة A1 ---- */
@@ -13595,7 +13612,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.327';
+const APP_VER = '5.328';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
