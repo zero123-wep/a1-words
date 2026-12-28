@@ -3246,3 +3246,38 @@ check('b73: بوابة المزوّد = «مش متأكد» مش «تمام» (�
   assert(/const title = o\.title \|\|/.test(src), 'مفيش عنوان مخصص للمكوّن');
   return 'مش متأكد = بلا حكم · جرّب تاني بس';
 });
+
+check('b74: كل موقف في العشرة جملته النموذجية بتحقق المطلوب', () => {
+  const h = LFG.html;
+  const at = h.indexOf('\nconst TSB = [');
+  const open = h.indexOf('[', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '[') depth++; else if (c === ']') { depth--; if (depth === 0) { end = i + 1; break; } } }
+  const TSB = new Function('return ' + h.slice(open, end))();
+  assert(TSB.length === 10, 'المواقف ' + TSB.length + ' مش ١٠');
+  const isQ = (x) => /\?\s*$/.test(x) || /^(what|where|when|which|who|whose|why|how|do|does|did|is|are|was|were|can|could|will|would|may|should)\b/i.test(x.trim());
+  const isReq = (x) => /^(hi|hello|excuse me|sorry)?[,\s]*(i('d| would) like|i want|i need|can i|could i|may i|can you|could you|would you|please|give me|let me)/i.test(x.trim())
+    || /^[A-Za-z][A-Za-z ]{1,24},\s*please\.?$/i.test(x.trim());
+  const isGreet = (x) => /(hi|hello|good morning|good evening|nice to meet|how are you|pleased to meet)/i.test(x);
+  const isThanks = (x) => /(thank|thanks)/i.test(x);
+  const bad = [];
+  TSB.forEach((t) => {
+    ['openers', 'core'].forEach((key) => (t[key] || []).forEach((it) => {
+      const ar = String(it.ar || ''), say = String(it.say || '').trim();
+      if (!ar || !say) { bad.push(t.id + '/' + key + ': ناقص'); return; }
+      const wantsAsk = /اسأل|عايز تعرف|تعرف .*كام|استفسر/.test(ar);
+      /* التصنيف من فعل المهمة نفسه: اطلب = طلب · اسأل = سؤال · قول/وصف = جملة خبرية */
+      const wantsReq = /اطلب/.test(ar);
+      const wantsSay = /(قول|احكي|وصف|عرّف|اشرح|رد|جاوب)/.test(ar);
+      const wantsGreet = /سلّم|قوله أهلاً|ابدأ بالسلام|عرّف نفسك/.test(ar);
+      const wantsThanks = /اشكر|قول شكرا/.test(ar);
+      if (wantsAsk && !isQ(say)) bad.push(t.id + ': المطلوب سؤال → «' + say + '»');
+      if (wantsReq && !wantsThanks && !isReq(say) && !isQ(say)) bad.push(t.id + ': المطلوب طلب → «' + say + '»');
+      if (wantsGreet && !isGreet(say)) bad.push(t.id + ': المطلوب تحية → «' + say + '»');
+      if (wantsThanks && !isThanks(say)) bad.push(t.id + ': المطلوب شكر → «' + say + '»');
+      if (wantsSay && !wantsAsk && !wantsReq && !wantsGreet && !wantsThanks && isQ(say)) bad.push(t.id + ': المطلوب جملة خبرية → «' + say + '»');
+    }));
+  });
+  assert(!bad.length, 'مواقف مش متطابقة: ' + bad.slice(0, 4).join(' · '));
+  return TSB.length + ' موقف · كله متطابق';
+});
