@@ -1102,3 +1102,12 @@ check('قوالب الأعداد: «X من Y إجابات صح ورا بعض» �
   assert(html.indexOf('تكرارًا') < 0, 'لسه فيه «تكرارًا» منصوبة في غير محلها');
   return 'الجملة كاملة · «تكرارًا» اتمسحت';
 });
+
+/* ---------- XP: reset_at = null مش «مسح» ---------- */
+check('XP: reset_at = null بيتقرا صفر مش 2000 (عيب Date.parse(null||0))', () => {
+  assert(html.indexOf('reset_at || 0') < 0, 'لسه فيه Date.parse(reset_at || 0) في الملف');
+  assert(html.indexOf('row.reset_at ? (Date.parse(row.reset_at) || 0) : 0') >= 0, 'إصلاح pullStats مش موجود');
+  assert(html.indexOf('g.body[0].reset_at ? (Date.parse(g.body[0].reset_at) || 0) : 0') >= 0, 'إصلاح مسار الرفع مش موجود');
+  assert(Date.parse(0) === 946677600000, 'الافتراض عن Date.parse(0) اتغيّر في المتصفح');
+  return 'التلات مواضع اتصلحوا · Date.parse(0) = 2000 مؤكد';
+});

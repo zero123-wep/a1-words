@@ -16756,7 +16756,7 @@ var CloudSync = {
     if (CLOUD.bookSync) {
       try {
         const g = await cloudRest('user_stats?select=reset_at', { method: 'GET' }, token);
-        const srvR = (Array.isArray(g.body) && g.body[0]) ? (Date.parse(g.body[0].reset_at || 0) || 0) : 0;
+        const srvR = (Array.isArray(g.body) && g.body[0]) ? (g.body[0].reset_at ? (Date.parse(g.body[0].reset_at) || 0) : 0) : 0;
         if (srvR && srvR > Number(S.resetAt || 0)) {
           S.resetAt = srvR;
           S.xp = 0; S.streak = 0; S.lastDay = null; S.days = {};
@@ -16903,7 +16903,7 @@ var CloudSync = {
       /* أرضية الـxp: أكبر رقم شوفناه على السيرفر — الصفر المحلي مش بينزل تحتها */
       try { S._xpFloor = Math.max(Number(S._xpFloor || 0), Number(row.xp || 0)); } catch (e) {}
       /* reset_at أحدث من آخر مسح عرفناه → ده مسح جديد: ناخد قيم السيرفر زي ما هي (صفر)، مش الأكبر */
-      const rAt = Date.parse(row.reset_at || 0) || 0;
+      const rAt = row.reset_at ? (Date.parse(row.reset_at) || 0) : 0;
       const localR = Number(S.resetAt || 0);
       /* المسح بيسري بس لو مفيش نشاط جديد بعده (updated_at <= reset_at) */
       const updAt = Date.parse(row.updated_at || 0) || 0;
@@ -16943,7 +16943,7 @@ var CloudSync = {
         }
       }
       /* مسح على جهاز تاني = أي خطأ أقدم من reset_at يتمسح هنا كمان */
-      const reset = Date.parse(row.reset_at || 0) || 0;
+      const reset = row.reset_at ? (Date.parse(row.reset_at) || 0) : 0;
       if (reset && S.mistakes) {
         for (const id in S.mistakes) {
           const t = Number((S.mistakes[id] || {}).t || 0);
