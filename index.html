@@ -12539,6 +12539,10 @@ function lfOpenCheck(txt, st) {
     lfProgSave();
     render();
   };
+  /* إجابة عربي في مهمة كتابة إنجليزي: الرسالة الصح تقول اكتب بالإنجليزي، مش أي حاجة تانية */
+  const arLetters = (String(txt || '').match(/[\u0621-\u064A]/g) || []).length;
+  const enWords = (String(txt || '').match(/[A-Za-z][A-Za-z']*/g) || []).length;
+  if (arLetters > enWords * 2) { finish(false, ['اكتب بالإنجليزي — العربي مش بيتحسب هنا.'], 'local'); return; }
   if (toks.length < min) { finish(false, ['اكتب ' + (LF_NUMW[min] || fmt(min)) + ' كلمات على الأقل — انت كتبت ' + fmt(toks.length) + '.'], 'local'); return; }
   const local = () => {
     const n = fatal.concat(soft).slice(0, 3);

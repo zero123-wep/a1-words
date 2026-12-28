@@ -1111,3 +1111,14 @@ check('XP: reset_at = null بيتقرا صفر مش 2000 (عيب Date.parse(null
   assert(Date.parse(0) === 946677600000, 'الافتراض عن Date.parse(0) اتغيّر في المتصفح');
   return 'التلات مواضع اتصلحوا · Date.parse(0) = 2000 مؤكد';
 });
+
+/* ---------- عربي في مهمة إنجليزي ---------- */
+check('كتابة: إجابة عربي بتترفض برسالة «اكتب بالإنجليزي»', () => {
+  assert(html.indexOf("'اكتب بالإنجليزي — العربي مش بيتحسب هنا.'") >= 0, 'رسالة «اكتب بالإنجليزي» مش موجودة');
+  const cond = (html.match(/const arLetters = [^\n]*\n\s*const enWords = [^\n]*\n\s*if \(arLetters > enWords \* 2\)/) || [])[0];
+  assert(cond, 'شرط العربي مش موجود');
+  const f = (s) => { const ar = (String(s).match(/[\u0621-\u064A]/g) || []).length; const en = (String(s).match(/[A-Za-z][A-Za-z']*/g) || []).length; return ar > en * 2; };
+  assert(f('عندي أخين وأخت واحدة') === true, 'جملة عربي عدّت');
+  assert(f('I have two brothers and one sister') === false, 'جملة إنجليزي اترفضت');
+  return 'عربي → مرفوض برسالة واضحة · إنجليزي → بيعدّي';
+});
