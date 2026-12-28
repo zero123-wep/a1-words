@@ -13907,7 +13907,7 @@ function talkTemplate(say, ask, ok, fixed) {
     fb = 'Good. That works.';
   }
   /* b58: «Good. That works.:» و«..» اتشالوا — سطر واحد نضيف */
-  fb = fb.replace(/[\s:،,؛;]+$/g, '').replace(/\.{2,}$/g, '.').replace(/[:،,؛;]\.?$/g, '').trim();
+  fb = fb.replace(/\s+([.!؟?،,؛:])/g, '$1').replace(/([.!؟?])(\s*[.!؟?،,؛:])+$/g, '$1').replace(/[\s:،,؛;]+$/g, '').trim();
   if (!fb) fb = ok ? 'Good. That works.' : 'Say it again, please.';
   let q = talkNoAr(ask);
   if (!q || !/[A-Za-z]/.test(q)) q = TALK_Q[(TALK && TALK.msgs ? TALK.msgs.length : 0) % TALK_Q.length];
@@ -16441,6 +16441,10 @@ function bind() {
     const ok = +p[1] === q.a;
     if (ok) { sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
     render();
+  }));
+  /* b61: تاب «محادثة» يفتح محادثة حرة افتراضيًا لو مفيش محادثة مفتوحة */
+  app.querySelectorAll('[data-go="talk"]').forEach((b) => b.addEventListener('click', () => {
+    if (typeof TALK === 'undefined' || !TALK) { try { homeTalkStart(''); } catch (e) {} }
   }));
   app.querySelectorAll('[data-talkchip]').forEach((b) => b.addEventListener('click', () => { const w = b.dataset.talkchip; if (!w) return; TALK.typed = 'I want to talk about ' + String(w).toLowerCase() + '.'; try { talkSend(); } catch (e) {} }));
   app.querySelectorAll('[data-talkstart]').forEach((b) => b.addEventListener('click', () => { const t = talkTopics().filter((x) => x.id === b.dataset.talkstart)[0]; if (t) talkStart(t); }));

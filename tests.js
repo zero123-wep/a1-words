@@ -2660,6 +2660,17 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   return 'English only + قالب واحد';
 });
 
+check('b61: تاب المحادثة يفتح حر + ترقيم نظيف', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/homeTalkStart\(''\)/.test(src) && /data-go="talk"/.test(src), 'تاب المحادثة مش بيفتح حر');
+  const api = new Function(src.slice(src.indexOf('function talkNoAr('), src.indexOf('function talkSplit(')) + '; return talkTemplate;')();
+  const a = api('I wake up at seven. .', 'What time?', true, '');
+  assert(!/[.!]\s*[.!]/.test(a.fb), 'ترقيم متكرر لسه: ' + a.fb);
+  const b = api('Good. That works.:', 'What next?', true, '');
+  assert(!/[:]\s*$/.test(b.fb) && !/\.\s*\./.test(b.fb), 'ترقيم متكرر: ' + b.fb);
+  return 'حر افتراضي + ترقيم نظيف';
+});
+
 check('b60: عارض الجملة — دوسة في أي حتة + خط تلقائي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const d = src.slice(src.indexOf('function talkFitSize('), src.indexOf('function screenSentUnit('));
