@@ -3114,8 +3114,8 @@ check('b76-ج: تقسيم البرومبت الطويل — نفس النص با
   const F = new Function(h.slice(at, end) + '\nreturn sysParts;')();
   const free = (function () { const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'); const a = src.indexOf('const AI_FREE_SYS = '); const line = src.slice(a, src.indexOf('\n', a)); return JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, '')); })();
   const parts = F(free);
-  assert(parts.length >= 2, 'البرومبت الطويل ماتقسّمش');
-  parts.forEach((p) => assert(p.length <= 1150, 'جزء ' + p.length + ' حرف — فوق السقف'));
+  assert(parts.length >= 1 && parts.length <= 2, 'التقسيم ' + parts.length + ' أجزاء — لازم ٢ بالكتير');
+  parts.forEach((p) => assert(p.length <= 1180, 'جزء ' + p.length + ' حرف — فوق السقف'));
   assert(parts.join(' ').replace(/\s+/g, ' ') === free.replace(/\s+/g, ' '), 'التقسيم غيّر النص');
   assert(F('short').length === 1, 'النص القصير اتقسّم');
   return parts.length + ' أجزاء · نفس النص';
@@ -3259,4 +3259,23 @@ check('b78-ب: صف الدرس — الرقم بيفضل والصح علامة �
   const ratio = (Math.max(lum(m[1]), lum(bg)) + 0.05) / (Math.min(lum(m[1]), lum(bg)) + 0.05);
   assert(ratio >= 4.5, 'تباين العدّاد ' + ratio.toFixed(2) + ':1 — تحت ٤٫٥');
   return 'تباين ' + ratio.toFixed(2) + ':1';
+});
+
+check('b78-ج: «قربت» مش موجودة في أي ملف بناء + التقسيم جزئين بالكتير', () => {
+  ['app.js', 'head.html', 'index.html', 'cloud.js', 'sw.js'].forEach((f) => {
+    const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert(s.indexOf('قربت') < 0, f + ': لسه فيه «قربت»');
+  });
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/const CAP = s\.length <= 2360 \? 1180 : 1150/.test(src), 'حد التقسيم مش مضبوط');
+  return 'صفر «قربت» · جزئين';
+});
+
+check('b78-د: شاشة التصحيح بتعرض الجملتين بتعليم الكلمات — مفيش سطر «الفرق» كلمة بكلمة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const a = src.indexOf('function srDiffUI(');
+  const g = src.slice(a, a + 2400);
+  assert(g.indexOf('srMarkLine(d.A') >= 0 && g.indexOf('srMarkLine(d.B') >= 0, 'الجملتين المتعلّمين مش موجودين');
+  assert(g.indexOf('pairs.map') < 0, 'لسه بيعرض سطر الفرق كلمة بكلمة');
+  return 'جملتين متعلّمين';
 });

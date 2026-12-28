@@ -6634,13 +6634,13 @@ function srDiffUI(heard, correct) {
   });
   return {
     /* التعليم على اللي اتغير بس: الغلط في «اللي سمعته»، والصح في «الصح» */
-    html: box('اللي سمعته', srMarkLine(d.A, d.okA.map((x) => !x), SR_BAD)) + box('الصح', srMarkLine(d.B, d.okB.map((x) => !x), SR_GOOD)) +
-      (pairs.length ? `<div style="margin-top:8px;text-align:right"><div style="font-size:11.5px;font-weight:700;color:var(--muted)">الفرق</div><div dir="ltr" style="font-size:12.5px;font-weight:800;color:var(--ink2);text-align:left;margin-top:2px">${pairs.map((x) => escH(x)).join(' · ')}</div></div>` : ''),
+    /* b78: الجملتين بتعليم الكلمات المختلفة كفاية — سطر «الفرق» كلمة بكلمة اتشال */
+    html: box('اللي سمعته', srMarkLine(d.A, d.okA.map((x) => !x), SR_BAD)) + box('الصح', srMarkLine(d.B, d.okB.map((x) => !x), SR_GOOD)),
     same: false, far: false
   };
 }
 /* b53 — مكوّن التسجيل الواحد: كل مكان فيه مايك بيرسم من هنا.
-   نفس العنوان («تمام — سمعتك صح» / «تمام» / «قربت») + «اللي سمعته» + «الصح» + الفرق معلّم
+   نفس العنوان («تمام — سمعتك صح» / «الإجابة محتاجة تعديل») + «اللي سمعته» + «الصح» + الفرق معلّم
    + «دوس المايك وقولها تاني» + «تمام — كمّل بالكتابة». مفيش تصحيح من غير «الصح». */
 function recFeedback(res, opts) {
   const o = opts || {};
@@ -6653,7 +6653,7 @@ function recFeedback(res, opts) {
   /* b76: why_ar بييجي مع res — بيتعرض زي ما هو */
   const _note = o.note || (res && res.note) || '';
   const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : (_note ? [_note] : []);
-  /* b54: أي فرق ظاهر في «اللي سمعته/الصح» = «قربت»، مش «تمام» */
+  /* b54: أي فرق ظاهر في «اللي سمعته/الصح» = «الإجابة محتاجة تعديل»، مش «تمام» */
   const title = o.title || (d.same ? 'تمام — سمعتك صح' : (heard ? 'الإجابة محتاجة تعديل' : 'سمعتك'));
   const retry = o.retry === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9);white-space:nowrap;font-size:13px;padding:0 8px" ${o.retryAttr || 'data-recagain'}="1">${o.retryLabel || 'جرّب تاني'}</button>`;
   const skip = o.skip === false ? '' : `<button style="flex:1;height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap;font-size:13px;padding:0 8px" ${o.skipAttr || 'data-recwrite'}="1">${o.skipLabel || 'كمّل بالكتابة'}</button>`;
@@ -7693,7 +7693,7 @@ function wordJudge(typed, target) {
       if (!want) { const at = a.indexOf(bad); if (b[at] && !setB[wjCanon(bad)]) want = b[at]; }
       wrong.push({ got: bad, want: want });
     }
-    /* 15: أي كلمة غلط = الإجابة مش صح. «قربت» علامة قرب بس (close)، مش نجاح */
+    /* 15: أي كلمة غلط = الإجابة مش صح */
     return { ok: wrong.length === 0, wrong: wrong, close: wrong.length > 0, same: a.length - notIn.length, total: b.length, subset: true };
   }
   const pairs = wjAlign(aC, bC);
@@ -13577,7 +13577,7 @@ function lfSayKind(q) {
   const t = q && q.type;
   return (t === 'self' || t === 'situation') ? 'answer' : 'copy';
 }
-/* حكم الموديل → اللي الشاشة بتعرضه: تمام / قربت / مش قادر أراجع دلوقتي */
+/* حكم الموديل → اللي الشاشة بتعرضه: تمام / محتاجة تعديل / الخدمة واقفة */
 function lfSayVerdict(v) {
   if (!v) return { unavailable: true, ok: false, notes: [] };
   const bad = (v.answers === false || v.correct === false);
@@ -13982,7 +13982,7 @@ function screenLFlow(k, id) {
       } else {
         panel = fbPanel({
           tone: res ? 'ok' : 'warn',
-          title: res ? 'صح ✓' : (LF.near ? 'قربت — كلمة واحدة' : 'الإجابة دي محتاجة تعديل'),
+          title: res ? 'صح ✓' : 'الإجابة دي محتاجة تعديل',
           lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
             .concat(LF.wjline ? [{ text: LF.wjline, kind: 'rule' }] : [])
             .concat(res ? [] : [{ text: 'الصح: ' + sentPunct(st.model || st.say || ''), kind: 'right' }])
@@ -14067,7 +14067,7 @@ function screenLFlow(k, id) {
         }).join('')}</div>${(res === null && LF.sel !== null && LF.sel !== undefined) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfverify="1">${ico('check', 15)} تحقق</button>` : ''}` : `<input id="lfIn" class="dictin en" dir="ltr" placeholder="اكتب إجابتك…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:8px">
           ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="2">${ico('check', 15)} تحقق</button>` : ''}`}
         ${res !== null ? fbPanel({ tone: (res === true || res === q.a) ? 'ok' : 'warn',
-          title: (res === true || res === q.a) ? 'صح ✓' : (LF.near ? 'قربت — كلمة واحدة' : 'الإجابة دي مش اللي في المحادثة'),
+          title: (res === true || res === q.a) ? 'صح ✓' : 'الإجابة دي مش اللي في المحادثة',
           lines: [{ text: 'إجابتك: ' + (LF.typed || '—'), kind: 'mine' }]
             .concat(LF.wjline ? [{ text: LF.wjline, kind: 'rule' }] : [])
             .concat(q.model ? [{ text: 'الصح: ' + sentPunct(q.model), kind: 'right' }, { text: sentPunct(q.model), kind: 'model' }] : []),
@@ -14674,13 +14674,15 @@ const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teac
    بنفس النص بالحرف، من غير أي قص. */
 function sysParts(txt) {
   const s = String(txt || '');
-  if (s.length <= 1150) return [s];
+  if (s.length <= 1180) return [s];
   const out = [];
   let rest = s;
-  while (rest.length > 1150) {
-    let cut = rest.lastIndexOf('\n', 1150);
-    if (cut < 400) cut = rest.lastIndexOf(' ', 1150);
-    if (cut < 400) cut = 1150;
+  /* b78: جزئين بالكتير — كل رسالة زيادة بتاكل من ميزانية التاريخ */
+  const CAP = s.length <= 2360 ? 1180 : 1150;
+  while (rest.length > CAP) {
+    let cut = rest.lastIndexOf('\n', CAP);
+    if (cut < 400) cut = rest.lastIndexOf(' ', CAP);
+    if (cut < 400) cut = CAP;
     out.push(rest.slice(0, cut));
     rest = rest.slice(cut).replace(/^\s+/, '');
   }
@@ -16498,7 +16500,7 @@ function tsayGrade(said) {
     return { ok: true, kind: 'ok', src: 'ai' };
   };
   /* b76: الحكم من الموديل فقط — مفيش أي مقارنة نصية بالجملة النموذجية.
-     مفيش موديل = «الخدمة واقفة»، مش «تمام» ومش «قربت». */
+     مفيش موديل = «الخدمة واقفة» — مش «تمام». */
   if (typeof aiOnline !== 'function' || !aiOnline()) { finish({ ok: null, kind: 'down', src: 'none' }); return; }
   tsayJudge(txt, item).then((r) => {
     if (!r) { finish({ ok: null, kind: 'down', src: 'none' }); return; }
@@ -16721,7 +16723,7 @@ function screenTSay() {
   const listening = !!(S0.spk && S0.spk.state === 'listening');
   const micBg = listening ? 'var(--violet2)' : 'var(--violet)';
   const pct = '';
-  const okLabel = res ? (res.unavailable ? 'سمعتك' : (res.kind === 'off' || res.kind === 'wrong' || res.ok !== true) ? 'قربت' : 'تمام') : '';
+  const okLabel = res ? (res.unavailable ? 'سمعتك' : (res.kind === 'off' || res.kind === 'wrong' || res.ok !== true) ? 'الإجابة محتاجة تعديل' : 'تمام') : '';
   return `<div class="screen" style="min-height:calc(100vh - 116px);display:flex;flex-direction:column">
     ${hrow}
     <div class="qbar" style="height:6px;margin-bottom:14px"><i style="width:${Math.round((S0.i / total) * 100)}%"></i></div>
@@ -18154,9 +18156,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.382';
+const APP_VER = '5.383';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '424b9b4';
+const BUILD_SHA = '5a8e646';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
