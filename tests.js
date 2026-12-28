@@ -1826,3 +1826,30 @@ check('المحادثة: تعليمة «متكررش قائمة الكلمات»
   assert(/Ask me one question/.test(s2), 'شال الكلام كله بدل القائمة');
   return 'تعليمة + حارس';
 });
+
+/* ================= ٥٫٣٤٠ (b24): كل رد بسؤال عربي ================= */
+check('المحادثة: كل رد بينتهي بسؤال عربي مصري واحد', () => {
+  const h = LFG.html;
+  const grab = (n) => { const at = h.indexOf('\nfunction ' + n + '('); const open = h.indexOf('{', at); let d = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') d++; else if (c === '}') { d--; if (!d) return h.slice(at, i + 2); } } throw new Error(n); };
+  const F = new Function([grab('talkStripList'), grab('talkHasAr'), grab('talkAskFor'), grab('talkFixReply')].join('\n') + '\nreturn { talkFixReply };')();
+  const ar = (x) => /[\u0600-\u06FF]/.test(x);
+  const a1 = F.talkFixReply('My friend will come with me.', 'My friend will come with me', 2, 'المواصلات');
+  assert(/[?؟]$/.test(a1.trim()) && ar(a1), 'مفيش سؤال عربي: ' + a1);
+  const a2 = F.talkFixReply('Good. Say one more sentence.', 'We will meet at six', 2, 'المواصلات');
+  assert(ar(a2.split(/\s+/).slice(-3).join(' ')), 'السؤال لسه إنجليزي: ' + a2);
+  const a3 = F.talkFixReply('جميل جدًا. هتقابل صاحبك فين؟', 'My friend will come with me', 2, 'x');
+  assert(a3 === 'جميل جدًا. هتقابل صاحبك فين؟', 'السؤال العربي اتغيّر: ' + a3);
+  const a4 = F.talkFixReply('Hi again! Today: hello · hi. Ask me one question.', '', 0, 'x');
+  assert(a4 === 'Hi again! Today: hello · hi. Ask me one question.', 'الدور الأول اتغيّر: ' + a4);
+  return '4 حالات';
+});
+
+check('٤٠١ الشبكة (auth-down) بيعمل إعادة محاولة', () => {
+  const h = LFG.html;
+  const at = h.indexOf('const kind = aiErrKind(e);');
+  const seg = h.slice(at, at + 1400);
+  assert(/kind === 'auth-down' && a < 1/.test(seg), 'auth-down مش بيعيد المحاولة');
+  assert(/setTimeout\(rr, 600\)/.test(seg), 'مفيش فاصل بين المحاولتين');
+  return 'auth-down × 2';
+});

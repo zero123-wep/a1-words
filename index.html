@@ -13126,7 +13126,8 @@ function coachMsgs(userText) {
 /* مدرّب محادثة حقيقي: اسم المتعلّم من حسابه، هدف الجلسة، تصحيح، صعوبة متزايدة — سطر إنجليزي واحد بس */
 const AI_TALK_SYS = 'You are a real English TUTOR running one short speaking session with an Egyptian A1 beginner named {NAME}. '
   + '(12) NEVER repeat the word list or the topic line after your first message. ONE question only, built on the LAST thing he said. If the lesson words are done, keep a normal A1 conversation going in the direction HE took it. '
-  + '(13) Follow him: if he talks about something else, stay there. Never drag him back to the topic.'
+  + '(13) Follow him: if he talks about something else, stay there. Never drag him back to the topic. '
+  + '(14) EVERY reply ends with exactly ONE question, and that question is in Egyptian Arabic (English only for the corrected sentence). No question = broken turn.'
   + 'Rules: (1) Simple A1 English: two short sentences (8 words max), then ONE easy question. '
   + '(2) If his sentence has a clear mistake (be, 3rd person s, past tense, preposition, word order), correct it in «say» and explain in one short Egyptian Arabic line in «note». '
   + '(3) If it is fine, «note» says «جملتك سليمة». '
@@ -13398,6 +13399,10 @@ async function aiCall(msgs, opt) {
         /* ٤٠١ الداخلية = فحص المصادقة جوه الدالة اتعثر، مش توكن غلط: مرتين بفاصل قصير */
         /* إعادة المحاولة على المنسّق (أول مزوّد) مرتين؛ الباقي محاولة زيادة واحدة بس —
            ممنوع نضرب ١٨ نداء بتوكن ميت */
+        if (kind === 'auth-down' && a < 1) {
+          await new Promise((rr) => setTimeout(rr, 600));
+          continue;
+        }
         if (kind === 'inner-unauthorized' && a < (i === 0 ? 2 : 1)) {
           await new Promise((rr) => setTimeout(rr, a === 0 ? 300 : 1200));
           continue;
@@ -13564,6 +13569,29 @@ function talkStripList(txt, assistantTurns) {
   s = s.replace(/\s{2,}/g, ' ').trim();
   return s;
 }
+/* كل رد لازم ينتهي بسؤال واحد بالعربي المصري — لو مفيش سؤال، أو السؤال إنجليزي، نضيف/نبدّل */
+function talkHasAr(x) { return /[\u0600-\u06FF]/.test(String(x || '')); }
+function talkAskFor(lastUser, topicAr) {
+  const s = String(lastUser || '').toLowerCase();
+  if (/\b(work|job|school|university|study)\b/.test(s)) return 'وبتشتغل أو بتدرس فين؟';
+  if (/\b(family|mother|father|brother|sister|son|daughter)\b/.test(s)) return 'وإيه أكتر حاجة بتحبها في عيلتك؟';
+  if (/\b(food|eat|drink|tea|coffee|rice|chicken)\b/.test(s)) return 'وبتحب تاكل إيه أكتر من ده؟';
+  if (/\b(home|house|room|flat|city|town|street)\b/.test(s)) return 'وإيه أحسن حاجة في المكان اللي ساكن فيه؟';
+  if (/\b(morning|evening|night|time|hour|day)\b/.test(s)) return 'وبتعمل إيه بعد كده عادةً؟';
+  if (/\b(friend|friends|meet)\b/.test(s)) return 'وبتقابلهم فين عادةً؟';
+  const t = String(topicAr || '').trim();
+  return t ? ('وكمّل معايا: قولّي حاجة تانية عن ' + t + '؟') : 'وكمّل معايا: قولّي حاجة تانية عن يومك؟';
+}
+function talkFixReply(txt, lastUser, assistantTurns, topicAr) {
+  let s = talkStripList(txt, assistantTurns);
+  /* الافتتاحية ليها سؤالها جوّاها — الحارس بيبدأ من أول رد بعده */
+  if ((assistantTurns || 0) < 1) return s;
+  const parts = s.split(/(?<=[.!?؟])\s+/).filter(Boolean);
+  const lastQ = parts.length && /[?؟]\s*$/.test(parts[parts.length - 1]) ? parts[parts.length - 1] : '';
+  if (!lastQ) { s = (s.replace(/\s+$/, '') + ' ' + talkAskFor(lastUser, topicAr)).trim(); return s; }
+  if (!talkHasAr(lastQ)) { s = parts.slice(0, -1).join(' ').trim() + ' ' + talkAskFor(lastUser, topicAr); return s.trim(); }
+  return s;
+}
 function talkGreet(t) {
   const w = (t && t.words) || 'everyday English';
   const d = todayKey();
@@ -13651,7 +13679,8 @@ function talkSend() {
     }
     const idx = TALK.msgs.length;
     const _aTurns = TALK.msgs.filter((m) => m.role === 'assistant').length;
-    const _say = talkStripList(turn.say, _aTurns);
+    const _lastUser = (TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || {}).content || '';
+    const _say = talkFixReply(turn.say, _lastUser, _aTurns, (TALK.t && (TALK.t.ar || TALK.t.name)) || '');
     TALK.msgs.push({ role: 'assistant', say: _say || turn.say, note: turn.note, ask: turn.ask, content: _say || turn.say });
     TALK.busy = false; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -15914,9 +15943,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.339';
+const APP_VER = '5.340';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '71a32a5';
+const BUILD_SHA = '1153ba4';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
