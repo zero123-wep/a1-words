@@ -175,7 +175,7 @@ function cnt(n, kind) {
     mistake: ['غلطة واحدة', 'غلطتين', 'غلطات', 'غلطة']
   }[kind];
   if (!F) return fmt(n);
-  if (N === 0) return '٠ ' + F[3];
+  if (N === 0) return fmt(0) + ' ' + F[3];   /* b32: الصفر زي باقي الأرقام — مفيش صفر هندي */
   if (N === 1) return F[0];
   if (N === 2) return F[1];
   if (N <= 10) return fmt(N) + ' ' + F[2];
@@ -1163,7 +1163,149 @@ function runResumeCard() {
 }
 
 /* كارت التوصية: بيبان دايمًا — حتى لو هدف النهاردة خلص ومفيش كلمات مستحقة (B7) */
+/* ===== b32: التوصية من الموديل، مش من نسبة =====
+   الموديل بياخد آخر ٥٠ غلطة من دفتر الأخطاء + تغطية المهارات وآخر فتح + الوحدة الحالية،
+   ويرجّع درس واحد بالاسم وسطر واحد بالعامية يقول ضعفه بالدليل. الدقة مش داخلة في الاختيار
+   ولا بتظهر في الكارت. الكارت المحسوب بيظهر فورًا، ولما الرد يوصل بيتبدّل بهدوء. */
+function recoCatalog() {
+  const out = [];
+  SKILL_ORDER.forEach((k) => {
+    let ls = [];
+    try { ls = skillLessonList(k) || []; } catch (e) { ls = []; }
+    out.push({ k: k, name: (SKMETA[k] || {}).name || k, lessons: ls.map((l) => ({ id: String(l.id), title: String(l.title || ''), done: !!l.done })) });
+  });
+  return out;
+}
+function recoMistakes(limit) {
+  const out = [];
+  try {
+    const keys = Object.keys(S.mistakes || {});
+    keys.sort((x, y) => (Number((S.mistakes[y] || {}).t || 0) - Number((S.mistakes[x] || {}).t || 0)));
+    keys.slice(0, limit || 50).forEach((id) => {
+      const m = S.mistakes[id] || {};
+      const w = BYID[id];
+      out.push({ word: w ? w.en : id, wrote: String(m.s || '').slice(0, 80), right: String(m.c || (w ? w.en : '')).slice(0, 80) });
+    });
+  } catch (e) {}
+  return out;
+}
+function recoFacts() {
+  const cat = recoCatalog();
+  const cov = cat.map((s) => ({ skill: s.name, lessonsDone: s.lessons.filter((l) => l.done).length, lessonsTotal: s.lessons.length,
+    daysSinceLastOpen: (function () { const st = (S.sk && S.sk[s.k]) || {}; return st.last ? Math.floor((Date.now() - st.last) / 86400000) : null; })() }));
+  let unitNow = 0;
+  try { const u = UNITS.find((x) => !unitPassed(x.id)); unitNow = u ? (UNITS.findIndex((x) => x.id === u.id) + 1) : UNITS.length; } catch (e) { unitNow = 0; }
+  return { cat: cat, cov: cov, mistakes: recoMistakes(50), unitNow: unitNow, seen: (S.recoSeen || []).slice(-2) };
+}
+function recoParse(raw) {
+  const s = String(raw || '').replace(/```/g, ' ').trim();
+  const i = s.indexOf('{'), j = s.lastIndexOf('}');
+  if (i < 0 || j <= i) return null;
+  try {
+    const o = JSON.parse(s.slice(i, j + 1));
+    if (!o || typeof o !== 'object') return null;
+    return { skill: String(o.skill || '').trim(), lesson: String(o.lesson || '').trim(), line: String(o.line || '').replace(/\s+/g, ' ').trim() };
+  } catch (e) { return null; }
+}
+/* مطابقة الدرس: بالعنوان أو بالمعرّف — ولا حاجة، الرد بيترفض */
+function recoFind(o) {
+  const cat = recoCatalog();
+  const want = String(o.lesson || '').toLowerCase().trim();
+  if (!want) return null;
+  for (const s of cat) {
+    for (const l of s.lessons) {
+      const t = l.title.toLowerCase().trim();
+      if (t === want || l.id === want) return { k: s.k, id: l.id, title: l.title, skill: s.name };
+    }
+  }
+  for (const s of cat) {
+    for (const l of s.lessons) {
+      const t = l.title.toLowerCase().trim();
+      if (t && (t.indexOf(want) > -1 || want.indexOf(t) > -1)) return { k: s.k, id: l.id, title: l.title, skill: s.name };
+    }
+  }
+  return null;
+}
+function recoLineOk(line) {
+  const t = String(line || '');
+  if (!t || t.length < 8 || t.length > 170) return false;
+  if (!/[؀-ۿ]/.test(t)) return false;          /* لازم عامية عربية */
+  if (/[%٪]/.test(t)) return false;                      /* ممنوع نسبة */
+  if (/دقت|نسبة|accuracy/i.test(t)) return false;        /* ممنوع كلام عن الدقة */
+  if (/مش متاح|جرّب تاني|جرّب بعدين|وصلت الحد|بكرة/.test(t)) return false;
+  return true;
+}
+function recoSig() {
+  try {
+    let done = 0;
+    recoCatalog().forEach((s) => { done += s.lessons.filter((l) => l.done).length; });
+    return [done, bookCount(), studiedToday(), Object.keys(S.words || {}).length].join(':');
+  } catch (e) { return '0'; }
+}
+let RECO_BUSY = 0, RECO_LAST_TRY = 0;
+function recoFresh() {
+  const r = S.reco;
+  if (!r || r.d !== todayKey() || !r.line) return null;
+  if (r.sig !== recoSig()) return null;   /* التقدم اتغيّر = توصية جديدة */
+  if (!recoLineOk(r.line)) return null;
+  const hit = recoFind({ lesson: r.title });
+  if (!hit) return null;
+  return { k: hit.k, id: hit.id, title: hit.title, skill: hit.skill, line: r.line };
+}
+function recoKick() {
+  try {
+    if (typeof aiOnline !== 'function' || !aiOnline()) return;
+    const sig = recoSig();
+    if (recoFresh()) return;
+    if (RECO_BUSY) return;
+    if (Date.now() - RECO_LAST_TRY < 45000) return;
+    RECO_BUSY = 1; RECO_LAST_TRY = Date.now();
+    const f = recoFacts();
+    const catTxt = f.cat.map((s) => s.name + ': ' + s.lessons.map((l) => l.title + (l.done ? ' (خلصه)' : '')).join(' | ')).join('\n');
+    const covTxt = f.cov.map((c) => c.skill + ' ' + c.lessonsDone + '/' + c.lessonsTotal + (c.daysSinceLastOpen == null ? ' (ما اتفتحش)' : ' (آخر فتح قبل ' + c.daysSinceLastOpen + ' يوم)')).join(' · ');
+    const misTxt = f.mistakes.length
+      ? f.mistakes.map((m) => '- ' + m.word + ' | كتب: ' + m.wrote + ' | الصح: ' + m.right).join('\n')
+      : '(مفيش غلطات محفوظة)';
+    const msg = 'TASK: pick ONE lesson for this A1 Egyptian learner and explain the real weakness with evidence.\n'
+      + 'Return ONLY JSON: {"skill":"<اسم المهارة>","lesson":"<عنوان الدرس بالحرف من القايمة>","line":"<سطر واحد بالعامية المصرية>"}\n'
+      + 'RULES: (1) the lesson MUST be copied exactly from the catalog below and must NOT be marked (خلصه) unless nothing else fits. '
+      + '(2) line: one sentence, Egyptian colloquial, max 18 words, names the concrete mistake with its evidence (a word he wrote or a structure), and says what to do. '
+      + '(3) NEVER mention percentages, accuracy, scores or numbers of correct answers. '
+      + '(4) No greeting, no praise, no emoji. '
+      + '(5) If the mistake log is empty, say that in one short sentence and pick the next lesson in his current unit. '
+      + '(6) Do not suggest: ' + (f.seen.length ? f.seen.join(' , ') : '(none)') + '.\n'
+      + 'CATALOG:\n' + catTxt + '\n'
+      + 'SKILL COVERAGE: ' + covTxt + '\n'
+      + 'CURRENT UNIT: ' + f.unitNow + '\n'
+      + 'LAST MISTAKES (newest first):\n' + misTxt;
+    aiQueue(() => aiCall(coachMsgs(msg), { timeout: 16000, maxTokens: 260 }), 0).then((raw) => {
+      RECO_BUSY = 0;
+      const o = recoParse(raw);
+      if (!o) return;
+      if (!recoLineOk(o.line)) return;
+      const hit = recoFind(o);
+      if (!hit) return;
+      const seen = Array.isArray(S.recoSeen) ? S.recoSeen : [];
+      if (seen.indexOf(hit.title) > -1) return;   /* مش هنكرر نفس التوصية */
+      S.reco = { d: todayKey(), sig: recoSig(), title: hit.title, k: hit.k, id: hit.id, line: o.line, at: Date.now() };
+      S.recoSeen = seen.concat([hit.title]).slice(-4);
+      save();
+      try { if (route && route.name === 'home') render(); } catch (e) {}
+    }).catch(() => { RECO_BUSY = 0; });
+  } catch (e) { RECO_BUSY = 0; }
+}
 function homeRecoCard() {
+  const m = (function () { try { return recoFresh(); } catch (e) { return null; } })();
+  if (m) {
+    return `<div class="card" style="margin-top:12px;padding:14px 15px">
+      <div class="between"><b style="font-size:13px">التوصية</b><span class="kbd">من اللي بتغلط فيه</span></div>
+      <div class="row" style="gap:9px;align-items:flex-start;margin-top:8px">
+        <span class="lead" style="width:34px;height:34px;border-radius:11px;background:${mdSkillBg(m.k)};color:${mdSkillColor(m.k)};flex:none">${ico((SKMETA[m.k] || {}).ic || 'bolt', 17)}</span>
+        <span class="grow" style="min-width:0"><b style="font-size:14px;display:block">${bdi(m.title)}</b><span class="kbd" style="display:block;line-height:1.8">${bdi(m.line)}</span></span>
+      </div>
+      <button class="btn primary full" style="margin-top:11px;padding:13px" data-sklesson="${m.k}:${m.id}">${ico('play', 16)} افتح الدرس</button>
+    </div>`;
+  }
   let t = null;
   try { t = nextTarget(); } catch (e) { return ''; }
   if (!t) return '';
@@ -1172,7 +1314,7 @@ function homeRecoCard() {
   const name = done ? 'جلسة قراءة' : t.title;
   const action = done ? 'data-skgo="read"' : (t.id !== '' ? `data-sklesson="${t.k}:${t.id}"` : `data-skgo="${t.k}"`);
   return `<div class="card" style="margin-top:12px;padding:14px 15px">
-    <div class="between"><b style="font-size:13px">التوصية</b><span class="kbd">أضعف مهارة من السبعة</span></div>
+    <div class="between"><b style="font-size:13px">التوصية</b><span class="kbd">${done ? 'الخطوة الجاية' : 'أقل مهارة اتشغلت'}</span></div>
     <div class="row" style="gap:9px;align-items:center;margin-top:8px">
       <span class="lead" style="width:34px;height:34px;border-radius:11px;background:${mdSkillBg(t.k)};color:${mdSkillColor(t.k)};flex:none">${ico((SKMETA[t.k] || {}).ic || 'bolt', 17)}</span>
       <span class="grow" style="min-width:0"><b style="font-size:14px;display:block">${bdi(done ? name : (SKMETA[t.k] || {}).name || name)}</b><span class="kbd" style="display:block;line-height:1.7">${bdi(done ? skillWhy(w) : (t.title ? 'الدرس: ' + t.title + ' — ' : '') + skillWhy(w))}</span></span>
@@ -1187,19 +1329,20 @@ function homeRecoCard() {
 const SKILL_ORDER = ['word', 'grammar', 'listen', 'read', 'write', 'pron', 'speak'];
 function skillAccPct(k) { const st = (S.sk && S.sk[k]) || {}; return st.n ? Math.round(((st.ok || 0) / st.n) * 100) : null; }
 function skillNeed(k) {
+  /* b32: الدقة خرجت من المعادلة نهائي — الاختيار من التغطية والإهمال بس،
+     واللي بيقترح الدرس بالاسم هو الموديل (recoKick). */
   let cov = 0;
   try {
     const l = skillLessonList(k);
     const d = l.filter((x) => x.done).length;
     cov = l.length ? Math.round((d / l.length) * 100) : 0;
   } catch (e) { cov = 0; }
-  const acc = skillAccPct(k);
+  const acc = skillAccPct(k);   /* للعرض الداخلي بس — مش داخل الاختيار */
   const st = (S.sk && S.sk[k]) || {};
   const last = st.last || 0;
   const days = last ? Math.max(0, Math.floor((Date.now() - last) / 86400000)) : 99;
   const neglect = Math.min(30, days * 3);
-  const accGap = acc == null ? 50 : Math.max(0, 100 - acc);
-  return { k: k, need: Math.round((100 - cov) * 0.5 + accGap * 0.35 + neglect * 0.15), cov: cov, acc: acc, days: days };
+  return { k: k, need: Math.round((100 - cov) * 0.8 + neglect * 0.2), cov: cov, acc: acc, days: days };
 }
 function skillWeakest() {
   const all = SKILL_ORDER.map(skillNeed).sort((a, b) => (b.need - a.need) || (SKILL_ORDER.indexOf(a.k) - SKILL_ORDER.indexOf(b.k)));
@@ -1220,10 +1363,9 @@ function skillWhy(w) {
   if (!w) return '';
   if (w.k === 'word' && wordsFinished()) return 'خلصت الكلمات، الأفضل دلوقتي جلسة قراءة';
   const bits = [];
-  if (w.acc != null) bits.push('دقتك فيها ' + fmt(w.acc) + '٪');
   if (w.cov > 0) bits.push('شغّلت ' + fmt(w.cov) + '٪ من دروسها');
   if (!w.cov) bits.push('لسه ما فتحتش دروسها');
-  if (w.acc == null && w.cov > 0) bits.push('لسه ما اتمرنتش عليها');
+  if (w.cov > 0 && w.days >= 7) bits.push('بقالها فترة محتاجة شغل');
   if (w.days >= 99) bits.push('أول مرة تفتحها');
   else if (w.days > 6) bits.push('بقالك ' + fmt(w.days) + ' يوم بعيد عنها');
   return bits.join(' · ');
@@ -1276,6 +1418,37 @@ function homeSessionLine(todayN, dueN, leftN, answersN) {
 /* ===== سطر جلسة النهاردة =====
    بيتصاغ من أرقام الجلسة الحقيقية: الموديل بيصيغه لو متاح، ومن غير موديل بيتجمّع من نفس
    الأرقام بجملة واحدة صادقة — مفيش جملة ثابتة بتتعرض كأنها قراءة لحالتك. */
+/* ===== b32: خطة النهاردة من اللي مستحق فعلًا =====
+   مش رقم ثابت: المستحق + الجديد اللي يناسبه، ومعه عدد اللي في دفتر الأخطاء واللي على وشك تنسى. */
+function wordsTouchedToday() {
+  try {
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    const t0 = d.getTime();
+    let n = 0;
+    Object.keys(S.words || {}).forEach((id) => { const s = S.words[id]; if (s && Number(s.last || 0) >= t0) n++; });
+    return n;
+  } catch (e) { return 0; }
+}
+function staleWords() {
+  let n = 0;
+  try {
+    const now = Date.now(), t = todayKey();
+    Object.keys(S.words || {}).forEach((id) => {
+      const s = S.words[id]; if (!s) return;
+      const m = mrec(s);
+      if (m.reps > 0 && m.last && (now - Number(m.last)) > 7 * 86400000 && !(m.due <= t)) n++;
+    });
+  } catch (e) {}
+  return n;
+}
+function todayPlan() {
+  const due = dueWords().length;
+  const mistakes = (typeof bookCount === 'function') ? bookCount() : 0;
+  const stale = staleWords();
+  const cap = Math.max(1, Number(S.goal) || 20);
+  const fresh = Math.max(0, Math.min(12, cap - due));
+  return { due: due, mistakes: mistakes, stale: stale, fresh: fresh, cap: cap, target: due + fresh };
+}
 function homeLineNums() {
   const todayN = studiedToday();
   return {
@@ -1385,12 +1558,19 @@ function screenHome() {
   const leftN = Math.max(0, S.goal - wordsN);
   const nearM = closestToMastery();
   const masteredN = (typeof masteredCount === 'function') ? masteredCount() : 0;
-  const goalPct = clamp(Math.round((wordsN / S.goal) * 100), 0, 100);
+  /* b32: الخطة من المستحق فعلًا، والتقدم محسوب على الخطة نفسها */
+  const plan = (function () { try { return todayPlan(); } catch (e) { return { due: dueN, mistakes: 0, stale: 0, fresh: Math.max(0, S.goal - dueN), cap: S.goal, target: Math.max(1, S.goal) }; } })();
+  const planDone = wordsTouchedToday();
+  const goalPct = clamp(Math.round((planDone / Math.max(1, plan.target)) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
-  const goalMet = wordsN > 0 && wordsN >= S.goal;
-  /* مفيش رقم ناقص أحسن من رقم غلط: السطر بيسمّي الكلمة بس، من غير عدّ استدعاء/إنتاج */
-  const HL = heroLines({ wordsN: wordsN, goalMet: goalMet, goal: S.goal, todayN: todayN, nearM: nearM });
-  const heroBig = HL.big, heroSub = HL.sub;
+  const goalMet = planDone > 0 && planDone >= plan.target;
+  const heroBig = plan.due
+    ? fmt(plan.due) + ' كلمة مستحقة'
+    : (plan.fresh ? fmt(plan.fresh) + ' كلمة جديدة النهاردة' : 'كمّل من حيث وقفت');
+  /* الأرقام كلها في الشرائح فوق — السطر هنا بيقول الخطوة الجاية بس، مفيش تكرار */
+  const heroSub = plan.due
+    ? (plan.fresh ? 'وبعدها ' + fmt(plan.fresh) + ' كلمة جديدة' : 'مراجعة النهاردة كلها')
+    : (plan.fresh ? 'من كلمات جديدة لسه ما شفتهاش' : 'من اللي خلصته قبل كده');
 
   /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
   const shown = name || 'صاحب الحساب';
@@ -1431,7 +1611,7 @@ function screenHome() {
   const planPct = Math.round((unitsDone / UNITS.length) * 100);
 
   return `<div class="screen">
-    ${newCount() ? `<button class="card" data-go="new" style="width:100%;margin-top:10px;padding:11px 13px;text-align:right;font-family:inherit;display:flex;align-items:center;gap:9px"><span style="width:8px;height:8px;border-radius:50%;background:var(--rose);flex:none"></span><span style="font-size:13px;font-weight:700">${newCount() === 1 ? 'فيه تحديث جديد' : (newCount() === 2 ? 'فيه تحديثين جداد' : 'فيه ' + fmt(newCount()) + ' تحديثات جديدة')}</span></button>` : ''}<div class="md">
+    <div class="md">
     <div class="head">
       <div class="l">
         <div class="avatar">${name ? name.slice(0, 1) : ico('user', 20)}</div>
@@ -1442,14 +1622,19 @@ function screenHome() {
       </div>
       <div class="row" style="gap:8px">
         <span class="chip amber">${ico('fire', 15)} ${S.streak ? fmt(S.streak) + ' يوم' : 'لسه'}</span>
-        <button class="iconbtn solid" aria-label="الإعدادات" data-go="settings" style="position:relative">${ico('gear', 19)}${newCount() ? '<span style="position:absolute;top:5px;left:7px;width:8px;height:8px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 2px var(--surface)"></span>' : ''}</button>
+        <button class="iconbtn solid" aria-label="الإعدادات" data-go="settings">${ico('gear', 19)}</button>
       </div>
     </div>
 
     <div class="homehero" style="background:linear-gradient(165deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:var(--r);padding:16px;color:#fff;box-shadow:0 20px 34px -24px rgba(91,52,232,.95)">
       <div class="row" style="justify-content:space-between;gap:10px">
         <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.85)">جلسة النهاردة${live ? ' · جولة أولى ' + fmt(stepNow) + ' / ' + fmt(stepAll) : ''}</span>
-        <span class="chip" style="height:26px;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:11.5px;padding:0 10px">${ico('clock', 13)} ${cnt(Math.max(3, Math.round(S.goal / 2.5)), 'min')}</span>
+        <span class="chip" style="height:26px;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:11.5px;padding:0 10px">${ico('clock', 13)} ${cnt(Math.max(3, Math.round(plan.target / 2.5)), 'min')}</span>
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
+        <span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">مستحقة ${fmt(plan.due)}</span>
+        ${plan.mistakes ? `<span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">دفتر الأخطاء ${fmt(plan.mistakes)}</span>` : ''}
+        ${plan.stale ? `<span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">هتنساها ${fmt(plan.stale)}</span>` : ''}
       </div>
       <div class="row" style="gap:12px;margin-top:6px;align-items:center">
         <div class="grow">
@@ -1459,10 +1644,10 @@ function screenHome() {
         <div style="text-align:center"><div style="position:relative;width:72px;height:72px;margin:0 auto">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
           <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span>${fmt(goalPct)}%</span></div>
-        </div>${wordsN ? `<div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${fmt(wordsN)} كلمة اتعلمتها النهاردة</div>` : ''}</div>
+        </div><div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${fmt(planDone)} من ${fmt(plan.target)} النهاردة</div></div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
-      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
+      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : (plan.due ? 'ابدأ ' + fmt(plan.due) + ' مستحقة' : (plan.fresh ? 'ابدأ ' + fmt(plan.fresh) + ' جديدة' : 'ابدأ جلسة النهاردة'))} ${ico('arrow', 19)}</button>
     </div>
 
     ${homeRecoCard()}
@@ -2641,13 +2826,15 @@ function mergeScreen() {
       <p class="sub" style="margin-top:4px">قبل ما نكمّل — مفيش دمج من غير موافقتك</p>
     </div>
     <div class="card" style="padding:15px;text-align:right">
-      <div class="between"><b style="font-size:13px">${m.unknownOwner ? 'على الجهاز' : 'على الجهاز (حساب تاني)'}</b><span class="kbd">${cnt(m.localN, 'word')} · ${cnt(m.localBook, 'word')} في الدفتر</span></div>
-      <div class="between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:13px">حسابك على السحابة</b><span class="kbd">${cnt(m.cloudN, 'word')} محفوظة</span></div>
+      <div class="between" style="gap:10px"><span class="kbd" style="font-size:12px;font-weight:600">${m.unknownOwner ? 'على الجهاز' : 'على الجهاز (حساب تاني)'}</span><span class="mval">${fmt(m.localN)} كلمة</span></div>
+      <div class="between" style="margin-top:4px"><span class="kbd" style="font-size:12px;font-weight:600">دفتر الأخطاء على الجهاز</span><span class="mval">${cnt(m.localBook, 'mistake')}</span></div>
+      <div class="between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);gap:10px"><span class="kbd" style="font-size:12px;font-weight:600">حسابك على السحابة</span><span class="mval">${fmt(m.cloudN)} كلمة</span></div>
+      <div class="between" style="margin-top:4px"><span class="kbd" style="font-size:12px;font-weight:600">دفتر الأخطاء على السحابة</span><span class="mval">${cnt(m.cloudBook, 'mistake')}</span></div>
     </div>
-    <button class="btn primary full" data-merge="newest" style="margin-top:14px">حدّث الأحدث</button>
-    <p class="kbd" style="text-align:center;margin-top:6px">لكل جزء على حدة (كلمات · دروس · دفتر · إحصاءات) الأحدث هو اللي بيفوز. مفيش حاجة بتضيع.</p>
-    <button class="btn full" data-merge="cloud" style="margin-top:10px">استخدم نسخة حسابي</button>
-    <p class="kbd" style="text-align:center;margin-top:6px">نسخة الجهاز بتتحفظ كنسخة احتياطية جوه التطبيق قبل الاستبدال.</p>
+    <button class="btn primary full" data-merge="cloud" style="margin-top:14px">استخدم نسخة حسابي</button>
+    <p class="mnote">التقدّم اللي على السحابة هو اللي هيفضل على كل أجهزتك، ونسخة الجهاز بتتحفظ كنسخة احتياطية جوه التطبيق قبل الاستبدال.</p>
+    <button class="btn ghost full" data-merge="newest" style="margin-top:12px">حدّث الأحدث</button>
+    <p class="mnote">كل جزء لوحده (كلمات · دروس · دفتر · إحصاءات) الأحدث فيه بيفوز — مفيش حاجة بتضيع.</p>
   </div></div>`;
 }
 function mergeDo(kind) {
@@ -2861,17 +3048,13 @@ function screenSettings() {
   return `<div class="screen"><div class="md">
     <p class="h1">الإعدادات</p>
     <p class="sub">شكل التطبيق والصوت وبياناتك</p>
-    <button class="card" data-go="new" style="width:100%;margin-top:10px;padding:13px 15px;display:flex;align-items:center;gap:10px;font-family:inherit;text-align:right;color:var(--ink)">
-      <span class="wico">${ico('bolt', 16)}</span>
-      <span style="flex:1"><b style="font-size:13.5px;display:block">الجديد في المنصة</b><span class="kbd">${fmt(CHANGELOG.length)} تغيير بتاريخه — وشوف إيه اللي اتغيّر في دروسك</span></span>
-      ${ico('chev', 14)}
-    </button>
 
 
     <div class="card" style="margin-top:12px;padding:16px">
       <div class="between"><b style="font-size:13.5px">النطق والأصوات</b>
         <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:12px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
-      <div class="between" style="margin-top:18px"><b style="font-size:13.5px">الهدف اليومي</b><span class="chip">${cnt(S.goal, 'word')}</span></div>
+      <div class="between" style="margin-top:18px"><b style="font-size:13.5px">أقصى كلمات جديدة في اليوم</b><span class="chip">${fmt(S.goal)} جديدة</span></div>
+      <p class="kbd" style="margin-top:6px;line-height:1.8">ده سقف الجديد بس — المستحق للمراجعة بيتحسب لوحده كل يوم من اللي محتاجك فعلًا.</p>
       <input type="range" id="goal" min="5" max="60" step="5" value="${S.goal}" style="width:100%;margin-top:14px;accent-color:var(--violet)" />
       <div class="between" style="margin-top:6px;font-size:11.5px;color:var(--ink3);font-weight:700"><span>${fmt(5)}</span><span>${fmt(60)}</span></div>
     </div>
@@ -14848,7 +15031,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.350';
+const APP_VER = '5.351';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -15019,6 +15202,8 @@ function render() {
   try { attrsLatin(app); } catch (e) { failNote('خصائص لاتينية', e); }
   app.classList.toggle('still', sameRoute);
   bind();
+  /* b32: نداء التوصية بعد أول رسم — الموديل مش في المسار الحرج */
+  if (route.name === 'home') { try { setTimeout(() => { try { recoKick(); } catch (e) {} }, 60); } catch (e) {} }
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
   if (route.name === 'session' && sess && sess.i >= sess.q.length && !sess.celebrated) { sess.celebrated = true; burst(); sfx('level'); }
   if (route.name === 'home') { try { homeAnimate(); } catch (e) {} }
@@ -15410,7 +15595,7 @@ function bind() {
     plan().min = +b.dataset.sessionMin; save(); render(); toast('طول الجلسة اتغيّر');
   }));
   const goal = $('#goal');
-  if (goal) goal.addEventListener('change', () => { S.goal = +goal.value; save(); toast('الهدف اليومي: ' + S.goal); });
+  if (goal) goal.addEventListener('change', () => { S.goal = +goal.value; save(); try { S.reco = null; } catch (e) {} toast('أقصى جديد في اليوم: ' + S.goal + ' كلمة'); });
   const sb = $('#soundBtn');
   if (sb) sb.addEventListener('click', () => { S.sound = !S.sound; save(); render(); });
   app.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {

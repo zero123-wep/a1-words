@@ -651,7 +651,9 @@ check('الأرقام الكبيرة لاتينية، وسطور الرئيسي�
 });
 
 check('هيرو الجلسة: اللي عمله النهاردة الأول، ونظام أرقام واحد للكارت', () => {
-  assert(/const goalMet = wordsN > 0 && wordsN >= S\.goal;/.test(html), 'goalMet مش مبني على الكلمات المتدرّسة (كان بيقارن إجابات بهدف كلمات)');
+  /* b32: الهيرو بقى مبني على خطة النهاردة (مستحق + جديد) مش على رقم هدف ثابت */
+  assert(/const goalMet = planDone > 0 && planDone >= plan\.target;/.test(html), 'goalMet مش مبني على خطة النهاردة');
+  assert(/function todayPlan\(\)/.test(html), 'مفيش خطة النهاردة');
   assert(html.indexOf("'خلصت هدف النهاردة ✓'") >= 0, 'عنوان الهيرو مش بيقول خلصت');
   assert(/quizScopeText\('__all__', true\)/.test(html), 'سطر الشامل لسه بنظام تاني');
   assert(/font-size:22px;font-weight:600;letter-spacing:\.3px/.test(html), 'سطر وحدة A1 لسه تقيل');
@@ -2407,4 +2409,81 @@ check('b31b: الفيديو بيشتغل من youtube-nocookie', () => {
   assert(src.indexOf("'https://www.youtube.com/embed/'") < 0, 'لسه فيه embed قديم');
   assert(/iv_load_policy=3/.test(src), 'مفيش إخفاء للتعليقات');
   return 'nocookie + rel=0 + iv_load_policy=3';
+});
+
+/* ---------- b32: الرئيسية الذكية ---------- */
+check('b32: الدقة خرجت من معادلة التوصية', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = (src.match(/function skillNeed\(k\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(fn, 'skillNeed مش موجودة');
+  assert(fn.indexOf('accGap') < 0, 'لسه فيه accGap جوه المعادلة');
+  assert(!/need: Math\.round\([^)]*acc/.test(fn), 'الدقة لسه داخلة في need');
+  assert(/\(100 - cov\) \* 0\.8/.test(fn), 'الأوزان مش تغطية ٨٠٪ + إهمال ٢٠٪');
+  const why = (src.match(/function skillWhy\(w\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(why && why.indexOf('دقتك') < 0, 'skillWhy لسه بيقول «دقتك»');
+  return 'تغطية + إهمال بس';
+});
+check('b32: التوصية بتيجي من الموديل بالاسم وبالدليل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  ['function recoKick', 'function recoFresh', 'function recoParse', 'function recoLineOk', 'function recoFind', 'function recoCatalog', 'function recoMistakes'].forEach((f) => {
+    assert(src.indexOf(f) > -1, 'مفيش ' + f);
+  });
+  const card = (src.match(/function homeRecoCard\(\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(card && /recoFresh\(\)/.test(card), 'الكارت مش بيقرا توصية الموديل');
+  assert(/data-sklesson="\$\{m\.k\}:\$\{m\.id\}"/.test(card), 'زرار الكارت مش بيفتح الدرس اللي الموديل اختاره');
+  assert(/aiCall\(coachMsgs\(msg\)/.test(src), 'النداء مش على نفس سلسلة المزودين');
+  assert(/recoMistakes\(50\)/.test(src), 'آخر ٥٠ غلطة مش داخلة المعطيات');
+  assert(/S\.recoSeen/.test(src) && /seen\.indexOf\(hit\.title\)/.test(src), 'مفيش منع تكرار التوصية');
+  return 'اسم الدرس + سطر الدليل + منع التكرار';
+});
+check('b32: حارس سطر التوصية بيرفض النسبة والنص الإنجليزي والرسائل الممنوعة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = (src.match(/function recoLineOk\(line\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(fn, 'recoLineOk مش موجودة');
+  const f = new Function(fn + '; return recoLineOk;')();
+  assert(f('بتنسى الـ-s في الفعل مع he/she — افتح درس الأفعال الشائعة') === true, 'سطر عادي اترفض');
+  assert(f('دقتك ٥٩٪ في القواعد') === false, 'سطر فيه نسبة عدّى');
+  assert(f('accuracy 59 percent') === false, 'سطر إنجليزي عدّى');
+  assert(f('جرّب تاني بعدين') === false, 'رسالة ممنوعة عدّت');
+  assert(f('') === false, 'سطر فاضي عدّى');
+  return 'نسبة/إنجليزي/منع = مرفوض';
+});
+check('b32: خطة النهاردة من المستحق فعلًا مش رقم ثابت', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = (src.match(/function todayPlan\(\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(fn, 'مفيش todayPlan');
+  assert(/dueWords\(\)\.length/.test(fn) && /bookCount\(\)/.test(fn) && /staleWords\(\)/.test(fn), 'الخطة مش بتقرا المستحق/الدفتر/اللي هتنساه');
+  assert(/target: due \+ fresh/.test(fn), 'الهدف مش مستحق + جديد');
+  const home = (src.match(/function screenHome\(\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(home && /plan\.due/.test(home) && /plan\.mistakes/.test(home) && /plan\.stale/.test(home), 'الكارت مش بيعرض التلاتة');
+  assert(home.indexOf('هدفك النهاردة ') < 0, 'لسه بيعرض «هدفك النهاردة» كرقم ثابت');
+  return 'مستحق + دفتر + هتنساها';
+});
+check('b32: مفيش بانر تحديثات ولا صفر هندي ولا هدف شعار', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const home = (src.match(/function screenHome\(\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(home && home.indexOf('data-go="new"') < 0, 'لسه فيه بانر تحديثات على الرئيسية');
+  const set = (src.match(/function screenSettings\(\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(set && set.indexOf('الجديد في المنصة') < 0, 'لسه كارت «الجديد في المنصة» في الإعدادات');
+  assert(set && /أقصى كلمات جديدة في اليوم/.test(set), 'السلايدر لسه «الهدف اليومي»');
+  const cntSrc = (src.match(/function cnt\(n, kind\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(cntSrc && cntSrc.indexOf('٠ ') < 0, 'لسه فيه صفر عربي-هندي في cnt');
+  assert(/if \(N === 0\) return fmt\(0\)/.test(cntSrc), 'الصفر مش بالـformatter الموحّد');
+  return 'صفر بانر · صفر هندي';
+});
+check('b32: مودال الدمج — قرار أساسي واحد وأرقام القرار هي الأبرز', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const m = (src.match(/function mergeScreen\(\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(m, 'mergeScreen مش موجودة');
+  const cloud = m.indexOf('data-merge="cloud"'), newest = m.indexOf('data-merge="newest"');
+  assert(cloud > -1 && newest > -1 && cloud < newest, 'ترتيب القرارين غلط');
+  assert(/class="btn primary full" data-merge="cloud"/.test(m), '«استخدم نسخة حسابي» مش أساسي');
+  assert(/class="btn ghost full" data-merge="newest"/.test(m), '«حدّث الأحدث» لسه أساسي');
+  assert((m.match(/class="mnote"/g) || []).length === 2, 'مفيش سطر نتيجة تحت كل قرار');
+  assert((m.match(/class="mval"/g) || []).length === 4, 'أرقام القرار مش على ستايل mval');
+  assert(m.indexOf("cnt(m.localBook, 'word')") < 0, 'دفتر الأخطاء لسه بيتقاس بـ«كلمة»');
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.mval\{font-size:15px;font-weight:800;color:var\(--ink\)/.test(css), 'mval مش 15px/800 بلون الحبر');
+  assert(/\.mnote\{font-size:12\.5px/.test(css), 'mnote مش 12.5px');
+  return 'أساسي واحد + ٤ أرقام 15px/800';
 });
