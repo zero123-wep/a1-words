@@ -5353,7 +5353,7 @@ function speechPanel(res, opts) {
   const tryLine = (!ok && verdict && verdict.tryLine) ? String(verdict.tryLine) : '';
   return `<div class="fb ${unavail ? '' : (ok ? 'ok' : 'warn')}">
     <b>${unavail ? 'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' : (ok ? 'تمام' : 'قربت')}</b>
-    ${tryLine ? `<span class="fbline" style="margin-top:6px">جرّب تقول: <span class="en" dir="ltr">${escH(tryLine)}</span></span>` : ''}
+    ${tryLine ? `<span class="fbline" style="margin-top:6px">جرّب تقول: <span class="en" dir="ltr">${lfMixAr(tryLine)}</span></span>` : ''}
     ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}
     ${notes.slice(0, 1).map((n) => `<span class="fbline" style="margin-top:6px">${bdi(n)}</span>`).join('')}
     ${o.note ? `<span class="fbline" style="margin-top:6px">${o.note}</span>` : ''}
@@ -12075,6 +12075,19 @@ function lfSayCheck(text, spec) {
   const words = lfNormTxt(text).split(' ').filter(Boolean).length;
   return { ok: (!miss.length && words >= (spec.min || 2)), miss: miss, words: words };
 }
+/* أي لاتيني جوه جملة عربية بيتحوّط في bdi عشان مايتقلبش في العرض */
+function lfMixAr(t) {
+  const s = String(t || '');
+  const re = /[A-Za-z][A-Za-z'\u2019-]*(?: [A-Za-z][A-Za-z'\u2019-]*)*/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(s)) !== null) {
+    out += escH(s.slice(last, m.index));
+    out += '<bdi dir="ltr" style="unicode-bidi:isolate">' + escH(m[0]) + '</bdi>';
+    last = m.index + m[0].length;
+  }
+  out += escH(s.slice(last));
+  return out;
+}
 /* التلميح اللاتيني (زي «What time + is») بيتقلب لو اتعرض في سياق عربي — يتعرض LTR */
 function lfTipDir(t) {
   const s = String(t || '');
@@ -12468,8 +12481,8 @@ function screenLFlow(k, id) {
     const showModel = !st.answerType && (done || LF.showModel);
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px">
-        <b style="font-size:14px">${it.q}</b>
-        ${it.tip ? `<p class="kbd" dir="${lfTipDir(it.tip)}" style="margin-top:6px${lfTipDir(it.tip) === 'ltr' ? ';text-align:right' : ''}">${lfTipDir(it.tip) === 'ltr' ? escH(it.tip) : bdi(it.tip)}</p>` : ''}
+        <b style="font-size:14px">${lfMixAr(it.q)}</b>
+        ${it.tip ? `<p class="kbd" dir="${lfTipDir(it.tip)}" style="margin-top:6px;text-align:right">${lfMixAr(it.tip)}</p>` : ''}
         <button class="rec ${res && res.state === 'listening' ? 'on' : ''}" data-lfsay>${res && res.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'سجّل تاني' : 'سجّل وقولها بصوتك')}</button>
         ${speechPanel(res, { best: LF.spkBest || 0 })}
         ${(st.answerType && done) ? '' : (showModel ? `<div class="model">
@@ -12477,7 +12490,12 @@ function screenLFlow(k, id) {
           <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
           ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
         </div>` : (st.answerType ? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة</button>`))}
-        ${(done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`}
+        ${(() => {
+          /* محاولة تانية مفتوحة = مفيش «التالي»: لازم يقولها تاني أو يتخطى بنفسه */
+          const v = res && res.verdict;
+          if (done && v && v.retry && !v.ok) return `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfsay>${ico('mic', 15)} جرّب تاني</button><button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfskip="1">تخطّي</button>`;
+          return (done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`;
+        })()}
       </div>
     </div>`;
   }

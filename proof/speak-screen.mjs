@@ -74,11 +74,15 @@ window.addEventListener('load', function(){
         var st = c.copy ? copyStep() : stepFor(c.idx);
         mount(st);
         var r1 = await say(c.heard);
-        var row = { name:c.name, want:c.want, got:r1.verdict, lines:r1.lines, pass:(r1.verdict === c.want) };
+        var dom1 = { next: !!document.querySelector('[data-lfnext]'), say: !!document.querySelector('[data-lfsay]'), sayLabel: (document.querySelector('[data-lfsay]') || {}).textContent || '' };
+        var row = { name:c.name, want:c.want, got:r1.verdict, lines:r1.lines, pass:(r1.verdict === c.want), dom: dom1 };
+        /* فشل + محاولة تانية مفتوحة = ممنوع «التالي» */
+        if (c.want === 'قربت' && dom1.next) row.pass = false;
         /* محاولة تانية: بعد الفشل، الإجابة الصح لازم تعدّي على نفس الخطوة */
         if (c.want === 'قربت' && c.idx === 8) {
           var r2 = await say('I live in Cairo');
-          row.retry = { got: r2.verdict, pass: (r2.verdict === 'تمام'), lines: r2.lines };
+          var dom2 = { next: !!document.querySelector('[data-lfnext]') };
+          row.retry = { got: r2.verdict, pass: (r2.verdict === 'تمام' && dom2.next), lines: r2.lines };
           if (!row.retry.pass) row.pass = false;
         }
         if (c.want === 'قربت' && row.lines.join(' ').indexOf('جرّب تقول') < 0) row.pass = false;
