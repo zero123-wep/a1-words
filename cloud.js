@@ -124,8 +124,12 @@ var CloudAuth = {
     this.saveSession(s);
     return s;
   },
-  async signUp(email, password) {
-    const r = await cloudAuth('signup', { method: 'POST', body: JSON.stringify({ email: email, password: password }) });
+  async signUp(email, password, name) {
+    const nm = String(name || '').trim().slice(0, 40);
+    const body = { email: email, password: password };
+    /* 20: الاسم بيتحفظ وقت الإنشاء نفسه — مش بعدين، عشان ما يضيعش */
+    if (nm) body.data = { full_name: nm };
+    const r = await cloudAuth('signup', { method: 'POST', body: JSON.stringify(body) });
     if (r.ok && r.body && r.body.access_token) this._store(r.body);
     return r;
   },

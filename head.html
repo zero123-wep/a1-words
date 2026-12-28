@@ -648,6 +648,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 /* ===== حياة: رد فعل فوري وحركة مربوطة بالفعل ===== */
 .fb{animation:fbpop .16s ease-out}
 @keyframes fbpop{0%{transform:scale(.985);opacity:.55}100%{transform:none;opacity:1}}
+.opt.sel{border-color:var(--violet);background:var(--tint-violet);box-shadow:0 0 0 2px var(--violet) inset}
 .opt.ok{animation:okpop .2s ease-out}
 @keyframes okpop{0%{transform:scale(1)}45%{transform:scale(1.022)}100%{transform:none}}
 .opt.bad{animation:shk .2s ease-in-out}
@@ -1003,6 +1004,8 @@ input.search{border-radius:14px;font-size:15px}
   .nav button{font-size:11px;padding:7px 1px}
 }
 .nav svg{width:21px;height:21px}
+/* ٧ تابات: كل تاب بياخد عرض خانته (٣٩٠÷٧ ≈ ٥٥px) مش عرض نصه، والارتفاع ≥ ٤٤ */
+.nav button{flex:1 1 0;min-width:0;min-height:44px;justify-content:center}
 .nav .nb{background:var(--rose);font-size:11px;padding:2px 4px}
 .side-extra{display:none!important}
 
@@ -1391,6 +1394,11 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 .ltest .lbar{display:block;height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:7px}
 .ltest .lbar i{display:block;height:100%;border-radius:999px;background:#2B7FE0}
 .ltest.locked{cursor:default}
+/* المقفول: صف ٤٨px بسطر واحد — المحتوى المعطّل ما ياخدش نص الشاشة */
+.ltest.locked{min-height:48px;padding:9px 14px;gap:8px}
+.ltest.locked .lico{display:none}
+.ltest.locked>span:nth-child(2){display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.ltest.locked .lmeta{margin-top:0}
 .ltest.open{background:var(--card);cursor:pointer}
 .ltest.next{background:var(--card);border-color:#2B7FE0;box-shadow:0 0 0 1px #2B7FE0 inset,0 12px 24px -22px rgba(43,127,224,.9)}
 .ltest.next .lt{color:var(--ink);font-weight:800}
@@ -1559,7 +1567,6 @@ body.has-updbar .md,body.has-updbar .screen{padding-top:58px}
 .svask button.yes{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
 .svc{position:relative}
 .svres{display:flex;flex-direction:column;gap:10px;margin-top:4px}
-.svres.one{min-height:calc(100dvh - 340px);justify-content:center}
 .aidot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-inline-end:7px;vertical-align:middle}
 .aidot.on{background:#22c55e}
 .aidot.warn{background:#f59e0b}

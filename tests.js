@@ -1909,8 +1909,10 @@ check('بصمة البناء في index.html = كوميت الهيد نفسه', 
   const back = html.replace("const BUILD_SHA = '" + m[1] + "'", "const BUILD_SHA = '__BUILD_SHA__'");
   const id = require('crypto').createHash('sha256').update(back).digest('hex').slice(0, 7);
   assert(id === m[1], 'البصمة ' + m[1] + ' مش هاش المحتوى ' + id);
-  /* وعلامة ظاهرة في شاشة «تقدّمي»، مش مخفية */
-  assert(/النسخة <span class="en" dir="ltr">\$\{APP_VER\}<\/span> · بناء/.test(h), 'علامة النسخة مش ظاهرة في تقدّمي');
+  /* سطر النسخة ظاهر للمتعلم، وبصمة البناء ورا التشخيص المخفي (٧ دوسات) — مش في وشه */
+  assert(/data-verdiag="1">\s*<span class="sub" style="font-size:11.5px;font-weight:700">النسخة \$\{arDigits\(APP_VER\)\}<\/span>/.test(h), 'سطر النسخة مش ظاهر في تقدّمي');
+  assert(/S\.devDiag \? `[\s\S]{0,200}BUILD_SHA/.test(h), 'بصمة البناء مش متاحة في التشخيص المخفي');
+  assert(!/النسخة <span class="en" dir="ltr">\$\{APP_VER\}<\/span> · بناء/.test(h), 'بصمة البناء لسه في وش المتعلم');
   return 'بناء ' + m[1];
 });
 
@@ -2085,7 +2087,9 @@ function b26Fns() {
     throw new Error('الدالة ' + n + ' مش مقفولة');
   };
   const names = ['talkHasAr', 'talkKeyWord', 'talkAskFor', 'talkStripList', 'talkFixReply', 'talkReplyParts', 'lfSplitQs', 'lfSayKind'];
-  const src = names.map(grabF).join('\n')
+  /* 35: أسئلة المتابعة بقت من قايمة بره الدالة — بتتحقن هنا */
+  const src = 'const TALK_ASKS = [\'وكمّل: إيه اللي بيحصل بعد كده؟\', \'قولّي أكتر عن النقطة دي.\']; let TALK_ASK_I = 0;\n'
+    + names.map(grabF).join('\n')
     + '\nreturn { talkHasAr, talkKeyWord, talkAskFor, talkFixReply, talkReplyParts, lfSplitQs, lfSayKind };';
   return { M: new Function('TALK', 'TALK_ASK_BANK', src)(null, ['What else can you tell me?']), html };
 }
@@ -2112,14 +2116,17 @@ check('b26: سؤال المدرّب عربي دايمًا ومش فاضي (٦ ح
   return cases.length + ' حالة · كلها عربي ومش فاضية';
 });
 
-check('b26: السؤال بيبني على آخر جملة قالها المستخدم مش على موضوع الجلسة', () => {
+check('b26/35: السؤال بيبني على معنى كلامه — وممنوع قالب بيحط كلمة المستخدم جواه', () => {
   const r = B26.M.talkReplyParts('Nice! Where do you go at the weekend?', 'I will buy milk and eggs', 1, 'المواصلات');
   assert(!/المواصلات/.test(r.ask), 'السؤال رجع لموضوع الجلسة: ' + r.ask);
   assert(!/^وكمّل معايا: قولّي حاجة تانية عن/.test(r.ask), 'السؤال وقع على الرد العام: ' + r.ask);
   assert(/(تاكل|milk|eggs)/.test(r.ask), 'السؤال مبناش على كلامه: ' + r.ask);
   const r2 = B26.M.talkReplyParts('Good.', 'I want to buy a bicycle', 1, 'المواصلات');
-  assert(/bicycle/i.test(r2.ask), 'السؤال مذكرش كلمة المستخدم: ' + r2.ask);
-  return 'لبن وبيض → سؤال أكل · bicycle → «قلت «bicycle»»';
+  /* 35: القالب القديم «قلت «bicycle» — قولّي أكتر عنه» اتشال بقرار المستخدم */
+  assert(!/قلت «/.test(r2.ask), 'رجع قالب بيحط كلمة المستخدم جواه: ' + r2.ask);
+  assert(!/bicycle/i.test(r2.ask), 'السؤال لسه بيلزق كلمة المستخدم في القالب: ' + r2.ask);
+  assert(AR.test(r2.ask) && r2.ask.length > 8, 'السؤال العربي ضاع: ' + r2.ask);
+  return 'سؤال بالمعنى · بدون قالب · عربي';
 });
 
 check('b26: السؤال العربي بيتقرا صوتيًا بالعربي (من العربي مش من الإنجليزي)', () => {
@@ -2625,4 +2632,107 @@ check('b36h: الكتابة بتقبل المرادف وأشكال الأرقا�
   assert(/WJ_NUM/.test(src) && /fourth:\s*4/.test(src), 'مفيش أشكال الأرقام');
   assert(/a\.map\(wjCanon\)/.test(src) && /wjAlign\(aC, bC\)/.test(src), 'المقارنة مش على الشكل الموحّد');
   return 'مرادفات + أرقام';
+});
+
+/* ================= b40: دفعة ١٥–٢٧ ================= */
+check('15: كلمة واحدة غلط مابقتش «الجملة صح» — wordJudge مش بيرجّع ok مع wrong', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* WJ_SYN/WJ_NUM مش محتاجين هنا — البدائل والأرقام ليها اختبارها لوحدها */
+  const code = 'const WJ_SYN = {}, WJ_NUM = {};\n' + ['wjTok', 'wjCanon', 'wjNorm', 'lev1', 'wjAlign', 'wordJudge', 'wjLine'].map((n) => grabFn(src, n)).join('\n');
+  const api = new Function(code + '; return { wordJudge: wordJudge, wjLine: wjLine };')();
+  const r = api.wordJudge('good night', 'Good morning.');
+  assert(r.ok === false, '«good night» على «Good morning» رجع ok');
+  assert(r.close === true, 'الحالة مش «قريبة»');
+  assert(r.wrong.length === 1 && /night/.test(r.wrong[0].got), 'الكلمة الغلط مش مسمّاة');
+  assert(api.wordJudge('good morning', 'Good morning.').ok === true, 'الإجابة الصح اترفضت');
+  assert(api.wordJudge('good mornin', 'Good morning.').ok === false, 'غلطة حرف واحد عدّت كصح');
+  assert(html.indexOf('الجملة صح — غلطة في كلمة واحدة') < 0, 'جملة النجاح الجزئي لسه في الكود');
+  return 'غلط جزئي = تصحيح مش نجاح';
+});
+
+check('16: كارت النماذج مايقولش نجاح على نموذج فيه رفض', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/const bad = r \? Number\(r\.bad \|\| 0\) : 0;/.test(src), 'عدد الفشل مش مقروء');
+  assert(/bad \* 2 <= times/.test(src), '«الأكتر استخدامًا» ممكن تطلع لنموذج أغلب ردوده مرفوضة');
+  assert(src.indexOf("' نجاح'") > 0 && src.indexOf("' فشل'") > 0, 'العداد مش بيفرّق نجاح/فشل');
+  assert(src.indexOf('اترفض') > 0, 'عدد الرفض مش معروض');
+  return 'العداد بيفرّق نجاح/فشل';
+});
+
+check('17: بطاقة التعليم بتعدّ في عدّاد النهاردة وXP', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const m = src.match(/function markSeen\(id\) \{[\s\S]*?\n\}/);
+  assert(m, 'markSeen مش موجودة');
+  assert(/addStudy\(1\)/.test(m[0]), 'markSeen مش بتعدّ إجابة النهاردة');
+  assert(/addXp\(/.test(m[0]), 'markSeen مش بتدي XP');
+  return 'التعليم بيتحسب';
+});
+
+check('18: رقم الجلسة واحد في الإعدادات والرئيسية والجلسة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const code = [grabFn(src, 'plan'), grabFn(src, 'sessionCap'), grabFn(src, 'sessionWords')].join('\n');
+  const f = new Function('S', code + '; return { sessionWords: sessionWords };')({ goal: 20, plan: { days: 60, min: 20 } });
+  assert(f.sessionWords() === 10, '٢٠ دقيقة مش ١٠ كلمات: ' + f.sessionWords());
+  const g = new Function('S', code + '; return { sessionWords: sessionWords };')({ goal: 5, plan: { days: 60, min: 20 } });
+  assert(g.sessionWords() === 5, 'السقف اليومي مش محكوم');
+  assert(/const cap = sessionWords\(\), n = skillCap\(\)/.test(src), 'buildDaily مش بيستخدم sessionWords');
+  assert(/const cap = sessionWords\(\);/.test(src), 'الجلسة مش بتستخدم sessionWords');
+  assert(!/\.slice\(0, Math\.max\(10, S\.goal\)\)/.test(src), 'لسه فيه سقف من S.goal في الجلسة');
+  assert(!/Math\.min\(12, cap - due\)/.test(src), 'الرئيسية لسه بتحسب ١٢ بنفسها');
+  return '١٠ / ١٠ / ١٠';
+});
+
+check('19: «أخلص A1 في» = يوم البداية + المدة بالظبط', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/finish\.setDate\(finish\.getDate\(\) \+ p\.days\)/.test(src), 'التاريخ لسه بيطرح يوم');
+  assert(!/finish\.setDate\(finish\.getDate\(\) \+ daysLeft - 1\)/.test(src), 'الصيغة القديمة لسه موجودة');
+  return 'بدون تقريب';
+});
+
+check('20: الاسم بيتحفظ وقت التسجيل مش بعد ما الخانة تتشال', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const cs = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(/const signupName = kind === 'up'/.test(src), 'الاسم مش مقروء قبل النداء');
+  assert(/CloudAuth\.signUp\(mail, pass, signupName\)/.test(src), 'الاسم مش متمرر للتسجيل');
+  assert(/async signUp\(email, password, name\)/.test(cs), 'signUp مش بياخد اسم');
+  assert(/body\.data = \{ full_name: nm \}/.test(cs), 'الاسم مش بيتبعت في metadata');
+  return 'الاسم في الإنشاء نفسه';
+});
+
+check('22: «تقدمك» و«متقنة» — نفس الرقم بنفس الاسم', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/دروس خلصت \$\{fmt\(r\.pct\)\}٪/.test(src), 'الرقم المركّب لسه مسمّى «دروس خلصت»');
+  assert(/تقدمك \$\{fmt\(r\.pct\)\}٪/.test(src), 'التسمية الجديدة مش موجودة');
+  assert(/متقنة \$\{fmt\(w\.mastered\)\}/.test(src), 'عدد الكلمات المتقنة لسه مسمّى «كلمات»');
+  return 'label = metric';
+});
+
+check('23: مفيش نصوص مطوّرين في وش المتعلم — التشخيص ورا ٧ دوسات', () => {
+  assert(html.indexOf('· بناء <span class="en" dir="ltr">${BUILD_SHA}') < 0, 'بصمة البناء لسه ظاهرة');
+  assert(/data-verdiag="1"/.test(html), 'مفيش مدخل للتشخيص');
+  assert(/VER_TAPS >= 7/.test(html), 'ال٧ دوسات مش موصولة');
+  return 'مخفي';
+});
+
+check('25: الاختيار من متعدد بيختار الأول والتحقق زرار', () => {
+  assert(/LF\.sel = \+b\.dataset\.lfmcq/.test(html), 'دوسة الخيار مش بتختار بس');
+  assert(/data-lfverify="1"/.test(html), 'مفيش زرار تحقق');
+  const h = html.match(/\[data-lfmcq\]'\)\.forEach\(\(b\) => b\.addEventListener\('click', \(\) => \{[\s\S]{0,220}/);
+  assert(h && h[0].indexOf('lfScrollNext') < 0, 'الدوسة لسه بتنقّل لوحدها');
+  assert(/\[data-lfverify\]'\)\.forEach/.test(html), 'زرار التحقق مش موصول');
+  assert(/\.opt\.sel\{/.test(html), 'مفيش شكل للاختيار قبل التحقق');
+  return 'اختيار ← تحقق';
+});
+
+check('26: «٤ خطوة» بقت «٤ خطوات»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/fmt\(r\.total\)\} خطوة/.test(src), 'لسه بيكتب «خطوة» بعد الرقم');
+  assert(/step: \['خطوة واحدة', 'خطوتين', 'خطوات', 'خطوة'\]/.test(src), 'مفيش صيغة جمع للخطوات');
+  return 'جمع صحيح';
+});
+
+check('27: مؤشر المزامنة بيقرا الطابور الحقيقي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/SyncQueue\.size\(\)\) \? ' · فيه '/.test(src), 'المؤشر مش بيقرا حجم الطابور');
+  return 'الطابور هو المصدر';
 });
