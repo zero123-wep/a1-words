@@ -3733,6 +3733,8 @@ function sentCardWord(s, hl, n, i, h, open) {
       <button class="svsnd" data-svsay2="${escH(s.en)}" aria-label="اسمع">${ico('vol', 18)}</button>
       <button class="svtrline" data-svtr2="${escH(s.id)}">الترجمة</button>
       ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
+      ${sentIsSaved(s.id) ? '<span class="svsaved">محفوظة ✓</span>' : ''}
+      ${sentIsReview(s.id) ? '<span class="svsaved">محتاجة مراجعة</span>' : ''}
       <span style="flex:1"></span>
       <button class="yes" data-svknow="${escH(s.id)}" style="height:38px;padding:0 14px;border-radius:12px;font-family:inherit;font-weight:800;font-size:13px">عرفتها</button>
       <button data-svunk="${escH(s.id)}" style="height:38px;padding:0 14px;border-radius:12px;font-family:inherit;font-weight:800;font-size:13px">مش عارفها</button>
@@ -14431,7 +14433,7 @@ function tsayModalHtml(S0) {
     <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${du.same ? 'تمام — سمعتك صح' : (ok ? 'تمام' : (heardOnly ? 'سمعتك' : (missWord ? 'كلمة «' + escH(missWord) + '» ما وصلتش' : 'قربت')))}</div>
     ${du.html}
     ${note ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:10px 0 0">${bdi(note)}</div>` : ''}
-    ${ok ? acts('ok', false) : `<div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1">دوس المايك وقولها تاني</button></div>`}
+    ${ok ? acts('ok', false) : `<div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" data-tsaymodalok="1">تمام — كمّل بالكتابة</button><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1">دوس المايك وقولها تاني</button></div>`}
   </div></div>`;
 }
 function screenTSay() {
@@ -16095,6 +16097,14 @@ function bind() {
   }));
   app.querySelectorAll('[data-svback]').forEach((b) => b.addEventListener('click', () => { const n = SV && svCur() ? svCur().u : 0; route = n ? { name: 'sentunit', n: n } : { name: 'sent' }; render(); }));
   app.querySelectorAll('[data-svsay2]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); try { speak(b.dataset.svsay2); } catch (er) {} }));
+  /* 46: التعليمات بتقول «دوس على الكارت تظهر الترجمة» — الكارت كله بيفتحها، مش الشيب الصغير بس */
+  app.querySelectorAll('[data-svcard2]').forEach((c) => c.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('button')) return;
+    const id = c.dataset.svcard2;
+    if (!id) return;
+    if (SVTR[id]) delete SVTR[id]; else SVTR[id] = 1;
+    render();
+  }));
   app.querySelectorAll('[data-svknow]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); sentMarkKnown(b.dataset.svknow); }));
   app.querySelectorAll('[data-svunk]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); sentMarkUnknown(b.dataset.svunk); }));
   app.querySelectorAll('[data-svreview]').forEach((b) => b.addEventListener('click', () => { const l = sentReviewList(); if (l.length) svOpen(l[0].id, l, 0); }));
