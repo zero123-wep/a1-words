@@ -1255,7 +1255,9 @@ check('مفيش دالة معرّفة مرتين في نفس النطاق (lfIsV
   const names = [...html.matchAll(/\nfunction ([A-Za-z_$][\w$]*)\(/g)].map((m) => m[1]);
   /* استثناء واحد معروف ومحتاج قرار: sameMeaning لها تنفيذين مختلفين (arKeyWords وmeanTokens)،
      والتانية هي اللي بتغلب. مسجّل هنا لحد ما يتقرر أنهي واحدة الصح. */
-  const KNOWN = { sameMeaning: 1 };
+  /* الاستثناء الوحيد اللي كان هنا (sameMeaning) اتشال ٢٨ ديسمبر ٢٠٢٦: النسخة الميتة (arKeyWords)
+     اتمسحت بقرار المفكر، فمفيش مكرر. الاستثناءات دلوقتي فاضية عن قصد. */
+  const KNOWN = {};
   const seen = {}, dup = [];
   names.forEach((n) => { if (seen[n]) { if (dup.indexOf(n) < 0 && !KNOWN[n]) dup.push(n); } else seen[n] = 1; });
   assert(dup.length === 0, 'دوال معرّفة أكتر من مرة: ' + dup.join(' · '));

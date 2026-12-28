@@ -1538,15 +1538,7 @@ function arKeyWords(x) {
     .replace(/[()[\]{}\u060C,.:;!?«»"'\/\-–—]/g, ' ')
     .split(/\s+/).filter((t) => t && t.length > 1);
 }
-function sameMeaning(a, b) {
-  const A = String(a == null ? '' : a).trim(), B = String(b == null ? '' : b).trim();
-  if (!A || !B) return false;
-  if (A === B) return true;
-  const ka = arKeyWords(A), kb = arKeyWords(B);
-  if (!ka.length || !kb.length) return false;
-  /* أي كلمة معنى مشتركة = معنى قريب (زي «مرحبا» في «هاي / مرحبا» و«أهلا / مرحبا») */
-  return ka.some((t) => kb.indexOf(t) >= 0);
-}
+
 function pickDistractors(w, n, pool) {
   const take = (base) => {
     const out = [];
