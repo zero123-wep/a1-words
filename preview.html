@@ -2155,6 +2155,14 @@ function renderNav() {
   n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '٩٩+' : fmt(bc)}</i>` : ''}<span>${label}</span></button>`).join('');
 }
 document.addEventListener('click', (e) => {
+  const mg = e.target.closest('[data-micgrant]');
+  if (mg) {
+    mg.disabled = true;
+    const ask = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices.getUserMedia({ audio: true }) : Promise.reject(new Error('unsupported'));
+    ask.then((st) => { try { st.getTracks().forEach((t) => t.stop()); } catch (e2) {} SRES = null; if (SND) SND.res = null; render(); })
+       .catch(() => { micPermState().then((s2) => { SRES = { state: 'error', code: s2 === 'denied' ? 'not-allowed' : 'need-permission' }; render(); }).catch(() => {}); });
+    return;
+  }
   const g = e.target.closest('[data-go]');
   if (g) { if (g.dataset.fresh) clearRun(); go(g.dataset.go); return; }
   let b;
@@ -4242,9 +4250,19 @@ function srScore(target, said) {
 }
 /* فتح المايك مرة واحدة، وترجيع النتيجة للكولر */
 /* رسالة مفهومة لكل خطأ تعرف على كلام — ومنعرضش رسالة عامة أبداً */
+/* حالة إذن المايك الحقيقية — عشان الرسالة تفرّق بين «مقفول» و«لسه ما اتطلبش» */
+function micPermState() {
+  return new Promise((res) => {
+    try {
+      if (!navigator.permissions || !navigator.permissions.query) return res('unknown');
+      navigator.permissions.query({ name: 'microphone' }).then((p) => res(p.state || 'unknown')).catch(() => res('unknown'));
+    } catch (e) { res('unknown'); }
+  });
+}
 function srErrText(code) {
   const c = String(code || '');
-  if (c === 'not-allowed' || c === 'PermissionDenied' || c === 'permission-denied') return 'المايك مقفول للسايت. دوس على القفل جنب اللينك → الأذونات → الميكروفون → سماح، وبعدين اعمل ريفريش.';
+  if (c === 'need-permission') return 'التطبيق محتاج إذن المايك. دوس على «اسمح بالمايك» ووافق على السؤال اللي هيظهر، وبعدها ابدأ تاني.';
+  if (c === 'not-allowed' || c === 'PermissionDenied' || c === 'permission-denied') return 'المايك مقفول للسايت. دوس على القفل جنب اللينك، ثم الأذونات، ثم الميكروفون، ثم سماح، وبعدها اعمل ريفريش.';
   if (c === 'audio-capture' || c === 'NotFoundError') return 'مفيش مايك متاح على الجهاز.';
   if (c === 'no-speech') return 'مسمعتش صوت. جرّب تاني واتكلم أوضح.';
   if (c === 'network') return 'التعرف على الكلام محتاج إنترنت والطلب فشل. اتأكد من النت وجرّب تاني.';
@@ -4278,7 +4296,12 @@ function speechPanel(res, opts) {
   if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح بالإنجليزي</span></div>`;
   if (res.state === 'unsupported') return `<div class="fb bad"><b>التسجيل مش شغال على المتصفح ده</b><span class="fbline">المتصفح مابيدعمش التعرف على الكلام. جرّب من Chrome على أندرويد أو الكمبيوتر. الخطوة دي مش هتتحسب من غير ما تتقال بصوت.</span></div>`;
   if (res.state === 'error') {
-    return `<div class="fb bad"><b>ماحصلش تسجيل</b><span class="fbline">${srErrText(res.code)}</span></div>`;
+    const need = res.code === 'need-permission';
+    return `<div class="fb bad"><b>${need ? 'محتاج إذن المايك' : 'ماحصلش تسجيل'}</b><span class="fbline">${srErrText(res.code)}</span>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+        ${need ? `<button class="btn primary" style="padding:10px 14px" data-micgrant>اسمح بالمايك</button>` : ''}
+        <button class="btn ghost" style="padding:10px 14px" data-scheck>جرّب تاني</button>
+      </div></div>`;
   }
   const pct = Math.round((res.score || 0) * 100);
   const okTone = res.score >= 0.7;
@@ -4317,10 +4340,17 @@ function speakCheck(target) {
     }
     render();
   };
-  rec.onerror = (e) => { settled = true; try { clearTimeout(timer); } catch (e2) {} SRES = { state: 'error', code: (e && e.error) || 'error' }; render(); };
+  rec.onerror = (e) => {
+    settled = true; try { clearTimeout(timer); } catch (e2) {}
+    const code = (e && e.error) || 'error';
+    SRES = { state: 'error', code: code };
+    if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'start') {
+      micPermState().then((st) => { if (st === 'prompt' && SRES && SRES.state === 'error') { SRES = { state: 'error', code: 'need-permission' }; render(); } }).catch(() => {});
+    }
+    render();
+  };
   rec.onend = () => { try { clearTimeout(timer); } catch (e2) {} if (SRES && SRES.state === 'listening') { SRES = { state: 'error', code: 'no-speech' }; render(); } };
-  try { rec.start(); } catch (e) { fail('start'); }
-  try { rec.start(); } catch (e) { SRES = { state: 'error', code: 'start' }; }
+  try { rec.start(); } catch (e) { fail('start'); return; }
   render();
 }
 function speakSelfPass() {
@@ -13466,7 +13496,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.249';
+const APP_VER = '5.250';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13524,6 +13554,16 @@ function parseHash() {
   return known.includes(h) ? { name: h } : { name: 'notfound', path: h };
 }
 let lastRouteKey = null;
+/* رجوع من الـbfcache: الواجهة راجعة بالذاكرة بس أي MediaStream مات — نصفّر حالة الاستماع */
+try {
+  window.addEventListener('pageshow', (e) => {
+    if (!e || !e.persisted) return;
+    try { if (SRES && SRES.state === 'listening') SRES = null; } catch (e2) {}
+    try { if (SND && SND.res && SND.res.state === 'listening') SND.res = null; } catch (e2) {}
+    try { if (SNDREC && SNDREC.abort) SNDREC.abort(); } catch (e2) {}
+    try { render(); } catch (e2) {}
+  });
+} catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.hidden && typeof AI_CTL !== 'undefined' && AI_CTL) { try { AI_CTL.abort(); } catch (e) {} } }); } catch (e) {}
 
 function render() {
