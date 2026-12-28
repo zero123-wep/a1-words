@@ -313,7 +313,10 @@ const Store = {
   load() {
     const raw = this.read();
     if (!raw) return DEFAULT();
-    const st = { ...DEFAULT(), ...JSON.parse(raw) };
+    /* b77: تخزين تالف مايوقّفش التطبيق — نرجع للافتراضي بدل ما نرمي */
+    let _parsed = null;
+    try { _parsed = JSON.parse(raw); } catch (e) { _parsed = null; }
+    const st = { ...DEFAULT(), ...(_parsed && typeof _parsed === 'object' ? _parsed : {}) };
     /* v1.x wrote progress under a single "undefined" key before ids were kept; drop that junk once */
     if (st.words && Object.prototype.hasOwnProperty.call(st.words, 'undefined')) {
       delete st.words['undefined'];
@@ -591,7 +594,7 @@ function arEn(s) {
   const parts = raw.split(/([A-Za-z][A-Za-z0-9'’.,!?;:\/\- ]*[A-Za-z0-9.!?]|[A-Za-z])/g);
   return parts.map((p2, i) => {
     if (!p2) return '';
-    if (i % 2 === 1) return '<bdi dir="ltr">' + escH(p2.replace(/^[\s]+|[\s]+$/g, '') ? p2 : p2) + '</bdi>';
+    if (i % 2 === 1) return '<bdi dir="ltr">' + escH(p2) + '</bdi>';
     return escH(p2);
   }).join('').replace(/«\s*(<bdi dir="ltr">[\s\S]*?<\/bdi>)\s*»/g, '$1').replace(/«\s*»/g, '');
 }
@@ -613,7 +616,8 @@ function bdi(t, plain) {
   /* الأجزاء اللي بين «» بتتعزل زي ما هي — من غير أي تنصيص زيادة ومن غير تقطيع */
   return s.split(/(«[^»]*»)/).map((seg) => {
     if (/^«[^»]*»$/.test(seg)) return /[A-Za-z]/.test(seg) ? iso(seg.slice(1, -1)) : seg;
-    return seg.replace(/(?<![A-Za-z0-9'’\-\/.])[A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?(?![A-Za-z])/g, (m) => iso(m));
+    /* b77: مفيش lookbehind (Safari < 16.4 بيرمي SyntaxError) — الحد بيتشال ويتعاد تركيبه */
+    return seg.replace(/(^|[^A-Za-z0-9'’\-\/.])([A-Za-z][A-Za-z0-9'’\-\/.]*(?: [A-Za-z0-9'’\-\/.]+)*[.!?،؛]?)(?![A-Za-z])/g, (m, pre, word) => pre + iso(word));
   }).join('');
 }
 
@@ -1899,7 +1903,7 @@ function progressCard() {
   const heat = [];
   for (let i = 27; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i);
-    const k = d.toISOString().slice(0, 10);
+    const k = localDate(d);
     const n = S.days[k] || 0;
     heat.push(`<i class="${n >= 10 ? 'on' : n > 0 ? 'mid' : ''}" title="${k}"></i>`);
   }
@@ -2901,7 +2905,7 @@ function authDo(kind) {
       AUTH.view = kind === 'up' ? 'done' : (seenWelcome() ? 'done' : 'welcome');
       if (kind === 'up') {
         markWelcome(); resetForNewAccount();
-        if (signupName) { try { CloudAuth.setName(signupName).then(() => { try { syncName(); } catch (e) { failNote('تسجيل الدخول', e); } render(); }).catch(() => {}); } catch (e) { failNote('تسجيل الدخول', e); } }
+        if (signupName) { try { CloudAuth.setName(signupName).then(() => { try { syncName(); } catch (e) { failNote('تسجيل الدخول', e); } render(); }).catch((e2) => failNote('حفظ اسمك', e2)); } catch (e) { failNote('تسجيل الدخول', e); } }
       }
       try { syncName(); } catch (e) { failNote('تسجيل الدخول', e); }
       AUTH.err = '';
@@ -3194,7 +3198,9 @@ function accDo(kind) {
   const mailEl = document.getElementById('accMail');
   const passEl = document.getElementById('accPass');
   const mail = mailEl ? mailEl.value.trim() : '';
-  const pass = passEl ? passEl.value : '';
+  /* b77: الباسورد مايتقصّش — المسافات جزء منه؛ بس رسالة واضحة لو قصير */
+  const pass = passEl ? String(passEl.value || '') : '';
+  if ((kind === 'signin' || kind === 'signup') && pass.length < 6) { accMsg('الباسورد ٦ حروف على الأقل'); return; }
   if (kind === 'fromcloud') {
     const ok = (typeof window !== 'undefined' && window.confirm) ? window.confirm('هيتمسح تقدّم الجهاز ويتبدّل بنسخة حسابك على السحابة. نسخة احتياطية بتتحفظ جوه التطبيق. تكمّل؟') : false;
     if (!ok) { accMsg('اتلغى — مفيش حاجة اتغيّرت'); return; }
@@ -9092,7 +9098,7 @@ function autoSkillGuide(k, id) {
             'لو كلمة مش مفهومة، كمّل. المعنى بيبان من الجملة اللي حواليها.',
           ],
           ex: (function () {
-            const sents = (r.text || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+            const sents = (r.text || '').replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').map((x) => x.trim()).filter(Boolean);
             const gl = (r.gloss || []).map((g) => String(g[0]).toLowerCase());
             const withGloss = sents.filter((x) => gl.some((w) => x.toLowerCase().indexOf(w) >= 0));
             const pickS = withGloss[0] || sents[1] || sents[0] || '';
@@ -9102,7 +9108,7 @@ function autoSkillGuide(k, id) {
         },
         {
           h: 'النص',
-          body: (r.text || '').split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 6),
+          body: (r.text || '').replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').map((x) => x.trim()).filter(Boolean).slice(0, 6),
           ex: [],
           check: null,
         },
@@ -9589,7 +9595,7 @@ function storyGlossTap(i) {
   SEP.gloss = { w: pair[0], ar: pair[1] };
   // الكلمة الجديدة تدخل المراجعة بكرة (لأنه قابلها فعلًا)
   const w = WORDS.filter((x) => x.en.toLowerCase() === String(pair[0]).toLowerCase())[0];
-  if (w && !S.words[w.id]) { S.words[w.id] = { box: 0, due: (function () { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); })(), reps: 1, ok: 0, bad: 0, last: todayKey() }; save(); }
+  if (w && !S.words[w.id]) { S.words[w.id] = { box: 0, due: (function () { const d = new Date(); d.setDate(d.getDate() + 1); return localDate(d); })(), reps: 1, ok: 0, bad: 0, last: todayKey() }; save(); }
   render();
 }
 /* ================= معمل الاستماع: إملاء + محادثات ================= */
@@ -11526,7 +11532,8 @@ function screenProgress() {
   const started = w.started, mastered = w.mastered, rest = Math.max(0, w.total - started);
   const lv = levelOf(S.xp || 0);
   const days = [];
-  for (let i = 27; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = d.toISOString().slice(0, 10); days.push(S.days[k] || 0); }
+  /* b77: نفس مفتاح اليوم المحلي اللي التطبيق بيكتب بيه */
+  for (let i = 27; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(S.days[localDate(d)] || 0); }
   const mx = Math.max(1, ...days);
   const heatColor = (n) => (n ? ['#DDD8FB', '#B4AAFA', '#7A64F2', '#5B34E8'][Math.min(3, Math.ceil((n / mx) * 4) - 1)] : 'var(--sunken)');
   const tiles = [
@@ -11964,7 +11971,8 @@ function lfSayVerdict(v) {
 /* بند الكلام = سؤال واحد. النص اللي فيه أكتر من سؤال بيتقسّم بنود مستقلة. */
 function lfSplitQs(txt) {
   const s = String(txt || '').trim();
-  const parts = s.split(/(?<=[?؟])\s+/).map((x) => x.trim()).filter(Boolean);
+  /* b77: مفيش lookbehind — بنعيد تركيب علامة السؤال بعد التقسيم */
+  const parts = s.replace(/([?؟])\s+/g, '$1\u0001').split('\u0001').map((x) => x.trim()).filter(Boolean);
   if (parts.length < 2) return [s];
   const qs = parts.filter((x) => /[?؟]$/.test(x));
   return qs.length >= 2 ? qs : [s];
@@ -13846,7 +13854,7 @@ function talkReplyParts(txt, lastUser, assistantTurns, topicAr) {
     return { say: '', ask: who + ' ' + talkAskFor(lastUser, topicAr) };
   }
   const say = talkFixReply(txt, lastUser, assistantTurns, topicAr);
-  const parts = String(say).split(/(?<=[.!?؟])\s+/).filter(Boolean);
+  const parts = String(say).replace(/([.!?؟])\s+/g, '$1\u0001').split('\u0001').map((x) => x.trim()).filter(Boolean);
   const last = parts.length ? parts[parts.length - 1].trim() : '';
   const ask = (/[?؟]$/.test(last) && talkHasAr(last)) ? last : talkAskFor(lastUser, topicAr);
   return { say: say, ask: ask };
@@ -13855,7 +13863,7 @@ function talkFixReply(txt, lastUser, assistantTurns, topicAr) {
   let s = talkStripList(txt, assistantTurns);
   /* الافتتاحية ليها سؤالها جوّاها — الحارس بيبدأ من أول رد بعده */
   if ((assistantTurns || 0) < 1) return s;
-  const parts = s.split(/(?<=[.!?؟])\s+/).filter(Boolean);
+  const parts = s.replace(/([.!?؟])\s+/g, '$1\u0001').split('\u0001').map((x) => x.trim()).filter(Boolean);
   const lastQ = parts.length && /[?؟]\s*$/.test(parts[parts.length - 1]) ? parts[parts.length - 1] : '';
   if (!lastQ) { s = (s.replace(/\s+$/, '') + ' ' + talkAskFor(lastUser, topicAr)).trim(); return s; }
   if (!talkHasAr(lastQ)) { s = parts.slice(0, -1).join(' ').trim() + ' ' + talkAskFor(lastUser, topicAr); return s.trim(); }
@@ -15927,7 +15935,7 @@ function gsFallbackOld() {
     if (typeof STORY !== 'undefined' && STORY && STORY.length) {
       const ep = STORY[Math.min(STORY.length - 1, 0)];
       const txt = (ep.lines || ep.text || ep.body || '').toString();
-      const arr = Array.isArray(ep.lines) ? ep.lines : String(txt).split(/(?<=[.!?])\s+/).filter(Boolean);
+      const arr = Array.isArray(ep.lines) ? ep.lines : String(txt).replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').map((x) => x.trim()).filter(Boolean);
       if (arr.length >= 3) return { title: ep.title || 'قصة', lines: arr.slice(0, 6), questions: ep.qs || ep.questions || [], fixed: true };
     }
   } catch (e) {}
@@ -16344,7 +16352,7 @@ function weekStats() {
   const days = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i);
-    const k = d.toISOString().slice(0, 10);
+    const k = localDate(d);
     days.push({ k: k, n: (S.days && S.days[k]) || 0 });
   }
   const total = days.reduce((a, b) => a + b.n, 0);
@@ -16505,7 +16513,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.377';
+const APP_VER = '5.378';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -17604,7 +17612,11 @@ function checkVersion() {
     .catch(() => {});
 }
 setTimeout(checkVersion, 900);
-setInterval(() => { try { checkVersion(); } catch (e) {} }, 45000);
+/* b77: التحديث بيتفحص كل ٤٥ ثانية لحد ما يظهر شريط التحديث — بعدها مفيش لازمة */
+const _verTimer = setInterval(() => {
+  try { checkVersion(); } catch (e) {}
+  if (document.getElementById('updbar')) clearInterval(_verTimer);
+}, 45000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   checkVersion();

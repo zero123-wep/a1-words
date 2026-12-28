@@ -37,14 +37,20 @@ async function cloudReq(base, path, opts, token) {
     'Authorization': 'Bearer ' + (token || CLOUD.anonKey),
     'Content-Type': 'application/json'
   }, o.headers || {});
+  /* b77: كل نداء شبكة بمهلة — طلب معلّق مايقفلش المزامنة للأبد */
+  const ctl = new AbortController();
+  const timer = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, 12000);
   try {
+    o.signal = ctl.signal;
     const r = await fetch(CLOUD.url + '/' + base + '/' + path, o);
     const text = await r.text();
     let body = null;
     try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
     return { ok: r.ok, status: r.status, body: body };
   } catch (e) {
-    return { ok: false, reason: 'network', error: String((e && e.message) || e) };
+    return { ok: false, reason: (e && e.name === 'AbortError') ? 'timeout' : 'network', error: String((e && e.message) || e) };
+  } finally {
+    clearTimeout(timer);
   }
 }
 const cloudRest = (path, opts, token) => cloudReq('rest/v1', path, opts, token);
@@ -238,7 +244,8 @@ var SyncQueue = {
     /* snapshot: بدل ما نكدّس عمليات، بنحدّث آخر واحدة بس */
     if (kind === 'snapshot') {
       const i = list.findIndex((o) => o.kind === 'snapshot');
-      const op = { id: i >= 0 ? list[i].id : this.uid(), kind: kind, payload: payload || null, at: new Date().toISOString(), tries: i >= 0 ? list[i].tries : 0, nextAt: i >= 0 ? list[i].nextAt : 0, rev: Number(rev || 0), state: 'pending' };
+      /* b77: snapshot جديد مابيرثش tries/nextAt — وإلا عملية قديمة تفضل مؤجلة */
+      const op = { id: i >= 0 ? list[i].id : this.uid(), kind: kind, payload: payload || null, at: new Date().toISOString(), tries: 0, nextAt: 0, rev: Number(rev || 0), state: 'pending' };
       if (i >= 0) list[i] = op; else list.push(op);
       this.write(list);
       return op;
@@ -377,7 +384,8 @@ var CloudSync = {
         item_id: String(id).slice(0, 120),
         wrong: (e.s || e.said) ? String(e.s || e.said).slice(0, 300) : null,   /* نفس طول q محليًا — عشان الرجوع من السحابة ميقصّش السؤال */
         /* b36: العدد من e.n — e.c هو نص التصحيح، وNumber(نص)=NaN فكان بيرفع null والصف بيترفض 400 */
-        mistake_count: (function () { const v = Math.floor(Number(e.n)); return (isFinite(v) && v >= 0) ? v : 1; })(),
+        /* b77: e.n مش موجود على الصفوف القديمة — بنقرا e.c كمان بدل ما كل صف يبقى 1 */
+        mistake_count: (function () { const raw = (e.n != null ? e.n : e.c); const v = Math.floor(Number(raw)); return (isFinite(v) && v >= 0) ? v : 1; })(),
         rule: this.bookPack(e) || (e.rule ? String(e.rule).slice(0, 60) : null),
         last_seen: new Date(Number(e.t) || Date.now()).toISOString()
       });
@@ -611,7 +619,7 @@ var CloudSync = {
           };
           changed++; return;
         }
-        const localCount = Math.max(0, Number(cur.n || cur.c || 0));
+        const localCount = Math.max(0, Number.isFinite(Number(cur.n)) ? Number(cur.n) : (Number.isFinite(Number(cur.c)) ? Number(cur.c) : 0));
         const best = Math.max(localCount, remoteCount);   /* greatest */
         const t = Math.max(Number(cur.t || 0), seen);
         if (best !== localCount || t !== Number(cur.t || 0) || (!cur.s && row.wrong) || (un && (!cur.said || !cur.right))) {
@@ -744,7 +752,7 @@ var CloudSync = {
   async syncNow() {
     /* 27أ: لو فيه مزامنة شغالة، نرجّع نفس الوعد بدل ما نرجع «busy» فورًا —
        اللي بينتظر الـrender كان بيوصل قبل ما السحب يخلص. */
-    if (this.running) return this._p || { ok: true, skipped: 'busy' };
+    if (this.running) return this._p || { ok: false, skipped: 'busy' };
     this.running = true;
     this._p = this._syncOnce();
     try { return await this._p; } finally { this.running = false; this._p = null; }

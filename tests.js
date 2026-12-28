@@ -3137,3 +3137,74 @@ check('b76-د: بارسر المحادثة REPLY:/ASK: — سطرين، وبلا
   assert(/الشاي/.test(d.reply) && /Do you like tea/.test(d.ask), 'شرح عربي في REPLY مش بيتحفظ');
   return 'REPLY/ASK + احتياطي';
 });
+
+check('b77-١: كل نداء شبكة في cloud.js بمهلة ١٢ ثانية وfinally', () => {
+  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(/new AbortController\(\)/.test(c), 'مفيش AbortController');
+  assert(/setTimeout\(\(\) => \{ try \{ ctl\.abort\(\); \} catch \(e\) \{\} \}, 12000\)/.test(c), 'المهلة مش ١٢ ثانية');
+  assert(/o\.signal = ctl\.signal/.test(c), 'الإشارة مش مربوطة بالطلب');
+  assert(/\} finally \{\s*clearTimeout\(timer\);/.test(c), 'مفيش finally clearTimeout');
+  return '12s + finally';
+});
+
+check('b77-٢: مفيش lookbehind في app.js (Safari < 16.4)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('(?<!') < 0 && src.indexOf('(?<=') < 0, 'لسه فيه lookbehind');
+  assert(src.indexOf("(^|[^A-Za-z0-9'\u2019\\-\\/.])") >= 0, 'الحد ماتركبش من جديد');
+  return 'صفر lookbehind';
+});
+
+check('b77-٣: sw.js — مفيش skipWaiting في install، وكاش تطبيقنا بس، ورد سليم بس', () => {
+  const s = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const inst = s.slice(s.indexOf("addEventListener('install'"), s.indexOf("addEventListener('activate'"));
+  assert(!/skipWaiting/.test(inst), 'لسه skipWaiting في install');
+  assert(s.indexOf("k.indexOf('a1w-') === 0") >= 0, 'بيمسح كاشات مواقع تانية');
+  assert(s.indexOf("r.ok && ct.indexOf('text/html') >= 0") >= 0, 'بيخزّن أي رد حتى لو ٥٠٤');
+  assert(/SKIP_WAITING/.test(s), 'رسالة SKIP_WAITING اتشالت');
+  return 'install نظيف · كاش بأصلنا';
+});
+
+check('b77-٤: Store.load مابيرميش على JSON تالف', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const _at = src.indexOf('const Store = {');
+  const g = src.slice(_at, _at + 1400);
+  assert(g.indexOf('let _parsed = null;') >= 0 && g.indexOf('_parsed = JSON.parse(raw);') >= 0, 'JSON.parse لسه من غير try');
+  assert(g.indexOf("typeof _parsed === 'object' ? _parsed : {}") >= 0, 'مفيش رجوع للافتراضي');
+  return 'تالف → DEFAULT';
+});
+
+check('b77-٥: snapshot جديد مايرثش tries/nextAt، و«مشغول» مش نجاح', () => {
+  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(/tries: 0, nextAt: 0, rev: Number\(rev \|\| 0\)/.test(c), 'snapshot لسه بيورّث tries/nextAt');
+  assert(c.indexOf("skipped: 'busy'") >= 0 && c.indexOf('{ ok: false, skipped:') >= 0, '«مشغول» لسه بيرجع ok:true');
+  return 'تصفير + ok:false';
+});
+
+check('b77-٦: mistake_count بيقرا e.c لو e.n غايب، وcur.c النص مش NaN', () => {
+  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(/\(e\.n != null \? e\.n : e\.c\)/.test(c), 'لسه بيقرا e.n بس');
+  assert(/Number\.isFinite\(Number\(cur\.n\)\)/.test(c), 'cur.c النص لسه بيبقى NaN');
+  return 'n أو c';
+});
+
+check('b77-٧: مفاتيح اليوم محلية زي todayKey مش UTC', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('days.push(S.days[k] || 0)') < 0, 'سلسلة الأيام لسه UTC');
+  assert(/days\.push\(S\.days\[localDate\(d\)\] \|\| 0\)/.test(src), 'سلسلة الأيام مش محلية');
+  assert(/return localDate\(d\); \}\)\(\)/.test(src), 'due لسه UTC');
+  return 'محلي';
+});
+
+check('b77-٨: الباسورد مايتقصّش + رسالة محددة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/const pass = passEl \? passEl\.value\.trim\(\)/.test(src), 'الباسورد لسه بيتقص');
+  assert(/الباسورد ٦ حروف على الأقل/.test(src), 'مفيش رسالة طول الباسورد');
+  return 'بلا trim + رسالة';
+});
+
+check('b77-٩: شريط التحديث بيوقف الفحص الدوري', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/const _verTimer = setInterval\(/.test(src), 'مفيش مقبض للفاحص');
+  assert(/clearInterval\(_verTimer\)/.test(src), 'الفاحص مابيتوقفش');
+  return 'يتوقف بعد أول شريط';
+});
