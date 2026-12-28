@@ -5302,8 +5302,8 @@ function screenSent() {
    نفس الداتا ونفس الأحداث في التلاتة، والفرق في الشكل بس. الافتراضي `word`،
    و`S.sentSkin` بيختار — تغيير التصميم = سطر واحد، مش إعادة بناء. */
 function sentSkin() {
-  const k = String((S && S.sentSkin) || 'word');
-  return (k === 'editorial' || k === 'flash') ? k : 'word';
+  const k = String((S && S.sentSkin) || 'deck');
+  return (k === 'editorial' || k === 'flash' || k === 'word') ? k : 'deck';
 }
 function sentCardWord(s, hl, n, i, h, open) {
   const word = String(hl || '').trim() || String(s.en || '').split(/\s+/)[0];
@@ -5385,9 +5385,44 @@ function svRow(s, hl) {
   </button>`;
 }
 /* ---------- ٢) الرف المفتوح ---------- */
+/* ===== التصميم ج: جملة واحدة في الشاشة (قرار المستخدم) =====
+   جملة كبيرة، الكلمة الهدف مضوّية، سماعة صغيرة، والترجمة مخفية افتراضيًا —
+   الدوسة على الجملة بتظهرها/تخفيها. مفيش أي زرار تقييم. السحب يمين/شمال بينقل. */
+let DECKI = 0;
+function deckHtml(n, list) {
+  const total = list.length;
+  const i = Math.max(0, Math.min(total - 1, DECKI));
+  const s = list[i];
+  const h = svSentenceHtml(s, '', true);
+  const open = !!SVTR[s.id];
+  const dots = list.map((x, k) => `<i style="width:6px;height:6px;border-radius:50%;display:block;background:${k === i ? 'var(--violet)' : 'var(--track2)'}"></i>`).join('');
+  return `<div class="screen" data-deck="${n}" style="min-height:calc(100vh - 130px);display:flex;flex-direction:column">
+    <div class="between" style="margin-bottom:2px">
+      <button class="backbtn" data-go="sent">${ico('chev', 15)} المكتبة</button>
+      <span class="kbd" style="font-size:12px">${fmt(i + 1)} من ${fmt(total)}</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translateY(-8%);padding:0 2px">
+      <div style="display:flex;align-items:flex-start;gap:8px;width:100%;justify-content:center">
+        <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:28px;line-height:1.42;font-weight:800;text-align:center;cursor:pointer">${h.en}</div>
+        <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="margin-top:6px;width:26px;height:26px;color:var(--muted);background:none">${ico('vol', 16)}</button>
+      </div>
+      <div data-decktr="${escH(s.id)}" style="${open ? '' : 'display:none'};background:var(--surface2);border-radius:16px;padding:10px 16px;margin-top:12px;text-align:center">
+        <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:18px">
+        <div style="display:flex;gap:5px;direction:ltr">${dots}</div>
+        <span class="kbd" style="font-size:11.5px">اسحب يمين أو شمال</span>
+      </div>
+    </div>
+  </div>`;
+}
 function screenSentUnit(n) {
   const list = sentOfShelf(n);
   if (!list.length) return screenSent();
+  if (sentSkin() === 'deck') {
+    if (DECKI >= list.length) DECKI = 0;
+    return deckHtml(n, list);
+  }
   return `<div class="screen">
     <button class="backbtn" data-go="sent">${ico('chev', 15)} رجوع للمكتبة</button>
     <p class="h1" style="margin-top:12px">رف وحدة ${fmt(n)}</p>
@@ -6379,8 +6414,9 @@ function srDiffUI(heard, correct) {
     return a + ' ← ' + b;
   });
   return {
-    html: box('اللي سمعته', srMarkLine(d.A, d.okA, SR_BAD)) + box('الصح', srMarkLine(d.B, d.okB, SR_GOOD)) +
-      (pairs.length ? `<div style="margin-top:8px;font-size:12px;font-weight:700;color:var(--muted);text-align:right"><span>الفرق: </span><span dir="ltr">${pairs.map((x) => escH(x)).join(' · ')}</span></div>` : ''),
+    /* التعليم على اللي اتغير بس: الغلط في «اللي سمعته»، والصح في «الصح» */
+    html: box('اللي سمعته', srMarkLine(d.A, d.okA.map((x) => !x), SR_BAD)) + box('الصح', srMarkLine(d.B, d.okB.map((x) => !x), SR_GOOD)) +
+      (pairs.length ? `<div style="margin-top:8px;text-align:right"><div style="font-size:11.5px;font-weight:700;color:var(--muted)">الفرق</div><div dir="ltr" style="font-size:12.5px;font-weight:800;color:var(--ink2);text-align:left;margin-top:2px">${pairs.map((x) => escH(x)).join(' · ')}</div></div>` : ''),
     same: false, far: false
   };
 }
@@ -17424,7 +17460,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.355';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '659b084';
+const BUILD_SHA = '0779d00';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -17447,6 +17483,13 @@ function parseHash() {
   const h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
   if (!h) return { name: 'home' };
   if (h === 'progress') return { name: 'progress' };
+  /* 48: صفحات التابات كانت بتروح 404 على الريلود والرجوع — التابات نفسها لازم تتعرف من الهاش */
+  if (h === 'home') return { name: 'home' };
+  if (h === 'words') return { name: 'words' };
+  if (h === 'sent') return { name: 'sent' };
+  if (h === 'skills') return { name: 'skills' };
+  if (h === 'book') return { name: 'book' };
+  if (h.startsWith('shelf/')) return { name: 'sentunit', n: +h.slice(6) || 1 };
   /* 38: روابط قديمة كانت بتطلع «الصفحة دي مش موجودة» — بتروح لمكانها الحقيقي */
   if (h === 'mistakes' || h === 'mistake') return { name: 'book' };
   if (h === 'phrases' || h === 'phrase') return { name: 'sent' };
@@ -17699,7 +17742,7 @@ function bind() {
   /* b36: عارض الجمل — تنقّل، صوت، ترجمة، وسحب */
   app.querySelectorAll('[data-svprev]').forEach((b) => b.addEventListener('click', () => svMove(-1)));
   app.querySelectorAll('[data-svsaved]').forEach((b) => b.addEventListener('click', () => { const l = sentSavedList(); if (l.length) svOpen(l[0].id, l, 0); }));
-  app.querySelectorAll('[data-sentshelf]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentshelf; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
+  app.querySelectorAll('[data-sentshelf]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentshelf; if (n) { try { location.hash = '#/shelf/' + n; } catch (e) {} route = { name: 'sentunit', n: n }; render(); } }));
   app.querySelectorAll('[data-svopen]').forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.svopen;
     const i = Number(b.dataset.svi);
@@ -17712,6 +17755,31 @@ function bind() {
   app.querySelectorAll('[data-svback]').forEach((b) => b.addEventListener('click', () => { const n = SV && svCur() ? svCur().u : 0; route = n ? { name: 'sentunit', n: n } : { name: 'sent' }; render(); }));
   app.querySelectorAll('[data-svsay2]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); try { speak(b.dataset.svsay2); } catch (er) {} }));
   /* 46: التعليمات بتقول «دوس على الكارت تظهر الترجمة» — الكارت كله بيفتحها، مش الشيب الصغير بس */
+  /* التصميم ج: دوسة على الجملة تظهر/تخفي الترجمة، سماعة صغيرة، وسحب يمين/شمال */
+  app.querySelectorAll('[data-decktoggle]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.decktoggle;
+    if (!id) return;
+    if (SVTR[id]) delete SVTR[id]; else SVTR[id] = 1;
+    render();
+  }));
+  app.querySelectorAll('[data-decksay]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); speak(b.dataset.decksay); }));
+  const deck = app.querySelector('[data-deck]');
+  if (deck) {
+    let x0 = null, y0 = null;
+    deck.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) { x0 = t.clientX; y0 = t.clientY; } }, { passive: true });
+    deck.addEventListener('touchend', (e) => {
+      if (x0 == null) return;
+      const t = (e.changedTouches && e.changedTouches[0]) || null;
+      if (!t) { x0 = null; return; }
+      const dx = t.clientX - x0, dy = t.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+      const list = sentOfShelf(+deck.dataset.deck);
+      if (!list.length) return;
+      DECKI = (dx < 0 ? DECKI + 1 : DECKI - 1 + list.length) % list.length;
+      render();
+    }, { passive: true });
+  }
   app.querySelectorAll('[data-svcard2]').forEach((c) => c.addEventListener('click', (e) => {
     if (e.target.closest && e.target.closest('button')) return;
     const id = c.dataset.svcard2;
