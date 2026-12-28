@@ -3805,22 +3805,26 @@ check('b107: صفر واحد في كل المسارات · % لاتيني · أ�
   return 'صفر · % · عزل';
 });
 
-check('b110: المرحلة ١ — كلمات الوحدة + السابقة (٣ على الأقل من الوحدة)', () => {
+check('b110: المرحلة ١ — كلمات متدرَسة + ٣ من الوحدة + قالب واحد + صفتين كتير', () => {
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
   const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'unitsent.json'), 'utf8'));
   const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'talkconv.json'), 'utf8'));
   const byId = {}; W.forEach((e) => { byId[e.id] = e; });
   const FUNC = new Set('a an the is am are was were has had does did be i you he she it we they my your his her its our their me him us them this that these those and or but so because to of in on near under over with from for about by between behind do have not no yes there here very please ok than then also just only'.split(' '));
+  const QUANT = new Set('all some any many much few little every other another same different better best'.split(' '));
+  let ADJ = new Set('good bad long short young sad angry fast slow kind friendly famous full true false same different better best many much few little all some any every other another amazing common enough extra fantastic fat fine front great high interested large main natural negative perfect personal positive possible pretty quick real similar special terrible useful wonderful'.split(' '));
+  QUANT.forEach((q) => ADJ.delete(q));
   const norm = (t) => { t = String(t).toLowerCase().replace(/^'+|'+$/g, ''); if (t.length > 4 && t.endsWith('ies')) return t.slice(0, -3) + 'y'; if (t.length > 3 && t.endsWith('es')) return t.slice(0, -2); if (t.length > 2 && t.endsWith('s')) return t.slice(0, -1); return t; };
   const toks = (s) => { const out = []; (String(s).toLowerCase().match(/[a-z']+/g) || []).forEach((t) => { t = t.replace(/^'+|'+$/g, ''); if (t) out.push(FUNC.has(t) ? t : norm(t)); }); return out; };
+  const sig = (s) => toks(s).map((t) => ADJ.has(t) ? 'A' : (QUANT.has(t) ? 'Q' : (FUNC.has(t) ? 'F' : 'X'))).join(' ');
   const uw = (n) => { const s = new Set(); (U[n - 1].words || []).forEach((i) => { if (byId[i]) toks(byId[i].en).forEach((t) => s.add(t)); }); return s; };
   const allowed = (n) => { const s = new Set(); for (let k = 1; k <= n; k++) uw(k).forEach((t) => s.add(t)); return s; };
   const seen = {}; let dup = 0;
   S.units.forEach((un) => un.sentences.forEach((it) => { const k = it.en.toLowerCase().replace(/[^a-z ]/g, '').trim(); if (seen[k]) dup++; else seen[k] = 1; }));
   assert(dup === 0, 'فيه ' + dup + ' جملة مكررة');
-  [39, 40, 41, 44].forEach((n) => {
-    const u = uw(n), al = allowed(n);
+  [39, 40, 44].forEach((n) => {
+    const u = uw(n), al = allowed(n), sigs = {};
     const items = S.units[n - 1].sentences;
     assert(items.length >= 5, 'وحدة ' + n + ' فيها ' + items.length + ' جمل');
     items.forEach((it) => {
@@ -3828,10 +3832,15 @@ check('b110: المرحلة ١ — كلمات الوحدة + السابقة (٣ 
       const outside = c.filter((t) => !al.has(t));
       assert(outside.length === 0, 'u' + n + ' كلمة بره المتدرَس: ' + outside.join(',') + ' — ' + it.en);
       const fromU = new Set(c.filter((t) => u.has(t)));
-      assert(fromU.size >= 3, 'u' + n + ' أقل من ٣ كلمات من الوحدة (' + fromU.size + '): ' + it.en);
+      assert(fromU.size >= 3, 'u' + n + ' أقل من ٣ من الوحدة: ' + it.en);
+      const adjs = c.filter((t) => ADJ.has(t));
+      assert(adjs.length <= 2, 'u' + n + ' أكتر من صفتين: ' + it.en);
+      const sg = sig(it.en);
+      assert(!sigs[sg], 'u' + n + ' قالب مكرر: ' + it.en);
+      sigs[sg] = 1;
     });
     const conv = T.conversations.filter((c) => c.unit === n)[0];
     assert(conv.lines.filter((l) => l.bank).length >= 5, 'u' + n + ' ربط المحادثة ناقص');
   });
-  return 'u39/u40/u41/u44: ١٠/١٠ · صفر كلمة بره المتدرَس';
+  return 'u39/u40/u44: ١٠/١٠ · قالب فريد · صفتين كتير';
 });

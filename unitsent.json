@@ -2520,57 +2520,57 @@
     },
     {
      "id": "u39-02",
-     "en": "The bird is in the tree near the river.",
-     "ar": "العصفورة على الشجرة اللي جنب النهر.",
+     "en": "The cat and the dog are under the tree.",
+     "ar": "القطة والكلب تحت الشجرة.",
      "len": 9
     },
     {
      "id": "u39-03",
-     "en": "My cat, my dog and my bird are in the house.",
-     "ar": "قطتي وكلبي وعصافيري في البيت.",
-     "len": 11
+     "en": "There is a cow, a horse and a sheep on the farm.",
+     "ar": "فيه بقرة وحصان وخروف في المزرعة.",
+     "len": 12
     },
     {
      "id": "u39-04",
-     "en": "The elephant and the lion are big animals.",
-     "ar": "الفيل والأسد حيوانات كبيرة.",
-     "len": 8
+     "en": "The elephant is a big animal and the lion is small.",
+     "ar": "الفيل حيوان كبير والأسد صغير.",
+     "len": 11
     },
     {
      "id": "u39-05",
-     "en": "My flower, my plant and my tree are in the garden.",
-     "ar": "زهريتي ونبتتي وشجرتي في الجنينة.",
-     "len": 11
-    },
-    {
-     "id": "u39-06",
-     "en": "We have a horse, a cow and a sheep on the farm.",
-     "ar": "عندنا حصان وبقرة وخروف في المزرعة.",
-     "len": 12
-    },
-    {
-     "id": "u39-07",
-     "en": "The snake is a long animal and it is near the river.",
-     "ar": "التعبان حيوان طويل وهو جنب النهر.",
-     "len": 12
-    },
-    {
-     "id": "u39-08",
-     "en": "I like the air and the sound of the river.",
-     "ar": "بحب الهوا وصوت النهر.",
+     "en": "I see a snake and a bird near the river.",
+     "ar": "بشوف تعبان وعصفورة جنب النهر.",
      "len": 10
     },
     {
+     "id": "u39-06",
+     "en": "The flower, the plant and the tree are in the garden.",
+     "ar": "الزهرة والنبتة والشجرة في الجنينة.",
+     "len": 11
+    },
+    {
+     "id": "u39-07",
+     "en": "My dog and my cat are afraid of the lion.",
+     "ar": "كلبي وقطتي خايفين من الأسد.",
+     "len": 10
+    },
+    {
+     "id": "u39-08",
+     "en": "The fire is near the river and the tree.",
+     "ar": "النار قريبة من النهر والشجرة.",
+     "len": 9
+    },
+    {
      "id": "u39-09",
-     "en": "A sheep and a pig are animals.",
-     "ar": "الخروف والخنزير حيوانات.",
-     "len": 7
+     "en": "I hear the sound of the river and the fire at night.",
+     "ar": "بسمع صوت النهر والنار بالليل.",
+     "len": 12
     },
     {
      "id": "u39-10",
-     "en": "The plant, the flower and the tree are in the garden.",
-     "ar": "النبتة والزهرة والشجرة في الجنينة.",
-     "len": 11
+     "en": "We keep a sheep, a pig and a cow on the farm.",
+     "ar": "بنربي خروف وخنزير وبقرة في المزرعة.",
+     "len": 12
     }
    ]
   },
@@ -2580,62 +2580,62 @@
    "sentences": [
     {
      "id": "u40-01",
-     "en": "My father is a good, kind and friendly man.",
-     "ar": "بابا راجل طيب وحنين وودود.",
-     "len": 9
-    },
-    {
-     "id": "u40-02",
-     "en": "This film is bad, sad and long.",
-     "ar": "الفيلم ده وحش وحزين وطويل.",
-     "len": 7
-    },
-    {
-     "id": "u40-03",
-     "en": "My sister is young, kind and friendly.",
-     "ar": "أختي صغيرة وطيبة وودودة.",
-     "len": 7
-    },
-    {
-     "id": "u40-04",
-     "en": "The train is fast and the bus is slow and full.",
-     "ar": "القطر سريع والاتوبيس بطيء ومليان.",
-     "len": 11
-    },
-    {
-     "id": "u40-05",
-     "en": "My friend is good, kind and friendly.",
-     "ar": "صاحبي طيب وحنين وودود.",
-     "len": 7
-    },
-    {
-     "id": "u40-06",
-     "en": "The two books are the same, but the stories are different and long.",
-     "ar": "الكتابين نفس الحاجة بس القصص مختلفة وطويلة.",
-     "len": 13
-    },
-    {
-     "id": "u40-07",
-     "en": "Many students are friendly and few are angry.",
-     "ar": "كتير من الطلبة ودودين وقليل متعصبين.",
+     "en": "Many students are friendly, but some are angry.",
+     "ar": "كتير من الطلبة ودودين بس بعضهم متعصب.",
      "len": 8
     },
     {
-     "id": "u40-08",
+     "id": "u40-02",
      "en": "Every day is different and some days are bad.",
      "ar": "كل يوم مختلف وفي أيام وحشة.",
      "len": 9
     },
     {
-     "id": "u40-09",
-     "en": "All my friends are kind, friendly and good.",
-     "ar": "كل صحابي طيبين وودودين وحلوين.",
+     "id": "u40-03",
+     "en": "All my friends are kind and friendly.",
+     "ar": "كل صحابي طيبين وودودين.",
+     "len": 7
+    },
+    {
+     "id": "u40-04",
+     "en": "This book is good and better than the other book.",
+     "ar": "الكتاب ده حلو وأحسن من الكتاب التاني.",
+     "len": 10
+    },
+    {
+     "id": "u40-05",
+     "en": "This film is good, but the other film is the best.",
+     "ar": "الفيلم ده حلو بس الفيلم التاني هو الأحسن.",
+     "len": 11
+    },
+    {
+     "id": "u40-06",
+     "en": "My sister is young, and she is kind to every friend.",
+     "ar": "أختي صغيرة وهي طيبة مع كل صاحب.",
+     "len": 11
+    },
+    {
+     "id": "u40-07",
+     "en": "I take the fast train every day because it is good.",
+     "ar": "بركب القطر السريع كل يوم لأنه حلو.",
+     "len": 11
+    },
+    {
+     "id": "u40-08",
+     "en": "The bus is slow and full every morning.",
+     "ar": "الاتوبيس بطيء ومليان كل صباح.",
      "len": 8
     },
     {
+     "id": "u40-09",
+     "en": "Every morning he is angry and sad.",
+     "ar": "كل صباح هو متعصب وزعلان.",
+     "len": 7
+    },
+    {
      "id": "u40-10",
-     "en": "I am sad and angry because the day is bad.",
-     "ar": "أنا زعلان ومتعصب لأن اليوم وحش.",
+     "en": "I am sad every day because my work is bad.",
+     "ar": "أنا زعلان كل يوم لأن شغلي وحش.",
      "len": 10
     }
    ]
@@ -2646,63 +2646,63 @@
    "sentences": [
     {
      "id": "u41-01",
-     "en": "The film is great, useful and wonderful.",
-     "ar": "الفيلم عظيم ومفيد ورائع.",
-     "len": 7
+     "en": "This is a great film and I like it.",
+     "ar": "ده فيلم عظيم وبحبه.",
+     "len": 9
     },
     {
      "id": "u41-02",
-     "en": "The food is terrible, the music is amazing and the room is not perfect.",
-     "ar": "الأكل وحش والمزيكا رائعة والأوضة مش تمام.",
-     "len": 14
+     "en": "The food is terrible and I want a refund.",
+     "ar": "الأكل وحش وعايز أرجّع وأخد فلوسي.",
+     "len": 9
     },
     {
      "id": "u41-03",
-     "en": "She is pretty, great and wonderful.",
-     "ar": "هي حلوة وعظيمة ورائعة.",
-     "len": 6
-    },
-    {
-     "id": "u41-04",
-     "en": "This book is useful, great and perfect for my English.",
-     "ar": "الكتاب ده مفيد وعظيم وتمام لإنجليزيتي.",
+     "en": "She is a pretty girl and she is very kind.",
+     "ar": "هي بنت حلوة وطيبة جدًا.",
      "len": 10
     },
     {
+     "id": "u41-04",
+     "en": "This book is very useful for my English lesson.",
+     "ar": "الكتاب ده مفيد جدًا لدرس الإنجليزي.",
+     "len": 9
+    },
+    {
      "id": "u41-05",
-     "en": "My house is large, wonderful and perfect.",
-     "ar": "بيتي واسع ورائع وتمام.",
-     "len": 7
+     "en": "My house is large and it has a big garden.",
+     "ar": "بيتي واسع وفيه جنينة كبيرة.",
+     "len": 10
     },
     {
      "id": "u41-06",
-     "en": "This is a special, great day and the food is fantastic.",
-     "ar": "ده يوم مميز وعظيم والأكل رائع.",
-     "len": 11
+     "en": "This is a special day for my family.",
+     "ar": "ده يوم مميز لعيلتي.",
+     "len": 8
     },
     {
      "id": "u41-07",
-     "en": "I am interested in English and it is great and useful.",
-     "ar": "أنا مهتم بالإنجليزي وهو عظيم ومفيد.",
-     "len": 11
+     "en": "I am interested in English and in my new job.",
+     "ar": "أنا مهتم بالإنجليزي وشغلي الجديد.",
+     "len": 10
     },
     {
      "id": "u41-08",
-     "en": "The building is high and large, and the front door is open.",
-     "ar": "العمارة عالية وواسعة والباب اللي قدام مفتوح.",
-     "len": 12
+     "en": "The building is high and the front door is here.",
+     "ar": "العمارة عالية والباب اللي قدام هنا.",
+     "len": 10
     },
     {
      "id": "u41-09",
-     "en": "It is perfect, amazing and wonderful.",
-     "ar": "ده تمام ورائع وعجيب.",
-     "len": 6
+     "en": "It is perfect and I am very happy.",
+     "ar": "ده تمام وأنا مبسوط جدًا.",
+     "len": 8
     },
     {
      "id": "u41-10",
-     "en": "The music is amazing, the food is fantastic and the day is perfect.",
-     "ar": "المزيكا رائعة والأكل رائع واليوم تمام.",
-     "len": 13
+     "en": "That is amazing and I want to see it again.",
+     "ar": "ده رائع وعايز أشوفه تاني.",
+     "len": 10
     }
    ]
   },
@@ -2850,14 +2850,14 @@
     },
     {
      "id": "u44-02",
-     "en": "I need information about the course and the details.",
-     "ar": "محتاج معلومات عن الكورس والتفاصيل.",
-     "len": 9
+     "en": "I need more information about the course and the details.",
+     "ar": "محتاج معلومات أكتر عن الكورس والتفاصيل.",
+     "len": 10
     },
     {
      "id": "u44-03",
-     "en": "This is a fact, not an idea, and that is the point.",
-     "ar": "ده حقيقة مش فكرة، ودي النقطة.",
+     "en": "That is a fact, not an idea, and that is the point.",
+     "ar": "دي حقيقة مش فكرة، ودي النقطة.",
      "len": 12
     },
     {
@@ -2874,33 +2874,33 @@
     },
     {
      "id": "u44-06",
-     "en": "This is an important detail and the point is the difference.",
-     "ar": "ده تفصيل مهم والنقطة هي الفرق.",
-     "len": 11
-    },
-    {
-     "id": "u44-07",
      "en": "The difference is in the style and in one part of the book.",
      "ar": "الفرق في الأسلوب وفي جزء من الكتاب.",
      "len": 13
     },
     {
-     "id": "u44-08",
-     "en": "Life in the world is a big thing.",
-     "ar": "الحياة في العالم حاجة كبيرة.",
-     "len": 8
-    },
-    {
-     "id": "u44-09",
+     "id": "u44-07",
      "en": "This event is a big problem for the world.",
      "ar": "الحدث ده مشكلة كبيرة للعالم.",
      "len": 9
     },
     {
-     "id": "u44-10",
-     "en": "The main point is the event and the reason is the problem.",
-     "ar": "النقطة الأساسية هي الحدث والسبب هو المشكلة.",
+     "id": "u44-08",
+     "en": "Life is a part of the world, and my life is good.",
+     "ar": "الحياة جزء من العالم، وحياتي حلوة.",
      "len": 12
+    },
+    {
+     "id": "u44-09",
+     "en": "The main point is the event, and the reason is the problem.",
+     "ar": "النقطة الأساسية هي الحدث، والسبب هو المشكلة.",
+     "len": 12
+    },
+    {
+     "id": "u44-10",
+     "en": "A situation like this is a problem for the world.",
+     "ar": "موقف زي ده مشكلة للعالم.",
+     "len": 10
     }
    ]
   },

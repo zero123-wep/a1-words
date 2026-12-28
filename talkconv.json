@@ -2678,7 +2678,7 @@
     {
      "n": 4,
      "who": "b",
-     "en": "The bird is in the tree near the river.",
+     "en": "The cat and the dog are under the tree.",
      "ar": "العصفورة على الشجرة وبتغني.",
      "bank": "u39-02"
     },
@@ -2691,7 +2691,7 @@
     {
      "n": 6,
      "who": "b",
-     "en": "My cat, my dog and my bird are in the house.",
+     "en": "There is a cow, a horse and a sheep on the farm.",
      "ar": "بحب الحيوانات وعندي قطتين.",
      "bank": "u39-03"
     },
@@ -2704,7 +2704,7 @@
     {
      "n": 8,
      "who": "b",
-     "en": "The elephant and the lion are big animals.",
+     "en": "The elephant is a big animal and the lion is small.",
      "ar": "الفيل كبير بس العصفورة صغيرة.",
      "bank": "u39-04"
     },
@@ -2717,7 +2717,7 @@
     {
      "n": 10,
      "who": "b",
-     "en": "My flower, my plant and my tree are in the garden.",
+     "en": "I see a snake and a bird near the river.",
      "ar": "الأسد خطير وأنا خايف منه.",
      "bank": "u39-05"
     },
@@ -2730,7 +2730,7 @@
     {
      "n": 12,
      "who": "b",
-     "en": "We have a horse, a cow and a sheep on the farm.",
+     "en": "The flower, the plant and the tree are in the garden.",
      "ar": "الهوا نضيف في القرية والمدينة.",
      "bank": "u39-06"
     }
@@ -2750,7 +2750,7 @@
     {
      "n": 2,
      "who": "b",
-     "en": "My father is a good, kind and friendly man.",
+     "en": "Many students are friendly, but some are angry.",
      "ar": "بابا راجل طيب وحنين.",
      "bank": "u40-01"
     },
@@ -2763,7 +2763,7 @@
     {
      "n": 4,
      "who": "b",
-     "en": "This film is bad, sad and long.",
+     "en": "Every day is different and some days are bad.",
      "ar": "شعري طويل وأختي شعرها قصير.",
      "bank": "u40-02"
     },
@@ -2776,7 +2776,7 @@
     {
      "n": 6,
      "who": "b",
-     "en": "My sister is young, kind and friendly.",
+     "en": "All my friends are kind and friendly.",
      "ar": "أنا زعلان النهارده لأن صاحبي بعيد.",
      "bank": "u40-03"
     },
@@ -2789,7 +2789,7 @@
     {
      "n": 8,
      "who": "b",
-     "en": "The train is fast and the bus is slow and full.",
+     "en": "This book is good and better than the other book.",
      "ar": "هو متعصب لأنه متأخر.",
      "bank": "u40-04"
     },
@@ -2802,7 +2802,7 @@
     {
      "n": 10,
      "who": "b",
-     "en": "My friend is good, kind and friendly.",
+     "en": "This film is good, but the other film is the best.",
      "ar": "القطر سريع والاتوبيس بطيء.",
      "bank": "u40-05"
     },
@@ -2815,7 +2815,7 @@
     {
      "n": 12,
      "who": "b",
-     "en": "The two books are the same, but the stories are different and long.",
+     "en": "My sister is young, and she is kind to every friend.",
      "ar": "ده نفس الكتاب ونفس الصفحة.",
      "bank": "u40-06"
     }
@@ -3103,7 +3103,7 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I need information about the course and the details.",
+     "en": "I need more information about the course and the details.",
      "ar": "عندي مشكلة ومحتاج مساعدتك.",
      "bank": "u44-02"
     },
@@ -3116,7 +3116,7 @@
     {
      "n": 6,
      "who": "b",
-     "en": "This is a fact, not an idea, and that is the point.",
+     "en": "That is a fact, not an idea, and that is the point.",
      "ar": "محتاج معلومات عن الكورس والسعر.",
      "bank": "u44-03"
     },
@@ -3155,7 +3155,7 @@
     {
      "n": 12,
      "who": "b",
-     "en": "This is an important detail and the point is the difference.",
+     "en": "The difference is in the style and in one part of the book.",
      "ar": "العالم كبير والحياة حلوة.",
      "bank": "u44-06"
     }
