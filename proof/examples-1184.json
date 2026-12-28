@@ -16,8 +16,8 @@
   "exAr": "صباح الخير يا أستاذ حسن."
  },
  "4": {
-  "ex": "Good afternoon, Mrs Nada.",
-  "exAr": "مساء الخير يا مدام ندا."
+  "ex": "Good afternoon, Mrs Hassan.",
+  "exAr": "مساء الخير يا مدام حسن."
  },
  "5": {
   "ex": "Good evening, my friend.",
@@ -36,7 +36,7 @@
   "exAr": "سلام يا سارة، أشوفك بعدين."
  },
  "9": {
-  "ex": "See you at the school.",
+  "ex": "See you at school.",
   "exAr": "أشوفك في المدرسة."
  },
  "10": {
@@ -65,7 +65,7 @@
  },
  "16": {
   "ex": "My last name is El Mahi.",
-  "exAr": "اسم عيلتي الماحي."
+  "exAr": "اسمي الأخير الماحي."
  },
  "17": {
   "ex": "Please write your surname here.",
@@ -100,8 +100,8 @@
   "exAr": "أنا بخير، وأنت؟"
  },
  "25": {
-  "ex": "Thank you for the help.",
-  "exAr": "شكرا على المساعدة."
+  "ex": "Thank you for your help.",
+  "exAr": "شكرا على مساعدتك."
  },
  "26": {
   "ex": "Thanks for your help today.",
@@ -144,8 +144,8 @@
   "exAr": "أستاذ علي مدرسي."
  },
  "36": {
-  "ex": "Mrs Nada is my mother.",
-  "exAr": "مدام ندا أمي."
+  "ex": "Mrs Hassan is my mother.",
+  "exAr": "مدام حسن أمي."
  },
  "37": {
   "ex": "Miss Mona is my sister.",
@@ -172,8 +172,8 @@
   "exAr": "حبيبتي بتحب الإنجليزي."
  },
  "43": {
-  "ex": "Please write your age here.",
-  "exAr": "اكتب سنك هنا لو سمحت."
+  "ex": "My age is twenty-one.",
+  "exAr": "سنّي واحد وعشرين."
  },
  "44": {
   "ex": "How old are you, Sara?",
@@ -188,20 +188,20 @@
   "exAr": "ده عنوان بيتي."
  },
  "47": {
-  "ex": "My phone number is here.",
-  "exAr": "رقم تليفوني هنا."
+  "ex": "My phone number is 0100 123 4567.",
+  "exAr": "رقم تليفوني 0100 123 4567."
  },
  "48": {
   "ex": "Egypt is a big country.",
   "exAr": "مصر بلد كبيرة."
  },
  "49": {
-  "ex": "Please write your nationality here.",
-  "exAr": "اكتب جنسيتك هنا لو سمحت."
+  "ex": "My nationality is Egyptian.",
+  "exAr": "جنسيتي مصرية."
  },
  "50": {
-  "ex": "English is a nice language.",
-  "exAr": "الإنجليزي لغة حلوة."
+  "ex": "English is a beautiful language.",
+  "exAr": "الإنجليزي لغة جميلة."
  },
  "51": {
   "ex": "I meet my friends every Friday.",
@@ -225,7 +225,7 @@
  },
  "56": {
   "ex": "I say hello every morning.",
-  "exAr": "بقول صباح الخير كل صباح."
+  "exAr": "بقول «هاي» كل صباح."
  },
  "57": {
   "ex": "I tell my mother everything.",
@@ -244,8 +244,8 @@
   "exAr": "أنا فاهم السؤال دلوقتي."
  },
  "61": {
-  "ex": "Please repeat the word again.",
-  "exAr": "عيد الكلمة تاني لو سمحت."
+  "ex": "Please repeat the word.",
+  "exAr": "عيد الكلمة لو سمحت."
  },
  "62": {
   "ex": "Please say the word again.",
@@ -256,7 +256,7 @@
   "exAr": "السؤال ده سهل جدا."
  },
  "64": {
-  "ex": "This word is new for me.",
+  "ex": "This word is new to me.",
   "exAr": "الكلمة دي جديدة عليا."
  },
  "65": {
@@ -276,12 +276,12 @@
   "exAr": "بساعد أمي في البيت."
  },
  "69": {
-  "ex": "Good luck in your exam.",
+  "ex": "Good luck with your exam.",
   "exAr": "حظ سعيد في امتحانك."
  },
  "70": {
-  "ex": "Goodbye, have a nice day.",
-  "exAr": "مع السلامة، يوم سعيد."
+  "ex": "Have a nice day at work.",
+  "exAr": "يوم سعيد في شغلك."
  },
  "71": {
   "ex": "Congratulations on your new job.",
@@ -344,8 +344,8 @@
   "exAr": "بابا بيشتغل في بنك."
  },
  "86": {
-  "ex": "My mother likes tea.",
-  "exAr": "أمي بتحب الشاي."
+  "ex": "My mother drinks tea every day.",
+  "exAr": "أمي بتشرب شاي كل يوم."
  },
  "87": {
   "ex": "My dad is a teacher.",
@@ -368,8 +368,8 @@
   "exAr": "ابني طالب."
  },
  "92": {
-  "ex": "My daughter likes English.",
-  "exAr": "بنتي بتحب الإنجليزي."
+  "ex": "My daughter studies English at school.",
+  "exAr": "بنتي بتدرس إنجليزي في المدرسة."
  },
  "93": {
   "ex": "The child is very small.",
@@ -404,16 +404,16 @@
   "exAr": "جدي في الجنينة."
  },
  "101": {
-  "ex": "Grandma likes tea with milk.",
-  "exAr": "جدتي بتحب الشاي باللبن."
+  "ex": "Grandma drinks tea with milk.",
+  "exAr": "جدتي بتشرب شاي باللبن."
  },
  "102": {
   "ex": "His grandson is a small boy.",
   "exAr": "حفيده ولد صغير."
  },
  "103": {
-  "ex": "Her granddaughter likes cats.",
-  "exAr": "حفيدتها بتحب القطط."
+  "ex": "Her granddaughter has a small cat.",
+  "exAr": "حفيدتها عندها قطة صغيرة."
  },
  "104": {
   "ex": "My grandparents live near us.",
@@ -424,8 +424,8 @@
   "exAr": "عمي بيشتغل في مدرسة."
  },
  "106": {
-  "ex": "My aunt likes flowers.",
-  "exAr": "خالتي بتحب الورد."
+  "ex": "My aunt has beautiful flowers.",
+  "exAr": "خالتي عندها ورد جميل."
  },
  "107": {
   "ex": "My cousin is my friend.",
@@ -436,8 +436,8 @@
   "exAr": "ابن أخويا عنده خمس سنين."
  },
  "109": {
-  "ex": "My niece likes the colour pink.",
-  "exAr": "بنت أخويا بتحب اللون الوردي."
+  "ex": "My niece has a pink dress.",
+  "exAr": "بنت أخويا عندها فستان وردي."
  },
  "110": {
   "ex": "Her husband works in a hotel.",
@@ -492,8 +492,8 @@
   "exAr": "الشخص الكبير يقدر يسوق عربية."
  },
  "123": {
-  "ex": "The teenager likes music.",
-  "exAr": "المراهق بيحب الموسيقى."
+  "ex": "The teenager listens to music every day.",
+  "exAr": "المراهق بيسمع موسيقى كل يوم."
  },
  "124": {
   "ex": "My neighbour is very friendly.",
