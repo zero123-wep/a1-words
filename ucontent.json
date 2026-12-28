@@ -2607,14 +2607,14 @@
     },
     {
      "say": "It is the fourth of October today.",
-     "q": "التاريخ كام؟",
+     "q": "الشهر إيه؟",
      "opts": [
-      "٤ أكتوبر",
-      "١٤ أكتوبر",
-      "٤٠ أكتوبر"
+      "أكتوبر",
+      "أغسطس",
+      "مايو"
      ],
      "a": 0,
-     "why": "«the fourth» = الرابع."
+     "why": "«October» = أكتوبر."
     },
     {
      "say": "My sister is the eighth student in the list, and my brother is the thirtieth.",
@@ -3602,14 +3602,14 @@
     },
     {
      "say": "It's five to ten.",
-     "q": "الساعة كام؟",
+     "q": "فاضل كام دقيقة على ١٠؟",
      "opts": [
-      "٩:٥٥",
-      "١٠:٠٥",
-      "٥:١٠"
+      "٥ دقايق",
+      "١٠ دقايق",
+      "٥ دقايق بعد ١٠"
      ],
      "a": 0,
-     "why": "five to ten = ١٠ إلا ٥."
+     "why": "«five to ten» = ٩:٥٥، يعني فاضل ٥ دقايق."
     },
     {
      "say": "My weekend is Friday and Saturday.",
@@ -6809,11 +6809,11 @@
     },
     {
      "say": "He fell and cut his hand.",
-     "q": "حصل إيه؟",
+     "q": "جرح إيده إزاي؟",
      "opts": [
-      "وقع وقطع إيده",
-      "كسر رجله",
-      "وقع ونزل"
+      "وقع وقطعها",
+      "كسرها",
+      "حرقها"
      ],
      "a": 0,
      "why": "«fell and cut his hand»."

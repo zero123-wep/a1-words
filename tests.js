@@ -3729,3 +3729,25 @@ check('b102: النفي في الترجمة + أولوية القاعدة الم
   assert(src.indexOf('const local = talkWhyLocal(said, fix);\n  if (local && local !== \'تصحيح\') return local;') >= 0, 'القاعدة المحلية مش الأول');
   return 'النفي سليم · المحلي أول';
 });
+
+check('b104: الداتا المدمجة = الملفات المنشورة + تكرار الأقسام', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const files = { WORDS: 'words.json', REF: 'ref.json', UNITS: 'units.json', UCONTENT: 'ucontent.json', TALKC: 'talkconv.json', USENT: 'unitsent.json' };
+  Object.keys(files).forEach((k) => {
+    const raw = fs.readFileSync(path.join(ROOT, files[k]), 'utf8');
+    const compact = JSON.stringify(JSON.parse(raw));
+    assert(html.indexOf('const ' + k + '=' + compact + ';') >= 0, files[k] + ' الملف مش مطابق للمدمج في index.html');
+  });
+  const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
+  ['u6', 'u8', 'u15'].forEach((k) => {
+    const qs = U[k].listen.items.map((i) => i.q);
+    assert(qs.length === new Set(qs).size, k + ' فيه سؤال listen مكرر');
+  });
+  assert(!U.u21.grammar.items.some((i) => i.q.indexOf('dishes') >= 0), 'u21 لسه فيه سؤال dishes');
+  const w = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const g630 = (w.find((e) => e.id === 630) || {}).ar;
+  assert(g630 === 'معايايش فلوس', 'words.json لسه فيه 630 القديم: ' + g630);
+  const g1022 = (w.find((e) => e.id === 1022) || {}).ar;
+  assert(g1022 === 'ولا حاجة', 'words.json لسه فيه 1022 القديم: ' + g1022);
+  return '٦ ملفات مطابقة للمدمج';
+});
