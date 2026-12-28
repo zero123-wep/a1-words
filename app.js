@@ -1459,6 +1459,8 @@ function screenTopic(name) {
   const st = topicStats(name);
   /* مفيش قفل على الاختبار: التقدم معلومة، مش بوابة */
   const best = (S.quizBest || {})[name];
+  const scope = quizScope(name);
+  const scopeLine = quizScopeText(name);
   return `<div class="screen">
     <div class="between" style="margin-bottom:12px">
       <div><p class="h1">${st.pool[0]?.ta || ((WORDS.find((w) => w.t === name) || {}).ta) || 'الموضوع'}</p>
@@ -1497,7 +1499,7 @@ function screenTopic(name) {
       <div class="tile" data-quiz="${name}" style="padding:18px">
         <div class="row" style="gap:12px"><div class="ico">${ico('brain', 18)}</div>
           <div style="flex:1"><b style="font-size:15px">اختبار الموضوع</b>
-            <div class="kbd">${best ? `أحسن نتيجة: ${fmt(best)}٪ <i class="csep">|</i> ${cnt(st.pool.length, 'q')}` : `${cnt(st.pool.length, 'q')} على كل كلمات الموضوع`}</div>
+            <div class="kbd">${cnt(scope.q, 'q')} · ${scopeLine}${best ? ` · أحسن نتيجة ${fmt(best)}٪` : ''}</div>
             <div class="kbd" style="margin-top:4px">بدأت ${fmt(st.done)} من ${cnt(st.pool.length, 'word')} (${fmt(st.pct)}٪)</div>
           </div>
           <div style="color:var(--muted)">${ico('chev', 18)}</div></div>
@@ -1536,7 +1538,11 @@ function quizPool(topic) {
 }
 function quizDeck(topic) {
   const pool = quizPool(topic);
-  if (topic !== '__all__') return pool;
+  if (topic !== '__all__') {
+    /* اللي بدأه هو اللي بيتسأل عليه: ٤ كلمات مبدوءة أو أكتر = الاختبار منهم، وإلا كل الموضوع */
+    const started = pool.filter((w) => S.words[w.id]);
+    return started.length >= 4 ? started : pool;
+  }
   const book = pool.filter((w) => bookHas(w.id));
   const rest = shuffle(pool.filter((w) => !bookHas(w.id)));
   const keep = book.slice(0, QUIZ_ALL_CAP);
@@ -1544,6 +1550,27 @@ function quizDeck(topic) {
 }
 function pickOthers(w, pool) {
   return pickDistractors(w, 3, pool);
+}
+/* اللي الاختبار بيسأل عليه فعلًا. الرقم بياخده من quizDeck نفسه عشان مايختلفوش أبدًا،
+   والنص بيوصف الطابور: لو الطابور رجع لكل الكلمات، النص يقول كل الكلمات مش «٠ بدأت». */
+function quizScope(topic) {
+  const q = quizDeck(topic).length;
+  if (topic === '__all__') {
+    const started = WORDS.filter((w) => S.words[w.id]);
+    const on = started.length >= 8 ? 'started' : 'all';
+    return { on: on, n: on === 'started' ? started.length : WORDS.length, q: q };
+  }
+  const all = WORDS.filter((w) => w.t === topic);
+  const started = all.filter((w) => S.words[w.id]);
+  const on = started.length >= 4 ? 'started' : 'all';
+  return { on: on, n: on === 'started' ? started.length : all.length, q: q };
+}
+function quizScopeText(topic) {
+  const sc = quizScope(topic);
+  const base = sc.on === 'started' ? 'اللي بدأته' : (topic === '__all__' ? 'كل الكلمات' : 'كل كلمات الموضوع');
+  /* الرقم في مكانه لوحده — السطر ده يقول النطاق، إلا لما الطابور يتقصر عن الكل */
+  if (sc.q < sc.n) return 'على ' + fmt(sc.q) + ' سؤال من ' + base + ' (' + fmt(sc.n) + ')' ;
+  return 'على ' + base;
 }
 function startQuiz(topic) {
   const pool = quizPool(topic);
@@ -1556,7 +1583,7 @@ function startQuiz(topic) {
     ...build(deck.slice(a, b), 'ar2en', 2),
     ...build(deck.slice(b), 'listen', 3),
   ];
-  quiz = { topic, qs, i: 0, correct: 0, wrong: [], picked: null, start: Date.now(), end: 0, spokeFor: -1 };
+  quiz = { topic, qs, i: 0, correct: 0, wrong: [], picked: null, start: Date.now(), end: 0, spokeFor: -1, scopeText: quizScopeText(topic) };
   go('quiz');
 }
 function quizLabel(topic) { return topic === '__all__' ? 'اختبار شامل' : (WORDS.find((w) => w.t === topic) || {}).ta || topic; }
@@ -1574,17 +1601,16 @@ function startQuizTimer() {
 /* ---------- hub ---------- */
 function screenQuizPicker() {
   const allPool = quizPool('__all__');
-  const allN = Math.min(allPool.length, QUIZ_ALL_CAP);
+  const allN = quizScope('__all__').q;
   const allBest = (S.quizBest || {}).__all__;
   const bc = bookCount();
   const rows = topics().map((o) => {
-    const st = topicStats(o.t);
-    const unlocked = st.pct >= 40;
     const best = (S.quizBest || {})[o.t];
-    return `<button class="qrow" ${unlocked ? `data-quiz="${o.t}"` : 'disabled'} style="${unlocked ? '' : 'opacity:.5'}">
-      <span class="ic" style="color:${unlocked ? 'var(--violet)' : 'var(--muted)'}">${ico(unlocked ? 'brain' : 'lock', 18)}</span>
-      <span class="tx"><b>${o.ta || o.t}</b><i>${unlocked ? (best ? 'أحسن نتيجة ' + fmt(best) + '٪' : 'جاهز للاختبار') : 'يتفتح عند ' + fmt(40) + '٪'}</i></span>
-      <span class="kbd" style="font-family:Manrope;font-size:11px">${unlocked ? fmt(st.pool.length) : ''}</span>
+    const sc = quizScope(o.t);
+    return `<button class="qrow" data-quiz="${o.t}">
+      <span class="ic" style="color:var(--violet)">${ico('brain', 18)}</span>
+      <span class="tx"><b>${o.ta || o.t}</b><i>${quizScopeText(o.t)}${best ? ' · أحسن نتيجة ' + fmt(best) + '٪' : ''}</i></span>
+      <span class="kbd" style="font-family:Manrope;font-size:11px">${fmt(sc.q)}</span>
     </button>`;
   }).join('');
   return `<div class="screen">
@@ -1595,8 +1621,9 @@ function screenQuizPicker() {
       <div class="glow"></div>
       <div class="between" style="position:relative">
         <div style="text-align:right">
-          <div class="kbd" style="font-weight:800">اختبار شامل على اللي ذاكرته</div>
+          <div class="kbd" style="font-weight:800">اختبار شامل</div>
           <div style="font-family:Manrope;font-size:34px;font-weight:800;letter-spacing:-1.2px;margin-top:2px">${fmt(allN)} <span style="font-size:13px;color:var(--violet);font-family:Cairo">سؤال</span></div>
+          <div class="kbd" style="margin-top:4px">${quizScopeText('__all__')}</div>
         </div>
         <div class="qbadge">${allBest ? fmt(allBest) + '٪' : 'جديد'}</div>
       </div>
@@ -1628,6 +1655,7 @@ function screenQuiz() {
       <span class="chip qclock">${ico('clock', 13)} <b id="qtime">${fmtTime(quizElapsed())}</b></span>
     </div>
     <div class="qbar"><i style="width:${(quiz.i / quiz.qs.length) * 100}%"></i></div>
+    <p class="kbd" style="margin-top:8px;text-align:center">${quiz.scopeText || quizScopeText(quiz.topic)}</p>
 
     <div style="flex:1;display:grid;place-items:center;margin-top:10px">
     <div class="qarena" style="width:100%;min-height:${isListen ? 200 : 168}px;display:grid;place-content:center">
@@ -2911,7 +2939,7 @@ function wordBody(it) {
   const w = it.w;
   const hideAr = !it.teach && it.kind === 'word' && seenUntested(w.id);
   return `<div class="run wordrun">
-    <div class="kbd">${w.t}</div>
+    <div class="kbd">${w.ta || w.t}</div>
     <div class="enw" dir="ltr">${w.en}</div>
     ${hideAr ? `<div class="kbd">المعنى مخفي — قول فاكرها ولا لأ</div>` : `<div class="arw">${w.ar}</div>`}
     ${(!hideAr && PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}
@@ -13197,7 +13225,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.321';
+const APP_VER = '5.322';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13559,7 +13587,7 @@ function bind() {
   app.querySelectorAll('[data-session-topic]').forEach((t) => t.addEventListener('click', () => {
     const name = t.dataset.sessionTopic;
     const items = WORDS.filter((w) => w.t === name).map((w) => ({ ...w, say: w.en }));
-    startSession({ mode: 'word', title: name, items });
+    startSession({ mode: 'word', title: (WORDS.find((w) => w.t === name) || {}).ta || name, items });
   }));
   app.querySelectorAll('[data-quiz]').forEach((t) => t.addEventListener('click', () => startQuiz(t.dataset.quiz)));
   app.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
