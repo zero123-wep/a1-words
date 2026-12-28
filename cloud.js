@@ -57,6 +57,12 @@ async function cloudReq(base, path, opts, token) {
   }
 }
 const cloudRest = (path, opts, token) => cloudReq('rest/v1', path, opts, token);
+/* b105: الأعمدة المطلوبة بس — السحب كان بيجيب كل حاجة (~٢٠٠KB كل ٢٠ ثانية) */
+function wordCols() {
+  let c = 'word_id,mastery_state,attempts,correct,rev,last_reviewed_at';
+  if (CLOUD.masteryCols) c += ',box,recall,produce,seen,bad,lapses,due_on';
+  return c;
+}
 
 /* مسح التقدم من السحابة — المسح المحلي لوحده بيرجع بعد أول pull.
    بيمسح صفوف المستخدم من الجداول التلاتة، وبيفضّي طابور المزامنة. */
@@ -122,9 +128,13 @@ var CloudAuth = {
   session() {
     try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
   },
+  /* b105: فشل التخزين كان مكتوم — بنرجّع false والمستخدم يعرف */
   saveSession(s) {
-    try { s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    let ok = true;
+    try { s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY); } catch (e) { ok = false; }
+    if (!ok) { try { if (typeof toast === 'function') toast('المتصفح مش بيسمح بحفظ الجلسة'); } catch (e) {} }
     this.emit();
+    return ok;
   },
   user() { const s = this.session(); return s && s.user ? s.user : null; },
   isIn() { return !!(this.session() && this.session().access_token); },
@@ -290,7 +300,7 @@ var SyncQueue = {
   },
   size() { return this.read().length; },
   stuck() { return this.read().filter((o) => o.state === 'failed').length; },
-  clear() { this.write([]); }
+  /* b105: clear() التانية اتشالت — واحدة بس (اللي فوق بتمسح المفتاح كله) */
 };
 
 /* ---------- المزامنة الفعلية ---------- */
@@ -585,13 +595,13 @@ var CloudSync = {
   async peek(session) {
     const token = (session && session.access_token) || (CloudAuth.session() || {}).access_token;
     if (!token) return { ok: false, rows: [] };
-    const r = await cloudRest('user_word_progress?select=*', { method: 'GET' }, token);
+    const r = await cloudRest('user_word_progress?select=' + wordCols(), { method: 'GET' }, token);
     return { ok: r.ok, rows: Array.isArray(r.body) ? r.body : [] };
   },
 
   async pull(session) {
     const token = session.access_token;
-    const r = await cloudRest('user_word_progress?select=*', { method: 'GET' }, token);
+    const r = await cloudRest('user_word_progress?select=' + wordCols(), { method: 'GET' }, token);
     if (!r.ok) return { ok: false, status: r.status, error: r.body };
     const rows = Array.isArray(r.body) ? r.body : [];
     const applied = this.merge(rows);
@@ -776,8 +786,8 @@ var CloudSync = {
     for (const op of SyncQueue.due()) {
       if (op.kind === 'snapshot') {
         const r = await this.push(session);
+        /* b105: الفرعين كانوا متطابقين — أي فشل (شبكة أو ٤xx) بيتراجع بالباكوف */
         if (r.ok) { SyncQueue.markDone(op.id); pushed += r.pushed || 0; }
-        else if (r.reason === 'network') { SyncQueue.markFailed(op.id); failed++; }
         else { SyncQueue.markFailed(op.id); failed++; }
       } else {
         SyncQueue.markDone(op.id);
@@ -939,10 +949,13 @@ CloudSync.startAutoFlush = function () {
     } catch (e) {}
   };
   try {
-    window.addEventListener('online', () => { kick(); setTimeout(kick, 1500); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); else { try { CloudSync.flush(); } catch (e) {} } });
-    /* التاب المخفي كروم بيكتم المؤقت — بنحاول نرفع قبل ما الصفحة تتقفل */
-    window.addEventListener('pagehide', () => { try { CloudSync.flush(); } catch (e) {} });
+    /* b105: كيك واحد بس على online (كان اتنين) */
+    window.addEventListener('online', () => { kick(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { if (!this._autoTimer) this._autoTimer = setInterval(kick, 20000); kick(); }
+      else { try { CloudSync.flush(); } catch (e) {} try { if (this._autoTimer) { clearInterval(this._autoTimer); this._autoTimer = null; } } catch (e) {} }
+    });
+    /* b105: pagehide اتشال — مش موثوق على iOS، وvisibilitychange بيغطي الحالة */
   } catch (e) {}
   this._autoTimer = setInterval(kick, 20000);
   setTimeout(kick, 4000);

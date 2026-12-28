@@ -355,7 +355,8 @@ const Store = {
     }
     return st;
   },
-  save(state) { return this.write(JSON.stringify(state)); },
+  /* b105: حروف العزل بتتحفظ في الداتا وبتتقص — بتتشال وقت التخزين، والعزل وقت العرض بس (bdi) */
+  save(state) { return this.write(JSON.stringify(state).replace(/[\u2068\u2069]/g, '')); },
 
   /* ---------- نسخة IndexedDB (كتابة موازية للقرص) ----------
      localStorage هي المسار السريع المتزامن، وIndexedDB نسخة متينة:
@@ -1155,6 +1156,8 @@ function screenCleanup() {
   try { if (STT_TMR) { clearTimeout(STT_TMR); STT_TMR = null; } } catch (e) {}
   try { if (AI_REC) { const r = AI_REC; AI_REC = null; try { r.stop(); } catch (e2) {} } } catch (e) {}
   try { if (GST_TIMER) { clearTimeout(GST_TIMER); GST_TIMER = null; } } catch (e) {}
+  /* b105: مؤقّت توست «جرّب تاني» كان بيكمّل بعد الخروج من الشاشة */
+  try { if (typeof TALK_NEW_TMR !== 'undefined' && TALK_NEW_TMR) { clearTimeout(TALK_NEW_TMR); TALK_NEW_TMR = null; } } catch (e) {}
   try { if (typeof ttsStop === 'function') ttsStop(); } catch (e) {}
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   try { if (typeof AUD !== 'undefined' && AUD) { AUD.pause(); AUD = null; } } catch (e) {}
@@ -13533,7 +13536,9 @@ async function aiComplete(raw, msgs, opt) {
       const ask = (opt && opt.expect === 'json')
         ? 'Continue the same JSON object exactly where it stopped. No repetition, no new keys.'
         : 'Continue the answer exactly where you stopped. No repetition, no new introduction. Finish the sentence.';
-      const more = await aiCall((msgs || []).concat([{ role: 'assistant', content: t }, { role: 'user', content: ask }]), Object.assign({}, o, { maxTokens: Math.min(400, (opt && opt.maxTokens) || 200), _cont: true }));
+      /* b105: رد JSON ملزوق بيتكسر — مفيش تكميل، بنعيد النداء بسقف أعلى */
+      if (opt && opt.expect === 'json') throw new Error('json_no_continue');
+      const more = await aiCall((msgs || []).concat([{ role: 'assistant', content: t }, { role: 'user', content: ask }]), Object.assign({}, o, { maxTokens: Math.min(800, (opt && opt.maxTokens) || 200), _cont: true }));
       const c = String(more || '').trim();
       if (c) {
         const joined = (t.replace(/\s+$/, '') + ' ' + c).replace(/\s+/g, ' ').trim();
@@ -13542,7 +13547,9 @@ async function aiComplete(raw, msgs, opt) {
     } catch (e) { failNote('تكميل الرد', e); }
   }
   if (!aiTailOk(t)) {
-    const cut = aiTrimToSentence(t);
+    /* b105: بعد القص بنشيل أي كلمة مقطوعة في الآخر */
+    const cut0 = aiTrimToSentence(t);
+    const cut = cut0 ? String(cut0).replace(/\s+\S*$/, '').trim() : cut0;
     if (cut && cut !== t) t = cut + ' …';
     else if (!/[.…]$/.test(t)) t = t + ' …';
   }
@@ -17030,7 +17037,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.409';
+const APP_VER = '5.410';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

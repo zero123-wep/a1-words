@@ -3751,3 +3751,28 @@ check('b104: الداتا المدمجة = الملفات المنشورة + ت�
   assert(g1022 === 'ولا حاجة', 'words.json لسه فيه 1022 القديم: ' + g1022);
   return '٦ ملفات مطابقة للمدمج';
 });
+
+check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () => {
+  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  const s = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const co = fs.readFileSync(path.join(ROOT, 'supabase/functions/coach/index.ts'), 'utf8');
+  assert(c.indexOf('function wordCols()') >= 0 && c.indexOf("select=' + wordCols()") >= 0, '١٠ أعمدة السحب مش محدّدة');
+  assert(c.indexOf("user_word_progress?select=*") < 0, '١٠ لسه فيه select=*');
+  assert(a.indexOf("if (opt && opt.expect === 'json') throw new Error('json_no_continue');") >= 0, '١١ مفيش منع تكميل JSON');
+  assert(s.indexOf('nav_timeout') >= 0 && s.indexOf('2500') >= 0, '١٢ مفيش مهلة للتنقّل');
+  assert(s.indexOf('clients.claim') < 0, '١٣ clients.claim لسه');
+  assert(c.indexOf("toast('المتصفح مش بيسمح بحفظ الجلسة')") >= 0 && c.indexOf('if (!ok) { try { if (typeof toast') >= 0, '١٤ فشل الجلسة مكتوم');
+  assert(c.indexOf("window.addEventListener('online', () => { kick(); });") >= 0, '١٥ كيك مزدوج');
+  assert(a.indexOf("JSON.stringify(state).replace(/[\\u2068\\u2069]/g, '')") >= 0, '١٦ حروف العزل لسه بتتخزن');
+  assert(a.indexOf('clearTimeout(TALK_NEW_TMR)') >= 0, '١٧ مؤقّت التوست مش بيتشال');
+  assert(c.indexOf("addEventListener('pagehide'") < 0, '١٨ pagehide لسه');
+  assert(c.indexOf("else if (r.reason === 'network')") < 0, '١٩ الفرعين المتطابقين لسه');
+  assert((c.match(/^  clear\(\)/gm) || []).length === 1, '٢٠ clear() مكرّرة');
+  assert(c.indexOf('if (this._autoTimer) { clearInterval(this._autoTimer)') >= 0, '٢١ المؤقّت مش بيتوقف');
+  assert(co.indexOf('async function callProvider(') < 0, '٢٢ نسخة callProvider المكرّرة لسه');
+  assert(co.indexOf('محاولة واحدة لكل مزوّد') >= 0 && co.indexOf('setTimeout(() => setTimeout') < 0, '٢٣ التكرار لسه');
+  assert(a.indexOf("String(cut0).replace(/\\s+\\S*$/, '')") >= 0, '٢٤ الكلمة المقطوعة لسه');
+  assert(s.indexOf('waitUntil(update)') >= 0, '٢٥ مفيش stale-while-revalidate مربوط');
+  return '١٦ بند';
+});

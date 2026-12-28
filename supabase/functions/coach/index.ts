@@ -46,36 +46,8 @@ async function userFromToken(token: string): Promise<{ id: string } | null> {
   } catch { return null; }
 }
 
-async function callProvider(
-  baseUrl: string, apiKey: string, model: string, msgs: Msg[],
-  opts: { maxTokens?: number; temperature?: number; timeoutMs?: number } = {}
-): Promise<{ ok: true; content: string } | { ok: false; status: number; reason: string }> {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), opts.timeoutMs || 8000);
-  try {
-    const r = await fetch(baseUrl.replace(/\/$/, '') + '/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
-      body: JSON.stringify({
-        model,
-        messages: msgs,
-        temperature: typeof opts.temperature === 'number' ? Math.min(1, Math.max(0, opts.temperature)) : 0.3,
-        max_tokens: Math.min(800, Math.max(40, opts.maxTokens || 260))
-      }),
-      signal: ctl.signal
-    });
-    clearTimeout(timer);
-    if (r.status === 429) return { ok: false, status: 429, reason: 'quota' };
-    if (!r.ok) return { ok: false, status: r.status, reason: 'provider_' + r.status };
-    const j = await r.json();
-    const c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-    if (!c) return { ok: false, status: 502, reason: 'empty' };
-    return { ok: true, content: String(c) };
-  } catch (e) {
-    clearTimeout(timer);
-    return { ok: false, status: 504, reason: (e as Error).name === 'AbortError' ? 'timeout' : 'network' };
-  }
-}
+/* b105: نسخة callProvider المكرّرة (سقف مختلف) اتشالت — كانت دالة ميتة، مفيش نداء ليها في الملف.
+   النداء الفعلي بيمرّ على provider-* (callProviderFn) والنسخة المشتركة في _shared/guard.ts. */
 
 /* b100: السقف رجع — ٤٠ رسالة/ساعة للمستخدم. نداء التصحيح (tag=fixpass) بيتسجل 'fix' ومبيتحسبش
    من الـ٤٠ عشان المحادثة بقت نداءين لكل رسالة. */
@@ -178,12 +150,8 @@ Deno.serve(async (req: Request) => {
     /* b70: ميزانية كلية — بعد ٧ ث بنرد بأسرع حاجة، مفيش انتظار لسلسلة مزوّدين */
     if (Date.now() - t0 > TOTAL_BUDGET_MS) { tried.push('budget'); break; }
     if ((coolUntil[name] || 0) > Date.now()) { tried.push(name + ':cooling'); continue; }
-    let res = await callProviderFn(name, body, authHeader);
-    /* b58: ٤٢٩/٥٠٣ = ضغط مؤقت — محاولة واحدة كمان بنفس المزوّد بعد وقفة قصيرة */
-    if (!res.ok && (res.status === 429 || res.status === 503)) {
-      await new Promise((r) => setTimeout(r, 600));
-      res = await callProviderFn(name, body, authHeader);
-    }
+    /* b105: محاولة واحدة لكل مزوّد — الكولداون في الذاكرة مش مشترك بين النسخ، فالتكرار بيضاعف الحمل */
+    const res = await callProviderFn(name, body, authHeader);
     if (res.ok && res.body && typeof res.body.content === 'string') {
       /* سجل مين رد — عشان نعرف لو مزوّد بيرجّع ردود غلط أو بيختفي */
       await logCall(token, user.id, 'ok:' + name);
