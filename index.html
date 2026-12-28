@@ -2696,9 +2696,9 @@ function homeSessionLine(todayN, dueN, leftN, answersN) {
     const tail = rec ? (rec.k === 'word' && wordsFinished()
       ? ' · خلصت الكلمات، الأفضل دلوقتي جلسة قراءة'
       : ' · أضعف مهارة عندك ' + rec.name + ' — درس واحد النهاردة') : '';
-    return 'خلصت هدف النهاردة (' + fmt(S.goal) + ' كلمة) · عملت ' + fmt(ans) + ' إجابة' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : '') + tail;
+    return 'خلصت هدف النهاردة · عملت ' + fmt(ans) + ' إجابة' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : '') + tail;
   }
-  return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة (' + fmt(S.goal) + ') · عملت ' + fmt(ans) + ' إجابة' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
+  return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة · عملت ' + fmt(ans) + ' إجابة' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
 }
 /* ===== سطر جلسة النهاردة =====
    بيتصاغ من أرقام الجلسة الحقيقية: الموديل بيصيغه لو متاح، ومن غير موديل بيتجمّع من نفس
@@ -2804,7 +2804,7 @@ function screenHome() {
   const goalPct = clamp(Math.round((wordsN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
   const goalMet = wordsN > 0 && wordsN >= S.goal;
-  const masteryDetail = masteredN ? 'و' + fmt(learned) + ' بدأتها' : (nearM ? 'أقرب واحدة: ' + nearM.w.en + ' · ' + fmt(nearM.m.recall) + '/٣ استدعاء و' + fmt(nearM.m.produce) + '/٢ إنتاج' : 'لسه مفيش كلمة بدأتها');
+  const masteryDetail = masteredN ? 'و' + fmt(learned) + ' بدأتها' : (nearM ? 'أقرب كلمة للاتقان: ' + nearM.w.en + ' — ' + (nearM.m.recall >= 2 ? 'فاضل لها استدعاء واحد' : 'فاضل لها استدعاءين') : 'لسه مفيش كلمة بدأتها');
   const heroBig = goalMet ? 'خلصت هدف النهاردة ✓' : (masteredN ? fmt(masteredN) + ' متقنة' : 'لسه مفيش كلمة وصلت للإتقان');
   /* B9: الرقم عدد إجابات، والهدف عدد كلمات — لازم الاسم يقول كده */
   const heroSub = goalMet ? ('عملت ' + fmt(todayN) + ' إجابة النهاردة · هدفك ' + fmt(S.goal) + ' كلمة جديدة') : masteryDetail;
@@ -2882,7 +2882,6 @@ function screenHome() {
         </div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
-      <div class="kbd" style="color:rgba(255,255,255,.9);margin:-4px 0 10px;font-size:12px">${fmt(wordsN)} من ${fmt(S.goal)} كلمة · هدف النهاردة</div>
       <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
     </div>
 
