@@ -10971,18 +10971,12 @@ function lfOpenJudge(txt, st) {
 /* فاحص محلي متشدد — بوابة أولى بس. القرار النهائي من الموديل (aiOpenReview) */
 const LF_3S = /^(want|go|like|live|work|study|play|have|do|say|eat|drink|watch|need|help|make|take|come|see|know|think|look|get|give|read|write|speak|buy|try|use|call|open|close|start|finish|love|feel|find|bring|send|keep|leave|meet|pay|sit|stand|run|walk|sleep|wake|teach|learn|travel|enjoy|hope|prefer|visit|wash|miss|fix|carry|worry|fly|cry)$/;
 const LF_3S_MAP = { have: 'has', go: 'goes', do: 'does', watch: 'watches', wash: 'watches', miss: 'misses', fix: 'fixes', carry: 'carries', worry: 'worries', fly: 'flies', cry: 'cries', study: 'studies', try: 'tries', say: 'says', play: 'plays', buy: 'buys', like: 'likes', want: 'wants' };
-/* فعل ولا لأ — بالتصريف: works→work · studies→study · goes→go · has→have · does→do */
-function lfIsVerb(w) {
-  const c = String(w || '').toLowerCase().replace(/[^a-z']/g, '');
-  if (!c) return false;
-  if (LF_VERBS.test(c)) return true;
-  const base = c.replace(/ies$/, 'y').replace(/(ches|shes|xes|sses)$/, (m) => m.slice(0, -2)).replace(/es$/, '').replace(/s$/, '');
-  return base !== c && LF_VERBS.test(base);
-}
 /* قواعد مطابقة الفاعل والفعل — ضمائر بس (دقة عالية، صفر إنذارات كاذبة) */
 /* ---------- قايمة الأفعال: مصدرها words.json نفسه (١١٨٤ كلمة) ----------
    علامة الفعل: الترجمة العربي فيها كلمة بصيغة المضارع (تبدأ بـ ي / ت / أ).
    أي فعل مش معروف مايتعاملش كغلط — الشك يعدّي. */
+/* كلمات وظيفية مش أفعال: الترجمة العربي بتخليها تشبه الفعل («with = بـ») فبتدخل القايمة غلط */
+const LF_FUNC = ['the','a','an','at','with','very','again','of','in','on','to','for','and','but','or','so','from','by','about','after','before','then','than','there','here','this','that','these','those','my','your','his','her','its','our','their','some','any','all','not','no','yes','please','hi','hello','thanks','thank','ok','also','too','much','many','more','most','one','two','three','four','five','six','seven','eight','nine','ten','now','today','tomorrow','yesterday','how','what','when','where','who','why','which','if','because','while','up','down','out','off','over','under','into','near','far','between','during','until','per','each','every','both','few','little','just','only','still','yet','ever','never','always','sometimes','often','usually','really','quite','enough','again'];
 let LF_VSET = null;
 function lfVerbSet() {
   if (LF_VSET) return LF_VSET;
@@ -10991,15 +10985,17 @@ function lfVerbSet() {
     (typeof WORDS !== 'undefined' ? WORDS : []).forEach((w) => {
       const en = String((w && w.en) || '').toLowerCase().trim();
       if (!/^[a-z]{2,}$/.test(en)) return;
+      if (LF_FUNC.indexOf(en) >= 0) return;
       const toks = String((w && w.ar) || '').match(/[\u0621-\u064A]+/g) || [];
-      if (toks.some((t) => 'يتبأ'.indexOf(t[0]) >= 0)) s.add(en);
+      /* الأفعال في words.json مترجمة بصيغة المضارع اللي بتبدأ بـ«ي» («يشتري»)، والأسماء بتدخل غلط لو فتحناها لحروف تانية */
+      if (toks.some((t) => t[0] === 'ي')) s.add(en);
     });
   } catch (e) {}
   return (LF_VSET = s);
 }
 /* تصريفات الكلمة اللي بترجع للأصل: works→work · studies→study · goes→go · watches→watch */
 function lfVerbForms(w) {
-  const c = String(w || '').toLowerCase().replace(/[^a-z']/g, '');
+  const c = String(w || '').toLowerCase().replace(/[\u2018\u2019\u02BC`\u00B4]/g, "'").replace(/[^a-z']/g, '');
   const out = [c];
   if (/ies$/.test(c)) out.push(c.slice(0, -3) + 'y');
   if (/(ches|shes|xes|sses)$/.test(c)) out.push(c.slice(0, -2));
@@ -11044,7 +11040,9 @@ const LF_PAST = ['went', 'came', 'said', 'saw', 'ate', 'drank', 'took', 'gave', 
 const LF_VERY_VERB = ['like', 'love', 'want', 'need', 'hate', 'enjoy', 'prefer', 'go', 'come', 'study', 'play', 'eat', 'drink', 'speak', 'read', 'write', 'learn', 'teach', 'watch', 'listen', 'walk', 'run', 'sleep', 'swim', 'buy', 'sell', 'travel', 'visit', 'try', 'use', 'help'];
 const LF_CLAUSE_OK = /^(and|but|or|so|because|if|when|while|that|then|also|too|now|today|yesterday)$/;
 function lfToks(low) {
-  return String(low || '').replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+  /* الفاصلة العليا الطباعية (’) اللي بيكتبها كيبورد الآيفون والريكورد بتكسّر don't إلى don + t */
+  const s = String(low || '').replace(/[\u2018\u2019\u02BC`\u00B4]/g, "'");
+  return s.replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
 }
 function lfThird(v) {
   const c = String(v || '').toLowerCase();
@@ -11057,6 +11055,8 @@ function lfThird(v) {
 function lfAgreeHits(low) {
   const hits = [];
   const t = lfToks(low);
+  /* سؤال (wh / بينتهي بـ ؟) مابنحكمش عليه بقواعد الفاعل-الفعل: «What does this word mean?» صح */
+  const isQ = /\?$/.test(String(low).trim()) || /^(what|where|when|who|why|how|which|whose)\b/.test(String(low).trim());
   for (let i = 0; i < t.length - 1; i++) {
     const a = t[i], b = t[i + 1], prev = i ? t[i - 1] : '';
     /* R1–R10: ضمير + فعل مساعد */
@@ -11070,17 +11070,17 @@ function lfAgreeHits(low) {
     /* R11: فاعل جمع مغلق + is/was/has/does */
     if (LF_PLUR.indexOf(a) >= 0 && LF_PLUR_BE.test(b)) hits.push({ rule: 'R11', msg: '«' + a + '» جمع، فبنقول are / were / have مش «' + b + '».' });
     /* R12: he/she/it + فعل في صيغة الأساس — حرس: أداة قبله أو بعده */
-    if (a === 'he' || a === 'she' || a === 'it') {
+    if (!isQ && (a === 'he' || a === 'she' || a === 'it')) {
       if (!LF_AUX.test(prev) && !LF_AUX.test(b) && !/s$/.test(b) && !/ed$/.test(b) && LF_PAST.indexOf(b) < 0 && lfIsVerb(b)) {
         hits.push({ rule: 'R12', msg: 'مع he/she/it الفعل بياخد s: «' + lfThird(b) + '» مش «' + b + '».' });
       }
     }
     /* R13: فاعل اسم مفرد مغلق + فعل في صيغة الأساس */
-    if (LF_SING.indexOf(a) >= 0 && !LF_AUX.test(b) && !/s$/.test(b) && !/ed$/.test(b) && LF_PAST.indexOf(b) < 0 && lfIsVerb(b)) {
+    if (!isQ && LF_SING.indexOf(a) >= 0 && !LF_AUX.test(b) && !/s$/.test(b) && !/ed$/.test(b) && LF_PAST.indexOf(b) < 0 && lfIsVerb(b)) {
       hits.push({ rule: 'R13', msg: 'مع الفاعل المفرد الفعل بياخد s: «' + lfThird(b) + '» مش «' + b + '».' });
     }
     /* R14: رقم + اسم مفرد — بحرس الوحدات */
-    if (LF_NUM.indexOf(a) >= 0 && LF_SING.indexOf(b) >= 0 && !/s$/.test(b) && LF_NUM_GUARD.indexOf(b) < 0 && !lfIsVerb(b)) {
+    if (!isQ && LF_NUM.indexOf(a) >= 0 && LF_SING.indexOf(b) >= 0 && !/s$/.test(b) && LF_NUM_GUARD.indexOf(b) < 0) {
       hits.push({ rule: 'R14', msg: 'بعد الرقم الاسم بيبقى جمع: «' + b + 's» مش «' + b + '».' });
     }
     /* R15: very + فعل */
@@ -11093,7 +11093,7 @@ function lfAgreeHits(low) {
 
 /* التطبيع: المستخدم بيكتب بالريكورد، والريكورد مش بينزّل ترقيم — فالتطبيع قبل أي حكم */
 function lfNorm(txt) {
-  return String(txt || '').replace(/[.,!?;:'"«»()\[\]\-–—…]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  return String(txt || '').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[.,!?;:'"«»()\[\]\-–—…]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 function lfOpenStrict(txt) {
   const notes = [];

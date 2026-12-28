@@ -1127,9 +1127,9 @@ check('كتابة: إجابة عربي بتترفض برسالة «اكتب با
 function lfChecker() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
-  const grabC = (n) => { const m = html.match(new RegExp('const ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
+  const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
   const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('الدالة ' + n + ' مش موجودة'); return m[0]; };
-  const src = ['LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB'].map(grabC).join('\n')
+  const src = ['LF_VSET', 'LF_FUNC', 'LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB'].map(grabC).join('\n')
     + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNorm', 'lfSoftNote', 'lfOpenStrict'].map(grabF).join('\n')
     + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNorm };';
   return { M: new Function('WORDS', src)(WORDS), WORDS, html };
@@ -1190,7 +1190,7 @@ check('P0 الترقيم: الجملة بتتحاكم على التوكنز — 
 check('أسئلة الكتابة المتولّدة: كلمة واحدة لكل سؤال — مفيش «الكلمتين» ولا ضميرين', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
-  const grabC = (n) => { const m = html.match(new RegExp('const ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
+  const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
   const grabF = (n) => { const m = html.match(new RegExp('\\nfunction ' + n + '\\([\\s\\S]*?\\n\\}\\n')); if (!m) throw new Error('الدالة ' + n + ' مش موجودة'); return m[0]; };
   const src = ['LF_SITU', 'LF_SELF'].map(grabC).join('\n')
     + ['lfSeed', 'lfSpecWords', 'lfComposeOpen'].map(grabF).join('\n')
