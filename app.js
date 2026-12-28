@@ -87,8 +87,11 @@ function minArabicFont(root) {
    في كل واجهة. الأرقام العربية الهندية في النصوص بتتحوّل هنا مرة واحدة بعد كل رسم. */
 const AR_NUM_RUN = /[\u0660-\u0669\u06F0-\u06F9]+/g;
 function toLatDigits(str) {
-  return String(str || '').replace(AR_NUM_RUN, (d) => d.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
-    .replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x06F0)));
+  return String(str || '')
+    .replace(AR_NUM_RUN, (d) => d.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+      .replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x06F0)))
+    /* الفواصل والنسبة العربية بتفضل عربية بعد تحويل الأرقام → «75٪» و«1٬184» مختلط */
+    .replace(/\u066C/g, ',').replace(/\u066B/g, '.').replace(/\u066A/g, '%');
 }
 function allDigitsLatin(root) {
   try {
@@ -1212,7 +1215,8 @@ function closestToMastery() {
   return best;
 }
 /* سطر جلسة النهاردة: كل كلمة فيه بتتحسب من الحالة الحقيقية */
-function homeSessionLine(todayN, dueN, leftN) {
+function homeSessionLine(todayN, dueN, leftN, answersN) {
+  const ans = (answersN == null) ? todayN : answersN;
   if (!todayN) return dueN
     ? 'عندك ' + fmt(dueN) + ' كلمة مستحقة من قبل، وهدف النهاردة ' + fmt(S.goal) + ' كلمة'
     : 'لسه مابدأتش النهاردة — هدفك ' + fmt(S.goal) + ' كلمة';
@@ -1222,9 +1226,9 @@ function homeSessionLine(todayN, dueN, leftN) {
     const tail = rec ? (rec.k === 'word' && wordsFinished()
       ? ' · خلصت الكلمات، الأفضل دلوقتي جلسة قراءة'
       : ' · أضعف مهارة عندك ' + rec.name + ' — درس واحد النهاردة') : '';
-    return 'خلصت هدف النهاردة (' + fmt(S.goal) + ' كلمة) · عملت ' + fmt(todayN) + ' إجابة' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : '') + tail;
+    return 'خلصت هدف النهاردة (' + fmt(S.goal) + ' كلمة) · عملت ' + fmt(ans) + ' إجابة' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : '') + tail;
   }
-  return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة (' + fmt(S.goal) + ') · عملت ' + fmt(todayN) + ' إجابة' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
+  return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة (' + fmt(S.goal) + ') · عملت ' + fmt(ans) + ' إجابة' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
 }
 /* ===== سطر جلسة النهاردة =====
    بيتصاغ من أرقام الجلسة الحقيقية: الموديل بيصيغه لو متاح، ومن غير موديل بيتجمّع من نفس
@@ -1242,7 +1246,7 @@ function homeLineNums() {
 function homeLineLocal() {
   const n = homeLineNums();
   /* نفس الحساب اللي 5.324 نشره (homeSessionLine) — الأساس لما الموديل مش متاح */
-  try { if (typeof homeSessionLine === 'function') return homeSessionLine(n.today, n.due, n.left); } catch (e) {}
+  try { if (typeof homeSessionLine === 'function') return homeSessionLine(n.words, n.due, n.left, n.today); } catch (e) {}
   return n.today ? 'عملت ' + fmt(n.today) + ' إجابة النهاردة وهدفك ' + cnt(n.goal, 'word') + ' جديدة.' : 'لسه مابدأتش النهاردة — هدفك ' + cnt(n.goal, 'word') + '.';
 }
 let HOME_LINE_BUSY = 0;
@@ -1320,13 +1324,13 @@ function homeLineGen() {
 
 function screenHome() {
   const todayN = studiedToday();
+  const wordsN = wordsToday();   /* لازم قبل أي استخدام — كان معرّف بعد leftN وده كان بيكسر الرسم (شاشة بيضا) */
   /* الرقم الكبير = اللي وصل للإتقان، مش عدد اللي شافه */
   const dueN = dueWords().length;
   const leftN = Math.max(0, S.goal - wordsN);
   const nearM = closestToMastery();
   const homeLine = homeSessionLine(wordsN, dueN, leftN);
   const masteredN = (typeof masteredCount === 'function') ? masteredCount() : 0;
-  const wordsN = wordsToday();
   const goalPct = clamp(Math.round((wordsN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
   const goalMet = wordsN > 0 && wordsN >= S.goal;
@@ -1408,7 +1412,7 @@ function screenHome() {
         </div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
-      <div class="kbd" style="color:rgba(255,255,255,.9);margin:-4px 0 10px;font-size:12px">${fmt(todayN)} من ${fmt(S.goal)} كلمة · هدف النهاردة</div>
+      <div class="kbd" style="color:rgba(255,255,255,.9);margin:-4px 0 10px;font-size:12px">${fmt(wordsN)} من ${fmt(S.goal)} كلمة · هدف النهاردة</div>
       <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
     </div>
 
