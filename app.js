@@ -13365,7 +13365,9 @@ function tsayModalHtml(S0) {
   const heard = String(res.heard || '');
   const fix = String(res.say || '').trim();
   const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-  const note = ok ? '' : String(res.why || res.hint || '').trim();
+  let note = ok ? '' : String(res.why || res.hint || '').trim();
+  /* «سمعت: …» مكررة تحت صندوق «اللي سمعته» — بنشيلها */
+  if (heardOnly && /^سمعت\s*:/.test(note)) note = '';
   const box = (label, val) => `<div style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px">
       <span class="kbd" style="font-size:11px">${label}</span>
       <div dir="ltr" style="font-size:13.5px;font-weight:700;text-align:left;margin-top:3px">${escH(val)}</div>
@@ -13431,8 +13433,8 @@ function screenTSay() {
     ${S0.modal && (S0.res || S0.empty) ? tsayModalHtml(S0) : ''}
     ${res
       ? (res.ok
-        ? `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">جرّب تاني</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsaynext="1">${S0.i + 1 >= total ? 'خلصت' : 'اللي بعده'}</button></div>`
-        : `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayhint="1">تلميح بالعربي</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">جرّب تاني</button></div>`)
+        ? `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">قولها تاني</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsaynext="1">${S0.i + 1 >= total ? 'خلصت' : 'اللي بعده'}</button></div>`
+        : `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayhint="1">تلميح بالعربي</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">قولها تاني</button></div>`)
       : (micOK ? '' : `<button class="btn ghost full" style="margin-top:14px" data-tsayhint="1">تلميح بالعربي</button>`)}
     <div class="card" style="padding:13px 14px;margin-top:12px;border-radius:18px">
       <b style="font-size:12.5px">${micOK ? 'أو اكتب بدل ما تتكلم' : 'المتصفح مش بيدعم التسجيل — اكتب إجابتك'}</b>
