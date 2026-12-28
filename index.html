@@ -1477,9 +1477,10 @@ const el = (html) => { const d = document.createElement('div'); d.innerHTML = ht
 /* قاعدة المستخدم: الصفر لاتيني في أي رقم — «٠» في خط Cairo بتتقري شرطة.
    فـ109 تطلع «١0٩» مش «١٠٩». */
 /* التنسيق الوحيد للأرقام في الواجهة: عربي-هندي بالكامل، والصفر «٠» زي باقي الأرقام */
-const fmt = (n) => { const v = Number(n) || 0; return v.toLocaleString('ar-EG'); };
+/* نظام واحد: كل الأرقام لاتينية (قرار المفكر ٢٨ ديسمبر) — fmtLat بقت اسمها القديم بس */
+const fmt = (n) => { const v = Number(n) || 0; return v.toLocaleString('en-US'); };
 /* أرقام لاتينية للأرقام الكبيرة على الشاشة — ٥ و٠ الهنديين بيتلخبطوا في خط Cairo */
-const fmtLat = (n) => { const v = Number(n) || 0; return v.toLocaleString('en-US'); };
+const fmtLat = fmt;   /* اسم قديم — نفس الدالة، مفيش نظامين */
 /* أي نسبة في الواجهة: رقم، أو «—» لو القيمة مش معروفة — عمرها ما تطلع فاضية قبل علامة النسبة */
 const pctv = (n) => (n == null || n === '' || !isFinite(Number(n))) ? '—' : fmt(Math.round(Number(n)));
 /* ===== B3: أي رقم جوه نص إنجليزي LTR بيبقى لاتيني =====
@@ -2449,7 +2450,7 @@ function renderNav() {
   const n = $('#nav');
   const bc = bookCount();
   const cur = route.name === 'topic' ? 'words' : (route.name === 'tsay' || route.name === 'talk') ? 'talk' : route.name;
-  n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '٩٩+' : fmt(bc)}</i>` : ''}<span>${label}</span></button>`).join('');
+  n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}${k === 'book' && bc ? `<i class="nb">${bc > 99 ? '99+' : fmt(bc)}</i>` : ''}<span>${label}</span></button>`).join('');
 }
 document.addEventListener('click', (e) => {
   const mg = e.target.closest('[data-micgrant]');
@@ -2699,6 +2700,9 @@ function homeLineOk(txt, n) {
   const claimsOver = /(وزيادة|وزياده|أكتر من الهدف|اكتر من الهدف)/.test(t);
   if (n.left > 0 && (claimsDone || claimsOver)) return false;
   if (n.left === 0 && /(فاضل|لسه م|لسه ما)/.test(t)) return false;
+  /* «مفيش كلمات» وفيه كلمات اتعلمت النهاردة = تناقض صريح */
+  if (+n.words > 0 && /مفيش/.test(t) && /كلم/.test(t)) return false;
+  if (!lineWordsOk(t, n)) return false;
   return true;
 }
 
@@ -2832,10 +2836,10 @@ function screenHome() {
           <div style="font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px">${heroSub}</div>
           ${goalMet ? '' : `<div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px">${homeLineGen()}</div>`}
         </div>
-        <div style="position:relative;width:72px;height:72px">
+        <div style="text-align:center"><div style="position:relative;width:72px;height:72px;margin:0 auto">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
-          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span>${fmt(goalPct)}٪</span></div>
-        </div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span>${fmt(goalPct)}%</span></div>
+        </div><div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${fmt(wordsN)} كلمة اتعلمتها النهاردة</div></div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
       <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>

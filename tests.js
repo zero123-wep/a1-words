@@ -872,7 +872,7 @@ check('الأمثلة: كل مثال في المصدر موجود في words.jso
 check('B4: سطر الهيرو المولّد مرفوض لو قال «خلصت» والهدف لسه ما اتحققش', () => {
   const m = html.match(/function homeLineOk\(txt, n\) \{[\s\S]*?\n\}\n/);
   assert(m, 'homeLineOk مش موجودة');
-  const homeLineOk = new Function(m[0] + '; return homeLineOk;')();
+  const homeLineOk = new Function('lineWordsOk', 'var lineWordsOk = function () { return true; };\n' + m[0] + '; return homeLineOk;')();
   const half = { today: 10, goal: 20, left: 10, over: 0 };
   const full = { today: 20, goal: 20, left: 0, over: 0 };
   assert(homeLineOk('خلصت كلمات النهاردة كله وزيادة', half) === false, 'ادعاء الإتمام والهدف لسه ما اتحققش عدّى');
@@ -932,9 +932,9 @@ check('B4: سطر متخزّن وحش بيتشال وقت الرسم ويتعر�
     save: () => { saved++; },
     fmt: (x) => String(x)
   };
-  const fn = new Function('S', 'HOME_LINE_V', 'todayKey', 'homeLineNums', 'homeLineLocal', 'homeLineKick', 'bdi', 'save', 'fmt', 'lineWordsOk',
-    okSrc + '\n' + genSrc + '\nreturn homeLineGen();');
-  const shown = fn(env.S, env.HOME_LINE_V, env.todayKey, env.homeLineNums, env.homeLineLocal, env.homeLineKick, env.bdi, env.save, env.fmt, () => true);
+  const fn = new Function('S', 'HOME_LINE_V', 'todayKey', 'homeLineNums', 'homeLineLocal', 'homeLineKick', 'bdi', 'save', 'fmt',
+    'var lineWordsOk = function () { return true; };\n' + okSrc + '\n' + genSrc + '\nreturn homeLineGen();');
+  const shown = fn(env.S, env.HOME_LINE_V, env.todayKey, env.homeLineNums, env.homeLineLocal, env.homeLineKick, env.bdi, env.save, env.fmt);
   assert(shown.indexOf('خلصت كلمات النهاردة') < 0, 'السطر الوحش المتخزّن لسه بيتعرض: ' + shown);
   assert(shown === 'فاضل ٩ كلمة على هدف النهاردة (٢٠)', 'مش السطر المحلي: ' + shown);
   assert(!S.homeLine, 'السطر المتخزّن ما اتشالش');
@@ -1024,4 +1024,25 @@ check('مفيش رقم هندي في placeholder أو aria-label أو title (ق�
   assert(/function attrsLatin\(root\)/.test(html), 'attrsLatin مش موجودة');
   assert(html.indexOf('attrsLatin(app)') >= 0, 'مسحة الخصائص مش موصولة');
   return 'صفر خاصية فيها رقم هندي + المسحة موصولة';
+});
+
+/* ---------- نظام أرقام واحد: fmt لاتينية ---------- */
+check('fmt بقت لاتينية وfmtLat نفسها (نظام واحد)', () => {
+  assert(/const fmt = \(n\) => \{[^}]*toLocaleString\('en-US'\)/.test(html), 'fmt لسه مش en-US');
+  assert(/const fmtLat = fmt;/.test(html), 'fmtLat مش مساوية لـfmt');
+  assert(html.indexOf("'٩٩+'") < 0, 'شارة «٩٩+» لسه هندي');
+  assert(html.indexOf("'99+'") >= 0, 'شارة «99+» مش موجودة');
+  return 'fmt=en-US · fmtLat=fmt · 99+';
+});
+
+/* ---------- «مفيش كلمات» مع وجود كلمات ---------- */
+check('حرس: «مفيش كلمات» مرفوض لو فيه كلمات اتعلمت النهاردة', () => {
+  const src = (html.match(/function homeLineOk\(txt, n\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(src, 'homeLineOk مش موجودة');
+  const f = new Function('lineWordsOk', src + '; return homeLineOk;')(() => true);
+  const n = { today: 20, words: 20, goal: 20, left: 0 };
+  assert(f('مفيش كلمات خلصناها النهارده، ابدأ دلوقتي وحفظ أول كلمة', n) === false, 'السطر المتناقض عدّى');
+  const n0 = { today: 0, words: 0, goal: 20, left: 20 };
+  assert(f('مفيش كلمات خلصناها النهارده، ابدأ دلوقتي', n0) === true, 'السطر الصح اترفض وهو صحيح');
+  return 'words=20 + «مفيش» → مرفوض · words=0 → مقبول';
 });
