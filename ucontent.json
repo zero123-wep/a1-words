@@ -9527,14 +9527,14 @@
      "why": "«had» مع we في الماضي."
     },
     {
-     "q": "There are two ___ in the kitchen.",
+     "q": "They ___ a good time at the party.",
      "opts": [
-      "dishs",
-      "dishes",
-      "dish"
+      "had",
+      "have",
+      "has"
      ],
-     "a": 1,
-     "why": "بعد sh بنزيد «es»."
+     "a": 0,
+     "why": "ماضي «have» = «had»."
     },
     {
      "q": "They ___ a good time at the party.",

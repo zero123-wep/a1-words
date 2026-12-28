@@ -2279,7 +2279,8 @@ check('b32: مفيش بانر تحديثات ولا صفر هندي ولا هد�
   assert(home && home.indexOf('data-go="new"') < 0, 'لسه فيه بانر تحديثات على الرئيسية');
   const set = (src.match(/function screenSettings\(\) \{[\s\S]*?\n\}\n/) || [])[0];
   assert(set && set.indexOf('الجديد في المنصة') < 0, 'لسه كارت «الجديد في المنصة» في الإعدادات');
-  assert(set && /أقصى كلمات جديدة في اليوم/.test(set), 'السلايدر لسه «الهدف اليومي»');
+  /* b108: العنوان بقى «هدفك اليومي — أقصى كلمات جديدة» */
+  assert(set && /هدفك اليومي — أقصى كلمات جديدة/.test(set), 'عنوان السلايدر مش «هدفك اليومي»');
   const cntSrc = (src.match(/function cnt\(n, kind\) \{[\s\S]*?\n\}\n/) || [])[0];
   assert(cntSrc && cntSrc.indexOf('٠ ') < 0, 'لسه فيه صفر عربي-هندي في cnt');
   assert(/if \(N === 0\) return fmt\(0\)/.test(cntSrc), 'الصفر مش بالـformatter الموحّد');
@@ -2445,7 +2446,7 @@ check('b36: قسم «النماذج» بيقرا من سجل نداءات حقي
   assert(/tag: 'reco'/.test(src) && /tag: 'fix'/.test(src) && /tag: 'talk'/.test(src) && /tag: 'pron'/.test(src), 'المسارات مش موسومة');
   assert(!/aidot on">/.test(src), 'نقطة خضرا مكتوبة بالإيد');
   /* b53: التصحيح اللغوي «لسه ماتناداش» + أسماء الموديلات */
-  assert(/آخر نداء/.test(src) && /لسه ماتناداش/.test(src) && /الأكتر استخدامًا/.test(src), 'نصوص الحالة ناقصة');
+  assert(/آخر نداء/.test(src) && /لسه ماتجرّبش/.test(src) && /الأكتر استخدامًا/.test(src), 'نصوص الحالة ناقصة');
   assert(/lastModel/.test(src) && /provider: _prov, model: _model/.test(src), 'اسم الموديل مش بيتسجل');
   return 'سجل حقيقي + نقطة من الحالة + أكتر استخدامًا';
 });
@@ -3745,7 +3746,8 @@ check('b104: الداتا المدمجة = الملفات المنشورة + ت�
     const qs = U[k].listen.items.map((i) => i.q);
     assert(qs.length === new Set(qs).size, k + ' فيه سؤال listen مكرر');
   });
-  assert(!U.u21.grammar.items.some((i) => i.q.indexOf('dishes') >= 0), 'u21 لسه فيه سؤال dishes');
+  /* b108: الفحص كان على نص السؤال بس — dishes كانت في الخيارات فعدّت غلط */
+  assert(!U.u21.grammar.items.some((i) => (' ' + i.q + ' ' + (i.opts || []).join(' ') + ' ').indexOf('dishes') >= 0), 'u21 لسه فيه سؤال dishes');
   const w = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const g630 = (w.find((e) => e.id === 630) || {}).ar;
   assert(g630 === 'معايايش فلوس', 'words.json لسه فيه 630 القديم: ' + g630);
