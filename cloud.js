@@ -397,6 +397,20 @@ var CloudSync = {
       if (r3.ok && back3 === body3.length) book = body3.length;
       else { ok = false; if (!error) { error = r3.ok ? 'count_mismatch' : r3.body; mismatch = mismatch || { table: 'user_book', sent: body3.length, back: back3 }; } }
     }
+    /* حارس قبل الرفع: مسح أحدث على السيرفر = نتبناه ونصفّر الإحصاءات قبل أي رفعة
+       (بيمنع الجهاز القديم إنه يرفع xp/ستريك ما قبل المسح بعد ما المسح حصل) */
+    if (CLOUD.bookSync) {
+      try {
+        const g = await cloudRest('user_stats?select=reset_at', { method: 'GET' }, token);
+        const srvR = (Array.isArray(g.body) && g.body[0]) ? (Date.parse(g.body[0].reset_at || 0) || 0) : 0;
+        if (srvR && srvR > Number(S.resetAt || 0)) {
+          S.resetAt = srvR;
+          S.xp = 0; S.streak = 0; S.lastDay = null; S.days = {};
+          if (S.mistakes) for (const id in S.mistakes) { const t = Number((S.mistakes[id] || {}).t || 0); if (!t || t < srvR) delete S.mistakes[id]; }
+          try { save(); } catch (e) {}
+        }
+      } catch (e) {}
+    }
     const st = CLOUD.bookSync ? this.statsSnapshot() : null;
     if (st) {
       const r4 = await POST('user_stats?on_conflict=user_id', [Object.assign({ user_id: uid }, st)]);
@@ -416,8 +430,11 @@ var CloudSync = {
   merge(remoteRows) {
     if (typeof S === 'undefined' || !S.words) return 0;
     let applied = 0, conflict = 0;
+    const resetAtM = Number(S.resetAt || 0);
     remoteRows.forEach((row) => {
       const id = row.word_id;
+      /* أي صف أقدم من آخر مسح = بيانات ما قبل المسح، ميتسحبش ولا يتقبل */
+      if (resetAtM && (Date.parse(row.updated_at || 0) || 0) < resetAtM) return;
       const local = S.words[id];
       /* المقارنة على rev اللي العميل بيرفعه — مش updated_at (بيتحدّث مع كل رفع فمينفعش يكون مرجع) */
       const rrev = Number(row.rev || 0) || Date.parse(row.updated_at || 0) || 0;
@@ -491,10 +508,12 @@ var CloudSync = {
       if (!S.mistakes) S.mistakes = {};
       let changed = 0;
       if (!S.bookDeleted) S.bookDeleted = {};
+      const resetAtB = Number((S.resetAt) || 0);
       r.body.forEach((row) => {
         const id = String(row.item_id || '');
         if (!id) return;
         const seen = Date.parse(row.last_seen || row.updated_at || 0) || 0;
+        if (resetAtB && seen < resetAtB) return;   /* صف دفتر سابق للمسح */
         /* شاهد حذف من جهاز تاني: بنمسح محليًا لو نسختنا أقدم منه */
         if (String(row.rule || '') === '__deleted__') {
           const cur0 = S.mistakes[id];
@@ -532,7 +551,9 @@ var CloudSync = {
       const localR = Number(S.resetAt || 0);
       /* المسح بيسري بس لو مفيش نشاط جديد بعده (updated_at <= reset_at) */
       const updAt = Date.parse(row.updated_at || 0) || 0;
-      if (rAt && rAt > localR && (!updAt || updAt <= rAt + 1500)) {
+      /* reset_at حقيقة على مستوى الحساب — مفيش هامش زمني:
+         أي صف أحدث من المسح هو اللي بيتطبق عليه max، والقديم بيتسقط */
+      if (rAt && rAt > localR) {
         S.resetAt = rAt;
         S.xp = Math.max(0, Number(row.xp || 0));
         S.streak = Math.max(0, Number(row.streak || 0));
@@ -542,6 +563,17 @@ var CloudSync = {
         if (typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
         return 1;
       }
+      /* بوابة ما بعد المسح: بعد المسح، xp والستريك ميرجعوش غير من صف فيه نشاط
+         في يوم المسح أو بعده — صف قديم اترفع بعد المسح بـ updated_at جديد ميتقبلش */
+      let postReset = !rAt;
+      if (rAt) {
+        const d0 = new Date(rAt), pad = (n) => (n < 10 ? '0' + n : '' + n);
+        const resetDay = d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate());
+        const dm = (row.days && typeof row.days === 'object') ? row.days : {};
+        for (const k in dm) { if (String(k) >= resetDay) { postReset = true; break; } }
+        if (row.last_day && String(row.last_day) >= resetDay) postReset = true;
+      }
+      if (!postReset) return 0;
       const rx = Math.max(0, Number(row.xp || 0)), rs = Math.max(0, Number(row.streak || 0));
       if (rx > Number(S.xp || 0)) { S.xp = rx; changed++; }
       if (rs > Number(S.streak || 0)) { S.streak = rs; changed++; }
@@ -574,8 +606,10 @@ var CloudSync = {
       if (typeof S === 'undefined') return 0;
       if (!S.lessons) S.lessons = {};
       let n = 0;
+      const resetAtL = Number((S.resetAt) || 0);
       r.body.forEach((row) => {
         if (row.status !== 'completed') return;
+        if (resetAtL && (Date.parse(row.completed_at || 0) || 0) < resetAtL) return;   /* درس سابق للمسح */
         const key = String(row.lesson_id || '');
         if (!key) return;
         const local = S.lessons[key];

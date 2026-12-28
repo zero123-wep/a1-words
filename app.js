@@ -12511,7 +12511,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.291';
+const APP_VER = '5.292';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13195,6 +13195,11 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
          بنمسح السحابة كمان، ولو فشل بنقول للمستخدم بصراحة. */
       if (typeof cloudWipeAll === 'function') {
         cloudWipeAll().then((r) => {
+          /* reset_at لازم يتحفظ محليًا — من غيره الجهاز اللي مسح بيسحب بياناته القديمة تاني */
+          try {
+            const at = Date.parse((r && r.resetAt) || 0) || 0;
+            if (at) { S.resetAt = at; save(); }
+          } catch (e) {}
           if (r && r.ok) toast('اتمسح من السحابة كمان');
           else toast('اتمسح من الجهاز — مسح السحابة ماحصلش. افتح التطبيق تاني وكرر المسح');
         }).catch(() => toast('اتمسح من الجهاز — مسح السحابة ماحصلش. افتح التطبيق تاني وكرر المسح'));
