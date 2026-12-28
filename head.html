@@ -1375,8 +1375,11 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 /* خلصت = الكارت الملون (أزرق الهوية، هادي مش صارخ) */
 .lrow.done{background:#DCE9FB;border-color:#C7DCF6}
 .lrow.done .lnum{background:var(--card);color:var(--ink);border-color:var(--line2)}
+/* b78: الرقم بيفضل مكانه في كل الصفوف، والصح علامة صغيرة جنبه */
+.lnum{position:relative}
+.lchk{position:absolute;top:-4px;left:-4px;width:14px;height:14px;border-radius:50%;background:#2B7FE0;color:#fff;display:grid;place-items:center}
 .lrow.done .lt{color:#153A66;font-weight:700}
-.lrow.done .lmeta .kbd{color:#3C6390}
+.lrow.done .lmeta .kbd{color:#2A4E78}
 .lrow.done .lbar{background:rgba(43,127,224,.20)}
 .lrow.done .lbar i{background:#2B7FE0}
 .lrow.done .lgo{color:#2B7FE0}

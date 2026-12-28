@@ -3242,3 +3242,21 @@ check('b78-أ: wpKey محلي + سقف أسئلة واحد + مفيش مفاتي
   assert(src.indexOf('escH(RP.typed || ') >= 0, 'الرد لسه بيتهرّب بـreplace بس');
   return '٤ إصلاحات';
 });
+
+check('b78-ب: صف الدرس — الرقم بيفضل والصح علامة جنبه، وتباين العدّاد ≥ ٤٫٥', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(src.indexOf('${fmt(i + 1)}${done ? `<i class="lchk">') >= 0, 'الرقم لسه بيتبدّل بعلامة');
+  assert(/\.lchk\{position:absolute/.test(h), 'كلاس علامة الصح مش موجود');
+  assert(/\.lnum\{position:relative\}/.test(h), '.lnum مش relative');
+  const m = h.match(/\.lrow\.done \.lmeta \.kbd\{color:(#[0-9A-Fa-f]{6})\}/);
+  assert(m, 'قاعدة لون العدّاد مش موجودة');
+  const lum = (hex) => {
+    const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  };
+  const bg = '#DCE9FB';
+  const ratio = (Math.max(lum(m[1]), lum(bg)) + 0.05) / (Math.min(lum(m[1]), lum(bg)) + 0.05);
+  assert(ratio >= 4.5, 'تباين العدّاد ' + ratio.toFixed(2) + ':1 — تحت ٤٫٥');
+  return 'تباين ' + ratio.toFixed(2) + ':1';
+});

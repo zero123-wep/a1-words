@@ -5854,7 +5854,7 @@ function screenSkillLessons(k) {
         const tagTxt = l.tag || l.sub || '';
         const isNew = lessonIsNew(k, l.id);
         return `<button class="lrow ${state}" data-sklesson="${k}:${l.id}" style="--sk:${col}">
-      <span class="lnum">${done ? ico('check', 15) : fmt(i + 1)}</span>
+      <span class="lnum">${fmt(i + 1)}${done ? `<i class="lchk">${ico('check', 10)}</i>` : ''}</span>
       <!-- b58: «محدّث» في عمود ثابت جنب الرقم — مكانها مايتحركش لما العنوان يلف -->
       <span class="lflag">${isNew ? `<span class="chip" style="height:22px;font-size:11.5px;font-weight:700;padding:0 8px;background:var(--tint-mint);color:var(--mint-ink);border-color:var(--tint-mint-line)">محدّث</span>` : ''}</span>
       <span class="lbody">
@@ -16539,7 +16539,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.381';
+const APP_VER = '5.382';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
