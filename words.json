@@ -846,8 +846,8 @@
   "ar": "العيلة",
   "pr": "فامِلي",
   "id": 84,
-  "ex": "My family is at home.",
-  "exAr": "عيلتي في البيت."
+  "ex": "Our family is at home today.",
+  "exAr": "عيلتنا في البيت النهارده."
  },
  {
   "t": "Family",
@@ -856,8 +856,8 @@
   "ar": "أب / بابا",
   "pr": "فاذِر",
   "id": 85,
-  "ex": "My father works in a bank.",
-  "exAr": "بابا بيشتغل في بنك."
+  "ex": "His father works in a bank.",
+  "exAr": "باباه بيشتغل في بنك."
  },
  {
   "t": "Family",
@@ -866,8 +866,8 @@
   "ar": "أم / ماما",
   "pr": "مَذِر",
   "id": 86,
-  "ex": "My mother drinks tea every day.",
-  "exAr": "أمي بتشرب شاي كل يوم."
+  "ex": "Her mother drinks tea every day.",
+  "exAr": "أمها بتشرب شاي كل يوم."
  },
  {
   "t": "Family",
@@ -886,8 +886,8 @@
   "ar": "ماما",
   "pr": "مَم",
   "id": 88,
-  "ex": "My mum is at home.",
-  "exAr": "ماما في البيت."
+  "ex": "Mum is at home now.",
+  "exAr": "ماما في البيت دلوقتي."
  },
  {
   "t": "Family",
@@ -906,8 +906,8 @@
   "ar": "الوالدين",
   "pr": "پِرِنتس",
   "id": 90,
-  "ex": "My parents live in Cairo.",
-  "exAr": "أهلي ساكنين في القاهرة."
+  "ex": "Their parents live in Cairo.",
+  "exAr": "أهلهم ساكنين في القاهرة."
  },
  {
   "t": "Family",
@@ -916,8 +916,8 @@
   "ar": "ابن",
   "pr": "سَن",
   "id": 91,
-  "ex": "My son is a student.",
-  "exAr": "ابني طالب."
+  "ex": "Her son is a student.",
+  "exAr": "ابنها طالب."
  },
  {
   "t": "Family",
@@ -926,8 +926,8 @@
   "ar": "بنت",
   "pr": "دوتِر",
   "id": 92,
-  "ex": "My daughter studies English at school.",
-  "exAr": "بنتي بتدرس إنجليزي في المدرسة."
+  "ex": "His daughter studies English at school.",
+  "exAr": "بنتُه بتدرس إنجليزي في المدرسة."
  },
  {
   "t": "Family",
@@ -946,8 +946,8 @@
   "ar": "أطفال",
   "pr": "تشِلدرِن",
   "id": 94,
-  "ex": "The children play in the garden.",
-  "exAr": "الأطفال بيلعبوا في الجنينة."
+  "ex": "Two children play in the garden.",
+  "exAr": "طفلين بيلعبوا في الجنينة."
  },
  {
   "t": "Family",
@@ -956,7 +956,7 @@
   "ar": "بيبي / طفل صغير",
   "pr": "بيبي",
   "id": 95,
-  "ex": "The baby sleeps at night.",
+  "ex": "A baby sleeps at night.",
   "exAr": "البيبي بينام بالليل."
  },
  {
@@ -986,7 +986,7 @@
   "ar": "جد",
   "pr": "جراندفاذِر",
   "id": 98,
-  "ex": "My grandfather lives in the village.",
+  "ex": "Grandfather lives in the village.",
   "exAr": "جدي ساكن في الريف."
  },
  {
@@ -996,7 +996,7 @@
   "ar": "جدة",
   "pr": "جراندمَذِر",
   "id": 99,
-  "ex": "My grandmother makes good food.",
+  "ex": "Grandmother makes good food.",
   "exAr": "جدتي بتعمل أكل حلو."
  },
  {
@@ -1026,8 +1026,8 @@
   "ar": "حفيد",
   "pr": "جراندسَن",
   "id": 102,
-  "ex": "His grandson is a small boy.",
-  "exAr": "حفيده ولد صغير."
+  "ex": "That grandson is a small boy.",
+  "exAr": "الحفيد ده ولد صغير."
  },
  {
   "t": "Family",
@@ -1036,8 +1036,8 @@
   "ar": "حفيدة",
   "pr": "",
   "id": 103,
-  "ex": "Her granddaughter has a small cat.",
-  "exAr": "حفيدتها عندها قطة صغيرة."
+  "ex": "Their granddaughter has a small cat.",
+  "exAr": "حفيدتهم عندها قطة صغيرة."
  },
  {
   "t": "Family",
@@ -1046,8 +1046,8 @@
   "ar": "الجد والجدة",
   "pr": "",
   "id": 104,
-  "ex": "My grandparents live near us.",
-  "exAr": "جدودي ساكنين جنبنا."
+  "ex": "Our grandparents live near us.",
+  "exAr": "جدودنا ساكنين جنبنا."
  },
  {
   "t": "Family",
@@ -1056,7 +1056,7 @@
   "ar": "عم / خال",
   "pr": "أنكِل",
   "id": 105,
-  "ex": "My uncle works in a school.",
+  "ex": "An uncle works in a school.",
   "exAr": "عمي بيشتغل في مدرسة."
  },
  {
@@ -1076,8 +1076,8 @@
   "ar": "ابن العم أو الخال",
   "pr": "كَزن",
   "id": 107,
-  "ex": "My cousin is my friend.",
-  "exAr": "ابن خالتي صاحبي."
+  "ex": "A cousin is a good friend.",
+  "exAr": "ابن الخال صاحب كويس."
  },
  {
   "t": "Family",
@@ -1086,8 +1086,8 @@
   "ar": "ابن الأخ أو الأخت",
   "pr": "نِڤيو",
   "id": 108,
-  "ex": "My nephew is five years old.",
-  "exAr": "ابن أخويا عنده خمس سنين."
+  "ex": "A nephew is five years old.",
+  "exAr": "ابن الأخ عنده خمس سنين."
  },
  {
   "t": "Family",
@@ -1096,8 +1096,8 @@
   "ar": "بنت الأخ أو الأخت",
   "pr": "نيس",
   "id": 109,
-  "ex": "My niece has a pink dress.",
-  "exAr": "بنت أخويا عندها فستان وردي."
+  "ex": "Their niece has a pink dress.",
+  "exAr": "بنت أختهم عندها فستان وردي."
  },
  {
   "t": "Family",
@@ -1106,8 +1106,8 @@
   "ar": "جوز / زوج",
   "pr": "هَزبِند",
   "id": 110,
-  "ex": "Her husband works in a hotel.",
-  "exAr": "جوزها بيشتغل في فندق."
+  "ex": "The husband works in a hotel.",
+  "exAr": "الجوز بيشتغل في فندق."
  },
  {
   "t": "Family",
@@ -1126,8 +1126,8 @@
   "ar": "متجوز",
   "pr": "مارِد",
   "id": 112,
-  "ex": "My brother is married now.",
-  "exAr": "أخويا متجوز دلوقتي."
+  "ex": "Our brother is married now.",
+  "exAr": "أخونا متجوز دلوقتي."
  },
  {
   "t": "Family",
@@ -1166,8 +1166,8 @@
   "ar": "رجالة",
   "pr": "مِن",
   "id": 116,
-  "ex": "The men work in the factory.",
-  "exAr": "الرجالة بيشتغلوا في المصنع."
+  "ex": "Many men work in the factory.",
+  "exAr": "رجالة كتير بيشتغلوا في المصنع."
  },
  {
   "t": "Family",
@@ -1176,8 +1176,8 @@
   "ar": "ستات",
   "pr": "وِمِن",
   "id": 117,
-  "ex": "The women sit in the garden.",
-  "exAr": "الستات قاعدين في الجنينة."
+  "ex": "Some women sit in the garden.",
+  "exAr": "ستات قاعدين في الجنينة."
  },
  {
   "t": "Family",
@@ -1186,8 +1186,8 @@
   "ar": "ولد",
   "pr": "بوي",
   "id": 118,
-  "ex": "The boy plays football every day.",
-  "exAr": "الولد بيلعب كورة كل يوم."
+  "ex": "One boy plays football every day.",
+  "exAr": "ولد واحد بيلعب كورة كل يوم."
  },
  {
   "t": "Family",
@@ -1196,8 +1196,8 @@
   "ar": "بنت",
   "pr": "جِرل",
   "id": 119,
-  "ex": "The girl reads a book.",
-  "exAr": "البنت بتقرا كتاب."
+  "ex": "This girl reads a book.",
+  "exAr": "البنت دي بتقرا كتاب."
  },
  {
   "t": "Family",
@@ -1236,8 +1236,8 @@
   "ar": "مراهق",
   "pr": "تينيجِر",
   "id": 123,
-  "ex": "The teenager listens to music every day.",
-  "exAr": "المراهق بيسمع موسيقى كل يوم."
+  "ex": "That teenager listens to music every day.",
+  "exAr": "المراهق ده بيسمع موسيقى كل يوم."
  },
  {
   "t": "Family",
@@ -1246,8 +1246,8 @@
   "ar": "الجار",
   "pr": "نيبِر",
   "id": 124,
-  "ex": "My neighbour is very friendly.",
-  "exAr": "جاري ودود جدا."
+  "ex": "This neighbour is very friendly.",
+  "exAr": "الجار ده ودود جدا."
  },
  {
   "t": "Family",
@@ -1276,8 +1276,8 @@
   "ar": "بيت",
   "pr": "هاوس",
   "id": 127,
-  "ex": "My house is near the school.",
-  "exAr": "بيتي جنب المدرسة."
+  "ex": "Our house is near the school.",
+  "exAr": "بيتنا جنب المدرسة."
  },
  {
   "t": "Home & Furniture",
@@ -1316,8 +1316,8 @@
   "ar": "أوضة",
   "pr": "رُم",
   "id": 131,
-  "ex": "My room is clean today.",
-  "exAr": "أوضتي نضيفة النهاردة."
+  "ex": "This room is clean today.",
+  "exAr": "الأوضة دي نضيفة النهاردة."
  },
  {
   "t": "Home & Furniture",
@@ -1426,8 +1426,8 @@
   "ar": "أرضية / دور",
   "pr": "فلور",
   "id": 142,
-  "ex": "My flat is on the third floor.",
-  "exAr": "شقتي في الدور التالت."
+  "ex": "Their flat is on the third floor.",
+  "exAr": "شقتهم في الدور التالت."
  },
  {
   "t": "Home & Furniture",
@@ -1486,8 +1486,8 @@
   "ar": "مكتب",
   "pr": "دِسك",
   "id": 148,
-  "ex": "My desk is in my bedroom.",
-  "exAr": "مكتبي في أوضة النوم."
+  "ex": "The desk is in my bedroom.",
+  "exAr": "المكتب في أوضة النوم."
  },
  {
   "t": "Home & Furniture",
@@ -1516,8 +1516,8 @@
   "ar": "درج",
   "pr": "درور",
   "id": 151,
-  "ex": "My keys are in the drawer.",
-  "exAr": "مفاتيحي في الدرج."
+  "ex": "The keys are in the drawer.",
+  "exAr": "المفاتيح في الدرج."
  },
  {
   "t": "Home & Furniture",
@@ -1526,8 +1526,8 @@
   "ar": "دوالب هدوم",
   "pr": "وودروب",
   "id": 152,
-  "ex": "My clothes are in the wardrobe.",
-  "exAr": "هدومي في دوالب الهدوم."
+  "ex": "Her clothes are in the wardrobe.",
+  "exAr": "هدومها في دوالب الهدوم."
  },
  {
   "t": "Home & Furniture",
@@ -1586,8 +1586,8 @@
   "ar": "دش",
   "pr": "شوِر",
   "id": 158,
-  "ex": "I take a shower every morning.",
-  "exAr": "باخد دش كل صباح."
+  "ex": "He takes a shower every morning.",
+  "exAr": "بياخد دش كل صباح."
  },
  {
   "t": "Home & Furniture",
@@ -1626,8 +1626,8 @@
   "ar": "فرشاة سنان",
   "pr": "توثبرَش",
   "id": 162,
-  "ex": "My toothbrush is in the bathroom.",
-  "exAr": "فرشاة سناني في الحمام."
+  "ex": "His toothbrush is in the bathroom.",
+  "exAr": "فرشاة سنانه في الحمام."
  },
  {
   "t": "Home & Furniture",
@@ -1646,8 +1646,8 @@
   "ar": "مخدة",
   "pr": "پِلو",
   "id": 164,
-  "ex": "My pillow is on the bed.",
-  "exAr": "مخدتي على السرير."
+  "ex": "The pillow is on the bed.",
+  "exAr": "المخدة على السرير."
  },
  {
   "t": "Home & Furniture",
@@ -1656,8 +1656,8 @@
   "ar": "بطانية",
   "pr": "بلانجكِت",
   "id": 165,
-  "ex": "I need a warm blanket.",
-  "exAr": "محتاج بطانية دافية."
+  "ex": "We need a warm blanket.",
+  "exAr": "محتاجين بطانية دافية."
  },
  {
   "t": "Home & Furniture",
@@ -1686,8 +1686,8 @@
   "ar": "شنطة",
   "pr": "باج",
   "id": 168,
-  "ex": "My bag is on the chair.",
-  "exAr": "شنطتي على الكرسي."
+  "ex": "Her bag is on the chair.",
+  "exAr": "شنطتها على الكرسي."
  },
  {
   "t": "Home & Furniture",
@@ -1706,8 +1706,8 @@
   "ar": "ينضف / نضيف",
   "pr": "كلين",
   "id": 170,
-  "ex": "I clean my room every day.",
-  "exAr": "بنضف أوضتي كل يوم."
+  "ex": "She cleans her room every day.",
+  "exAr": "بتنضف أوضتها كل يوم."
  },
  {
   "t": "Home & Furniture",
@@ -1716,8 +1716,8 @@
   "ar": "وسخ",
   "pr": "دِرتي",
   "id": 171,
-  "ex": "My shoes are very dirty.",
-  "exAr": "جزامتي وسخة جدا."
+  "ex": "His shoes are very dirty.",
+  "exAr": "جزمته وسخة جدا."
  },
  {
   "t": "Home & Furniture",
@@ -1726,8 +1726,8 @@
   "ar": "يغسل",
   "pr": "ووش",
   "id": 172,
-  "ex": "I wash the dishes after dinner.",
-  "exAr": "بغسل الأطباق بعد العشا."
+  "ex": "Dad washes the dishes after dinner.",
+  "exAr": "بابا بيغسل الأطباق بعد العشا."
  },
  {
   "t": "Home & Furniture",
@@ -1756,8 +1756,8 @@
   "ar": "يشغّل",
   "pr": "",
   "id": 175,
-  "ex": "I turn on the television at night.",
-  "exAr": "بشغّل التليفزيون بالليل."
+  "ex": "They turn on the television at night.",
+  "exAr": "بيشغّلوا التليفزيون بالليل."
  },
  {
   "t": "Home & Furniture",
@@ -1776,8 +1776,8 @@
   "ar": "يعيش / يسكن",
   "pr": "لِڤ",
   "id": 177,
-  "ex": "I live in a small flat.",
-  "exAr": "ساكن في شقة صغيرة."
+  "ex": "We live in a small flat.",
+  "exAr": "ساكنين في شقة صغيرة."
  },
  {
   "t": "Home & Furniture",
@@ -1826,8 +1826,8 @@
   "ar": "شريك في الشقة",
   "pr": "فلاتميت",
   "id": 182,
-  "ex": "My flatmate is very quiet.",
-  "exAr": "شريكي في الشقة هادي جدا."
+  "ex": "Our flatmate is very quiet.",
+  "exAr": "شريكنا في الشقة هادي جدا."
  },
  {
   "t": "Home & Furniture",
@@ -1846,8 +1846,8 @@
   "ar": "في البيت",
   "pr": "",
   "id": 184,
-  "ex": "My father is at home today.",
-  "exAr": "بابا في البيت النهاردة."
+  "ex": "Dad is at home today.",
+  "exAr": "بابا في البيت النهارده."
  },
  {
   "t": "Home & Furniture",

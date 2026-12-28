@@ -336,51 +336,51 @@
   "exAr": "محتاج إيه تاني؟"
  },
  "84": {
-  "ex": "My family is at home.",
-  "exAr": "عيلتي في البيت."
+  "ex": "Our family is at home today.",
+  "exAr": "عيلتنا في البيت النهارده."
  },
  "85": {
-  "ex": "My father works in a bank.",
-  "exAr": "بابا بيشتغل في بنك."
+  "ex": "His father works in a bank.",
+  "exAr": "باباه بيشتغل في بنك."
  },
  "86": {
-  "ex": "My mother drinks tea every day.",
-  "exAr": "أمي بتشرب شاي كل يوم."
+  "ex": "Her mother drinks tea every day.",
+  "exAr": "أمها بتشرب شاي كل يوم."
  },
  "87": {
   "ex": "My dad is a teacher.",
   "exAr": "بابا مدرس."
  },
  "88": {
-  "ex": "My mum is at home.",
-  "exAr": "ماما في البيت."
+  "ex": "Mum is at home now.",
+  "exAr": "ماما في البيت دلوقتي."
  },
  "89": {
   "ex": "Every parent loves children.",
   "exAr": "كل أب أو أم بيحب الأطفال."
  },
  "90": {
-  "ex": "My parents live in Cairo.",
-  "exAr": "أهلي ساكنين في القاهرة."
+  "ex": "Their parents live in Cairo.",
+  "exAr": "أهلهم ساكنين في القاهرة."
  },
  "91": {
-  "ex": "My son is a student.",
-  "exAr": "ابني طالب."
+  "ex": "Her son is a student.",
+  "exAr": "ابنها طالب."
  },
  "92": {
-  "ex": "My daughter studies English at school.",
-  "exAr": "بنتي بتدرس إنجليزي في المدرسة."
+  "ex": "His daughter studies English at school.",
+  "exAr": "بنتُه بتدرس إنجليزي في المدرسة."
  },
  "93": {
   "ex": "The child is very small.",
   "exAr": "الطفل صغير جدا."
  },
  "94": {
-  "ex": "The children play in the garden.",
-  "exAr": "الأطفال بيلعبوا في الجنينة."
+  "ex": "Two children play in the garden.",
+  "exAr": "طفلين بيلعبوا في الجنينة."
  },
  "95": {
-  "ex": "The baby sleeps at night.",
+  "ex": "A baby sleeps at night.",
   "exAr": "البيبي بينام بالليل."
  },
  "96": {
@@ -392,11 +392,11 @@
   "exAr": "أختي بتتكلم إنجليزي."
  },
  "98": {
-  "ex": "My grandfather lives in the village.",
+  "ex": "Grandfather lives in the village.",
   "exAr": "جدي ساكن في الريف."
  },
  "99": {
-  "ex": "My grandmother makes good food.",
+  "ex": "Grandmother makes good food.",
   "exAr": "جدتي بتعمل أكل حلو."
  },
  "100": {
@@ -408,19 +408,19 @@
   "exAr": "جدتي بتشرب شاي باللبن."
  },
  "102": {
-  "ex": "His grandson is a small boy.",
-  "exAr": "حفيده ولد صغير."
+  "ex": "That grandson is a small boy.",
+  "exAr": "الحفيد ده ولد صغير."
  },
  "103": {
-  "ex": "Her granddaughter has a small cat.",
-  "exAr": "حفيدتها عندها قطة صغيرة."
+  "ex": "Their granddaughter has a small cat.",
+  "exAr": "حفيدتهم عندها قطة صغيرة."
  },
  "104": {
-  "ex": "My grandparents live near us.",
-  "exAr": "جدودي ساكنين جنبنا."
+  "ex": "Our grandparents live near us.",
+  "exAr": "جدودنا ساكنين جنبنا."
  },
  "105": {
-  "ex": "My uncle works in a school.",
+  "ex": "An uncle works in a school.",
   "exAr": "عمي بيشتغل في مدرسة."
  },
  "106": {
@@ -428,28 +428,28 @@
   "exAr": "خالتي عندها ورد جميل."
  },
  "107": {
-  "ex": "My cousin is my friend.",
-  "exAr": "ابن خالتي صاحبي."
+  "ex": "A cousin is a good friend.",
+  "exAr": "ابن الخال صاحب كويس."
  },
  "108": {
-  "ex": "My nephew is five years old.",
-  "exAr": "ابن أخويا عنده خمس سنين."
+  "ex": "A nephew is five years old.",
+  "exAr": "ابن الأخ عنده خمس سنين."
  },
  "109": {
-  "ex": "My niece has a pink dress.",
-  "exAr": "بنت أخويا عندها فستان وردي."
+  "ex": "Their niece has a pink dress.",
+  "exAr": "بنت أختهم عندها فستان وردي."
  },
  "110": {
-  "ex": "Her husband works in a hotel.",
-  "exAr": "جوزها بيشتغل في فندق."
+  "ex": "The husband works in a hotel.",
+  "exAr": "الجوز بيشتغل في فندق."
  },
  "111": {
   "ex": "His wife speaks two languages.",
   "exAr": "مراته بتتكلم لغتين."
  },
  "112": {
-  "ex": "My brother is married now.",
-  "exAr": "أخويا متجوز دلوقتي."
+  "ex": "Our brother is married now.",
+  "exAr": "أخونا متجوز دلوقتي."
  },
  "113": {
   "ex": "The groom is very happy today.",
@@ -464,20 +464,20 @@
   "exAr": "الست دي مدرستي."
  },
  "116": {
-  "ex": "The men work in the factory.",
-  "exAr": "الرجالة بيشتغلوا في المصنع."
+  "ex": "Many men work in the factory.",
+  "exAr": "رجالة كتير بيشتغلوا في المصنع."
  },
  "117": {
-  "ex": "The women sit in the garden.",
-  "exAr": "الستات قاعدين في الجنينة."
+  "ex": "Some women sit in the garden.",
+  "exAr": "ستات قاعدين في الجنينة."
  },
  "118": {
-  "ex": "The boy plays football every day.",
-  "exAr": "الولد بيلعب كورة كل يوم."
+  "ex": "One boy plays football every day.",
+  "exAr": "ولد واحد بيلعب كورة كل يوم."
  },
  "119": {
-  "ex": "The girl reads a book.",
-  "exAr": "البنت بتقرا كتاب."
+  "ex": "This girl reads a book.",
+  "exAr": "البنت دي بتقرا كتاب."
  },
  "120": {
   "ex": "Many people live in Cairo.",
@@ -492,12 +492,12 @@
   "exAr": "الشخص الكبير يقدر يسوق عربية."
  },
  "123": {
-  "ex": "The teenager listens to music every day.",
-  "exAr": "المراهق بيسمع موسيقى كل يوم."
+  "ex": "That teenager listens to music every day.",
+  "exAr": "المراهق ده بيسمع موسيقى كل يوم."
  },
  "124": {
-  "ex": "My neighbour is very friendly.",
-  "exAr": "جاري ودود جدا."
+  "ex": "This neighbour is very friendly.",
+  "exAr": "الجار ده ودود جدا."
  },
  "125": {
   "ex": "I love my family very much.",
@@ -508,8 +508,8 @@
   "exAr": "بحب الإنجليزي والكورة."
  },
  "127": {
-  "ex": "My house is near the school.",
-  "exAr": "بيتي جنب المدرسة."
+  "ex": "Our house is near the school.",
+  "exAr": "بيتنا جنب المدرسة."
  },
  "128": {
   "ex": "I am at home now.",
@@ -524,8 +524,8 @@
   "exAr": "الشقة دي صغيرة جدا."
  },
  "131": {
-  "ex": "My room is clean today.",
-  "exAr": "أوضتي نضيفة النهاردة."
+  "ex": "This room is clean today.",
+  "exAr": "الأوضة دي نضيفة النهاردة."
  },
  "132": {
   "ex": "The bedroom is next to the bathroom.",
@@ -568,8 +568,8 @@
   "exAr": "الحيطة بيضا ونضيفة."
  },
  "142": {
-  "ex": "My flat is on the third floor.",
-  "exAr": "شقتي في الدور التالت."
+  "ex": "Their flat is on the third floor.",
+  "exAr": "شقتهم في الدور التالت."
  },
  "143": {
   "ex": "The bedrooms are upstairs.",
@@ -592,8 +592,8 @@
   "exAr": "الكرسي ده مريح جدا."
  },
  "148": {
-  "ex": "My desk is in my bedroom.",
-  "exAr": "مكتبي في أوضة النوم."
+  "ex": "The desk is in my bedroom.",
+  "exAr": "المكتب في أوضة النوم."
  },
  "149": {
   "ex": "The bed is next to the window.",
@@ -604,12 +604,12 @@
   "exAr": "الكنبة في أوضة القعدة."
  },
  "151": {
-  "ex": "My keys are in the drawer.",
-  "exAr": "مفاتيحي في الدرج."
+  "ex": "The keys are in the drawer.",
+  "exAr": "المفاتيح في الدرج."
  },
  "152": {
-  "ex": "My clothes are in the wardrobe.",
-  "exAr": "هدومي في دوالب الهدوم."
+  "ex": "Her clothes are in the wardrobe.",
+  "exAr": "هدومها في دوالب الهدوم."
  },
  "153": {
   "ex": "Please turn off the light.",
@@ -632,8 +632,8 @@
   "exAr": "الغسالة جديدة."
  },
  "158": {
-  "ex": "I take a shower every morning.",
-  "exAr": "باخد دش كل صباح."
+  "ex": "He takes a shower every morning.",
+  "exAr": "بياخد دش كل صباح."
  },
  "159": {
   "ex": "The bath is very clean.",
@@ -648,20 +648,20 @@
   "exAr": "اقفل الحنفية لو سمحت."
  },
  "162": {
-  "ex": "My toothbrush is in the bathroom.",
-  "exAr": "فرشاة سناني في الحمام."
+  "ex": "His toothbrush is in the bathroom.",
+  "exAr": "فرشاة سنانه في الحمام."
  },
  "163": {
   "ex": "We need new toothpaste.",
   "exAr": "محتاجين معجون سنان جديد."
  },
  "164": {
-  "ex": "My pillow is on the bed.",
-  "exAr": "مخدتي على السرير."
+  "ex": "The pillow is on the bed.",
+  "exAr": "المخدة على السرير."
  },
  "165": {
-  "ex": "I need a warm blanket.",
-  "exAr": "محتاج بطانية دافية."
+  "ex": "We need a warm blanket.",
+  "exAr": "محتاجين بطانية دافية."
  },
  "166": {
   "ex": "The box is under the table.",
@@ -672,24 +672,24 @@
   "exAr": "السلة مليانة هدوم."
  },
  "168": {
-  "ex": "My bag is on the chair.",
-  "exAr": "شنطتي على الكرسي."
+  "ex": "Her bag is on the chair.",
+  "exAr": "شنطتها على الكرسي."
  },
  "169": {
   "ex": "I do the housework every Saturday.",
   "exAr": "بعمل شغل البيت كل سبت."
  },
  "170": {
-  "ex": "I clean my room every day.",
-  "exAr": "بنضف أوضتي كل يوم."
+  "ex": "She cleans her room every day.",
+  "exAr": "بتنضف أوضتها كل يوم."
  },
  "171": {
-  "ex": "My shoes are very dirty.",
-  "exAr": "جزامتي وسخة جدا."
+  "ex": "His shoes are very dirty.",
+  "exAr": "جزمته وسخة جدا."
  },
  "172": {
-  "ex": "I wash the dishes after dinner.",
-  "exAr": "بغسل الأطباق بعد العشا."
+  "ex": "Dad washes the dishes after dinner.",
+  "exAr": "بابا بيغسل الأطباق بعد العشا."
  },
  "173": {
   "ex": "Please open the window now.",
@@ -700,16 +700,16 @@
   "exAr": "اقفل الباب بهدوء لو سمحت."
  },
  "175": {
-  "ex": "I turn on the television at night.",
-  "exAr": "بشغّل التليفزيون بالليل."
+  "ex": "They turn on the television at night.",
+  "exAr": "بيشغّلوا التليفزيون بالليل."
  },
  "176": {
   "ex": "Please turn off the radio.",
   "exAr": "اطفي الراديو لو سمحت."
  },
  "177": {
-  "ex": "I live in a small flat.",
-  "exAr": "ساكن في شقة صغيرة."
+  "ex": "We live in a small flat.",
+  "exAr": "ساكنين في شقة صغيرة."
  },
  "178": {
   "ex": "We move to a new house.",
@@ -728,16 +728,16 @@
   "exAr": "الفيشة جنب السرير."
  },
  "182": {
-  "ex": "My flatmate is very quiet.",
-  "exAr": "شريكي في الشقة هادي جدا."
+  "ex": "Our flatmate is very quiet.",
+  "exAr": "شريكنا في الشقة هادي جدا."
  },
  "183": {
   "ex": "We rent a flat in Cairo.",
   "exAr": "بنأجر شقة في القاهرة."
  },
  "184": {
-  "ex": "My father is at home today.",
-  "exAr": "بابا في البيت النهاردة."
+  "ex": "Dad is at home today.",
+  "exAr": "بابا في البيت النهارده."
  },
  "185": {
   "ex": "This machine is very old.",

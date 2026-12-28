@@ -82,6 +82,38 @@ function minArabicFont(root) {
   } catch (e) { return 0; }
 }
 
+/* ===== نظام أرقام واحد: العربي هندي، واللاتيني للإنجليزي بس =====
+   عيب على اللايف: «متقنة 0 · بتراجع 40 · لسه ١٬١٤٤» و«بدقة ٩٠٪ في 20 تدريب» — نظامين في جملة واحدة.
+   القاعدة هنا مرة واحدة: أي عنصر نصه عربي و فيه رقم لاتيني، الرقم بيتحوّل هندي.
+   الإنجليزي (‎.en و[dir=ltr]‎) بيتساب لاتيني زي ما هو. */
+const LAT_RUN = /[0-9]+/g;
+function latToArDigits(str) {
+  return String(str || '').replace(LAT_RUN, (d) => d.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[+c]));
+}
+function arDigitsOnly(root) {
+  try {
+    if (!root || !root.querySelectorAll || typeof getComputedStyle !== 'function') return 0;
+    const els = root.querySelectorAll('*');
+    let n = 0;
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      if (el.children && el.children.length) continue;          /* أوراق بس */
+      const t = el.textContent || '';
+      if (!/[\u0600-\u06FF]/.test(t) || !/[0-9]/.test(t)) continue;
+      let ltr = false;
+      try { ltr = !!(el.closest && el.closest('[dir="ltr"],.en,.enw,.prw,input,textarea,code,pre')); } catch (e) { ltr = false; }
+      if (ltr) continue;
+      /* النص اللي فيه حروف لاتينية كتير = جملة إنجليزية، مايتلمسش */
+      const latinLetters = (t.match(/[A-Za-z]/g) || []).length;
+      const arabicLetters = (t.match(/[\u0621-\u064A]/g) || []).length;
+      if (latinLetters > arabicLetters) continue;
+      el.textContent = latToArDigits(t);
+      n++;
+    }
+    return n;
+  } catch (e) { return 0; }
+}
+
 const AR_RUN = /[\u0660-\u0669\u06F0-\u06F9]+/g;
 function markArDigits(root) {
   try {
@@ -3662,7 +3694,7 @@ function skillCard(k) {
       <div class="row" style="gap:9px;align-items:center">
         <span class="spk" style="width:34px;height:34px">${ico(m.ic, 17)}</span>
         <div><b style="font-size:14px">${m.name}</b>
-          <div class="kbd" style="margin-top:2px">${s.n ? `${fmt(s.n)} تمرين · إجمالي من أول ما بدأت: دقة ${fmt(skAcc(k))}٪` : 'لسه مااتمرنتش'}</div></div>
+          <div class="kbd" style="margin-top:2px">${s.n ? `${fmt(s.n)} تمرين · دقتك ${fmt(skAcc(k))}٪ من أول ما بدأت` : 'لسه مااتمرنتش'}</div></div>
       </div>
       <span class="chip" style="font-size:11.5px">${k === 'grammar' ? `${cnt(GRAMMAR_LESSONS.length, 'lesson')}` : `مستوى ${fmt(lv)} من ${fmt(5)}`}</span>
     </div>
@@ -4195,11 +4227,11 @@ function screenSkills() {
         return `<button class="card" data-skgo="${k}" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;color:inherit;cursor:pointer">
           <div class="row" style="justify-content:space-between;align-items:flex-start">
             <div class="lead" style="width:34px;height:34px;border-radius:11px;background:${bg};color:${col}">${ico(m.ic, 18)}</div>
-            <div style="text-align:left">${pips}<div class="sub" style="font-size:12px;margin-top:4px;color:var(--muted)">${started ? 'المستوى ' + fmt(lv) + ' من ٥' : 'لسه مبدتش'}</div></div>
+            <div style="text-align:left">${pips}<div class="sub" dir="rtl" style="font-size:12px;margin-top:4px;color:var(--muted)">${started ? 'المستوى ' + fmt(lv) + ' من ٥' : 'لسه مبدتش'}</div></div>
           </div>
           <div style="font-size:14px;font-weight:700;margin-top:6px">${m.name}</div>
           <div class="bar sm" style="margin-top:5px"><i style="width:${pct}%;background:${col}"></i></div>
-          <div class="sub" style="margin-top:4px;font-size:11.5px">${started ? fmt(pg.done) + ' من ' + cnt(n, 'lesson') + ' خلصت' : cnt(n, 'lesson')}${s.n ? ' · إجمالي من أول ما بدأت: دقة ' + fmt(skAcc(k)) + '٪' : ''}</div>
+          <div class="sub" dir="rtl" style="margin-top:4px;font-size:11.5px">${started ? 'خلصت ' + fmt(pg.done) + '\u00A0من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? '<br>دقتك ' + fmt(skAcc(k)) + '٪ من أول ما بدأت' : ''}</div>
         </button>`;
       }).join('')}
       <button class="card" data-go="review" data-fresh="1" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;display:flex;flex-direction:column;justify-content:center;cursor:pointer">
@@ -4230,7 +4262,7 @@ function skTile(k, wide) {
   const pips = pg.started
     ? `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`
     : `<span class="sub" style="font-size:11px">لسه مبدتش</span>`;
-  const meta = `<i>${pg.started ? fmt(pg.done) + ' من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? ` · إجمالي من أول ما بدأت: دقة ${fmt(skAcc(k))}٪` : ''}</i>`;
+  const meta = `<i dir="rtl">${pg.started ? 'خلصت ' + fmt(pg.done) + '\u00A0من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? '<br>دقتك ' + fmt(skAcc(k)) + '٪ من أول ما بدأت' : ''}</i>`;;;;
   if (wide) return `<button class="skcard wide" data-skgo="${k}">
     <span class="skico" style="width:46px;height:46px;border-radius:16px">${ico(m.ic, 22)}</span>
     <span class="skwrap"><b>${m.name}</b>${meta}${pips}</span>
@@ -4586,7 +4618,7 @@ function screenSkillLessons(k) {
     </button>`;
       }).join('');
     })()}</div>
-    ${s.n ? `<p class="kbd" style="text-align:center;margin-top:12px">إجمالي من أول ما بدأت: تمرنت ${fmt(s.n)} مرة · دقة ${fmt(skAcc(k))}٪ · أحسن جولة ${fmt(s.best)}٪</p>` : ''}
+    ${s.n ? `<p class="kbd" style="text-align:center;margin-top:12px">دقتك ${fmt(skAcc(k))}٪ · تمرنت ${fmt(s.n)} مرة من أول ما بدأت · أحسن جولة ${fmt(s.best)}٪</p>` : ''}
   </div>`;
 }
 
@@ -14064,6 +14096,7 @@ function render() {
   try { fixLtrDigits(app); } catch (e) { failNote('مسحة الأرقام', e); }
   try { markArDigits(app); } catch (e) { failNote('مسحة الأرقام الهندية', e); }
   try { minArabicFont(app); } catch (e) { failNote('أرضية خط العربي', e); }
+  try { arDigitsOnly(app); } catch (e) { failNote('أرقام عربية موحّدة', e); }
   app.classList.toggle('still', sameRoute);
   bind();
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();

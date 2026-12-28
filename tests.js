@@ -919,3 +919,16 @@ check('أرضية ١٢٫٥px: مسحة واحدة على أي نص عربي صغ
   assert(!/\.topiclist \.wrow \.l \.ar\{font-size:10\.5px/.test(html), 'الترجمة في القايمة رجعت ١٠٫٥px');
   return '١٢٫٥px · مسحة واحدة · موصولة بعد الأرقام';
 });
+
+/* ---------- نظام أرقام واحد ---------- */
+check('أرقام: العربي هندي واللاتيني للإنجليزي بس — مسحة واحدة + حرس', () => {
+  assert(/function arDigitsOnly\(root\)/.test(html), 'arDigitsOnly مش موجودة');
+  assert(html.indexOf('arDigitsOnly(app)') >= 0, 'المسحة مش موصولة بالرسم');
+  const m = html.match(/const LAT_RUN = \/[^\n]*\nfunction latToArDigits\(str\) \{[\s\S]*?\n\}/);
+  assert(m, 'latToArDigits مش موجودة');
+  const f = new Function(m[0] + '; return latToArDigits;')();
+  assert(f('متقنة 0 · بتراجع 40') === 'متقنة ٠ · بتراجع ٤٠', 'التحويل مش مظبوط: ' + f('متقنة 0 · بتراجع 40'));
+  assert(f('بدقة 90٪') === 'بدقة ٩٠٪', 'النسبة مش متحوّلة');
+  assert(f('45') === '٤٥', 'الرقم لوحده مش متحوّل');
+  return '٠→٠ · 40→٤٠ · 90→٩٠ · 45→٤٥';
+});
