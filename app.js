@@ -438,9 +438,9 @@ function bookAdd(id, sent) {
 function bookRight(id) {
   const e = S.mistakes && S.mistakes[id];
   if (!e) return false;
-  e.c = (e.c || 0) + 1;
+  e.ok = (e.ok || 0) + 1;   /* الصح غير الغلط: c للغلطات و ok للإجابات الصح */
   /* الكلمة ما تخرجش من دفتر الأخطاء غير لما تعدّي عتبة الإتقان الموثّقة */
-  const done = e.c >= BOOK_GOAL && masteryOf(S.words[id]).mastered;
+  const done = e.ok >= BOOK_GOAL && masteryOf(S.words[id]).mastered;
   if (done) delete S.mistakes[id];
   save();
   return done;
@@ -1666,7 +1666,8 @@ function screenBook() {
     <div class="card" style="padding:2px 14px">
       ${items.map((w) => {
         const e = S.mistakes[w.id] || {};
-        const c = Math.min(e.c || 0, BOOK_GOAL);
+        const okN = Math.min(e.ok || 0, BOOK_GOAL);
+        const wrongN = Math.max(0, Number(e.c || 0));
         return `<div style="padding:12px 0;border-top:1px solid var(--line)">
           <div class="row" style="justify-content:space-between;gap:10px">
             <div style="min-width:0">
@@ -1674,13 +1675,14 @@ function screenBook() {
               <div class="sub" style="font-size:12.5px">${w.ar}${(PRON_VISIBLE && w.pr) ? ' · ' + w.pr : ''}</div>
             </div>
             <div class="row" style="gap:6px;flex:0 0 auto">
-              <span class="chip" style="height:28px;font-size:11px;padding:0 9px">${ico('check', 12)} <span class="en">${mdn(c)} من ${mdn(BOOK_GOAL)}</span></span>
+              <span class="chip" style="height:28px;font-size:11px;padding:0 9px">${ico('check', 12)} ${fmt(okN)} من ${fmt(BOOK_GOAL)} صح</span>
+              ${wrongN > 1 ? `<span class="chip" style="height:28px;font-size:11px;padding:0 9px;background:var(--tint-rose);color:var(--on-rose);border-color:var(--tint-rose-line)">غلطت ${fmt(wrongN)}</span>` : ''}
               <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--primary-soft);color:var(--primary)" data-drill="${drillForWord(w.id)}" data-drillword="${w.id}" aria-label="درّبني">${ico('bolt', 15)}</button>
               <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--sunken);color:var(--ink2)" data-bookex="${w.id}" aria-label="اشرحلي">${ico('book', 15)}</button>
               <button class="iconbtn" style="width:30px;height:30px;border-radius:10px;background:var(--sunken);color:var(--ink3)" data-book-del="${w.id}" aria-label="شيل من الدفتر">${ico('trash', 15)}</button>
             </div>
           </div>
-          <div class="bar sm" style="margin-top:8px"><i style="width:${Math.round((c / BOOK_GOAL) * 100)}%;background:var(--danger)"></i></div>
+          <div class="bar sm" style="margin-top:8px"><i style="width:${Math.round((okN / BOOK_GOAL) * 100)}%;background:var(--success)"></i></div>
           ${typeof bookExplainHtml === 'function' ? bookExplainHtml(w) : ''}
         </div>`;
       }).join('')}
@@ -12180,7 +12182,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.267';
+const APP_VER = '5.268';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

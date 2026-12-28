@@ -260,7 +260,7 @@ var CloudSync = {
         item_id: String(id).slice(0, 120),
         wrong: e.s ? String(e.s).slice(0, 160) : null,
         mistake_count: Math.max(0, Number(e.c || 1)),
-        rule: e.r ? String(e.r).slice(0, 60) : null,
+        rule: e.rule ? String(e.rule).slice(0, 60) : null,
         last_seen: new Date(Number(e.t) || Date.now()).toISOString()
       });
     }
@@ -426,12 +426,12 @@ var CloudSync = {
         const seen = Date.parse(row.last_seen || row.updated_at || 0) || 0;
         const cur = S.mistakes[id];
         const remoteCount = Math.max(0, Number(row.mistake_count || 0));
-        if (!cur) { S.mistakes[id] = { c: remoteCount, t: seen, s: row.wrong || '', r: row.rule || undefined }; changed++; return; }
+        if (!cur) { S.mistakes[id] = { c: remoteCount, t: seen, s: row.wrong || '', rule: row.rule || undefined }; changed++; return; }
         const localCount = Math.max(0, Number(cur.c || 0));
         const best = Math.max(localCount, remoteCount);   /* greatest */
         const t = Math.max(Number(cur.t || 0), seen);
         if (best !== localCount || t !== Number(cur.t || 0) || (!cur.s && row.wrong)) {
-          S.mistakes[id] = { c: best, t: t, s: cur.s || row.wrong || '', r: cur.r || row.rule || undefined };
+          S.mistakes[id] = { c: best, t: t, s: cur.s || row.wrong || '', ok: cur.ok || 0, rule: cur.rule || row.rule || undefined };
           changed++;
         }
       });
