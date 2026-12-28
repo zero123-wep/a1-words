@@ -5317,23 +5317,18 @@ function screenSent() {
       const pctBar = c ? Math.round((Math.min(done, c) / c) * 100) : 0;
       /* v2: رقم عادي بدون بادج + شريط تقدم رفيع أسفل الصف — شكل مختلف فعلًا عن v1 */
       if (sentListSkin() === 'v2') {
-        return `<button data-sentshelf="${n}" style="position:relative;width:100%;display:flex;align-items:center;gap:9px;padding:10px 10px 11px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.62'}">
+        return `<button data-sentshelf="${n}" style="position:relative;width:100%;display:flex;align-items:center;gap:9px;padding:10px 10px 11px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer">
         <span style="flex:none;width:26px;font-size:13px;font-weight:900;color:var(--ink);text-align:center">${fmt(n)}</span>
         <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap">${shortName}</span>
         ${partTxt ? `<span style="flex:none;font-size:9.5px;font-weight:800;color:var(--muted);background:rgba(91,52,232,.08);border-radius:6px;padding:2px 6px">${partTxt}</span>` : ''}
         ${deckIsDone(n) ? `<span style="flex:none;color:var(--violet);display:flex;align-items:center">${ico('check', 13)}</span>` : ''}
-        <span style="flex:none;font-size:10.5px;font-weight:800;color:var(--violet)">${pctBar ? fmt(pctBar) + '٪' : ''}</span>
         <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
-        ${pctBar ? `<i style="position:absolute;bottom:0;right:0;height:2px;width:${pctBar}%;background:var(--violet);border-radius:2px"></i>` : ''}
       </button>`;
       }
-      const ring = pctBar > 0
-        ? `<span style="position:relative;flex:none;width:30px;height:30px;display:grid;place-items:center">
-             <svg width="30" height="30" viewBox="0 0 30 30" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="15" cy="15" r="12.5" fill="none" stroke="var(--track2)" stroke-width="2.5"/><circle cx="15" cy="15" r="12.5" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${(pctBar / 100 * 78.5).toFixed(1)} 78.5"/></svg>
-             <span style="font-size:10.5px;font-weight:900;color:${started ? col : 'var(--ink)'}">${fmt(n)}</span></span>`
-        : `<span style="flex:none;width:30px;height:30px;border-radius:9px;background:rgba(91,52,232,.10);display:grid;place-items:center;font-size:10.5px;font-weight:900;color:var(--ink)">${fmt(n)}</span>`;
-      const pctTxt = (sentListSkin() === 'v2' && pctBar > 0) ? `<span style="flex:none;font-size:10.5px;font-weight:800;color:${col};min-width:34px;text-align:left">${fmt(pctBar)}٪</span>` : '';
-      return `<button data-sentshelf="${n}" style="width:100%;display:flex;align-items:center;gap:9px;padding:11px 10px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.62'}">
+      /* b64د: كل الصفوف بنفس البادج بالظبط — مفيش حلقة تقدّم ولا لون مختلف للصف الشغّال */
+      const ring = `<span style="flex:none;width:30px;height:30px;border-radius:9px;background:rgba(91,52,232,.10);display:grid;place-items:center;font-size:10.5px;font-weight:900;color:var(--ink)">${fmt(n)}</span>`;
+      const pctTxt = '';
+      return `<button data-sentshelf="${n}" style="width:100%;display:flex;align-items:center;gap:9px;padding:11px 10px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer">
         ${ring}
         <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap">${shortName}</span>
         ${partTxt ? `<span style="flex:none;font-size:9.5px;font-weight:800;color:var(--muted);background:rgba(91,52,232,.08);border-radius:6px;padding:2px 6px">${partTxt}</span>` : ''}
@@ -5442,6 +5437,7 @@ function svRow(s, hl) {
    جملة كبيرة، الكلمة الهدف مضوّية، سماعة صغيرة، والترجمة مخفية افتراضيًا —
    الدوسة على الجملة بتظهرها/تخفيها. مفيش أي زرار تقييم. السحب يمين/شمال بينقل. */
 let DECKI = 0;
+let DECKI_SHELF = null;
 /* b60: حجم خط يتظبط على طول الجملة — سطر واحد للقصيرة، والكسر آخر حل.
    الحد الأدنى ١٨px عشان تفضل مقروءة. */
 function talkFitSize(en) {
@@ -5465,21 +5461,23 @@ function deckHtml(n, list) {
   const raw = svSentenceHtml(s, '', true).en;
   const en = String(raw).replace(/(<[^>]+>)([^<]*?)([,.;:!?]+)(<\/[^>]+>)/g, '$1$2$4$3');
   const open = !!SVTR[s.id];
-  const dots = list.map((x, k) => `<i style="width:6px;height:6px;border-radius:50%;display:block;background:${k === i ? 'var(--violet)' : 'var(--track2)'}"></i>`).join('');
   const pct = total ? Math.round(((i + 1) / total) * 100) : 0;
   /* b58: كان data-deck هنا، والمعالج العام [data-deck] بيبدأ تدريب → #/session. الاسم بقى خاص بالكارت */
   /* b60: دوسة في أي حتة من الشاشة تقلب الترجمة (ما عدا الأزرار) */
   return `<div class="screen" data-deckshelf="${n}" data-decktap="1" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
     <div class="between" style="margin-bottom:6px">
       <button class="backbtn" data-go="sent">${ico('chev', 15)} المكتبة</button>
-      <span class="kbd" style="font-size:12px">${fmt(i + 1)} من ${fmt(total)}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:30px;height:30px;color:var(--violet);background:rgba(255,255,255,.7);border:1px solid rgba(91,52,232,.16);flex:none">${ico('vol', 15)}</button>
+        <span class="kbd" style="font-size:12px">${fmt(i + 1)} من ${fmt(total)}</span>
+      </div>
     </div>
     <div style="height:2px;border-radius:999px;background:var(--track);overflow:hidden;margin-bottom:2px"><i style="display:block;height:100%;width:${pct}%;background:var(--violet)"></i></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;transform:translateY(-8%)">
       <div style="margin:0 auto;width:88%;background:var(--tint-violet);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px 14px">
-        <div style="display:flex;align-items:center;gap:10px;justify-content:center;width:100%">
+        <!-- b64: الجملة لوحدها بعرض الكارت كله — زرار الصوت طلع للشريط اللي فوق -->
+        <div style="width:100%">
           <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:${talkFitSize(s.en)}px;line-height:1.35;font-weight:800;text-align:center;cursor:pointer">${en}</div>
-          <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:28px;height:28px;color:var(--violet);background:rgba(255,255,255,.6);flex:none">${ico('vol', 17)}</button>
         </div>
         <!-- b54: السلوت المحجوز للترجمة نزل من ٥٦ لـ٤٠px عشان الفراغ تحت الجملة يختفي -->
         <!-- b55: السلوت ثابت ٤٠px والترجمة absolute جوّاه — الجملة مبتتحركش لما الترجمة تظهر -->
@@ -5490,11 +5488,9 @@ function deckHtml(n, list) {
         </div>
       </div>
     </div>
-    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-bottom:22px">
-      <div style="display:flex;gap:5px;direction:ltr">${dots}</div>
-      ${(i === total - 1)
-        ? `<div style="text-align:center;margin-top:6px"><div style="font-size:13.5px;font-weight:800;color:var(--violet)">خلصت الرف ده ✓</div><button class="btn primary" style="margin-top:8px;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:800" data-go="sent">ارجع للرفوف</button></div>`
-        : `<span class="kbd" style="font-size:11.5px">اسحب يمين أو شمال</span>`}
+    <!-- b64: مفيش بلوك نهاية ولا نقط تحت — آخر كارت بعده السحب بيخرج على الرفوف -->
+    <div style="display:flex;flex-direction:column;align-items:center;padding-bottom:22px">
+      <span class="kbd" style="font-size:11.5px">اسحب يمين أو شمال</span>
     </div>
   </div>`;
 }
@@ -5502,7 +5498,9 @@ function screenSentUnit(n) {
   const list = sentOfShelf(n);
   if (!list.length) return screenSent();
   if (sentSkin() === 'deck') {
-    if (DECKI >= list.length) DECKI = 0;
+    /* b64ج: أي رف بيفتح على أول كارت دايمًا — مفيش حفظ مكان ولا استكمال */
+    if (DECKI_SHELF !== n) { DECKI_SHELF = n; DECKI = 0; }
+    if (!(DECKI >= 0 && DECKI < list.length)) DECKI = 0;
     return deckHtml(n, list);
   }
   return `<div class="screen">
@@ -17794,9 +17792,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.363';
+const APP_VER = '5.364';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'f5b19b2';
+const BUILD_SHA = '0620bda';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -18106,7 +18104,7 @@ function bind() {
   /* التصميم ج: دوسة على الجملة تظهر/تخفي الترجمة، سماعة صغيرة، وسحب يمين/شمال */
   /* b60: أي دوسة في مساحة العرض تقلب الترجمة — الأزرار والرجوع والنقاط مستثناة */
   app.querySelectorAll('[data-decktap]').forEach((sc) => sc.addEventListener('click', (e) => {
-    if (e.target.closest && e.target.closest('button, [data-go], [data-decksay]')) return;
+    if (e.target.closest && e.target.closest('button, [data-go], [data-decksay], [data-decktoggle]')) return;
     const d = sc.querySelector('[data-decktoggle]');
     if (!d) return;
     const id = d.dataset.decktoggle;
@@ -18135,8 +18133,13 @@ function bind() {
       const list = sentOfShelf(+deck.dataset.deckshelf);
       if (!list.length) return;
       /* b63: مفيش لف — آخر جملة هي النهاية وأول جملة هي البداية */
+      /* b64: السحب بعد آخر كارت بيخرج على طول لقايمة الرفوف (نفس اللي كان بيعمله زرار «ارجع للرفوف») */
+      const shelfN = +deck.dataset.deckshelf;
+      if (dx < 0 && DECKI >= list.length - 1) {
+        deckMarkDone(shelfN); DECKI = 0; DECKI_SHELF = null; route = { name: 'sent' }; render(); return;
+      }
       const nxt = Math.max(0, Math.min(list.length - 1, DECKI + (dx < 0 ? 1 : -1)));
-      if (nxt !== DECKI) { DECKI = nxt; if (DECKI === list.length - 1) deckMarkDone(+deck.dataset.deckshelf); }
+      if (nxt !== DECKI) { DECKI = nxt; if (DECKI === list.length - 1) deckMarkDone(shelfN); }
       render();
     }, { passive: true });
   }

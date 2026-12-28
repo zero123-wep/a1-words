@@ -2666,8 +2666,10 @@ check('b63: الرف مابيلفّش + حالة إتمام + علامة مقر�
   assert(/Math\.min\(list\.length - 1, DECKI \+ \(dx < 0 \? 1 : -1\)\)/.test(src), 'السحب مش محدود');
   assert(/deckMarkDone/.test(src) && /deckIsDone/.test(src), 'مفيش تعليم مقروء');
   const d = src.slice(src.indexOf('function deckHtml('), src.indexOf('function screenSentUnit('));
-  assert(/خلصت الرف ده/.test(d) && /ارجع للرفوف/.test(d), 'حالة الإتمام مش موجودة');
-  assert(/i === total - 1/.test(d), 'شرط آخر جملة مش موجود');
+  /* b64: حالة الإتمام انتقلت من شاشة الكارت لكارت الرف — بلوك النهاية والنقط اتشالوا من deckHtml */
+  assert(!/خلصت الرف ده/.test(d) && !/ارجع للرفوف/.test(d), 'بلوك النهاية لسه في الكارت');
+  assert(!/const dots =/.test(d), 'النقط لسه تحت الكارت');
+  assert(/dx < 0 && DECKI >= list\.length - 1/.test(src) && /deckMarkDone\(shelfN\); DECKI = 0; DECKI_SHELF = null; route = \{ name: 'sent' \};/.test(src), 'السحب بعد آخر كارت مش بيخرج');
   assert(/deckIsDone\(n\)/.test(src), 'علامة المقروء مش في القايمة');
   return 'بدون لف + إتمام + علامة';
 });
@@ -2687,7 +2689,7 @@ check('b60: عارض الجملة — دوسة في أي حتة + خط تلقا�
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const d = src.slice(src.indexOf('function talkFitSize('), src.indexOf('function screenSentUnit('));
   assert(/data-decktap="1"/.test(d), 'مفيش مستمع للشاشة كلها');
-  assert(/closest\('button, \[data-go\], \[data-decksay\]'\)/.test(src), 'الأزرار مش مستثناة');
+  assert(/closest\('button, \[data-go\], \[data-decksay\], \[data-decktoggle\]'\)/.test(src), 'الأزرار مش مستثناة');
   assert(/font-size:\$\{talkFitSize\(s\.en\)\}px/.test(d), 'الخط مش تلقائي');
   const api = new Function(src.slice(src.indexOf('function talkFitSize('), src.indexOf('function deckHtml(')) + '; return talkFitSize;')();
   assert(api('See you later, Sara.') >= 29, 'الجملة القصيرة لسه بتتكسر');
@@ -2746,6 +2748,60 @@ check('b54a: كارت الرف — الدوس بيوري الترجمة، مش �
   assert(!/text-overflow:ellipsis/.test(rowSrc), 'صف الرف لسه بيقص العنوان');
   assert(!/cnt\(c, 'sentence'\)/.test(rowSrc), '«١٠ جمل» لسه في الصف');
   return 'pointer-events + سلوت ٤٠px';
+});
+
+check('b64: زرار الصوت بره كارت الجملة — الجملة بعرض الكارت كله', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const d = src.slice(src.indexOf('function deckHtml('), src.indexOf('function screenSentUnit('));
+  /* ١) مفيش زرار صوت جوّه بلوك الجملة: أول data-decksay لازم ييجي بعد قوس الجملة المقفول */
+  const sayIdx = d.indexOf('data-decksay');
+  const enIdx = d.indexOf('data-decktoggle="${escH(s.id)}"');
+  const slotIdx = d.indexOf('position:relative;height:40px');
+  assert(sayIdx > -1 && enIdx > -1, 'مفيش زرار صوت أو مفيش مفتاح ترجمة');
+  /* بلوك الجملة = من تعليق b64 لحد سلوت الترجمة؛ لازم يبقى فاضي من أي زرار */
+  const block = d.slice(d.indexOf('<!-- b64'), slotIdx);
+  assert(block.length > 0 && block.indexOf('data-decksay') < 0 && block.indexOf('<button') < 0, 'لسه فيه زرار جوّه بلوك الجملة');
+  assert(sayIdx < d.indexOf('<!-- b64'), 'زرار الصوت مش في الشريط العلوي');
+  /* ٢) الزرار في الشريط العلوي: بينه وبين العدد سطر واحد بس (مفيش data-decktoggle بينهم) */
+  const head = d.slice(sayIdx, d.indexOf('</div>', d.indexOf('من ${fmt(total)}')));
+  assert(/data-decksay/.test(head) && /من \$\{fmt\(total\)\}/.test(head), 'الزرار مش جنب العدّاد في الشريط العلوي');
+  /* ٣) الجملة مش محبوسة في صف flex مع الزرار — العرض ١٠٠٪ ومفيش justify-content:center على الحاوية */
+  const wrap = d.slice(d.indexOf('<!-- b64'), d.indexOf('data-decktoggle'));
+  assert(/width:100%/.test(wrap), 'حاوية الجملة مش بعرض كامل');
+  assert(!/display:flex/.test(wrap), 'الجملة لسه في صف flex');
+  /* ٤) الدوس على الزرار مبيقلبش الترجمة */
+  assert(/closest\('button, \[data-go\], \[data-decksay\], \[data-decktoggle\]'\)/.test(src), 'الزرار مش مستثنى من دوسة الترجمة');
+  assert(/data-decksay\]'\)\.forEach\(\(b\) => b\.addEventListener\('click', \(e\) => \{ e\.stopPropagation\(\)/.test(src), 'الزرار مش بيمنع انتشار الدوسة');
+  /* ٥) الارتفاع ثابت والسلوت ٤٠px — الجملة مبتتحركش بين مقفول/مفتوح */
+  assert(/position:relative;height:40px/.test(d), 'سلوت الترجمة مش ثابت');
+  return 'الصوت بره الكارت + الجملة بعرض كامل + الارتفاع ثابت';
+});
+
+check('b64ج: الرف بيفتح على أول كارت دايمًا — مفيش resume', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/deckPos|deckResumeShelf|S\.deckPos/.test(src), 'لسه فيه حفظ مكان للكارت');
+  const unit = src.slice(src.indexOf('function screenSentUnit('), src.indexOf('/* ---------- ٣) العارض'));
+  assert(/if \(DECKI_SHELF !== n\) \{ DECKI_SHELF = n; DECKI = 0; \}/.test(unit), 'الدخول مش بيبدأ من أول كارت');
+  assert(/if \(!\(DECKI >= 0 && DECKI < list\.length\)\) DECKI = 0;/.test(unit), 'مفيش حماية من رقم مش موجود');
+  assert(/if \(h === 'shelf'\) return \{ name: 'sentunit', n: 1 \};/.test(src), '#/shelf مش بيروح لأول رف');
+  assert(/deckMarkDone\(shelfN\); DECKI = 0; DECKI_SHELF = null; route = \{ name: 'sent' \};/.test(src), 'الخروج بعد آخر كارت مش بيرجع لأول كارت');
+  return 'أول كارت + مفيش تخزين';
+});
+
+check('b64د: كل صفوف الرفوف شكل واحد — ✓ بس', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const rows = src.slice(src.indexOf('function screenSent()'), src.indexOf('function sentSkin()'));
+  /* مفيش بهتان ولا شفافية على أي صف */
+  assert(rows.indexOf('opacity:.62') < 0, 'لسه فيه بهتان على صف في القايمة');
+  assert(!/opacity:\s*\.[0-9]/.test(rows), 'فيه شفافية على صفوف الرفوف');
+  /* مفيش حلقة تقدّم ولا شريط ولا نسبة — البادج واحد لكل الصفوف */
+  assert(rows.indexOf('stroke-dasharray') < 0, 'لسه فيه حلقة تقدّم على صف');
+  assert(rows.indexOf('height:2px;width:') < 0, 'لسه فيه شريط تقدّم على صف');
+  assert(rows.indexOf('started ?') < 0, 'لسه فيه لون/شكل مختلف للصف الشغّال');
+  assert(/const ring = `<span style="flex:none;width:30px;height:30px;border-radius:9px;background:rgba\(91,52,232,\.10\)/.test(rows), 'البادج مش موحّد');
+  /* ✓ هو الفرق الوحيد */
+  assert(rows.indexOf('deckIsDone(n) ?') > -1 && rows.indexOf('is-done') < 0, 'الصف المكتمل ليه شكل مختلف');
+  return 'صفوف متطابقة + ✓ بس';
 });
 
 check('b53b: التوصية بتبعت الغلطات والكتالوج كاملين + الـid المرفوض بيتبدّل', () => {
