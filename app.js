@@ -1184,6 +1184,14 @@ const P = {
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="M15 6l-6 6 6 6"/>',
   book: '<path d="M12 6.6C10.4 5.3 8.4 4.7 5.6 4.7H4v13.1h1.6c2.8 0 4.8.6 6.4 1.9 1.6-1.3 3.6-1.9 6.4-1.9H20V4.7h-1.6c-2.8 0-4.8.6-6.4 1.9z"/><path d="M12 6.6v13.1"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/><path d="M3 12h18"/>',
+  plane: '<path d="M10.5 3.5 12 2l1.5 1.5L13 9l6 3.5V15l-6-1.5L12.5 19 14 20.5V22l-2-1-2 1v-1.5L11.5 19 11 13.5 5 15v-2.5L11 9z"/>',
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 10.2A2 2 0 0 0 9.4 16H18"/><path d="M7 7h13l-1.6 7"/>',
+  fork: '<path d="M7 3v6a2 2 0 0 0 4 0V3"/><path d="M9 11v10"/><path d="M16 3c-1.5 1.5-2 3-2 5s.5 2.5 2 3v10"/>',
+  heart: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>',
+  laptop: '<rect x="4" y="5" width="16" height="10" rx="1.6"/><path d="M2.5 18.5h19"/>',
+  home: '<path d="M4 11 12 4l8 7"/><path d="M6 10.5V20h12v-9.5"/>',
+  coins: '<ellipse cx="9" cy="7" rx="5" ry="2.4"/><path d="M4 7v4c0 1.3 2.2 2.4 5 2.4s5-1.1 5-2.4V7"/><path d="M14 11.6c.3 1.2 2.4 2.1 4.6 2.1 1.4 0 2.4-.5 2.4-1.2V9"/>',
 };
 /* نسخة عربية-هندية حرف بحرف — نفس قاعدة fmt: الصفر «٠» */
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -16135,6 +16143,65 @@ function talkChip(m) {
   const ask = String((m && m.ask) || '').replace(/\s+/g, ' ').trim();
   return (say + (ask ? ' ' + ask : '')).slice(0, 90);
 }
+/* b128: مكتبة محادثات بالمواضيع — نفس راوت talk، والموضوع في route.topic */
+let TALK_LIB_OPEN = null;
+function talkLibTopics() { return (typeof TALKLIB !== 'undefined' && Array.isArray(TALKLIB)) ? TALKLIB : []; }
+function talkLibTopicOf(id) { return talkLibTopics().filter((t) => t.id === id)[0] || null; }
+function screenTalkTopics() {
+  const ts = talkLibTopics();
+  return `<div class="screen"><div class="md">
+    <div class="head" style="margin-bottom:8px">
+      <div><div class="h1">محادثات</div><div class="sub">موضوعات تتكلم فيها — محادثة كاملة وجمل تفتح بيها وأسئلة</div></div>
+    </div>
+    <div class="col" style="gap:10px;padding-bottom:96px">
+      ${ts.map((t) => `<button class="card" data-talktopic="${escH(t.id)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;font-family:inherit;color:var(--ink)">
+        <span class="wico" style="flex:none">${ico(t.icon || 'chat', 16)}</span>
+        <span style="flex:1;min-width:0">
+          <b style="font-size:14px;display:block">${escH(t.titleAr)}</b>
+          <span class="kbd" style="font-size:11.5px">${escH(t.titleEn)} · ${fmt((t.conversations || []).length)} محادثة</span>
+        </span>
+        ${ico('chev', 14, 'transform:rotate(180deg)')}</button>`).join('')}
+    </div>
+  </div></div>`;
+}
+function screenTalkTopic(id) {
+  const t = talkLibTopicOf(id);
+  if (!t) return screenTalkTopics();
+  const convs = t.conversations || [], ops = t.openers || [], qs = t.questions || [];
+  return `<div class="screen"><div class="md">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-talkback="1">${ico('chev', 15)} المواضيع</button>
+      <span class="chip">${escH(t.level || 'A1')}</span>
+    </div>
+    <div class="head" style="margin-bottom:6px">
+      <div><div class="h1">${escH(t.titleAr)}</div><div class="sub">${escH(t.titleEn)}</div></div>
+    </div>
+    <button class="btn primary full" data-talkchat="${escH(t.id)}" style="height:48px;margin-bottom:12px">اتكلم معايا في الموضوع ده</button>
+    ${convs.map((c) => `<div class="card" style="padding:14px 15px;margin-bottom:10px">
+      <b style="font-size:14px">${escH(c.title || '')}</b>
+      <div class="col" style="gap:8px;margin-top:10px">
+        ${(c.lines || []).map((l) => `<div>
+          <div class="kbd" style="font-size:11px;color:var(--ink3)">${escH(l.who || '')}</div>
+          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:15px">${escH(l.en)}</div>
+          <div dir="rtl" style="font-size:13px;color:var(--ink2)">${escH(l.ar)}</div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('')}
+    ${ops.length ? `<div class="sect"><span class="st">جمل تفتح بيها الكلام</span></div>
+      <div class="card" style="padding:12px 14px;margin-bottom:10px">
+        ${ops.map((o) => `<div style="padding:6px 0"><div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:14px">${escH(o.en)}</div><div dir="rtl" style="font-size:12.5px;color:var(--ink3)">${escH(o.ar)}</div></div>`).join('')}
+      </div>` : ''}
+    ${qs.length ? `<div class="sect"><span class="st">أسئلة بتتسأل في الموضوع ده</span></div>
+      <div class="col" style="gap:8px;padding-bottom:96px">
+        ${qs.map((q) => `<details class="card" style="padding:12px 14px">
+          <summary style="cursor:pointer;font-weight:700;font-size:13.5px">${escH(q.qAr || q.qEn)}</summary>
+          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;margin-top:8px;font-size:13.5px">${escH(q.qEn)}</div>
+          <div style="margin-top:6px;font-size:13px;color:var(--success)">${escH(q.aAr || '')}</div>
+          <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:13px;color:var(--ink2)">${escH(q.aEn || '')}</div>
+        </details>`).join('')}
+      </div>` : `<div style="height:96px"></div>`}
+  </div></div>`;
+}
 function screenTalk() {
   /* b34: أي حالة فشل قديمة من نسخة سابقة تتمسح — الكارت يترجع طبيعي */
   try {
@@ -17305,7 +17372,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.435';
+const APP_VER = '5.437';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -17374,6 +17441,8 @@ function parseHash() {
   if (h.startsWith('lflow/')) { const p = h.slice(6).split('/'); return { name: 'lflow', k: p[0], id: p[1] }; }
   if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
   if (h.startsWith('pron/')) return { name: 'pron', i: +h.slice(5) || 0 };
+  if (h.startsWith('talk/t/')) return { name: 'talk', topic: h.slice(7) };
+  if (h.startsWith('talk/')) return { name: 'talk', topic: h.slice(5) };
   if (h === 'talk') return { name: 'talk' };
   if (h === 'genstory') return { name: 'genstory' };
   if (h === 'leveltests') return { name: 'leveltests' };
@@ -17483,7 +17552,7 @@ function render() {
   else if (route.name === 'rplist') html = screenRpList();
   else if (route.name === 'rp') html = screenRp(route.n);
   else if (route.name === 'pron') html = screenPron(route.i);
-  else if (route.name === 'talk') html = screenTalk();
+  else if (route.name === 'talk') html = (route.topic || TALK_LIB_OPEN) ? screenTalkTopic(route.topic || TALK_LIB_OPEN) : screenTalkTopics();
   else if (route.name === 'tsay') html = screenTSay();
   else if (route.name === 'genstory') { if (!GST) gsStart(false); html = screenGenStory(); }
   else if (route.name === 'leveltests') html = screenLevelTests();
@@ -17917,6 +17986,9 @@ function bind() {
     rpIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); rpSend(); } });
   }
   const rpSendBtn = app.querySelector('[data-rpsend]'); if (rpSendBtn) rpSendBtn.addEventListener('click', () => rpSend());
+  app.querySelectorAll('[data-talktopic]').forEach((b) => b.addEventListener('click', () => { TALK_LIB_OPEN = b.dataset.talktopic; go('talk'); }));
+  app.querySelectorAll('[data-talkback]').forEach((b) => b.addEventListener('click', () => { TALK_LIB_OPEN = null; go('talk'); }));
+  app.querySelectorAll('[data-talkchat]').forEach((b) => b.addEventListener('click', () => { TALK = null; go('talk'); }));
   app.querySelectorAll('[data-topic]').forEach((t) => t.addEventListener('click', () => go('topic', { topic: t.dataset.topic })));
   app.querySelectorAll('[data-session-topic]').forEach((t) => t.addEventListener('click', () => {
     startTopicSession(t.dataset.sessionTopic);

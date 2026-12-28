@@ -34,6 +34,7 @@ js += 'const REF=' + compact(root / 'ref.json') + ';'
 js += 'const UNITS=' + compact(root / 'units.json') + ';'
 js += 'const UCONTENT=' + compact(root / 'ucontent.json') + ';'
 js += 'const TALKC=' + compact(root / 'talkconv.json') + ';'
+js += 'const TALKLIB=' + compact(root / 'talklib.json') + ';'
 js += 'const USENT=' + compact(root / 'unitsent.json') + ';'
 
 html = head + '\n<script>\n' + js + '\n</script>\n<script>\n' + app + '\n</script>\n</body>\n</html>\n'
