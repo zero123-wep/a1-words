@@ -11654,6 +11654,8 @@ function coachMsgs(userText) {
 
 /* مدرّب محادثة حقيقي: اسم المتعلّم من حسابه، هدف الجلسة، تصحيح، صعوبة متزايدة — سطر إنجليزي واحد بس */
 const AI_TALK_SYS = 'You are a real English TUTOR running one short speaking session with an Egyptian A1 beginner named {NAME}. '
+  + '(12) NEVER repeat the word list or the topic line after your first message. ONE question only, built on the LAST thing he said. If the lesson words are done, keep a normal A1 conversation going in the direction HE took it. '
+  + '(13) Follow him: if he talks about something else, stay there. Never drag him back to the topic.'
   + 'Rules: (1) Simple A1 English: two short sentences (8 words max), then ONE easy question. '
   + '(2) If his sentence has a clear mistake (be, 3rd person s, past tense, preposition, word order), correct it in «say» and explain in one short Egyptian Arabic line in «note». '
   + '(3) If it is fine, «note» says «جملتك سليمة». '
@@ -12082,6 +12084,15 @@ const TALK_TOPIC_OPEN = [
   (s, w) => ({ en: 'Hello again! We use ' + w + ' today. Ask me one question.', ar: 'أهلاً تاني! هنستخدم ' + w + ' النهاردة. اسألني سؤال.' }),
   (s, w) => ({ en: 'Good to see you. Today we practise ' + w + '. Say one short sentence.', ar: 'نوّرت. النهاردة هنتدرب على ' + w + '. قول جملة قصيرة.' })
 ];
+/* شيل «Today: ...» وقائمة الكلمات من أي رد بعد الدور الأول — حتى لو الموديل كتبها */
+function talkStripList(txt, assistantTurns) {
+  let s = String(txt || '');
+  if ((assistantTurns || 0) < 1) return s;
+  s = s.replace(/\bToday\s*:[^.]*\./gi, '');
+  s = s.replace(/\b(hi again|welcome back)[^.]*\b(today)\b[^.]*\./gi, '');
+  s = s.replace(/\s{2,}/g, ' ').trim();
+  return s;
+}
 function talkGreet(t) {
   const w = (t && t.words) || 'everyday English';
   const d = todayKey();
@@ -12168,7 +12179,9 @@ function talkSend() {
       if (turn.ask) { TALK.asked = (TALK.asked || []).concat([turn.ask]).slice(-12); }
     }
     const idx = TALK.msgs.length;
-    TALK.msgs.push({ role: 'assistant', say: turn.say, note: turn.note, ask: turn.ask, content: turn.say });
+    const _aTurns = TALK.msgs.filter((m) => m.role === 'assistant').length;
+    const _say = talkStripList(turn.say, _aTurns);
+    TALK.msgs.push({ role: 'assistant', say: _say || turn.say, note: turn.note, ask: turn.ask, content: _say || turn.say });
     TALK.busy = false; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
     if (TALK.call) callSay(turn.say + (turn.ask ? ' ' + turn.ask : ''));
@@ -14430,7 +14443,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.337';
+const APP_VER = '5.338';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

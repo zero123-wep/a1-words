@@ -1808,3 +1808,21 @@ check('شاشة الكتابة: زرار «التالي» واحد بس بعد �
   assert(!/res === false \? [^\n]*تحقق تاني<\/button>`\s*:\s*`<button[^\n]*data-lfnext/.test(seg), 'زرار التالي اتضاف جوه الكارت تاني');
   return 'زرار واحد';
 });
+
+/* ================= ٥٫٣٣٨ (b22): المحادثة مش قفص ================= */
+check('المحادثة: تعليمة «متكررش قائمة الكلمات» + حارس على الردود', () => {
+  const h = LFG.html;
+  assert(/NEVER repeat the word list or the topic line after your first message/.test(h), 'التعليمة مش موجودة');
+  assert(/built on the LAST thing he said/.test(h), 'مفيش شرط البناء على آخر كلام');
+  assert(/Never drag him back to the topic/.test(h), 'مفيش شرط اتباع اتجاه المستخدم');
+  const at = h.indexOf('\nfunction talkStripList(');
+  const open = h.indexOf('{', at); let d = 0, end = 0;
+  for (let i = open; i < h.length; i++) { if (h[i] === '{') d++; else if (h[i] === '}') { d--; if (!d) { end = i + 2; break; } } }
+  const f = new Function(h.slice(at, end) + '\nreturn talkStripList;')();
+  const raw = 'Welcome back. Today: hello · hi · hey · good morning. Ask me one question.';
+  assert(f(raw, 0) === raw, 'الدور الأول لازم يفضل زي ما هو');
+  const s2 = f(raw, 2);
+  assert(s2.indexOf('Today:') < 0, 'قائمة الكلمات لسه في الرد: ' + s2);
+  assert(/Ask me one question/.test(s2), 'شال الكلام كله بدل القائمة');
+  return 'تعليمة + حارس';
+});
