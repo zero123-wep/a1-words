@@ -265,6 +265,10 @@ const Store = {
   /* نضمن إن آخر كتابة وصلت قبل ما الصفحة تتقفل */
   flush() {
     try { if (typeof S !== 'undefined') this.write(JSON.stringify(S)); } catch (e) {}
+    /* المربوط بـpagehide/visibilitychange: لازم يشمل الجلسة والتشغيل كمان،
+       وإلا خطوة في أول ٢٦٠ م.ث من المؤقت بتضيع */
+    try { if (typeof saveRun === 'function') saveRun(); } catch (e) {}
+    try { if (typeof saveSess === 'function') saveSess(); } catch (e) {}
     return this._mq || Promise.resolve(true);
   },
   /* عند الإقلاع: لو localStorage فاضي، نرجّع من IDB */
@@ -535,7 +539,7 @@ function mrec(st) {
   st = st || {};
   return { box: (st.box == null ? -1 : st.box), due: st.due || todayKey(), reps: st.reps || 0, lapses: st.lapses || 0,
     ok: st.ok || 0, bad: st.bad || 0, last: st.last || null, seen: st.seen || 0, recall: st.recall || 0,
-    produce: st.produce || 0, conf: st.conf || 0 };
+    produce: st.produce || 0, conf: st.conf || 0, rev: Number(st.rev || st.r || 0), dirty: st.dirty ? 1 : 0 };
 }
 function wstate(id) { return mrec(S.words[id]); }
 function masteryOf(st) {
@@ -551,7 +555,7 @@ function scheduleAnswer(st, kind, ok, today) {
   const lateBy = m.last ? Math.max(0, dayDiff(m.last, t) - (m.box >= 0 ? INTERVALS[Math.min(INTERVALS.length - 1, m.box)] : 0)) : 0;
   if (kind === 'seen') {
     const nb = m.box < 0 ? 0 : Math.min(SEEN_BOX_CAP, m.box + 1);
-    return { ...m, seen: m.seen + 1, conf: m.conf + 1, box: nb, reps: m.reps + 1, due: addDays(t, INTERVALS[nb]), last: t };
+    return { ...m, seen: m.seen + 1, conf: m.conf + 1, box: nb, reps: m.reps + 1, due: addDays(t, INTERVALS[nb]), last: t, rev: Date.now(), dirty: 1 };
   }
   if (!ok) {
     const nb = m.box < 0 ? 0 : m.box >= 3 ? 1 : Math.max(0, m.box - 1);
@@ -12285,7 +12289,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.272';
+const APP_VER = '5.273';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

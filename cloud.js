@@ -69,8 +69,16 @@ async function cloudWipeAll() {
   const detail = {};
   const tables = WIPE_TABLES;
   for (const t of tables) {
-    const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
-    detail[t] = { ok: r.ok, status: r.status || 0 };
+    /* العدّ قبل وبعد: ok لوحده بيكدب — DELETE بيرجّع ok حتى لو مسح صفر صفوف */
+    let before = null, deleted = null;
+    try {
+      const pre = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid) + '&select=user_id', { method: 'GET' }, token);
+      if (pre.ok && Array.isArray(pre.body)) before = pre.body.length;
+    } catch (e) {}
+    const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=representation' } }, token);
+    if (Array.isArray(r.body)) deleted = r.body.length;
+    const matched = (before == null || deleted == null) ? null : (before === deleted);
+    detail[t] = { ok: !!(r.ok && (matched !== false)), status: r.status || 0, before: before, deleted: deleted };
   }
   /* بعد المسح: بنسجّل reset_at على السيرفر — عشان أي جهاز تاني يعرف إن الدفتر اتمسح
      ويمسح نسخته المحلية القديمة بدل ما يرجّعها بالمزامنة */
@@ -367,7 +375,8 @@ var CloudSync = {
     remoteRows.forEach((row) => {
       const id = row.word_id;
       const local = S.words[id];
-      const rrev = Date.parse(row.updated_at || 0) || 0;
+      /* المقارنة على rev اللي العميل بيرفعه — مش updated_at (بيتحدّث مع كل رفع فمينفعش يكون مرجع) */
+      const rrev = Number(row.rev || 0) || Date.parse(row.updated_at || 0) || 0;
       const pack = (base) => {
         const o = Object.assign({}, base, { m: row.mastery_state, a: row.attempts || 0, c: row.correct || 0, reps: row.attempts || 0, ok: row.correct || 0, rev: rrev });
         if (CLOUD.masteryCols && row.box != null) {
