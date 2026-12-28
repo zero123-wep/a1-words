@@ -1054,3 +1054,20 @@ check('حرس: «مفيش كلمات» مرفوض لو فيه كلمات اتع�
   assert(f('مفيش كلمات خلصناها النهارده، ابدأ دلوقتي', n0) === true, 'السطر الصح اترفض وهو صحيح');
   return 'words=20 + «مفيش» → مرفوض · words=0 → مقبول';
 });
+
+/* ---------- ملاحظات الموديل: ممنوع تطلب لغة تانية ---------- */
+check('كتابة: ملاحظة «اكتب بالعربي» بتتشال، والجملة الإنجليزية الصح بتعدّي', () => {
+  const src = (html.match(/function openNoteLang\(n\) \{[\s\S]*?\n\}\n/) || [])[0]
+    + (html.match(/function openNoteOnAnswer\(n, answer\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(src, 'openNoteLang/openNoteOnAnswer مش موجودين');
+  const f = new Function(src + '; return { lang: openNoteLang, onAns: openNoteOnAnswer };')();
+  const ans = 'I have two brothers and one sister';
+  assert(f.lang('المطلوب تكتب بالعربي مش بالانجليزي') === true, 'ملاحظة «بالعربي» مش متلقطة');
+  assert(f.lang('write it in Arabic') === true, 'ملاحظة English/Arabic مش متلقطة');
+  assert(f.lang('استخدم have مع I') === false, 'ملاحظة عادية اتشالت');
+  assert(f.onAns('استخدم have مع I', ans) === true, 'ملاحظة على كلمة من الجملة اتشالت');
+  assert(f.onAns('راجع حرف الجر in', ans) === false, 'ملاحظة مش على جملته عدّت');
+  assert(html.indexOf('اكتب إجابتك بالإنجليزي — ولو مش عارف كلمة') >= 0, 'تعليمة شاشة الحوار لسه بتسمح بالعربي');
+  assert(html.indexOf('بالعربي، أو بالعربي لو أسهل') < 0, 'لسه فيه سماح صريح بالعربي');
+  return '«بالعربي» → مرفوضة · «have» → مقبولة · «in» → مرفوضة · التعليمة اتصلحت';
+});
