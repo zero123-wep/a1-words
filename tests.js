@@ -481,7 +481,7 @@ check('الأرقام الكبيرة لاتينية، وسطور الرئيسي�
 });
 
 check('هيرو الجلسة: اللي عمله النهاردة الأول، ونظام أرقام واحد للكارت', () => {
-  assert(/const goalMet = todayN > 0 && todayN >= S\.goal;/.test(html), 'مفيش goalMet');
+  assert(/const goalMet = wordsN > 0 && wordsN >= S\.goal;/.test(html), 'goalMet مش مبني على الكلمات المتدرّسة (كان بيقارن إجابات بهدف كلمات)');
   assert(/goalMet \? 'خلصت هدف النهاردة/.test(html), 'عنوان الهيرو مش بيقول خلصت');
   assert(/quizScopeText\('__all__', true\)/.test(html), 'سطر الشامل لسه بنظام تاني');
   assert(/font-size:22px;font-weight:600;letter-spacing:\.3px/.test(html), 'سطر وحدة A1 لسه تقيل');
@@ -870,7 +870,7 @@ check('الأمثلة: كل مثال في المصدر موجود في words.jso
 
 /* ---------- B4: سطر الرئيسية مايكدبش على الأرقام ---------- */
 check('B4: سطر الهيرو المولّد مرفوض لو قال «خلصت» والهدف لسه ما اتحققش', () => {
-  const m = html.match(/function homeLineOk\(txt, n\) \{[\s\S]*?\n\}/);
+  const m = html.match(/function homeLineOk\(txt, n\) \{[\s\S]*?\n\}\n/);
   assert(m, 'homeLineOk مش موجودة');
   const homeLineOk = new Function(m[0] + '; return homeLineOk;')();
   const half = { today: 10, goal: 20, left: 10, over: 0 };
@@ -914,7 +914,8 @@ check('الشرح المكرر: سطر واحد بيفضل، ومستحيل يب
 
 /* ---------- B4 عند العرض: السطر الوحش المتخزّن ---------- */
 check('B4: سطر متخزّن وحش بيتشال وقت الرسم ويتعرض السطر المحلي', () => {
-  const okSrc = (html.match(/function homeLineOk\(txt, n\) \{[\s\S]*?\n\}/) || [])[0];
+  const okSrc = (html.match(/function lineWordsOk\(txt, n\) \{[\s\S]*?\n\}\n/) || [])[0]
+    + (html.match(/function homeLineOk\(txt, n\) \{[\s\S]*?\n\}/) || [])[0];
   const genSrc = (html.match(/function homeLineGen\(\) \{[\s\S]*?\n\}/) || [])[0];
   assert(okSrc && genSrc, 'homeLineOk أو homeLineGen مش موجودين');
   const V = (html.match(/const HOME_LINE_V = (\d+);/) || [])[1];
@@ -931,9 +932,9 @@ check('B4: سطر متخزّن وحش بيتشال وقت الرسم ويتعر�
     save: () => { saved++; },
     fmt: (x) => String(x)
   };
-  const fn = new Function('S', 'HOME_LINE_V', 'todayKey', 'homeLineNums', 'homeLineLocal', 'homeLineKick', 'bdi', 'save', 'fmt',
+  const fn = new Function('S', 'HOME_LINE_V', 'todayKey', 'homeLineNums', 'homeLineLocal', 'homeLineKick', 'bdi', 'save', 'fmt', 'lineWordsOk',
     okSrc + '\n' + genSrc + '\nreturn homeLineGen();');
-  const shown = fn(env.S, env.HOME_LINE_V, env.todayKey, env.homeLineNums, env.homeLineLocal, env.homeLineKick, env.bdi, env.save, env.fmt);
+  const shown = fn(env.S, env.HOME_LINE_V, env.todayKey, env.homeLineNums, env.homeLineLocal, env.homeLineKick, env.bdi, env.save, env.fmt, () => true);
   assert(shown.indexOf('خلصت كلمات النهاردة') < 0, 'السطر الوحش المتخزّن لسه بيتعرض: ' + shown);
   assert(shown === 'فاضل ٩ كلمة على هدف النهاردة (٢٠)', 'مش السطر المحلي: ' + shown);
   assert(!S.homeLine, 'السطر المتخزّن ما اتشالش');
@@ -966,4 +967,29 @@ check('الأرقام: كل واجهة المنصة لاتينية (33 يظهر 
   assert(f('٤٥ وحدة') === '45 وحدة', 'عدّاد الوحدات مش لاتيني');
   assert(!/const adg|\.adg\{/.test(html), 'كلاس adg لسه موجود');
   return '٣٣→33 · ٢٠→20 · ٣١→31 · ٤٥→45';
+});
+
+/* ---------- حرس المقياس: إجابات مش كلمات ---------- */
+check('الهيرو: رقم الإجابات مايتقالش عليه «كلمة» (حرس المقياس)', () => {
+  const m = html.match(/function lineWordsOk\(txt, n\) \{[\s\S]*?\n\}/);
+  assert(m, 'lineWordsOk مش موجودة');
+  const f = new Function(m[0] + '; return lineWordsOk;')();
+  const n = { today: 40, words: 20, goal: 20, left: 0 };
+  assert(f('40 من 20 كلمة · هدف النهاردة', n) === false, '«40 من 20 كلمة» عدّى');
+  assert(f('20 من 20 كلمة · هدف النهاردة', n) === true, 'السطر الصح اترفض');
+  assert(html.indexOf('if (!lineWordsOk(clean, n)) return;') >= 0, 'الحرس مش موصول بالتخزين');
+  assert(html.indexOf('lineWordsOk(c.txt, nn)') >= 0, 'الحرس مش موصول بالعرض');
+  return '40 من 20 كلمة → مرفوض · 20 من 20 كلمة → مقبول · موصول';
+});
+
+/* ---------- خطوة بلا why والموديل فشل ---------- */
+check('سؤال بلا why والموديل فشل: «الصح: …» بيظهر ومفيش صندوق شرح فاضي', () => {
+  assert(html.indexOf("if (!ok) lines.push({ text: 'الصح: ' + right, kind: 'right' });") >= 0, 'سطر «الصح» مش موجود');
+  const m = html.match(/function explainHtml\(ex\) \{[\s\S]*?\n\}/);
+  assert(m, 'explainHtml مش موجودة');
+  const pre = (html.match(/const AR_STOP_WORDS = \[[\s\S]*?\nfunction explainLines\(why, rule\) \{[\s\S]*?\n\}/) || [])[0];
+  assert(pre, 'explainLines مش موجودة');
+  const f = new Function(pre + '\n' + m[0] + '; return explainHtml;')((x) => String(x || ''));
+  assert(f({ why: '', rule: '' }) === '', 'بيطلع صندوق فاضي لما مفيش شرح');
+  return 'شرح فاضي → مفيش صندوق · «الصح» لسه بيظهر';
 });

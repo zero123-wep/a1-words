@@ -799,6 +799,18 @@ function touchDay() {
 /* عدد شغل النهاردة = أحداث مراجعة حقيقية النهاردة (S.days[اليوم])، مصدر واحد.
    قبل 5.326 كان بياخد max بين العدّاد وعدد الكلمات اللي تاريخها النهاردة،
    والحدّين مش بيتعدّوا عدد كلمات الحساب — فالرقم كان بيتجمد على ٨٤ مهما اشتغلت. */
+/* الهدف بالكلمات، وstudiedToday بيرجّع إجابات — دول مقياسين مختلفين.
+   العدّاد ده بيعدّ الكلمات اللي اتلمست النهاردة، وده اللي بيتقارن بالهدف. */
+function wordsToday() {
+  try {
+    const t = todayKey();
+    const st = S.words || {};
+    let n = 0;
+    Object.keys(st).forEach((id) => { const w = st[id]; if (w && w.last === t) n++; });
+    return n;
+  } catch (e) { return 0; }
+}
+
 function studiedToday() {
   const t = todayKey();
   return (S.days && S.days[t]) || 0;
@@ -1210,9 +1222,9 @@ function homeSessionLine(todayN, dueN, leftN) {
     const tail = rec ? (rec.k === 'word' && wordsFinished()
       ? ' · خلصت الكلمات، الأفضل دلوقتي جلسة قراءة'
       : ' · أضعف مهارة عندك ' + rec.name + ' — درس واحد النهاردة') : '';
-    return 'خلصت هدف النهاردة (' + fmt(S.goal) + ' كلمة)' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : '') + tail;
+    return 'خلصت هدف النهاردة (' + fmt(S.goal) + ' كلمة) · عملت ' + fmt(todayN) + ' إجابة' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : '') + tail;
   }
-  return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة (' + fmt(S.goal) + ')' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
+  return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة (' + fmt(S.goal) + ') · عملت ' + fmt(todayN) + ' إجابة' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
 }
 /* ===== سطر جلسة النهاردة =====
    بيتصاغ من أرقام الجلسة الحقيقية: الموديل بيصيغه لو متاح، ومن غير موديل بيتجمّع من نفس
@@ -1220,7 +1232,7 @@ function homeSessionLine(todayN, dueN, leftN) {
 function homeLineNums() {
   const todayN = studiedToday();
   return {
-    today: todayN, goal: S.goal, left: Math.max(0, S.goal - todayN), over: Math.max(0, todayN - S.goal),
+    today: todayN, words: wordsToday(), goal: S.goal, left: Math.max(0, S.goal - wordsToday()), over: Math.max(0, wordsToday() - S.goal),
     mastered: (typeof masteredCount === 'function') ? masteredCount() : 0,
     started: Object.keys(S.words || {}).length,
     due: (typeof dueWords === 'function') ? dueWords().length : 0,
@@ -1238,6 +1250,19 @@ let HOME_LINE_BUSY = 0;
    عيب على اللايف: السطر قال «خلصت كلمات النهاردة كله وزيادة» و studiedToday = ١٠ والهدف ٢٠.
    الحرس بيقارن كلام السطر بالأرقام نفسها: ادعاء إتمام والهدف لسه فاضل = مرفوض، والبديل
    هو السطر المحلي اللي بيتولّد من الأرقام. */
+/* حرس المقياس: الرقم اللي جنب كلمة «كلمة» لازم يكون عدد كلمات، مش عدد إجابات.
+   لو الهدف 20 والإجابات 40 والسطر قال «40 من 20 كلمة» — رقم مستحيل، والسطر يترفض. */
+function lineWordsOk(txt, n) {
+  const t = String(txt || '');
+  const m = t.match(/([0-9]+)\s*(?:من|\/)\s*([0-9]+)\s*كلمة/);
+  if (m) {
+    const a = +m[1], b = +m[2];
+    if (b === +n.goal && a === +n.today && +n.words !== +n.today) return false;   /* إجابات مقارنة بهدف كلمات */
+    if (a > b) return false;                                                        /* مستحيل */
+  }
+  return true;
+}
+
 function homeLineOk(txt, n) {
   const t = String(txt || '');
   if (!t.trim()) return false;
@@ -1268,6 +1293,7 @@ function homeLineKick() {
     const nums = clean.match(/[0-9٠-٩]+/g) || [];
     if (nums.some((x) => allowed.indexOf(mdn(x)) < 0)) return;   /* رقم مش في المعطيات = مرفوض */
     if (!homeLineOk(clean, n)) return;   /* B4: كلام يخالف الأرقام = مرفوض، والسطر المحلي بياخد مكانه */
+    if (!lineWordsOk(clean, n)) return;  /* رقم إجابات جنب «كلمة» = مرفوض */
     S.homeLine = { d: t, txt: clean, v: HOME_LINE_V };
     save();
     try { if (route && route.name === 'home') render(); } catch (e) {}
@@ -1281,7 +1307,8 @@ function homeLineGen() {
     /* الحرس عند العرض مش عند التخزين بس: الكتابة بتحصل مرة، والعرض كل مرة.
        سطر قديم وحش متخزّن عند المستخدم لازم يتشال من هنا، مش يفضل معروض للأبد. */
     let okLine = false;
-    try { okLine = (c.v === HOME_LINE_V) && homeLineOk(c.txt, homeLineNums()); } catch (e) { okLine = false; }
+    let nn = null;
+    try { nn = homeLineNums(); okLine = (c.v === HOME_LINE_V) && homeLineOk(c.txt, nn) && lineWordsOk(c.txt, nn); } catch (e) { okLine = false; }
     if (okLine) return bdi(c.txt);
     try { delete S.homeLine; save(); } catch (e) {}
     homeLineKick();
@@ -1295,13 +1322,14 @@ function screenHome() {
   const todayN = studiedToday();
   /* الرقم الكبير = اللي وصل للإتقان، مش عدد اللي شافه */
   const dueN = dueWords().length;
-  const leftN = Math.max(0, S.goal - todayN);
+  const leftN = Math.max(0, S.goal - wordsN);
   const nearM = closestToMastery();
-  const homeLine = homeSessionLine(todayN, dueN, leftN);
+  const homeLine = homeSessionLine(wordsN, dueN, leftN);
   const masteredN = (typeof masteredCount === 'function') ? masteredCount() : 0;
-  const goalPct = clamp(Math.round((todayN / S.goal) * 100), 0, 100);
+  const wordsN = wordsToday();
+  const goalPct = clamp(Math.round((wordsN / S.goal) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
-  const goalMet = todayN > 0 && todayN >= S.goal;
+  const goalMet = wordsN > 0 && wordsN >= S.goal;
   const masteryDetail = masteredN ? 'و' + fmt(learned) + ' بدأتها' : (nearM ? 'أقرب واحدة: ' + nearM.w.en + ' · ' + fmt(nearM.m.recall) + '/٣ استدعاء و' + fmt(nearM.m.produce) + '/٢ إنتاج' : 'لسه مفيش كلمة بدأتها');
   const heroBig = goalMet ? 'خلصت هدف النهاردة ✓' : (masteredN ? fmt(masteredN) + ' متقنة' : 'لسه مفيش كلمة وصلت للإتقان');
   /* B9: الرقم عدد إجابات، والهدف عدد كلمات — لازم الاسم يقول كده */
