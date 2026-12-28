@@ -4,7 +4,9 @@ const el = (html) => { const d = document.createElement('div'); d.innerHTML = ht
 /* قاعدة الأرقام: الجُمل العربية بأرقام عربي-هندي، لكن الصفر يتكتب لاتيني '0'
    لأن «٠» في خط Cairo بيترسم نقطة صغيرة وتقرأ كعطل مش كرقم (قرار المستخدم ٢٨/١٢).
    متغيّرهاش لـ«٠» من غير موافقته. */
-const fmt = (n) => { const v = Number(n) || 0; return v === 0 ? '0' : v.toLocaleString('ar-EG'); };
+/* قاعدة المستخدم: الصفر لاتيني في أي رقم — «٠» في خط Cairo بتتقري شرطة.
+   فـ109 تطلع «١0٩» مش «١٠٩». */
+const fmt = (n) => { const v = Number(n) || 0; return v.toLocaleString('ar-EG').replace(/\u0660/g, '0'); };
 /* أي رقم لاتيني جاي من الداتا (زي «جزء 2/3») بيتحوّل عربي قبل ما يترسم */
 
 /* ================= لوحة تغذية راجعة موحّدة ================= */
@@ -993,7 +995,7 @@ function screenHome() {
       <button class="card" data-go="skills" style="padding:14px 16px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%">
         <div style="min-width:0;flex:1">
           <div class="row" style="gap:8px;align-items:center"><span class="lbl">خطة A1</span><span class="chip" style="height:24px;font-size:11px;padding:0 9px">${fmt(UNITS.length)} وحدة</span></div>
-          <div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.3">${(unitsDone || nextUnitN > 1) ? 'خلصت ' + fmt(unitsDone) + ' من ' + fmt(UNITS.length) + ' وحدة' : (nextUnitN ? 'كمّل وحدة ' + fmt(nextUnitN) : 'خلصت كل الوحدات')}}<br><span class="sub" style="font-size:12.5px;margin:0">${unitsDone ? 'فاضل ' + fmt(UNITS.length - unitsDone) + ' وحدة على الخطة كاملة' : (nextUnitN ? 'كمّل وحدة ' + fmt(nextUnitN) + ' وخطة A1' : 'خطة A1 خلصت')}</span></div>
+          <div style="font-size:20px;font-weight:700;margin-top:6px;line-height:1.3">${(unitsDone || nextUnitN > 1) ? 'خلصت ' + fmt(unitsDone) + ' من ' + fmt(UNITS.length) + ' وحدة' : (nextUnitN ? 'كمّل وحدة ' + fmt(nextUnitN) : 'خلصت كل الوحدات')}<br><span class="sub" style="font-size:12.5px;margin:0">${unitsDone ? 'فاضل ' + fmt(UNITS.length - unitsDone) + ' وحدة على الخطة كاملة' : (nextUnitN ? 'كمّل وحدة ' + fmt(nextUnitN) + ' وخطة A1' : 'خطة A1 خلصت')}</span></div>
         </div>
         <div style="position:relative;width:64px;height:64px;flex:none">
           ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
@@ -1365,7 +1367,7 @@ function rowHtml(w) {
 /* ---------- achievements ---------- */
 const BADGES = [
   { id: 'first', icon: 'sprout', name: 'أول خطوة', desc: 'أول كلمة تحفظها', test: () => Object.keys(S.words).length >= 1 },
-  { id: 'ten', icon: 'fire', name: 'عشرة على عشرة', desc: '١٠ كلمات', test: () => Object.keys(S.words).length >= 10 },
+  { id: 'ten', icon: 'fire', name: 'عشرة على عشرة', desc: fmt(10) + ' كلمات', test: () => Object.keys(S.words).length >= 10 },
   { id: 'fifty', icon: 'bolt', name: 'خمسين', desc: '٥٠ كلمة', test: () => Object.keys(S.words).length >= 50 },
   { id: 'hundred', icon: 'medal', name: 'المية', desc: '١٠٠ كلمة', test: () => Object.keys(S.words).length >= 100 },
   { id: 'half', icon: 'rocket', name: 'نص الطريق', desc: '٦٠٠ كلمة', test: () => Object.keys(S.words).length >= 600 },
@@ -1959,7 +1961,7 @@ function authDo(kind) {
     if (r && r.ok && CloudAuth.isIn()) {
       AUTH.name = (CloudAuth.user() && CloudAuth.user().email) ? String(CloudAuth.user().email).split('@')[0] : '';
       AUTH.view = kind === 'up' ? 'done' : (seenWelcome() ? 'done' : 'welcome');
-      if (kind === 'up') markWelcome();
+      if (kind === 'up') { markWelcome(); resetForNewAccount(); }
       try { syncName(); } catch (e) {}
       AUTH.err = '';
       /* بعد الدخول: اسحب تقديم السحابة على طول (جهاز جديد) + شاشة المقارنة لو فيه تقدّم محلي */
@@ -2005,6 +2007,22 @@ document.addEventListener('click', (e) => {
 });
 /* ---------- أول دخول على جهاز فيه تقدم: مقارنة واختيار، مفيش دمج صامت ---------- */
 let MERGE = null;
+/* حساب جديد على جهاز مستعمل: لازم يبدأ نضيف. مفيش حاجة تتدمج — الحساب لسه اتعمل،
+   فأي بيانات على الجهاز بتاعة صاحبه مش بتاعته (كانت بتترفع معاه للسحابة). */
+function resetForNewAccount() {
+  try {
+    S._backupWords = Object.assign({}, S.words || {});
+    S._backupBook = Object.assign({}, S.mistakes || {});
+    S._backupStats = { xp: S.xp, streak: S.streak, days: S.days, lastDay: S.lastDay };
+    S._backupAt = Date.now();
+    S.words = {}; S.mistakes = {}; S.xp = 0; S.streak = 0; S.days = {}; S.lastDay = null;
+    S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.resetAt = 0; S.skBackfilled = 0;
+    try { clearSess(); } catch (e) {}
+    try { clearRun(); } catch (e) {}
+    save();
+    return true;
+  } catch (e) { return false; }
+}
 function afterAuth() {
   const localN = Object.keys((S && S.words) || {}).length;
   if (!localN) { CloudSync.syncNow().then(() => render()); return; }
@@ -2129,7 +2147,7 @@ function accDo(kind) {
   accMsg(kind === 'up' ? 'بعمل الحساب…' : 'بدخل…');
   const call = kind === 'up' ? CloudAuth.signUp(mail, pass) : CloudAuth.signIn(mail, pass);
   call.then((r) => {
-    if (r && r.ok && CloudAuth.isIn()) { afterAuth(); return; }
+    if (r && r.ok && CloudAuth.isIn()) { if (kind === 'up') resetForNewAccount(); afterAuth(); return; }
     if (r && r.ok && kind === 'up') { accMsg('الحساب اتعمل — افتح الإيميل وأكّد الحساب وبعدها ادخل.'); return; }
     accMsg(accErr(r), true);
   }).catch((e) => accMsg('مشكلة في الشبكة', true));
@@ -9205,7 +9223,7 @@ function screenProgress() {
       const badges = [
         { t: 'أول درس', ok: lessonsN > 0, ic: 'play', col: 'var(--primary)', bg: 'var(--primary-soft)' },
         { t: 'أول كلمة', ok: mastered > 0, ic: 'check', col: 'var(--success)', bg: 'var(--success-soft)' },
-        { t: '١٠ كلمات', ok: started >= 10, ic: 'star', col: 'var(--accent-ink)', bg: 'var(--accent-soft)' },
+        { t: fmt(10) + ' كلمات', ok: started >= 10, ic: 'star', col: 'var(--accent-ink)', bg: 'var(--accent-soft)' },
         { t: '٥ دروس', ok: lessonsN >= 5, ic: 'bolt', col: 'var(--info)', bg: 'var(--info-soft)' },
       ];
       const got = badges.filter((b) => b.ok).length;
@@ -12323,7 +12341,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.275';
+const APP_VER = '5.276';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
