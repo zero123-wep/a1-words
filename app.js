@@ -8172,7 +8172,7 @@ const STORY = [
       { t: 'main', q: 'الحلقة بتتكلم عن إيه؟', opts: ['رجوع يوسف البيت وحكايته لأمه', 'مشكلة في القطر', 'يوم دراسة صعب'], a: 0 },
       { t: 'detail', q: 'كتب في النوتة كام كلمة جديدة؟', opts: ['تلاتة', 'اتنين', 'خمسة'], a: 0 },
       { t: 'short', q: 'كتب إيه في النوتة؟ (اكتب كلمة واحدة على الأقل)', hint: 'اكتب كلمة من الكلمات اللي كتبها', keys: ['beach', 'deep', 'umbrella'], model: 'Beach, deep and umbrella.' },
-      { t: 'prod', q: 'اكتب جملة واحدة: حاجة عملتها النهاردة.', hint: 'استخدم I did / I will — جملتين قصيرتين', keys: ['i'], model: 'Today I studied English. Tomorrow I will play football with Karim.' }
+      { t: 'prod', q: 'اكتب جملة واحدة: حاجة عملتها النهاردة.', hint: 'جملة واحدة قصيرة وفيها فعل في الماضي', keys: ['i'], model: 'Today I studied English.' }
     ]
   },
 ];
@@ -10398,16 +10398,15 @@ function lfShuffle(a, salt) {
   const src = Array.isArray(a) ? a.slice() : [];
   if (src.length < 2) return src;
   const key = String(salt == null ? '' : salt);
-  for (let k = 0; k < 12; k++) {
-    const r = src.slice();
-    const n = ++LF_SHUF_N;
-    for (let i = r.length - 1; i > 0; i--) {
-      const j = lfSeed(key + '|' + n + '|' + k + '|' + r[i] + ':' + i) % (i + 1);
-      const t = r[i]; r[i] = r[j]; r[j] = t;
-    }
-    if (r.join(' ') !== src.join(' ')) return r;   /* ممنوع يطلع الترتيب الصح */
+  const r = src.slice();
+  const n = ++LF_SHUF_N;
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = lfSeed(key + '|' + n + '|' + r[i] + ':' + i) % (i + 1);
+    const t = r[i]; r[i] = r[j]; r[j] = t;
   }
-  return src.slice().reverse();
+  /* حتمي مش احتمالي: لو طلع الترتيب الصح، ابدّل أول عنصرين وخلاص */
+  if (r.join(' ') === src.join(' ')) { const t = r[0]; r[0] = r[1]; r[1] = t; }
+  return r;
 }
 /* اختيار من البنك: بيبدأ من موضع مختلف كل جلسة، بيستبعد اللي اتستخدم، وبيبدّل النوع */
 function lfBankPick(k, id, n) {
