@@ -188,85 +188,89 @@
   },
   "read": {
    "title": "First day",
-   "text": "Omar is a student. The teacher says: «Hello! Good morning! What is your name?» «My name is Omar. My first name is Omar and my last name is Hassan; my surname is Hassan too. I am from Egypt.»\n\nAt school he meets his friend Sara. She is from Cairo, and they are students. «Hi! Nice to meet you,» Sara says. «How are you doing?» «I'm OK, thanks. And you?» «I'm fine, thank you.»\n\nAfter school: «Good afternoon, goodbye, see you later, see you tomorrow!» «Good evening! Nice to see you.» «Sorry, I am late.»",
+   "text": "Omar is a new student at a school in Cairo. In the morning he says to his teacher: «Hello! Good morning!» «Good morning, Omar. What is your name?» «My name is Omar Hassan. My first name is Omar, and Hassan is my last name.» The teacher writes in her book: «Surname: Hassan.» «I am from Egypt.» In the class he meets another student. «Hi! I am Omar,» he says. «Hey! Nice to meet you. How are you?» «I'm fine, thank you. And you?» «I'm OK, thanks.»\n\nIn the afternoon Omar meets his friend Sara at the school door. «Good afternoon! Nice to see you,» she says. «Sorry, I am late,» Omar says. «How are you doing?» «I'm fine, thanks.» «I'm OK.» At six o'clock Omar goes home. «Goodbye! See you later!» «Bye! See you tomorrow!» In the evening his mother says: «Good evening!» and Omar answers: «Good evening! Good night!»",
    "gloss": [
+    [
+     "student",
+     "طالب"
+    ],
+    [
+     "teacher",
+     "مدرس"
+    ],
+    [
+     "class",
+     "فصل"
+    ],
     [
      "friend",
      "صاحب"
     ],
     [
-     "from",
-     "من"
-    ],
-    [
-     "students",
-     "طلبة"
-    ],
-    [
-     "This is",
-     "ده / دي"
+     "door",
+     "باب"
     ]
    ],
    "items": [
     {
-     "q": "مين اللي بيحكي النص؟",
-     "opts": [
-      "Ali",
-      "Omar",
-      "Sara"
-     ],
-     "a": 1,
-     "why": "النص بيبدأ بـ «My name is Omar» — فاللي بيحكي عمر."
-    },
-    {
-     "q": "سارة منين؟",
-     "opts": [
-      "أسوان",
-      "القاهرة",
-      "اسكندرية"
-     ],
-     "a": 1,
-     "why": "«She is from Cairo» — يعني سارة من القاهرة."
-    },
-    {
-     "q": "عمر وسارة إيه؟",
-     "opts": [
-      "مدرسين",
-      "طلبة",
-      "أطباء"
-     ],
-     "a": 1,
-     "why": "«they are students» — عمر وسارة الاتنين طلبة."
-    },
-    {
-     "q": "سارة قالت إيه أول ما قابلت عمر؟",
-     "opts": [
-      "Nice to meet you",
-      "I'm sorry",
-      "Not now"
-     ],
-     "a": 0,
-     "why": "سارة قالتها لما اتعرّفوا: «Nice to meet you»."
-    },
-    {
-     "q": "اسمه الأول إيه؟",
+     "q": "مين الطالب الجديد؟",
      "opts": [
       "عمر",
-      "حسن",
+      "سارة",
       "علي"
      ],
      "a": 0,
-     "why": "«My first name is Omar»."
+     "why": "«My name is Omar» — عمر هو الطالب الجديد."
     },
     {
-     "q": "رد على «How are you doing?» بإيه؟",
+     "q": "اسم عيلة عمر إيه؟",
      "opts": [
-      "I'm OK, thanks",
-      "I don't know",
-      "Not now"
+      "عمر",
+      "حسن",
+      "سارة"
+     ],
+     "a": 1,
+     "why": "«my last name is Hassan»."
+    },
+    {
+     "q": "سارة قالت إيه لما شافت عمر بعد الضهر؟",
+     "opts": [
+      "Good afternoon! Nice to see you",
+      "Good morning!",
+      "Good night!"
      ],
      "a": 0,
-     "why": "«I'm OK, thanks»."
+     "why": "«Good afternoon! Nice to see you»."
+    },
+    {
+     "q": "عمر قال إيه لما اتأخر؟",
+     "opts": [
+      "Thank you",
+      "Good night",
+      "Sorry, I am late"
+     ],
+     "a": 2,
+     "why": "«Sorry, I am late»."
+    },
+    {
+     "q": "مين قال «Good evening» في البيت؟",
+     "opts": [
+      "صاحبه",
+      "المدرس",
+      "أمه"
+     ],
+     "a": 2,
+     "why": "«In the evening his mother says: Good evening!»"
+    },
+    {
+     "q": "عمر راح البيت الساعة كام؟",
+     "opts": [
+      "سبعة",
+      "ستة",
+      "خمسة"
+     ],
+     "a": 1,
+     "why": "«At six o'clock Omar goes home»."
     }
    ]
   },
@@ -668,7 +672,7 @@
   },
   "read": {
    "title": "A new friend",
-   "text": "Tom is from London. His nationality is British, and he is twenty-two years old. His birthday is in May. He speaks English and a little Arabic. At school Tom meets his friend Omar. «Excuse me, Mr Ali,» he says to his teacher. «Can I introduce my friend Omar to you?» «Of course, sure!» «Nice to meet you, Omar. How old are you?» «Is your address in Cairo?» «Maybe. My phone number is in my notebook.» The teacher says to a visitor: «Good morning, madam.» Omar comes from a big country, and they talk about school and family. Their conversation is in three languages. Sara talks about her boyfriend, and Tom talks about his girlfriend.",
+   "text": "Tom is from London. His nationality is British, and today is his first day at a school in Cairo. At the office he says: «Excuse me, madam. Can I introduce my friend Omar to you?» «Of course, sure!» she says. «Nice to meet you, Omar.» «Nice to meet you too,» Omar says. «Is this your friend?» «Yes, he is my friend from school.» «How old are you?» «Twenty-two.» «And what is your age, Omar?» «I am twenty.» «Mr Ali is your teacher. Miss Mona and Mrs Hassan work here too. Ms Faten is in the office.»\n\nThe teacher asks Tom: «What's your address in Cairo?» «My address is 12 Nile Street.» «And what's your phone number?» «It is in my notebook.» «What is your country?» «England, but I live in Egypt now.» «Can you speak Arabic?» «No, not yet. Maybe I can learn.» «We speak English here, and Arabic is your second language.» «OK. Thank you.» Tom meets Sara at the door. «Do you speak English?» «Yes, sure.» Their conversation is long, and they talk about school and family. «My birthday is in May,» Tom says. «When is your birthday?» «It is in April,» Sara says.",
    "gloss": [
     [
      "nationality",
@@ -683,12 +687,12 @@
      "العنوان"
     ],
     [
-     "a little",
-     "شوية"
+     "phone number",
+     "رقم التليفون"
     ],
     [
-     "teacher",
-     "مدرس"
+     "conversation",
+     "محادثة"
     ]
    ],
    "items": [
@@ -697,70 +701,60 @@
      "opts": [
       "لندن",
       "القاهرة",
-      "دبي"
+      "إسكندرية"
      ],
      "a": 0,
-     "why": "«from London»."
+     "why": "«Tom is from London»."
     },
     {
-     "q": "عنده كام سنة؟",
+     "q": "جنسية توم إيه؟",
      "opts": [
-      "٢٢",
-      "٢٠",
-      "١٢"
+      "مصري",
+      "أمريكي",
+      "بريطاني"
      ],
-     "a": 0,
-     "why": "«twenty-two years old»."
+     "a": 2,
+     "why": "«His nationality is British»."
     },
     {
-     "q": "عيد ميلاده في أنهي شهر؟",
+     "q": "عمر عنده كام سنة؟",
+     "opts": [
+      "اتنين وعشرين",
+      "عشرين",
+      "ستة"
+     ],
+     "a": 1,
+     "why": "«I am twenty» — عمر هو اللي بيقولها."
+    },
+    {
+     "q": "عنوان توم في القاهرة إيه؟",
+     "opts": [
+      "12 شارع النيل",
+      "20 شارع النيل",
+      "مفيش عنوان"
+     ],
+     "a": 0,
+     "why": "«My address is 12 Nile Street»."
+    },
+    {
+     "q": "توم بيتكلم عربي؟",
+     "opts": [
+      "لأ، لسه",
+      "أيوه",
+      "شوية"
+     ],
+     "a": 0,
+     "why": "«No, not yet»."
+    },
+    {
+     "q": "عيد ميلاد سارة في شهر إيه؟",
      "opts": [
       "مايو",
-      "مارس",
-      "أغسطس"
+      "أبريل",
+      "يناير"
      ],
-     "a": 0,
-     "why": "«in May»."
-    },
-    {
-     "q": "بيتكلم إيه؟",
-     "opts": [
-      "إنجليزي وعربي شوية",
-      "عربي بس",
-      "فرنساوي"
-     ],
-     "a": 0,
-     "why": "«English and a little Arabic»."
-    },
-    {
-     "q": "عايز يعرّف عمر لمين؟",
-     "opts": [
-      "مدرسه مستر علي",
-      "أخوه",
-      "صاحبه"
-     ],
-     "a": 0,
-     "why": "«introduce him to my teacher»."
-    },
-    {
-     "q": "بيتكلموا عن إيه؟",
-     "opts": [
-      "المدرسة والعيلة",
-      "الشغل",
-      "السفر"
-     ],
-     "a": 0,
-     "why": "«we talk about school and family»."
-    },
-    {
-     "q": "بيتكلموا كام لغة؟",
-     "opts": [
-      "تلاتة",
-      "اتنين",
-      "أربعة"
-     ],
-     "a": 0,
-     "why": "«three languages»."
+     "a": 1,
+     "why": "«It is in April»."
     }
    ]
   },
@@ -1193,15 +1187,15 @@
   },
   "read": {
    "title": "In class",
-   "text": "Omar is in his English class. The teacher says a long sentence, and Omar doesn't understand one word. He asks: «Can you repeat that, please?» She repeats it and gives an example. He asks again: «What does it mean? How do you spell it?» She tells him the meaning in Arabic and helps him. He says the letters slowly. «Thank you, have a nice day!» he says. «No problem. Good luck with your exam tomorrow!» she answers. In the evening Omar goes to Sara's birthday party. It is New Year's Eve too. «Congratulations! Happy birthday! Happy new year!» he says. «Yeah, oh, thank you!» she answers. At home Omar writes a letter: «Dear teacher, thank you for your help.» There is nothing else in it.",
+   "text": "Omar is in his English class. The teacher says a long sentence, and Omar doesn't understand one word. He wants to ask a question. He says: «Can you repeat that, please?» She repeats it again and gives an example. Then she asks the class: «What does it mean? How do you spell it?» Omar answers: «I don't know.» Sara says: «I don't understand this question.» «No problem. I can help you, and I can tell you the meaning in Arabic,» the teacher says. «Now say the word again.» Then Ali answers the question, and the teacher says: «Your answer is correct.»\n\nThen the teacher says: «Good luck with your exam tomorrow!» «Thank you,» the class answers. Sara answers a hard question, and the teacher says: «Congratulations!» Omar gives Sara a small card: «Dear Sara, happy birthday!» «Oh, yeah! Thank you!» she says. At the end of the class the teacher says: «Have a nice day!» «And you too,» Omar says. There is nothing else in his bag, so he says goodbye and goes home.",
    "gloss": [
+    [
+     "sentence",
+     "جملة"
+    ],
     [
      "repeat",
      "يعيد"
-    ],
-    [
-     "example",
-     "مثال"
     ],
     [
      "meaning",
@@ -1212,80 +1206,70 @@
      "يتهجّى"
     ],
     [
-     "slowly",
-     "ببطء"
+     "example",
+     "مثال"
     ]
    ],
    "items": [
     {
      "q": "عمر مش فاهم إيه؟",
      "opts": [
-      "كلمة واحدة",
-      "الجملة كلها",
-      "السؤال"
+      "السؤال كله",
+      "الدرس كله",
+      "كلمة في جملة طويلة"
      ],
-     "a": 0,
-     "why": "«doesn't understand one word»."
+     "a": 2,
+     "why": "«Omar doesn't understand one word»."
     },
     {
-     "q": "عمر طلب من المدرسة تعمل إيه؟",
+     "q": "عمر طلب من المدرس إيه؟",
      "opts": [
-      "تعيد الجملة",
-      "تقفل الباب",
-      "تكتب الواجب"
+      "إنها تخرج",
+      "إنها تعيد الجملة",
+      "إنها تكتب"
      ],
-     "a": 0,
+     "a": 1,
      "why": "«Can you repeat that, please?»"
     },
     {
-     "q": "المدرسة عملت إيه بعد ما عادت الجملة؟",
+     "q": "لما المدرس سألت «What does it mean?» عمر رد إيه؟",
      "opts": [
-      "ادّت مثال",
-      "قفلت الكتاب",
-      "خرجت"
-     ],
-     "a": 0,
-     "why": "«gives an example»."
-    },
-    {
-     "q": "مين قال «good luck»؟",
-     "opts": [
-      "المدرّسة",
-      "عمر",
-      "المدرسة"
-     ],
-     "a": 0,
-     "why": "المدرّسة (الست اللي بتدرّس) هي اللي قالتها — مش المدرسة (المبنى)."
-    },
-    {
-     "q": "عمر رد بإيه؟",
-     "opts": [
-      "Thank you, have a nice day",
       "I don't know",
-      "See you"
+      "I don't understand this question",
+      "No problem"
      ],
      "a": 0,
-     "why": "آخر سطر في النص."
+     "why": "«Omar answers: I don't know» — وسارة هي اللي قالت إنها مش فاهمة السؤال."
     },
     {
-     "q": "عمر قال إيه لصاحبته في الحفلة؟",
+     "q": "مين ساعد عمر وسارة؟",
      "opts": [
-      "مبروك",
-      "آسف",
-      "مع السلامة"
+      "سارة",
+      "عمر",
+      "المدرس"
      ],
-     "a": 0,
-     "why": "عمر قال «Congratulations!»، وسارة ردّت «thank you»."
+     "a": 2,
+     "why": "«No problem. I can help you, the teacher says»."
     },
     {
-     "q": "الخطاب بيبدأ بإيه؟",
+     "q": "الكارت اللي عمر كتبه كان لمين؟",
      "opts": [
-      "Dear",
-      "Hello",
-      "Sorry"
+      "سارة",
+      "المدرس",
+      "أمه"
      ],
      "a": 0,
-     "why": "«begins with Dear»."
+     "why": "«Omar gives Sara a small card»."
+    },
+    {
+     "q": "المدرس قالت إيه في آخر الحصة؟",
+     "opts": [
+      "Good luck",
+      "Congratulations",
+      "Have a nice day"
+     ],
+     "a": 2,
+     "why": "«At the end of the class the teacher says: Have a nice day!»"
     }
    ]
   },
@@ -2141,7 +2125,7 @@
   },
   "read": {
    "title": "At the shop",
-   "text": "Sara is in a shop. She wants a new bag. She asks the man: «How much is it?» He says: «It's ten pounds.» Sara has only five pounds. The bag is too expensive for her. She looks at a small note on the wall: «Cheap bags: five pounds.» She buys one and pays by card. Then she goes to the bank and takes out twenty pounds. Her friend Ali is rich, but he says: «I don't have any money today!» Sara laughs: «You spend everything on cards!»\n\nA thousand pounds is a lot of money. My cousin has one million pounds — he is rich, and I am poor! In the market the price is five euros or fifty cents. One plus two is three, and five minus two is three. Today the water is free. I pay with a note, and the man gives me my change.",
+   "text": "Sara is in a small shop in Cairo. The shop is small, but there are many things in it: bags, books and cards. She has ten pounds in her pocket, and she wants a cheap bag for school. «How much is it?» she asks. «It's ten pounds,» the man says. It is too expensive for her. Near the door there is a cheap bag: the price is five pounds. Sara pays and he gives her the change. She knows that one pound is one hundred cents, and a thousand pounds is a lot of money.\n\nThe man's son sits at a desk in the shop and does his sums: «Ten plus five is fifteen. Twenty minus five is fifteen.» In the drawer there is a note and ninety cents. One cent is very small. On the wall there is a picture of a big car: the cost is one million pounds. «A rich man buys that car,» he says. «The poor man walks.» Sara asks: «How much is that book in dollars?» «Two dollars and fifty cents.» «How much is it in euros?» «Two euros. One euro is a lot for a small book.» «I don't have any money for it today,» she says. «I spend everything on bags!» The man laughs: «The bank is next door. You can pay by card there. One dollar is one hundred cents too.» «No, thank you. The water here is free,» Sara says.",
    "gloss": [
     [
      "price",
@@ -2156,64 +2140,84 @@
      "غالي"
     ],
     [
-     "rich",
-     "غني"
+     "change",
+     "الباقي / فكة"
     ],
     [
-     "spend",
-     "يصرف"
+     "rich",
+     "غني"
     ]
    ],
    "items": [
     {
      "q": "سارة عايزة تشتري إيه؟",
      "opts": [
+      "كتاب",
       "شنطة",
-      "جزمة",
       "كارت"
      ],
-     "a": 0,
+     "a": 1,
      "why": "«She wants a new bag»."
     },
     {
-     "q": "الشنطة الأولى كانت بكام؟",
+     "q": "سعر الشنطة الغالية كام؟",
      "opts": [
       "عشرة جنيه",
       "خمسة جنيه",
-      "عشرين جنيه"
+      "مية جنيه"
      ],
      "a": 0,
      "why": "«It's ten pounds»."
     },
     {
-     "q": "دفعت إزاي؟",
+     "q": "الشنطة الرخيصة بكام؟",
      "opts": [
-      "بالكارت",
-      "كاش",
-      "بشيك"
-     ],
-     "a": 0,
-     "why": "«pays by card»."
-    },
-    {
-     "q": "طلعت كام من البنك؟",
-     "opts": [
-      "عشرين جنيه",
       "عشرة جنيه",
+      "تسعين",
       "خمسة جنيه"
      ],
-     "a": 0,
-     "why": "«takes out twenty pounds»."
+     "a": 2,
+     "why": "«the price is five pounds»."
     },
     {
-     "q": "علي قال إيه؟",
+     "q": "الشنطة الرخيصة فين؟",
      "opts": [
-      "مش معايا فلوس النهاردة",
-      "أنا غني",
-      "الشنطة غالية"
+      "على الحيطة",
+      "جنب الباب",
+      "في الدرج"
+     ],
+     "a": 1,
+     "why": "«Near the door there is a cheap bag»."
+    },
+    {
+     "q": "الكتاب بالدولار بكام؟",
+     "opts": [
+      "عشرة دولار",
+      "دولارين وخمسين سنت",
+      "يورو"
+     ],
+     "a": 1,
+     "why": "«Two dollars and fifty cents»."
+    },
+    {
+     "q": "الراجل الغني بيعمل إيه؟",
+     "opts": [
+      "بيمشي",
+      "بيشتري شنطة",
+      "بيشتري عربية غالية"
+     ],
+     "a": 2,
+     "why": "«A rich man buys that car»."
+    },
+    {
+     "q": "المياه في المحل إيه؟",
+     "opts": [
+      "مجانية",
+      "غالية",
+      "مفيش مياه"
      ],
      "a": 0,
-     "why": "«I don't have any money today»."
+     "why": "«The water here is free»."
     }
    ]
   },
@@ -3659,99 +3663,95 @@
   },
   "read": {
    "title": "A busy Saturday",
-   "text": "Last Saturday I got up early. I had breakfast at half past seven. At nine o'clock I went to the market. I met my friend Ali and we had coffee for an hour. In the afternoon I studied English. In the evening I called my family. Next week I will visit them. My favourite season is spring, and my birthday is in April. During the holiday I rest at home.\n\nBefore work I always ask: what time is it? It's five o'clock, and the bus comes at half past five. At quarter past five I drink tea, and at quarter to six I leave. In the morning the street is quiet. In the future I want to work from home.",
+   "text": "What time is it? It's five o'clock, and my day starts. In the morning I drink tea before work and I look at my calendar. Today the date is Monday, the first of May. My calendar is on the wall, and my clock is near it. The bus comes at half past five. At quarter past five I am at the door, and on a normal day I am at work at quarter to six.\n\nBut today the bus is late. At quarter to six I am still at the bus stop, and I arrive at work after six. My boss says: «You are late today!» I work until two o'clock. After work I walk home for half an hour. During the weekend I rest, and every weekday I work. Next week is my last week in this job. Spring is my favourite season, then summer, autumn and winter. The clock on the wall is very old, from long ago. At the moment I want a new job. I don't think about the past; I think about the future.",
    "gloss": [
     [
-     "market",
-     "سوق"
-    ],
-    [
-     "met",
-     "قابلت"
-    ],
-    [
-     "during",
-     "خلال"
-    ],
-    [
-     "holiday",
-     "أجازة"
+     "calendar",
+     "تقويم"
     ],
     [
      "season",
      "فصل"
+    ],
+    [
+     "job",
+     "شغل"
+    ],
+    [
+     "old",
+     "قديم"
     ]
    ],
    "items": [
     {
-     "q": "فطر الساعة كام؟",
+     "q": "الباص بيجي الساعة كام؟",
      "opts": [
-      "٧:٣٠",
-      "٨:٠٠",
-      "٩:٠٠"
+      "خمسة وربع",
+      "ستة إلا ربع",
+      "خمسة ونص"
      ],
-     "a": 0,
-     "why": "«at half past seven»."
+     "a": 2,
+     "why": "«The bus comes at half past five»."
     },
     {
-     "q": "قعد مع صاحبه قد إيه؟",
+     "q": "هو عادةً في الشغل الساعة كام؟",
      "opts": [
-      "ساعة",
-      "نص ساعة",
-      "ساعتين"
+      "ستة إلا ربع",
+      "خمسة",
+      "سبعة"
      ],
      "a": 0,
-     "why": "«for an hour»."
+     "why": "«on a normal day I am at work at quarter to six»."
     },
     {
-     "q": "عمل إيه بعد الضهر؟",
+     "q": "هو في الشغل الساعة كام؟",
      "opts": [
-      "درس إنجليزي",
-      "راح السوق",
-      "نام"
+      "خمسة وربع",
+      "ستة إلا ربع",
+      "سبعة"
      ],
-     "a": 0,
-     "why": "«In the afternoon I studied English»."
+     "a": 1,
+     "why": "«at quarter to six I am at work»."
     },
     {
-     "q": "هيزور عيلته إمتى؟",
+     "q": "النهاردة الباص عمل إيه؟",
      "opts": [
-      "الأسبوع الجاي",
-      "الشهر اللي فات",
-      "النهاردة"
+      "اتأخر",
+      "جه بدري",
+      "مش جه خالص"
      ],
      "a": 0,
-     "why": "«Next week I will visit them»."
+     "why": "«today the bus is late»."
     },
     {
-     "q": "فصله المفضل إيه؟",
+     "q": "آخر أسبوع في الشغل ده إمتى؟",
      "opts": [
-      "الربيع",
-      "الشتا",
-      "الصيف"
+      "الأسبوع اللي فات",
+      "الشهر الجاي",
+      "الأسبوع الجاي"
      ],
-     "a": 0,
-     "why": "«My favourite season is spring»."
+     "a": 2,
+     "why": "«Next week is my last week in this job»."
     },
     {
-     "q": "الأتوبيس بيجي إمتى؟",
+     "q": "الساعة اللي على الحيطة إيه؟",
      "opts": [
-      "٥:٣٠",
-      "٥:٠٠",
-      "٦:١٥"
+      "جديدة",
+      "قديمة أوي",
+      "مش موجودة"
      ],
-     "a": 0,
-     "why": "«half past five»."
+     "a": 1,
+     "why": "«The clock on the wall is very old»."
     },
     {
-     "q": "بيخرج إمتى؟",
+     "q": "المدير قاله إيه؟",
      "opts": [
-      "٦ إلا ربع",
-      "٦ وربع",
-      "٥ إلا ربع"
+      "«Good morning»",
+      "«You are late today!»",
+      "«Good luck»"
      ],
-     "a": 0,
-     "why": "«quarter to six»."
+     "a": 1,
+     "why": "«My boss says: You are late today!»"
     }
    ]
   },
@@ -4117,7 +4117,7 @@
   },
   "read": {
    "title": "My routine",
-   "text": "I am a student. From Sunday to Thursday I get up at six. I study for two hours in the morning and then I go to school. I play football twice a week. At night I usually read for thirty minutes. These days I am studying for my exams, so I am very busy. I will be free next week.\n\nOnce a week I study English. Last week I started a new book. This morning I read ten pages quickly. On Monday at six o'clock I have a lesson. In December I will finish the course. At midnight I stop and go to bed. The beginning of the book is easy, and the final period is short. I will probably pass the test.",
+   "text": "I am a student. From Sunday to Thursday I get up at six o'clock and I study for two hours. On Monday I have an English lesson at noon, and at midnight I stop and sleep. At night I usually read for thirty minutes. I play football twice a week, and I drink milk three times a day. I have a small calendar on my desk, and I check it every morning. My friend Omar has the same routine, and we study together on Monday.\n\nThis morning my friend calls me: «The exam is next week, not next month!» So I change my routine today. Once a week I study English with my friend, but this week I study every day. I study for three hours, and I read one page every hour. I read the page once quickly, then I read it again later. The beginning of the book is easy, and the final period is short, so I probably pass the test. These days I even study at noon, and at the moment I am very busy. Next week is my last week at school, and in December I have a long holiday. Do you ever study at night?",
    "gloss": [
     [
      "routine",
@@ -4128,88 +4128,94 @@
      "مشغول"
     ],
     [
-     "exams",
+     "exam",
      "امتحانات"
     ],
     [
-     "free",
-     "فاضي"
-    ],
-    [
-     "these days",
-     "الأيام دي"
+     "holiday",
+     "أجازة"
     ]
    ],
    "items": [
     {
-     "q": "بيصحى الساعة كام؟",
+     "q": "صحبه قاله إيه في التليفون؟",
      "opts": [
-      "7",
-      "8",
-      "6"
+      "الامتحان الأسبوع الجاي مش الشهر الجاي",
+      "الامتحان خلص",
+      "مفيش امتحان"
      ],
-     "a": 2,
-     "why": "get up at six."
+     "a": 0,
+     "why": "«The exam is next week, not next month!»"
     },
     {
-     "q": "بيذاكر قد إيه الصبح؟",
+     "q": "بيدرس كام ساعة في الصبح؟",
      "opts": [
-      "نص ساعة",
-      "٣ ساعات",
+      "ساعة",
+      "تلات ساعات",
       "ساعتين"
      ],
      "a": 2,
-     "why": "for two hours in the morning."
+     "why": "«I study for two hours»."
     },
     {
-     "q": "بيلعب كورة قد إيه؟",
+     "q": "بيلعب كرة إمتى؟",
      "opts": [
-      "كل يوم",
-      "مرة في الشهر",
-      "مرتين في الأسبوع"
-     ],
-     "a": 2,
-     "why": "twice a week."
-    },
-    {
-     "q": "ليه مشغول الأيام دي؟",
-     "opts": [
-      "بيشتغل",
-      "مسافر",
-      "بيدرس للامتحانات"
-     ],
-     "a": 2,
-     "why": "studying for my exams."
-    },
-    {
-     "q": "هيبقى فاضي إمتى؟",
-     "opts": [
-      "الأسبوع الجاي",
-      "الشهر الجاي",
-      "بكرة"
-     ],
-     "a": 0,
-     "why": "next week."
-    },
-    {
-     "q": "بيذاكر إنجليزي قد إيه؟",
-     "opts": [
+      "مرتين في الأسبوع",
       "مرة في الأسبوع",
-      "كل يوم",
-      "مرة في الشهر"
+      "كل يوم"
      ],
      "a": 0,
-     "why": "«Once a week»."
+     "why": "«I play football twice a week»."
     },
     {
-     "q": "هيخلص الكورس إمتى؟",
+     "q": "بيشرب لبن كام مرة في اليوم؟",
      "opts": [
-      "في ديسمبر",
-      "في يناير",
-      "في الصيف"
+      "مرة",
+      "مرتين",
+      "تلات مرات"
+     ],
+     "a": 2,
+     "why": "«I drink milk three times a day»."
+    },
+    {
+     "q": "الأيام دي بيدرس ليه؟",
+     "opts": [
+      "عشان الشغل",
+      "عشان الامتحانات",
+      "عشان السفر"
+     ],
+     "a": 1,
+     "why": "«These days I study for my exams»."
+    },
+    {
+     "q": "حصة الإنجليزي يوم إيه؟",
+     "opts": [
+      "الجمعة",
+      "الاتنين",
+      "السبت"
+     ],
+     "a": 1,
+     "why": "«On Monday I have an English lesson»."
+    },
+    {
+     "q": "بيقف وينام إمتى؟",
+     "opts": [
+      "الضهر",
+      "الساعة ستة",
+      "نص الليل"
+     ],
+     "a": 2,
+     "why": "«at midnight I stop and sleep»."
+    },
+    {
+     "q": "بيعمل إيه الساعة ستة؟",
+     "opts": [
+      "بيصحى",
+      "بينام",
+      "بيتاكل"
      ],
      "a": 0,
-     "why": "«In December I will finish the course»."
+     "why": "«I get up at six o'clock»."
     }
    ]
   },
@@ -5054,99 +5060,99 @@
   },
   "read": {
    "title": "My neighbours",
-   "text": "We live in a small building in Giza. Our neighbours are a family of four: a man, a woman and two children. The man is a taxi driver and his wife works in a shop. Their son is a teenager and their daughter is a baby. They are very friendly. My mother loves them and we often have dinner together.\n\nToday their son is the groom, and his bride is a teacher. A boy and a girl are playing in the garden, and every person in the family is here. Every adult is smiling, and I like this family very much.",
+   "text": "We live in a small building in Giza. Our neighbours are a family of four: a man, a woman and two children. The man is a taxi driver, and his wife works in a shop. Their son is a teenager, and their daughter is a girl. My mother loves them, and she is good at cooking. I am interested in their food!\n\nToday their son is the groom, and he is married to a teacher from Tanta. My aunt and her husband come from Tanta too. Every person in the family is in the garden: a cousin, a nephew and a niece. A boy and a girl play near the door. The men sit and talk, and the women make tea. Every adult is happy, and the teenager laughs with his friends. I like this family very much, and I love their music. People say: «A good neighbour is a good friend.»",
    "gloss": [
-    [
-     "building",
-     "عمارة"
-    ],
     [
      "neighbours",
      "جيران"
     ],
     [
-     "taxi driver",
-     "سواق تاكسي"
+     "building",
+     "عمارة"
     ],
     [
-     "friendly",
-     "ودود"
+     "groom",
+     "عريس"
     ],
     [
-     "often",
-     "كتير"
+     "adult",
+     "شخص كبير"
+    ],
+    [
+     "married",
+     "متجوز"
     ]
    ],
    "items": [
     {
-     "q": "الجيران كام فرد؟",
+     "q": "الجيران كام واحد؟",
      "opts": [
-      "6",
-      "2",
-      "4"
+      "خمسة",
+      "أربعة",
+      "تلاتة"
      ],
-     "a": 2,
-     "why": "a family of four."
+     "a": 1,
+     "why": "«a family of four»."
     },
     {
      "q": "الراجل بيشتغل إيه؟",
      "opts": [
-      "سواق تاكسي",
       "مدرس",
-      "في محل"
+      "بياع",
+      "سواق تاكسي"
      ],
-     "a": 0,
-     "why": "The man is a taxi driver."
+     "a": 2,
+     "why": "«The man is a taxi driver»."
     },
     {
-     "q": "مراته بتشتغل فين؟",
+     "q": "الابن إيه؟",
      "opts": [
-      "في محل",
-      "في بنك",
-      "في مدرسة"
-     ],
-     "a": 0,
-     "why": "his wife works in a shop."
-    },
-    {
-     "q": "ابنهم عنده كام سنة تقريبًا؟",
-     "opts": [
-      "بيبي",
       "مراهق",
-      "كبير"
+      "طفل صغير",
+      "راجل كبير"
+     ],
+     "a": 0,
+     "why": "«Their son is a teenager»."
+    },
+    {
+     "q": "الابن النهاردة إيه؟",
+     "opts": [
+      "مدرس",
+      "عريس",
+      "سواق"
      ],
      "a": 1,
-     "why": "Their son is a teenager."
+     "why": "«Today their son is the groom»."
     },
     {
-     "q": "بيعملوا إيه مع بعض؟",
+     "q": "العروسة بتشتغل إيه؟",
      "opts": [
-      "بيتعشوا مع بعض",
-      "بيشتغلوا مع بعض",
-      "بيسافروا"
+      "دكتورة",
+      "بياعة",
+      "مدرسة"
      ],
-     "a": 0,
-     "why": "we often have dinner together."
+     "a": 2,
+     "why": "«he is married to a teacher from Tanta»."
     },
     {
-     "q": "مين بيلعب في الجنينة؟",
+     "q": "الستات بيعملوا إيه في الجنينة؟",
      "opts": [
-      "ولد وبنت",
-      "العريس",
-      "الكبار"
+      "شاي",
+      "أكل",
+      "غنا"
      ],
      "a": 0,
-     "why": "«A boy and a girl are playing»."
+     "why": "«the women make tea»."
     },
     {
-     "q": "مين مبتسم؟",
+     "q": "الجار الكويس زي إيه؟",
      "opts": [
-      "كل الكبار",
-      "الأطفال بس",
-      "محدش"
+      "جار بعيد",
+      "راجل غني",
+      "صاحب كويس"
      ],
-     "a": 0,
-     "why": "«every adult is smiling»."
+     "a": 2,
+     "why": "«A good neighbour is a good friend»."
     }
    ]
   },
@@ -5959,99 +5965,99 @@
   },
   "read": {
    "title": "Questions at the clinic",
-   "text": "Nurse: Good morning. How old is your son?\nFather: He is six years old.\nNurse: How long has he had a temperature?\nFather: Two days.\nNurse: How often does he take the medicine?\nFather: Three times a day.\nNurse: How much water does he drink?\nFather: Not much. He doesn't like water.\nNurse: Is anyone at home with him in the day?\nFather: Yes, my mother is there. I work until four.\nNurse: Good. He can take the medicine himself at night — everything is ready.\nFather: Thank you. I don't have anything else to ask.",
+   "text": "There is a big school near my house, and there are thirty students in my class. Today a new student comes with his father. The teacher asks: «How old is your son?» «He is ten years old.» «How long is he at school?» «Six hours.» «How often does he read at home?» «Three times a day.» «How much water does he drink?» «Not much.» «Is anyone at home with him in the afternoon?» «Yes, his mother.» There are two teachers in the school, and there are four classrooms. My brother is a student there too.\n\nThe teacher says: «There is a desk for him, and there are two books. Someone can help him with the first lesson. He can read the words himself.» The father asks: «How many books are in the bag?» «Five.» «And how much is the bag?» «Nothing. It is free for new students.» «Do you want something for him?» the teacher asks. Somebody calls her, and she answers quickly. Nobody is sad, and no one waits for an hour. Everyone is happy, and everybody says thank you. Each student gets a small book, and both children are happy. Most students go home at two o'clock, and some students wait for the bus. The teacher is as kind as a mother, and she works more hours than me. You can see yourself in the window. «I don't have anything else to ask,» the father says. «Everything is ready.»",
    "gloss": [
     [
-     "nurse",
-     "ممرضة"
+     "school",
+     "مدرسة"
     ],
     [
-     "temperature",
-     "حرارة"
+     "student",
+     "طالب"
     ],
     [
-     "medicine",
-     "دوا"
+     "father",
+     "أب"
     ],
     [
-     "twice",
-     "مرتين"
+     "free",
+     "مجاني"
     ],
     [
-     "much",
-     "كتير"
+     "kind",
+     "طيب"
     ]
    ],
    "items": [
     {
-     "q": "الولد عنده كام سنة؟",
+     "q": "الابن عنده كام سنة؟",
      "opts": [
-      "2",
-      "6",
-      "3"
+      "ستة",
+      "عشرة",
+      "عشرين"
      ],
      "a": 1,
-     "why": "He is six years old."
+     "why": "«He is ten years old»."
     },
     {
-     "q": "عنده حرارة من إمتى؟",
+     "q": "هو في المدرسة كام ساعة؟",
      "opts": [
-      "من ساعة",
-      "من يومين",
-      "من أسبوع"
-     ],
-     "a": 1,
-     "why": "Two days."
-    },
-    {
-     "q": "بياخد الدوا قد إيه؟",
-     "opts": [
-      "٣ مرات في اليوم",
-      "مرة في الأسبوع",
-      "مرتين في اليوم"
+      "ستة",
+      "تلاتة",
+      "عشر"
      ],
      "a": 0,
-     "why": "Three times a day."
+     "why": "«How long is he at school? Six hours»."
     },
     {
-     "q": "بيشرب مياه قد إيه؟",
+     "q": "بيقرا في البيت كام مرة في اليوم؟",
      "opts": [
-      "قليل",
-      "كتير",
-      "مش بيشرب خالص"
+      "مرتين",
+      "مرة",
+      "تلات مرات"
      ],
-     "a": 0,
-     "why": "Not much."
+     "a": 2,
+     "why": "«Three times a day»."
     },
     {
-     "q": "مين اللي بيسأل الأسئلة؟",
+     "q": "مين اللي معاه بعد الضهر في البيت؟",
      "opts": [
-      "الممرضة",
-      "الولد",
-      "الأب"
-     ],
-     "a": 0,
-     "why": "Nurse: ..."
-    },
-    {
-     "q": "مين موجود في البيت مع الولد؟",
-     "opts": [
-      "جدته",
       "أبوه",
-      "محدش"
+      "أمه",
+      "المدرس"
      ],
-     "a": 0,
-     "why": "«my mother is there»."
+     "a": 1,
+     "why": "«Is anyone at home with him in the afternoon? Yes, his mother»."
     },
     {
-     "q": "الأب بيشكر على إيه؟",
+     "q": "في الشنطة كام كتاب؟",
      "opts": [
-      "إن كل حاجة جاهزة",
-      "إن الولد كويس",
-      "إن الدوا رخيص"
+      "خمسة",
+      "اتنين",
+      "عشرة"
      ],
      "a": 0,
-     "why": "«everything is ready»."
+     "why": "«How many books are in the bag? Five»."
+    },
+    {
+     "q": "الشنطة بكام للطلبة الجدد؟",
+     "opts": [
+      "خمسة جنيه",
+      "مية",
+      "بلاش"
+     ],
+     "a": 2,
+     "why": "«Nothing. It is free for new students»."
+    },
+    {
+     "q": "مين اللي بياخد كتاب صغير؟",
+     "opts": [
+      "كل طالب",
+      "الوالد",
+      "المدرس"
+     ],
+     "a": 0,
+     "why": "«Each student gets a small book»."
     }
    ]
   },
@@ -6877,7 +6883,7 @@
   },
   "read": {
    "title": "A bad day",
-   "text": "Yesterday was a bad day. I got up late and I missed the bus. I ran to the station but I fell and cut my hand. I went to work by taxi and it was expensive. At work I couldn't find my keys. My friend helped me and we laughed about it. In the evening I decided to go to bed early, because I hoped for a better day.\n\nMy sister wants to become a teacher. Every day we listen to English and I teach her new words. I believe she will join a class next month. On Friday we climb the hill and carry water, but be careful: don't fall. Some plants die without water. I get up at six to study. Please follow me and don't laugh at me. Can you spell your name? I want to thank you and return your book. Which one do you choose?",
+   "text": "Yesterday I got up late and I missed the bus. I ran to the station, but I fell on the stairs and cut my hand. My friend carried my bag, and we laughed about it. At work I could not find my keys, so I decided to walk home. In the evening my sister visited me, and I listened to her news. She hoped for a better day for me, and I believed her. She wants to become a teacher, and next year she wants to fly to Cairo to visit our aunt. «I can teach you how to get up on time,» my sister said.\n\nToday she came to my flat at six with a plan: «Follow my plan.» Her phone rang, and I got up. We climbed the hill, and she said: «Fill the bottles.» On the way down I did not fall. At home she chose a book for me: a story about a man who wanted to build a school in his village. «Read one page and spell the new words.» After one page I returned the book and thanked her. «Don't laugh at my old clock, and pick up your bag,» she said. She carried the bag, and I carried the water. Then I joined an English class on the internet: «Plants die without water, but people die without hope.» Next week we climb the hill again, and you choose the next book. Now I decide my plan myself.",
    "gloss": [
     [
      "missed",
@@ -6892,84 +6898,84 @@
      "قطعت"
     ],
     [
-     "laughed",
-     "ضحكنا"
-    ],
-    [
      "hoped",
      "اتمنيت"
+    ],
+    [
+     "believed",
+     "صدّقت"
     ]
    ],
    "items": [
     {
      "q": "حصل إيه في الأول؟",
      "opts": [
-      "فات الأتوبيس",
       "كسر إيده",
-      "وصل متأخر"
+      "فات الأتوبيس",
+      "وصل بدري"
      ],
-     "a": 0,
-     "why": "«I missed the bus»."
+     "a": 1,
+     "why": "«I got up late and I missed the bus»."
     },
     {
      "q": "وقع فين؟",
      "opts": [
-      "في المحطة",
+      "على السلم في المحطة",
       "في الشغل",
       "في البيت"
      ],
      "a": 0,
-     "why": "«I ran to the station but I fell»."
+     "why": "«I ran to the station, but I fell on the stairs»."
     },
     {
-     "q": "راح الشغل إزاي؟",
+     "q": "مين شال شنطته؟",
      "opts": [
-      "بالتاكسي",
-      "بالأتوبيس",
-      "ماشي"
-     ],
-     "a": 0,
-     "why": "«by taxi»."
-    },
-    {
-     "q": "مين ساعده؟",
-     "opts": [
-      "صاحبه",
       "مديره",
+      "صاحبه",
       "أخوه"
      ],
-     "a": 0,
-     "why": "«My friend helped me»."
+     "a": 1,
+     "why": "«My friend carried my bag»."
     },
     {
-     "q": "قرر يعمل إيه بالليل؟",
+     "q": "قرر يعمل إيه بعد الشغل؟",
      "opts": [
-      "ينام بدري",
-      "يخرج",
-      "يذاكر"
+      "يركب تاكسي",
+      "ينام في الشغل",
+      "يمشي البيت"
      ],
-     "a": 0,
-     "why": "«decided to go to bed early»."
+     "a": 2,
+     "why": "«I decided to walk home»."
     },
     {
-     "q": "إيه اللي عايزة تبقى مدرّسة؟",
+     "q": "زار مين بالليل؟",
      "opts": [
+      "أمه",
       "أخته",
-      "أخوه",
       "صاحبه"
      ],
-     "a": 0,
-     "why": "«My sister wants to become a teacher» — أخته هي اللي عايزة تبقى مدرّسة."
+     "a": 1,
+     "why": "«In the evening I visited my sister»."
     },
     {
-     "q": "إمتى بيصحى؟",
+     "q": "أخته عايزة تبقى إيه؟",
      "opts": [
-      "الساعة ستة",
-      "الساعة سبعة",
-      "الساعة ثمانية"
+      "مدرسة",
+      "دكتورة",
+      "سواقة"
      ],
      "a": 0,
-     "why": "«I get up at six» — بيصحى الساعة ستة."
+     "why": "«My sister wants to become a teacher»."
+    },
+    {
+     "q": "هما عايزين يبنوا إيه؟",
+     "opts": [
+      "بيت كبير",
+      "محل",
+      "مدرسة صغيرة"
+     ],
+     "a": 2,
+     "why": "«We want to build a small school»."
     }
    ]
   },
@@ -7331,103 +7337,89 @@
   },
   "read": {
    "title": "A new club",
-   "text": "My friends and I want to start a small club. We meet on Friday and we share our ideas. Ali prepares the plan and I add the names. We agree about one thing: we listen to every idea. We must be friendly and we should help each other. We do not wait for perfect ideas — we start small and we grow.\n\nI was born in Cairo. Every morning I wake at six and listen carefully to the news. I cannot cook well, but I would like to learn. My sister will help me. She says: «Imagine you have to make dinner for ten people. Could you do it?» I create a small list and include rice, bread and tea. My little brother likes to lie on the sofa and watch me.",
+   "text": "My friends and I have a small club. We meet in a room at school on Friday, at four o'clock in the afternoon. Ali prepares the plan, and I add the names. Ali is our first leader, and Sara writes the names in a small book. We share our ideas and we agree about one thing: we listen carefully to every person. We must be friendly, and we should help each other. So we start small, and we do not wait for perfect ideas.\n\nLast Friday we asked for a room, and the teacher said: «You can use my class.» We were born in Cairo, so we want to help students in our city. Ali said: «Imagine a big club with fifty people. What will happen next year? We have to work hard.» «We could start with ten people,» I said. «We cannot grow quickly.» «Let me prepare the list,» Sara said. «I would like to create a website too.» «I will include the names and the days,» Ali said. «We can ask for one more chair.» Then he lay on the floor and closed his eyes. «Don't lie there! Wake up!» Sara said, and we all laughed.",
    "gloss": [
     [
      "club",
      "نادي"
     ],
     [
+     "prepare",
+     "يجهّز"
+    ],
+    [
      "share",
-     "نشارك"
-    ],
-    [
-     "prepares",
-     "بيجهّز"
-    ],
-    [
-     "add",
-     "نضيف"
+     "يشارك"
     ],
     [
      "agree",
-     "نتفق"
+     "يوافق"
     ],
     [
      "grow",
-     "نكبر"
+     "يكبر"
     ]
    ],
    "items": [
     {
-     "q": "الكاتب وأصحابه بيعملوا إيه يوم الجمعة؟",
+     "q": "النادي بيقابلوا فين؟",
      "opts": [
-      "بيتقابلوا ويشاركوا أفكارهم",
-      "بيسافروا",
-      "بيشتغلوا"
+      "أوضة في المدرسة",
+      "قهوة",
+      "البيت"
      ],
      "a": 0,
-     "why": "«we meet on Friday and we share our ideas»."
+     "why": "«We meet in a room at school»."
     },
     {
      "q": "مين بيجهّز الخطة؟",
      "opts": [
+      "سارة",
       "علي",
-      "الكاتب",
-      "محدش"
+      "المدرس"
      ],
-     "a": 0,
+     "a": 1,
      "why": "«Ali prepares the plan»."
     },
     {
-     "q": "بيسمعوا لأفكار مين؟",
+     "q": "المدرس قالهم إيه؟",
      "opts": [
-      "أفكار علي بس",
-      "كل الأفكار",
-      "مفيش أفكار"
+      "لأ",
+      "اسألوا حد تاني",
+      "تقدروا تستخدموا فصلي"
+     ],
+     "a": 2,
+     "why": "«You can use my class»."
+    },
+    {
+     "q": "هما اتولدوا فين؟",
+     "opts": [
+      "طنطا",
+      "لندن",
+      "القاهرة"
+     ],
+     "a": 2,
+     "why": "«We were born in Cairo»."
+    },
+    {
+     "q": "سارة عايزة تعمل إيه؟",
+     "opts": [
+      "كتاب",
+      "ويبسايت",
+      "أكل"
      ],
      "a": 1,
-     "why": "«we listen to every idea»."
+     "why": "«I would like to create a website»."
     },
     {
-     "q": "بيستنوا إيه قبل ما يبدأوا؟",
+     "q": "علي عمل إيه على الأرض؟",
      "opts": [
-      "مفيش — بيبدأوا صغيرين ويكبروا",
-      "خطة كاملة",
-      "فلوس كتير"
+      "استلقى",
+      "قعد",
+      "وقف"
      ],
      "a": 0,
-     "why": "«We do not wait for perfect ideas»."
-    },
-    {
-     "q": "إيه اللي المفروض يعملوه مع بعض؟",
-     "opts": [
-      "يساعدوا بعض",
-      "يتخانقوا",
-      "يستنوا حد تاني"
-     ],
-     "a": 0,
-     "why": "«we should help each other»."
-    },
-    {
-     "q": "اتولد فين؟",
-     "opts": [
-      "القاهرة",
-      "اسكندرية",
-      "أسوان"
-     ],
-     "a": 0,
-     "why": "«I was born in Cairo»."
-    },
-    {
-     "q": "أخته هتعمل إيه؟",
-     "opts": [
-      "تساعده يتعلم الطبخ",
-      "تطبخ لوحدها",
-      "تخرج"
-     ],
-     "a": 0,
-     "why": "«My sister will help me»."
+     "why": "«Then he lay on the floor»."
     }
    ]
   },
@@ -7840,99 +7832,89 @@
   },
   "read": {
    "title": "Our flat",
-   "text": "We live in a flat on the second floor. There are three rooms: a living room, a bedroom and a small kitchen. The bathroom is next to the bedroom. In the living room there is a big sofa, a TV and a clock on the wall. There is a table and four chairs in the kitchen. We have a small balcony with two plants. I like our flat because it is near my school.\n\nOur house is in a small street. My home is warm. We live in an apartment on the first floor. Behind the house there is a garden with a big door and two windows. Downstairs there is a drawer full of papers, and a light near the picture. In the kitchen we have a microwave and a washing machine. Upstairs there is a shower in the bathroom.",
+   "text": "My friend Salem has a new flat in a big house. There are three rooms: a bedroom, a living room and a dining room. The kitchen is small, and the bathroom is next to it. In the living room there is a big sofa, a table and four chairs. On the wall there is a picture of his family and a clock. The balcony is next to the kitchen, and the garden is downstairs. His brother has a small apartment on the first floor. The house is new, and it is near my school.\n\nSalem's home is on the second floor, so we go upstairs. The key is not in his pocket, and the door is closed. We look in the drawer and under the bed: nothing. Then his brother comes from the first floor and says: «The key is in the door!» It is true: the key is in the door, and the door is open. Inside, in the bedroom, there is a bed, a wardrobe and a small desk near the window, with one chair in front of it. The floor is clean, and the light is good. The dining room has a long table for six people. In the kitchen there are the microwave and the washing machine, and there is a shower in the bathroom. «The flat is perfect,» I say. «The only problem is the door!»",
    "gloss": [
     [
      "flat",
      "شقة"
     ],
     [
-     "floor",
-     "دور"
+     "wardrobe",
+     "دوالب"
     ],
     [
-     "wall",
-     "حيطة"
+     "drawer",
+     "درج"
     ],
     [
-     "plants",
-     "نباتات"
+     "upstairs",
+     "الدور العلوي"
     ],
     [
-     "near",
-     "قريب من"
+     "light",
+     "نور"
     ]
    ],
    "items": [
     {
-     "q": "ساكنين في الدور الكام؟",
+     "q": "شقة سالم فيها كام أوضة؟",
      "opts": [
-      "الرابع",
-      "التاني",
-      "الأول"
-     ],
-     "a": 1,
-     "why": "on the second floor."
-    },
-    {
-     "q": "فيه كام أوضة؟",
-     "opts": [
-      "3",
-      "4",
-      "2"
-     ],
-     "a": 0,
-     "why": "There are three rooms."
-    },
-    {
-     "q": "الحمام فين؟",
-     "opts": [
-      "جنب المطبخ",
-      "فوق",
-      "جنب أوضة النوم"
+      "اتنين",
+      "أربعة",
+      "تلاتة"
      ],
      "a": 2,
-     "why": "next to the bedroom."
+     "why": "«There are three rooms»."
     },
     {
-     "q": "إيه اللي على الحيطة في أوضة القعدة؟",
+     "q": "في أوضة القعدة إيه؟",
      "opts": [
-      "صورة",
-      "ساعة",
+      "سرير",
+      "كنبة وطاولة وأربع كراسي",
+      "غسالة"
+     ],
+     "a": 1,
+     "why": "«there is a big sofa, a table and four chairs»."
+    },
+    {
+     "q": "على الحيطة إيه؟",
+     "opts": [
+      "صورة وساعة",
+      "شباك",
       "مرايا"
      ],
-     "a": 1,
-     "why": "a clock on the wall."
+     "a": 0,
+     "why": "«a picture of his family and a clock»."
     },
     {
-     "q": "ليه بيحب الشقة؟",
+     "q": "الجنينة فين؟",
      "opts": [
-      "كبيرة",
-      "رخيصة",
-      "قريبة من مدرسته"
+      "فوق",
+      "جنب المطبخ",
+      "تحت"
      ],
      "a": 2,
-     "why": "because it is near my school."
+     "why": "«the garden is downstairs»."
     },
     {
-     "q": "فيه إيه ورا البيت؟",
+     "q": "المفتاح فين؟",
      "opts": [
-      "جنينة",
-      "جراج",
-      "محل"
+      "في الدرج",
+      "في الباب",
+      "على الطاولة"
      ],
-     "a": 0,
-     "why": "«Behind the house there is a garden»."
+     "a": 1,
+     "why": "«The key is in the door»."
     },
     {
-     "q": "فيه إيه في المطبخ؟",
+     "q": "المطبخ فيه إيه؟",
      "opts": [
       "ميكروويف وغسالة",
-      "تليفزيون",
-      "سرير"
+      "سرير وكنبة",
+      "دش"
      ],
      "a": 0,
-     "why": "«a microwave and a washing machine»."
+     "why": "«The microwave and the washing machine are in the kitchen»."
     }
    ]
   },
@@ -9199,99 +9181,89 @@
   },
   "read": {
    "title": "At the restaurant",
-   "text": "Waiter: Good evening. What would you like?\nSara: I'd like a salad and a chicken sandwich, please.\nWaiter: Anything to drink?\nSara: Water, please.\nWaiter: And for the sweet?\nSara: A cake with a banana, a grape and a strawberry, please.\nWaiter: And for dinner?\nSara: Lamb with a carrot and a cucumber.",
+   "text": "Today is Friday, and my family eats lunch at home. My mother makes soup and a salad. She puts a potato, a tomato, an onion, a carrot and a cucumber in the salad. There is chicken and fish, but there is no lamb. I make a sandwich with cheese, and my sister wants a pizza and a burger.\n\nFor fruit there is an apple, a banana, an orange, a grape, a strawberry, a watermelon and a mango. My sister eats the burger with vegetables, and then she eats a cake with chocolate and ice cream. «Some fruit is good for you,» my mother says. «But a burger is not a vegetable!»",
    "gloss": [
     [
-     "waiter",
-     "جرسون"
+     "soup",
+     "شوربة"
     ],
     [
-     "anything else",
-     "حاجة تانية"
+     "salad",
+     "سلطة"
     ],
     [
-     "bowl",
-     "طبق"
+     "vegetables",
+     "خضار"
     ],
     [
-     "glass",
-     "كوباية"
+     "fruit",
+     "فاكهة"
     ],
     [
-     "forty",
-     "أربعين"
+     "lunch",
+     "غدا"
     ]
    ],
    "items": [
     {
-     "q": "سارة طلبت إيه؟",
+     "q": "مين بيعمل الشوربة والسلطة؟",
      "opts": [
-      "شوربة بس",
-      "سلطة وسندوتش فراخ",
-      "بيتزا"
+      "الأب",
+      "الأم",
+      "الأخت"
      ],
      "a": 1,
-     "why": "a salad and a chicken sandwich."
+     "why": "«My mother makes soup and a salad»."
     },
     {
-     "q": "هتشرب إيه؟",
+     "q": "في السلطة إيه؟",
      "opts": [
-      "عصير برتقان",
-      "مياه",
-      "شاي"
+      "بطاطس وطماطم وبصل وجزر وخيار",
+      "فراخ وسمك",
+      "فاكهة"
      ],
      "a": 0,
-     "why": "a glass of orange juice."
+     "why": "«She puts a potato, a tomato, an onion, a carrot and a cucumber in the salad»."
     },
     {
-     "q": "صاحبها طلب إيه؟",
+     "q": "إيه اللي مش موجود في الأكل؟",
      "opts": [
-      "طبق شوربة",
-      "برجر",
-      "سلطة"
-     ],
-     "a": 0,
-     "why": "a bowl of soup."
-    },
-    {
-     "q": "الحساب كام؟",
-     "opts": [
-      "١٤ جنيه",
-      "٤٠ جنيه",
-      "٤٤ جنيه"
-     ],
-     "a": 1,
-     "why": "Forty pounds."
-    },
-    {
-     "q": "مين اللي بياخد الطلب؟",
-     "opts": [
-      "الجرسون",
-      "صاحبها",
-      "سارة"
-     ],
-     "a": 0,
-     "why": "Waiter: ..."
-    },
-    {
-     "q": "سارة طلبت إيه حلو؟",
-     "opts": [
-      "كيكة بفاكهة",
-      "آيس كريم",
-      "شاي"
-     ],
-     "a": 0,
-     "why": "«A cake with a banana, a grape and a strawberry»."
-    },
-    {
-     "q": "طلبت إيه للعشا؟",
-     "opts": [
-      "لحم خروف بجزر وخيار",
       "فراخ",
-      "سمك"
+      "سمك",
+      "لحمة ضاني"
+     ],
+     "a": 2,
+     "why": "«there is no lamb»."
+    },
+    {
+     "q": "أخته عايزة إيه؟",
+     "opts": [
+      "سندوتش",
+      "بيتزا وبرجر",
+      "شوربة"
+     ],
+     "a": 1,
+     "why": "«my sister wants a pizza and a burger»."
+    },
+    {
+     "q": "الفاكهة فيها إيه؟",
+     "opts": [
+      "مانجة وبطيخ وفراولة",
+      "كيك وشوكولاتة",
+      "خضار"
      ],
      "a": 0,
-     "why": "«Lamb with a carrot and a cucumber»."
+     "why": "«there is an apple, a banana, an orange, a grape, a strawberry, a watermelon and a mango»."
+    },
+    {
+     "q": "أخته أكلت إيه بعد البرجر؟",
+     "opts": [
+      "فاكهة",
+      "سلطة",
+      "كيك بالشوكولاتة وآيس كريم"
+     ],
+     "a": 2,
+     "why": "«she eats a cake with chocolate and ice cream»."
     }
    ]
   },
@@ -13678,7 +13650,7 @@
      "بيجيب"
     ],
     [
-     "tries on",
+     "tries it on",
      "بتقيس"
     ],
     [

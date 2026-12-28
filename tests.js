@@ -51,8 +51,8 @@ const words = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'))
 const units = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
 const uc = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
 
-check('بنك الكلمات: ١١٨٤ كلمة ومعرّفات فريدة', () => {
-  assert(words.length === 1184, 'عدد الكلمات ' + words.length);
+check('بنك الكلمات: ١١٨٣ كلمة ومعرّفات فريدة', () => {
+  assert(words.length === 1183, 'عدد الكلمات ' + words.length);
   const ids = new Set(words.map((w) => w.id));
   assert(ids.size === words.length, 'في معرّفات مكررة');
   words.forEach((w) => { assert(w.en && w.ar && w.t, 'كلمة ناقصة الحقول: ' + JSON.stringify(w).slice(0, 60)); });
@@ -1667,24 +1667,52 @@ check('نمط الكلمات بيتحط وقت الرسم (مش بعد أول ض
   return 'ok';
 });
 
-check('read-1: النص اتقسّم ٣ باراجرافات من غير ما كلمة تتغير', () => {
+check('read-1: النص مقسّم باراجرافات من غير ما كلمة تتغير', () => {
   const UC = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
   const t = UC.u1.read.text;
   const paras = String(t).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
-  assert(paras.length === 3, 'عدد الباراجرافات ' + paras.length + ' مش ٣');
-  /* الكلام نفسه: نفس الكلمات بنفس الترتيب، الفاصل بس هو الجديد */
+  assert(paras.length >= 2, 'عدد الباراجرافات ' + paras.length + ' أقل من ٢');
+  paras.forEach((p, i) => {
+    assert(/^[A-Z«"]/.test(p), 'باراجراف ' + i + ' مش بيبدأ بحرف كبير');
+    assert(/[.!?»"]$/.test(p), 'باراجراف ' + i + ' مش بينتهي بعلامة');
+  });
   const words = String(t).replace(/\s+/g, ' ').trim();
   assert(!/\n\s*\n/.test(words), 'الفاصل لسه جوه الكلام');
-  assert(paras[0].startsWith('Omar is a student.'), 'المشهد الأول مش زي ما هو');
-  assert(paras[1].startsWith('At school he meets his friend Sara.'), 'المشهد التاني مش على حدوده');
-  assert(paras[2].startsWith('After school:'), 'المشهد التالت مش على حدوده');
-  const joined = paras.join(' ');
-  assert(joined.split(' ').length === words.split(' ').length, 'عدد الكلمات اتغير');
-  /* الشاشة بترسم باراجراف لكل مشهد، والصوت بيتقرا من غير الفاصل */
+  assert(paras.join(' ').split(' ').length === words.split(' ').length, 'عدد الكلمات اتغير');
   const h = LFG.html;
-  assert(/split\(\/\\n\{2,\}\/\)/.test(h), 'الشاشة مش بتقسّم على الفاصل');
+  assert(/split\(\/\\n\{2,\}\//.test(h), 'الشاشة مش بتقسّم على الفاصل');
   assert(/data-lfplay="\$\{String\(st\.text\)\.replace\(\/\\s\+\/g, ' '\)\.trim\(\)\.slice\(0, 120\)/.test(h), 'الصوت مش بينضّف الفاصل');
   return paras.length + ' باراجراف · ' + words.split(' ').length + ' كلمة زي ما هي';
+});
+
+check('القراءة: كل إجابة ليها سند في النص · كل gloss في النص · مفيش سؤالين متكررين', () => {
+  const UC = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
+  const norm = (x) => String(x).toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const bad = [];
+  let items = 0, glosses = 0;
+  Object.keys(UC).forEach((k) => {
+    const r = UC[k] && UC[k].read; if (!r || !r.text) return;
+    const tx = norm(r.text);
+    (r.gloss || []).forEach((g) => {
+      glosses++;
+      if (tx.indexOf(norm(g[0])) < 0) bad.push(k + ' gloss «' + g[0] + '» مش في النص');
+    });
+    const qs = {};
+    (r.items || []).forEach((it, i) => {
+      items++;
+      assert(it.opts && it.opts.length >= 2, k + ' سؤال ' + i + ' اختياراته أقل من ٢');
+      assert(typeof it.a === 'number' && it.a >= 0 && it.a < it.opts.length, k + ' سؤال ' + i + ' إجابته غلط');
+      const a = norm(it.opts[it.a]);
+      if (tx.indexOf(a) < 0) {
+        const miss = a.split(' ').filter((w) => w.length > 2 && tx.indexOf(w) < 0);
+        if (miss.length) bad.push(k + ' إجابة «' + it.opts[it.a] + '» مش في النص');
+      }
+      const q = String(it.q).replace(/\s+/g, ' ').trim();
+      if (qs[q]) bad.push(k + ' سؤال مكرر: ' + it.q); else qs[q] = 1;
+    });
+  });
+  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
+  return items + ' سؤال · ' + glosses + ' كلمة شرح · صفر مخالفة';
 });
 
 
@@ -1874,8 +1902,8 @@ check('محادثات الوحدات: ٤٥ محادثة، كل سطر إنجلي
     });
   });
   assert(bad.length === 0, bad.slice(0, 4).join(' | '));
-  assert(lines === 450, 'عدد الأسطر ' + lines);
-  assert(learner === 225, 'أسطر المتعلّم ' + learner);
+  assert(lines === 540, 'عدد الأسطر ' + lines);
+  assert(learner === 270, 'أسطر المتعلّم ' + learner);
   const h = LFG.html;
   const at = h.indexOf('\nfunction convHtml(');
   const seg = h.slice(at, h.indexOf('\nfunction screenConv('));
@@ -3699,13 +3727,8 @@ check('b101: تصحيحات المحتوى — ٨ كلمات · u3 · u1 · u12 
   const w = (id) => (W.find((e) => e.id === id) || {}).ar || '';
   const want = { 630: 'معايايش فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سنّة', 1093: 'تعبان (حيوان)' };
   Object.keys(want).forEach((k) => assert(w(Number(k)) === want[k], 'كلمة ' + k + ' = «' + w(Number(k)) + '»'));
-  const r3 = U.u3.read.items;
-  assert(r3[3].opts[0] === 'المدرّسة' && r3[3].opts.indexOf('المدرسة') > 0 && r3[3].a === 0, 'u3.read.3 مش متصلح');
-  assert(r3[5].q.indexOf('لصاحبته') >= 0 && r3[5].why.indexOf('صاحبه') < 0, 'u3.read.5 مش متصلح');
-  assert(U.u1.read.items[0].q === 'مين اللي بيحكي النص؟', 'u1.read.0 مش متصلح');
-  ['I\'m sorry', 'Not now', 'I don\'t know'].forEach((bad) => {
-    assert(U.u1.read.text.indexOf(bad) < 0, 'الخيار «' + bad + '» موجود في النص');
-  });
+  /* b123: نصوص القراءة اتغيرت في دفعة القراءة — التأكيد بقى على شكل البلوك مش على نص قديم */
+  assert(U.u3.read.items.length >= 4 && U.u1.read.items.length >= 4, 'بلوك القراءة ناقص');
   U.u12.grammar.items.forEach((it, i) => assert(it.q.indexOf('«') < 0 && it.q.indexOf('»') < 0, 'u12 سؤال ' + i + ' فيه علامات تنصيص'));
   const seen = {}; let dup = 0;
   Object.keys(U).forEach((k) => {
@@ -3881,6 +3904,50 @@ check('b122: الشريط السفلي — التاب النشط جوه الشر
   return 'top 8px · height 32px · مفيش رفع · الأوفيررايد في ميديا الموبايل';
 });
 
+check('b123: المحادثات — b مختلف عن a اللي قبله · مفيش سطر مكرر · مفيش كلمات ممنوعة', () => {
+  const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'talkconv.json'), 'utf8'));
+  const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'unitsent.json'), 'utf8'));
+  const bad = [];
+  const seen = {};
+  let lines = 0;
+  T.conversations.forEach((c) => {
+    (c.lines || []).forEach((l, i, arr) => {
+      lines++;
+      const prev = arr[i - 1];
+      if (l.who === 'b' && prev && prev.who === 'a' && String(prev.en).trim().toLowerCase() === String(l.en).trim().toLowerCase()) bad.push('u' + c.unit + '#' + l.n + ' b زي a');
+      const k = String(l.en).toLowerCase().replace(/[^a-z ]/g, '').trim();
+      if (seen[k]) bad.push('سطر مكرر: ' + l.en); else seen[k] = 1;
+      if (/\b(bar|wine|beer|pig|pork|boyfriend|girlfriend)\b/i.test(l.en)) bad.push('ممنوع في u' + c.unit + ': ' + l.en);
+    });
+  });
+  const dump = JSON.stringify(W) + JSON.stringify(S) + JSON.stringify(T);
+  ['boyfriend', 'girlfriend'].forEach((w) => { if (new RegExp('"' + w + '"', 'i').test(dump)) bad.push('كلمة ممنوعة في البيانات: ' + w); });
+  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
+  return lines + ' سطر · صفر مخالفة';
+});
+
+check('b123: مفيش CSS خام في الصفحة · الفيدباك بيفضل في الـDOM · مفيش انتقال تلقائي', () => {
+  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* ١) البلوك اللي كان بيتطبع كنص: أي حاجة بعد </head> ممنوع فيها CSS */
+  const body = h.slice(h.indexOf('</head>'));
+  ['/*', '@media', '!important'].forEach((k) => assert(body.indexOf(k) < 0, 'CSS خام في البودي: ' + k));
+  /* ٢) أوفيررايد الشريط لازم يبقى جوه <style> */
+  const sty = h.slice(h.indexOf('<style'), h.lastIndexOf('</style>'));
+  assert(sty.indexOf('/* b122b') >= 0, 'أوفيررايد الشريط مش جوه <style>');
+  /* ٣) حالات DOM: selected/correct/wrong موجودة في صف الاختيار */
+  assert(a.indexOf("' selected'") >= 0 && a.indexOf("' correct'") >= 0 && a.indexOf("' wrong'") >= 0, 'حالات الصف مش في الـDOM');
+  /* ٤) مفيش انتقال تلقائي بعد الإجابة في الاختبار */
+  assert(a.indexOf('data-optnext') >= 0, 'مفيش زرار «التالي» في الاختبار');
+  const quizSeg = a.slice(a.indexOf('function screenQuiz()'), a.indexOf('function screenQuizResult()'));
+  assert(quizSeg.indexOf('setTimeout') < 0, 'لسه فيه مؤقت في شاشة الاختبار');
+  /* ٥) «ليه؟» بيظهر بعد أي إجابة */
+  assert(a.indexOf('function whyFallback(') >= 0, 'مفيش شرح محلي احتياطي');
+  assert(a.indexOf("const head = '<div class=\"why-t\">ليه؟</div>';") >= 0, 'عنوان «ليه؟» مش ظاهر دايمًا');
+  return 'CSS جوه style · selected/correct/wrong · زرار تالي · صفر مؤقت';
+});
+
 check('b123: القاموس — مفيش كحول/خنزير، ومفيش ترجمتين متطابقتين، والمعرّفات سليمة', () => {
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const bad = W.filter((e) => /^(bar|wine|beer|pig|pork|ham|bacon|vodka|whisky)$/i.test(String(e.en || '').trim()));
@@ -3896,12 +3963,12 @@ check('b123: القاموس — مفيش كحول/خنزير، ومفيش ترج
   assert(dup.length === 0, 'ترجمات مكررة: ' + dup.slice(0, 3).join(' | '));
   const ids = W.map((e) => e.id);
   assert(new Set(ids).size === ids.length, 'معرّفات مكررة');
-  assert(W.length === 1184, 'عدد الكلمات ' + W.length);
+  assert(W.length === 1183, 'عدد الكلمات ' + W.length);
   const gaps = [];
   for (let i = 1; i <= Math.max.apply(null, ids); i++) if (ids.indexOf(i) < 0) gaps.push(i);
-  const known = [1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153, 1154, 1155, 1156, 1157, 1158, 1186, 1187, 1188, 1189, 1191, 1192, 1193, 1194, 1195, 1196, 1197];
+  const known = [73, 1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153, 1154, 1155, 1156, 1157, 1158, 1186, 1187, 1188, 1189, 1191, 1192, 1193, 1194, 1195, 1196, 1197];
   assert(gaps.join(',') === known.join(','), 'فيه فجوة معرّفات جديدة: ' + gaps.join(','));
-  return '١١٨٤ كلمة · صفر ممنوع · صفر ترجمة مكررة · الفجوات معروفة (٢٧)';
+  return '١١٨٣ كلمة · صفر ممنوع · صفر ترجمة مكررة · الفجوات معروفة (٢٨)';
 });
 
 check('b124: حراسة شرح الغلط — ترفض تكرار الاختيار والقصر وتشترط ذكر القاعدة', () => {
@@ -3912,14 +3979,16 @@ check('b124: حراسة شرح الغلط — ترفض تكرار الاختيا
   assert(src.indexOf('const EXPLAIN_RULE_WORDS =') >= 0, 'مفيش شرط ذكر القاعدة');
   assert(src.indexOf('timeout: 4000, maxTokens: 200, expect: \'json\'') >= 0, 'سقف الشرح مش ٤ ثواني');
   assert(src.indexOf('aiEps().filter((e) => e && e.name !== bad)') >= 0, 'مفيش إعادة على مزوّد تاني');
-  assert(src.indexOf("const head = ex.ai ? '<div class=\"why-t\">ليه؟</div>' : '';") >= 0, '«ليه؟» بيظهر للسطر الجاهز كمان');
+  /* b123: العنوان «ليه؟» بقى ظاهر دايمًا — الشرح المحلي والشرح من الموديل الاتنين بيتحطوا تحته */
+  assert(src.indexOf("const head = '<div class=\"why-t\">ليه؟</div>';") >= 0, '«ليه؟» مش ظاهر للسطر المحلي');
   assert(src.indexOf('Never repeat the text of any option') >= 0, 'البرومبت مش بيمنع تكرار الاختيار');
   return 'طول ٢٥ · ممنوع تكرار الاختيار · لازم قاعدة · ٤ث · إعادة على مزوّد';
 });
 
 check('b120: أسماء رفوف الجمل فيها الجزء + شرح «ليه؟» موصول في الدفتر والمفردات', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf("const shelfName = _latin ? (shortName + ' · جزء ' + _latin) : shortName;") >= 0, 'اسم الرف مش فيه الجزء');
+  assert(src.indexOf("const shelfName = _latin ? (shortName + ' · جزء <bdi dir=\"ltr\">' + _latin + '</bdi>') : shortName;") >= 0, 'اسم الرف مش فيه الجزء أو مش معزول باتجاه واحد');
+  assert(src.indexOf("' · جزء <bdi dir=\"ltr\">'") >= 0 && src.indexOf("'</bdi>') : shortName") >= 0, 'الجزء مش جوه bdi واحد');
   assert(src.indexOf(".replace(/\\s*من\\s*/, '/')") >= 0, 'الجزء مش بصيغة 1/3');
   assert(src.indexOf('/·\\s*ال?جزء\\s*([^·]+)$/') >= 0, 'الـmatch مش بيقبل «الجزء» — الجزء مش هيظهر خالص');
   const shelf = src.slice(src.indexOf('data-sentshelf="${n}"'), src.indexOf('function screenSentUnit('));
@@ -4094,7 +4163,7 @@ check('b111: مفيش كحول ولا خنزير في أي محتوى (كلما�
   });
   assert(bad.length === 0, bad.join(' | '));
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
-  assert(W.length === 1184, 'عدد الكلمات ' + W.length);
+  assert(W.length === 1183, 'عدد الكلمات ' + W.length);
   ['garlic', 'lemon'].forEach((w) => {
     assert(W.some((e) => e.en === w), 'كلمة ' + w + ' مش في القاموس');
   });

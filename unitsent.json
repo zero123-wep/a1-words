@@ -1320,13 +1320,13 @@
    "sentences": [
     {
      "id": "u22-01",
-     "en": "My boots, my shoes and my sandals are new.",
+     "en": "My boots, my shoes and my sandals are nice.",
      "ar": "بوتاتي وجزمي وصناديلي جديدة.",
      "len": 9
     },
     {
      "id": "u22-02",
-     "en": "I need a new wallet, an umbrella and a coat.",
+     "en": "I need a nice wallet, an umbrella and a coat.",
      "ar": "محتاج محفظة جديدة وشمسية وبالطو.",
      "len": 10
     },
@@ -1338,7 +1338,7 @@
     },
     {
      "id": "u22-04",
-     "en": "I want a new shirt, a nice skirt and a watch.",
+     "en": "I want a clean shirt, a nice skirt and a watch.",
      "ar": "عايز قميص جديد وجيبة حلوة وساعة.",
      "len": 11
     },

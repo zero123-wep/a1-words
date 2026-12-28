@@ -139,12 +139,14 @@ function isolateNums(root) {
     }
     let n = 0;
     hits.forEach((node) => {
-      const parts = String(node.nodeValue).split(/([0-9][0-9.,]*)/);
+      /* b123: «1/2» و«1/2» لازم يتعزلوا كوحدة واحدة — لو اتقسموا لـ bdi(1) و bdi(2)
+         الترتيب في سطر RTL بيتقلب ويطلع «2/1». الكسر والمدى بيتحسبوا رقم واحد. */
+      const parts = String(node.nodeValue).split(/([0-9][0-9.,]*(?:[ ]*[\/\u2013-][ ]*[0-9][0-9.,]*)*)/);
       if (parts.length < 2) return;
       const frag = doc.createDocumentFragment();
       parts.forEach((s) => {
         if (!s) return;
-        if (/^[0-9][0-9.,]*$/.test(s)) {
+        if (/^[0-9][0-9.,]*(?:[ ]*[\/\u2013-][ ]*[0-9][0-9.,]*)*$/.test(s)) {
           const b = doc.createElement('bdi');
           b.setAttribute('dir', 'ltr');
           b.textContent = s;
@@ -2270,10 +2272,10 @@ function screenSession() {
           ${(sess.ask ? sess.ask.opts : []).map((o, i) => {
             const a = sess.ask, locked = a && a.picked !== null;
             const st = !locked ? '' : (i === a.a ? 'good' : (a.picked === i ? 'bad' : ''));
-            return qOptRow('data-qopt', i, o, st, locked);
+            return qOptRow('data-qopt', i, o, st, locked, a && a.picked === i);
           }).join('')}
         </div>
-        ${sess.ask && sess.ask.picked !== null && sess.ask.picked !== sess.ask.a ? explainHtml(explainInPlace('إيه معنى ' + it.en + '؟', sess.ask.opts, sess.ask.opts[sess.ask.picked], it.why || '', 'sess')) : ''}
+        ${sess.ask && sess.ask.picked !== null && sess.ask.picked !== sess.ask.a ? explainHtml(explainInPlace('إيه معنى ' + it.en + '؟', sess.ask.opts, sess.ask.opts[sess.ask.picked], it.why || whyFallback(it, sess.ask.opts[sess.ask.a]), 'sess')) : ''}
         ${sess.ask && sess.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px;height:48px;padding:0 14px" data-qnext="1">${sess.ask.picked === sess.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
       </div>`)}
     </div>
@@ -2631,11 +2633,12 @@ function screenQuiz() {
           if (o.id === q.w.id) cls += ' good';
           else if (idx === quiz.picked) cls += ' bad';
         }
-        const letter = ['A', 'B', 'C', 'D'][idx] || '';
         const st2 = cls.indexOf('good') >= 0 ? 'good' : cls.indexOf('bad') >= 0 ? 'bad' : '';
-        return qOptRow('data-opt', idx, (q.kind === 'ar2en' ? `<span class="en">${txt}</span>` : txt), st2, quiz.picked !== null);
+        return qOptRow('data-opt', idx, (q.kind === 'ar2en' ? `<span class="en">${txt}</span>` : txt), st2, quiz.picked !== null, quiz.picked === idx);
       }).join('')}
     </div>
+    ${quiz.picked !== null ? (quiz.picked === q.opts.findIndex((o) => o.id === q.w.id) ? '' : explainHtml(explainInPlace('إيه معنى «' + (q.w.en || '') + '»؟', q.opts.map((o) => (q.kind === 'ar2en' ? o.en : o.ar)), q.kind === 'ar2en' ? q.opts[quiz.picked].en : q.opts[quiz.picked].ar, q.why || whyFallback(q.w, (q.kind === 'ar2en' ? q.opts.filter((o) => o.id === q.w.id)[0].en : q.opts.filter((o) => o.id === q.w.id)[0].ar)), 'quiz'))) : ''}
+    ${quiz.picked !== null ? `<button class="btn primary full" style="margin-top:12px;height:48px;padding:0 14px" data-optnext="1">${quiz.picked === q.opts.findIndex((o) => o.id === q.w.id) ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
 
     <p class="kbd" style="text-align:center;margin-top:14px">${(quiz.i || 0) > 0 ? fmt(quiz.correct) + ' صح' : 'يلا، أول سؤال'} · باقي ${cnt(quiz.qs.length - quiz.i - 1, 'q')}</p>
   </div>`;
@@ -2866,10 +2869,10 @@ function screenBook() {
         ${(BOOKP.ask ? BOOKP.ask.opts : []).map((o, i) => {
           const a = BOOKP.ask, locked = a && a.picked !== null;
           const st = !locked ? '' : (i === a.a ? 'good' : (a.picked === i ? 'bad' : ''));
-          return qOptRow('data-bopt', i, o, st, locked);
+          return qOptRow('data-bopt', i, o, st, locked, a && a.picked === i);
         }).join('')}
       </div>
-      ${BOOKP.ask && BOOKP.ask.picked !== null && BOOKP.ask.picked !== BOOKP.ask.a ? explainHtml(explainInPlace('إيه معنى ' + cur.en + '؟', BOOKP.ask.opts, BOOKP.ask.opts[BOOKP.ask.picked], cur.why || '', 'book')) : ''}
+      ${BOOKP.ask && BOOKP.ask.picked !== null && BOOKP.ask.picked !== BOOKP.ask.a ? explainHtml(explainInPlace('إيه معنى ' + cur.en + '؟', BOOKP.ask.opts, BOOKP.ask.opts[BOOKP.ask.picked], cur.why || whyFallback(cur, BOOKP.ask.opts[BOOKP.ask.a]), 'book')) : ''}
       ${BOOKP.ask && BOOKP.ask.picked !== null ? `<button class="btn primary full" style="margin-top:12px;height:48px;padding:0 14px" data-bnext="1">${BOOKP.ask.picked === BOOKP.ask.a ? 'صح ✓ التالي' : 'شفت الصح — التالي'}</button>` : ''}
     </div>` : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:var(--r-card);background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
@@ -4012,7 +4015,8 @@ function screenSent() {
       const shortName = (_base.split(' + ')[0] || _base).trim().split(/\s+/)[0] || ('وحدة ' + fmt(n));
       /* b120: الرقم جزء من الاسم — «التحيات · جزء 1/3» بدل «1 التحيات» ورف تاني «2 التحيات» */
       const _latin = String(partTxt || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s*من\s*/, '/');
-      const shelfName = _latin ? (shortName + ' · جزء ' + _latin) : shortName;
+      /* b122b: «1/2» جوه bdi واحد باتجاه ltr — العزل لكل رقم لوحده كان بيقلب الترتيب */
+      const shelfName = _latin ? (shortName + ' · جزء <bdi dir="ltr">' + _latin + '</bdi>') : shortName;
       /* b60: صف واحد في قايمة مجمّعة — رقم بحبر أساسي على تنتة بنفسجية، والرف اللي فيه تقدم بس بياخد لون مميز */
       const col = 'var(--violet)';
       const pctBar = c ? Math.round((Math.min(done, c) / c) * 100) : 0;
@@ -4698,17 +4702,28 @@ function explainLines(why, rule) {
 }
 
 /* b122: صف اختيار واحد لكل الشاشات — نفس الشكل، أيقونة ✓/✗، ومفيش أرقام كبيرة */
-function qOptRow(attr, i, text, state, disabled) {
+function qOptRow(attr, i, text, state, disabled, picked) {
   const st = state === 'good' ? 'good' : state === 'bad' ? 'bad' : '';
   const ic = st === 'good' ? ico('check', 13) : st === 'bad' ? ico('x', 13) : '';
-  return `<button class="qopt${st ? ' ' + st : ''}" ${attr}="${i}" ${disabled ? 'disabled' : ''}><span class="ic">${ic}</span><span class="tx">${text}</span></button>`;
+  /* b123: حالة الانتقال بتفضل في الـDOM — selected على اللي اتختار، correct على الصح، wrong على الغلط */
+  const dom = (st === 'good' ? ' correct' : st === 'bad' ? ' wrong' : '') + (picked ? ' selected' : '');
+  return `<button class="qopt${st ? ' ' + st : ''}${dom}" ${attr}="${i}" ${disabled ? 'disabled' : ''} aria-pressed="${picked ? 'true' : 'false'}"><span class="ic">${ic}</span><span class="tx">${text}</span></button>`;
+}
+/* b123: «ليه؟» لازم يظهر دايمًا بعد أي إجابة — لو مفيش شرح محلي، بنبني سطر من الصح نفسه */
+function whyFallback(word, right) {
+  const w = word || {};
+  const r = String(right == null ? '' : right).trim();
+  const parts = [];
+  if (r) parts.push('الصح: «' + r + '»');
+  if (w.ar && String(w.ar).trim() !== r) parts.push('و«' + String(w.en || '') + '» معناها «' + w.ar + '»');
+  return parts.join(' — ');
 }
 function explainHtml(ex) {
   if (!ex) return '';
   const lines = explainLines(ex.why, ex.rule);
   if (!lines.length) return '';
-  /* b122: «ليه؟» للموديل بس — لو رجعنا للسطر الجاهز مبنسميهوش شرح AI */
-  const head = ex.ai ? '<div class="why-t">ليه؟</div>' : '';
+  /* b123: «ليه؟» عنوان ظاهر دايمًا — الشرح نفسه ممكن يكون محلي أو من الموديل */
+  const head = '<div class="why-t">ليه؟</div>';
   return `<div class="why">${head}${lines.map((x) => `<div class="why-l">${bdi(x)}</div>`).join('')}</div>`;
 }
 /* 52: «الصح:» كانت بتسقط علامة الاستفهام — الجملة تتعرض كاملة بعلامتها */
@@ -17240,7 +17255,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.430';
+const APP_VER = '5.431';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -17880,18 +17895,24 @@ function bind() {
       sfx('no'); haptic([18, 40, 18]);
     }
     render();
-    setTimeout(() => {
-      quiz.i++; quiz.picked = null;
-      if (quiz.i >= quiz.qs.length) {
-        quiz.end = Date.now();
-        const pct = Math.round((quiz.correct / quiz.qs.length) * 100);
-        S.quizBest = S.quizBest || {};
-        if (pct > (S.quizBest[quiz.topic] || 0)) S.quizBest[quiz.topic] = pct;
-        save();
-        if (pct >= 80) burst();
-      }
-      render();
-    }, ok ? 750 : 1500);
+  }));
+  /* b123: مفيش انتقال غير لما «التالي» يتداس — خطوة واحدة بس مهما اتداس مرتين بسرعة */
+  app.querySelectorAll('[data-optnext]').forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!quiz || quiz.picked === null) return;
+    if (quiz.step) return;
+    quiz.step = 1;
+    quiz.i++; quiz.picked = null;
+    if (quiz.i >= quiz.qs.length) {
+      quiz.end = Date.now();
+      const pct = Math.round((quiz.correct / quiz.qs.length) * 100);
+      S.quizBest = S.quizBest || {};
+      if (pct > (S.quizBest[quiz.topic] || 0)) S.quizBest[quiz.topic] = pct;
+      save();
+      if (pct >= 80) burst();
+    }
+    quiz.step = 0;
+    render();
   }));
   const qa = $('#quizAgain'); if (qa) qa.addEventListener('click', () => startQuiz(quiz.topic));
   if (quiz && quiz.qs[quiz.i] && quiz.qs[quiz.i].kind === 'listen' && quiz.spokeFor !== quiz.i) {
