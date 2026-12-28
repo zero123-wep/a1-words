@@ -1502,7 +1502,9 @@ check('شاشة say: نوع «إجابة» ما بيعرضش جملة إنجلي
 
 check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» ولا «كلمة زيادة»', () => {
   const h = LFG.html;
-  const mod = h.slice(h.indexOf('function tsayModalHtml('), h.indexOf('function screenTSay('))
+  const rec = h.slice(h.indexOf('function recFeedback('), h.indexOf('function speechPanel('));
+  /* b53: المودال بقيرسم جسمه من recFeedback — الفحص بيشمل المكوّن نفسه */
+  const mod = (h.slice(h.indexOf('function tsayModalHtml('), h.indexOf('function screenTSay(')) + rec)
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');   /* التعليقات مش عرض */
   assert(mod.length > 500, 'tsayModalHtml مش موجودة');
   assert(!/pct/.test(mod), 'لسه فيه pct في مودال النطق');
@@ -1853,13 +1855,17 @@ check('الشرط الحتمي: صيغ مقبولة لكل بند + كلمتين
 
 check('الحكم على الشاشة: «تمام»/«قربت» بس + محاولة تانية + مفيش نسبة', () => {
   const h = LFG.html;
-  const pan = h.slice(h.indexOf('function speechPanel('), h.indexOf('function speakCheck('))
+  const rec = h.slice(h.indexOf('function recFeedback('), h.indexOf('function speechPanel('));
+  const pan = (h.slice(h.indexOf('function speechPanel('), h.indexOf('function speakCheck(')) + rec)
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-  assert(/ok \? 'تمام' : 'قربت'/.test(pan), 'الليبلات مش «تمام»/«قربت»');
+  assert(/ok \? 'تمام' : \(heard \? 'قربت' : 'سمعتك'\)/.test(pan), 'الليبلات مش «تمام»/«قربت»');
   assert(!/جرّب تقول/.test(pan), '«جرّب تقول» رجع للتلميح');
+  /* b53: «محتاج تصحيح» مش من كلام المكوّن — العنوان «تمام»/«قربت»/«سمعتك» بس */
+  const recOnly = rec.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert(!/محتاج تصحيح/.test(recOnly), 'مودال النطق لسه بيقول «محتاج تصحيح»');
   assert(/بستراجع الإجابة/.test(pan), 'حالة الانتظار مش معروضة');
   assert(!/محتاج تصحيح/.test(pan), 'لسه فيه «محتاج تصحيح» في اللوحة');
-  const modal = h.slice(h.indexOf('function tsayModalHtml('), h.indexOf('function screenTSay('))
+  const modal = (h.slice(h.indexOf('function tsayModalHtml('), h.indexOf('function screenTSay(')) + rec)
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   assert(/قربت/.test(modal), 'مودال النطق لسه بيقول «محتاج تصحيح»');
   assert(!/٪|pct|من \$\{fmt/.test(pan), 'لسه فيه نسبة أو «x من y»');
@@ -2200,7 +2206,8 @@ check('b29: حكم النطق محلي لما الموديل يقع (تمام / 
   assert(/miss\.length === 0 && extra <= 1/.test(g), 'مفيش شرط المطابقة الواضحة');
   assert(/miss: miss\[0\]/.test(g), 'الكلمة الناقصة مش بترجع باسمها');
   assert(/kind: 'heard'/.test(g), 'مفيش حالة «سمعتك»');
-  const mod = src.slice(src.indexOf('function tsayModalHtml('), src.indexOf('function screenTSay('))
+  const rec = src.slice(src.indexOf('function recFeedback('), src.indexOf('function speechPanel('));
+  const mod = (src.slice(src.indexOf('function tsayModalHtml('), src.indexOf('function screenTSay(')) + rec)
     .replace(/\/\*[\s\S]*?\*\//g, '');
   assert(/missWord/.test(mod) && /سمعتك/.test(mod), 'المودال مش بيعرض الحالتين');
   assert(!/مش متاح|مش قادر أراجع/.test(mod), 'المودال لسه فيه منع');
@@ -2628,6 +2635,58 @@ check('b36: قسم «النماذج» بيقرا من سجل نداءات حقي
   assert(/آخر نداء/.test(src) && /لسه ماتناداش/.test(src) && /الأكتر استخدامًا/.test(src), 'نصوص الحالة ناقصة');
   assert(/lastModel/.test(src) && /provider: _prov, model: _model/.test(src), 'اسم الموديل مش بيتسجل');
   return 'سجل حقيقي + نقطة من الحالة + أكتر استخدامًا';
+});
+
+check('b53b: التوصية بتبعت الغلطات والكتالوج كاملين + الـid المرفوض بيتبدّل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* النداء بيمشي بالرسالة كاملة — القص عند ٩٠٠ كان بيقطع آخر الرسالة */
+  assert(/aiCall\(coachMsgs\(msg, 6000\)/.test(src), 'الرسالة لسه بتتقص عند ٩٠٠');
+  assert(/String\(userText \|\| ''\)\.slice\(0, lim\)/.test(src), 'القص مش متحكم فيه');
+  /* آخر الرسالة فيه الغلطات والكتالوج */
+  const a = src.indexOf("const msg = 'TASK: pick ONE lesson");
+  const b = src.indexOf("aiQueue(() => aiCall(coachMsgs(msg", a);
+  const body = src.slice(a, b);
+  assert(/CATALOG:/.test(body) && /LAST MISTAKES \(newest first\):/.test(body), 'الكتالوج أو الغلطات مش في الرسالة');
+  const kick = src.slice(src.indexOf('function recoKick('), b);
+  assert(/misTxt/.test(body) && /const misTxt = f\.mistakes\.length/.test(kick), 'الغلطات مش متوصّلة بالرسالة');
+  assert(body.indexOf('CATALOG:') < body.indexOf('LAST MISTAKES'), 'ترتيب الرسالة اتغيّر');
+  /* الـid لازم يكون في الكتالوج، والمُحقِّق بيطبّعه */
+  assert(/opt\.ids\.indexOf\(j\.lesson_id\) < 0/.test(src), 'مفيش تحقق من الـid');
+  assert(/replace\(\/\[\\\[\\\]\\"'\`\\s\]\/g, ''\)/.test(src), 'الـid مش بيتطبّع');
+  assert(/ids: recoIds/.test(src), 'قايمة الـid مش مبعوتة للمُحقِّق');
+  assert(/قال الدفتر فاضي وفيه غلطات/.test(src), '«الدفتر فاضي» مش مرفوض');
+  return 'payload كامل + تحقق id + رفض «الدفتر فاضي»';
+});
+
+check('b53a: تعليمات واحدة + مُحقِّق واحد لكل الموديلات', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* تعليمات واحدة بتستخدمها كل النداءات */
+  assert(/const AI_SPEC = \{/.test(src), 'مفيش AI_SPEC');
+  assert(/const sys = \(AI_SPEC\.sys \+ ' ' \+ AI_SPEC\.style\)/.test(src), 'التعليمات مش من AI_SPEC');
+  assert(!/const sys = TUTOR_IDENTITY\.slice/.test(src), 'لسه فيه نسخة تعليمات قديمة');
+  assert(/spec: AI_SPEC\.id/.test(src), 'الـspec مش مبعوت مع النداء');
+  /* مُحقِّق واحد + الرد المرفوض بيتبدّل بموديل تاني */
+  assert(/function validateReply\(raw, opt\)/.test(src), 'مفيش validateReply');
+  assert(/kind: 'bad-schema'/.test(src), 'الرد المرفوض مش بيروح لموديل تاني');
+  assert(src.indexOf('validateReply(c, opt)') > 0 && src.indexOf('res(String(_v.text))') > 0, 'المُحقِّق مش على مسار الرد');
+  /* اختبار حقيقي للمُحقِّق */
+  const a = src.indexOf('const TUTOR_IDENTITY');
+  const v0 = src.indexOf('function validateReply(raw, opt)');
+  const b = src.indexOf('\n}\n', v0) + 3;
+  const code = src.slice(a, b);
+  const api = new Function(code + '; return { validateReply: validateReply, aiSpecNorm: aiSpecNorm, AI_SPEC: AI_SPEC };')();
+  const good = api.validateReply('  ```json\n{"ok":true}\n```  ', { expect: 'json' });
+  assert(good.ok && good.json.ok === true, 'JSON سليم اترفض');
+  const bad = api.validateReply('مش عارف أرد', { expect: 'json' });
+  assert(!bad.ok && bad.why === 'مش JSON', 'رد مش JSON عدّى');
+  const broken = api.validateReply('{ "a": ', { expect: 'json' });
+  assert(!broken.ok, 'JSON بايظ عدّى');
+  const empty = api.validateReply('   ', {});
+  assert(!empty.ok && empty.why === 'رد فاضي', 'الرد الفاضي عدّى');
+  const plain = api.validateReply('TASK: الجملة صح', {});
+  assert(plain.ok && plain.text === 'الجملة صح', 'المُطبِّع مش شايل البادئة');
+  assert(api.AI_SPEC.sys === api.aiSpecNorm(api.AI_SPEC.sys) && api.AI_SPEC.id, 'الـspec مش متسق');
+  return 'AI_SPEC + validateReply + تبديل الموديل';
 });
 
 check('b36h: الكتابة بتقبل المرادف وأشكال الأرقام (fast/quick · 4th/fourth)', () => {

@@ -1378,12 +1378,15 @@ function recoKick() {
       + 'CURRENT UNIT: ' + f.unitNow + '\n'
       + 'LAST MISTAKES (newest first):\n' + misTxt
       + (RECO_FIX ? ('\n' + RECO_FIX) : '');
-    aiQueue(() => aiCall(coachMsgs(msg), { timeout: 16000, maxTokens: 260, tag: 'reco' }), 0).then((raw) => {
+    const recoIds = f.cat.reduce((a, sk) => a.concat(sk.lessons.map((l) => String(l.id))), []);
+    aiQueue(() => aiCall(coachMsgs(msg, 6000), { timeout: 16000, maxTokens: 260, tag: 'reco', expect: 'json', ids: recoIds }), 0).then((raw) => {
       RECO_BUSY = 0;
       const o = recoParse(raw);
       if (!o) { aiUseBad('reco', 'رد غير مقروء'); return; }
       /* b33: «مفيش درس مطابق» = الكارت يفضل محسوب، مفيش توجيه لدرس غلط */
       if (!o.lesson_id || /^(none|لا|لا يوجد|-)$/i.test(o.lesson_id)) { aiUseBad('reco', 'الموديل قال مفيش درس'); return; }
+      /* b53: «الدفتر فاضي» مرفوض لو الدفتر فيه غلطات — الرد مايتعرضش */
+      if (f.mistakes.length && /الدفتر فاضي|مفيش غلطات|لا توجد أخطاء|no mistakes/i.test(String(o.line || '') + ' ' + String(o.evidence || ''))) { aiUseBad('reco', 'قال الدفتر فاضي وفيه غلطات'); return; }
       if (/مش مطابق|مفيش درس|أقرب درس|اقرب درس/.test(o.line || '')) { aiUseBad('reco', 'سطر مرفوض'); return; }
       if (!recoLineOk(o.line)) { aiUseBad('reco', 'سطر مرفوض'); return; }
       const hit = recoFind(o);
@@ -4862,6 +4865,28 @@ function srDiffUI(heard, correct) {
     same: false, far: false
   };
 }
+/* b53 — مكوّن التسجيل الواحد: كل مكان فيه مايك بيرسم من هنا.
+   نفس العنوان («تمام — سمعتك صح» / «تمام» / «قربت») + «اللي سمعته» + «الصح» + الفرق معلّم
+   + «دوس المايك وقولها تاني» + «تمام — كمّل بالكتابة». مفيش تصحيح من غير «الصح». */
+function recFeedback(res, opts) {
+  const o = opts || {};
+  const heard = String((res && (res.heard || res.said || res.text)) || '').trim();
+  const correct = String(o.correct || (res && (res.target || res.say || res.correct)) || '').trim();
+  const verdict = (res && res.verdict) || null;
+  const unavail = !!(verdict && verdict.unavailable);
+  const ok = unavail ? false : (verdict ? !!verdict.ok : !!(res && res.ok));
+  const d = srDiffUI(heard, correct);
+  const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : (o.note ? [o.note] : []);
+  const title = d.same ? 'تمام — سمعتك صح' : (ok ? 'تمام' : (heard ? 'قربت' : 'سمعتك'));
+  const retry = o.retry === false ? '' : `<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" ${o.retryAttr || 'data-recagain'}="1">دوس المايك وقولها تاني</button>`;
+  const skip = o.skip === false ? '' : `<button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" ${o.skipAttr || 'data-recwrite'}="1">${o.skipLabel || 'تمام — كمّل بالكتابة'}</button>`;
+  return `<div data-recfeedback="1">
+    <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${title}</div>
+    ${d.html}
+    ${notes.slice(0, 1).map((n) => `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:10px 0 0">${bdi(n)}</div>`).join('')}
+    ${(retry || skip) ? `<div style="display:flex;gap:9px;margin-top:16px">${retry}${skip}</div>` : ''}
+  </div>`;
+}
 function speechPanel(res, opts) {
   const o = opts || {};
   if (!res) return '';
@@ -4889,11 +4914,10 @@ function speechPanel(res, opts) {
   if (pending) return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b><span class="spin"></span> بستراجع الإجابة…</b>
     ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}</div>`;
   /* مفيش «مش متاح»: لو الموديل ما حكمش، بنقول «سمعتك» واللي اتسمع — المستخدم يخرج عارف حاجة */
-  return `<div class="fb ${unavail ? '' : (ok ? 'ok' : 'warn')}">
-    <b>${unavail ? 'سمعتك' : (ok ? 'تمام' : 'قربت')}</b>
-    ${res.heard ? srDiffUI(res.heard, res.target || '').html : ''}
-    ${notes.slice(0, 1).map((n) => `<span class="fbline" style="margin-top:6px">${bdi(n)}</span>`).join('')}
-    ${o.note ? `<span class="fbline" style="margin-top:6px">${o.note}</span>` : ''}
+  /* b53: نفس مكوّن التسجيل الواحد — تصحيح كامل في كل الشاشات، مش عنوان وخلاص */
+  return `<div class="fb ${unavail ? '' : (ok ? 'ok' : 'warn')}" style="display:block">
+    ${recFeedback({ heard: res.heard || '', target: res.target || '', ok: ok, verdict: verdict },
+      { retryAttr: 'data-scheck', skip: false, note: o.note || '' })}
   </div>`;
 }
 function speakCheck(target) {
@@ -12796,8 +12820,11 @@ function coachCtxMsg() {
   const s = stepBlock();
   return (c + s).slice(0, 1150) || 'LEARNER CONTEXT: new learner, no activity yet.';
 }
-function coachMsgs(userText) {
-  return [{ role: 'system', content: coachSys().slice(0, 1150) }, { role: 'system', content: coachCtxMsg() }, { role: 'user', content: String(userText || '').slice(0, 900) }];
+function coachMsgs(userText, max) {
+  /* b53 P0: القص عند ٩٠٠ حرف كان بيقطع CATALOG وLAST MISTAKES (آخر الرسالة) —
+     فالموديل كان بيرد «الدفتر فاضي» والدفتر فيه ٦ غلطات. النداء بيبعت الرسالة كاملة. */
+  const lim = Number(max) || 900;
+  return [{ role: 'system', content: coachSys().slice(0, 1150) }, { role: 'system', content: coachCtxMsg() }, { role: 'user', content: String(userText || '').slice(0, lim) }];
 }
 
 /* مدرّب محادثة حقيقي: اسم المتعلّم من حسابه، هدف الجلسة، تصحيح، صعوبة متزايدة — سطر إنجليزي واحد بس */
@@ -12962,7 +12989,7 @@ function aiPost(ep, msgs, ms, opt) {
     fetch(url, {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined }),
+      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined, spec: AI_SPEC.id }),
       signal: ctl.signal
     }).then((r) => {
       if (!r.ok) {
@@ -12990,9 +13017,14 @@ function aiPost(ep, msgs, ms, opt) {
         : (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
       const _model = String((j && (j.model || j.model_id || (j.meta && j.meta.model))) || '');
       const _prov = String((j && (j.provider || j.provider_name)) || (ep && ep.name) || '');
-      if (!c) { try { aiUseRec(tag0, false, 'رد فاضي', { provider: _prov, model: _model }); } catch (e3) {} rej(new Error('empty')); return; }
+      const _v = validateReply(c, opt);
+      if (!_v.ok) {
+        try { aiUseRec(tag0, false, _v.why, { provider: _prov, model: _model }); } catch (e3) {}
+        /* b53: المُحقِّق رفض الشكل — الرد مايتعرضش، والموديل اللي بعده بياخد نفس التعليمات */
+        rej(Object.assign(new Error('bad-schema'), { status: 0, kind: 'bad-schema', why: _v.why })); return;
+      }
       try { aiUseRec(tag0, true, '', { provider: _prov, model: _model }); } catch (e3) {}
-      res(String(c));
+      res(String(_v.text));
     }).catch((e) => {
       if (done) return;
       done = true; clearTimeout(t);
@@ -13037,9 +13069,46 @@ function aiTalkOn() { try { return navigator.onLine !== false && !!aiEndpoint();
 const TUTOR_IDENTITY = 'إنت مدرّس إنجليزي لمتعلم مصري مستواه A1. اشرح بالعامية المصرية القصيرة، والإنجليزي للجملة المصححة بس. '
   + 'أي ملاحظة لازم تعيد صياغة جملة الطالب بعد التصحيح، مش القاعدة لوحدها. ممنوع تسأل أسئلة، وممنوع تكرر نفس الملاحظة، وأقصى ٣ ملاحظات. '
   + 'لو الإجابة صح متخترعش غلط.';
+/* b53 — تعليمات واحدة لكل الموديلات، schema واحد، مُحقِّق واحد.
+   كل نداء (توصية · تصحيح كتابة · محادثة · نطق · شرح) بياخد نفس AI_SPEC.sys ونفس الشكل.
+   رد مش على الشكل = يترفض ويتبدّل بموديل تاني بنفس التعليمات — مايتعدّلش ولا يتعرض زي ما هو. */
+const AI_SPEC = {
+  id: 'a1-v1',
+  sys: TUTOR_IDENTITY,
+  style: 'عامية مصرية قصيرة · إنجليزي في الجملة المصححة بس · مفيش أسئلة · أقصى ٣ ملاحظات',
+  max: 900
+};
+function aiSpecNorm(raw) {
+  let t = String(raw == null ? '' : raw);
+  t = t.replace(/```[a-zA-Z]*\n?/g, '').replace(/```/g, '');
+  t = t.replace(/^\s*(TASK|OUTPUT|ASSISTANT|SYSTEM)\s*:\s*/i, '');
+  t = t.replace(/\r/g, '');
+  t = t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return t;
+}
+function validateReply(raw, opt) {
+  const t = aiSpecNorm(raw);
+  if (!t) return { ok: false, why: 'رد فاضي', text: '' };
+  if (t.length > AI_SPEC.max * 3) return { ok: false, why: 'رد طويل', text: t.slice(0, AI_SPEC.max * 3) };
+  if (opt && opt.expect === 'json') {
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0 || b <= a) return { ok: false, why: 'مش JSON', text: t };
+    let j = null;
+    try { j = JSON.parse(t.slice(a, b + 1)); } catch (e) { return { ok: false, why: 'JSON بايظ', text: t }; }
+    if (!j || typeof j !== 'object') return { ok: false, why: 'JSON بايظ', text: t };
+    /* b53: الـid بيتطبّع (أقواس/علامات تنصيص/مسافات) ويتأكد إنه في الكتالوج قبل ما يعدي */
+    if (j.lesson_id != null) j.lesson_id = String(j.lesson_id).replace(/[\[\]\"'`\s]/g, '');
+    if (opt && Array.isArray(opt.ids) && opt.ids.length && j.lesson_id && !/^(none|-)?$/i.test(j.lesson_id) && opt.ids.indexOf(j.lesson_id) < 0) {
+      return { ok: false, why: 'id مش في الكتالوج', text: t, json: j };
+    }
+    return { ok: true, why: '', text: t, json: j };
+  }
+  return { ok: true, why: '', text: t };
+}
 function tutorMsgs(msgs) {
   const arr = (Array.isArray(msgs) ? msgs : []).map((m) => ({ role: m && m.role, content: String(m && m.content == null ? '' : m.content) }));
-  const sys = TUTOR_IDENTITY.slice(0, 1000);
+  /* b53: نفس التعليمات لكل موديل — مفيش نسخة تعليمات لكل مسار */
+  const sys = (AI_SPEC.sys + ' ' + AI_SPEC.style).slice(0, 1000);
   const i = arr.findIndex((m) => m.role === 'system');
   if (arr.length < 8) {
     const k = arr.findIndex((m) => m.role === 'system');
@@ -14557,12 +14626,13 @@ function tsayModalHtml(S0) {
   /* «الصح» = جملة الموديل، أو جملة الموقف لو الموديل ما رجّعهاش — التصحيح يبان دايمًا */
   const correctSay = fix || String(((S0 && S0.list && S0.list[S0.i]) || {}).say || '');
   const du = srDiffUI(heard, correctSay);
+  /* b53: جسم المودال من نفس المكوّن الواحد — مفيش مودال بيتصرف لوحده */
+  const rec = recFeedback({ heard: heard, target: correctSay, ok: ok, why: note, verdict: (missWord ? { ok: false, notes: ['كلمة «' + missWord + '» ما وصلتش'] } : null) },
+    { retryAttr: 'data-tsaymodalretry', skipAttr: 'data-tsaymodalok', retry: !ok, skip: !ok });
   return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
     ${badge(ok ? 'ok' : 'mid', ok ? 'check' : (heardOnly ? 'vol' : 'pen'))}
-    <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${du.same ? 'تمام — سمعتك صح' : (ok ? 'تمام' : (heardOnly ? 'سمعتك' : (missWord ? 'كلمة «' + escH(missWord) + '» ما وصلتش' : 'قربت')))}</div>
-    ${du.html}
-    ${note ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:10px 0 0">${bdi(note)}</div>` : ''}
-    ${ok ? acts('ok', false) : `<div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1">دوس المايك وقولها تاني</button><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" data-tsaymodalok="1">تمام — كمّل بالكتابة</button></div>`}
+    ${rec}
+    ${ok ? acts('ok', false) : ''}
   </div></div>`;
 }
 function screenTSay() {
@@ -15960,6 +16030,9 @@ function hashOf(r) {
   if (r.name === 'lessonrun') return '#/lessonrun/' + r.id;
   if (r.name === 'speed') return '#/speed';
   if (r.name === 'lflow') return '#/lflow/' + encodeURIComponent(r.k) + '/' + encodeURIComponent(r.id);
+  /* b53 P0: أي رف في المكتبة كان بيطلع #/sentunit وده مش في parseHash → 404.
+     المسار الواحد بقى #/shelf/<n> زي ما parseHash بيقراه. */
+  if (r.name === 'sentunit') return '#/shelf/' + (Number(r.n) || 1);
   return '#/' + r.name;
 }
 function parseHash() {
@@ -15973,6 +16046,10 @@ function parseHash() {
   if (h === 'skills') return { name: 'skills' };
   if (h === 'book') return { name: 'book' };
   if (h.startsWith('shelf/')) return { name: 'sentunit', n: +h.slice(6) || 1 };
+  if (h === 'shelf') return { name: 'sentunit', n: 1 };
+  /* روابط قديمة/مكتوبة بالإيد بـsentunit كانت بتضرب 404 — بتروح للرف الصح */
+  if (h.startsWith('sentunit/')) return { name: 'sentunit', n: +h.slice(9) || 1 };
+  if (h === 'sentunit') return { name: 'sentunit', n: 1 };
   /* 38: روابط قديمة كانت بتطلع «الصفحة دي مش موجودة» — بتروح لمكانها الحقيقي */
   if (h === 'mistakes' || h === 'mistake') return { name: 'book' };
   if (h === 'phrases' || h === 'phrase') return { name: 'sent' };
