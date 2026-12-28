@@ -12529,7 +12529,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.293';
+const APP_VER = '5.294';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
