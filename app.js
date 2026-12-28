@@ -1897,7 +1897,8 @@ function screenAuth() {
         <button class="alink" data-auth="go-recover">نسيت الباسورد؟</button>
       </div>`;
   } else if (v === 'up') {
-    body = `${authField('authMail', 'email', 'الإيميل', 'email')}
+    body = `${authField('authName', 'text', 'اسمك (اختياري)', 'name')}
+      ${authField('authMail', 'email', 'الإيميل', 'email')}
       ${authField('authPass', 'password', 'الباسورد (٦ حروف على الأقل)', 'new-password')}
       ${authMsgBlock()}
       ${authBtn('اعمل حسابي', 'up', true)}
@@ -1978,7 +1979,11 @@ function authDo(kind) {
     if (r && r.ok && CloudAuth.isIn()) {
       AUTH.name = (CloudAuth.user() && CloudAuth.user().email) ? String(CloudAuth.user().email).split('@')[0] : '';
       AUTH.view = kind === 'up' ? 'done' : (seenWelcome() ? 'done' : 'welcome');
-      if (kind === 'up') { markWelcome(); resetForNewAccount(); }
+      if (kind === 'up') {
+        markWelcome(); resetForNewAccount();
+        const nm = (document.getElementById('authName') || {}).value || '';
+        if (String(nm).trim()) { try { CloudAuth.setName(nm).then(() => { try { syncName(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+      }
       try { syncName(); } catch (e) {}
       AUTH.err = '';
       /* بعد الدخول: اسحب تقديم السحابة على طول (جهاز جديد) + شاشة المقارنة لو فيه تقدّم محلي */
@@ -1995,16 +2000,24 @@ function identityName() {
     const u = (typeof CloudAuth !== 'undefined' && CloudAuth.user) ? CloudAuth.user() : null;
     if (!u) return '';
     const m = u.user_metadata || {};
-    let n = m.full_name || m.name || m.display_name || m.first_name || '';
-    n = String(n || '').trim();
-    if (!n && u.email) {
-      n = String(u.email).split('@')[0].replace(/[._-]+/g, ' ').trim();
-      n = n.replace(/\d+/g, '').trim() || n;
-    }
-    if (n.length > 24) n = n.slice(0, 24);
-    return n;
+    const n = String(m.full_name || m.name || m.display_name || '').trim();
+    /* مفيش تخمين من الإيميل: «ba» مش اسم */
+    return n.slice(0, 24);
   } catch (e) { return ''; }
 }
+/* حفظ الاسم من الإعدادات — بيشتغل للحسابات القديمة كمان */
+function nameSave() {
+  const el = document.getElementById('myName');
+  const v = el ? String(el.value || '').trim() : '';
+  if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) { toast('ادخل بحسابك الأول'); return; }
+  if (CloudAuth.setName) {
+    CloudAuth.setName(v).then((r) => {
+      if (r && r.ok) { try { syncName(); } catch (e) {} toast(v ? 'الاسم اتحفظ' : 'الاسم اتشال'); render(); }
+      else toast('مقدرتش أحفظ الاسم — جرّب تاني');
+    }).catch(() => toast('مقدرتش أحفظ الاسم — جرّب تاني'));
+  }
+}
+
 function syncName() {
   try {
     const n = identityName();
@@ -2199,6 +2212,13 @@ function accountCard() {
   return `<div class="card" style="margin-top:14px;padding:16px">
     <div class="between"><b style="font-size:13.5px">الحساب</b><span class="kbd">${bdi(mail)}</span></div>
     <p class="kbd" style="margin-top:8px">آخر مزامنة: ${last || 'لسه'}${(typeof SyncQueue !== 'undefined' && SyncQueue.size()) ? ' · فيه ' + cnt(SyncQueue.size(), 'تغيير') + ' لسه ما اتزامنش' : ' · كله متزامن ✓'}</p>
+    <div style="margin-top:12px">
+      <p class="kbd" style="margin-bottom:6px">اسمك (بيستخدمه المدرّب في المحادثة)</p>
+      <div style="display:flex;gap:8px">
+        <input id="myName" class="inp" type="text" autocomplete="name" placeholder="اكتب اسمك" value="${escH(identityName() || '')}" style="flex:1;padding:11px">
+        <button class="btn primary" data-namesave="1" style="padding:11px 16px">حفظ</button>
+      </div>
+    </div>
     <div style="display:flex;gap:8px;margin-top:10px">
       <button class="btn primary" data-acc="sync" style="flex:1;padding:11px">زامن دلوقتي</button>
       <button class="btn" data-acc="out" style="flex:1;padding:11px">خروج</button>
@@ -2273,7 +2293,8 @@ document.addEventListener('click', (e) => {
   const bk = e.target.closest && e.target.closest('[data-bk]');
   if (bk) { e.preventDefault(); backupDo(bk.getAttribute('data-bk')); return; }
   const b = e.target.closest && e.target.closest('[data-acc]');
-  if (b) { e.preventDefault(); accDo(b.getAttribute('data-acc')); }
+  if (b) { e.preventDefault(); accDo(b.getAttribute('data-acc')); return; }
+  if (e.target.closest && e.target.closest('[data-namesave]')) { e.preventDefault(); nameSave(); return; }
 });
 
 function screenSettings() {
@@ -10125,13 +10146,13 @@ function coachSys() {
   const base = (typeof AI_SYS === 'string') ? AI_SYS : '';
   const c = coachContext();
   return base + ' You always receive a LEARNER CONTEXT block about this learner, and sometimes a CURRENT STEP block. Rules:'
-    + ' (1) If CURRENT STEP type is write or speak (an OPEN task), never call the learner answer wrong for not matching one fixed sentence. Judge only clear mistakes (missing verb be, wrong preposition, word order) and say what to fix in one line.'
+    + ' (1) For an OPEN task (write/speak), never call the answer wrong for not matching one sentence. Judge only clear mistakes (missing be, wrong preposition, word order) and say the fix in one line.'
     + ' (2) If you show a model sentence for an open task, label it exactly «مثال» and never «الصح».'
     + ' (3) Only when CURRENT STEP type is choice may you say «الصح» and name the right option.'
     + ' (4) When the learner talks about progress, name the exact thing he finished today with its score from LEARNER CONTEXT.'
     + ' (5) Never invent numbers or activities that are not in the blocks.'
     + ' (6) Keep it short and friendly: A1 English for examples, Egyptian Arabic for explanation, max 45 words.'
-    + ' (7) Some words have no written pronunciation in the data. Never invent a transliteration: if PRONUNCIATION is absent for a word, tell the learner to use the listen button instead.';
+    + ' (7) Never invent a transliteration: if PRONUNCIATION is absent, tell him to use the listen button.';
 }
 /* السياق في رسالة تانية — الدالة بترفض أي رسالة فوق ١٢٠٠ حرف */
 function coachCtxMsg() {
@@ -10143,12 +10164,28 @@ function coachMsgs(userText) {
   return [{ role: 'system', content: coachSys().slice(0, 1150) }, { role: 'system', content: coachCtxMsg() }, { role: 'user', content: String(userText || '').slice(0, 900) }];
 }
 
-const AI_TALK_SYS = 'You are a friendly ENGLISH conversation partner for an Egyptian A1 beginner. You teach English only: never mention the Arabic language, never talk about learning Arabic, and never comment on languages at all.'
-  + ' Speak only very simple A1 English: sentences of 8 words or fewer, at most two short sentences, then one easy question. Use everyday words he already met in his lessons. Never correct him now.'
-  + '\nReply in EXACTLY two lines and nothing else. Both lines are REQUIRED, never skip the second:'
-  + '\nEN: <your English line and question, 12 words max, English letters only>'
-  + '\nAR: <a full translation of your EN line into short Egyptian colloquial Arabic>';
-
+/* مدرّب محادثة حقيقي: اسم المتعلّم من حسابه، هدف الجلسة، تصحيح، صعوبة متزايدة — سطر إنجليزي واحد بس */
+const AI_TALK_SYS = 'You are a real English TUTOR running one short speaking session with an Egyptian A1 beginner named {NAME}. '
+  + 'Rules: (1) Speak only simple A1 English: at most two short sentences (8 words each), then ONE easy question. '
+  + '(2) If his sentence has a clear mistake (verb be, 3rd person s, past tense, preposition, word order), say it in ONE short line that starts with «قل: » and the corrected English, then one short question. Never lecture, never list rules. Never lecture, never list rules. '
+  + '(3) If his sentence is fine, say one short word and move to the next question. '
+  + '(4) Ask for a FULL sentence at least once every three turns. '
+  + '(5) Use the TARGET WORDS when they fit, and bring back a word he got wrong two turns later. '
+  + '(6) Get slightly harder as you go: longer question, then ask why. '
+  + '(7) Never invent a name, a number, a fact about him, or an activity he did not mention. '
+  + '(8) Output ONE line of English only - no Arabic, no translation, no labels.';
+/* الاسم من الحساب — مش بنسأله كل مرة */
+function talkName() {
+  try { const n = (typeof identityName === 'function') ? String(identityName() || '').trim() : ''; return n || 'the learner'; } catch (e) { return 'the learner'; }
+}
+/* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
+function talkSys(topicEn, extra) {
+  const words = (typeof TSB !== 'undefined' && topicEn) ? '' : '';
+  const base = String(AI_TALK_SYS).replace('{NAME}', talkName());
+  return (base + ' TOPIC: ' + String(topicEn || 'everyday English') + '.'
+    + ' Stay on this topic only: every line you say must be about it. If he moves to another subject, answer in one very short line and ask a simple question back about the same topic.'
+    + (extra ? ' ' + extra : '')).slice(0, 1150);
+}
 const AI_V3 = 'watch|play|study|like|live|work|want|need|eat|drink|read|write|speak|come|make|take|get|know|think|see|look|help|open|close|start|finish|love|hate|walk|run|swim|sleep|wear|buy|say|tell|give|use|try|carry|wash|fix|miss|pass|teach|cook|clean|drive|ride|sit|stand|feel|call|ask|answer|listen|travel|visit|learn|remember|forget|understand|change|choose|pay|send|bring|sing|dance|draw|paint|count|smile|fly|meet|leave|arrive|stop|turn|show|push|pull';
 const AI_RE3 = new RegExp('\\b(he|she|it)\\s+(not\\s+)?(' + AI_V3 + ')\\b', 'gi');
 const AI_GRAMMAR_TAGS = ['be', 'dont', 'has', '3s', 'q', 'an', 'apos', 'I', 'prep'];
@@ -10505,13 +10542,7 @@ function talkSend() {
   /* الدالة بترفض أي طلب فوق ٨ رسائل: بنقص الهيستوري بدل ما الطلب يترفض (system + ٦ = ٧) */
   const hist = TALK.msgs.slice(-6).map((m) => ({ role: m.role, content: m.content }));
   const talkCtx = (typeof coachContext === 'function') ? (' ' + coachContext()) : '';
-  const talkRules = ' Stay inside this topic only: every line you say must be about it. If he moves to another subject, answer in one very short line and ask a simple question back about the same topic. Never change the topic yourself.'
-    + ' You may mention, in one short English sentence, what he finished today (from LEARNER CONTEXT) before your question.'
-    + ' Never talk about the Arabic language or about learning Arabic: this is an English lesson.';
-  /* الدالة بترفض أي رسالة فوق ١٢٠٠ حرف — نفصل السياق في رسالة تانية */
-  /* موضوع الدرس بالإنجليزي: العربي في البرومبت كان بيخلي الموديل يفتكر إنه بيدرّس عربي */
-  const topicEn = String((TALK.t && (TALK.t.en || TALK.t.words)) || 'everyday English');
-  const sysA = (AI_TALK_SYS + ' Topic: ' + topicEn + '.' + talkRules).slice(0, 1150);
+  const sysA = talkSys(topicEn);
   const sysB = String(talkCtx || '').trim().slice(0, 1150);
   const msgs = [{ role: 'system', content: sysA }];
   if (sysB) msgs.push({ role: 'system', content: sysB });
@@ -10520,7 +10551,7 @@ function talkSend() {
   aiCall(msgs, { timeout: 15000 }).then((raw) => {
     const par = talkSplit(raw);
     const idx = TALK.msgs.length;
-    TALK.msgs.push({ role: 'assistant', content: par.en || 'Nice! Tell me more.', ar: par.ar });
+    TALK.msgs.push({ role: 'assistant', content: par.en || 'Nice! Tell me more.' });
     TALK.busy = false; render();
     if (!par.en || talkBadEn(par.en)) talkEnFix(idx);   // سطر عربي أو نقحرة = نعيد الطلب مرة واحدة
     /* الترجمة العربية اتشالت: مفيش نداء ترجمة خالص */
@@ -10662,7 +10693,7 @@ function talkEnFix(i) {
   const said = String((lastUser && lastUser.content) || 'hi').slice(0, 200);
   const topic = String((TALK.t && (TALK.t.en || TALK.t.words)) || 'everyday English');
   aiQueue(() => aiCall([
-    { role: 'system', content: 'You are a friendly ENGLISH partner for an Egyptian A1 beginner. Topic: ' + topic + '. Reply with EXACTLY two lines and nothing else.\nEN: one or two very simple English sentences (12 words max) plus one easy question. English words and English letters only: no Arabic, no Arabic words written in Latin letters (never ahlan, marhaba, shukran, kayfa, haluk), and never mention the Arabic language.\nAR: the same meaning in short Egyptian colloquial Arabic, one short line.' },
+    { role: 'system', content: talkSys(String((TALK && TALK.t && (TALK.t.en || TALK.t.words)) || 'everyday English'), 'Rewrite your last line as ONE English line only, English letters, 12 words max, then one easy question. No Arabic, no labels.') },
     { role: 'user', content: said }
   ], { timeout: 12000 }), 1).then((raw) => {
     if (!TALK) return;
@@ -10676,29 +10707,6 @@ function talkEnFix(i) {
     /* الترجمة العربية اتشالت */
   }).catch(() => { if (!TALK) return; TALK.err = 'مقدرتش أظبط السطر الإنجليزي — جرّب تكتب تاني.'; render(); });
 }
-/* «مش فاهم»: شرح بالعربي وإعادة صياغة السؤال أبسط، من غير ما المحادثة تتقطع */
-function talkWhy(i) {
-  if (!TALK || TALK.busy) return;
-  const m = TALK.msgs[i];
-  if (!m || m.role !== 'assistant') return;
-  if (TALK.why && TALK.why.i === i && TALK.why.text) { TALK.why = null; render(); return; }
-  TALK.whyBusy = i; render();
-  const msg = 'The English coach just said to an Egyptian A1 beginner: "' + String(m.content || '').slice(0, 240) + '".'
-    + '\nAnswer in Egyptian colloquial Arabic only, in at most 2 short lines:'
-    + '\n1) Say what it means in simple Arabic.'
-    + '\n2) Say the same question in a simpler way, and put that simple English question (8 words max) at the very end between «».';
-  aiQueue(() => aiCall([{ role: 'system', content: 'You help an Egyptian A1 beginner understand one short English line. Reply only in short Egyptian colloquial Arabic, and end with one very simple English question in «».' }, { role: 'user', content: msg }], { timeout: 14000 }), 1)
-    .then((raw) => {
-      if (!TALK) return;
-      TALK.whyBusy = null;
-      const clean = String(raw || '').replace(/```/g, '').trim().slice(0, 420);
-      if (!aiArOk(clean, 16)) { TALK.why = { i: i, text: 'مش قادر أشرحها دلوقتي. جرّب تسألني بطريقة تانية.' }; render(); return; }
-      TALK.why = { i: i, text: clean };
-      render();
-    })
-    .catch(() => { if (!TALK) return; TALK.whyBusy = null; TALK.why = { i: i, text: 'مش قادر أشرحها دلوقتي، النت فصل. جرّب تاني بعد شوية.' }; render(); });
-}
-/* التلميح العربي إلزامي: لو الموديل سابه، بنطلبه لوحده مرة، وبعدها fallback محلي قصير */
 function talkArFallback(t) {
   const a = (t && t.ar) ? String(t.ar) : 'الموضوع';
   return 'ده سؤال من المدرّب في موضوع «' + a + '». رد بجملة إنجليزي بسيطة.';
@@ -12611,7 +12619,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.297';
+const APP_VER = '5.298';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12849,7 +12857,6 @@ function bind() {
   const tSend = app.querySelector('[data-talksend]'); if (tSend) tSend.addEventListener('click', () => talkSend());
   const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { if (!TALK) return; if (TALK.end) { TALK = null; go('talk'); return; } if (TALK.call) callEnd(true); talkReview(); });
   const tDone = app.querySelector('[data-talkdone]'); if (tDone) tDone.addEventListener('click', () => { TALK = null; go('talk'); });
-  app.querySelectorAll('[data-talkwhy]').forEach((b) => b.addEventListener('click', () => talkWhy(+b.dataset.talkwhy)));
   app.querySelectorAll('[data-tsaystart]').forEach((b) => b.addEventListener('click', () => talkOpen(b.dataset.tsaystart)));
   const tNew = app.querySelector('[data-talknew]'); if (tNew) tNew.addEventListener('click', () => talkNewTopic());
   const tsayM = app.querySelector('[data-tsaymic]'); if (tsayM) tsayM.addEventListener('click', () => tsayListen());

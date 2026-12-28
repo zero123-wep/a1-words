@@ -129,6 +129,18 @@ var CloudAuth = {
     if (r.ok && r.body && r.body.access_token) this._store(r.body);
     return r;
   },
+  /* الاسم بيتحفظ في user_metadata.full_name — الشكل اللي identityName بيقراه */
+  async setName(name) {
+    const n = String(name || '').trim().slice(0, 40);
+    const s = this.session();
+    if (!s || !s.access_token) return { ok: false, reason: 'no_session' };
+    const r = await cloudAuth('user', { method: 'PUT', headers: { Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify({ data: { full_name: n } }) });
+    if (r.ok && r.body && r.body.user) {
+      const cur = this.session() || {};
+      cur.user = r.body.user; this.saveSession(cur);
+    }
+    return r;
+  },
   async signIn(email, password) {
     const r = await cloudAuth('token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email, password: password }) });
     if (r.ok) this._store(r.body);
