@@ -3734,6 +3734,7 @@ function screenSent() {
         <span style="flex:none;width:26px;font-size:13px;font-weight:900;color:var(--ink);text-align:center">${fmt(n)}</span>
         <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap">${shortName}</span>
         ${partTxt ? `<span style="flex:none;font-size:9.5px;font-weight:800;color:var(--muted);background:rgba(91,52,232,.08);border-radius:6px;padding:2px 6px">${partTxt}</span>` : ''}
+        ${deckIsDone(n) ? `<span style="flex:none;color:var(--violet);display:flex;align-items:center">${ico('check', 13)}</span>` : ''}
         <span style="flex:none;font-size:10.5px;font-weight:800;color:var(--violet)">${pctBar ? fmt(pctBar) + '٪' : ''}</span>
         <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
         ${pctBar ? `<i style="position:absolute;bottom:0;right:0;height:2px;width:${pctBar}%;background:var(--violet);border-radius:2px"></i>` : ''}
@@ -3749,6 +3750,7 @@ function screenSent() {
         ${ring}
         <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap">${shortName}</span>
         ${partTxt ? `<span style="flex:none;font-size:9.5px;font-weight:800;color:var(--muted);background:rgba(91,52,232,.08);border-radius:6px;padding:2px 6px">${partTxt}</span>` : ''}
+        ${deckIsDone(n) ? `<span style="flex:none;color:var(--violet);display:flex;align-items:center">${ico('check', 13)}</span>` : ''}
         ${pctTxt}
         <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
       </button>`;
@@ -3864,6 +3866,10 @@ function talkFitSize(en) {
   if (L <= 44) return 19;
   return 18;
 }
+/* b63: الرف بيتعلم «خلصته» لما توصل لآخر جملة */
+function deckDoneMap() { if (!S.deckDone || typeof S.deckDone !== 'object') S.deckDone = {}; return S.deckDone; }
+function deckMarkDone(n) { try { const m = deckDoneMap(); if (!m[n]) { m[n] = Date.now(); save(); } } catch (e) {} }
+function deckIsDone(n) { try { return !!deckDoneMap()[n]; } catch (e) { return false; } }
 function deckHtml(n, list) {
   const total = list.length;
   const i = Math.max(0, Math.min(total - 1, DECKI));
@@ -3899,7 +3905,9 @@ function deckHtml(n, list) {
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-bottom:22px">
       <div style="display:flex;gap:5px;direction:ltr">${dots}</div>
-      <span class="kbd" style="font-size:11.5px">اسحب يمين أو شمال</span>
+      ${(i === total - 1)
+        ? `<div style="text-align:center;margin-top:6px"><div style="font-size:13.5px;font-weight:800;color:var(--violet)">خلصت الرف ده ✓</div><button class="btn primary" style="margin-top:8px;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:800" data-go="sent">ارجع للرفوف</button></div>`
+        : `<span class="kbd" style="font-size:11.5px">اسحب يمين أو شمال</span>`}
     </div>
   </div>`;
 }
@@ -16199,7 +16207,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.362';
+const APP_VER = '5.363';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -16539,7 +16547,9 @@ function bind() {
       if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
       const list = sentOfShelf(+deck.dataset.deckshelf);
       if (!list.length) return;
-      DECKI = (dx < 0 ? DECKI + 1 : DECKI - 1 + list.length) % list.length;
+      /* b63: مفيش لف — آخر جملة هي النهاية وأول جملة هي البداية */
+      const nxt = Math.max(0, Math.min(list.length - 1, DECKI + (dx < 0 ? 1 : -1)));
+      if (nxt !== DECKI) { DECKI = nxt; if (DECKI === list.length - 1) deckMarkDone(+deck.dataset.deckshelf); }
       render();
     }, { passive: true });
   }

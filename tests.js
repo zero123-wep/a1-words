@@ -2660,6 +2660,18 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   return 'English only + قالب واحد';
 });
 
+check('b63: الرف مابيلفّش + حالة إتمام + علامة مقروء', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/% list\.length/.test(src), 'لسه فيه لف بالمودولو');
+  assert(/Math\.min\(list\.length - 1, DECKI \+ \(dx < 0 \? 1 : -1\)\)/.test(src), 'السحب مش محدود');
+  assert(/deckMarkDone/.test(src) && /deckIsDone/.test(src), 'مفيش تعليم مقروء');
+  const d = src.slice(src.indexOf('function deckHtml('), src.indexOf('function screenSentUnit('));
+  assert(/خلصت الرف ده/.test(d) && /ارجع للرفوف/.test(d), 'حالة الإتمام مش موجودة');
+  assert(/i === total - 1/.test(d), 'شرط آخر جملة مش موجود');
+  assert(/deckIsDone\(n\)/.test(src), 'علامة المقروء مش في القايمة');
+  return 'بدون لف + إتمام + علامة';
+});
+
 check('b61: تاب المحادثة يفتح حر + ترقيم نظيف', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/homeTalkStart\(''\)/.test(src) && /data-go="talk"/.test(src), 'تاب المحادثة مش بيفتح حر');
