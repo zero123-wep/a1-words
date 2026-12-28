@@ -822,14 +822,9 @@ async function cloudTelemetry(kind, data) {
       headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' },
       body: JSON.stringify(row)
     }, s.access_token);
-    /* جلسة بتاعة حساب اتمسح: القياس بيرجع 409 (FK) — نخرج من الجلسة القديمة بدل ما نفضل نكرر الخطأ */
-    if (!r.ok && r.status === 409) {
-      const b = r.body || {};
-      const txt = typeof b === 'string' ? b : JSON.stringify(b);
-      if (txt.indexOf('23503') > -1 || /foreign key/i.test(txt)) {
-        try { CloudAuth.saveSession(null); } catch (e) {}
-      }
-    }
+    /* b92: حدث قياس عمره ما يطلّع المستخدم بره — أي 409 هنا (FK أو تكرار) بيتجاهل الحدث وخلاص.
+       تسجيل الخروج كان بيحصل على 409 واحد، والمستخدم يلاقي نفسه بره الحساب من غير ما يعمل حاجة. */
+    if (!r.ok && r.status === 409) return false;
     return !!r.ok;
   } catch (e) { return false; }
 }

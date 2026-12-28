@@ -91,6 +91,37 @@ function attrsLatin(root) {
     return n;
   } catch (e) { return 0; }
 }
+/* b91: مسحة واحدة بدل ٤ مسحات كاملة على الشجرة بعد كل رسم.
+   نفس القواعد بالترتيب القديم: أرقام النص → خانات الصفر → الخصائص. */
+function sweepNumbers(root) {
+  try {
+    if (!root || !root.ownerDocument || !root.ownerDocument.createTreeWalker) return 0;
+    const w = root.ownerDocument.createTreeWalker(root, 1 | 4 /* SHOW_ELEMENT | SHOW_TEXT */, null);
+    let n = 0, node;
+    while ((node = w.nextNode())) {
+      if (node.nodeType === 3) {
+        const v = node.nodeValue;
+        if (!v || !AR_NUM_ANY.test(v)) continue;
+        const out = toLatDigits(v);
+        if (out !== v) { node.nodeValue = out; n++; }
+        continue;
+      }
+      /* عنصر: الخصائص أولًا (placeholder/aria-label/title) */
+      for (let j = 0; j < AR_ATTRS.length; j++) {
+        const av = node.getAttribute(AR_ATTRS[j]);
+        if (!av || !AR_NUM_ANY.test(av)) continue;
+        const out = toLatDigits(av);
+        if (out !== av) { node.setAttribute(AR_ATTRS[j], out); n++; }
+      }
+      /* خانة رقمية فاضية = «—» بدل الصفر */
+      if (!node.children || node.children.length === 0) {
+        const t = (node.textContent || '').trim();
+        if (t === '0' || t === '\u0660') { node.textContent = '\u2014'; n++; }
+      }
+    }
+    return n;
+  } catch (e) { return 0; }
+}
 function zeroSlots(root) {
   try {
     if (!root || !root.querySelectorAll) return 0;
@@ -1112,7 +1143,10 @@ function screenCleanup() {
   try { TALK = null; } catch (e) {}
 }
 /* b88: `pre` بتتنفّذ بعد التنظيف وقبل الرسم — أي حالة جديدة (زي TALK) بتتحط بعد ما screenCleanup بتفضّي القديمة */
-function go(name, params = {}, pre) { try { screenCleanup(); } catch (e) { failNote('تنظيف الشاشة', e); } if (typeof pre === 'function') { try { pre(); } catch (e) { failNote('تجهيز الشاشة', e); } } route = { name, ...params }; render(); }
+function go(name, params = {}, pre) {
+  /* b91: لو سايب حلقة قصة في وضع القراءة — موضع القراءة يتسجل قبل ما الشاشة تتغيّر */
+  try { if (route.name === 'storyep' && SEP && SEP.phase === 'read') { SEP.scroll = window.scrollY || 0; storyPosSet(); } } catch (e) {}
+  try { screenCleanup(); } catch (e) { failNote('تنظيف الشاشة', e); } if (typeof pre === 'function') { try { pre(); } catch (e) { failNote('تجهيز الشاشة', e); } } route = { name, ...params }; render(); }
 function renderNav() {
   const n = $('#nav');
   const cur = route.name === 'topic' ? 'words' : (route.name === 'tsay' || route.name === 'talk') ? 'talk' : route.name;
@@ -1829,9 +1863,9 @@ function screenHome() {
     <div class="md">
     <div class="head">
       <div class="l">
-        <div class="avatar">${name ? name.slice(0, 1) : ico('user', 20)}</div>
+        <div class="avatar">${name ? escH(name.slice(0, 1)) : ico('user', 20)}</div>
         <div style="min-width:0">
-          <div class="h3">أهلاً، ${shown}</div>
+          <div class="h3">أهلاً، ${escH(shown)}</div>
           <div class="sub">${today}</div>
         </div>
       </div>
@@ -2862,11 +2896,11 @@ function screenAuth() {
   } else if (v === 'done') {
     body = `<div class="auth-big">${ico('check', 28)}</div>
       <p class="auth-title">اتعمل حسابك ✓</p>
-      <p class="auth-note">أهلاً ${AUTH.name || AUTH.mail || ''} — كل حاجة جاهزة. تقدمك بقى محفوظ على حسابك.</p>
+      <p class="auth-note">أهلاً ${escH(AUTH.name || AUTH.mail || '')} — كل حاجة جاهزة. تقدمك بقى محفوظ على حسابك.</p>
       ${authBtn('يلا نبدأ', 'start', true)}`;
   } else if (v === 'welcome') {
     body = `<div class="auth-big">${ico('check', 28)}</div>
-      <p class="auth-title">أهلاً بيك ${AUTH.name || ''}</p>
+      <p class="auth-title">أهلاً بيك ${escH(AUTH.name || '')}</p>
       <p class="auth-note">حسابك متوصل — تقدمك هيتزامن تلقائي مع أي جهاز تفتح منه.</p>
       ${authBtn('يلا نبدأ', 'start', true)}`;
   }
@@ -5094,7 +5128,7 @@ function speechPanel(res, opts) {
   const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : [];
   const pending = !!(verdict && verdict.pending);
   if (pending) return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b><span class="spin"></span> بستراجع الإجابة…</b>
-    ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}</div>`;
+    ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${escH(res.heard)}»</span></span>` : ''}</div>`;
   /* مفيش «مش متاح»: لو الموديل ما حكمش، بنقول «سمعتك» واللي اتسمع — المستخدم يخرج عارف حاجة */
   /* b53: نفس مكوّن التسجيل الواحد — تصحيح كامل في كل الشاشات، مش عنوان وخلاص */
   return `<div class="fb ${unavail ? '' : (ok ? 'ok' : 'warn')}" style="display:block">
@@ -9515,10 +9549,39 @@ function screenStory() {
   </div>`;
 }
 
+window.addEventListener('scroll', () => {
+  try { if (route.name === 'storyep' && SEP && SEP.phase === 'read') SEP.scroll = window.scrollY || 0; } catch (e) {}
+}, { passive: true });
+/* b91: موضع القصة محفوظ — حلقة + سؤال + موضع القراءة، بصلاحية ٦ ساعات.
+   بعد ٦ ساعات (أو لو الحلقة اتغيّرت) الموضع القديم يتمسح، عشان مايفتحش نص تمرين من امبارح. */
+const STORY_POS_TTL = 6 * 3600 * 1000;
+function storyPosGet(n) {
+  try {
+    const p = S.storyPos;
+    if (!p || typeof p !== 'object') return null;
+    if (n != null && Number(p.n) !== Number(n)) return null;
+    if (!p.at || (Date.now() - Number(p.at)) > STORY_POS_TTL) return null;
+    return p;
+  } catch (e) { return null; }
+}
+function storyPosSet(extra) {
+  try {
+    const base = (SEP && SEP.n) ? { n: SEP.n, phase: SEP.phase, qi: SEP.qi || 0, ok: SEP.ok || 0, scroll: SEP.scroll || 0 } : {};
+    S.storyPos = { ...base, ...(extra || {}), at: Date.now() };
+    save();
+  } catch (e) { failNote('حفظ موضع القصة', e); }
+}
+function storyPosClear() { try { S.storyPos = null; save(); } catch (e) {} }
 function screenStoryEp(n) {
   const e = STORY.filter((x) => x.n === n)[0];
   if (!e) return screenStory();
-  if (!SEP || SEP.n !== n) SEP = { n: n, phase: 'read', qi: 0, picked: null, ok: 0, gloss: null, typed: '' };
+  if (!SEP || SEP.n !== n) {
+    const p = storyPosGet(n);
+    /* b91: رجّع الموضع لو لسه طازة وفيه سؤال بدأ — مش بنرجّع إجابة متعلمة ولا نص مكتوب */
+    SEP = (p && p.phase === 'q' && Number(p.qi) > 0)
+      ? { n: n, phase: 'q', qi: Math.min(Number(p.qi) || 0, (e.q || []).length - 1), picked: null, ok: Number(p.ok) || 0, gloss: null, typed: '' }
+      : { n: n, phase: 'read', qi: 0, picked: null, ok: 0, gloss: null, typed: '', scroll: (p && Number(p.scroll)) || 0 };
+  }
   if (SEP.phase === 'read') {
     return `<div class="screen">
       <div class="between" style="margin-bottom:8px">
@@ -9596,6 +9659,7 @@ function storyAnswer(i) {
 function storyNextQ() {
   const e = STORY.filter((x) => x.n === SEP.n)[0];
   SEP.qi++; SEP.picked = null;
+  storyPosSet();
   if (SEP.qi >= e.q.length) {
     const pct = Math.round((SEP.ok / e.q.length) * 100);
     if (!S.story) S.story = { done: {}, scores: {}, read: [] };
@@ -9604,6 +9668,7 @@ function storyNextQ() {
     if (!S.story.read) S.story.read = [];
     if (S.story.read.indexOf(e.n) < 0) S.story.read.push(e.n);
     save();
+    storyPosClear();   /* b91: الحلقة خلصت — مفيش موضع معلّق */
     toast(`خلصت الحلقة ${e.n} · ${pct}٪`);
     go('story');
     return;
@@ -10913,7 +10978,7 @@ function sndResHtml(res, cur, g) {
     </div>`;
   }
   return `<div class="fb" style="margin-top:12px;background:var(--surface2);color:var(--ink);border:1px solid var(--line)">
-    <b>المتصفح سمع «${res.heard || '…'}»</b>
+    <b>المتصفح سمع «${escH(res.heard || '…')}»</b>
     <span class="fbline">الكلمة مش من الاتنين دول. اسمع «الأصلي» تاني، وقولها ورا بعض بالتبادل.</span>
   </div>`;
 }
@@ -16612,7 +16677,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.394';
+const APP_VER = '5.397';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -16799,13 +16864,31 @@ function render() {
   else if (route.name === 'refs') html = screenRefs();
   else if (route.name === 'book') html = screenBook();
   else if (route.name === 'settings') html = screenSettings();
+  /* b90: الكتابة ما تتقطعش — الرسم بيمسح الخانة اللي بتكتب فيها، فبناخد التركيز والقيمة ونرجّعهم بعد الرسم */
+  const _foc = (() => {
+    try {
+      const a = document.activeElement;
+      if (!a || !app.contains(a) || !a.tagName) return null;
+      const tg = a.tagName;
+      if (tg !== 'INPUT' && tg !== 'TEXTAREA') return null;
+      return { id: a.id || '', value: String(a.value == null ? '' : a.value), s: a.selectionStart, e: a.selectionEnd };
+    } catch (e) { return null; }
+  })();
   app.innerHTML = html;
-  try { fixLtrDigits(app); } catch (e) { failNote('مسحة الأرقام', e); }
-  try { allDigitsLatin(app); } catch (e) { failNote('أرقام لاتينية', e); }
-  try { zeroSlots(app); } catch (e) { failNote('خانات الصفر', e); }
-  try { attrsLatin(app); } catch (e) { failNote('خصائص لاتينية', e); }
+  /* b91: مسحة واحدة للأرقام (نص + خانات + خصائص) بدل ٤ مرات على الشجرة كلها */
+  try { sweepNumbers(app); } catch (e) { failNote('مسحة الأرقام', e); }
   app.classList.toggle('still', sameRoute);
   bind();
+  if (_foc) {
+    try {
+      const n2 = _foc.id ? document.getElementById(_foc.id) : null;
+      if (n2 && n2.tagName === 'INPUT') {
+        if (n2.value !== _foc.value) n2.value = _foc.value;
+        if (document.activeElement !== n2) n2.focus({ preventScroll: true });
+        if (_foc.s != null && _foc.e != null) { try { n2.setSelectionRange(_foc.s, _foc.e); } catch (e2) {} }
+      }
+    } catch (e) { failNote('إرجاع التركيز', e); }
+  }
   /* b32: نداء التوصية بعد أول رسم — الموديل مش في المسار الحرج */
   if (route.name === 'home') { try { setTimeout(() => { try { recoKick(); } catch (e) {} }, 60); } catch (e) {} }
   /* b36: صوت الجملة بيشتغل لوحده أول ما التبويب يتفتح (الضغطة اللي فتحته gesture) */
@@ -17041,6 +17124,8 @@ function bind() {
   }
   /* الشاشة تفضل على آخر رسالة بعد كل رد */
   if (route.name === 'talk' && TALK) { try { const w = document.querySelector('.talkwrap'); if (w) w.scrollTop = w.scrollHeight; } catch (e) {} }
+  /* b91: رجّع مكان القراءة في حلقة القصة */
+  if (route.name === 'storyep' && SEP && SEP.phase === 'read' && SEP.scroll > 0) { try { const y = SEP.scroll; window.scrollTo(0, y); } catch (e) {} }
   app.querySelectorAll('[data-lfcheck]').forEach((b) => b.addEventListener('click', () => lfCheck()));
   app.querySelectorAll('[data-vplay]').forEach((b) => b.addEventListener('click', () => videoPlayInline(b)));
   const nseen = app.querySelector('[data-newseen]');
@@ -17403,7 +17488,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
   const dinp = app.querySelector('#dialInput'); if (dinp) dinp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dialCheck(); } });
   /* الحكاية */
   app.querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.story; if (n) storyStart(n); }));
-  const sqq = app.querySelector('[data-storyq]'); if (sqq) sqq.addEventListener('click', () => { SEP.phase = 'q'; SEP.qi = 0; SEP.picked = null; render(); });
+  const sqq = app.querySelector('[data-storyq]'); if (sqq) sqq.addEventListener('click', () => { SEP.phase = 'q'; SEP.qi = 0; SEP.picked = null; SEP.scroll = 0; storyPosSet(); render(); });
   const sback = app.querySelector('[data-storyback]'); if (sback) sback.addEventListener('click', () => { SEP.phase = 'read'; render(); });
   const ssay = app.querySelector('[data-storysay]'); if (ssay) ssay.addEventListener('click', () => { const e = STORY.filter((x) => x.n === SEP.n)[0]; speak(e.text); });
   const snx = app.querySelector('[data-storynext]'); if (snx) snx.addEventListener('click', storyNextQ);

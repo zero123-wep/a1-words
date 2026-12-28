@@ -805,7 +805,7 @@ const AR_D = /[\u0660-\u0669]/, AR_L = /[\u0600-\u065F\u066A-\u06FF]/, LAT = /[A
 check('B3: أي رقم جوه نص إنجليزي بقى لاتيني — مسحة على المنصة', () => {
   assert(/function ltrDigits\(/.test(html), 'مفيش دالة القاعدة ltrDigits');
   assert(/function fixLtrDigits\(/.test(html), 'مفيش المسحة fixLtrDigits');
-  assert(/fixLtrDigits\(app\)/.test(html), 'المسحة مش بتتنادى بعد الرسم');
+  assert(/sweepNumbers\(app\)/.test(html), 'المسحة مش بتتنادى بعد الرسم');
   /* الدالة نفسها: نفس الكود اللي بيشتغل في المتصفح */
   const src = (html.match(/const AR_DIGIT = [\s\S]*?\nfunction fixLtrDigits/) || [''])[0].replace(/\nfunction fixLtrDigits$/, '');
   const api = new Function(src + '; return { ltrDigits: ltrDigits };')();
@@ -1132,7 +1132,7 @@ check('الصفر: «—» في الخانة الرقمية و«مفيش» في 
 /* ---------- كل أرقام الواجهة لاتينية ---------- */
 check('الأرقام: كل واجهة المنصة لاتينية (33 يظهر 33 · 20 يظهر 20)', () => {
   assert(/function allDigitsLatin\(root\)/.test(html), 'allDigitsLatin مش موجودة');
-  assert(html.indexOf('allDigitsLatin(app)') >= 0, 'المسحة مش موصولة بالرسم');
+  assert(html.indexOf('sweepNumbers(app)') >= 0, 'المسحة مش موصولة بالرسم');
   assert(html.indexOf('arDigitsOnly(app)') < 0, 'المسحة الهندية القديمة لسه موصولة');
   const m = html.match(/function toLatDigits\(str\) \{[\s\S]*?\n\}/);
   assert(m, 'toLatDigits مش موجودة');
@@ -1210,7 +1210,7 @@ check('مفيش رقم هندي في placeholder أو aria-label أو title (ق�
   }
   assert(bad.length === 0, 'خصائص فيها أرقام هندية: ' + bad.slice(0, 5).join(' | '));
   assert(/function attrsLatin\(root\)/.test(html), 'attrsLatin مش موجودة');
-  assert(html.indexOf('attrsLatin(app)') >= 0, 'مسحة الخصائص مش موصولة');
+  assert(html.indexOf('sweepNumbers(app)') >= 0, 'مسحة الخصائص مش موصولة');
   return 'صفر خاصية فيها رقم هندي + المسحة موصولة';
 });
 
@@ -3362,7 +3362,7 @@ check('b85: الـTTS بينطق الرد + السؤال بالترتيب، وم
 check('b86: screenCleanup في go + RTL بـbdi + تجديد قسري على 401 + mistake_count صارم', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/function screenCleanup\(\)/.test(src), 'screenCleanup مش موجودة');
-  assert(/function go\(name, params = \{\}, pre\) \{ try \{ screenCleanup\(\); \}/.test(src), 'go مش بتنادي التنظيف');
+  assert(/function go\(name, params = \{\}, pre\) \{[\s\S]{0,400}?screenCleanup\(\); \}/.test(src), 'go مش بتنادي التنظيف');
   ['sndAbort', 'ttsStop', 'speechSynthesis.cancel', 'STT_TMR', 'AI_REC', 'GST_TIMER', 'PURL'].forEach((k) => {
     assert(src.slice(src.indexOf('function screenCleanup('), src.indexOf('function go(name')).indexOf(k) >= 0, 'التنظيف ناقص ' + k);
   });
@@ -3422,4 +3422,46 @@ check('b89: السؤال مرة واحدة · كل دروس القواعد لي�
   const miss = ids.filter((i) => !g[i] || !g[i].url);
   assert(ids.length === 31 && miss.length === 0, 'دروس بلا فيديو: ' + miss.join(','));
   return 'سؤال واحد + ٣١/٣١ فيديو';
+});
+
+check('b90: heard معزول · الرسم ما يقطعش الكتابة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('«${escH(res.heard || \'…\')}»') >= 0, 'heard لسه بيتحقن في بطاقة النتيجة');
+  assert(src.indexOf('«${escH(res.heard)}»') >= 0, 'heard لسه بيتحقن في سطر «سمعت»');
+  assert(src.indexOf('const _foc = (() => {') >= 0, 'مفيش حفظ للتركيز قبل الرسم');
+  assert(src.indexOf('n2.focus({ preventScroll: true })') >= 0, 'التركيز مش بيرجع بعد الرسم');
+  const r = src.slice(src.indexOf('const _foc = (() => {'), src.indexOf('const _foc = (() => {') + 900);
+  assert(r.indexOf('document.activeElement') >= 0 && r.indexOf("tg !== 'INPUT'") >= 0, 'الحفظ مش على الخانة المكتوب فيها');
+  return 'heard + تركيز';
+});
+
+check('b91: موضع القصة + SEP محفوظين بصلاحية · مسحة أرقام واحدة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function sweepNumbers(root)') >= 0, 'sweepNumbers مش موجودة');
+  assert(src.indexOf('sweepNumbers(app)') >= 0, 'المسحة مش موصولة بالرسم');
+  const r = src.slice(src.indexOf('app.innerHTML = html;'), src.indexOf('app.innerHTML = html;') + 600);
+  ['fixLtrDigits(app)', 'allDigitsLatin(app)', 'zeroSlots(app)', 'attrsLatin(app)'].forEach((k) => {
+    assert(r.indexOf(k) < 0, 'لسه فيه مسحة زيادة بعد الرسم: ' + k);
+  });
+  assert(src.indexOf('const STORY_POS_TTL = 6 * 3600 * 1000') >= 0, 'مفيش صلاحية لموضع القصة');
+  assert(src.indexOf('function storyPosGet(n)') >= 0 && src.indexOf('function storyPosSet(') >= 0, 'مفيش حفظ/قراءة للموضع');
+  const sep = src.slice(src.indexOf('function screenStoryEp(n)'), src.indexOf('function screenStoryEp(n)') + 700);
+  assert(sep.indexOf('storyPosGet(n)') >= 0, 'الحلقة مش بتقرا الموضع المحفوظ');
+  assert(src.indexOf('storyPosClear();   /* b91') >= 0, 'الموضع مش بيتمسح بعد ما الحلقة تخلص');
+  assert(src.indexOf('storyPosSet();') >= 0, 'الموضع مش بيتحفظ مع كل سؤال');
+  return 'موضع + مسحة واحدة';
+});
+
+check('b92: ٤٠٩ في القياس مايطلّعش المستخدم · قيم الشبكة معزولة', () => {
+  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  const tel = c.slice(c.indexOf('async function cloudTelemetry'), c.indexOf('function actLog('));
+  assert(tel.length > 200, 'cloudTelemetry مش موجودة');
+  assert(tel.indexOf('saveSession(null)') < 0, 'القياس لسه بيطلّع المستخدم بره على 409');
+  assert(tel.indexOf('r.status === 409') >= 0, 'مفيش تعامل مع 409');
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('أهلاً، ${escH(shown)}') >= 0, 'اسم الرئيسية لسه بيتحقن');
+  assert(src.indexOf('escH(AUTH.name || AUTH.mail || \'\')') >= 0, 'اسم شاشة الدخول لسه بيتحقن');
+  assert(src.indexOf("escH(AUTH.name || '')") >= 0, 'اسم شاشة الترحيب لسه بيتحقن');
+  assert(src.indexOf('escH(name.slice(0, 1))') >= 0, 'حرف الأفاتار لسه بيتحقن');
+  return '409 + ٤ مواضع حقن';
 });
