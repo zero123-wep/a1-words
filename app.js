@@ -9177,7 +9177,9 @@ function lfProg(k, id) {
   } catch (e) { return 0; }
 }
 function lfStart(k, id) {
-  const r = lfBuild(k, id);
+  /* لو راجع لنفس الدرس اللي سايبه في النص: نكمّل من مكانه بدل ما نرجّع من الأول */
+  const keep = LF && LF.k === k && String(LF.id) === String(id) && !LF.done && LF.i < (LF.steps || []).length;
+  const r = keep ? LF : lfBuild(k, id);
   if (!r) { toast('الدرس ده مش جاهز لسه'); return; }
   LF = r; go('lflow', { k: k, id: id });
 }
@@ -12109,7 +12111,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.251';
+const APP_VER = '5.252';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
