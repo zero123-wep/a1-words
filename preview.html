@@ -262,8 +262,8 @@ html[data-theme="dark"] .mode .sw{border-color:rgba(255,255,255,.2)}
 .wcard .prw{font-size:14px;color:var(--on-violet);font-weight:800;background:var(--tint-violet);border:1px solid var(--tint-violet-line);
   padding:7px 16px;border-radius:999px}
 .wcard .hint{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:4px}
-.grades{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.grades button{border:0;border-radius:20px;padding:17px 8px;font-family:inherit;font-weight:800;font-size:15px;color:#fff;cursor:pointer;
+.grades{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;width:100%}
+.grades button{border:0;border-radius:20px;padding:0 10px;height:57px;min-height:57px;display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:0;overflow:hidden;font-family:inherit;font-weight:800;font-size:15px;color:#fff;cursor:pointer;
   transition:transform .14s;box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 18px 34px -22px rgba(0,0,0,.9)}
 .grades button:active{transform:scale(.965)}
 .g0{background:linear-gradient(140deg,#FF6B85,#D62B4B)}
@@ -360,7 +360,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
   border:1px solid var(--line2);color:var(--muted);background:var(--surface2)}
 .sec.cur{color:var(--on-violet);background:var(--tint-violet);border-color:var(--tint-violet-line)}
 .sec.past{opacity:.55}
-.run{margin-top:16px;display:flex;flex-direction:column;align-items:center}
+.run{margin-top:16px;display:flex;flex-direction:column;align-items:center;width:100%}
 .run .q{font-size:19px;font-weight:800;text-align:center;line-height:1.5;margin:0 0 12px}
 .opts{display:grid;gap:9px;width:100%;margin-top:12px}
 .opt{width:100%;padding:15px;border-radius:16px;font-family:inherit;font-size:14.5px;font-weight:700;text-align:center;cursor:pointer;
@@ -1003,7 +1003,7 @@ input.search{border-radius:14px;font-size:15px}
 .qopt .lt{border-radius:8px;font-weight:600}
 .qnote{border-radius:12px;font-weight:600}
 .wcard .enw,.qarena .enw{letter-spacing:0}
-.grades button{border-radius:14px;font-weight:600;font-size:15px}
+.grades button{border-radius:14px;font-weight:600;font-size:16px}
 .ring .val b{letter-spacing:0}
 .stat b{letter-spacing:0}
 .wrow{border-radius:16px}
@@ -2701,7 +2701,7 @@ function screenSession() {
   const isWord = sess.mode === 'word' || sess.mode === 'book';
   const st = isWord ? wstate(it.id) : null;
   const label = sess.mode === 'book' ? 'دفتر الأخطاء' : sess.title || (sess.mode === 'word' ? (st.box < 0 ? 'كلمة جديدة' : 'مراجعة · صندوق ' + fmt(st.box + 1)) : 'مراجعة');
-  return `<div class="screen" style="min-height:calc(100vh - 170px);display:flex;flex-direction:column">
+  return `<div class="screen" style="min-height:calc(100dvh - 96px);display:flex;flex-direction:column">
     <div class="between" style="margin-bottom:10px">
       <span class="chip">${fmt(sess.i + 1)} من ${fmt(sess.q.length)}</span>
       <span class="chip ${sess.mode === 'word' && st.box < 0 ? 'pill-grad' : ''}">${label}</span>
@@ -2710,7 +2710,7 @@ function screenSession() {
     <div style="height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-bottom:14px">
       <i style="display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--mint));width:${(sess.i / sess.q.length) * 100}%;transition:width .4s"></i>
     </div>
-    <div style="flex:1;display:flex;flex-direction:column;padding-bottom:4px">
+    <div style="flex:1;display:flex;flex-direction:column;min-height:0;padding-bottom:4px">
       ${sess.verify && sess.verify.w.id === it.id ? `<div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px">
         <p class="kbd" style="text-align:center">تأكيد سريع — إيه معنى الكلمة دي؟</p>
         <div class="enw en" style="font-family:Manrope;font-size:30px;font-weight:800;text-align:center;margin:8px 0 14px">${it.en}</div>
@@ -2728,7 +2728,7 @@ function screenSession() {
         <div class="lbl" style="margin-bottom:8px">تعرفها كويس — اكتبها بالإنجليزي من غير ما تبص</div>
         <input id="sprodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word…" style="width:100%">
         <button class="btn primary full" style="margin-top:10px;padding:13px" data-sprodcheck="1">تحقق</button>
-      </div>` : `<div class="grades" style="grid-template-columns:1fr 1fr;margin-top:16px;${sess.verify ? 'display:none' : ''}">
+      </div>` : `<div class="grades" style="grid-template-columns:1fr 1fr;margin-top:auto;${sess.verify ? 'display:none' : ''}">
         <button class="g0" data-g="0" style="padding:16px;font-size:15px">مش فاكرها</button>
         <button class="g3" data-g="2" style="padding:16px;font-size:15px">فاكرها</button>
       </div>`}
@@ -4190,12 +4190,9 @@ function stageStrip() {
   const r = RUN;
   if (!r || !r.steps || !r.steps.length) return '';
   const cur = stageOf(r.steps[r.i]);
-  const seen = r.steps.slice(0, r.i).map(stageOf);
-  return `<div class="stages">${STAGES.map(([k, label]) => {
-    const here = k === cur;
-    const done = !here && seen.indexOf(k) > -1 && r.steps.slice(r.i).every((s) => stageOf(s) !== k);
-    return `<span class="stage ${here ? 'cur' : ''} ${done ? 'done' : ''}">${done ? ico('check', 12) : ''}${label}</span>`;
-  }).join('')}</div>`;
+  const label = (STAGES.filter(([k]) => k === cur)[0] || ['', ''])[1];
+  /* سطر حالة، مش أزرار: مفيش حاجة شكلها قابلة للضغط ومش بتعمل حاجة */
+  return `<span class="kbd" data-stage="${cur}" style="font-weight:700;color:var(--ink2)">${label}</span>`;
 }
 function runTop() {
   const r = RUN, cur = r.steps[r.i] ? r.steps[r.i].sec : null;
@@ -4208,7 +4205,7 @@ function runTop() {
       ${due ? `<span class="duechip">${cnt(due, 'word')} مستحقة</span>` : ''}
     </div>
     <div class="qbar" style="margin-top:10px"><i style="width:${(r.i / r.steps.length) * 100}%"></i></div>
-    <div class="secs">${skills.map(([k, nm, ic]) => `<span class="sec ${k === cur ? 'cur' : ''} ${r.steps.slice(0, r.i).some((s) => s.sec === k) ? 'past' : ''}">${ico(ic, 12)}${nm}</span>`).join('')}</div>`;
+    <div class="kbd" style="margin-top:8px;font-weight:700;color:var(--ink2)">${skills.map(([k, nm]) => nm).join(' · ')}${skills.length > 1 && cur ? ' · ' + (SKMETA[cur] ? SKMETA[cur].name : '') : ''}</div>`;
 }
 const AUTO_NEXT = { ms: 820 }; // إجابة صح = بيعدّي لوحده بعد المدة دي. إجابة غلط = بيستنى، مفيش تخطي (عشان يقرأ الشرح). لو خليتها 0 بيرجع لزرار «كمّل» بس.
 function autoAdvance(ok) {
@@ -5180,30 +5177,144 @@ function skillMetric(k, sec) {
   if (k === 'speak') return sec.items.reduce((a, x) => a + wc(x.model), 0) / sec.items.length;
   return 0;
 }
+/* أسماء المواضيع بالعربي — من عناوين الوحدات نفسها، والدرس بيتسمى بموضوعه مش بأول وحدة */
+const TOPIC_AR = {
+  'Greetings & Introductions': 'التحيات والتعريف بالنفس',
+  'Numbers': 'الأرقام',
+  'Numbers & Money': 'الأرقام والفلوس',
+  'Days of the Week': 'أيام الأسبوع',
+  'Time & Dates': 'الوقت والتواريخ',
+  'Family': 'العيلة',
+  'Pronouns & Question Words': 'الضمائر وأدوات الاستفهام',
+  'Common Verbs': 'الأفعال الشائعة',
+  'Home & Furniture': 'البيت والأثاث',
+  'Food & Drink': 'الأكل والشرب',
+  'Clothes': 'الملابس',
+  'Body & Health': 'الجسم والصحة',
+  'City & Places': 'المدينة والأماكن',
+  'Travel & Transport': 'السفر والمواصلات',
+  'Shopping': 'التسوق',
+  'Work & Office': 'الشغل والمكتب',
+  'School & University': 'المدرسة والجامعة',
+  'Hobbies': 'الهوايات',
+  'Weather': 'الطقس',
+  'Animals & Nature': 'الحيوانات والطبيعة',
+  'Adjectives': 'الصفات',
+  'Prepositions & Linkers': 'حروف الجر والروابط',
+  'General Words': 'كلمات ومفاهيم عامة'
+};
+function unitTopic(u) { const t = (u && u.topics) || []; return t[0] || 'General Words'; }
+function topicAr(t) { return TOPIC_AR[t] || String(t || ''); }
+/* فيديو الشرح لكل موضوع (سكة عامة — بتتغذّى من وكيل المحتوى) */
+const TVID = {};
+/* فيديو الكلمات العربي لكل وحدة (٤٥ وحدة، كلها فيديو واحد لكل وحدة) — بيتختار منه شرح الكلمات للدرس */
+const UAR = {
+  1: { videoId: "ir_LwHco4ag", title: "تعلم الإنجليزية l عبارات التحية الأساسية بالإنجليزي  -  Greetings", channel: "ilearn - أتعلم", durationSec: 193 },
+  2: { videoId: "BHFXrO7ZSbo", title: "التحية والسؤال عن الأحوال باللغة الإنجليزية - Greetings in English", channel: "English With Samir", durationSec: 324 },
+  3: { videoId: "4NnpDPY5rpE", title: "الفرق بين SAY و TELL و SPEAK و TALK | لا ترتكب هذه الأخطاء في الإنجليزية! 🇬🇧", channel: "English_step_ar", durationSec: 297 },
+  4: { videoId: "pI3CrFMsduY", title: "تعلم الأرقام الإنجليزية : كورس تعليم اللغة الإنجليزية للمبتدئين من الصفر : ٩", channel: "ZAmericanEnglish", durationSec: 843 },
+  5: { videoId: "YFOkPXrARWc", title: "💲كيف نسأل ونجيب عن الأسعار في اللغة الانجليزية؟ / عبارات محادثة عن الأسعار | Prices in English", channel: "ENGLIZYA", durationSec: 338 },
+  6: { videoId: "8cbj6Ps892U", title: "تعلم الأيام والشهور والفصول باللغة الإنجليزية - مراجعة للمبتدئين - Days, Months, Seasons", channel: "English With Samir", durationSec: 455 },
+  7: { videoId: "q_bAo_n0pDU", title: "كلمات انجليزية عن الوقت : كورس تعلم اللغة الانجليزية من الصفر: ١٠", channel: "ZAmericanEnglish", durationSec: 829 },
+  8: { videoId: "HH78Zq8zW7k", title: "كيف تقرأ الساعة في اللغة الانجليزية؟ الساعة كام بالانجليزي؟", channel: "دروس أونلاين", durationSec: 830 },
+  9: { videoId: "QGDXB7w5EHA", title: "شرح ظروف التكرار في اللغة الإنجليزية Adverbs of Frequency", channel: "Miss Salma", durationSec: 431 },
+  10: { videoId: "S_deJPyvtfo", title: "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كلمات عن العائلة : الحلقة 3", channel: "ZAmericanEnglish", durationSec: 737 },
+  11: { videoId: "zHK1T3B7vDY", title: "أسماء الأقارب والعائلة الكبيرة بالانجليزي (27 كلمة) للأقرباء والعائلة الكبيرة باللغة الإنجليزية", channel: "Zainab Hajjar زينب حجار", durationSec: 568 },
+  12: { videoId: "2pRs3o-EDZs", title: "الضمائر في اللغة الانجليزية كورس تعلم اللغة الانجليزية من الصفر للمبتدئين", channel: "Taleek", durationSec: 483 },
+  13: { videoId: "kVO-Ky6ecbU", title: "تكوين السؤال بأداة استفهام في اللغة الإنجليزية: شرح القواعد من الأفلام للمبتدئين", channel: "ZAmericanEnglish", durationSec: 713 },
+  14: { videoId: "7Vc5JFrqUAI", title: "الأفعال 💯في اللغة الانجليزية / 1|| عربي/انجليزي || Verbs ||  صوت وصورة || سلسلة 1000 كلمة انجليزي", channel: "1000 كلمة انجليزي", durationSec: 250 },
+  15: { videoId: "oSNLR7zep_E", title: "الماضي البسيط في اللغة الانجليزية - تعلم قواعد اللغة الانجليزية - شرح الازمنة simple past ✅", channel: "ZAmericanEnglish", durationSec: 494 },
+  16: { videoId: "YQO2OTxlBXA", title: "الافعال المركبة في اللغة الانجليزية وتصحيح اخطاء شائعه phrasal verbs  ✅", channel: "ZAmericanEnglish", durationSec: 607 },
+  17: { videoId: "m8VUaW1b_z8", title: "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين: كلمات المنزل والفصل : الحلقة 4", channel: "ZAmericanEnglish", durationSec: 657 },
+  18: { videoId: "3ExGobtdW4E", title: "مفردات الحمام باللغة الانجليزية bathroom vocabulary 🛁", channel: "LinguaWay", durationSec: 235 },
+  19: { videoId: "AidzhGk270s", title: "تعلم مفردات الأكل والمشروبات باللغة الإنجليزية | Food & Drinks vocabulary", channel: "Miss Salma", durationSec: 597 },
+  20: { videoId: "dL1A3dSmNPA", title: "مفردات الطعام باللغة الانجليزية والعربية -  learn food vocabulary in English and Arabic", channel: "English Club", durationSec: 673 },
+  21: { videoId: "wNs7o3H2Z84", title: "أهم ( خمسة أسئلة إنجليزية  + إجابات )  للتحدث في أي مطعم باللغة الإنجليزية  !", channel: "تعلم الانجليزية مع مراد English Language", durationSec: 572 },
+  22: { videoId: "LPFa4xRJ7y4", title: "الملابس باللغة الإنجليزية ـ تعلم نطق الملابس بالانجليزي 🥾👗 Clothes in English", channel: "English Daily Learning With Saf", durationSec: 779 },
+  23: { videoId: "heRvD9Snb9A", title: "تعلم الإنجليزية للمبتدئين | الدرس 15: الألوان والملابس | Kelma English", channel: "Kelma English", durationSec: 852 },
+  24: { videoId: "LBdAxKWOz1c", title: "كلمات عن أجزاء الجسم باللغة الإنجليزية : كورس تعليم اللغة الإنجليزية للمبتدئين مجانا  : ١٣", channel: "ZAmericanEnglish", durationSec: 881 },
+  25: { videoId: "h284oO1jZF0", title: "تعلم مفردات مجال الصحة باللغة الإنجليزية | Health Vocabulary", channel: "Miss Salma", durationSec: 970 },
+  26: { videoId: "XoePRfLdO4g", title: "أسماء الأماكن العامة باللغة الانجليزية 📍 Public Places", channel: "LinguaWay", durationSec: 608 },
+  27: { videoId: "2oQg0PKAy2w", title: "صفات المقارنة والتفضيل في اللغة الانجليزية (أبسط شرح)", channel: "(افهم إنجليزي) Mr\\Mohammed Adly", durationSec: 505 },
+  28: { videoId: "BZlnj4VEdrQ", title: "تعلم مفردات عن السفر والمطار في اللغة الانجليزية", channel: "Taleek", durationSec: 525 },
+  29: { videoId: "pL4mwBpXWFc", title: "الاتجاهات في اللغة الإنجليزية - شرح مفصل بالأمثلة - Giving Directions in English", channel: "English With Samir", durationSec: 766 },
+  30: { videoId: "OxXjOqForjk", title: "تعلّم العبارات الإنجليزية الأساسية في السوبر ماركت | الإنجليزية للعرب", channel: "Speak Ella", durationSec: 507 },
+  31: { videoId: "AZZCsweJaiw", title: "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين : تعلم الوظائف باللغة الإنجليزية : الحلقة 2", channel: "ZAmericanEnglish", durationSec: 477 },
+  32: { videoId: "gBhK2m_CdQc", title: "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين : تكملة كلمات الوظائف : الحلقة 5", channel: "ZAmericanEnglish", durationSec: 732 },
+  33: { videoId: "3hJi5LWXWLE", title: "كورس جمل و عبارات [ انجليزية ] تستخدم في المدرسة /1", channel: "1000 كلمة انجليزي", durationSec: 392 },
+  34: { videoId: "8Dr6xb2rh5w", title: "شرح can could shall should ought to في اللغة الانجليزية : افعال المودال : الافعال الناقصة modal ✅", channel: "ZAmericanEnglish", durationSec: 773 },
+  35: { videoId: "etRgL7_6TE0", title: "The imperative- صيغة الأمر فى الانجليزية", channel: "Learn English with Adel", durationSec: 372 },
+  36: { videoId: "ZXREajpjFPE", title: "الهوايات في اللغة الإنجليزية للمبتدئين | Hobbies in English", channel: "Zero English | تعلم الإنجليزية من الصفر", durationSec: 381 },
+  37: { videoId: "1TKzuFbxp4w", title: "كورس اهم خمس الاف كلمة في الانجليزية - الهوايات وأوقات الفراغ", channel: "Taleek", durationSec: 387 },
+  38: { videoId: "-pm3KOqF2HM", title: "(22)فصول السنة بالإنجليزي والتحدث عن الطقس  seasons of the year/weather", channel: "English Start", durationSec: 618 },
+  39: { videoId: "Th9S81mblxo", title: "تعلم اللغة الإنجليزية للمبتدئين : الدرس السادس : مفردات عن الحيوانات", channel: "ZAmericanEnglish", durationSec: 501 },
+  40: { videoId: "5ko1npmYzVE", title: "الصفات في اللغة الإنجليزية من الأفلام : شرح قواعد اللغة الإنجليزية كاملة : الحلقة ٧", channel: "ZAmericanEnglish", durationSec: 780 },
+  41: { videoId: "me6jvj03v9E", title: "#17 الصفات المنتهية ب كورس قواعد الإنجليزية المستوى الثاني ed و ing", channel: "Learn English with Sondos AbdelHalim", durationSec: 557 },
+  42: { videoId: "Q8gMUILX6xk", title: "شرح حروف الجر  in - on - at  في اللغه الانجليزيه  ✅", channel: "ZAmericanEnglish", durationSec: 551 },
+  43: { videoId: "hHpeyZ2eaIY", title: "and, but, or, so, because- شرح الروابط الأساسية فى الانجليزية", channel: "Learn English with Adel", durationSec: 511 },
+  44: { videoId: "xTo6LepX5zk", title: "تعلم اهم الكلمات والمصطلحات في اللغة الانجليزية  ✅", channel: "ZAmericanEnglish", durationSec: 774 },
+  45: { videoId: "8cFdS5W6fag", title: "أهم 50 كلمة والأكثر إستخداماً في اللغة الإنجليزية + صوت و صورة | the most common 50 words in English", channel: "AdamAcademy", durationSec: 612 }
+};
+/* شرح القاعدة لكل وحدة — الجدول ده بيتغذّى من وكيل المحتوى (وحدة → فيديو قواعد عربي) */
+const GVT = {};
+
+
 const SKILL_PLAN = (function () {
   const plan = {};
+  const MAXU = 3;
   ['read', 'listen', 'write', 'speak'].forEach((k) => {
-    const rows = [];
-    UNITS.forEach((u) => { const c = contentOf(u); const sec = c && c[k]; if (sec && sec.items && sec.items.length) rows.push({ u: u, m: skillMetric(k, sec) }); });
-    rows.sort((a, b) => (a.m - b.m) || (a.u.n - b.u.n));
-    const per = Math.ceil(rows.length / 5);
-    const lessons = [];
-    for (let lv = 0; lv < 5; lv++) {
-      const slice = rows.slice(lv * per, (lv + 1) * per);
-      if (!slice.length) continue;
-      const chunk = Math.ceil(slice.length / 3);
-      for (let i = 0; i < 3; i++) {
-        const grp = slice.slice(i * chunk, (i + 1) * chunk);
-        if (!grp.length) continue;
-        const us = grp.map((x) => x.u);
-        let topic = String(us[0].title).split(' · ')[0];
-        if (topic.length > 26) topic = topic.slice(0, 26).trim() + '…';
-        let title = SKILL_LEVELS[k][lv] + ' · ' + topic;
-        const dup = lessons.filter((x) => x.lvl === lv + 1 && x.title === title).length;
-        if (dup) title = title + ' ' + fmt(dup + 1);
-        lessons.push({ id: k + '-' + (lessons.length + 1), lvl: lv + 1, title: title, tag: SKILL_LEVELS[k][lv], units: us.map((u) => u.n) });
-      }
+    /* ١) نجمع الوحدات حسب الموضوع بترتيب المنهج، والترتيب داخل الموضوع بالمستوى */
+    const groups = [];
+    UNITS.forEach((u) => {
+      const c = contentOf(u); const sec = c && c[k];
+      if (!sec || !sec.items || !sec.items.length) return;
+      const t = unitTopic(u);
+      let g = groups[groups.length - 1];
+      if (!g || g.topic !== t) { g = { topic: t, rows: [] }; groups.push(g); }
+      g.rows.push({ u: u, m: skillMetric(k, sec) });
+    });
+    groups.forEach((g) => g.rows.sort((a, b) => (a.m - b.m) || (a.u.n - b.u.n)));
+    /* ٢) موضوع أكبر من ٣ وحدات بيتقسم، والموضوع اللي فيه وحدة واحدة بس يندمج مع جاره */
+    const chunks = [];
+    groups.forEach((g) => {
+      const rows = g.rows.slice();
+      while (rows.length > MAXU) chunks.push({ topics: [g.topic], rows: rows.splice(0, MAXU) });
+      if (rows.length) chunks.push({ topics: [g.topic], rows: rows });
+    });
+    for (let i = 0; i < chunks.length; i++) {
+      const c = chunks[i];
+      if (c.rows.length !== 1) continue;
+      const prev = chunks[i - 1], next = chunks[i + 1];
+      let host = null;
+      if (prev && prev.rows.length <= 2) host = prev;
+      else if (next && next.rows.length <= 2) host = next;
+      else if (next) host = next;
+      else if (prev) host = prev;
+      if (!host) continue;
+      host.rows = (host === next) ? c.rows.concat(host.rows) : host.rows.concat(c.rows);
+      c.topics.forEach((t) => { if (host.topics.indexOf(t) < 0) host.topics.push(t); });
+      chunks.splice(i, 1); i--;
     }
+    /* ٣) الدروس بترتيب المنهج، والمستوى ١..٥ على الترتيب */
+    const ordered = chunks.slice().sort((a, b) => a.rows[0].u.n - b.rows[0].u.n);
+    const n = ordered.length;
+    const lessons = ordered.map((c, idx) => {
+      const lv = Math.min(5, 1 + Math.floor((idx * 5) / Math.max(1, n)));
+      return {
+        id: k + '-' + (idx + 1), lvl: lv, tag: SKILL_LEVELS[k][lv - 1],
+        topics: c.topics.slice(), topicAr: (function () {
+          /* اسم واحد لكل معنى: لو اسم داخل في اسم أطول، الأطول بيغطيه */
+          const names = c.topics.map(topicAr);
+          const disp = names.filter((n, i) => !names.some((m, j) => j !== i && m.length > n.length && m.indexOf(n) > -1));
+          return disp.join(' و');
+        })(),
+        units: c.rows.map((r) => r.u.n)
+      };
+    });
+    lessons.forEach((l) => { l.title = l.tag + ' · ' + l.topicAr; });
+    /* ممنوع عنوانين متطابقين */
+    const seen = {};
+    lessons.forEach((l) => { if (seen[l.title]) { seen[l.title]++; l.title += ' ' + fmt(seen[l.title]); } else seen[l.title] = 1; });
     plan[k] = lessons;
   });
   plan.pron = null;   /* بتتبني عند أول استخدام — SND_GROUPS معرّفة بعد المكان ده (TDZ) */
@@ -5608,26 +5719,65 @@ function customVideo(k, id) {
 const GVID = {"be":{"url":"https://www.youtube.com/watch?v=cE9ypAISRG4","title":"A1 | الدرس 5 | am, is, are | فعل الكينونة am وis وare","channel":"English With Soma","durationSec":149},"there-is-are":{"url":"https://www.youtube.com/watch?v=NK0vnDyH6VE","title":"تعلم there is there are بالتفصيل والامثلة #انجليزي #english","channel":"Ta2sees English","durationSec":461},"demonstratives":{"url":"https://www.youtube.com/watch?v=ih6_uQ-Sv5M","title":"أسماء الإشارة | A1 6 الدرس | This, That, These, Those","channel":"English With Soma","durationSec":355},"possessives":{"url":"https://www.youtube.com/watch?v=1sbrIR3nsd0","title":"الملكية وhave / has | A1 7 الدرس | Have, Has and Possessives","channel":"English With Soma","durationSec":370},"have-got":{"url":"https://www.youtube.com/watch?v=E6jtOkFt5eA","title":"A1 | الدرس 22 | have got | have got","channel":"English With Soma","durationSec":141},"some-any":{"url":"https://www.youtube.com/watch?v=YSmBIWSGWIQ","title":"A1 | الدرس 15 | some and any | some وany","channel":"English With Soma","durationSec":133},"was-were":{"url":"https://www.youtube.com/watch?v=025QlUTLflI","title":"مش I were happy! قول I was happy صح | was و were | A2 درس 1","channel":"English With Soma","durationSec":129},"prepositions-place":{"url":"https://www.youtube.com/watch?v=csbyP0P9neI","title":"in, on, under, in front of , behind , next to , betweenشرح حروف الجر","channel":"دروس أونلاين","durationSec":366},"imperatives":{"url":"https://www.youtube.com/watch?v=J-9sm-jhbG8","title":"شرح استخدام الأمر باللغة الانجليزية            How to use the imperative in English","channel":"شيء عن كل شيء","durationSec":595},"object-pronouns":{"url":"https://www.youtube.com/watch?v=DZVb_WJPEIY","title":"A1 | الدرس 20 | Object Pronouns | ضمائر المفعول","channel":"English With Soma","durationSec":127},"present-simple":{"url":"https://www.youtube.com/watch?v=gCs4knrlnD4","title":"Talk about your habits with Easy English Conversations 💬 Episode 12","channel":"BBC Learning English","durationSec":323},"present-continuous":{"url":"https://www.youtube.com/watch?v=PQGiD2zd1Rg","title":"Grammar: Using stative verbs in the continuous tense","channel":"BBC Learning English","durationSec":225},"past-simple":{"url":"https://www.youtube.com/watch?v=VY5nh_-1phQ","title":"'I've done' or 'I did'? Ask BBC Learning English","channel":"BBC Learning English","durationSec":236},"past-continuous":{"url":"https://www.youtube.com/watch?v=MGLedoA3SSE","title":"The Past Continuous Tense: The Grammar Gameshow Episode 9","channel":"BBC Learning English","durationSec":365},"present-perfect":{"url":"https://www.youtube.com/watch?v=cUbV5B8ieck","title":"Grammar Snacks: Present perfect simple and continuous","channel":"British Council | LearnEnglish Teens","durationSec":153},"past-perfect":{"url":"https://www.youtube.com/watch?v=Ynwg38Pi1cQ","title":"Shape it Level 3 Sample Grammar Video","channel":"Cambridge University Press ELT","durationSec":179},"future-will":{"url":"https://www.youtube.com/watch?v=De_54szvmFM","title":"❓Future tenses: present continuous, 'be going to', 'will' - English Learners' Questions","channel":"BBC Learning English","durationSec":172},"future-going-to":{"url":"https://www.youtube.com/watch?v=lGcXggbeLH8","title":"Grammar Snacks: Future forms","channel":"British Council | LearnEnglish Teens","durationSec":145},"comparatives":{"url":"https://www.youtube.com/watch?v=FAhpT7BH7GE","title":"Comparatives and superlatives - 6 Minute Grammar","channel":"BBC Learning English","durationSec":368},"superlatives":{"url":"https://www.youtube.com/watch?v=jz8Fy5qQXu8","title":"Comparatives and Superlatives | Learn English | EasyTeaching","channel":"EasyTeaching","durationSec":325},"modals":{"url":"https://www.youtube.com/watch?v=1PY6xIDkIj4","title":"Modals in the past: BBC English Class","channel":"BBC Learning English","durationSec":151},"conditionals":{"url":"https://www.youtube.com/watch?v=0bHeJbPkAHA","title":"The second conditional - Grammar: Conditionals with Georgie","channel":"BBC Learning English","durationSec":186},"passive":{"url":"https://www.youtube.com/watch?v=ck-_lvYFBbY","title":"How to use 'have something done' - Learners' Questions","channel":"BBC Learning English","durationSec":152},"reported-speech":{"url":"https://www.youtube.com/watch?v=L-wTVCByxzk","title":"How to use reported speech - 6 Minute Grammar","channel":"BBC Learning English","durationSec":368},"articles":{"url":"https://www.youtube.com/watch?v=9UcMv067TAE","title":"British Council English tips #6 - Articles","channel":"British Council Vietnam","durationSec":250},"prepositions-time":{"url":"https://www.youtube.com/watch?v=GinSHimulAo","title":"Basic English Grammar - IN/ON","channel":"English with Jennifer","durationSec":554},"countable":{"url":"https://www.youtube.com/watch?v=zuMlA5mLODg","title":"3 mistakes you're making with uncountable nouns #shorts","channel":"BBC Learning English","durationSec":60},"frequency":{"url":"https://www.youtube.com/watch?v=iPPZKkgA1Zc","title":"English Grammar - How Often? - ALWAYS, USUALLY, OFTEN, SOMETIMES, NEVER","channel":"English with Alex · engVid","durationSec":306},"relative":{"url":"https://www.youtube.com/watch?v=ppyws3GdZ2E","title":"GRAMMAR: Using defining and non-defining relative clauses","channel":"BBC Learning English","durationSec":364},"adverbs":{"url":"https://www.youtube.com/watch?v=rT01xBA_XhI","title":"How to turn one English word into five – a Mini English Lesson","channel":"British Council | English","durationSec":233}};
 const PVID = {"th":{"url":"https://www.youtube.com/watch?v=b4Aj3k65HSo","title":"👄 Voiceless consonant /θ/ in 'thin’, ‘think’ & 'path’ - English Pronunciation Tips","channel":"BBC Learning English","durationSec":83},"dh":{"url":"https://www.youtube.com/watch?v=tu1t3Fn5Lw8","title":"👄 Voiced consonant /ð/ in 'this', 'other' and 'smooth' - English Pronunciation Tips","channel":"BBC Learning English","durationSec":75},"p":{"url":"https://www.youtube.com/watch?v=AZRREr7DqqM","title":"👄 Voiceless consonant /p/ in 'pack’, ‘pan’ & ‘pop' - English Pronunciation Tips","channel":"BBC Learning English","durationSec":140},"v":{"url":"https://www.youtube.com/watch?v=NnVJEZjehsc","title":"Day 1 - Linking Consonant to Vowel - Understanding Fast Speech in English","channel":"English with Jennifer","durationSec":206},"ii":{"url":"https://www.youtube.com/watch?v=RZmGzSb-6OM","title":"👄 Long vowel /iː/ in 'fleece’, ‘sea’ & ‘machine’ - English Pronunciation Tips","channel":"BBC Learning English","durationSec":129},"ch":{"url":"https://www.youtube.com/watch?v=06t6jnCp-P8","title":"Why are there 3 ways to pronounce 'ch' in English? Pronunciation lesson 👄","channel":"BBC Learning English","durationSec":219},"cluster":{"url":"https://www.youtube.com/watch?v=ZxKUWoNfetE","title":"Consonant Clusters | English Pronunciation Lesson","channel":"ElementalEnglish","durationSec":243}};
 
+/* فيديو شرح الدرس: بيتختار بموضوع الدرس — مش بأول وحدة فيه */
 function videoForLesson(k, id) {
   const c = customVideo(k, id);
   if (c) return { source: c.source, videoId: c.videoId, url: c.url, title: c.title || '', channel: 'فيديو المنصة', durationSec: 0 };
-  /* القواعد والنطق: مكتبة المحتوى (معرّف الدرس / مجموعة الصوت) قبل خريطة المواضيع */
+  /* القواعد والنطق: مكتبة المحتوى (معرّف الدرس / مجموعة الصوت) */
   try {
-    if (k === 'grammar') { const g = GVID[String(id)]; if (g && g.url) return { source: 'yt', url: g.url, title: g.title, channel: g.channel, durationSec: g.durationSec || 0 }; }
+    if (k === 'grammar') { const g = GVID[String(id)]; if (g && g.url) return { source: 'yt', url: g.url, videoId: ytId(g), title: g.title, channel: g.channel, durationSec: g.durationSec || 0, topic: 'grammar' }; }
     if (k === 'pron') {
       const pl = (typeof planLesson === 'function') ? planLesson('pron', id) : null;
       const pv = (pl && pl.sound) ? PVID[pl.sound] : null;
-      if (pv && pv.url) return { source: 'yt', url: pv.url, title: pv.title, channel: pv.channel, durationSec: pv.durationSec || 0 };
+      if (pv && pv.url) return { source: 'yt', url: pv.url, videoId: ytId(pv), title: pv.title, channel: pv.channel, durationSec: pv.durationSec || 0, topic: 'pron' };
     }
   } catch (e) {}
-  const v = videoFor(k, id);
-  if (v) { if (!v.videoId) v.videoId = ytId(v); return v; }
-  /* مفيش فيديو للموضوع؟ فيديو الوحدة (من مكتبة المحتوى) — ولو مفيش، مفيش زرار خالص */
+  /* درس مهارة: الفيديو بتاع موضوع الدرس نفسه */
+  const lesson = (typeof planLesson === 'function') ? planLesson(k, id) : null;
+  if (lesson && lesson.topics) {
+    for (let i = 0; i < lesson.topics.length; i++) {
+      const tv = TVID[lesson.topics[i]];
+      if (tv && tv.url) return { source: 'yt', url: tv.url, videoId: ytId(tv), title: tv.title || '', channel: tv.channel || '', durationSec: tv.durationSec || 0, topic: lesson.topics[i] };
+    }
+  }
+  /* شاشة «شرح بالفيديو» العامة للمهارة (مش درس): فيديو المهارة */
+  if (id === 'video') {
+    const v = videoFor(k, id);
+    if (v) { if (!v.videoId) v.videoId = ytId(v); return v; }
+  }
+  return null;
+}
+/* شرح الكلمات: فيديو الوحدة العربي من جدول الوحدات — الدرس كله موضوع واحد فالفيديو بنفس الموضوع */
+function vocabVideoForLesson(k, id) {
+  const lesson = (typeof planLesson === 'function') ? planLesson(k, id) : null;
+  if (!lesson || !lesson.units || !lesson.units.length) return null;
+  for (let i = 0; i < lesson.units.length; i++) {
+    const u = UAR[String(lesson.units[i])];
+    if (u && u.videoId) {
+      return { source: 'yt', videoId: u.videoId, title: u.title || '', channel: u.channel || '', durationSec: u.durationSec || 0, unit: lesson.units[i], topic: lesson.topics[0], topics: lesson.topics.slice() };
+    }
+  }
+  return null;
+}
+/* شرح القاعدة: من جدول القواعد لكل وحدة (GVT) — سكة مستقلة عن فيديو الكلمات */
+function grammarVideoForLesson(k, id) {
+  const lesson = (typeof planLesson === 'function') ? planLesson(k, id) : null;
+  if (!lesson || !lesson.units) return null;
+  for (let i = 0; i < lesson.units.length; i++) {
+    const g = GVT[String(lesson.units[i])];
+    if (g && (g.videoId || g.url)) {
+      return { source: 'yt', videoId: g.videoId || ytId(g), title: g.title || '', channel: g.channel || '', durationSec: g.durationSec || 0, unit: lesson.units[i], topic: lesson.topics[0], topics: lesson.topics.slice() };
+    }
+  }
+  return null;
+}
+/* كليب إنجليزي للاستماع — مش شرح الدرس: بيتعرض تحت اسم «استماع» بس */
+function listenClipForLesson(k, id) {
   try {
     const info = (typeof lessonInfo === 'function') ? lessonInfo(k, id) : null;
     const un = info && info.ref && info.ref.u ? info.ref.u.n : (typeof id === 'number' ? id : null);
     const uv = un ? UVID[String(un)] : null;
-    if (uv && uv.url) return { source: 'yt', url: uv.url, videoId: ytId(uv), title: uv.title, channel: uv.channel, durationSec: uv.durationSec || 0 };
+    if (uv && uv.url) return { source: 'yt', url: uv.url, videoId: ytId(uv), title: uv.title || '', channel: uv.channel || '', durationSec: uv.durationSec || 0 };
   } catch (e) {}
   return null;
 }
@@ -5686,7 +5836,36 @@ function screenSkillExplain(k, id) {
   const m = SKMETA[k];
   const info = (id === 'video') ? { title: 'شرح ' + (m ? m.name : '') + ' بالفيديو', tag: 'فيديو قصير يشرح المهارة من الأول' } : lessonInfo(k, id);
   if (!info) return screenSkillLessons(k);
-  const v = videoForLesson(k, id);
+  /* أربع سكك منفصلة: شرح المهارة (عام) · شرح الكلمات · شرح القاعدة · استماع إنجليزي */
+  const v = (id === 'video') ? videoForLesson(k, id) : null;
+  const vv = (id === 'video') ? null : vocabVideoForLesson(k, id);
+  const gv = (id === 'video') ? null : grammarVideoForLesson(k, id);
+  const lv = (id === 'video') ? null : listenClipForLesson(k, id);
+  const vcard = (x, kind) => {
+    if (!x) return '';
+    const LBL = { vocab: 'شرح الكلمات', grammar: 'شرح القاعدة', listen: 'استماع', skill: 'شرح الدرس بالفيديو' };
+    let vt = String(x.title || LBL[kind]).replace(/\s+/g, ' ').trim();
+    if (/[\u0600-\u06FF]/.test(vt) && /[A-Za-z]/.test(vt)) {
+      const chunks = vt.split(/[\u0600-\u06FF]+/).map((y) => y.replace(/^[\s|·,،:;\-–—]+|[\s|·,،:;\-–—]+$/g, '').trim()).filter((y) => /[A-Za-z]/.test(y));
+      const uniq = [];
+      chunks.forEach((c) => { const cl = c.toLowerCase(); if (uniq.some((u) => u.toLowerCase().indexOf(cl) > -1)) return; for (let i = uniq.length - 1; i >= 0; i--) { if (cl.indexOf(uniq[i].toLowerCase()) > -1) uniq.splice(i, 1); } uniq.push(c); });
+      if (uniq.length) vt = uniq.join(' · ');
+    }
+    const vLat = /[A-Za-z]/.test(vt);
+    const chip = kind === 'listen' ? 'إنجليزي' : ((x.topic && TOPIC_AR[x.topic]) ? topicAr(x.topic) : '');
+    return `<div class="card" style="padding:14px;margin-top:12px">
+      <div class="between" style="margin-bottom:6px">
+        <span class="kbd" style="font-weight:800;color:var(--ink2)">${LBL[kind]}</span>
+        ${chip ? `<span class="kbd">${bdi(chip)}</span>` : ''}
+      </div>
+      ${kind === 'listen' ? '<p class="kbd" style="margin:0 0 6px;line-height:1.8">كليب إنجليزي للاستماع على نفس موضوع الدرس — مش شرح الدرس.</p>' : ''}
+      ${vLat ? `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="ltr">${escH(vt)}</p>`
+             : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${escH(vt)}</p>`}
+      <p class="kbd" style="margin:6px 0 0" dir="rtl"><bdi>${escH(x.channel || '')}</bdi>${x.durationSec ? ' · ' + vmmss(x.durationSec) : ''}</p>
+      <div style="margin-top:12px">${videoPlayer(x)}</div>
+      <p class="kbd" style="margin-top:8px;line-height:1.8">بيتشغّل هنا جوه المنصة. لو مشتغلش عندك، فيه زرار تحت يفتحه برة.</p>
+    </div>`;
+  };
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" ${id === 'video' ? `data-go="skill/${k}"` : `data-sklesson="${k}:${id}"`}>${ico('chev', 15)} رجوع</button>
@@ -5694,26 +5873,11 @@ function screenSkillExplain(k, id) {
     </div>
     <p class="h1" style="font-size:20px" dir="rtl">${bdi(info.title)}</p>
     <div class="kbd" style="margin-top:4px" dir="rtl">${bdi(info.tag)}</div>
-    ${v ? `<div class="card" style="padding:14px">
-      ${(() => { let vt = String(v.title || 'فيديو شرح الدرس').replace(/\s+/g, ' ').trim();
-        /* عنوان مختلط (عربي + إنجليزي): بنعرض الأجزاء الإنجليزية بس في سطر LTR متصل — العربي مكانه سطر الدرس فوق */
-        if (/[\u0600-\u06FF]/.test(vt) && /[A-Za-z]/.test(vt)) {
-          const chunks = vt.split(/[\u0600-\u06FF]+/).map((x) => x.replace(/^[\s|·,،:;\-–—]+|[\s|·,،:;\-–—]+$/g, '').trim()).filter((x) => /[A-Za-z]/.test(x));
-          const uniq = [];
-          chunks.forEach((c) => { const cl = c.toLowerCase(); if (uniq.some((u) => u.toLowerCase().indexOf(cl) > -1)) return; for (let i = uniq.length - 1; i >= 0; i--) { if (cl.indexOf(uniq[i].toLowerCase()) > -1) uniq.splice(i, 1); } uniq.push(c); });
-          if (uniq.length) vt = uniq.join(' · ');
-        }
-        const vLat = /[A-Za-z]/.test(vt);
-        /* عنوان الفيديو: إنجليزي متصل في سطر لوحده — ممنوع bdi جواه وممنوع dir=auto */
-        return vLat ? `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6;text-align:right" dir="ltr">${escH(vt)}</p>`
-                    : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${escH(vt)}</p>`; })()}
-      <p class="kbd" style="margin:6px 0 0" dir="rtl"><bdi>${escH(v.channel || '')}</bdi>${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}</p>
-      <div style="margin-top:12px">${videoPlayer(v)}</div>
-      <p class="kbd" style="margin-top:8px;line-height:1.8">الفيديو بيتشغّل هنا جوه المنصة. لو مشتغلش عندك، فيه زرار تحت يفتحه برة.</p>
-    </div>` : `<div class="vfall">مفيش فيديو شرح للدرس ده — ابدأ التدريب على طول.</div>`}
+    ${vcard(v, 'skill')}${vcard(vv, 'vocab')}${vcard(gv, 'grammar')}${vcard(lv, 'listen')}
+    ${(v || vv || gv || lv) ? '' : `<div class="vfall">مفيش فيديو شرح لموضوع الدرس ده لسه — ابدأ التدريب على طول.</div>`}
     <div class="card" style="padding:14px;margin-top:12px">
-      <b style="font-size:13px">بعد الفيديو</b>
-      <p class="kbd" style="margin-top:5px;line-height:1.8">${bdi(v ? 'شوف الفيديو للآخر، وبعدها ابدأ التدريب على المهارة نفسها — أسئلة الفيديو جاية في التحديث اللي بعده.' : 'ابدأ التدريب على المهارة نفسها.')}</p>
+      <b style="font-size:13px">بعد ${vv ? 'شرح الكلمات' : (v ? 'الفيديو' : (gv ? 'شرح القاعدة' : (lv ? 'الاستماع' : 'الشرح')))}</b>
+      <p class="kbd" style="margin-top:5px;line-height:1.8">${bdi((v || vv || gv) ? 'شوف الفيديو للآخر، وبعدها ابدأ التدريب على المهارة نفسها — أسئلة الفيديو جاية في التحديث اللي بعده.' : 'ابدأ التدريب على المهارة نفسها.')}</p>
     </div>
     <button class="btn primary full" style="margin-top:14px;padding:17px" ${id === 'video' ? `data-go="skill/${k}"` : `data-testme="${k}:${id}"`}>${ico('bolt', 17)} ابدأ التدريب</button>
   </div>`;
@@ -14216,7 +14380,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.307';
+const APP_VER = '5.308';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
