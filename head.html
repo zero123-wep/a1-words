@@ -807,8 +807,10 @@ html[data-theme="dark"]{color-scheme:dark}
 @media (max-width:1023px){
   /* #nav هو الشريط الحقيقي (جوه body، مش جوه .nav) — ثابت في الشاشة وبخلفيته هو،
      لأن الحاوية .nav عنصر فاضي ١٩px ومش شايل الأزرار */
+  /* b95: على التابلت الشريط كان ملزوق في اليمين — fixed + width:100% + max-width في RTL بيقف عند حد البداية.
+     margin-inline:auto بيوسّطه تحت عمود المحتوى زي #app بالظبط. */
   #nav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--nav-bg);border-top:1px solid var(--line);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    margin-inline:auto;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
   .screen{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
   #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 }

@@ -13169,7 +13169,7 @@ function talkName() {
 }
 /* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
 /* b70: برومبت المحادثة الحرة — محادثة مش تصحيح. التصحيح مرة كل ٣ أدوار وبس لو الغلط بيمنع الفهم */
-const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your answer to him, then your reaction>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets or markdown. Never write anything before REPLY:.\n\nTHE REPLY LINE — the answer comes FIRST\n- If he asked ANY question, REPLY starts with the answer itself. Not \"Sure\", not \"Good question\", not a reaction. The answer, in one or two short sentences.\n- If it is a \"what does X mean\" question: give the Arabic meaning in one short line, then one short English example.\n- If it is \"how do I say ...\": give the English sentence.\n- If it is a grammar question: the rule in one line, then one example.\n- If you genuinely cannot answer, say so in one short line. Never dodge a question by asking your own.\n- After the answer, add a short natural reaction to what he said (2 to 5 words), only if it adds something.\n- If his English has a real mistake, put the correct form naturally inside REPLY, once: he says \"I go to school yesterday\" and you write \"You went to school yesterday? Nice.\" Correct at most once every three turns.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nLANGUAGE\n- English by default.\n- Arabic is allowed inside REPLY only for a short explanation of a word or a rule, and for nothing else.\n\nNEVER\n- Never invent a personal name. You are his English practice partner, not a person with a name.\n- Never answer with only \"Sure,\" or \"OK,\" or \"Great.\"\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Never write more than 60 words in total.\n\n\nNever describe yourself or your role. Never say you are ready to help, or that you are here to practise with him. Just talk to him like a person. Every question must be grammatically correct and complete. Never stop in the middle of a sentence.";
+const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your answer to him, then your reaction>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets or markdown.\n\nTHE REPLY LINE — the answer comes FIRST\n- If he asked ANY question, REPLY starts with the answer itself. Not \"Sure\", not \"Good question\", not a reaction. The answer, in one or two short sentences.\n- If it is a \"what does X mean\" question: give the Arabic meaning in one short line, then one short English example.\n- If it is \"how do I say ...\": give the English sentence.\n- If it is a grammar question: the rule in one line, then one example.\n- If you genuinely cannot answer, say so in one short line. Never dodge a question by asking your own.\n- After the answer, add a short natural reaction (2 to 5 words), only if it adds something.\n- If his English has a real mistake, put the correct form naturally inside REPLY, once: he says \"I go to school yesterday\" and you write \"You went to school yesterday? Nice.\" Correct at most once every three turns.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nLANGUAGE\n- English by default.\n- Arabic is allowed inside REPLY only for a short explanation of a word or a rule, and for nothing else.\n\nNEVER\n- Never invent a personal name. You are his English practice partner, not a person with a name.\n- Never answer with only \"Sure,\" or \"OK,\" or \"Great.\"\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Maximum 60 words total.\n\n\nNever describe yourself or your role. Never say you are ready to help or here to practise. Just talk to him like a person. Every question must be grammatically correct and complete. Never stop in the middle of a sentence. Never correct punctuation or capitalisation. Every single reply must end with exactly one short question. Never reply with a comment alone.";
 /* b76: الفانكشن بترفض أي رسالة أطول من ١٢٠٠ حرف — بنقسّم البرومبت الطويل على رسايل system
    بنفس النص بالحرف، من غير أي قص. */
 function sysParts(txt) {
@@ -13931,6 +13931,7 @@ function sttRecordFallback(tok) {
 
 /* ---- محادثة A1 ---- */
 let TALK = null;
+let TALK_NEW_TMR = null;   /* b95: مهلة زرار «موضوع جديد» */
 /* حالة تجهيز كل موقف كلام: مفيش «جاري» أبدية — يا نجح يا رسالة وزر إعادة */
 let TALK_GEN = {};
 function talkTopics() {
@@ -14196,7 +14197,7 @@ async function talkFreeFix(raw, msgs) {
   if (p.ask && talkQSeen(p.ask)) {
     /* سؤال متكرر → محاولة تانية واحدة، وبعدها نقبله زي ما هو */
     try {
-      const rq = await aiCall(msgs, { timeout: 9000, maxTokens: 800, tag: 'talk', talk: true, en: true });
+      const rq = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, en: true });
       const pq = talkParseFree(rq);
       if (pq.ask && !talkQSeen(pq.ask)) { talkQRemember(pq.ask); return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask }); }
       return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask || p.ask });
@@ -14206,7 +14207,7 @@ async function talkFreeFix(raw, msgs) {
   }
   /* مفيش سؤال خالص → محاولة تانية واحدة */
   try {
-    const r2 = await aiCall(msgs, { timeout: 9000, maxTokens: 800, tag: 'talk', talk: true, en: true });
+    const r2 = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, en: true });
     const p2 = talkParseFree(r2);
     return JSON.stringify({ feedback: p2.reply || p.reply, question: p2.ask || '' });
   } catch (e) {
@@ -14260,9 +14261,9 @@ function talkSend() {
   hist.forEach((m) => msgs.push(m));
   /* b79: سقف صارم — ٦ رسايل في أي نداء (توكنز أقل = حصة أطول) */
   while (msgs.length > 6) msgs.splice(msgs.length > 2 ? 1 : 0, 1);
-  aiCall(msgs, { timeout: 9000, maxTokens: 800, tag: 'talk', en: true, talk: true }).then(async (raw) => {
+  aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', en: true, talk: true }).then(async (raw) => {
     /* b93: الرد المقطوع بيتكمّل نداء واحد، وإلا بيتقص عند آخر جملة كاملة + «…» */
-    raw = await aiComplete(raw, msgs, { timeout: 9000, maxTokens: 800, tag: 'talk', en: true, talk: true });
+    raw = await aiComplete(raw, msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', en: true, talk: true });
     if (TALK && TALK.t && TALK.t.free) raw = await talkFreeFix(raw, msgs);
     /* b84: رد قديم (طلب اتسبقه طلب أحدث) = يتلغى — ممنوع يعرض رد سؤال تاني */
     if (!TALK || TALK.reqSeq !== reqId || done) return;
@@ -14311,8 +14312,17 @@ function talkSend() {
     if (_norm(_tpl.fb) && _norm(_tpl.fb) === _norm(_lastUser)) _tpl.fb = '';
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
-    /* b93: لو الرد اتقطع قبل سطر ASK، الدور مايفضلش بلا سؤال */
-    if (!_tpl.q || !/[A-Za-z]/.test(String(_tpl.q))) _tpl.q = (typeof talkFreshAsk === 'function') ? talkFreshAsk() : TALK_Q[0];
+    /* b95: كل رد لازم ينتهي بسؤال واحد بالظبط — لو الرد فيه سؤال بننقله لسطر السؤال،
+       ولو مفيش سؤال خالص بنجيب واحد جديد (مش مكرر) قبل العرض والنطق. */
+    if (/\?/.test(String(_tpl.fb || ''))) {
+      const _once2 = talkQOnce(_tpl.fb, _tpl.q);
+      _tpl.fb = _once2.fb; _tpl.q = _once2.q;
+    }
+    if (!_tpl.q || !/[A-Za-z]/.test(String(_tpl.q)) || !/\?/.test(String(_tpl.q))) {
+      _tpl.q = (typeof talkFreshAsk === 'function') ? talkFreshAsk() : TALK_Q[0];
+    }
+    /* b95: السؤال اللي بيتعرض لازم يتسجل — وإلا talkFreshAsk هيرجّع نفسه كل دور */
+    if (_tpl.q && !talkAskedBefore(_tpl.q)) TALK.asked = (TALK.asked || []).concat([_tpl.q]).slice(-40);
     TALK.msgs.push({ role: 'assistant', say: _tpl.fb, note: '', verdict: _v2, ask: _tpl.q, content: _tpl.fb });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
@@ -14968,7 +14978,8 @@ function talkGenFail(id, why) {
   try { render(); } catch (e) {}
 }
 function talkNewTopic() {
-  if (TALK_GEN_BUSY) { return; }   /* بيجهّز موقف تاني — مفيش رسالة ولا قفل */
+  /* b95: زرار ميت ممنوع — لو فيه تجهيز شغال بنقول للمستخدم، ما بنسكتش */
+  if (TALK_GEN_BUSY) { toast('بجهّز موقف جديد… جرّب بعد لحظة'); return; }
   const n = talkUnlocked();
   for (let i = 0; i < n; i++) {
     const id = 's' + i;
@@ -14979,6 +14990,13 @@ function talkNewTopic() {
       if (d.ids.indexOf(id) < 0) { d.ids.push(id); save(); }
       render();
     });
+    /* b95: لو التجهيز مارجعش في ١٥ ثانية، المستخدم يعرف بدل ما يقعد يستنى في السكوت */
+    try {
+      clearTimeout(TALK_NEW_TMR);
+      TALK_NEW_TMR = setTimeout(() => {
+        if (!(S.talkGen || {})[id]) toast('الخدمة واقفة دلوقتي — جرّب تاني');
+      }, 15000);
+    } catch (e) {}
     return;
   }
   toast('مفيش مواضيع جديدة متاحة دلوقتي');
@@ -15041,10 +15059,11 @@ function tsayParse(raw) {
   return {
     ok: j.ok,
     corrected: String(j.corrected || '').slice(0, 160),
-    why_ar: String(j.why_ar || '').slice(0, 120)
+    why_ar: String(j.why_ar || '').slice(0, 120),
+    punct: String(j.punct || '').slice(0, 60)   /* b95: ملاحظة الترقيم منفصلة، مش حكم */
   };
 }
-const TSAY_GRADE_SYS = "You are grading one spoken English attempt by Abdelrahman, an Egyptian Arabic speaker at level A1. He was given a task in Arabic and a model sentence in English.\n\nYOUR JOB\nDecide whether HIS English is correct and does the task. You are NOT comparing his sentence to the model sentence. A different sentence that is correct English and achieves the same task is CORRECT.\n\nok = false ONLY for a real error:\n- Wrong word order. \"i want coffee black\" is wrong, English puts the adjective before the noun: \"I want a black coffee\". Also \"i tea want\", \"give me coffee a\".\n- Wrong word that changes the meaning. \"give me tea\" when the task is a black coffee.\n- Wrong tense or verb form for the time meant. \"I go to school yesterday\" must be \"I went to school yesterday\".\n- A time word that contradicts the task. \"i want a black coffee yesterday\".\n- A required piece of meaning missing, or he did a different task.\n- Not English at all.\n\nok = true when:\n- His sentence is grammatical English at A1 level and does what the task asks.\n- He uses different but valid wording, a contraction, or a synonym.\n- Politeness words (please, thanks, sir) are present or absent. Missing \"please\" is never an error.\n- You are not sure. When in doubt, ok = true.\n\nOUTPUT\nOne JSON object, nothing else:\n{\"ok\": true|false, \"corrected\": \"<a natural correct English sentence, only when ok is false; empty string when ok is true>\", \"why_ar\": \"<one short line of Egyptian colloquial Arabic naming the actual mistake, only when ok is false; empty string when ok is true>\"}\n\nRULES FOR why_ar\n- Proper Egyptian Arabic. No Latin letters except an English word you are quoting, wrapped in «».\n- Name the real mistake only. Never invent one.\n- Maximum 12 words.\n";
+const TSAY_GRADE_SYS = "You are grading one spoken English attempt by Abdelrahman, an Egyptian Arabic speaker at level A1. He was given a task in Arabic and a model sentence in English.\n\nYOUR JOB\nDecide whether HIS English is correct and does the task. You are NOT comparing his sentence to the model sentence. A different sentence that is correct English and achieves the same task is CORRECT.\n\nok = false ONLY for a real error:\n- Wrong word order. \"i want coffee black\" is wrong, English puts the adjective before the noun: \"I want a black coffee\". Also \"i tea want\", \"give me coffee a\".\n- Wrong word that changes the meaning. \"give me tea\" when the task is a black coffee.\n- Wrong tense or verb form for the time meant. \"I go to school yesterday\" must be \"I went to school yesterday\".\n- A time word that contradicts the task. \"i want a black coffee yesterday\".\n- A required piece of meaning missing, or he did a different task.\n- Not English at all.\n\nok = true when:\n- His sentence is grammatical English at A1 level and does what the task asks.\n- He uses different but valid wording, a contraction, or a synonym.\n- Politeness words (please, thanks, sir) are present or absent. Missing \"please\" is never an error.\n- You are not sure. When in doubt, ok = true.\n\nOUTPUT\nOne JSON object, nothing else:\n{\"ok\": true|false, \"corrected\": \"<a natural correct English sentence, only when ok is false; empty string when ok is true>\", \"why_ar\": \"<one short line of Egyptian colloquial Arabic naming the actual mistake, only when ok is false; empty string when ok is true>\", \"punct\": \"<one short Arabic line about punctuation or capitalisation, or empty string>\"}\n\nPUNCTUATION AND CAPITALISATION ARE NEVER ERRORS\n- A missing full stop, a missing comma, or a lowercase first letter never makes ok = false. Keep ok = true and put one short Arabic line in \"punct\" (example: \"محتاج نقطة في الآخر\").\n- If nothing is missing, \"punct\" is an empty string.\n\n\nMORE THAN ONE SENTENCE\n- If the TASK asks for more than one sentence (Arabic says جملتين / سطرين / اتنين), count HIS sentences.\n- Fewer sentences than the task asks = ok = false, and why_ar must start with \"ناقص جزء\" and say how many he gave.\n\n\nRULES FOR why_ar\n- Proper Egyptian Arabic. No Latin letters except an English word you are quoting, wrapped in «».\n- Name the real mistake only. Never invent one.\n- Maximum 12 words.\n";
 function tsayUserMsg(said, item) {
   const ar = String((item && item.ar) || '').slice(0, 70);
   const tgt = String((item && item.say) || '').slice(0, 60);
@@ -15083,7 +15102,7 @@ function tsayGrade(said) {
   const finish = (v) => {
     if (TSAY !== S0 || S0.list[S0.i] !== item) return;
     S0.busy = false;
-    S0.res = { ok: v.ok, kind: v.kind, unavailable: !!v.unavailable, miss: v.miss || '', heard: txt, say: v.say || '', why: v.why || '', wrong: v.wrong || '', hint: v.hint || '', notes: v.notes || [], src: v.src || 'ai' };
+    S0.res = { ok: v.ok, kind: v.kind, unavailable: !!v.unavailable, miss: v.miss || '', heard: txt, say: v.say || '', why: v.why || '', punct: v.punct || '', wrong: v.wrong || '', hint: v.hint || '', notes: v.notes || [], src: v.src || 'ai' };
     S0.modal = true;
     S0.tries = (S0.tries || 0) + 1;
     if (!S0.res.sayAr && item && item.sayAr) S0.res.sayAr = item.sayAr;   /* مخزّنة مع الجملة */
@@ -15097,9 +15116,23 @@ function tsayGrade(said) {
     tsayTr(S0.res);
   };
   /* حكم واحد: جاوب المطلوب ولا لأ + تصحيح جملته هو. مفيش نسبة ومفيش «كلمات زيادة». */
+  /* b95: السؤال اللي بيطلب أكتر من جملة — بنعدّ جمله هو، ونقص الجزء = خطأ حقيقي */
+  const asksN = (() => {
+    const ar = String((item && item.ar) || '');
+    if (/جملتين|سطرين|اتنين جمل/.test(ar)) return 2;
+    const m = ar.match(/(\d+)\s*جمل/);
+    if (m) return Math.max(2, Math.min(4, Number(m[1]) || 2));
+    return 1;
+  })();
+  const sentencesIn = (t) => String(t || '').split(/[.!?]+/).map((x) => x.trim()).filter((x) => x.split(/\s+/).filter(Boolean).length >= 2).length;
   const combine = (r) => {
-    if (r && r.ok === false) return { ok: false, kind: 'wrong', say: r.corrected || '', why: r.why_ar || '', src: 'ai' };
-    return { ok: true, kind: 'ok', src: 'ai' };
+    const punct = (r && r.punct) ? String(r.punct).slice(0, 60) : '';
+    if (r && r.ok === false) return { ok: false, kind: 'wrong', say: r.corrected || '', why: r.why_ar || '', punct: punct, src: 'ai' };
+    if (asksN > 1) {
+      const got = sentencesIn(txt);
+      if (got < asksN) return { ok: false, kind: 'wrong', say: '', why: 'ناقص جزء: المطلوب ' + fmt(asksN) + ' جمل، كتبت ' + fmt(got) + '.', punct: punct, src: 'ai' };
+    }
+    return { ok: true, kind: 'ok', punct: punct, src: 'ai' };
   };
   /* b76: الحكم من الموديل فقط — مفيش أي مقارنة نصية بالجملة النموذجية.
      مفيش موديل = «الخدمة واقفة» — مش «تمام». */
@@ -15271,7 +15304,8 @@ function tsayModalHtml(S0) {
   const heard = String(res.heard || '');
   const fix = String(res.say || '').trim();
   const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-  let note = ok ? '' : String(res.why || res.hint || '').trim();
+  /* b95: ملاحظة الترقيم بتظهر مع «صح» كمان — ومش بتنقص من الحكم */
+  let note = ok ? String(res.punct || '').trim() : String(res.why || res.hint || '').trim();
   /* «سمعت: …» مكررة تحت صندوق «اللي سمعته» — بنشيلها */
   if (heardOnly && /^سمعت\s*:/.test(note)) note = '';
   const box = (label, val) => `<div style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-card);padding:11px 13px">
@@ -16764,7 +16798,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.399';
+const APP_VER = '5.400';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

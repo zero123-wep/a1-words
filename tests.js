@@ -3062,7 +3062,7 @@ check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK)
   const at = src.indexOf('const AI_FREE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2293, 'طول البرومبت ' + S.length + ' مش 2293');
+  assert(S.length === 2341, 'طول البرومبت ' + S.length + ' مش 2341');
   assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
   assert(/^REPLY:/m.test(S) || /REPLY: <your reaction/.test(S), 'سطر REPLY مش موجود');
   assert(/ASK: <exactly one short question/.test(S), 'سطر ASK مش موجود');
@@ -3082,7 +3082,7 @@ check('b76-ت: برومبت التصحيح بالحرف + عقد JSON {ok,correc
   const at = src.indexOf('const TSAY_GRADE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 1726, 'طول برومبت التصحيح ' + S.length + ' مش ١٧٢٦');
+  assert(S.length === 2345, 'طول برومبت التصحيح ' + S.length + ' مش ١٧٢٦');
   assert(/You are NOT comparing his sentence to the model sentence/.test(S), 'قاعدة «مش مقارنة» مش موجودة');
   assert(/When in doubt, ok = true/.test(S), 'قاعدة الشك مش موجودة');
   assert(/\{"ok": true\|false, "corrected":/.test(S), 'عقد JSON مش موجود');
@@ -3473,7 +3473,7 @@ check('b93: مفيش رد مقطوع — تكميل + حراسة عرض + سقف
   assert(src.indexOf('async function aiComplete(raw, msgs, opt)') >= 0, 'aiComplete مش موجودة');
   assert(src.indexOf("Continue the answer exactly where you stopped") >= 0, 'مفيش نداء تكميل');
   assert(src.indexOf("aiTrimToSentence(_tpl.fb) + ' …'") >= 0, 'مفيش حراسة عرض في المحادثة');
-  assert(src.indexOf('raw = await aiComplete(raw, msgs, { timeout: 9000, maxTokens: 800') >= 0, 'المحادثة مش بتكمّل الرد');
+  assert(src.indexOf('raw = await aiComplete(raw, msgs, { timeout: 8000, maxTokens: 800') >= 0, 'المحادثة مش بتكمّل الرد');
   assert(src.indexOf("aiComplete(raw, msgsFix") >= 0, 'المصحّح مش بيحمي الرد');
   assert(src.indexOf("aiComplete(raw, build()") >= 0, 'tsay مش بيحمي الرد');
   assert(src.indexOf('maxTokens: 800, tag: \'talk\'') >= 0, 'سقف المحادثة مش ٨٠٠');
@@ -3516,4 +3516,27 @@ check('b94: دمج عند التسجيل · بوابة rev · عدّ HEAD · ok 
   assert(src.indexOf('function ISO(s)') >= 0, 'ISO مش موجودة');
   assert((src.match(/ISO\(w\.en \|\| ''\)/g) || []).length >= 2, 'سؤال الدفتر لسه بلا عزل');
   return '٦ + عزل';
+});
+
+check('b95: كل رد بسؤال · الترقيم مش غلط · طلب أكتر من جملة · ٨ ثواني', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* ١+٣: حراسة السؤال */
+  assert(src.indexOf('Every single reply must end with exactly one short question') >= 0, 'قاعدة السؤال مش في البرومبت');
+  assert(src.indexOf("if (!_tpl.q || !/[A-Za-z]/.test(String(_tpl.q)) || !/\\?/.test(String(_tpl.q)))") >= 0, 'مفيش حراسة سؤال قبل العرض');
+  assert(src.indexOf('talkFreshAsk()') >= 0, 'السؤال الاحتياطي مش من talkFreshAsk');
+  assert(src.indexOf("if (_tpl.q && !talkAskedBefore(_tpl.q)) TALK.asked = (TALK.asked || []).concat([_tpl.q])") >= 0, 'السؤال المعروض مش بيتسجل');
+  /* ٤: السؤال جوّه الرد بيتنقل لسطر السؤال */
+  assert(src.indexOf('const _once2 = talkQOnce(_tpl.fb, _tpl.q);') >= 0, 'سؤال جوّه الفقاعة مش بيتنقل');
+  /* ٥: الترقيم مش غلط */
+  assert(src.indexOf('PUNCTUATION AND CAPITALISATION ARE NEVER ERRORS') >= 0, 'قاعدة الترقيم مش في برومبت التصحيح');
+  assert(src.indexOf("punct: String(j.punct || '').slice(0, 60)") >= 0, 'ملاحظة الترقيم مش مقروءة');
+  assert(src.indexOf("let note = ok ? String(res.punct || '').trim()") >= 0, 'ملاحظة الترقيم مش معروضة مع «صح»');
+  /* ٦: أكتر من جملة */
+  assert(src.indexOf('const asksN = (() => {') >= 0, 'عدّ الجمل المطلوبة مش موجود');
+  assert(src.indexOf("why: 'ناقص جزء: المطلوب '") >= 0, 'رسالة «ناقص جزء» مش موجودة');
+  /* ٧: ٨ ثواني */
+  assert(src.indexOf('timeout: 8000, maxTokens: 800, tag: \'talk\'') >= 0, 'مهلة المحادثة مش ٨ ثواني');
+  /* ٨: زرار «موضوع جديد» مش بيسكت */
+  assert(src.indexOf("toast('بجهّز موقف جديد… جرّب بعد لحظة')") >= 0, 'زرار الموضوع الجديد لسه بيسكت');
+  return 'سؤال + ترقيم + جملتين + ٨ث';
 });
