@@ -11793,6 +11793,23 @@ function lfGradedSteps(L) {
   if (!L || !L.steps) return [];
   return L.steps.filter((x) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(x.t) > -1 && !x.skipped);
 }
+/* 31: موضع الدرس في localStorage — الريلود كان بيرجّع الدرس من الأول */
+const LFPOSKEY = 'a1_lf_pos_v1';
+function lfPosSave() {
+  try {
+    if (!LF) return;
+    if (LF.done || LF.i >= (LF.steps || []).length) { localStorage.removeItem(LFPOSKEY); return; }
+    localStorage.setItem(LFPOSKEY, JSON.stringify({ k: LF.k, id: String(LF.id), i: LF.i, at: Date.now() }));
+  } catch (e) {}
+}
+function lfPosRead(k, id) {
+  try {
+    const o = JSON.parse(localStorage.getItem(LFPOSKEY) || 'null');
+    if (!o || o.k !== k || String(o.id) !== String(id)) return 0;
+    if (Date.now() - Number(o.at || 0) > 12 * 3600 * 1000) return 0;   /* موضع أقدم من ١٢ ساعة مايترجعش */
+    return Math.max(0, Number(o.i) || 0);
+  } catch (e) { return 0; }
+}
 function lfProgSave() {
   if (!LF) return;
   try {
@@ -11801,6 +11818,7 @@ function lfProgSave() {
     const total = Math.max(1, graded.length);
     const idx = graded.indexOf(LF.steps[LF.i]);
     const cur = idx > -1 ? Math.min(idx + 1, total) : 0;   /* رقم الخطوة الحالية — نفس رقم العداد */
+    lfPosSave();
     const prev = S.lp[lfKey(LF.k, LF.id)] || { best: 0 };
     S.lp[lfKey(LF.k, LF.id)] = { best: Math.max(prev.best || 0, cur), total: total, at: Date.now() };
     save();
@@ -11926,7 +11944,14 @@ function lfHead(LF) {
   <div class="qbar" style="height:6px"><i style="width:${started ? Math.round(((pos + 1) / Math.max(1, total)) * 100) : 0}%"></i></div>`;
 }
 function screenLFlow(k, id) {
-  if (!LF || LF.k !== k || String(LF.id) !== String(id)) LF = lfBuild(k, id);
+  if (!LF || LF.k !== k || String(LF.id) !== String(id)) {
+    LF = lfBuild(k, id);
+    /* 31: بعد ريلود (أو رجوع من بره) نكمّل من نفس الخطوة المحفوظة */
+    if (LF) {
+      const pos = lfPosRead(k, id);
+      if (pos > 0 && pos < (LF.steps || []).length) { LF.i = pos; LF._restored = true; }
+    }
+  }
   if (!LF) return screenSkillLessons(k);
   if (LF._step !== LF.i) { LF._step = LF.i; try { SRES = null; } catch (e2) {} }
   const st = LF.steps[LF.i];
