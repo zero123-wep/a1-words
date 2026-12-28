@@ -1218,7 +1218,7 @@ function _icoBuild(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['words', 'الكلمات', IC.grid], ['sent', 'الجمل', IC.chat], ['skills', 'المهارات', IC.shield], ['talk', 'محادثة', IC.chat], ['book', 'مراجعة', IC.book], ['progress', 'تقدمي', IC.chart]];
+const NAV = [['home', 'الرئيسية', IC.home], ['skills', 'المهارات', IC.shield], ['words', 'الكلمات', IC.grid], ['talk', 'محادثة', IC.chat], ['progress', 'تقدمي', IC.chart]];
 let route = { name: 'home' };
 /* b86: تنظيف الشاشة قبل أي انتقال — أي مؤقّت/مايك/صوت من الشاشة القديمة يتقفل */
 function screenCleanup() {
@@ -1244,7 +1244,9 @@ function go(name, params = {}, pre) {
   try { screenCleanup(); } catch (e) { failNote('تنظيف الشاشة', e); } if (typeof pre === 'function') { try { pre(); } catch (e) { failNote('تجهيز الشاشة', e); } } route = { name, ...params }; render(); }
 function renderNav() {
   const n = $('#nav');
-  const cur = route.name === 'topic' ? 'words' : (route.name === 'tsay' || route.name === 'talk') ? 'talk' : route.name;
+  /* b151: ٥ تابات — والراوتس القديمة بتعلّم التاب الصح */
+  const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', tsay: 'talk', talk: 'talk', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
+  const cur = _navMap[route.name] || route.name;
   n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
 }
 /* b71: أي زرار مقفول يشرح إمتى بيفتح بدل ما يفضل ساكت */
@@ -2386,8 +2388,14 @@ function screenNotFound(path) {
     </div>
   </div>`;
 }
+/* b151: سيجمنت «كلمات | جمل» — الجمل بقى جوه تاب الكلمات */
+function segKJ(cur) {
+  const b = (k, label) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}" style="flex:1;min-height:44px;border:0;border-radius:var(--r-pill);background:${cur === k ? 'var(--violet)' : 'transparent'};color:${cur === k ? '#fff' : 'var(--ink2)'};font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">${label}</button>`;
+  return `<div style="display:flex;gap:4px;padding:4px;background:var(--surface2);border-radius:var(--r-pill);margin:4px 0 10px">${b('words', 'كلمات')}${b('sent', 'جمل')}</div>`;
+}
 function screenWords() {
   return `<div class="screen">
+    ${segKJ('words')}
     <p class="h1">الكلمات</p>
     <p class="sub">${cnt(WORDS.length, 'word')} وتعبير في ${fmt(topics().length)} موضوع</p>
     <button class="btn primary full" data-go="quiz" style="margin-top:14px">
@@ -3981,6 +3989,45 @@ function sentListSkin() {
 }
 /* b54: ألوان الوحدات في القايمة المضغوطة (بتقسّم القايمة بصريًا) */
 const SVC = ['#5B34E8', '#0E9F6E', '#D97706', '#DC2626', '#0891B2', '#7C3AED'];
+/* b152: تجميع رفوف الجمل في مواضيع — ٤٥ رف بقوا مواضيع */
+function sentBaseOf(n) {
+  const full = String((typeof UAR_N !== 'undefined' && UAR_N[n]) || '');
+  return full.replace(/·\s*ال?جزء[^·]*$/, '').trim() || ('وحدة ' + n);
+}
+function sentGroups() {
+  const out = [], idx = {};
+  (sentUnits() || []).forEach((u) => {
+    const n = Number(u.unit);
+    const base = sentBaseOf(n);
+    if (idx[base] == null) { idx[base] = out.length; out.push({ base: base, units: [], n: 0 }); }
+    const g = out[idx[base]];
+    g.units.push(n);
+    g.n += (u.sentences || []).length;
+  });
+  return out;
+}
+function screenSentTopic(base) {
+  const g = sentGroups().filter((x) => x.base === base)[0];
+  const list = g ? g.units : [];
+  return `<div class="screen">
+    ${segKJ('sent')}
+    <div class="between" style="margin:6px 0 8px"><button class="backbtn" data-go="sent">${ico('chev', 15)} المواضيع</button><span class="chip" dir="ltr" style="unicode-bidi:isolate">${ltr(fmtLat(list.length))}</span></div>
+    <p class="h1" style="margin:2px 0 2px">${escH(base)}</p>
+    <p class="sub">${fmt(g ? g.n : 0)} جملة في ${fmt(list.length)} ${list.length === 1 ? 'جزء' : 'أجزاء'}</p>
+    <div class="card" style="padding:0;overflow:hidden;margin-top:12px">
+      ${list.map((n) => {
+        const c = ((sentUnits().filter((u) => Number(u.unit) === n)[0] || {}).sentences || []).length;
+        const done = sentDoneInUnit(n);
+        return `<button data-sentshelf="${n}" style="width:100%;display:flex;align-items:center;gap:9px;padding:12px 12px;min-height:52px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer">
+          <span style="flex:none;width:30px;height:30px;border-radius:var(--r-row);background:rgba(91,52,232,.10);display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--ink)">${fmt(n)}</span>
+          <span style="flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--ink)">${escH(sentBaseOf(n))}</span>
+          <span style="flex:none;color:var(--muted);font-size:11.5px;font-weight:700">${fmt(c)} جملة${done ? ' · ' + fmt(done) + ' خلصت' : ''}</span>
+          <span style="flex:none;color:var(--muted);display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
+        </button>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
 function screenSent() {
   const studied = sentStudiedList();
   const saved = sentSavedList();
@@ -3988,6 +4035,7 @@ function screenSent() {
   const units = sentUnits();
   const res = SENTQ ? sentSearch(SENTQ) : [];
   return `<div class="screen">
+    ${segKJ('sent')}
     <p class="h1" style="margin-top:6px">مكتبة الجمل</p>
     <p class="sub">اتعلم جمل جديدة ووسّع حصيلتك — من كلمات الوحدات اللي بتذاكرها.</p>
     <div class="svsearch">
@@ -4003,8 +4051,15 @@ function screenSent() {
       <button data-svsaved="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--violet);cursor:pointer">حصيلتي · ${fmt(saved.length)}</button>
       ${rev.length ? `<button data-svreview="1" style="flex:1;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-amber);border:1px solid rgba(217,119,6,.2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--on-amber);cursor:pointer">محتاجة مراجعة · ${fmt(rev.length)}</button>` : ''}
     </div>
-    <div class="sect" style="margin:18px 0 8px"><span class="st">الرفوف</span><span class="kbd" style="font-size:11.5px">${fmt(units.length)} رف</span></div>
-    <div class="card" style="padding:0 0 0 0;overflow:hidden;margin-top:2px">${units.map((u) => {
+    <div class="sect" style="margin:18px 0 8px"><span class="st">المواضيع</span><span class="kbd" style="font-size:11.5px">${fmt(sentGroups().length)} موضوع · ${fmt(units.length)} رف</span></div>
+    <div class="col" style="gap:10px;padding-bottom:0">
+      ${sentGroups().map((g) => `<button class="card" data-senttopic="${escH(g.base)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink)">
+        <span class="wico" style="flex:none">${ico('chat', 16)}</span>
+        <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(g.base)}</b><span class="kbd" style="font-size:11.5px">${fmt(g.units.length)} ${g.units.length === 1 ? 'جزء' : 'أجزاء'} · ${fmt(g.n)} جملة</span></span>
+        ${ico('chev', 14, 'transform:rotate(180deg)')}
+      </button>`).join('')}
+    </div>
+    <div class="card" style="padding:0 0 0 0;overflow:hidden;margin-top:2px;display:none">${units.map((u) => {
       const n = Number(u.unit);
       const c = (u.sentences || []).length;
       const done = sentDoneInUnit(n);
@@ -5782,6 +5837,11 @@ function screenSkills() {
   const total = Object.keys(SKMETA).reduce((a, k) => a + skStat(k).n, 0);
   const dq = dueWords().length;
   return `<div class="screen"><div class="md">
+    <button class="card" data-go="map" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;margin-bottom:12px;font-family:inherit;color:var(--ink)">
+      <span class="wico" style="flex:none">${ico('grid', 16)}</span>
+      <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">الوحدات · ${ltr(fmtLat(UNITS.length))}</b><span class="kbd" style="font-size:11.5px">خريطة الوحدات والدروس</span></span>
+      ${ico('chev', 14, 'transform:rotate(180deg)')}
+    </button>
     <div class="head">
       <div><div class="h1">المهارات</div><div class="sub">${fmt(Object.keys(SKMETA).length)} مهارات · كل واحدة ليها تدريبها</div></div>
       <span class="chip violet">${ico('bolt', 14)} <span>${fmt(total)}</span> تمرين</span>
@@ -13417,7 +13477,7 @@ const AI_TALK_SYS = 'You are an English conversation tutor for one A1 Egyptian l
   + 'feedback: ONE short line, max 8 words. If his sentence is already correct write exactly "Good. That works." '
   + 'If it has a mistake, write exactly "Better: " then HIS OWN sentence with only that mistake fixed - never add words, never change his meaning. '
   + 'Never write "Say:", never write "You said:", and never repeat his sentence back unchanged. '
-  + 'question: ONE new A1 question (max 8 words) that continues from what he just said, about the same thing he talked about. Never repeat a question that is already in the history. '
+  + 'question: ONE new A1 question (max 8 words) that continues from what he just said, about the same thing he talked about. Never repeat a question that is already in the history. Never ask about something he already told you (his name, city, job, family, food). If you go back to the same topic, ask a deeper detail instead. '
   + 'Use only easy A1 words. Never mention Arabic, never translate, no emoji, no praise beyond "Good. That works.". ';
 /* الاسم من الحساب — مش بنسأله كل مرة */
 function talkName() {
@@ -14498,13 +14558,24 @@ function talkQNear(a, b) {
   const setB = {}; B.forEach((w) => { setB[w] = 1; });
   const inter = A.filter((w) => setB[w]).length;
   const uni = new Set(A.concat(B)).size;
-  return (inter / uni) >= 0.75;
+  return (inter / uni) >= 0.65;
 }
 function talkQHistory() {
   const out = [];
   try { (TALK.msgs || []).forEach((m) => { if (m.role === 'assistant' && m.ask) out.push(m.ask); }); } catch (e) {}
   try { (TALK.askSeen || []).forEach((q) => out.push(q)); } catch (e) {}
   return out;
+}
+/* b151: لو الموديل كرر، نجيب سؤال من topicq للموضوع لسه ماتسألش — التكرار بيبقى مستحيل */
+function talkQPickFresh(topicId) {
+  const bank = topicqFor(topicId).map((x) => x.qEn).filter(Boolean);
+  if (!bank.length) return '';
+  const asked = talkQHistory();
+  const fresh = bank.filter((q) => !asked.some((h) => talkQNear(q, h)));
+  if (fresh.length) return fresh[0];
+  const last10 = asked.slice(-10);
+  const soft = bank.filter((q) => !last10.some((h) => talkQNear(q, h)));
+  return soft.length ? soft[0] : bank[0];
 }
 function talkQIsDup(q) {
   const h = talkQHistory();
@@ -14527,7 +14598,7 @@ async function talkFreeFix(raw, msgs) {
   if (p.ask && talkQSeen(p.ask)) {
     /* سؤال متكرر → محاولة تانية واحدة، وبعدها نقبله زي ما هو */
     try {
-      const rq = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, en: true });
+      const rq = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true });
       const pq = talkParseFree(rq);
       if (pq.ask && !talkQSeen(pq.ask)) { talkQRemember(pq.ask); return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask, fix: pq.fix || p.fix || '', whyFix: pq.whyFix || p.whyFix || '' }); }
       return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask || p.ask, fix: pq.fix || p.fix || '', whyFix: pq.whyFix || p.whyFix || '' });
@@ -14537,7 +14608,7 @@ async function talkFreeFix(raw, msgs) {
   }
   /* مفيش سؤال خالص → محاولة تانية واحدة */
   try {
-    const r2 = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, en: true });
+    const r2 = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true });
     const p2 = talkParseFree(r2);
     return JSON.stringify({ feedback: p2.reply || p.reply, question: p2.ask || '', fix: p2.fix || p.fix || '', whyFix: p2.whyFix || p.whyFix || '' });
   } catch (e) {
@@ -14725,11 +14796,11 @@ function talkSend() {
   hist.forEach((m) => msgs.push(m));
   /* b79: سقف صارم — ٦ رسايل في أي نداء (توكنز أقل = حصة أطول) */
   while (msgs.length > 6) msgs.splice(msgs.length > 2 ? 1 : 0, 1);
-  aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', en: true, talk: true }).then(async (raw) => {
+  aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true }).then(async (raw) => {
     /* b100: المحادثة رجعت — دلوقتي بس يبدأ نداء التصحيح */
     try { if (_chatDone) _chatDone(); } catch (e0) {}
     /* b93: الرد المقطوع بيتكمّل نداء واحد، وإلا بيتقص عند آخر جملة كاملة + «…» */
-    raw = await aiComplete(raw, msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', en: true, talk: true });
+    raw = await aiComplete(raw, msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true });
     if (TALK && TALK.t && TALK.t.free) raw = await talkFreeFix(raw, msgs);
     /* b84: رد قديم (طلب اتسبقه طلب أحدث) = يتلغى — ممنوع يعرض رد سؤال تاني */
     if (!TALK || TALK.reqSeq !== reqId || done) return;
@@ -14823,6 +14894,7 @@ function talkSend() {
     /* b146: سؤال مكرر أو قريب من سؤال قديم → بديل، بحد أقصى محاولتين، وبعدها نقبل اللي رجع */
     let _q = talkQCap(_proto(_tpl.q), 12);
     for (let _a = 0; _a < 2 && _q && talkQIsDup(_q); _a++) { _q = talkQCap(talkFreshAsk(), 12); }
+    if (_q && talkQIsDup(_q)) { const _pq = talkQPickFresh(TALK && TALK.t && TALK.t.id); if (_pq) _q = talkQCap(_pq, 12); }
     if (_q) talkQRemember(_q);
     TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb), note: '', verdict: _v2, ask: _q, content: _proto(_tpl.fb), ar: String((turn && turn.ar) || '').trim().slice(0, 220) });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
@@ -16430,6 +16502,54 @@ function talkAskBlock(t) {
   const body = st === 2 ? qaFlip(qs) : st === 3 ? qaBigNumber(qs) : st === 4 ? qaChat(qs) : st === 5 ? qaSplit(qs) : qaAccordion(qs);
   return head + fbNote + body;
 }
+/* b150: المحادثة مع A1 مدمجة في صفحة الموضوع نفسها — مش زر */
+function talkEnsureSession(t) {
+  if (!t) return;
+  if (typeof TALK !== 'undefined' && TALK && TALK.t && TALK.t.id === t.id) return;
+  const repeat = !!(S && S.talkSeen);
+  try { if (S) { S.talkSeen = true; save(); } } catch (e) {}
+  const tw = talkWordsOf(t).slice(0, 8).join(', ');
+  TALK = { t: { id: t.id, ar: t.titleAr, en: t.titleEn, words: tw || t.titleEn }, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill', repeat: repeat };
+  try { TALK.greet = talkGreet(TALK.t); } catch (e) {}
+}
+function talkInline(t) {
+  talkEnsureSession(t);
+  if (!TALK) return '';
+  const tw = talkWordsOf(t);
+  const msgs = (TALK.msgs || []).map((m) => (m.role === 'user'
+    ? `<div style="display:flex;justify-content:flex-end"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:86%"><span class="en" dir="ltr" style="font-size:14.5px;font-weight:600">${escH(m.content || '')}</span></div></div>`
+    : `<div style="display:flex;flex-direction:column;gap:4px">
+        <div style="background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:11px 13px;max-width:92%">
+          <div class="en" dir="ltr" style="font-size:15.5px;font-weight:600;text-align:left;line-height:1.45;color:var(--ink)">${escH(m.say || m.ask || '')}</div>
+          ${m.ask && m.say ? `<div class="en" dir="ltr" style="font-size:14px;font-weight:600;text-align:left;margin-top:5px;color:var(--ink2)">${escH(m.ask)}</div>` : ''}
+          ${m.ar ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(m.ar)}</div>` : ''}
+        </div>
+      </div>`)).join('');
+  const greet = (!TALK.msgs.length && TALK.greet) ? `<div style="background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:11px 13px;max-width:92%">
+      <div class="en" dir="ltr" style="font-size:15.5px;font-weight:600;text-align:left;line-height:1.45;color:var(--ink)">${escH(TALK.greet.en || '')}</div>
+      ${TALK.greet.ar ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(TALK.greet.ar)}</div>` : ''}
+    </div>` : '';
+  const busy = TALK.busy ? `<div class="card" style="padding:12px;display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:12px">بيفكر…</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
+  const starters = ['I work in an office.', 'I start work at nine.', 'My job is easy.'];
+  return `<div class="card" style="padding:14px;margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <span style="flex:none;width:34px;height:34px;border-radius:50%;background:#5b34e8;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900">A1</span>
+      <div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${escH(String(t.titleEn || t.titleAr || ''))}</span></div>
+    </div>
+    <div class="col" style="gap:10px">${greet}${msgs}${busy}</div>
+    <div style="margin-top:10px">
+      <div style="font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:6px">كلمات تساعدك</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px">${tw.slice(0, 8).map((w) => `<span style="border:1px solid var(--tint-violet-line);background:var(--tint-violet);color:var(--ink);border-radius:var(--r-pill);padding:6px 11px;font-size:12px;font-weight:800">${escH(w)}</span>`).join('')}</div>
+      <div style="font-size:12px;font-weight:800;color:var(--ink2);margin:8px 0 6px">ابدأ بـ</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px">${starters.map((x) => `<button data-starter="${escH(x)}" dir="ltr" style="border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r-pill);padding:9px 12px;font-family:inherit;font-size:12.5px;font-weight:800;min-height:44px;cursor:pointer;unicode-bidi:isolate;text-align:left">${ltr(x)}</button>`).join('')}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+      ${aiSR() ? `<button class="btn ghost" style="width:48px;min-width:48px;height:48px;padding:0" data-talkmic="1" aria-label="اتكلم">${ico('mic', 18)}</button>` : ''}
+      <input id="talkIn" class="dictin en" dir="ltr" placeholder="اكتب بالإنجليزي…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}" style="flex:1;min-width:0">
+      <button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة" style="width:48px;min-width:48px;height:48px;padding:0">${ico('chev', 16)}</button>
+    </div>
+  </div>`;
+}
 function screenTalkTopics() {
   const ts = talkLibTopics();
   if (TALK_MK !== null) {
@@ -16483,7 +16603,7 @@ function screenTalkTopic(id) {
       const ar = String(t.titleAr || '');
       return `<div class="head" style="margin-bottom:6px"><div><div class="h1">${en ? ltr(en) : escH(ar)}</div>${en && ar && en !== ar ? `<div class="sub">${escH(ar)}</div>` : ''}</div></div>`;
     })()}
-    <button class="btn primary full" data-talkchat="${escH(t.id)}" style="height:48px;margin-bottom:12px">اتكلم معايا في الموضوع ده</button>
+    ${talkInline(t)}
     ${convs.map((c) => `<div class="card" style="padding:14px 15px;margin-bottom:10px">
       <b style="font-size:14px">${escH(c.title || '')}</b>
       <div class="col" style="gap:8px;margin-top:10px">
@@ -17815,7 +17935,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.458';
+const APP_VER = '5.462';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -17960,6 +18080,8 @@ function render() {
   else if (route.name === 'test') { if (!RUN || RUN.kind !== 'test' || RUN.u.n !== route.n) RUN = buildTest(UNITS_N[route.n]); html = screenRun(); }
   else if (route.name === 'conv') html = screenConv(route.n);
   else if (route.name === 'sent') html = screenSent();
+  else if (route.name === 'senttopic') html = screenSentTopic(route.base);
+  else if (route.name === 'topics') { TALK_LIB_OPEN = null; route = { name: 'talk' }; html = screenTalkTopics(); }
   else if (route.name === 'sentunit') html = screenSentUnit(route.n);
   else if (route.name === 'sentview') html = screenSentView();
   else if (route.name === 'unit') html = screenUnit(route.n);
@@ -17996,7 +18118,7 @@ function render() {
   else if (route.name === 'rplist') html = screenRpList();
   else if (route.name === 'rp') html = screenRp(route.n);
   else if (route.name === 'pron') html = screenPron(route.i);
-  else if (route.name === 'talk') html = TALK ? screenTalk() : ((route.topic || TALK_LIB_OPEN) ? screenTalkTopic(route.topic || TALK_LIB_OPEN) : screenTalkTopics());
+  else if (route.name === 'talk') html = (route.topic || TALK_LIB_OPEN) ? screenTalkTopic(route.topic || TALK_LIB_OPEN) : (TALK ? screenTalk() : screenTalkTopics());
   else if (route.name === 'tsay') html = screenTSay();
   else if (route.name === 'genstory') { if (!GST) gsStart(false); html = screenGenStory(); }
   else if (route.name === 'leveltests') html = screenLevelTests();
@@ -18439,6 +18561,7 @@ function bind() {
     talkStart({ id: lt.id, ar: lt.titleAr, en: lt.titleEn, words: (talkAskWords(lt).slice(0, 8).join(', ') || lt.titleEn) });
   }));
   app.querySelectorAll('[data-talkask]').forEach((b) => b.addEventListener('click', () => { talkAskGen(b.dataset.talkask); }));
+  app.querySelectorAll('[data-senttopic]').forEach((b) => b.addEventListener('click', () => { route = { name: 'senttopic', base: b.dataset.senttopic }; render(); }));
   /* b145: «ابدأ بـ» بيدخل الجملة في الحقل على طول */
   app.querySelectorAll('[data-starter]').forEach((b) => b.addEventListener('click', () => {
     const v = b.dataset.starter || '';

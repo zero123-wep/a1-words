@@ -2197,12 +2197,17 @@ check('b31: ٤٥ وحدة × ٥+ جمل = 426 جملة، ومفيش جملة ن�
   assert(n === 426, 'إجمالي الجمل ' + n);
   return '45 وحدة · 426 جملة · ids فريدة';
 });
-check('b31: التبويب «الجمل» موجود جنب «الكلمات» و«محادثة»', () => {
+check('b151: ٥ تابات بالظبط — والجمل والمراجعة راوتس شغالة مش تابات', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/\[['"]sent['"]\s*,\s*['"]الجمل['"]/.test(src), 'تبويب «الجمل» مش في NAV');
-  assert(/case ['"]sent['"]/.test(src) || /route === ['"]sent['"]/.test(src) || src.indexOf("'sent'") > 0, 'مفيش راوت للجمل');
+  const nav = src.slice(src.indexOf('const NAV = ['), src.indexOf('];', src.indexOf('const NAV = [')) + 2);
+  const keys = (nav.match(/\['(\w+)'/g) || []).map((x) => x.replace(/[^a-z]/g, ''));
+  assert(keys.length === 5, 'عدد التابات ' + keys.length + ': ' + keys.join(','));
+  assert(keys.join(',') === 'home,skills,words,talk,progress', 'الترتيب غلط: ' + keys.join(','));
+  assert(!/\['sent'/.test(nav) && !/\['book'/.test(nav), 'لسه الجمل/المراجعة تابات');
+  assert(src.indexOf("route.name === 'sent'") > 0 && src.indexOf("route.name === 'book'") > 0, 'راوت الجمل أو المراجعة اتشال');
   assert(src.indexOf('screenSent') > 0 && src.indexOf('screenSentUnit') > 0, 'شاشات الجمل مش موجودة');
-  return 'تبويب + راوت + شاشتين';
+  assert(/sent: 'words'/.test(src) && /book: 'progress'/.test(src), 'العنصر النشط مش متظبط للراوتس القديمة');
+  return keys.join(' · ');
 });
 check('b31: ترتيب الجمل داخل الوحدة تصاعدي حسب len', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -2496,7 +2501,7 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   /* المُحقِّق بيرفض أي عربي في رد المدرب */
   /* b70: العربي بيتشال من الرد بدل رفضه بالكامل */
   assert(/opt\.en && \/\[\\u0600-\\u06FF\]\//.test(src) && /رد عربي بالكامل/.test(src), 'المُحقِّق مش بيتعامل مع العربي');
-  assert(/tag: 'talk', en: true/.test(src), 'نداء المحادثة مش موسوم en');
+  assert(/tag: 'talk'/.test(src) && !/tag: 'talk', en: true/.test(src), 'العربي لسه بيتشال من نداء المحادثة (b152)');
   /* القالب الواحد بيتطبق على كل رد قبل العرض */
   assert(/function talkTemplate\(/.test(src) && /const _tpl = talkTemplate\(/.test(src), 'القالب مش متطبق');
   assert(/note: '', verdict: _v2, ask: _q/.test(src), 'لسه بيحط سطر تالت');
@@ -4312,8 +4317,9 @@ check('b141: كارت لكل سؤال — رقم + عربي ١٦٫٥ + إنجل�
   assert(!/مولّدة للموضوع ده/.test(seg), 'لسه فيه سطر «مولّدة للموضوع ده»');
   assert(/أسئلة الموضوع/.test(seg) && /أسئلة جديدة/.test(seg), 'الهيدر مش مكتمل');
   const topic = src.slice(src.indexOf('function screenTalkTopic(id)'), src.indexOf('function screenTalk()'));
-  const iBtn = topic.indexOf('data-talkchat'), iAsk = topic.indexOf('talkAskBlock(t)'), iConv = topic.indexOf('convs.map');
-  assert(iBtn > 0 && iConv > iBtn && iAsk > iConv, 'الترتيب غلط: لازم زرار المحادثة ← المحادثات ← الأسئلة في الآخر');
+  const iChat = topic.indexOf('talkInline(t)'), iAsk = topic.indexOf('talkAskBlock(t)'), iConv = topic.indexOf('convs.map');
+  assert(iChat > 0 && iConv > iChat && iAsk > iConv, 'الترتيب غلط: المحادثة المدمجة ← المحادثات ← الأسئلة');
+  assert(topic.indexOf('data-talkchat') < 0, 'لسه فيه زرار بيوديك شاشة تانية');
   return 'كروت · ١٢px · الرد مقفول · الترتيب صح';
 });
 
@@ -4396,7 +4402,7 @@ check('b146: سؤال مكرر أو قريب بيتشال ويتولّد بدا�
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/function talkQNear\(/.test(src), 'مفيش مقارنة قريبة');
   const near = src.slice(src.indexOf('function talkQNear('), src.indexOf('function talkQHistory('));
-  assert(/0\.75/.test(near), 'حد التشابه مش 75%');
+  assert(/0\.65/.test(near), 'حد التشابه مش 65%');
   assert(/x === y/.test(near), 'مفيش مقارنة حرفية');
   assert(/function talkQIsDup\(/.test(src) && /function talkQHistory\(/.test(src), 'مفيش فحص تاريخ');
   const push = src.slice(src.indexOf('b146: سؤال مكرر'), src.indexOf('b146: سؤال مكرر') + 700);
@@ -4499,4 +4505,57 @@ check('b149: الأسئلة المبنية تظهر فورًا، والسبين�
   assert(/class="spin"/.test(head), 'السبينر مش على الزرار');
   assert(/مقدرتش أجيب جديد، جرّب تاني/.test(blk), 'مفيش رسالة فشل');
   return 'فوري · سبينر على الزرار · رسالة فشل';
+});
+
+/* ================= ٥٫٤٥٩ (b150): المحادثة مع A1 مدمجة في صفحة الموضوع ================= */
+check('b150: المحادثة مفتوحة في صفحة الموضوع — مفيش زر، والترتيب صح', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const topic = src.slice(src.indexOf('function screenTalkTopic(id)'), src.indexOf('/* b143: ٥ أشكال لشاشة المحادثة'));
+  assert(!/data-talkchat/.test(topic), 'لسه فيه زرار محادثة في صفحة الموضوع');
+  assert(/\$\{talkInline\(t\)\}/.test(topic), 'المحادثة مش مدمجة');
+  const iChat = topic.indexOf('talkInline(t)'), iConv = topic.indexOf('convs.map'), iAsk = topic.indexOf('talkAskBlock(t)');
+  assert(iChat > 0 && iConv > iChat && iAsk > iConv, 'الترتيب غلط');
+  const inline = src.slice(src.indexOf('function talkInline('), src.indexOf('function screenTalkTopics('));
+  assert(/id="talkIn"/.test(inline) && /data-talksend="1"/.test(inline), 'مفيش حقل أو زرار إرسال');
+  assert(/data-starter=/.test(inline), 'مفيش جمل بداية');
+  assert(/talkEnsureSession\(t\)/.test(inline), 'الجلسة مش بتتفتح تلقائي');
+  assert(!/data-go="talk"/.test(inline), 'فيه تنقل لشاشة تانية');
+  return 'مدمجة · بلا زر · الترتيب صح';
+});
+
+/* ================= ٥٫٤٦٠ (b151): سؤال مضمون غير مكرر + topicq أوفلاين + دمج التابات ================= */
+check('b151: لو الموديل كرر، البديل من topicq — التكرار مستحيل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function talkQPickFresh\(/.test(src), 'مفيش اختيار من topicq');
+  const pick = src.slice(src.indexOf('function talkQPickFresh('), src.indexOf('function talkQIsDup('));
+  assert(/topicqFor\(topicId\)/.test(pick), 'مش بيقرا topicq');
+  assert(/!asked\.some\(/.test(pick), 'مش بيستبعد اللي اتسأل');
+  assert(/slice\(-10\)/.test(pick), 'مفيش خطة لما ال٧ يخلصوا');
+  const push = src.slice(src.indexOf('b146: سؤال مكرر'), src.indexOf('b146: سؤال مكرر') + 900);
+  assert(/talkQPickFresh\(TALK && TALK\.t && TALK\.t\.id\)/.test(push), 'البديل مش متطبق بعد المحاولتين');
+  return 'topicq · استبعاد · آخر ١٠';
+});
+
+check('b151: topicq.json في pre-cache للـservice worker', () => {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const APP_VER = (fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/const APP_VER = '([0-9.]+)'/) || [])[1];
+  const shell = sw.slice(sw.indexOf('const SHELL'), sw.indexOf('self.addEventListener'));
+  assert(shell.indexOf('./topicq.json') >= 0, 'topicq.json مش في SHELL');
+  const mm = sw.match(/const CACHE = 'a1w-v([0-9.]+)-/);
+  assert(mm && mm[1] === APP_VER, 'نسخة الكاش مش مرفوعة: ' + (mm && mm[1]) + ' ≠ ' + APP_VER);
+  return 'topicq في SHELL · كاش 5.460';
+});
+
+check('b151: سيجمنت كلمات/جمل + الوحدات في المهارات', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function segKJ\(/.test(src), 'مفيش سيجمنت');
+  const words = src.slice(src.indexOf('function screenWords()'), src.indexOf('function screenWords()') + 400);
+  assert(/segKJ\('words'\)/.test(words), 'السيجمنت مش في الكلمات');
+  const sent = src.slice(src.indexOf('function screenSent()'), src.indexOf('function screenSent()') + 400);
+  assert(/segKJ\('sent'\)/.test(sent), 'السيجمنت مش في الجمل');
+  const sk = src.slice(src.indexOf('function screenSkills()'), src.indexOf('function screenSkills()') + 1400);
+  assert(/data-go="map"/.test(sk), 'مفيش مدخل الوحدات في المهارات');
+  const seg = src.slice(src.indexOf('function segKJ('), src.indexOf('function screenWords()'));
+  assert(/min-height:44px/.test(seg), 'أزرار السيجمنت أقل من ٤٤');
+  return 'سيجمنت · وحدات · ٤٤';
 });
