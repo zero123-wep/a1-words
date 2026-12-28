@@ -3335,7 +3335,7 @@ function screenSkills() {
         return `<button class="card" data-skgo="${k}" style="padding:12px;border-radius:18px;text-align:right;font-family:inherit;color:inherit;cursor:pointer">
           <div class="row" style="justify-content:space-between;align-items:flex-start">
             <div class="lead" style="width:34px;height:34px;border-radius:11px;background:${bg};color:${col}">${ico(m.ic, 18)}</div>
-            <div style="text-align:left">${pips}<div class="sub" style="font-size:12px;margin-top:4px;color:${started ? col : 'var(--muted)'}">${started ? 'المستوى ' + fmt(lv) + ' من ٥' : 'لسه مبدتش'}</div></div>
+            <div style="text-align:left">${pips}<div class="sub" style="font-size:12px;margin-top:4px;color:var(--muted)">${started ? 'المستوى ' + fmt(lv) + ' من ٥' : 'لسه مبدتش'}</div></div>
           </div>
           <div style="font-size:14px;font-weight:700;margin-top:6px">${m.name}</div>
           <div class="bar sm" style="margin-top:5px"><i style="width:${pct}%;background:${col}"></i></div>
@@ -9175,12 +9175,19 @@ function lfSceneFor(n) {
 /* حالة درس المهارة التفاعلي — لازم تعلن قبل أي استخدام (كانت اتشالت في نسخة التصميم) */
 let LF = null;
 function lfKey(k, id) { return String(k) + ':' + String(id); }
+/* عدد الخطوات المحسوبة (اللي بتعدّ في العداد) — مصدر واحد للعداد ولصف الدرس */
+function lfGradedSteps(L) {
+  if (!L || !L.steps) return [];
+  return L.steps.filter((x) => ['dict', 'mcq', 'write', 'gen', 'rec', 'say', 'order', 'dial'].indexOf(x.t) > -1 && !x.skipped);
+}
 function lfProgSave() {
   if (!LF) return;
   try {
     if (!S.lp) S.lp = {};
-    const total = Math.max(1, LF.steps.length - 1);
-    const cur = Math.min(LF.i, total);
+    const graded = lfGradedSteps(LF);
+    const total = Math.max(1, graded.length);
+    const idx = graded.indexOf(LF.steps[LF.i]);
+    const cur = idx > -1 ? Math.min(idx + 1, total) : 0;   /* رقم الخطوة الحالية — نفس رقم العداد */
     const prev = S.lp[lfKey(LF.k, LF.id)] || { best: 0 };
     S.lp[lfKey(LF.k, LF.id)] = { best: Math.max(prev.best || 0, cur), total: total, at: Date.now() };
     save();
@@ -9235,6 +9242,28 @@ function lfSaveDone() {
   if (!S.lp) S.lp = {};
   const stepsN = Math.max(1, LF.steps.length - 1);
   S.lp[lfKey(LF.k, LF.id)] = { best: stepsN, total: stepsN, at: Date.now() };
+
+  /* الدرس لازم يسجّل في نفس الأماكن اللي الشاشات بتقرا منها:
+     words (بدأتها/متقنتها) · mistakes (دفتر الأخطاء) · xp · days */
+  try {
+    const today = todayKey();
+    touchDay();
+    let xpGain = 0, wordHits = 0;
+    counted.forEach((s) => {
+      const w = (s.item && s.item.w) || s.w || null;
+      const ok = !!s.ok;
+      if (w && w.id) {
+        applyWord(w.id, 'mcq', ok, today);
+        wordHits++;
+        if (!ok) bookAdd(w.id, 'إيه معنى: ' + (w.en || ''));
+        else if (bookHas(w.id)) bookRight(w.id);
+        if (ok) xpGain += 6;
+      } else if (ok) xpGain += 3;
+    });
+    if (wordHits) S.days[today] = (S.days[today] || 0) + wordHits;
+    xpGain += 10;                       /* مكافأة إتمام الدرس */
+    if (xpGain > 0) addXp(xpGain);
+  } catch (e) {}
   save();
   LF.saved = true; LF.lastRes = { total: total, pct: pct };
   return LF.lastRes;
@@ -9393,7 +9422,9 @@ function screenLFlow(k, id) {
     </div>`;
   }
   if (st.t === 'say') {
-    const it = st.item, res = LF.spk || null;
+    const it = st.item; let res = LF.spk || null;
+    /* رسالة الفشل نتيجة محاولة حقيقية في الجلسة دي — مش حالة مشتقة من تقدم متخزن */
+    if (res && res.state === 'error' && !LF._tried) res = null;
     const done = !!(res && res.state === 'done');
     const showModel = done || LF.showModel;
     return `<div class="screen">${head}
@@ -12145,7 +12176,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.262';
+const APP_VER = '5.263';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12435,6 +12466,7 @@ function bind() {
   }));
   app.querySelectorAll('[data-lfsay]').forEach((b) => b.addEventListener('click', () => {
     if (!LF) return;
+    LF._tried = true;
     const st = LF.steps[LF.i]; if (!st) return;
     const target = st.t === 'rec' ? st.say : (st.item && st.item.model);
     if (!target) return;
@@ -12504,6 +12536,15 @@ function bind() {
     const ok = q.opts[idx].id === q.w.id;
     quiz.picked = idx;
     q.ok = ok;
+    /* الكلمة بتتسجل في words — من غيرها «بدأتها/متقنتها» تفضل صفر */
+    try {
+      const today = todayKey();
+      touchDay();
+      if (q.w && q.w.id) {
+        applyWord(q.w.id, 'mcq', ok, today);
+        S.days[today] = (S.days[today] || 0) + 1;
+      }
+    } catch (e) {}
     if (ok) {
       quiz.correct++; addXp(6); sfx('ok'); haptic(10);
       if (bookHas(q.w.id) && bookRight(q.w.id)) toast('خرجت من دفتر الأخطاء: ' + q.w.en);
@@ -12796,21 +12837,6 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
 
 /* ---------- boot ---------- */
 applyTheme();
-/* تنظيف عند الإقلاع: أي حالة خطأ متخزنة من نسخة قديمة تتمسح — الخطأ بيوصف لحظة مش حالة */
-try {
-  const stripErr = (o, depth) => {
-    if (!o || typeof o !== 'object' || depth > 4) return;
-    for (const k in o) {
-      const v = o[k];
-      if (v && typeof v === 'object') {
-        if (v.state === 'error') { try { delete o[k]; } catch (e) {} }
-        else stripErr(v, depth + 1);
-      }
-    }
-  };
-  stripErr(S, 0);
-  stripErr(RUN, 0);
-} catch (e) {}
 const _render = render;
 /* ⚠️ render ممنوع ينادي الموديل — أي توليد هنا بيولّد نداء مع كل رسمة. */
 render = function () { _render.apply(this, arguments); saveRunSoon(); };
