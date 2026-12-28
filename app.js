@@ -55,6 +55,33 @@ function fixLtrDigits(root) {
    شكوى المفكر: «أي رقم فيه ٥ على خط صغير هيتقرا ٠، زي ٥٠٪ أو ٢٥ كلمة». الحل هنا مرة واحدة
    على مستوى الخط مش شاشة شاشة: كل رقم هندي بيتلف في span.adg، والقاعدة في CSS بتدي
    مسافة بين الأرقام وأرضية حجم (font-size:max(1em,12px)) — فالـ٥ مش بتتحول لنقطة. */
+/* ===== أرضية خط النص العربي: ١٢٫٥px في مكان واحد =====
+   المراجع أثبت إن ٣ عيوب النهاردة (٤٥→٤٠ · ٣٣→٣ · «أسئال» بدل «أسئلة») كلهم من مقاس ١١–١١٫٥px،
+   مش من الأرقام ولا من الإملاء. القاعدة هنا مرة واحدة: أي عنصر نصه عربي وماينزلش تحت ١٢٫٥px. */
+const MIN_AR_FONT = 12.5;
+function minArabicFont(root) {
+  try {
+    if (!root || !root.querySelectorAll || typeof getComputedStyle !== 'function') return 0;
+    const els = root.querySelectorAll('*');
+    let n = 0;
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      if (el.children && el.children.length) continue;      /* أوراق بس */
+      const t = el.textContent || '';
+      if (!/[\u0600-\u06FF]/.test(t)) continue;
+      let cs;
+      try { cs = getComputedStyle(el); } catch (e) { continue; }
+      if (!cs || parseFloat(cs.fontSize) >= MIN_AR_FONT) continue;
+      try {
+        if (el.closest && el.closest('svg')) continue;
+        el.style.fontSize = MIN_AR_FONT + 'px';
+        n++;
+      } catch (e) { /* سيبها */ }
+    }
+    return n;
+  } catch (e) { return 0; }
+}
+
 const AR_RUN = /[\u0660-\u0669\u06F0-\u06F9]+/g;
 function markArDigits(root) {
   try {
@@ -1277,6 +1304,7 @@ function screenHome() {
         </div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
+      <div class="kbd" style="color:rgba(255,255,255,.9);margin:-4px 0 10px;font-size:12px">${fmt(todayN)} من ${fmt(S.goal)} كلمة · هدف النهاردة</div>
       <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : (todayN && todayN >= S.goal ? 'راجع جلسة النهاردة' : 'ابدأ جلسة النهاردة')} ${ico('arrow', 19)}</button>
     </div>
 
@@ -3247,9 +3275,19 @@ function explainInPlace(qText, opts, pickedText, why, tag) {
   } catch (e) { AI_EXPLAIN[key] = { failed: 1 }; failNote('الشرح الذكي', e); }
   return { why: String(why || ''), rule: '' };
 }
+/* حرس الشرح: بيرجّع سطور الشرح بعد ما يشيل المكرر — وبيفضل سطر واحد على الأقل
+   (لو شال الاتنين، الطالب بيشوف «غلط» لوحدها، وده أسوأ من التكرار). */
+function explainLines(why, rule) {
+  const w = String(why || '').trim(), r = String(rule || '').trim();
+  if (!w) return r ? [r] : [];
+  if (!r) return [w];
+  if (sameMeaning(w, r)) return [w];
+  return [w, r];
+}
+
 function explainHtml(ex) {
   if (!ex) return '';
-  const lines = [ex.why, ex.rule].filter((x) => x && String(x).trim());
+  const lines = explainLines(ex.why, ex.rule);
   if (!lines.length) return '';
   return `<div class="fb" style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)">${lines.map((x) => `<span class="fbline" style="display:block;line-height:1.85">${bdi(x)}</span>`).join('')}</div>`;
 }
@@ -3260,8 +3298,7 @@ function feedbackHtml(it) {
   if (!ok) lines.push({ text: 'الصح: ' + right, kind: 'right' });
   if (!ok) {
     const ex = aiExplainLines(it, right);   /* الشرح القصير + القاعدة، والنص الحالي احتياطي */
-    if (ex.why) lines.push({ text: ex.why, kind: 'rule' });
-    if (ex.rule) lines.push({ text: ex.rule, kind: 'rule' });
+    explainLines(ex.why, ex.rule).forEach((x) => lines.push({ text: x, kind: 'rule' }));
   } else if (it.why) lines.push({ text: it.why, kind: 'rule' });
   return fbPanel({
     tone: ok ? 'ok' : 'warn',
@@ -14026,6 +14063,7 @@ function render() {
   app.innerHTML = html;
   try { fixLtrDigits(app); } catch (e) { failNote('مسحة الأرقام', e); }
   try { markArDigits(app); } catch (e) { failNote('مسحة الأرقام الهندية', e); }
+  try { minArabicFont(app); } catch (e) { failNote('أرضية خط العربي', e); }
   app.classList.toggle('still', sameRoute);
   bind();
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();

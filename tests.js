@@ -893,3 +893,29 @@ check('دفتر الأخطاء: سطر الشرح المكرر بيتشال، و
   assert(html.indexOf('if (fallback && fallback.why && outWhy !== fallback.why && sameMeaning(outWhy, fallback.why))') >= 0, 'الحرس مش موصول بمسار الشرح');
   return 'تشابه ٥٠٪+ = سطر واحد · الحرس موصول';
 });
+
+/* ---------- حرس الشرح: سطر واحد على الأقل ---------- */
+check('الشرح المكرر: سطر واحد بيفضل، ومستحيل يبقى صفر سطر', () => {
+  const m = html.match(/const AR_STOP_WORDS = \[[\s\S]*?\nfunction explainLines\(why, rule\) \{[\s\S]*?\n\}/);
+  assert(m, 'explainLines مش موجودة');
+  const f = new Function(m[0] + '; return { sameMeaning: sameMeaning, explainLines: explainLines };')();
+  const dup = f.explainLines('second مش معناه الأول', 'كلمة second معناها الثاني مش الأول');
+  assert(dup.length === 1, 'المكرر ما اتشالشش: ' + dup.length + ' سطر');
+  const diff = f.explainLines('second معناها الثاني', 'الفعل بياخد s مع he و she');
+  assert(diff.length === 2, 'سطرين مختلفين اتشال واحد منهم');
+  assert(f.explainLines('', 'قاعدة لوحدها').length === 1, 'قاعدة لوحدها اتشالت');
+  assert(f.explainLines('سبب لوحده', '').length === 1, 'سبب لوحده اتشال');
+  assert(f.explainLines('', '').length === 0, 'مفيش حاجة اترجعت سطر');
+  assert(html.indexOf('const lines = explainLines(ex.why, ex.rule);') >= 0, 'الحرس مش موصول بالعرض');
+  return 'مكرر → سطر واحد · مختلف → سطرين · صفر سطر مستحيل';
+});
+
+/* ---------- أرضية خط النص العربي ---------- */
+check('أرضية ١٢٫٥px: مسحة واحدة على أي نص عربي صغير، وموصولة بالرسم', () => {
+  assert(/const MIN_AR_FONT = 12\.5;/.test(html), 'الثابت MIN_AR_FONT مش موجود');
+  assert(/function minArabicFont\(root\)/.test(html), 'الدالة مش موجودة');
+  assert(html.indexOf('minArabicFont(app)') >= 0, 'المسحة مش موصولة بالرسم');
+  assert(html.indexOf('minArabicFont(app)') > html.indexOf('markArDigits(app)'), 'المسحة بتتنفذ قبل الأرقام');
+  assert(!/\.topiclist \.wrow \.l \.ar\{font-size:10\.5px/.test(html), 'الترجمة في القايمة رجعت ١٠٫٥px');
+  return '١٢٫٥px · مسحة واحدة · موصولة بعد الأرقام';
+});
