@@ -728,67 +728,49 @@
   },
   {
    "unit": 12,
-   "count": 10,
+   "count": 7,
    "sentences": [
     {
      "id": "u12-01",
-     "en": "Where is my friend?",
-     "ar": "صاحبي فين؟",
-     "len": 4
+     "en": "Who are you, where are you from and when is your birthday?",
+     "ar": "إنت مين، من فين، وعيد ميلادك إمتى؟",
+     "len": 12
     },
     {
      "id": "u12-02",
-     "en": "Who is this man?",
-     "ar": "الراجل ده مين؟",
-     "len": 4
+     "en": "What is your name, how do you spell it and which language do you speak?",
+     "ar": "اسمك إيه، بتهجّيه إزاي، وبتتكلم أنهي لغة؟",
+     "len": 15
     },
     {
      "id": "u12-03",
-     "en": "These are my parents.",
-     "ar": "دول أهلي.",
-     "len": 4
+     "en": "When do you meet your friends, where do you talk and what do you say?",
+     "ar": "بتقابل صحابك إمتى، بتتكلموا فين، وبتقولوا إيه؟",
+     "len": 15
     },
     {
      "id": "u12-04",
-     "en": "They are my friends.",
-     "ar": "دول صحابي.",
-     "len": 4
+     "en": "Why are you late, who is with you and where is your brother?",
+     "ar": "إنت متأخر ليه، مين معاك، وأخوك فين؟",
+     "len": 13
     },
     {
      "id": "u12-05",
-     "en": "We are in Cairo.",
-     "ar": "احنا في القاهرة.",
-     "len": 4
+     "en": "Which month is your birthday, when is it and how old are you?",
+     "ar": "عيد ميلادك في أنهي شهر، إمتى، وعندك كام سنة؟",
+     "len": 13
     },
     {
      "id": "u12-06",
-     "en": "What is your name?",
-     "ar": "اسمك إيه؟",
-     "len": 4
+     "en": "How much is this card, what is its price and why is it so expensive?",
+     "ar": "الكارت ده بكام، سعره كام، وليه غالي كده؟",
+     "len": 15
     },
     {
      "id": "u12-07",
-     "en": "Why are you late?",
-     "ar": "انت متأخر ليه؟",
-     "len": 4
-    },
-    {
-     "id": "u12-08",
-     "en": "Which one is your mother?",
-     "ar": "أنهي واحدة أمك؟",
-     "len": 5
-    },
-    {
-     "id": "u12-09",
-     "en": "She is with her sister.",
-     "ar": "هي مع أختها.",
-     "len": 5
-    },
-    {
-     "id": "u12-10",
-     "en": "Who are they?",
-     "ar": "دول مين؟",
-     "len": 3
+     "en": "How do you know this man, who is he and why do you ask?",
+     "ar": "تعرف الراجل ده إزاي، هو مين، وبتسأل ليه؟",
+     "len": 14
     }
    ]
   },
@@ -860,67 +842,49 @@
   },
   {
    "unit": 14,
-   "count": 10,
+   "count": 7,
    "sentences": [
     {
      "id": "u14-01",
-     "en": "I want two pounds.",
-     "ar": "عايز اتنين جنيه.",
-     "len": 4
+     "en": "I think I know this man and I want to help him.",
+     "ar": "أظن إني أعرف الراجل ده وعايز أساعده.",
+     "len": 12
     },
     {
      "id": "u14-02",
-     "en": "I need a card.",
-     "ar": "محتاج كارت.",
-     "len": 4
+     "en": "I want to see my friend and give him a card.",
+     "ar": "عايز أشوف صاحبي وأديله كارت.",
+     "len": 11
     },
     {
      "id": "u14-03",
-     "en": "I know your name.",
-     "ar": "أنا عارف اسمك.",
-     "len": 4
+     "en": "I need to find my money and put it in the bank.",
+     "ar": "محتاج ألاقي فلوسي وأحطها في البنك.",
+     "len": 12
     },
     {
      "id": "u14-04",
-     "en": "I think he is late.",
-     "ar": "أعتقد إنه متأخر.",
-     "len": 5
+     "en": "I want to stay here and think about my family.",
+     "ar": "عايز أقعد هنا وأفكر في أهلي.",
+     "len": 10
     },
     {
      "id": "u14-05",
-     "en": "Please sit here.",
-     "ar": "اقعد هنا لو سمحت.",
-     "len": 3
+     "en": "I look at my phone and I try to find the number.",
+     "ar": "ببص في تليفوني وأحاول ألاقي الرقم.",
+     "len": 12
     },
     {
      "id": "u14-06",
-     "en": "I see my father.",
-     "ar": "أنا شايف بابا.",
-     "len": 4
+     "en": "I want to show you my phone and give you my number.",
+     "ar": "عايز أوريك تليفوني وأديك رقمي.",
+     "len": 12
     },
     {
      "id": "u14-07",
-     "en": "I have a question.",
-     "ar": "عندي سؤال.",
-     "len": 4
-    },
-    {
-     "id": "u14-08",
-     "en": "Give me the card.",
-     "ar": "اديني الكارت.",
-     "len": 4
-    },
-    {
-     "id": "u14-09",
-     "en": "I get my card.",
-     "ar": "باخد الكارت.",
-     "len": 4
-    },
-    {
-     "id": "u14-10",
-     "en": "I want to see my mother.",
-     "ar": "عايز أشوف أمي.",
-     "len": 6
+     "en": "I want to use my card and keep the money.",
+     "ar": "عايز أستخدم الكارت وأحفظ الفلوس.",
+     "len": 10
     }
    ]
   },
@@ -992,67 +956,61 @@
   },
   {
    "unit": 16,
-   "count": 10,
+   "count": 9,
    "sentences": [
     {
      "id": "u16-01",
-     "en": "I can see my friend.",
-     "ar": "أقدر أشوف صاحبي.",
-     "len": 5
+     "en": "I can listen and I can ask questions.",
+     "ar": "أقدر أسمع وأقدر أسأل.",
+     "len": 8
     },
     {
      "id": "u16-02",
-     "en": "I cannot see my friend.",
-     "ar": "مش قادر أشوف صاحبي.",
-     "len": 5
+     "en": "You should wait here and listen carefully.",
+     "ar": "المفروض تستنى هنا وتسمع بتركيز.",
+     "len": 7
     },
     {
      "id": "u16-03",
-     "en": "I must be early.",
-     "ar": "لازم أكون بدري.",
-     "len": 4
+     "en": "Would you let me ask a question?",
+     "ar": "تقدر تخليني أسأل سؤال؟",
+     "len": 7
     },
     {
      "id": "u16-04",
-     "en": "I should be early.",
-     "ar": "المفروض أكون بدري.",
-     "len": 4
+     "en": "Let me listen and then I will ask.",
+     "ar": "خليني أسمع وبعدين أسأل.",
+     "len": 8
     },
     {
      "id": "u16-05",
-     "en": "I will be there.",
-     "ar": "هكون هناك.",
-     "len": 4
+     "en": "I must wake up early and prepare everything.",
+     "ar": "لازم أصحى بدري وأجهز كل حاجة.",
+     "len": 8
     },
     {
      "id": "u16-06",
-     "en": "I have to wait for my father.",
-     "ar": "لازم أستنى بابا.",
+     "en": "We should agree and share the money.",
+     "ar": "المفروض نتفق ونقسّم الفلوس.",
      "len": 7
     },
     {
      "id": "u16-07",
-     "en": "I ask for help.",
-     "ar": "بطلب مساعدة.",
-     "len": 4
+     "en": "Can you imagine what will happen?",
+     "ar": "تقدر تتخيل هيحصل إيه؟",
+     "len": 6
     },
     {
      "id": "u16-08",
-     "en": "I was born in Cairo.",
-     "ar": "اتولدت في القاهرة.",
-     "len": 5
+     "en": "I can create a note and add your name.",
+     "ar": "أقدر أعمل نوتة وأضيف اسمك.",
+     "len": 9
     },
     {
      "id": "u16-09",
-     "en": "I wait for my mother.",
-     "ar": "بستنى أمي.",
-     "len": 5
-    },
-    {
-     "id": "u16-10",
-     "en": "I wake early.",
-     "ar": "بصحى بدري.",
-     "len": 3
+     "en": "I will ask my brother and wait for him.",
+     "ar": "هسأل أخويا وأستناه.",
+     "len": 9
     }
    ]
   },
@@ -1256,67 +1214,55 @@
   },
   {
    "unit": 20,
-   "count": 10,
+   "count": 8,
    "sentences": [
     {
      "id": "u20-01",
-     "en": "I like chicken and rice.",
-     "ar": "بحب الفراخ والرز.",
-     "len": 5
-    },
-    {
-     "id": "u20-02",
-     "en": "There is fish in my sandwich.",
-     "ar": "فيه سمك في الساندويتش.",
-     "len": 6
-    },
-    {
-     "id": "u20-03",
-     "en": "I eat an apple every day.",
-     "ar": "باكل تفاحة كل يوم.",
-     "len": 6
-    },
-    {
-     "id": "u20-04",
-     "en": "My mother makes a cake.",
-     "ar": "أمي بتعمل كيكة.",
-     "len": 5
-    },
-    {
-     "id": "u20-05",
-     "en": "I want a pizza, please.",
-     "ar": "عايز بيتزا لو سمحت.",
-     "len": 5
-    },
-    {
-     "id": "u20-06",
-     "en": "There are tomatoes in my salad.",
-     "ar": "فيه طماطم في السلطة.",
-     "len": 6
-    },
-    {
-     "id": "u20-07",
-     "en": "I drink orange juice.",
-     "ar": "بشرب عصير برتقان.",
-     "len": 4
-    },
-    {
-     "id": "u20-08",
-     "en": "I eat fruit and vegetables.",
-     "ar": "باكل فاكهة وخضار.",
-     "len": 5
-    },
-    {
-     "id": "u20-09",
-     "en": "I have a banana and an apple.",
-     "ar": "معايا موزة وتفاحة.",
+     "en": "I like apple juice and chocolate cake.",
+     "ar": "بحب عصير التفاح وكيكة الشوكولاتة.",
      "len": 7
     },
     {
-     "id": "u20-10",
-     "en": "I want chocolate, please.",
-     "ar": "عايز شوكولاتة لو سمحت.",
-     "len": 4
+     "id": "u20-02",
+     "en": "There is chicken, salad and soup on the table.",
+     "ar": "فيه فراخ وسلطة وشوربة على الترابيزة.",
+     "len": 9
+    },
+    {
+     "id": "u20-03",
+     "en": "I want a sandwich with tomato, onion and cheese.",
+     "ar": "عايز ساندوتش بالطماطم والبصل والجبنة.",
+     "len": 9
+    },
+    {
+     "id": "u20-04",
+     "en": "I eat an orange, a banana and a strawberry every day.",
+     "ar": "بأكل برتقانة وموزة وفراولة كل يوم.",
+     "len": 11
+    },
+    {
+     "id": "u20-05",
+     "en": "The potato and the cucumber are in the salad.",
+     "ar": "البطاطس والخيار في السلطة.",
+     "len": 9
+    },
+    {
+     "id": "u20-06",
+     "en": "We have fish, lamb and chicken for dinner.",
+     "ar": "عندنا سمك ولحمة ضاني وفراخ على العشا.",
+     "len": 8
+    },
+    {
+     "id": "u20-07",
+     "en": "The watermelon and the grape are fruit.",
+     "ar": "البطيخ والعنب فاكهة.",
+     "len": 7
+    },
+    {
+     "id": "u20-08",
+     "en": "I want a burger and a potato salad.",
+     "ar": "عايز برجر وسلطة بطاطس.",
+     "len": 8
     }
    ]
   },
@@ -2678,67 +2624,43 @@
   },
   {
    "unit": 42,
-   "count": 10,
+   "count": 6,
    "sentences": [
     {
      "id": "u42-01",
-     "en": "The book is on the table in my bedroom.",
-     "ar": "الكتاب على الترابيزة في أوضتي.",
-     "len": 9
+     "en": "Without my key I cannot open the front door or go outside.",
+     "ar": "من غير مفتاحي مش أقدر أفتح باب الشقة ولا أخرج بره.",
+     "len": 12
     },
     {
      "id": "u42-02",
-     "en": "The cat is under the table in the kitchen.",
-     "ar": "القطة تحت الترابيزة في المطبخ.",
-     "len": 9
+     "en": "Put the bag down next to the door and go outside.",
+     "ar": "حط الشنطة تحت جنب الباب واخرج بره.",
+     "len": 11
     },
     {
      "id": "u42-03",
-     "en": "My house is next to the bank and opposite the park.",
-     "ar": "بيتي جنب البنك وقدام الحديقة.",
-     "len": 11
+     "en": "My flat is above the shop, below the office and in front of the park.",
+     "ar": "شقتي فوق المحل، تحت المكتب وقدام الجنينة.",
+     "len": 15
     },
     {
      "id": "u42-04",
-     "en": "The shop is opposite the park on the main road.",
-     "ar": "المحل قدام الحديقة على الطريق الرئيسي.",
-     "len": 10
+     "en": "I go up the road, down to the market and outside the city.",
+     "ar": "بطلع الطريق، وأنزل للسوق، وأخرج بره المدينة.",
+     "len": 13
     },
     {
      "id": "u42-05",
-     "en": "I go to school by bus with my sister.",
-     "ar": "بروح المدرسة بالاتوبيس مع أختي.",
-     "len": 9
-    },
-    {
-     "id": "u42-06",
-     "en": "I am at home with my family in the evening.",
-     "ar": "أنا في البيت مع أهلي بالليل.",
-     "len": 10
-    },
-    {
-     "id": "u42-07",
-     "en": "The keys are in my bag under the book.",
-     "ar": "المفاتيح في شنطتي تحت الكتاب.",
-     "len": 9
-    },
-    {
-     "id": "u42-08",
-     "en": "I sit between my mother and my father at dinner.",
-     "ar": "بقعد بين أمي وأبويا على العشا.",
-     "len": 10
-    },
-    {
-     "id": "u42-09",
-     "en": "I am from Cairo and I live in a small flat.",
-     "ar": "أنا من القاهرة وساكن في شقة صغيرة.",
+     "en": "The bus goes up and down the road opposite the bank.",
+     "ar": "الباص بيطلع وينزل في الطريق اللي قبال البنك.",
      "len": 11
     },
     {
-     "id": "u42-10",
-     "en": "The bird is above the tree outside my window.",
-     "ar": "العصفورة فوق الشجرة بره شباكي.",
-     "len": 9
+     "id": "u42-06",
+     "en": "We wait outside the door and then go up and down the road.",
+     "ar": "بنستنى بره الباب وبعدين نطلع وننزل الطريق.",
+     "len": 13
     }
    ]
   },

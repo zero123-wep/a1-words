@@ -669,9 +669,9 @@
     {
      "n": 2,
      "who": "b",
-     "en": "These are my parents.",
-     "ar": "دول أهلي.",
-     "bank": "u12-03"
+     "en": "Who are you, where are you from and when is your birthday?",
+     "ar": "إنت مين، من فين، وعيد ميلادك إمتى؟",
+     "bank": "u12-01"
     },
     {
      "n": 3,
@@ -682,9 +682,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "They are my friends.",
-     "ar": "دول صحابي.",
-     "bank": "u12-04"
+     "en": "What is your name, how do you spell it and which language do you speak?",
+     "ar": "اسمك إيه، بتهجّيه إزاي، وبتتكلم أنهي لغة؟",
+     "bank": "u12-02"
     },
     {
      "n": 5,
@@ -695,9 +695,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "We are in Cairo.",
-     "ar": "احنا في القاهرة.",
-     "bank": "u12-05"
+     "en": "When do you meet your friends, where do you talk and what do you say?",
+     "ar": "بتقابل صحابك إمتى، بتتكلموا فين، وبتقولوا إيه؟",
+     "bank": "u12-03"
     },
     {
      "n": 7,
@@ -708,9 +708,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "She is with her sister.",
-     "ar": "هي مع أختها.",
-     "bank": "u12-09"
+     "en": "Why are you late, who is with you and where is your brother?",
+     "ar": "إنت متأخر ليه، مين معاك، وأخوك فين؟",
+     "bank": "u12-04"
     }
    ]
   },
@@ -787,8 +787,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I want two pounds.",
-     "ar": "عايز اتنين جنيه.",
+     "en": "I think I know this man and I want to help him.",
+     "ar": "أظن إني أعرف الراجل ده وعايز أساعده.",
      "bank": "u14-01"
     },
     {
@@ -800,9 +800,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I know your name.",
-     "ar": "أنا عارف اسمك.",
-     "bank": "u14-03"
+     "en": "I want to see my friend and give him a card.",
+     "ar": "عايز أشوف صاحبي وأديله كارت.",
+     "bank": "u14-02"
     },
     {
      "n": 5,
@@ -813,9 +813,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I see my father.",
-     "ar": "أنا شايف بابا.",
-     "bank": "u14-06"
+     "en": "I need to find my money and put it in the bank.",
+     "ar": "محتاج ألاقي فلوسي وأحطها في البنك.",
+     "bank": "u14-03"
     },
     {
      "n": 7,
@@ -826,9 +826,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I get my card.",
-     "ar": "باخد الكارت.",
-     "bank": "u14-09"
+     "en": "I want to stay here and think about my family.",
+     "ar": "عايز أقعد هنا وأفكر في أهلي.",
+     "bank": "u14-04"
     }
    ]
   },
@@ -905,8 +905,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I can see my friend.",
-     "ar": "أقدر أشوف صاحبي.",
+     "en": "I can listen and I can ask questions.",
+     "ar": "أقدر أسمع وأقدر أسأل.",
      "bank": "u16-01"
     },
     {
@@ -918,9 +918,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I must be early.",
-     "ar": "لازم أكون بدري.",
-     "bank": "u16-03"
+     "en": "You should wait here and listen carefully.",
+     "ar": "المفروض تستنى هنا وتسمع بتركيز.",
+     "bank": "u16-02"
     },
     {
      "n": 5,
@@ -931,9 +931,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I have to wait for my father.",
-     "ar": "لازم أستنى بابا.",
-     "bank": "u16-06"
+     "en": "Would you let me ask a question?",
+     "ar": "تقدر تخليني أسأل سؤال؟",
+     "bank": "u16-03"
     },
     {
      "n": 7,
@@ -944,9 +944,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I was born in Cairo.",
-     "ar": "اتولدت في القاهرة.",
-     "bank": "u16-08"
+     "en": "Let me listen and then I will ask.",
+     "ar": "خليني أسمع وبعدين أسأل.",
+     "bank": "u16-04"
     },
     {
      "n": 9,
@@ -957,9 +957,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "I wait for my mother.",
-     "ar": "بستنى أمي.",
-     "bank": "u16-09"
+     "en": "I must wake up early and prepare everything.",
+     "ar": "لازم أصحى بدري وأجهز كل حاجة.",
+     "bank": "u16-05"
     }
    ]
   },
@@ -1193,8 +1193,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I like chicken and rice.",
-     "ar": "بحب الفراخ والرز.",
+     "en": "I like apple juice and chocolate cake.",
+     "ar": "بحب عصير التفاح وكيكة الشوكولاتة.",
      "bank": "u20-01"
     },
     {
@@ -1206,9 +1206,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I eat an apple every day.",
-     "ar": "باكل تفاحة كل يوم.",
-     "bank": "u20-03"
+     "en": "There is chicken, salad and soup on the table.",
+     "ar": "فيه فراخ وسلطة وشوربة على الترابيزة.",
+     "bank": "u20-02"
     },
     {
      "n": 5,
@@ -1219,9 +1219,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I want a pizza, please.",
-     "ar": "عايز بيتزا لو سمحت.",
-     "bank": "u20-05"
+     "en": "I want a sandwich with tomato, onion and cheese.",
+     "ar": "عايز ساندوتش بالطماطم والبصل والجبنة.",
+     "bank": "u20-03"
     },
     {
      "n": 7,
@@ -1232,9 +1232,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I drink orange juice.",
-     "ar": "بشرب عصير برتقان.",
-     "bank": "u20-07"
+     "en": "I eat an orange, a banana and a strawberry every day.",
+     "ar": "بأكل برتقانة وموزة وفراولة كل يوم.",
+     "bank": "u20-04"
     },
     {
      "n": 9,
@@ -1245,9 +1245,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "I eat fruit and vegetables.",
-     "ar": "باكل فاكهة وخضار.",
-     "bank": "u20-08"
+     "en": "The potato and the cucumber are in the salad.",
+     "ar": "البطاطس والخيار في السلطة.",
+     "bank": "u20-05"
     }
    ]
   },
@@ -2920,8 +2920,8 @@
     {
      "n": 2,
      "who": "b",
-     "en": "The book is on the table in my bedroom.",
-     "ar": "الكتاب على الترابيزة في أوضتي.",
+     "en": "Without my key I cannot open the front door or go outside.",
+     "ar": "من غير مفتاحي مش أقدر أفتح باب الشقة ولا أخرج بره.",
      "bank": "u42-01"
     },
     {
@@ -2933,9 +2933,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "My house is next to the bank and opposite the park.",
-     "ar": "بيتي جنب البنك وقدام الحديقة.",
-     "bank": "u42-03"
+     "en": "Put the bag down next to the door and go outside.",
+     "ar": "حط الشنطة تحت جنب الباب واخرج بره.",
+     "bank": "u42-02"
     },
     {
      "n": 5,
@@ -2946,9 +2946,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I go to school by bus with my sister.",
-     "ar": "بروح المدرسة بالاتوبيس مع أختي.",
-     "bank": "u42-05"
+     "en": "My flat is above the shop, below the office and in front of the park.",
+     "ar": "شقتي فوق المحل، تحت المكتب وقدام الجنينة.",
+     "bank": "u42-03"
     },
     {
      "n": 7,
@@ -2959,9 +2959,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I am at home with my family in the evening.",
-     "ar": "أنا في البيت مع أهلي بالليل.",
-     "bank": "u42-06"
+     "en": "I go up the road, down to the market and outside the city.",
+     "ar": "بطلع الطريق، وأنزل للسوق، وأخرج بره المدينة.",
+     "bank": "u42-04"
     },
     {
      "n": 9,
@@ -2972,9 +2972,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "I sit between my mother and my father at dinner.",
-     "ar": "بقعد بين أمي وأبويا على العشا.",
-     "bank": "u42-08"
+     "en": "The bus goes up and down the road opposite the bank.",
+     "ar": "الباص بيطلع وينزل في الطريق اللي قبال البنك.",
+     "bank": "u42-05"
     },
     {
      "n": 11,
@@ -2985,9 +2985,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "I am from Cairo and I live in a small flat.",
-     "ar": "أنا من القاهرة وساكن في شقة صغيرة.",
-     "bank": "u42-09"
+     "en": "We wait outside the door and then go up and down the road.",
+     "ar": "بنستنى بره الباب وبعدين نطلع وننزل الطريق.",
+     "bank": "u42-06"
     }
    ]
   },

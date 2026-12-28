@@ -2143,7 +2143,7 @@ function sentData() {
   assert(fs.existsSync(f), 'unitsent.json مش موجود');
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
-check('b31: ٤٥ وحدة × ٥+ جمل = ٤٤٥ جملة، ومفيش جملة ناقصة', () => {
+check('b31: ٤٥ وحدة × ٥+ جمل = 432 جملة، ومفيش جملة ناقصة', () => {
   const d = sentData();
   const units = d.units || [];
   assert(units.length === 45, 'عدد الوحدات ' + units.length);
@@ -2162,8 +2162,8 @@ check('b31: ٤٥ وحدة × ٥+ جمل = ٤٤٥ جملة، ومفيش جملة 
     });
   });
   assert(bad.length === 0, bad.slice(0, 3).join(' | '));
-  assert(n === 445, 'إجمالي الجمل ' + n);
-  return '45 وحدة · 445 جملة · ids فريدة';
+  assert(n === 432, 'إجمالي الجمل ' + n);
+  return '45 وحدة · 432 جملة · ids فريدة';
 });
 check('b31: التبويب «الجمل» موجود جنب «الكلمات» و«محادثة»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -2183,7 +2183,7 @@ check('b31: ترتيب الجمل داخل الوحدة تصاعدي حسب len'
     for (let i = 1; i < s2.length; i++) if (Number(s2[i].len) < Number(s2[i - 1].len)) bad++;
   });
   assert(bad === 0, 'الترتيب بيطلع غلط في ' + bad + ' موضع');
-  assert(kept === 445, 'الترتيب ضيّع جمل: ' + kept);
+  assert(kept === 432, 'الترتيب ضيّع جمل: ' + kept);
   return 'تصاعدي بالطول · مفيش جملة ضاعت';
 });
 check('b31: «خلصتها» في حقل جديد جانب التقدم القديم بدون تغييره', () => {
@@ -3833,7 +3833,7 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
   assert(adjUnits.indexOf(41) >= 0, 'القاعدة الفرعية مش شغالة على u41 (كلها صفات): ' + adjShare(41).toFixed(2));
   assert(adjShare(21) < 0.7, 'u21 اتحسبت صفات غلط: ' + adjShare(21).toFixed(2));
   /* الوحدات اللي اتعملتلها المرحلة ١ لحد دلوقتي — بتزيد ٥ كل دفعة، والفحص بيلزم اللي في القايمة بس */
-  const DONE = [21, 22, 35, 39, 40, 41, 43, 44, 45];
+  const DONE = [12, 14, 16, 20, 21, 22, 35, 39, 40, 41, 42, 43, 44, 45];
   assert(DONE.every((n) => n >= 1 && n <= 45), 'رقم وحدة غلط في القايمة');
   S.units.filter((x) => DONE.indexOf(x.unit) >= 0).forEach((x) => {
     const n = x.unit;
@@ -3857,7 +3857,13 @@ check('b111: كل الوحدات — كلمات متدرَسة + ٣ من الو�
       sigs[sg] = 1;
     });
     const conv = T.conversations.filter((c) => c.unit === n)[0];
-    assert(conv.lines.filter((l) => l.bank).length >= 5, 'u' + n + ' ربط المحادثة ناقص');
+    const bLines = conv.lines.filter((l) => l.who === 'b');
+    const ids = items.map((it) => it.id);
+    assert(bLines.length >= 4, 'u' + n + ' أسطر المحادثة قليلة: ' + bLines.length);
+    bLines.forEach((l) => {
+      assert(!!l.bank, 'u' + n + ' سطر محادثة مش مربوط بجملة: ' + l.en);
+      assert(ids.indexOf(l.bank) >= 0, 'u' + n + ' السطر مربوط بجملة مش موجودة: ' + l.bank);
+    });
   });
   return DONE.length + ' وحدة متعمولة (' + DONE.join('/') + ') · ' + adjUnits.length + ' وحدة صفات بتنزل لـ٢ · قالب فريد · صفتين كتير';
 });
