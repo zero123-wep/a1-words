@@ -3332,3 +3332,14 @@ check('b81: التلات دوال provider — ملف واحد بدون import �
   assert(zai.indexOf('https://api.z.ai/api/paas/v4') >= 0 && zai.indexOf('ZAI_API_KEY') >= 0, 'zai: الإعداد مش صح');
   return '٣ دوال · ملف واحد';
 });
+
+check('b84: معرّف لكل طلب — الرد القديم بيتلغي، و٥٠٣ busy ليها رسالتها', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const g = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
+  assert(/const reqId = \(TALK\.reqSeq = \(TALK\.reqSeq \|\| 0\) \+ 1\)/.test(g), 'مفيش معرّف للطلب');
+  assert(g.indexOf('TALK.reqSeq !== reqId || done') >= 0, 'الرد القديم مش بيتلغي');
+  assert(g.indexOf("TALK.reqSeq !== reqId") >= 0 && (g.match(/reqId/g) || []).length >= 4, 'حارس المعرّف مش على كل المسارات');
+  assert(/الخدمة مشغولة دلوقتي، جرّب تاني/.test(src), 'رسالة «مشغول» مش موجودة');
+  assert(/20000/.test(g), 'تايم آوت الشاشة مش ٢٠ ثانية');
+  return 'reqId + busy';
+});

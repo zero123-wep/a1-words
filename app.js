@@ -14054,6 +14054,8 @@ function talkSend() {
   if (!sameQueued) TALK.msgs.push({ role: 'user', content: txt });
   try { if (typeof sentMark === 'function') sentMark(txt); } catch (e) {}
   /* كل رسالة بتروح لوحدها: مفيش قفل ومفيش إلغاء لرسالة المستخدم اللي قبلها */
+  /* b84: كل طلب ليه معرّف — أي رد لطلب قديم بيتلغى ومش بيتعرض */
+  const reqId = (TALK.reqSeq = (TALK.reqSeq || 0) + 1);
   TALK.pending = (TALK.pending || 0) + 1;
   TALK.busy = true;
   render();
@@ -14063,7 +14065,7 @@ function talkSend() {
   /* b70: مفيش رد محلي وهمي بعد ٢٠ ثانية — بنستنى لحد ٤٠ ث والمؤشر شغال */
   /* b76: ٢٠ ثانية وبعدها «الخدمة بطيئة» — مش رد محلي وهمي */
   setTimeout(() => {
-    if (!TALK || done) return;
+    if (!TALK || done || TALK.reqSeq !== reqId) return;
     done = true;
     talkDown('الخدمة بطيئة دلوقتي — جرّب تاني');
   }, 20000);
@@ -14088,7 +14090,8 @@ function talkSend() {
   while (msgs.length > 6) msgs.splice(msgs.length > 2 ? 1 : 0, 1);
   aiCall(msgs, { timeout: 9000, maxTokens: 700, tag: 'talk', en: true, talk: true }).then(async (raw) => {
     if (TALK && TALK.t && TALK.t.free) raw = await talkFreeFix(raw, msgs);
-    if (!TALK) return;                          /* b70: رد الموديل المتأخر بيتقبل — مش بيترمي */
+    /* b84: رد قديم (طلب اتسبقه طلب أحدث) = يتلغى — ممنوع يعرض رد سؤال تاني */
+    if (!TALK || TALK.reqSeq !== reqId || done) return;
     done = true;
     const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا بناء محلي كامل — مفيش قص */
     /* «مش فاهم»: نعيد نفس السؤال بشرح — مش سؤال جديد، ومش بنسجله كسؤال جديد */
@@ -14139,9 +14142,12 @@ function talkSend() {
   }).catch((e) => {
     if (!TALK || done) return;
     done = true;
-    /* b76: كل المزوّدين فشلوا → «الخدمة واقفة»، ومفيش أي رد محلي */
+    /* b76: كل المزوّدين فشلوا → رسالة صريحة، ومفيش أي رد محلي */
+    if (!TALK || TALK.reqSeq !== reqId) return;
     try { if (typeof cloudTelemetry === 'function') cloudTelemetry('coach_down', { status: (e && e.status) || 0 }); } catch (e3) {}
-    talkDown('الخدمة واقفة دلوقتي');
+    /* b84: ٥٠٣ busy = «مشغول» مش «واقف» */
+    const _busy = (e && (e.status === 503 || e.kind === 'busy')) || /\bbusy\b/i.test(String((e && (e.message || e.detail)) || ''));
+    talkDown(_busy ? 'الخدمة مشغولة دلوقتي، جرّب تاني' : 'الخدمة واقفة دلوقتي');
   });
 }
 /* سبب الفشل الحقيقي — بدل ما المحادثة تسكت */
@@ -16549,7 +16555,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.388';
+const APP_VER = '5.389';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
