@@ -2464,7 +2464,7 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   assert(/tag: 'talk', en: true/.test(src), 'نداء المحادثة مش موسوم en');
   /* القالب الواحد بيتطبق على كل رد قبل العرض */
   assert(/function talkTemplate\(/.test(src) && /const _tpl = talkTemplate\(/.test(src), 'القالب مش متطبق');
-  assert(/note: '', verdict: _v2, ask: _tpl\.q/.test(src), 'لسه بيحط سطر تالت');
+  assert(/note: '', verdict: _v2, ask: _proto\(_tpl\.q\)/.test(src), 'لسه بيحط سطر تالت');
   const qb = src.slice(src.indexOf('const TALK_Q ='), src.indexOf('function talkNoAr'));
   assert(!/[\u0600-\u06FF]/.test(qb.replace(/\/\*[\s\S]*?\*\//g, '')), 'بنك الأسئلة فيه عربي');
   return 'English only + قالب واحد';
@@ -3539,4 +3539,29 @@ check('b95: كل رد بسؤال · الترقيم مش غلط · طلب أكت�
   /* ٨: زرار «موضوع جديد» مش بيسكت */
   assert(src.indexOf("toast('بجهّز موقف جديد… جرّب بعد لحظة')") >= 0, 'زرار الموضوع الجديد لسه بيسكت');
   return 'سؤال + ترقيم + جملتين + ٨ث';
+});
+
+check('b96: فراغ شاشات التمرين · بلاسهولدر عربي · تباين · حراسة السؤال · تصحيح المحادثة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const head = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  /* ١ الفراغ */
+  assert(head.indexOf('.screen.lfscr{display:flex;flex-direction:column;min-height:calc(100dvh - 188px)}') >= 0, 'شاشات التمرين مش بتتمدد');
+  assert((src.match(/class="lffill"/g) || []).length >= 10, 'مفيش مالي للفراغ في كل خطوات التمرين');
+  /* ٢ البلاسهولدر عربي */
+  ['Write the sentence', 'Write what you hear', 'Type what you hear', 'Type the word', 'Write your sentence in English', 'Say something in English', 'Your answer'].forEach((ph) => {
+    assert(src.indexOf('placeholder="' + ph) < 0, 'بلاسهولدر إنجليزي لسه موجود: ' + ph);
+  });
+  /* ٣ التباين */
+  assert(head.indexOf('input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}') >= 0, 'لون البلاسهولدر مش مربوط بالثيم');
+  assert(head.indexOf('html[data-theme="dark"] input::placeholder') >= 0, 'مفيش لون للوضع الغامق');
+  /* ٤ حراسة السؤال */
+  assert(src.indexOf('function talkAskOk(q)') >= 0, 'talkAskOk مش موجودة');
+  assert(src.indexOf('const TALK_PREP_END') >= 0, 'قايمة حروف الجر مش موجودة');
+  assert(src.indexOf('_tpl.q = talkAskFix(_tpl.q);') >= 0, 'الحراسة مش متوصلة قبل العرض');
+  /* ٥ تصحيح المحادثة */
+  assert(src.indexOf("let fix = '', whyFix = '';") >= 0, 'مفيش قراءة لسطر FIX');
+  assert(src.indexOf('bookAdd(_key, { q:') >= 0, 'التصحيح مش بيتسجل في دفتر الأخطاء');
+  assert(src.indexOf('الصح: <span class="en" dir="ltr">') >= 0, 'سطر التصحيح مش معروض تحت الرسالة');
+  assert(src.indexOf('function talkChip(m)') >= 0, 'شريط الرسايل مش منضف');
+  return '٥ إصلاحات';
 });

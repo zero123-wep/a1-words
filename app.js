@@ -2201,7 +2201,7 @@ function screenSession() {
       </div>` : (isWord && sess.mode === 'book' && bookNeedsProduce(it) ? `<div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:var(--pad-card)">
         <div class="enw en" style="text-align:center;margin-bottom:12px">${it.en}</div>
         <div class="lbl" style="margin-bottom:8px">تعرفها كويس — اكتبها بالإنجليزي من غير ما تبص</div>
-        <input id="sprodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word…" style="width:100%">
+        <input id="sprodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب الكلمة…" style="width:100%">
         <button class="btn primary full" style="margin-top:10px;padding:13px" data-sprodcheck="1">تحقق</button>
       </div>` : `<div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px">
         <p class="kbd" style="text-align:center">${isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح'}</p>
@@ -4577,7 +4577,7 @@ function wordBody(it) {
     <button class="spk big" aria-label="اسمع" data-say="${sayOf(w)}">${ico('vol', 22)}</button>
     ${needProd ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="lbl" style="margin-bottom:8px">تعرفها كويس — اكتبها بالإنجليزي من غير ما تبص</div>
-      <input id="prodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word…" style="width:100%">
+      <input id="prodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب الكلمة…" style="width:100%">
       <button class="btn primary full" style="margin-top:10px;padding:13px" data-prodcheck="1">تحقق</button>
     </div>` : (RUN && RUN.prod && RUN.prod.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="fb ${RUN.prod.ok ? 'ok' : 'bad'}"><b>${RUN.prod.ok ? 'كتبتها صح ✓' : 'مش هي'}</b><span class="fbline">${RUN.prod.ok ? '' : 'الصح: '}</span>${RUN.prod.ok ? '' : `<b class="en" dir="ltr">${w.en}</b>`}</div>
@@ -9636,7 +9636,7 @@ function screenStoryEp(n) {
         const cls = SEP.picked === null ? '' : i === q.a ? 'ok' : i === SEP.picked ? 'bad' : '';
         return `<button class="opt ${cls}" data-storyans="${i}" dir="auto" ${SEP.picked !== null ? 'disabled' : ''}>${o}</button>`;
       }).join('')}</div>` : `<p class="kbd" style="margin-top:2px">${q.hint || 'اكتب إجابتك بالإنجليزي بكلماتك'}</p>
-        <input id="storyIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer…" value="${(SEP.typed || '').replace(/"/g, '&quot;')}" ${SEP.picked !== null ? 'disabled' : ''}>
+        <input id="storyIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="إجابتك…" value="${(SEP.typed || '').replace(/"/g, '&quot;')}" ${SEP.picked !== null ? 'disabled' : ''}>
         ${SEP.picked === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-storysend>${ico('check', 16)} تحقق</button>` : ''}`}
       ${SEP.picked !== null ? `<div class="fb ${SEP.picked === q.a ? 'ok' : 'bad'}"><b>${SEP.picked === q.a ? 'صح ✓' : (q.opts ? 'غلط' : 'شوف المثال')}</b>${SEP.picked === q.a ? '' : `<span class="fbline">${q.opts ? 'الصح: ' + q.opts[q.a] : 'مثال للإجابة:'}</span>${!q.opts && q.model ? `<span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}`}</div>` : ''}
       ${SEP.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-storynext="1">${last ? 'شوف النتيجة' : 'التالي'}</button>` : ''}
@@ -9786,7 +9786,7 @@ function screenDict() {
         <button class="chip" style="font-family:inherit;cursor:pointer" data-dictplay="normal">${ico('vol', 13)} عادي</button>
       </div>
     </div>
-    <input id="dictInput" class="dictin" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear…" value="${DICT.typed.replace(/"/g, '&quot;')}" ${DICT.checked ? 'disabled' : ''}>
+    <input id="dictInput" class="dictin" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب اللي سمعته…" value="${DICT.typed.replace(/"/g, '&quot;')}" ${DICT.checked ? 'disabled' : ''}>
     ${!DICT.checked ? `<button class="btn primary full" style="margin-top:10px;padding:15px" data-dictcheck>تحقق</button>` : `
       <div class="card" style="padding:14px;margin-top:10px">
         <div class="between"><b style="font-size:13px">الصح</b><span class="kbd">${DICT.diff && DICT.diff.ok ? 'صح ✓' : 'فيه فروق'}</span></div>
@@ -9871,7 +9871,7 @@ function screenDial(n) {
     <div class="run" style="margin-top:8px">
       <p class="q" dir="rtl">${q.q}</p>
       <p class="kbd" style="margin-top:2px">اكتب إجابتك بالإنجليزي — ولو مش عارف كلمة، اكتبها بالعربي بين قوسين</p>
-      <input id="dialInput" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer…" value="${typed}" ${DIAL.answered ? 'disabled' : ''}>
+      <input id="dialInput" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="إجابتك…" value="${typed}" ${DIAL.answered ? 'disabled' : ''}>
       ${!DIAL.answered
         ? (DIAL.checking
           ? `<div class="fb" style="margin-top:10px"><b>بستراجع إجابتك…</b><span class="fbline">بحكم على المعنى مش على الكلمات</span></div>`
@@ -10400,7 +10400,7 @@ function screenWrite(n) {
       const r = done ? WRITE.res[i] : null;
       return `<div class="card" style="padding:14px;margin-top:10px">
         <div class="between"><b style="font-size:13px">جملة ${fmt(i + 1)}</b><span class="kbd">${it.hint}</span></div>
-        <input id="wIn${i}" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write your sentence in English…" value="${(WRITE.texts[i] || '').replace(/"/g, '&quot;')}" ${done ? 'disabled' : ''}>
+        <input id="wIn${i}" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب جملتك بالإنجليزي…" value="${(WRITE.texts[i] || '').replace(/"/g, '&quot;')}" ${done ? 'disabled' : ''}>
         ${r ? `<div style="margin-top:10px">
           ${r.ok ? `<div class="fb ok pop"><b>سليمة ✓</b></div>` : `
             <div class="fb bad pop"><b>فيه ${fmt(r.flags.length)} غلطة</b></div>
@@ -12382,7 +12382,7 @@ function screenLFlow(k, id) {
   const head = lfHead(LF);
   if (!st) return LF.i >= (LF.steps || []).length ? lfDoneScreen() : screenSkillLessons(k);
   if (st.t === 'teach') {
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div style="min-height:calc(100vh - 260px);display:flex;flex-direction:column;justify-content:center">
       <div class="card" style="padding:var(--pad-card);margin-top:8px">
         <b style="font-size:15px">${bdi(st.title || 'الشرح')}</b>
@@ -12407,7 +12407,7 @@ function screenLFlow(k, id) {
     const body = paras.length > 1
       ? paras.map((x) => `<p class="storytx" dir="ltr" style="margin-top:10px">${tapText(x, st.gloss || [])}</p>`).join('')
       : `<p class="storytx" dir="ltr">${tapText(st.text, st.gloss || [])}</p>`;
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div class="card" style="padding:var(--pad-card);margin-top:8px">${body}</div>
       <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.text).replace(/\s+/g, ' ').trim().slice(0, 120).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع النص</button>
       <button class="btn primary full" style="margin-top:10px;padding:15px" data-lfnext="1">خلاص قرأت</button>
@@ -12415,12 +12415,12 @@ function screenLFlow(k, id) {
   }
   if (st.t === 'dict') {
     const res = LF.res;
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div class="card" style="padding:var(--pad-card);margin-top:8px">
         <b style="font-size:14px">${st.ar}</b>
         <button class="spk big" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}" style="margin:12px auto 0;width:74px;height:74px" aria-label="اسمع">${ico('vol', 26)}</button>
         <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}">${ico('vol', 14)} اسمع تاني</button>
-        <input id="lfIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write what you hear…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res === true ? 'disabled' : ''} style="margin-top:12px">
+        <input id="lfIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب اللي سمعته…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res === true ? 'disabled' : ''} style="margin-top:12px">
         ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
           : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'صح ✓' : 'قريب'}</b><span class="fbline">${res ? '' : 'الجملة الصح:'}</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${st.say}</span></div>
              <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">${ico('chev', 15)} كمّل</button>`}
@@ -12429,7 +12429,7 @@ function screenLFlow(k, id) {
   }
   if (st.t === 'mcq') {
     const it = st.item, res = LF.picked;
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       ${st.say ? `<button class="btn ghost full" style="margin-top:6px" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع</button>` : ''}
       <div class="run" style="margin-top:10px">
         <p class="q" dir="auto">${it.q || (((it.before || '') + ' ___ ' + (it.after || '')).trim())}</p>
@@ -12445,11 +12445,11 @@ function screenLFlow(k, id) {
   }
   if (st.t === 'order') {
     const it = st.item, res = LF.res;
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div class="card" style="padding:var(--pad-card);margin-top:8px">
         <b style="font-size:14px">رتّب الكلمات: ${it.ar || ''}</b>
         <div class="row" dir="ltr" style="gap:6px;flex-wrap:wrap;margin-top:10px;direction:ltr">${it.words.map((w, i) => `<button class="btn ghost" style="padding:9px 12px" data-lforder="${i}">${w}</button>`).join('')}</div>
-        <input id="lfIn" class="dictin en" dir="ltr" placeholder="Write the sentence…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:12px">
+        <input id="lfIn" class="dictin en" dir="ltr" placeholder="اكتب الجملة بالإنجليزي…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:12px">
         ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
           : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'صح ✓' : 'مش مظبوط'}</b><span class="fbline">الصح:</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${it.a}</span></div>
              <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>`}
@@ -12493,7 +12493,7 @@ function screenLFlow(k, id) {
         });
       }
     }
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div class="card" style="padding:var(--pad-card);margin-top:8px">
         <b style="font-size:14px">${st.ar || 'اكتب إجابتك'}</b>
         ${st.typeLabel ? `<p class="kbd" style="margin-top:6px">نوع السؤال: ${bdi(st.typeLabel)}</p>` : ''}
@@ -12517,7 +12517,7 @@ function screenLFlow(k, id) {
     const done = !!(res && res.state === 'done');
     /* نوع «إجابة»: مفيش جملة نموذجية أصلًا — السؤال هو المطلوب، ومفيش زر إجابة */
     const showModel = !st.answerType;
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div class="card" style="padding:var(--pad-card);margin-top:8px">
         <b style="font-size:14px">${lfMixAr(it.q)}</b>
         ${it.tip ? `<p class="kbd" dir="${lfTipDir(it.tip)}" style="margin-top:6px;text-align:right">${lfMixAr(it.tip)}</p>` : ''}
@@ -12541,7 +12541,7 @@ function screenLFlow(k, id) {
   if (st.t === 'rec') {
     const res = LF.spk || null;
     const done = !!(res && res.state === 'done');
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div class="card" style="padding:var(--pad-card);margin-top:8px;text-align:center">
         <b style="font-size:14px">${st.ar}</b>
         ${st.say ? `<div class="en" dir="ltr" style="font-size:19px;line-height:1.5;font-weight:800;margin-top:10px">${bdi(String(st.say))}</div>` : ''}
@@ -12555,7 +12555,7 @@ function screenLFlow(k, id) {
   if (st.t === 'dial') {
     const d = st.d, res = (LF.res !== null && LF.res !== undefined) ? LF.res : LF.picked;
     const q = (d.q || [])[0];
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div class="card" style="padding:14px;margin-top:8px">
         <b style="font-size:13.5px">${st.ar} · ${d.place}</b>
         <button class="btn ghost full" style="margin-top:9px" data-lfseq="1">${ico('vol', 15)} اسمع المحادثة</button>
@@ -12576,7 +12576,7 @@ function screenLFlow(k, id) {
     </div>`;
   }
   if (st.t === 'rp') {
-    return `<div class="screen">${head}
+    return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div class="card" style="padding:var(--pad-card);margin-top:8px;text-align:center">
         <b style="font-size:14px">دور دلوقتي: موقف حقيقي</b>
         <p class="sub" style="margin-top:8px">هتتكلم مع التطبيق وتختار ردك أو تكتبه. ده الجزء اللي بيحوّل الدرس لكلام حقيقي.</p>
@@ -14153,11 +14153,24 @@ function talkPushLocal(txt) {
 }
 /* b76: عقد المحادثة الحرة REPLY:/ASK: — لو مش كده، آخر سطر فيه «؟» يبقى السؤال */
 function talkParseFree(raw) {
-  const s = String(raw || '');
+  let s = String(raw || '');
+  /* b96: سطر التصحيح الاختياري FIX: <الصح> — <سبب قصير> — بيتشال من النص قبل أي تقسيم */
+  let fix = '', whyFix = '';
+  const iFix = s.search(/FIX\s*:/i);
+  if (iFix >= 0) {
+    const fx = s.slice(iFix).replace(/^FIX\s*:\s*/i, '');
+    s = s.slice(0, iFix);
+    const fparts = fx.split(/\s+[—–-]\s+/);
+    /* تنضيف صارم: ممنوع أي نص بروتوكول أو كلام من الرد يتسرّب لسطر التصحيح */
+    const _cut = (t2) => String(t2 || '').split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
+    fix = ((_cut(fparts[0]).match(/^[^.!?]*[.!?]?/) || [''])[0] || '').trim().slice(0, 140);
+    whyFix = _cut(fparts.slice(1).join(' - ')).replace(/[A-Za-z][A-Za-z'.]*/g, ' ').replace(/\s+/g, ' ').trim().split(/\s+/).slice(0, 6).join(' ').slice(0, 60);
+  }
   /* b80: ASK: ممكن ييجي في نفس السطر (tab/مسافة) — بنقسّم على النص نفسه مش على السطر */
   const iAsk = s.search(/ASK\s*:/i);
   let head = iAsk >= 0 ? s.slice(0, iAsk) : s;
   let tail = iAsk >= 0 ? s.slice(iAsk).replace(/^ASK\s*:\s*/i, '') : '';
+  /* b96: سطر التصحيح الاختياري FIX: <الصح> — <سبب قصير> */
   const lines = head.split('\n').map((l) => l.trim()).filter(Boolean);
   const iR = lines.findIndex((l) => /^REPLY\s*:/i.test(l));
   let reply = '', ask = '';
@@ -14176,7 +14189,7 @@ function talkParseFree(raw) {
     }
   }
   if (!reply) reply = lines.filter((l) => !/^ASK\s*:/i.test(l) && l !== ask).join(' ').trim();
-  return { reply: reply, ask: ask };
+  return { reply: reply, ask: ask, fix: fix, whyFix: whyFix };
 }
 /* b77: ذاكرة أسئلة — كل ASK بيتسجل، والمكرر بيترفض مرة واحدة (مش بنك أسئلة) */
 function talkQSeen(q) {
@@ -14193,14 +14206,14 @@ function talkQRemember(q) {
 }
 async function talkFreeFix(raw, msgs) {
   const p = talkParseFree(raw);
-  if (p.ask && !talkQSeen(p.ask)) { talkQRemember(p.ask); return JSON.stringify({ feedback: p.reply, question: p.ask }); }
+  if (p.ask && !talkQSeen(p.ask)) { talkQRemember(p.ask); return JSON.stringify({ feedback: p.reply, question: p.ask, fix: p.fix || '', whyFix: p.whyFix || '' }); }
   if (p.ask && talkQSeen(p.ask)) {
     /* سؤال متكرر → محاولة تانية واحدة، وبعدها نقبله زي ما هو */
     try {
       const rq = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, en: true });
       const pq = talkParseFree(rq);
-      if (pq.ask && !talkQSeen(pq.ask)) { talkQRemember(pq.ask); return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask }); }
-      return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask || p.ask });
+      if (pq.ask && !talkQSeen(pq.ask)) { talkQRemember(pq.ask); return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask, fix: pq.fix || p.fix || '', whyFix: pq.whyFix || p.whyFix || '' }); }
+      return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask || p.ask, fix: pq.fix || p.fix || '', whyFix: pq.whyFix || p.whyFix || '' });
     } catch (e) {
       return JSON.stringify({ feedback: p.reply, question: p.ask });
     }
@@ -14209,9 +14222,9 @@ async function talkFreeFix(raw, msgs) {
   try {
     const r2 = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, en: true });
     const p2 = talkParseFree(r2);
-    return JSON.stringify({ feedback: p2.reply || p.reply, question: p2.ask || '' });
+    return JSON.stringify({ feedback: p2.reply || p.reply, question: p2.ask || '', fix: p2.fix || p.fix || '', whyFix: p2.whyFix || p.whyFix || '' });
   } catch (e) {
-    return JSON.stringify({ feedback: p.reply, question: '' });
+    return JSON.stringify({ feedback: p.reply, question: '', fix: p.fix || '', whyFix: p.whyFix || '' });
   }
 }
 function talkSend() {
@@ -14258,6 +14271,15 @@ function talkSend() {
   const sysB = String(talkCtx || '').trim().slice(0, 1150);
   const msgs = sysParts(sysA).map((p) => ({ role: 'system', content: p }));
   if (sysB) msgs.push({ role: 'system', content: String(sysB).slice(0, 1150) });
+  /* b96: تعليمات التصحيح بتروح مع رسالة المستخدم — مش في البرومبت (عشان يفضل جزئين) */
+  try {
+    if (TALK.t && TALK.t.free && hist.length) {
+      const li = hist.length - 1;
+      if (hist[li] && hist[li].role === 'user') {
+        hist[li] = { role: 'user', content: String(hist[li].content || '') + '\n\n(After your two lines: if the English above has a REAL mistake, add one final line exactly like this — FIX: <his sentence corrected> — <2 to 4 words in Egyptian Arabic naming the mistake>. Punctuation and capitalisation are never mistakes. If his sentence is fine, write no FIX line.)' };
+      }
+    }
+  } catch (e) { failNote('تعليمات التصحيح', e); }
   hist.forEach((m) => msgs.push(m));
   /* b79: سقف صارم — ٦ رسايل في أي نداء (توكنز أقل = حصة أطول) */
   while (msgs.length > 6) msgs.splice(msgs.length > 2 ? 1 : 0, 1);
@@ -14310,6 +14332,22 @@ function talkSend() {
        وساعتها مفيش ردّ تصحيح جاهز — تفاعل قصير عشوائي بس. */
     const _norm = (x) => String(x || '').toLowerCase().replace(/[\s.!?,;:،…]+/g, ' ').trim();
     if (_norm(_tpl.fb) && _norm(_tpl.fb) === _norm(_lastUser)) _tpl.fb = '';
+    /* b96: التصحيح سطر تحت رسالة المستخدم + يتسجل في دفتر الأخطاء (مش جوه الرد، ومش بالصوت) */
+    try {
+      const _fx = String(turn.fix || '').trim();
+      const _n = (s2) => String(s2 || '').toLowerCase().replace(/[\s.!?,;:،…]+/g, ' ').trim();
+      if (_fx && /[A-Za-z]/.test(_fx) && _n(_fx) !== _n(txt) && TALK && TALK.msgs) {
+        for (let _i = TALK.msgs.length - 1; _i >= 0; _i--) {
+          if (TALK.msgs[_i] && TALK.msgs[_i].role === 'user') {
+            TALK.msgs[_i].fix = _fx.slice(0, 140);
+            TALK.msgs[_i].whyFix = String(turn.whyFix || '').slice(0, 60);
+            break;
+          }
+        }
+        const _key = 'talk:' + String(txt || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        bookAdd(_key, { q: String(txt || '').slice(0, 110), said: String(txt || '').slice(0, 160), right: _fx.slice(0, 140), kind: 'محادثة', reason: String(turn.whyFix || '').slice(0, 60) });
+      }
+    } catch (e) { failNote('تصحيح المحادثة', e); }
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
     /* b95: كل رد لازم ينتهي بسؤال واحد بالظبط — لو الرد فيه سؤال بننقله لسطر السؤال،
@@ -14321,9 +14359,13 @@ function talkSend() {
     if (!_tpl.q || !/[A-Za-z]/.test(String(_tpl.q)) || !/\?/.test(String(_tpl.q))) {
       _tpl.q = (typeof talkFreshAsk === 'function') ? talkFreshAsk() : TALK_Q[0];
     }
+    /* b96: أي سؤال ناقص (مقطوع، قصير، منتهي بحرف جر) بيتستبدل قبل العرض وقبل النطق */
+    _tpl.q = talkAskFix(_tpl.q);
     /* b95: السؤال اللي بيتعرض لازم يتسجل — وإلا talkFreshAsk هيرجّع نفسه كل دور */
     if (_tpl.q && !talkAskedBefore(_tpl.q)) TALK.asked = (TALK.asked || []).concat([_tpl.q]).slice(-40);
-    TALK.msgs.push({ role: 'assistant', say: _tpl.fb, note: '', verdict: _v2, ask: _tpl.q, content: _tpl.fb });
+    /* b96: ممنوع نص بروتوكول (REPLY:/ASK:/FIX:) يوصل لأي عنصر في الشاشة */
+    const _proto = (s2) => String(s2 == null ? '' : s2).split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
+    TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb), note: '', verdict: _v2, ask: _proto(_tpl.q), content: _proto(_tpl.fb) });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -14440,6 +14482,37 @@ const TALK_ASK_BANK = [
   'When do you get up every day?',
   'What is your favourite drink?'
 ];
+/* b96: حراسة السؤال — سؤال ناقص نحويًا ممنوع يظهر ولا يتنطق.
+   شروط: ينتهي بـ«?» · ٤ كلمات على الأقل · مش منتهي بحرف جر. */
+/* حروف جر + أدوات + أفعال محتاجة مفعول/حرف جر — كل دي بتسيب سؤال ناقص لو جت في الآخر */
+const TALK_PREP_END = /(about|to|of|with|for|in|on|at|from|by|into|over|under|between|the|a|an|this|that|these|those|my|your|his|her|its|our|their|some|any|and|or|but|because|if|talk|think|look|listen|wait|ask|depend|care|worry|agree|apply|insist|speak|say|tell)$/i;
+function talkAskOk(q) {
+  const s = String(q || '').trim();
+  if (!/\?$/.test(s)) return false;
+  const core = s.replace(/\?$/, '').trim();
+  if (!core) return false;
+  const words = core.replace(/[^A-Za-z' ]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (words.length < 4) return false;
+  if (TALK_PREP_END.test(core)) return false;
+  if (!/[A-Za-z]{2}/.test(core)) return false;
+  return true;
+}
+/* بديل مضمون لو البنك كله فشل في الشروط */
+const TALK_ASK_SAFE = ['What do you usually do in the morning?', 'Where do you go at the weekend?', 'What did you eat yesterday?'];
+/* b96: بيستخدم TALK_ASK_I المعلن فوق — مؤشر داير على بنك الأسئلة */
+function talkAskFix(q) {
+  if (talkAskOk(q)) return String(q).trim();
+  const bank = (typeof TALK_ASK_BANK !== 'undefined' && TALK_ASK_BANK.length) ? TALK_ASK_BANK : TALK_ASK_SAFE;
+  for (let i = 0; i < bank.length; i++) {
+    const c = bank[(TALK_ASK_I + i) % bank.length];
+    if (!talkAskOk(c)) continue;
+    if (typeof talkAskedBefore === 'function' && talkAskedBefore(c) && i < bank.length - 1) continue;
+    TALK_ASK_I = (TALK_ASK_I + i + 1) % bank.length;
+    return c;
+  }
+  for (let i = 0; i < TALK_ASK_SAFE.length; i++) { if (talkAskOk(TALK_ASK_SAFE[i])) return TALK_ASK_SAFE[i]; }
+  return 'What do you usually do in the morning?';
+}
 function talkFreshAsk() {
   for (let i = 0; i < TALK_ASK_BANK.length; i++) {
     if (!talkAskedBefore(TALK_ASK_BANK[i])) return TALK_ASK_BANK[i];
@@ -14458,8 +14531,9 @@ function talkTurn(raw, said) {
   const clean = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 200);
   if (j && typeof j === 'object') {
     const say = clean(j.feedback || j.say, 180), note = clean(j.note, 160), ask = clean(j.question || j.ask, 160);
+    const fix = clean(j.fix, 140), whyFix = clean(j.whyFix, 60);
     const understood = (j.understood === false || j.understood === 'false') ? false : true;
-    if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, understood: understood, fromJson: true };
+    if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, fix: fix, whyFix: whyFix, understood: understood, fromJson: true };
   }
   /* الطالب بيقول مش فاهم: مسار شرح، مش سؤال جديد — بيتعرف محليًا كمان */
   if (talkNoUnderstand(said)) return { say: '', note: '', ask: '', understood: false, fromJson: false };
@@ -14555,7 +14629,8 @@ function talkEnFix(i) {
     const turn = talkTurn(raw, said);
     /* ما نمسحش سؤال أصلي موجود، وما نكررش سؤال اتسأل */
     if (turn.fromJson) {
-      m.say = turn.say; m.note = turn.note; m.content = turn.say;
+      const _p2 = (s2) => String(s2 == null ? '' : s2).split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
+      m.say = _p2(turn.say); m.note = turn.note; m.content = _p2(turn.say);
       if (!m.ask || !talkHasAr(m.ask)) m.ask = talkReplyParts(String(m.say || ''), said, 0, String((TALK.t && (TALK.t.ar || TALK.t.name)) || '')).ask;
       /* b89: الإصلاح كمان ما يكررش السؤال — مرة واحدة في الشاشة */
       const _onceF = talkQOnce(m.say, m.ask);
@@ -15640,6 +15715,12 @@ function screenConv(n) {
     ${convHtml(n)}
   </div>`;
 }
+/* b96: شريط آخر الرسايل ما يعرضش نص الموديل الخام (REPLY:/ASK:/FIX:) — بنقص عند أول علامة */
+function talkChip(m) {
+  const say = String((m && (m.say || m.content)) || '').split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
+  const ask = String((m && m.ask) || '').replace(/\s+/g, ' ').trim();
+  return (say + (ask ? ' ' + ask : '')).slice(0, 90);
+}
 function screenTalk() {
   /* b34: أي حالة فشل قديمة من نسخة سابقة تتمسح — الكارت يترجع طبيعي */
   try {
@@ -15724,7 +15805,10 @@ function screenTalk() {
         ${m.ask ? `<div class="en" dir="ltr" style="font-size:14px;font-weight:700;text-align:left;margin-top:6px;color:var(--ink2)">${escH(m.ask)}</div>` : ''}
       </div>`;
   /* b57: رسالة المستخدم على اليمين في RTL */
-  const userOf = (m) => `<div style="display:flex;justify-content:flex-start"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(m.content)}</span></div></div>`;
+  const userOf = (m) => `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">
+      <div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(m.content)}</span></div>
+      ${m.fix ? `<div style="max-width:78%;padding:0 4px;font-size:12px;line-height:1.7;color:var(--ink2);font-weight:700">الصح: <span class="en" dir="ltr">${escH(m.fix)}</span>${m.whyFix ? ` <span style="color:var(--muted)">· ${bdi(m.whyFix)}</span>` : ''}</div>` : ''}
+    </div>`;
   const bubbles = TALK.msgs.map((m) => m.role === 'user' ? userOf(m) : bubbleOf(m)).join('');
   const skin = talkSkin();
   /* b59: موضوعات مقترحة — اختيارية، مش قيد */
@@ -15786,10 +15870,10 @@ function screenTalk() {
   if (skin === 'b') return `<div class="screen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
     ${head}
     <div style="display:flex;gap:6px;overflow:auto;padding:6px 0 10px;opacity:.55">
-      ${TALK.msgs.slice(-6).map((m) => `<span class="kbd" dir="ltr" style="flex:none;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface2);border-radius:9px;padding:5px 8px;font-size:10.5px">${escH(String(m.say || m.content || '') + (m.ask ? ' ' + m.ask : ''))}</span>`).join('')}
+      ${TALK.msgs.slice(-6).map((m) => `<span class="kbd" dir="ltr" style="flex:none;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface2);border-radius:9px;padding:5px 8px;font-size:10.5px">${escH(talkChip(m))}</span>`).join('')}
     </div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
-      ${lastU ? `<div style="display:flex;justify-content:flex-start"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(lastU.content)}</span></div></div>` : ''}
+      ${lastU ? `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(lastU.content)}</span></div>${lastU.fix ? `<div style="max-width:78%;padding:0 4px;font-size:12px;line-height:1.7;color:var(--ink2);font-weight:700">الصح: <span class="en" dir="ltr">${escH(lastU.fix)}</span>${lastU.whyFix ? ` <span style="color:var(--muted)">· ${bdi(lastU.whyFix)}</span>` : ''}</div>` : ''}</div>` : ''}
       <div class="card" style="padding:18px 16px;border-radius:var(--r-card)">
         <div class="en" dir="ltr" style="font-size:20px;line-height:1.5;font-weight:800;text-align:left">${escH((lastA && lastA.say) || (greetHtml ? talkGreet(t).en : ''))}</div>
         ${lastA && lastA.ask ? `<div class="en" dir="ltr" style="font-size:16px;line-height:1.5;font-weight:700;text-align:left;margin-top:8px;color:var(--violet)">${escH(lastA.ask)}</div>` : ''}
@@ -16029,7 +16113,7 @@ function homeTalkCard() {
     <p class="sub" style="margin-top:5px">اكتب أو اتكلم إنجليزي بسيط، والمدرّب يرد عليك. التصحيح في الآخر.</p>
     <div class="talkbar" style="margin-top:9px">
       ${sr ? `<button class="btn ghost" style="padding:14px 16px" data-hometalkmic="1" aria-label="اتكلم">${ico('vol', 16)}</button>` : ''}
-      <input id="homeTalkIn" class="dictin en" dir="ltr" placeholder="Say something in English…">
+      <input id="homeTalkIn" class="dictin en" dir="ltr" placeholder="اكتب حاجة بالإنجليزي…">
       <button class="btn primary" data-hometalk="1" style="padding:14px 18px">${ico('chev', 16)}</button>
     </div>
   </div>`;
@@ -16798,7 +16882,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.400';
+const APP_VER = '5.401';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
