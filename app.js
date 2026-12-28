@@ -1433,13 +1433,16 @@ function homeRecoCard() {
   const w = skillWeakest();
   const done = (t.k === 'word' && wordsFinished());
   const name = done ? 'جلسة قراءة' : t.title;
+  /* الدليل: من الرد المخزّن للموديل، مش من نص ثابت */
+  const RECO_EV = String((S.reco && S.reco.ev) || '').trim();
   const action = done ? 'data-skgo="read"' : (t.id !== '' ? `data-sklesson="${t.k}:${t.id}"` : `data-skgo="${t.k}"`);
   return `<div class="card" style="margin-top:12px;padding:14px 15px">
-    <div class="between"><b style="font-size:13px">التوصية</b><span class="kbd">${recoFailed() ? 'الموديل مقدرش يختار درس' : (done ? 'الخطوة الجاية' : 'أقل مهارة اتشغلت')}</span></div>
+    <div class="between"><b style="font-size:13px">التوصية</b><span class="kbd">${recoFailed() ? 'الموديل مقدرش يختار درس' : (done ? 'الخطوة الجاية' : (RECO_EV ? 'من دفتر أخطائك' : 'أقل مهارة اتشغلت'))}</span></div>
     <div class="row" style="gap:9px;align-items:center;margin-top:8px">
       <span class="lead" style="width:34px;height:34px;border-radius:11px;background:${mdSkillBg(t.k)};color:${mdSkillColor(t.k)};flex:none">${ico((SKMETA[t.k] || {}).ic || 'bolt', 17)}</span>
       <span class="grow" style="min-width:0"><b style="font-size:14px;display:block">${bdi(done ? name : (SKMETA[t.k] || {}).name || name)}</b><span class="kbd" style="display:block;line-height:1.7">${bdi(recoFailed() ? 'دي مراجعة عامة، مش توصية من غلطاتك' : (done ? skillWhy(w) : (t.title ? 'الدرس: ' + t.title + ' — ' : '') + skillWhy(w)))}</span></span>
     </div>
+    ${(!done && RECO_EV) ? `<div style="margin-top:8px;background:var(--surface2);border-radius:12px;padding:8px 11px"><span class="kbd" style="font-size:11.5px;line-height:1.8">الدليل من دفترك: ${bdi(RECO_EV)}</span></div>` : ''}
     <button class="btn primary full" style="margin-top:11px;padding:13px" ${action}>${ico('play', 16)} ${done ? 'افتح دروس القراءة' : 'افتح الدرس'}</button>
   </div>`;
 }
@@ -14494,7 +14497,7 @@ function tsayModalHtml(S0) {
     <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${du.same ? 'تمام — سمعتك صح' : (ok ? 'تمام' : (heardOnly ? 'سمعتك' : (missWord ? 'كلمة «' + escH(missWord) + '» ما وصلتش' : 'قربت')))}</div>
     ${du.html}
     ${note ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:10px 0 0">${bdi(note)}</div>` : ''}
-    ${ok ? acts('ok', false) : `<div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" data-tsaymodalok="1">تمام — كمّل بالكتابة</button><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1">دوس المايك وقولها تاني</button></div>`}
+    ${ok ? acts('ok', false) : `<div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1">دوس المايك وقولها تاني</button><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--ink)" data-tsaymodalok="1">تمام — كمّل بالكتابة</button></div>`}
   </div></div>`;
 }
 function screenTSay() {
@@ -14525,7 +14528,7 @@ function screenTSay() {
   const micBg = listening ? 'var(--violet2)' : 'var(--violet)';
   const pct = '';
   const okLabel = res ? (res.unavailable ? 'سمعتك' : (res.kind === 'off' || res.kind === 'wrong' || res.ok !== true) ? 'قربت' : 'تمام') : '';
-  return `<div class="screen">
+  return `<div class="screen" style="min-height:calc(100vh - 116px);display:flex;flex-direction:column">
     ${hrow}
     <div class="qbar" style="height:6px;margin-bottom:14px"><i style="width:${Math.round((S0.i / total) * 100)}%"></i></div>
     <div class="card" style="padding:14px 16px;border-radius:20px">
@@ -14556,11 +14559,11 @@ function screenTSay() {
         ? `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">قولها تاني</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsaynext="1">${S0.i + 1 >= total ? 'خلصت' : 'اللي بعده'}</button></div>`
         : `<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-tsayhint="1">تلميح بالعربي</button><button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsayretry="1">قولها تاني</button></div>`)
       : (micOK ? '' : `<button class="btn ghost full" style="margin-top:14px" data-tsayhint="1">تلميح بالعربي</button>`)}
-    <div class="card" style="padding:13px 14px;margin-top:12px;border-radius:18px">
+    <div class="card" style="padding:13px 14px;margin-top:auto;margin-bottom:6px;border-radius:18px">
       <b style="font-size:12.5px">${micOK ? 'أو اكتب بدل ما تتكلم' : 'المتصفح مش بيدعم التسجيل — اكتب إجابتك'}</b>
       <div class="talkbar" style="margin-top:8px">
-        <input id="tsayIn" class="dictin en" dir="ltr" placeholder="Write in English…" ${S0.busy ? 'disabled' : ''}>
-        <button class="btn primary" data-tsaysend="1" style="width:46px;min-height:46px;padding:0" aria-label="ابعت" ${S0.busy ? 'disabled' : ''}>${ico('chev', 16)}</button>
+        <input id="tsayIn" class="dictin en" dir="ltr" placeholder="اكتب بالإنجليزي…" ${S0.busy ? 'disabled' : ''}>
+        <button class="btn primary" data-tsaysend="1" style="min-width:74px;min-height:46px;padding:0 12px;gap:6px;font-size:13px;font-weight:800" ${S0.busy ? 'disabled' : ''}>إرسال ${ico('arrow', 15)}</button>
       </div>
     </div>`;
 }
