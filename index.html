@@ -5268,6 +5268,12 @@ function svSentenceHtml(s, hl, plain) {
   return { en: html, done: done, key: key };
 }
 /* ---------- ١) الرفوف ---------- */
+/* b60: نسختين محسّنتين من القايمة المضغوطة — نفس الفكرة، شكل أنضف.
+   S.sentListSkin = 'v1' (حلقة تقدم حول الرقم) أو 'v2' (نسبة على الشمال). */
+function sentListSkin() {
+  const k = String((S && S.sentListSkin) || 'v1');
+  return k === 'v2' ? 'v2' : 'v1';
+}
 /* b54: ألوان الوحدات في القايمة المضغوطة (بتقسّم القايمة بصريًا) */
 const SVC = ['#5B34E8', '#0E9F6E', '#D97706', '#DC2626', '#0891B2', '#7C3AED'];
 function screenSent() {
@@ -5293,24 +5299,39 @@ function screenSent() {
       ${rev.length ? `<button data-svreview="1" style="flex:1;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-amber);border:1px solid rgba(217,119,6,.2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--on-amber);cursor:pointer">محتاجة مراجعة · ${fmt(rev.length)}</button>` : ''}
     </div>
     <div class="sect" style="margin:18px 0 8px"><span class="st">الرفوف</span><span class="kbd" style="font-size:11.5px">${fmt(units.length)} رف</span></div>
-    ${units.map((u) => {
+    <div class="card" style="padding:0 0 0 0;overflow:hidden;margin-top:2px">${units.map((u) => {
       const n = Number(u.unit);
       const c = (u.sentences || []).length;
       const done = sentDoneInUnit(n);
       /* b36: مفيش أقفال — كل رف بيتفتح في أي وقت، واللي لسه مابدأهوش باهت شوية بس */
       const started = done > 0 || (typeof unitPassed === 'function' && UNITS_N[n] && unitPassed(UNITS_N[n].id));
       const ttl = UAR_N[n] || '';
-      /* b54 (شكل «ج» المثبّت): سطر ٤٨px — بادج رقم بلون الوحدة · عنوان سطر واحد · شريط ٣px · عدد الجمل · السهم جنب النص */
-      const col = SVC[n % SVC.length];
+      /* b60: صف واحد في قايمة مجمّعة — رقم بحبر أساسي على تنتة بنفسجية، والرف اللي فيه تقدم بس بياخد لون مميز */
+      const col = 'var(--violet)';
       const pctBar = c ? Math.round((Math.min(done, c) / c) * 100) : 0;
-      return `<button data-sentshelf="${n}" style="width:100%;height:56px;display:flex;align-items:center;gap:8px;padding:0 9px;margin:0 0 5px;background:var(--surface);border:1px solid var(--line);border-radius:11px;font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.65'}">
-        <span style="flex:none;width:24px;height:24px;border-radius:7px;background:${col}1f;color:${col};display:grid;place-items:center;font-size:10.5px;font-weight:900">${fmt(n)}</span>
-        <!-- b55: العنوان بياخد المساحة كلها سطرين، من غير «١٠ جمل» ومن غير أي «…» -->
-        <span style="flex:1;min-width:0;font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word">وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</span>
+      /* v2: رقم عادي بدون بادج + شريط تقدم رفيع أسفل الصف — شكل مختلف فعلًا عن v1 */
+      if (sentListSkin() === 'v2') {
+        return `<button data-sentshelf="${n}" style="position:relative;width:100%;display:flex;align-items:center;gap:9px;padding:10px 10px 11px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.62'}">
+        <span style="flex:none;width:26px;font-size:13px;font-weight:900;color:var(--ink);text-align:center">${fmt(n)}</span>
+        <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.45">وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</span>
+        <span style="flex:none;font-size:10.5px;font-weight:800;color:var(--violet)">${pctBar ? fmt(pctBar) + '٪' : ''}</span>
         <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
-        ${pctBar ? `<span style="flex:none;width:46px;height:3px;border-radius:99px;background:var(--track2);overflow:hidden"><i style="display:block;height:3px;width:${pctBar}%;background:${col};border-radius:99px"></i></span>` : ''}
+        ${pctBar ? `<i style="position:absolute;bottom:0;right:0;height:2px;width:${pctBar}%;background:var(--violet);border-radius:2px"></i>` : ''}
       </button>`;
-    }).join('')}` : ''}
+      }
+      const ring = pctBar > 0
+        ? `<span style="position:relative;flex:none;width:30px;height:30px;display:grid;place-items:center">
+             <svg width="30" height="30" viewBox="0 0 30 30" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="15" cy="15" r="12.5" fill="none" stroke="var(--track2)" stroke-width="2.5"/><circle cx="15" cy="15" r="12.5" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${(pctBar / 100 * 78.5).toFixed(1)} 78.5"/></svg>
+             <span style="font-size:10.5px;font-weight:900;color:${started ? col : 'var(--ink)'}">${fmt(n)}</span></span>`
+        : `<span style="flex:none;width:30px;height:30px;border-radius:9px;background:rgba(91,52,232,.10);display:grid;place-items:center;font-size:10.5px;font-weight:900;color:var(--ink)">${fmt(n)}</span>`;
+      const pctTxt = (sentListSkin() === 'v2' && pctBar > 0) ? `<span style="flex:none;font-size:10.5px;font-weight:800;color:${col};min-width:34px;text-align:left">${fmt(pctBar)}٪</span>` : '';
+      return `<button data-sentshelf="${n}" style="width:100%;display:flex;align-items:center;gap:9px;padding:11px 10px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.62'}">
+        ${ring}
+        <span style="flex:1;min-width:0;font-size:12px;font-weight:800;color:var(--ink);line-height:1.45">وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</span>
+        ${pctTxt}
+        <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
+      </button>`;
+    }).join('')}</div>` : ''}
   </div>`;
 }
 /* ===== كارت الجملة: مكوّن واحد بتلات سكينات (قرار Main) =====
@@ -5410,6 +5431,17 @@ function svRow(s, hl) {
    جملة كبيرة، الكلمة الهدف مضوّية، سماعة صغيرة، والترجمة مخفية افتراضيًا —
    الدوسة على الجملة بتظهرها/تخفيها. مفيش أي زرار تقييم. السحب يمين/شمال بينقل. */
 let DECKI = 0;
+/* b60: حجم خط يتظبط على طول الجملة — سطر واحد للقصيرة، والكسر آخر حل.
+   الحد الأدنى ١٨px عشان تفضل مقروءة. */
+function talkFitSize(en) {
+  const L = String(en || '').replace(/<[^>]+>/g, '').trim().length;
+  if (L <= 15) return 33;
+  if (L <= 20) return 29;
+  if (L <= 26) return 25;
+  if (L <= 34) return 21;
+  if (L <= 44) return 19;
+  return 18;
+}
 function deckHtml(n, list) {
   const total = list.length;
   const i = Math.max(0, Math.min(total - 1, DECKI));
@@ -5421,7 +5453,8 @@ function deckHtml(n, list) {
   const dots = list.map((x, k) => `<i style="width:6px;height:6px;border-radius:50%;display:block;background:${k === i ? 'var(--violet)' : 'var(--track2)'}"></i>`).join('');
   const pct = total ? Math.round(((i + 1) / total) * 100) : 0;
   /* b58: كان data-deck هنا، والمعالج العام [data-deck] بيبدأ تدريب → #/session. الاسم بقى خاص بالكارت */
-  return `<div class="screen" data-deckshelf="${n}" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+  /* b60: دوسة في أي حتة من الشاشة تقلب الترجمة (ما عدا الأزرار) */
+  return `<div class="screen" data-deckshelf="${n}" data-decktap="1" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
     <div class="between" style="margin-bottom:6px">
       <button class="backbtn" data-go="sent">${ico('chev', 15)} المكتبة</button>
       <span class="kbd" style="font-size:12px">${fmt(i + 1)} من ${fmt(total)}</span>
@@ -5430,7 +5463,7 @@ function deckHtml(n, list) {
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;transform:translateY(-8%)">
       <div style="margin:0 auto;width:88%;background:var(--tint-violet);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px 14px">
         <div style="display:flex;align-items:center;gap:10px;justify-content:center;width:100%">
-          <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:33px;line-height:1.4;font-weight:800;text-align:center;cursor:pointer">${en}</div>
+          <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:${talkFitSize(s.en)}px;line-height:1.35;font-weight:800;text-align:center;cursor:pointer">${en}</div>
           <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:28px;height:28px;color:var(--violet);background:rgba(255,255,255,.6);flex:none">${ico('vol', 17)}</button>
         </div>
         <!-- b54: السلوت المحجوز للترجمة نزل من ٥٦ لـ٤٠px عشان الفراغ تحت الجملة يختفي -->
@@ -17744,9 +17777,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.359';
+const APP_VER = '5.360';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '3e4283d';
+const BUILD_SHA = '8ee7f8f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -18050,6 +18083,16 @@ function bind() {
   app.querySelectorAll('[data-svsay2]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); try { speak(b.dataset.svsay2); } catch (er) {} }));
   /* 46: التعليمات بتقول «دوس على الكارت تظهر الترجمة» — الكارت كله بيفتحها، مش الشيب الصغير بس */
   /* التصميم ج: دوسة على الجملة تظهر/تخفي الترجمة، سماعة صغيرة، وسحب يمين/شمال */
+  /* b60: أي دوسة في مساحة العرض تقلب الترجمة — الأزرار والرجوع والنقاط مستثناة */
+  app.querySelectorAll('[data-decktap]').forEach((sc) => sc.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('button, [data-go], [data-decksay]')) return;
+    const d = sc.querySelector('[data-decktoggle]');
+    if (!d) return;
+    const id = d.dataset.decktoggle;
+    if (!id) return;
+    if (SVTR[id]) delete SVTR[id]; else SVTR[id] = 1;
+    render();
+  }));
   app.querySelectorAll('[data-decktoggle]').forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.decktoggle;
     if (!id) return;

@@ -2660,6 +2660,18 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   return 'English only + قالب واحد';
 });
 
+check('b60: عارض الجملة — دوسة في أي حتة + خط تلقائي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const d = src.slice(src.indexOf('function talkFitSize('), src.indexOf('function screenSentUnit('));
+  assert(/data-decktap="1"/.test(d), 'مفيش مستمع للشاشة كلها');
+  assert(/closest\('button, \[data-go\], \[data-decksay\]'\)/.test(src), 'الأزرار مش مستثناة');
+  assert(/font-size:\$\{talkFitSize\(s\.en\)\}px/.test(d), 'الخط مش تلقائي');
+  const api = new Function(src.slice(src.indexOf('function talkFitSize('), src.indexOf('function deckHtml(')) + '; return talkFitSize;')();
+  assert(api('See you later, Sara.') >= 29, 'الجملة القصيرة لسه بتتكسر');
+  assert(api('x'.repeat(60)) >= 18, 'الحد الأدنى صغير أوي');
+  return 'دوسة كاملة + auto-fit';
+});
+
 check('b59: محادثة حرة — مفيش موضوع قافل ومفيش تحية', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const open = src.slice(src.indexOf('const TALK_FREE_OPEN'), src.indexOf('const TALK_TOPIC_OPEN'));
@@ -2705,7 +2717,9 @@ check('b54a: كارت الرف — الدوس بيوري الترجمة، مش �
   /* b55: السلوت ثابت ٤٠px والترجمة absolute — الجملة مبتتحركش */
   assert(/position:relative;height:40px/.test(d) && /position:absolute;left:0;right:0;top:0/.test(d), 'سلوت الترجمة مش ثابت ٤٠px');
   const rowSrc = src.slice(src.indexOf('data-sentshelf="${n}"'), src.indexOf('function deckHtml('));
-  assert(/height:56px/.test(rowSrc), 'صف الرف مش ٥٦px');
+  /* b60: القايمة بقت صفوف مجمّعة بحشو موحّد بدل ارتفاع ثابت ٥٦px */
+  assert(/padding:11px 10px/.test(rowSrc), 'صف الرف مش موحّد');
+  assert(/border-bottom:1px solid/.test(rowSrc), 'مفيش خط فاصل بين الصفوف');
   assert(!/text-overflow:ellipsis/.test(rowSrc), 'صف الرف لسه بيقص العنوان');
   assert(!/cnt\(c, 'sentence'\)/.test(rowSrc), '«١٠ جمل» لسه في الصف');
   return 'pointer-events + سلوت ٤٠px';
