@@ -2883,6 +2883,37 @@ if (typeof P === 'object') {
   P.play = '<path d="M6 4l14 8-14 8z"/>';
 }
 function skStat(k) { if (!S.sk) S.sk = {}; if (!S.sk[k]) S.sk[k] = { n: 0, ok: 0, best: 0 }; return S.sk[k]; }
+/* عدّاد المهارات: الدروس اللي خلصت قبل ٥٫٢٧٢ مكانت بتتسجّل خالص (lfSaveDone كانت كود ميت)،
+   فالعدّاد كان هيقف على صفر عند المستخدم للأبد. ترقيم رجعي مرة واحدة، وبياخد الأعلى مش بيجمع
+   — فمفيش عدّ مزدوج لو الدرس اتسجل بالطريقة الجديدة. */
+function backfillSkills() {
+  try {
+    if (!S || S.skBackfilled) return false;
+    S.sk = S.sk || {};
+    const per = {};
+    Object.keys(S.lessons || {}).forEach((key) => {
+      const r = S.lessons[key];
+      if (!r || !r.done) return;
+      const k = String(key).split(':')[0];
+      if (!SKMETA[k]) return;
+      const p = per[k] = per[k] || { n: 0, ok: 0, best: 0 };
+      p.n++;
+      const sc = Number(r.score || 0);
+      if (sc >= 70) p.ok++;
+      if (sc > p.best) p.best = sc;
+    });
+    Object.keys(per).forEach((k) => {
+      const s = skStat(k), p = per[k];
+      s.n = Math.max(s.n || 0, p.n);
+      s.ok = Math.max(s.ok || 0, p.ok);
+      s.best = Math.max(s.best || 0, p.best);
+      s.done = Math.max(s.done || 0, p.n);
+    });
+    S.skBackfilled = Date.now();
+    save();
+    return true;
+  } catch (e) { return false; }
+}
 function skHit(k, ok) { if (!k || !SKMETA[k]) return; const s = skStat(k); s.n++; if (ok) s.ok++; }
 function skLevel(k) { const ok = skStat(k).ok; return ok >= 90 ? 5 : ok >= 50 ? 4 : ok >= 25 ? 3 : ok >= 10 ? 2 : 1; }
 function skNeed(k) { const ok = skStat(k).ok, t = [0, 10, 25, 50, 90, 1e9]; const lv = skLevel(k); return { have: ok - t[lv - 1], need: t[lv] - t[lv - 1], left: Math.max(0, t[lv] - ok) }; }
@@ -12289,7 +12320,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.273';
+const APP_VER = '5.274';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13021,6 +13052,7 @@ try { document.addEventListener('visibilitychange', () => { if (document.visibil
 try { Store.hydrate().then((back) => { if (back) { S = load(); render(); toast('رجّعت تقدمك من النسخة المحلية'); } }).then(() => { BOOTED = true; }).catch(() => { BOOTED = true; }).then(() => { try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn()) { try { if (typeof syncName === 'function' && syncName()) render(); } catch (e) {} CloudAuth.ensureFresh().then((s) => { if (s) CloudSync.syncNow().then(() => { try { render(); } catch (e) {} }); }); } } catch (e) {} }); } catch (e) {}
 /* الجلسة والتشغيل: localStorage أولًا، ولو ضاع نرجّعهم من IDB */
 try { sess = loadSess(); } catch (e) {}
+try { backfillSkills(); } catch (e) {}
 try { Store.kvRestore('a1_sess_v1').then((ok) => { if (ok && !sess) { sess = loadSess(); if (sess) { try { render(); } catch (e) {} } } }).catch(() => {}); } catch (e) {}
 try { Store.kvRestore('a1_run_v2').then((ok) => { if (ok && !RUN) { const r = loadRun(); if (r) RUN = r; } }).catch(() => {}); } catch (e) {}
 
