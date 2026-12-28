@@ -5418,7 +5418,8 @@ function deckHtml(n, list) {
   const open = !!SVTR[s.id];
   const dots = list.map((x, k) => `<i style="width:6px;height:6px;border-radius:50%;display:block;background:${k === i ? 'var(--violet)' : 'var(--track2)'}"></i>`).join('');
   const pct = total ? Math.round(((i + 1) / total) * 100) : 0;
-  return `<div class="screen" data-deck="${n}" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+  /* b58: كان data-deck هنا، والمعالج العام [data-deck] بيبدأ تدريب → #/session. الاسم بقى خاص بالكارت */
+  return `<div class="screen" data-deckshelf="${n}" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
     <div class="between" style="margin-bottom:6px">
       <button class="backbtn" data-go="sent">${ico('chev', 15)} المكتبة</button>
       <span class="kbd" style="font-size:12px">${fmt(i + 1)} من ${fmt(total)}</span>
@@ -5427,7 +5428,7 @@ function deckHtml(n, list) {
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;transform:translateY(-8%)">
       <div style="margin:0 auto;width:88%;background:var(--tint-violet);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px 14px">
         <div style="display:flex;align-items:center;gap:10px;justify-content:center;width:100%">
-          <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:33px;line-height:1.4;font-weight:800;text-align:center;cursor:pointer;pointer-events:none">${en}</div>
+          <div class="en" dir="ltr" data-decktoggle="${escH(s.id)}" style="font-size:33px;line-height:1.4;font-weight:800;text-align:center;cursor:pointer">${en}</div>
           <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:28px;height:28px;color:var(--violet);background:rgba(255,255,255,.6);flex:none">${ico('vol', 17)}</button>
         </div>
         <!-- b54: السلوت المحجوز للترجمة نزل من ٥٦ لـ٤٠px عشان الفراغ تحت الجملة يختفي -->
@@ -15415,6 +15416,9 @@ function talkTemplate(say, ask, ok, fixed) {
   } else if (!fb || fb.split(/\s+/).length > 8 || !/[A-Za-z]/.test(fb)) {
     fb = 'Good. That works.';
   }
+  /* b58: «Good. That works.:» و«..» اتشالوا — سطر واحد نضيف */
+  fb = fb.replace(/[\s:،,؛;]+$/g, '').replace(/\.{2,}$/g, '.').replace(/[:،,؛;]\.?$/g, '').trim();
+  if (!fb) fb = ok ? 'Good. That works.' : 'Say it again, please.';
   let q = talkNoAr(ask);
   if (!q || !/[A-Za-z]/.test(q)) q = TALK_Q[(TALK && TALK.msgs ? TALK.msgs.length : 0) % TALK_Q.length];
   if (q.split(/\s+/).length > 12) q = q.split(/\s+/).slice(0, 12).join(' ') + '?';
@@ -17702,7 +17706,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.358';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'b70d129';
+const BUILD_SHA = '79af60a';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -18012,7 +18016,7 @@ function bind() {
     render();
   }));
   app.querySelectorAll('[data-decksay]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); speak(b.dataset.decksay); }));
-  const deck = app.querySelector('[data-deck]');
+  const deck = app.querySelector('[data-deckshelf]');
   if (deck) {
     let x0 = null, y0 = null;
     deck.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) { x0 = t.clientX; y0 = t.clientY; } }, { passive: true });
@@ -18023,7 +18027,7 @@ function bind() {
       const dx = t.clientX - x0, dy = t.clientY - y0;
       x0 = null;
       if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
-      const list = sentOfShelf(+deck.dataset.deck);
+      const list = sentOfShelf(+deck.dataset.deckshelf);
       if (!list.length) return;
       DECKI = (dx < 0 ? DECKI + 1 : DECKI - 1 + list.length) % list.length;
       render();

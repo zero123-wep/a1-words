@@ -2673,7 +2673,9 @@ check('b56b: كروت المكتبة صفر تنقّل', () => {
 check('b54a: كارت الرف — الدوس بيوري الترجمة، مش درس كلمة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const d = src.slice(src.indexOf('function deckHtml('), src.indexOf('function screenSentUnit('));
-  assert(/data-decktoggle="\$\{escH\(s\.id\)\}"[^>]*pointer-events:none/.test(d), 'الكلمات لسه بتاخد الدوسة');
+  /* b58: الترجمة لازم تستقبل الدوسة + الكارت مش شايل data-deck (ده كان بيشغّل تدريب) */
+  assert(/data-decktoggle="\$\{escH\(s\.id\)\}"/.test(d) && !/pointer-events:none/.test(d), 'الكلمات لسه بتاخد الدوسة');
+  assert(/data-deckshelf="/.test(d) && !/data-deck="/.test(d), 'الكارت لسه شايل data-deck');
   assert(!/data-svword/.test(d), 'الكارت فيه زرار كلمة');
   assert(/svSentenceHtml\(s, '', true\)/.test(d), 'الجملة مش نص عادي');
   /* b55: السلوت ثابت ٤٠px والترجمة absolute — الجملة مبتتحركش */
