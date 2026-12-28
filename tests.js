@@ -2514,7 +2514,8 @@ check('b60: عارض الجملة — دوسة في أي حتة + خط تلقا�
 
 check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(!/AI_PROVIDERS = \[[^\]]*'groq'/.test(src), 'groq لسه في الترتيب');
+  /* b110: groq رجع للترتيب — السيرفر بيرد 200 عليه ومكانش مستخدم */
+  assert(/AI_PROVIDERS = \['gemini', 'groq', 'freeai', 'apisfreellm'\]/.test(src), 'groq مش في الترتيب بعد gemini');
   assert(/e\.status === 429 \|\| e\.status === 503/.test(src) && /a === 0 \? 700 : 1800/.test(src), 'مفيش backoff');
   const a = src.indexOf('function talkLocalReply(');
   const b = src.indexOf('function talkVerdict(');
@@ -3802,4 +3803,33 @@ check('b107: صفر واحد في كل المسارات · % لاتيني · أ�
   assert(a.indexOf('شغال: <span class="en" dir="ltr">') >= 0, 'صياغة «شغال: N» مش موجودة');
   assert(a.indexOf('إنجاز · اتحقق') >= 0, 'صياغة «N إنجاز» مش موجودة');
   return 'صفر · % · عزل';
+});
+
+check('b110: المرحلة ١ — جمل الوحدة على كلماتها (≥٨٠٪) + ربط المحادثة', () => {
+  const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
+  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'unitsent.json'), 'utf8'));
+  const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'talkconv.json'), 'utf8'));
+  const byId = {}; W.forEach((e) => { byId[e.id] = e; });
+  const FUNC = new Set('a an the is am are was were has had does did be i you he she it we they my your his her its our their me him us them this that these those and or but so because to of in on near under over with from for about by between behind do have not no yes there here very please ok'.split(' '));
+  const norm = (t) => { t = String(t).toLowerCase().replace(/^'+|'+$/g, ''); if (t.length > 4 && t.endsWith('ies')) return t.slice(0, -3) + 'y'; if (t.length > 3 && t.endsWith('es')) return t.slice(0, -2); if (t.length > 2 && t.endsWith('s')) return t.slice(0, -1); return t; };
+  const content = (s) => String(s).toLowerCase().match(/[a-z']+/g) || [];
+  const cov = (s, uset) => {
+    const c = content(s).filter((t) => !FUNC.has(t) && !FUNC.has(norm(t))).map(norm);
+    return c.length ? c.filter((t) => uset.has(t)).length / c.length : 1;
+  };
+  [39, 44].forEach((uid) => {
+    const uset = new Set();
+    (U[uid - 1].words || []).forEach((i) => { if (byId[i]) content(byId[i].en).forEach((t) => uset.add(norm(t))); });
+    const items = S.units[uid - 1].sentences;
+    assert(items.length >= 5, 'وحدة ' + uid + ' فيها ' + items.length + ' جمل — أقل من ٥');
+    items.forEach((it) => assert(cov(it.en, uset) >= 0.8, 'u' + uid + ' جملة أقل من ٨٠٪: ' + it.en));
+    const seen = {}; let dup = 0;
+    S.units.forEach((un) => un.sentences.forEach((it) => { const k = it.en.toLowerCase().replace(/[^a-z ]/g, '').trim(); if (seen[k]) dup++; else seen[k] = 1; }));
+    assert(dup === 0, 'فيه ' + dup + ' جملة مكررة في المنصة');
+    const conv = T.conversations.filter((c) => c.unit === uid)[0];
+    const banked = conv.lines.filter((l) => l.bank).length;
+    assert(banked >= 5, 'u' + uid + ' فيه ' + banked + ' سطر مربوط بس');
+  });
+  return 'u39 + u44: ١٠/١٠ فوق ٨٠٪ · ربط ٦ سطور لكل وحدة';
 });

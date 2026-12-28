@@ -13143,7 +13143,8 @@ const AI_EP = [];
 /* المزوّدين المتاحين على السيرفر — كلهم دوال Edge بتاخد توكن المستخدم، مفيش مفتاح في المتصفح.
    الترتيب هو ترتيب المحاولة: المنسّق الأول (عنده سلسلته وحدّه)، وبعده كل مزوّد لوحده. */
 /* b58: groq مش متظبط على السيرفر (مفيش GROQ_API_KEY) — كل نداء عليه فشل مضمون وبيضيّع وقت */
-const AI_PROVIDERS = ['gemini', 'freeai', 'apisfreellm'];
+/* b110: groq شغال من السيرفر ومكانش في القايمة — بييجي بعد gemini وقبل freeai */
+const AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apisfreellm'];
 function aiEps() {
   const out = [];
   try {
@@ -17144,7 +17145,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.414';
+const APP_VER = '5.416';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

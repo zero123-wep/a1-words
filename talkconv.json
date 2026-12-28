@@ -2665,7 +2665,7 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I have a cat and a dog in my house.",
+     "en": "I have a cat, a dog and a bird.",
      "ar": "عندي قطة وكلب في بيتي.",
      "bank": "u39-01"
     },
@@ -2678,9 +2678,9 @@
     {
      "n": 4,
      "who": "b",
-     "en": "The bird is in the tree and it sings.",
+     "en": "The bird is in the tree.",
      "ar": "العصفورة على الشجرة وبتغني.",
-     "bank": "u39-03"
+     "bank": "u39-02"
     },
     {
      "n": 5,
@@ -2691,9 +2691,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I like animals and I have two cats.",
+     "en": "The horse and the cow are animals.",
      "ar": "بحب الحيوانات وعندي قطتين.",
-     "bank": "u39-05"
+     "bank": "u39-03"
     },
     {
      "n": 7,
@@ -2704,9 +2704,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "The elephant is big but the bird is small.",
+     "en": "The elephant, the lion and the snake are animals.",
      "ar": "الفيل كبير بس العصفورة صغيرة.",
-     "bank": "u39-06"
+     "bank": "u39-04"
     },
     {
      "n": 9,
@@ -2717,9 +2717,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "The lion is dangerous and I am afraid of it.",
+     "en": "The snake is near the river.",
      "ar": "الأسد خطير وأنا خايف منه.",
-     "bank": "u39-08"
+     "bank": "u39-05"
     },
     {
      "n": 11,
@@ -2730,9 +2730,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "The air is clean in the village and the city.",
+     "en": "The flower and the plant are near the tree.",
      "ar": "الهوا نضيف في القرية والمدينة.",
-     "bank": "u39-10"
+     "bank": "u39-06"
     }
    ]
   },
@@ -3090,7 +3090,7 @@
     {
      "n": 2,
      "who": "b",
-     "en": "I have an idea and I want to tell you.",
+     "en": "I have an idea about the problem.",
      "ar": "عندي فكرة وعايز أقولها لك.",
      "bank": "u44-01"
     },
@@ -3103,7 +3103,7 @@
     {
      "n": 4,
      "who": "b",
-     "en": "I have a problem and I need your help.",
+     "en": "The information is about the course.",
      "ar": "عندي مشكلة ومحتاج مساعدتك.",
      "bank": "u44-02"
     },
@@ -3116,9 +3116,9 @@
     {
      "n": 6,
      "who": "b",
-     "en": "I need information about the course and the price.",
+     "en": "This is a fact, not an idea.",
      "ar": "محتاج معلومات عن الكورس والسعر.",
-     "bank": "u44-04"
+     "bank": "u44-03"
     },
     {
      "n": 7,
@@ -3129,9 +3129,9 @@
     {
      "n": 8,
      "who": "b",
-     "en": "I am a member of a club in my city.",
+     "en": "The reason is the situation.",
      "ar": "أنا عضو في كلوب في مدينتي.",
-     "bank": "u44-07"
+     "bank": "u44-04"
     },
     {
      "n": 9,
@@ -3142,9 +3142,9 @@
     {
      "n": 10,
      "who": "b",
-     "en": "My partner is here and he has a new idea.",
+     "en": "The member and the partner are here.",
      "ar": "شريكي هنا وعنده فكرة جديدة.",
-     "bank": "u44-08"
+     "bank": "u44-05"
     },
     {
      "n": 11,
@@ -3155,9 +3155,9 @@
     {
      "n": 12,
      "who": "b",
-     "en": "The world is big and life is good.",
+     "en": "This is a detail and that is a fact.",
      "ar": "العالم كبير والحياة حلوة.",
-     "bank": "u44-09"
+     "bank": "u44-06"
     }
    ]
   },

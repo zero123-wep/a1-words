@@ -61,7 +61,9 @@ async function logStt(token: string, userId: string): Promise<void> {
 }
 
 const BASE = Deno.env.get('GEMINI_BASE_URL_NATIVE') || 'https://generativelanguage.googleapis.com/v1beta';
-const MODEL = Deno.env.get('GEMINI_STT_MODEL') || Deno.env.get('GEMINI_MODEL') || 'gemini-2.0-flash';
+/* b110: gemini-2.0-flash بيرجع 404 من الـendpoint ده — الاسم القديم مش متاح.
+   الأولوية: سر الدالة الخاص بالـSTT، وبعده موديل المحادثة، وبعده موديل معروف شغال. */
+const MODEL = Deno.env.get('GEMINI_STT_MODEL') || Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash';
 
 /* ١٥ ثانية أوبوس ≈ ٤٠–٦٠KB؛ بنسمح ٤٠٠KB base64 (≈٣٠٠KB صوت) وبعدها نرفض */
 const MAX_B64 = 400 * 1024;

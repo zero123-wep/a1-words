@@ -2514,63 +2514,63 @@
    "sentences": [
     {
      "id": "u39-01",
-     "en": "I have a cat and a dog in my house.",
-     "ar": "عندي قطة وكلب في بيتي.",
-     "len": 10
+     "en": "I have a cat, a dog and a bird.",
+     "ar": "عندي قطة وكلب وعصفورة.",
+     "len": 9
     },
     {
      "id": "u39-02",
-     "en": "My dog is big and my cat is small.",
-     "ar": "كلبي كبير وقطتي صغيرة.",
-     "len": 9
+     "en": "The bird is in the tree.",
+     "ar": "العصفورة على الشجرة.",
+     "len": 6
     },
     {
      "id": "u39-03",
-     "en": "The bird is in the tree and it sings.",
-     "ar": "العصفورة على الشجرة وبتغني.",
-     "len": 9
+     "en": "The horse and the cow are animals.",
+     "ar": "الحصان والبقرة حيوانات.",
+     "len": 7
     },
     {
      "id": "u39-04",
-     "en": "There is a river and a tree near my house.",
-     "ar": "فيه نهر وشجرة قريب من بيتي.",
-     "len": 10
+     "en": "The elephant, the lion and the snake are animals.",
+     "ar": "الفيل والأسد والتعبان حيوانات.",
+     "len": 9
     },
     {
      "id": "u39-05",
-     "en": "I like animals and I have two cats.",
-     "ar": "بحب الحيوانات وعندي قطتين.",
-     "len": 8
+     "en": "The snake is near the river.",
+     "ar": "التعبان قريب من النهر.",
+     "len": 6
     },
     {
      "id": "u39-06",
-     "en": "The elephant is big but the bird is small.",
-     "ar": "الفيل كبير بس العصفورة صغيرة.",
+     "en": "The flower and the plant are near the tree.",
+     "ar": "الزهرة والنبتة قريبين من الشجرة.",
      "len": 9
     },
     {
      "id": "u39-07",
-     "en": "My flower is red and my tree is very big.",
-     "ar": "زهرتي حمرا وشجرتي كبيرة جدًا.",
-     "len": 10
+     "en": "The sound is near the river.",
+     "ar": "الصوت قريب من النهر.",
+     "len": 6
     },
     {
      "id": "u39-08",
-     "en": "The lion is dangerous and I am afraid of it.",
-     "ar": "الأسد خطير وأنا خايف منه.",
-     "len": 10
+     "en": "The air and the river are near the tree.",
+     "ar": "الهوا والنهر قريبين من الشجرة.",
+     "len": 9
     },
     {
      "id": "u39-09",
-     "en": "I hear a sound in the garden at night.",
-     "ar": "بسمع صوت في الجنينة بالليل.",
+     "en": "A sheep, a pig and a cow are animals.",
+     "ar": "الخروف والخنزير والبقرة حيوانات.",
      "len": 9
     },
     {
      "id": "u39-10",
-     "en": "The air is clean in the village and the city.",
-     "ar": "الهوا نضيف في القرية والمدينة.",
-     "len": 10
+     "en": "The tree is near the river.",
+     "ar": "الشجرة قريبة من النهر.",
+     "len": 6
     }
    ]
   },
@@ -2844,63 +2844,63 @@
    "sentences": [
     {
      "id": "u44-01",
-     "en": "I have an idea and I want to tell you.",
-     "ar": "عندي فكرة وعايز أقولها لك.",
-     "len": 10
+     "en": "I have an idea about the problem.",
+     "ar": "عندي فكرة عن المشكلة.",
+     "len": 7
     },
     {
      "id": "u44-02",
-     "en": "I have a problem and I need your help.",
-     "ar": "عندي مشكلة ومحتاج مساعدتك.",
-     "len": 9
+     "en": "The information is about the course.",
+     "ar": "المعلومات عن الكورس.",
+     "len": 6
     },
     {
      "id": "u44-03",
-     "en": "This is a fact and I have the information.",
-     "ar": "ده حقيقة ومعايا المعلومات.",
-     "len": 9
+     "en": "This is a fact, not an idea.",
+     "ar": "ده حقيقة مش فكرة.",
+     "len": 7
     },
     {
      "id": "u44-04",
-     "en": "I need information about the course and the price.",
-     "ar": "محتاج معلومات عن الكورس والسعر.",
-     "len": 9
+     "en": "The reason is the situation.",
+     "ar": "السبب هو الموقف.",
+     "len": 5
     },
     {
      "id": "u44-05",
-     "en": "I want a piece of cake with my tea.",
-     "ar": "عايز حتة كيكة مع الشاي.",
-     "len": 9
+     "en": "The member and the partner are here.",
+     "ar": "العضو والشريك هنا.",
+     "len": 7
     },
     {
      "id": "u44-06",
-     "en": "I have a new pair of shoes for the party.",
-     "ar": "عندي جزمة جديدة للحفلة.",
-     "len": 10
+     "en": "This is a detail and that is a fact.",
+     "ar": "ده تفصيل وده حقيقة.",
+     "len": 9
     },
     {
      "id": "u44-07",
-     "en": "I am a member of a club in my city.",
-     "ar": "أنا عضو في كلوب في مدينتي.",
-     "len": 10
+     "en": "The difference is the style.",
+     "ar": "الفرق هو الأسلوب.",
+     "len": 5
     },
     {
      "id": "u44-08",
-     "en": "My partner is here and he has a new idea.",
-     "ar": "شريكي هنا وعنده فكرة جديدة.",
-     "len": 10
+     "en": "The world is a part of life.",
+     "ar": "العالم جزء من الحياة.",
+     "len": 7
     },
     {
      "id": "u44-09",
-     "en": "The world is big and life is good.",
-     "ar": "العالم كبير والحياة حلوة.",
-     "len": 8
+     "en": "The point is the event.",
+     "ar": "النقطة هي الحدث.",
+     "len": 5
     },
     {
      "id": "u44-10",
-     "en": "This is a different situation and a different point.",
-     "ar": "ده موقف تاني ونقطة تانية.",
-     "len": 9
+     "en": "The event is a problem.",
+     "ar": "الحدث مشكلة.",
+     "len": 5
     }
    ]
   },
