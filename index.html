@@ -2612,6 +2612,20 @@ function homeLineLocal() {
   return n.today ? 'عملت ' + fmt(n.today) + ' إجابة النهاردة وهدفك ' + cnt(n.goal, 'word') + ' جديدة.' : 'لسه مابدأتش النهاردة — هدفك ' + cnt(n.goal, 'word') + '.';
 }
 let HOME_LINE_BUSY = 0;
+/* ===== B4: السطر مايقولش «خلصت» والهدف لسه ما اتحققش =====
+   عيب على اللايف: السطر قال «خلصت كلمات النهاردة كله وزيادة» و studiedToday = ١٠ والهدف ٢٠.
+   الحرس بيقارن كلام السطر بالأرقام نفسها: ادعاء إتمام والهدف لسه فاضل = مرفوض، والبديل
+   هو السطر المحلي اللي بيتولّد من الأرقام. */
+function homeLineOk(txt, n) {
+  const t = String(txt || '');
+  if (!t.trim()) return false;
+  const claimsDone = /(خلصت|كملت|أنهيت|انهيت|ختمت)/.test(t);
+  const claimsOver = /(وزيادة|وزياده|أكتر من الهدف|اكتر من الهدف)/.test(t);
+  if (n.left > 0 && (claimsDone || claimsOver)) return false;
+  if (n.left === 0 && /(فاضل|لسه م|لسه ما)/.test(t)) return false;
+  return true;
+}
+
 function homeLineKick() {
   const t = todayKey();
   if (S.homeLine && S.homeLine.d === t) return;
@@ -2629,6 +2643,7 @@ function homeLineKick() {
     const allowed = [n.today, n.goal, n.left, n.over, n.mastered, n.started, n.due, n.streak].map((x) => String(x));
     const nums = clean.match(/[0-9٠-٩]+/g) || [];
     if (nums.some((x) => allowed.indexOf(mdn(x)) < 0)) return;   /* رقم مش في المعطيات = مرفوض */
+    if (!homeLineOk(clean, n)) return;   /* B4: كلام يخالف الأرقام = مرفوض، والسطر المحلي بياخد مكانه */
     S.homeLine = { d: t, txt: clean };
     save();
     try { if (route && route.name === 'home') render(); } catch (e) {}

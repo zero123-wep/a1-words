@@ -867,3 +867,18 @@ check('الأمثلة: كل مثال في المصدر موجود في words.jso
   assert(shown === Object.keys(src).length, 'عدد الأمثلة في words.json (' + shown + ') مش زي المصدر (' + Object.keys(src).length + ')');
   return shown + ' مثال متطابق مع المصدر، صفر انحراف';
 });
+
+/* ---------- B4: سطر الرئيسية مايكدبش على الأرقام ---------- */
+check('B4: سطر الهيرو المولّد مرفوض لو قال «خلصت» والهدف لسه ما اتحققش', () => {
+  const m = html.match(/function homeLineOk\(txt, n\) \{[\s\S]*?\n\}/);
+  assert(m, 'homeLineOk مش موجودة');
+  const homeLineOk = new Function(m[0] + '; return homeLineOk;')();
+  const half = { today: 10, goal: 20, left: 10, over: 0 };
+  const full = { today: 20, goal: 20, left: 0, over: 0 };
+  assert(homeLineOk('خلصت كلمات النهاردة كله وزيادة', half) === false, 'ادعاء الإتمام والهدف لسه ما اتحققش عدّى');
+  assert(homeLineOk('فاضل ١٠ كلمة على هدف النهاردة (٢٠)', half) === true, 'السطر الصح اترفض');
+  assert(homeLineOk('خلصت هدف النهاردة (٢٠) وعملت ٢٥ إجابة', full) === true, 'سطر الهدف المتحقق اترفض');
+  assert(homeLineOk('فاضل ٥ كلمة', full) === false, '«فاضل» بعد ما الهدف اتحقق عدّى');
+  assert(html.indexOf('if (!homeLineOk(clean, n)) return;') >= 0, 'الحرس مش موصول بمسار السطر المولّد');
+  return 'حرس B4 موصول · ٤ حالات متأكدة';
+});
