@@ -1372,6 +1372,30 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 .lrow.cur .lmeta .kbd{color:#1F63B8;font-weight:700}
 .lrow.cur .lgo{color:#2B7FE0}
 
+/* امتحان المستوى: بطاقة مقفولة ما تتخفّفش بالكامل — الخلفية بس هي اللي باهتة، والنص يفضل مقروء */
+.ltest{width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 15px;margin-bottom:8px;font-family:inherit;border-radius:16px;border:1px solid var(--line);background:var(--surface2);color:var(--ink)}
+.ltest .lt{font-size:13.5px;display:block;font-weight:700;color:var(--ink2)}
+.ltest .lmeta{font-size:11.5px;font-weight:600;color:var(--muted);display:block;margin-top:2px}
+.ltest .lico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(23,16,51,.05);color:var(--muted);flex:none}
+.ltest .lbar{display:block;height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:7px}
+.ltest .lbar i{display:block;height:100%;border-radius:999px;background:#2B7FE0}
+.ltest.locked{cursor:default}
+.ltest.open{background:var(--card);cursor:pointer}
+.ltest.next{background:var(--card);border-color:#2B7FE0;box-shadow:0 0 0 1px #2B7FE0 inset,0 12px 24px -22px rgba(43,127,224,.9)}
+.ltest.next .lt{color:var(--ink);font-weight:800}
+.ltest.next .lmeta{color:#1F63B8;font-weight:700}
+.ltest.next .lico{background:rgba(43,127,224,.12);color:#2B7FE0}
+html[data-theme="dark"] .ltest{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.10)}
+html[data-theme="dark"] .ltest .lt{color:#C3CBE6}
+html[data-theme="dark"] .ltest .lmeta{color:#A6AECB}
+html[data-theme="dark"] .ltest .lico{background:rgba(255,255,255,.06);color:#A6AECB}
+html[data-theme="dark"] .ltest.next{background:rgba(43,127,224,.16);border-color:#5C9BEA}
+html[data-theme="dark"] .ltest.next .lt{color:#E7EFFC}
+html[data-theme="dark"] .ltest.next .lmeta{color:#BBD6F7}
+
+/* شريط «فيه نسخة جديدة»: ما يغطّيش أول سطر في أي شاشة */
+body.has-updbar .screen{padding-top:56px}
+
 /* لسه = أبيض بسيط */
 .lrow.new .lnum{background:rgba(91,52,232,.08);color:var(--sk);border-color:rgba(20,22,31,.08)}
 /* ===== الوضع الليلي: صفوف الدروس (خلصت/الحالي/لسه) ===== */
@@ -1462,7 +1486,8 @@ function cnt(n, kind) {
     day: ['يوم واحد', 'يومين', 'أيام', 'يوم'],
     min: ['دقيقة واحدة', 'دقيقتين', 'دقايق', 'دقيقة'],
     note: ['ملاحظة واحدة', 'ملاحظتين', 'ملاحظات', 'ملاحظة'],
-    topic: ['موضوع واحد', 'موضوعين', 'مواضيع', 'موضوع']
+    topic: ['موضوع واحد', 'موضوعين', 'مواضيع', 'موضوع'],
+    unit: ['وحدة واحدة', 'وحدتين', 'وحدات', 'وحدة']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return '٠ ' + F[3];
@@ -9809,22 +9834,37 @@ function ltestStart(t) {
 }
 function screenLevelTests() {
   const list = ltestList();
+  const passed = passedCount();
+  const nextIdx = list.findIndex((t) => !ltestOpen(t));
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button>
-      <span class="kbd">${fmt(passedCount())} وحدة خلصتها</span>
+      <span class="kbd" style="color:var(--ink2);font-weight:700">${cnt(passed, 'unit')} خلصتها</span>
     </div>
     <p class="h1" style="font-size:20px">امتحان المستوى</p>
     <p class="sub" style="margin-top:4px">٢٢ سؤال كل مرة، وكلهم إنتاج: بتكتب الجواب بنفسك. النتيجة بتقولك انت فين بالظبط، ودرجة كل مهارة لوحدها.</p>
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${['A1.1', 'A1.2', 'A1.3'].map((x) => `<span class="en" dir="ltr" style="font-size:12.5px;font-weight:800;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:5px 9px">${x}</span>`).join('')}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${['A1.1', 'A1.2', 'A1.3'].map((x) => `<span class="en" dir="ltr" style="font-size:12.5px;font-weight:800;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:4px 10px">${x}</span>`).join('')}</div>
     <div style="margin-top:12px">
-      ${list.map((t) => {
+      ${list.map((t, i) => {
         const open = ltestOpen(t);
         const sv = ltestSaved(t.n);
-        return `<button class="card" data-ltest="${open ? t.n : ''}" ${open ? '' : 'disabled'} style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 15px;margin-bottom:8px;font-family:inherit;color:var(--ink);opacity:${open ? 1 : .55}">
-          <span class="wico">${sv ? ico('trophy', 16) : ico('target', 16)}</span>
-          <span style="flex:1"><b style="font-size:13.5px;display:block">${t.title}</b>
-            <span class="kbd" style="font-size:11.5px">${open ? (sv ? 'أحسن نتيجة ' + fmt(sv.best) + '٪ · ' + sv.level : 'جاهز — ٢٢ سؤال') : 'يفتح لما تخلص ' + fmt(t.units) + ' وحدة'}</span></span>
+        const need = t.units - (t.final ? 1 : 0);
+        const left = Math.max(0, need - passed);
+        const isNext = i === nextIdx;
+        const prog = need > 0 ? Math.max(0, Math.min(100, Math.round((passed / need) * 100))) : 0;
+        const cls = open ? 'ltest open' : isNext ? 'ltest next' : 'ltest locked';
+        /* المقفول: الخلفية باهتة والنص مقروء — مفيش opacity على البطاقة كلها */
+        const meta = open
+          ? (sv ? 'أحسن نتيجة ' + pctv(sv.best) + '٪ · ' + sv.level : 'جاهز — ٢٢ سؤال')
+          : isNext ? ('فاضلك ' + cnt(left, 'unit'))
+          : ('يفتح بعد ' + cnt(need, 'unit'));
+        return `<button class="${cls}" data-ltest="${open ? t.n : ''}" ${open ? '' : 'disabled'}${isNext ? ` data-ltest-next="${t.n}"` : ''}>
+          <span class="lico">${sv ? ico('trophy', 16) : ico('target', 16)}</span>
+          <span style="flex:1">
+            <b class="lt">${t.title}</b>
+            <span class="lmeta">${meta}</span>
+            ${(isNext && !open) ? `<span class="lbar"><i style="width:${prog}%"></i></span>` : ''}
+          </span>
           ${open ? ico('chev', 14, 'transform:rotate(180deg)') : ''}
         </button>`;
       }).join('')}
@@ -14176,7 +14216,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.306';
+const APP_VER = '5.307';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -14986,6 +15026,7 @@ function showUpdateBar(v) {
   d.id = 'updbar';
   d.innerHTML = `<span>فيه نسخة جديدة${v ? ' (' + v + ')' : ''} — اضغط للتحديث</span><button id="updgo">تحديث</button>`;
   document.body.appendChild(d);
+  try { document.body.classList.add('has-updbar'); } catch (e) {}
   document.getElementById('updgo').addEventListener('click', () => {
     /* النسخة الجديدة تاخد المكان، وبعدها reload نظيف */
     try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}

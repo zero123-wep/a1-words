@@ -46,7 +46,8 @@ function cnt(n, kind) {
     day: ['يوم واحد', 'يومين', 'أيام', 'يوم'],
     min: ['دقيقة واحدة', 'دقيقتين', 'دقايق', 'دقيقة'],
     note: ['ملاحظة واحدة', 'ملاحظتين', 'ملاحظات', 'ملاحظة'],
-    topic: ['موضوع واحد', 'موضوعين', 'مواضيع', 'موضوع']
+    topic: ['موضوع واحد', 'موضوعين', 'مواضيع', 'موضوع'],
+    unit: ['وحدة واحدة', 'وحدتين', 'وحدات', 'وحدة']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return '٠ ' + F[3];
@@ -8393,22 +8394,37 @@ function ltestStart(t) {
 }
 function screenLevelTests() {
   const list = ltestList();
+  const passed = passedCount();
+  const nextIdx = list.findIndex((t) => !ltestOpen(t));
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button>
-      <span class="kbd">${fmt(passedCount())} وحدة خلصتها</span>
+      <span class="kbd" style="color:var(--ink2);font-weight:700">${cnt(passed, 'unit')} خلصتها</span>
     </div>
     <p class="h1" style="font-size:20px">امتحان المستوى</p>
     <p class="sub" style="margin-top:4px">٢٢ سؤال كل مرة، وكلهم إنتاج: بتكتب الجواب بنفسك. النتيجة بتقولك انت فين بالظبط، ودرجة كل مهارة لوحدها.</p>
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${['A1.1', 'A1.2', 'A1.3'].map((x) => `<span class="en" dir="ltr" style="font-size:12.5px;font-weight:800;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:5px 9px">${x}</span>`).join('')}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${['A1.1', 'A1.2', 'A1.3'].map((x) => `<span class="en" dir="ltr" style="font-size:12.5px;font-weight:800;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:4px 10px">${x}</span>`).join('')}</div>
     <div style="margin-top:12px">
-      ${list.map((t) => {
+      ${list.map((t, i) => {
         const open = ltestOpen(t);
         const sv = ltestSaved(t.n);
-        return `<button class="card" data-ltest="${open ? t.n : ''}" ${open ? '' : 'disabled'} style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 15px;margin-bottom:8px;font-family:inherit;color:var(--ink);opacity:${open ? 1 : .55}">
-          <span class="wico">${sv ? ico('trophy', 16) : ico('target', 16)}</span>
-          <span style="flex:1"><b style="font-size:13.5px;display:block">${t.title}</b>
-            <span class="kbd" style="font-size:11.5px">${open ? (sv ? 'أحسن نتيجة ' + fmt(sv.best) + '٪ · ' + sv.level : 'جاهز — ٢٢ سؤال') : 'يفتح لما تخلص ' + fmt(t.units) + ' وحدة'}</span></span>
+        const need = t.units - (t.final ? 1 : 0);
+        const left = Math.max(0, need - passed);
+        const isNext = i === nextIdx;
+        const prog = need > 0 ? Math.max(0, Math.min(100, Math.round((passed / need) * 100))) : 0;
+        const cls = open ? 'ltest open' : isNext ? 'ltest next' : 'ltest locked';
+        /* المقفول: الخلفية باهتة والنص مقروء — مفيش opacity على البطاقة كلها */
+        const meta = open
+          ? (sv ? 'أحسن نتيجة ' + pctv(sv.best) + '٪ · ' + sv.level : 'جاهز — ٢٢ سؤال')
+          : isNext ? ('فاضلك ' + cnt(left, 'unit'))
+          : ('يفتح بعد ' + cnt(need, 'unit'));
+        return `<button class="${cls}" data-ltest="${open ? t.n : ''}" ${open ? '' : 'disabled'}${isNext ? ` data-ltest-next="${t.n}"` : ''}>
+          <span class="lico">${sv ? ico('trophy', 16) : ico('target', 16)}</span>
+          <span style="flex:1">
+            <b class="lt">${t.title}</b>
+            <span class="lmeta">${meta}</span>
+            ${(isNext && !open) ? `<span class="lbar"><i style="width:${prog}%"></i></span>` : ''}
+          </span>
           ${open ? ico('chev', 14, 'transform:rotate(180deg)') : ''}
         </button>`;
       }).join('')}
@@ -12760,7 +12776,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.306';
+const APP_VER = '5.307';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13570,6 +13586,7 @@ function showUpdateBar(v) {
   d.id = 'updbar';
   d.innerHTML = `<span>فيه نسخة جديدة${v ? ' (' + v + ')' : ''} — اضغط للتحديث</span><button id="updgo">تحديث</button>`;
   document.body.appendChild(d);
+  try { document.body.classList.add('has-updbar'); } catch (e) {}
   document.getElementById('updgo').addEventListener('click', () => {
     /* النسخة الجديدة تاخد المكان، وبعدها reload نظيف */
     try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
