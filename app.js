@@ -1344,124 +1344,105 @@ function recoFresh() {
   return { k: hit.k, id: hit.id, title: hit.title, skill: hit.skill, line: r.line, ev: String(r.ev || '') };
 }
 let RECO_FIX = '', RECO_RETRIED = 0;
-/* b66: الدالة بترفض أي رسالة فوق ١٢٠٠ حرف (MAX_CHARS في supabase/functions/coach/index.ts)
-   وبترفض أكتر من ٨ رسائل. فالطلب بيتبعت رسالتين بس: system + user، وكل واحدة ≤ ١١٥٠ حرف.
-   الدروس بتتاخد مرشّحة (القواعد الأول) مش الـ١٥٦ كلهم، والغلطات الأحدث بترتيبها. */
-function recoSysText() {
-  return 'TASK: pick ONE lesson for this A1 Egyptian learner and explain the real weakness with evidence.\n'
-    + 'Return ONLY JSON: {"lesson_id":"<id منسوخ حرفيًا من LESSONS>","line":"<سطر واحد بالعامية المصرية>","evidence":"<جملة قصيرة بالعامية من MISTAKES>"}\n'
-    + 'Pick by RULE: the lesson whose rule fixes his mistake, not a lesson whose title shares a word.\n'
-    + 'lesson_id must be copied exactly from LESSONS. Only when MISTAKES is empty, or no rule fits, return {"lesson_id":"none"} and explain the mistake in line.\n'
-    + 'line: max 18 words, names the concrete mistake, says what to do. No percentages, no scores, no greeting, no emoji.\n'
-    + 'Never say the log is empty when MISTAKES has lines.\n';
+/* b67: الاختيار بقى محلي وحتمي من دفتر الأخطاء — الموديل بيصيغ السطر بس.
+   الدالة بترفض أي رسالة فوق ١٢٠٠ حرف (MAX_CHARS) و٨ رسائل (MAX_MSGS)، فالطلب رسالتين ≤ ١١٥٠ كل واحدة. */
+function recoPickTopic(f) {
+  const score = {};
+  (f.mistakes || []).forEach((m) => {
+    const w = BYID[m.word] || null;
+    const t = String((w && (w.t || w.u)) || '').trim();
+    if (!t) return;
+    const c = Number(((S.mistakes || {})[m.word] || {}).c) || 1;
+    score[t] = (score[t] || 0) + Math.max(1, c);
+  });
+  return Object.keys(score).sort((a, b) => (score[b] - score[a]) || (a < b ? -1 : 1))[0] || '';
 }
-function recoUserText(f, budget) {
-  const MAXM = Math.max(300, Math.min(1150, Number(budget) || 1150));
-  const mis = (f.mistakes || []).slice(0, 8).map((m) => String(m.word || '').slice(0, 24) + ': ' + String(m.said || '').slice(0, 40) + ' > ' + String(m.right || '').slice(0, 40) + (m.kind ? ' [' + String(m.kind).slice(0, 20) + ']' : ''));
-  const misTxt = mis.join('\n') || '(empty)';
-  const lines = [];
-  const add = (l) => lines.push(String(l.id) + '=' + String(l.rule || l.title || '').replace(/\s+/g, ' ').slice(0, 46) + (l.done ? '*' : ''));
-  f.cat.filter((s) => s.k === 'grammar').forEach((s) => s.lessons.forEach((l) => { if (!l.done) add(l); }));
-  f.cat.filter((s) => s.k === 'grammar').forEach((s) => s.lessons.forEach((l) => { if (l.done) add(l); }));
-  f.cat.filter((s) => s.k !== 'grammar').forEach((s) => s.lessons.forEach((l) => { if (!l.done) add(l); }));
-  const head = 'MISTAKES (newest first):\n' + misTxt + '\nLESSONS id=rule (* = خلصه):\n';
-  const tail = '\nUNIT: ' + f.unitNow + '\nSKIP: ' + ((f.seen || []).join(', ') || '-');
-  const room = MAXM - head.length - tail.length;
-  let body = '';
-  for (const ln of lines) { if (body.length + ln.length + 1 > room) break; body += ln + '\n'; }
-  return head + body + tail;
+function recoPick(f) {
+  const topic = recoPickTopic(f);
+  const notDone = [];
+  const all = [];
+  f.cat.forEach((sk) => sk.lessons.forEach((l) => {
+    const o = { k: sk.k, id: l.id, title: l.title, rule: l.rule };
+    all.push(o);
+    if (!l.done) notDone.push(o);
+  }));
+  const seen = Array.isArray(S.recoSeen) ? S.recoSeen : [];
+  const fresh = (l) => seen.indexOf(l.title) < 0;
+  const inTopic = notDone.filter((l) => topic && String(l.title || '').indexOf(topic) > -1 && fresh(l));
+  const anyFresh = notDone.filter(fresh);
+  return inTopic[0] || anyFresh[0] || notDone[0] || all[0] || null;
 }
-function recoMsgs(f, budget) {
-  const fix = RECO_FIX ? (' ' + RECO_FIX) : '';
-  return [{ role: 'system', content: (recoSysText() + fix).slice(0, 1150) }, { role: 'user', content: recoUserText(f, budget) }];
+function recoLocalLine(pick, f) {
+  const top = (f.mistakes || [])[0];
+  const line = top
+    ? 'أكتر غلطة عندك «' + String(top.word || '').slice(0, 20) + '»: كتبت «' + String(top.said || '').slice(0, 40) + '» والصح «' + String(top.right || '').slice(0, 40) + '» — راجع قاعدة الدرس ده.'
+    : 'الدرس ده هو اللي جاي في ترتيبك — ابدأه.';
+  const out = String(line).slice(0, 160);
+  if (recoLineOk(out)) return out;
+  return ('راجع الدرس ده: ' + String((pick && pick.title) || '')).slice(0, 160);
 }
-/* b66: لو الموديل فشل خالص — توصية محلية من دفتر الأخطاء، الصفحة متفضلش مكسورة */
+function recoStore(pick, line, ev, src) {
+  S.reco = { d: todayKey(), sig: recoSig(), title: pick.title, k: pick.k, id: pick.id, line: line, ev: String(ev || '').slice(0, 120), at: Date.now(), src: src };
+  save();
+}
+/* الاختيار المحلي: بيرجّع الدرس ويكتب S.reco في كل الحالات */
 function recoLocal() {
   try {
     const f = recoFacts();
-    const ms = (f.mistakes || []).slice();
-    if (!ms.length) return null;
-    const cntT = {};
-    ms.forEach((m) => { const w = BYID[m.word] || null; const t = String((w && (w.t || w.u)) || '—').trim() || '—'; cntT[t] = (cntT[t] || 0) + 1; });
-    const topic = Object.keys(cntT).sort((a, b) => cntT[b] - cntT[a])[0];
-    let pick = null;
-    const scan = (onlyTopic) => {
-      f.cat.forEach((sk) => sk.lessons.forEach((l) => {
-        if (pick || l.done) return;
-        if (onlyTopic && (topic === '—' || String(l.title || '').indexOf(topic) < 0)) return;
-        pick = { k: sk.k, id: l.id, title: l.title };
-      }));
-    };
-    scan(true);
-    if (!pick) scan(false);
+    const pick = recoPick(f);
     if (!pick) return null;
-    const top = ms[0];
-    const line = ('أكتر غلطة عندك «' + String(top.word || '').slice(0, 20) + '»: كتبت «' + String(top.said || '').slice(0, 40) + '» والصح «' + String(top.right || '').slice(0, 40) + '» — راجع الدرس ده.').slice(0, 160);
-    if (!recoLineOk(line)) return null;
-    S.reco = { d: todayKey(), sig: recoSig(), title: pick.title, k: pick.k, id: pick.id, line: line, ev: ('«' + String(top.word || '') + '» — ' + String(top.said || '') + ' → ' + String(top.right || '')).slice(0, 120), at: Date.now(), src: 'local' };
-    save();
+    if (!recoFresh()) {
+      const top = (f.mistakes || [])[0];
+      recoStore(pick, recoLocalLine(pick, f), top ? ('«' + top.word + '» — ' + top.said + ' → ' + top.right) : '', 'local');
+      try { const sn = Array.isArray(S.recoSeen) ? S.recoSeen : []; S.recoSeen = sn.concat([pick.title]).slice(-4); save(); } catch (e) {}
+    }
     return pick;
   } catch (e) { return null; }
 }
+function recoSysText() {
+  return 'TASK: phrase ONE line for a lesson that is ALREADY chosen. Never choose or change the lesson.\n'
+    + 'Return ONLY JSON: {"line":"<سطر واحد بالعامية المصرية>","evidence":"<جملة قصيرة بالعامية من MISTAKES>"}\n'
+    + 'line: max 18 words, Egyptian colloquial, names the concrete mistake from MISTAKES and tells him what to do in this lesson. No percentages, no scores, no greeting, no emoji.\n'
+    + 'evidence: the mistake itself (what he wrote vs the right form). If MISTAKES is empty, evidence is "".\n';
+}
+function recoUserText(f, budget, pick) {
+  const MAXM = Math.max(300, Math.min(1150, Number(budget) || 1150));
+  const mis = (f.mistakes || []).slice(0, 8).map((m) => String(m.word || '').slice(0, 24) + ': ' + String(m.said || '').slice(0, 40) + ' > ' + String(m.right || '').slice(0, 40) + (m.kind ? ' [' + String(m.kind).slice(0, 20) + ']' : ''));
+  const head = 'LESSON: ' + String((pick && pick.title) || '') + '\nRULE: ' + String((pick && pick.rule) || '').slice(0, 120) + '\nMISTAKES (newest first):\n';
+  const tail = mis.join('\n') || '(empty)';
+  return (head + tail).slice(0, MAXM);
+}
+function recoMsgs(f, budget, pick) {
+  return [{ role: 'system', content: recoSysText().slice(0, 1150) }, { role: 'user', content: recoUserText(f, budget, pick) }];
+}
 function recoKick() {
   try {
+    const f = recoFacts();
+    /* ١) الاختيار محلي وحتمي — S.reco بيتكتب هنا في كل الحالات */
+    const pick = recoLocal();
+    if (!pick) return;
+    try { if (route && route.name === 'home') render(); } catch (e) {}
+    /* ٢) الموديل بيصيغ السطر بس؛ أي رد مش صالح = السطر المحلي بيفضل، ومفيش عدّاد فشل */
     if (typeof aiOnline !== 'function' || !aiOnline()) return;
-    const sig = recoSig();
-    if (recoFresh()) return;
     if (RECO_BUSY) return;
     if (Date.now() - RECO_LAST_TRY < 45000) return;
     RECO_BUSY = 1; RECO_LAST_TRY = Date.now();
-    const f = recoFacts();
-    /* b66: رسالتين بس — والمحاولة التانية بمدخل أصغر */
-    const ask = (bud) => aiCall(recoMsgs(f, bud), { raw: true, timeout: 16000, maxTokens: 260, tag: 'reco', expect: 'json', ids: recoIds });
-    const recoIds = f.cat.reduce((a, sk) => a.concat(sk.lessons.map((l) => String(l.id))), []);
-    /* b66: retry واحد على 400/429/5xx (ومرة على timeout) قبل ما يتسجل فشل */
+    const ask = (bud) => aiCall(recoMsgs(f, bud, pick), { raw: true, timeout: 16000, maxTokens: 200, tag: 'reco', expect: 'json' });
     const once = () => ask(1150).catch((e1) => {
       const st = Number((e1 && e1.status) || 0);
-      /* 429/5xx ليهم retry جوّه aiCall بالفاصل الزمني (b58) — هنا مرة واحدة لـ400/timeout بس */
       if (st === 400 || (e1 && e1.timeout)) return ask(700);
       throw e1;
     });
     aiQueue(once, 0).then((raw) => {
       RECO_BUSY = 0;
       const o = recoParse(raw);
-      if (!o) { aiUseBad('reco', 'رد غير مقروء'); return; }
-      /* b33: «مفيش درس مطابق» = الكارت يفضل محسوب، مفيش توجيه لدرس غلط */
-      if (!o.lesson_id || /^(none|لا|لا يوجد|-)$/i.test(o.lesson_id)) { aiUseBad('reco', 'الموديل قال مفيش درس'); return; }
-      /* b53: «الدفتر فاضي» مرفوض لو الدفتر فيه غلطات — الرد مايتعرضش */
-      if (f.mistakes.length && /الدفتر فاضي|مفيش غلطات|لا توجد أخطاء|no mistakes/i.test(String(o.line || '') + ' ' + String(o.evidence || ''))) { aiUseBad('reco', 'قال الدفتر فاضي وفيه غلطات'); return; }
-      if (/مش مطابق|مفيش درس|أقرب درس|اقرب درس/.test(o.line || '')) { aiUseBad('reco', 'سطر مرفوض'); return; }
-      if (!recoLineOk(o.line)) { aiUseBad('reco', 'سطر مرفوض'); return; }
-      const hit = recoFind(o);
-      if (!hit) {
-        if (RECO_RETRIED < 2) {
-          RECO_RETRIED += 1;
-          const pool = RECO_RETRIED === 1 ? f.cat.reduce((a, sk) => a.concat(sk.lessons.map((l) => String(l.id))), []) : f.cat.filter((sk) => sk.k === 'grammar').reduce((a, sk) => a.concat(sk.lessons.map((l) => String(l.id))), []);
-          const ids30 = pool.slice(0, RECO_RETRIED === 1 ? 30 : 20).join(', ');
-          RECO_FIX = (RECO_RETRIED === 1 ? 'IMPORTANT: your previous lesson_id "' + String(o.lesson_id || '') + '" is NOT in the catalog. ' : 'Your lesson_id is still wrong. Pick ONE lesson that fixes these grammar mistakes. ') + 'Reply again with lesson_id copied EXACTLY from this list, without brackets and without quotes: ' + ids30;
-          RECO_BUSY = 0; RECO_LAST_TRY = 0;
-          setTimeout(() => { try { recoKick(); } catch (e2) {} }, 20);
-        }
-        return;
-      }
-      /* حارس القاعدة: الموديل لازم ينسخ قاعدة الدرس اللي اختاره — لو مش مطابقة، الرد مرفوض */
-      const cat = recoCatalog();
-      let rule = '';
-      cat.forEach((s) => s.lessons.forEach((l) => { if (String(l.id) === String(hit.id) && s.k === hit.k) rule = l.rule; }));
-      const norm = (t) => String(t || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/[«»"'’‘،؛:.,!?()\-]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!rule) { aiUseBad('reco', 'قاعدة ناقصة'); return; }
-      const seen = Array.isArray(S.recoSeen) ? S.recoSeen : [];
-      if (seen.indexOf(hit.title) > -1) return;   /* مش هنكرر نفس التوصية */
-      RECO_FIX = ''; RECO_RETRIED = 0;
-      S.reco = { d: todayKey(), sig: recoSig(), title: hit.title, k: hit.k, id: hit.id, line: o.line, ev: String(o.evidence || '').slice(0, 120), at: Date.now() };
-      S.recoSeen = seen.concat([hit.title]).slice(-4);
-      save();
+      const line = o && String(o.line || '').trim();
+      if (!line || !recoLineOk(line)) return;          /* مش فشل شبكة — السطر المحلي بيفضل */
+      /* «الدفتر فاضي» مرفوض لو الدفتر فيه غلطات — نفس الحارس القديم */
+      if ((f.mistakes || []).length && /الدفتر فاضي|مفيش غلطات|لا توجد أخطاء|no mistakes/i.test(line + ' ' + String(o.evidence || ''))) return;
+      recoStore(pick, line, String(o.evidence || '').slice(0, 120), 'model');
       try { if (route && route.name === 'home') render(); } catch (e) {}
-    }).catch(() => {
-      RECO_BUSY = 0;
-      /* b66: فشل الموديل = توصية محلية من الدفتر بدل كارت فاضي */
-      try { if (recoLocal() && route && route.name === 'home') render(); } catch (e) {}
-    });
+    }).catch(() => { RECO_BUSY = 0; });
   } catch (e) { RECO_BUSY = 0; }
 }
 function recoFailed() {
@@ -5909,6 +5890,35 @@ function screenSkillLesson(k, id) {
       <b style="font-size:13px">الدرس ده فيه إيه</b>
       <p class="sub" style="margin-top:6px;line-height:1.9">${lessonPreview(k, info)}</p>
     </div>
+    ${lessonUnitVideoCard(k, id)}
+  </div>`;
+}
+
+/* b67: فيديو الوحدة في صفحة درس الاستماع — من UVID بالوحدة بتاعة الدرس، ومفيش بلوك لو مفيش وحدة */
+function unitVideoFor(k, id) {
+  try {
+    const info = lessonInfo(k, id);
+    const u = info && info.ref && info.ref.u ? info.ref.u : null;
+    const n = u ? Number(u.n) : (Number(id) || 0);
+    if (!n) return null;
+    const v = UVID[String(n)];
+    if (!v || !v.videoId) return null;
+    return { videoId: v.videoId, url: v.url, title: v.title || '', channel: v.channel || '', durationSec: Number(v.durationSec) || 0, unit: n, unitTitle: v.unitTitle || (u ? u.title : '') };
+  } catch (e) { return null; }
+}
+function lessonUnitVideoCard(k, id) {
+  if (k !== 'listen') return '';
+  const v = unitVideoFor(k, id);
+  if (!v) return '';
+  return `<div class="card" style="padding:14px;margin-top:12px">
+    <div class="row" style="gap:10px;align-items:center">
+      <span class="spk" style="width:34px;height:34px;flex:none">${ico('play', 16)}</span>
+      <div style="flex:1;min-width:0">
+        <b style="font-size:13.5px;display:block;line-height:1.6">${bdi(v.title)}</b>
+        <span class="kbd" style="display:block;margin-top:2px">${bdi(v.channel)}${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}</span>
+      </div>
+    </div>
+    <a class="btn primary full" style="margin-top:10px;text-decoration:none" href="${escH(v.url)}" target="_blank" rel="noopener">${ico('play', 16)} شوف الفيديو</a>
   </div>`;
 }
 
@@ -16261,7 +16271,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.366';
+const APP_VER = '5.367';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

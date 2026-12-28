@@ -2437,9 +2437,10 @@ check('b32: التوصية بتيجي من الموديل بالاسم وبال�
   const card = (src.match(/function homeRecoCard\(\) \{[\s\S]*?\n\}\n/) || [])[0];
   assert(card && /recoFresh\(\)/.test(card), 'الكارت مش بيقرا توصية الموديل');
   assert(/data-sklesson="\$\{m\.k\}:\$\{m\.id\}"/.test(card), 'زرار الكارت مش بيفتح الدرس اللي الموديل اختاره');
-  assert(/aiCall\(coachMsgs\(msg\)/.test(src), 'النداء مش على نفس سلسلة المزودين');
+  /* b67: الاختيار محلي والنداء للصياغة بس — منع التكرار بقى فلتر على العناوين في recoPick */
+  assert(/aiCall\(recoMsgs\(f, bud, pick\)/.test(src), 'النداء مش على نفس سلسلة المزودين');
   assert(/recoMistakes\(50\)/.test(src), 'آخر ٥٠ غلطة مش داخلة المعطيات');
-  assert(/S\.recoSeen/.test(src) && /seen\.indexOf\(hit\.title\)/.test(src), 'مفيش منع تكرار التوصية');
+  assert(/S\.recoSeen/.test(src) && /const fresh = \(l\) => seen\.indexOf\(l\.title\) < 0/.test(src), 'مفيش منع تكرار التوصية');
   return 'اسم الدرس + سطر الدليل + منع التكرار';
 });
 check('b32: حارس سطر التوصية بيرفض النسبة والنص الإنجليزي والرسائل الممنوعة', () => {
@@ -2502,12 +2503,13 @@ check('b33: كل درس ليه قاعدة، والبرومبت بيطابق با
   assert(/function lessonRule\(skill, l\)/.test(src), 'مفيش lessonRule');
   const rules = (src.match(/^  '[a-z0-9-]+': '/gm) || []).length;
   assert(rules >= 39, 'عدد القواعد قليل: ' + rules);
-  /* b66: القايمة بقت id=rule (نفس القاعدة، صيغة أقصر) والأمر بقى Pick by RULE */
-  assert(/String\(l\.id\) \+ '=' \+ String\(l\.rule/.test(src), 'القواعد مش داخلة القايمة اللي بتتبعت للموديل');
-  assert(/Pick by RULE: the lesson whose rule fixes his mistake/.test(src), 'مفيش أمر صريح يطابق بالقاعدة');
-  assert(/lesson_id\":\"none/.test(src), 'مفيش مسار «مفيش درس مطابق»');
-  assert(/o\.lesson_id \|\| o\.id/.test(src), 'مفيش حارس بيتحقق من lesson_id');
-  assert(/مش مطابق\|مفيش درس\|أقرب درس/.test(src), 'مفيش حارس على كلام «مش مطابق»');
+  /* b67: الدرس بيتختار محليًا من القاعدة، والقاعدة بتروح للموديل في RULE: عشان يصيغ السطر */
+  assert(/function recoPick\(f\)/.test(src) && /rule: l\.rule/.test(src), 'الاختيار المحلي مش شايل قاعدة الدرس');
+  assert(/'\\nRULE: ' \+ String\(\(pick && pick\.rule\)/.test(src), 'القاعدة مش بتتبعت للموديل');
+  assert(/function recoLocalLine\(pick, f\)/.test(src), 'مفيش سطر محلي');
+  assert(/if \(!line \|\| !recoLineOk\(line\)\) return;/.test(src), 'مفيش حارس على سطر الموديل');
+  /* b67: الموديل مش بيختار، فحارس «مش مطابق» بقى حارس على مصدر الدرس: التخزين دايمًا من الاختيار المحلي */
+  assert(/recoStore\(pick, line/.test(src) && /title: pick\.title/.test(src), 'الدرس ممكن ييجي من رد الموديل');
   return rules + ' قاعدة + مطابقة بالقاعدة';
 });
 check('b33: فعل واحد بس للمستحق على الرئيسية', () => {
@@ -2818,11 +2820,32 @@ check('b66: فيديوهات الوحدات ٤٥ (عربي) + التسميات +
   return '٤٥ فيديو عربي + ٦ تسميات + ٢٦ استبدال';
 });
 
+check('b67: الاختيار محلي حتمي + فيديو الوحدة في درس الاستماع', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* ١) الاختيار المحلي هو أول خطوة، وبيتكتب قبل أي نداء */
+  const kick = src.slice(src.indexOf('function recoKick('), src.indexOf('function recoFailed('));
+  assert(kick.indexOf('const pick = recoLocal();') > -1, 'الاختيار المحلي مش أول خطوة');
+  assert(kick.indexOf('const pick = recoLocal();') < kick.indexOf('aiCall('), 'النداء بيسبق الاختيار المحلي');
+  assert(/function recoPick\(f\)/.test(src) && /function recoLocalLine\(pick, f\)/.test(src) && /function recoStore\(pick, line, ev, src\)/.test(src), 'دوال الاختيار المحلي ناقصة');
+  /* ٢) مفيش عدّاد فشل على «الموديل قال مفيش» — مفيش aiUseBad في المسار */
+  assert(kick.indexOf('aiUseBad') < 0, 'لسه بيسجّل فشل على رد الموديل');
+  assert(!/aiUseBad\('reco'/.test(src), 'لسه فيه عدّاد فشل للتوصية');
+  /* ٣) فيديو الوحدة: بلوك في صفحة درس الاستماع تحت «الدرس ده فيه إيه» */
+  assert(/function unitVideoFor\(k, id\)/.test(src) && /UVID\[String\(n\)\]/.test(src), 'مفيش ربط UVID بالوحدة');
+  assert(/function lessonUnitVideoCard\(k, id\)/.test(src), 'مفيش بلوك فيديو');
+  const unit = src.slice(src.indexOf('function lessonUnitVideoCard('), src.indexOf('function lessonPreview('));
+  assert(/if \(k !== 'listen'\) return ''/.test(unit) && /if \(!v\) return ''/.test(unit), 'البلوك بيظهر من غير فيديو أو في مهارة تانية');
+  assert(/href="\$\{escH\(v\.url\)\}"/.test(unit) && /vmmss\(v\.durationSec\)/.test(unit), 'البلوك مش فيه لينك أو مدة');
+  const screen = src.slice(src.indexOf('function screenSkillLesson('), src.indexOf('function unitVideoFor('));
+  assert(screen.indexOf('الدرس ده فيه إيه') < screen.indexOf('lessonUnitVideoCard(k, id)'), 'البلوك مش تحت «الدرس ده فيه إيه»');
+  return 'اختيار محلي + فيديو الوحدة';
+});
+
 check('b66: التوصية رسالتين بس + retry واحد + سجل من غير تكرار + سقوط محلي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* ١) system + user واحد — مفيش رسايل تانية */
-  const ms = src.slice(src.indexOf('function recoMsgs('), src.indexOf('function recoLocal('));
-  assert(/return \[\{ role: 'system', content: \(recoSysText\(\) \+ fix\)\.slice\(0, 1150\) \}, \{ role: 'user', content: recoUserText\(f, budget\) \}\];/.test(ms), 'الطلب مش رسالتين بالظبط');
+  const ms = src.slice(src.indexOf('function recoMsgs('), src.indexOf('function recoKick('));
+  assert(/return \[\{ role: 'system', content: recoSysText\(\)\.slice\(0, 1150\) \}, \{ role: 'user', content: recoUserText\(f, budget, pick\) \}\];/.test(ms), 'الطلب مش رسالتين بالظبط');
   /* ٢) سقف حجم: ≤١١٥٠ لكل رسالة (حد الدالة ١٢٠٠) و٤٠٠٠ إجمالي */
   assert(/Math\.min\(1150, Number\(budget\) \|\| 1150\)/.test(src), 'مفيش سقف على رسالة البيانات');
   assert(/slice\(0, 1150\)/.test(ms), 'مفيش سقف على رسالة التعليمات');
@@ -2833,7 +2856,9 @@ check('b66: التوصية رسالتين بس + retry واحد + سجل من غ
   assert(/top\.c = Number\(top\.c \|\| 1\) \+ 1/.test(src) && /600000/.test(src), 'سجل الفشل لسه بيكرر نفس السبب');
   /* ٥) سقوط محلي من الدفتر */
   assert(/function recoLocal\(\)/.test(src), 'مفيش توصية محلية');
-  assert(/\.catch\(\(\) => \{\s*RECO_BUSY = 0;/.test(src) && /recoLocal\(\) && route && route\.name === 'home'/.test(src), 'الفشل مش بينزل للمحلي');
+  /* b67: المحلي بقى الاختيار الأساسي — بيتكتب قبل أي نداء، والفشل مش بيمسحه */
+  assert(/const pick = recoLocal\(\);/.test(src) && /if \(!pick\) return;/.test(src), 'الاختيار المحلي مش أول خطوة');
+  assert(/\.catch\(\(\) => \{ RECO_BUSY = 0; \}\)/.test(src), 'الفشل مش بيتعامل معاه بهدوء');
   /* الرسالة الخام بتتخطى tutorMsgs اللي كان بيزوّد system ويقصّ */
   assert(/if \(!\(opt && opt\.raw\)\) msgs = tutorMsgs\(msgs\)/.test(src), 'الرسالة الخام لسه بتتلفف');
   return 'رسالتين + retry + سجل واحد + محلي';
@@ -2871,21 +2896,23 @@ check('b53b: التوصية بتبعت الغلطات والكتالوج كام�
   /* النداء بيمشي بالرسالة كاملة — القص عند ٩٠٠ كان بيقطع آخر الرسالة */
   /* b54: ٦٠٠٠ كان كبير على الدالة (٤٠٠) — ٢٦٠٠ */
   /* b66: الرسالة بقت من recoMsgs — system + user واحد، وكل رسالة تحت حد الدالة */
-  assert(/aiCall\(recoMsgs\(f, bud\), \{ raw: true/.test(src), 'التوصية مش بتستخدم recoMsgs');
-  assert(/function recoMsgs\(f, budget\)/.test(src), 'مفيش باني رسائل للتوصية');
+  assert(/aiCall\(recoMsgs\(f, bud, pick\), \{ raw: true/.test(src), 'التوصية مش بتستخدم recoMsgs');
+  assert(/function recoMsgs\(f, budget, pick\)/.test(src), 'مفيش باني رسائل للتوصية');
   /* آخر الرسالة فيه الغلطات والكتالوج */
   const a = src.indexOf("const msg = 'TASK: pick ONE lesson");
   const b = src.indexOf("aiQueue(() => aiCall(coachMsgs(msg", a);
   const body = src.slice(a, b);
   const user = src.slice(src.indexOf('function recoUserText('), src.indexOf('function recoMsgs('));
-  assert(/MISTAKES \(newest first\)/.test(user) && /LESSONS id=rule/.test(user), 'الغلطات أو الدروس مش في الرسالة');
+  assert(/MISTAKES \(newest first\)/.test(user) && /LESSON: /.test(user) && /RULE: /.test(user), 'الدرس أو الغلطات مش في الرسالة');
   assert(/\(f\.mistakes \|\| \[\]\)\.slice\(0, 8\)/.test(user), 'الغلطات مش متوصّلة بالرسالة');
-  assert(user.indexOf('MISTAKES (newest first)') < user.indexOf('LESSONS id=rule'), 'ترتيب الرسالة اتغيّر');
+  assert(user.indexOf('LESSON: ') < user.indexOf('MISTAKES (newest first)'), 'ترتيب الرسالة اتغيّر');
   /* الـid لازم يكون في الكتالوج، والمُحقِّق بيطبّعه */
   assert(/opt\.ids\.indexOf\(j\.lesson_id\) < 0/.test(src), 'مفيش تحقق من الـid');
   assert(/replace\(\/\[\\\[\\\]\\"'\`\\s\]\/g, ''\)/.test(src), 'الـid مش بيتطبّع');
-  assert(/ids: recoIds/.test(src), 'قايمة الـid مش مبعوتة للمُحقِّق');
-  assert(/قال الدفتر فاضي وفيه غلطات/.test(src), '«الدفتر فاضي» مش مرفوض');
+  /* b67: مفيش اختيار من الموديل، فمفيش قايمة id تتبعت للمُحقِّق */
+  assert(!/ids: recoIds/.test(src) && /recoStore\(pick, line/.test(src), 'لسه بيقبل اختيار درس من الموديل');
+  /* b67: نفس الرفض لسه موجود — بس على سطر الموديل الجديد (line + evidence) */
+  assert(/الدفتر فاضي\|مفيش غلطات\|لا توجد أخطاء\|no mistakes/.test(src) && /\(f\.mistakes \|\| \[\]\)\.length && /.test(src), '«الدفتر فاضي» مش مرفوض');
   return 'payload كامل + تحقق id + رفض «الدفتر فاضي»';
 });
 
