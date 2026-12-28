@@ -3815,8 +3815,12 @@ const UAR = {
   44: { videoId: "xTo6LepX5zk", title: "تعلم اهم الكلمات والمصطلحات في اللغة الانجليزية  ✅", channel: "ZAmericanEnglish", durationSec: 774 },
   45: { videoId: "8cFdS5W6fag", title: "أهم 50 كلمة والأكثر إستخداماً في اللغة الإنجليزية + صوت و صورة | the most common 50 words in English", channel: "AdamAcademy", durationSec: 612 }
 };
-/* شرح القاعدة لكل وحدة — الجدول ده بيتغذّى من وكيل المحتوى (وحدة → فيديو قواعد عربي) */
-const GVT = {};
+/* شرح القاعدة لكل وحدة — ثلاث حالات: مدخل موجود في جدول تاني (GVT_REF)، فيديو جديد (GVT)، أو مفيش كارت قواعد عن قصد (GVT_NONE: فيديو الوحدة بيغطي القواعد) */
+const GVT_REF = {"1":{"table":"GVID","key":"be"},"2":{"table":"VIDEOS","key":"questions"},"5":{"table":"GVID","key":"there-is-are"},"6":{"table":"GVID","key":"prepositions-time"},"7":{"table":"GVID","key":"prepositions-time"},"9":{"table":"VIDEOS","key":"frequency"},"11":{"table":"GVID","key":"be"},"12":{"table":"VIDEOS","key":"pronouns"},"13":{"table":"GVID","key":"some-any"},"15":{"table":"VIDEOS","key":"past_simple"},"17":{"table":"GVID","key":"there-is-are"},"18":{"table":"VIDEOS","key":"present_simple"},"19":{"table":"GVID","key":"some-any"},"20":{"table":"GVID","key":"articles"},"21":{"table":"VIDEOS","key":"past_simple"},"24":{"table":"GVID","key":"modals"},"26":{"table":"GVID","key":"articles"},"27":{"table":"VIDEOS","key":"comparatives"},"29":{"table":"VIDEOS","key":"present_simple"},"31":{"table":"VIDEOS","key":"present_simple"},"33":{"table":"GVID","key":"there-is-are"},"34":{"table":"VIDEOS","key":"modals"},"35":{"table":"GVID","key":"imperatives"},"38":{"table":"GVID","key":"be"},"39":{"table":"GVID","key":"there-is-are"},"40":{"table":"VIDEOS","key":"countable_uncountable"},"42":{"table":"VIDEOS","key":"prepositions"},"44":{"table":"VIDEOS","key":"countable_uncountable"},"45":{"table":"VIDEOS","key":"countable_uncountable"}};
+const GVT = {"3":{"videoId":"bcXHQ02lgaE","title":"كيف نطلب بأدب باللغة الإنجليزية - How to Ask Polite Questions in English - Polite Request","channel":"English With Samir","durationSec":297,"ar":1},"8":{"videoId":"ajc0SfFPhpk","title":"شرح للطريقة الثانية في الساعة واستخدام quarter past & quarter to","channel":"Translator Yabreen","durationSec":143,"ar":1},"10":{"videoId":"3S7xzeSguHQ","title":"have و  has  شرح مبسط للمبتدئين - تعلم اللغة الانجليزية","channel":"قاسم إدريس - EnglishToday","durationSec":563,"ar":1},"16":{"videoId":"mIpqQu9yz5k","title":"🔥 50 Phrasal Verbs جديدة هتخليك تتكلم إنجليزي بطلاقة | أشهر الأفعال المركبة في الإنجليزية (Part 2)","channel":"Engineer Language","durationSec":536,"ar":1},"22":{"videoId":"yujqPxlANX8","title":"كلمات إنجليزية جمع ليس لها مفرد plurals with no singular forms","channel":"Galal Hasanin","durationSec":779,"ar":1},"23":{"videoId":"8LRLpRo6c4E","title":"ترتيب الصفات في اللغة الإنجليزية - أسهل شرح هتشوفه👌❤","channel":"محمد عبد القوي","durationSec":323,"ar":1},"25":{"videoId":"Hs52owpWFsM","title":"شرح MUST & MUSTN’T بكل سهولة","channel":"Ta2sees English","durationSec":489,"ar":1},"28":{"videoId":"yTEI1GXYKRE","title":"هل نقول on the bus أم in the car؟ | حروف الجر مع المواصلات in وon وby","channel":"Wafi وافي","durationSec":380,"ar":1},"30":{"videoId":"gr0ai4azG_Y","title":"الفرق بين want و would like في الانجليزية","channel":"English اجي تفهم","durationSec":443,"ar":1},"36":{"videoId":"BIcGYNDUOJw","title":"شرح قاعدة gerund تحويل الفعل الى اسم : قواعد اللغة الانجليزية كاملة : المستوى الثاني 1","channel":"ZAmericanEnglish","durationSec":1028,"ar":1},"37":{"videoId":"hyj6Nj41O0s","title":"ابسط طريقة شرح  الفرق بين prefer - would rather","channel":"The Way To English by Nabawy Boghdady","durationSec":628,"ar":1},"41":{"videoId":"L1sa_ZQAjlc","title":"قم بتحسين مستواك واعرف الفرق بين الصفات المنتهيه بـ ing و ed","channel":"U-Nobles","durationSec":192,"ar":1},"43":{"videoId":"hNHMutY6E3k","title":"أسهل طريقة لفهم روابط الجمل في الإنجليزية (and, but, so, because) 🚀","channel":"Mr. Basem Anwar","durationSec":312,"ar":1}};
+const GVT_NONE = {"4":1,"14":1,"32":1};
+/* اسم القاعدة بالعربي لكل وحدة — بيتكتب على كارت «شرح القاعدة» عشان مايتلبّسش */
+const GVT_RULE = {"1":"فعل «be»: «am» / is / «are»","2":"السؤال عن المعلومات: What's your …? / How old are you?","3":"الطلب المؤدب + النفي بـ don't","4":"الأرقام والجمع","5":"السعر والكمية: how much + there is / are","6":"التاريخ: in + الشهر · on + اليوم · on the + رقم ترتيبي","7":"حروف الجر مع الوقت: in / on / at","8":"الساعة: half past / quarter past / quarter to","9":"التكرار: how often + once / twice / three times","10":"المفرد والجمع + have / has","11":"be + صفة + حرف جر ثابت","12":"ضمائر الفاعل والمفعول + أدوات الاستفهام","13":"some / any + there is / are","14":"أفعال شائعة وتعبيراتها الثابتة","15":"الماضي البسيط: فعل + ed / الأفعال الشاذة","16":"أفعال شائعة: ask for / wait for / listen to + let","17":"there is / are + حروف المكان","18":"المضارع البسيط: الفعل + s","19":"some / any + at مع الساعة","20":"الجمع بـ es + a / an / some","21":"الماضي البسيط: had + الجمع بـ es","22":"كلمات الجمع الدايم: jeans / trousers / glasses","23":"some مع الجمع الدايم + الصفة قبل الاسم","24":"جمع شاذ: feet / teeth + should + فعل مجرد","25":"must + فعل مجرد + afraid of","26":"a + اسم مفرد + الصفة قبل الاسم","27":"المقارنة: busier than","28":"by / on + المواصلات","29":"on time + المضارع مع we","30":"التسوق: does / can / I'd like to + فعل مجرد","31":"المضارع البسيط مع he/she/it + فعل + مفعول","32":"أفعال الشغل: work as / work in / work from","33":"there is / there are في الفصل","34":"can / can't + الفعل الأصلي","35":"الأمر: اقرأ / ما تكتبش","36":"enjoy / hate + فعل + ing","37":"prefer A to B + how often + الظروف","38":"الطقس: It is + What's the weather like?","39":"there is / are + مفرد وجمع","40":"many / much + الصفة قبل الاسم","41":"-ing / -ed + الظرف really","42":"حروف الجر: in / on / at","43":"الروابط: because / so / but","44":"أسماء غير معدودة: information / difference","45":"on the internet + a lot of + online shopping"};
 
 
 const SKILL_PLAN = (function () {
@@ -4323,10 +4327,21 @@ function vocabVideoForLesson(k, id) {
 function grammarVideoForLesson(k, id) {
   const lesson = (typeof planLesson === 'function') ? planLesson(k, id) : null;
   if (!lesson || !lesson.units) return null;
-  for (let i = 0; i < lesson.units.length; i++) {
-    const g = GVT[String(lesson.units[i])];
-    if (g && (g.videoId || g.url)) {
-      return { source: 'yt', videoId: g.videoId || ytId(g), title: g.title || '', channel: g.channel || '', durationSec: g.durationSec || 0, unit: lesson.units[i], topic: lesson.topics[0], topics: lesson.topics.slice(), lbl: g.lbl || '', ar: g.ar || 0 };
+  const sorted = lesson.units.slice().sort((a, b) => (+a) - (+b));   /* حتمي: أول وحدة بالرقم */
+  for (let i = 0; i < sorted.length; i++) {
+    const un = String(sorted[i]);
+    if (GVT_NONE[un]) continue;                 /* غياب مقصود: فيديو الوحدة بيغطي القواعد */
+    const g = GVT[un];
+    if (g && g.videoId) {
+      return { source: 'yt', videoId: g.videoId, title: g.title || '', channel: g.channel || '', durationSec: g.durationSec || 0, unit: sorted[i], rule: GVT_RULE[un] || '', topic: lesson.topics[0], topics: lesson.topics.slice(), lbl: g.lbl || '', ar: g.ar || 1, from: 'GVT' };
+    }
+    const r = GVT_REF[un];
+    if (r) {
+      let e = null;
+      try { e = (r.table === 'GVID') ? GVID[r.key] : (VIDEOS.filter((v) => v.topic === r.key)[0] || null); } catch (e2) { e = null; }
+      if (e && e.url) {
+        return { source: 'yt', videoId: e.videoId || ytId(e), title: e.title || '', channel: e.channel || '', durationSec: e.durationSec || 0, unit: sorted[i], rule: GVT_RULE[un] || '', topic: lesson.topics[0], topics: lesson.topics.slice(), lbl: e.lbl || '', ar: e.ar || 0, from: r.table + ':' + r.key };
+      }
     }
   }
   return null;
@@ -4400,7 +4415,9 @@ function screenSkillExplain(k, id) {
   const skill = (k === 'read' || k === 'listen' || k === 'write' || k === 'speak');
   const v = videoForLesson(k, id);                    /* قواعد/نطق/شاشة المهارة */
   const vv = skill ? vocabVideoForLesson(k, id) : null;
-  const gv = skill ? grammarVideoForLesson(k, id) : null;
+  /* كارت الكلمات بياخد المكان لو الفيديو واحد: القاعدة تظهر بس لو فيديو مختلف */
+  const gvRaw = skill ? grammarVideoForLesson(k, id) : null;
+  const gv = (gvRaw && vv && gvRaw.videoId === vv.videoId) ? null : gvRaw;
   const lv = skill ? listenClipForLesson(k, id) : null;
   const vcard = (x, kind) => {
     if (!x) return '';
@@ -4418,7 +4435,7 @@ function screenSkillExplain(k, id) {
     const chip = kind === 'listen' ? 'إنجليزي' : ((x.topic && TOPIC_AR[x.topic]) ? topicAr(x.topic) : '');
     return `<div class="card" style="padding:14px;margin-top:12px">
       <div class="between" style="margin-bottom:6px">
-        <span class="kbd" style="font-weight:800;color:var(--ink2)">${labelled ? 'مشاهدة (مش شرح)' : LBL[kind]}</span>
+        <span class="kbd" style="font-weight:800;color:var(--ink2)">${labelled ? 'مشاهدة (مش شرح)' : (kind === 'grammar' && x.rule ? ('شرح القاعدة: ' + x.rule) : LBL[kind])}</span>
         ${chip ? `<span class="kbd">${bdi(chip)}</span>` : ''}
       </div>
       ${kind === 'listen' ? '<p class="kbd" style="margin:0 0 6px;line-height:1.8">كليب إنجليزي للاستماع على نفس موضوع الدرس — مش شرح الدرس.</p>' : ''}
@@ -13012,7 +13029,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.311';
+const APP_VER = '5.313';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13633,7 +13650,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       RUN.picked = i;
       skHit(it.sec, ok);
       if (it.w) grade(it.w.id, ok ? 2 : 0, false, 'produce');
-      if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id, it.q || it.before ? ((it.before || '') + ' ___ ' + (it.after || '')).trim() || it.q : (it.q || '')); }
+      if (ok) { RUN.ok++; addXp(6); if (it.sec === 'pron') addStudy(1); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); if (it.w) bookAdd(it.w.id, it.q || it.before ? ((it.before || '') + ' ___ ' + (it.after || '')).trim() || it.q : (it.q || '')); }
       const run = b.closest('.run');
       run.querySelectorAll('[data-ans]').forEach((o, k) => { o.disabled = true; if (k === it.a) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
       run.insertAdjacentHTML('beforeend', feedbackHtml(it));
@@ -13656,7 +13673,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       const ok = built === it.a.toLowerCase().replace(/[.,!?]/g, '');
       RUN.picked = ok ? 0 : 1;
       skHit(it.sec, ok);
-      if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
+      if (ok) { RUN.ok++; addXp(6); if (it.sec === 'pron') addStudy(1); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
       render();
       autoAdvance(ok);
     });    const tchk = app.querySelector('[data-typecheck]');
@@ -13675,7 +13692,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       const ok = norm(val) === norm(it.a) || (Array.isArray(it.alt) && it.alt.some((x) => norm(x) === norm(val)));
       RUN.typed = val; RUN.picked = ok ? it.a : -1;
       skHit(it.sec, ok);
-      if (ok) { RUN.ok++; addXp(6); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
+      if (ok) { RUN.ok++; addXp(6); if (it.sec === 'pron') addStudy(1); sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
       render();
     });
     const nx = app.querySelector('[data-next]');
