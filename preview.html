@@ -2404,7 +2404,7 @@ function screenHome() {
         </div>
         <div style="position:relative;width:72px;height:72px">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
-          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span class="en">${mdn(goalPct)}٪</span></div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span>${fmt(goalPct)}٪</span></div>
         </div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
@@ -3123,14 +3123,14 @@ function screenBook() {
   return `<div class="screen"><div class="md">
     <div class="head">
       <div><div class="h1">دفتر الأخطاء</div><div class="sub">${cnt(n, 'word')} محتاجة مراجعة</div></div>
-      <span class="chip rose">${ico('book', 14)} <span class="en">${mdn(n)}</span></span>
+      <span class="chip rose">${ico('book', 14)} <span>${fmt(n)}</span></span>
     </div>
 
     <div class="card" style="padding:15px 16px">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div>
           <div class="lbl">مستحقة عليك</div>
-          <div class="num" style="font-size:40px;font-weight:700;line-height:1.1;margin-top:2px"><span class="en">${mdn(n)}</span></div>
+          <div class="num" style="font-size:40px;font-weight:700;line-height:1.1;margin-top:2px"><span>${fmt(n)}</span></div>
           <div class="sub">كلمة · ${cnt(Math.max(2, Math.round(n * 0.2)), 'min')} تقريبًا</div>
         </div>
         <div style="position:relative;width:74px;height:74px">
@@ -3429,6 +3429,7 @@ document.addEventListener('click', (e) => {
 let MERGE = null;
 /* حساب جديد على جهاز مستعمل: لازم يبدأ نضيف. مفيش حاجة تتدمج — الحساب لسه اتعمل،
    فأي بيانات على الجهاز بتاعة صاحبه مش بتاعته (كانت بتترفع معاه للسحابة). */
+function currentUid() { try { const x = (typeof CloudAuth !== 'undefined' && CloudAuth.session) ? CloudAuth.session() : null; return (x && x.user && x.user.id) || ''; } catch (e) { return ''; } }
 function resetForNewAccount() {
   try {
     S._backupWords = Object.assign({}, S.words || {});
@@ -3439,11 +3440,22 @@ function resetForNewAccount() {
     S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.resetAt = 0; S.skBackfilled = 0;
     try { clearSess(); } catch (e) {}
     try { clearRun(); } catch (e) {}
+    try { S.owner = currentUid() || ''; } catch (e) {}
     save();
     return true;
   } catch (e) { return false; }
 }
 function afterAuth() {
+  const uid = currentUid();
+  /* بيانات الجهاز بتاعة حساب تاني: ممنوع تتدمج أو تترفع مع الحساب الجديد */
+  if (uid && S && S.owner && S.owner !== uid && Object.keys(S.words || {}).length) {
+    const other = Object.keys(S.words || {}).length;
+    resetForNewAccount();
+    try { S.owner = uid; save(); } catch (e) {}
+    CloudSync.syncNow().then(() => CloudSync.pull(CloudAuth.session())).then(() => { render(); toast('الجهاز كان فيه بيانات حساب تاني (' + fmt(other) + ' كلمة) — محفوظة كنسخة احتياطية، وحسابك جاي من السحابة'); }).catch(() => render());
+    return;
+  }
+  if (uid && S && !S.owner) { S.owner = uid; try { save(); } catch (e) {} }
   const localN = Object.keys((S && S.words) || {}).length;
   if (!localN) { CloudSync.syncNow().then(() => render()); return; }
   CloudAuth.ensureFresh().then((session) => {
@@ -4944,7 +4956,7 @@ function screenSkills() {
   return `<div class="screen"><div class="md">
     <div class="head">
       <div><div class="h1">المهارات</div><div class="sub">${fmt(Object.keys(SKMETA).length)} مهارات · كل واحدة ليها تدريبها</div></div>
-      <span class="chip violet">${ico('bolt', 14)} <span class="en">${mdn(total)}</span> تمرين</span>
+      <span class="chip violet">${ico('bolt', 14)} <span>${fmt(total)}</span> تمرين</span>
     </div>
     <div class="grid2">
       ${Object.keys(SKMETA).map((k) => {
@@ -8821,7 +8833,7 @@ function screenDict() {
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:10px">
       <div><div class="h1">إملاء</div><div class="sub">اسمع الجملة واكتبها زي ما سمعتها</div></div>
-      <span class="chip violet"><span class="en">${mdn(DICT.i + 1)} من ${mdn(DICT.items.length)}</span></span>
+      <span class="chip violet"><span>${fmt(DICT.i + 1)} من ${fmt(DICT.items.length)}</span></span>
     </div>
     <div class="card" style="padding:18px 16px;text-align:center">
       <button class="spk big" data-dictplay aria-label="اسمع الجملة" style="margin:0 auto">${ico('vol', 26)}</button>
@@ -8869,7 +8881,7 @@ function screenDialList() {
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:10px">
       <div><div class="h1">محادثات</div><div class="sub">مواقف قصيرة تتسمعها وتجاوب عليها</div></div>
-      <span class="chip violet"><span class="en">${mdn(open.length)} من ${mdn(DIALOGS.length)}</span></span>
+      <span class="chip violet"><span>${fmt(open.length)} من ${fmt(DIALOGS.length)}</span></span>
     </div>
     <div class="card" style="padding:6px 8px;margin-top:4px">
       ${DIALOGS.map((d) => {
@@ -13815,7 +13827,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.282';
+const APP_VER = '5.283';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
