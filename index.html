@@ -14887,7 +14887,8 @@ function aiPostWith(ep, msgs, ms, opt, url, headers, token) {
       if (!_v.ok) {
         try { aiUseRec(tag0, false, _v.why, { provider: _prov, model: _model }); } catch (e3) {}
         /* b53: المُحقِّق رفض الشكل — الرد مايتعرضش، والموديل اللي بعده بياخد نفس التعليمات */
-        rej(Object.assign(new Error('bad-schema'), { status: 0, kind: 'bad-schema', why: _v.why })); return;
+        /* b80: رد فاضي/مش بالشكل = فشل عادي للمزوّد ده، والسلسلة تكمّل — مش «الخدمة واقفة» */
+        rej(Object.assign(new Error('bad-schema'), { status: 502, kind: 'bad-schema', why: _v.why, empty: !String(c || '').trim() })); return;
       }
       try { aiUseRec(tag0, true, '', { provider: _prov, model: _model }); } catch (e3) {}
       res(String(_v.text));
@@ -15595,12 +15596,16 @@ function talkPushLocal(txt) {
 /* b76: عقد المحادثة الحرة REPLY:/ASK: — لو مش كده، آخر سطر فيه «؟» يبقى السؤال */
 function talkParseFree(raw) {
   const s = String(raw || '');
-  const lines = s.split('\n').map((l) => l.trim()).filter(Boolean);
+  /* b80: ASK: ممكن ييجي في نفس السطر (tab/مسافة) — بنقسّم على النص نفسه مش على السطر */
+  const iAsk = s.search(/ASK\s*:/i);
+  let head = iAsk >= 0 ? s.slice(0, iAsk) : s;
+  let tail = iAsk >= 0 ? s.slice(iAsk).replace(/^ASK\s*:\s*/i, '') : '';
+  const lines = head.split('\n').map((l) => l.trim()).filter(Boolean);
   const iR = lines.findIndex((l) => /^REPLY\s*:/i.test(l));
-  const iA = lines.findIndex((l) => /^ASK\s*:/i.test(l));
   let reply = '', ask = '';
-  if (iA >= 0) ask = lines[iA].replace(/^ASK\s*:\s*/i, '').trim();
-  if (iR >= 0) reply = lines.slice(iR, (iA > iR ? iA : lines.length)).join(' ').replace(/^REPLY\s*:\s*/i, '').trim();
+  if (iAsk >= 0) ask = tail.split('\n')[0].trim();
+  if (iR >= 0) reply = lines.slice(iR).join(' ').replace(/^REPLY\s*:\s*/i, '').trim();
+  else reply = lines.join(' ').trim();
   if (!ask) {
     const q = lines.filter((l) => /\?\s*$/.test(l)).pop();
     if (q) {
@@ -15802,10 +15807,11 @@ function talkEnClean(s) {
   const ss = talkSentences(res);
   if (ss.length > 1 && !/[.!?"]$/.test(ss[ss.length - 1])) ss.pop();   // سطر بادي بقائمة نقط اتقطع
   res = ss.join(' ').trim();
-  if (res.length > 200) {
-    const cut = res.slice(0, 200);
-    const e = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('!'), cut.lastIndexOf('?'));
-    res = (e > 60) ? cut.slice(0, e + 1) : cut;
+  /* b80: مفيش قص في نص كلمة — سقف ٤٠٠ وعند آخر مسافة */
+  if (res.length > 400) {
+    const cut = res.slice(0, 400);
+    const e = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    res = (e > 60) ? cut.slice(0, e + 1) : cut.slice(0, cut.lastIndexOf(' '));
   }
   return res.trim();
 }
@@ -18158,9 +18164,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.384';
+const APP_VER = '5.385';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'cc19fd5';
+const BUILD_SHA = 'ade45f7';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

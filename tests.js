@@ -3288,3 +3288,20 @@ check('b79: سقف ٦ رسايل في أي نداء محادثة (نظام ≤٢
   assert(/sysParts\(sysA\)/.test(g), 'النظام مش متقسّم');
   return '≤٦';
 });
+
+check('b80: رد فاضي = فشل عادي (٥٠٢) مش auth-down، والبارسر بيقبل ASK في نفس السطر', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("{ status: 502, kind: 'bad-schema'") >= 0, 'الفشل لسه status 0 (بيتحوّل auth-down)');
+  assert(/empty: !String\(c \|\| ''\)\.trim\(\)/.test(src), 'مفيش تمييز للرد الفاضي');
+  const h = LFG.html;
+  const at = h.indexOf('\nfunction talkParseFree(');
+  const open = h.indexOf('{', at);
+  let depth = 0, end = -1;
+  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
+  const P = new Function(h.slice(at, end) + '\nreturn talkParseFree;')();
+  const raw = 'Sure, here is a quick one. Example: I study English every day.\tASK: What do you do every day?';
+  const p = P(raw);
+  assert(/What do you do every day\?/.test(p.ask), 'ASK في نفس السطر مش بيتقرا: ' + JSON.stringify(p));
+  assert(/I study English every day/.test(p.reply) && !/ASK/.test(p.reply), 'الرد قبل ASK مش صح: ' + JSON.stringify(p));
+  return '502 · ASK substring';
+});
