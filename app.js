@@ -3881,7 +3881,8 @@ function deckHtml(n, list) {
     <div class="between" style="margin-bottom:6px">
       <button class="backbtn" data-go="sent">${ico('chev', 15)} المكتبة</button>
       <div style="display:flex;align-items:center;gap:8px">
-        <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:30px;height:30px;color:var(--violet);background:rgba(255,255,255,.7);border:1px solid rgba(91,52,232,.16);flex:none">${ico('vol', 15)}</button>
+        <!-- b65: أيقونة بس — مفيش مربع ولا إطار ولا خلفية ولا ظل، ومساحة اللمس ٤٤×٤٤ -->
+        <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:44px;height:44px;margin:-7px 0;padding:0;color:var(--violet);background:none;border:0;box-shadow:none;outline:0;flex:none">${ico('vol', 18)}</button>
         <span class="kbd" style="font-size:12px">${fmt(i + 1)} من ${fmt(total)}</span>
       </div>
     </div>
@@ -16205,7 +16206,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.364';
+const APP_VER = '5.365';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

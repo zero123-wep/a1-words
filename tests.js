@@ -2777,6 +2777,21 @@ check('b64: زرار الصوت بره كارت الجملة — الجملة ب
   return 'الصوت بره الكارت + الجملة بعرض كامل + الارتفاع ثابت';
 });
 
+check('b65: زرار الصوت في الشريط أيقونة بس — مفيش مربع', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const d = src.slice(src.indexOf('function deckHtml('), src.indexOf('function screenSentUnit('));
+  const i = d.indexOf('data-decksay');
+  const tag = d.slice(d.lastIndexOf('<button', i), d.indexOf('>', d.indexOf('aria-label', i)) + 1);
+  assert(tag.length > 0 && tag.indexOf('data-decksay') > -1, 'مفيش زرار صوت في الشريط');
+  assert(/background:none/.test(tag), 'لسه فيه خلفية على الزرار');
+  assert(/border:0/.test(tag) && !/border:1px/.test(tag), 'لسه فيه إطار على الزرار');
+  assert(/box-shadow:none/.test(tag), 'لسه فيه ظل على الزرار');
+  const w = tag.match(/width:(\d+)px/), h = tag.match(/height:(\d+)px/);
+  assert(w && h && +w[1] >= 44 && +h[1] >= 44, 'مساحة اللمس أصغر من ٤٤×٤٤');
+  assert(!/rgba\(255,255,255/.test(tag), 'لسه فيه مربع أبيض حوالين الأيقونة');
+  return 'أيقونة بس + لمس 44';
+});
+
 check('b64ج: الرف بيفتح على أول كارت دايمًا — مفيش resume', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(!/deckPos|deckResumeShelf|S\.deckPos/.test(src), 'لسه فيه حفظ مكان للكارت');
