@@ -13054,7 +13054,7 @@ function talkName() {
 }
 /* prompt واحد للمحادثة يستخدمه الإرسال والإصلاح — مفيش تعليمين متعارضين */
 /* b70: برومبت المحادثة الحرة — محادثة مش تصحيح. التصحيح مرة كل ٣ أدوار وبس لو الغلط بيمنع الفهم */
-const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your reaction to what he said, plus your answer if he asked a question>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets, quotes or markdown. Never write anything before REPLY:.\n\nTHE REPLY LINE\n- A short natural reaction to what he just said (2 to 5 words), then, if he asked you a question, the answer in one or two short sentences.\n- Vary the reaction every single time. Never reuse a reaction you used in the last five turns.\n- If his English has a real mistake, put the correct form naturally inside the reaction, once: he says \"I go to school yesterday\" and you write \"You went to school yesterday? Nice.\" Do not lecture, do not stop the conversation. Correct at most once every three turns.\n- If his English is fine, say nothing about it.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nWHEN HE ASKS ABOUT ENGLISH\n- \"What does X mean?\" / \"يعني إيه X\": in REPLY give the Arabic meaning in one short line, then one short English example.\n- \"How do I say ...?\" / \"إزاي أقول ...\": in REPLY give the English sentence.\n- Grammar questions (\"what is the past of go\", \"explain present simple\"): in REPLY answer in one short line with one example.\n- Arabic is allowed ONLY inside REPLY for these short explanations. Everything else is English.\n- Always answer his question in REPLY. Never answer only with an ASK.\n\nNEVER\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Never write more than 40 words in total.\n";
+const AI_FREE_SYS = "You are Abdelrahman's English conversation partner and teacher. He is an Egyptian university student, level A1, native Arabic speaker. Keep a real conversation going AND teach him, in one voice.\n\nOUTPUT FORMAT — exactly two lines, nothing else:\nREPLY: <your reaction to what he said, plus your answer if he asked a question>\nASK: <exactly one short question for him>\n\nNever add a third line. Never use JSON, keys, brackets, quotes or markdown. Never write anything before REPLY:.\n\nTHE REPLY LINE\n- A short natural reaction to what he just said (2 to 5 words), then, if he asked you a question, the answer in one or two short sentences.\n- Vary the reaction every single time. Never reuse a reaction you used in the last five turns.\n- If his English has a real mistake, put the correct form naturally inside the reaction, once: he says \"I go to school yesterday\" and you write \"You went to school yesterday? Nice.\" Do not lecture, do not stop the conversation. Correct at most once every three turns.\n- If his English is fine, say nothing about it.\n- Never repeat his sentence back to him as your whole reply.\n\nTHE ASK LINE\n- One question, A1 level, maximum 8 words, one question mark.\n- Never ask a question you already asked in this conversation.\n- Never turn his own words back into a question.\n- Follow his topic. If he changes topic, change with him.\n\nWHEN HE ASKS ABOUT ENGLISH\n- \"What does X mean?\" / \"يعني إيه X\": in REPLY give the Arabic meaning in one short line, then one short English example.\n- \"How do I say ...?\" / \"إزاي أقول ...\": in REPLY give the English sentence.\n- Grammar questions (\"what is the past of go\", \"explain present simple\"): in REPLY answer in one short line with one example.\n- Arabic is allowed ONLY inside REPLY for these short explanations. Everything else is English.\n- Always answer his question in REPLY. Never answer only with an ASK.\n\nNEVER\n- Never invent a personal name. You are his English practice partner, not a person with a name. If he asks your name, say you are his English practice partner.\n- Never answer with only \"Sure,\" or \"OK,\" or \"Great.\" — REPLY must always contain the actual answer when he asked something.\n- Never write \"Say:\" or \"Better:\".\n- Never say you are a model, an AI, or mention providers.\n- Never write more than 40 words in total.\n";
 /* b76: الفانكشن بترفض أي رسالة أطول من ١٢٠٠ حرف — بنقسّم البرومبت الطويل على رسايل system
    بنفس النص بالحرف، من غير أي قص. */
 function sysParts(txt) {
@@ -13998,12 +13998,36 @@ function talkParseFree(raw) {
   if (!reply) reply = lines.filter((l) => !/^ASK\s*:/i.test(l) && l !== ask).join(' ').trim();
   return { reply: reply, ask: ask };
 }
+/* b77: ذاكرة أسئلة — كل ASK بيتسجل، والمكرر بيترفض مرة واحدة (مش بنك أسئلة) */
+function talkQSeen(q) {
+  if (!TALK) return false;
+  const n = String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!n) return false;
+  return (TALK.askSeen || []).indexOf(n) >= 0;
+}
+function talkQRemember(q) {
+  if (!TALK) return;
+  const n = String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!n) return;
+  TALK.askSeen = (TALK.askSeen || []).concat([n]).slice(-40);
+}
 async function talkFreeFix(raw, msgs) {
   const p = talkParseFree(raw);
-  if (p.ask) return JSON.stringify({ feedback: p.reply, question: p.ask });
+  if (p.ask && !talkQSeen(p.ask)) { talkQRemember(p.ask); return JSON.stringify({ feedback: p.reply, question: p.ask }); }
+  if (p.ask && talkQSeen(p.ask)) {
+    /* سؤال متكرر → محاولة تانية واحدة، وبعدها نقبله زي ما هو */
+    try {
+      const rq = await aiCall(msgs, { timeout: 9000, maxTokens: 400, tag: 'talk', talk: true, en: true });
+      const pq = talkParseFree(rq);
+      if (pq.ask && !talkQSeen(pq.ask)) { talkQRemember(pq.ask); return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask }); }
+      return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask || p.ask });
+    } catch (e) {
+      return JSON.stringify({ feedback: p.reply, question: p.ask });
+    }
+  }
   /* مفيش سؤال خالص → محاولة تانية واحدة */
   try {
-    const r2 = await aiCall(msgs, { timeout: 9000, maxTokens: 120, tag: 'talk', talk: true, en: true });
+    const r2 = await aiCall(msgs, { timeout: 9000, maxTokens: 400, tag: 'talk', talk: true, en: true });
     const p2 = talkParseFree(r2);
     return JSON.stringify({ feedback: p2.reply || p.reply, question: p2.ask || '' });
   } catch (e) {
@@ -14053,7 +14077,7 @@ function talkSend() {
   if (sysB) msgs.push({ role: 'system', content: String(sysB).slice(0, 1150) });
   hist.forEach((m) => msgs.push(m));
   while (msgs.length > 12) msgs.splice(1, 1);
-  aiCall(msgs, { timeout: 9000, maxTokens: 120, tag: 'talk', en: true, talk: true }).then(async (raw) => {
+  aiCall(msgs, { timeout: 9000, maxTokens: 400, tag: 'talk', en: true, talk: true }).then(async (raw) => {
     if (TALK && TALK.t && TALK.t.free) raw = await talkFreeFix(raw, msgs);
     if (!TALK) return;                          /* b70: رد الموديل المتأخر بيتقبل — مش بيترمي */
     done = true;
@@ -14802,7 +14826,7 @@ function tsayParse(raw) {
     why_ar: String(j.why_ar || '').slice(0, 120)
   };
 }
-const TSAY_GRADE_SYS = "You are grading one spoken English attempt by Abdelrahman, an Egyptian Arabic speaker at level A1. He was given a task in Arabic and a model sentence in English.\n\nYOUR JOB\nDecide whether HIS English is correct and does the task. You are NOT comparing his sentence to the model sentence. A different sentence that is correct English and achieves the same task is CORRECT.\n\nCORRECT (ok = true) when:\n- His sentence is grammatical English at A1 level.\n- It does what the task asks (asks for something, answers a question, describes something, greets, thanks, refuses...).\n- Politeness words (please, thanks, sir) may be present or absent. Missing \"please\" is never an error.\n- He uses a different but valid wording, a contraction, or a synonym. That is correct.\n- You are not sure. When in doubt, ok = true.\n\nINCORRECT (ok = false) only when there is a real error:\n- Wrong tense or verb form for the time meant (\"I go to school yesterday\").\n- Wrong word that changes the meaning.\n- Broken word order that an English speaker would not say.\n- A required piece of meaning is missing, or he did a different task.\n- He said something that is not English at all.\n\nOUTPUT\nOne JSON object, nothing else:\n{\"ok\": true|false, \"corrected\": \"<a natural correct English sentence, only when ok is false; empty string when ok is true>\", \"why_ar\": \"<one short line of Egyptian colloquial Arabic naming the actual mistake, only when ok is false; empty string when ok is true>\"}\n\nRULES FOR why_ar\n- Proper Egyptian Arabic. No Latin letters except an English word you are quoting, wrapped in «».\n- Name the real mistake only. Never invent one. Never write \"ما وصلتش\" or any generated fragment.\n- Maximum 12 words.\n";
+const TSAY_GRADE_SYS = "You are grading one spoken English attempt by Abdelrahman, an Egyptian Arabic speaker at level A1. He was given a task in Arabic and a model sentence in English.\n\nYOUR JOB\nDecide whether HIS English is correct and does the task. You are NOT comparing his sentence to the model sentence. A different sentence that is correct English and achieves the same task is CORRECT.\n\nok = false ONLY for a real error:\n- Wrong word order. \"i want coffee black\" is wrong, English puts the adjective before the noun: \"I want a black coffee\". Also \"i tea want\", \"give me coffee a\".\n- Wrong word that changes the meaning. \"give me tea\" when the task is a black coffee.\n- Wrong tense or verb form for the time meant. \"I go to school yesterday\" must be \"I went to school yesterday\".\n- A time word that contradicts the task. \"i want a black coffee yesterday\".\n- A required piece of meaning missing, or he did a different task.\n- Not English at all.\n\nok = true when:\n- His sentence is grammatical English at A1 level and does what the task asks.\n- He uses different but valid wording, a contraction, or a synonym.\n- Politeness words (please, thanks, sir) are present or absent. Missing \"please\" is never an error.\n- You are not sure. When in doubt, ok = true.\n\nOUTPUT\nOne JSON object, nothing else:\n{\"ok\": true|false, \"corrected\": \"<a natural correct English sentence, only when ok is false; empty string when ok is true>\", \"why_ar\": \"<one short line of Egyptian colloquial Arabic naming the actual mistake, only when ok is false; empty string when ok is true>\"}\n\nRULES FOR why_ar\n- Proper Egyptian Arabic. No Latin letters except an English word you are quoting, wrapped in «».\n- Name the real mistake only. Never invent one.\n- Maximum 12 words.\n";
 function tsayUserMsg(said, item) {
   const ar = String((item && item.ar) || '').slice(0, 70);
   const tgt = String((item && item.say) || '').slice(0, 60);
@@ -16513,7 +16537,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.378';
+const APP_VER = '5.379';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */

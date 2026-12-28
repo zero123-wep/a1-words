@@ -3062,7 +3062,7 @@ check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK)
   const at = src.indexOf('const AI_FREE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2016, 'طول البرومبت ' + S.length + ' مش ٢٠١٦');
+  assert(S.length === 2301, 'طول البرومبت ' + S.length + ' مش ٢٣٠١');
   assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
   assert(/^REPLY:/m.test(S) || /REPLY: <your reaction/.test(S), 'سطر REPLY مش موجود');
   assert(/ASK: <exactly one short question/.test(S), 'سطر ASK مش موجود');
@@ -3079,12 +3079,13 @@ check('b76-ت: برومبت التصحيح بالحرف + عقد JSON {ok,correc
   const at = src.indexOf('const TSAY_GRADE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 1691, 'طول برومبت التصحيح ' + S.length + ' مش ١٦٩١');
+  assert(S.length === 1726, 'طول برومبت التصحيح ' + S.length + ' مش ١٧٢٦');
   assert(/You are NOT comparing his sentence to the model sentence/.test(S), 'قاعدة «مش مقارنة» مش موجودة');
   assert(/When in doubt, ok = true/.test(S), 'قاعدة الشك مش موجودة');
   assert(/\{"ok": true\|false, "corrected":/.test(S), 'عقد JSON مش موجود');
   assert(/Maximum 12 words/.test(S), 'حد why_ar مش موجود');
-  assert(/Never write "ما وصلتش"/.test(S), 'منع النص المكسّر مش موجود');
+  assert(/Never invent one/.test(S), 'منع اختلاق الغلطة مش موجود');
+  assert(/Maximum 12 words/.test(S), 'حد why_ar مش موجود');
   return S.length + ' حرف · JSON';
 });
 
@@ -3207,4 +3208,25 @@ check('b77-٩: شريط التحديث بيوقف الفحص الدوري', () =
   assert(/const _verTimer = setInterval\(/.test(src), 'مفيش مقبض للفاحص');
   assert(/clearInterval\(_verTimer\)/.test(src), 'الفاحص مابيتوقفش');
   return 'يتوقف بعد أول شريط';
+});
+
+check('b77-ج: المحادثة — max_tokens ٤٠٠ + ذاكرة أسئلة (مفيش بنك)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/maxTokens: 400, tag: 'talk'/.test(src), 'max_tokens لسه ١٢٠');
+  assert(/function talkQSeen\(/.test(src) && /function talkQRemember\(/.test(src), 'مفيش ذاكرة أسئلة');
+  assert(/talkQSeen\(p\.ask\)/.test(src), 'السؤال المتكرر مش بيتفحص');
+  assert(!/TALK_QBANK|talkBankPick/.test(src), 'رجع بنك أسئلة محلي');
+  assert(/askSeen = \(TALK\.askSeen \|\| \[\]\)\.concat\(\[n\]\)\.slice\(-40\)/.test(src), 'السؤال مش بيتسجل');
+  return '٤٠٠ توكن · ذاكرة ٤٠ سؤال';
+});
+
+check('b77-د: البرومبتين الجديدين فيهما منع الاسم المخترع وأمثلة ترتيب الكلمات', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const get = (name) => { const at = src.indexOf('const ' + name + ' = '); const line = src.slice(at, src.indexOf('\n', at)); return JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, '')); };
+  const F = get('AI_FREE_SYS'), G = get('TSAY_GRADE_SYS');
+  assert(/never invent|do not invent/i.test(F) || F.indexOf('Alex') >= 0, 'منع اختراع الاسم مش موجود');
+  assert(G.indexOf('i want coffee black') >= 0, 'مثال «i want coffee black» مش موجود');
+  assert(G.indexOf('i tea want') >= 0, 'مثال «i tea want» مش موجود');
+  assert(/wrong word order/i.test(G), 'قاعدة ترتيب الكلمات مش موجودة');
+  return 'منع الاسم + أمثلة';
 });
