@@ -3719,6 +3719,12 @@ function screenSent() {
       /* b36: مفيش أقفال — كل رف بيتفتح في أي وقت، واللي لسه مابدأهوش باهت شوية بس */
       const started = done > 0 || (typeof unitPassed === 'function' && UNITS_N[n] && unitPassed(UNITS_N[n].id));
       const ttl = UAR_N[n] || '';
+      /* b61: عنوان قصير (كلمة واحدة) + شيب الجزء — الصف سطر واحد ومفيش قص بـ«…» */
+      const _full = String(ttl || '');
+      const _pm = _full.match(/·\s*جزء\s*([^·]+)$/);
+      const partTxt = _pm ? _pm[1].trim() : '';
+      const _base = _full.replace(/·\s*جزء[^·]*$/, '').trim();
+      const shortName = (_base.split(' + ')[0] || _base).trim().split(/\s+/)[0] || ('وحدة ' + fmt(n));
       /* b60: صف واحد في قايمة مجمّعة — رقم بحبر أساسي على تنتة بنفسجية، والرف اللي فيه تقدم بس بياخد لون مميز */
       const col = 'var(--violet)';
       const pctBar = c ? Math.round((Math.min(done, c) / c) * 100) : 0;
@@ -3726,7 +3732,8 @@ function screenSent() {
       if (sentListSkin() === 'v2') {
         return `<button data-sentshelf="${n}" style="position:relative;width:100%;display:flex;align-items:center;gap:9px;padding:10px 10px 11px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.62'}">
         <span style="flex:none;width:26px;font-size:13px;font-weight:900;color:var(--ink);text-align:center">${fmt(n)}</span>
-        <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.45">وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</span>
+        <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap">${shortName}</span>
+        ${partTxt ? `<span style="flex:none;font-size:9.5px;font-weight:800;color:var(--muted);background:rgba(91,52,232,.08);border-radius:6px;padding:2px 6px">${partTxt}</span>` : ''}
         <span style="flex:none;font-size:10.5px;font-weight:800;color:var(--violet)">${pctBar ? fmt(pctBar) + '٪' : ''}</span>
         <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
         ${pctBar ? `<i style="position:absolute;bottom:0;right:0;height:2px;width:${pctBar}%;background:var(--violet);border-radius:2px"></i>` : ''}
@@ -3740,7 +3747,8 @@ function screenSent() {
       const pctTxt = (sentListSkin() === 'v2' && pctBar > 0) ? `<span style="flex:none;font-size:10.5px;font-weight:800;color:${col};min-width:34px;text-align:left">${fmt(pctBar)}٪</span>` : '';
       return `<button data-sentshelf="${n}" style="width:100%;display:flex;align-items:center;gap:9px;padding:11px 10px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer;${started ? '' : 'opacity:.62'}">
         ${ring}
-        <span style="flex:1;min-width:0;font-size:12px;font-weight:800;color:var(--ink);line-height:1.45">وحدة ${fmt(n)}${ttl ? ' · ' + ttl : ''}</span>
+        <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap">${shortName}</span>
+        ${partTxt ? `<span style="flex:none;font-size:9.5px;font-weight:800;color:var(--muted);background:rgba(91,52,232,.08);border-radius:6px;padding:2px 6px">${partTxt}</span>` : ''}
         ${pctTxt}
         <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
       </button>`;
@@ -16190,7 +16198,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.360';
+const APP_VER = '5.361';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
