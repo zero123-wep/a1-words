@@ -35,7 +35,7 @@
   --surface:#FFFFFF; --surface2:#FBFAFF;
   --line:rgba(23,16,51,.07); --line2:rgba(23,16,51,.13);
   --mint:#0E9F6E; --mint2:#0B7F58; --violet:#5B34E8; --violet2:#4A22D0;
-  --amber:#D98A00; --rose:#D93B5C; --sky:#2B7FE0;
+  --amber:#D98A00; --rose:#C22F4B; --sky:#2B7FE0;
   --track:#EDEAF6; --track2:#E2DDF2;
   --tint-mint:rgba(14,159,110,.12); --tint-mint-line:rgba(14,159,110,.26); --on-mint:#0A6E52;
   --tint-violet:rgba(91,52,232,.10); --tint-violet-line:rgba(91,52,232,.22); --on-violet:#4A22D0;
@@ -314,7 +314,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
   padding:9px 18px;border-radius:999px;font-weight:900;font-size:13px;z-index:30;box-shadow:0 18px 36px -16px rgba(255,92,122,.9);
   animation:tin .26s ease both}
 .seg{display:flex;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:transparent;border-radius:12px;padding:10px 6px;font-family:inherit;font-weight:800;font-size:12px;
+.seg button{flex:1;min-height:44px;border:0;background:transparent;border-radius:12px;padding:10px 6px;font-family:inherit;font-weight:800;font-size:12px;
   color:var(--muted);cursor:pointer;transition:.2s}
 .seg button.on{background:linear-gradient(140deg,#8B7CFF,#4B3AE0);color:#fff;box-shadow:0 10px 22px -12px rgba(123,92,255,.9)}
 .empty{text-align:center;color:var(--muted);font-size:13px;font-weight:800;padding:28px 10px}
@@ -773,11 +773,15 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .stage.done{background:var(--tint-violet);color:var(--on-violet);border-color:var(--tint-violet-line)}
 .duechip{display:inline-flex;align-items:center;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);white-space:nowrap}
 
+html{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
 /* ===== شريط التنقل: تبويب نشط بشكل حبة لافندر + نقطة ===== */
 #nav{background:var(--nav-bg);border-top:1px solid var(--line);backdrop-filter:blur(14px)}
 /* الموبايل: الشريط ثابت في الشاشة. كان static فكان بينزل آخر الصفحة ويختفي على أي محتوى طويل. */
 @media (max-width:1023px){
-  #nav{position:fixed;left:0;right:0;bottom:0;z-index:60}
+  /* #nav هو .inner جوه .nav: نسيبه في التدفق عشان الحاوية .nav تاخد ارتفاعها كامل
+     وتغطي المحتوى بخلفيتها — قبل كده كان fixed فالحاوية بتفضل ١٩px بس والخلفية ناقصة */
+  #nav{position:static;left:auto;right:auto;bottom:auto;z-index:auto;background:transparent;border-top:0;backdrop-filter:none;-webkit-backdrop-filter:none}
   .screen{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
   #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 }
@@ -839,6 +843,8 @@ html[data-theme="dark"] .md .btn.white{background:var(--surface2);color:#F2F5FF;
 html[data-theme="dark"] .btn.primary{background:var(--violet);color:#0B1020}
 html[data-theme="dark"] .md .btn.primary{color:#0B1020}
 html[data-theme="dark"] #nav{background:#101634!important;border-left:1px solid var(--line)}
+/* الموبايل: نفس لون الشريط الغامق عشان ما يفضلش فاتح على صفحة غامقة */
+@media (max-width:1023px){html[data-theme="dark"] #nav{background:#101634!important;border-left:0;border-top:1px solid var(--line)}}
 html[data-theme="dark"] .side-card{background:var(--surface)}
 html[data-theme="dark"] .unum{background:var(--violet);color:#0B1020;font-weight:800}
 bdi, .md bdi{color:inherit}
@@ -876,7 +882,7 @@ html:not([data-theme="dark"]) .card[style*="tint-violet"],html:not([data-theme="
   --line:rgba(23,16,51,.09); --line2:rgba(23,16,51,.15);
   --mint:#0E9F6E; --mint2:#0E7C7C;
   --violet:#5B34E8; --violet2:#4A22D0;
-  --amber:#B0740A; --rose:#D93B5C; --sky:#2B7FE0;
+  --amber:#B0740A; --rose:#C22F4B; --sky:#2B7FE0;
   --energy:#D98A00;
   --track:#EDEAF6; --track2:#E2DDF2;
   --tint-mint:rgba(14,159,110,.10); --tint-mint-line:rgba(14,159,110,.22); --on-mint:#0E7C7C;
@@ -961,7 +967,7 @@ input.search{border-radius:14px;font-size:15px}
 /* تبويب سفلي: 5 عناصر، مؤشر باللون مش كبسولة متدرجة */
 .nav{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:var(--nav-bg);
   border-top:1px solid var(--line);box-shadow:0 -6px 18px -14px rgba(23,16,51,.5);backdrop-filter:blur(18px)}
-.nav .inner{gap:2px;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;max-width:480px}
+.nav .inner{gap:2px;border:0;border-radius:0;padding:0;box-shadow:none;max-width:480px;background:var(--nav-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .nav button{font-size:11px;font-weight:600;gap:5px;padding:7px 2px;border-radius:12px;color:var(--muted)}
 .nav button.on{background:transparent;color:var(--violet);box-shadow:none}
 .nav button.on svg{stroke-width:2.3}
@@ -1044,7 +1050,7 @@ html[data-theme="dark"] .md{
   --primary:#5B34E8; --primary2:#4A22D0; --primary-soft:#F1EDFF;
   --accent:#D98A00; --accent-ink:#8A5400; --accent-soft:#FCF3E2;
   --success:#0E9F6E; --success-soft:#E7F8F1;
-  --danger:#D93B5C; --danger-soft:#FCEDEF;
+  --danger:#C22F4B; --danger-soft:#FCEDEF;
   --info:#2B7FE0; --info-soft:#EAF2FD;
   --r-sm:12px; --r-md:16px; --r-lg:20px; --r-xl:26px;
   --s1:0 1px 2px rgba(20,22,31,.05);
@@ -1179,7 +1185,9 @@ html[data-theme="dark"] .md{
 .md .mode .sw.light i{background:rgba(23,16,51,.14)}
 .md .mode .sw.white i{background:rgba(23,16,51,.16)}
 .md .mode .sw.dark i{background:rgba(255,255,255,.2)}
-.md input[type=range]{accent-color:var(--primary)}
+.md input[type=range]{accent-color:var(--primary);height:44px;display:block}
+.md input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px}
+.md input[type=range]::-webkit-slider-thumb{margin-top:-7px}
 .md .rowitem{display:flex;align-items:center;gap:12px;padding:13px 0;width:100%}
 .md .rowitem+.rowitem{border-top:1px solid var(--line)}
 .md .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--s1)}
@@ -4891,7 +4899,9 @@ function skillLessonList(k) {
       const sc = sndGroupScore(l.sound);
       const all = sc[1] || 0, okn = sc[0] || 0;
       const pr = lessonRec('pron', l.id);
-      const stat = pr.done ? 'خلصت · افتحه للمراجعة' : (all && okn ? fmt(okn) + ' من ' + fmt(all) : 'لسه ما بدأتش');
+      const lp = (S.lp || {})['pron:' + l.id];
+      const partial = (lp && lp.total) ? fmt(Math.min(lp.best || 0, lp.total)) + ' من ' + fmt(lp.total) : '';
+      const stat = pr.done ? 'خلصت · افتحه للمراجعة' : (partial ? 'بدأته · ' + partial : (all && okn ? fmt(okn) + ' من ' + fmt(all) : 'لسه ما بدأتش'));
       return { id: l.id, title: l.title, tag: l.tag, what: l.tag, sub: stat, lvl: l.lvl, done: pr.done, prog: pr.done ? 100 : (all ? Math.round((okn / all) * 100) : 0) };
     }
     const us = l.units.map((n) => UNITS_N[n]).filter(Boolean);
@@ -13534,7 +13544,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.260';
+const APP_VER = '5.262';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -14185,6 +14195,21 @@ setTimeout(() => { BOOTED = true; }, 2500);   /* شبكة أمان: مفيش ق�
 
 /* ---------- boot ---------- */
 applyTheme();
+/* تنظيف عند الإقلاع: أي حالة خطأ متخزنة من نسخة قديمة تتمسح — الخطأ بيوصف لحظة مش حالة */
+try {
+  const stripErr = (o, depth) => {
+    if (!o || typeof o !== 'object' || depth > 4) return;
+    for (const k in o) {
+      const v = o[k];
+      if (v && typeof v === 'object') {
+        if (v.state === 'error') { try { delete o[k]; } catch (e) {} }
+        else stripErr(v, depth + 1);
+      }
+    }
+  };
+  stripErr(S, 0);
+  stripErr(RUN, 0);
+} catch (e) {}
 const _render = render;
 /* ⚠️ render ممنوع ينادي الموديل — أي توليد هنا بيولّد نداء مع كل رسمة. */
 render = function () { _render.apply(this, arguments); saveRunSoon(); };
@@ -14362,8 +14387,20 @@ async function cloudWipeAll() {
     const r = await cloudRest(t + '?user_id=eq.' + encodeURIComponent(uid), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }, token);
     detail[t] = { ok: r.ok, status: r.status || 0 };
   }
+  /* بعد المسح: بنسجّل reset_at على السيرفر — عشان أي جهاز تاني يعرف إن الدفتر اتمسح
+     ويمسح نسخته المحلية القديمة بدل ما يرجّعها بالمزامنة */
+  let resetAt = null;
+  try {
+    const st = await cloudRest('user_stats?on_conflict=user_id', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify([{ user_id: uid, xp: 0, streak: 0, days: {}, last_day: null, reset_at: new Date().toISOString() }])
+    }, token);
+    if (st.ok && Array.isArray(st.body) && st.body[0]) resetAt = st.body[0].reset_at || null;
+    else if (!st.ok) detail.user_stats_reset = { ok: false, status: st.status || 0 };
+  } catch (e) {}
   try { SyncQueue.clear(); } catch (e) {}
-  return { ok: Object.keys(detail).every((k) => detail[k].ok), detail };
+  return { ok: Object.keys(detail).every((k) => detail[k].ok), resetAt: resetAt, detail };
 }
 const cloudAuth = (path, opts) => cloudReq('auth/v1', path, opts);
 
