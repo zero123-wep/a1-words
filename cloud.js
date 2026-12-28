@@ -742,16 +742,23 @@ var CloudSync = {
   },
 
   async syncNow() {
-    if (this.running) return { ok: true, skipped: 'busy' };
+    /* 27أ: لو فيه مزامنة شغالة، نرجّع نفس الوعد بدل ما نرجع «busy» فورًا —
+       اللي بينتظر الـrender كان بيوصل قبل ما السحب يخلص. */
+    if (this.running) return this._p || { ok: true, skipped: 'busy' };
     this.running = true;
+    this._p = this._syncOnce();
+    try { return await this._p; } finally { this.running = false; this._p = null; }
+  },
+
+  async _syncOnce() {
     try {
       /* b36: السحب قبل الرفع — جهاز جديد بيبدأ xp صفر، فلو رفع الأول كان بيمسح رقم الحساب */
       const session = CloudAuth.session();
       const pulled = session ? await this.pull(session) : { ok: false };
       const flushed = await this.flush();
       return { ok: true, flushed: flushed, pulled: pulled, lastSync: this.lastSync };
-    } finally {
-      this.running = false;
+    } catch (e) {
+      return { ok: false, error: String((e && e.message) || e) };
     }
   },
 

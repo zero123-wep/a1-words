@@ -4149,8 +4149,8 @@ function screenBook() {
           <div class="num" style="font-size:34px;font-weight:700;line-height:1.15;margin-top:2px"><span>${fmt(n)}</span></div>
         </div>
         <div style="text-align:left">
-          <div class="lbl">خلصت اللعبة دي</div>
-          <div class="num" style="font-size:34px;font-weight:700;line-height:1.15;margin-top:2px;color:var(--success)"><span>${fmt(BOOKP.done)}</span></div>
+          <div class="lbl">خلصت في اللعبة دي</div>
+          <div class="num" style="font-size:34px;font-weight:700;line-height:1.15;margin-top:2px;color:var(--success)"><span>${fmt(Number(BOOKP.done) || 0)}</span></div>
         </div>
       </div>
       <div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:var(--success)"></i></div>
@@ -4174,7 +4174,7 @@ function screenBook() {
     </div>` : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:20px;background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
       <p style="font-weight:700;margin-top:12px;font-size:16px">خلصت اللعبة دي ✓</p>
-      <p class="sub" style="margin-top:6px">${fmt(BOOKP.done)} كلمة خرجت من الدفتر النهاردة.${total ? ' ' + cnt(total, 'mistake') + ' لسه محتاجة تكرار.' : ' الدفتر فضي تمامًا.'}</p>
+      <p class="sub" style="margin-top:6px">${fmt(Number(BOOKP.done) || 0)} كلمة خرجت من الدفتر النهاردة.${total ? ' ' + cnt(total, 'mistake') + ' لسه محتاجة تكرار.' : ' الدفتر فضي تمامًا.'}</p>
       ${(n || total) ? `<button class="btn" id="bookAgain" style="margin-top:14px;width:100%">لعبة تانية على الباقي</button>` : ''}
     </div>`}
 
@@ -5958,6 +5958,11 @@ function listenBody(it) {
       const cls = r.picked === null ? '' : i === it.a ? 'ok' : i === r.picked ? 'bad' : '';
       return `<button class="opt ${cls}" data-ans="${i}" dir="auto" ${r.picked !== null ? 'disabled' : ''}>${o}</button>`;
     }).join('')}</div>
+    ${r.picked !== null ? `<div style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px">
+      <span class="kbd" style="font-size:11px">الكلمة اللي سمعتها</span>
+      <div class="en" dir="ltr" style="font-size:19px;font-weight:800;text-align:left;margin-top:3px">${escH(String(it.say || ''))}</div>
+      ${it.q ? `<div class="kbd" style="font-size:11.5px;margin-top:4px">${bdi(String(it.q))}</div>` : ''}
+    </div>` : ''}
     ${r.picked !== null ? feedbackHtml(it) : ''}
   </div>`;
 }
@@ -7169,7 +7174,8 @@ function drillPoolFor(k, unitIds) {
 }
 /* إتمام الدرس: من سجل الإنهاء (lfSaveDone) أو من مسار الدرس اللي وصل لآخره */
 function lessonRec(k, id) {
-  const rec = (S.lessons || {})[k + ':' + id];
+  /* 27ب: السحابة ممكن ترجّع lesson_id من غير بادئة المهارة — بنقرا الشكلين */
+  const rec = (S.lessons || {})[k + ':' + id] || (S.lessons || {})[String(id)];
   if (rec && rec.done) return { done: true, score: rec.score, at: rec.at, from: 'finish' };
   const lp = (S.lp || {})[k + ':' + id];
   if (lp && lp.total && lp.best >= lp.total) return { done: true, score: null, at: lp.at, from: 'flow' };
@@ -7257,6 +7263,15 @@ function screenSkillLessons(k) {
   </div>`;
 }
 
+/* 32/39: عدد التمارين = عدد الخطوات اللي بتتنفذ فعلًا، مش عدد البنود المتاحة */
+const LF_COUNT = {};
+function lfStepCount(k, id) {
+  const key = k + ':' + id;
+  if (LF_COUNT[key] == null) {
+    try { const r = lfBuild(k, id); LF_COUNT[key] = r && r.steps ? r.steps.length : 0; } catch (e) { LF_COUNT[key] = 0; }
+  }
+  return LF_COUNT[key];
+}
 function lessonInfo(k, id) {
   if (k === 'grammar') {
     const L = gLesson(id);
@@ -7331,7 +7346,7 @@ function screenSkillLesson(k, id) {
       </button>
     </div>
     <div class="row" style="gap:8px;margin-top:12px">
-      <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:15px">${fmt(info.count || 0)}</b><div class="kbd">${k === 'grammar' ? 'سؤال' : 'تمرين'}</div></div>
+      <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:15px">${fmt(lfStepCount(k, id) || info.count || 0)}</b><div class="kbd">${k === 'grammar' ? 'سؤال' : 'تمرين'}</div></div>
       <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:15px">${info.stats}</b><div class="kbd">حالتك</div></div>
     </div>
     ${lessonVideoCard(k, id)}
@@ -13418,7 +13433,20 @@ function lfBuild(k, id) {
     steps.push({ t: 'teach', title: 'الدرس', ar: 'اتعلم الأول وبعدها اختبر نفسك.' });
   }
   steps.push({ t: 'done' });
-  return { k: k, id: id, u: u, steps: steps, i: 0, ok: 0, wrong: 0, picked: null, typed: '', res: null };
+  /* 51: خطوتين إنتاج بنفس الجملة بالحرف — التانية بتتشال (نفس السؤال مش تمرينين) */
+  const seenT = {};
+  const uniq = [];
+  steps.forEach((st) => {
+    const isProd = st && (st.t === 'write' || st.t === 'order' || st.t === 'say');
+    if (isProd) {
+      const raw = String((st.item && (st.item.model || st.item.a || st.item.say)) || st.model || st.say || st.ar || '');
+      const key = (typeof lfNorm === 'function' ? lfNorm(raw) : raw.toLowerCase().trim());
+      if (key && seenT[key]) return;
+      if (key) seenT[key] = 1;
+    }
+    uniq.push(st);
+  });
+  return { k: k, id: id, u: u, steps: uniq, i: 0, ok: 0, wrong: 0, picked: null, typed: '', res: null };
 }
 function lfSceneFor(n) {
   if (typeof SCENES === 'undefined') return null;
@@ -17478,7 +17506,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.355';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'a6d532a';
+const BUILD_SHA = 'dd0b004';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -19302,16 +19330,23 @@ var CloudSync = {
   },
 
   async syncNow() {
-    if (this.running) return { ok: true, skipped: 'busy' };
+    /* 27أ: لو فيه مزامنة شغالة، نرجّع نفس الوعد بدل ما نرجع «busy» فورًا —
+       اللي بينتظر الـrender كان بيوصل قبل ما السحب يخلص. */
+    if (this.running) return this._p || { ok: true, skipped: 'busy' };
     this.running = true;
+    this._p = this._syncOnce();
+    try { return await this._p; } finally { this.running = false; this._p = null; }
+  },
+
+  async _syncOnce() {
     try {
       /* b36: السحب قبل الرفع — جهاز جديد بيبدأ xp صفر، فلو رفع الأول كان بيمسح رقم الحساب */
       const session = CloudAuth.session();
       const pulled = session ? await this.pull(session) : { ok: false };
       const flushed = await this.flush();
       return { ok: true, flushed: flushed, pulled: pulled, lastSync: this.lastSync };
-    } finally {
-      this.running = false;
+    } catch (e) {
+      return { ok: false, error: String((e && e.message) || e) };
     }
   },
 
