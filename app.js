@@ -10319,6 +10319,7 @@ function screenProgress() {
 
     <div class="card" style="padding:11px 14px;margin-top:10px;text-align:center">
       <span class="sub" style="font-size:11.5px;font-weight:700">النسخة <span class="en" dir="ltr">${APP_VER}</span> · بناء <span class="en" dir="ltr">${BUILD_SHA}</span></span>
+      ${(S.aiLog && S.aiLog.length) ? `<div class="sub" style="font-size:11px;margin-top:6px;opacity:.85">آخر رفض مزوّد: <span class="en" dir="ltr">${escH(String(S.aiLog[0].n))} (${fmt(S.aiLog[0].s)})</span> · ${fmt((S.aiLog || []).length)} في السجل</div>` : ''}
     </div>
 
     <div class="card" style="padding:13px 14px;margin-top:10px">
@@ -11027,7 +11028,8 @@ function screenLFlow(k, id) {
         ${(res === null && typeof aiSR === 'function' && aiSR()) ? `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfmic="1">${ico('vol', 15)} اتكلم بدل ما تكتب</button>` : ''}
         ${LF.openChecking ? `<div class="fb" style="margin-top:10px"><b><span class="spin"></span> بستراجع الجملة…</b><span class="fbline">بص على القواعد والكلمات — تقدر تعدّل إجابتك في أي وقت</span></div>`
           : (res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
-            : panel + (res === false ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق تاني</button>` : ''))}
+            : panel + (res === false ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق تاني</button>`
+              : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">${ico('chev', 15)} التالي</button>`))}
         ${noteLine}
         ${(st.open || typeof aiCoachHTML !== 'function') ? '' : aiCoachHTML()}
       </div>
@@ -11408,20 +11410,17 @@ function lfOpenCheck(txt, st) {
   const local = () => {
     /* ملاحظة محلية صلبة = رفض بقاعدة اتأكدت. مفيش ملاحظة = مش بنقول «صح» من غير الموديل:
        «صح» على جملة غلط بتعلّم الغلط، و«مش قادر أراجع» بتقول الحقيقة. */
+    /* الحكم محلي دايًا: مفيش قاعدة محلية = الجملة عدّت. الموديل ملاحظات بس،
+       وغيابه مش سبب لرسالة «مش قادر أراجع» ولا لوقف الشاشة. */
     if (fatal.length) { finish(false, fatal.concat(soft).slice(0, 3), 'local'); return; }
-    LF.openChecking = false;
-    LF.res = null; LF.openNotes = []; render();
-    try { toast('مش قادر أراجع دلوقتي — جرّب تاني بعد شوية'); } catch (e) {}
+    finish(true, soft.slice(0, 3), 'local');
   };
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   LF.openChecking = true; LF.res = null; render();
   aiOpenReview(txt, st.ar || '').then((r) => {
     if (!r) {
-      /* الموديل مش متاح: لو القواعد المحلية ملقيتش غلطة، منحكمش على الطالب بالسلب */
-      if (fatal.length) { local(); return; }
-      LF.openChecking = false;
-      try { toast('مش قادر أراجع دلوقتي — جرّب تاني بعد شوية'); } catch (e) {}
-      LF.res = null; LF.openNotes = []; render();
+      /* كل المزوّدين رفضوا: القواعد المحلية هي اللي بتحكم وتكمّل — مفيش استسلام */
+      local();
       return;
     }
     /* ملاحظات الجرامر المحلية بتتضاف دايمًا — الموديل مش بديل عنها */
@@ -11526,6 +11525,30 @@ function aiEndpoint() {
   } catch (e) { return null; }
 }
 const AI_EP = [];
+/* المزوّدين المتاحين على السيرفر — كلهم دوال Edge بتاخد توكن المستخدم، مفيش مفتاح في المتصفح.
+   الترتيب هو ترتيب المحاولة: المنسّق الأول (عنده سلسلته وحدّه)، وبعده كل مزوّد لوحده. */
+const AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apiaifree', 'apisfreellm'];
+function aiEps() {
+  const out = [];
+  try {
+    if (typeof cloudReady !== 'function' || !cloudReady()) return out;
+    if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) return out;
+    const base = String(CLOUD.url).replace(/\/$/, '') + '/functions/v1/';
+    out.push({ u: base + 'coach', name: 'coach' });
+    AI_PROVIDERS.forEach((n) => out.push({ u: base + 'provider-' + n, name: 'provider-' + n }));
+  } catch (e) {}
+  return out;
+}
+/* سجل أي مزوّد بيرفض — بيتشاف في «تقدّمي» جنب رقم النسخة، مش مستخبي في الكونسول */
+function aiLogFail(name, status) {
+  try {
+    if (!S.aiLog) S.aiLog = [];
+    S.aiLog.unshift({ n: String(name || '?'), s: Number(status || 0), t: Date.now() });
+    S.aiLog = S.aiLog.slice(0, 8);
+    save();
+  } catch (e) {}
+  try { console.warn('ai provider refused: ' + name + ' (' + status + ')'); } catch (e) {}
+}
 const AI_SYS = 'You are an English tutor for an Egyptian A1 beginner. Explanations ONLY in short Egyptian colloquial Arabic (عامية مصرية). English only for the corrected sentence. Max 60 words.';
 /* الخطوة الحالية اللي المدرّب بيتكلم عنها */
 var AI_STEP = null;
@@ -11749,7 +11772,7 @@ let AI_CTL = null;
 function aiPost(ep, msgs, ms, opt) {
   const url = (ep && ep.u) ? ep.u : aiEndpoint();
   if (!url) return Promise.reject(new Error('ai-not-configured'));
-  const isFn = /\/functions\/v1\/coach$/.test(url);
+  const isFn = /\/functions\/v1\//.test(url);
   const headers = { 'Content-Type': 'application/json' };
   if (isFn) {
     headers['Authorization'] = 'Bearer ' + CloudAuth.session().access_token;
@@ -11846,12 +11869,11 @@ function tutorMsgs(msgs) {
   return arr;
 }
 async function aiCall(msgs, opt) {
-  const eps = (opt && opt.eps) || AI_EP;
+  /* السلسلة: كل مزوّد متاح بالترتيب. مفيش استسلام بعد أول فشل. */
+  const eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
   /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
   await aiFresh(6000);
-  const fnUrl = aiEndpoint();
-  if (!eps.length && !fnUrl) throw new Error('ai-not-configured');
-  if (!eps.length) eps.push({ u: fnUrl });
+  if (!eps.length) throw new Error('ai-not-configured');
   msgs = tutorMsgs(msgs);
   let last = null;
   for (let i = 0; i < eps.length; i++) {
@@ -11859,6 +11881,8 @@ async function aiCall(msgs, opt) {
       try { return await aiPost(eps[i], msgs, (opt && opt.timeout) || 15000, opt); }
       catch (e) {
         last = e;
+        /* رفض المزوّد بيتسجل باسمه — عشان السبب الحقيقي يبان بدل ما يفضل مستخبي */
+        try { aiLogFail((eps[i] && eps[i].name) || ('ep' + i), (e && e.status) || 0); } catch (e3) {}
         if (e && e.status >= 500 && a === 0) {
           /* عطل مؤقت عند المزوّد: ثانية ونص ونحاول تاني، من غير ما نعطّل المدرّب */
           await new Promise((res2) => setTimeout(res2, 1500));
@@ -14695,8 +14719,12 @@ function bind() {
           Promise.resolve(tsayJudge(heard, { ar: ask, copy: false })).then((v) => {
             if (!LF || LF.steps[LF.i] !== st || !LF.spk) return;
             if (!v) {
-              /* الموديل ما ردّش: ما بنحكمش — بنقول إننا مش قادرين نراجع دلوقتي */
-              LF.spk = Object.assign({}, LF.spk, { verdict: { unavailable: true, ok: false, notes: [] } });
+              /* كل المزوّدين رفضوا: الحكم يرجع للمحرك المحلي ويمشي — مش «مش قادر أراجع» */
+              const chk = lfSayCheck(heard, lfSaySpec(st));
+              const okL = (chk.ok !== false);
+              const nvL = { ok: okL, notes: [] };
+              if (!okL && st.tries < 2) nvL.retry = true;
+              LF.spk = Object.assign({}, LF.spk, { verdict: nvL });
               render();
               return;
             }

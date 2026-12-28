@@ -83,7 +83,8 @@ const COOLDOWN_MS = 5 * 60 * 1000;
 const coolUntil: Record<string, number> = {};
 
 function providerList(): string[] {
-  const raw = Deno.env.get('PROVIDERS') || 'gemini,groq';
+  /* كل المزوّدين المتاحين بالترتيب — مش اتنين بس. PROVIDERS في البيئة بيغلب لو موجود. */
+  const raw = Deno.env.get('PROVIDERS') || 'gemini,groq,freeai,apiaifree,apisfreellm';
   return raw.split(',').map((s) => s.trim()).filter(Boolean);
 }
 
