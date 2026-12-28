@@ -983,7 +983,8 @@ function screenHome() {
   const stepAll = live ? RUN.steps.length : 0;
   const planPct = Math.round((unitsDone / UNITS.length) * 100);
 
-  return `<div class="screen"><div class="md">
+  return `<div class="screen">
+    ${newCount() ? `<button class="card" data-go="new" style="width:100%;margin-top:10px;padding:11px 13px;text-align:right;font-family:inherit;display:flex;align-items:center;gap:9px"><span style="width:8px;height:8px;border-radius:50%;background:var(--rose);flex:none"></span><span style="font-size:13px;font-weight:700">${newCount() === 1 ? 'فيه تحديث جديد' : (newCount() === 2 ? 'فيه تحديثين جداد' : 'فيه ' + fmt(newCount()) + ' تحديثات جديدة')}</span></button>` : ''}<div class="md">
     <div class="head">
       <div class="l">
         <div class="avatar">${name ? name.slice(0, 1) : ico('user', 20)}</div>
@@ -998,7 +999,7 @@ function screenHome() {
       </div>
     </div>
 
-    <div class="homehero" style="background:linear-gradient(165deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:26px;padding:16px;color:#fff;box-shadow:0 20px 34px -24px rgba(91,52,232,.95)">
+    <div class="homehero" style="background:linear-gradient(165deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:var(--r);padding:16px;color:#fff;box-shadow:0 20px 34px -24px rgba(91,52,232,.95)">
       <div class="row" style="justify-content:space-between;gap:10px">
         <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.85)">جلسة النهاردة${live ? ' · خطوة ' + fmt(stepNow) + ' / ' + fmt(stepAll) : ''}</span>
         <span class="chip" style="height:26px;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:11.5px;padding:0 10px">${ico('clock', 13)} ${cnt(Math.max(3, Math.round(S.goal / 2.5)), 'min')}</span>
@@ -13112,7 +13113,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.316';
+const APP_VER = '5.317';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
