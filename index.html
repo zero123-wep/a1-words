@@ -5347,10 +5347,11 @@ function speechPanel(res, opts) {
      والجملة المحفوظة مش مقياس. اللي بيفضل: «تمام» أو «محتاج تصحيح» + اللي سمعناه. */
   const v = srView(res);
   const verdict = res && res.verdict ? res.verdict : null;
-  const ok = verdict ? verdict.ok : v.ok;
+  const unavail = !!(verdict && verdict.unavailable);
+  const ok = unavail ? false : (verdict ? !!verdict.ok : v.ok);
   const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : [];
-  return `<div class="fb ${ok ? 'ok' : 'bad'}">
-    <b>${ok ? 'تمام' : (verdict === null ? 'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' : 'محتاج تصحيح')}</b>
+  return `<div class="fb ${unavail ? '' : (ok ? 'ok' : 'bad')}">
+    <b>${unavail ? 'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' : (ok ? 'تمام' : 'محتاج تصحيح')}</b>
     ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}
     ${notes.slice(0, 1).map((n) => `<span class="fbline" style="margin-top:6px">${bdi(n)}</span>`).join('')}
     ${o.note ? `<span class="fbline" style="margin-top:6px">${o.note}</span>` : ''}
@@ -12028,10 +12029,26 @@ function lfWriteQuestions(id, info) {
   return out.slice(0, 3);
 }
 
+/* نوع خطوة النطق من بيانات السؤال نفسها:
+   self/situation = سؤال مفتوح → «إجابة» (الحكم على السؤال، مفيش جملة نموذجية)
+   best/order/fix/tense/rephrase = فيه جملة مطلوبة → «تقليد» (مقارنة بالنص، من غير نسبة) */
+function lfSayKind(q) {
+  const t = q && q.type;
+  return (t === 'self' || t === 'situation') ? 'answer' : 'copy';
+}
+/* حكم الموديل → اللي الشاشة بتعرضه: تمام / محتاج تصحيح / مش قادر أراجع دلوقتي */
+function lfSayVerdict(v) {
+  if (!v) return { unavailable: true, ok: false, notes: [] };
+  const bad = (v.answers === false || v.correct === false);
+  return { ok: !bad, notes: bad ? [v.why || v.hint || 'الجملة مش بتجاوب على السؤال. جرّب رد مباشر على اللي اتطلب.'] : [] };
+}
 function lfStepFromQ(q, k) {
   const base = { gen: 1, qtype: q.type, typeLabel: (LF_TYPES[q.type] || {}).label || '' };
   if (q.say) return Object.assign({}, base, { t: 'mcq', item: { q: q.ar, opts: q.opts, a: q.a, why: q.why }, say: q.say });
-  if (k === 'speak') return Object.assign({}, base, { t: 'say', item: { q: q.ar, model: q.model, ar: '', tip: q.why || '' } });
+  if (k === 'speak') return Object.assign({}, base, { t: 'say',
+    /* نوع «إجابة» (سؤال مفتوح: self/situation) بيتحكم على السؤال، ونوع «تقليد» بيتقارن بالنص */
+    answerType: lfSayKind(q) === 'answer',
+    item: { q: q.ar, model: q.model, ar: '', tip: q.why || '' } });
   if (q.type === 'best') return Object.assign({}, base, { t: 'mcq', item: { q: q.ar, opts: q.opts, a: q.a, why: q.why } });
   if (q.type === 'order') return Object.assign({}, base, { t: 'order', item: { ar: q.ar, words: lfShuffle(String(q.model).replace(/[.!?]$/, '').split(/\s+/)), a: q.model, why: q.why } });
   const fix = !!q.given;
@@ -12101,7 +12118,9 @@ function lfBuild(k, id) {
     steps.push({ t: 'rec', ar: 'سجّل الجملة دي وقارنها بالأصل', say: (pronItems[0] && pronItems[0].say) || 'thank you' });
   } else if (k === 'speak') {
     steps.push({ t: 'teach', why: why, title: 'قبل ما تتكلم', ar: 'كل موقف له جمل جاهزة. اسمع النموذج، وبعدها قوله بنفسك — مش لازم تكون مثالي.' });
-    (sec.items || []).slice(0, 1).forEach((x) => steps.push({ t: 'say', item: x }));
+    /* بنود الدرس شكلها {hint, model}: لازم تتحوّل لنفس شكل بند البنك عشان الشاشة تلاقي السؤال */
+    (sec.items || []).slice(0, 1).forEach((x) => steps.push({ t: 'say', answerType: false,
+      item: { q: x.q || x.hint || x.ar || '', model: x.model || x.say || '', ar: '', tip: x.why || '' } }));
     /* موقفين من البنك عشان مايتكررش نفس الثلاث جمل في كل درس */
     lfBankPick('speak', id, 2).forEach((q) => steps.push(lfStepFromQ(q, 'speak')));
   } else if (k === 'word') {
@@ -12389,18 +12408,19 @@ function screenLFlow(k, id) {
     /* رسالة الفشل نتيجة محاولة حقيقية في الجلسة دي — مش حالة مشتقة من تقدم متخزن */
     if (res && res.state === 'error' && !LF._tried) res = null;
     const done = !!(res && res.state === 'done');
-    const showModel = done || LF.showModel;
+    /* نوع «إجابة»: مفيش جملة نموذجية أصلًا — السؤال هو المطلوب */
+    const showModel = !st.answerType && (done || LF.showModel);
     return `<div class="screen">${head}
       <div class="card" style="padding:16px;margin-top:8px">
         <b style="font-size:14px">${it.q}</b>
         ${it.tip ? `<p class="kbd" dir="rtl" style="margin-top:6px">${bdi(it.tip)}</p>` : ''}
         <button class="rec ${res && res.state === 'listening' ? 'on' : ''}" data-lfsay>${res && res.state === 'listening' ? 'بسمعك… اتكلم' : (done ? 'سجّل تاني' : 'سجّل وقولها بصوتك')}</button>
         ${speechPanel(res, { best: LF.spkBest || 0 })}
-        ${showModel ? `<div class="model">
+        ${(st.answerType && done) ? '' : (showModel ? `<div class="model">
           <div class="between"><span class="kbd">الجملة اللي هتقولها</span><button class="spk sm" data-lfplay="${String(it.model).replace(/"/g, '&quot;')}">${ico('vol', 15)}</button></div>
           <b class="en" dir="ltr" style="font-size:16px;display:block;margin-top:6px">${it.model}</b>
           ${it.ar ? `<div class="kbd" style="margin-top:4px">${it.ar}</div>` : ''}
-        </div>` : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة</button>`}
+        </div>` : (st.answerType ? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة</button>`))}
         ${(done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`}
       </div>
     </div>`;
@@ -14129,28 +14149,27 @@ function tsayGrade(said) {
   const finish = (v) => {
     if (TSAY !== S0 || S0.list[S0.i] !== item) return;
     S0.busy = false;
-    S0.res = { ok: v.ok, kind: v.kind, pct: v.pct, heard: txt, say: v.say || '', why: v.why || '', wrong: v.wrong || '', hint: v.hint || '', notes: v.notes || [], src: v.src || 'ai' };
+    S0.res = { ok: v.ok, kind: v.kind, unavailable: !!v.unavailable, heard: txt, say: v.say || '', why: v.why || '', wrong: v.wrong || '', hint: v.hint || '', notes: v.notes || [], src: v.src || 'ai' };
     S0.modal = true;
     S0.tries = (S0.tries || 0) + 1;
     if (!S0.res.sayAr && item && item.sayAr) S0.res.sayAr = item.sayAr;   /* مخزّنة مع الجملة */
-    if (v.ok) { try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
+    if (v.ok === true) { try { sfx('ok'); haptic(12); } catch (e) {} } else if (v.ok === false) { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
     render();
     tsayTr(S0.res);
   };
-  /* النسبة على درجتين: جاوب المطلوب؟ (الأساس) + الجملة سليمة؟ + النطق */
+  /* حكم واحد: جاوب المطلوب ولا لأ + تصحيح جملته هو. مفيش نسبة ومفيش «كلمات زيادة». */
   const combine = (r) => {
-    const aim = String(item.ar || '');
     if (r.answers === false) {
-      return { ok: false, kind: 'off', pct: 25, say: r.say, why: r.why, wrong: r.wrong, hint: r.hint || ('الجملة مش بتجاوب على المطلوب. المطلوب: ' + aim), src: 'ai' };
+      return { ok: false, kind: 'off', say: r.say, why: r.why, wrong: r.wrong, hint: r.hint || 'الجملة مش بتجاوب على السؤال. جرّب رد مباشر على اللي اتطلب.', src: 'ai' };
     }
     if (r.correct === false) {
-      return { ok: false, kind: 'wrong', pct: 60, say: r.say, why: r.why, wrong: r.wrong, hint: r.hint, src: 'ai' };
+      return { ok: false, kind: 'wrong', say: r.say, why: r.why, wrong: r.wrong, hint: r.hint, src: 'ai' };
     }
-    return { ok: true, kind: 'ok', pct: 100, say: r.say, why: r.why, hint: r.hint, src: 'ai' };
+    return { ok: true, kind: 'ok', say: r.say, why: r.why, hint: r.hint, src: 'ai' };
   };
+  /* مفيش موديل: مفيش حكم على المعنى. مقارنة محلية بنص محفوظ مش مقياس لإجابة مفتوحة. */
   const local = () => {
-    const ok = pron >= 70;
-    finish({ ok: ok, kind: ok ? 'ok' : 'wrong', pct: ok ? 100 : 60, say: '', hint: ok ? '' : 'مش متأكد إن الجملة جاوبت على المطلوب. راجعها وجرّب تاني.', src: 'local' });
+    finish({ ok: null, kind: 'unknown', unavailable: true, say: '', hint: '', src: 'local' });
   };
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   tsayJudge(txt, item).then((r) => { if (r) finish(combine(r)); else local(); }).catch(() => local());
@@ -14271,49 +14290,8 @@ function tsaySpkPanel(spk) {
 /* مودال النتيجة — بالأرقام والألوان اللي في مواصفات التصميم */
 /* ---------- كارت تصحيح «موقف كلام»: الفرق الحقيقي بس + قاعدة مشتقة من الجملة ---------- */
 function tsayToks(x) { return String(x || '').toLowerCase().replace(/[.,!?;:]/g, '').split(/\s+/).filter(Boolean); }
-function tsayDiff(heard, target) {
-  const h = tsayToks(heard), t = tsayToks(target);
-  const same = h.length === t.length && h.every((w, i) => w === t[i]);
-  const sortSame = h.slice().sort().join(' ') === t.slice().sort().join(' ');
-  const positional = t.reduce((n, w, i) => n + (h[i] === w ? 1 : 0), 0);
-  const overlap = t.filter((w) => h.indexOf(w) > -1).length;
-  const missing = t.filter((w) => h.indexOf(w) < 0);
-  const extra = h.filter((w) => t.indexOf(w) < 0);
-  /* ترتيب = مفيش ولا كلمة في مكانها الصح، لكن الكلمات نفسها موجودة */
-  const type = same ? 'ok'
-    : sortSame ? 'order'
-    : (positional === 0 && overlap >= 2) ? 'order'
-    : (missing.length && !extra.length) ? 'missing'
-    : (extra.length && !missing.length) ? 'extra'
-    : 'word';
-  const raw = String(target || '').trim().split(/\s+/).filter(Boolean);
-  let rule = '';
-  if (type === 'order' && raw.length >= 3) {
-    rule = 'الفاعل (' + raw[0] + ') بعدين الفعل (' + raw[1] + ') بعدين المفعول (' + raw.slice(2).join(' ') + ')';
-    if (extra.length) rule += ' · وكمان «' + extra.join(' · ') + '» مش صح هنا';
-  } else if (type === 'missing') rule = 'ناقص في جملتك: ' + missing.join(' · ');
-  else if (type === 'extra') rule = 'زيادة مش محتاجة: ' + extra.join(' · ');
-  else if (type === 'word') {
-    const pairs = extra.map((w, i) => w + ' ← ' + (missing[i] || missing[0] || ''));
-    rule = 'استبدل: ' + (pairs.length ? pairs.join(' · ') : (missing.join(' · ') || extra.join(' · ')));
-  }
-  const label = { ok: 'سليمة', order: 'الترتيب مقلوب', missing: 'ناقصة كلمة', extra: 'فيها زيادة', word: 'كلمة مش مناسبة' }[type];
-  return { type, label, rule, missing, extra, positional, overlap };
-}
 
 /* الهايلايت على الفرق الحقيقي بس: كلمة موجودة في الصح في نفس مكانها مش بتتحمر */
-function tsayMark(heard, target) {
-  const h = String(heard || '').split(/\s+/).filter(Boolean);
-  const t = tsayToks(target);
-  return h.map((w, i) => {
-    const clean = tsayToks(w)[0] || '';
-    const samePos = t[i] === clean;
-    const anywhere = t.indexOf(clean) > -1;
-    if (samePos) return escH(w);
-    if (anywhere) return '<span style="text-decoration:underline;text-decoration-style:dotted;color:var(--muted)">' + escH(w) + '</span>';
-    return '<span style="color:var(--on-rose);text-decoration:line-through">' + escH(w) + '</span>';
-  }).join(' ');
-}
 /* «أحسن» و«أقوى» لازم يظهروا دايمًا في كارت الغلط: لو الموديل رجّع نفس «الصح» أو سابهم فاضيين،
    بنبنيهم من قوالب إنجليزية ثابتة — والقالب المحلي بيضمن إن «أحسن» ≠ «الصح». */
 function tsayAlt(fix, kind) {
@@ -14330,16 +14308,6 @@ function tsayAlt(fix, kind) {
   }
   if (chunk) return 'I was wondering if I could get ' + chunk + '.';
   return s0 + ', if that\'s okay.';
-}
-function tsayPick(fix, model, kind) {
-  const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-  const cands = [String(model || '').trim(), tsayAlt(fix, kind)];
-  if (kind === 'better') {
-    const m = String(fix || '').match(/\b(?:want|need|would like|'d like|get|have|order|buy|book|pay)\b\s+(.+)$/i);
-    if (m) cands.push('I\'d like ' + String(m[1]).replace(/^(to|for)\s+/i, '').trim() + ', please.');
-  }
-  for (const c of cands) { if (c && norm(c) !== norm(fix)) return c; }
-  return '';
 }
 function tsayModalHtml(S0) {
   const res = S0.res;
@@ -14360,41 +14328,25 @@ function tsayModalHtml(S0) {
       <div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1" style="touch-action:manipulation">جرّب تاني</button></div>
     </div></div>`;
   }
-  const ok = res.ok;
+  /* حكم واحد بس: «تمام» / «محتاج تصحيح» / «مش قادر أراجع دلوقتي».
+     مفيش نسبة، ومفيش جملة جاهزة، ومفيش «كلمات زيادة». */
+  const unavail = !!res.unavailable || res.ok === null || res.ok === undefined;
+  const ok = res.ok === true;
   const heard = String(res.heard || '');
-  /* «الصح» = تصحيح جملته هو (مش الإجابة النموذجية للموقف) */
-  const fix = String(res.say || heard || '');
-  const D = tsayDiff(heard, fix);
+  const fix = String(res.say || '').trim();
   const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-  const better = tsayPick(fix, res.better, 'better');
-  const stronger = tsayPick(fix, res.stronger, 'stronger');
-  const modelAns = String(res.model || (S0.list && S0.list[S0.i] && S0.list[S0.i].say) || '').trim();
-  const row = (label, val, en) => val ? `<div style="display:flex;gap:8px;margin-top:7px;align-items:baseline">
-      <span class="kbd" style="font-size:11px;flex:none;min-width:56px">${label}</span>
-      <span style="${en ? 'direction:ltr;text-align:left;font-weight:700;' : ''}font-size:13px;line-height:1.85">${en ? val : bdi(val)}</span></div>` : '';
-  const whyLine = ok ? '' : (D.type === 'order' ? 'الترتيب مقلوب — الكلمات موجودة بس مكانها مش صح'
-    : D.type === 'missing' ? 'فيه كلمة ناقصة'
-    : D.type === 'extra' ? 'فيه كلمة زيادة مش محتاجها'
-    : D.type === 'word' ? 'الكلمات مش اللي الموقف بيطلبها'
-    : String(res.why || 'محتاج تعديل'));
+  const note = (ok || unavail) ? '' : String(res.why || res.hint || '').trim();
+  const box = (label, val) => `<div style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px">
+      <span class="kbd" style="font-size:11px">${label}</span>
+      <div dir="ltr" style="font-size:13.5px;font-weight:700;text-align:left;margin-top:3px">${escH(val)}</div>
+    </div>`;
   return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
-    ${badge(ok ? 'ok' : 'mid', ok ? 'check' : 'pen')}
-    <div dir="ltr" style="font-size:34px;line-height:1;font-weight:800;text-align:center;letter-spacing:-.5px;color:${ok ? 'var(--on-mint)' : 'var(--on-amber)'}">${pctv(res.pct)}<small style="font-size:16px">٪</small></div>
-    <div style="font-size:16px;line-height:1.5;font-weight:800;text-align:center;margin:8px 0 0">${ok ? 'تمام! إجابتك صح' : (D.type === 'order' ? 'الترتيب محتاج تعديل' : 'قريب — محتاج تعديل')}</div>
-    <div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:4px 0 0">${ok ? 'جملة كاملة وواضحة، كمّل كده' : D.label}</div>
-    ${lbl('تصحيح جملتك')}
-    <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px">
-      ${ok ? row('الحكم', 'مفيش غلط — جملتك سليمة', false) : row('الغلط', tsayMark(heard, fix), true)}
-      ${ok ? '' : row('ليه', whyLine, false)}
-      ${row('الصح', escH(fix), true)}
-      ${ok ? '' : row('أحسن', escH(better), true)}
-      ${ok ? '' : row('أقوى', escH(stronger), true)}
-      ${ok ? '' : row('تفتكرها', D.rule || 'ركّز على ترتيب الجملة: فاعل ← فعل ← مفعول', false)}
-    </div>
-    ${(!ok && modelAns && norm(modelAns) !== norm(fix)) ? `<div style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px">
-      ${row('الموقف', 'الموقف كان بيطلب جملة زي دي — إنجليزي سليم برضه:', false)}
-      <div dir="ltr" style="font-size:14px;font-weight:700;text-align:left;margin-top:4px">${escH(modelAns)}</div>
-    </div>` : ''}
+    ${badge(unavail ? 'none' : (ok ? 'ok' : 'mid'), unavail ? 'micoff' : (ok ? 'check' : 'pen'))}
+    <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${unavail ? 'مش قادر أراجع دلوقتي' : (ok ? 'تمام' : 'محتاج تصحيح')}</div>
+    ${unavail ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:6px 0 0">المراجعة مش متاحة دلوقتي، فمفيش حكم على إجابتك. جرّب تاني بعد شوية.</div>` : ''}
+    ${heard ? box('اللي سمعته', heard) : ''}
+    ${(!ok && !unavail && fix && norm(fix) !== norm(heard)) ? box('جملتك بالصح', fix) : ''}
+    ${note ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:10px 0 0">${bdi(note)}</div>` : ''}
     ${ok ? acts('ok', false) : acts('retry', true)}
   </div></div>`;
 }
@@ -14411,7 +14363,7 @@ function screenTSay() {
       ${hrow}
       <div class="card" style="padding:18px;margin-top:6px;text-align:center;border-radius:20px">
         <b style="font-size:16px">خلصت «${bdi(t.ar)}»</b>
-        <p class="sub" style="margin-top:8px;line-height:1.9">قلت ${fmt(total)} جملة بصوتك. نسبة الموضوع: ${pctv(pr.pct)}٪</p>
+        <p class="sub" style="margin-top:8px;line-height:1.9">قلت ${fmt(total)} جملة بصوتك في الموضوع ده.</p>
         <div style="display:flex;gap:10px;margin-top:16px">
           <button class="btn ghost" style="flex:1;height:52px;border-radius:16px" data-go="talk">موضوع تاني</button>
           <button class="btn primary" style="flex:1;height:52px;border-radius:16px" data-tsaystart="${t.id}">جولة تانية</button>
@@ -14424,8 +14376,8 @@ function screenTSay() {
   const micOK = !!aiSR();
   const listening = !!(S0.spk && S0.spk.state === 'listening');
   const micBg = listening ? 'var(--violet2)' : 'var(--violet)';
-  const pct = (res && res.pct != null) ? ' · ' + fmt(res.pct) + '٪' : '';
-  const okLabel = res ? (res.kind === 'off' ? 'مش جاوبت المطلوب' : res.kind === 'wrong' ? 'محتاجة تعديل' : ((res.pct != null && res.pct < 95) ? 'مقبول' : 'تمام')) : '';
+  const pct = '';
+  const okLabel = res ? (res.unavailable ? 'مش قادر أراجع دلوقتي' : (res.kind === 'off' || res.kind === 'wrong' || res.ok !== true) ? 'محتاج تصحيح' : 'تمام') : '';
   return `<div class="screen">
     ${hrow}
     <div class="qbar" style="height:6px;margin-bottom:14px"><i style="width:${Math.round((S0.i / total) * 100)}%"></i></div>
@@ -14439,7 +14391,7 @@ function screenTSay() {
     ${(!res || listening) ? `<p style="font-size:11.5px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${listening ? 'بسمعك… دوس لما تخلص' : 'دوس واتكلم، ولما تخلص دوس تاني'}</p>` : ''}` : ''}
     ${S0.busy ? `<div class="fb" style="margin-top:14px"><b>بستراجع اللي قلته…</b><span class="fbline">لحظة</span></div>` : ''}
     ${res ? `<div style="margin-top:22px">
-      <span class="fb ${res.ok ? 'ok' : 'bad'}" style="display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;width:auto;font-size:12.5px;font-weight:800;margin-top:0">${okLabel}${pct}</span>
+      <span class="fb ${res.unavailable ? '' : (res.ok ? 'ok' : 'bad')}" style="display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;width:auto;font-size:12.5px;font-weight:800;margin-top:0">${okLabel}${pct}</span>
       ${res.heard ? `<div style="margin-top:10px;padding:10px 13px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)">
         <span style="font-size:11.5px;color:var(--muted);font-weight:700">اللي سمعته:</span>
         <span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:700;margin-top:3px">${escH(res.heard)}</span>
@@ -15996,6 +15948,34 @@ function bind() {
         LF.spkBest = Math.max(LF.spkBest || 0, res.score || 0);
         st.spkBest = LF.spkBest;
         skHit('speak', (res.score || 0) >= 0.7);
+        const heard = String(res.heard || '');
+        const item = st.item || {};
+        const ask = item.q || st.ar || '';
+        const miss = { verdict: lfSayVerdict(null) };
+        const judged = st.answerType || (typeof aiOnline === 'function' && aiOnline());
+        if (judged && typeof tsayJudge === 'function') {
+          /* «إجابة»: المطلوب هو السؤال. «تقليد»: المطلوب هو الجملة اللي قدامه.
+             الحكم على المطلوب مش على التشابه مع جملة محفوظة. */
+          LF.spk = Object.assign({}, res, { verdict: null });
+          render();
+          tsayJudge(heard, { ar: ask, say: st.answerType ? 'answer the question in a full English sentence' : String(item.model || '') }).then((v) => {
+            if (!LF || LF.steps[LF.i] !== st) return;
+            LF.spk = Object.assign({}, res, { verdict: lfSayVerdict(v) });
+            render();
+          }).catch(() => { LF.spk = Object.assign({}, res, miss); render(); });
+          return;
+        }
+        /* «تقليد» من غير موديل: المقارنة بالنص شغالة محليًا — من غير نسبة ولا «كلمات زيادة» */
+        if (!st.answerType) {
+          const v = srView(res);
+          LF.spk = Object.assign({}, res, { verdict: { ok: v.ok, notes: [] } });
+          render();
+          return;
+        }
+        /* «إجابة» من غير موديل: مفيش حكم */
+        LF.spk = Object.assign({}, res, miss);
+        render();
+        return;
       }
       LF.spk = res;
       render();

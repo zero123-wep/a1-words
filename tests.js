@@ -1143,7 +1143,8 @@ function lfChecker() {
   };
   const src = ['LF_VSET', 'LF_FUNC', 'LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB'].map(grabC).join('\n')
     + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict'].map(grabF).join('\n')
-    + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNormTxt };';
+    + ['lfSayKind', 'lfSayVerdict'].map(grabF).join('\n')
+    + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNormTxt, lfSayKind, lfSayVerdict };';
   return { M: new Function('WORDS', src)(WORDS), WORDS, html };
 }
 const LFG = lfChecker();
@@ -1266,4 +1267,116 @@ check('مفيش دالة معرّفة مرتين في نفس النطاق (lfIsV
   cnames.forEach((n) => { if (cseen[n]) { if (cdup.indexOf(n) < 0) cdup.push(n); } else cseen[n] = 1; });
   assert(cdup.length === 0, 'ثوابت مكررة: ' + cdup.join(' · '));
   return names.length + ' دالة · ' + cnames.length + ' ثابت · مفيش تكرار';
+});
+
+/* ---------- شاشة النطق: نوع «إجابة» ونوع «تقليد» ---------- */
+check('تصنيف خطوة النطق من بيانات السؤال: self/situation = إجابة، والباقي = تقليد', () => {
+  const K = LFG.M.lfSayKind;
+  [['self', 'answer'], ['situation', 'answer'], ['best', 'copy'], ['order', 'copy'], ['fix', 'copy'], ['tense', 'copy'], ['rephrase', 'copy']]
+    .forEach(([t, want]) => assert(K({ type: t }) === want, t + ' اتصنّف ' + K({ type: t }) + ' مش ' + want));
+  assert(K(null) === 'copy', 'سؤال فاضي اتصنّف إجابة');
+  return '7 أنواع';
+});
+
+check('بيانات حقيقية: «قول إنت ساكن فين» نوعه self وبيتصنّف إجابة', () => {
+  const h = LFG.html;
+  assert(/type: 'self', ar: 'قول إنت ساكن فين\.'/.test(h), 'البند مش موجود في البنك كنوع self');
+  assert(LFG.M.lfSayKind({ type: 'self' }) === 'answer', 'البند اتصنّف تقليد');
+  assert(/type: 'best', ar:/.test(h), 'مفيش بنك نوع best (نوع التقليد)');
+  return 'self → answer';
+});
+
+check('حكم الموديل: الخمس جمل + مفيش موديل', () => {
+  const V = LFG.M.lfSayVerdict;
+  const cases = [
+    ['I live in Giza', { answers: true, correct: true }, true],
+    ['I live in Cairo with my family', { answers: true, correct: true }, true],
+    ["I don't live in Giza", { answers: false, correct: true, hint: 'جاوب على السؤال' }, false],
+    ['Giza', { answers: false, correct: true }, false],
+    ['I like football', { answers: false, correct: true }, false],
+  ];
+  cases.forEach(([said, v, want]) => {
+    const r = V(v);
+    assert(r.ok === want, said + ' → ' + r.ok + ' مش ' + want);
+    assert(r.unavailable !== true, said + ' اتحسب مش متاح');
+    if (!want) assert(r.notes.length === 1 && r.notes[0], said + ': مفيش ملاحظة واحدة');
+    if (want) assert(r.notes.length === 0, said + ': فيه ملاحظة مع «تمام»');
+  });
+  const none = V(null);
+  assert(none.unavailable === true && none.ok === false, 'مفيش موديل → لازم «مش قادر أراجع دلوقتي»');
+  return '5 جمل + حالة عدم التوفر';
+});
+
+check('شاشة say: نوع «إجابة» ما بيعرضش جملة إنجليزية ولا «وريّني الإجابة»', () => {
+  const h = LFG.html;
+  assert(/const showModel = !st\.answerType && \(done \|\| LF\.showModel\);/.test(h), 'showModel مش محجوب لنوع الإجابة');
+  assert(/st\.answerType \? '' : `<button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfshow="1">وريّني الإجابة<\/button>`/.test(h), 'زر «وريّني الإجابة» لسه بيظهر لنوع الإجابة');
+  assert(/الجملة اللي هتقولها/.test(h), 'عنوان جملة التقليد اتشال');
+  assert(/const judged = st\.answerType \|\| \(typeof aiOnline === 'function' && aiOnline\(\)\);/.test(h), 'الهاندلر مش بيفرّق بين النوعين');
+  assert(/tsayJudge\(heard, \{ ar: ask, say: st\.answerType \?/.test(h), 'الحكم مش مبني على السؤال/الجملة');
+  assert(/if \(!st\.answerType\) \{\n          const v = srView\(res\);/.test(h), 'نوع التقليد مش بيرجع للمقارنة المحلية');
+  assert(/item: \{ q: x\.q \|\| x\.hint \|\| x\.ar \|\| '', model: x\.model \|\| x\.say \|\| ''/.test(h), 'بند الدرس مش متطبَّع');
+  return '6 مواضع';
+});
+
+check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» ولا «كلمة زيادة»', () => {
+  const h = LFG.html;
+  const mod = h.slice(h.indexOf('function tsayModalHtml('), h.indexOf('function screenTSay('))
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');   /* التعليقات مش عرض */
+  assert(mod.length > 500, 'tsayModalHtml مش موجودة');
+  assert(!/pct/.test(mod), 'لسه فيه pct في مودال النطق');
+  assert(!/نموذجية|الموقف كان بيطلب/.test(mod), 'لسه بيعرض إجابة نموذجية');
+  assert(!/كلمة زيادة|كلمات زيادة/.test(mod), 'لسه بيقول «كلمات زيادة»');
+  assert(/مش قادر أراجع دلوقتي/.test(mod), 'حالة عدم توفر الموديل مش معروضة');
+  assert(/تمام/.test(mod) && /محتاج تصحيح/.test(mod), 'الحكمين مش موجودين');
+  const scr = h.slice(h.indexOf('function screenTSay('), h.indexOf('function screenTSay(') + 4000);
+  assert(!/res\.pct/.test(scr), 'شاشة TSAY لسه بتقرا res.pct');
+  return 'مودال + شاشة';
+});
+
+check('tsayJudge بيسأل «جاوب المطلوب؟» — مش تشابه بجملة محفوظة', () => {
+  const h = LFG.html;
+  const j = h.slice(h.indexOf('async function tsayJudge('), h.indexOf('function tsayGrade('));
+  assert(/does his sentence do the job that was asked/.test(j), 'السؤال الحاكم مش موجود');
+  assert(!/similar|تشابه|شبه/i.test(j), 'لسه بيسأل عن التشابه');
+  assert(/ANSWER[S]? only in these four lines|Answer only in these four lines/.test(j), 'شكل الرد اتغيّر');
+  return 'ok';
+});
+
+check('TSAY: مفيش موديل = مفيش حكم (مش «تمام» ومش نسبة)', () => {
+  const h = LFG.html;
+  const g = h.slice(h.indexOf('function tsayGrade('), h.indexOf('function tsayListen('));
+  assert(/finish\(\{ ok: null, kind: 'unknown', unavailable: true/.test(g), 'المسار المحلي لسه بيحكم');
+  assert(!/pct: /.test(g), 'لسه بيرجّع pct');
+  return 'ok';
+});
+
+check('مسار الشاشة: كل خطوة say بتطلع بسؤال مكتوب — مفيش undefined', () => {
+  const h = LFG.html;
+  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
+  const grabF = (n) => {
+    const at = h.indexOf('\nfunction ' + n + '(');
+    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
+    const open = h.indexOf('{', at);
+    let depth = 0;
+    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
+    throw new Error('الدالة ' + n + ' مش مقفولة');
+  };
+  const src = [grabC('LF_TYPES'), grabC('LFBANK'), grabF('lfSayKind'), grabF('lfShuffle'), grabF('lfStepFromQ')].join('\n')
+    + '\nreturn { lfStepFromQ: lfStepFromQ, LFBANK: LFBANK };';
+  const M = new Function(src)();
+  const bad = [];
+  M.LFBANK.speak.forEach((q) => {
+    const st = M.lfStepFromQ(q, 'speak');
+    if (st.t !== 'say') bad.push('مش خطوة نطق: ' + q.ar);
+    if (st.answerType !== true) bad.push('سؤال مفتوح اتصنّف تقليد: ' + q.ar);
+    if (!st.item || !String(st.item.q || '').trim()) bad.push('مفيش سؤال مكتوب: ' + q.ar);
+    if (/undefined/.test(JSON.stringify(st.item))) bad.push('undefined في البند: ' + q.ar);
+  });
+  const cp = M.lfStepFromQ({ type: 'rephrase', ar: 'قول الجملة دي.', model: 'What time is it?', why: 'What time + is' }, 'speak');
+  if (cp.answerType !== false) bad.push('سؤال التقليد اتصنّف إجابة');
+  if (!String(cp.item.q || '').trim()) bad.push('سؤال التقليد مفيش مكتوب');
+  if (cp.item.model !== 'What time is it?') bad.push('جملة التقليد مش محفوظة');
+  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
+  return M.LFBANK.speak.length + ' بند إجابة + بند تقليد';
 });
