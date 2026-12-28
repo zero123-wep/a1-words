@@ -2487,8 +2487,8 @@ check('b33: كل درس ليه قاعدة، والبرومبت بيطابق با
   assert(rules >= 39, 'عدد القواعد قليل: ' + rules);
   assert(/القاعدة: ' \+ l\.rule/.test(src), 'القواعد مش داخلة القايمة اللي بتتبعت للموديل');
   assert(/whose RULE is the thing that fixes his mistake/.test(src), 'مفيش أمر صريح يطابق بالقاعدة');
-  assert(/lesson\":\"none/.test(src), 'مفيش مسار «مفيش درس مطابق»');
-  assert(/norm\(o\.rule\) !== norm\(rule\)/.test(src), 'مفيش حارس يطابق القاعدة المرجّعة');
+  assert(/lesson_id\":\"none/.test(src), 'مفيش مسار «مفيش درس مطابق»');
+  assert(/o\.lesson_id \|\| o\.id/.test(src), 'مفيش حارس بيتحقق من lesson_id');
   assert(/مش مطابق\|مفيش درس\|أقرب درس/.test(src), 'مفيش حارس على كلام «مش مطابق»');
   return rules + ' قاعدة + مطابقة بالقاعدة';
 });

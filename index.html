@@ -1552,6 +1552,8 @@ body.has-updbar .md,body.has-updbar .screen{padding-top:58px}
 .svask button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--sunken);color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .svask button.yes{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
 .svc{position:relative}
+.svres{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.svres.one{min-height:calc(100dvh - 340px);justify-content:center}
 .aidot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-inline-end:7px;vertical-align:middle}
 .aidot.on{background:#22c55e}
 .svopen2{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -2807,7 +2809,8 @@ function recoMistakes(limit) {
     keys.slice(0, limit || 50).forEach((id) => {
       const m = S.mistakes[id] || {};
       const w = BYID[id];
-      out.push({ word: w ? w.en : id, wrote: String(m.s || '').slice(0, 80), right: String(m.c || (w ? w.en : '')).slice(0, 80) });
+      out.push({ word: w ? w.en : id, said: String(m.s || '').slice(0, 90), right: String(m.c || (w ? w.en : '')).slice(0, 90),
+        kind: String(m.kind || m.k || '').slice(0, 40), reason: String(m.reason || m.r || m.rule || '').slice(0, 120), at: Number(m.t || 0) });
     });
   } catch (e) {}
   return out;
@@ -2827,13 +2830,15 @@ function recoParse(raw) {
   try {
     const o = JSON.parse(s.slice(i, j + 1));
     if (!o || typeof o !== 'object') return null;
-    return { skill: String(o.skill || '').trim(), lesson: String(o.lesson || '').trim(), rule: String(o.rule || '').replace(/\s+/g, ' ').trim(), line: String(o.line || '').replace(/\s+/g, ' ').trim() };
+    const lid = String(o.lesson_id || o.id || '').replace(/[\[\]\"'`]/g, '').trim();
+    return { lesson_id: lid, evidence: String(o.evidence || '').replace(/\s+/g, ' ').trim(), skill: String(o.skill || '').trim(), lesson: String(o.lesson || '').trim(), rule: String(o.rule || '').replace(/\s+/g, ' ').trim(), line: String(o.line || '').replace(/\s+/g, ' ').trim() };
   } catch (e) { return null; }
 }
 /* مطابقة الدرس: بالعنوان أو بالمعرّف — ولا حاجة، الرد بيترفض */
 function recoFind(o) {
   const cat = recoCatalog();
-  const want = String(o.lesson || '').toLowerCase().trim();
+  const wid = String((o && (o.lesson_id || o.id)) || '').trim();
+  const want = (wid || String((o && o.lesson) || '')).toLowerCase().trim();
   if (!want) return null;
   for (const s of cat) {
     for (const l of s.lessons) {
@@ -2873,7 +2878,7 @@ function recoFresh() {
   if (!recoLineOk(r.line)) return null;
   const hit = recoFind({ lesson: r.title });
   if (!hit) return null;
-  return { k: hit.k, id: hit.id, title: hit.title, skill: hit.skill, line: r.line };
+  return { k: hit.k, id: hit.id, title: hit.title, skill: hit.skill, line: r.line, ev: String(r.ev || '') };
 }
 function recoKick() {
   try {
@@ -2887,13 +2892,15 @@ function recoKick() {
     const catTxt = f.cat.map((s) => s.name + ':\n' + s.lessons.map((l) => '  - ' + l.title + (l.done ? ' (خلصه)' : '') + ' → القاعدة: ' + l.rule).join('\n')).join('\n');
     const covTxt = f.cov.map((c) => c.skill + ' ' + c.lessonsDone + '/' + c.lessonsTotal + (c.daysSinceLastOpen == null ? ' (ما اتفتحش)' : ' (آخر فتح قبل ' + c.daysSinceLastOpen + ' يوم)')).join(' · ');
     const misTxt = f.mistakes.length
-      ? f.mistakes.map((m) => '- ' + m.word + ' | كتب: ' + m.wrote + ' | الصح: ' + m.right).join('\n')
+      ? f.mistakes.map((m) => '- ' + m.word + ' | كتب: ' + m.said + ' | الصح: ' + m.right + (m.kind ? ' | نوع: ' + m.kind : '') + (m.reason ? ' | سبب: ' + m.reason : '')).join('\n')
       : '(مفيش غلطات محفوظة)';
     const msg = 'TASK: pick ONE lesson for this A1 Egyptian learner and explain the real weakness with evidence.\n'
-      + 'Return ONLY JSON: {"skill":"<اسم المهارة>","lesson":"<عنوان الدرس بالحرف من القايمة>","rule":"<قاعدة الدرس منسوخة بالحرف زي ما هي في القايمة>","line":"<سطر واحد بالعامية المصرية>"}\n'
+      + 'Return ONLY JSON: {"lesson_id":"<الـid بتاع الدرس منسوخ بالحرف من بين الأقواس المربعة في القايمة>","line":"<سطر واحد بالعامية المصرية>","evidence":"<جملة قصيرة بالعامية بتقول الغلطة اللي شفتها في الدفتر وعدد مراتها>"}\n'
+      + 'IF THE MISTAKES ARE GRAMMAR, choose from the grammar skill only — never a vocabulary unit.\n'
+      + 'THE MISTAKE LOG IS NOT EMPTY: the entries are listed at the bottom. "lesson_id":"none" is ONLY allowed when the log is empty. Never answer none because the mistakes look spread out, and never mention percentages or scores.\n'
       + 'HOW TO CHOOSE (this is the whole point): every lesson below teaches a specific RULE. Pick the lesson whose RULE is the thing that fixes his mistake — not the lesson whose TITLE shares a word with it. '
       + 'Example: he wrote «he go to school» → the mistake is the third-person -s → the lesson is the one whose rule says «إضافة -s مع he/she/it» (المضارع البسيط), NOT the lesson about possession just because both contain «s».\n'
-      + 'IF NO LESSON RULE FIXES THE MISTAKE: return {"skill":"","lesson":"none","rule":"","line":"<سطر واحد بالعامية يشرح الغلطة>"}. Do not pick a near-miss lesson.\n'
+      + 'IF NO LESSON RULE FIXES THE MISTAKE: return {"lesson_id":"none","line":"<سطر واحد بالعامية يشرح الغلطة>","evidence":""}. Do not pick a near-miss lesson.\n'
       + 'RULES: (1) lesson must be copied exactly from the catalog and must NOT be marked (خلصه) unless nothing else fits. '
       + '(2) rule must be copied exactly from that same lesson line in the catalog. '
       + '(3) line: one sentence, Egyptian colloquial, max 18 words, names the concrete mistake with its evidence (a word he wrote or a structure), and says what to do. '
@@ -2902,6 +2909,7 @@ function recoKick() {
       + '(6) If the mistake log is empty, say that in one short sentence and pick the next lesson in his current unit. '
       + '(7) Do not suggest: ' + (f.seen.length ? f.seen.join(' , ') : '(none)') + '.\n'
       + 'CATALOG:\n' + catTxt + '\n'
+      + 'VALID LESSON IDS (choose exactly one, copied character by character from this list — never invent an id): ' + f.cat.map((s) => s.lessons.map((l) => l.id).join(', ')).join(' , ') + '\n'
       + 'SKILL COVERAGE: ' + covTxt + '\n'
       + 'CURRENT UNIT: ' + f.unitNow + '\n'
       + 'LAST MISTAKES (newest first):\n' + misTxt;
@@ -2910,7 +2918,7 @@ function recoKick() {
       const o = recoParse(raw);
       if (!o) return;
       /* b33: «مفيش درس مطابق» = الكارت يفضل محسوب، مفيش توجيه لدرس غلط */
-      if (!o.lesson || /^(none|لا|لا يوجد|-)$/i.test(o.lesson.trim())) return;
+      if (!o.lesson_id || /^(none|لا|لا يوجد|-)$/i.test(o.lesson_id)) return;
       if (/مش مطابق|مفيش درس|أقرب درس|اقرب درس/.test(o.line || '')) return;
       if (!recoLineOk(o.line)) return;
       const hit = recoFind(o);
@@ -2923,7 +2931,7 @@ function recoKick() {
       if (!rule || norm(o.rule) !== norm(rule)) return;
       const seen = Array.isArray(S.recoSeen) ? S.recoSeen : [];
       if (seen.indexOf(hit.title) > -1) return;   /* مش هنكرر نفس التوصية */
-      S.reco = { d: todayKey(), sig: recoSig(), title: hit.title, k: hit.k, id: hit.id, line: o.line, at: Date.now() };
+      S.reco = { d: todayKey(), sig: recoSig(), title: hit.title, k: hit.k, id: hit.id, line: o.line, ev: String(o.evidence || '').slice(0, 120), at: Date.now() };
       S.recoSeen = seen.concat([hit.title]).slice(-4);
       save();
       try { if (route && route.name === 'home') render(); } catch (e) {}
@@ -4993,7 +5001,7 @@ function sentMark(t) {
 }
 /* ===== b36: «مكتبة الجمل» — رفوف + رف مفتوح + عارض. نفس الـ٤٥٠ جملة بالحرف ===== */
 /* b36: عنوان عربي لكل وحدة برقمها — من ملف المستخدم (a1-units-45-arabic) */
-const UAR_N = {"1": "التحيات والتعريف بالنفس", "2": "التحيات والتعريف بالنفس", "3": "التحيات والتعريف بالنفس", "4": "الأرقام من ٠ إلى مليون + الأرقام والفلوس", "5": "الأرقام والفلوس", "6": "الأرقام الترتيبية + أيام الأسبوع + الشهور والفصول", "7": "الوقت والتواريخ", "8": "الوقت والتواريخ", "9": "الوقت والتواريخ", "10": "العيلة", "11": "العيلة", "12": "الضمائر وأدوات الاستفهام", "13": "الضمائر وأدوات الاستفهام", "14": "الأفعال الشائعة", "15": "الأفعال الشائعة", "16": "الأفعال الشائعة", "17": "البيت والأثاث", "18": "البيت والأثاث", "19": "الأكل والشرب", "20": "الأكل والشرب", "21": "الأكل والشرب", "22": "الملابس", "23": "الملابس", "24": "الجسم والصحة", "25": "الجسم والصحة", "26": "المدينة والأماكن", "27": "المدينة والأماكن", "28": "السفر والمواصلات", "29": "السفر والمواصلات", "30": "التسوق", "31": "الشغل والمكتب", "32": "الشغل والمكتب", "33": "المدرسة والجامعة", "34": "المدرسة والجامعة", "35": "المدرسة والجامعة", "36": "الهوايات", "37": "الهوايات", "38": "الطقس", "39": "الحيوانات والطبيعة", "40": "الصفات", "41": "الصفات", "42": "حروف الجر والروابط", "43": "حروف الجر والروابط", "44": "كلمات ومفاهيم عامة", "45": "كلمات ومفاهيم عامة"};
+const UAR_N = {"1": "التحيات والتعريف بالنفس · جزء ١/٣", "2": "التحيات والتعريف بالنفس · جزء ٢/٣", "3": "التحيات والتعريف بالنفس · جزء ٣/٣", "4": "الأرقام من ٠ إلى مليون + الأرقام والفلوس · جزء ١/٢", "5": "الأرقام والفلوس · جزء ٢/٢", "6": "الأرقام الترتيبية + أيام الأسبوع + الشهور والفصول", "7": "الوقت والتواريخ · جزء ١/٣", "8": "الوقت والتواريخ · جزء ٢/٣", "9": "الوقت والتواريخ · جزء ٣/٣", "10": "العيلة · جزء ١/٢", "11": "العيلة · جزء ٢/٢", "12": "الضمائر وأدوات الاستفهام · جزء ١/٢", "13": "الضمائر وأدوات الاستفهام · جزء ٢/٢", "14": "الأفعال الشائعة · جزء ١/٣", "15": "الأفعال الشائعة · جزء ٢/٣", "16": "الأفعال الشائعة · جزء ٣/٣", "17": "البيت والأثاث · جزء ١/٢", "18": "البيت والأثاث · جزء ٢/٢", "19": "الأكل والشرب · جزء ١/٣", "20": "الأكل والشرب · جزء ٢/٣", "21": "الأكل والشرب · جزء ٣/٣", "22": "الملابس · جزء ١/٢", "23": "الملابس · جزء ٢/٢", "24": "الجسم والصحة · جزء ١/٢", "25": "الجسم والصحة · جزء ٢/٢", "26": "المدينة والأماكن · جزء ١/٢", "27": "المدينة والأماكن · جزء ٢/٢", "28": "السفر والمواصلات · جزء ١/٢", "29": "السفر والمواصلات · جزء ٢/٢", "30": "التسوق", "31": "الشغل والمكتب · جزء ١/٢", "32": "الشغل والمكتب · جزء ٢/٢", "33": "المدرسة والجامعة · جزء ١/٣", "34": "المدرسة والجامعة · جزء ٢/٣", "35": "المدرسة والجامعة · جزء ٣/٣", "36": "الهوايات · جزء ١/٢", "37": "الهوايات · جزء ٢/٢", "38": "الطقس", "39": "الحيوانات والطبيعة", "40": "الصفات · جزء ١/٢", "41": "الصفات · جزء ٢/٢", "42": "حروف الجر والروابط · جزء ١/٢", "43": "حروف الجر والروابط · جزء ٢/٢", "44": "كلمات ومفاهيم عامة · جزء ١/٢", "45": "كلمات ومفاهيم عامة · جزء ٢/٢"};
 const SENT_STOP = ('i you he she it we they me him her us them my your his its our their this that these those a an the '
   + 'am is are was were be been do does did not no yes and or but to of in on at for with from by about as so very too '
   + 'here there what where when who how why can could will would should must have has had please thanks thank ok oh').split(' ');
@@ -5149,7 +5157,7 @@ function screenSent() {
     </div>
     ${SENTQ ? (res.length
       ? `<div class="sect" style="margin:14px 0 8px"><span class="st">${cnt(res.length, 'sentence')}</span></div>
-         <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">${res.map((s, i) => svCardHtml(s, SENTQ, s.u, i)).join('')}</div>`
+         <div class="svres${res.length === 1 ? ' one' : ''}">${res.map((s, i) => svCardHtml(s, SENTQ, s.u, i)).join('')}</div>`
       : `<p class="svempty">مفيش جملة فيها الكلمة دي — جرّب كلمة تانية.</p>`) : ''}
     ${!SENTQ ? `
     ${rev.length ? `<button class="qrow" data-svreview="1" style="margin-top:14px">
@@ -5224,7 +5232,7 @@ function screenSentView() {
   const h = svSentenceHtml(s, '');
   return `<div class="screen sv">
     <div class="svtop">
-      <button class="backbtn" data-svback="1">${ico('chev', 15)} رجوع</button>
+      <button class="backbtn" data-svback="1">رجوع</button>
       ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
     </div>
     <div class="svcard" data-svcard="1">
@@ -17027,7 +17035,7 @@ function wpCard() {
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
 const APP_VER = '5.355';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '9835b9f';
+const BUILD_SHA = 'cbc08d0';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
