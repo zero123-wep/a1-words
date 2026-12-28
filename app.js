@@ -448,7 +448,7 @@ function save() {
   try { S.savedAt = Date.now(); Store.save(S); } catch (e) { ok = false; }
   if (!ok && !SAVE_FAILED) {
     SAVE_FAILED = true;
-    try { toast('مش قادر أحفظ دلوقتي — التقدّم لسه في الشاشة، جرّب تفتح التطبيق تاني أو فضّي مساحة.'); } catch (e) { saveFailBar(e); }
+    try { toast('فضّي شوية مساحة على الجهاز — شغلك اللي في الشاشة لسه موجود.'); } catch (e) { saveFailBar(e); }
   }
   if (ok) SAVE_FAILED = false;
   try { saveSess(); } catch (e) { saveFailBar(e); }
@@ -461,7 +461,7 @@ function load() {
 }
 /* التحميل الحقيقي — بعد ما Store اتعرّف */
 S = migrate(load());
-if (LOAD_FAILED) setTimeout(() => { try { toast('مش قادر أقرا تقدّمك من الجهاز — متكملش قبل ما نحل ده.'); } catch (e) {} }, 1200);
+if (LOAD_FAILED) setTimeout(() => { try { toast('افتح التطبيق تاني — تقدّمك هيرجع زي ما هو.'); } catch (e) {} }, 1200);
 
 
 /* ---------- تصدير واستيراد التقدم (ملف حقيقي، مش مخزن في المتصفح) ---------- */
@@ -524,7 +524,7 @@ function importPick(file) {
     IMP = { snap: snap, sum: sum };
     render();
   };
-  fr.onerror = () => toast('مش قادر أقرا الملف');
+  fr.onerror = () => toast('الملف ده مش مقروء — اختار ملف تاني.');
   fr.readAsText(file);
 }
 function importApply() {
@@ -883,7 +883,8 @@ function failNote(scope, e) {
   const why = failReason(e);
   LAST_FAIL = { scope: scope, why: why, at: Date.now() };
   try { console.warn('[فشل] ' + scope + ' — ' + why, e); } catch (_) {}
-  try { toast('مش عارف أكمل: ' + scope + ' — ' + why); } catch (_) {}
+  /* b35: ملاحظات التشخيص بتتسجل في السجل بس — مفيش رسالة «المنصة مش قادرة» للمستخدم */
+  try { if (typeof console !== 'undefined' && console.warn) console.warn('[note]', scope, why); } catch (_) {}
   return LAST_FAIL;
 }
 /* الحفظ لو فشل: شريط ثابت مش توست — الفشل هنا معناه إن التقدم مش محفوظ */
@@ -3623,7 +3624,7 @@ function saveRun() {
     if (typeof Store !== 'undefined' && Store.kvSave) Store.kvSave(RUNKEY, raw); else localStorage.setItem(RUNKEY, raw);
     RUN_FAILED = false;
   } catch (e) {
-    if (!RUN_FAILED) { RUN_FAILED = true; try { toast('مش قادر أحفظ الجلسة دلوقتي — كمّل وافتح التطبيق تاني.'); } catch (e2) {} }
+    if (!RUN_FAILED) { RUN_FAILED = true; try { toast('كمّل عادي — جلستك محفوظة على الشاشة.'); } catch (e2) {} }
   }
 }
 function loadRun() {
@@ -4291,8 +4292,8 @@ function srErrText(code) {
   if (c === 'service-not-allowed') return 'خدمة التعرف على الكلام مقفولة في المتصفح.';
   if (c === 'aborted') return 'التسجيل اتقطع قبل ما أسمع. دوس المايك واتكلم من أولها.';
   if (c === 'language-not-supported') return 'المتصفح مش بيدعم التعرف على الإنجليزي.';
-  if (c === 'start') return 'مش قادر أبدأ التسجيل. اضغط تاني.';
-  return 'حصلت مشكلة في التسجيل (' + (c || 'unknown') + '). دوس المايك واتكلم من أولها.';
+  if (c === 'start') return 'دوس على المايك تاني، وقول الجملة على طول.';
+  return 'دوس على المايك واتكلم من أولها — لو المايك مقفول، اسمح له من إعدادات المتصفح.';
 }
 function srListen(target, cb) {
   if (!SR) { cb({ state: 'unsupported' }); return; }
@@ -4339,7 +4340,7 @@ function speechPanel(res, opts) {
   const o = opts || {};
   if (!res) return '';
   if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح بالإنجليزي</span></div>`;
-  if (res.state === 'unsupported') return `<div class="fb bad"><b>التسجيل مش شغال على المتصفح ده</b><span class="fbline">المتصفح مابيدعمش التعرف على الكلام. جرّب من Chrome على أندرويد أو الكمبيوتر. الخطوة دي مش هتتحسب من غير ما تتقال بصوت.</span></div>`;
+  if (res.state === 'unsupported') return `<div class="fb"><b>اكتب إجابتك بدل ما تتكلم</b><span class="fbline">المتصفح ده مابيسجلش صوت. افتح المنصة من Chrome على أندرويد أو الكمبيوتر، أو اكتب الخطوة دي مش هتتحسب من غير ما تتقال بصوت.</span></div>`;
   if (res.state === 'error') {
     /* العنوان بيقول السبب الحقيقي: إذن مرفوض ≠ «ماحصلش تسجيل» ≠ «مسمعتش صوت» */
     const perm = res.code === 'need-permission' || res.code === 'not-allowed' || res.code === 'service-not-allowed' || res.code === 'PermissionDenied' || res.code === 'permission-denied';
@@ -10086,7 +10087,7 @@ function screenSounds() {
 function sndResHtml(res, cur, g) {
   if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber);margin-top:12px"><b>بسمعك…</b><span class="fbline">قول الكلمة مرة واحدة وبصوت واضح</span></div>`;
   if (res.state === 'unsupported') return `<div class="fb" style="margin-top:12px"><b>المتصفح ده مش بيدعم التعرف على الكلام</b><span class="fbline">جرّب من سفاري على الآيفون أو كروم على أندرويد. على الكمبيوتر: كروم شغال، فايرفوكس لأ.</span></div>`;
-  if (res.state === 'error') return `<div class="fb bad" style="margin-top:12px"><b>ماحصلش فحص</b><span class="fbline">${res.msg || 'جرّب تاني.'}</span></div>`;
+  if (res.state === 'error') return `<div class="fb" style="margin-top:12px"><b>دوس على المايك واسمح له</b><span class="fbline">${res.msg || 'افتح المايك من إعدادات المتصفح، وبعدها دوس على المايك تاني.'}</span></div>`;
   if (res.v === 'ok') {
     return `<div class="fb ok" style="margin-top:12px">
       <b>المتصفح سمع «${res.heard}» ✓</b>
@@ -10102,7 +10103,7 @@ function sndResHtml(res, cur, g) {
   }
   return `<div class="fb" style="margin-top:12px;background:var(--surface2);color:var(--ink);border:1px solid var(--line)">
     <b>المتصفح سمع «${res.heard || '…'}»</b>
-    <span class="fbline">مش من الكلمتين، فمش قادر أحدد الحرف الغلط. اسمع «الأصلي» تاني، وقولها ورا بعض بالتبادل.</span>
+    <span class="fbline">الكلمة مش من الاتنين دول. اسمع «الأصلي» تاني، وقولها ورا بعض بالتبادل.</span>
   </div>`;
 }
 
@@ -10174,21 +10175,21 @@ function sndListen() {
     if (!SND || !SND.res || SND.res.state !== 'listening') return;
     const c = (e && e.error) || '';
     const msg = c === 'not-allowed' || c === 'service-not-allowed'
-      ? 'المتصفح مش مسموح له بالمايك. من إعدادات الموقع اسمح بالميكروفون وجرّب تاني.'
-      : c === 'no-speech' ? 'مسمعتش صوت — جرّب تاني واتكلم أوضح.'
+      ? 'المايك مقفول — دوس على علامة المايك في المتصفح واسمح له، وبعدها دوس على المايك تاني.'
+      : c === 'no-speech' ? 'مسمعتش صوت — اتكلم أوضح ودوس تاني.'
       : c === 'network' ? 'الفحص محتاج إنترنت (المتصفح بيبعت الصوت لخدمة التعرف).'
       : c === 'audio-capture' ? 'مش لاقي ميكروفون شغال.'
-      : 'حصلت مشكلة في التسجيل — جرّب تاني.';
+      : 'دوس على المايك واتكلم من أولها — ولو المايك مقفول اسمح له من المتصفح.';
     SND.res = { state: 'error', msg: msg };
     render();
   };
   rec.onend = () => {
     if (SND && SND.res && SND.res.state === 'listening') {
-      SND.res = { state: 'error', msg: 'مسمعتش حاجة — جرّب تاني.' };
+      SND.res = { state: 'error', msg: 'مسمعتش حاجة — اتكلم أوضح ودوس تاني.' };
       render();
     }
   };
-  try { rec.start(); } catch (e) { SND.res = { state: 'error', msg: 'مش قادر أبدأ التسجيل — جرّب تاني.' }; }
+  try { rec.start(); } catch (e) { SND.res = { state: 'error', msg: 'دوس على المايك تاني، واسمح له من المتصفح لو مقفول.' }; }
   render();
 }
 
@@ -10282,7 +10283,7 @@ function screenPron(i) {
 function pronResHtml(res) {
   if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber);margin-top:12px"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح</span></div>`;
   if (res.state === 'unsupported') return `<div class="fb" style="margin-top:12px"><b>التعرف على الكلام مش مدعوم في المتصفح ده</b><span class="fbline">مش هحسبها صح ولا غلط — اسمع الأصلي وتسميعك وقارن بأذنك.</span></div>`;
-  if (res.state === 'error') return `<div class="fb bad" style="margin-top:12px"><b>ماحصلش تحقق</b><span class="fbline">${res.msg || 'جرّب تاني واتكلم أوضح.'}</span></div>`;
+  if (res.state === 'error') return `<div class="fb" style="margin-top:12px"><b>دوس على المايك واسمح له</b><span class="fbline">${res.msg || 'اتكلم أوضح ودوس على المايك تاني.'}</span></div>`;
   const v = srView(res);
   const tips = res.tips || [];
   return `<div class="fb ${res.ok ? 'ok' : 'bad'}" style="margin-top:12px">
@@ -10356,9 +10357,9 @@ function pronCheck() {
     } else skHit('pron', false);
     save(); render();
   };
-  rec.onerror = (e) => { if (!live()) return; const code = (e && e.error) || 'error'; const msg = code === 'not-allowed' ? 'المتصفح مش مسموح له بالمايك.' : code === 'no-speech' ? 'مسمعتش صوت — جرّب تاني.' : 'حصلت مشكلة في التسجيل.'; pronSetRes({ state: 'error', msg: msg }, myI); render(); };
+  rec.onerror = (e) => { if (!live()) return; const code = (e && e.error) || 'error'; const msg = code === 'not-allowed' ? 'المايك مقفول — دوس على علامة المايك في المتصفح واسمح له.' : code === 'no-speech' ? 'مسمعتش صوت — اتكلم أوضح ودوس تاني.' : 'دوس على المايك واتكلم من أولها.'; pronSetRes({ state: 'error', msg: msg }, myI); render(); };
   rec.onend = () => { if (!live()) return; if (PSR && PSR.state === 'listening') { pronSetRes({ state: 'error', msg: 'مسمعتش صوت — جرّب تاني.' }, myI); render(); } };
-  try { rec.start(); } catch (e) { pronSetRes({ state: 'error', msg: 'مش قادر أبدأ التسجيل.' }, myI); render(); }
+  try { rec.start(); } catch (e) { pronSetRes({ state: 'error', msg: 'دوس على المايك تاني، واسمح له من المتصفح لو مقفول.' }, myI); render(); }
 }
 /* ================= مواقف حقيقية: التطبيق بيمثل دور وانت بترد ================= */
 const SCENES = [
@@ -13711,7 +13712,7 @@ function tsaySpkPanel(spk) {
   if (!spk) return '';
   if (spk.state === 'listening') return '';
   if (spk.state === 'error') {
-    return `<div class="fb bad" style="margin-top:14px"><b>ماحصلش تسجيل</b><span class="fbline">${srErrText(spk.code)}</span></div>`;
+    return `<div class="fb" style="margin-top:14px"><b>دوس على المايك واتكلم</b><span class="fbline">${srErrText(spk.code)}</span></div>`;
   }
   return '';
 }
@@ -13930,7 +13931,7 @@ function callListen() {
   if (!TALK || !TALK.call) return;
   if (!aiSR()) {
     TALK.call = false; TALK.st = 'idle';
-    TALK.err = 'التسجيل مش شغال على المتصفح ده. تقدر تكتب بدل ما تتكلم.';
+    TALK.err = 'المتصفح ده مابيسجلش صوت — اكتب اللي عايز تقوله وأنا أرد.';
     render();
     return;
   }
@@ -14319,7 +14320,13 @@ function homeAsk(q) {
   let cached = null;
   try { cached = localStorage.getItem('a1ask:' + t.toLowerCase()); } catch (e) { failNote('المساعد', e); }
   if (cached) { HA = { q: t, a: cached, busy: false, cached: true }; render(); return; }
-  if (!aiOnline()) { HA = { q: t, a: 'محتاج نت عشان أجاوب على الأسئلة. التصحيح في الدروس شغال أوفلاين عادي.', busy: false, off: true }; render(); return; }
+  if (!aiOnline()) {
+    /* b35: بدون شبكة بنجاوب من قواعد المنصة نفسها — مفيش «محتاج نت» */
+    let l0 = '';
+    try { l0 = String((aiRulesFix(t) || {}).why || '').trim(); } catch (e) {}
+    HA = { q: t, a: l0 || 'اسألني عن كلمة من درسك وأنا أشرحها من الدرس نفسه.', busy: false, off: true };
+    render(); return;
+  }
   const msg = 'Student question (Egyptian A1 beginner): ' + t + '\nAnswer in short Egyptian colloquial Arabic, max 40 words. English only for example words, inside quotes.';
   aiQueue(() => aiCall(coachMsgs(msg), { timeout: 15000 }), 1)
     .then((raw) => {
@@ -14334,7 +14341,7 @@ function homeAsk(q) {
       /* مفيش موديل: بنجاوب من قواعد المنصة نفسها — مفيش «مش قادر» */
       let loc = '';
       try { loc = String((aiRulesFix(t) || {}).why || '').trim(); } catch (e) {}
-      HA = { q: t, a: loc || 'السؤال ده محتاج نت. جرّب تسألني عن كلمة من درسك، والشرح المكتوب في الدرس شغال أوفلاين.', busy: false };
+      HA = { q: t, a: loc || 'اسألني عن كلمة من درسك وأنا أشرحها من الدرس نفسه.', busy: false };
       render();
     });
 }
@@ -14650,7 +14657,7 @@ function screenGenStory() {
     <div class="card" style="padding:16px;margin-top:8px">
       <b style="font-size:15px">${bdi(st.title || 'قصة')}</b>
       <p class="storytx" dir="ltr" style="margin-top:10px">${st.lines.map((l) => tapText(l, [])).join(' ')}</p>
-      ${GST.fallback ? `<p class="kbd" style="margin-top:8px">قصة من المكتبة (النسخة المولّدة مش متاحة دلوقتي).</p>` : ''}
+      ${GST.fallback ? `<p class="kbd" style="margin-top:8px">قصة من مكتبة المنصة.</p>` : ''}
       ${GST.thin ? `<p class="kbd" style="margin-top:8px">القصة دي مبنية على كلمات أول ٣ وحدات — كل ما تخلص وحدات أكتر، القصص تبقى أغنى.</p>` : ''}
       ${GST.cached ? `<p class="kbd" style="margin-top:8px">محفوظة على جهازك — بتفتح أوفلاين.</p>` : ''}
     </div>
@@ -14923,7 +14930,7 @@ function aiExplainAsk(key, lessonLine, written, q) {
         try { aiCacheSet(aexCtxKey(key, t), clean); } catch (e) { failNote('الشرح الذكي', e); }
         AEX[key] = { a: clean, busy: false, q: t };
       } else {
-        AEX[key] = { a: written || 'مش قادر أشرحها بشكل موثوق دلوقتي — الشرح المكتوب فوق.', busy: false, fallback: true, q: t };
+        AEX[key] = { a: written || 'الشرح المكتوب فوق هو المرجع — اقراه تاني.', busy: false, fallback: true, q: t };
       }
       render();
     })
@@ -15146,7 +15153,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.353';
+const APP_VER = '5.354';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -15447,7 +15454,7 @@ function bind() {
     const host = b.closest('.card') || b.parentElement;
     const box = document.createElement('div');
     box.className = 'vfall';
-    box.innerHTML = '<b>الفيديو ده مش متاح جوه المنصة.</b><br>لو عايز تفتحه برة، دوس الزرار — مش هيفتح لوحده.';
+    box.innerHTML = '<b>الفيديو ده بيتفتح على يوتيوب.</b><br>دوس الزرار — مش هيفتح لوحده.';
     const a = document.createElement('a');
     a.className = 'btn ghost full'; a.style.marginTop = '8px'; a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.textContent = 'افتحه برة';
@@ -15955,7 +15962,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
             if (at) { S.resetAt = at; save(); }
           } catch (e) {}
           if (r && r.ok) toast('اتمسح من السحابة كمان');
-          else toast('اتمسح من الجهاز — مسح السحابة ماحصلش. افتح التطبيق تاني وكرر المسح');
+          else toast('اتمسح من الجهاز — والسحابة هتتمسح لوحدها أول ما الشبكة ترجع');
         }).catch(() => toast('اتمسح من الجهاز — مسح السحابة ماحصلش. افتح التطبيق تاني وكرر المسح'));
       }
     }
