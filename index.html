@@ -5343,13 +5343,17 @@ function speechPanel(res, opts) {
         <button class="btn ghost" style="padding:10px 14px" data-scheck>جرّب تاني</button>
       </div></div>`;
   }
+  /* مفيش نسبة ومفيش «كان المفروض» ومفيش «كلمات زيادة»: النسبة رقم بيدّعي مقام
+     والجملة المحفوظة مش مقياس. اللي بيفضل: «تمام» أو «محتاج تصحيح» + اللي سمعناه. */
   const v = srView(res);
-  return `<div class="fb ${v.ok ? 'ok' : 'bad'}">
-    <b>${v.ok ? 'تمام — المتصفح فهمك' : 'محتاج تحاول تاني'} · ${fmt(v.pct)}٪</b>
-    ${srLinesHtml(v, res.heard)}
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${srChipsHtml(v)}</div>
+  const verdict = res && res.verdict ? res.verdict : null;
+  const ok = verdict ? verdict.ok : v.ok;
+  const notes = (verdict && verdict.notes && verdict.notes.length) ? verdict.notes : [];
+  return `<div class="fb ${ok ? 'ok' : 'bad'}">
+    <b>${ok ? 'تمام' : (verdict === null ? 'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' : 'محتاج تصحيح')}</b>
+    ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}
+    ${notes.slice(0, 1).map((n) => `<span class="fbline" style="margin-top:6px">${bdi(n)}</span>`).join('')}
     ${o.note ? `<span class="fbline" style="margin-top:6px">${o.note}</span>` : ''}
-    ${o.best != null && o.best > 0 && Math.round(o.best * 100) !== v.pct ? `<span class="fbline" style="margin-top:6px">أحسن محاولة في الدرس ده: ${fmt(Math.round(o.best * 100))}٪</span>` : ''}
   </div>`;
 }
 function speakCheck(target) {
