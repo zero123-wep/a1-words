@@ -63,6 +63,7 @@ window.addEventListener('load', function(){
       check('مفيش بانر تحديثات على الرئيسية', t1.indexOf('تحديثات جديدة') < 0 && t1.indexOf('تحديث جديد') < 0, '');
       check('الكارت العملي بيعرض مستحقة/دفتر/هتنساها', /مستحقة/.test(t1) && /دفتر الأخطاء/.test(t1) && /هتنساها/.test(t1), t1.slice(0, 160));
       check('مفيش رسالة منع على الرئيسية', BAN.every(function(w){ return t1.indexOf(w) < 0; }), '');
+      check('فعل واحد بس للمستحق (مفيش زرار مراجعة تاني)', !document.querySelector('[data-go="review"]'), '');
 
       /* ٢) الموديل بيرد: التوصية بتبدّل بهدوء لاسم درس حقيقي + سطر بالعامية */
       var cat = recoCatalog();
@@ -71,7 +72,9 @@ window.addEventListener('load', function(){
         s.lessons.forEach(function(l){ if (!pick && /[\u0600-\u06FF]/.test(l.title) && !/[0-9\/]/.test(l.title)) pick = { k: s.k, title: l.title, name: s.name }; });
       });
       var line = 'بتنسى الـ-s في الفعل مع he/she — افتح درس الأفعال الشائعة';
-      window.aiCall = function(){ return Promise.resolve(JSON.stringify({ skill: pick.name, lesson: pick.title, line: line })); };
+      var pickRule = '';
+      recoCatalog().forEach(function(s){ s.lessons.forEach(function(l){ if (l.title === pick.title) pickRule = l.rule; }); });
+      window.aiCall = function(){ return Promise.resolve(JSON.stringify({ skill: pick.name, lesson: pick.title, rule: pickRule, line: line })); };
       RECO_LAST_TRY = 0; RECO_BUSY = 0;
       recoKick();
       setTimeout(function(){
@@ -82,6 +85,28 @@ window.addEventListener('load', function(){
         check('الكارت فيه زرار بيفتح نفس الدرس', !!(card && card.querySelector('[data-sklesson="' + pick.k + ':"]')) || /data-sklesson/.test(card ? card.innerHTML : ''), '');
         check('التوصية مفيهاش نسبة ولا دقة', ct.indexOf('٪') < 0 && ct.indexOf('دقتك') < 0, ct.slice(0, 120));
         check('مفيش نص إنجليزي تقني في التوصية', !/ServiceWorker|Failed|Error|undefined/.test(ct), ct.slice(0, 120));
+
+        /* ٢ب) قاعدة مش مطابقة للدرس اللي اختاره = مرفوض */
+        seed();
+        window.aiCall = function(){ return Promise.resolve(JSON.stringify({ skill: pick.name, lesson: pick.title, rule: 'الملكية: my / your / his / her', line: line })); };
+        RECO_LAST_TRY = 0; RECO_BUSY = 0;
+        render();
+        recoKick();
+        setTimeout(function(){
+          var c2 = recoCard();
+          var t2 = c2 ? clean(c2.textContent) : '';
+          check('قاعدة مش مطابقة = الرد مرفوض والكارت يفضل محسوب', t2.indexOf('بتنسى الـ-s') < 0, t2.slice(0, 100));
+
+          /* ٢ج) «مفيش درس مطابق» = مفيش توجيه لدرس غلط */
+          seed();
+          window.aiCall = function(){ return Promise.resolve(JSON.stringify({ skill:'', lesson:'none', rule:'', line:'الغلطة هنا في الـ-s بتاعة he/she، ومفيش درس مخصص ليها' })); };
+          RECO_LAST_TRY = 0; RECO_BUSY = 0;
+          render();
+          recoKick();
+          setTimeout(function(){
+            var c3 = recoCard();
+            var t3 = c3 ? clean(c3.textContent) : '';
+            check('«مفيش درس مطابق» = الكارت محسوب ومفيش درس غلط', t3.indexOf('مفيش درس مخصص') < 0 && /التوصية/.test(t3), t3.slice(0, 100));
 
         /* ٣) الموديل واقع: الكارت المحسوب يفضل، بدون رسالة خطأ */
         seed();
@@ -109,6 +134,8 @@ window.addEventListener('load', function(){
           check('مفيش رسالة منع في مودال الدمج', BAN.every(function(w){ return mt.indexOf(w) < 0; }), '');
 
           dump();
+        }, 250);
+          }, 250);
         }, 250);
       }, 250);
     } catch (e) { out.push({ name:'EXCEPTION', pass:false, extra:String(e && e.message) }); dump(); }

@@ -1167,12 +1167,64 @@ function runResumeCard() {
    الموديل بياخد آخر ٥٠ غلطة من دفتر الأخطاء + تغطية المهارات وآخر فتح + الوحدة الحالية،
    ويرجّع درس واحد بالاسم وسطر واحد بالعامية يقول ضعفه بالدليل. الدقة مش داخلة في الاختيار
    ولا بتظهر في الكارت. الكارت المحسوب بيظهر فورًا، ولما الرد يوصل بيتبدّل بهدوء. */
+/* ===== b33: قاعدة كل درس — عشان الموديل يختار بالمعنى مش بالاسم ===== */
+const LESSON_RULE = {
+  'be': 'تكوين الجملة بفعل be: am / is / are مع الضمائر، والنفي والسؤال',
+  'there-is-are': 'وجود شيء: there is / there are والفرق بينهم في العدد',
+  'demonstratives': 'الإشارة: this / that / these / those حسب القرب والعدد',
+  'possessives': 'الملكية: my / your / his / her / our / their، و \'s للإضافة (Omar\'s book)',
+  'have-got': 'الامتلاك بـ have got / has got والنفي والسؤال',
+  'some-any': 'some في الإثبات و any في النفي والسؤال',
+  'was-were': 'ماضي فعل be: was / were مع الضمائر',
+  'prepositions-place': 'حروف الجر للمكان: in / on / under / next to / between',
+  'imperatives': 'الأمر: الفعل في أول الجملة، والنفي بـ Don\'t',
+  'object-pronouns': 'ضمائر المفعول: me / you / him / her / us / them',
+  'present-simple': 'المضارع البسيط: إضافة -s مع he/she/it، والنفي بـ don\'t/doesn\'t، والسؤال بـ Do/Does',
+  'present-continuous': 'المضارع المستمر: am / is / are + الفعل + ing',
+  'past-simple': 'الماضي البسيط: الفعل المنتظم بـ -ed والشاذ، والنفي بـ didn\'t',
+  'future-will': 'المستقبل بـ will + الفعل المجرد',
+  'future-going-to': 'المستقبل بـ am / is / are going to + الفعل',
+  'comparatives': 'المقارنة بين اتنين: -er أو more + than',
+  'modals': 'الأفعال المساعدة can / must / should + الفعل المجرد',
+  'questions': 'تكوين السؤال: ترتيب الفعل المساعد قبل الفاعل',
+  'articles': 'a / an / the والفرق بينهم ومتى نستخدم كل واحد',
+  'prepositions-time': 'حروف الجر للوقت: in / on / at',
+  'countable': 'المعدود وغير المعدود: much / many / a lot of',
+  'frequency': 'ظروف التكرار: always / usually / sometimes / never ومكانها في الجملة',
+  'past-continuous': 'الماضي المستمر: was / were + الفعل + ing',
+  'present-perfect': 'المضارع التام: have / has + التصريف الثالث',
+  'superlatives': 'التفضيل: the -est أو the most',
+  'relative': 'جمل الوصل: who / which / that',
+  'adverbs': 'الصفة تصف الاسم، والظرف يصف الفعل (quick / quickly)',
+  'past-perfect': 'الماضي التام: had + التصريف الثالث',
+  'conditionals': 'الشرط: if + مضارع والنتيجة، والأنواع المختلفة',
+  'passive': 'المبني للمجهول: be + التصريف الثالث',
+  'reported-speech': 'الكلام المنقول: تغيير الزمن والضمائر',
+  'pron-1': 'صوت /θ/ في think: طرف اللسان بين الأسنان',
+  'pron-2': 'صوت /ð/ المجهور في this',
+  'pron-3': 'صوت /p/ مقابل /b/',
+  'pron-4': 'صوت /v/ مقابل /f/',
+  'pron-5': 'الفرق بين /iː/ الطويلة و /ɪ/ القصيرة (sheep / ship)',
+  'pron-6': 'صوت /ŋ/ في sing',
+  'pron-7': 'صوت /tʃ/ في chair مقابل /ʃ/',
+  'pron-8': 'الحروف الساكنة المتتابعة في stay / speak / skip'
+};
+function lessonRule(skill, l) {
+  const id = String(l.id || '');
+  if (LESSON_RULE[id]) return LESSON_RULE[id];
+  const title = String(l.title || '');
+  const parts = title.split('·');
+  const topic = parts.length > 1 ? parts.slice(1).join('·').trim() : title.trim();
+  const kind = parts[0].trim();
+  if (skill === 'word') return 'مفردات وعبارات في موضوع «' + topic + '» — مفيش قاعدة نحو هنا';
+  return 'تدريب ' + kind + ' في موضوع «' + topic + '» — مش قاعدة نحو';
+}
 function recoCatalog() {
   const out = [];
   SKILL_ORDER.forEach((k) => {
     let ls = [];
     try { ls = skillLessonList(k) || []; } catch (e) { ls = []; }
-    out.push({ k: k, name: (SKMETA[k] || {}).name || k, lessons: ls.map((l) => ({ id: String(l.id), title: String(l.title || ''), done: !!l.done })) });
+    out.push({ k: k, name: (SKMETA[k] || {}).name || k, lessons: ls.map((l) => ({ id: String(l.id), title: String(l.title || ''), done: !!l.done, rule: lessonRule(k, l) })) });
   });
   return out;
 }
@@ -1204,7 +1256,7 @@ function recoParse(raw) {
   try {
     const o = JSON.parse(s.slice(i, j + 1));
     if (!o || typeof o !== 'object') return null;
-    return { skill: String(o.skill || '').trim(), lesson: String(o.lesson || '').trim(), line: String(o.line || '').replace(/\s+/g, ' ').trim() };
+    return { skill: String(o.skill || '').trim(), lesson: String(o.lesson || '').trim(), rule: String(o.rule || '').replace(/\s+/g, ' ').trim(), line: String(o.line || '').replace(/\s+/g, ' ').trim() };
   } catch (e) { return null; }
 }
 /* مطابقة الدرس: بالعنوان أو بالمعرّف — ولا حاجة، الرد بيترفض */
@@ -1261,19 +1313,23 @@ function recoKick() {
     if (Date.now() - RECO_LAST_TRY < 45000) return;
     RECO_BUSY = 1; RECO_LAST_TRY = Date.now();
     const f = recoFacts();
-    const catTxt = f.cat.map((s) => s.name + ': ' + s.lessons.map((l) => l.title + (l.done ? ' (خلصه)' : '')).join(' | ')).join('\n');
+    const catTxt = f.cat.map((s) => s.name + ':\n' + s.lessons.map((l) => '  - ' + l.title + (l.done ? ' (خلصه)' : '') + ' → القاعدة: ' + l.rule).join('\n')).join('\n');
     const covTxt = f.cov.map((c) => c.skill + ' ' + c.lessonsDone + '/' + c.lessonsTotal + (c.daysSinceLastOpen == null ? ' (ما اتفتحش)' : ' (آخر فتح قبل ' + c.daysSinceLastOpen + ' يوم)')).join(' · ');
     const misTxt = f.mistakes.length
       ? f.mistakes.map((m) => '- ' + m.word + ' | كتب: ' + m.wrote + ' | الصح: ' + m.right).join('\n')
       : '(مفيش غلطات محفوظة)';
     const msg = 'TASK: pick ONE lesson for this A1 Egyptian learner and explain the real weakness with evidence.\n'
-      + 'Return ONLY JSON: {"skill":"<اسم المهارة>","lesson":"<عنوان الدرس بالحرف من القايمة>","line":"<سطر واحد بالعامية المصرية>"}\n'
-      + 'RULES: (1) the lesson MUST be copied exactly from the catalog below and must NOT be marked (خلصه) unless nothing else fits. '
-      + '(2) line: one sentence, Egyptian colloquial, max 18 words, names the concrete mistake with its evidence (a word he wrote or a structure), and says what to do. '
-      + '(3) NEVER mention percentages, accuracy, scores or numbers of correct answers. '
-      + '(4) No greeting, no praise, no emoji. '
-      + '(5) If the mistake log is empty, say that in one short sentence and pick the next lesson in his current unit. '
-      + '(6) Do not suggest: ' + (f.seen.length ? f.seen.join(' , ') : '(none)') + '.\n'
+      + 'Return ONLY JSON: {"skill":"<اسم المهارة>","lesson":"<عنوان الدرس بالحرف من القايمة>","rule":"<قاعدة الدرس منسوخة بالحرف زي ما هي في القايمة>","line":"<سطر واحد بالعامية المصرية>"}\n'
+      + 'HOW TO CHOOSE (this is the whole point): every lesson below teaches a specific RULE. Pick the lesson whose RULE is the thing that fixes his mistake — not the lesson whose TITLE shares a word with it. '
+      + 'Example: he wrote «he go to school» → the mistake is the third-person -s → the lesson is the one whose rule says «إضافة -s مع he/she/it» (المضارع البسيط), NOT the lesson about possession just because both contain «s».\n'
+      + 'IF NO LESSON RULE FIXES THE MISTAKE: return {"skill":"","lesson":"none","rule":"","line":"<سطر واحد بالعامية يشرح الغلطة>"}. Do not pick a near-miss lesson.\n'
+      + 'RULES: (1) lesson must be copied exactly from the catalog and must NOT be marked (خلصه) unless nothing else fits. '
+      + '(2) rule must be copied exactly from that same lesson line in the catalog. '
+      + '(3) line: one sentence, Egyptian colloquial, max 18 words, names the concrete mistake with its evidence (a word he wrote or a structure), and says what to do. '
+      + '(4) NEVER mention percentages, accuracy, scores or numbers of correct answers. '
+      + '(5) No greeting, no praise, no emoji. '
+      + '(6) If the mistake log is empty, say that in one short sentence and pick the next lesson in his current unit. '
+      + '(7) Do not suggest: ' + (f.seen.length ? f.seen.join(' , ') : '(none)') + '.\n'
       + 'CATALOG:\n' + catTxt + '\n'
       + 'SKILL COVERAGE: ' + covTxt + '\n'
       + 'CURRENT UNIT: ' + f.unitNow + '\n'
@@ -1282,9 +1338,18 @@ function recoKick() {
       RECO_BUSY = 0;
       const o = recoParse(raw);
       if (!o) return;
+      /* b33: «مفيش درس مطابق» = الكارت يفضل محسوب، مفيش توجيه لدرس غلط */
+      if (!o.lesson || /^(none|لا|لا يوجد|-)$/i.test(o.lesson.trim())) return;
+      if (/مش مطابق|مفيش درس|أقرب درس|اقرب درس/.test(o.line || '')) return;
       if (!recoLineOk(o.line)) return;
       const hit = recoFind(o);
       if (!hit) return;
+      /* حارس القاعدة: الموديل لازم ينسخ قاعدة الدرس اللي اختاره — لو مش مطابقة، الرد مرفوض */
+      const cat = recoCatalog();
+      let rule = '';
+      cat.forEach((s) => s.lessons.forEach((l) => { if (String(l.id) === String(hit.id) && s.k === hit.k) rule = l.rule; }));
+      const norm = (t) => String(t || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/[«»"'’‘،؛:.,!?()\-]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!rule || norm(o.rule) !== norm(rule)) return;
       const seen = Array.isArray(S.recoSeen) ? S.recoSeen : [];
       if (seen.indexOf(hit.title) > -1) return;   /* مش هنكرر نفس التوصية */
       S.reco = { d: todayKey(), sig: recoSig(), title: hit.title, k: hit.k, id: hit.id, line: o.line, at: Date.now() };
@@ -1647,7 +1712,7 @@ function screenHome() {
         </div><div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${fmt(planDone)} من ${fmt(plan.target)} النهاردة</div></div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
-      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : (plan.due ? 'ابدأ ' + fmt(plan.due) + ' مستحقة' : (plan.fresh ? 'ابدأ ' + fmt(plan.fresh) + ' جديدة' : 'ابدأ جلسة النهاردة'))} ${ico('arrow', 19)}</button>
+      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'} ${ico('arrow', 19)}</button>
     </div>
 
     ${homeRecoCard()}
@@ -1673,13 +1738,7 @@ function screenHome() {
       ${Object.keys(SKMETA).map((k) => `<button class="chip" style="font-size:12.5px;font-family:inherit;cursor:pointer" data-skgo="${k}"><span class="dot" style="background:${mdSkillColor(k)}"></span>${SKMETA[k].name}</button>`).join('')}
     </div>
 
-    ${dq ? `<div class="card" style="margin-top:12px;padding:13px 14px;border-color:#F0D6A8;background:var(--accent-soft)">
-      <div class="row" style="justify-content:space-between">
-        <div><div class="h3" style="font-size:15px;color:var(--accent-ink)">مراجعة النهاردة</div>
-          <div class="sub" style="color:var(--accent-ink);opacity:.85">${cnt(dq, 'word')} مستحقة · بالترتيب</div></div>
-        <button class="btn sm" style="height:40px;padding:0 16px;background:var(--accent);color:#fff;font-size:13.5px" data-go="review" data-fresh="1">ابدأ ${ico('arrow', 16)}</button>
-      </div>
-    </div>` : ''}
+
 
     <div class="card" style="margin-top:12px;padding:13px 14px">
       <div class="row" style="justify-content:space-between">
@@ -2817,6 +2876,24 @@ function afterAuth() {
     });
   }).catch(() => { render(); });
 }
+/* ===== b33: الرفع المتعثر بيتصلّح لوحده في الخلفية — من غير بانل ولا زرار ولا أحمر ===== */
+let PUSH_RETRY_AT = 0;
+function pushRetrySilent() {
+  try {
+    if (!Number(S._pushStuck || 0)) return;
+    if (Date.now() - PUSH_RETRY_AT < 60000) return;
+    if (typeof CloudSync === 'undefined' || !CloudSync || !CloudSync.push) return;
+    let ses = null;
+    try { ses = CloudAuth.session(); } catch (e) { ses = null; }
+    if (!ses) return;
+    PUSH_RETRY_AT = Date.now();
+    Object.keys(S.words || {}).forEach((id) => { S.words[id].dirty = 1; });
+    S._lastPush = 0;
+    save();
+    try { CloudSync.markDirty(); } catch (e) {}
+    CloudSync.push(ses).then((r) => { if (r && r.ok) { S._pushStuck = 0; save(); } }).catch(() => {});
+  } catch (e) {}
+}
 function mergeScreen() {
   const m = MERGE;
   return `<div class="gate"><div class="gate-in">
@@ -3114,9 +3191,14 @@ function screenSettings() {
 
     <div class="card" style="margin-top:12px;padding:16px">
       <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
-      <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'}</p>
+      <p class="kbd" style="margin-top:8px">${(() => {
+        const b = Number((S.perf && S.perf.boot) || 0);
+        if (!b) return 'فتح التطبيق: تمام';
+        if (b < 1000) return 'فتح التطبيق: أقل من ثانية';
+        return 'فتح التطبيق في ' + String(Math.round((b / 1000) * 10) / 10).replace('.', '٫') + ' ثانية';
+      })()}</p>
       ${Number(S.talkGenFail || 0) > 0 ? `<p class="kbd" style="margin-top:4px">جهّزنا مواقف الكلام محليًا ${fmt(S.talkGenFail)} ${Number(S.talkGenFail) === 1 ? 'مرة' : 'مرات'} — مفيش حاجة وقفت.</p>` : ''}
-      ${Number(S._pushStuck || 0) > 0 ? `<div class="fb" style="background:var(--danger-soft);margin-top:10px"><b>فيه ${fmt(S._pushStuck)} محاولة رفع ما اتأكدتش</b><span class="fbline">التقدّم على الجهاز، بس مش متأكد إنه وصل للسحابة.</span><button class="btn ghost full" data-fixstuck="1" style="margin-top:8px;padding:10px">جرّب ترفعهم تاني</button></div>` : ''}
+      ${Number(S._pushStuck || 0) > 0 ? `<p class="kbd" style="margin-top:4px">التقدّم محفوظ على جهازك، وهيترفع لوحده أول ما الشبكة ترجع.</p>` : ''}
       ${(S.errs || []).length ? `<p class="kbd" style="margin-top:6px">النظام عدّى ${(S.errs || []).length === 1 ? 'عقبة تقنية واحدة' : fmt((S.errs || []).length) + ' عقبات تقنية'} لوحده — كل حاجة شغالة.</p>
       <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح السجل</button>` : '<p class="kbd" style="margin-top:6px">كله تمام ✓</p>'}
     </div>
@@ -14768,7 +14850,10 @@ function scCoachCard() {
       <input id="scIn" class="dictin" dir="auto" placeholder="اكتب طلبك…">
       <button class="btn primary" data-scsend="1" style="width:46px;min-height:46px;padding:0" aria-label="ابعت">${ico('chev', 16)}</button>
     </div>
-    <div class="sub" style="margin-top:10px;font-size:11.5px">القيم الحالية: هدف ${cnt(st.goal, 'word')} · مراجعة ${fmt(st.review)} · جلسة ${st.session === 0 ? 'كاملة' : fmt(st.session) + ' د'} · تركيز ${st.focus ? SC_SKILLS[st.focus] : 'تلقائي'}${st.topic ? ' · موضوع «' + st.topic + '»' : ''}</div>
+    <div class="sub" style="margin-top:10px;font-size:11.5px">${(() => {
+      const pl = (typeof todayPlan === 'function') ? todayPlan() : { due: 0, cap: S.goal, fresh: S.goal };
+      return 'دلوقتي: أقصى جديد ' + fmt(pl.cap) + ' كلمة في اليوم · مستحق النهاردة ' + fmt(pl.due) + ' · جلسة ' + (st.session === 0 ? 'كاملة' : fmt(st.session) + ' د') + ' · تركيز ' + (st.focus ? SC_SKILLS[st.focus] : 'تلقائي') + (st.topic ? ' · موضوع «' + st.topic + '»' : '');
+    })()}</div>
     ${w.wants.length ? `<div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--line)"><b style="font-size:12.5px">مطلوبات (محتاجة تعديل في المنصة)</b>
       <ul style="margin:6px 0 0;padding-inline-start:18px">${w.wants.map((x) => `<li class="kbd" style="font-size:11.5px;line-height:1.8">${escH(x)}</li>`).join('')}</ul></div>` : ''}
   </div>`;
@@ -15031,7 +15116,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.351';
+const APP_VER = '5.352';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -15204,6 +15289,8 @@ function render() {
   bind();
   /* b32: نداء التوصية بعد أول رسم — الموديل مش في المسار الحرج */
   if (route.name === 'home') { try { setTimeout(() => { try { recoKick(); } catch (e) {} }, 60); } catch (e) {} }
+  /* b33: محاولة رفع صامتة بعد الرسم لو فيه حاجة معلّقة */
+  try { setTimeout(() => { try { pushRetrySilent(); } catch (e) {} }, 400); } catch (e) {}
   if (route.name === 'quiz' && quiz && quiz.i < quiz.qs.length && !quiz.end) startQuizTimer();
   if (route.name === 'session' && sess && sess.i >= sess.q.length && !sess.celebrated) { sess.celebrated = true; burst(); sfx('level'); }
   if (route.name === 'home') { try { homeAnimate(); } catch (e) {} }

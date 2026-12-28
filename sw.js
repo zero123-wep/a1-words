@@ -1,4 +1,4 @@
-const CACHE = 'a1w-v5.351-ed617bac';
+const CACHE = 'a1w-v5.352-e7ecfbdf';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   /* النسخة الجديدة تاخد المكان على طول — مفيش انتظار لموافقة */

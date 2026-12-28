@@ -2487,3 +2487,47 @@ check('b32: مودال الدمج — قرار أساسي واحد وأرقام 
   assert(/\.mnote\{font-size:12\.5px/.test(css), 'mnote مش 12.5px');
   return 'أساسي واحد + ٤ أرقام 15px/800';
 });
+
+/* ---------- b33: اختيار الدرس بالقاعدة + فعل واحد للمستحق + كارت صحة هادي ---------- */
+check('b33: كل درس ليه قاعدة، والبرومبت بيطابق بالقاعدة مش بالاسم', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/const LESSON_RULE = \{/.test(src), 'مفيش جدول قواعد الدروس');
+  assert(/function lessonRule\(skill, l\)/.test(src), 'مفيش lessonRule');
+  const rules = (src.match(/^  '[a-z0-9-]+': '/gm) || []).length;
+  assert(rules >= 39, 'عدد القواعد قليل: ' + rules);
+  assert(/القاعدة: ' \+ l\.rule/.test(src), 'القواعد مش داخلة القايمة اللي بتتبعت للموديل');
+  assert(/whose RULE is the thing that fixes his mistake/.test(src), 'مفيش أمر صريح يطابق بالقاعدة');
+  assert(/lesson\":\"none/.test(src), 'مفيش مسار «مفيش درس مطابق»');
+  assert(/norm\(o\.rule\) !== norm\(rule\)/.test(src), 'مفيش حارس يطابق القاعدة المرجّعة');
+  assert(/مش مطابق\|مفيش درس\|أقرب درس/.test(src), 'مفيش حارس على كلام «مش مطابق»');
+  return rules + ' قاعدة + مطابقة بالقاعدة';
+});
+check('b33: فعل واحد بس للمستحق على الرئيسية', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const home = (src.match(/function screenHome\(\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(home, 'screenHome مش موجودة');
+  assert(home.indexOf('data-go="review"') < 0, 'لسه كارت مراجعة تاني في الرئيسية جانب الهيرو');
+  assert(home.indexOf('{/*') < 0, 'فيه تعليق اتطبع كنص في الشاشة');
+  assert(home.indexOf("'ابدأ ' + fmt(plan.due)") < 0, 'زرار الهيرو لسه بيعد بالرقم');
+  assert(/ابدأ جلسة النهاردة/.test(home), 'زرار الهيرو مش واضح');
+  return 'زرار واحد · صفر تكرار';
+});
+check('b33: كارت صحة التطبيق — وقت مفهوم ومفيش بانل رفع أحمر', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const set = (src.match(/function screenSettings\(\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(set, 'screenSettings مش موجودة');
+  assert(set.indexOf("fmt(S.perf.boot) + ' م.ث'") < 0, 'لسه بيعرض مللي-ثانية خام');
+  assert(/أقل من ثانية/.test(set), 'مفيش صياغة مفهومة لزمن الفتح');
+  assert(set.indexOf('data-fixstuck') < 0, 'لسه فيه زرار «جرّب ترفعهم تاني»');
+  assert(set.indexOf('danger-soft') < 0, 'لسه فيه بانل أحمر');
+  assert(/وهيترفع لوحده أول ما الشبكة ترجع/.test(set), 'مفيش سطر هادي بدل البانل');
+  assert(/function pushRetrySilent/.test(src) && /pushRetrySilent\(\);/.test(src), 'مفيش رفع صامت في الخلفية');
+  return 'وقت مفهوم + رفع صامت';
+});
+check('b33: فوتر المدرب اتحدّث مع السقف الجديد', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('القيم الحالية: هدف ') < 0, 'لسه بيكتب «هدف N كلمة»');
+  assert(/دلوقتي: أقصى جديد /.test(src), 'مفيش صياغة السقف الجديدة');
+  assert(/مستحق النهاردة /.test(src), 'مفيش المستحق في الفوتر');
+  return 'سقف + مستحق';
+});
