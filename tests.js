@@ -1505,8 +1505,11 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
   assert(!/pct/.test(mod), 'لسه فيه pct في مودال النطق');
   assert(!/نموذجية|الموقف كان بيطلب/.test(mod), 'لسه بيعرض إجابة نموذجية');
   assert(!/كلمة زيادة|كلمات زيادة/.test(mod), 'لسه بيقول «كلمات زيادة»');
-  assert(/مش قادر أراجع دلوقتي/.test(mod), 'حالة عدم توفر الموديل مش معروضة');
-  assert(/تمام/.test(mod) && /قربت/.test(mod), 'الحكمين مش موجودين');
+  /* ٥٫٣٤٥: مفيش «مش متاح» — الحكم المحلي أو «سمعتك» أو «الكلمة ما وصلتش» */
+  assert(!/مش متاح|مش قادر أراجع|جرّب تاني بعد شوية/.test(mod), 'لسه فيه «مش متاح» في المودال');
+  assert(/سمعتك/.test(mod), 'حالة «سمعتك» مش موجودة');
+  assert(/ما وصلتش/.test(mod), 'حالة «كلمة ما وصلتش» مش موجودة');
+  assert(/تمام/.test(mod), 'حكم «تمام» مش موجود');
   const scr = h.slice(h.indexOf('function screenTSay('), h.indexOf('function screenTSay(') + 4000);
   assert(!/res\.pct/.test(scr), 'شاشة TSAY لسه بتقرا res.pct');
   return 'مودال + شاشة';
@@ -1521,12 +1524,15 @@ check('tsayJudge بيسأل «جاوب المطلوب؟» — مش تشابه ب
   return 'ok';
 });
 
-check('TSAY: مفيش موديل = مفيش حكم (مش «تمام» ومش نسبة)', () => {
+check('TSAY: مفيش موديل = حكم محلي من مطابقة الجملة (مش «مش متاح» ومفيش نسبة)', () => {
   const h = LFG.html;
   const g = h.slice(h.indexOf('function tsayGrade('), h.indexOf('function tsayListen('));
-  assert(/finish\(\{ ok: null, kind: 'unknown', unavailable: true/.test(g), 'المسار المحلي لسه بيحكم');
+  assert(!/unavailable: true/.test(g), 'لسه بيرجّع «مش متاح»');
+  assert(/miss\.length === 1/.test(g) && /kind: 'word'/.test(g), 'مفيش حكم «كلمة ما وصلتش»');
+  assert(/kind: 'heard'/.test(g), 'مفيش حالة «سمعتك»');
+  assert(/ok: true, kind: 'ok'/.test(g), 'مفيش «تمام» من المطابقة الواضحة');
   assert(!/pct: /.test(g), 'لسه بيرجّع pct');
-  return 'ok';
+  return 'تمام / كلمة ما وصلتش / سمعتك';
 });
 
 check('مسار الشاشة: كل خطوة say بتطلع بسؤال مكتوب — مفيش undefined', () => {
@@ -2165,4 +2171,35 @@ check('b28: 429 على مزوّد بيريّحه هو بس — مش المنصة
   assert(/aiRest\(ep,/.test(post) && !/aiCool\(/.test(post), '429 لسه بيقفل كل حاجة');
   assert(/eps = live\.length \? live : eps/.test(src), 'السلسلة مش بتتخطى المزوّد المستريح');
   return 'راحة لكل مزوّد + السلسلة تكمّل على الباقي';
+});
+
+/* ================= ٥٫٣٤٥ (b29): مفيش «مش متاح» في أي شاشة + حكم النطق المحلي ================= */
+check('b29: صفر رسالة «مش متاح» في المنصة كلها', () => {
+  /* التعليقات مش عرض: بنشيلها قبل الفحص */
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/[^\n]*/gm, '');
+  const bad = [];
+  ['مش قادر أراجع', 'المراجعة مش متاحة', 'المدرّب مش متاح', 'مش قادر أجاوب', 'مش متاح دلوقتي', 'جرّب بعد شوية', 'جرّب تاني بعد شوية']
+    .forEach((s) => { if (src.indexOf(s) >= 0) bad.push(s); });
+  assert(bad.length === 0, bad.join(' | '));
+  return 'صفر رسالة منع';
+});
+
+check('b29: حكم النطق محلي لما الموديل يقع (تمام / كلمة ما وصلتش / سمعتك)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const g = src.slice(src.indexOf('function tsayGrade('), src.indexOf('function tsayListen('));
+  assert(/miss\.length === 0 && extra <= 1/.test(g), 'مفيش شرط المطابقة الواضحة');
+  assert(/miss: miss\[0\]/.test(g), 'الكلمة الناقصة مش بترجع باسمها');
+  assert(/kind: 'heard'/.test(g), 'مفيش حالة «سمعتك»');
+  const mod = src.slice(src.indexOf('function tsayModalHtml('), src.indexOf('function screenTSay('))
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  assert(/missWord/.test(mod) && /سمعتك/.test(mod), 'المودال مش بيعرض الحالتين');
+  assert(!/مش متاح|مش قادر أراجع/.test(mod), 'المودال لسه فيه منع');
+  return 'مطابقة → تمام · ناقصة → اسمها · بعيدة → سمعتك';
+});
+
+check('b29: مفيش «بكرة» في نهاية الجلسة ولا في المواضيع', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(!/نكملهم بكرة/.test(src), 'لسه «نكملهم بكرة»');
+  assert(/كمّل جلسة تانية على طول/.test(src), 'مفيش دعوة للتكملة');
+  return 'الجلسة تكمّل';
 });

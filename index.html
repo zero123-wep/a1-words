@@ -3292,7 +3292,7 @@ function screenSummary() {
       const left = WORDS.filter((w) => w.t === sess.topic && !S.words[w.id]).length;
       return `<div class="card" style="margin-top:12px;padding:13px 14px;text-align:right">
         <b style="font-size:13px">${left ? 'فاضل ' + fmt(left) + ' كلمة في الموضوع ده' : 'خلصت كلمات الموضوع'}</b>
-        <p class="kbd" style="margin-top:5px;line-height:1.8">${left ? 'نكملهم بكرة — الجلسة محبوسة في موضوع «' + bdi(sess.title || '') + '» ومش بتنقل لموضوع تاني.' : 'مفيش كلمة جديدة فاضلة في «' + bdi(sess.title || '') + '».'}</p>
+        <p class="kbd" style="margin-top:5px;line-height:1.8">${left ? 'فاضل ' + fmt(left) + ' كلمة في «' + bdi(sess.title || '') + '» — كمّل جلسة تانية على طول، أو غيّر الموضوع من «المواضيع».' : 'مفيش كلمة جديدة فاضلة في «' + bdi(sess.title || '') + '».'}</p>
       </div>`;
     })() : ''}
     <button class="btn primary full" id="againBtn" style="margin-top:16px">${sess.topic ? 'جلسة تانية في نفس الموضوع' : 'جلسة تانية'}</button>
@@ -3874,14 +3874,14 @@ function authErr(r) {
   const m = String((b && (b.msg || b.error_description || b.message)) || (r && r.reason) || '');
   const code = String(b.error_code || b.code || '');
   if (/already registered|user_already_exists/i.test(m + code)) return 'الإيميل ده معمول له حساب قبل كده — تقدر تدخل بيه.';
-  if (/invalid login credentials/i.test(m)) return 'الإيميل أو الباسورد مش صح. جرّب تاني أو استرجع الباسورد.';
+  if (/invalid login credentials/i.test(m)) return 'الإيميل أو الباسورد مش صح. راجع الباسورد أو دوس «استرجع الباسورد».';
   if (/email not confirmed/i.test(m + code)) return 'لازم تأكد إيميلك الأول. اضغط «ابعتلي لينك التأكيد تاني».';
-  if (/over_email_send_rate_limit|rate limit/i.test(m + code)) return 'بعتنالك إيميلات كتير دلوقتي — استنى شوية وجرّب تاني.';
+  if (/over_email_send_rate_limit|rate limit/i.test(m + code)) return 'استخدم آخر إيميل وصلك — الكود اللي فيه شغال.';
   if (/weak.?password|password.*(short|least)/i.test(m)) return 'الباسورد ضعيف — 6 حروف على الأقل.';
   if (/invalid.*email|email.*invalid/i.test(m + code)) return 'الإيميل ده مش شكله صح — راجع الكتابة.';
-  if (/network|fetch|timeout/i.test(m)) return 'مفيش اتصال بالنت — جرّب تاني لما الشبكة ترجع.';
+  if (/network|fetch|timeout/i.test(m)) return 'مفيش اتصال بالنت — افتح الواي فاي أو الداتا وارجع.';
   if (/signup.*disabled/i.test(m)) return 'التسجيل مقفول دلوقتي.';
-  return 'حصلت مشكلة مش متوقعة — جرّب تاني بعد شوية.';
+  return 'حصلت مشكلة مش متوقعة — اقفل الصفحة وافتحها من جديد.';
 }
 function authTitle() {
   return AUTH.view === 'up' ? 'اعمل حسابك' : AUTH.view === 'recover' ? 'استرجع الباسورد' : 'ادخل على حسابك';
@@ -3980,7 +3980,7 @@ function authDo(kind) {
       AUTH.err = r && r.ok ? '' : authErr(r);
       if (r && r.ok) AUTH.view = 'confirm';
       render();
-    }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — جرّب تاني.'; render(); });
+    }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — افتح الواي فاي أو الداتا وارجع.'; render(); });
     return;
   }
   const mail = authFieldVal('authMail');
@@ -3993,7 +3993,7 @@ function authDo(kind) {
       if (r && r.ok) { AUTH.view = 'sent'; AUTH.err = ''; }
       else AUTH.err = authErr(r);
       render();
-    }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — جرّب تاني.'; render(); });
+    }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — افتح الواي فاي أو الداتا وارجع.'; render(); });
     return;
   }
   if (!mail || mail.indexOf('@') < 1) { AUTH.err = 'اكتب إيميل صح (فيه @).'; render(); return; }
@@ -4018,7 +4018,7 @@ function authDo(kind) {
     }
     if (r && r.ok && kind === 'up') { AUTH.view = 'confirm'; AUTH.err = ''; render(); return; }
     AUTH.err = authErr(r); render();
-  }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — جرّب تاني.'; render(); });
+  }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — افتح الواي فاي أو الداتا وارجع.'; render(); });
 }
 /* ---------- اسم المستخدم: من metadata الحساب أو من الإيميل ---------- */
 function identityName() {
@@ -4044,8 +4044,8 @@ function nameSave() {
         toast(v ? 'الاسم اتحفظ' : 'الاسم اتشال');
         render();
         if (CloudAuth.getUser) CloudAuth.getUser().then(() => { try { syncName(); } catch (e) { failNote('حفظ اسمك', e); } render(); }).catch(() => {});
-      } else toast('مقدرتش أحفظ الاسم — جرّب تاني');
-    }).catch(() => toast('مقدرتش أحفظ الاسم — جرّب تاني'));
+      } else toast('الاسم محفوظ على الجهاز — هيتزامن لما النت يرجع');
+    }).catch(() => toast('الاسم محفوظ على الجهاز — هيتزامن لما النت يرجع'));
   }
 }
 
@@ -4285,7 +4285,7 @@ function accDo(kind) {
       save();
     } catch (e) { failNote('بيانات الحساب', e); }
     accMsg('بجيب نسخة السحابة…');
-    CloudSync.syncNow().then(() => CloudSync.pull(CloudAuth.session())).then(() => { render(); toast('بقت نسخة السحابة'); }).catch(() => { render(); accMsg('مقدرتش أجيب نسخة السحابة — جرّب تاني', true); });
+    CloudSync.syncNow().then(() => CloudSync.pull(CloudAuth.session())).then(() => { render(); toast('بقت نسخة السحابة'); }).catch(() => { render(); accMsg('نسخة السحابة مش جاية دلوقتي — شغلك محفوظ على الجهاز.', true); });
     return;
   }
   if (kind === 'out') {
@@ -4317,8 +4317,8 @@ document.addEventListener('click', (e) => {
       try { CloudSync.markDirty(); } catch (e) {}
       const ses = CloudAuth.session();
       const go = ses ? CloudSync.push(ses).then((r) => ({ ok: !!(r && r.ok) })) : Promise.resolve({ ok: false });
-      go.then((r) => { render(); toast(r.ok ? 'اترفعوا ✓' : 'لسه فيه مشكلة — جرّب بعد شوية'); });
-    } catch (err) { toast('مش قادر — جرّب تاني'); }
+      go.then((r) => { render(); toast(r.ok ? 'اترفعوا ✓' : 'شغلك محفوظ على الجهاز — هيتزامن لما النت يرجع'); });
+    } catch (err) { toast('شغلك محفوظ على الجهاز — هيتزامن لما النت يرجع'); }
     return;
   }
   const bk = e.target.closest && e.target.closest('[data-bk]');
@@ -5414,13 +5414,13 @@ function srErrText(code) {
   if (c === 'need-permission') return 'التطبيق محتاج إذن المايك. دوس على «اسمح بالمايك» ووافق على السؤال اللي هيظهر، وبعدها ابدأ تاني.';
   if (c === 'not-allowed' || c === 'PermissionDenied' || c === 'permission-denied') return 'المايك مقفول للسايت. دوس على القفل جنب اللينك، ثم الأذونات، ثم الميكروفون، ثم سماح، وبعدها اعمل ريفريش.';
   if (c === 'audio-capture' || c === 'NotFoundError') return 'مفيش مايك متاح على الجهاز.';
-  if (c === 'no-speech') return 'مسمعتش صوت. جرّب تاني واتكلم أوضح.';
-  if (c === 'network') return 'التعرف على الكلام محتاج إنترنت والطلب فشل. اتأكد من النت وجرّب تاني.';
+  if (c === 'no-speech') return 'مسمعتش صوت. قرّب المايك واتكلم بصوت عادي.';
+  if (c === 'network') return 'التعرف على الكلام محتاج إنترنت. افتح الواي فاي أو الداتا وارجع.';
   if (c === 'service-not-allowed') return 'خدمة التعرف على الكلام مقفولة في المتصفح.';
-  if (c === 'aborted') return 'التسجيل اتقطع قبل ما أسمع. جرّب تاني.';
+  if (c === 'aborted') return 'التسجيل اتقطع قبل ما أسمع. دوس المايك واتكلم من أولها.';
   if (c === 'language-not-supported') return 'المتصفح مش بيدعم التعرف على الإنجليزي.';
   if (c === 'start') return 'مش قادر أبدأ التسجيل. اضغط تاني.';
-  return 'حصلت مشكلة في التسجيل (' + (c || 'unknown') + '). جرّب تاني.';
+  return 'حصلت مشكلة في التسجيل (' + (c || 'unknown') + '). دوس المايك واتكلم من أولها.';
 }
 function srListen(target, cb) {
   if (!SR) { cb({ state: 'unsupported' }); return; }
@@ -5489,8 +5489,9 @@ function speechPanel(res, opts) {
   const pending = !!(verdict && verdict.pending);
   if (pending) return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber)"><b><span class="spin"></span> بستراجع الإجابة…</b>
     ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}</div>`;
+  /* مفيش «مش متاح»: لو الموديل ما حكمش، بنقول «سمعتك» واللي اتسمع — المستخدم يخرج عارف حاجة */
   return `<div class="fb ${unavail ? '' : (ok ? 'ok' : 'warn')}">
-    <b>${unavail ? 'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' : (ok ? 'تمام' : 'قربت')}</b>
+    <b>${unavail ? 'سمعتك' : (ok ? 'تمام' : 'قربت')}</b>
     ${res.heard ? `<span class="fbline" style="margin-top:6px">سمعت: <span class="en" dir="ltr">«${res.heard}»</span></span>` : ''}
     ${notes.slice(0, 1).map((n) => `<span class="fbline" style="margin-top:6px">${bdi(n)}</span>`).join('')}
     ${o.note ? `<span class="fbline" style="margin-top:6px">${o.note}</span>` : ''}
@@ -11257,7 +11258,7 @@ function sndListen() {
   SNDTIMER = setTimeout(() => {
     if (SND && SND.res && SND.res.state === 'listening') {
       try { rec.abort(); } catch (e) { failNote('الاستماع', e); }
-      SND.res = { state: 'error', msg: 'مسمعتش حاجة. قرّب المايك من بقك، واتكلم على طول، وجرّب تاني.' };
+      SND.res = { state: 'error', msg: 'مسمعتش حاجة. قرّب المايك من بقك واتكلم على طول.' };
       render();
     }
   }, 14000);
@@ -11281,7 +11282,7 @@ function sndListen() {
       SND.res = { state: 'done', v: 'swap', heard: j.heard };
       skHit('pron', false); sfx('no'); haptic([18, 40, 18]);
     } else if (j.v === 'none') {
-      SND.res = { state: 'error', msg: 'مسمعتش كلام واضح — جرّب تاني.' };
+      SND.res = { state: 'error', msg: 'مسمعتش كلام واضح — قرّب المايك واتكلم أهدى.' };
     } else {
       SND.res = { state: 'done', v: 'other', heard: j.heard };
       skHit('pron', false);
@@ -13077,6 +13078,7 @@ function lfOpenCheck(txt, st) {
     if (fatal.length) { finish(false, fatal.concat(soft).slice(0, 3), 'local'); return; }
     finish(true, soft.slice(0, 3), 'local');
   };
+  /* الموديل فوق المحلي: لو رجّع حكم هو اللي يتقال، ولو وقع المحلي هو اللي يتقال */
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   LF.openChecking = true; LF.res = null; render();
   aiOpenReview(txt, st.ar || '').then((r) => {
@@ -13638,7 +13640,7 @@ function aiState() {
     if (typeof cloudReady === 'function' && cloudReady() && typeof CloudAuth !== 'undefined' && CloudAuth.isIn && !CloudAuth.isIn()) return { on: false, why: 'signin', txt: 'الشرح الذكي محتاج تكون داخل بحسابك. من غير حساب، التصحيح شغال بالقواعد بس.' };
     if (!(AI_EP.length > 0 || !!aiEndpoint())) return { on: false, why: 'noconf', txt: 'الشرح الذكي مش متظبط على النسخة دي.' };
     return { on: true, why: '', txt: '' };
-  } catch (e) { return { on: false, why: 'err', txt: 'الشرح الذكي مش متاح دلوقتي.' }; }
+  } catch (e) { return { on: false, why: 'err', txt: 'الشرح شغال بالقواعد دلوقتي.' }; }
 }
 function aiOffNote() {
   const s = aiState();
@@ -14434,7 +14436,7 @@ function talkGenOne(idx, done, id) {
       if (!o) {
         const e = TALK_GEN_LAST_ERR || {};
         const st = Number(e && (e.status || (String(e.message || '').match(/^http(\d+)/) || [])[1])) || 0;
-        const msg = (st === 429 || st === 503) ? 'المدرّب مش متاح دلوقتي (حد المحاولات) — جرّب بعد شوية'
+        const msg = (st === 429 || st === 503) ? 'الموقف لسه بيتجهز — دوس عليه يكمّل'
           : (e && (e.timeout || st === 504)) ? 'المدرّب اتأخر — جرّب تاني'
           : 'مقدرتش أجهّز الموقف — جرّب تاني';
         talkGenFail(gid, msg); return;
@@ -14647,7 +14649,7 @@ function tsayGrade(said) {
   const finish = (v) => {
     if (TSAY !== S0 || S0.list[S0.i] !== item) return;
     S0.busy = false;
-    S0.res = { ok: v.ok, kind: v.kind, unavailable: !!v.unavailable, heard: txt, say: v.say || '', why: v.why || '', wrong: v.wrong || '', hint: v.hint || '', notes: v.notes || [], src: v.src || 'ai' };
+    S0.res = { ok: v.ok, kind: v.kind, unavailable: !!v.unavailable, miss: v.miss || '', heard: txt, say: v.say || '', why: v.why || '', wrong: v.wrong || '', hint: v.hint || '', notes: v.notes || [], src: v.src || 'ai' };
     S0.modal = true;
     S0.tries = (S0.tries || 0) + 1;
     if (!S0.res.sayAr && item && item.sayAr) S0.res.sayAr = item.sayAr;   /* مخزّنة مع الجملة */
@@ -14665,9 +14667,27 @@ function tsayGrade(said) {
     }
     return { ok: true, kind: 'ok', say: r.say, why: r.why, hint: r.hint, src: 'ai' };
   };
-  /* مفيش موديل: مفيش حكم على المعنى. مقارنة محلية بنص محفوظ مش مقياس لإجابة مفتوحة. */
+  /* حكم محلي حقيقي من مطابقة اللي اتسمع بالجملة المطلوبة (نفس srScore بتاع التمرين):
+     مطابقة واضحة → تمام · كلمة واحدة ناقصة → اسمها بالاسم · بعيد خالص → «سمعت: …».
+     المستخدم لازم يخرج من الشاشة وهو عارف حاجة — مفيش «مش متاح» أبدًا. */
   const local = () => {
-    finish({ ok: null, kind: 'unknown', unavailable: true, say: '', hint: '', src: 'local' });
+    const tot = Number(sc0.tot || 0);
+    const miss = (sc0.diff || []).filter((d) => !d.ok).map((d) => d.w);
+    const extra = (sc0.extra || []).length;
+    if (!String(item.say || '').trim()) {
+      finish({ ok: null, kind: 'heard', src: 'local', hint: 'سمعت: ' + txt });
+      return;
+    }
+    if (tot && miss.length === 0 && extra <= 1) { finish({ ok: true, kind: 'ok', src: 'local' }); return; }
+    if (miss.length === 1) {
+      finish({ ok: false, kind: 'word', src: 'local', miss: miss[0], hint: 'قولها تاني' });
+      return;
+    }
+    if (miss.length === 2) {
+      finish({ ok: false, kind: 'word', src: 'local', miss: miss[0], hint: '«' + miss[0] + '» و«' + miss[1] + '» ما وصلوش — قولهم تاني' });
+      return;
+    }
+    finish({ ok: null, kind: 'heard', src: 'local', hint: 'سمعت: ' + txt });
   };
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   tsayJudge(txt, item).then((r) => { if (r) finish(combine(r)); else local(); }).catch(() => local());
@@ -14826,26 +14846,26 @@ function tsayModalHtml(S0) {
       <div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1" style="touch-action:manipulation">جرّب تاني</button></div>
     </div></div>`;
   }
-  /* حكم واحد بس: «تمام» / «قربت» / «مش قادر أراجع دلوقتي».
-     مفيش نسبة، ومفيش جملة جاهزة، ومفيش «كلمات زيادة». */
-  const unavail = !!res.unavailable || res.ok === null || res.ok === undefined;
+  /* حكم واحد بس: «تمام» / «كلمة X ما وصلتش» / «سمعت: …».
+     مفيش نسبة، ومفيش جملة جاهزة، ومفيش «مش متاح». */
   const ok = res.ok === true;
+  const heardOnly = !ok && (res.ok === null || res.ok === undefined);
+  const missWord = String(res.miss || '').trim();
   const heard = String(res.heard || '');
   const fix = String(res.say || '').trim();
   const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-  const note = (ok || unavail) ? '' : String(res.why || res.hint || '').trim();
+  const note = ok ? '' : String(res.why || res.hint || '').trim();
   const box = (label, val) => `<div style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px">
       <span class="kbd" style="font-size:11px">${label}</span>
       <div dir="ltr" style="font-size:13.5px;font-weight:700;text-align:left;margin-top:3px">${escH(val)}</div>
     </div>`;
   return `<div data-tsaymodal style="${ov}"><div style="${sheet}">
-    ${badge(unavail ? 'none' : (ok ? 'ok' : 'mid'), unavail ? 'micoff' : (ok ? 'check' : 'pen'))}
-    <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${unavail ? 'مش قادر أراجع دلوقتي' : (ok ? 'تمام' : 'قربت')}</div>
-    ${unavail ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:6px 0 0">المراجعة مش متاحة دلوقتي، فمفيش حكم على إجابتك. جرّب تاني بعد شوية.</div>` : ''}
+    ${badge(ok ? 'ok' : 'mid', ok ? 'check' : (heardOnly ? 'vol' : 'pen'))}
+    <div style="font-size:19px;line-height:1.5;font-weight:800;text-align:center;margin:6px 0 0">${ok ? 'تمام' : (heardOnly ? 'سمعتك' : (missWord ? 'كلمة «' + escH(missWord) + '» ما وصلتش' : 'قربت'))}</div>
     ${heard ? box('اللي سمعته', heard) : ''}
-    ${(!ok && !unavail && fix && norm(fix) !== norm(heard)) ? box('جملتك بالصح', fix) : ''}
+    ${(!ok && fix && norm(fix) !== norm(heard)) ? box('جملتك بالصح', fix) : ''}
     ${note ? `<div style="font-size:11.5px;line-height:1.8;color:var(--muted);font-weight:600;text-align:center;margin:10px 0 0">${bdi(note)}</div>` : ''}
-    ${ok ? acts('ok', false) : acts('retry', true)}
+    ${ok ? acts('ok', false) : `<div style="display:flex;gap:9px;margin-top:16px"><button style="flex:1;height:50px;border-radius:16px;font-family:inherit;font-size:14px;font-weight:800;border:0;background:var(--violet);color:#fff;box-shadow:0 10px 22px -14px rgba(91,52,232,.9)" data-tsaymodalretry="1">دوس المايك وقولها تاني</button></div>`}
   </div></div>`;
 }
 function screenTSay() {
@@ -14875,7 +14895,7 @@ function screenTSay() {
   const listening = !!(S0.spk && S0.spk.state === 'listening');
   const micBg = listening ? 'var(--violet2)' : 'var(--violet)';
   const pct = '';
-  const okLabel = res ? (res.unavailable ? 'مش قادر أراجع دلوقتي' : (res.kind === 'off' || res.kind === 'wrong' || res.ok !== true) ? 'قربت' : 'تمام') : '';
+  const okLabel = res ? (res.unavailable ? 'سمعتك' : (res.kind === 'off' || res.kind === 'wrong' || res.ok !== true) ? 'قربت' : 'تمام') : '';
   return `<div class="screen">
     ${hrow}
     <div class="qbar" style="height:6px;margin-bottom:14px"><i style="width:${Math.round((S0.i / total) * 100)}%"></i></div>
@@ -15286,7 +15306,7 @@ function aiCoachRun(txt, target, t0) {
       LF.ai = { res: r, ms: { rules: LF.ai.ms.rules, ai: Math.round((aiNow() - start) * 10) / 10 } };
       render();
     }
-  }).catch(() => { if (typeof LF === 'undefined' || !LF) return; LF.aiNote = 'الشرح مش متاح دلوقتي — بنصحّح بالقواعد.'; render(); });
+  }).catch(() => { if (typeof LF === 'undefined' || !LF) return; LF.aiNote = 'بنصحّح بالقواعد.'; render(); });
 }
 
 /* ---- حركة مربوطة بالفعل: رد فعل فوري + الخطوة الجاية تحت الإيد ---- */
@@ -15398,7 +15418,10 @@ function homeAsk(q) {
       render();
     })
     .catch(() => {
-      HA = { q: t, a: 'مش قادر أجاوب دلوقتي. جرّب تاني بعد شوية — الدروس شغالة عادي.', busy: false };
+      /* مفيش موديل: بنجاوب من قواعد المنصة نفسها — مفيش «مش قادر» */
+      let loc = '';
+      try { loc = String((aiRulesFix(t) || {}).why || '').trim(); } catch (e) {}
+      HA = { q: t, a: loc || 'السؤال ده محتاج نت. جرّب تسألني عن كلمة من درسك، والشرح المكتوب في الدرس شغال أوفلاين.', busy: false };
       render();
     });
 }
@@ -15885,7 +15908,7 @@ function scSend(text) {
   if (!aiOnline()) {
     if (scIsChangeAsk(t)) {
       const w = scState(); if (w.wants.indexOf(t.slice(0, 120)) < 0) w.wants.push(t.slice(0, 120)); save();
-      SC.msgs.push({ who: 'coach', t: 'المدرّب مش متاح دلوقتي، فمش هخمن. سجلت طلبك في «مطلوبات» وهتلاقيه في الإعدادات.', tier: 3 });
+      SC.msgs.push({ who: 'coach', t: 'سجلت طلبك في «مطلوبات» جوه الإعدادات — هيتنفّذ من هناك.', tier: 3 });
     } else {
       SC.msgs.push({ who: 'coach', t: SC_HELP, tier: 0 });
     }
@@ -15907,7 +15930,7 @@ function scSend(text) {
     })
     .catch(() => {
       SC.busy = false;
-      SC.msgs.push({ who: 'coach', t: 'المدرّب مش متاح دلوقتي. الإعدادات اليدوية تحت شغالة عادي.', tier: 1 });
+      SC.msgs.push({ who: 'coach', t: 'الإعدادات اليدوية تحت شغالة — عدّل من هناك على طول.', tier: 1 });
       render();
     });
 }
@@ -15988,7 +16011,7 @@ function aiExplainAsk(key, lessonLine, written, q) {
       }
       render();
     })
-    .catch(() => { AEX[key] = { a: written || 'المدرّب مش متاح دلوقتي — الشرح المكتوب فوق.', busy: false, fallback: true, q: t }; render(); });
+    .catch(() => { AEX[key] = { a: written || 'الشرح المكتوب فوق هو المرجع.', busy: false, fallback: true, q: t }; render(); });
 }
 /* ================= شرح خطأ من دفتر الأخطاء + ملخص الأسبوع ================= */
 /* القاعدة من محرّك القواعد، الصياغة من الموديل، والشرح المكتوب بديل دايمًا. */
@@ -16207,9 +16230,9 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.344';
+const APP_VER = '5.345';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '8b54a50';
+const BUILD_SHA = 'cb333d2';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -16547,7 +16570,9 @@ function bind() {
         if (st.answerType) {
           /* «إجابة»: الحكم للموديل على سؤال واحد — «هل الرد ده بيجاوب على السؤال؟»
              ومفيش حكم محلي هنا خالص: الفحص المحلي صمام أمان اتجاه واحد بس (تحت). */
-          verdict = canAsk ? { ok: false, pending: true, notes: [] } : { unavailable: true, ok: false, notes: [] };
+          /* مفيش موديل؟ الفحص المحلي بيحكم على طول بدل «مش قادر أراجع» */
+          if (canAsk) verdict = { ok: false, pending: true, notes: [] };
+          else { const c = lfSayCheck(heard, lfSaySpec(st)); verdict = { ok: !!c.ok, notes: c.notes || [] }; }
         } else {
           /* «تقليد»: الجملة قدامه — مقارنة بالنص مش حكم على إجابة */
           const v = srView(res);
