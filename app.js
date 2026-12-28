@@ -4178,20 +4178,31 @@ function videoForLesson(k, id) {
     }
   } catch (e) {}
   const v = videoFor(k, id);
-  if (v) return v;
+  if (v) { if (!v.videoId) v.videoId = ytId(v); return v; }
   /* مفيش فيديو للموضوع؟ فيديو الوحدة (من مكتبة المحتوى) — ولو مفيش، مفيش زرار خالص */
   try {
     const info = (typeof lessonInfo === 'function') ? lessonInfo(k, id) : null;
     const un = info && info.ref && info.ref.u ? info.ref.u.n : (typeof id === 'number' ? id : null);
     const uv = un ? UVID[String(un)] : null;
-    if (uv && uv.url) return { source: 'yt', url: uv.url, title: uv.title, channel: uv.channel, durationSec: uv.durationSec || 0 };
+    if (uv && uv.url) return { source: 'yt', url: uv.url, videoId: ytId(uv), title: uv.title, channel: uv.channel, durationSec: uv.durationSec || 0 };
   } catch (e) {}
   return null;
 }
 
+/* معرّف يوتيوب من أي شكل رابط — دفاع مركزي لكل المصادر (VIDEOS/UVID/GVID/PVID/إعدادات) */
+function ytId(v) {
+  if (!v) return '';
+  const direct = String(v.videoId || '').trim();
+  if (/^[A-Za-z0-9_-]{6,}$/.test(direct)) return direct;
+  return ytIdFrom(v.url);
+}
 function videoPlayer(v) {
   if (!v) return '';
   const isBunny = v.source === 'bunny';
+  /* مشغّل أسود ساكت أسوأ من رسالة: لو مفيش معرّف، منبنيش iframe خالص */
+  if (!isBunny && !ytId(v)) {
+    return `<div class="vfall"><b>الفيديو ده مش متظبط.</b><br>الرابط اللي متسجّل للدرس مالوش معرّف يوتيوب صالح، فمفيش مشغّل يتعرض. باقي الدرس شغال عادي.</div>`;
+  }
   if (isBunny && !bunnyReady()) {
     return `<div class="vfall">فيديو المنصة لسه مش متظبط — محتاج Library ID واسم المضيف من حساب Bunny. لحد ساعتها الفيديوهات بتشتغل من يوتيوب.</div>`;
   }
@@ -4205,9 +4216,10 @@ function videoPlayer(v) {
     <p class="vmeta">${bdi(v.title || '')}</p>`;
   }
   const seg = (v.segmentStartSec != null) ? '&start=' + v.segmentStartSec + (v.segmentEndSec != null ? '&end=' + v.segmentEndSec : '') : '';
-  const src = 'https://www.youtube.com/embed/' + v.videoId + '?rel=0&modestbranding=1&playsinline=1' + seg;
-  const poster = 'https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg';
-  const app = 'https://youtu.be/' + v.videoId + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
+  const vid = ytId(v);
+  const src = 'https://www.youtube.com/embed/' + vid + '?rel=0&modestbranding=1&playsinline=1' + seg;
+  const poster = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
+  const app = 'https://youtu.be/' + vid + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
   return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${src}" data-vkind="iframe" aria-label="شغّل الفيديو">
       <img src="${poster}" alt="" loading="lazy">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
@@ -4256,7 +4268,7 @@ function screenSkillExplain(k, id) {
                     : `<p style="margin:0;font-size:13.5px;font-weight:700;line-height:1.6" dir="rtl">${escH(vt)}</p>`; })()}
       <p class="kbd" style="margin:6px 0 0" dir="rtl"><bdi>${escH(v.channel || '')}</bdi>${v.durationSec ? ' · ' + vmmss(v.durationSec) : ''}</p>
       <div style="margin-top:12px">${videoPlayer(v)}</div>
-      <p class="kbd" style="margin-top:8px;line-height:1.8">بيفتح في تاب جديد على يوتيوب — مش بيتحمّل جوه التطبيق.</p>
+      <p class="kbd" style="margin-top:8px;line-height:1.8">الفيديو بيتشغّل هنا جوه المنصة. لو مشتغلش عندك، فيه زرار تحت يفتحه برة.</p>
     </div>` : `<div class="vfall">مفيش فيديو شرح للدرس ده — ابدأ التدريب على طول.</div>`}
     <div class="card" style="padding:14px;margin-top:12px">
       <b style="font-size:13px">بعد الفيديو</b>
@@ -10314,7 +10326,7 @@ function aiPost(ep, msgs, ms, opt) {
     fetch(url, {
       method: 'POST',
       headers: headers,
-      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: (opt && opt.maxTokens) || 260 }),
+      body: JSON.stringify({ messages: msgs, temperature: 0.3, max_tokens: (opt && opt.maxTokens) || 260, expect: (opt && opt.expect) || undefined }),
       signal: ctl.signal
     }).then((r) => {
       if (!r.ok) {
@@ -10554,7 +10566,7 @@ function talkSend() {
   if (sysB) msgs.push({ role: 'system', content: sysB });
   hist.forEach((m) => msgs.push(m));
   while (msgs.length > 12) msgs.splice(1, 1);
-  aiCall(msgs, { timeout: 15000, maxTokens: 320 }).then((raw) => {
+  aiCall(msgs, { timeout: 15000, maxTokens: 320, expect: 'json' }).then((raw) => {
     if (!TALK) return;
     const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا بناء محلي كامل — مفيش قص */
     const idx = TALK.msgs.length;
@@ -10715,7 +10727,7 @@ function talkEnFix(i) {
   aiQueue(() => aiCall([
     { role: 'system', content: talkSys(topic, 'Answer the learner now. JSON only, same three fields.') },
     { role: 'user', content: said }
-  ], { timeout: 12000, maxTokens: 300 }), 1).then((raw) => {
+  ], { timeout: 12000, maxTokens: 300, expect: 'json' }), 1).then((raw) => {
     if (!TALK) return;
     const m = TALK.msgs[i];
     if (!m || m.role !== 'assistant') return;
@@ -11408,6 +11420,33 @@ function tsayMark(heard, target) {
     return '<span style="color:var(--on-rose);text-decoration:line-through">' + escH(w) + '</span>';
   }).join(' ');
 }
+/* «أحسن» و«أقوى» لازم يظهروا دايمًا في كارت الغلط: لو الموديل رجّع نفس «الصح» أو سابهم فاضيين،
+   بنبنيهم من قوالب إنجليزية ثابتة — والقالب المحلي بيضمن إن «أحسن» ≠ «الصح». */
+function tsayAlt(fix, kind) {
+  const s0 = String(fix || '').trim().replace(/[.!?]+$/, '').replace(/\s+/g, ' ');
+  if (!s0) return '';
+  const low = s0.charAt(0).toLowerCase() + s0.slice(1);
+  const m = s0.match(/\b(want|need|would like|'d like|get|have|order|buy|book|pay|ask for|see|talk to|speak to)\b\s+(.+)$/i);
+  let chunk = m ? String(m[2]).replace(/^(to|for)\s+/i, '').trim() : '';
+  if (chunk && /^(it|that|this|them)$/i.test(chunk)) chunk = '';
+  if (kind === 'better') {
+    if (chunk) return 'Could I get ' + chunk + ', please?';
+    /* جملة عادية: بنحافظ على حرف البداية الكبير — «actually» في آخر الجملة إنجليزي طبيعي */
+    return s0 + ', actually.';
+  }
+  if (chunk) return 'I was wondering if I could get ' + chunk + '.';
+  return s0 + ', if that\'s okay.';
+}
+function tsayPick(fix, model, kind) {
+  const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  const cands = [String(model || '').trim(), tsayAlt(fix, kind)];
+  if (kind === 'better') {
+    const m = String(fix || '').match(/\b(?:want|need|would like|'d like|get|have|order|buy|book|pay)\b\s+(.+)$/i);
+    if (m) cands.push('I\'d like ' + String(m[1]).replace(/^(to|for)\s+/i, '').trim() + ', please.');
+  }
+  for (const c of cands) { if (c && norm(c) !== norm(fix)) return c; }
+  return '';
+}
 function tsayModalHtml(S0) {
   const res = S0.res;
   const ov = 'position:fixed;inset:0;z-index:80;background:rgba(23,16,51,.44);display:flex;align-items:center;justify-content:center;padding:0 24px 64px;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent';
@@ -11433,9 +11472,8 @@ function tsayModalHtml(S0) {
   const fix = String(res.say || heard || '');
   const D = tsayDiff(heard, fix);
   const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-  const betterRaw = String(res.better || '').trim();
-  const better = (betterRaw && norm(betterRaw) !== norm(fix)) ? betterRaw : '';
-  const stronger = String(res.stronger || '').trim();
+  const better = tsayPick(fix, res.better, 'better');
+  const stronger = tsayPick(fix, res.stronger, 'stronger');
   const modelAns = String(res.model || (S0.list && S0.list[S0.i] && S0.list[S0.i].say) || '').trim();
   const row = (label, val, en) => val ? `<div style="display:flex;gap:8px;margin-top:7px;align-items:baseline">
       <span class="kbd" style="font-size:11px;flex:none;min-width:56px">${label}</span>
@@ -11455,8 +11493,8 @@ function tsayModalHtml(S0) {
       ${ok ? row('الحكم', 'مفيش غلط — جملتك سليمة', false) : row('الغلط', tsayMark(heard, fix), true)}
       ${ok ? '' : row('ليه', whyLine, false)}
       ${row('الصح', escH(fix), true)}
-      ${better ? row('أحسن', escH(better), true) : ''}
-      ${stronger ? row('أقوى', escH(stronger), true) : ''}
+      ${ok ? '' : row('أحسن', escH(better), true)}
+      ${ok ? '' : row('أقوى', escH(stronger), true)}
       ${ok ? '' : row('تفتكرها', D.rule || 'ركّز على ترتيب الجملة: فاعل ← فعل ← مفعول', false)}
     </div>
     ${(!ok && modelAns && norm(modelAns) !== norm(fix)) ? `<div style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 13px">
@@ -12191,7 +12229,7 @@ function gsStart(force) {
 }
 function gsTry(n, bad) {
   const prompt = gsPrompt(bad);
-  aiQueue(() => aiCall([{ role: 'system', content: 'You write extremely simple A1 English for beginners. Reply with JSON only.' }, { role: 'user', content: prompt }], { timeout: 15000 }), 1)
+  aiQueue(() => aiCall([{ role: 'system', content: 'You write extremely simple A1 English for beginners. Reply with JSON only.' }, { role: 'user', content: prompt }], { expect: 'json', timeout: 15000 }), 1)
     .then((raw) => {
       const j = aiParseJson(raw);
       const chk = gsCheck(j);
@@ -12409,7 +12447,7 @@ function scSend(text) {
   SC.busy = true; render();
   const msg = 'User request in Egyptian Arabic about his study app: "' + t.slice(0, 200) + '"\nPick ONE action from this list: ' + scActionsDoc() +
     '\nIf it is not in the list, use unsupported with value = the request text.\nReply ONLY JSON: {"action":"...","value":...,"say":"سطر قصير بالعامية يقول عملت ايه بالأرقام"}';
-  aiQueue(() => aiCall([{ role: 'system', content: AI_SYS + ' You map a request to one action from a fixed list. Never invent actions.' }, { role: 'user', content: msg }], { timeout: 12000 }), 1)
+  aiQueue(() => aiCall([{ role: 'system', content: AI_SYS + ' You map a request to one action from a fixed list. Never invent actions.' }, { role: 'user', content: msg }], { expect: 'json', timeout: 12000 }), 1)
     .then((raw) => {
       const j = aiParseJson(raw) || {};
       const allowed = ['goal_set', 'review_set', 'session_min', 'focus_skill', 'talk_topic', 'section_off', 'section_on', 'story_new', 'capability', 'unsupported'];
@@ -12722,7 +12760,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.304';
+const APP_VER = '5.305';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -13530,10 +13568,12 @@ function showUpdateBar(v) {
   if (document.getElementById('updbar')) return;
   const d = document.createElement('div');
   d.id = 'updbar';
-  d.innerHTML = `<span>فيه نسخة أحدث (${v})</span><button id="updgo">تحديث</button>`;
+  d.innerHTML = `<span>فيه نسخة جديدة${v ? ' (' + v + ')' : ''} — اضغط للتحديث</span><button id="updgo">تحديث</button>`;
   document.body.appendChild(d);
   document.getElementById('updgo').addEventListener('click', () => {
-    location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home'));
+    /* النسخة الجديدة تاخد المكان، وبعدها reload نظيف */
+    try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+    setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); }, 250);
   });
 }
 let verChecked = 0;
@@ -13545,5 +13585,17 @@ function checkVersion() {
     .then((t) => { const m = t.match(/APP_VER = '([0-9.]+)'/); if (m && verNewer(m[1], APP_VER)) showUpdateBar(m[1]); })
     .catch(() => {});
 }
-setTimeout(checkVersion, 2500);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+setTimeout(checkVersion, 900);
+setInterval(() => { try { checkVersion(); } catch (e) {} }, 45000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  checkVersion();
+  /* المؤقتات بتتخنق في الخلفية: لما التاب يرجع، نقيس الوقت الفعلي ونفك أي قفل قديم */
+  try {
+    if (typeof TALK_GEN_BUSY !== 'undefined' && TALK_GEN_BUSY && (Date.now() - (TALK_GEN_AT || 0)) > 10000) {
+      TALK_GEN_BUSY = false; TALK_GEN_AT = 0;
+      Object.keys(TALK_GEN || {}).forEach((k) => { if (TALK_GEN[k] && TALK_GEN[k].st === 'busy') TALK_GEN[k] = { st: 'fail', msg: 'الوقت طال — جرّب تاني', at: Date.now() }; });
+      try { render(); } catch (e) {}
+    }
+  } catch (e) {}
+});
