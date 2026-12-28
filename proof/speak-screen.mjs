@@ -55,7 +55,7 @@ window.addEventListener('load', function(){
     { name:'إجابة: الموديل قال جاوب', idx:8, heard:'I live in Giza', judge:{ answers:true }, want:'تمام' },
     { name:'إجابة: الموديل قال لأ والفحص المحلي وافق → صمام اتجاه واحد', idx:0, heard:"I'm Abdelrahman and I'm from Giza", judge:{ answers:false }, want:'تمام' },
     { name:'إجابة: الموديل قال لأ والفحص المحلي كمان لأ', idx:0, heard:'I live in Giza', judge:{ answers:false, hint:'ناقص اسمك' }, want:'قربت' },
-    { name:'إجابة: الموديل مش متاح → مفيش حكم', idx:8, heard:'I live in Giza', judge:null, want:'مش قادر أراجع دلوقتي — جرّب تاني بعد شوية' },
+    { name:'إجابة: كل المزوّدين رفضوا → الحكم محلي ومش بيوقف', idx:8, heard:'I live in Giza', judge:null, want:'تمام' },
     { name:'إجابة: الجملة الإنجليزي مش معروضة', idx:8, heard:'I live in Giza', judge:{ answers:true }, want:'تمام', noModel:true },
     { name:'تقليد: نفس الجملة', copy:true, heard:'What time is it', judge:{ answers:true }, want:'تمام' },
     { name:'تقليد: جملة تانية', copy:true, heard:'I would like a ticket', judge:{ answers:true }, want:'قربت' }
