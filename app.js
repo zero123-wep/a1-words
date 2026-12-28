@@ -13210,7 +13210,8 @@ function ttsPick(lang) {
     return pref || m[0];
   } catch (e) { return null; }
 }
-function ttsStop() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+let TTS_WD = null;
+function ttsStop() { try { clearTimeout(TTS_WD); } catch (e0) {} TTS_WD = null; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
 function ttsSpeak(text, lang, done) {
   try {
     const SS = window.speechSynthesis;
@@ -13223,9 +13224,18 @@ function ttsSpeak(text, lang, done) {
     u.rate = lang === 'ar' ? 0.95 : 0.82;
     u.pitch = 1;
     let fired = false;
-    const fin = () => { if (fired) return; fired = true; if (done) done(); };
+    /* onend مش مضمون على أندرويد/WebView — مهلة محسوبة من طول النص بتقفل الحالة غصبًا */
+    const wd = Math.max(4000, String(text || '').length * 180 + 2000);
+    const fin = () => {
+      if (fired) return; fired = true;
+      try { clearTimeout(TTS_WD); } catch (e3) {}
+      TTS_WD = null;
+      if (done) done();
+    };
     u.onend = fin;
     u.onerror = fin;
+    try { clearTimeout(TTS_WD); } catch (e4) {}
+    TTS_WD = setTimeout(fin, wd);
     SS.speak(u);
     return true;
   } catch (e) { if (done) done(); return false; }
@@ -13450,8 +13460,8 @@ function screenTalk() {
         <button class="btn primary full" style="margin-top:12px" data-talkdone="1">تمام</button></div>`;
     })() : ''}
     ${TALK.call
-      ? `<div style="display:flex;justify-content:center;margin:26px 0 10px"><button style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" data-callmic="1" aria-label="اتكلم">${ico('mic', 34)}</button></div>
-        <p style="font-size:11.5px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'استنى المدرّب يخلص كلامه' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>
+      ? `<div style="display:flex;justify-content:center;margin:26px 0 10px"><button data-callmic="1" style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" data-callmic="1" aria-label="اتكلم">${ico('mic', 34)}</button></div>
+        <p style="font-size:11.5px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'المدرّب بيتكلم — دوس المايك تقطعه وتتكلم' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>
         <div style="text-align:center;margin-top:10px"><button style="background:none;border:0;font-family:inherit;font-size:11.5px;color:var(--muted);text-decoration:underline;padding:6px" data-callend="1">الكتابة بدل الكلام</button></div>`
       : `<div class="talkbar">
         ${aiSR() ? `<button class="btn ghost" style="padding:14px 16px" data-talkmic="1" aria-label="اتكلم">${ico('vol', 16)}</button>` : ''}
@@ -14420,7 +14430,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.336';
+const APP_VER = '5.337';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
@@ -14663,6 +14673,14 @@ function bind() {
   const hIn = app.querySelector('#homeAskIn');
   if (hIn) hIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); homeAsk(hIn.value); } });
   const tMic = app.querySelector('[data-talkmic]'); if (tMic) tMic.addEventListener('click', () => aiSpeakInto('talkIn'));
+  /* المايك في وضع المكالمة: لو المدرّب بيتكلم، دوسة واحدة تقطع الكلام وترجع تسمع */
+  const cMic = app.querySelector('[data-callmic]');
+  if (cMic) cMic.addEventListener('click', () => {
+    if (!TALK) return;
+    if (TALK.st === 'speak') { try { ttsStop(); } catch (e) {} TALK.call = true; callListen(); return; }
+    if (TALK.st === 'listen') { try { srStop(); } catch (e) {} TALK.st = 'idle'; render(); return; }
+    TALK.call = true; callListen();
+  });
   const tSend = app.querySelector('[data-talksend]'); if (tSend) tSend.addEventListener('click', () => talkSend());
   const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { if (!TALK) return; if (TALK.end) { TALK = null; go('talk'); return; } if (TALK.call) callEnd(true); talkReview(); });
   const tDone = app.querySelector('[data-talkdone]'); if (tDone) tDone.addEventListener('click', () => { TALK = null; go('talk'); });
