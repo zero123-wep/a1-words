@@ -985,7 +985,7 @@ function screenHome() {
       ${ico('chev', 16)}
     </button>` : ''}
 
-    <p class="sub" style="text-align:center;margin:14px 0 6px;font-size:11.5px">التقدم محفوظ على جهازك وبيتزامن مع حسابك · يشتغل أوفلاين<br><span class="en">Learn English</span> · النسخة <bdi>${verTxt(APP_VER)}</bdi></p>
+    <p class="sub" style="text-align:center;margin:14px 0 6px;font-size:11.5px">التقدم محفوظ على جهازك وبيتزامن مع حسابك · يشتغل أوفلاين<br><span class="en">Learn English</span> · النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
   </div></div>`;
 }
 
@@ -2119,14 +2119,14 @@ function screenSettings() {
     ${accountCard()}
 
     <div class="card" style="margin-top:12px;padding:16px">
-      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <bdi>${verTxt(APP_VER)}</bdi></span></div>
+      <div class="between"><b style="font-size:13.5px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
       <p class="kbd" style="margin-top:8px">آخر فتح: ${S.perf && S.perf.boot ? fmt(S.perf.boot) + ' م.ث' : '—'} · أخطاء مسجّلة: ${fmt((S.errs || []).length)}</p>
       ${(S.errs || []).length ? `<div style="margin-top:10px">${S.errs.slice(-3).reverse().map((e) => `<div class="kbd" style="font-size:11px;margin-top:4px">${new Date(e.t).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · ${e.v} · ${e.m}</div>`).join('')}</div>
       <button class="btn ghost full" style="margin-top:10px;padding:10px;font-size:12px" id="errClear">امسح سجل الأخطاء</button>` : '<p class="kbd" style="margin-top:6px">مفيش أخطاء مسجّلة ✓</p>'}
     </div>
     ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
 
-    <p class="kbd" style="text-align:center;margin-top:14px"><span class="en">Learn English</span> · ${cnt(WORDS.length, 'word')}<br>النسخة <bdi>${verTxt(APP_VER)}</bdi></p>
+    <p class="kbd" style="text-align:center;margin-top:14px"><span class="en">Learn English</span> · ${cnt(WORDS.length, 'word')}<br>النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
   </div></div>`;
 }
 /* ================= نظام الوحدات والجلسة اليومية ================= */
@@ -12134,7 +12134,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.257';
+const APP_VER = '5.258';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
