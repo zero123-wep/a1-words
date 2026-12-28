@@ -1,129 +1,762 @@
 {
- "0": {"ex": "Hello, my name is Sara.", "exAr": "أهلا، اسمي سارة."},
- "1": {"ex": "Hi Omar, how are you?", "exAr": "هاي عمر، إزيك؟"},
- "2": {"ex": "Hey Ali, this is my friend.", "exAr": "يا علي، ده صاحبي."},
- "3": {"ex": "Good morning, Mr Hassan.", "exAr": "صباح الخير يا أستاذ حسن."},
- "4": {"ex": "Good afternoon, Mrs Nada.", "exAr": "مساء الخير يا مدام ندا."},
- "5": {"ex": "Good evening, my friend.", "exAr": "مساء الخير يا صاحبي."},
- "6": {"ex": "Good night, see you tomorrow.", "exAr": "تصبح على خير، أشوفك بكرة."},
- "7": {"ex": "Goodbye, have a nice day.", "exAr": "مع السلامة، يوم سعيد."},
- "8": {"ex": "Bye Sara, see you later.", "exAr": "سلام يا سارة، أشوفك بعدين."},
- "9": {"ex": "See you at the school.", "exAr": "أشوفك في المدرسة."},
- "10": {"ex": "See you later at the cafe.", "exAr": "أشوفك بعدين في الكافيه."},
- "11": {"ex": "See you tomorrow in class.", "exAr": "أشوفك بكرة في الحصة."},
- "12": {"ex": "Nice to meet you, Miss Mona.", "exAr": "تشرفت بمعرفتك يا آنسة منى."},
- "13": {"ex": "Nice to see you again, Omar.", "exAr": "سعيد برؤيتك تاني يا عمر."},
- "14": {"ex": "Please write your name here.", "exAr": "اكتب اسمك هنا لو سمحت."},
- "15": {"ex": "My first name is Abdelrahman.", "exAr": "اسمي الأول عبدالرحمن."},
- "16": {"ex": "My last name is El Mahi.", "exAr": "اسم عيلتي الماحي."},
- "17": {"ex": "Please write your surname here.", "exAr": "اكتب لقبك هنا لو سمحت."},
- "18": {"ex": "My name is Nada Ali.", "exAr": "اسمي ندا علي."},
- "19": {"ex": "I am a student here.", "exAr": "أنا طالب هنا."},
- "20": {"ex": "Hello Sara, how are you?", "exAr": "أهلا سارة، إزيك؟"},
- "21": {"ex": "Hi Omar, how are you doing?", "exAr": "هاي عمر، إزيك عامل إيه؟"},
- "22": {"ex": "I'm fine, thank you.", "exAr": "أنا بخير، شكرا."},
- "23": {"ex": "I'm OK, and you?", "exAr": "أنا كويس، وأنت؟"},
- "24": {"ex": "I am fine, and you?", "exAr": "أنا بخير، وأنت؟"},
- "25": {"ex": "Thank you for the help.", "exAr": "شكرا على المساعدة."},
- "26": {"ex": "Thanks for your help today.", "exAr": "شكرا على مساعدتك النهاردة."},
- "27": {"ex": "Sorry, I am late.", "exAr": "آسف، أنا متأخر."},
- "28": {"ex": "Excuse me, what is your name?", "exAr": "لو سمحت، اسمك إيه؟"},
- "29": {"ex": "Yes, I understand the question.", "exAr": "أيوه، أنا فاهم السؤال."},
- "30": {"ex": "No, I don't know.", "exAr": "لأ، مش عارف."},
- "31": {"ex": "Maybe he is at home.", "exAr": "يمكن هو في البيت."},
- "32": {"ex": "OK, see you tomorrow.", "exAr": "تمام، أشوفك بكرة."},
- "33": {"ex": "Of course, I can help you.", "exAr": "طبعا، أقدر أساعدك."},
- "34": {"ex": "Sure, I can repeat the word.", "exAr": "أكيد، أقدر أعيد الكلمة."},
- "35": {"ex": "Mr Ali is my teacher.", "exAr": "أستاذ علي مدرسي."},
- "36": {"ex": "Mrs Nada is my mother.", "exAr": "مدام ندا أمي."},
- "37": {"ex": "Miss Mona is my sister.", "exAr": "آنسة منى أختي."},
- "38": {"ex": "Ms Hana is my neighbour.", "exAr": "السيدة هنا جارتي."},
- "39": {"ex": "Madam, your phone is here.", "exAr": "يا سيدة، تليفونك هنا."},
- "40": {"ex": "My friend Omar is here.", "exAr": "صاحبي عمر هنا."},
- "41": {"ex": "My boyfriend is a good man.", "exAr": "حبيبي راجل كويس."},
- "42": {"ex": "My girlfriend likes English.", "exAr": "حبيبتي بتحب الإنجليزي."},
- "43": {"ex": "Please write your age here.", "exAr": "اكتب سنك هنا لو سمحت."},
- "44": {"ex": "How old are you, Sara?", "exAr": "عندك كام سنة يا سارة؟"},
- "45": {"ex": "My birthday is in May.", "exAr": "عيد ميلادي في مايو."},
- "46": {"ex": "This is my home address.", "exAr": "ده عنوان بيتي."},
- "47": {"ex": "My phone number is here.", "exAr": "رقم تليفوني هنا."},
- "48": {"ex": "Egypt is a big country.", "exAr": "مصر بلد كبيرة."},
- "49": {"ex": "Please write your nationality here.", "exAr": "اكتب جنسيتك هنا لو سمحت."},
- "50": {"ex": "English is a nice language.", "exAr": "الإنجليزي لغة حلوة."},
- "51": {"ex": "I meet my friends every Friday.", "exAr": "بقابل صحابي كل جمعة."},
- "52": {"ex": "I introduce my friend to Sara.", "exAr": "أعرّف صاحبي بسارة."},
- "53": {"ex": "This conversation is very short.", "exAr": "المحادثة دي قصيرة جدا."},
- "54": {"ex": "I talk to my teacher.", "exAr": "بتكلم مع مدرسي."},
- "55": {"ex": "I speak English at school.", "exAr": "بتكلم إنجليزي في المدرسة."},
- "56": {"ex": "I say hello every morning.", "exAr": "بقول صباح الخير كل صباح."},
- "57": {"ex": "I tell my mother everything.", "exAr": "بحكي لأمي كل حاجة."},
- "58": {"ex": "I ask my teacher a question.", "exAr": "بسأل مدرسي سؤال."},
- "59": {"ex": "Please answer the question.", "exAr": "جاوب على السؤال لو سمحت."},
- "60": {"ex": "I understand the question now.", "exAr": "أنا فاهم السؤال دلوقتي."},
- "61": {"ex": "Please repeat the word again.", "exAr": "عيد الكلمة تاني لو سمحت."},
- "62": {"ex": "Please say the word again.", "exAr": "قول الكلمة تاني لو سمحت."},
- "63": {"ex": "This question is very easy.", "exAr": "السؤال ده سهل جدا."},
- "64": {"ex": "This word is new for me.", "exAr": "الكلمة دي جديدة عليا."},
- "65": {"ex": "Please read this short sentence.", "exAr": "اقرا الجملة القصيرة دي لو سمحت."},
- "66": {"ex": "The meaning is very clear.", "exAr": "المعنى واضح جدا."},
- "67": {"ex": "Please give me an example.", "exAr": "اديني مثال لو سمحت."},
- "68": {"ex": "I help my mother at home.", "exAr": "بساعد أمي في البيت."},
- "69": {"ex": "Good luck in your exam.", "exAr": "حظ سعيد في امتحانك."},
- "70": {"ex": "Goodbye, have a nice day.", "exAr": "مع السلامة، يوم سعيد."},
- "71": {"ex": "Congratulations on your new job.", "exAr": "مبروك على شغلك الجديد."},
- "72": {"ex": "Happy birthday, my dear friend.", "exAr": "عيد ميلاد سعيد يا صاحبي العزيز."},
- "73": {"ex": "Happy new year to your family.", "exAr": "سنة سعيدة لعيلتك."},
- "74": {"ex": "No problem, I can help.", "exAr": "مفيش مشكلة، أقدر أساعد."},
- "75": {"ex": "Sorry, I don't know the answer.", "exAr": "آسف، مش عارف الإجابة."},
- "76": {"ex": "I don't understand this word.", "exAr": "مش فاهم الكلمة دي."},
- "77": {"ex": "Can you repeat that, please?", "exAr": "ممكن تعيد تاني لو سمحت؟"},
- "78": {"ex": "How do you spell it, please?", "exAr": "بتتكتب إزاي لو سمحت؟"},
- "79": {"ex": "What does it mean in Arabic?", "exAr": "معناها إيه بالعربي؟"},
- "80": {"ex": "Dear Sara, how are you?", "exAr": "عزيزتي سارة، إزيك؟"},
- "81": {"ex": "Yeah, I am fine today.", "exAr": "أيوه، أنا كويس النهاردة."},
- "82": {"ex": "Oh, thank you very much.", "exAr": "آه، شكرا جدا."},
- "83": {"ex": "What else do you need?", "exAr": "محتاج إيه تاني؟"},
- "84": {"ex": "My family is at home.", "exAr": "عيلتي في البيت."},
- "85": {"ex": "My father works in a bank.", "exAr": "بابا بيشتغل في بنك."},
- "86": {"ex": "My mother likes tea.", "exAr": "أمي بتحب الشاي."},
- "87": {"ex": "My dad is a teacher.", "exAr": "بابا مدرس."},
- "88": {"ex": "My mum is at home.", "exAr": "ماما في البيت."},
- "89": {"ex": "Every parent loves children.", "exAr": "كل أب أو أم بيحب الأطفال."},
- "90": {"ex": "My parents live in Cairo.", "exAr": "أهلي ساكنين في القاهرة."},
- "91": {"ex": "My son is a student.", "exAr": "ابني طالب."},
- "92": {"ex": "My daughter likes English.", "exAr": "بنتي بتحب الإنجليزي."},
- "93": {"ex": "The child is very small.", "exAr": "الطفل صغير جدا."},
- "94": {"ex": "The children play in the garden.", "exAr": "الأطفال بيلعبوا في الجنينة."},
- "95": {"ex": "The baby sleeps at night.", "exAr": "البيبي بينام بالليل."},
- "96": {"ex": "My brother is nineteen.", "exAr": "أخويا عنده تسعتاشر سنة."},
- "97": {"ex": "My sister speaks English.", "exAr": "أختي بتتكلم إنجليزي."},
- "98": {"ex": "My grandfather lives in the village.", "exAr": "جدي ساكن في الريف."},
- "99": {"ex": "My grandmother makes good food.", "exAr": "جدتي بتعمل أكل حلو."},
- "100": {"ex": "Grandpa is in the garden.", "exAr": "جدي في الجنينة."},
- "101": {"ex": "Grandma likes tea with milk.", "exAr": "جدتي بتحب الشاي باللبن."},
- "102": {"ex": "His grandson is a small boy.", "exAr": "حفيده ولد صغير."},
- "103": {"ex": "Her granddaughter likes cats.", "exAr": "حفيدتها بتحب القطط."},
- "104": {"ex": "My grandparents live near us.", "exAr": "جدودي ساكنين جنبنا."},
- "105": {"ex": "My uncle works in a school.", "exAr": "عمي بيشتغل في مدرسة."},
- "106": {"ex": "My aunt likes flowers.", "exAr": "خالتي بتحب الورد."},
- "107": {"ex": "My cousin is my friend.", "exAr": "ابن خالتي صاحبي."},
- "108": {"ex": "My nephew is five years old.", "exAr": "ابن أخويا عنده خمس سنين."},
- "109": {"ex": "My niece likes the colour pink.", "exAr": "بنت أخويا بتحب اللون الوردي."},
- "110": {"ex": "Her husband works in a hotel.", "exAr": "جوزها بيشتغل في فندق."},
- "111": {"ex": "His wife speaks two languages.", "exAr": "مراته بتتكلم لغتين."},
- "112": {"ex": "My brother is married now.", "exAr": "أخويا متجوز دلوقتي."},
- "113": {"ex": "The groom is very happy today.", "exAr": "العريس مبسوط جدا النهاردة."},
- "114": {"ex": "That man is my father.", "exAr": "الراجل ده بابا."},
- "115": {"ex": "This woman is my teacher.", "exAr": "الست دي مدرستي."},
- "116": {"ex": "The men work in the factory.", "exAr": "الرجالة بيشتغلوا في المصنع."},
- "117": {"ex": "The women sit in the garden.", "exAr": "الستات قاعدين في الجنينة."},
- "118": {"ex": "The boy plays football every day.", "exAr": "الولد بيلعب كورة كل يوم."},
- "119": {"ex": "The girl reads a book.", "exAr": "البنت بتقرا كتاب."},
- "120": {"ex": "Many people live in Cairo.", "exAr": "ناس كتير ساكنين في القاهرة."},
- "121": {"ex": "He is a good person.", "exAr": "هو شخص كويس."},
- "122": {"ex": "An adult can drive a car.", "exAr": "الشخص الكبير يقدر يسوق عربية."},
- "123": {"ex": "The teenager likes music.", "exAr": "المراهق بيحب الموسيقى."},
- "124": {"ex": "My neighbour is very friendly.", "exAr": "جاري ودود جدا."},
- "125": {"ex": "I love my family very much.", "exAr": "بحب عيلتي أوي."},
- "126": {"ex": "I like English and football.", "exAr": "بحب الإنجليزي والكورة."}
+ "0": {
+  "ex": "Hello, my name is Sara.",
+  "exAr": "أهلا، اسمي سارة."
+ },
+ "1": {
+  "ex": "Hi Omar, how are you?",
+  "exAr": "هاي عمر، إزيك؟"
+ },
+ "2": {
+  "ex": "Hey Ali, this is my friend.",
+  "exAr": "يا علي، ده صاحبي."
+ },
+ "3": {
+  "ex": "Good morning, Mr Hassan.",
+  "exAr": "صباح الخير يا أستاذ حسن."
+ },
+ "4": {
+  "ex": "Good afternoon, Mrs Nada.",
+  "exAr": "مساء الخير يا مدام ندا."
+ },
+ "5": {
+  "ex": "Good evening, my friend.",
+  "exAr": "مساء الخير يا صاحبي."
+ },
+ "6": {
+  "ex": "Good night, see you tomorrow.",
+  "exAr": "تصبح على خير، أشوفك بكرة."
+ },
+ "7": {
+  "ex": "Goodbye, have a nice day.",
+  "exAr": "مع السلامة، يوم سعيد."
+ },
+ "8": {
+  "ex": "Bye Sara, see you later.",
+  "exAr": "سلام يا سارة، أشوفك بعدين."
+ },
+ "9": {
+  "ex": "See you at the school.",
+  "exAr": "أشوفك في المدرسة."
+ },
+ "10": {
+  "ex": "See you later at the cafe.",
+  "exAr": "أشوفك بعدين في الكافيه."
+ },
+ "11": {
+  "ex": "See you tomorrow in class.",
+  "exAr": "أشوفك بكرة في الحصة."
+ },
+ "12": {
+  "ex": "Nice to meet you, Miss Mona.",
+  "exAr": "تشرفت بمعرفتك يا آنسة منى."
+ },
+ "13": {
+  "ex": "Nice to see you again, Omar.",
+  "exAr": "سعيد برؤيتك تاني يا عمر."
+ },
+ "14": {
+  "ex": "Please write your name here.",
+  "exAr": "اكتب اسمك هنا لو سمحت."
+ },
+ "15": {
+  "ex": "My first name is Abdelrahman.",
+  "exAr": "اسمي الأول عبدالرحمن."
+ },
+ "16": {
+  "ex": "My last name is El Mahi.",
+  "exAr": "اسم عيلتي الماحي."
+ },
+ "17": {
+  "ex": "Please write your surname here.",
+  "exAr": "اكتب لقبك هنا لو سمحت."
+ },
+ "18": {
+  "ex": "My name is Nada Ali.",
+  "exAr": "اسمي ندا علي."
+ },
+ "19": {
+  "ex": "I am a student here.",
+  "exAr": "أنا طالب هنا."
+ },
+ "20": {
+  "ex": "Hello Sara, how are you?",
+  "exAr": "أهلا سارة، إزيك؟"
+ },
+ "21": {
+  "ex": "Hi Omar, how are you doing?",
+  "exAr": "هاي عمر، إزيك عامل إيه؟"
+ },
+ "22": {
+  "ex": "I'm fine, thank you.",
+  "exAr": "أنا بخير، شكرا."
+ },
+ "23": {
+  "ex": "I'm OK, and you?",
+  "exAr": "أنا كويس، وأنت؟"
+ },
+ "24": {
+  "ex": "I am fine, and you?",
+  "exAr": "أنا بخير، وأنت؟"
+ },
+ "25": {
+  "ex": "Thank you for the help.",
+  "exAr": "شكرا على المساعدة."
+ },
+ "26": {
+  "ex": "Thanks for your help today.",
+  "exAr": "شكرا على مساعدتك النهاردة."
+ },
+ "27": {
+  "ex": "Sorry, I am late.",
+  "exAr": "آسف، أنا متأخر."
+ },
+ "28": {
+  "ex": "Excuse me, what is your name?",
+  "exAr": "لو سمحت، اسمك إيه؟"
+ },
+ "29": {
+  "ex": "Yes, I understand the question.",
+  "exAr": "أيوه، أنا فاهم السؤال."
+ },
+ "30": {
+  "ex": "No, I don't know.",
+  "exAr": "لأ، مش عارف."
+ },
+ "31": {
+  "ex": "Maybe he is at home.",
+  "exAr": "يمكن هو في البيت."
+ },
+ "32": {
+  "ex": "OK, see you tomorrow.",
+  "exAr": "تمام، أشوفك بكرة."
+ },
+ "33": {
+  "ex": "Of course, I can help you.",
+  "exAr": "طبعا، أقدر أساعدك."
+ },
+ "34": {
+  "ex": "Sure, I can repeat the word.",
+  "exAr": "أكيد، أقدر أعيد الكلمة."
+ },
+ "35": {
+  "ex": "Mr Ali is my teacher.",
+  "exAr": "أستاذ علي مدرسي."
+ },
+ "36": {
+  "ex": "Mrs Nada is my mother.",
+  "exAr": "مدام ندا أمي."
+ },
+ "37": {
+  "ex": "Miss Mona is my sister.",
+  "exAr": "آنسة منى أختي."
+ },
+ "38": {
+  "ex": "Ms Hana is my neighbour.",
+  "exAr": "السيدة هنا جارتي."
+ },
+ "39": {
+  "ex": "Madam, your phone is here.",
+  "exAr": "يا سيدة، تليفونك هنا."
+ },
+ "40": {
+  "ex": "My friend Omar is here.",
+  "exAr": "صاحبي عمر هنا."
+ },
+ "41": {
+  "ex": "My boyfriend is a good man.",
+  "exAr": "حبيبي راجل كويس."
+ },
+ "42": {
+  "ex": "My girlfriend likes English.",
+  "exAr": "حبيبتي بتحب الإنجليزي."
+ },
+ "43": {
+  "ex": "Please write your age here.",
+  "exAr": "اكتب سنك هنا لو سمحت."
+ },
+ "44": {
+  "ex": "How old are you, Sara?",
+  "exAr": "عندك كام سنة يا سارة؟"
+ },
+ "45": {
+  "ex": "My birthday is in May.",
+  "exAr": "عيد ميلادي في مايو."
+ },
+ "46": {
+  "ex": "This is my home address.",
+  "exAr": "ده عنوان بيتي."
+ },
+ "47": {
+  "ex": "My phone number is here.",
+  "exAr": "رقم تليفوني هنا."
+ },
+ "48": {
+  "ex": "Egypt is a big country.",
+  "exAr": "مصر بلد كبيرة."
+ },
+ "49": {
+  "ex": "Please write your nationality here.",
+  "exAr": "اكتب جنسيتك هنا لو سمحت."
+ },
+ "50": {
+  "ex": "English is a nice language.",
+  "exAr": "الإنجليزي لغة حلوة."
+ },
+ "51": {
+  "ex": "I meet my friends every Friday.",
+  "exAr": "بقابل صحابي كل جمعة."
+ },
+ "52": {
+  "ex": "I introduce my friend to Sara.",
+  "exAr": "أعرّف صاحبي بسارة."
+ },
+ "53": {
+  "ex": "This conversation is very short.",
+  "exAr": "المحادثة دي قصيرة جدا."
+ },
+ "54": {
+  "ex": "I talk to my teacher.",
+  "exAr": "بتكلم مع مدرسي."
+ },
+ "55": {
+  "ex": "I speak English at school.",
+  "exAr": "بتكلم إنجليزي في المدرسة."
+ },
+ "56": {
+  "ex": "I say hello every morning.",
+  "exAr": "بقول صباح الخير كل صباح."
+ },
+ "57": {
+  "ex": "I tell my mother everything.",
+  "exAr": "بحكي لأمي كل حاجة."
+ },
+ "58": {
+  "ex": "I ask my teacher a question.",
+  "exAr": "بسأل مدرسي سؤال."
+ },
+ "59": {
+  "ex": "Please answer the question.",
+  "exAr": "جاوب على السؤال لو سمحت."
+ },
+ "60": {
+  "ex": "I understand the question now.",
+  "exAr": "أنا فاهم السؤال دلوقتي."
+ },
+ "61": {
+  "ex": "Please repeat the word again.",
+  "exAr": "عيد الكلمة تاني لو سمحت."
+ },
+ "62": {
+  "ex": "Please say the word again.",
+  "exAr": "قول الكلمة تاني لو سمحت."
+ },
+ "63": {
+  "ex": "This question is very easy.",
+  "exAr": "السؤال ده سهل جدا."
+ },
+ "64": {
+  "ex": "This word is new for me.",
+  "exAr": "الكلمة دي جديدة عليا."
+ },
+ "65": {
+  "ex": "Please read this short sentence.",
+  "exAr": "اقرا الجملة القصيرة دي لو سمحت."
+ },
+ "66": {
+  "ex": "The meaning is very clear.",
+  "exAr": "المعنى واضح جدا."
+ },
+ "67": {
+  "ex": "Please give me an example.",
+  "exAr": "اديني مثال لو سمحت."
+ },
+ "68": {
+  "ex": "I help my mother at home.",
+  "exAr": "بساعد أمي في البيت."
+ },
+ "69": {
+  "ex": "Good luck in your exam.",
+  "exAr": "حظ سعيد في امتحانك."
+ },
+ "70": {
+  "ex": "Goodbye, have a nice day.",
+  "exAr": "مع السلامة، يوم سعيد."
+ },
+ "71": {
+  "ex": "Congratulations on your new job.",
+  "exAr": "مبروك على شغلك الجديد."
+ },
+ "72": {
+  "ex": "Happy birthday, my dear friend.",
+  "exAr": "عيد ميلاد سعيد يا صاحبي العزيز."
+ },
+ "73": {
+  "ex": "Happy new year to your family.",
+  "exAr": "سنة سعيدة لعيلتك."
+ },
+ "74": {
+  "ex": "No problem, I can help.",
+  "exAr": "مفيش مشكلة، أقدر أساعد."
+ },
+ "75": {
+  "ex": "Sorry, I don't know the answer.",
+  "exAr": "آسف، مش عارف الإجابة."
+ },
+ "76": {
+  "ex": "I don't understand this word.",
+  "exAr": "مش فاهم الكلمة دي."
+ },
+ "77": {
+  "ex": "Can you repeat that, please?",
+  "exAr": "ممكن تعيد تاني لو سمحت؟"
+ },
+ "78": {
+  "ex": "How do you spell it, please?",
+  "exAr": "بتتكتب إزاي لو سمحت؟"
+ },
+ "79": {
+  "ex": "What does it mean in Arabic?",
+  "exAr": "معناها إيه بالعربي؟"
+ },
+ "80": {
+  "ex": "Dear Sara, how are you?",
+  "exAr": "عزيزتي سارة، إزيك؟"
+ },
+ "81": {
+  "ex": "Yeah, I am fine today.",
+  "exAr": "أيوه، أنا كويس النهاردة."
+ },
+ "82": {
+  "ex": "Oh, thank you very much.",
+  "exAr": "آه، شكرا جدا."
+ },
+ "83": {
+  "ex": "What else do you need?",
+  "exAr": "محتاج إيه تاني؟"
+ },
+ "84": {
+  "ex": "My family is at home.",
+  "exAr": "عيلتي في البيت."
+ },
+ "85": {
+  "ex": "My father works in a bank.",
+  "exAr": "بابا بيشتغل في بنك."
+ },
+ "86": {
+  "ex": "My mother likes tea.",
+  "exAr": "أمي بتحب الشاي."
+ },
+ "87": {
+  "ex": "My dad is a teacher.",
+  "exAr": "بابا مدرس."
+ },
+ "88": {
+  "ex": "My mum is at home.",
+  "exAr": "ماما في البيت."
+ },
+ "89": {
+  "ex": "Every parent loves children.",
+  "exAr": "كل أب أو أم بيحب الأطفال."
+ },
+ "90": {
+  "ex": "My parents live in Cairo.",
+  "exAr": "أهلي ساكنين في القاهرة."
+ },
+ "91": {
+  "ex": "My son is a student.",
+  "exAr": "ابني طالب."
+ },
+ "92": {
+  "ex": "My daughter likes English.",
+  "exAr": "بنتي بتحب الإنجليزي."
+ },
+ "93": {
+  "ex": "The child is very small.",
+  "exAr": "الطفل صغير جدا."
+ },
+ "94": {
+  "ex": "The children play in the garden.",
+  "exAr": "الأطفال بيلعبوا في الجنينة."
+ },
+ "95": {
+  "ex": "The baby sleeps at night.",
+  "exAr": "البيبي بينام بالليل."
+ },
+ "96": {
+  "ex": "My brother is nineteen.",
+  "exAr": "أخويا عنده تسعتاشر سنة."
+ },
+ "97": {
+  "ex": "My sister speaks English.",
+  "exAr": "أختي بتتكلم إنجليزي."
+ },
+ "98": {
+  "ex": "My grandfather lives in the village.",
+  "exAr": "جدي ساكن في الريف."
+ },
+ "99": {
+  "ex": "My grandmother makes good food.",
+  "exAr": "جدتي بتعمل أكل حلو."
+ },
+ "100": {
+  "ex": "Grandpa is in the garden.",
+  "exAr": "جدي في الجنينة."
+ },
+ "101": {
+  "ex": "Grandma likes tea with milk.",
+  "exAr": "جدتي بتحب الشاي باللبن."
+ },
+ "102": {
+  "ex": "His grandson is a small boy.",
+  "exAr": "حفيده ولد صغير."
+ },
+ "103": {
+  "ex": "Her granddaughter likes cats.",
+  "exAr": "حفيدتها بتحب القطط."
+ },
+ "104": {
+  "ex": "My grandparents live near us.",
+  "exAr": "جدودي ساكنين جنبنا."
+ },
+ "105": {
+  "ex": "My uncle works in a school.",
+  "exAr": "عمي بيشتغل في مدرسة."
+ },
+ "106": {
+  "ex": "My aunt likes flowers.",
+  "exAr": "خالتي بتحب الورد."
+ },
+ "107": {
+  "ex": "My cousin is my friend.",
+  "exAr": "ابن خالتي صاحبي."
+ },
+ "108": {
+  "ex": "My nephew is five years old.",
+  "exAr": "ابن أخويا عنده خمس سنين."
+ },
+ "109": {
+  "ex": "My niece likes the colour pink.",
+  "exAr": "بنت أخويا بتحب اللون الوردي."
+ },
+ "110": {
+  "ex": "Her husband works in a hotel.",
+  "exAr": "جوزها بيشتغل في فندق."
+ },
+ "111": {
+  "ex": "His wife speaks two languages.",
+  "exAr": "مراته بتتكلم لغتين."
+ },
+ "112": {
+  "ex": "My brother is married now.",
+  "exAr": "أخويا متجوز دلوقتي."
+ },
+ "113": {
+  "ex": "The groom is very happy today.",
+  "exAr": "العريس مبسوط جدا النهاردة."
+ },
+ "114": {
+  "ex": "That man is my father.",
+  "exAr": "الراجل ده بابا."
+ },
+ "115": {
+  "ex": "This woman is my teacher.",
+  "exAr": "الست دي مدرستي."
+ },
+ "116": {
+  "ex": "The men work in the factory.",
+  "exAr": "الرجالة بيشتغلوا في المصنع."
+ },
+ "117": {
+  "ex": "The women sit in the garden.",
+  "exAr": "الستات قاعدين في الجنينة."
+ },
+ "118": {
+  "ex": "The boy plays football every day.",
+  "exAr": "الولد بيلعب كورة كل يوم."
+ },
+ "119": {
+  "ex": "The girl reads a book.",
+  "exAr": "البنت بتقرا كتاب."
+ },
+ "120": {
+  "ex": "Many people live in Cairo.",
+  "exAr": "ناس كتير ساكنين في القاهرة."
+ },
+ "121": {
+  "ex": "He is a good person.",
+  "exAr": "هو شخص كويس."
+ },
+ "122": {
+  "ex": "An adult can drive a car.",
+  "exAr": "الشخص الكبير يقدر يسوق عربية."
+ },
+ "123": {
+  "ex": "The teenager likes music.",
+  "exAr": "المراهق بيحب الموسيقى."
+ },
+ "124": {
+  "ex": "My neighbour is very friendly.",
+  "exAr": "جاري ودود جدا."
+ },
+ "125": {
+  "ex": "I love my family very much.",
+  "exAr": "بحب عيلتي أوي."
+ },
+ "126": {
+  "ex": "I like English and football.",
+  "exAr": "بحب الإنجليزي والكورة."
+ },
+ "127": {
+  "ex": "My house is near the school.",
+  "exAr": "بيتي جنب المدرسة."
+ },
+ "128": {
+  "ex": "I am at home now.",
+  "exAr": "أنا في البيت دلوقتي."
+ },
+ "129": {
+  "ex": "Our flat has two rooms.",
+  "exAr": "شقتنا فيها أوضتين."
+ },
+ "130": {
+  "ex": "This apartment is very small.",
+  "exAr": "الشقة دي صغيرة جدا."
+ },
+ "131": {
+  "ex": "My room is clean today.",
+  "exAr": "أوضتي نضيفة النهاردة."
+ },
+ "132": {
+  "ex": "The bedroom is next to the bathroom.",
+  "exAr": "أوضة النوم جنب الحمام."
+ },
+ "133": {
+  "ex": "The bathroom has a small window.",
+  "exAr": "الحمام فيه شباك صغير."
+ },
+ "134": {
+  "ex": "My mother cooks in the kitchen.",
+  "exAr": "أمي بتطبخ في المطبخ."
+ },
+ "135": {
+  "ex": "We watch television in the living room.",
+  "exAr": "بنتفرج على التليفزيون في أوضة القعدة."
+ },
+ "136": {
+  "ex": "The dining room has a big table.",
+  "exAr": "أوضة السفرة فيها طاولة كبيرة."
+ },
+ "137": {
+  "ex": "The children play in the garden.",
+  "exAr": "الأطفال بيلعبوا في الجنينة."
+ },
+ "138": {
+  "ex": "The balcony is next to my room.",
+  "exAr": "البلكونة جنب أوضتي."
+ },
+ "139": {
+  "ex": "Please close the door.",
+  "exAr": "اقفل الباب لو سمحت."
+ },
+ "140": {
+  "ex": "Open the window, please.",
+  "exAr": "افتح الشباك لو سمحت."
+ },
+ "141": {
+  "ex": "The wall is white and clean.",
+  "exAr": "الحيطة بيضا ونضيفة."
+ },
+ "142": {
+  "ex": "My flat is on the third floor.",
+  "exAr": "شقتي في الدور التالت."
+ },
+ "143": {
+  "ex": "The bedrooms are upstairs.",
+  "exAr": "أوض النوم فوق."
+ },
+ "144": {
+  "ex": "The kitchen is downstairs.",
+  "exAr": "المطبخ تحت."
+ },
+ "145": {
+  "ex": "I have my house key.",
+  "exAr": "معايا مفتاح البيت."
+ },
+ "146": {
+  "ex": "The books are on the table.",
+  "exAr": "الكتب على الطاولة."
+ },
+ "147": {
+  "ex": "This chair is very comfortable.",
+  "exAr": "الكرسي ده مريح جدا."
+ },
+ "148": {
+  "ex": "My desk is in my bedroom.",
+  "exAr": "مكتبي في أوضة النوم."
+ },
+ "149": {
+  "ex": "The bed is next to the window.",
+  "exAr": "السرير جنب الشباك."
+ },
+ "150": {
+  "ex": "The sofa is in the living room.",
+  "exAr": "الكنبة في أوضة القعدة."
+ },
+ "151": {
+  "ex": "My keys are in the drawer.",
+  "exAr": "مفاتيحي في الدرج."
+ },
+ "152": {
+  "ex": "My clothes are in the wardrobe.",
+  "exAr": "هدومي في دوالب الهدوم."
+ },
+ "153": {
+  "ex": "Please turn off the light.",
+  "exAr": "اطفي النور لو سمحت."
+ },
+ "154": {
+  "ex": "The clock is on the wall.",
+  "exAr": "الساعة على الحيطة."
+ },
+ "155": {
+  "ex": "This picture is of my family.",
+  "exAr": "الصورة دي بتاعت عيلتي."
+ },
+ "156": {
+  "ex": "The microwave is in the kitchen.",
+  "exAr": "الميكروويف في المطبخ."
+ },
+ "157": {
+  "ex": "The washing machine is new.",
+  "exAr": "الغسالة جديدة."
+ },
+ "158": {
+  "ex": "I take a shower every morning.",
+  "exAr": "باخد دش كل صباح."
+ },
+ "159": {
+  "ex": "The bath is very clean.",
+  "exAr": "البانيو نضيف جدا."
+ },
+ "160": {
+  "ex": "The toilet is next to the bath.",
+  "exAr": "التواليت جنب البانيو."
+ },
+ "161": {
+  "ex": "Please close the tap.",
+  "exAr": "اقفل الحنفية لو سمحت."
+ },
+ "162": {
+  "ex": "My toothbrush is in the bathroom.",
+  "exAr": "فرشاة سناني في الحمام."
+ },
+ "163": {
+  "ex": "We need new toothpaste.",
+  "exAr": "محتاجين معجون سنان جديد."
+ },
+ "164": {
+  "ex": "My pillow is on the bed.",
+  "exAr": "مخدتي على السرير."
+ },
+ "165": {
+  "ex": "I need a warm blanket.",
+  "exAr": "محتاج بطانية دافية."
+ },
+ "166": {
+  "ex": "The box is under the table.",
+  "exAr": "الصندوق تحت الطاولة."
+ },
+ "167": {
+  "ex": "The basket is full of clothes.",
+  "exAr": "السلة مليانة هدوم."
+ },
+ "168": {
+  "ex": "My bag is on the chair.",
+  "exAr": "شنطتي على الكرسي."
+ },
+ "169": {
+  "ex": "I do the housework every Saturday.",
+  "exAr": "بعمل شغل البيت كل سبت."
+ },
+ "170": {
+  "ex": "I clean my room every day.",
+  "exAr": "بنضف أوضتي كل يوم."
+ },
+ "171": {
+  "ex": "My shoes are very dirty.",
+  "exAr": "جزامتي وسخة جدا."
+ },
+ "172": {
+  "ex": "I wash the dishes after dinner.",
+  "exAr": "بغسل الأطباق بعد العشا."
+ },
+ "173": {
+  "ex": "Please open the window now.",
+  "exAr": "افتح الشباك دلوقتي لو سمحت."
+ },
+ "174": {
+  "ex": "Please close the door quietly.",
+  "exAr": "اقفل الباب بهدوء لو سمحت."
+ },
+ "175": {
+  "ex": "I turn on the television at night.",
+  "exAr": "بشغّل التليفزيون بالليل."
+ },
+ "176": {
+  "ex": "Please turn off the radio.",
+  "exAr": "اطفي الراديو لو سمحت."
+ },
+ "177": {
+  "ex": "I live in a small flat.",
+  "exAr": "ساكن في شقة صغيرة."
+ },
+ "178": {
+  "ex": "We move to a new house.",
+  "exAr": "بننتقل لبيت جديد."
+ },
+ "179": {
+  "ex": "They own a big house.",
+  "exAr": "هما بيملكوا بيت كبير."
+ },
+ "180": {
+  "ex": "The air conditioner is in my room.",
+  "exAr": "التكييف في أوضتي."
+ },
+ "181": {
+  "ex": "The plug is next to the bed.",
+  "exAr": "الفيشة جنب السرير."
+ },
+ "182": {
+  "ex": "My flatmate is very quiet.",
+  "exAr": "شريكي في الشقة هادي جدا."
+ },
+ "183": {
+  "ex": "We rent a flat in Cairo.",
+  "exAr": "بنأجر شقة في القاهرة."
+ },
+ "184": {
+  "ex": "My father is at home today.",
+  "exAr": "بابا في البيت النهاردة."
+ },
+ "185": {
+  "ex": "This machine is very old.",
+  "exAr": "الماكينة دي قديمة جدا."
+ },
+ "186": {
+  "ex": "The telephone is on the desk.",
+  "exAr": "التليفون على المكتب."
+ },
+ "187": {
+  "ex": "The television is in the living room.",
+  "exAr": "التليفزيون في أوضة القعدة."
+ },
+ "188": {
+  "ex": "I listen to the radio in the morning.",
+  "exAr": "بسمع الراديو الصبح."
+ },
+ "189": {
+  "ex": "We watch a video at night.",
+  "exAr": "بنتفرج على فيديو بالليل."
+ }
 }
