@@ -3062,15 +3062,16 @@ check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK)
   const at = src.indexOf('const AI_FREE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2301, 'طول البرومبت ' + S.length + ' مش ٢٣٠١');
+  assert(S.length === 2047, 'طول البرومبت ' + S.length + ' مش ٢٠٤٧');
   assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
   assert(/^REPLY:/m.test(S) || /REPLY: <your reaction/.test(S), 'سطر REPLY مش موجود');
   assert(/ASK: <exactly one short question/.test(S), 'سطر ASK مش موجود');
   assert(/Never use JSON/.test(S), 'منع JSON مش موجود');
-  assert(/Always answer his question in REPLY/.test(S), 'قاعدة الإجابة على سؤاله مش موجودة');
-  assert(/Never reuse a reaction you used in the last five turns/.test(S), 'تنويع الرد مش موجود');
-  assert(S.indexOf('يعني إيه') >= 0, 'مثال «يعني إيه» مش موجود');
-  assert(S.indexOf('إزاي أقول') >= 0, 'مثال «إزاي أقول» مش موجود');
+  assert(/the answer comes FIRST/.test(S), 'قاعدة «الإجابة الأول» مش موجودة');
+  assert(/Never dodge a question/.test(S), 'منع التهرب من السؤال مش موجود');
+  assert(/60 words/.test(S), 'سقف ٦٠ كلمة مش موجود');
+  assert(/what does .* mean/i.test(S), 'قاعدة معنى الكلمة مش موجودة');
+  assert(/how do i say/i.test(S), 'قاعدة «إزاي أقول» مش موجودة');
   return S.length + ' حرف · REPLY/ASK';
 });
 
@@ -3212,7 +3213,7 @@ check('b77-٩: شريط التحديث بيوقف الفحص الدوري', () =
 
 check('b77-ج: المحادثة — max_tokens ٤٠٠ + ذاكرة أسئلة (مفيش بنك)', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/maxTokens: 400, tag: 'talk'/.test(src), 'max_tokens لسه ١٢٠');
+  assert(/maxTokens: 700, tag: 'talk'/.test(src), 'max_tokens مش ٧٠٠');
   assert(/function talkQSeen\(/.test(src) && /function talkQRemember\(/.test(src), 'مفيش ذاكرة أسئلة');
   assert(/talkQSeen\(p\.ask\)/.test(src), 'السؤال المتكرر مش بيتفحص');
   assert(!/TALK_QBANK|talkBankPick/.test(src), 'رجع بنك أسئلة محلي');
