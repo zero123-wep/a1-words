@@ -1087,3 +1087,11 @@ check('XP: الصفر المحلي مش بيترفع فوق قيمة أكبر ع
   assert(/xp: xp,/.test(html), 'الحرس مش موصول بالسناب شوت');
   return 'أرضية + حرس رفع + موصول';
 });
+
+/* ---------- دفتر الأخطاء: رقم واحد من مصدر واحد ---------- */
+check('دفتر الأخطاء: «فاضل» و«التكرار من» من نفس المصدر', () => {
+  assert(html.indexOf('التكرار ${fmt(Math.min(BOOKP.i + 1, n))} من ${fmt(n)}') >= 0, 'شريحة التكرار لسه بتقرا من الطابور مش من الدفتر');
+  assert(html.indexOf('BOOKP.q.length') === html.lastIndexOf('BOOKP.q.length') || html.indexOf('من ${fmt(BOOKP.q.length)}') < 0, 'لسه فيه رقم من الطابور في الشريحة');
+  assert(html.indexOf('while (curId != null && !bookHas(curId)') >= 0, 'حراسة الكلمة اللي خرجت من الدفتر مش موجودة');
+  return 'رقم واحد + تخطي الكلمة اللي خرجت';
+});
