@@ -10445,13 +10445,16 @@ const LF_SELF = [
   'اكتب عن هوايتك', 'اكتب عن أكلك المفضل', 'اكتب عن صاحبك المفضل',
   'اكتب عن آخر يوم في الأسبوع', 'اكتب عن حاجة محتاجها دلوقتي',
   'اكتب عن مكان بتحب تروحه', 'اكتب عن ميعاد بتحب تصحى فيه',
-  'اكتب عن حاجة اشتريتها قريب', 'اكتب عن يوم تعبان'
+  'اكتب عن حاجة اشتريتها قريب', 'اكتب عن يوم تعبان',
+  /* ٤ أسئلة بتسد دروس مالقاش لها سؤال مطابق (دراسة · حيوانات · أرقام · عام) */
+  'اكتب عن درس بتحبه في المدرسة', 'اكتب عن حيوان بتحبه',
+  'اكتب عن حاجة اشتريتها وبكام', 'اكتب عن مشكلة واجهتك'
 ];
 /* مجال السؤال → مواضيع الكلمات اللي تنفع معاه */
 
 /* وسم كل قالب سؤال بموضوعه — السؤال بيتختار من موضوع الدرس، مش بالهاش */
 const LF_SITU_TOPIC = ['shopping', 'friends', 'food', 'travel', 'routine', 'shopping', 'home', 'hobby', 'clothes', 'friends', 'friends', 'family', 'time', 'work', 'food'];
-const LF_SELF_TOPIC = ['routine', 'work', 'home', 'hobby', 'food', 'friends', 'routine', null, 'city', 'time', 'shopping', 'health'];
+const LF_SELF_TOPIC = ['routine', 'work', 'home', 'hobby', 'food', 'friends', 'routine', null, 'city', 'time', 'shopping', 'health', 'study', 'animals', 'numbers', null];
 const LF_TOPIC_PLATFORM = {
   home: ['Home & Furniture'], food: ['Food & Drink'], work: ['Work & Office'], family: ['Family'],
   travel: ['Travel & Transport'], health: ['Body & Health'], shopping: ['Shopping'],
