@@ -1280,10 +1280,14 @@ function screenSession() {
         ${it.pr ? `<div class="prw">${it.pr}</div>` : ''}
         ${it.note ? `<div class="hint">${it.note}</div>` : ''}
       </div>`}
-      <div class="grades" style="grid-template-columns:1fr 1fr;margin-top:16px;${sess.verify ? 'display:none' : ''}">
+      ${isWord && !sess.verify && bookNeedsProduce(it) ? `<div class="card" style="margin-top:14px;padding:14px">
+        <div class="lbl" style="margin-bottom:8px">تعرفها كويس — اكتبها بالإنجليزي من غير ما تبص</div>
+        <input id="sprodIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the word…" style="width:100%">
+        <button class="btn primary full" style="margin-top:10px;padding:13px" data-sprodcheck="1">تحقق</button>
+      </div>` : `<div class="grades" style="grid-template-columns:1fr 1fr;margin-top:16px;${sess.verify ? 'display:none' : ''}">
         <button class="g0" data-g="0" style="padding:16px;font-size:15px">مش فاكرها</button>
         <button class="g3" data-g="2" style="padding:16px;font-size:15px">فاكرها</button>
-      </div>
+      </div>`}
       <p class="kbd" style="text-align:center;margin-top:10px">باقي ${cnt(sess.q.length - sess.i - 1, 'word')} في الجلسة</p>
     </div>
   </div>`;
@@ -12507,7 +12511,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.290';
+const APP_VER = '5.291';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -12947,6 +12951,18 @@ function bind() {
     render();
     if (sess.i < sess.q.length) setTimeout(() => speak(sayOf(sess.q[sess.i])), 260);
   }));
+  const sp = app.querySelector('[data-sprodcheck]');
+  if (sp) sp.addEventListener('click', (e) => {
+    if (!sess || sess.i >= sess.q.length) return;
+    const it2 = sess.q[sess.i];
+    const el = document.getElementById('sprodIn');
+    const typed = el ? el.value : '';
+    const okp = normTyped(typed) === normTyped(it2.en) || normTyped(typed) === normTyped(sayOf(it2));
+    grade(it2.id, okp ? 2 : 0, false, 'produce');
+    addStudy(1);
+    if (okp) { sfx('ok'); haptic(10); toast('كتبتها صح ✓'); } else { sfx('no'); haptic([18, 40, 18]); toast('الصح: ' + it2.en); }
+    advanceSession(it2, okp ? 2 : 0, e);
+  });
   app.querySelectorAll('[data-vopt]').forEach((b) => b.addEventListener('click', (e) => {
     if (!sess || !sess.verify || sess.verify.picked !== null) return;
     const i = +b.dataset.vopt, v = sess.verify, ok = i === v.a;
