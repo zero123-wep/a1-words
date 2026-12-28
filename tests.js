@@ -958,7 +958,8 @@ check('زرار التعليم: نصه بيوصّف اللي بيحصل + جوه
 
 check('بنك الكتابة: الإجابات النموذجية والمفاتيح والنص العربي', () => {
   const w = (u, i) => uc[u].write.items[i];
-  assert(w('u14', 3).a === "I can't find a seat, so I stand", 'u14.3 = ' + w('u14', 3).a);
+  /* b157: السؤال اللي كان بيطلب جزئين اتقسم لسؤال واحد */
+  assert(w('u14', 3).a === "I can't find a seat", 'u14.3 = ' + w('u14', 3).a);
   assert(w('u21', 2).a === 'This food is delicious', 'u21.2 = ' + w('u21', 2).a);
   [['u18', 3], ['u19', 0], ['u23', 0]].forEach(([u, i]) => {
     const it = w(u, i);
@@ -4683,4 +4684,22 @@ check('b154: «أسئلة جديدة» بتضيف مكتبة — مفيش تكر
   assert(/جديد/.test(acc), 'مفيش فاصل «جديد» بين المجموعات');
   assert(src.indexOf('arNum(qs.length)') >= 0, 'العداد مش ديناميكي بأرقام هندية');
   return 'مكتبة · dedupe · جديد · ترقيم مستمر';
+});
+
+check('b157: مفيش سؤال كتابة بيطلب جزئين أو ضميرين في جملة واحدة', () => {
+  const bad = [];
+  Object.keys(uc).forEach((u) => (uc[u].write.items || []).forEach((it, i) => {
+    const a = String(it.a || (it.words || []).join(' '));
+    const s = a.toLowerCase();
+    let why = '';
+    if (/[,;]/.test(a)) why = 'فاصلة';
+    else if (/\b(and|but|so)\b/.test(s) && s.split(/\b(?:and|but|so)\b/).filter((x) => x.trim().split(/\s+/).length >= 2).length === 2) why = 'جزئين';
+    else {
+      const subs = (s.match(/[a-z']+/g) || []).filter((t) => ['i', 'he', 'she', 'we', 'they'].indexOf(t) >= 0);
+      if (Array.from(new Set(subs)).length >= 2) why = 'ضميرين';
+    }
+    if (why) bad.push(u + '.' + i + ' (' + why + ') ' + a);
+  }));
+  assert(bad.length === 0, 'لسه ' + bad.length + ': ' + bad.slice(0, 4).join(' | '));
+  return '٣٢٤ سؤال · صفر جزئين';
 });

@@ -4681,35 +4681,26 @@
    "items": [
     {
      "kind": "order",
-     "ar": "عندي أخ واحد وأختين",
+     "ar": "عندي أخ واحد",
      "words": [
       "I",
       "have",
       "one",
-      "brother",
-      "and",
-      "two",
-      "sisters"
+      "brother"
      ],
-     "a": "I have one brother and two sisters"
+     "a": "I have one brother"
     },
     {
      "kind": "order",
-     "ar": "بابايا مدرس وأمي دكتورة",
+     "ar": "بابايا مدرس",
      "words": [
       "My",
       "father",
       "is",
       "a",
-      "teacher",
-      "and",
-      "my",
-      "mother",
-      "is",
-      "a",
-      "doctor"
+      "teacher"
      ],
-     "a": "My father is a teacher and my mother is a doctor"
+     "a": "My father is a teacher"
     },
     {
      "kind": "order",
@@ -5162,19 +5153,14 @@
     },
     {
      "kind": "order",
-     "ar": "عمي متجوز وعنده طفلين",
+     "ar": "عمي متجوز",
      "words": [
       "My",
       "uncle",
       "is",
-      "married",
-      "and",
-      "he",
-      "has",
-      "two",
-      "children"
+      "married"
      ],
-     "a": "My uncle is married and he has two children"
+     "a": "My uncle is married"
     },
     {
      "kind": "order",
@@ -5647,19 +5633,14 @@
     },
     {
      "kind": "order",
-     "ar": "دي أختي وهي ممرضة",
+     "ar": "دي أختي",
      "words": [
       "This",
       "is",
       "my",
-      "sister",
-      "and",
-      "she",
-      "is",
-      "a",
-      "nurse"
+      "sister"
      ],
-     "a": "This is my sister and she is a nurse"
+     "a": "This is my sister"
     },
     {
      "kind": "order",
@@ -6533,18 +6514,15 @@
     },
     {
      "kind": "order",
-     "ar": "مش بلاقي مكان فبقف",
+     "ar": "مش بلاقي مكان",
      "words": [
       "I",
       "can't",
       "find",
       "a",
-      "seat",
-      "so",
-      "I",
-      "stand"
+      "seat"
      ],
-     "a": "I can't find a seat, so I stand"
+     "a": "I can't find a seat"
     },
     {
      "kind": "type",
@@ -6969,18 +6947,14 @@
    "items": [
     {
      "kind": "order",
-     "ar": "فاتني الأتوبيس ووصلت متأخر",
+     "ar": "فاتني الأتوبيس",
      "words": [
       "I",
       "missed",
       "the",
-      "bus",
-      "and",
-      "I",
-      "arrived",
-      "late"
+      "bus"
      ],
-     "a": "I missed the bus and I arrived late"
+     "a": "I missed the bus"
     },
     {
      "kind": "order",
@@ -7451,17 +7425,14 @@
     },
     {
      "kind": "order",
-     "ar": "بنتقابل وبنشارك أفكارنا",
+     "ar": "بنتقابل كل أسبوع",
      "words": [
       "We",
       "meet",
-      "and",
-      "we",
-      "share",
-      "our",
-      "ideas"
+      "every",
+      "week"
      ],
-     "a": "We meet and we share our ideas"
+     "a": "We meet every week"
     },
     {
      "kind": "type",
@@ -9247,18 +9218,14 @@
    "items": [
     {
      "kind": "order",
-     "ar": "عايز سلطة وسندوتش فراخ",
+     "ar": "عايز سلطة",
      "words": [
       "I'd",
       "like",
       "a",
-      "salad",
-      "and",
-      "a",
-      "chicken",
-      "sandwich"
+      "salad"
      ],
-     "a": "I'd like a salad and a chicken sandwich"
+     "a": "I'd like a salad"
     },
     {
      "kind": "order",
@@ -11443,17 +11410,13 @@
     },
     {
      "kind": "order",
-     "ar": "راسي بيوجعني ومش قادر أنام",
+     "ar": "راسي بيوجعني",
      "words": [
       "My",
       "head",
-      "hurts",
-      "and",
-      "I",
-      "can't",
-      "sleep"
+      "hurts"
      ],
-     "a": "My head hurts and I can't sleep"
+     "a": "My head hurts"
     },
     {
      "kind": "order",
@@ -18195,17 +18158,15 @@
    "items": [
     {
      "kind": "order",
-     "ar": "هي بنت طيبة وودودة",
+     "ar": "هي بنت طيبة",
      "words": [
       "She",
       "is",
       "a",
       "kind",
-      "and",
-      "friendly",
       "girl"
      ],
-     "a": "She is a kind and friendly girl"
+     "a": "She is a kind girl"
     },
     {
      "kind": "order",
@@ -19439,33 +19400,23 @@
     },
     {
      "kind": "order",
-     "ar": "كان الجو برد فعلشان كده لبست جاكيت",
+     "ar": "كان الجو برد",
      "words": [
       "It",
       "was",
-      "cold",
-      "so",
-      "I",
-      "wore",
-      "a",
-      "jacket"
+      "cold"
      ],
-     "a": "It was cold so I wore a jacket"
+     "a": "It was cold"
     },
     {
      "kind": "order",
-     "ar": "بحب الشاي بس مش بحب القهوة",
+     "ar": "بحب الشاي",
      "words": [
       "I",
       "like",
-      "tea",
-      "but",
-      "I",
-      "don't",
-      "like",
-      "coffee"
+      "tea"
      ],
-     "a": "I like tea but I don't like coffee"
+     "a": "I like tea"
     },
     {
      "kind": "type",
