@@ -2938,6 +2938,8 @@ function allWordIndex() {
   return out;
 }
 function allWordsCount() { return allWordIndex().length; }
+/* b346: رقم الكارتين اللي تحت الهيدر — بيتجمع مع «حلقات الكتاب» ويطلع الهيدر بالظبط */
+function wordsCardsTotal() { return wordsExtraCount() + zeroWordList().length; }
 function wordsExtraCount() { const zb = zeroBankIds(); return WORDS.filter((w) => !zb[w.id]).length; }
 function wordsExtraDone() { const zb = zeroBankIds(); return WORDS.filter((w) => !zb[w.id] && S.words && S.words[w.id]).length; }
 function zeroDone() { return zeroWordList().filter((w) => S.words && S.words[w.id]).length; }
@@ -3019,6 +3021,7 @@ function screenWords() {
     ${segKJ('words')}
     <p class="h1">الكلمات</p>
     <p class="sub">${cnt(allWordsCount(), 'word')} في مصدرين</p>
+    <p class="kbd" style="margin-top:2px">${fmt(wordsCardsTotal())} في الكارتين + ${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} في حلقات الكتاب</p>
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
     <button class="btn primary full" data-quiz="__all__" style="margin-top:14px">
@@ -3029,7 +3032,7 @@ function screenWords() {
       <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل</span><span class="wgo">${ico('chev', 15)}</span></div>
     </button>
     <div style="margin-top:14px">${wordsCardHtml('extra')}${wordsCardHtml('zero')}</div>
-    <div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span></div>
+    <div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">من إجمالي ${fmt(allWordsCount())}</span></div>
     <div id="wGrid" class="grid2 wgrid">
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
@@ -20679,7 +20682,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.621';
+const APP_VER = '5.622';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
