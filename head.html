@@ -137,7 +137,7 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 #bg .b3{width:240px;height:240px;background:var(--b3c);top:42%;left:-130px;opacity:calc(var(--blob-op) * .45);animation-delay:-14s}
 @keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-26px,0) scale(1.07)}}
 #app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:16px 16px calc(170px + env(safe-area-inset-bottom))}
-.screen{animation:in .36s cubic-bezier(.2,.9,.3,1) both;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.screen{animation:in .36s cubic-bezier(.2,.9,.3,1) both;padding-bottom:max(calc(var(--navh, 96px) + 24px), calc(96px + env(safe-area-inset-bottom,0px)))}
 .screen.center{display:flex;flex-direction:column;min-height:calc(100dvh - 200px)}
 .body-center{flex:1;display:flex;flex-direction:column;justify-content:center}
 .screen.center>.between:first-child,.screen.center>.row:first-child{align-self:stretch}
@@ -851,7 +851,7 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 .screen .run:last-child>.drnext{position:sticky;bottom:calc(var(--navh, 96px) + 8px);z-index:7}
 /* #/test: الشاشة كانت أعلى من المتاح والتطبيق مابيسحبش — المحتوى الطويل بيسحب */
 .screen.run{max-height:none;overflow:visible}
-#app{padding-bottom:calc(var(--navh, 96px) + 24px)}
+#app{padding-bottom:max(calc(var(--navh, 96px) + 24px), calc(170px + env(safe-area-inset-bottom)))}
 .stage{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:var(--r-pill);background:var(--track);color:var(--muted);border:1px solid var(--line)}
 .stage.cur{background:var(--violet);color:#fff;border-color:transparent}
 .stage.done{background:var(--tint-violet);color:var(--on-violet);border-color:var(--tint-violet-line)}
