@@ -1579,7 +1579,8 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bback{width:40px;height:40px;flex:none;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;font-family:inherit;cursor:pointer}
 .bh1{font-size:13px;font-weight:800;color:var(--ink)}
 .bsub{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}
-.bcount{flex:none;font-size:11.5px;font-weight:800;color:var(--primary);background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-pill);padding:5px 10px}
+/* b288: العداد ١٣px بوزن أثقل — ٥ و٠ بالخط العربي كانوا بيتلخبطوا في الحجم الصغير */
+.bcount{flex:none;font-size:13px;font-weight:900;color:var(--primary);background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-pill);padding:5px 10px}
 .bdots{display:flex;gap:5px;margin-bottom:12px}
 .bdot{flex:1;height:4px;border-radius:2px;background:var(--sunken)}
 .bdot.done{background:var(--mint)}
@@ -1643,7 +1644,7 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bwb .bwcard{margin-bottom:0}
 .bwc.flip{padding:9px}
 .bwc:not(.has-back){cursor:default}
-.bqhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.bqhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:900;color:var(--muted)}
 .bqnum{color:var(--primary)}
 .bqq{font-size:15.5px;font-weight:800;color:var(--ink);text-align:left;line-height:1.6;margin-bottom:12px}
 .bqopts{display:flex;flex-direction:column;gap:8px}
@@ -1860,7 +1861,7 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
 /* b274: القطعة اللي بتقول «إنت فين» كانت بشفافية ٠٫٥ — بقت كاملة، واللي فات بيخف */
 .drbar i.on{background:var(--violet);opacity:.55}
 .drbar i.cur{background:var(--violet);opacity:1}
-.drcount{font-size:12.5px;font-weight:700;color:var(--ink3);margin:7px 2px 0}
+.drcount{font-size:13px;font-weight:800;color:var(--ink3);margin:7px 2px 0}
 /* b274: الرقم مايبقاش أكبر من الكلمة اللي بيوصفها — ١٣px ضد ١١px في نفس السطر */
 .kbd .numlift,.drcount .numlift,.bqhead .numlift,.bqnum .numlift{font-size:inherit !important}
 .drmid{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;text-align:center;padding:8px 0}
