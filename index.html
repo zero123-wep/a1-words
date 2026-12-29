@@ -4983,7 +4983,7 @@ function screenWords() {
   return `<div class="screen">
     ${segKJ('words')}
     <p class="h1">الكلمات</p>
-    <p class="sub">${cnt(wordsExtraCount() + zeroWordList().length, 'word')} في مصدرين — المنصة والتعلم من الصفر</p>
+    <p class="sub">${cnt(wordsExtraCount() + zeroWordList().length, 'word')} في مصدرين</p>
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
     <button class="btn primary full" data-go="quiz" style="margin-top:14px">
@@ -4991,7 +4991,7 @@ function screenWords() {
     </button>
     <button class="tile wcard2 wide" data-deck="irregular" style="margin-top:12px;width:100%;text-align:right;font-family:inherit;color:var(--ink);border:0">
       <b class="wname" style="display:flex;align-items:center;gap:7px"><span style="color:var(--violet);display:inline-flex">${ico('bolt', 15)}</span>مراجعة الأفعال الشاذة</b>
-      <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل · الماضي والتصريف التالت</span><span class="wgo">${ico('chev', 15)}</span></div>
+      <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل</span><span class="wgo">${ico('chev', 15)}</span></div>
     </button>
     <div style="margin-top:14px">${wordsCardHtml('extra')}${wordsCardHtml('zero')}</div>
     <div id="wGrid" style="margin-top:14px" class="grid2 wgrid">
@@ -6846,6 +6846,86 @@ function screenSentTopic(base) {
     </div>
   </div>`;
 }
+
+/* ===== b342: جمل الكتاب — قسمين في مكتبة الجمل (الكتاب · إضافية) =====
+   المصدر: booklessons.json (بترتيب الحلقات) وunitsent.json (مكتبة المنصة).
+   الـ٣ جمل المتطابقة حرفيًا بتتشال من جمل الكتاب عشان مفيش تكرار بين القسمين. */
+/* ترتيب مسارات الكتاب زي ما هو في المنصة: من الصفر الأول */
+const COURSE_RANK = { zero: 0, reading: 1, grammar: 2, writing: 3, talk: 4, phonics: 5 };
+function courseRank(k) { const i = COURSE_RANK[String(k || '')]; return i == null ? 99 : i; }
+const BS = { list: null };
+function bookSentList() {
+  if (BS.list) return BS.list;
+  const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
+  const uni = {};
+  try {
+    sentUnits().forEach((u) => ((u && u.sentences) || []).forEach((x) => { const k = zNorm((x && x.en) || x); if (k) uni[k] = 1; }));
+  } catch (e) {}
+  const out = [];
+  Object.keys(BL).sort((a, b) => {
+    const A = BL[a] || {}, B = BL[b] || {};
+    const ca = String(A.course_key || ''), cb = String(B.course_key || '');
+    if (ca !== cb) return courseRank(ca) - courseRank(cb);
+    return (Number(A.n) || 0) - (Number(B.n) || 0);
+  }).forEach((lid) => {
+    const arr = (BL[lid] || {}).sentences || [];
+    arr.forEach((x, i) => {
+      const en = String((x && x.en) || (typeof x === 'string' ? x : '')).trim();
+      const ar = String((x && x.ar) || '').trim();
+      if (!en) return;
+      const k = zNorm(en);
+      if (k && uni[k]) return;             /* متطابقة مع مكتبة المنصة → تتشال من الكتاب */
+      out.push({ id: 'book:' + lid + '#' + (i + 1), en: en, ar: ar, ep: lid, n: Number((BL[lid] || {}).n) || 0 });
+    });
+  });
+  BS.list = out;
+  return out;
+}
+function sentUnitsLibCount() { try { return sentUnits().reduce((a, u) => a + ((u && u.sentences) || []).length, 0); } catch (e) { return 0; } }
+function sentCardHtml(kind) {
+  const isBook = kind === 'book';
+  const total = isBook ? bookSentList().length : sentUnitsLibCount();
+  const tint = isBook ? 'var(--violet)' : 'var(--sky, var(--violet))';
+  return `<div class="tile wcard2" style="width:100%;text-align:right;color:var(--ink);margin-top:10px;padding:16px;border-radius:var(--r);border:1px solid ${isBook ? 'var(--tint-violet-line)' : 'var(--line)'};background:var(--surface);box-shadow:var(--shadow)">
+    <div class="between" style="align-items:flex-start;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:38px;height:38px;border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;background:var(--tint-violet);color:${tint}">${ico(isBook ? 'book' : 'layers', 19)}</span>
+        <b class="wname" style="font-size:17px">${isBook ? 'جمل الكتاب' : 'جمل إضافية'}</b>
+      </div>
+      <span class="kbd" style="font-weight:800;color:${tint}">${isBook ? 'من الكتاب' : 'من المنصة'}</span>
+    </div>
+    <div class="sub" style="margin-top:8px">${isBook ? 'جمل حلقات الكتاب بترتيب الحلقات' : 'جمل مكتبة المنصة اللي كانت موجودة'}</div>
+    <div class="wprog" style="margin-top:10px"><span class="kbd wnum">${cnt(total, 'sentence')}</span></div>
+    <button type="button" class="btn ${isBook ? 'primary' : 'ghost'} full" data-sscope="${kind}" style="margin-top:12px;padding:13px">${ico('book', 16)} ${isBook ? 'افتح جمل الكتاب' : 'افتح جمل المنصة'}</button>
+  </div>`;
+}
+function screenBookSent() {
+  const list = bookSentList();
+  const byEp = {};
+  list.forEach((x) => { (byEp[x.ep] = byEp[x.ep] || []).push(x); });
+  const eps = Object.keys(byEp).sort((a, b) => {
+    const A = BOOKL[a] || {}, B = BOOKL[b] || {};
+    const ca = String(A.course_key || ''), cb = String(B.course_key || '');
+    if (ca !== cb) return courseRank(ca) - courseRank(cb);
+    return (Number(A.n) || 0) - (Number(B.n) || 0);
+  });
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="sent">${ico('chev', 15)} الجمل</button>
+      <span class="kbd">${cnt(list.length, 'sentence')} · ${cnt(eps.length, 'ep')}</span>
+    </div>
+    <p class="h1" style="font-size:20px">جمل الكتاب</p>
+    <p class="sub" style="margin-top:4px">بترتيب الحلقات — كل حلقة بجملها.</p>
+    ${eps.map((ep) => {
+      const ws = byEp[ep]; const L = BOOKL[ep] || {};
+      return `<div class="card" style="padding:13px;margin-top:10px">
+        <div class="between"><b style="font-size:15px">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</b><span class="kbd">${cnt(ws.length, 'sentence')}</span></div>
+        <div style="margin-top:8px">${ws.map((x) => `<div style="padding:6px 0;border-top:1px solid var(--line)"><div class="en" dir="ltr" style="font-weight:700">${escH(x.en)}</div>${x.ar ? `<div class="kbd">${escH(x.ar)}</div>` : ''}</div>`).join('')}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
 function screenSent() {
   const studied = sentStudiedList();
   const saved = sentSavedList();
@@ -6855,7 +6935,8 @@ function screenSent() {
   return `<div class="screen">
     ${segKJ('sent')}
     <p class="h1" style="margin-top:6px">مكتبة الجمل</p>
-    <p class="sub">اتعلم جمل جديدة ووسّع حصيلتك — من كلمات الوحدات اللي بتذاكرها.</p>
+    <p class="sub">${cnt(sentUnitsLibCount() + bookSentList().length, 'sentence')} في مصدرين</p>
+    <div style="margin-top:12px">${sentCardHtml('book')}${sentCardHtml('unit')}</div>
     <div class="svsearch">
       <input id="sentQ" dir="auto" placeholder="دوّر بكلمة إنجليزي أو عربي" value="${escH(SENTQ)}">
     </div>
@@ -22478,10 +22559,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.617';
+const APP_VER = '5.618';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '4ec77c3';
+const BUILD_SHA = '1073c49';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -22522,6 +22603,7 @@ function parseHash(hIn) {
   if (h === 'play') return { name: 'play' };
   if (h.startsWith('game/')) return { name: 'game', k: h.slice(5) || 'match' };
   if (h === 'zerowords') return { name: 'zerowords' };
+  if (h === 'booksent') return { name: 'booksent' };
   if (h === 'wordsextra') return { name: 'wordsextra' };
   if (h === 'chat') return { name: 'talk' };   /* b326: اللينك القديم كان ٤٠٤ */
   if (h === 'skills') return { name: 'skills' };
@@ -22676,6 +22758,7 @@ function renderCore() {
   else if (route.name === 'skilllesson') html = screenSkillLesson(route.k, route.id);
   else if (route.name === 'explain') html = screenSkillExplain(route.k, route.id);
   else if (route.name === 'zerowords') html = screenZeroWords();
+  else if (route.name === 'booksent') html = screenBookSent();
   else if (route.name === 'wordsextra') html = wordsExtraGrid();
   else if (route.name === 'grammar') html = screenGrammar();
   /* b296: /lesson/<id> كان بيصطدم مع حلقات الكتاب — أي id بادئته اسم كورس كتاب يروح لحلقة الكتاب */
@@ -23194,6 +23277,11 @@ function bind() {
     TALK_LIB_OPEN = id;
     go('talk');
     talkAskGen(id);
+  }));
+  app.querySelectorAll('[data-sscope]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.sscope === 'book') { go('booksent'); return; }
+    const u = document.getElementById('sentUnits');
+    if (u) { try { u.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { u.scrollIntoView(); } }
   }));
   app.querySelectorAll('[data-wscope]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.wscope;
