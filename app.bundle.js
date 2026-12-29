@@ -20706,10 +20706,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.625';
+const APP_VER = '5.626';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '66670703';
+const BUILD_SHA = 'ccd75206';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -23367,18 +23367,64 @@ function gzShake(el) {
   el.classList.add('gzshake');
   setTimeout(() => { try { el.classList.remove('gzshake'); } catch (e) {} }, 200);
 }
-/* شكل الزعيم: SVG + CSS، ٣ حالات (هادي · متأذي · غاضب) */
+/* ===== b351: الزعيم وحش حقيقي بـSVG =====
+   جسم له كتلة، دراعات بمخالب، قرون، عينين شريرين، وفم بأسنان.
+   ٣ حالات تتشاف من بعيد: صاحي (هادي) · مضروب (فلاش + ارتداد) · غاضب تحت ٣٠٪ (لون وشكل).
+   الدرع بيتطاير لما الصحة تخلص، وبعدها ينهار. */
 function gzBossSvg(pct) {
   const angry = pct <= 30;
   return `<div class="gzbwrap ${angry ? 'angry' : ''}" id="gzbwrap">
-    <svg class="gzboss" id="gzboss" viewBox="0 0 120 120" aria-hidden="true">
-      <defs><radialGradient id="gbg" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="var(--rose,#E5484D)" stop-opacity=".55"/><stop offset="1" stop-color="var(--rose,#E5484D)" stop-opacity=".05"/></radialGradient></defs>
-      <circle cx="60" cy="62" r="52" fill="url(#gbg)"/>
-      <circle class="gzbody" cx="60" cy="62" r="42" fill="var(--surface,#fff)" stroke="var(--rose,#E5484D)" stroke-width="4"/>
-      <circle class="gze1" cx="46" cy="55" r="6" fill="var(--ink,#111)"/>
-      <circle class="gze2" cx="74" cy="55" r="6" fill="var(--ink,#111)"/>
-      <path class="gzmouth" d="M44 78 Q60 90 76 78" fill="none" stroke="var(--ink,#111)" stroke-width="4" stroke-linecap="round"/>
-      <path class="gzshield" d="M96 34 l12 6 v12 q0 12 -12 18 q-12 -6 -12 -18 v-12 z" fill="var(--violet,#5B34E8)" opacity=".9"/>
+    <svg class="gzboss" id="gzboss" viewBox="0 0 160 150" aria-hidden="true">
+      <defs>
+        <radialGradient id="gzAura" cx="50%" cy="45%" r="62%">
+          <stop offset="0" stop-color="var(--rose,#E5484D)" stop-opacity=".38"/>
+          <stop offset="1" stop-color="var(--rose,#E5484D)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="gzBodyG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="gzst1" stop-color="#6D5BD0"/>
+          <stop offset="1" class="gzst2" stop-color="#3B2A86"/>
+        </linearGradient>
+        <linearGradient id="gzArmG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" class="gzst1" stop-color="#6D5BD0"/>
+          <stop offset="1" class="gzst2" stop-color="#2E2069"/>
+        </linearGradient>
+      </defs>
+      <ellipse class="gzaura" cx="80" cy="80" rx="74" ry="66" fill="url(#gzAura)"/>
+      <!-- دراعات -->
+      <g class="gzarm gzarmL">
+        <path d="M34 74 q-20 6 -24 26 q-1 8 6 9 q7 1 9 -6 q4 -14 14 -18 z" fill="url(#gzArmG)"/>
+        <path d="M12 104 l-7 8 l9 -1 l3 8 l5 -9 z" fill="#F5F2FF"/>
+      </g>
+      <g class="gzarm gzarmR">
+        <path d="M126 74 q20 6 24 26 q1 8 -6 9 q-7 1 -9 -6 q-4 -14 -14 -18 z" fill="url(#gzArmG)"/>
+        <path d="M148 104 l7 8 l-9 -1 l-3 8 l-5 -9 z" fill="#F5F2FF"/>
+      </g>
+      <!-- جسم -->
+      <g class="gzbod">
+        <path class="gzjelly" d="M80 22 q34 0 44 30 q10 30 -2 52 q-12 22 -42 22 q-30 0 -42 -22 q-12 -22 -2 -52 q10 -30 44 -30 z" fill="url(#gzBodyG)" stroke="#241756" stroke-width="3"/>
+        <!-- قرون -->
+        <path d="M46 34 q-10 -20 4 -26 q6 12 12 18 z" fill="#2E2069" stroke="#241756" stroke-width="2"/>
+        <path d="M114 34 q10 -20 -4 -26 q-6 12 -12 18 z" fill="#2E2069" stroke="#241756" stroke-width="2"/>
+        <!-- عيون شريرة -->
+        <g class="gzeyes">
+          <path class="gzbrow" d="M52 58 l22 7" stroke="#1A0F3D" stroke-width="6" stroke-linecap="round"/>
+          <path class="gzbrow" d="M108 58 l-22 7" stroke="#1A0F3D" stroke-width="6" stroke-linecap="round"/>
+          <ellipse class="gzeye" cx="64" cy="72" rx="12" ry="10" fill="#FFF"/>
+          <ellipse class="gzeye" cx="96" cy="72" rx="12" ry="10" fill="#FFF"/>
+          <circle class="gzpup" cx="64" cy="73" r="5.5" fill="#1A0F3D"/>
+          <circle class="gzpup" cx="96" cy="73" r="5.5" fill="#1A0F3D"/>
+          <circle class="gzglint" cx="62" cy="70" r="1.8" fill="#FFF"/>
+          <circle class="gzglint" cx="94" cy="70" r="1.8" fill="#FFF"/>
+        </g>
+        <!-- فم بأسنان -->
+        <path class="gzmaw" d="M56 98 q24 16 48 0 q-6 16 -24 16 q-18 0 -24 -16 z" fill="#2A0F2E"/>
+        <path class="gzteeth" d="M60 99 l5 9 l5 -9 l5 9 l5 -9 l5 9 l5 -9 l5 9 l5 -9 l5 9 l5 -9" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linejoin="round"/>
+      </g>
+      <!-- الدرع: بيتطاير لما الصحة تخلص -->
+      <g class="gzshieldg" id="gzshieldg">
+        <path d="M128 52 l16 7 v14 q0 15 -16 22 q-16 -7 -16 -22 v-14 z" fill="var(--violet,#5B34E8)" stroke="#241756" stroke-width="2.5"/>
+        <path d="M128 60 l8 4 v9 q0 8 -8 12 q-8 -4 -8 -12 v-9 z" fill="#B9A9FF" opacity=".55"/>
+      </g>
     </svg>
     <i class="gzdmg" id="gzdmg"></i>
   </div>`;
@@ -24073,7 +24119,17 @@ function gzBossAnswer(ok, said, btn, timeout) {
     if (GZ.combo > 1) gzSnd('combo');
     gzBossHud();
     if (GZ.hp <= 0) {
-      try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('dead'); gzBurst(bw, 'var(--violet,#5B34E8)', 12); gzShake(document.querySelector('.gboss')); } } catch (e) {}
+      try {
+        const bw = document.getElementById('gzbwrap');
+        if (bw) {
+          bw.classList.add('dead');                 /* الدرع بيتطاير، وبعدها ينهار */
+          const sh = document.getElementById('gzshieldg');
+          if (sh) sh.classList.add('fly');
+          gzBurst(bw, 'var(--violet,#5B34E8)', 12);
+          gzShake(document.querySelector('.gboss'));
+          gzSnd('die');
+        }
+      } catch (e) {}
       setTimeout(() => gzEnd('غلبت الزعيم', 'الزعيم وقع — كل إجابة صح كانت ضربة.', GZ.score + GZ_BOSS.bonus), 700); return;
     }
     setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 320);

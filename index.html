@@ -1733,17 +1733,42 @@ html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 .gzsec button.on{border-color:var(--violet);background:var(--tint-violet);color:var(--violet)}
 
 /* ===== b349: حركة الألعاب — transform وopacity بس، وكلها ٦٠٠ مللي أو أقل ===== */
-.gzbwrap{position:relative;display:flex;justify-content:center;margin:6px 0 2px}
-.gzboss{width:120px;height:120px;transform-origin:50% 60%;animation:gzbreath 2400ms ease-in-out infinite}
-@keyframes gzbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
-.gzbwrap.angry .gzboss{animation-duration:1200ms}
-.gzbwrap.angry .gze1,.gzbwrap.angry .gze2{fill:var(--rose,#E5484D)}
+.gzbwrap{position:relative;display:flex;justify-content:center;margin:2px 0 0}
+.gzboss{width:160px;height:150px;transform-origin:50% 62%;animation:gzbreath 2400ms ease-in-out infinite;overflow:visible}
+@keyframes gzbreath{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.025) translateY(-2px)}}
+/* الدراعات بتتنفس ببطء في الاتجاه المعاكس — بتدي إحساس الوزن */
+.gzarm{transform-origin:80px 80px;animation:gzarm 2600ms ease-in-out infinite}
+.gzarmL{animation-delay:-120ms}
+.gzarmR{animation-delay:-1600ms}
+@keyframes gzarm{0%,100%{transform:rotate(0deg)}50%{transform:rotate(3deg)}}
+.gzjelly{transform-origin:80px 96px;animation:gzjelly 3600ms ease-in-out infinite}
+@keyframes gzjelly{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}
+/* الحالات: مضروب · غاضب · ميت */
 .gzbwrap.hurt .gzboss{animation:gzhurt 140ms ease-out}
 @keyframes gzhurt{0%{transform:translateX(0)}60%{transform:translateX(-8px)}100%{transform:translateX(0)}}
+.gzbwrap.hurt .gzjelly{fill:#FF6B6B}
 .gzbwrap.laugh .gzboss{animation:gzlaugh 180ms ease-out}
 @keyframes gzlaugh{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-.gzbwrap.dead .gzboss{animation:gzdead 200ms linear 3}
+.gzbwrap.angry .gzboss{animation-duration:1200ms}
+.gzbwrap.angry .gzst1{stop-color:#E5484D}
+.gzbwrap.angry .gzst2{stop-color:#7A1220}
+.gzbwrap.angry .gzaura{opacity:.95}
+.gzbwrap.angry .gzpup{fill:#E5484D;r:6.5}
+.gzbwrap.angry .gzbrow{stroke:#E5484D;stroke-width:7}
+.gzbwrap.angry .gzmaw{fill:#3A0710}
+.gzbwrap.angry .gzarm{animation-duration:900ms}
+.gzbwrap.angry .gzjelly{animation-duration:1100ms}
+/* الدرع بيتطاير لما الصحة تخلص */
+.gzshieldg{transition:none}
+.gzshieldg.fly{animation:gzfly 600ms cubic-bezier(.2,0,.6,1) forwards}
+@keyframes gzfly{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(58px,-64px) rotate(220deg);opacity:0}}
+.gzbwrap.dead .gzboss{animation:gzdead 200ms linear 3, gzcollapse 520ms cubic-bezier(.4,0,1,1) 600ms forwards}
 @keyframes gzdead{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes gzcollapse{0%{transform:rotate(0) translateY(0);opacity:1}100%{transform:rotate(-16deg) translateY(26px) scale(.86);opacity:.15}}
+@media (prefers-reduced-motion: reduce){
+  .gzboss,.gzarm,.gzjelly,.gzbwrap.hurt .gzboss,.gzbwrap.laugh .gzboss,.gzshieldg.fly,.gzbwrap.dead .gzboss{animation:none!important}
+  .gzbwrap.dead .gzboss{opacity:.25}
+}
 .gzdmg{position:absolute;top:6px;left:50%;transform:translate(-50%,0);font-family:Manrope,sans-serif;font-weight:800;font-size:18px;color:var(--rose,#E5484D);opacity:0;pointer-events:none}
 .gzdmg.pop{animation:gzdmg 480ms ease-out forwards}
 @keyframes gzdmg{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-34px)}}
@@ -2073,7 +2098,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=66670703"></script>
-<script src="./app.bundle.js?v=66670703"></script>
+<script src="./data.js?v=ccd75206"></script>
+<script src="./app.bundle.js?v=ccd75206"></script>
 </body>
 </html>
