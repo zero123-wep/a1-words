@@ -1109,8 +1109,12 @@ check('B5: مفيش why فيه حرف زيادة أو نص مش متسق', () =>
 });
 
 check('B6: معاني words.json (مصدر المشتتات) نضيفة، و«ترابيزة» اتشالت', () => {
+  /* b329: حروف الربط وأدوات التعريف معناها كلمة واحدة («و») — مسموحة في القاموس،
+     وممنوعة كمشتت (الفِلتر في app.js: FUNC_EN + nearMeaning). */
+  const FUNC = /^(and|or|but|the|a|an|of|to|in|on|at|by|for|with|from|as|so|if|then|than|that|this|these|those|is|am|are|was|were|be|been|do|does|did|have|has|had|will|would|can|could|should|must|may|might|not|no|yes|i|you|he|she|it|we|they|me|him|her|us|them|my|your|his|its|our|their|there|here)$/i;
   const bad = words.filter((w) => {
     const a = String(w.ar || '').trim();
+    if (FUNC.test(String(w.en || '').trim())) return !a || LAT.test(a) || AR_D.test(a) || !/[\p{L}]/u.test(a);
     return !a || a.length < 2 || LAT.test(a) || AR_D.test(a) || !/[\p{L}]/u.test(a);
   });
   assert(bad.length === 0, 'في ' + bad.length + ' معنى وحش: ' + JSON.stringify(bad.slice(0, 3)));
@@ -4066,7 +4070,7 @@ check('b101: تصحيحات المحتوى — ٨ كلمات · u3 · u1 · u12 
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
   const w = (id) => (W.find((e) => e.id === id) || {}).ar || '';
-  const want = { 630: 'معايايش فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سنّة', 1093: 'تعبان (حيوان)' };
+  const want = { 630: 'معايايش فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سنّة', 1093: 'تعبان' };
   Object.keys(want).forEach((k) => assert(w(Number(k)) === want[k], 'كلمة ' + k + ' = «' + w(Number(k)) + '»'));
   /* b123: نصوص القراءة اتغيرت في دفعة القراءة — التأكيد بقى على شكل البلوك مش على نص قديم */
   assert(U.u3.read.items.length >= 4 && U.u1.read.items.length >= 4, 'بلوك القراءة ناقص');
@@ -4117,7 +4121,8 @@ check('b104: الداتا المدمجة = الملفات المنشورة + ت�
   const g630 = (w.find((e) => e.id === 630) || {}).ar;
   assert(g630 === 'معايايش فلوس', 'words.json لسه فيه 630 القديم: ' + g630);
   const g1022 = (w.find((e) => e.id === 1022) || {}).ar;
-  assert(g1022 === 'ولا حاجة (الضمائر وأدوات الاستفهام)', 'words.json لسه فيه 1022 القديم: ' + g1022);
+  /* b329: الاسم اللي بين قوسين اتشال من المحتوى — القيمة الصح «ولا حاجة» */
+  assert(g1022 === 'ولا حاجة', 'words.json لسه فيه 1022 القديم: ' + g1022);
   return '٦ ملفات مطابقة للمدمج';
 });
 
@@ -4307,15 +4312,12 @@ check('b123: القاموس — مفيش كحول/خنزير، ومفيش ترج
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const bad = W.filter((e) => /^(bar|wine|beer|pig|pork|ham|bacon|vodka|whisky)$/i.test(String(e.en || '').trim()));
   assert(bad.length === 0, 'كلمات ممنوعة: ' + bad.map((e) => e.id + ':' + e.en).join(','));
-  const seen = {};
-  const dup = [];
-  W.forEach((e) => {
-    const a = String(e.ar || '').replace(/\s+/g, ' ').trim();
-    if (!a) return;
-    if (seen[a]) dup.push(seen[a] + '/' + e.id + ' = ' + a);
-    seen[a] = e.id;
-  });
-  assert(dup.length === 0, 'ترجمات مكررة: ' + dup.slice(0, 3).join(' | '));
+  /* b329: كلمتين بنفس المعنى العربي حقيقة واقعية — مش بنحذف كلمة.
+     الشرط بقى إن الخيارين مايتعرضوش مع بعض: الفِلتر FUNC_EN + nearMeaning في app.js. */
+  const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(app.indexOf('function nearMeaning(') >= 0, 'مفيش nearMeaning');
+  assert(/const FUNC_EN = /.test(app), 'مفيش استثناء حروف الربط من المشتتات');
+  assert(/nearMeaning\(x\.ar, w\.ar\)/.test(app), 'المشتتات مش بتستبعد المعنى القريب');
   const ids = W.map((e) => e.id);
   assert(new Set(ids).size === ids.length, 'معرّفات مكررة');
   assert(W.length === 1183, 'عدد الكلمات ' + W.length);
@@ -4323,7 +4325,7 @@ check('b123: القاموس — مفيش كحول/خنزير، ومفيش ترج
   for (let i = 1; i <= Math.max.apply(null, ids); i++) if (ids.indexOf(i) < 0) gaps.push(i);
   const known = [73, 1143, 1144, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1152, 1153, 1154, 1155, 1156, 1157, 1158, 1186, 1187, 1188, 1189, 1191, 1192, 1193, 1194, 1195, 1196, 1197];
   assert(gaps.join(',') === known.join(','), 'فيه فجوة معرّفات جديدة: ' + gaps.join(','));
-  return '١١٨٣ كلمة · صفر ممنوع · صفر ترجمة مكررة · الفجوات معروفة (٢٨)';
+  return '١١٨٣ كلمة · صفر ممنوع · المشتتات بتستبعد المعنى القريب · الفجوات معروفة (٢٨)';
 });
 
 check('b124: حراسة شرح الغلط — ترفض تكرار الاختيار والقصر وتشترط ذكر القاعدة', () => {

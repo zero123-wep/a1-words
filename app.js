@@ -2592,14 +2592,18 @@ function arKeyWords(x) {
     .split(/\s+/).filter((t) => t && t.length > 1);
 }
 
+/* b329: حروف الربط وأدوات التعريف مالهاش مكان كمشتت — «و» أو «من» كخيار مش بيختبر حاجة */
+const FUNC_EN = /^(and|or|but|the|a|an|of|to|in|on|at|by|for|with|from|as|so|if|then|than|that|this|these|those|is|am|are|was|were|be|been|do|does|did|have|has|had|will|would|can|could|should|must|may|might|not|no|yes|i|you|he|she|it|we|they|me|him|her|us|them|my|your|his|its|our|their|there|here)$/i;
 function pickDistractors(w, n, pool) {
   const take = (base) => {
     const out = [];
-    const cand = shuffleIn(base.filter((x) => x && x.id !== w.id && x.en !== w.en && !sameMeaning(x.ar, w.ar)));
+    const cand = shuffleIn(base.filter((x) => x && x.id !== w.id && x.en !== w.en && !sameMeaning(x.ar, w.ar)
+      && !(typeof nearMeaning === 'function' && nearMeaning(x.ar, w.ar)) && !FUNC_EN.test(String(x.en || '').trim())));
     for (const x of cand) {
       if (out.length >= n) break;
       /* مفيش تكرار معنا بين المشتتات نفسها (كلمتين معناها واحد = خيارين متطابقين) */
       if (out.some((o) => sameMeaning(o.ar, x.ar))) continue;
+      if (typeof nearMeaning === 'function' && out.some((o) => nearMeaning(o.ar, x.ar))) continue;
       out.push(x);
     }
     return out;
@@ -20324,7 +20328,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.604';
+const APP_VER = '5.605';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20445,8 +20449,12 @@ try { document.addEventListener('visibilitychange', () => { if (document.hidden 
 /* b254: ارتفاع شريط التابات الحقيقي كمتغير CSS — التوسيط بيحسب عليه بدل رقم ثابت */
 function syncNavH() {
   try {
-    const n = document.querySelector('.nav');
-    if (n && n.offsetHeight) document.documentElement.style.setProperty('--navh', n.offsetHeight + 'px');
+    /* b329: كان بيقيس .nav (١٩px) بدل #nav (٧٥px) — فكل شاشة بتحسب على رقم غلط.
+       بناخد أكبر عنصر من الاتنين، والنتيجة بتتحط كمتغير واحد لكل الشاشات. */
+    const a = document.querySelector('#nav');
+    const b = document.querySelector('.nav');
+    const h = Math.max((a && a.offsetHeight) || 0, (b && b.offsetHeight) || 0, 0);
+    if (h > 0) document.documentElement.style.setProperty('--navh', h + 'px');
   } catch (e) {}
 }
 function renderCore() {
