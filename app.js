@@ -2166,13 +2166,40 @@ function screenHome() {
 }
 
 /* ---------- تقدمي (merged into home) ---------- */
+/* b223: مصدر واحد لكل رقم في الواجهة. أي رقم مش جاي من هنا = عيب.
+   started = أي كلمة ليها سجل · mastered = متقنة · due ⊆ started · lessonsDone ≤ lessonsTotal. */
+function stats() {
+  try {
+    const ids = Object.keys(S.words || {});
+    let mastered = 0, working = 0, fresh = 0;
+    ids.forEach((id) => {
+      const m = mrec(S.words[id]);
+      const isM = m.recall >= MASTERY.recall && m.produce >= MASTERY.produce && m.box >= MASTERY.box;
+      if (isM) mastered++;
+      else if (m.seen || m.recall || m.produce || m.box > 0) working++;
+      else fresh++;
+    });
+    const started = ids.length;
+    let due = 0;
+    try {
+      const list = (typeof dueWords === 'function') ? dueWords() : [];
+      const have = {};
+      ids.forEach((id) => { have[id] = 1; });
+      due = list.filter((w) => have[String(w && w.id)]).length;
+      if (due > started) due = started;
+    } catch (e) { due = 0; }
+    const lessonsTotal = (typeof UNITS !== 'undefined' && UNITS.length) ? UNITS.length : 0;
+    let lessonsDone = 0;
+    try { lessonsDone = Math.min(lessonsTotal, (typeof passedCount === 'function') ? Number(passedCount()) || 0 : 0); } catch (e) { lessonsDone = 0; }
+    const badges = (S.badges && typeof S.badges === 'object') ? Object.keys(S.badges).length : 0;
+    return { started: started, mastered: mastered, working: working, fresh: fresh, due: due, lessonsDone: lessonsDone, lessonsTotal: lessonsTotal, badges: badges };
+  } catch (e) { return { started: 0, mastered: 0, working: 0, fresh: 0, due: 0, lessonsDone: 0, lessonsTotal: 0, badges: 0 }; }
+}
+
 function progressCard() {
-  const boxes = [0, 0, 0, 0, 0, 0];
-  Object.values(S.words).forEach((w) => { boxes[clamp(w.box, 0, 5)]++; });
-  const started = Object.keys(S.words).length;
-  const mastered = boxes[4] + boxes[5];
-  const working = boxes[1] + boxes[2] + boxes[3];
-  const fresh = boxes[0];
+  /* b223: كل رقم من stats() — مفيش حساب محلي */
+  const ST = stats();
+  const started = ST.started, mastered = ST.mastered, working = ST.working, fresh = ST.fresh;
   const pctOf = (n) => (started ? Math.round((n / started) * 100) : 0);
   const heat = [];
   for (let i = 27; i >= 0; i--) {
@@ -18704,7 +18731,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.499';
+const APP_VER = '5.500';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

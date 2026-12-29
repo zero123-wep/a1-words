@@ -5637,3 +5637,17 @@ check('b222/٥٧: اسم الموضوع مش بيتكرر في الافتتاح�
   assert(src.indexOf('TALK_OPEN.map((f) => f(wU))') >= 0, 'الافتتاحية لسه بتاخد w المكرر');
   return 'مرة واحدة';
 });
+
+/* ===== b223 ===== */
+check('b223/٥٨: مصدر واحد للأرقام — stats()', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function stats()') >= 0, 'مفيش stats()');
+  const i = src.indexOf('function progressCard()');
+  const fn = src.slice(i, i + 900);
+  assert(fn.indexOf('const ST = stats();') >= 0, 'progressCard مش بتقرا من stats');
+  assert(fn.indexOf('Object.values(S.words).forEach') < 0, 'لسه بتحسب محليًا');
+  const st = src.slice(src.indexOf('function stats()'), src.indexOf('function progressCard()'));
+  assert(st.indexOf('if (due > started) due = started;') >= 0, 'due ممكن يعدّي started');
+  assert(st.indexOf('Math.min(lessonsTotal,') >= 0, 'lessonsDone ممكن يعدّي lessonsTotal');
+  return 'مصدر واحد + ثوابت';
+});
