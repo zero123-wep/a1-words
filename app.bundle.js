@@ -21243,10 +21243,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.680';
+const APP_VER = '5.681';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '8ddce9ec';
+const BUILD_SHA = '11b0719a';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
