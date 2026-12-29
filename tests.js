@@ -1606,6 +1606,24 @@ check('P0 الكتابة: بوابة lfOpenCheck بتستخدم الأعلام �
   return 'البوابة متوصّلة · رد الموديل مابيعدّيش المكسور';
 });
 
+check('P0 الكوتش: العربي ترجمة للإنجليزي — عدد الجمل قد بعضه (b262)', () => {
+  const at = APP_SRC.indexOf('\nfunction talkArOk(');
+  assert(at > 0, 'talkArOk مش موجودة');
+  const open = APP_SRC.indexOf('{', at);
+  let d = 0, end = at;
+  for (let i = open; i < APP_SRC.length; i++) { const c = APP_SRC[i]; if (c === '{') d++; else if (c === '}') { d--; if (!d) { end = i + 1; break; } } }
+  const f = new Function(APP_SRC.slice(at, end + 1) + '\nreturn talkArOk;')();
+  /* الحالتين اللي المستخدم شافهم */
+  assert(f('جملة حلوة. بتدرس فين؟', 'Good. That works.', '') === false, 'عربي فيه سؤال مش موجود في الإنجليزي عدّى');
+  assert(f('أهلاً، اسمي أحمد. كيف حالك اليوم؟', 'Good. That works.', 'How are you today?') === false, 'عربي زوّد اسم مش في الإنجليزي وعدّى');
+  /* ترجمة مطابقة تعدّي */
+  assert(f('جملة حلوة! بتدرس فين؟', 'Nice sentence!', 'Where do you study?') === true, 'ترجمة مطابقة اترفضت');
+  assert(f('تمام. ده شغال. كيف حالك اليوم؟', 'Good. That works.', 'How are you today?') === true, 'ترجمة مطابقة (٣ جمل مقابل ٣) اترفضت');
+  /* العربي فاضي = مفيش ترجمة، مش رفض */
+  assert(f('', 'Good. That works.', 'How are you?') === true, 'العربي الفاضي اترفض');
+  return 'سؤال زايد ✗ · اسم زايد ✗ · ٢ ترجمة مطابقة ✓';
+});
+
 check('P0 المصحّح: كل قاعدة وحدها صفر إنذار كاذب على أمثلة المنصة', () => {
   const ex = [...new Set(LFG.WORDS.map((w) => (w.ex || '').trim()).filter((x) => /[A-Za-z]{3}/.test(x) && !/[\u0600-\u06FF]/.test(x)))];
   const per = {};

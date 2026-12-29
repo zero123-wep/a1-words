@@ -16432,7 +16432,7 @@ function coachMsgs(userText, max) {
 const AI_TALK_SYS = 'You are an English conversation tutor for one A1 Egyptian learner. '
   + 'The feedback and question are ALWAYS in English. The ar field is ALWAYS Egyptian colloquial Arabic, no diacritics. '
   + 'Reply with JSON only: {"feedback":"...","question":"...","ar":"..."} - all three fields required, nothing outside the JSON. '
-  + 'ar: a LITERAL translation of the feedback line and the question, nothing else, max 20 words, plain Egyptian Arabic, no harakat. Never add anything about the learner (his name, city, job, family, what he said before), never summarise earlier turns. If ar contains any word that is not a translation of feedback or question, it is WRONG. Example: {"feedback":"Nice sentence!","question":"Where do you study?","ar":"جملة حلوة! بتدرس فين؟"} '
+  + 'ar: a LITERAL translation of the feedback line and the question, sentence for sentence — the SAME number of sentences as feedback + question, nothing else, max 20 words, plain Egyptian Arabic, no harakat. Never add a sentence, a question or a name that is not in feedback or question. Never add anything about the learner (his name, city, job, family, what he said before), never summarise earlier turns. If ar contains any word that is not a translation of feedback or question, it is WRONG. Example: {"feedback":"Nice sentence!","question":"Where do you study?","ar":"جملة حلوة! بتدرس فين؟"} '
   + 'feedback: ONE short line, max 8 words. If his sentence is already correct write exactly "Good. That works." '
   + 'If it has a mistake, write exactly "Better: " then HIS OWN sentence with only that mistake fixed - never add words, never change his meaning. '
   + 'Never write "Say:", never write "You said:", and never repeat his sentence back unchanged. '
@@ -16485,6 +16485,14 @@ function talkArOk(ar, fb, q) {
   const enWords = (String(fb || '') + ' ' + String(q || '')).split(/\s+/).filter(Boolean).length;
   const arWords = a.split(/\s+/).filter(Boolean).length;
   if (arWords > Math.max(6, Math.round(enWords * 2.6))) return false;
+  /* b262: العربي ترجمة للإنجليزي — مش كلام تاني. عدد الجمل قد بعضه، وممنوع يزوّد سؤال
+     أو اسم مش موجود في الإنجليزي. (كان الفحص على عدد الكلمات بس، فزاد جملة كاملة وعدّى.) */
+  const _enAll = String(fb || '') + ' ' + String(q || '');
+  const _enS = _enAll.split(/[.!?]+/).filter((x) => x.trim()).length;
+  const _arS = a.split(/[.؟!]+/).filter((x) => x.trim()).length;
+  if (_arS > _enS) return false;
+  if (/[؟]/.test(a) && !/\?/.test(_enAll)) return false;
+  if (/اسمي/.test(a) && !/my name/i.test(_enAll)) return false;
   const nm = String((typeof talkName === 'function' ? talkName() : '') || '').trim();
   if (nm && nm !== 'the learner' && a.indexOf(nm) >= 0) return false;
   if (/عبد\s*ال?رحمن|جامعة|طالب/.test(a) && !/Abdelrahman|university|student/i.test(String(fb || '') + ' ' + String(q || ''))) return false;
@@ -21196,10 +21204,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.535';
+const APP_VER = '5.536';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '45c39a9';
+const BUILD_SHA = '4e41952';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
