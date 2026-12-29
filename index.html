@@ -4265,8 +4265,10 @@ function screenSession() {
 function screenSummary() {
   /* b228: الملخص بيعرض الوقت النشط المتراكم — آخر تفاعل بيتحسب قبل الرسم، وبعدها العدّاد يتقفل */
   try { if (!sess.end) { sessTick(); sess.end = 1; } } catch (e) {}
-  /* b230: العدّاد بيقف عند الملخص — الوقت اللي بعد كده مش وقت مذاكرة */
-  const mins = Math.max(1, Math.round((Number(sess.ms) || 0) / 60000));
+  /* b232: التقريب لأقرب دقيقة (مش لتحت)، وأقل من دقيقة تتقال بالنص مش «٠ دقيقة».
+     كان Math.max(1, round(...)) فجلسة ٩٠ ثانية تطلع «٢ دقيقة» صح، بس جلسة ٢٠ ثانية تطلع «١ دقيقة» وهي مش دقيقة. */
+  const mins = Math.max(0, Math.round((Number(sess.ms) || 0) / 60000));
+  const minsTxt = mins < 1 ? 'أقل من دقيقة' : fmt(mins) + ' دقيقة';
   const total = sessAll() || 1;
   const answered = (sess.right || 0) + (sess.wrong || 0);
   /* جلسة تعليم صافية: مفيش أسئلة، فمفيش دقة — الرقم اللي يهم هو اللي اتعلمه */
@@ -4290,7 +4292,7 @@ function screenSummary() {
       <div class="val"><b>${'\u2066' + arNum(acc) + '%' + '\u2069'}</b></div>
     </div>`}
     <p class="h1" style="margin-top:14px">${pureLearn ? 'جلسة تعليم خلصت ✓' : (acc >= 80 ? 'جلسة نار' : acc >= 50 ? 'شغل حلو' : 'بداية كويسة')}</p>
-    <p class="sub">${pureLearn ? cnt(taught, 'word') + ' جديدة اتعلمتها في ' + fmt(mins) + ' دقيقة' : fmt(answered) + ' سؤال في ' + fmt(mins) + ' دقيقة'}</p>
+    <p class="sub">${pureLearn ? cnt(taught, 'word') + ' جديدة اتعلمتها في ' + minsTxt : fmt(answered) + ' سؤال في ' + minsTxt}</p>
     <div class="stats" style="margin-top:16px">
       ${pureLearn ? `<div class="stat"><b style="color:var(--violet)">${fmt(taught)}</b><span>كلمة جديدة</span></div><div class="stat"><b style="color:var(--amber)">${fmt(S.streak)}</b><span>ستريك</span></div><div class="stat"><b style="color:var(--mint)">${fmt(dueWords().length)}</b><span>مستحقة بكرة</span></div>` : `<div class="stat"><b style="color:var(--mint)">${fmt(sess.right)}</b><span>صح</span></div><div class="stat"><b style="color:var(--rose)">${fmt(sess.wrong)}</b><span>غلط</span></div><div class="stat"><b style="color:var(--amber)">${fmt(S.streak)}</b><span>ستريك</span></div>`}
     </div>
@@ -20527,10 +20529,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.510';
+const APP_VER = '5.511';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'e69cb63';
+const BUILD_SHA = 'f5f9dcc';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

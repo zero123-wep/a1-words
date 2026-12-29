@@ -5670,7 +5670,7 @@ check('b228/٦٢: مدة الجلسة = وقت نشط متراكم مش «دلو
   assert(fn.indexOf('Math.min') < 0, 'لسه فيه سقف لكل تفاعل');
   assert(fn.indexOf('sess.ms = (Number(sess.ms) || 0) + SESS_TICK_MS') >= 0, 'الوقت مش متراكم');
   const j = src.indexOf('function screenSummary()');
-  const sum = src.slice(j, j + 400);
+  const sum = src.slice(j, j + 900);
   assert(sum.indexOf('(Number(sess.ms) || 0) / 60000') >= 0, 'الملخص مش بيقرا الوقت المتراكم');
   assert(sum.indexOf('Date.now() - sess.start') < 0, 'الملخص لسه بيطرح من نقطة البداية');
   /* الجلسة المستعادة بتحمل وقتها المتراكم وبتكمل منه */
@@ -5767,4 +5767,20 @@ check('b230/٦٨: عدّادات المزوّدين متاحة للقياس', ()
   assert(src.indexOf('AI_STATS.by[_k].fails++;') >= 0, 'فشل كل مزوّد مش بيتعد');
   assert(src.indexOf('AI_STATS.by[_k].kinds[_kk]') >= 0, 'رمز الخطأ مش بيتسجل');
   return 'calls/ok/fails/by-provider';
+});
+
+check('b232/٦٩: مدة الجلسة بتقرّب لأقرب دقيقة — وأقل من دقيقة بالنص', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function screenSummary()');
+  const fn = src.slice(i, i + 900);
+  assert(fn.indexOf('Math.max(0, Math.round((Number(sess.ms) || 0) / 60000))') >= 0, 'التقريب مش لأقرب دقيقة');
+  assert(fn.indexOf('Math.max(1, Math.round') < 0, 'لسه بيفرض دقيقة على الأقل');
+  assert(fn.indexOf("mins < 1 ? 'أقل من دقيقة'") >= 0, 'حالة أقل من دقيقة مش موجودة');
+  assert(src.indexOf("+ minsTxt : fmt(answered) + ' سؤال في ' + minsTxt") >= 0, 'السطر مش بيستعمل النص الجديد');
+  /* ١٢٠٠٥٤ مللي = دقيقتين */
+  const r = (ms) => Math.max(0, Math.round(ms / 60000));
+  assert(r(120054) === 2, '١٢٠٠٥٤ مللي طلعت ' + r(120054));
+  assert(r(90000) === 2, '٩٠ ثانية طلعت ' + r(90000));
+  assert(r(20000) === 0, '٢٠ ثانية طلعت ' + r(20000));
+  return '١٢٠٠٥٤→٢ · ٩٠٠٠٠→٢ · ٢٠٠٠٠→«أقل من دقيقة»';
 });
