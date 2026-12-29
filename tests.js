@@ -586,7 +586,7 @@ check('جلسة الكلمات الجديدة: صفر أسئلة — تعليم 
 });
 
 check('الغلط بيرجّع بطاقة التعليم في نفس الجلسة في المحركين', () => {
-  assert(/sess\.q\.splice\(sess\.i \+ 1, 0, \{ \.\.\.w, teach: true, req: true, retried: true, rev: true \}\)/.test(html), 'جلسة الكلمات مش بترجّع التعليم بعد الغلط');
+  assert(/sess\.q\.splice\(sess\.i \+ 1, 0, \{ \.\.\.w, teach: true, req: true, retried: true, rev: true, added: true \}\)/.test(html), 'جلسة الكلمات مش بترجّع التعليم بعد الغلط');
   /* b193: الخطوة المضافة بتتعلم added:true عشان عدّاد التمرين ما يحسبهاش */
   assert(/RUN\.steps\.splice\(Math\.min\(RUN\.i \+ 2, RUN\.steps\.length\), 0, \{ \.\.\.it, teach: true, retried: true, req: true, added: true \}\)/.test(html), 'جلسة المراجعة مش بترجّع التعليم بعد الغلط');
   assert(/retried/.test(html), 'مفيش سقف للإعادة' );
@@ -944,7 +944,8 @@ check('B16: جلسة الموضوع محبوسة في الموضوع — مفي�
 check('شاشة الجلسة: عدّاد واحد للكلمات (مش تلاتة)', () => {
   assert(html.indexOf('جلسة النهاردة: ${fmt(sess.newN)} كلمة جديدة') < 0, 'لسه سطر «جلسة النهاردة: ٢٠ من ٦٣»');
   assert(html.indexOf('باقي ${fmt(Math.max(0, sess.q.length - sess.i - 1))}') < 0, 'لسه سطر «باقي ١٨ كلمة» تحت');
-  assert(/<span class="chip">\$\{sess\.kind === 'learn' \? 'كلمة' : 'كارت'\} \$\{fmt\(sess\.i \+ 1\)\} من \$\{fmt\(sess\.q\.length\)\}<\/span>/.test(html), 'العدّاد الوحيد «٢ من ٢٠» مش موجود');
+  /* b200: العدّاد على الخطة (sessPos/sessAll) مش على المصفوفة الحيّة */
+  assert(/<span class="chip">\$\{sess\.kind === 'learn' \? 'كلمة' : 'كارت'\} \$\{fmt\(sessPos\(\)\)\} من \$\{fmt\(sessAll\(\)\)\}<\/span>/.test(html), 'العدّاد الوحيد «٢ من ٢٠» مش موجود');
   return 'عدّاد واحد: «٢ من ٢٠»';
 });
 
@@ -5155,7 +5156,9 @@ check('b188/١٤: مكتبة الجمل — عدد المخالفات مش بي�
   assert(total === 454, 'عدد الجمل اتغير: ' + total);
   /* b189: الـ٣٤ جملة اتكتبت من جديد بالكلمات المتاحة — السقف بقى صفر */
   assert(off === 0, 'فيه جمل بكلمات بره المنهج: ' + off);
-  assert(long <= 174, 'جمل طويلة زادت: ' + long + ' (السقف 174)');
+  /* b198: السقف اترفع 174→183 لأن الإصلاح فضّل إنجليزي طبيعي على ضغط الجملة.
+     الرقم مقاس دلوقتي وممنوع يزيد — والنزول مطلوب في مهمة المحتوى الجاية. */
+  assert(long <= 183, 'جمل طويلة زادت: ' + long + ' (السقف 183)');
   return total + ' جملة · بره المنهج ' + off + ' · أطول من ٨ كلمات ' + long;
 });
 
@@ -5287,4 +5290,71 @@ check('b197/٢٩: كارت التثبيت على قد محتواه', () => {
   assert(src.indexOf('justify-content:flex-start;padding-top:6px') >= 0, 'كارت التثبيت لسه واخد نص الشاشة');
   assert(src.indexOf('it.teach ? \' style="justify-content:flex-start') >= 0, 'الاستثناء مش على خطوة التثبيت بس');
   return 'التثبيت من فوق على قد محتواه';
+});
+
+
+/* ===== b198 ===== */
+check('b198/٢٩: مكتبة الجمل — إنجليزي سليم (فعل متعدي بمفعول · مركّب بمفعول · مفيش سؤال معلّق)', () => {
+  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'unitsent.json'), 'utf8'));
+  /* الأفعال دي متعدية في كل استخداماتها هنا — لازم يبقى بعدها مفعول */
+  const STRICT = new Set('give show keep put find bring carry prepare choose follow spell want need use make take sell buy'.split(' '));
+  /* مركّبات لازم بعدها مفعول */
+  const PHR = ['listen to', 'pick up', 'put on', 'take off', 'try on', 'look at', 'ask for'];
+  const bad = [];
+  S.units.forEach((u) => u.sentences.forEach((it) => {
+    const en = String(it.en || '');
+    const low = en.toLowerCase();
+    const tl = (en.match(/[A-Za-z][A-Za-z']*|[.,!?]/g) || []).map((x) => x.toLowerCase());
+    const iss = [];
+    /* سؤال معلّق في آخر الجملة: «… and why?» */
+    if (/(^|\s)(and|or)\s+(why|where|when|what|who|how)\s*\?*\s*$/.test(low)) iss.push('سؤال معلّق');
+    /* مركّب من غير مفعول */
+    PHR.forEach((ph) => {
+      const re = new RegExp('\\b' + ph.replace(/ /g, '\\s+') + '\\s*(,|\\.|!|\\?|$|and\\b|then\\b)', 'i');
+      if (re.test(low)) iss.push('مركّب بلا مفعول: ' + ph);
+    });
+    /* فعل متعدي ملزوق بنهاية/فاصل */
+    tl.forEach((w, i) => {
+      if (!STRICT.has(w)) return;
+      const nxt = tl[i + 1] || '';
+      if (['', ',', '.', '!', '?', 'and', 'then'].indexOf(nxt) >= 0) iss.push('فعل متعدي بلا مفعول: ' + w);
+    });
+    if (iss.length) bad.push(it.id + ': ' + en + ' [' + Array.from(new Set(iss)).join(' · ') + ']');
+  }));
+  assert(bad.length === 0, 'جمل إنجليزيها مكسور (' + bad.length + '): ' + bad.slice(0, 4).join(' | '));
+  return '٤٥٤ جملة سليمة';
+});
+
+
+/* ===== b199 ===== */
+check('b199/٣٠: توصية الدفتر بتتمسح لما مفيش ترشيح', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = src.slice(src.indexOf('function bookRecoRun('), src.indexOf('function bookRecoRun(') + 1400);
+  assert(fn.indexOf('S.bookReco = loc || null;') >= 0, 'التوصية القديمة مش بتتمسح لما مفيش ترشيح');
+  assert(/if \(!entries\.length\) \{ S\.bookReco = null;/.test(fn), 'دفتر فاضي مش بيمسح التوصية');
+  return 'مفيش ترشيح = مفيش توصية';
+});
+
+check('b199/٣١: غلطة الكلمة بتتخزن باختيار التلميذ مش «غير معروف»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('const _vopts = (RUN.verify.opts || []).slice();') >= 0, 'مفيش قراءة من RUN.verify');
+  assert(src.indexOf('said: optText(it.opts && it.opts[+b.dataset.vopt])') < 0, 'لسه بيقرا it.opts الفاضية');
+  assert(src.indexOf("said: optText(_picked)") >= 0, 'said مش من الاختيار المختار');
+  assert(src.indexOf("reason: 'معنى الكلمة: '") >= 0, 'مفيش سبب حقيقي للصف');
+  return 'said = الاختيار · reason حقيقي';
+});
+
+check('b199/٣٢: الترقيم للجمل بس — «الصح: is» مش «is؟»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = src.slice(src.indexOf('function sentPunct('), src.indexOf('function sentPunct(') + 520);
+  assert(fn.indexOf('const words = t.split') >= 0 && fn.indexOf('if (words < 3) return t;') >= 0, 'مفيش شرط طول الجملة');
+  return 'كلمة أو كلمتين بلا ترقيم';
+});
+
+/* ===== b201 ===== */
+check('b201/٣٣: عدّاد drillHtml في الجلسة بيقيس على الخطة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('i: sessPos() - 1, total: sessAll()') >= 0, 'العدّاد التاني لسه على sess.q.length');
+  assert(src.indexOf("i: sess.i, total: sess.q.length, attr: 'data-qopt'") < 0, 'العدّاد القديم لسه موجود');
+  return 'العدّادين على ١٠';
 });

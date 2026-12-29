@@ -762,14 +762,14 @@
     },
     {
      "id": "u12-06",
-     "en": "Who is he, what is that, and why?",
-     "ar": "هو مين، ده إيه، وليه؟",
+     "en": "Who is he, what is his name and where is he from?",
+     "ar": "هو مين، اسمه إيه، وهو منين؟",
      "len": 15
     },
     {
      "id": "u12-07",
-     "en": "When is he here, where and why?",
-     "ar": "إمتى بيكون هنا، وفين، وليه؟",
+     "en": "What is his name, where is his card and when is his birthday?",
+     "ar": "اسمه إيه، كرته فين، وعيد ميلاده إمتى؟",
      "len": 14
     },
     {
@@ -876,8 +876,8 @@
     },
     {
      "id": "u14-03",
-     "en": "I need to find and put my card.",
-     "ar": "محتاج ألاقي وأحط كرتي.",
+     "en": "I need to find my card and put it in the bank.",
+     "ar": "محتاج ألاقي كرتي وأحطه في البنك.",
      "len": 12
     },
     {
@@ -894,8 +894,8 @@
     },
     {
      "id": "u14-06",
-     "en": "I want to show and give.",
-     "ar": "عايز أوري وأدي.",
+     "en": "I want to show you my card and give it to you.",
+     "ar": "عايز أوريك كرتي وأديهولك.",
      "len": 12
     },
     {
@@ -918,8 +918,8 @@
     },
     {
      "id": "u14-10",
-     "en": "I give, show and keep.",
-     "ar": "بدي، وأوري، وأحتفظ.",
+     "en": "I give my card to my family and I want to keep it.",
+     "ar": "بدي كرتي لعيلتي وعايز أحتفظ بيه.",
      "len": 12
     }
    ]
@@ -954,8 +954,8 @@
     },
     {
      "id": "u15-05",
-     "en": "I listen to, follow and choose.",
-     "ar": "بستمع، وأتابع، وأختار.",
+     "en": "I listen to the answer, follow it and spell it.",
+     "ar": "بستمع للإجابة، وأتابعها، وأتهجاها.",
      "len": 8
     },
     {
@@ -966,8 +966,8 @@
     },
     {
      "id": "u15-07",
-     "en": "I climb and pick up, then I fall.",
-     "ar": "بطلع وأشيل، وبعدين أقع.",
+     "en": "I get up, I climb and then I fall.",
+     "ar": "بقوم، وأطلع، وبعدين أقع.",
      "len": 8
     },
     {
@@ -1009,7 +1009,7 @@
     {
      "id": "u16-02",
      "en": "Wait for me here and listen carefully.",
-     "ar": "استناني هنا واسمّع بتركيز.",
+     "ar": "استناني هنا واسمع بتركيز.",
      "len": 7
     },
     {
@@ -1020,14 +1020,14 @@
     },
     {
      "id": "u16-04",
-     "en": "I listen carefully and then ask.",
-     "ar": "بسمع بتركيز وبعدين أسأل.",
+     "en": "I listen carefully and then ask questions.",
+     "ar": "بسمع بتركيز وبعدين أسأل أسئلة.",
      "len": 8
     },
     {
      "id": "u16-05",
-     "en": "I must wake early and prepare.",
-     "ar": "لازم أصحى بدري وأجهز.",
+     "en": "I wake early because I must prepare everything.",
+     "ar": "بصحى بدري عشان لازم أجهز كل حاجة.",
      "len": 8
     },
     {
@@ -1362,8 +1362,8 @@
     },
     {
      "id": "u21-05",
-     "en": "My favourite food is in the restaurant.",
-     "ar": "أكلي المفضل في المطعم.",
+     "en": "My favourite food is at the cafe near the restaurant.",
+     "ar": "أكلي المفضل في الكافيه اللي جنب المطعم.",
      "len": 7
     },
     {
@@ -1956,14 +1956,14 @@
     },
     {
      "id": "u30-04",
-     "en": "I want a refund and pay by card.",
-     "ar": "عايز أرجّع الحاجة وأدفع بالكارت.",
+     "en": "I want a refund from the shop and I pay by card.",
+     "ar": "عايز أرجّع الحاجة من المحل وأدفع بالكارت.",
      "len": 12
     },
     {
      "id": "u30-05",
-     "en": "The toy shop sells shoes.",
-     "ar": "محل اللعب بيبيع جزم.",
+     "en": "The toy shop and the shoe shop are in the shopping centre.",
+     "ar": "محل اللعب ومحل الجزم في المركز التجاري.",
      "len": 9
     },
     {
@@ -2041,7 +2041,7 @@
     {
      "id": "u31-06",
      "en": "The farmer pays the shop assistant.",
-     "ar": "الفلاح بيدفع للبائع.",
+     "ar": "الفلاح بيدفع لبائع المحل.",
      "len": 5
     },
     {
@@ -2130,8 +2130,8 @@
     },
     {
      "id": "u32-10",
-     "en": "My career is good but I get money.",
-     "ar": "مسيرتي كويسة بس باخد فلوس.",
+     "en": "My career is good but I work hard.",
+     "ar": "مسيرتي كويسة بس بشتغل بجد.",
      "len": 8
     }
    ]

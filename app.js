@@ -2322,6 +2322,17 @@ function advanceSession(w, g, e) {
   render();
   if (sess.i < sess.q.length) setTimeout(() => speak(sayOf(sess.q[sess.i])), 260);
 }
+/* b200: عدّاد جلسة #/session كان على مصفوفة حيّة — خطوات الإعادة بتزقّد فالمقام يكبر.
+   نفس علاج RUN: الخطة بس، والخطوات اللي عليها added مستبعدة. */
+function sessAll() {
+  try { return Math.max(1, (sess.q || []).filter((x) => !x.added).length); } catch (e) { return 1; }
+}
+function sessPos() {
+  try {
+    const done = (sess.q || []).slice(0, Math.max(0, sess.i)).filter((x) => !x.added).length;
+    return Math.min(done + 1, sessAll());
+  } catch (e) { return 1; }
+}
 function screenSession() {
   if (!sess) {
     const due = dueWords().length, fresh = Math.max(0, S.goal - due);
@@ -2369,12 +2380,12 @@ function screenSession() {
   if (!it.teach && !(isWord && sess.mode === 'book' && bookNeedsProduce(it)) && (!sess.ask || sess.ask.key !== askKey)) sess.ask = makeAsk(it, sess, isWord);
   return `<div class="screen" style="min-height:calc(100dvh - 96px);padding-bottom:8px;display:flex;flex-direction:column">
     <div class="between" style="margin-bottom:10px">
-      <span class="chip">${sess.kind === 'learn' ? 'كلمة' : 'كارت'} ${fmt(sess.i + 1)} من ${fmt(sess.q.length)}</span>
+      <span class="chip">${sess.kind === 'learn' ? 'كلمة' : 'كارت'} ${fmt(sessPos())} من ${fmt(sessAll())}</span>
       <span class="chip ${it.teach ? 'pill-grad' : ''}">${it.teach ? 'كلمة جديدة' : label}</span>
       <span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${fmt(sess.combo)}</span>
     </div>
     <div style="height:6px;border-radius:var(--r-pill);background:var(--track);overflow:hidden;margin-bottom:14px">
-      <i style="display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--violet),var(--mint));width:${(sess.i / sess.q.length) * 100}%;transition:width .4s"></i>
+      <i style="display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--violet),var(--mint));width:${Math.min(100, Math.round(((sessPos() - 1) / sessAll()) * 100))}%;transition:width .4s"></i>
     </div>
     <div style="flex:1;display:flex;flex-direction:column;min-height:0;padding-bottom:4px">
       ${it.teach ? `<div class="wcard" id="card" style="flex:0 0 auto;margin:auto 0;display:flex;flex-direction:column;justify-content:center;gap:10px">
@@ -2396,7 +2407,8 @@ function screenSession() {
           ? explainHtml(explainInPlace('إيه معنى ' + it.en + '؟', a.opts, a.opts[picked], it.why || whyFallback(it, a.opts[a.a]), 'sess'))
           : '';
         return drillHtml({
-          i: sess.i, total: sess.q.length, attr: 'data-qopt', nextAttr: 'data-qnext',
+          /* b201: drillHtml بيرسم عدّاد تاني — لازم يقيس على الخطة زي الشريحة، وإلا «١٠ من ١٢» تحت «٨ من ١٠» */
+          i: sessPos() - 1, total: sessAll(), attr: 'data-qopt', nextAttr: 'data-qnext',
           word: it.en + wHint(it), say: sayOf(it),
           q: isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح',
           opts: (a ? a.opts : []).map((o, k) => ({ text: o, state: picked === null ? '' : (k === a.a ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
@@ -2409,7 +2421,7 @@ function screenSession() {
 }
 function screenSummary() {
   const mins = Math.max(1, Math.round((Date.now() - sess.start) / 60000));
-  const total = sess.q.length || 1;
+  const total = sessAll() || 1;
   const answered = (sess.right || 0) + (sess.wrong || 0);
   /* جلسة تعليم صافية: مفيش أسئلة، فمفيش دقة — الرقم اللي يهم هو اللي اتعلمه */
   const taught = (sess.q || []).filter((x) => x.teach).length;
@@ -2942,10 +2954,12 @@ async function bookRecoRun(force) {
     /* b186: غلطة واحدة كفاية — بنرشّح الدرس من الوحدة اللي الكلمة بتاعتها فيها، من غير موديل */
     if (entries.length && entries.length < 3) {
       const loc = bookRecoLocal(entries);
-      if (loc) { S.bookReco = loc; try { save(); } catch (e) {} }
+      /* b199: لو مفيش ترشيح، التوصية القديمة كانت بتفضل مرسومة وتوري غلطة مش في الدفتر */
+      S.bookReco = loc || null;
+      try { save(); } catch (e) {}
       return loc;
     }
-    if (!entries.length) return null;
+    if (!entries.length) { S.bookReco = null; try { save(); } catch (e) {} return null; }
     const prev = S.bookReco || null;
     const sig = bookRecoSig(entries);
     /* نفس الغلطات + لسه في المدة → نستخدم اللي عندنا؛ غلطات مختلفة → نجيب توصية جديدة */
@@ -5108,6 +5122,9 @@ function sentPunct(x) {
   const t = String(x == null ? '' : x).trim();
   if (!t) return t;
   if (/[.!?]$/.test(t)) return t;
+  /* b199: «الصح: is؟» — علامة الاستفهام للجمل بس. كلمة أو كلمتين مفيش عليهم ترقيم. */
+  const words = t.split(/\s+/).filter(Boolean).length;
+  if (words < 3) return t;
   return t + (/^(how|what|where|when|who|why|which|do|does|did|is|are|am|was|were|can|could|would|should|will|shall|may|have|has|must)\b/i.test(t) ? '?' : '.');
 }
 function feedbackHtml(it) {
@@ -18618,7 +18635,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.479';
+const APP_VER = '5.481';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -19423,7 +19440,8 @@ const sessAdvance = (e) => {
     const isW = sess.mode === 'word' || sess.mode === 'book';
     sess.ask = null;
     /* الغلط: بطاقة التعليم ترجع في نفس الجلسة، وبعدها السؤال تاني — مرة واحدة بس */
-    if (isW && !ok && !v.retried) sess.q.splice(sess.i + 1, 0, { ...w, teach: true, req: true, retried: true, rev: true });
+    /* b200: نفس علاج مسار RUN — الخطوة المضافة بتتعلم added عشان العدّاد والدقة ما يحسبوهاش */
+    if (isW && !ok && !v.retried) sess.q.splice(sess.i + 1, 0, { ...w, teach: true, req: true, retried: true, rev: true, added: true });
     advanceSession(w, ok ? 2 : 0, e);
   };
   app.querySelectorAll('[data-qnext]').forEach((b) => b.addEventListener('click', (e) => { drillCancelAuto(); sessAdvance(e); }));
@@ -19589,13 +19607,17 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     app.querySelectorAll('[data-vopt]').forEach((b) => b.addEventListener('click', () => {
       if (!RUN || !RUN.verify) return;
       const it = RUN.steps[RUN.i], w = it.w, ok = +b.dataset.vopt === RUN.verify.a;
+      /* b199: كان بيقرا it.opts — وهي فاضية في خطوة الكلمة (الاختيارات على RUN.verify)،
+         فالصف بيتخزن «غير معروف» بدل اختيار التلميذ. */
+      const _vopts = (RUN.verify.opts || []).slice();
+      const _picked = _vopts[+b.dataset.vopt];
       RUN.verify = null;
       const g = ok ? 2 : 0;
       grade(w.id, g, !!it.req, 'recall'); addStudy(1);
       if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
       else {
         skHit('word', false);
-        bookAdd(w.id, { q: 'إيه معنى «' + ISO(w.en || '') + '»؟', said: optText(it.opts && it.opts[+b.dataset.vopt]), right: w.ar || w.en || '', kind: 'كلمة', reason: '' });
+        bookAdd(w.id, { q: 'إيه معنى «' + ISO(w.en || '') + '»؟', said: optText(_picked), right: w.ar || w.en || '', kind: 'كلمة', reason: 'معنى الكلمة: ' + String(w.ar || w.en || '') });
         sfx('no'); haptic([18, 40, 18]);
         /* الغلط: بطاقة التعليم ترجع في نفس الجلسة، وبعدها السؤال تاني — مرة واحدة بس */
         if (!it.retried) RUN.steps.splice(Math.min(RUN.i + 2, RUN.steps.length), 0, { ...it, teach: true, retried: true, req: true, added: true });
