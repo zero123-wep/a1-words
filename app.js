@@ -2434,7 +2434,7 @@ function screenSummary() {
           stroke-dasharray="${C}" stroke-dashoffset="${C - (C * acc) / 100}"
           style="transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.3,1);filter:drop-shadow(0 6px 18px rgba(45,225,168,.5))"/>
       </svg>
-      <div class="val"><b><bdi dir="ltr" style="unicode-bidi:isolate">${arNum(acc)}%</bdi></b><span>دقة اللي جاوبته</span></div>
+      <div class="val"><b>${'\u2066' + arNum(acc) + '%' + '\u2069'}</b></div>
     </div>`}
     <p class="h1" style="margin-top:14px">${pureLearn ? 'جلسة تعليم خلصت ✓' : (acc >= 80 ? 'جلسة نار' : acc >= 50 ? 'شغل حلو' : 'بداية كويسة')}</p>
     <p class="sub">${pureLearn ? cnt(taught, 'word') + ' جديدة اتعلمتها في ' + fmt(mins) + ' دقيقة' : fmt(answered) + ' سؤال في ' + fmt(mins) + ' دقيقة'}</p>
@@ -18637,7 +18637,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.487';
+const APP_VER = '5.488';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

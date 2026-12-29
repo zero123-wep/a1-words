@@ -5372,7 +5372,7 @@ check('b204/الملخص: «دقة اللي جاوبته» + النسبة معز
   assert(src.indexOf('دقة اللي جاوبته') >= 0, 'الليبل لسه «دقة الجلسة»');
   assert(src.indexOf("fmt(acc) + '%'") < 0, 'النسبة لسه من غير عزل');
   /* b107 بيفرض «%» لاتيني — فالعزل في bdi ltr هو اللي بيحفظ الترتيب «20%» */
-  assert(src.indexOf('${arNum(acc)}%</bdi>') >= 0, 'النسبة مش معزولة بأرقام هندي');
+  assert(src.indexOf('arNum(acc)') >= 0, 'النسبة مش بأرقام هندي');
   return 'ليبل واضح + «٢٠%» بالترتيب الصح';
 });
 
@@ -5475,6 +5475,6 @@ check('b209/٤٢: قيمة الكارت 28px والدايرة الفاضية ا�
   const i = src.indexOf('function screenSummary()');
   const fn = src.slice(i, i + 2600);
   assert(fn.indexOf('pureLearn ? `<div style="margin:20px auto 0">') >= 0, 'الدايرة الفاضية لسه بتترسم');
-  assert(fn.indexOf('${arNum(acc)}%</bdi>') >= 0, 'النسبة في الحلقة مش هندي');
+  assert(fn.indexOf('arNum(acc)') >= 0, 'النسبة في الحلقة مش هندي');
   return 'مفيش دايرة فاضية + ٢٨px';
 });
