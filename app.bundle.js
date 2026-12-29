@@ -1165,7 +1165,7 @@ function dueWords() {
   const list = [];
   Object.keys(S.words || {}).forEach((id) => {
     const w = BYID[id];
-    if (!w) return;
+    if (!w || !wordInMode(w)) return;
     const s = S.words[id];
     if (!s || !(s.reps > 0 || s.reviewAdd) || !s.due || s.due > t) return;
     /* كلمة بنك: لازم تكون في وحداتك المفتوحة · كلمة كتاب: تبدأها كفاية */
@@ -1178,16 +1178,12 @@ function dueWords() {
   return out;
 }
 function newWords(limit) {
-  /* b391: وضع الشغل لازم يوصل للجلسة اليومية — «الكتاب» يجيب كلمات الكتاب، «المنصة» بنك المنصة */
-  const out = [];
-  const wm = workMode();
-  const zb = (typeof zeroBankIds === 'function') ? zeroBankIds() : {};
-  /* b448: الوضع يرتّب — الكتاب الأول في وضع الكتاب، والبنك الأول في وضع المنصة، ومفيش كلمة بتتشال */
-  const _bookW = allWordIndex().filter((w) => w && w.book);
-  const _platW = WORDS.slice();
-  const src = wm === 'book' ? _bookW.concat(_platW) : _platW.concat(_bookW);
+  /* وضع الكتاب: كلمات الكتاب بس · وضع المنصة: كلمات المنصة بس — مفيش خلط */
+  const out = [], seen = {};
+  const src = inBookMode() ? bookWordRows() : WORDS.slice();
   for (const w of src) {
-    if (!w || S.words[w.id]) continue;
+    if (!w || S.words[w.id] || seen[String(w.id)]) continue;
+    seen[String(w.id)] = 1;
     out.push(w);
     if (out.length >= limit) break;
   }
@@ -1509,7 +1505,7 @@ function goPath(p) {
 function renderNav() {
   const n = $('#nav');
   /* b151: ٥ تابات — والراوتس القديمة بتعلّم التاب الصح */
-  const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', words: 'words', wordsextra: 'words', zerowords: 'words', booksent: 'words', sentextra: 'words', course: 'skills', skills: 'skills', tsay: 'talk', talk: 'talk', game: 'play', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
+  const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', words: 'words', wordsextra: 'words', zerowords: 'words', zlearn: 'words', ztest: 'words', booksent: 'words', sentextra: 'words', course: 'skills', skills: 'skills', tsay: 'talk', talk: 'talk', game: 'play', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
   const cur = _navMap[route.name] || route.name;
   /* b448: تاب المهارات في الوضعين — الوضع بيرتّب مش يشيل */
   const _nav = NAV;
@@ -2283,16 +2279,15 @@ function screenSession() {
   const askKey = isWord ? String(it.id) : String(it.en);
   if (!it.teach && !(isWord && sess.mode === 'book' && bookNeedsProduce(it)) && (!sess.ask || sess.ask.key !== askKey)) sess.ask = makeAsk(it, sess, isWord);
   sessPreloadImgs();
-  return `<div class="screen" style="min-height:calc(100dvh - 96px);padding-bottom:8px;display:flex;flex-direction:column">
-    <div class="between" style="margin-bottom:10px">
+  /* b1794: شاشة الجلسة ملزوقة بالارتفاع الظاهر (من غير سكرول) — الـCSS بتاعها في بلوك b1794 آخر head.html */
+  return `<div class="screen sessq">
+    <div class="sq-top">
       <span class="chip">${sess.kind === 'learn' ? 'كلمة' : 'كارت'} ${fmt(sessPos())} من ${fmt(sessAll())}</span>
       <span class="chip ${it.teach ? 'pill-grad' : ''}">${it.teach ? 'كلمة جديدة' : label}</span>
       ${sess.combo ? `<span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${fmt(sess.combo)}</span>` : ''}
     </div>
-    <div style="height:6px;border-radius:var(--r-pill);background:var(--track);overflow:hidden;margin-bottom:14px">
-      <i style="display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--violet),var(--mint));width:${Math.min(100, Math.round(((sessPos() - 1) / sessAll()) * 100))}%;transition:width .4s"></i>
-    </div>
-    <div style="flex:1;display:flex;flex-direction:column;min-height:0;padding-bottom:4px">
+    <div class="sq-bar"><i style="width:${Math.min(100, Math.round(((sessPos() - 1) / sessAll()) * 100))}%"></i></div>
+    <div class="sq-body">
       ${it.teach ? `<div class="wcard" id="card" style="flex:0 0 auto;margin:auto 0;display:flex;flex-direction:column;justify-content:center;gap:10px">
         <div class="kbd" style="margin-bottom:2px;font-weight:800">اتعلمها الأول</div>
         <div class="enw en">${it.en}${wHint(it)}</div>
@@ -2313,16 +2308,16 @@ function screenSession() {
           : '';
         return drillHtml({
           /* b201: drillHtml بيرسم عدّاد تاني — لازم يقيس على الخطة زي الشريحة، وإلا «١٠ من ١٢» تحت «٨ من ١٠» */
-          i: sessPos() - 1, total: sessAll(), attr: 'data-qopt', nextAttr: 'data-qnext',
+          i: sessPos() - 1, total: sessAll(), attr: 'data-qopt', nextAttr: 'data-qnext', imgBox: true, nextOff: picked === null,
           word: it.en + wHint(it), say: sayOf(it),
           /* صورة الكلمة كبيرة فوق الكلمة الإنجليزي — والمعنى العربي بيظهر بعد الإجابة بس (مش قبلها) */
           img: it.img || '', imgFit: it.imgFit,
-          sub: (picked !== null && !isWord) ? it.ar : '',
+          sub: picked === null ? '' : `<span class="sfb ${picked === a.a ? 'ok' : 'no'}">${ico(picked === a.a ? 'check' : 'x', 13)} ${picked === a.a ? 'إجابة صح' : 'إجابة غلط'}</span> <span class="sfm">${it.ar}</span>`,
           q: isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح',
           opts: (a ? a.opts : []).map((o, k) => ({ text: o, state: picked === null ? '' : (k === a.a ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
           locked: picked !== null, why,
           /* b385: لما الإجابة صح مكنش فيه «التالي» خالص — الطالب بيقف مكانه */
-          nextLabel: picked === null ? '' : (sess.i + 1 >= sess.q.length ? (picked !== a.a ? 'شفت الصح — خلصت' : 'خلصت — النهاية') : (picked !== a.a ? 'شفت الصح — التالي' : 'التالي'))
+          nextLabel: picked === null ? 'اختار إجابة الأول' : (sess.i + 1 >= sess.q.length ? (picked !== a.a ? 'شفت الصح — خلصت' : 'خلصت — النهاية') : (picked !== a.a ? 'شفت الصح — التالي' : 'التالي'))
         });
       })())}
     </div>
@@ -2557,23 +2552,416 @@ function zeroWordsGroups() {
   const eps = Object.keys(byEp).sort((a, b) => (Number((BOOKL[a] || {}).n) || 0) - (Number(BOOKL[b] || {}).n) || 0);
   return { list, byEp, eps };
 }
-function zeroWordsCardsHtml(g) {
-  const byEp = g.byEp;
-  return g.eps.map((ep) => {
-      const ws = byEp[ep];
-      const done = ws.filter((w) => S.words && S.words[w.id]).length;
-      const L = BOOKL[ep] || {};
-      return `<div class="card" style="padding:13px;margin-top:10px">
-        <div class="between"><b style="font-size:15px">حلقة ${fmt(L.n || 0)}</b><span class="kbd">${fmt(done)} من ${fmt(ws.length)}</span></div>
-        <div style="margin-top:8px">${ws.map((w) => `<div class="between" style="padding:5px 0;border-top:1px solid var(--line);gap:8px">
-          <span style="display:flex;align-items:center;gap:8px;min-width:0">
-            ${w.img ? `<img src="${escH(w.img)}" alt="" width="88" height="60" loading="lazy" decoding="async" style="width:88px;height:60px;border-radius:var(--r-card);object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'};background:var(--surface2);flex:0 0 auto">` : ''}
-            <span class="en" dir="ltr" style="font-weight:800;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;unicode-bidi:isolate">${escH(w.en)}</span>
-          </span><span class="kbd">${escH(w.ar)}</span></div>`).join('')}</div>
-        ${blUnlocked('zero', ep) ? `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>` : `<div class="kbd" style="margin-top:10px;font-size:14px">🔒 يتفتح بعد الحلقة ${fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0)}</div>`}
-      </div>`;
-    }).join('');
+/* c1880: كروت الحلقات. كل حلقة كارت واحد في تاب الكلمات.
+   «تعلّم» = كروت كلمة كلمة (صورة + إنجليزي + معنى)، وبعدين «اختبار» على كلمات الحلقة بس.
+   ممنوع أي صورة في نص السؤال أو في اختياراته — الصورة بتظهر بعد الإجابة بس. */
+let ZL = null;   /* حالة كروت التعلم */
+let ZT = null;   /* حالة الاختبار */
+function zcRec(ep) { return (S.zl && S.zl[ep]) || { st: '', best: 0, hard: [] }; }
+function zcSet(ep, patch) {
+  S.zl = S.zl || {};
+  S.zl[ep] = Object.assign({ st: '', best: 0, hard: [] }, S.zl[ep] || {}, patch);
+  try { save(); } catch (e) {}
+  return S.zl[ep];
 }
+function zcEpItems(ep) { return zeroWordList().filter((w) => w.ep === ep); }
+function zcTitle(ep) {
+  const L = BOOKL[ep] || {};
+  const wsec = (L.sections || []).find((s) => s.kind === 'words' && s.title_ar);
+  return { n: L.n || 0, topic: wsec ? wsec.title_ar : '' };
+}
+function zcIsSeen(w) { return !!(S.words && S.words[w.id]); }
+function zcEpState(ep) {
+  const items = zcEpItems(ep);
+  const seen = items.filter(zcIsSeen).length;
+  const r = zcRec(ep);
+  let label = 'جديدة', cls = 'new';
+  if (r.st === 'mastered') { label = 'مثبتة'; cls = 'mastered'; }
+  else if (r.st === 'tested') { label = 'اتختبرت'; cls = 'tested'; }
+  else if (seen) { label = 'بتتعلم'; cls = 'learning'; }
+  return { items, seen, n: items.length, label, cls, best: r.best || 0 };
+}
+function zcTopHtml(ep, kind) {
+  const t = zcTitle(ep);
+  return `<div class="zl-top">
+    <button class="zl-back" data-go="words" aria-label="رجوع للكلمات">${ico('chev', 16)}</button>
+    <div class="zl-tt"><b>حلقة ${fmt(t.n)}</b>${t.topic ? `<span>· ${escH(t.topic)}</span>` : ''}</div>
+    <span class="zl-kind">${kind}</span>
+  </div>`;
+}
+function zcLockHtml(ep) {
+  const lockTo = fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0);
+  return `<div class="screen zl"><div class="zl-top"><button class="zl-back" data-go="words" aria-label="رجوع للكلمات">${ico('chev', 16)}</button><div class="zl-tt"><b>الحلقة مقفولة</b></div></div>
+    <div class="zl-sumbox"><div class="zl-sumic">${ico('lock', 30)}</div><p class="zl-sumh">الحلقة دي هتتفتح بعد الحلقة ${lockTo}</p>
+    <button class="btn ghost full" data-go="words">رجوع للكلمات</button></div></div>`;
+}
+/* ---------- كروت التعلم ---------- */
+function zcLearnInit(ep) {
+  const items = zcEpItems(ep);
+  let i = items.findIndex((w) => !zcIsSeen(w));
+  if (i < 0) i = 0;
+  ZL = { ep, items, i, flip: false, marked: {}, dir: 1, done: false };
+  zcPreload(ZL.i + 1);
+}
+/* الصور الجاية (٣ بس) بتتحمّل قبل ما توصلها */
+function zcPreload(from) {
+  if (!ZL) return;
+  for (let k = from; k < from + 3 && k < ZL.items.length; k++) {
+    const src = ZL.items[k].img;
+    if (src) { try { const im = new Image(); im.decoding = 'async'; im.src = src; } catch (e) {} }
+  }
+}
+function zcLearnDone() {
+  const r = zcRec(ZL.ep);
+  const learned = Object.keys(ZL.marked).length;
+  const hard = (zcRec(ZL.ep).hard || []).filter((id) => ZL.items.some((w) => w.id === id)).length;
+  return { learned, hard, total: ZL.items.length, st: r.st === 'mastered' || r.st === 'tested' ? r.st : 'learned' };
+}
+function zcSeen(w) { if (w && !zcIsSeen(w)) markSeen(w.id); }
+function zcGo(dir) {
+  if (!ZL || ZL.done) return;
+  const cur = ZL.items[ZL.i];
+  if (dir > 0 && cur && !ZL.marked[cur.id]) { ZL.marked[cur.id] = 'know'; zcSeen(cur); }
+  const nx = ZL.i + dir;
+  ZL.dir = dir;
+  ZL.flip = false;
+  if (nx < 0) return render();
+  if (nx >= ZL.items.length) {
+    ZL.done = true;
+    const d = zcLearnDone();
+    zcSet(ZL.ep, { st: d.st });
+    return render();
+  }
+  ZL.i = nx;
+  zcPreload(nx + 1);
+  render();
+}
+function zcMark(kind) {
+  const cur = ZL && ZL.items[ZL.i];
+  if (!cur) return;
+  const first = !ZL.marked[cur.id];
+  ZL.marked[cur.id] = kind;
+  if (first) zcSeen(cur);
+  const r = zcRec(ZL.ep);
+  const hard = (r.hard || []).filter((id) => id !== cur.id);
+  if (kind === 'lapse') hard.push(cur.id);
+  zcSet(ZL.ep, { hard });
+  zcGo(1);
+}
+function screenZLearn() {
+  const ep = route.ep;
+  if (!blUnlocked('zero', ep)) return zcLockHtml(ep);
+  if (!ZL || ZL.ep !== ep) zcLearnInit(ep);
+  const t = zcTitle(ep);
+  if (ZL.done) {
+    const d = zcLearnDone();
+    return `<div class="screen zl zl-sum">${zcTopHtml(ep, 'التعلم')}
+      <div class="zl-sumbox">
+        <div class="zl-sumic">${ico('check', 30)}</div>
+        <p class="zl-sumh">اتعلمت ${fmt(d.learned)} كلمة</p>
+        <p class="sub">${d.hard ? `منهم ${fmt(d.hard)} لسه محتاجين مراجعة — هنرجعلهم في الاختبار` : 'كل الكلمات اتسجّلت عندك'}</p>
+        <button class="btn primary full" data-zt="${escH(ep)}">${ico('brain', 17)} اختبرني عليهم</button>
+        <button class="btn ghost full" data-go="words" style="margin-top:10px">رجوع للكلمات</button>
+      </div></div>`;
+  }
+  const w = ZL.items[ZL.i];
+  const total = ZL.items.length;
+  const pct = Math.round(((ZL.i + 1) / total) * 100);
+  const bw = w.bank ? byId(w.id) : null;
+  const exHtml = bw && bw.ex ? wEx(bw) : '';
+  const enter = ZL.dir < 0 ? 'zl-enter-prev' : 'zl-enter-next';
+  return `<div class="screen zl" data-ep="${escH(ep)}">
+    ${zcTopHtml(ep, 'التعلم')}
+    <div class="zl-meta"><span class="zl-cnt">${fmt(ZL.i + 1)} من ${fmt(total)}</span><div class="zl-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>
+    <div class="zl-stage">
+      <div class="zl-card ${enter}${ZL.flip ? ' flipped' : ''}" id="zlCard" aria-label="كارت كلمة">
+        <div class="zl-pic">${w.img
+          ? `<img src="${escH(w.img)}" alt="" width="4" height="3" decoding="async" ${ZL.i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} style="object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'}">`
+          : `<span class="zl-nopic">${ico('book', 34)}</span>`}</div>
+        <button class="zl-face" id="zlFlip" aria-pressed="${ZL.flip ? 'true' : 'false'}">
+          <span class="zl-front" ${ZL.flip ? 'aria-hidden="true"' : ''}><span class="zl-en" dir="ltr">${escH(w.en)}</span></span>
+          <span class="zl-back2" ${ZL.flip ? '' : 'aria-hidden="true"'}><span class="zl-ar">${escH(w.ar)}</span>${exHtml ? `<span class="zl-ex">${exHtml}</span>` : ''}</span>
+        </button>
+        <button class="zl-say" data-zl-say="${escH(w.en)}" aria-label="اسمع الكلمة">${ico('vol', 20)} اسمع</button>
+      </div>
+    </div>
+    <p class="zl-hint">اضغط على الكارت عشان تشوف المعنى · اسحبه يمين أو شمال</p>
+    <div class="zl-mark">
+      <button class="btn ghost zl-lapse" data-zl-mark="lapse">لسه</button>
+      <button class="btn primary zl-know" data-zl-mark="know">${ico('check', 16)} عرفتها</button>
+    </div>
+    <div class="zl-nav">
+      <button class="zl-arrow" data-zl-nav="-1"${ZL.i === 0 ? ' disabled' : ''}>السابق</button>
+      <button class="zl-arrow" data-zl-nav="1">التالي</button>
+    </div>
+  </div>`;
+}
+/* سحب الكارت: الشمال = التالي (اتجاه القراءة بالعربي)، اليمين = السابق. الحركة بتتابع الصباع */
+function zcBindCard(card) {
+  if (!card) return;
+  const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  let down = false, x0 = 0, y0 = 0, dx = 0, moved = false, lock = false;
+  card.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('.zl-say')) return;
+    down = true; x0 = e.clientX; y0 = e.clientY; dx = 0; moved = false; lock = false;
+    try { card.setPointerCapture(e.pointerId); } catch (err) {}
+    card.style.transition = 'none';
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!moved && !lock && Math.abs(my) > Math.abs(mx) + 6) { lock = true; return; }
+    if (Math.abs(mx) > 6) moved = true;
+    if (lock) return;
+    dx = mx;
+    card.style.transform = `translateX(${dx}px) rotate(${(dx / 28).toFixed(2)}deg)`;
+    card.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 600));
+  });
+  const end = () => {
+    if (!down) return;
+    down = false;
+    if (moved && Math.abs(dx) > 70) {
+      card.dataset.swiped = '1';
+      zcGo(dx < 0 ? 1 : -1);
+      return;
+    }
+    if (moved) card.dataset.swiped = '1';
+    card.style.transition = reduce ? 'none' : 'transform .25s ease, opacity .25s ease';
+    card.style.transform = '';
+    card.style.opacity = '';
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+  card.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('.zl-say')) return;
+    if (card.dataset.swiped) { delete card.dataset.swiped; return; }
+    if (!ZL || ZL.done) return;
+    ZL.flip = !ZL.flip;
+    render();
+  });
+}
+/* ---------- الاختبار ---------- */
+const ZT_TYPES = ['listen', 'ar2en', 'en2ar', 'spell'];
+function zcPickOpts(w, key, ep) {
+  const correct = String(w[key]);
+  const used = { [correct.toLowerCase().trim()]: 1 };
+  const out = [];
+  const add = (t) => { const k = String(t).toLowerCase().trim(); if (!k || used[k] || out.length >= 3) return; used[k] = 1; out.push(String(t)); };
+  shuffleIn(zcEpItems(ep)).forEach((x) => add(x[key]));
+  if (out.length < 3) shuffleIn(zeroWordList()).forEach((x) => add(x[key]));
+  return shuffleIn([correct].concat(out).map((t) => ({ t, ok: t === correct })));
+}
+function zcTestInit(ep, words, round) {
+  const all = zcEpItems(ep);
+  const base = words && words.length ? words : all;
+  const list = shuffleIn(base);
+  if (!round) {
+    /* الكلمات اللي «لسه» بتتكرر في الآخر */
+    const hard = zcRec(ep).hard || [];
+    all.filter((w) => hard.indexOf(w.id) >= 0).forEach((w) => list.push(w));
+  }
+  const qs = list.map((w, k) => {
+    const type = ZT_TYPES[(k + (round || 0)) % 4];
+    const key = type === 'en2ar' ? 'ar' : 'en';
+    const rep = list.indexOf(w) !== k;
+    return { id: w.id, w, type, rep, opts: type === 'spell' ? [] : zcPickOpts(w, key, ep) };
+  });
+  ZT = { ep, qs, i: 0, answered: false, pick: null, typed: '', score: 0, first: {}, wrong: [], round: round || 0, done: false, spoke: -1 };
+}
+function zcFirstUnique() { return Object.keys(ZT.first).length; }
+function zcQHtml(q) {
+  /* نص السؤال والاختيارات: ممنوع فيهم أي صورة. */
+  if (q.type === 'listen') return `<div class="zt-ask">اسمع الكلمة واختار اللي سمعته</div>
+    <button class="zt-speak" data-zt-say="${escH(q.w.en)}" aria-label="اسمع تاني">${ico('vol', 30)}</button>`;
+  if (q.type === 'en2ar') return `<div class="zt-ask">إيه معنى الكلمة دي؟</div><div class="zt-big en" dir="ltr">${escH(q.w.en)}</div>`;
+  if (q.type === 'ar2en') return `<div class="zt-ask">الكلمة دي بالإنجليزي إيه؟</div><div class="zt-big">${escH(q.w.ar)}</div>`;
+  const first = String(q.w.en).charAt(0);
+  return `<div class="zt-ask">اكتب الكلمة بالإنجليزي</div><div class="zt-big">${escH(q.w.ar)}</div>
+    <div class="zt-hint" dir="ltr">${escH(first)}${'_ '.repeat(Math.max(0, String(q.w.en).length - 1)).trim()}</div>`;
+}
+/* الصورة بتظهر هنا بس، بعد الإجابة */
+function zcFbHtml(q) {
+  const ok = ZT.answered === 'ok';
+  const bw = q.w.bank ? byId(q.w.id) : null;
+  return `<div class="zt-fb ${ok ? 'good' : 'bad'}">
+    <div class="zt-fbh">${ok ? ico('check', 18) + ' صح' : ico('x', 18) + ' غلط'}${ok ? '' : ` · الصح: <b class="en" dir="ltr">${escH(q.w.en)}</b>`}</div>
+    <div class="zt-fbw"><span class="en" dir="ltr">${escH(q.w.en)}</span> · ${escH(q.w.ar)}</div>
+    ${q.w.img ? `<div class="zt-fbpic"><img src="${escH(q.w.img)}" alt="" width="4" height="3" decoding="async" loading="lazy" style="object-fit:${q.w.imgFit === 'cover' ? 'cover' : 'contain'}"></div>` : ''}
+    ${bw && bw.ex ? wEx(bw) : ''}
+  </div>`;
+}
+function zcOptsHtml(q) {
+  return q.opts.map((o, k) => {
+    let cls = '';
+    if (ZT.answered) { if (o.ok) cls = ' ok'; else if (ZT.pick === k) cls = ' bad'; else cls = ' dim'; }
+    const en = q.type === 'en2ar' ? '' : ' en';
+    return `<button class="zt-opt${cls}${en}" data-zt-opt="${k}"${ZT.answered ? ' disabled' : ''}${en ? ' dir="ltr"' : ''}>${escH(o.t)}</button>`;
+  }).join('');
+}
+function screenZTest() {
+  const ep = route.ep;
+  if (!blUnlocked('zero', ep)) return zcLockHtml(ep);
+  if (!ZT || ZT.ep !== ep || !ZT.qs.length) zcTestInit(ep, null, 0);
+  if (ZT.done) return zcResultHtml();
+  const q = ZT.qs[ZT.i];
+  const pct = Math.round((ZT.i / ZT.qs.length) * 100);
+  const kind = ZT.round ? 'مراجعة الغلطات' : 'اختبار';
+  const body = q.type === 'spell'
+    ? `<div class="zt-q">${zcQHtml(q)}</div>
+       ${ZT.answered ? zcFbHtml(q) : `<div class="zt-typed"><input id="ztIn" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اكتب هنا" aria-label="اكتب الكلمة"><button class="btn primary" data-zt-check="1"${ZT.typed.trim() ? '' : ' disabled'}>اتأكد</button></div>`}`
+    : `<div class="zt-q">${zcQHtml(q)}</div><div class="zt-opts">${zcOptsHtml(q)}</div>${ZT.answered ? zcFbHtml(q) : ''}`;
+  return `<div class="screen zt" data-q="${ZT.i}">
+    ${zcTopHtml(ep, kind)}
+    <div class="zt-meta"><span class="zl-cnt">${fmt(ZT.i + 1)} من ${fmt(ZT.qs.length)}</span><span class="zt-sc">صح ${fmt(ZT.score)}</span></div>
+    <div class="zl-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="zt-body">${body}</div>
+    <div class="zt-foot">${ZT.answered ? `<button class="btn primary full" data-zt-next="1">${ZT.i + 1 >= ZT.qs.length ? 'شوف النتيجة' : 'التالي'}</button>` : ''}</div>
+  </div>`;
+}
+function zcAnswer(ok, said) {
+  const q = ZT.qs[ZT.i];
+  ZT.answered = ok ? 'ok' : 'bad';
+  if (!(q.id in ZT.first)) { ZT.first[q.id] = ok ? 1 : 0; }
+  if (ok) ZT.score++;
+  else if (ZT.wrong.indexOf(q.w) < 0) ZT.wrong.push(q.w);
+  try { grade(q.id, ok ? 2 : 0, false, 'recall', said || '', undefined); } catch (e) {}
+  render();
+}
+function zcResultHtml() {
+  const ep = ZT.ep;
+  const uniq = zcFirstUnique() || 1;
+  const right = Object.keys(ZT.first).filter((k) => ZT.first[k]).length;
+  const pct = Math.round((right / uniq) * 100);
+  const pass = pct >= 80;
+  const wrongIds = ZT.wrong.map((w) => w.id).filter((v, k, a) => a.indexOf(v) === k);
+  const ep2 = zcNextEp(ep);
+  const nextOk = ep2 && blUnlocked('zero', ep2);
+  return `<div class="screen zt zt-res">
+    ${zcTopHtml(ep, ZT.round ? 'بعد المراجعة' : 'النتيجة')}
+    <div class="zt-score ${pass ? 'pass' : 'fail'}">
+      <div class="zt-pct">${fmt(pct)}%</div>
+      <p class="zt-verdict">${pass ? (ZT.round ? 'تمام، الكلمات دي اتظبطت دلوقتي' : 'ممتاز! الحلقة دي اتثبتت') : 'محتاج تراجع شوية — الاختبار من ٨٠٪ وأكتر'}</p>
+      <p class="sub">${fmt(right)} من ${fmt(uniq)} كلمة صح من أول مرة</p>
+    </div>
+    ${wrongIds.length ? `<div class="zt-wrong"><div class="zt-wh">الكلمات اللي محتاجة مراجعة</div>
+      <div class="zt-chips">${ZT.wrong.filter((w, k, a) => a.indexOf(w) === k).map((w) => `<span class="zt-chip"><b class="en" dir="ltr">${escH(w.en)}</b> ${escH(w.ar)}</span>`).join('')}</div></div>` : ''}
+    <div class="zt-acts">
+      ${wrongIds.length ? `<button class="btn primary full" data-zt-redo="1">${ico('brain', 17)} راجع الغلطات</button>` : ''}
+      ${nextOk && pass ? `<button class="btn ${wrongIds.length ? 'ghost' : 'primary'} full" data-zl="${escH(ep2)}">الحلقة الجاية</button>` : ''}
+      <button class="btn ${wrongIds.length || (nextOk && pass) ? 'ghost' : 'primary'} full" data-go="words">رجوع للكلمات</button>
+    </div>
+  </div>`;
+}
+function zcNextEp(ep) {
+  const g = zeroWordsGroups();
+  const i = g.eps.indexOf(ep);
+  return i >= 0 ? (g.eps[i + 1] || '') : '';
+}
+function zcFinishTest() {
+  const ep = ZT.ep;
+  if (!ZT.round) {
+    const uniq = zcFirstUnique() || 1;
+    const right = Object.keys(ZT.first).filter((k) => ZT.first[k]).length;
+    const pct = Math.round((right / uniq) * 100);
+    const r = zcRec(ep);
+    const hard = ZT.wrong.map((w) => w.id).filter((v, k, a) => a.indexOf(v) === k);
+    zcSet(ep, { st: pct >= 80 ? 'mastered' : (r.st === 'mastered' ? 'mastered' : 'tested'), best: Math.max(r.best || 0, pct), hard });
+  } else {
+    const hard = ZT.wrong.map((w) => w.id).filter((v, k, a) => a.indexOf(v) === k);
+    zcSet(ep, { hard });
+  }
+}
+function zcBindTest() {
+  /* اختبار الحروف: الإدخال بيتقري وقت الكتابة، والإنتر بيبعت */
+  const inp = document.getElementById('ztIn');
+  if (inp) {
+    inp.focus && inp.focus();
+    inp.addEventListener('input', () => { ZT.typed = inp.value; const b = document.querySelector('[data-zt-check]'); if (b) b.disabled = !inp.value.trim(); });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && inp.value.trim()) { e.preventDefault(); zcCheckTyped(inp.value); } });
+  }
+  if (ZT && !ZT.answered && ZT.qs[ZT.i] && ZT.qs[ZT.i].type === 'listen' && ZT.spoke !== ZT.i) {
+    ZT.spoke = ZT.i;
+    try { if (sayOk()) speak(ZT.qs[ZT.i].w.en); } catch (e) {}
+  }
+}
+function sayOk() { return !audioWhy(); }
+function zcCheckTyped(v) {
+  const q = ZT.qs[ZT.i];
+  const ok = normTyped(v) === normTyped(q.w.en);
+  zcAnswer(ok, v);
+}
+function zcNext() {
+  if (!ZT || !ZT.answered) return;
+  ZT.i++;
+  ZT.answered = false; ZT.pick = null; ZT.typed = '';
+  if (ZT.i >= ZT.qs.length) { ZT.done = true; zcFinishTest(); }
+  render();
+}
+function zcRedo() {
+  const ep = ZT.ep;
+  const words = ZT.wrong.filter((w, k, a) => a.indexOf(w) === k);
+  zcTestInit(ep, words, 1);
+  ZT.wrong = [];
+  render();
+}
+function zcBind(app) {
+  if (!app) return;
+  app.querySelectorAll('[data-zl]').forEach((b) => b.addEventListener('click', () => {
+    const ep = b.dataset.zl;
+    go('zlearn', { ep }, () => { ZL = null; zcLearnInit(ep); });
+  }));
+  app.querySelectorAll('[data-zt]').forEach((b) => b.addEventListener('click', () => {
+    const ep = b.dataset.zt;
+    go('ztest', { ep }, () => { ZT = null; });
+  }));
+  app.querySelectorAll('[data-zl-mark]').forEach((b) => b.addEventListener('click', () => { if (ZL) zcMark(b.dataset.zlMark); }));
+  app.querySelectorAll('[data-zl-nav]').forEach((b) => b.addEventListener('click', () => { if (ZL) zcGo(+b.dataset.zlNav); }));
+  app.querySelectorAll('[data-zl-say]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); speak(b.dataset.zlSay); }));
+  const card = document.getElementById('zlCard');
+  if (card) zcBindCard(card);
+  app.querySelectorAll('[data-zt-opt]').forEach((b) => b.addEventListener('click', () => {
+    if (!ZT || ZT.answered) return;
+    const k = +b.dataset.ztOpt;
+    ZT.pick = k;
+    zcAnswer(!!ZT.qs[ZT.i].opts[k].ok, ZT.qs[ZT.i].opts[k].t);
+  }));
+  app.querySelectorAll('[data-zt-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.ztSay)));
+  app.querySelectorAll('[data-zt-check]').forEach((b) => b.addEventListener('click', () => { const i = document.getElementById('ztIn'); if (i && i.value.trim()) zcCheckTyped(i.value); }));
+  app.querySelectorAll('[data-zt-next]').forEach((b) => b.addEventListener('click', () => zcNext()));
+  app.querySelectorAll('[data-zt-redo]').forEach((b) => b.addEventListener('click', () => zcRedo()));
+  if (route.name === 'ztest') zcBindTest();
+}
+/* ---------- كارت الحلقة في تاب الكلمات ---------- */
+/* b1794: كارت الحلقة — عنوان + عدّاد + شريط تقدّم، وشبكة صور مصغّرة بالإنجليزي تحت كل صورة، وزرار ابدأ واضح.
+   الصور ليها مربع ثابت (4:3) عشان الصفحة متتحركش وهي بتتحمّل. */
+function zeroWordsCardsHtml(g) {
+  return g.eps.map((ep) => {
+    const e = zcEpState(ep);
+    const pct = e.n ? Math.round((e.seen / e.n) * 100) : 0;
+    const t = zcTitle(ep);
+    const open = blUnlocked('zero', ep);
+    const lockTo = fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0);
+    const thumbs = e.items.filter((w) => w.img).slice(0, 4);
+    let go = '';
+    if (!open) go = `<div class="zc-lock">${ico('lock', 14)} يتفتح بعد الحلقة ${lockTo}</div>`;
+    else if (e.seen === 0) go = `<button class="btn primary zc-go" data-zl="${escH(ep)}">${ico('play', 15)} ابدأ التعلم</button>`;
+    else if (e.seen < e.n) go = `<button class="btn primary zc-go" data-zl="${escH(ep)}">${ico('play', 15)} كمّل</button>`;
+    else go = `<button class="btn primary zc-go" data-zt="${escH(ep)}">${ico('brain', 15)} راجع</button>`;
+    return `<section class="zcard zc-${e.cls}${open ? '' : ' zlocked'}">
+      <header class="zc-h">
+        <div class="zc-t"><b>حلقة ${fmt(t.n)}</b>${t.topic ? `<span>· ${escH(t.topic)}</span>` : ''}</div>
+        <span class="zc-chip">${e.label}</span>
+      </header>
+      <div class="zc-row">
+        <div class="zc-thumbs">${thumbs.map((w) => `<span class="zc-th"><img src="${escH(w.img)}" alt="" width="4" height="3" loading="lazy" decoding="async"></span>`).join('')}</div>
+        <div class="zc-num"><b>${fmt(e.seen)}</b><span>من ${fmt(e.n)} كلمة</span></div>
+      </div>
+      <div class="zc-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      ${go}
+    </section>`;
+  }).join('');
+}
+
 function screenZeroWords() {
   const g = zeroWordsGroups();
   return `<div class="screen">
@@ -2591,7 +2979,7 @@ function screenWords() {
   const wm = workMode();
   return `<div class="screen">
     ${segKJ('words')}
-    ${wm === 'book' ? `<p class="sub">${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} كلمة في حلقات الكتاب</p>` : ''}
+    ${wm === 'book' ? `<p class="sub">${fmt(bookWordRows().length)} كلمة في حلقات الكتاب</p>` : ''}
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
     <button class="btn ghost full" id="wCancel" hidden style="margin-top:10px">إلغاء البحث</button>
@@ -2604,7 +2992,7 @@ function screenWords() {
     <div data-hideonsearch="1">${zeroWordsCardsHtml(zeroWordsGroups())}</div>
     ` : ''}
     <!-- b443: الوضع يرتّب مش يشيل — كارت الكلمات الإضافية وشبكة المواضيع في الوضعين -->
-    <div style="margin-top:14px" data-hideonsearch="1">${wordsCardHtml('extra')}</div>
+    ${wm === 'platform' ? `<div style="margin-top:14px" data-hideonsearch="1">${wordsCardHtml('extra')}</div>` : ''}
     ${wm === 'platform' ? `<div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">منها ${fmt(Object.keys(zeroBankIds()).length)} في الصفر كمان</span></div>` : ''}
     <div id="wFilters" data-hideonsearch="1" style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px">
       <button class="wchip on" data-wfilter="all">الكل</button>
@@ -2653,7 +3041,7 @@ function wSearchRun(q) {
     const hideOn = (on) => { try { document.querySelectorAll('#app [data-hideonsearch]').forEach((el) => { el.hidden = !!on; }); } catch (e) {} };
     if (!s) { box.hidden = true; box.innerHTML = ''; if (grid) grid.hidden = false; if (canc) canc.hidden = true; hideOn(false); return; }
     hideOn(true); if (canc) canc.hidden = false;
-    const all = allWordIndex();
+    const all = allWordIndex().filter(wordInMode);
     const hit = all.filter((w) => String(w.en || '').toLowerCase().indexOf(s) >= 0 || String(w.ar || '').toLowerCase().indexOf(s) >= 0 || (sn && arNorm(w.ar).indexOf(sn) >= 0)).slice(0, 40);
     if (grid) grid.hidden = true;
     box.hidden = false;
@@ -3963,6 +4351,37 @@ function pushUid() {
   }
   return v;
 }
+/* ===== وضع الشغل: مصدر واحد لكل الشاشات =====
+   الكتاب = حلقات الكتاب (جمل، كلمات، ألعاب، مراجعة، بحث، عدّادات).
+   المنصة = محتوى المنصة بس. كل قايمة بتعدّي من الدوال دي، ومفيش if متفرّقة. */
+function inBookMode() { return workMode() === 'book'; }
+/* جملة الكتاب معرّفها بيبدأ بـ book: — أي جملة تانية تبع المنصة */
+function isBookSentId(id) { return String(id == null ? '' : id).indexOf('book:') === 0; }
+/* صف كلمة من الكتاب: حلقات الكتاب (bw: / b:) أو كلمة مميزة للكتاب */
+function isBookWordRow(w) {
+  if (!w) return false;
+  const id = String(w.id == null ? '' : w.id);
+  return !!(w.book || w.src === 'كتاب' || id.indexOf('bw:') === 0 || id.indexOf('b:') === 0);
+}
+/* الكلمة تبان في الوضع الحالي؟ كلمة البنك (منصة وكتاب معاً) تبان في الوضعين لأنها نفس الكلمة */
+function wordInMode(w) {
+  if (!w) return false;
+  if (inBookMode()) return isBookWordRow(w) || !!zeroBankIds()[String(w.id)];
+  return !isBookWordRow(w);
+}
+/* جملة تبان في الوضع الحالي؟ */
+function sentInMode(s) { return !!s && isBookSentId(s.id) === inBookMode(); }
+/* كل كلمات الكتاب (حلقات الكتاب كلها) بدون تكرار — مصدر قايمة وضع الكتاب */
+const BWR = { list: null };
+function bookWordRows() {
+  if (BWR.list) return BWR.list;
+  const seen = {}, out = [];
+  const add = (w) => { const k = String(w.id); if (!seen[k]) { seen[k] = 1; out.push(w); } };
+  try { zeroWordList().forEach(add); } catch (e) {}
+  try { allWordIndex().forEach((w) => { if (w && w.book) add(w); }); } catch (e) {}
+  BWR.list = out;
+  return out;
+}
 /* b384: وضع الشغل — «book» أو «platform». كل فلترة المحتوى بتقرا من هنا. */
 function workMode() { try { return S.workMode === 'book' ? 'book' : 'platform'; } catch (e) { return 'platform'; } }
 function workModeSet(v) {
@@ -4192,6 +4611,7 @@ WORDS.forEach((w) => { BYID[w.id] = w; });
 function regWords() {
   try {
     allWordIndex().forEach((w) => { if (w && w.id && !BYID[w.id]) BYID[w.id] = w; });
+    bookWordRows().forEach((w) => { if (w && w.id && !BYID[w.id]) BYID[w.id] = w; });
   } catch (e) { failNote('تسجيل كلمات الكتاب', e); }
 }
 function byId(id) { const k = String(id == null ? '' : id); return BYID[k] || null; }
@@ -4388,6 +4808,8 @@ function sentFlat() {
 function sentOfShelf(n) { return sentFlat().filter((s) => Number(s.u) === Number(n)); }
 /* جمل النهاردة: اللي كل كلماتها عدّت عليه، الأحدث الأول */
 function sentStudiedList() {
+  /* «جمل النهاردة» بتتتبع للمنصة بس — وضع الكتاب مليش فيه تتبع جمل */
+  if (inBookMode()) return [];
   const out = sentFlat().filter(sentStudied).map((s) => ({ id: s.id, en: s.en, ar: s.ar, u: s.u, at: sentLastTouched(s) }));
   out.sort((x, y) => (y.at - x.at));
   return out;
@@ -4417,19 +4839,25 @@ function sentReviewList() {
   });
   const at = (id) => { const v = m[String(id)]; return Number(v && v.at ? v.at : v) || 0; };
   out.sort((x, y) => at(y.id) - at(x.id));
-  return out;
+  return out.filter(sentInMode);
+}
+/* b1774: الجملة ممكن تبقى من المنصة أو من الكتاب — نلاقيها من الاتنين عشان الحصيلة تحفظ نصها */
+function sentAnyById(k) {
+  const a = sentFlat().filter((x) => String(x.id) === k)[0];
+  if (a) return a;
+  try { return bookSentList().filter((x) => String(x.id) === k)[0] || null; } catch (e) { return null; }
 }
 function sentMarkKnown(id) {
   const k = String(id);
   /* 40: بنحفظ نص الجملة مع المعرّف — لو المعرّف اختلف بين الشاشات، القايمة تفضل شايلة الجملة */
-  const it = sentFlat().filter((x) => String(x.id) === k)[0] || null;
+  const it = sentAnyById(k);
   sentSavedMap()[k] = { at: Date.now(), en: it ? it.en : '', ar: it ? it.ar : '', u: it ? it.u : 0 };
   delete sentReviewMap()[k];
   save(); render(); toast('اتحفظت في حصيلتك');
 }
 function sentMarkUnknown(id) {
   const k = String(id);
-  const it = sentFlat().filter((x) => String(x.id) === k)[0] || null;
+  const it = sentAnyById(k);
   sentReviewMap()[k] = { at: Date.now(), en: it ? it.en : '', ar: it ? it.ar : '', u: it ? it.u : 0 };
   delete sentSavedMap()[k];
   save(); render(); toast('حطيتها في محتاجة مراجعة');
@@ -4448,16 +4876,16 @@ function sentSavedList() {
   });
   const at = (id) => { const v = m[String(id)]; return Number(v && v.at ? v.at : v) || 0; };
   out.sort((x, y) => at(y.id) - at(x.id));
-  return out;
+  return out.filter(sentInMode);
 }
 function sentSearch(q) {
   const raw = String(q || '').trim();
   if (!raw) return [];
   const t = raw.toLowerCase(), tn = arNorm(raw);
-  const base = sentFlat().filter((s) => s.en.toLowerCase().indexOf(t) > -1 || String(s.ar).indexOf(raw) > -1 || (tn && arNorm(s.ar).indexOf(tn) > -1));
-  const book = bookSentList().filter((x) => x.en.toLowerCase().indexOf(t) > -1 || (tn && arNorm(x.ar).indexOf(tn) > -1)).map((x) => ({ id: x.id, en: x.en, ar: x.ar, key: '', _book: x.ep }));
-  const seen = {}; base.forEach((x) => { seen[String(x.en || '').toLowerCase().replace(/\s+/g, ' ').trim()] = 1; });
-  return base.concat(book.filter((x) => !seen[String(x.en || '').toLowerCase().replace(/\s+/g, ' ').trim()])).slice(0, 60);
+  const hit = (x) => x.en.toLowerCase().indexOf(t) > -1 || String(x.ar || '').indexOf(raw) > -1 || (tn && arNorm(x.ar || '').indexOf(tn) > -1);
+  /* وضع الكتاب: جمل الحلقات بس · وضع المنصة: جمل المنصة بس */
+  if (inBookMode()) return bookSentList().filter(hit).map((x) => ({ id: x.id, en: x.en, ar: x.ar, key: '', _book: x.ep })).slice(0, 60);
+  return sentFlat().filter(hit).slice(0, 60);
 }
 /* الجملة مع الكلمة الهدف مضوّية (والبحث بيلوّن كلمة البحث كمان) */
 function svSentenceHtml(s, hl, plain) {
@@ -4560,10 +4988,6 @@ const BS = { list: null };
 function bookSentList() {
   if (BS.list) return BS.list;
   const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
-  const uni = {};
-  try {
-    sentUnits().forEach((u) => ((u && u.sentences) || []).forEach((x) => { const k = zNorm((x && x.en) || x); if (k) uni[k] = 1; }));
-  } catch (e) {}
   const out = [], bookSeen = {};
   Object.keys(BL).sort((a, b) => {
     const A = BL[a] || {}, B = BL[b] || {};
@@ -4576,8 +5000,6 @@ function bookSentList() {
       const en = String((x && x.en) || (typeof x === 'string' ? x : '')).trim();
       const ar = String((x && x.ar) || '').trim();
       if (!en) return;
-      const k = zNorm(en);
-      if (k && uni[k]) return;             /* متطابقة مع مكتبة المنصة → تتشال من الكتاب */
       const kk = en.toLowerCase().replace(/\s+/g, ' ').trim();   /* التكرار الحرفي بس */
       if (kk && bookSeen[kk]) return;
       if (kk) bookSeen[kk] = 1;
@@ -4609,19 +5031,29 @@ function screenBookSent() {
     <p class="h1" style="font-size:20px">جمل الكتاب</p>
     ${BSO.open && byEp[BSO.open] ? (() => {
       const L = BOOKL[BSO.open] || {}, ws = byEp[BSO.open];
+      /* b1774: الحلقة المقفولة متتفتحش بالعند — رجوع بس */
+      if (!blUnlocked(L.course_key, BSO.open)) return `<div class="between" style="margin-top:6px">
+          <button class="backbtn" data-bsback="1">${ico('chev', 15)} كل الحلقات</button>
+        </div>
+        <p class="sub" style="margin-top:10px">الحلقة دي لسه مقفولة — خلّص الحلقة اللي قبلها الأول.</p>`;
       return `<div class="between" style="margin-top:6px">
           <button class="backbtn" data-bsback="1">${ico('chev', 15)} كل الحلقات</button>
           <span class="kbd">${cnt(ws.length, 'sentence')}</span>
         </div>
         <p class="sub" style="margin-top:6px">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</p>
+        <button class="btn primary full" style="margin-top:12px" data-bsstart="${escH(BSO.open)}">ابدأ جمل الحلقة</button>
         <div class="card" style="padding:13px;margin-top:10px">${ws.map((x) => `<div style="padding:6px 0;border-top:1px solid var(--line)">
           <div class="en" dir="ltr" style="font-weight:700;direction:ltr;text-align:left;unicode-bidi:isolate">${escH(x.en)}</div>
           ${x.ar ? `<div dir="rtl" style="direction:rtl;text-align:right;color:var(--ink2)">${escH(x.ar)}</div>` : ''}
         </div>`).join('')}</div>`;
     })() : `<p class="sub" style="margin-top:4px">بترتيب الحلقات — دوس على حلقة تفتح جملها.</p>
-    <div class="col" style="gap:8px;margin-top:10px;padding-bottom:0">
+    <div class="col" style="margin-top:12px;padding-bottom:0">
       ${eps.map((ep) => {
         const ws = byEp[ep]; const L = BOOKL[ep] || {};
+        if (!blUnlocked(L.course_key, ep)) return `<div class="card" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;background:var(--surface2);border:1px dashed var(--line)">
+          <span class="wico" style="flex:none">${ico('lock', 16)}</span>
+          <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</b><span class="kbd" style="font-size:14px">${cnt(ws.length, 'sentence')} · مقفولة لحد ما تخلص اللي قبلها</span></span>
+        </div>`;
         return `<button type="button" class="card" data-bsopen="${escH(ep)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink);cursor:pointer">
           <span class="wico" style="flex:none">${ico('book', 16)}</span>
           <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</b><span class="kbd" style="font-size:14px">${cnt(ws.length, 'sentence')}</span></span>
@@ -4645,7 +5077,7 @@ function screenSentExtra() {
     </div>
     <p class="h1" style="font-size:20px">جمل إضافية</p>
     <p class="sub" style="margin-top:4px">جمل مكتبة المنصة بترتيب الوحدات — دوس على وحدة تفتح جملها.</p>
-    <div class="col" style="gap:8px;margin-top:12px;padding-bottom:0">
+    <div class="col" style="margin-top:12px;padding-bottom:0">
       ${ns.map((n) => `<button type="button" class="card" data-sentunit="${n}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink);cursor:pointer">
         <span class="wico" style="flex:none">${ico('chat', 16)}</span>
         <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">وحدة ${fmt(n)}</b><span class="kbd" style="font-size:14px">${cnt(by[n].length, 'sentence')}</span></span>
@@ -4679,7 +5111,7 @@ function screenSent() {
     </div>
     ${workMode() === 'book' ? `
     <div class="sect" style="margin:18px 0 8px"><span class="st">جمل الكتاب</span><span class="kbd">${cnt(bookSentList().length, 'sentence')}</span></div>
-    <div class="col" style="gap:10px;padding-bottom:0">
+    <div class="col" style="padding-bottom:0">
       ${(() => {
         const all = bookLessonList();
         return BOOK_COURSES.map((c) => {
@@ -4692,7 +5124,8 @@ function screenSent() {
             <span class="wico" style="flex:none">${ico('book', 16)}</span>
             <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${escH(c.name)}</b><span class="kbd" style="font-size:14px">${cnt(n, 'sentence')} · 🔒 يتفتح بعد الحلقة ${fmt(Number((all[ids[0]] || {}).n) || 0)}</span></span>
           </div>`;
-          return `<button class="card" data-go="bl/${escH(open[0])}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
+          /* b1774: الصف يفتح جمل الحلقات (مش فيديو الدرس) */
+          return `<button class="card" data-bsall="1" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
             <span class="wico" style="flex:none">${ico('book', 16)}</span>
             <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${escH(c.name)}</b><span class="kbd" style="font-size:14px">${cnt(n, 'sentence')} · ${cnt(ids.length, 'ep')}</span></span>
             ${ico('chev', 14)}
@@ -4700,18 +5133,9 @@ function screenSent() {
         }).join('');
       })()}
     </div>
-    <!-- b448c: وضع الكتاب بيضيف مواضيع المنصة تحت جمل الكتاب — مش بيستبدلها -->
-    <div class="sect" style="margin:18px 0 8px"><span class="st">مواضيع المنصة</span><span class="kbd" style="font-size:14px">${fmt(sentGroups().length)} موضوع</span></div>
-    <div class="col" style="gap:10px;padding-bottom:0">
-      ${sentGroups().map((g) => `<button class="card" data-senttopic="${escH(g.base)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink)">
-        <span class="wico" style="flex:none">${ico('chat', 16)}</span>
-        <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(g.base)}</b><span class="kbd" style="font-size:14px">${cntPart(g.units.length)} · ${cnt(g.n, 'sentence')}</span></span>
-        ${ico('chev', 14)}
-      </button>`).join('')}
-    </div>
     ` : `
     <div class="sect" style="margin:18px 0 8px"><span class="st">المواضيع</span><span class="kbd" style="font-size:14px">${fmt(sentGroups().length)} موضوع · ${fmt(units.length)} رف</span></div>
-    <div class="col" style="gap:10px;padding-bottom:0">
+    <div class="col" style="padding-bottom:0">
       ${sentGroups().map((g) => `<button class="card" data-senttopic="${escH(g.base)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink)">
         <span class="wico" style="flex:none">${ico('chat', 16)}</span>
         <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(g.base)}</b><span class="kbd" style="font-size:14px">${cntPart(g.units.length)} · ${cnt(g.n, 'sentence')}</span></span>
@@ -4719,6 +5143,7 @@ function screenSent() {
       </button>`).join('')}
     </div>
     `}
+    ${inBookMode() ? '' : `
     <div class="card" style="padding:0 0 0 0;overflow:hidden;margin-top:2px;display:none">${units.map((u) => {
       const n = Number(u.unit);
       const c = (u.sentences || []).length;
@@ -4759,7 +5184,9 @@ function screenSent() {
         ${pctTxt}
         <span style="flex:none;color:var(--muted);font-size:14px;display:flex;align-items:center">${ico('chev', 12)}</span>
       </button>`;
-    }).join('')}</div>` : ''}
+    }).join('')}</div>
+    `}
+    ` : ''}
   </div>`;
 }
 /* ===== كارت الجملة: مكوّن واحد بتلات سكينات (قرار Main) =====
@@ -4953,43 +5380,93 @@ function screenSentUnit(n) {
 /* ---------- ٣) العارض ---------- */
 function screenSentView() {
   if (!SV || !SV.list || !SV.list.length) return screenSent();
+  const n = SV.list.length;
   const s = SV.list[SV.i] || SV.list[0];
   const h = svSentenceHtml(s, '');
+  const hint = svHintOn() ? '<p class="svhint">اسحب للتالي · اضغط للترجمة</p>' : '';
   return `<div class="screen sv">
     <div class="svtop">
       <button class="backbtn" data-svback="1">رجوع</button>
-      ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
+      <span class="svprog" aria-live="polite">${fmtAr(SV.i + 1)} من ${fmtAr(n)}</span>
+      ${h.done ? '<span class="svdone">خلصتها ✓</span>' : '<span class="svdone"></span>'}
     </div>
-    <div class="svcard" data-svcard="1">
+    <div class="svcard${SV.tr ? ' on' : ''}" data-svcard="1">
       <p class="sven" dir="ltr">${h.en}</p>
-      <div class="svtr${SV.tr ? ' on' : ''}" dir="rtl"><span>${escH(s.ar)}</span></div>
-      <div class="svask${SV.tr ? ' on' : ''}">
-        <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
-        <button data-svunk="${escH(s.id)}">مش عارفها</button>
+      <div class="svstack" dir="rtl">
+        <span class="svrevph" aria-hidden="true">· · ·</span>
+        <span class="svrev">${escH(s.ar)}</span>
       </div>
     </div>
-    <div class="svrow">
-      <button class="svnav" data-svprev="1" aria-label="اللي قبلها">${ico('chev', 20)}</button>
-      <button class="svspk" data-svsay="1" aria-label="اسمع الجملة">${ico('vol', 22)}</button>
-      <button class="svnav" data-svnext="1" aria-label="اللي بعدها">${ico('chev', 20)}</button>
+    ${hint}
+    <div class="svbtns">
+      <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
+      <button data-svunk="${escH(s.id)}">مش عارفها</button>
     </div>
-    <button class="svtog${SV.tr ? ' on' : ''}" data-svtr="1">${SV.tr ? 'اخفي الترجمة' : 'الترجمة'}</button>
+    <div class="svrow">
+      <button class="svspk" data-svsay="1" aria-label="اسمع الجملة">${ico('vol', 22)}</button>
+    </div>
   </div>`;
 }
-function svOpen(id, list, idx) {
+function svOpen(id, list, idx, back) {
   const arr = (list && list.length) ? list : sentFlat();
   let i = (typeof idx === 'number' && idx >= 0) ? idx : arr.findIndex((x) => String(x.id) === String(id));
   if (i < 0) i = 0;
-  SV = { list: arr, i: i, tr: false, spoke: false };
+  SV = { list: arr, i: i, tr: false, spoke: false, back: back || '', enter: 'open', busy: false, dx: 0, dragged: false };
   go('sentview');
 }
 function svCur() { return (SV && SV.list) ? (SV.list[SV.i] || null) : null; }
-function svMove(d) {
-  if (!SV || !SV.list.length) return;
-  SV.i = (SV.i + d + SV.list.length) % SV.list.length;
-  SV.spoke = false;
-  render();
+function svReducedMotion() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+function svHintOn() { try { return !localStorage.getItem('a1w_svhint'); } catch (e) { return false; } }
+function svHintDone() {
+  try { localStorage.setItem('a1w_svhint', '1'); } catch (e) {}
+  try { const hn = document.querySelector('.sv .svhint'); if (hn) hn.remove(); } catch (e) {}
 }
+function svCardEl() { return document.querySelector('.sv [data-svcard]'); }
+/* لمسة على الكارت بتقلب الترجمة من غير ما الشاشة كلها تتعاد رسمها */
+function svFlip() {
+  if (!SV) return;
+  SV.tr = !SV.tr;
+  svHintDone();
+  const c = svCardEl(); if (c) c.classList.toggle('on', SV.tr);
+}
+function svDragStyle(card, dx) {
+  card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx * 0.03).toFixed(2) + 'deg)';
+  card.style.opacity = String(Math.max(0.65, 1 - Math.min(Math.abs(dx) / 600, 0.35)));
+}
+function svSnapBack(card, dx) {
+  const from = { transform: 'translateX(' + dx + 'px) rotate(' + (dx * 0.03).toFixed(2) + 'deg)', opacity: card.style.opacity || '1' };
+  card.style.transform = ''; card.style.opacity = '';
+  if (svReducedMotion() || typeof card.animate !== 'function') return;
+  try { card.animate([from, { transform: 'translateX(0px) rotate(0deg)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)' }); } catch (e) {}
+}
+/* السحب أو السهم: الكارت القديم يطلع من الجنب، وبعدين الجملة الجديدة تنزل بنفس الاتجاه */
+function svGo(d) {
+  if (!SV || !SV.list || !SV.list.length || SV.busy) return;
+  svHintDone();
+  const card = svCardEl();
+  const rm = svReducedMotion();
+  const apply = () => {
+    if (!SV) return;
+    SV.i = (SV.i + d + SV.list.length) % SV.list.length;
+    SV.spoke = false; SV.tr = false; SV.dx = 0; SV.busy = false;
+    SV.enter = rm ? 0 : d;
+    render();
+  };
+  if (!card || rm || typeof card.animate !== 'function') { apply(); return; }
+  SV.busy = true;
+  const x0 = SV.dx || 0;
+  let done = false;
+  const once = () => { if (!done) { done = true; apply(); } };
+  try {
+    const a = card.animate([
+      { transform: 'translateX(' + x0 + 'px) rotate(' + (x0 * 0.03).toFixed(2) + 'deg)', opacity: parseFloat(card.style.opacity) || 1 },
+      { transform: 'translateX(' + (-d * 460) + 'px) rotate(' + (-d * 7) + 'deg)', opacity: 0 }
+    ], { duration: 200, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' });
+    a.onfinish = once;
+  } catch (e) { once(); return; }
+  setTimeout(once, 260);
+}
+function svMove(d) { svGo(d); }
 function svSay(word) {
   const s = svCur();
   if (!s) return;
@@ -5481,7 +5958,7 @@ function drillHtml(o) {
     ${segs ? `<div class="drbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${i + 1}">${segs}</div>` : ''}
     <div class="drcount">${o.countPrefix ? o.countPrefix + ' ' : ''}${fmt(i + 1)} من ${fmt(total)}${o.note ? ' · ' + o.note : ''}</div>
     <div class="drmid"${o.img ? ' style="padding:0"' : ''}>
-      ${o.img ? `<img src="${escH(o.img)}" alt="" width="150" height="100" decoding="async" style="width:150px;max-width:70%;height:100px;object-fit:${o.imgFit === 'cover' ? 'cover' : 'contain'};border-radius:var(--r-card);background:var(--surface2);border:1px solid var(--line);display:block">` : ''}
+      ${o.img ? `<img src="${escH(o.img)}" alt="" width="150" height="100" decoding="async" style="width:150px;max-width:70%;height:100px;object-fit:${o.imgFit === 'cover' ? 'cover' : 'contain'};border-radius:var(--r-card);background:var(--surface2);border:1px solid var(--line);display:block">` : (o.imgBox ? '<div class="drimgph" aria-hidden="true"></div>' : '')}
       <div class="drword${/[A-Za-z]/.test(String(o.word)) ? ' en' : ''}">${o.word}</div>
       ${o.say ? `<button class="drsay" aria-label="اسمع" data-say="${o.say}">${ico('vol', 20)}</button>` : ''}
       ${o.sub ? `<div style="font-size:18px;font-weight:800;color:var(--ink);margin-top:-4px">${o.sub}</div>` : ''}
@@ -5492,7 +5969,7 @@ function drillHtml(o) {
         ${opts.map((x, k) => qOptRow(o.attr || 'data-qopt', k, x.text, x.state || '', locked, x.picked)).join('')}
       </div>
       ${o.why ? `<div class="drwhy">${o.why}</div>` : ''}
-      ${(locked || o.nextLabel) ? `<button class="btn primary drnext" ${o.nextAttr || 'data-qnext'}="1">${o.nextLabel || 'التالي'}</button>` : ''}
+      ${(locked || o.nextLabel) ? `<button class="btn primary drnext" ${o.nextAttr || 'data-qnext'}="1"${o.nextOff ? ' disabled' : ''}>${o.nextLabel || 'التالي'}</button>` : ''}
     </div>
   </div>`;
 }
@@ -6489,7 +6966,7 @@ function screenCourses() {
       <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${allDone ? 'خلصت كل الحلقات · راجع من الأول' : (last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة')}</button>
     </div>
     <div class="sect" style="margin:22px 0 14px"><span class="st">المسارات</span><span class="kbd">${fmt(liveTracks.length)} مسار</span></div>
-    <div class="col" style="gap:14px;padding-bottom:0">
+    <div class="col" style="padding-bottom:0">
       ${wmCourses().map((c) => {
         const st = courseStats(c.key);
         if (!st.n) return '';
@@ -15814,7 +16291,7 @@ function qaAccordion(qs) {
   </div>`;
 }
 function qaFlip(qs) {
-  return `<div class="col" style="gap:12px;padding-bottom:0">
+  return `<div class="col" style="padding-bottom:0">
     ${qs.map((q, i) => `<label class="qflip" style="display:block;position:relative;min-height:150px;cursor:pointer">
       <input type="checkbox" class="qflipin" style="position:absolute;opacity:0;width:1px;height:1px">
       <span class="qflipface qflipfront" style="position:absolute;inset:0;border-radius:var(--r-card);border:1px solid var(--tint-violet-line);background:linear-gradient(160deg,var(--tint-violet),var(--surface));padding:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;backface-visibility:hidden">
@@ -15829,7 +16306,7 @@ function qaFlip(qs) {
   </div>`;
 }
 function qaBigNumber(qs) {
-  return `<div class="col" style="gap:12px;padding-bottom:0">
+  return `<div class="col" style="padding-bottom:0">
     ${qs.map((q, i) => `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start">
       <span style="flex:none;font-size:32px;font-weight:900;line-height:1;color:var(--violet);min-width:44px;text-align:center">${arNum(i + 1)}</span>
       <div style="flex:1;min-width:0">
@@ -15852,7 +16329,7 @@ function qaChat(qs) {
   </div>`;
 }
 function qaSplit(qs) {
-  return `<div class="col" style="gap:12px;padding-bottom:0">
+  return `<div class="col" style="padding-bottom:0">
     ${qs.map((q, i) => `<div class="card" style="padding:0;overflow:hidden;border-radius:var(--r-card)">
       <div style="padding:13px 14px;display:flex;gap:9px;align-items:flex-start;background:var(--surface)">
         <span style="flex:none;font-size:14px;font-weight:900;color:var(--violet)">${arNum(i + 1)}</span>
@@ -15920,7 +16397,7 @@ function talkInline(t) {
       ${avChip('A1', 32, true)}
       <div><b style="font-size:14px;display:block">المدرّس</b><span style="font-size:14px;color:var(--muted);font-weight:700;unicode-bidi:isolate">A1 · ${escH(String(t.titleEn || t.titleAr || ''))}</span></div>
     </div>
-    <div class="col" style="gap:10px">${greet}${msgs}${busy}</div>
+    <div class="col">${greet}${msgs}${busy}</div>
     ${tw.length ? `<div style="margin-top:10px">
       <div style="font-size:14px;font-weight:800;color:var(--ink2);margin-bottom:6px">كلمات تساعدك</div>
       <div style="display:flex;flex-wrap:wrap;gap:7px">${tw.slice(0, 8).map((w) => `<span class="wchip">${escH(w)}</span>`).join('')}</div>
@@ -15973,7 +16450,7 @@ function screenTalkTopics() {
         <span class="kbd" style="font-size:14px">اعمل موضوع على مزاجك</span>
       </span>
       ${ico('chev', 14)}</button>
-    <div class="col" style="gap:10px;padding-bottom:0">
+    <div class="col" style="padding-bottom:0">
       ${ts.map((t) => `<button class="card" data-talktopic="${escH(t.id)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;font-family:inherit;color:var(--ink)">
         <span class="wico" style="flex:none">${ico(t.icon || 'chat', 16)}</span>
         <span style="flex:1;min-width:0">
@@ -16010,7 +16487,7 @@ function screenTalkTopic(id) {
     })() : ''}
     ${convs.map((c) => `<div class="card" style="padding:14px 15px;margin-bottom:10px">
       <b style="font-size:14px">${escH(c.title || '')}</b>
-      <div class="col" style="gap:8px;margin-top:10px">
+      <div class="col" style="margin-top:12px">
         ${(c.lines || []).map((l) => `<div>
           <div class="kbd" style="font-size:14px;color:var(--ink3)">${escH(l.who || '')}</div>
           <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:15px">${escH(l.en)}</div>
@@ -17109,10 +17586,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.739';
+const APP_VER = '5.742';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'e6ac30b5';
+const BUILD_SHA = '40ee6eac';
 /* ---------- render ---------- */
 /* أسماء الراوتات القديمة (اتشالت) — أي نداء ليها بيروح لصفحة المهارات */
 function isOldRouteName(n) {
@@ -17120,6 +17597,8 @@ function isOldRouteName(n) {
 }
 function hashOf(r) {
   if (r.name === 'home') return '#/';
+  if (r.name === 'zlearn') return '#/zl/' + encodeURIComponent(r.ep || '');
+  if (r.name === 'ztest') return '#/zt/' + encodeURIComponent(r.ep || '');
   if (r.name === 'topic') return '#/topic/' + encodeURIComponent(r.topic);
   if (r.name === 'unit') return '#/u/' + r.n;
   if (r.name === 'bl') return '#/bl/' + r.id + '/' + (r.at || 0);
@@ -17153,6 +17632,8 @@ function parseHash(hIn) {
   if (h === 'play') return { name: 'play' };
   if (h.startsWith('game/')) return { name: 'game', k: h.slice(5) || 'match' };
   if (h === 'zerowords') return { name: 'zerowords' };
+  if (h.startsWith('zl/')) return { name: 'zlearn', ep: decodeURIComponent(h.slice(3)) };
+  if (h.startsWith('zt/')) return { name: 'ztest', ep: decodeURIComponent(h.slice(3)) };
   if (h === 'booksent') return { name: 'booksent' };
   if (h === 'sentextra') return { name: 'sentextra' };
   if (h === 'wordsextra') return { name: 'wordsextra' };
@@ -17293,6 +17774,8 @@ function renderCore() {
   else if (route.name === 'progress') html = screenProgress();
   else if (route.name === 'skill' || route.name === 'skilllessons') html = screenCourses();
   else if (route.name === 'zerowords') html = screenZeroWords();
+  else if (route.name === 'zlearn') html = screenZLearn();
+  else if (route.name === 'ztest') html = screenZTest();
   else if (route.name === 'booksent') html = screenBookSent();
   else if (route.name === 'sentextra') html = screenSentExtra();
   else if (route.name === 'wordsextra') html = wordsExtraGrid();
@@ -17453,9 +17936,11 @@ function bind() {
   app.querySelectorAll('[data-prgbook]').forEach((b) => b.addEventListener('click', () => { PRG.book = !PRG.book; render(); }));
   app.querySelectorAll('[data-bsopen]').forEach((b) => b.addEventListener('click', () => { BSO.open = b.dataset.bsopen; go('booksent'); }));
   app.querySelectorAll('[data-bsback]').forEach((b) => b.addEventListener('click', () => { BSO.open = ''; go('booksent'); }));
+  app.querySelectorAll('[data-bsall]').forEach((b) => b.addEventListener('click', () => { BSO.open = ''; go('booksent'); }));
+  /* b1774: ابدأ جمل الحلقة — بتفتح العارض بجمل الحلقة، ورجوع بيرجع لقايمة الحلقة */
+  app.querySelectorAll('[data-bsstart]').forEach((b) => b.addEventListener('click', () => { const ep = b.dataset.bsstart; const ws = bookSentList().filter((x) => x.ep === ep); if (ws.length) svOpen(ws[0].id, ws, 0, 'booksent'); }));
   app.querySelectorAll('[data-sentunit]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentunit; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
   /* b36: عارض الجمل — تنقّل، صوت، ترجمة، وسحب */
-  app.querySelectorAll('[data-svprev]').forEach((b) => b.addEventListener('click', () => svMove(-1)));
   app.querySelectorAll('[data-svsaved]').forEach((b) => b.addEventListener('click', () => { const l = sentSavedList(); if (l.length) svOpen(l[0].id, l, 0); else toast('مفيش محفوظ لسه — علّم جملة بـ«حفظ» وهيظهر هنا'); }));
   app.querySelectorAll('[data-sentshelf]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentshelf; if (n) { try { location.hash = '#/shelf/' + n; } catch (e) {} route = { name: 'sentunit', n: n }; render(); } }));
   app.querySelectorAll('[data-svopen]').forEach((b) => b.addEventListener('click', () => {
@@ -17467,7 +17952,7 @@ function bind() {
     else if (n) list = sentOfShelf(n);
     svOpen(id, list, Number.isFinite(i) ? i : -1);
   }));
-  app.querySelectorAll('[data-svback]').forEach((b) => b.addEventListener('click', () => { const n = SV && svCur() ? svCur().u : 0; route = n ? { name: 'sentunit', n: n } : { name: 'sent' }; render(); }));
+  app.querySelectorAll('[data-svback]').forEach((b) => b.addEventListener('click', () => { const n = SV && svCur() ? svCur().u : 0; route = (SV && SV.back === 'booksent') ? { name: 'booksent' } : (n ? { name: 'sentunit', n: n } : { name: 'sent' }); render(); }));
   app.querySelectorAll('[data-svsay2]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); try { speak(b.dataset.svsay2); } catch (er) {} }));
   /* 46: التعليمات بتقول «دوس على الكارت تظهر الترجمة» — الكارت كله بيفتحها، مش الشيب الصغير بس */
   /* التصميم ج: دوسة على الجملة تظهر/تخفي الترجمة، سماعة صغيرة، وسحب يمين/شمال */
@@ -17528,31 +18013,75 @@ function bind() {
   }));
   app.querySelectorAll('[data-svcard]').forEach((c) => c.addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
-    if (!SV) return; SV.tr = !SV.tr; render();
+    if (SV && SV.dragged) { SV.dragged = false; return; }
+    svFlip();
   }));
   app.querySelectorAll('[data-svtr2]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const id = b.dataset.svtr2; SVTR[id] = !SVTR[id]; render(); }));
   (function () {
     const q = app.querySelector('#sentQ');
     if (q) q.addEventListener('input', () => { SENTQ = q.value; const host = document.getElementById('app'); if (host) { const scr = screenSent(); host.innerHTML = scr; bind(); try { const nq = host.querySelector('#sentQ'); if (nq) { nq.focus(); nq.setSelectionRange(SENTQ.length, SENTQ.length); } } catch (er) {} } });
   })();
-  app.querySelectorAll('[data-svnext]').forEach((b) => b.addEventListener('click', () => svMove(1)));
   app.querySelectorAll('[data-svsay]').forEach((b) => b.addEventListener('click', () => svSay()));
   app.querySelectorAll('[data-svword]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); svSay(b.dataset.svword); }));
-  app.querySelectorAll('[data-svtr]').forEach((b) => b.addEventListener('click', () => { if (!SV) return; SV.tr = !SV.tr; render(); }));
+  /* سحب باللمس أو الماوس: الكارت بيتحرك مع الصباع، ولو السحب قصير بيرجع بنعومة */
   (function () {
     const card = app.querySelector('[data-svcard]');
-    if (!card || card.dataset.sw) return;
-    card.dataset.sw = '1';
-    let x0 = null;
-    card.addEventListener('touchstart', (e) => { try { x0 = e.touches[0].clientX; } catch (er) { x0 = null; } }, { passive: true });
-    card.addEventListener('touchend', (e) => {
-      if (x0 == null) return;
-      let dx = 0;
-      try { dx = e.changedTouches[0].clientX - x0; } catch (er) { dx = 0; }
-      x0 = null;
-      if (Math.abs(dx) > 40) svMove(dx > 0 ? -1 : 1);
-    }, { passive: true });
+    if (!card || !SV) return;
+    let p = null;
+    card.addEventListener('pointerdown', (e) => {
+      if (!SV || SV.busy || (e.button !== undefined && e.button > 0)) return;
+      SV.dragged = false;
+      p = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), drag: false, dx: 0 };
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (!p || e.pointerId !== p.id || !SV) return;
+      const dx = e.clientX - p.x0, dy = e.clientY - p.y0;
+      if (!p.drag) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { p = null; return; }
+        if (Math.abs(dx) < 8) return;
+        p.drag = true;
+        try { card.setPointerCapture(p.id); } catch (er) {}
+        card.classList.add('dragging');
+      }
+      p.dx = dx; SV.dx = dx;
+      svDragStyle(card, dx);
+    });
+    const end = (e) => {
+      if (!p || (e && e.pointerId !== p.id)) return;
+      const q = p; p = null;
+      if (!q.drag) return;
+      card.classList.remove('dragging');
+      if (!SV) return;
+      SV.dragged = true;
+      const dt = Math.max(1, performance.now() - q.t0);
+      const v = q.dx / dt;
+      const commit = Math.abs(q.dx) > 60 || (Math.abs(v) > 0.45 && Math.abs(q.dx) > 18);
+      if (commit) { SV.dx = q.dx; svGo(q.dx < 0 ? 1 : -1); }
+      else { SV.dx = 0; svSnapBack(card, q.dx); }
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+    /* الكارت الجديد بينزل بنفس الاتجاه بعد السحب، أو بيظهر لوحده أول ما الشاشة تفتح */
+    if (SV.enter) {
+      const en = SV.enter; SV.enter = 0;
+      if (!svReducedMotion() && typeof card.animate === 'function') {
+        try {
+          if (en === 'open') card.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+          else card.animate([{ opacity: 0, transform: 'translateX(' + (en * 90) + 'px)' }, { opacity: 1, transform: 'translateX(0px)' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.25,1.15)' });
+        } catch (er) {}
+      }
+    }
   })();
+  if (!window.__svKeys) {
+    window.__svKeys = 1;
+    document.addEventListener('keydown', (e) => {
+      if (!SV || route.name !== 'sentview' || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); svGo(1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); svGo(-1); }
+    });
+  }
   const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { if (!TALK) return; if (TALK.end) { TALK = null; go('talk'); return; } if (TALK.call) callEnd(true); talkReview(); });
   const tDone = app.querySelector('[data-talkdone]'); if (tDone) tDone.addEventListener('click', () => { TALK = null; go('talk'); });
   app.querySelectorAll('[data-tsaystart]').forEach((b) => b.addEventListener('click', () => talkOpen(b.dataset.tsaystart)));
@@ -17673,11 +18202,7 @@ function bind() {
   }));
   /* b430: أزرار مصدر الألعاب اتشالت — المصدر واحد: workMode من شاشة الكلمات */
   void 0;
-  app.querySelectorAll('[data-zstart]').forEach((b) => b.addEventListener('click', () => {
-    const ep = b.dataset.zstart;
-    const items = zeroWordList().filter((w) => w.ep === ep);
-    if (items.length) startSession({ mode: 'ref', title: 'كلمات التعلم من الصفر', items: items });
-  }));
+  try { zcBind(app); } catch (e) { failNote('كروت الحلقات', e); }
   app.querySelectorAll('[data-topic]').forEach((t) => t.addEventListener('click', () => go('topic', { topic: t.dataset.topic })));
   app.querySelectorAll('[data-course]').forEach((b) => b.addEventListener('click', () => go('course', { key: b.dataset.course })));
   /* b179: خانة البحث في شاشة الكلمات */
@@ -18358,6 +18883,10 @@ function _maybeUpdate(v) {
   let inLesson = false;
   try { inLesson = !!(route && (route.name === 'bl' || route.name === 'storyep')); } catch (e) {}
   if (inLesson || typedMidWork() || midWorkNow()) { showUpdateBar(v); return; }
+  /* 5.739: الصفحة متحكم فيها SW قديم = ماننعدش دلوقتي. النسخة الجديدة بتتنزّل في الخلفية،
+     ولما تخلص بتاخد المكان لوحدها (controllerchange) وساعتها بس يحصل reload مرة واحدة.
+     الـreload قبل كده كان بيحمّل نفس الملفات تاني والـSW لسه بينزّلها (شد على النت). */
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) return;
   doUpdate(v);
 }
 try { if (typeof window !== 'undefined') window.__upd = { maybe: maybeUpdate, typed: typedMidWork }; } catch (e) {}
@@ -18377,16 +18906,19 @@ function showUpdateBar(v) {
        بقى: اطلب من الـSW الجديد ياخد المكان، امسح كل الكاش، الغِ التسجيل، وبعدها reload بنسخة جديدة. */
     const btn = document.getElementById('updgo');
     if (btn) { btn.disabled = true; btn.textContent = 'بيحدّث…'; }
-    const go = () => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); };
-    try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
-    const wipe = (async () => {
-      try { if (window.caches && caches.keys) { const ks = await caches.keys(); window.__updCacheKeys = ks; await Promise.all(ks.map((k) => caches.delete(k))); } } catch (e) {}
-      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) { const rs = await navigator.serviceWorker.getRegistrations(); window.__updUnreg = rs.length; await Promise.all(rs.map((r) => r.unregister())); } } catch (e) {}
-    })();
-    Promise.race([wipe, new Promise((r) => setTimeout(r, 1200))]).then(() => {
-      if (window.__updHold) { window.__updWiped = { cacheKeys: window.__updCacheKeys || [], unreg: window.__updUnreg || 0 }; return; }
-      go();
-    }, go);
+    /* 5.739: مابنمسحش الكاش ولا بنلغي تسجيل الـSW — ده كان بيمسح الكاش الجديد وهو بيتملى
+       ويخلّي الموبايل ينزّل كل حاجة تاني. بنستنى الـSW الجديد ياخد المكان، وبعدها reload. */
+    let done = false;
+    const go = () => { if (done) return; done = true; location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); };
+    try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', go, { once: true }); } catch (e) {}
+    setTimeout(go, 90000);
+    try {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (!reg) return go();
+        if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} return; }
+        if (!reg.installing) go();
+      }).catch(go);
+    } catch (e) { go(); }
   });
 }
 let verChecked = 0;
@@ -19854,21 +20386,22 @@ function gzSave(k, score) {
    «كلمات الكتاب» = WORDS ناقص كلمات التعلم من الصفر، و«التعلم من الصفر» = zeroWordList().
    نفس الدوال اللي الصفحة بتحسب بيها، فمفيش رقمين ل نفس الحاجة. */
 function gameSec(sec) {
+  /* مصدر واحد: وضع الشغل. «book» = كل محتوى الكتاب (الحلقات كلها)، «platform» = محتوى المنصة بس.
+     «zero» القديمة كانت حلقة الصفر في الكتاب، فبقت جزء من الكتاب */
   const v = String(sec || '');
-  if (v === 'book' || v === 'zero') return v;
-  /* b384: مصدر واحد — وضع الشغل. «الكتاب» = دروس الكتاب، «المنصة» = بنك المنصة (الصفر) */
-  try { if (typeof workMode === 'function') return workMode() === 'book' ? 'book' : 'zero'; } catch (e) {}
-  try { return S.wordSec === 'zero' ? 'zero' : 'book'; } catch (e) { return 'book'; }
+  if (v === 'book' || v === 'zero') return 'book';
+  if (v === 'platform') return 'platform';
+  try { return inBookMode() ? 'book' : 'platform'; } catch (e) { return 'platform'; }
 }
 function gameWordPool(sec) {
   try { regWords(); } catch (e) {}
   const S1 = gameSec(sec);
-  const zb = (typeof zeroBankIds === 'function') ? zeroBankIds() : {};
   let list = [];
   try {
-    list = S1 === 'zero'
-      ? zeroWordList().slice()
-      : WORDS.filter((w) => !zb[w.id]).map((w) => ({ id: w.id, en: w.en, ar: w.ar, pr: w.pr, t: w.t, ta: w.ta, src: 'منصة' }));
+    /* وضع الكتاب: كلمات الحلقات بس · وضع المنصة: كلمات المنصة بس */
+    list = S1 === 'book'
+      ? bookWordRows().slice()
+      : WORDS.map((w) => ({ id: w.id, en: w.en, ar: w.ar, pr: w.pr, t: w.t, ta: w.ta, src: 'منصة' }));
   } catch (e) { list = []; }
   const out = [], seen = {};
   list.forEach((w) => {
@@ -19878,22 +20411,9 @@ function gameWordPool(sec) {
     const k = en.toLowerCase().replace(/\s+/g, ' ');
     if (seen[k]) return;
     seen[k] = 1;
-    out.push({ id: w.id, en: en, ar: ar, pr: w.pr || '', t: w.t || (S1 === 'zero' ? 'التعلم من الصفر' : 'كتاب'), src: w.src || (S1 === 'zero' ? 'من الصفر' : 'منصة'), ep: w.ep || '', book: true, sec: S1 });
+    out.push({ id: w.id, en: en, ar: ar, pr: w.pr || '', t: w.t || (S1 === 'book' ? 'كتاب' : 'منصة'), src: w.src || (S1 === 'book' ? 'من الكتاب' : 'منصة'), ep: w.ep || '', book: S1 === 'book', sec: S1 });
   });
-  /* أقل من ٨: القسم التاني، وبعدها الوحدات، وبعدها البنك — من غير رسالة خطأ */
-  if (out.length < 8) {
-    const other = S1 === 'zero' ? 'book' : 'zero';
-    if (other !== S1) {
-      const o2 = gameWordPool(other).filter((w) => !seen[String(w.en).toLowerCase().replace(/\s+/g, ' ')]);
-      if (o2.length) return out.concat(o2).slice(0, 60);
-    }
-    try {
-      let ids = studiedWordIds() || {};
-      const u = WORDS.filter((w) => ids[w.id]);
-      if (u.length) return u;
-    } catch (e) {}
-    return out.length ? out : WORDS.slice(0, 40);
-  }
+  /* مفيش قايمة من القسم التاني ولا من الكلمات الفاضية — الوضع بيقفل عليه */
   return out;
 }
 function gamePoolCount(sec) { return gameWordPool(sec).length; }
@@ -19929,7 +20449,7 @@ function gzOpts(w, n) {
   /* b349: المشتتات من قسم اللعبة نفسه الأول (٤٥٧/١٠٤٢)، وبعدها البنك */
   const secPool = (function () { try { return gameWordPool(w.sec); } catch (e) { return []; } })();
   const near = shuffle(secPool.filter((x) => x.t === w.t && x.id !== w.id && x.ar));
-  const far = shuffle(secPool.filter((x) => x.t !== w.t && x.ar).concat(WORDS.filter((x) => x.ar)));
+  const far = shuffle(secPool.filter((x) => x.t !== w.t && x.ar));
   [near, far].forEach((src) => {
     if (out.length >= want) return;
     for (let i = 0; i < src.length && out.length < want; i++) {
@@ -20081,7 +20601,60 @@ function gzClear() {
   if (GZ_T) { clearInterval(GZ_T); clearTimeout(GZ_T); GZ_T = null; }
   if (GZ_R) { try { cancelAnimationFrame(GZ_R); } catch (e) {} GZ_R = 0; }
 }
-function gzStop() { gzClear(); GZ = null; GZ_LOCK = false; }
+/* مؤقّتات الجولة: كل مؤقّت بيفتكر الجولة اللي اتعمل فيها، ولو الجولة اتقفلت أو بدأت جولة تانية ما بيشتغلش */
+let GZ_TMRS = [];
+function gzLater(fn, ms) {
+  const my = GZ;
+  const id = setTimeout(() => { GZ_TMRS = GZ_TMRS.filter((x) => x !== id); if (GZ && GZ === my) fn(); }, ms);
+  GZ_TMRS.push(id);
+  return id;
+}
+function gzStop() { GZ_TMRS.forEach((t) => clearTimeout(t)); GZ_TMRS = []; gzClear(); GZ = null; GZ_LOCK = false; }
+/* تأثيرات مشتركة: شظايا، رقم ينطّ، كونفتي */
+function gzShatter(el, color, n) {
+  if (!el || gzLite()) return;
+  const host = el.parentElement || el;
+  const r = el.getBoundingClientRect(), hr = host.getBoundingClientRect();
+  const cx = r.left - hr.left + r.width / 2, cy = r.top - hr.top + r.height / 2;
+  for (let i = 0; i < (n || 12); i++) {
+    const sh = document.createElement('span');
+    sh.className = 'gzshard';
+    const a = (Math.PI * 2 * i) / (n || 12) + Math.random() * 0.5;
+    const d = 40 + Math.random() * 70;
+    sh.style.left = cx + 'px'; sh.style.top = cy + 'px';
+    sh.style.setProperty('--sx', Math.round(Math.cos(a) * d) + 'px');
+    sh.style.setProperty('--sy', Math.round(Math.sin(a) * d + 30) + 'px');
+    sh.style.setProperty('--sr', Math.round(Math.random() * 540 - 270) + 'deg');
+    if (color) sh.style.background = color;
+    host.appendChild(sh);
+    setTimeout(() => sh.remove(), 700);
+  }
+}
+function gzPop(host, text, cls) {
+  if (!host) return;
+  const p = document.createElement('span');
+  p.className = 'gzpop ' + (cls || '');
+  p.textContent = text;
+  host.appendChild(p);
+  setTimeout(() => p.remove(), 900);
+}
+function gzConfetti() {
+  if (gzLite()) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'gzconf';
+  const cols = ['#5B34E8', '#E5484D', '#F5A524', '#12A150', '#2F80ED'];
+  for (let i = 0; i < 28; i++) {
+    const c = document.createElement('i');
+    c.style.left = Math.round(Math.random() * 100) + '%';
+    c.style.background = cols[i % cols.length];
+    c.style.animationDelay = Math.round(Math.random() * 280) + 'ms';
+    c.style.setProperty('--cx', Math.round(Math.random() * 120 - 60) + 'px');
+    c.style.setProperty('--cr', Math.round(Math.random() * 720 - 360) + 'deg');
+    wrap.appendChild(c);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 2600);
+}
 
 /* ---------- تعليم سريع قبل أول جولة ---------- */
 function gzTeachStep() {
@@ -20166,6 +20739,7 @@ function gzEnd(title, sub, score) {
     if (again) again.addEventListener('click', () => gzStart(k));
   }
   try { if (score > 0) addXp(4); } catch (e) {}
+  if (/✓|غلبت|خلصت الجولة/.test(title)) gzConfetti();
 }
 
 /* ================= ١) المطابقة ================= */
@@ -20271,7 +20845,7 @@ function gzMatchTap(btn) {
         gzEnd('خلصت المطابقة', `${fmt(GZ.b)} لوحات في ${fmt(secs)} ثانية.`, GZ.score);
       } else {
         GZ_LOCK = true;
-        setTimeout(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420);
+        gzLater(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420);
       }
     }
     return;
@@ -20288,7 +20862,7 @@ function gzMatchTap(btn) {
   if (!GZ.failed[en.id]) { GZ.failed[en.id] = 1; gzBad(en, 'recall', '', 'إيه معنى «' + ISO(en.en || '') + '»؟'); }
   GZ.sel = null;
   GZ_LOCK = true;
-  setTimeout(() => {
+  gzLater(() => {
     GZ_LOCK = false;
     if (!GZ || GZ.over) return;
     document.querySelectorAll('.gtile.bad').forEach((x) => x.classList.remove('bad'));
@@ -20344,7 +20918,9 @@ function gzRainInit() {
   gzRainNext();
 }
 function gzRainHud() {
-  gzHud(`<span class="gzhearts">${Array.from({ length: GZ_RAIN.hearts }).map((x, i) => `<i class="${i < GZ.hearts ? 'on' : ''}">${IC.heart || ''}</i>`).join('')}</span><span class="kbd">موجة ${fmt(GZ.wave)}</span><span class="kbd">${fmt(GZ.score)} نقطة</span>${GZ.combo > 1 ? `<span class="chip">×${arDigits(fmt(GZ.combo))}</span>` : ''}`);
+  const pend = GZ.brkPend; GZ.brkPend = false;
+  const pct = Math.min(100, Math.round((GZ.ok / 20) * 100));
+  gzHud(`<span class="gzhearts">${Array.from({ length: GZ_RAIN.hearts }).map((x, i) => `<i class="${i < GZ.hearts ? 'on' : ''}${pend && i === GZ.hearts ? ' brk' : ''}">${IC.heart || ''}</i>`).join('')}</span><span class="gzprog" aria-hidden="true"><i style="transform:scaleX(${pct / 100})"></i></span><span class="kbd">موجة ${fmt(GZ.wave)}</span><span class="kbd">${fmt(GZ.score)} نقطة</span>${GZ.combo > 1 ? `<span class="chip">×${arDigits(fmt(GZ.combo))}</span>` : ''}`);
 }
 function gzRainNext() {
   if (!GZ || GZ.over) return;
@@ -20358,6 +20934,7 @@ function gzRainNext() {
   const fall = document.getElementById('gfall');
   const bottom = document.getElementById('gbottom');
   if (!fall || !bottom) return;
+  fall.className = 'gfall'; fall.style.visibility = ''; /* الكلمة الجاية تبدأ نضيفة */
   /* نص الكلمة اللي بينزل: الكلمة أو مكبّر الصوت أو المعنى العربي حسب النمط */
   if (f.kind === 'type') fall.innerHTML = `<div class="gfallin ar">${escH(w.ar)}</div>`;
   else if (f.kind === 'listen') fall.innerHTML = `<div class="gfallin">${IC.vol}</div>`;
@@ -20371,7 +20948,7 @@ function gzRainNext() {
     const okb = document.getElementById('gzinok');
     const submit = () => { if (!inp || GZ.answered) return; gzRainAnswer(gzNorm(inp.value) === gzNorm(w.en), inp.value); };
     if (okb) okb.addEventListener('click', submit);
-    if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60); }
+    if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); gzLater(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60); }
   } else {
     bottom.querySelectorAll('[data-gzopt]').forEach((b) => b.addEventListener('click', () => {
       if (GZ.answered) return;
@@ -20415,8 +20992,13 @@ function gzRainAnswer(ok, said, btn) {
     gzOk(w, GZ.mode === 'type' ? 'produce' : 'recall');
     if (btn) btn.classList.add('good');
     /* صح: الكارت يطلع ٤٠px ويختفي */
-    try { const f = document.getElementById('gfall'); if (f && !gzLite()) f.classList.add('lift'); } catch (e) {}
+    try {
+      const f = document.getElementById('gfall');
+      if (f) { gzShatter(f, '', 14); f.style.visibility = 'hidden'; }
+      gzPop(document.getElementById('grail'), '+' + arDigits(fmt(10 + Math.min(10, (GZ.combo - 1) * 2))), 'good');
+    } catch (e) {}
     gzSnd('ok');
+    if (!gzLite()) gzSnd('hit');
     gzRainHud();
   } else {
     GZ.combo = 0;
@@ -20426,13 +21008,13 @@ function gzRainAnswer(ok, said, btn) {
     gzRainShowRight(w);
     GZ.hearts--;
     gzRainHud();
-    if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'موصلتش لآخر موجة — جرّب تاني.', GZ.score), 700); return; }
+    if (GZ.hearts <= 0) { gzLater(() => gzEnd('خلصت القلوب', 'موصلتش لآخر موجة — جرّب تاني.', GZ.score), 700); return; }
   }
   /* b373: هدف «الكلمات بتنزل» — ٢٠ كلمة صح = فوز */
-  if (GZ.ok >= 20) { setTimeout(() => gzEnd('خلصت الموجات ✓', 'لمّيت ' + fmt(GZ.ok) + ' كلمة صح · موجة ' + fmt(GZ.wave) + '.', GZ.score), 600); return; }
+  if (GZ.ok >= 20) { gzLater(() => gzEnd('خلصت الموجات ✓', 'لمّيت ' + fmt(GZ.ok) + ' كلمة صح · موجة ' + fmt(GZ.wave) + '.', GZ.score), 600); return; }
   GZ.waveDone++;
   const nextIn = ok ? 320 : 900;
-  setTimeout(() => {
+  gzLater(() => {
     if (!GZ || GZ.over) return;
     if (GZ.waveDone >= GZ_RAIN.perWave) { GZ.waveDone = 0; GZ.wave++; toast('موجة ' + fmt(GZ.wave) + ' — أسرع'); try { sfx('level'); } catch (e) {} }
     gzRainNext();
@@ -20447,8 +21029,15 @@ function gzRainMiss() {
     if (fall) { fall.classList.add('boom'); gzBurst(fall.parentElement, 'var(--rose,#E5484D)', 8); }
     const rail = document.getElementById('grail');
     gzShake(rail);
+    /* خسارة حياة: وميض أحمر + شرخ في الأرض + قلب بيتكسر */
+    if (rail) {
+      rail.classList.remove('lostlife'); void rail.offsetWidth; rail.classList.add('lostlife');
+      setTimeout(() => rail.classList.remove('lostlife'), 700);
+      if (!rail.querySelector('.gcrack')) { const c = document.createElement('div'); c.className = 'gcrack'; c.innerHTML = '<svg viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M150 0 L140 14 L156 22 L144 40 M156 22 L176 30 L170 40 M140 14 L118 20 L110 40" /></svg>'; rail.appendChild(c); setTimeout(() => c.remove(), 1400); }
+    }
+    GZ.brkPend = true;
     const line = rail ? rail.querySelector('.gredline') : null;
-    if (line) { line.classList.add('pulse'); setTimeout(() => line.classList.remove('pulse'), 800); }
+    if (line) { line.classList.add('pulse'); gzLater(() => line.classList.remove('pulse'), 800); }
   } catch (e) {}
   gzSnd('boom');
   try { haptic(40); } catch (e) {}
@@ -20457,8 +21046,8 @@ function gzRainMiss() {
   gzBad(w, 'recall', '', 'إيه معنى «' + ISO(w.en || '') + '»؟');
   gzRainShowRight(w);
   gzRainHud();
-  if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'الكلمة عدّت الخط — جرّب تاني.', GZ.score), 800); return; }
-  setTimeout(() => { if (GZ && !GZ.over) gzRainNext(); }, 950);
+  if (GZ.hearts <= 0) { gzLater(() => gzEnd('خلصت القلوب', 'الكلمة عدّت الخط — جرّب تاني.', GZ.score), 800); return; }
+  gzLater(() => { if (GZ && !GZ.over) gzRainNext(); }, 950);
 }
 function gzRainShowRight(w) {
   const bottom = document.getElementById('gbottom');
@@ -20546,7 +21135,7 @@ function gzBossNext() {
     const okb = document.getElementById('gzinok');
     const submit = () => { if (!inp || GZ.answered) return; gzBossAnswer(gzNorm(inp.value) === gzNorm(w.en), inp.value, null); };
     if (okb) okb.addEventListener('click', submit);
-    if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60); }
+    if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); gzLater(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60); }
   } else {
     box.querySelectorAll('[data-gzopt]').forEach((b) => b.addEventListener('click', () => {
       if (GZ.answered) return;
@@ -20577,7 +21166,7 @@ function gzBossAnswer(ok, said, btn, timeout) {
     /* ضربة: ارتداد + رقم ضرر + شرارات + صوت */
     try {
       const bw = document.getElementById('gzbwrap');
-      if (bw) { bw.classList.add('hurt'); setTimeout(() => bw.classList.remove('hurt'), 140); gzBurst(bw, 'var(--rose,#E5484D)', 4); }
+      if (bw) { bw.classList.add('hurt'); gzLater(() => bw.classList.remove('hurt'), 140); gzBurst(bw, 'var(--rose,#E5484D)', 4); }
       /* b388: الرقم المعروض كان محسوب بقاعدة تانية غير الضرر الحقيقي — بقى نفس الرقم */
       const dmgEl = document.getElementById('gzdmg');
       if (dmgEl) { dmgEl.textContent = '−' + arDigits(fmt(dmg)); dmgEl.classList.remove('pop'); void dmgEl.offsetWidth; dmgEl.classList.add('pop'); }
@@ -20593,6 +21182,8 @@ function gzBossAnswer(ok, said, btn, timeout) {
           const sh = document.getElementById('gzshieldg');
           if (sh) sh.classList.add('fly');
           gzBurst(bw, 'var(--violet,#5B34E8)', 12);
+          if (!bw.querySelector('.gzstars')) { const st = document.createElement('span'); st.className = 'gzstars'; st.innerHTML = '<i></i><i></i><i></i>'; bw.appendChild(st); }
+          bw.classList.add('dizzy');
           gzShake(document.querySelector('.gboss'));
           gzSnd('die');
         }
@@ -20604,7 +21195,7 @@ function gzBossAnswer(ok, said, btn, timeout) {
         catch (e) { failNote('نهاية الزعيم', e); gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); }
       };
       GZ.dyingAt = Date.now();
-      setTimeout(finish, 700);
+      gzLater(finish, 700);
       try {
         const bw2 = document.getElementById('gzbwrap');
         if (bw2) bw2.classList.add('gzdying');
@@ -20613,7 +21204,7 @@ function gzBossAnswer(ok, said, btn, timeout) {
       } catch (e) {}
       return;
     }
-    setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 320);
+    gzLater(() => { if (GZ && !GZ.over) gzBossNext(); }, 320);
     return;
   }
   /* غلط أو الوقت خلص */
@@ -20623,11 +21214,16 @@ function gzBossAnswer(ok, said, btn, timeout) {
   if (btn) btn.classList.add('bad');
   Array.from(document.querySelectorAll('[data-gzopt]')).forEach((b) => { if (gzNormAr(b.textContent) === gzNormAr(w.ar)) b.classList.add('good'); });
   /* الزعيم يضحك: يكبر شوية، والقلب اللي ضاع يبقى رمادي */
-  try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('laugh'); setTimeout(() => bw.classList.remove('laugh'), 200); } } catch (e) {}
+  try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('laugh'); gzLater(() => bw.classList.remove('laugh'), 200); } } catch (e) {}
   gzSnd('no');
   gzBossHud();
-  if (GZ.hearts <= 0) { try { gzEnd('الزعيم غلبك', 'خدت ' + fmt(GZ.maxhp - GZ.hp) + ' من ' + fmt(GZ.maxhp) + ' — جرّب تاني.', GZ.score); } catch (e) { gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); } return; }
-  setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 900);
+  if (GZ.hearts <= 0) {
+    /* الزعيم بيحتفل: بيقفز ويضحك، وبعدها شاشة الخسارة */
+    try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('celebrate'); const bb = document.createElement('span'); bb.className = 'gzbubble'; bb.textContent = 'هههه!'; bw.appendChild(bb); } } catch (e) {}
+    gzLater(() => { try { gzEnd('الزعيم غلبك', 'خدت ' + fmt(GZ.maxhp - GZ.hp) + ' من ' + fmt(GZ.maxhp) + ' — جرّب تاني.', GZ.score); } catch (e) { gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); } }, 1100);
+    return;
+  }
+  gzLater(() => { if (GZ && !GZ.over) gzBossNext(); }, 900);
 }
 
 /* ================= b352: مصادر بنود المهارات (من بيانات الحلقات، بدون موديل) ================= */
@@ -20637,7 +21233,8 @@ function gzSecOk(L) {
   try {
     const s = gameSec();
     const ck = String((L && (L.course_key || L.course)) || '');
-    return s === 'zero' ? ck === 'zero' : ck !== 'zero';
+    /* وضع المنصة مفيهوش دروس الكتاب خالص · وضع الكتاب بياخد حلقاته */
+    return s === 'book';
   } catch (e) { return true; }
 }
 function gzSecTag() { try { return gameSec(); } catch (e) { return 'book'; } }
@@ -20689,7 +21286,7 @@ function gzFixItem(it) {
 function gzGrammarItems() {
   /* b374: كان بياخد دروس القواعد من الكتاب كله مهما كان القسم — بقى بقسمه */
   if (!GZD.gq || GZD.gqSec !== gzSecTag()) {
-    GZD.gq = gzBookExercises((L) => gzSecOk(L) && (gzSecTag() === 'zero' || String(L.course_key || '') === 'grammar'));
+    GZD.gq = gzBookExercises((L) => gzSecOk(L) && String(L.course_key || '') === 'grammar');
     GZD.gqSec = gzSecTag();
   }
   return GZD.gq;
@@ -20795,12 +21392,10 @@ function gameSentencePool(sec) {
   if (GZD.ls[key]) return GZD.ls[key];
   let list = [];
   try {
-    if (S1 === 'zero') {
-      list = (typeof bookSentList === 'function' ? bookSentList() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, ep: x.ep, src: 'من الكتاب' }));
-      if (list.length < 8) list = (typeof sentFlat === 'function' ? sentFlat() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, u: x.u, src: 'من المنصة' }));
-    } else {
-      list = (typeof bookSentList === 'function' ? bookSentList() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, ep: x.ep, src: 'من الكتاب' }));
-    }
+    /* وضع الكتاب: جمل الحلقات بس · وضع المنصة: جمل المنصة بس */
+    list = S1 === 'book'
+      ? (typeof bookSentList === 'function' ? bookSentList() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, ep: x.ep, src: 'من الكتاب' }))
+      : (typeof sentFlat === 'function' ? sentFlat() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, u: x.u, src: 'من المنصة' }));
   } catch (e) { list = []; }
   const seen = {}, out = [];
   list.forEach((x) => {
@@ -20825,6 +21420,15 @@ function gzSkillInit() {
   const conf = GZ_SK[k] || GZ_SK.gq;
   GZ.hearts = conf.hearts; GZ.qn = 0; GZ.combo = 0; GZ.qend = 0; GZ.answered = false; GZ.cur = null;
   const pool = gzSkillPool(k);
+  /* وضع المنصة مفيهوش دروس الكتاب: اللعبة دي بتتلعب من وضع الكتاب بس */
+  if (pool.length < 4 && gzSecTag() === 'platform') {
+    gzBody(`<div class="gzq gzdone">
+      <p class="h1" style="text-align:center">اللعبة دي في وضع الكتاب</p>
+      <p class="sub" style="text-align:center;margin-top:6px">وضع المنصة بيعرض محتوى المنصة بس. حوّل لوضع الكتاب من الإعدادات عشان تلعبها.</p>
+      <button class="btn primary full" data-go="settings" style="margin-top:14px">افتح الإعدادات</button>
+    </div>`);
+    return;
+  }
   if (pool.length < 4) {
     gzBody(`<div class="gzq gzdone">
       <p class="h1" style="text-align:center">${(k === 'rd' && gzSecTag() === 'zero') ? 'مفيش قصص قراءة في مستوى الصفر' : 'اللعبة دي لسه مقفولة'}</p>
@@ -20980,14 +21584,14 @@ function gzSkillAnswer(ok, said, btn, timeout) {
     } catch (e) {}
   }
   gzSkillHud();
-  if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'جرّب تاني — كل جولة أسئلة جديدة.', GZ.score), 700); return; }
+  if (GZ.hearts <= 0) { gzLater(() => gzEnd('خلصت القلوب', 'جرّب تاني — كل جولة أسئلة جديدة.', GZ.score), 700); return; }
   /* b373: هدف الجولة — فوز عند الوصول للهدف */
   const _goal = (GZ_SK[GZ.k] || {}).goal || 0;
   if (_goal && GZ.qn >= _goal) {
-    setTimeout(() => gzEnd('خلصت الجولة ✓', 'أجبت ' + fmt(GZ.qn) + ' سؤال · ' + fmt(GZ.ok) + ' صح · ' + fmt(GZ.bad) + ' غلط.', GZ.score), 700);
+    gzLater(() => gzEnd('خلصت الجولة ✓', 'أجبت ' + fmt(GZ.qn) + ' سؤال · ' + fmt(GZ.ok) + ' صح · ' + fmt(GZ.bad) + ' غلط.', GZ.score), 700);
     return;
   }
-  setTimeout(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1800);
+  gzLater(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1800);
 }
 
 /* ================= b353: الألعاب الزيادة ================= */
@@ -21068,7 +21672,7 @@ function gzPairsPick(i, btn) {
   GZ.open = [];
   const same = a.c.id === b.c.id && a.c.side !== b.c.side;
   GZ.answered = true;
-  setTimeout(() => {
+  gzLater(() => {
     if (!GZ || GZ.over) return;
     if (same) {
       GZ.done[a.c.id] = 1; GZ.combo++; GZ.ok++; GZ.score += 15;
@@ -21082,7 +21686,7 @@ function gzPairsPick(i, btn) {
       a.btn.innerHTML = '<span class="gcardface">؟</span>'; b.btn.innerHTML = '<span class="gcardface">؟</span>';
       gzSnd('no');
       /* b378: القلوب كانت معروضة ومش شغالة — الغلطة بقت تنقّص قلب */
-      if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'لمّيت ' + fmt(Object.keys(GZ.done).length) + ' من ٤ أزواج — جرّب تاني.', GZ.score), 600); return; }
+      if (GZ.hearts <= 0) { gzLater(() => gzEnd('خلصت القلوب', 'لمّيت ' + fmt(Object.keys(GZ.done).length) + ' من ٤ أزواج — جرّب تاني.', GZ.score), 600); return; }
     }
     GZ.answered = false;
     gzSkillHud();
@@ -21096,14 +21700,13 @@ function gzSoundsInit() {
   GZ_T = setInterval(() => { if (GZ && GZ.k === 'ss' && !GZ.over) gzSkillTick(); }, 200);
 }
 function gzPhonicsWords() {
-  /* b374: قسم «من الصفر» بيلعب كلمات الصفر، والكتاب بيلعب الصوتيات */
+  /* وضع المنصة مفيهوش كلمات الكتاب (الصوتيات من الكتاب) */
+  if (gzSecTag() !== 'book') return [];
   if (GZD.ss && GZD.ssSec === gzSecTag()) return GZD.ss;
   GZD.ssSec = gzSecTag();
   const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
   const out = [];
-  const _pick = gzSecTag() === 'zero'
-    ? (id) => String((BL[id] || {}).course_key) === 'zero'
-    : (id) => String((BL[id] || {}).course_key) === 'phonics';
+  const _pick = (id) => String((BL[id] || {}).course_key) === 'phonics';
   Object.keys(BL).filter(_pick).forEach((id) => {
     ((BL[id].words || [])).forEach((w) => {
       const en = String((w && w.en) || '').trim();
@@ -21285,7 +21888,7 @@ function gzMatchTypeBoard(words) {
           gzEnd('خلصت المطابقة', `${fmt(GZ.b)} لوحات في ${fmt(secs)} ثانية.`, GZ.score);
         } else {
           GZ_LOCK = true;
-          setTimeout(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420);
+          gzLater(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420);
         }
       }
     } else {
@@ -21302,11 +21905,11 @@ function gzMatchTypeBoard(words) {
           row.appendChild(k);
         }
         GZ.rowDone[i] = 1;
-        setTimeout(() => { if (row) row.classList.remove('bad'); }, 500);
+        gzLater(() => { if (row) row.classList.remove('bad'); }, 500);
         if (Object.keys(GZ.rowDone).length >= words.length) {
           GZ.b++;
           if (GZ.b >= GZ_MATCH.boards) { const secs = Math.round(gzMatchElapsed() / 1000); gzEnd('خلصت المطابقة', `${fmt(GZ.b)} لوحات في ${fmt(secs)} ثانية.`, GZ.score); }
-          else { GZ_LOCK = true; setTimeout(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420); }
+          else { GZ_LOCK = true; gzLater(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420); }
         }
       }
       gzMatchTick();
