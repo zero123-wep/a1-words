@@ -402,6 +402,11 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 .sec.cur{color:var(--on-violet);background:var(--tint-violet);border-color:var(--tint-violet-line)}
 .sec.past{opacity:.55}
 .run{margin-top:16px;display:flex;flex-direction:column;align-items:center;width:100%}
+/* b275: كارت السؤال كان في نص الشاشة والفراغ تحته لآخرها — الكارت بيلزق تحت
+   والكلمة تفضل في نص المساحة الفاضية فوقه، زي شاشة التمرين */
+.run.wordrun{min-height:calc(100dvh - 360px);justify-content:center}
+.run.wordrun>.card{margin-top:auto !important}
+.run.wordrun>.row{margin-top:auto !important}
 .run .q{font-size:19px;font-weight:800;text-align:center;line-height:1.5;margin:0 0 12px}
 .opts{display:grid;gap:9px;width:100%;margin-top:12px}
 .opt{width:100%;padding:15px;border-radius:var(--r-row);font-family:inherit;font-size:14.5px;font-weight:700;text-align:center;cursor:pointer;
@@ -1600,7 +1605,9 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .boitem:last-child{border-bottom:0}
 .boq{display:flex;gap:8px;align-items:flex-start}
 .boq .ben{flex:1;font-size:14.5px;line-height:1.7;font-weight:700}
-.boopts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 30px}
+/* b275: الخيارات المطبوعة بتدّي الإجابة — بتظهر بعد ما يجاوب بس، وبترتيب a · b · c من الشمال */
+.boopts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 30px;direction:ltr;justify-content:flex-start}
+.bophint{margin:8px 0 0 30px;font-size:12px;font-weight:700;color:var(--muted)}
 .boopts span{font-size:12.5px;font-weight:700;color:var(--ink2);border:1px solid var(--line2);border-radius:var(--r-row);padding:5px 9px;background:var(--surface)}
 .boprint{margin:8px 0 0 30px;font-size:12px;font-weight:700;color:var(--mint-ink)}
 .borow{display:flex;gap:8px;align-items:center;margin-top:10px}
@@ -1841,7 +1848,9 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
 
 /* ===== b124: هيكل التمرين — شاشة واحدة = سؤال واحد ===== */
 /* b272: الفراغ اللي تحت الاختيارات — الحشو ٨٦px فوق الـnav كان بيسيب نص الشاشة فاضي */
-.dr{display:flex;flex-direction:column;min-height:calc(100dvh - 210px);gap:0;padding-bottom:6px}
+/* b275: جوّه شاشة الجلسة الـ.dr كان واقف على ١٠٠dvh-٢١٠px والفراغ تحته لآخر الشاشة —
+   بقى يتمدد على الأب (flex:1) وشيت الاختيارات يلزق تحت (drfoot margin-top:auto) */
+.dr{display:flex;flex-direction:column;flex:1 1 auto;min-height:calc(100dvh - 210px);gap:0;padding-bottom:6px}
 .drbar{display:flex;gap:4px;align-items:center;margin-top:2px}
 .drbar i{flex:1 1 0;height:4px;border-radius:var(--r-pill);background:var(--track)}
 /* b274: القطعة اللي بتقول «إنت فين» كانت بشفافية ٠٫٥ — بقت كاملة، واللي فات بيخف */
@@ -14579,10 +14588,14 @@ function bookPanelBody(L, panel, n, id) {
       const num = (it.given_number != null) ? it.given_number
         : (it.text ? '' : (_printedNum ? '' : (it.n != null ? it.n : i + 1)));
       const q = it.text || it.q || '';
-      const opts = (it.options || []).length
+      /* b275: خيارات الكتاب ومثاله المطبوع بيدّوا الإجابة — مايظهروش غير بعد ما يكتب إجابته
+         ويقيّمها الكوتش. قبل كده مفيش ولا خيار ظاهر، والمستخدم ينتج إجابته بنفسه. */
+      const _revealed = !!st.say || !!st.fail;
+      const _hasOpts = (it.options || []).length > 0;
+      const opts = (_revealed && _hasOpts)
         ? `<div class="boopts">${(it.options || []).map((o) => `<span dir="ltr">${escH(o)}</span>`).join('')}</div>`
-        : '';
-      const printed = it.answer ? `<div class="boprint">مثال من الكتاب: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
+        : ((_hasOpts || it.answer) ? '<div class="bophint">خيارات الكتاب هتظهر بعد ما تجاوب وتقيّم إجابتك</div>' : '');
+      const printed = (it.answer && _revealed) ? `<div class="boprint">مثال من الكتاب: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
       const given = it.given_number != null ? '<span class="bgiven">رقم من الكتاب</span>' : '';
       const fb = st.busy ? '<div class="bofb wait">…</div>'
         : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
@@ -21587,10 +21600,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.548';
+const APP_VER = '5.549';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '34ff6e6';
+const BUILD_SHA = 'ad57885';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

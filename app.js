@@ -12689,10 +12689,14 @@ function bookPanelBody(L, panel, n, id) {
       const num = (it.given_number != null) ? it.given_number
         : (it.text ? '' : (_printedNum ? '' : (it.n != null ? it.n : i + 1)));
       const q = it.text || it.q || '';
-      const opts = (it.options || []).length
+      /* b275: خيارات الكتاب ومثاله المطبوع بيدّوا الإجابة — مايظهروش غير بعد ما يكتب إجابته
+         ويقيّمها الكوتش. قبل كده مفيش ولا خيار ظاهر، والمستخدم ينتج إجابته بنفسه. */
+      const _revealed = !!st.say || !!st.fail;
+      const _hasOpts = (it.options || []).length > 0;
+      const opts = (_revealed && _hasOpts)
         ? `<div class="boopts">${(it.options || []).map((o) => `<span dir="ltr">${escH(o)}</span>`).join('')}</div>`
-        : '';
-      const printed = it.answer ? `<div class="boprint">مثال من الكتاب: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
+        : ((_hasOpts || it.answer) ? '<div class="bophint">خيارات الكتاب هتظهر بعد ما تجاوب وتقيّم إجابتك</div>' : '');
+      const printed = (it.answer && _revealed) ? `<div class="boprint">مثال من الكتاب: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
       const given = it.given_number != null ? '<span class="bgiven">رقم من الكتاب</span>' : '';
       const fb = st.busy ? '<div class="bofb wait">…</div>'
         : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
@@ -19697,7 +19701,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.548';
+const APP_VER = '5.549';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
