@@ -4865,7 +4865,7 @@ function runTop() {
   const skills = SKILLS.filter(([k]) => r.steps.some((s) => s.sec === k));
   const due = r.kind === 'review' && r.src === 'due' ? dueWords().length : 0;
   return `<div class="between"><button class="spk" data-quit>${ico('x', 17)}</button>
-      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : r.kind === 'review' ? (r.src === 'new' ? 'كلمات جديدة' : r.src === 'book' ? 'دفتر الأخطاء' : 'مراجعة') : 'تمرين'} · ${fmt(r.i + 1)} من ${fmt(r.steps.length)}</span></div>
+      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : r.kind === 'review' ? (r.src === 'new' ? 'كلمات جديدة' : r.src === 'book' ? 'دفتر الأخطاء' : 'مراجعة') : 'تمرين'} · ${fmt(runStepPos(r))} من ${fmt(runStepAll(r))}</span></div>
     <div class="row" style="gap:8px;margin-top:10px;align-items:center">
       ${stageStrip()}
       ${due ? `<span class="duechip">${cnt(due, 'word')} مستحقة</span>` : ''}
@@ -5287,6 +5287,20 @@ function grammarRuleCard(g) {
     ${g.explain.map((l, i) => arEnBlock(l).replace('margin-top:10px', 'margin-top:' + (i ? 8 : 10) + 'px')).join('')}
     ${g.table ? `<div style="margin-top:10px">${gGuideTable(g.table)}</div>` : ''}
   </div>`;
+}
+/* b193: العدّاد كان بيقيس على طول المصفوفة الحيّة — خطوات التثبيت بتتزقّد فالمقام بيكبر
+   والتلميذ شايف «٦ من ٢٠» وبعدها «١٢ من ٢٣». الخطوات المضافة مبتتحسبش. */
+function runStepAll(r) {
+  try {
+    const planned = (r.steps || []).filter((s) => !s.added).length;
+    return Math.max(planned, r.total || 0, 1);
+  } catch (e) { return 1; }
+}
+function runStepPos(r) {
+  try {
+    const done = (r.steps || []).slice(0, Math.max(0, r.i)).filter((s) => !s.added).length;
+    return Math.min(done + 1, runStepAll(r));
+  } catch (e) { return 1; }
 }
 function screenRun() {
   const r = RUN;
@@ -18602,7 +18616,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.474';
+const APP_VER = '5.475';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -19582,7 +19596,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
         bookAdd(w.id, { q: 'إيه معنى «' + ISO(w.en || '') + '»؟', said: optText(it.opts && it.opts[+b.dataset.vopt]), right: w.ar || w.en || '', kind: 'كلمة', reason: '' });
         sfx('no'); haptic([18, 40, 18]);
         /* الغلط: بطاقة التعليم ترجع في نفس الجلسة، وبعدها السؤال تاني — مرة واحدة بس */
-        if (!it.retried) RUN.steps.splice(Math.min(RUN.i + 2, RUN.steps.length), 0, { ...it, teach: true, retried: true, req: true });
+        if (!it.retried) RUN.steps.splice(Math.min(RUN.i + 2, RUN.steps.length), 0, { ...it, teach: true, retried: true, req: true, added: true });
       }
       RUN.i++; RUN.picked = null; RUN.built = []; RECURL = null; RUN.verify = null;
       if (RUN.i >= RUN.steps.length) finishRun(); else render();

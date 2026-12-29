@@ -587,7 +587,8 @@ check('جلسة الكلمات الجديدة: صفر أسئلة — تعليم 
 
 check('الغلط بيرجّع بطاقة التعليم في نفس الجلسة في المحركين', () => {
   assert(/sess\.q\.splice\(sess\.i \+ 1, 0, \{ \.\.\.w, teach: true, req: true, retried: true, rev: true \}\)/.test(html), 'جلسة الكلمات مش بترجّع التعليم بعد الغلط');
-  assert(/RUN\.steps\.splice\(Math\.min\(RUN\.i \+ 2, RUN\.steps\.length\), 0, \{ \.\.\.it, teach: true, retried: true, req: true \}\)/.test(html), 'جلسة المراجعة مش بترجّع التعليم بعد الغلط');
+  /* b193: الخطوة المضافة بتتعلم added:true عشان عدّاد التمرين ما يحسبهاش */
+  assert(/RUN\.steps\.splice\(Math\.min\(RUN\.i \+ 2, RUN\.steps\.length\), 0, \{ \.\.\.it, teach: true, retried: true, req: true, added: true \}\)/.test(html), 'جلسة المراجعة مش بترجّع التعليم بعد الغلط');
   assert(/retried/.test(html), 'مفيش سقف للإعادة' );
   return 'المحركين متطابقين';
 });
@@ -5246,4 +5247,14 @@ check('b192/٢٤: موضع الإجابة الصح متوازن جوّه كل ع
   assert(src.indexOf('steps.map(balItem)') >= 0 && src.indexOf('shuffleIn(items.map(balItem))') >= 0, 'مش متوصّل على الجولة والاختبار');
   assert(src.indexOf('const b = balancedOrder(it.opts.slice(), it.a);') >= 0, 'varyItem مش على التوازن');
   return 'توازن لكل n + متوصّل على ٣ بناة';
+});
+
+/* ===== b193 ===== */
+check('b193/بند٥: عدّاد التمرين ثابت — الخطوات المضافة مش بتكبر المقام', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function runStepAll(') >= 0 && src.indexOf('function runStepPos(') >= 0, 'مفيش عدّاد مخطط');
+  assert(src.indexOf('${fmt(r.i + 1)} من ${fmt(r.steps.length)}') < 0, 'العدّاد لسه على المصفوفة الحيّة');
+  assert(src.indexOf('fmt(runStepPos(r))} من ${fmt(runStepAll(r))') >= 0, 'العدّاد مش بيستخدم الدوال');
+  assert(/req: true, added: true \}/.test(src), 'الخطوة المضافة مش معلمة added');
+  return 'المقام ثابت والخطوات المضافة مش بتتحسب';
 });
