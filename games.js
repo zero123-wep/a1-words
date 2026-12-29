@@ -165,7 +165,6 @@ function gzBossSvg(pct) {
         <path d="M128 60 l8 4 v9 q0 8 -8 12 q-8 -4 -8 -12 v-9 z" fill="#B9A9FF" opacity=".55"/>
       </g>
     </svg>
-    <i class="gzdmg" id="gzdmg"></i>
   </div>`;
 }
 let GZ = null;        /* الجولة الشغالة */
@@ -369,7 +368,42 @@ function gzScreen(k) {
   </div></div>`;
 }
 function gzHud(html) { const e = document.getElementById('gzhud'); if (e) e.innerHTML = html; }
-function gzBody(html) { const e = document.getElementById('gzbody'); if (e) e.innerHTML = html; return e; }
+/* b361: مخرج لأي سؤال صوتي — بعد سماع واحد، الطالب يقدر يشوف الكلمة */
+/* b362: مستمع واحد على مستوى المستند — يشتغل في كل لعبة مهما كانت الحاوية */
+try {
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-reveal]') : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const word = b.getAttribute('data-reveal') || '';
+    const say = document.getElementById('gzsay') || document.getElementById('gzsay2') || document.getElementById('gzsay3');
+    if (say) {
+      say.classList.add('revealed');
+      say.innerHTML = '<span class="en" dir="ltr" style="font-size:18px;font-weight:800">' + word.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</span>';
+    }
+    b.remove();
+  }, true);
+} catch (e) {}
+function gzWireReveal(root) {
+  try {
+    const box = root || document;
+    box.querySelectorAll('[data-reveal]').forEach((b) => {
+      if (b.dataset.wired) return;
+      b.dataset.wired = '1';
+      b.addEventListener('click', () => {
+        const word = b.getAttribute('data-reveal') || '';
+        const say = document.getElementById('gzsay') || document.getElementById('gzsay2') || document.getElementById('gzsay3');
+        if (say) {
+          say.classList.add('revealed');
+          say.innerHTML = '<span class="en" dir="ltr" style="font-size:18px;font-weight:800">' + word.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</span>';
+        }
+        b.remove();
+      });
+    });
+  } catch (e) {}
+}
+function gzBody(html) { const e = document.getElementById('gzbody'); if (e) { e.innerHTML = html; gzWireReveal(e); } return e; }
 /* b360: لو الشاشة فضيت والجولة لسه شغالة — نبنيها تاني بدل ما الطالب يقعد على بياض */
 setInterval(() => {
   try {
@@ -604,7 +638,9 @@ function gzAskHtml(w, opts) {
   if (kind === 'type') {
     html = `<div class="gzbig ar">${escH(w.ar)}</div><div class="sub" style="text-align:center">اكتب الكلمة الإنجليزية</div>`;
   } else if (kind === 'listen') {
-    html = `<button class="gzsay" id="gzsay">${IC.vol}<span>اسمع تاني</span></button><div class="sub" style="text-align:center">اسمع الكلمة واختار معناها</div>`;
+    html = `<button class="gzsay" id="gzsay">${IC.vol}<span>اسمع تاني</span></button>
+      <button type="button" class="gzreveal" id="gzreveal" data-reveal="${escH(String(w.en || ''))}">مش سامع؟ اعرض الكلمة</button>
+      <div class="sub" style="text-align:center">اسمع الكلمة واختار معناها</div>`;
   } else {
     html = `<div class="gzbig" dir="ltr">${escH(w.en)}</div><div class="sub" style="text-align:center">إيه معناها؟</div>`;
   }
@@ -769,7 +805,7 @@ function gzBossInit() {
   GZ.hp = GZ_BOSS.hp; GZ.maxhp = GZ_BOSS.hp; GZ.hearts = GZ_BOSS.hearts;
   GZ.qn = 0; GZ.combo = 0; GZ.powers = { freeze: 0, hide: 0, crit: 0 }; GZ.crit = 0; GZ.qend = 0;
   gzBody(`<div class="gboss">
-    <div class="gbosshead"><span class="gzbossico">${IC.shield}</span><b>الزعيم</b><span class="kbd" id="gzhptxt"></span></div>
+    <div class="gbosshead"><span class="gzbossico">${IC.shield}</span><b>الزعيم</b><span class="kbd" id="gzhptxt"></span><i class="gzdmg2" id="gzdmg"></i></div>
     ${gzBossSvg(100)}
     <div class="ghp"><i id="ghpbar"></i></div>
     <div class="gqtimer"><i id="gqbar"></i></div>
@@ -1072,7 +1108,8 @@ function gzSkillNext() {
   } else if (k === 'ls') {
     const opts = shuffle([it].concat(shuffle(pool.filter((x) => x.id !== it.id)).slice(0, 3)));
     box.innerHTML = `<div class="gzq">
-      <button class="btn primary full" id="gzsay2" style="margin-bottom:10px">${ico('vol', 18)} اسمع الجملة</button>
+      <button class="btn primary full" id="gzsay2" style="margin-bottom:6px">${ico('vol', 18)} اسمع الجملة</button>
+      <button type="button" class="gzreveal" data-reveal="${esc(it.en)}">مش سامع؟ اعرض الكلمة</button>
       <div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}" dir="ltr" style="direction:ltr;text-align:left;unicode-bidi:isolate">${esc(o.en)}</button>`).join('')}</div>
     </div>`;
     const say = () => { try { speak(it.en); } catch (e) {} };
@@ -1319,7 +1356,8 @@ function gzSoundsNext() {
   const box = document.getElementById('gqbody');
   if (!box) return;
   box.innerHTML = `<div class="gzq">
-    <button class="btn primary full" id="gzsay3" style="margin-bottom:10px">${ico('vol', 18)} اسمع الكلمة</button>
+    <button class="btn primary full" id="gzsay3" style="margin-bottom:6px">${ico('vol', 18)} اسمع الكلمة</button>
+    <button type="button" class="gzreveal" data-reveal="${String(w.en).replace(/"/g, '&quot;')}">مش سامع؟ اعرض الكلمة</button>
     <div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}" dir="ltr" style="direction:ltr;text-align:left;unicode-bidi:isolate">${String(o.en)}</button>`).join('')}</div>
   </div>`;
   const say = () => { try { speak(w.en); } catch (e) {} };
