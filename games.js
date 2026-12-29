@@ -329,7 +329,7 @@ function gzHub() {
     ${['word', 'skill'].map((fam) => {
       const keys = Object.keys(GAMES).filter((k) => gameFamily(k) === fam);
       if (!keys.length) return '';
-      return `<div class="sect" style="margin:16px 0 8px"><span class="st">${fam === 'word' ? 'ألعاب الكلمات' : 'ألعاب المهارات'}</span><span class="kbd">${fam === 'word' ? 'كلمات' : 'قواعد · استماع · كتابة · قراءة'}</span></div>
+      return `<div class="sect" style="margin:16px 0 8px"><span class="st">${fam === 'word' ? 'ألعاب الكلمات' : 'ألعاب المهارات'} · ${fmt(keys.length)}</span><span class="kbd">${fam === 'word' ? 'كلمات' : 'قواعد · استماع · كتابة · قراءة'}</span></div>
       <div class="gzlist">
         ${keys.map((k) => {
           const g = GAMES[k];

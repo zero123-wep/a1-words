@@ -2878,6 +2878,29 @@ function segKJ(cur) {
    الترتيب بترتيب الحلقات، والكلمة الجديدة بتاخد معرّف b:<lesson>:<i>. */
 const ZW = { list: null, bankIds: null };
 function zNorm(x) { return String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9' ]/g, '').replace(/\s+/g, ' ').trim(); }
+/* ===== b359: فهرس صور كتاب الصفر — ٢٩٨ صورة بمفتاح الحلقة+الكلمة ===== */
+function zImgOf(lid, en) {
+  try {
+    const M = (typeof ZIMG !== 'undefined' && ZIMG && ZIMG.map) ? ZIMG.map : {};
+    const ep = String(lid || '');
+    const k1 = ep + '|' + String(en || '').trim();
+    if (M[k1]) return M[k1];
+    /* لو الحلقة مش مطابقة، أول صورة بنفس الكلمة من أي حلقة */
+    const low = String(en || '').trim().toLowerCase();
+    const hit = Object.keys(M).filter((k) => k.split('|')[1] && k.split('|')[1].toLowerCase() === low)[0];
+    if (hit) return M[hit];
+  } catch (e) {}
+  return '';
+}
+function zImgCover(lid, en) {
+  try {
+    const C = (typeof ZIMG !== 'undefined' && ZIMG && ZIMG.cover) ? ZIMG.cover : [];
+    const k = String(lid || '') + '|' + String(en || '').trim();
+    if (C.indexOf(k) >= 0) return true;
+    const low = String(en || '').trim().toLowerCase();
+    return C.some((x) => String(x.split('|')[1] || '').toLowerCase() === low);
+  } catch (e) { return false; }
+}
 function zeroWordList() {
   if (ZW.list) return ZW.list;
   const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
@@ -2902,7 +2925,9 @@ function zeroWordList() {
         if (ids[id]) return;
         ids[id] = 1;
         out.push({ id: id, en: en, ar: ar, ep: lid, n: Number((BL[lid] || {}).n) || 0, t: 'التعلم من الصفر', pr: String((w && w.sound) || ''), bank: !!b,
-          img: String((w && (w.image_drawing || w.image_card)) || (typeof WIMG !== 'undefined' && WIMG && WIMG[en]) || (typeof WIMG !== 'undefined' && WIMG && WIMG[en.toLowerCase()]) || '') });
+          /* b359: الصورة بمفتاح episode|word الأول (عشان الكلمات المكررة بين الحلقات) */
+          img: String((w && (w.image_drawing || w.image_card)) || zImgOf(lid, en) || ''),
+          imgFit: zImgCover(lid, en) ? 'cover' : 'contain' });
       });
     });
   ZW.list = out;
@@ -3014,7 +3039,7 @@ function screenZeroWords() {
         <div class="between"><b style="font-size:15px">حلقة ${fmt(L.n || 0)}</b><span class="kbd">${fmt(done)} من ${fmt(ws.length)}</span></div>
         <div style="margin-top:8px">${ws.map((w) => `<div class="between" style="padding:5px 0;border-top:1px solid var(--line);gap:8px">
           <span style="display:flex;align-items:center;gap:8px;min-width:0">
-            ${w.img ? `<img src="${escH(w.img)}" alt="" loading="lazy" style="width:88px;height:60px;border-radius:var(--r-card);object-fit:contain;background:var(--surface2);flex:0 0 auto">` : ''}
+            ${w.img ? `<img src="${escH(w.img)}" alt="" loading="lazy" style="width:88px;height:60px;border-radius:var(--r-card);object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'};background:var(--surface2);flex:0 0 auto">` : ''}
             <span class="en" dir="ltr" style="font-weight:800;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;unicode-bidi:isolate">${escH(w.en)}</span>
           </span><span class="kbd">${escH(w.ar)}</span></div>`).join('')}</div>
         <button class="btn ghost full" style="margin-top:10px;padding:11px" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>
@@ -20846,10 +20871,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.631';
+const APP_VER = '5.632';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '30403691';
+const BUILD_SHA = '14448b0b';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -20896,6 +20921,7 @@ function parseHash(hIn) {
   if (h === 'chat') return { name: 'talk' };   /* b326: اللينك القديم كان ٤٠٤ */
   if (h === 'skills') return { name: 'skills' };
   if (h.startsWith('course/')) return { name: 'course', key: h.slice(7) };
+  if (h === 'course' || h === 'courses') return { name: 'skills' };   /* b358: #/course من غير مفتاح = صفحة المهارات */
   if (h === 'book') return { name: 'book' };
   /* b124: روابط محفوظة كانت 404 — rp وpron مسجّلين في الرسم بس مش في قراءة الهاش */
   if (h.startsWith('bl/')) { const a = h.slice(3).split('/'); return { name: 'bl', id: a[0], at: +a[1] || 0 }; }
@@ -23743,7 +23769,7 @@ function gzHub() {
     ${['word', 'skill'].map((fam) => {
       const keys = Object.keys(GAMES).filter((k) => gameFamily(k) === fam);
       if (!keys.length) return '';
-      return `<div class="sect" style="margin:16px 0 8px"><span class="st">${fam === 'word' ? 'ألعاب الكلمات' : 'ألعاب المهارات'}</span><span class="kbd">${fam === 'word' ? 'كلمات' : 'قواعد · استماع · كتابة · قراءة'}</span></div>
+      return `<div class="sect" style="margin:16px 0 8px"><span class="st">${fam === 'word' ? 'ألعاب الكلمات' : 'ألعاب المهارات'} · ${fmt(keys.length)}</span><span class="kbd">${fam === 'word' ? 'كلمات' : 'قواعد · استماع · كتابة · قراءة'}</span></div>
       <div class="gzlist">
         ${keys.map((k) => {
           const g = GAMES[k];
