@@ -5513,12 +5513,12 @@ check('b212/٤٥: نوع الدفتر قايمة مقفولة والترجمة �
 /* ===== b213 ===== */
 check('b213/٤٦: الخروج بيقفل الشاشة قبل ما signOut يرجع', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const i = src.indexOf('CloudAuth.signOut()');
-  assert(i > 0, 'مسار الخروج مش موجود');
-  const before = src.slice(Math.max(0, i - 320), i);
-  assert(before.indexOf("AUTH = { view: 'in', busy: true") >= 0, 'الشاشة مش بتتقفل قبل الخروج');
-  assert(before.indexOf('render();') >= 0, 'مفيش رسم فوري قبل الخروج');
-  return 'صفر لحظي';
+  const k = src.indexOf('S.signingOut = true;');
+  assert(k > 0, 'مفيش فلاج خروج');
+  const seg = src.slice(k, k + 900);
+  assert(seg.indexOf("AUTH = { view: 'in', busy: true") >= 0, 'الشاشة مش بتتقفل قبل الخروج');
+  assert(seg.indexOf('CloudAuth.signOut()') >= 0, 'الفلاج مش قبل النداء');
+  return 'الشاشة بتتقفل قبل النداء';
 });
 
 /* ===== b214 ===== */
@@ -5530,4 +5530,13 @@ check('b214/٤٧: عدّاد الغلطة رقم مش نص', () => {
   const fn = src.slice(i, i + 900);
   assert(fn.indexOf('Number.isFinite(_c)') >= 0, 'مفيش تنظيف للصفوف القديمة');
   return 'c رقم دايمًا';
+});
+
+check('b215/٤٨: مفيش render بيرسم الشاشة القديمة ساعة الخروج', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function render()');
+  const fn = src.slice(i, i + 240);
+  assert(fn.indexOf('if (S && S.signingOut) return;') >= 0, 'render مش بيتخرج ساعة الخروج');
+  assert(src.indexOf("_ap.innerHTML = ''") >= 0, 'المحتوى مش بيتمسح');
+  return 'صفر رسم للقديم';
 });

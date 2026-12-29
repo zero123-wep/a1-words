@@ -3543,6 +3543,8 @@ function watchArabicDigits() {
   } catch (e) {}
 }
 function render() {
+  /* b215: ساعة الخروج مفيش حاجة ترسم الشاشة القديمة تاني — أي render بيتخرج فورًا */
+  if (S && S.signingOut) return;
   renderCore();
   try { fixArabicDigits(); } catch (e) {}
   try { fixA1Tokens(); } catch (e) {}
@@ -3734,9 +3736,13 @@ function accDo(kind) {
   if (kind === 'out') {
     /* b213: شاشة الحساب القديم كانت تفضل ظاهرة لحد ما signOut يرجع (~٦٠٠ms) — على جهاز مشترك
        اللي واقف جنبه بيشوف الاسم وعدد غلطاته بعد ما المستخدم قفل. الشاشة تتقفل فورًا. */
+    S.signingOut = true;
     AUTH = { view: 'in', busy: true, err: '', mail: '', name: '', done: null };
-    try { render(); } catch (e) {}
-    CloudAuth.signOut().then(() => { AUTH.busy = false; accMsg('خرجت. تقدمك على الجهاز زي ما هو.'); render(); }).catch(() => { AUTH.busy = false; render(); });
+    /* b215: بنمسح المحتوى نفسه — مش بس بنرسم شاشة الدخول. أي حاجة كانت هترسم القديم بترجع فورًا */
+    try { const _ap = document.getElementById('app'); if (_ap) _ap.innerHTML = ''; } catch (e) {}
+    try { renderCore(); } catch (e) {}
+    const _done = () => { S.signingOut = false; AUTH.busy = false; render(); };
+    CloudAuth.signOut().then(() => { S.signingOut = false; AUTH.busy = false; accMsg('خرجت. تقدمك على الجهاز زي ما هو.'); render(); }).catch(_done);
     return;
   }
   if (kind === 'sync') {
@@ -18653,7 +18659,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.491';
+const APP_VER = '5.492';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
