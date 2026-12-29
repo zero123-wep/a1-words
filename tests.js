@@ -7214,3 +7214,13 @@ check('logic-a: الإعدادات — كروت المطوّر (أسماء ال�
   assert(seg.indexOf('font-size:13.5px') < 0, 'عناوين الإعدادات لسه بحجم 13.5');
   return 'الإعدادات: كروت المطوّر مقفولة · الخط موحّد';
 });
+
+check('logic-a: ٤٠٤ — الصفحة مابتعرضش المسار الخام للعضو (بس رسالة وزر رجوع)', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('function screenNotFound(path) {');
+  const j = a.indexOf('\n}\n', i);
+  const seg = a.slice(i, j);
+  assert(i > 0 && seg.indexOf('bdi(') < 0, 'المسار الخام لسه بيتعرض في ٤٠٤');
+  assert(seg.indexOf('data-go="home"') > 0, 'زر الرجوع للرئيسية ناقص');
+  return '٤٠٤ من غير مسار خام · زر الرئيسية موجود';
+});

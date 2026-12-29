@@ -2754,7 +2754,7 @@ function screenNotFound(path) {
     <div class="card" style="padding:22px;text-align:center">
       <div style="font-family:Manrope;font-size:44px;font-weight:800;letter-spacing:-1px">٤٠٤</div>
       <p class="h1" style="margin-top:6px">الصفحة دي مش موجودة</p>
-      <p class="sub" style="margin-top:8px">يمكن اللينك قديم أو فيه حرف غلط${path ? ' — <span class="kbd" dir="ltr">' + bdi(String(path).slice(0, 60)) + '</span>' : ''}.</p>
+      <p class="sub" style="margin-top:8px">يمكن الصفحة اتنقلت أو الرابط فيه غلطة. ارجع للرئيسية وكمّل من هناك.</p>
       <button class="btn primary full" style="margin-top:16px;padding:15px" data-go="home">روح للرئيسية</button>
     </div>
   </div>`;

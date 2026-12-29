@@ -2754,7 +2754,7 @@ function screenNotFound(path) {
     <div class="card" style="padding:22px;text-align:center">
       <div style="font-family:Manrope;font-size:44px;font-weight:800;letter-spacing:-1px">٤٠٤</div>
       <p class="h1" style="margin-top:6px">الصفحة دي مش موجودة</p>
-      <p class="sub" style="margin-top:8px">يمكن اللينك قديم أو فيه حرف غلط${path ? ' — <span class="kbd" dir="ltr">' + bdi(String(path).slice(0, 60)) + '</span>' : ''}.</p>
+      <p class="sub" style="margin-top:8px">يمكن الصفحة اتنقلت أو الرابط فيه غلطة. ارجع للرئيسية وكمّل من هناك.</p>
       <button class="btn primary full" style="margin-top:16px;padding:15px" data-go="home">روح للرئيسية</button>
     </div>
   </div>`;
@@ -20508,7 +20508,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 const APP_VER = '5.739';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '2f25036f';
+const BUILD_SHA = '4aca3c93';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
