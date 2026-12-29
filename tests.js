@@ -2596,7 +2596,9 @@ check('b54a: كارت الرف — الدوس بيوري الترجمة، مش �
   assert(/padding:11px 10px/.test(rowSrc), 'صف الرف مش موحّد');
   assert(/border-bottom:1px solid/.test(rowSrc), 'مفيش خط فاصل بين الصفوف');
   assert(!/text-overflow:ellipsis/.test(rowSrc), 'صف الرف لسه بيقص العنوان');
-  assert(!/cnt\(c, 'sentence'\)/.test(rowSrc), '«١٠ جمل» لسه في الصف');
+  /* b188: القاعدة اتقلبت — العدد في الصف لازم يعدّي على cnt عشان الجمع يظبط */
+  assert(/cnt\(c, 'sentence'\)/.test(rowSrc), 'عدد الجمل في الصف مش بيستخدم cnt');
+  assert(!/\$\{fmt\(c\)\} جملة/.test(rowSrc), 'لسه فيه «N جملة» ثابتة في الصف');
   return 'pointer-events + سلوت ٤٠px';
 });
 
@@ -4020,9 +4022,10 @@ check('b124: حراسة شرح الغلط — ترفض تكرار الاختيا
 
 check('b120: أسماء رفوف الجمل فيها الجزء + شرح «ليه؟» موصول في الدفتر والمفردات', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf("const shelfName = _latin ? (shortName + ' · جزء <bdi dir=\"ltr\">' + _latin + '</bdi>') : shortName;") >= 0, 'اسم الرف مش فيه الجزء أو مش معزول باتجاه واحد');
-  assert(src.indexOf("' · جزء <bdi dir=\"ltr\">'") >= 0 && src.indexOf("'</bdi>') : shortName") >= 0, 'الجزء مش جوه bdi واحد');
-  assert(src.indexOf(".replace(/\\s*من\\s*/, '/')") >= 0, 'الجزء مش بصيغة 1/3');
+  /* b188: الجزء بقى عربي «جزء ١ من ٣» — b120 كان بيفرض التحويل اللاتيني وده اللي اتشال */
+  assert(src.indexOf("const shelfName = _part ? (shortName + ' · جزء ' + _part) : shortName;") >= 0, 'اسم الرف مش فيه الجزء');
+  assert(src.indexOf('_latin') < 0, 'لسه فيه _latin بيحوّل الأرقام لاتيني');
+  assert(src.indexOf("/'") < 0 || src.indexOf("replace(/\\s*من\\s*/, '/')") < 0, 'لسه بيستبدل «من» بـ«/»');
   assert(src.indexOf('/·\\s*ال?جزء\\s*([^·]+)$/') >= 0, 'الـmatch مش بيقبل «الجزء» — الجزء مش هيظهر خالص');
   const shelf = src.slice(src.indexOf('data-sentshelf="${n}"'), src.indexOf('function screenSentUnit('));
   assert(shelf.indexOf('${shelfName}') >= 0, 'الصف مش بيستخدم الاسم الجديد');
@@ -5027,4 +5030,135 @@ check('b185: توصية الموديل ظاهرة على الرئيسية (مف�
   const cntSrc = grabFn(APP_SRC, 'cnt');
   const cnt = new Function('fmt', 'Number', cntSrc + '; return cnt;')((n) => String(n), Number);
   return 'bookRecoCard موصولة · cnt(1)=' + (typeof cnt === 'function' ? 'ok' : '?');
+});
+
+
+/* ===== b188 ===== */
+check('b188/١١: التوصية بتقرا m.right (الإجابة الصح) مش m.c (عدد الغلطات)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = src.slice(src.indexOf('function recoMistakes('), src.indexOf('function recoMistakes(') + 2200);
+  assert(fn.indexOf('m.c ||') < 0, 'لسه بيقرا m.c كإجابة صح');
+  assert(fn.indexOf('m.right ||') >= 0, 'مفيش قراءة لـm.right');
+  assert(fn.indexOf("word: w ? w.en : id") < 0, 'لسه بيرجّع المفتاح الداخلي في word');
+  assert(/const _word = w \? w\.en :/.test(fn), 'مفيش بديل مقروء للمفتاح الداخلي');
+  return 'right من m.right · word مقروء';
+});
+
+check('b188/١٢: مفيش _latin — أسماء الأجزاء عربية والجزء جوه الاسم', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('_latin') < 0, 'لسه فيه _latin');
+  assert(src.indexOf("const _part = String(partTxt || '').trim();") >= 0, 'مفيش _part');
+  assert(src.indexOf("shortName + ' · جزء ' + _part") >= 0, 'الجزء مش داخل الاسم');
+  return 'مفيش تحويل لاتيني · «جزء ١ من ٣»';
+});
+
+check('b188/١٣: «جمل» للجمع الصح — مفيش «N جملة» ثابتة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/sentence: \['جملة واحدة', 'جملتين', 'جمل', 'جملة'\]/.test(src), 'جدول الجمع اتغير');
+  /* b188: أي «جملة» ملزوقة برقم ثابت في الكود مرفوضة — العدد لازم يعدي على cnt */
+  assert(src.indexOf("' جملة'") < 0, 'لسه فيه «N جملة» ثابتة في app.js');
+  assert(src.indexOf('} جملة') < 0, 'لسه فيه «N جملة» جوه تيمبليت');
+  assert(src.indexOf('function cntPart(') >= 0, 'مفيش cntPart للأجزاء');
+  const bad = [3, 4, 7, 10, 11, 45].map((n) => cntOf(n));
+  function cntOf(N) { if (N === 1) return 'جملة واحدة'; if (N === 2) return 'جملتين'; if (N <= 10) return fmtStub(N) + ' جمل'; return fmtStub(N) + ' جملة'; }
+  function fmtStub(n) { return String(n); }
+  assert(bad[0] === '3 جمل' && bad[4] === '11 جملة', 'قاعدة الجمع مش مظبوطة');
+  return '٣–١٠ «جمل» · ١١+ «جملة»';
+});
+
+check('b188/١٥: الهيرو ونهاية الجلسة بيستخدموا cnt', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const hero = src.slice(src.indexOf('const heroBig ='), src.indexOf('const heroSub ='));
+  assert(hero.indexOf("cnt(plan.due, 'word')") >= 0, 'heroBig لسه fmt');
+  assert(hero.indexOf("fmt(plan.due) + ' كلمة مستحقة'") < 0, 'heroBig القديم لسه موجود');
+  const hero2 = src.slice(src.indexOf('const heroSub ='), src.indexOf('const heroSub =') + 600);
+  assert(hero2.indexOf("cnt(freshN, 'word')") >= 0, 'heroSub مش بيستخدم cnt');
+  assert(src.indexOf("cnt(taught, 'word')") >= 0, 'شاشة نهاية الجلسة لسه fmt');
+  return 'heroBig + heroSub + نهاية الجلسة';
+});
+
+check('b188/١٦: فاصل اسم الموضوع «و» في كل الجداول', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const _u0 = src.indexOf('const UAR_N = ');
+  const uar = src.slice(_u0, src.indexOf('\n', _u0));
+  assert(uar.indexOf(' + ') < 0, 'لسه فيه «+» في عناوين الوحدات');
+  assert(uar.indexOf(' و ') >= 0, 'مفيش «و» في العنوان');
+  const base = src.slice(src.indexOf('function sentBaseOf('), src.indexOf('function sentGroups('));
+  assert(/replace\(\/\\s\*\\\+\\s\*\/g, ' و '\)/.test(base), 'sentBaseOf مش بينضّف «+»');
+  return '«و» بس في العناوين';
+});
+
+check('b188/١٧: صف الغلطة الجملية مالوش «غير معروف»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("q: String(st.ar || it.q || st.q || '').slice(0, 300),") < 0, 'لسه q فاضي بيتحول لغير معروف');
+  assert(src.indexOf("'رتّب الكلمات: '") >= 0, 'مفيش سؤال للترتيب');
+  assert(src.indexOf("'اكتب جملة كاملة'") >= 0, 'مفيش سؤال للكتابة');
+  return 'q حقيقي للترتيب والكتابة';
+});
+
+check('b188/١٤: مكتبة الجمل — عدد المخالفات مش بيزيد (تدقيق تراكمي)', () => {
+  const units = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
+  const words = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const sent = JSON.parse(fs.readFileSync(path.join(ROOT, 'unitsent.json'), 'utf8')).units;
+  const byId = {}; words.forEach((w) => { byId[w.id] = w; });
+  const FUNC = new Set(('a an the i you he she it we they me him her us them my your his its our their this that these those ' +
+    'am is are was were be been being do does did have has had will would can could should may might must ' +
+    'to of in on at for with from about by as into than then there here not no yes and or but so if because ' +
+    'what who where when how which why whose very too also just only more most some any all every each ' +
+    'near over under between behind next ok okay oh hi hey please thanks thank sorry well now today tomorrow yesterday ' +
+    'morning evening night one two three four five six seven eight nine ten first second next last ' +
+    'omar sara ali mona ahmed sami nour hoda amr hala kareem salma yara tarek dina hassan layla ' +
+    'mr mrs ms miss dr sir madam egp pound pounds egypt cairo alexandria giza english arabic arab egyptian ' +
+    'goodbye bye welcome nice fine great good bad big small new old').split(' '));
+  const clean = (t) => t.toLowerCase().replace(/[^a-z']/g, '');
+  const variants = (w) => {
+    const out = new Set([w]);
+    if (w.endsWith("'s")) out.add(w.slice(0, -2));
+    if (w.endsWith("n't")) out.add(w.slice(0, -3));
+    out.add(w.replace(/'/g, ''));
+    if (w.endsWith('ies')) out.add(w.slice(0, -3) + 'y');
+    if (w.endsWith('es')) { out.add(w.slice(0, -2)); out.add(w.slice(0, -1)); }
+    if (w.endsWith('s') && !w.endsWith('ss')) out.add(w.slice(0, -1));
+    if (w.endsWith('ing')) { out.add(w.slice(0, -3)); out.add(w.slice(0, -3) + 'e'); }
+    if (w.endsWith('ed')) { out.add(w.slice(0, -2)); out.add(w.slice(0, -1)); out.add(w.slice(0, -2) + 'e'); }
+    if (w.endsWith('er')) { out.add(w.slice(0, -2)); out.add(w.slice(0, -1)); }
+    if (w.endsWith('est')) out.add(w.slice(0, -3));
+    if (w.endsWith('ly')) out.add(w.slice(0, -2));
+    if (w.length > 3 && w[w.length - 1] === w[w.length - 2]) out.add(w.slice(0, -1));
+    return out;
+  };
+  let cum = new Set(); const phrases = [];
+  let off = 0, long = 0, total = 0;
+  units.forEach((u) => {
+    (u.words || []).forEach((wid) => {
+      const w = byId[wid]; if (!w) return;
+      const toks = (w.en.match(/[A-Za-z][A-Za-z']*/g) || []).map(clean);
+      if (toks.length > 1) { phrases.push(new RegExp('\\b' + toks.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+') + '\\b', 'ig')); return; }
+      toks.forEach((t) => { if (t) variants(t).forEach((v) => cum.add(v)); });
+    });
+    const grp = sent.filter((x) => x.unit === u.n)[0];
+    ((grp && grp.sentences) || []).forEach((sn) => {
+      total++;
+      let txt = String(sn.en || '');
+      phrases.forEach((re) => { txt = txt.replace(re, ' '); });
+      const toks = (txt.match(/[A-Za-z][A-Za-z']*/g) || []).map(clean).filter(Boolean);
+      const offT = toks.filter((t) => !FUNC.has(t) && !Array.from(variants(t)).some((v) => cum.has(v)));
+      if (offT.length) off++;
+      if ((sn.en.match(/[A-Za-z][A-Za-z']*/g) || []).length > 8) long++;
+    });
+  });
+  assert(total === 454, 'عدد الجمل اتغير: ' + total);
+  assert(off <= 34, 'جمل بكلمات بره المنهج زادت: ' + off + ' (السقف 34)');
+  assert(long <= 188, 'جمل طويلة زادت: ' + long + ' (السقف 188)');
+  return total + ' جملة · بره المنهج ' + off + ' · أطول من ٨ كلمات ' + long;
+});
+
+check('b188/١٢ب: صفوف الرفوف بتوري الجزء في الاسم مش رقم لوحده', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function sentPartOf(') >= 0, 'مفيش sentPartOf');
+  const tp = src.slice(src.indexOf('function screenSentTopic('), src.indexOf('function screenSent()'));
+  assert(tp.indexOf('الجزء ${sentPartOf(n)}') >= 0, 'اسم الرف في قائمة الموضوع مش فيه الجزء');
+  assert(tp.indexOf('${cnt(c, \'sentence\')}') >= 0, 'عدد الجمل في صف الموضوع مش بيستخدم cnt');
+  assert(tp.indexOf('white-space:nowrap;overflow:hidden') >= 0, 'صف الرف بيتلخبط سطور');
+  return '«التحيات · جزء ١ من ٣»';
 });

@@ -239,6 +239,14 @@ function cnt(n, kind) {
   if (N <= 10) return fmt(N) + ' ' + F[2];
   return fmt(N) + ' ' + F[3];
 }
+/* b188: «٣ أجزاء» / «١١ جزء» — نفس قاعدة cnt بس للجزء */
+function cntPart(n) {
+  const N = Math.abs(Math.round(+n || 0));
+  if (N === 1) return 'جزء واحد';
+  if (N === 2) return 'جزئين';
+  if (N <= 10) return fmt(N) + ' أجزاء';
+  return fmt(N) + ' جزء';
+}
 const arDigits = (t) => String(t == null ? '' : t).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 try { if (typeof UNITS !== 'undefined') UNITS.forEach((u) => { if (u && typeof u.title === 'string') u.title = arDigits(u.title).replace(/ \+ /g, ' و'); }); } catch (e) {}
 /* stable word ids: keep whatever the data ships, otherwise derive from the pair */
@@ -1465,7 +1473,11 @@ function recoMistakes(limit) {
     keys.slice(0, limit || 50).forEach((id) => {
       const m = S.mistakes[id] || {};
       const w = BYID[id];
-      out.push({ word: w ? w.en : id, said: String(m.s || '').slice(0, 90), right: String(m.c || (w ? w.en : '')).slice(0, 90),
+      /* b188: الحقل c بقى «عدد الغلطات» من b94 — الإجابة الصح في m.right.
+         قراءة c هنا كانت بترجّع رقم، فكل صف يتترفض والكارت يقع على الفولباك دايمًا. */
+      const _right = String(m.right || m.rule || (w ? w.en : '')).slice(0, 90);
+      const _word = w ? w.en : (String(m.right || m.said || '').trim().slice(0, 40) || 'جملة');
+      out.push({ word: _word, said: String(m.s || m.said || '').slice(0, 90), right: _right,
         kind: String(m.kind || m.k || '').slice(0, 40), reason: String(m.reason || m.r || m.rule || '').slice(0, 120), at: Number(m.t || 0) });
     });
   } catch (e) {}
@@ -1986,7 +1998,7 @@ function screenHome() {
   const freshN = Math.min(Number(plan.fresh) || 0, sessionWords());
   const goalMet = planDone > 0 && planDone >= plan.target;
   const heroBig = plan.due
-    ? fmt(plan.due) + ' كلمة مستحقة'
+    ? cnt(plan.due, 'word') + ' مستحقة'
     : (freshN ? cnt(freshN, 'word') + ' جديدة النهاردة' : 'كمّل من حيث وقفت');
   /* الأرقام كلها في الشرائح فوق — السطر هنا بيقول الخطوة الجاية بس، مفيش تكرار */
   const heroSub = plan.due
@@ -2393,7 +2405,7 @@ function screenSummary() {
       <div class="val"><b>${pureLearn ? fmt(taught) : fmt(acc) + '%'}</b><span>${pureLearn ? 'كلمة جديدة' : 'دقة الجلسة'}</span></div>
     </div>
     <p class="h1" style="margin-top:14px">${pureLearn ? 'جلسة تعليم خلصت ✓' : (acc >= 80 ? 'جلسة نار' : acc >= 50 ? 'شغل حلو' : 'بداية كويسة')}</p>
-    <p class="sub">${pureLearn ? fmt(taught) + ' كلمة جديدة اتعلمتها في ' + fmt(mins) + ' دقيقة' : fmt(answered) + ' سؤال في ' + fmt(mins) + ' دقيقة'}</p>
+    <p class="sub">${pureLearn ? cnt(taught, 'word') + ' جديدة اتعلمتها في ' + fmt(mins) + ' دقيقة' : fmt(answered) + ' سؤال في ' + fmt(mins) + ' دقيقة'}</p>
     <div class="stats" style="margin-top:16px">
       ${pureLearn ? `<div class="stat"><b style="color:var(--violet)">${fmt(taught)}</b><span>كلمة جديدة</span></div><div class="stat"><b style="color:var(--amber)">${fmt(S.streak)}</b><span>ستريك</span></div><div class="stat"><b style="color:var(--mint)">${fmt(dueWords().length)}</b><span>مستحقة بكرة</span></div>` : `<div class="stat"><b style="color:var(--mint)">${fmt(sess.right)}</b><span>صح</span></div><div class="stat"><b style="color:var(--rose)">${fmt(sess.wrong)}</b><span>غلط</span></div><div class="stat"><b style="color:var(--amber)">${fmt(S.streak)}</b><span>ستريك</span></div>`}
     </div>
@@ -4013,7 +4025,7 @@ function sentMark(t) {
 }
 /* ===== b36: «مكتبة الجمل» — رفوف + رف مفتوح + عارض. نفس الـ٤٥٠ جملة بالحرف ===== */
 /* b36: عنوان عربي لكل وحدة برقمها — من ملف المستخدم (a1-units-45-arabic) */
-const UAR_N = {"1": "التحيات والتعريف بالنفس · الجزء ١ من ٣", "2": "التحيات والتعريف بالنفس · الجزء ٢ من ٣", "3": "التحيات والتعريف بالنفس · الجزء ٣ من ٣", "4": "الأرقام من ٠ إلى مليون + الأرقام والفلوس · الجزء ١ من ٢", "5": "الأرقام والفلوس · الجزء ٢ من ٢", "6": "الأرقام الترتيبية + أيام الأسبوع + الشهور والفصول", "7": "الوقت والتواريخ · الجزء ١ من ٣", "8": "الوقت والتواريخ · الجزء ٢ من ٣", "9": "الوقت والتواريخ · الجزء ٣ من ٣", "10": "العيلة · الجزء ١ من ٢", "11": "العيلة · الجزء ٢ من ٢", "12": "الضمائر وأدوات الاستفهام · الجزء ١ من ٢", "13": "الضمائر وأدوات الاستفهام · الجزء ٢ من ٢", "14": "الأفعال الشائعة · الجزء ١ من ٣", "15": "الأفعال الشائعة · الجزء ٢ من ٣", "16": "الأفعال الشائعة · الجزء ٣ من ٣", "17": "البيت والأثاث · الجزء ١ من ٢", "18": "البيت والأثاث · الجزء ٢ من ٢", "19": "الأكل والشرب · الجزء ١ من ٣", "20": "الأكل والشرب · الجزء ٢ من ٣", "21": "الأكل والشرب · الجزء ٣ من ٣", "22": "الملابس · الجزء ١ من ٢", "23": "الملابس · الجزء ٢ من ٢", "24": "الجسم والصحة · الجزء ١ من ٢", "25": "الجسم والصحة · الجزء ٢ من ٢", "26": "المدينة والأماكن · الجزء ١ من ٢", "27": "المدينة والأماكن · الجزء ٢ من ٢", "28": "السفر والمواصلات · الجزء ١ من ٢", "29": "السفر والمواصلات · الجزء ٢ من ٢", "30": "التسوق", "31": "الشغل والمكتب · الجزء ١ من ٢", "32": "الشغل والمكتب · الجزء ٢ من ٢", "33": "المدرسة والجامعة · الجزء ١ من ٣", "34": "المدرسة والجامعة · الجزء ٢ من ٣", "35": "المدرسة والجامعة · الجزء ٣ من ٣", "36": "الهوايات · الجزء ١ من ٢", "37": "الهوايات · الجزء ٢ من ٢", "38": "الطقس", "39": "الحيوانات والطبيعة", "40": "الصفات · الجزء ١ من ٢", "41": "الصفات · الجزء ٢ من ٢", "42": "حروف الجر والروابط · الجزء ١ من ٢", "43": "حروف الجر والروابط · الجزء ٢ من ٢", "44": "كلمات ومفاهيم عامة · الجزء ١ من ٢", "45": "كلمات ومفاهيم عامة · الجزء ٢ من ٢"};
+const UAR_N = {"1": "التحيات والتعريف بالنفس · الجزء ١ من ٣", "2": "التحيات والتعريف بالنفس · الجزء ٢ من ٣", "3": "التحيات والتعريف بالنفس · الجزء ٣ من ٣", "4": "الأرقام من ٠ إلى مليون و الأرقام والفلوس · الجزء ١ من ٢", "5": "الأرقام والفلوس · الجزء ٢ من ٢", "6": "الأرقام الترتيبية و أيام الأسبوع و الشهور والفصول", "7": "الوقت والتواريخ · الجزء ١ من ٣", "8": "الوقت والتواريخ · الجزء ٢ من ٣", "9": "الوقت والتواريخ · الجزء ٣ من ٣", "10": "العيلة · الجزء ١ من ٢", "11": "العيلة · الجزء ٢ من ٢", "12": "الضمائر وأدوات الاستفهام · الجزء ١ من ٢", "13": "الضمائر وأدوات الاستفهام · الجزء ٢ من ٢", "14": "الأفعال الشائعة · الجزء ١ من ٣", "15": "الأفعال الشائعة · الجزء ٢ من ٣", "16": "الأفعال الشائعة · الجزء ٣ من ٣", "17": "البيت والأثاث · الجزء ١ من ٢", "18": "البيت والأثاث · الجزء ٢ من ٢", "19": "الأكل والشرب · الجزء ١ من ٣", "20": "الأكل والشرب · الجزء ٢ من ٣", "21": "الأكل والشرب · الجزء ٣ من ٣", "22": "الملابس · الجزء ١ من ٢", "23": "الملابس · الجزء ٢ من ٢", "24": "الجسم والصحة · الجزء ١ من ٢", "25": "الجسم والصحة · الجزء ٢ من ٢", "26": "المدينة والأماكن · الجزء ١ من ٢", "27": "المدينة والأماكن · الجزء ٢ من ٢", "28": "السفر والمواصلات · الجزء ١ من ٢", "29": "السفر والمواصلات · الجزء ٢ من ٢", "30": "التسوق", "31": "الشغل والمكتب · الجزء ١ من ٢", "32": "الشغل والمكتب · الجزء ٢ من ٢", "33": "المدرسة والجامعة · الجزء ١ من ٣", "34": "المدرسة والجامعة · الجزء ٢ من ٣", "35": "المدرسة والجامعة · الجزء ٣ من ٣", "36": "الهوايات · الجزء ١ من ٢", "37": "الهوايات · الجزء ٢ من ٢", "38": "الطقس", "39": "الحيوانات والطبيعة", "40": "الصفات · الجزء ١ من ٢", "41": "الصفات · الجزء ٢ من ٢", "42": "حروف الجر والروابط · الجزء ١ من ٢", "43": "حروف الجر والروابط · الجزء ٢ من ٢", "44": "كلمات ومفاهيم عامة · الجزء ١ من ٢", "45": "كلمات ومفاهيم عامة · الجزء ٢ من ٢"};
 const SENT_STOP = ('i you he she it we they me him her us them my your his its our their this that these those a an the '
   + 'am is are was were be been do does did not no yes and or but to of in on at for with from by about as so very too '
   + 'here there what where when who how why can could will would should must have has had please thanks thank ok oh').split(' ');
@@ -4188,7 +4200,8 @@ function sentBaseOf(n) {
   /* b154: وحدة ٥ اسمها «الفلوس والأسعار» — كانت شبه عنوان وحدة ٤ */
   if (Number(n) === 5) return 'الفلوس والأسعار';
   const full = String((typeof UAR_N !== 'undefined' && UAR_N[n]) || '');
-  return full.replace(/·\s*ال?جزء[^·]*$/, '').trim() || ('وحدة ' + n);
+  /* b188: فاصل واحد لكل المواضيع — «و» مش «+» (كان فيه «الأرقام الترتيبية + أيام الأسبوع») */
+  return full.replace(/·\s*ال?جزء[^·]*$/, '').replace(/\s*\+\s*/g, ' و ').trim() || ('وحدة ' + n);
 }
 function sentGroups() {
   /* b153: دمج بالاسم وبمجموعة الجمل — عنوانين بنفس الجمل = كارت واحد */
@@ -4208,6 +4221,12 @@ function sentGroups() {
   });
   return out;
 }
+/* b188: رقم الرف لوحده مش كفاية — «التحيات» ٣ صفوف متطابقة، فبنكتب الجزء في الاسم */
+function sentPartOf(n) {
+  const full = String((typeof UAR_N !== 'undefined' && UAR_N[n]) || '');
+  const m = full.match(/·\s*ال?جزء\s*([^·]+)$/);
+  return m ? m[1].trim() : '';
+}
 function screenSentTopic(base) {
   const g = sentGroups().filter((x) => x.base === base)[0];
   const list = g ? g.units : [];
@@ -4215,15 +4234,18 @@ function screenSentTopic(base) {
     ${segKJ('sent')}
     <div class="between" style="margin:6px 0 8px"><button class="backbtn" data-go="sent">${ico('chev', 15)} المواضيع</button><span class="chip" dir="ltr" style="unicode-bidi:isolate">${ltr(fmtLat(list.length))}</span></div>
     <p class="h1" style="margin:2px 0 2px">${escH(base)}</p>
-    <p class="sub">${fmt(g ? g.n : 0)} جملة في ${fmt(list.length)} ${list.length === 1 ? 'جزء' : 'أجزاء'}</p>
+    <p class="sub">${cnt(g ? g.n : 0, 'sentence')} في ${cntPart(list.length)}</p>
     <div class="card" style="padding:0;overflow:hidden;margin-top:12px">
       ${list.map((n) => {
         const c = ((sentUnits().filter((u) => Number(u.unit) === n)[0] || {}).sentences || []).length;
         const done = sentDoneInUnit(n);
         return `<button data-sentshelf="${n}" style="width:100%;display:flex;align-items:center;gap:9px;padding:12px 12px;min-height:52px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer">
           <span style="flex:none;width:30px;height:30px;border-radius:var(--r-row);background:rgba(91,52,232,.10);display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--ink)">${fmt(n)}</span>
-          <span style="flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--ink)">${escH(sentBaseOf(n))}</span>
-          <span style="flex:none;color:var(--muted);font-size:11.5px;font-weight:700">${fmt(c)} جملة${done ? ' · ' + fmt(done) + ' خلصت' : ''}</span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <b style="font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden">${escH(sentBaseOf(n))}</b>
+            ${sentPartOf(n) ? `<span style="font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden">الجزء ${sentPartOf(n)}</span>` : ''}
+          </span>
+          <span style="flex:none;color:var(--muted);font-size:11.5px;font-weight:700">${cnt(c, 'sentence')}${done ? ' · ' + fmt(done) + ' خلصت' : ''}</span>
           <span style="flex:none;color:var(--muted);display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
         </button>`;
       }).join('')}
@@ -4257,7 +4279,7 @@ function screenSent() {
     <div class="col" style="gap:10px;padding-bottom:0">
       ${sentGroups().map((g) => `<button class="card" data-senttopic="${escH(g.base)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink)">
         <span class="wico" style="flex:none">${ico('chat', 16)}</span>
-        <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(g.base)}</b><span class="kbd" style="font-size:11.5px">${fmt(g.units.length)} ${g.units.length === 1 ? 'جزء' : 'أجزاء'} · ${fmt(g.n)} جملة</span></span>
+        <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(g.base)}</b><span class="kbd" style="font-size:11.5px">${cntPart(g.units.length)} · ${cnt(g.n, 'sentence')}</span></span>
         ${ico('chev', 14, 'transform:rotate(180deg)')}
       </button>`).join('')}
     </div>
@@ -4274,11 +4296,12 @@ function screenSent() {
       const _pm = _full.match(/·\s*ال?جزء\s*([^·]+)$/);
       const partTxt = _pm ? _pm[1].trim() : '';
       const _base = _full.replace(/·\s*ال?جزء[^·]*$/, '').trim();
-      const shortName = (_base.split(' + ')[0] || _base).trim().split(/\s+/)[0] || ('وحدة ' + fmt(n));
+      const shortName = (_base.split(' و ')[0] || _base).trim().split(/\s+/)[0] || ('وحدة ' + fmt(n));
       /* b120: الرقم جزء من الاسم — «التحيات · جزء 1/3» بدل «1 التحيات» ورف تاني «2 التحيات» */
-      const _latin = String(partTxt || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s*من\s*/, '/');
+      /* b188: كان بيحوّل «الجزء ١ من ٣» لـ«1/3» بنص — فبيانات عربية صح وتُعرض لاتينية */
+      const _part = String(partTxt || '').trim();
       /* b122b: «1/2» جوه bdi واحد باتجاه ltr — العزل لكل رقم لوحده كان بيقلب الترتيب */
-      const shelfName = _latin ? (shortName + ' · جزء <bdi dir="ltr">' + _latin + '</bdi>') : shortName;
+      const shelfName = _part ? (shortName + ' · جزء ' + _part) : shortName;
       /* b60: صف واحد في قايمة مجمّعة — رقم بحبر أساسي على تنتة بنفسجية، والرف اللي فيه تقدم بس بياخد لون مميز */
       const col = 'var(--violet)';
       const pctBar = c ? Math.round((Math.min(done, c) / c) * 100) : 0;
@@ -10295,7 +10318,7 @@ function screenListenLab() {
       <button class="spk" data-go="skills" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
     </div>
     <button class="card" data-lstart="dict" style="width:100%;text-align:right;padding:var(--pad-card);margin-top:12px;font-family:inherit;color:var(--ink)">
-      <div class="between"><b style="font-size:14px">إملاء</b><span class="kbd">${fmt(done)} جملة</span></div>
+      <div class="between"><b style="font-size:14px">إملاء</b><span class="kbd">${cnt(done, 'sentence')}</span></div>
       <p class="sub" style="margin-top:6px">تسمع جملة وتكتبها زي ما سمعتها، وبعدها نشوف الفرق كلمة بكلمة.</p>
     </button>
     <button class="card" data-lstart="dial" style="width:100%;text-align:right;padding:var(--pad-card);margin-top:10px;font-family:inherit;color:var(--ink)">
@@ -11651,7 +11674,7 @@ function screenPronLab() {
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-go="skill" data-skg="pron">${ico('chev', 15)} النطق</button>
-      <span class="kbd">${fmt(pool.length)} جملة</span>
+      <span class="kbd">${cnt(pool.length, 'sentence')}</span>
     </div>
     <p class="h1" style="font-size:20px">سجّل صوتك واسمعه</p>
     <p class="sub" style="margin-top:4px">اسمع الجملة الأصلية، سجّل نفسك، وبعدها اسمع الاتنين ورا بعض وقارن. لو المتصفح بيدعم التعرف على الكلام، هيقولك الكلمات اللي فهمها.</p>
@@ -13588,7 +13611,8 @@ function lfCheck() {
       if (wid == null && it.en) { const m = WORDS.filter((w) => w.en === it.en)[0]; if (m) wid = m.id; }
       /* b174: غلطة «رتّب الكلمات»/الكتابة مالهاش معرّف كلمة — بتتسجل بمفتاح الجملة */
       const _info = {
-        q: String(st.ar || it.q || st.q || '').slice(0, 300),
+        /* b188: خطوة الكتابة/الترتيب مالهاش نص سؤال → الصف كان بيتخزن q='غير معروف' ويتبعت للسحابة */
+        q: String(st.ar || it.q || st.q || (st.t === 'order' ? 'رتّب الكلمات: ' + String(it.a || '').slice(0, 80) : (st.t === 'write' ? 'اكتب جملة كاملة' : ''))).slice(0, 300),
         said: String(txt || '').slice(0, 300),
         /* b179: خطوة «رتّب الكلمات» الصح فيها هو it.a — كان بياخد it.en/st.model الفاضيين،
            فالصف بيتسجل بـ«غير معروف» وbookRealKey بيرميه والدفتر يفضل فاضي. */
@@ -16433,7 +16457,7 @@ function screenTSay() {
       ${hrow}
       <div class="card" style="padding:18px;margin-top:6px;text-align:center;border-radius:var(--r-card)">
         <b style="font-size:16px">خلصت «${bdi(t.ar)}»</b>
-        <p class="sub" style="margin-top:8px;line-height:1.9">قلت ${fmt(total)} جملة بصوتك في الموضوع ده.</p>
+        <p class="sub" style="margin-top:8px;line-height:1.9">قلت ${cnt(total, 'sentence')} بصوتك في الموضوع ده.</p>
         <div style="display:flex;gap:10px;margin-top:16px">
           <button class="btn ghost" style="flex:1;height:52px;border-radius:var(--r-row)" data-go="talk">موضوع تاني</button>
           <button class="btn primary" style="flex:1;height:52px;border-radius:var(--r-row)" data-tsaystart="${t.id}">جولة تانية</button>
@@ -18524,7 +18548,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.469';
+const APP_VER = '5.470';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
