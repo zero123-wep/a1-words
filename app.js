@@ -4655,7 +4655,7 @@ function screenBookSent() {
           ${x.ar ? `<div dir="rtl" style="direction:rtl;text-align:right;color:var(--ink2)">${escH(x.ar)}</div>` : ''}
         </div>`).join('')}</div>`;
     })() : `<p class="sub" style="margin-top:4px">بترتيب الحلقات — دوس على حلقة تفتح جملها.</p>
-    <div class="col" style="gap:8px;margin-top:10px;padding-bottom:0">
+    <div class="col" style="margin-top:12px;padding-bottom:0">
       ${eps.map((ep) => {
         const ws = byEp[ep]; const L = BOOKL[ep] || {};
         if (!blUnlocked(L.course_key, ep)) return `<div class="card" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;background:var(--surface2);border:1px dashed var(--line)">
@@ -4685,7 +4685,7 @@ function screenSentExtra() {
     </div>
     <p class="h1" style="font-size:20px">جمل إضافية</p>
     <p class="sub" style="margin-top:4px">جمل مكتبة المنصة بترتيب الوحدات — دوس على وحدة تفتح جملها.</p>
-    <div class="col" style="gap:8px;margin-top:12px;padding-bottom:0">
+    <div class="col" style="margin-top:12px;padding-bottom:0">
       ${ns.map((n) => `<button type="button" class="card" data-sentunit="${n}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink);cursor:pointer">
         <span class="wico" style="flex:none">${ico('chat', 16)}</span>
         <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">وحدة ${fmt(n)}</b><span class="kbd" style="font-size:14px">${cnt(by[n].length, 'sentence')}</span></span>
@@ -4719,7 +4719,7 @@ function screenSent() {
     </div>
     ${workMode() === 'book' ? `
     <div class="sect" style="margin:18px 0 8px"><span class="st">جمل الكتاب</span><span class="kbd">${cnt(bookSentList().length, 'sentence')}</span></div>
-    <div class="col" style="gap:10px;padding-bottom:0">
+    <div class="col" style="padding-bottom:0">
       ${(() => {
         const all = bookLessonList();
         return BOOK_COURSES.map((c) => {
@@ -4743,7 +4743,7 @@ function screenSent() {
     </div>
     ` : `
     <div class="sect" style="margin:18px 0 8px"><span class="st">المواضيع</span><span class="kbd" style="font-size:14px">${fmt(sentGroups().length)} موضوع · ${fmt(units.length)} رف</span></div>
-    <div class="col" style="gap:10px;padding-bottom:0">
+    <div class="col" style="padding-bottom:0">
       ${sentGroups().map((g) => `<button class="card" data-senttopic="${escH(g.base)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink)">
         <span class="wico" style="flex:none">${ico('chat', 16)}</span>
         <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(g.base)}</b><span class="kbd" style="font-size:14px">${cntPart(g.units.length)} · ${cnt(g.n, 'sentence')}</span></span>
@@ -6574,7 +6574,7 @@ function screenCourses() {
       <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${allDone ? 'خلصت كل الحلقات · راجع من الأول' : (last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة')}</button>
     </div>
     <div class="sect" style="margin:22px 0 14px"><span class="st">المسارات</span><span class="kbd">${fmt(liveTracks.length)} مسار</span></div>
-    <div class="col" style="gap:14px;padding-bottom:0">
+    <div class="col" style="padding-bottom:0">
       ${wmCourses().map((c) => {
         const st = courseStats(c.key);
         if (!st.n) return '';
@@ -15899,7 +15899,7 @@ function qaAccordion(qs) {
   </div>`;
 }
 function qaFlip(qs) {
-  return `<div class="col" style="gap:12px;padding-bottom:0">
+  return `<div class="col" style="padding-bottom:0">
     ${qs.map((q, i) => `<label class="qflip" style="display:block;position:relative;min-height:150px;cursor:pointer">
       <input type="checkbox" class="qflipin" style="position:absolute;opacity:0;width:1px;height:1px">
       <span class="qflipface qflipfront" style="position:absolute;inset:0;border-radius:var(--r-card);border:1px solid var(--tint-violet-line);background:linear-gradient(160deg,var(--tint-violet),var(--surface));padding:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;backface-visibility:hidden">
@@ -15914,7 +15914,7 @@ function qaFlip(qs) {
   </div>`;
 }
 function qaBigNumber(qs) {
-  return `<div class="col" style="gap:12px;padding-bottom:0">
+  return `<div class="col" style="padding-bottom:0">
     ${qs.map((q, i) => `<div class="card" style="padding:14px;display:flex;gap:12px;align-items:flex-start">
       <span style="flex:none;font-size:32px;font-weight:900;line-height:1;color:var(--violet);min-width:44px;text-align:center">${arNum(i + 1)}</span>
       <div style="flex:1;min-width:0">
@@ -15937,7 +15937,7 @@ function qaChat(qs) {
   </div>`;
 }
 function qaSplit(qs) {
-  return `<div class="col" style="gap:12px;padding-bottom:0">
+  return `<div class="col" style="padding-bottom:0">
     ${qs.map((q, i) => `<div class="card" style="padding:0;overflow:hidden;border-radius:var(--r-card)">
       <div style="padding:13px 14px;display:flex;gap:9px;align-items:flex-start;background:var(--surface)">
         <span style="flex:none;font-size:14px;font-weight:900;color:var(--violet)">${arNum(i + 1)}</span>
@@ -16005,7 +16005,7 @@ function talkInline(t) {
       ${avChip('A1', 32, true)}
       <div><b style="font-size:14px;display:block">المدرّس</b><span style="font-size:14px;color:var(--muted);font-weight:700;unicode-bidi:isolate">A1 · ${escH(String(t.titleEn || t.titleAr || ''))}</span></div>
     </div>
-    <div class="col" style="gap:10px">${greet}${msgs}${busy}</div>
+    <div class="col">${greet}${msgs}${busy}</div>
     ${tw.length ? `<div style="margin-top:10px">
       <div style="font-size:14px;font-weight:800;color:var(--ink2);margin-bottom:6px">كلمات تساعدك</div>
       <div style="display:flex;flex-wrap:wrap;gap:7px">${tw.slice(0, 8).map((w) => `<span class="wchip">${escH(w)}</span>`).join('')}</div>
@@ -16058,7 +16058,7 @@ function screenTalkTopics() {
         <span class="kbd" style="font-size:14px">اعمل موضوع على مزاجك</span>
       </span>
       ${ico('chev', 14)}</button>
-    <div class="col" style="gap:10px;padding-bottom:0">
+    <div class="col" style="padding-bottom:0">
       ${ts.map((t) => `<button class="card" data-talktopic="${escH(t.id)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;font-family:inherit;color:var(--ink)">
         <span class="wico" style="flex:none">${ico(t.icon || 'chat', 16)}</span>
         <span style="flex:1;min-width:0">
@@ -16095,7 +16095,7 @@ function screenTalkTopic(id) {
     })() : ''}
     ${convs.map((c) => `<div class="card" style="padding:14px 15px;margin-bottom:10px">
       <b style="font-size:14px">${escH(c.title || '')}</b>
-      <div class="col" style="gap:8px;margin-top:10px">
+      <div class="col" style="margin-top:12px">
         ${(c.lines || []).map((l) => `<div>
           <div class="kbd" style="font-size:14px;color:var(--ink3)">${escH(l.who || '')}</div>
           <div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:15px">${escH(l.en)}</div>

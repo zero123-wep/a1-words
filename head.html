@@ -2221,6 +2221,17 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 .sv .svrow{flex:0 0 auto;margin:0;padding-bottom:4px}
 @media (max-height:700px){.sv .svcard{padding:12px 14px;gap:12px}.svspk{width:56px;height:56px;min-width:56px;min-height:56px}}
 @media (prefers-reduced-motion: reduce){.sv .svrev,.svrevph,.sv .svcard{transition:none!important}}
+
+/* ===== polish-1854: إيقاع موحّد ١٢px ===== */
+/* 1) أي عمود كروت أو صفوف متكدسة: فاصل ١٢px بين كل عنصر (توكن --sp-3) */
+.col{display:flex;flex-direction:column;gap:var(--sp-3)}
+/* 2) الكروت اللي كانت بتعمل هوامش خاصة بيها تاخد نفس الفاصل */
+.svrowc,.bwc,.ltest{margin-bottom:var(--sp-3)}
+.gex{margin-top:var(--sp-3)}
+/* 3) الكلمة المميزة جوه الجملة: نفس حجم وخط الجملة، من غير تصغير (كان بيتصغر على ١٤px من قاعدة #app button) */
+#app .svkey,#app .svkey2,#app .bhl{font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;font-family:inherit}
+#app .svkey{display:inline;margin:0;padding:0 3px;border:0;color:var(--violet);background:rgba(139,124,255,.16);border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#app .svkey2{padding:0 3px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 </style>
 </head>
 <body>
