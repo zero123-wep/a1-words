@@ -57732,7 +57732,314 @@
    }
   ],
   "sentences": [],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "O’clock",
+      "answer": "تمام الساعة",
+      "options": [
+       "تمام الساعة",
+       "خمس دقائق تنقص (إلا خمس دقائق)",
+       "خمس دقائق بعد",
+       "عشر دقائق تنقص"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Five to",
+      "answer": "خمس دقائق تنقص (إلا خمس دقائق)",
+      "options": [
+       "خمس دقائق تنقص (إلا خمس دقائق)",
+       "خمس دقائق بعد",
+       "عشر دقائق تنقص",
+       "عشر دقائق بعد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Five past",
+      "answer": "خمس دقائق بعد",
+      "options": [
+       "خمس دقائق بعد",
+       "عشر دقائق تنقص",
+       "عشر دقائق بعد",
+       "ربع"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Ten to",
+      "answer": "عشر دقائق تنقص",
+      "options": [
+       "عشر دقائق تنقص",
+       "عشر دقائق بعد",
+       "ربع",
+       "إلا (ناقص)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Ten past",
+      "answer": "عشر دقائق بعد",
+      "options": [
+       "عشر دقائق بعد",
+       "ربع",
+       "إلا (ناقص)",
+       "و (بعد)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "a Quarter",
+      "answer": "ربع",
+      "options": [
+       "ربع",
+       "إلا (ناقص)",
+       "و (بعد)",
+       "عشرون دقيقة تنقص"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "to",
+      "answer": "إلا (ناقص)",
+      "options": [
+       "إلا (ناقص)",
+       "و (بعد)",
+       "عشرون دقيقة تنقص",
+       "عشرون دقيقة بعد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "past",
+      "answer": "و (بعد)",
+      "options": [
+       "و (بعد)",
+       "عشرون دقيقة تنقص",
+       "عشرون دقيقة بعد",
+       "خمس وعشرون دقيقة تنقص"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: تمام الساعة",
+      "answer": "O’clock"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: خمس دقائق تنقص (إلا خمس دقائق)",
+      "answer": "Five to"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: خمس دقائق بعد",
+      "answer": "Five past"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عشر دقائق تنقص",
+      "answer": "Ten to"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عشر دقائق بعد",
+      "answer": "Ten past"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ربع",
+      "answer": "a Quarter"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: إلا (ناقص)",
+      "answer": "to"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: و (بعد)",
+      "answer": "past"
+     }
+    ]
+   },
+   {
+    "title_ar": "الساعة كام؟",
+    "source": "practice",
+    "instruction_ar": "كمّل صيغة الوقت من جدول أمثلة الحلقة.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "12:00 — It’s twelve .......... .",
+      "answer": "o’clock",
+      "options": [
+       "o’clock",
+       "past",
+       "to",
+       "quarter"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "01:02 — It’s two .......... one.",
+      "answer": "past",
+      "options": [
+       "past",
+       "to",
+       "quarter",
+       "half"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "03:15 — It’s a .......... past three.",
+      "answer": "quarter",
+      "options": [
+       "quarter",
+       "half",
+       "past",
+       "to"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "05:30 — It’s .......... past five.",
+      "answer": "half",
+      "options": [
+       "half",
+       "quarter",
+       "past",
+       "to"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "07:36 — It’s twenty-four .......... eight.",
+      "answer": "to",
+      "options": [
+       "to",
+       "past",
+       "quarter",
+       "half"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "11:55 — It’s five .......... twelve.",
+      "answer": "to",
+      "options": [
+       "to",
+       "past",
+       "quarter",
+       "half"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "حروف الجر at / on / in",
+    "source": "practice",
+    "instruction_ar": "اختار حرف الجر الصح من أمثلة الحلقة.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I wake up .......... seven in the morning.",
+      "answer": "at",
+      "options": [
+       "at",
+       "on",
+       "in",
+       "to"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She plays in the park .......... five in the afternoon.",
+      "answer": "at",
+      "options": [
+       "at",
+       "on",
+       "in",
+       "to"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I wake up at seven .......... the morning.",
+      "answer": "in",
+      "options": [
+       "in",
+       "at",
+       "on",
+       "to"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He eats dinner at eight .......... the evening.",
+      "answer": "in",
+      "options": [
+       "in",
+       "at",
+       "on",
+       "to"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "السؤال عن الوقت",
+    "source": "practice",
+    "instruction_ar": "جاوب من الحلقة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "إزاي تسأل عن الوقت؟",
+      "answer": "What time is it?",
+      "options": [
+       "What time is it?",
+       "What day is it?",
+       "How old are you?",
+       "Where are you?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«Do you have the time?» معناها",
+      "answer": "الساعة كام معاك؟",
+      "options": [
+       "الساعة كام معاك؟",
+       "عندك وقت؟",
+       "إنت إمتى فاضي؟",
+       "الساعة بتتأخر؟"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«O’clock» معناها",
+      "answer": "of the clock",
+      "options": [
+       "of the clock",
+       "on the clock",
+       "a quarter",
+       "half past"
+      ]
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "title_ar": "السؤال عن الوقت",
@@ -57951,7 +58258,292 @@
     "ar": "أنا ولدت في أغسطس سنة 1985."
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Nineteen ninety",
+      "answer": "ألف وتسعمائة وتسعون",
+      "options": [
+       "ألف وتسعمائة وتسعون",
+       "ألف وسبعمائة وثمانون",
+       "ألفان وثمانية عشر",
+       "ألفان"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Seventeen eighty",
+      "answer": "ألف وسبعمائة وثمانون",
+      "options": [
+       "ألف وسبعمائة وثمانون",
+       "ألفان وثمانية عشر",
+       "ألفان",
+       "ألفان وواحد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Twenty eighteen",
+      "answer": "ألفان وثمانية عشر",
+      "options": [
+       "ألفان وثمانية عشر",
+       "ألفان",
+       "ألفان وواحد",
+       "ألفان واثنان"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Two thousand",
+      "answer": "ألفان",
+      "options": [
+       "ألفان",
+       "ألفان وواحد",
+       "ألفان واثنان",
+       "قبل الميلاد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Two thousand and one",
+      "answer": "ألفان وواحد",
+      "options": [
+       "ألفان وواحد",
+       "ألفان واثنان",
+       "قبل الميلاد",
+       "بعد الميلاد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Two thousand and two",
+      "answer": "ألفان واثنان",
+      "options": [
+       "ألفان واثنان",
+       "قبل الميلاد",
+       "بعد الميلاد",
+       "الأول"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "B.C. = Before Christ",
+      "answer": "قبل الميلاد",
+      "options": [
+       "قبل الميلاد",
+       "بعد الميلاد",
+       "الأول",
+       "الثاني"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "A.D. = Anno Domini",
+      "answer": "بعد الميلاد",
+      "options": [
+       "بعد الميلاد",
+       "الأول",
+       "الثاني",
+       "الثالث"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ألف وتسعمائة وتسعون",
+      "answer": "Nineteen ninety"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ألف وسبعمائة وثمانون",
+      "answer": "Seventeen eighty"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ألفان وثمانية عشر",
+      "answer": "Twenty eighteen"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ألفان",
+      "answer": "Two thousand"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ألفان وواحد",
+      "answer": "Two thousand and one"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ألفان واثنان",
+      "answer": "Two thousand and two"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قبل الميلاد",
+      "answer": "B.C. = Before Christ"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بعد الميلاد",
+      "answer": "A.D. = Anno Domini"
+     }
+    ]
+   },
+   {
+    "title_ar": "السنة إزاي تتقال",
+    "source": "practice",
+    "instruction_ar": "اكتب السنة بالحروف زي ما الحلقة بتقول.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "1990",
+      "answer": "Nineteen ninety"
+     },
+     {
+      "kind": "type",
+      "q": "1780",
+      "answer": "Seventeen eighty"
+     },
+     {
+      "kind": "type",
+      "q": "2018",
+      "answer": "Twenty eighteen"
+     },
+     {
+      "kind": "type",
+      "q": "2000",
+      "answer": "Two thousand"
+     },
+     {
+      "kind": "type",
+      "q": "2001",
+      "answer": "Two thousand and one"
+     },
+     {
+      "kind": "type",
+      "q": "2002",
+      "answer": "Two thousand and two"
+     }
+    ]
+   },
+   {
+    "title_ar": "الأرقام الترتيبية",
+    "source": "practice",
+    "instruction_ar": "اكتب الرقم الترتيبي بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "الأول",
+      "answer": "First"
+     },
+     {
+      "kind": "type",
+      "q": "الثالث",
+      "answer": "Third"
+     },
+     {
+      "kind": "type",
+      "q": "الخامس",
+      "answer": "Fifth"
+     },
+     {
+      "kind": "type",
+      "q": "العشرون",
+      "answer": "Twentieth"
+     },
+     {
+      "kind": "type",
+      "q": "الحادي والعشرون",
+      "answer": "Twenty-first"
+     }
+    ]
+   },
+   {
+    "title_ar": "حروف الجر in / on",
+    "source": "practice",
+    "instruction_ar": "اختار حرف الجر الصح.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "We are .......... the year 2019.",
+      "answer": "in",
+      "options": [
+       "in",
+       "on",
+       "at",
+       "to"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I was born .......... 1985.",
+      "answer": "in",
+      "options": [
+       "in",
+       "on",
+       "at",
+       "to"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I was born .......... August 1985.",
+      "answer": "in",
+      "options": [
+       "in",
+       "on",
+       "at",
+       "to"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I was born .......... August 12th 1985.",
+      "answer": "on",
+      "options": [
+       "on",
+       "in",
+       "at",
+       "to"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الجملة بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة من الحلقة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "نحن في العام ٢٠١٩.",
+      "answer": "We are in the year 2019."
+     },
+     {
+      "kind": "type",
+      "q": "أنا ولدت في سنة ١٩٨٥.",
+      "answer": "I was born in 1985."
+     },
+     {
+      "kind": "type",
+      "q": "أنا ولدت في أغسطس سنة ١٩٨٥.",
+      "answer": "I was born in August 1985."
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "title_ar": "طريقة نطق السنة",
@@ -58175,7 +58767,314 @@
     "ar": "مشجع كرة القدم غير سعيد لأن فريقه خسر."
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Soccer",
+      "answer": "لعبة كرة القدم",
+      "options": [
+       "لعبة كرة القدم",
+       "لعبة كرة القدم الأمريكية",
+       "لاعب كرة قدم",
+       "حارس المرمى"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Football",
+      "answer": "لعبة كرة القدم الأمريكية",
+      "options": [
+       "لعبة كرة القدم الأمريكية",
+       "لاعب كرة قدم",
+       "حارس المرمى",
+       "لاعب"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Soccer player",
+      "answer": "لاعب كرة قدم",
+      "options": [
+       "لاعب كرة قدم",
+       "لاعب",
+       "يمر - يمرر",
+       "يمر من"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Goalkeeper",
+      "answer": "حارس المرمى",
+      "options": [
+       "حارس المرمى",
+       "يمر - يمرر",
+       "يمر من",
+       "يرمي - يقذف"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Player",
+      "answer": "لاعب",
+      "options": [
+       "لاعب",
+       "يمر من",
+       "يرمي - يقذف",
+       "يركل - يشوط"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "pass",
+      "answer": "يمر - يمرر",
+      "options": [
+       "يمر - يمرر",
+       "يرمي - يقذف",
+       "يركل - يشوط",
+       "واثق من نفسه"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "pass from",
+      "answer": "يمر من",
+      "options": [
+       "يمر من",
+       "يركل - يشوط",
+       "واثق من نفسه",
+       "الثقة بالنفس"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Throw",
+      "answer": "يرمي - يقذف",
+      "options": [
+       "يرمي - يقذف",
+       "واثق من نفسه",
+       "الثقة بالنفس",
+       "مدرب كرة القدم"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لعبة كرة القدم",
+      "answer": "Soccer"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لعبة كرة القدم الأمريكية",
+      "answer": "Football"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لاعب كرة قدم",
+      "answer": "Soccer player"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: حارس المرمى",
+      "answer": "Goalkeeper"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لاعب",
+      "answer": "Player"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يمر - يمرر",
+      "answer": "pass"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يمر من",
+      "answer": "pass from"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يرمي - يقذف",
+      "answer": "Throw"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الفراغ",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Ronaldo is a very famous .......... player from Brazil.  (رونالدو هو لاعب كرة قدم شهير من البرازيل.)",
+      "answer": "soccer",
+      "options": [
+       "soccer",
+       "football",
+       "goalkeeper",
+       "pass"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Oh my god, this .......... is very flexible.  (يا إلهي، هذا الحارس مرن جداً.)",
+      "answer": "goalkeeper",
+      "options": [
+       "goalkeeper",
+       "player",
+       "pass",
+       "throw"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The players .......... the ball very fast.  (اللاعبون يمررون الكرة بسرعة جداً.)",
+      "answer": "pass",
+      "options": [
+       "pass",
+       "kick",
+       "confident",
+       "confidence"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He can easily pass from any ...........  (هو يستطيع المرور من أي لاعب بسهولة.)",
+      "answer": "player",
+      "options": [
+       "player",
+       "game",
+       "match",
+       "stadium"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "That is not a good way to .......... the ball.  (هذه ليست طريقة جيدة لرمي الكرة.)",
+      "answer": "throw",
+      "options": [
+       "throw",
+       "fan",
+       "unhappy",
+       "soccer"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The .......... kicked the air, how funny!  (اللاعب ركل الهواء، يا له من أمر مضحك.)",
+      "answer": "player",
+      "options": [
+       "player",
+       "football",
+       "goalkeeper",
+       "pass"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Bruce Lee’s .......... was very strong.  (ركلة بروس لي كانت قوية جداً.)",
+      "answer": "kick",
+      "options": [
+       "kick",
+       "pass",
+       "throw",
+       "confident"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I think this man is very ...........  (أظن أن هذا الرجل واثق جداً من نفسه.)",
+      "answer": "confident",
+      "options": [
+       "confident",
+       "confidence",
+       "game",
+       "match"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يا إلهي، هذا الحارس مرن جداً.",
+      "answer": "Oh my god, this goalkeeper is very flexible."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: اللاعب ركل الهواء، يا له من أمر مضحك.",
+      "answer": "The player kicked the air, how funny!"
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "The players pass the ball very fast.",
+      "answer": "اللاعبون يمررون الكرة بسرعة جداً."
+     },
+     {
+      "kind": "type",
+      "q": "Bruce Lee’s kick was very strong.",
+      "answer": "ركلة بروس لي كانت قوية جداً."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: هو يستطيع المرور من أي لاعب بسهولة.",
+      "words": [
+       "He",
+       "can",
+       "easily",
+       "pass",
+       "from",
+       "any",
+       "player."
+      ],
+      "answer": "He can easily pass from any player."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أظن أن هذا الرجل واثق جداً من نفسه.",
+      "words": [
+       "I",
+       "think",
+       "this",
+       "man",
+       "is",
+       "very",
+       "confident."
+      ],
+      "answer": "I think this man is very confident."
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "title_ar": "goalie و how funny",

@@ -15599,7 +15599,10 @@ async function aiCallInner(msgs, opt) {
       if (_c && _c.ok && String(_c.text || '').trim()) return _c.text;
     } catch (e) {}
   }
-  /* السلسلة: كل مزوّد متاح بالترتيب. مفيش استسلام بعد أول فشل. */
+  /* b308: مفيش رجوع لـ Supabase خالص — النداء بقى من المتصفح للمزوّدين بس.
+     لو السلسلة كلها فشلت، بنرمي خطأ والواجهة بتقول «مش قادر أصحح دلوقتي — إجابتك محفوظة». */
+  throw Object.assign(new Error('ai-chain-down'), { kind: 'chain' });
+  /* eslint-disable no-unreachable */
   let eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
   /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
   await aiFresh(6000);
@@ -20152,7 +20155,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.582';
+const APP_VER = '5.583';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20342,7 +20345,8 @@ function renderCore() {
   else if (route.name === 'explain') html = screenSkillExplain(route.k, route.id);
   else if (route.name === 'grammar') html = screenGrammar();
   /* b296: /lesson/<id> كان بيصطدم مع حلقات الكتاب — أي id بادئته اسم كورس كتاب يروح لحلقة الكتاب */
-  else if (route.name === 'lesson') html = (bookLesson(route.id) && /^(reading|zero|talk|phonics|writing|grammar)-/.test(String(route.id))) ? screenBookLesson(route.id, 0) : screenLesson(route.id);
+  else if (route.name === 'lesson') html = (bookLesson(route.id) && /^(reading|zero|talk|phonics|writing|grammar)-/.test(String(route.id))) ? screenBookLesson(route.id, 0)
+    : (gLesson(route.id) ? screenLesson(route.id) : screenNotFound('lesson/' + String(route.id || '')));
   else if (route.name === 'lessonrun') { if (!RUN || RUN.kind !== 'lesson' || RUN.lesson !== route.id) RUN = buildLessonRun(route.id); html = RUN ? screenRun() : screenLesson(route.id); }
   else if (route.name === 'speed') html = screenSpeed();
   else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = startLevelDrill(route.k, route.lvl); html = RUN ? screenRun() : screenSkillLessons(route.k); }
@@ -20374,7 +20378,7 @@ function renderCore() {
   else if (route.name === 'new') html = screenNew();
   else if (route.name === 'leveltest') html = screenLevelTest(route.n);
   else if (route.name === 'story') html = screenStory();
-  else if (route.name === 'storyep') html = screenStoryEp(route.n);
+  else if (route.name === 'storyep') html = (STORY.some((x) => x.n === Number(route.n))) ? screenStoryEp(route.n) : screenNotFound('story/' + String(route.n || ''));
   else if (route.name === 'session') html = screenSession();
   else if (route.name === 'words') html = route.topic ? screenTopic(route.topic) : screenWords();
   else if (route.name === 'topic') html = screenTopic(route.topic);
