@@ -1671,8 +1671,10 @@ html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 .bscr .md{display:flex;flex-direction:column;flex:1;padding-bottom:0;justify-content:flex-start}
 /* b247: الكارت بارتفاع محتواه بس — مفيش فراغ جوّه الحد. الكارت + الأزرار بيتوسّطوا كوحدة واحدة. */
 /* الكارت والأزرار بيتوسّطوا في المساحة اللي بعد الهيدر — الهيدر مش داخل الحساب */
-.bscr .bcard{flex:0 0 auto;display:flex;flex-direction:column;margin-top:auto}
-.bscr .bbar{flex:0 0 auto;margin-top:14px;margin-bottom:auto}
+/* b283: الكارت كان بيقع في نص الشاشة (margin-top:auto) — الصفحة تبدأ من فوق والكارت ياخد طول محتواه */
+.bscr .bcard{flex:0 0 auto;display:flex;flex-direction:column;margin-top:0}
+.bnotel{unicode-bidi:isolate;text-align:start;margin:2px 0}
+.bscr .bbar{flex:0 0 auto;margin-top:14px;margin-bottom:0}
 /* b253: شاشة الفيديو — الكارت بعرض الشاشة والفيديو ١٦:٩ بعرضه كامل، والمجموعة بتتوسّط */
 .bscr .bcard.bvcard{padding:0;overflow:hidden}
 .bvcard .btitle{padding:14px 16px 10px}

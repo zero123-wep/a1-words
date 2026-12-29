@@ -6439,6 +6439,26 @@ function screenSkills() {
       <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">الوحدات · ${ltr(fmtLat(UNITS.length))}</b><span class="kbd" style="font-size:11.5px">خريطة الوحدات والدروس</span></span>
       ${ico('chev', 14)}
     </button>
+    ${(() => {
+      /* b284: مدخل لكورسات الكتاب من صفحة المهارات — كانت بتتفتح باللينك المباشر بس */
+      const all = bookLessonList();
+      const cs = {};
+      Object.keys(all).forEach((k) => {
+        const L = all[k] || {};
+        const key = String(L.course_key || L.course || k);
+        if (!cs[key]) cs[key] = { name: String(L.course || key), n: 0, first: k };
+        cs[key].n++;
+      });
+      const list = Object.keys(cs).map((k) => cs[k]);
+      if (!list.length) return '';
+      return `<div class="card" style="width:100%;padding:13px 14px;margin-bottom:12px">
+        <b style="font-size:14px;display:block;margin-bottom:8px">دروس الكتاب</b>
+        ${list.map((c) => `<button class="row" data-go="bl/${escH(c.first)}" style="width:100%;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:0;border-top:1px solid var(--line);padding:10px 0;font-family:inherit;color:var(--ink);cursor:pointer">
+          <span style="font-size:13.5px;font-weight:700">${escH(c.name)}</span>
+          <span class="kbd" style="font-size:11.5px">${fmt(c.n)} ${c.n === 1 ? 'حلقة' : 'حلقات'} ${ico('chev', 13)}</span>
+        </button>`).join('')}
+      </div>`;
+    })()}
     <div class="head">
       <div><div class="h1">المهارات</div><div class="sub">${fmt(Object.keys(SKMETA).length)} مهارات · كل واحدة ليها تدريبها</div></div>
       <span class="chip violet">${ico('bolt', 14)} <span>${fmt(total)}</span> تمرين</span>
@@ -12559,7 +12579,8 @@ function bookPanels(id) {
   /* b234: الفيديو أول خانة دايمًا — من بيانات الحلقة، وإلا من خريطة فيديوهات الكتاب */
   const vid = (L.video && L.video.url) ? L.video : ((typeof BOOKV !== 'undefined' && BOOKV) ? BOOKV[String(id)] : null);
   if (vid && (vid.url || vid.videoId)) out.push({ kind: 'video', title_ar: 'الفيديو', video: vid });
-  (L.sections || []).forEach((sec, i) => out.push({ kind: sec.kind, title_ar: sec.title_ar, count: sec.count, page: sec.page, idx: i }));
+  /* b285: لوحة فيها no_auto_number:true بتتعرض من غير ترقيم — الرقم نفسه بيبقى هو الإجابة */
+  (L.sections || []).forEach((sec, i) => out.push({ kind: sec.kind, title_ar: sec.title_ar, count: sec.count, page: sec.page, idx: i, no_auto_number: sec.no_auto_number === true || sec.no_auto_number === 1 }));
   /* b280: خانة «تمارين تفاعلية» كانت بتولّد اختيار من متعدد بإجابة مخترعة — ممنوع بالحرف.
      اتشالت من الخانات، والتمارين المفتوحة (exercise) هي اللي بتقيّمها الكوتش. */
   if (L._bankPanel === 1 && ((L.words || []).length || (L.sentences || []).length)) out.push({ kind: 'bank', title_ar: 'تمارين تفاعلية من الدرس' });
@@ -12615,7 +12636,8 @@ function bookPanelBody(L, panel, n, id) {
     return (L.words || []).map((w) => {
       const key = bookWordKey(w.en);
       const bookSent = bookSentFor(L, w);
-      const made = bookSent ? null : (gen[key] || null);
+      /* b285: ممنوع تأليف جملة وقت التشغيل جوه كورس القراءة — الكلمة تتعرض بمعناها بس */
+      const made = null;
       const sent = bookSent || made;
       const tag = made ? '<span class="bgen">متولّد</span>' : '';
       /* b237: صورة الكتاب بتيجي مع حقل image_role:
@@ -12698,7 +12720,8 @@ function bookPanelBody(L, panel, n, id) {
       const _printedNum = /^\s*\d+\s*[.)]/.test(_qt);
       const num = (it.given_number != null) ? it.given_number
         : (it.text ? '' : (_printedNum ? '' : (it.n != null ? it.n : i + 1)));
-      const numTxt = (num === '' || num == null) ? '' : fmt(num);
+      const _noNum = !!(panel && panel.no_auto_number);
+      const numTxt = (_noNum || num === '' || num == null) ? '' : fmt(num);
       const q = it.text || it.q || '';
       /* b279: بنود الترتيب و«كوّن سؤال وجواب» كانت بتتعرض من غير نص السؤال ولا الكلمات —
          الكوتش كان بيحكم على سؤال فاضي. الكلمات بتتعرض مخلوطة، والبنك والسؤال كمان. */
@@ -12740,8 +12763,15 @@ function bookPanelBody(L, panel, n, id) {
     }).join('');
   }
   if (k === 'other') {
-    const ex = (L.extras || [])[0] || {};
-    return `<p class="bnote">${escH(ex.note || '')}</p>`;
+    /* b282: نص القاعدة بييجي في section.content مش في extras — والكود كان بيقرا extras[0]
+       لكل اللوحات، فاللوحات كانت بتطلع فاضية (أو بنفس النص). بنقرا القسم نفسه الأول. */
+    const sec = (L.sections || [])[panel.idx] || {};
+    const ex = (L.extras || [])[panel.idx] || (L.extras || [])[0] || {};
+    const txt = String(sec.content || sec.note || ex.note || ex.content || '').trim();
+    /* b283: فقرة واحدة مخلوطة عربي/إنجليزي كانت بتتكسر في نص الكلمة — سطر لكل زوج */
+    if (!txt) return '';
+    const lines = txt.split(/\n+/).map((x) => String(x || '').trim()).filter(Boolean);
+    return `<div class="bnote">${lines.map((x) => `<div class="bnotel">${escH(x)}</div>`).join('')}</div>`;
   }
   return '';
 }
@@ -13005,7 +13035,7 @@ function screenBookLesson(id, at) {
   const p = panels[i] || { kind: 'none' };
   /* رقم قسم التمرين: ترتيب أقسام exercise في الكتاب */
   const exN = (() => { let c = -1; for (let k = 0; k <= i; k++) if (panels[k].kind === 'exercise') c++; return c; })();
-  if (p.kind === 'words') { try { bookGenMissing(id); } catch (e) {} }
+  /* b285: مفيش توليد جمل — الكلمة من غير جملة في الكتاب تتعرض بمعناها بس */
   const body = p.kind === 'bank' ? bookQuizHtml(id) : p.kind === 'video'
     ? (() => {
         /* b252: facade — صورة يوتيوب ثابتة مايلة الإطار بـobject-fit:cover، والـiframe مايتحمّلش
@@ -19729,7 +19759,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.554';
+const APP_VER = '5.560';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

@@ -1,1 +1,6746 @@
-{"reading-1": {"course": "القراءة","course_key": "reading","n": 1,"book_pages": [3,9],"video": null,"sections": [{"kind": "words","title_ar": "كلمات من النص","count": 11,"page": 1},{"kind": "other","title_ar": "الكلمات المتقاطعة","count": 6,"page": 1,"interactive": false,"content": "crossword grid with 6 numbered answers - not text, kept as a book exercise"},{"kind": "story","title_ar": "القصة","count": 1,"page": 2},{"kind": "sentences","title_ar": "الجمل ومعناها","count": 9,"page": 2},{"kind": "exercise","title_ar": "أختر الإجابة الصحيحة","count": 3,"page": 3,"interactive": true},{"kind": "exercise","title_ar": "رتب الوصفة","count": 4,"page": 3,"interactive": true},{"kind": "exercise","title_ar": "رتب الكلمات الآتية لتكوين جملة","count": 3,"page": 4,"interactive": true},{"kind": "exercise","title_ar": "تكوين جملة (سؤال وإجابة)","count": 2,"page": 5,"interactive": false},{"kind": "exercise","title_ar": "أكمل الكلمات الناقصة","count": 1,"page": 5,"interactive": true},{"kind": "exercise","title_ar": "Homework","count": 8,"page": 6,"interactive": false}],"words": [{"en": "Omelets / Omeletts","ar": "الاومليت (جمع عجة البيض)","image_drawing": "img/reading-1-01-drawing.webp","image_card": "img/reading-1-01.webp","aspect": 1.134},{"en": "Prepare","ar": "يعد/يجهز (طعام مثال)","image_drawing": "img/reading-1-02-drawing.webp","image_card": "img/reading-1-02.webp","aspect": 0.894},{"en": "Stove","ar": "البوتجاز","image_drawing": "img/reading-1-03-drawing.webp","image_card": "img/reading-1-03.webp","aspect": 1.005},{"en": "Pan","ar": "المقلاة","image_drawing": "img/reading-1-04-drawing.webp","image_card": "img/reading-1-04.webp","aspect": 1.804},{"en": "Bowl","ar": "الوعاء","image_drawing": "img/reading-1-05-drawing.webp","image_card": "img/reading-1-05.webp","aspect": 1.533},{"en": "Recipe","ar": "وصفة الطعام","image_drawing": "img/reading-1-06-drawing.webp","image_card": "img/reading-1-06.webp","aspect": 0.865},{"en": "Ingredients","ar": "مكونات الأكل","image_drawing": "img/reading-1-07-drawing.webp","image_card": "img/reading-1-07.webp","aspect": 1.245},{"en": "Stir","ar": "يقلب/يحرك","image_drawing": "img/reading-1-08-drawing.webp","image_card": "img/reading-1-08.webp","aspect": 1.174},{"en": "Butter","ar": "الزبدة","image_drawing": "img/reading-1-09-drawing.webp","image_card": "img/reading-1-09.webp","aspect": 2.429},{"en": "Mix","ar": "يمزج/يخلط","image_drawing": "img/reading-1-10-drawing.webp","image_card": "img/reading-1-10.webp","aspect": 0.701},{"en": "Salt","ar": "ملح","image_drawing": "img/reading-1-11-drawing.webp","image_card": "img/reading-1-11.webp","aspect": 0.63}],"story": "Mike likes omelets! They’re easy and fun to prepare. He heats butter in a pan on the stove. He mixes milk, three eggs, salt and pepper in a bowl. He cooks the mix in the pan for two minutes. Then he adds cheese. He turns off the stove. He folds the omelet in half. Enjoy - yum!","sentences": [{"en": "Mike likes omelets!","ar": "مايك يحب البيض الأومليت!"},{"en": "He heats butter in a pan on the stove.","ar": "هو يسخن الزبدة في المقلاة على البوتاجاز."},{"en": "They’re easy and fun to prepare.","ar": "هم سهلين وممتعين في التحضير."},{"en": "He mixes milk, three eggs, salt and pepper in a bowl.","ar": "هو يخلط اللبن، ٣ بيضات، ملح وفلفل في وعاء."},{"en": "He cooks the mix in the pan for two minutes.","ar": "هو يطهي الخليط في المقلاة لمدة دقيقتين."},{"en": "Then he adds cheese.","ar": "بعد ذلك، يضيف الجبنة."},{"en": "He turns off the stove.","ar": "هو يطفئ البوتاجاز."},{"en": "He folds the omelet in half.","ar": "هو يطوى الأومليت من المنتصف."},{"en": "Enjoy - yum!","ar": "استمتع - يم (صوت للدلالة على أن الشيء لذيذ)."}],"exercises": [{"title_ar": "أختر الإجابة الصحيحة","page": 3,"items": [{"q": "1. What is the reading about?","options": ["a) Singing","b) Cooking","c) Farm"],"answer": null},{"q": "2. Mike heats in .......... a pan.","options": ["a) delicious","b) half","c) butter"],"answer": null},{"q": "3. He turns off the .......... after two minutes.","options": ["a) stove","b) like","c) salt"],"answer": null}],"interactive": true,"content": [{"q": "1. What is the reading about?","options": ["a) Singing","b) Cooking","c) Farm"],"answer": null},{"q": "2. Mike heats in .......... a pan.","options": ["a) delicious","b) half","c) butter"],"answer": null},{"q": "3. He turns off the .......... after two minutes.","options": ["a) stove","b) like","c) salt"],"answer": null}]},{"title_ar": "رتب الوصفة / Put the recipe in order","page": 3,"items": [{"text": "Cook the mix in the pan for two minutes.","given_number": null},{"text": "Turn off the stove.","given_number": 3},{"text": "Mix ingredients in a bowl.","given_number": null},{"text": "Fold the omelet in half.","given_number": null}],"answer": null,"interactive": true,"content": [{"text": "Cook the mix in the pan for two minutes.","given_number": null},{"text": "Turn off the stove.","given_number": 3},{"text": "Mix ingredients in a bowl.","given_number": null},{"text": "Fold the omelet in half.","given_number": null}]},{"title_ar": "رتب الكلمات الآتية لتكوين جملة","page": 4,"items": [{"n": 1,"words": ["Omelets are","to prepare","easy and fun"],"answer": "Omelets are easy and fun to prepare."},{"n": 2,"words": ["Mike heats","in a pan","butter"],"answer": null},{"n": 3,"words": ["in half","He folds","The omelet"],"answer": null}],"interactive": true,"content": [{"n": 1,"words": ["Omelets are","to prepare","easy and fun"],"answer": "Omelets are easy and fun to prepare."},{"n": 2,"words": ["Mike heats","in a pan","butter"],"answer": null},{"n": 3,"words": ["in half","He folds","The omelet"],"answer": null}]},{"title_ar": "تكوين جملة (سؤال وإجابة)","page": 5,"items": [{"n": 1,"bank": ["eggs","cheese"],"question": "How can I prepare eggs?","answer": "Cook them in a pan with cheese."},{"n": 2,"bank": ["peas","salt"],"question": null,"answer": null}],"interactive": false,"content": [{"n": 1,"bank": ["eggs","cheese"],"question": "How can I prepare eggs?","answer": "Cook them in a pan with cheese."},{"n": 2,"bank": ["peas","salt"],"question": null,"answer": null}]},{"title_ar": "أكمل الكلمات الناقصة","page": 5,"items": [{"text": "Mike likes ............! They’re easy and fun to ............ . He heats ............ in a pan on the stove. He mixes milk, three eggs, salt and pepper in a ......... . He cooks the mix in the pan for two ................ . Then he adds cheese. He turns off the ............ . He folds the omelet ..... .......... . Enjoy - yum!","answer": null}],"interactive": true,"content": [{"text": "Mike likes ............! They’re easy and fun to ............ . He heats ............ in a pan on the stove. He mixes milk, three eggs, salt and pepper in a ......... . He cooks the mix in the pan for two ................ . Then he adds cheese. He turns off the ............ . He folds the omelet ..... .......... . Enjoy - yum!","answer": null}]},{"title_ar": "Homework","page": 6,"note": "each item has a picture to name; two empty boxes under every item are for notes and translation","items": [{"n": 1,"text": "Omelets are easy and fun to prepare.","blank": "prepare"},{"n": 2,"text": ".......... can come from milk.","blank": null},{"n": 3,"text": "He heats butter in a .......... on the stove.","blank": null},{"n": 4,"text": "He turns off the .......... .","blank": null},{"n": 5,"text": ".......... milk, three eggs, salt and pepper in a bowl.","blank": null},{"n": 6,"text": "Add .......... to the eggs.","blank": null},{"n": 7,"text": "Cook the mix in the pan for two .......... .","blank": null},{"n": 8,"text": "I use a spoon to .......... my soup.","blank": null}],"interactive": false,"content": [{"n": 1,"text": "Omelets are easy and fun to prepare.","blank": "prepare"},{"n": 2,"text": ".......... can come from milk.","blank": null},{"n": 3,"text": "He heats butter in a .......... on the stove.","blank": null},{"n": 4,"text": "He turns off the .......... .","blank": null},{"n": 5,"text": ".......... milk, three eggs, salt and pepper in a bowl.","blank": null},{"n": 6,"text": "Add .......... to the eggs.","blank": null},{"n": 7,"text": "Cook the mix in the pan for two .......... .","blank": null},{"n": 8,"text": "I use a spoon to .......... my soup.","blank": null}]}],"extras": [{"type": "other","title_ar": "الكلمات المتقاطعة","page": 1,"note": "crossword grid with 6 numbered answers; the grid is drawn as letter boxes, not text, so it is not reproduced here"}],"notes": ["answers appear in the book only where written: exercise \"رتب الكلمات\" item 1 shows its full sentence, and item 2 of \"رتب الوصفة\" shows the number 3; everything else is null","the Arabic translations on page 2 were read off the rendered page because the text layer stores them with reversed word order"],"episode_pages": [1,7],"answers_note": "15 سؤال من غير إجابة مطبوعة في الكتاب.","image_note": "word pictures are vector drawings in the PDF, not embedded bitmaps; each one was rendered from its own card at 300 DPI and cropped to the drawing bounds, so they are sharp and not cut","pdf_pages": [1,7]}}
+{
+ "reading-1": {
+  "course": "القراءة",
+  "course_key": "reading",
+  "n": 1,
+  "book_pages": [
+   3,
+   9
+  ],
+  "video": null,
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات من النص",
+    "count": 11,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "الكلمات المتقاطعة",
+    "count": 6,
+    "page": 1,
+    "interactive": false,
+    "content": "crossword grid with 6 numbered answers - not text, kept as a book exercise"
+   },
+   {
+    "kind": "story",
+    "title_ar": "القصة",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 9,
+    "page": 2
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 3,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "رتب الوصفة",
+    "count": 4,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "رتب الكلمات الآتية لتكوين جملة",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تكوين جملة (سؤال وإجابة)",
+    "count": 2,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الكلمات الناقصة",
+    "count": 1,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 8,
+    "page": 6,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Omelets / Omeletts",
+    "ar": "الاومليت (جمع عجة البيض)",
+    "image_drawing": "img/reading-1-01-drawing.webp",
+    "image_card": "img/reading-1-01.webp",
+    "aspect": 1.134
+   },
+   {
+    "en": "Prepare",
+    "ar": "يعد/يجهز (طعام مثال)",
+    "image_drawing": "img/reading-1-02-drawing.webp",
+    "image_card": "img/reading-1-02.webp",
+    "aspect": 0.894
+   },
+   {
+    "en": "Stove",
+    "ar": "البوتجاز",
+    "image_drawing": "img/reading-1-03-drawing.webp",
+    "image_card": "img/reading-1-03.webp",
+    "aspect": 1.005
+   },
+   {
+    "en": "Pan",
+    "ar": "المقلاة",
+    "image_drawing": "img/reading-1-04-drawing.webp",
+    "image_card": "img/reading-1-04.webp",
+    "aspect": 1.804
+   },
+   {
+    "en": "Bowl",
+    "ar": "الوعاء",
+    "image_drawing": "img/reading-1-05-drawing.webp",
+    "image_card": "img/reading-1-05.webp",
+    "aspect": 1.533
+   },
+   {
+    "en": "Recipe",
+    "ar": "وصفة الطعام",
+    "image_drawing": "img/reading-1-06-drawing.webp",
+    "image_card": "img/reading-1-06.webp",
+    "aspect": 0.865
+   },
+   {
+    "en": "Ingredients",
+    "ar": "مكونات الأكل",
+    "image_drawing": "img/reading-1-07-drawing.webp",
+    "image_card": "img/reading-1-07.webp",
+    "aspect": 1.245
+   },
+   {
+    "en": "Stir",
+    "ar": "يقلب/يحرك",
+    "image_drawing": "img/reading-1-08-drawing.webp",
+    "image_card": "img/reading-1-08.webp",
+    "aspect": 1.174
+   },
+   {
+    "en": "Butter",
+    "ar": "الزبدة",
+    "image_drawing": "img/reading-1-09-drawing.webp",
+    "image_card": "img/reading-1-09.webp",
+    "aspect": 2.429
+   },
+   {
+    "en": "Mix",
+    "ar": "يمزج/يخلط",
+    "image_drawing": "img/reading-1-10-drawing.webp",
+    "image_card": "img/reading-1-10.webp",
+    "aspect": 0.701
+   },
+   {
+    "en": "Salt",
+    "ar": "ملح",
+    "image_drawing": "img/reading-1-11-drawing.webp",
+    "image_card": "img/reading-1-11.webp",
+    "aspect": 0.63
+   }
+  ],
+  "story": "Mike likes omelets! They’re easy and fun to prepare. He heats butter in a pan on the stove. He mixes milk, three eggs, salt and pepper in a bowl. He cooks the mix in the pan for two minutes. Then he adds cheese. He turns off the stove. He folds the omelet in half. Enjoy - yum!",
+  "sentences": [
+   {
+    "en": "Mike likes omelets!",
+    "ar": "مايك يحب البيض الأومليت!"
+   },
+   {
+    "en": "He heats butter in a pan on the stove.",
+    "ar": "هو يسخن الزبدة في المقلاة على البوتاجاز."
+   },
+   {
+    "en": "They’re easy and fun to prepare.",
+    "ar": "هم سهلين وممتعين في التحضير."
+   },
+   {
+    "en": "He mixes milk, three eggs, salt and pepper in a bowl.",
+    "ar": "هو يخلط اللبن، ٣ بيضات، ملح وفلفل في وعاء."
+   },
+   {
+    "en": "He cooks the mix in the pan for two minutes.",
+    "ar": "هو يطهي الخليط في المقلاة لمدة دقيقتين."
+   },
+   {
+    "en": "Then he adds cheese.",
+    "ar": "بعد ذلك، يضيف الجبنة."
+   },
+   {
+    "en": "He turns off the stove.",
+    "ar": "هو يطفئ البوتاجاز."
+   },
+   {
+    "en": "He folds the omelet in half.",
+    "ar": "هو يطوى الأومليت من المنتصف."
+   },
+   {
+    "en": "Enjoy - yum!",
+    "ar": "استمتع - يم (صوت للدلالة على أن الشيء لذيذ)."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 3,
+    "items": [
+     {
+      "q": "1. What is the reading about?",
+      "options": [
+       "a) Singing",
+       "b) Cooking",
+       "c) Farm"
+      ],
+      "answer": null
+     },
+     {
+      "q": "2. Mike heats in .......... a pan.",
+      "options": [
+       "a) delicious",
+       "b) half",
+       "c) butter"
+      ],
+      "answer": null
+     },
+     {
+      "q": "3. He turns off the .......... after two minutes.",
+      "options": [
+       "a) stove",
+       "b) like",
+       "c) salt"
+      ],
+      "answer": null
+     }
+    ],
+    "interactive": true,
+    "content": [
+     {
+      "q": "1. What is the reading about?",
+      "options": [
+       "a) Singing",
+       "b) Cooking",
+       "c) Farm"
+      ],
+      "answer": null
+     },
+     {
+      "q": "2. Mike heats in .......... a pan.",
+      "options": [
+       "a) delicious",
+       "b) half",
+       "c) butter"
+      ],
+      "answer": null
+     },
+     {
+      "q": "3. He turns off the .......... after two minutes.",
+      "options": [
+       "a) stove",
+       "b) like",
+       "c) salt"
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "رتب الوصفة / Put the recipe in order",
+    "page": 3,
+    "items": [
+     {
+      "text": "Cook the mix in the pan for two minutes.",
+      "given_number": null
+     },
+     {
+      "text": "Turn off the stove.",
+      "given_number": 3
+     },
+     {
+      "text": "Mix ingredients in a bowl.",
+      "given_number": null
+     },
+     {
+      "text": "Fold the omelet in half.",
+      "given_number": null
+     }
+    ],
+    "answer": null,
+    "interactive": true,
+    "content": [
+     {
+      "text": "Cook the mix in the pan for two minutes.",
+      "given_number": null
+     },
+     {
+      "text": "Turn off the stove.",
+      "given_number": 3
+     },
+     {
+      "text": "Mix ingredients in a bowl.",
+      "given_number": null
+     },
+     {
+      "text": "Fold the omelet in half.",
+      "given_number": null
+     }
+    ]
+   },
+   {
+    "title_ar": "رتب الكلمات الآتية لتكوين جملة",
+    "page": 4,
+    "items": [
+     {
+      "n": 1,
+      "words": [
+       "Omelets are",
+       "to prepare",
+       "easy and fun"
+      ],
+      "answer": "Omelets are easy and fun to prepare."
+     },
+     {
+      "n": 2,
+      "words": [
+       "Mike heats",
+       "in a pan",
+       "butter"
+      ],
+      "answer": null
+     },
+     {
+      "n": 3,
+      "words": [
+       "in half",
+       "He folds",
+       "The omelet"
+      ],
+      "answer": null
+     }
+    ],
+    "interactive": true,
+    "content": [
+     {
+      "n": 1,
+      "words": [
+       "Omelets are",
+       "to prepare",
+       "easy and fun"
+      ],
+      "answer": "Omelets are easy and fun to prepare."
+     },
+     {
+      "n": 2,
+      "words": [
+       "Mike heats",
+       "in a pan",
+       "butter"
+      ],
+      "answer": null
+     },
+     {
+      "n": 3,
+      "words": [
+       "in half",
+       "He folds",
+       "The omelet"
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تكوين جملة (سؤال وإجابة)",
+    "page": 5,
+    "items": [
+     {
+      "n": 1,
+      "bank": [
+       "eggs",
+       "cheese"
+      ],
+      "question": "How can I prepare eggs?",
+      "answer": "Cook them in a pan with cheese."
+     },
+     {
+      "n": 2,
+      "bank": [
+       "peas",
+       "salt"
+      ],
+      "question": null,
+      "answer": null
+     }
+    ],
+    "interactive": false,
+    "content": [
+     {
+      "n": 1,
+      "bank": [
+       "eggs",
+       "cheese"
+      ],
+      "question": "How can I prepare eggs?",
+      "answer": "Cook them in a pan with cheese."
+     },
+     {
+      "n": 2,
+      "bank": [
+       "peas",
+       "salt"
+      ],
+      "question": null,
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الكلمات الناقصة",
+    "page": 5,
+    "items": [
+     {
+      "text": "Mike likes ............! They’re easy and fun to ............ . He heats ............ in a pan on the stove. He mixes milk, three eggs, salt and pepper in a ......... . He cooks the mix in the pan for two ................ . Then he adds cheese. He turns off the ............ . He folds the omelet ..... .......... . Enjoy - yum!",
+      "answer": null
+     }
+    ],
+    "interactive": true,
+    "content": [
+     {
+      "text": "Mike likes ............! They’re easy and fun to ............ . He heats ............ in a pan on the stove. He mixes milk, three eggs, salt and pepper in a ......... . He cooks the mix in the pan for two ................ . Then he adds cheese. He turns off the ............ . He folds the omelet ..... .......... . Enjoy - yum!",
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 6,
+    "note": "each item has a picture to name; two empty boxes under every item are for notes and translation",
+    "items": [
+     {
+      "n": 1,
+      "text": "Omelets are easy and fun to prepare.",
+      "blank": "prepare"
+     },
+     {
+      "n": 2,
+      "text": ".......... can come from milk.",
+      "blank": null
+     },
+     {
+      "n": 3,
+      "text": "He heats butter in a .......... on the stove.",
+      "blank": null
+     },
+     {
+      "n": 4,
+      "text": "He turns off the .......... .",
+      "blank": null
+     },
+     {
+      "n": 5,
+      "text": ".......... milk, three eggs, salt and pepper in a bowl.",
+      "blank": null
+     },
+     {
+      "n": 6,
+      "text": "Add .......... to the eggs.",
+      "blank": null
+     },
+     {
+      "n": 7,
+      "text": "Cook the mix in the pan for two .......... .",
+      "blank": null
+     },
+     {
+      "n": 8,
+      "text": "I use a spoon to .......... my soup.",
+      "blank": null
+     }
+    ],
+    "interactive": false,
+    "content": [
+     {
+      "n": 1,
+      "text": "Omelets are easy and fun to prepare.",
+      "blank": "prepare"
+     },
+     {
+      "n": 2,
+      "text": ".......... can come from milk.",
+      "blank": null
+     },
+     {
+      "n": 3,
+      "text": "He heats butter in a .......... on the stove.",
+      "blank": null
+     },
+     {
+      "n": 4,
+      "text": "He turns off the .......... .",
+      "blank": null
+     },
+     {
+      "n": 5,
+      "text": ".......... milk, three eggs, salt and pepper in a bowl.",
+      "blank": null
+     },
+     {
+      "n": 6,
+      "text": "Add .......... to the eggs.",
+      "blank": null
+     },
+     {
+      "n": 7,
+      "text": "Cook the mix in the pan for two .......... .",
+      "blank": null
+     },
+     {
+      "n": 8,
+      "text": "I use a spoon to .......... my soup.",
+      "blank": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "الكلمات المتقاطعة",
+    "page": 1,
+    "note": "crossword grid with 6 numbered answers; the grid is drawn as letter boxes, not text, so it is not reproduced here"
+   }
+  ],
+  "notes": [
+   "answers appear in the book only where written: exercise \"رتب الكلمات\" item 1 shows its full sentence, and item 2 of \"رتب الوصفة\" shows the number 3; everything else is null",
+   "the Arabic translations on page 2 were read off the rendered page because the text layer stores them with reversed word order"
+  ],
+  "episode_pages": [
+   1,
+   7
+  ],
+  "answers_note": "15 سؤال من غير إجابة مطبوعة في الكتاب.",
+  "image_note": "word pictures are vector drawings in the PDF, not embedded bitmaps; each one was rendered from its own card at 300 DPI and cropped to the drawing bounds, so they are sharp and not cut",
+  "pdf_pages": [
+   1,
+   7
+  ]
+ },
+ "grammar-1": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 1,
+  "book_pages": [
+   225,
+   227
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   2,
+   4
+  ],
+  "video": {
+   "videoId": "jXgOjgokSgI",
+   "url": "https://www.youtube.com/watch?v=jXgOjgokSgI",
+   "title": "الفرق بين a و an في اللغة الإنجليزية: قواعد اللغة الإنجليزية كاملة من الأفلام"
+  },
+  "sections": [
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 17,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 3,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "I'm a girl.",
+    "ar": "أنا بنت."
+   },
+   {
+    "en": "Are you a doctor?",
+    "ar": "هل أنت طبيب؟"
+   },
+   {
+    "en": "A dog eats an apple.",
+    "ar": "كلب يأكل تفاحة."
+   },
+   {
+    "en": "You are a movie star.",
+    "ar": "أنت نجم سينمائي."
+   },
+   {
+    "en": "An owl lives in a tree.",
+    "ar": "بومة تعيش في شجرة."
+   },
+   {
+    "en": "An old legend.",
+    "ar": "أسطورة قديمة."
+   },
+   {
+    "en": "A girl sees an elephant.",
+    "ar": "بنت ترى فيل."
+   },
+   {
+    "en": "A police officer rides a bike.",
+    "ar": "ضابط شرطة يركب دراجة."
+   },
+   {
+    "en": "A University family.",
+    "ar": "عائلة الجامعة."
+   },
+   {
+    "en": "I used to have an office like this.",
+    "ar": "كان لدي مكتب مثل هذا."
+   },
+   {
+    "en": "Test or not. It's a problem.",
+    "ar": "اختبار أو لا. إنها مشكلة."
+   },
+   {
+    "en": "I have an evil twin.",
+    "ar": "لدي توأم شرير."
+   },
+   {
+    "en": "You think I'm an evil man.",
+    "ar": "أنت تعتقد أنني رجل شرير."
+   },
+   {
+    "en": "I fell down an elevator shaft.",
+    "ar": "وقعت في بئر المصعد."
+   },
+   {
+    "en": "Don't enter without an invitation, man.",
+    "ar": "لا تدخل بدون دعوة يا رجل."
+   },
+   {
+    "en": "I'll call a friend when you call a friend.",
+    "ar": "سأتصل بصديق حين تتصل أنت بصديق."
+   },
+   {
+    "en": "Thank you. Please everybody have a seat. What an honor to be with you today.",
+    "ar": "شكرا لكم. تفضلوا بالجلوس. يا له من شرف أن أكون معكم اليوم."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 3,
+    "interactive": false,
+    "note": "تمارين الكتاب المطبوعة بالنص، من غير إجابات — الكتاب مش مطبوع فيه حلول.",
+    "items": [
+     {
+      "q": "I want to be ..... engineer.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "This man is ..... actor.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... police officer wears ..... uniform.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "I want to be ..... engineer.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "This man is ..... actor.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... police officer wears ..... uniform.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "الحلقة فيها ٣ تمارين Homework ومفيهمش ولا إجابة مطبوعة في الكتاب — كلها answer: null.",
+  "image_note": "الحلقة مفيهاش كروت كلمات؛ كل خانة مثال ومعاها رسمة توضيحية جوّه الكتاب نفسه، مش كارت كلمة مستقل.",
+  "notes": [
+   "الحلقة = صفحتين Examples + صفحة Homework في كتيّب القواعد (PDF ص٢–٤).",
+   "تصحيح مطبعي بقرار المراجع: «I wan to be … enginner.» → «I want to be … engineer.» و«an invention» → «an invitation» (الكتاب مطبوع فيه wan / enginner / invention).",
+   "عنوان الحلقة في الكتاب هو «Examples» و«Homework»؛ موضوعها a / an زي عنوان فيديو الحلقة على القناة.",
+   "مفيش كلمات ولا قصة في الحلقة دي — الكتاب مبني على أمثلة وتمرين.",
+   "book_pages محسوبة على الكتاب الكامل (القواعد يبدأ ص٢٢٥) = كتيّب القواعد ص١–٣."
+  ]
+ },
+ "grammar-2": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 2,
+  "book_pages": [
+   228,
+   231
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   5,
+   8
+  ],
+  "video": {
+   "videoId": "8sB-clmlZTg",
+   "url": "https://www.youtube.com/watch?v=8sB-clmlZTg",
+   "title": "الفرق بين this و that في اللغة الإنجليزية: شرح قواعد الإنجليزية من الأفلام"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "القاعدة",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "This: (هذا - هذه) للمفرد القريب · That: (ذلك - تلك) للمفرد البعيد. | This is a … (هذا/هذه تكون …) · This … (هذا/هذه الـ…) | That is a … (ذلك/تلك تكون …) · That … (ذلك/تلك الـ…)"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 24,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 4,
+    "page": 4,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "This is a ring.",
+    "ar": "هذه خاتم."
+   },
+   {
+    "en": "That is an umbrella.",
+    "ar": "تلك شمسية."
+   },
+   {
+    "en": "This tea is delicious.",
+    "ar": "هذا الشاي لذيذ."
+   },
+   {
+    "en": "That car is there for your protection.",
+    "ar": "تلك السيارة هناك من أجل حمايتك."
+   },
+   {
+    "en": "This is a flower.",
+    "ar": "هذه تكون وردة."
+   },
+   {
+    "en": "This flower.",
+    "ar": "هذه الوردة."
+   },
+   {
+    "en": "That is an umbrella.",
+    "ar": "تلك تكون شمسية."
+   },
+   {
+    "en": "That umbrella.",
+    "ar": "تلك الشمسية."
+   },
+   {
+    "en": "You mean this?",
+    "ar": "تقصد هذا؟"
+   },
+   {
+    "en": "Can I borrow this?",
+    "ar": "هل يمكنني اقتراض هذا؟"
+   },
+   {
+    "en": "That boy will die.",
+    "ar": "ذلك الولد سوف يموت."
+   },
+   {
+    "en": "I like that kid.",
+    "ar": "يعجبني ذلك الولد."
+   },
+   {
+    "en": "This is, this is me.",
+    "ar": "هذا، هذا أنا."
+   },
+   {
+    "en": "This is pure glass.",
+    "ar": "هذا زجاج نقي."
+   },
+   {
+    "en": "You see that picture?",
+    "ar": "هل ترى تلك الصورة؟"
+   },
+   {
+    "en": "Leave that dog here.",
+    "ar": "اترك ذلك الكلب هنا."
+   },
+   {
+    "en": "Let me kill this witch.",
+    "ar": "دعني أقتل هذه الساحرة."
+   },
+   {
+    "en": "I need this man now.",
+    "ar": "أحتاج هذا الرجل الآن."
+   },
+   {
+    "en": "This is a business.",
+    "ar": "هذا عمل."
+   },
+   {
+    "en": "This is a box.",
+    "ar": "هذا صندوق."
+   },
+   {
+    "en": "I like this book.",
+    "ar": "يعجبني هذا الكتاب."
+   },
+   {
+    "en": "Look at that cat.",
+    "ar": "انظر إلى تلك القطة."
+   },
+   {
+    "en": "This is an English book.",
+    "ar": "هذا كتاب إنجليزي."
+   },
+   {
+    "en": "I don’t know this girl.",
+    "ar": "أنا لا أعرف هذه البنت."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "ترجمة جمل عربية للإنجليزي، مفيش حلول مطبوعة.",
+    "items": [
+     {
+      "q": "انظر إلى ذلك الأوتوبيس",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "يعجبني هذا اللاب توب",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هذه شجرة جميلة",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "ذلك منزل كبير",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "انظر إلى ذلك الأوتوبيس",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "يعجبني هذا اللاب توب",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هذه شجرة جميلة",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "ذلك منزل كبير",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "٤ تمارين Homework مفيهمش إجابة مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت كلمات — كتاب القواعد مبني على أمثلة وتمارين.",
+  "notes": [
+   "صفحة القاعدة: This للمفرد القريب (هذا - هذه)، That للمفرد البعيد (ذلك - تلك)، والفرق بين «This is a …» و«This …».",
+   "الكتاب مطبوع فيه «That is an umbrella.» مرتين — مرة مثال ومرة في جدول القاعدة؛ اتنقلت مرتين زي ما هي.",
+   "الترجمات العربية اللي مش مطبوعة في الكتاب مكتوبة عندنا."
+  ]
+ },
+ "grammar-3": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 3,
+  "book_pages": [
+   232,
+   235
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   9,
+   12
+  ],
+  "video": {
+   "videoId": "3N1X6GdlgXw",
+   "url": "https://www.youtube.com/watch?v=3N1X6GdlgXw",
+   "title": "الفرق بين these و those في اللغة الإنجليزية: شرح القواعد من الأفلام للمبتدئين"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "القاعدة",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "These: (هؤلاء) للجمع القريب · Those: (أولئك) للجمع البعيد. | These are … (هؤلاء يكونوا …) · These … (هؤلاء الـ…) | Those are … (أولئك يكونوا …) · Those … (أولئك الـ…)"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 16,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Quiz",
+    "count": 5,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 5,
+    "page": 4,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "These are my cars.",
+    "ar": "هؤلاء سياراتي."
+   },
+   {
+    "en": "Those are my friends.",
+    "ar": "أولئك أصدقائي."
+   },
+   {
+    "en": "These are flowers.",
+    "ar": "هؤلاء يكونوا ورود."
+   },
+   {
+    "en": "These flowers.",
+    "ar": "هؤلاء الورود."
+   },
+   {
+    "en": "Those are trees.",
+    "ar": "أولئك يكونوا أشجار."
+   },
+   {
+    "en": "Those trees.",
+    "ar": "أولئك الأشجار."
+   },
+   {
+    "en": "You see these guys?",
+    "ar": "هل ترى هؤلاء الأشخاص؟"
+   },
+   {
+    "en": "I'm not taking these pills.",
+    "ar": "أنا لا آخذ هؤلاء الحبوب."
+   },
+   {
+    "en": "Cross those rocks.",
+    "ar": "اعبر أولئك الصخور."
+   },
+   {
+    "en": "Close those blinds.",
+    "ar": "أغلق أولئك الستائر."
+   },
+   {
+    "en": "These are phones.",
+    "ar": "هؤلاء هواتف."
+   },
+   {
+    "en": "Those are computers.",
+    "ar": "أولئك حواسيب آلية."
+   },
+   {
+    "en": "Those are new.",
+    "ar": "أولئك جدد."
+   },
+   {
+    "en": "My word those are snug.",
+    "ar": "أولئك مريحين."
+   },
+   {
+    "en": "These are cave people.",
+    "ar": "هؤلاء أناس كهف."
+   },
+   {
+    "en": "These are for you.",
+    "ar": "هؤلاء لك."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Quiz",
+    "page": 3,
+    "interactive": true,
+    "note": "الكتاب مطبوع فيه «The Answer» — الإجابات منقولة حرفيًا.",
+    "items": [
+     {
+      "q": "Doctors",
+      "options": [],
+      "answer": "Those are doctors."
+     },
+     {
+      "q": "Clowns",
+      "options": [],
+      "answer": "Those are clowns."
+     },
+     {
+      "q": "Scientists",
+      "options": [],
+      "answer": "These are scientists."
+     },
+     {
+      "q": "Bananas",
+      "options": [],
+      "answer": "These are bananas."
+     },
+     {
+      "q": "Rings",
+      "options": [],
+      "answer": "These are rings."
+     }
+    ],
+    "content": [
+     {
+      "q": "Doctors",
+      "options": [],
+      "answer": "Those are doctors."
+     },
+     {
+      "q": "Clowns",
+      "options": [],
+      "answer": "Those are clowns."
+     },
+     {
+      "q": "Scientists",
+      "options": [],
+      "answer": "These are scientists."
+     },
+     {
+      "q": "Bananas",
+      "options": [],
+      "answer": "These are bananas."
+     },
+     {
+      "q": "Rings",
+      "options": [],
+      "answer": "These are rings."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٥ جمل عربية للترجمة مع كلمة مساعدة مطبوعة، مفيش حلول.",
+    "items": [
+     {
+      "q": "ارسم هؤلاء الوطاويط (Bats)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "أولئك يكونوا ملابسي (Clothes)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "يعجبني أولئك الطيور (Colorful birds - Birds)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "اعطني أولئك الطبول (Drums)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هؤلاء يكونوا أرانب (Rabbits)",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "ارسم هؤلاء الوطاويط (Bats)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "أولئك يكونوا ملابسي (Clothes)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "يعجبني أولئك الطيور (Colorful birds - Birds)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "اعطني أولئك الطبول (Drums)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هؤلاء يكونوا أرانب (Rabbits)",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "Quiz: الإجابات مطبوعة في الكتاب واتنقلت. Homework: مفيش إجابات مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت كلمات — كتاب القواعد مبني على أمثلة وتمارين.",
+  "notes": [
+   "صفحة القاعدة: These للجمع القريب (هؤلاء)، Those للجمع البعيد (أولئك).",
+   "الكتاب مطبوع فيه «These are flower.» بدون s — اتنقلت زي ما هي.",
+   "تصحيح مطبعي: الكتاب مطبوع فيه «These are flower.» → «These are flowers.»."
+  ]
+ },
+ "grammar-4": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 4,
+  "book_pages": [
+   236,
+   239
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   13,
+   16
+  ],
+  "video": {
+   "videoId": "EA77V_aLwM0",
+   "url": "https://www.youtube.com/watch?v=EA77V_aLwM0",
+   "title": "الفعل المساعد في اللغة الانجليزية شرح القواعد من الافلام للمبتدئين"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "التكوين والاستخدام",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "التكوين: يتكون من (am - is - are): I am · He/She/It is · You/We/They are. | الاستخدام: يُستخدم verb to be قبل (الاسم - الصفة - الرقم - الضمير - حرف الجر)."
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 23,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "النفي",
+    "count": 1,
+    "page": 3,
+    "interactive": false,
+    "content": "النفي: نضع not بعد (am - is - are). | Tip: (isn't) أو (aren't) للنفي العادي — (is not) أو (are not) للتأكيد على معنى النفي."
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 5,
+    "page": 4,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "They are from Sudan.",
+    "ar": "هم من السودان."
+   },
+   {
+    "en": "I am your king.",
+    "ar": "أنا ملكك."
+   },
+   {
+    "en": "She is 37.",
+    "ar": "هي ٣٧ سنة."
+   },
+   {
+    "en": "I am rich.",
+    "ar": "أنا غني."
+   },
+   {
+    "en": "He is Philip.",
+    "ar": "هو فيليب."
+   },
+   {
+    "en": "I am a teacher.",
+    "ar": "أنا مدرسة."
+   },
+   {
+    "en": "You are a student.",
+    "ar": "أنت طالبة."
+   },
+   {
+    "en": "They are teachers.",
+    "ar": "هم مدرسين."
+   },
+   {
+    "en": "You are happy.",
+    "ar": "أنت سعيد."
+   },
+   {
+    "en": "We are friends.",
+    "ar": "نحن أصدقاء."
+   },
+   {
+    "en": "I am a farmer.",
+    "ar": "أنا مزارع."
+   },
+   {
+    "en": "He is an artist.",
+    "ar": "هو فنان."
+   },
+   {
+    "en": "Amy is a doctor.",
+    "ar": "إيمي دكتورة."
+   },
+   {
+    "en": "They are trees.",
+    "ar": "هم أشجار."
+   },
+   {
+    "en": "Jack is a police officer.",
+    "ar": "جاك ضابط شرطة."
+   },
+   {
+    "en": "I am not happy.",
+    "ar": "أنا لست سعيد."
+   },
+   {
+    "en": "We are not friends.",
+    "ar": "نحن لسنا أصدقاء."
+   },
+   {
+    "en": "You are not Jack.",
+    "ar": "أنت لست جاك."
+   },
+   {
+    "en": "Mike is not your friend.",
+    "ar": "مايك ليس صديقك."
+   },
+   {
+    "en": "She is not a nurse.",
+    "ar": "هي ليست ممرضة."
+   },
+   {
+    "en": "She isn't a nurse.",
+    "ar": "هي ليست ممرضة."
+   },
+   {
+    "en": "You are not stupid.",
+    "ar": "أنت لست غبيًا."
+   },
+   {
+    "en": "You aren't stupid.",
+    "ar": "أنت لست غبيًا."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "«صحح الأخطاء» — ٥ جمل فيها أخطاء، مفيش حلول مطبوعة.",
+    "items": [
+     {
+      "q": "He is soccer play.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Sarah is teacher.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "I amn't a student.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "They is trees.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "We are a nurses.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "He is soccer play.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Sarah is teacher.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "I amn't a student.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "They is trees.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "We are a nurses.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "٥ تمارين تصحيح مفيهمش إجابة مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت كلمات — كتاب القواعد مبني على أمثلة وتمارين.",
+  "notes": [
+   "التكوين: I am · He/She/It is · You/We/They are، ويُستخدم verb to be قبل (الاسم - الصفة - الرقم - الضمير - حرف الجر).",
+   "النفي: not بعد am-is-are، والاختصار isn't / aren't.",
+   "الكتاب مطبوع فيه «You are not jack.» بحرف j صغير — اتنقلت زي ما هي.",
+   "تصحيح مطبعي: الكتاب مطبوع فيه «You are not jack.» → «You are not Jack.».",
+   "الترجمات العربية اللي مش مطبوعة في الكتاب مكتوبة عندنا."
+  ]
+ },
+ "grammar-5": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 5,
+  "book_pages": [
+   240,
+   243
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   17,
+   20
+  ],
+  "video": {
+   "videoId": "PWtRRcO43Tc",
+   "url": "https://www.youtube.com/watch?v=PWtRRcO43Tc",
+   "title": "تكوين السؤال في اللغة الإنجليزية: شرح القواعد من الأفلام للمبتدئين"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "طريقة تكوين السؤال",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "لتكوين السؤال نضع (Am - Is - Are) في بداية الجملة بمعنى «هل»."
+   },
+   {
+    "kind": "other",
+    "title_ar": "الإجابة على السؤال",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "الإجابة بـ (نعم): Yes, I am happy. · Yes, I am. · Yes. | الإجابة بـ (لا): No, I am not happy. · No, I am not. · No. | الاختصارات: I'm · He's · She's · It's · You're · We're · They're · isn't · aren't."
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 23,
+    "page": 2
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 6,
+    "page": 4,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "She is beautiful.",
+    "ar": "هي جميلة."
+   },
+   {
+    "en": "Is she beautiful?",
+    "ar": "هل هي جميلة؟"
+   },
+   {
+    "en": "I am hungry.",
+    "ar": "أنا جائع."
+   },
+   {
+    "en": "Am I hungry?",
+    "ar": "هل أنا جائع؟"
+   },
+   {
+    "en": "Are you happy?",
+    "ar": "هل أنت سعيد؟"
+   },
+   {
+    "en": "Yes, I am happy.",
+    "ar": "نعم، أنا سعيد."
+   },
+   {
+    "en": "Yes, I am.",
+    "ar": "نعم، أنا كذلك."
+   },
+   {
+    "en": "Yes.",
+    "ar": "نعم."
+   },
+   {
+    "en": "No, I am not happy.",
+    "ar": "لا، أنا لست سعيدًا."
+   },
+   {
+    "en": "No, I am not.",
+    "ar": "لا، أنا لست كذلك."
+   },
+   {
+    "en": "No.",
+    "ar": "لا."
+   },
+   {
+    "en": "Is he ok?",
+    "ar": "هل هو بخير؟"
+   },
+   {
+    "en": "Yes, he is.",
+    "ar": "نعم، هو كذلك."
+   },
+   {
+    "en": "No, he isn't.",
+    "ar": "لا، هو ليس كذلك."
+   },
+   {
+    "en": "Is it dead?",
+    "ar": "هل هو ميت؟"
+   },
+   {
+    "en": "Yes, it is dead.",
+    "ar": "نعم، هو ميت."
+   },
+   {
+    "en": "No, it is not dead.",
+    "ar": "لا، هو ليس ميتًا."
+   },
+   {
+    "en": "Are we on a spaceship?",
+    "ar": "هل نحن في سفينة فضاء؟"
+   },
+   {
+    "en": "Yes, we are.",
+    "ar": "نعم، نحن كذلك."
+   },
+   {
+    "en": "No, we aren't.",
+    "ar": "لا، نحن لسنا كذلك."
+   },
+   {
+    "en": "Is he Michael?",
+    "ar": "هل هو مايكل؟"
+   },
+   {
+    "en": "Yes, he is Michael.",
+    "ar": "نعم، هو مايكل."
+   },
+   {
+    "en": "No, he is not Michael.",
+    "ar": "لا، هو ليس مايكل."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "أول بلوك محلول في الكتاب كمثال. الكتاب مطبوع فيه الجملة المرجعية تحت كل بلوك (They are soccer players. …) بس مش صيغة السؤال، فالإجابة null.",
+    "items": [
+     {
+      "q": "Are they apples? / Yes, they are. (مثال محلول في الكتاب)",
+      "options": [],
+      "answer": "They are apples."
+     },
+     {
+      "q": ".......... basketball players? / No, ............... .",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "............... boxes? / yes, ............... .",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": ".......... Steve a teacher? / No, ............... .",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "............... a hospital? / yes, ............... .",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "............... gorillas? / yes, ............... .",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Are they apples? / Yes, they are. (مثال محلول في الكتاب)",
+      "options": [],
+      "answer": "They are apples."
+     },
+     {
+      "q": ".......... basketball players? / No, ............... .",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "............... boxes? / yes, ............... .",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": ".......... Steve a teacher? / No, ............... .",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "............... a hospital? / yes, ............... .",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "............... gorillas? / yes, ............... .",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "المثال الأول بس محلول في الكتاب؛ الـ٥ الباقيين فراغات من غير حل مطبوع.",
+  "image_note": "الحلقة دي مفيهاش كروت كلمات — كتاب القواعد مبني على أمثلة وتمارين.",
+  "notes": [
+   "لتكوين السؤال نضع (Am-Is-Are) في بداية الجملة بمعنى «هل».",
+   "الاختصارات المطبوعة: I'm · He's · She's · It's · You're · We're · They're · isn't · aren't.",
+   "الترجمات العربية اللي مش مطبوعة في الكتاب مكتوبة عندنا."
+  ]
+ },
+ "grammar-6": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 6,
+  "book_pages": [
+   244,
+   246
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   21,
+   23
+  ],
+  "video": {
+   "videoId": "kVO-Ky6ecbU",
+   "url": "https://www.youtube.com/watch?v=kVO-Ky6ecbU",
+   "title": "تكوين السؤال بأداة استفهام في اللغة الإنجليزية: شرح القواعد من الأفلام للمبتدئين"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "أدوات الاستفهام",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "نضع (am - is - are) بعد أداة الاستفهام: What · How · Where · Who · When · Why."
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 23,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 10,
+    "page": 3,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "What is your opinion?",
+    "ar": "ما هو رأيك؟"
+   },
+   {
+    "en": "How is she?",
+    "ar": "كيف حالها؟"
+   },
+   {
+    "en": "Where are my dragons?",
+    "ar": "أين التنانين الخاصين بي؟"
+   },
+   {
+    "en": "Who are these men?",
+    "ar": "من هؤلاء الرجال؟"
+   },
+   {
+    "en": "When is your birthday?",
+    "ar": "متى يوم ميلادك؟"
+   },
+   {
+    "en": "Why are your eyes so wide?",
+    "ar": "لماذا عيونك واسعة جدًا؟"
+   },
+   {
+    "en": "Why is she here?",
+    "ar": "لماذا هي هنا؟"
+   },
+   {
+    "en": "Where am I?",
+    "ar": "أين أنا؟"
+   },
+   {
+    "en": "Why is no one eating?",
+    "ar": "لماذا لا يأكل أحد؟"
+   },
+   {
+    "en": "Who am I?",
+    "ar": "من أنا؟"
+   },
+   {
+    "en": "Where is everybody?",
+    "ar": "أين كل الناس؟ / أين الجميع؟"
+   },
+   {
+    "en": "Who is Maria?",
+    "ar": "من تكون ماريا؟"
+   },
+   {
+    "en": "Where is everyone?",
+    "ar": "أين الجميع؟"
+   },
+   {
+    "en": "How are things at home?",
+    "ar": "ما الأخبار في البيت؟"
+   },
+   {
+    "en": "How are things in Egypt?",
+    "ar": "إيه الأخبار في مصر؟"
+   },
+   {
+    "en": "What is it?",
+    "ar": "ما هذا؟"
+   },
+   {
+    "en": "It is a pencil.",
+    "ar": "إنه قلم رصاص."
+   },
+   {
+    "en": "Is it your pencil?",
+    "ar": "هل هو قلمك؟"
+   },
+   {
+    "en": "Yes, it is.",
+    "ar": "نعم، هو كذلك."
+   },
+   {
+    "en": "Who is she?",
+    "ar": "من هي؟"
+   },
+   {
+    "en": "She is my teacher.",
+    "ar": "هي مدرستي."
+   },
+   {
+    "en": "Is she a new teacher?",
+    "ar": "هل هي مدرسة جديدة؟"
+   },
+   {
+    "en": "No, she isn't.",
+    "ar": "لا، هي ليست كذلك."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 3,
+    "interactive": false,
+    "note": "«امأل الفراغات»: أول بلوكين محلولين في الكتاب، والباقي فراغات من غير حلول.",
+    "items": [
+     {
+      "q": "Who are they? — They are basketball players. (مثال محلول في الكتاب)",
+      "options": [],
+      "answer": "They are basketball players."
+     },
+     {
+      "q": "Are they strong? — yes, they are. (مثال محلول في الكتاب)",
+      "options": [],
+      "answer": "yes, they are."
+     },
+     {
+      "q": "..... ..... this man? / ..... .... a chef.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... ..... on the bus? / Because .... .... a bus driver.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... sure? / yes, ..... ......",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... a good one? / yes, ..... ......",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... the party? / ..... .... tomorrow at six.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... Mike and Zac? / ..... .... at the park.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... excited about it? / No, ..... ......",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... friends? / Yes, ..... ......",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Who are they? — They are basketball players. (مثال محلول في الكتاب)",
+      "options": [],
+      "answer": "They are basketball players."
+     },
+     {
+      "q": "Are they strong? — yes, they are. (مثال محلول في الكتاب)",
+      "options": [],
+      "answer": "yes, they are."
+     },
+     {
+      "q": "..... ..... this man? / ..... .... a chef.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... ..... on the bus? / Because .... .... a bus driver.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... sure? / yes, ..... ......",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... a good one? / yes, ..... ......",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... the party? / ..... .... tomorrow at six.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... Mike and Zac? / ..... .... at the park.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... excited about it? / No, ..... ......",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "..... ..... friends? / Yes, ..... ......",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "بلوكين محلولين في الكتاب؛ الـ٨ الباقيين فراغات من غير إجابة مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت كلمات — كتاب القواعد مبني على أمثلة وتمارين.",
+  "notes": [
+   "نضع (am-is-are) بعد أداة الاستفهام: What · How · Where · Who · When · Why.",
+   "الترجمات العربية اللي مش مطبوعة في الكتاب مكتوبة عندنا."
+  ]
+ },
+ "zero-1": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 1,
+  "book_pages": [
+   123,
+   126
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   1,
+   4
+  ],
+  "video": {
+   "videoId": "77IK9T45kiU",
+   "url": "https://www.youtube.com/watch?v=77IK9T45kiU",
+   "title": "تعلم اللغة الإنجليزية من الصفر للمبتدئين بأفضل طريقة من أكبر قناة في العالم",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "الصفات",
+    "count": 5,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 5,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصفات",
+    "count": 5,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 5,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصفات",
+    "count": 5,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 5,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصفات",
+    "count": 3,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 3,
+    "page": 4
+   }
+  ],
+  "words": [
+   {
+    "en": "Angry",
+    "ar": "غضبان"
+   },
+   {
+    "en": "Beautiful",
+    "ar": "جميل - جميلة"
+   },
+   {
+    "en": "Ugly",
+    "ar": "قبيح - قبيحة"
+   },
+   {
+    "en": "Brave",
+    "ar": "شجاع"
+   },
+   {
+    "en": "Coward",
+    "ar": "جبان"
+   },
+   {
+    "en": "Careful",
+    "ar": "حذر - محترس"
+   },
+   {
+    "en": "Careless",
+    "ar": "غير مبالي - مستهتر"
+   },
+   {
+    "en": "Clever",
+    "ar": "ذكي - بارع"
+   },
+   {
+    "en": "Cute",
+    "ar": "جذاب - فاتن"
+   },
+   {
+    "en": "Dangerous",
+    "ar": "خطير"
+   },
+   {
+    "en": "Happy",
+    "ar": "سعيد"
+   },
+   {
+    "en": "Excited",
+    "ar": "متحمس (مهتاج من شده الفرح)"
+   },
+   {
+    "en": "Famous",
+    "ar": "شهير - مشهور"
+   },
+   {
+    "en": "Friendly",
+    "ar": "ودود - لطيف - اجتماعي"
+   },
+   {
+    "en": "Lucky",
+    "ar": "محظوظ - سعيد الحظ"
+   },
+   {
+    "en": "Unlucky",
+    "ar": "تعيس - سيء الحظ"
+   },
+   {
+    "en": "Old",
+    "ar": "عجوز - كبير السن"
+   },
+   {
+    "en": "Young",
+    "ar": "صغير السن"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "The small girl is angry.",
+    "ar": "البنت الصغيرة غاضبه."
+   },
+   {
+    "en": "The tree is very beautiful.",
+    "ar": "الشجرة جميلة جداً."
+   },
+   {
+    "en": "I don’t like this ugly tree.",
+    "ar": "لا تعجبني هذه الشجرة القبيحة."
+   },
+   {
+    "en": "The man is very brave.",
+    "ar": "الرجل شجاع جداً."
+   },
+   {
+    "en": "Look at the coward boy!",
+    "ar": "أنظر إلى الولد الجبان!"
+   },
+   {
+    "en": "The fat man is not careful, ouch!",
+    "ar": "الرجل البدين ليس حذراً، آي (صوت للتعبير عن الألم)"
+   },
+   {
+    "en": "I don’t like this careless man.",
+    "ar": "أنا لا يعجبني هذا الرجل المستهتر."
+   },
+   {
+    "en": "My friend is very clever.",
+    "ar": "صديقي بارع جداً."
+   },
+   {
+    "en": "I have a cat. It is very cute.",
+    "ar": "أنا لدي قطه. إنها جذابه جداً."
+   },
+   {
+    "en": "The lion is not cute. It is dangerous.",
+    "ar": "الأسد ليس جذاباً. إنه خطير."
+   },
+   {
+    "en": "The cute baby is very happy.",
+    "ar": "الطفل الجذاب سعيد جداً."
+   },
+   {
+    "en": "The small girl is excited.",
+    "ar": "البنت الصغيرة متحمسه."
+   },
+   {
+    "en": "The boy and the girl are famous.",
+    "ar": "الولد والبنت مشهورين."
+   },
+   {
+    "en": "My work friends are friendly.",
+    "ar": "أصدقائي في العمل لطفاء."
+   },
+   {
+    "en": "The football player is lucky.",
+    "ar": "لاعب كرة القدم محظوظ."
+   },
+   {
+    "en": "The goalkeeper is very unlucky.",
+    "ar": "حارس المرمى سيء الحظ جداً."
+   },
+   {
+    "en": "The old man is happy.",
+    "ar": "الرجل العجوز سعيد."
+   },
+   {
+    "en": "I’m young but my grandmother is old.",
+    "ar": "أنا صغيرة السن ولكن جدتي كبيرة السن."
+   }
+  ],
+  "exercises": [],
+  "extras": [],
+  "notes": [
+   "الكتاب فيه كلمات وجمل بس: مفيش قصة ومفيش تمارين في الحلقة دي."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-2": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 2,
+  "book_pages": [
+   127,
+   129
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   5,
+   7
+  ],
+  "video": {
+   "videoId": "AZZCsweJaiw",
+   "url": "https://www.youtube.com/watch?v=AZZCsweJaiw",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين : تعلم الوظائف باللغة الإنجليزية : الحلقة 2",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "قاعدة a / an قبل الوظيفة",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الوظائف جـ ١",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الوظائف جـ ١",
+    "count": 5,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 5,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الوظائف جـ ١",
+    "count": 4,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 4,
+    "page": 3
+   }
+  ],
+  "words": [
+   {
+    "en": "Accountant",
+    "ar": "محاسب"
+   },
+   {
+    "en": "Actor",
+    "ar": "ممثل"
+   },
+   {
+    "en": "Actress",
+    "ar": "ممثلة"
+   },
+   {
+    "en": "Author",
+    "ar": "مؤلف"
+   },
+   {
+    "en": "Baker",
+    "ar": "خباز - عامل مخبز"
+   },
+   {
+    "en": "Banker",
+    "ar": "موظف في بنك"
+   },
+   {
+    "en": "Barber",
+    "ar": "حالق"
+   },
+   {
+    "en": "Butcher",
+    "ar": "جزار"
+   },
+   {
+    "en": "Burglar",
+    "ar": "لص منازل"
+   },
+   {
+    "en": "Chef",
+    "ar": "طاه - طباخ"
+   },
+   {
+    "en": "Carpenter",
+    "ar": "نجار"
+   },
+   {
+    "en": "Criminal",
+    "ar": "مجرم"
+   },
+   {
+    "en": "Police officer",
+    "ar": "ضابط/ضابطة شرطة"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "My father is an accountant.",
+    "ar": "والدي محاسب."
+   },
+   {
+    "en": "My uncle is an actor.",
+    "ar": "عمي/خالي ممثل."
+   },
+   {
+    "en": "My aunt is an actress.",
+    "ar": "عمتي/خالتي ممثلة."
+   },
+   {
+    "en": "Shakespeare is a famous author.",
+    "ar": "شكسبير مؤلف مشهور."
+   },
+   {
+    "en": "My grandfather is a baker.",
+    "ar": "جدي خباز."
+   },
+   {
+    "en": "My mother is a banker.",
+    "ar": "أمي موظفة بنك."
+   },
+   {
+    "en": "My brother is a barber.",
+    "ar": "أخي حالق."
+   },
+   {
+    "en": "My neighbor is a butcher.",
+    "ar": "جاري جزار."
+   },
+   {
+    "en": "This man is a burglar.",
+    "ar": "هذا الرجل لص منازل."
+   },
+   {
+    "en": "My friend is a chef.",
+    "ar": "صديقتي طباخة."
+   },
+   {
+    "en": "My brother is a carpenter.",
+    "ar": "أخي نجار."
+   },
+   {
+    "en": "I don’t like criminals.",
+    "ar": "أنا لا أحب المجرمين."
+   },
+   {
+    "en": "My aunt is a police officer.",
+    "ar": "عمتي/خالتي ضابطة شرطة."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "نضع (a-an) قبل الوظيفة."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل بس: مفيش قصة ومفيش تمارين في الحلقة دي."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور.",
+  "title_ar": "الوظائف جـ ١"
+ },
+ "zero-3": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 3,
+  "book_pages": [
+   130,
+   132
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   8,
+   10
+  ],
+  "video": {
+   "videoId": "S_deJPyvtfo",
+   "url": "https://www.youtube.com/watch?v=S_deJPyvtfo",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كلمات عن العائلة : الحلقة 3",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "نضيف s للفعل",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "فعلان في الجملة",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "Like / Love / Play with / Cook with",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "الجمع لا يأخذ s",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "العائلة وبعض الفواكه",
+    "count": 13,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 13,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Strawberry",
+    "ar": "الفراولة"
+   },
+   {
+    "en": "Plum",
+    "ar": "البرقوق"
+   },
+   {
+    "en": "Peach",
+    "ar": "الخوخ"
+   },
+   {
+    "en": "Watermelon",
+    "ar": "البطيخ"
+   },
+   {
+    "en": "Pineapple",
+    "ar": "أناناس"
+   },
+   {
+    "en": "Pear",
+    "ar": "الكمثرى"
+   },
+   {
+    "en": "Grapes",
+    "ar": "العنب"
+   },
+   {
+    "en": "Lemon",
+    "ar": "الليمون"
+   },
+   {
+    "en": "Lime",
+    "ar": "الليمون الأخضر"
+   },
+   {
+    "en": "Tangerine",
+    "ar": "اليوسفي"
+   },
+   {
+    "en": "Cherries",
+    "ar": "الكريز"
+   },
+   {
+    "en": "Fruit juice",
+    "ar": "عصير فواكه"
+   },
+   {
+    "en": "Fruit",
+    "ar": "الفاكهة"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "My son is excited, he likes strawberry.",
+    "ar": "ابني في غاية الفرح، هو يحب الفراولة."
+   },
+   {
+    "en": "My daughter eats plum.",
+    "ar": "ابنتي تأكل البرقوق."
+   },
+   {
+    "en": "My nephew likes to eat peach.",
+    "ar": "ابن (اخي/اختي) يحب أن يأكل الخوخ."
+   },
+   {
+    "en": "My niece eats watermelon.",
+    "ar": "ابنة (اخي/اختي) تأكل البطيخ."
+   },
+   {
+    "en": "My cousin likes pineapple.",
+    "ar": "(ابن/ابنة) عمي تحب الأناناس."
+   },
+   {
+    "en": "My grandson is cute, he likes to eat pear.",
+    "ar": "حفيدي جذاب، هو يجب أن يأكل الكمثرى."
+   },
+   {
+    "en": "My granddaughter plays with grapes.",
+    "ar": "حفيدتي تلعب بالعنب."
+   },
+   {
+    "en": "My stepfather hates lemon.",
+    "ar": "زوج أمي يكره الليمون."
+   },
+   {
+    "en": "My stepmother cooks with lime.",
+    "ar": "زوجة أبي تطبخ بالليمون الأخضر."
+   },
+   {
+    "en": "My mother-in-law likes tangerine.",
+    "ar": "حماتي (والدة الزوج/الزوجة) تحب اليوسفي."
+   },
+   {
+    "en": "My father-in-law picks cherries.",
+    "ar": "حمايا (والد الزوج/الزوجة) يقطف الكريز."
+   },
+   {
+    "en": "My parents make fruit juice.",
+    "ar": "والدي (الأب والأم) يصنعان عصير فواكه."
+   },
+   {
+    "en": "My grandparents give me fruit.",
+    "ar": "جداي (الجد والجدة) يعطياني الفاكهة."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "نضيف (s) للفعل لوصف المفرد."
+   },
+   {
+    "note": "عند وجود فعلين في الجملة نضيف (s) للفعل الأول فقط. — Like to = يحب أن"
+   },
+   {
+    "note": "Like = يحب/يعجب ، Love = يحب/يعشق — Play with = يلعب بـ ـ ـ — Cook with = يطبخ بـ ـ ـ / باستعمال ..."
+   },
+   {
+    "note": "الفعل يصف أكثر من شخص، لذلك لا نضيف (s) للفعل."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-4": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 4,
+  "book_pages": [
+   133,
+   135
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   11,
+   13
+  ],
+  "video": {
+   "videoId": "m8VUaW1b_z8",
+   "url": "https://www.youtube.com/watch?v=m8VUaW1b_z8",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين: كلمات المنزل والفصل : الحلقة 4",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "am / is / are قبل حرف الجر",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "Couch / Sofa و In front of",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "Chair / Armchair / Bookcase / Bookshelf",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "On / Above",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "المنزل والفصل",
+    "count": 14,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 11,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Table",
+    "ar": "منضدة"
+   },
+   {
+    "en": "Fan",
+    "ar": "مروحة"
+   },
+   {
+    "en": "Blackboard",
+    "ar": "السبورة السوداء"
+   },
+   {
+    "en": "Couch",
+    "ar": "الأريكة (الكنبة)"
+   },
+   {
+    "en": "Chair",
+    "ar": "الكرسي"
+   },
+   {
+    "en": "Bookcase",
+    "ar": "خزانة الكتب"
+   },
+   {
+    "en": "Wall",
+    "ar": "الحائط - الجدار"
+   },
+   {
+    "en": "Clock",
+    "ar": "ساعة الحائط"
+   },
+   {
+    "en": "Calendar",
+    "ar": "التقويم"
+   },
+   {
+    "en": "Eraser",
+    "ar": "الممحاة"
+   },
+   {
+    "en": "Pencil sharpener",
+    "ar": "المبرأة (البراية)"
+   },
+   {
+    "en": "Lamp",
+    "ar": "مصباح - أباچورة"
+   },
+   {
+    "en": "Roof",
+    "ar": "السطح (أعلي المنزل)"
+   },
+   {
+    "en": "Notebook",
+    "ar": "دفتر - كشكول - كراسة"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "The fan is on the table.",
+    "ar": "المروحة فوق المنضدة."
+   },
+   {
+    "en": "The fans are on the table.",
+    "ar": "المراوح فوق المنضدة."
+   },
+   {
+    "en": "The couch is in front of the blackboard.",
+    "ar": "الأريكة في الأمام من السبورة السوداء."
+   },
+   {
+    "en": "The chair is in the bookcase.",
+    "ar": "الكرسي داخل خزانة الكتب."
+   },
+   {
+    "en": "The clock is on the wall above the couch.",
+    "ar": "الساعة على الحائط فوق الأريكة."
+   },
+   {
+    "en": "The calendar is above the bed.",
+    "ar": "التقويم فوق السرير."
+   },
+   {
+    "en": "The eraser is next to the pencil.",
+    "ar": "الممحاة بجانب القلم الرصاص."
+   },
+   {
+    "en": "The dictionary is under the pencil sharpener.",
+    "ar": "القاموس تحت البراية."
+   },
+   {
+    "en": "The whiteboard is behind the lamp.",
+    "ar": "السبورة البيضاء خلف الأباچورة."
+   },
+   {
+    "en": "The cat is on the roof.",
+    "ar": "القطة على السطح."
+   },
+   {
+    "en": "The notebook is between the book and the ink pen.",
+    "ar": "الكراسة بين الكتاب والقلم الحبر."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "نضع (am/is/are) قبل حرف الجر. — نضع (is) لوصف المفرد. — نضع (are) لوصف الجمع."
+   },
+   {
+    "note": "أريكة Couch أو Sofa، ولا يوجد فرق بينهما. — In front of = في الأمام من ..."
+   },
+   {
+    "note": "Chair — Armchair — Bookcase — Bookshelf : نستخدم معه حرف الجر in / نستخدم معه حرف الجر on. — He is sitting on the chair. هو جالس على الكرسي. — He is sitting in the armchair. هو جالس على الكرسي ذو الذراعين."
+   },
+   {
+    "note": "على / فوق - في الأعلى من — On (مالمس للشيء الذي عليه) — Above (غير مالمس للشيء الذي عليه)."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-5": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 5,
+  "book_pages": [
+   136,
+   138
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   14,
+   16
+  ],
+  "video": {
+   "videoId": "gBhK2m_CdQc",
+   "url": "https://www.youtube.com/watch?v=gBhK2m_CdQc",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين : تكملة كلمات الوظائف : الحلقة 5",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "a pair of",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "Fireman / Firefighter / Firewoman",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الوظائف جـ ٢",
+    "count": 11,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 11,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Dentist",
+    "ar": "طبيب الأسنان"
+   },
+   {
+    "en": "Engineer",
+    "ar": "مهندس"
+   },
+   {
+    "en": "Waiter",
+    "ar": "جرسون (نادل)"
+   },
+   {
+    "en": "Waitress",
+    "ar": "جرسونة (نادلة)"
+   },
+   {
+    "en": "Tailor",
+    "ar": "خياط (ترزي)"
+   },
+   {
+    "en": "Firefighter",
+    "ar": "رجل الإطفاء"
+   },
+   {
+    "en": "Lawyer",
+    "ar": "محامي"
+   },
+   {
+    "en": "Coach",
+    "ar": "مدرب"
+   },
+   {
+    "en": "Soldier",
+    "ar": "الجندي"
+   },
+   {
+    "en": "Sweatshirt",
+    "ar": "القميص الثقيل"
+   },
+   {
+    "en": "Sweater",
+    "ar": "القميص الصوفي"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "The dentist wears a white coat.",
+    "ar": "طبيب الأسنان يرتدي بالطو أبيض."
+   },
+   {
+    "en": "My cousin is an engineer, he likes to wear shirts.",
+    "ar": "ابن عمي/خالي مهندس، هو يحب ارتداء القمصان."
+   },
+   {
+    "en": "The waiter wears a suit and a tie.",
+    "ar": "الجرسون يرتدي بدلة ورابطة عنق."
+   },
+   {
+    "en": "The waiter wears a vest and a bowtie.",
+    "ar": "الجرسون يرتدي سديري وببيونه."
+   },
+   {
+    "en": "The waitress wears a skirt.",
+    "ar": "الجرسونة ترتدي تنورة."
+   },
+   {
+    "en": "My grandpa is not a tailor but he can sew.",
+    "ar": "جدي ليس خياط ولكنه يستطيع أن يخيط."
+   },
+   {
+    "en": "The firefighter wears a jacket and a pair of pants, it is the uniform.",
+    "ar": "رجل الإطفاء يرتدي چاكت وبنطلون، إنه الزي الرسمي."
+   },
+   {
+    "en": "Some lawyers wear suits and some lawyers wear coats.",
+    "ar": "بعض المحامين يرتدون بدل وبعض المحامين يرتدون بالطو."
+   },
+   {
+    "en": "My father-in-law is a coach, he wears a blue sweatshirt.",
+    "ar": "حمايا مدرب (هو يرتدي قميص أزرق ثقيل)"
+   },
+   {
+    "en": "My parents like to wear sweaters.",
+    "ar": "والدي يحبان ارتداء القمصان الصوفية."
+   },
+   {
+    "en": "Army soldiers wear boots.",
+    "ar": "جنود الجيش يرتدون أحذية طويلة الرقبة."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "في اللغة الإنجليزية أي شيء مكون من جزئين نقول عليه a pair of… بمعنى (زوج من…)، للدلالة على أن هذا الشيء مفرد، وأصل الكلمة تكون جمع.\nA pair of pants — بنطال / بنطلون\nPants — بناطيل / بنطلونات\nA pair of scissors — مقص\nScissors — مقصات\nA pair of glasses — نظارة\nGlasses — نظارات\nA pair of shoes — حذاء\nShoes — أحذية"
+   },
+   {
+    "note": "Fireman — رجل الإطفاء\nFirefighter — رجل الإطفاء\nFirewoman — سيدة الإطفاء\nسيدة/رجل الإطفاء. هذه الكلمة ليست شائعة."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "grammar-7": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 7,
+  "book_pages": [
+   247,
+   250
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   24,
+   27
+  ],
+  "video": {
+   "videoId": "5ko1npmYzVE",
+   "url": "https://www.youtube.com/watch?v=5ko1npmYzVE",
+   "title": "الصفات في اللغة الإنجليزية من الأفلام : شرح قواعد اللغة الإنجليزية كاملة : الحلقة ٧"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "القاعدة",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 16,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "She is beautiful.",
+    "ar": "هي جميلة."
+   },
+   {
+    "en": "She is a beautiful girl.",
+    "ar": "هي فتاة جميلة."
+   },
+   {
+    "en": "They are beautiful girls.",
+    "ar": "إنهم فتيات جميلات."
+   },
+   {
+    "en": "He is very angry.",
+    "ar": "هو غاضب."
+   },
+   {
+    "en": "They are rich men.",
+    "ar": "إنهم رجال أغنياء."
+   },
+   {
+    "en": "This book is interesting.",
+    "ar": "هذا الكتاب مشوق."
+   },
+   {
+    "en": "This is an interesting book.",
+    "ar": "هذا كتاب مشوق."
+   },
+   {
+    "en": "Like an angry bullet.",
+    "ar": "مثل رصاصة غاضبة."
+   },
+   {
+    "en": "A tall child.",
+    "ar": "طفل طويل."
+   },
+   {
+    "en": "Wow, you are ugly.",
+    "ar": "واو، أنت قبيح."
+   },
+   {
+    "en": "Start a new life, a good life.",
+    "ar": "ابدأ حياة جديدة، حياة جيدة."
+   },
+   {
+    "en": "Strong men also cry.",
+    "ar": "الرجال الأقوياء أيضًا يبكون."
+   },
+   {
+    "en": "This is an ugly spot.",
+    "ar": "هذه بقعة قبيحة."
+   },
+   {
+    "en": "I made a new friend.",
+    "ar": "أنا كسبت صديق جديد."
+   },
+   {
+    "en": "It is a big universe.",
+    "ar": "إنه كون كبير."
+   },
+   {
+    "en": "A beautiful girl",
+    "ar": "بنت جميلة"
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": true,
+    "note": "«أختر الإجابة الصحيحة» — الخيارات مطبوعة في الكتاب، ومفيش إجابات.",
+    "items": [
+     {
+      "q": "We can learn a lot from .......... people.",
+      "options": [
+       "hardworking",
+       "a hardworking"
+      ],
+      "answer": null
+     },
+     {
+      "q": "My friend has .......... handwriting.",
+      "options": [
+       "beautiful",
+       "a beautiful"
+      ],
+      "answer": null
+     },
+     {
+      "q": "The children have .......... uniforms.",
+      "options": [
+       "clean",
+       "a clean"
+      ],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "We can learn a lot from .......... people.",
+      "options": [
+       "hardworking",
+       "a hardworking"
+      ],
+      "answer": null
+     },
+     {
+      "q": "My friend has .......... handwriting.",
+      "options": [
+       "beautiful",
+       "a beautiful"
+      ],
+      "answer": null
+     },
+     {
+      "q": "The children have .......... uniforms.",
+      "options": [
+       "clean",
+       "a clean"
+      ],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "٣ أسئلة اختيار من متعدد من غير إجابة مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
+  "notes": [
+   "القاعدة: لو الصفة في آخر الجملة مفيش أداة؛ لو قبل الموصوف نضع (a-an-the)؛ ولو الموصوف جمع مفيش أداة.",
+   "الصفات في الإنجليزي لا تُجمع، و(a / an) تتبع الكلمة التي تليها لا الموصوف، والصفة تأتي قبل الاسم.",
+   "الترجمات العربية اللي مش مطبوعة في الكتاب مكتوبة عندنا."
+  ]
+ },
+ "grammar-8": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 8,
+  "book_pages": [
+   251,
+   254
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   28,
+   31
+  ],
+  "video": {
+   "videoId": "nPy8H4ZLmCQ",
+   "url": "https://www.youtube.com/watch?v=nPy8H4ZLmCQ",
+   "title": "الاسم المعدود وغير المعدود في اللغة الإنجليزية - قواعد اللغة الإنجليزية من الأفلام كاملة 8"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "أسماء معدودة وغير معدودة وأعلام",
+    "count": 8,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "القاعدة",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 15,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "كيف تميز الاسم",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 5,
+    "page": 4,
+    "interactive": true
+   }
+  ],
+  "words": [
+   {
+    "en": "a cat → cats",
+    "ar": "قطة → قطط"
+   },
+   {
+    "en": "cheese",
+    "ar": "جبنة"
+   },
+   {
+    "en": "butter",
+    "ar": "زبدة"
+   },
+   {
+    "en": "Facebook",
+    "ar": "فيسبوك"
+   },
+   {
+    "en": "Steve Jobs",
+    "ar": "ستيف جوبز"
+   },
+   {
+    "en": "Mount Everest",
+    "ar": "جبل إيفرست"
+   },
+   {
+    "en": "Egypt",
+    "ar": "مصر"
+   },
+   {
+    "en": "a chicken → chicken → chickens",
+    "ar": "دجاجة → لحم دجاج → دجاجات"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "You know I can't eat butter.",
+    "ar": "أنت تعرف أنني لا أستطيع أن أكل الزبد."
+   },
+   {
+    "en": "Is that goat cheese?",
+    "ar": "هل تلك جبنة ماعز؟"
+   },
+   {
+    "en": "I need food.",
+    "ar": "أنا أحتاج طعام."
+   },
+   {
+    "en": "It's apple juice.",
+    "ar": "إنه عصير تفاح."
+   },
+   {
+    "en": "Now all I have is cold milk.",
+    "ar": "الآن كل ما لدي هو لبن بارد."
+   },
+   {
+    "en": "Give me a chair please.",
+    "ar": "أعطني كرسي من فضلك."
+   },
+   {
+    "en": "Give me sugar.",
+    "ar": "أعطني سكر."
+   },
+   {
+    "en": "You come with us to Cairo.",
+    "ar": "أنت تأتي معنا إلى القاهرة."
+   },
+   {
+    "en": "We have three cows and twelve chickens in our farm.",
+    "ar": "لدينا ٣ بقرات واثنتا عشرة دجاجة في مزرعتنا."
+   },
+   {
+    "en": "It's a chicken.",
+    "ar": "إنها دجاجة."
+   },
+   {
+    "en": "I made chicken.",
+    "ar": "لقد أعددت دجاج."
+   },
+   {
+    "en": "I found two hairs in my food.",
+    "ar": "لقد وجدت شعرتين في طعامي."
+   },
+   {
+    "en": "I want a coffee.",
+    "ar": "أريد قهوة واحدة."
+   },
+   {
+    "en": "Do you like coffee?",
+    "ar": "هل تحب القهوة؟"
+   },
+   {
+    "en": "So you guys want coffees?",
+    "ar": "إذن يا رفاق أنتم تريدون قهوة؟"
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": true,
+    "note": "«أختر الإجابة الصحيحة» — الخيارات مطبوعة، مفيش إجابات.",
+    "items": [
+     {
+      "q": "I think I found ..... in my food!",
+      "options": [
+       "hair",
+       "a hair"
+      ],
+      "answer": null
+     },
+     {
+      "q": "The boy has ..... smile.",
+      "options": [
+       "cute",
+       "a cute"
+      ],
+      "answer": null
+     },
+     {
+      "q": "I would like to travel to .....",
+      "options": [
+       "Brazil",
+       "a Brazil"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Mom made ..... for dinner.",
+      "options": [
+       "soup",
+       "a soup"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Leave me alone. I don't drink .....",
+      "options": [
+       "soda",
+       "a soda"
+      ],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "I think I found ..... in my food!",
+      "options": [
+       "hair",
+       "a hair"
+      ],
+      "answer": null
+     },
+     {
+      "q": "The boy has ..... smile.",
+      "options": [
+       "cute",
+       "a cute"
+      ],
+      "answer": null
+     },
+     {
+      "q": "I would like to travel to .....",
+      "options": [
+       "Brazil",
+       "a Brazil"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Mom made ..... for dinner.",
+      "options": [
+       "soup",
+       "a soup"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Leave me alone. I don't drink .....",
+      "options": [
+       "soda",
+       "a soda"
+      ],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "٥ أسئلة اختيار من متعدد من غير إجابة مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
+  "notes": [
+   "القاعدة: المعدود له مفرد وجمع ويأخذ (a-an) في المفرد؛ غير المعدود لا يأخذ أداة؛ الاسم العلم لا يأخذ أداة وأوله حرف كبير؛ والاسم المتقلب حسب المعنى (a chicken / chicken).",
+   "الترجمات العربية للكلمات اللي الكتاب مش مطبوع فيها ترجمة مكتوبة عندنا."
+  ]
+ },
+ "grammar-9": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 9,
+  "book_pages": [
+   255,
+   257
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   32,
+   34
+  ],
+  "video": {
+   "videoId": "nyP4uJEZPAI",
+   "url": "https://www.youtube.com/watch?v=nyP4uJEZPAI",
+   "title": "الجمع في اللغة الإنجليزية : شرح قاعدة تكوين الجمع من الأفلام s es ies"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "إضافة s-es-ies للجمع",
+    "count": 29,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "القواعد",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "tree → trees",
+    "ar": "شجرة → أشجار"
+   },
+   {
+    "en": "game → games",
+    "ar": "لعبة → ألعاب"
+   },
+   {
+    "en": "bus → buses",
+    "ar": "أتوبيس → أتوبيسات"
+   },
+   {
+    "en": "dish → dishes",
+    "ar": "طبق → أطباق"
+   },
+   {
+    "en": "church → churches",
+    "ar": "كنيسة → كنائس"
+   },
+   {
+    "en": "fox → foxes",
+    "ar": "ثعلب → ثعالب"
+   },
+   {
+    "en": "quiz → quizzes",
+    "ar": "اختبار قصير → اختبارات"
+   },
+   {
+    "en": "stomach → stomachs",
+    "ar": "معدة → معدات"
+   },
+   {
+    "en": "piano → pianos",
+    "ar": "بيانو → بيانوهات"
+   },
+   {
+    "en": "buffalo → buffalos / buffaloes",
+    "ar": "جاموس → جواميس"
+   },
+   {
+    "en": "potato → potatoes",
+    "ar": "بطاطس → جمعها بطاطس"
+   },
+   {
+    "en": "cherry → cherries",
+    "ar": "كرز → كرزات"
+   },
+   {
+    "en": "lady → ladies",
+    "ar": "سيدة → سيدات"
+   },
+   {
+    "en": "family → families",
+    "ar": "عائلة → عائلات"
+   },
+   {
+    "en": "boy → boys",
+    "ar": "ولد → أولاد"
+   },
+   {
+    "en": "monkey → monkeys",
+    "ar": "قرد → قرود"
+   },
+   {
+    "en": "wife → wives",
+    "ar": "زوجة → زوجات"
+   },
+   {
+    "en": "thief → thieves",
+    "ar": "لص → لصوص"
+   },
+   {
+    "en": "leaf → leaves",
+    "ar": "ورقة شجر → أوراق"
+   },
+   {
+    "en": "chief → chiefs",
+    "ar": "زعيم → زعماء"
+   },
+   {
+    "en": "chef → chefs",
+    "ar": "طاهٍ → طهاة"
+   },
+   {
+    "en": "foot → feet",
+    "ar": "قدم → أقدام"
+   },
+   {
+    "en": "man → men",
+    "ar": "رجل → رجال"
+   },
+   {
+    "en": "mouse → mice",
+    "ar": "فأر → فئران"
+   },
+   {
+    "en": "fish → fish",
+    "ar": "سمكة → أسماك"
+   },
+   {
+    "en": "deer → deer",
+    "ar": "غزال → غزلان"
+   },
+   {
+    "en": "sheep → sheep",
+    "ar": "خروف → خراف"
+   },
+   {
+    "en": "crisis → crises",
+    "ar": "أزمة → أزمات"
+   },
+   {
+    "en": "analysis → analyses",
+    "ar": "تحليل → تحليلات"
+   }
+  ],
+  "story": null,
+  "sentences": [],
+  "exercises": [],
+  "extras": [],
+  "answers_note": "الحلقة دي كلها قواعد وجدول كلمات — مفيش أمثلة ولا تمارين في الكتاب.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
+  "notes": [
+   "القواعد: العمومية نضيف s؛ المنتهية بصوت (s-sh-ch-x-z) نضيف es؛ المنتهية بـ(o) نضيف s أو es؛ المنتهية بـ(y) نحوّل i + es إلا لو قبلها حرف علة؛ المنتهية بـ(f-fe) نحوّل v + es.",
+   "أسماء جمعها غريب: foot/feet · man/men · mouse/mice · fish/fish · deer/deer · sheep/sheep.",
+   "أسماء مأخوذة من لغات أخرى: crisis/crises · analysis/analyses.",
+   "الحلقة مفيهاش صفحة Homework — متخترعتش تمارين.",
+   "الترجمات العربية للكلمات مكتوبة عندنا؛ الكتاب مطبوع فيه ترجمة أزمة/تحليل بس."
+  ]
+ },
+ "grammar-10": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 10,
+  "book_pages": [
+   258,
+   261
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   35,
+   38
+  ],
+  "video": {
+   "videoId": "METPqSbqeCc",
+   "url": "https://www.youtube.com/watch?v=METPqSbqeCc",
+   "title": "شرح Many , Much , little , a lot of , some في اللغه الانجليزيه : قواعد اللغة الانجليزية كاملة 10"
+  },
+  "sections": [
+   {
+    "kind": "sentences",
+    "title_ar": "الكلمات وأمثلتها",
+    "count": 18,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "القاعدة",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Don't drink much coffee, it's bad for you.",
+    "ar": "لا تشرب الكثير من القهوة، إنها مضرة لك."
+   },
+   {
+    "en": "There were many people in the zoo.",
+    "ar": "كان هناك الكثير من الأشخاص في حديقة الحيوان."
+   },
+   {
+    "en": "Please add a little salt to the salad.",
+    "ar": "من فضلك أضف القليل من الملح للسلطة."
+   },
+   {
+    "en": "I have a few friends.",
+    "ar": "لدي القليل من الأصدقاء."
+   },
+   {
+    "en": "A lot of coffee.",
+    "ar": "الكثير من القهوة."
+   },
+   {
+    "en": "A lot of people.",
+    "ar": "الكثير من الناس."
+   },
+   {
+    "en": "Would you like some coffee?",
+    "ar": "هل تريد بعضًا من القهوة؟"
+   },
+   {
+    "en": "Do you have any idea how much this costs?",
+    "ar": "هل لديك أي فكرة كم يكلف هذا؟"
+   },
+   {
+    "en": "How many friends do you have?",
+    "ar": "كم صديق لديك؟"
+   },
+   {
+    "en": "How much rice?",
+    "ar": "كم كمية الأرز؟"
+   },
+   {
+    "en": "He doesn't have any money.",
+    "ar": "هو لا يمتلك أي مال."
+   },
+   {
+    "en": "I didn't tell anyone.",
+    "ar": "لم أخبر أي أحد."
+   },
+   {
+    "en": "He doesn't know some of the people in this room.",
+    "ar": "هو لا يعرف بعض الأشخاص في هذه الغرفة."
+   },
+   {
+    "en": "You want me to work 10 hours a day?",
+    "ar": "هل تريدني أن أشتغل ١٠ ساعات في اليوم؟"
+   },
+   {
+    "en": "That's a bit much, don't you think?",
+    "ar": "كده كتير، مش كده؟"
+   },
+   {
+    "en": "That's a bit much, I only wanted to taste it.",
+    "ar": "هذا أكثر من كفاية، أنا أردت فقط أن أتذوق."
+   },
+   {
+    "en": "Sorry, I can't come with you. I have too much on my plate.",
+    "ar": "آسف، لا أستطيع أن آتي معك. لدي الكثير من المشاغل."
+   },
+   {
+    "en": "Too many cooks spoil the soup.",
+    "ar": "الكثير من الطهاة سيفسدون الحساء (المركب التي لها رئيسان تغرق)."
+   }
+  ],
+  "exercises": [],
+  "extras": [],
+  "answers_note": "الحلقة دي شرح وأمثلة — مفيش تمارين مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
+  "notes": [
+   "Much للكمية الكثيرة من غير المعدود · Many للعدد الكثير من المعدود · A little للكمية القليلة · A few للعدد القليل · A lot of = much/many · Some بعضًا من · Any أيًا من.",
+   "السؤال: How many للعدد · How much للكمية. والجمل المنفية بتستخدم any.",
+   "تصحيح مطبعي: الكتاب مطبوع فيه «any ide» → «any idea».",
+   "التعابير (Idioms): a bit much · too much on my plate · too many cooks spoil the soup."
+  ]
+ },
+ "grammar-11": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 11,
+  "book_pages": [
+   262,
+   264
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   39,
+   41
+  ],
+  "video": {
+   "videoId": "r-PvBZSimRU",
+   "url": "https://www.youtube.com/watch?v=r-PvBZSimRU",
+   "title": "شرح صفات وضمائر الملكية في اللغة الانجليزية : قواعد اللغة الانجليزية كاملة 11"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "صفات الملكية",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "صفات الملكية وضمائرها",
+    "count": 24,
+    "page": 1
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "This is my laptop.",
+    "ar": "هذا حاسوبي المحمول."
+   },
+   {
+    "en": "The elephant uses its trunk to drink.",
+    "ar": "الفيل يستخدم خرطومه للشرب."
+   },
+   {
+    "en": "Give me your money.",
+    "ar": "أعطني أموالك."
+   },
+   {
+    "en": "Our school is small.",
+    "ar": "مدرستنا صغيرة."
+   },
+   {
+    "en": "That is his car.",
+    "ar": "تلك سيارته."
+   },
+   {
+    "en": "This is your classroom.",
+    "ar": "هذا فصلكم."
+   },
+   {
+    "en": "Is this her new phone?",
+    "ar": "هل هذا هاتفها الجديد؟"
+   },
+   {
+    "en": "Their car is very fast.",
+    "ar": "سيارتهم سريعة جدًا."
+   },
+   {
+    "en": "This book is mine.",
+    "ar": "هذا الكتاب ملكي."
+   },
+   {
+    "en": "That house is its.",
+    "ar": "ذلك المنزل ملكه."
+   },
+   {
+    "en": "Those rabbits are yours.",
+    "ar": "هذه الأرانب ملكك."
+   },
+   {
+    "en": "These cars are ours.",
+    "ar": "هذه السيارات ملكنا."
+   },
+   {
+    "en": "The box is his.",
+    "ar": "الصندوق ملكه."
+   },
+   {
+    "en": "This ship is not yours.",
+    "ar": "هذه السفينة ليست ملككم."
+   },
+   {
+    "en": "This dress is hers.",
+    "ar": "هذا الفستان ملكها."
+   },
+   {
+    "en": "Is that house theirs?",
+    "ar": "هل ذلك المنزل ملكهم؟"
+   },
+   {
+    "en": "She has a ring",
+    "ar": "لديها خاتم"
+   },
+   {
+    "en": "This is her ring.",
+    "ar": "هذا خاتمها."
+   },
+   {
+    "en": "This ring is hers.",
+    "ar": "هذا الخاتم ملكها."
+   },
+   {
+    "en": "It has a tail",
+    "ar": "لديه ذيل"
+   },
+   {
+    "en": "This is its tail.",
+    "ar": "هذا ذيله."
+   },
+   {
+    "en": "This tail is its.",
+    "ar": "هذا الذيل ملكه."
+   },
+   {
+    "en": "I have a laptop",
+    "ar": "لدي حاسوب محمول"
+   },
+   {
+    "en": "This laptop is mine.",
+    "ar": "هذا الحاسوب المحمول ملكي."
+   }
+  ],
+  "exercises": [],
+  "extras": [],
+  "answers_note": "الحلقة شرح وأمثلة — مفيش تمارين مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
+  "notes": [
+   "صفات الملكية: my · your · his · her · its · our · your · their.",
+   "ضمائر الملكية: mine · yours · his · hers · its · ours · yours · theirs."
+  ]
+ },
+ "grammar-12": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 12,
+  "book_pages": [
+   265,
+   266
+  ],
+  "episode_pages": [
+   1,
+   2
+  ],
+  "pdf_pages": [
+   42,
+   43
+  ],
+  "video": {
+   "videoId": "f9TGKc_8Wfc",
+   "url": "https://www.youtube.com/watch?v=f9TGKc_8Wfc",
+   "title": "ضمائر المفعول به في اللغة الإنجليزية : شرح قواعد الإنجليزي من الأفلام ١٢"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "ضمائر المفعول به",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "الضمائر المنعكسة",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 16,
+    "page": 1
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "He loves me.",
+    "ar": "هو يحبني."
+   },
+   {
+    "en": "He feeds it.",
+    "ar": "هو يطعمه / يطعمها."
+   },
+   {
+    "en": "She sings for you.",
+    "ar": "هي تغني من أجلك."
+   },
+   {
+    "en": "He teaches you.",
+    "ar": "هو يعلمكم."
+   },
+   {
+    "en": "She loves him.",
+    "ar": "هي تحبه."
+   },
+   {
+    "en": "Mike loves us.",
+    "ar": "مايك يحبنا."
+   },
+   {
+    "en": "He helps her.",
+    "ar": "هو يساعدها."
+   },
+   {
+    "en": "She will sing for them.",
+    "ar": "هي سوف تغني من أجلهم."
+   },
+   {
+    "en": "I did it myself.",
+    "ar": "فعلتها بنفسي."
+   },
+   {
+    "en": "The monster itself told her.",
+    "ar": "الوحش بنفسه أخبرها."
+   },
+   {
+    "en": "You will cut yourself.",
+    "ar": "سوف تجرح نفسك."
+   },
+   {
+    "en": "Don't put yourselves at risk.",
+    "ar": "لا تعرضوا أنفسكم للمخاطرة."
+   },
+   {
+    "en": "The president himself was here.",
+    "ar": "الرئيس بنفسه (شخصيًا) كان هنا."
+   },
+   {
+    "en": "We take care of ourselves.",
+    "ar": "نحن نعتني بأنفسنا."
+   },
+   {
+    "en": "She talks to herself.",
+    "ar": "هي تتحدث مع نفسها."
+   },
+   {
+    "en": "They talk to themselves.",
+    "ar": "هم يتحدثون مع أنفسهم."
+   }
+  ],
+  "exercises": [],
+  "extras": [],
+  "answers_note": "الحلقة شرح وأمثلة — مفيش تمارين مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
+  "notes": [
+   "ضمائر المفعول به: me · you · him · her · it · us · you · them.",
+   "الضمائر المنعكسة: myself · yourself · himself · herself · itself · ourselves · yourselves · themselves."
+  ]
+ },
+ "zero-6": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 6,
+  "book_pages": [
+   139,
+   142
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   17,
+   20
+  ],
+  "video": {
+   "videoId": "Th9S81mblxo",
+   "url": "https://www.youtube.com/watch?v=Th9S81mblxo",
+   "title": "تعلم اللغة الإنجليزية للمبتدئين : الدرس السادس : مفردات عن الحيوانات",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "Has / Have",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "Annoying",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "Hardworking",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "الحيوانات",
+    "count": 18,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 18,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Bee",
+    "ar": "نحلة"
+   },
+   {
+    "en": "Camel",
+    "ar": "الجمل"
+   },
+   {
+    "en": "Chicken",
+    "ar": "فرخة"
+   },
+   {
+    "en": "Crocodile",
+    "ar": "التمساح"
+   },
+   {
+    "en": "Deer",
+    "ar": "الغزال - الغزالة"
+   },
+   {
+    "en": "Dolphin",
+    "ar": "دولفين"
+   },
+   {
+    "en": "Duck",
+    "ar": "بطة"
+   },
+   {
+    "en": "Elephant",
+    "ar": "الفيل"
+   },
+   {
+    "en": "Fly",
+    "ar": "ذبابة"
+   },
+   {
+    "en": "Fox",
+    "ar": "الثعلب"
+   },
+   {
+    "en": "Frog",
+    "ar": "ضفدع - ضفدعة"
+   },
+   {
+    "en": "Goat",
+    "ar": "المعزة"
+   },
+   {
+    "en": "Hippo",
+    "ar": "فرس النهر"
+   },
+   {
+    "en": "Kangaroo",
+    "ar": "حيوان الكنغر"
+   },
+   {
+    "en": "Octopus",
+    "ar": "الأخطبوط"
+   },
+   {
+    "en": "Owl",
+    "ar": "البومة"
+   },
+   {
+    "en": "Bear",
+    "ar": "الدب"
+   },
+   {
+    "en": "Ant",
+    "ar": "نملة"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "Bees make honey.",
+    "ar": "النحل يصنع العسل."
+   },
+   {
+    "en": "Camels are patient.",
+    "ar": "الجمال صبورة."
+   },
+   {
+    "en": "The chicken has many eggs.",
+    "ar": "الفرخة لديها الكثير من البيض."
+   },
+   {
+    "en": "Crocodiles are very dangerous animals.",
+    "ar": "التماسيح حيوانات خطيرة جداً."
+   },
+   {
+    "en": "Look at the beautiful deer.",
+    "ar": "انظر إلى الغزالة الجميل."
+   },
+   {
+    "en": "Dolphins are very friendly to people",
+    "ar": "الدالفين صديقه جداً للبشر."
+   },
+   {
+    "en": "Ducks like to swim",
+    "ar": "البط يحب السباحة."
+   },
+   {
+    "en": "Did you know that elephants can swim?",
+    "ar": "هل تعلم أن الفيلة تستطيع السباحة؟"
+   },
+   {
+    "en": "Flies are very annoying.",
+    "ar": "الذباب مزعج للغاية."
+   },
+   {
+    "en": "Foxes are very sly.",
+    "ar": "الثعالب ماكرة جداً."
+   },
+   {
+    "en": "The frog want to eat.",
+    "ar": "الضفدعة تريد أن تأكل."
+   },
+   {
+    "en": "My niece plays with the goat.",
+    "ar": "ابنة اخي/اختي تلعب مع المعزة."
+   },
+   {
+    "en": "The hippo can walk underwater.",
+    "ar": "فرس النهر يستطيع المشي تحت الماء."
+   },
+   {
+    "en": "Kangaroos can run fast.",
+    "ar": "حيوانات الكنغر تسطيع الجري بسرعة."
+   },
+   {
+    "en": "The octopus can swim and walk.",
+    "ar": "الأخطبوط يستطيع السباحة والسير."
+   },
+   {
+    "en": "Baby owls are very cute.",
+    "ar": "صغار البومة جذابين جداً."
+   },
+   {
+    "en": "Bears are lazy animals.",
+    "ar": "الدببة حيوانات كسولة."
+   },
+   {
+    "en": "Ants are very hardworking.",
+    "ar": "النمل يعمل بجديه ونشاط."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "Has لوصف المفرد، Have لوصف الجمع."
+   },
+   {
+    "note": "Annoying = مزعج - مثير للغضب"
+   },
+   {
+    "note": "Hardworking = جاد ونشيط في عمله"
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "grammar-13": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 13,
+  "book_pages": [
+   267,
+   271
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   44,
+   48
+  ],
+  "video": {
+   "videoId": "TzempEr7fjE",
+   "url": "https://www.youtube.com/watch?v=TzempEr7fjE",
+   "title": "قاعدة Whose: شرح السؤال بـ Whose في اللغة الإنجليزية: القواعد من الأفلام"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "القاعدة",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 16,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Exercise 1 — Unscramble the words",
+    "count": 5,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Exercise 2 — Circle the correct words",
+    "count": 5,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 5,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Whose chair is this?",
+    "ar": "لمن هذا الكرسي؟"
+   },
+   {
+    "en": "Whose child is this?",
+    "ar": "لمن هذا الطفل؟"
+   },
+   {
+    "en": "Whose car is this?",
+    "ar": "لمن هذه السيارة؟"
+   },
+   {
+    "en": "Whose pen is this?",
+    "ar": "لمن هذا القلم؟"
+   },
+   {
+    "en": "Whose birds are these?",
+    "ar": "لمن هؤلاء الطيور؟"
+   },
+   {
+    "en": "Whose hat is that?",
+    "ar": "لمن تلك القبعة؟"
+   },
+   {
+    "en": "Whose houses are these?",
+    "ar": "لمن أولئك البيوت؟"
+   },
+   {
+    "en": "Whose shoes are these?",
+    "ar": "لمن هذا الحذاء؟"
+   },
+   {
+    "en": "Whose sword is that?",
+    "ar": "سيف من ذلك؟"
+   },
+   {
+    "en": "Whose fault is that?",
+    "ar": "غلطة من تلك؟"
+   },
+   {
+    "en": "Whose birthday party?",
+    "ar": "حفل عيد ميلاد من؟"
+   },
+   {
+    "en": "Whose house?",
+    "ar": "منزل من؟"
+   },
+   {
+    "en": "Whose ball is this? — It's my ball. — It's mine.",
+    "ar": "لمن هذه الكرة؟ — إنها كرتي. — إنها ملكي."
+   },
+   {
+    "en": "Whose bag is this? — It's his bag. — It's his.",
+    "ar": "لمن هذه الحقيبة؟ — إنها حقيبته. — إنها ملكه."
+   },
+   {
+    "en": "Whose doll is that? — It's your doll. — It's yours.",
+    "ar": "لمن تلك الدمية؟ — إنها دميتك. — إنها ملكك."
+   },
+   {
+    "en": "Whose shoes are those? — They're their shoes. — They're theirs.",
+    "ar": "لمن تلك الأحذية؟ — إنها أحذيتهم. — إنها ملكهم."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Exercise 1 — Unscramble the words",
+    "page": 3,
+    "interactive": true,
+    "note": "الكتاب مطبوع فيه «The answer» — الإجابات منقولة.",
+    "items": [
+     {
+      "q": "1. Whose / is / this / house",
+      "options": [],
+      "answer": "Whose house is this?"
+     },
+     {
+      "q": "2. book / Whose / that / is",
+      "options": [],
+      "answer": "Whose book is that?"
+     },
+     {
+      "q": "3. balls / these / Whose / are",
+      "options": [],
+      "answer": "Whose balls are these?"
+     },
+     {
+      "q": "4. Whose / are / these / cookies",
+      "options": [],
+      "answer": "Whose cookies are these?"
+     },
+     {
+      "q": "5. umbrella / this / is / Whose",
+      "options": [],
+      "answer": "Whose umbrella is this?"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. Whose / is / this / house",
+      "options": [],
+      "answer": "Whose house is this?"
+     },
+     {
+      "q": "2. book / Whose / that / is",
+      "options": [],
+      "answer": "Whose book is that?"
+     },
+     {
+      "q": "3. balls / these / Whose / are",
+      "options": [],
+      "answer": "Whose balls are these?"
+     },
+     {
+      "q": "4. Whose / are / these / cookies",
+      "options": [],
+      "answer": "Whose cookies are these?"
+     },
+     {
+      "q": "5. umbrella / this / is / Whose",
+      "options": [],
+      "answer": "Whose umbrella is this?"
+     }
+    ]
+   },
+   {
+    "title_ar": "Exercise 2 — Circle the correct words",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب مطبوع فيه «The answer» — الإجابات منقولة.",
+    "items": [
+     {
+      "q": "1. Whose pencil (is this - this is)? / It's (my - mine) pencil.",
+      "options": [
+       "is this / my",
+       "this is / mine"
+      ],
+      "answer": "Whose pencil is this? — It's my pencil."
+     },
+     {
+      "q": "2. Whose bags (those are - are those)? / They are (your - yours).",
+      "options": [
+       "those are / your",
+       "are those / yours"
+      ],
+      "answer": "Whose bags are those? — They are yours."
+     },
+     {
+      "q": "3. Whose (are these cats - cats are these)? / They are (her - hers) cats.",
+      "options": [
+       "are these cats / her",
+       "cats are these / hers"
+      ],
+      "answer": "Whose cats are these? — They are her cats."
+     },
+     {
+      "q": "4. Whose car (is that - that is)? / It is (her - hers).",
+      "options": [
+       "is that / her",
+       "that is / hers"
+      ],
+      "answer": "Whose car is that? — It is hers."
+     },
+     {
+      "q": "5. Whose (are those book - books are those)? / They're (our - ours).",
+      "options": [
+       "are those book / our",
+       "books are those / ours"
+      ],
+      "answer": "Whose books are those? — They're ours."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. Whose pencil (is this - this is)? / It's (my - mine) pencil.",
+      "options": [
+       "is this / my",
+       "this is / mine"
+      ],
+      "answer": "Whose pencil is this? — It's my pencil."
+     },
+     {
+      "q": "2. Whose bags (those are - are those)? / They are (your - yours).",
+      "options": [
+       "those are / your",
+       "are those / yours"
+      ],
+      "answer": "Whose bags are those? — They are yours."
+     },
+     {
+      "q": "3. Whose (are these cats - cats are these)? / They are (her - hers) cats.",
+      "options": [
+       "are these cats / her",
+       "cats are these / hers"
+      ],
+      "answer": "Whose cats are these? — They are her cats."
+     },
+     {
+      "q": "4. Whose car (is that - that is)? / It is (her - hers).",
+      "options": [
+       "is that / her",
+       "that is / hers"
+      ],
+      "answer": "Whose car is that? — It is hers."
+     },
+     {
+      "q": "5. Whose (are those book - books are those)? / They're (our - ours).",
+      "options": [
+       "are those book / our",
+       "books are those / ours"
+      ],
+      "answer": "Whose books are those? — They're ours."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 5,
+    "interactive": false,
+    "note": "فراغات + اختيار، مفيش حلول مطبوعة.",
+    "items": [
+     {
+      "q": "..... truck ..... that? / It's (she - her - hers) truck. / It's (she - her - hers).",
+      "options": [
+       "she",
+       "her",
+       "hers"
+      ],
+      "answer": null
+     },
+     {
+      "q": "..... sandwiches ..... those? / They're (me - my - mine) sandwiches. / They're (me - my - mine).",
+      "options": [
+       "me",
+       "my",
+       "mine"
+      ],
+      "answer": null
+     },
+     {
+      "q": "..... hats ..... these? / They're (we - our - ours) hats. / They're (we - our - ours).",
+      "options": [
+       "we",
+       "our",
+       "ours"
+      ],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "..... truck ..... that? / It's (she - her - hers) truck. / It's (she - her - hers).",
+      "options": [
+       "she",
+       "her",
+       "hers"
+      ],
+      "answer": null
+     },
+     {
+      "q": "..... sandwiches ..... those? / They're (me - my - mine) sandwiches. / They're (me - my - mine).",
+      "options": [
+       "me",
+       "my",
+       "mine"
+      ],
+      "answer": null
+     },
+     {
+      "q": "..... hats ..... these? / They're (we - our - ours) hats. / They're (we - our - ours).",
+      "options": [
+       "we",
+       "our",
+       "ours"
+      ],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "التمرين ١ و٢ إجاباتهم مطبوعة في الكتاب؛ الـHomework مفيهوش إجابة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "القاعدة: السؤال بـ Whose، والفعل المساعد يجي بعد أداة الاستفهام مباشرة، والشيء المسؤول عنه بعد الفعل المساعد.",
+   "الكتاب مطبوع فيه «Whose sword is that?» وترجمتها «سيف من ذلك؟» — اتنقلت زي ما هي."
+  ]
+ },
+ "grammar-14": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 14,
+  "book_pages": [
+   272,
+   276
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   49,
+   53
+  ],
+  "video": {
+   "videoId": "E2xhJmIuL2s",
+   "url": "https://www.youtube.com/watch?v=E2xhJmIuL2s",
+   "title": "المضارع البسيط في اللغة الإنجليزية: شرح قاعدة الـ Present Simple من الأفلام"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "الاستخدام والتكوين",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "قاعدة إضافة s",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الإثبات والنفي والسؤال",
+    "count": 34,
+    "page": 3
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "I wake up every day at 6 am.",
+    "ar": "أستيقظ كل يوم في الساعة ٦ صباحًا."
+   },
+   {
+    "en": "The sun rises in the east.",
+    "ar": "تشرق الشمس من الشرق."
+   },
+   {
+    "en": "He is a doctor.",
+    "ar": "هو دكتور."
+   },
+   {
+    "en": "They play chess.",
+    "ar": "هم يلعبون الشطرنج."
+   },
+   {
+    "en": "Is he a doctor?",
+    "ar": "هل هو دكتور؟"
+   },
+   {
+    "en": "Do they play chess?",
+    "ar": "هل يلعبون الشطرنج؟"
+   },
+   {
+    "en": "He is not a doctor.",
+    "ar": "هو ليس دكتور."
+   },
+   {
+    "en": "They don't play chess.",
+    "ar": "هم لا يلعبون الشطرنج."
+   },
+   {
+    "en": "My cat sleeps a lot.",
+    "ar": "قطتي تنام كثيرًا."
+   },
+   {
+    "en": "I play video games.",
+    "ar": "أنا ألعب ألعاب الفيديو."
+   },
+   {
+    "en": "I am a teacher.",
+    "ar": "أنا معلمة."
+   },
+   {
+    "en": "We want to make a deal.",
+    "ar": "نحن نريد أن نعقد صفقة."
+   },
+   {
+    "en": "We love our country.",
+    "ar": "نحن نحب بلادنا."
+   },
+   {
+    "en": "This guy buys flowers.",
+    "ar": "هذا الشخص يشتري زهور."
+   },
+   {
+    "en": "You want to sleep.",
+    "ar": "أنت تريد أن تنام."
+   },
+   {
+    "en": "I like coffee.",
+    "ar": "أنا أحب القهوة."
+   },
+   {
+    "en": "I eat a lot of food.",
+    "ar": "أنا آكل الكثير من الطعام."
+   },
+   {
+    "en": "I don't eat a lot of food.",
+    "ar": "أنا لا آكل الكثير من الطعام."
+   },
+   {
+    "en": "We are good students.",
+    "ar": "نحن طلبة جيدون."
+   },
+   {
+    "en": "We are not good students.",
+    "ar": "نحن لسنا طلبة جيدين."
+   },
+   {
+    "en": "He dances on a stage.",
+    "ar": "هو يرقص على المسرح."
+   },
+   {
+    "en": "He doesn't dance on a stage.",
+    "ar": "هو لا يرقص على المسرح."
+   },
+   {
+    "en": "You are a fast reader.",
+    "ar": "أنت قارئ سريع."
+   },
+   {
+    "en": "You aren't a fast reader.",
+    "ar": "أنت لست قارئ سريع."
+   },
+   {
+    "en": "She sells her ring.",
+    "ar": "هي تبيع خاتمها."
+   },
+   {
+    "en": "She doesn't sell her ring.",
+    "ar": "هي لا تبيع خاتمها."
+   },
+   {
+    "en": "Jack builds houses.",
+    "ar": "جاك يبني منازل."
+   },
+   {
+    "en": "Does Jack build houses?",
+    "ar": "هل جاك يبني منازل؟"
+   },
+   {
+    "en": "Your friends love to come late.",
+    "ar": "أصدقائك يحبون أن يأتوا متأخرين."
+   },
+   {
+    "en": "Do your friends love to come late?",
+    "ar": "هل أصدقائك يحبون أن يأتوا متأخرين؟"
+   },
+   {
+    "en": "Her cat has a short tail.",
+    "ar": "قطتها لديها ذيل قصير."
+   },
+   {
+    "en": "Does her cat have a short tail?",
+    "ar": "هل قطتها لديها ذيل قصير؟"
+   },
+   {
+    "en": "Tom has a nice car.",
+    "ar": "توم لديه سيارة جميلة."
+   },
+   {
+    "en": "Does Tom have a nice car?",
+    "ar": "هل توم لديه سيارة جميلة؟"
+   }
+  ],
+  "exercises": [],
+  "extras": [],
+  "answers_note": "الحلقة شرح وأمثلة — مفيش تمارين مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "الحاضر البسيط: حدث لا يحصل الآن (روتين/عادة أو حقيقة). التكوين: Subject + verb(s) + object، ومع be: Subject + am/is/are + predicate.",
+   "في حالة الطرف الثالث المفرد نضيف (s) للفعل.",
+   "الكتاب مطبوع فيه «Everybody she plays with dies.» و«Does everybody she play with die?» — اتنقلت زي ما هي (المثال في الكتاب عن الفعلين المتتاليين)."
+  ]
+ },
+ "grammar-15": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 15,
+  "book_pages": [
+   277,
+   284
+  ],
+  "episode_pages": [
+   1,
+   8
+  ],
+  "pdf_pages": [
+   54,
+   61
+  ],
+  "video": {
+   "videoId": "uyHfvT_N0JM",
+   "url": "https://www.youtube.com/watch?v=uyHfvT_N0JM",
+   "title": "اختبار على زمن المضارع البسيط"
+  },
+  "sections": [
+   {
+    "kind": "exercise",
+    "title_ar": "اختبار شامل لزمن الحاضر البسيط",
+    "count": 7,
+    "page": 1,
+    "interactive": true
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "Question 1 — Make a sentence",
+    "page": 1,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في صفحة The Answers.",
+    "items": [
+     {
+      "q": "1. I .......... lemonade very much. (to like)",
+      "options": [],
+      "answer": "like"
+     },
+     {
+      "q": "2. These girls always .......... to pop music. (to listen)",
+      "options": [],
+      "answer": "listen"
+     },
+     {
+      "q": "3. Janet never .......... jeans. (to wear)",
+      "options": [],
+      "answer": "wears"
+     },
+     {
+      "q": "4. Mr. Smith .......... Spanish and French. (to teach)",
+      "options": [],
+      "answer": "teaches"
+     },
+     {
+      "q": "5. You .......... your homework after school. (to do)",
+      "options": [],
+      "answer": "do"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. I .......... lemonade very much. (to like)",
+      "options": [],
+      "answer": "like"
+     },
+     {
+      "q": "2. These girls always .......... to pop music. (to listen)",
+      "options": [],
+      "answer": "listen"
+     },
+     {
+      "q": "3. Janet never .......... jeans. (to wear)",
+      "options": [],
+      "answer": "wears"
+     },
+     {
+      "q": "4. Mr. Smith .......... Spanish and French. (to teach)",
+      "options": [],
+      "answer": "teaches"
+     },
+     {
+      "q": "5. You .......... your homework after school. (to do)",
+      "options": [],
+      "answer": "do"
+     }
+    ]
+   },
+   {
+    "title_ar": "Question 2 — Choose the correct sentence",
+    "page": 2,
+    "interactive": true,
+    "note": "الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "1. لديه دراجة جميلة.",
+      "options": [
+       "He have beautiful bike.",
+       "He has a beautiful bike.",
+       "He has beautiful bike.",
+       "He have beautiful bike."
+      ],
+      "answer": "He has a beautiful bike."
+     },
+     {
+      "q": "2. نحن نحب أن نقرأ.",
+      "options": [
+       "We are like to read.",
+       "We likes to read.",
+       "We are like read.",
+       "We like to read."
+      ],
+      "answer": "We like to read."
+     },
+     {
+      "q": "3. هو لا يشتري أي شيء.",
+      "options": [
+       "He don't buy anything.",
+       "He doesn't buy anything.",
+       "He isn't buy anything.",
+       "He doesn't buys anything."
+      ],
+      "answer": "He doesn't buy anything."
+     },
+     {
+      "q": "4. هل تعرف أخي؟",
+      "options": [
+       "Are you know my brother?",
+       "Are you to know my brother?",
+       "Do you know me brother?",
+       "Do you know my brother?"
+      ],
+      "answer": "Do you know my brother?"
+     },
+     {
+      "q": "5. هل لديها نقود؟",
+      "options": [
+       "Is she have money?",
+       "Is she has money?",
+       "Does she have money?",
+       "Does she has money?"
+      ],
+      "answer": "Does she have money?"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. لديه دراجة جميلة.",
+      "options": [
+       "He have beautiful bike.",
+       "He has a beautiful bike.",
+       "He has beautiful bike.",
+       "He have beautiful bike."
+      ],
+      "answer": "He has a beautiful bike."
+     },
+     {
+      "q": "2. نحن نحب أن نقرأ.",
+      "options": [
+       "We are like to read.",
+       "We likes to read.",
+       "We are like read.",
+       "We like to read."
+      ],
+      "answer": "We like to read."
+     },
+     {
+      "q": "3. هو لا يشتري أي شيء.",
+      "options": [
+       "He don't buy anything.",
+       "He doesn't buy anything.",
+       "He isn't buy anything.",
+       "He doesn't buys anything."
+      ],
+      "answer": "He doesn't buy anything."
+     },
+     {
+      "q": "4. هل تعرف أخي؟",
+      "options": [
+       "Are you know my brother?",
+       "Are you to know my brother?",
+       "Do you know me brother?",
+       "Do you know my brother?"
+      ],
+      "answer": "Do you know my brother?"
+     },
+     {
+      "q": "5. هل لديها نقود؟",
+      "options": [
+       "Is she have money?",
+       "Is she has money?",
+       "Does she have money?",
+       "Does she has money?"
+      ],
+      "answer": "Does she have money?"
+     }
+    ]
+   },
+   {
+    "title_ar": "Question 3 — Fill in the correct form of the verbs",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "1. We .......... a nice garden.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "have"
+     },
+     {
+      "q": "2. She .......... six years old.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "3. Simon .......... two rabbits.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "has"
+     },
+     {
+      "q": "4. I .......... from Egypt.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "am"
+     },
+     {
+      "q": "5. They .......... my friends.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. We .......... a nice garden.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "have"
+     },
+     {
+      "q": "2. She .......... six years old.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "3. Simon .......... two rabbits.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "has"
+     },
+     {
+      "q": "4. I .......... from Egypt.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "am"
+     },
+     {
+      "q": "5. They .......... my friends.",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     }
+    ]
+   },
+   {
+    "title_ar": "Question 4 — Make a question",
+    "page": 4,
+    "interactive": true,
+    "note": "الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "1. you - English - speak",
+      "options": [],
+      "answer": "Do you speak English?"
+     },
+     {
+      "q": "2. home - to - you - go - want",
+      "options": [],
+      "answer": "Do you want to go home?"
+     },
+     {
+      "q": "3. friends - your - tall",
+      "options": [],
+      "answer": "Is your friend tall?"
+     },
+     {
+      "q": "4. Jack - in a - work - supermarket",
+      "options": [],
+      "answer": "Does Jack work in a supermarket?"
+     },
+     {
+      "q": "5. they - students - your",
+      "options": [],
+      "answer": "Are they your students?"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. you - English - speak",
+      "options": [],
+      "answer": "Do you speak English?"
+     },
+     {
+      "q": "2. home - to - you - go - want",
+      "options": [],
+      "answer": "Do you want to go home?"
+     },
+     {
+      "q": "3. friends - your - tall",
+      "options": [],
+      "answer": "Is your friend tall?"
+     },
+     {
+      "q": "4. Jack - in a - work - supermarket",
+      "options": [],
+      "answer": "Does Jack work in a supermarket?"
+     },
+     {
+      "q": "5. they - students - your",
+      "options": [],
+      "answer": "Are they your students?"
+     }
+    ]
+   },
+   {
+    "title_ar": "Question 5 — Make negative sentences",
+    "page": 5,
+    "interactive": true,
+    "note": "الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "1. My father makes breakfast.",
+      "options": [],
+      "answer": "My father doesn't make breakfast."
+     },
+     {
+      "q": "2. They are hungry.",
+      "options": [],
+      "answer": "They are not hungry."
+     },
+     {
+      "q": "3. She writes a letter.",
+      "options": [],
+      "answer": "She doesn't write a letter."
+     },
+     {
+      "q": "4. He speaks Italian.",
+      "options": [],
+      "answer": "He doesn't speak Italian."
+     },
+     {
+      "q": "5. The students clean the classroom.",
+      "options": [],
+      "answer": "The students don't clean the classroom."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. My father makes breakfast.",
+      "options": [],
+      "answer": "My father doesn't make breakfast."
+     },
+     {
+      "q": "2. They are hungry.",
+      "options": [],
+      "answer": "They are not hungry."
+     },
+     {
+      "q": "3. She writes a letter.",
+      "options": [],
+      "answer": "She doesn't write a letter."
+     },
+     {
+      "q": "4. He speaks Italian.",
+      "options": [],
+      "answer": "He doesn't speak Italian."
+     },
+     {
+      "q": "5. The students clean the classroom.",
+      "options": [],
+      "answer": "The students don't clean the classroom."
+     }
+    ]
+   },
+   {
+    "title_ar": "Question 6 — Ask and answer questions",
+    "page": 6,
+    "interactive": true,
+    "note": "صفحة The Answers مطبوع فيها الفعل المساعد الأول بس («Does...» / «Are...») وبعده الرد الكامل — الردود منقولة حرفيًا، وصيغة السؤال نفسها مش مطبوعة كاملة.",
+    "items": [
+     {
+      "q": "1. (do) .......... Tommy has a ball? / No, ...........",
+      "options": [],
+      "answer": "No, he doesn't."
+     },
+     {
+      "q": "2. (do) .......... Meg sit on the chair? / Yes, ...........",
+      "options": [],
+      "answer": "Yes, She does."
+     },
+     {
+      "q": "3. (be) .......... they students? / Yes, ...........",
+      "options": [],
+      "answer": "Yes, they are."
+     },
+     {
+      "q": "4. (do) .......... police officers wear T-shirts? / No, ...........",
+      "options": [],
+      "answer": "No, they don't."
+     },
+     {
+      "q": "5. (be) .......... Jack from Canada? / No, ...........",
+      "options": [],
+      "answer": "No, he isn't."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. (do) .......... Tommy has a ball? / No, ...........",
+      "options": [],
+      "answer": "Does Tommy have a ball? — No, he doesn't."
+     },
+     {
+      "q": "2. (do) .......... Meg sit on the chair? / Yes, ...........",
+      "options": [],
+      "answer": "Does Meg sit on the chair? — Yes, she does."
+     },
+     {
+      "q": "3. (be) .......... they students? / Yes, ...........",
+      "options": [],
+      "answer": "Are they students? — Yes, they are."
+     },
+     {
+      "q": "4. (do) .......... police officers wear T-shirts? / No, ...........",
+      "options": [],
+      "answer": "Do police officers wear T-shirts? — No, they don't."
+     },
+     {
+      "q": "5. (be) .......... Jack from Canada? / No, ...........",
+      "options": [],
+      "answer": "Is Jack from Canada? — No, he isn't."
+     }
+    ]
+   },
+   {
+    "title_ar": "Question 7 — Find the mistakes if any",
+    "page": 7,
+    "interactive": false,
+    "note": "صفحة The Answers بتعيد النص زي ما هو من غير تصحيح، فمفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "MY friend has a three dogs. Everyday after school, he go home and plays with his dogs. After he eats lunch, he come to my house and we are do our homework together, then we go out to play in the park. I am love my friend so much. Do you have a good friend?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "MY friend has a three dogs. Everyday after school, he go home and plays with his dogs. After he eats lunch, he come to my house and we are do our homework together, then we go out to play in the park. I am love my friend so much. Do you have a good friend?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "الاختبار كله إجاباته مطبوعة في صفحة The Answers — ما عدا Question 7 (تصحيح الأخطاء) مفيش له حل.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "اختبار من ٧ أسئلة (٤٠ درجة، درجة النجاح ٤٠) على الحاضر البسيط.",
+   "Question 7 صفحة الإجابات بتعيد النص من غير تصحيح — فالإجابة null."
+  ]
+ },
+ "grammar-16": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 16,
+  "book_pages": [
+   285,
+   290
+  ],
+  "episode_pages": [
+   1,
+   6
+  ],
+  "pdf_pages": [
+   62,
+   67
+  ],
+  "video": {
+   "videoId": "IfEWSFnj0II",
+   "url": "https://www.youtube.com/watch?v=IfEWSFnj0II",
+   "title": "المضارع المستمر في اللغة الإنجليزية : شرح قاعدة الحاضر المستمر من الأفلام"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "الاستخدام والتكوين",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "قاعدة إضافة ing",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الإثبات والنفي والسؤال",
+    "count": 36,
+    "page": 2
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 4,
+    "page": 6,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "I am playing soccer now.",
+    "ar": "أنا ألعب الكرة الآن."
+   },
+   {
+    "en": "He is playing.",
+    "ar": "هو يلعب."
+   },
+   {
+    "en": "Is he playing?",
+    "ar": "هل هو يلعب؟"
+   },
+   {
+    "en": "He is not playing.",
+    "ar": "هو لا يلعب."
+   },
+   {
+    "en": "Go → Going",
+    "ar": "يذهب → ذاهب"
+   },
+   {
+    "en": "Stay → Staying",
+    "ar": "يبقى → باقٍ"
+   },
+   {
+    "en": "Run → Running",
+    "ar": "يجري → جارٍ"
+   },
+   {
+    "en": "Push → Pushing",
+    "ar": "يدفع → دافع"
+   },
+   {
+    "en": "Stop → Stopping",
+    "ar": "يتوقف → متوقف"
+   },
+   {
+    "en": "Bake → Baking",
+    "ar": "يخبز → خابز"
+   },
+   {
+    "en": "Smile → Smiling",
+    "ar": "يبتسم → مبتسم"
+   },
+   {
+    "en": "Fix → Fixing",
+    "ar": "يصلح → مصلح"
+   },
+   {
+    "en": "My brothers are talking with mom.",
+    "ar": "إخوتي يتحدثون مع والدتي."
+   },
+   {
+    "en": "The cat is sleeping in the kitchen.",
+    "ar": "القطة نائمة في المطبخ."
+   },
+   {
+    "en": "By the way. My leg is killing me.",
+    "ar": "بالمناسبة، رجلي تقتلني."
+   },
+   {
+    "en": "Because Jenkins is loving this.",
+    "ar": "لأن جينكينز تحب هذا."
+   },
+   {
+    "en": "You're calling me at home.",
+    "ar": "أنت تتصل بي في البيت."
+   },
+   {
+    "en": "Mr. Jacobs. I am begging you.",
+    "ar": "مستر جاكوبز، أنا أتوسل إليك."
+   },
+   {
+    "en": "Look, the boys are swimming.",
+    "ar": "انظر، الأولاد يسبحون."
+   },
+   {
+    "en": "Ross is wearing leather pants.",
+    "ar": "روس يرتدي بنطلون جلد."
+   },
+   {
+    "en": "My friend is playing soccer.",
+    "ar": "صديقي يلعب الكرة."
+   },
+   {
+    "en": "My friend is not playing soccer.",
+    "ar": "صديقي لا يلعب الكرة."
+   },
+   {
+    "en": "They are drinking coffee.",
+    "ar": "هم يشربون القهوة."
+   },
+   {
+    "en": "They are not drinking coffee.",
+    "ar": "هم لا يشربون القهوة."
+   },
+   {
+    "en": "I am doing my homework.",
+    "ar": "أنا أؤدي واجبي."
+   },
+   {
+    "en": "I am not doing my homework.",
+    "ar": "أنا لا أؤدي واجبي."
+   },
+   {
+    "en": "Jim is watching television.",
+    "ar": "جيم يشاهد التلفاز."
+   },
+   {
+    "en": "Jim is not watching television.",
+    "ar": "جيم لا يشاهد التلفاز."
+   },
+   {
+    "en": "Mary is driving a car.",
+    "ar": "ماري تسوق سيارة."
+   },
+   {
+    "en": "Is Mary driving a car?",
+    "ar": "هل ماري تسوق سيارة؟"
+   },
+   {
+    "en": "They are coming.",
+    "ar": "إنهم قادمون."
+   },
+   {
+    "en": "Are they coming?",
+    "ar": "هل هم قادمون؟"
+   },
+   {
+    "en": "I am listening to you.",
+    "ar": "أنا أستمع إليك."
+   },
+   {
+    "en": "Am I listening to you?",
+    "ar": "هل أستمع إليك؟"
+   },
+   {
+    "en": "You are seeing this.",
+    "ar": "أنت ترى هذا."
+   },
+   {
+    "en": "Are you seeing this?",
+    "ar": "هل ترى هذا؟"
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 6,
+    "interactive": false,
+    "note": "«ترجم ما يلي» — ٤ جمل عربية، مفيش حلول مطبوعة.",
+    "items": [
+     {
+      "q": "الولد يقفز عاليًا.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هل هي تتناول الغداء؟",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هم يسيرون.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هو لا يذاكر الآن.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "الولد يقفز عاليًا.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هل هي تتناول الغداء؟",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هم يسيرون.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "هو لا يذاكر الآن.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "٤ ترجمات Homework من غير إجابة مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "الحاضر المستمر: حدث يحصل الآن. التكوين: Subject + am/is/are + V-ing، والسؤال Am/Is/Are + subject + V-ing، والنفي Subject + am/is/are (not) + V-ing.",
+   "قاعدة ing: يُضاف ing؛ لو انتهى بـ e تُحذف؛ آخر حرف يتضاعف في (V.C)؛ لا تنطبق القاعدة مع w-x-y."
+  ]
+ },
+ "grammar-17": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 17,
+  "book_pages": [
+   291,
+   291
+  ],
+  "episode_pages": [
+   1,
+   1
+  ],
+  "pdf_pages": [
+   68,
+   68
+  ],
+  "video": {
+   "videoId": "Q9s-2DsmgQU",
+   "url": "https://www.youtube.com/watch?v=Q9s-2DsmgQU",
+   "title": "الفرق بين Do you و are you  متى نسأل بـ  do او ب to be : كورس قواعد اللغة الانجليزية 17"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "القاعدة",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 4,
+    "page": 1
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Is she tall?",
+    "ar": "هل هي طويلة؟"
+   },
+   {
+    "en": "Are you John?",
+    "ar": "هل أنت جون؟"
+   },
+   {
+    "en": "Do you watch movies?",
+    "ar": "هل تشاهد أفلام؟"
+   },
+   {
+    "en": "Are you watching the movie now?",
+    "ar": "هل تشاهد الفيلم الآن؟"
+   }
+  ],
+  "exercises": [],
+  "extras": [],
+  "answers_note": "الحلقة صفحة واحدة شرح — مفيش تمارين مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "للسؤال عن صفة أو اسم: am/is/are. للسؤال عن فعل: do/does. ولو الفعل بيحصل الآن: am/is/are + ing."
+  ]
+ },
+ "grammar-18": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 18,
+  "book_pages": [
+   292,
+   297
+  ],
+  "episode_pages": [
+   1,
+   6
+  ],
+  "pdf_pages": [
+   69,
+   74
+  ],
+  "video": {
+   "videoId": "KxHjJ3zHdfY",
+   "url": "https://www.youtube.com/watch?v=KxHjJ3zHdfY",
+   "title": "شرح زمن الماضي البسيط Simple Past Tense من الأفلام 18"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "الاستخدام والتكوين",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "أفعال منتظمة وغير منتظمة",
+    "count": 14,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الإثبات والنفي والسؤال",
+    "count": 33,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 6,
+    "page": 6,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "play → played",
+    "ar": "يلعب → لعب"
+   },
+   {
+    "en": "wait → waited",
+    "ar": "ينتظر → انتظر"
+   },
+   {
+    "en": "love → loved",
+    "ar": "يحب → أحب"
+   },
+   {
+    "en": "help → helped",
+    "ar": "يساعد → ساعد"
+   },
+   {
+    "en": "visit → visited",
+    "ar": "يزور → زار"
+   },
+   {
+    "en": "stay → stayed",
+    "ar": "يبقى → بقي"
+   },
+   {
+    "en": "like → liked",
+    "ar": "يحب/يعجب → أعجبه"
+   },
+   {
+    "en": "go → went",
+    "ar": "يذهب → ذهب"
+   },
+   {
+    "en": "break → broke",
+    "ar": "يكسر → كسر"
+   },
+   {
+    "en": "sing → sang",
+    "ar": "يغني → غنّى"
+   },
+   {
+    "en": "cut → cut",
+    "ar": "يقطع → قطع"
+   },
+   {
+    "en": "eat → ate",
+    "ar": "يأكل → أكل"
+   },
+   {
+    "en": "make → made",
+    "ar": "يصنع → صنع"
+   },
+   {
+    "en": "drink → drank",
+    "ar": "يشرب → شرب"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "He was strong.",
+    "ar": "هو كان قوي."
+   },
+   {
+    "en": "I finished work, walked home, and cooked dinner.",
+    "ar": "أنهيت العمل، مشيت إلى البيت، وطبخت العشاء."
+   },
+   {
+    "en": "I saw a movie yesterday.",
+    "ar": "أنا شاهدت فيلم بالأمس."
+   },
+   {
+    "en": "I was your friend.",
+    "ar": "أنا كنت صديقك."
+   },
+   {
+    "en": "I washed the car.",
+    "ar": "أنا غسلت السيارة."
+   },
+   {
+    "en": "Was he my friend?",
+    "ar": "هل هو كان صديقي؟"
+   },
+   {
+    "en": "Did you wash the car?",
+    "ar": "هل غسلت السيارة؟"
+   },
+   {
+    "en": "They weren't my friends.",
+    "ar": "هم لم يكونوا أصدقائي."
+   },
+   {
+    "en": "They didn't wash the car.",
+    "ar": "هم لم يغسلوا السيارة."
+   },
+   {
+    "en": "He helped his mom.",
+    "ar": "هو ساعد والدته."
+   },
+   {
+    "en": "The man drank water.",
+    "ar": "الرجل شرب الماء."
+   },
+   {
+    "en": "We made a cake.",
+    "ar": "نحن صنعنا كعكة."
+   },
+   {
+    "en": "She ate his food.",
+    "ar": "هي أكلت طعامه."
+   },
+   {
+    "en": "They visited their grandfather.",
+    "ar": "هم زاروا جدهم."
+   },
+   {
+    "en": "Last year, I travelled to Moscow.",
+    "ar": "العام الماضي، سافرت إلى موسكو."
+   },
+   {
+    "en": "Mary and John were happy.",
+    "ar": "ماري وجون كانوا سعداء."
+   },
+   {
+    "en": "The cat was scared of the dog.",
+    "ar": "القطة كانت خائفة من الكلب."
+   },
+   {
+    "en": "I told you that.",
+    "ar": "أخبرتك ذلك."
+   },
+   {
+    "en": "I didn't tell you that.",
+    "ar": "أنا لم أخبرك ذلك."
+   },
+   {
+    "en": "Mike went to school.",
+    "ar": "مايك ذهب إلى المدرسة."
+   },
+   {
+    "en": "Mike didn't go to school.",
+    "ar": "مايك لم يذهب إلى المدرسة."
+   },
+   {
+    "en": "Sarah ran 2 kilometers yesterday.",
+    "ar": "ركضت سارة ٢ كم بالأمس."
+   },
+   {
+    "en": "Sarah didn't run 2 kilometers yesterday.",
+    "ar": "سارة لم تركض ٢ كم بالأمس."
+   },
+   {
+    "en": "I saw my friends last week.",
+    "ar": "رأيت أصدقائي الأسبوع الماضي."
+   },
+   {
+    "en": "I didn't see my friends last week.",
+    "ar": "لم أرَ أصدقائي الأسبوع الماضي."
+   },
+   {
+    "en": "They played basketball.",
+    "ar": "هم لعبوا كرة السلة."
+   },
+   {
+    "en": "Did they play basketball?",
+    "ar": "هل لعبوا كرة السلة؟"
+   },
+   {
+    "en": "We stayed in a hotel.",
+    "ar": "مكثنا في فندق."
+   },
+   {
+    "en": "Did we stay in a hotel?",
+    "ar": "هل مكثنا في فندق؟"
+   },
+   {
+    "en": "She met her friends at school.",
+    "ar": "قابلت أصدقاءها في المدرسة."
+   },
+   {
+    "en": "Did she meet her friends at school?",
+    "ar": "هل قابلت أصدقاءها في المدرسة؟"
+   },
+   {
+    "en": "We won.",
+    "ar": "نحن فزنا."
+   },
+   {
+    "en": "How did we win?",
+    "ar": "كيف فزنا؟"
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 6,
+    "interactive": false,
+    "note": "ترجمتين + ٤ جمل لتصحيح الأخطاء، مفيش حلول مطبوعة.",
+    "items": [
+     {
+      "q": "هل اشتريت منزلًا جديدًا؟",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "مارك طهى العشاء من أجلنا.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "I didn't drinked milk last night.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Did they ate a big meal for dinner?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "We didn't went to my friend's a house.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Sarah take a pencil to school yesterday.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "هل اشتريت منزلًا جديدًا؟",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "مارك طهى العشاء من أجلنا.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "I didn't drinked milk last night.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Did they ate a big meal for dinner?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "We didn't went to my friend's a house.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Sarah take a pencil to school yesterday.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "٦ تمارين Homework من غير إجابة مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "الماضي البسيط: حدث تم وانتهى. التكوين: Subject + was/were أو Subject + v-ed؛ السؤال Did + subject + verb؛ النفي didn't + verb.",
+   "تصحيح مطبعي: الكتاب مطبوع فيه «Thy played basketball.» → «They played basketball.»",
+   "الكتاب مطبوع فيه «سارة لم تركض ٢ كم بأالمس.» — اتنقلت زي ما هي."
+  ]
+ },
+ "grammar-19": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 19,
+  "book_pages": [
+   298,
+   300
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   75,
+   77
+  ],
+  "video": {
+   "videoId": "K9FVBBEDLBQ",
+   "url": "https://www.youtube.com/watch?v=K9FVBBEDLBQ",
+   "title": "شرح زمن الماضي المستمر في اللغة الإنجليزية للمبتدئين - الحلقة 19"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "التكوين والسؤال والنفي",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "الاستخدام",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة الاستخدام",
+    "count": 9,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 5,
+    "page": 3,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "At 6 am, I was running.",
+    "ar": "في السادسة صباحًا، كنت أجري."
+   },
+   {
+    "en": "Was I making dinner when my son arrived?",
+    "ar": "هل كنت أعد العشاء عندما وصل ابني؟"
+   },
+   {
+    "en": "She wasn't sleeping when her dog came.",
+    "ar": "هي لم تكن نائمة عندما جاء كلبها."
+   },
+   {
+    "en": "I was watching TV when my friend called.",
+    "ar": "كنت أشاهد التلفاز عندما اتصل صديقي."
+   },
+   {
+    "en": "Last night at 8 PM, I was eating dinner.",
+    "ar": "الليلة الماضية الساعة ٨ مساءً، كنت آكل العشاء."
+   },
+   {
+    "en": "She was studying while her mom was making dinner.",
+    "ar": "كانت تذاكر بينما كانت أمها تعد العشاء."
+   },
+   {
+    "en": "My father was watching TV, my mom was cooking dinner.",
+    "ar": "أبي كان يشاهد التلفاز، وأمي كانت تطهو العشاء."
+   },
+   {
+    "en": "My little brother was talking on the phone as usual and my sister was painting her room.",
+    "ar": "أخي الصغير كان يتكلم في التليفون كالعادة وأختي كانت تدهن غرفتها."
+   },
+   {
+    "en": "He was always coming late to class.",
+    "ar": "كان دائمًا يأتي متأخرًا إلى الحصة."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 3,
+    "interactive": false,
+    "note": "٥ عناصر: كوّن جملة / نفي / سؤال من الكلمات المعطاة. مفيش حلول مطبوعة.",
+    "items": [
+     {
+      "q": "Paul - walk outside (جملة)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Beth and I - make sandwiches (نفي)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He - do yoga (سؤال)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Kate - teach a class (جملة)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "They - listen to music (سؤال)",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Paul - walk outside (جملة)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Beth and I - make sandwiches (نفي)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He - do yoga (سؤال)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Kate - teach a class (جملة)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "They - listen to music (سؤال)",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "٥ تمارين من غير إجابة مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "الماضي المستمر: Subject + was/were + V-ing · السؤال Was/Were + subject + V-ing · النفي was/were (not) + V-ing.",
+   "تصحيح مطبعي: «Kate - tech a class» → «Kate - teach a class» (الكتاب مطبوع فيه tech)."
+  ]
+ },
+ "grammar-20": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 20,
+  "book_pages": [
+   301,
+   304
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   78,
+   81
+  ],
+  "video": {
+   "videoId": "i-eSVE103ps",
+   "url": "https://www.youtube.com/watch?v=i-eSVE103ps",
+   "title": "ادوات الربط  الفرق بين when while كورس قواعد اللغة الانجليزية كاملة للمبتدئين 20"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "When",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "While",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 14,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Mom was cooking when Messy dropped the dishes.",
+    "ar": "أمي كانت تطبخ عندما أوقعت ميسي الأطباق."
+   },
+   {
+    "en": "When Messy dropped the dishes, Mom was cooking.",
+    "ar": "عندما أوقعت ميسي الأطباق، أمي كانت تطبخ."
+   },
+   {
+    "en": "I was taking a shower when the electricity went out.",
+    "ar": "أنا كنت أستحم عندما انقطعت الكهرباء."
+   },
+   {
+    "en": "When the electricity went out, I was taking a shower.",
+    "ar": "عندما انقطعت الكهرباء، كنت أنا أستحم."
+   },
+   {
+    "en": "I was surfing the internet when I found your channel.",
+    "ar": "كنت أتصفح الإنترنت عندما عثرت على قناتك."
+   },
+   {
+    "en": "When I found your channel, I was surfing the internet.",
+    "ar": "عندما عثرت على قناتك، كنت أتصفح الإنترنت."
+   },
+   {
+    "en": "While Mom was cooking, Messy dropped the dish.",
+    "ar": "في أثناء ما كانت أمي تطبخ، ميسي أوقعت الطبق."
+   },
+   {
+    "en": "Messy dropped the dish while Mom was cooking.",
+    "ar": "ميسي أوقعت الطبق في أثناء ما كانت أمي تطبخ."
+   },
+   {
+    "en": "While I was taking a shower, the electricity went out.",
+    "ar": "في أثناء ما كنت أستحم، انقطعت الكهرباء."
+   },
+   {
+    "en": "The electricity went out while I was taking a shower.",
+    "ar": "الكهرباء انقطعت في أثناء ما كنت أستحم."
+   },
+   {
+    "en": "And she sat with Pete while he was dying.",
+    "ar": "وجلست مع بيت في أثناء ما كان يحتضر."
+   },
+   {
+    "en": "When he slips up, we will be ready.",
+    "ar": "عندما يخطئ، سوف نكون جاهزين."
+   },
+   {
+    "en": "When he was riding in his car...",
+    "ar": "عندما كان يستقل سيارته..."
+   },
+   {
+    "en": "She hums when she cooks.",
+    "ar": "هي تدندن عندما تطهو."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٣ جمل عربية للترجمة، مفيش حلول مطبوعة.",
+    "items": [
+     {
+      "q": "في أثناء ما كنت أطير طائرتي، هو دفعني.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "عندما تصل إلى المطار، اتصل بي.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "في أثناء ما كنت نائمًا، كانت هي تذاكر.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "في أثناء ما كنت أطير طائرتي، هو دفعني.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "عندما تصل إلى المطار، اتصل بي.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "في أثناء ما كنت نائمًا، كانت هي تذاكر.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "٣ ترجمات من غير إجابة مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "When يأتي بعدها الحدث الطارئ، وإذا جاءت في الأول نضع (,) بين الجملتين. While لا يأتي بعدها الحدث الطارئ.",
+   "مفيش قيود زمنية على When / While — تربط أي زمنين طالما المعنى صحيح."
+  ]
+ },
+ "grammar-21": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 21,
+  "book_pages": [
+   305,
+   309
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   82,
+   86
+  ],
+  "video": {
+   "videoId": "d0uaKt_eU4s",
+   "url": "https://www.youtube.com/watch?v=d0uaKt_eU4s",
+   "title": "المستقبل البسيط: الفرق بين will و going to - قواعد اللغة الإنجليزية كاملة للمبتدئين 21"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "التكوين والسؤال والنفي",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "Quick Tips",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Will و Going to",
+    "count": 29,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "Will vs Going to",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   }
+  ],
+  "words": [],
+  "story": null,
+  "sentences": [
+   {
+    "en": "I'm going to visit my friend.",
+    "ar": "أنا سوف أزور صديقي."
+   },
+   {
+    "en": "He will play computer games.",
+    "ar": "هو سوف يلعب ألعاب الكمبيوتر."
+   },
+   {
+    "en": "Is he going to turn off the light?",
+    "ar": "هل سوف يطفئ النور؟"
+   },
+   {
+    "en": "Will I go to the market?",
+    "ar": "هل سوف أذهب إلى السوق؟"
+   },
+   {
+    "en": "They aren't going to turn off the light.",
+    "ar": "لن يطفئوا النور."
+   },
+   {
+    "en": "They won't watch the show.",
+    "ar": "لن يشاهدوا العرض."
+   },
+   {
+    "en": "And you will know my name is the lord.",
+    "ar": "وسوف تعرف أن اسمي هو السيد."
+   },
+   {
+    "en": "When I get back, You'll know.",
+    "ar": "عندما أعود، ستعرف."
+   },
+   {
+    "en": "Yes, I will do it.",
+    "ar": "نعم، سأفعلها."
+   },
+   {
+    "en": "Yes, I will.",
+    "ar": "نعم، سأفعل."
+   },
+   {
+    "en": "I will not accept.",
+    "ar": "لن أقبل."
+   },
+   {
+    "en": "I won't accept.",
+    "ar": "لن أقبل."
+   },
+   {
+    "en": "Yes, you will go to the market.",
+    "ar": "نعم، سوف تذهب إلى السوق."
+   },
+   {
+    "en": "No, you will not go to the market.",
+    "ar": "لا، لن تذهب إلى السوق."
+   },
+   {
+    "en": "Will he play computer games?",
+    "ar": "هل سوف يلعب ألعاب الكمبيوتر؟"
+   },
+   {
+    "en": "Yes, he'll play computer games.",
+    "ar": "نعم، سوف يلعب ألعاب الكمبيوتر."
+   },
+   {
+    "en": "No, he won't play computer games.",
+    "ar": "لا، لن يلعب ألعاب الكمبيوتر."
+   },
+   {
+    "en": "Will they watch the show?",
+    "ar": "هل سوف يشاهدون العرض؟"
+   },
+   {
+    "en": "Yes, they'll watch the show.",
+    "ar": "نعم، سوف يشاهدون العرض."
+   },
+   {
+    "en": "No, they won't watch the show.",
+    "ar": "لا، لن يشاهدوا العرض."
+   },
+   {
+    "en": "I won't accept his blood money.",
+    "ar": "لن أقبل ديته."
+   },
+   {
+    "en": "I will not accept surrender.",
+    "ar": "لن أقبل الاستسلام."
+   },
+   {
+    "en": "You know what I am going to do?",
+    "ar": "هل تعرف ماذا سأفعل؟"
+   },
+   {
+    "en": "But until then, I'm going to do what I came here to do.",
+    "ar": "ولكن حتى حينها، سأفعل ما أتيت هنا لأفعله."
+   },
+   {
+    "en": "It is going to rain.",
+    "ar": "سوف تمطر."
+   },
+   {
+    "en": "Molly, I think I'm going to die.",
+    "ar": "مولي، أظن أني سوف أموت."
+   },
+   {
+    "en": "I'm going to visit my friend = I'm gonna visit my friend.",
+    "ar": "سوف أزور صديقي (اختصار gonna)."
+   },
+   {
+    "en": "I'm going to go home = I'm gonna go home.",
+    "ar": "سوف أذهب إلى البيت (اختصار gonna)."
+   },
+   {
+    "en": "I'm going to help you = I'm gonna help you.",
+    "ar": "سوف أساعدك (اختصار gonna)."
+   }
+  ],
+  "exercises": [],
+  "extras": [],
+  "answers_note": "الحلقة شرح وأمثلة — مفيش تمارين مطبوعة.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "المستقبل: will + verb أو am/is/are + going to + verb.",
+   "تصحيح مطبعي: الكتاب مطبوع فيه «When I get back, You'll now.» → «You'll know.» (الترجمة العربية في الكتاب: ستعرف).",
+   "الكتاب بيوضح إن «Yes, I'll.» غلط (❌) — مينفعش تختصر will في آخر الجملة.",
+   "Going to = Gonna في الكلام.",
+   "Will للكتابة الرسمية، وGoing to للكتابة غير الرسمية/الدردشة."
+  ]
+ },
+ "grammar-22": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 22,
+  "book_pages": [
+   310,
+   315
+  ],
+  "episode_pages": [
+   1,
+   6
+  ],
+  "pdf_pages": [
+   87,
+   92
+  ],
+  "video": {
+   "videoId": "itBnOcedQ2c",
+   "url": "https://www.youtube.com/watch?v=itBnOcedQ2c",
+   "title": "صفات المقارنة والتفضيل في اللغة الإنجليزية 22"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "قاعدة المقارنة",
+    "count": 8,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 20,
+    "page": 2
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Exercise — صحح الأخطاء",
+    "count": 4,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework — Look and fill in the blanks",
+    "count": 5,
+    "page": 6,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Big → Bigger → Bigger than",
+    "ar": "كبير → أكبر → أكبر من"
+   },
+   {
+    "en": "Small → Smaller",
+    "ar": "صغير → أصغر"
+   },
+   {
+    "en": "Fast → Faster",
+    "ar": "سريع → أسرع"
+   },
+   {
+    "en": "Fat → Fatter",
+    "ar": "سمين → أسمن"
+   },
+   {
+    "en": "Happy → Happier",
+    "ar": "سعيد → أسعد"
+   },
+   {
+    "en": "Pretty → Prettier",
+    "ar": "جميلة → أجمل"
+   },
+   {
+    "en": "Expensive → More expensive",
+    "ar": "غالي → أغلى"
+   },
+   {
+    "en": "Colorful → More colorful",
+    "ar": "ملون → ألوانه أكثر"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Smaller piece.",
+    "ar": "قطعة أصغر."
+   },
+   {
+    "en": "Bigger yachts, faster yachts.",
+    "ar": "يخوت أكبر، يخوت أسرع."
+   },
+   {
+    "en": "My friend is faster than me.",
+    "ar": "صديقي أسرع مني."
+   },
+   {
+    "en": "I'm taller than you.",
+    "ar": "أنا أطول منك."
+   },
+   {
+    "en": "I'm stronger than you.",
+    "ar": "أنا أقوى منك."
+   },
+   {
+    "en": "I'm five months younger than my friend.",
+    "ar": "أنا أصغر من صديقي بخمسة أشهر."
+   },
+   {
+    "en": "He is older than me.",
+    "ar": "هو أكبر مني."
+   },
+   {
+    "en": "He is 22 years older than me.",
+    "ar": "هو يكبرني بـ٢٢ سنة."
+   },
+   {
+    "en": "Happier days.",
+    "ar": "أيام أسعد."
+   },
+   {
+    "en": "This car is more expensive than that car.",
+    "ar": "هذه السيارة أغلى من تلك السيارة."
+   },
+   {
+    "en": "My t-shirt is more colorful than your t-shirt.",
+    "ar": "تي شيرتي ألوانه متعددة أكثر من تي شيرتك."
+   },
+   {
+    "en": "My dog is bigger than your cat.",
+    "ar": "كلبي أكبر من قطتك."
+   },
+   {
+    "en": "Jack is naughtier than Tim.",
+    "ar": "جاك أشقى من تيم."
+   },
+   {
+    "en": "My homework is more difficult than your homework.",
+    "ar": "واجبي أصعب من واجبك."
+   },
+   {
+    "en": "Elephants are bigger than monkeys.",
+    "ar": "الفيلة أكبر من القرود."
+   },
+   {
+    "en": "Playing soccer is easier than playing basketball.",
+    "ar": "لعب كرة القدم أسهل من كرة السلة."
+   },
+   {
+    "en": "There is nothing dumber than a sheep.",
+    "ar": "لا يوجد شيء أحمق من الخروف."
+   },
+   {
+    "en": "More dumb than you can imagine.",
+    "ar": "أكثر حمقًا مما تستطيع تخيله."
+   },
+   {
+    "en": "Which one is funnier? Being a father or being a president.",
+    "ar": "أيهما أمتع: أن تكون أبًا أو أن تكون رئيسًا؟"
+   },
+   {
+    "en": "It's more fun than the philosophy actually.",
+    "ar": "إنها أكثر متعة من الفلسفة في الواقع."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Exercise — صحح الأخطاء",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب مطبوع فيه «The Answer» — الإجابات منقولة.",
+    "items": [
+     {
+      "q": "1. The girl is hungry the lion!",
+      "options": [],
+      "answer": "The girl is hungrier than the lion!"
+     },
+     {
+      "q": "2. Gold is expensive silver.",
+      "options": [],
+      "answer": "Gold is more expensive than silver."
+     },
+     {
+      "q": "3. My father is old me.",
+      "options": [],
+      "answer": "My father is older than me."
+     },
+     {
+      "q": "4. Amy is pretty Jane.",
+      "options": [],
+      "answer": "Amy is prettier than Jane."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. The girl is hungry the lion!",
+      "options": [],
+      "answer": "The girl is hungrier than the lion!"
+     },
+     {
+      "q": "2. Gold is expensive silver.",
+      "options": [],
+      "answer": "Gold is more expensive than silver."
+     },
+     {
+      "q": "3. My father is old me.",
+      "options": [],
+      "answer": "My father is older than me."
+     },
+     {
+      "q": "4. Amy is pretty Jane.",
+      "options": [],
+      "answer": "Amy is prettier than Jane."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework — Look and fill in the blanks",
+    "page": 6,
+    "interactive": false,
+    "note": "المثال الأول محلول في الكتاب؛ الباقي فراغات من غير حلول.",
+    "items": [
+     {
+      "q": "Canada is large. / Russia .......... Canada. (مثال محلول في الكتاب: Russia is larger than Canada.)",
+      "options": [],
+      "answer": "Russia is larger than Canada."
+     },
+     {
+      "q": "Jana is beautiful. / Mary .......... Jane.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "A pencil is long. / A rule .......... a pencil.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "The students are noisy. / The children .......... the students.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "John is fat. / Jason .......... John.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Canada is large. / Russia .......... Canada. (مثال محلول في الكتاب: Russia is larger than Canada.)",
+      "options": [],
+      "answer": "Russia is larger than Canada."
+     },
+     {
+      "q": "Jana is beautiful. / Mary .......... Jane.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "A pencil is long. / A rule .......... a pencil.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "The students are noisy. / The children .......... the students.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "John is fat. / Jason .......... John.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "الـExercise إجاباته مطبوعة؛ الـHomework فيه المثال الأول بس.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "صفة المقارنة: أحادية المقطع + er · آخرها C.V.C يضاعف الحرف + er · ثنائية تنتهي بـ y نحوّلها i + er · متعددة المقاطع more + الصفة.",
+   "تصحيح مطبعي: الكتاب مطبوع فيه «Russia is is larger than than Canada.» → «Russia is larger than Canada.»",
+   "الكتاب مطبوع فيه «A rule» (المقصود المسطرة) — اتنقلت زي ما هي."
+  ]
+ },
+ "grammar-23": {
+  "course": "القواعد",
+  "course_key": "grammar",
+  "n": 23,
+  "book_pages": [
+   316,
+   320
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   93,
+   97
+  ],
+  "video": {
+   "videoId": "jQi0BvVrCzU",
+   "url": "https://www.youtube.com/watch?v=jQi0BvVrCzU",
+   "title": "صفات التفضيل في اللغة الانجليزية بسهولة superlative adjectives 23 قواعد اللغة الانجليزية كاملة"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "المقارنة والتفضيل",
+    "count": 6,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Examples",
+    "count": 18,
+    "page": 2
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Exercise — أكمل كما في المثال",
+    "count": 5,
+    "page": 5,
+    "interactive": true
+   }
+  ],
+  "words": [
+   {
+    "en": "Big → Bigger → The biggest",
+    "ar": "كبير → أكبر → الأكبر"
+   },
+   {
+    "en": "Small → Smaller → The smallest",
+    "ar": "صغير → أصغر → الأصغر"
+   },
+   {
+    "en": "Thin → Thinner → The thinnest",
+    "ar": "نحيف → أنحف → الأنحف"
+   },
+   {
+    "en": "Happy → Happier → The happiest",
+    "ar": "سعيد → أسعد → الأسعد"
+   },
+   {
+    "en": "Expensive → More expensive → The most expensive",
+    "ar": "غالي → أغلى → الأغلى"
+   },
+   {
+    "en": "Good → Better → The best",
+    "ar": "جيد → أفضل → الأفضل"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Juice is good.",
+    "ar": "العصير جيد."
+   },
+   {
+    "en": "Coffee is better than juice.",
+    "ar": "القهوة أفضل من العصير."
+   },
+   {
+    "en": "Water is the best.",
+    "ar": "المياه هي الأفضل."
+   },
+   {
+    "en": "Loneliness is a bad feeling.",
+    "ar": "الوحدة هي شعور سيئ."
+   },
+   {
+    "en": "What is worse than loneliness?",
+    "ar": "ما هو الأسوأ من الوحدة؟"
+   },
+   {
+    "en": "Nothing, it is the worst feeling.",
+    "ar": "لا شيء، إنه الشعور الأسوأ."
+   },
+   {
+    "en": "Jack is the shortest in the world.",
+    "ar": "جاك هو الأقصر في العالم."
+   },
+   {
+    "en": "The happiest man on earth.",
+    "ar": "الرجل الأسعد على الأرض."
+   },
+   {
+    "en": "The cheetah is the fastest animal in the world.",
+    "ar": "الفهد هو أسرع حيوان في العالم."
+   },
+   {
+    "en": "The redwood is the tallest tree in the world.",
+    "ar": "الشجرة الحمراء هي أطول شجرة في العالم."
+   },
+   {
+    "en": "History is an interesting subject.",
+    "ar": "التاريخ هو مادة شيقة."
+   },
+   {
+    "en": "History is the most interesting subject in school.",
+    "ar": "التاريخ هو أكثر مادة شيقة في المدرسة."
+   },
+   {
+    "en": "The blue whale is a large mammal.",
+    "ar": "الحوت الأزرق ثديي كبير."
+   },
+   {
+    "en": "The blue whale is the largest mammal in the world.",
+    "ar": "الحوت الأزرق هو أكبر ثديي في العالم."
+   },
+   {
+    "en": "The elephant is a heavy land animal.",
+    "ar": "الفيل حيوان بري ثقيل."
+   },
+   {
+    "en": "The elephant is the heaviest land animal in the world.",
+    "ar": "الفيل هو أثقل حيوان بري في العالم."
+   },
+   {
+    "en": "Happier / More happy",
+    "ar": "أسعد / أكثر سعادة"
+   },
+   {
+    "en": "The happiest / The most happy",
+    "ar": "الأسعد / الأكثر سعادة"
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Exercise — أكمل كما في المثال",
+    "page": 5,
+    "interactive": true,
+    "note": "الكتاب مطبوع فيه «The Answer» للبنود ٢–٥، والبند ١ محلول كمثال. الإجابات منقولة حرفيًا (وفيها «Amy» مقابل «Ammy» في السؤال زي الكتاب).",
+    "items": [
+     {
+      "q": "1. Johan is smart. / Marc is smarter than John. / Tom .......... (مثال محلول)",
+      "options": [],
+      "answer": "Tom is the smartest."
+     },
+     {
+      "q": "2. The toy car is cheap. / The book .......... the toy car. / The pencil ..........",
+      "options": [],
+      "answer": "The book is cheaper than the toy car. / The pencil is the cheapest."
+     },
+     {
+      "q": "3. The red ball is small. / The blue ball .......... the red ball. / The orange ..........",
+      "options": [],
+      "answer": "The blue ball is smaller than the red ball. / The orange is the smallest."
+     },
+     {
+      "q": "4. Ammy is pretty. / Helen .......... Ammy. / Jenny ..........",
+      "options": [],
+      "answer": "Helen is prettier than Amy. / Jenny is the prettiest."
+     },
+     {
+      "q": "5. Tom is careful. / James .......... Tom. / Sam ..........",
+      "options": [],
+      "answer": "James is more careful than Tom. / Sam is the most careful."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. Johan is smart. / Marc is smarter than John. / Tom .......... (مثال محلول)",
+      "options": [],
+      "answer": "Tom is the smartest."
+     },
+     {
+      "q": "2. The toy car is cheap. / The book .......... the toy car. / The pencil ..........",
+      "options": [],
+      "answer": "The book is cheaper than the toy car. / The pencil is the cheapest."
+     },
+     {
+      "q": "3. The red ball is small. / The blue ball .......... the red ball. / The orange ..........",
+      "options": [],
+      "answer": "The blue ball is smaller than the red ball. / The orange is the smallest."
+     },
+     {
+      "q": "4. Ammy is pretty. / Helen .......... Ammy. / Jenny ..........",
+      "options": [],
+      "answer": "Helen is prettier than Amy. / Jenny is the prettiest."
+     },
+     {
+      "q": "5. Tom is careful. / James .......... Tom. / Sam ..........",
+      "options": [],
+      "answer": "James is more careful than Tom. / Sam is the most careful."
+     }
+    ]
+   }
+  ],
+  "extras": [],
+  "answers_note": "الـExercise إجاباته مطبوعة كلها.",
+  "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
+  "notes": [
+   "صفة التفضيل: the + est للأحادية، the most + الصفة للمتعددة، وغير المنتظمة: good/better/the best · bad/worse/the worst.",
+   "نضيف more/most لتعميق المعنى وتأكيده (More happy · The most happy).",
+   "صفحة ٩٨ فاضية في الكتيّب."
+  ]
+ }
+}
