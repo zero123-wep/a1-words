@@ -1662,6 +1662,8 @@ html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 .bvideo img{width:100%;height:100%;object-fit:cover;display:block}
 .bvplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 22px -6px rgba(0,0,0,.6)}
 .bvplay:active{transform:translate(-50%,-50%) scale(.94)}
+/* b257: مكان الشيفرون بـCSS صريح — مش بترتيب العناصر: بيتربط بآخر السطر (شمال في RTL) */
+.chevend{margin-inline-start:auto;display:inline-flex;align-items:center}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */
@@ -3711,7 +3713,7 @@ function homeRecoCard() {
       <span class="grow" style="min-width:0"><b style="font-size:14px;display:block">${bdi(done ? name : (SKMETA[t.k] || {}).name || name)}</b><span class="kbd" style="display:block;line-height:1.7">${bdi(recoFailed() ? 'دي مراجعة عامة، مش توصية من غلطاتك' : (done ? skillWhy(w) : (t.title ? 'الدرس: ' + t.title + ' — ' : '') + skillWhy(w)))}</span></span>
     </div>
     ${(!done && RECO_EV) ? `<div style="margin-top:8px;background:var(--surface2);border-radius:var(--r-card);padding:8px 11px"><span class="kbd" style="font-size:11.5px;line-height:1.8">الدليل من دفترك: ${bdi(RECO_EV)}</span></div>` : ''}
-    <button class="btn full" style="margin-top:11px;padding:13px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none" ${action}>${ico('play', 16)} ${done ? 'افتح دروس القراءة' : 'افتح الدرس'}</button>
+    <button class="btn full" style="margin-top:11px;padding:13px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none" ${action}>${done ? 'افتح دروس القراءة' : 'افتح الدرس'} <span class="chevend">${ico('play', 16, 'transform:scaleX(-1)')}</span></button>
   </div>`;
 }
 /* ---------- home ---------- */
@@ -5029,7 +5031,7 @@ function bookRecoCard() {
       <div><span class="kbd">متقولش: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:700">${escH(enDigits(e.said))}</bdi></div>
       ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success)">${escH(enDigits(e.right))}</bdi></div>` : ''}
     </div>`).join('')}</div>` : ''}
-    <button class="btn full" data-go="u/${fmt(r.unit)}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none">${ico('chev', 16, 'transform:scaleX(-1)')} افتح الدرس</button>
+    <button class="btn full" data-go="u/${fmt(r.unit)}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none"><span class="chevend">${ico('chev', 16, 'transform:scaleX(-1)')}</span>افتح الدرس</button>
   </div>`;
 }
 /* b179: غلطات الجمل (ترتيب/كتابة/قاعدة) بتتسجل بمفتاح الجملة ومش كلمة، فكانت بتعدّي في العدّاد
@@ -21157,10 +21159,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.530';
+const APP_VER = '5.531';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '49117ef';
+const BUILD_SHA = 'f84a73b';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
