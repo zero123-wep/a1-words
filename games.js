@@ -423,7 +423,60 @@ function gzClear() {
   if (GZ_T) { clearInterval(GZ_T); clearTimeout(GZ_T); GZ_T = null; }
   if (GZ_R) { try { cancelAnimationFrame(GZ_R); } catch (e) {} GZ_R = 0; }
 }
-function gzStop() { gzClear(); GZ = null; GZ_LOCK = false; }
+/* مؤقّتات الجولة: كل مؤقّت بيفتكر الجولة اللي اتعمل فيها، ولو الجولة اتقفلت أو بدأت جولة تانية ما بيشتغلش */
+let GZ_TMRS = [];
+function gzLater(fn, ms) {
+  const my = GZ;
+  const id = setTimeout(() => { GZ_TMRS = GZ_TMRS.filter((x) => x !== id); if (GZ && GZ === my) fn(); }, ms);
+  GZ_TMRS.push(id);
+  return id;
+}
+function gzStop() { GZ_TMRS.forEach((t) => clearTimeout(t)); GZ_TMRS = []; gzClear(); GZ = null; GZ_LOCK = false; }
+/* تأثيرات مشتركة: شظايا، رقم ينطّ، كونفتي */
+function gzShatter(el, color, n) {
+  if (!el || gzLite()) return;
+  const host = el.parentElement || el;
+  const r = el.getBoundingClientRect(), hr = host.getBoundingClientRect();
+  const cx = r.left - hr.left + r.width / 2, cy = r.top - hr.top + r.height / 2;
+  for (let i = 0; i < (n || 12); i++) {
+    const sh = document.createElement('span');
+    sh.className = 'gzshard';
+    const a = (Math.PI * 2 * i) / (n || 12) + Math.random() * 0.5;
+    const d = 40 + Math.random() * 70;
+    sh.style.left = cx + 'px'; sh.style.top = cy + 'px';
+    sh.style.setProperty('--sx', Math.round(Math.cos(a) * d) + 'px');
+    sh.style.setProperty('--sy', Math.round(Math.sin(a) * d + 30) + 'px');
+    sh.style.setProperty('--sr', Math.round(Math.random() * 540 - 270) + 'deg');
+    if (color) sh.style.background = color;
+    host.appendChild(sh);
+    setTimeout(() => sh.remove(), 700);
+  }
+}
+function gzPop(host, text, cls) {
+  if (!host) return;
+  const p = document.createElement('span');
+  p.className = 'gzpop ' + (cls || '');
+  p.textContent = text;
+  host.appendChild(p);
+  setTimeout(() => p.remove(), 900);
+}
+function gzConfetti() {
+  if (gzLite()) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'gzconf';
+  const cols = ['#5B34E8', '#E5484D', '#F5A524', '#12A150', '#2F80ED'];
+  for (let i = 0; i < 28; i++) {
+    const c = document.createElement('i');
+    c.style.left = Math.round(Math.random() * 100) + '%';
+    c.style.background = cols[i % cols.length];
+    c.style.animationDelay = Math.round(Math.random() * 280) + 'ms';
+    c.style.setProperty('--cx', Math.round(Math.random() * 120 - 60) + 'px');
+    c.style.setProperty('--cr', Math.round(Math.random() * 720 - 360) + 'deg');
+    wrap.appendChild(c);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 2600);
+}
 
 /* ---------- تعليم سريع قبل أول جولة ---------- */
 function gzTeachStep() {
@@ -508,6 +561,7 @@ function gzEnd(title, sub, score) {
     if (again) again.addEventListener('click', () => gzStart(k));
   }
   try { if (score > 0) addXp(4); } catch (e) {}
+  if (/✓|غلبت|خلصت الجولة/.test(title)) gzConfetti();
 }
 
 /* ================= ١) المطابقة ================= */
@@ -613,7 +667,7 @@ function gzMatchTap(btn) {
         gzEnd('خلصت المطابقة', `${fmt(GZ.b)} لوحات في ${fmt(secs)} ثانية.`, GZ.score);
       } else {
         GZ_LOCK = true;
-        setTimeout(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420);
+        gzLater(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420);
       }
     }
     return;
@@ -630,7 +684,7 @@ function gzMatchTap(btn) {
   if (!GZ.failed[en.id]) { GZ.failed[en.id] = 1; gzBad(en, 'recall', '', 'إيه معنى «' + ISO(en.en || '') + '»؟'); }
   GZ.sel = null;
   GZ_LOCK = true;
-  setTimeout(() => {
+  gzLater(() => {
     GZ_LOCK = false;
     if (!GZ || GZ.over) return;
     document.querySelectorAll('.gtile.bad').forEach((x) => x.classList.remove('bad'));
@@ -686,7 +740,9 @@ function gzRainInit() {
   gzRainNext();
 }
 function gzRainHud() {
-  gzHud(`<span class="gzhearts">${Array.from({ length: GZ_RAIN.hearts }).map((x, i) => `<i class="${i < GZ.hearts ? 'on' : ''}">${IC.heart || ''}</i>`).join('')}</span><span class="kbd">موجة ${fmt(GZ.wave)}</span><span class="kbd">${fmt(GZ.score)} نقطة</span>${GZ.combo > 1 ? `<span class="chip">×${arDigits(fmt(GZ.combo))}</span>` : ''}`);
+  const pend = GZ.brkPend; GZ.brkPend = false;
+  const pct = Math.min(100, Math.round((GZ.ok / 20) * 100));
+  gzHud(`<span class="gzhearts">${Array.from({ length: GZ_RAIN.hearts }).map((x, i) => `<i class="${i < GZ.hearts ? 'on' : ''}${pend && i === GZ.hearts ? ' brk' : ''}">${IC.heart || ''}</i>`).join('')}</span><span class="gzprog" aria-hidden="true"><i style="transform:scaleX(${pct / 100})"></i></span><span class="kbd">موجة ${fmt(GZ.wave)}</span><span class="kbd">${fmt(GZ.score)} نقطة</span>${GZ.combo > 1 ? `<span class="chip">×${arDigits(fmt(GZ.combo))}</span>` : ''}`);
 }
 function gzRainNext() {
   if (!GZ || GZ.over) return;
@@ -700,6 +756,7 @@ function gzRainNext() {
   const fall = document.getElementById('gfall');
   const bottom = document.getElementById('gbottom');
   if (!fall || !bottom) return;
+  fall.className = 'gfall'; fall.style.visibility = ''; /* الكلمة الجاية تبدأ نضيفة */
   /* نص الكلمة اللي بينزل: الكلمة أو مكبّر الصوت أو المعنى العربي حسب النمط */
   if (f.kind === 'type') fall.innerHTML = `<div class="gfallin ar">${escH(w.ar)}</div>`;
   else if (f.kind === 'listen') fall.innerHTML = `<div class="gfallin">${IC.vol}</div>`;
@@ -713,7 +770,7 @@ function gzRainNext() {
     const okb = document.getElementById('gzinok');
     const submit = () => { if (!inp || GZ.answered) return; gzRainAnswer(gzNorm(inp.value) === gzNorm(w.en), inp.value); };
     if (okb) okb.addEventListener('click', submit);
-    if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60); }
+    if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); gzLater(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60); }
   } else {
     bottom.querySelectorAll('[data-gzopt]').forEach((b) => b.addEventListener('click', () => {
       if (GZ.answered) return;
@@ -757,8 +814,13 @@ function gzRainAnswer(ok, said, btn) {
     gzOk(w, GZ.mode === 'type' ? 'produce' : 'recall');
     if (btn) btn.classList.add('good');
     /* صح: الكارت يطلع ٤٠px ويختفي */
-    try { const f = document.getElementById('gfall'); if (f && !gzLite()) f.classList.add('lift'); } catch (e) {}
+    try {
+      const f = document.getElementById('gfall');
+      if (f) { gzShatter(f, '', 14); f.style.visibility = 'hidden'; }
+      gzPop(document.getElementById('grail'), '+' + arDigits(fmt(10 + Math.min(10, (GZ.combo - 1) * 2))), 'good');
+    } catch (e) {}
     gzSnd('ok');
+    if (!gzLite()) gzSnd('hit');
     gzRainHud();
   } else {
     GZ.combo = 0;
@@ -768,13 +830,13 @@ function gzRainAnswer(ok, said, btn) {
     gzRainShowRight(w);
     GZ.hearts--;
     gzRainHud();
-    if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'موصلتش لآخر موجة — جرّب تاني.', GZ.score), 700); return; }
+    if (GZ.hearts <= 0) { gzLater(() => gzEnd('خلصت القلوب', 'موصلتش لآخر موجة — جرّب تاني.', GZ.score), 700); return; }
   }
   /* b373: هدف «الكلمات بتنزل» — ٢٠ كلمة صح = فوز */
-  if (GZ.ok >= 20) { setTimeout(() => gzEnd('خلصت الموجات ✓', 'لمّيت ' + fmt(GZ.ok) + ' كلمة صح · موجة ' + fmt(GZ.wave) + '.', GZ.score), 600); return; }
+  if (GZ.ok >= 20) { gzLater(() => gzEnd('خلصت الموجات ✓', 'لمّيت ' + fmt(GZ.ok) + ' كلمة صح · موجة ' + fmt(GZ.wave) + '.', GZ.score), 600); return; }
   GZ.waveDone++;
   const nextIn = ok ? 320 : 900;
-  setTimeout(() => {
+  gzLater(() => {
     if (!GZ || GZ.over) return;
     if (GZ.waveDone >= GZ_RAIN.perWave) { GZ.waveDone = 0; GZ.wave++; toast('موجة ' + fmt(GZ.wave) + ' — أسرع'); try { sfx('level'); } catch (e) {} }
     gzRainNext();
@@ -789,8 +851,15 @@ function gzRainMiss() {
     if (fall) { fall.classList.add('boom'); gzBurst(fall.parentElement, 'var(--rose,#E5484D)', 8); }
     const rail = document.getElementById('grail');
     gzShake(rail);
+    /* خسارة حياة: وميض أحمر + شرخ في الأرض + قلب بيتكسر */
+    if (rail) {
+      rail.classList.remove('lostlife'); void rail.offsetWidth; rail.classList.add('lostlife');
+      setTimeout(() => rail.classList.remove('lostlife'), 700);
+      if (!rail.querySelector('.gcrack')) { const c = document.createElement('div'); c.className = 'gcrack'; c.innerHTML = '<svg viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M150 0 L140 14 L156 22 L144 40 M156 22 L176 30 L170 40 M140 14 L118 20 L110 40" /></svg>'; rail.appendChild(c); setTimeout(() => c.remove(), 1400); }
+    }
+    GZ.brkPend = true;
     const line = rail ? rail.querySelector('.gredline') : null;
-    if (line) { line.classList.add('pulse'); setTimeout(() => line.classList.remove('pulse'), 800); }
+    if (line) { line.classList.add('pulse'); gzLater(() => line.classList.remove('pulse'), 800); }
   } catch (e) {}
   gzSnd('boom');
   try { haptic(40); } catch (e) {}
@@ -799,8 +868,8 @@ function gzRainMiss() {
   gzBad(w, 'recall', '', 'إيه معنى «' + ISO(w.en || '') + '»؟');
   gzRainShowRight(w);
   gzRainHud();
-  if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'الكلمة عدّت الخط — جرّب تاني.', GZ.score), 800); return; }
-  setTimeout(() => { if (GZ && !GZ.over) gzRainNext(); }, 950);
+  if (GZ.hearts <= 0) { gzLater(() => gzEnd('خلصت القلوب', 'الكلمة عدّت الخط — جرّب تاني.', GZ.score), 800); return; }
+  gzLater(() => { if (GZ && !GZ.over) gzRainNext(); }, 950);
 }
 function gzRainShowRight(w) {
   const bottom = document.getElementById('gbottom');
@@ -888,7 +957,7 @@ function gzBossNext() {
     const okb = document.getElementById('gzinok');
     const submit = () => { if (!inp || GZ.answered) return; gzBossAnswer(gzNorm(inp.value) === gzNorm(w.en), inp.value, null); };
     if (okb) okb.addEventListener('click', submit);
-    if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60); }
+    if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); gzLater(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60); }
   } else {
     box.querySelectorAll('[data-gzopt]').forEach((b) => b.addEventListener('click', () => {
       if (GZ.answered) return;
@@ -919,7 +988,7 @@ function gzBossAnswer(ok, said, btn, timeout) {
     /* ضربة: ارتداد + رقم ضرر + شرارات + صوت */
     try {
       const bw = document.getElementById('gzbwrap');
-      if (bw) { bw.classList.add('hurt'); setTimeout(() => bw.classList.remove('hurt'), 140); gzBurst(bw, 'var(--rose,#E5484D)', 4); }
+      if (bw) { bw.classList.add('hurt'); gzLater(() => bw.classList.remove('hurt'), 140); gzBurst(bw, 'var(--rose,#E5484D)', 4); }
       /* b388: الرقم المعروض كان محسوب بقاعدة تانية غير الضرر الحقيقي — بقى نفس الرقم */
       const dmgEl = document.getElementById('gzdmg');
       if (dmgEl) { dmgEl.textContent = '−' + arDigits(fmt(dmg)); dmgEl.classList.remove('pop'); void dmgEl.offsetWidth; dmgEl.classList.add('pop'); }
@@ -935,6 +1004,8 @@ function gzBossAnswer(ok, said, btn, timeout) {
           const sh = document.getElementById('gzshieldg');
           if (sh) sh.classList.add('fly');
           gzBurst(bw, 'var(--violet,#5B34E8)', 12);
+          if (!bw.querySelector('.gzstars')) { const st = document.createElement('span'); st.className = 'gzstars'; st.innerHTML = '<i></i><i></i><i></i>'; bw.appendChild(st); }
+          bw.classList.add('dizzy');
           gzShake(document.querySelector('.gboss'));
           gzSnd('die');
         }
@@ -946,7 +1017,7 @@ function gzBossAnswer(ok, said, btn, timeout) {
         catch (e) { failNote('نهاية الزعيم', e); gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); }
       };
       GZ.dyingAt = Date.now();
-      setTimeout(finish, 700);
+      gzLater(finish, 700);
       try {
         const bw2 = document.getElementById('gzbwrap');
         if (bw2) bw2.classList.add('gzdying');
@@ -955,7 +1026,7 @@ function gzBossAnswer(ok, said, btn, timeout) {
       } catch (e) {}
       return;
     }
-    setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 320);
+    gzLater(() => { if (GZ && !GZ.over) gzBossNext(); }, 320);
     return;
   }
   /* غلط أو الوقت خلص */
@@ -965,11 +1036,16 @@ function gzBossAnswer(ok, said, btn, timeout) {
   if (btn) btn.classList.add('bad');
   Array.from(document.querySelectorAll('[data-gzopt]')).forEach((b) => { if (gzNormAr(b.textContent) === gzNormAr(w.ar)) b.classList.add('good'); });
   /* الزعيم يضحك: يكبر شوية، والقلب اللي ضاع يبقى رمادي */
-  try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('laugh'); setTimeout(() => bw.classList.remove('laugh'), 200); } } catch (e) {}
+  try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('laugh'); gzLater(() => bw.classList.remove('laugh'), 200); } } catch (e) {}
   gzSnd('no');
   gzBossHud();
-  if (GZ.hearts <= 0) { try { gzEnd('الزعيم غلبك', 'خدت ' + fmt(GZ.maxhp - GZ.hp) + ' من ' + fmt(GZ.maxhp) + ' — جرّب تاني.', GZ.score); } catch (e) { gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); } return; }
-  setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 900);
+  if (GZ.hearts <= 0) {
+    /* الزعيم بيحتفل: بيقفز ويضحك، وبعدها شاشة الخسارة */
+    try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('celebrate'); const bb = document.createElement('span'); bb.className = 'gzbubble'; bb.textContent = 'هههه!'; bw.appendChild(bb); } } catch (e) {}
+    gzLater(() => { try { gzEnd('الزعيم غلبك', 'خدت ' + fmt(GZ.maxhp - GZ.hp) + ' من ' + fmt(GZ.maxhp) + ' — جرّب تاني.', GZ.score); } catch (e) { gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); } }, 1100);
+    return;
+  }
+  gzLater(() => { if (GZ && !GZ.over) gzBossNext(); }, 900);
 }
 
 /* ================= b352: مصادر بنود المهارات (من بيانات الحلقات، بدون موديل) ================= */
@@ -1322,14 +1398,14 @@ function gzSkillAnswer(ok, said, btn, timeout) {
     } catch (e) {}
   }
   gzSkillHud();
-  if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'جرّب تاني — كل جولة أسئلة جديدة.', GZ.score), 700); return; }
+  if (GZ.hearts <= 0) { gzLater(() => gzEnd('خلصت القلوب', 'جرّب تاني — كل جولة أسئلة جديدة.', GZ.score), 700); return; }
   /* b373: هدف الجولة — فوز عند الوصول للهدف */
   const _goal = (GZ_SK[GZ.k] || {}).goal || 0;
   if (_goal && GZ.qn >= _goal) {
-    setTimeout(() => gzEnd('خلصت الجولة ✓', 'أجبت ' + fmt(GZ.qn) + ' سؤال · ' + fmt(GZ.ok) + ' صح · ' + fmt(GZ.bad) + ' غلط.', GZ.score), 700);
+    gzLater(() => gzEnd('خلصت الجولة ✓', 'أجبت ' + fmt(GZ.qn) + ' سؤال · ' + fmt(GZ.ok) + ' صح · ' + fmt(GZ.bad) + ' غلط.', GZ.score), 700);
     return;
   }
-  setTimeout(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1800);
+  gzLater(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1800);
 }
 
 /* ================= b353: الألعاب الزيادة ================= */
@@ -1410,7 +1486,7 @@ function gzPairsPick(i, btn) {
   GZ.open = [];
   const same = a.c.id === b.c.id && a.c.side !== b.c.side;
   GZ.answered = true;
-  setTimeout(() => {
+  gzLater(() => {
     if (!GZ || GZ.over) return;
     if (same) {
       GZ.done[a.c.id] = 1; GZ.combo++; GZ.ok++; GZ.score += 15;
@@ -1424,7 +1500,7 @@ function gzPairsPick(i, btn) {
       a.btn.innerHTML = '<span class="gcardface">؟</span>'; b.btn.innerHTML = '<span class="gcardface">؟</span>';
       gzSnd('no');
       /* b378: القلوب كانت معروضة ومش شغالة — الغلطة بقت تنقّص قلب */
-      if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'لمّيت ' + fmt(Object.keys(GZ.done).length) + ' من ٤ أزواج — جرّب تاني.', GZ.score), 600); return; }
+      if (GZ.hearts <= 0) { gzLater(() => gzEnd('خلصت القلوب', 'لمّيت ' + fmt(Object.keys(GZ.done).length) + ' من ٤ أزواج — جرّب تاني.', GZ.score), 600); return; }
     }
     GZ.answered = false;
     gzSkillHud();
@@ -1627,7 +1703,7 @@ function gzMatchTypeBoard(words) {
           gzEnd('خلصت المطابقة', `${fmt(GZ.b)} لوحات في ${fmt(secs)} ثانية.`, GZ.score);
         } else {
           GZ_LOCK = true;
-          setTimeout(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420);
+          gzLater(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420);
         }
       }
     } else {
@@ -1644,11 +1720,11 @@ function gzMatchTypeBoard(words) {
           row.appendChild(k);
         }
         GZ.rowDone[i] = 1;
-        setTimeout(() => { if (row) row.classList.remove('bad'); }, 500);
+        gzLater(() => { if (row) row.classList.remove('bad'); }, 500);
         if (Object.keys(GZ.rowDone).length >= words.length) {
           GZ.b++;
           if (GZ.b >= GZ_MATCH.boards) { const secs = Math.round(gzMatchElapsed() / 1000); gzEnd('خلصت المطابقة', `${fmt(GZ.b)} لوحات في ${fmt(secs)} ثانية.`, GZ.score); }
-          else { GZ_LOCK = true; setTimeout(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420); }
+          else { GZ_LOCK = true; gzLater(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420); }
         }
       }
       gzMatchTick();
