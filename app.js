@@ -13711,14 +13711,18 @@ function lfCheck() {
       const bad = lfOpenStrict(txt).filter((n) => !lfSoftNote(n));
       ok = lfFixOk(txt, st) && bad.length === 0;
       LF.near = false;
-      LF.wjline = ok ? '' : (bad.length ? bad[0] : ('كان المفروض: ' + String(st.model || '')));
+      /* b219: رسالة الرفض توصف الناقص مش تكتبه — كلمات الموديل ممنوعة هنا */
+      LF.wjline = ok ? '' : (bad.length ? bad[0] : 'لسه ناقص كلام من الجملة الأصلية — اكتب الجملة كلها بعد التصحيح، مش الكلمة اللي عدّلتها.');
     } else {
       const n = lfNorm(txt), toks = n.split(' ').filter(Boolean);
       const target = st.model || st.say || '';
       const wj = target ? wjLine(txt, target) : null;
       ok = wj ? wj.judge.ok : (toks.length >= 3 && (st.keys || []).every((k) => n.indexOf(lfNorm(k)) > -1));
       LF.near = !!(wj && wj.judge.close);
-      LF.wjline = (wj && wj.line) ? wj.line : '';
+      /* b219: «ناقص: how · much · is» = حل الواجب. الرسالة بتوصف مش بتكتب. */
+      LF.wjline = ok ? '' : (toks.length < 3
+        ? 'الإجابة قصيرة — اكتب جملة كاملة (٣ كلمات على الأقل وفيه فعل).'
+        : (!st || !st.keys ? 'الجملة مش مظبوطة — راجع الفعل والترتيب واكتب الجملة كاملة.' : 'الجملة مش مظبوطة — راجع الكلمات المطلوبة واكتب الجملة كاملة.'));
     }
   }
   st.ok = ok;
@@ -18674,7 +18678,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.495';
+const APP_VER = '5.496';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
