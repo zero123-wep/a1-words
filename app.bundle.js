@@ -20880,10 +20880,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.634';
+const APP_VER = '5.635';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'cdac926b';
+const BUILD_SHA = 'ef9a8cdf';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -24376,9 +24376,20 @@ function gzBossAnswer(ok, said, btn, timeout) {
           gzSnd('die');
         }
       } catch (e) {}
-      /* b360: الموت يعرض النتيجة في نفس اللحظة — مفيش setTimeout ممكن يضيع */
-      try { gzEnd('غلبت الزعيم', 'الزعيم وقع — كل إجابة صح كانت ضربة.', GZ.score + GZ_BOSS.bonus); }
-      catch (e) { failNote('نهاية الزعيم', e); gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); }
+      /* b363: أنيميشن الموت ٧٠٠ms والزعيم ظاهر، وبعدها شاشة الفوز فوقه.
+         الضمان: مؤقّت + فحص في rAF — لو الأنيميشن ماشتغلتش، الشاشة تظهر برضه. */
+      const finish = () => {
+        try { gzEnd('غلبت الزعيم', 'الزعيم وقع — كل إجابة صح كانت ضربة.', GZ.score + GZ_BOSS.bonus); }
+        catch (e) { failNote('نهاية الزعيم', e); gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); }
+      };
+      GZ.dyingAt = Date.now();
+      setTimeout(finish, 700);
+      try {
+        const bw2 = document.getElementById('gzbwrap');
+        if (bw2) bw2.classList.add('gzdying');
+        const tick = () => { if (!GZ || GZ.over) return; if (Date.now() - GZ.dyingAt >= 700) { finish(); return; } requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      } catch (e) {}
       return;
     }
     setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 320);
