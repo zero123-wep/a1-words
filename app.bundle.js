@@ -3095,7 +3095,6 @@ function wordsCardHtml(kind) {
       <span class="kbd wnum"><span class="keep-lat en" dir="ltr">${fmt(total)}</span> كلمة · ${done ? '<span class="keep-lat en" dir="ltr">' + fmt(done) + '</span> اتحفظت' : 'لسه ما بدأتش'}</span>
       <span class="wbar"><i style="width:${pct}%;background:${tint}"></i></span>
     </div>
-    <button type="button" class="btn ${isZero ? 'ghost' : 'primary'} full" data-wscope="${kind}" style="margin-top:12px;padding:13px;${isZero ? 'border:1.5px solid var(--mint);color:var(--mint);background:transparent' : ''}">${ico(isZero ? 'play' : 'grid', 16)} ${isZero ? 'ابدأ من الصفر' : 'افتح كلمات المنصة'}</button>
   </div>`;
 }
 function screenZeroWords() {
@@ -7421,7 +7420,7 @@ function screenCourse(key) {
   const epRow = (id) => {
     const L = all[id] || {};
     const done = blDone(id);
-    return `<button type="button" class="card" data-go="bl/${id}/0" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:12px;margin-top:8px;font-family:inherit;color:var(--ink);cursor:pointer">
+    return `<button type="button" class="card" data-go="bl/${id}/0" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;margin-top:14px;font-family:inherit;color:var(--ink);cursor:pointer">
       <span class="kbd" style="font-size:13px;min-width:28px">${fmt(Number(L.n) || 0)}</span>
       <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${blTitleHtml(id)}</b>
         <span class="kbd" style="font-size:12px">${lessonCounts(id).words ? cnt(lessonCounts(id).words, 'word') : ''}${lessonCounts(id).ex ? ' · ' + cnt(lessonCounts(id).ex, 'q') : ''}</span></span>
@@ -21211,10 +21210,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.695';
+const APP_VER = '5.696';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'af66f2a5';
+const BUILD_SHA = 'ae927bf4';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

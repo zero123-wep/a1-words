@@ -7102,3 +7102,13 @@ check('b415: «المفردات» مش موجودة في الكود — التص
   assert(hits.length === 0, '«المفردات» لسه في: ' + hits.join(' · '));
   return 'صفر ذكر في ' + files.length + ' ملف';
 });
+
+check('b418: كروت الصفحات كلها بمسافة واحدة --sp وشريط تقدم ٦px', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(a.indexOf('--sp:8px') >= 0, 'متغير المسافة --sp مش مستخدم');
+  const cards = (a.match(/--sp:8px/g) || []).length;
+  assert(cards >= 2, 'عدد الكروت المظبوطة أقل من ٢: ' + cards);
+  assert(a.indexOf('data-wscope="') < 0, 'زرار «افتح كلمات المنصة» لسه');
+  assert(a.indexOf('height:6px;border-radius:99px') >= 0, 'شريط التقدم مش ٦px');
+  return cards + ' كارت بمسافة واحدة · مفيش زرار تحويل';
+});
