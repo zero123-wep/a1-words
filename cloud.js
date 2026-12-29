@@ -1029,3 +1029,35 @@ CloudAuth.consumeRedirect = function () {
 
 /* بعد ما الطبقة دي تتحمّل (بعد app.js) — لو محتاج بوابة الحساب، اعرضها فورًا */
 try { if (typeof needsGate === 'function' && needsGate()) { try { render(); } catch (e) {} } } catch (e) {}
+
+/* b336: الـSW بيبلّغ إن فيه نسخة جديدة — شريط «نسخة جديدة — تحديث»، من غير reload صامت.
+   الحالة بتتحفظ قبل التحديث (S متزامن مع localStorage أصلًا)، فالمستخدم مايضيّعش مكانه. */
+try {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      const d = ev && ev.data;
+      if (!d || d.type !== 'NEW_VERSION') return;
+      try { if (typeof updShow === 'function') { updShow(d.ver); return; } } catch (e) {}
+      try {
+        let b = document.getElementById('newver');
+        if (!b) {
+          b = document.createElement('div');
+          b.id = 'newver';
+          b.setAttribute('role', 'status');
+          b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:200;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#1B1740;color:#fff;font:700 15px/1.4 Cairo,sans-serif;box-shadow:0 16px 34px -18px rgba(0,0,0,.7)';
+          b.innerHTML = '<span>نسخة جديدة — تحديث</span>';
+          const btn = document.createElement('button');
+          btn.textContent = 'تحديث';
+          btn.style.cssText = 'border:0;border-radius:10px;padding:9px 16px;background:#5B34E8;color:#fff;font:800 15px Cairo,sans-serif';
+          btn.onclick = async () => {
+            try { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } catch (e) {}
+            try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
+            location.reload();
+          };
+          b.appendChild(btn);
+          document.body.appendChild(b);
+        }
+      } catch (e) {}
+    });
+  }
+} catch (e) {}
