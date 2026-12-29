@@ -7112,3 +7112,14 @@ check('b418: كروت الصفحات كلها بمسافة واحدة --sp وش�
   assert(a.indexOf('height:6px;border-radius:99px') >= 0, 'شريط التقدم مش ٦px');
   return cards + ' كارت بمسافة واحدة · مفيش زرار تحويل';
 });
+
+check('b419: مفيش كارت زرار-بس في #/words و#/sent', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(a.indexOf('function sentCardHtml(') < 0, 'كارت «جمل الكتاب» لسه في الكود');
+  assert(a.indexOf('data-sscope="') < 0, 'زرار «افتح جمل الكتاب» لسه');
+  const sent = a.slice(a.indexOf('function screenSent()'), a.indexOf('function screenSent()') + 2500);
+  assert(sent.indexOf('data-sscope') < 0 && sent.indexOf('sentCardHtml') < 0, 'كارت في شاشة الجمل');
+  const words = a.slice(a.indexOf('function screenWords()'), a.indexOf('function screenWords()') + 2500);
+  assert(words.indexOf('data-wscope="') < 0, 'زرار تنقّل-بس في شاشة الكلمات');
+  return 'صفر كارت زرار-بس';
+});

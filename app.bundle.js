@@ -5281,23 +5281,6 @@ function bookSentList() {
   return out;
 }
 function sentUnitsLibCount() { try { return sentUnits().reduce((a, u) => a + ((u && u.sentences) || []).length, 0); } catch (e) { return 0; } }
-function sentCardHtml(kind) {
-  const isBook = kind === 'book';
-  const total = isBook ? bookSentList().length : sentUnitsLibCount();
-  const tint = isBook ? 'var(--violet)' : 'var(--sky, var(--violet))';
-  return `<div class="tile wcard2" style="width:100%;text-align:right;color:var(--ink);margin-top:10px;padding:16px;border-radius:var(--r);border:1px solid ${isBook ? 'var(--tint-violet-line)' : 'var(--line)'};background:var(--surface);box-shadow:var(--shadow)">
-    <div class="between" style="align-items:flex-start;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span style="width:38px;height:38px;border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;background:var(--tint-violet);color:${tint}">${ico(isBook ? 'book' : 'layers', 19)}</span>
-        <b class="wname" style="font-size:17px">${isBook ? 'جمل الكتاب' : 'جمل إضافية'}</b>
-      </div>
-      <span class="kbd" style="font-weight:800;color:${tint}">${isBook ? 'من الكتاب' : 'من المنصة'}</span>
-    </div>
-    <div class="sub" style="margin-top:8px">${isBook ? 'جمل حلقات الكتاب بترتيب الحلقات' : 'جمل مكتبة المنصة اللي كانت موجودة'}</div>
-    <div class="wprog" style="margin-top:10px"><span class="kbd wnum">${cnt(total, 'sentence')}</span></div>
-    <button type="button" class="btn ${isBook ? 'primary' : 'ghost'} full" data-sscope="${kind}" style="margin-top:12px;padding:13px">${ico('book', 16)} ${isBook ? 'افتح جمل الكتاب' : 'افتح جمل المنصة'}</button>
-  </div>`;
-}
 /* b345: قايمة حلقات — كل حلقة زرار يفتح جملها لوحدها (الصفحة كانت ٧٦ ألف بكسل في صفحة واحدة) */
 const BSO = { open: '' };
 const PRG = { book: false };
@@ -5374,7 +5357,7 @@ function screenSent() {
     ${segKJ('sent')}
     <p class="h1" style="margin-top:6px">مكتبة الجمل</p>
     <p class="sub">${cnt(sentUnitsLibCount() + bookSentList().length, 'sentence')} في مصدرين</p>
-    <div style="margin-top:12px">${workMode() === 'book' ? sentCardHtml('book') : sentCardHtml('unit')}</div>
+
     <div class="svsearch">
       <input id="sentQ" dir="auto" placeholder="دوّر بكلمة إنجليزي أو عربي" value="${escH(SENTQ)}">
     </div>
@@ -21210,10 +21193,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.696';
+const APP_VER = '5.697';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'ae927bf4';
+const BUILD_SHA = 'b2d18db2';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
