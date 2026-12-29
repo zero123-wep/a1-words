@@ -5552,3 +5552,13 @@ check('b216/٤٩: كارت «اتكلم في أي حاجة» جوه الشاشة
   assert(src.indexOf('محادثة حرة</b>') < 0, 'لسه الاسم القديم');
   return 'المدخل ظاهر';
 });
+
+check('b217/٥٠: زرار «اتكلم» في هيدر شاشة المواضيع ومش مخفي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function screenTalkTopics()');
+  const fn = src.slice(i, src.indexOf('\nfunction ', i + 10));
+  assert(fn.indexOf('data-callstart=""') >= 0, 'الزرار مش في الهيدر');
+  assert(fn.indexOf('>اتكلم<') >= 0 || fn.indexOf('اتكلم</button>') >= 0, 'النص مش «اتكلم»');
+  assert(fn.indexOf('disabled') >= 0, 'مفيش حالة معطّلة لما الصوت مش متاح');
+  return 'صوت + كتابة';
+});

@@ -17190,9 +17190,13 @@ function screenTalkTopics() {
       <p class="kbd" style="font-size:11.5px;margin-top:10px">الموضوع بيتحفظ على جهازك ويفضل معاك.</p>
     </div></div>`;
   }
+  const _call = (typeof callOK === 'function') ? callOK() : false;
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:8px">
-      <div><div class="h1">محادثات</div><div class="sub">موضوعات تتكلم فيها — محادثة كاملة وجمل تفتح بيها وأسئلة</div></div>
+      <div><div class="h1">محادثات</div><div class="sub">موضوعات تتكلم فيها — محادثة كاملة وجمل تفتح بيها وأسئلة</div>
+        ${_call ? '' : `<div class="kbd" style="font-size:11.5px;margin-top:4px">المكالمة الصوتية مش متاحة على المتصفح ده — جرّب من كروم أو سفاري.</div>`}</div>
+      <!-- b217: الزرار كان جوه screenTalk() في فرع ميّت (عمره ما بيترسم) — بقى في الهيدر هنا -->
+      <button class="btn ${_call ? 'primary' : ''}" ${_call ? '' : 'disabled'} style="height:40px;padding:0 16px;border-radius:var(--r-card);font-size:13px;font-weight:800;flex:none;opacity:${_call ? '1' : '.55'}" data-callstart="">${ico('vol', 15)} اتكلم</button>
     </div>
     <!-- b216: كان جوه screenTalk() اللي عمرها ما بتترسم (الراوتر بيرسم screenTalkTopics لما TALK فاضية) -->
     <button class="card" data-free="1" style="width:100%;display:flex;align-items:center;gap:11px;padding:14px 16px;margin-bottom:10px;text-align:right;font-family:inherit;color:var(--ink);cursor:pointer;border-color:rgba(45,225,168,.35);background:linear-gradient(160deg,rgba(45,225,168,.10),rgba(139,124,255,.05))">
@@ -18659,7 +18663,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.493';
+const APP_VER = '5.494';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
