@@ -16888,7 +16888,15 @@ async function aiCall(msgs, opt) {
     }
   } catch (eAuth) { if (eAuth && eAuth.kind === 'auth-down') throw eAuth; }
   /* المزوّدين اللي ضربوا حد مؤخرًا مش بنضربهم تاني في نفس الدقيقة */
-  const live = eps.filter((ep) => !aiRested(ep));
+  /* b265: ٤٢٩ مش نهاية — بنستنى شوية ونعيد السؤال بدل ما نعلن الفشل فورًا.
+     النداء بياخد ٩ ثواني كحد أقصى هنا، وبعدها بيرجع 429 للحلقة اللي فوق. */
+  let live = eps.filter((ep) => !aiRested(ep));
+  if (eps.length && !live.length) {
+    for (let _w = 0; _w < 9 && !live.length; _w++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      live = eps.filter((ep) => !aiRested(ep));
+    }
+  }
   if (eps.length && !live.length) throw Object.assign(new Error('rate-limited'), { status: 429 });
   eps = live.length ? live : eps;
   let last = null;
@@ -17565,9 +17573,10 @@ function talkAttachReply(rid, msg) {
   for (let i = arr.length - 1; i >= 0; i--) {
     if (arr[i] && arr[i].role === 'user' && arr[i].rid && arr[i].rid === rid) { at = i; break; }
   }
-  if (at < 0) { arr.push(msg); return; }
+  if (at < 0) { arr.push(msg); return msg; }
   arr[at].pending = false;
   arr.splice(at + 1, 0, msg);
+  return msg;
 }
 function talkDown(msg) {
   if (!TALK) return;
@@ -18016,21 +18025,25 @@ function talkSend() {
     /* b228: العربي بيتربط بالسطر اللي بيترجمه. ترجمة الرد (من الموديل) تتحط تحت الرد،
        وترجمة السؤال تتحط تحت السؤال — مفيش سطر عربي سايح تحت الاتنين. */
     const _sayOut = _proto(_tpl.fb);
+    /* b265: الترجمة مش بتأخر الرد. الفقاعة بتتحط فورًا بالعربي اللي مع الموديل،
+       وترجمة السؤال/الرد بتتكمل في الخلفية وتتحدث في نفس مكانها. (قبل كده كان الرد
+       بيستنى ترجمتين، والترجمة وقت الـ٤٢٩ تفشل فيتحسب الرد فاشل.) */
     let _arOut = talkArSanitize((turn && turn.ar) || '', _sayOut);
     let _arScope = 'say';
-    /* b263: العربي ممنوع يختفي — لو ترجمة الموديل اترفضت، بنترجم سطر الرد لوحده */
-    if (!_arOut && _sayOut) {
-      try { _arOut = await talkArForText(_sayOut); } catch (e) { failNote('ترجمة الرد', e); }
-    }
-    if (!_arOut) {
-      try { _arOut = await talkArForQ(_q); _arScope = 'ask'; } catch (e) { failNote('مطابقة الترجمة', e); }
-    }
-    /* b264: سطر السؤال ليه ترجمته هو — العربي تحت كل سطر، مش سطر واحد للاتنين */
-    let _arAsk = '';
-    if (_q && _arScope === 'say') {
-      try { _arAsk = await talkArForQ(_q); } catch (e) { failNote('ترجمة السؤال', e); }
-    }
-    talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: _arAsk, arAskFor: _q });
+    const _am = talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: '', arAskFor: _q });
+    /* b265: العربي في الخلفية — تحت كل سطر، من غير ما يعطّل الرد */
+    (async () => {
+      try {
+        let say = _arOut;
+        if (!say && _sayOut) { try { say = await talkArForText(_sayOut); } catch (e) {} }
+        let ask = '';
+        if (_q) { try { ask = await talkArForQ(_q); } catch (e) {} }
+        if (!_am) return;
+        if (say) { _am.ar = say; _am.arScope = 'say'; _am.arFor = _sayOut; }
+        if (ask) { _am.arAsk = ask; _am.arAskFor = _q; }
+        if (say || ask) { try { render(); } catch (e) {} }
+      } catch (e) {}
+    })();
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -18051,6 +18064,31 @@ function talkSend() {
     /* b84: ٥٠٣ busy = «مشغول» مش «واقف» */
     /* b100: ٤٢٩ (حد الساعة) = مشغول مش واقف */
     const _busy = (e && (e.status === 503 || e.status === 429 || e.kind === 'busy')) || /\bbusy\b|rate_limited/i.test(String((e && (e.message || e.detail)) || ''));
+    /* b265: مشغول (٤٢٩/٥٠٣) = نعيد المحاولة بتباعد ١ · ٢ · ٤ ثواني، والرسالة تفضل في مكانها.
+       «مش متاح» تظهر بس بعد ما المحاولات تخلص. */
+    if (_busy) {
+      const _ownM = (TALK.msgs || []).filter((m) => m.role === 'user' && m.rid === reqId)[0];
+      const _try = Number((_ownM && _ownM.try) || 0) + 1;
+      if (_ownM) { _ownM.try = _try; _ownM.pending = true; _ownM.failed = false; }
+      if (_try <= 3) {
+        TALK.err = 'بحاول تاني…';
+        TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
+        TALK.busy = TALK.pending > 0;
+        render();
+        const _wait = [1000, 2000, 4000][_try - 1] || 4000;
+        setTimeout(() => {
+          try {
+            if (!TALK) return;
+            TALK.err = null;
+            const _el = document.getElementById('talkIn');
+            if (_el) _el.value = txt;
+            TALK.typed = txt;
+            talkSend();
+          } catch (e) {}
+        }, _wait);
+        return;
+      }
+    }
     TALK.err = _busy ? 'الخدمة مشغولة دلوقتي، جرّب تاني' : 'الخدمة واقفة دلوقتي';
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0;
@@ -21283,10 +21321,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.538';
+const APP_VER = '5.539';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'b9a0d0e';
+const BUILD_SHA = '095033f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

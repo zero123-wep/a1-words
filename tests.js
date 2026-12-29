@@ -4996,7 +4996,8 @@ check('b164: الترجمة مرتبطة بالسؤال النهائي (مش ب�
   const f = src.slice(src.indexOf('async function talkArForQ('), src.indexOf('function talkFreshAsk('));
   assert(/topicqFor\(TALK\.t\.id\)/.test(f) && /talkArCache/.test(f), 'مفيش كاش ولا topicq');
   assert(/aiCall\(/.test(f) && /tag: 'talkar'/.test(f), 'مفيش نداء ترجمة احتياطي');
-  assert(/_arOut = await talkArForQ\(_q\)/.test(src), 'المسار مش موصول');
+  /* b265: الترجمة بقت في الخلفية بعد ما الفقاعة تتحط — المسار لازم يفضل موصول */
+  assert(/_arOut = await talkArForQ\(_q\)/.test(src) || /ask = await talkArForQ\(_q\)/.test(src), 'المسار مش موصول');
   assert(!/_arOut = '';/.test(src), 'لسه بيشيل السطر العربي');
   return 'سؤال نهائي + ترجمة';
 });
