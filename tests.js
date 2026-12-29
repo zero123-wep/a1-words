@@ -2811,7 +2811,7 @@ check('b36: قسم «النماذج» بيقرا من سجل نداءات حقي
   /* b53: النداء الفاشل بقى بيسجل المزوّد كمان */
   /* b54: سبب الرفض الحقيقي (نص الرد) بقى بيتسجل مع الحالة */
   assert(/aiUseRec\(\(opt && opt\.tag\) \|\| 'other', false, 'http' \+ r\.status \+ ' · ' \+/.test(src), 'النداء الفاشل مش بيتسجل');
-  assert(/function aiModelsCard\(\)/.test(src) && /\$\{aiModelsCard\(\)\}/.test(src), 'الكارت مش مركّب في الإعدادات');
+  assert(/function aiModelsCard\(\)/.test(src) && /\$\{S\.devDiag \? aiModelsCard\(\) : ''\}/.test(src), 'الكارت مش مركّب في الإعدادات (وضع المطوّر)');
   assert(/AI_PURPOSES/.test(src) && /توصية الدرس/.test(src) && /تصحيح الكتابة/.test(src) && /المحادثة/.test(src) && /النطق/.test(src), 'مفيش صفوف المسارات');
   assert(/tag: 'reco'/.test(src) && /tag: 'fix'/.test(src) && /tag: 'talk'/.test(src) && /tag: 'pron'/.test(src), 'المسارات مش موسومة');
   assert(!/aidot on">/.test(src), 'نقطة خضرا مكتوبة بالإيد');
@@ -7199,4 +7199,18 @@ check('logic-a: المسارات — المسار المخلّص مش بيرجع
   const sc = a.indexOf('function screenCourse(key)');
   assert(sc > 0 && a.slice(sc, sc + 2500).indexOf('🔒') < 0, 'لسه في إيموجي قفل في شاشة المسار');
   return 'المسار المخلّص · العدّاد · القفل بأيقونة';
+});
+
+check('logic-a: الإعدادات — كروت المطوّر (أسماء الموديلات، فيديو، كوتش) مخفية إلا في وضع المطوّر', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('function screenSettings() {');
+  const j = a.indexOf('/* ================= نظام الوحدات والجلسة اليومية', i);
+  const seg = a.slice(i, j);
+  assert(seg.indexOf('${aiModelsCard()}') < 0, 'كارت الموديلات ظاهر للعضو');
+  assert(seg.indexOf('${S.devDiag ? aiModelsCard() : \'\'}') > 0, 'كارت الموديلات مش متقفل بوضع المطوّر');
+  assert(seg.indexOf('S.devDiag && typeof vidPanelCard') > 0, 'كارت الفيديو مش متقفل');
+  assert(seg.indexOf('S.devDiag && typeof scCoachCard') > 0, 'كارت الكوتش مش متقفل');
+  assert(seg.indexOf('عقبة تقنية') > 0 && seg.indexOf('S.devDiag ? \'النظام عدّى') > 0, 'كلام العقبات التقنية لسه ظاهر للعضو');
+  assert(seg.indexOf('font-size:13.5px') < 0, 'عناوين الإعدادات لسه بحجم 13.5');
+  return 'الإعدادات: كروت المطوّر مقفولة · الخط موحّد';
 });

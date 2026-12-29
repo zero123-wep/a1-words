@@ -4457,14 +4457,14 @@ function screenSettings() {
     <div class="head" style="margin-bottom:10px"><div><div class="h1">الإعدادات</div><div class="sub">الشكل والصوت والخطة وبياناتك</div></div></div>
 
     <div class="card" style="padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">الوضع</b><span class="kbd">${cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح'}</span></div>
+      <div class="between"><b style="font-size:16px">الوضع</b><span class="kbd">${cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح'}</span></div>
       <div class="seg" style="margin-top:10px">
         ${MODES.map(([k, label]) => `<button class="${cur === k ? 'on' : ''}" data-theme-set="${k}">${label}</button>`).join('')}
       </div>
     </div>
 
     <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">الصوت والنطق</b>
+      <div class="between"><b style="font-size:16px">الصوت والنطق</b>
         <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:14px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
       <p class="kbd" style="margin-top:8px">النطق بيشتغل مع الكلمات والجلسات والامتحان.</p>
       <div class="between" style="margin-top:12px"><span class="kbd">النطق العربي المكتوب</span>
@@ -4473,7 +4473,7 @@ function screenSettings() {
     </div>
 
     <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <b style="font-size:13.5px">الخطة اليومية</b>
+      <b style="font-size:16px">الخطة اليومية</b>
       <div class="between" style="margin-top:12px"><span class="kbd">هدفك اليومي — أقصى كلمات جديدة</span><span class="chip">${fmt(S.goal)}</span></div>
       <div class="seg" style="margin-top:8px">
         ${GOALS.map((g) => `<button class="${Number(S.goal) === g ? 'on' : ''}" data-goal="${g}">${fmt(g)}</button>`).join('')}
@@ -4490,7 +4490,7 @@ function screenSettings() {
     </div>
 
     <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <b style="font-size:13.5px">بياناتك وحسابك</b>
+      <b style="font-size:16px">بياناتك وحسابك</b>
       <p class="kbd" style="margin-top:6px;line-height:1.9">تقدّمك على جهازك وبيتزامن مع حسابك لما يكون فيه نت.</p>
       <button class="btn primary full" style="margin-top:10px;padding:12px" id="expBtn">${ico('check', 15)} صدّر تقدمي في ملف</button>
       <label class="btn ghost full" style="margin-top:8px;padding:12px;display:block;text-align:center;cursor:pointer">استورد ملف تقدم<input id="impFile" type="file" accept="application/json,.json" style="display:none"></label>
@@ -4501,7 +4501,7 @@ function screenSettings() {
         <button class="btn ghost full" style="margin-top:8px;padding:11px" id="impNo">إلغاء</button>
       </div>` : ''}
       <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-        <b style="font-size:13.5px">الإشعارات</b>
+        <b style="font-size:16px">الإشعارات</b>
         <p class="kbd" style="margin-top:6px;line-height:1.9">تذكير يومي قصير إن فيه كلمات مستحقة أو جلسة ناقصة.</p>
         <button class="btn primary full" id="pushBtn" style="margin-top:10px;padding:12px">فعّل الإشعارات</button>
         <p class="kbd" id="pushState" style="margin-top:8px;line-height:1.9">${pushStateText()}</p>
@@ -4509,7 +4509,7 @@ function screenSettings() {
       </div>
       ${dailyCard()}
       <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-        <b style="font-size:13.5px">وضع الشغل</b>
+        <b style="font-size:16px">وضع الشغل</b>
         <p class="kbd" style="margin-top:6px;line-height:1.9">كل اللي بتشوفه في المنصة ييجي من الوضع اللي تختاره — الكلمات والجمل والدروس والمهارات والألعاب.</p>
         <div class="seg" style="margin-top:10px">
           <button class="${workMode() === 'book' ? 'on' : ''}" data-workmode="book">الكتاب</button>
@@ -4526,12 +4526,12 @@ function screenSettings() {
     </div>
 
     <details class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <summary style="cursor:pointer;font-weight:800;font-size:13.5px">عن التطبيق</summary>
+      <summary style="cursor:pointer;font-weight:800;font-size:15px">عن التطبيق</summary>
       <p class="kbd" style="margin-top:8px"><span class="en" dir="ltr">Learn English</span> · ${cnt(WORDS.length, 'word')} · النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
-      ${aiModelsCard()}
-      ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
-      ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
-      <div class="between" style="margin-top:12px"><b style="font-size:14px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
+      ${S.devDiag ? aiModelsCard() : ''}
+      ${S.devDiag && typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
+      ${S.devDiag && typeof scCoachCard === 'function' ? scCoachCard() : ''}
+      <div class="between" style="margin-top:12px"><b style="font-size:15px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
       <p class="kbd" style="margin-top:6px">${(() => {
         const b = Number((S.perf && S.perf.boot) || 0);
         if (!b) return 'فتح التطبيق: تمام';
@@ -4539,8 +4539,8 @@ function screenSettings() {
         return 'فتح التطبيق في ' + String(Math.round((b / 1000) * 10) / 10).replace('.', '٫') + ' ثانية';
       })()}</p>
       ${Number(S._pushStuck || 0) > 0 ? '<p class="kbd" style="margin-top:4px">التقدّم محفوظ على جهازك، وهيترفع لوحده أول ما الشبكة ترجع.</p>' : ''}
-      <p class="kbd" style="margin-top:6px">${(S.errs || []).length ? 'النظام عدّى ' + fmt((S.errs || []).length) + ' عقبة تقنية لوحده — كل حاجة شغالة.' : 'كله تمام ✓'}</p>
-      ${(S.errs || []).length ? `<button class="btn ghost full" style="margin-top:8px;padding:10px;font-size:14px" id="errClear">امسح السجل</button>` : ''}
+      <p class="kbd" style="margin-top:6px">${(S.errs || []).length && S.devDiag ? 'النظام عدّى ' + fmt((S.errs || []).length) + ' عقبة تقنية لوحده — كل حاجة شغالة.' : 'كله تمام ✓'}</p>
+      ${(S.errs || []).length && S.devDiag ? `<button class="btn ghost full" style="margin-top:8px;padding:10px;font-size:14px" id="errClear">امسح السجل</button>` : ''}
     </details>
   </div></div>`;
 }
@@ -21728,7 +21728,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
   });
   const rb = $('#resetBtn');
   if (rb) rb.addEventListener('click', () => {
-    if (confirm('متأكد؟ هيمسح كل تقدمك.')) {
+    if (confirm('متأكد؟ هيمسح كل تقدمك وماينفعش ترجعه.')) {
       S = DEFAULT(); save(); sess = null;
       /* مسح كل أثر محلي: جلسة شغالة + طابور مزامنة + كاش الذكاء الاصطناعي */
       try { if (typeof clearRun === 'function') clearRun(); else localStorage.removeItem(RUNKEY); } catch (e) {}
