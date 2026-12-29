@@ -5365,3 +5365,13 @@ check('b202/٣٣: شريحة الستريك بتختفي وهي صفر', () => {
   assert(src.indexOf('${sess.combo ? `<span class="chip" style="background:var(--tint-amber)') >= 0, 'شريحة الستريك لسه بتظهر بصفر');
   return 'الصفر مش بيتعرض';
 });
+
+/* ===== b204 ===== */
+check('b204/الملخص: «دقة اللي جاوبته» + النسبة معزولة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("'دقة اللي جاوبته'") >= 0, 'الليبل لسه «دقة الجلسة»');
+  assert(src.indexOf("fmt(acc) + '%'") < 0, 'النسبة لسه من غير عزل');
+  /* b107 بيفرض «%» لاتيني — فالعزل في bdi ltr هو اللي بيحفظ الترتيب «20%» */
+  assert(src.indexOf("'<bdi dir=\"ltr\" style=\"unicode-bidi:isolate\">' + fmt(acc) + '%</bdi>'") >= 0, 'النسبة مش معزولة');
+  return 'ليبل واضح + «٢٠%» بالترتيب الصح';
+});
