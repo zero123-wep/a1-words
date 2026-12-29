@@ -15464,6 +15464,24 @@ function screenBookLesson(id, at) {
         </div>`;
       })()
     : bookPanelBody(L, p, exN, id);
+  /* b322: آخر خطوة في الحلقة كان زرارها معطّل — ممنوع زرار ميّت في آخر خطوة.
+     بيفتح الحلقة اللي بعدها لو فيه، وإلا يرجع للرئيسية. */
+  const _nextId = (() => {
+    try {
+      const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
+      const L0 = bookLesson(id) || {};
+      const c = String(L0.course_key || L0.course || '');
+      const n0 = Number(L0.n) || 0;
+      let best = '', bestN = Infinity;
+      Object.keys(BL).forEach((k) => {
+        const L = BL[k] || {};
+        if (String(L.course_key || L.course || '') !== c) return;
+        const nn = Number(L.n) || 0;
+        if (nn > n0 && nn < bestN) { bestN = nn; best = k; }
+      });
+      return best;
+    } catch (e) { return ''; }
+  })();
   const dots = panels.map((x, k) => `<i class="bdot${k === i ? ' on' : ''}${k < i ? ' done' : ''}"></i>`).join('');
   return `<div class="screen bscr"><div class="md">
     <div class="bhead">
@@ -15481,7 +15499,11 @@ function screenBookLesson(id, at) {
     </div>
     <div class="bbar">
       <button class="bbtn ghost" data-blgo="${i - 1}" ${i === 0 ? 'disabled' : ''}>السابق</button>
-      <button class="bbtn primary" data-blgo="${i + 1}" ${i >= panels.length - 1 ? 'disabled' : ''}>التالي</button>
+      ${i >= panels.length - 1
+        ? (_nextId
+          ? `<button class="bbtn primary" data-go="bl/${escH(_nextId)}">خلصت — الحلقة الجاية</button>`
+          : `<button class="bbtn primary" data-go="home">خلصت — رجوع للرئيسية</button>`)
+        : `<button class="bbtn primary" data-blgo="${i + 1}">التالي</button>`}
     </div>
   </div></div>`;
 }
@@ -22222,10 +22244,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.597';
+const APP_VER = '5.598';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '606fecd';
+const BUILD_SHA = '36b02c9';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
