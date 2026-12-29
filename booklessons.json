@@ -1053,7 +1053,8 @@
        "Need",
        "Several",
        "Thirsty"
-      ]
+      ],
+      "answer": null
      },
      {
       "q": "كال (...)",
@@ -1770,7 +1771,7 @@
     "ar": "يرصد - يشاهد"
    }
   ],
-  "story": "Josie and her dad look at the moon. “The moon isn’t very far. Why can’t people live there”? Josie asks. It is hard for people to live on the moon. Why? It has no air or water. Some scientists plan to make special buildings there. Then people can live on the moon. “Cool! “Josei says. I want to live there someday!",
+  "story": "Josie and her dad look at the moon. “The moon isn’t very far. Why can’t people live there?” Josie asks. It is hard for people to live on the moon. Why? It has no air or water. Some scientists plan to make special buildings there. Then people can live on the moon. “Cool! “Josie says. I want to live there someday!",
   "sentences": [
    {
     "en": "Josie and her dad look at the moon.",
@@ -1941,7 +1942,7 @@
       }
      },
      {
-      "q": "Why can’t people live there”? Josie asks.",
+      "q": "Why can’t people live there?” Josie asks.",
       "answer": null,
       "blank": {
        "n": 3,
@@ -1981,7 +1982,7 @@
       }
      },
      {
-      "q": "“Cool! “Josei says. I ....... to live there someday!",
+      "q": "“Cool! “Josie says. I ....... to live there someday!",
       "answer": null,
       "blank": {
        "n": 8,
@@ -2336,7 +2337,7 @@
      {
       "kind": "type",
       "q": "اكتب بالإنجليزي: رائع - تقول چوزي",
-      "answer": "“Cool! “Josei says."
+      "answer": "“Cool! “Josie says."
      }
     ]
    },
@@ -2391,7 +2392,7 @@
   "notes": [
    "every English line and every Arabic meaning was read off the rendered page, not from the PDF text layer",
    "the book marks the correct option in green in 'أختر الإجابة الصحيحة' (The moon, far, people); answer is left null on purpose",
-   "the story prints Josei (not Josie) in two places; kept exactly as printed",
+   "the story prints Josei (not Josie) in two places; corrected to Josie everywhere (story, sentence card, exercises).",
    "item 3 of 'أكتب أرقام لتضع القصة بالترتيب' prints the number 3 in the book; stored as given_number",
    "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example; item 2 is blank with the printed words sun and water",
    "the 8 blanks of 'أكمل الكلمات الناقصة' are one item each; blank 3 is inside the sentence that also carries blank 4, so that sentence appears in both items",
@@ -2513,7 +2514,7 @@
     "ar": "جرد الأرض"
    }
   ],
-  "story": "February 2nd is Groundhog Day in US. On this day, an animal tells the future. Groundhogs live below ground in winter. There’s a famous one named Phil. On Groundhog Day, people watch Phil. He comes out of the ground. Sometimes he goes back down. That means spring is far away. Sometimes he stays outside. That means spring is coming soon.",
+  "story": "February 2nd is Groundhog Day in the US. On this day, an animal tells the future. Groundhogs live below ground in winter. There’s a famous one named Phil. On Groundhog Day, people watch Phil. He comes out of the ground. Sometimes he goes back down. That means spring is far away. Sometimes he stays outside. That means spring is coming soon.",
   "sentences": [
    {
     "en": "February 2nd is Groundhog Day in the US.",
@@ -3111,7 +3112,7 @@
   "notes": [
    "every English line and every Arabic meaning was read off the rendered page, not from the PDF text layer",
    "the book marks the correct option in green in 'أختر الإجابة الصحيحة' (A holiday, future, winter, February, famous, spring); answer is left null on purpose",
-   "sentence card 3 prints a double full stop (winter..); kept exactly as printed",
+   "sentence card 3 printed a double full stop (winter..); corrected to a single full stop (story + card).",
    "Homework item 7 prints claps in green with no dots, so the green word is shown as a blank",
    "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example; item 2 is blank with the printed words our trip and the spring",
    "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: extra: الكلمات المتقاطعة (كان ملاحظة بناء بس) · قسم other «الكلمات المتقاطعة» (وصف شبكة)"
@@ -3246,7 +3247,7 @@
     "ar": "ينظر حوله"
    }
   ],
-  "story": "Joy’s parents decided to try the farmer’s market. Joy went with them. Mom gave Joy money. “Buy vegetables for salad,” she said. Joy looked around. Such bright colors! She enjoyed choosing the best vegetables. Later, at home, Joy made the salad. It was fresh and tasty. “I love the farmer’s market!” Joy said Let’s go again.",
+  "story": "Joy’s parents decided to try the farmer’s market. Joy went with them. Mom gave Joy money. “Buy vegetables for salad,” she said. Joy looked around. Such bright colors! She enjoyed choosing the best vegetables. Later, at home, Joy made the salad. It was fresh and tasty. “I love the farmer’s market!” Joy said. Let’s go again.",
   "sentences": [
    {
     "en": "Joy’s parents decided to try the farmer’s market.",
@@ -9932,14 +9933,14 @@
     "ar": "مساحة"
    }
   ],
-  "story": "Baby tigers are very cute. That is why some people want to own one. Today, there are about 5000 pet tigers in the US. But there are only 3200 tigers in the wild Asia! People with pet tigers usually keep them in their backyard. This is a bad idea. Keep in mind that tigers are huge animals. They need big homes. They need a lot of room to run, play, and hunt. Tigers can also be dangerous. An angry tiger can attack and hurt a person. People really need to think twice about keeping tigers as pets.",
+  "story": "Baby tigers are very cute. That is why some people want to own one. Today, there are about 5000 pet tigers in the US. But there are only 3200 tigers in the wild in Asia! People with pet tigers usually keep them in their backyard. This is a bad idea. Keep in mind that tigers are huge animals. They need big homes. They need a lot of room to run, play, and hunt. Tigers can also be dangerous. An angry tiger can attack and hurt a person. People really need to think twice about keeping tigers as pets.",
   "sentences": [
    {
     "en": "Baby tigers are very cute. That is why some people want to own one.",
     "ar": "صغار النمور لطفاء جداً. هذا هو السبب أن بعض الناس يريدون امتلاك واحد."
    },
    {
-    "en": "Today, there are about 5000 pet tigers in the US. But there are only 3200 tigers in the wild Asia!",
+    "en": "Today, there are about 5000 pet tigers in the US. But there are only 3200 tigers in the wild in Asia!",
     "ar": "اليوم هناك حوالي 5000 نمر أليف في أمريكا. ولكن هناك فقط 3200 نمر في البرية في آسيا!"
    },
    {
@@ -10580,7 +10581,7 @@
    "«Put the words in the right place» مفيش فيها إجابة مطبوعة؛ بنك الكلمات المطبوع (attack · wild · hungry · hunt) مسجل في word_bank على كل عنصر، والجمل زي ما هي.",
    "أكمل الكلمات الناقصة: ١٨ فراغ، كل فراغ عنصر لوحده، وكل عنصر بياخد الجملة اللي فيها الفراغ.",
    "Homework: ٨ جمل بصورة لكل واحدة؛ وصف الصورة في picture_hint والإجابة null. الصور ٥ و٦ مطبوع تحتهم الكلمة (huge · person).",
-   "خطأ مطبعي في الكتاب: معنى Room مكتوب «نحن نزيد مساحة كبيرة للعب» (المقصود نحتاج) — اتسجل زي ما هو. وكذلك «in the wild Asia» و«Born and raise» و«Chine» — زي الكتاب.",
+   "خطأ مطبعي في الكتاب: معنى Room مكتوب «نحن نزيد مساحة كبيرة للعب» (المقصود نحتاج) — اتسجل زي ما هو. «in the wild Asia» اتصلحت لـ«in the wild in Asia» (زي ما الكتاب كان قاصد). «Born and raise» و«Chine» — لسه زي الكتاب.",
    "الحلقة ١٤ مفيش فيها Notes ولا كلمات متقاطعة؛ صفحة ٥ فيها Idiom Podium (Tiger mom)."
   ],
   "answers_note": "٣٣ عنصر في الحلقة — مفيش إجابة مطبوعة غير الاختيار الأخضر في أول تمرين.",
@@ -21843,11 +21844,11 @@
       "words": [
        "The",
        "frog",
-       "want",
+       "wants",
        "to",
        "eat."
       ],
-      "answer": "The frog want to eat."
+      "answer": "The frog wants to eat."
      },
      {
       "kind": "order",
@@ -22953,10 +22954,10 @@
        "Can",
        "I",
        "get",
-       "your",
+       "you",
        "anything?"
       ],
-      "answer": "- Can I get your anything?"
+      "answer": "- Can I get you anything?"
      },
      {
       "kind": "order",
@@ -23009,7 +23010,7 @@
    "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
    "ترجمات مكتوبة عندنا (مش مطبوعة في الكتاب): سطور المحادثة في صفحة 2، و«Can I get your anything?» و«Are you ready to order?» و«Excuse me / Check, please.» و«Excuse me / The bill, please.»",
    "درجات استواء اللحم (Rare … Well Done) مطبوعة بالإنجليزي بس — الترجمات العربية بتاعتنا.",
-   "«Can I get your anything?» مطبوعة كده في الكتاب (المقصود «Can I get you anything?») — سيبتها زي ما هي."
+   "«Can I get your anything?» مطبوعة كده في الكتاب (المقصود «Can I get you anything?») — اتصلحت في الجملة والتمرين."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
  },
@@ -37495,14 +37496,14 @@
     "note": "موضوع نموذجي بعناوين: المقدمة · التفاصيل · الخاتمة/الاستنتاج، ومعه قواعد الهامش.",
     "items": [
      {
-      "q": "Intro: When does Bill pack his school bag? Bill packs his school bag in the morning. / Details: What does he put in his bag first? What does he put in next? What does he check? What does he put in last? He puts his book in his bag first. Next, he puts his homework in. Then, he checks his pencil case. Lastly, he put his lunch in his bag. / Conclusion: Is his bag packed for school now? Now Bill's bag is packed for school.",
+      "q": "Intro: When does Bill pack his school bag? Bill packs his school bag in the morning. / Details: What does he put in his bag first? What does he put in next? What does he check? What does he put in last? He puts his book in his bag first. Next, he puts his homework in. Then, he checks his pencil case. Lastly, he puts his lunch in his bag. / Conclusion: Is his bag packed for school now? Now Bill's bag is packed for school.",
       "options": [],
       "answer": null
      }
     ],
     "content": [
      {
-      "q": "Intro: When does Bill pack his school bag? Bill packs his school bag in the morning. / Details: What does he put in his bag first? What does he put in next? What does he check? What does he put in last? He puts his book in his bag first. Next, he puts his homework in. Then, he checks his pencil case. Lastly, he put his lunch in his bag. / Conclusion: Is his bag packed for school now? Now Bill's bag is packed for school.",
+      "q": "Intro: When does Bill pack his school bag? Bill packs his school bag in the morning. / Details: What does he put in his bag first? What does he put in next? What does he check? What does he put in last? He puts his book in his bag first. Next, he puts his homework in. Then, he checks his pencil case. Lastly, he puts his lunch in his bag. / Conclusion: Is his bag packed for school now? Now Bill's bag is packed for school.",
       "options": [],
       "answer": null
      }
@@ -39436,7 +39437,7 @@
       "answer": null
      },
      {
-      "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
+      "q": ".......... Summer, they go to the beach. They usually swim .......... the morning.",
       "options": [],
       "answer": null
      }
@@ -39453,7 +39454,7 @@
       "answer": null
      },
      {
-      "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
+      "q": ".......... Summer, they go to the beach. They usually swim .......... the morning.",
       "options": [],
       "answer": null
      }
@@ -40462,10 +40463,10 @@
       "answer": "We will have a test on Monday. The test is at eleven o'clock."
      },
      {
-      "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
+      "q": ".......... Summer, they go to the beach. They usually swim .......... the morning.",
       "options": [],
       "answer": "In Summer, they go to the beach. They usually swim in the morning.",
-      "note": "الكتاب مطبوع فيه «The usually swim» — اتصلحت لـ«They usually swim»، و«Summer» بحرف كابيتال في وسط الجملة زي ما هي مطبوعة."
+      "note": "الكتاب مطبوع فيه «They usually swim» — اتصلحت لـ«They usually swim»، و«Summer» بحرف كابيتال في وسط الجملة زي ما هي مطبوعة."
      }
     ],
     "content": [
@@ -40480,9 +40481,9 @@
       "answer": "We will have a test on Monday. The test is at eleven o'clock."
      },
      {
-      "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
-      "options": "الكتاب مطبوع فيه «The usually swim» — اتصلحت لـ«They usually swim»، و«Summer» بحرف كابيتال في وسط الجملة زي ما هي مطبوعة.",
-      "answer": "In Summer, they go to the beach. The usually swim in the morning."
+      "q": ".......... Summer, they go to the beach. They usually swim .......... the morning.",
+      "options": "الكتاب مطبوع فيه «They usually swim» — اتصلحت لـ«They usually swim»، و«Summer» بحرف كابيتال في وسط الجملة زي ما هي مطبوعة.",
+      "answer": "In Summer, they go to the beach. They usually swim in the morning."
      }
     ]
    },
@@ -40907,8 +40908,8 @@
      },
      {
       "kind": "type",
-      "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
-      "answer": "In Summer, they go to the beach. The usually swim in the morning."
+      "q": ".......... Summer, they go to the beach. They usually swim .......... the morning.",
+      "answer": "In Summer, they go to the beach. They usually swim in the morning."
      }
     ]
    },
@@ -44908,7 +44909,7 @@
     "count": 1,
     "page": 1,
     "interactive": false,
-    "content": "Are there any question do you want to ask me about London? — يمكننا وضع فعلين مساعدين للسؤال في نفس الجملة.\nAre there any question you want to ask me about London? — يكتفى فقط بوضع فعل مساعد واحد للسؤال في الجملة."
+    "content": "Are there any questions do you want to ask me about London? — يمكننا وضع فعلين مساعدين للسؤال في نفس الجملة.\nAre there any questions you want to ask me about London? — يكتفى فقط بوضع فعل مساعد واحد للسؤال في الجملة."
    },
    {
     "kind": "other",
@@ -45417,7 +45418,7 @@
      {
       "kind": "type",
       "q": "اكتب بالإنجليزي: في أي سؤال عايز تسألني عنه عن لندن؟",
-      "answer": "Are there any question you want to ask me about London?"
+      "answer": "Are there any questions you want to ask me about London?"
      },
      {
       "kind": "type",
@@ -45439,7 +45440,7 @@
        "Yes, I am enjoying my trip.",
        "Have you finished reading your guidebook yet?",
        "Yes, I finished reading it.",
-       "Are there any question you want to ask me about London?"
+       "Are there any questions you want to ask me about London?"
       ]
      },
      {
@@ -45450,7 +45451,7 @@
        "Have you finished reading your guidebook yet?",
        "Are you enjoying your trip?",
        "Yes, I finished reading it.",
-       "Are there any question you want to ask me about London?"
+       "Are there any questions you want to ask me about London?"
       ]
      },
      {
@@ -45461,15 +45462,15 @@
        "Yes, I finished reading it.",
        "Are you enjoying your trip?",
        "Yes, I am enjoying my trip.",
-       "Are there any question you want to ask me about London?"
+       "Are there any questions you want to ask me about London?"
       ]
      },
      {
       "kind": "mcq",
       "q": "الرد المناسب بعد: \"Yes, I finished reading it.\"",
-      "answer": "Are there any question you want to ask me about London?",
+      "answer": "Are there any questions you want to ask me about London?",
       "options": [
-       "Are there any question you want to ask me about London?",
+       "Are there any questions you want to ask me about London?",
        "Are you enjoying your trip?",
        "Yes, I am enjoying my trip.",
        "Have you finished reading your guidebook yet?"
@@ -45523,7 +45524,7 @@
     "type": "notes",
     "title_ar": "لماذا لا نضع فعلين مساعدين في السؤال",
     "page": 1,
-    "note": "Are there any question do you want to ask me about London? — يمكننا وضع فعلين مساعدين للسؤال في نفس الجملة.\nAre there any question you want to ask me about London? — يكتفى فقط بوضع فعل مساعد واحد للسؤال في الجملة."
+    "note": "Are there any question do you want to ask me about London? — يمكننا وضع فعلين مساعدين للسؤال في نفس الجملة.\nAre there any questions you want to ask me about London? — يكتفى فقط بوضع فعل مساعد واحد للسؤال في الجملة."
    },
    {
     "type": "notes",
@@ -45912,7 +45913,7 @@
      },
      {
       "kind": "fill",
-      "q": "What is it called .......... Road?  (ليه اسمه Exhibition Road؟)",
+      "q": "Why is it called .......... Road?  (ليه اسمه Exhibition Road؟)",
       "answer": "Exhibition",
       "options": [
        "Exhibition",
@@ -45998,14 +45999,14 @@
       "kind": "order",
       "q": "رتّب: ليه اسمه Exhibition Road؟",
       "words": [
-       "What",
+       "Why",
        "is",
        "it",
        "called",
        "Exhibition",
        "Road?"
       ],
-      "answer": "What is it called Exhibition Road?"
+      "answer": "Why is it called Exhibition Road?"
      },
      {
       "kind": "order",
@@ -46049,7 +46050,7 @@
      {
       "kind": "type",
       "q": "اكتب بالإنجليزي: ليه اسمه Exhibition Road؟",
-      "answer": "What is it called Exhibition Road?"
+      "answer": "Why is it called Exhibition Road?"
      },
      {
       "kind": "type",
@@ -46071,7 +46072,7 @@
        "They are not far from here.",
        "Do you know the name of the road?",
        "Yes, the road is called Exhibition Road.",
-       "What is it called Exhibition Road?"
+       "Why is it called Exhibition Road?"
       ]
      },
      {
@@ -46082,7 +46083,7 @@
        "Do you know the name of the road?",
        "Where are all the museums located?",
        "Yes, the road is called Exhibition Road.",
-       "What is it called Exhibition Road?"
+       "Why is it called Exhibition Road?"
       ]
      },
      {
@@ -46093,15 +46094,15 @@
        "Yes, the road is called Exhibition Road.",
        "Where are all the museums located?",
        "They are not far from here.",
-       "What is it called Exhibition Road?"
+       "Why is it called Exhibition Road?"
       ]
      },
      {
       "kind": "mcq",
       "q": "الرد المناسب بعد: \"Yes, the road is called Exhibition Road.\"",
-      "answer": "What is it called Exhibition Road?",
+      "answer": "Why is it called Exhibition Road?",
       "options": [
-       "What is it called Exhibition Road?",
+       "Why is it called Exhibition Road?",
        "Where are all the museums located?",
        "They are not far from here.",
        "Do you know the name of the road?"
@@ -54324,7 +54325,7 @@
   "notes": [
    "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
    "تصحيح مطبعي: «حينما أفلاست الدولة» مطبوعة كده في الكتاب، واتصلحت لـ«أفلسَت الدولة».",
-   "«I can't afford buying a new house now.» مطبوعة كده في الكتاب (الشائع «afford to buy») — سيبتها زي ما هي.",
+   "«I can't afford buying a new house now.» مطبوعة كده في الكتاب — الجملة اتصلحت لـ«afford to buy» (الشائع والصحيح).",
    "كل الترجمات العربية في الحلقة دي مطبوعة في الكتاب."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
@@ -57397,7 +57398,7 @@
      },
      {
       "kind": "fill",
-      "q": ".......... is the frist day of the week.  (الإثنين هو أول أيام الأسبوع.)",
+      "q": ".......... is the first day of the week.  (الإثنين هو أول أيام الأسبوع.)",
       "answer": "Monday",
       "options": [
        "Monday",
@@ -57507,7 +57508,7 @@
      },
      {
       "kind": "type",
-      "q": "Monday is the frist day of the week.",
+      "q": "Monday is the first day of the week.",
       "answer": "الإثنين هو أول أيام الأسبوع."
      },
      {
@@ -57581,7 +57582,7 @@
   "notes": [
    "الأرقام والشهور والأيام مطبوعة إنجليزي فقط في الجداول، فالمعنى العربي فيها ترجمة قياسية (زي ما اتقرر في تمريرة النصوص الناقصة).",
    "الكتاب مطبوع فيه Wednesday و Thursday بمعنى «ثاني أيام الأسبوع» — منقول حرفياً.",
-   "الكتاب مطبوع فيه Monday is the frist day — الخطأ الإملائي منقول حرفياً.",
+   "الكتاب مطبوع فيه Monday is the frist day — الخطأ الإملائي اتصلح لـ«first» في الجملة والتمارين.",
    "الأسئلة في صفحة ٦ مفيش لها إجابات مطبوعة، فـanswer = null."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
@@ -60052,7 +60053,7 @@
      },
      {
       "kind": "fill",
-      "q": "The cat knows the baby shouldn’t toch the ...........  (القطة تعرف أن الطفل لا ينبغي أن يلمس الفرن.)",
+      "q": "The cat knows the baby shouldn’t touch the ...........  (القطة تعرف أن الطفل لا ينبغي أن يلمس الفرن.)",
       "answer": "oven",
       "options": [
        "oven",
@@ -60225,7 +60226,7 @@
   "notes": [
    "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
    "Soft boiled و Hard boiled مطبوعين إنجليزي فقط في الصفحة ٢، فمعانيهم ترجمة قياسية — ومذكورين في extras.",
-   "الكتاب مطبوع فيه toch بدل touch في جملة الفرن — منقولة حرفياً."
+   "الكتاب مطبوع فيه toch بدل touch — اتصلح لـ«touch» في الجملة والتمرين."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
  },
