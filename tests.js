@@ -443,7 +443,8 @@ check('دفتر الأخطاء: أي حقل مش موجود = «غير معرو�
   t.api.bookAdd(words[0].id, { right: words[0].en });
   const r = t.S.mistakes[words[0].id];
   assert(r.said === 'غير معروف', 'said: ' + r.said);
-  assert(r.kind === 'غير معروف' && r.reason === 'غير معروف' && r.q === 'غير معروف', 'باقي الحقول مش «غير معروف»');
+  /* b212: النوع بقى قايمة مقفولة — النوع الغايب بيتسجل «كلمة» مش «غير معروف» */
+  assert(r.kind === 'كلمة' && r.reason === 'غير معروف' && r.q === 'غير معروف', 'باقي الحقول مش زي المتوقع: ' + r.kind + ' / ' + r.reason);
   assert(r.right === words[0].en, 'الصح اتلخبط');
   return 'غير معروف';
 });
@@ -5477,4 +5478,34 @@ check('b209/٤٢: قيمة الكارت 28px والدايرة الفاضية ا�
   assert(fn.indexOf('pureLearn ? `<div style="margin:20px auto 0">') >= 0, 'الدايرة الفاضية لسه بتترسم');
   assert(fn.indexOf('arNum(acc)') >= 0, 'النسبة في الحلقة مش هندي');
   return 'مفيش دايرة فاضية + ٢٨px';
+});
+
+/* ===== b212 ===== */
+check('b212/٤٣: كل نوع خطوة بياخد نوعه الصح مش «قاعدة»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("kind: st.t === 'order' ? 'ترتيب' : 'قاعدة'") < 0, 'لسه المقسوم على حالتين');
+  assert(src.indexOf("(st.t === 'listen' || st.t === 'dict') ? 'استماع'") >= 0, 'الاستماع/الإملاء مش متخرّطين');
+  assert(src.indexOf("st.t === 'write' ? 'كتابة'") >= 0, 'الكتابة مش متخرّطة');
+  assert(src.indexOf("st.t === 'pron' ? 'نطق'") >= 0, 'النطق مش متخرّط');
+  return 'خريطة كاملة لكل نوع';
+});
+
+check('b212/٤٤: الاستماع والكتابة ليهم سبب حقيقي مش «غير معروف»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('استماع: الصح') >= 0, 'سبب الاستماع فاضي');
+  assert(src.indexOf('كتابة: الصح') >= 0, 'سبب الكتابة فاضي');
+  return 'سبب لكل نوع';
+});
+
+check('b212/٤٥: نوع الدفتر قايمة مقفولة والترجمة بتغطيها كلها', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('const BOOK_KINDS = [');
+  assert(i >= 0, 'مفيش قايمة أنواع');
+  const line = src.slice(i, src.indexOf('];', i));
+  ['كلمة', 'جملة', 'ترتيب', 'كتابة', 'استماع', 'نطق', 'قواعد', 'اختبار', 'محادثة'].forEach((k) => {
+    assert(line.indexOf("'" + k + "'") >= 0, 'نوع ناقص من القايمة: ' + k);
+  });
+  assert(src.indexOf('KINDS.indexOf(kRaw) >= 0 ? kRaw : \'كلمة\'') >= 0, 'bookFields مش بيتحقق من النوع');
+  assert(src.indexOf('function bookKindAr(') >= 0 && /\[\\u0600-\\u06FF\]/.test(src), 'bookKindAr مش بيسيب العربي زي ما هو');
+  return 'قايمة مقفولة + ترجمة كاملة';
 });

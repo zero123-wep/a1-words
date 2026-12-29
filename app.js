@@ -765,6 +765,8 @@ function lfSaid(s) {
 }
 function bookHas(id) { return !!(S.mistakes && S.mistakes[id]); }
 const BOOK_UNKNOWN = 'غير معروف';
+/* b212: أنواع دفتر الأخطاء قايمة مقفولة — أي نوع برّاها بيتسجل «كلمة» بدل ما يعدّي بصمت */
+const BOOK_KINDS = ['كلمة', 'جملة', 'ترتيب', 'كتابة', 'استماع', 'نطق', 'قواعد', 'اختبار', 'محادثة'];
 function bookKindAr(k) {
   const t = String(k || '').trim();
   if (!t) return BOOK_UNKNOWN;
@@ -782,7 +784,11 @@ function bookFields(info, cur) {
     const old = String((cur && cur[k]) || '').trim();
     return old ? old.slice(0, max) : BOOK_UNKNOWN;
   };
-  return { q: pick('q', 300), said: pick('said', 300), right: pick('right', 300), kind: pick('kind', 24), reason: pick('reason', 300) };
+  const kRaw = pick('kind', 24);
+  /* القايمة متكررة هنا لأن bookFields بيتنفذ لوحده في التستات المعزولة */
+  const KINDS = (typeof BOOK_KINDS !== 'undefined') ? BOOK_KINDS : ['كلمة', 'جملة', 'ترتيب', 'كتابة', 'استماع', 'نطق', 'قواعد', 'اختبار', 'محادثة'];
+  const kOk = KINDS.indexOf(kRaw) >= 0 ? kRaw : 'كلمة';
+  return { q: pick('q', 300), said: pick('said', 300), right: pick('right', 300), kind: kOk, reason: pick('reason', 300) };
 }
 /* مفتاح الجملة: نفس الجملة = نفس الصف، ولو اتكتبت تاني بتتجمّع عليه */
 function bookSentKey(s) {
@@ -13706,9 +13712,11 @@ function lfCheck() {
         /* b179: خطوة «رتّب الكلمات» الصح فيها هو it.a — كان بياخد it.en/st.model الفاضيين،
            فالصف بيتسجل بـ«غير معروف» وbookRealKey بيرميه والدفتر يفضل فاضي. */
         right: String((st.t === 'order' ? (it.a || st.model || st.say) : (it.en || st.model || st.say)) || '').slice(0, 300),
-        kind: st.t === 'order' ? 'ترتيب' : 'قاعدة',
+        /* b212: كان مقسوم حالتين بس — أي خطوة مش «ترتيب» كانت بتتسجل «قاعدة» (الاستماع كمان) */
+        kind: st.t === 'order' ? 'ترتيب' : st.t === 'write' ? 'كتابة' : (st.t === 'listen' || st.t === 'dict') ? 'استماع' : st.t === 'pron' ? 'نطق' : st.t === 'grammar' ? 'قواعد' : st.t === 'dial' ? 'محادثة' : 'كلمة',
         /* b182: خطوة الترتيب مالهاش why → الصف كان بيتسجل بـ«غير معروف». القاعدة معروفة. */
-        reason: String(it.why || st.why || (st.t === 'order' ? 'ترتيب الجملة: فاعل + فعل + باقي الجملة' : '')).slice(0, 300)
+        /* b212: الاستماع/الكتابة/النطق مالهاش why → الصف كان بيتسجل «غير معروف» */
+        reason: String(it.why || st.why || (st.t === 'order' ? 'ترتيب الجملة: فاعل + فعل + باقي الجملة' : (st.t === 'listen' || st.t === 'dict') ? 'استماع: الصح «' + String(it.en || st.model || st.say || '') + '»' : st.t === 'write' ? 'كتابة: الصح «' + String(it.model || st.model || st.say || '') + '»' : st.t === 'pron' ? 'نطق: الصح «' + String(it.en || '') + '»' : st.t === 'word' ? 'الكلمة: «' + String(it.en || st.model || st.say || '') + '»' : '')).slice(0, 300)
       };
       if (wid != null) bookAdd(wid, _info);
       else if (String(_info.right || _info.said || '').trim()) {
@@ -18637,7 +18645,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.488';
+const APP_VER = '5.489';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
