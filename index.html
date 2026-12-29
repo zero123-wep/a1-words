@@ -4036,12 +4036,41 @@ function loadSess() {
     const out = { ...o, q };
     delete out.day; delete out.qIds;
     /* b226: الجلسة المستعادة كانت بتحمل start القديم فالمدة في الملخص تطلع «٩٧ دقيقة»
-       لجلسة خدت ٤. الوقت اللي فات مش وقت مذاكرة — العدّاد يبدأ من جديد عند الاستعادة. */
+       لجلسة خدت ٤. b228: الوقت النشط المتراكم (ms) هو اللي بيتحفظ، والعدّاد بيكمّل منه
+       من غير ما يعدّ الوقت اللي التاب كان فيه مقفول. */
+    out.ms = Number(out.ms) || 0;
+    out.tick = Date.now();
     out.start = Date.now();
+    out.end = null;   /* b228: جلسة مستعادة لسه شغالة — العدّاد مش مقفول */
+
     return out;
   } catch (e) { return null; }
 }
 function clearSess() { sess = null; try { localStorage.removeItem(SESSKEY); } catch (e) {} }
+/* b228: مدة الجلسة = وقت نشط متراكم، مش «دلوقتي - البداية».
+   كل تفاعل بيضيف الفرق بينه وبين اللي قبله بحد أقصى ٦٠ ثانية (ساب التاب ساعتين ≠ ساعتين مذاكرة)،
+   والوقت اللي التاب فيه مخفي مايتحسبش خالص. */
+const SESS_GAP_MS = 60000;
+function sessTick() {
+  try {
+    if (!sess) return;
+    const now = Date.now();
+    const last = Number(sess.tick) || Number(sess.start) || now;
+    sess.tick = now;
+    if (sess.end) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const d = now - last;
+    if (d > 0) sess.ms = (Number(sess.ms) || 0) + Math.min(d, SESS_GAP_MS);
+  } catch (e) {}
+}
+try {
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('pointerdown', sessTick, true);
+    document.addEventListener('keydown', sessTick, true);
+    document.addEventListener('touchstart', sessTick, true);
+    document.addEventListener('visibilitychange', () => { try { if (sess) sess.tick = Date.now(); } catch (e) {} }, true);
+  }
+} catch (e) {}
 /* جلسة موضوع: محبوسة في الموضوع من أول كلمة لآخر كلمة (B16) */
 function startTopicSession(name) {
   const d = topicSessionItems(name);
@@ -4063,7 +4092,7 @@ function startSession(deck) {
   const revN = items.filter((x) => x.rev).length;
   const newN = items.filter((x) => x.teach).length;
   const kind = revN && newN ? 'mixed' : (revN ? 'review' : 'learn');
-  sess = { mode: d.mode, title: d.title || '', topic: d.topic || '', q: items, i: 0, combo: 0, xp: 0, right: 0, wrong: 0, verify: null, start: Date.now(), kind: kind, newN: newN, revN: revN, total: d.total || 0 };
+  sess = { mode: d.mode, title: d.title || '', topic: d.topic || '', q: items, i: 0, combo: 0, xp: 0, right: 0, wrong: 0, verify: null, start: Date.now(), ms: 0, tick: Date.now(), kind: kind, newN: newN, revN: revN, total: d.total || 0 };
   go('session');
   setTimeout(() => speak(sayOf(sess.q[0])), 320);
 }
@@ -4233,7 +4262,9 @@ function screenSession() {
   </div>`;
 }
 function screenSummary() {
-  const mins = Math.max(1, Math.round((Date.now() - sess.start) / 60000));
+  /* b228: الملخص بيعرض الوقت النشط المتراكم — آخر تفاعل بيتحسب قبل الرسم، وبعدها العدّاد يتقفل */
+  try { if (!sess.end) { sessTick(); sess.end = 1; } } catch (e) {}
+  const mins = Math.max(1, Math.round((Number(sess.ms) || 0) / 60000));
   const total = sessAll() || 1;
   const answered = (sess.right || 0) + (sess.wrong || 0);
   /* جلسة تعليم صافية: مفيش أسئلة، فمفيش دقة — الرقم اللي يهم هو اللي اتعلمه */
@@ -8764,7 +8795,7 @@ function customVideo(k, id) {
 }
 /* مكتبة فيديو القواعد والنطق (من المحتوى) — القواعد بالمعرّف، النطق بمجموعة الصوت */
 const GVID = {"questions":{"url":"https://www.youtube.com/watch?v=kVO-Ky6ecbU","title":"تكوين السؤال بأداة استفهام في اللغة الإنجليزية: شرح القواعد من الأفلام للمبتدئين","channel":"ZAmericanEnglish","durationSec":713,"videoId":"kVO-Ky6ecbU","ar":1},"be":{"url":"https://www.youtube.com/watch?v=cE9ypAISRG4","title":"A1 | الدرس 5 | am, is, are | فعل الكينونة am وis وare","channel":"English With Soma","durationSec":149,"ar":1},"there-is-are":{"url":"https://www.youtube.com/watch?v=NK0vnDyH6VE","title":"تعلم there is there are بالتفصيل والامثلة #انجليزي #english","channel":"Ta2sees English","durationSec":461,"ar":1},"demonstratives":{"url":"https://www.youtube.com/watch?v=ih6_uQ-Sv5M","title":"أسماء الإشارة | A1 6 الدرس | This, That, These, Those","channel":"English With Soma","durationSec":355,"ar":1},"possessives":{"url":"https://www.youtube.com/watch?v=1sbrIR3nsd0","title":"الملكية وhave / has | A1 7 الدرس | Have, Has and Possessives","channel":"English With Soma","durationSec":370,"ar":1},"have-got":{"url":"https://www.youtube.com/watch?v=E6jtOkFt5eA","title":"A1 | الدرس 22 | have got | have got","channel":"English With Soma","durationSec":141,"ar":1},"some-any":{"url":"https://www.youtube.com/watch?v=YSmBIWSGWIQ","title":"A1 | الدرس 15 | some and any | some وany","channel":"English With Soma","durationSec":133,"ar":1},"was-were":{"url":"https://www.youtube.com/watch?v=025QlUTLflI","title":"مش I were happy! قول I was happy صح | was و were | A2 درس 1","channel":"English With Soma","durationSec":129,"ar":1},"prepositions-place":{"url":"https://www.youtube.com/watch?v=csbyP0P9neI","title":"in, on, under, in front of , behind , next to , betweenشرح حروف الجر","channel":"دروس أونلاين","durationSec":366,"ar":1},"imperatives":{"url":"https://www.youtube.com/watch?v=J-9sm-jhbG8","title":"شرح استخدام الأمر باللغة الانجليزية            How to use the imperative in English","channel":"شيء عن كل شيء","durationSec":595,"ar":1},"object-pronouns":{"url":"https://www.youtube.com/watch?v=DZVb_WJPEIY","title":"A1 | الدرس 20 | Object Pronouns | ضمائر المفعول","channel":"English With Soma","durationSec":127,"ar":1},"present-simple":{"url":"https://www.youtube.com/watch?v=awiBtnMUb5Q","title":"شرح زمن المضارع البسيط في 6 دقايق | شرح English Present Simple لكل مراحل الثانوية والجامعات","channel":"Fullmark In English - عبدالحميد حامد","durationSec":364,"videoId":"awiBtnMUb5Q","ar":1},"present-continuous":{"url":"https://www.youtube.com/watch?v=ZqQG54yds-Y","title":"4- شرح زمن المضارع المستمر في اللغه الانجليزيه present continuous tense","channel":"دروس أونلاين","durationSec":411,"videoId":"ZqQG54yds-Y","ar":1},"past-simple":{"url":"https://www.youtube.com/watch?v=irmXvww2vR4","title":"زمن الماضي البسيط |past simple | أبسط شرح ممكن تشوفه في حياتك |English grammar","channel":"Neat Schooling - مينا رشاد","durationSec":504,"videoId":"irmXvww2vR4","ar":1},"past-continuous":{"url":"https://www.youtube.com/watch?v=GlbaB-gzXrw","title":"الماضي المستمر في اللغه الانجليزيه : أفضل شرح ع النت  ✅","channel":"ZAmericanEnglish","durationSec":601,"videoId":"GlbaB-gzXrw","ar":1},"present-perfect":{"url":"https://www.youtube.com/watch?v=_eeFz69Z3JE","title":"زمن المضارع التام في اللغة الانجليزية - سوف تتقن هذا الزمن   ✅","channel":"ZAmericanEnglish","durationSec":417,"videoId":"_eeFz69Z3JE","ar":1},"past-perfect":{"url":"https://www.youtube.com/watch?v=vuN0gAQcMNU","title":"الماضي التام بشكل مبسط  Past Perfect","channel":"English اجي تفهم","durationSec":670,"videoId":"vuN0gAQcMNU","ar":1},"future-will":{"url":"https://www.youtube.com/watch?v=TDh-m2xLyg8","title":"3- شرح زمن المستقبل البسيط في اللغه الانجليزيه Future Simple Tense","channel":"دروس أونلاين","durationSec":656,"videoId":"TDh-m2xLyg8","ar":1},"future-going-to":{"url":"https://www.youtube.com/watch?v=h-G0xsYdt78","title":"Future with be going to -شرح لوح -  الاستاذ عرفات القزعة","channel":"الأستاذ عرفات القزعة","durationSec":756,"videoId":"h-G0xsYdt78","ar":1},"comparatives":{"url":"https://www.youtube.com/watch?v=ym-Bwcqcm1k","title":"Comparative من غير لخبطة | شرح المقارنة وإضافة er وmore","channel":"بتاع انجليزى Mr. Mohamed Mostafa","durationSec":633,"videoId":"ym-Bwcqcm1k","ar":1},"superlatives":{"url":"https://www.youtube.com/watch?v=ZWekKIePSi0","title":"صفات التفضيل |  Superlative adjectives","channel":"يلا إنجليزى مع أميرة رشاد Yalla English","durationSec":322,"videoId":"ZWekKIePSi0","ar":1},"modals":{"url":"https://www.youtube.com/watch?v=I19FjnJga_U","title":"Modal verbs قواعد سهلة لاستعمال الأفعال الناقصة","channel":"English اجي تفهم","durationSec":653,"videoId":"I19FjnJga_U","ar":1},"conditionals":{"url":"https://www.youtube.com/watch?v=E-mKHzpn0-Y","title":"شرح قاعدة  if clause type one , First Conditional  ، بأبسط واسرع طريقة","channel":"المعلمة آسيا أبوطوق","durationSec":715,"videoId":"E-mKHzpn0-Y","ar":1},"passive":{"url":"https://www.youtube.com/watch?v=N5F-Q4PvfmQ","title":"المبني للمجهول بدون حفظ! طريقة موحدة لكل الأزمنة - تعلم اللغة الانجليزية","channel":"قاسم إدريس - EnglishToday","durationSec":679,"videoId":"N5F-Q4PvfmQ","ar":1},"reported-speech":{"url":"https://www.youtube.com/watch?v=AgBWzr5JhjE","title":"reported speech in grammar شرح الكلام المنقول و الغير مباشر","channel":"Ammar Adel","durationSec":561,"videoId":"AgBWzr5JhjE","ar":1},"articles":{"url":"https://www.youtube.com/watch?v=8rrbrucTJHA","title":"شرح ( a , an , the ) في اللغه الانجليزيه","channel":"دروس أونلاين","durationSec":640,"videoId":"8rrbrucTJHA","ar":1},"prepositions-time":{"url":"https://www.youtube.com/watch?v=tp9c_e_-YE0","title":"شرح حروف الجر  at-on-in مع الزمن في اللغة الإنجليزية| prepositions of time","channel":"Miss Salma","durationSec":657,"videoId":"tp9c_e_-YE0","ar":1},"countable":{"url":"https://www.youtube.com/watch?v=McWWXw3tNts","title":"افضل درس لمعرفة لمعدود وغير المعدود alittle -a few-how much- ببساطة(درس 76)","channel":"تعلم الانجليزية مع مراد English Language","durationSec":766,"videoId":"McWWXw3tNts","ar":1},"frequency":{"url":"https://www.youtube.com/watch?v=nDtk44rvjlY","title":"ظروف التكرار| Adverbs of Frequency معلومات تسمعها لاول مرة - بشكل رائع وبسيط لا مثيل له","channel":"قناة حاتم محمود English plus with Hatem","durationSec":403,"videoId":"nDtk44rvjlY","ar":1},"relative":{"url":"https://www.youtube.com/watch?v=vQAHdfpJMa4","title":"ضمائر الوصل في اللغة الانجليزية   شرح Relative Pronouns","channel":"Sabry Mohamed","durationSec":457,"videoId":"vQAHdfpJMa4","ar":1},"adverbs":{"url":"https://www.youtube.com/watch?v=9ylugA0MKUo","title":"متى استخدم الصفة والظرف في اللغة الانجليزية | الفرق بين الصفة والظرف في الانجليزية| adverb adjective","channel":"Ali Al Ali","durationSec":679,"videoId":"9ylugA0MKUo","ar":1}};
-const PVID = {"th":{"url":"https://www.youtube.com/watch?v=b4Aj3k65HSo","title":"صوت /θ/ — think · three","channel":"BBC Learning English","durationSec":83,"lbl":"تحت الفيديو: «ده صوت /θ/ زي think وthree — اللسان بين السنان. مش زي /s/ ولا /t/.»","titleEn":"👄 Voiceless consonant /θ/ in 'thin’, ‘think’ & 'path’ - English Pronunciation Tips","labelAr":"صوت","labelEn":"/θ/ — think · three"},"dh":{"url":"https://www.youtube.com/watch?v=tu1t3Fn5Lw8","title":"صوت /ð/ — this · brother","channel":"BBC Learning English","durationSec":75,"lbl":"تحت الفيديو: «ده صوت /ð/ زي this وbrother — نفس مكان /θ/ بس الحبال الصوتية بتتهز.»","titleEn":"👄 Voiced consonant /ð/ in 'this', 'other' and 'smooth' - English Pronunciation Tips","labelAr":"صوت","labelEn":"/ð/ — this · brother"},"p":{"url":"https://www.youtube.com/watch?v=AZRREr7DqqM","title":"صوت /p/ — pack · pan","channel":"BBC Learning English","durationSec":140,"lbl":"تحت الفيديو: «ده صوت /p/ — الشفتين يتقفلوا وينفتحوا بنَفَس. في العربي مفيش /p/ فبننطقها b.»","titleEn":"👄 Voiceless consonant /p/ in 'pack’, ‘pan’ & ‘pop' - English Pronunciation Tips","labelAr":"صوت","labelEn":"/p/ — pack · pan"},"v":{"url":"https://www.youtube.com/watch?v=TziFuaigf0A","title":"جميع حالات نطق الحرف  ( V )","channel":"تعلم الانجليزية مع مراد English Language","durationSec":264,"videoId":"TziFuaigf0A","ar":1,"lbl":"تحت الفيديو: «صوت /v/ — van · very»"},"ii":{"url":"https://www.youtube.com/watch?v=RZmGzSb-6OM","title":"الصوت الطويل /iː/ — see · tea","channel":"BBC Learning English","durationSec":129,"lbl":"تحت الفيديو: «ده الصوت الطويل /iː/ زي see وtea — أطول من /ɪ/ في sit.»","titleEn":"👄 Long vowel /iː/ in 'fleece’, ‘sea’ & ‘machine’ - English Pronunciation Tips","labelAr":"الصوت الطويل","labelEn":"/iː/ — see · tea"},"ch":{"url":"https://www.youtube.com/watch?v=06t6jnCp-P8","title":"أصوات ch — chair · school · chef","channel":"BBC Learning English","durationSec":219,"lbl":"تحت الفيديو: «ch بتنطق ٣ طرق: /tʃ/ زي chair، /k/ زي school، /ʃ/ زي chef.»","titleEn":"Why are there 3 ways to pronounce 'ch' in English? Pronunciation lesson 👄","labelAr":"أصوات","labelEn":"ch — chair · school · chef"},"cluster":{"url":"https://www.youtube.com/watch?v=ZxKUWoNfetE","title":"تجمع الحروف الساكنة — street · desk","channel":"ElementalEnglish","durationSec":243,"lbl":"تحت الفيديو: «تجمع حرفين ساكنين ورا بعض زي street وdesk — من غير حركة بينهم.»","titleEn":"Consonant Clusters | English Pronunciation Lesson","labelAr":"تجمع الحروف الساكنة","labelEn":"street · desk"}};
+const PVID = {"ng":{"url":"https://www.youtube.com/watch?v=rgWse3tloTw","videoId":"rgWse3tloTw","title":"صوت /ŋ/ — sing · thing","channel":"BBC Learning English","durationSec":133,"lbl":"تحت الفيديو: «ده صوت /ŋ/ — آخره بيرن في الأنف زي sing وthing. مش n عادي، ومش n وg منفصلين.»","titleEn":"👄 Consonant /ŋ/ in rung, anger and thanks - English Pronunciation Tips","labelAr":"صوت","labelEn":"/ŋ/ — sing · thing"},"th":{"url":"https://www.youtube.com/watch?v=b4Aj3k65HSo","title":"صوت /θ/ — think · three","channel":"BBC Learning English","durationSec":83,"lbl":"تحت الفيديو: «ده صوت /θ/ زي think وthree — اللسان بين السنان. مش زي /s/ ولا /t/.»","titleEn":"👄 Voiceless consonant /θ/ in 'thin’, ‘think’ & 'path’ - English Pronunciation Tips","labelAr":"صوت","labelEn":"/θ/ — think · three"},"dh":{"url":"https://www.youtube.com/watch?v=tu1t3Fn5Lw8","title":"صوت /ð/ — this · brother","channel":"BBC Learning English","durationSec":75,"lbl":"تحت الفيديو: «ده صوت /ð/ زي this وbrother — نفس مكان /θ/ بس الحبال الصوتية بتتهز.»","titleEn":"👄 Voiced consonant /ð/ in 'this', 'other' and 'smooth' - English Pronunciation Tips","labelAr":"صوت","labelEn":"/ð/ — this · brother"},"p":{"url":"https://www.youtube.com/watch?v=AZRREr7DqqM","title":"صوت /p/ — pack · pan","channel":"BBC Learning English","durationSec":140,"lbl":"تحت الفيديو: «ده صوت /p/ — الشفتين يتقفلوا وينفتحوا بنَفَس. في العربي مفيش /p/ فبننطقها b.»","titleEn":"👄 Voiceless consonant /p/ in 'pack’, ‘pan’ & ‘pop' - English Pronunciation Tips","labelAr":"صوت","labelEn":"/p/ — pack · pan"},"v":{"url":"https://www.youtube.com/watch?v=TziFuaigf0A","title":"جميع حالات نطق الحرف  ( V )","channel":"تعلم الانجليزية مع مراد English Language","durationSec":264,"videoId":"TziFuaigf0A","ar":1,"lbl":"تحت الفيديو: «صوت /v/ — van · very»"},"ii":{"url":"https://www.youtube.com/watch?v=RZmGzSb-6OM","title":"الصوت الطويل /iː/ — see · tea","channel":"BBC Learning English","durationSec":129,"lbl":"تحت الفيديو: «ده الصوت الطويل /iː/ زي see وtea — أطول من /ɪ/ في sit.»","titleEn":"👄 Long vowel /iː/ in 'fleece’, ‘sea’ & ‘machine’ - English Pronunciation Tips","labelAr":"الصوت الطويل","labelEn":"/iː/ — see · tea"},"ch":{"url":"https://www.youtube.com/watch?v=06t6jnCp-P8","title":"أصوات ch — chair · school · chef","channel":"BBC Learning English","durationSec":219,"lbl":"تحت الفيديو: «ch بتنطق ٣ طرق: /tʃ/ زي chair، /k/ زي school، /ʃ/ زي chef.»","titleEn":"Why are there 3 ways to pronounce 'ch' in English? Pronunciation lesson 👄","labelAr":"أصوات","labelEn":"ch — chair · school · chef"},"cluster":{"url":"https://www.youtube.com/watch?v=ZxKUWoNfetE","title":"تجمع الحروف الساكنة — street · desk","channel":"ElementalEnglish","durationSec":243,"lbl":"تحت الفيديو: «تجمع حرفين ساكنين ورا بعض زي street وdesk — من غير حركة بينهم.»","titleEn":"Consonant Clusters | English Pronunciation Lesson","labelAr":"تجمع الحروف الساكنة","labelEn":"street · desk"}};
 
 /* فيديو شرح الدرس: بيتختار بموضوع الدرس — مش بأول وحدة فيه */
 function videoForLesson(k, id) {
@@ -16695,10 +16726,19 @@ function talkGreet(t) {
   }
   try { save(); } catch (e) {}
   const g = pool[pick] || { en: '', ar: '' };
-  /* b153: السطر العربي بيستخدم اسم الموضوع بالعربي مش الكلمات الإنجليزية */
+  /* b153: السطر العربي بيستخدم اسم الموضوع بالعربي مش الكلمات الإنجليزية
+     b228: كان بيحوّل كل كلمة لاتينية لوحدها فيطلع اسم الموضوع ٤ مرات («التحيات · التحيات · التحيات · التحيات»).
+     المساحة اللاتينية كلها (بالفواصل) بتتحوّل مرة واحدة، وأي تكرار متلزق بيتقلّم لواحد. */
   try {
     const arTitle = String((t && (t.ar || t.titleAr)) || '');
-    if (arTitle && /[A-Za-z]/.test(String(g.ar || ''))) g.ar = String(g.ar).replace(/[A-Za-z][A-Za-z ,'\-]*/g, arTitle);
+    if (arTitle && /[A-Za-z]/.test(String(g.ar || ''))) {
+      const _esc = arTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const _dup = new RegExp('(' + _esc + ')(\\s*[·,]\\s*\\1)+', 'g');
+      g.ar = String(g.ar)
+        .replace(/[A-Za-z][A-Za-z0-9 ,'\-\u00B7·]*/g, arTitle)
+        .replace(_dup, '$1')
+        .replace(/\s+/g, ' ').trim();
+    }
   } catch (e) {}
   /* b140: «Hi again!» و«Welcome back» ممنوعين في أول محادثة للمستخدم */
   if (!(typeof TALK !== 'undefined' && TALK && TALK.repeat)) {
@@ -16719,24 +16759,6 @@ function talkStart(t) {
   go('talk', {}, () => { TALK = { t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill', repeat: repeat }; });
 }
 /* رد محلي كامل: تأكيد قصير + سؤال عربي على كلامه. مفيش رسالة خطأ ومفيش رد فاضي — أبدًا. */
-function talkLocalReply(txt) {
-  const topicAr = String((TALK && TALK.t && (TALK.t.ar || TALK.t.name)) || '');
-  let local = null;
-  try { local = talkTurn('', txt); } catch (e) { local = null; }
-  if (!local || typeof local !== 'object') local = { say: '', note: '', ask: '' };
-  if (!String(local.say || '').trim()) {
-    const said = String(txt || '').trim();
-    local.say = 'Good.';
-    if (!local.note) local.note = '';
-  }
-  const rp = talkReplyParts(String(local.say || ''), txt, (TALK.msgs || []).filter((m) => m.role === 'assistant').length, topicAr);
-  /* b58: نفس القالب الإنجليزي في الفallback المحلي — مفيش عربي ومفيش سطر تالت */
-  const _v = (typeof aiRulesFix === 'function') ? aiRulesFix(String(txt || '')) : { ok: true, fixed: txt };
-  const _tpl = talkTemplate(rp.say || local.say, rp.ask || local.ask, !!(_v && _v.ok), (_v && _v.fixed) || '');
-  /* b93: نفس الحراسة على المسار المحلي */
-  if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
-  return { say: _tpl.fb, note: '', ask: _tpl.q };
-}
 /* رد محلي في المحادثة — نفس شكل الرد العادي بالظبط */
 /* 36: حكم واحد لكل تيرن — بيتخزن مع التيرن، والشات وكارت التصحيح بيقرأوا منه بس.
    قبل كده: الشات بيقرا aiRulesFix والكارت بيقرا ملاحظات الموديل، فبيتناقضوا. */
@@ -16872,7 +16894,7 @@ function talkWatchdog() {
   try {
     if (!TALK || !TALK.busy) return;
     const at = Number(TALK.busyAt || 0);
-    if (at && (Date.now() - at) > 20000) {
+    if (at && (Date.now() - at) > 8000) {
       TALK.pending = 0; TALK.busy = false; TALK.busyAt = 0;
       TALK.err = TALK.err || 'مقدرتش أرد، جرّب تاني';
     }
@@ -16883,18 +16905,6 @@ function talkDown(msg) {
   TALK.pending = 0; TALK.busy = false; TALK.busyAt = 0;
   TALK.err = msg || 'الخدمة واقفة دلوقتي';
   render();
-}
-function talkPushLocal(txt) {
-  const local = talkLocalReply(txt);
-  const _v1 = talkVerdict((TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || {}).content || txt, local.say, local.note);
-  TALK.msgs.push({ role: 'assistant', say: local.say, note: _v1.ok ? local.note : (_v1.notes[0] || local.note), verdict: _v1, ask: local.ask, content: local.say });
-  if (local.ask) TALK.asked = (TALK.asked || []).concat([local.ask]).slice(-40);
-  TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
-  TALK.busy = TALK.pending > 0;
-  TALK.err = null;
-  render();
-  if (TALK.call) callSay(local.say, local.ask);
-  return local;
 }
 /* b76: عقد المحادثة الحرة REPLY:/ASK: — لو مش كده، آخر سطر فيه «؟» يبقى السؤال */
 function talkParseFree(raw) {
@@ -17175,11 +17185,12 @@ function talkSend() {
   let done = false;
   /* b70: مفيش رد محلي وهمي بعد ٢٠ ثانية — بنستنى لحد ٤٠ ث والمؤشر شغال */
   /* b76: ٢٠ ثانية وبعدها «الخدمة بطيئة» — مش رد محلي وهمي */
+  /* b228: ٨ ثواني بحالة واضحة — ٢٤ ثانية صمت على زرار مش شغال أسوأ من رسالة فورية */
   setTimeout(() => {
     if (!TALK || done || TALK.reqSeq !== reqId) return;
     done = true;
     talkDown('مقدرتش أرد، جرّب تاني');
-  }, 20000);
+  }, 8000);
   /* الدالة بترفض أي طلب فوق ٨ رسائل: system + system + ٦ = ٨ بالظبط.
      ورسالة المساعد بتحمل السؤال اللي اتسأل — قبل كده كان content = say بس، فالموديل ماكانش شايف سؤاله. */
   /* b79: ٤ رسائل تاريخ بس (دورين كاملين) — مع رسالة/رسالتين system = ٦ بالكتير في أي نداء */
@@ -17218,7 +17229,12 @@ function talkSend() {
     /* b84: رد قديم (طلب اتسبقه طلب أحدث) = يتلغى — ممنوع يعرض رد سؤال تاني */
     if (!TALK || TALK.reqSeq !== reqId || done) return;
     done = true;
-    const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا بناء محلي كامل — مفيش قص */
+    const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا فشل صريح — مفيش رد متألّف */
+    /* b228: الموديل رجع نص من غير الرد نفسه → فشل صريح، ممنوع قالب «تمام» ياخد مكانه */
+    if (!turn || turn.failed || !String(turn.say || '').trim()) {
+      talkDown('مقدرتش أرد، جرّب تاني');
+      return;
+    }
     /* b154: ar مش ترجمة للفقاعة؟ يتشال بدل ما يعرض ملخص غلط */
     try { if (turn && turn.ar && !talkArOk(turn.ar, turn.say || turn.feedback, turn.ask || turn.question)) turn.ar = ''; } catch (e) { failNote('حارس العربي', e); }
     /* «مش فاهم»: نعيد نفس السؤال بشرح — مش سؤال جديد، ومش بنسجله كسؤال جديد */
@@ -17312,14 +17328,15 @@ function talkSend() {
     for (let _a = 0; _a < 2 && _q && talkQIsDup(_q); _a++) { _q = talkQCap(talkFreshAsk(), 12); }
     if (_q && talkQIsDup(_q)) { const _pq = talkQPickFresh(TALK && TALK.t && TALK.t.id); if (_pq) _q = talkQCap(_pq, 12); }
     if (_q) talkQRemember(_q);
-    /* b162: لو السؤال اتغيّر (مكرر/مقطوع)، الترجمة القديمة تخص سؤال تاني — تتشال بدل ما تعرض ترجمة متأخرة */
-    let _arOut = String((turn && turn.ar) || '').trim().slice(0, 220);
-    try {
-      const _norm = (x) => String(x || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
-      if (_norm(_q) !== _norm(_qRaw)) _arOut = await talkArForQ(_q);
-      if (!_arOut) _arOut = await talkArForQ(_q);
-    } catch (e) { failNote('مطابقة الترجمة', e); }
-    TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb), note: '', verdict: _v2, ask: _q, content: _proto(_tpl.fb), ar: _arOut });
+    /* b228: العربي بيتربط بالسطر اللي بيترجمه. ترجمة الرد (من الموديل) تتحط تحت الرد،
+       وترجمة السؤال تتحط تحت السؤال — مفيش سطر عربي سايح تحت الاتنين. */
+    const _sayOut = _proto(_tpl.fb);
+    let _arOut = talkArSanitize((turn && turn.ar) || '', _sayOut);
+    let _arScope = 'say';
+    if (!_arOut) {
+      try { _arOut = await talkArForQ(_q); _arScope = 'ask'; } catch (e) { failNote('مطابقة الترجمة', e); }
+    }
+    TALK.msgs.push({ role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -17517,26 +17534,42 @@ function talkNoUnderstand(t) {
   return /(don t|do not|dont|cant|can not)\s+(understand|get it|follow)|what does .* mean|مش فاهم|مش فاهمة|مش فاهمه|مش عارف|مش عارفة|مش واضح|مش مفهوم|ما فهمت|مافهمتش|مفهمتش/.test(s);
 }
 
+/* b228: العربي لازم يكون ترجمة السطر الإنجليزي اللي بيتعرض معاه — مش نص حر.
+   ١) المدح («تمام. ده شغال.») بيتشال من أول العربي إلا لو الإنجليزي نفسه فيه.
+   ٢) لو اللي فضل مش عربي، أو أطول من الإنجليزي بالضعف، السطر بيتشال (سطر عربي غلط أسوأ من مفيش سطر).
+   ٣) الربط بالجملة نفسها: arFor = نص السطر الإنجليزي اللي اترجمله، والرسم مايعرضش العربي إلا لو مطابق. */
+const TALK_PRAISE_AR = /^(?:(?:تمام|ماشي|كويس|كويّس|جميل|حلو|برافو|أحسنت|ممتاز|عظيم|الله ينور|صح)[\s.!،,؛:]*)+(?:ده\s*شغال|كده\s*شغال|شغال|صح|برافو)?[\s.!،,؛:]*/;
+function talkArSanitize(ar, say) {
+  let a = String(ar == null ? '' : ar).replace(/\s+/g, ' ').trim();
+  if (!a) return '';
+  const en = String(say == null ? '' : say);
+  /* المدح مش ترجمة — بيتشال إلا لو الإنجليزي بيقول «Good. That works.» بنفسه */
+  if (!/good\.?\s*that works/i.test(en)) {
+    let prev = null;
+    while (prev !== a) { prev = a; a = a.replace(TALK_PRAISE_AR, '').trim(); }
+    a = a.replace(/^(?:ده\s*شغال|كده\s*شغال)[\s.!،,؛:]*/i, '').trim();
+  }
+  if (!a) return '';
+  if (!/[\u0600-\u06FF]/.test(a)) return '';
+  if (typeof talkArOk === 'function' && !talkArOk(a, en, '')) return '';
+  return a.slice(0, 220);
+}
 function talkTurn(raw, said) {
   const j = (typeof aiParseJson === 'function') ? (aiParseJson(raw) || null) : null;
   const clean = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n || 200);
   if (j && typeof j === 'object') {
     const say = clean(j.feedback || j.say, 180), note = clean(j.note, 160), ask = clean(j.question || j.ask, 160);
     /* b145: ترجمة عربية مكتوبة تحت الفقاعة — الصوت إنجليزي بس */
-    const arTr = clean(j.ar || j.arTr || j.arabic, 220);
+    const arTr = talkArSanitize(clean(j.ar || j.arTr || j.arabic, 220), say);
     const fix = clean(j.fix, 140), whyFix = clean(j.whyFix, 60);
     const understood = (j.understood === false || j.understood === 'false') ? false : true;
     if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, ar: arTr, fix: fix, whyFix: whyFix, understood: understood, fromJson: true };
   }
   /* الطالب بيقول مش فاهم: مسار شرح، مش سؤال جديد — بيتعرف محليًا كمان */
   if (talkNoUnderstand(said)) return { say: '', note: '', ask: '', understood: false, fromJson: false };
-  /* احتياطي محلي: تصحيح بالقواعد + سطر عربي + سؤال بسيط — كله كامل، صفر قص */
-  const r = (typeof aiRulesFix === 'function') ? aiRulesFix(said) : { ok: true, fixed: said, why: '' };
-  const fixed = String((r && r.fixed) || said || '').trim();
-  const note = '';   /* b56: مفيش سطر عربي تحت الفيدباك */
-  /* رد احتياطي: تلات بدائل، كلها جمل إرشاد مش أسئلة — وواحد منهم بلا أي متابعة */
-  const pick = ['What else can you tell me?', 'Tell me one more thing.', 'And then what?'][(TALK && TALK.msgs ? TALK.msgs.length : 0) % 3];
-  return { say: fixed, note: note, ask: pick, fromJson: false };
+  /* b228: مفيش رد محلي متألّف. كان بيتبني هنا «Good. That works.» + سؤال من بنك جاهز،
+     فالمستخدم شاف نفس الرد ٤ مرات وافتكر إنه بيتكلم مع مدرّس. الرد المزيف أسوأ من الفشل الصريح. */
+  return { say: '', note: '', ask: '', ar: '', failed: true, fromJson: false };
 }
 /* b56: أي حرف عربي في رد المدرب بيشيله — والقوالب الافتراضية إنجليزي */
 const TALK_Q = ['What did you do today?', 'Where do you live?', 'What do you like to eat?', 'Who is with you now?', 'What time do you wake up?', 'Do you like coffee?', 'What is your favourite day?', 'How do you go to work?'];
@@ -18989,13 +19022,24 @@ function talkInline(t) {
   const tw = wordsLeft(t);
   const msgs = (TALK.msgs || []).map((m) => (m.role === 'user'
     ? `<div style="display:flex;justify-content:flex-end"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:86%"><span class="en" dir="ltr" style="font-size:14.5px;font-weight:600">${escH(m.content || '')}</span></div></div>`
-    : `<div style="display:flex;flex-direction:column;gap:4px">
+    : (() => {
+        const say = String(m.say || '').trim(), ask = String(m.ask || '').trim();
+        /* b228: العربي تحت السطر اللي هو ترجمته، ومش بيتعرض لو مش مطابق لنصه */
+        let ar = String(m.ar || '').trim();
+        const scope = (m.arScope === 'ask') ? 'ask' : 'say';
+        if (ar && m.arFor != null && m.arFor !== (scope === 'ask' ? ask : say)) ar = '';
+        const arSay = (ar && scope === 'say') ? ar : '';
+        const arAsk = (ar && scope === 'ask') ? ar : '';
+        const arDiv = (x) => `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:4px;text-align:right">${escH(x)}</div>`;
+        return `<div style="display:flex;flex-direction:column;gap:4px">
         <div style="background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:11px 13px;max-width:92%">
-          <div class="en" dir="ltr" style="font-size:15.5px;font-weight:600;text-align:left;line-height:1.45;color:var(--ink)">${escH(m.say || m.ask || '')}</div>
-          ${m.ask && m.say ? `<div class="en" dir="ltr" style="font-size:14px;font-weight:600;text-align:left;margin-top:5px;color:var(--ink2)">${escH(m.ask)}</div>` : ''}
-          ${m.ar ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(m.ar)}</div>` : ''}
+          <div class="en" dir="ltr" style="font-size:15.5px;font-weight:600;text-align:left;line-height:1.45;color:var(--ink)">${escH(say || ask)}</div>
+          ${arSay ? arDiv(arSay) : ''}
+          ${ask && say ? `<div class="en" dir="ltr" style="font-size:14px;font-weight:600;text-align:left;margin-top:5px;color:var(--ink2)">${escH(ask)}</div>` : ''}
+          ${arAsk ? arDiv(arAsk) : ''}
         </div>
-      </div>`)).join('');
+      </div>`;
+      })())).join('');
   const greet = (!TALK.msgs.length && TALK.greet) ? `<div style="background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:11px 13px;max-width:92%">
       <div class="en" dir="ltr" style="font-size:15.5px;font-weight:600;text-align:left;line-height:1.45;color:var(--ink)">${escH(TALK.greet.en || '')}</div>
       ${TALK.greet.ar ? `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(TALK.greet.ar)}</div>` : ''}
@@ -19385,14 +19429,20 @@ function screenTalk() {
   /* b154: فقاعة المدرّس — تدرّج وحد وظل، وأي فقاعة فاضية تتشال */
   const bubbleOf = (m) => {
     const say = String(m.say || m.content || '').trim(), ask = String(m.ask || '').trim();
-    const ar = String(m.ar || m.arSay || m.arAsk || '').trim();
+    /* b228: العربي بيتعرض تحت السطر اللي هو ترجمته بالظبط، ومش بيتعرض لو مش مطابق لنصه */
+    let ar = String(m.ar || '').trim();
+    const scope = (m.arScope === 'ask') ? 'ask' : 'say';
+    if (ar && m.arFor != null && m.arFor !== (scope === 'ask' ? ask : say)) ar = '';
+    const arSay = (ar && scope === 'say') ? ar : '';
+    const arAsk = (ar && scope === 'ask') ? ar : '';
     if (!say && !ask && !ar) return '';
     return `<div style="display:flex;gap:8px;align-items:flex-start;justify-content:flex-end">
       ${avChip('A1', 32, true)}
       <div class="tbub" style="flex:0 1 auto;max-width:84%">
         ${say ? `<div class="ten" dir="ltr">${escH(say)}</div>` : ''}
+        ${arSay ? arLine(arSay) : ''}
         ${ask ? `<div class="ten" dir="ltr" style="margin-top:${say ? '6px' : '0'}">${escH(ask)}</div>` : ''}
-        ${arLine(ar)}
+        ${arAsk ? arLine(arAsk) : ''}
       </div>
     </div>`;
   };
@@ -20508,10 +20558,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.506';
+const APP_VER = '5.507';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd024e4d';
+const BUILD_SHA = '25488ea';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

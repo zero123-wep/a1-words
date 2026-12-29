@@ -2515,7 +2515,7 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   assert(/opt\.en && \/\[\\u0600-\\u06FF\]\//.test(src) && /رد عربي بالكامل/.test(src), 'المُحقِّق مش بيتعامل مع العربي');
   assert(/tag: 'talk'/.test(src) && !/tag: 'talk', en: true/.test(src), 'العربي لسه بيتشال من نداء المحادثة (b152)');
   /* القالب الواحد بيتطبق على كل رد قبل العرض */
-  assert(/function talkTemplate\(/.test(src) && /const _tpl = talkTemplate\(/.test(src), 'القالب مش متطبق');
+  assert(/function talkTemplate\(/.test(src) && /let _tpl = talkTemplate\(/.test(src), 'القالب مش متطبق');
   assert(/note: '', verdict: _v2, ask: _q/.test(src), 'لسه بيحط سطر تالت');
   const qb = src.slice(src.indexOf('const TALK_Q ='), src.indexOf('function talkNoAr'));
   assert(!/[\u0600-\u06FF]/.test(qb.replace(/\/\*[\s\S]*?\*\//g, '')), 'بنك الأسئلة فيه عربي');
@@ -2566,12 +2566,10 @@ check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي',
   /* b110: groq رجع للترتيب — السيرفر بيرد 200 عليه ومكانش مستخدم */
   assert(src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm']") >= 0, 'groq مش في الترتيب بعد gemini');
   assert(/e\.status === 429 \|\| e\.status === 503/.test(src) && /a === 0 \? 700 : 1800/.test(src), 'مفيش backoff');
-  const a = src.indexOf('function talkLocalReply(');
-  const b = src.indexOf('function talkVerdict(');
-  const loc = src.slice(a, b);
-  assert(/talkTemplate\(/.test(loc), 'الرد المحلي مش على القالب');
-  assert(!/[\u0600-\u06FF]/.test(loc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')), 'الرد المحلي فيه عربي');
-  return 'backoff + تدوير + قالب إنجليزي';
+  /* b228: الرد المحلي المتألّف اتشال — الفشل بيتقال صريح بدل «Good. That works.» */
+  assert(src.indexOf('function talkLocalReply(') < 0, 'الرد المحلي المتألّف لسه موجود');
+  assert(/return \{ say: '', note: '', ask: '', ar: '', failed: true, fromJson: false \};/.test(src), 'مسار الفشل مش صريح');
+  return 'backoff + تدوير + فشل صريح';
 });
 
 check('b56b: كروت المكتبة صفر تنقّل', () => {
@@ -2739,7 +2737,7 @@ check('b68: توكنز الشكل الواحدة + تابات ٤٤ + شارة م
   /* ٦) تسمية PVID.v + التسميات على PVID بس */
   const pv = src.slice(src.indexOf('const PVID = '), src.indexOf('const PVID = ') + 4000);
   assert(/"v":\{[^}]*"lbl":"تحت الفيديو/.test(pv), 'PVID.v من غير تسمية');
-  assert((pv.match(/"lbl":/g) || []).length === 7, 'عدد تسميات PVID مش ٧');
+  assert((pv.match(/"lbl":/g) || []).length === 8, 'عدد تسميات PVID مش ٨');
   /* ٧) محادثة حرة: مدخل مستقل + افتتاحيات متنوعة + استبعاد آخر ٣ */
   assert(/data-free="1"/.test(src) && /محادثة حرة/.test(src), 'مفيش مدخل محادثة حرة في تاب المحادثة');
   assert(/\.slice\(-3\)/.test(src) && /TALK_FREE_OPEN\.map\(\(x, i\) => i\)\.filter/.test(src), 'مفيش استبعاد آخر ٣ مواضيع');
@@ -3111,7 +3109,7 @@ check('b76د: حالة «بيفكر…» ظاهرة والرد مش بيتحكم
   assert(/thinkdots/.test(src), 'مفيش نقط انتظار');
   const g = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
   assert(!/talkPushLocal\(txt\)/.test(g), 'لسه بيرد محلي قبل الرد');
-  assert(/20000/.test(g), 'مهلة الانتظار مش ٢٠ ثانية');
+  assert(/}, 8000\);/.test(g), 'مهلة الانتظار مش ٨ ثواني');
   assert(/مقدرتش أرد، جرّب تاني/.test(g), 'مفيش رسالة «مقدرتش أرد، جرّب تاني»');
 });
 
@@ -3400,7 +3398,7 @@ check('b84: معرّف لكل طلب — الرد القديم بيتلغي، و
   assert(g.indexOf('TALK.reqSeq !== reqId || done') >= 0, 'الرد القديم مش بيتلغي');
   assert(g.indexOf("TALK.reqSeq !== reqId") >= 0 && (g.match(/reqId/g) || []).length >= 4, 'حارس المعرّف مش على كل المسارات');
   assert(/الخدمة مشغولة دلوقتي، جرّب تاني/.test(src), 'رسالة «مشغول» مش موجودة');
-  assert(/20000/.test(g), 'تايم آوت الشاشة مش ٢٠ ثانية');
+  assert(/}, 8000\);/.test(g), 'تايم آوت الشاشة مش ٨ ثواني');
   return 'reqId + busy';
 });
 
@@ -4389,9 +4387,9 @@ check('b145: AR: مع كل رد — البرومبت بيطلبه والبارس
   const turn = src.slice(src.indexOf('function talkTurn('), src.indexOf('const TALK_Q ='));
   assert(/j\.ar \|\| j\.arTr \|\| j\.arabic/.test(turn), 'البارس مش بيقرا ar');
   assert(/ar: arTr/.test(turn), 'الترجمة مش بتخرج من talkTurn');
-  const i = src.indexOf("TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb)");
+  const i = src.indexOf("TALK.msgs.push({ role: 'assistant', say: _sayOut");
   const push = src.slice(i, i + 260);
-  assert(/ar: _arOut/.test(push) && /_arOut = String\(\(turn && turn\.ar\)/.test(src), 'الترجمة مش بتتخزن مع الرسالة');
+  assert(/ar: _arOut/.test(push) && /_arOut = talkArSanitize\(\(turn && turn\.ar\) \|\| ''/.test(src), 'الترجمة مش بتتخزن مع الرسالة');
   const line = src.slice(src.indexOf('const arLine ='), src.indexOf('const bubbleOf ='));
   assert(/x \?/.test(line), 'arLine مش بيمنع السطر الفاضي');
   return 'AR في البرومبت · بارس · تخزين · بدون سطر فاضي';
@@ -4634,7 +4632,7 @@ check('b153: مؤشر «خلصت س من ص أسئلة» بيتحدث وبيتح
 check('b154: الحقل ممنوع يفضل مقفول — مهلة ٢٠ث + «جرّب تاني»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const w = src.slice(src.indexOf('function talkWatchdog('), src.indexOf('function talkDown('));
-  assert(/20000/.test(w) && /TALK\.busy = false/.test(w) && /TALK\.pending = 0/.test(w), 'الحارس مش بيرجّع الحقل');
+  assert(/\(Date\.now\(\) - at\) > 8000/.test(w) && /TALK\.busy = false/.test(w) && /TALK\.pending = 0/.test(w), 'الحارس مش بيرجّع الحقل');
   assert(/مقدرتش أرد، جرّب تاني/.test(w), 'مفيش سطر الخطأ');
   assert(/talkWatchdog\(\)/.test(src.slice(src.indexOf('function renderCore()'), src.indexOf('function renderCore()') + 300)), 'الحارس مش بيتنادى');
   assert(/data-talkretry/.test(src) && /talkSend\(\)/.test(src), 'زرار الإعادة مش موصول');
@@ -5677,4 +5675,90 @@ check('b226/٦١: الجلسة المستعادة بتبدأ عدّاد وقته
   const fn = src.slice(i, i + 900);
   assert(fn.indexOf('out.start = Date.now();') >= 0, 'الوقت القديم لسه بيتحمل مع الجلسة');
   return 'مدة حقيقية';
+});
+
+/* ===== b228 ===== */
+check('b228/٦٢: مدة الجلسة = وقت نشط متراكم مش «دلوقتي - البداية»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('const SESS_GAP_MS = 60000;') >= 0, 'حد الـ٦٠ ثانية للفرق الواحد مش موجود');
+  const i = src.indexOf('function sessTick()');
+  assert(i >= 0, 'sessTick مش موجودة');
+  const fn = src.slice(i, i + 700);
+  assert(fn.indexOf('document.hidden') >= 0, 'الوقت المخفي بيتحسب');
+  assert(fn.indexOf('Math.min(d, SESS_GAP_MS)') >= 0, 'الفرق مش محدود بـ٦٠ ثانية');
+  assert(fn.indexOf('sess.ms = (Number(sess.ms) || 0)') >= 0, 'الوقت مش متراكم');
+  const j = src.indexOf('function screenSummary()');
+  const sum = src.slice(j, j + 400);
+  assert(sum.indexOf('(Number(sess.ms) || 0) / 60000') >= 0, 'الملخص مش بيقرا الوقت المتراكم');
+  assert(sum.indexOf('Date.now() - sess.start') < 0, 'الملخص لسه بيطرح من نقطة البداية');
+  /* الجلسة المستعادة بتحمل وقتها المتراكم وبتكمل منه */
+  const k = src.indexOf('function loadSess(');
+  const ls = src.slice(k, k + 1100);
+  assert(ls.indexOf('out.ms = Number(out.ms) || 0;') >= 0, 'الوقت المتراكم بيضيع عند الاستعادة');
+  assert(ls.indexOf('out.end = null;') >= 0, 'الجلسة المستعادة بتتحمل مقفولة');
+  return 'وقت نشط';
+});
+
+check('b228/٦٣: كل صوت نطق ليه فيديو — ng اتضاف', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('const PVID = {');
+  const pvid = src.slice(i, src.indexOf('};', i));
+  const sounds = [];
+  const re = /\{ k: '([a-z]+)'/g;
+  const g0 = src.slice(src.indexOf('const SND_GROUPS = ['));
+  let m;
+  while ((m = re.exec(g0)) && sounds.length < 8) sounds.push(m[1]);
+  assert(sounds.length === 8, 'أصوات SND_GROUPS مش ٨: ' + sounds.join(','));
+  sounds.forEach((k) => {
+    assert(pvid.indexOf('"' + k + '":{"url":"https://www.youtube.com/watch?v=') >= 0, 'الصوت ' + k + ' ملوش فيديو في PVID');
+  });
+  assert(pvid.indexOf('"ng":{"url":"https://www.youtube.com/watch?v=rgWse3tloTw"') >= 0, 'مدخل ng مش بالمعرّف الصح');
+  return sounds.length + ' صوت';
+});
+
+check('b228/٦٤: العربي في «اتكلم» ترجمة السطر اللي بيتعرض — مش نص حر', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('const TALK_PRAISE_AR');
+  assert(i >= 0, 'حارس المدح مش موجود');
+  const body = src.slice(i, src.indexOf('function talkTurn('));
+  const talkArOk = () => true;
+  const f = new Function('talkArOk', body + '\nreturn talkArSanitize;')(talkArOk);
+  assert(f('تمام. ده شغال. من وين إنت؟', 'Where do you go at the weekend?') === 'من وين إنت؟', 'بادئة المدح لسه في العربي');
+  assert(f('تمام. ده شغال.', 'Good. That works.') === 'تمام. ده شغال.', 'المدح بيتشال وهو ترجمة السطر');
+  assert(f('', 'Where do you go?') === '', 'العربي الفاضي بيرجع نص');
+  assert(f('فين بتروح في الويك إند؟', 'Where do you go at the weekend?') === 'فين بتروح في الويك إند؟', 'الترجمة السليمة بتتشال');
+  /* الربط: arFor = نص السطر اللي اترجم، والرسم بيرفض العربي لو النص اتغيّر */
+  assert(src.indexOf("const arTr = talkArSanitize(clean(j.ar || j.arTr || j.arabic, 220), say);") >= 0, 'رد الموديل مش بيتحرس');
+  assert(src.indexOf("arFor: _arScope === 'say' ? _sayOut : _q") >= 0, 'العربي مش مربوط بنص السطر');
+  const hits = src.split("m.arFor !== (scope === 'ask' ? ask : say)").length - 1;
+  assert(hits === 2, 'الرسم مش بيتحقق من الربط في المكانين: ' + hits);
+  return 'ربط بالسطر';
+});
+
+check('b228/٦٥: اسم الموضوع في افتتاحية العربي مرة واحدة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function talkGreet(');
+  const fn = src.slice(i, src.indexOf('function talkWordsOf(', i));
+  assert(fn.indexOf("/[A-Za-z][A-Za-z0-9 ,'\\-\\u00B7·]*/g") >= 0, 'المساحة اللاتينية مش بتتحوّل مرة واحدة');
+  assert(fn.indexOf('_dup') >= 0, 'مفيش تقليم للتكرار');
+  const arTitle = 'التحيات والتعريف بالنفس';
+  const esc = arTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const dup = new RegExp('(' + esc + ')(\\s*[·,]\\s*\\1)+', 'g');
+  const once = (arTitle + ' · ' + arTitle + ' · ' + arTitle + ' · ' + arTitle).replace(dup, '$1');
+  assert(once === arTitle, 'التكرار مش بيتقلّم: ' + once);
+  return 'مرة واحدة';
+});
+
+check('b228/٦٦: مفيش رد كوتش متألّف — الفشل بيتقال صريح', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function talkLocalReply') < 0, 'talkLocalReply لسه موجودة');
+  assert(src.indexOf('function talkPushLocal') < 0, 'talkPushLocal لسه موجودة');
+  const i = src.indexOf('function talkTurn(');
+  const fn = src.slice(i, src.indexOf('\n}', src.indexOf('return { say: \'\', note: \'\', ask: \'\', ar: \'\', failed: true, fromJson: false };', i)) + 2);
+  assert(fn.indexOf('failed: true') >= 0, 'مسار الفشل مش معلن');
+  assert(fn.indexOf('What else can you tell me?') < 0, 'لسه بيرجّع سؤال من بنك جاهز');
+  assert(src.indexOf("if (!turn || turn.failed || !String(turn.say || '').trim()) {") >= 0, 'الرد الفاشل مش بيتوقف عند العرض');
+  assert(src.indexOf("}, 8000);") >= 0, 'مهلة العرض لسه طويلة');
+  assert(src.indexOf('(Date.now() - at) > 8000') >= 0, 'الووتش دوج لسه ٢٠ ثانية');
+  return 'فشل صريح في ٨ ثواني';
 });
