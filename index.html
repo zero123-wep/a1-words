@@ -15153,7 +15153,7 @@ function lfComposeOpen(id, info, salt, avoid) {
   const wordsTxt = topicWord ? ('كلمة «' + topicWord + '»') : '';
   if (sit) {
     const sc = promptTxt;
-    return { type: 'situation', ar: sc + '. اكتب الرد بجملة كاملة' + (wordsTxt ? ' فيها ' + wordsTxt + '.' : '.'), model: '', minWords: 1, why: '' };
+    return { type: 'situation', ar: sc + '. اكتب الرد بجملة كاملة' + (wordsTxt ? ' فيها ' + wordsTxt + '.' : '.'), model: '', minWords: 4, why: '' };
   }
   const se = promptTxt;
   /* المطابقة في الضمير: «جملتين» → فيهم، غير كده → فيها */
@@ -15845,14 +15845,20 @@ function lfOpenJudge(txt, st) {
   const tooShort = toks.length < min;
   if (tooShort) notes.unshift('اكتب جملة كاملة — ' + min + ' كلمات على الأقل، مش كلمة واحدة.');
   if (weakVerb) notes.unshift('الجملة محتاجة فعل: am / is / are / have / like / go …');
-  const wantsQ = /\؟|\?/.test(String((st && (st.ar || st.q)) || ''));
+  /* b260: «اكتب سؤالك كامل» مكتوبة بكلام مش بعلامة استفهام — لازم تتقري سؤال برضه */
+  const _prompt = String((st && (st.ar || st.q)) || '');
+  /* «What do you do?» جوه نص السؤال ده إجابة مطلوبة، مش سؤال — الحكم على الطلب نفسه */
+  const wantsQ = /(اسأل|بتسأل|سؤالك|اكتب سؤال|اكتب السؤال|اسألها|اسأله)/.test(_prompt)
+    || (/\؟|\?/.test(_prompt) && !/(رد|جاوب|إجابة|اجابة|قول)/.test(_prompt));
   const hasQ = /^(what|where|when|why|who|whose|which|how|do|does|did|can|could|would|will|shall|should|may|might|am|is|are|was|were|have|has|had)\b/i.test(low) || /\?\s*$/.test(low);
   if (wantsQ && !hasQ) notes.unshift('السؤال محتاج أداة استفهام: What / Where / How / Do …');
   if (!content.length) notes.push('اكتب كلمة معنى حقيقية بترد على السؤال (اسم، مكان، حاجة بتحبها…).');
   if (!notes.length) {
   }
   const ok = hasVerb && !tooShort && content.length > 0 && !errs.length && !(wantsQ && !hasQ);
-  return { ok: ok, notes: notes.slice(0, 2), words: toks.length };
+  /* b260: الأعلام بتتسلّم لـlfOpenCheck — قبل كده كان الحكم بيتحسب ويرمى، فكلمة واحدة كانت بتعدّي */
+  return { ok: ok, notes: notes.slice(0, 2), words: toks.length,
+    flags: { short: tooShort, noVerb: weakVerb, noQ: !!(wantsQ && !hasQ), noContent: !content.length } };
 }
 /* فاحص محلي متشدد — بوابة أولى بس. القرار النهائي من الموديل (aiOpenReview) */
 const LF_3S = /^(want|go|like|live|work|study|play|have|do|say|eat|drink|watch|need|help|make|take|come|see|know|think|look|get|give|read|write|speak|buy|try|use|call|open|close|start|finish|love|feel|find|bring|send|keep|leave|meet|pay|sit|stand|run|walk|sleep|wake|teach|learn|travel|enjoy|hope|prefer|visit|wash|miss|fix|carry|worry|fly|cry)$/;
@@ -16072,7 +16078,15 @@ function lfOpenCheck(txt, st) {
   const toks = String(txt || '').split(/\s+/).filter(Boolean);
   const strict = lfOpenStrict(txt);
   const base = lfOpenJudge(txt, st);           /* الشرط اللي مكتوب للطالب: عدد كلمات + فعل */
-  const fatal = strict.filter((n) => !lfSoftNote(n));
+  /* b260: بوابة بنيوية صلبة — «price» لوحدها أو سؤال من غير أداة استفهام ميتقبلوش مهما قال الموديل،
+     والرفض بيقول الناقص بالاسم. (كانت الأعلام بتتحسب وتترمي: «مفيش بوابة عدد كلمات هنا كمان».) */
+  const gate = [];
+  const _F = base.flags || {};
+  if (_F.short) gate.push('دي كلمة واحدة مش جملة — اكتب جملة كاملة فيها فعل.');
+  else if (_F.noVerb) gate.push('الجملة ناقصة فعل: am / is / are / have / like / go …');
+  if (_F.noQ) gate.push('المطلوب سؤال — ابدأ بـ What / Where / How / Do / Can …');
+  if (_F.noContent) gate.push('اكتب كلام حقيقي يرد على السؤال.');
+  const fatal = gate.concat(strict.filter((n) => !lfSoftNote(n)));
   const soft = strict.filter(lfSoftNote);
   const finish = (ok, notes, src) => {
     if (!LF || LF.steps[LF.i] !== st) return;
@@ -16110,7 +16124,7 @@ function lfOpenCheck(txt, st) {
   const arLetters = (String(txt || '').match(/[\u0621-\u064A]/g) || []).length;
   const enWords = (String(txt || '').match(/[A-Za-z][A-Za-z']*/g) || []).length;
   if (arLetters > enWords * 2) { finish(false, ['اكتب بالإنجليزي — العربي مش بيتحسب هنا.'], 'local'); return; }
-  /* مفيش بوابة عدد كلمات هنا كمان */
+  /* b260: بوابة العدد والفعل بقت فوق (gate) — الحكم البنيوي مش ملاحظة شكلية */
   const local = () => {
     /* ملاحظة محلية صلبة = رفض بقاعدة اتأكدت. مفيش ملاحظة = مش بنقول «صح» من غير الموديل:
        «صح» على جملة غلط بتعلّم الغلط، و«مش قادر أراجع» بتقول الحقيقة. */
@@ -16152,7 +16166,7 @@ function lfOpenCheck(txt, st) {
     }
     /* الموديل هو الحكم: لو قال «تمام» بنمشي بقوله، والقواعد المحلية ملاحظات.
        المحلي ما يسبقش الموديل — مكانه آخر السلسلة بس. */
-    finish(r.ok && hard.length === 0 ? true : r.ok, notes, 'ai');
+    finish((r.ok && hard.length === 0 && gate.length === 0) ? true : (gate.length ? false : r.ok), notes, 'ai');
   }).catch(() => { if (_settled) return; _settled = true; clearTimeout(_t); local(); });
 }
 function lfCheck() {
@@ -21178,10 +21192,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.533';
+const APP_VER = '5.534';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '3055b71';
+const BUILD_SHA = 'f77b65e';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

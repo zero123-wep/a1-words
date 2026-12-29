@@ -1535,10 +1535,10 @@ function lfChecker() {
     }
     throw new Error('الدالة ' + n + ' مش مقفولة');
   };
-  const src = ['LF_VSET', 'LF_FUNC', 'LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB'].map(grabC).join('\n')
-    + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict'].map(grabF).join('\n')
+  const src = ['LF_VSET', 'LF_FUNC', 'LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB', 'LF_STOP'].map(grabC).join('\n')
+    + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict', 'lfOpenJudge'].map(grabF).join('\n')
     + ['lfSayKind', 'lfSayVerdict'].map(grabF).join('\n')
-    + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNormTxt, lfSayKind, lfSayVerdict };';
+    + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNormTxt, lfSayKind, lfSayVerdict, lfOpenJudge };';
   return { M: new Function('WORDS', src)(WORDS), WORDS, html };
 }
 const LFG = lfChecker();
@@ -1561,6 +1561,40 @@ check('P0 المصحّح: الـ٥ الصح بيعدّوا · الـ١٣ الغ�
   /* قايمة الأفعال من words.json */
   ['works', 'cooks', 'studies', 'goes', 'has', 'does'].forEach((w) => assert(LFG.M.lfIsVerb(w), 'الفعل «' + w + '» مش معروف'));
   return '٥ صح · ١٣ غلط · صفر إنذار كاذب على ' + ex.length + ' مثال';
+});
+
+check('P0 الكتابة: كلمة واحدة مش جملة — والرفض بيقول الناقص (b260)', () => {
+  const M = LFG.M;
+  const qShop = { ar: 'انت في محل وبتسأل عن السعر بأدب. اكتب سؤالك كامل.' };
+  const qDo = { ar: 'واحد بيسألك «What do you do?» — رد بجملة كاملة.' };
+  const r1 = M.lfOpenJudge('price', qShop);
+  assert(!r1.ok, '«price» لوحدها عدّت');
+  assert(r1.flags && r1.flags.short === true, 'مفيش علم «كلمة واحدة»');
+  const r2 = M.lfOpenJudge('price please now', qShop);
+  assert(!r2.ok && r2.flags.noQ === true, 'سؤال من غير أداة استفهام عدّى: ' + JSON.stringify(r2.flags));
+  const r3 = M.lfOpenJudge('How much is this shirt, please?', qShop);
+  assert(r3.ok, 'سؤال سليم اترفض: ' + r3.notes.join(' / '));
+  const r4 = M.lfOpenJudge('How much does this bag cost', qShop);
+  assert(r4.ok, 'سؤال سليم من غير علامة استفهام اترفض (الترقيم مش حكم)');
+  const r5 = M.lfOpenJudge('student', qDo);
+  assert(!r5.ok && r5.flags.noVerb === true, 'كلمة من غير فعل عدّت');
+  const r6 = M.lfOpenJudge('I am a student', qDo);
+  assert(r6.ok, 'رد سليم اترفض: ' + r6.notes.join(' / '));
+  const r7 = M.lfOpenJudge('I am fine', qDo);
+  assert(r7.ok, '«I am fine» اترفضت وهي إجابة كاملة');
+  return 'كلمة واحدة ✗ · من غير فعل ✗ · سؤال من غير أداة ✗ · ٣ جمل صح ✓';
+});
+
+check('P0 الكتابة: بوابة lfOpenCheck بتستخدم الأعلام — مش محسوبة ومرمية (b260)', () => {
+  const s = APP_SRC.slice(APP_SRC.indexOf('function lfOpenCheck('), APP_SRC.indexOf('function lfCheck('));
+  assert(/lfOpenJudge\(txt, st\)/.test(s), 'lfOpenCheck مش بينادي lfOpenJudge');
+  assert(/base\.flags/.test(s), 'أعلام lfOpenJudge مش مستخدمة في lfOpenCheck');
+  assert(/const gate = \[\]/.test(s) && /gate\.concat\(/.test(s), 'بوابة الرفض مش داخلة في fatal');
+  assert(/gate\.length \? false/.test(s), 'رد الموديل لسه بيعدّي إجابة مكسورة بنيويًا');
+  assert(!/\/\*\s*مفيش بوابة عدد كلمات/.test(s), 'التعليق اللي بيسيب البوابة مفتوحة لسه موجود');
+  const fn = APP_SRC.slice(APP_SRC.indexOf('function lfComposeOpen('), APP_SRC.indexOf('function lfWriteQuestions('));
+  assert(fn.indexOf('minWords: 1') < 0, 'سؤال الموقف لسه minWords: 1');
+  return 'البوابة متوصّلة · رد الموديل مابيعدّيش المكسور';
 });
 
 check('P0 المصحّح: كل قاعدة وحدها صفر إنذار كاذب على أمثلة المنصة', () => {
@@ -5761,7 +5795,7 @@ check('b218/٥١: «صحّح الجملة» بترفض الكلمة الواحد
 check('b218/٥٢: الإنتاج بيفرض ٣ كلمات + فعل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const i = src.indexOf('function lfOpenJudge(');
-  const fn = src.slice(i, i + 2000);
+  const fn = src.slice(i, i + 2600);
   assert(fn.indexOf('const min = 3;') >= 0, 'الحد الأدنى لسه ١');
   assert(fn.indexOf('const tooShort') >= 0, 'مفيش بوابة طول');
   assert(fn.indexOf('const weakVerb = !hasVerb;') >= 0, 'الفعل مش إلزامي');
