@@ -20988,10 +20988,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.648';
+const APP_VER = '5.649';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd10d2249';
+const BUILD_SHA = 'db769bb3';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -24343,6 +24343,8 @@ function gzRainAnswer(ok, said, btn) {
     gzRainHud();
     if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'موصلتش لآخر موجة — جرّب تاني.', GZ.score), 700); return; }
   }
+  /* b373: هدف «الكلمات بتنزل» — ٢٠ كلمة صح = فوز */
+  if (GZ.ok >= 20) { setTimeout(() => gzEnd('خلصت الموجات ✓', 'لمّيت ' + fmt(GZ.ok) + ' كلمة صح · موجة ' + fmt(GZ.wave) + '.', GZ.score), 600); return; }
   GZ.waveDone++;
   const nextIn = ok ? 320 : 900;
   setTimeout(() => {
@@ -24655,7 +24657,8 @@ function gameSentencePool(sec) {
 }
 
 /* ================= ألعاب المهارات: الهيكل المشترك ================= */
-const GZ_SK = { gq: { hearts: 3, secs: 12 }, ord: { hearts: 3, secs: 45 }, rd: { hearts: 3, secs: 90 }, ls: { hearts: 3, secs: 12 } };
+/* b373: هدف واضح لكل لعبة — الجولة بتخلص بفوز عند الهدف، مش بس لما القلوب تخلص */
+const GZ_SK = { gq: { hearts: 3, secs: 12, goal: 10 }, ord: { hearts: 3, secs: 45, goal: 8 }, rd: { hearts: 3, secs: 90, goal: 6 }, ls: { hearts: 3, secs: 12, goal: 10 }, sg: { hearts: 3, secs: 12, goal: 10 }, ss: { hearts: 3, secs: 12, goal: 10 }, ml: { hearts: 3, secs: 0, goal: 10 } };
 function gzSkillInit() {
   const k = GZ.k;
   const conf = GZ_SK[k] || GZ_SK.gq;
@@ -24678,7 +24681,9 @@ function gzSkillInit() {
   GZ_T = setInterval(() => { if (GZ && GZ.k === k && !GZ.over) gzSkillTick(); }, 200);
 }
 function gzSkillHud() {
-  gzHud(`<span class="gzhearts">${Array.from({ length: (GZ_SK[GZ.k] || GZ_SK.gq).hearts }).map((x, i) => `<i class="${i < GZ.hearts ? 'on' : ''}">${IC.heart || ''}</i>`).join('')}</span><span class="kbd">${fmt(GZ.score)} نقطة</span>${GZ.combo > 1 ? `<span class="chip">×${arDigits(fmt(GZ.combo))}</span>` : ''}`);
+  const _g = (GZ_SK[GZ.k] || {}).goal || 0;
+  const _prog = _g ? `<span class="kbd">${fmt(Math.min(GZ.qn || 0, _g))} من ${fmt(_g)}</span>` : '';
+  gzHud(`${_prog}<span class="gzhearts">${Array.from({ length: (GZ_SK[GZ.k] || GZ_SK.gq).hearts }).map((x, i) => `<i class="${i < GZ.hearts ? 'on' : ''}">${IC.heart || ''}</i>`).join('')}</span><span class="kbd">${fmt(GZ.score)} نقطة</span>${GZ.combo > 1 ? `<span class="chip">×${arDigits(fmt(GZ.combo))}</span>` : ''}`);
 }
 function gzSkillTick() {
   if (!GZ || !GZ.qend) return;
@@ -24798,6 +24803,12 @@ function gzSkillAnswer(ok, said, btn, timeout) {
   }
   gzSkillHud();
   if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'جرّب تاني — كل جولة أسئلة جديدة.', GZ.score), 700); return; }
+  /* b373: هدف الجولة — فوز عند الوصول للهدف */
+  const _goal = (GZ_SK[GZ.k] || {}).goal || 0;
+  if (_goal && GZ.qn >= _goal) {
+    setTimeout(() => gzEnd('خلصت الجولة ✓', 'أجبت ' + fmt(GZ.qn) + ' سؤال · ' + fmt(GZ.ok) + ' صح · ' + fmt(GZ.bad) + ' غلط.', GZ.score), 700);
+    return;
+  }
   setTimeout(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1000);
 }
 

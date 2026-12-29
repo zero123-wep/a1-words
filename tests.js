@@ -6857,3 +6857,15 @@ check('b372: نص الحكم مش بينتهي برقم زيادة، وآخر ز
   assert(/\.bscr \.md\{padding-bottom:calc\(var\(--navh,75px\)/.test(css), 'مفيش مساحة أمان تحت آخر كارت');
   return 'حكم نضيف + مساحة';
 });
+
+check('b373: كل لعبة ليها هدف ونتيجة — مش القلوب بس', () => {
+  const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+  const sk = g.slice(g.indexOf('const GZ_SK'), g.indexOf('const GZ_SK') + 400);
+  ['gq', 'ord', 'rd', 'ls', 'sg', 'ss', 'ml'].forEach((k) => {
+    assert(new RegExp(k + ': \\{[^}]*goal:').test(sk), 'لعبة ' + k + ' من غير هدف');
+  });
+  assert(/if \(_goal && GZ\.qn >= _goal\)/.test(g), 'مفيش فوز عند الهدف في ألعاب المهارات');
+  assert(/if \(GZ\.ok >= 20\)/.test(g), 'مفيش هدف في «الكلمات بتنزل»');
+  assert(/gzEnd\('خلصت الجولة/.test(g), 'مفيش شاشة نتيجة للفوز');
+  return '٧ ألعاب مهارات + rain';
+});
