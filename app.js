@@ -2581,6 +2581,21 @@ function sessPos() {
     return Math.min(done + 1, sessAll());
   } catch (e) { return 1; }
 }
+/* الصور اللي جاية في الجلسة بتتحمّل مسبقًا (التالي و٢ بعده) — الصورة تبقى جاهزة لما السؤال يوصل */
+const SESS_PRE = {};
+function sessPreloadImgs() {
+  try {
+    if (!sess || !sess.q) return;
+    for (let k = sess.i + 1; k <= sess.i + 3 && k < sess.q.length; k++) {
+      const u = sess.q[k] && sess.q[k].img;
+      if (!u || SESS_PRE[u]) continue;
+      SESS_PRE[u] = 1;
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = u;
+    }
+  } catch (e) {}
+}
 function screenSession() {
   if (!sess) {
     const due = dueWords().length, fresh = Math.max(0, S.goal - due);
@@ -2622,10 +2637,13 @@ function screenSession() {
   const it = sess.q[sess.i];
   const isWord = sess.mode === 'word' || sess.mode === 'book';
   const st = isWord ? wstate(it.id) : null;
-  const label = sess.mode === 'book' ? 'دفتر الأخطاء' : sess.kind === 'review' ? 'مراجعة تذكر' : sess.kind === 'mixed' ? 'تعليم + مراجعة' : 'تعليم جديد';
+  /* جلسة الحلقة (ref) كانت بتقول «تعليم جديد» على اختبار عادي — دلوقتي اسمها الحلقة */
+  const refLabel = sess.title === 'كلمات التعلم من الصفر' ? 'كلمات الحلقة' : (sess.title || 'مراجعة');
+  const label = sess.mode === 'book' ? 'دفتر الأخطاء' : sess.mode === 'ref' ? refLabel : sess.kind === 'review' ? 'مراجعة تذكر' : sess.kind === 'mixed' ? 'تعليم + مراجعة' : 'تعليم جديد';
   /* كل كارت غير التعليم بيسأل سؤال حقيقي — السؤال هو المقياس الوحيد */
   const askKey = isWord ? String(it.id) : String(it.en);
   if (!it.teach && !(isWord && sess.mode === 'book' && bookNeedsProduce(it)) && (!sess.ask || sess.ask.key !== askKey)) sess.ask = makeAsk(it, sess, isWord);
+  sessPreloadImgs();
   return `<div class="screen" style="min-height:calc(100dvh - 96px);padding-bottom:8px;display:flex;flex-direction:column">
     <div class="between" style="margin-bottom:10px">
       <span class="chip">${sess.kind === 'learn' ? 'كلمة' : 'كارت'} ${fmt(sessPos())} من ${fmt(sessAll())}</span>
@@ -2658,6 +2676,9 @@ function screenSession() {
           /* b201: drillHtml بيرسم عدّاد تاني — لازم يقيس على الخطة زي الشريحة، وإلا «١٠ من ١٢» تحت «٨ من ١٠» */
           i: sessPos() - 1, total: sessAll(), attr: 'data-qopt', nextAttr: 'data-qnext',
           word: it.en + wHint(it), say: sayOf(it),
+          /* صورة الكلمة كبيرة فوق الكلمة الإنجليزي — والمعنى العربي بيظهر بعد الإجابة بس (مش قبلها) */
+          img: it.img || '', imgFit: it.imgFit,
+          sub: (picked !== null && !isWord) ? it.ar : '',
           q: isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح',
           opts: (a ? a.opts : []).map((o, k) => ({ text: o, state: picked === null ? '' : (k === a.a ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
           locked: picked !== null, why,
@@ -2907,7 +2928,7 @@ function zeroWordsCardsHtml(g) {
         <div class="between"><b style="font-size:15px">حلقة ${fmt(L.n || 0)}</b><span class="kbd">${fmt(done)} من ${fmt(ws.length)}</span></div>
         <div style="margin-top:8px">${ws.map((w) => `<div class="between" style="padding:5px 0;border-top:1px solid var(--line);gap:8px">
           <span style="display:flex;align-items:center;gap:8px;min-width:0">
-            ${w.img ? `<img src="${escH(w.img)}" alt="" loading="lazy" style="width:88px;height:60px;border-radius:var(--r-card);object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'};background:var(--surface2);flex:0 0 auto">` : ''}
+            ${w.img ? `<img src="${escH(w.img)}" alt="" width="88" height="60" loading="lazy" decoding="async" style="width:88px;height:60px;border-radius:var(--r-card);object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'};background:var(--surface2);flex:0 0 auto">` : ''}
             <span class="en" dir="ltr" style="font-weight:800;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;unicode-bidi:isolate">${escH(w.en)}</span>
           </span><span class="kbd">${escH(w.ar)}</span></div>`).join('')}</div>
         ${blUnlocked('zero', ep) ? `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>` : `<div class="kbd" style="margin-top:10px;font-size:14px">🔒 يتفتح بعد الحلقة ${fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0)}</div>`}
@@ -5889,9 +5910,11 @@ function drillHtml(o) {
   return `<div class="dr">
     ${segs ? `<div class="drbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${i + 1}">${segs}</div>` : ''}
     <div class="drcount">${o.countPrefix ? o.countPrefix + ' ' : ''}${fmt(i + 1)} من ${fmt(total)}${o.note ? ' · ' + o.note : ''}</div>
-    <div class="drmid">
+    <div class="drmid"${o.img ? ' style="padding:0"' : ''}>
+      ${o.img ? `<img src="${escH(o.img)}" alt="" width="150" height="100" decoding="async" style="width:150px;max-width:70%;height:100px;object-fit:${o.imgFit === 'cover' ? 'cover' : 'contain'};border-radius:var(--r-card);background:var(--surface2);border:1px solid var(--line);display:block">` : ''}
       <div class="drword${/[A-Za-z]/.test(String(o.word)) ? ' en' : ''}">${o.word}</div>
       ${o.say ? `<button class="drsay" aria-label="اسمع" data-say="${o.say}">${ico('vol', 20)}</button>` : ''}
+      ${o.sub ? `<div style="font-size:18px;font-weight:800;color:var(--ink);margin-top:-4px">${o.sub}</div>` : ''}
       ${o.q ? `<div class="drq">${o.q}</div>` : ''}
     </div>
     <div class="drfoot">
@@ -13594,8 +13617,8 @@ function bookPanelBody(L, panel, n, id) {
          لو الصورة نفسها فشلت تحميل، الإطار كله بيتشال — مفيش مربع فاضي ولا أيقونة مكسورة. */
       const aspNum = asp > 0 ? asp : 1;
       const boxW = aspNum < 1 ? 180 : Math.min(360, Math.round(180 * aspNum));
-      const drawHtml = draw ? `<div class="bwdraw"${ratio ? ` style="aspect-ratio:${ratio};width:min(100%,${boxW}px)"` : ''}><img src="${escH(draw)}" alt="${escH(w.en || '')}" loading="lazy" onerror="var b=this.parentNode;if(b)b.style.display='none'"></div>` : '';
-      const card = img ? `<img class="bwcard" src="${escH(img)}" alt="${escH(w.en || '')}" loading="lazy">` : '';
+      const drawHtml = draw ? `<div class="bwdraw"${ratio ? ` style="aspect-ratio:${ratio};width:min(100%,${boxW}px)"` : ''}><img src="${escH(draw)}" alt="${escH(w.en || '')}" loading="lazy" decoding="async" onerror="var b=this.parentNode;if(b)b.style.display='none'"></div>` : '';
+      const card = img ? `<img class="bwcard" src="${escH(img)}" alt="${escH(w.en || '')}" loading="lazy" decoding="async">` : '';
       const sentHtml = sent
         ? `<span class="bws keep-lat" dir="ltr">${String(sent.en || '').replace(new RegExp('(' + key.slice(0, Math.max(3, key.length - 1)) + '[a-z]*)', 'ig'), '<b class="bhl">$1</b>')}</span><span class="bwsa">${escH(sent.ar || '')}</span>${tag}`
         : '';
@@ -20476,7 +20499,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.738';
+const APP_VER = '5.739';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
