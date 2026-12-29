@@ -1208,6 +1208,9 @@ function gzSkillNext() {
   const k = GZ.k;
   /* b406: «الجملة الناقصة» ليها لوحتها الخاصة — gzSkillNext العام كان بيسيبها واقفة */
   if (k === 'sg' && typeof gzGapNext === 'function') { try { gzGapNext(); } catch (e) {} return; }
+  /* ت1556: الكلمة الناقصة والأصوات ليهم لوحاتهم الخاصة — من غير كده الجولة بتقف بعد أول سؤال */
+  if (k === 'ss' && typeof gzSoundsNext === 'function') { try { gzSoundsNext(); } catch (e) {} return; }
+  if (k === 'ml' && typeof gzMissingNext === 'function') { try { gzMissingNext(); } catch (e) {} return; }
   const pool = gzSkillPool(k);
   let box = document.getElementById('gqbody');
   if (!box) { /* b354: حاوية اختفت (رندر جديد) — نعيد بناء الهيكل بدل شاشة فاضية */
@@ -1244,6 +1247,8 @@ function gzSkillNext() {
     const words = String(it.en).replace(/[.؟!?]+$/, '').split(/\s+/).filter(Boolean);
     const mixed = shuffle(words.slice());
     GZ.build = [];
+    /* ت1556: القفل القديم (كلمات السؤال اللي فات) كان بيفضل — الجملة الجديدة تتقفل من أول كلمة */
+    GZ.used = [];
     box.innerHTML = `<div class="gzq">
       <p class="sub" style="text-align:center;margin-bottom:6px">رتّب الكلمات — الجملة تبدأ بحرف كبير</p>
       <div class="gorder" id="gorder" dir="ltr"></div>
@@ -1337,6 +1342,8 @@ function gzMissingInit() {
 }
 function gzMissingNext() {
   if (!GZ || GZ.over) return;
+  GZ.answered = false;   /* ت1556: القفل كان بيفضل بعد أول سؤال */
+  GZ.qn = (GZ.qn || 0) + 1;   /* ت1556: العدّاد كان واقف على صفر */
   const pool = gameWordPool().filter((w) => /^[A-Za-z]{4,12}$/.test(String(w.en || '').trim()));
   if (!pool.length) { gzEnd('مفيش كلمات', 'القسم ده مفيهوش كلمات مفردة كفاية.', GZ.score); return; }
   const w = pool[Math.floor(Math.random() * pool.length)];
@@ -1471,6 +1478,7 @@ function gzSoundPairs() {
 }
 function gzSoundsNext() {
   if (!GZ || GZ.over) return;
+  GZ.answered = false;   /* ت1556: القفل كان بيفضل بعد أول سؤال */
   const pairs = gzSoundPairs();
   if (pairs.length < 4) {
     const box0 = document.getElementById('gqbody');
@@ -1534,6 +1542,7 @@ function gzGapInit() {
 }
 function gzGapNext() {
   if (!GZ || GZ.over) return;
+  GZ.answered = false;   /* ت1556: القفل كان بيفضل بعد أول سؤال فالجولة بتقف */
   const pool = gzGapItems();
   if (pool.length < 4) { gzEnd('مفيش بنود', 'الحلقات اللي فتحتها مش فيها جمل بفراغات كفاية.', GZ.score); return; }
   const it = pool[Math.floor(Math.random() * pool.length)];

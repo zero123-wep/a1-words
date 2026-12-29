@@ -2330,12 +2330,35 @@ check('b231: مفيش تأليف كلام في المحادثة — القوال
 });
 
 check('b26: السؤال العربي بيتقرا صوتيًا بالعربي (من العربي مش من الإنجليزي)', () => {
-  assert(/callSay\(_say \|\| turn\.say, _rp\.ask\)/.test(B26.html), 'النداء مش بيبعت السؤال العربي');
+  assert(/callSay\(_say \|\| turn\.say, _q\)/.test(B26.html), 'النداء مش بيبعت السؤال العربي');
   assert(/ttsSpeak\(_arPart, 'ar'/.test(B26.html), 'مفيش قراءة عربية للسؤال');
   assert(!/callSay\(turn\.say \+ \(turn\.ask \? ' ' \+ turn\.ask : ''\)\)/.test(B26.html), 'لسه بيقرا السؤال الإنجليزي');
   assert(/_at = _raw\.search/.test(B26.html), 'فصل العربي عن الإنجليزي مش موجود في callSay');
   assert(/_enOnly \? ttsSpeak\(_enOnly, 'en'/.test(B26.html), 'الإنجليزي مايتكلمش لوحده');
   return 'callSay(en, ar) → ttsSpeak(ar, ar)';
+});
+
+check('ت1556: مفيش متغيّر مش متعرّف في رد المحادثة (_rp) ولا في الاختيار (day/S0/BL/LFG)', () => {
+  const h = B26.html;
+  assert(!/\b_rp\b/.test(h), 'لسه فيه _rp');
+  const tnt = (h.match(/\nfunction talkNewTopic\(\) \{[\s\S]*?\n\}\n/) || [''])[0];
+  assert(tnt && !/[^.\w]day\.ids/.test(tnt), 'talkNewTopic لسه بيقرأ day من غير تعريف');
+  assert(/app\.querySelectorAll\('\[data-tsayshow\]'\)[^\n]*TSAY\.shown = 1/.test(h), 'زرار «اعرض الجملة» لسه بيقرأ S0 من غير تعريف');
+  assert(!/\(BL && BL\.at/.test(h), 'بوابة خطوة الكتاب لسه بتقرأ BL من غير تعريف');
+  return 'مفيش مراجع مكسورة';
+});
+
+check('ت1556: ألعاب الأصوات والكلمة الناقصة والجملة الناقصة بتتقدّم بعد أول سؤال', () => {
+  const g = fs.readFileSync(path.join(__dirname, 'games.js'), 'utf8');
+  const fn = (name) => (g.match(new RegExp('\\nfunction ' + name + '\\(\\) \\{[\\s\\S]*?\\n\\}\\n')) || [''])[0];
+  const skn = fn('gzSkillNext');
+  assert(/k === 'ss'[^\n]*gzSoundsNext\(\)/.test(skn), 'gzSkillNext ما بيوصلش لـ gzSoundsNext للأصوات');
+  assert(/k === 'ml'[^\n]*gzMissingNext\(\)/.test(skn), 'gzSkillNext ما بيوصلش لـ gzMissingNext للكلمة الناقصة');
+  ['gzSoundsNext', 'gzMissingNext', 'gzGapNext'].forEach((n) => {
+    assert(/GZ\.answered = false/.test(fn(n)), n + ' مابيفكّش قفل الإجابة');
+  });
+  assert(/GZ\.qn = \(GZ\.qn \|\| 0\) \+ 1/.test(fn('gzMissingNext')), 'الكلمة الناقصة مابتعدّش الأسئلة');
+  return 'الجولات الثلاثة بتكمّل';
 });
 
 check('b26: بند الكلام = سؤال واحد (البند المركّب بيتقسّم)', () => {

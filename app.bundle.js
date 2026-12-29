@@ -1498,7 +1498,7 @@ let route = { name: 'home' };
 function screenCleanup() {
   try { if (typeof gzStop === 'function') gzStop(); } catch (e) {}
   try { if (typeof sndAbort === 'function') sndAbort(); } catch (e) { failNote('تنظيف الصوت', e); }
-  try { if (typeof sttStop === 'function') sttStop(); } catch (e) { failNote('تنظيف التفريغ', e); }
+  try { if (typeof sttStopRec === 'function') sttStopRec(); } catch (e) { failNote('تنظيف التفريغ', e); }
   try { if (STT_TMR) { clearTimeout(STT_TMR); STT_TMR = null; } } catch (e) {}
   try { if (AI_REC) { const r = AI_REC; AI_REC = null; try { r.stop(); } catch (e2) {} } } catch (e) {}
   try { if (GST_TIMER) { clearTimeout(GST_TIMER); GST_TIMER = null; } } catch (e) {}
@@ -1607,7 +1607,7 @@ document.addEventListener('click', (e) => {
     const id = (route && route.id) || 'reading-1';
     const at = +b.dataset.blgo;
     /* b427: أي تنقّل لقدام جوه الحلقة مقفول لحد ما الفيديو يتشاف */
-    try { if (at > (BL && BL.at != null ? BL.at : 0) && vidGate('bl', id).locked) { toast('اتفرّج على الفيديو الأول'); return; } } catch (e) {}
+    try { const _blr = blRec(id); if (at > Math.max(0, ((_blr && _blr.p) || 0) - 1) && vidGate('bl', id).locked) { toast('اتفرّج على الفيديو الأول'); return; } } catch (e) {}
     /* b366: التقدّم كان مش بيتسجل خالص — blTouch مكانش بيتنادى من أي مكان في الواجهة */
     if (at >= 0) { try { blTouch(id, at); } catch (e1) {} go('bl', { id: id, at: at }); }
     return;
@@ -8607,7 +8607,7 @@ function ytTickSave(key, pl, ended) {
     const rec = vidRec(key) || { watchedSec: 0, durationSec: 0, done: false };
     /* b445: القراءة من ورا الحارس — مفيش نداء قبل onReady ولا على مشغّل متشال */
     const cur = ytCur(key, pl);
-    const dur = ytDur(key, pl);
+    let dur = ytDur(key, pl);
     dur = dur || Number(rec.durationSec) || 0;
     /* الأقصى مش الأخير — لو رجّع الفيديو، التقدّم ماينقصش */
     /* b434: نفس قاعدة النبضة — مجموع فروق، والقفزة/الرجوع مايتحسبوش */
@@ -17254,7 +17254,7 @@ function aiSpecNorm(raw) {
   return t;
 }
 function validateReply(raw, opt) {
-  const t = aiSpecNorm(raw);
+  let t = aiSpecNorm(raw);
   if (!t) return { ok: false, why: 'رد فاضي', text: '' };
   if (t.length > AI_SPEC.max * 3) return { ok: false, why: 'رد طويل', text: t.slice(0, AI_SPEC.max * 3) };
   if (opt && opt.expect === 'json') {
@@ -18673,10 +18673,10 @@ function talkSend() {
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
-    if (_rp.ask && !talkAskedBefore(_rp.ask)) TALK.asked = (TALK.asked || []).concat([_rp.ask]).slice(-40);
+    if (_q && !talkAskedBefore(_q)) TALK.asked = (TALK.asked || []).concat([_q]).slice(-40);
     /* b70: في المحادثة الحرة بننطق السؤال بس — مش الفيدباك ومش التصحيح */
     /* b85: في المحادثة الحرة بننطق الرد كله — الإجابة الأول بعدين السؤال */
-    if (TALK.call) { if (TALK.t && TALK.t.free) callSay([talkSpeakable(_tpl.fb), _tpl.q].filter(Boolean).join(' '), ''); else callSay(_say || turn.say, _rp.ask); }
+    if (TALK.call) { if (TALK.t && TALK.t.free) callSay([talkSpeakable(_tpl.fb), _tpl.q].filter(Boolean).join(' '), ''); else callSay(_say || turn.say, _q); }
   }).catch((e) => {
     if (!TALK || done) return;
     done = true;
@@ -19510,7 +19510,7 @@ function talkNewTopic() {
   const n = talkUnlocked();
   for (let i = 0; i < n; i++) {
     const id = 's' + i;
-    if (day.ids.indexOf(id) > -1 || (S.talkGen || {})[id] || talkUsedRecent(id, 3)) continue;
+    if (talkDay().ids.indexOf(id) > -1 || (S.talkGen || {})[id] || talkUsedRecent(id, 3)) continue;
     talkGenOne(i, () => {
       if (!S.talkGen[id]) return;
       const d = talkDay();
@@ -22000,10 +22000,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.734';
+const APP_VER = '5.735';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '077aa021';
+const BUILD_SHA = 'b081ed5d';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -22549,7 +22549,7 @@ function bind() {
   }
   const tsayS = app.querySelector('[data-tsaysend]'); if (tsayS) tsayS.addEventListener('click', () => { const el = document.getElementById('tsayIn'); if (el && el.value) tsayGrade(el.value); });
   const tsayIn = app.querySelector('#tsayIn'); if (tsayIn) tsayIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (tsayIn.value) tsayGrade(tsayIn.value); } });
-  app.querySelectorAll('[data-tsayshow]').forEach((b) => b.addEventListener('click', () => { if (S0) S0.shown = 1; render(); }));
+  app.querySelectorAll('[data-tsayshow]').forEach((b) => b.addEventListener('click', () => { if (TSAY) TSAY.shown = 1; render(); }));
   app.querySelectorAll('[data-callstart]').forEach((b) => b.addEventListener('click', () => callStart(b.dataset.callstart || '')));
   app.querySelectorAll('[data-callend]').forEach((b) => b.addEventListener('click', () => { if (TALK && TALK.call) callEnd(); }));
   /* b69 P4: الهاندلر المكرر اتشال — كان بيعمل start تاني على نفس الدوسة (فوق في نفس الدالة) */
@@ -26045,6 +26045,9 @@ function gzSkillNext() {
   const k = GZ.k;
   /* b406: «الجملة الناقصة» ليها لوحتها الخاصة — gzSkillNext العام كان بيسيبها واقفة */
   if (k === 'sg' && typeof gzGapNext === 'function') { try { gzGapNext(); } catch (e) {} return; }
+  /* ت1556: الكلمة الناقصة والأصوات ليهم لوحاتهم الخاصة — من غير كده الجولة بتقف بعد أول سؤال */
+  if (k === 'ss' && typeof gzSoundsNext === 'function') { try { gzSoundsNext(); } catch (e) {} return; }
+  if (k === 'ml' && typeof gzMissingNext === 'function') { try { gzMissingNext(); } catch (e) {} return; }
   const pool = gzSkillPool(k);
   let box = document.getElementById('gqbody');
   if (!box) { /* b354: حاوية اختفت (رندر جديد) — نعيد بناء الهيكل بدل شاشة فاضية */
@@ -26081,6 +26084,8 @@ function gzSkillNext() {
     const words = String(it.en).replace(/[.؟!?]+$/, '').split(/\s+/).filter(Boolean);
     const mixed = shuffle(words.slice());
     GZ.build = [];
+    /* ت1556: القفل القديم (كلمات السؤال اللي فات) كان بيفضل — الجملة الجديدة تتقفل من أول كلمة */
+    GZ.used = [];
     box.innerHTML = `<div class="gzq">
       <p class="sub" style="text-align:center;margin-bottom:6px">رتّب الكلمات — الجملة تبدأ بحرف كبير</p>
       <div class="gorder" id="gorder" dir="ltr"></div>
@@ -26174,6 +26179,8 @@ function gzMissingInit() {
 }
 function gzMissingNext() {
   if (!GZ || GZ.over) return;
+  GZ.answered = false;   /* ت1556: القفل كان بيفضل بعد أول سؤال */
+  GZ.qn = (GZ.qn || 0) + 1;   /* ت1556: العدّاد كان واقف على صفر */
   const pool = gameWordPool().filter((w) => /^[A-Za-z]{4,12}$/.test(String(w.en || '').trim()));
   if (!pool.length) { gzEnd('مفيش كلمات', 'القسم ده مفيهوش كلمات مفردة كفاية.', GZ.score); return; }
   const w = pool[Math.floor(Math.random() * pool.length)];
@@ -26308,6 +26315,7 @@ function gzSoundPairs() {
 }
 function gzSoundsNext() {
   if (!GZ || GZ.over) return;
+  GZ.answered = false;   /* ت1556: القفل كان بيفضل بعد أول سؤال */
   const pairs = gzSoundPairs();
   if (pairs.length < 4) {
     const box0 = document.getElementById('gqbody');
@@ -26371,6 +26379,7 @@ function gzGapInit() {
 }
 function gzGapNext() {
   if (!GZ || GZ.over) return;
+  GZ.answered = false;   /* ت1556: القفل كان بيفضل بعد أول سؤال فالجولة بتقف */
   const pool = gzGapItems();
   if (pool.length < 4) { gzEnd('مفيش بنود', 'الحلقات اللي فتحتها مش فيها جمل بفراغات كفاية.', GZ.score); return; }
   const it = pool[Math.floor(Math.random() * pool.length)];
