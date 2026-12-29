@@ -195,7 +195,7 @@
   {
    "q": "What was Reza doing at the start of the story?",
    "options": [
-    "His math homework",
+    "His maths homework",
     "His art homework",
     "A drawing of a face",
     "Reading a book about art"
@@ -205,7 +205,7 @@
   {
    "q": "Why does grandma say Reza needs to study lines?",
    "options": [
-    "Because math is important",
+    "Because maths is important",
     "Because artists are famous",
     "Because everything you draw has lines",
     "Because his teacher said so"
@@ -217,7 +217,7 @@
    "options": [
     "Math is boring",
     "Art and lines are connected",
-    "Artists do not need math",
+    "Artists do not need maths",
     "He should stop drawing"
    ],
    "a": 1
@@ -523,7 +523,7 @@
    "a": 1
   },
   {
-   "q": "What color are the monster's eyes?",
+   "q": "What colour are the monster's eyes?",
    "options": [
     "Green",
     "Black",
@@ -545,7 +545,7 @@
  ],
  "writing-3": [
   {
-   "q": "What is the writer's favorite painting?",
+   "q": "What is the writer's favourite painting?",
    "options": [
     "A big house",
     "A blue bird",
@@ -587,7 +587,7 @@
    "a": 0
   },
   {
-   "q": "What color are Julie's shoes?",
+   "q": "What colour are Julie's shoes?",
    "options": [
     "Blue",
     "White",
@@ -737,7 +737,7 @@
  ],
  "writing-9": [
   {
-   "q": "What is the writer's favorite sport?",
+   "q": "What is the writer's favourite sport?",
    "options": [
     "Football",
     "Basketball",

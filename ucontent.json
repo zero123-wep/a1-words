@@ -102,7 +102,7 @@
       "am"
      ],
      "a": 0,
-     "why": "he = is، والنفي is not."
+     "why": "he = is ، والنفي is not."
     },
     {
      "q": "We ___ students.",
@@ -1628,7 +1628,7 @@
       "واحد"
      ],
      "a": 0,
-     "why": "«two brothers» = أخين."
+     "why": "«two brothers» = أخوين."
     },
     {
      "say": "The ticket is thirty pounds.",
@@ -1936,8 +1936,8 @@
       "تمنها عشرة جنيه."
      ],
      [
-      "It costs ten pounds.",
-      "تمنها عشرة جنيه."
+      "It costs two pounds.",
+      "تمنها جنيهين."
      ]
     ]
    },
@@ -3045,7 +3045,7 @@
    ],
    "title": "حروف الجر مع الوقت: in / on / at",
    "explain": [
-    "بناخد in مع الشهور والسنين وفترات اليوم: in August، in the morning.",
+    "بناخد in مع الشهور والسنين وفترات اليوم: in August ، in the morning.",
     "بناخد on مع الأيام والتواريخ: on Monday. وبناخد at مع الساعة: at seven."
    ],
    "table": {
@@ -4012,7 +4012,7 @@
    "title": "التكرار: how often + once / twice / three times",
    "explain": [
     "بنسأل عن التكرار بـ How often do you study?",
-    "الرد بـ once أو twice أو three times، وبعدهن a week أو a day."
+    "الرد بـ once أو twice أو three times ، وبعدهن a week أو a day."
    ],
    "table": {
     "head": [
@@ -4481,8 +4481,8 @@
    ],
    "title": "المفرد والجمع + have / has",
    "explain": [
-    "بعد الأرقام الاسم بيبقى جمع: two brothers، three children.",
-    "بناخد have مع الضمائر: I، you، we، they. وبناخد has مع: he، she، it."
+    "بعد الأرقام الاسم بيبقى جمع: two brothers ، three children.",
+    "بناخد have مع الضمائر: I ، you ، we ، they. وبناخد has مع: he ، she ، it."
    ],
    "table": {
     "head": [
@@ -4515,7 +4515,7 @@
      "say": "I have one brother and two sisters.",
      "q": "عنده كام أخ وأخت؟",
      "opts": [
-      "أخين وأخت",
+      "أخوين وأخت",
       "أخ واحد وأختين",
       "٣ أخوات"
      ],
@@ -4945,7 +4945,7 @@
    ],
    "title": "be + صفة + حرف جر ثابت",
    "explain": [
-    "تعبيرات ثابتة: be married to، be good at، be interested in.",
+    "تعبيرات ثابتة: be married to ، be good at ، be interested in.",
     "الاسم الجمع بياخد فعل من غير s: My neighbours live next door."
    ],
    "table": {
@@ -5425,7 +5425,7 @@
    ],
    "title": "ضمائر الفاعل والمفعول + أدوات الاستفهام",
    "explain": [
-    "ضمائر الفاعل: I، he، she، they. وضمائر المفعول: me، him، her، them.",
+    "ضمائر الفاعل: I ، he ، she ، they. وضمائر المفعول: me ، him ، her ، them.",
     "أدوات السؤال: who للشخص، where للمكان، whose للملكية، why للسبب."
    ],
    "table": {
@@ -5541,7 +5541,7 @@
     ],
     [
      "us",
-     "احنا (مفعول)"
+     "إحنا (مفعول)"
     ]
    ],
    "items": [
@@ -6294,8 +6294,8 @@
    ],
    "title": "أفعال شائعة وتعبيراتها الثابتة",
    "explain": [
-    "تعبيرات ثابتة: have breakfast، do homework، go to bed.",
-    "مع الضمائر he، she، it الفعل بياخد s: He does his homework."
+    "تعبيرات ثابتة: have breakfast ، do homework ، go to bed.",
+    "مع الضمائر he ، she ، it الفعل بياخد s: He does his homework."
    ],
    "table": {
     "head": [
@@ -6641,8 +6641,8 @@
   "grammar": {
    "title": "الماضي البسيط: فعل + ed / الأفعال الشاذة",
    "explain": [
-    "الأفعال المنتظمة بنزود ed: visit → visited، pick up → picked up.",
-    "الأفعال الشاذة ليها شكل تاني: get up → got up، fall → fell، fly → flew."
+    "الأفعال المنتظمة بنزود ed: visit → visited ، pick up → picked up.",
+    "الأفعال الشاذة ليها شكل تاني: get up → got up ، fall → fell ، fly → flew."
    ],
    "table": {
     "head": [
@@ -7111,7 +7111,7 @@
   }
  },
  "u16": {
-  "mission": "تتكلم بأفعال شائعة زي ask for، wait for، let، وتعرف إمتى تقول can، must، should.",
+  "mission": "تتكلم بأفعال شائعة زي ask for ، wait for ، let ، وتعرف إمتى تقول can ، must ، should.",
   "grammar": {
    "title": "أفعال شائعة: ask for / wait for / listen to + let",
    "explain": [
@@ -8134,7 +8134,7 @@
    ],
    "title": "المضارع البسيط: الفعل + s",
    "explain": [
-    "مع الضمائر he، she، it بنزود s على الفعل: owns، rents، lives.",
+    "مع الضمائر he ، she ، it بنزود s على الفعل: owns ، rents ، lives.",
     "النفي بـ doesn't وبعده الفعل الأصلي: He doesn't own a car."
    ],
    "table": {
@@ -9030,8 +9030,8 @@
    ],
    "title": "الجمع بـ es + a / an / some",
    "explain": [
-    "الكلمات اللي بتخلص بـ o أو s أو ch بنضيف es: tomatoes، potatoes.",
-    "بناخد an قبل صوت متحرك، وsome في الطلب."
+    "الكلمات اللي بتخلص بـ o أو s أو ch بنضيف es: tomatoes ، potatoes.",
+    "بناخد an قبل صوت متحرك، و some في الطلب."
    ],
    "table": {
     "head": [
@@ -9463,7 +9463,7 @@
    "title": "الماضي البسيط: had + الجمع بـ es",
    "explain": [
     "للماضي بنستخدم had مع الأكل: We had dinner last night.",
-    "الجمع بـ es زي ما اتعلمنا: tomatoes، potatoes."
+    "الجمع بـ es زي ما اتعلمنا: tomatoes ، potatoes."
    ],
    "table": {
     "head": [
@@ -9477,7 +9477,7 @@
      ],
      [
       "I'd like two tomatoes, please.",
-      "عايز طماطميتين لو سمحت."
+      "عايز طماطمتين لو سمحت."
      ],
      [
       "There are three potatoes on the table.",
@@ -9903,8 +9903,8 @@
    ],
    "title": "كلمات الجمع الدايم: jeans / trousers / glasses",
    "explain": [
-    "شوية كلمات جمع دايمًا وبتاخد فعل جمع: jeans، trousers، glasses.",
-    "بناخد these مع الجمع، وa مع المفرد."
+    "شوية كلمات جمع دايمًا وبتاخد فعل جمع: jeans ، trousers ، glasses.",
+    "بناخد these مع الجمع، و a مع المفرد."
    ],
    "table": {
     "head": [
@@ -10609,7 +10609,7 @@
      "why": "اللون.",
      "ar": "لوني المفضل أزرق — ⁦(c_____)⁩",
      "alt": [
-      "color"
+      "colour"
      ]
     },
     {
@@ -10681,7 +10681,7 @@
      "tip": "«put on» + الهدوم."
     },
     {
-     "q": "انت في محل. اطلب تقلع الجاكيت وتقيس واحد تاني.",
+     "q": "أنت في محل. اطلب تقلع الجاكيت وتقيس واحد تاني.",
      "model": "Can I take off this jacket and try on the blue one, please?",
      "ar": "ممكن أقلع الجاكيت ده وأقيس الأزرق، لو سمحت؟",
      "tip": "take off = يقلع · try on = يقيس."
@@ -10784,8 +10784,8 @@
    ],
    "title": "جمع شاذ: feet / teeth + should + فعل مجرد",
    "explain": [
-    "جمع foot = feet، وجمع tooth = teeth.",
-    "بعد should وmust الفعل بيبقى مجرد: should drink، must exercise."
+    "جمع foot = feet ، وجمع tooth = teeth.",
+    "بعد should و must الفعل بيبقى مجرد: should drink ، must exercise."
    ],
    "table": {
     "head": [
@@ -12542,7 +12542,7 @@
    ],
    "title": "by / on + المواصلات",
    "explain": [
-    "بناخد by مع وسيلة المواصلات: by plane، by train، by bus.",
+    "بناخد by مع وسيلة المواصلات: by plane ، by train ، by bus.",
     "تعبير ثابت: on foot = ماشي."
    ],
    "table": {
@@ -13443,7 +13443,7 @@
    ],
    "title": "التسوق: does / can / I'd like to + فعل مجرد",
    "explain": [
-    "بعد does وcan الفعل بيرجع لأصله: does it cost، can I try.",
+    "بعد does و can الفعل بيرجع لأصله: does it cost ، can I try.",
     "بعد I'd like to الفعل بيبقى مجرد: I'd like to buy this."
    ],
    "table": {
@@ -16311,8 +16311,8 @@
    ],
    "title": "enjoy / hate + فعل + ing",
    "explain": [
-    "بعد enjoy وhate الفعل بياخد ing: enjoy playing، hates playing.",
-    "مع he وshe وit الفعل بياخد s: He plays football."
+    "بعد enjoy و hate الفعل بياخد ing: enjoy playing ، hates playing.",
+    "مع he و she و it الفعل بياخد s: He plays football."
    ],
    "table": {
     "head": [
@@ -16723,7 +16723,7 @@
    "title": "prefer A to B + how often + الظروف",
    "explain": [
     "للمقارنة بين حاجتين بنقول prefer A to B.",
-    "الظرف بيوصف الفعل: usually، never، always — والصفة بتوصف الاسم."
+    "الظرف بيوصف الفعل: usually ، never ، always — والصفة بتوصف الاسم."
    ],
    "table": {
     "head": [
@@ -17959,7 +17959,7 @@
    ],
    "title": "many / much + الصفة قبل الاسم",
    "explain": [
-    "many مع المعدود: many friends، وmuch مع غير المعدود: much water.",
+    "many مع المعدود: many friends ، و much مع غير المعدود: much water.",
     "الصفة بتيجي قبل الاسم: a very kind girl."
    ],
    "table": {
@@ -18349,7 +18349,7 @@
      "card": {}
     },
     {
-     "q": "The lesson was ___ . I learnt a lot.",
+     "q": "The lesson was ___. I learnt a lot.",
      "opts": [
       "interesting",
       "interested",
@@ -18371,7 +18371,7 @@
    ],
    "title": "-ing / -ed + الظرف really",
    "explain": [
-    "الحاجة اللي بتعجبنا بـ ing: an amazing film، والشخص اللي حاسس بـ ed: I am interested.",
+    "الحاجة اللي بتعجبنا بـ ing: an amazing film ، والشخص اللي حاسس بـ ed: I am interested.",
     "بنقوّي الصفة بالظرف: really easy."
    ],
    "table": {
@@ -18786,7 +18786,7 @@
    ],
    "title": "حروف الجر: in / on / at",
    "explain": [
-    "on للسطح والأيام: on the table، on Friday.",
+    "on للسطح والأيام: on the table ، on Friday.",
     "in للمدينة أو البلد: I live in Cairo."
    ],
    "table": {
@@ -19196,7 +19196,7 @@
    ],
    "title": "الروابط: because / so / but",
    "explain": [
-    "because + السبب، وso + النتيجة.",
+    "because + السبب، و so + النتيجة.",
     "but للتناقض بين حاجتين."
    ],
    "table": {
@@ -19576,7 +19576,7 @@
      "why": "«a difference» اسم مفرد."
     },
     {
-     "q": "She gave me a lot of ___ .",
+     "q": "She gave me a lot of ___.",
      "opts": [
       "advices",
       "advice",
@@ -19985,7 +19985,7 @@
      "why": "«a lot of» مع الجمع."
     },
     {
-     "q": "I do my shopping ___ .",
+     "q": "I do my shopping ___.",
      "opts": [
       "online",
       "on line",
@@ -19998,7 +19998,7 @@
    "title": "on the internet + a lot of + online shopping",
    "explain": [
     "تعبير ثابت: on the internet.",
-    "a lot of + جمع، وonline + اسم: online shopping."
+    "a lot of + جمع، و online + اسم: online shopping."
    ],
    "table": {
     "head": [
