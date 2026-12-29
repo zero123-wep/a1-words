@@ -6961,3 +6961,13 @@ check('b382: وقت التذكير ٢٤ ساعة في الخانة وسطر ال
   assert(!/ص|م\b/.test(fn('19:00')), 'لسه فيه ص/م');
   return '٢٤ ساعة';
 });
+
+check('b383: حالة الإشعارات من الاشتراك مش من الصلاحية + إعادة تسجيل تلقائي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/pushManager\.getSubscription\(\)/.test(src), 'مفيش قراءة للاشتراك');
+  assert(/if \(!sub\) sub = await reg\.pushManager\.subscribe/.test(src), 'مفيش إعادة تسجيل تلقائي');
+  assert(/PUSH_SUB_OK === false/.test(src), 'الحالة لسه من الصلاحية بس');
+  assert(/if \(!PUSH_CHECKED\) \{ PUSH_CHECKED = true; pushEnsure\(\)/.test(src), 'مفيش نداء مرة واحدة في الفتح');
+  assert(/await pushSendSubscribe\(sub\)/.test(src), 'مفيش إرسال الاشتراك للسيرفر (upsert)');
+  return 'اشتراك + إعادة تسجيل';
+});

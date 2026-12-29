@@ -4559,30 +4559,26 @@ function dailyCard() {
       <button class="btn primary" id="dailySave" style="flex:1;padding:11px">احفظ</button>
       ${on ? `<button class="btn" id="dailyOff" style="flex:none;padding:11px 14px;background:transparent;border:0;box-shadow:none;color:var(--muted);font-weight:700;font-size:13px">اقفل التذكير</button>` : ''}
     </div>
-    <p class="kbd" id="dailyState" style="margin-top:8px;line-height:1.9">${on ? 'التذكير مفعّل كل يوم الساعة <span class="en" dir="ltr">' + dailyClockAr(d.hhmm) + '</span>' : 'مفيش تذكير'}</p>
+    <p class="kbd" id="dailyState" style="margin-top:8px;line-height:1.9">${on ? 'التذكير مفعّل كل يوم الساعة <span class="keep-lat en" dir="ltr">' + dailyClockAr(d.hhmm) + '</span>' : 'مفيش تذكير'}</p>
   </div>`;
 }
 function pushSupported() {
   try { return !!(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); } catch (e) { return false; }
 }
+/* b383: الحالة من الاشتراك الفعلي مش من الصلاحية — اشتراك ميت والصلاحية granted = المستخدم مش واخد باله */
+let PUSH_SUB_OK = null;
+let PUSH_CHECKED = false;
 function pushStateText() {
   if (!pushSupported()) return 'المتصفح ده مش بيدعم الإشعارات.';
   let perm = 'default';
   try { perm = Notification.permission; } catch (e) {}
-  let on = '';
-  try { on = localStorage.getItem(PUSH_ON_KEY) || ''; } catch (e) {}
   if (perm === 'denied') return 'الإشعارات مرفوضة من إعدادات المتصفح — لازم تسمح بها من هناك.';
-  if (perm === 'granted' && on) return 'الإشعارات شغالة على الجهاز ده.';
-  if (perm === 'granted') return 'مسموح — دوس الزرار عشان نكمّل التفعيل.';
+  if (perm === 'granted' && PUSH_SUB_OK === false) return 'الإشعارات اتفصلت من المتصفح — دوس الزرار عشان نرجّعها.';
+  if (perm === 'granted' && PUSH_SUB_OK === true) return 'الإشعارات شغالة على الجهاز ده.';
+  if (perm === 'granted') return 'بنتأكد من الاشتراك…';
   return 'لسه مفعّلتش. دوس الزرار ووافق على الإشعارات.';
 }
-async function enablePush() {
-  if (!pushSupported()) return { ok: false, reason: 'unsupported' };
-  const perm = await Notification.requestPermission();
-  if (perm !== 'granted') return { ok: false, reason: perm };
-  const reg = await navigator.serviceWorker.ready;
-  let sub = await reg.pushManager.getSubscription();
-  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(VAPID_PUBLIC) });
+async function pushSendSubscribe(sub) {
   const j = sub.toJSON();
   const r = await fetch(PUSH_URL, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -4592,7 +4588,37 @@ async function enablePush() {
       subscription: { endpoint: j.endpoint, keys: j.keys }
     })
   });
-  const out = await r.json();
+  return await r.json();
+}
+/* b383: تأكيد/إعادة تسجيل الاشتراك — بيتنادى مرة واحدة كل فتح */
+async function pushEnsure() {
+  try {
+    if (!pushSupported()) { PUSH_SUB_OK = false; return false; }
+    let perm = 'default';
+    try { perm = Notification.permission; } catch (e) {}
+    if (perm !== 'granted') { PUSH_SUB_OK = false; return false; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    /* اشتراك مات (٤١٠) والصلاحية لسه granted: بنسجّله تاني من غير أي ضغطة */
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(VAPID_PUBLIC) });
+    /* موجود: بنبعته تاني عشان صف السيرفر يفضل محدَّث (upsert عندهم) */
+    await pushSendSubscribe(sub);
+    PUSH_SUB_OK = true;
+    try { localStorage.setItem(PUSH_ON_KEY, '1'); } catch (e) {}
+    return true;
+  } catch (e) {
+    PUSH_SUB_OK = false;
+    return false;
+  }
+}
+async function enablePush() {
+  if (!pushSupported()) return { ok: false, reason: 'unsupported' };
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') return { ok: false, reason: perm };
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(VAPID_PUBLIC) });
+  const out = await pushSendSubscribe(sub);
   if (out && out.ok) { try { localStorage.setItem(PUSH_ON_KEY, '1'); } catch (e) {} }
   return out;
 }
@@ -21117,7 +21143,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.661';
+const APP_VER = '5.663';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -22291,6 +22317,8 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     }
   }
   /* b375: زرار الإشعارات — لازم الندايا جوه ضغطة الزرار */
+  /* b383: الحالة بقت من الاشتراك — نحدّثها أول ما الشاشة تفتح */
+  if (!PUSH_CHECKED) { PUSH_CHECKED = true; pushEnsure().then(() => { try { if (route && route.name === 'settings') render(); } catch (e) {} }); }
   const pb = $('#pushBtn');
   if (pb) pb.addEventListener('click', async () => {
     const st = $('#pushState');
@@ -22370,6 +22398,8 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
 }
 
 /* ---------- boot ---------- */
+/* b383: مرة واحدة كل فتح — تأكيد اشتراك الإشعارات وإعادة تسجيله لو مات */
+setTimeout(() => { try { if (!PUSH_CHECKED) { PUSH_CHECKED = true; pushEnsure(); } } catch (e) {} }, 2500);
 /* b367: لو مسح السحابة فشل قبل كده، بنعيده في أول إقلاع قبل أي سحب */
 try {
   if (S && S.resetPending && typeof cloudWipeAll === 'function' && typeof CloudAuth !== 'undefined' && CloudAuth.session && CloudAuth.session()) {
