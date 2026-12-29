@@ -2189,6 +2189,17 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 #talkIn, .svsearch input, #sentQ, #gzin, input.inp, input.dictin, textarea.dictin{font-size:16px}
 /* b437: أي خانة إدخال على الموبايل ١٦px على الأقل — أقل من كده المتصفح بيعمل زوم لوحده */
 @media (max-width:560px){input,textarea,select{font-size:16px}}
+
+/* b1642 — تصميم موحّد: ترتيب الألعاب من فوق، من غير فراغ ميت */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--tap:44px}
+.gboss{min-height:0;height:auto;margin-bottom:0}
+.gzq{min-height:0;justify-content:flex-start;padding-top:var(--sp-2)}
+.gqbody,.gboss .gtiles,.gboss .gtiles2{justify-content:flex-start}
+#gqbody{margin-top:var(--sp-3)}
+.gqtimer{height:8px;margin-top:var(--sp-2)}
+.gopt,#app button.gopt{min-height:var(--tap)}
+.gzq .sub{margin:0 0 var(--sp-3);line-height:1.5}
+.gzq>.sub{font-size:18px;font-weight:800;color:var(--ink);text-align:center}
 </style>
 </head>
 <body>
@@ -2196,7 +2207,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=0ea57634"></script>
-<script src="./app.bundle.js?v=0ea57634"></script>
+<script src="./data.js?v=62fe4817"></script>
+<script src="./app.bundle.js?v=62fe4817"></script>
 </body>
 </html>
