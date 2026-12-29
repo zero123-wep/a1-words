@@ -4258,6 +4258,15 @@ function render() {
   if (S && S.signingOut) return;
   renderCore();
   try { syncNavH(); } catch (e) {}
+  /* b397: المحادثة كانت بتفتح على أول رسالة، ومؤشر «بيفكر…» بيقعد تحت شريط التنقل —
+     السكرول لآخر الشات بعد كل رسم بيصلّح الاتنين */
+  try {
+    if (/^#\/(talk|chat)/.test(location.hash || '')) {
+      const log = document.querySelector('.tlog');
+      if (log) log.scrollTop = log.scrollHeight;
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+  } catch (e) {}
   try { fixArabicDigits(); } catch (e) {}
   try { chipDigits(document.getElementById('app') || document.body); } catch (e) {}
   try { fixA1Tokens(); } catch (e) {}
@@ -4398,9 +4407,9 @@ function accountCard() {
   /* b222: كان ' · فيه …' والفاصل قبله في القالب → «لسه · · فيه ١» */
   const pend = (typeof SyncQueue !== 'undefined' && SyncQueue.size()) ? 'فيه ' + cnt(SyncQueue.size(), 'تغيير') + ' لسه ما اتزامنش' : 'كله متزامن ✓';
   return `<div class="card" style="margin-top:10px;padding:13px 14px">
-    <div class="between" style="gap:8px">
-      <span class="kbd" style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis"><bdi dir="ltr" style="unicode-bidi:isolate">${escH(mail)}</bdi></span>
-      <span class="kbd" style="font-size:11px;flex:none">${last ? 'آخر مزامنة ' + last : 'لسه'} · ${pend}</span>
+    <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+      <span class="kbd" style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><bdi dir="ltr" style="unicode-bidi:isolate">${escH(mail)}</bdi></span>
+      <span class="kbd" style="font-size:11px;opacity:.85">${last ? 'آخر مزامنة ' + last : 'لسه'} · ${pend}</span>
     </div>
     <div style="display:flex;gap:6px;margin-top:9px">
       <button class="btn ghost" data-acc="sync" style="flex:1;padding:8px;font-size:12px">زامن</button>
@@ -5562,7 +5571,7 @@ function deckHtml(n, list) {
   const pct = total ? Math.round(((i + 1) / total) * 100) : 0;
   /* b58: كان data-deck هنا، والمعالج العام [data-deck] بيبدأ تدريب → #/session. الاسم بقى خاص بالكارت */
   /* b60: دوسة في أي حتة من الشاشة تقلب الترجمة (ما عدا الأزرار) */
-  return `<div class="screen" data-deckshelf="${n}" data-decktap="1" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+  return `<div class="screen" data-deckshelf="${n}" data-decktap="1" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
     <div class="between" style="margin-bottom:6px">
       <button class="backbtn" data-go="sent">${ico('chev', 15)} المكتبة</button>
       <div style="display:flex;align-items:center;gap:8px">
@@ -19933,7 +19942,7 @@ function chatSkinHtml(n, c) {
   const header = (extra) => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${back}<div style="flex:1;min-width:0;text-align:right"><div style="font-size:15px;font-weight:800">${(t && t.free) || TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div class="keepar" style="font-size:11.5px;color:var(--muted);font-weight:700">${ltr('A1')} · ${arNum(talkWordsOf(t).length)} كلمة${arNumText(talkProgressText(t))}</div></div>${extra || ''}</div>`;
 
   if (n === 1) {
-    return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+    return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
       ${header()}
       ${talkProgBar(t)}
       <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px;${(TALK.msgs || []).length ? '' : 'justify-content:center'}">
@@ -19952,7 +19961,7 @@ function chatSkinHtml(n, c) {
   }
   if (n === 2) {
     const tips = ['استخدم كلمة من دول', 'جملة قصيرة تكفي'];
-    return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+    return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
       ${header()}
       <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center">
         <div class="en" dir="ltr" style="font-size:22px;font-weight:800;line-height:1.45;color:var(--ink)">${escH(teacherLine)}${askHtml}</div>
@@ -19968,7 +19977,7 @@ function chatSkinHtml(n, c) {
     </div>`;
   }
   if (n === 3) {
-    return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0;background:linear-gradient(180deg,var(--tint-amber),transparent 42%)">
+    return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px);background:linear-gradient(180deg,var(--tint-amber),transparent 42%)">
       ${header()}
       <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 0 10px">
         <div class="card" style="padding:14px;border-radius:var(--r-row);border:1px solid var(--tint-violet-line);background:var(--surface);box-shadow:0 10px 24px -20px rgba(23,16,51,.5)">
@@ -19988,7 +19997,7 @@ function chatSkinHtml(n, c) {
   if (n === 4) {
     const step = TALK.st === 'listen' ? 1 : (TALK.msgs.filter((m) => m.role === 'user').length ? 3 : 2);
     const pill = (i, label) => `<span style="flex:1;text-align:center;font-size:12px;font-weight:800;padding:9px 6px;border-radius:var(--r-pill);${i === step ? 'background:var(--violet);color:#fff' : 'background:var(--surface2);color:var(--ink2)'}">${fmt(i)} ${label}</span>`;
-    return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+    return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
       ${header()}
       <div style="display:flex;gap:6px;margin-bottom:12px">${pill(1, 'اسمع')}${pill(2, 'رد')}${pill(3, 'صحّح')}</div>
       <div style="flex:1;display:flex;flex-direction:column;gap:12px">
@@ -20007,7 +20016,7 @@ function chatSkinHtml(n, c) {
       ${c.tail}
     </div>`;
   }
-  return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+  return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
     <div style="background:linear-gradient(160deg,var(--tint-violet),var(--tint-mint));border-radius:0 0 var(--r-card) var(--r-card);padding:12px 14px 16px;margin:0 -14px">
       ${header()}
       <div class="en" dir="ltr" style="font-size:19px;font-weight:800;text-align:left;line-height:1.45;color:var(--ink);margin-bottom:6px">${escH(teacherLine)}${askHtml}</div>
@@ -20196,7 +20205,7 @@ function screenTalk() {
      فالرد يبان فوق الرسايل والرسالة الأخيرة تختفي من مكانها. الكارت اتشال خلاص. */
   const _skinBubbles = TALK.msgs.map((m) => (m.role === 'user' ? userOf(m) : bubbleOf(m))).join('');
   if (_cs) return chatSkinHtml(_cs, { t: t, back: back, bubbles: _skinBubbles, busyHtml: busyHtml, greet: greetHtml ? talkGreet(t) : null, lastA: null, inputBar: inputBar, tail: tail, help: chatHelp(t) });
-  if (skin === 'a') return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+  if (skin === 'a') return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
     ${head}${wordsBox}
     ${TALK.call ? callBar() : ''}
     <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px">
@@ -20214,7 +20223,7 @@ function screenTalk() {
   </div>`;
 
   /* ===== ب · تبادل مركّز: آخر جملة في كارت كبير، والميك تحته مباشرة ===== */
-  if (skin === 'b') return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+  if (skin === 'b') return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
     ${head}${wordsBox}
     <div style="display:flex;gap:6px;overflow:auto;padding:6px 0 10px;opacity:.55">
       ${TALK.msgs.slice(-6).map((m) => `<span class="kbd" dir="ltr" style="flex:none;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface2);border-radius:9px;padding:5px 8px;font-size:10.5px">${escH(talkChip(m))}</span>`).join('')}
@@ -20242,7 +20251,7 @@ function screenTalk() {
         <span class="en" dir="ltr" style="display:block;font-size:14.5px;font-weight:800">${escH(m.say || m.content || '')}</span>
         ${m.ask ? `<span class="en" dir="ltr" style="display:block;font-size:13.5px;font-weight:700;margin-top:4px;color:var(--violet)">${escH(m.ask)}</span>` : ''}
       </div></div>`;
-  return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
+  return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
     ${head}
     ${TALK.call ? callBar() : ''}
     <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0 10px;background:var(--sunken);border-radius:var(--r-row);padding-inline:8px">
@@ -21234,7 +21243,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.678';
+const APP_VER = '5.679';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
