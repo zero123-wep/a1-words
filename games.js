@@ -196,21 +196,22 @@ function gzSave(k, score) {
    «كلمات الكتاب» = WORDS ناقص كلمات التعلم من الصفر، و«التعلم من الصفر» = zeroWordList().
    نفس الدوال اللي الصفحة بتحسب بيها، فمفيش رقمين ل نفس الحاجة. */
 function gameSec(sec) {
+  /* مصدر واحد: وضع الشغل. «book» = كل محتوى الكتاب (الحلقات كلها)، «platform» = محتوى المنصة بس.
+     «zero» القديمة كانت حلقة الصفر في الكتاب، فبقت جزء من الكتاب */
   const v = String(sec || '');
-  if (v === 'book' || v === 'zero') return v;
-  /* b384: مصدر واحد — وضع الشغل. «الكتاب» = دروس الكتاب، «المنصة» = بنك المنصة (الصفر) */
-  try { if (typeof workMode === 'function') return workMode() === 'book' ? 'book' : 'zero'; } catch (e) {}
-  try { return S.wordSec === 'zero' ? 'zero' : 'book'; } catch (e) { return 'book'; }
+  if (v === 'book' || v === 'zero') return 'book';
+  if (v === 'platform') return 'platform';
+  try { return inBookMode() ? 'book' : 'platform'; } catch (e) { return 'platform'; }
 }
 function gameWordPool(sec) {
   try { regWords(); } catch (e) {}
   const S1 = gameSec(sec);
-  const zb = (typeof zeroBankIds === 'function') ? zeroBankIds() : {};
   let list = [];
   try {
-    list = S1 === 'zero'
-      ? zeroWordList().slice()
-      : WORDS.filter((w) => !zb[w.id]).map((w) => ({ id: w.id, en: w.en, ar: w.ar, pr: w.pr, t: w.t, ta: w.ta, src: 'منصة' }));
+    /* وضع الكتاب: كلمات الحلقات بس · وضع المنصة: كلمات المنصة بس */
+    list = S1 === 'book'
+      ? bookWordRows().slice()
+      : WORDS.map((w) => ({ id: w.id, en: w.en, ar: w.ar, pr: w.pr, t: w.t, ta: w.ta, src: 'منصة' }));
   } catch (e) { list = []; }
   const out = [], seen = {};
   list.forEach((w) => {
@@ -220,22 +221,9 @@ function gameWordPool(sec) {
     const k = en.toLowerCase().replace(/\s+/g, ' ');
     if (seen[k]) return;
     seen[k] = 1;
-    out.push({ id: w.id, en: en, ar: ar, pr: w.pr || '', t: w.t || (S1 === 'zero' ? 'التعلم من الصفر' : 'كتاب'), src: w.src || (S1 === 'zero' ? 'من الصفر' : 'منصة'), ep: w.ep || '', book: true, sec: S1 });
+    out.push({ id: w.id, en: en, ar: ar, pr: w.pr || '', t: w.t || (S1 === 'book' ? 'كتاب' : 'منصة'), src: w.src || (S1 === 'book' ? 'من الكتاب' : 'منصة'), ep: w.ep || '', book: S1 === 'book', sec: S1 });
   });
-  /* أقل من ٨: القسم التاني، وبعدها الوحدات، وبعدها البنك — من غير رسالة خطأ */
-  if (out.length < 8) {
-    const other = S1 === 'zero' ? 'book' : 'zero';
-    if (other !== S1) {
-      const o2 = gameWordPool(other).filter((w) => !seen[String(w.en).toLowerCase().replace(/\s+/g, ' ')]);
-      if (o2.length) return out.concat(o2).slice(0, 60);
-    }
-    try {
-      let ids = studiedWordIds() || {};
-      const u = WORDS.filter((w) => ids[w.id]);
-      if (u.length) return u;
-    } catch (e) {}
-    return out.length ? out : WORDS.slice(0, 40);
-  }
+  /* مفيش قايمة من القسم التاني ولا من الكلمات الفاضية — الوضع بيقفل عليه */
   return out;
 }
 function gamePoolCount(sec) { return gameWordPool(sec).length; }
@@ -271,7 +259,7 @@ function gzOpts(w, n) {
   /* b349: المشتتات من قسم اللعبة نفسه الأول (٤٥٧/١٠٤٢)، وبعدها البنك */
   const secPool = (function () { try { return gameWordPool(w.sec); } catch (e) { return []; } })();
   const near = shuffle(secPool.filter((x) => x.t === w.t && x.id !== w.id && x.ar));
-  const far = shuffle(secPool.filter((x) => x.t !== w.t && x.ar).concat(WORDS.filter((x) => x.ar)));
+  const far = shuffle(secPool.filter((x) => x.t !== w.t && x.ar));
   [near, far].forEach((src) => {
     if (out.length >= want) return;
     for (let i = 0; i < src.length && out.length < want; i++) {
@@ -979,7 +967,8 @@ function gzSecOk(L) {
   try {
     const s = gameSec();
     const ck = String((L && (L.course_key || L.course)) || '');
-    return s === 'zero' ? ck === 'zero' : ck !== 'zero';
+    /* وضع المنصة مفيهوش دروس الكتاب خالص · وضع الكتاب بياخد حلقاته */
+    return s === 'book';
   } catch (e) { return true; }
 }
 function gzSecTag() { try { return gameSec(); } catch (e) { return 'book'; } }
@@ -1031,7 +1020,7 @@ function gzFixItem(it) {
 function gzGrammarItems() {
   /* b374: كان بياخد دروس القواعد من الكتاب كله مهما كان القسم — بقى بقسمه */
   if (!GZD.gq || GZD.gqSec !== gzSecTag()) {
-    GZD.gq = gzBookExercises((L) => gzSecOk(L) && (gzSecTag() === 'zero' || String(L.course_key || '') === 'grammar'));
+    GZD.gq = gzBookExercises((L) => gzSecOk(L) && String(L.course_key || '') === 'grammar');
     GZD.gqSec = gzSecTag();
   }
   return GZD.gq;
@@ -1137,12 +1126,10 @@ function gameSentencePool(sec) {
   if (GZD.ls[key]) return GZD.ls[key];
   let list = [];
   try {
-    if (S1 === 'zero') {
-      list = (typeof bookSentList === 'function' ? bookSentList() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, ep: x.ep, src: 'من الكتاب' }));
-      if (list.length < 8) list = (typeof sentFlat === 'function' ? sentFlat() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, u: x.u, src: 'من المنصة' }));
-    } else {
-      list = (typeof bookSentList === 'function' ? bookSentList() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, ep: x.ep, src: 'من الكتاب' }));
-    }
+    /* وضع الكتاب: جمل الحلقات بس · وضع المنصة: جمل المنصة بس */
+    list = S1 === 'book'
+      ? (typeof bookSentList === 'function' ? bookSentList() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, ep: x.ep, src: 'من الكتاب' }))
+      : (typeof sentFlat === 'function' ? sentFlat() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, u: x.u, src: 'من المنصة' }));
   } catch (e) { list = []; }
   const seen = {}, out = [];
   list.forEach((x) => {
@@ -1167,6 +1154,15 @@ function gzSkillInit() {
   const conf = GZ_SK[k] || GZ_SK.gq;
   GZ.hearts = conf.hearts; GZ.qn = 0; GZ.combo = 0; GZ.qend = 0; GZ.answered = false; GZ.cur = null;
   const pool = gzSkillPool(k);
+  /* وضع المنصة مفيهوش دروس الكتاب: اللعبة دي بتتلعب من وضع الكتاب بس */
+  if (pool.length < 4 && gzSecTag() === 'platform') {
+    gzBody(`<div class="gzq gzdone">
+      <p class="h1" style="text-align:center">اللعبة دي في وضع الكتاب</p>
+      <p class="sub" style="text-align:center;margin-top:6px">وضع المنصة بيعرض محتوى المنصة بس. حوّل لوضع الكتاب من الإعدادات عشان تلعبها.</p>
+      <button class="btn primary full" data-go="settings" style="margin-top:14px">افتح الإعدادات</button>
+    </div>`);
+    return;
+  }
   if (pool.length < 4) {
     gzBody(`<div class="gzq gzdone">
       <p class="h1" style="text-align:center">${(k === 'rd' && gzSecTag() === 'zero') ? 'مفيش قصص قراءة في مستوى الصفر' : 'اللعبة دي لسه مقفولة'}</p>
@@ -1438,14 +1434,13 @@ function gzSoundsInit() {
   GZ_T = setInterval(() => { if (GZ && GZ.k === 'ss' && !GZ.over) gzSkillTick(); }, 200);
 }
 function gzPhonicsWords() {
-  /* b374: قسم «من الصفر» بيلعب كلمات الصفر، والكتاب بيلعب الصوتيات */
+  /* وضع المنصة مفيهوش كلمات الكتاب (الصوتيات من الكتاب) */
+  if (gzSecTag() !== 'book') return [];
   if (GZD.ss && GZD.ssSec === gzSecTag()) return GZD.ss;
   GZD.ssSec = gzSecTag();
   const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
   const out = [];
-  const _pick = gzSecTag() === 'zero'
-    ? (id) => String((BL[id] || {}).course_key) === 'zero'
-    : (id) => String((BL[id] || {}).course_key) === 'phonics';
+  const _pick = (id) => String((BL[id] || {}).course_key) === 'phonics';
   Object.keys(BL).filter(_pick).forEach((id) => {
     ((BL[id].words || [])).forEach((w) => {
       const en = String((w && w.en) || '').trim();

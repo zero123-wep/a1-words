@@ -1165,7 +1165,7 @@ function dueWords() {
   const list = [];
   Object.keys(S.words || {}).forEach((id) => {
     const w = BYID[id];
-    if (!w) return;
+    if (!w || !wordInMode(w)) return;
     const s = S.words[id];
     if (!s || !(s.reps > 0 || s.reviewAdd) || !s.due || s.due > t) return;
     /* كلمة بنك: لازم تكون في وحداتك المفتوحة · كلمة كتاب: تبدأها كفاية */
@@ -1178,16 +1178,12 @@ function dueWords() {
   return out;
 }
 function newWords(limit) {
-  /* b391: وضع الشغل لازم يوصل للجلسة اليومية — «الكتاب» يجيب كلمات الكتاب، «المنصة» بنك المنصة */
-  const out = [];
-  const wm = workMode();
-  const zb = (typeof zeroBankIds === 'function') ? zeroBankIds() : {};
-  /* b448: الوضع يرتّب — الكتاب الأول في وضع الكتاب، والبنك الأول في وضع المنصة، ومفيش كلمة بتتشال */
-  const _bookW = allWordIndex().filter((w) => w && w.book);
-  const _platW = WORDS.slice();
-  const src = wm === 'book' ? _bookW.concat(_platW) : _platW.concat(_bookW);
+  /* وضع الكتاب: كلمات الكتاب بس · وضع المنصة: كلمات المنصة بس — مفيش خلط */
+  const out = [], seen = {};
+  const src = inBookMode() ? bookWordRows() : WORDS.slice();
   for (const w of src) {
-    if (!w || S.words[w.id]) continue;
+    if (!w || S.words[w.id] || seen[String(w.id)]) continue;
+    seen[String(w.id)] = 1;
     out.push(w);
     if (out.length >= limit) break;
   }
@@ -2952,7 +2948,7 @@ function screenWords() {
   const wm = workMode();
   return `<div class="screen">
     ${segKJ('words')}
-    ${wm === 'book' ? `<p class="sub">${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} كلمة في حلقات الكتاب</p>` : ''}
+    ${wm === 'book' ? `<p class="sub">${fmt(bookWordRows().length)} كلمة في حلقات الكتاب</p>` : ''}
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
     <button class="btn ghost full" id="wCancel" hidden style="margin-top:10px">إلغاء البحث</button>
@@ -2965,7 +2961,7 @@ function screenWords() {
     <div data-hideonsearch="1">${zeroWordsCardsHtml(zeroWordsGroups())}</div>
     ` : ''}
     <!-- b443: الوضع يرتّب مش يشيل — كارت الكلمات الإضافية وشبكة المواضيع في الوضعين -->
-    <div style="margin-top:14px" data-hideonsearch="1">${wordsCardHtml('extra')}</div>
+    ${wm === 'platform' ? `<div style="margin-top:14px" data-hideonsearch="1">${wordsCardHtml('extra')}</div>` : ''}
     ${wm === 'platform' ? `<div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">منها ${fmt(Object.keys(zeroBankIds()).length)} في الصفر كمان</span></div>` : ''}
     <div id="wFilters" data-hideonsearch="1" style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px">
       <button class="wchip on" data-wfilter="all">الكل</button>
@@ -3014,7 +3010,7 @@ function wSearchRun(q) {
     const hideOn = (on) => { try { document.querySelectorAll('#app [data-hideonsearch]').forEach((el) => { el.hidden = !!on; }); } catch (e) {} };
     if (!s) { box.hidden = true; box.innerHTML = ''; if (grid) grid.hidden = false; if (canc) canc.hidden = true; hideOn(false); return; }
     hideOn(true); if (canc) canc.hidden = false;
-    const all = allWordIndex();
+    const all = allWordIndex().filter(wordInMode);
     const hit = all.filter((w) => String(w.en || '').toLowerCase().indexOf(s) >= 0 || String(w.ar || '').toLowerCase().indexOf(s) >= 0 || (sn && arNorm(w.ar).indexOf(sn) >= 0)).slice(0, 40);
     if (grid) grid.hidden = true;
     box.hidden = false;
@@ -4324,6 +4320,37 @@ function pushUid() {
   }
   return v;
 }
+/* ===== وضع الشغل: مصدر واحد لكل الشاشات =====
+   الكتاب = حلقات الكتاب (جمل، كلمات، ألعاب، مراجعة، بحث، عدّادات).
+   المنصة = محتوى المنصة بس. كل قايمة بتعدّي من الدوال دي، ومفيش if متفرّقة. */
+function inBookMode() { return workMode() === 'book'; }
+/* جملة الكتاب معرّفها بيبدأ بـ book: — أي جملة تانية تبع المنصة */
+function isBookSentId(id) { return String(id == null ? '' : id).indexOf('book:') === 0; }
+/* صف كلمة من الكتاب: حلقات الكتاب (bw: / b:) أو كلمة مميزة للكتاب */
+function isBookWordRow(w) {
+  if (!w) return false;
+  const id = String(w.id == null ? '' : w.id);
+  return !!(w.book || w.src === 'كتاب' || id.indexOf('bw:') === 0 || id.indexOf('b:') === 0);
+}
+/* الكلمة تبان في الوضع الحالي؟ كلمة البنك (منصة وكتاب معاً) تبان في الوضعين لأنها نفس الكلمة */
+function wordInMode(w) {
+  if (!w) return false;
+  if (inBookMode()) return isBookWordRow(w) || !!zeroBankIds()[String(w.id)];
+  return !isBookWordRow(w);
+}
+/* جملة تبان في الوضع الحالي؟ */
+function sentInMode(s) { return !!s && isBookSentId(s.id) === inBookMode(); }
+/* كل كلمات الكتاب (حلقات الكتاب كلها) بدون تكرار — مصدر قايمة وضع الكتاب */
+const BWR = { list: null };
+function bookWordRows() {
+  if (BWR.list) return BWR.list;
+  const seen = {}, out = [];
+  const add = (w) => { const k = String(w.id); if (!seen[k]) { seen[k] = 1; out.push(w); } };
+  try { zeroWordList().forEach(add); } catch (e) {}
+  try { allWordIndex().forEach((w) => { if (w && w.book) add(w); }); } catch (e) {}
+  BWR.list = out;
+  return out;
+}
 /* b384: وضع الشغل — «book» أو «platform». كل فلترة المحتوى بتقرا من هنا. */
 function workMode() { try { return S.workMode === 'book' ? 'book' : 'platform'; } catch (e) { return 'platform'; } }
 function workModeSet(v) {
@@ -4553,6 +4580,7 @@ WORDS.forEach((w) => { BYID[w.id] = w; });
 function regWords() {
   try {
     allWordIndex().forEach((w) => { if (w && w.id && !BYID[w.id]) BYID[w.id] = w; });
+    bookWordRows().forEach((w) => { if (w && w.id && !BYID[w.id]) BYID[w.id] = w; });
   } catch (e) { failNote('تسجيل كلمات الكتاب', e); }
 }
 function byId(id) { const k = String(id == null ? '' : id); return BYID[k] || null; }
@@ -4817,6 +4845,8 @@ function sentFlat() {
 function sentOfShelf(n) { return sentFlat().filter((s) => Number(s.u) === Number(n)); }
 /* جمل النهاردة: اللي كل كلماتها عدّت عليه، الأحدث الأول */
 function sentStudiedList() {
+  /* «جمل النهاردة» بتتتبع للمنصة بس — وضع الكتاب مليش فيه تتبع جمل */
+  if (inBookMode()) return [];
   const out = sentFlat().filter(sentStudied).map((s) => ({ id: s.id, en: s.en, ar: s.ar, u: s.u, at: sentLastTouched(s) }));
   out.sort((x, y) => (y.at - x.at));
   return out;
@@ -4846,7 +4876,7 @@ function sentReviewList() {
   });
   const at = (id) => { const v = m[String(id)]; return Number(v && v.at ? v.at : v) || 0; };
   out.sort((x, y) => at(y.id) - at(x.id));
-  return out;
+  return out.filter(sentInMode);
 }
 /* b1774: الجملة ممكن تبقى من المنصة أو من الكتاب — نلاقيها من الاتنين عشان الحصيلة تحفظ نصها */
 function sentAnyById(k) {
@@ -4883,16 +4913,16 @@ function sentSavedList() {
   });
   const at = (id) => { const v = m[String(id)]; return Number(v && v.at ? v.at : v) || 0; };
   out.sort((x, y) => at(y.id) - at(x.id));
-  return out;
+  return out.filter(sentInMode);
 }
 function sentSearch(q) {
   const raw = String(q || '').trim();
   if (!raw) return [];
   const t = raw.toLowerCase(), tn = arNorm(raw);
-  const base = sentFlat().filter((s) => s.en.toLowerCase().indexOf(t) > -1 || String(s.ar).indexOf(raw) > -1 || (tn && arNorm(s.ar).indexOf(tn) > -1));
-  const book = bookSentList().filter((x) => x.en.toLowerCase().indexOf(t) > -1 || (tn && arNorm(x.ar).indexOf(tn) > -1)).map((x) => ({ id: x.id, en: x.en, ar: x.ar, key: '', _book: x.ep }));
-  const seen = {}; base.forEach((x) => { seen[String(x.en || '').toLowerCase().replace(/\s+/g, ' ').trim()] = 1; });
-  return base.concat(book.filter((x) => !seen[String(x.en || '').toLowerCase().replace(/\s+/g, ' ').trim()])).slice(0, 60);
+  const hit = (x) => x.en.toLowerCase().indexOf(t) > -1 || String(x.ar || '').indexOf(raw) > -1 || (tn && arNorm(x.ar || '').indexOf(tn) > -1);
+  /* وضع الكتاب: جمل الحلقات بس · وضع المنصة: جمل المنصة بس */
+  if (inBookMode()) return bookSentList().filter(hit).map((x) => ({ id: x.id, en: x.en, ar: x.ar, key: '', _book: x.ep })).slice(0, 60);
+  return sentFlat().filter(hit).slice(0, 60);
 }
 /* الجملة مع الكلمة الهدف مضوّية (والبحث بيلوّن كلمة البحث كمان) */
 function svSentenceHtml(s, hl, plain) {
@@ -4995,10 +5025,6 @@ const BS = { list: null };
 function bookSentList() {
   if (BS.list) return BS.list;
   const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
-  const uni = {};
-  try {
-    sentUnits().forEach((u) => ((u && u.sentences) || []).forEach((x) => { const k = zNorm((x && x.en) || x); if (k) uni[k] = 1; }));
-  } catch (e) {}
   const out = [], bookSeen = {};
   Object.keys(BL).sort((a, b) => {
     const A = BL[a] || {}, B = BL[b] || {};
@@ -5011,8 +5037,6 @@ function bookSentList() {
       const en = String((x && x.en) || (typeof x === 'string' ? x : '')).trim();
       const ar = String((x && x.ar) || '').trim();
       if (!en) return;
-      const k = zNorm(en);
-      if (k && uni[k]) return;             /* متطابقة مع مكتبة المنصة → تتشال من الكتاب */
       const kk = en.toLowerCase().replace(/\s+/g, ' ').trim();   /* التكرار الحرفي بس */
       if (kk && bookSeen[kk]) return;
       if (kk) bookSeen[kk] = 1;
@@ -5146,15 +5170,6 @@ function screenSent() {
         }).join('');
       })()}
     </div>
-    <!-- b448c: وضع الكتاب بيضيف مواضيع المنصة تحت جمل الكتاب — مش بيستبدلها -->
-    <div class="sect" style="margin:18px 0 8px"><span class="st">مواضيع المنصة</span><span class="kbd" style="font-size:14px">${fmt(sentGroups().length)} موضوع</span></div>
-    <div class="col" style="gap:10px;padding-bottom:0">
-      ${sentGroups().map((g) => `<button class="card" data-senttopic="${escH(g.base)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink)">
-        <span class="wico" style="flex:none">${ico('chat', 16)}</span>
-        <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(g.base)}</b><span class="kbd" style="font-size:14px">${cntPart(g.units.length)} · ${cnt(g.n, 'sentence')}</span></span>
-        ${ico('chev', 14)}
-      </button>`).join('')}
-    </div>
     ` : `
     <div class="sect" style="margin:18px 0 8px"><span class="st">المواضيع</span><span class="kbd" style="font-size:14px">${fmt(sentGroups().length)} موضوع · ${fmt(units.length)} رف</span></div>
     <div class="col" style="gap:10px;padding-bottom:0">
@@ -5165,6 +5180,7 @@ function screenSent() {
       </button>`).join('')}
     </div>
     `}
+    ${inBookMode() ? '' : `
     <div class="card" style="padding:0 0 0 0;overflow:hidden;margin-top:2px;display:none">${units.map((u) => {
       const n = Number(u.unit);
       const c = (u.sentences || []).length;
@@ -5205,7 +5221,9 @@ function screenSent() {
         ${pctTxt}
         <span style="flex:none;color:var(--muted);font-size:14px;display:flex;align-items:center">${ico('chev', 12)}</span>
       </button>`;
-    }).join('')}</div>` : ''}
+    }).join('')}</div>
+    `}
+    ` : ''}
   </div>`;
 }
 /* ===== كارت الجملة: مكوّن واحد بتلات سكينات (قرار Main) =====
@@ -20516,7 +20534,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.740';
+const APP_VER = '5.741';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
