@@ -2083,9 +2083,13 @@ function recoKick() {
   try {
     const f = recoFacts();
     /* ١) الاختيار محلي وحتمي — S.reco بيتكتب هنا في كل الحالات */
+    const shown = () => { const r = S.reco || {}; return [r.line, r.title, r.id, r.k, r.src].join('|'); };
+    const before = shown();
     const pick = recoLocal();
     if (!pick) return;
-    try { if (route && route.name === 'home') render(); } catch (e) {}
+    /* 5.739: الرندر بيعمل recoKick تاني، وكل recoKick كان بيعمل رندر تاني = حلقة مفيهاش وقف
+       بتشغّل الصفحة الرئيسية باستمرار (بتهنّج الموبايل). بنرندر بس لو التوصية اللي بتتعرض اتغيّرت فعلًا. */
+    try { if (route && route.name === 'home' && shown() !== before) render(); } catch (e) {}
     /* ٢) الموديل بيصيغ السطر بس؛ أي رد مش صالح = السطر المحلي بيفضل، ومفيش عدّاد فشل */
     if (typeof aiOnline !== 'function' || !aiOnline()) return;
     if (RECO_BUSY) return;
@@ -20476,7 +20480,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.738';
+const APP_VER = '5.739';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21956,6 +21960,10 @@ function _maybeUpdate(v) {
   let inLesson = false;
   try { inLesson = !!(route && (route.name === 'bl' || route.name === 'storyep')); } catch (e) {}
   if (inLesson || typedMidWork() || midWorkNow()) { showUpdateBar(v); return; }
+  /* 5.739: الصفحة متحكم فيها SW قديم = ماننعدش دلوقتي. النسخة الجديدة بتتنزّل في الخلفية،
+     ولما تخلص بتاخد المكان لوحدها (controllerchange) وساعتها بس يحصل reload مرة واحدة.
+     الـreload قبل كده كان بيحمّل نفس الملفات تاني والـSW لسه بينزّلها (شد على النت). */
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) return;
   doUpdate(v);
 }
 try { if (typeof window !== 'undefined') window.__upd = { maybe: maybeUpdate, typed: typedMidWork }; } catch (e) {}
@@ -21975,16 +21983,19 @@ function showUpdateBar(v) {
        بقى: اطلب من الـSW الجديد ياخد المكان، امسح كل الكاش، الغِ التسجيل، وبعدها reload بنسخة جديدة. */
     const btn = document.getElementById('updgo');
     if (btn) { btn.disabled = true; btn.textContent = 'بيحدّث…'; }
-    const go = () => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); };
-    try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
-    const wipe = (async () => {
-      try { if (window.caches && caches.keys) { const ks = await caches.keys(); window.__updCacheKeys = ks; await Promise.all(ks.map((k) => caches.delete(k))); } } catch (e) {}
-      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) { const rs = await navigator.serviceWorker.getRegistrations(); window.__updUnreg = rs.length; await Promise.all(rs.map((r) => r.unregister())); } } catch (e) {}
-    })();
-    Promise.race([wipe, new Promise((r) => setTimeout(r, 1200))]).then(() => {
-      if (window.__updHold) { window.__updWiped = { cacheKeys: window.__updCacheKeys || [], unreg: window.__updUnreg || 0 }; return; }
-      go();
-    }, go);
+    /* 5.739: مابنمسحش الكاش ولا بنلغي تسجيل الـSW — ده كان بيمسح الكاش الجديد وهو بيتملى
+       ويخلّي الموبايل ينزّل كل حاجة تاني. بنستنى الـSW الجديد ياخد المكان، وبعدها reload. */
+    let done = false;
+    const go = () => { if (done) return; done = true; location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); };
+    try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', go, { once: true }); } catch (e) {}
+    setTimeout(go, 90000);
+    try {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (!reg) return go();
+        if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} return; }
+        if (!reg.installing) go();
+      }).catch(go);
+    } catch (e) { go(); }
   });
 }
 let verChecked = 0;
