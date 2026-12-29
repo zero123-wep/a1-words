@@ -7006,3 +7006,43 @@ check('b392: وقت التذكير الغريب بيفضل موجود + خطأ �
   assert(/reason: 'network'/.test(src), 'enablePush مابيمسكش خطأ الشبكة');
   return 'وقت + نت';
 });
+
+check('b396: أي سؤال اختيار من متعدد رقم إجابته جوه الخيارات', () => {
+  const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  let n = 0, bad = [];
+  Object.keys(B).forEach((k) => {
+    ((B[k] || {}).exercises || []).forEach((e, ei) => {
+      ((e || {}).items || []).forEach((it, ii) => {
+        if (!it || !Array.isArray(it.options) || !it.options.length) return;
+        if (typeof it.answer !== 'number') return;
+        n++;
+        if (it.answer < 0 || it.answer >= it.options.length) bad.push(k + ' ex' + ei + ' it' + ii + ' → ' + it.answer + '/' + it.options.length);
+      });
+    });
+  });
+  assert(bad.length === 0, 'إجابة برقم بره الخيارات: ' + bad.slice(0, 3).join(' · '));
+  const g2 = B['grammar-2'].exercises[3].items[2];
+  assert(g2.answer === 0 && g2.options[0] === 'هذا خاتم.', 'سؤال الخاتم مش على الخيار الصح');
+  return n + ' سؤال برقم';
+});
+
+check('b397: كل مهارة ليها فيديو — السبع مهارات كلهم مسدودين', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const m = a.match(/const skill = \(([^)]*)\);/);
+  assert(!!m, 'سطر skill مش موجود في screenSkillExplain');
+  const listed = (m[1].match(/'([a-z]+)'/g) || []).map((x) => x.replace(/'/g, ''));
+  /* grammar و pron ليهم سكة خاصة جوه videoForLesson — الباقي لازم يكونوا في skill */
+  const need = ['word', 'read', 'listen', 'write', 'speak'];
+  const missing = need.filter((k) => listed.indexOf(k) < 0);
+  assert(missing.length === 0, 'مهارات من غير سكة فيديو: ' + missing.join(' · '));
+  assert(/k === 'grammar'/.test(a) && /k === 'pron'/.test(a), 'سكة grammar/pron اتشالت من videoForLesson');
+  /* الفيديوهات مش في units.json — هي في جدول UVID جوه app.js */
+  const um = a.match(/const UVID = (\{[^;]*?\});/);
+  assert(!!um, 'جدول UVID مش موجود');
+  const UVID = JSON.parse(um[1]);
+  const u = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
+  const withV = u.filter((x) => x && UVID[String(x.n || x.id)]).length;
+  assert(withV === u.length, 'وحدات من غير فيديو: ' + (u.length - withV) + ' من ' + u.length);
+  assert(a.indexOf("if (k === 'word')") > 0, 'احتياطي UVID لدروس الكلمات مش موجود');
+  return need.length + '+2 مهارة مسدودة · ' + withV + '/' + u.length + ' وحدة بفيديو';
+});

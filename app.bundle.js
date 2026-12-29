@@ -7938,7 +7938,7 @@ function screenSkillLesson(k, id) {
       </button>
       <button class="abtn" data-explain="${k}:${id}">
         <span class="aic">${ico('book', 22)}</span>
-        <span>الشرح<small>قراءة بس</small></span>
+        <span>الشرح<small>${videoForLesson(k, id) ? 'فيديو + قراءة' : 'قراءة بس'}</small></span>
       </button>
     </div>
     <div class="row" style="gap:8px;margin-top:12px">
@@ -8240,6 +8240,13 @@ function videoForLesson(k, id) {
       if (tv && tv.url) return { source: 'yt', url: tv.url, videoId: ytId(tv), title: tv.title || '', channel: tv.channel || '', durationSec: tv.durationSec || 0, topic: lesson.topics[i] };
     }
   }
+  /* b395: دروس الكلمات — فيديو الوحدة نفسه (UVID) لما جدول TVID مالوش مدخل.
+     قبل كده كانت بترجع null كأن مفيش فيديو، والفيديو موجود في UVID لكل الـ٤٥ وحدة. */
+  if (k === 'word') {
+    const un = (lesson && lesson.units && lesson.units.length) ? String(lesson.units.slice().sort((a, b) => (+a) - (+b))[0]) : '';
+    const uv = un ? UVID[un] : null;
+    if (uv && (uv.url || uv.videoId)) return { source: 'yt', url: uv.url, videoId: ytId(uv), title: uv.title || '', channel: uv.channel || '', durationSec: uv.durationSec || 0, unit: un, cardLabel: 'شرح عربي للوحدة' };
+  }
   /* شاشة «شرح بالفيديو» العامة للمهارة (مش درس): فيديو المهارة */
   if (id === 'video') {
     const v = videoFor(k, id);
@@ -8349,7 +8356,8 @@ function screenSkillExplain(k, id) {
   const info = (id === 'video') ? { title: 'شرح ' + (m ? m.name : '') + ' بالفيديو', tag: 'فيديو قصير يشرح المهارة من الأول' } : lessonInfo(k, id);
   if (!info) return screenSkillLessons(k);
   /* أربع سكك منفصلة: شرح المهارة (عام) · شرح الكلمات · شرح القاعدة · استماع إنجليزي */
-  const skill = (k === 'read' || k === 'listen' || k === 'write' || k === 'speak');
+  /* b395: 'word' (المفردات) كان ناقص من القايمة — فدروس الكلمات مكانت بتاخد كارت فيديو خالص */
+  const skill = (k === 'word' || k === 'read' || k === 'listen' || k === 'write' || k === 'speak');
   const v = videoForLesson(k, id);                    /* قواعد/نطق/شاشة المهارة */
   const vv = skill ? vocabVideoForLesson(k, id) : null;
   /* كارت الكلمات بياخد المكان لو الفيديو واحد: القاعدة تظهر بس لو فيديو مختلف */
@@ -21226,10 +21234,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.676';
+const APP_VER = '5.678';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd541480f';
+const BUILD_SHA = 'bea98663';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
