@@ -3609,7 +3609,8 @@ function bookRecoLocal(entries) {
     });
     const unit = out[0] || 0;
     if (!unit) return null;
-    const ev = (entries || []).slice(0, 2).map((e) => ({ said: String(e.said || '').slice(0, 120), right: String(e.right || '').slice(0, 120) }));
+    /* b379: الدليل من الكتاب (right) مش نص الطالب الخام */
+    const ev = (entries || []).slice(0, 2).map((e) => ({ right: String(e.right || '').slice(0, 120) })).filter((x) => x.right);
     return { unit: unit, title: 'وحدة ' + fmt(unit), why: 'غلطة محفوظة في دفترك — الدرس ده بيغطي الكلمة دي', evidence: ev, at: Date.now(), n: (entries || []).length, sig: bookRecoSig(entries), local: 1 };
   } catch (e) { return null; }
 }
@@ -3665,11 +3666,10 @@ function bookRecoCard() {
   }
   const ev = (r.evidence || []).slice(0, 2);
   return `<div class="card" style="margin-top:10px;padding:var(--pad-card)">
-    <div class="between"><b style="font-size:13.5px">ابدأ بكده</b><span class="kbd" style="font-size:11.5px">من آخر ${fmt(Number(r.n || BOOK_RECO_N))} غلطة</span></div>
+    <div class="between"><b style="font-size:13.5px">ابدأ بكده</b><span class="kbd" style="font-size:11.5px">من آخر ${fmt(Math.max(1, Math.min(Number(r.n || BOOK_RECO_N), Number((S.bookReco && S.bookReco.n) || r.n || BOOK_RECO_N))))} غلطة</span></div>
     <p style="margin-top:8px;font-size:13px;font-weight:700;line-height:1.8">${escH(recoWhyAr(r.why))}</p>
     ${ev.length ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">${ev.map((e) => `<div style="font-size:12.5px;line-height:1.9">
-      <div><span class="kbd">متقولش: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:700">${escH(enDigits(e.said))}</bdi></div>
-      ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success-ink)">${escH(enDigits(e.right))}</bdi></div>` : ''}
+      <div><span class="kbd">الصح من الكتاب: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success-ink)">${escH(enDigits(e.right || ''))}</bdi></div>
     </div>`).join('')}</div>` : ''}
     <button class="btn full" data-unit="${Number(r.unit) || 1}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none"><span class="chevend">${ico('chev', 16)}</span>افتح الدرس</button>
   </div>`;
@@ -16406,10 +16406,12 @@ async function aiCall(msgs, opt) {
   } catch (e) {}
   try {
     const _r = await aiCallInner(msgs, opt);
+    try { if (opt && opt.tag === 'reco') console.log('[reco] ok', 'reco', String(_r || '').slice(0, 80)); } catch (e0) {}
     try { AI_STATS.callsOk++; } catch (e) {}
     try { if (typeof bookPendingDrain === 'function') setTimeout(bookPendingDrain, 60); } catch (e) {}
     return _r;
   } catch (e) {
+    try { if (opt && opt.tag === 'reco') console.log('[reco] fail', 'reco', String((e && e.message) || e)); } catch (e0) {}
     try { AI_STATS.callsFail++; } catch (e2) {}
     throw e;
   }
@@ -21049,10 +21051,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.653';
+const APP_VER = '5.655';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd7543022';
+const BUILD_SHA = 'b1bfa094';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -24841,8 +24843,10 @@ function gzSkillTick() {
   if (!GZ || !GZ.qend) return;
   const secs = (GZ_SK[GZ.k] || GZ_SK.gq).secs;
   const left = Math.max(0, GZ.qend - Date.now());
+  const total = GZ.qlen || (secs * 1000);
   const bar = document.getElementById('gqbar');
-  if (bar) bar.style.width = Math.round((left / (secs * 1000)) * 100) + '%';
+  /* b378: الشريط كان بيقسم على ١٢ ثانية دايمًا — فبيبدأ فوق ١٠٠٪ في ml/ss/sg */
+  if (bar) bar.style.width = Math.max(0, Math.min(100, Math.round((left / total) * 100))) + '%';
   const t = document.getElementById('gzhptxt');
   if (t) t.textContent = arDigits(String(Math.ceil(left / 1000))) + ' ث';
   if (left <= 0) gzSkillAnswer(false, '', null, true);
@@ -24924,7 +24928,8 @@ function gzSkillNext() {
     </div>`;
     box.querySelectorAll('[data-gzopt]').forEach((b, i) => b.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(!!opts[i].ok, b.textContent, b); }));
   }
-  GZ.qend = Date.now() + ((GZ_SK[k] || GZ_SK.gq).secs * 1000);
+  GZ.qlen = (GZ_SK[k] || GZ_SK.gq).secs * 1000;
+  GZ.qend = Date.now() + GZ.qlen;
   gzSkillHud();
 }
 function gzSkillAnswer(ok, said, btn, timeout) {
@@ -24998,14 +25003,16 @@ function gzMissingNext() {
     const el = document.getElementById('gmiss');
     if (el) el.innerHTML = word.split('').map((ch, i) => `<span class="gch${idx.indexOf(i) >= 0 && !GZ.cur.typed[idx.indexOf(i)] ? ' blank' : ''}">${idx.indexOf(i) >= 0 ? (GZ.cur.typed[idx.indexOf(i)] || '_') : ch}</span>`).join('');
     if (GZ.cur.typed.length === idx.length) {
-      const ok = GZ.cur.typed.join('') === idx.map((i) => word[i]).join('');
+      /* b378: ml كان بيحاسب على ترتيب الدوس — الحرفين الصح بالعكس كانوا بيتحسبوا غلط */
+      const ok = GZ.cur.typed.slice().sort().join('') === idx.map((i) => word[i]).sort().join('');
       gzSkillAnswer(ok, word, null);
     }
   };
   box.querySelectorAll('[data-gzL]').forEach((b) => b.addEventListener('click', () => {
     if (!GZ.answered) { GZ.cur.typed.push(b.textContent); draw(); }
   }));
-  GZ.qend = Date.now() + 30000;
+  GZ.qlen = 30000;
+  GZ.qend = Date.now() + GZ.qlen;
   gzSkillHud();
 }
 /* ٢) صيّاد الأزواج: ٨ كروت مقلوبة، ٤ أزواج، ٦٠ ثانية */
@@ -25029,7 +25036,7 @@ function gzPairsPick(i, btn) {
   const c = GZ.cards[i];
   if (!c || GZ.done[c.id] || btn.getAttribute('data-face') === 'up') return;
   btn.setAttribute('data-face', 'up');
-  btn.innerHTML = `<span class="gcardface ${c.side === 'en' ? 'en' : ''}" ${c.side === 'en' ? 'dir="ltr"' : ''}>${String(c.text).slice(0, 22)}</span>`;
+  btn.innerHTML = `<span class="gcardface ${c.side === 'en' ? 'en' : ''}" ${c.side === 'en' ? 'dir="ltr"' : ''}>${String(c.text)}</span>`;
   GZ.open.push({ i: i, c: c, btn: btn });
   if (GZ.open.length < 2) return;
   const [a, b] = GZ.open;
@@ -25045,10 +25052,12 @@ function gzPairsPick(i, btn) {
       gzSnd('ok');
       if (Object.keys(GZ.done).length >= 4) { gzEnd('لمّيت الأربعة', 'كل الأزواج في الوقت.', GZ.score + 20); return; }
     } else {
-      GZ.combo = 0; GZ.bad++; GZ.score = Math.max(0, GZ.score - 2);
+      GZ.combo = 0; GZ.bad++; GZ.hearts--; GZ.score = Math.max(0, GZ.score - 2);
       a.btn.setAttribute('data-face', 'down'); b.btn.setAttribute('data-face', 'down');
       a.btn.innerHTML = '<span class="gcardface">؟</span>'; b.btn.innerHTML = '<span class="gcardface">؟</span>';
       gzSnd('no');
+      /* b378: القلوب كانت معروضة ومش شغالة — الغلطة بقت تنقّص قلب */
+      if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'لمّيت ' + fmt(Object.keys(GZ.done).length) + ' من ٤ أزواج — جرّب تاني.', GZ.score), 600); return; }
     }
     GZ.answered = false;
     gzSkillHud();
@@ -25129,7 +25138,15 @@ function gzSoundsNext() {
     if (x[0] === y[0] && Math.abs(x.length - y.length) <= 1) return true;
     return lev(x, y) <= 2;
   };
-  const opts = shuffle([w].concat(distract));
+  /* b378: المشتتات كانت ممكن تكرّر نفس الكلمة أو تكرّر الإجابة — بقوا فريدين وبعيدين عن الإجابة */
+  const seen = {};
+  const uniq = [];
+  [w].concat(distract).forEach((x) => {
+    const k = String((x && x.en) || '').toLowerCase().trim();
+    if (!k || seen[k]) return;
+    seen[k] = 1; uniq.push(x);
+  });
+  const opts = shuffle(uniq.slice(0, 4));
   GZ.cur = w;
   const box = document.getElementById('gqbody');
   if (!box) return;
@@ -25143,7 +25160,8 @@ function gzSoundsNext() {
   const b = document.getElementById('gzsay3');
   if (b) b.addEventListener('click', say);
   box.querySelectorAll('[data-gzopt]').forEach((x) => x.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(String(x.textContent).trim() === w.en, x.textContent, x); }));
-  GZ.qend = Date.now() + 15000;
+  GZ.qlen = 15000;
+  GZ.qend = Date.now() + GZ.qlen;
   gzSkillHud();
 }
 /* ٤) الجملة الناقصة: أي بند فيه فراغ وإجابة */
@@ -25167,7 +25185,8 @@ function gzGapNext() {
     <div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}">${String(o)}</button>`).join('')}</div>
   </div>`;
   box.querySelectorAll('[data-gzopt]').forEach((b) => b.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(String(b.textContent).trim() === String(it.ans).trim(), b.textContent, b); }));
-  GZ.qend = Date.now() + 12000;
+  GZ.qlen = 12000;
+  GZ.qend = Date.now() + GZ.qlen;
   gzSkillHud();
 }
 

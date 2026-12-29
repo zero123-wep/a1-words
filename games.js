@@ -1184,8 +1184,10 @@ function gzSkillTick() {
   if (!GZ || !GZ.qend) return;
   const secs = (GZ_SK[GZ.k] || GZ_SK.gq).secs;
   const left = Math.max(0, GZ.qend - Date.now());
+  const total = GZ.qlen || (secs * 1000);
   const bar = document.getElementById('gqbar');
-  if (bar) bar.style.width = Math.round((left / (secs * 1000)) * 100) + '%';
+  /* b378: الشريط كان بيقسم على ١٢ ثانية دايمًا — فبيبدأ فوق ١٠٠٪ في ml/ss/sg */
+  if (bar) bar.style.width = Math.max(0, Math.min(100, Math.round((left / total) * 100))) + '%';
   const t = document.getElementById('gzhptxt');
   if (t) t.textContent = arDigits(String(Math.ceil(left / 1000))) + ' ث';
   if (left <= 0) gzSkillAnswer(false, '', null, true);
@@ -1267,7 +1269,8 @@ function gzSkillNext() {
     </div>`;
     box.querySelectorAll('[data-gzopt]').forEach((b, i) => b.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(!!opts[i].ok, b.textContent, b); }));
   }
-  GZ.qend = Date.now() + ((GZ_SK[k] || GZ_SK.gq).secs * 1000);
+  GZ.qlen = (GZ_SK[k] || GZ_SK.gq).secs * 1000;
+  GZ.qend = Date.now() + GZ.qlen;
   gzSkillHud();
 }
 function gzSkillAnswer(ok, said, btn, timeout) {
@@ -1341,14 +1344,16 @@ function gzMissingNext() {
     const el = document.getElementById('gmiss');
     if (el) el.innerHTML = word.split('').map((ch, i) => `<span class="gch${idx.indexOf(i) >= 0 && !GZ.cur.typed[idx.indexOf(i)] ? ' blank' : ''}">${idx.indexOf(i) >= 0 ? (GZ.cur.typed[idx.indexOf(i)] || '_') : ch}</span>`).join('');
     if (GZ.cur.typed.length === idx.length) {
-      const ok = GZ.cur.typed.join('') === idx.map((i) => word[i]).join('');
+      /* b378: ml كان بيحاسب على ترتيب الدوس — الحرفين الصح بالعكس كانوا بيتحسبوا غلط */
+      const ok = GZ.cur.typed.slice().sort().join('') === idx.map((i) => word[i]).sort().join('');
       gzSkillAnswer(ok, word, null);
     }
   };
   box.querySelectorAll('[data-gzL]').forEach((b) => b.addEventListener('click', () => {
     if (!GZ.answered) { GZ.cur.typed.push(b.textContent); draw(); }
   }));
-  GZ.qend = Date.now() + 30000;
+  GZ.qlen = 30000;
+  GZ.qend = Date.now() + GZ.qlen;
   gzSkillHud();
 }
 /* ٢) صيّاد الأزواج: ٨ كروت مقلوبة، ٤ أزواج، ٦٠ ثانية */
@@ -1372,7 +1377,7 @@ function gzPairsPick(i, btn) {
   const c = GZ.cards[i];
   if (!c || GZ.done[c.id] || btn.getAttribute('data-face') === 'up') return;
   btn.setAttribute('data-face', 'up');
-  btn.innerHTML = `<span class="gcardface ${c.side === 'en' ? 'en' : ''}" ${c.side === 'en' ? 'dir="ltr"' : ''}>${String(c.text).slice(0, 22)}</span>`;
+  btn.innerHTML = `<span class="gcardface ${c.side === 'en' ? 'en' : ''}" ${c.side === 'en' ? 'dir="ltr"' : ''}>${String(c.text)}</span>`;
   GZ.open.push({ i: i, c: c, btn: btn });
   if (GZ.open.length < 2) return;
   const [a, b] = GZ.open;
@@ -1388,10 +1393,12 @@ function gzPairsPick(i, btn) {
       gzSnd('ok');
       if (Object.keys(GZ.done).length >= 4) { gzEnd('لمّيت الأربعة', 'كل الأزواج في الوقت.', GZ.score + 20); return; }
     } else {
-      GZ.combo = 0; GZ.bad++; GZ.score = Math.max(0, GZ.score - 2);
+      GZ.combo = 0; GZ.bad++; GZ.hearts--; GZ.score = Math.max(0, GZ.score - 2);
       a.btn.setAttribute('data-face', 'down'); b.btn.setAttribute('data-face', 'down');
       a.btn.innerHTML = '<span class="gcardface">؟</span>'; b.btn.innerHTML = '<span class="gcardface">؟</span>';
       gzSnd('no');
+      /* b378: القلوب كانت معروضة ومش شغالة — الغلطة بقت تنقّص قلب */
+      if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'لمّيت ' + fmt(Object.keys(GZ.done).length) + ' من ٤ أزواج — جرّب تاني.', GZ.score), 600); return; }
     }
     GZ.answered = false;
     gzSkillHud();
@@ -1472,7 +1479,15 @@ function gzSoundsNext() {
     if (x[0] === y[0] && Math.abs(x.length - y.length) <= 1) return true;
     return lev(x, y) <= 2;
   };
-  const opts = shuffle([w].concat(distract));
+  /* b378: المشتتات كانت ممكن تكرّر نفس الكلمة أو تكرّر الإجابة — بقوا فريدين وبعيدين عن الإجابة */
+  const seen = {};
+  const uniq = [];
+  [w].concat(distract).forEach((x) => {
+    const k = String((x && x.en) || '').toLowerCase().trim();
+    if (!k || seen[k]) return;
+    seen[k] = 1; uniq.push(x);
+  });
+  const opts = shuffle(uniq.slice(0, 4));
   GZ.cur = w;
   const box = document.getElementById('gqbody');
   if (!box) return;
@@ -1486,7 +1501,8 @@ function gzSoundsNext() {
   const b = document.getElementById('gzsay3');
   if (b) b.addEventListener('click', say);
   box.querySelectorAll('[data-gzopt]').forEach((x) => x.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(String(x.textContent).trim() === w.en, x.textContent, x); }));
-  GZ.qend = Date.now() + 15000;
+  GZ.qlen = 15000;
+  GZ.qend = Date.now() + GZ.qlen;
   gzSkillHud();
 }
 /* ٤) الجملة الناقصة: أي بند فيه فراغ وإجابة */
@@ -1510,7 +1526,8 @@ function gzGapNext() {
     <div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}">${String(o)}</button>`).join('')}</div>
   </div>`;
   box.querySelectorAll('[data-gzopt]').forEach((b) => b.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(String(b.textContent).trim() === String(it.ans).trim(), b.textContent, b); }));
-  GZ.qend = Date.now() + 12000;
+  GZ.qlen = 12000;
+  GZ.qend = Date.now() + GZ.qlen;
   gzSkillHud();
 }
 

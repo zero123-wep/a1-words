@@ -5366,11 +5366,10 @@ check('b182: غلطة الترتيب ليها سبب معروف مش «غير م
 
 check('b183: كارت التوصية سطرين ثابتين — «متقولش» قبل «قول»، والسبب عربي من غير جمل', () => {
   const f = APP_SRC.slice(APP_SRC.indexOf('function bookRecoCard('), APP_SRC.indexOf('function screenBook('));
-  const iNo = f.indexOf('متقولش: ');
-  const iYes = f.indexOf('قول: ');
-  assert(iNo > 0 && iYes > iNo, 'الترتيب غلط: متقولش=' + iNo + ' قول=' + iYes);
-  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(enDigits\(e\.said\)\)\}<\/bdi>/.test(f), 'الغلط مش في bdi');
-  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(enDigits\(e\.right\)\)\}<\/bdi>/.test(f), 'الصح مش في bdi');
+  /* b379: القرار اتغيّر — الكارت بيوري الصح من الكتاب بس، مش نص الطالب الخام */
+  assert(f.indexOf('متقولش: ') < 0, 'لسه فيه «متقولش» بنص الطالب');
+  assert(f.indexOf('الصح من الكتاب: ') > 0, 'مفيش سطر «الصح من الكتاب»');
+  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(enDigits\(e\.right \|\| ''\)\)\}<\/bdi>/.test(f), 'الصح مش في bdi');
   assert(f.indexOf('recoWhyAr(r.why)') > 0, 'السبب مش بينضّف');
   const w = grabFn(APP_SRC, 'recoWhyAr');
   const fn = new Function(w + '; return recoWhyAr;')();
@@ -6897,4 +6896,24 @@ check('b375: إشعارات الويب — push في sw، وزرار في الإ
   const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
   assert(/مفيش قصص قراءة في مستوى الصفر/.test(g), 'رسالة rd مش موضّحة');
   return 'push + زرار + رسالة';
+});
+
+check('b378: الألعاب الأربعة — قلوب ph · ترتيب ml · مشتتات ss · شريط الوقت', () => {
+  const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+  assert(/GZ\.hearts--; GZ\.score = Math\.max\(0, GZ\.score - 2\)/.test(g), 'قلوب ph مش بتنقص');
+  assert(/GZ\.cur\.typed\.slice\(\)\.sort\(\)/.test(g), 'ml لسه بيحاسب على الترتيب');
+  assert(/const uniq = \[\];/.test(g) && /shuffle\(uniq\.slice\(0, 4\)\)/.test(g), 'مشتتات ss لسه فيها تكرار');
+  assert(/const total = GZ\.qlen \|\|/.test(g), 'شريط الوقت لسه بيقسم على رقم ثابت');
+  assert(!/slice\(0, 22\)/.test(g), 'نص كارت ph لسه مقصوص');
+  return '٤ إصلاحات';
+});
+
+check('b379: كارت «ابدأ بكده» من التوصية، والدليل من الكتاب، والعدد حقيقي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/الصح من الكتاب/.test(src), 'الدليل لسه «متقولش» بنص الطالب');
+  assert(!/متقولش: <\/span>/.test(src), 'لسه فيه سطر «متقولش»');
+  assert(/\[reco\] ok/.test(src) && /\[reco\] fail/.test(src), 'مفيش log للتوصية');
+  assert(/Math\.min\(Number\(r\.n \|\| BOOK_RECO_N\)/.test(src), 'عدد الغلطات لسه ثابت');
+  assert(/\.map\(\(e\) => \(\{ right: String\(e\.right/.test(src), 'التوصية المحلية لسه بتاخد said');
+  return 'دليل + عدد + log';
 });

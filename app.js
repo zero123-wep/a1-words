@@ -3609,7 +3609,8 @@ function bookRecoLocal(entries) {
     });
     const unit = out[0] || 0;
     if (!unit) return null;
-    const ev = (entries || []).slice(0, 2).map((e) => ({ said: String(e.said || '').slice(0, 120), right: String(e.right || '').slice(0, 120) }));
+    /* b379: الدليل من الكتاب (right) مش نص الطالب الخام */
+    const ev = (entries || []).slice(0, 2).map((e) => ({ right: String(e.right || '').slice(0, 120) })).filter((x) => x.right);
     return { unit: unit, title: 'وحدة ' + fmt(unit), why: 'غلطة محفوظة في دفترك — الدرس ده بيغطي الكلمة دي', evidence: ev, at: Date.now(), n: (entries || []).length, sig: bookRecoSig(entries), local: 1 };
   } catch (e) { return null; }
 }
@@ -3665,11 +3666,10 @@ function bookRecoCard() {
   }
   const ev = (r.evidence || []).slice(0, 2);
   return `<div class="card" style="margin-top:10px;padding:var(--pad-card)">
-    <div class="between"><b style="font-size:13.5px">ابدأ بكده</b><span class="kbd" style="font-size:11.5px">من آخر ${fmt(Number(r.n || BOOK_RECO_N))} غلطة</span></div>
+    <div class="between"><b style="font-size:13.5px">ابدأ بكده</b><span class="kbd" style="font-size:11.5px">من آخر ${fmt(Math.max(1, Math.min(Number(r.n || BOOK_RECO_N), Number((S.bookReco && S.bookReco.n) || r.n || BOOK_RECO_N))))} غلطة</span></div>
     <p style="margin-top:8px;font-size:13px;font-weight:700;line-height:1.8">${escH(recoWhyAr(r.why))}</p>
     ${ev.length ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">${ev.map((e) => `<div style="font-size:12.5px;line-height:1.9">
-      <div><span class="kbd">متقولش: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:700">${escH(enDigits(e.said))}</bdi></div>
-      ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success-ink)">${escH(enDigits(e.right))}</bdi></div>` : ''}
+      <div><span class="kbd">الصح من الكتاب: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success-ink)">${escH(enDigits(e.right || ''))}</bdi></div>
     </div>`).join('')}</div>` : ''}
     <button class="btn full" data-unit="${Number(r.unit) || 1}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none"><span class="chevend">${ico('chev', 16)}</span>افتح الدرس</button>
   </div>`;
@@ -16406,10 +16406,12 @@ async function aiCall(msgs, opt) {
   } catch (e) {}
   try {
     const _r = await aiCallInner(msgs, opt);
+    try { if (opt && opt.tag === 'reco') console.log('[reco] ok', 'reco', String(_r || '').slice(0, 80)); } catch (e0) {}
     try { AI_STATS.callsOk++; } catch (e) {}
     try { if (typeof bookPendingDrain === 'function') setTimeout(bookPendingDrain, 60); } catch (e) {}
     return _r;
   } catch (e) {
+    try { if (opt && opt.tag === 'reco') console.log('[reco] fail', 'reco', String((e && e.message) || e)); } catch (e0) {}
     try { AI_STATS.callsFail++; } catch (e2) {}
     throw e;
   }
@@ -21049,7 +21051,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.653';
+const APP_VER = '5.655';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
