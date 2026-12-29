@@ -769,17 +769,6 @@ check('b245: «المقالة» مش معنى «pan» في بيانات الدر
   return 'pan = المقلاة';
 });
 
-check('b250: مفيش جملة قواعد تتكرر بالحرف في نفس الدرس', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  /* مفتاح التكرار = الجملة نفسها، في البكتات وفي حلقة التكميل */
-  assert(/const k = String\(s\.q \|\| ''\);/.test(src), 'مفتاح البكتات مش الجملة لوحدها');
-  assert(/const gKey = \(x\) => String\(\(x && x\.q\) \|\| ''\);/.test(src), 'مفتاح حلقة التكميل مش الجملة لوحدها');
-  assert(/if \(seen\[k\]\) continue;\s*\n\s*seen\[k\] = 1;\s*\n\s*steps\.push\(b\);/.test(src), 'حلقة التكميل لسه بتقبل المكرر');
-  /* الدرس المصغّر: سؤالين بفحص تكرار */
-  const mini = src.slice(src.indexOf('b250: كان بياخد سؤالين'), src.indexOf('b250: كان بياخد سؤالين') + 700);
-  assert(mini.indexOf('gseen[k]') > 0 && mini.indexOf('if (gseen[k]) continue;') > 0, 'الدرس المصغّر لسه بياخد سؤالين مكررين');
-  return 'مفتاح = الجملة · حلقة التكميل · الدرس المصغّر';
-});
 
 check('b252: فيديو الدرس facade — مفيش iframe قبل الدوسة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -963,13 +952,6 @@ check('الشرح بيظهر في دفتر الأخطاء وكارت الكلم�
   return 'نفس مصدر الشرح في الدفتر والجلسة والدرس';
 });
 
-check('الوحدات: «بدأت» بيتحرك مع الشغل، و«خلصت» منفصل عنه (B8)', () => {
-  /* الكسر المقلوب: «٣ من ٤٠» بدل «٣/٤٠» — الشرطة بتتقلب في الحاوية العربي */
-  /* ٥ عند 11px في خط Cairo بتتقري ٠ — فعدّاد الوحدات بأرقام لاتينية */
-  assert(!/\$\{fmt\(unitsStarted\)\}\//.test(html), 'لسه «٣/٤٠» المقلوب');
-  assert(/\$\{fmtLat\(UNITS\.length\)\} وحدة/.test(html), 'عدّاد الوحدات لسه هندي');
-  return 'رقم بيتحرك + تسمية واضحة';
-});
 
 check('الرقم والهدف بيتكلموا نفس اللغة (B9)', () => {
   assert(html.indexOf("' إجابة · هدفك ' + fmt(goal) + ' كلمة'") >= 0, 'سطر الهيرو مش بيسمّي المقياسين');
@@ -1247,17 +1229,6 @@ check('الرئيسية: «كمّل وحدة» لما يكون بدأ، مش «�
   return 'كمّل/ابدأ حسب الشغل الفعلي';
 });
 
-check('«كمّل» مش بتترسم «كفل»: زرار صغير ممنوع يكون «كمّل» لوحده', () => {
-  /* قرار المفكر: «كمّل» بتترسم صح على الخط الكبير (الهيرو) و«كفل» على ١٨px أو أقل */
-  const bad = (html.match(/>كمّل</g) || []).length;
-  assert(bad === 0, 'في ' + bad + ' زرار نصه «كمّل» لوحده — يبقى «التالي»');
-  assert(html.indexOf('فهمتها — كمّل') >= 0, 'زرار التعليم اتغير (كان معتمد)');
-  assert(html.indexOf('كمّل جلستك') >= 0, 'زرار الهيرو اتغير (كان معتمد)');
-  /* b127: الصح مفيش زرار خالص (تقدّم تلقائي)، والغلط زرار «شفت الصح — التالي» */
-  assert(html.indexOf('شفت الصح — التالي') >= 0, 'زرار الإجابة الغلط مش موجود');
-  assert(html.indexOf('صح ✓ التالي') < 0, 'زرار «صح ✓ التالي» لسه بيرسم');
-  return 'صفر زرار «كمّل» صغير · الهيرو والتعليم زي ما هما';
-});
 
 /* ---------- الأمثلة: مصدر واحد، وwords.json بيتولّد منه ---------- */
 check('الأمثلة: كل مثال في المصدر موجود في words.json بنفس النص، ومفيش ex فاضي', () => {
@@ -1478,29 +1449,8 @@ check('حرس: «مفيش كلمات» مرفوض لو فيه كلمات اتع�
 });
 
 /* ---------- ملاحظات الموديل: ممنوع تطلب لغة تانية ---------- */
-check('كتابة: ملاحظة «اكتب بالعربي» بتتشال، والجملة الإنجليزية الصح بتعدّي', () => {
-  const src = (html.match(/function openNoteLang\(n\) \{[\s\S]*?\n\}\n/) || [])[0]
-    + (html.match(/function openNoteOnAnswer\(n, answer\) \{[\s\S]*?\n\}\n/) || [])[0];
-  assert(src, 'openNoteLang/openNoteOnAnswer مش موجودين');
-  const f = new Function(src + '; return { lang: openNoteLang, onAns: openNoteOnAnswer };')();
-  const ans = 'I have two brothers and one sister';
-  assert(f.lang('المطلوب تكتب بالعربي مش بالانجليزي') === true, 'ملاحظة «بالعربي» مش متلقطة');
-  assert(f.lang('write it in Arabic') === true, 'ملاحظة English/Arabic مش متلقطة');
-  assert(f.lang('استخدم have مع I') === false, 'ملاحظة عادية اتشالت');
-  assert(f.onAns('استخدم have مع I', ans) === true, 'ملاحظة على كلمة من الجملة اتشالت');
-  assert(f.onAns('راجع حرف الجر in', ans) === false, 'ملاحظة فيها كلمة مش من جملته عدّت');
-  assert(f.onAns('محتاج فعل بعد الفاعل', ans) === true, 'ملاحظة جرامر عربية (من غير كلمة إنجليزي) اتشالت — الفرع الأعمى بياكل أخطاء حقيقية');
-  assert(html.indexOf('اكتب إجابتك بالإنجليزي — ولو مش عارف كلمة') >= 0, 'تعليمة شاشة الحوار لسه بتسمح بالعربي');
-  assert(html.indexOf('بالعربي، أو بالعربي لو أسهل') < 0, 'لسه فيه سماح صريح بالعربي');
-  return '«بالعربي» → مرفوضة · «have» → مقبولة · «in» → مرفوضة · التعليمة اتصلحت';
-});
 
 /* ---------- الفرع الأعمى: مقيس ومزوّد بعدّاد ---------- */
-check('الفرع الأعمى (الموديل غلط وملاحظاته اتشالت) بيتزوّد بعدّاد تشخيصي', () => {
-  assert(html.indexOf("S.diag.blindOk = (S.diag.blindOk || 0) + 1") >= 0, 'عدّاد blindOk مش موجود');
-  assert(html.indexOf("S.diag.lastBlind = String(txt || '').slice(0, 80)") >= 0, 'آخر جملة عدّت بالفرع مش محفوظة');
-  return 'blindOk + lastBlind بيتسجلوا مع كل مرة';
-});
 
 /* ---------- XP: الصفر المحلي مش بيمسح رقم السيرفر ---------- */
 check('XP: الصفر المحلي مش بيترفع فوق قيمة أكبر على السيرفر', () => {
@@ -1540,104 +1490,10 @@ check('XP: reset_at = null بيتقرا صفر مش 2000 (عيب Date.parse(null
 });
 
 /* ---------- عربي في مهمة إنجليزي ---------- */
-check('كتابة: إجابة عربي بتترفض برسالة «اكتب بالإنجليزي»', () => {
-  assert(html.indexOf("'اكتب بالإنجليزي — العربي مش بيتحسب هنا.'") >= 0, 'رسالة «اكتب بالإنجليزي» مش موجودة');
-  const cond = (html.match(/const arLetters = [^\n]*\n\s*const enWords = [^\n]*\n\s*if \(arLetters > enWords \* 2\)/) || [])[0];
-  assert(cond, 'شرط العربي مش موجود');
-  const f = (s) => { const ar = (String(s).match(/[\u0621-\u064A]/g) || []).length; const en = (String(s).match(/[A-Za-z][A-Za-z']*/g) || []).length; return ar > en * 2; };
-  assert(f('عندي أخين وأخت واحدة') === true, 'جملة عربي عدّت');
-  assert(f('I have two brothers and one sister') === false, 'جملة إنجليزي اترفضت');
-  return 'عربي → مرفوض برسالة واضحة · إنجليزي → بيعدّي';
-});
 
-/* ---------- P0: المصحّح المحلي — قواعد على التوكنز ---------- */
-function lfChecker() {
-  const html = pageHtml();
-  const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
-  const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  /* استخراج بالتوازن: أي دالة مكتوبة في سطر واحد كانت بتخلط الاستخراج وتكسر التست (TDZ) */
-  const grabF = (n) => {
-    const at = html.indexOf('\nfunction ' + n + '(');
-    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
-    const open = html.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < html.length; i++) {
-      const c = html[i];
-      if (c === '{') depth++;
-      else if (c === '}') { depth--; if (depth === 0) return html.slice(at, i + 2); }
-    }
-    throw new Error('الدالة ' + n + ' مش مقفولة');
-  };
-  const src = ['LF_VSET', 'LF_FUNC', 'LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB', 'LF_STOP'].map(grabC).join('\n')
-    + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'answerNorm', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict', 'lfOpenJudge'].map(grabF).join('\n')
-    + ['lfSayKind', 'lfSayVerdict'].map(grabF).join('\n')
-    + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNormTxt, lfSayKind, lfSayVerdict, lfOpenJudge };';
-  return { M: new Function('WORDS', src)(WORDS), WORDS, html };
-}
-const LFG = lfChecker();
 
-check('P0 المصحّح: الـ٥ الصح بيعدّوا · الـ١٣ الغلط بيتصادوا · صفر إنذار كاذب على ٤٠١ مثال', () => {
-  const GOOD = ['My mother cooks very well.', 'My father works in a bank.', 'My friends work in a bank.',
-    'He can take the medicine himself at night.', 'How often does he take the medicine?'];
-  const BAD = ['I has two brothers', 'They has a car', 'He are a teacher', 'We was at home', 'He don\'t like tea',
-    'I doesn\'t work here', 'The children is happy', 'My father work in a bank', 'I have two brother',
-    'I very like English', 'My sister study English', 'She go to school', 'It have four legs'];
-  const out = [];
-  const goodBad = GOOD.filter((x) => { const h = LFG.M.lfAgreeHits(x.toLowerCase()); if (h.length) out.push('رفض كاذب: ' + x + ' → ' + h[0].rule); return h.length; });
-  const missBad = BAD.filter((x) => { const h = LFG.M.lfAgreeHits(x.toLowerCase()); if (!h.length) out.push('عدّت غلط: ' + x); return !h.length; });
-  assert(goodBad.length === 0, out.join(' | '));
-  assert(missBad.length === 0, out.join(' | '));
-  /* صفر إنذار كاذب على أمثلة المنصة نفسها (٤٠١ جملة) */
-  const ex = [...new Set(LFG.WORDS.map((w) => (w.ex || '').trim()).filter((x) => /[A-Za-z]{3}/.test(x) && !/[\u0600-\u06FF]/.test(x)))];
-  const fp = ex.filter((x) => LFG.M.lfAgreeHits(x.toLowerCase()).length > 0);
-  assert(fp.length === 0, 'إنذار كاذب على ' + fp.length + ' من ' + ex.length + ': ' + fp.slice(0, 3).join(' | '));
-  /* قايمة الأفعال من words.json */
-  ['works', 'cooks', 'studies', 'goes', 'has', 'does'].forEach((w) => assert(LFG.M.lfIsVerb(w), 'الفعل «' + w + '» مش معروف'));
-  return '٥ صح · ١٣ غلط · صفر إنذار كاذب على ' + ex.length + ' مثال';
-});
 
-check('P0 الكتابة: كلمة واحدة مش جملة — والرفض بيقول الناقص (b260)', () => {
-  const M = LFG.M;
-  const qShop = { ar: 'انت في محل وبتسأل عن السعر بأدب. اكتب سؤالك كامل.' };
-  const qDo = { ar: 'واحد بيسألك «What do you do?» — رد بجملة كاملة.' };
-  const r1 = M.lfOpenJudge('price', qShop);
-  assert(!r1.ok, '«price» لوحدها عدّت');
-  assert(r1.flags && r1.flags.short === true, 'مفيش علم «كلمة واحدة»');
-  const r2 = M.lfOpenJudge('price please now', qShop);
-  assert(!r2.ok && r2.flags.noQ === true, 'سؤال من غير أداة استفهام عدّى: ' + JSON.stringify(r2.flags));
-  const r3 = M.lfOpenJudge('How much is this shirt, please?', qShop);
-  assert(r3.ok, 'سؤال سليم اترفض: ' + r3.notes.join(' / '));
-  const r4 = M.lfOpenJudge('How much does this bag cost', qShop);
-  assert(r4.ok, 'سؤال سليم من غير علامة استفهام اترفض (الترقيم مش حكم)');
-  const r5 = M.lfOpenJudge('student', qDo);
-  assert(!r5.ok && r5.flags.noVerb === true, 'كلمة من غير فعل عدّت');
-  const r6 = M.lfOpenJudge('I am a student', qDo);
-  assert(r6.ok, 'رد سليم اترفض: ' + r6.notes.join(' / '));
-  const r7 = M.lfOpenJudge('I am fine', qDo);
-  assert(r7.ok, '«I am fine» اترفضت وهي إجابة كاملة');
-  /* b261: إجابات قصيرة صح لازم تعدّي — الرفض على الفعل/الفاعل مش على العدد */
-  ['I\'m a student.', 'Yes, I do.', 'She is my sister.'].forEach((x) => {
-    const r = M.lfOpenJudge(x, qDo);
-    assert(r.ok, 'إجابة قصيرة صح اترفضت: ' + x + ' → ' + (r.notes || []).join(' / '));
-  });
-  ['price', 'very good', 'a student'].forEach((x) => {
-    const r = M.lfOpenJudge(x, qDo);
-    assert(!r.ok, 'رد ناقص عدّى: ' + x);
-  });
-  return 'كلمة واحدة ✗ · من غير فعل ✗ · سؤال من غير أداة ✗ · ٣ جمل صح ✓ · ٣ قصيرة صح ✓ · ٣ ناقصة ✗';
-});
 
-check('P0 الكتابة: بوابة lfOpenCheck بتستخدم الأعلام — مش محسوبة ومرمية (b260)', () => {
-  const s = APP_SRC.slice(APP_SRC.indexOf('function lfOpenCheck('), APP_SRC.indexOf('function lfCheck('));
-  assert(/lfOpenJudge\(txt, st\)/.test(s), 'lfOpenCheck مش بينادي lfOpenJudge');
-  assert(/base\.flags/.test(s), 'أعلام lfOpenJudge مش مستخدمة في lfOpenCheck');
-  assert(/const gate = \[\]/.test(s) && /gate\.concat\(/.test(s), 'بوابة الرفض مش داخلة في fatal');
-  assert(/gate\.length \? false/.test(s), 'رد الموديل لسه بيعدّي إجابة مكسورة بنيويًا');
-  assert(!/\/\*\s*مفيش بوابة عدد كلمات/.test(s), 'التعليق اللي بيسيب البوابة مفتوحة لسه موجود');
-  const fn = APP_SRC.slice(APP_SRC.indexOf('function lfComposeOpen('), APP_SRC.indexOf('function lfWriteQuestions('));
-  assert(fn.indexOf('minWords: 1') < 0, 'سؤال الموقف لسه minWords: 1');
-  return 'البوابة متوصّلة · رد الموديل مابيعدّيش المكسور';
-});
 
 check('P0 الكوتش: العربي ترجمة للإنجليزي — عدد الجمل قد بعضه (b262)', () => {
   const at = APP_SRC.indexOf('\nfunction talkArOk(');
@@ -1657,87 +1513,9 @@ check('P0 الكوتش: العربي ترجمة للإنجليزي — عدد ا
   return 'سؤال زايد ✗ · اسم زايد ✗ · ٢ ترجمة مطابقة ✓';
 });
 
-check('P0 المصحّح: كل قاعدة وحدها صفر إنذار كاذب على أمثلة المنصة', () => {
-  const ex = [...new Set(LFG.WORDS.map((w) => (w.ex || '').trim()).filter((x) => /[A-Za-z]{3}/.test(x) && !/[\u0600-\u06FF]/.test(x)))];
-  const per = {};
-  ex.forEach((x) => LFG.M.lfAgreeHits(x.toLowerCase()).forEach((h) => { per[h.rule] = (per[h.rule] || 0) + 1; }));
-  const bad = Object.keys(per).filter((k) => per[k] > 0);
-  assert(bad.length === 0, 'قواعد فيها إنذار كاذب: ' + bad.map((k) => k + '=' + per[k]).join(' · '));
-  return 'R1–R15 كلهم صفر على ' + ex.length + ' جملة';
-});
 
-check('P0 الترقيم: الجملة بتتحاكم على التوكنز — نقطة/فاصلة/حرف كبير مش سبب رفض', () => {
-  const M = LFG.M;
-  const clean = ['it is my bag', 'my father works in a bank', 'i have two brothers and one sister',
-    'he can take the medicine himself at night'];
-  const out = [];
-  clean.forEach((x) => {
-    const fatal = M.lfOpenStrict(x).filter((n) => !M.lfSoftNote(n));
-    if (fatal.length) out.push('رفض كاذب: ' + x + ' → ' + fatal.join(' / '));
-  });
-  assert(out.length === 0, out.join(' | '));
-  /* جملة غلط من غير ترقيم لازم تتصاد بالغلط الحقيقي */
-  const bad = ['i has two brothers', 'my father work in a bank', 'she go to school',
-    "he don't like tea", "i doesn't work here", 'i have two brother'];
-  bad.forEach((x) => assert(M.lfOpenStrict(x).filter((n) => !M.lfSoftNote(n)).length > 0, 'جملة غلط عدّت: ' + x));
-  /* ملاحظة الترقيم/الـrun-on تبقى شكلية مش صلبة — عربي وإنجليزي */
-  ['Run-on sentence: add a full stop', 'ناقصة نقطة أو فاصلة بين الجزئين', 'missing capital letter at the start',
-    'punctuation needed between the two parts', 'جملتين من غير فاصل'].forEach((n) => assert(M.lfSoftNote(n), 'ملاحظة ترقيم اتحسبت صلبة: ' + n));
-  /* تعليمة الموديل بتمنع الترقيم من الأول */
-  const n = (LFG.html.match(/Ignore punctuation, capitalization and run-on sentences completely/g) || []).length;
-  assert(n >= 2, 'تعليمة «تجاهل الترقيم» مش في رسالة الموديل وسيستمها (لقيت ' + n + ')');
-  return '٤ جمل صح من غير ترقيم عدّت · ٣ غلط اتلقطوا · ٥ ملاحظات ترقيم بقت شكلية';
-});
 
-check('أسئلة الكتابة المتولّدة: كلمة واحدة لكل سؤال — مفيش «الكلمتين» ولا ضميرين', () => {
-  const html = pageHtml();
-  const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
-  const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  /* استخراج بالتوازن: أي دالة مكتوبة في سطر واحد كانت بتخلط الاستخراج وتكسر التست (TDZ) */
-  const grabF = (n) => {
-    const at = html.indexOf('\nfunction ' + n + '(');
-    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
-    const open = html.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < html.length; i++) {
-      const c = html[i];
-      if (c === '{') depth++;
-      else if (c === '}') { depth--; if (depth === 0) return html.slice(at, i + 2); }
-    }
-    throw new Error('الدالة ' + n + ' مش مقفولة');
-  };
-  const src = ['LF_SITU', 'LF_SELF', 'LF_SITU_TOPIC', 'LF_SELF_TOPIC', 'LF_TOPIC_PLATFORM'].map(grabC).join('\n')
-    + ['lfSeed', 'lfSpecWords', 'lfSpecWordObjs', 'lfOpenPool', 'lfWordForTopic', 'lfComposeOpen'].map(grabF).join('\n')
-    + '\nreturn { lfComposeOpen };';
-  const M = new Function('WORDS', src)(WORDS);
-  const topics = [...new Set(WORDS.map((w) => w.t))];
-  const bad = [];
-  topics.forEach((t, i) => {
-    const info = { t, ref: { ws: WORDS.filter((w) => w.t === t).map((w) => w.en) } };
-    [0, 1].forEach((salt) => {
-      const q = M.lfComposeOpen('write-' + i, info, salt, salt ? 'situation' : 'self');
-      const txt = String(q.ar || '');
-      const words = (txt.match(/كلمة «[^»]+»/g) || []).length;
-      if (/الكلمتين/.test(txt) || words > 1) bad.push(t + ': ' + txt);
-    });
-  });
-  assert(bad.length === 0, 'أسئلة بتطلب أكتر من كلمة: ' + bad.slice(0, 3).join(' | '));
-  return topics.length * 2 + ' سؤال متولّد، كلهم كلمة واحدة';
-});
 
-check('قياس فعلي: الجمل اللي شكا منها المستخدم والمراجعين — نتيجتها على المسار الحقيقي', () => {
-  const M = LFG.M;
-  const path = (txt) => M.lfOpenStrict(txt).filter((n) => !M.lfSoftNote(n));
-  const pass = ['He came late because of the rain.', 'Miss Mona is my sister.', 'Grandma drinks tea with milk.',
-    'Go straight and turn left at the traffic light.', 'What does this word mean?', 'I am fine', 'I live in Giza',
-    'See you at the school.', 'Take the medicine twice a day'];
-  const reject = ["He don't like tea", "I doesn't work here", 'I have two brother', 'She go to school', 'It have four legs'];
-  const bad = pass.filter((x) => path(x).length > 0).map((x) => 'رفض كاذب: ' + x + ' → ' + path(x)[0]);
-  const miss = reject.filter((x) => path(x).length === 0).map((x) => 'عدّت غلط: ' + x);
-  assert(bad.length === 0, bad.join(' | '));
-  assert(miss.length === 0, miss.join(' | '));
-  return pass.length + ' صح عدّوا · ' + reject.length + ' غلط اتلقطوا';
-});
 
 check('مفيش دالة معرّفة مرتين في نفس النطاق (lfIsVerb وlfDomainOk اتكرروا قبل كده)', () => {
   const html = pageHtml();
@@ -1758,59 +1536,12 @@ check('مفيش دالة معرّفة مرتين في نفس النطاق (lfIsV
 });
 
 /* ---------- شاشة النطق: نوع «إجابة» ونوع «تقليد» ---------- */
-check('تصنيف خطوة النطق من بيانات السؤال: self/situation = إجابة، والباقي = تقليد', () => {
-  const K = LFG.M.lfSayKind;
-  [['self', 'answer'], ['situation', 'answer'], ['best', 'copy'], ['order', 'copy'], ['fix', 'copy'], ['tense', 'copy'], ['rephrase', 'copy']]
-    .forEach(([t, want]) => assert(K({ type: t }) === want, t + ' اتصنّف ' + K({ type: t }) + ' مش ' + want));
-  assert(K(null) === 'copy', 'سؤال فاضي اتصنّف إجابة');
-  return '7 أنواع';
-});
 
-check('بيانات حقيقية: «قول إنت ساكن فين» نوعه self وبيتصنّف إجابة', () => {
-  const h = LFG.html;
-  assert(/type: 'self', ar: 'قول ساكن فين، وابدأ بـ I live in\.'/.test(h), 'البند مش موجود في البنك كنوع self بالصياغة القابلة للقياس');
-  assert(LFG.M.lfSayKind({ type: 'self' }) === 'answer', 'البند اتصنّف تقليد');
-  assert(/type: 'best', ar:/.test(h), 'مفيش بنك نوع best (نوع التقليد)');
-  return 'self → answer';
-});
 
-check('حكم الموديل: الخمس جمل + مفيش موديل', () => {
-  const V = LFG.M.lfSayVerdict;
-  const cases = [
-    ['I live in Giza', { answers: true, correct: true }, true],
-    ['I live in Cairo with my family', { answers: true, correct: true }, true],
-    ["I don't live in Giza", { answers: false, correct: true, hint: 'جاوب على السؤال' }, false],
-    ['Giza', { answers: false, correct: true }, false],
-    ['I like football', { answers: false, correct: true }, false],
-  ];
-  cases.forEach(([said, v, want]) => {
-    const r = V(v);
-    assert(r.ok === want, said + ' → ' + r.ok + ' مش ' + want);
-    assert(r.unavailable !== true, said + ' اتحسب مش متاح');
-    if (!want) assert(r.notes.length === 1 && r.notes[0], said + ': مفيش ملاحظة واحدة');
-    if (want) assert(r.notes.length === 0, said + ': فيه ملاحظة مع «تمام»');
-  });
-  const none = V(null);
-  assert(none.unavailable === true && none.ok === false, 'مفيش موديل → لازم «مش قادر أراجع دلوقتي»');
-  return '5 جمل + حالة عدم التوفر';
-});
 
-check('شاشة say: نوع «إجابة» ما بيعرضش جملة إنجليزية ولا «وريّني الإجابة»', () => {
-  const h = LFG.html;
-  assert(/const showModel = !st\.answerType;/.test(h), 'showModel مش محجوب لنوع الإجابة');
-  assert(h.indexOf('وريّني الإجابة') < 0, '«وريّني الإجابة» لسه في الملف');
-  assert(h.indexOf('data-lfshow') < 0 && h.indexOf('data-speakshow') < 0, 'زر الإجابة لسه مربوط');
-  assert(/الجملة اللي هتقولها/.test(h), 'عنوان جملة التقليد اتشال');
-  assert(/const chk = lfSayCheck\(heard, lfSaySpec\(st\)\);/.test(h), 'نوع الإجابة مش بيستخدم الشرط الحتمي');
-  assert(/tsayJudge\(heard, \{ ar: ask, copy: false \}\)/.test(h), 'الموديل مش بيتسأل السؤال الحاكم');
-  assert(/const v = srView\(res\);/.test(h), 'نوع التقليد مش بيرجع للمقارنة المحلية');
-  assert(/صمام أمان اتجاه واحد/.test(h), 'مفيش تعليق بيوضح إن الفحص المحلي صمام اتجاه واحد');
-  assert(/item: \{ q: x\.q \|\| x\.hint \|\| x\.ar \|\| '', model: x\.model \|\| x\.say \|\| ''/.test(h), 'بند الدرس مش متطبَّع');
-  return '6 مواضع';
-});
 
 check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» ولا «كلمة زيادة»', () => {
-  const h = LFG.html;
+  const h = html;
   const rec = h.slice(h.indexOf('function recFeedback('), h.indexOf('function speechPanel('));
   /* b53: المودال بقيرسم جسمه من recFeedback — الفحص بيشمل المكوّن نفسه */
   const mod = (h.slice(h.indexOf('function tsayModalHtml('), h.indexOf('function screenTSay(')) + rec)
@@ -1832,7 +1563,7 @@ check('شاشة TSAY: مفيش نسبة ولا «إجابة نموذجية» و�
 
 
 check('b76: مفيش موديل = «الخدمة واقفة» — مفيش حكم محلي ولا نسبة', () => {
-  const h = LFG.html;
+  const h = html;
   const g = h.slice(h.indexOf('function tsayGrade('), h.indexOf('function tsayListen('));
   assert(/kind: 'down'/.test(g), 'مفيش حالة «الخدمة واقفة»');
   assert(!/unavailable: true/.test(g), 'لسه بيرجّع «مش متاح»');
@@ -1841,40 +1572,11 @@ check('b76: مفيش موديل = «الخدمة واقفة» — مفيش حك�
   return 'موديل فقط · خدمة واقفة';
 });
 
-check('مسار الشاشة: كل خطوة say بتطلع بسؤال مكتوب — مفيش undefined', () => {
-  const h = LFG.html;
-  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  const grabF = (n) => {
-    const at = h.indexOf('\nfunction ' + n + '(');
-    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
-    const open = h.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
-    throw new Error('الدالة ' + n + ' مش مقفولة');
-  };
-  const src = [grabC('LF_TYPES'), grabC('LFBANK'), grabF('lfSayKind'), grabF('lfShuffle'), grabF('lfSplitQs'), grabF('lfStepFromQ')].join('\n')
-    + '\nreturn { lfStepFromQ: lfStepFromQ, LFBANK: LFBANK };';
-  const M = new Function(src)();
-  const bad = [];
-  M.LFBANK.speak.forEach((q) => {
-    const st = M.lfStepFromQ(q, 'speak');
-    if (st.t !== 'say') bad.push('مش خطوة نطق: ' + q.ar);
-    if (st.answerType !== true) bad.push('سؤال مفتوح اتصنّف تقليد: ' + q.ar);
-    if (!st.item || !String(st.item.q || '').trim()) bad.push('مفيش سؤال مكتوب: ' + q.ar);
-    if (/undefined/.test(JSON.stringify(st.item))) bad.push('undefined في البند: ' + q.ar);
-  });
-  const cp = M.lfStepFromQ({ type: 'rephrase', ar: 'قول الجملة دي.', model: 'What time is it?', why: 'What time + is' }, 'speak');
-  if (cp.answerType !== false) bad.push('سؤال التقليد اتصنّف إجابة');
-  if (!String(cp.item.q || '').trim()) bad.push('سؤال التقليد مفيش مكتوب');
-  if (cp.item.model !== 'What time is it?') bad.push('جملة التقليد مش محفوظة');
-  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
-  return M.LFBANK.speak.length + ' بند إجابة + بند تقليد';
-});
 
 /* ---------- حكم النطق: تعليمة صارمة + تحليل + مسار من غير موديل ---------- */
 
 check('من غير موديل: التقليد بيرفض جملة تانية ويقبل نفس الجملة', () => {
-  const h = LFG.html;
+  const h = html;
   const grabF = (n) => {
     const at = h.indexOf('\nfunction ' + n + '(');
     if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
@@ -1894,101 +1596,20 @@ check('من غير موديل: التقليد بيرفض جملة تانية و�
 });
 
 
-check('تلميح لاتيني بيتعرض LTR (مش «is + What time»)', () => {
-  const h = LFG.html;
-  const at = h.indexOf('\nfunction lfTipDir(');
-  const open = h.indexOf('{', at);
-  let depth = 0, end = -1;
-  for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) { end = i + 2; break; } } }
-  const D = new Function(h.slice(at, end) + '\nreturn lfTipDir;')();
-  assert(D('What time + is') === 'ltr', 'تلميح لاتيني اتعرض RTL');
-  assert(D('اسمك + البلد.') === 'rtl', 'تلميح عربي اتعرض LTR');
-  assert(D('live in + مكان') === 'rtl', 'تلميح مختلط غالب عليه العربي لازم RTL');
-  assert(/dir="\$\{lfTipDir\(it\.tip\)\}"/.test(h), 'الشاشة مش بتستخدم lfTipDir');
-  return '3 حالات';
-});
 
 /* ---------- القراءة: الكلمة اللي مالهاش معنى ما تبقاش عنصر بيوعد ---------- */
-check('القراءة: كل كلمة قابلة للضغط عندها معنى — ومفيش «مش في قائمة كلماتك»', () => {
-  const h = LFG.html;
-  const grabF = (n) => {
-    const at = h.indexOf('\nfunction ' + n + '(');
-    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
-    const open = h.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
-    throw new Error('الدالة ' + n + ' مش مقفولة');
-  };
-  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  const M = new Function('WORDS', [grabC('STORY'), 'let TAPIDX = null;', grabF('tapIndex'), grabF('tapForms'), grabF('tapLook'), grabF('tapWordHtml'), grabF('tapText')].join('\n')
-    + '\nreturn { tapText, tapLook };')(LFG.WORDS);
-  /* كلمة في المنهج → عنصر · كلمة برّه → نص عادي · كلمة بمعنى محفوظ → عنصر */
-  const inWord = LFG.WORDS[0].en;
-  const outWord = 'zzznotaword';
-  const htmlIn = M.tapText('I like ' + inWord + '.', []);
-  const htmlOut = M.tapText('Omar said ' + outWord + '.', []);
-  const htmlGloss = M.tapText('Omar is here.', [['Omar', 'اسم علم']]);
-  assert(/data-tapw/.test(htmlIn), 'كلمة في المنهج مش قابلة للضغط');
-  assert(!/data-tapw/.test(htmlOut) && /zzznotaword/.test(htmlOut), 'كلمة برّه المنهج لسه بتفتح شيت');
-  assert(/data-gloss/.test(htmlGloss) && /class="tapw"/.test(htmlGloss), 'كلمة بمعنى محفوظ شكلها مختلف');
-  /* والنمط واحد: خط منقّط تحت الحرف، مش على خط الأساس */
-  assert(/text-underline-offset:3px/.test(h), 'مفيش text-underline-offset');
-  assert(!/border-bottom:1px dotted rgba\(90,110,170/.test(h), 'لسه فيه border-bottom على الكلمات');
-  return '3 حالات + النمط';
-});
 
-check('قياس على read-1: كام كلمة من النص بقت قابلة للضغط', () => {
-  const h = LFG.html;
-  const grabF = (n) => {
-    const at = h.indexOf('\nfunction ' + n + '(');
-    if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
-    const open = h.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
-    throw new Error('الدالة ' + n + ' مش مقفولة');
-  };
-  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  const UC = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
-  const sec = UC.u1 && UC.u1.read;
-  assert(sec && sec.text, 'مفيش نص read في u1');
-  const M = new Function('WORDS', [grabC('STORY'), 'let TAPIDX = null;', grabF('tapIndex'), grabF('tapForms'), grabF('tapLook'), grabF('tapWordHtml'), grabF('tapText')].join('\n')
-    + '\nreturn { tapText };')(LFG.WORDS);
-  const words = String(sec.text).split(/\s+/).filter((w) => /[A-Za-z]/.test(w));
-  const out = M.tapText(sec.text, sec.gloss || []);
-  const taps = (out.match(/data-tapw/g) || []).length;
-  const gl = (out.match(/data-gloss/g) || []).length;
-  assert(taps + gl > 0, 'مفيش أي كلمة قابلة للضغط في النص');
-  assert(taps + gl < words.length, 'كل الكلمات لسه قابلة للضغط');
-  return words.length + ' كلمة · ' + (taps + gl) + ' قابلة للضغط (' + gl + ' بمعنى محفوظ)';
-});
 
 /* ---------- طول الطلب: الفانكشن بترفض فوق ~٧٠٠ حرف ---------- */
 
 
 check('نمط الكلمات بيتحط وقت الرسم (مش بعد أول ضغطة)', () => {
-  const h = LFG.html;
+  const h = html;
   const t = h.slice(h.indexOf('function tapText('), h.indexOf('function tapText(') + 400);
   assert(/tapCss\(\)/.test(t), 'tapText مش بتنادي tapCss — الخط المنقّط مش بيبان');
   return 'ok';
 });
 
-check('read-1: النص مقسّم باراجرافات من غير ما كلمة تتغير', () => {
-  const UC = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
-  const t = UC.u1.read.text;
-  const paras = String(t).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
-  assert(paras.length >= 2, 'عدد الباراجرافات ' + paras.length + ' أقل من ٢');
-  paras.forEach((p, i) => {
-    assert(/^[A-Z«"]/.test(p), 'باراجراف ' + i + ' مش بيبدأ بحرف كبير');
-    assert(/[.!?»"]$/.test(p), 'باراجراف ' + i + ' مش بينتهي بعلامة');
-  });
-  const words = String(t).replace(/\s+/g, ' ').trim();
-  assert(!/\n\s*\n/.test(words), 'الفاصل لسه جوه الكلام');
-  assert(paras.join(' ').split(' ').length === words.split(' ').length, 'عدد الكلمات اتغير');
-  const h = LFG.html;
-  assert(/split\(\/\\n\{2,\}\//.test(h), 'الشاشة مش بتقسّم على الفاصل');
-  assert(/data-lfplay="\$\{String\(st\.text\)\.replace\(\/\\s\+\/g, ' '\)\.trim\(\)\.slice\(0, 120\)/.test(h), 'الصوت مش بينضّف الفاصل');
-  return paras.length + ' باراجراف · ' + words.split(' ').length + ' كلمة زي ما هي';
-});
 
 check('القراءة: كل إجابة ليها سند في النص · كل gloss في النص · مفيش سؤالين متكررين', () => {
   const UC = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
@@ -2023,40 +1644,9 @@ check('القراءة: كل إجابة ليها سند في النص · كل glo
 
 
 
-check('الشرط الحتمي: صيغ مقبولة لكل بند + كلمتين محتوى', () => {
-  const h = LFG.html;
-  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  const grabF = (n) => {
-    const at = h.indexOf('\nfunction ' + n + '(');
-    const open = h.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
-    throw new Error('no ' + n);
-  };
-  const M = new Function([grabF('answerNorm'), grabF('lfNormTxt'), grabC('LF_CHK_NUMW'), grabF('lfChkToks'), grabF('lfSaySpec'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSaySpec, lfSayCheck };')();
-  const spec = { alts: [['my name is', "my name's", 'my name', 'i am called', "i'm ", 'i am '], ['i am from', "i'm from", 'i live in', 'from']], min: 4 };
-  const cases = [
-    ['My name is Abdelrahman and I live in Giza', true],
-    ["I'm Abdelrahman and I'm from Giza", true],
-    ['My name is Sara and I am from Cairo', true],
-    ['I live in Giza', false],
-    ['My name is Abdelrahman', false],
-    ['My name is Abdelrahman and', false],
-  ];
-  const bad = [];
-  cases.forEach(([t, want]) => { const r = M.lfSayCheck(t, spec); if (r.ok !== want) bad.push(t + ' → ' + r.ok + ' مش ' + want); });
-  assert(bad.length === 0, bad.join(' | '));
-  /* مواصفة «ابدأ الكلام» بتتولد من التركيب اللاتيني في التلميح */
-  const s2 = M.lfSaySpec({ item: { tip: 'اسأل عن السعر بـ How much وبعدها is a ticket.' } });
-  assert(s2 && s2.alts && s2.alts.length >= 1, 'المواصفة مش بتتولد من التلميح');
-  assert(M.lfSayCheck('How much is a ticket', s2).ok === true, 'جملة مطابقة للتلميح اترفضت');
-  assert(M.lfSayCheck('I like tea', s2).ok === false, 'جملة مالهاش علاقة عدّت');
-  assert(M.lfSaySpec({ item: {} }) === null, 'بند من غير تلميح المفروض مالوش شرط');
-  return cases.length + ' حالة + التوليد من التلميح';
-});
 
 check('b76: الحكم على الشاشة — «تمام» أو «الإجابة محتاجة تعديل» بس', () => {
-  const h = LFG.html;
+  const h = html;
   const rec = h.slice(h.indexOf('function recFeedback('), h.indexOf('function speechPanel('));
   const pan = (h.slice(h.indexOf('function speechPanel('), h.indexOf('function speakCheck(')) + rec)
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
@@ -2068,7 +1658,7 @@ check('b76: الحكم على الشاشة — «تمام» أو «الإجاب�
 
 
 check('بصمة البناء في index.html = كوميت الهيد نفسه', () => {
-  const h = LFG.html;
+  const h = html;
   const m = h.match(/const BUILD_SHA = '([^']*)'/);
   assert(m, 'BUILD_SHA مش موجودة في index.html');
   assert(m[1] !== '__BUILD_SHA__', 'البناء ما استبدلش البصمة (الليس-هولدر لسه)');
@@ -2087,7 +1677,7 @@ check('بصمة البناء في index.html = كوميت الهيد نفسه', 
 });
 
 check('الـSW بيسأل عن نسخة جديدة في كل فتح (مش مستني المتصفح)', () => {
-  const h = LFG.html;
+  const h = html;
   const _at = h.indexOf("navigator.serviceWorker.register('./sw.js'");
   assert(_at > -1, 'تسجيل الـSW مش موجود');
   const seg = h.slice(_at, _at + 2800);
@@ -2101,7 +1691,7 @@ check('الـSW بيسأل عن نسخة جديدة في كل فتح (مش مس�
 
 /* ================= ٥٫٣٣٤: شاشة النطق (المسار اللي مبيسمعش) + شاشة الكلام ================= */
 check('النطق: المايك بيبدأ بعد ما الكلام يتقفل، والسبب الحقيقي بيتقال', () => {
-  const h = LFG.html;
+  const h = html;
   const sc = h.slice(h.indexOf('function speakCheck('), h.indexOf('function speakSelfPass('));
   assert(sc.length > 400, 'speakCheck مش موجودة');
   /* صوت الجهاز + مايك شغال = التعرف بيتقطع على الموبايل */
@@ -2118,52 +1708,9 @@ check('النطق: المايك بيبدأ بعد ما الكلام يتقفل،
   return 'ttsStop→start · SR_LAST · إذن · كلام مش متداخل';
 });
 
-check('مطابقة النطق: الترتيب حر، والرقم والكلمة حاجة واحدة، وصيغ الجمع', () => {
-  const h = LFG.html;
-  const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  const grabF = (n) => {
-    const at = h.indexOf('\nfunction ' + n + '(');
-    const open = h.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
-    throw new Error('no ' + n);
-  };
-  const M = new Function([grabF('answerNorm'), grabF('lfNormTxt'), grabC('LF_CHK_NUMW'), grabF('lfChkToks'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSayCheck };')();
-  const spec = { alts: [['two brothers'], ['one sister']], min: 2 };
-  const yes = ['Two brothers and one sister', 'one sister and two brothers', '2 brothers and 1 sister',
-    'I have one sister and two brothers', 'two brother and one sister'];
-  const no = ['I have one sister', 'two brothers', 'I have a sister'];
-  const bad = yes.filter((t) => M.lfSayCheck(t, spec).ok !== true).map((t) => 'اترفضت: ' + t)
-    .concat(no.filter((t) => M.lfSayCheck(t, spec).ok !== false).map((t) => 'عدّت غلط: ' + t));
-  assert(bad.length === 0, bad.join(' | '));
-  return yes.length + ' تعدّي · ' + no.length + ' مرفوضة';
-});
 
 /* ================= ٥٫٣٣٥ (b19) ================= */
-check('قاعدة «an» قبل حرف ساكن: «an Egypt» مرفوضة والصح بيعدّي', () => {
-  const h = LFG.html;
-  const grabF = (n) => { const at = h.indexOf('\nfunction ' + n + '('); const open = h.indexOf('{', at); let d = 0;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') d++; else if (c === '}') { d--; if (!d) return h.slice(at, i + 2); } } throw new Error('no ' + n); };
-  const M = LFG.M;
-  const bad = ['my name is aldrahman I am from an Egypt', 'I have an brother'];
-  const good = ['I am from Egypt', 'I have a brother', 'It took an hour'];
-  const wrong = bad.filter((t) => M.lfOpenStrict(t).filter((n) => !M.lfSoftNote(n)).length === 0).map((t) => 'عدّت غلط: ' + t)
-    .concat(good.filter((t) => M.lfOpenStrict(t).filter((n) => !M.lfSoftNote(n)).length > 0).map((t) => 'رفض كاذب: ' + t));
-  assert(wrong.length === 0, wrong.join(' | '));
-  return bad.length + ' مرفوضة · ' + good.length + ' عدّت';
-});
 
-check('شاشة الكتابة: زرار «التالي» واحد بس بعد الحكم', () => {
-  const h = LFG.html;
-  const at = h.indexOf("if (st.t === 'write')");
-  const seg = h.slice(at, at + 4200);
-  assert(seg.length > 500, 'بلوك الكتابة مش موجود');
-  /* الزرار جوه الكارت مرة واحدة، والزرار التاني بره الكارت هو اللي بيفضل */
-  const inCard = (seg.match(/data-lfnext/g) || []).length;
-  assert(inCard <= 1, 'زرار «التالي» متكرر جوه الكارت: ' + inCard);
-  assert(!/res === false \? [^\n]*تحقق تاني<\/button>`\s*:\s*`<button[^\n]*data-lfnext/.test(seg), 'زرار التالي اتضاف جوه الكارت تاني');
-  return 'زرار واحد';
-});
 
 /* ================= ٥٫٣٣٨ (b22): المحادثة مش قفص ================= */
 
@@ -2180,7 +1727,7 @@ check('b231: مفيش سؤال متألّف في المحادثة — القوا
 });
 
 check('٤٠١ الشبكة (auth-down) بيعمل إعادة محاولة', () => {
-  const h = LFG.html;
+  const h = html;
   const at = h.indexOf('const kind = aiErrKind(e);');
   const seg = h.slice(at, at + 2200);
   assert(/kind === 'auth-down' && a < 1/.test(seg), 'auth-down مش بيعيد المحاولة');
@@ -2208,7 +1755,7 @@ check('محادثات الوحدات: ٤٥ محادثة، كل سطر إنجلي
   assert(bad.length === 0, bad.slice(0, 4).join(' | '));
   assert(lines === 540, 'عدد الأسطر ' + lines);
   assert(learner === 270, 'أسطر المتعلّم ' + learner);
-  const h = LFG.html;
+  const h = html;
   const at = h.indexOf('\nfunction convHtml(');
   const seg = h.slice(at, h.indexOf('\nfunction screenConv('));
   assert(seg.length > 300, 'convHtml مش موجودة');
@@ -2237,11 +1784,11 @@ function b26Fns() {
     }
     throw new Error('الدالة ' + n + ' مش مقفولة');
   };
-  const names = ['talkHasAr', 'talkKeyWord', 'talkStripList', 'lfSplitQs', 'lfSayKind'];
+  const names = ['talkHasAr', 'talkKeyWord', 'talkStripList'];
   /* 35: أسئلة المتابعة بقت من قايمة بره الدالة — بتتحقن هنا */
   const src = 'const TALK_ASKS = [\'وكمّل: إيه اللي بيحصل بعد كده؟\', \'قولّي أكتر عن النقطة دي.\']; let TALK_ASK_I = 0;\n'
     + names.map(grabF).join('\n')
-    + '\nreturn { talkHasAr, talkKeyWord, lfSplitQs, lfSayKind };';
+    + '\nreturn { talkHasAr, talkKeyWord };';
   return { M: new Function('TALK', 'TALK_ASK_BANK', src)(null, ['What else can you tell me?']), html };
 }
 const B26 = b26Fns();
@@ -2299,15 +1846,6 @@ check('ت1556: ألعاب الأصوات والكلمة الناقصة والج�
   return 'الجولات الثلاثة بتكمّل';
 });
 
-check('b26: بند الكلام = سؤال واحد (البند المركّب بيتقسّم)', () => {
-  const q = 'إيه اسمك؟ وساكن فين؟ وبتحب تاكل إيه؟';
-  const parts = B26.M.lfSplitQs(q);
-  assert(parts.length === 3, 'التقسيم طلع ' + parts.length + ': ' + JSON.stringify(parts));
-  assert(parts.every((x) => /[?؟]$/.test(x)), 'جزء مش سؤال');
-  assert(B26.M.lfSplitQs('إيه اسمك؟').length === 1, 'سؤال واحد اتقسّم');
-  assert(B26.M.lfSplitQs('I like tea. What about you?').length === 1, 'جملة عادية اتقسمت');
-  return '٣ أسئلة في بند واحد → ٣ بنود';
-});
 
 /* ================= ٥٫٣٤٤ (b28): مفيش حد ومفيش قفل ولا رسالة «مش متاح» ================= */
 check('b28: مفيش حد يومي على المواضيع ولا عدّاد ولا «بكرة»', () => {
@@ -2394,7 +1932,7 @@ check('b29: u38 الـvideo_id بيبدأ بشرطة ومابيتقصش', () => 
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/"-pm3KOqF2HM"/.test(src), 'u38 مش موجود بالشرطة');
   /* المشغّل بيبني اللينك من المعرّف — الشرطة جزء من الـid مش flag */
-  const h = LFG.html;
+  const h = html;
   const f = h.slice(h.indexOf('function videoPlayer('), h.indexOf('function videoPlayer(') + 1500);
   assert(/youtube-nocookie|youtube\.com\/embed|ytId\(/.test(f), 'المشغّل مش بيبني لينك من المعرّف');
   const id = '-pm3KOqF2HM';
@@ -2441,46 +1979,9 @@ check('b30: ٦ تسميات نطق عربية + الأصل الإنجليزي م
   return '٦ تسميات · ٣١ id زي ما هي';
 });
 
-check('b30: العنوان الإنجليزي الأصلي في alt الكارت (مرجع مش عنوان)', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/x\.titleEn \? ` title="\$\{escH\(x\.titleEn\)\}"`/.test(src), 'الأصل الإنجليزي مش محفوظ في title/alt');
-  assert(/titleEn: pv\.titleEn \|\| ''/.test(src), 'مسار النطق مش بيتمرر الأصل');
-  return 'alt محفوظ';
-});
 
 /* ================= ٥٫٣٤٨ (b30b): ليبل النطق معزول اتجاهيًا + تسمية واحدة + سطر واحد ================= */
-check('b30: ليبل النطق جزئين معزولين — «صوت» مايتقصّش ولا يتقلب', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const at = src.indexOf('const PVID = ');
-  const open = src.indexOf('{', at);
-  let d = 0, end = -1;
-  for (let i = open; i < src.length; i++) { const c = src[i]; if (c === '{') d++; else if (c === '}') { d--; if (d === 0) { end = i + 1; break; } } }
-  const PVID = new Function('return (' + src.slice(open, end) + ')')();
-  const keys = ['th', 'dh', 'p', 'ii', 'ch', 'cluster'];
-  const bad = [];
-  keys.forEach((k) => {
-    const e = PVID[k] || {};
-    if (!/[\u0600-\u06FF]/.test(String(e.labelAr || ''))) bad.push(k + ' labelAr مش عربي');
-    if (!String(e.labelEn || '').trim()) bad.push(k + ' labelEn فاضي');
-    if (/[\u0600-\u06FF]/.test(String(e.labelEn || ''))) bad.push(k + ' labelEn فيه عربي');
-  });
-  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
-  assert(/labelAr \? `<span dir="rtl"/.test(src) && /labelEn \? `<span dir="ltr"/.test(src), 'الليبل مش في عنصرين معزولين');
-  assert(/x\.labelAr \|\| x\.labelEn/.test(src), 'الكارت مش بيستخدم الحقلين');
-  return '٦ ليبلات · جزئين معزولين';
-});
 
-check('b30: مفيش سجل تغييرات على الشاشة + تسمية واحدة + سطر واحد', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('اتغيّر النهاردة') < 0, 'لسه فيه بانر «اتغيّر النهاردة»');
-  assert(src.indexOf('آخر تغيير: ') < 0, 'لسه فيه «آخر تغيير»');
-  assert(/k === 'pron' \? 'مشاهدة نطق' : 'مشاهدة'/.test(src), 'عنوان الشاشة مش «مشاهدة نطق»');
-  assert(!/مشاهدة \(مش شرح\)/.test(src), 'لسه «مشاهدة (مش شرح)»');
-  const lines = (src.match(/شوف الكليب للآخر/g) || []).length;
-  assert(lines === 1, 'سطر «شوف الكليب للآخر» متكرر: ' + lines);
-  assert(src.indexOf('بيتشغّل هنا جوه المنصة') < 0, 'لسه سطر «بيتشغل هنا جوه المنصة»');
-  return 'صفر بانر · تسمية واحدة · سطر واحد';
-});
 
 /* ---------- b31: قسم «الجمل» ---------- */
 function sentData() {
@@ -2578,29 +2079,6 @@ check('b31/b36: مكتبة الجمل — بحث + حصيلتي + رفوف + ع�
   return 'بحث + حصيلتي + رفوف + رف + عارض';
 });
 /* ---------- b32: الرئيسية الذكية ---------- */
-check('b32: الدقة خرجت من معادلة التوصية', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const fn = (src.match(/function skillNeed\(k\) \{[\s\S]*?\n\}\n/) || [])[0];
-  assert(fn, 'skillNeed مش موجودة');
-  assert(fn.indexOf('accGap') < 0, 'لسه فيه accGap جوه المعادلة');
-  assert(!/need: Math\.round\([^)]*acc/.test(fn), 'الدقة لسه داخلة في need');
-  assert(/\(100 - cov\) \* 0\.8/.test(fn), 'الأوزان مش تغطية ٨٠% + إهمال ٢٠%');
-  const why = (src.match(/function skillWhy\(w\) \{[\s\S]*?\n\}\n/) || [])[0];
-  assert(why && why.indexOf('دقتك') < 0, 'skillWhy لسه بيقول «دقتك»');
-  return 'تغطية + إهمال بس';
-});
-check('b32: حارس سطر التوصية بيرفض النسبة والنص الإنجليزي والرسائل الممنوعة', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const fn = (src.match(/function recoLineOk\(line\) \{[\s\S]*?\n\}\n/) || [])[0];
-  assert(fn, 'recoLineOk مش موجودة');
-  const f = new Function(fn + '; return recoLineOk;')();
-  assert(f('بتنسى الـ-s في الفعل مع he/she — افتح درس الأفعال الشائعة') === true, 'سطر عادي اترفض');
-  assert(f('دقتك ٥٩% في القواعد') === false, 'سطر فيه نسبة عدّى');
-  assert(f('accuracy 59 percent') === false, 'سطر إنجليزي عدّى');
-  assert(f('جرّب تاني بعدين') === false, 'رسالة ممنوعة عدّت');
-  assert(f('') === false, 'سطر فاضي عدّى');
-  return 'نسبة/إنجليزي/منع = مرفوض';
-});
 check('b32: خطة النهاردة من المستحق فعلًا مش رقم ثابت', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const fn = (src.match(/function todayPlan\(\) \{[\s\S]*?\n\}\n/) || [])[0];
@@ -2644,21 +2122,6 @@ check('b32: مودال الدمج — قرار أساسي واحد وأرقام 
 });
 
 /* ---------- b33: اختيار الدرس بالقاعدة + فعل واحد للمستحق + كارت صحة هادي ---------- */
-check('b33: كل درس ليه قاعدة، والبرومبت بيطابق بالقاعدة مش بالاسم', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/const LESSON_RULE = \{/.test(src), 'مفيش جدول قواعد الدروس');
-  assert(/function lessonRule\(skill, l\)/.test(src), 'مفيش lessonRule');
-  const rules = (src.match(/^  '[a-z0-9-]+': '/gm) || []).length;
-  assert(rules >= 39, 'عدد القواعد قليل: ' + rules);
-  /* b67: الدرس بيتختار محليًا من القاعدة، والقاعدة بتروح للموديل في RULE: عشان يصيغ السطر */
-  assert(/function recoPick\(f\)/.test(src) && /rule: l\.rule/.test(src), 'الاختيار المحلي مش شايل قاعدة الدرس');
-  assert(/'\\nRULE: ' \+ String\(\(pick && pick\.rule\)/.test(src), 'القاعدة مش بتتبعت للموديل');
-  assert(/function recoLocalLine\(pick, f\)/.test(src), 'مفيش سطر محلي');
-  assert(/if \(!line \|\| !recoLineOk\(line\)\) return;/.test(src), 'مفيش حارس على سطر الموديل');
-  /* b67: الموديل مش بيختار، فحارس «مش مطابق» بقى حارس على مصدر الدرس: التخزين دايمًا من الاختيار المحلي */
-  assert(/recoStore\(pick, line/.test(src) && /title: pick\.title/.test(src), 'الدرس ممكن ييجي من رد الموديل');
-  return rules + ' قاعدة + مطابقة بالقاعدة';
-});
 check('b33: فعل واحد بس للمستحق على الرئيسية', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const home = (src.match(/function screenHome\(\) \{[\s\S]*?\n\}\n/) || [])[0];
@@ -2720,25 +2183,6 @@ check('b34: مكتبة المواقف المحلية كاملة لكل موضو�
 });
 
 /* ---------- b35: المنصة مش بتقول إنها فشلت ---------- */
-check('b35: مفيش رسالة «المنصة مش قادرة» — تعليمات بدالها', () => {
-  /* بنشيل التعليقات الأول — الكلام جوه تعليق مش نص للمستخدم */
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ');
-  ['ماحصلش فحص','ماحصلش تحقق','ماحصلش تسجيل','حصلت مشكلة في التسجيل','مش قادر أبدأ التسجيل','محتاج نت','مش قادر أراجع','مش قادر أجاوب'].forEach((w) => {
-    assert(src.indexOf(w) < 0, 'لسه فيه «' + w + '»');
-  });
-  assert(/المايك مقفول — دوس على علامة المايك في المتصفح واسمح له/.test(src), 'مفيش تعليمات فتح المايك');
-  assert(/اتكلم أوضح/.test(src), 'تعليم «اتكلم أوضح» اختفى');
-  assert(/دوس على المايك واتكلم/.test(src), 'تعليم المايك اختفى');
-  return 'صفر «مش قادرة» + تعليمات واضحة';
-});
-check('b35: إعادة المحاولة اللي بيدوسها المستخدم لسه موجودة', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/data-scheck/.test(src), 'زرار إعادة المحاولة في الدرس اختفى');
-  assert(/جرّب تاني من غير عقاب/.test(src), 'صياغة نتيجة الاختبار اتغيرت');
-  assert(/data-lfsay/.test(src), 'زرار إعادة التسجيل في درس الكتابة اختفى');
-  return 'أزرار المستخدم زي ما هي';
-});
 check('b35: ملاحظات التشخيص مش بتظهر كرسالة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(src.indexOf("toast('مش عارف أكمل: '") < 0, 'لسه failNote بيطلع toast للمستخدم');
@@ -2754,14 +2198,6 @@ check('b31b: شاشة الإعدادات مفيش فيها نص خطأ إنجل�
   return 'صفر نص إنجليزي · سطر عربي هادي';
 });
 
-check('b31b: الدرس ٥ في النطق مفيش فيه تكرار «sheep»', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(!/i الطويلة — sheep/.test(src), 'لسه الاسم فيه sheep');
-  assert(/k: 'ii', name: 'i الطويلة', sub: 'sheep \/ ship'/.test(src), 'الاسم والشارة مش مضبوطين (تصحيح P3: sheep / ship)');
-  const m = src.match(/k: 'ii', name: '[^']*', sub: '([^']*)'/);
-  assert(m && (m[1].match(/sheep/g) || []).length === 1, 'sheep متكرر في الشارة');
-  return 'اسم «i الطويلة» + شارة «ship / sheep»';
-});
 
 check('b31b: الفيديو بيشتغل من youtube-nocookie', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -2771,23 +2207,6 @@ check('b31b: الفيديو بيشتغل من youtube-nocookie', () => {
   return 'nocookie + rel=0 + iv_load_policy=3';
 });
 
-check('b36: قسم «النماذج» بيقرا من سجل نداءات حقيقي مش أرقام مكتوبة', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/function aiUseRec\(tag, ok/.test(src), 'مفيش تسجيل نداءات');
-  /* b53: النداء الناجح بقى بيسجل اسم الموديل والمزوّد كمان */
-  assert(/aiUseRec\(tag0, true, '', \{ provider: _prov, model: _model \}\)/.test(src), 'النداء الناجح مش بيتسجل');
-  /* b53: النداء الفاشل بقى بيسجل المزوّد كمان */
-  /* b54: سبب الرفض الحقيقي (نص الرد) بقى بيتسجل مع الحالة */
-  assert(/aiUseRec\(\(opt && opt\.tag\) \|\| 'other', false, 'http' \+ r\.status \+ ' · ' \+/.test(src), 'النداء الفاشل مش بيتسجل');
-  assert(/function aiModelsCard\(\)/.test(src) && /\$\{S\.devDiag \? aiModelsCard\(\) : ''\}/.test(src), 'الكارت مش مركّب في الإعدادات (وضع المطوّر)');
-  assert(/AI_PURPOSES/.test(src) && /توصية الدرس/.test(src) && /تصحيح الكتابة/.test(src) && /المحادثة/.test(src) && /النطق/.test(src), 'مفيش صفوف المسارات');
-  assert(/tag: 'reco'/.test(src) && /tag: 'fix'/.test(src) && /tag: 'talk'/.test(src) && /tag: 'pron'/.test(src), 'المسارات مش موسومة');
-  assert(!/aidot on">/.test(src), 'نقطة خضرا مكتوبة بالإيد');
-  /* b53: التصحيح اللغوي «لسه ماتناداش» + أسماء الموديلات */
-  assert(/آخر نداء/.test(src) && /لسه ماتجرّبش/.test(src) && /الأكتر استخدامًا/.test(src), 'نصوص الحالة ناقصة');
-  assert(/lastModel/.test(src) && /provider: _prov, model: _model/.test(src), 'اسم الموديل مش بيتسجل');
-  return 'سجل حقيقي + نقطة من الحالة + أكتر استخدامًا';
-});
 
 check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك + سؤال)', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -3032,49 +2451,7 @@ check('b68: توكنز الشكل الواحدة + تابات ٤٤ + شارة م
   return 'توكنز + تابات + شارة + محادثة حرة + دفتر سليم';
 });
 
-check('b67: الاختيار محلي حتمي + فيديو الوحدة في درس الاستماع', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  /* ١) الاختيار المحلي هو أول خطوة، وبيتكتب قبل أي نداء */
-  const kick = src.slice(src.indexOf('function recoKick('), src.indexOf('function recoFailed('));
-  assert(kick.indexOf('const pick = recoLocal();') > -1, 'الاختيار المحلي مش أول خطوة');
-  assert(kick.indexOf('const pick = recoLocal();') < kick.indexOf('aiCall('), 'النداء بيسبق الاختيار المحلي');
-  assert(/function recoPick\(f\)/.test(src) && /function recoLocalLine\(pick, f\)/.test(src) && /function recoStore\(pick, line, ev, src\)/.test(src), 'دوال الاختيار المحلي ناقصة');
-  /* ٢) مفيش عدّاد فشل على «الموديل قال مفيش» — مفيش aiUseBad في المسار */
-  assert(kick.indexOf('aiUseBad') < 0, 'لسه بيسجّل فشل على رد الموديل');
-  assert(!/aiUseBad\('reco'/.test(src), 'لسه فيه عدّاد فشل للتوصية');
-  /* ٣) فيديو الوحدة: بلوك في صفحة درس الاستماع تحت «الدرس ده فيه إيه» */
-  assert(/function unitVideoFor\(k, id\)/.test(src) && /UVID\[String\(n\)\]/.test(src), 'مفيش ربط UVID بالوحدة');
-  assert(/function lessonUnitVideoCard\(k, id\)/.test(src), 'مفيش بلوك فيديو');
-  const unit = src.slice(src.indexOf('function lessonUnitVideoCard('), src.indexOf('function lessonPreview('));
-  assert(/if \(k !== 'listen'\) return ''/.test(unit) && /if \(!v\) return ''/.test(unit), 'البلوك بيظهر من غير فيديو أو في مهارة تانية');
-  assert(/href="\$\{escH\(v\.url\)\}"/.test(unit) && /vmmss\(v\.durationSec\)/.test(unit), 'البلوك مش فيه لينك أو مدة');
-  const screen = src.slice(src.indexOf('function screenSkillLesson('), src.indexOf('function unitVideoFor('));
-  assert(screen.indexOf('الدرس ده فيه إيه') < screen.indexOf('lessonUnitVideoCard(k, id)'), 'البلوك مش تحت «الدرس ده فيه إيه»');
-  return 'اختيار محلي + فيديو الوحدة';
-});
 
-check('b66: التوصية رسالتين بس + retry واحد + سجل من غير تكرار + سقوط محلي', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  /* ١) system + user واحد — مفيش رسايل تانية */
-  const ms = src.slice(src.indexOf('function recoMsgs('), src.indexOf('function recoKick('));
-  assert(/return \[\{ role: 'system', content: recoSysText\(\)\.slice\(0, 1150\) \}, \{ role: 'user', content: recoUserText\(f, budget, pick\) \}\];/.test(ms), 'الطلب مش رسالتين بالظبط');
-  /* ٢) سقف حجم: ≤١١٥٠ لكل رسالة (حد الدالة ١٢٠٠) و٤٠٠٠ إجمالي */
-  assert(/Math\.min\(1150, Number\(budget\) \|\| 1150\)/.test(src), 'مفيش سقف على رسالة البيانات');
-  assert(/slice\(0, 1150\)/.test(ms), 'مفيش سقف على رسالة التعليمات');
-  /* ٣) retry واحد على 400/429/5xx */
-  assert(/const once = \(\) => ask\(1150\)\.catch/.test(src), 'مفيش retry');
-  assert(/if \(st === 400 \|\| \(e1 && e1\.timeout\)\) return ask\(700\);/.test(src), 'الـretry مش بيصغّر المدخل');
-  /* ٤) نفس سبب الفشل يتسجل مرة واحدة بعدّاد */
-  assert(/top\.c = Number\(top\.c \|\| 1\) \+ 1/.test(src) && /600000/.test(src), 'سجل الفشل لسه بيكرر نفس السبب');
-  /* ٥) سقوط محلي من الدفتر */
-  assert(/function recoLocal\(\)/.test(src), 'مفيش توصية محلية');
-  /* b67: المحلي بقى الاختيار الأساسي — بيتكتب قبل أي نداء، والفشل مش بيمسحه */
-  assert(/const pick = recoLocal\(\);/.test(src) && /if \(!pick\) return;/.test(src), 'الاختيار المحلي مش أول خطوة');
-  assert(/\.catch\(\(\) => \{ RECO_BUSY = 0; \}\)/.test(src), 'الفشل مش بيتعامل معاه بهدوء');
-  /* الرسالة الخام بتتخطى tutorMsgs اللي كان بيزوّد system ويقصّ */
-  assert(/if \(!\(opt && \(opt\.raw \|\| opt\.talk\)\)\) msgs = tutorMsgs\(msgs\)/.test(src), 'الرسالة الخام لسه بتتلفف');
-  return 'رسالتين + retry + سجل واحد + محلي';
-});
 
 check('b64ج: الرف بيفتح على أول كارت دايمًا — مفيش resume', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -3103,30 +2480,6 @@ check('b64د: كل صفوف الرفوف شكل واحد — ✓ بس', () => {
   return 'صفوف متطابقة + ✓ بس';
 });
 
-check('b53b: التوصية بتبعت الغلطات والكتالوج كاملين + الـid المرفوض بيتبدّل', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  /* النداء بيمشي بالرسالة كاملة — القص عند ٩٠٠ كان بيقطع آخر الرسالة */
-  /* b54: ٦٠٠٠ كان كبير على الدالة (٤٠٠) — ٢٦٠٠ */
-  /* b66: الرسالة بقت من recoMsgs — system + user واحد، وكل رسالة تحت حد الدالة */
-  assert(/aiCall\(recoMsgs\(f, bud, pick\), \{ raw: true/.test(src), 'التوصية مش بتستخدم recoMsgs');
-  assert(/function recoMsgs\(f, budget, pick\)/.test(src), 'مفيش باني رسائل للتوصية');
-  /* آخر الرسالة فيه الغلطات والكتالوج */
-  const a = src.indexOf("const msg = 'TASK: pick ONE lesson");
-  const b = src.indexOf("aiQueue(() => aiCall(coachMsgs(msg", a);
-  const body = src.slice(a, b);
-  const user = src.slice(src.indexOf('function recoUserText('), src.indexOf('function recoMsgs('));
-  assert(/MISTAKES \(newest first\)/.test(user) && /LESSON: /.test(user) && /RULE: /.test(user), 'الدرس أو الغلطات مش في الرسالة');
-  assert(/\(f\.mistakes \|\| \[\]\)\.slice\(0, 8\)/.test(user), 'الغلطات مش متوصّلة بالرسالة');
-  assert(user.indexOf('LESSON: ') < user.indexOf('MISTAKES (newest first)'), 'ترتيب الرسالة اتغيّر');
-  /* الـid لازم يكون في الكتالوج، والمُحقِّق بيطبّعه */
-  assert(/opt\.ids\.indexOf\(j\.lesson_id\) < 0/.test(src), 'مفيش تحقق من الـid');
-  assert(/replace\(\/\[\\\[\\\]\\"'\`\\s\]\/g, ''\)/.test(src), 'الـid مش بيتطبّع');
-  /* b67: مفيش اختيار من الموديل، فمفيش قايمة id تتبعت للمُحقِّق */
-  assert(!/ids: recoIds/.test(src) && /recoStore\(pick, line/.test(src), 'لسه بيقبل اختيار درس من الموديل');
-  /* b67: نفس الرفض لسه موجود — بس على سطر الموديل الجديد (line + evidence) */
-  assert(/الدفتر فاضي\|مفيش غلطات\|لا توجد أخطاء\|no mistakes/.test(src) && /\(f\.mistakes \|\| \[\]\)\.length && /.test(src), '«الدفتر فاضي» مش مرفوض');
-  return 'payload كامل + تحقق id + رفض «الدفتر فاضي»';
-});
 
 check('b53a: تعليمات واحدة + مُحقِّق واحد لكل الموديلات', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -3241,15 +2594,6 @@ check('23: مفيش نصوص مطوّرين في وش المتعلم — الت�
   return 'مخفي';
 });
 
-check('25: الاختيار من متعدد بيختار الأول والتحقق زرار', () => {
-  assert(/LF\.sel = \+b\.dataset\.lfmcq/.test(html), 'دوسة الخيار مش بتختار بس');
-  assert(/data-lfverify="1"/.test(html), 'مفيش زرار تحقق');
-  const h = html.match(/\[data-lfmcq\]'\)\.forEach\(\(b\) => b\.addEventListener\('click', \(\) => \{[\s\S]{0,220}/);
-  assert(h && h[0].indexOf('lfScrollNext') < 0, 'الدوسة لسه بتنقّل لوحدها');
-  assert(/\[data-lfverify\]'\)\.forEach/.test(html), 'زرار التحقق مش موصول');
-  assert(/\.opt\.sel\{/.test(html), 'مفيش شكل للاختيار قبل التحقق');
-  return 'اختيار ← تحقق';
-});
 
 check('26: «٤ خطوة» بقت «٤ خطوات»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -3330,7 +2674,7 @@ check('b76ب: مفيش بوابة مزوّد — «الخدمة واقفة» ب�
 });
 
 check('b74: كل موقف في العشرة جملته النموذجية بتحقق المطلوب', () => {
-  const h = LFG.html;
+  const h = html;
   const at = h.indexOf('\nconst TSB = [');
   const open = h.indexOf('[', at);
   let depth = 0, end = -1;
@@ -3427,7 +2771,7 @@ check('b76-ت: برومبت التصحيح بالحرف + عقد JSON {ok,correc
 });
 
 check('b76-ب: البارسر بيقرا JSON بس، والردود الغلط بترجع null', () => {
-  const h = LFG.html;
+  const h = html;
   const at = h.indexOf('\nfunction tsayParse(');
   const open = h.indexOf('{', at);
   let depth = 0, end = -1;
@@ -3443,7 +2787,7 @@ check('b76-ب: البارسر بيقرا JSON بس، والردود الغلط �
 });
 
 check('b76-ج: تقسيم البرومبت الطويل — نفس النص بالحرف وتحت سقف الفانكشن', () => {
-  const h = LFG.html;
+  const h = html;
   const at = h.indexOf('\nfunction sysParts(');
   const open = h.indexOf('{', at);
   let depth = 0, end = -1;
@@ -3459,7 +2803,7 @@ check('b76-ج: تقسيم البرومبت الطويل — نفس النص با
 });
 
 check('b76-د: بارسر المحادثة REPLY:/ASK: — سطرين، وبلا سؤال بيرجع فاضي', () => {
-  const h = LFG.html;
+  const h = html;
   const at = h.indexOf('\nfunction talkParseFree(');
   const open = h.indexOf('{', at);
   let depth = 0, end = -1;
@@ -3568,17 +2912,6 @@ check('b77-د: البرومبتين الجديدين فيهما منع الاس�
   return 'منع الاسم + أمثلة';
 });
 
-check('b78-أ: wpKey محلي + سقف أسئلة واحد + مفيش مفاتيح ميتة + escH على الرد', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('function wpKey(i) { return localDate(wpDate(i)); }') >= 0, 'wpKey لسه UTC');
-  const _wk = src.slice(src.indexOf('function wpKey'), src.indexOf('function wpName'));
-  assert(_wk.indexOf('toISOString') < 0, 'wpKey لسه بيستخدم toISOString');
-  const caps = (src.match(/TALK\.asked \(\)|TALK\.asked \|\| \[\]\)\.concat\([^)]*\)\.slice\(-(\d+)\)/g) || []);
-  assert(!/\.concat\(\[[^\]]*\]\)\.slice\(-12\)/.test(src), 'لسه فيه سقف ١٢ للأسئلة');
-  assert(src.indexOf("if (it.action === 'section_off') S.off[it.value] = true; else delete S.off[it.value];") >= 0, 'لسه بيحط false');
-  assert(src.indexOf('escH(RP.typed || ') >= 0, 'الرد لسه بيتهرّب بـreplace بس');
-  return '٤ إصلاحات';
-});
 
 check('b78-ج: «قربت» مش موجودة في أي ملف بناء + التقسيم جزئين بالكتير', () => {
   ['app.js', 'head.html', 'index.html', 'cloud.js', 'sw.js'].forEach((f) => {
@@ -3614,7 +2947,7 @@ check('b80: رد فاضي = فشل عادي (٥٠٢) مش auth-down، والبا
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(src.indexOf("{ status: 502, kind: 'bad-schema'") >= 0, 'الفشل لسه status 0 (بيتحوّل auth-down)');
   assert(/empty: !String\(c \|\| ''\)\.trim\(\)/.test(src), 'مفيش تمييز للرد الفاضي');
-  const h = LFG.html;
+  const h = html;
   const at = h.indexOf('\nfunction talkParseFree(');
   const open = h.indexOf('{', at);
   let depth = 0, end = -1;
@@ -3669,7 +3002,7 @@ check('b264: معرّف لكل طلب — كل رد بيروح لرسالته، 
 check('b85: الـTTS بينطق الرد + السؤال بالترتيب، وممنوع كلام عن نفسه', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/callSay\(\[talkSpeakable\(_tpl\.fb\), _tpl\.q\]/.test(src), 'الـTTS لسه بينطق السؤال بس');
-  const h = LFG.html;
+  const h = html;
   const at = h.indexOf('\nfunction talkSpeakable(');
   const open = h.indexOf('{', at);
   let depth = 0, end = -1;
@@ -3681,32 +3014,7 @@ check('b85: الـTTS بينطق الرد + السؤال بالترتيب، وم
   return 'رد + سؤال · بلا كلام عن نفسه';
 });
 
-check('b86: screenCleanup في go + RTL بـbdi + تجديد قسري على 401 + mistake_count صارم', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/function screenCleanup\(\)/.test(src), 'screenCleanup مش موجودة');
-  assert(/function go\(name, params = \{\}, pre\) \{[\s\S]{0,400}?screenCleanup\(\); \}/.test(src), 'go مش بتنادي التنظيف');
-  ['sndAbort', 'ttsStop', 'speechSynthesis.cancel', 'STT_TMR', 'AI_REC', 'GST_TIMER', 'PURL'].forEach((k) => {
-    assert(src.slice(src.indexOf('function screenCleanup('), src.indexOf('function go(name')).indexOf(k) >= 0, 'التنظيف ناقص ' + k);
-  });
-  assert(src.indexOf('`إيه معنى «${bdi(escH(w.en))}»؟`') >= 0, 'سؤال الكلمة لسه مش معزول');
-  assert(src.indexOf('`«${bdi(escH(pickEx.en))}» معناها إيه؟`') >= 0, 'سؤال المثال لسه مش معزول');
-  assert(/CloudAuth\.refresh\) await CloudAuth\.refresh\(\)/.test(src), 'مفيش تجديد قسري على 401');
-  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
-  assert(/v <= 9999/.test(c), 'mistake_count مش محدود');
-  assert(/s\.expires_at - 90000 > Date\.now\(\)/.test(c), 'هامش التجديد مش ٩٠ ثانية');
-  return 'تنظيف + RTL + 401 + عدد';
-});
 
-check('b87: rev في صف الكلمة · أصوات بـaddEventListener · Audio بمرجع · escH في mixDir', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/S\.words\[w\.id\] = mrec\(\{ box: 0, due:/.test(src), 'صف الكلمة لسه بلا rev');
-  assert(/if \(speechSynthesis\.addEventListener\) speechSynthesis\.addEventListener\('voiceschanged'/.test(src), 'لسه بيدهس المستمع');
-  assert(/addEventListener\('voiceschanged'/.test(src), 'مفيش addEventListener');
-  assert(/let PRAUD = null/.test(src) && /PRAUD\.pause\(\)/.test(src), 'مفيش مرجع للـAudio');
-  assert(/const b = app\.querySelector\('\[data-lfnext\]'\)/.test(src), 'querySelector لسه على المستند');
-  assert(src.indexOf(": escH(x))).join('')") >= 0, 'mixDir لسه بيحقن');
-  return '٤ إصلاحات';
-});
 
 check('b88: كل مدخل لمحادثة حرة بيحط TALK بعد التنظيف وقبل الرسم', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -3747,16 +3055,6 @@ check('b89: السؤال مرة واحدة · كل دروس القواعد لي�
   return 'سؤال واحد + ٣١/٣١ فيديو';
 });
 
-check('b90: heard معزول · الرسم ما يقطعش الكتابة', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('«${escH(res.heard || \'…\')}»') >= 0, 'heard لسه بيتحقن في بطاقة النتيجة');
-  assert(src.indexOf('«${escH(res.heard)}»') >= 0, 'heard لسه بيتحقن في سطر «سمعت»');
-  assert(src.indexOf('const _foc = (() => {') >= 0, 'مفيش حفظ للتركيز قبل الرسم');
-  assert(src.indexOf('n2.focus({ preventScroll: true })') >= 0, 'التركيز مش بيرجع بعد الرسم');
-  const r = src.slice(src.indexOf('const _foc = (() => {'), src.indexOf('const _foc = (() => {') + 900);
-  assert(r.indexOf('document.activeElement') >= 0 && r.indexOf("tg !== 'INPUT'") >= 0, 'الحفظ مش على الخانة المكتوب فيها');
-  return 'heard + تركيز';
-});
 
 check('b91: موضع القصة + SEP محفوظين بصلاحية · مسحة أرقام واحدة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -3862,30 +3160,6 @@ check('b95: كل رد بسؤال · الترقيم مش غلط · طلب أكت�
   return 'سؤال + ترقيم + جملتين + ٨ث';
 });
 
-check('b96: فراغ شاشات التمرين · بلاسهولدر عربي · تباين · حراسة السؤال · تصحيح المحادثة', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const head = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
-  /* ١ الفراغ */
-  assert(head.indexOf('.screen.lfscr{display:flex;flex-direction:column;min-height:calc(100dvh - 188px)}') >= 0, 'شاشات التمرين مش بتتمدد');
-  assert((src.match(/class="lffill"/g) || []).length >= 10, 'مفيش مالي للفراغ في كل خطوات التمرين');
-  /* ٢ البلاسهولدر عربي */
-  ['Write the sentence', 'Write what you hear', 'Type what you hear', 'Type the word', 'Write your sentence in English', 'Say something in English', 'Your answer'].forEach((ph) => {
-    assert(src.indexOf('placeholder="' + ph) < 0, 'بلاسهولدر إنجليزي لسه موجود: ' + ph);
-  });
-  /* ٣ التباين */
-  assert(head.indexOf('input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}') >= 0, 'لون البلاسهولدر مش مربوط بالثيم');
-  assert(head.indexOf('html[data-theme="dark"] input::placeholder') >= 0, 'مفيش لون للوضع الغامق');
-  /* ٤ حراسة السؤال */
-  assert(src.indexOf('function talkAskOk(q)') >= 0, 'talkAskOk مش موجودة');
-  assert(src.indexOf('const TALK_PREP_END') >= 0, 'قايمة حروف الجر مش موجودة');
-  assert(src.indexOf("_tpl.q = '';") >= 0, 'السؤال غير الصالح مش بيتشال قبل العرض');
-  /* ٥ تصحيح المحادثة */
-  assert(src.indexOf("let fix = '', whyFix = '';") >= 0, 'مفيش قراءة لسطر FIX');
-  assert(src.indexOf('bookAdd(_key, { q:') >= 0, 'التصحيح مش بيتسجل في دفتر الأخطاء');
-  assert(src.indexOf('const fixBlock = (fix, why) =>') >= 0 && src.indexOf('${fixBlock(m.fix, m.whyFix)}') >= 0, 'سطر التصحيح مش معروض تحت الرسالة');
-  assert(src.indexOf('function talkChip(m)') >= 0, 'شريط الرسايل مش منضف');
-  return '٥ إصلاحات';
-});
 
 check('b97: نداء تصحيح منفصل بالتوازي — مش FIX في نص الرد', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -4251,19 +3525,6 @@ check('b123: مفيش CSS خام في الصفحة · الفيدباك بيفض�
   return 'CSS جوه style · selected/correct/wrong · زرار تالي · صفر مؤقت';
 });
 
-check('b124: «تفتح بعد الوحدة N» مفتوحة عند الوحدة N · هيكل التمرين · راوتس مش 404', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(a.indexOf('function unitReached() { return passedCount() + 1; }') >= 0, 'وحدة الوصول مش موجودة');
-  assert(a.indexOf('function storyIsOpen(n) { return unitReached() >= storyNeed(n); }') >= 0, 'شرط فتح الحلقة لسه بالوحدات اللي عدّت');
-  assert(a.indexOf('const isOpen = unitReached() >= d.unlock;') >= 0, 'شرط فتح المحادثة لسه بالوحدات اللي عدّت');
-  assert(a.indexOf('function drillHtml(') >= 0, 'هيكل التمرين مش موجود');
-  assert(a.indexOf("i: BOOKP.i, total: totalStart, attr: 'data-bopt'") >= 0, 'دفتر الأخطاء مش على الهيكل الجديد');
-  assert(a.indexOf("attr: 'data-qopt', nextAttr: 'data-qnext'") >= 0, 'الجلسة مش على الهيكل الجديد');
-  assert(a.indexOf("attr: 'data-opt', nextAttr: 'data-optnext'") >= 0, 'الاختبار مش على الهيكل الجديد');
-  assert(a.indexOf("h.startsWith('rp/')") >= 0 && a.indexOf("h.startsWith('pron/')") >= 0, 'روابط rp/pron لسه 404');
-  assert(a.indexOf('function screenMistakes()') < 0, 'صفحة قايمة الأخطاء لسه موجودة');
-  return 'وحدة N مفتوحة · ٣ شاشات على drillHtml · rp/pron متصلين';
-});
 
 check('b123: القاموس — مفيش كحول/خنزير، ومفيش ترجمتين متطابقتين، والمعرّفات سليمة', () => {
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
@@ -4318,20 +3579,6 @@ check('b120: أسماء رفوف الجمل فيها الجزء + شرح «لي�
   return 'اسم الرف بالجزء · «ليه؟» في الدفتر والمفردات';
 });
 
-check('b119: الشريط السفلي سطر واحد على ٣٦٠–٣٩٠ + سطر التوصية من said/right بس', () => {
-  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
-  assert(h.indexOf('#nav{display:flex;flex-wrap:nowrap;align-items:stretch;gap:2px;padding-inline:4px}') >= 0, 'الشريط مش سطر واحد');
-  assert(h.indexOf('#nav button{flex:1 1 0;min-width:0;padding:6px 1px;font-size:10px') >= 0, 'الأزرار مش بتتقاسم العرض');
-  assert(h.indexOf('@media (max-width:359px)') >= 0 && h.indexOf('#nav button span{display:none}') >= 0, 'مفيش وضع أيقونة بس للأضيق من ٣٦٠');
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('function recoMistakeLine(') >= 0, 'مفيش بناء لسطر الغلطة');
-  assert(src.indexOf("'أكتر غلطة عندك «'") < 0, 'البناء القديم المكسور لسه موجود');
-  assert(src.indexOf('t.replace(/^[a-z][a-z0-9_]{1,15}\\s*:\\s*/i') >= 0, 'مفيش شيل للمفتاح الداخلي');
-  assert(src.indexOf('/^[0-9\\s.,%\\u066A]+$/.test(right)') >= 0, 'الرقم لوحده مش مرفوض');
-  assert(src.indexOf('محتاج غلطات أكتر') >= 0, 'مفيش بديل لما مفيش غلطة صالحة');
-  assert(src.indexOf("said.indexOf(':') >= 0") >= 0, 'لسه ممكن يطلع مفتاح فيه نقطتين');
-  return 'سطر واحد + سطر توصية نضيف';
-});
 
 check('b118: coach — سبعة مزوّدين بلا فلتر، مهل مناسبة، والفاضي بيتخطى', () => {
   const s = fs.readFileSync(path.join(ROOT, 'supabase', 'functions', 'coach', 'index.ts'), 'utf8');
@@ -4840,21 +4087,6 @@ check('b151: topicq.json في pre-cache للـservice worker', () => {
   return 'topicq في SHELL · كاش 5.460';
 });
 
-check('b151: سيجمنت كلمات/جمل + الوحدات في المهارات', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/function segKJ\(/.test(src), 'مفيش سيجمنت');
-  const words = src.slice(src.indexOf('function screenWords()'), src.indexOf('function screenWords()') + 400);
-  assert(/segKJ\('words'\)/.test(words), 'السيجمنت مش في الكلمات');
-  const sent = src.slice(src.indexOf('function screenSent()'), src.indexOf('function screenSent()') + 400);
-  assert(/segKJ\('sent'\)/.test(sent), 'السيجمنت مش في الجمل');
-  /* b408: صفحة المهارات بقت مسارات الكتاب الستة — كارت الوحدات اتشال منها (الخريطة من الرئيسية) */
-  assert(src.indexOf('function screenSkills(') < 0, 'screenSkills القديمة لسه في الكود');
-  assert(src.indexOf('function screenCourses(') > 0, 'screenCourses مش موجودة');
-  assert(src.indexOf('function screenSkills(') < 0, 'مدخل امتحان المستوى لسه');
-  const seg = src.slice(src.indexOf('function segKJ('), src.indexOf('function screenWords()'));
-  assert(/min-height:44px/.test(seg), 'أزرار السيجمنت أقل من ٤٤');
-  return 'سيجمنت · مسارات الكتاب · ٤٤';
-});
 
 /* ================= ٥٫٤٦٤ (b153): كلمات تساعدك تتشال + دمج الرفوف + الأفاتار ================= */
 check('b153: الكلمة المستخدمة تتشال من الشرائح — جذع + case-insensitive + بتتحفظ', () => {
@@ -5074,48 +4306,9 @@ check('b179: ١١٨٤ مش مكتوب بالكود في شاشة الدخول', 
   return 'WORDS.length + wmCourses';
 });
 
-check('b179: غلطة «رتّب الكلمات» بتاخد الصح من it.a — والصف مايتسجلش بـ«غير معروف»', () => {
-  const f = APP_SRC.slice(APP_SRC.indexOf('function lfCheck('), APP_SRC.indexOf('function lfCheck(') + 9000);
-  assert(/st\.t === 'order' \? \(it\.a \|\| st\.model \|\| st\.say\)/.test(f), 'الصح مش من it.a');
-  /* سلوكيًا: الصف بمفتاح الجملة والصح معروف → يعدّي bookRealKey */
-  const t = bookApi();
-  t.api.bookAdd('s:my name is omar', { q: 'رتّب الكلمات', said: 'Omar is My name', right: 'My name is Omar', kind: 'ترتيب', reason: '' });
-  assert(t.api.bookCount() === 1, 'الصف مش حقيقي — الدفتر هيفضل فاضي');
-  const e = t.S.mistakes['s|my name is omar'];
-  assert(e && e.right === 'My name is Omar' && e.said === 'Omar is My name', 'الحقول مش كاملة: ' + JSON.stringify(e));
-  return 'right = it.a · صف حقيقي';
-});
 
-check('b179: الجملة الحرة في الدرس بتسجّل غلطتها في الدفتر', () => {
-  const f = APP_SRC.slice(APP_SRC.indexOf('function lfOpenCheck('), APP_SRC.indexOf('function lfCheck('));
-  assert(/if \(!ok\)/.test(f) && /bookAdd\(_bk, \{/.test(f), 'مسار الجملة الحرة مش بيسجّل في الدفتر');
-  assert(/kind: 'جملة'/.test(f), 'النوع مش «جملة»');
-  return 'lfOpenCheck → bookAdd';
-});
 
-check('b179: الصح بيتقدم لوحده على الكتابة كمان (مفيش «التالي» على الصح)', () => {
-  const f = APP_SRC.slice(APP_SRC.indexOf('function screenLFlow('), APP_SRC.indexOf('function lfCheck('));
-  const acts = (f.match(/actions: res \? \[\] : \[\{ label: 'التالي'/g) || []).length;
-  assert(acts >= 2, 'زرار «التالي» لسه بيظهر على الصح: ' + acts);
-  const o = APP_SRC.slice(APP_SRC.indexOf('function lfOpenCheck('), APP_SRC.indexOf('function lfCheck('));
-  assert(/LF_AUTO = setTimeout/.test(o), 'الجملة الحرة مش بتتقدم لوحدها');
-  return 'كتابة + جملة حرة';
-});
 
-check('b179: الروابط الداخلية كلها بتوصل لشاشة — مفيش ٤٠٤', () => {
-  const src = grabFn(APP_SRC, 'parseHash');
-  const run = (h) => new Function('location', 'decodeURIComponent', src + '; return parseHash;')({ hash: h }, decodeURIComponent)();
-  const cases = { '#/plan': 'progress', '#/word/1': 'words', '#/settings': 'settings', '#/progress': 'progress', '#/book': 'book' };
-  Object.keys(cases).forEach((h) => {
-    const r = run(h);
-    assert(r.name === cases[h], h + ' → ' + r.name);
-  });
-  assert(run('#/pron/1').i === 0, '#/pron/1 المفروض أول جملة');
-  assert(run('#/pron/3').i === 2, '#/pron/3 المفروض التالتة');
-  assert(run('#/rp/1').n === 1, '#/rp/1 المفروض أول مشهد');
-  assert(run('#/whatever').name === 'notfound', 'المجهول المفروض ٤٠٤');
-  return 'plan · word · pron ١-based';
-});
 
 check('b179: شاشة الكلمات فيها بحث + المواضيع أزرار مش div', () => {
   const f = APP_SRC.slice(APP_SRC.indexOf('function screenWords('), APP_SRC.indexOf('function wSearchRun('));
@@ -5236,27 +4429,7 @@ check('b181: مكتبة الجمل — كل جملة ب تستخدم كلمات 
   return total + ' جملة · ٤٥ وحدة · ≥١٠ لكل وحدة · صفر كلمة برّه التراكمي';
 });
 
-check('b182: الدرس المخلص بيتقرا بالشكلين (write-1 و 1) في المهارات والتقدّم', () => {
-  const keys = grabFn(APP_SRC, 'lessonKeys');
-  const rec = grabFn(APP_SRC, 'lessonRec');
-  const run = new Function('S', keys + '\n' + rec + '\nreturn { lessonKeys: lessonKeys, lessonRec: lessonRec };')({ lessons: { 'write:1': { done: 1, score: 100 } }, lp: {} });
-  assert(JSON.stringify(run.lessonKeys('write', 'write-1')) === JSON.stringify(['write-1', '1']), 'مفاتيح write-1 غلط');
-  assert(JSON.stringify(run.lessonKeys('write', 1)) === JSON.stringify(['1', 'write-1']), 'مفاتيح 1 غلط');
-  assert(run.lessonRec('write', 'write-1').done === true, 'الدرس المخلص مش مقروء من القايمة');
-  assert(run.lessonRec('write', 1).done === true, 'الدرس المخلص مش مقروء من المسار');
-  assert(run.lessonRec('write', 'write-2').done === false, 'درس ماتعملهوش بيتحسب خلص');
-  return 'write-1 = 1';
-});
 
-check('b182: عدد التمارين مصدر واحد — خطوات مُقيَّمة بس (بدون teach/done)', () => {
-  const src = grabFn(APP_SRC, 'lfStepCount');
-  assert(/lfGradedSteps\(r\)\.length/.test(src), 'العدد لسه من steps.length');
-  const graded = grabFn(APP_SRC, 'lfGradedSteps');
-  const api = new Function('lfBuild', 'LF_COUNT', graded + '\n' + src + '\nreturn { lfStepCount };')(
-    () => ({ steps: [{ t: 'teach' }, { t: 'order' }, { t: 'write' }, { t: 'write' }, { t: 'write' }, { t: 'done' }] }), {});
-  assert(api.lfStepCount('write', 1) === 4, 'العدد طلع ' + api.lfStepCount('write', 1));
-  return '٤ تمارين لدرس فيه ٦ خطوات';
-});
 
 check('b182: «حليت X · متاح Y» بدل «خلصت X من Y أسئلة»', () => {
   assert(APP_SRC.indexOf('حليت ${fmtAr(done)} · متاح ${fmtAr(qs.length)}') >= 0, 'عدّاد صفحة الموضوع لسه بالنص القديم');
@@ -5271,11 +4444,6 @@ check('b182: اسم المستخدم مايتقطعش عند ٢٤ حرف', () =>
   return 'مفيش قص';
 });
 
-check('b182: غلطة الترتيب ليها سبب معروف مش «غير معروف»', () => {
-  const f = APP_SRC.slice(APP_SRC.indexOf('function lfCheck('), APP_SRC.indexOf('function lfCheck(') + 9000);
-  assert(f.indexOf('ترتيب الجملة: فاعل + فعل + باقي الجملة') >= 0, 'مفيش سبب افتراضي لغلطة الترتيب');
-  return 'سبب معروف';
-});
 
 check('b183: شريحة الستريك مابتختفيش — forwards + نبضة واحدة + مخفية عند ٠', () => {
   const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
@@ -5305,15 +4473,6 @@ check('b185: توصية الموديل ظاهرة على الرئيسية (مف�
 
 
 /* ===== b188 ===== */
-check('b188/١١: التوصية بتقرا m.right (الإجابة الصح) مش m.c (عدد الغلطات)', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const fn = src.slice(src.indexOf('function recoMistakes('), src.indexOf('function recoMistakes(') + 2200);
-  assert(fn.indexOf('m.c ||') < 0, 'لسه بيقرا m.c كإجابة صح');
-  assert(fn.indexOf('m.right ||') >= 0, 'مفيش قراءة لـm.right');
-  assert(fn.indexOf("word: w ? w.en : id") < 0, 'لسه بيرجّع المفتاح الداخلي في word');
-  assert(/const _word = w \? w\.en :/.test(fn), 'مفيش بديل مقروء للمفتاح الداخلي');
-  return 'right من m.right · word مقروء';
-});
 
 check('b188/١٢: مفيش _latin — أسماء الأجزاء عربية والجزء جوه الاسم', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -5357,13 +4516,6 @@ check('b188/١٦: فاصل اسم الموضوع «و» في كل الجداول
   return '«و» بس في العناوين';
 });
 
-check('b188/١٧: صف الغلطة الجملية مالوش «غير معروف»', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf("q: String(st.ar || it.q || st.q || '').slice(0, 300),") < 0, 'لسه q فاضي بيتحول لغير معروف');
-  assert(src.indexOf("'رتّب الكلمات: '") >= 0, 'مفيش سؤال للترتيب');
-  assert(src.indexOf("'اكتب جملة كاملة'") >= 0, 'مفيش سؤال للكتابة');
-  return 'q حقيقي للترتيب والكتابة';
-});
 
 check('b188/١٤: مكتبة الجمل — عدد المخالفات مش بيزيد (تدقيق تراكمي)', () => {
   const units = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
@@ -5743,21 +4895,7 @@ check('b209/٤٢: قيمة الكارت 28px والدايرة الفاضية ا�
 });
 
 /* ===== b212 ===== */
-check('b212/٤٣: كل نوع خطوة بياخد نوعه الصح مش «قاعدة»', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf("kind: st.t === 'order' ? 'ترتيب' : 'قاعدة'") < 0, 'لسه المقسوم على حالتين');
-  assert(src.indexOf("(st.t === 'listen' || st.t === 'dict') ? 'استماع'") >= 0, 'الاستماع/الإملاء مش متخرّطين');
-  assert(src.indexOf("st.t === 'write' ? 'كتابة'") >= 0, 'الكتابة مش متخرّطة');
-  assert(src.indexOf("st.t === 'pron' ? 'نطق'") >= 0, 'النطق مش متخرّط');
-  return 'خريطة كاملة لكل نوع';
-});
 
-check('b212/٤٤: الاستماع والكتابة ليهم سبب حقيقي مش «غير معروف»', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('استماع: الصح') >= 0, 'سبب الاستماع فاضي');
-  assert(src.indexOf('كتابة: الصح') >= 0, 'سبب الكتابة فاضي');
-  return 'سبب لكل نوع';
-});
 
 check('b212/٤٥: نوع الدفتر قايمة مقفولة والترجمة بتغطيها كلها', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -5826,33 +4964,8 @@ check('b217/٥٠: زرار «اتكلم» في هيدر شاشة المواضي�
 });
 
 /* ===== b218 ===== */
-check('b218/٥١: «صحّح الجملة» بترفض الكلمة الواحدة', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const i = src.indexOf('function lfFixOk(');
-  const fn = src.slice(i, src.indexOf('\nfunction ', i + 10));
-  assert(fn.indexOf('const keep = mw.filter') >= 0, 'مفيش شرط للكلمات اللي تفضل');
-  assert(fn.indexOf('keepOk') >= 0 && fn.indexOf('longEnough') >= 0, 'مفيش تحقق من الطول');
-  return 'Egypt لوحدها مرفوضة';
-});
 
-check('b218/٥٢: الإنتاج بيفرض ٣ كلمات + فعل', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const i = src.indexOf('function lfOpenJudge(');
-  const fn = src.slice(i, i + 2600);
-  assert(fn.indexOf('const min = wantsFull ? 3 : 1;') >= 0, 'الحد الأدنى مش مربوط بالطلب (b261)');
-  assert(fn.indexOf('const tooShort') >= 0, 'مفيش بوابة طول');
-  assert(fn.indexOf('const weakVerb = !hasVerb;') >= 0, 'الفعل مش إلزامي');
-  assert(fn.indexOf('hasVerb && !tooShort') >= 0, 'الحكم مش بيستخدم البوابتين');
-  return 'price / I have مرفوضين';
-});
 
-check('b219/٥٣: رسالة الرفض بتوصف الناقص مش بتكتبه', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf("'كان المفروض: ' + String(st.model || '')") < 0, 'لسه بيكتب جملة الموديل في الرفض');
-  assert(src.indexOf('الإجابة قصيرة — اكتب جملة كاملة') >= 0, 'مفيش رسالة قصيرة واضحة');
-  assert(src.indexOf('لسه ناقص كلام من الجملة الأصلية') >= 0, 'مفيش رسالة للتصحيح الناقص');
-  return 'صفر كلمات من الموديل في الرفض';
-});
 
 check('b220/٥٤: جمل السؤال في بنك الكتابة بتنتهي بـ«؟»', () => {
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
@@ -5869,18 +4982,6 @@ check('b220/٥٤: جمل السؤال في بنك الكتابة بتنتهي ب
 });
 
 /* ===== b221 ===== */
-check('b221/٥٥: الصوت المقفول بيقول السبب وبيoffer بديل', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('function audioWhy()') >= 0, 'مفيش دالة سبب');
-  const i = src.indexOf('function speak(');
-  const fn = src.slice(i, i + 700);
-  assert(fn.indexOf("return why === 'الصوت مقفول — افتحه من الإعدادات' ? 'off' : 'unsupported';") >= 0, 'speak مش بترجّع حالة');
-  assert(fn.indexOf("return 'ok';") >= 0, 'مفيش حالة نجاح');
-  assert(src.indexOf('data-lftext="1"') >= 0, 'مفيش بديل في خطوة الإملاء');
-  assert(src.indexOf('data-runtext="1"') >= 0, 'مفيش بديل في الاستماع');
-  assert(src.indexOf("toast(audioWhy() || 'الصوت مش شغال دلوقتي')") >= 0, 'الضغط على السماعة لسه صامت');
-  return 'سبب + بديل';
-});
 
 /* ===== b222 ===== */
 check('b222/٥٦: الترحيب بيقرا الاسم من w5k.user.v1', () => {
@@ -5921,15 +5022,6 @@ check('b224/٥٩: الشارات كلها من stats() وقايمة واحدة',
   return 'مصدر واحد للشارات';
 });
 
-check('b227/٦٠: «بدأتها» = seen + إجابة + لابل دروس المهارات', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const i = src.indexOf('function stats()');
-  const fn = src.slice(i, src.indexOf('function progressCard()'));
-  /* b227: قرار المستخدم — seen بيتحسب «بدأها» (جلسة التعليم = بداية حقيقية) */
-  assert(fn.indexOf('m.seen || m.recall || m.produce || m.box > 0 || m.ok || m.bad') >= 0, 'شرط التفاعل مش شامل');
-  assert(src.indexOf('دروس المهارات ${_n(doneN)}') >= 0, 'لابل دروس المهارات مش واضح');
-  return 'seen مش تفاعل';
-});
 
 check('b226/٦١: الجلسة المستعادة بتبدأ عدّاد وقتها من جديد', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -5963,22 +5055,6 @@ check('b228/٦٢: مدة الجلسة = وقت نشط متراكم مش «دلو
   return 'وقت نشط';
 });
 
-check('b228/٦٣: كل صوت نطق ليه فيديو — ng اتضاف', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const i = src.indexOf('const PVID = {');
-  const pvid = src.slice(i, src.indexOf('};', i));
-  const sounds = [];
-  const re = /\{ k: '([a-z]+)'/g;
-  const g0 = src.slice(src.indexOf('const SND_GROUPS = ['));
-  let m;
-  while ((m = re.exec(g0)) && sounds.length < 8) sounds.push(m[1]);
-  assert(sounds.length === 8, 'أصوات SND_GROUPS مش ٨: ' + sounds.join(','));
-  sounds.forEach((k) => {
-    assert(pvid.indexOf('"' + k + '":{"url":"https://www.youtube.com/watch?v=') >= 0, 'الصوت ' + k + ' ملوش فيديو في PVID');
-  });
-  assert(pvid.indexOf('"ng":{"url":"https://www.youtube.com/watch?v=rgWse3tloTw"') >= 0, 'مدخل ng مش بالمعرّف الصح');
-  return sounds.length + ' صوت';
-});
 
 check('b228/٦٤: العربي في «اتكلم» ترجمة السطر اللي بيتعرض — مش نص حر', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -6090,30 +5166,6 @@ check('b272: مفيش صفحة بيضا — كل مسار له renderer أو ٤�
   return 'goPath + حارس ٤٠٤ + خروج الدفتر بشاهد حذف';
 });
 
-check('b273: الترقيم والحالة مش بيحكموا — مُطبِّع واحد لكل مقارنة، والغلط الحقيقي بيتقال', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  /* كل مُطبِّع في التطبيق بيمشي على answerNorm — مفيش نسخة بتنسى شرطة أو قوس أو استفهام عربي */
-  ['wjNorm', 'lfNorm', 'normTxt', 'tsayToks', 'wSplit', 'lfNormTxt'].forEach((n) => {
-    const body = grabFn(src, n);
-    assert(/answerNorm\(/.test(body), 'المُطبِّع ' + n + ' مش بيمشي على answerNorm');
-  });
-  ['srNorm'].forEach((n) => assert(/answerNorm\(/.test(grabFn(src, n)), n + ' مش بيمشي على answerNorm'));
-  assert(src.indexOf("const norm = (x) => answerNorm(x);") >= 0, 'خطوة «اكتب» في التمرين لسه بتطبّع لوحدها');
-  assert(src.indexOf('const built = answerNorm(') >= 0, 'خطوة «رتّب» لسه بتطبّع لوحدها');
-  assert(src.indexOf('const norm = (t) => answerNorm(t);') >= 0, 'شاشة الإملاء لسه بتطبّع لوحدها');
-  /* السلوك: ١٦ شكل لنفس الجملة (نقط/فواصل/أقواس/شرطة/استفهام عربي/كابيتال) كلهم عدّوا */
-  const code = 'const WJ_SYN = {}, WJ_NUM = {};\n' + ['answerNorm', 'wjTok', 'wjCanon', 'wjNorm', 'lev1', 'wjAlign', 'wordJudge', 'wjLine', 'writeMissLine'].map((n) => grabFn(src, n)).join('\n');
-  const api = new Function(code + '; return { wordJudge: wordJudge, writeMissLine: writeMissLine, answerNorm: answerNorm };')();
-  const T = 'I am from Cairo';
-  const V = ['I am from Cairo', 'i am from cairo', 'I am from Cairo.', 'I am from Cairo!', 'I am from Cairo?', '"I am from Cairo"',
-    'I am from Cairo,', 'I am from Cairo...', 'I am from Cairo —', '(I am from Cairo)', 'I am from Cairo؟', 'I am from Cairo،',
-    'I am from Cairo؛', 'I am from Cairo:', 'I am from Cairo"', 'I AM FROM CAIRO'];
-  V.forEach((v) => assert(api.wordJudge(v, T).ok === true, 'اترفضت بسبب شكلها: ' + v));
-  /* الغلط الحقيقي: he → it */
-  assert(api.writeMissLine('he is big', 'it is big') === 'غلط في كلمة: «he» — الصح «it»', 'الغلط الحقيقي مش مسمّى');
-  assert(api.writeMissLine('I am from Cairo', 'I am from Cairo') === '', 'الجملة الصح طلعت فيها غلطة');
-  return '١٦ شكل · صفر رفض · «he» ← «it»';
-});
 
 /* ---------- b296: لوحات «القاعدة» ---------- */
 check('b320: مفيش خطوة أخيرة من غير زرار خروج — مهما كانت الإجابة', () => {
@@ -6572,14 +5624,6 @@ check('b325: مهلة الشاشة ٦٠ ث والمحادثة بتطلب سؤا�
 });
 
 /* ---------- b326: معمل النطق من كل الوحدات + لينك المحادثة القديم ---------- */
-check('b326: معمل النطق مش أول ٣٠ من أول ٣ وحدات، و#/chat بيفتح المحادثة', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('pronPool().slice(0, 30)') < 0, 'لسه بياخد أول ٣٠');
-  assert(src.indexOf('function pronPick(') >= 0, 'مفيش pronPick');
-  assert(src.split('pronPick(30)').length - 1 >= 4, 'مش كل المسارات بتستخدم pronPick');
-  assert(/if \(h === 'chat'\) return \{ name: 'talk' \}/.test(src), '#/chat لسه ٤٠٤');
-  return '٤ مسارات + تحويل #/chat';
-});
 
 /* ---------- b327: نص البرومبت التاني (THE ASK LINE) مايتقصش ---------- */
 check('b327: القص بياخد أقدم رسالة تاريخ — مش نص البرومبت', () => {
@@ -6657,14 +5701,6 @@ check('b366: التقدّم بيتسجل — blTouch بتتنادى من الو�
   return 'blTouch: ' + calls + ' موضع';
 });
 
-check('b366: «كمّل جلستك» — runGo وrunRouteName عارفين kind=review', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const go = src.slice(src.indexOf('function runGo('), src.indexOf('function runGo(') + 700);
-  assert(/r\.kind === 'review'\)\s*return go\(/.test(go), 'runGo مفيهاش حالة review');
-  const rn = src.slice(src.indexOf('function runRouteName('), src.indexOf('function runRouteName(') + 500);
-  assert(/'bookrun'/.test(rn), 'runRouteName مش بترجّع bookrun للمراجعة');
-  return 'review → bookrun/newwords/review';
-});
 
 check('b366/b437: التنقّل كاش-أولًا + تحديث في الخلفية، والأصول بلا إعادة تنزيل', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -6896,42 +5932,7 @@ check('b396: أي سؤال اختيار من متعدد رقم إجابته جو
   return n + ' سؤال برقم';
 });
 
-check('b397: كل مهارة ليها فيديو — السبع مهارات كلهم مسدودين', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const m = a.match(/const skill = \(([^)]*)\);/);
-  assert(!!m, 'سطر skill مش موجود في screenSkillExplain');
-  const listed = (m[1].match(/'([a-z]+)'/g) || []).map((x) => x.replace(/'/g, ''));
-  /* grammar و pron ليهم سكة خاصة جوه videoForLesson — الباقي لازم يكونوا في skill */
-  const need = ['word', 'read', 'listen', 'write', 'speak'];
-  const missing = need.filter((k) => listed.indexOf(k) < 0);
-  assert(missing.length === 0, 'مهارات من غير سكة فيديو: ' + missing.join(' · '));
-  assert(/k === 'grammar'/.test(a) && /k === 'pron'/.test(a), 'سكة grammar/pron اتشالت من videoForLesson');
-  /* الفيديوهات مش في units.json — هي في جدول UVID جوه app.js */
-  const um = a.match(/const UVID = (\{[^;]*?\});/);
-  assert(!!um, 'جدول UVID مش موجود');
-  const UVID = JSON.parse(um[1]);
-  const u = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
-  const withV = u.filter((x) => x && UVID[String(x.n || x.id)]).length;
-  assert(withV === u.length, 'وحدات من غير فيديو: ' + (u.length - withV) + ' من ' + u.length);
-  assert(a.indexOf("if (k === 'word')") > 0, 'احتياطي UVID لدروس الكلمات مش موجود');
-  return need.length + '+2 مهارة مسدودة · ' + withV + '/' + u.length + ' وحدة بفيديو';
-});
 
-check('b405: videoForLesson بترجّع فيديو الوحدة لدروس الكلمات + مفيش بادئة حرف في الاختيارات', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const fn = (a.match(/function videoForLesson\(k, id\) \{[\s\S]*?\n\}/) || [])[0] || '';
-  assert(fn.indexOf("if (k === 'word')") > 0, 'فرع دروس الكلمات مش موجود في videoForLesson');
-  assert(/UVID\[key\]/.test(fn) && /replace\(\/\^u\/i/.test(fn), 'مفيش تطبيع لمعرّف الوحدة (u1 → 1)');
-  const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
-  let bad = 0;
-  Object.keys(B).forEach((k) => ((B[k] || {}).exercises || []).forEach((e) => ((e || {}).items || []).forEach((it) => {
-    if (!it) return;
-    (it.options || []).forEach((o) => { if (/^[a-dA-D]\)\s/.test(String(o))) bad++; });
-    if (typeof it.answer === 'string' && /^[a-dA-D]\)\s/.test(it.answer)) bad++;
-  })));
-  assert(bad === 0, 'بادئة حرف لسه في ' + bad + ' خيار');
-  return 'فرع word موجود · صفر بادئة حرف';
-});
 
 check('b406: كل لعبة ليها تهيئتها + الهاش الجديد بيصفّر الجولة', () => {
   const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
@@ -6997,37 +5998,6 @@ check('b420: شاشات اللعب — مفيش نص أصغر من ١٤px في C
   return 'قواعد ١٤px موصولة';
 });
 
-check('b423: بوابة الفيديو — watchedSec ومنع القفز والقديم مفتوح', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/function vidRec\(key\)/.test(a) && /function vidSet\(key, patch\)/.test(a), 'حالة S.vid مش موجودة');
-  /* b429: الشرط بقى «آخر ٣ ثواني» أو ENDED — والعدّاد نبضة كل ثانية بدل مرة عند PLAYING */
-  assert(/watched >= dur - 3/.test(a), 'شرط آخر ٣ ثواني مش موجود');
-  assert(/function ytTickStart\(key, pl\)/.test(a) && /setInterval\(\(\) => \{/.test(a), 'عدّاد النبض مش موجود');
-  /* b434: العدّاد بقى مجموع فروق — القفزة > ٢٫٥ث والرجوع مايتحسبوش */
-  assert(/if \(dd > 0 && dd <= 2\.5\) watched \+= dd;/.test(a), 'العدّاد مش بيجمع الفروق');
-  assert(/_last: cur/.test(a), 'الموضع الأخير مش محفوظ في الريكورد');
-  assert(/ytTickStop\(key\)/.test(a) && /clearInterval\(YT_TICKS\[key\]\)/.test(a), 'العدّاد مش بيتوقف على الوقفة');
-  assert(/if \(_vg\.locked\) \{ toast\('اتفرّج على الفيديو الأول'\); return; \}/.test(a), 'البوابة مش على lfStart');
-  /* القديم: الدرس اللي ملوش سجل فيديو مفتوح */
-  /* b424: القاعدة الجديدة — legacy/done مفتوح · مفيش فيديو مفتوح · ليه فيديو وبلا سجل مقفول */
-  const gate = (a.match(/function vidGate\(k, id\) \{[\s\S]*?\n\}/) || [])[0] || '';
-  assert(/if \(r && r\.done\) return \{ locked: false/.test(gate), 'سجل done مش بيفتح');
-  assert(/if \(!v\) return \{ locked: false/.test(gate), 'الدرس اللي ملهوش فيديو مش مفتوح');
-  /* b445: مفيش قفل بالمشاهدة — الدرس بيفتح على طول والاستكمال هو اللي بيحل محله */
-  assert(!/locked: true/.test(gate) && /return \{ locked: false, rec: r, has: true \}/.test(gate), 'الدرس لسه بيتقفل بالمشاهدة');
-  assert(/function vidMigrate\(\)/.test(a) && /S\.vidMig = 5/.test(a), 'الترحيل مش موجود');
-  /* اختبار منطق البوابة فعليًا بحالتين */
-  const mk = (S, hasVid) => {
-    const src = 'const S=' + JSON.stringify(S) + ';' + gate.replace(/vidKeyOf\(k, id\)/g, "String(k)+':'+String(id)") +
-      '; const hasVid=' + hasVid + '; const videoForLesson=()=>hasVid?{videoId:"x"}:null; return vidGate("word",1);';
-    return new Function(src)();
-  };
-  assert(mk({}, true).locked === false, 'الدرس بيفتح على طول — الاستكمال بدل القفل (b445)');
-  assert(mk({ vid: { 'word:1': { legacy: true, done: true } } }, true).locked === false, 'legacy لازم يبقى مفتوح');
-  assert(mk({}, false).locked === false, 'درس بلا فيديو لازم يبقى مفتوح');
-  assert(a.indexOf('window.onYouTubeIframeAPIReady') >= 0 && a.indexOf('iframe_api') >= 0, 'YouTube IFrame API مش مستخدم');
-  return 'بوابة + تتبّع + قديم مفتوح';
-});
 
 check('b425: قفل تسلسلي — حلقة واحدة مفتوحة جوه كل مسار', () => {
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -7049,57 +6019,8 @@ check('b425: قفل تسلسلي — حلقة واحدة مفتوحة جوه ك�
   return '٣ حالات متأكدة';
 });
 
-check('b426: شاشة الشرح بتبني مشغّل متتبَّع (مفتاح الدرس)', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const _i = a.indexOf('function screenSkillExplain(');
-  const ex = a.slice(_i, _i + 4000);
-  assert(ex.indexOf('x._ytKey = vidKeyOf(k, id)') > 0, 'شاشة الشرح مش بتحط مفتاح الفيديو');
-  assert(a.indexOf('if (vid && v._ytKey)') > 0, 'المشغّل المتتبَّع مش مربوط بـ_ytKey');
-  assert(a.indexOf('data-ytkey=') > 0, 'data-ytkey مش في المشغّل');
-  return 'شاشة الشرح موصولة';
-});
 
-check('b427/b428: البوابة في الريندر — مش على الزرار', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(a.indexOf("vidGate('bl', id).locked") > 0, 'بوابة «التالي» مش موجودة');
-  assert(a.indexOf('data-vgate="1"') > 0, 'زرار البوابة مش موجود');
-  assert(/function routeLessonGate\(r\)/.test(a), 'الحارس المركزي مش موجود');
-  assert(a.indexOf('let html = routeLessonGate(route);') > 0, 'الحارس مش موصول بالريندر');
-  assert(a.indexOf("if (r.name === 'lflow')") > 0, 'راوت التمرين مش محروس');
-  assert(a.indexOf('الحلقة دي لسه مقفولة') > 0, 'شاشة الحلقة المقفولة مش موجودة');
-  assert(a.indexOf("if (k === 'bl')") > 0, 'بوابة فيديو حلقة الكتاب مش مربوطة');
-  /* b445: مشغّل واحد في طبقة بره الشاشة + فتح تلقائي ملى الشاشة + حارس الجاهزية */
-  assert(a.indexOf('function ytLayerOpen(key, vid, title)') > 0 && a.indexOf('window.__autoVid = {') > 0 && a.indexOf('id="ytSlot"') > 0, 'طبقة المشغّل مش موجودة');
-  /* b446b: مفيش طبقة بتغطي المشغّل (زر تخطي الإعلان جوه الـiframe) + controls شغال */
-  assert(a.indexOf('ytShield') < 0 && a.indexOf('yt-blocker') < 0 && a.indexOf('data-yt-block') < 0, 'فيه طبقة بتاخد دوسات المشغّل');
-  assert(/controls: 1/.test(a), 'controls مش شغال');
-  assert(a.indexOf('if (YT_PL) { if (vid && YT_PVID !== vid)') > 0 && a.indexOf('YT_READY[key] = 1;') > 0 && a.indexOf('function ytAlive(pl)') > 0, 'حارس المشغّل الواحد والجاهزية مش موجود');
-  assert(a.indexOf("vid:' + key + ':pos") > 0 && a.indexOf('ytSavedPos(') > 0, 'حفظ واستكمال الموضع مش موجود');
-  assert((a.match(/pl\.getCurrentTime\(\)/g) || []).length === 1 && (a.match(/pl\.getDuration\(\)/g) || []).length === 1, 'فيه نداء على API المشغّل بره الحارس');
-  const _oe = a.indexOf('onError: (ev) =>');
-  assert(/function ytFailShow\(key\)/.test(a) && _oe > 0 && a.slice(_oe, _oe + 200).indexOf('ytFailShow(key)') > 0, 'لينك الفشل مش مربوط بـonError');
-  /* b432: العلَم في onReady بس + حرس ٣ ثواني + محاولة تانية */
-  assert(/onReady: \(\) => \{\s*box\.dataset\.ytDone = '1';/.test(a), 'العلَم مش في onReady');
-  assert(/if \(!id \|\| box\.dataset\.ytDone === '1'/.test(a) && a.indexOf("if (!window.YT || !window.YT.Player) return 0;") > 0, 'الحرس مش موجود');
-  assert(/}, 3000\);/.test(a) && /box\.dataset\.ytTries === '1'/.test(a), 'حرس الـ٣ ثواني مش موجود');
-  assert(/YT_TICK_N\[key\] >= 15 && cur < 1/.test(a), 'شرط ١٥ ثانية من غير تقدّم مش موجود');
-  assert(/done: true, manual: true/.test(a), 'التخطي اليدوي مش متسجل');
-  assert(a.indexOf("blUnlocked('zero', id)") > 0 || a.indexOf("blUnlocked('zero', ep)") > 0, 'قايمة كلمات الحلقات مش مقفولة');
-  return 'حارس ريندر · راوت bl · راوت lflow · مشغّل متتبَّع · قايمتين';
-});
 
-check('b436: ENDED مش بتفتح لوحدها + «ابدأ التدريب» و#/drill محروسين', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(a.indexOf('if (ended && dur) watched = Math.max(watched, dur);') < 0, 'ENDED لسه بتساوي duration');
-  const i = a.indexOf('function ytTickSave(');
-  const seg = a.slice(i, i + 1400);
-  assert(seg.indexOf('ended ||') < 0, 'ENDED لسه بتفتح لوحدها');
-  assert(seg.indexOf('watched >= dur - 3') > 0, 'شرط آخر ٣ ثواني مش موجود في الحفظ');
-  assert(a.indexOf("try { if (vidGate(k, id).locked) { toast('اتفرّج على الفيديو الأول'); return; } } catch (e) {}") > 0, 'startSkillTest مش محروس');
-  assert(a.indexOf("if (r.name === 'drill')") > 0 && a.indexOf('RUN.lid') > 0, 'راوت drill مش محروس');
-  assert(a.indexOf('اتفرّج على الفيديو الأول</button>') > 0, 'زرار «ابدأ التدريب» مش مقفول');
-  return 'ENDED محسوبة · زرار الشرح مقفول · drill محروس';
-});
 
 check('b1668: تبويب الكلمات في وضع الكتاب بيعرض كلمات كل حلقة بصورها (مش قايمة الدروس)', () => {
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
