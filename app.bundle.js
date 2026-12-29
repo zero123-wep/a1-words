@@ -4457,14 +4457,14 @@ function screenSettings() {
     <div class="head" style="margin-bottom:10px"><div><div class="h1">الإعدادات</div><div class="sub">الشكل والصوت والخطة وبياناتك</div></div></div>
 
     <div class="card" style="padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">الوضع</b><span class="kbd">${cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح'}</span></div>
+      <div class="between"><b style="font-size:16px">الوضع</b><span class="kbd">${cur === 'white' ? 'أبيض' : cur === 'dark' ? 'غامق' : 'فاتح'}</span></div>
       <div class="seg" style="margin-top:10px">
         ${MODES.map(([k, label]) => `<button class="${cur === k ? 'on' : ''}" data-theme-set="${k}">${label}</button>`).join('')}
       </div>
     </div>
 
     <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">الصوت والنطق</b>
+      <div class="between"><b style="font-size:16px">الصوت والنطق</b>
         <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:14px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
       <p class="kbd" style="margin-top:8px">النطق بيشتغل مع الكلمات والجلسات والامتحان.</p>
       <div class="between" style="margin-top:12px"><span class="kbd">النطق العربي المكتوب</span>
@@ -4473,7 +4473,7 @@ function screenSettings() {
     </div>
 
     <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <b style="font-size:13.5px">الخطة اليومية</b>
+      <b style="font-size:16px">الخطة اليومية</b>
       <div class="between" style="margin-top:12px"><span class="kbd">هدفك اليومي — أقصى كلمات جديدة</span><span class="chip">${fmt(S.goal)}</span></div>
       <div class="seg" style="margin-top:8px">
         ${GOALS.map((g) => `<button class="${Number(S.goal) === g ? 'on' : ''}" data-goal="${g}">${fmt(g)}</button>`).join('')}
@@ -4490,7 +4490,7 @@ function screenSettings() {
     </div>
 
     <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <b style="font-size:13.5px">بياناتك وحسابك</b>
+      <b style="font-size:16px">بياناتك وحسابك</b>
       <p class="kbd" style="margin-top:6px;line-height:1.9">تقدّمك على جهازك وبيتزامن مع حسابك لما يكون فيه نت.</p>
       <button class="btn primary full" style="margin-top:10px;padding:12px" id="expBtn">${ico('check', 15)} صدّر تقدمي في ملف</button>
       <label class="btn ghost full" style="margin-top:8px;padding:12px;display:block;text-align:center;cursor:pointer">استورد ملف تقدم<input id="impFile" type="file" accept="application/json,.json" style="display:none"></label>
@@ -4501,7 +4501,7 @@ function screenSettings() {
         <button class="btn ghost full" style="margin-top:8px;padding:11px" id="impNo">إلغاء</button>
       </div>` : ''}
       <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-        <b style="font-size:13.5px">الإشعارات</b>
+        <b style="font-size:16px">الإشعارات</b>
         <p class="kbd" style="margin-top:6px;line-height:1.9">تذكير يومي قصير إن فيه كلمات مستحقة أو جلسة ناقصة.</p>
         <button class="btn primary full" id="pushBtn" style="margin-top:10px;padding:12px">فعّل الإشعارات</button>
         <p class="kbd" id="pushState" style="margin-top:8px;line-height:1.9">${pushStateText()}</p>
@@ -4509,7 +4509,7 @@ function screenSettings() {
       </div>
       ${dailyCard()}
       <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-        <b style="font-size:13.5px">وضع الشغل</b>
+        <b style="font-size:16px">وضع الشغل</b>
         <p class="kbd" style="margin-top:6px;line-height:1.9">كل اللي بتشوفه في المنصة ييجي من الوضع اللي تختاره — الكلمات والجمل والدروس والمهارات والألعاب.</p>
         <div class="seg" style="margin-top:10px">
           <button class="${workMode() === 'book' ? 'on' : ''}" data-workmode="book">الكتاب</button>
@@ -4526,12 +4526,12 @@ function screenSettings() {
     </div>
 
     <details class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <summary style="cursor:pointer;font-weight:800;font-size:13.5px">عن التطبيق</summary>
+      <summary style="cursor:pointer;font-weight:800;font-size:15px">عن التطبيق</summary>
       <p class="kbd" style="margin-top:8px"><span class="en" dir="ltr">Learn English</span> · ${cnt(WORDS.length, 'word')} · النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
-      ${aiModelsCard()}
-      ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
-      ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
-      <div class="between" style="margin-top:12px"><b style="font-size:14px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
+      ${S.devDiag ? aiModelsCard() : ''}
+      ${S.devDiag && typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
+      ${S.devDiag && typeof scCoachCard === 'function' ? scCoachCard() : ''}
+      <div class="between" style="margin-top:12px"><b style="font-size:15px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
       <p class="kbd" style="margin-top:6px">${(() => {
         const b = Number((S.perf && S.perf.boot) || 0);
         if (!b) return 'فتح التطبيق: تمام';
@@ -4539,8 +4539,8 @@ function screenSettings() {
         return 'فتح التطبيق في ' + String(Math.round((b / 1000) * 10) / 10).replace('.', '٫') + ' ثانية';
       })()}</p>
       ${Number(S._pushStuck || 0) > 0 ? '<p class="kbd" style="margin-top:4px">التقدّم محفوظ على جهازك، وهيترفع لوحده أول ما الشبكة ترجع.</p>' : ''}
-      <p class="kbd" style="margin-top:6px">${(S.errs || []).length ? 'النظام عدّى ' + fmt((S.errs || []).length) + ' عقبة تقنية لوحده — كل حاجة شغالة.' : 'كله تمام ✓'}</p>
-      ${(S.errs || []).length ? `<button class="btn ghost full" style="margin-top:8px;padding:10px;font-size:14px" id="errClear">امسح السجل</button>` : ''}
+      <p class="kbd" style="margin-top:6px">${(S.errs || []).length && S.devDiag ? 'النظام عدّى ' + fmt((S.errs || []).length) + ' عقبة تقنية لوحده — كل حاجة شغالة.' : 'كله تمام ✓'}</p>
+      ${(S.errs || []).length && S.devDiag ? `<button class="btn ghost full" style="margin-top:8px;padding:10px;font-size:14px" id="errClear">امسح السجل</button>` : ''}
     </details>
   </div></div>`;
 }
@@ -7068,8 +7068,9 @@ function courseStats(key) {
     words += c.words; ex += c.ex;
     if (blDone(id)) done++;
   });
-  const next = ids.filter((id) => !blDone(id))[0] || ids[0] || '';
-  return { ids: ids, n: ids.length, words: words, ex: ex, done: done, next: next };
+  /* لوحدة ٢٠: لو المسار خلص، next = '' (مش أول حلقة) — الشاشات بتعرض «خلصت» وبتراجع من الأول */
+  const next = ids.filter((id) => !blDone(id))[0] || '';
+  return { ids: ids, n: ids.length, words: words, ex: ex, done: done, next: next, finished: ids.length > 0 && done === ids.length };
 }
 /* آخر حلقة اتلمست — «كمّل من حيث وقفت» */
 function blLast() {
@@ -7101,16 +7102,19 @@ function screenCourses() {
   const T = wmBookStats();
   const last = blLast();
   const pct = T.n ? Math.round((T.done / T.n) * 100) : 0;
-  const startId = last || (courseStats(START_KEY).next || '');
+  const liveTracks = wmCourses().filter((c) => courseStats(c.key).n > 0);
+  const firstId = (liveTracks[0] && courseStats(liveTracks[0].key).ids[0]) || '';
+  const startId = last || (courseStats(START_KEY).next || '') || firstId;
+  const allDone = !!(T.n && T.done === T.n);
   return `<div class="screen"><div class="md">
-    <div class="head"><div><div class="h1">المهارات</div><div class="sub">${cnt(wmCourses().length, 'track')} — ${cnt(T.n, 'lesson')} · ${cnt(T.words, 'word')}</div></div></div>
+    <div class="head"><div><div class="h1">المهارات</div><div class="sub">${cnt(liveTracks.length, 'track')} — ${cnt(T.n, 'lesson')} · ${cnt(T.words, 'word')}</div></div></div>
     <div class="card" style="padding:16px">
       <div class="between"><b style="font-size:16px">${workMode() === 'book' ? 'تقدمك في الكتاب' : 'تقدمك في المسار'}</b><span class="kbd" style="font-size:16px">${T.done ? (fmt(T.done) + ' من ' + fmt(T.n)) : 'لسه ما بدأتش'}</span></div>
       ${T.done ? `<div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>` : ''}
       <p class="sub" style="margin-top:8px">${T.done ? (fmt(pct) + '٪ خلصت — ' + cnt(T.n - T.done, 'lesson') + ' فاضلة') : (cnt(T.n, 'lesson') + ' مستنية تبدأ')}</p>
-      <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة'}</button>
+      <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${allDone ? 'خلصت كل الحلقات · راجع من الأول' : (last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة')}</button>
     </div>
-    <div class="sect" style="margin:22px 0 14px"><span class="st">المسارات</span><span class="kbd">${fmt(wmCourses().length)} مسار</span></div>
+    <div class="sect" style="margin:22px 0 14px"><span class="st">المسارات</span><span class="kbd">${fmt(liveTracks.length)} مسار</span></div>
     <div class="col" style="gap:14px;padding-bottom:0">
       ${wmCourses().map((c) => {
         const st = courseStats(c.key);
@@ -7122,7 +7126,7 @@ function screenCourses() {
             <b style="font-size:15px;display:block">${c.name}</b>
             <span class="kbd" style="font-size:14px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')} · ${cnt(st.ex, 'q')}</span>
             ${st.done ? `<span class="wbar" style="margin:var(--sp) 0;height:6px;border-radius:99px;display:block;background:var(--line)"><i style="display:block;height:6px;border-radius:99px;width:${p2}%;background:var(--violet)"></i></span>` : ''}
-            <span class="kbd" style="font-size:14px;margin-top:var(--sp);display:block">التالي: ${blTitleHtml(st.next)}</span>
+            <span class="kbd" style="font-size:14px;margin-top:var(--sp);display:block">${st.finished ? 'خلصت المسار ✓' : 'التالي: ' + blTitleHtml(st.next)}</span>
           </span>
           ${ico('chev', 14)}
         </button>`;
@@ -7165,7 +7169,7 @@ function screenCourse(key) {
       return `<div class="card" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;margin-top:14px;opacity:.62">
         <span class="kbd" style="font-size:14px;min-width:28px">${fmt(Number(L.n) || 0)}</span>
         <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${blTitleHtml(id)}</b>
-          <span class="kbd" style="font-size:14px">🔒 يتفتح بعد الحلقة ${fmt(Number((all[prev] || {}).n) || 0)}</span></span>
+          <span class="kbd" style="font-size:14px;display:inline-flex;align-items:center;gap:6px">${ico('lock', 13)} يتفتح بعد الحلقة ${fmt(Number((all[prev] || {}).n) || 0)}</span></span>
       </div>`;
     }
     return `<button type="button" class="card" data-go="bl/${id}/0" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;margin-top:14px;font-family:inherit;color:var(--ink);cursor:pointer">
@@ -7184,7 +7188,9 @@ function screenCourse(key) {
     <p class="h1" style="font-size:20px">${c.name}</p>
     <p class="sub" style="margin-top:4px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')} · ${cnt(st.ex, 'q')}</p>
     <div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>
-    <button class="btn primary full" data-go="bl/${st.next}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} التالي: ${blTitleHtml(st.next)}</button>
+    ${st.n ? (st.finished
+      ? `<button class="btn primary full" data-go="bl/${st.ids[0]}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} خلصت المسار · راجع من الأول</button>`
+      : `<button class="btn primary full" data-go="bl/${st.next}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} التالي: ${blTitleHtml(st.next)}</button>`) : `<p class="sub" style="margin-top:12px">المسار ده لسه فاضي</p>`}
     <div class="sect" style="margin:16px 0 4px"><span class="st">كل الحلقات</span><span class="kbd">${cnt(st.n, 'lesson')}</span></div>
     ${st.ids.map(epRow).join('')}
   </div></div>`;
@@ -14027,7 +14033,7 @@ function screenBookLesson(id, at) {
       return `<div class="screen"><div class="md">
         <button class="backbtn" data-go="course" data-course="${escH(_ck)}">${ico('chev', 15)} رجوع</button>
         <div class="card" style="padding:16px;margin-top:12px">
-          <b style="font-size:16px;display:block">🔒 الحلقة دي لسه مقفولة</b>
+          <b style="font-size:16px;display:flex;align-items:center;gap:8px">${ico('lock', 18)} الحلقة دي لسه مقفولة</b>
           <p class="sub" style="margin-top:8px;line-height:1.9">بتتفتح بعد ما تخلّص الحلقة اللي قبلها${prev ? ' (' + escH(String((bookLesson(prev) || {}).n || '')) + ')' : ''}.</p>
           <button class="btn primary full" data-go="course" data-course="${escH(_ck)}" style="margin-top:12px;padding:14px">افتح المسار</button>
         </div>
@@ -14143,7 +14149,7 @@ function routeLessonGate(r) {
           const ids = bookCourseLessons(ck);
           let turn = '';
           for (let i = 0; i < ids.length; i++) { if (!blDone(ids[i])) { turn = ids[i]; break; } }
-          return card('🔒 الحلقة دي لسه مقفولة',
+          return card('الحلقة دي لسه مقفولة',
             'بتتفتح بعد ما تخلّص الحلقة اللي قبلها' + (pn ? ' (حلقة ' + fmt(pn) + ')' : '') + '.',
             turn ? 'روح للحلقة اللي عليها الدور' : 'افتح المسار',
             turn ? ('bl/' + turn + '/0') : ('course/' + ck));
@@ -20502,7 +20508,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 const APP_VER = '5.739';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c1ef07f9';
+const BUILD_SHA = '2f25036f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21722,7 +21728,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
   });
   const rb = $('#resetBtn');
   if (rb) rb.addEventListener('click', () => {
-    if (confirm('متأكد؟ هيمسح كل تقدمك.')) {
+    if (confirm('متأكد؟ هيمسح كل تقدمك وماينفعش ترجعه.')) {
       S = DEFAULT(); save(); sess = null;
       /* مسح كل أثر محلي: جلسة شغالة + طابور مزامنة + كاش الذكاء الاصطناعي */
       try { if (typeof clearRun === 'function') clearRun(); else localStorage.removeItem(RUNKEY); } catch (e) {}
@@ -22139,7 +22145,7 @@ function screenHome() {
   var liveRun = !!(typeof RUN!=='undefined' && RUN && !RUN.done && RUN.steps && RUN.steps.length);
   var nx = null; try { nx = skillWeakest(); } catch(e){ nx = null; }
   var unitsDone = passedCount();
-  var planPct = Math.round((unitsDone / UNITS.length) * 100);
+  var planPct = UNITS.length ? Math.round((unitsDone / UNITS.length) * 100) : 0;
   var streak = liveStreak();
   var mins = Math.max(3, Math.round(((dueN + newN) || sessionWords()) / 2.5));
 
@@ -22191,11 +22197,11 @@ function screenHome() {
 
   /* ---------- ٣) شريط التقدم ---------- */
   /* b449b: صفر = «لسه ما بدأتش» من غير رقم ومن غير بار فاضي */
+  /* السلسلة تظهر دايماً (حتى بعد أول وحدة) */
+  var streakChip = streak ? '<span style="display:inline-flex;align-items:center;gap:4px;flex:none">' + ico('fire', 15) + fmt(streak) + ' يوم</span>' : '';
   var prog = planPct > 0
-    ? '<div class="h2prog"><span>خطة A1 · ' + fmt(planPct) + '٪</span><span class="h2bar"><i style="width:' + planPct + '%"></i></span>'
-    : '<div class="h2prog"><span>خطة A1 · لسه ما بدأتش</span>'
-    + (streak ? '<span style="display:inline-flex;align-items:center;gap:4px;flex:none">' + ico('fire', 15) + fmt(streak) + ' يوم</span>' : '')
-    + '</div>';
+    ? '<div class="h2prog"><span>خطة A1 · ' + fmt(planPct) + '٪</span><span class="h2bar"><i style="width:' + planPct + '%"></i></span>' + streakChip + '</div>'
+    : '<div class="h2prog"><span>خطة A1 · لسه ما بدأتش</span>' + streakChip + '</div>';
 
   /* ---------- ٥) العب واتكلم ---------- */
   var play = '<section class="h2sect">'
