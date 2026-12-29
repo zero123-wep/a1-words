@@ -5221,3 +5221,16 @@ check('b189/٢١: سطر تحت الهيرو عربي سليم', () => {
   assert(src.indexOf('من الكلمات الجديدة اللي لسه ما شفتهاش') >= 0, 'السطر الجديد مش موجود');
   return '«من الكلمات الجديدة اللي لسه ما شفتهاش»';
 });
+
+
+/* ===== b190 ===== */
+check('b190/٢٢: كل رقم في ليبل صغير بيتكبّر لـ١٣px + «حصيلتي» مابتعرضش صفر', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function digitFloor(') >= 0, 'مفيش digitFloor');
+  assert(src.indexOf('digitFloor(app)') >= 0, 'digitFloor مش متوصّل بعد الرسم');
+  assert(/fs < 13/.test(src) && src.indexOf("classList.add('numlift')") >= 0, 'الأرضية مش ١٣px');
+  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.numlift\{font-size:13px !important/.test(h), 'مفيش قاعدة .numlift في الستايل');
+  assert(src.indexOf('حصيلتي · ${fmt(saved.length)}') < 0, '«حصيلتي · ٠» لسه بتظهر');
+  return 'أرضية ١٣px + صفر مخفي';
+});

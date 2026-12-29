@@ -161,6 +161,31 @@ function isolateNums(root) {
     return n;
   } catch (e) { return 0; }
 }
+/* b190: أي رقم في ليبل صغير (≤١٢px) بيتقري نقطة — «حصيلتي · ٤» كانت بتطلع «· ·».
+   القاعدة: العنصر اللي فيه رقم بنفسه ومقاسه أقل من ١٣px بيتكبّر لـ١٣px. */
+function digitFloor(root) {
+  try {
+    if (!root || typeof document === 'undefined' || !document.createTreeWalker) return 0;
+    const w = document.createTreeWalker(root, 4 /* SHOW_TEXT */, null);
+    const hits = [];
+    let t;
+    while ((t = w.nextNode())) {
+      const v = t.nodeValue;
+      if (!v || !/[0-9\u0660-\u0669\u06F0-\u06F9]/.test(v)) continue;
+      const pe = t.parentElement;
+      if (!pe || !pe.classList || pe.classList.contains('numlift')) continue;
+      hits.push(pe);
+    }
+    let n = 0;
+    hits.forEach((el) => {
+      try {
+        const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+        if (fs && fs < 13) { el.classList.add('numlift'); n++; }
+      } catch (e) {}
+    });
+    return n;
+  } catch (e) { return 0; }
+}
 function allDigitsLatin(root) {
   try {
     if (!root || !root.ownerDocument || !root.ownerDocument.createTreeWalker) return 0;
@@ -4271,7 +4296,7 @@ function screenSent() {
     ${!SENTQ ? `
     <!-- b54: «حصيلتي» و«محتاجة مراجعة» شرايط رفيعة ٣٦px فوق — مش كروت واخدة مساحة -->
     <div style="display:flex;gap:8px;margin-top:12px">
-      <button data-svsaved="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--violet);cursor:pointer">حصيلتي · ${fmt(saved.length)}</button>
+      <button data-svsaved="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--violet);cursor:pointer">حصيلتي${saved.length ? ' · ' + fmt(saved.length) : ''}</button>
       ${rev.length ? `<button data-svreview="1" style="flex:1;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-amber);border:1px solid rgba(217,119,6,.2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--on-amber);cursor:pointer">محتاجة مراجعة · ${fmt(rev.length)}</button>` : ''}
     </div>
     <div class="sect" style="margin:18px 0 8px"><span class="st">المواضيع</span><span class="kbd" style="font-size:11.5px">${fmt(sentGroups().length)} موضوع · ${fmt(units.length)} رف</span></div>
@@ -18547,7 +18572,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.471';
+const APP_VER = '5.472';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -18781,6 +18806,8 @@ function renderCore() {
   } catch (e) { failNote('توصية الدفتر', e); }
   /* b107: بعد ما الأرقام بقت لاتينية، بنعزلها اتجاهيًا في كل الشاشات */
   try { isolateNums(app); } catch (e) { failNote('عزل الأرقام', e); }
+  /* b190: أرضية مقاس لأي رقم في ليبل صغير */
+  try { digitFloor(app); } catch (e) { failNote('مقاس الأرقام', e); }
   app.classList.toggle('still', sameRoute);
   bind();
   if (_foc) {
