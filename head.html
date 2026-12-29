@@ -333,6 +333,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#9AA4C6;opacity:1}
 input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(139,124,255,.14)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+/* b209: ٣ كروت في شبكة عمودين كانت بتسيب خلية فاضية — التالت بياخد العرض كله */
+.stats .stat:last-child:nth-child(odd){grid-column:1 / -1}
 .stat{padding:15px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);box-shadow:var(--card-shadow)}
 .stat b{font-family:Manrope,sans-serif;font-size:24px;font-weight:800;display:block;letter-spacing:-.8px}
 .stat span{font-size:11px;color:var(--muted);font-weight:800}
@@ -1096,7 +1098,7 @@ input.search{border-radius:var(--r-card);font-size:15px}
 .h2-cta{background:var(--violet);color:#fff;border-radius:var(--r-card);font-weight:600;box-shadow:0 10px 22px -16px rgba(91,52,232,.8)}
 .h2-cta-ico{background:rgba(255,255,255,.30);color:#fff}
 .stat{border-radius:var(--r-row);background:var(--surface);border:1px solid var(--line)}
-.stat b{font-weight:700;font-size:21px}
+.stat b{font-weight:700;font-size:28px}
 .stat-zero{color:var(--violet);font-weight:600}
 .wbar i.on{background:var(--violet)}
 .gate-logo{background:var(--violet);border-radius:var(--r-card);box-shadow:0 12px 24px -18px rgba(91,52,232,.9)}

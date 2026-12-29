@@ -2422,7 +2422,10 @@ function screenSummary() {
   const acc = answered ? Math.round((sess.right / answered) * 100) : 0;
   const C = 2 * Math.PI * 54;
   return `<div class="screen" style="text-align:center">
-    <div class="ring" style="margin:14px auto 0;width:150px;height:150px">
+    ${pureLearn ? `<div style="margin:20px auto 0">
+      <div style="font-family:Manrope,sans-serif;font-size:52px;font-weight:800;letter-spacing:-1px;line-height:1.05">${fmt(taught)}</div>
+      <p class="sub" style="margin:6px 0 0">كلمة جديدة</p>
+    </div>` : `<div class="ring" style="margin:14px auto 0;width:150px;height:150px">
       <svg width="150" height="150">
         <defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="var(--violet)"/><stop offset="1" stop-color="var(--mint)"/></linearGradient></defs>
@@ -2431,8 +2434,8 @@ function screenSummary() {
           stroke-dasharray="${C}" stroke-dashoffset="${C - (C * acc) / 100}"
           style="transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.3,1);filter:drop-shadow(0 6px 18px rgba(45,225,168,.5))"/>
       </svg>
-      <div class="val"><b>${pureLearn ? fmt(taught) : '<bdi dir="ltr" style="unicode-bidi:isolate">' + fmt(acc) + '%</bdi>'}</b><span>${pureLearn ? 'كلمة جديدة' : 'دقة اللي جاوبته'}</span></div>
-    </div>
+      <div class="val"><b><bdi dir="ltr" style="unicode-bidi:isolate">${arNum(acc)}%</bdi></b><span>دقة اللي جاوبته</span></div>
+    </div>`}
     <p class="h1" style="margin-top:14px">${pureLearn ? 'جلسة تعليم خلصت ✓' : (acc >= 80 ? 'جلسة نار' : acc >= 50 ? 'شغل حلو' : 'بداية كويسة')}</p>
     <p class="sub">${pureLearn ? cnt(taught, 'word') + ' جديدة اتعلمتها في ' + fmt(mins) + ' دقيقة' : fmt(answered) + ' سؤال في ' + fmt(mins) + ' دقيقة'}</p>
     <div class="stats" style="margin-top:16px">
@@ -2817,7 +2820,7 @@ function screenQuizResult() {
 
     <div class="stats" style="margin-top:14px">
       <div class="stat"><b>${fmtTime(secs)}</b><span>الوقت الكلي</span></div>
-      <div class="stat"><b>${perQ.toFixed(1)}ث</b><span>لكل سؤال</span></div>
+      <div class="stat"><b>${arNum(perQ.toFixed(1)).replace('.', '\u066b')} ث</b><span>لكل سؤال</span></div>
       <div class="stat"><b style="color:var(--rose)">${fmt(quiz.wrong.length)}</b><span>غلط</span></div>
       <div class="stat"><b style="color:var(--amber)">${fmt(best)}%</b><span>أحسن نتيجة</span></div>
     </div>
@@ -18634,7 +18637,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.486';
+const APP_VER = '5.487';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

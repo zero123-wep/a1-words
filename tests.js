@@ -5369,10 +5369,10 @@ check('b202/٣٣: شريحة الستريك بتختفي وهي صفر', () => {
 /* ===== b204 ===== */
 check('b204/الملخص: «دقة اللي جاوبته» + النسبة معزولة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf("'دقة اللي جاوبته'") >= 0, 'الليبل لسه «دقة الجلسة»');
+  assert(src.indexOf('دقة اللي جاوبته') >= 0, 'الليبل لسه «دقة الجلسة»');
   assert(src.indexOf("fmt(acc) + '%'") < 0, 'النسبة لسه من غير عزل');
   /* b107 بيفرض «%» لاتيني — فالعزل في bdi ltr هو اللي بيحفظ الترتيب «20%» */
-  assert(src.indexOf("'<bdi dir=\"ltr\" style=\"unicode-bidi:isolate\">' + fmt(acc) + '%</bdi>'") >= 0, 'النسبة مش معزولة');
+  assert(src.indexOf('${arNum(acc)}%</bdi>') >= 0, 'النسبة مش معزولة بأرقام هندي');
   return 'ليبل واضح + «٢٠%» بالترتيب الصح';
 });
 
@@ -5452,4 +5452,29 @@ check('b208/٣٩: المزامنة مقفولة لحد ما afterAuth تقرر',
   assert(app.slice(i, i + 400).indexOf('window.__AUTH_READY = true') >= 0, 'afterAuth مش بتفتح المزامنة');
   assert(app.indexOf('}, 2000);') >= 0, 'مفيش شبكة أمان لو afterAuth ما اتنادتش');
   return 'مفيش رفع قبل العزل';
+});
+
+/* ===== b209 ===== */
+check('b209/٤٠: «ث لكل سؤال» بأرقام هندي وفاصلة عربية', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('${perQ.toFixed(1)}ث') < 0, 'لسه الرقم لاتيني');
+    assert(src.indexOf('arNum(perQ.toFixed(1))') >= 0, 'مفيش تحويل للهندي');
+  return '٢٫١ ث';
+});
+
+check('b209/٤١: الكارت التالت في شبكة الملخص بياخد العرض كله', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(css.indexOf('.stats .stat:last-child:nth-child(odd){grid-column:1 / -1}') >= 0, 'لسه بيسيب خلية فاضية');
+  return 'مفيش خلية فاضية';
+});
+
+check('b209/٤٢: قيمة الكارت 28px والدايرة الفاضية اتشالت', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(css.indexOf('.stat b{font-weight:700;font-size:28px}') >= 0, 'قيمة الكارت لسه صغيرة');
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function screenSummary()');
+  const fn = src.slice(i, i + 2600);
+  assert(fn.indexOf('pureLearn ? `<div style="margin:20px auto 0">') >= 0, 'الدايرة الفاضية لسه بتترسم');
+  assert(fn.indexOf('${arNum(acc)}%</bdi>') >= 0, 'النسبة في الحلقة مش هندي');
+  return 'مفيش دايرة فاضية + ٢٨px';
 });
