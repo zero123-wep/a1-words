@@ -810,7 +810,8 @@ function bookAdd(id, info) {
   const f = bookFields(info, cur);
   /* العدد بيزيد مع كل غلطة — كان بيتصفّر في كل مرة فالمزامنة كانت بتبعت 1 دايمًا */
   /* b94: s = اللي المستخدم كتبه فعلاً (مش السؤال) — عشان bookRealKey ما يعدّش صف فاضي «حقيقي» */
-  S.mistakes[key] = { ...(cur || {}), ...f, s: (f.said || ''), c: (cur ? (cur.c || 0) : 0) + 1, t: Date.now(), st: 0 };
+  S.mistakes[key] = { ...(cur || {}), ...f, s: (f.said || ''), /* b214: c كان ممكن يبقى نص من صفوف قديمة فـ+1 بيعمل «hello1» — بيتحوّل لرقم قبل الزيادة */
+  c: (Number(cur && cur.c) || 0) + 1, t: Date.now(), st: 0 };
   /* رجعت للدفتر بعد مسح → شاهد الحذف بيتشال */
   try { if (S.bookDeleted && S.bookDeleted[key]) delete S.bookDeleted[key]; } catch (e) {}
   save();
@@ -847,6 +848,9 @@ function bookMigrate() {
     Object.keys(S.mistakes).forEach((id) => {
       const e = S.mistakes[id]; if (!e) return;
       let touched = false;
+      /* b214: صفوف قديمة كان c فيها نص («hello1») — العدّاد بيتظبط مرة واحدة هنا */
+      const _c = Number(e.c);
+      if (!Number.isFinite(_c) || _c < 1) { e.c = 1; touched = true; } else if (e.c !== _c) { e.c = _c; touched = true; }
       ['q', 'said', 'right', 'kind', 'reason'].forEach((k) => {
         if (!String(e[k] || '').trim()) { e[k] = (k === 'q' ? String(e.s || '').trim() : '') || BOOK_UNKNOWN; touched = true; }
       });
@@ -3728,7 +3732,11 @@ function accDo(kind) {
     return;
   }
   if (kind === 'out') {
-    CloudAuth.signOut().then(() => { AUTH = { view: 'in', busy: false, err: '', mail: '', name: '', done: null }; accMsg('خرجت. تقدمك على الجهاز زي ما هو.'); render(); });
+    /* b213: شاشة الحساب القديم كانت تفضل ظاهرة لحد ما signOut يرجع (~٦٠٠ms) — على جهاز مشترك
+       اللي واقف جنبه بيشوف الاسم وعدد غلطاته بعد ما المستخدم قفل. الشاشة تتقفل فورًا. */
+    AUTH = { view: 'in', busy: true, err: '', mail: '', name: '', done: null };
+    try { render(); } catch (e) {}
+    CloudAuth.signOut().then(() => { AUTH.busy = false; accMsg('خرجت. تقدمك على الجهاز زي ما هو.'); render(); }).catch(() => { AUTH.busy = false; render(); });
     return;
   }
   if (kind === 'sync') {
@@ -18645,7 +18653,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.489';
+const APP_VER = '5.491';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

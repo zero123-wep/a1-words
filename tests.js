@@ -5509,3 +5509,25 @@ check('b212/٤٥: نوع الدفتر قايمة مقفولة والترجمة �
   assert(src.indexOf('function bookKindAr(') >= 0 && /\[\\u0600-\\u06FF\]/.test(src), 'bookKindAr مش بيسيب العربي زي ما هو');
   return 'قايمة مقفولة + ترجمة كاملة';
 });
+
+/* ===== b213 ===== */
+check('b213/٤٦: الخروج بيقفل الشاشة قبل ما signOut يرجع', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('CloudAuth.signOut()');
+  assert(i > 0, 'مسار الخروج مش موجود');
+  const before = src.slice(Math.max(0, i - 320), i);
+  assert(before.indexOf("AUTH = { view: 'in', busy: true") >= 0, 'الشاشة مش بتتقفل قبل الخروج');
+  assert(before.indexOf('render();') >= 0, 'مفيش رسم فوري قبل الخروج');
+  return 'صفر لحظي';
+});
+
+/* ===== b214 ===== */
+check('b214/٤٧: عدّاد الغلطة رقم مش نص', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('c: (Number(cur && cur.c) || 0) + 1') >= 0, 'الزيادة مش بتحوّل لرقم');
+  assert(src.indexOf('c: (cur ? (cur.c || 0) : 0) + 1') < 0, 'لسه الزيادة القديمة');
+  const i = src.indexOf('function bookMigrate(');
+  const fn = src.slice(i, i + 900);
+  assert(fn.indexOf('Number.isFinite(_c)') >= 0, 'مفيش تنظيف للصفوف القديمة');
+  return 'c رقم دايمًا';
+});
