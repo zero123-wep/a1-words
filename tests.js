@@ -2171,7 +2171,7 @@ check('b31/b36: مكتبة الجمل — بحث + حصيلتي + رفوف + ع�
   assert(/function svCardHtml\(s, hl, n, i\)/.test(src) && /data-svknow/.test(src) && /data-svunk/.test(src), 'الكارت مش فيه تقييم ذاتي');
   assert(!/data-svsave/.test(shelf), 'لسه فيه زر حفظ قديم (اتشال في b36)');
   assert(/sentReviewList/.test(src) && /data-svreview/.test(src), 'مفيش رف محتاجة مراجعة');
-  assert(view && /data-svsay/.test(view) && /data-svprev/.test(view) && /data-svnext/.test(view), 'العارض مش فيه صوت/تنقّل');
+  assert(view && /data-svsay/.test(view) && !/data-svprev|data-svnext|data-svtr\b/.test(view), 'العارض لازم يبقى فيه صوت من غير أسهم ولا زرار ترجمة (msg 1838)');
   assert(/data-svword/.test(src), 'مفيش كلمة مضوّية');
   assert(/function sentSearch\(q\)/.test(src), 'مفيش بحث');
   assert(/function sentToggleSave\(id\)/.test(src) && /S\.sentSaved/.test(src), 'حصيلتي مش محفوظة');
@@ -6216,4 +6216,38 @@ check('b1774: علامة عرفتها/مش عارفها لجمل الكتاب ب
   assert(a.slice(j, j + 400).indexOf('sentAnyById(k)') > 0, 'sentMarkUnknown بيدور في جمل المنصة بس');
   assert(/function sentAnyById\(k\)[\s\S]{0,400}bookSentList\(\)/.test(a), 'sentAnyById مش بيدور في جمل الكتاب');
   return 'حفظ نص جمل الكتاب في الحصيلة';
+});
+
+check('msg1838: العارض بيتسحب بالصباع (pointer) مع اتجاه RTL، وفيه سهم كيبورد، وعتبة + سرعة، ورجوع لو السحب قصير', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/card\.addEventListener\('pointerdown'/.test(a) && /card\.addEventListener\('pointermove'/.test(a), 'مفيش سحب بـ pointer');
+  assert(/commit = Math\.abs\(q\.dx\) > 60 \|\| \(Math\.abs\(v\) > 0\.45/.test(a), 'مفيش عتبة مسافة + سرعة');
+  assert(/svSnapBack\(card, q\.dx\)/.test(a), 'مفيش رجوع للكارت لو السحب قصير');
+  assert(/q\.dx < 0 \? 1 : -1/.test(a), 'اتجاه السحب (يمين/شمال) مش صح لـ RTL');
+  assert(/ArrowLeft/.test(a) && /ArrowRight/.test(a), 'مفيش أسهم الكيبورد');
+  assert(/touch-action:pan-y/.test(h), 'touch-action مش pan-y');
+  assert(/prefers-reduced-motion[^}]*\}/.test(h.slice(h.indexOf('.sv .svrev')) ) || /reduce\)\)[\s\S]{0,40}svReducedMotion/.test(a) || /svReducedMotion\(\)/.test(a), 'reduced-motion مش متعامل معاه');
+  assert(/svReducedMotion\(\)/.test(a), 'svReducedMotion مش متستخدم');
+  return 'سحب + عتبة + رجوع + كيبورد + pan-y';
+});
+
+check('msg1838: العارض من غير زرار الترجمة ولا الأسهم، والترجمة بتتقلب باللمس على الكارت', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('function screenSentView() {');
+  const j = a.indexOf('function svOpen(', i);
+  const view = a.slice(i, j);
+  assert(view.length > 200, 'مش لاقي screenSentView');
+  assert(!/svtog|data-svtr=|data-svprev|data-svnext|الترجمة<\/button>|الترجمة'/.test(view), 'لسه فيه زرار الترجمة أو الأسهم');
+  assert(/svFlip\(\)/.test(a) && /function svFlip\(\)/.test(a), 'اللمس على الكارت مش بيقلب الترجمة');
+  assert(/a1w_svhint/.test(a) && /اسحب للتالي · اضغط للترجمة/.test(view), 'مفيش تلميح أول مرة');
+  assert(/svprog/.test(view) && /من/.test(view), 'مفيش عدّاد x من y');
+  return 'بدون زرار ترجمة ولا أسهم · لمسة تقلب · تلميح · عدّاد';
+});
+
+check('msg1838: التنقل بين الجمل بيشتغل للكتاب والمنصة بنفس الدالة (svGo)', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function svGo\(d\)/.test(a) && /function svMove\(d\) \{ svGo\(d\); \}/.test(a), 'التنقل مش موحد في svGo');
+  assert(/SV\.busy/.test(a), 'مفيش حماية من الضغط المزدوج أثناء الأنيميشن');
+  return 'svGo موحد';
 });
