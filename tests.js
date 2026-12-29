@@ -5387,3 +5387,40 @@ check('b206/حركة المربعات فوق كارت الملخص اتشالت'
   assert(body.indexOf('position:fixed') < 0 && body.indexOf('position: fixed') < 0, 'لسه فيه عنصر ثابت فوق الشاشة');
   return 'الكارت مش مغطّي';
 });
+
+/* ===== b207 ===== */
+check('b207/٣٣: دفتر الأخطاء في #/book بيسجّل اختيار التلميذ مش «غير معروف»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf("app.querySelectorAll('[data-bopt]')");
+  assert(i >= 0, 'مسار تمرين الدفتر مش موجود');
+  const fn = src.slice(i, i + 1200);
+  assert(fn.indexOf("grade(id, 0, false, 'recall', optText(v.opts[k])") >= 0, 'said مش بيتاخد من اختيار التلميذ');
+  return 'said = الاختيار';
+});
+
+check('b207/٣٤: الافتراضي في grade() بيمسك المعنى العربي مش الكلمة الإنجليزي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function grade(');
+  const fn = src.slice(i, src.indexOf('\nfunction ', i + 10));
+  assert(fn.indexOf("right: w.ar || w.en || ''") >= 0, 'right لسه الكلمة الإنجليزي');
+  assert(fn.indexOf("right: w.en || ''") < 0, 'لسه فيه right: w.en');
+  assert(fn.indexOf("reason: 'معنى الكلمة: '") >= 0, 'مفيش سبب للصف');
+  return 'right = المعنى العربي';
+});
+
+check('b207/٣٥: الغلطة الواحدة في #/daily بتتسجل مرة واحدة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.split("said: optText(_picked)").length - 1 === 1, 'الصف بيتكتب مرتين للغلطة الواحدة');
+  const i = src.indexOf("app.querySelectorAll('[data-vopt]')");
+  const fn = src.slice(i, src.indexOf("app.querySelectorAll('[data-", i + 40));
+  assert(fn.indexOf('bookAdd(w.id') < 0, 'لسه فيه bookAdd مكرر جوه مسار الاختيار');
+  assert(fn.indexOf("kind: 'كلمة'") >= 0, 'الصف مش بيتسجل من grade');
+  return 'غلطة واحدة = صف واحد';
+});
+
+check('b207/٣٦: جلسة الكلمات بتسجّل الاختيار والكتابة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("grade(v.w.id, ok ? 2 : 0, false, 'recall', optText(v.opts[i])") >= 0, 'اختيار الجلسة مش بيتسجل');
+  assert(src.indexOf("grade(it2.id, okp ? 2 : 0, false, 'produce', typed") >= 0, 'الكتابة مش بتتسجل');
+  return 'اختيار + كتابة';
+});

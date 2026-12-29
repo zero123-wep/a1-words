@@ -2731,7 +2731,7 @@ function grade(id, g, req, kind, said, q, extra) {
   try {
     const w = WORDS.filter((x) => String(x.id) === String(id))[0];
     if (w) {
-      bookAdd(id, extra || { q: q || ('إيه معنى «' + ISO(w.en || '') + '»؟'), said: said || '', right: w.en || '', kind: 'كلمة', reason: '' });
+      bookAdd(id, extra || { q: q || ('إيه معنى «' + ISO(w.en || '') + '»؟'), said: said || '', right: w.ar || w.en || '', kind: 'كلمة', reason: 'معنى الكلمة: ' + String(w.ar || w.en || '') });
     }
   } catch (e) {}
   return applyWord(id, k, false);
@@ -20391,10 +20391,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.484';
+const APP_VER = '5.485';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c05e908';
+const BUILD_SHA = 'c1f893f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21176,7 +21176,7 @@ function bind() {
     const el = document.getElementById('sprodIn');
     const typed = el ? el.value : '';
     const okp = normTyped(typed) === normTyped(it2.en) || normTyped(typed) === normTyped(sayOf(it2));
-    grade(it2.id, okp ? 2 : 0, false, 'produce');
+    grade(it2.id, okp ? 2 : 0, false, 'produce', typed, 'اكتب الكلمة: ' + (it2.ar || it2.en || ''));
     addStudy(1);
     if (okp) { sfx('ok'); haptic(10); toast('كتبتها صح ✓'); } else { sfx('no'); haptic([18, 40, 18]); toast('الصح: ' + it2.en); }
     advanceSession(it2, okp ? 2 : 0, e);
@@ -21186,7 +21186,7 @@ function bind() {
     const i = +b.dataset.qopt, v = sess.ask, ok = i === v.a;
     const isW = sess.mode === 'word' || sess.mode === 'book';
     v.picked = i;
-    if (isW) grade(v.w.id, ok ? 2 : 0, false, 'recall');
+    if (isW) grade(v.w.id, ok ? 2 : 0, false, 'recall', optText(v.opts[i]), 'إيه معنى «' + ISO(v.w.en || '') + '»؟');
     render();
     if (ok) { sfx('ok'); haptic(10); if (sess && sess.i + 1 < sess.q.length) drillAutoNext(() => sessAdvance()); } else { sfx('no'); haptic([18, 40, 18]); }
   }));
@@ -21248,7 +21248,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       BOOKP.right++; BOOKP.res = { id: id, ok: true, removed: removed };
       if (removed) { BOOKP.done++; toast('خرجت من الدفتر: ' + v.w.en); }
     } else {
-      grade(id, 0, false, 'recall');
+      grade(id, 0, false, 'recall', optText(v.opts[k]), 'إيه معنى «' + ISO(v.w.en || '') + '»؟');
       BOOKP.wrong++; BOOKP.res = { id: id, ok: false, removed: false };
     }
     render();
@@ -21369,11 +21369,10 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       const _picked = _vopts[+b.dataset.vopt];
       RUN.verify = null;
       const g = ok ? 2 : 0;
-      grade(w.id, g, !!it.req, 'recall'); addStudy(1);
+      grade(w.id, g, !!it.req, 'recall', optText(_picked), 'إيه معنى «' + ISO(w.en || '') + '»؟', { q: 'إيه معنى «' + ISO(w.en || '') + '»؟', said: optText(_picked), right: w.ar || w.en || '', kind: 'كلمة', reason: 'معنى الكلمة: ' + String(w.ar || w.en || '') }); addStudy(1);
       if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
       else {
         skHit('word', false);
-        bookAdd(w.id, { q: 'إيه معنى «' + ISO(w.en || '') + '»؟', said: optText(_picked), right: w.ar || w.en || '', kind: 'كلمة', reason: 'معنى الكلمة: ' + String(w.ar || w.en || '') });
         sfx('no'); haptic([18, 40, 18]);
         /* الغلط: بطاقة التعليم ترجع في نفس الجلسة، وبعدها السؤال تاني — مرة واحدة بس */
         if (!it.retried) RUN.steps.splice(Math.min(RUN.i + 2, RUN.steps.length), 0, { ...it, teach: true, retried: true, req: true, added: true });
