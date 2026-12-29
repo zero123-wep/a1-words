@@ -2131,7 +2131,8 @@ check('بصمة البناء في index.html = كوميت الهيد نفسه', 
   /* البصمة = هاش المحتوى نفسه: نرجّع الليس-هولدر ونحسب، لازم تطلع نفس القيمة */
   /* b347: البصمة = هاش (data.js + app.bundle.js بالليس-هولدر) — مش هاش الصفحة */
   const back = fs.readFileSync(path.join(ROOT, 'app.bundle.js'), 'utf8').replace("const BUILD_SHA = '" + m[1] + "'", "const BUILD_SHA = '__BUILD_SHA__'");
-  const id = require('crypto').createHash('sha256').update(back + fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8')).digest('hex').slice(0, 8);
+  /* b350: الهاش بقى يغطي الصفحة كمان (head.html = الـCSS) */
+  const id = require('crypto').createHash('sha256').update(back + fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8')).digest('hex').slice(0, 8);
   assert(id === m[1], 'البصمة ' + m[1] + ' مش هاش المحتوى ' + id);
   /* سطر النسخة ظاهر للمتعلم، وبصمة البناء ورا التشخيص المخفي (٧ دوسات) — مش في وشه */
   assert(/data-verdiag="1">\s*النسخة <span class="en" dir="ltr">\$\{APP_VER\}<\/span>/.test(h), 'سطر النسخة مش ظاهر في تقدّمي');

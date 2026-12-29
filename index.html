@@ -1727,6 +1727,46 @@ html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 .prg [style*="font-size:11px"], .prg [style*="font-size:11.5px"], .prg [style*="font-size:12px"], .prg [style*="font-size:12.5px"], .prg [style*="font-size:13px"], .prg [style*="font-size:13.5px"] { font-size:16px !important; line-height:1.5 }
 .prg b, .prg .chip b { font-size:16px !important }
 .prg [style*="font-size:15px"], .prg [style*="font-size:14px"], .prg [style*="font-size:14.5px"] { font-size:16px !important }
+/* b349: قسمَي الألعاب (كلمات الكتاب / التعلم من الصفر) */
+.gzsec{display:flex;gap:8px;margin-top:12px}
+.gzsec button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;font-size:13px;font-weight:800;border-radius:var(--r-card);border:1.5px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer}
+.gzsec button.on{border-color:var(--violet);background:var(--tint-violet);color:var(--violet)}
+
+/* ===== b349: حركة الألعاب — transform وopacity بس، وكلها ٦٠٠ مللي أو أقل ===== */
+.gzbwrap{position:relative;display:flex;justify-content:center;margin:6px 0 2px}
+.gzboss{width:120px;height:120px;transform-origin:50% 60%;animation:gzbreath 2400ms ease-in-out infinite}
+@keyframes gzbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.gzbwrap.angry .gzboss{animation-duration:1200ms}
+.gzbwrap.angry .gze1,.gzbwrap.angry .gze2{fill:var(--rose,#E5484D)}
+.gzbwrap.hurt .gzboss{animation:gzhurt 140ms ease-out}
+@keyframes gzhurt{0%{transform:translateX(0)}60%{transform:translateX(-8px)}100%{transform:translateX(0)}}
+.gzbwrap.laugh .gzboss{animation:gzlaugh 180ms ease-out}
+@keyframes gzlaugh{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.gzbwrap.dead .gzboss{animation:gzdead 200ms linear 3}
+@keyframes gzdead{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gzdmg{position:absolute;top:6px;left:50%;transform:translate(-50%,0);font-family:Manrope,sans-serif;font-weight:800;font-size:18px;color:var(--rose,#E5484D);opacity:0;pointer-events:none}
+.gzdmg.pop{animation:gzdmg 480ms ease-out forwards}
+@keyframes gzdmg{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-34px)}}
+.ghp i.low{background:var(--rose,#E5484D)}
+.gzjx{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;pointer-events:none;animation:gzjx 420ms cubic-bezier(.4,0,1,1) forwards}
+@keyframes gzjx{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4)}}
+.grail.gzshake{animation:gzshake 180ms linear 2}
+@keyframes gzshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gfall.boom{animation:gzboom 260ms cubic-bezier(.4,0,1,1) forwards}
+@keyframes gzboom{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(0);opacity:0}}
+.gredline.pulse{animation:gzline 800ms ease-out}
+@keyframes gzline{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+.gzq{animation:gzin 180ms cubic-bezier(.2,0,0,1)}
+@keyframes gzin{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce){
+  .gzboss,.gzbwrap.hurt .gzboss,.gzbwrap.laugh .gzboss,.gzbwrap.dead .gzboss,.gzjx,.gfall.boom,.gzq,.gzdmg.pop,.grail.gzshake{animation:none!important}
+  .gzdmg.pop{opacity:1;transform:translate(-50%,-20px)}
+}
+.gfall.risk .gfallin{border-color:var(--rose,#E5484D);background:var(--tint-rose,rgba(229,72,77,.08));animation:gzrisk 600ms ease-in-out infinite}
+@keyframes gzrisk{0%,100%{transform:scale(1)}50%{transform:scale(.96)}}
+.gfall.lift{animation:gzlift 240ms ease-out forwards}
+@keyframes gzlift{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-40px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.gfall.risk .gfallin,.gfall.lift{animation:none!important}}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */
@@ -1999,7 +2039,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 .gzbossico svg{width:20px;height:20px}
 .gbosshead b{flex:1}
 .ghp{height:10px;border-radius:var(--r-pill);background:var(--track);margin-top:8px;overflow:hidden}
-.ghp i{display:block;height:100%;width:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--rose),#E0556F);transition:width .3s}
+.ghp i{display:block;height:100%;width:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--violet),#8B7CFF);transition:width .24s}
 .gqtimer{height:5px;border-radius:var(--r-pill);background:var(--track);margin-top:6px;overflow:hidden}
 .gqtimer i{display:block;height:100%;width:100%;background:var(--violet);border-radius:var(--r-pill)}
 #gqbody{margin-top:12px}
@@ -2033,7 +2073,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=63710d95"></script>
-<script src="./app.bundle.js?v=63710d95"></script>
+<script src="./data.js?v=66670703"></script>
+<script src="./app.bundle.js?v=66670703"></script>
 </body>
 </html>

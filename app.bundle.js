@@ -985,7 +985,7 @@ function bookSweep() {
     return kill.length;
   } catch (e) { return 0; }
 }
-function bookWords() { return WORDS.filter((w) => bookHas(w.id)); }
+function bookWords() { regWords(); return Object.keys(S.mistakes || {}).filter(bookHas).map((id) => byId(id)).filter(Boolean); }
 
 /* ---------- SRS + نموذج الإتقان: شوهد / اتذكر / اتنتج ---------- */
 /* ==MASTERY-START== */
@@ -1092,7 +1092,7 @@ function grade(id, g, req, kind, said, q, extra) {
   /* أي غلطة على كلمة بتتسجل في دفتر الأخطاء من هنا — مكان واحد لكل المسارات
      (الدرس كان بيعدّي من غير ما يسجّل، فالوعد في شاشة النتيجة مكانش بيتنفّذ). */
   try {
-    const w = WORDS.filter((x) => String(x.id) === String(id))[0];
+    const w = byId(id);
     if (w) {
       bookAdd(id, extra || { q: q || ('إيه معنى «' + ISO(w.en || '') + '»؟'), said: said || '', right: w.ar || w.en || '', kind: 'كلمة', reason: 'معنى الكلمة: ' + String(w.ar || w.en || '') });
     }
@@ -1123,9 +1123,16 @@ function dueWords() {
   const t = todayKey(), okIds = studiedWordIds();
   const key = t + ':' + _studiedKey;
   if (_dueCache && _dueKey === key) return _dueCache;
-  const list = WORDS.filter((w) => {
-    const s = S.words[w.id];
-    return s && (s.reps > 0 || s.reviewAdd) && s.due <= t && (okIds[w.id] || !w.unit);
+  regWords();
+  const list = [];
+  Object.keys(S.words || {}).forEach((id) => {
+    const w = BYID[id];
+    if (!w) return;
+    const s = S.words[id];
+    if (!s || !(s.reps > 0 || s.reviewAdd) || !s.due || s.due > t) return;
+    /* كلمة بنك: لازم تكون في وحداتك المفتوحة · كلمة كتاب: تبدأها كفاية */
+    if (w.unit && !okIds[w.id] && !w.book) return;
+    list.push(w);
   });
   const out = list.sort((a, b) => wWeak(b) - wWeak(a));
   _dueCache = out; _dueKey = key;
@@ -2931,7 +2938,7 @@ function allWordIndex() {
         return;
       }
       seen[k] = 1;
-      out.push({ id: 'bw:' + lid + ':' + en, en: en, ar: ar, pr: String((x && x.sound) || ''), t: 'كتاب', src: 'كتاب', ep: lid, n: Number((BL[lid] || {}).n) || 0 });
+      out.push({ id: 'bw:' + lid + ':' + en, en: en, ar: ar, pr: String((x && x.sound) || ''), t: 'كتاب', src: 'كتاب', ep: lid, book: true, n: Number((BL[lid] || {}).n) || 0 });
     });
   });
   WA.list = out;
@@ -4482,6 +4489,14 @@ function screenSettings() {
 /* ================= نظام الوحدات والجلسة اليومية ================= */
 const BYID = {};
 WORDS.forEach((w) => { BYID[w.id] = w; });
+/* b349: السجل الموحّد — كلمات الكتاب بتتسجل في نفس BYID، وإلا مسار الغلط في grade()
+   ودفتر الأخطاء والمراجعة عمرهم ما هيشوفوا معرّفات b: أو bw: */
+function regWords() {
+  try {
+    allWordIndex().forEach((w) => { if (w && w.id && !BYID[w.id]) BYID[w.id] = w; });
+  } catch (e) { failNote('تسجيل كلمات الكتاب', e); }
+}
+function byId(id) { const k = String(id == null ? '' : id); return BYID[k] || null; }
 const UNITS_N = {};
 UNITS.forEach((u) => { UNITS_N[u.n] = u; });
 const SKILLS = [
@@ -4521,7 +4536,8 @@ const PLAN_DAYS = [30, 60, 90, 120];
 const SESSION_MIN = [10, 20, 30, 0];
 function plan() { if (!S.plan) S.plan = { days: 60, min: 20 }; return S.plan; }
 function planStats() {
-  const p = plan(), total = WORDS.length, studied = Object.keys(S.words).length;
+  /* b349: «درست كام من ١١٨٣» = مفاتيح البنك بس — كلمات الكتاب ليهم عدّاد لوحدهم */
+  const p = plan(), total = WORDS.length, studied = Object.keys(S.words || {}).filter((id) => BYID[id] && !BYID[id].book).length;
   const created = new Date((S.created || todayKey()) + 'T00:00:00');
   /* 19: أول يوم = صفر أيام عدت. التقريب كان بيقدّم تاريخ الخلاص ٣ أيام */
   const elapsed = Math.max(0, Math.round((Date.now() - created.getTime()) / 864e5));
@@ -13904,11 +13920,19 @@ function screenBookLesson(id, at) {
 
 /* ================= صفحة التقدم الشاملة: 7 مهارات من سجل الاستخدام الفعلي ================= */
 function prWordStats() {
-  const ws = Object.values(S.words || {});
-  const started = ws.length;
-  const mastered = ws.filter((w) => masteryOf(S.words[w.id]).mastered).length;
-  const total = (typeof WORDS !== 'undefined' && WORDS.length) ? WORDS.length : 1184;
-  return { started: started, mastered: mastered, total: total };
+  regWords();
+  /* b349: البنك والكتاب منفصلين — «من ١١٨٣» و«تخلص A1 في» مايتغيّروش لما كلمات الكتاب تدخل S.words.
+     والعيب القديم: masteryOf كان بياخد w.id من قيمة السجل (undefined) → «متقنة» بتقرا غلط. */
+  let started = 0, mastered = 0, bookStarted = 0, bookMastered = 0;
+  Object.keys(S.words || {}).forEach((id) => {
+    const st = S.words[id];
+    if (!st) return;
+    const isBook = !!(BYID[id] && BYID[id].book);
+    const m = masteryOf(st).mastered;
+    if (isBook) { bookStarted++; if (m) bookMastered++; } else { started++; if (m) mastered++; }
+  });
+  const total = (typeof WORDS !== 'undefined' && WORDS.length) ? WORDS.length : 1183;
+  return { started: started, mastered: mastered, bookStarted: bookStarted, bookMastered: bookMastered, total: total };
 }
 function prSkillLevel(k) {
   if (k !== 'word') return skProg(k).lv;
@@ -20682,10 +20706,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.624';
+const APP_VER = '5.625';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '63710d95';
+const BUILD_SHA = '66670703';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21413,7 +21437,13 @@ function bind() {
   }));
   app.querySelectorAll('[data-wscope]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.wscope;
+    /* b349: القسم اللي فتحه بيتسجل — الألعاب بتقراه */
+    try { S.wordSec = k === 'zero' ? 'zero' : 'book'; save(); } catch (e) {}
     go(k === 'zero' ? 'zerowords' : 'wordsextra');
+  }));
+  app.querySelectorAll('[data-gzsec]').forEach((b) => b.addEventListener('click', () => {
+    try { S.wordSec = b.dataset.gzsec === 'zero' ? 'zero' : 'book'; save(); } catch (e) {}
+    render();
   }));
   app.querySelectorAll('[data-zstart]').forEach((b) => b.addEventListener('click', () => {
     const ep = b.dataset.zstart;
@@ -23244,11 +23274,115 @@ try {
    فالصندوق المتباعد ودفتر الأخطاء والنقاط والستريك بيتحركوا من اللعب نفسه.
    مفيش canvas خالص: كل حاجة DOM عشان مسحة الأرقام العربي-هندي تشتغل. */
 const GAMES = {
-  match: { name: 'المطابقة', ico: 'grid', line: '٤ كلمات و٤ معاني مبعترين — دوس الكلمة وبعدها معناها', dur: 'جولة قصيرة', tint: 'violet' },
-  rain: { name: 'الكلمات بتنزل', ico: 'bolt', line: 'الكلمة بتنزل من فوق — دوس معناها قبل ما تعدّي الخط الأحمر', dur: 'دقيقتين', tint: 'sky' },
-  boss: { name: 'معركة الزعيم', ico: 'shield', line: 'كل إجابة صح ضربة للزعيم — ٣ قلوب ومعركة', dur: '٥ دقايق', tint: 'rose' }
+  match: { name: 'المطابقة', ico: 'grid', family: 'word', line: '٤ كلمات و٤ معاني مبعترين — دوس الكلمة وبعدها معناها', dur: 'جولة قصيرة', tint: 'violet' },
+  rain: { name: 'الكلمات بتنزل', ico: 'bolt', family: 'word', line: 'الكلمة بتنزل من فوق — دوس معناها قبل ما تعدّي الخط الأحمر', dur: 'دقيقتين', tint: 'sky' },
+  boss: { name: 'معركة الزعيم', ico: 'shield', family: 'word', line: 'كل إجابة صح ضربة للزعيم — ٣ قلوب ومعركة', dur: '٥ دقايق', tint: 'rose' }
 };
+function gameFamily(k) { return (GAMES[k] && GAMES[k].family) || 'word'; }
 function gzIco(n, sz) { return (typeof IC !== 'undefined' && IC[n]) ? IC[n] : ico(n, sz || 22); }
+/* ===== b349: الحركة والصوت — مولّدة في الكود، وفي وضع خفيف للموبايل الضعيف ===== */
+const GZFX = { lite: null, noise: null, live: 0 };
+function gzLite() {
+  if (GZFX.lite !== null) return GZFX.lite;
+  let lite = false;
+  try {
+    if (S.perf === 'full') lite = false;
+    else if (S.perf === 'lite') lite = true;
+    else {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) lite = true;
+      if (Number(navigator.deviceMemory) && Number(navigator.deviceMemory) <= 2) lite = true;
+    }
+  } catch (e) {}
+  GZFX.lite = lite;
+  return lite;
+}
+function gzNoiseBuf() {
+  if (GZFX.noise) return GZFX.noise;
+  try {
+    const AC2 = AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
+    const n = Math.floor(AC2.sampleRate * 0.9);
+    const b = AC2.createBuffer(1, n, AC2.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    GZFX.noise = b;
+    return b;
+  } catch (e) { return null; }
+}
+/* الأصوات الجديدة: انفجار · ضربة · موت الزعيم · كومبو · موجة */
+function gzSnd(kind) {
+  if (!S.sound) return;
+  if (gzLite() && kind !== 'boom' && kind !== 'ok' && kind !== 'no') return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (GZFX.live >= 3) return;            /* سقف ٣ أصوات في نفس اللحظة */
+    GZFX.live++;
+    setTimeout(() => { GZFX.live = Math.max(0, GZFX.live - 1); }, 400);
+    const t = AC.currentTime;
+    const noise = (dur, cut, gain) => {
+      const b = gzNoiseBuf(); if (!b) return;
+      const src = AC.createBufferSource(); src.buffer = b;
+      const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut;
+      const g = AC.createGain(); g.gain.setValueAtTime(gain, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(AC.destination);
+      src.start(t); src.stop(t + dur);
+    };
+    const osc = (type, f0, f1, dur, gain) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+      g.gain.setValueAtTime(gain, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(AC.destination);
+      o.start(t); o.stop(t + dur);
+    };
+    if (kind === 'boom') { noise(0.18, 1200, 0.12); osc('sine', 80, 60, 0.22, 0.1); }
+    else if (kind === 'hit') { osc('square', 150, 120, 0.06, 0.08); noise(0.04, 900, 0.05); }
+    else if (kind === 'die') { osc('sawtooth', 400, 60, 0.9, 0.12); noise(0.9, 900, 0.1); }
+    else if (kind === 'combo') { const st = Math.min(7, (GZ && GZ.combo) || 1); osc('sine', 680 * Math.pow(2, st / 12), 0, 0.15, 0.04); }
+    else if (kind === 'wave') { osc('sine', 520, 0, 0.1, 0.04); setTimeout(() => { try { tone(660, 0.1); } catch (e) {} }, 100); setTimeout(() => { try { tone(820, 0.1); } catch (e) {} }, 200); }
+    else if (kind === 'ok') { osc('sine', 680, 0, 0.11, 0.045); setTimeout(() => { try { tone(920, 0.13); } catch (e) {} }, 85); }
+    else if (kind === 'no') { osc('sawtooth', 190, 120, 0.2, 0.035); }
+  } catch (e) {}
+}
+/* ٨ جزيئات بس، وتتشال بعد الأنيميشن */
+function gzBurst(host, color, n) {
+  if (!host || gzLite()) return;
+  const count = n || 8;
+  for (let i = 0; i < count; i++) {
+    const d = document.createElement('i');
+    d.className = 'gzjx';
+    const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const r = 40 + Math.random() * 30;
+    d.style.setProperty('--dx', Math.round(Math.cos(a) * r) + 'px');
+    d.style.setProperty('--dy', Math.round(Math.sin(a) * r) + 'px');
+    d.style.background = color || 'var(--violet)';
+    d.style.animationDelay = Math.round(Math.random() * 40) + 'ms';
+    host.appendChild(d);
+    d.addEventListener('animationend', () => { try { d.remove(); } catch (e) {} });
+  }
+}
+function gzShake(el) {
+  if (!el || gzLite()) return;
+  el.classList.add('gzshake');
+  setTimeout(() => { try { el.classList.remove('gzshake'); } catch (e) {} }, 200);
+}
+/* شكل الزعيم: SVG + CSS، ٣ حالات (هادي · متأذي · غاضب) */
+function gzBossSvg(pct) {
+  const angry = pct <= 30;
+  return `<div class="gzbwrap ${angry ? 'angry' : ''}" id="gzbwrap">
+    <svg class="gzboss" id="gzboss" viewBox="0 0 120 120" aria-hidden="true">
+      <defs><radialGradient id="gbg" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="var(--rose,#E5484D)" stop-opacity=".55"/><stop offset="1" stop-color="var(--rose,#E5484D)" stop-opacity=".05"/></radialGradient></defs>
+      <circle cx="60" cy="62" r="52" fill="url(#gbg)"/>
+      <circle class="gzbody" cx="60" cy="62" r="42" fill="var(--surface,#fff)" stroke="var(--rose,#E5484D)" stroke-width="4"/>
+      <circle class="gze1" cx="46" cy="55" r="6" fill="var(--ink,#111)"/>
+      <circle class="gze2" cx="74" cy="55" r="6" fill="var(--ink,#111)"/>
+      <path class="gzmouth" d="M44 78 Q60 90 76 78" fill="none" stroke="var(--ink,#111)" stroke-width="4" stroke-linecap="round"/>
+      <path class="gzshield" d="M96 34 l12 6 v12 q0 12 -12 18 q-12 -6 -12 -18 v-12 z" fill="var(--violet,#5B34E8)" opacity=".9"/>
+    </svg>
+    <i class="gzdmg" id="gzdmg"></i>
+  </div>`;
+}
 let GZ = null;        /* الجولة الشغالة */
 let GZ_T = null;      /* أي مؤقّت */
 let GZ_R = 0;         /* requestAnimationFrame */
@@ -23274,16 +23408,53 @@ function gzSave(k, score) {
   return false;
 }
 
-/* ---------- بنك الكلمات: اللي بدأه + اللي في وحداته المفتوحة ---------- */
-function gzPool() {
-  let ids = {};
-  try { ids = studiedWordIds() || {}; } catch (e) { ids = {}; }
-  const started = WORDS.filter((w) => S.words[w.id] && ids[w.id]);
-  if (started.length >= 8) return started.slice();
-  const open = WORDS.filter((w) => ids[w.id] && !S.words[w.id]);
-  const all = started.concat(open);
-  return (all.length ? all : WORDS.slice(0, 40));
+/* ===== b349: مصدر الألعاب بقى قسمَي صفحة الكلمات =====
+   «كلمات الكتاب» = WORDS ناقص كلمات التعلم من الصفر، و«التعلم من الصفر» = zeroWordList().
+   نفس الدوال اللي الصفحة بتحسب بيها، فمفيش رقمين ل نفس الحاجة. */
+function gameSec(sec) {
+  const v = String(sec || '');
+  if (v === 'book' || v === 'zero') return v;
+  try { return S.wordSec === 'zero' ? 'zero' : 'book'; } catch (e) { return 'book'; }
 }
+function gameWordPool(sec) {
+  try { regWords(); } catch (e) {}
+  const S1 = gameSec(sec);
+  const zb = (typeof zeroBankIds === 'function') ? zeroBankIds() : {};
+  let list = [];
+  try {
+    list = S1 === 'zero'
+      ? zeroWordList().slice()
+      : WORDS.filter((w) => !zb[w.id]).map((w) => ({ id: w.id, en: w.en, ar: w.ar, pr: w.pr, t: w.t, ta: w.ta, src: 'منصة' }));
+  } catch (e) { list = []; }
+  const out = [], seen = {};
+  list.forEach((w) => {
+    const en = String((w && w.en) || '').trim(), ar = String((w && w.ar) || '').trim();
+    if (!en || !ar) return;
+    if (/[\u0600-\u06FF]/.test(en)) return;
+    const k = en.toLowerCase().replace(/\s+/g, ' ');
+    if (seen[k]) return;
+    seen[k] = 1;
+    out.push({ id: w.id, en: en, ar: ar, pr: w.pr || '', t: w.t || (S1 === 'zero' ? 'التعلم من الصفر' : 'كتاب'), src: w.src || (S1 === 'zero' ? 'من الصفر' : 'منصة'), ep: w.ep || '', book: true, sec: S1 });
+  });
+  /* أقل من ٨: القسم التاني، وبعدها الوحدات، وبعدها البنك — من غير رسالة خطأ */
+  if (out.length < 8) {
+    const other = S1 === 'zero' ? 'book' : 'zero';
+    if (other !== S1) {
+      const o2 = gameWordPool(other).filter((w) => !seen[String(w.en).toLowerCase().replace(/\s+/g, ' ')]);
+      if (o2.length) return out.concat(o2).slice(0, 60);
+    }
+    try {
+      let ids = studiedWordIds() || {};
+      const u = WORDS.filter((w) => ids[w.id]);
+      if (u.length) return u;
+    } catch (e) {}
+    return out.length ? out : WORDS.slice(0, 40);
+  }
+  return out;
+}
+function gamePoolCount(sec) { return gameWordPool(sec).length; }
+/* ---------- بنك الكلمات: قسم صفحة الكلمات المفتوح ---------- */
+function gzPool() { return gameWordPool(); }
 /* ترتيب الأسئلة: الأضعف والأقرب للاستحقاق الأول، والباقي عشوائي */
 function gzOrder(pool) {
   const due = {};
@@ -23311,8 +23482,10 @@ function gzOpts(w, n) {
   const used = {};
   used[gzKey(w.ar)] = 1;
   const out = [];
-  const near = shuffle(WORDS.filter((x) => x.t === w.t && x.id !== w.id && x.ar));
-  const far = shuffle(WORDS.filter((x) => x.t !== w.t && x.ar));
+  /* b349: المشتتات من قسم اللعبة نفسه الأول (٤٥٧/١٠٤٢)، وبعدها البنك */
+  const secPool = (function () { try { return gameWordPool(w.sec); } catch (e) { return []; } })();
+  const near = shuffle(secPool.filter((x) => x.t === w.t && x.id !== w.id && x.ar));
+  const far = shuffle(secPool.filter((x) => x.t !== w.t && x.ar).concat(WORDS.filter((x) => x.ar)));
   [near, far].forEach((src) => {
     if (out.length >= want) return;
     for (let i = 0; i < src.length && out.length < want; i++) {
@@ -23359,6 +23532,11 @@ function gzHub() {
         <span class="chip">${fmt(S.xp)} نقطة</span>
       </div>
     </div>
+    <div class="gzsec">
+      <button data-gzsec="book" class="${gameSec() === 'book' ? 'on' : ''}">${ico('book', 15)} كلمات الكتاب</button>
+      <button data-gzsec="zero" class="${gameSec() === 'zero' ? 'on' : ''}">${ico('bolt', 15)} التعلم من الصفر</button>
+    </div>
+    <p class="sub" style="margin:8px 0 0">${cnt(gamePoolCount(), 'word')} ${gameSec() === 'zero' ? 'من التعلم من الصفر' : 'من كلمات الكتاب'} — اللعبة بتسحب منهم على طول.</p>
     ${started < 8 ? `<div class="card gznote">
       <b style="font-size:13.5px">قبل أول جولة</b>
       <p class="sub" style="margin-top:4px">لسه بدأت ${cnt(started, 'word')} بس. اللعبة هتبدأ بتعليم سريع لـ${cnt(4, 'word')} من وحدتك الأولى، وبعدها الجولة تبدأ.</p>
@@ -23379,7 +23557,7 @@ function gzHub() {
     </div>
     <div class="card gzfoot">
       <b style="font-size:13px">الكلمات اللي بتلعب بيها</b>
-      <p class="sub" style="margin-top:4px">${cnt(pool, 'word')} من الوحدات اللي فتحتها — مفيش كلمة من بره الكورس. الإجابة بتتسجل في نفس تقدمك: النقاط، الستريك، ودفتر الأخطاء.</p>
+      <p class="sub" style="margin-top:4px">${cnt(pool, 'word')} في القسم اللي مختاره. الإجابة بتتسجل في نفس تقدمك: النقاط، الستريك، ودفتر الأخطاء — والغلط بيرجعلك في المراجعة.</p>
     </div>
   </div></div>`;
 }
@@ -23704,7 +23882,11 @@ function gzRainNext() {
     GZ.fall.last = now;
     GZ.fall.y += GZ.fall.v * dt;
     const el2 = document.getElementById('gfall');
-    if (el2) el2.style.transform = 'translateY(' + Math.round(GZ.fall.y) + 'px)';
+    if (el2) {
+      el2.style.transform = 'translateY(' + Math.round(GZ.fall.y) + 'px)';
+      /* آخر ٢٥٪: الكارت يبقى روز وينبض — إحساس إنها هتفوت */
+      el2.classList.toggle('risk', GZ.fall.y > GZ.fall.H * 0.75);
+    }
     if (GZ.fall.y >= GZ.fall.H - 44) { gzRainMiss(); return; }
     GZ_R = requestAnimationFrame(step);
   };
@@ -23722,6 +23904,9 @@ function gzRainAnswer(ok, said, btn) {
     GZ.ok++;
     gzOk(w, GZ.mode === 'type' ? 'produce' : 'recall');
     if (btn) btn.classList.add('good');
+    /* صح: الكارت يطلع ٤٠px ويختفي */
+    try { const f = document.getElementById('gfall'); if (f && !gzLite()) f.classList.add('lift'); } catch (e) {}
+    gzSnd('ok');
     gzRainHud();
   } else {
     GZ.combo = 0;
@@ -23744,6 +23929,17 @@ function gzRainAnswer(ok, said, btn) {
 function gzRainMiss() {
   if (!GZ || GZ.answered || GZ.over) return;
   GZ.answered = true;
+  /* الكلمة عدّت الخط: انفجار + اهتزاز + صوت + الخط ينبض */
+  try {
+    const fall = document.getElementById('gfall');
+    if (fall) { fall.classList.add('boom'); gzBurst(fall.parentElement, 'var(--rose,#E5484D)', 8); }
+    const rail = document.getElementById('grail');
+    gzShake(rail);
+    const line = rail ? rail.querySelector('.gredline') : null;
+    if (line) { line.classList.add('pulse'); setTimeout(() => line.classList.remove('pulse'), 800); }
+  } catch (e) {}
+  gzSnd('boom');
+  try { haptic(40); } catch (e) {}
   const w = GZ.cur;
   GZ.combo = 0; GZ.bad++; GZ.hearts--;
   gzBad(w, 'recall', '', 'إيه معنى «' + ISO(w.en || '') + '»؟');
@@ -23767,6 +23963,7 @@ function gzBossInit() {
   GZ.qn = 0; GZ.combo = 0; GZ.powers = { freeze: 0, hide: 0, crit: 0 }; GZ.crit = 0; GZ.qend = 0;
   gzBody(`<div class="gboss">
     <div class="gbosshead"><span class="gzbossico">${IC.shield}</span><b>الزعيم</b><span class="kbd" id="gzhptxt"></span></div>
+    ${gzBossSvg(100)}
     <div class="ghp"><i id="ghpbar"></i></div>
     <div class="gqtimer"><i id="gqbar"></i></div>
   </div>
@@ -23780,7 +23977,10 @@ function gzBossHud() {
   const hp = document.getElementById('gzhptxt');
   if (hp) hp.textContent = fmt(Math.max(0, GZ.hp)) + ' من ' + fmt(GZ.maxhp);
   const bar = document.getElementById('ghpbar');
-  if (bar) bar.style.width = Math.max(0, Math.round((GZ.hp / GZ.maxhp) * 100)) + '%';
+  const pct = Math.max(0, Math.round((GZ.hp / GZ.maxhp) * 100));
+  if (bar) { bar.style.width = pct + '%'; bar.classList.toggle('low', pct <= 30); }
+  const wrap = document.getElementById('gzbwrap');
+  if (wrap) wrap.classList.toggle('angry', pct <= 30);
   gzBossPowers();
 }
 function gzBossPowers() {
@@ -23862,8 +24062,20 @@ function gzBossAnswer(ok, said, btn, timeout) {
     if (GZ.combo === 9) GZ.powers.crit++;
     gzOk(w, GZ.mode === 'type' ? 'produce' : 'recall');
     if (btn) btn.classList.add('good');
+    /* ضربة: ارتداد + رقم ضرر + شرارات + صوت */
+    try {
+      const bw = document.getElementById('gzbwrap');
+      if (bw) { bw.classList.add('hurt'); setTimeout(() => bw.classList.remove('hurt'), 140); gzBurst(bw, 'var(--rose,#E5484D)', 4); }
+      const dmg = document.getElementById('gzdmg');
+      if (dmg) { dmg.textContent = '−' + arDigits(fmt(dmg === null ? 1 : (GZ.combo >= 5 ? 2 : 1))); dmg.classList.remove('pop'); void dmg.offsetWidth; dmg.classList.add('pop'); }
+    } catch (e) {}
+    gzSnd(GZ.hp <= 0 ? 'die' : 'hit');
+    if (GZ.combo > 1) gzSnd('combo');
     gzBossHud();
-    if (GZ.hp <= 0) { setTimeout(() => gzEnd('غلبت الزعيم', 'الزعيم وقع — كل إجابة صح كانت ضربة.', GZ.score + GZ_BOSS.bonus), 500); return; }
+    if (GZ.hp <= 0) {
+      try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('dead'); gzBurst(bw, 'var(--violet,#5B34E8)', 12); gzShake(document.querySelector('.gboss')); } } catch (e) {}
+      setTimeout(() => gzEnd('غلبت الزعيم', 'الزعيم وقع — كل إجابة صح كانت ضربة.', GZ.score + GZ_BOSS.bonus), 700); return;
+    }
     setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 320);
     return;
   }
@@ -23873,6 +24085,9 @@ function gzBossAnswer(ok, said, btn, timeout) {
   else gzBad(w, 'recall', '', 'إيه معنى «' + ISO(w.en || '') + '»؟');
   if (btn) btn.classList.add('bad');
   Array.from(document.querySelectorAll('[data-gzopt]')).forEach((b) => { if (gzNormAr(b.textContent) === gzNormAr(w.ar)) b.classList.add('good'); });
+  /* الزعيم يضحك: يكبر شوية، والقلب اللي ضاع يبقى رمادي */
+  try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('laugh'); setTimeout(() => bw.classList.remove('laugh'), 200); } } catch (e) {}
+  gzSnd('no');
   gzBossHud();
   if (GZ.hearts <= 0) { setTimeout(() => gzEnd('الزعيم غلبك', 'خدت ' + fmt(GZ.maxhp - GZ.hp) + ' من ' + fmt(GZ.maxhp) + ' — جرّب تاني.', GZ.score), 900); return; }
   setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 900);

@@ -49,7 +49,9 @@ js += 'const WIMG=' + compact(root / 'wordimages.json') + ';'
 # فالفتح التاني والتالت = ٠ بايت من الشبكة.
 bundle = app
 data_js = js
-h8 = _hl.sha256((bundle + data_js).encode('utf-8')).hexdigest()[:8]
+# الهاش بيغطي الصفحة كمان (head.html = الـCSS) — وإلا تعديل ستايل مايغيّرش اسم الكاش،
+# والمتصفح يفضل يخدم نسخة قديمة للأبد.
+h8 = _hl.sha256((bundle + data_js + head).encode('utf-8')).hexdigest()[:8]
 
 (root / 'data.js').write_text(data_js, encoding='utf-8')
 bundle = bundle.replace('__BUILD_SHA__', h8)

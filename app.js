@@ -985,7 +985,7 @@ function bookSweep() {
     return kill.length;
   } catch (e) { return 0; }
 }
-function bookWords() { return WORDS.filter((w) => bookHas(w.id)); }
+function bookWords() { regWords(); return Object.keys(S.mistakes || {}).filter(bookHas).map((id) => byId(id)).filter(Boolean); }
 
 /* ---------- SRS + نموذج الإتقان: شوهد / اتذكر / اتنتج ---------- */
 /* ==MASTERY-START== */
@@ -1092,7 +1092,7 @@ function grade(id, g, req, kind, said, q, extra) {
   /* أي غلطة على كلمة بتتسجل في دفتر الأخطاء من هنا — مكان واحد لكل المسارات
      (الدرس كان بيعدّي من غير ما يسجّل، فالوعد في شاشة النتيجة مكانش بيتنفّذ). */
   try {
-    const w = WORDS.filter((x) => String(x.id) === String(id))[0];
+    const w = byId(id);
     if (w) {
       bookAdd(id, extra || { q: q || ('إيه معنى «' + ISO(w.en || '') + '»؟'), said: said || '', right: w.ar || w.en || '', kind: 'كلمة', reason: 'معنى الكلمة: ' + String(w.ar || w.en || '') });
     }
@@ -1123,9 +1123,16 @@ function dueWords() {
   const t = todayKey(), okIds = studiedWordIds();
   const key = t + ':' + _studiedKey;
   if (_dueCache && _dueKey === key) return _dueCache;
-  const list = WORDS.filter((w) => {
-    const s = S.words[w.id];
-    return s && (s.reps > 0 || s.reviewAdd) && s.due <= t && (okIds[w.id] || !w.unit);
+  regWords();
+  const list = [];
+  Object.keys(S.words || {}).forEach((id) => {
+    const w = BYID[id];
+    if (!w) return;
+    const s = S.words[id];
+    if (!s || !(s.reps > 0 || s.reviewAdd) || !s.due || s.due > t) return;
+    /* كلمة بنك: لازم تكون في وحداتك المفتوحة · كلمة كتاب: تبدأها كفاية */
+    if (w.unit && !okIds[w.id] && !w.book) return;
+    list.push(w);
   });
   const out = list.sort((a, b) => wWeak(b) - wWeak(a));
   _dueCache = out; _dueKey = key;
@@ -2931,7 +2938,7 @@ function allWordIndex() {
         return;
       }
       seen[k] = 1;
-      out.push({ id: 'bw:' + lid + ':' + en, en: en, ar: ar, pr: String((x && x.sound) || ''), t: 'كتاب', src: 'كتاب', ep: lid, n: Number((BL[lid] || {}).n) || 0 });
+      out.push({ id: 'bw:' + lid + ':' + en, en: en, ar: ar, pr: String((x && x.sound) || ''), t: 'كتاب', src: 'كتاب', ep: lid, book: true, n: Number((BL[lid] || {}).n) || 0 });
     });
   });
   WA.list = out;
@@ -4482,6 +4489,14 @@ function screenSettings() {
 /* ================= نظام الوحدات والجلسة اليومية ================= */
 const BYID = {};
 WORDS.forEach((w) => { BYID[w.id] = w; });
+/* b349: السجل الموحّد — كلمات الكتاب بتتسجل في نفس BYID، وإلا مسار الغلط في grade()
+   ودفتر الأخطاء والمراجعة عمرهم ما هيشوفوا معرّفات b: أو bw: */
+function regWords() {
+  try {
+    allWordIndex().forEach((w) => { if (w && w.id && !BYID[w.id]) BYID[w.id] = w; });
+  } catch (e) { failNote('تسجيل كلمات الكتاب', e); }
+}
+function byId(id) { const k = String(id == null ? '' : id); return BYID[k] || null; }
 const UNITS_N = {};
 UNITS.forEach((u) => { UNITS_N[u.n] = u; });
 const SKILLS = [
@@ -4521,7 +4536,8 @@ const PLAN_DAYS = [30, 60, 90, 120];
 const SESSION_MIN = [10, 20, 30, 0];
 function plan() { if (!S.plan) S.plan = { days: 60, min: 20 }; return S.plan; }
 function planStats() {
-  const p = plan(), total = WORDS.length, studied = Object.keys(S.words).length;
+  /* b349: «درست كام من ١١٨٣» = مفاتيح البنك بس — كلمات الكتاب ليهم عدّاد لوحدهم */
+  const p = plan(), total = WORDS.length, studied = Object.keys(S.words || {}).filter((id) => BYID[id] && !BYID[id].book).length;
   const created = new Date((S.created || todayKey()) + 'T00:00:00');
   /* 19: أول يوم = صفر أيام عدت. التقريب كان بيقدّم تاريخ الخلاص ٣ أيام */
   const elapsed = Math.max(0, Math.round((Date.now() - created.getTime()) / 864e5));
@@ -13904,11 +13920,19 @@ function screenBookLesson(id, at) {
 
 /* ================= صفحة التقدم الشاملة: 7 مهارات من سجل الاستخدام الفعلي ================= */
 function prWordStats() {
-  const ws = Object.values(S.words || {});
-  const started = ws.length;
-  const mastered = ws.filter((w) => masteryOf(S.words[w.id]).mastered).length;
-  const total = (typeof WORDS !== 'undefined' && WORDS.length) ? WORDS.length : 1184;
-  return { started: started, mastered: mastered, total: total };
+  regWords();
+  /* b349: البنك والكتاب منفصلين — «من ١١٨٣» و«تخلص A1 في» مايتغيّروش لما كلمات الكتاب تدخل S.words.
+     والعيب القديم: masteryOf كان بياخد w.id من قيمة السجل (undefined) → «متقنة» بتقرا غلط. */
+  let started = 0, mastered = 0, bookStarted = 0, bookMastered = 0;
+  Object.keys(S.words || {}).forEach((id) => {
+    const st = S.words[id];
+    if (!st) return;
+    const isBook = !!(BYID[id] && BYID[id].book);
+    const m = masteryOf(st).mastered;
+    if (isBook) { bookStarted++; if (m) bookMastered++; } else { started++; if (m) mastered++; }
+  });
+  const total = (typeof WORDS !== 'undefined' && WORDS.length) ? WORDS.length : 1183;
+  return { started: started, mastered: mastered, bookStarted: bookStarted, bookMastered: bookMastered, total: total };
 }
 function prSkillLevel(k) {
   if (k !== 'word') return skProg(k).lv;
@@ -20682,7 +20706,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.624';
+const APP_VER = '5.625';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21413,7 +21437,13 @@ function bind() {
   }));
   app.querySelectorAll('[data-wscope]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.wscope;
+    /* b349: القسم اللي فتحه بيتسجل — الألعاب بتقراه */
+    try { S.wordSec = k === 'zero' ? 'zero' : 'book'; save(); } catch (e) {}
     go(k === 'zero' ? 'zerowords' : 'wordsextra');
+  }));
+  app.querySelectorAll('[data-gzsec]').forEach((b) => b.addEventListener('click', () => {
+    try { S.wordSec = b.dataset.gzsec === 'zero' ? 'zero' : 'book'; save(); } catch (e) {}
+    render();
   }));
   app.querySelectorAll('[data-zstart]').forEach((b) => b.addEventListener('click', () => {
     const ep = b.dataset.zstart;
