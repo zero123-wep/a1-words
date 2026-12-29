@@ -15348,5 +15348,3170 @@
    "المتحدثين: الصديق (راجل) وDan (راجل).",
    "«Exhibition Road» و«the science museum» و«the natural history museum» منقولة زي ما هي في الكتاب."
   ]
+ },
+ "phonics-1": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 1,
+  "book_pages": [
+   1,
+   1
+  ],
+  "episode_pages": [
+   1,
+   1
+  ],
+  "pdf_pages": [
+   1,
+   1
+  ],
+  "video": {
+   "videoId": "804e5iDYzSc",
+   "url": "https://www.youtube.com/watch?v=804e5iDYzSc",
+   "title": "تعلم الإنجليزية من الصفر حرفياً مع كورس الصوتيات وتعلم كيفية النطق الصحيح للحروف"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "قاعدة الحلقة وحروف بتتلخبط",
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت i القصير — كلماته",
+    "page": 1,
+    "content": "Sit · Bit · Lit · Lift · Sip · Sick · Mint"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت i — شكل الفم واللسان",
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت e القصير — كلماته",
+    "page": 1,
+    "content": "Set · Bet · Let · Left · Bend · Fest"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت e — شكل الفم واللسان",
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 13,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Sit",
+    "ar": "يقعد / يجلس",
+    "page": 1,
+    "sound": "i"
+   },
+   {
+    "en": "Bit",
+    "ar": "قطعة صغيرة / شويّة",
+    "page": 1,
+    "sound": "i"
+   },
+   {
+    "en": "Lit",
+    "ar": "ولّع / أشعل",
+    "page": 1,
+    "sound": "i"
+   },
+   {
+    "en": "Lift",
+    "ar": "يرفع",
+    "page": 1,
+    "sound": "i"
+   },
+   {
+    "en": "Sip",
+    "ar": "يرتشف",
+    "page": 1,
+    "sound": "i"
+   },
+   {
+    "en": "Sick",
+    "ar": "عيان / مريض",
+    "page": 1,
+    "sound": "i"
+   },
+   {
+    "en": "Mint",
+    "ar": "نعناع",
+    "page": 1,
+    "sound": "i"
+   },
+   {
+    "en": "Set",
+    "ar": "يحط / يظبط",
+    "page": 1,
+    "sound": "e"
+   },
+   {
+    "en": "Bet",
+    "ar": "يراهن",
+    "page": 1,
+    "sound": "e"
+   },
+   {
+    "en": "Let",
+    "ar": "يسيبه / يخليه",
+    "page": 1,
+    "sound": "e"
+   },
+   {
+    "en": "Left",
+    "ar": "شمال / يسار",
+    "page": 1,
+    "sound": "e"
+   },
+   {
+    "en": "Bend",
+    "ar": "ينحني / يلف",
+    "page": 1,
+    "sound": "e"
+   },
+   {
+    "en": "Fest",
+    "ar": "مهرجان (اختصار festival)",
+    "page": 1,
+    "sound": "e"
+   }
+  ],
+  "story": null,
+  "sentences": [],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "قاعدة الحلقة وحروف بتتلخبط",
+    "page": 1,
+    "note": "e - i\nيوجد في اللغة الإنجليزية 26 حرف و 44 صوت.\nF, M, N, S, X حروف ننطقهم بشكل خاطئ ويعملوا مثل هذا الصوت."
+   },
+   {
+    "type": "other",
+    "title_ar": "صوت i — شكل الفم واللسان",
+    "page": 1,
+    "note": "شكل الفم: يشبه وضع الإبتسامة وهذا الصوت مشابه للكسرة في اللغة العربية.\nشكل اللسان: الكتاب حاطط رسم للسان في هذا الصوت، وجنبه رسم تاني مكتوب تحته «شكل اللسان في وضعه الطبيعي» — مقارنة بوضع اللسان الطبيعي. الرسم توضيحي ومفيش وصف مكتوب."
+   },
+   {
+    "type": "other",
+    "title_ar": "صوت e — شكل الفم واللسان",
+    "page": 1,
+    "note": "شكل الفم: ويكون مشابه للكسرة في اللغة العربية ولكن بدرجة خفيفة جدًا.\nشكل اللسان: زي صوت i — رسم للسان في الصوت وجنبه رسم اللسان في وضعه الطبيعي. مفيش وصف مكتوب."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "الكتاب فيه رسم لمربّع الفم (إطار أزرق) ورسم دايرة للسان لكل صوت، وصور صغيرة (نحلة وغيرها) في بعض الصفحات. الرسومات اتوصفت في صناديق الشرح لأنها مش نص مطبوع.",
+  "notes": [
+   "phonics-1 = حلقة ١ في الكتاب (صفحة ١).",
+   "الكتاب بيعرض الكلمات في جدولين: العمود الشمال فيه كلمات صوت i والعمود اليمين فيه كلمات صوت e — يعني الجدولين معكوسين عن ترتيب عنوان الصوتين فوق (e على الشمال و i على اليمين). الكلمات اتحطت تحت الصوت الصح بتاعها.",
+   "الكلمات مطبوعة إنجليزي من غير ترجمة؛ الترجمة العربية من عندنا.",
+   "الكتاب مكتوب فيه «26 حرف و 44 صوت» — منقول زي ما هو."
+  ]
+ },
+ "phonics-2": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 2,
+  "book_pages": [
+   2,
+   7
+  ],
+  "episode_pages": [
+   1,
+   6
+  ],
+  "pdf_pages": [
+   2,
+   7
+  ],
+  "video": {
+   "videoId": "DTZAQ9B1yIU",
+   "url": "https://www.youtube.com/watch?v=DTZAQ9B1yIU",
+   "title": "كورس الصوتيات: تعلم نطق الحروف الإنجليزية بشكل صحيح: كورس شامل للمبتدئين 2"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "صوت a القصير — كلماته",
+    "page": 1,
+    "content": "Van · Tan · Sat · Dam · Hat · Wax"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت a — شكل الفم واللسان",
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 6,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على صوت a",
+    "count": 4,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "مقارنة a مع e",
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على صوت e",
+    "count": 6,
+    "page": 4
+   },
+   {
+    "kind": "other",
+    "title_ar": "مقارنة a مع e مع i",
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة تجمع التلات أصوات",
+    "count": 3,
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على التلات أصوات مع بعض",
+    "count": 2,
+    "page": 6
+   }
+  ],
+  "words": [
+   {
+    "en": "Van",
+    "ar": "فان / عربية نقل صغيرة",
+    "page": 1,
+    "sound": "a"
+   },
+   {
+    "en": "Tan",
+    "ar": "لون بني فاتح",
+    "page": 1,
+    "sound": "a"
+   },
+   {
+    "en": "Sat",
+    "ar": "قعد / جلس (ماضي sit)",
+    "page": 1,
+    "sound": "a"
+   },
+   {
+    "en": "Dam",
+    "ar": "سد",
+    "page": 1,
+    "sound": "a"
+   },
+   {
+    "en": "Hat",
+    "ar": "قبعة",
+    "page": 1,
+    "sound": "a"
+   },
+   {
+    "en": "Wax",
+    "ar": "شمع / بيشمّع",
+    "page": 1,
+    "sound": "a"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Pam and dad are on the van",
+    "ar": "بام وبابا في الفان.",
+    "page": 2
+   },
+   {
+    "en": "Pam and dad pat the cat.",
+    "ar": "بام وبابا بيربّتوا على القطة.",
+    "page": 2
+   },
+   {
+    "en": "Dad and Pam wax the van",
+    "ar": "بابا وبام بيشمّعوا الفان.",
+    "page": 2
+   },
+   {
+    "en": "The fat cat ran to Pam.",
+    "ar": "القطة التخينة جريت لبام.",
+    "page": 2
+   },
+   {
+    "en": "Deb is on the bed",
+    "ar": "ديب على السرير.",
+    "page": 4
+   },
+   {
+    "en": "Rex and the hen get fed",
+    "ar": "ريكس والفرخة بياخدوا أكلهم.",
+    "page": 4
+   },
+   {
+    "en": "The hen is on the red bed",
+    "ar": "الفرخة على السرير الأحمر.",
+    "page": 4
+   },
+   {
+    "en": "Tex set a wet net on the bed",
+    "ar": "تيكس حطّ شبكة مبلولة على السرير.",
+    "page": 4
+   },
+   {
+    "en": "Zed is on the bed",
+    "ar": "زيد على السرير.",
+    "page": 4
+   },
+   {
+    "en": "Zed has a web",
+    "ar": "زيد عنده شبكة عنكبوت.",
+    "page": 4
+   },
+   {
+    "en": "Liz is big",
+    "ar": "ليز كبيرة.",
+    "page": 5
+   },
+   {
+    "en": "Siz and Liz sit on the rim",
+    "ar": "سيز وليز قاعدين على الحافة.",
+    "page": 5
+   },
+   {
+    "en": "Siz and Liz sit and sip",
+    "ar": "سيز وليز قاعدين بيرتشفوا.",
+    "page": 5
+   },
+   {
+    "en": "Jan will sit next to the bed",
+    "ar": "جان هتقعد جنب السرير.",
+    "page": 6
+   },
+   {
+    "en": "Rex can hit the big red ship",
+    "ar": "ريكس يقدر يضرب المركب الأحمر الكبير.",
+    "page": 6
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "صوت a — شكل الفم واللسان",
+    "page": 1,
+    "note": "a - e - i\nصوت a القصير (زي Van).\nالكتاب حاطط رسم لشكل الفم، ورسمين للسان: واحد «شكل اللسان في هذا الصوت» وواحد «شكل اللسان في وضعه الطبيعي». مفيش وصف مكتوب للفم في الصفحة دي — الرسم بس."
+   },
+   {
+    "type": "other",
+    "title_ar": "مقارنة a مع e (a VS e)",
+    "page": 3,
+    "note": "جدول المقارنة المطبوع في الكتاب، عمود a وعمود e:\nBan / Ben\nBad / Bed\nLag / Leg\nLad / Led\nPan / Pen\nSat / Set\nTan / Ten\nفوق العمودين رسم حلزون للـa وصاروخ للـe. الجدول تدريب على الفرق بين الصوتين."
+   },
+   {
+    "type": "other",
+    "title_ar": "مقارنة a مع e مع i (a VS e VS i)",
+    "page": 5,
+    "note": "جدول المقارنة المطبوع في الكتاب، تلات أعمدة a / e / i:\nSat / Set / Sit\nBat / Bet / Bit\nLad / Led / Lid\nRag / Reg / Rig\nBag / Beg / Big\nالجدول تدريب على الفرق بين التلات أصوات."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "الكتاب فيه رسومات لشكل الفم واللسان، ورسم حلزون وصاروخ في جدول المقارنة، ورسمة صغيرة (line drawing) جنب كل جملة مثال.",
+  "notes": [
+   "phonics-2 = حلقة ٢ في الكتاب (صفحات ٢–٧).",
+   "ترتيب الحلقة زي الكتاب: صوت a الأول، وبعدين مقارنة a مع e، وبعدين مقارنة a مع e مع i.",
+   "الكلمات والجمل مطبوعة إنجليزي من غير ترجمة؛ الترجمة العربية من عندنا.",
+   "أسماء العلم في الجمل (Pam, Deb, Rex, Tex, Zed, Liz, Siz, Jan) منقولة زي ما هي في الكتاب.",
+   "جداول المقارنة اتحطت في صناديق الشرح بنص الكتاب عشان ما تتكررش في كروت الكلمات."
+  ]
+ },
+ "phonics-3": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 3,
+  "book_pages": [
+   8,
+   8
+  ],
+  "episode_pages": [
+   1,
+   1
+  ],
+  "pdf_pages": [
+   8,
+   8
+  ],
+  "video": {
+   "videoId": "ac0rDm-G2wM",
+   "url": "https://www.youtube.com/watch?v=ac0rDm-G2wM",
+   "title": "كورس الصوتيات: تعلم نطق الحروف الإنجليزية بشكل صحيح: كورس شامل للمبتدئين 3"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "صوت b — كلمته",
+    "page": 1,
+    "content": "Bee"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت b — من غير هواء",
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت p — كلمته",
+    "page": 1,
+    "content": "Pee"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت p — بهواء",
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على b و p",
+    "count": 4,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Bee",
+    "ar": "نحلة (مثال صوت b)",
+    "page": 1,
+    "sound": "b"
+   },
+   {
+    "en": "Pee",
+    "ar": "مثال صوت حرف p",
+    "page": 1,
+    "sound": "p"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "The big puppy barks",
+    "ar": "الجرو الكبير بينبح.",
+    "page": 1
+   },
+   {
+    "en": "The boy was happy",
+    "ar": "الولد كان مبسوط.",
+    "page": 1
+   },
+   {
+    "en": "Ride your bicycle to the top",
+    "ar": "اركب عجلاتك لحد القمة.",
+    "page": 1
+   },
+   {
+    "en": "We ate purple blueberry pie",
+    "ar": "أكلنا تورتة بلوبيري بنفسجي.",
+    "page": 1
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "صوت b",
+    "page": 1,
+    "note": "b - p\nهذا الصوت لا يخرج هواء بل يخرج ذبذبة ويمكنك الإحساس بها عند لمس الحلق."
+   },
+   {
+    "type": "other",
+    "title_ar": "صوت p",
+    "page": 1,
+    "note": "هذا الصوت يخرج هواء من الفم ولا يخرج ذبذبة."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "رسمين مقطعين للفم واللسان (b و p) + صورة نحلة (Bee) وصورة ولد (Pee). الرسومات مش نص مطبوع فاتوصفت في صناديق الشرح.",
+  "notes": [
+   "phonics-3 = حلقة ٣ في الكتاب (صفحة ٨).",
+   "الصفحة فيها رسمين مقطعين (side view) للفم واللسان: واحد لصوت b وجنبه أيقونة اهتزاز، وواحد لصوت p وجنبه أيقونة هواء. الرسم توضيحي.",
+   "الكلمات والجمل مطبوعة إنجليزي من غير ترجمة؛ الترجمة العربية من عندنا."
+  ]
+ },
+ "phonics-4": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 4,
+  "book_pages": [
+   9,
+   9
+  ],
+  "episode_pages": [
+   1,
+   1
+  ],
+  "pdf_pages": [
+   9,
+   9
+  ],
+  "video": {
+   "videoId": "Lc7tVqD1Xl4",
+   "url": "https://www.youtube.com/watch?v=Lc7tVqD1Xl4",
+   "title": "كورس الصوتيات : تعلم نطق الحروف الانجليزية بشكل صحيح : كورس شامل للمبتدئين 4"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "صوت u القصير — كلماته",
+    "page": 1,
+    "content": "Cup · Hut · Pup"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت u — شكل الفم",
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت o القصير — كلماته",
+    "page": 1,
+    "content": "Cop · Hot · Pop"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت o — شكل الفم",
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 6,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على u و o",
+    "count": 2,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Cup",
+    "ar": "كوباية",
+    "page": 1,
+    "sound": "u"
+   },
+   {
+    "en": "Hut",
+    "ar": "كوخ",
+    "page": 1,
+    "sound": "u"
+   },
+   {
+    "en": "Pup",
+    "ar": "جرو / كلب صغير",
+    "page": 1,
+    "sound": "u"
+   },
+   {
+    "en": "Cop",
+    "ar": "شرطي",
+    "page": 1,
+    "sound": "o"
+   },
+   {
+    "en": "Hot",
+    "ar": "سخن / حار",
+    "page": 1,
+    "sound": "o"
+   },
+   {
+    "en": "Pop",
+    "ar": "يفرقع / بوب (موسيقى)",
+    "page": 1,
+    "sound": "o"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Sum and the pup tug",
+    "ar": "سوم والجرو بيشدّوا.",
+    "page": 1
+   },
+   {
+    "en": "Bob is in the box",
+    "ar": "بوب في الصندوق.",
+    "page": 1
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "صوت u — شكل الفم",
+    "page": 1,
+    "note": "u - o\nملاحظة: رقم الحلقة مطبوع «٣» في الكتاب على صفحتين (صفحة ٨ وصفحة ٩)، والصفحة دي هي حلقة ٤ في الترقيم المعتمد — الحلقة ٤ مش مطبوعة برقمها في الكتاب.\nشكل الفم: الفم يكون مفتوح قليلاً والصوت سريع."
+   },
+   {
+    "type": "other",
+    "title_ar": "صوت o — شكل الفم",
+    "page": 1,
+    "note": "شكل الفم: الفم يكون مفتوح والصوت بطيء.\nشكل اللسان: الكتاب حاطط رسم للسان في كل صوت وجنبه رسم في المنتصف مكتوب تحته «اللسان في وضعه الطبيعي». الرسم توضيحي ومفيش وصف مكتوب."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "رسم لمربّع الفم لكل صوت (u و o) + رسمين للسان + رسم اللسان في وضعه الطبيعي. الرسومات مش نص مطبوع فاتوصفت في صناديق الشرح.",
+  "notes": [
+   "phonics-4 = حلقة ٤ في الكتاب (صفحة ٩). رقمها مطبوع «٣» في الكتاب — تصحيح مطبوع، والأصل مسجّل هنا وفي الـextras.",
+   "الكلمات مطبوعة إنجليزي من غير ترجمة؛ الترجمة العربية من عندنا."
+  ]
+ },
+ "phonics-5": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 5,
+  "book_pages": [
+   10,
+   11
+  ],
+  "episode_pages": [
+   1,
+   2
+  ],
+  "pdf_pages": [
+   10,
+   11
+  ],
+  "video": {
+   "videoId": "Shn-VnocabE",
+   "url": "https://www.youtube.com/watch?v=Shn-VnocabE",
+   "title": "كورس الصوتيات: تعلم نطق الحروف الإنجليزية بشكل صحيح: كورس شامل للمبتدئين 5"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "عنوان الحلقة",
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت ai — كلماته",
+    "page": 1,
+    "content": "Rain · Mail · Rail · Train · Raid · Paid"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على ai",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت oa — كلماته",
+    "page": 1,
+    "content": "Goat · Coat · Moat · Boat"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على oa",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت ie — كلماته",
+    "page": 2,
+    "content": "Lie · Pie · Tie · Die"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على ie",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت ee — كلماته",
+    "page": 2,
+    "content": "Deep · Creep · Screen · Street · Sweet"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على ee",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 19,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Rain",
+    "ar": "مطر",
+    "page": 1,
+    "sound": "ai"
+   },
+   {
+    "en": "Mail",
+    "ar": "بريد",
+    "page": 1,
+    "sound": "ai"
+   },
+   {
+    "en": "Rail",
+    "ar": "سكة حديد",
+    "page": 1,
+    "sound": "ai"
+   },
+   {
+    "en": "Train",
+    "ar": "قطر",
+    "page": 1,
+    "sound": "ai"
+   },
+   {
+    "en": "Raid",
+    "ar": "هجوم / مداهمة",
+    "page": 1,
+    "sound": "ai"
+   },
+   {
+    "en": "Paid",
+    "ar": "مدفوع",
+    "page": 1,
+    "sound": "ai"
+   },
+   {
+    "en": "Goat",
+    "ar": "عنزة",
+    "page": 1,
+    "sound": "oa"
+   },
+   {
+    "en": "Coat",
+    "ar": "بالطو / جاكيت",
+    "page": 1,
+    "sound": "oa"
+   },
+   {
+    "en": "Moat",
+    "ar": "خندق مائي",
+    "page": 1,
+    "sound": "oa"
+   },
+   {
+    "en": "Boat",
+    "ar": "مركب",
+    "page": 1,
+    "sound": "oa"
+   },
+   {
+    "en": "Lie",
+    "ar": "يكذب",
+    "page": 2,
+    "sound": "ie"
+   },
+   {
+    "en": "Pie",
+    "ar": "تورتة",
+    "page": 2,
+    "sound": "ie"
+   },
+   {
+    "en": "Tie",
+    "ar": "كرافتة",
+    "page": 2,
+    "sound": "ie"
+   },
+   {
+    "en": "Die",
+    "ar": "يموت",
+    "page": 2,
+    "sound": "ie"
+   },
+   {
+    "en": "Deep",
+    "ar": "عميق",
+    "page": 2,
+    "sound": "ee"
+   },
+   {
+    "en": "Creep",
+    "ar": "يتسلل",
+    "page": 2,
+    "sound": "ee"
+   },
+   {
+    "en": "Screen",
+    "ar": "شاشة",
+    "page": 2,
+    "sound": "ee"
+   },
+   {
+    "en": "Street",
+    "ar": "شارع",
+    "page": 2,
+    "sound": "ee"
+   },
+   {
+    "en": "Sweet",
+    "ar": "حلو",
+    "page": 2,
+    "sound": "ee"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Gail set sail on a ship to Spain.",
+    "ar": "جيل رفعت الشراع على مركب لإسبانيا.",
+    "page": 1
+   },
+   {
+    "en": "The snail can wait for the train at the train stop.",
+    "ar": "الحلزونة تقدر تستنى القطر في محطة القطر.",
+    "page": 1
+   },
+   {
+    "en": "The mail is in the pail.",
+    "ar": "البريد في الدلو.",
+    "page": 1
+   },
+   {
+    "en": "He fails to sail.",
+    "ar": "هو فشل إنه يبحر.",
+    "page": 1
+   },
+   {
+    "en": "A snail floats on a toast.",
+    "ar": "حلزونة عايمة على توستة.",
+    "page": 1
+   },
+   {
+    "en": "Soak the stain in the main boat.",
+    "ar": "انقع البقعة في المركب الرئيسي.",
+    "page": 1
+   },
+   {
+    "en": "He dried a plum and fried a pie.",
+    "ar": "جفّف برقوقة وقلا تورتة.",
+    "page": 2
+   },
+   {
+    "en": "I fail to see a green soap floats. I feel you lied.",
+    "ar": "مش شايف صابونة خضرا عايمة. حاسس إنك كذبت.",
+    "page": 2
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "عنوان الحلقة",
+    "page": 1,
+    "note": "Diphthongs (الدايفثونج = صوتين متحركين بيتنطقوا مع بعض في مقطع واحد).\nأصوات الحلقة: ai · oa · ie · ee."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "جداول كلمات بخط أزرق، وإطار لكل مجموعة جمل أمثلة. مفيش رسومات في الصفحتين.",
+  "notes": [
+   "phonics-5 = حلقة ٥ في الكتاب (صفحات ١٠–١١).",
+   "الحلقة كلها أصوات مركبة (Diphthongs) وكل صوت معاه جدول كلمات وجمل أمثلة. مفيش شرح مكتوب بالعربي في الصفحتين — الترجمة العربية للكلمات والجمل من عندنا.",
+   "الكلمات مطبوعة في جداول عمودين في الكتاب (زي Rain / Mail) — اتنقلت هنا قايمة واحدة لكل صوت."
+  ]
+ },
+ "phonics-6": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 6,
+  "book_pages": [
+   12,
+   14
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   12,
+   14
+  ],
+  "video": {
+   "videoId": "AH5S0i3PJ00",
+   "url": "https://www.youtube.com/watch?v=AH5S0i3PJ00",
+   "title": "كورس الصوتيات : تعلم نطق الحروف الانجليزية بشكل صحيح : كورس شامل للمبتدئين 6"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "عنوان الحلقة",
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت or — كلماته",
+    "page": 1,
+    "content": "Ford · Cork · Horn · Storm · Port"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت ng — كلماته",
+    "page": 1,
+    "content": "Language · Mango · Angry · Song · King · Ring · Wing"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت ng — ينطق / لا ينطق",
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على or و ng",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت sh — كلماته",
+    "page": 2,
+    "content": "Shin · Shop"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت ch — كلماته",
+    "page": 2,
+    "content": "Chin · Chop"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت ou — كلماته",
+    "page": 2,
+    "content": "Pout · Found · Pound"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على sh و ch و ou",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت oi — كلماته",
+    "page": 3,
+    "content": "Joint · Oil · Point · Foil · Moist · Boil · Choice · Voice · Noise"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت oi — ملاحظة",
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على oi",
+    "count": 2,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 28,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Ford",
+    "ar": "فورد (ماركة عربيات)",
+    "page": 1,
+    "sound": "or"
+   },
+   {
+    "en": "Cork",
+    "ar": "فلين",
+    "page": 1,
+    "sound": "or"
+   },
+   {
+    "en": "Horn",
+    "ar": "بوق / قرن",
+    "page": 1,
+    "sound": "or"
+   },
+   {
+    "en": "Storm",
+    "ar": "عاصفة",
+    "page": 1,
+    "sound": "or"
+   },
+   {
+    "en": "Port",
+    "ar": "ميناء",
+    "page": 1,
+    "sound": "or"
+   },
+   {
+    "en": "Language",
+    "ar": "لغة",
+    "page": 1,
+    "sound": "ng"
+   },
+   {
+    "en": "Mango",
+    "ar": "مانجا",
+    "page": 1,
+    "sound": "ng"
+   },
+   {
+    "en": "Angry",
+    "ar": "غضبان",
+    "page": 1,
+    "sound": "ng"
+   },
+   {
+    "en": "Song",
+    "ar": "أغنية",
+    "page": 1,
+    "sound": "ng"
+   },
+   {
+    "en": "King",
+    "ar": "ملك",
+    "page": 1,
+    "sound": "ng"
+   },
+   {
+    "en": "Ring",
+    "ar": "خاتم",
+    "page": 1,
+    "sound": "ng"
+   },
+   {
+    "en": "Wing",
+    "ar": "جناح",
+    "page": 1,
+    "sound": "ng"
+   },
+   {
+    "en": "Shin",
+    "ar": "قصبة الرجل",
+    "page": 2,
+    "sound": "sh"
+   },
+   {
+    "en": "Shop",
+    "ar": "محل",
+    "page": 2,
+    "sound": "sh"
+   },
+   {
+    "en": "Chin",
+    "ar": "دقن",
+    "page": 2,
+    "sound": "ch"
+   },
+   {
+    "en": "Chop",
+    "ar": "يقطع",
+    "page": 2,
+    "sound": "ch"
+   },
+   {
+    "en": "Pout",
+    "ar": "يزنق بوزه",
+    "page": 2,
+    "sound": "ou"
+   },
+   {
+    "en": "Found",
+    "ar": "لقى (ماضي find)",
+    "page": 2,
+    "sound": "ou"
+   },
+   {
+    "en": "Pound",
+    "ar": "جنيه / باوند",
+    "page": 2,
+    "sound": "ou"
+   },
+   {
+    "en": "Joint",
+    "ar": "مفصل",
+    "page": 3,
+    "sound": "oi"
+   },
+   {
+    "en": "Oil",
+    "ar": "زيت",
+    "page": 3,
+    "sound": "oi"
+   },
+   {
+    "en": "Point",
+    "ar": "نقطة",
+    "page": 3,
+    "sound": "oi"
+   },
+   {
+    "en": "Foil",
+    "ar": "ورق فويل",
+    "page": 3,
+    "sound": "oi"
+   },
+   {
+    "en": "Moist",
+    "ar": "رطب",
+    "page": 3,
+    "sound": "oi"
+   },
+   {
+    "en": "Boil",
+    "ar": "يغلي",
+    "page": 3,
+    "sound": "oi"
+   },
+   {
+    "en": "Choice",
+    "ar": "اختيار",
+    "page": 3,
+    "sound": "oi"
+   },
+   {
+    "en": "Voice",
+    "ar": "صوت",
+    "page": 3,
+    "sound": "oi"
+   },
+   {
+    "en": "Noise",
+    "ar": "دوشة / ضوضاء",
+    "page": 3,
+    "sound": "oi"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "The strong king eats mango with a fork.",
+    "ar": "الملك القوي بياكل مانجا بالشوكة.",
+    "page": 1
+   },
+   {
+    "en": "The hungry stork has long wings.",
+    "ar": "اللقلق الجعان عنده أجنحة طويلة.",
+    "page": 1
+   },
+   {
+    "en": "I peel mango and nap on the couch.",
+    "ar": "أنا بقشر مانجا وباخد غفوة على الكنبة.",
+    "page": 2
+   },
+   {
+    "en": "The man on the boat sails and shouts.",
+    "ar": "الراجل اللي في المركب بيبحر وبينادي.",
+    "page": 2
+   },
+   {
+    "en": "The scout led the men up the long trail.",
+    "ar": "الكشّاف قاد الرجالة لفوق الممشى الطويل.",
+    "page": 2
+   },
+   {
+    "en": "I can't wait to join the club.",
+    "ar": "مش قادر أستنى انضم للنادي.",
+    "page": 3
+   },
+   {
+    "en": "You need to water the soil.",
+    "ar": "لازم تسقي التربة.",
+    "page": 3
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "عنوان الحلقة",
+    "page": 1,
+    "note": "or · ng · sh · ch · ou · oi"
+   },
+   {
+    "type": "other",
+    "title_ar": "صوت ng — ينطق / لا ينطق",
+    "page": 1,
+    "note": "الكتاب قاسم صوت ng بقوس لاتجاهين:\n«ينطق»: ينطق هذا الصوت إذا جاء في وسط الكلمة — Language · Mango · Angry.\n«لا ينطق»: هذا الصوت ليس له شكل للفم ولكن وضع اللسان يكون خلف الأسنان ومرتفع ألعلى وملامس سقف الفم وطرف اللسان يكون مشير إلى الأسفل — Song · Songs · King · Kings · Ring · Rings · Wing · Wings.\n(الكتاب مطبوع فيه جمع الكلمات كمان، واتسجل هنا زي ما هو.)"
+   },
+   {
+    "type": "other",
+    "title_ar": "صوت oi — ملاحظة",
+    "page": 3,
+    "note": "يتم إضافة كسرة خفيفة إذا جاء حرف (L) بعد هذا الصوت."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "رسم لشكل اللسان في صوت ng، ورسمين مقطعين للفم، وإطارات لجمل الأمثلة. الرسومات اتوصفت في صناديق الشرح.",
+  "notes": [
+   "phonics-6 = حلقة ٦ في الكتاب (صفحات ١٢–١٤).",
+   "الحلقة فيها ٦ أصوات: or · ng · sh · ch · ou · oi — اتنقلت بترتيب الكتاب.",
+   "جمع الكلمات اللي مطبوع في جدول ng (Songs · Kings · Rings · Wings) اتسجل في صندوق الشرح مش في كروت الكلمات.",
+   "الكلمات والجمل مطبوعة إنجليزي من غير ترجمة؛ الترجمة العربية من عندنا."
+  ]
+ },
+ "phonics-7": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 7,
+  "book_pages": [
+   15,
+   18
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   15,
+   18
+  ],
+  "video": {
+   "videoId": "fDD0qKMw1iQ",
+   "url": "https://www.youtube.com/watch?v=fDD0qKMw1iQ",
+   "title": "كورس الصوتيات: تعلم نطق الحروف الإنجليزية بشكل صحيح: كورس شامل للمبتدئين 7"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "عنوان الحلقة",
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت oo الطويل — كلماته",
+    "page": 1,
+    "content": "Moon · Spoon · Boot · Noon · Balloon"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت oo القصير — كلماته",
+    "page": 1,
+    "content": "Book · Shook · Look · Took · Hook · Checkbook"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على oo",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — قصة المهرج (صفحة ١)",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — قصة المهرج (صفحة ٢)",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — قصة المهرج (صفحة ٣)",
+    "count": 3,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت Th — ث",
+    "page": 4,
+    "content": "Math · Bath · Cloth"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت Th — ث (بدون ذبذبة)",
+    "page": 4
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت Th — ذ (بذبذبة)",
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 14,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Moon",
+    "ar": "قمر",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Spoon",
+    "ar": "معلقة",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Boot",
+    "ar": "جزمة",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Noon",
+    "ar": "الضهر (وقت النص النهار)",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Balloon",
+    "ar": "بالونة",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Book",
+    "ar": "كتاب",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Shook",
+    "ar": "رجّ (ماضي shake)",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Look",
+    "ar": "يبص",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Took",
+    "ar": "خد (ماضي take)",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Hook",
+    "ar": "خطاف",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Checkbook",
+    "ar": "دفتر شيكات",
+    "page": 1,
+    "sound": "oo"
+   },
+   {
+    "en": "Math",
+    "ar": "رياضيات",
+    "page": 4,
+    "sound": "th"
+   },
+   {
+    "en": "Bath",
+    "ar": "حمّام / بانيو",
+    "page": 4,
+    "sound": "th"
+   },
+   {
+    "en": "Cloth",
+    "ar": "قماشة",
+    "page": 4,
+    "sound": "th"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "look, the strong storm took the book.",
+    "ar": "بص، العاصفة القوية خدت الكتاب.",
+    "page": 1
+   },
+   {
+    "en": "The train floats on a moon pie.",
+    "ar": "القطر عايم على تورتة قمر.",
+    "page": 1
+   },
+   {
+    "en": "The fool stood in the zoo.",
+    "ar": "المهرج وقف في حديقة الحيوان.",
+    "page": 1
+   },
+   {
+    "en": "A dog took his boot from his foot. Woof",
+    "ar": "أخذ كلب حذاءه من قدمه. (صوت نباح الكلب)",
+    "page": 2
+   },
+   {
+    "en": "The fool stood on one foot.",
+    "ar": "المهرج وقف على قدم واحدة.",
+    "page": 2
+   },
+   {
+    "en": "The fool sat on a stool.",
+    "ar": "المهرج جلس على مقعد.",
+    "page": 2
+   },
+   {
+    "en": "The fool was in a sad mood. \"Boo hoo!\"",
+    "ar": "المهرج كان في مزاج سيئ. (صوت بكاء)",
+    "page": 3
+   },
+   {
+    "en": "He got on a broom.",
+    "ar": "هو ركب على المكنسة.",
+    "page": 3
+   },
+   {
+    "en": "Zoom! Look up at the moon!",
+    "ar": "زووم! أنظر إلى القمر.",
+    "page": 3
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "عنوان الحلقة",
+    "page": 1,
+    "note": "oo · Th"
+   },
+   {
+    "type": "other",
+    "title_ar": "صوت Th — ث",
+    "page": 4,
+    "note": "With (مثال مطبوع في الكتاب على الصوت ده).\nلإخراج هذا الصوت اولاً: وضع اللسان يكون خلف الأسنان أو بين الأسنان.\nثانياً: قم بدفع الهواء إلى الخارج."
+   },
+   {
+    "type": "other",
+    "title_ar": "صوت Th — ذ",
+    "page": 4,
+    "note": "With (مثال مطبوع في الكتاب على الصوت ده كمان).\nلإخراج هذا الصوت اولاً: وضع اللسان يكون خلف الأسنان أو بين الأسنان.\nثانياً: قم بدفع الهواء إلى الخارج مع عمل ذبذبة في الحبل الصوتي."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "الكتاب فيه رسومات كرتونية للمهرج والكلب جنب كل سطر من قصة Phonic Ironic، ورسم للفم واللسان في صوت Th. الرسومات مش نص مطبوع.",
+  "notes": [
+   "phonics-7 = حلقة ٧ في الكتاب (صفحات ١٥–١٨).",
+   "قسم «Phonic Ironic» في الكتاب عبارة عن قصة قصيرة عن المهرج متوزعة على صفحات ١٥–١٧، وكل سطر مطبوع معاه ترجمته العربية في الكتاب — الترجمة المنقولة هنا هي ترجمة الكتاب نفسها.",
+   "الكلمات مطبوعة إنجليزي من غير ترجمة؛ الترجمة العربية للكلمات من عندنا.",
+   "الكتاب مطبوع فيه «حذائة» بدل «حذاءه» في ترجمة سطر الكلب — الترجمة العربية منقولة زي ما هي في الكتاب (التصحيح المطبعي بيتم للإنجليزي بس).",
+   "صوت Th مطبوع في الكتاب مرتين بكلمة «With» تحت الفرعين (ث و ذ) — منقول زي ما هو."
+  ]
+ },
+ "phonics-8": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 8,
+  "book_pages": [
+   19,
+   25
+  ],
+  "episode_pages": [
+   1,
+   7
+  ],
+  "pdf_pages": [
+   19,
+   25
+  ],
+  "video": {
+   "videoId": "JuMgujNb4sI",
+   "url": "https://www.youtube.com/watch?v=JuMgujNb4sI",
+   "title": "دورة الصوتيات: تعلم نطق الحروف الإنجليزية بشكل صحيح: دورة شاملة للمبتدئين 8"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "قاعدة الحلقة",
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — قصة ماك وأبوه (صفحة ١)",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — قصة ماك (صفحة ٢)",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — قصة ماك (صفحة ٣)",
+    "count": 3,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — بس الدجاجة (صفحة ٤)",
+    "count": 3,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — آخر القصة (صفحة ٥)",
+    "count": 3,
+    "page": 5
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت qu — كلماته",
+    "page": 6,
+    "content": "Quit · Quack · Quill"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على qu",
+    "count": 3,
+    "page": 6
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت ue — كلماته",
+    "page": 6,
+    "content": "Cue · Rescue · Continue · Hue · Value"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على ue",
+    "count": 1,
+    "page": 6
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت er — كلماته",
+    "page": 7,
+    "content": "Verb · Fern · Term"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على er",
+    "count": 2,
+    "page": 7
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت ar — كلماته",
+    "page": 7,
+    "content": "Star · Jar · Mark"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على ar",
+    "count": 2,
+    "page": 7
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 14,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "Phonic Ironic — ملاحظة",
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Quit",
+    "ar": "يسيب / يبطل",
+    "page": 6,
+    "sound": "qu"
+   },
+   {
+    "en": "Quack",
+    "ar": "صوت البطة (كواك)",
+    "page": 6,
+    "sound": "qu"
+   },
+   {
+    "en": "Quill",
+    "ar": "ريشة / قلم ريشة",
+    "page": 6,
+    "sound": "qu"
+   },
+   {
+    "en": "Cue",
+    "ar": "إشارة / عصاية بلياردو",
+    "page": 6,
+    "sound": "ue"
+   },
+   {
+    "en": "Rescue",
+    "ar": "ينقذ",
+    "page": 6,
+    "sound": "ue"
+   },
+   {
+    "en": "Continue",
+    "ar": "يكمل",
+    "page": 6,
+    "sound": "ue"
+   },
+   {
+    "en": "Hue",
+    "ar": "درجة لون",
+    "page": 6,
+    "sound": "ue"
+   },
+   {
+    "en": "Value",
+    "ar": "قيمة",
+    "page": 6,
+    "sound": "ue"
+   },
+   {
+    "en": "Verb",
+    "ar": "فعل",
+    "page": 7,
+    "sound": "er"
+   },
+   {
+    "en": "Fern",
+    "ar": "سرخس",
+    "page": 7,
+    "sound": "er"
+   },
+   {
+    "en": "Term",
+    "ar": "ترم / فصل دراسي",
+    "page": 7,
+    "sound": "er"
+   },
+   {
+    "en": "Star",
+    "ar": "نجمة",
+    "page": 7,
+    "sound": "ar"
+   },
+   {
+    "en": "Jar",
+    "ar": "برطمان",
+    "page": 7,
+    "sound": "ar"
+   },
+   {
+    "en": "Mark",
+    "ar": "علامة",
+    "page": 7,
+    "sound": "ar"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Mac is a rat. Mac is a fat rat.",
+    "ar": "ماك هو فأر. ماك فأر بدين.",
+    "page": 1
+   },
+   {
+    "en": "Dad is a man. Dad is a fat man.",
+    "ar": "أبي هو رجل، أبي هو رجل بدين.",
+    "page": 1
+   },
+   {
+    "en": "Dad had a nap.",
+    "ar": "أبي أخذ قيلولة.",
+    "page": 2
+   },
+   {
+    "en": "Mac sat on dad.",
+    "ar": "ماك جلس على ابي.",
+    "page": 2
+   },
+   {
+    "en": "Bad, bad Mac. A mad, mad dad.",
+    "ar": "سيء سيء يا ماك. أبي غاضب.",
+    "page": 2
+   },
+   {
+    "en": "Dad had a pan.",
+    "ar": "كان لدى أبي مقالة.",
+    "page": 3
+   },
+   {
+    "en": "Mac the rat ran.",
+    "ar": "الفأر ماك جري.",
+    "page": 3
+   },
+   {
+    "en": "Mac has a pet hen.",
+    "ar": "ماك لديه دجاجة أليفة.",
+    "page": 3
+   },
+   {
+    "en": "Bess the hen has a bell. Bess is well-fed.",
+    "ar": "الدچاچة «بس» لديها جرس. «بس» متغذية بشكل جيد.",
+    "page": 4
+   },
+   {
+    "en": "\"Mac! Mac!\" yells Bess.",
+    "ar": "ماك! ماك! تصرح «بس».",
+    "page": 4
+   },
+   {
+    "en": "\"Mac! I fell in the well.\"",
+    "ar": "«ماك! أنا سقطت في البئر».",
+    "page": 4
+   },
+   {
+    "en": "Mac gets in his jet.",
+    "ar": "ماك يركب طائرته النفاثة.",
+    "page": 5
+   },
+   {
+    "en": "Yes, Mac gets the hen.",
+    "ar": "نعم، ماك يأخذ الدجاجة.",
+    "page": 5
+   },
+   {
+    "en": "Bess is wet. Mac is wet.",
+    "ar": "«بس» مبلله. «ماك» مبلل.",
+    "page": 5
+   },
+   {
+    "en": "Ten men went west on a quest.",
+    "ar": "عشرة رجالة راحوا غرب في مهمة.",
+    "page": 6
+   },
+   {
+    "en": "Scott must squint in the sun.",
+    "ar": "سكوت لازم يضيّق عينه في الشمس.",
+    "page": 6
+   },
+   {
+    "en": "Rick had a thick quilt on the bed and did not get a chill.",
+    "ar": "ريك كان عنده لحاف تخين على السرير وما جالهوش برد.",
+    "page": 6
+   },
+   {
+    "en": "Chuck laid his pool cue on top of the table.",
+    "ar": "تشاك حطّ عصاية البلياردو بتاعته على الترابيزة.",
+    "page": 6
+   },
+   {
+    "en": "Bert can't be quiet. He is a loud person.",
+    "ar": "بيرت مش بيسكت. هو إنسان صوته عالي.",
+    "page": 7
+   },
+   {
+    "en": "Perhaps this will be a perfect term.",
+    "ar": "يمكن ده يكون ترم مثالي.",
+    "page": 7
+   },
+   {
+    "en": "The farm has a barn with a big yard.",
+    "ar": "المزرعة فيها مخزن بفناء كبير.",
+    "page": 7
+   },
+   {
+    "en": "The children run in the public park.",
+    "ar": "الأطفال بيجروا في الحديقة العامة.",
+    "page": 7
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "قاعدة الحلقة",
+    "page": 1,
+    "note": "When two vowels hang out, the first one does the talking and the second one does the walking.\nالكتاب حاطط جنبها تلات أزواج حروف: a-i · o-a · i-e — الأول بيتكلم والتاني بيمشي."
+   },
+   {
+    "type": "other",
+    "title_ar": "Phonic Ironic — ملاحظة",
+    "page": 1,
+    "note": "قصة ماك وأبوه والدجاجة «بس» مصورة على صفحات ١٩–٢٣ (صفحات ١–٥ من الحلقة)، وكل سطر مطبوع معاه ترجمته العربية في الكتاب — الترجمة المنقولة هنا هي ترجمة الكتاب."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "الكتاب فيه رسومات كرتونية لكل سطر من القصة (ماك الفأر، أبوه، الدجاجة بس) وإطارات لجمل الأمثلة.",
+  "notes": [
+   "phonics-8 = حلقة ٨ في الكتاب (صفحات ١٩–٢٥).",
+   "الحلقة نصها قصة «Phonic Ironic» على ٥ صفحات، وبعدها ٤ أصوات: qu · ue · er · ar.",
+   "ترجمة سطور القصة هي ترجمة الكتاب المطبوعة. ترجمة كلمات الأصوات والجمل من عندنا (الكتاب مطبوع إنجليزي بس).",
+   "الكتاب مطبوع فيه «كان لدى أبي مقالة» في ترجمة Dad had a pan — منقولة زي ما هي."
+  ]
+ },
+ "phonics-9": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 9,
+  "book_pages": [
+   26,
+   30
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   26,
+   30
+  ],
+  "video": {
+   "videoId": "bnu4lt5g5RU",
+   "url": "https://www.youtube.com/watch?v=bnu4lt5g5RU",
+   "title": "نطق حرف R في اللغة الانجليزية:  تعلم نطق الحروف الانجليزية بشكل صحيح : كورس شامل للمبتدئين 9"
+  },
+  "sections": [
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — سيد القط (صفحة ١)",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — ماك وجس (صفحة ٢)",
+    "count": 4,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — آخر القصة (صفحة ٣)",
+    "count": 4,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت r — وضع اللسان",
+    "page": 4
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت r — كلماته",
+    "page": 4,
+    "content": "في بداية الكلمة: Red · Read · Rust · Rubbish\nفي وسط الكلمة: Work · Term · Perhaps · Park\nفي نهاية الكلمة: Mother · Her · Hair · Later · Star · For"
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 14,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الواجب",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "الواجب — ملاحظة",
+    "page": 5
+   }
+  ],
+  "words": [
+   {
+    "en": "Red",
+    "ar": "أحمر",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Read",
+    "ar": "يقرأ",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Rust",
+    "ar": "صدأ",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Rubbish",
+    "ar": "زبالة / كلام فارغ",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Work",
+    "ar": "شغل",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Term",
+    "ar": "ترم / فصل دراسي",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Perhaps",
+    "ar": "يمكن / ربما",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Park",
+    "ar": "حديقة / يركن",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Mother",
+    "ar": "أم",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Her",
+    "ar": "بتاعها / ـها",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Hair",
+    "ar": "شعر",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Later",
+    "ar": "بعدين",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "Star",
+    "ar": "نجمة",
+    "page": 4,
+    "sound": "r"
+   },
+   {
+    "en": "For",
+    "ar": "لـ / عشان",
+    "page": 4,
+    "sound": "r"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Sid is a big cat.",
+    "ar": "«سيد» قط كبير.",
+    "page": 1
+   },
+   {
+    "en": "Sid the cat hid in a bin.",
+    "ar": "القط «سيد» أختبأ في صندوق القمامة.",
+    "page": 1
+   },
+   {
+    "en": "Sid the cat hid in a wig.",
+    "ar": "القط «سيد» أختبأ في الشعر المستعار.",
+    "page": 1
+   },
+   {
+    "en": "Sid the cat hid in a pit.",
+    "ar": "القط «سيد» أختبأ في حفرة.",
+    "page": 1
+   },
+   {
+    "en": "Grip!",
+    "ar": "إمسك!",
+    "page": 2
+   },
+   {
+    "en": "Did the cat kiss the rat?",
+    "ar": "هل القطة قبلت الفأر؟",
+    "page": 2
+   },
+   {
+    "en": "Mac has dug up a nut.",
+    "ar": "«ماك» استخرج حبة بندق.",
+    "page": 2
+   },
+   {
+    "en": "Mac lugs the nut to a hut. Up up up.",
+    "ar": "«ماك» يجر حبة البندق إلى الكوخ بجهد. للأعلى للأعلى للأعلى.",
+    "page": 2
+   },
+   {
+    "en": "But Gus the bug is in the way.",
+    "ar": "ولكن الحشرة «جس» يقف في الطريق.",
+    "page": 3
+   },
+   {
+    "en": "Mac tugs at the nut. Gus tugs at the nut.",
+    "ar": "«ماك» يشد حبة البندق. جس يشد حبة البندق.",
+    "page": 3
+   },
+   {
+    "en": "Gus is in the mud.",
+    "ar": "«جس» في الطين.",
+    "page": 3
+   },
+   {
+    "en": "Mac runs. Mac hugs the nut.",
+    "ar": "«ماك» يجري. «ماك» يحتضن حبة البندق.",
+    "page": 3
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "الواجب",
+    "page": 5,
+    "interactive": false,
+    "items": [
+     {
+      "q": "أي شكل من الأشكال الآتية هو شكل الفم في حرف الـ (r) في كلمة Over؟",
+      "options": [
+       "A",
+       "B",
+       "C"
+      ],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "صوت r — وضع اللسان",
+    "page": 4,
+    "note": "وضع اللسان يكون إلى الخلف قليلاً، وطرف اللسان يكون مرتفع ألعلى.\nاللسان ليس ملامس لسقف الفم أو الأسنان، فقط يكون في وسط الفم.\nالكتاب حاطط تلات وشوش بتقول R-R-Rubbish · R-R-Rocket · R-R-Rabbit مع رسم للسان في وسط الفم."
+   },
+   {
+    "type": "other",
+    "title_ar": "الواجب — ملاحظة",
+    "page": 5,
+    "note": "الواجب مطبوع كصور: كلمة Over وتحتها تلات أشكال لفم (A · B · C)، والمطلوب اختيار شكل الفم في حرف الـr.\nالكتاب مش مطبوع معاه إجابة، فالإجابة هنا null."
+   }
+  ],
+  "answers_note": "واجب واحد مطبوع صور من غير إجابة في الكتاب — الإجابة null.",
+  "image_note": "رسومات كرتونية لسطور القصة، تلات وشوش للسان في صوت r، وتلات صور فم في الواجب. الرسومات اتوصفت في صناديق الشرح.",
+  "notes": [
+   "phonics-9 = حلقة ٩ في الكتاب (صفحات ٢٦–٣٠).",
+   "أول ٣ صفحات قصة «Phonic Ironic» (سيد القط وماك وجس) وكل سطر معاه ترجمة الكتاب. الصفحة الرابعة صوت r، والخامسة واجب.",
+   "كلمات صوت r مطبوعة في تلات جداول حسب موقع الحرف (بداية · وسط · نهاية الكلمة) — اتنقلت بنفس التقسيم في قسم الصوت.",
+   "الواجب مطبوع صور من غير إجابة — مسجّل كتمرين بـanswer: null."
+  ]
+ },
+ "phonics-10": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 10,
+  "book_pages": [
+   31,
+   34
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   31,
+   34
+  ],
+  "video": {
+   "videoId": "Gc17j2Jj46Y",
+   "url": "https://www.youtube.com/watch?v=Gc17j2Jj46Y",
+   "title": "كورس الصوتيات : تعلم نطق الحروف الإنجليزية بشكل صحيح : كورس شامل للمبتدئين 10"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "قاعدة الحلقة",
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "a + e — كلماته",
+    "page": 1,
+    "content": "Same · Cape · Shape"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على a+e",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "i + e — كلماته",
+    "page": 1,
+    "content": "Site · Like · Bike"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على i+e",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — ماك والجدة (صفحة ١)",
+    "count": 4,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — آخر القصة (صفحة ٢)",
+    "count": 2,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "Phonic Ironic — ملاحظة",
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "o + e — كلماته",
+    "page": 3,
+    "content": "Vote · Stove · Quote"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على o+e",
+    "count": 3,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "u + e — كلماته",
+    "page": 4,
+    "content": "Huge · Rude · Cute · Dude · Use · Tune · Pure · Include · Excuse · June"
+   },
+   {
+    "kind": "other",
+    "title_ar": "e + e — كلماته",
+    "page": 4,
+    "content": "Eve · Here · These · Steve · Theme · Athlete · Sincere · Concrete"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على u+e",
+    "count": 2,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 27,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Same",
+    "ar": "نفس الحاجة",
+    "page": 1,
+    "sound": "a-e"
+   },
+   {
+    "en": "Cape",
+    "ar": "عباية / كاب",
+    "page": 1,
+    "sound": "a-e"
+   },
+   {
+    "en": "Shape",
+    "ar": "شكل",
+    "page": 1,
+    "sound": "a-e"
+   },
+   {
+    "en": "Site",
+    "ar": "موقع",
+    "page": 1,
+    "sound": "i-e"
+   },
+   {
+    "en": "Like",
+    "ar": "يحب / زيه",
+    "page": 1,
+    "sound": "i-e"
+   },
+   {
+    "en": "Bike",
+    "ar": "عجلة",
+    "page": 1,
+    "sound": "i-e"
+   },
+   {
+    "en": "Vote",
+    "ar": "يصوّت",
+    "page": 3,
+    "sound": "o-e"
+   },
+   {
+    "en": "Stove",
+    "ar": "بوتاجاز",
+    "page": 3,
+    "sound": "o-e"
+   },
+   {
+    "en": "Quote",
+    "ar": "يقتبس / عرض سعر",
+    "page": 3,
+    "sound": "o-e"
+   },
+   {
+    "en": "Huge",
+    "ar": "ضخم",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "Rude",
+    "ar": "قليل الأدب",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "Cute",
+    "ar": "لطيف",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "Dude",
+    "ar": "راجل / يا صاحبي",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "Use",
+    "ar": "يستخدم",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "Tune",
+    "ar": "لحن",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "Pure",
+    "ar": "صافي",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "Include",
+    "ar": "يشمل",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "Excuse",
+    "ar": "عذر / يعذر",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "June",
+    "ar": "يونيو",
+    "page": 4,
+    "sound": "u-e"
+   },
+   {
+    "en": "Eve",
+    "ar": "ليلة العيد / eve",
+    "page": 4,
+    "sound": "e-e"
+   },
+   {
+    "en": "Here",
+    "ar": "هنا",
+    "page": 4,
+    "sound": "e-e"
+   },
+   {
+    "en": "These",
+    "ar": "دول",
+    "page": 4,
+    "sound": "e-e"
+   },
+   {
+    "en": "Steve",
+    "ar": "ستيف (اسم)",
+    "page": 4,
+    "sound": "e-e"
+   },
+   {
+    "en": "Theme",
+    "ar": "موضوع / ثيم",
+    "page": 4,
+    "sound": "e-e"
+   },
+   {
+    "en": "Athlete",
+    "ar": "رياضي",
+    "page": 4,
+    "sound": "e-e"
+   },
+   {
+    "en": "Sincere",
+    "ar": "صادق / مخلص",
+    "page": 4,
+    "sound": "e-e"
+   },
+   {
+    "en": "Concrete",
+    "ar": "خرسانة / ملموس",
+    "page": 4,
+    "sound": "e-e"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Jake eats a cake by the lake.",
+    "ar": "جيك بياكل كيكة جنب البحيرة.",
+    "page": 1
+   },
+   {
+    "en": "You are late and your face looks pale.",
+    "ar": "إنت متأخر ووشك باهت.",
+    "page": 1
+   },
+   {
+    "en": "Jake ate and Jane cleaned the plate.",
+    "ar": "جيك أكل وجين نضفت الطبق.",
+    "page": 1
+   },
+   {
+    "en": "Take a hike, Mike. = leave",
+    "ar": "«خد مشوار» يا مايك = امشي / سيبني.",
+    "page": 1
+   },
+   {
+    "en": "Mike went on a five mile bike ride.",
+    "ar": "مايك راح مشوار عجلة خمسة ميل.",
+    "page": 1
+   },
+   {
+    "en": "This spice rice has a nice taste.",
+    "ar": "الرز بالتوابل ده طعمه حلو.",
+    "page": 1
+   },
+   {
+    "en": "Mac sees a tree.",
+    "ar": "«ماك» يرى شجرة.",
+    "page": 2
+   },
+   {
+    "en": "Mac creeps up the tree. Mac peeks in. He sees jam.",
+    "ar": "«ماك» يتسلل على الشجرة. «ماك» يسترق النظر. يرى مربى.",
+    "page": 2
+   },
+   {
+    "en": "Nan is deep in sleep. Mac creeps in.",
+    "ar": "الجدة في سبات عميق. «ماك» يتسلل للداخل.",
+    "page": 2
+   },
+   {
+    "en": "Mac feeds on the sweet jam. But nan has seen Mac.",
+    "ar": "«ماك» يأكل المربى الذيذة. ولكن الجدة قد رأته.",
+    "page": 2
+   },
+   {
+    "en": "Mac flees at top speed. Nan is hot on his heels.",
+    "ar": "«ماك» يهرب بالسرعة القصوى. الجدة على اثره مباشرة.",
+    "page": 3
+   },
+   {
+    "en": "Nan sweeps Mac of his feet into the street.",
+    "ar": "الجده تكنسه من قدميه إلى الشارع.",
+    "page": 3
+   },
+   {
+    "en": "When Jane woke up, She found a note and a rose.",
+    "ar": "لما جين صحيت، لقيت ورقة ووردة.",
+    "page": 3
+   },
+   {
+    "en": "The man drove to the store near his home.",
+    "ar": "الراجل ساق للمحل القريب من بيته.",
+    "page": 3
+   },
+   {
+    "en": "You can take a dose of this for your sore throat.",
+    "ar": "تقدر تاخد جرعة من ده لزورك اللي بيوجعك.",
+    "page": 3
+   },
+   {
+    "en": "June played a tune on her flute.",
+    "ar": "جون عزفت لحن على الفلوت.",
+    "page": 4
+   },
+   {
+    "en": "The duke helped the king to rule.",
+    "ar": "الدوق ساعد الملك يحكم.",
+    "page": 4
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "قاعدة الحلقة",
+    "page": 1,
+    "note": "When two vowels hang out, the first one does the talking and the second one does the walking.\nالكتاب حاطط قبل كل صوت رسمين للحرفين بينهم شرطة: a-e · i-e · o-e · u-e · e-e — الحرف الأول هو اللي بيتنطق."
+   },
+   {
+    "type": "other",
+    "title_ar": "Phonic Ironic — ملاحظة",
+    "page": 2,
+    "note": "قصة ماك والجدة (Mac & Nan) على صفحتين، وكل سطر معاه ترجمة الكتاب المطبوعة."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "رسومات صغيرة للحرفين مع شرطة قبل كل صوت، ورسومات كرتونية لسطور قصة ماك والجدة.",
+  "notes": [
+   "phonics-10 = حلقة ١٠ في الكتاب (صفحات ٣١–٣٤).",
+   "الحلقة عن الحرفين المتحركين اللي بينطق الأول منهم (a-e · i-e · o-e · u-e · e-e) وكل صوت معاه جدول كلماته.",
+   "صوت e+e آخر صوت في الحلقة وجدوله ٨ كلمات من غير جمل أمثلة — زي الكتاب.",
+   "ترجمة سطور قصة ماك والجدة هي ترجمة الكتاب. ترجمة الكلمات والجمل من عندنا.",
+   "الكتاب مطبوع فيه «المربى الذيذة» — منقولة زي ما هي."
+  ]
+ },
+ "phonics-11": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 11,
+  "book_pages": [
+   35,
+   37
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   35,
+   37
+  ],
+  "video": {
+   "videoId": "zbKiMyIYQP8",
+   "url": "https://www.youtube.com/watch?v=zbKiMyIYQP8",
+   "title": "كورس الصوتيات: تعلم نطق الحروف الإنجليزية بشكل صحيح: كورس شامل للمبتدئين 11"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "صوت le — كلماته",
+    "page": 1,
+    "content": "في بداية الكلمة: Leg · Led · Let · Lez\nفي نهاية الكلمة: Simple · Possible · Puzzle · Middle · Ankle · Twinkle · Single"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على le",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "le — قاعدة الحرف المضاعف",
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — السيدة تيت (صفحة ١)",
+    "count": 4,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — آخر القصة (صفحة ٢)",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "ed — نطق آخر الفعل الماضي",
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "Phonic Ironic — ملاحظة",
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 15,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Leg",
+    "ar": "رِجل",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Led",
+    "ar": "قاد (ماضي lead)",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Let",
+    "ar": "يسيبه / يخليه",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Lez",
+    "ar": "ليز (اسم)",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Simple",
+    "ar": "بسيط",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Possible",
+    "ar": "ممكن",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Puzzle",
+    "ar": "بازل / لغز",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Middle",
+    "ar": "النص / الوسط",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Ankle",
+    "ar": "كعب الرجل",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Twinkle",
+    "ar": "يلمع / يبرق",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Single",
+    "ar": "لوحده / سنجل",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Bubble",
+    "ar": "فقاعة",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Battle",
+    "ar": "معركة",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Noodle",
+    "ar": "نودلز / مكرونة",
+    "page": 1,
+    "sound": "le"
+   },
+   {
+    "en": "Handle",
+    "ar": "مقبض / يتعامل مع",
+    "page": 1,
+    "sound": "le"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Do not mumble when you speak.",
+    "ar": "ماتكلامش وانت بتغمغم.",
+    "page": 1
+   },
+   {
+    "en": "Kay will need a needle to stitch up the rip in her dress.",
+    "ar": "كاي هتحتاج إبرة تخيط بيها الخرق اللي في فستانها.",
+    "page": 1
+   },
+   {
+    "en": "See dame Tate Make a cake. It is for her pet snake Jake.",
+    "ar": "أنظر إلى السيدة «تيت» وهى تعد كعكة. انها لثعبانها الأليف «چيك»",
+    "page": 2
+   },
+   {
+    "en": "Bake the cake. Set the cake on a plate.",
+    "ar": "قم بإعداد الكعكة. ضع الكعكة على طبق.",
+    "page": 2
+   },
+   {
+    "en": "Oh, oh! The flame!",
+    "ar": "أوه، أوه! اللهب!",
+    "page": 2
+   },
+   {
+    "en": "Dame Tate is mad. \"I hate snakes!\" She yells.",
+    "ar": "السيدة «تيت» غاضبة. «أنا أكره الثعابين!» هي تصرخ.",
+    "page": 2
+   },
+   {
+    "en": "Look at dame Tate throw the snake over the gate!",
+    "ar": "أنظر إلى السيدة «تيت» وهي ترمى الثعبان من فوق البوابة",
+    "page": 3
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "le — قاعدة الحرف المضاعف",
+    "page": 1,
+    "note": "Short Vowels: a - e - u - o - u\nإذا كان صوت الكلمة قصير نضاعف الحرف قبل (le) — Bubble · Battle.\nLong Vowels: ee - oa - ie\nإذا كان صوت الكلمة طويل لن نضاعف الحرف قبل (le) — Noodle.\nHandle — ركز في الصوت وليس الحرف."
+   },
+   {
+    "type": "other",
+    "title_ar": "ed — نطق آخر الفعل الماضي",
+    "page": 3,
+    "note": "إذا كان آخر حرف في الكلمة (d) أو (t) تنطق id: Need/Needed · Wait/Waited · Want/Wanted · Fold/Folded.\nإذا كان آخر حرف في الكلمة له صوت تنطق d (Voiced Letters): Live/Lived · Buzz/Buzzed.\nإذا كان آخر حرف في الكلمة ليس له صوت تنطق t (Voiceless Letters): Kiss/Kissed · Help/Helped · Talk/Talked.\nالـ(d) و(t) في نهاية الكلمة صوتهم قريب من بعض. إذا يمكننا أن نقول أن: إذا كان في آخر الكلمة حرف (d) أو (t) صوت الـ(ed) ينطق id، غير ذلك يمكننا أن ننطق صوت الـ(ed) d أو t."
+   },
+   {
+    "type": "other",
+    "title_ar": "Phonic Ironic — ملاحظة",
+    "page": 2,
+    "note": "قصة السيدة «تيت» والثعبان على صفحتين، وكل سطر معاه ترجمة الكتاب المطبوعة."
+   }
+  ],
+  "answers_note": "مفيش تمارين ولا إجابات مطبوعة في الحلقة دي — أصوات وكلمات وجمل أمثلة.",
+  "image_note": "رسومات كرتونية لسطور قصة السيدة تيت والثعبان، وإطارات لجداول ed. مفيش رسومات في صفحة le.",
+  "notes": [
+   "phonics-11 = حلقة ١١ في الكتاب (صفحات ٣٥–٣٧).",
+   "الحلقة صوت le وقاعدة الحرف المضاعف، وبعدها نطق ed في آخر الفعل الماضي.",
+   "جداول ed (Need/Needed … Kiss/Kissed) اتحطت في صندوق الشرح زي ما هي في الكتاب — مش كروت كلمات لأنها تصريفات.",
+   "الكتاب مطبوع فيه «Short Vowels: a - e - u - o - u» — منقولة زي ما هي.",
+   "ترجمة سطور قصة السيدة تيت هي ترجمة الكتاب. ترجمة الكلمات والجمل من عندنا."
+  ]
+ },
+ "phonics-12": {
+  "course": "الصوتيات",
+  "course_key": "phonics",
+  "n": 12,
+  "book_pages": [
+   38,
+   43
+  ],
+  "episode_pages": [
+   1,
+   6
+  ],
+  "pdf_pages": [
+   38,
+   43
+  ],
+  "video": {
+   "videoId": "HYy3zN4JN3Q",
+   "url": "https://www.youtube.com/watch?v=HYy3zN4JN3Q",
+   "title": "كيف تنطق الكلمات الإنجليزية بشكل صحيح: كورس شامل لتعلم الصوتيات في اللغة الإنجليزية 12"
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "قاعدة حرف C",
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "أمثلة على C",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات في الجدول",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت aw — كلماته",
+    "page": 2,
+    "content": "Paw · Draw · Jaw · Flaw · Law · Dawn · Raw"
+   },
+   {
+    "kind": "other",
+    "title_ar": "w + ar — كلماته",
+    "page": 2,
+    "content": "War · Award · Warning · Backward · Reward · Awkward"
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت g — كلماته",
+    "page": 2,
+    "content": "ينطق (چ): Gentle · Gym · Giant · GIF\nينطق (ج): Big · Give · Gaben · GIF"
+   },
+   {
+    "kind": "other",
+    "title_ar": "ملاحظة حرف g",
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "قاعدة الحروف الصامتة",
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — كويجل وأصحابها (صفحة ١)",
+    "count": 2,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — (صفحة ٢)",
+    "count": 6,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — (صفحة ٣)",
+    "count": 6,
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Phonic Ironic — آخر القصة (صفحة ٤)",
+    "count": 4,
+    "page": 6
+   },
+   {
+    "kind": "other",
+    "title_ar": "Phonic Ironic — ملاحظة",
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات الحلقة",
+    "count": 35,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Rice",
+    "ar": "رز",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Cylinder",
+    "ar": "أسطوانة",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Cent",
+    "ar": "سنت",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Policy",
+    "ar": "سياسة / بوليصة",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Fancy",
+    "ar": "فاخر / بيحب",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Cinema",
+    "ar": "سينما",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Mercy",
+    "ar": "رحمة",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Citizen",
+    "ar": "مواطن",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Cyrus",
+    "ar": "سايرس (اسم)",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Arabic",
+    "ar": "عربي",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Public",
+    "ar": "عام / public",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Organic",
+    "ar": "عضوي",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Fabric",
+    "ar": "قماش",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Cup",
+    "ar": "كوباية",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Circle",
+    "ar": "دايرة",
+    "page": 1,
+    "sound": "C"
+   },
+   {
+    "en": "Paw",
+    "ar": "كف الحيوان",
+    "page": 2,
+    "sound": "aw"
+   },
+   {
+    "en": "Draw",
+    "ar": "يرسم",
+    "page": 2,
+    "sound": "aw"
+   },
+   {
+    "en": "Jaw",
+    "ar": "فك",
+    "page": 2,
+    "sound": "aw"
+   },
+   {
+    "en": "Flaw",
+    "ar": "عيب",
+    "page": 2,
+    "sound": "aw"
+   },
+   {
+    "en": "Law",
+    "ar": "قانون",
+    "page": 2,
+    "sound": "aw"
+   },
+   {
+    "en": "Dawn",
+    "ar": "الفجر",
+    "page": 2,
+    "sound": "aw"
+   },
+   {
+    "en": "Raw",
+    "ar": "نيء",
+    "page": 2,
+    "sound": "aw"
+   },
+   {
+    "en": "War",
+    "ar": "حرب",
+    "page": 2,
+    "sound": "w+ar"
+   },
+   {
+    "en": "Award",
+    "ar": "جايزة",
+    "page": 2,
+    "sound": "w+ar"
+   },
+   {
+    "en": "Warning",
+    "ar": "تحذير",
+    "page": 2,
+    "sound": "w+ar"
+   },
+   {
+    "en": "Backward",
+    "ar": "لورا",
+    "page": 2,
+    "sound": "w+ar"
+   },
+   {
+    "en": "Reward",
+    "ar": "مكافأة",
+    "page": 2,
+    "sound": "w+ar"
+   },
+   {
+    "en": "Awkward",
+    "ar": "محرج / غريب",
+    "page": 2,
+    "sound": "w+ar"
+   },
+   {
+    "en": "Gentle",
+    "ar": "لطيف / هادي",
+    "page": 2,
+    "sound": "g"
+   },
+   {
+    "en": "Gym",
+    "ar": "جيم",
+    "page": 2,
+    "sound": "g"
+   },
+   {
+    "en": "Giant",
+    "ar": "عملاق",
+    "page": 2,
+    "sound": "g"
+   },
+   {
+    "en": "GIF",
+    "ar": "صيغة صور",
+    "page": 2,
+    "sound": "g"
+   },
+   {
+    "en": "Big",
+    "ar": "كبير",
+    "page": 2,
+    "sound": "g"
+   },
+   {
+    "en": "Give",
+    "ar": "يدي",
+    "page": 2,
+    "sound": "g"
+   },
+   {
+    "en": "Gaben",
+    "ar": "جابن (اسم)",
+    "page": 2,
+    "sound": "g"
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "en": "Principle Nancy practices on classrooms and cliffs.",
+    "ar": "الأستاذة نانسي بتتمرن في الفصول وعلى الصخور.",
+    "page": 1
+   },
+   {
+    "en": "The city council set a fancy policy for children.",
+    "ar": "مجلس المدينة حط سياسة فاخرة للأطفال.",
+    "page": 1
+   },
+   {
+    "en": "Meerkat wants to play with Quiggle.",
+    "ar": "الميركات عايز يلعب مع كويجل.",
+    "page": 3
+   },
+   {
+    "en": "The two of them chase butterflies.",
+    "ar": "الاتنين بيجروا ورا الفراشات.",
+    "page": 3
+   },
+   {
+    "en": "Now Beetle wants to play.",
+    "ar": "دلوقتي الخنفسة عايزة تلعب.",
+    "page": 4
+   },
+   {
+    "en": "The three of them play leapfrog.",
+    "ar": "التلاتة بيلعبوا النطة فوق بعض.",
+    "page": 4
+   },
+   {
+    "en": "Little mouse wants to play too.",
+    "ar": "الفار الصغير عايز يلعب كمان.",
+    "page": 4
+   },
+   {
+    "en": "The four of them play hide and seek.",
+    "ar": "الأربعة بيلعبوا استغماية.",
+    "page": 4
+   },
+   {
+    "en": "Quiggle closes her eyes and counts to ten.",
+    "ar": "كويجل بتقفل عينيها وتعد لحد عشرة.",
+    "page": 4
+   },
+   {
+    "en": "Then, she goes looking.",
+    "ar": "بعدين بتبدأ تدور.",
+    "page": 4
+   },
+   {
+    "en": "Quiggle looks for Meerkat. She darts behind a tree.",
+    "ar": "كويجل بتدور على الميركات. بتنط ورا شجرة.",
+    "page": 5
+   },
+   {
+    "en": "Meerkat is not there.",
+    "ar": "الميركات مش هناك.",
+    "page": 5
+   },
+   {
+    "en": "Quiggle looks for a little mouse. She looks inside a log.",
+    "ar": "كويجل بتدور على الفار الصغير. بتبص جوه جذع شجرة.",
+    "page": 5
+   },
+   {
+    "en": "The little mouse is not there.",
+    "ar": "الفار الصغير مش هناك.",
+    "page": 5
+   },
+   {
+    "en": "Quiggle looks for Beetle. She searches through a pile of leaves",
+    "ar": "كويجل بتدور على الخنفسة. بتفتش في كومة ورق.",
+    "page": 5
+   },
+   {
+    "en": "Beetle is not there.",
+    "ar": "الخنفسة مش هناك.",
+    "page": 5
+   },
+   {
+    "en": "Quiggle lifts the tablecloth and look under the table.",
+    "ar": "كويجل رفعت غطا الترابيزة وبصّت تحت الترابيزة.",
+    "page": 6
+   },
+   {
+    "en": "Eyes blink back at her. Found you, she says.",
+    "ar": "عيون بترمش ليها. لقيتك، بتقول.",
+    "page": 6
+   },
+   {
+    "en": "The little mouse tumbles out.",
+    "ar": "الفار الصغير طلع يتقلب.",
+    "page": 6
+   },
+   {
+    "en": "Beetle buzzes and stretches his wings.",
+    "ar": "الخنفسة طنّت وفردت جناحيها.",
+    "page": 6
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات الآتية في مكانها المناسب بداخل الجدول المجاور",
+    "page": 1,
+    "interactive": false,
+    "items": [
+     {
+      "q": "ضع الكلمات الآتية في مكانها المناسب بداخل الجدول المجاور (عمودين: ك / س): Percuss - Parcel - Displace - Decimal - Scale - Recite - Cynical - Cynical - Vinca - Camper - Decorate",
+      "options": [
+       "ك",
+       "س"
+      ],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "قاعدة حرف C",
+    "page": 1,
+    "note": "أصل هذا الحرف هو صوت (س) وليس صوت (ك).\nإذا جاء بعده (e-i-y) ينطق (س): Rice · Cylinder · Cent · Policy · Fancy · Cinema · Mercy · Citizen · Cyrus.\nهذه الأحرف تسمي Earn It Yourself بمعنى أكتسبها بنفسك.\nفي نهاية الكلمة ينطق (ك): Arabic · Public · Organic · Fabric.\nإذا جاء بعده أي حرف آخر ينطق (ك) عدا حرف H: Cup · Circle · ...\nفي المستوى الثاني سوف ندرس أصوات أخرى لهذا الحرف.\nالتمرين المطبوع: ضع الكلمات الآتية في مكانها المناسب بداخل الجدول المجاور (عمودين: ك / س) — Percuss · Parcel · Displace · Decimal · Scale · Recite · Cynical · Cynical · Vinca · Camper · Decorate. الكتاب مش مطبوع معاه إجابة."
+   },
+   {
+    "type": "other",
+    "title_ar": "ملاحظة حرف g",
+    "page": 2,
+    "note": "GIF نوع امتداد للصور.\nهذا الحرف لا يتبع قاعدة Earn It Yourself."
+   },
+   {
+    "type": "other",
+    "title_ar": "قاعدة الحروف الصامتة",
+    "page": 3,
+    "note": "تبقى صامتة إذا جاءت بعد حرف (m): Bomb · Thumb · Climb · Limb · Dumb.\nأحياناً تبقى صامتة إذا جاءت قبل حرف (t) وكانت في نهاية الكلمة: Doubt · Subtle · Debt.\nوتنطق في هذه الكلمات: Bobtail · Subtitle · Obtain.\nسوف ندرس باقى القواعد في المستوى الثاني."
+   },
+   {
+    "type": "other",
+    "title_ar": "Phonic Ironic — ملاحظة",
+    "page": 3,
+    "note": "قصة كويجل والميركات والفار والخنفسة على صفحات ٤٠–٤٣ (صفحات ٣–٦ من الحلقة)، مصورة من غير ترجمة مطبوعة — الترجمة العربية من عندنا."
+   }
+  ],
+  "answers_note": "تمرين واحد مطبوع (تقسيم كلمات على جدول ك / س) من غير إجابة مطبوعة — الإجابة null.",
+  "image_note": "الكتاب فيه رسومات كرتونية كبيرة لقصة كويجل على ٤ صفحات، ورسمين مقطعين للفم في قاعدة C. الرسومات اتوصفت في صناديق الشرح.",
+  "notes": [
+   "phonics-12 = حلقة ١٢ في الكتاب (صفحات ٣٨–٤٣) — آخر حلقة.",
+   "الحلقة فيها: قاعدة حرف C · aw · w+ar · حرف g · قاعدة الحروف الصامتة · وبعدها قصة كويجل المصورة.",
+   "«Cynical» مطبوعة مرتين في قايمة تمرين حرف C — منقولة زي ما هي.",
+   "«Principle Nancy» مطبوعة كده في الكتاب (الأصل Principal) — منقولة زي ما هي.",
+   "كلمة Cent مطبوعة مرتين في جدول C — مسجّلة مرة واحدة في الكلمات ومكتوبة زي ما هي في صندوق الشرح.",
+   "قصة كويجل من غير ترجمة مطبوعة في الكتاب — الترجمة العربية من عندنا."
+  ]
  }
 }

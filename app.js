@@ -254,7 +254,9 @@ function cnt(n, kind) {
     unit: ['وحدة واحدة', 'وحدتين', 'وحدات', 'وحدة'],
     mistake: ['غلطة واحدة', 'غلطتين', 'غلطات', 'غلطة'],
     sentence: ['جملة واحدة', 'جملتين', 'جمل', 'جملة'],
-    step: ['خطوة واحدة', 'خطوتين', 'خطوات', 'خطوة']
+    step: ['خطوة واحدة', 'خطوتين', 'خطوات', 'خطوة'],
+    mark: ['درجة واحدة', 'درجتين', 'درجات', 'درجة'],
+    panel: ['لوحة واحدة', 'لوحتين', 'لوحات', 'لوحة']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return fmt(0) + ' ' + F[3];   /* b32: الصفر زي باقي الأرقام — مفيش صفر هندي */
@@ -12736,9 +12738,11 @@ function bookPanelBody(L, panel, n, id) {
     let _nAll = 0, _nOpen = 0;
     _allEx.forEach((e) => (e.items || []).forEach((x) => { _nAll++; if (!x.answer) _nOpen++; }));
     /* b291: في الامتحان السطر يقول عدد الأسئلة والدرجة — مش كلام داخلي */
-    const _marks = Number(L.marks || L.degrees || L.total_marks || 0) || 0;
+    /* b292: total_marks على الحلقة وmarks على القسم — والجمع العربي بقاعدة cnt */
+    const _secNow = (L.sections || [])[panel.idx] || {};
+    const _marks = Number(_secNow.marks || L.total_marks || L.marks || L.degrees || 0) || 0;
     const note = L.exam
-      ? (fmt(_nAll) + ' سؤال' + (_marks ? ' · ' + fmt(_marks) + ' درجة' : ''))
+      ? (cnt(_nAll, 'q') + (_marks ? ' · ' + cnt(_marks, 'mark') : ''))
       : (_nAll ? (fmt(_nAll) + ' سؤال في الدرس' + (_nOpen ? ' · ' + fmt(_nOpen) + ' منهم من غير إجابة مطبوعة' : '')) : String(L.answers_note || ''));
     const head = note ? `<p class="bnote">${escH(note)}</p>` : '';
     return head + items.map((it, i) => {
@@ -13094,7 +13098,7 @@ function screenBookLesson(id, at) {
       <button class="bback" data-blback="1" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
       <div style="flex:1;min-width:0;text-align:right">
         <div class="bh1">${L.exam ? escH(L.title || L.course || 'امتحان عام') : escH(L.course || '') + ' · حلقة <span class="en">' + fmt(L.n || 1) + '</span>'}</div>
-        <div class="bsub">${escH(p.title_ar || '')}</div>
+        ${String(p.title_ar || '').trim() ? `<div class="bsub">${escH(p.title_ar)}</div>` : ''}
       </div>
       <span class="bcount"><span class="en">${fmt(i + 1)}</span> من <span class="en">${fmt(panels.length)}</span></span>
     </div>
@@ -19799,7 +19803,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.566';
+const APP_VER = '5.567';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
