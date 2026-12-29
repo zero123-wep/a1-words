@@ -939,7 +939,8 @@ check('مفيش تعارض في اسم markSeen — والكتابة بتحصل 
   assert(defs === 1, 'فيه ' + defs + ' تعريف لـ markSeen — التاني بيغطّي الأول في نفس السكوب');
   assert(/function markLessonSeen\(k, id\)/.test(html), 'دالة الدروس ماتغيرتش اسمها');
   const calls = (html.match(/markSeen\(/g) || []).length - defs;
-  assert(calls <= 3, 'markSeen بتتنادى من ' + calls + ' مكان — المفروض من زرار التعليم بس');
+  /* c1880: + كارت التعلم الجديد (zcSeen) — ده نفس فعل «اتعلمتها» في شكل كروت، مش مسار جديد */
+  assert(calls <= 4, 'markSeen بتتنادى من ' + calls + ' مكان — المفروض من زرار التعليم بس');
   assert(html.indexOf('if (isW) markSeen(it.id);') >= 0, 'زرار التعليم مش بيسجل «شوهد»');
   return 'اسم واحد + الكتابة من التعليم بس';
 });
@@ -6250,4 +6251,66 @@ check('msg1838: التنقل بين الجمل بيشتغل للكتاب وال�
   assert(/function svGo\(d\)/.test(a) && /function svMove\(d\) \{ svGo\(d\); \}/.test(a), 'التنقل مش موحد في svGo');
   assert(/SV\.busy/.test(a), 'مفيش حماية من الضغط المزدوج أثناء الأنيميشن');
   return 'svGo موحد';
+});
+
+/* c1880: كروت الحلقات + التعلم + الاختبار */
+check('c1880-١: كروت الحلقات والتعلم والاختبار موصّلة في الراوت والهاش والعرض', () => {
+  const a = APP_SRC;
+  ['function zeroWordsCardsHtml(', 'function screenZLearn(', 'function screenZTest(', 'function zcBind('].forEach((f) => {
+    assert(a.indexOf(f) > 0, 'مفيش ' + f);
+  });
+  assert(a.indexOf("route.name === 'zlearn'") > 0 && a.indexOf("route.name === 'ztest'") > 0, 'الشاشتين مش متعلقين في renderCore');
+  assert(a.indexOf("'zl/'") > 0 && a.indexOf("'zt/'") > 0, 'الهاش مش بيقرأ zl/zt');
+  assert(a.indexOf("name: 'zlearn'") > 0 && a.indexOf("name: 'ztest'") > 0, 'parseHash مش بيرجع الشاشتين');
+  assert(a.indexOf("zlearn: 'words'") > 0 && a.indexOf("ztest: 'words'") > 0, 'التابة النشطة مش «الكلمات» للشاشتين');
+  return 'راوتس + هاش + تابة';
+});
+
+check('c1880-٢: الاختبار مفيهوش صورة في السؤال ولا الاختيارات (الصورة بعد الإجابة بس)', () => {
+  const a = APP_SRC;
+  const seg = (from, to) => { const i = a.indexOf(from); const j = a.indexOf(to, i + from.length); assert(i > 0 && j > i, 'مش لاقي ' + from); return a.slice(i, j); };
+  const q = seg('function zcQHtml(', 'function zcFbHtml(');
+  const o = seg('function zcOptsHtml(', 'function screenZTest(');
+  const s = seg('function screenZTest(', 'function zcAnswer(');
+  [['السؤال', q], ['الاختيارات', o], ['شاشة الاختبار', s]].forEach(([n, part]) => {
+    assert(part.indexOf('<img') < 0, 'فيه صورة في ' + n);
+    assert(!/\.img\b|zImgOf|zImgCover|zcImg/.test(part), 'فيه مرجع لصورة الكلمة في ' + n);
+  });
+  const fb = seg('function zcFbHtml(', 'function zcOptsHtml(');
+  assert(fb.indexOf('<img') > 0, 'الصورة مش بتظهر بعد الإجابة');
+  return 'سؤال ✓ · اختيارات ✓ · شاشة ✓ · بعد الإجابة ✓';
+});
+
+check('c1880-٣: الاختبار بيستخدم كلمات الحلقة بس، والتعلم بيغذّي نفس الحفظ', () => {
+  const a = APP_SRC;
+  const t = a.slice(a.indexOf('function zcTestInit('), a.indexOf('function zcFirstUnique('));
+  assert(/zcEpItems\(ep\)/.test(t), 'الاختبار مش بيقرا كلمات الحلقة');
+  assert(a.indexOf('function zcSeen(w)') > 0 && (a.match(/zcSeen\(/g) || []).length >= 3, 'التعلم مش بيسجل «شوفتها» من مكان واحد');
+  return 'كلمات الحلقة · تسجيل واحد';
+});
+
+check('c1880-٤: زرار «ابدأ التعلم» القديم اتشال، والحلقة مقفولة ما بتتفتحش', () => {
+  assert(APP_SRC.indexOf('data-zstart') < 0, 'data-zstart لسه موجود');
+  const a = APP_SRC;
+  const sc = a.slice(a.indexOf('function screenZLearn('), a.indexOf('function zcBindCard('));
+  assert(/blUnlocked\('zero', ep\)/.test(sc), 'شاشة التعلم مش بتتشيك على القفل');
+  return 'القديم اتشال · القفل محروس';
+});
+
+check('c1880-٥: الشاشات متلمّة في الشاشة (مفيش سكرول) وحركة التعلم بتحترم تقليل الحركة', () => {
+  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.zl,\.zt\{[^}]*overflow:hidden/.test(h), 'شاشة التعلم/الاختبار مش مقفولة');
+  assert(/\.zl,\.zt\{[^}]*max-height:calc\(100dvh/.test(h), 'الارتفاع مش على قد الشاشة');
+  assert(/prefers-reduced-motion[\s\S]{0,400}zl-card/.test(h), 'مفيش تقليل حركة لكارت التعلم');
+  assert(/\.zl-pic\{[^}]*height:clamp\(120px,30dvh/.test(h), 'مساحة الصورة في التعلم مش ثابتة');
+  return 'مفيش سكرول · تقليل حركة · صورة بمساحة ثابتة';
+});
+
+check('c1880-٦: الصور اللي جاية في كارت التعلم بتتحمّل مسبقاً ومن غير أولوية عالية', () => {
+  const a = APP_SRC;
+  const i = a.indexOf('function zcPreload(');
+  const seg = a.slice(i, i + 500);
+  assert(seg.indexOf('new Image') > 0, 'مفيش تحميل مسبق للصور');
+  assert(a.indexOf("loading=\"lazy\"") > 0, 'الصور مش lazy');
+  return 'تحميل مسبق · lazy';
 });
