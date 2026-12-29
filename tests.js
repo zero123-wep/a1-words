@@ -1511,13 +1511,16 @@ check('مفيش رقم هندي في placeholder أو aria-label أو title (ق�
 });
 
 /* ---------- نظام أرقام واحد: fmt لاتينية ---------- */
-check('fmt بقت لاتينية وfmtLat نفسها (نظام واحد)', () => {
-  assert(/const fmt = \(n\) => \{[^}]*toLocaleString\('en-US'\)/.test(html), 'fmt لسه مش en-US');
-  assert(/const fmtLat = fmt;/.test(html), 'fmtLat مش مساوية لـfmt');
+check('b398: أرقام عربية-هندية في الواجهة + لاتيني للإصدارات والـIDs', () => {
+  /* قرار المستخدم ٢٩/١٢: كل رقم في واجهة عربية عربي-هندي بفاصل «٬»، واللاتيني للإصدارات والـIDs بس */
+  assert(html.indexOf("const AR_D = '٠١٢٣٤٥٦٧٨٩';") >= 0, 'جدول الأرقام العربية مش موجود');
+  assert(/const fmt = \(n\) => \{[\s\S]{0,220}?AR_D\[\+d\]/.test(html), 'fmt مش بتحوّل لعربي-هندي');
+  assert(html.indexOf("replace(/,/g, '٬')") >= 0, 'فاصل الآلاف «٬» مش موجود');
+  assert(html.indexOf("const fmtLat = (n) => {") >= 0 && html.indexOf("toLocaleString('en-US'); };") >= 0, 'fmtLat مش لاتينية صريحة');
   assert(html.indexOf("'٩٩+'") < 0, 'شارة «٩٩+» لسه هندي');
   /* ٢٨ ديسمبر: رقم الشارة اتشال من شريط التنقّل — كان بيعدّ كلمات الدفتر والمستخدم قراه «أخطاء جمل» */
   assert(!/k === 'book' && bc/.test(html), 'شارة العدد رجعت للشريط');
-  return 'fmt=en-US · fmtLat=fmt · مفيش رقم على الشريط';
+  return 'fmt=عربي-هندي بفاصل ٬ · fmtLat=لاتيني · مفيش رقم على الشريط';
 });
 
 /* ---------- «مفيش كلمات» مع وجود كلمات ---------- */
@@ -7045,4 +7048,20 @@ check('b397: كل مهارة ليها فيديو — السبع مهارات ك�
   assert(withV === u.length, 'وحدات من غير فيديو: ' + (u.length - withV) + ' من ' + u.length);
   assert(a.indexOf("if (k === 'word')") > 0, 'احتياطي UVID لدروس الكلمات مش موجود');
   return need.length + '+2 مهارة مسدودة · ' + withV + '/' + u.length + ' وحدة بفيديو';
+});
+
+check('b405: videoForLesson بترجّع فيديو الوحدة لدروس الكلمات + مفيش بادئة حرف في الاختيارات', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = (a.match(/function videoForLesson\(k, id\) \{[\s\S]*?\n\}/) || [])[0] || '';
+  assert(fn.indexOf("if (k === 'word')") > 0, 'فرع دروس الكلمات مش موجود في videoForLesson');
+  assert(/UVID\[key\]/.test(fn) && /replace\(\/\^u\/i/.test(fn), 'مفيش تطبيع لمعرّف الوحدة (u1 → 1)');
+  const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  let bad = 0;
+  Object.keys(B).forEach((k) => ((B[k] || {}).exercises || []).forEach((e) => ((e || {}).items || []).forEach((it) => {
+    if (!it) return;
+    (it.options || []).forEach((o) => { if (/^[a-dA-D]\)\s/.test(String(o))) bad++; });
+    if (typeof it.answer === 'string' && /^[a-dA-D]\)\s/.test(it.answer)) bad++;
+  })));
+  assert(bad === 0, 'بادئة حرف لسه في ' + bad + ' خيار');
+  return 'فرع word موجود · صفر بادئة حرف';
 });

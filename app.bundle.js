@@ -7,9 +7,16 @@ const el = (html) => { const d = document.createElement('div'); d.innerHTML = ht
    لاتيني للنسخ وA1 و2/2 بس. متغيّرهاش من غير موافقته. */
 /* التنسيق الوحيد للأرقام في الواجهة: عربي-هندي بالكامل، والصفر «٠» زي باقي الأرقام */
 /* fmt بيرجّع لاتيني كقيمة خام، وبعد الرسم بيحوّل هندي في الواجهة العربية (قاعدة الأرقام فوق) */
-const fmt = (n) => { const v = Number(n) || 0; return v.toLocaleString('en-US'); };
+/* b404: قرار المستخدم (٢٩/١٢) — كل رقم في واجهة عربية عربي-هندي مع فاصل آلاف «٬».
+   الإصدارات والـIDs بتستخدم fmtLat (لاتيني) — الحارس b398 بيتأكد. */
+const AR_D = '٠١٢٣٤٥٦٧٨٩';
+const fmt = (n) => {
+  const v = Number(n) || 0;
+  return v.toLocaleString('en-US').replace(/,/g, '٬').replace(/[0-9]/g, (d) => AR_D[+d]);
+};
+/* لاتيني صريح: الإصدارات · الـIDs · السياق الإنجليزي */
+const fmtLat = (n) => { const v = Number(n) || 0; return v.toLocaleString('en-US'); };
 /* أرقام لاتينية للأرقام الكبيرة على الشاشة — ٥ و٠ الهنديين بيتلخبطوا في خط Cairo */
-const fmtLat = fmt;   /* اسم قديم — نفس الدالة، مفيش نظامين */
 /* b154: العدادات اللي جوّه جملة عربية بأرقام هندية */
 const fmtAr = (n) => String(Number(n) || 0).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 /* أي نسبة في الواجهة: رقم، أو «—» لو القيمة مش معروفة — عمرها ما تطلع فاضية قبل علامة النسبة */
@@ -8252,7 +8259,14 @@ function videoForLesson(k, id) {
   /* b395: دروس الكلمات — فيديو الوحدة نفسه (UVID) لما جدول TVID مالوش مدخل.
      قبل كده كانت بترجع null كأن مفيش فيديو، والفيديو موجود في UVID لكل الـ٤٥ وحدة. */
   if (k === 'word') {
-    const un = (lesson && lesson.units && lesson.units.length) ? String(lesson.units.slice().sort((a, b) => (+a) - (+b))[0]) : '';
+    /* b405: لازم ترجّع الفيديو لكل اللي بينادي عليها (بلاطة الشرح كمان) — مش شاشة الشرح بس.
+       والوحدة ممكن تيجي «u1» أو 1، فالتطبيع قبل البحث في UVID. */
+    let us = (lesson && lesson.units && lesson.units.length) ? lesson.units.slice().sort((a, b) => (+a) - (+b)) : [];
+    if (!us.length) {
+      try { const inf = (typeof lessonInfo === 'function') ? lessonInfo(k, id) : null; const r = inf && inf.ref && inf.ref.u; if (r) us = [r.n != null ? r.n : r]; } catch (e) {}
+    }
+    let un = '';
+    for (const u of us) { const key = String(u).replace(/^u/i, ''); if (UVID[key]) { un = key; break; } }
     const uv = un ? UVID[un] : null;
     if (uv && (uv.url || uv.videoId)) return { source: 'yt', url: uv.url, videoId: ytId(uv), title: uv.title || '', channel: uv.channel || '', durationSec: uv.durationSec || 0, unit: un, cardLabel: 'شرح عربي للوحدة' };
   }
@@ -21243,10 +21257,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.685';
+const APP_VER = '5.687';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '9408b1a2';
+const BUILD_SHA = '1fb776e0';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
