@@ -5358,3 +5358,10 @@ check('b201/٣٣: عدّاد drillHtml في الجلسة بيقيس على ال�
   assert(src.indexOf("i: sess.i, total: sess.q.length, attr: 'data-qopt'") < 0, 'العدّاد القديم لسه موجود');
   return 'العدّادين على ١٠';
 });
+
+/* ===== b202 ===== */
+check('b202/٣٣: شريحة الستريك بتختفي وهي صفر', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('${sess.combo ? `<span class="chip" style="background:var(--tint-amber)') >= 0, 'شريحة الستريك لسه بتظهر بصفر');
+  return 'الصفر مش بيتعرض';
+});

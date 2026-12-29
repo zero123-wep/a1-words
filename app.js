@@ -2382,7 +2382,7 @@ function screenSession() {
     <div class="between" style="margin-bottom:10px">
       <span class="chip">${sess.kind === 'learn' ? 'كلمة' : 'كارت'} ${fmt(sessPos())} من ${fmt(sessAll())}</span>
       <span class="chip ${it.teach ? 'pill-grad' : ''}">${it.teach ? 'كلمة جديدة' : label}</span>
-      <span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${fmt(sess.combo)}</span>
+      ${sess.combo ? `<span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${fmt(sess.combo)}</span>` : ''}
     </div>
     <div style="height:6px;border-radius:var(--r-pill);background:var(--track);overflow:hidden;margin-bottom:14px">
       <i style="display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--violet),var(--mint));width:${Math.min(100, Math.round(((sessPos() - 1) / sessAll()) * 100))}%;transition:width .4s"></i>
@@ -18635,7 +18635,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.481';
+const APP_VER = '5.482';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
