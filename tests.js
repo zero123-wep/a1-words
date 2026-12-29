@@ -517,7 +517,8 @@ check('دفتر الأخطاء: العدّاد بيعدّ غلطات حقيقي�
 check('دفتر الأخطاء: كل نداء bookAdd بيمرر الحقول (مفيش نداء بالكلمة بس)', () => {
   const after = APP_SRC.slice(APP_SRC.indexOf('function bookAdd(id, info)'));
   const all = (after.match(/bookAdd\(/g) || []).length - 1;
-  const withObj = (after.match(/bookAdd\([^,]+,\s*(\{|extra)/g) || []).length;
+  /* b174: نداء بمفتاح جملة وبياخد كائن الحقول من متغير _info — مقبول */
+  const withObj = (after.match(/bookAdd\([^,]+,\s*(\{|extra|_info)/g) || []).length;
   assert(all > 0, 'مفيش نداءات');
   assert(all === withObj, 'فيه ' + (all - withObj) + ' نداء من غير كائن الحقول من ' + all);
   return all + ' نداء · كلهم بكائن';
@@ -2306,7 +2307,8 @@ check('b32: خطة النهاردة من المستحق فعلًا مش رقم �
   const fn = (src.match(/function todayPlan\(\) \{[\s\S]*?\n\}\n/) || [])[0];
   assert(fn, 'مفيش todayPlan');
   assert(/dueWords\(\)\.length/.test(fn) && /bookCount\(\)/.test(fn) && /staleWords\(\)/.test(fn), 'الخطة مش بتقرا المستحق/الدفتر/اللي هتنساه');
-  assert(/target: due \+ fresh/.test(fn), 'الهدف مش مستحق + جديد');
+  /* b171: المقام بقى هدف النهاردة الثابت — قرار المستخدم إن «١٠ من ١٠» مش «١٠ من ١٩» */
+  assert(/target: Math\.max\(1, sessionWords\(\)\)/.test(fn), 'المقام مش هدف النهاردة الثابت');
   const home = (src.match(/function screenHome\(\) \{[\s\S]*?\n\}\n/) || [])[0];
   assert(home && /plan\.due/.test(home) && /plan\.mistakes/.test(home) && /plan\.stale/.test(home), 'الكارت مش بيعرض التلاتة');
   assert(home.indexOf('هدفك النهاردة ') < 0, 'لسه بيعرض «هدفك النهاردة» كرقم ثابت');
@@ -4733,4 +4735,12 @@ check('b164: الترجمة مرتبطة بالسؤال النهائي (مش ب�
   assert(/_arOut = await talkArForQ\(_q\)/.test(src), 'المسار مش موصول');
   assert(!/_arOut = '';/.test(src), 'لسه بيشيل السطر العربي');
   return 'سؤال نهائي + ترجمة';
+});
+
+check('b171: مقام الجلسة ثابت من أولها لآخرها', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/total: steps\.length/.test(src), 'مفيش total وقت البناء');
+  assert(/RUN\.total \|\| RUN\.steps\.length/.test(src), 'العرض مش بيقرا total');
+  assert(!/من \$\{fmt\(RUN\.steps\.length\)\}/.test(src), 'لسه بيعرض طول الخطوات الحالي');
+  return 'total ثابت';
 });

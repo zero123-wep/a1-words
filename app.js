@@ -1356,12 +1356,13 @@ function runGo(r) {
 function runResumeCard() {
   if (!RUN || RUN.done || !RUN.steps || !RUN.steps.length) return '';
   if (RUN.kind === 'daily') return '';
-  const at = Math.min(RUN.i + 1, RUN.steps.length);
+  const tot = RUN.total || RUN.steps.length;
+  const at = Math.min(RUN.i + 1, tot);
   return `<button id="resumeBtn" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:14px 16px;border-radius:var(--r-card);border:1px solid var(--tint-violet-line);background:var(--tint-violet);color:var(--on-violet);font-family:inherit;cursor:pointer;text-align:right">
     <span class="row" style="gap:10px;align-items:center">
       <span style="display:inline-flex;width:34px;height:34px;border-radius:var(--r-card);align-items:center;justify-content:center;background:var(--surface2);border:1px solid var(--tint-violet-line)">${ico('play', 15)}</span>
       <span><b style="font-size:13.5px;display:block">افتح ${runLabel(RUN)}</b>
-      <span style="font-size:11px;font-weight:700;opacity:.85">واقف عند ${fmt(at)} من ${fmt(RUN.steps.length)}</span></span>
+      <span style="font-size:11px;font-weight:700;opacity:.85">واقف عند ${fmt(at)} من ${fmt(tot)}</span></span>
     </span>
     <span style="display:inline-flex;opacity:.75">${ico('chev', 16)}</span>
   </button>`;
@@ -1826,7 +1827,8 @@ function todayPlan() {
   const stale = staleWords();
   const cap = Math.max(1, Number(S.goal) || 20);
   const fresh = Math.max(0, Math.min(sessionWords(), cap - due));
-  return { due: due, mistakes: mistakes, stale: stale, fresh: fresh, cap: cap, target: due + fresh };
+  /* b171: المقام = هدف النهاردة الثابت (مش due+fresh اللي بيتغير بعد كل جلسة) */
+  return { due: due, mistakes: mistakes, stale: stale, fresh: fresh, cap: cap, target: Math.max(1, sessionWords()) };
 }
 function homeLineNums() {
   const todayN = studiedToday();
@@ -1987,8 +1989,8 @@ function screenHome() {
   const dq = dueWords().length;
   const dw = dailyWord();
   const today = new Date().toLocaleDateString('ar-EG-u-nu-arab', { weekday: 'long', day: 'numeric', month: 'long' }).replace('،', '');
-  const stepNow = live ? Math.min(RUN.i + 1, RUN.steps.length) : 0;
-  const stepAll = live ? RUN.steps.length : 0;
+  const stepNow = live ? Math.min(RUN.i + 1, (RUN.total || RUN.steps.length)) : 0;
+  const stepAll = live ? (RUN.total || RUN.steps.length) : 0;
   const planPct = Math.round((unitsDone / UNITS.length) * 100);
 
   return `<div class="screen">
@@ -4497,7 +4499,7 @@ function buildDaily() {
     if (wc[i]) steps.push(...wc[i]);
     if (sc[i]) steps.push(...sc[i]);
   }
-  return { kind: 'daily', u, c, steps, i: 0, ok: 0, picked: null, built: [], done: false };
+  return { kind: 'daily', u, c, steps, total: steps.length, i: 0, ok: 0, picked: null, built: [], done: false };
 }
 
 /* ---------- اختبار الوحدة ---------- */
@@ -5301,7 +5303,7 @@ function startUnitDrill(k, n) {
   if (pool.length < 3) pool = drillPool(k);
   if (!pool.length) { toast('الدرس ده لسه بيتضاف'); return; }
   const steps = shuffleIn(pool).slice(0, Math.min(8, Math.max(3, pool.length)));
-  RUN = { kind: 'drill', sk: k, u, steps, i: 0, ok: 0, picked: null, built: [], done: false };
+  RUN = { kind: 'drill', sk: k, u, steps, total: steps.length, i: 0, ok: 0, picked: null, built: [], done: false };
   go('drill', { k });
 }
 /* ================= تحقق النطق الحقيقي (Web Speech API) ================= */
@@ -13276,7 +13278,18 @@ function lfOpenCheck(txt, st) {
   /* الموديل فوق المحلي: لو رجّع حكم هو اللي يتقال، ولو وقع المحلي هو اللي يتقال */
   if (typeof aiOnline !== 'function' || !aiOnline()) { local(); return; }
   LF.openChecking = true; LF.res = null; render();
+  /* b172: مهلة قصيرة — مفيش انتظار صامت لسلسلة المزوّدين (429 ورا بعضها) */
+  let _settled = false;
+  const _t = setTimeout(() => {
+    if (_settled) return;
+    _settled = true;
+    try { LF.openChecking = false; } catch (e) {}
+    try { toast('بنراجع محليًا'); } catch (e) {}
+    local();
+  }, 2500);
   aiOpenReview(txt, st.ar || '').then((r) => {
+    if (_settled) return;
+    _settled = true; clearTimeout(_t);
     if (!r) {
       /* كل المزوّدين رفضوا: القواعد المحلية هي اللي بتحكم وتكمّل — مفيش استسلام */
       local();
@@ -13296,7 +13309,7 @@ function lfOpenCheck(txt, st) {
     /* الموديل هو الحكم: لو قال «تمام» بنمشي بقوله، والقواعد المحلية ملاحظات.
        المحلي ما يسبقش الموديل — مكانه آخر السلسلة بس. */
     finish(r.ok && hard.length === 0 ? true : r.ok, notes, 'ai');
-  }).catch(() => local());
+  }).catch(() => { if (_settled) return; _settled = true; clearTimeout(_t); local(); });
 }
 function lfCheck() {
   /* b71: الخانة فاضية = مفيش إجابة، مفيش تصحيح ومفيش تسجيل في الدفتر */
@@ -13371,13 +13384,19 @@ function lfCheck() {
       const cand = [st.w && st.w.id, it.w && it.w.id, it.id, it.word && it.word.id, st.id].filter((x) => x != null);
       let wid = cand.find((x) => WORDS.some((w) => String(w.id) === String(x)));
       if (wid == null && it.en) { const m = WORDS.filter((w) => w.en === it.en)[0]; if (m) wid = m.id; }
-      if (wid != null) bookAdd(wid, {
+      /* b174: غلطة «رتّب الكلمات»/الكتابة مالهاش معرّف كلمة — بتتسجل بمفتاح الجملة */
+      const _info = {
         q: String(st.ar || it.q || st.q || '').slice(0, 300),
         said: String(txt || '').slice(0, 300),
         right: String(it.en || st.model || st.say || '').slice(0, 300),
         kind: st.t === 'order' ? 'ترتيب' : 'قاعدة',
         reason: String(it.why || st.why || '').slice(0, 300)
-      });
+      };
+      if (wid != null) bookAdd(wid, _info);
+      else if (String(_info.right || _info.said || '').trim()) {
+        const _k2 = 's:' + String(_info.right || _info.said).slice(0, 40);
+        bookAdd(_k2, _info);
+      }
     }
   } catch (e) { failNote('تصحيح الكتابة', e); }
   LF.res = ok; if (ok) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
@@ -17737,7 +17756,7 @@ function gsStart(force) {
   try { clearTimeout(GST_TIMER); } catch (e2) {}
   GST_TIMER = setTimeout(() => {
     try { if (GST && GST.state === 'busy') { GST = { story: gsFallback(), state: 'ok', fallback: true }; render(); } } catch (e2) {}
-  }, 10000);
+  }, 2500);
   if (!route || route.name !== 'genstory') go('genstory');
   gsTry(0);
 }
@@ -17773,7 +17792,7 @@ function screenGenStory() {
       <div class="card" style="padding:20px;margin-top:8px;text-align:center">
         <span class="wico" style="width:52px;height:52px;margin:0 auto">${ico('book', 24)}</span>
         <p class="h1" style="font-size:18px;margin-top:10px">بكتبلك قصة جديدة</p>
-        <p class="sub" style="margin-top:6px">من الكلمات اللي اتعلمتها انت. ثانية واحدة…</p>
+        <p class="sub" style="margin-top:6px">من الكلمات اللي اتعلمتها انت. لو النت بطيء بنكتبها محليًا على طول.</p>
       </div></div>`;
   }
   const st = GST.story;
