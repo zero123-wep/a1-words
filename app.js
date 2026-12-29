@@ -503,6 +503,18 @@ function markBooted() {
   try { if (typeof bookRekey === 'function') bookRekey(); } catch (e) { failNote('إعادة مفتاح الدفتر', e); }
   if (PENDING_SAVE) { PENDING_SAVE = false; try { save(); } catch (e) {} }
 }
+/* b186: تصفير الحساب من مكان واحد — كل حقل خاص بالحساب بيتمسح، مش الكلمات بس.
+   كان XP وnewToday وسجلات تانية بتفضل من الحساب القديم. */
+function resetAccountState() {
+  try {
+    S.words = {}; S.mistakes = {}; S.xp = 0; S.streak = 0; S.days = {}; S.lastDay = null;
+    S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.resetAt = 0; S.skBackfilled = 0;
+    S.errs = []; S.name = '';
+    ['newToday', 'sentDone', 'bookDeleted', 'bookReco', 'reco', 'recoSeen', 'diag', 'listen', 'vids', 'badges', 'seen', 'lfRuns', 'lastSeen', '_pushStuck', '_lastPush'].forEach((k) => { try { delete S[k]; } catch (e) {} });
+    S.xpFloor = 0; S._xpFloor = 0;
+    return true;
+  } catch (e) { failNote('تصفير الحساب', e); return false; }
+}
 function save() {
   /* قبل الإقلاع: ممنوع نكتب فوق تقدّم المستخدم، بس ممنوع كمان نضيّع الكتابة —
      بنسجّلها وننفّذها أول ما الإقلاع يخلص. */
@@ -1953,7 +1965,8 @@ function roundLine() {
     const rounds = Math.max(1, Math.ceil(wTotal / per));
     const seen = RUN.steps.slice(0, Math.min(RUN.i + 1, RUN.steps.length)).filter((s) => s.sec === 'word').length;
     const round = Math.min(rounds, Math.max(1, Math.ceil(seen / per)));
-    return 'الجولة ' + fmt(round) + ' من ' + fmt(rounds) + ' النهاردة';
+    /* b186: المقام كان بيتغيّر مع الخطة ومش واضح معناه — بنقول الجولة الحالية بس */
+    return 'الجولة ' + fmt(round);
   } catch (e) { return ''; }
 }
 function screenHome() {
@@ -1974,10 +1987,10 @@ function screenHome() {
   const goalMet = planDone > 0 && planDone >= plan.target;
   const heroBig = plan.due
     ? fmt(plan.due) + ' كلمة مستحقة'
-    : (freshN ? fmt(freshN) + ' كلمة جديدة النهاردة' : 'كمّل من حيث وقفت');
+    : (freshN ? cnt(freshN, 'word') + ' جديدة النهاردة' : 'كمّل من حيث وقفت');
   /* الأرقام كلها في الشرائح فوق — السطر هنا بيقول الخطوة الجاية بس، مفيش تكرار */
   const heroSub = plan.due
-    ? (freshN ? 'وبعدها ' + fmt(freshN) + ' كلمة جديدة' : 'مراجعة النهاردة كلها')
+    ? (freshN ? 'وبعدها ' + cnt(freshN, 'word') + ' جديدة' : 'مراجعة النهاردة كلها')
     : (freshN ? 'من كلمات جديدة لسه ما شفتهاش' : 'من اللي خلصته قبل كده');
 
   /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
@@ -2052,13 +2065,13 @@ function screenHome() {
         <div style="text-align:center"><div style="position:relative;width:72px;height:72px;margin:0 auto">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
           <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span>${fmt(goalPct)}%</span></div>
-        </div><div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${ltr(fmt(planDone))} من ${ltr(fmt(plan.target))} النهاردة</div></div>
+        </div><div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${ltr(fmt(Math.min(planDone, plan.target)))} من ${ltr(fmt(plan.target))} النهاردة</div></div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
       <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'} ${ico('arrow', 19)}</button>
     </div>
 
-    ${homeRecoCard()}
+    ${(function () { try { const _r = S.bookReco; return (_r && _r.unit) ? bookRecoCard() : homeRecoCard(); } catch (e) { return homeRecoCard(); } })()}
 
     <div class="grid2" style="margin-top:12px">
       <button class="card" data-go="skills" style="padding:14px 16px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%">
@@ -2679,16 +2692,17 @@ function screenQuizPicker() {
       <div class="glow"></div>
       <div class="between" style="position:relative">
         <div style="text-align:right">
-          <div class="kbd" style="font-weight:800">اختبار شامل</div>
+          <div class="row" style="gap:8px;align-items:center">
+            <span style="font-size:16px;font-weight:800;line-height:1.3">اختبار شامل</span>
+            <span class="qbadge">${allBest ? fmt(allBest) + '%' : 'جديد'}</span>
+          </div>
           <div style="font-family:Manrope;font-size:34px;font-weight:800;letter-spacing:1.5px;margin-top:2px">${fmtLat(allN)} <span style="font-size:13px;color:var(--violet);font-family:Cairo;letter-spacing:0">سؤال</span></div>
           <div class="kbd" style="margin-top:4px">${quizScopeText('__all__', true)}</div>
         </div>
-        <div class="qbadge">${allBest ? fmt(allBest) + '%' : 'جديد'}</div>
       </div>
       ${bc ? `<div class="qnote" style="margin-top:12px">${ico('book',14)} بيركز على ${cnt(bc, 'mistake')} من دفتر الأخطاء</div>` : ''}
-      <div class="row" style="gap:6px;margin-top:12px;justify-content:center;flex-wrap:wrap">
-        ${[1, 2, 3].map((r) => `<span class="rtag">${ROUND_INFO[r][0]}</span>`).join('')}
-      </div>
+      <!-- b187: «سهل · متوسط · صعب» شكلها كان أزرار ومش بتستجيب — دي وصف، مش اختيار -->
+      <p class="kbd" style="margin-top:12px;text-align:center;font-size:11.5px">${bdi([1, 2, 3].map((r) => ROUND_INFO[r][0]).join(' · '))}</p>
       <button class="btn primary full" data-quiz="__all__" style="margin-top:14px;padding:17px">ابدأ الاختبار الشامل</button>
     </div>
 
@@ -2866,11 +2880,36 @@ function bookRecoSig(entries) {
     return (entries || []).map((e) => e.id + ':' + (e.n || 0) + ':' + (e.t || 0)).join('|');
   } catch (e) { return ''; }
 }
+/* توصية محلية من غلطة/غلطتين: الوحدة اللي فيها الكلمة، والسبب من الصف نفسه */
+function bookRecoLocal(entries) {
+  try {
+    const out = [];
+    (entries || []).forEach((e) => {
+      const w = BYID[String(e.id)] || WORDS.filter((x) => String(x.en || '').toLowerCase() === String(e.right || '').toLowerCase())[0];
+      let unit = 0;
+      if (w) {
+        const u = UNITS.filter((uu) => (uu.words || []).indexOf(w.id) > -1)[0];
+        if (u) unit = Number(u.n) || 0;
+      }
+      if (unit && out.indexOf(unit) < 0) out.push(unit);
+    });
+    const unit = out[0] || 0;
+    if (!unit) return null;
+    const ev = (entries || []).slice(0, 2).map((e) => ({ said: String(e.said || '').slice(0, 120), right: String(e.right || '').slice(0, 120) }));
+    return { unit: unit, title: 'وحدة ' + fmt(unit), why: 'غلطة محفوظة في دفترك — الدرس ده بيغطي الكلمة دي', evidence: ev, at: Date.now(), n: (entries || []).length, sig: bookRecoSig(entries), local: 1 };
+  } catch (e) { return null; }
+}
 async function bookRecoRun(force) {
   try {
     if (typeof aiCall !== 'function') return null;
     const entries = bookRecoEntries();
-    if (entries.length < 3) return null;
+    /* b186: غلطة واحدة كفاية — بنرشّح الدرس من الوحدة اللي الكلمة بتاعتها فيها، من غير موديل */
+    if (entries.length && entries.length < 3) {
+      const loc = bookRecoLocal(entries);
+      if (loc) { S.bookReco = loc; try { save(); } catch (e) {} }
+      return loc;
+    }
+    if (!entries.length) return null;
     const prev = S.bookReco || null;
     const sig = bookRecoSig(entries);
     /* نفس الغلطات + لسه في المدة → نستخدم اللي عندنا؛ غلطات مختلفة → نجيب توصية جديدة */
@@ -2887,6 +2926,10 @@ async function bookRecoRun(force) {
 let BOOK_RECO_BUSY = false;
 /* b183: سبب التوصية لازم يبقى وصف نمط بالعربي — أي جملة إنجليزي جواه بتتشال،
    لأن الجملتين بتتعرضوا في سطرين ثابتين تحت («متقولش» و«قول») مش جوه السبب. */
+/* b184: جملة إنجليزي = أرقام لاتينية. النص المتخزن ساعات فيه أرقام هندية (اتكتبت من واجهة عربية). */
+function enDigits(t) {
+  try { return String(t == null ? '' : t).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0)); } catch (e) { return String(t || ''); }
+}
 function recoWhyAr(t) {
   try {
     let out = String(t || '');
@@ -2909,8 +2952,8 @@ function bookRecoCard() {
     <div class="between"><b style="font-size:13.5px">ابدأ بكده</b><span class="kbd" style="font-size:11.5px">من آخر ${fmt(Number(r.n || BOOK_RECO_N))} غلطة</span></div>
     <p style="margin-top:8px;font-size:13px;font-weight:700;line-height:1.8">${escH(recoWhyAr(r.why))}</p>
     ${ev.length ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">${ev.map((e) => `<div style="font-size:12.5px;line-height:1.9">
-      <div><span class="kbd">متقولش: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:700">${escH(e.said)}</bdi></div>
-      ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success)">${escH(e.right)}</bdi></div>` : ''}
+      <div><span class="kbd">متقولش: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:700">${escH(enDigits(e.said))}</bdi></div>
+      ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success)">${escH(enDigits(e.right))}</bdi></div>` : ''}
     </div>`).join('')}</div>` : ''}
     <button class="btn full" data-go="u/${fmt(r.unit)}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none">افتح الدرس ${ico('arrow', 16)}</button>
   </div>`;
@@ -2939,8 +2982,8 @@ function bookSentenceRows() {
       const right = bookTxt(e.right || e.c);
       return `<div style="padding:10px 0;border-top:1px solid var(--line)">
         <div class="between" style="gap:8px"><span class="kbd" style="font-size:11.5px">${bdi(kind)}</span><span class="kbd" style="font-size:11px">${fmt(Number(e.c || 1))}×</span></div>
-        ${said && said !== BOOK_UNKNOWN ? `<div style="margin-top:6px;font-size:12.5px;line-height:1.7"><span class="kbd">كتبت: </span><span class="en" dir="ltr">${escH(said)}</span>${bookArOf(said)}</div>` : ''}
-        ${right && right !== BOOK_UNKNOWN ? `<div style="margin-top:3px;font-size:12.5px;line-height:1.7"><span class="kbd">الصح: </span><span class="en" dir="ltr">${escH(right)}</span>${bookArOf(right)}</div>` : ''}
+        ${said && said !== BOOK_UNKNOWN ? `<div style="margin-top:6px;font-size:12.5px;line-height:1.7"><span class="kbd">كتبت: </span><span class="en" dir="ltr">${escH(enDigits(said))}</span>${bookArOf(said)}</div>` : ''}
+        ${right && right !== BOOK_UNKNOWN ? `<div style="margin-top:3px;font-size:12.5px;line-height:1.7"><span class="kbd">الصح: </span><span class="en" dir="ltr">${escH(enDigits(right))}</span>${bookArOf(right)}</div>` : ''}
         ${(e.reason && e.reason !== BOOK_UNKNOWN) ? `<div class="kbd" style="margin-top:3px;font-size:11.5px">${bdi(e.reason)}</div>` : ''}
       </div>`;
     }).join('');
@@ -3375,11 +3418,7 @@ function resetForNewAccount() {
     S._backupAt = Date.now();
     /* الحساب الجديد بياخد تاريخ بداية جديد — تاريخ الخطة القديم مايتسرّبش */
     S.created = todayKey();
-    S.words = {}; S.mistakes = {}; S.xp = 0; S.streak = 0; S.days = {}; S.lastDay = null;
-    S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.resetAt = 0; S.skBackfilled = 0;
-    /* b165: سجل التشخيص بتاع الحساب القديم مايتورّثش */
-    S.errs = [];
-    S.name = '';
+    resetAccountState();
     try { clearSess(); } catch (e) { failNote('تصفير الحساب', e); }
     try { clearRun(); } catch (e) { failNote('تصفير الحساب', e); }
     try { S.owner = currentUid() || ''; } catch (e) { failNote('تصفير الحساب', e); }
@@ -3503,10 +3542,7 @@ function mergeDo(kind) {
     S._backupAt = Date.now();
   } catch (e) { failNote('دمج الحساب', e); }
   /* الحساب هو المرجع: كل حاجة خاصة بالحساب تتمسح، مش الكلمات بس */
-  S.words = {};
-  S.mistakes = {};
-  S.xp = 0; S.streak = 0; S.days = {}; S.lastDay = null;
-  S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.resetAt = 0;
+  resetAccountState();
   CloudSync.merge(rows);
   MERGE = null;
   save();
@@ -18488,7 +18524,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.467';
+const APP_VER = '5.469';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

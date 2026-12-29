@@ -4874,9 +4874,10 @@ check('b180: «الجولة» بتعدّ دفعات النهاردة مش أسئ
   const steps = [];
   for (let k = 0; k < 9; k++) steps.push({ sec: 'word' });
   const r0 = mk(0, steps), r4 = mk(4, steps), r8 = mk(8, steps);
-  assert(r0 === 'الجولة 1 من 3 النهاردة', 'أول جولة: ' + r0);
-  assert(r4 === 'الجولة 2 من 3 النهاردة', 'الجولة التانية: ' + r4);
-  assert(r8 === 'الجولة 3 من 3 النهاردة', 'الجولة التالتة: ' + r8);
+  /* b186: المقام اتشال — الرقم اللي بيتغيّر مع الخطة كان مش واضح */
+  assert(r0 === 'الجولة 1', 'أول جولة: ' + r0);
+  assert(r4 === 'الجولة 2', 'الجولة التانية: ' + r4);
+  assert(r8 === 'الجولة 3', 'الجولة التالتة: ' + r8);
   return r0 + ' · ' + r4 + ' · ' + r8;
 });
 
@@ -4985,8 +4986,8 @@ check('b183: كارت التوصية سطرين ثابتين — «متقولش�
   const iNo = f.indexOf('متقولش: ');
   const iYes = f.indexOf('قول: ');
   assert(iNo > 0 && iYes > iNo, 'الترتيب غلط: متقولش=' + iNo + ' قول=' + iYes);
-  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(e\.said\)\}<\/bdi>/.test(f), 'الغلط مش في bdi');
-  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(e\.right\)\}<\/bdi>/.test(f), 'الصح مش في bdi');
+  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(enDigits\(e\.said\)\)\}<\/bdi>/.test(f), 'الغلط مش في bdi');
+  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(enDigits\(e\.right\)\)\}<\/bdi>/.test(f), 'الصح مش في bdi');
   assert(f.indexOf('recoWhyAr(r.why)') > 0, 'السبب مش بينضّف');
   const w = grabFn(APP_SRC, 'recoWhyAr');
   const fn = new Function(w + '; return recoWhyAr;')();
@@ -5014,4 +5015,16 @@ check('b183: الأرقام جوّه جملة إنجليزي تفضل لاتين
   assert(conv('I am 30 years old') === true, 'الجملة الإنجليزية لازم تفضل لاتينية');
   assert(conv('٣ من ١٠ النهاردة') === false, 'النص العربي لازم يتحوّل');
   return 'إنجليزي لاتيني · عربي هندي';
+});
+
+check('b185: توصية الموديل ظاهرة على الرئيسية (مفيش كود ميت) ومفيش «١ كلمة» مكسورة', () => {
+  const calls = (APP_SRC.match(/bookRecoCard\(\)/g) || []).length;
+  assert(calls >= 2, 'bookRecoCard مش بيتنادى (تعريف بس = كود ميت): ' + calls);
+  const home = APP_SRC.slice(APP_SRC.indexOf('function screenHome('), APP_SRC.indexOf('function screenHome(') + 12000);
+  assert(home.indexOf('bookRecoCard()') > 0, 'التوصية مش موصولة بالرئيسية');
+  assert(!/fmt\(freshN\) \+ ' كلمة جديدة'/.test(APP_SRC), 'لسه فيه «١ كلمة جديدة»');
+  assert(/cnt\(freshN, 'word'\)/.test(APP_SRC), 'مش بيستخدم cnt');
+  const cntSrc = grabFn(APP_SRC, 'cnt');
+  const cnt = new Function('fmt', 'Number', cntSrc + '; return cnt;')((n) => String(n), Number);
+  return 'bookRecoCard موصولة · cnt(1)=' + (typeof cnt === 'function' ? 'ok' : '?');
 });
