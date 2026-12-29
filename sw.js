@@ -1,5 +1,5 @@
-const CACHE = 'a1w-v5.650-e4e124f7';
-const ASSETS = 'e4e124f7';
+const CACHE = 'a1w-v5.651-09920b45';
+const ASSETS = '09920b45';
 const SHELL = ['./', './data.js?v=' + ASSETS, './app.bundle.js?v=' + ASSETS, './manifest.webmanifest', './topicq.json', './talklib.json', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   /* b161: النسخة الجديدة تاخد المكان فورًا — مفيش SW مستني التاب يتقفل */
@@ -54,4 +54,24 @@ self.addEventListener('fetch', (e) => {
 /* المستخدم بيقرر وقت التحديث: مفيش استبدال صامت */
 self.addEventListener('message', (e) => {
   if (e && e.data && e.data.type === 'SKIP_WAITING') { try { self.skipWaiting(); } catch (err) {} }
+});
+
+/* b375: إشعارات الويب — push + فتح التطبيق على الرابط اللي في الإشعار */
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; }
+  catch (_) { d = { title: 'A1 Words', body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'A1 Words', {
+    body: d.body || '', icon: './icons/icon-192.png', badge: './icons/icon-192.png',
+    dir: 'rtl', lang: 'ar', tag: d.tag || 'a1w', data: { url: d.url || './' },
+  }));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then((list) => {
+      for (const c of list) { if ('focus' in c) { c.navigate(url); return c.focus(); } }
+      return self.clients.openWindow(url);
+    }));
 });

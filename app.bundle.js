@@ -4477,6 +4477,60 @@ function screenNew() {
     ${seen ? '' : `<button class="btn ghost full" style="margin-top:14px" data-newseen="1">تمام، شفت الجديد</button>`}
   </div>`;
 }
+/* ===== b375: إشعارات الويب ===== */
+const PUSH_URL = 'https://lwidkpzpcfyncmhvwizr.supabase.co/functions/v1/push';
+const VAPID_PUBLIC = 'BFZLazEoAO-XyoEPoInAXCNmLo3xoEJLoYWFTnzaRhqFC609afBAoeVYrP_VRAUZ8iViGZnwUWzKG8aRWrWOqDY';
+const PUSH_ON_KEY = 'a1w_push_on';
+function pushB64(s) {
+  const pad = '='.repeat((4 - (s.length % 4)) % 4);
+  const t = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  const u = new Uint8Array(t.length);
+  for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+  return u;
+}
+function pushUid() {
+  let v = '';
+  try { v = localStorage.getItem('a1w-uid') || ''; } catch (e) {}
+  if (!v) {
+    try { v = (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('u-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10)); } catch (e) { v = 'u-' + Date.now(); }
+    try { localStorage.setItem('a1w-uid', v); } catch (e) {}
+  }
+  return v;
+}
+function pushSupported() {
+  try { return !!(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); } catch (e) { return false; }
+}
+function pushStateText() {
+  if (!pushSupported()) return 'المتصفح ده مش بيدعم الإشعارات.';
+  let perm = 'default';
+  try { perm = Notification.permission; } catch (e) {}
+  let on = '';
+  try { on = localStorage.getItem(PUSH_ON_KEY) || ''; } catch (e) {}
+  if (perm === 'denied') return 'الإشعارات مرفوضة من إعدادات المتصفح — لازم تسمح بها من هناك.';
+  if (perm === 'granted' && on) return 'الإشعارات شغالة على الجهاز ده.';
+  if (perm === 'granted') return 'مسموح — دوس الزرار عشان نكمّل التفعيل.';
+  return 'لسه مفعّلتش. دوس الزرار ووافق على الإشعارات.';
+}
+async function enablePush() {
+  if (!pushSupported()) return { ok: false, reason: 'unsupported' };
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') return { ok: false, reason: perm };
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(VAPID_PUBLIC) });
+  const j = sub.toJSON();
+  const r = await fetch(PUSH_URL, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'subscribe', user_id: pushUid(),
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      subscription: { endpoint: j.endpoint, keys: j.keys }
+    })
+  });
+  const out = await r.json();
+  if (out && out.ok) { try { localStorage.setItem(PUSH_ON_KEY, '1'); } catch (e) {} }
+  return out;
+}
 function screenSettings() {
   const cur = S.theme || 'light';
   const GOALS = [10, 20, 30, 45, 60];
@@ -4527,6 +4581,13 @@ function screenSettings() {
         <button class="btn primary full" style="margin-top:10px;padding:12px" id="impYes">استبدل بتقدم الملف</button>
         <button class="btn ghost full" style="margin-top:8px;padding:11px" id="impNo">إلغاء</button>
       </div>` : ''}
+      <div class="card" style="margin-top:10px;padding:var(--pad-card)">
+        <b style="font-size:13.5px">الإشعارات</b>
+        <p class="kbd" style="margin-top:6px;line-height:1.9">تذكير يومي قصير إن فيه كلمات مستحقة أو جلسة ناقصة.</p>
+        <button class="btn primary full" id="pushBtn" style="margin-top:10px;padding:12px">فعّل الإشعارات</button>
+        <p class="kbd" id="pushState" style="margin-top:8px;line-height:1.9">${pushStateText()}</p>
+        <p class="kbd" style="margin-top:6px;line-height:1.9;opacity:.85">على الآيفون: الإشعارات مش هتشتغل غير لما تضيف المنصة للشاشة الرئيسية.</p>
+      </div>
       <button class="btn ghost full" id="resetBtn" style="margin-top:10px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
       
       ${accountCard()}
@@ -20988,10 +21049,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.650';
+const APP_VER = '5.651';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'e4e124f7';
+const BUILD_SHA = '09920b45';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -22161,6 +22222,20 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       if (say) setTimeout(() => { if (!micOn()) speak(say); }, 300);
     }
   }
+  /* b375: زرار الإشعارات — لازم الندايا جوه ضغطة الزرار */
+  const pb = $('#pushBtn');
+  if (pb) pb.addEventListener('click', async () => {
+    const st = $('#pushState');
+    if (st) st.textContent = 'بيتفعّل…';
+    try {
+      const r = await enablePush();
+      if (r && r.ok) toast('الإشعارات اتفعّلت');
+      else if (r && r.reason === 'denied') toast('الإشعارات مرفوضة من المتصفح');
+      else if (r && r.reason === 'unsupported') toast('المتصفح مش بيدعم الإشعارات');
+      else toast('ماحصلش تفعيل — جرّب تاني');
+    } catch (e) { toast('ماحصلش تفعيل — جرّب تاني'); }
+    if (st) st.textContent = pushStateText();
+  });
   const rb = $('#resetBtn');
   if (rb) rb.addEventListener('click', () => {
     if (confirm('متأكد؟ هيمسح كل تقدمك.')) {
@@ -24692,8 +24767,10 @@ function gzSkillInit() {
   const pool = gzSkillPool(k);
   if (pool.length < 4) {
     gzBody(`<div class="gzq gzdone">
-      <p class="h1" style="text-align:center">اللعبة دي لسه مقفولة</p>
-      <p class="sub" style="text-align:center;margin-top:6px">لسه مخلصتش حلقة فيها تدريبات من النوع ده — البنود اللي في الحلقات اللي فتحتها مش كفاية.</p>
+      <p class="h1" style="text-align:center">${(k === 'rd' && gzSecTag() === 'zero') ? 'مفيش قصص قراءة في مستوى الصفر' : 'اللعبة دي لسه مقفولة'}</p>
+      <p class="sub" style="text-align:center;margin-top:6px">${(k === 'rd' && gzSecTag() === 'zero')
+        ? 'القصص كلها في مسار القراءة — حوّل القسم لـ«الكتاب» من صفحة الكلمات وتلاقيها.'
+        : 'لسه مخلصتش حلقة فيها تدريبات من النوع ده — البنود اللي في الحلقات اللي فتحتها مش كفاية.'}</p>
       <button class="btn primary full" data-go="skills" style="margin-top:14px">افتح المهارات</button>
     </div>`);
     return;

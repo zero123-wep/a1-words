@@ -6880,3 +6880,19 @@ check('b374: مفتاح القسم بيغيّر بنك كل لعبة', () => {
   });
   return '٥ بنوك';
 });
+
+check('b375: إشعارات الويب — push في sw، وزرار في الإعدادات، والكاش اتغيّر', () => {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert(/addEventListener\('push'/.test(sw), 'مفيش push handler');
+  assert(/showNotification\(/.test(sw), 'مفيش showNotification');
+  assert(/addEventListener\('notificationclick'/.test(sw), 'مفيش notificationclick');
+  assert(/clients\.openWindow/.test(sw), 'مفيش فتح التطبيق من الإشعار');
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/id="pushBtn"/.test(src), 'مفيش زرار الإشعارات');
+  assert(/function enablePush\(/.test(src) && /pushManager\.subscribe/.test(src), 'مفيش تفعيل فعلي');
+  assert(/\/functions\/v1\/push/.test(src), 'مفيش عنوان الدالة');
+  assert(/على الآيفون/.test(src), 'مفيش سطر الآيفون');
+  const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+  assert(/مفيش قصص قراءة في مستوى الصفر/.test(g), 'رسالة rd مش موضّحة');
+  return 'push + زرار + رسالة';
+});

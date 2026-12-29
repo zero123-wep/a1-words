@@ -1110,8 +1110,10 @@ function gzSkillInit() {
   const pool = gzSkillPool(k);
   if (pool.length < 4) {
     gzBody(`<div class="gzq gzdone">
-      <p class="h1" style="text-align:center">اللعبة دي لسه مقفولة</p>
-      <p class="sub" style="text-align:center;margin-top:6px">لسه مخلصتش حلقة فيها تدريبات من النوع ده — البنود اللي في الحلقات اللي فتحتها مش كفاية.</p>
+      <p class="h1" style="text-align:center">${(k === 'rd' && gzSecTag() === 'zero') ? 'مفيش قصص قراءة في مستوى الصفر' : 'اللعبة دي لسه مقفولة'}</p>
+      <p class="sub" style="text-align:center;margin-top:6px">${(k === 'rd' && gzSecTag() === 'zero')
+        ? 'القصص كلها في مسار القراءة — حوّل القسم لـ«الكتاب» من صفحة الكلمات وتلاقيها.'
+        : 'لسه مخلصتش حلقة فيها تدريبات من النوع ده — البنود اللي في الحلقات اللي فتحتها مش كفاية.'}</p>
       <button class="btn primary full" data-go="skills" style="margin-top:14px">افتح المهارات</button>
     </div>`);
     return;
