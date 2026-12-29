@@ -7068,8 +7068,9 @@ function courseStats(key) {
     words += c.words; ex += c.ex;
     if (blDone(id)) done++;
   });
-  const next = ids.filter((id) => !blDone(id))[0] || ids[0] || '';
-  return { ids: ids, n: ids.length, words: words, ex: ex, done: done, next: next };
+  /* لوحدة ٢٠: لو المسار خلص، next = '' (مش أول حلقة) — الشاشات بتعرض «خلصت» وبتراجع من الأول */
+  const next = ids.filter((id) => !blDone(id))[0] || '';
+  return { ids: ids, n: ids.length, words: words, ex: ex, done: done, next: next, finished: ids.length > 0 && done === ids.length };
 }
 /* آخر حلقة اتلمست — «كمّل من حيث وقفت» */
 function blLast() {
@@ -7101,16 +7102,19 @@ function screenCourses() {
   const T = wmBookStats();
   const last = blLast();
   const pct = T.n ? Math.round((T.done / T.n) * 100) : 0;
-  const startId = last || (courseStats(START_KEY).next || '');
+  const liveTracks = wmCourses().filter((c) => courseStats(c.key).n > 0);
+  const firstId = (liveTracks[0] && courseStats(liveTracks[0].key).ids[0]) || '';
+  const startId = last || (courseStats(START_KEY).next || '') || firstId;
+  const allDone = !!(T.n && T.done === T.n);
   return `<div class="screen"><div class="md">
-    <div class="head"><div><div class="h1">المهارات</div><div class="sub">${cnt(wmCourses().length, 'track')} — ${cnt(T.n, 'lesson')} · ${cnt(T.words, 'word')}</div></div></div>
+    <div class="head"><div><div class="h1">المهارات</div><div class="sub">${cnt(liveTracks.length, 'track')} — ${cnt(T.n, 'lesson')} · ${cnt(T.words, 'word')}</div></div></div>
     <div class="card" style="padding:16px">
       <div class="between"><b style="font-size:16px">${workMode() === 'book' ? 'تقدمك في الكتاب' : 'تقدمك في المسار'}</b><span class="kbd" style="font-size:16px">${T.done ? (fmt(T.done) + ' من ' + fmt(T.n)) : 'لسه ما بدأتش'}</span></div>
       ${T.done ? `<div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>` : ''}
       <p class="sub" style="margin-top:8px">${T.done ? (fmt(pct) + '٪ خلصت — ' + cnt(T.n - T.done, 'lesson') + ' فاضلة') : (cnt(T.n, 'lesson') + ' مستنية تبدأ')}</p>
-      <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة'}</button>
+      <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${allDone ? 'خلصت كل الحلقات · راجع من الأول' : (last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة')}</button>
     </div>
-    <div class="sect" style="margin:22px 0 14px"><span class="st">المسارات</span><span class="kbd">${fmt(wmCourses().length)} مسار</span></div>
+    <div class="sect" style="margin:22px 0 14px"><span class="st">المسارات</span><span class="kbd">${fmt(liveTracks.length)} مسار</span></div>
     <div class="col" style="gap:14px;padding-bottom:0">
       ${wmCourses().map((c) => {
         const st = courseStats(c.key);
@@ -7122,7 +7126,7 @@ function screenCourses() {
             <b style="font-size:15px;display:block">${c.name}</b>
             <span class="kbd" style="font-size:14px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')} · ${cnt(st.ex, 'q')}</span>
             ${st.done ? `<span class="wbar" style="margin:var(--sp) 0;height:6px;border-radius:99px;display:block;background:var(--line)"><i style="display:block;height:6px;border-radius:99px;width:${p2}%;background:var(--violet)"></i></span>` : ''}
-            <span class="kbd" style="font-size:14px;margin-top:var(--sp);display:block">التالي: ${blTitleHtml(st.next)}</span>
+            <span class="kbd" style="font-size:14px;margin-top:var(--sp);display:block">${st.finished ? 'خلصت المسار ✓' : 'التالي: ' + blTitleHtml(st.next)}</span>
           </span>
           ${ico('chev', 14)}
         </button>`;
@@ -7165,7 +7169,7 @@ function screenCourse(key) {
       return `<div class="card" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;margin-top:14px;opacity:.62">
         <span class="kbd" style="font-size:14px;min-width:28px">${fmt(Number(L.n) || 0)}</span>
         <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${blTitleHtml(id)}</b>
-          <span class="kbd" style="font-size:14px">🔒 يتفتح بعد الحلقة ${fmt(Number((all[prev] || {}).n) || 0)}</span></span>
+          <span class="kbd" style="font-size:14px;display:inline-flex;align-items:center;gap:6px">${ico('lock', 13)} يتفتح بعد الحلقة ${fmt(Number((all[prev] || {}).n) || 0)}</span></span>
       </div>`;
     }
     return `<button type="button" class="card" data-go="bl/${id}/0" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;margin-top:14px;font-family:inherit;color:var(--ink);cursor:pointer">
@@ -7184,7 +7188,9 @@ function screenCourse(key) {
     <p class="h1" style="font-size:20px">${c.name}</p>
     <p class="sub" style="margin-top:4px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')} · ${cnt(st.ex, 'q')}</p>
     <div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>
-    <button class="btn primary full" data-go="bl/${st.next}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} التالي: ${blTitleHtml(st.next)}</button>
+    ${st.n ? (st.finished
+      ? `<button class="btn primary full" data-go="bl/${st.ids[0]}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} خلصت المسار · راجع من الأول</button>`
+      : `<button class="btn primary full" data-go="bl/${st.next}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} التالي: ${blTitleHtml(st.next)}</button>`) : `<p class="sub" style="margin-top:12px">المسار ده لسه فاضي</p>`}
     <div class="sect" style="margin:16px 0 4px"><span class="st">كل الحلقات</span><span class="kbd">${cnt(st.n, 'lesson')}</span></div>
     ${st.ids.map(epRow).join('')}
   </div></div>`;
@@ -14027,7 +14033,7 @@ function screenBookLesson(id, at) {
       return `<div class="screen"><div class="md">
         <button class="backbtn" data-go="course" data-course="${escH(_ck)}">${ico('chev', 15)} رجوع</button>
         <div class="card" style="padding:16px;margin-top:12px">
-          <b style="font-size:16px;display:block">🔒 الحلقة دي لسه مقفولة</b>
+          <b style="font-size:16px;display:flex;align-items:center;gap:8px">${ico('lock', 18)} الحلقة دي لسه مقفولة</b>
           <p class="sub" style="margin-top:8px;line-height:1.9">بتتفتح بعد ما تخلّص الحلقة اللي قبلها${prev ? ' (' + escH(String((bookLesson(prev) || {}).n || '')) + ')' : ''}.</p>
           <button class="btn primary full" data-go="course" data-course="${escH(_ck)}" style="margin-top:12px;padding:14px">افتح المسار</button>
         </div>
@@ -14143,7 +14149,7 @@ function routeLessonGate(r) {
           const ids = bookCourseLessons(ck);
           let turn = '';
           for (let i = 0; i < ids.length; i++) { if (!blDone(ids[i])) { turn = ids[i]; break; } }
-          return card('🔒 الحلقة دي لسه مقفولة',
+          return card('الحلقة دي لسه مقفولة',
             'بتتفتح بعد ما تخلّص الحلقة اللي قبلها' + (pn ? ' (حلقة ' + fmt(pn) + ')' : '') + '.',
             turn ? 'روح للحلقة اللي عليها الدور' : 'افتح المسار',
             turn ? ('bl/' + turn + '/0') : ('course/' + ck));

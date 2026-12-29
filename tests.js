@@ -7189,3 +7189,14 @@ check('logic-a: الرئيسية — سطر التقدم مقفول صح وال�
   assert(/var planPct = UNITS\.length \? /.test(a), 'planPct مش متحمي من قايمة وحدات فاضية');
   return 'سطر التقدم مقفول · السلسلة ظاهرة دايماً';
 });
+
+check('logic-a: المسارات — المسار المخلّص مش بيرجع «التالي» لأول حلقة، والعدّاد بيعد المسارات الظاهرة بس', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(a.indexOf("const next = ids.filter((id) => !blDone(id))[0] || '';") > 0, 'courseStats.next لسه بيرجع أول حلقة لما المسار يخلص');
+  assert(a.indexOf("|| ids[0] || '';") < 0, 'فاضل fallback ids[0] في next');
+  assert(a.indexOf("cnt(wmCourses().length, 'track')") < 0, 'عدّاد المسارات في الهيدر لسه بيعد المسارات الفاضية');
+  assert(a.indexOf("finished: ids.length > 0 && done === ids.length") > 0, 'مفيش علامة finished للمسار');
+  const sc = a.indexOf('function screenCourse(key)');
+  assert(sc > 0 && a.slice(sc, sc + 2500).indexOf('🔒') < 0, 'لسه في إيموجي قفل في شاشة المسار');
+  return 'المسار المخلّص · العدّاد · القفل بأيقونة';
+});
