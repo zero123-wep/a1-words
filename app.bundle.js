@@ -5525,6 +5525,15 @@ function screenSent() {
         }).join('');
       })()}
     </div>
+    <!-- b448c: وضع الكتاب بيضيف مواضيع المنصة تحت جمل الكتاب — مش بيستبدلها -->
+    <div class="sect" style="margin:18px 0 8px"><span class="st">مواضيع المنصة</span><span class="kbd" style="font-size:14px">${fmt(sentGroups().length)} موضوع</span></div>
+    <div class="col" style="gap:10px;padding-bottom:0">
+      ${sentGroups().map((g) => `<button class="card" data-senttopic="${escH(g.base)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink)">
+        <span class="wico" style="flex:none">${ico('chat', 16)}</span>
+        <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(g.base)}</b><span class="kbd" style="font-size:14px">${cntPart(g.units.length)} · ${cnt(g.n, 'sentence')}</span></span>
+        ${ico('chev', 14)}
+      </button>`).join('')}
+    </div>
     ` : `
     <div class="sect" style="margin:18px 0 8px"><span class="st">المواضيع</span><span class="kbd" style="font-size:14px">${fmt(sentGroups().length)} موضوع · ${fmt(units.length)} رف</span></div>
     <div class="col" style="gap:10px;padding-bottom:0">
@@ -21984,10 +21993,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.726';
+const APP_VER = '5.727';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c6aafe0b';
+const BUILD_SHA = '1148b7a1';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
