@@ -10441,8 +10441,7 @@
       "options": [
        "يمتلك",
        "صاحب / ذو",
-       "مساحة",
-       "مفتـرس"
+       "مساحة"
       ]
      },
      {
@@ -10452,7 +10451,6 @@
       "options": [
        "صاحب / ذو",
        "مساحة",
-       "مفتـرس",
        "مكان غير مرحب بالبشر (مكان لا يمكن العيش فيه)"
       ]
      }
@@ -41526,7 +41524,307 @@
     "page": 1
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Boarding pass",
+      "answer": "بطاقة الصعود",
+      "options": [
+       "بطاقة الصعود",
+       "ها هو",
+       "تفضل",
+       "خذ"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Here it is",
+      "answer": "ها هو",
+      "options": [
+       "ها هو",
+       "تفضل",
+       "خذ",
+       "اتجه مستقيم باتجاه"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Here you are!",
+      "answer": "تفضل",
+      "options": [
+       "تفضل",
+       "خذ",
+       "اتجه مستقيم باتجاه",
+       "اتجه مستقيم للأمام مباشرة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Here you go",
+      "answer": "خذ",
+      "options": [
+       "خذ",
+       "اتجه مستقيم باتجاه",
+       "اتجه مستقيم للأمام مباشرة",
+       "اتجه مستقيم للأمام مباشرة ثم (وبعدين) انعطف يسارًا"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Go straight ...",
+      "answer": "اتجه مستقيم باتجاه",
+      "options": [
+       "اتجه مستقيم باتجاه",
+       "اتجه مستقيم للأمام مباشرة",
+       "اتجه مستقيم للأمام مباشرة ثم (وبعدين) انعطف يسارًا",
+       "اتجه مستقيم للأمام مباشرة وانعطف يسارًا"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Go straight ahead",
+      "answer": "اتجه مستقيم للأمام مباشرة",
+      "options": [
+       "اتجه مستقيم للأمام مباشرة",
+       "اتجه مستقيم للأمام مباشرة ثم (وبعدين) انعطف يسارًا",
+       "اتجه مستقيم للأمام مباشرة وانعطف يسارًا",
+       "اتجه مستقيم للأمام مباشرة وخذ يسارًا"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Go straight ahead and then turn left",
+      "answer": "اتجه مستقيم للأمام مباشرة ثم (وبعدين) انعطف يسارًا",
+      "options": [
+       "اتجه مستقيم للأمام مباشرة ثم (وبعدين) انعطف يسارًا",
+       "اتجه مستقيم للأمام مباشرة وانعطف يسارًا",
+       "اتجه مستقيم للأمام مباشرة وخذ يسارًا",
+       "استمتعي برحلتك الجوية"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Go straight ahead and make a left",
+      "answer": "اتجه مستقيم للأمام مباشرة وانعطف يسارًا",
+      "options": [
+       "اتجه مستقيم للأمام مباشرة وانعطف يسارًا",
+       "اتجه مستقيم للأمام مباشرة وخذ يسارًا",
+       "استمتعي برحلتك الجوية",
+       "رحلة آمنة (توصلي بالسلامة)"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بطاقة الصعود",
+      "answer": "Boarding pass"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ها هو",
+      "answer": "Here it is"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: تفضل",
+      "answer": "Here you are!"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: خذ",
+      "answer": "Here you go"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: اتجه مستقيم باتجاه",
+      "answer": "Go straight ..."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: اتجه مستقيم للأمام مباشرة",
+      "answer": "Go straight ahead"
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الرد",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات سطر من المحادثة.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: بطاقة الصعود لو سمحت.",
+      "words": [
+       "Boarding",
+       "pass",
+       "please."
+      ],
+      "answer": "Boarding pass please."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: ها هي.",
+      "words": [
+       "Here",
+       "it",
+       "is."
+      ],
+      "answer": "Here it is."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: اتجه مستقيم للأمام وبعدين انعطف يسارًا.",
+      "words": [
+       "Go",
+       "straight",
+       "ahead",
+       "and",
+       "then",
+       "take",
+       "a",
+       "left."
+      ],
+      "answer": "Go straight ahead and then take a left."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: تمام. شكرًا.",
+      "words": [
+       "Ok.",
+       "Thank",
+       "you."
+      ],
+      "answer": "Ok. Thank you."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: استمتع برحلتك الجوية.",
+      "words": [
+       "Enjoy",
+       "your",
+       "flight."
+      ],
+      "answer": "Enjoy your flight."
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب السطر بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب سطر المحادثة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بطاقة الصعود لو سمحت.",
+      "answer": "Boarding pass please."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ها هي.",
+      "answer": "Here it is."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: اتجه مستقيم للأمام وبعدين انعطف يسارًا.",
+      "answer": "Go straight ahead and then take a left."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: تمام. شكرًا.",
+      "answer": "Ok. Thank you."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: استمتع برحلتك الجوية.",
+      "answer": "Enjoy your flight."
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الرد المناسب",
+    "source": "practice",
+    "instruction_ar": "اختار الرد اللي بيجي فعلاً في المحادثة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Good evening!\"",
+      "answer": "Good evening!",
+      "options": [
+       "Good evening!",
+       "Boarding pass please.",
+       "Here it is.",
+       "Go straight ahead and then take a left."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Boarding pass please.\"",
+      "answer": "Here it is.",
+      "options": [
+       "Here it is.",
+       "Good evening!",
+       "Good evening!",
+       "Go straight ahead and then take a left."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Here it is.\"",
+      "answer": "Go straight ahead and then take a left.",
+      "options": [
+       "Go straight ahead and then take a left.",
+       "Good evening!",
+       "Good evening!",
+       "Boarding pass please."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Go straight ahead and then take a left.\"",
+      "answer": "Ok. Thank you.",
+      "options": [
+       "Ok. Thank you.",
+       "Good evening!",
+       "Good evening!",
+       "Boarding pass please."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى السطر بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Boarding pass please.",
+      "answer": "بطاقة الصعود لو سمحت."
+     },
+     {
+      "kind": "type",
+      "q": "Here it is.",
+      "answer": "ها هي."
+     },
+     {
+      "kind": "type",
+      "q": "Go straight ahead and then take a left.",
+      "answer": "اتجه مستقيم للأمام وبعدين انعطف يسارًا."
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -41774,7 +42072,316 @@
     "page": 2
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Hi, I'm Chris.",
+      "answer": "أهلاً، أنا كريس.",
+      "options": [
+       "أهلاً، أنا كريس.",
+       "اسمي كريس.",
+       "أهلاً، إزيك؟ أنا كريس.",
+       "هل كنت في عطلة في بانكوك؟"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "My name is Chris.",
+      "answer": "اسمي كريس.",
+      "options": [
+       "اسمي كريس.",
+       "أهلاً، إزيك؟ أنا كريس.",
+       "هل كنت في عطلة في بانكوك؟",
+       "من أي بلد أنت؟"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Hi, how are you? I'm Chris.",
+      "answer": "أهلاً، إزيك؟ أنا كريس.",
+      "options": [
+       "أهلاً، إزيك؟ أنا كريس.",
+       "هل كنت في عطلة في بانكوك؟",
+       "من أي بلد أنت؟",
+       "من أي بلد أنت (أنت مين)؟"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Have you been on holiday in Bangkok?",
+      "answer": "هل كنت في عطلة في بانكوك؟",
+      "options": [
+       "هل كنت في عطلة في بانكوك؟",
+       "من أي بلد أنت؟",
+       "من أي بلد أنت (أنت مين)؟",
+       "أنا من أمريكا."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Where do you come from?",
+      "answer": "من أي بلد أنت؟",
+      "options": [
+       "من أي بلد أنت؟",
+       "من أي بلد أنت (أنت مين)؟",
+       "أنا من أمريكا.",
+       "أنا أمريكي/أمريكية."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Where are you from.",
+      "answer": "من أي بلد أنت (أنت مين)؟",
+      "options": [
+       "من أي بلد أنت (أنت مين)؟",
+       "أنا من أمريكا.",
+       "أنا أمريكي/أمريكية.",
+       "ما جنسيتك؟"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "I'm from America.",
+      "answer": "أنا من أمريكا.",
+      "options": [
+       "أنا من أمريكا.",
+       "أنا أمريكي/أمريكية.",
+       "ما جنسيتك؟",
+       "وأنا كمان"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "I'm American.",
+      "answer": "أنا أمريكي/أمريكية.",
+      "options": [
+       "أنا أمريكي/أمريكية.",
+       "ما جنسيتك؟",
+       "وأنا كمان",
+       "نفس الحكاية / وأنا كمان"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أهلاً، أنا كريس.",
+      "answer": "Hi, I'm Chris."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: اسمي كريس.",
+      "answer": "My name is Chris."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أهلاً، إزيك؟ أنا كريس.",
+      "answer": "Hi, how are you? I'm Chris."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هل كنت في عطلة في بانكوك؟",
+      "answer": "Have you been on holiday in Bangkok?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: من أي بلد أنت؟",
+      "answer": "Where do you come from?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: من أي بلد أنت (أنت مين)؟",
+      "answer": "Where are you from."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الرد",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات سطر من المحادثة.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: أهلاً، اسمي كريس.",
+      "words": [
+       "Hi,",
+       "my",
+       "name",
+       "is",
+       "Chris."
+      ],
+      "answer": "Hi, my name is Chris."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: اسمي جين.",
+      "words": [
+       "My",
+       "name",
+       "is",
+       "Jane."
+      ],
+      "answer": "My name is Jane."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: هل كنت في عطلة في بانكوك؟",
+      "words": [
+       "Have",
+       "you",
+       "been",
+       "on",
+       "holiday",
+       "in",
+       "Bangkok?"
+      ],
+      "answer": "Have you been on holiday in Bangkok?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لأ، أنا بشتغل هناك.",
+      "words": [
+       "No,",
+       "I",
+       "work",
+       "there."
+      ],
+      "answer": "No, I work there."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنت منين؟",
+      "words": [
+       "Where",
+       "are",
+       "you",
+       "from?"
+      ],
+      "answer": "Where are you from?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنا من أمريكا.",
+      "words": [
+       "I'm",
+       "from",
+       "America."
+      ],
+      "answer": "I'm from America."
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب السطر بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب سطر المحادثة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أهلاً، اسمي كريس.",
+      "answer": "Hi, my name is Chris."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: اسمي جين.",
+      "answer": "My name is Jane."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لأ، أنا بشتغل هناك.",
+      "answer": "No, I work there."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنت منين؟",
+      "answer": "Where are you from?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا من أمريكا.",
+      "answer": "I'm from America."
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الرد المناسب",
+    "source": "practice",
+    "instruction_ar": "اختار الرد اللي بيجي فعلاً في المحادثة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Hi, my name is Chris.\"",
+      "answer": "My name is Jane.",
+      "options": [
+       "My name is Jane.",
+       "Have you been on holiday in Bangkok?",
+       "No, I work there.",
+       "Where are you from?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"My name is Jane.\"",
+      "answer": "Have you been on holiday in Bangkok?",
+      "options": [
+       "Have you been on holiday in Bangkok?",
+       "Hi, my name is Chris.",
+       "No, I work there.",
+       "Where are you from?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Have you been on holiday in Bangkok?\"",
+      "answer": "No, I work there.",
+      "options": [
+       "No, I work there.",
+       "Hi, my name is Chris.",
+       "My name is Jane.",
+       "Where are you from?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"No, I work there.\"",
+      "answer": "Where are you from?",
+      "options": [
+       "Where are you from?",
+       "Hi, my name is Chris.",
+       "My name is Jane.",
+       "Have you been on holiday in Bangkok?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى السطر بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Hi, my name is Chris.",
+      "answer": "أهلاً، اسمي كريس."
+     },
+     {
+      "kind": "type",
+      "q": "My name is Jane.",
+      "answer": "اسمي جين."
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -42086,7 +42693,390 @@
     "page": 3
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Immigration officer",
+      "answer": "ضابط الهجرة",
+      "options": [
+       "ضابط الهجرة",
+       "سيد",
+       "آنسة",
+       "سيدة (Ma'am تستخدم أكثر من Madam)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Sir",
+      "answer": "سيد",
+      "options": [
+       "سيد",
+       "آنسة",
+       "سيدة (Ma'am تستخدم أكثر من Madam)",
+       "وثائق التأشيرة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Miss",
+      "answer": "آنسة",
+      "options": [
+       "آنسة",
+       "سيدة (Ma'am تستخدم أكثر من Madam)",
+       "وثائق التأشيرة",
+       "يصرح / يعلن"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Ma'am / Madam",
+      "answer": "سيدة (Ma'am تستخدم أكثر من Madam)",
+      "options": [
+       "سيدة (Ma'am تستخدم أكثر من Madam)",
+       "وثائق التأشيرة",
+       "يصرح / يعلن",
+       "يبدو"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Visa documentation",
+      "answer": "وثائق التأشيرة",
+      "options": [
+       "وثائق التأشيرة",
+       "يصرح / يعلن",
+       "يبدو",
+       "سليم / على ما يرام = Ok = Fine"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Declare",
+      "answer": "يصرح / يعلن",
+      "options": [
+       "يصرح / يعلن",
+       "يبدو",
+       "سليم / على ما يرام = Ok = Fine",
+       "ها هو (مع المفرد)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Seems to be",
+      "answer": "يبدو",
+      "options": [
+       "يبدو",
+       "سليم / على ما يرام = Ok = Fine",
+       "ها هو (مع المفرد)",
+       "ها هم (مع الجمع)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "In order",
+      "answer": "سليم / على ما يرام = Ok = Fine",
+      "options": [
+       "سليم / على ما يرام = Ok = Fine",
+       "ها هو (مع المفرد)",
+       "ها هم (مع الجمع)",
+       "المملكة المتحدة (England · Wales · Scotland · Northern Ireland)"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ضابط الهجرة",
+      "answer": "Immigration officer"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: سيد",
+      "answer": "Sir"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: آنسة",
+      "answer": "Miss"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: سيدة (Ma'am تستخدم أكثر من Madam)",
+      "answer": "Ma'am / Madam"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: وثائق التأشيرة",
+      "answer": "Visa documentation"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يصرح / يعلن",
+      "answer": "Declare"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل العبارة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب السطر).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Do you have anything to ..........?  (عندك حاجة تصرح عنها؟)",
+      "answer": "declare",
+      "options": [
+       "declare",
+       "sir",
+       "miss",
+       "ma'am"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "No, I don't have anything to ...........  (لأ، مفيش عندي حاجة أصرح عنها.)",
+      "answer": "declare",
+      "options": [
+       "declare",
+       "stay",
+       "baggage",
+       "signs"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Good, everything seems to be in order. Please enjoy your ...........  (تمام، كل حاجة شكلها سليمة. استمتع بإقامتك.)",
+      "answer": "stay",
+      "options": [
+       "stay",
+       "signs",
+       "sir",
+       "miss"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Could you tell me, where is the .......... claim?  (ممكن تقولّي، استلام الأمتعة فين؟)",
+      "answer": "baggage",
+      "options": [
+       "baggage",
+       "ma'am",
+       "declare",
+       "stay"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Follow the .......... to your left, please.  (اتبع اللافتات على شمالك، لو سمحت.)",
+      "answer": "signs",
+      "options": [
+       "signs",
+       "baggage",
+       "sir",
+       "miss"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الرد",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات سطر من المحادثة.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: صباح الخير يا سيدي.",
+      "words": [
+       "Good",
+       "morning,",
+       "sir."
+      ],
+      "answer": "Good morning, sir."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: ممكن أشوف جواز سفرك ووثائق التأشيرة؟",
+      "words": [
+       "Could",
+       "I",
+       "see",
+       "your",
+       "passport",
+       "and",
+       "visa",
+       "documentation?"
+      ],
+      "answer": "Could I see your passport and visa documentation?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أيوه، ها هم.",
+      "words": [
+       "Yes,",
+       "here",
+       "they",
+       "are."
+      ],
+      "answer": "Yes, here they are."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أيوه.",
+      "words": [
+       "Yes,",
+       "it",
+       "is."
+      ],
+      "answer": "Yes, it is."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: وهتقيم فين؟",
+      "words": [
+       "And",
+       "where",
+       "will",
+       "you",
+       "be",
+       "staying?"
+      ],
+      "answer": "And where will you be staying?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: مع صاحبي في لندن.",
+      "words": [
+       "With",
+       "my",
+       "friend",
+       "in",
+       "London."
+      ],
+      "answer": "With my friend in London."
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب السطر بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب سطر المحادثة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: صباح الخير يا سيدي.",
+      "answer": "Good morning, sir."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ممكن أشوف جواز سفرك ووثائق التأشيرة؟",
+      "answer": "Could I see your passport and visa documentation?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أيوه، ها هم.",
+      "answer": "Yes, here they are."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ده أول زيارة ليك للمملكة المتحدة؟",
+      "answer": "Is this your first visit to the United Kingdom?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أيوه.",
+      "answer": "Yes, it is."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: وهتقيم فين؟",
+      "answer": "And where will you be staying?"
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الرد المناسب",
+    "source": "practice",
+    "instruction_ar": "اختار الرد اللي بيجي فعلاً في المحادثة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Could I see your passport and visa documentation?\"",
+      "answer": "Yes, here they are.",
+      "options": [
+       "Yes, here they are.",
+       "Good morning, sir.",
+       "Hello!",
+       "Is this your first visit to the United Kingdom?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Yes, here they are.\"",
+      "answer": "Is this your first visit to the United Kingdom?",
+      "options": [
+       "Is this your first visit to the United Kingdom?",
+       "Good morning, sir.",
+       "Hello!",
+       "Could I see your passport and visa documentation?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Is this your first visit to the United Kingdom?\"",
+      "answer": "Yes, it is.",
+      "options": [
+       "Yes, it is.",
+       "Good morning, sir.",
+       "Hello!",
+       "Could I see your passport and visa documentation?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Yes, it is.\"",
+      "answer": "And where will you be staying?",
+      "options": [
+       "And where will you be staying?",
+       "Good morning, sir.",
+       "Hello!",
+       "Could I see your passport and visa documentation?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى السطر بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Good morning, sir.",
+      "answer": "صباح الخير يا سيدي."
+     },
+     {
+      "kind": "type",
+      "q": "Could I see your passport and visa documentation?",
+      "answer": "ممكن أشوف جواز سفرك ووثائق التأشيرة؟"
+     },
+     {
+      "kind": "type",
+      "q": "Yes, here they are.",
+      "answer": "أيوه، ها هم."
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -42422,7 +43412,384 @@
     "page": 3
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Dan / Danny",
+      "answer": "دلع اسم Daniel",
+      "options": [
+       "دلع اسم Daniel",
+       "دلع اسم Thomas",
+       "إزيك؟",
+       "إزيك؟ (أكثر استخدامًا)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Tom / Tommy",
+      "answer": "دلع اسم Thomas",
+      "options": [
+       "دلع اسم Thomas",
+       "إزيك؟",
+       "إزيك؟ (أكثر استخدامًا)",
+       "أنا بخير"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "How are you?",
+      "answer": "إزيك؟",
+      "options": [
+       "إزيك؟",
+       "إزيك؟ (أكثر استخدامًا)",
+       "أنا بخير",
+       "أنا ممتاز"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "How are you doing?",
+      "answer": "إزيك؟ (أكثر استخدامًا)",
+      "options": [
+       "إزيك؟ (أكثر استخدامًا)",
+       "أنا بخير",
+       "أنا ممتاز",
+       "يبدو / مظهره"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "I'm fine.",
+      "answer": "أنا بخير",
+      "options": [
+       "أنا بخير",
+       "أنا ممتاز",
+       "يبدو / مظهره",
+       "كيف كانت رحلتك؟"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "I'm great.",
+      "answer": "أنا ممتاز",
+      "options": [
+       "أنا ممتاز",
+       "يبدو / مظهره",
+       "كيف كانت رحلتك؟",
+       "كيف كانت رحلتك إلى هنا؟ (= over here)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Look",
+      "answer": "يبدو / مظهره",
+      "options": [
+       "يبدو / مظهره",
+       "كيف كانت رحلتك إلى هنا؟ (= over here)",
+       "جدًا / هادئ جدًا (= very / peaceful)",
+       "كم العدد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "How was your flight?",
+      "answer": "كيف كانت رحلتك؟",
+      "options": [
+       "كيف كانت رحلتك؟",
+       "جدًا / هادئ جدًا (= very / peaceful)",
+       "كم العدد",
+       "يأخذ (حاضر) / أخذ (ماضي)"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: دلع اسم Daniel",
+      "answer": "Dan / Danny"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: دلع اسم Thomas",
+      "answer": "Tom / Tommy"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: إزيك؟",
+      "answer": "How are you?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: إزيك؟ (أكثر استخدامًا)",
+      "answer": "How are you doing?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا بخير",
+      "answer": "I'm fine."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا ممتاز",
+      "answer": "I'm great."
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل العبارة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب السطر).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I'm doing great, and you .......... great.  (أنا ممتاز، وشكلك ممتاز.)",
+      "answer": "look",
+      "options": [
+       "look",
+       "dan",
+       "tom",
+       "quite"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "It was .......... a long flight.  (كانت رحلة طويلة جدًا.)",
+      "answer": "quite",
+      "options": [
+       "quite",
+       "take",
+       "traffic",
+       "dan"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "How many hours did it ..........?  (خدت كام ساعة؟)",
+      "answer": "take",
+      "options": [
+       "take",
+       "dan",
+       "tom",
+       "look"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is there going to be a lot of ..........?  (هيبقى في زحمة كتير؟)",
+      "answer": "traffic",
+      "options": [
+       "traffic",
+       "quite",
+       "take",
+       "dan"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "No, the .......... should be light.  (لأ، المفروض الزحمة تكون خفيفة.)",
+      "answer": "traffic",
+      "options": [
+       "traffic",
+       "dan",
+       "tom",
+       "look"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الرد",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات سطر من المحادثة.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: إزيك؟",
+      "words": [
+       "How",
+       "are",
+       "you?"
+      ],
+      "answer": "How are you?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنا بخير، وإنت عامل إيه؟",
+      "words": [
+       "I'm",
+       "fine,",
+       "how",
+       "are",
+       "you",
+       "doing?"
+      ],
+      "answer": "I'm fine, how are you doing?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنا ممتاز، وشكلك ممتاز.",
+      "words": [
+       "I'm",
+       "doing",
+       "great,",
+       "and",
+       "you",
+       "look",
+       "great."
+      ],
+      "answer": "I'm doing great, and you look great."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: كيف كانت رحلتك لهنا؟",
+      "words": [
+       "How",
+       "was",
+       "your",
+       "flight",
+       "over?"
+      ],
+      "answer": "How was your flight over?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: كانت رحلة طويلة جدًا.",
+      "words": [
+       "It",
+       "was",
+       "quite",
+       "a",
+       "long",
+       "flight."
+      ],
+      "answer": "It was quite a long flight."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: خدت كام ساعة؟",
+      "words": [
+       "How",
+       "many",
+       "hours",
+       "did",
+       "it",
+       "take?"
+      ],
+      "answer": "How many hours did it take?"
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب السطر بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب سطر المحادثة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا بخير، وإنت عامل إيه؟",
+      "answer": "I'm fine, how are you doing?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا ممتاز، وشكلك ممتاز.",
+      "answer": "I'm doing great, and you look great."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كيف كانت رحلتك لهنا؟",
+      "answer": "How was your flight over?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كانت رحلة طويلة جدًا.",
+      "answer": "It was quite a long flight."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: خدت كام ساعة؟",
+      "answer": "How many hours did it take?"
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الرد المناسب",
+    "source": "practice",
+    "instruction_ar": "اختار الرد اللي بيجي فعلاً في المحادثة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"How are you?\"",
+      "answer": "I'm fine, how are you doing?",
+      "options": [
+       "I'm fine, how are you doing?",
+       "Dan",
+       "Yes!",
+       "I'm doing great, and you look great."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"I'm fine, how are you doing?\"",
+      "answer": "I'm doing great, and you look great.",
+      "options": [
+       "I'm doing great, and you look great.",
+       "Dan",
+       "Yes!",
+       "How are you?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"I'm doing great, and you look great.\"",
+      "answer": "Oh, thanks.",
+      "options": [
+       "Oh, thanks.",
+       "Dan",
+       "Yes!",
+       "How are you?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Oh, thanks.\"",
+      "answer": "How was your flight over?",
+      "options": [
+       "How was your flight over?",
+       "Dan",
+       "Yes!",
+       "How are you?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى السطر بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "I'm fine, how are you doing?",
+      "answer": "أنا بخير، وإنت عامل إيه؟"
+     },
+     {
+      "kind": "type",
+      "q": "I'm doing great, and you look great.",
+      "answer": "أنا ممتاز، وشكلك ممتاز."
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -42668,7 +44035,414 @@
     "page": 3
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Clothes",
+      "answer": "ملابس (جمع)",
+      "options": [
+       "ملابس (جمع)",
+       "قطعة من الملابس (مفرد)",
+       "قماشة / رقعة",
+       "بنطلون (جمع)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Piece of clothes",
+      "answer": "قطعة من الملابس (مفرد)",
+      "options": [
+       "قطعة من الملابس (مفرد)",
+       "قماشة / رقعة",
+       "بنطلون (جمع)",
+       "بنطلون (مفرد)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cloth",
+      "answer": "قماشة / رقعة",
+      "options": [
+       "قماشة / رقعة",
+       "بنطلون (جمع)",
+       "بنطلون (مفرد)",
+       "كتاب الإرشادات السياحية"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Trousers",
+      "answer": "بنطلون (جمع)",
+      "options": [
+       "بنطلون (جمع)",
+       "بنطلون (مفرد)",
+       "كتاب الإرشادات السياحية",
+       "للاختيار من بينهم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "A pair of trousers",
+      "answer": "بنطلون (مفرد)",
+      "options": [
+       "بنطلون (مفرد)",
+       "كتاب الإرشادات السياحية",
+       "للاختيار من بينهم",
+       "رخيص"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Guidebook",
+      "answer": "كتاب الإرشادات السياحية",
+      "options": [
+       "كتاب الإرشادات السياحية",
+       "للاختيار من بينهم",
+       "رخيص",
+       "أرخص من"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "to choose from",
+      "answer": "للاختيار من بينهم",
+      "options": [
+       "للاختيار من بينهم",
+       "رخيص",
+       "أرخص من",
+       "قليلًا (= a little / a bit — مفيش فرق بينهم)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cheap",
+      "answer": "رخيص",
+      "options": [
+       "رخيص",
+       "أرخص من",
+       "قليلًا (= a little / a bit — مفيش فرق بينهم)",
+       "ملابس (جمع)"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ملابس (جمع)",
+      "answer": "Clothes"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قطعة من الملابس (مفرد)",
+      "answer": "Piece of clothes"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قماشة / رقعة",
+      "answer": "Cloth"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بنطلون (جمع)",
+      "answer": "Trousers"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بنطلون (مفرد)",
+      "answer": "A pair of trousers"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كتاب الإرشادات السياحية",
+      "answer": "Guidebook"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل العبارة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب السطر).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Yes. I need to buy some ...........  (أيوه. محتاج أشتري شوية هدوم.)",
+      "answer": "clothes",
+      "options": [
+       "clothes",
+       "cloth",
+       "trousers",
+       "guidebook"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "What kind of .......... do you want to buy?  (عايز تشتري أي نوع من الهدوم؟)",
+      "answer": "clothes",
+      "options": [
+       "clothes",
+       "guidebook",
+       "cheap",
+       "cheaper"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I need to get some shirts, .......... and a warm jacket.  (محتاج أجيب شوية قمصان وبنطلون وجاكيت دافي.)",
+      "answer": "trousers",
+      "options": [
+       "trousers",
+       "clothes",
+       "cloth",
+       "guidebook"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Oh, yes. I need to buy a .......... about London.  (آه أيوه. محتاج أشتري كتاب إرشادات عن لندن.)",
+      "answer": "guidebook",
+      "options": [
+       "guidebook",
+       "cheap",
+       "cheaper",
+       "clothes"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "It is a very expensive place to buy ..........?  (ده مكان غالي جدًا لشراء الهدوم؟)",
+      "answer": "clothes",
+      "options": [
+       "clothes",
+       "cloth",
+       "trousers",
+       "guidebook"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Yes, it is an expensive place to buy ...........  (أيوه، ده مكان غالي لشراء الهدوم.)",
+      "answer": "clothes",
+      "options": [
+       "clothes",
+       "guidebook",
+       "cheap",
+       "cheaper"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الرد",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات سطر من المحادثة.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: محتاج تشتري حاجة النهاردة؟",
+      "words": [
+       "Do",
+       "you",
+       "need",
+       "to",
+       "buy",
+       "anything",
+       "today?"
+      ],
+      "answer": "Do you need to buy anything today?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أيوه. محتاج أشتري شوية هدوم.",
+      "words": [
+       "Yes.",
+       "I",
+       "need",
+       "to",
+       "buy",
+       "some",
+       "clothes."
+      ],
+      "answer": "Yes. I need to buy some clothes."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: في حاجة تانية عايز تشتريها؟",
+      "words": [
+       "Is",
+       "there",
+       "anything",
+       "else",
+       "you",
+       "want",
+       "to",
+       "buy?"
+      ],
+      "answer": "Is there anything else you want to buy?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: عندنا أماكن كتير مختلفة تختار من بينها.",
+      "words": [
+       "We",
+       "have",
+       "many",
+       "different",
+       "places",
+       "to",
+       "choose",
+       "from."
+      ],
+      "answer": "We have many different places to choose from."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: إيه الاختيارات؟",
+      "words": [
+       "What",
+       "are",
+       "the",
+       "choices?"
+      ],
+      "answer": "What are the choices?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: طيب، نقدر نروح Kensington High Street.",
+      "words": [
+       "Well,",
+       "we",
+       "can",
+       "go",
+       "to",
+       "Kensington",
+       "High",
+       "Street."
+      ],
+      "answer": "Well, we can go to Kensington High Street."
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب السطر بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب سطر المحادثة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: محتاج تشتري حاجة النهاردة؟",
+      "answer": "Do you need to buy anything today?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أيوه. محتاج أشتري شوية هدوم.",
+      "answer": "Yes. I need to buy some clothes."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عايز تشتري أي نوع من الهدوم؟",
+      "answer": "What kind of clothes do you want to buy?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: محتاج أجيب شوية قمصان وبنطلون وجاكيت دافي.",
+      "answer": "I need to get some shirts, trousers and a warm jacket."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: في حاجة تانية عايز تشتريها؟",
+      "answer": "Is there anything else you want to buy?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: آه أيوه. محتاج أشتري كتاب إرشادات عن لندن.",
+      "answer": "Oh, yes. I need to buy a guidebook about London."
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الرد المناسب",
+    "source": "practice",
+    "instruction_ar": "اختار الرد اللي بيجي فعلاً في المحادثة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Do you need to buy anything today?\"",
+      "answer": "Yes. I need to buy some clothes.",
+      "options": [
+       "Yes. I need to buy some clothes.",
+       "What kind of clothes do you want to buy?",
+       "I need to get some shirts, trousers and a warm jacket.",
+       "Is there anything else you want to buy?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Yes. I need to buy some clothes.\"",
+      "answer": "What kind of clothes do you want to buy?",
+      "options": [
+       "What kind of clothes do you want to buy?",
+       "Do you need to buy anything today?",
+       "I need to get some shirts, trousers and a warm jacket.",
+       "Is there anything else you want to buy?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"What kind of clothes do you want to buy?\"",
+      "answer": "I need to get some shirts, trousers and a warm jacket.",
+      "options": [
+       "I need to get some shirts, trousers and a warm jacket.",
+       "Do you need to buy anything today?",
+       "Yes. I need to buy some clothes.",
+       "Is there anything else you want to buy?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"I need to get some shirts, trousers and a warm jacket.\"",
+      "answer": "Is there anything else you want to buy?",
+      "options": [
+       "Is there anything else you want to buy?",
+       "Do you need to buy anything today?",
+       "Yes. I need to buy some clothes.",
+       "What kind of clothes do you want to buy?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى السطر بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Do you need to buy anything today?",
+      "answer": "محتاج تشتري حاجة النهاردة؟"
+     },
+     {
+      "kind": "type",
+      "q": "Yes. I need to buy some clothes.",
+      "answer": "أيوه. محتاج أشتري شوية هدوم."
+     },
+     {
+      "kind": "type",
+      "q": "What kind of clothes do you want to buy?",
+      "answer": "عايز تشتري أي نوع من الهدوم؟"
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -42953,7 +44727,393 @@
     "page": 3
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Cheap",
+      "answer": "رخيص",
+      "options": [
+       "رخيص",
+       "أرخص",
+       "أرخص من",
+       "أفضل بكثير (= A lot better)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cheaper",
+      "answer": "أرخص",
+      "options": [
+       "أرخص",
+       "أرخص من",
+       "أفضل بكثير (= A lot better)",
+       "مساعد / معاون"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cheaper than",
+      "answer": "أرخص من",
+      "options": [
+       "أرخص من",
+       "أفضل بكثير (= A lot better)",
+       "مساعد / معاون",
+       "الشعب التايلاندي"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Much better",
+      "answer": "أفضل بكثير (= A lot better)",
+      "options": [
+       "أفضل بكثير (= A lot better)",
+       "مساعد / معاون",
+       "الشعب التايلاندي",
+       "بند"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Helpful",
+      "answer": "مساعد / معاون",
+      "options": [
+       "مساعد / معاون",
+       "الشعب التايلاندي",
+       "بند",
+       "رخيص"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Thai people",
+      "answer": "الشعب التايلاندي",
+      "options": [
+       "الشعب التايلاندي",
+       "بند",
+       "رخيص",
+       "أرخص"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Item",
+      "answer": "بند",
+      "options": [
+       "بند",
+       "رخيص",
+       "أرخص",
+       "أرخص من"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: رخيص",
+      "answer": "Cheap"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أرخص",
+      "answer": "Cheaper"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أرخص من",
+      "answer": "Cheaper than"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أفضل بكثير (= A lot better)",
+      "answer": "Much better"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مساعد / معاون",
+      "answer": "Helpful"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الشعب التايلاندي",
+      "answer": "Thai people"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل العبارة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب السطر).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Is it .......... than Kensington High Street?  (ده أرخص من Kensington High Street؟)",
+      "answer": "cheaper",
+      "options": [
+       "cheaper",
+       "cheap",
+       "helpful",
+       "item"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Yes, it is ...........  (أيوه، أرخص.)",
+      "answer": "cheaper",
+      "options": [
+       "cheaper",
+       "item",
+       "cheap",
+       "helpful"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Because the shops are much ...........  (لأن المحلات أرخص بكثير.)",
+      "answer": "cheaper",
+      "options": [
+       "cheaper",
+       "helpful",
+       "item",
+       "cheap"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Are the Thai people ..........?  (الشعب التايلاندي بيساعد؟)",
+      "answer": "helpful",
+      "options": [
+       "helpful",
+       "cheaper",
+       "item",
+       "cheap"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Yes, they're very ...........  (أيوه، بيساعدوا جدًا.)",
+      "answer": "helpful",
+      "options": [
+       "helpful",
+       "cheap",
+       "cheaper",
+       "item"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Yes, we forgot one ...........  (أيوه، نسينا بند واحد.)",
+      "answer": "item",
+      "options": [
+       "item",
+       "cheap",
+       "cheaper",
+       "helpful"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الرد",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات سطر من المحادثة.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: نروح فين؟",
+      "words": [
+       "Where",
+       "can",
+       "we",
+       "go?"
+      ],
+      "answer": "Where can we go?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: نقدر نروح The Kings Road.",
+      "words": [
+       "We",
+       "can",
+       "go",
+       "to",
+       "The",
+       "Kings",
+       "Road."
+      ],
+      "answer": "We can go to The Kings Road."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: ده أرخص من Kensington High Street؟",
+      "words": [
+       "Is",
+       "it",
+       "cheaper",
+       "than",
+       "Kensington",
+       "High",
+       "Street?"
+      ],
+      "answer": "Is it cheaper than Kensington High Street?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أيوه، أرخص.",
+      "words": [
+       "Yes,",
+       "it",
+       "is",
+       "cheaper."
+      ],
+      "answer": "Yes, it is cheaper."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: بعيد من هنا؟",
+      "words": [
+       "Is",
+       "it",
+       "far",
+       "from",
+       "here?"
+      ],
+      "answer": "Is it far from here?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لأ، قريب جدًا.",
+      "words": [
+       "No,",
+       "it",
+       "is",
+       "quite",
+       "near."
+      ],
+      "answer": "No, it is quite near."
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب السطر بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب سطر المحادثة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نروح فين؟",
+      "answer": "Where can we go?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نقدر نروح The Kings Road.",
+      "answer": "We can go to The Kings Road."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ده أرخص من Kensington High Street؟",
+      "answer": "Is it cheaper than Kensington High Street?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أيوه، أرخص.",
+      "answer": "Yes, it is cheaper."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بعيد من هنا؟",
+      "answer": "Is it far from here?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لأ، قريب جدًا.",
+      "answer": "No, it is quite near."
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الرد المناسب",
+    "source": "practice",
+    "instruction_ar": "اختار الرد اللي بيجي فعلاً في المحادثة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Where can we go?\"",
+      "answer": "We can go to The Kings Road.",
+      "options": [
+       "We can go to The Kings Road.",
+       "Is it cheaper than Kensington High Street?",
+       "Yes, it is cheaper.",
+       "Is it far from here?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"We can go to The Kings Road.\"",
+      "answer": "Is it cheaper than Kensington High Street?",
+      "options": [
+       "Is it cheaper than Kensington High Street?",
+       "Where can we go?",
+       "Yes, it is cheaper.",
+       "Is it far from here?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Is it cheaper than Kensington High Street?\"",
+      "answer": "Yes, it is cheaper.",
+      "options": [
+       "Yes, it is cheaper.",
+       "Where can we go?",
+       "We can go to The Kings Road.",
+       "Is it far from here?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Yes, it is cheaper.\"",
+      "answer": "Is it far from here?",
+      "options": [
+       "Is it far from here?",
+       "Where can we go?",
+       "We can go to The Kings Road.",
+       "Is it cheaper than Kensington High Street?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى السطر بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Where can we go?",
+      "answer": "نروح فين؟"
+     },
+     {
+      "kind": "type",
+      "q": "We can go to The Kings Road.",
+      "answer": "نقدر نروح The Kings Road."
+     },
+     {
+      "kind": "type",
+      "q": "Is it cheaper than Kensington High Street?",
+      "answer": "ده أرخص من Kensington High Street؟"
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -43225,7 +45385,406 @@
     "page": 3
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Reading",
+      "answer": "القراءة (من Read يقرأ)",
+      "options": [
+       "القراءة (من Read يقرأ)",
+       "حتى الآن / (ولّا لسه) بعد؟",
+       "الصيف (= Summer — مفيش فرق بينهم)",
+       "جدًا / بشكل ملحوظ"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Yet",
+      "answer": "حتى الآن / (ولّا لسه) بعد؟",
+      "options": [
+       "حتى الآن / (ولّا لسه) بعد؟",
+       "الصيف (= Summer — مفيش فرق بينهم)",
+       "جدًا / بشكل ملحوظ",
+       "بارد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Summer time",
+      "answer": "الصيف (= Summer — مفيش فرق بينهم)",
+      "options": [
+       "الصيف (= Summer — مفيش فرق بينهم)",
+       "جدًا / بشكل ملحوظ",
+       "بارد",
+       "منعش / مائل للبرودة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Quite",
+      "answer": "جدًا / بشكل ملحوظ",
+      "options": [
+       "جدًا / بشكل ملحوظ",
+       "بارد",
+       "منعش / مائل للبرودة",
+       "دافي"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cold",
+      "answer": "بارد",
+      "options": [
+       "بارد",
+       "منعش / مائل للبرودة",
+       "دافي",
+       "حار"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cool",
+      "answer": "منعش / مائل للبرودة",
+      "options": [
+       "منعش / مائل للبرودة",
+       "دافي",
+       "حار",
+       "القراءة (من Read يقرأ)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Warm",
+      "answer": "دافي",
+      "options": [
+       "دافي",
+       "حار",
+       "القراءة (من Read يقرأ)",
+       "حتى الآن / (ولّا لسه) بعد؟"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Hot",
+      "answer": "حار",
+      "options": [
+       "حار",
+       "القراءة (من Read يقرأ)",
+       "حتى الآن / (ولّا لسه) بعد؟",
+       "الصيف (= Summer — مفيش فرق بينهم)"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: القراءة (من Read يقرأ)",
+      "answer": "Reading"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: حتى الآن / (ولّا لسه) بعد؟",
+      "answer": "Yet"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الصيف (= Summer — مفيش فرق بينهم)",
+      "answer": "Summer time"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: جدًا / بشكل ملحوظ",
+      "answer": "Quite"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بارد",
+      "answer": "Cold"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: منعش / مائل للبرودة",
+      "answer": "Cool"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل العبارة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب السطر).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Have you finished .......... your guidebook yet?  (خلصت قراءة كتاب الإرشادات بتاعك لسه؟)",
+      "answer": "reading",
+      "options": [
+       "reading",
+       "quite",
+       "cold",
+       "cool"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Yes, I finished .......... it.  (أيوه، خلصت قراءته.)",
+      "answer": "reading",
+      "options": [
+       "reading",
+       "cold",
+       "cool",
+       "warm"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is it always .......... in London?  (الجو في لندن بارد على طول؟)",
+      "answer": "cold",
+      "options": [
+       "cold",
+       "hot",
+       "reading",
+       "yet"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Yes, it is .........., especially in Winter.  (أيوه، بارد خصوصًا في الشتا.)",
+      "answer": "cold",
+      "options": [
+       "cold",
+       "quite",
+       "cool",
+       "warm"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is it .......... in the Summer time, too?  (بارد في الصيف كمان؟)",
+      "answer": "cold",
+      "options": [
+       "cold",
+       "warm",
+       "hot",
+       "reading"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "No, it can be .......... warm in the summer.  (لأ، ممكن يكون دافي جدًا في الصيف.)",
+      "answer": "quite",
+      "options": [
+       "quite",
+       "yet",
+       "cold",
+       "cool"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الرد",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات سطر من المحادثة.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: مستمتع برحلتك؟",
+      "words": [
+       "Are",
+       "you",
+       "enjoying",
+       "your",
+       "trip?"
+      ],
+      "answer": "Are you enjoying your trip?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أيوه، أنا مستمتع برحلتي.",
+      "words": [
+       "Yes,",
+       "I",
+       "am",
+       "enjoying",
+       "my",
+       "trip."
+      ],
+      "answer": "Yes, I am enjoying my trip."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: خلصت قراءة كتاب الإرشادات بتاعك لسه؟",
+      "words": [
+       "Have",
+       "you",
+       "finished",
+       "reading",
+       "your",
+       "guidebook",
+       "yet?"
+      ],
+      "answer": "Have you finished reading your guidebook yet?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أيوه، خلصت قراءته.",
+      "words": [
+       "Yes,",
+       "I",
+       "finished",
+       "reading",
+       "it."
+      ],
+      "answer": "Yes, I finished reading it."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أيوه، عندي أسئلة كتير.",
+      "words": [
+       "Yes,",
+       "I",
+       "have",
+       "many",
+       "questions."
+      ],
+      "answer": "Yes, I have many questions."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: الجو في لندن بارد على طول؟",
+      "words": [
+       "Is",
+       "it",
+       "always",
+       "cold",
+       "in",
+       "London?"
+      ],
+      "answer": "Is it always cold in London?"
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب السطر بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب سطر المحادثة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مستمتع برحلتك؟",
+      "answer": "Are you enjoying your trip?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أيوه، أنا مستمتع برحلتي.",
+      "answer": "Yes, I am enjoying my trip."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: خلصت قراءة كتاب الإرشادات بتاعك لسه؟",
+      "answer": "Have you finished reading your guidebook yet?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أيوه، خلصت قراءته.",
+      "answer": "Yes, I finished reading it."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: في أي سؤال عايز تسألني عنه عن لندن؟",
+      "answer": "Are there any question you want to ask me about London?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أيوه، عندي أسئلة كتير.",
+      "answer": "Yes, I have many questions."
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الرد المناسب",
+    "source": "practice",
+    "instruction_ar": "اختار الرد اللي بيجي فعلاً في المحادثة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Are you enjoying your trip?\"",
+      "answer": "Yes, I am enjoying my trip.",
+      "options": [
+       "Yes, I am enjoying my trip.",
+       "Have you finished reading your guidebook yet?",
+       "Yes, I finished reading it.",
+       "Are there any question you want to ask me about London?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Yes, I am enjoying my trip.\"",
+      "answer": "Have you finished reading your guidebook yet?",
+      "options": [
+       "Have you finished reading your guidebook yet?",
+       "Are you enjoying your trip?",
+       "Yes, I finished reading it.",
+       "Are there any question you want to ask me about London?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Have you finished reading your guidebook yet?\"",
+      "answer": "Yes, I finished reading it.",
+      "options": [
+       "Yes, I finished reading it.",
+       "Are you enjoying your trip?",
+       "Yes, I am enjoying my trip.",
+       "Are there any question you want to ask me about London?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Yes, I finished reading it.\"",
+      "answer": "Are there any question you want to ask me about London?",
+      "options": [
+       "Are there any question you want to ask me about London?",
+       "Are you enjoying your trip?",
+       "Yes, I am enjoying my trip.",
+       "Have you finished reading your guidebook yet?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى السطر بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Are you enjoying your trip?",
+      "answer": "مستمتع برحلتك؟"
+     },
+     {
+      "kind": "type",
+      "q": "Yes, I am enjoying my trip.",
+      "answer": "أيوه، أنا مستمتع برحلتي."
+     },
+     {
+      "kind": "type",
+      "q": "Have you finished reading your guidebook yet?",
+      "answer": "خلصت قراءة كتاب الإرشادات بتاعك لسه؟"
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -43505,7 +46064,366 @@
     "page": 3
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Location",
+      "answer": "مكان / موقع",
+      "options": [
+       "مكان / موقع",
+       "تقع / يقع",
+       "اسمه / يدعى",
+       "يعرض"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Located",
+      "answer": "تقع / يقع",
+      "options": [
+       "تقع / يقع",
+       "اسمه / يدعى",
+       "يعرض",
+       "معرض"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Named... = Called...",
+      "answer": "اسمه / يدعى",
+      "options": [
+       "اسمه / يدعى",
+       "يعرض",
+       "معرض",
+       "النقل العام (= Public transportation = Public transit = Mass transit)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Exhibit",
+      "answer": "يعرض",
+      "options": [
+       "يعرض",
+       "معرض",
+       "النقل العام (= Public transportation = Public transit = Mass transit)",
+       "مكان / موقع"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Exhibition",
+      "answer": "معرض",
+      "options": [
+       "معرض",
+       "النقل العام (= Public transportation = Public transit = Mass transit)",
+       "مكان / موقع",
+       "تقع / يقع"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Public transport",
+      "answer": "النقل العام (= Public transportation = Public transit = Mass transit)",
+      "options": [
+       "النقل العام (= Public transportation = Public transit = Mass transit)",
+       "مكان / موقع",
+       "تقع / يقع",
+       "اسمه / يدعى"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مكان / موقع",
+      "answer": "Location"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: تقع / يقع",
+      "answer": "Located"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: اسمه / يدعى",
+      "answer": "Named... = Called..."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يعرض",
+      "answer": "Exhibit"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: معرض",
+      "answer": "Exhibition"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: النقل العام (= Public transportation = Public transit = Mass transit)",
+      "answer": "Public transport"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل العبارة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب السطر).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Where are all the museums ..........?  (كل المتاحف موجودة فين؟)",
+      "answer": "located",
+      "options": [
+       "located",
+       "location",
+       "exhibit",
+       "exhibition"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Yes, the road is called .......... Road.  (أيوه، الشارع اسمه Exhibition Road.)",
+      "answer": "Exhibition",
+      "options": [
+       "Exhibition",
+       "Location",
+       "Located",
+       "Exhibit"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "What is it called .......... Road?  (ليه اسمه Exhibition Road؟)",
+      "answer": "Exhibition",
+      "options": [
+       "Exhibition",
+       "Exhibit",
+       "Location",
+       "Located"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "It is called .......... Road because the museums are always having exhibitions.  (اسمه Exhibition Road لأن المتاحف دايمًا فيها معارض.)",
+      "answer": "Exhibition",
+      "options": [
+       "Exhibition",
+       "Located",
+       "Exhibit",
+       "Location"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الرد",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات سطر من المحادثة.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: كل المتاحف موجودة فين؟",
+      "words": [
+       "Where",
+       "are",
+       "all",
+       "the",
+       "museums",
+       "located?"
+      ],
+      "answer": "Where are all the museums located?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: مش بعيدة من هنا.",
+      "words": [
+       "They",
+       "are",
+       "not",
+       "far",
+       "from",
+       "here."
+      ],
+      "answer": "They are not far from here."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: تعرف اسم الشارع؟",
+      "words": [
+       "Do",
+       "you",
+       "know",
+       "the",
+       "name",
+       "of",
+       "the",
+       "road?"
+      ],
+      "answer": "Do you know the name of the road?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أيوه، الشارع اسمه Exhibition Road.",
+      "words": [
+       "Yes,",
+       "the",
+       "road",
+       "is",
+       "called",
+       "Exhibition",
+       "Road."
+      ],
+      "answer": "Yes, the road is called Exhibition Road."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: ليه اسمه Exhibition Road؟",
+      "words": [
+       "What",
+       "is",
+       "it",
+       "called",
+       "Exhibition",
+       "Road?"
+      ],
+      "answer": "What is it called Exhibition Road?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنهي متحف المفضل عندك؟",
+      "words": [
+       "Which",
+       "museum",
+       "is",
+       "your",
+       "favorite?"
+      ],
+      "answer": "Which museum is your favorite?"
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب السطر بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب سطر المحادثة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كل المتاحف موجودة فين؟",
+      "answer": "Where are all the museums located?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مش بعيدة من هنا.",
+      "answer": "They are not far from here."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: تعرف اسم الشارع؟",
+      "answer": "Do you know the name of the road?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أيوه، الشارع اسمه Exhibition Road.",
+      "answer": "Yes, the road is called Exhibition Road."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ليه اسمه Exhibition Road؟",
+      "answer": "What is it called Exhibition Road?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: اسمه Exhibition Road لأن المتاحف دايمًا فيها معارض.",
+      "answer": "It is called Exhibition Road because the museums are always having exhibitions."
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الرد المناسب",
+    "source": "practice",
+    "instruction_ar": "اختار الرد اللي بيجي فعلاً في المحادثة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Where are all the museums located?\"",
+      "answer": "They are not far from here.",
+      "options": [
+       "They are not far from here.",
+       "Do you know the name of the road?",
+       "Yes, the road is called Exhibition Road.",
+       "What is it called Exhibition Road?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"They are not far from here.\"",
+      "answer": "Do you know the name of the road?",
+      "options": [
+       "Do you know the name of the road?",
+       "Where are all the museums located?",
+       "Yes, the road is called Exhibition Road.",
+       "What is it called Exhibition Road?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Do you know the name of the road?\"",
+      "answer": "Yes, the road is called Exhibition Road.",
+      "options": [
+       "Yes, the road is called Exhibition Road.",
+       "Where are all the museums located?",
+       "They are not far from here.",
+       "What is it called Exhibition Road?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الرد المناسب بعد: \"Yes, the road is called Exhibition Road.\"",
+      "answer": "What is it called Exhibition Road?",
+      "options": [
+       "What is it called Exhibition Road?",
+       "Where are all the museums located?",
+       "They are not far from here.",
+       "Do you know the name of the road?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى السطر بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Where are all the museums located?",
+      "answer": "كل المتاحف موجودة فين؟"
+     },
+     {
+      "kind": "type",
+      "q": "They are not far from here.",
+      "answer": "مش بعيدة من هنا."
+     },
+     {
+      "kind": "type",
+      "q": "Do you know the name of the road?",
+      "answer": "تعرف اسم الشارع؟"
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -43667,7 +46585,289 @@
   ],
   "story": null,
   "sentences": [],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت i؟ — 1",
+      "answer": "Sit",
+      "options": [
+       "Sit",
+       "Set",
+       "Bet",
+       "Let"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت i؟ — 2",
+      "answer": "Bit",
+      "options": [
+       "Bit",
+       "Set",
+       "Bet",
+       "Let"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت i؟ — 3",
+      "answer": "Lit",
+      "options": [
+       "Lit",
+       "Set",
+       "Bet",
+       "Let"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت i؟ — 4",
+      "answer": "Lift",
+      "options": [
+       "Lift",
+       "Set",
+       "Bet",
+       "Let"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت i؟ — 5",
+      "answer": "Sip",
+      "options": [
+       "Sip",
+       "Set",
+       "Bet",
+       "Let"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت i؟ — 6",
+      "answer": "Sick",
+      "options": [
+       "Sick",
+       "Set",
+       "Bet",
+       "Let"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت i؟ — 7",
+      "answer": "Mint",
+      "options": [
+       "Mint",
+       "Set",
+       "Bet",
+       "Let"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت e؟ — 8",
+      "answer": "Set",
+      "options": [
+       "Set",
+       "Sit",
+       "Bit",
+       "Lit"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "الكلمة الشاذة",
+    "source": "practice",
+    "instruction_ar": "تلاتة بنفس الصوت وواحدة مختلفة — اختار المختلفة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 1",
+      "answer": "Set",
+      "options": [
+       "Sit",
+       "Bit",
+       "Lit",
+       "Set"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 2",
+      "answer": "Sit",
+      "options": [
+       "Set",
+       "Bet",
+       "Let",
+       "Sit"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Sit",
+      "answer": "S",
+      "options": [
+       "S",
+       "B",
+       "L",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Bit",
+      "answer": "B",
+      "options": [
+       "B",
+       "S",
+       "L",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Lit",
+      "answer": "L",
+      "options": [
+       "L",
+       "S",
+       "B",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Lift",
+      "answer": "L",
+      "options": [
+       "L",
+       "S",
+       "B",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Sip",
+      "answer": "S",
+      "options": [
+       "S",
+       "B",
+       "L",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Sick",
+      "answer": "S",
+      "options": [
+       "S",
+       "B",
+       "L",
+       "M"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يقعد / يجلس",
+      "answer": "Sit"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قطعة صغيرة / شويّة",
+      "answer": "Bit"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ولّع / أشعل",
+      "answer": "Lit"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يرفع",
+      "answer": "Lift"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يرتشف",
+      "answer": "Sip"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عيان / مريض",
+      "answer": "Sick"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نعناع",
+      "answer": "Mint"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يحط / يظبط",
+      "answer": "Set"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "S_t",
+      "answer": "Sit"
+     },
+     {
+      "kind": "type",
+      "q": "B_t",
+      "answer": "Bit"
+     },
+     {
+      "kind": "type",
+      "q": "L_t",
+      "answer": "Lit"
+     },
+     {
+      "kind": "type",
+      "q": "Li_t",
+      "answer": "Lift"
+     },
+     {
+      "kind": "type",
+      "q": "S_p",
+      "answer": "Sip"
+     },
+     {
+      "kind": "type",
+      "q": "Si_k",
+      "answer": "Sick"
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -43887,7 +47087,330 @@
     "page": 6
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت a؟ — 1",
+      "answer": "Van",
+      "options": [
+       "Van",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت a؟ — 2",
+      "answer": "Tan",
+      "options": [
+       "Tan",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت a؟ — 3",
+      "answer": "Sat",
+      "options": [
+       "Sat",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت a؟ — 4",
+      "answer": "Dam",
+      "options": [
+       "Dam",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت a؟ — 5",
+      "answer": "Hat",
+      "options": [
+       "Hat",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت a؟ — 6",
+      "answer": "Wax",
+      "options": [
+       "Wax",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Van",
+      "answer": "V",
+      "options": [
+       "V",
+       "T",
+       "S",
+       "D"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Tan",
+      "answer": "T",
+      "options": [
+       "T",
+       "V",
+       "S",
+       "D"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Sat",
+      "answer": "S",
+      "options": [
+       "S",
+       "V",
+       "T",
+       "D"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Dam",
+      "answer": "D",
+      "options": [
+       "D",
+       "V",
+       "T",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Hat",
+      "answer": "H",
+      "options": [
+       "H",
+       "V",
+       "T",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Wax",
+      "answer": "W",
+      "options": [
+       "W",
+       "V",
+       "T",
+       "S"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: فان / عربية نقل صغيرة",
+      "answer": "Van"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لون بني فاتح",
+      "answer": "Tan"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قعد / جلس (ماضي sit)",
+      "answer": "Sat"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: سد",
+      "answer": "Dam"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قبعة",
+      "answer": "Hat"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: شمع / بيشمّع",
+      "answer": "Wax"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "V_n",
+      "answer": "Van"
+     },
+     {
+      "kind": "type",
+      "q": "T_n",
+      "answer": "Tan"
+     },
+     {
+      "kind": "type",
+      "q": "S_t",
+      "answer": "Sat"
+     },
+     {
+      "kind": "type",
+      "q": "D_m",
+      "answer": "Dam"
+     },
+     {
+      "kind": "type",
+      "q": "H_t",
+      "answer": "Hat"
+     },
+     {
+      "kind": "type",
+      "q": "W_x",
+      "answer": "Wax"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الجملة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Pam and dad are on the ..........  (بام وبابا في الفان.)",
+      "answer": "van",
+      "options": [
+       "van",
+       "tan",
+       "sat",
+       "dam"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Dad and Pam wax the ..........  (بابا وبام بيشمّعوا الفان.)",
+      "answer": "van",
+      "options": [
+       "van",
+       "dam",
+       "hat",
+       "tan"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "صوت في الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة اللي فيها الصوت اللي في السؤال.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت a — 1",
+      "answer": "Pam",
+      "options": [
+       "Pam",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت a — 2",
+      "answer": "dad",
+      "options": [
+       "dad",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت a — 3",
+      "answer": "van",
+      "options": [
+       "van",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت a — 4",
+      "answer": "pat",
+      "options": [
+       "pat",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت a — 5",
+      "answer": "cat",
+      "options": [
+       "cat",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت a — 6",
+      "answer": "Dad",
+      "options": [
+       "Dad",
+       "Deb",
+       "bed",
+       "Rex"
+      ]
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -44012,7 +47535,285 @@
     "page": 1
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت b؟ — 1",
+      "answer": "Bee",
+      "options": [
+       "Bee",
+       "puppy",
+       "happy",
+       "Ride"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت p؟ — 2",
+      "answer": "Pee",
+      "options": [
+       "Pee",
+       "big",
+       "barks",
+       "boy"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Bee",
+      "answer": "B",
+      "options": [
+       "B",
+       "P",
+       "H",
+       "R"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Pee",
+      "answer": "P",
+      "options": [
+       "P",
+       "B",
+       "H",
+       "R"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — big",
+      "answer": "B",
+      "options": [
+       "B",
+       "P",
+       "H",
+       "R"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — puppy",
+      "answer": "P",
+      "options": [
+       "P",
+       "B",
+       "H",
+       "R"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — barks",
+      "answer": "B",
+      "options": [
+       "B",
+       "P",
+       "H",
+       "R"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — boy",
+      "answer": "B",
+      "options": [
+       "B",
+       "P",
+       "H",
+       "R"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نحلة (مثال صوت b)",
+      "answer": "Bee"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مثال صوت حرف p",
+      "answer": "Pee"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "B_e",
+      "answer": "Bee"
+     },
+     {
+      "kind": "type",
+      "q": "P_e",
+      "answer": "Pee"
+     },
+     {
+      "kind": "type",
+      "q": "b_g",
+      "answer": "big"
+     },
+     {
+      "kind": "type",
+      "q": "p__py",
+      "answer": "puppy"
+     },
+     {
+      "kind": "type",
+      "q": "b__ks",
+      "answer": "barks"
+     },
+     {
+      "kind": "type",
+      "q": "b_y",
+      "answer": "boy"
+     }
+    ]
+   },
+   {
+    "title_ar": "صوت في الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة اللي فيها الصوت اللي في السؤال.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت b — 1",
+      "answer": "big",
+      "options": [
+       "big",
+       "puppy",
+       "happy",
+       "Ride"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت b — 2",
+      "answer": "barks",
+      "options": [
+       "barks",
+       "puppy",
+       "happy",
+       "Ride"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت b — 3",
+      "answer": "boy",
+      "options": [
+       "boy",
+       "puppy",
+       "happy",
+       "Ride"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت b — 4",
+      "answer": "bicycle",
+      "options": [
+       "bicycle",
+       "puppy",
+       "happy",
+       "Ride"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت b — 5",
+      "answer": "blueberry",
+      "options": [
+       "blueberry",
+       "puppy",
+       "happy",
+       "Ride"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت p — 6",
+      "answer": "puppy",
+      "options": [
+       "puppy",
+       "big",
+       "barks",
+       "boy"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الجرو الكبير بينبح.",
+      "answer": "The big puppy barks"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: اركب عجلاتك لحد القمة.",
+      "answer": "Ride your bicycle to the top"
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "The boy was happy",
+      "answer": "الولد كان مبسوط."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: أكلنا تورتة بلوبيري بنفسجي.",
+      "words": [
+       "We",
+       "ate",
+       "purple",
+       "blueberry",
+       "pie"
+      ],
+      "answer": "We ate purple blueberry pie"
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -44143,7 +47944,289 @@
     "page": 1
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت u؟ — 1",
+      "answer": "Cup",
+      "options": [
+       "Cup",
+       "Bob",
+       "box",
+       "Cop"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت u؟ — 2",
+      "answer": "Hut",
+      "options": [
+       "Hut",
+       "Bob",
+       "box",
+       "Cop"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت u؟ — 3",
+      "answer": "Pup",
+      "options": [
+       "Pup",
+       "Bob",
+       "box",
+       "Cop"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت o؟ — 4",
+      "answer": "Cop",
+      "options": [
+       "Cop",
+       "Sum",
+       "pup",
+       "tug"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت o؟ — 5",
+      "answer": "Hot",
+      "options": [
+       "Hot",
+       "Sum",
+       "pup",
+       "tug"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت o؟ — 6",
+      "answer": "Pop",
+      "options": [
+       "Pop",
+       "Sum",
+       "pup",
+       "tug"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "الكلمة الشاذة",
+    "source": "practice",
+    "instruction_ar": "تلاتة بنفس الصوت وواحدة مختلفة — اختار المختلفة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 1",
+      "answer": "Cop",
+      "options": [
+       "Cup",
+       "Hut",
+       "Pup",
+       "Cop"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 2",
+      "answer": "Cup",
+      "options": [
+       "Cop",
+       "Hot",
+       "Pop",
+       "Cup"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Cup",
+      "answer": "C",
+      "options": [
+       "C",
+       "H",
+       "P",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Hut",
+      "answer": "H",
+      "options": [
+       "H",
+       "C",
+       "P",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Pup",
+      "answer": "P",
+      "options": [
+       "P",
+       "C",
+       "H",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Cop",
+      "answer": "C",
+      "options": [
+       "C",
+       "H",
+       "P",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Hot",
+      "answer": "H",
+      "options": [
+       "H",
+       "C",
+       "P",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Pop",
+      "answer": "P",
+      "options": [
+       "P",
+       "C",
+       "H",
+       "S"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كوباية",
+      "answer": "Cup"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كوخ",
+      "answer": "Hut"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: جرو / كلب صغير",
+      "answer": "Pup"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: شرطي",
+      "answer": "Cop"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: سخن / حار",
+      "answer": "Hot"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يفرقع / بوب (موسيقى)",
+      "answer": "Pop"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "C_p",
+      "answer": "Cup"
+     },
+     {
+      "kind": "type",
+      "q": "H_t",
+      "answer": "Hut"
+     },
+     {
+      "kind": "type",
+      "q": "P_p",
+      "answer": "Pup"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الجملة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Sum and the .......... tug  (سوم والجرو بيشدّوا.)",
+      "answer": "pup",
+      "options": [
+       "pup",
+       "cup",
+       "hut",
+       "cop"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "صوت في الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة اللي فيها الصوت اللي في السؤال.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت o — 1",
+      "answer": "Bob",
+      "options": [
+       "Bob",
+       "Sum",
+       "pup",
+       "tug"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختار الكلمة اللي فيها صوت o — 2",
+      "answer": "box",
+      "options": [
+       "box",
+       "Sum",
+       "pup",
+       "tug"
+      ]
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -44406,7 +48489,351 @@
     "page": 2
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Rain",
+      "answer": "ai",
+      "options": [
+       "ai",
+       "oa",
+       "ie",
+       "ee"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Mail",
+      "answer": "ai",
+      "options": [
+       "ai",
+       "oa",
+       "ie",
+       "ee"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Rail",
+      "answer": "ai",
+      "options": [
+       "ai",
+       "oa",
+       "ie",
+       "ee"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Train",
+      "answer": "ai",
+      "options": [
+       "ai",
+       "oa",
+       "ie",
+       "ee"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Raid",
+      "answer": "ai",
+      "options": [
+       "ai",
+       "oa",
+       "ie",
+       "ee"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Paid",
+      "answer": "ai",
+      "options": [
+       "ai",
+       "oa",
+       "ie",
+       "ee"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Goat",
+      "answer": "oa",
+      "options": [
+       "oa",
+       "ai",
+       "ie",
+       "ee"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Coat",
+      "answer": "oa",
+      "options": [
+       "oa",
+       "ai",
+       "ie",
+       "ee"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "الكلمة الشاذة",
+    "source": "practice",
+    "instruction_ar": "تلاتة بنفس الصوت وواحدة مختلفة — اختار المختلفة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 1",
+      "answer": "Goat",
+      "options": [
+       "Rain",
+       "Mail",
+       "Rail",
+       "Goat"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 2",
+      "answer": "Rain",
+      "options": [
+       "Goat",
+       "Coat",
+       "Moat",
+       "Rain"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 3",
+      "answer": "Rain",
+      "options": [
+       "Lie",
+       "Pie",
+       "Tie",
+       "Rain"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 4",
+      "answer": "Rain",
+      "options": [
+       "Deep",
+       "Creep",
+       "Screen",
+       "Rain"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Rain",
+      "answer": "R",
+      "options": [
+       "R",
+       "M",
+       "T",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Mail",
+      "answer": "M",
+      "options": [
+       "M",
+       "R",
+       "T",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Rail",
+      "answer": "R",
+      "options": [
+       "R",
+       "M",
+       "T",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Train",
+      "answer": "T",
+      "options": [
+       "T",
+       "R",
+       "M",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Raid",
+      "answer": "R",
+      "options": [
+       "R",
+       "M",
+       "T",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Paid",
+      "answer": "P",
+      "options": [
+       "P",
+       "R",
+       "M",
+       "T"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مطر",
+      "answer": "Rain"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بريد",
+      "answer": "Mail"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: سكة حديد",
+      "answer": "Rail"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قطر",
+      "answer": "Train"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هجوم / مداهمة",
+      "answer": "Raid"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مدفوع",
+      "answer": "Paid"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عنزة",
+      "answer": "Goat"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بالطو / جاكيت",
+      "answer": "Coat"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Ra_n",
+      "answer": "Rain"
+     },
+     {
+      "kind": "type",
+      "q": "Ma_l",
+      "answer": "Mail"
+     },
+     {
+      "kind": "type",
+      "q": "Ra_l",
+      "answer": "Rail"
+     },
+     {
+      "kind": "type",
+      "q": "T__in",
+      "answer": "Train"
+     },
+     {
+      "kind": "type",
+      "q": "Ra_d",
+      "answer": "Raid"
+     },
+     {
+      "kind": "type",
+      "q": "Pa_d",
+      "answer": "Paid"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الجملة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "The .......... is in the pail.  (البريد في الدلو.)",
+      "answer": "mail",
+      "options": [
+       "mail",
+       "rain",
+       "rail",
+       "train"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Soak the stain in the main ...........  (انقع البقعة في المركب الرئيسي.)",
+      "answer": "boat",
+      "options": [
+       "boat",
+       "train",
+       "raid",
+       "paid"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He dried a plum and fried a ...........  (جفّف برقوقة وقلا تورتة.)",
+      "answer": "pie",
+      "options": [
+       "pie",
+       "goat",
+       "coat",
+       "moat"
+      ]
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -44729,7 +49156,340 @@
     "page": 3
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Ford",
+      "answer": "or",
+      "options": [
+       "or",
+       "ng",
+       "sh",
+       "ch"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cork",
+      "answer": "or",
+      "options": [
+       "or",
+       "ng",
+       "sh",
+       "ch"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Horn",
+      "answer": "or",
+      "options": [
+       "or",
+       "ng",
+       "sh",
+       "ch"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Storm",
+      "answer": "or",
+      "options": [
+       "or",
+       "ng",
+       "sh",
+       "ch"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Port",
+      "answer": "or",
+      "options": [
+       "or",
+       "ng",
+       "sh",
+       "ch"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Language",
+      "answer": "ng",
+      "options": [
+       "ng",
+       "or",
+       "sh",
+       "ch"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Mango",
+      "answer": "ng",
+      "options": [
+       "ng",
+       "or",
+       "sh",
+       "ch"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Angry",
+      "answer": "ng",
+      "options": [
+       "ng",
+       "or",
+       "sh",
+       "ch"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "الكلمة الشاذة",
+    "source": "practice",
+    "instruction_ar": "تلاتة بنفس الصوت وواحدة مختلفة — اختار المختلفة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 1",
+      "answer": "Language",
+      "options": [
+       "Ford",
+       "Cork",
+       "Horn",
+       "Language"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 2",
+      "answer": "Ford",
+      "options": [
+       "Language",
+       "Mango",
+       "Angry",
+       "Ford"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 3",
+      "answer": "Ford",
+      "options": [
+       "Pout",
+       "Found",
+       "Pound",
+       "Ford"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 4",
+      "answer": "Ford",
+      "options": [
+       "Joint",
+       "Oil",
+       "Point",
+       "Ford"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Ford",
+      "answer": "F",
+      "options": [
+       "F",
+       "C",
+       "H",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Cork",
+      "answer": "C",
+      "options": [
+       "C",
+       "F",
+       "H",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Horn",
+      "answer": "H",
+      "options": [
+       "H",
+       "F",
+       "C",
+       "S"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Storm",
+      "answer": "S",
+      "options": [
+       "S",
+       "F",
+       "C",
+       "H"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Port",
+      "answer": "P",
+      "options": [
+       "P",
+       "F",
+       "C",
+       "H"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Language",
+      "answer": "L",
+      "options": [
+       "L",
+       "F",
+       "C",
+       "H"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: فورد (ماركة عربيات)",
+      "answer": "Ford"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: فلين",
+      "answer": "Cork"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بوق / قرن",
+      "answer": "Horn"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عاصفة",
+      "answer": "Storm"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ميناء",
+      "answer": "Port"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لغة",
+      "answer": "Language"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مانجا",
+      "answer": "Mango"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: غضبان",
+      "answer": "Angry"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Fo_d",
+      "answer": "Ford"
+     },
+     {
+      "kind": "type",
+      "q": "Co_k",
+      "answer": "Cork"
+     },
+     {
+      "kind": "type",
+      "q": "Ho_n",
+      "answer": "Horn"
+     },
+     {
+      "kind": "type",
+      "q": "S__rm",
+      "answer": "Storm"
+     },
+     {
+      "kind": "type",
+      "q": "Po_t",
+      "answer": "Port"
+     },
+     {
+      "kind": "type",
+      "q": "L_ng_age",
+      "answer": "Language"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الجملة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "The strong king eats .......... with a fork.  (الملك القوي بياكل مانجا بالشوكة.)",
+      "answer": "mango",
+      "options": [
+       "mango",
+       "ford",
+       "cork",
+       "horn"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I peel .......... and nap on the couch.  (أنا بقشر مانجا وباخد غفوة على الكنبة.)",
+      "answer": "mango",
+      "options": [
+       "mango",
+       "storm",
+       "port",
+       "language"
+      ]
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -44979,7 +49739,340 @@
     "page": 3
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت oo؟ — 1",
+      "answer": "Moon",
+      "options": [
+       "Moon",
+       "strong",
+       "storm",
+       "train"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت oo؟ — 2",
+      "answer": "Spoon",
+      "options": [
+       "Spoon",
+       "strong",
+       "storm",
+       "train"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت oo؟ — 3",
+      "answer": "Boot",
+      "options": [
+       "Boot",
+       "strong",
+       "storm",
+       "train"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت oo؟ — 4",
+      "answer": "Noon",
+      "options": [
+       "Noon",
+       "strong",
+       "storm",
+       "train"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت oo؟ — 5",
+      "answer": "Balloon",
+      "options": [
+       "Balloon",
+       "strong",
+       "storm",
+       "train"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت oo؟ — 6",
+      "answer": "Book",
+      "options": [
+       "Book",
+       "strong",
+       "storm",
+       "train"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت oo؟ — 7",
+      "answer": "Shook",
+      "options": [
+       "Shook",
+       "strong",
+       "storm",
+       "train"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت oo؟ — 8",
+      "answer": "Look",
+      "options": [
+       "Look",
+       "strong",
+       "storm",
+       "train"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "الكلمة الشاذة",
+    "source": "practice",
+    "instruction_ar": "تلاتة بنفس الصوت وواحدة مختلفة — اختار المختلفة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 1",
+      "answer": "Math",
+      "options": [
+       "Moon",
+       "Spoon",
+       "Boot",
+       "Math"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 2",
+      "answer": "Moon",
+      "options": [
+       "Math",
+       "Bath",
+       "Cloth",
+       "Moon"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Moon",
+      "answer": "M",
+      "options": [
+       "M",
+       "S",
+       "B",
+       "N"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Spoon",
+      "answer": "S",
+      "options": [
+       "S",
+       "M",
+       "B",
+       "N"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Boot",
+      "answer": "B",
+      "options": [
+       "B",
+       "M",
+       "S",
+       "N"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Noon",
+      "answer": "N",
+      "options": [
+       "N",
+       "M",
+       "S",
+       "B"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Balloon",
+      "answer": "B",
+      "options": [
+       "B",
+       "M",
+       "S",
+       "N"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Book",
+      "answer": "B",
+      "options": [
+       "B",
+       "M",
+       "S",
+       "N"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قمر",
+      "answer": "Moon"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: معلقة",
+      "answer": "Spoon"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: جزمة",
+      "answer": "Boot"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الضهر (وقت النص النهار)",
+      "answer": "Noon"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بالونة",
+      "answer": "Balloon"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كتاب",
+      "answer": "Book"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: رجّ (ماضي shake)",
+      "answer": "Shook"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يبص",
+      "answer": "Look"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Mo_n",
+      "answer": "Moon"
+     },
+     {
+      "kind": "type",
+      "q": "S__on",
+      "answer": "Spoon"
+     },
+     {
+      "kind": "type",
+      "q": "Bo_t",
+      "answer": "Boot"
+     },
+     {
+      "kind": "type",
+      "q": "No_n",
+      "answer": "Noon"
+     },
+     {
+      "kind": "type",
+      "q": "B_l_oon",
+      "answer": "Balloon"
+     },
+     {
+      "kind": "type",
+      "q": "Bo_k",
+      "answer": "Book"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الجملة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "look, the strong storm took the ...........  (بص، العاصفة القوية خدت الكتاب.)",
+      "answer": "book",
+      "options": [
+       "book",
+       "moon",
+       "spoon",
+       "boot"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The train floats on a .......... pie.  (القطر عايم على تورتة قمر.)",
+      "answer": "moon",
+      "options": [
+       "moon",
+       "noon",
+       "balloon",
+       "book"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "A dog took his .......... from his foot. Woof  (أخذ كلب حذاءه من قدمه. (صوت نباح الكلب))",
+      "answer": "boot",
+      "options": [
+       "boot",
+       "shook",
+       "look",
+       "hook"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Zoom! Look up at the ..........!  (زووم! أنظر إلى القمر.)",
+      "answer": "moon",
+      "options": [
+       "moon",
+       "hook",
+       "checkbook",
+       "math"
+      ]
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -45326,7 +50419,340 @@
     "page": 7
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Quit",
+      "answer": "qu",
+      "options": [
+       "qu",
+       "ue",
+       "er",
+       "ar"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Quack",
+      "answer": "qu",
+      "options": [
+       "qu",
+       "ue",
+       "er",
+       "ar"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Quill",
+      "answer": "qu",
+      "options": [
+       "qu",
+       "ue",
+       "er",
+       "ar"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cue",
+      "answer": "ue",
+      "options": [
+       "ue",
+       "qu",
+       "er",
+       "ar"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Rescue",
+      "answer": "ue",
+      "options": [
+       "ue",
+       "qu",
+       "er",
+       "ar"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Continue",
+      "answer": "ue",
+      "options": [
+       "ue",
+       "qu",
+       "er",
+       "ar"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Hue",
+      "answer": "ue",
+      "options": [
+       "ue",
+       "qu",
+       "er",
+       "ar"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Value",
+      "answer": "ue",
+      "options": [
+       "ue",
+       "qu",
+       "er",
+       "ar"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "الكلمة الشاذة",
+    "source": "practice",
+    "instruction_ar": "تلاتة بنفس الصوت وواحدة مختلفة — اختار المختلفة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 1",
+      "answer": "Cue",
+      "options": [
+       "Quit",
+       "Quack",
+       "Quill",
+       "Cue"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 2",
+      "answer": "Quit",
+      "options": [
+       "Cue",
+       "Rescue",
+       "Continue",
+       "Quit"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 3",
+      "answer": "Quit",
+      "options": [
+       "Verb",
+       "Fern",
+       "Term",
+       "Quit"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 4",
+      "answer": "Quit",
+      "options": [
+       "Star",
+       "Jar",
+       "Mark",
+       "Quit"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Quit",
+      "answer": "Q",
+      "options": [
+       "Q",
+       "C",
+       "R",
+       "H"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Quack",
+      "answer": "Q",
+      "options": [
+       "Q",
+       "C",
+       "R",
+       "H"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Quill",
+      "answer": "Q",
+      "options": [
+       "Q",
+       "C",
+       "R",
+       "H"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Cue",
+      "answer": "C",
+      "options": [
+       "C",
+       "Q",
+       "R",
+       "H"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Rescue",
+      "answer": "R",
+      "options": [
+       "R",
+       "Q",
+       "C",
+       "H"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Continue",
+      "answer": "C",
+      "options": [
+       "C",
+       "Q",
+       "R",
+       "H"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يسيب / يبطل",
+      "answer": "Quit"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: صوت البطة (كواك)",
+      "answer": "Quack"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ريشة / قلم ريشة",
+      "answer": "Quill"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: إشارة / عصاية بلياردو",
+      "answer": "Cue"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ينقذ",
+      "answer": "Rescue"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يكمل",
+      "answer": "Continue"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: درجة لون",
+      "answer": "Hue"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قيمة",
+      "answer": "Value"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Qu_t",
+      "answer": "Quit"
+     },
+     {
+      "kind": "type",
+      "q": "Q__ck",
+      "answer": "Quack"
+     },
+     {
+      "kind": "type",
+      "q": "Q__ll",
+      "answer": "Quill"
+     },
+     {
+      "kind": "type",
+      "q": "C_e",
+      "answer": "Cue"
+     },
+     {
+      "kind": "type",
+      "q": "R_s_ue",
+      "answer": "Rescue"
+     },
+     {
+      "kind": "type",
+      "q": "C_nt_nue",
+      "answer": "Continue"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الجملة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Chuck laid his pool .......... on top of the table.  (تشاك حطّ عصاية البلياردو بتاعته على الترابيزة.)",
+      "answer": "cue",
+      "options": [
+       "cue",
+       "quit",
+       "quack",
+       "quill"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Perhaps this will be a perfect ...........  (يمكن ده يكون ترم مثالي.)",
+      "answer": "term",
+      "options": [
+       "term",
+       "cue",
+       "rescue",
+       "continue"
+      ]
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -45583,6 +51009,258 @@
        "C"
       ],
       "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت r؟ — 1",
+      "answer": "Red",
+      "options": [
+       "Red",
+       "Sid",
+       "big",
+       "cat"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت r؟ — 2",
+      "answer": "Read",
+      "options": [
+       "Read",
+       "Sid",
+       "big",
+       "cat"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت r؟ — 3",
+      "answer": "Rust",
+      "options": [
+       "Rust",
+       "Sid",
+       "big",
+       "cat"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت r؟ — 4",
+      "answer": "Rubbish",
+      "options": [
+       "Rubbish",
+       "Sid",
+       "big",
+       "cat"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت r؟ — 5",
+      "answer": "Work",
+      "options": [
+       "Work",
+       "Sid",
+       "big",
+       "cat"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت r؟ — 6",
+      "answer": "Term",
+      "options": [
+       "Term",
+       "Sid",
+       "big",
+       "cat"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت r؟ — 7",
+      "answer": "Perhaps",
+      "options": [
+       "Perhaps",
+       "Sid",
+       "big",
+       "cat"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت r؟ — 8",
+      "answer": "Park",
+      "options": [
+       "Park",
+       "Sid",
+       "big",
+       "cat"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Red",
+      "answer": "R",
+      "options": [
+       "R",
+       "W",
+       "T",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Read",
+      "answer": "R",
+      "options": [
+       "R",
+       "W",
+       "T",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Rust",
+      "answer": "R",
+      "options": [
+       "R",
+       "W",
+       "T",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Rubbish",
+      "answer": "R",
+      "options": [
+       "R",
+       "W",
+       "T",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Work",
+      "answer": "W",
+      "options": [
+       "W",
+       "R",
+       "T",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Term",
+      "answer": "T",
+      "options": [
+       "T",
+       "R",
+       "W",
+       "P"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أحمر",
+      "answer": "Red"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يقرأ",
+      "answer": "Read"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: صدأ",
+      "answer": "Rust"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: زبالة / كلام فارغ",
+      "answer": "Rubbish"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: شغل",
+      "answer": "Work"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ترم / فصل دراسي",
+      "answer": "Term"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يمكن / ربما",
+      "answer": "Perhaps"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: حديقة / يركن",
+      "answer": "Park"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "R_d",
+      "answer": "Red"
+     },
+     {
+      "kind": "type",
+      "q": "Re_d",
+      "answer": "Read"
+     },
+     {
+      "kind": "type",
+      "q": "Ru_t",
+      "answer": "Rust"
+     },
+     {
+      "kind": "type",
+      "q": "R_b_ish",
+      "answer": "Rubbish"
+     },
+     {
+      "kind": "type",
+      "q": "Wo_k",
+      "answer": "Work"
+     },
+     {
+      "kind": "type",
+      "q": "Te_m",
+      "answer": "Term"
      }
     ]
    }
@@ -45967,7 +51645,351 @@
     "page": 4
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Same",
+      "answer": "a-e",
+      "options": [
+       "a-e",
+       "i-e",
+       "o-e",
+       "u-e"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cape",
+      "answer": "a-e",
+      "options": [
+       "a-e",
+       "i-e",
+       "o-e",
+       "u-e"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Shape",
+      "answer": "a-e",
+      "options": [
+       "a-e",
+       "i-e",
+       "o-e",
+       "u-e"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Site",
+      "answer": "i-e",
+      "options": [
+       "i-e",
+       "a-e",
+       "o-e",
+       "u-e"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Like",
+      "answer": "i-e",
+      "options": [
+       "i-e",
+       "a-e",
+       "o-e",
+       "u-e"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Bike",
+      "answer": "i-e",
+      "options": [
+       "i-e",
+       "a-e",
+       "o-e",
+       "u-e"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Vote",
+      "answer": "o-e",
+      "options": [
+       "o-e",
+       "a-e",
+       "i-e",
+       "u-e"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Stove",
+      "answer": "o-e",
+      "options": [
+       "o-e",
+       "a-e",
+       "i-e",
+       "u-e"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "الكلمة الشاذة",
+    "source": "practice",
+    "instruction_ar": "تلاتة بنفس الصوت وواحدة مختلفة — اختار المختلفة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 1",
+      "answer": "Site",
+      "options": [
+       "Same",
+       "Cape",
+       "Shape",
+       "Site"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 2",
+      "answer": "Same",
+      "options": [
+       "Site",
+       "Like",
+       "Bike",
+       "Same"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 3",
+      "answer": "Same",
+      "options": [
+       "Vote",
+       "Stove",
+       "Quote",
+       "Same"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 4",
+      "answer": "Same",
+      "options": [
+       "Huge",
+       "Rude",
+       "Cute",
+       "Same"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 5",
+      "answer": "Same",
+      "options": [
+       "Eve",
+       "Here",
+       "These",
+       "Same"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Same",
+      "answer": "S",
+      "options": [
+       "S",
+       "C",
+       "L",
+       "B"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Cape",
+      "answer": "C",
+      "options": [
+       "C",
+       "S",
+       "L",
+       "B"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Shape",
+      "answer": "S",
+      "options": [
+       "S",
+       "C",
+       "L",
+       "B"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Site",
+      "answer": "S",
+      "options": [
+       "S",
+       "C",
+       "L",
+       "B"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Like",
+      "answer": "L",
+      "options": [
+       "L",
+       "S",
+       "C",
+       "B"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Bike",
+      "answer": "B",
+      "options": [
+       "B",
+       "S",
+       "C",
+       "L"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نفس الحاجة",
+      "answer": "Same"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عباية / كاب",
+      "answer": "Cape"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: شكل",
+      "answer": "Shape"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: موقع",
+      "answer": "Site"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يحب / زيه",
+      "answer": "Like"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عجلة",
+      "answer": "Bike"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يصوّت",
+      "answer": "Vote"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بوتاجاز",
+      "answer": "Stove"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Sa_e",
+      "answer": "Same"
+     },
+     {
+      "kind": "type",
+      "q": "Ca_e",
+      "answer": "Cape"
+     },
+     {
+      "kind": "type",
+      "q": "S__pe",
+      "answer": "Shape"
+     },
+     {
+      "kind": "type",
+      "q": "Si_e",
+      "answer": "Site"
+     },
+     {
+      "kind": "type",
+      "q": "Li_e",
+      "answer": "Like"
+     },
+     {
+      "kind": "type",
+      "q": "Bi_e",
+      "answer": "Bike"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الجملة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Mike went on a five mile .......... ride.  (مايك راح مشوار عجلة خمسة ميل.)",
+      "answer": "bike",
+      "options": [
+       "bike",
+       "same",
+       "cape",
+       "shape"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "June played a .......... on her flute.  (جون عزفت لحن على الفلوت.)",
+      "answer": "tune",
+      "options": [
+       "tune",
+       "site",
+       "like",
+       "bike"
+      ]
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -46190,7 +52212,260 @@
     "page": 3
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت le؟ — 1",
+      "answer": "Leg",
+      "options": [
+       "Leg",
+       "not",
+       "when",
+       "speak"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت le؟ — 2",
+      "answer": "Led",
+      "options": [
+       "Led",
+       "not",
+       "when",
+       "speak"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت le؟ — 3",
+      "answer": "Let",
+      "options": [
+       "Let",
+       "not",
+       "when",
+       "speak"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت le؟ — 4",
+      "answer": "Lez",
+      "options": [
+       "Lez",
+       "not",
+       "when",
+       "speak"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت le؟ — 5",
+      "answer": "Simple",
+      "options": [
+       "Simple",
+       "not",
+       "when",
+       "speak"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت le؟ — 6",
+      "answer": "Possible",
+      "options": [
+       "Possible",
+       "not",
+       "when",
+       "speak"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت le؟ — 7",
+      "answer": "Puzzle",
+      "options": [
+       "Puzzle",
+       "not",
+       "when",
+       "speak"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة فيها صوت le؟ — 8",
+      "answer": "Middle",
+      "options": [
+       "Middle",
+       "not",
+       "when",
+       "speak"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Leg",
+      "answer": "L",
+      "options": [
+       "L",
+       "S",
+       "P",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Led",
+      "answer": "L",
+      "options": [
+       "L",
+       "S",
+       "P",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Let",
+      "answer": "L",
+      "options": [
+       "L",
+       "S",
+       "P",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Lez",
+      "answer": "L",
+      "options": [
+       "L",
+       "S",
+       "P",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Simple",
+      "answer": "S",
+      "options": [
+       "S",
+       "L",
+       "P",
+       "M"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Possible",
+      "answer": "P",
+      "options": [
+       "P",
+       "L",
+       "S",
+       "M"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: رِجل",
+      "answer": "Leg"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قاد (ماضي lead)",
+      "answer": "Led"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يسيبه / يخليه",
+      "answer": "Let"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ليز (اسم)",
+      "answer": "Lez"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بسيط",
+      "answer": "Simple"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ممكن",
+      "answer": "Possible"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بازل / لغز",
+      "answer": "Puzzle"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: النص / الوسط",
+      "answer": "Middle"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "L_g",
+      "answer": "Leg"
+     },
+     {
+      "kind": "type",
+      "q": "L_d",
+      "answer": "Led"
+     },
+     {
+      "kind": "type",
+      "q": "L_t",
+      "answer": "Let"
+     },
+     {
+      "kind": "type",
+      "q": "L_z",
+      "answer": "Lez"
+     },
+     {
+      "kind": "type",
+      "q": "S_m_le",
+      "answer": "Simple"
+     },
+     {
+      "kind": "type",
+      "q": "P_ss_ble",
+      "answer": "Possible"
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "type": "other",
@@ -46653,6 +52928,327 @@
        "س"
       ],
       "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "صوت الكلمة",
+    "source": "practice",
+    "instruction_ar": "اختار الصوت أو الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Rice",
+      "answer": "C",
+      "options": [
+       "C",
+       "aw",
+       "w+ar",
+       "g"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cylinder",
+      "answer": "C",
+      "options": [
+       "C",
+       "aw",
+       "w+ar",
+       "g"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cent",
+      "answer": "C",
+      "options": [
+       "C",
+       "aw",
+       "w+ar",
+       "g"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Policy",
+      "answer": "C",
+      "options": [
+       "C",
+       "aw",
+       "w+ar",
+       "g"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Fancy",
+      "answer": "C",
+      "options": [
+       "C",
+       "aw",
+       "w+ar",
+       "g"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Cinema",
+      "answer": "C",
+      "options": [
+       "C",
+       "aw",
+       "w+ar",
+       "g"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Mercy",
+      "answer": "C",
+      "options": [
+       "C",
+       "aw",
+       "w+ar",
+       "g"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Citizen",
+      "answer": "C",
+      "options": [
+       "C",
+       "aw",
+       "w+ar",
+       "g"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "الكلمة الشاذة",
+    "source": "practice",
+    "instruction_ar": "تلاتة بنفس الصوت وواحدة مختلفة — اختار المختلفة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 1",
+      "answer": "Paw",
+      "options": [
+       "Rice",
+       "Cylinder",
+       "Cent",
+       "Paw"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 2",
+      "answer": "Rice",
+      "options": [
+       "Paw",
+       "Draw",
+       "Jaw",
+       "Rice"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 3",
+      "answer": "Rice",
+      "options": [
+       "War",
+       "Award",
+       "Warning",
+       "Rice"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة صوتها مختلف؟ — المجموعة 4",
+      "answer": "Rice",
+      "options": [
+       "Gentle",
+       "Gym",
+       "Giant",
+       "Rice"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أول حرف",
+    "source": "practice",
+    "instruction_ar": "الكلمة دي تبدأ بحرف إيه؟",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Rice",
+      "answer": "R",
+      "options": [
+       "R",
+       "C",
+       "P",
+       "F"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Cylinder",
+      "answer": "C",
+      "options": [
+       "C",
+       "R",
+       "P",
+       "F"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Cent",
+      "answer": "C",
+      "options": [
+       "C",
+       "R",
+       "P",
+       "F"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Policy",
+      "answer": "P",
+      "options": [
+       "P",
+       "R",
+       "C",
+       "F"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Fancy",
+      "answer": "F",
+      "options": [
+       "F",
+       "R",
+       "C",
+       "P"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكلمة دي تبدأ بحرف إيه؟ — Cinema",
+      "answer": "C",
+      "options": [
+       "C",
+       "R",
+       "P",
+       "F"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: رز",
+      "answer": "Rice"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أسطوانة",
+      "answer": "Cylinder"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: سنت",
+      "answer": "Cent"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: سياسة / بوليصة",
+      "answer": "Policy"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: فاخر / بيحب",
+      "answer": "Fancy"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: سينما",
+      "answer": "Cinema"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: رحمة",
+      "answer": "Mercy"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مواطن",
+      "answer": "Citizen"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الحروف",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة كاملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Ri_e",
+      "answer": "Rice"
+     },
+     {
+      "kind": "type",
+      "q": "C_li_der",
+      "answer": "Cylinder"
+     },
+     {
+      "kind": "type",
+      "q": "Ce_t",
+      "answer": "Cent"
+     },
+     {
+      "kind": "type",
+      "q": "P_l_cy",
+      "answer": "Policy"
+     },
+     {
+      "kind": "type",
+      "q": "F__cy",
+      "answer": "Fancy"
+     },
+     {
+      "kind": "type",
+      "q": "C_n_ma",
+      "answer": "Cinema"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الجملة",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "The city council set a fancy .......... for children.  (مجلس المدينة حط سياسة فاخرة للأطفال.)",
+      "answer": "policy",
+      "options": [
+       "policy",
+       "rice",
+       "cylinder",
+       "cent"
+      ]
      }
     ]
    }

@@ -12718,6 +12718,20 @@ function bookPanels(id) {
   /* b280: خانة «تمارين تفاعلية» كانت بتولّد اختيار من متعدد بإجابة مخترعة — ممنوع بالحرف.
      اتشالت من الخانات، والتمارين المفتوحة (exercise) هي اللي بتقيّمها الكوتش. */
   if (L._bankPanel === 1 && ((L.words || []).length || (L.sentences || []).length)) out.push({ kind: 'bank', title_ar: 'تمارين تفاعلية من الدرس' });
+  /* b305: القصة قبل التمارين دايمًا — الطالب محتاج يقدر يقراها قبل ما يجاوب */
+  const _firstEx = out.findIndex((p) => p.kind === 'exercise');
+  if (_firstEx > 0) {
+    const stories = out.filter((p) => p.kind === 'story');
+    if (stories.length) {
+      const rest = out.filter((p) => p.kind !== 'story');
+      const _fx = rest.findIndex((p) => p.kind === 'exercise');
+      const at = _fx < 0 ? rest.length : _fx;
+      out.length = 0;
+      rest.slice(0, at).forEach((p) => out.push(p));
+      stories.forEach((p) => out.push(p));
+      rest.slice(at).forEach((p) => out.push(p));
+    }
+  }
   return out;
 }
 /* مين بيغذّي الخانة: words/sentences/story من حقول الحلقة، exercise من exercises بترتيب الصفحة */
@@ -12914,7 +12928,18 @@ function bookPanelBody(L, panel, n, id) {
     /* b301: أقسام «تدريب» من صنعنا — شارة صغيرة تفرّقها عن الواجب المطبوع */
     const _practice = String(ex.source || '').trim() === 'practice';
     const _pbadge = _practice ? '<span class="bpractice">تدريب</span> ' : '';
+    /* b305: زرار «القصة» جوه التمرين — الطالب يرجع للقصة وهو بيحل */
+    const _storyIdx = (() => {
+      try {
+        const pn = bookPanels(id);
+        for (let q = 0; q < pn.length; q++) if (pn[q].kind === 'story') return q;
+      } catch (e) {}
+      return -1;
+    })();
+    const _storyBtn = _storyIdx >= 0
+      ? `<button class="bbtn ghost" data-blgo="${_storyIdx}" style="margin-top:6px;padding:8px 12px;font-size:12px">القصة</button>` : '';
     const head = ((note || _practice) ? `<p class="bnote bqcount">${_pbadge}${escH(note)}</p>` : '')
+      + _storyBtn
       + (_instr ? `<p class="bnote" style="margin-top:4px">${mixHtml(_instr)}</p>` : '')
       + (_exEx ? `<div class="boprint" style="margin:6px 0 0">مثال مطبوع: <span class="keep-lat" dir="ltr">${escH(_exEx)}</span></div>` : '');
     return head + items.map((it, i) => {
@@ -20030,7 +20055,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.579';
+const APP_VER = '5.580';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
