@@ -16871,10 +16871,17 @@ async function aiComplete(raw, msgs, opt) {
    عدد النداءات، عدد النجاح، عدد الفشل، وكل مزوّد بكام فشل وبأي رمز/نوع خطأ. */
 const AI_STATS = { calls: 0, tries: 0, ok: 0, fails: 0, by: {}, last: null, startedAt: 0 };
 function aiStatsSnap() { try { return JSON.parse(JSON.stringify(AI_STATS)); } catch (e) { return null; } }
-function aiStatsReset() { AI_STATS.calls = 0; AI_STATS.tries = 0; AI_STATS.ok = 0; AI_STATS.fails = 0; AI_STATS.by = {}; AI_STATS.last = null; AI_STATS.startedAt = Date.now(); }
+function aiStatsReset() { AI_STATS.calls = 0; AI_STATS.callsOk = 0; AI_STATS.callsFail = 0; AI_STATS.tries = 0; AI_STATS.ok = 0; AI_STATS.fails = 0; AI_STATS.by = {}; AI_STATS.last = null; AI_STATS.startedAt = Date.now(); }
 try { if (typeof window !== 'undefined') { window.aiStats = aiStatsSnap; window.aiStatsReset = aiStatsReset; } } catch (e) {}
 async function aiCall(msgs, opt) {
-  try { if (!AI_STATS.startedAt) AI_STATS.startedAt = Date.now(); AI_STATS.calls++; } catch (e) {}
+  try {
+    if (!AI_STATS.startedAt) AI_STATS.startedAt = Date.now();
+    AI_STATS.calls++;
+    /* b267: العدّاد كان بيلخبط: calls = عدد النداءات، ok/fails = محاولات المزوّدين.
+       دلوقتي فيه عدّاد نتيجة لكل نداء، فالرقم بيتقفل: callsOk + callsFail = calls. */
+    AI_STATS.callsOk = Number(AI_STATS.callsOk || 0);
+    AI_STATS.callsFail = Number(AI_STATS.callsFail || 0);
+  } catch (e) {}
   /* السلسلة: كل مزوّد متاح بالترتيب. مفيش استسلام بعد أول فشل. */
   let eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
   /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
@@ -16919,7 +16926,7 @@ async function aiCall(msgs, opt) {
         if (opt && opt.single) await aiSpace(1000);
         const _r = await aiPost(eps[i], msgs, _tmo, opt);
         aiLastEp = _nm;   /* b72: مين رد فعلاً — الحكم بيتغيّر لو مش gemini */
-        try { AI_STATS.ok++; AI_STATS.last = { name: _nm, status: 200, kind: 'ok', at: Date.now(), tag: String((opt && opt.tag) || '') }; } catch (e) {}
+        try { AI_STATS.ok++; AI_STATS.callsOk = Number(AI_STATS.callsOk || 0) + 1; AI_STATS.last = { name: _nm, status: 200, kind: 'ok', at: Date.now(), tag: String((opt && opt.tag) || '') }; } catch (e) {}
         return _r;
       }
       catch (e) {
@@ -16978,6 +16985,7 @@ async function aiCall(msgs, opt) {
       }
     }
   }
+  try { AI_STATS.callsFail = Number(AI_STATS.callsFail || 0) + 1; } catch (e0) {}
   throw last || new Error('ai-down');
 }
 /* لو المزوّد رجّع 429/quota: بنوقف نداءات المدرّب ١٠ دقايق ونرجع للشرح المكتوب بهدوء */
@@ -17897,8 +17905,13 @@ function talkSend() {
   TALK.busy = true; TALK.busyAt = Date.now(); TALK.lastUser = txt;
   render();
   /* مفيش موديل متاح دلوقتي (حد/ضغط/دخول)؟ الرد المحلي بياخد مكانه فورًا — من غير أي بانر */
-  /* b266: كل المزوّدين مبرّدين = رسالة وزرار، مش سكوت */
-  if (typeof aiCooling === 'function' && aiCooling()) { talkDown('المزوّدين مشغولين — جرّب بعد دقيقة'); return; }
+  /* b267: «الكل مبرّد» = رسالة وزرار، مش سكوت. قبل كده الشرط كان على aiCooling (تبريد عام
+     مش بيتفعّل) فالرسالة عمرها ما ظهرت. دلوقتي بيفحص تبريد المزوّدين نفسه. */
+  try {
+    const _eps = (typeof aiEps === 'function') ? aiEps() : [];
+    const _allRested = _eps.length > 0 && _eps.every((ep) => aiRested(ep));
+    if ((typeof aiCooling === 'function' && aiCooling()) || _allRested) { talkDown('المزوّدين مشغولين — جرّب بعد دقيقة'); return; }
+  } catch (e) {}
   let done = false;
   /* b70: مفيش رد محلي وهمي بعد ٢٠ ثانية — بنستنى لحد ٤٠ ث والمؤشر شغال */
   /* b76: ٢٠ ثانية وبعدها «الخدمة بطيئة» — مش رد محلي وهمي */
@@ -18363,6 +18376,17 @@ function talkTurn(raw, said) {
     const fix = clean(j.fix, 140), whyFix = clean(j.whyFix, 60);
     const understood = (j.understood === false || j.understood === 'false') ? false : true;
     if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, ar: arTr, arAsk: arQ, fix: fix, whyFix: whyFix, understood: understood, fromJson: true };
+  }
+  /* b267: مزوّد رجّع نص عادي مش JSON — بنستخدم كلامه هو بدل ما نرميه.
+     ده كان سبب «الرد اتحسب نجاح وضاع»: النداء بيرجع 200 والنص مش JSON فالمسار بيقول فشل. */
+  const _plain = String(raw || '').replace(/```[a-z]*/gi, '').trim();
+  if (_plain && /[A-Za-z]/.test(_plain)) {
+    const _lines = _plain.split(/\n+/).map((l) => l.replace(/^\s*(REPLY|SAY|ASK)\s*:\s*/i, '').trim()).filter(Boolean);
+    const _ask = _lines.filter((l) => /\?\s*$/.test(l)).slice(-1)[0] || '';
+    const _say = _lines.filter((l) => l !== _ask).join(' ').replace(/\s+/g, ' ').trim();
+    if (_say || _ask) {
+      return { say: _say, note: '', ask: _ask, ar: '', arAsk: '', fix: '', whyFix: '', understood: true, fromJson: false };
+    }
   }
   /* الطالب بيقول مش فاهم: مسار شرح، مش سؤال جديد — بيتعرف محليًا كمان */
   if (talkNoUnderstand(said)) return { say: '', note: '', ask: '', understood: false, fromJson: false };
@@ -21355,10 +21379,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.540';
+const APP_VER = '5.541';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'b32117e';
+const BUILD_SHA = '4a2c5c2';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
