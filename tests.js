@@ -7151,7 +7151,7 @@ check('b427/b428: البوابة في الريندر — مش على الزرا�
   assert(/}, 3000\);/.test(a) && /box\.dataset\.ytTries === '1'/.test(a), 'حرس الـ٣ ثواني مش موجود');
   assert(/YT_TICK_N\[key\] >= 15 && cur < 1/.test(a), 'شرط ١٥ ثانية من غير تقدّم مش موجود');
   assert(/done: true, manual: true/.test(a), 'التخطي اليدوي مش متسجل');
-  assert(a.indexOf("blUnlocked('zero', id)") > 0, 'قايمة كلمات الحلقات مش مقفولة');
+  assert(a.indexOf("blUnlocked('zero', id)") > 0 || a.indexOf("blUnlocked('zero', ep)") > 0, 'قايمة كلمات الحلقات مش مقفولة');
   return 'حارس ريندر · راوت bl · راوت lflow · مشغّل متتبَّع · قايمتين';
 });
 
@@ -7166,4 +7166,15 @@ check('b436: ENDED مش بتفتح لوحدها + «ابدأ التدريب» و
   assert(a.indexOf("if (r.name === 'drill')") > 0 && a.indexOf('RUN.lid') > 0, 'راوت drill مش محروس');
   assert(a.indexOf('اتفرّج على الفيديو الأول</button>') > 0, 'زرار «ابدأ التدريب» مش مقفول');
   return 'ENDED محسوبة · زرار الشرح مقفول · drill محروس';
+});
+
+check('b1668: تبويب الكلمات في وضع الكتاب بيعرض كلمات كل حلقة بصورها (مش قايمة الدروس)', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('function screenWords() {');
+  const seg = a.slice(i, i + 3000);
+  assert(seg.indexOf("zeroWordsCardsHtml(zeroWordsGroups())") > 0, 'شاشة الكلمات مش بتعرض كلمات الحلقات');
+  assert(seg.indexOf("bookCourseLessons('zero').map") < 0, 'قايمة الدروس لسه في شاشة الكلمات');
+  assert(/function screenZeroWords\(\) \{\s*const g = zeroWordsGroups\(\);/.test(a), 'شاشة كلمات الصفر مش بتستخدم نفس المصدر');
+  assert(/if \(r\.name === 'words'\)|route\.name === 'words'/.test(a), 'راوت الكلمات مش موجود');
+  return 'الكلمات بالصور · مصدر واحد · راوت الكلمات';
 });

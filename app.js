@@ -2889,19 +2889,17 @@ function wordsCardHtml(kind) {
     </div>` : `<div class="wprog" style="margin-top:10px"><span class="kbd wnum">لسه ما بدأت</span></div>`}
   </div>`;
 }
-function screenZeroWords() {
+/* b1668: كلمات الصفر مجمّعة بالحلقة — بتتعرض في شاشة الكلمات (وضع الكتاب) وفي شاشة كلمات الصفر */
+function zeroWordsGroups() {
   const list = zeroWordList();
   const byEp = {};
   list.forEach((w) => { (byEp[w.ep] = byEp[w.ep] || []).push(w); });
   const eps = Object.keys(byEp).sort((a, b) => (Number((BOOKL[a] || {}).n) || 0) - (Number(BOOKL[b] || {}).n) || 0);
-  return `<div class="screen">
-    <div class="between" style="margin-bottom:8px">
-      <button class="backbtn" data-go="words">${ico('chev', 15)} الكلمات</button>
-      <span class="kbd">${fmt(list.length)} كلمة · ${fmt(eps.length)} حلقة</span>
-    </div>
-    <p class="h1" style="font-size:20px">كلمات التعلم من الصفر</p>
-    <p class="sub" style="margin-top:4px">بترتيب الحلقات — كل حلقة بكلماتها زي ما هي في الكتاب.</p>
-    ${eps.map((ep) => {
+  return { list, byEp, eps };
+}
+function zeroWordsCardsHtml(g) {
+  const byEp = g.byEp;
+  return g.eps.map((ep) => {
       const ws = byEp[ep];
       const done = ws.filter((w) => S.words && S.words[w.id]).length;
       const L = BOOKL[ep] || {};
@@ -2912,9 +2910,20 @@ function screenZeroWords() {
             ${w.img ? `<img src="${escH(w.img)}" alt="" loading="lazy" style="width:88px;height:60px;border-radius:var(--r-card);object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'};background:var(--surface2);flex:0 0 auto">` : ''}
             <span class="en" dir="ltr" style="font-weight:800;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;unicode-bidi:isolate">${escH(w.en)}</span>
           </span><span class="kbd">${escH(w.ar)}</span></div>`).join('')}</div>
-        <button class="btn ghost full" style="margin-top:10px;padding:11px" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>
+        ${blUnlocked('zero', ep) ? `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>` : `<div class="kbd" style="margin-top:10px;font-size:14px">🔒 يتفتح بعد الحلقة ${fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0)}</div>`}
       </div>`;
-    }).join('')}
+    }).join('');
+}
+function screenZeroWords() {
+  const g = zeroWordsGroups();
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="words">${ico('chev', 15)} الكلمات</button>
+      <span class="kbd">${fmt(g.list.length)} كلمة · ${fmt(g.eps.length)} حلقة</span>
+    </div>
+    <p class="h1" style="font-size:20px">كلمات التعلم من الصفر</p>
+    <p class="sub" style="margin-top:4px">بترتيب الحلقات — كل حلقة بكلماتها زي ما هي في الكتاب.</p>
+    ${zeroWordsCardsHtml(g)}
   </div>`;
 }
 
@@ -2931,26 +2940,8 @@ function screenWords() {
     </button>
     
     ${wm === 'book' ? `
-    <div class="sect" data-hideonsearch="1" style="margin:18px 0 14px"><span class="st">حلقات التعلم من الصفر</span><span class="kbd">${cnt(bookCourseLessons('zero').length, 'ep')}</span></div>
-    <div class="col" data-hideonsearch="1" style="gap:14px;padding-bottom:0">
-      ${bookCourseLessons('zero').map((id) => {
-        const c = lessonCounts(id);
-        const done = blDone(id);
-        /* b428: القايمة كانت بتفتح الحلقة المقفولة على طول — نفس قفل المسار */
-        if (!blUnlocked('zero', id)) {
-          const _pv = blUnlockAfter('zero', id);
-          return `<div class="card" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;background:var(--surface2);border:1px dashed var(--line)">
-          <span class="kbd" style="font-size:14px;min-width:28px">${fmt(Number((bookLessonList()[id] || {}).n) || 0)}</span>
-          <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${blTitleHtml(id)}</b><span class="kbd" style="font-size:14px">🔒 يتفتح بعد الحلقة ${fmt(Number((bookLessonList()[_pv] || {}).n) || 0)}</span></span>
-        </div>`;
-        }
-        return `<button type="button" class="card" data-go="bl/${escH(id)}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
-          <span class="kbd" style="font-size:14px;min-width:28px">${fmt(Number((bookLessonList()[id] || {}).n) || 0)}</span>
-          <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${blTitleHtml(id)}</b><span class="kbd" style="font-size:14px">${c.words ? cnt(c.words, 'word') : ''}</span></span>
-          ${done ? `<span class="kbd" style="color:var(--mint);font-size:14px">خلصت ✓</span>` : ico('chev', 14)}
-        </button>`;
-      }).join('')}
-    </div>
+    <div class="sect" data-hideonsearch="1" style="margin:18px 0 14px"><span class="st">كلمات التعلم من الصفر</span><span class="kbd">${cnt(zeroWordList().length, 'word')}</span></div>
+    <div data-hideonsearch="1">${zeroWordsCardsHtml(zeroWordsGroups())}</div>
     ` : ''}
     <!-- b443: الوضع يرتّب مش يشيل — كارت الكلمات الإضافية وشبكة المواضيع في الوضعين -->
     <div style="margin-top:14px" data-hideonsearch="1">${wordsCardHtml('extra')}</div>
@@ -20485,7 +20476,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.736';
+const APP_VER = '5.737';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
