@@ -6829,3 +6829,12 @@ check('b367: ألعاب sg/gq — البنك مستحيل يطلع خيار مش
   assert(!/b\.disabled = GZ\.build\.indexOf\(b\.textContent\)/.test(g), 'السطر القديم لسه موجود');
   return 'sg/gq/ord';
 });
+
+check('b368: الصفر بيتكتب كلام — cnt(0) مش «٠ كلمة»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/if \(N === 0\) return 'لسه ما بدأتش';/.test(src), 'cnt(0) لسه بيرجّع «٠ كلمة»');
+  assert(/S\.goal === 10 \? 'عشرة'/.test(src), 'رقاقة الهدف لسه «١٠»');
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(!/\.z0lift\{[^}]*letter-spacing/.test(css), 'letter-spacing على نص عربي بيفك الوصل');
+  return 'كلام بدل الصفر';
+});

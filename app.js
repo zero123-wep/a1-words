@@ -268,6 +268,8 @@ function fbPanel(o) {
 }
 function cnt(n, kind) {
   const N = Math.abs(Math.round(+n || 0));
+  /* b368: الصفر العربي نقطة فبيتقري «.» — الصفر بقى كلام بدل رقم. */
+  if (N === 0) return 'لسه ما بدأتش';
   const F = {
     word: ['كلمة واحدة', 'كلمتين', 'كلمات', 'كلمة'],
     lesson: ['درس واحد', 'درسين', 'دروس', 'درس'],
@@ -4499,9 +4501,9 @@ function screenSettings() {
 
     <div class="card" style="margin-top:10px;padding:var(--pad-card)">
       <b style="font-size:13.5px">الخطة اليومية</b>
-      <div class="between" style="margin-top:12px"><span class="kbd">هدفك اليومي — أقصى كلمات جديدة</span><span class="chip">${fmt(S.goal)}</span></div>
+      <div class="between" style="margin-top:12px"><span class="kbd">هدفك اليومي — أقصى كلمات جديدة</span><span class="chip">${S.goal === 10 ? 'عشرة' : fmt(S.goal)}</span></div>
       <div class="seg" style="margin-top:8px">
-        ${GOALS.map((g) => `<button class="${Number(S.goal) === g ? 'on' : ''}" data-goal="${g}">${fmt(g)}</button>`).join('')}
+        ${GOALS.map((g) => `<button class="${Number(S.goal) === g ? 'on' : ''}" data-goal="${g}">${g === 10 ? 'عشرة' : fmt(g)}</button>`).join('')}
       </div>
       <div class="between" style="margin-top:14px"><span class="kbd">طول الجلسة</span><span class="kbd">${plan().min === 0 ? 'الكل' : fmt(plan().min) + ' دقيقة'}</span></div>
       <div class="seg" style="margin-top:8px">
@@ -20981,7 +20983,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.642';
+const APP_VER = '5.644';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
