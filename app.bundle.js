@@ -3143,7 +3143,20 @@ function screenWords() {
       <b class="wname" style="display:flex;align-items:center;gap:7px"><span style="color:var(--violet);display:inline-flex">${ico('bolt', 15)}</span>مراجعة الأفعال الشاذة</b>
       <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل</span><span class="wgo">${ico('chev', 15)}</span></div>
     </button>
-    <div style="margin-top:14px">${wm === 'platform' ? wordsCardHtml('extra') : wordsCardHtml('zero')}</div>
+    ${wm === 'book' ? `
+    <div class="sect" style="margin:18px 0 14px"><span class="st">حلقات التعلم من الصفر</span><span class="kbd">${cnt(bookCourseLessons('zero').length, 'ep')}</span></div>
+    <div class="col" style="gap:14px;padding-bottom:0">
+      ${bookCourseLessons('zero').map((id) => {
+        const c = lessonCounts(id);
+        const done = blDone(id);
+        return `<button type="button" class="card" data-go="bl/${escH(id)}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
+          <span class="kbd" style="font-size:14px;min-width:28px">${fmt(Number((bookLessonList()[id] || {}).n) || 0)}</span>
+          <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${blTitleHtml(id)}</b><span class="kbd" style="font-size:13px">${c.words ? cnt(c.words, 'word') : ''}</span></span>
+          ${done ? `<span class="kbd" style="color:var(--mint);font-size:13px">خلصت ✓</span>` : ico('chev', 14)}
+        </button>`;
+      }).join('')}
+    </div>
+    ` : `<div style="margin-top:14px">${wordsCardHtml('extra')}</div>`}
     ${wm === 'platform' ? `<div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">منها ${fmt(Object.keys(zeroBankIds()).length)} في الصفر كمان</span></div>` : ''}
     <div id="wGrid" class="grid2 wgrid"${wm === 'platform' ? '' : ' hidden'}>
       ${topics().map((o) => {
@@ -21212,10 +21225,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.699';
+const APP_VER = '5.700';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '2ffd5fe9';
+const BUILD_SHA = '6e58a68e';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
