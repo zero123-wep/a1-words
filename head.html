@@ -1842,6 +1842,14 @@ html[data-theme="dark"] #app button.wrow>div.l>div.en,html[data-theme="dark"] #a
 
 
 .gtile2{min-width:44px!important}
+
+/* b403: الفراغ الميت تحت لوحات الألعاب + مقياس خطوط شاشات اللعب */
+.gboss{min-height:calc(100vh - var(--navh,75px) - 190px)}
+.gqbody,.gboss .gtiles,.gboss .gtiles2{display:flex;flex-direction:column;justify-content:center}
+#gzbody .sub,#gzbody .kbd{font-size:13px!important}
+#gzbody .gtile2{font-size:16px!important}
+#app .gzmode button{font-size:13px!important}
+
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */

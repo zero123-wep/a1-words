@@ -21243,7 +21243,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.683';
+const APP_VER = '5.685';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -22733,10 +22733,13 @@ function showUpdateBar(v) {
   if (document.getElementById('updbar')) return;
   const d = document.createElement('div');
   d.id = 'updbar';
-  d.innerHTML = `<span>فيه نسخة جديدة${v ? ' (' + v + ')' : ''} — اضغط للتحديث</span><button id="updgo" style="min-height:44px;min-width:44px;padding:0 14px">تحديث</button>`;
+  /* b402: الشريط كان بيغطي ٧٠px فوق ومفيش زرار قفل — بقى فيه «بعدين» وارتفاعه محدود */
+  d.innerHTML = `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">فيه نسخة جديدة${v ? ' (' + v + ')' : ''}</span><button id="updgo" style="min-height:44px;min-width:44px;padding:0 12px;flex:none">تحديث</button><button id="updno" aria-label="بعدين" style="min-height:44px;min-width:44px;padding:0 12px;flex:none;background:transparent;border:1px solid var(--line2);color:var(--ink2)">بعدين</button>`;
   /* b71: في التدفق فوق المحتوى — مايغطّيش أي سطر ولا يتغطّى */
   document.body.insertBefore(d, document.body.firstChild);
   try { document.body.classList.add('has-updbar'); } catch (e) {}
+  const no = document.getElementById('updno');
+  if (no) no.addEventListener('click', () => { try { d.remove(); } catch (e) {} try { document.body.classList.remove('has-updbar'); } catch (e) {} });
   document.getElementById('updgo').addEventListener('click', () => {
     /* b318: الزرار كان بيعمل reload عادي والكاش القديم بيفضل — المستخدم يدوس «تحديث» ويفضل على نسخته.
        بقى: اطلب من الـSW الجديد ياخد المكان، امسح كل الكاش، الغِ التسجيل، وبعدها reload بنسخة جديدة. */

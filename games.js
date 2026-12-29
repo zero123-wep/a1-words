@@ -559,10 +559,10 @@ function gzMatchBoard() {
   });
   shuffle(tiles);
   const box = gzBody(`<div class="gzq">
-    <p class="sub" style="text-align:center;margin-bottom:8px">دوس الكلمة الإنجليزية وبعدها معناها</p>
+    <p class="sub" style="text-align:center;margin-bottom:8px">${GZ.mode === 'listen' ? 'اسمع الخيار واختار معناه' : 'دوس الكلمة الإنجليزية وبعدها معناها'}</p>
     <div class="gtiles">
       ${tiles.map((t, i) => t.listen
-        ? `<button class="gtile en listen" data-gztile="${i}" data-gzlisten="${i}" aria-label="اسمع الكلمة">${IC.vol}</button>`
+        ? `<button class="gtile en listen" data-gztile="${i}" data-gzlisten="${i}" aria-label="اسمع الخيار ${i + 1}">${IC.vol}</button>`
         : `<button class="gtile ${t.side}" data-gztile="${i}" ${t.side === 'en' ? 'dir="ltr"' : ''}>${escH(t.text)}</button>`).join('')}
     </div>
     <div class="gzline"><span class="kbd">${fmt(words.length)} أزواج في اللوحة</span><span class="kbd" id="gzpts">${fmt(GZ.score)} نقطة</span></div>
@@ -1323,7 +1323,7 @@ function gzSkillAnswer(ok, said, btn, timeout) {
 /* ١) الكلمة الناقصة: حرفين مخفيين وشبكة ١٢ حرف */
 function gzMissingInit() {
   GZ.hearts = 3; GZ.qn = 0; GZ.combo = 0; GZ.answered = false; GZ.qend = 0;
-  gzBody(`<div class="gboss"><div class="gbosshead"><span class="gzbossico">${gzIco('grid')}</span><b>الكلمة الناقصة</b><span class="kbd" id="gzhptxt"></span></div><div class="gqtimer"><i id="gqbar"></i></div></div><div id="gqbody"></div>`);
+  gzBody(`<div class="gboss"><div class="gbosshead"><span class="gzbossico">${gzIco('grid')}</span><span class="kbd" id="gzhptxt"></span></div><div class="gqtimer"><i id="gqbar"></i></div></div><div id="gqbody"></div>`);
   gzMissingNext();
   GZ_T = setInterval(() => { if (GZ && GZ.k === 'ml' && !GZ.over) gzSkillTick(); }, 200);
 }
@@ -1554,7 +1554,9 @@ function gzBind() {
         GZ.mode = b.getAttribute('data-gzmode');
         S.gmode = GZ.mode; try { save(); } catch (e) {}
         modeBox.querySelectorAll('[data-gzmode]').forEach((x) => x.classList.toggle('on', x === b));
-        toast('النمط: ' + ({ tap: 'لمس', type: 'كتابة', listen: 'استماع' })[GZ.mode] + ' — من السؤال الجاي');
+        /* b403: تغيير الوضع في نص الجولة كان بيقول «من السؤال الجاي» ومش بيأثر — بقى يعيد اللوحة الحالية بالنمط الجديد */
+        toast('النمط: ' + ({ tap: 'لمس', type: 'كتابة', listen: 'استماع' })[GZ.mode]);
+        try { if (GZ.k === 'match' && !GZ.over) { GZ.b = GZ.b; gzMatchBoard(); } } catch (e) {}
       });
     });
   }
