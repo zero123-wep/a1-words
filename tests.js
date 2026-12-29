@@ -6524,3 +6524,20 @@ check('b322: زرار آخر خطوة فعّال وبيخرج من الحلقة'
   assert(seg.indexOf('disabled') < 0, 'الفرع الأخير لسه بيعطّل الزرار');
   return 'الفرع الأخير بيدي «الحلقة الجاية» أو «الرئيسية»';
 });
+
+/* ---------- b323: قسم حروف الجر نضيف من الجذر (كان فيه ٢٦ صف من جدول الأفعال) ---------- */
+check('b323: حروف الجر ١٨ حرف بس — مفيش صفوف أفعال ولا عنوان مقلوب', () => {
+  const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'ref.json'), 'utf8'));
+  const WL = ['inside', 'outside', 'into', 'out', 'through', 'across', 'along', 'around', 'before', 'after', 'during', 'until', 'since', 'up', 'down', 'by', 'on', 'at'];
+  assert(Array.isArray(R.preps), 'preps مش قايمة');
+  assert(R.preps.length === 18, 'حروف الجر ' + R.preps.length + ' مش ١٨');
+  const got = R.preps.map((x) => String(x.prep || '').trim().toLowerCase());
+  assert(got.join(',') === WL.join(','), 'القايمة مختلفة: ' + got.join(','));
+  R.preps.forEach((x) => {
+    assert(!/[\u0600-\u06FF]/.test(String(x.prep || '')), 'مفتاح فيه عربي: ' + x.prep);
+    assert(String(x.ar || '').trim(), 'معنى فاضي: ' + x.prep);
+  });
+  assert(R.preps.filter((x) => /^(be|have|do|go|come|get|give|take|make|see|say|know|think|find|tell|become|leave|feel|put|bring|begin|buy|catch|choose)$/i.test(String(x.prep || ''))).length === 0,
+    'لسه فيه صفوف أفعال جوه حروف الجر');
+  return '١٨ حرف · صفر صف فعل';
+});
