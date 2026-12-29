@@ -4280,6 +4280,8 @@ function render() {
   if (S && S.signingOut) return;
   renderCore();
   try { syncNavH(); } catch (e) {}
+  /* b423: فيه مشغّل فيديو في الصفحة → شغّل الـAPI */
+  try { if (document.querySelector('.ytp[data-yt]')) ytLoadApi(ytInitAll); } catch (e) {}
   /* b397: المحادثة كانت بتفتح على أول رسالة، ومؤشر «بيفكر…» بيقعد تحت شريط التنقل —
      السكرول لآخر الشات بعد كل رسم بيصلّح الاتنين */
   try {
@@ -7890,6 +7892,7 @@ function lessonInfo(k, id) {
 function lessonVideoCard(k, id) {
   const v = videoForLesson(k, id);
   if (!v) return '';
+  v._ytKey = vidKeyOf(k, id);
   return `<button class="card" data-explain="${k}:${id}" style="width:100%;display:block;text-align:right;padding:13px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
     <div class="row" style="gap:9px;align-items:center">
       <span class="spk" style="width:34px;height:34px">${ico('play', 16)}</span>
@@ -7916,7 +7919,7 @@ function screenSkillLesson(k, id) {
       <div class="kbd" style="margin-top:6px">${bdi(info.tag)}</div>
     </div>
     <div class="lact">
-      <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2">
+      <button class="abtn primary" data-lfstart="${k}:${id}" style="flex:2"${vidGate(k, id).locked ? ' disabled aria-disabled="true"' : ''}>
         <span class="aic">${ico('play', 22)}</span>
         <span>${lfProg(k, id) > 0 ? 'افتح الدرس' : 'ابدأ الدرس'}<small>${lfProg(k, id) > 0 ? 'من المكان اللي وقفت فيه' : 'شرح → تدريب → إنتاج'}</small></span>
       </button>
@@ -7925,6 +7928,7 @@ function screenSkillLesson(k, id) {
         <span>الشرح<small>${videoForLesson(k, id) ? 'فيديو + قراءة' : 'قراءة بس'}</small></span>
       </button>
     </div>
+    ${vidGate(k, id).locked ? `<p class="kbd" style="text-align:center;margin-top:8px;color:var(--muted)">اتفرّج على الفيديو الأول</p>` : (vidGate(k, id).rec && vidGate(k, id).rec.done ? `<p class="kbd" style="text-align:center;margin-top:8px;color:var(--mint)">الفيديو اتشاف ✓</p>` : '')}
     <div class="row" style="gap:8px;margin-top:12px">
       <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:15px">${fmt(lfStepCount(k, id) || info.count || 0)}</b><div class="kbd">${k === 'grammar' ? 'سؤال' : 'تمرين'}</div></div>
       <div class="card" style="padding:12px;flex:1;text-align:center"><b style="font-size:15px">${lessonRec(k, id).done ? 'خلصته' : (lfProg(k, id) > 0 ? fmt(lfProg(k, id)) + '%' : info.stats)}</b><div class="kbd">حالتك</div></div>
@@ -8299,6 +8303,74 @@ function ytId(v) {
   if (/^[A-Za-z0-9_-]{6,}$/.test(direct)) return direct;
   return ytIdFrom(v.url);
 }
+/* b423: تتبّع الفيديو — watchedSec (وقت مشاهدة فعلي) مش أقصى وقت وصله */
+function vidKeyOf(k, id) { return String(k) + ':' + String(id); }
+function vidRec(key) { try { return (S.vid && S.vid[key]) || null; } catch (e) { return null; } }
+function vidSet(key, patch) {
+  try {
+    if (!S.vid) S.vid = {};
+    const r = S.vid[key] || { watchedSec: 0, durationSec: 0, done: false };
+    Object.keys(patch || {}).forEach((k2) => { r[k2] = patch[k2]; });
+    S.vid[key] = r; save();
+  } catch (e) {}
+}
+/* البوابة: مقفولة بس لو فيه سجل فيديو لسه مش خلص — الدرس اللي ملوش سجل (قديم) مفتوح */
+function vidGate(k, id) {
+  const v = videoForLesson(k, id);
+  if (!v) return { locked: false, has: false };
+  const r = vidRec(vidKeyOf(k, id));
+  if (!r) return { locked: false, has: true, rec: null };
+  return { locked: !r.done, has: true, rec: r };
+}
+
+/* b423: مشغّل YouTube IFrame API — تتبّع وقت المشاهدة ومنع القفز */
+let YT_API = null, YT_PLAYERS = {};
+function ytLoadApi(cb) {
+  if (window.YT && window.YT.Player) { cb(); return; }
+  if (!YT_API) {
+    YT_API = document.createElement('script');
+    YT_API.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(YT_API);
+    window.onYouTubeIframeAPIReady = () => { try { ytInitAll(); } catch (e) {} };
+  }
+  setTimeout(cb, 400);
+}
+function ytInitAll() {
+  document.querySelectorAll('.ytp[data-yt]').forEach((box) => {
+    const id = box.getAttribute('data-yt'), key = box.getAttribute('data-ytkey') || '';
+    if (!id || box.dataset.ytDone) return;
+    box.dataset.ytDone = '1';
+    try {
+      const pl = new window.YT.Player(box, {
+        videoId: id,
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3 },
+        events: {
+          onReady: () => { const r = vidRec(key); if (r && r.watchedSec > 0) { try { pl.seekTo(r.watchedSec, true); } catch (e) {} } },
+          onStateChange: (ev) => {
+            const st = ev.data;
+            const rec = vidRec(key) || { watchedSec: 0, durationSec: 0, done: false };
+            if (st === window.YT.PlayerState.PLAYING) { YT_PLAYERS[key] = { pl: pl, t0: Date.now(), last: pl.getCurrentTime() }; return; }
+            if (st === window.YT.PlayerState.PAUSED || st === window.YT.PlayerState.ENDED || st === window.YT.PlayerState.BUFFERING) {
+              const cur = YT_PLAYERS[key];
+              if (cur && cur.pl) {
+                const now = cur.pl.getCurrentTime() || 0;
+                const delta = Math.max(0, now - cur.last);
+                /* قفزة أكبر من ٣ ثواني = تقديم — متزوّدش وقت */
+                const add = delta <= 3 ? delta : 0;
+                const dur = cur.pl.getDuration() || rec.durationSec || 0;
+                const watched = Math.min(dur || 1e9, (rec.watchedSec || 0) + add);
+                const done = dur ? (watched >= 0.9 * dur) : rec.done;
+                vidSet(key, { watchedSec: watched, durationSec: dur, done: !!done });
+              }
+              delete YT_PLAYERS[key];
+            }
+          }
+        }
+      });
+    } catch (e) { failNote('مشغّل الفيديو', e); }
+  });
+}
+
 function videoPlayer(v) {
   if (!v) return '';
   const isBunny = v.source === 'bunny';
@@ -8319,6 +8391,10 @@ function videoPlayer(v) {
   }
   const seg = (v.segmentStartSec != null) ? '&start=' + v.segmentStartSec + (v.segmentEndSec != null ? '&end=' + v.segmentEndSec : '') : '';
   const vid = ytId(v);
+  /* b423: مشغّل YouTube IFrame API — بيبلّغ عن PLAYING/PAUSED/ENDED عشان نحسب وقت المشاهدة */
+  if (vid && v._ytKey) {
+    return `<div class="ytwrap"><div class="ytp" data-yt="${escH(vid)}" data-ytkey="${escH(v._ytKey)}"></div></div>`;
+  }
   const src = 'https://www.youtube-nocookie.com/embed/' + vid + '?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3' + seg;
   const poster = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
   const app = 'https://youtu.be/' + vid + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
@@ -15139,6 +15215,9 @@ function lfDropStaleErrors(L) {
   try { if (L.ai && L.ai.res && L.ai.res.state === 'error') L.ai = null; } catch (e) {}
 }
 function lfStart(k, id) {
+  /* b423: بوابة الفيديو — الدروس اللي ليها سجل فيديو لسه ما اتشافش مقفولة */
+  const _vg = vidGate(k, id);
+  if (_vg.locked) { toast('اتفرّج على الفيديو الأول'); return; }
   /* لو راجع لنفس الدرس اللي سايبه في النص: نكمّل من مكانه بدل ما نرجّع من الأول */
   const keep = LF && LF.k === k && String(LF.id) === String(id) && !LF.done && LF.i < (LF.steps || []).length;
   const r = keep ? LF : lfBuild(k, id);
@@ -21225,10 +21304,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.700';
+const APP_VER = '5.701';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '6e58a68e';
+const BUILD_SHA = '666b91ac';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

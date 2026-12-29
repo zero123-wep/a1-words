@@ -7131,3 +7131,16 @@ check('b420: شاشات اللعب — مفيش نص أصغر من ١٤px في C
   assert(h.indexOf('#app .gzhud, #app .gzhud *{font-size:14px') >= 0, 'الهيدر مش ١٤px');
   return 'قواعد ١٤px موصولة';
 });
+
+check('b423: بوابة الفيديو — watchedSec ومنع القفز والقديم مفتوح', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function vidRec\(key\)/.test(a) && /function vidSet\(key, patch\)/.test(a), 'حالة S.vid مش موجودة');
+  assert(/watched >= 0\.9 \* dur/.test(a), 'شرط ٩٠٪ مش موجود');
+  assert(/const add = delta <= 3 \? delta : 0;/.test(a), 'منع القفز > ٣ ثواني مش موجود');
+  assert(/if \(_vg\.locked\) \{ toast\('اتفرّج على الفيديو الأول'\); return; \}/.test(a), 'البوابة مش على lfStart');
+  /* القديم: الدرس اللي ملوش سجل فيديو مفتوح */
+  const gate = (a.match(/function vidGate\(k, id\) \{[\s\S]*?\n\}/) || [])[0] || '';
+  assert(/if \(!r\) return \{ locked: false/.test(gate), 'الدرس القديم (بلا سجل) مش مفتوح');
+  assert(a.indexOf('window.onYouTubeIframeAPIReady') >= 0 && a.indexOf('iframe_api') >= 0, 'YouTube IFrame API مش مستخدم');
+  return 'بوابة + تتبّع + قديم مفتوح';
+});
