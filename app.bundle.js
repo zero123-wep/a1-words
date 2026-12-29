@@ -4848,17 +4848,23 @@ function sentReviewList() {
   out.sort((x, y) => at(y.id) - at(x.id));
   return out;
 }
+/* b1774: الجملة ممكن تبقى من المنصة أو من الكتاب — نلاقيها من الاتنين عشان الحصيلة تحفظ نصها */
+function sentAnyById(k) {
+  const a = sentFlat().filter((x) => String(x.id) === k)[0];
+  if (a) return a;
+  try { return bookSentList().filter((x) => String(x.id) === k)[0] || null; } catch (e) { return null; }
+}
 function sentMarkKnown(id) {
   const k = String(id);
   /* 40: بنحفظ نص الجملة مع المعرّف — لو المعرّف اختلف بين الشاشات، القايمة تفضل شايلة الجملة */
-  const it = sentFlat().filter((x) => String(x.id) === k)[0] || null;
+  const it = sentAnyById(k);
   sentSavedMap()[k] = { at: Date.now(), en: it ? it.en : '', ar: it ? it.ar : '', u: it ? it.u : 0 };
   delete sentReviewMap()[k];
   save(); render(); toast('اتحفظت في حصيلتك');
 }
 function sentMarkUnknown(id) {
   const k = String(id);
-  const it = sentFlat().filter((x) => String(x.id) === k)[0] || null;
+  const it = sentAnyById(k);
   sentReviewMap()[k] = { at: Date.now(), en: it ? it.en : '', ar: it ? it.ar : '', u: it ? it.u : 0 };
   delete sentSavedMap()[k];
   save(); render(); toast('حطيتها في محتاجة مراجعة');
@@ -5038,11 +5044,17 @@ function screenBookSent() {
     <p class="h1" style="font-size:20px">جمل الكتاب</p>
     ${BSO.open && byEp[BSO.open] ? (() => {
       const L = BOOKL[BSO.open] || {}, ws = byEp[BSO.open];
+      /* b1774: الحلقة المقفولة متتفتحش بالعند — رجوع بس */
+      if (!blUnlocked(L.course_key, BSO.open)) return `<div class="between" style="margin-top:6px">
+          <button class="backbtn" data-bsback="1">${ico('chev', 15)} كل الحلقات</button>
+        </div>
+        <p class="sub" style="margin-top:10px">الحلقة دي لسه مقفولة — خلّص الحلقة اللي قبلها الأول.</p>`;
       return `<div class="between" style="margin-top:6px">
           <button class="backbtn" data-bsback="1">${ico('chev', 15)} كل الحلقات</button>
           <span class="kbd">${cnt(ws.length, 'sentence')}</span>
         </div>
         <p class="sub" style="margin-top:6px">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</p>
+        <button class="btn primary full" style="margin-top:12px" data-bsstart="${escH(BSO.open)}">ابدأ جمل الحلقة</button>
         <div class="card" style="padding:13px;margin-top:10px">${ws.map((x) => `<div style="padding:6px 0;border-top:1px solid var(--line)">
           <div class="en" dir="ltr" style="font-weight:700;direction:ltr;text-align:left;unicode-bidi:isolate">${escH(x.en)}</div>
           ${x.ar ? `<div dir="rtl" style="direction:rtl;text-align:right;color:var(--ink2)">${escH(x.ar)}</div>` : ''}
@@ -5051,6 +5063,10 @@ function screenBookSent() {
     <div class="col" style="gap:8px;margin-top:10px;padding-bottom:0">
       ${eps.map((ep) => {
         const ws = byEp[ep]; const L = BOOKL[ep] || {};
+        if (!blUnlocked(L.course_key, ep)) return `<div class="card" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;background:var(--surface2);border:1px dashed var(--line)">
+          <span class="wico" style="flex:none">${ico('lock', 16)}</span>
+          <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</b><span class="kbd" style="font-size:14px">${cnt(ws.length, 'sentence')} · مقفولة لحد ما تخلص اللي قبلها</span></span>
+        </div>`;
         return `<button type="button" class="card" data-bsopen="${escH(ep)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink);cursor:pointer">
           <span class="wico" style="flex:none">${ico('book', 16)}</span>
           <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</b><span class="kbd" style="font-size:14px">${cnt(ws.length, 'sentence')}</span></span>
@@ -5121,7 +5137,8 @@ function screenSent() {
             <span class="wico" style="flex:none">${ico('book', 16)}</span>
             <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${escH(c.name)}</b><span class="kbd" style="font-size:14px">${cnt(n, 'sentence')} · 🔒 يتفتح بعد الحلقة ${fmt(Number((all[ids[0]] || {}).n) || 0)}</span></span>
           </div>`;
-          return `<button class="card" data-go="bl/${escH(open[0])}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
+          /* b1774: الصف يفتح جمل الحلقات (مش فيديو الدرس) */
+          return `<button class="card" data-bsall="1" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
             <span class="wico" style="flex:none">${ico('book', 16)}</span>
             <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${escH(c.name)}</b><span class="kbd" style="font-size:14px">${cnt(n, 'sentence')} · ${cnt(ids.length, 'ep')}</span></span>
             ${ico('chev', 14)}
@@ -5405,11 +5422,11 @@ function screenSentView() {
     <button class="svtog${SV.tr ? ' on' : ''}" data-svtr="1">${SV.tr ? 'اخفي الترجمة' : 'الترجمة'}</button>
   </div>`;
 }
-function svOpen(id, list, idx) {
+function svOpen(id, list, idx, back) {
   const arr = (list && list.length) ? list : sentFlat();
   let i = (typeof idx === 'number' && idx >= 0) ? idx : arr.findIndex((x) => String(x.id) === String(id));
   if (i < 0) i = 0;
-  SV = { list: arr, i: i, tr: false, spoke: false };
+  SV = { list: arr, i: i, tr: false, spoke: false, back: back || '' };
   go('sentview');
 }
 function svCur() { return (SV && SV.list) ? (SV.list[SV.i] || null) : null; }
@@ -20499,10 +20516,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.739';
+const APP_VER = '5.740';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c1ef07f9';
+const BUILD_SHA = 'bb9ef651';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -20906,6 +20923,9 @@ function bind() {
   app.querySelectorAll('[data-prgbook]').forEach((b) => b.addEventListener('click', () => { PRG.book = !PRG.book; render(); }));
   app.querySelectorAll('[data-bsopen]').forEach((b) => b.addEventListener('click', () => { BSO.open = b.dataset.bsopen; go('booksent'); }));
   app.querySelectorAll('[data-bsback]').forEach((b) => b.addEventListener('click', () => { BSO.open = ''; go('booksent'); }));
+  app.querySelectorAll('[data-bsall]').forEach((b) => b.addEventListener('click', () => { BSO.open = ''; go('booksent'); }));
+  /* b1774: ابدأ جمل الحلقة — بتفتح العارض بجمل الحلقة، ورجوع بيرجع لقايمة الحلقة */
+  app.querySelectorAll('[data-bsstart]').forEach((b) => b.addEventListener('click', () => { const ep = b.dataset.bsstart; const ws = bookSentList().filter((x) => x.ep === ep); if (ws.length) svOpen(ws[0].id, ws, 0, 'booksent'); }));
   app.querySelectorAll('[data-sentunit]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentunit; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
   /* b36: عارض الجمل — تنقّل، صوت، ترجمة، وسحب */
   app.querySelectorAll('[data-svprev]').forEach((b) => b.addEventListener('click', () => svMove(-1)));
@@ -20920,7 +20940,7 @@ function bind() {
     else if (n) list = sentOfShelf(n);
     svOpen(id, list, Number.isFinite(i) ? i : -1);
   }));
-  app.querySelectorAll('[data-svback]').forEach((b) => b.addEventListener('click', () => { const n = SV && svCur() ? svCur().u : 0; route = n ? { name: 'sentunit', n: n } : { name: 'sent' }; render(); }));
+  app.querySelectorAll('[data-svback]').forEach((b) => b.addEventListener('click', () => { const n = SV && svCur() ? svCur().u : 0; route = (SV && SV.back === 'booksent') ? { name: 'booksent' } : (n ? { name: 'sentunit', n: n } : { name: 'sent' }); render(); }));
   app.querySelectorAll('[data-svsay2]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); try { speak(b.dataset.svsay2); } catch (er) {} }));
   /* 46: التعليمات بتقول «دوس على الكارت تظهر الترجمة» — الكارت كله بيفتحها، مش الشيب الصغير بس */
   /* التصميم ج: دوسة على الجملة تظهر/تخفي الترجمة، سماعة صغيرة، وسحب يمين/شمال */

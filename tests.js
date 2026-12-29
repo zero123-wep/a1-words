@@ -7178,3 +7178,35 @@ check('b1668: تبويب الكلمات في وضع الكتاب بيعرض كل
   assert(/if \(r\.name === 'words'\)|route\.name === 'words'/.test(a), 'راوت الكلمات مش موجود');
   return 'الكلمات بالصور · مصدر واحد · راوت الكلمات';
 });
+
+check('b1774: تبويب الجمل في وضع الكتاب بيفتح جمل الحلقات (مش فيديو الدرس)', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('function screenSent() {');
+  assert(i > 0, 'screenSent مش موجودة');
+  const seg = a.slice(i, i + 5000);
+  assert(seg.indexOf("data-go=\"bl/") < 0 && seg.indexOf("data-go=\"bl/${") < 0, 'صف الكتاب في تبويب الجمل لسه بيفتح فيديو الدرس');
+  assert(seg.indexOf('data-bsall="1"') > 0, 'صف الكتاب مش بيفتح قايمة جمل الحلقات');
+  const j = a.indexOf('function screenBookSent() {');
+  const seg2 = a.slice(j, j + 4000);
+  assert(seg2.indexOf('blUnlocked(') > 0, 'قايمة الحلقات مش بتقفل الحلقات المقفولة');
+  assert(seg2.indexOf('ابدأ جمل الحلقة') > 0 && seg2.indexOf('data-bsstart=') > 0, 'مفيش زرار ابدأ جمل الحلقة');
+  return 'جمل الكتاب · قفل الحلقات · زرار ابدأ';
+});
+
+check('b1774: رجوع العارض بيرجع لقايمة الحلقة لما تكون الجمل من الكتاب', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(a.indexOf("SV.back === 'booksent'") > 0, 'زرار الرجوع في العارض مش بيعرف يرجع لقايمة الحلقة');
+  assert(/function svOpen\(id, list, idx, back\)/.test(a), 'svOpen مش بتاخد مكان الرجوع');
+  return 'رجوع العارض';
+});
+
+check('b1774: علامة عرفتها/مش عارفها لجمل الكتاب بتحفظ نص الجملة', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('function sentMarkKnown(id) {');
+  const seg = a.slice(i, i + 900);
+  assert(seg.indexOf('sentAnyById(k)') > 0, 'sentMarkKnown بيدور في جمل المنصة بس');
+  const j = a.indexOf('function sentMarkUnknown(id) {');
+  assert(a.slice(j, j + 400).indexOf('sentAnyById(k)') > 0, 'sentMarkUnknown بيدور في جمل المنصة بس');
+  assert(/function sentAnyById\(k\)[\s\S]{0,400}bookSentList\(\)/.test(a), 'sentAnyById مش بيدور في جمل الكتاب');
+  return 'حفظ نص جمل الكتاب في الحصيلة';
+});
