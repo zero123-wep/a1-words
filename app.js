@@ -5399,43 +5399,93 @@ function screenSentUnit(n) {
 /* ---------- ٣) العارض ---------- */
 function screenSentView() {
   if (!SV || !SV.list || !SV.list.length) return screenSent();
+  const n = SV.list.length;
   const s = SV.list[SV.i] || SV.list[0];
   const h = svSentenceHtml(s, '');
+  const hint = svHintOn() ? '<p class="svhint">اسحب للتالي · اضغط للترجمة</p>' : '';
   return `<div class="screen sv">
     <div class="svtop">
       <button class="backbtn" data-svback="1">رجوع</button>
-      ${h.done ? '<span class="svdone">خلصتها ✓</span>' : ''}
+      <span class="svprog" aria-live="polite">${fmtAr(SV.i + 1)} من ${fmtAr(n)}</span>
+      ${h.done ? '<span class="svdone">خلصتها ✓</span>' : '<span class="svdone"></span>'}
     </div>
-    <div class="svcard" data-svcard="1">
+    <div class="svcard${SV.tr ? ' on' : ''}" data-svcard="1">
       <p class="sven" dir="ltr">${h.en}</p>
-      <div class="svtr${SV.tr ? ' on' : ''}" dir="rtl"><span>${escH(s.ar)}</span></div>
-      <div class="svask${SV.tr ? ' on' : ''}">
-        <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
-        <button data-svunk="${escH(s.id)}">مش عارفها</button>
+      <div class="svstack" dir="rtl">
+        <span class="svrevph" aria-hidden="true">· · ·</span>
+        <span class="svrev">${escH(s.ar)}</span>
       </div>
     </div>
-    <div class="svrow">
-      <button class="svnav" data-svprev="1" aria-label="اللي قبلها">${ico('chev', 20)}</button>
-      <button class="svspk" data-svsay="1" aria-label="اسمع الجملة">${ico('vol', 22)}</button>
-      <button class="svnav" data-svnext="1" aria-label="اللي بعدها">${ico('chev', 20)}</button>
+    ${hint}
+    <div class="svbtns">
+      <button class="yes" data-svknow="${escH(s.id)}">عرفتها</button>
+      <button data-svunk="${escH(s.id)}">مش عارفها</button>
     </div>
-    <button class="svtog${SV.tr ? ' on' : ''}" data-svtr="1">${SV.tr ? 'اخفي الترجمة' : 'الترجمة'}</button>
+    <div class="svrow">
+      <button class="svspk" data-svsay="1" aria-label="اسمع الجملة">${ico('vol', 22)}</button>
+    </div>
   </div>`;
 }
 function svOpen(id, list, idx, back) {
   const arr = (list && list.length) ? list : sentFlat();
   let i = (typeof idx === 'number' && idx >= 0) ? idx : arr.findIndex((x) => String(x.id) === String(id));
   if (i < 0) i = 0;
-  SV = { list: arr, i: i, tr: false, spoke: false, back: back || '' };
+  SV = { list: arr, i: i, tr: false, spoke: false, back: back || '', enter: 'open', busy: false, dx: 0, dragged: false };
   go('sentview');
 }
 function svCur() { return (SV && SV.list) ? (SV.list[SV.i] || null) : null; }
-function svMove(d) {
-  if (!SV || !SV.list.length) return;
-  SV.i = (SV.i + d + SV.list.length) % SV.list.length;
-  SV.spoke = false;
-  render();
+function svReducedMotion() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+function svHintOn() { try { return !localStorage.getItem('a1w_svhint'); } catch (e) { return false; } }
+function svHintDone() {
+  try { localStorage.setItem('a1w_svhint', '1'); } catch (e) {}
+  try { const hn = document.querySelector('.sv .svhint'); if (hn) hn.remove(); } catch (e) {}
 }
+function svCardEl() { return document.querySelector('.sv [data-svcard]'); }
+/* لمسة على الكارت بتقلب الترجمة من غير ما الشاشة كلها تتعاد رسمها */
+function svFlip() {
+  if (!SV) return;
+  SV.tr = !SV.tr;
+  svHintDone();
+  const c = svCardEl(); if (c) c.classList.toggle('on', SV.tr);
+}
+function svDragStyle(card, dx) {
+  card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx * 0.03).toFixed(2) + 'deg)';
+  card.style.opacity = String(Math.max(0.65, 1 - Math.min(Math.abs(dx) / 600, 0.35)));
+}
+function svSnapBack(card, dx) {
+  const from = { transform: 'translateX(' + dx + 'px) rotate(' + (dx * 0.03).toFixed(2) + 'deg)', opacity: card.style.opacity || '1' };
+  card.style.transform = ''; card.style.opacity = '';
+  if (svReducedMotion() || typeof card.animate !== 'function') return;
+  try { card.animate([from, { transform: 'translateX(0px) rotate(0deg)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)' }); } catch (e) {}
+}
+/* السحب أو السهم: الكارت القديم يطلع من الجنب، وبعدين الجملة الجديدة تنزل بنفس الاتجاه */
+function svGo(d) {
+  if (!SV || !SV.list || !SV.list.length || SV.busy) return;
+  svHintDone();
+  const card = svCardEl();
+  const rm = svReducedMotion();
+  const apply = () => {
+    if (!SV) return;
+    SV.i = (SV.i + d + SV.list.length) % SV.list.length;
+    SV.spoke = false; SV.tr = false; SV.dx = 0; SV.busy = false;
+    SV.enter = rm ? 0 : d;
+    render();
+  };
+  if (!card || rm || typeof card.animate !== 'function') { apply(); return; }
+  SV.busy = true;
+  const x0 = SV.dx || 0;
+  let done = false;
+  const once = () => { if (!done) { done = true; apply(); } };
+  try {
+    const a = card.animate([
+      { transform: 'translateX(' + x0 + 'px) rotate(' + (x0 * 0.03).toFixed(2) + 'deg)', opacity: parseFloat(card.style.opacity) || 1 },
+      { transform: 'translateX(' + (-d * 460) + 'px) rotate(' + (-d * 7) + 'deg)', opacity: 0 }
+    ], { duration: 200, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' });
+    a.onfinish = once;
+  } catch (e) { once(); return; }
+  setTimeout(once, 260);
+}
+function svMove(d) { svGo(d); }
 function svSay(word) {
   const s = svCur();
   if (!s) return;
@@ -20516,7 +20566,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.740';
+const APP_VER = '5.741';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20928,7 +20978,6 @@ function bind() {
   app.querySelectorAll('[data-bsstart]').forEach((b) => b.addEventListener('click', () => { const ep = b.dataset.bsstart; const ws = bookSentList().filter((x) => x.ep === ep); if (ws.length) svOpen(ws[0].id, ws, 0, 'booksent'); }));
   app.querySelectorAll('[data-sentunit]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentunit; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
   /* b36: عارض الجمل — تنقّل، صوت، ترجمة، وسحب */
-  app.querySelectorAll('[data-svprev]').forEach((b) => b.addEventListener('click', () => svMove(-1)));
   app.querySelectorAll('[data-svsaved]').forEach((b) => b.addEventListener('click', () => { const l = sentSavedList(); if (l.length) svOpen(l[0].id, l, 0); else toast('مفيش محفوظ لسه — علّم جملة بـ«حفظ» وهيظهر هنا'); }));
   app.querySelectorAll('[data-sentshelf]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentshelf; if (n) { try { location.hash = '#/shelf/' + n; } catch (e) {} route = { name: 'sentunit', n: n }; render(); } }));
   app.querySelectorAll('[data-svopen]').forEach((b) => b.addEventListener('click', () => {
@@ -21001,31 +21050,75 @@ function bind() {
   }));
   app.querySelectorAll('[data-svcard]').forEach((c) => c.addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
-    if (!SV) return; SV.tr = !SV.tr; render();
+    if (SV && SV.dragged) { SV.dragged = false; return; }
+    svFlip();
   }));
   app.querySelectorAll('[data-svtr2]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const id = b.dataset.svtr2; SVTR[id] = !SVTR[id]; render(); }));
   (function () {
     const q = app.querySelector('#sentQ');
     if (q) q.addEventListener('input', () => { SENTQ = q.value; const host = document.getElementById('app'); if (host) { const scr = screenSent(); host.innerHTML = scr; bind(); try { const nq = host.querySelector('#sentQ'); if (nq) { nq.focus(); nq.setSelectionRange(SENTQ.length, SENTQ.length); } } catch (er) {} } });
   })();
-  app.querySelectorAll('[data-svnext]').forEach((b) => b.addEventListener('click', () => svMove(1)));
   app.querySelectorAll('[data-svsay]').forEach((b) => b.addEventListener('click', () => svSay()));
   app.querySelectorAll('[data-svword]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); svSay(b.dataset.svword); }));
-  app.querySelectorAll('[data-svtr]').forEach((b) => b.addEventListener('click', () => { if (!SV) return; SV.tr = !SV.tr; render(); }));
+  /* سحب باللمس أو الماوس: الكارت بيتحرك مع الصباع، ولو السحب قصير بيرجع بنعومة */
   (function () {
     const card = app.querySelector('[data-svcard]');
-    if (!card || card.dataset.sw) return;
-    card.dataset.sw = '1';
-    let x0 = null;
-    card.addEventListener('touchstart', (e) => { try { x0 = e.touches[0].clientX; } catch (er) { x0 = null; } }, { passive: true });
-    card.addEventListener('touchend', (e) => {
-      if (x0 == null) return;
-      let dx = 0;
-      try { dx = e.changedTouches[0].clientX - x0; } catch (er) { dx = 0; }
-      x0 = null;
-      if (Math.abs(dx) > 40) svMove(dx > 0 ? -1 : 1);
-    }, { passive: true });
+    if (!card || !SV) return;
+    let p = null;
+    card.addEventListener('pointerdown', (e) => {
+      if (!SV || SV.busy || (e.button !== undefined && e.button > 0)) return;
+      SV.dragged = false;
+      p = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), drag: false, dx: 0 };
+    });
+    card.addEventListener('pointermove', (e) => {
+      if (!p || e.pointerId !== p.id || !SV) return;
+      const dx = e.clientX - p.x0, dy = e.clientY - p.y0;
+      if (!p.drag) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { p = null; return; }
+        if (Math.abs(dx) < 8) return;
+        p.drag = true;
+        try { card.setPointerCapture(p.id); } catch (er) {}
+        card.classList.add('dragging');
+      }
+      p.dx = dx; SV.dx = dx;
+      svDragStyle(card, dx);
+    });
+    const end = (e) => {
+      if (!p || (e && e.pointerId !== p.id)) return;
+      const q = p; p = null;
+      if (!q.drag) return;
+      card.classList.remove('dragging');
+      if (!SV) return;
+      SV.dragged = true;
+      const dt = Math.max(1, performance.now() - q.t0);
+      const v = q.dx / dt;
+      const commit = Math.abs(q.dx) > 60 || (Math.abs(v) > 0.45 && Math.abs(q.dx) > 18);
+      if (commit) { SV.dx = q.dx; svGo(q.dx < 0 ? 1 : -1); }
+      else { SV.dx = 0; svSnapBack(card, q.dx); }
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+    /* الكارت الجديد بينزل بنفس الاتجاه بعد السحب، أو بيظهر لوحده أول ما الشاشة تفتح */
+    if (SV.enter) {
+      const en = SV.enter; SV.enter = 0;
+      if (!svReducedMotion() && typeof card.animate === 'function') {
+        try {
+          if (en === 'open') card.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+          else card.animate([{ opacity: 0, transform: 'translateX(' + (en * 90) + 'px)' }, { opacity: 1, transform: 'translateX(0px)' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.25,1.15)' });
+        } catch (er) {}
+      }
+    }
   })();
+  if (!window.__svKeys) {
+    window.__svKeys = 1;
+    document.addEventListener('keydown', (e) => {
+      if (!SV || route.name !== 'sentview' || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); svGo(1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); svGo(-1); }
+    });
+  }
   const tEnd = app.querySelector('[data-talkend]'); if (tEnd) tEnd.addEventListener('click', () => { if (!TALK) return; if (TALK.end) { TALK = null; go('talk'); return; } if (TALK.call) callEnd(true); talkReview(); });
   const tDone = app.querySelector('[data-talkdone]'); if (tDone) tDone.addEventListener('click', () => { TALK = null; go('talk'); });
   app.querySelectorAll('[data-tsaystart]').forEach((b) => b.addEventListener('click', () => talkOpen(b.dataset.tsaystart)));

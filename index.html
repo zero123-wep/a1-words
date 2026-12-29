@@ -2200,6 +2200,27 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 .gopt,#app button.gopt{min-height:var(--tap)}
 .gzq .sub{margin:0 0 var(--sp-3);line-height:1.5}
 .gzq>.sub{font-size:18px;font-weight:800;color:var(--ink);text-align:center}
+/* ── عارض الجملة الجديد (msg 1838): سحب بين الجمل، لمسة تقلب الترجمة، من غير أسهم ولا زرار ترجمة ── */
+#app:has(> .screen.sv){padding:8px 16px 10px;height:100dvh;height:100svh;box-sizing:border-box;overflow:hidden}
+.screen.sv{animation:none;padding:0;box-sizing:border-box;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;gap:0}
+.sv .svtop{flex:0 0 auto;margin:0 0 4px}
+.svprog{font-size:14px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;direction:rtl}
+.sv .svcard{flex:1 1 auto;min-height:0;margin:0;padding:18px 16px;gap:18px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;border-radius:var(--r-card);will-change:transform,opacity}
+.sv .svcard.dragging{transition:none}
+.sv .sven{font-size:clamp(22px,7.4vw,30px);line-height:1.5;overflow-wrap:anywhere}
+.svstack{display:grid;justify-items:center;align-items:center;width:100%;min-height:58px}
+.svstack>*{grid-area:1/1}
+.svrev{font-size:clamp(17px,5.2vw,21px);line-height:1.7;font-weight:700;color:var(--ink2);text-align:center;opacity:0;transform:perspective(700px) rotateX(-22deg) translateY(10px);transform-origin:50% 100%;transition:opacity .3s ease-out,transform .34s cubic-bezier(.2,.9,.3,1.1)}
+.svrevph{font-size:20px;letter-spacing:4px;color:var(--muted);opacity:1;transition:opacity .22s ease-out}
+.sv .svcard.on .svrev{opacity:1;transform:none}
+.sv .svcard.on .svrevph{opacity:0}
+.svhint{margin:0 auto 8px;font-size:13px;font-weight:700;color:var(--violet);background:rgba(139,124,255,.12);padding:6px 14px;border-radius:var(--r-pill);text-align:center;flex:0 0 auto}
+.svbtns{display:flex;gap:8px;width:100%;max-width:340px;margin:0 auto 10px;flex:0 0 auto}
+.svbtns button{flex:1 1 0;min-width:0;min-height:44px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--sunken);color:var(--ink2);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;padding:0 6px}
+.svbtns button.yes{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
+.sv .svrow{flex:0 0 auto;margin:0;padding-bottom:4px}
+@media (max-height:700px){.sv .svcard{padding:12px 14px;gap:12px}.svspk{width:56px;height:56px;min-width:56px;min-height:56px}}
+@media (prefers-reduced-motion: reduce){.sv .svrev,.svrevph,.sv .svcard{transition:none!important}}
 </style>
 </head>
 <body>
@@ -2207,7 +2228,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=bb9ef651"></script>
-<script src="./app.bundle.js?v=bb9ef651"></script>
+<script src="./data.js?v=61a25ad8"></script>
+<script src="./app.bundle.js?v=61a25ad8"></script>
 </body>
 </html>
