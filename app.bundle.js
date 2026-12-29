@@ -1534,8 +1534,8 @@ function renderNav() {
   /* b151: ٥ تابات — والراوتس القديمة بتعلّم التاب الصح */
   const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', words: 'words', wordsextra: 'words', zerowords: 'words', booksent: 'words', sentextra: 'words', course: 'skills', skills: 'skills', tsay: 'talk', talk: 'talk', game: 'play', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
   const cur = _navMap[route.name] || route.name;
-  /* b414: في وضع «المنصة» مفيش تاب مهارات — كل المسارات من الكتاب */
-  const _nav = NAV.filter(([k]) => !(k === 'skills' && workMode() !== 'book'));
+  /* b448: تاب المهارات في الوضعين — الوضع بيرتّب مش يشيل */
+  const _nav = NAV;
   n.innerHTML = _nav.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
 }
 /* b71: أي زرار مقفول يشرح إمتى بيفتح بدل ما يفضل ساكت */
@@ -7515,7 +7515,10 @@ function wmCourses() {
   /* b414: الفلترة بالوضع — «المنصة» = مسار الصفر بس، «الكتاب» = الستة بترتيبهم التعلّمي */
   try {
     const all = (BOOK_COURSES || []).slice();
-    return workMode() === 'book' ? all : all.filter((c) => c.key === 'zero');
+    /* b448: الوضع يرتّب — وضع المنصة بيبدأ بمسار الصفر وبعده باقي المسارات */
+    if (workMode() === 'book') return all;
+    const z = all.filter((c) => c.key === 'zero');
+    return z.concat(all.filter((c) => c.key !== 'zero'));
   } catch (e) { return []; }
 }
 /* b387: أرقام الهيدر من الوضع الحالي — مش من الداتا الكاملة */
@@ -7526,17 +7529,8 @@ function wmBookStats() {
 }
 function screenCourses() {
   /* b414: المستخدم في وضع «المنصة» وفتح #/skills — توضيح وزرار تبديل، مش صفحة ناقصة ولا 404 */
-  if (workMode() !== 'book') {
-    return `<div class="screen"><div class="md">
-      <div class="head"><div><div class="h1">المهارات</div><div class="sub">مسارات الكتاب كلها في وضع «الكتاب»</div></div></div>
-      <div class="card" style="padding:16px">
-        <b style="font-size:16px;display:block">إنت دلوقتي في وضع «المنصة»</b>
-        <p class="sub" style="margin-top:8px;line-height:1.9">المهارات (القراءة · القواعد · التعلم من الصفر · الكتابة · المحادثة · الصوتيات) من الكتاب. بدّل لوضع «الكتاب» وتلاقيها كلها.</p>
-        <button class="btn primary full" data-workmode="book" style="margin-top:12px;padding:14px">بدّل لوضع الكتاب</button>
-        <button class="btn full ghost" data-go="words" style="margin-top:8px;padding:14px">افتح كلمات المنصة</button>
-      </div>
-    </div></div>`;
-  }
+  /* b448: شاشة المهارات بتعرض المسارات في الوضعين — مفيش شاشة «بدّل الوضع» */
+
   const T = wmBookStats();
   const last = blLast();
   const pct = T.n ? Math.round((T.done / T.n) * 100) : 0;
@@ -21964,10 +21958,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.721';
+const APP_VER = '5.722';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd1f0be8d';
+const BUILD_SHA = '6dbbbfdf';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
