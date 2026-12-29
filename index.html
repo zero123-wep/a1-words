@@ -3120,7 +3120,7 @@ function dueWords() {
   if (_dueCache && _dueKey === key) return _dueCache;
   const list = WORDS.filter((w) => {
     const s = S.words[w.id];
-    return s && s.reps > 0 && s.due <= t && okIds[w.id];
+    return s && (s.reps > 0 || s.reviewAdd) && s.due <= t && (okIds[w.id] || !w.unit);
   });
   const out = list.sort((a, b) => wWeak(b) - wWeak(a));
   _dueCache = out; _dueKey = key;
@@ -3152,6 +3152,17 @@ function addXp(n) {
   const after = levelOf(S.xp);
   if (after > before) { burst(); sfx('level'); haptic(30); toast('مستوى جديد: ' + after); }
   save();
+}
+/* b328: الستريك المخزّن بيبقى رقم تاريخي — لو آخر يوم مذاكرة قديم، السلسلة اتكسرت.
+   الشاشات كانت بتقرا S.streak زي ما هو، فبتقول «٦ يوم ورا بعض» وآخر يوم ٢٦ ديسمبر. */
+function liveStreak() {
+  try {
+    const t = todayKey();
+    if (!S.lastDay) return 0;
+    const d = dayDiff(S.lastDay, t);
+    if (d === 0 || d === 1) return Number(S.streak) || 0;
+    return 0;
+  } catch (e) { return Number(S.streak) || 0; }
 }
 function touchDay() {
   const t = todayKey();
@@ -4171,9 +4182,9 @@ function homeLineNums() {
   return {
     today: todayN, words: wordsToday(), goal: sessionWords(), left: Math.max(0, sessionWords() - wordsToday()), over: Math.max(0, wordsToday() - sessionWords()),
     mastered: (typeof masteredCount === 'function') ? masteredCount() : 0,
-    started: Object.keys(S.words || {}).length,
+    started: Object.keys(S.words || {}).filter((k) => { const x = S.words[k]; return x && (Number(x.reps) > 0 || Number(x.seen) > 0 || Number(x.ok) > 0); }).length,
     due: (typeof dueWords === 'function') ? dueWords().length : 0,
-    streak: S.streak || 0
+    streak: (typeof liveStreak === 'function') ? liveStreak() : (S.streak || 0)
   };
 }
 function homeLineLocal() {
@@ -4355,7 +4366,7 @@ function screenHome() {
         </div>
       </div>
       <div class="row" style="gap:8px">
-        ${S.streak ? `<span class="chip amber">${ico('fire', 15)} ${fmt(S.streak)} يوم</span>` : ''}
+        ${liveStreak() ? `<span class="chip amber">${ico('fire', 15)} ${fmt(liveStreak())} يوم</span>` : ''}
         <button class="iconbtn solid" aria-label="الإعدادات" data-go="settings">${ico('gear', 19)}</button>
       </div>
     </div>
@@ -4801,7 +4812,7 @@ function screenSummary() {
     <p class="h1" style="margin-top:14px">${pureLearn ? 'جلسة تعليم خلصت ✓' : (acc >= 80 ? 'جلسة نار' : acc >= 50 ? 'شغل حلو' : 'بداية كويسة')}</p>
     <p class="sub">${pureLearn ? cnt(taught, 'word') + ' جديدة اتعلمتها في ' + minsTxt : fmt(answered) + ' سؤال في ' + minsTxt}</p>
     <div class="stats" style="margin-top:16px">
-      ${pureLearn ? `<div class="stat"><b style="color:var(--violet)">${fmt(taught)}</b><span>كلمة جديدة</span></div><div class="stat"><b style="color:var(--amber)">${fmt(S.streak)}</b><span>ستريك</span></div><div class="stat"><b style="color:var(--mint)">${fmt(dueWords().length)}</b><span>مستحقة بكرة</span></div>` : `<div class="stat"><b style="color:var(--mint)">${fmt(sess.right)}</b><span>صح</span></div><div class="stat"><b style="color:var(--rose)">${fmt(sess.wrong)}</b><span>غلط</span></div><div class="stat"><b style="color:var(--amber)">${fmt(S.streak)}</b><span>ستريك</span></div>`}
+      ${pureLearn ? `<div class="stat"><b style="color:var(--violet)">${fmt(taught)}</b><span>كلمة جديدة</span></div><div class="stat"><b style="color:var(--amber)">${fmt(liveStreak())}</b><span>ستريك</span></div><div class="stat"><b style="color:var(--mint)">${fmt(dueWords().length)}</b><span>مستحقة بكرة</span></div>` : `<div class="stat"><b style="color:var(--mint)">${fmt(sess.right)}</b><span>صح</span></div><div class="stat"><b style="color:var(--rose)">${fmt(sess.wrong)}</b><span>غلط</span></div><div class="stat"><b style="color:var(--amber)">${fmt(liveStreak())}</b><span>ستريك</span></div>`}
     </div>
     ${(sess.wrongList || []).length ? `<div class="card" style="margin-top:12px;padding:0;overflow:hidden;text-align:right">
       <div style="padding:var(--pad-card);font-weight:800;font-size:12.5px;border-bottom:1px solid var(--line)">كلمات تراجعها تاني</div>
@@ -4909,8 +4920,8 @@ const BADGES = [
   { id: 'fifty', icon: 'bolt', name: 'خمسين', desc: '٥٠ كلمة', test: () => stats().started >= 50 },
   { id: 'hundred', icon: 'medal', name: 'المية', desc: '١٠٠ كلمة', test: () => stats().started >= 100 },
   { id: 'half', icon: 'rocket', name: 'نص الطريق', desc: '٦٠٠ كلمة', test: () => stats().started >= 600 },
-  { id: 'streak3', icon: 'cal', name: '٣ أيام ورا بعض', desc: 'ستريك ٣ أيام', test: () => S.streak >= 3 },
-  { id: 'streak7', icon: 'cal', name: 'أسبوع كامل', desc: 'ستريك ٧ أيام', test: () => S.streak >= 7 },
+  { id: 'streak3', icon: 'cal', name: '٣ أيام ورا بعض', desc: 'ستريك ٣ أيام', test: () => liveStreak() >= 3 },
+  { id: 'streak7', icon: 'cal', name: 'أسبوع كامل', desc: 'ستريك ٧ أيام', test: () => liveStreak() >= 7 },
   { id: 'level5', icon: 'star', name: 'مستوى ٥', desc: 'اوصل للمستوى ٥', test: () => levelOf(S.xp) >= 5 },
   { id: 'master20', icon: 'gem', name: 'بيتثبت', desc: '٢٠ كلمة متقنة', test: () => stats().mastered >= 20 },
   { id: 'goal', icon: 'target', name: 'هدف اليوم', desc: 'تخلص هدفك اليومي مرة', test: () => (S.days[todayKey()] || 0) >= S.goal },
@@ -14708,7 +14719,9 @@ function tapShow(word) {
   if (ab) ab.addEventListener('click', () => {
     if (!S.words) S.words = {};
     const id = hit.id || (hit.t + '|' + hit.en);
-    if (!S.words[id]) { S.words[id] = { box: 0, due: todayKey(), seen: 0, ok: 0, reps: 1, last: todayKey() }; addXp(1); save(); toast('اتحفظت في المراجعة'); }
+    /* b328: الإضافة كانت بتتكتب {reps:1,last:اليوم} + addXp(1) — فالكلمة من غير أي سؤال
+       كانت بتعدّ «١ من ١٠ النهاردة» و«١ مستحقة» و«بدأتها ١». بقت مستحقة فعلاً، وبصفر عدّاد. */
+    if (!S.words[id]) { S.words[id] = { box: 0, due: todayKey(), seen: 0, ok: 0, reps: 0, last: null, reviewAdd: 1 }; save(); toast('اتحفظت في المراجعة'); }
     else toast('هي في المراجعة أصلاً');
     tapHide();
   });
@@ -15644,7 +15657,7 @@ function screenProgress() {
   const tiles = [
     ['كلمة بدأتها', started, 'layers', 'var(--primary)', 'var(--primary-soft)'],
     ['كلمة متقنة', mastered, 'check', 'var(--success)', 'var(--success-soft)'],
-    ['يوم ورا بعض', S.streak || 0, 'fire', 'var(--accent-ink)', 'var(--accent-soft)'],
+    ['يوم ورا بعض', liveStreak(), 'fire', 'var(--accent-ink)', 'var(--accent-soft)'],
     ['تدريب محلول', totalDrills, 'bolt', 'var(--info)', 'var(--info-soft)'],
   ];
 return `<div class="screen"><div class="md">
@@ -22329,10 +22342,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.603';
+const APP_VER = '5.604';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '92f60eb';
+const BUILD_SHA = '5670bc9';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
