@@ -6186,7 +6186,8 @@ check('b272: مفيش صفحة بيضا — كل مسار له renderer أو ٤�
   /* ١) data-go بقيمة مسار («u/12») كان بيتنفّذ كاسم راوت → مفيش renderer → شاشة فاضية */
   assert(/if \(_gv\.indexOf\('\/'\) > -1\) \{ goPath\(_gv\); return; \}/.test(src), 'زرار المسار مش بيمشي على goPath');
   assert(/function goPath\(p\) \{/.test(src), 'goPath مش موجودة');
-  assert(/const h = decodeURIComponent\(String\(hIn != null \? hIn : \(location\.hash \|\| ''\)\)/.test(src), 'parseHash مش بتقبل نص مسار');
+  /* b391: الفك بقى في try — «%» مفرد كان بيرمي ويطلع شاشة بيضا */
+  assert(/let _hraw = String\(hIn != null \? hIn : \(location\.hash \|\| ''\)\)/.test(src) && /try \{ h = decodeURIComponent\(_hraw\); \}/.test(src), 'parseHash مش بتقبل نص مسار');
   /* ٢) حارس: أي html فاضي بيروح ٤٠٤ بدل شاشة بيضا */
   assert(/if \(!String\(html \|\| ''\)\.trim\(\)\) html = screenNotFound\(/.test(src), 'مفيش حارس ضد الشاشة الفاضية');
   /* ٣) وحدة مش موجودة → شاشة الكورسات */
@@ -6982,4 +6983,15 @@ check('b385: «التالي» بيظهر بعد الإجابة الصح في ا�
   const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
   assert(/\.bscr \.bcard\{padding-bottom:84px\}/.test(css), 'مفيش مساحة تحت الشريط');
   return '٣ شاشات + ٨٤px';
+});
+
+check('b391: الحرجة الأربعة — % في الهاش · escH · وضع الشغل في الجلسة · dirty بـrev', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/try \{ h = decodeURIComponent\(_hraw\); \} catch \(e\) \{ h = _hraw; \}/.test(a), 'decodeURIComponent لسه بترمي');
+  assert(a.indexOf(".replace(/\"/g, '&quot;')") > 0 && a.indexOf('&#39;') > 0, 'escH لسه مش بيهرب الاقتباس');
+  assert(/if \(_wm === 'book' && !w\.book\) return;/.test(a), 'dueWords مش مفلترة بالوضع');
+  assert(/const src = wm === 'book' \? allWordIndex\(\)\.filter\(\(w\) => w && w\.book\) : WORDS;/.test(a), 'newWords مش مفلترة بالوضع');
+  const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(/Number\(w\.rev\) === Number\(row\.rev\)/.test(c), 'dirty لسه بيتمسح بلا مقارنة rev');
+  return '٤ حرجين';
 });

@@ -477,7 +477,12 @@ var CloudSync = {
         pushed = body.length;
         /* ممنوع نشيل dirty قبل تأكيد الكتابة — ده كان بيمسح العلم والبيانات تضيع بصمت */
         try {
-          rows.forEach((row) => { const w = S.words && S.words[row.word_id]; if (w && w.dirty) delete w.dirty; });
+          /* b391: العلم كان بيتمسح لصف اتغيّر وهو في الطريق — نقارن rev قبل المسح */
+          rows.forEach((row) => {
+            const w = S.words && S.words[row.word_id];
+            if (!w || !w.dirty) return;
+            if (Number(w.rev) === Number(row.rev)) delete w.dirty;
+          });
           if (typeof save === 'function') save();
         } catch (e) {}
       }

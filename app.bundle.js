@@ -726,7 +726,9 @@ function ltrIn(s) {
   return String(s == null ? '' : s).replace(/(A[12](?:\.[0-9])?(?:\s*[-–]\s*A[12](?:\.[0-9])?)?|[0-9]+\s*\/\s*[0-9]+)/g, (m) => ltr(m));
 }
 function escH(t) {
-  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  /* b391: كان بيهرب & < > بس — قوس في value="…" بيقص النص (رسالة التذكير مثلًا) */
+  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 /* نص عربي جواه كلمات إنجليزي: اتجاه صريح + عزل الكلمة. ممنوع dir="auto" على نص إحنا عارفينه عربي */
 function arText(t) {
@@ -1161,6 +1163,10 @@ function dueWords() {
     if (!s || !(s.reps > 0 || s.reviewAdd) || !s.due || s.due > t) return;
     /* كلمة بنك: لازم تكون في وحداتك المفتوحة · كلمة كتاب: تبدأها كفاية */
     if (w.unit && !okIds[w.id] && !w.book) return;
+    /* b391: نفس فلتر الوضع — الكلمة لازم تكون من وضع الشغل الحالي */
+    const _wm = workMode();
+    if (_wm === 'book' && !w.book) return;
+    if (_wm === 'platform' && w.book) return;
     list.push(w);
   });
   const out = list.sort((a, b) => wWeak(b) - wWeak(a));
@@ -1168,8 +1174,17 @@ function dueWords() {
   return out;
 }
 function newWords(limit) {
+  /* b391: وضع الشغل لازم يوصل للجلسة اليومية — «الكتاب» يجيب كلمات الكتاب، «المنصة» بنك المنصة */
   const out = [];
-  for (const w of WORDS) { if (!S.words[w.id]) out.push(w); if (out.length >= limit) break; }
+  const wm = workMode();
+  const zb = (typeof zeroBankIds === 'function') ? zeroBankIds() : {};
+  const src = wm === 'book' ? allWordIndex().filter((w) => w && w.book) : WORDS;
+  for (const w of src) {
+    if (!w || S.words[w.id]) continue;
+    if (wm === 'platform' && zb[w.id]) continue;
+    out.push(w);
+    if (out.length >= limit) break;
+  }
   return out;
 }
 /* الغلطة المتكررة بتتوصّل بالتدريب اللي بيصلّحها */
@@ -21182,10 +21197,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.672';
+const APP_VER = '5.673';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '2e8317cb';
+const BUILD_SHA = 'fc8320d5';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21217,7 +21232,10 @@ function hashOf(r) {
 }
 function parseHash(hIn) {
   /* b272: بتقبل نص مسار كمان — كل زرار data-go مكتوب كمسار («u/12») بيعدي من هنا */
-  const h = decodeURIComponent(String(hIn != null ? hIn : (location.hash || '')).replace(/^#\/?/, ''));
+  /* b391: decodeURIComponent بترمي URIError على «%» مفرد — كان بيوقع كل النداء ويطلع شاشة بيضا */
+  let _hraw = String(hIn != null ? hIn : (location.hash || '')).replace(/^#\/?/, '');
+  let h;
+  try { h = decodeURIComponent(_hraw); } catch (e) { h = _hraw; }
   if (!h) return { name: 'home' };
   if (h === 'progress') return { name: 'progress' };
   /* 48: صفحات التابات كانت بتروح 404 على الريلود والرجوع — التابات نفسها لازم تتعرف من الهاش */
@@ -23242,7 +23260,12 @@ var CloudSync = {
         pushed = body.length;
         /* ممنوع نشيل dirty قبل تأكيد الكتابة — ده كان بيمسح العلم والبيانات تضيع بصمت */
         try {
-          rows.forEach((row) => { const w = S.words && S.words[row.word_id]; if (w && w.dirty) delete w.dirty; });
+          /* b391: العلم كان بيتمسح لصف اتغيّر وهو في الطريق — نقارن rev قبل المسح */
+          rows.forEach((row) => {
+            const w = S.words && S.words[row.word_id];
+            if (!w || !w.dirty) return;
+            if (Number(w.rev) === Number(row.rev)) delete w.dirty;
+          });
           if (typeof save === 'function') save();
         } catch (e) {}
       }
