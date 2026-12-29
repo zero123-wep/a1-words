@@ -1157,7 +1157,8 @@ function gzMissingNext() {
   while (idx.length < 2) { const i = 1 + Math.floor(Math.random() * (word.length - 2)); if (idx.indexOf(i) < 0) idx.push(i); }
   idx.sort((a, b) => a - b);
   GZ.cur = Object.assign({}, w, { word: word, idx: idx, typed: [] });
-  const shown = word.split('').map((ch, i) => (idx.indexOf(i) >= 0 ? '_' : ch)).join(' ');
+  /* b356: كل فراغ = حرف واحد، في خانة واضحة — عدد الفراغات = عدد الحروف الناقصة */
+  const shown = word.split('').map((ch, i) => `<span class="gch${idx.indexOf(i) >= 0 ? ' blank' : ''}">${idx.indexOf(i) >= 0 ? '_' : ch}</span>`).join('');
   const alpha = 'abcdefghijklmnopqrstuvwxyz'.split('');
   const fill = shuffle(alpha.filter((c) => word.indexOf(c) < 0)).slice(0, 10);
   const grid = shuffle(idx.map((i) => word[i]).concat(fill));
@@ -1170,7 +1171,7 @@ function gzMissingNext() {
   </div>`;
   const draw = () => {
     const el = document.getElementById('gmiss');
-    if (el) el.textContent = word.split('').map((ch, i) => (idx.indexOf(i) >= 0 ? (GZ.cur.typed[idx.indexOf(i)] || '_') : ch)).join(' ');
+    if (el) el.innerHTML = word.split('').map((ch, i) => `<span class="gch${idx.indexOf(i) >= 0 && !GZ.cur.typed[idx.indexOf(i)] ? ' blank' : ''}">${idx.indexOf(i) >= 0 ? (GZ.cur.typed[idx.indexOf(i)] || '_') : ch}</span>`).join('');
     if (GZ.cur.typed.length === idx.length) {
       const ok = GZ.cur.typed.join('') === idx.map((i) => word[i]).join('');
       gzSkillAnswer(ok, word, null);
