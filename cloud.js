@@ -517,7 +517,7 @@ var CloudSync = {
         if (srvR && srvR > Number(S.resetAt || 0)) {
           S.resetAt = srvR;
           S.xp = 0; S.streak = 0; S.lastDay = null; S.days = {};
-          if (S.mistakes) for (const id in S.mistakes) { const t = Number((S.mistakes[id] || {}).t || 0); if (!t || t < srvR) delete S.mistakes[id]; }
+          if (S.mistakes) for (const id in S.mistakes) { const t = Number((S.mistakes[id] || {}).t || 0); if (!t) { S.mistakes[id].t = Date.now(); continue; } if (t < srvR) delete S.mistakes[id]; }
           try { save(); } catch (e) {}
         }
       } catch (e) {}
@@ -727,7 +727,7 @@ var CloudSync = {
         S.lastDay = row.last_day || null;
         S.days = (row.days && typeof row.days === 'object') ? row.days : {};
         /* b100: المسح بيمسح اللي قبل reset_at بس — قبل كده كان بيمسح الدفتر كله على كل جهاز */
-        if (S.mistakes) for (const id in S.mistakes) { const t = Number((S.mistakes[id] || {}).t || 0); if (!t || t < rAt) delete S.mistakes[id]; }
+        if (S.mistakes) for (const id in S.mistakes) { const t = Number((S.mistakes[id] || {}).t || 0); if (!t) { S.mistakes[id].t = Date.now(); continue; } if (t < rAt) delete S.mistakes[id]; }
         if (typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }
         return 1;
       }
@@ -758,7 +758,8 @@ var CloudSync = {
       if (reset && S.mistakes) {
         for (const id in S.mistakes) {
           const t = Number((S.mistakes[id] || {}).t || 0);
-          if (!t || t < reset) { delete S.mistakes[id]; changed++; }
+          if (!t) { S.mistakes[id].t = Date.now(); changed++; continue; }
+          if (t < reset) { delete S.mistakes[id]; changed++; }
         }
       }
       if (changed && typeof save === 'function') { this._pullSaving = true; try { save(); } finally { this._pullSaving = false; } }

@@ -472,13 +472,15 @@ check('دفتر الأخطاء: مفتاح الصف = الجملة للجملة�
   const flags = [{ word: words[0].en, ar: 'ملاحظة' }];
   t.api.wFeedReview(flags, 'I goed to school', 'I went to school', 'س');
   t.api.wFeedReview(flags, 'I goed to school', 'I went to school', 'س');
-  assert(t.api.bookCount() === 1, 'نفس الجملة عملت ' + t.api.bookCount() + ' صف');
+  /* b304: العدد بقى مجموع الغلطات — الصفوف بتتعدّ لوحدها */
+  assert(Object.keys(t.S.mistakes).length === 1, 'نفس الجملة عملت ' + Object.keys(t.S.mistakes).length + ' صف');
+  assert(t.api.bookCount() === 2, 'عدد الغلطات: ' + t.api.bookCount());
   const k = Object.keys(t.S.mistakes)[0];
   assert(t.S.mistakes[k].c === 2, 'العدّاد: ' + t.S.mistakes[k].c);
   t.api.bookAdd(words[1].id, { q: 'س', said: 'x', right: 'y', kind: 'كلمة', reason: 'ر' });
   assert(!!t.S.mistakes[words[1].id], 'غلطة الكلمة مفتاحها مش الكلمة');
   assert(!t.api.bookIsSent(words[1].id), 'مفتاح الكلمة اتلخبط بصف جملة');
-  assert(t.api.bookCount() === 2, 'العدد: ' + t.api.bookCount());
+  assert(Object.keys(t.S.mistakes).length === 2 && t.api.bookCount() === 3, 'العدد: ' + t.api.bookCount());
   return 'جملة + كلمة';
 });
 
@@ -495,7 +497,8 @@ check('دفتر الأخطاء: الصفوف القديمة بتتصلّح وا�
   /* صف له سؤال → بيتصلّح ويفضل. صف فاضي تمامًا → بيتمسح */
   /* b274: الصف الحقيقي لازم يكون فيه إجابة مسجّلة — الصف ده اتجاوب (said) */
   t.S.mistakes[words[0].id] = { c: 3, t: 1700000000000, s: 'إيه معنى: ' + words[0].en, st: 0, said: 'غلط' };
-  t.S.mistakes[words[1].id] = { c: 1, t: 1700000000001, s: '' };
+  /* b304: صف فيه أي حقل يفضل — الفاضي تمامًا بس هو اللي بيتمسح */
+  t.S.mistakes[words[1].id] = {};
   const n = t.api.bookMigrate();
   assert(n === 2, 'الترحيل رجّع ' + n + ' بدل ٢ (صف اتصلّح + صف اتمسح)');
   const a = t.S.mistakes[words[0].id], b = t.S.mistakes[words[1].id];
@@ -504,7 +507,7 @@ check('دفتر الأخطاء: الصفوف القديمة بتتصلّح وا�
   assert(a.c === 3 && a.t === 1700000000000, 'العدّاد أو الوقت اتغير في الترحيل');
   assert(a.q === 'إيه معنى: ' + words[0].en, 'السؤال مش واخد من s: ' + a.q);
   assert(a.reason !== 'غير معروف' && a.said !== 'غير معروف' && a.right !== 'غير معروف', 'لسه فيه «غير معروف»: ' + JSON.stringify(a));
-  assert(t.api.bookCount() === 1, 'العدد: ' + t.api.bookCount());
+  assert(t.api.bookCount() === 3, 'العدد: ' + t.api.bookCount());
   return '١ صف اتصلّح · ١ صف فاضي اتمسح';
 });
 
@@ -513,7 +516,9 @@ check('دفتر الأخطاء: العدّاد بيعدّ غلطات حقيقي�
   t.api.bookAdd(words[0].id, { q: 'س', said: 'a', right: 'b', kind: 'كلمة', reason: 'ر' });
   t.api.bookAdd(words[0].id, { q: 'س', said: 'a', right: 'b', kind: 'كلمة', reason: 'ر' });
   t.api.bookAdd(words[1].id, { q: 'س', said: 'c', right: 'd', kind: 'كلمة', reason: 'ر' });
-  assert(t.api.bookCount() === 2, 'العدّاد: ' + t.api.bookCount() + ' والمفروض ٢');
+  /* b304: العدّاد = مجموع الغلطات (٢+١) والصفوف ٢ */
+  assert(Object.keys(t.S.mistakes).length === 2, 'الصفوف: ' + Object.keys(t.S.mistakes).length);
+  assert(t.api.bookCount() === 3, 'العدّاد: ' + t.api.bookCount() + ' والمفروض ٣');
   assert(t.S.mistakes[words[0].id].c === 2, 'عدّاد الغلطة الواحدة: ' + t.S.mistakes[words[0].id].c);
   return '٢ صف · ٣ غلطات';
 });
@@ -3975,7 +3980,8 @@ check('b100-١: توكن مع auth/v1/user بعد OAuth', () => {
 });
 check('b100-٢: المسح بمفلتر reset_at', () => {
   const src = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
-  assert(src.indexOf("if (S.mistakes) for (const id in S.mistakes) { const t = Number((S.mistakes[id] || {}).t || 0); if (!t || t < rAt) delete S.mistakes[id]; }") >= 0, 'المسح لسه بيمسح الدفتر كله');
+  /* b304: الصف اللي من غير t بيتختم بدل ما يتمسح — المسح للي له t قديم بس */
+  assert(src.indexOf("if (!t) { S.mistakes[id].t = Date.now(); continue; } if (t < rAt) delete S.mistakes[id];") >= 0, 'الصفوف اللي من غير t لسه بتتمسح');
   assert(src.indexOf("if (S.mistakes) for (const id in S.mistakes) delete S.mistakes[id];") < 0, 'لسه فيه مسح شامل');
   return 'مفلتر';
 });

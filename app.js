@@ -767,7 +767,16 @@ function bookRealKey(k) {
     return !unknown(e.right || e.c);
   } catch (e) { return true; }
 }
-function bookCount() { return S.mistakes ? Object.keys(S.mistakes).filter(bookRealKey).length : 0; }
+/* b304: العدد = مجموع الغلطات (c) مش عدد الصفوف — الدمج في bookRekey كان بينقّص الرقم */
+function bookCount() {
+  try {
+    if (!S.mistakes) return 0;
+    return Object.keys(S.mistakes).filter(bookRealKey).reduce((a, k) => {
+      const c = Number((S.mistakes[k] || {}).c);
+      return a + (Number.isFinite(c) && c > 0 ? c : 1);
+    }, 0);
+  } catch (e) { return 0; }
+}
 /* نص الاختيار: ممكن يكون سلسلة أو كائن {id,en,ar} */
 function optText(o) { return (o && typeof o === 'object') ? String(o.en || o.ar || o.id || '') : String(o == null ? '' : o); }
 /* «اللي كتبه» في خطوة درس: المكتوب، أو الاختيار اللي اتعلم عليه */
@@ -878,6 +887,14 @@ function bookMigrate() {
     Object.keys(S.mistakes).forEach((id) => {
       const e = S.mistakes[id]; if (!e) return;
       let touched = false;
+      /* b304: القرار على الحالة الأصلية قبل أي تصليح — الفاضي تمامًا بس هو اللي بيتمسح */
+      const _hadAny = ['q', 'right', 'reason', 'said', 's', 'kind', 'k', 'c', 'en', 'ar', 'w'].some((f) => {
+        const v = e[f];
+        if (v == null) return false;
+        if (typeof v === 'number') return v > 0;
+        return String(v).trim() !== '' && String(v).trim() !== BOOK_UNKNOWN;
+      });
+      if (!_hadAny) { delete S.mistakes[id]; dropped++; return; }
       /* b214: صفوف قديمة كان c فيها نص («hello1») — العدّاد بيتظبط مرة واحدة هنا */
       const _c = Number(e.c);
       if (!Number.isFinite(_c) || _c < 1) { e.c = 1; touched = true; } else if (e.c !== _c) { e.c = _c; touched = true; }
@@ -896,9 +913,7 @@ function bookMigrate() {
         if (r && sd && sd !== r) { e.reason = 'الصح «' + r.slice(0, 60) + '» — وإنت قلت «' + sd.slice(0, 60) + '»'; touched = true; }
         else if (r) { e.reason = 'الصح «' + r.slice(0, 60) + '»'; touched = true; }
       }
-      if (!String(e.q || '').trim() && !String(e.right || '').trim() && !String(e.reason || '').trim()) {
-        delete S.mistakes[id]; dropped++; return;
-      }
+      if (!Number(e.t)) { e.t = Date.now(); touched = true; }
       if (touched) n++;
     });
     if (n || dropped) save();
@@ -3811,7 +3826,7 @@ function watchArabicDigits() {
     if (!box) return;
     _digObs = new MutationObserver(() => {
       if (_digTick) return;
-      _digTick = setTimeout(() => { _digTick = 0; try { fixArabicDigits(); } catch (e) {} try { fixA1Tokens(); } catch (e) {} }, 30);
+      _digTick = setTimeout(() => { _digTick = 0; try { fixArabicDigits(); } catch (e) {} try { chipDigits(document.getElementById('app') || document.body); } catch (e) {} try { fixA1Tokens(); } catch (e) {} }, 30);
     });
     _digObs.observe(box, { childList: true, subtree: true, characterData: true });
   } catch (e) {}
@@ -3822,6 +3837,7 @@ function render() {
   renderCore();
   try { syncNavH(); } catch (e) {}
   try { fixArabicDigits(); } catch (e) {}
+  try { chipDigits(document.getElementById('app') || document.body); } catch (e) {}
   try { fixA1Tokens(); } catch (e) {}
   try { watchArabicDigits(); } catch (e) {}
 }
@@ -12729,8 +12745,8 @@ function qHtml(t) {
   const ar = (s.match(/[\u0600-\u06FF]/g) || []).length;
   const en = (s.match(/[A-Za-z]/g) || []).length;
   if (en > 0 && ar === 0) {
-    /* b299: الشرطات القصيرة بتطلع متباعدة في خط القاهرة — بتتقفل شوية */
-    return `<span dir="ltr">${escH(s).replace(/___/g, '<span class="bshort">___</span>')}</span>`;
+    /* b304: الجملة الإنجليزية أرقامها لازم تفضل لاتينية — keep-lat بيوقف تحويل الأرقام */
+    return `<span dir="ltr" class="keep-lat">${escH(s).replace(/___/g, '<span class="bshort">___</span>')}</span>`;
   }
   return mixHtml(s);
 }
@@ -12832,11 +12848,11 @@ function bookPanelBody(L, panel, n, id) {
       const drawHtml = draw ? `<div class="bwdraw"${ratio ? ` style="aspect-ratio:${ratio};width:min(100%,${boxW}px)"` : ''}><img src="${escH(draw)}" alt="${escH(w.en || '')}" loading="lazy" onerror="var b=this.parentNode;if(b)b.style.display='none'"></div>` : '';
       const card = img ? `<img class="bwcard" src="${escH(img)}" alt="${escH(w.en || '')}" loading="lazy">` : '';
       const sentHtml = sent
-        ? `<span class="bws" dir="ltr">${String(sent.en || '').replace(new RegExp('(' + key.slice(0, Math.max(3, key.length - 1)) + '[a-z]*)', 'ig'), '<b class="bhl">$1</b>')}</span><span class="bwsa">${escH(sent.ar || '')}</span>${tag}`
+        ? `<span class="bws keep-lat" dir="ltr">${String(sent.en || '').replace(new RegExp('(' + key.slice(0, Math.max(3, key.length - 1)) + '[a-z]*)', 'ig'), '<b class="bhl">$1</b>')}</span><span class="bwsa">${escH(sent.ar || '')}</span>${tag}`
         : '';
       /* b293: في كورس صوتي الصوت هو الدرس — شارة صغيرة بالـsound على الكارت */
       const snd = String(w.sound || '').trim();
-      const wordHtml = `<b class="bwen" dir="ltr">${escH(w.en || '')}</b><span class="bwar">${escH(w.ar || '')}${snd ? ` <bdi class="bsnd" dir="ltr">${escH(snd)}</bdi>` : ''}</span>`;
+      const wordHtml = `<b class="bwen keep-lat" dir="ltr">${escH(w.en || '')}</b><span class="bwar">${escH(w.ar || '')}${snd ? ` <bdi class="bsnd" dir="ltr">${escH(snd)}</bdi>` : ''}</span>`;
       let front, back;
       if (draw) {
         /* الرسمة + الكلمة + المعنى في الوش · الضهر جملة الكلمة */
@@ -12866,12 +12882,12 @@ function bookPanelBody(L, panel, n, id) {
        والسطر الإنجليزي تحته والعربي تحتهم. الحقل مش إجباري: لو مش موجود السطر زي ما هو. */
     return (L.sentences || []).map((x) => {
       const who = String(x.who || '').trim();
-      return `<p class="bsent">${who ? `<span class="bwho">${escH(who)}</span>` : ''}<span class="bsen" dir="ltr">${escH(x.en || '')}</span><span class="bsar">${escH(x.ar || '')}</span></p>`;
+      return `<p class="bsent">${who ? `<span class="bwho">${escH(who)}</span>` : ''}<span class="bsen keep-lat" dir="ltr">${escH(x.en || '')}</span><span class="bsar">${escH(x.ar || '')}</span></p>`;
     }).join('');
   }
   if (k === 'story') {
     const t = String(L.story || '');
-    return t ? `<p class="bstory" dir="ltr">${escH(t)}</p>` : '';
+    return t ? `<p class="bstory keep-lat" dir="ltr">${escH(t)}</p>` : '';
   }
   if (k === 'exercise') {
     /* b274: كل بند مفتوح — إجابة بصوت أو كتابة والكوتش يقيّم.
@@ -12900,7 +12916,7 @@ function bookPanelBody(L, panel, n, id) {
     const _pbadge = _practice ? '<span class="bpractice">تدريب</span> ' : '';
     const head = ((note || _practice) ? `<p class="bnote bqcount">${_pbadge}${escH(note)}</p>` : '')
       + (_instr ? `<p class="bnote" style="margin-top:4px">${mixHtml(_instr)}</p>` : '')
-      + (_exEx ? `<div class="boprint" style="margin:6px 0 0">مثال مطبوع: <span dir="ltr">${escH(_exEx)}</span></div>` : '');
+      + (_exEx ? `<div class="boprint" style="margin:6px 0 0">مثال مطبوع: <span class="keep-lat" dir="ltr">${escH(_exEx)}</span></div>` : '');
     return head + items.map((it, i) => {
       /* b280: بند مالوش مطلوب (بنك كلمات من غير سؤال، أو مثال مطبوع بإجابته) مايتعرضش —
          المستخدم مش عارف يكتب إيه، والكوتش بيحكم على سؤال فاضي. */
@@ -12948,10 +12964,10 @@ function bookPanelBody(L, panel, n, id) {
       const opts = _hasOpts
         ? `<div class="boopts">${(it.options || []).map((o) => (_pick
           ? `<span class="bopt pick" role="button" tabindex="0" dir="ltr" data-boopt="${escH(key)}" data-opt="${escH(String(o))}">${escH(o)}</span>`
-          : `<span dir="ltr">${escH(o)}</span>`)).join('')}</div>`
+          : `<span class="keep-lat" dir="ltr">${escH(o)}</span>`)).join('')}</div>`
         : '';
       /* b279: إجابة التمرين نفسها كانت بتتسمى «مثال من الكتاب» — الكتاب مفيهوش إجابات مطبوعة */
-      const printed = (it.answer && _revealed && !st.local) ? `<div class="boprint">إجابة نموذجية: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
+      const printed = (it.answer && _revealed && !st.local) ? `<div class="boprint">إجابة نموذجية: <span class="keep-lat" dir="ltr">${escH(it.answer)}</span></div>` : '';
       /* b291: تلميح الصورة يظهر بعد الإجابة بس — قبله بيحرق الإجابة */
       const picHint = (it.picture_hint && _revealed) ? `<div class="boprint">${escH(String(it.picture_hint))}</div>` : '';
       const given = it.given_number != null ? '<span class="bgiven">رقم من الكتاب</span>' : '';
@@ -12959,9 +12975,9 @@ function bookPanelBody(L, panel, n, id) {
       const blankBadge = (_bl && _bl.of) ? `<span class="bgiven">الفراغ ${fmt(_bl.n || 1)} من ${fmt(_bl.of)}</span>` : '';
       /* b296: الكتاب بيدي الرد مطبوع والطالب يكوّن السؤال — لازم يظهر قبل الإجابة */
       const _rep = String(it.given_reply || '').trim();
-      const replyHtml = _rep ? `<div class="boprint"><span class="brep" dir="rtl">الرد:</span> <bdi dir="ltr">${escH(_rep)}</bdi></div>` : '';
+      const replyHtml = _rep ? `<div class="boprint"><span class="brep" dir="rtl">الرد:</span> <bdi class="keep-lat" dir="ltr">${escH(_rep)}</bdi></div>` : '';
       const _itEx = String(it.printed_example || '').trim();
-      const itExHtml = _itEx ? `<div class="boprint">مثال مطبوع: <span dir="ltr">${escH(_itEx)}</span></div>` : '';
+      const itExHtml = _itEx ? `<div class="boprint">مثال مطبوع: <span class="keep-lat" dir="ltr">${escH(_itEx)}</span></div>` : '';
       const _hint = String(it.hint_ar || '').trim();
       const _hintOn = !!(_hint && (_revealed || (!_pick && st.hint)));
       const hintHtml = _hintOn ? `<div class="boprint">تلميح: ${mixHtml(_hint)}</div>` : '';
@@ -16146,6 +16162,41 @@ function fixArabicDigits() {
       } catch (e6) {}
     }
   } catch (e) {}
+}
+/* b304: أرقام الـchips كلها في <b> بمقاس ١٣px — كانت ١٢px نص عادي جنب ليبل ١٢px */
+function chipDigits(root) {
+  try {
+    if (!root || !root.querySelectorAll) return 0;
+    const RX = /[0-9\u0660-\u0669\u06F0-\u06F9]+(?:[.,\u066B\u066C][0-9\u0660-\u0669\u06F0-\u06F9]+)*/;
+    const chips = root.querySelectorAll('.chip');
+    let n = 0;
+    for (let i = 0; i < chips.length; i++) {
+      const c = chips[i];
+      const doc = c.ownerDocument;
+      if (!doc || !doc.createTreeWalker) continue;
+      const w = doc.createTreeWalker(c, 4, null);
+      const hits = [];
+      let t;
+      while ((t = w.nextNode())) { if (t.nodeValue && RX.test(t.nodeValue)) hits.push(t); }
+      for (let h = 0; h < hits.length; h++) {
+        const node = hits[h];
+        const parts = String(node.nodeValue).split(/([0-9\u0660-\u0669\u06F0-\u06F9]+(?:[.,\u066B\u066C][0-9\u0660-\u0669\u06F0-\u06F9]+)*)/);
+        if (parts.length < 2) continue;
+        const frag = doc.createDocumentFragment();
+        for (let p = 0; p < parts.length; p++) {
+          const piece = parts[p];
+          if (!piece) continue;
+          if (/^[0-9\u0660-\u0669\u06F0-\u06F9]/.test(piece)) {
+            const b = doc.createElement('b');
+            b.textContent = piece;
+            frag.appendChild(b);
+          } else frag.appendChild(doc.createTextNode(piece));
+        }
+        try { node.parentNode.replaceChild(frag, node); n++; } catch (e) {}
+      }
+    }
+    return n;
+  } catch (e) { return 0; }
 }
 function fixKeepArDigits() { fixArabicDigits(); }
 /* b170d: «A» + رقم هندي = معرّف A1 — الرقم يرجع لاتيني ويتعزل */
@@ -19979,7 +20030,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.577';
+const APP_VER = '5.579';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
