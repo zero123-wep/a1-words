@@ -2926,7 +2926,9 @@ check('b70: محرك المحادثة — Better بدل Say + سؤال المو�
   assert(/Never repeat a question that is already in the history/.test(sys), 'مفيش منع تكرار السؤال');
   /* b231: القالب المحلي اتشال — الرد والسؤال من الموديل بس */
   assert(src.indexOf('function talkTemplate(') < 0, 'القالب المحلي لسه موجود');
-  assert(/const _say = String\(turn\.say \|\| ''\)\.trim\(\);/.test(src), 'الرد مش من الموديل مباشرة');
+  /* b271: الرد لسه من الموديل، بس بعد حارس «ممنوع JSON خام على الشاشة» */
+  assert(/const _say = _say0;/.test(src) && /const _say0 = String\(turn\.say \|\| ''\)\.trim\(\);/.test(src), 'الرد مش من الموديل مباشرة');
+  assert(/const _jsonish = /.test(src), 'حارس JSON الخام مش موجود');
   assert(/q: String\(turn\.ask \|\| ''\)\.trim\(\)/.test(src), 'السؤال مش من الموديل مباشرة');
   /* حكم الموديل «Good. That works.» مقبول */
   assert(src.indexOf('const modelOk = /^good') > -1 && src.indexOf('const ok = modelOk || (rulesOk && !modelBad);') > -1, 'حكم الموديل مش مقبول');

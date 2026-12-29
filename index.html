@@ -18036,7 +18036,11 @@ function talkSend() {
     const idx = TALK.msgs.length;
     const _lastUser = (TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || {}).content || '';
     /* b231: مفيش قالب ومفيش تأليف — الرد والسؤال زي ما الموديل كتبهم */
-    const _say = String(turn.say || '').trim();
+    const _say0 = String(turn.say || '').trim();
+    /* b271: أي نص فيه أقواس JSON مايتعرضش — لو مش قادرين نفسّره، منعرضهوش */
+    const _jsonish = (x) => /\{\s*"|"\s*(feedback|arSay|arAsk|question)\s*"/.test(String(x || ''));
+    if (_jsonish(_say0) || _jsonish(turn.ask)) { talkDown('المدرب مش متاح دلوقتي — جرّب تاني'); return; }
+    const _say = _say0;
     const _v2 = talkVerdict(_lastUser, _say, turn.note);
     let _tpl = { fb: _say, q: String(turn.ask || '').trim() };
     /* b70: المحادثة الحرة = محادثة. تصحيح واحد كل ٣ أدوار بالكتير، والباقي تفاعل قصير */
@@ -18418,9 +18422,27 @@ function talkTurn(raw, said) {
     const understood = (j.understood === false || j.understood === 'false') ? false : true;
     if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, ar: arTr, arAsk: arQ, fix: fix, whyFix: whyFix, understood: understood, fromJson: true };
   }
+  /* b271: JSON مقطوع أو ملفوف — بنستخرج الحقول منه بالحرف قبل أي مسار نص عادي.
+     الرد المقطوع كان بيتعرض خام على الشاشة («{"feedback":"…»)، وده أسوأ من الفشل. */
+  const _raw = String(raw || '').replace(/```[a-z]*/gi, '').trim();
+  if (/"(feedback|arSay|arAsk|question)\s*"/.test(_raw)) {
+    const grab = (k) => {
+      const m = _raw.match(new RegExp('"' + k + '"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"'));
+      return m ? m[1].replace(/\\"/g, '"').replace(/\\n/g, ' ').trim() : '';
+    };
+    const sF = grab('feedback') || grab('say');
+    const qF = grab('question') || grab('ask');
+    const arS = grab('arSay');
+    const arQ = grab('arAsk');
+    if (sF || qF) {
+      return { say: sF, note: '', ask: qF, ar: talkArSanitize(arS, sF), arAsk: talkArSanitize(arQ, qF), fix: '', whyFix: '', understood: true, fromJson: false };
+    }
+    /* JSON ومش قادرين نستخرج منه حاجة → ممنوع نعرضه خام */
+    return { say: '', note: '', ask: '', ar: '', arAsk: '', fix: '', whyFix: '', understood: true, failed: true, fromJson: false };
+  }
   /* b267: مزوّد رجّع نص عادي مش JSON — بنستخدم كلامه هو بدل ما نرميه.
      ده كان سبب «الرد اتحسب نجاح وضاع»: النداء بيرجع 200 والنص مش JSON فالمسار بيقول فشل. */
-  const _plain = String(raw || '').replace(/```[a-z]*/gi, '').trim();
+  const _plain = _raw;
   if (_plain && /[A-Za-z]/.test(_plain)) {
     const _lines = _plain.split(/\n+/).map((l) => l.replace(/^\s*(REPLY|SAY|ASK)\s*:\s*/i, '').trim()).filter(Boolean);
     const _ask = _lines.filter((l) => /\?\s*$/.test(l)).slice(-1)[0] || '';
@@ -21420,10 +21442,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.544';
+const APP_VER = '5.545';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '04c095c';
+const BUILD_SHA = 'dbef34f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
