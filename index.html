@@ -3942,7 +3942,8 @@ function stats() {
       const isM = m.recall >= MASTERY.recall && m.produce >= MASTERY.produce && m.box >= MASTERY.box;
       /* b224: «بدأتها» = كلمة لمسها فعلاً (إجابة/مراجعة) — مش مجرد إنها اتزرعت في القايمة
          لما الوحدة تتفتح. ده كان بيخلّي started = ٤٠ وكلمة «بدأتها ٠» في نفس الوقت. */
-      const touched = !!(m.seen || m.recall || m.produce || m.box > 0 || m.ok || m.bad);
+      /* b225: seen = ظهرت على الشاشة مرة — مش إنه بدأها. الإجابة الفعلية بس. */
+      const touched = !!(m.recall || m.produce || m.box > 0 || m.ok || m.bad);
       if (touched) started++;
       if (isM) mastered++;
       else if (touched) working++;
@@ -14108,7 +14109,8 @@ function prSkillRow(k) {
     pct = avgPct;
     /* b106: الأرقام معزولة اتجاهيًا (dir=ltr) عشان الفاصلة ماتتفلش في سطر عربي */
     const _n = (v) => '<span class="en" dir="ltr" style="unicode-bidi:isolate">' + fmt(v) + '</span>';
-    extra = `دروس ${_n(doneN)} من ${_n(totN)} = ${_n(lessonPct)}%<br>متقنة ${_n(w.mastered)} من ${_n(w.total)} = ${_n(wordPct)}% · درجة مركّبة ${_n(avgPct)}%`;
+    /* b225: ده «دروس المهارات» مش «دروس من ٤٥» — الرقمين مقاييس مختلفة وليهم لابلات مختلفة */
+    extra = `دروس المهارات ${_n(doneN)} من ${_n(totN)} = ${_n(lessonPct)}%<br>متقنة ${_n(w.mastered)} من ${_n(w.total)} = ${_n(wordPct)}% · درجة مركّبة ${_n(avgPct)}%`;
   } else {
     pct = Math.round((Math.min(lessonsDone, lessonsTotal) / (lessonsTotal || 1)) * 100);
     extra = lessonsTotal ? `${fmt(lessonsDone)} من ${cnt(lessonsTotal, 'lesson')}` : 'مفيش دروس لسه';
@@ -20501,10 +20503,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.503';
+const APP_VER = '5.504';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'e1b130f';
+const BUILD_SHA = '7095723';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

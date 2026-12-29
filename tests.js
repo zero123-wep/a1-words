@@ -3835,7 +3835,7 @@ check('b106: شاشة التقدم — صفر واحد · أرقام معزول�
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(a.indexOf("function zeroDash(v) { return (v == null || v === '') ? '—' : ") >= 0, 'zeroDash لسه بتحوّل الصفر لشرطة');
   assert(a.indexOf('function numIso(v)') >= 0, 'مفيش عزل اتجاهي للأرقام');
-  assert(a.indexOf('دروس ${_n(doneN)} من ${_n(totN)}') >= 0, 'سطر الـ٣ قيم مش معزول');
+  assert(a.indexOf('دروس المهارات ${_n(doneN)} من ${_n(totN)}') >= 0, 'سطر الـ٣ قيم مش معزول');
   assert(a.indexOf('font-size:12px;line-height:1.7;text-align:right">${r.extra}') >= 0, 'سطر الـ٣ قيم لسه ١١px');
   assert(a.indexOf('data-verdiag="1">') >= 0 && a.indexOf('<div class="card" style="padding:11px 14px;margin-top:10px;text-align:center" data-verdiag="1">') < 0, 'كارت النسخة لسه كارت');
   assert(a.indexOf('النسخة <span class="en" dir="ltr">${APP_VER}</span>') >= 0, 'رقم النسخة مش معزول/مش لاتيني');
@@ -5659,4 +5659,14 @@ check('b224/٥٩: الشارات كلها من stats() وقايمة واحدة',
   assert(src.indexOf('const _earnedAll = BADGES.filter((b) => b.test()).length;') >= 0, 'العدّ مش من BADGES');
   assert(src.indexOf("fmt(BADGES.length)}</span> إنجاز · اتحقق") >= 0, 'الإجمالي مش من نفس القايمة');
   return 'مصدر واحد للشارات';
+});
+
+check('b225/٦٠: seen مش «بدأها» + لابل دروس المهارات', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function stats()');
+  const fn = src.slice(i, src.indexOf('function progressCard()'));
+  assert(fn.indexOf('m.seen ||') < 0, 'seen لسه بيتحسب تفاعل');
+  assert(fn.indexOf('m.recall || m.produce || m.box > 0 || m.ok || m.bad') >= 0, 'شرط التفاعل مش واضح');
+  assert(src.indexOf('دروس المهارات ${_n(doneN)}') >= 0, 'لابل دروس المهارات مش واضح');
+  return 'seen مش تفاعل';
 });
