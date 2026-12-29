@@ -6,6 +6,14 @@ cd "$(dirname "$0")"
 
 OUT="${1:-index.html}"
 
+
+# ===== b412: حارس الملفات — أي .html في الجذر غير index.html يوقف البيلد =====
+STRAY=$(ls -1 *.html 2>/dev/null | grep -v -E '^(index|head)\.html$' || true)
+if [ -n "$STRAY" ]; then
+  echo "BUILD FAILED: ملفات HTML مش من المنصة في الجذر: $STRAY" >&2
+  exit 1
+fi
+
 # الأمثلة بتتدمج في words.json من المصدر الوحيد قبل البناء — ممنوع الكتابة في الاتنين بالإيد
 python3 proof/merge-examples.py
 python3 - "$OUT" <<'PY'

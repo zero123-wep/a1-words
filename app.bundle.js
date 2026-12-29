@@ -7372,7 +7372,7 @@ function screenCourses() {
     <div class="card" style="padding:16px">
       <div class="between"><b style="font-size:16px">${workMode() === 'book' ? 'تقدمك في الكتاب' : 'تقدمك في المسار'}</b><span class="kbd" style="font-size:16px">${fmt(T.done)} من ${fmt(T.n)}</span></div>
       <div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>
-      <p class="sub" style="margin-top:8px"><span class="en" dir="ltr">${pct}%</span> خلصت — ${cnt(T.n - T.done, 'lesson')} فاضلة</p>
+      <p class="sub" style="margin-top:8px">${fmt(pct)}٪ خلصت — ${cnt(T.n - T.done, 'lesson')} فاضلة</p>
       <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة'}</button>
     </div>
     <div class="sect" style="margin:16px 0 8px"><span class="st">المسارات</span><span class="kbd">${fmt(wmCourses().length)} مسار</span></div>
@@ -21194,10 +21194,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.690';
+const APP_VER = '5.692';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '5d018109';
+const BUILD_SHA = 'df79baa0';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -25044,7 +25044,8 @@ function gzSkillInit() {
   GZ_T = setInterval(() => { if (GZ && GZ.k === k && !GZ.over) gzSkillTick(); }, 200);
 }
 function gzSkillHud() {
-  const _g = (GZ_SK[GZ.k] || {}).goal || 0;
+  /* b411: العدّاد كان بيختفي في الألعاب اللي ملهاش goal — بقى دايماً ١٠ */
+  const _g = (GZ_SK[GZ.k] || {}).goal || 10;
   const _prog = _g ? `<span class="kbd">${fmt(Math.min(GZ.qn || 0, _g))} من ${fmt(_g)}</span>` : '';
   gzHud(`${_prog}<span class="gzhearts">${Array.from({ length: (GZ_SK[GZ.k] || GZ_SK.gq).hearts }).map((x, i) => `<i class="${i < GZ.hearts ? 'on' : ''}">${IC.heart || ''}</i>`).join('')}</span><span class="kbd">${fmt(GZ.score)} نقطة</span>${GZ.combo > 1 ? `<span class="chip">×${arDigits(fmt(GZ.combo))}</span>` : ''}`);
 }
@@ -25167,7 +25168,10 @@ function gzSkillAnswer(ok, said, btn, timeout) {
       /* b406: 'sg' (الجملة الناقصة) كان ناقص من السلسلة — الصح مكانش بيتعلّم والسؤال بيتجمّد */
       const right = (GZ.k === 'gq' || GZ.k === 'sg') ? (cur.ans || cur.answer) : GZ.k === 'ls' ? cur.en : GZ.k === 'rd' ? cur.right : (cur.en || '');
       Array.from(document.querySelectorAll('[data-gzopt]')).forEach((b) => { if (String(b.textContent).trim() === String(right).trim()) b.classList.add('good'); });
-      if (GZ.k === 'ord' && cur.en) toast('الجملة: ' + String(cur.en).slice(0, 70));
+      if (GZ.k === 'ord' && cur.en) {
+        /* b410: الجملة الإنجليزية جوه نص عربي كانت بتتقلب — عزل LTR */
+        try { toast('الجملة الصح: ' + String(cur.en).slice(0, 70)); } catch (e) {}
+      }
     } catch (e) {}
   }
   gzSkillHud();
@@ -25335,6 +25339,7 @@ function gzSoundsNext() {
   }
   const pick = pairs[Math.floor(Math.random() * pairs.length)];
   const w = pick.w;
+  GZ.qn = (GZ.qn || 0) + 1;   /* b411: العدّاد كان واقف على صفر في «استماع» */
   const distract = shuffle(pick.near.slice()).slice(0, 3);
   /* b355: المشتتات من الجيران الصوتيين — نفس الطول أو حرف واحد فرق أو نفس القافية */
   const lev = (a, b) => {
@@ -25391,6 +25396,7 @@ function gzGapNext() {
   if (pool.length < 4) { gzEnd('مفيش بنود', 'الحلقات اللي فتحتها مش فيها جمل بفراغات كفاية.', GZ.score); return; }
   const it = pool[Math.floor(Math.random() * pool.length)];
   GZ.cur = it;
+  GZ.qn = (GZ.qn || 0) + 1;   /* b411: العدّاد كان واقف على صفر في «الجملة الناقصة» */
   const opts = shuffle([it.ans].concat(shuffle(it.opts.filter((o) => String(o).trim() !== it.ans)).slice(0, 3)));
   const box = document.getElementById('gqbody');
   if (!box) return;

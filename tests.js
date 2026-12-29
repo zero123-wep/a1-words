@@ -4209,7 +4209,8 @@ check('b107: صفر واحد في كل المسارات · % لاتيني · أ�
   assert(a.indexOf('function zeroSlots() { return 0; }') >= 0, 'zeroSlots لسه بتحوّل الصفر لشرطة');
   assert(a.indexOf("if (t === '0' || t === '\\u0660') { node.textContent = '\\u2014'; n++; }") < 0, 'sweepNumbers لسه بتحوّل الصفر لشرطة');
   assert(a.indexOf('function isolateNums(root)') >= 0 && a.indexOf('isolateNums(app);') >= 0, 'عزل الأرقام مش موصول بالرسم');
-  assert(a.indexOf('٪') < 0, 'لسه فيه علامة نسبة عربية في app.js');
+  /* b410: قرار المستخدم — الأرقام عربية-هندية، فعلامة النسبة بقت «٪» (كانت ممنوعة أيام الأرقام اللاتينية) */
+  assert(a.indexOf("fmt(pct)}٪") >= 0 || a.indexOf('٪') >= 0, 'علامة النسبة العربية مش مستخدمة مع الأرقام العربية');
   assert(a.indexOf('<span style="unicode-bidi:isolate">·</span>') >= 0, 'الفاصل · مش معزول');
   assert(a.indexOf('شغال: <span class="en" dir="ltr">') >= 0, 'صياغة «شغال: N» مش موجودة');
   assert(a.indexOf('إنجاز · اتحقق') >= 0, 'صياغة «N إنجاز» مش موجودة');
