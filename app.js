@@ -3659,12 +3659,12 @@ const MODES = [
 function vidPanelCard() {
   const list = (S && S.vids) ? S.vids : [];
   const opts = [];
+  /* الدروس = حلقات الكتاب (نفس المفتاح اللي بتقراه الحلقة نفسها) */
   try {
-    skillLessonList('grammar').forEach((l) => opts.push({ v: 'grammar:' + l.id, t: 'قواعد · ' + l.title }));
+    wmCourses().forEach((c) => {
+      bookCourseLessons(c.key).forEach((id) => opts.push({ v: 'bl:' + id, t: c.name + ' · ' + blTitle(id) }));
+    });
   } catch (e) {}
-  ['read', 'listen', 'speak', 'pron'].forEach((k) => {
-    try { skillLessonList(k).forEach((l) => opts.push({ v: k + ':' + l.id, t: (SKMETA[k] ? SKMETA[k].name : k) + ' · ' + l.title })); } catch (e) {}
-  });
   const rows = list.map((x, i) => `<div class="between" style="margin-top:8px">
       <span class="kbd" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${bdi((x.title || x.videoId) + ' · ' + x.source)}</span>
       <button class="btn ghost" style="padding:6px 10px" data-vidrm="${i}">شيل</button>
@@ -3741,7 +3741,7 @@ function authBrand() {
   return `<div class="gate-brand">
     <div class="gate-logo" aria-label="Learn English"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M20 16v32h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16h12M38 32h10M38 48h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
     <p class="h1" style="margin-top:12px">Learn English</p>
-    <p class="sub" style="margin-top:4px">${fmt((typeof WORDS !== 'undefined' && WORDS.length) ? WORDS.length : 0)} كلمة · ${fmt(Object.keys(SKMETA).length)} مهارات · خطة يومية على مقاسك</p>
+    <p class="sub" style="margin-top:4px">${fmt((typeof WORDS !== 'undefined' && WORDS.length) ? WORDS.length : 0)} كلمة · ${fmt(wmCourses().length)} مسار · خطة يومية على مقاسك</p>
   </div>`;
 }
 function authMsgBlock() {
@@ -14240,15 +14240,17 @@ function prSkillRow(k) {
   const cappedLvl = (k === 'word') ? rawLvl : Math.max(1, Math.min(rawLvl, 1 + Math.floor(pct / 20)));
   return { k: k, meta: meta, lvl: cappedLvl, lessonsDone: lessonsDone, lessonsTotal: lessonsTotal, drills: drills, acc: acc, pct: pct, extra: extra, best: s.best || 0 };
 }
+function prCourseRows() {
+  return wmCourses().map((c) => {
+    const st = courseStats(c.key);
+    const pct = st.n ? Math.round((st.done / st.n) * 100) : 0;
+    return { key: c.key, name: c.name, ic: c.ic, st: st, pct: pct, touched: st.done > 0 || st.ids.some((id) => !!blRec(id)) };
+  });
+}
 function screenProgress() {
-  const rows = Object.keys(SKMETA).map(prSkillRow);
-  const active = rows.filter((r) => r.drills > 0 || r.lessonsDone > 0);
-  const withAcc = active.filter((r) => r.drills >= 5).sort((a, b) => b.acc - a.acc);
-  const strong = withAcc[0];
-  const weak = withAcc.length > 1 ? withAcc[withAcc.length - 1] : null;
+  const crs = prCourseRows();
+  const active = crs.filter((r) => r.touched);
   const w = prWordStats();
-  /* b227: لو drills مش رقم في صف، الـreduce كان بيرجّع NaN فالخانة تطلع فاضية */
-  const totalDrills = rows.reduce((n, r) => n + (Number(r && r.drills) || 0), 0);
   const started = w.started, mastered = w.mastered, rest = Math.max(0, w.total - started);
   const lv = levelOf(S.xp || 0);
   const days = [];
@@ -14260,7 +14262,7 @@ function screenProgress() {
     ['كلمة بدأتها', started, 'layers', 'var(--primary)', 'var(--primary-soft)'],
     ['كلمة متقنة', mastered, 'check', 'var(--success)', 'var(--success-soft)'],
     ['يوم ورا بعض', liveStreak(), 'fire', 'var(--accent-ink)', 'var(--accent-soft)'],
-    ['تدريب محلول', totalDrills, 'bolt', 'var(--info)', 'var(--info-soft)'],
+    ['حلقة خلصتها', wmBookStats().done, 'bolt', 'var(--info)', 'var(--info-soft)'],
   ];
 return `<div class="screen prg"><div class="md">
     <div class="head">
@@ -14322,14 +14324,14 @@ return `<div class="screen prg"><div class="md">
       </div>`;
     })()}
 
-    <div class="sect"><span class="st">المهارات</span><span class="sl">شغال: <span class="en" dir="ltr">${fmt(active.length)}</span></span></div>
+    <div class="sect"><span class="st">المسارات</span><span class="sl">شغالة: <span class="en" dir="ltr">${fmt(active.length)}</span></span></div>
     <div class="card" style="padding:var(--pad-card)">
-      ${rows.map((r) => `<button class="rowitem" data-skgo="${r.k}" style="border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
-        <span class="lead" style="width:34px;height:34px;border-radius:11px;background:${mdSkillBg(r.k)};color:${mdSkillColor(r.k)}">${ico(r.meta.ic, 17)}</span>
+      ${crs.map((r) => `<button class="rowitem" data-go="course/${r.key}" style="border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
+        <span class="lead" style="width:34px;height:34px;border-radius:11px;background:var(--primary-soft);color:var(--primary)">${ico(r.ic, 17)}</span>
         <span class="grow">
-          <span class="row" style="justify-content:space-between"><b style="font-size:14px">${r.meta.name}</b><span class="sub mono" style="font-size:14px"><span class="en">تقدمك ${fmt(r.pct)}%</span></span></span>
-          <span class="bar sm" style="margin-top:6px;display:block"><i style="width:${r.pct}%;background:${mdSkillColor(r.k)}"></i></span>
-          ${r.k === 'word' && r.extra ? `<span class="sub" style="display:block;margin-top:6px;font-size:14px;line-height:1.7;text-align:right">${r.extra}</span>` : ''}
+          <span class="row" style="justify-content:space-between"><b style="font-size:14px">${escH(r.name)}</b><span class="sub mono" style="font-size:14px"><span class="en">${fmt(r.pct)}%</span></span></span>
+          <span class="bar sm" style="margin-top:6px;display:block"><i style="width:${r.pct}%;background:var(--primary)"></i></span>
+          <span class="sub" style="display:block;margin-top:6px;font-size:14px;text-align:right">${r.st.done ? fmt(r.st.done) + ' من ' + cnt(r.st.n, 'lesson') : (r.st.n ? cnt(r.st.n, 'lesson') + ' · لسه ما بدأتش' : 'قريبا')}</span>
         </span>
       </button>`).join('')}
     </div>
@@ -14343,8 +14345,7 @@ return `<div class="screen prg"><div class="md">
 
     <div class="card" style="padding:var(--pad-card);margin-top:10px">
       <b style="font-size:14px">قراءة سريعة</b>
-      ${strong ? `<p class="sub" style="margin-top:6px;font-size:14px">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class="en">${fmt(strong.acc)}%</span> في <span class="en">${fmt(strong.drills)}</span> تدريب.</p>` : `<p class="sub" style="margin-top:6px;font-size:14px">لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
-      ${weak ? `<p class="sub" style="margin-top:4px;font-size:16px">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class="en">${fmt(weak.acc)}%</span>.</p>` : ''}
+      <p class="sub" style="margin-top:6px;font-size:14px">خلصت <span class="en">${fmt(wmBookStats().done)}</span> من <span class="en">${fmt(wmBookStats().n)}</span> حلقة في مساراتك. كل حلقة بتفتحها بتتسجل هنا.</p>
     </div>
     ${(() => {
       /* b345: الدفتر كان أول ٣٥٢px في الصفحة وعنوان «تقدمك» عند y=381 — بقى كارت مطوي في الآخر */
@@ -22135,6 +22136,23 @@ function h2Row(o){
     + '<span class="h2go">'+o.go+'</span></button>';
 }
 
+/* كمّل منين: آخر حلقة فتحها، ولو مفيش — أول حلقة لسه ما خلصتش في مسار الصفر، ولو مفيش — صفحة المهارات */
+function homeNextTarget() {
+  let id = '';
+  try { id = blLast() || ((courseStats(START_KEY) || {}).next || ''); } catch (e) { id = ''; }
+  if (!id) {
+    try { const c = wmCourses().map((x) => courseStats(x.key)).filter((x) => x.next)[0]; id = c ? c.next : ''; } catch (e) { id = ''; }
+  }
+  const L = id ? (bookLesson(id) || null) : null;
+  if (L) {
+    const r = blRec(id) || {};
+    const at = r.d ? 0 : Math.max(0, (Number(r.p) || 1) - 1);
+    const c = BOOK_COURSES.filter((x) => x.key === String(L.course_key || ''))[0];
+    return { kbd: (c ? c.name : 'الكتاب') + ' · حلقة ' + fmt(Number(L.n) || 0), title: blTitle(id), meta: '', cta: 'كمّل الحلقة',
+      attr: 'data-go="bl/' + id + '/' + at + '"' };
+  }
+  return { kbd: 'المهارات', title: 'اختار مسارك', meta: 'افتح المسارات وابدأ من أي واحد', cta: 'افتح المهارات', attr: 'data-go="skills"' };
+}
 function screenHome() {
   h2css();
   var plan = (function(){ try { return todayPlan(); } catch(e){ return {due:0,fresh:0,mistakes:0,stale:0,cap:20,target:20}; } })();
@@ -22143,40 +22161,20 @@ function screenHome() {
   var mist = Math.max(0, Number(plan.mistakes)||0);
   var liveSess = !!(typeof sess!=='undefined' && sess && sess.q && sess.q.length && sess.i < sess.q.length);
   var liveRun = !!(typeof RUN!=='undefined' && RUN && !RUN.done && RUN.steps && RUN.steps.length);
-  var nx = null; try { nx = skillWeakest(); } catch(e){ nx = null; }
+  var mins = Math.max(3, Math.round(((dueN + newN) || sessionWords()) / 2.5));
   var unitsDone = passedCount();
   var planPct = UNITS.length ? Math.round((unitsDone / UNITS.length) * 100) : 0;
   var streak = liveStreak();
-  var mins = Math.max(3, Math.round(((dueN + newN) || sessionWords()) / 2.5));
-
-  /* b449: التوصية من الموديل (S.reco) الأول — مش skillWeakest لوحده */
-  var reco = null;
-  try { var _rr = S.reco; if (_rr && _rr.line && (!_rr.d || _rr.d === todayKey())) reco = _rr; } catch (e) { reco = null; }
-  /* b449b: العدّاد من نفس مصفوفة الغلطات اللي منها الدليل — ومفيش «لسه ما بدأتش» في كارت التوصية */
-  var recoMist = 0;
-  try { recoMist = Math.min(12, (typeof recoMistakes === 'function' ? (recoMistakes(50) || []).length : 0)); } catch (e) { recoMist = 0; }
-  /* ---------- ١) كمّل منين ---------- */
+  /* ---------- ١) كمّل منين: الرحلة الجديدة (حلقة الكتاب) ---------- */
   var b1;
   if (liveSess || liveRun) {
     var at = liveSess ? Math.min(sess.i + 1, sess.q.length) : Math.min(RUN.i + 1, (RUN.total || RUN.steps.length));
     var tot = liveSess ? sess.q.length : (RUN.total || RUN.steps.length);
     b1 = { kbd: 'وقفت في نص حاجة', title: liveSess ? 'جلستك النهاردة' : 'التمرين اللي وقفت فيه',
       meta: 'واقف عند ' + fmt(at) + ' من ' + fmt(tot), cta: 'كمّل من حيث وقفت', attr: 'id="resumeBtn"' };
-  } else if (reco) {
-    /* b449: كارت التوصية — العنوان + سطر التوصية + سطر الدليل + عدّاد الغلطات الحقيقي */
-    b1 = { kbd: 'من دفتر الأخطاء' + (recoMist > 0 ? (' · ' + cnt(recoMist, 'mistake')) : ''),
-      title: reco.title || 'خطوتك الجاية',
-      meta: reco.line,
-      ev: reco.ev || '',
-      cta: 'افتح الدرس',
-      attr: (reco.k && reco.id) ? ('data-sklesson="' + reco.k + ':' + reco.id + '"') : 'data-go="book"' };
-  } else if (nx && nx.id) {
-    b1 = { kbd: nx.name + ' · ' + cnt(mins, 'min'), title: nx.title || nx.name, meta: '', cta: 'افتح الدرس', attr: 'data-sklesson="' + nx.k + ':' + nx.id + '"' };
-  } else if (nx) {
-    b1 = { kbd: nx.name, title: 'المسار اللي عليه الدور: ' + nx.name, meta: '', cta: 'افتح المسار', attr: 'data-skgo="' + nx.k + '"' };
   } else {
-    var u = nextUnit();
-    b1 = { kbd: 'خطة A1 · ' + fmt(unitsDone) + ' من ' + fmt(UNITS.length), title: u ? u.title : 'خطة A1', meta: '', cta: 'افتح الوحدة', attr: 'data-go="u/' + (u ? u.n : 1) + '"' };
+    var nt = homeNextTarget();
+    b1 = { kbd: nt.kbd, title: nt.title, meta: nt.meta || '', cta: nt.cta, attr: nt.attr };
   }
   var nextCard = '<section class="h2next">'
     + '<div class="h2top"><span class="h2eyebrow">كمّل منين</span><button class="h2gear" data-go="settings" aria-label="الإعدادات">' + ico('gear', 19) + '</button></div>'

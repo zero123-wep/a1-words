@@ -1116,23 +1116,6 @@ check('B6: معاني words.json (مصدر المشتتات) نضيفة، و«ت
   return checked + ' كلمة · ٣ خيارات مختلفة لكل واحدة';
 });
 
-check('B7: التوصية من السبع مهارات على أضعف مهارة — وعمرها ما تقول «مفيش حاجة»', () => {
-  assert(/function skillWeakest\(/.test(html), 'مفيش skillWeakest');
-  assert(/function skillNeed\(/.test(html), 'مفيش skillNeed');
-  assert(/const SKILL_ORDER = \['word', 'grammar', 'listen', 'read', 'write', 'pron', 'speak'\]/.test(html), 'السبع مهارات مش كلهم في الحساب');
-  assert(/function nextTarget\(\) \{[\s\S]{0,200}skillWeakest\(\)/.test(html), 'nextTarget لسه بالترتيب الثابت');
-  assert(html.indexOf('· مفيش حاجة مستحقة') < 0, 'لسه سطر «مفيش حاجة مستحقة»');
-  assert(/var _rr = S\.reco;/.test(html) && /kbd: 'من دفتر الأخطاء'/.test(html), 'كارت التوصية في الرئيسية مش مرسوم من S.reco');
-  assert(/خلصت الكلمات، الأفضل دلوقتي جلسة قراءة/.test(html), 'مفيش نص «خلصت الكلمات»');
-  /* الحساب: مهارة لسه ما اتفتحتش لازم تحتاج أكتر من مهارة مكتملة */
-  const src = (html.match(/function skillAccPct\(k\)[\s\S]*?\n\}/) || [''])[0] + '\n' + (html.match(/function skillNeed\(k\) \{[\s\S]*?\n\}/) || [''])[0];
-  const stub = { S: { sk: { grammar: { n: 20, ok: 18, last: Date.now() } }, words: {} }, SKMETA: {}, skillLessonList: (k) => (k === 'grammar' ? [{ done: true }, { done: true }] : [{ done: false }, { done: false }]), WORDS: [], fmt: (n) => String(n) };
-  const need = new Function('S', 'SKMETA', 'skillLessonList', 'WORDS', 'fmt', src + '; return skillNeed;')(stub.S, stub.SKMETA, stub.skillLessonList, stub.WORDS, stub.fmt);
-  const g = need('grammar'), r = need('read');
-  assert(r.need > g.need, 'المهارة اللي ما اتفتحتش (' + r.need + ') مش أعلى من المكتملة (' + g.need + ')');
-  return 'skillNeed: فاضية ' + r.need + ' > مكتملة ' + g.need;
-});
-
 check('B10: التلميح منفصل عن الكلمة — «2nd» مش ملزوق في «second»', () => {
   const glued = words.filter((w) => /^[0-9]/.test(String(w.en || '')));
   assert(glued.length === 0, 'في ' + glued.length + ' كلمة لسه التلميح ملزوق: ' + JSON.stringify(glued.slice(0, 3).map((w) => w.en)));
@@ -2606,21 +2589,6 @@ check('b32: الدقة خرجت من معادلة التوصية', () => {
   assert(why && why.indexOf('دقتك') < 0, 'skillWhy لسه بيقول «دقتك»');
   return 'تغطية + إهمال بس';
 });
-check('b32: التوصية بتيجي من الموديل بالاسم وبالدليل', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  ['function recoKick', 'function recoFresh', 'function recoParse', 'function recoLineOk', 'function recoFind', 'function recoCatalog', 'function recoMistakes'].forEach((f) => {
-    assert(src.indexOf(f) > -1, 'مفيش ' + f);
-  });
-  const card = (src.match(/function screenHome\(\) \{[\s\S]*?\n\}\n/) || [])[0];
-  assert(card && /S\.reco/.test(card), 'الرئيسية مش بتقرا توصية الموديل');
-  assert(card && /data-sklesson="' \+ reco\.k \+ ':' \+ reco\.id/.test(card), 'زرار الرئيسية مش بيفتح الدرس اللي الموديل اختاره');
-  assert(card && /recoFresh\(\)/.test(src), 'توصية الموديل مش بتتحدّث (recoFresh)');
-  /* b67: الاختيار محلي والنداء للصياغة بس — منع التكرار بقى فلتر على العناوين في recoPick */
-  assert(/aiCall\(recoMsgs\(f, bud, pick\)/.test(src), 'النداء مش على نفس سلسلة المزودين');
-  assert(/recoMistakes\(50\)/.test(src), 'آخر ٥٠ غلطة مش داخلة المعطيات');
-  assert(/S\.recoSeen/.test(src) && /const fresh = \(l\) => seen\.indexOf\(l\.title\) < 0/.test(src), 'مفيش منع تكرار التوصية');
-  return 'اسم الدرس + سطر الدليل + منع التكرار';
-});
 check('b32: حارس سطر التوصية بيرفض النسبة والنص الإنجليزي والرسائل الممنوعة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const fn = (src.match(/function recoLineOk\(line\) \{[\s\S]*?\n\}\n/) || [])[0];
@@ -3264,14 +3232,6 @@ check('20: الاسم بيتحفظ وقت التسجيل مش بعد ما الخ
   assert(/async signUp\(email, password, name\)/.test(cs), 'signUp مش بياخد اسم');
   assert(/body\.data = \{ full_name: nm \}/.test(cs), 'الاسم مش بيتبعت في metadata');
   return 'الاسم في الإنشاء نفسه';
-});
-
-check('22: «تقدمك» و«متقنة» — نفس الرقم بنفس الاسم', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(!/دروس خلصت \$\{fmt\(r\.pct\)\}%/.test(src), 'الرقم المركّب لسه مسمّى «دروس خلصت»');
-  assert(/تقدمك \$\{fmt\(r\.pct\)\}%/.test(src), 'التسمية الجديدة مش موجودة');
-  assert(/متقنة \$\{_n\(w\.mastered\)\}/.test(src), 'عدد الكلمات المتقنة لسه مسمّى «كلمات»');
-  return 'label = metric';
 });
 
 check('23: مفيش نصوص مطوّرين في وش المتعلم — التشخيص ورا ٧ دوسات', () => {
@@ -4153,8 +4113,6 @@ check('b106: شاشة التقدم — صفر واحد · أرقام معزول�
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(a.indexOf("function zeroDash(v) { return (v == null || v === '') ? '—' : ") >= 0, 'zeroDash لسه بتحوّل الصفر لشرطة');
   assert(a.indexOf('function numIso(v)') >= 0, 'مفيش عزل اتجاهي للأرقام');
-  assert(a.indexOf('دروس المهارات ${_n(doneN)} من ${_n(totN)}') >= 0, 'سطر الـ٣ قيم مش معزول');
-  assert(a.indexOf('font-size:14px;line-height:1.7;text-align:right">${r.extra}') >= 0, 'سطر الـ٣ قيم لسه صغير');
   assert(a.indexOf('data-verdiag="1">') >= 0 && a.indexOf('<div class="card" style="padding:11px 14px;margin-top:10px;text-align:center" data-verdiag="1">') < 0, 'كارت النسخة لسه كارت');
   assert(a.indexOf('النسخة <span class="en" dir="ltr">${APP_VER}</span>') >= 0, 'رقم النسخة مش معزول/مش لاتيني');
   return '٣ عيوب';
@@ -4168,7 +4126,7 @@ check('b107: صفر واحد في كل المسارات · % لاتيني · أ�
   /* b410: قرار المستخدم — الأرقام عربية-هندية، فعلامة النسبة بقت «٪» (كانت ممنوعة أيام الأرقام اللاتينية) */
   assert(a.indexOf("fmt(pct)}٪") >= 0 || a.indexOf('٪') >= 0, 'علامة النسبة العربية مش مستخدمة مع الأرقام العربية');
   assert(a.indexOf('<span style="unicode-bidi:isolate">·</span>') >= 0, 'الفاصل · مش معزول');
-  assert(a.indexOf('شغال: <span class="en" dir="ltr">') >= 0, 'صياغة «شغال: N» مش موجودة');
+  assert(a.indexOf('شغالة: <span class="en" dir="ltr">') >= 0, 'صياغة «شغالة: N» مش موجودة');
   assert(a.indexOf('إنجاز · اتحقق') >= 0, 'صياغة «N إنجاز» مش موجودة');
   return 'صفر · % · عزل';
 });
@@ -5112,8 +5070,8 @@ check('b179: ١١٨٤ مش مكتوب بالكود في شاشة الدخول', 
   const at = APP_SRC.indexOf('خطة يومية على مقاسك');
   const f = APP_SRC.slice(at - 700, at + 200);
   assert(/WORDS\.length/.test(f), 'الرقم مش محسوب من WORDS');
-  assert(/SKMETA\)\.length/.test(f), 'عدد المهارات مش محسوب');
-  return 'WORDS.length + SKMETA';
+  assert(/wmCourses\(\)\.length/.test(f), 'عدد المسارات مش محسوب');
+  return 'WORDS.length + wmCourses';
 });
 
 check('b179: غلطة «رتّب الكلمات» بتاخد الصح من it.a — والصف مايتسجلش بـ«غير معروف»', () => {
@@ -6847,31 +6805,6 @@ check('b378: الألعاب الأربعة — قلوب ph · ترتيب ml · �
   assert(/const total = GZ\.qlen \|\|/.test(g), 'شريط الوقت لسه بيقسم على رقم ثابت');
   assert(!/slice\(0, 22\)/.test(g), 'نص كارت ph لسه مقصوص');
   return '٤ إصلاحات';
-});
-
-check('b379: كارت «ابدأ بكده» من التوصية، والدليل من الكتاب، والعدد حقيقي', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/الصح: <\/span>/.test(src), 'الدليل لسه «متقولش» بنص الطالب');
-  assert(!/متقولش: <\/span>/.test(src), 'لسه فيه سطر «متقولش»');
-  assert(/\[reco\] ok/.test(src) && /\[reco\] fail/.test(src), 'مفيش log للتوصية');
-  assert(/recoMist = Math\.min\(12, \(typeof recoMistakes/.test(src), 'عدد الغلطات على الرئيسية لسه ثابت');
-  assert(/\.map\(\(e\) => \(\{ right: String\(e\.right/.test(src), 'التوصية المحلية لسه بتاخد said');
-  return 'دليل + عدد + log';
-});
-
-check('b380: صياغة عدد الغلطات صح (٠/١/٢/٣–١٠/١١+)', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const i = src.indexOf('function recoMistakeCount(');
-  assert(i > 0, 'مفيش recoMistakeCount');
-  const seg = src.slice(i, src.indexOf('\n}', i) + 2);
-  const fmt = (n) => String(n);
-  const fn = new Function('fmt', seg + '; return recoMistakeCount;')(fmt);
-  assert(fn(0) === 'مفيش غلطات', '٠: ' + fn(0));
-  assert(fn(1) === 'غلطة واحدة', '١: ' + fn(1));
-  assert(fn(2) === 'غلطتين', '٢: ' + fn(2));
-  assert(fn(5) === '5 غلطات', '٥: ' + fn(5));
-  assert(fn(12) === '12 غلطة', '١٢: ' + fn(12));
-  return '٠ · ١ · ٢ · ٥ · ١٢';
 });
 
 check('b381: تذكير يومي — الكارت مخفي غير لما الإشعارات مسموحة، وHH:MM بحرفين', () => {
