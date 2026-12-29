@@ -6651,3 +6651,29 @@ check('b327: القص بياخد أقدم رسالة تاريخ — مش نص ا
   assert(src.indexOf('THE ASK LINE') > 0, 'برومبت السؤال مش موجود أصلًا');
   return 'النظام محمي · القص من التاريخ';
 });
+
+/* ---------- b340: صفحة الكلمات — قسمين من مصدر واحد ---------- */
+check('b340: كلمات الصفر ٤٥٧ وإضافية ١٠٤٢ من نفس الدالة، ومفيش تكرار', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(app.indexOf('function zeroWordList(') >= 0, 'مفيش zeroWordList');
+  assert(app.indexOf('function wordsExtraCount(') >= 0, 'مفيش عدّاد إضافية');
+  assert(app.indexOf("data-wscope") >= 0, 'مفيش كارتين في صفحة الكلمات');
+  assert(app.indexOf("route.name === 'zerowords'") >= 0, 'مفيش شاشة كلمات الصفر');
+  const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9' ]/g, '').replace(/\s+/g, ' ').trim();
+  const bank = {}; W.forEach((w) => { const k = norm(w.en); if (k && !bank[k]) bank[k] = w.id; });
+  const g = {}, out = [];
+  Object.keys(B).filter((id) => String((B[id] || {}).course_key) === 'zero').forEach((lid) => {
+    ((B[lid] || {}).words || []).forEach((w) => {
+      const en = String((w && w.en) || '').trim(), ar = String((w && w.ar) || '').trim();
+      if (!en || !ar || /[\u0600-\u06FF]/.test(en)) return;
+      const k = norm(en); if (!k || g[k]) return; g[k] = 1; out.push(k);
+    });
+  });
+  assert(out.length === 457, 'كلمات الصفر ' + out.length + ' مش ٤٥٧');
+  const zbank = {}; out.forEach((k) => { if (bank[k]) zbank[bank[k]] = 1; });
+  const extra = W.filter((w) => !zbank[w.id]).length;
+  assert(extra === 1042, 'كلمات إضافية ' + extra + ' مش ١٠٤٢');
+  return '٤٥٧ صفر · ١٠٤٢ إضافية · صفر تداخل';
+});

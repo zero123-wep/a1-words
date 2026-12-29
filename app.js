@@ -2841,6 +2841,90 @@ function segKJ(cur) {
   const b = (k, label) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}" style="flex:1;min-height:44px;border:0;border-radius:var(--r-pill);background:${cur === k ? 'var(--violet)' : 'transparent'};color:${cur === k ? 'var(--on-solid)' : 'var(--ink2)'};font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">${label}</button>`;
   return `<div style="display:flex;gap:4px;padding:4px;background:var(--surface2);border-radius:var(--r-pill);margin:4px 0 10px">${b('words', 'كلمات')}${b('sent', 'جمل')}</div>`;
 }
+
+/* ===== b340: كلمات صفحة الكلمات — قسمين (إضافية · التعلم من الصفر) =====
+   المصدر واحد: words.json للبنك، وbooklessons.json لحلقات مسار الصفر.
+   الترتيب بترتيب الحلقات، والكلمة الجديدة بتاخد معرّف b:<lesson>:<i>. */
+const ZW = { list: null, bankIds: null };
+function zNorm(x) { return String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9' ]/g, '').replace(/\s+/g, ' ').trim(); }
+function zeroWordList() {
+  if (ZW.list) return ZW.list;
+  const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
+  const bank = {};
+  WORDS.forEach((w) => { const k = zNorm(w.en); if (k && !bank[k]) bank[k] = w; });
+  const ids = {}, gseen = {}, out = [];
+  Object.keys(BL).filter((id) => String((BL[id] || {}).course_key) === 'zero')
+    .sort((a, b) => (Number(BL[a].n) || 0) - (Number(BL[b].n) || 0))
+    .forEach((lid) => {
+      const seen = {};
+      ((BL[lid] || {}).words || []).forEach((w, i) => {
+        const en = String((w && w.en) || '').trim(), ar = String((w && w.ar) || '').trim();
+        if (!en || !ar) return;
+        if (/[\u0600-\u06FF]/.test(en)) return;
+        const k = zNorm(en);
+        if (!k || seen[k]) return;
+        seen[k] = 1;
+        if (gseen[k]) return;   /* التكرار عبر الحلقات يتشال — رقم الصفحة = رقم اللعبة */
+        gseen[k] = 1;
+        const b = bank[k];
+        const id = b ? b.id : ('b:' + lid + ':' + i);
+        if (ids[id]) return;
+        ids[id] = 1;
+        out.push({ id: id, en: en, ar: ar, ep: lid, n: Number((BL[lid] || {}).n) || 0, t: 'التعلم من الصفر', pr: String((w && w.sound) || ''), bank: !!b });
+      });
+    });
+  ZW.list = out;
+  ZW.bankIds = {};
+  out.forEach((w) => { if (w.bank) ZW.bankIds[w.id] = 1; });
+  return out;
+}
+function zeroBankIds() { zeroWordList(); return ZW.bankIds || {}; }
+function wordsExtraCount() { const zb = zeroBankIds(); return WORDS.filter((w) => !zb[w.id]).length; }
+function wordsExtraDone() { const zb = zeroBankIds(); return WORDS.filter((w) => !zb[w.id] && S.words && S.words[w.id]).length; }
+function zeroDone() { return zeroWordList().filter((w) => S.words && S.words[w.id]).length; }
+function wordsCardHtml(kind) {
+  const isZero = kind === 'zero';
+  const total = isZero ? zeroWordList().length : wordsExtraCount();
+  const done = isZero ? zeroDone() : wordsExtraDone();
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const full = total && done >= total;
+  return `<button type="button" class="tile wcard2" data-wscope="${kind}" style="width:100%;text-align:right;font-family:inherit;color:var(--ink);margin-top:10px;padding:16px;border-radius:var(--r);border:1px solid ${isZero ? 'var(--mint)' : 'var(--tint-violet-line)'};background:var(--surface)">
+    <div class="between" style="align-items:flex-start;gap:10px">
+      <b class="wname" style="font-size:17px">${isZero ? 'كلمات التعلم من الصفر' : 'كلمات إضافية'}</b>
+      <span class="kbd" style="font-weight:800;color:${isZero ? 'var(--mint)' : 'var(--violet)'}">${isZero ? 'من الصفر' : 'من المنصة'}</span>
+    </div>
+    <div class="sub" style="margin-top:6px">${isZero ? 'أول ٢٤ حلقة — التعلم من الصفر، بترتيب الحلقات' : 'كلمات المنصة اللي كانت موجودة قبل الكتاب، بترتيب الوحدات'}</div>
+    <div class="wprog" style="margin-top:10px">
+      <span class="kbd wnum">${fmt(total)} كلمة · ${done ? fmt(done) + ' اتحفظت' : 'لسه ما بدأتش'}</span>
+      <span class="wbar"><i style="width:${pct}%;background:${isZero ? 'var(--mint)' : 'var(--violet)'}"></i></span>
+    </div>
+  </button>`;
+}
+function screenZeroWords() {
+  const list = zeroWordList();
+  const byEp = {};
+  list.forEach((w) => { (byEp[w.ep] = byEp[w.ep] || []).push(w); });
+  const eps = Object.keys(byEp).sort((a, b) => (Number((BOOKL[a] || {}).n) || 0) - (Number(BOOKL[b] || {}).n) || 0);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="words">${ico('chev', 15)} الكلمات</button>
+      <span class="kbd">${fmt(list.length)} كلمة · ${fmt(eps.length)} حلقة</span>
+    </div>
+    <p class="h1" style="font-size:20px">كلمات التعلم من الصفر</p>
+    <p class="sub" style="margin-top:4px">بترتيب الحلقات — كل حلقة بكلماتها زي ما هي في الكتاب.</p>
+    ${eps.map((ep) => {
+      const ws = byEp[ep];
+      const done = ws.filter((w) => S.words && S.words[w.id]).length;
+      const L = BOOKL[ep] || {};
+      return `<div class="card" style="padding:13px;margin-top:10px">
+        <div class="between"><b style="font-size:15px">حلقة ${fmt(L.n || 0)}</b><span class="kbd">${fmt(done)} من ${fmt(ws.length)}</span></div>
+        <div style="margin-top:8px">${ws.map((w) => `<div class="between" style="padding:5px 0;border-top:1px solid var(--line)"><span class="en" dir="ltr" style="font-weight:800">${escH(w.en)}</span><span class="kbd">${escH(w.ar)}</span></div>`).join('')}</div>
+        <button class="btn ghost full" style="margin-top:10px;padding:11px" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
 function screenWords() {
   return `<div class="screen">
     ${segKJ('words')}
@@ -2855,6 +2939,7 @@ function screenWords() {
       <b class="wname" style="display:flex;align-items:center;gap:7px"><span style="color:var(--violet);display:inline-flex">${ico('bolt', 15)}</span>مراجعة الأفعال الشاذة</b>
       <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل · الماضي والتصريف التالت</span><span class="wgo">${ico('chev', 15)}</span></div>
     </button>
+    <div style="margin-top:14px">${wordsCardHtml('extra')}${wordsCardHtml('zero')}</div>
     <div id="wGrid" style="margin-top:14px" class="grid2 wgrid">
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
@@ -20339,7 +20424,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.615';
+const APP_VER = '5.616';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20382,6 +20467,7 @@ function parseHash(hIn) {
   if (h === 'sent') return { name: 'sent' };
   if (h === 'play') return { name: 'play' };
   if (h.startsWith('game/')) return { name: 'game', k: h.slice(5) || 'match' };
+  if (h === 'zerowords') return { name: 'zerowords' };
   if (h === 'chat') return { name: 'talk' };   /* b326: اللينك القديم كان ٤٠٤ */
   if (h === 'skills') return { name: 'skills' };
   if (h === 'book') return { name: 'book' };
@@ -20534,6 +20620,7 @@ function renderCore() {
   else if (route.name === 'skilllessons') html = screenSkillLessons(route.k);
   else if (route.name === 'skilllesson') html = screenSkillLesson(route.k, route.id);
   else if (route.name === 'explain') html = screenSkillExplain(route.k, route.id);
+  else if (route.name === 'zerowords') html = screenZeroWords();
   else if (route.name === 'grammar') html = screenGrammar();
   /* b296: /lesson/<id> كان بيصطدم مع حلقات الكتاب — أي id بادئته اسم كورس كتاب يروح لحلقة الكتاب */
   else if (route.name === 'lesson') html = (bookLesson(route.id) && /^(reading|zero|talk|phonics|writing|grammar)-/.test(String(route.id))) ? screenBookLesson(route.id, 0)
@@ -21051,6 +21138,17 @@ function bind() {
     TALK_LIB_OPEN = id;
     go('talk');
     talkAskGen(id);
+  }));
+  app.querySelectorAll('[data-wscope]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.wscope;
+    if (k === 'zero') { go('zerowords'); return; }
+    const g = document.getElementById('wGrid');
+    if (g) { try { g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { g.scrollIntoView(); } }
+  }));
+  app.querySelectorAll('[data-zstart]').forEach((b) => b.addEventListener('click', () => {
+    const ep = b.dataset.zstart;
+    const items = zeroWordList().filter((w) => w.ep === ep);
+    if (items.length) startSession({ mode: 'ref', title: 'كلمات التعلم من الصفر', items: items });
   }));
   app.querySelectorAll('[data-topic]').forEach((t) => t.addEventListener('click', () => go('topic', { topic: t.dataset.topic })));
   /* b179: خانة البحث في شاشة الكلمات */
