@@ -1687,6 +1687,7 @@ document.addEventListener('click', (e) => {
     if (box && vid && box.getAttribute('data-bvkey')) {
       /* b431: مشغّل متتبَّع حقيقي مكان الغلاف — نفس مفتاح البوابة */
       const _k = box.getAttribute('data-bvkey');
+      try { YT_STARTED[_k] = 1; } catch (e) {}
       box.classList.remove('bvf');
       box.classList.add('ytwrap');
       box.innerHTML = `<div class="ytp" data-yt="${escH(vid)}" data-ytkey="${escH(_k)}"></div>`;
@@ -8448,7 +8449,7 @@ function ytLoadApi(cb) {
 /* b429: العدّاد — onStateChange بيتنادى مرة عند PLAYING وخلاص، فكان watchedSec بيفضل صفر
    مهما اتفرّج المستخدم. دلوقتي فيه نبضة كل ثانية طول ما الفيديو شغّال، بتسجّل الأقصى
    اللي وصله المشغّل (مش الأخير) وبتتحفظ في المخزن كل ٥ نبضات وعند أي وقفة. */
-let YT_TICKS = {}, YT_TICK_N = {}, YT_LOGGED = {}, YT_WRAP = {}, YT_FAIL = {}, YT_SEQ = 0;
+let YT_TICKS = {}, YT_TICK_N = {}, YT_LOGGED = {}, YT_WRAP = {}, YT_FAIL = {}, YT_SEQ = 0, YT_STATE = {}, YT_WAS_PLAYING = {}, YT_STARTED = {};
 /* b431: لينك «الفيديو مش شغال؟» باب خلفي لو ظهر على طول — بيظهر بس لما المشغّل يفشل فعلًا
    (onError · isPlayable=false · ١٥ ثانية تشغيل ومفيش تقدّم). والتخطي بيتسجل manual:true. */
 function ytFailShow(key) {
@@ -8497,7 +8498,7 @@ function ytTickStart(key, pl) {
         try { dur = Number(pl.getDuration()) || dur; } catch (e) {}
         const done = !!(rec.done || (dur > 0 && watched >= dur - 3));
         /* b430: حفظ في المخزن كل نبضة — reload مايضيّعش التقدّم */
-        if (!YT_LOGGED[key]) { YT_LOGGED[key] = 1; try { console.log('[vid-tick]', key, 't=' + cur, 'd=' + dur); } catch (e) {} }
+        try { console.log('[vid-tick]', key, 'state=' + (YT_STATE[key]), 'cur=' + Math.round(cur * 10) / 10, 'dur=' + Math.round(dur)); } catch (e) {}
         /* ١٥ ثانية تشغيل ومفيش تقدّم = المشغّل مش شغال → يظهر اللينك */
         if (YT_TICK_N[key] >= 15 && cur < 1) ytFailShow(key);
         vidSet(key, { watchedSec: Math.round(watched * 10) / 10, durationSec: dur, done: done });
@@ -8548,13 +8549,20 @@ function ytInitAll() {
             YT_PLAYERS[key] = pl;
             try { console.log('[yt-init]', key, 'ok'); } catch (e) {}
             const r = vidRec(key); if (r && r.watchedSec > 0) { try { pl.seekTo(r.watchedSec, true); } catch (e) {} }
+            /* b433: لو المشغّل اتبنى تاني (re-render) والفيديو كان شغّال — يكمّل لوحده */
+            if (YT_WAS_PLAYING[key]) {
+              try { pl.playVideo(); } catch (e) {}
+              setTimeout(() => { try { if (YT_WAS_PLAYING[key] && pl.getPlayerState && pl.getPlayerState() !== 1) { pl.mute(); pl.playVideo(); } } catch (e) {} }, 900);
+            }
             try { const d = pl.getVideoData ? pl.getVideoData() : null; if (d && d.isPlayable === false) ytFailShow(key); } catch (e) {}
           },
           onError: (ev) => { try { console.log('[yt-init]', key, 'fail', ev && ev.data); } catch (e) {} ytFailShow(key); },
           onStateChange: (ev) => {
             const st = ev.data;
             const P = window.YT.PlayerState;
-            if (st === P.PLAYING) { ytTickStart(key, pl); return; }
+            YT_STATE[key] = st;
+            if (st === P.PLAYING) { YT_WAS_PLAYING[key] = 1; YT_STARTED[key] = 1; ytTickStart(key, pl); return; }
+            if (st === P.ENDED) YT_WAS_PLAYING[key] = 0;
             ytTickStop(key);
             if (st === P.PAUSED || st === P.ENDED || st === P.BUFFERING) ytTickSave(key, pl, st === P.ENDED);
           }
@@ -14653,6 +14661,12 @@ function screenBookLesson(id, at) {
         const vvid = escH(ytId(p.video) || p.video.videoId || '');
         const ttl = escH(p.video.title || '');
         const vkey = vidKeyOf('bl', id);
+        /* b433: بعد أول تشغيل الغلاف ميرجعش أبدًا — حتى لو الشاشة اترسمت تاني */
+        const _started = !!(YT_STARTED[vkey] || ((vidRec(vkey) || {}).watchedSec > 0));
+        if (_started) {
+          return `<div class="ytwrap"><div class="ytp" data-yt="${vvid}" data-ytkey="${escH(vkey)}"></div></div>
+            <p class="kbd" style="margin-top:8px;line-height:1.9">${vidGate('bl', id).locked ? 'شوف الفيديو للآخر عشان تفتح باقي الحلقة.' : 'الفيديو اتشاف ✓'}</p>`;
+        }
         return `<div class="bvideo bvf" data-bv="${vvid}" data-bvtitle="${ttl}" data-bvkey="${escH(vkey)}">
           <img src="https://i.ytimg.com/vi/${vvid}/hqdefault.jpg" alt="${ttl}" loading="lazy">
           <button class="bvplay" data-bvplay="${vvid}" aria-label="شغّل الفيديو">${ico('play', 26)}</button>
@@ -21580,7 +21594,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.706';
+const APP_VER = '5.707';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
