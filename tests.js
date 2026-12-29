@@ -5424,3 +5424,32 @@ check('b207/٣٦: جلسة الكلمات بتسجّل الاختيار والك
   assert(src.indexOf("grade(it2.id, okp ? 2 : 0, false, 'produce', typed") >= 0, 'الكتابة مش بتتسجل');
   return 'اختيار + كتابة';
 });
+
+/* ===== b208 ===== */
+check('b208/٣٧: التحقق من النسخة بيقرا sw.js بس مش الصفحة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("fetch('./?v=' + Date.now()") < 0, 'لسه بيجيب الصفحة كلها');
+  assert(src.indexOf("fetch('sw.js?v=' + Date.now()") >= 0, 'مش بيقرا sw.js');
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert(/a1w-v[0-9.]+-[a-f0-9]+/.test(sw), 'sw.js مفيهوش رقم النسخة');
+  return 'طلب صغير بدل 687KB';
+});
+
+check('b208/٣٨: تحقق إيميل واحد ورسالة واحدة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function mailOk(m)') >= 0, 'مفيش تحقق موحّد');
+  assert(src.indexOf("mail.indexOf('@') < 1") < 0, 'لسه التحقق القديم');
+  assert(src.indexOf('مش شكله صح') < 0, 'لسه رسالة بتلوم التلميذ');
+  assert(src.indexOf("'السيرفر رفض الإيميل ده: ' + m") >= 0, 'نص السيرفر مش بيتعرض');
+  return 'رسالة واحدة + نص السيرفر';
+});
+
+check('b208/٣٩: المزامنة مقفولة لحد ما afterAuth تقرر', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const cloud = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(cloud.split('__AUTH_READY').length - 1 >= 2, 'pull/syncNow مش مقفولين');
+  const i = app.indexOf('function afterAuth()');
+  assert(app.slice(i, i + 400).indexOf('window.__AUTH_READY = true') >= 0, 'afterAuth مش بتفتح المزامنة');
+  assert(app.indexOf('}, 2000);') >= 0, 'مفيش شبكة أمان لو afterAuth ما اتنادتش');
+  return 'مفيش رفع قبل العزل';
+});

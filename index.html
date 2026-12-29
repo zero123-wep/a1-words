@@ -4995,11 +4995,14 @@ function authErr(r) {
   if (/email not confirmed/i.test(m + code)) return 'لازم تأكد إيميلك الأول. اضغط «ابعتلي لينك التأكيد تاني».';
   if (/over_email_send_rate_limit|rate limit/i.test(m + code)) return 'استخدم آخر إيميل وصلك — الكود اللي فيه شغال.';
   if (/weak.?password|password.*(short|least)/i.test(m)) return 'الباسورد ضعيف — 6 حروف على الأقل.';
-  if (/invalid.*email|email.*invalid/i.test(m + code)) return 'الإيميل ده مش شكله صح — راجع الكتابة.';
+  /* b208: الرسالة دي كانت بتلوم التلميذ وإيميله مكتوب صح — بنعرض نص السيرفر زي ما هو */
+  if (/invalid.*email|email.*invalid/i.test(m + code)) return m ? ('السيرفر رفض الإيميل ده: ' + m) : 'السيرفر رفض الإيميل ده — جرّب إيميل تاني.';
   if (/network|fetch|timeout/i.test(m)) return 'مفيش اتصال بالنت — افتح الواي فاي أو الداتا وارجع.';
   if (/signup.*disabled/i.test(m)) return 'التسجيل مقفول دلوقتي.';
   return 'حصلت مشكلة مش متوقعة — اقفل الصفحة وافتحها من جديد.';
 }
+/* b208: تحقق واحد لشكل الإيميل — قبل كده الفورم الفاضي والمكتوب غلط كانوا بيطلعوا رسالتين مختلفين */
+function mailOk(m) { return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(m || '').trim()); }
 function authTitle() {
   return AUTH.view === 'up' ? 'اعمل حسابك' : AUTH.view === 'recover' ? 'استرجع الباسورد' : 'ادخل على حسابك';
 }
@@ -5103,7 +5106,7 @@ function authDo(kind) {
   const mail = authFieldVal('authMail');
   const pass = document.getElementById('authPass') ? document.getElementById('authPass').value : '';
   if (kind === 'recover') {
-    if (!mail || mail.indexOf('@') < 1) { AUTH.err = 'اكتب إيميلك الأول.'; render(); return; }
+    if (!mailOk(mail)) { AUTH.err = 'اكتب إيميل صحيح زي name@example.com.'; render(); return; }
     AUTH.busy = true; AUTH.err = ''; AUTH.mail = mail; render();
     CloudAuth.recover(mail).then((r) => {
       AUTH.busy = false;
@@ -5113,7 +5116,7 @@ function authDo(kind) {
     }).catch(() => { AUTH.busy = false; AUTH.err = 'مفيش اتصال بالنت — افتح الواي فاي أو الداتا وارجع.'; render(); });
     return;
   }
-  if (!mail || mail.indexOf('@') < 1) { AUTH.err = 'اكتب إيميل صح (فيه @).'; render(); return; }
+  if (!mailOk(mail)) { AUTH.err = 'اكتب إيميل صحيح زي name@example.com.'; render(); return; }
   if (pass.length < 6) { AUTH.err = 'الباسورد 6 حروف على الأقل.'; render(); return; }
   AUTH.busy = true; AUTH.err = ''; AUTH.mail = mail;
   /* 20: الاسم بيتقرأ قبل النداء — الـrender بعد الرد بيشيل خانة الاسم فبترجع فاضية */
@@ -5234,6 +5237,9 @@ function resetForNewAccount() {
   } catch (e) { return false; }
 }
 function afterAuth() {
+  /* b208: المزامنة مسموحة من هنا ورايح — قبل كده كانت بتشتغل قبل قرار العزل،
+     فبيانات حساب قديم كانت بتترفع على الحساب الجديد (على جهاز مشترك). */
+  try { window.__AUTH_READY = true; } catch (e) {}
   const uid = currentUid();
   /* بيانات الجهاز بتاعة حساب تاني: ممنوع تتدمج أو تترفع مع الحساب الجديد */
   if (uid && S && S.owner && S.owner !== uid && hasAnyLocalState()) {
@@ -20391,10 +20397,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.485';
+const APP_VER = '5.486';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c1f893f';
+const BUILD_SHA = '6bf7679';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21619,12 +21625,17 @@ let verChecked = 0;
 function checkVersion() {
   if (Date.now() - verChecked < 60000) return;
   verChecked = Date.now();
-  fetch('./?v=' + Date.now(), { cache: 'no-store' })
+  /* b208: كان بيجيب الصفحة كلها (687KB · 25.6 ثانية على نت موبايل) عشان يقرا سطر واحد —
+     وده اللي كان بيعلّق التاب قبل ما التطبيق يفتح. sw.js صغير وفيه رقم النسخة في CACHE. */
+  fetch('sw.js?v=' + Date.now(), { cache: 'no-store' })
     .then((r) => r.text())
-    .then((t) => { const m = t.match(/APP_VER = '([0-9.]+)'/); if (m && verNewer(m[1], APP_VER)) showUpdateBar(m[1]); })
+    .then((t) => { const m = t.match(/a1w-v([0-9.]+)-/); if (m && verNewer(m[1], APP_VER)) showUpdateBar(m[1]); })
     .catch(() => {});
 }
 setTimeout(checkVersion, 900);
+/* b208: شبكة أمان — لو afterAuth ما اتنادتش (فتح عادي بجلسة محفوظة)، المزامنة تتفتح بعد ثانيتين
+   بدل ما تفضل مقفولة. السباق اللي بنقفله بيحصل في أول لحظات تحميل، مش بعد كده. */
+setTimeout(() => { try { if (!window.__AUTH_READY) window.__AUTH_READY = true; } catch (e) {} }, 2000);
 /* b77: التحديث بيتفحص كل ٤٥ ثانية لحد ما يظهر شريط التحديث — بعدها مفيش لازمة */
 const _verTimer = setInterval(() => {
   try { checkVersion(); } catch (e) {}
@@ -22246,6 +22257,8 @@ var CloudSync = {
   },
 
   async pull(session) {
+    /* b208: مفيش مزامنة قبل ما afterAuth تقرر مين صاحب الجهاز */
+    if (typeof window !== 'undefined' && !window.__AUTH_READY) return { ok: false, skipped: 'auth' };
     const token = session.access_token;
     const r = await cloudRest('user_word_progress?select=' + wordCols(), { method: 'GET' }, token);
     if (!r.ok) return { ok: false, status: r.status, error: r.body };
@@ -22443,6 +22456,7 @@ var CloudSync = {
   },
 
   async syncNow() {
+    if (typeof window !== 'undefined' && !window.__AUTH_READY) return { ok: false, skipped: 'auth' };
     /* 27أ: لو فيه مزامنة شغالة، نرجّع نفس الوعد بدل ما نرجع «busy» فورًا —
        اللي بينتظر الـrender كان بيوصل قبل ما السحب يخلص. */
     if (this.running) return this._p || { ok: false, skipped: 'busy' };

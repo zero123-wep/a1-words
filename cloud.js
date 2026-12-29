@@ -600,6 +600,8 @@ var CloudSync = {
   },
 
   async pull(session) {
+    /* b208: مفيش مزامنة قبل ما afterAuth تقرر مين صاحب الجهاز */
+    if (typeof window !== 'undefined' && !window.__AUTH_READY) return { ok: false, skipped: 'auth' };
     const token = session.access_token;
     const r = await cloudRest('user_word_progress?select=' + wordCols(), { method: 'GET' }, token);
     if (!r.ok) return { ok: false, status: r.status, error: r.body };
@@ -797,6 +799,7 @@ var CloudSync = {
   },
 
   async syncNow() {
+    if (typeof window !== 'undefined' && !window.__AUTH_READY) return { ok: false, skipped: 'auth' };
     /* 27أ: لو فيه مزامنة شغالة، نرجّع نفس الوعد بدل ما نرجع «busy» فورًا —
        اللي بينتظر الـrender كان بيوصل قبل ما السحب يخلص. */
     if (this.running) return this._p || { ok: false, skipped: 'busy' };
