@@ -59294,7 +59294,405 @@
     "ar": "ألم المعدة هو شعور سيئ جداً."
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Back",
+      "answer": "الظهر",
+      "options": [
+       "الظهر",
+       "الألم",
+       "الذقن",
+       "قدم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Pain",
+      "answer": "الألم",
+      "options": [
+       "الألم",
+       "الذقن",
+       "قدم",
+       "الركبة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Chin",
+      "answer": "الذقن",
+      "options": [
+       "الذقن",
+       "قدم",
+       "الركبة",
+       "الحاجب"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Foot",
+      "answer": "قدم",
+      "options": [
+       "قدم",
+       "الركبة",
+       "الحاجب",
+       "الكاحل"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Knee",
+      "answer": "الركبة",
+      "options": [
+       "الركبة",
+       "الحاجب",
+       "الكاحل",
+       "الجبهة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Eyebrow",
+      "answer": "الحاجب",
+      "options": [
+       "الحاجب",
+       "الكاحل",
+       "الجبهة",
+       "اصبع القدم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Ankle",
+      "answer": "الكاحل",
+      "options": [
+       "الكاحل",
+       "الجبهة",
+       "اصبع القدم",
+       "ذراع"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Forehead",
+      "answer": "الجبهة",
+      "options": [
+       "الجبهة",
+       "اصبع القدم",
+       "ذراع",
+       "الرأس"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الظهر",
+      "answer": "Back"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الألم",
+      "answer": "Pain"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الذقن",
+      "answer": "Chin"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: قدم",
+      "answer": "Foot"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الركبة",
+      "answer": "Knee"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الحاجب",
+      "answer": "Eyebrow"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الكاحل",
+      "answer": "Ankle"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الجبهة",
+      "answer": "Forehead"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الفراغ",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "You should keep your .......... straight.  (عليك أن تبقى ظهرك مستقيماً.)",
+      "answer": "back",
+      "options": [
+       "back",
+       "pain",
+       "chin",
+       "foot"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "-No, my .......... hurts.  (-I have a back pain.)",
+      "answer": "back",
+      "options": [
+       "back",
+       "foot",
+       "knee",
+       "eyebrow"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Steve Jobs liked to hold his ...........  (ستيف چوبز كان يجب أن يمسك بذقنه.)",
+      "answer": "chin",
+      "options": [
+       "chin",
+       "ankle",
+       "forehead",
+       "toe"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The fat man hurt his ...........  (الرجل البدين جرح ركبته.)",
+      "answer": "knee",
+      "options": [
+       "knee",
+       "arm",
+       "head",
+       "cheek"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The basketball player twisted his ...........  (لاعب كرة السلة لوى كاحلة.)",
+      "answer": "ankle",
+      "options": [
+       "ankle",
+       "stomach",
+       "back",
+       "pain"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The little girl slapped her ...........  (الفتاة الصغيرة صفعت/ضربت جبهتها.)",
+      "answer": "forehead",
+      "options": [
+       "forehead",
+       "chin",
+       "foot",
+       "knee"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The boy broke his .......... yesterday.  (الولد كسر ذراعه بالأمس.)",
+      "answer": "arm",
+      "options": [
+       "arm",
+       "eyebrow",
+       "ankle",
+       "forehead"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Don’t touch my ........... I have a toothache.  (لا تلمس خدي. لدي ألم الأسنان.)",
+      "answer": "cheek",
+      "options": [
+       "cheek",
+       "toe",
+       "arm",
+       "head"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "should و hurt / pain",
+    "source": "practice",
+    "instruction_ar": "جاوب من شرح الحلقة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "«should» معناها",
+      "answer": "من المفترض أن",
+      "options": [
+       "من المفترض أن",
+       "لازم",
+       "ممنوع",
+       "مش عارف"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«pain» دي",
+      "answer": "اسم (الألم)",
+      "options": [
+       "اسم (الألم)",
+       "فعل (يؤلم)",
+       "صفة",
+       "حرف جر"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«hurt» دي",
+      "answer": "فعل (يؤلم / يجرح)",
+      "options": [
+       "فعل (يؤلم / يجرح)",
+       "اسم (الألم)",
+       "صفة",
+       "حرف جر"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عليك أن تبقى ظهرك مستقيماً.",
+      "answer": "You should keep your back straight."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: -I have a back pain.",
+      "answer": "-No, my back hurts."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ما هو حجم/مقاس قدميك.",
+      "answer": "What size are your feet?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لاعب كرة السلة لوى كاحلة.",
+      "answer": "The basketball player twisted his ankle."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هو صفع صديقه على الوجه.",
+      "answer": "He slapped his friend on the face."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الولد كسر ذراعه بالأمس.",
+      "answer": "The boy broke his arm yesterday."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Are you ok?",
+      "answer": "هل أنت بخير؟"
+     },
+     {
+      "kind": "type",
+      "q": "The fat man hurt his knee.",
+      "answer": "الرجل البدين جرح ركبته."
+     },
+     {
+      "kind": "type",
+      "q": "Can you walk on your toes?",
+      "answer": "هل يمكنك السير على أصابع قدميك؟"
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: ستيف چوبز كان يجب أن يمسك بذقنه.",
+      "words": [
+       "Steve",
+       "Jobs",
+       "liked",
+       "to",
+       "hold",
+       "his",
+       "chin."
+      ],
+      "answer": "Steve Jobs liked to hold his chin."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: الفتاة الصغيرة صفعت/ضربت جبهتها.",
+      "words": [
+       "The",
+       "little",
+       "girl",
+       "slapped",
+       "her",
+       "forehead."
+      ],
+      "answer": "The little girl slapped her forehead."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: الرجل لديه صداع شديد.",
+      "words": [
+       "The",
+       "man",
+       "has",
+       "a",
+       "strong",
+       "headache."
+      ],
+      "answer": "The man has a strong headache."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: ألم المعدة هو شعور سيئ جداً.",
+      "words": [
+       "Stomach",
+       "ache",
+       "is",
+       "a",
+       "very",
+       "bad",
+       "feeling."
+      ],
+      "answer": "Stomach ache is a very bad feeling."
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "title_ar": "His / Her",
@@ -59493,7 +59891,315 @@
     "ar": "الفراخ المشوية هي طعامي المفضل."
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Bake",
+      "answer": "يخبز",
+      "options": [
+       "يخبز",
+       "فطير مشلتت",
+       "الهلال",
+       "كرواسون"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Feteer Meshaltet",
+      "answer": "فطير مشلتت",
+      "options": [
+       "فطير مشلتت",
+       "الهلال",
+       "كرواسون",
+       "حله - وعاء"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Crescent",
+      "answer": "الهلال",
+      "options": [
+       "الهلال",
+       "كرواسون",
+       "حله - وعاء",
+       "الكرش"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Croissant",
+      "answer": "كرواسون",
+      "options": [
+       "كرواسون",
+       "حله - وعاء",
+       "الكرش",
+       "الفرن"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Pot",
+      "answer": "حله - وعاء",
+      "options": [
+       "حله - وعاء",
+       "الكرش",
+       "الفرن",
+       "عبوة صفيح"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Potbelly",
+      "answer": "الكرش",
+      "options": [
+       "الكرش",
+       "الفرن",
+       "عبوة صفيح",
+       "كانز صودا"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Oven",
+      "answer": "الفرن",
+      "options": [
+       "الفرن",
+       "عبوة صفيح",
+       "كانز صودا",
+       "شوربة معلبة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "A Can",
+      "answer": "عبوة صفيح",
+      "options": [
+       "عبوة صفيح",
+       "كانز صودا",
+       "شوربة معلبة",
+       "فتاحة علب"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يخبز",
+      "answer": "Bake"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: فطير مشلتت",
+      "answer": "Feteer Meshaltet"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الهلال",
+      "answer": "Crescent"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كرواسون",
+      "answer": "Croissant"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: حله - وعاء",
+      "answer": "Pot"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الكرش",
+      "answer": "Potbelly"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الفرن",
+      "answer": "Oven"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عبوة صفيح",
+      "answer": "A Can"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الفراغ",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "This .......... is my wife’s fault.  (هذا الكرش هو غلطة زوجتي.)",
+      "answer": "potbelly",
+      "options": [
+       "potbelly",
+       "bake",
+       "crescent",
+       "croissant"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The cat knows the baby shouldn’t toch the ...........  (القطة تعرف أن الطفل لا ينبغي أن يلمس الفرن.)",
+      "answer": "oven",
+      "options": [
+       "oven",
+       "pot",
+       "potbelly",
+       "fry"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "This is the best way to .......... potatoes.  (هذه أفضل طريقة لقلي البطاطس.)",
+      "answer": "fry",
+      "options": [
+       "fry",
+       "boiled",
+       "grill",
+       "stove"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I like to eat soft .......... eggs.  (أحب أن آكل البيض النصف مسلوق.)",
+      "answer": "boiled",
+      "options": [
+       "boiled",
+       "stove",
+       "bake",
+       "crescent"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "is / are مع الأكل",
+    "source": "practice",
+    "instruction_ar": "جاوب من شرح الحلقة.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Fish .......... my favorite food.",
+      "answer": "is",
+      "options": [
+       "is",
+       "are",
+       "am",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Fish and rice .......... my favorite food.",
+      "answer": "are",
+      "options": [
+       "is",
+       "are",
+       "am",
+       "be"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«Soft boiled» معناها",
+      "answer": "نصف مسلوق",
+      "options": [
+       "نصف مسلوق",
+       "مسلوق جيداً",
+       "مقلي",
+       "مشوي"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«Hard boiled» معناها",
+      "answer": "مسلوق جيداً",
+      "options": [
+       "مسلوق جيداً",
+       "نصف مسلوق",
+       "مقلي",
+       "مشوي"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: جدتي خبزت لي فطيرة تفاح لذيذة.",
+      "answer": "My grandma baked me a delicious apple pie."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هذه أفضل طريقة لقلي البطاطس.",
+      "answer": "This is the best way to fry potatoes."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "This potbelly is my wife’s fault.",
+      "answer": "هذا الكرش هو غلطة زوجتي."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: أحب أن آكل البيض النصف مسلوق.",
+      "words": [
+       "I",
+       "like",
+       "to",
+       "eat",
+       "soft",
+       "boiled",
+       "eggs."
+      ],
+      "answer": "I like to eat soft boiled eggs."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: الفراخ المشوية هي طعامي المفضل.",
+      "words": [
+       "Grilled",
+       "chicken",
+       "is",
+       "my",
+       "favorite",
+       "food."
+      ],
+      "answer": "Grilled chicken is my favorite food."
+     }
+    ]
+   }
+  ],
   "extras": [
    {
     "title_ar": "bake من الأفعال المتعدية",
@@ -59520,6 +60226,659 @@
    "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
    "Soft boiled و Hard boiled مطبوعين إنجليزي فقط في الصفحة ٢، فمعانيهم ترجمة قياسية — ومذكورين في extras.",
    "الكتاب مطبوع فيه toch بدل touch في جملة الفرن — منقولة حرفياً."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-15": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 15,
+  "book_pages": [
+   54,
+   60
+  ],
+  "printed_pages": [
+   176,
+   182
+  ],
+  "episode_pages": [
+   1,
+   7
+  ],
+  "pdf_pages": [
+   54,
+   60
+  ],
+  "video": {
+   "videoId": "vLUn6_FMw3w",
+   "url": "https://www.youtube.com/watch?v=vLUn6_FMw3w",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كورس كامل من البداية الى الاحتراف : الحلقة 15",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "plane اختصار airplane",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "حروف الجر المستخدمة مع المواصلات",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "السؤال عن وسيلة المواصلات",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "can من الأفعال الناقصة",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "المواصلات",
+    "count": 29,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 16,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Balloon",
+    "ar": "المنطاد"
+   },
+   {
+    "en": "Rocket",
+    "ar": "صاروخ"
+   },
+   {
+    "en": "Helicopter",
+    "ar": "هيليكوبتر"
+   },
+   {
+    "en": "Boat",
+    "ar": "القارب"
+   },
+   {
+    "en": "Ship",
+    "ar": "السفينة"
+   },
+   {
+    "en": "The subway",
+    "ar": "مترو الأنفاق"
+   },
+   {
+    "en": "Train",
+    "ar": "القطار"
+   },
+   {
+    "en": "The underground",
+    "ar": "مترو الأنفاق"
+   },
+   {
+    "en": "Airplane",
+    "ar": "طائرة"
+   },
+   {
+    "en": "Aeroplane",
+    "ar": "طائرة"
+   },
+   {
+    "en": "Car",
+    "ar": "سيارة"
+   },
+   {
+    "en": "Van",
+    "ar": "عربة نقل صغيرة (فان)"
+   },
+   {
+    "en": "Truck",
+    "ar": "شاحنة"
+   },
+   {
+    "en": "Bicycle",
+    "ar": "دراجة"
+   },
+   {
+    "en": "Bike",
+    "ar": "دراجة (غير رسمية)"
+   },
+   {
+    "en": "Motorcycle",
+    "ar": "دراجة نارية - موتوسيكل"
+   },
+   {
+    "en": "Motorbike",
+    "ar": "دراجة نارية (غير رسمية)"
+   },
+   {
+    "en": "Vehicle",
+    "ar": "مركبة"
+   },
+   {
+    "en": "Aircraft",
+    "ar": "أي آلة تطير سواء بها ركاب أو لا"
+   },
+   {
+    "en": "Military aircraft",
+    "ar": "طائرة عسكرية"
+   },
+   {
+    "en": "Drone",
+    "ar": "طائرة بدون طيار"
+   },
+   {
+    "en": "UFO",
+    "ar": "الطبق الطائر (Unidentified Flying Object)"
+   },
+   {
+    "en": "By",
+    "ar": "بواسطة ..."
+   },
+   {
+    "en": "On",
+    "ar": "على"
+   },
+   {
+    "en": "Drive",
+    "ar": "يقود"
+   },
+   {
+    "en": "Sail",
+    "ar": "يبحر"
+   },
+   {
+    "en": "Ride",
+    "ar": "يركب - يستقل"
+   },
+   {
+    "en": "Fly",
+    "ar": "يطير - يُطير - يقود طائرة - ذبابة"
+   },
+   {
+    "en": "Take",
+    "ar": "خذ - أركب"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "How do you go to work?",
+    "ar": "كيف تذهب إلى العمل؟"
+   },
+   {
+    "en": "How do you go to Saudi Arabia?",
+    "ar": "كيف تذهب إلى السعودية؟"
+   },
+   {
+    "en": "I drive a car.",
+    "ar": "أنا أقود سيارة."
+   },
+   {
+    "en": "My friend drives a taxi.",
+    "ar": "صديقي يقود سيارة أجرة."
+   },
+   {
+    "en": "Can a woman drive a bus in your country?",
+    "ar": "هل يمكن للمرأة قيادة الأوتوبيس في بلدك؟"
+   },
+   {
+    "en": "I can sail a boat.",
+    "ar": "استطيع الإبحار بالقارب."
+   },
+   {
+    "en": "The ship captain sails the ship.",
+    "ar": "القبطان يبحر بالسفينة."
+   },
+   {
+    "en": "Ride a train.",
+    "ar": "يستقل قطار."
+   },
+   {
+    "en": "Ride a bicycle.",
+    "ar": "يركب دراجة."
+   },
+   {
+    "en": "Birds can fly.",
+    "ar": "الطيور تستطيع الطيران."
+   },
+   {
+    "en": "Fly a kite.",
+    "ar": "يطير طائرة ورقية."
+   },
+   {
+    "en": "Pilots fly airplanes.",
+    "ar": "الطيارون يقودون الطائرات."
+   },
+   {
+    "en": "Take a taxi.",
+    "ar": "خذ سيارة الأجرة."
+   },
+   {
+    "en": "Take a bus.",
+    "ar": "أركب الأوتوبيس."
+   },
+   {
+    "en": "Take a train.",
+    "ar": "أركب القطار."
+   },
+   {
+    "en": "Oh my god, this is the best seat in the car.",
+    "ar": "يــا ســااااام، دا أفضــل كرســي (مقعــد) فــي العربيــة."
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "كلمات الدرس",
+    "source": "practice",
+    "instruction_ar": "اختار معنى الكلمة الصح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Balloon",
+      "answer": "المنطاد",
+      "options": [
+       "المنطاد",
+       "صاروخ",
+       "هيليكوبتر",
+       "القارب"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Rocket",
+      "answer": "صاروخ",
+      "options": [
+       "صاروخ",
+       "هيليكوبتر",
+       "القارب",
+       "السفينة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Helicopter",
+      "answer": "هيليكوبتر",
+      "options": [
+       "هيليكوبتر",
+       "القارب",
+       "السفينة",
+       "مترو الأنفاق"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Boat",
+      "answer": "القارب",
+      "options": [
+       "القارب",
+       "السفينة",
+       "مترو الأنفاق",
+       "القطار"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Ship",
+      "answer": "السفينة",
+      "options": [
+       "السفينة",
+       "مترو الأنفاق",
+       "القطار",
+       "طائرة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "The subway",
+      "answer": "مترو الأنفاق",
+      "options": [
+       "مترو الأنفاق",
+       "القطار",
+       "طائرة",
+       "سيارة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Train",
+      "answer": "القطار",
+      "options": [
+       "القطار",
+       "طائرة",
+       "سيارة",
+       "عربة نقل صغيرة (فان)"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Airplane",
+      "answer": "طائرة",
+      "options": [
+       "طائرة",
+       "عربة نقل صغيرة (فان)",
+       "شاحنة",
+       "دراجة"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب الكلمة",
+    "source": "practice",
+    "instruction_ar": "اكتب الكلمة الإنجليزية اللي معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: المنطاد",
+      "answer": "Balloon"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: صاروخ",
+      "answer": "Rocket"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هيليكوبتر",
+      "answer": "Helicopter"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: القارب",
+      "answer": "Boat"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: السفينة",
+      "answer": "Ship"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مترو الأنفاق",
+      "answer": "The subway"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: القطار",
+      "answer": "Train"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: طائرة",
+      "answer": "Airplane"
+     }
+    ]
+   },
+   {
+    "title_ar": "كمّل الفراغ",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للفراغ (المعنى العربي جانب الجملة).",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I drive a ...........  (أنا أقود سيارة.)",
+      "answer": "car",
+      "options": [
+       "car",
+       "balloon",
+       "rocket",
+       "helicopter"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Can a woman .......... a bus in your country?  (هل يمكن للمرأة قيادة الأوتوبيس في بلدك؟)",
+      "answer": "drive",
+      "options": [
+       "drive",
+       "boat",
+       "ship",
+       "train"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I can sail a ...........  (استطيع الإبحار بالقارب.)",
+      "answer": "boat",
+      "options": [
+       "boat",
+       "airplane",
+       "aeroplane",
+       "car"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Oh my god, this is the best seat in the ...........  (يــا ســااااام، دا أفضــل كرســي (مقعــد) فــي العربيــة.)",
+      "answer": "car",
+      "options": [
+       "car",
+       "van",
+       "truck",
+       "bicycle"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "حروف الجر: by ولا on",
+    "source": "practice",
+    "instruction_ar": "اختار حرف الجر الصح مع وسيلة المواصلات.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I go to work .......... car.",
+      "answer": "by",
+      "options": [
+       "by",
+       "on",
+       "in",
+       "at"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I go to school .......... foot.",
+      "answer": "on",
+      "options": [
+       "on",
+       "by",
+       "in",
+       "at"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I go to work .......... bus.",
+      "answer": "by",
+      "options": [
+       "by",
+       "on",
+       "in",
+       "at"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I go to Saudi Arabia .......... plane.",
+      "answer": "by",
+      "options": [
+       "by",
+       "on",
+       "in",
+       "at"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "can",
+    "source": "practice",
+    "instruction_ar": "جاوب من شرح الحلقة.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "بعد can الفعل بيبقى إزاي؟",
+      "answer": "زي ما هو من غير s",
+      "options": [
+       "زي ما هو من غير s",
+       "بنضيف s",
+       "بنضيف ing",
+       "بنضيف ed"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«Can a woman drive a bus?» — ليه drive مش drives؟",
+      "answer": "لأن can فعل ناقص والفعل بعدها زي ما هو",
+      "options": [
+       "لأن can فعل ناقص والفعل بعدها زي ما هو",
+       "لأن woman مفرد",
+       "لأنها سؤال",
+       "لأنها نفي"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«I can sail a boat.» معناها",
+      "answer": "أقدر أبحر بقارب",
+      "options": [
+       "أقدر أبحر بقارب",
+       "أنا بحرت بقارب",
+       "هبحر بقارب",
+       "مش بقدر أبحر"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كيف تذهب إلى العمل؟",
+      "answer": "How do you go to work?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: صديقي يقود سيارة أجرة.",
+      "answer": "My friend drives a taxi."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يستقل قطار.",
+      "answer": "Ride a train."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يطير طائرة ورقية.",
+      "answer": "Fly a kite."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "How do you go to Saudi Arabia?",
+      "answer": "كيف تذهب إلى السعودية؟"
+     },
+     {
+      "kind": "type",
+      "q": "Birds can fly.",
+      "answer": "الطيور تستطيع الطيران."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: أنا أقود سيارة.",
+      "words": [
+       "I",
+       "drive",
+       "a",
+       "car."
+      ],
+      "answer": "I drive a car."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: القبطان يبحر بالسفينة.",
+      "words": [
+       "The",
+       "ship",
+       "captain",
+       "sails",
+       "the",
+       "ship."
+      ],
+      "answer": "The ship captain sails the ship."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: الطيارون يقودون الطائرات.",
+      "words": [
+       "Pilots",
+       "fly",
+       "airplanes."
+      ],
+      "answer": "Pilots fly airplanes."
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "title_ar": "plane اختصار airplane",
+    "page": 1,
+    "note": "plane وهي اختصار لكلمة (airplane/aeroplane) — طائرة"
+   },
+   {
+    "title_ar": "حروف الجر المستخدمة مع المواصلات",
+    "page": 3,
+    "note": "By — بواسطة ...\nBy car\nBy bus\nBy taxi\nBy subway\nOn — على\nOn foot — على الأقدام"
+   },
+   {
+    "title_ar": "السؤال عن وسيلة المواصلات",
+    "page": 4,
+    "note": "How do you go to ...?\nHow do you go to work? — كيف تذهب إلى العمل؟\nI go to work by...\nHow do you go to Saudi Arabia? — كيف تذهب إلى السعودية؟\nI go to Saudi Arabia by..."
+   },
+   {
+    "title_ar": "can من الأفعال الناقصة",
+    "page": 5,
+    "note": "can من الأفعال الناقصة، لذلك لم نضف s للفعل drive بالرغم من أن الفعل مفرد."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "Car و Van مطبوعين في الصفحة ٢ بدون ترجمة عربية تحتهما (الترجمة المطبوعة تحت Truck فقط)، فمعانيهما ترجمة قياسية — مذكور في notes.",
+   "Aircraft و Drone مطبوعين إنجليزي فقط في الصفحتين ٢ و٣، ومعانيهما ترجمة قياسية."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
  }
