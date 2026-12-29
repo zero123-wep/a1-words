@@ -12650,11 +12650,26 @@ function boKey(id, n, i) { return String(id) + '|' + n + '|' + i; }
 /* b293: كلمة إنجليزي جوه جملة عربي كانت بتقلب ترتيب النص — كل مقطع لاتيني في <bdi> */
 /* b298: سؤال إنجليزي كامل كان بيتقلب — كل كلمة لاتينية كانت بتتعزل لوحدها فترتيب الجملة يضيع.
    النص اللي كله لاتيني بيتعرض LTR مرة واحدة، والمخلوط بس هو اللي بيتعزل كلمة كلمة. */
+/* b299: كل بند فراغ كان بيعرض نفس الجملة بالحرف — المستخدم مش عارف يجاوب عن أنهي فراغ.
+   الفراغ اللي عليه الدور يفضل طويل، والباقي ٣ شرطات. */
+function blankMark(t, cur) {
+  const parts = String(t == null ? '' : t).split(/(\.{3,}|\u2026+)/g);
+  let n = 0;
+  const keep = Math.max(1, Number(cur) || 1);
+  return parts.map((p) => {
+    if (!/^(\.{3,}|\u2026+)$/.test(p)) return p;
+    n++;
+    return n === keep ? '............' : '___';
+  }).join('');
+}
 function qHtml(t) {
   const s = String(t == null ? '' : t);
   const ar = (s.match(/[\u0600-\u06FF]/g) || []).length;
   const en = (s.match(/[A-Za-z]/g) || []).length;
-  if (en > 0 && ar === 0) return `<span dir="ltr">${escH(s)}</span>`;
+  if (en > 0 && ar === 0) {
+    /* b299: الشرطات القصيرة بتطلع متباعدة في خط القاهرة — بتتقفل شوية */
+    return `<span dir="ltr">${escH(s).replace(/___/g, '<span class="bshort">___</span>')}</span>`;
+  }
   return mixHtml(s);
 }
 function mixHtml(t) {
@@ -12687,12 +12702,17 @@ function bookOpenJudge(k) {
     return;
   }
   const q = String(it.q || it.text || '').slice(0, 300);
+  /* b299: الفراغ اللي بيتحكم عليه لازم يتقال للكوتش — كان بياخد الجملة كلها بنفس النص */
+  const _blj = (it.blank && typeof it.blank === 'object') ? it.blank : null;
+  const _blLine = _blj ? ('BLANK: this answer is blank ' + (Number(_blj.n) || 1) + ' of ' + (Number(_blj.of) || 1)
+    + '. Judge ONLY the word that fills this one blank, not the whole sentence. The other blanks belong to other items.\n') : '';
   const opts = (it.options || []).length ? ' Options printed in the book: ' + it.options.join(' | ') + '.' : '';
   const story = String(L.story || '').slice(0, 900);
   const sys = 'You check ONE answer to an exercise from an English A1 book. The book prints NO answer key, so you must NEVER give the correct answer, never write a model sentence, never say the right answer. Judge only whether his answer fits the question and the text. '
     + 'Reply with JSON only: {"ok":true,"say":"..."} or {"ok":false,"say":"..."} — no other text. '
+    + 'If the user message has a BLANK line, judge only that one blank: his answer is the word for that blank, not the whole sentence. ' 
     + 'say: ONE short line in Egyptian Arabic, max 14 words, saying what is right or exactly what is missing in HIS words. No praise longer than three words, no questions, no names, no numbers you were not given.';
-  const usr = 'TEXT: ' + story + '\n\nQUESTION: ' + q + opts + '\n\nHIS ANSWER: ' + said;
+  const usr = 'TEXT: ' + story + '\n\n' + _blLine + 'QUESTION: ' + q + opts + '\n\nHIS ANSWER: ' + said;
   bookOpenSet(k, { said: said, ok: null, say: '', busy: 1, fail: 0 });
   render();
   aiCall([{ role: 'system', content: sys }, { role: 'user', content: usr }], { timeout: 15000, maxTokens: 220, tag: 'bojudge' })
@@ -12862,7 +12882,7 @@ function bookPanelBody(L, panel, n, id) {
         : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
       return `<div class="boitem">
-        <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${qHtml(q)}</span>${given}${blankBadge}</div>
+        <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${qHtml(_bl ? blankMark(q, _bl.n) : q)}</span>${given}${blankBadge}</div>
         ${replyHtml}${itExHtml}${opts}${printed}${picHint}${hintHtml}
         ${instrHtml}${qLine}${wordsHtml}${bankHtml}
         <div class="borow">
@@ -19871,7 +19891,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.572';
+const APP_VER = '5.574';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

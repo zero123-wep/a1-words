@@ -6248,3 +6248,16 @@ check('b298: الفراغات بتتعرض بشارة «الفراغ n من of»
   assert(dict > 0, 'مفيش فراغات {n,of} في البيانات');
   return dict + ' فراغ بيتعرض · ' + str + ' بند قديم بيتشال';
 });
+
+check('b299: كل فراغ بيبان في نصه — والفراغ اللي عليه الدور هو الطويل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('${qHtml(_bl ? blankMark(q, _bl.n) : q)}') >= 0, 'النص مش بيعلم الفراغ الحالي');
+  assert(src.indexOf('BLANK: this answer is blank ') >= 0, 'الفراغ مش بيتبعت للكوتش');
+  const api = new Function('const escH = (x) => x;\n' + grabFn(src, 'blankMark') + '; return blankMark;')();
+  const q = 'To do this ............. , first you need two strong ............. .';
+  const a = api(q, 1), b = api(q, 2);
+  assert(a !== b, 'البندين لسه بنفس النص');
+  assert(a.indexOf('............') >= 0 && a.indexOf('___') >= 0, 'البند الأول مش فيه فراغ طويل وقصير');
+  assert(b.indexOf('To do this ___') === 0, 'التاني مش بيقصّر الفراغ الأول');
+  return 'الفراغ ١ طويل والتاني قصير والعكس';
+});
