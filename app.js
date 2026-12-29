@@ -4385,7 +4385,7 @@ function screenSentTopic(base) {
             ${sentPartLabel(n) ? `<span style="font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden">الجزء ${sentPartLabel(n)}</span>` : ''}
           </span>
           <span style="flex:none;color:var(--muted);font-size:11.5px;font-weight:700">${cnt(c, 'sentence')}${done ? ' · ' + fmt(done) + ' خلصت' : ''}</span>
-          <span style="flex:none;color:var(--muted);display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
+          <span style="flex:none;color:var(--muted);display:flex;align-items:center">${ico('chev', 12)}</span>
         </button>`;
       }).join('')}
     </div>
@@ -4419,7 +4419,7 @@ function screenSent() {
       ${sentGroups().map((g) => `<button class="card" data-senttopic="${escH(g.base)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink)">
         <span class="wico" style="flex:none">${ico('chat', 16)}</span>
         <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(g.base)}</b><span class="kbd" style="font-size:11.5px">${cntPart(g.units.length)} · ${cnt(g.n, 'sentence')}</span></span>
-        ${ico('chev', 14, 'transform:rotate(180deg)')}
+        ${ico('chev', 14)}
       </button>`).join('')}
     </div>
     <div class="card" style="padding:0 0 0 0;overflow:hidden;margin-top:2px;display:none">${units.map((u) => {
@@ -4449,7 +4449,7 @@ function screenSent() {
         return `<button data-sentshelf="${n}" style="position:relative;width:100%;display:flex;align-items:center;gap:9px;padding:10px 10px 11px;background:none;border:0;border-bottom:1px solid var(--line2);font-family:inherit;text-align:right;cursor:pointer">
         <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap">${shelfName}</span>
         ${deckIsDone(n) ? `<span style="flex:none;color:var(--violet);display:flex;align-items:center">${ico('check', 13)}</span>` : ''}
-        <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
+        <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12)}</span>
       </button>`;
       }
       /* b64د: كل الصفوف بنفس البادج بالظبط — مفيش حلقة تقدّم ولا لون مختلف للصف الشغّال */
@@ -4460,7 +4460,7 @@ function screenSent() {
         <span style="flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap">${shelfName}</span>
         ${deckIsDone(n) ? `<span style="flex:none;color:var(--violet);display:flex;align-items:center">${ico('check', 13)}</span>` : ''}
         ${pctTxt}
-        <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12, 'transform:rotate(180deg)')}</span>
+        <span style="flex:none;color:var(--muted);font-size:12px;display:flex;align-items:center">${ico('chev', 12)}</span>
       </button>`;
     }).join('')}</div>` : ''}
   </div>`;
@@ -4616,7 +4616,7 @@ function deckHtml(n, list) {
         <!-- b71: أسهم للكمبيوتر (اللمس بيسحب) -->
         <span class="deckarrows" style="display:flex;gap:4px">
           <button class="svsnd" data-deckarrow="-1" aria-label="اللي قبلها" style="width:34px;height:34px;color:var(--ink2);background:none;border:0;box-shadow:none;flex:none">${ico('chev', 16)}</button>
-          <button class="svsnd" data-deckarrow="1" aria-label="اللي بعدها" style="width:34px;height:34px;color:var(--ink2);background:none;border:0;box-shadow:none;flex:none">${ico('chev', 16, 'transform:rotate(180deg)')}</button>
+          <button class="svsnd" data-deckarrow="1" aria-label="اللي بعدها" style="width:34px;height:34px;color:var(--ink2);background:none;border:0;box-shadow:none;flex:none">${ico('chev', 16)}</button>
         </span>
       </div>
     </div>
@@ -6256,7 +6256,7 @@ function screenSkills() {
     <button class="card" data-go="map" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;margin-bottom:12px;font-family:inherit;color:var(--ink)">
       <span class="wico" style="flex:none">${ico('grid', 16)}</span>
       <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">الوحدات · ${ltr(fmtLat(UNITS.length))}</b><span class="kbd" style="font-size:11.5px">خريطة الوحدات والدروس</span></span>
-      ${ico('chev', 14, 'transform:rotate(180deg)')}
+      ${ico('chev', 14)}
     </button>
     <div class="head">
       <div><div class="h1">المهارات</div><div class="sub">${fmt(Object.keys(SKMETA).length)} مهارات · كل واحدة ليها تدريبها</div></div>
@@ -11125,7 +11125,7 @@ function screenWriteLab() {
             <b style="font-size:14px;display:block">${t.title}</b>
             <span class="kbd" style="font-size:11.5px">${isOpen ? (best ? 'أحسن نتيجة ' + fmt(best) + '%' : 'لسه ما كتبتهاش') : 'تفتح بعد ما تعدّي اختبار الوحدة ' + fmt(t.unlock)}</span>
           </span>
-          ${isOpen ? ico('chev', 14, 'transform:rotate(180deg)') : ''}
+          ${isOpen ? ico('chev', 14) : ''}
         </button>`;
       }).join('')}
     </div>
@@ -11441,7 +11441,7 @@ function screenLevelTests() {
             <span class="lmeta">${meta}</span>
             ${(isNext && !open) ? `<span class="lbar"><i style="width:${prog}%"></i></span>` : ''}
           </span>
-          ${open ? ico('chev', 14, 'transform:rotate(180deg)') : ''}
+          ${open ? ico('chev', 14) : ''}
         </button>`;
       }).join('')}
     </div>
@@ -11681,7 +11681,7 @@ function screenSounds() {
             <span style="flex:1"><b class="en" dir="ltr" style="font-size:13.5px;display:block;text-align:left">${g.name}</b>
               <span class="kbd" style="font-size:11.5px;display:block">${g.sub}</span>
               <span class="kbd" style="font-size:11px;display:block;margin-top:3px">خلصت ${fmt(s[0])} من ${fmt(s[1])}</span></span>
-            ${full ? `<span class="sk on" style="font-size:11px">خلصت</span>` : ico('chev', 14, 'transform:rotate(180deg)')}
+            ${full ? `<span class="sk on" style="font-size:11px">خلصت</span>` : ico('chev', 14)}
           </button>`;
         }).join('')}
       </div>
@@ -11873,14 +11873,14 @@ function screenPronLab() {
       <span class="wico">${ico('bolt', 16)}</span>
       <span style="flex:1"><b style="font-size:13.5px;display:block">أصوات بتغلط فيها — th / p / v</b>
         <span class="kbd" style="font-size:11.5px">قول كلمة، والمتصفح يقولك سمع إيه، وإحنا نقولك الحرف اللي بان غلط</span></span>
-      ${ico('chev', 14, 'transform:rotate(180deg)')}
+      ${ico('chev', 14)}
     </button>
     <div style="margin-top:12px">
       ${pool.map((p, i) => `<button class="card" data-pron="${i}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:var(--pad-card);margin-bottom:8px;font-family:inherit;color:var(--ink)">
         <span class="wico">${ico('vol', 16)}</span>
         <span style="flex:1"><b class="en" dir="ltr" style="font-size:13.5px;display:block;text-align:left">${p.say}</b>
           <span class="kbd" style="font-size:11.5px">${pronBest(p.say) ? 'أحسن نطق ' + fmt(pronBest(p.say)) + '%' : 'وحدة ' + fmt(p.u)}</span></span>
-        ${ico('chev', 14, 'transform:rotate(180deg)')}
+        ${ico('chev', 14)}
       </button>`).join('')}
     </div>
   </div>`;
@@ -12113,7 +12113,7 @@ function screenRpList() {
           <span class="wico" style="flex:none">${sv ? ico('check', 15) : ico('play', 14)}</span>
           <span style="flex:1"><b style="font-size:14px;display:block">${s.place}</b>
             <span class="kbd" style="font-size:11.5px">${s.goal} · ${fmt(s.turns.length)} رد</span></span>
-          ${ico('chev', 14, 'transform:rotate(180deg)')}</button>`
+          ${ico('chev', 14)}</button>`
         : `<div class="card" style="width:100%;display:flex;align-items:center;gap:10px;padding:var(--pad-card);margin-bottom:8px;opacity:.55">
           <span class="wico" style="flex:none">${ico('lock', 14)}</span>
           <span style="flex:1"><b style="font-size:14px;display:block">${s.place}</b>
@@ -14886,46 +14886,6 @@ function talkKeyWord(lastUser) {
 /* b76: مفيش قايمة ردود ولا بنك أسئلة محلي — الرد بييجي من الموديل زي ما هو. */
 const TALK_ASKS = ['وكمّل: إيه اللي بيحصل بعد كده؟', 'قولّي أكتر عن النقطة دي.', 'وبعدين؟ كمّل كلامك.', 'إيه رأيك في الحكاية دي؟'];
 let TALK_ASK_I = 0;
-function talkAskFor(lastUser, topicAr) {
-  const s = String(lastUser || '').toLowerCase();
-  if (/\b(work|job|school|university|study)\b/.test(s)) return 'وبتشتغل أو بتدرس فين؟';
-  if (/\b(family|mother|father|brother|sister|son|daughter)\b/.test(s)) return 'وإيه أكتر حاجة بتحبها في عيلتك؟';
-  if (/\b(food|eat|drink|tea|coffee|rice|chicken|cook|cooking|dinner|lunch|breakfast|milk|eggs|bread)\b/.test(s)) return 'وبتحب تاكل إيه أكتر من ده؟';
-  if (/\b(home|house|room|flat|city|town|street)\b/.test(s)) return 'وإيه أحسن حاجة في المكان اللي ساكن فيه؟';
-  if (/\b(morning|evening|night|time|hour|day)\b/.test(s)) return 'وبتعمل إيه بعد كده عادةً؟';
-  if (/\b(friend|friends|meet)\b/.test(s)) return 'وبتقابلهم فين عادةً؟';
-  /* 35: كان بيحط آخر كلمة من كلام المستخدم في قالب («قلت «student» — قولّي أكتر عنه»)،
-     وده اللي بيخلي المحادثة تبان بوت. بقى سؤال مبني على المعنى، ومتغيّر عشان ما يتكررش حرفيًا. */
-  const kw = talkKeyWord(lastUser);
-  if (kw) return TALK_ASKS[(TALK_ASK_I++) % TALK_ASKS.length];
-  const t = String(topicAr || '').trim();
-  return t ? ('وكمّل معايا: قولّي حاجة تانية عن ' + t + '؟') : 'وكمّل معايا: قولّي حاجة تانية عن يومك؟';
-}
-/* بيرجّع { say, ask } — ask عربي دايمًا ومش فاضي */
-function talkReplyParts(txt, lastUser, assistantTurns, topicAr) {
-  /* 37: المستخدم كتب عربي → الرد عربي ويستخدم اللي قاله، مش رد إنجليزي عام */
-  if (talkHasAr(lastUser) && !/[A-Za-z]{2,}/.test(String(lastUser))) {
-    const who = /(إنت مين|انت مين|مين انت|من انت|مين حضرتك|إنت إيه)/.test(String(lastUser))
-      ? 'أنا المدرّب بتاعك هنا — بنتكلم إنجليزي مع بعض، وأنا بسمعك وبصحّح لك.'
-      : 'تمام، فاهمك.';
-    return { say: '', ask: who + ' ' + talkAskFor(lastUser, topicAr) };
-  }
-  const say = talkFixReply(txt, lastUser, assistantTurns, topicAr);
-  const parts = String(say).replace(/([.!?؟])\s+/g, '$1\u0001').split('\u0001').map((x) => x.trim()).filter(Boolean);
-  const last = parts.length ? parts[parts.length - 1].trim() : '';
-  const ask = (/[?؟]$/.test(last) && talkHasAr(last)) ? last : talkAskFor(lastUser, topicAr);
-  return { say: say, ask: ask };
-}
-function talkFixReply(txt, lastUser, assistantTurns, topicAr) {
-  let s = talkStripList(txt, assistantTurns);
-  /* الافتتاحية ليها سؤالها جوّاها — الحارس بيبدأ من أول رد بعده */
-  if ((assistantTurns || 0) < 1) return s;
-  const parts = s.replace(/([.!?؟])\s+/g, '$1\u0001').split('\u0001').map((x) => x.trim()).filter(Boolean);
-  const lastQ = parts.length && /[?؟]\s*$/.test(parts[parts.length - 1]) ? parts[parts.length - 1] : '';
-  if (!lastQ) { s = (s.replace(/\s+$/, '') + ' ' + talkAskFor(lastUser, topicAr)).trim(); return s; }
-  if (!talkHasAr(lastQ)) { s = parts.slice(0, -1).join(' ').trim() + ' ' + talkAskFor(lastUser, topicAr); return s.trim(); }
-  return s;
-}
 function talkGreet(t) {
   const w = (t && t.words) || 'everyday English';
   if (t && t.free) {
@@ -15141,14 +15101,14 @@ function talkWatchdog() {
     const at = Number(TALK.busyAt || 0);
     if (at && (Date.now() - at) > 8000) {
       TALK.pending = 0; TALK.busy = false; TALK.busyAt = 0;
-      TALK.err = TALK.err || 'مقدرتش أرد، جرّب تاني';
+      TALK.err = TALK.err || 'المدرب مش متاح دلوقتي — جرّب تاني';
     }
   } catch (e) {}
 }
 function talkDown(msg) {
   if (!TALK) return;
   TALK.pending = 0; TALK.busy = false; TALK.busyAt = 0;
-  TALK.err = msg || 'الخدمة واقفة دلوقتي';
+  TALK.err = msg || 'المدرب مش متاح دلوقتي — جرّب تاني';
   render();
 }
 /* b76: عقد المحادثة الحرة REPLY:/ASK: — لو مش كده، آخر سطر فيه «؟» يبقى السؤال */
@@ -15434,7 +15394,7 @@ function talkSend() {
   setTimeout(() => {
     if (!TALK || done || TALK.reqSeq !== reqId) return;
     done = true;
-    talkDown('مقدرتش أرد، جرّب تاني');
+    talkDown('المدرب مش متاح دلوقتي — جرّب تاني');
   }, 8000);
   /* الدالة بترفض أي طلب فوق ٨ رسائل: system + system + ٦ = ٨ بالظبط.
      ورسالة المساعد بتحمل السؤال اللي اتسأل — قبل كده كان content = say بس، فالموديل ماكانش شايف سؤاله. */
@@ -15477,7 +15437,7 @@ function talkSend() {
     const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا فشل صريح — مفيش رد متألّف */
     /* b228: الموديل رجع نص من غير الرد نفسه → فشل صريح، ممنوع قالب «تمام» ياخد مكانه */
     if (!turn || turn.failed || !String(turn.say || '').trim()) {
-      talkDown('مقدرتش أرد، جرّب تاني');
+      talkDown('المدرب مش متاح دلوقتي — جرّب تاني');
       return;
     }
     /* b154: ar مش ترجمة للفقاعة؟ يتشال بدل ما يعرض ملخص غلط */
@@ -15489,19 +15449,17 @@ function talkSend() {
       if (!turn.say) turn.say = 'No problem.';
       if (!turn.note) turn.note = 'معلش — هقوله تاني بالراحة.';
     } else {
-      /* ممنوع نفس السؤال يتكرر: لو الموديل أعاد سؤال اتسأل، بنجيبه من بنك محلي */
-      if (turn.ask && talkAskedBefore(turn.ask)) turn.ask = talkFreshAsk();
+      /* b231: السؤال من الموديل بس. لو أعاد سؤال اتسأل قبل كده، منعرضش سؤال —
+         ممنوع نجيله من بنك محلي. السؤال لازم ييجي من الموديل أو مفيش. */
+      if (turn.ask && talkAskedBefore(turn.ask)) turn.ask = '';
       if (turn.ask) { TALK.asked = (TALK.asked || []).concat([turn.ask]).slice(-40); }
     }
     const idx = TALK.msgs.length;
-    const _aTurns = TALK.msgs.filter((m) => m.role === 'assistant').length;
     const _lastUser = (TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0] || {}).content || '';
-    const _rp = talkReplyParts(turn.say, _lastUser, _aTurns, (TALK.t && (TALK.t.ar || TALK.t.name)) || '');
-    const _say = _rp.say;
-    const _v2 = talkVerdict(_lastUser, _say || turn.say, turn.note);
-    /* b56: قالب واحد — سطر فيدباك إنجليزي + سطر سؤال إنجليزي، مفيش عربي ومفيش سطر تالت */
-    /* b70: سؤال الموديل هو اللي يظهر — مش بنك الأسئلة الجاهز */
-    let _tpl = talkTemplate(_say || turn.say, turn.ask || _rp.ask, !!_v2.ok, _say || turn.say);
+    /* b231: مفيش قالب ومفيش تأليف — الرد والسؤال زي ما الموديل كتبهم */
+    const _say = String(turn.say || '').trim();
+    const _v2 = talkVerdict(_lastUser, _say, turn.note);
+    let _tpl = { fb: _say, q: String(turn.ask || '').trim() };
     /* b70: المحادثة الحرة = محادثة. تصحيح واحد كل ٣ أدوار بالكتير، والباقي تفاعل قصير */
     if (TALK.t && TALK.t.free) {
       const turnNo = TALK.msgs.filter((m) => m.role === 'assistant').length;
@@ -15558,11 +15516,8 @@ function talkSend() {
       const _once2 = talkQOnce(_tpl.fb, _tpl.q);
       _tpl.fb = _once2.fb; _tpl.q = _once2.q;
     }
-    if (!_tpl.q || !/[A-Za-z]/.test(String(_tpl.q)) || !/\?/.test(String(_tpl.q))) {
-      _tpl.q = (typeof talkFreshAsk === 'function') ? talkFreshAsk() : TALK_Q[0];
-    }
-    /* b96: أي سؤال ناقص (مقطوع، قصير، منتهي بحرف جر) بيتستبدل قبل العرض وقبل النطق */
-    _tpl.q = talkAskFix(_tpl.q);
+    /* b231: لو السؤال مش إنجليزي أو مش سؤال، منعرضش سؤال — مفيش اختراع ومفيش بنك */
+    if (!_tpl.q || !/[A-Za-z]/.test(String(_tpl.q)) || !/\?/.test(String(_tpl.q))) _tpl.q = '';
     /* b95: السؤال اللي بيتعرض لازم يتسجل — وإلا talkFreshAsk هيرجّع نفسه كل دور */
     if (_tpl.q && !talkAskedBefore(_tpl.q)) TALK.asked = (TALK.asked || []).concat([_tpl.q]).slice(-40);
     /* b96: ممنوع نص بروتوكول (REPLY:/ASK:/FIX:) يوصل لأي عنصر في الشاشة */
@@ -15570,8 +15525,8 @@ function talkSend() {
     /* b146: سؤال مكرر أو قريب من سؤال قديم → بديل، بحد أقصى محاولتين، وبعدها نقبل اللي رجع */
     const _qRaw = _proto(_tpl.q);
     let _q = talkQCap(_qRaw, 12);
-    for (let _a = 0; _a < 2 && _q && talkQIsDup(_q); _a++) { _q = talkQCap(talkFreshAsk(), 12); }
-    if (_q && talkQIsDup(_q)) { const _pq = talkQPickFresh(TALK && TALK.t && TALK.t.id); if (_pq) _q = talkQCap(_pq, 12); }
+    /* b231: سؤال مكرر = منعرضش سؤال. مش بنجيبه من بنك. */
+    if (_q && talkQIsDup(_q)) _q = '';
     if (_q) talkQRemember(_q);
     /* b228: العربي بيتربط بالسطر اللي بيترجمه. ترجمة الرد (من الموديل) تتحط تحت الرد،
        وترجمة السؤال تتحط تحت السؤال — مفيش سطر عربي سايح تحت الاتنين. */
@@ -15834,22 +15789,6 @@ function talkQOnce(fb, q) {
   }
   return { fb: say, q: ask };
 }
-function talkTemplate(say, ask, ok, fixed) {
-  /* b70: «Say:» و«Better:» بيتشالوا من العميل — الفيدباك هو جملته هو مصحّحة، مش قالب */
-  const strip = (s) => talkNoAr(s).replace(/^(say|better|you said)\s*:\s*/i, '').trim();
-  let fb = strip(say);
-  const f = strip(fixed || '');
-  if (!ok && f) fb = f;
-  if (!fb || fb.split(/\s+/).length > 10 || !/[A-Za-z]/.test(fb)) fb = ok ? 'Good. That works.' : '';
-  fb = fb.replace(/\s+([.!؟?،,؛:])/g, '$1').replace(/([.!؟?])(\s*[.!؟?،,؛:])+$/g, '$1').replace(/[\s:،,؛;]+$/g, '').trim();
-  let q = talkNoAr(ask);
-  if (!q || !/[A-Za-z]/.test(q)) q = TALK_Q[(TALK && TALK.msgs ? TALK.msgs.length : 0) % TALK_Q.length];
-  if (q.split(/\s+/).length > 12) q = q.split(/\s+/).slice(0, 12).join(' ') + '?';
-  /* b89: السؤال مرة واحدة — الفقاعة من غير سؤال، والسؤال في سطره */
-  const _once = talkQOnce(fb, q);
-  fb = _once.fb; q = _once.q;
-  return { fb: fb.slice(0, 90), q: q.slice(0, 90) };
-}
 function talkSplit(raw) {
   const clean = String(raw || '').replace(/```/g, '').replace(/\*\*/g, '').trim();
   let en = '', ar = '', enQ = '';
@@ -15902,7 +15841,7 @@ function talkEnFix(i) {
     if (turn.fromJson) {
       const _p2 = (s2) => String(s2 == null ? '' : s2).split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
       m.say = _p2(turn.say); m.note = turn.note; m.content = _p2(turn.say);
-      if (!m.ask || !talkHasAr(m.ask)) m.ask = talkReplyParts(String(m.say || ''), said, 0, String((TALK.t && (TALK.t.ar || TALK.t.name)) || '')).ask;
+      /* b231: مفيش سؤال محلي — لو الموديل مرجّعش سؤال، يفضل من غير سؤال */
       /* b89: الإصلاح كمان ما يكررش السؤال — مرة واحدة في الشاشة */
       const _onceF = talkQOnce(m.say, m.ask);
       if (_onceF.fb !== m.say) { m.say = _onceF.fb; m.content = _onceF.fb; }
@@ -17355,7 +17294,7 @@ function screenTalkTopics() {
           <b style="font-size:14px;display:block">${escH(t.titleAr)}</b>
           <span class="kbd" style="font-size:11.5px">${escH(t.titleEn)} · ${t.mine ? 'موضوعك' : (fmt((t.conversations || []).length) + ' محادثة')}</span>
         </span>
-        ${ico('chev', 14, 'transform:rotate(180deg)')}</button>`).join('')}
+        ${ico('chev', 14)}</button>`).join('')}
     </div>
   </div></div>`;
 }
@@ -18814,7 +18753,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.509';
+const APP_VER = '5.510';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

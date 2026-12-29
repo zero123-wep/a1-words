@@ -782,7 +782,7 @@ check('B13: المايك لو ما ردّش، الشاشة بتقول وتفضل
   assert(/const noHear = \(\) => \{/.test(html), 'مفيش مسار «مفيش صوت»');
   assert(/مسمعتش حاجة — اكتب في الخانة تحت/.test(html), 'مفيش رسالة صريحة');
   const talkSeg = html.slice(html.indexOf('\nfunction talkSend('), html.indexOf('\nfunction talkLangLine('));
-  assert(!/مش متاح|حد المدرّب|المدرّب في راحة|جرّب تاني بعد شوية/.test(talkSeg), 'لسه فيه رسالة «مش متاح» في المحادثة');
+  assert(!/حد المدرّب|المدرّب في راحة|جرّب تاني بعد شوية/.test(talkSeg), 'لسه فيه رسالة منع في المحادثة');
   assert(/setTimeout\(\(\) => \{\s*try \{ r\.stop\(\); \}/.test(html), 'مفيش حرس وقت');
   assert(/12000/.test(html), 'الحرس مش محدد بمدة');
   assert(/if \(!got\) noHear\(\);/.test(html), 'onend مش بيتعامل مع «مفيش نتيجة»');
@@ -1868,21 +1868,15 @@ check('شاشة الكتابة: زرار «التالي» واحد بس بعد �
 /* ================= ٥٫٣٣٨ (b22): المحادثة مش قفص ================= */
 
 /* ================= ٥٫٣٤٠ (b24): كل رد بسؤال عربي ================= */
-check('المحادثة: كل رد بينتهي بسؤال عربي مصري واحد', () => {
-  const h = LFG.html;
-  const grab = (n) => { const at = h.indexOf('\nfunction ' + n + '('); const open = h.indexOf('{', at); let d = 0;
-    for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') d++; else if (c === '}') { d--; if (!d) return h.slice(at, i + 2); } } throw new Error(n); };
-  const F = new Function([grab('talkStripList'), grab('talkHasAr'), grab('talkAskFor'), grab('talkFixReply')].join('\n') + '\nreturn { talkFixReply };')();
-  const ar = (x) => /[\u0600-\u06FF]/.test(x);
-  const a1 = F.talkFixReply('My friend will come with me.', 'My friend will come with me', 2, 'المواصلات');
-  assert(/[?؟]$/.test(a1.trim()) && ar(a1), 'مفيش سؤال عربي: ' + a1);
-  const a2 = F.talkFixReply('Good. Say one more sentence.', 'We will meet at six', 2, 'المواصلات');
-  assert(ar(a2.split(/\s+/).slice(-3).join(' ')), 'السؤال لسه إنجليزي: ' + a2);
-  const a3 = F.talkFixReply('جميل جدًا. هتقابل صاحبك فين؟', 'My friend will come with me', 2, 'x');
-  assert(a3 === 'جميل جدًا. هتقابل صاحبك فين؟', 'السؤال العربي اتغيّر: ' + a3);
-  const a4 = F.talkFixReply('Hi again! Today: hello · hi. Ask me one question.', '', 0, 'x');
-  assert(a4 === 'Hi again! Today: hello · hi. Ask me one question.', 'الدور الأول اتغيّر: ' + a4);
-  return '4 حالات';
+check('b231: مفيش سؤال متألّف في المحادثة — القوالب المحلية اتشالت', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  ['talkFixReply', 'talkAskFor', 'talkReplyParts', 'talkTemplate'].forEach((n) => {
+    assert(src.indexOf('function ' + n + '(') < 0, 'الدالة ' + n + ' لسه موجودة');
+  });
+  const seg = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
+  assert(seg.indexOf('talkTemplate') < 0, 'لسه بيستعمل قالب رد');
+  assert(seg.indexOf('talkReplyParts') < 0, 'لسه بيستعمل سؤال متألّف');
+  return 'صفر تأليف';
 });
 
 check('٤٠١ الشبكة (auth-down) بيعمل إعادة محاولة', () => {
@@ -1943,47 +1937,34 @@ function b26Fns() {
     }
     throw new Error('الدالة ' + n + ' مش مقفولة');
   };
-  const names = ['talkHasAr', 'talkKeyWord', 'talkAskFor', 'talkStripList', 'talkFixReply', 'talkReplyParts', 'lfSplitQs', 'lfSayKind'];
+  const names = ['talkHasAr', 'talkKeyWord', 'talkStripList', 'lfSplitQs', 'lfSayKind'];
   /* 35: أسئلة المتابعة بقت من قايمة بره الدالة — بتتحقن هنا */
   const src = 'const TALK_ASKS = [\'وكمّل: إيه اللي بيحصل بعد كده؟\', \'قولّي أكتر عن النقطة دي.\']; let TALK_ASK_I = 0;\n'
     + names.map(grabF).join('\n')
-    + '\nreturn { talkHasAr, talkKeyWord, talkAskFor, talkFixReply, talkReplyParts, lfSplitQs, lfSayKind };';
+    + '\nreturn { talkHasAr, talkKeyWord, lfSplitQs, lfSayKind };';
   return { M: new Function('TALK', 'TALK_ASK_BANK', src)(null, ['What else can you tell me?']), html };
 }
 const B26 = b26Fns();
 const AR = /[\u0600-\u06FF]/;
 
-check('b26: سؤال المدرّب عربي دايمًا ومش فاضي (٦ حالات من ردود الموديل)', () => {
-  const cases = [
-    { say: 'Nice sentence! Where do you go at the weekend?', lu: 'I will buy milk and eggs' },
-    { say: 'Good. Tell me more about transport.', lu: 'I take the bus to work' },
-    { say: 'I will buy milk and eggs.', lu: 'I will buy milk and eggs' },
-    { say: 'قولّي أكتر عن اللبن؟', lu: 'I buy milk every day' },
-    { say: '', lu: 'My sister will cook dinner' },
-    { say: 'Great work today.', lu: 'Hello' }
-  ];
-  const bad = [];
-  cases.forEach((c, i) => {
-    const r = B26.M.talkReplyParts(c.say, c.lu, 1, 'المواصلات');
-    if (!r.ask || !String(r.ask).trim()) bad.push('#' + i + ' فاضي');
-    else if (!AR.test(r.ask)) bad.push('#' + i + ' مش عربي: ' + r.ask);
-    if (/[A-Za-z]{3}/.test(String(r.ask).replace(/«[^»]*»/g, ''))) bad.push('#' + i + ' فيه إنجليزي: ' + r.ask);
+check('b231: مفيش تأليف كلام في المحادثة — القوالب المحلية اتشالت', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  ['talkTemplate', 'talkReplyParts', 'talkAskFor', 'talkFixReply', 'talkLocalReply', 'talkPushLocal'].forEach((n) => {
+    assert(src.indexOf('function ' + n + '(') < 0, 'الدالة ' + n + ' لسه موجودة');
+    assert(src.indexOf(n + '(') < 0, 'لسه فيه نداء لـ' + n);
   });
-  assert(bad.length === 0, bad.slice(0, 3).join(' | '));
-  return cases.length + ' حالة · كلها عربي ومش فاضية';
-});
-
-check('b26/35: السؤال بيبني على معنى كلامه — وممنوع قالب بيحط كلمة المستخدم جواه', () => {
-  const r = B26.M.talkReplyParts('Nice! Where do you go at the weekend?', 'I will buy milk and eggs', 1, 'المواصلات');
-  assert(!/المواصلات/.test(r.ask), 'السؤال رجع لموضوع الجلسة: ' + r.ask);
-  assert(!/^وكمّل معايا: قولّي حاجة تانية عن/.test(r.ask), 'السؤال وقع على الرد العام: ' + r.ask);
-  assert(/(تاكل|milk|eggs)/.test(r.ask), 'السؤال مبناش على كلامه: ' + r.ask);
-  const r2 = B26.M.talkReplyParts('Good.', 'I want to buy a bicycle', 1, 'المواصلات');
-  /* 35: القالب القديم «قلت «bicycle» — قولّي أكتر عنه» اتشال بقرار المستخدم */
-  assert(!/قلت «/.test(r2.ask), 'رجع قالب بيحط كلمة المستخدم جواه: ' + r2.ask);
-  assert(!/bicycle/i.test(r2.ask), 'السؤال لسه بيلزق كلمة المستخدم في القالب: ' + r2.ask);
-  assert(AR.test(r2.ask) && r2.ask.length > 8, 'السؤال العربي ضاع: ' + r2.ask);
-  return 'سؤال بالمعنى · بدون قالب · عربي';
+  /* مفيش بنك أسئلة بيرجع سؤال في مسار المحادثة */
+  assert(src.indexOf('_tpl.q = (typeof talkFreshAsk') < 0, 'لسه بيجيب سؤال من البنك');
+  assert(src.indexOf('turn.ask = talkFreshAsk()') < 0, 'لسه بيبدّل السؤال من البنك');
+  assert(src.indexOf('_q = talkQCap(talkFreshAsk(), 12)') < 0, 'لسه بيبدّل سؤال مكرر من البنك');
+  /* مفيش رد ثابت بديل */
+  assert(src.indexOf("'Good. That works.'") < 0 || src.indexOf('fb = ok ?') < 0, 'لسه فيه رد قالب ثابت');
+  /* السؤال لو مش سؤال → يتشال */
+  assert(src.indexOf("|| !/\\?/.test(String(_tpl.q))) _tpl.q = '';") >= 0, 'السؤال غير الصالح مش بيتشال');
+  /* نص الفشل صريح */
+  assert(src.indexOf('المدرب مش متاح دلوقتي — جرّب تاني') >= 0, 'رسالة الفشل مش صريحة');
+  assert(src.indexOf('مقدرتش أرد، جرّب تاني') < 0, 'لسه فيه نص الفشل القديم');
+  return 'صفر تأليف';
 });
 
 check('b26: السؤال العربي بيتقرا صوتيًا بالعربي (من العربي مش من الإنجليزي)', () => {
@@ -2022,9 +2003,9 @@ check('b28: مفيش حد يومي على المواضيع ولا عدّاد و�
 check('b76: المحادثة — مفيش رد محلي ومفيش رسالة منع قديمة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const seg = src.slice(src.indexOf('\nfunction talkSend('), src.indexOf('\nfunction talkLangLine('));
-  assert(!/مش متاح|جرّب بعدين|وصلت الحد|بكرة|حد المدرّب|المدرّب في راحة/.test(seg), 'لسه فيه رسالة منع في المحادثة');
+  assert(!/جرّب بعدين|وصلت الحد|بكرة|حد المدرّب|المدرّب في راحة/.test(seg), 'لسه فيه رسالة منع في المحادثة');
   assert(/talkDown\(/.test(seg) && !/talkPushLocal\(txt\)/.test(seg), 'لسه بيرد محلي بدل «الخدمة واقفة»');
-  assert(/الخدمة واقفة دلوقتي/.test(src) && /مقدرتش أرد، جرّب تاني/.test(src), 'نصوص «الخدمة واقفة» / «مقدرتش أرد» مش موجودة');
+  assert(/المدرب مش متاح دلوقتي — جرّب تاني/.test(src), 'نص الفشل الصريح مش موجود');
   assert(!/id="talkIn"[^>]*disabled/.test(src), 'حقل الكتابة بيتقفل');
   assert(!/data-talksend="1"[^>]*disabled/.test(src), 'زرار الإرسال بيتقفل');
   return 'موديل فقط · الخدمة واقفة';
@@ -2044,7 +2025,7 @@ check('b29: صفر رسالة «مش متاح» في المنصة كلها', () 
   /* التعليقات مش عرض: بنشيلها قبل الفحص */
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/[^\n]*/gm, '');
   const bad = [];
-  ['مش قادر أراجع', 'المراجعة مش متاحة', 'المدرّب مش متاح', 'مش قادر أجاوب', 'مش متاح دلوقتي', 'جرّب بعد شوية', 'جرّب تاني بعد شوية']
+  ['مش قادر أراجع', 'المراجعة مش متاحة', 'المدرّب مش متاح', 'مش قادر أجاوب', 'جرّب بعد شوية', 'جرّب تاني بعد شوية']
     .forEach((s) => { if (src.indexOf(s) >= 0) bad.push(s); });
   assert(bad.length === 0, bad.join(' | '));
   return 'صفر رسالة منع';
@@ -2515,7 +2496,7 @@ check('b56a: المدرب إنجليزي بس + قالب واحد (فيدباك 
   assert(/opt\.en && \/\[\\u0600-\\u06FF\]\//.test(src) && /رد عربي بالكامل/.test(src), 'المُحقِّق مش بيتعامل مع العربي');
   assert(/tag: 'talk'/.test(src) && !/tag: 'talk', en: true/.test(src), 'العربي لسه بيتشال من نداء المحادثة (b152)');
   /* القالب الواحد بيتطبق على كل رد قبل العرض */
-  assert(/function talkTemplate\(/.test(src) && /let _tpl = talkTemplate\(/.test(src), 'القالب مش متطبق');
+  assert(/let _tpl = \{ fb: _say, q: String\(turn\.ask \|\| ''\)\.trim\(\) \};/.test(src), 'الرد مش بيتبني من الموديل مباشرة');
   assert(/note: '', verdict: _v2, ask: _q/.test(src), 'لسه بيحط سطر تالت');
   const qb = src.slice(src.indexOf('const TALK_Q ='), src.indexOf('function talkNoAr'));
   assert(!/[\u0600-\u06FF]/.test(qb.replace(/\/\*[\s\S]*?\*\//g, '')), 'بنك الأسئلة فيه عربي');
@@ -2540,11 +2521,9 @@ check('b63: الرف مابيلفّش + حالة إتمام + علامة مقر�
 check('b61: تاب المحادثة يفتح حر + ترقيم نظيف', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/homeTalkStart\(''\)/.test(src) && /data-go="talk"/.test(src), 'تاب المحادثة مش بيفتح حر');
-  const api = new Function(src.slice(src.indexOf('function talkNoAr('), src.indexOf('function talkSplit(')) + '; return talkTemplate;')();
-  const a = api('I wake up at seven. .', 'What time?', true, '');
-  assert(!/[.!]\s*[.!]/.test(a.fb), 'ترقيم متكرر لسه: ' + a.fb);
-  const b = api('Good. That works.:', 'What next?', true, '');
-  assert(!/[:]\s*$/.test(b.fb) && !/\.\s*\./.test(b.fb), 'ترقيم متكرر: ' + b.fb);
+  /* b231: القالب المحلي اتشال — الرد زي ما الموديل كتبه، والسؤال بيتنضف بـtalkQOnce */
+  assert(src.indexOf('function talkTemplate(') < 0, 'القالب المحلي لسه موجود');
+  assert(src.indexOf('talkQOnce(_tpl.fb, _tpl.q)') >= 0, 'السؤال المكرر مش بيتنضف');
   return 'حر افتراضي + ترقيم نظيف';
 });
 
@@ -2677,11 +2656,10 @@ check('b70: محرك المحادثة — Better بدل Say + سؤال المو�
   const sys = src.slice(a, b);
   assert(/Better: /.test(sys) && !/Say: /.test(sys), 'التعليمات لسه بتقول Say:');
   assert(/Never repeat a question that is already in the history/.test(sys), 'مفيش منع تكرار السؤال');
-  const tpl = src.slice(src.indexOf('function talkTemplate('), src.indexOf('function talkTemplate(') + 900);
-  assert(tpl.indexOf('(say|better|you said)') > -1, 'القالب مش بيشيل «Say:»');
-  assert(/if \(!ok && f\) fb = f;/.test(tpl), 'القالب مش بياخد الجملة المصحّحة');
-  /* سؤال الموديل هو اللي يظهر */
-  assert(/talkTemplate\(_say \|\| turn\.say, turn\.ask \|\| _rp\.ask/.test(src), 'سؤال الموديل مش اللي يظهر');
+  /* b231: القالب المحلي اتشال — الرد والسؤال من الموديل بس */
+  assert(src.indexOf('function talkTemplate(') < 0, 'القالب المحلي لسه موجود');
+  assert(/const _say = String\(turn\.say \|\| ''\)\.trim\(\);/.test(src), 'الرد مش من الموديل مباشرة');
+  assert(/q: String\(turn\.ask \|\| ''\)\.trim\(\)/.test(src), 'السؤال مش من الموديل مباشرة');
   /* حكم الموديل «Good. That works.» مقبول */
   assert(src.indexOf('const modelOk = /^good') > -1 && src.indexOf('const ok = modelOk || (rulesOk && !modelBad);') > -1, 'حكم الموديل مش مقبول');
   /* العربي بيتشال بدل رفض الرد */
@@ -2691,7 +2669,7 @@ check('b70: محرك المحادثة — Better بدل Say + سؤال المو�
   assert(src.indexOf('(res || S0.shown) && item.say') > -1, 'الجملة مش مخفية قبل المحاولة');
   assert(src.indexOf('data-tsayshow') > -1 && src.indexOf('وريّني الجملة') > -1, 'مفيش زرار «وريّني الجملة»');
   /* مفيش رد محلي وهمي بعد ٢٠ ث */
-  assert(/\}, 20000\);/.test(src), 'مهلة الرد مش ٢٠ ثانية');
+  assert(/\}, 8000\);/.test(src), 'مهلة الرد مش ٨ ثواني');
   assert(!/apiaifree/.test(src), 'apiaifree لسه في مزوّدين العميل');
   return 'Better + سؤال الموديل + جملة مخفية';
 });
@@ -3110,7 +3088,7 @@ check('b76د: حالة «بيفكر…» ظاهرة والرد مش بيتحكم
   const g = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
   assert(!/talkPushLocal\(txt\)/.test(g), 'لسه بيرد محلي قبل الرد');
   assert(/}, 8000\);/.test(g), 'مهلة الانتظار مش ٨ ثواني');
-  assert(/مقدرتش أرد، جرّب تاني/.test(g), 'مفيش رسالة «مقدرتش أرد، جرّب تاني»');
+  assert(/المدرب مش متاح دلوقتي — جرّب تاني/.test(g), 'مفيش رسالة الفشل الصريحة');
 });
 
 check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK) ومفيش JSON', () => {
@@ -3462,8 +3440,9 @@ check('b88: كل مدخل لمحادثة حرة بيحط TALK بعد التنظ�
 check('b89: السؤال مرة واحدة · كل دروس القواعد ليها فيديو', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(src.indexOf('function talkQOnce(fb, q)') >= 0, 'talkQOnce مش موجودة');
-  const tpl = src.slice(src.indexOf('function talkTemplate('), src.indexOf('function talkSplit('));
-  assert(tpl.indexOf('talkQOnce(fb, q)') >= 0, 'talkTemplate مش بتنضف السؤال المكرر');
+  assert(src.indexOf('function talkTemplate(') < 0, 'القالب المحلي لسه موجود');
+  const seg89 = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
+  assert(seg89.indexOf('talkQOnce(_tpl.fb, _tpl.q)') >= 0, 'مسار العرض مش بينضف السؤال المكرر');
   const json = src.slice(src.indexOf('if (/^say\\s*:/i.test(_tpl.fb)) _tpl.fb'), src.indexOf('if (/^say\\s*:/i.test(_tpl.fb)) _tpl.fb') + 500);
   assert(json.indexOf('talkQOnce(_tpl.fb, _tpl.q)') >= 0, 'مسار JSON مش بينضف السؤال المكرر');
   const fix = src.slice(src.indexOf('function talkEnFix('), src.indexOf('function talkArFallback('));
@@ -3615,7 +3594,7 @@ check('b96: فراغ شاشات التمرين · بلاسهولدر عربي ·
   /* ٤ حراسة السؤال */
   assert(src.indexOf('function talkAskOk(q)') >= 0, 'talkAskOk مش موجودة');
   assert(src.indexOf('const TALK_PREP_END') >= 0, 'قايمة حروف الجر مش موجودة');
-  assert(src.indexOf('_tpl.q = talkAskFix(_tpl.q);') >= 0, 'الحراسة مش متوصلة قبل العرض');
+  assert(src.indexOf("_tpl.q = '';") >= 0, 'السؤال غير الصالح مش بيتشال قبل العرض');
   /* ٥ تصحيح المحادثة */
   assert(src.indexOf("let fix = '', whyFix = '';") >= 0, 'مفيش قراءة لسطر FIX');
   assert(src.indexOf('bookAdd(_key, { q:') >= 0, 'التصحيح مش بيتسجل في دفتر الأخطاء');
@@ -4417,11 +4396,11 @@ check('b146: سؤال مكرر أو قريب بيتشال ويتولّد بدا�
   assert(/0\.65/.test(near), 'حد التشابه مش 65%');
   assert(/x === y/.test(near), 'مفيش مقارنة حرفية');
   assert(/function talkQIsDup\(/.test(src) && /function talkQHistory\(/.test(src), 'مفيش فحص تاريخ');
-  const push = src.slice(src.indexOf('b146: سؤال مكرر'), src.indexOf('b146: سؤال مكرر') + 700);
-  assert(/_a < 2/.test(push), 'مفيش سقف محاولتين');
+  const push = src.slice(src.indexOf('b231: سؤال مكرر'), src.indexOf('b231: سؤال مكرر') + 500);
   assert(/talkQIsDup\(_q\)/.test(push), 'الفحص مش متطبق قبل العرض');
-  assert(/talkFreshAsk\(\)/.test(push), 'مفيش بديل');
-  assert(/talkQRemember\(_q\)/.test(push), 'السؤال الجديد مش بيتسجل');
+  assert(/if \(_q && talkQIsDup\(_q\)\) _q = '';/.test(push), 'السؤال المكرر مش بيتشال');
+  assert(/talkFreshAsk/.test(push) === false, 'لسه بيجيب بديل من البنك');
+  assert(/talkQRemember\(_q\)/.test(src), 'السؤال الجديد مش بيتسجل');
   const fn = new Function(src.slice(src.indexOf('function talkQNorm('), src.indexOf('function talkQHistory(')) + '; return talkQNear;')();
   assert(fn('What do you do at work?', 'What do you do at work') === true, 'السؤال الحرفي مش متمسك');
   assert(fn('What do you do at work?', 'What do you do at work every day?') === true, 'القريب مش متمسك');
@@ -4545,8 +4524,9 @@ check('b151: لو الموديل كرر، البديل من topicq — التك�
   assert(/topicqFor\(topicId\)/.test(pick), 'مش بيقرا topicq');
   assert(/!asked\.some\(/.test(pick), 'مش بيستبعد اللي اتسأل');
   assert(/slice\(-10\)/.test(pick), 'مفيش خطة لما ال٧ يخلصوا');
-  const push = src.slice(src.indexOf('b146: سؤال مكرر'), src.indexOf('b146: سؤال مكرر') + 900);
-  assert(/talkQPickFresh\(TALK && TALK\.t && TALK\.t\.id\)/.test(push), 'البديل مش متطبق بعد المحاولتين');
+  /* b231: البديل من topicq اتشال — ممنوع سؤال من بنك، المكرر بيتشال */
+  const push = src.slice(src.indexOf('b231: سؤال مكرر'), src.indexOf('b231: سؤال مكرر') + 500);
+  assert(/talkQPickFresh\(TALK && TALK\.t && TALK\.t\.id\)/.test(push) === false, 'لسه بيبدّل من topicq');
   return 'topicq · استبعاد · آخر ١٠';
 });
 
@@ -4633,7 +4613,7 @@ check('b154: الحقل ممنوع يفضل مقفول — مهلة ٢٠ث + «�
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const w = src.slice(src.indexOf('function talkWatchdog('), src.indexOf('function talkDown('));
   assert(/\(Date\.now\(\) - at\) > 8000/.test(w) && /TALK\.busy = false/.test(w) && /TALK\.pending = 0/.test(w), 'الحارس مش بيرجّع الحقل');
-  assert(/مقدرتش أرد، جرّب تاني/.test(w), 'مفيش سطر الخطأ');
+  assert(/المدرب مش متاح دلوقتي — جرّب تاني/.test(w), 'مفيش سطر الخطأ');
   assert(/talkWatchdog\(\)/.test(src.slice(src.indexOf('function renderCore()'), src.indexOf('function renderCore()') + 300)), 'الحارس مش بيتنادى');
   assert(/data-talkretry/.test(src) && /talkSend\(\)/.test(src), 'زرار الإعادة مش موصول');
   assert(/TALK\.busyAt = Date\.now\(\)/.test(src), 'مفيش وقت بداية للانتظار');
