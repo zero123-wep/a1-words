@@ -1805,13 +1805,8 @@ function homeSessionLine(todayN, dueN, leftN, answersN) {
 /* ===== b32: خطة النهاردة من اللي مستحق فعلًا =====
    مش رقم ثابت: المستحق + الجديد اللي يناسبه، ومعه عدد اللي في دفتر الأخطاء واللي على وشك تنسى. */
 function wordsTouchedToday() {
-  try {
-    const d = new Date(); d.setHours(0, 0, 0, 0);
-    const t0 = d.getTime();
-    let n = 0;
-    Object.keys(S.words || {}).forEach((id) => { const s = S.words[id]; if (s && Number(s.last || 0) >= t0) n++; });
-    return n;
-  } catch (e) { return 0; }
+  /* b170: كان بيقارن تاريخ نصي («2026-12-29») بتايمستامب → صفر دايمًا. مصدر واحد: wordsToday() */
+  return wordsToday();
 }
 function staleWords() {
   let n = 0;
@@ -1959,7 +1954,7 @@ function screenHome() {
     : (freshN ? 'من كلمات جديدة لسه ما شفتهاش' : 'من اللي خلصته قبل كده');
 
   /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
-  const shown = name || 'صاحب الحساب';
+  const shown = (typeof identityName === 'function' ? identityName() : '') || 'صاحب الحساب';
   const live = RUN && !RUN.done && RUN.steps && RUN.steps.length;
   /* جلسة النهاردة بقت بتتعاش بعد الريلود — فالزرار لازم يعرف إن فيه جلسة مفتوحة */
   const liveSess = !!(sess && sess.q && sess.q.length && sess.i < sess.q.length);
@@ -3191,7 +3186,8 @@ function identityName() {
     const m = (u && u.user_metadata) || {};
     /* b160: الاسم اللي المستخدم كتبه بنفسه (S.name) قبل ميتاداتا الحساب */
     const typed = String((typeof S !== 'undefined' && S && S.name) || '').trim();
-    const n = typed || String(m.full_name || m.name || m.display_name || '').trim();
+    /* b170: ميتاداتا الحساب الأول — S.name ممكن يكون اسم حساب قديم على نفس الجهاز */
+    const n = String(m.full_name || m.name || m.display_name || '').trim() || typed;
     /* مفيش تخمين من الإيميل: «ba» مش اسم */
     return n.slice(0, 24);
   } catch (e) { return ''; }
@@ -3271,6 +3267,7 @@ function resetForNewAccount() {
     S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.resetAt = 0; S.skBackfilled = 0;
     /* b165: سجل التشخيص بتاع الحساب القديم مايتورّثش */
     S.errs = [];
+    S.name = '';
     try { clearSess(); } catch (e) { failNote('تصفير الحساب', e); }
     try { clearRun(); } catch (e) { failNote('تصفير الحساب', e); }
     try { S.owner = currentUid() || ''; } catch (e) { failNote('تصفير الحساب', e); }
@@ -3327,7 +3324,7 @@ function watchArabicDigits() {
     if (!box) return;
     _digObs = new MutationObserver(() => {
       if (_digTick) return;
-      _digTick = setTimeout(() => { _digTick = 0; try { fixArabicDigits(); } catch (e) {} }, 30);
+      _digTick = setTimeout(() => { _digTick = 0; try { fixArabicDigits(); } catch (e) {} try { fixA1Tokens(); } catch (e) {} }, 30);
     });
     _digObs.observe(box, { childList: true, subtree: true, characterData: true });
   } catch (e) {}
@@ -3335,6 +3332,7 @@ function watchArabicDigits() {
 function render() {
   renderCore();
   try { fixArabicDigits(); } catch (e) {}
+  try { fixA1Tokens(); } catch (e) {}
   try { watchArabicDigits(); } catch (e) {}
 }
 /* ===== b33: الرفع المتعثر بيتصّلح لوحده في الخلفية — من غير بانل ولا زرار ولا أحمر ===== */
@@ -12061,12 +12059,12 @@ return `<div class="screen"><div class="md">
       <div style="display:flex;height:12px;border-radius:var(--r-pill);overflow:hidden;gap:2px">
         <div style="width:${Math.round((mastered / w.total) * 100)}%;background:var(--success)"></div>
         <div style="width:${Math.round(((started - mastered) / w.total) * 100)}%;background:var(--accent)"></div>
-        <div style="width:${Math.round((rest / w.total) * 100)}%;background:var(--sunken)"></div>
+        <div style="width:${Math.round((rest / w.total) * 100)}%;background:var(--seg-fresh,#D9D3C4)"></div>
       </div>
       <div class="row" style="justify-content:space-between;margin-top:10px">
         <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:var(--r-pill);background:var(--success)"></span><span class="sub" style="font-size:12px">متقنة <span class="en">${fmt(mastered)}</span></span></div>
         <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:var(--r-pill);background:var(--accent)"></span><span class="sub" style="font-size:12px">بتراجع <span class="en">${fmt(started - mastered)}</span></span></div>
-        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:var(--r-pill);background:var(--sunken)"></span><span class="sub" style="font-size:12px">لسه <span class="en">${fmt(rest)}</span></span></div>
+        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:var(--r-pill);background:var(--seg-fresh,#D9D3C4)"></span><span class="sub" style="font-size:12px">لسه <span class="en">${fmt(rest)}</span></span></div>
       </div>
     </div>
 
@@ -14559,6 +14557,7 @@ function fixArabicDigits() {
   try {
     const root = document.getElementById('app') || document.body;
     if (!root) return;
+    const TOK = /A[0-9]+(?:\.[0-9]+)*|[0-9]+[A-Za-z]|[0-9]+\.[0-9]+|[0-9]+\/[0-9]+/g;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     let t;
     while ((t = w.nextNode())) {
@@ -14569,15 +14568,15 @@ function fixArabicDigits() {
       try {
         if (pe.closest('.keep-lat,code,pre,input,textarea,option,script,style,[data-lat]')) continue;
       } catch (e2) {}
-      /* b166: المعرّفات (A1 · A1.1 · 1A) تفضل لاتينية */
+      /* المعرّفات بتتعزل بحروف (مش أرقام) عشان البلاسهولدر نفسه مايتحوّلش */
       const KEEP = [];
-      const masked = v.replace(/A[0-9]+(?:\.[0-9]+)*|[0-9]+[A-Za-z]/g, (m0) => {
-        KEEP.push(m0); return '\u0000' + (KEEP.length - 1) + '\u0000';
+      const masked = v.replace(TOK, (m0) => {
+        KEEP.push(m0);
+        return '\u0000' + String.fromCharCode(65 + KEEP.length - 1) + '\u0000';
       });
       const hasLatin = /[A-Za-z]/.test(masked);
       const hasAr = /[\u0600-\u06FF]/.test(masked);
       const numOnly = /^[\s0-9.,:\/\-]+$/.test(masked);
-      /* سياق عربي: أقرب أب فيه حروف عربية (٣ مستويات) */
       let arabicCtx = hasAr;
       if (!arabicCtx && numOnly) {
         let n = pe, lvl = 0;
@@ -14587,16 +14586,68 @@ function fixArabicDigits() {
         }
       }
       if (!arabicCtx) continue;
-      /* نص فيه حروف لاتينية (إنجليزي حقيقي) مايتحولش */
+      /* b170b: «A» + «1» في عقدتين = معرّف A1 — مايتحوّلش */
+      try {
+        const prev = t.previousSibling;
+        if (numOnly && prev && prev.nodeType === 3 && /[A-Za-z]\s*$/.test(prev.nodeValue || '')) continue;
+      } catch (e5) {}
       let ltrBlock = false;
       try { ltrBlock = !!(pe.closest('.en,.enw,.prw,[dir="ltr"]:not(bdi)')); } catch (e4) { ltrBlock = false; }
       if (ltrBlock && hasLatin) continue;
-      const conv = masked.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace(/\u0000(\d+)\u0000/g, (m1, i1) => KEEP[Number(i1)]);
-      if (conv !== v) t.nodeValue = conv;
+      const conv = masked.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+      /* فيه معرّف وسط نص عربي؟ بنعيد بناء العقدة: المعرّف في bdi ltr والباقي نص عادي */
+      if (KEEP.length && hasAr) {
+        const frag = document.createDocumentFragment();
+        conv.split(/\u0000([A-Z])\u0000/).forEach((part, i) => {
+          if (i % 2 === 1) {
+            const el2 = document.createElement('bdi');
+            el2.setAttribute('dir', 'ltr');
+            el2.textContent = KEEP[part.charCodeAt(0) - 65] || '';
+            frag.appendChild(el2);
+          } else if (part) {
+            frag.appendChild(document.createTextNode(part));
+          }
+        });
+        pe.replaceChild(frag, t);
+        continue;
+      }
+      let back = conv.replace(/\u0000([A-Z])\u0000/g, (m1, ch) => KEEP[ch.charCodeAt(0) - 65]);
+      /* b170c: أي «A» + رقم هندي يرجع لاتيني (معرّف مش عدّ) */
+      back = back.replace(/A([٠-٩])/g, (m2, d2) => 'A' + String('٠١٢٣٤٥٦٧٨٩'.indexOf(d2)));
+      if (back !== v) t.nodeValue = back;
+      /* معرّف لوحده وسط عربي؟ يتعزل في bdi عشان مايتقلبش */
+      try {
+        const idOnly = /^\s*A[0-9]+(?:\.[0-9]+)*\s*$/.test(t.nodeValue || '');
+        if (idOnly && pe.tagName !== 'BDI') {
+          const b2 = document.createElement('bdi');
+          b2.setAttribute('dir', 'ltr');
+          b2.textContent = String(t.nodeValue).trim();
+          pe.replaceChild(b2, t);
+        }
+      } catch (e6) {}
     }
   } catch (e) {}
 }
 function fixKeepArDigits() { fixArabicDigits(); }
+/* b170d: «A» + رقم هندي = معرّف A1 — الرقم يرجع لاتيني ويتعزل */
+function fixA1Tokens() {
+  try {
+    const root = document.getElementById('app') || document.body;
+    if (!root) return;
+    const els = root.querySelectorAll('bdi, span, b, strong');
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      if (el.children.length) continue;
+      const txt = el.textContent || '';
+      if (!/^[٠-٩]+$/.test(txt.trim())) continue;
+      const prev = el.previousSibling;
+      const prevTxt = prev && prev.nodeType === 3 ? String(prev.nodeValue || '') : '';
+      if (!/[A-Za-z]\s*$/.test(prevTxt)) continue;
+      el.textContent = txt.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+      el.setAttribute('dir', 'ltr');
+    }
+  } catch (e) {}
+}
 function talkWatchdog() {
   try {
     if (!TALK || !TALK.busy) return;
