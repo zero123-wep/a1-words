@@ -1204,6 +1204,8 @@ function gzSkillTick() {
 function gzSkillNext() {
   if (!GZ || GZ.over) return;
   const k = GZ.k;
+  /* b406: «الجملة الناقصة» ليها لوحتها الخاصة — gzSkillNext العام كان بيسيبها واقفة */
+  if (k === 'sg' && typeof gzGapNext === 'function') { try { gzGapNext(); } catch (e) {} return; }
   const pool = gzSkillPool(k);
   let box = document.getElementById('gqbody');
   if (!box) { /* b354: حاوية اختفت (رندر جديد) — نعيد بناء الهيكل بدل شاشة فاضية */
@@ -1303,7 +1305,8 @@ function gzSkillAnswer(ok, said, btn, timeout) {
     /* الصح بيتعلّم */
     try {
       const cur = GZ.cur || {};
-      const right = GZ.k === 'gq' ? cur.ans : GZ.k === 'ls' ? cur.en : GZ.k === 'rd' ? cur.right : (cur.en || '');
+      /* b406: 'sg' (الجملة الناقصة) كان ناقص من السلسلة — الصح مكانش بيتعلّم والسؤال بيتجمّد */
+      const right = (GZ.k === 'gq' || GZ.k === 'sg') ? (cur.ans || cur.answer) : GZ.k === 'ls' ? cur.en : GZ.k === 'rd' ? cur.right : (cur.en || '');
       Array.from(document.querySelectorAll('[data-gzopt]')).forEach((b) => { if (String(b.textContent).trim() === String(right).trim()) b.classList.add('good'); });
       if (GZ.k === 'ord' && cur.en) toast('الجملة: ' + String(cur.en).slice(0, 70));
     } catch (e) {}
@@ -1316,7 +1319,7 @@ function gzSkillAnswer(ok, said, btn, timeout) {
     setTimeout(() => gzEnd('خلصت الجولة ✓', 'أجبت ' + fmt(GZ.qn) + ' سؤال · ' + fmt(GZ.ok) + ' صح · ' + fmt(GZ.bad) + ' غلط.', GZ.score), 700);
     return;
   }
-  setTimeout(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1000);
+  setTimeout(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1800);
 }
 
 /* ================= b353: الألعاب الزيادة ================= */
@@ -1556,7 +1559,7 @@ function gzBind() {
         modeBox.querySelectorAll('[data-gzmode]').forEach((x) => x.classList.toggle('on', x === b));
         /* b403: تغيير الوضع في نص الجولة كان بيقول «من السؤال الجاي» ومش بيأثر — بقى يعيد اللوحة الحالية بالنمط الجديد */
         toast('النمط: ' + ({ tap: 'لمس', type: 'كتابة', listen: 'استماع' })[GZ.mode]);
-        try { if (GZ.k === 'match' && !GZ.over) { GZ.b = GZ.b; gzMatchBoard(); } } catch (e) {}
+        try { if (GZ.k === 'match' && !GZ.over) { GZ_LOCK = false; GZ.answered = false; GZ.board = []; gzMatchBoard(); } } catch (e) {}
       });
     });
   }

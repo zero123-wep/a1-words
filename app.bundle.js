@@ -21257,10 +21257,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.687';
+const APP_VER = '5.688';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '1fb776e0';
+const BUILD_SHA = 'c17b00df';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -22549,7 +22549,12 @@ RUN = loadRun();
 route = parseHash();
 /* ⚠️ تغيير route ممنوع ينادي الموديل — التوليد في talkOpen/talkNewTopic بس. */
 var NAV_PUSH = false;
-window.addEventListener('hashchange', () => { route = parseHash(); render(); });
+window.addEventListener('hashchange', () => {
+  route = parseHash();
+  /* b406: اللعبة القديمة كانت بتفضل حيّة لما الهاش يتغيّر — #/game/ls و#/game/rd كانوا بيفتحوا نفس اللعبة */
+  try { if (typeof GZ !== 'undefined') GZ = null; } catch (e) {}
+  render();
+});
 /* الاسم/الـmetadata مش بتيجي في توكن الدخول — بنجيبها من السيرفر مرة عند الإقلاع */
 try {
   if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn && CloudAuth.isIn() && CloudAuth.getUser) {
@@ -25121,6 +25126,8 @@ function gzSkillTick() {
 function gzSkillNext() {
   if (!GZ || GZ.over) return;
   const k = GZ.k;
+  /* b406: «الجملة الناقصة» ليها لوحتها الخاصة — gzSkillNext العام كان بيسيبها واقفة */
+  if (k === 'sg' && typeof gzGapNext === 'function') { try { gzGapNext(); } catch (e) {} return; }
   const pool = gzSkillPool(k);
   let box = document.getElementById('gqbody');
   if (!box) { /* b354: حاوية اختفت (رندر جديد) — نعيد بناء الهيكل بدل شاشة فاضية */
@@ -25220,7 +25227,8 @@ function gzSkillAnswer(ok, said, btn, timeout) {
     /* الصح بيتعلّم */
     try {
       const cur = GZ.cur || {};
-      const right = GZ.k === 'gq' ? cur.ans : GZ.k === 'ls' ? cur.en : GZ.k === 'rd' ? cur.right : (cur.en || '');
+      /* b406: 'sg' (الجملة الناقصة) كان ناقص من السلسلة — الصح مكانش بيتعلّم والسؤال بيتجمّد */
+      const right = (GZ.k === 'gq' || GZ.k === 'sg') ? (cur.ans || cur.answer) : GZ.k === 'ls' ? cur.en : GZ.k === 'rd' ? cur.right : (cur.en || '');
       Array.from(document.querySelectorAll('[data-gzopt]')).forEach((b) => { if (String(b.textContent).trim() === String(right).trim()) b.classList.add('good'); });
       if (GZ.k === 'ord' && cur.en) toast('الجملة: ' + String(cur.en).slice(0, 70));
     } catch (e) {}
@@ -25233,7 +25241,7 @@ function gzSkillAnswer(ok, said, btn, timeout) {
     setTimeout(() => gzEnd('خلصت الجولة ✓', 'أجبت ' + fmt(GZ.qn) + ' سؤال · ' + fmt(GZ.ok) + ' صح · ' + fmt(GZ.bad) + ' غلط.', GZ.score), 700);
     return;
   }
-  setTimeout(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1000);
+  setTimeout(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1800);
 }
 
 /* ================= b353: الألعاب الزيادة ================= */
@@ -25473,7 +25481,7 @@ function gzBind() {
         modeBox.querySelectorAll('[data-gzmode]').forEach((x) => x.classList.toggle('on', x === b));
         /* b403: تغيير الوضع في نص الجولة كان بيقول «من السؤال الجاي» ومش بيأثر — بقى يعيد اللوحة الحالية بالنمط الجديد */
         toast('النمط: ' + ({ tap: 'لمس', type: 'كتابة', listen: 'استماع' })[GZ.mode]);
-        try { if (GZ.k === 'match' && !GZ.over) { GZ.b = GZ.b; gzMatchBoard(); } } catch (e) {}
+        try { if (GZ.k === 'match' && !GZ.over) { GZ_LOCK = false; GZ.answered = false; GZ.board = []; gzMatchBoard(); } } catch (e) {}
       });
     });
   }

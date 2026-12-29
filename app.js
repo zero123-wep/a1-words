@@ -21257,7 +21257,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.687';
+const APP_VER = '5.688';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -22549,7 +22549,12 @@ RUN = loadRun();
 route = parseHash();
 /* ⚠️ تغيير route ممنوع ينادي الموديل — التوليد في talkOpen/talkNewTopic بس. */
 var NAV_PUSH = false;
-window.addEventListener('hashchange', () => { route = parseHash(); render(); });
+window.addEventListener('hashchange', () => {
+  route = parseHash();
+  /* b406: اللعبة القديمة كانت بتفضل حيّة لما الهاش يتغيّر — #/game/ls و#/game/rd كانوا بيفتحوا نفس اللعبة */
+  try { if (typeof GZ !== 'undefined') GZ = null; } catch (e) {}
+  render();
+});
 /* الاسم/الـmetadata مش بتيجي في توكن الدخول — بنجيبها من السيرفر مرة عند الإقلاع */
 try {
   if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn && CloudAuth.isIn() && CloudAuth.getUser) {

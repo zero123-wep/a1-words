@@ -7065,3 +7065,16 @@ check('b405: videoForLesson بترجّع فيديو الوحدة لدروس ال
   assert(bad === 0, 'بادئة حرف لسه في ' + bad + ' خيار');
   return 'فرع word موجود · صفر بادئة حرف';
 });
+
+check('b406: كل لعبة ليها تهيئتها + الهاش الجديد بيصفّر الجولة', () => {
+  const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const map = { match: 'gzMatchInit', rain: 'gzRainInit', ml: 'gzMissingInit', boss: 'gzBossInit', sg: 'gzGapInit', ph: 'gzPairsInit' };
+  const missing = Object.keys(map).filter((k) => g.indexOf("GZ.k === '" + k + "'") < 0);
+  assert(missing.length === 0, 'ألعاب من غير فرع تهيئة: ' + missing.join(' · '));
+  assert(g.indexOf("if (k === 'sg' && typeof gzGapNext === 'function')") > 0, 'sg مش موصولة بدالة التالي');
+  assert(a.indexOf("typeof GZ !== 'undefined') GZ = null") > 0, 'hashchange مش بيصفّر الجولة');
+  /* حرس الإجابة الغلط: الصح لازم يتعلّم في sg وgq */
+  assert(/\(GZ\.k === 'gq' \|\| GZ\.k === 'sg'\)/.test(g), 'الصح مش بيتعلّم في sg/gq');
+  return '٦ ألعاب مربوطة · sg موصولة · الهاش بيصفّر';
+});
