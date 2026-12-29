@@ -7178,3 +7178,14 @@ check('b1668: تبويب الكلمات في وضع الكتاب بيعرض كل
   assert(/if \(r\.name === 'words'\)|route\.name === 'words'/.test(a), 'راوت الكلمات مش موجود');
   return 'الكلمات بالصور · مصدر واحد · راوت الكلمات';
 });
+
+check('logic-a: الرئيسية — سطر التقدم مقفول صح والسلسلة تظهر بعد أول وحدة', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('var streakChip = streak');
+  assert(i > 0, 'مفيش streakChip في الرئيسية');
+  const seg = a.slice(i, i + 500);
+  assert(/<\/i><\/span>' \+ streakChip \+ '<\/div>'/.test(seg), 'سطر التقدم (planPct > 0) مش بيتقفل صح أو السلسلة مش ظاهرة');
+  assert(seg.indexOf("'<div class=\"h2prog\"><span>خطة A1 · لسه ما بدأتش</span>' + streakChip + '</div>'") > 0, 'حالة الصفر مش بتعرض السلسلة');
+  assert(/var planPct = UNITS\.length \? /.test(a), 'planPct مش متحمي من قايمة وحدات فاضية');
+  return 'سطر التقدم مقفول · السلسلة ظاهرة دايماً';
+});

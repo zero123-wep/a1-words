@@ -22139,7 +22139,7 @@ function screenHome() {
   var liveRun = !!(typeof RUN!=='undefined' && RUN && !RUN.done && RUN.steps && RUN.steps.length);
   var nx = null; try { nx = skillWeakest(); } catch(e){ nx = null; }
   var unitsDone = passedCount();
-  var planPct = Math.round((unitsDone / UNITS.length) * 100);
+  var planPct = UNITS.length ? Math.round((unitsDone / UNITS.length) * 100) : 0;
   var streak = liveStreak();
   var mins = Math.max(3, Math.round(((dueN + newN) || sessionWords()) / 2.5));
 
@@ -22191,11 +22191,11 @@ function screenHome() {
 
   /* ---------- ٣) شريط التقدم ---------- */
   /* b449b: صفر = «لسه ما بدأتش» من غير رقم ومن غير بار فاضي */
+  /* السلسلة تظهر دايماً (حتى بعد أول وحدة) */
+  var streakChip = streak ? '<span style="display:inline-flex;align-items:center;gap:4px;flex:none">' + ico('fire', 15) + fmt(streak) + ' يوم</span>' : '';
   var prog = planPct > 0
-    ? '<div class="h2prog"><span>خطة A1 · ' + fmt(planPct) + '٪</span><span class="h2bar"><i style="width:' + planPct + '%"></i></span>'
-    : '<div class="h2prog"><span>خطة A1 · لسه ما بدأتش</span>'
-    + (streak ? '<span style="display:inline-flex;align-items:center;gap:4px;flex:none">' + ico('fire', 15) + fmt(streak) + ' يوم</span>' : '')
-    + '</div>';
+    ? '<div class="h2prog"><span>خطة A1 · ' + fmt(planPct) + '٪</span><span class="h2bar"><i style="width:' + planPct + '%"></i></span>' + streakChip + '</div>'
+    : '<div class="h2prog"><span>خطة A1 · لسه ما بدأتش</span>' + streakChip + '</div>';
 
   /* ---------- ٥) العب واتكلم ---------- */
   var play = '<section class="h2sect">'
