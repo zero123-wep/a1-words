@@ -4137,10 +4137,10 @@ check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () 
   assert(c.indexOf('function wordCols()') >= 0 && c.indexOf("select=' + wordCols()") >= 0, '١٠ أعمدة السحب مش محدّدة');
   assert(c.indexOf("user_word_progress?select=*") < 0, '١٠ لسه فيه select=*');
   assert(a.indexOf("if (opt && opt.expect === 'json') throw new Error('json_no_continue');") >= 0, '١١ مفيش منع تكميل JSON');
-  /* b336: العقد اتغيّر — التنقّل بقى cache-first مع فحص نسخة في الخلفية، مش مهلة ٢٫٥ ث */
-  assert(s.indexOf("const cached = await c.match('./index.html')") >= 0, 'التنقّل مش cache-first');
-  assert(s.indexOf('NEW_VERSION') >= 0, 'مفيش إبلاغ عن نسخة جديدة');
-  assert(s.indexOf("SHELL = ['./',") >= 0, 'index.html لسه في SHELL');
+  /* b338: cache-first اتشال مؤقتًا — كان بيعلّق التاب. العقد الحالي: شبكة بمهلة ٢٫٥ ث
+     مع fallback للكاش (زي ما كان)، والفحص مش على المين ثريد. */
+  assert(s.indexOf('nav_timeout') >= 0 && s.indexOf('2500') >= 0, 'مفيش مهلة للتنقّل');
+  assert(s.indexOf("SHELL = ['./', './index.html'") >= 0, 'index.html مش في SHELL');
   assert(s.indexOf('clients.claim') >= 0, '١٣ مفيش clients.claim (b161 مطلوب)');
   assert(c.indexOf("toast('المتصفح مش بيسمح بحفظ الجلسة')") >= 0 && c.indexOf('if (!ok) { try { if (typeof toast') >= 0, '١٤ فشل الجلسة مكتوم');
   assert(c.indexOf("window.addEventListener('online', () => { kick(); });") >= 0, '١٥ كيك مزدوج');

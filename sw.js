@@ -1,6 +1,5 @@
-const CACHE = 'a1w-v5.613-e1afd816';
-/* b336: './index.html' اتشال من SHELL — كان بيتنزّل مرة مع SHELL ومرة مع التنقّل */
-const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './topicq.json', './talklib.json', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
+const CACHE = 'a1w-v5.614-55861283';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './topicq.json', './talklib.json', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   /* b161: النسخة الجديدة تاخد المكان فورًا — مفيش SW مستني التاب يتقفل */
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
@@ -22,33 +21,14 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.endsWith('/sw.js')) return;
   const nav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (nav) {
-    /* b336: التنقّل بقى cache-first — الكاش يخدم فورًا (صفر بايت)، وطلب شبكة في الخلفية
-       بيقارن الملف المخزّن بالجديد. لو اتغيّر، بيبعت رسالة للصفحة تعرض شريط «نسخة جديدة».
-       مفيش reload تلقائي: المستخدم هو اللي يقرر (b161). */
-    e.respondWith((async () => {
-      const c = await caches.open(CACHE);
-      const cached = await c.match('./index.html');
-      const net = fetch(req, { cache: 'no-store' }).then((r) => {
-        const ct = (r.headers.get('content-type') || '');
-        if (r.ok && ct.indexOf('text/html') >= 0) return r.clone().text().then((txt) => ({ ok: true, txt: txt, r: r }));
-        return { ok: false };
-      }).catch(() => ({ ok: false }));
-      if (!cached) {
-        const n = await net;
-        if (n && n.ok) { try { await c.put('./index.html', new Response(n.txt, { headers: { 'content-type': 'text/html; charset=utf-8' } })); } catch (err) {} return n.r; }
-        return new Response('', { status: 504 });
-      }
-      /* في الخلفية: لو النسخة الجديدة مختلفة، خزّنها وبلّغ الصفحة (مش بتحلّ محل اللي معروض) */
-      const oldTxt = await cached.clone().text();
-      net.then(async (n) => {
-        if (!n || !n.ok || n.txt === oldTxt) return;
-        try { await c.put('./index.html', new Response(n.txt, { headers: { 'content-type': 'text/html; charset=utf-8' } })); } catch (err) {}
-        const m = /APP_VER\s*=\s*'([^']+)'/.exec(n.txt);
-        const clients = await self.clients.matchAll({ type: 'window' });
-        clients.forEach((cl) => { try { cl.postMessage({ type: 'NEW_VERSION', ver: m ? m[1] : '' }); } catch (err) {} });
-      }).catch(() => {});
-      return cached;
-    })());
+    /* b105: شبكة بمهلة ٢.٥ ث — على نت بطيء بنروح للكاش بدل شاشة بيضا */
+    const netNav = fetch(req, { cache: 'no-store' }).then((r) => {
+      const ct = (r.headers.get('content-type') || '');
+      if (r.ok && ct.indexOf('text/html') >= 0) { const c = r.clone(); caches.open(CACHE).then((x) => x.put('./index.html', c)); }
+      return r;
+    });
+    const timed = new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('nav_timeout')), 2500); netNav.then((r) => { clearTimeout(t); res(r); }, (e) => { clearTimeout(t); rej(e); }); });
+    e.respondWith(timed.catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))));
     return;
   }
   /* b105: stale-while-revalidate — الكاش فورًا، والتحديث في الخلفية مربوط بـwaitUntil
