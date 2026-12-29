@@ -4361,12 +4361,14 @@ check('b118: coach — سبعة مزوّدين بلا فلتر، مهل مناس
   Object.keys(need).forEach((k) => {
     assert(s.indexOf('  ' + k + ': ' + need[k]) >= 0, 'مهلة ' + k + ' مش ' + need[k]);
   });
-  assert(s.indexOf('const TOTAL_BUDGET_MS = 45000;') >= 0, 'الميزانية الكلية مش ٤٥ ث');
+  /* b278: الميزانية الكلية اتقصّت ١٢ ث — العميل بيسيب النداء بعد ٨–١٢ ث */
+  assert(s.indexOf('const TOTAL_BUDGET_MS = 12000;') >= 0, 'الميزانية الكلية مش ١٢ ث');
   assert(s.indexOf('Math.min(PROVIDER_TIMEOUTS[name] || DEFAULT_PROVIDER_TIMEOUT_MS, budgetLeft)') >= 0, 'مهلة المزوّد مش محدودة بالميزانية');
   assert(s.indexOf("typeof res.body.content === 'string' && res.body.content.trim()") >= 0, 'الرد الفاضي مش معتبر فشل');
   assert(s.indexOf("error: 'busy'") >= 0 && s.indexOf('for (const name of providerList())') >= 0, 'مفيش حلقة على القايمة');
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf("(_nm === 'coach') ? Math.max(50000") >= 0, 'العميل مش بيستنى coach');
+  /* b278: مهلة الكوتش في العميل ٨–١٢ ث بدل ٥٠ */
+  assert(src.indexOf("(_nm === 'coach') ? Math.min(12000, Math.max(8000,") >= 0, 'مهلة coach في العميل مش ٨–١٢ ث');
   return '٧ مزوّدين · مهل ١٠–٢٥ث · ميزانية ٤٥ث · الفاضي بيتخطى · العميل ٥٠ث';
 });
 

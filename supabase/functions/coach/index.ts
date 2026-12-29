@@ -64,7 +64,8 @@ const PROVIDER_TIMEOUTS: Record<string, number> = {
   apisfreellm: 12000
 };
 const DEFAULT_PROVIDER_TIMEOUT_MS = 12000;
-const TOTAL_BUDGET_MS = 45000;
+/* b278: ١٢ ثانية بدل ٤٥ — العميل بيسيب النداء بعد ٨–١٢ ث، فالسيرفر مايفضلش يلف */
+const TOTAL_BUDGET_MS = 12000;
 const COOLDOWN_MS = 5 * 60 * 1000;
 const coolUntil: Record<string, number> = {};
 

@@ -15204,22 +15204,22 @@ async function aiCallInner(msgs, opt) {
   /* b265: ٤٢٩ مش نهاية — بنستنى شوية ونعيد السؤال بدل ما نعلن الفشل فورًا.
      النداء بياخد ٩ ثواني كحد أقصى هنا، وبعدها بيرجع 429 للحلقة اللي فوق. */
   let live = eps.filter((ep) => !aiRested(ep));
-  if (eps.length && !live.length) {
-    for (let _w = 0; _w < 9 && !live.length; _w++) {
-      await new Promise((r) => setTimeout(r, 1000));
-      live = eps.filter((ep) => !aiRested(ep));
-    }
-  }
-  if (eps.length && !live.length) throw Object.assign(new Error('rate-limited'), { status: 429 });
+  /* b278: كان بيستنى ٩ ثواني وبيجرّب تاني قبل ما يعلن — المستخدم كان بيقعد على شاشة ساكتة.
+     دلوقتي لو كل المزوّدين مرتاحين بنقولها على طول والواجهة تعرض «مشغولين — جرّب بعد دقيقة». */
+  if (eps.length && !live.length) throw Object.assign(new Error('rate-limited'), { status: 429, kind: 'rate' });
   eps = live.length ? live : eps;
   let last = null;
   for (let i = 0; i < eps.length; i++) {
     /* b70: محاولة واحدة لكل مزوّد في نداء المحادثة — السرعة أهم من المحاولة التانية */
     for (let a = 0; a < ((opt && opt.talk) ? 1 : 2); a++) {
+      /* b278: مزوّد مرتاح مايتضربش تاني حتى لو ارتاح بعد ما اللوب بدأ */
+      if (aiRested(eps[i])) break;
       try {
         const _nm = (eps[i] && eps[i].name) || '';
         /* b116: المزوّدين البطيئين (reasoning) ليهم مهلة أطول من العميل — من غيرها النداء بيتقطع قبل ما يرد */
-        const _tmo = (_nm === 'coach') ? Math.max(50000, (opt && opt.timeout) || 0)
+        /* b278: مهلة الكوتش كانت ٥٠ ثانية — المستخدم كان ممكن يستنى ٥٠ ثانية على رسالة واحدة.
+           بقت ٨–١٢ ثانية: الواجهة تعلن الفشل بدري وتدي «جرّب تاني» بدل ما تعلّق. */
+        const _tmo = (_nm === 'coach') ? Math.min(12000, Math.max(8000, (opt && opt.timeout) || 0))
           : (_nm === 'provider-requesty') ? Math.max(26000, (opt && opt.timeout) || 0)
           : (_nm === 'provider-cloudflare' || _nm === 'provider-zai') ? Math.max(22000, (opt && opt.timeout) || 0)
           : ((opt && opt.timeout) || 15000);
@@ -19703,7 +19703,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.551';
+const APP_VER = '5.552';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
