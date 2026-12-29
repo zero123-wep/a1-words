@@ -4631,8 +4631,9 @@ check('b145: AR: مع كل رد — البرومبت بيطلبه والبارس
   const turn = src.slice(src.indexOf('function talkTurn('), src.indexOf('const TALK_Q ='));
   assert(/j\.ar \|\| j\.arTr \|\| j\.arabic/.test(turn), 'البارس مش بيقرا ar');
   assert(/ar: arTr/.test(turn), 'الترجمة مش بتخرج من talkTurn');
-  const i = src.indexOf("TALK.msgs.push({ role: 'assistant', say: _sayOut");
-  const push = src.slice(i, i + 260);
+  /* b263: الرد بيتحط بـtalkAttachReply تحت رسالته — مش push لآخر الطابور */
+  const i = src.indexOf("talkAttachReply(reqId, { role: 'assistant'");
+  const push = src.slice(i, i + 300);
   assert(/ar: _arOut/.test(push) && /_arOut = talkArSanitize\(\(turn && turn\.ar\) \|\| ''/.test(src), 'الترجمة مش بتتخزن مع الرسالة');
   const line = src.slice(src.indexOf('const arLine ='), src.indexOf('const bubbleOf ='));
   assert(/x \?/.test(line), 'arLine مش بيمنع السطر الفاضي');

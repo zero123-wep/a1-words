@@ -15686,8 +15686,23 @@ function talkWatchdog() {
     }
   } catch (e) {}
 }
+/* b263: الرد بيتحط تحت رسالته هو. كان بيتضاف آخر الطابور، فلو المستخدم بعت رسالة
+   قبل ما الرد يوصل، الرد كان بيظهر تحتها — والمحادثة كلها تقرا متأخرة رسالة. */
+function talkAttachReply(rid, msg) {
+  const arr = (TALK && TALK.msgs) ? TALK.msgs : null;
+  if (!arr) return;
+  let at = -1;
+  for (let i = arr.length - 1; i >= 0; i--) {
+    if (arr[i] && arr[i].role === 'user' && arr[i].rid && arr[i].rid === rid) { at = i; break; }
+  }
+  if (at < 0) { arr.push(msg); return; }
+  arr[at].pending = false;
+  arr.splice(at + 1, 0, msg);
+}
 function talkDown(msg) {
   if (!TALK) return;
+  /* b263: الرسالة اللي من غير رد ميتسيبش علامة انتظار معلّقة */
+  try { (TALK.msgs || []).forEach((m) => { if (m && m.role === 'user') m.pending = false; }); } catch (e) {}
   TALK.pending = 0; TALK.busy = false; TALK.busyAt = 0;
   TALK.err = msg || 'المدرب مش متاح دلوقتي — جرّب تاني';
   render();
@@ -15949,7 +15964,8 @@ function talkSend() {
   /* نفس الرسالة لسه في الآخر من غير رد؟ ما نضيفهاش تاني (إعادة إرسال بعد فشل) */
   const lastM = TALK.msgs[TALK.msgs.length - 1];
   const sameQueued = lastM && lastM.role === 'user' && String(lastM.content || '').trim() === txt;
-  if (!sameQueued) TALK.msgs.push({ role: 'user', content: txt });
+  /* b263: الرسالة بتاخد معرّف طلبها — الرد بيتحط تحتها هي، مش آخر الطابور */
+  if (!sameQueued) TALK.msgs.push({ role: 'user', content: txt, rid: 0, pending: false });
   /* b153: كلمات استخدمها تتشال من شرائح المساعدة */
   try { if (TALK && TALK.t && TALK.t.id) markWordsUsed(TALK.t.id, txt); } catch (e) {}
   /* b153: عدّاد «خلصت كام من كام سؤال» بيتحدث مع كل إجابة */
@@ -15963,6 +15979,11 @@ function talkSend() {
   /* كل رسالة بتروح لوحدها: مفيش قفل ومفيش إلغاء لرسالة المستخدم اللي قبلها */
   /* b84: كل طلب ليه معرّف — أي رد لطلب قديم بيتلغى ومش بيتعرض */
   const reqId = (TALK.reqSeq = (TALK.reqSeq || 0) + 1);
+  /* b263: آخر رسالة للمستخدم = صاحبة الطلب ده. الرد هيتحط بعدها بالظبط. */
+  try {
+    const _u = TALK.msgs[TALK.msgs.length - 1];
+    if (_u && _u.role === 'user') { _u.rid = reqId; _u.pending = true; }
+  } catch (e) {}
   TALK.pending = (TALK.pending || 0) + 1;
   TALK.busy = true; TALK.busyAt = Date.now(); TALK.lastUser = txt;
   render();
@@ -16114,10 +16135,14 @@ function talkSend() {
     const _sayOut = _proto(_tpl.fb);
     let _arOut = talkArSanitize((turn && turn.ar) || '', _sayOut);
     let _arScope = 'say';
+    /* b263: العربي ممنوع يختفي — لو ترجمة الموديل اترفضت، بنترجم سطر الرد لوحده */
+    if (!_arOut && _sayOut) {
+      try { _arOut = await talkArForText(_sayOut); } catch (e) { failNote('ترجمة الرد', e); }
+    }
     if (!_arOut) {
       try { _arOut = await talkArForQ(_q); _arScope = 'ask'; } catch (e) { failNote('مطابقة الترجمة', e); }
     }
-    TALK.msgs.push({ role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q });
+    talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -16267,6 +16292,32 @@ function talkAskFix(q) {
   return 'What do you usually do in the morning?';
 }
 /* b164: ترجمة السؤال النهائي — كاش محلي، وبعدين topicq، وبعدين نداء ترجمة صغير */
+/* b263: ترجمة سطر واحد من الإنجليزي للعربي المصري — نفس مسار ترجمة السؤال، للنص العادي. */
+async function talkArForText(en) {
+  const t = String(en || '').trim();
+  if (!t) return '';
+  const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+  const key = 's:' + norm(t);
+  try {
+    const cache = (S && S.talkArCache && typeof S.talkArCache === 'object') ? S.talkArCache : {};
+    if (cache[key]) return cache[key];
+  } catch (e) {}
+  try {
+    const raw = await aiCall([
+      { role: 'system', content: 'Translate the English line into one short line of Egyptian colloquial Arabic, same meaning and same number of sentences, no diacritics, nothing else. No names, no extra question.' },
+      { role: 'user', content: t.slice(0, 200) }
+    ], { timeout: 6000, maxTokens: 60, tag: 'talkar' });
+    const ar = String(raw || '').replace(/^["\'\s]+|["\'\s]+$/g, '').split('\n')[0].slice(0, 160).trim();
+    if (ar && /[\u0600-\u06FF]/.test(ar)) {
+      try {
+        if (!S.talkArCache || typeof S.talkArCache !== 'object') S.talkArCache = {};
+        S.talkArCache[key] = ar; save();
+      } catch (e) {}
+      return ar;
+    }
+  } catch (e) { failNote('ترجمة الرد', e); }
+  return '';
+}
 async function talkArForQ(qEn) {
   const q = String(qEn || '').trim();
   if (!q) return '';
@@ -19334,7 +19385,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.536';
+const APP_VER = '5.537';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
