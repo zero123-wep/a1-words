@@ -166,7 +166,8 @@ check('IndexedDB كنسخة احتياطية وPWA تحديث آمن', () => {
   assert(html.includes('mirror(') && html.includes('hydrate('), 'مفيش نسخ/استرجاع');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert(sw.includes('SKIP_WAITING'), 'الـ SW مش بيستقبل طلب التحديث');
-  assert(!/self\.skipWaiting\(\)\s*\)\s*\.then/.test(sw), 'لسه فيه skipWaiting صامت');
+  /* b161: بقى مطلوب — الـSW الجديد ياخد المكان فورًا */
+  assert(/self\.skipWaiting\(\)/.test(sw), 'مفيش skipWaiting');
   return 'IDB + SW';
 });
 
@@ -3208,7 +3209,7 @@ check('b77-٢: مفيش lookbehind في app.js (Safari < 16.4)', () => {
 check('b77-٣: sw.js — مفيش skipWaiting في install، وكاش تطبيقنا بس، ورد سليم بس', () => {
   const s = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const inst = s.slice(s.indexOf("addEventListener('install'"), s.indexOf("addEventListener('activate'"));
-  assert(!/skipWaiting/.test(inst), 'لسه skipWaiting في install');
+  assert(/skipWaiting/.test(inst), 'مفيش skipWaiting في install (b161)');
   assert(s.indexOf("k.indexOf('a1w-') === 0") >= 0, 'بيمسح كاشات مواقع تانية');
   assert(s.indexOf("r.ok && ct.indexOf('text/html') >= 0") >= 0, 'بيخزّن أي رد حتى لو ٥٠٤');
   assert(/SKIP_WAITING/.test(s), 'رسالة SKIP_WAITING اتشالت');
@@ -3802,7 +3803,7 @@ check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () 
   assert(c.indexOf("user_word_progress?select=*") < 0, '١٠ لسه فيه select=*');
   assert(a.indexOf("if (opt && opt.expect === 'json') throw new Error('json_no_continue');") >= 0, '١١ مفيش منع تكميل JSON');
   assert(s.indexOf('nav_timeout') >= 0 && s.indexOf('2500') >= 0, '١٢ مفيش مهلة للتنقّل');
-  assert(s.indexOf('clients.claim') < 0, '١٣ clients.claim لسه');
+  assert(s.indexOf('clients.claim') >= 0, '١٣ مفيش clients.claim (b161 مطلوب)');
   assert(c.indexOf("toast('المتصفح مش بيسمح بحفظ الجلسة')") >= 0 && c.indexOf('if (!ok) { try { if (typeof toast') >= 0, '١٤ فشل الجلسة مكتوم');
   assert(c.indexOf("window.addEventListener('online', () => { kick(); });") >= 0, '١٥ كيك مزدوج');
   assert(a.indexOf("JSON.stringify(state).replace(/[\\u2068\\u2069]/g, '')") >= 0, '١٦ حروف العزل لسه بتتخزن');
@@ -4377,7 +4378,7 @@ check('b145: AR: مع كل رد — البرومبت بيطلبه والبارس
   assert(/ar: arTr/.test(turn), 'الترجمة مش بتخرج من talkTurn');
   const i = src.indexOf("TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb)");
   const push = src.slice(i, i + 260);
-  assert(/ar: String\(\(turn && turn\.ar\)/.test(push), 'الترجمة مش بتتخزن مع الرسالة');
+  assert(/ar: _arOut/.test(push) && /_arOut = String\(\(turn && turn\.ar\)/.test(src), 'الترجمة مش بتتخزن مع الرسالة');
   const line = src.slice(src.indexOf('const arLine ='), src.indexOf('const bubbleOf ='));
   assert(/x \?/.test(line), 'arLine مش بيمنع السطر الفاضي');
   return 'AR في البرومبت · بارس · تخزين · بدون سطر فاضي';
@@ -4431,7 +4432,7 @@ check('b146: سقف ١٢ كلمة للسؤال', () => {
   assert(/\?$/.test(out), 'مفيش علامة سؤال بعد القص');
   assert(fn('Where is your office', 12) === 'Where is your office?', 'السؤال القصير اتغير');
   const push = src.slice(src.indexOf('b146: سؤال مكرر'), src.indexOf('b146: سؤال مكرر') + 700);
-  assert(/talkQCap\(_proto\(_tpl\.q\), 12\)/.test(push), 'السقف مش متطبق على سؤال الموديل');
+  assert(/talkQCap\(_qRaw, 12\)/.test(push), 'السقف مش متطبق على سؤال الموديل');
   return '١٢ كلمة · علامة سؤال · متطبق';
 });
 
@@ -4621,7 +4622,7 @@ check('b154: الحقل ممنوع يفضل مقفول — مهلة ٢٠ث + «�
   const w = src.slice(src.indexOf('function talkWatchdog('), src.indexOf('function talkDown('));
   assert(/20000/.test(w) && /TALK\.busy = false/.test(w) && /TALK\.pending = 0/.test(w), 'الحارس مش بيرجّع الحقل');
   assert(/مقدرتش أرد، جرّب تاني/.test(w), 'مفيش سطر الخطأ');
-  assert(/talkWatchdog\(\)/.test(src.slice(src.indexOf('function render()'), src.indexOf('function render()') + 200)), 'الحارس مش بيتنادى');
+  assert(/talkWatchdog\(\)/.test(src.slice(src.indexOf('function renderCore()'), src.indexOf('function renderCore()') + 300)), 'الحارس مش بيتنادى');
   assert(/data-talkretry/.test(src) && /talkSend\(\)/.test(src), 'زرار الإعادة مش موصول');
   assert(/TALK\.busyAt = Date\.now\(\)/.test(src), 'مفيش وقت بداية للانتظار');
   return '٢٠ث · finally · إعادة';
@@ -4721,4 +4722,15 @@ check('b159: الجلسة الجديدة بتتحسب في عدّاد النها
   assert(/S\.newToday/.test(f), 'العدّاد مش بيقرا جديد النهاردة');
   assert(/S\.newToday = \{ d: todayKey\(\), ids: \[\] \}/.test(src), 'مفيش تسجيل للكلمة الجديدة');
   return 'عدّاد + سجل جديد';
+});
+
+check('b164: الترجمة مرتبطة بالسؤال النهائي (مش بتتشال ولا تتأخر)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/async function talkArForQ\(/.test(src), 'مفيش ترجمة للسؤال النهائي');
+  const f = src.slice(src.indexOf('async function talkArForQ('), src.indexOf('function talkFreshAsk('));
+  assert(/topicqFor\(TALK\.t\.id\)/.test(f) && /talkArCache/.test(f), 'مفيش كاش ولا topicq');
+  assert(/aiCall\(/.test(f) && /tag: 'talkar'/.test(f), 'مفيش نداء ترجمة احتياطي');
+  assert(/_arOut = await talkArForQ\(_q\)/.test(src), 'المسار مش موصول');
+  assert(!/_arOut = '';/.test(src), 'لسه بيشيل السطر العربي');
+  return 'سؤال نهائي + ترجمة';
 });

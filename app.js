@@ -1947,14 +1947,16 @@ function screenHome() {
   const planDone = wordsTouchedToday();
   const goalPct = clamp(Math.round((planDone / Math.max(1, plan.target)) * 100), 0, 100);
   const learned = Object.keys(S.words).length;
+  /* b163: رقم واحد للجلسة — نفس sessionWords() اللي الجلسة بتستخدمه */
+  const freshN = Math.min(Number(plan.fresh) || 0, sessionWords());
   const goalMet = planDone > 0 && planDone >= plan.target;
   const heroBig = plan.due
     ? fmt(plan.due) + ' كلمة مستحقة'
-    : (plan.fresh ? fmt(plan.fresh) + ' كلمة جديدة النهاردة' : 'كمّل من حيث وقفت');
+    : (freshN ? fmt(freshN) + ' كلمة جديدة النهاردة' : 'كمّل من حيث وقفت');
   /* الأرقام كلها في الشرائح فوق — السطر هنا بيقول الخطوة الجاية بس، مفيش تكرار */
   const heroSub = plan.due
-    ? (plan.fresh ? 'وبعدها ' + fmt(plan.fresh) + ' كلمة جديدة' : 'مراجعة النهاردة كلها')
-    : (plan.fresh ? 'من كلمات جديدة لسه ما شفتهاش' : 'من اللي خلصته قبل كده');
+    ? (freshN ? 'وبعدها ' + fmt(freshN) + ' كلمة جديدة' : 'مراجعة النهاردة كلها')
+    : (freshN ? 'من كلمات جديدة لسه ما شفتهاش' : 'من اللي خلصته قبل كده');
 
   /* ممنوع نعرض جزء من الإيميل — لو مفيش اسم بنقوله «صاحب الحساب» */
   const shown = name || 'صاحب الحساب';
@@ -2110,12 +2112,12 @@ function progressCard() {
     <div class="stack" style="margin-top:8px">
       <i style="width:${pctOf(mastered)}%;background:linear-gradient(90deg,var(--mint),var(--mint2))"></i>
       <i style="width:${pctOf(working)}%;background:var(--sky)"></i>
-      <i style="width:${pctOf(fresh)}%;background:var(--track2)"></i>
+      <i class="segfresh" style="width:${pctOf(fresh)}%"></i>
     </div>
     <div class="row" style="gap:12px;margin-top:9px;flex-wrap:wrap">
       <span class="kbd"><i class="lg" style="background:var(--mint)"></i> متقنة ${zeroDash(mastered)}</span>
       <span class="kbd"><i class="lg" style="background:var(--sky)"></i> بتراجع ${numIso(working)}</span>
-      <span class="kbd"><i class="lg" style="background:var(--track2)"></i> جديدة ${numIso(fresh)}</span>
+      <span class="kbd"><i class="lg segfresh" style="background:var(--seg-fresh,#D9D3C4)"></i> جديدة ${numIso(fresh)}</span>
     </div>
 
     <div class="between" style="margin-top:16px;font-size:11.5px;font-weight:800;color:var(--ink2)"><span>الإنجازات</span><span>${numIso(earned.length)} من ${numIso(BADGES.length)}</span></div>
@@ -3186,9 +3188,10 @@ function authDo(kind) {
 function identityName() {
   try {
     const u = (typeof CloudAuth !== 'undefined' && CloudAuth.user) ? CloudAuth.user() : null;
-    if (!u) return '';
-    const m = u.user_metadata || {};
-    const n = String(m.full_name || m.name || m.display_name || '').trim();
+    const m = (u && u.user_metadata) || {};
+    /* b160: الاسم اللي المستخدم كتبه بنفسه (S.name) قبل ميتاداتا الحساب */
+    const typed = String((typeof S !== 'undefined' && S && S.name) || '').trim();
+    const n = typed || String(m.full_name || m.name || m.display_name || '').trim();
     /* مفيش تخمين من الإيميل: «ba» مش اسم */
     return n.slice(0, 24);
   } catch (e) { return ''; }
@@ -3266,6 +3269,8 @@ function resetForNewAccount() {
     S.created = todayKey();
     S.words = {}; S.mistakes = {}; S.xp = 0; S.streak = 0; S.days = {}; S.lastDay = null;
     S.lessons = {}; S.lp = {}; S.sk = {}; S.units = {}; S.resetAt = 0; S.skBackfilled = 0;
+    /* b165: سجل التشخيص بتاع الحساب القديم مايتورّثش */
+    S.errs = [];
     try { clearSess(); } catch (e) { failNote('تصفير الحساب', e); }
     try { clearRun(); } catch (e) { failNote('تصفير الحساب', e); }
     try { S.owner = currentUid() || ''; } catch (e) { failNote('تصفير الحساب', e); }
@@ -3313,7 +3318,26 @@ function afterAuth() {
     });
   }).catch(() => { render(); });
 }
-/* ===== b33: الرفع المتعثر بيتصلّح لوحده في الخلفية — من غير بانل ولا زرار ولا أحمر ===== */
+/* b165: التحويل بيحصل بعد الرسم على طول — مفيش فلاش أرقام لاتينية */
+let _digObs = null, _digTick = 0;
+function watchArabicDigits() {
+  try {
+    if (_digObs || typeof MutationObserver === 'undefined') return;
+    const box = document.getElementById('app');
+    if (!box) return;
+    _digObs = new MutationObserver(() => {
+      if (_digTick) return;
+      _digTick = setTimeout(() => { _digTick = 0; try { fixArabicDigits(); } catch (e) {} }, 30);
+    });
+    _digObs.observe(box, { childList: true, subtree: true, characterData: true });
+  } catch (e) {}
+}
+function render() {
+  renderCore();
+  try { fixArabicDigits(); } catch (e) {}
+  try { watchArabicDigits(); } catch (e) {}
+}
+/* ===== b33: الرفع المتعثر بيتصّلح لوحده في الخلفية — من غير بانل ولا زرار ولا أحمر ===== */
 let PUSH_RETRY_AT = 0;
 function pushRetrySilent() {
   try {
@@ -14543,20 +14567,32 @@ function fixArabicDigits() {
       const pe = t.parentElement;
       if (!pe) continue;
       try {
-        if (pe.closest('.en,.enw,.prw,.keep-lat,code,pre,input,textarea,option,script,style,[data-lat]')) continue;
+        if (pe.closest('.keep-lat,code,pre,input,textarea,option,script,style,[data-lat]')) continue;
       } catch (e2) {}
-      const hasAr = /[\u0600-\u06FF]/.test(v);
-      const digitsOnly = /^\s*[0-9]+\s*$/.test(v);
-      let arabicCtx = false;
-      try {
-        const box = pe.closest('.keepar,[dir="rtl"]') || (pe.tagName === 'BDI' ? pe.parentElement : null);
-        arabicCtx = !!(box && /[\u0600-\u06FF]/.test(box.textContent || ''));
-      } catch (e3) { arabicCtx = false; }
+      /* b166: المعرّفات (A1 · A1.1 · 1A) تفضل لاتينية */
+      const KEEP = [];
+      const masked = v.replace(/A[0-9]+(?:\.[0-9]+)*|[0-9]+[A-Za-z]/g, (m0) => {
+        KEEP.push(m0); return '\u0000' + (KEEP.length - 1) + '\u0000';
+      });
+      const hasLatin = /[A-Za-z]/.test(masked);
+      const hasAr = /[\u0600-\u06FF]/.test(masked);
+      const numOnly = /^[\s0-9.,:\/\-]+$/.test(masked);
+      /* سياق عربي: أقرب أب فيه حروف عربية (٣ مستويات) */
+      let arabicCtx = hasAr;
+      if (!arabicCtx && numOnly) {
+        let n = pe, lvl = 0;
+        while (n && lvl < 6) {
+          if (/[\u0600-\u06FF]/.test(n.textContent || '')) { arabicCtx = true; break; }
+          n = n.parentElement; lvl++;
+        }
+      }
+      if (!arabicCtx) continue;
+      /* نص فيه حروف لاتينية (إنجليزي حقيقي) مايتحولش */
       let ltrBlock = false;
-      try { ltrBlock = !!(pe.closest('[dir="ltr"]:not(bdi)')); } catch (e4) { ltrBlock = false; }
-      if (ltrBlock) continue;
-      if (!hasAr && !(digitsOnly && arabicCtx)) continue;
-      t.nodeValue = v.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+      try { ltrBlock = !!(pe.closest('.en,.enw,.prw,[dir="ltr"]:not(bdi)')); } catch (e4) { ltrBlock = false; }
+      if (ltrBlock && hasLatin) continue;
+      const conv = masked.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]).replace(/\u0000(\d+)\u0000/g, (m1, i1) => KEEP[Number(i1)]);
+      if (conv !== v) t.nodeValue = conv;
     }
   } catch (e) {}
 }
@@ -15000,11 +15036,19 @@ function talkSend() {
     /* b96: ممنوع نص بروتوكول (REPLY:/ASK:/FIX:) يوصل لأي عنصر في الشاشة */
     const _proto = (s2) => String(s2 == null ? '' : s2).split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
     /* b146: سؤال مكرر أو قريب من سؤال قديم → بديل، بحد أقصى محاولتين، وبعدها نقبل اللي رجع */
-    let _q = talkQCap(_proto(_tpl.q), 12);
+    const _qRaw = _proto(_tpl.q);
+    let _q = talkQCap(_qRaw, 12);
     for (let _a = 0; _a < 2 && _q && talkQIsDup(_q); _a++) { _q = talkQCap(talkFreshAsk(), 12); }
     if (_q && talkQIsDup(_q)) { const _pq = talkQPickFresh(TALK && TALK.t && TALK.t.id); if (_pq) _q = talkQCap(_pq, 12); }
     if (_q) talkQRemember(_q);
-    TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb), note: '', verdict: _v2, ask: _q, content: _proto(_tpl.fb), ar: String((turn && turn.ar) || '').trim().slice(0, 220) });
+    /* b162: لو السؤال اتغيّر (مكرر/مقطوع)، الترجمة القديمة تخص سؤال تاني — تتشال بدل ما تعرض ترجمة متأخرة */
+    let _arOut = String((turn && turn.ar) || '').trim().slice(0, 220);
+    try {
+      const _norm = (x) => String(x || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+      if (_norm(_q) !== _norm(_qRaw)) _arOut = await talkArForQ(_q);
+      if (!_arOut) _arOut = await talkArForQ(_q);
+    } catch (e) { failNote('مطابقة الترجمة', e); }
+    TALK.msgs.push({ role: 'assistant', say: _proto(_tpl.fb), note: '', verdict: _v2, ask: _q, content: _proto(_tpl.fb), ar: _arOut });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -15152,6 +15196,42 @@ function talkAskFix(q) {
   }
   for (let i = 0; i < TALK_ASK_SAFE.length; i++) { if (talkAskOk(TALK_ASK_SAFE[i])) return TALK_ASK_SAFE[i]; }
   return 'What do you usually do in the morning?';
+}
+/* b164: ترجمة السؤال النهائي — كاش محلي، وبعدين topicq، وبعدين نداء ترجمة صغير */
+async function talkArForQ(qEn) {
+  const q = String(qEn || '').trim();
+  if (!q) return '';
+  const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+  const key = norm(q);
+  try {
+    const cache = (S && S.talkArCache && typeof S.talkArCache === 'object') ? S.talkArCache : {};
+    if (cache[key]) return cache[key];
+  } catch (e) {}
+  try {
+    const seen = (TALK.msgs || []).filter((m) => m.role === 'assistant' && m.ar && norm(m.ask) === key);
+    if (seen.length) return String(seen[seen.length - 1].ar);
+  } catch (e) {}
+  try {
+    const tq = (TALK && TALK.t && TALK.t.id) ? topicqFor(TALK.t.id) : [];
+    for (let i = 0; i < tq.length; i++) {
+      if (norm(tq[i].qEn) === key && tq[i].qAr) return String(tq[i].qAr);
+    }
+  } catch (e) {}
+  try {
+    const raw = await aiCall([
+      { role: 'system', content: 'Translate the English question into one short line of Egyptian colloquial Arabic, no diacritics, nothing else.' },
+      { role: 'user', content: q }
+    ], { timeout: 6000, maxTokens: 60, tag: 'talkar' });
+    const ar = String(raw || '').replace(/^["'\s]+|["'\s]+$/g, '').split('\n')[0].slice(0, 160).trim();
+    if (ar && /[\u0600-\u06FF]/.test(ar)) {
+      try {
+        if (!S.talkArCache || typeof S.talkArCache !== 'object') S.talkArCache = {};
+        S.talkArCache[key] = ar; save();
+      } catch (e) {}
+      return ar;
+    }
+  } catch (e) { failNote('ترجمة السؤال', e); }
+  return '';
 }
 function talkFreshAsk() {
   for (let i = 0; i < TALK_ASK_BANK.length; i++) {
@@ -18247,9 +18327,8 @@ try {
 } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.hidden && typeof AI_CTL !== 'undefined' && AI_CTL) { try { AI_CTL.abort(); } catch (e) {} } }); } catch (e) {}
 
-function render() {
+function renderCore() {
   try { if (typeof talkWatchdog === 'function') talkWatchdog(); } catch (e) {}
-  try { if (typeof fixArabicDigits === 'function') setTimeout(fixArabicDigits, 0); } catch (e) {}
   /* الخروج من شاشة المحادثة بيقفل المكالمة والصوت */
   try { if (TALK && TALK.call && route.name !== 'talk') callEnd(true); } catch (e) {}
   try {
