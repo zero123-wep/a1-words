@@ -3942,8 +3942,9 @@ function stats() {
       const isM = m.recall >= MASTERY.recall && m.produce >= MASTERY.produce && m.box >= MASTERY.box;
       /* b224: «بدأتها» = كلمة لمسها فعلاً (إجابة/مراجعة) — مش مجرد إنها اتزرعت في القايمة
          لما الوحدة تتفتح. ده كان بيخلّي started = ٤٠ وكلمة «بدأتها ٠» في نفس الوقت. */
-      /* b225: seen = ظهرت على الشاشة مرة — مش إنه بدأها. الإجابة الفعلية بس. */
-      const touched = !!(m.recall || m.produce || m.box > 0 || m.ok || m.bad);
+      /* b227: قرار المستخدم — «بدأتها» = أول ما المنصة تعرضها في جلسة حقيقية (تعليم أو تدريب).
+         رقم بيفضل ٠ بعد جلسة تعليم ١٠ كلمات = رقم مكسور. */
+      const touched = !!(m.seen || m.recall || m.produce || m.box > 0 || m.ok || m.bad);
       if (touched) started++;
       if (isM) mastered++;
       else if (touched) working++;
@@ -14139,7 +14140,8 @@ function screenProgress() {
   const strong = withAcc[0];
   const weak = withAcc.length > 1 ? withAcc[withAcc.length - 1] : null;
   const w = prWordStats();
-  const totalDrills = rows.reduce((n, r) => n + r.drills, 0);
+  /* b227: لو drills مش رقم في صف، الـreduce كان بيرجّع NaN فالخانة تطلع فاضية */
+  const totalDrills = rows.reduce((n, r) => n + (Number(r && r.drills) || 0), 0);
   const started = w.started, mastered = w.mastered, rest = Math.max(0, w.total - started);
   const lv = levelOf(S.xp || 0);
   const days = [];
@@ -20506,10 +20508,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.505';
+const APP_VER = '5.506';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'daf859d';
+const BUILD_SHA = 'd024e4d';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

@@ -5661,12 +5661,12 @@ check('b224/٥٩: الشارات كلها من stats() وقايمة واحدة',
   return 'مصدر واحد للشارات';
 });
 
-check('b225/٦٠: seen مش «بدأها» + لابل دروس المهارات', () => {
+check('b227/٦٠: «بدأتها» = seen + إجابة + لابل دروس المهارات', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const i = src.indexOf('function stats()');
   const fn = src.slice(i, src.indexOf('function progressCard()'));
-  assert(fn.indexOf('m.seen ||') < 0, 'seen لسه بيتحسب تفاعل');
-  assert(fn.indexOf('m.recall || m.produce || m.box > 0 || m.ok || m.bad') >= 0, 'شرط التفاعل مش واضح');
+  /* b227: قرار المستخدم — seen بيتحسب «بدأها» (جلسة التعليم = بداية حقيقية) */
+  assert(fn.indexOf('m.seen || m.recall || m.produce || m.box > 0 || m.ok || m.bad') >= 0, 'شرط التفاعل مش شامل');
   assert(src.indexOf('دروس المهارات ${_n(doneN)}') >= 0, 'لابل دروس المهارات مش واضح');
   return 'seen مش تفاعل';
 });
