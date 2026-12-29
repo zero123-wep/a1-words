@@ -3653,7 +3653,9 @@ check('b78-د: شاشة التصحيح بتعرض الجملتين بتعليم 
 check('b79: سقف ٦ رسايل في أي نداء محادثة (نظام ≤٢ + تاريخ ٤)', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(src.indexOf('const hist = TALK.msgs.slice(-4)') >= 0, 'التاريخ لسه ٦ رسايل');
-  assert(/while \(msgs\.length > 6\) msgs\.splice/.test(src), 'مفيش سقف صارم ٦');
+  /* b327: السقف القديم (٦) كان بيقص نص البرومبت التاني — بقى ٨ وبرسايل النظام محمية */
+  assert(/while \(msgs\.length > 8\)/.test(src), 'مفيش سقف صارم ٨');
+  assert(/const _h = msgs\.findIndex\(\(m\) => m\.role !== 'system'\)/.test(src), 'القص لسه ممكن ياخد رسالة نظام');
   const g = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
   assert(/sysParts\(sysA\)/.test(g), 'النظام مش متقسّم');
   return '≤٦';
@@ -6628,4 +6630,16 @@ check('b326: معمل النطق مش أول ٣٠ من أول ٣ وحدات، و
   assert(src.split('pronPick(30)').length - 1 >= 4, 'مش كل المسارات بتستخدم pronPick');
   assert(/if \(h === 'chat'\) return \{ name: 'talk' \}/.test(src), '#/chat لسه ٤٠٤');
   return '٤ مسارات + تحويل #/chat';
+});
+
+/* ---------- b327: نص البرومبت التاني (THE ASK LINE) مايتقصش ---------- */
+check('b327: القص بياخد أقدم رسالة تاريخ — مش نص البرومبت', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('msgs.splice(msgs.length > 2 ? 1 : 0, 1)') < 0, 'القص القديم لسه موجود');
+  const at = src.indexOf('while (msgs.length > 8)');
+  assert(at > 0, 'مفيش السقف الجديد');
+  const seg = src.slice(at, at + 260);
+  assert(seg.indexOf("m.role !== 'system'") > 0, 'الحماية مش بتستثني رسايل النظام');
+  assert(src.indexOf('THE ASK LINE') > 0, 'برومبت السؤال مش موجود أصلًا');
+  return 'النظام محمي · القص من التاريخ';
 });

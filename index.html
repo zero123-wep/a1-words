@@ -18853,8 +18853,15 @@ function talkSend() {
     }
   } catch (e) { failNote('تعليمات التصحيح', e); }
   hist.forEach((m) => msgs.push(m));
-  /* b79: سقف صارم — ٦ رسايل في أي نداء (توكنز أقل = حصة أطول) */
-  while (msgs.length > 6) msgs.splice(msgs.length > 2 ? 1 : 0, 1);
+  /* b327: القص ده كان بيشيل index ١ — وده نص البرومبت التاني، اللي فيه THE ASK LINE
+     و«كل رد لازم ينتهي بسؤال». coachContext مش فاضي أبدًا، فالمجموع ٧ والقص بيحصل كل مرة،
+     والموديل بيشوف برومبت من غير سؤال. دلوقتي رسايل الـsystem كلها محمية،
+     والقص بياخد أقدم رسالة في تاريخ المحادثة. السقف ٨ (المزوّد بيرفض أكتر). */
+  while (msgs.length > 8) {
+    const _h = msgs.findIndex((m) => m.role !== 'system');
+    if (_h < 0 || _h === msgs.length - 1) break;
+    msgs.splice(_h, 1);
+  }
   aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, single: true }).then(async (raw) => {
     /* b100: المحادثة رجعت — دلوقتي بس يبدأ نداء التصحيح */
     try { if (_chatDone) _chatDone(); } catch (e0) {}
@@ -22322,10 +22329,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.602';
+const APP_VER = '5.603';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '5ca20b5';
+const BUILD_SHA = '92f60eb';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
