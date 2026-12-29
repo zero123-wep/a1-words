@@ -5762,3 +5762,16 @@ check('b228/٦٦: مفيش رد كوتش متألّف — الفشل بيتقا�
   assert(src.indexOf('(Date.now() - at) > 8000') >= 0, 'الووتش دوج لسه ٢٠ ثانية');
   return 'فشل صريح في ٨ ثواني';
 });
+
+check('b229/٦٧: كارت المدرّس بيعرض الرد والسؤال — مش السؤال بدل الرد', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function chatSkinHtml(');
+  const fn = src.slice(i, i + 9000);
+  assert(fn.indexOf("const teacherSay = (c.lastA && String(c.lastA.say || '').trim())") >= 0, 'الرد مش بياخد الأولوية');
+  assert(fn.indexOf('const teacherLine = teacherSay || teacherAsk;') >= 0, 'ترتيب الرد/السؤال غلط');
+  assert(fn.indexOf("(c.lastA.ask || c.lastA.say)") < 0, 'لسه بيعرض السؤال بدل الرد');
+  assert(fn.indexOf('arHtml') < 0, 'لسه بيرسم العربي في مكان واحد مش مربوط بالسطر');
+  assert(fn.indexOf('c.lastA.arFor !== (_arScope') >= 0, 'العربي مش بيتحقق من الربط');
+  assert((fn.match(/\$\{askHtml\}/g) || []).length >= 2, 'سطر السؤال مش في الكارت');
+  return 'رد + ترجمته + سؤال';
+});

@@ -19248,10 +19248,19 @@ function avChip(txt, size, cur) {
 }
 function chatSkinHtml(n, c) {
   const t = c.t;
-  const teacherLine = (c.lastA && (c.lastA.ask || c.lastA.say)) || (c.greet ? c.greet.en : '');
-  /* b146: سطر العربي يظهر تحت أي شكل للسؤال — كارت أو سؤال كبير */
-  const arText = ((c.lastA && (c.lastA.ar || c.lastA.arAsk || c.lastA.arSay)) || (c.greet && c.greet.ar) || '').trim();
-  const arHtml = arText ? `<div class="tar" dir="rtl">${escH(arText)}</div>` : '';
+  /* b229: الكارت كان بيعرض السؤال بس (lastA.ask || lastA.say) — فرد المدرّس كان بيختفي
+     لما يكون فيه سؤال، والعربي (ترجمة الرد) يطلع جنب السؤال. دلوقتي الرد سطر والسؤال سطر. */
+  const teacherSay = (c.lastA && String(c.lastA.say || '').trim()) || (c.greet ? String(c.greet.en || '').trim() : '');
+  const teacherAsk = (c.lastA && String(c.lastA.ask || '').trim()) || '';
+  const teacherLine = teacherSay || teacherAsk;
+  const _arScope = (c.lastA && c.lastA.arScope === 'ask') ? 'ask' : 'say';
+  let _arOne = ((c.lastA && String(c.lastA.ar || '').trim()) || (c.greet && String(c.greet.ar || '').trim()) || '').trim();
+  /* العربي مايتعرضش إلا لو مربوط بنص السطر اللي هو ترجمته */
+  if (_arOne && c.lastA && c.lastA.arFor != null && c.lastA.arFor !== (_arScope === 'ask' ? teacherAsk : teacherSay)) _arOne = '';
+  const arSay = (_arOne && _arScope === 'say') ? _arOne : '';
+  const arAsk = (_arOne && _arScope === 'ask') ? _arOne : '';
+  const arText = arSay || arAsk;
+  const askHtml = (teacherAsk && teacherSay) ? `<div class="ten" dir="ltr" style="margin-top:6px;color:var(--violet)">${escH(teacherAsk)}</div>` : '';
   const back = c.back;
   const avatar = avChip('A1', 32, true);
   const micRound = (h) => `<button data-callmic="1" style="width:${h}px;height:${h}px;border-radius:50%;background:var(--violet);color:#fff;border:0;display:grid;place-items:center;box-shadow:0 14px 28px -16px rgba(91,52,232,.9);font-family:inherit;flex:none" aria-label="اتكلم">${ico('mic', Math.round(h * 0.36))}</button>`;
@@ -19268,7 +19277,9 @@ function chatSkinHtml(n, c) {
         <div style="display:flex;align-items:center;gap:8px">${avatar}<div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${escH(String(t.en || t.ar || ''))}</span></div></div>
         ${(teacherLine || arText) ? `<div class="tbub">
           ${teacherLine ? `<div class="ten" dir="ltr">${escH(teacherLine)}</div>` : ''}
-          ${arHtml}
+          ${arSay ? `<div class="tar" dir="rtl">${escH(arSay)}</div>` : ''}
+          ${askHtml}
+          ${arAsk ? `<div class="tar" dir="rtl">${escH(arAsk)}</div>` : ''}
         </div>` : ''}
         ${c.bubbles}
         ${c.busyHtml}${c.help}
@@ -19281,8 +19292,8 @@ function chatSkinHtml(n, c) {
     return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
       ${header()}
       <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center">
-        <div class="en" dir="ltr" style="font-size:22px;font-weight:800;line-height:1.45;color:var(--ink)">${escH(teacherLine)}</div>
-        ${arHtml}
+        <div class="en" dir="ltr" style="font-size:22px;font-weight:800;line-height:1.45;color:var(--ink)">${escH(teacherLine)}${askHtml}</div>
+        ${arSay ? `<div class="tar" dir="rtl">${escH(arSay)}</div>` : ''}${arAsk ? `<div class="tar" dir="rtl">${escH(arAsk)}</div>` : ''}
         <div style="display:flex;flex-direction:column;gap:7px;align-items:center">
           ${tips.map((x) => `<span style="font-size:12.5px;font-weight:700;color:var(--ink2);background:var(--surface2);border-radius:var(--r-pill);padding:6px 13px">${escH(x)}</span>`).join('')}
         </div>
@@ -19299,8 +19310,8 @@ function chatSkinHtml(n, c) {
       <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 0 10px">
         <div class="card" style="padding:14px;border-radius:var(--r-row);border:1px solid var(--tint-violet-line);background:var(--surface);box-shadow:0 10px 24px -20px rgba(23,16,51,.5)">
           <div style="font-size:11.5px;font-weight:800;color:var(--violet);margin-bottom:4px">المدرّس</div>
-          <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left;line-height:1.5">${escH(teacherLine)}</div>
-          ${arHtml}
+          <div class="en" dir="ltr" style="font-size:16px;font-weight:700;text-align:left;line-height:1.5">${escH(teacherLine)}${askHtml}</div>
+          ${arSay ? `<div class="tar" dir="rtl">${escH(arSay)}</div>` : ''}${arAsk ? `<div class="tar" dir="rtl">${escH(arAsk)}</div>` : ''}
         </div>
         ${c.bubbles}${c.busyHtml}${c.help}
       </div>
@@ -19320,8 +19331,8 @@ function chatSkinHtml(n, c) {
       <div style="flex:1;display:flex;flex-direction:column;gap:12px">
         <div class="card" style="padding:16px;border:1px solid var(--tint-violet-line);background:var(--tint-violet)">
           <div style="font-size:11.5px;font-weight:800;color:var(--violet);margin-bottom:6px">سؤال المدرّس</div>
-          <div class="en" dir="ltr" style="font-size:18px;font-weight:800;text-align:left;line-height:1.45">${escH(teacherLine)}</div>
-          ${arHtml}
+          <div class="en" dir="ltr" style="font-size:18px;font-weight:800;text-align:left;line-height:1.45">${escH(teacherLine)}${askHtml}</div>
+          ${arSay ? `<div class="tar" dir="rtl">${escH(arSay)}</div>` : ''}${arAsk ? `<div class="tar" dir="rtl">${escH(arAsk)}</div>` : ''}
         </div>
         ${c.bubbles}${c.busyHtml}${c.help}
       </div>
@@ -19336,8 +19347,8 @@ function chatSkinHtml(n, c) {
   return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
     <div style="background:linear-gradient(160deg,var(--tint-violet),var(--tint-mint));border-radius:0 0 var(--r-card) var(--r-card);padding:12px 14px 16px;margin:0 -14px">
       ${header()}
-      <div class="en" dir="ltr" style="font-size:19px;font-weight:800;text-align:left;line-height:1.45;color:var(--ink);margin-bottom:6px">${escH(teacherLine)}</div>
-      ${arHtml}
+      <div class="en" dir="ltr" style="font-size:19px;font-weight:800;text-align:left;line-height:1.45;color:var(--ink);margin-bottom:6px">${escH(teacherLine)}${askHtml}</div>
+      ${arSay ? `<div class="tar" dir="rtl">${escH(arSay)}</div>` : ''}${arAsk ? `<div class="tar" dir="rtl">${escH(arAsk)}</div>` : ''}
     </div>
     <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 0 10px">
       ${c.bubbles}${c.busyHtml}${c.help}
@@ -20558,10 +20569,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.507';
+const APP_VER = '5.508';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '25488ea';
+const BUILD_SHA = '5c507b6';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
