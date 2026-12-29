@@ -6943,6 +6943,442 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — a ولا an",
+    "source": "practice",
+    "instruction_ar": "حط a أو an في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I'm ___ girl.",
+      "answer": "a",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Are you ___ doctor?",
+      "answer": "a",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ dog eats an apple.",
+      "answer": "A",
+      "options": [
+       "A",
+       "An",
+       "The",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "A dog eats ___ apple.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ owl lives in a tree.",
+      "answer": "An",
+      "options": [
+       "A",
+       "An",
+       "The",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ old legend.",
+      "answer": "An",
+      "options": [
+       "A",
+       "An",
+       "The",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "A girl sees ___ elephant.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I have ___ evil twin.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "You think I'm ___ evil man.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I fell down ___ elevator shaft.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ University family.",
+      "answer": "A",
+      "options": [
+       "A",
+       "An",
+       "The",
+       "—"
+      ],
+      "hint_ar": "بتنطق «يونيفرسيتي» — صوت «ي» مش صوت متحرك."
+     },
+     {
+      "kind": "fill",
+      "q": "What ___ honor to be with you today.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ],
+      "hint_ar": "الـ h ساكتة، فالكلمة بتبدأ بصوت «أو»."
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — owl",
+      "answer": "An owl lives in a tree.",
+      "options": [
+       "A owl lives in a tree.",
+       "An owl lives in a tree.",
+       "An owl live in a tree.",
+       "A owl live in a tree."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — dog / apple",
+      "answer": "A dog eats an apple.",
+      "options": [
+       "A dog eats a apple.",
+       "An dog eats an apple.",
+       "A dog eats an apple.",
+       "An dog eats a apple."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — movie star",
+      "answer": "You are a movie star.",
+      "options": [
+       "You are an movie star.",
+       "You are a movie star.",
+       "You is a movie star.",
+       "You are a movie stars."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — police officer / bike",
+      "answer": "A police officer rides a bike.",
+      "options": [
+       "A police officer rides a bike.",
+       "An police officer rides a bike.",
+       "A police officer rides an bike.",
+       "An police officer rides an bike."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — evil twin",
+      "answer": "I have an evil twin.",
+      "options": [
+       "I have a evil twin.",
+       "I has an evil twin.",
+       "I have an evil twin.",
+       "I have an evil twins."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — old legend",
+      "answer": "An old legend.",
+      "options": [
+       "A old legend.",
+       "An old legend.",
+       "An old legends.",
+       "A old legends."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الكلمة اللي تبدأ بصوت متحرك تاخد إيه؟",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "مفيش أداة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "hour تاخد إيه؟",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "مفيش أداة"
+      ],
+      "hint_ar": "الـ h ساكتة، فالصوت بيبدأ بحركة."
+     },
+     {
+      "kind": "mcq",
+      "q": "uniform تاخد إيه؟",
+      "answer": "a",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "مفيش أداة"
+      ],
+      "hint_ar": "بتنطق «يونيفورم» — صوت «ي»."
+     },
+     {
+      "kind": "mcq",
+      "q": "x-ray تاخد إيه؟",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "مفيش أداة"
+      ],
+      "hint_ar": "بتنطق «إكس راي» — صوت «إ»."
+     },
+     {
+      "kind": "mcq",
+      "q": "الجمع stars بياخد إيه؟",
+      "answer": "مفيش أداة",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "مفيش أداة"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا بنت.",
+      "answer": "I'm a girl."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هل أنت طبيب؟",
+      "answer": "Are you a doctor?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كلب يأكل تفاحة.",
+      "answer": "A dog eats an apple."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بومة تعيش في شجرة.",
+      "answer": "An owl lives in a tree."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بنت ترى فيل.",
+      "answer": "A girl sees an elephant."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنت نجم سينمائي.",
+      "answer": "You are a movie star."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "I have an evil twin.",
+      "answer": "لدي توأم شرير."
+     },
+     {
+      "kind": "type",
+      "q": "A police officer rides a bike.",
+      "answer": "ضابط شرطة يركب دراجة."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: كلب يأكل تفاحة.",
+      "words": [
+       "A",
+       "dog",
+       "eats",
+       "an",
+       "apple."
+      ],
+      "answer": "A dog eats an apple."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: بومة تعيش في شجرة.",
+      "words": [
+       "An",
+       "owl",
+       "lives",
+       "in",
+       "a",
+       "tree."
+      ],
+      "answer": "An owl lives in a tree."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنت نجم سينمائي.",
+      "words": [
+       "You",
+       "are",
+       "a",
+       "movie",
+       "star."
+      ],
+      "answer": "You are a movie star."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: بنت ترى فيل.",
+      "words": [
+       "A",
+       "girl",
+       "sees",
+       "an",
+       "elephant."
+      ],
+      "answer": "A girl sees an elephant."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: عندي توأم شرير.",
+      "words": [
+       "I",
+       "have",
+       "an",
+       "evil",
+       "twin."
+      ],
+      "answer": "I have an evil twin."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "كمّل واجب الكتاب.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I want to be ..... engineer.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "This man is ..... actor.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "type",
+      "q": "..... police officer wears ..... uniform.",
+      "answer": "A police officer wears a uniform.",
+      "hint_ar": "أول أداة للفاعل، والتانية لكلمة uniform."
+     }
+    ]
    }
   ],
   "extras": [],
@@ -7148,6 +7584,414 @@
       "q": "ذلك منزل كبير",
       "options": [],
       "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — this ولا that",
+    "source": "practice",
+    "instruction_ar": "حط this أو that في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "___ is a ring. (هذه خاتم)",
+      "answer": "This",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is an umbrella. (تلك شمسية)",
+      "answer": "That",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ tea is delicious. (هذا الشاي لذيذ)",
+      "answer": "This",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ car is there for your protection. (تلك السيارة)",
+      "answer": "That",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ boy will die. (ذلك الولد)",
+      "answer": "That",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I like ___ kid. (ذلك الولد)",
+      "answer": "that",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Let me kill ___ witch. (هذه الساحرة)",
+      "answer": "this",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I need ___ man now. (هذا الرجل)",
+      "answer": "this",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Look at ___ cat. (تلك القطة)",
+      "answer": "that",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "You see ___ picture? (تلك الصورة)",
+      "answer": "that",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "معنى «تلك شمسية» — اختار الجملة.",
+      "answer": "That is an umbrella.",
+      "options": [
+       "This is an umbrella.",
+       "Those are umbrellas.",
+       "That is an umbrella.",
+       "These are umbrellas."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «هذا صندوق» — اختار الجملة.",
+      "answer": "This is a box.",
+      "options": [
+       "That is a box.",
+       "This is a box.",
+       "These are boxes.",
+       "Those are boxes."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «يعجبني ذلك الكتاب» — اختار الجملة.",
+      "answer": "I like that book.",
+      "options": [
+       "I like these books.",
+       "I like this book.",
+       "I like those books.",
+       "I like that book."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «هذا كتاب إنجليزي» — اختار الجملة.",
+      "answer": "This is an English book.",
+      "options": [
+       "That is an English book.",
+       "This is an English book.",
+       "This is a English book.",
+       "That is a English book."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «هذا زجاج نقي» — اختار الجملة.",
+      "answer": "This is pure glass.",
+      "options": [
+       "This is pure glass.",
+       "That is pure glass.",
+       "These are pure glass.",
+       "Those are pure glass."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «أنا لا أعرف هذه البنت» — اختار الجملة.",
+      "answer": "I don't know this girl.",
+      "options": [
+       "I don't know that girl.",
+       "I don't know those girls.",
+       "I don't know this girl.",
+       "I don't know these girl."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "This بتستخدم للمفرد ...",
+      "answer": "القريب",
+      "options": [
+       "القريب",
+       "البعيد",
+       "الجمع القريب",
+       "الجمع البعيد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "That معناها إيه؟",
+      "answer": "ذلك / تلك",
+      "options": [
+       "هذا / هذه",
+       "ذلك / تلك",
+       "هؤلاء",
+       "أولئك"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«This is a ring.» معناها إيه؟",
+      "answer": "هذه خاتم.",
+      "options": [
+       "هذه الخاتم.",
+       "هذه خاتم.",
+       "تلك خاتم.",
+       "هذا خاتم."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "إيه الفرق بين «This flower.» و«This is a flower.»؟",
+      "answer": "الأولى اسم بس والتانية جملة كاملة",
+      "options": [
+       "مفيش فرق",
+       "الأولى اسم بس والتانية جملة كاملة",
+       "الاتنين غلط",
+       "التانية اسم بس"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هذه خاتم.",
+      "answer": "This is a ring."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: تلك شمسية.",
+      "answer": "That is an umbrella."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هذه الوردة.",
+      "answer": "This flower."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: تلك الشمسية.",
+      "answer": "That umbrella."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هذا الشاي لذيذ.",
+      "answer": "This tea is delicious."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هل ترى تلك الصورة؟",
+      "answer": "You see that picture?"
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "This is pure glass.",
+      "answer": "هذا زجاج نقي."
+     },
+     {
+      "kind": "type",
+      "q": "Leave that dog here.",
+      "answer": "اترك ذلك الكلب هنا."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: هذه خاتم.",
+      "words": [
+       "This",
+       "is",
+       "a",
+       "ring."
+      ],
+      "answer": "This is a ring."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: تلك شمسية.",
+      "words": [
+       "That",
+       "is",
+       "an",
+       "umbrella."
+      ],
+      "answer": "That is an umbrella."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: هذا الشاي لذيذ.",
+      "words": [
+       "This",
+       "tea",
+       "is",
+       "delicious."
+      ],
+      "answer": "This tea is delicious."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: يعجبني هذا الكتاب.",
+      "words": [
+       "I",
+       "like",
+       "this",
+       "book."
+      ],
+      "answer": "I like this book."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: انظر إلى تلك القطة.",
+      "words": [
+       "Look",
+       "at",
+       "that",
+       "cat."
+      ],
+      "answer": "Look at that cat."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "كمّل واجب الكتاب.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Look at ___ bus. (انظر إلى ذلك الأوتوبيس)",
+      "answer": "that",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I like ___ laptop. (يعجبني هذا اللاب توب)",
+      "answer": "this",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is a beautiful tree. (هذه شجرة جميلة)",
+      "answer": "This",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is a big house. (ذلك منزل كبير)",
+      "answer": "That",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
      }
     ]
    }
@@ -7398,6 +8242,406 @@
       "q": "هؤلاء يكونوا أرانب (Rabbits)",
       "options": [],
       "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — these ولا those",
+    "source": "practice",
+    "instruction_ar": "حط these أو those في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "___ are my cars. (هؤلاء سياراتي)",
+      "answer": "These",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ are my friends. (أولئك أصدقائي)",
+      "answer": "Those",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ are flowers. (هؤلاء ورود)",
+      "answer": "These",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ flowers. (هؤلاء الورود)",
+      "answer": "These",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ trees. (أولئك الأشجار)",
+      "answer": "Those",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "You see ___ guys? (هؤلاء الأشخاص)",
+      "answer": "these",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Cross ___ rocks. (أولئك الصخور)",
+      "answer": "those",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ are for you. (هؤلاء لك)",
+      "answer": "These",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة معناها اللي في السؤال.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "معنى «أولئك أصدقائي» — اختار الجملة.",
+      "answer": "Those are my friends.",
+      "options": [
+       "These are my friends.",
+       "Those are my friends.",
+       "That is my friend.",
+       "This is my friend."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «هؤلاء هواتف» — اختار الجملة.",
+      "answer": "These are phones.",
+      "options": [
+       "Those are phones.",
+       "This is a phone.",
+       "These are phones.",
+       "That is a phone."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «أولئك جدد» — اختار الجملة.",
+      "answer": "Those are new.",
+      "options": [
+       "These are new.",
+       "That is new.",
+       "Those is new.",
+       "Those are new."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «هؤلاء أناس كهف» — اختار الجملة.",
+      "answer": "These are cave people.",
+      "options": [
+       "These are cave people.",
+       "Those are cave people.",
+       "This is a cave person.",
+       "That is a cave person."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «اعبر أولئك الصخور» — اختار الجملة.",
+      "answer": "Cross those rocks.",
+      "options": [
+       "Cross these rocks.",
+       "Cross that rock.",
+       "Cross those rocks.",
+       "Cross this rock."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "معنى «أغلق أولئك الستائر» — اختار الجملة.",
+      "answer": "Close those blinds.",
+      "options": [
+       "Close those blinds.",
+       "Close these blinds.",
+       "Close that blind.",
+       "Close this blind."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "These بتستخدم للجمع ...",
+      "answer": "القريب",
+      "options": [
+       "القريب",
+       "البعيد",
+       "المفرد القريب",
+       "المفرد البعيد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Those معناها إيه؟",
+      "answer": "أولئك",
+      "options": [
+       "هؤلاء",
+       "أولئك",
+       "هذا",
+       "ذلك"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«These are flowers.» معناها إيه؟",
+      "answer": "هؤلاء ورود.",
+      "options": [
+       "هؤلاء الورود.",
+       "هؤلاء ورود.",
+       "أولئك ورود.",
+       "هذا وردة."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«Those trees.» معناها إيه؟",
+      "answer": "أولئك الأشجار.",
+      "options": [
+       "أولئك الأشجار.",
+       "أولئك أشجار.",
+       "هؤلاء الأشجار.",
+       "ذلك الشجر."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هؤلاء سياراتي.",
+      "answer": "These are my cars."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أولئك أصدقائي.",
+      "answer": "Those are my friends."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هؤلاء الورود.",
+      "answer": "These flowers."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أولئك الأشجار.",
+      "answer": "Those trees."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هؤلاء هواتف.",
+      "answer": "These are phones."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أولئك حواسيب آلية.",
+      "answer": "Those are computers."
+     }
+    ]
+   },
+   {
+    "title_ar": "كوّن جملة كاملة",
+    "source": "practice",
+    "instruction_ar": "كوّن جملة كاملة من الكلمة اللي في السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Doctors",
+      "answer": "Those are doctors."
+     },
+     {
+      "kind": "type",
+      "q": "Clowns",
+      "answer": "Those are clowns."
+     },
+     {
+      "kind": "type",
+      "q": "Scientists",
+      "answer": "These are scientists."
+     },
+     {
+      "kind": "type",
+      "q": "Bananas",
+      "answer": "These are bananas."
+     },
+     {
+      "kind": "type",
+      "q": "Rings",
+      "answer": "These are rings."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: هؤلاء سياراتي.",
+      "words": [
+       "These",
+       "are",
+       "my",
+       "cars."
+      ],
+      "answer": "These are my cars."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أولئك أصدقائي.",
+      "words": [
+       "Those",
+       "are",
+       "my",
+       "friends."
+      ],
+      "answer": "Those are my friends."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: هؤلاء لك.",
+      "words": [
+       "These",
+       "are",
+       "for",
+       "you."
+      ],
+      "answer": "These are for you."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أولئك حواسيب آلية.",
+      "words": [
+       "Those",
+       "are",
+       "computers."
+      ],
+      "answer": "Those are computers."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "كمّل واجب الكتاب.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Draw ___ bats. (ارسم هؤلاء الوطاويط)",
+      "answer": "these",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ are my clothes. (أولئك يكونوا ملابسي)",
+      "answer": "Those",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I like ___ colorful birds. (يعجبني أولئك الطيور)",
+      "answer": "those",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Give me ___ drums. (اعطني أولئك الطبول)",
+      "answer": "those",
+      "options": [
+       "this",
+       "that",
+       "these",
+       "those"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ are rabbits. (هؤلاء يكونوا أرانب)",
+      "answer": "These",
+      "options": [
+       "This",
+       "That",
+       "These",
+       "Those"
+      ]
      }
     ]
    }
@@ -28603,33 +29847,53 @@
   "exercises": [],
   "extras": [
    {
+    "title_ar": "Has / Have",
+    "page": 1,
     "note": "Has لوصف المفرد، Have لوصف الجمع."
    },
    {
+    "title_ar": "Drink / Hard و Difficult",
+    "page": 1,
     "note": "Drink — يشرب / مشروب"
    },
    {
+    "title_ar": "Drink / Hard و Difficult",
+    "page": 1,
     "note": "Hard / Difficult — صعب، ولا يوجد أي فرق بينهما"
    },
    {
+    "title_ar": "’s للملكية و Children / Kids",
+    "page": 2,
     "note": "’s للملكية (الخاص بـ ـ ــ)\nMichael’s book — كتاب مايكل (الكتاب الخاص بمايكل)"
    },
    {
+    "title_ar": "’s للملكية و Children / Kids",
+    "page": 2,
     "note": "Children — أطفال (تستخدم في الكلام الرسمي - الغير رسمي)\nKids — أطفال (تستخدم في الكلام الغير رسمي)"
    },
    {
+    "title_ar": "’s للملكية و Children / Kids",
+    "page": 2,
     "note": "in red — الذي يرتدي أحمر"
    },
    {
+    "title_ar": "Long / Tall و Many / Much / A few / A little",
+    "page": 3,
     "note": "Long — طويل (طول أفقي)\nTall — طويل (طول رأسي)"
    },
    {
+    "title_ar": "Long / Tall و Many / Much / A few / A little",
+    "page": 3,
     "note": "Many — العديد من\nA few — العدد القليل من\nMuch — الكمية الكثيرة من\nA little — الكمية الصغيرة من"
    },
    {
+    "title_ar": "super / very وأمثلة بدون ترجمة",
+    "page": 4,
     "note": "super — جداً - للغاية (تستخدم للمبالغة)\nvery — جداً"
    },
    {
+    "title_ar": "super / very وأمثلة بدون ترجمة",
+    "page": 4,
     "note": "أمثلة مطبوعة بدون ترجمة في الكتاب:\nThe book is thin.\nThe book is thick.\nThe man is fat.\nThe man is thin."
    }
   ],
@@ -28843,27 +30107,43 @@
   "exercises": [],
   "extras": [
    {
+    "title_ar": "Don’t / Doesn’t",
+    "page": 1,
     "note": "Doesn’t لوصف المفرد، Don’t لوصف الجمع."
    },
    {
+    "title_ar": "for breakfast / lunch / dinner و soy milk",
+    "page": 1,
     "note": "for breakfast — على الإفطار\nfor lunch — على الغداء\nfor dinner — على العشاء"
    },
    {
+    "title_ar": "for breakfast / lunch / dinner و soy milk",
+    "page": 1,
     "note": "soy milk أو soybean milk — لبن الصويا"
    },
    {
+    "title_ar": "chop و أنواع الفلفل",
+    "page": 2,
     "note": "chop — يقطع بالسكين"
    },
    {
+    "title_ar": "chop و أنواع الفلفل",
+    "page": 2,
     "note": "Green pepper — Yellow pepper — Red pepper (أنواع الفلفل الرومي، مطبوعة تحت Pepper بدون ترجمة منفصلة)"
    },
    {
+    "title_ar": "chop و أنواع الفلفل",
+    "page": 2,
     "note": "Chili pepper — الفلفل الحار/القرون\nchilies — التوابل الحارة (الشطة)"
    },
    {
+    "title_ar": "it وعائده",
+    "page": 3,
     "note": "it — عائده على كلمة (السبانخ)"
    },
    {
+    "title_ar": "for breakfast / lunch / dinner و soy milk",
+    "page": 1,
     "note": "جملة مطبوعة بدون ترجمة: I don’t like soybean milk."
    }
   ],
@@ -28947,6 +30227,20 @@
     "count": 4,
     "page": 6,
     "interactive": true
+   },
+   {
+    "kind": "other",
+    "title_ar": "أول يوم في الأسبوع في دول الغرب",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "جمل مطبوعة بدون ترجمة",
+    "count": 1,
+    "page": 5,
+    "interactive": false
    }
   ],
   "words": [
@@ -29175,27 +30469,43 @@
   ],
   "extras": [
    {
+    "title_ar": "There is / There are",
+    "page": 2,
     "note": "There is لوصف المفرد، There are لوصف الجمع."
    },
    {
+    "title_ar": "صوت الثاء في الأرقام الترتيبية",
+    "page": 1,
     "note": "صوت الثاء هو Th — من أول الترتيب الرابع هنضيف صوت الثاء\nFour — Fourth\nSeven — Seventh\nNine — Ninth\nTen — Tenth"
    },
    {
+    "title_ar": "صوت الثاء في الأرقام الترتيبية",
+    "page": 1,
     "note": "ولكن تهجئة هذه الأرقام تختلف قليلاً\nFive — Fifth\nEight — Eighth\nNine — Ninth\nTwelve — Twelfth\nTwenty — Twentieth"
    },
    {
+    "title_ar": "أول يوم في الأسبوع في دول الغرب",
+    "page": 3,
     "note": "يوم الإثنين هو أول يوم في الأسبوع في دول الغرب."
    },
    {
+    "title_ar": "Which و first / last",
+    "page": 4,
     "note": "Which — أي، وعندما نضعها مكان الإجابة تكون سؤال"
    },
    {
+    "title_ar": "Which و first / last",
+    "page": 4,
     "note": "first — الأول\nlast — الأخير"
    },
    {
+    "title_ar": "الحرف الكبير في الأيام والشهور",
+    "page": 7,
     "note": "أول حرف في أيام الأسبوع أو شهور السنة يكون كبتل (حرف كبير) لأنهم أسماء أعلام (Proper Nouns)."
    },
    {
+    "title_ar": "جمل مطبوعة بدون ترجمة",
+    "page": 5,
     "note": "جمل مطبوعة بدون ترجمة في الكتاب:\nWhich is the second month of the year?\nFebruary is the second month of the year.\nWhich is the third month of the year?\nMarch is the third month of the year.\nWhich is the fourth day of the week?\nThursday is the fourth day of the week.\nWhich is the last month of the year?\nDecember is the last month of the year."
    }
   ],

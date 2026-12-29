@@ -1440,7 +1440,22 @@ document.addEventListener('click', (e) => {
     bookOpenJudge(_k);
     return;
   }
-  /* b301: التلميح بضغطة، أو لوحده بعد محاولة غلط — مش من الأول */
+  /* b302: اختيار أو كلمة من الكتاب بتتحط في الخانة بدوسة */
+  if ((b = e.target.closest('[data-boopt]'))) {
+    const _el = document.getElementById(boInId(b.dataset.boopt));
+    if (_el) { _el.value = String(b.dataset.opt || ''); _el.focus(); }
+    return;
+  }
+  if ((b = e.target.closest('[data-bowordpick]'))) {
+    const _el = document.getElementById(boInId(b.dataset.bowordpick));
+    if (_el) {
+      const cur = String(_el.value || '').trim();
+      _el.value = cur ? (cur + ' ' + String(b.dataset.w || '')) : String(b.dataset.w || '');
+      _el.focus();
+    }
+    return;
+  }
+    /* b301: التلميح بضغطة، أو لوحده بعد محاولة غلط — مش من الأول */
   if ((b = e.target.closest('[data-bohint]'))) {
     const _k = b.dataset.bohint;
     const _st = bookOpenGet(_k) || {};
@@ -12667,6 +12682,16 @@ function bookPanels(id) {
     if (!_has(sec.kind, sec, _o)) return;
     out.push({ kind: sec.kind, title_ar: sec.title_ar, count: sec.count, page: sec.page, idx: i, oIdx: sec.kind === 'other' ? _o : -1, no_auto_number: sec.no_auto_number === true || sec.no_auto_number === 1 });
   });
+  /* b302: أقسام practice جاية في exercises بس وملهاش صف في sections — الخانة بتتولّد من exercises
+     نفسها بترتيبها، فترتيب الواجب الأصلي مايتغيّرش والتمارين الزيادة بتظهر بعده. */
+  const _exList = (L.exercises || []);
+  let _exSec = 0;
+  (L.sections || []).forEach((sec) => { if (sec && sec.kind === 'exercise') _exSec++; });
+  for (let _n = _exSec; _n < _exList.length; _n++) {
+    const _e = _exList[_n] || {};
+    if (!(_e.items || []).length) continue;
+    out.push({ kind: 'exercise', title_ar: _e.title_ar || 'تدريب', page: _e.page, idx: -1, oIdx: -1, exIdx: _n });
+  }
   /* b280: خانة «تمارين تفاعلية» كانت بتولّد اختيار من متعدد بإجابة مخترعة — ممنوع بالحرف.
      اتشالت من الخانات، والتمارين المفتوحة (exercise) هي اللي بتقيّمها الكوتش. */
   if (L._bankPanel === 1 && ((L.words || []).length || (L.sentences || []).length)) out.push({ kind: 'bank', title_ar: 'تمارين تفاعلية من الدرس' });
@@ -12723,7 +12748,9 @@ function bookOpenJudge(k) {
   /* b291: الكتاب مطبوع فيه الإجابة → مقارنة محلية، من غير أي نداء موديل. */
   const _ans = String(it.answer == null ? '' : it.answer).trim();
   if (_ans) {
+    /* b302: تطبيع واحد للمقارنة المحلية — تشكيل وعلامات نهائية ومسافات زيادة */
     const _n = (x) => String(x || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
       .replace(/[.,;:!?'"()\[\]{}«»…—–-]/g, ' ').replace(/\s+/g, ' ').trim();
     const _alts = _ans.split(/[|\/]/).map(_n).filter(Boolean);
     const _ok = _alts.indexOf(_n(said)) >= 0;
@@ -12882,8 +12909,12 @@ function bookPanelBody(L, panel, n, id) {
          الكوتش كان بيحكم على سؤال فاضي. الكلمات بتتعرض مخلوطة، والبنك والسؤال كمان. */
       const _words = Array.isArray(it.words) ? it.words : [];
       const _bank = Array.isArray(it.bank) ? it.bank : [];
+      /* b302: كلمات الترتيب بتتضغط بالترتيب في الخانة (لما البند له إجابة) */
+      const _pickW = !!String(it.answer == null ? '' : it.answer).trim();
       const wordsHtml = _words.length
-        ? `<div class="boopts" dir="ltr">${orderShuffle(_words, key).map((x) => `<span>${escH(x.w)}</span>`).join('')}</div>`
+        ? `<div class="boopts" dir="ltr">${orderShuffle(_words, key).map((x) => (_pickW
+          ? `<span class="bopt pick" role="button" tabindex="0" data-bowordpick="${escH(key)}" data-w="${escH(String(x.w))}">${escH(x.w)}</span>`
+          : `<span>${escH(x.w)}</span>`)).join('')}</div>`
         : '';
       const bankHtml = _bank.length
         ? `<div class="boopts" dir="ltr">${_bank.map((w) => `<span>${escH(w)}</span>`).join('')}</div>`
@@ -12896,8 +12927,12 @@ function bookPanelBody(L, panel, n, id) {
       const _revealed = !!st.say || !!st.fail;
       const _hasOpts = (it.options || []).length > 0;
       /* b293: أي options في المحتوى مطبوعة في الكتاب → بتتعرض قبل الإجابة. مفيش خيارات بنولّدها. */
+      /* b302: الاختيارات في بند له إجابة مطبوعة بقت أزرار بتكتب الإجابة في الخانة */
+      const _pick = !!String(it.answer == null ? '' : it.answer).trim();
       const opts = _hasOpts
-        ? `<div class="boopts">${(it.options || []).map((o) => `<span dir="ltr">${escH(o)}</span>`).join('')}</div>`
+        ? `<div class="boopts">${(it.options || []).map((o) => (_pick
+          ? `<span class="bopt pick" role="button" tabindex="0" dir="ltr" data-boopt="${escH(key)}" data-opt="${escH(String(o))}">${escH(o)}</span>`
+          : `<span dir="ltr">${escH(o)}</span>`)).join('')}</div>`
         : '';
       /* b279: إجابة التمرين نفسها كانت بتتسمى «مثال من الكتاب» — الكتاب مفيهوش إجابات مطبوعة */
       const printed = (it.answer && _revealed && !st.local) ? `<div class="boprint">إجابة نموذجية: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
@@ -12912,9 +12947,9 @@ function bookPanelBody(L, panel, n, id) {
       const _itEx = String(it.printed_example || '').trim();
       const itExHtml = _itEx ? `<div class="boprint">مثال مطبوع: <span dir="ltr">${escH(_itEx)}</span></div>` : '';
       const _hint = String(it.hint_ar || '').trim();
-      const _hintOn = !!(_hint && (_revealed || st.hint));
+      const _hintOn = !!(_hint && (_revealed || (!_pick && st.hint)));
       const hintHtml = _hintOn ? `<div class="boprint">تلميح: ${mixHtml(_hint)}</div>` : '';
-      const hintBtn = (_hint && !_hintOn) ? `<button class="bbtn ghost" data-bohint="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">تلميح</button>` : '';
+      const hintBtn = (_hint && !_hintOn && !_pick) ? `<button class="bbtn ghost" data-bohint="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">تلميح</button>` : '';
       const fb = st.busy ? '<div class="bofb wait">…</div>'
         : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
@@ -19928,7 +19963,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.575';
+const APP_VER = '5.576';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
