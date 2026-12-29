@@ -5375,3 +5375,15 @@ check('b204/الملخص: «دقة اللي جاوبته» + النسبة معز
   assert(src.indexOf("'<bdi dir=\"ltr\" style=\"unicode-bidi:isolate\">' + fmt(acc) + '%</bdi>'") >= 0, 'النسبة مش معزولة');
   return 'ليبل واضح + «٢٠%» بالترتيب الصح';
 });
+
+/* ===== b206 ===== */
+check('b206/حركة المربعات فوق كارت الملخص اتشالت', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function burst()');
+  assert(i >= 0, 'الدالة مش موجودة');
+  const body = src.slice(i, src.indexOf('\nfunction ', i + 10));
+  assert(body.indexOf('appendChild') < 0, 'لسه بيرسم عناصر');
+  assert(body.indexOf('animate(') < 0, 'لسه فيه حركة');
+  assert(body.indexOf('position:fixed') < 0 && body.indexOf('position: fixed') < 0, 'لسه فيه عنصر ثابت فوق الشاشة');
+  return 'الكارت مش مغطّي';
+});
