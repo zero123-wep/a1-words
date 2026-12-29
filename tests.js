@@ -789,6 +789,108 @@ check('b252: فيديو الدرس facade — مفيش iframe قبل الدوس�
   return 'صورة + زرار · iframe بعد الدوسة بس';
 });
 
+/* ===== وضع الشغل: كل شاشة وكل قايمة بتعرض وضعها بس (الكتاب ↔ المنصة) =====
+   المصدر الوحيد: inBookMode / wordInMode / sentInMode / bookWordRows (app.js). */
+function modeAppSrc() { return fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'); }
+function modeGames() { return fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8'); }
+function modeEval() {
+  const a = modeAppSrc();
+  const body = ['isBookSentId', 'isBookWordRow', 'wordInMode', 'sentInMode'].map((n) => grabFn(a, n)).join('\n');
+  return (book, zb) => new Function('inBookMode', 'zeroBankIds', body + '\nreturn { wordInMode, sentInMode, isBookWordRow, isBookSentId };')(() => book, () => zb || {});
+}
+check('mode: المساعد الموحّد موجود ومعرّف مرة واحدة', () => {
+  const a = modeAppSrc();
+  ['inBookMode', 'isBookSentId', 'isBookWordRow', 'wordInMode', 'sentInMode', 'bookWordRows'].forEach((n) => {
+    const c = (a.match(new RegExp('function ' + n + '\\(')) || []).length;
+    assert(c === 1, 'الدالة ' + n + ' لازم تتعرّف مرة واحدة — عددها ' + c);
+  });
+  return 'inBookMode · wordInMode · sentInMode · bookWordRows';
+});
+check('mode: كلمة المنصة مش بتظهر في وضع الكتاب، وكلمة الكتاب مش بتظهر في المنصة', () => {
+  const f = modeEval();
+  const pl = f(false), bk = f(true);
+  const plat = { id: 3, en: 'cat', ar: 'قطة' };
+  const book = { id: 'bw:L1:dog', en: 'dog', ar: 'كلب', book: true, src: 'كتاب' };
+  const zeroRow = { id: 'b:L1:0', en: 'hat', ar: 'قبعة' };
+  assert(pl.wordInMode(plat) === true, 'كلمة المنصة لازم تبان في المنصة');
+  assert(bk.wordInMode(plat) === false, 'كلمة المنصة ظهرت في وضع الكتاب');
+  assert(pl.wordInMode(book) === false, 'كلمة الكتاب ظهرت في وضع المنصة');
+  assert(bk.wordInMode(book) === true, 'كلمة الكتاب مش بتبان في وضع الكتاب');
+  assert(pl.wordInMode(zeroRow) === false && bk.wordInMode(zeroRow) === true, 'كلمة حلقة الكتاب بتتفصل غلط');
+  return 'منصة ↔ كتاب: الكلمة بتتفصل في الاتنين';
+});
+check('mode: كلمة البنك (منصة وكتاب معاً) تبان في الوضعين، وجملة الكتاب مش بتبان في المنصة', () => {
+  const f = modeEval();
+  const bankWord = { id: 7, en: 'pen', ar: 'قلم' };
+  assert(f(true, { 7: 1 }).wordInMode(bankWord) === true, 'كلمة البنك مش بتبان في الكتاب');
+  assert(f(false, { 7: 1 }).wordInMode(bankWord) === true, 'كلمة البنك مش بتبان في المنصة');
+  const pl = f(false), bk = f(true);
+  assert(bk.sentInMode({ id: 'book:L1#2' }) === true && pl.sentInMode({ id: 'book:L1#2' }) === false, 'جملة الكتاب متفصلتش');
+  assert(pl.sentInMode({ id: 12 }) === true && bk.sentInMode({ id: 12 }) === false, 'جملة المنصة متفصلتش');
+  return 'البنك مشترك · الجمل متفصلة';
+});
+check('mode: الجلسة اليومية (dueWords / newWords) بتفلتر بالوضع', () => {
+  const a = modeAppSrc();
+  assert(/const w = BYID\[id\];\s*if \(!w \|\| !wordInMode\(w\)\) return;/.test(a), 'المراجعة (dueWords) مش بتفلتر بالوضع');
+  assert(/const src = inBookMode\(\) \? bookWordRows\(\) : WORDS\.slice\(\);/.test(a), 'الكلمات الجديدة (newWords) مش بتفصل');
+  assert(grabFn(a, 'newWords').indexOf('_platW') < 0 && grabFn(a, 'newWords').indexOf('_bookW') < 0, 'newWords لسه بتخلط المصدرين');
+  assert(/function homeDueN\(\)[\s\S]{0,300}dueWords\(/.test(a), 'عدّاد الرئيسية مش بيقرا من المراجعة المفلترة');
+  return 'مراجعة · جديد · عدّاد الرئيسية';
+});
+check('mode: شاشة الكلمات — وضع الكتاب بدون كارت المنصة، وبحث الكلمات بيفلتر', () => {
+  const a = modeAppSrc();
+  const seg = grabFn(a, 'screenWords');
+  assert(/wm === 'platform' \? `<div style="margin-top:14px" data-hideonsearch="1">\$\{wordsCardHtml\('extra'\)\}/.test(seg), 'كارت الكلمات الإضافية (المنصة) ظاهر في وضع الكتاب');
+  assert(seg.indexOf("wm === 'platform' ? `<div class=\"sect\"") > 0 || seg.indexOf("${wm === 'platform' ?") > 0, 'عدّاد المنصة مش مقفول على المنصة');
+  assert(seg.indexOf('bookWordRows().length') > 0, 'عدّاد الكتاب مش من قايمة الكتاب');
+  assert(/const all = allWordIndex\(\)\.filter\(wordInMode\);/.test(a), 'بحث الكلمات بيرجّع كلمات الوضعين');
+  return 'الكلمات · بحث الكلمات';
+});
+check('mode: شاشة الجمل — وضع الكتاب: جمل الحلقات بس بلا مواضيع المنصة', () => {
+  const a = modeAppSrc();
+  const seg = grabFn(a, 'screenSent');
+  const i = seg.indexOf("workMode() === 'book' ? `");
+  assert(i > 0, 'فرع وضع الكتاب مش موجود في الجمل');
+  const j = seg.indexOf("` : `", i);
+  const bookBranch = seg.slice(i, j);
+  assert(bookBranch.indexOf('bookCourseLessons(') > 0 && bookBranch.indexOf('BOOK_COURSES') > 0, 'فرع الكتاب مش بيعرض حلقات الكتاب');
+  assert(bookBranch.indexOf('sentGroups(') < 0 && bookBranch.indexOf('مواضيع المنصة') < 0 && bookBranch.indexOf('data-senttopic') < 0, 'وضع الكتاب لسه فيه مواضيع المنصة');
+  const platBranch = seg.slice(j);
+  assert(platBranch.indexOf('sentGroups(') > 0 && platBranch.indexOf('bookCourseLessons(') < 0, 'وضع المنصة مش بيعرض مواضيع المنصة بس');
+  assert(seg.indexOf('${!inBookMode() ?') < 0 && /\$\{inBookMode\(\) \? '' : `/.test(seg), 'بطاقة الرفوف لسه ظاهرة في وضع الكتاب');
+  return 'الجمل: الكتاب بس في وضع الكتاب · المنصة بس في وضع المنصة';
+});
+check('mode: الحصيلة ومحتاجة مراجعة وجمل النهاردة وبحث الجمل بتفلتر بالوضع', () => {
+  const a = modeAppSrc();
+  assert(/return out\.filter\(sentInMode\);/.test(grabFn(a, 'sentSavedList')), 'حصيلتي مش بتفلتر بالوضع');
+  assert(/return out\.filter\(sentInMode\);/.test(grabFn(a, 'sentReviewList')), 'محتاجة مراجعة مش بتفلتر بالوضع');
+  assert(grabFn(a, 'sentStudiedList').indexOf('if (inBookMode()) return [];') > 0, 'جمل النهاردة بتظهر في وضع الكتاب');
+  const se = grabFn(a, 'sentSearch');
+  assert(se.indexOf('if (inBookMode()) return bookSentList(') > 0 && se.indexOf('return sentFlat().filter(hit)') > 0, 'بحث الجمل بيخلط المصدرين');
+  assert(grabFn(a, 'bookSentList').indexOf('sentUnits(') < 0, 'جمل الكتاب لسه بتعتمد على مكتبة المنصة (dedupe)');
+  return 'حصيلة · مراجعة · جمل النهاردة · بحث الجمل';
+});
+check('mode: الألعاب — كل قايمة كلمات وجمل وتمارين من الوضع الحالي بس', () => {
+  const g = modeGames();
+  const pool = grabFn(g, 'gameWordPool');
+  assert(pool.indexOf('WORDS.slice(0, 40)') < 0 && pool.indexOf('gameWordPool(other)') < 0 && pool.indexOf('studiedWordIds()') < 0, 'بركة الكلمات بترجع لقايمة تانية');
+  assert(/S1 === 'book'\s*\?\s*bookWordRows\(\)\.slice\(\)\s*:\s*WORDS\.map/.test(pool), 'بركة الكلمات مش مفصولة بالوضع');
+  assert(grabFn(g, 'gzOpts').indexOf('WORDS.filter') < 0, 'المشتتات بتيجي من كل المنصة في وضع الكتاب');
+  assert(/return s === 'book';/.test(grabFn(g, 'gzSecOk')), 'تمارين الكتاب بتظهر في وضع المنصة');
+  assert(grabFn(g, 'gameSec').indexOf("return inBookMode() ? 'book' : 'platform';") > 0 || grabFn(g, 'gameSec').indexOf("inBookMode() ? 'book' : 'platform'") > 0, 'وضع الألعاب مش من وضع الشغل');
+  const spi = g.indexOf('function gameSentencePool(');
+  const sp = g.slice(spi, g.indexOf('\n}\n', spi) + 3);
+  assert(/S1 === 'book'[\s\S]{0,200}bookSentList\(\)[\s\S]{0,200}sentFlat\(\)/.test(sp), 'جمل الألعاب بتخلط الكتاب والمنصة');
+  assert(grabFn(g, 'gzPhonicsWords').indexOf("gzSecTag() !== 'book'") > 0, 'صوتيات الكتاب بتظهر في وضع المنصة');
+  return 'الألعاب: كلمات · مشتتات · جمل · تمارين · صوتيات';
+});
+check('mode: مفيش حاجة في الكتاب بتتمسح — الحالة محفوظة', () => {
+  const a = modeAppSrc();
+  const wms = grabFn(a, 'workModeSet');
+  assert(wms.indexOf('delete S.words') < 0 && wms.indexOf('S.words = ') < 0 && wms.indexOf('S.mistakes') < 0, 'تبديل الوضع بيمسح تقدم');
+  return 'تبديل الوضع بيغيّر الشاشات بس';
+});
+
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
@@ -5898,7 +6000,7 @@ check('b391: الحرجة الأربعة — % في الهاش · escH · وضع
   assert(a.indexOf(".replace(/\"/g, '&quot;')") > 0 && a.indexOf('&#39;') > 0, 'escH لسه مش بيهرب الاقتباس');
   /* b448: الوضع بيرتّب مش يشيل — مفيش كلمة بتتشال من القوايم */
   assert(!/if \(_wm === 'book' && !w\.book\) return;/.test(a), 'dueWords لسه بتشيل كلمات الوضع التاني');
-  assert(/const src = wm === 'book' \? _bookW\.concat\(_platW\) : _platW\.concat\(_bookW\);/.test(a), 'newWords لسه بتستبدل بدل ما ترتّب');
+  assert(/const src = inBookMode\(\) \? bookWordRows\(\) : WORDS\.slice\(\);/.test(a), 'newWords مش بتفصل الكلمات بالوضع');
   const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
   assert(/Number\(w\.rev\) === Number\(row\.rev\)/.test(c), 'dirty لسه بيتمسح بلا مقارنة rev');
   return '٤ حرجين';
