@@ -4097,7 +4097,7 @@ check('b101: تصحيحات المحتوى — ٨ كلمات · u3 · u1 · u12 
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
   const w = (id) => (W.find((e) => e.id === id) || {}).ar || '';
-  const want = { 630: 'معايايش فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سنّة', 1093: 'تعبان' };
+  const want = { 630: 'معايايش فلوس', 653: 'بكام ده؟', 656: 'أنا بتفرج بس، شكرًا', 838: 'بتعمل إيه في وقت فراغك؟', 840: 'مش بحب أتفرج على التليفزيون', 920: 'مضطر / لازم', 314: 'سِنّة / سنّ', 1093: 'تعبان' };
   Object.keys(want).forEach((k) => assert(w(Number(k)) === want[k], 'كلمة ' + k + ' = «' + w(Number(k)) + '»'));
   /* b123: نصوص القراءة اتغيرت في دفعة القراءة — التأكيد بقى على شكل البلوك مش على نص قديم */
   assert(U.u3.read.items.length >= 4 && U.u1.read.items.length >= 4, 'بلوك القراءة ناقص');
@@ -4184,7 +4184,9 @@ check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () 
   assert(co.indexOf('async function callProvider(') < 0, '٢٢ نسخة callProvider المكرّرة لسه');
   assert(co.indexOf('محاولة واحدة لكل مزوّد') >= 0 && co.indexOf('setTimeout(() => setTimeout') < 0, '٢٣ التكرار لسه');
   assert(a.indexOf("String(cut0).replace(/\\s+\\S*$/, '')") >= 0, '٢٤ الكلمة المقطوعة لسه');
-  assert(s.indexOf('e.waitUntil(fetch(req)') >= 0, '٢٥ مفيش تحديث في الخلفية للأصول');
+  /* b394: التحديث الهادي بقى job متتبَّع في waitUntil واحد بره الـasync — نفس السلوك، بدون InvalidStateError */
+  assert(s.indexOf('jobs.push(fetch(req)') >= 0, '٢٥ مفيش تحديث في الخلفية للأصول');
+  assert(s.indexOf('e.waitUntil(respond.then(() => Promise.all(jobs))') >= 0, '٢٥ الـjobs مش متتبَّعة في waitUntil');
   return '١٦ بند';
 });
 

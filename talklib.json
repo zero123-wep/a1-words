@@ -687,7 +687,7 @@
     "lines": [
      {
       "who": "Sara",
-      "en": "Let's start the meeting. We have little time.",
+      "en": "Let's start the meeting. We have a little time.",
       "ar": "يلا نبدأ الاجتماع. وقتنا قليل."
      },
      {
@@ -886,7 +886,7 @@
      {
       "who": "Sara",
       "en": "I know you won't.",
-      "ar": "عارف إنك مش هتعملي كده."
+      "ar": "عارفة إنك مش هتعملي كده."
      }
     ]
    },
@@ -1348,7 +1348,7 @@
      {
       "who": "Hassan",
       "en": "One bag in the back, please.",
-      "ar": "شنطة واحدة في الشنطة الخلفية لو سمحت."
+      "ar": "شنطة واحدة في الكنبة اللي ورا لو سمحت."
      },
      {
       "who": "Assistant",
@@ -2124,7 +2124,7 @@
      {
       "who": "Assistant",
       "en": "Eighty pounds with a pen.",
-      "ar": "تمانون جنيه مع قلم."
+      "ar": "تمانين جنيه مع قلم."
      },
      {
       "who": "Sara",
@@ -2839,7 +2839,7 @@
      {
       "who": "Mona",
       "en": "For Thursday evening, at eight.",
-      "ar": "لخميس بالليل، الساعة تمانية."
+      "ar": "الخميس بالليل، الساعة تمانية."
      },
      {
       "who": "Waiter",
@@ -3244,12 +3244,12 @@
      {
       "who": "Assistant",
       "en": "No, a small plaster is enough.",
-      "ar": "لا، بلاصتر صغير كفاية."
+      "ar": "لا، بلاستر صغير كفاية."
      },
      {
       "who": "Hassan",
       "en": "OK. How often do I change it?",
-      "ar": "تمام. أغيرة كل قد إيه؟"
+      "ar": "تمام. أغيّره كل قد إيه؟"
      },
      {
       "who": "Assistant",
@@ -3771,7 +3771,7 @@
      {
       "who": "Assistant",
       "en": "OK. Bring it back signed.",
-      "ar": "تمام. رجعيها متوقعة."
+      "ar": "تمام. رجّعيها ممضية."
      }
     ]
    },
@@ -4406,7 +4406,7 @@
      {
       "who": "Hassan",
       "en": "Did you save them anywhere?",
-      "ar": "كنتي محفوظة في مكان؟"
+      "ar": "حفظتيهم في مكان؟"
      },
      {
       "who": "Sara",
@@ -4894,7 +4894,7 @@
      {
       "who": "Assistant",
       "en": "You're welcome. Tell your friends too.",
-      "ar": "العفو. قوللي لصحابك كمان."
+      "ar": "العفو. قولي لصحابك كمان."
      }
     ]
    }
@@ -5197,7 +5197,7 @@
      {
       "who": "Hassan",
       "en": "That's what friends are for.",
-      "ar": "ده اللي الصحاب ليه."
+      "ar": "ده اللي الصحاب موجودين عشانه."
      }
     ]
    },
@@ -5400,7 +5400,7 @@
      },
      {
       "who": "Hassan",
-      "en": "Say the sound wakes your children.",
+      "en": "Say that the sound wakes your children.",
       "ar": "قول إن الصوت بيصحّي عيالك."
      },
      {
@@ -6562,7 +6562,7 @@
     "lines": [
      {
       "who": "Omar",
-      "en": "Can I pay for the washing machine in parts?",
+      "en": "Can I pay for the washing machine in instalments?",
       "ar": "أقدر أدفع الغسالة على أجزاء؟"
      },
      {
@@ -7181,7 +7181,7 @@
      },
      {
       "who": "Sara",
-      "en": "Don't worry. I waited ten minutes only.",
+      "en": "Don't worry. I only waited ten minutes.",
       "ar": "متقلقيش. استنيت عشر دقايق بس."
      },
      {

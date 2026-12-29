@@ -65,7 +65,7 @@
     "qEn": "What time do you start work?",
     "qAr": "بتبدأ شغل الساعة كام؟",
     "aEn": "I start work at nine.",
-    "aAr": "ببدأ شغل الساعة تسعة."
+    "aAr": "ببدأ الشغل الساعة تسعة."
    },
    {
     "qEn": "Who do you talk to at work?",
@@ -316,9 +316,9 @@
    },
    {
     "qEn": "What is your favourite subject?",
-    "qAr": "أحب مادة عندك إيه؟",
+    "qAr": "إيه أحب مادة عندك؟",
     "aEn": "My favourite subject is maths.",
-    "aAr": "أحب مادة عندي الرياضة."
+    "aAr": "أحب مادة عندي الرياضيات."
    },
    {
     "qEn": "Do you study with friends?",

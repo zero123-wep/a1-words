@@ -766,7 +766,6 @@ function ISO(s) { return '\u2068' + String(s == null ? '' : s) + '\u2069'; }
 function bdi(t, plain) {
   const s = String(t == null ? '' : t);
   if (!/[A-Za-z]/.test(s)) return s;
-  const ar = !plain && /[\u0600-\u06FF]/.test(s);
   /* عزل + هامش رفيع حوالين المقطع الإنجليزي عشان علامة الترقيم العربي ما تلزقش فيه */
   const iso = (x) => `<bdi dir="ltr" style="display:inline-block;unicode-bidi:isolate;margin:0 2px">${x}</bdi>`;
   /* الأجزاء اللي بين «» بتتعزل زي ما هي — من غير أي تنصيص زيادة ومن غير تقطيع */
@@ -823,7 +822,7 @@ function bookCount() {
     const m = S.mistakes;
     if (!m) return 0;
     const keys = Object.keys(m).filter(bookRealKey).sort();
-    const sig = keys.map((k) => k + ':' + (Number((m[k] || {}).c) || 0) + ':' + String((m[k] || {}).right || (m[k] || {}).c || '').length).join(',');
+    const sig = keys.map((k) => k + ':' + (Number((m[k] || {}).c) || 0) + ':' + String((m[k] || {}).right || (m[k] || {}).c || '').slice(0, 60)).join(',');
     if (sig === BOOKN.sig) return BOOKN.n;
     const seen = {};
     let n = 0;
@@ -956,7 +955,7 @@ function bookMigrate() {
         if (typeof v === 'number') return v > 0;
         return String(v).trim() !== '' && String(v).trim() !== BOOK_UNKNOWN;
       });
-      if (!_hadAny) { delete S.mistakes[id]; dropped++; return; }
+      if (!_hadAny) { try { bookDrop(id); } catch (e) { delete S.mistakes[id]; } dropped++; return; }
       /* b214: صفوف قديمة كان c فيها نص («hello1») — العدّاد بيتظبط مرة واحدة هنا */
       const _c = Number(e.c);
       if (!Number.isFinite(_c) || _c < 1) { e.c = 1; touched = true; } else if (e.c !== _c) { e.c = _c; touched = true; }
@@ -1012,7 +1011,14 @@ function bookSweep() {
   try {
     if (!S.mistakes) return 0;
     const kill = Object.keys(S.mistakes).filter((k) => Number((S.mistakes[k] || {}).ok || 0) >= BOOK_GOAL);
-    kill.forEach((k) => { try { bookDrop(k); } catch (e) {} });
+    if (!kill.length) return 0;
+    /* b394: كانت bookDrop لكل صف = كتابة كاملة (١٤٨ ك.ب + IDB) لكل صف، واللوب بيتنادى كل إقلاع.
+       دلوقتي حذف واحد ثم save() واحدة ثم إبلاغ السيرفر — نفس النتيجة بكتابة واحدة. */
+    const ts = Date.now();
+    if (!S.bookDeleted) S.bookDeleted = {};
+    kill.forEach((k) => { delete S.mistakes[k]; S.bookDeleted[k] = ts; });
+    save();
+    try { if (typeof CloudSync !== 'undefined' && CloudSync.bookDropRemote) kill.forEach((k) => CloudSync.bookDropRemote(k, ts)); } catch (e) {}
     return kill.length;
   } catch (e) { return 0; }
 }
@@ -1304,7 +1310,7 @@ function saveFailBar(e) {
 
 /* ---------- fx ---------- */
 function toast(msg) {
-  const t = el(`<div class="toast">${msg}</div>`);
+  const t = el(`<div class="toast">${escH(msg)}</div>`);
   document.body.appendChild(t);
   setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = 0; }, 1500);
   setTimeout(() => t.remove(), 2000);
@@ -1313,7 +1319,6 @@ function burst() {
   /* b206: اتشالت حركة المربعات الملوّنة — كانت ١٤ مربع بيتحرّكوا فوق كارت الملخص ويغطّوا
      «دقة اللي جاوبته». المستوى الجديد بيتقال في toast، فمش محتاجين حركة تغطي الأرقام. */
 }
-function xpfly(e, n) { /* النقاط بتتحسب في الخلفية من غير ما تظهر في الواجهة */ }
 let ENVOICE = null;
 function pickEnVoice() {
   if (!('speechSynthesis' in window)) return null;
@@ -1373,9 +1378,12 @@ function speak(text, rate) {
   } catch (e) { return 'error'; }
 }
 /* يقرا سلسلة جمل واحدة ورا التانية */
+let SPEAK_T = [];
+function speakSeqClear() { try { SPEAK_T.forEach((t) => clearTimeout(t)); } catch (e) {} SPEAK_T = []; }
 function speakSeq(lines, rate, gap) {
   if (!S.sound || !('speechSynthesis' in window)) return;
   try {
+    speakSeqClear();
     speechSynthesis.cancel();
     const r = rate || .88;
     lines.forEach((ln, i) => {
@@ -1384,7 +1392,7 @@ function speakSeq(lines, rate, gap) {
       if (!ENVOICE) ENVOICE = pickEnVoice();
       if (ENVOICE) u.voice = ENVOICE;
       if (i === 0) speechSynthesis.speak(u);
-      else setTimeout(() => { try { speechSynthesis.speak(u); } catch (e) {} }, i * (gap || 2600));
+      else SPEAK_T.push(setTimeout(() => { try { speechSynthesis.speak(u); } catch (e) {} }, i * (gap || 2600)));
     });
   } catch (e) {}
 }
@@ -1487,6 +1495,7 @@ function screenCleanup() {
   try { if (GST_TIMER) { clearTimeout(GST_TIMER); GST_TIMER = null; } } catch (e) {}
   /* b105: مؤقّت توست «جرّب تاني» كان بيكمّل بعد الخروج من الشاشة */
   try { if (typeof TALK_NEW_TMR !== 'undefined' && TALK_NEW_TMR) { clearTimeout(TALK_NEW_TMR); TALK_NEW_TMR = null; } } catch (e) {}
+  try { if (typeof speakSeqClear === 'function') speakSeqClear(); } catch (e) {}
   try { if (typeof ttsStop === 'function') ttsStop(); } catch (e) {}
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   try { if (typeof AUD !== 'undefined' && AUD) { AUD.pause(); AUD = null; } } catch (e) {}
@@ -2754,7 +2763,6 @@ function advanceSession(w, g, e) {
   addXp(gain + bonus);
   if (g >= 2) { sfx('ok'); haptic(10); } else { sfx('no'); haptic([18, 40, 18]); }
   addStudy(1);
-  if (e) xpfly(e, gain + bonus);
   sess.verify = null;
   sess.i++;
   render();
@@ -4509,6 +4517,25 @@ function screenNew() {
 }
 /* ===== b375: إشعارات الويب ===== */
 const PUSH_URL = 'https://lwidkpzpcfyncmhvwizr.supabase.co/functions/v1/push';
+
+/* b394: SW بيبلّغ عن اشتراك جديد بعد pushsubscriptionchange — نسجّله عند السيرفر
+   بدل ما يفضل القديم الميت (سبب الـ410). */
+try {
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (ev) => {
+    const d = ev && ev.data; if (!d || d.type !== 'PUSH_RESUB') return;
+    (async () => {
+      try {
+        const j = d.subscription || {};
+        if (!j.endpoint) return;
+        await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'subscribe', user_id: pushUid(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            subscription: { endpoint: j.endpoint, keys: j.keys } }) });
+        PUSH_SUB_OK = true;
+      } catch (e) { PUSH_SUB_OK = null; }
+    })();
+  });
+} catch (e) {}
+
 const VAPID_PUBLIC = 'BFZLazEoAO-XyoEPoInAXCNmLo3xoEJLoYWFTnzaRhqFC609afBAoeVYrP_VRAUZ8iViGZnwUWzKG8aRWrWOqDY';
 const PUSH_ON_KEY = 'a1w_push_on';
 function pushB64(s) {
@@ -5712,7 +5739,7 @@ function varyItem(it) {
 function buildDaily() {
   const u = nextUnit(), c = contentOf(u), seed = daySeed();
   const cap = sessionWords(), n = skillCap();
-  const due = dueWords().slice(0, Math.min(6, cap - 4));
+  const due = dueWords().slice(0, Math.max(0, Math.min(6, cap - 4)));
   const fresh = unitWords(u).filter((w) => !S.words[w.id] && !S.seen[w.id]).slice(0, Math.max(4, cap - due.length));
   const words = [...due, ...fresh];
   const wSteps = words.map((w) => ({ kind: 'word', sec: 'word', w }));
@@ -6104,8 +6131,9 @@ function drillCancelAuto() { if (DRILL_TIMER) { clearTimeout(DRILL_TIMER); DRILL
 function drillAutoNext(fn) {
   drillCancelAuto();
   if (typeof fn !== 'function') return;
-  DRILL_TIMER = setTimeout(() => { DRILL_TIMER = null; try { fn(); } catch (e) { failNote('تقدّم التمرين', e); } }, 700);
+  /* b394: الليستنر كان بيفضل متعلّق لو المؤقّت سبق اللمس — يتشال في الحالتين */
   const cancel = () => { drillCancelAuto(); document.removeEventListener('pointerdown', cancel, true); };
+  DRILL_TIMER = setTimeout(() => { DRILL_TIMER = null; document.removeEventListener('pointerdown', cancel, true); try { fn(); } catch (e) { failNote('تقدّم التمرين', e); } }, 700);
   document.addEventListener('pointerdown', cancel, true);
 }
 /* b124: هيكل التمرين — شاشة واحدة = سؤال واحد.
@@ -20917,14 +20945,14 @@ function scCoachCard() {
     <div style="margin-top:12px">
       ${msgs.length ? msgs.map((m) => `<div class="talkbub ${m.who === 'me' ? 'me' : 'them'}">
         ${m.tier ? `<span class="kbd" style="font-size:11px">${tierName[m.tier]}</span>` : ''}
-        <p style="font-size:13.5px;line-height:1.7">${bdi(m.t)}</p></div>`).join('') : `<div class="talkbub them"><p style="font-size:13.5px;line-height:1.7">قول زي ما تحب: «قلّل الكلمات اليومية» · «خلّي المراجعة ١٠» · «ركّز على القواعد» · «إنت شغال على إيه في المنصة دي؟»</p></div>`}
+        <p style="font-size:13.5px;line-height:1.7">${bdi(m.t)}</p></div>`).join('') : `<div class="talkbub them"><p style="font-size:13.5px;line-height:1.7">قول زي ما تحب: «قلّل الكلمات اليومية» · «خلّي المراجعة ١٠» · «ركّز على القواعد» · «أنت شغال على إيه في المنصة دي؟»</p></div>`}
       ${SC.busy ? `<div class="talkbub them"><p class="kbd">…بيكتب</p></div>` : ''}
     </div>
 
     <div class="row" style="gap:7px;margin-top:10px;flex-wrap:wrap">
       <button class="chip" style="font-family:inherit;cursor:pointer" data-scquick="قلّل الكلمات اليومية">قلّل الكلمات</button>
       <button class="chip" style="font-family:inherit;cursor:pointer" data-scquick="زود الكلمات اليومية">زود الكلمات</button>
-      <button class="chip" style="font-family:inherit;cursor:pointer" data-scquick="إنت شغال على إيه في المنصة دي؟">إنت شغال على إيه؟</button>
+      <button class="chip" style="font-family:inherit;cursor:pointer" data-scquick="أنت شغال على إيه في المنصة دي؟">إنت شغال على إيه؟</button>
     </div>
 
     <div class="talkbar">
@@ -21198,10 +21226,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.675';
+const APP_VER = '5.676';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '45aef9eb';
+const BUILD_SHA = 'd541480f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -22151,7 +22179,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     v.picked = k;
     if (ok) {
       grade(id, 2, false, 'recall');
-      try { S.xp = Math.max(0, Number(S.xp || 0)) + 2; } catch (e) {}
+      try { addXp(2); } catch (e) {}
       const removed = bookRight(id);
       BOOKP.right++; BOOKP.res = { id: id, ok: true, removed: removed };
       if (removed) { BOOKP.done++; toast('خرجت من الدفتر: ' + v.w.en); }

@@ -23,7 +23,7 @@
   "t": "Greetings & Introductions",
   "ta": "التحيات والتعريف بالنفس",
   "en": "hey",
-  "ar": "يا / هاي",
+  "ar": "هاي / أهلاً",
   "pr": "هيه",
   "id": 2,
   "ex": "Hey Ali, this is my friend.",
@@ -43,7 +43,7 @@
   "t": "Greetings & Introductions",
   "ta": "التحيات والتعريف بالنفس",
   "en": "good afternoon",
-  "ar": "مساء الخير",
+  "ar": "طاب يومك / مساء الخير بعد الضهر",
   "pr": "جود آفتَرنون",
   "id": 4,
   "ex": "Good afternoon, Mrs Hassan.",
@@ -173,7 +173,7 @@
   "t": "Greetings & Introductions",
   "ta": "التحيات والتعريف بالنفس",
   "en": "surname",
-  "ar": "اللقب",
+  "ar": "اسم العائلة (اللقب)",
   "pr": "سِرنيم",
   "id": 17,
   "ex": "Please write your surname here.",
@@ -436,8 +436,8 @@
   "ar": "العمر / السن",
   "pr": "إيج",
   "id": 43,
-  "ex": "My age is twenty-one.",
-  "exAr": "سنّي واحد وعشرين."
+  "ex": "I am twenty-one.",
+  "exAr": "عندي واحد وعشرين سنة."
  },
  {
   "t": "Greetings & Introductions",
@@ -1003,7 +1003,7 @@
   "t": "Family",
   "ta": "العيلة",
   "en": "grandma",
-  "ar": "جدتي",
+  "ar": "جدة / تيتة",
   "pr": "جرانما",
   "id": 101,
   "ex": "Grandma drinks tea with milk.",
@@ -1154,7 +1154,7 @@
   "ta": "العيلة",
   "en": "men",
   "ar": "رجالة",
-  "pr": "مِن",
+  "pr": "مين",
   "id": 116,
   "ex": "Many men work in the factory.",
   "exAr": "رجالة كتير بيشتغلوا في المصنع."
@@ -1517,7 +1517,7 @@
   "pr": "وودروب",
   "id": 152,
   "ex": "Her clothes are in the wardrobe.",
-  "exAr": "هدومها في دوالب الهدوم."
+  "exAr": "هدومها في دولاب الهدوم."
  },
  {
   "t": "Home & Furniture",
@@ -1776,7 +1776,7 @@
   "ar": "ينقل / يتحرك",
   "pr": "موڤ",
   "id": 178,
-  "ex": "We move to a new house.",
+  "ex": "We are moving to a new house.",
   "exAr": "بننتقل لبيت جديد."
  },
  {
@@ -1864,7 +1864,7 @@
   "ta": "البيت والأثاث",
   "en": "television",
   "ar": "تليفزيون",
-  "pr": "تِلِڤِچِن",
+  "pr": "تِلِڤِجِن",
   "id": 187,
   "ex": "The television is in the living room.",
   "exAr": "التليفزيون في أوضة القعدة."
@@ -1987,7 +1987,7 @@
   "pr": "سناك",
   "id": 199,
   "ex": "I want a small snack.",
-  "exAr": "عايز سندوتش خفيف."
+  "exAr": "عايز وجبة خفيفة."
  },
  {
   "t": "Food & Drink",
@@ -2226,7 +2226,7 @@
   "ar": "بطاطس",
   "pr": "پِتيتو",
   "id": 223,
-  "ex": "I like potato with chicken.",
+  "ex": "I like potatoes with chicken.",
   "exAr": "بحب البطاطس مع الفراخ."
  },
  {
@@ -2256,8 +2256,8 @@
   "ar": "جزر",
   "pr": "كارِت",
   "id": 226,
-  "ex": "Carrot is good for your eyes.",
-  "exAr": "الجزر كويس لعنيك."
+  "ex": "Carrots are good for your eyes.",
+  "exAr": "الجزر كويس لعينيك."
  },
  {
   "t": "Food & Drink",
@@ -2326,7 +2326,7 @@
   "ar": "عنب",
   "pr": "جريپ",
   "id": 233,
-  "ex": "The grape is small and sweet.",
+  "ex": "Grapes are small and sweet.",
   "exAr": "العنب صغير وسكري."
  },
  {
@@ -2336,7 +2336,7 @@
   "ar": "فراولة",
   "pr": "ستروبِري",
   "id": 234,
-  "ex": "Strawberry is my favourite fruit.",
+  "ex": "Strawberries are my favourite fruit.",
   "exAr": "الفراولة فاكهتي المفضلة."
  },
  {
@@ -3066,8 +3066,8 @@
   "ar": "راس",
   "pr": "هيد",
   "id": 307,
-  "ex": "My head is hot.",
-  "exAr": "راسي سخنة."
+  "ex": "I have a temperature.",
+  "exAr": "عندي حرارة."
  },
  {
   "t": "Body & Health",
@@ -3133,11 +3133,11 @@
   "t": "Body & Health",
   "ta": "الجسم والصحة",
   "en": "tooth",
-  "ar": "سنّة",
+  "ar": "سِنّة / سنّ",
   "pr": "توث",
   "id": 314,
   "ex": "My tooth hurts a lot.",
-  "exAr": "سناني بتوجعني أوي."
+  "exAr": "سِنّي بتوجعني أوي."
  },
  {
   "t": "Body & Health",
@@ -3533,11 +3533,11 @@
   "t": "School & University",
   "ta": "المدرسة والجامعة",
   "en": "classroom",
-  "ar": "حجرة الدرس",
+  "ar": "فصل (حجرة الدرس)",
   "pr": "كلاسرُم",
   "id": 354,
   "ex": "The classroom is very big.",
-  "exAr": "الفصل كبير أوي."
+  "exAr": "حجرة الدرس كبيرة أوي."
  },
  {
   "t": "School & University",
@@ -3997,7 +3997,7 @@
   "pr": "رايت",
   "id": 400,
   "ex": "You are right about that.",
-  "exAr": "انت صح في كده."
+  "exAr": "أنت صح في كده."
  },
  {
   "t": "School & University",
@@ -4106,7 +4106,7 @@
   "ar": "يخلص",
   "pr": "فِنِش",
   "id": 411,
-  "ex": "I finish my homework now.",
+  "ex": "I'm finishing my homework now.",
   "exAr": "بخلص واجبي دلوقتي."
  },
  {
@@ -4273,7 +4273,7 @@
   "t": "School & University",
   "ta": "المدرسة والجامعة",
   "en": "describe",
-  "ar": "يوصف",
+  "ar": "يصف",
   "pr": "دِسكرايب",
   "id": 428,
   "ex": "Describe your house, please.",
@@ -4636,7 +4636,7 @@
   "ar": "يبعت",
   "pr": "سِند",
   "id": 464,
-  "ex": "I send the email now.",
+  "ex": "I'm sending the email now.",
   "exAr": "ببعت الإيميل دلوقتي."
  },
  {
@@ -4953,7 +4953,7 @@
   "t": "Work & Office",
   "ta": "الشغل والمكتب",
   "en": "post",
-  "ar": "منصب / بريد",
+  "ar": "منصب / بريد / منشور",
   "pr": "پوست",
   "id": 496,
   "ex": "I read your post today.",
@@ -6417,7 +6417,7 @@
   "pr": "بوكشوپ",
   "id": 642,
   "ex": "The bookshop closes at eight.",
-  "exAr": "المكتبة بتقفل الساعة تمنية."
+  "exAr": "محل الكتب بيقفل الساعة تمنية."
  },
  {
   "t": "Shopping",
@@ -6933,7 +6933,7 @@
   "t": "Travel & Transport",
   "ta": "السفر والمواصلات",
   "en": "left",
-  "ar": "شمال",
+  "ar": "يسار / شمال",
   "pr": "لِفت",
   "id": 694,
   "ex": "Turn left at the bank.",
@@ -6973,7 +6973,7 @@
   "t": "Travel & Transport",
   "ta": "السفر والمواصلات",
   "en": "north",
-  "ar": "شمال",
+  "ar": "الشمال (اتجاه)",
   "pr": "نورث",
   "id": 698,
   "ex": "The sea is in the north.",
@@ -6996,7 +6996,7 @@
   "ar": "شرق",
   "pr": "إيست",
   "id": 700,
-  "ex": "The sun comes from the east.",
+  "ex": "The sun rises in the east.",
   "exAr": "الشمس بتطلع من الشرق."
  },
  {
@@ -7006,8 +7006,8 @@
   "ar": "غرب",
   "pr": "ويست",
   "id": 701,
-  "ex": "Alexandria is in the west.",
-  "exAr": "إسكندرية في الغرب."
+  "ex": "The sun sets in the west.",
+  "exAr": "الشمس بتغيب في الغرب."
  },
  {
   "t": "Travel & Transport",
@@ -7156,7 +7156,7 @@
   "ar": "مركب",
   "pr": "بوت",
   "id": 716,
-  "ex": "The boat is near the land.",
+  "ex": "The boat is near the shore.",
   "exAr": "المركب قريب من الأرض."
  },
  {
@@ -7227,7 +7227,7 @@
   "pr": "ڤاكيشِن",
   "id": 723,
   "ex": "We are on vacation this week.",
-  "exAr": "احنا في أجازة الأسبوع ده."
+  "exAr": "إحنا في أجازة الأسبوع ده."
  },
  {
   "t": "City & Places",
@@ -7813,7 +7813,7 @@
   "t": "Weather",
   "ta": "الطقس",
   "en": "ice",
-  "ar": "جليد",
+  "ar": "تلج (جليد)",
   "pr": "آيس",
   "id": 782,
   "ex": "I put ice in my drink.",
@@ -8667,7 +8667,7 @@
   "pr": "كيپ",
   "id": 867,
   "ex": "Keep your book in your bag.",
-  "exAr": "سيب كتابك في شنطتك."
+  "exAr": "خلي كتابك في شنطتك."
  },
  {
   "t": "Common Verbs",
@@ -8806,7 +8806,7 @@
   "ar": "يقرر",
   "pr": "دِسايد",
   "id": 881,
-  "ex": "I decide to study today.",
+  "ex": "I decided to study today.",
   "exAr": "بقرر أدرس النهاردة."
  },
  {
@@ -8856,7 +8856,7 @@
   "ar": "يبني",
   "pr": "بِلد",
   "id": 886,
-  "ex": "They build a new school.",
+  "ex": "They are building a new school.",
   "exAr": "هما بيبنوا مدرسة جديدة."
  },
  {
@@ -8926,7 +8926,7 @@
   "ar": "يرجع",
   "pr": "رِتِرن",
   "id": 893,
-  "ex": "I return the book tomorrow.",
+  "ex": "I will return the book tomorrow.",
   "exAr": "برجع الكتاب بكرة."
  },
  {
@@ -9377,7 +9377,7 @@
   "pr": "سيم",
   "id": 938,
   "ex": "We are in the same class.",
-  "exAr": "احنا في نفس الفصل."
+  "exAr": "إحنا في نفس الفصل."
  },
  {
   "t": "Adjectives",
@@ -9417,7 +9417,7 @@
   "pr": "مَني",
   "id": 942,
   "ex": "Many people live here.",
-  "exAr": "ناس كتير ساكنة هنا."
+  "exAr": "ناس كتير ساكنين هنا."
  },
  {
   "t": "Adjectives",
@@ -9807,7 +9807,7 @@
   "pr": "يو",
   "id": 981,
   "ex": "You are my friend.",
-  "exAr": "انت صاحبي."
+  "exAr": "أنت صاحبي."
  },
  {
   "t": "Pronouns & Question Words",
@@ -9847,7 +9847,7 @@
   "pr": "وي",
   "id": 985,
   "ex": "We are students here.",
-  "exAr": "احنا طلبة هنا."
+  "exAr": "إحنا طلبة هنا."
  },
  {
   "t": "Pronouns & Question Words",
@@ -9863,7 +9863,7 @@
   "t": "Pronouns & Question Words",
   "ta": "الضمائر وأدوات الاستفهام",
   "en": "me",
-  "ar": "أنا",
+  "ar": "ـني / إياي (مفعول)",
   "pr": "مي",
   "id": 987,
   "ex": "Give me the book.",
@@ -9873,7 +9873,7 @@
   "t": "Pronouns & Question Words",
   "ta": "الضمائر وأدوات الاستفهام",
   "en": "him",
-  "ar": "هو",
+  "ar": "ـه / إياه",
   "pr": "هيم",
   "id": 988,
   "ex": "I see him every day.",
@@ -9883,7 +9883,7 @@
   "t": "Pronouns & Question Words",
   "ta": "الضمائر وأدوات الاستفهام",
   "en": "her",
-  "ar": "هي",
+  "ar": "ـها / إياها",
   "pr": "هَر",
   "id": 989,
   "ex": "I call her every night.",
@@ -9893,7 +9893,7 @@
   "t": "Pronouns & Question Words",
   "ta": "الضمائر وأدوات الاستفهام",
   "en": "us",
-  "ar": "إحنا",
+  "ar": "إحنا / ـنا (مفعول)",
   "pr": "أس",
   "id": 990,
   "ex": "Come with us, please.",
@@ -9903,7 +9903,7 @@
   "t": "Pronouns & Question Words",
   "ta": "الضمائر وأدوات الاستفهام",
   "en": "them",
-  "ar": "هم",
+  "ar": "ـهم / إياهم",
   "pr": "ذِم",
   "id": 991,
   "ex": "I know them well.",
@@ -9943,7 +9943,7 @@
   "t": "Pronouns & Question Words",
   "ta": "الضمائر وأدوات الاستفهام",
   "en": "its",
-  "ar": "بتاعها",
+  "ar": "بتاعه",
   "pr": "إتس",
   "id": 995,
   "ex": "The cat likes its food.",
@@ -9987,7 +9987,7 @@
   "pr": "ذات",
   "id": 999,
   "ex": "That bag is yours.",
-  "exAr": "الشنطة دي بتاعتك."
+  "exAr": "الشنطة ديك بتاعتك."
  },
  {
   "t": "Pronouns & Question Words",
@@ -10007,7 +10007,7 @@
   "pr": "ذوز",
   "id": 1001,
   "ex": "Those chairs are new.",
-  "exAr": "الكراسي دي جديدة."
+  "exAr": "الكراسي ديك جديدة."
  },
  {
   "t": "Pronouns & Question Words",
@@ -10057,7 +10057,7 @@
   "pr": "واي",
   "id": 1006,
   "ex": "Why are you late?",
-  "exAr": "انت متأخر ليه؟"
+  "exAr": "أنت متأخر ليه؟"
  },
  {
   "t": "Pronouns & Question Words",
@@ -10146,7 +10146,7 @@
   "ar": "حد",
   "pr": "سَمبودي",
   "id": 1015,
-  "ex": "Somebody calls the teacher.",
+  "ex": "Somebody is calling the teacher.",
   "exAr": "حد بينادي المدرس."
  },
  {
@@ -10647,7 +10647,7 @@
   "pr": "بِكوز",
   "id": 1065,
   "ex": "I am happy because you are here.",
-  "exAr": "أنا مبسوط علشان انت هنا."
+  "exAr": "أنا مبسوط علشان أنت هنا."
  },
  {
   "t": "Prepositions & Linkers",
@@ -10857,7 +10857,7 @@
   "pr": "بيرد",
   "id": 1086,
   "ex": "The bird is in the tree.",
-  "exAr": "العصفورة على الشجرة."
+  "exAr": "الطير على الشجرة."
  },
  {
   "t": "Animals & Nature",
@@ -11066,7 +11066,7 @@
   "ar": "حقيقة",
   "pr": "فاكت",
   "id": 1107,
-  "ex": "This is a true fact.",
+  "ex": "This is a fact.",
   "exAr": "دي حقيقة."
  },
  {
@@ -11163,7 +11163,7 @@
   "t": "General Words",
   "ta": "كلمات ومفاهيم عامة",
   "en": "pair",
-  "ar": "فردتين / اتنين",
+  "ar": "جوز / زوج",
   "pr": "پير",
   "id": 1117,
   "ex": "I buy a pair of shoes.",

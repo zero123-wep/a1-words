@@ -1,9 +1,11 @@
-const CACHE = 'a1w-v5.675-45aef9eb';
-const ASSETS = '45aef9eb';
+const CACHE = 'a1w-v5.676-d541480f';
+const ASSETS = 'd541480f';
 const SHELL = ['./', './data.js?v=' + ASSETS, './app.bundle.js?v=' + ASSETS, './manifest.webmanifest', './topicq.json', './talklib.json', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   /* b161: النسخة الجديدة تاخد المكان فورًا — مفيش SW مستني التاب يتقفل */
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
+  /* b394: كان .catch(() => {}) بيبلع فشل أصل واحد — الكاش يبقى ناقص والـSW يقول «بتشتغل أوفلاين».
+     دلوقتي فشل التركيب بيفشل التركيب، والـSW القديم يفضل شغال. */
+  e.waitUntil((async () => { const c = await caches.open(CACHE); await c.addAll(SHELL); await self.skipWaiting(); })());
 });
 self.addEventListener('activate', (e) => {
   /* b161: امسح كل كاش قديم وادّي الـSW الجديد السيطرة على التابات المفتوحة */
@@ -24,14 +26,17 @@ self.addEventListener('fetch', (e) => {
      مفيش no-store خالص. التحديث بيوصل من فحص sw.js (رقم النسخة في CACHE)
      اللي التطبيق بيعمله بنفسه، مش من إعادة تنزيل الصفحة. */
   const nav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
-  e.respondWith((async () => {
+  /* b394: waitUntil جوه async بعد await = InvalidStateError بيتبلع في catch فاضي،
+     فالتحديث الهادي ما كانش بيحصل. بقى waitUntil واحد متسجّل قبل أي await. */
+  const jobs = [];
+  const respond = (async () => {
     const cache = await caches.open(CACHE);
     /* b366: الصفحة كانت كاش-أولًا للأبد — المستخدم يقعد على نسخة قديمة من غير ما يعرف.
        التنقّل بقى شبكة-أولًا والكاش بديل لما الشبكة تفشل. */
     if (nav) {
       try {
         const res = await fetch(req, { cache: 'no-store' });
-        if (res && res.status === 200) { const c = res.clone(); try { e.waitUntil(cache.put('./', c)); } catch (err) {} }
+        if (res && res.status === 200) { const c = res.clone(); jobs.push(cache.put('./', c).catch(() => {})); }
         return res;
       } catch (err) {
         const hit = await cache.match('./');
@@ -42,13 +47,15 @@ self.addEventListener('fetch', (e) => {
     const hit = await cache.match(req);
     if (hit) {
       /* تحديث هادي في الخلفية للأصول (مش للصفحة) — الفتحة الجاية تلاقيه محدّث */
-      if (!nav) { try { e.waitUntil(fetch(req).then((r) => { if (r && r.status === 200) return cache.put(req, r.clone()); }).catch(() => {})); } catch (err) {} }
+      jobs.push(fetch(req).then((r) => { if (r && r.status === 200) return cache.put(req, r.clone()); }).catch(() => {}));
       return hit;
     }
     const res = await fetch(req, { cache: 'no-store' });
-    if (res && res.status === 200) { const c = res.clone(); try { e.waitUntil(cache.put(nav ? './' : req, c)); } catch (err) {} }
+    if (res && res.status === 200) { const c = res.clone(); jobs.push(cache.put(nav ? './' : req, c).catch(() => {})); }
     return res;
-  })().catch(() => caches.match(nav ? './' : req)));
+  })().catch(() => caches.match(nav ? './' : req));
+  e.respondWith(respond);
+  e.waitUntil(respond.then(() => Promise.all(jobs)).catch(() => {}));
 });
 
 /* المستخدم بيقرر وقت التحديث: مفيش استبدال صامت */
@@ -74,4 +81,21 @@ self.addEventListener('notificationclick', (event) => {
       for (const c of list) { if ('focus' in c) { c.navigate(url); return c.focus(); } }
       return self.clients.openWindow(url);
     }));
+});
+
+/* b394: الاشتراك بيتبدّل من غير ما التطبيق يكون مفتوح (المتصفح بيعمل كده لوحده) —
+   من غيره السيرفر يفضل يبعت لـendpoint ميت وياخد 410، وده اللي حصل فعلًا. */
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    let ok = false, sub = null;
+    try {
+      const opts = (event.oldSubscription && event.oldSubscription.options) || { userVisibleOnly: true };
+      sub = await self.registration.pushManager.subscribe(opts);
+      ok = !!(sub && sub.endpoint);
+    } catch (err) { ok = false; }
+    try {
+      const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      cs.forEach((c) => { try { c.postMessage(ok ? { type: 'PUSH_RESUB', subscription: sub.toJSON() } : { type: 'PUSH_RESUB_FAIL' }); } catch (e) {} });
+    } catch (e) {}
+  })());
 });
