@@ -6979,18 +6979,31 @@ function bookCourseLessons(key) {
 }
 function blTitle(id) {
   const L = bookLesson(id) || {};
-  /* العنوان من الداتا لو موجود، وإلا «حلقة ن» — مفيش عنوان مكتوب بالإيد */
-  return String(L.title || '').trim() || ('حلقة ' + fmt(Number(L.n) || 0));
+  const key = String(id || '');
+  /* b358: العنوان من titles.json (٩٢/٩٢). speaking-* في الملف = talk-* في الداتا */
+  let t = '';
+  try {
+    const TM = (typeof TITLES !== 'undefined' && TITLES) ? TITLES : {};
+    t = String(TM[key] || TM[key.replace(/^talk-/, 'speaking-')] || TM[key.replace(/^speaking-/, 'talk-')] || '').trim();
+  } catch (e) { t = ''; }
+  t = t || String(L.title || '').trim();
+  return t || ('حلقة ' + fmt(Number(L.n) || 0));
+}
+/* b357: رقم واحد لكل حلقة — الشاشة والمجموع بيقروا نفس الدالة، فالمجموع = مجموع الصفوف */
+function lessonCounts(id) {
+  const L = bookLesson(id) || {};
+  const seen = {};
+  let words = 0, ex = 0;
+  ((L.words || [])).forEach((w) => { const k = String((w && w.en) || '').toLowerCase().trim(); if (k && !seen[k]) { seen[k] = 1; words++; } });
+  ((L.exercises || [])).forEach((x) => { ex += ((x && x.items) || []).length; });
+  return { words: words, ex: ex };
 }
 function courseStats(key) {
   const ids = bookCourseLessons(key);
-  const all = bookLessonList();
   let words = 0, ex = 0, done = 0;
   ids.forEach((id) => {
-    const L = all[id] || {};
-    const seen = {};
-    ((L.words || [])).forEach((w) => { const k = String((w && w.en) || '').toLowerCase().trim(); if (k && !seen[k]) { seen[k] = 1; words++; } });
-    ((L.exercises || [])).forEach((x) => { ex += ((x && x.items) || []).length; });
+    const c = lessonCounts(id);
+    words += c.words; ex += c.ex;
     if (blDone(id)) done++;
   });
   const next = ids.filter((id) => !blDone(id))[0] || ids[0] || '';
@@ -7052,7 +7065,7 @@ function screenCourse(key) {
     return `<button type="button" class="card" data-go="bl/${id}/0" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:12px;margin-top:8px;font-family:inherit;color:var(--ink);cursor:pointer">
       <span class="kbd" style="font-size:13px;min-width:28px">${fmt(Number(L.n) || 0)}</span>
       <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(blTitle(id))}</b>
-        <span class="kbd" style="font-size:12px">${((L.words || []).length ? cnt((L.words || []).length, 'word') : '')}${((L.exercises || []).length ? ' · ' + cnt(((L.exercises || []).reduce((a, x) => a + ((x && x.items) || []).length, 0)), 'q') : '')}</span></span>
+        <span class="kbd" style="font-size:12px">${lessonCounts(id).words ? cnt(lessonCounts(id).words, 'word') : ''}${lessonCounts(id).ex ? ' · ' + cnt(lessonCounts(id).ex, 'q') : ''}</span></span>
       ${done ? `<span class="kbd" style="color:var(--mint);font-size:13px">خلصت ✓</span>` : ''}
       ${ico('chev', 14)}
     </button>`;
@@ -7060,7 +7073,7 @@ function screenCourse(key) {
   return `<div class="screen"><div class="md">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button>
-      <span class="kbd">${fmt(st.done)} من ${fmt(st.n)}</span>
+      <span class="kbd" style="white-space:nowrap;flex:none">${fmt(st.done)} من ${fmt(st.n)}</span>
     </div>
     <p class="h1" style="font-size:20px">${c.name}</p>
     <p class="sub" style="margin-top:4px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')} · ${cnt(st.ex, 'q')}</p>
@@ -14023,7 +14036,8 @@ function screenBookLesson(id, at) {
     <div class="bhead">
       <button class="bback" data-blback="1" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
       <div style="flex:1;min-width:0;text-align:right">
-        <div class="bh1">${L.exam ? escH(L.title || L.course || 'امتحان عام') : escH(L.course || '') + ' · حلقة <span class="en">' + fmt(L.n || 1) + '</span>'}</div>
+        <div class="bh1">${escH(blTitle(id))}</div>
+        <div class="kbd" style="font-size:12px">${escH(L.course || '')} · حلقة ${fmt(L.n || 1)}${L.exam ? ' · امتحان' : ''}</div>
         ${String(p.title_ar || '').trim() ? `<div class="bsub">${escH(p.title_ar)}</div>` : ''}
       </div>
       <span class="bcount"><span class="en">${fmt(i + 1)}</span> من <span class="en">${fmt(panels.length)}</span></span>
@@ -20832,10 +20846,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.630';
+const APP_VER = '5.631';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'ea9d3087';
+const BUILD_SHA = '30403691';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

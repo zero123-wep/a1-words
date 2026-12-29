@@ -6719,3 +6719,31 @@ check('b340: كلمات الصفر ٤٥٧ وإضافية ١٠٤٢ من نفس ا
   assert(extra === 1042, 'كلمات إضافية ' + extra + ' مش ١٠٤٢');
   return '٤٥٧ صفر · ١٠٤٢ إضافية · صفر تداخل';
 });
+
+check('b357: أرقام المسار = مجموع صفوف حلقاته بالحرف', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const g = (n) => {
+    const a = src.indexOf('function ' + n + '(');
+    assert(a > 0, 'مفيش ' + n);
+    let i = src.indexOf('{', a), d = 0;
+    for (; i < src.length; i++) { if (src[i] === '{') d++; else if (src[i] === '}') { d--; if (!d) return src.slice(a, i + 1); } }
+    return '';
+  };
+  const BL = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const fn = new Function('bookLesson', 'bookLessonList', 'BOOK_COURSES', 'blDone',
+    g('lessonCounts') + '\n' + g('bookCourseLessons') + '\n' + g('courseStats') +
+    '\nreturn { lessonCounts: lessonCounts, courseStats: courseStats };')(
+    (id) => BL[id] || null,
+    () => BL,
+    [{ key: 'reading' }, { key: 'grammar' }, { key: 'zero' }, { key: 'writing' }, { key: 'talk' }, { key: 'phonics' }],
+    () => false);
+  const bad = [];
+  ['reading', 'grammar', 'zero', 'writing', 'talk', 'phonics'].forEach((k) => {
+    const st = fn.courseStats(k);
+    const sw = st.ids.reduce((a, id) => a + fn.lessonCounts(id).words, 0);
+    const se = st.ids.reduce((a, id) => a + fn.lessonCounts(id).ex, 0);
+    if (sw !== st.words || se !== st.ex) bad.push(k + ': مجموع ' + sw + '/' + se + ' ≠ ' + st.words + '/' + st.ex);
+  });
+  assert(!bad.length, 'المجموع مش مجموع الحلقات — ' + bad.join(' · '));
+  return '٦ مسارات: المجموع = مجموع الحلقات';
+});
