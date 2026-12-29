@@ -7424,13 +7424,14 @@ function stopSpeed() {
 /* ===== b356: صفحة المهارات — ٦ مسارات من الكتاب (مواصفة spec-27fb1c69) =====
    كل رقم من booklessons.json + سجل تقدم الحلقات S.blp. مفيش رقم مكتوب في الكود. */
 /* b409: ترتيب تعلّمي بقرار المستخدم (٢٩/١٢): أساس ← نطق ← قواعد ← قراءة ← كتابة ← محادثة */
+/* b450: ترتيب الكتاب — القراءة · القواعد · التعلم من الصفر · الكتابة · المحادثة · الصوتيات */
 const BOOK_COURSES = [
-  { key: 'zero', name: 'التعلم من الصفر', ic: 'bolt' },
-  { key: 'phonics', name: 'الصوتيات', ic: 'vol' },
-  { key: 'grammar', name: 'القواعد', ic: 'brain' },
   { key: 'reading', name: 'القراءة', ic: 'book' },
+  { key: 'grammar', name: 'القواعد', ic: 'brain' },
+  { key: 'zero', name: 'التعلم من الصفر', ic: 'bolt' },
   { key: 'writing', name: 'الكتابة', ic: 'pen' },
-  { key: 'talk', name: 'المحادثة', ic: 'chat' }
+  { key: 'talk', name: 'المحادثة', ic: 'chat' },
+  { key: 'phonics', name: 'الصوتيات', ic: 'vol' }
 ];
 const START_KEY = 'zero';
 /* b372: نص الحكم كان بيطلع برقم زيادة في آخره («… النص يتحدث عن الطهي 2»).
@@ -7547,9 +7548,9 @@ function screenCourses() {
   return `<div class="screen"><div class="md">
     <div class="head"><div><div class="h1">المهارات</div><div class="sub">${cnt(wmCourses().length, 'track')} — ${cnt(T.n, 'lesson')} · ${cnt(T.words, 'word')}</div></div></div>
     <div class="card" style="padding:16px">
-      <div class="between"><b style="font-size:16px">${workMode() === 'book' ? 'تقدمك في الكتاب' : 'تقدمك في المسار'}</b><span class="kbd" style="font-size:16px">${fmt(T.done)} من ${fmt(T.n)}</span></div>
-      <div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>
-      <p class="sub" style="margin-top:8px">${fmt(pct)}٪ خلصت — ${cnt(T.n - T.done, 'lesson')} فاضلة</p>
+      <div class="between"><b style="font-size:16px">${workMode() === 'book' ? 'تقدمك في الكتاب' : 'تقدمك في المسار'}</b><span class="kbd" style="font-size:16px">${T.done ? (fmt(T.done) + ' من ' + fmt(T.n)) : 'لسه ما بدأتش'}</span></div>
+      ${T.done ? `<div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>` : ''}
+      <p class="sub" style="margin-top:8px">${T.done ? (fmt(pct) + '٪ خلصت — ' + cnt(T.n - T.done, 'lesson') + ' فاضلة') : (cnt(T.n, 'lesson') + ' مستنية تبدأ')}</p>
       <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة'}</button>
     </div>
     <div class="sect" style="margin:22px 0 14px"><span class="st">المسارات</span><span class="kbd">${fmt(wmCourses().length)} مسار</span></div>
@@ -7563,7 +7564,7 @@ function screenCourses() {
           <span style="flex:1;min-width:0">
             <b style="font-size:15px;display:block">${c.name}</b>
             <span class="kbd" style="font-size:14px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')} · ${cnt(st.ex, 'q')}</span>
-            <span class="wbar" style="margin:var(--sp) 0;height:6px;border-radius:99px;display:block;background:var(--line)"><i style="display:block;height:6px;border-radius:99px;width:${p2}%;background:var(--violet)"></i></span>
+            ${st.done ? `<span class="wbar" style="margin:var(--sp) 0;height:6px;border-radius:99px;display:block;background:var(--line)"><i style="display:block;height:6px;border-radius:99px;width:${p2}%;background:var(--violet)"></i></span>` : ''}
             <span class="kbd" style="font-size:14px;margin-top:var(--sp);display:block">التالي: ${blTitleHtml(st.next)}</span>
           </span>
           ${ico('chev', 14)}
@@ -21999,7 +22000,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.731';
+const APP_VER = '5.734';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

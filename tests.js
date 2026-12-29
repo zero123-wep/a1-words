@@ -7098,12 +7098,13 @@ check('b406: كل لعبة ليها تهيئتها + الهاش الجديد ب�
   return '٦ ألعاب مربوطة · sg موصولة · الهاش بيصفّر';
 });
 
-check('b409: ترتيب مسارات المهارات تعلّمي (صفر → صوتيات → قواعد → قراءة → كتابة → محادثة)', () => {
+/* b450: الترتيب بقى ترتيب الكتاب (قرار المواصفة spec-27fb1c69) — مش الترتيب التعلّمي القديم */
+check('b409/b450: ترتيب مسارات المهارات = ترتيب الكتاب (قراءة → قواعد → صفر → كتابة → محادثة → صوتيات)', () => {
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const m = a.match(/const BOOK_COURSES = \[([\s\S]*?)\];/);
   assert(!!m, 'BOOK_COURSES مش موجودة');
   const order = (m[1].match(/key: '([a-z]+)'/g) || []).map((x) => x.replace(/key: '|'/g, ''));
-  assert(order.join(',') === 'zero,phonics,grammar,reading,writing,talk', 'الترتيب غلط: ' + order.join(' · '));
+  assert(order.join(',') === 'reading,grammar,zero,writing,talk,phonics', 'الترتيب غلط: ' + order.join(' · '));
   const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
   const cnt = {};
   Object.keys(B).forEach((k) => { const c = String((B[k] || {}).course_key || ''); cnt[c] = (cnt[c] || 0) + 1; });
