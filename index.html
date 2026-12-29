@@ -14612,6 +14612,17 @@ function bookOpenJudge(k) {
   const said = String(st.said || '').trim();
   if (!said) { toast('اكتب إجابتك أو سجّلها بالمايك الأول'); return; }
   if (st.busy) return;
+  /* b291: الكتاب مطبوع فيه الإجابة → مقارنة محلية، من غير أي نداء موديل. */
+  const _ans = String(it.answer == null ? '' : it.answer).trim();
+  if (_ans) {
+    const _n = (x) => String(x || '').toLowerCase()
+      .replace(/[.,;:!?'"()\[\]{}«»…—–-]/g, ' ').replace(/\s+/g, ' ').trim();
+    const _alts = _ans.split(/[|\/]/).map(_n).filter(Boolean);
+    const _ok = _alts.indexOf(_n(said)) >= 0;
+    bookOpenSet(k, { said: said, ok: _ok, say: _ok ? 'صح' : ('الصح: ' + _ans), busy: 0, fail: 0, local: 1 });
+    render();
+    return;
+  }
   const q = String(it.q || it.text || '').slice(0, 300);
   const opts = (it.options || []).length ? ' Options printed in the book: ' + it.options.join(' | ') + '.' : '';
   const story = String(L.story || '').slice(0, 900);
@@ -14714,7 +14725,11 @@ function bookPanelBody(L, panel, n, id) {
     const _allEx = (L.exercises || []);
     let _nAll = 0, _nOpen = 0;
     _allEx.forEach((e) => (e.items || []).forEach((x) => { _nAll++; if (!x.answer) _nOpen++; }));
-    const note = _nAll ? (fmt(_nAll) + ' سؤال في الدرس' + (_nOpen ? ' · ' + fmt(_nOpen) + ' منهم من غير إجابة مطبوعة' : '')) : String(L.answers_note || '');
+    /* b291: في الامتحان السطر يقول عدد الأسئلة والدرجة — مش كلام داخلي */
+    const _marks = Number(L.marks || L.degrees || L.total_marks || 0) || 0;
+    const note = L.exam
+      ? (fmt(_nAll) + ' سؤال' + (_marks ? ' · ' + fmt(_marks) + ' درجة' : ''))
+      : (_nAll ? (fmt(_nAll) + ' سؤال في الدرس' + (_nOpen ? ' · ' + fmt(_nOpen) + ' منهم من غير إجابة مطبوعة' : '')) : String(L.answers_note || ''));
     const head = note ? `<p class="bnote">${escH(note)}</p>` : '';
     return head + items.map((it, i) => {
       /* b280: بند مالوش مطلوب (بنك كلمات من غير سؤال، أو مثال مطبوع بإجابته) مايتعرضش —
@@ -14755,14 +14770,16 @@ function bookPanelBody(L, panel, n, id) {
         ? `<div class="boopts">${(it.options || []).map((o) => `<span dir="ltr">${escH(o)}</span>`).join('')}</div>`
         : ((_hasOpts || it.answer) ? '<div class="bophint">خيارات الكتاب هتظهر بعد ما تجاوب وتقيّم إجابتك</div>' : '');
       /* b279: إجابة التمرين نفسها كانت بتتسمى «مثال من الكتاب» — الكتاب مفيهوش إجابات مطبوعة */
-      const printed = (it.answer && _revealed) ? `<div class="boprint">إجابة نموذجية: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
+      const printed = (it.answer && _revealed && !st.local) ? `<div class="boprint">إجابة نموذجية: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
+      /* b291: تلميح الصورة يظهر بعد الإجابة بس — قبله بيحرق الإجابة */
+      const picHint = (it.picture_hint && _revealed) ? `<div class="boprint">${escH(String(it.picture_hint))}</div>` : '';
       const given = it.given_number != null ? '<span class="bgiven">رقم من الكتاب</span>' : '';
       const fb = st.busy ? '<div class="bofb wait">…</div>'
         : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
       return `<div class="boitem">
         <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben" dir="ltr">${escH(q)}</span>${given}</div>
-        ${opts}${printed}
+        ${opts}${printed}${picHint}
         ${instrHtml}${qLine}${wordsHtml}${bankHtml}
         <div class="borow">
           <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
@@ -15066,7 +15083,7 @@ function screenBookLesson(id, at) {
     <div class="bhead">
       <button class="bback" data-blback="1" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
       <div style="flex:1;min-width:0;text-align:right">
-        <div class="bh1">${L.exam ? escH(L.course || 'امتحان عام') : escH(L.course || '') + ' · حلقة <span class="en">' + fmt(L.n || 1) + '</span>'}</div>
+        <div class="bh1">${L.exam ? escH(L.title || L.course || 'امتحان عام') : escH(L.course || '') + ' · حلقة <span class="en">' + fmt(L.n || 1) + '</span>'}</div>
         <div class="bsub">${escH(p.title_ar || '')}</div>
       </div>
       <span class="bcount"><span class="en">${fmt(i + 1)}</span> من <span class="en">${fmt(panels.length)}</span></span>
@@ -21772,10 +21789,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.565';
+const APP_VER = '5.566';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '65ba3c9';
+const BUILD_SHA = 'a16f25d';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
