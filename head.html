@@ -1826,6 +1826,22 @@ html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 /* b397: أزرار وضع اللعبة كانت ١١٣×٣٦ — تحت الحد الأدنى للمس */
 .gm-mode,.gmode,.game-mode-btn,button[data-gmode]{min-height:44px!important;height:44px!important}
 
+
+/* b400: أزرار وضع اللعبة كانت ١١٣×٣٦ — تحت الحد الأدنى للمس، واللوحة بتسيب ٣٦٠px فاضي */
+.gzmode button{min-height:44px!important;height:44px!important;padding:0 14px!important;font-size:13px!important}
+.gzq{min-height:min(62vh,520px);display:flex;flex-direction:column;justify-content:center}
+
+
+/* b401: تباين — القيم من قياسات مراجع الـUI على 5.678 */
+#app button.gtile.done{color:#0b6b6b!important}
+html[data-theme="dark"] #app button.wrow{background:#1a2140!important}
+#app button.wrow>div.l>div.en,#app button.wrow>div.l>div.ar{color:#747472!important}
+html[data-theme="dark"] #app button.wrow>div.l>div.en,html[data-theme="dark"] #app button.wrow>div.l>div.ar{color:#b9c2e0!important}
+#app div.tile.wcard2>div.between>span.kbd{color:#2877d2!important}
+#app span.lmeta>span.kbd>span.ltag{color:#646975!important}
+
+
+.gtile2{min-width:44px!important}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */

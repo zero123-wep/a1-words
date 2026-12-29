@@ -21243,10 +21243,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.681';
+const APP_VER = '5.683';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '11b0719a';
+const BUILD_SHA = '17148872';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -25270,6 +25270,8 @@ function gzPairsInit() {
   GZ.hearts = 3; GZ.qn = 0; GZ.combo = 0; GZ.answered = false; GZ.qend = Date.now() + 60000; GZ.open = []; GZ.done = {};
   gzBody(`<div class="gboss"><div class="gbosshead"><span class="gzbossico">${gzIco('layers')}</span><b>صيّاد الأزواج</b><span class="kbd" id="gzhptxt"></span></div><div class="gqtimer"><i id="gqbar"></i></div></div><div id="gqbody"></div>`);
   const pool = gameWordPool();
+  /* b401: البنك ممكن يخلص — لوحة فاضية أسوأ من شاشة نهاية */
+  if (!Array.isArray(pool) || pool.length < 4) { gzEnd('خلصت الكلمات', 'مفيش كلمات كفاية في وحداتك المفتوحة.', GZ.score); return; }
   const four = shuffle(pool.slice()).slice(0, 4);
   const cards = [];
   four.forEach((w) => { cards.push({ id: w.id, side: 'en', text: w.en, w }); cards.push({ id: w.id, side: 'ar', text: w.ar, w }); });
@@ -25464,6 +25466,8 @@ function gzBind() {
 
 /* لوحة «المطابقة» بنمط الكتابة: ٤ معاني عربي، وانت تكتب الكلمة الإنجليزية */
 function gzMatchTypeBoard(words) {
+  /* b400: وضع الكتابة مكانش بيعمل حارس للكلمات القليلة — بعد ما البنك يخلص كانت اللوحة تطلع فاضية */
+  if (!Array.isArray(words) || words.length < 2) { gzEnd('خلصت الكلمات', 'مفيش كلمات كفاية في وحداتك المفتوحة.', GZ.score); return; }
   const box = gzBody(`<div class="gzq">
     <p class="sub" style="text-align:center;margin-bottom:8px">اكتب الكلمة الإنجليزية لكل معنى</p>
     <div class="grows">
@@ -25483,6 +25487,8 @@ function gzMatchTypeBoard(words) {
     const inp = box.querySelector('[data-gzin="' + i + '"]');
     const row = box.querySelector('[data-gzrow="' + i + '"]');
     const val = inp ? inp.value : '';
+    /* b400: «تحقق» على حقل فاضي كان بيخصم نقطتين بصمت — مفيش خصم على فراغ */
+    if (!String(val).trim()) { try { if (inp) inp.focus(); } catch (e) {} return; }
     const ok = gzNorm(val) === gzNorm(w.en);
     if (ok) {
       GZ.rowDone[i] = 1;
@@ -25506,7 +25512,24 @@ function gzMatchTypeBoard(words) {
     } else {
       GZ.combo = 0; GZ.bad++; GZ.score = Math.max(0, GZ.score - 2); GZ.pen += GZ_MATCH.pen;
       if (!GZ.failed[w.id]) { GZ.failed[w.id] = 1; gzBad(w, 'produce', val, 'اكتب الكلمة: ' + (w.ar || w.en || '')); }
-      if (row) { row.classList.add('bad'); setTimeout(() => { if (row) row.classList.remove('bad'); }, 500); }
+      if (row) {
+        row.classList.add('bad');
+        /* b400: كان الكارت بيرجع أبيض زي ما هو والجولة بتعلّق — دلوقتي الصح بيظهر والسطر يتقفل */
+        if (!row.querySelector('.gzans')) {
+          const k = document.createElement('div');
+          k.className = 'gzans';
+          k.style.cssText = 'font-size:13px;font-weight:800;color:var(--violet);margin-top:6px;text-align:center';
+          k.textContent = 'الصح: ' + (w.en || '');
+          row.appendChild(k);
+        }
+        GZ.rowDone[i] = 1;
+        setTimeout(() => { if (row) row.classList.remove('bad'); }, 500);
+        if (Object.keys(GZ.rowDone).length >= words.length) {
+          GZ.b++;
+          if (GZ.b >= GZ_MATCH.boards) { const secs = Math.round(gzMatchElapsed() / 1000); gzEnd('خلصت المطابقة', `${fmt(GZ.b)} لوحات في ${fmt(secs)} ثانية.`, GZ.score); }
+          else { GZ_LOCK = true; setTimeout(() => { GZ_LOCK = false; if (GZ && !GZ.over) gzMatchBoard(); }, 420); }
+        }
+      }
       gzMatchTick();
     }
   };
