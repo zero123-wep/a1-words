@@ -5271,3 +5271,12 @@ check('b194/٢٦: صف مهارات التمرين شرايح في سطر واح
   assert(/\.skchip\.on\{/.test(h), 'مفيش تمييز للمهارة الحالية');
   return 'سطر واحد · الحالية ملوّنة · مفيش تكرار';
 });
+
+/* ===== b196 ===== */
+check('b196/٢٧+٢٨: كارت التثبيت من غير اختيارات + آخر سطر قراءة فوق الشريط', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('!it.teach && RUN.verify.w.id === w.id') >= 0, 'التثبيت لسه بيرسم سؤال الاختيار');
+  assert(src.indexOf("RUN.built = []; RUN.verify = null;") >= 0, 'RUN.verify مش بيتفضّى بين الخطوات');
+  assert(src.indexOf('class="passage" style="padding-bottom:112px"') >= 0, 'مفيش حشو سفلي للنص');
+  return 'تثبيت بلا اختيارات + النص بيتنفس تحت';
+});

@@ -4882,7 +4882,7 @@ function autoAdvance(ok) {
 }
 function nextStep() {
   if (!RUN) return;
-  RUN.i++; RUN.picked = null; RUN.typed = ''; RUN.built = []; RECURL = null; SRES = null;
+  RUN.i++; RUN.picked = null; RUN.typed = ''; RUN.built = []; RUN.verify = null; RECURL = null; SRES = null;
   if (RUN.i >= RUN.steps.length) finishRun(); else render();
 }
 
@@ -5161,7 +5161,7 @@ function wordBody(it) {
     </div>` : (RUN && RUN.prod && RUN.prod.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="fb ${RUN.prod.ok ? 'ok' : 'bad'}"><b>${RUN.prod.ok ? 'كتبتها صح ✓' : 'مش هي'}</b><span class="fbline">${RUN.prod.ok ? '' : 'الصح: '}</span>${RUN.prod.ok ? '' : `<b class="en" dir="ltr">${w.en}</b>`}</div>
       <button class="btn primary full" style="margin-top:10px;padding:13px" data-prodnext="1">التالي</button>
-    </div>` : (RUN && RUN.verify && RUN.verify.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
+    </div>` : (RUN && RUN.verify && !it.teach && RUN.verify.w.id === w.id) ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="lbl" style="margin-bottom:10px">إيه معنى الكلمة دي؟</div>
       <div style="display:flex;flex-direction:column;gap:8px">
         ${RUN.verify.opts.map((o, i) => {
@@ -5209,9 +5209,9 @@ function listenBody(it) {
 function readBody(it) {
   const r = RUN, p = it.passage;
   return `<div class="run">
-    <div class="passage">
+    <div class="passage" style="padding-bottom:112px">
       <b style="font-size:13.5px;display:block;direction:ltr;text-align:left">${p.title}</b>
-      <p class="ptext" style="white-space:pre-line">${p.text}</p>
+      <p class="ptext" style="white-space:pre-line;padding-bottom:8px">${p.text}</p>
       <div class="gloss">${(p.gloss || []).map(([en, ar]) => `<span class="g"><b dir="ltr">${en}</b> ${ar}</span>`).join('')}</div>
     </div>
     <p class="q" dir="auto" style="margin-top:14px">${it.q}</p>
@@ -18617,7 +18617,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.477';
+const APP_VER = '5.478';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
