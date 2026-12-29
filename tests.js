@@ -5670,3 +5670,11 @@ check('b225/٦٠: seen مش «بدأها» + لابل دروس المهارات'
   assert(src.indexOf('دروس المهارات ${_n(doneN)}') >= 0, 'لابل دروس المهارات مش واضح');
   return 'seen مش تفاعل';
 });
+
+check('b226/٦١: الجلسة المستعادة بتبدأ عدّاد وقتها من جديد', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function loadSess(');
+  const fn = src.slice(i, i + 900);
+  assert(fn.indexOf('out.start = Date.now();') >= 0, 'الوقت القديم لسه بيتحمل مع الجلسة');
+  return 'مدة حقيقية';
+});

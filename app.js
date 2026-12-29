@@ -2269,6 +2269,9 @@ function loadSess() {
     if (!q.length) return null;
     const out = { ...o, q };
     delete out.day; delete out.qIds;
+    /* b226: الجلسة المستعادة كانت بتحمل start القديم فالمدة في الملخص تطلع «٩٧ دقيقة»
+       لجلسة خدت ٤. الوقت اللي فات مش وقت مذاكرة — العدّاد يبدأ من جديد عند الاستعادة. */
+    out.start = Date.now();
     return out;
   } catch (e) { return null; }
 }
@@ -18738,7 +18741,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.504';
+const APP_VER = '5.505';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
