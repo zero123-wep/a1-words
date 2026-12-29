@@ -14459,8 +14459,9 @@ function bookPanels(id) {
   const vid = (L.video && L.video.url) ? L.video : ((typeof BOOKV !== 'undefined' && BOOKV) ? BOOKV[String(id)] : null);
   if (vid && (vid.url || vid.videoId)) out.push({ kind: 'video', title_ar: 'الفيديو', video: vid });
   (L.sections || []).forEach((sec, i) => out.push({ kind: sec.kind, title_ar: sec.title_ar, count: sec.count, page: sec.page, idx: i }));
-  /* b236: خانة التمارين التفاعلية في آخر الدرس — بنك مولّد من محتوى الدرس */
-  if ((L.words || []).length || (L.sentences || []).length) out.push({ kind: 'bank', title_ar: 'تمارين تفاعلية من الدرس' });
+  /* b280: خانة «تمارين تفاعلية» كانت بتولّد اختيار من متعدد بإجابة مخترعة — ممنوع بالحرف.
+     اتشالت من الخانات، والتمارين المفتوحة (exercise) هي اللي بتقيّمها الكوتش. */
+  if (L._bankPanel === 1 && ((L.words || []).length || (L.sentences || []).length)) out.push({ kind: 'bank', title_ar: 'تمارين تفاعلية من الدرس' });
   return out;
 }
 /* مين بيغذّي الخانة: words/sentences/story من حقول الحلقة، exercise من exercises بترتيب الصفحة */
@@ -14575,9 +14576,18 @@ function bookPanelBody(L, panel, n, id) {
        خيارات الكتاب بتتعرض زي ما هي بس، والإجابة تفضل مفتوحة. */
     const ex = (L.exercises || [])[n] || {};
     const items = ex.items || [];
-    const note = String(L.answers_note || '');
+    /* b279: العدّاد كان بيقول ١٥ والدرس فيه ٢١ — بيتحسب من البنود نفسها مش من نص محفوظ */
+    const _allEx = (L.exercises || []);
+    let _nAll = 0, _nOpen = 0;
+    _allEx.forEach((e) => (e.items || []).forEach((x) => { _nAll++; if (!x.answer) _nOpen++; }));
+    const note = _nAll ? (fmt(_nAll) + ' سؤال في الدرس' + (_nOpen ? ' · ' + fmt(_nOpen) + ' منهم من غير إجابة مطبوعة' : '')) : String(L.answers_note || '');
     const head = note ? `<p class="bnote">${escH(note)}</p>` : '';
     return head + items.map((it, i) => {
+      /* b280: بند مالوش مطلوب (بنك كلمات من غير سؤال، أو مثال مطبوع بإجابته) مايتعرضش —
+         المستخدم مش عارف يكتب إيه، والكوتش بيحكم على سؤال فاضي. */
+      const _hasAsk = !!(it.q || it.text || it.question || (Array.isArray(it.words) && it.words.length));
+      if (!_hasAsk) return '';
+      if (it.blank) return '';
       const key = boKey(id, n, i);
       const st = bookOpenGet(key) || {};
       /* b274: ممنوع نحط ترتيب من عندنا يبان كأنه الإجابة.
@@ -14587,7 +14597,21 @@ function bookPanelBody(L, panel, n, id) {
       const _printedNum = /^\s*\d+\s*[.)]/.test(_qt);
       const num = (it.given_number != null) ? it.given_number
         : (it.text ? '' : (_printedNum ? '' : (it.n != null ? it.n : i + 1)));
+      const numTxt = (num === '' || num == null) ? '' : fmt(num);
       const q = it.text || it.q || '';
+      /* b279: بنود الترتيب و«كوّن سؤال وجواب» كانت بتتعرض من غير نص السؤال ولا الكلمات —
+         الكوتش كان بيحكم على سؤال فاضي. الكلمات بتتعرض مخلوطة، والبنك والسؤال كمان. */
+      const _words = Array.isArray(it.words) ? it.words : [];
+      const _bank = Array.isArray(it.bank) ? it.bank : [];
+      const wordsHtml = _words.length
+        ? `<div class="boopts" dir="ltr">${orderShuffle(_words, key).map((x) => `<span>${escH(x.w)}</span>`).join('')}</div>`
+        : '';
+      const bankHtml = _bank.length
+        ? `<div class="boopts" dir="ltr">${_bank.map((w) => `<span>${escH(w)}</span>`).join('')}</div>`
+        : '';
+      const qLine = it.question ? `<div class="boq" style="margin-top:6px"><span class="ben" dir="ltr">${escH(it.question)}</span></div>` : '';
+      const instr = (_words.length ? 'رتّب الكلمات في جملة واحدة:' : (_bank.length ? 'كوّن سؤال وجواب باستخدام الكلمات دي:' : ''));
+      const instrHtml = instr ? `<div class="bophint" style="margin-right:30px">${escH(instr)}</div>` : '';
       /* b275: خيارات الكتاب ومثاله المطبوع بيدّوا الإجابة — مايظهروش غير بعد ما يكتب إجابته
          ويقيّمها الكوتش. قبل كده مفيش ولا خيار ظاهر، والمستخدم ينتج إجابته بنفسه. */
       const _revealed = !!st.say || !!st.fail;
@@ -14595,16 +14619,18 @@ function bookPanelBody(L, panel, n, id) {
       const opts = (_revealed && _hasOpts)
         ? `<div class="boopts">${(it.options || []).map((o) => `<span dir="ltr">${escH(o)}</span>`).join('')}</div>`
         : ((_hasOpts || it.answer) ? '<div class="bophint">خيارات الكتاب هتظهر بعد ما تجاوب وتقيّم إجابتك</div>' : '');
-      const printed = (it.answer && _revealed) ? `<div class="boprint">مثال من الكتاب: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
+      /* b279: إجابة التمرين نفسها كانت بتتسمى «مثال من الكتاب» — الكتاب مفيهوش إجابات مطبوعة */
+      const printed = (it.answer && _revealed) ? `<div class="boprint">إجابة نموذجية: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
       const given = it.given_number != null ? '<span class="bgiven">رقم من الكتاب</span>' : '';
       const fb = st.busy ? '<div class="bofb wait">…</div>'
         : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
       return `<div class="boitem">
-        <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${fmt(num)}</span><span class="ben" dir="ltr">${escH(q)}</span>${given}</div>
+        <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben" dir="ltr">${escH(q)}</span>${given}</div>
         ${opts}${printed}
+        ${instrHtml}${qLine}${wordsHtml}${bankHtml}
         <div class="borow">
-          <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="اكتب إجابتك بالإنجليزي…">
+          <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
           <button class="bomic" data-bomic="${escH(key)}" aria-label="سجّل إجابتك بالصوت">${ico('mic', 18)}</button>
         </div>
         <button class="bbtn primary" data-bosend="${escH(key)}" style="width:100%;margin-top:8px">${st.say ? 'قيّم تاني' : 'قيّم إجابتي'}</button>
@@ -21602,10 +21628,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.552';
+const APP_VER = '5.554';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '386148c';
+const BUILD_SHA = 'dafaf12';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
