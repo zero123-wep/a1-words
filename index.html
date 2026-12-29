@@ -7769,13 +7769,19 @@ function speakBody(it) {
     <button class="btn full" style="margin-top:10px" data-next>${r.i + 1 >= r.steps.length ? 'شوف النتيجة' : 'التالي'}</button>
   </div>`;
 }
+/* b339: القاعدة الكاملة كانت بتتحط فوق كل سؤال، فالسؤال والخيارات بينزلوا تحت الشاشة.
+   بقت سطر واحد مطوي — المستخدم يفتحها لو حابب، والسؤال أول حاجة. */
 function grammarRuleCard(g) {
   if (!g || !g.explain || !g.explain.length) return '';
-  return `<div class="card" style="padding:14px;margin-bottom:12px">
-    <div class="between"><b style="font-size:13.5px" dir="rtl">${arEn(g.title || 'القاعدة')}</b><span class="kbd">اقرا القاعدة الأول</span></div>
-    ${g.explain.map((l, i) => arEnBlock(l).replace('margin-top:10px', 'margin-top:' + (i ? 8 : 10) + 'px')).join('')}
-    ${g.table ? `<div style="margin-top:10px">${gGuideTable(g.table)}</div>` : ''}
-  </div>`;
+  return `<details class="grule" style="margin-bottom:10px">
+    <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface2);font:800 15px/1.4 Cairo,sans-serif;color:var(--ink)">
+      <span>القاعدة: ${arEn(g.title || 'القاعدة')}</span><span class="kbd" style="font-weight:700">اعرض</span>
+    </summary>
+    <div class="card" style="padding:14px;margin-top:8px">
+      ${g.explain.map((l, i) => arEnBlock(l).replace('margin-top:10px', 'margin-top:' + (i ? 8 : 10) + 'px')).join('')}
+      ${g.table ? `<div style="margin-top:10px">${gGuideTable(g.table)}</div>` : ''}
+    </div>
+  </details>`;
 }
 /* b193: العدّاد كان بيقيس على طول المصفوفة الحيّة — خطوات التثبيت بتتزقّد فالمقام بيكبر
    والتلميذ شايف «٦ من ٢٠» وبعدها «١٢ من ٢٣». الخطوات المضافة مبتتحسبش. */
@@ -22361,10 +22367,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.614';
+const APP_VER = '5.615';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '1129274';
+const BUILD_SHA = 'fb4c03c';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
