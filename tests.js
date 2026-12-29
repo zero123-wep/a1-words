@@ -2112,7 +2112,10 @@ check('بصمة البناء في index.html = كوميت الهيد نفسه', 
 
 check('الـSW بيسأل عن نسخة جديدة في كل فتح (مش مستني المتصفح)', () => {
   const h = LFG.html;
-  const seg = h.slice(h.indexOf("navigator.serviceWorker.register('./sw.js')"), h.indexOf("navigator.serviceWorker.register('./sw.js')") + 2600);
+  const _at = h.indexOf("navigator.serviceWorker.register('./sw.js'");
+  assert(_at > -1, 'تسجيل الـSW مش موجود');
+  const seg = h.slice(_at, _at + 2800);
+  assert(/updateViaCache:\s*'none'/.test(seg), 'التسجيل مش بيمنع كاش sw.js (updateViaCache)');
   assert(/reg\.update\(\)/.test(seg), 'مفيش reg.update() — المتصفح بيؤجّل الفحص');
   assert(/visibilitychange/.test(seg), 'مفيش فحص عند الرجوع للتبويب');
   assert(/CACHE = 'a1w-v\(\[0-9\.\]\+\)-/.test(seg), 'الشريط مش بيقرا رقم النسخة من sw.js');

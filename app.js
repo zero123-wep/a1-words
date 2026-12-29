@@ -20165,7 +20165,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.589';
+const APP_VER = '5.590';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21352,7 +21352,9 @@ setTimeout(function () {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 /* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').then((reg) => {
+  /* b315: sw.js نفسه كان بيتخزن على CDN جيت هاب، فالمتصفح مايشوفش نسخة جديدة أصلًا.
+     updateViaCache:'none' بيجبره يسأل السيرفر في كل مرة. */
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
     /* رقم الشريط = نسخة الـSW الجديدة، ومش بيظهر غير لو هي أحدث من الصفحة.
        لو مقدرناش نقرا الرقم، مفيش شريط: شريط غلط أوحش من مفيش شريط. */
     const notify = () => {
@@ -21371,6 +21373,7 @@ if ('serviceWorker' in navigator) {
        لما اسم الكاش يتغير، النسخة الجديدة تتسجّل، والتحديث يظهر في الشريط. */
     const ask = () => { try { reg.update(); } catch (e) {} };
     ask();
+    try { if (document.readyState === 'complete') setTimeout(ask, 0); else window.addEventListener('load', () => setTimeout(ask, 0)); } catch (e) {}
     setTimeout(ask, 4000);
     try { document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(); }); } catch (e) {}
     reg.addEventListener('updatefound', () => {
@@ -21530,13 +21533,21 @@ setTimeout(checkVersion, 900);
 setTimeout(() => { try { if (!window.__AUTH_READY) window.__AUTH_READY = true; } catch (e) {} }, 2000);
 /* b77: التحديث بيتفحص كل ٤٥ ثانية لحد ما يظهر شريط التحديث — بعدها مفيش لازمة */
 const _verTimer = setInterval(() => {
+  if (document.hidden) return;
   try { checkVersion(); } catch (e) {}
   if (document.getElementById('updbar')) clearInterval(_verTimer);
 }, 60000);
 /* b312: الفحص كان بيخنق نفسه كل دقيقة، وكان بيعتمد على المؤقت اللي بيتخنق في الخلفية —
    بقى كمان عند كل رجوع للتاب وعند pageshow، ومن غير خنق طويل. */
 ['pageshow', 'focus'].forEach((ev) => { try { window.addEventListener(ev, () => { try { checkVersion(); } catch (e) {} }); } catch (e) {} });
-try { document.addEventListener('visibilitychange', () => { if (!document.hidden) { verChecked = 0; try { checkVersion(); } catch (e) {} } }); } catch (e) {}
+try {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    verChecked = 0;
+    try { checkVersion(); } catch (e) {}
+    try { const r = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : null; if (r && r.then) r.then((g) => { try { if (g) g.update(); } catch (e) {} }); } catch (e) {}
+  });
+} catch (e) {}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   checkVersion();
