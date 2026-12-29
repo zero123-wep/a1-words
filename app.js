@@ -2900,7 +2900,7 @@ function screenQuizPicker() {
         <div style="text-align:right">
           <div class="row" style="gap:8px;align-items:center">
             <span style="font-size:16px;font-weight:800;line-height:1.3">اختبار شامل</span>
-            <span class="qbadge">${allBest ? fmt(allBest) + '%' : 'جديد'}</span>
+            <span class="qbadge">${allBest ? 'أحسن نتيجة ' + fmt(allBest) + '%' : 'جديد'}</span>
           </div>
           <div style="font-family:Manrope;font-size:34px;font-weight:800;letter-spacing:1.5px;margin-top:2px">${fmtLat(allN)} <span style="font-size:13px;color:var(--violet);font-family:Cairo;letter-spacing:0">سؤال</span></div>
           <div class="kbd" style="margin-top:4px">${quizScopeText('__all__', true)}</div>
@@ -2919,7 +2919,10 @@ function screenQuizPicker() {
 
 /* ---------- arena ---------- */
 function screenQuiz() {
-  if (!quiz) return screenQuizPicker();
+  if (!quiz) {
+    if (S.lastQuiz && !LASTQ_SHOWN && (Date.now() - Number(S.lastQuiz.at || 0)) < 21600000) return screenLastResult();
+    return screenQuizPicker();
+  }
   if (quiz.i >= quiz.qs.length) return screenQuizResult();
   const q = quiz.qs[quiz.i];
   const isListen = q.kind === 'listen';
@@ -2953,18 +2956,27 @@ function qOptInner(q, o) {
 }
 
 /* ---------- result ---------- */
-function screenQuizResult() {
+/* b259: النتيجة بتترسم من بيانات واحدة — سواء الاختبار حيّ أو محفوظ من آخر مرة */
+function quizResultData() {
   const total = quiz.qs.length;
-  const pct = Math.round((quiz.correct / total) * 100);
-  const best = (S.quizBest || {})[quiz.topic] || 0;
   const secs = Math.max(1, quizElapsed());
-  const perQ = Math.round((secs / total) * 10) / 10;
-  const C = 2 * Math.PI * 54;
   const rounds = [1, 2, 3].map((r) => {
     const list = quiz.qs.filter((q) => q.round === r);
     const right = list.filter((q) => q.ok).length;
-    return { r, n: list.length, right, pct: list.length ? Math.round((right / list.length) * 100) : 0 };
+    return { r: r, n: list.length, right: right, pct: list.length ? Math.round((right / list.length) * 100) : 0 };
   }).filter((x) => x.n);
+  return { topic: quiz.topic, correct: quiz.correct, total: total, secs: secs, at: 0,
+    wrong: quiz.wrong.map((w) => ({ en: w.en || '', ar: w.ar || '' })), rounds: rounds,
+    best: (S.quizBest || {})[quiz.topic] || 0 };
+}
+function quizResultHtml(d) {
+  const total = Math.max(1, Number(d.total) || 0);
+  const pct = Math.round(((Number(d.correct) || 0) / total) * 100);
+  const best = Number(d.best) || 0;
+  const secs = Math.max(1, Number(d.secs) || 0);
+  const perQ = Math.round((secs / total) * 10) / 10;
+  const C = 2 * Math.PI * 54;
+  const rounds = d.rounds || [], wrong = d.wrong || [];
   return `<div class="screen quiz" style="text-align:center">
     <div class="ring" style="margin:6px auto 0;width:156px;height:156px">
       <svg width="156" height="156">
@@ -2972,31 +2984,32 @@ function screenQuizResult() {
           <stop offset="0" stop-color="var(--violet)"/><stop offset="1" stop-color="var(--mint)"/></linearGradient></defs>
         <circle cx="78" cy="78" r="54" stroke="var(--track)" stroke-width="12" fill="none"/>
         <circle cx="78" cy="78" r="54" stroke="url(#gq)" stroke-width="12" fill="none" stroke-linecap="round"
-          stroke-dasharray="${C}" stroke-dashoffset="${C - (C * pct) / 100}" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.3,1)"/>
+          stroke-dasharray="${C}" stroke-dashoffset="${C - (C * pct) / 100}"/>
       </svg>
       <div class="val"><b>${fmt(pct)}%</b><span>النتيجة</span></div>
     </div>
     <p class="h1" style="margin-top:12px">${pct >= 80 ? 'اختبار نار' : pct >= 50 ? 'كويس، كمّل' : 'محتاج مراجعة'}</p>
-    <p class="sub">${fmt(quiz.correct)} صح من ${fmt(total)} · ${quizLabel(quiz.topic)}</p>
-    <p class="kbd" style="margin-top:6px">${pct === best ? 'ده أحسن نتيجة ليك في ' + quizLabel(quiz.topic) : (pct < best ? 'أقل من أحسن نتيجة (' + fmt(best) + '%) بـ' + fmt(best - pct) + '%' : 'أحسن من اللي قبلها بـ' + fmt(pct - best) + '%')}${quiz.wrong.length ? ' · ' + fmt(quiz.wrong.length) + ' كلمة دخلت دفتر الأخطاء' : ''}</p>
+    <p class="sub">حليت ${fmt(total)} سؤال · ${fmt(d.correct)} صح · ${fmt(total - (Number(d.correct) || 0))} غلط</p>
+    <p class="kbd" style="margin-top:6px">${pct === best ? 'ده أحسن نتيجة ليك في ' + quizLabel(d.topic) : (pct < best ? 'أقل من أحسن نتيجة (' + fmt(best) + '%) بـ' + fmt(best - pct) + '%' : 'أحسن من اللي قبلها بـ' + fmt(pct - best) + '%')}${wrong.length ? ' · ' + fmt(wrong.length) + ' كلمة دخلت دفتر الأخطاء' : ''}</p>
+    ${d.at ? '<p class="kbd" style="margin-top:4px">آخر نتيجة محفوظة</p>' : ''}
 
     <div class="stats" style="margin-top:14px">
       <div class="stat"><b>${fmtTime(secs)}</b><span>الوقت الكلي</span></div>
       <div class="stat"><b>${arNum(perQ.toFixed(1)).replace('.', '\u066b')} ث</b><span>لكل سؤال</span></div>
-      <div class="stat"><b style="color:var(--rose)">${fmt(quiz.wrong.length)}</b><span>غلط</span></div>
+      <div class="stat"><b style="color:var(--rose)">${fmt(total - (Number(d.correct) || 0))}</b><span>غلط</span></div>
       <div class="stat"><b style="color:var(--amber)">${fmt(best)}%</b><span>أحسن نتيجة</span></div>
     </div>
 
-    <div class="card" style="margin-top:12px;padding:var(--pad-card);text-align:right">
+    ${rounds.length ? `<div class="card" style="margin-top:12px;padding:var(--pad-card);text-align:right">
       <b style="font-size:13px">الأداء في كل جولة</b>
       ${rounds.map((r) => `<div style="margin-top:11px">
         <div class="between" style="font-size:11.5px;font-weight:800;color:var(--ink2)"><span>${ROUND_INFO[r.r][0]} · ${ROUND_INFO[r.r][1]}</span><span>${fmt(r.right)} من ${fmt(r.n)}</span></div>
         <div class="qbar" style="margin-top:6px"><i style="width:${r.pct}%"></i></div></div>`).join('')}
-    </div>
+    </div>` : ''}
 
-    ${quiz.wrong.length ? `<div class="card" style="margin-top:12px;text-align:right;overflow:hidden">
+    ${wrong.length ? `<div class="card" style="margin-top:12px;text-align:right;overflow:hidden">
       <div class="between" style="padding:var(--pad-card);border-bottom:1px solid var(--line)"><b style="font-size:12.5px">كلمات غلطت فيها</b><span class="kbd">اتضافت لدفتر الأخطاء</span></div>
-      ${quiz.wrong.map((w) => `<div class="wrow"><div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div></div></div>`).join('')}
+      ${wrong.map((w) => `<div class="wrow"><div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div></div></div>`).join('')}
     </div>` : `<div class="card" style="margin-top:12px;padding:18px"><b>كل الإجابات صح</b></div>`}
 
     <button class="btn primary full" id="quizAgain" style="margin-top:16px">اختبار تاني على نفس الموضوع</button>
@@ -3004,6 +3017,10 @@ function screenQuizResult() {
     <button class="btn ghost full" data-go="quiz" id="quizBack" style="margin-top:8px">اختبار على موضوع تاني</button>
   </div>`;
 }
+function screenQuizResult() { return quizResultHtml(quizResultData()); }
+/* b259: النتيجة بتفضل بعد الريلود — بتتعرض مرة واحدة، وبعدها الشاشة ترجع لقايمة الاختبارات */
+let LASTQ_SHOWN = false;
+function screenLastResult() { LASTQ_SHOWN = true; return quizResultHtml(S.lastQuiz); }
 /* ---------- دفتر الأخطاء ---------- */
 function startBookSession() {
   if (!bookWords().length) { toast('دفتر الأخطاء فاضي، تمام كده'); return; }
@@ -19291,7 +19308,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.532';
+const APP_VER = '5.533';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20041,12 +20058,24 @@ function bind() {
       if (pct > (S.quizBest[quiz.topic] || 0)) S.quizBest[quiz.topic] = pct;
       save();
       if (pct >= 80) burst();
+      /* b259: النتيجة محفوظة — الشاشة تفضل زي ما هي بعد الريلود */
+      S.lastQuiz = { topic: quiz.topic, correct: quiz.correct, total: quiz.qs.length, at: Date.now(), best: (S.quizBest || {})[quiz.topic] || 0,
+        secs: Math.max(1, Math.round((quiz.end - quiz.start) / 1000)),
+        wrong: quiz.wrong.map((w) => ({ en: w.en || '', ar: w.ar || '' })).slice(0, 60),
+        rounds: [1, 2, 3].map((r) => { const l = quiz.qs.filter((q) => q.round === r); const rt = l.filter((q) => q.ok).length;
+          return { r: r, n: l.length, right: rt, pct: l.length ? Math.round((rt / l.length) * 100) : 0 }; }).filter((x) => x.n) };
+      save();
     }
     quiz.step = 0;
     render();
   };
   app.querySelectorAll('[data-optnext]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); drillCancelAuto(); quizAdvance(); }));
-  const qa = $('#quizAgain'); if (qa) qa.addEventListener('click', () => startQuiz(quiz.topic));
+  const qa = $('#quizAgain');
+  if (qa) qa.addEventListener('click', () => {
+    /* b259: أول ضغطة بعد ظهور النتيجة كانت بتبدأ اختبار جديد — الضغطة اللي جوه ٩٠٠ms بتتطنّش */
+    if (quiz && quiz.end && (Date.now() - quiz.end) < 900) return;
+    startQuiz(quiz ? quiz.topic : ((S.lastQuiz && S.lastQuiz.topic) || '__all__'));
+  });
   if (quiz && quiz.qs[quiz.i] && quiz.qs[quiz.i].kind === 'listen' && quiz.spokeFor !== quiz.i) {
     quiz.spokeFor = quiz.i;
     const say = quiz.qs[quiz.i].w.en;
