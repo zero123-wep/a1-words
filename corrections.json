@@ -505,7 +505,7 @@
   "field": "explanation",
   "severity": "P2",
   "before": "«No problem. I can help you, the teacher says».",
-  "after": "I can help you, and I can tell you the meaning in Arabic,» the teacher says.",
+  "after": "«I can help you, and I can tell you the meaning in Arabic,» the teacher says.",
   "reason": "«No problem» مش موجودة في النص."
  },
  {

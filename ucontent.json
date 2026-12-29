@@ -1249,7 +1249,7 @@
       "المدرس"
      ],
      "a": 2,
-     "why": "I can help you, and I can tell you the meaning in Arabic,» the teacher says."
+     "why": "«I can help you, and I can tell you the meaning in Arabic,» the teacher says."
     },
     {
      "q": "الكارت اللي عمر كتبه كان لمين؟",
@@ -1337,7 +1337,7 @@
     },
     {
      "kind": "order",
-     "ar": "عيد ميلاد سعيد",
+     "ar": "عيد ميلاد سعيد ليك",
      "words": [
       "Happy",
       "birthday",
@@ -1689,7 +1689,7 @@
   },
   "read": {
    "title": "My class",
-   "text": "My brother is eight years old, and today he does his maths homework at home. My father is a teacher, and he helps us with the homework. «Maths is easy,» he tells us. «Count the chairs.» «One, two, three, four, five, six, seven, eight, nine, ten.» «Good. Now count the books: eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.»\n\nThen my father writes a big number on the paper: twenty-one. «And what is this?» «A hundred!» my brother says. «No, it is a hundred and one.» My father writes two hundred, a thousand and a million. «A million is a lot of money,» he says. «And zero is nothing.» My sister writes the score of the football match: three to zero. In the street there are thirty cars, forty bikes, fifty trees, sixty windows, seventy doors and eighty people. «You are right!» my father says, and my brother is happy.",
+   "text": "My brother is eight years old, and today he does his maths homework at home. My father is a teacher, and he helps us with the homework. «Maths is easy,» he tells us. «Count the chairs.» «One, two, three, four, five, six, seven, eight, nine, ten.» «Good. Now count the books: eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.»\n\nThen my father writes a big number on the paper: a hundred and one. «And what is this?» «A hundred!» my brother says. «No, it is a hundred and one.» My father writes two hundred, a thousand and a million. «A million is a lot of money,» he says. «And zero is nothing.» My sister writes the score of the football match: three to zero. In the street there are thirty cars, forty bikes, fifty trees, sixty windows, seventy doors and eighty people. «You are right!» my father says, and my brother is happy.",
    "gloss": [
     [
      "count",
@@ -2639,7 +2639,7 @@
   },
   "read": {
    "title": "My week",
-   "text": "My sister has a big calendar in her room. «The first day of school is on Monday, the third of September,» she says. «The second day is on Tuesday, the fourth. On Wednesday, the fifth, there is a test. On Thursday, the sixth, we have a football match. «We rest on Friday, the seventh, and on Saturday, the eighth. Sunday, the ninth, is a school day too.»»\n\nThen she reads the months: January, February, March, April, May, June, July, August, September, October, November and December. «In October, the tenth month, we have a holiday. In November, the eleventh month, there is an exam. In December, the twelfth month, the weather is cold.» Then she finds a problem: her calendar says «the thirty-first of April», but April has only thirty days. She looks at the last line: «The twentieth of April is my birthday, and the twenty-first of April is my sister's birthday. The thirtieth of April is the last day of the month, and the hundredth day of the year is in April too.»",
+   "text": "My sister has a big calendar in her room. «The first day of school is on Monday, the third of September,» she says. «The second day is on Tuesday, the fourth. On Wednesday, the fifth, there is a test. On Thursday, the sixth, we have a football match. We rest on Friday, the seventh, and on Saturday, the eighth. Sunday, the ninth, is a school day too.»\n\nThen she reads the months: January, February, March, April, May, June, July, August, September, October, November and December. «In October, the tenth month, we have a holiday. In November, the eleventh month, there is an exam. In December, the twelfth month, the weather is cold.» Then she finds a problem: her calendar says «the thirty-first of April», but April has only thirty days. She looks at the last line: «The twentieth of April is my birthday, and the twenty-first of April is my sister's birthday. The thirtieth of April is the last day of the month, and the hundredth day of the year is in April too.»",
    "gloss": [
     [
      "calendar",
@@ -2873,7 +2873,7 @@
     {
      "q": "قول إيه أول يوم في الأسبوع عندك.",
      "model": "The first day is Sunday.",
-     "ar": "أول يوم هو الحد.",
+     "ar": "أول يوم هو الأحد.",
      "tip": "first = الأول."
     },
     {
@@ -3383,8 +3383,8 @@
    "items": [
     {
      "q": "اسأل صاحبك بيعمل إيه في وقت فراغه.",
-     "model": "What do you do in the morning?",
-     "ar": "بتعمل إيه الصبح؟",
+     "model": "What do you do in your free time?",
+     "ar": "بتعمل إيه في وقت فراغك؟",
      "tip": "What do you do …?"
     },
     {
@@ -3652,7 +3652,7 @@
    ]
   },
   "read": {
-   "title": "A busy Saturday",
+   "title": "A busy Monday",
    "text": "What time is it? It's five o'clock, and my day starts. In the morning I drink tea before work and I look at my calendar. Today the date is Monday, the first of May. My calendar is on the wall, and my clock is near it. The bus comes at half past five. At quarter past five I am at the door, and on a normal day I am at work at quarter to six.\n\nBut today the bus is late. At quarter to six I am still at the bus stop, and I arrive at work after six. My boss says: «You are late today!» I work until two o'clock. After work I walk home for half an hour. During the weekend I rest, and every weekday I work. Next week is my last week in this job. Spring is my favourite season, then summer, autumn and winter. The clock on the wall is very old, from long ago. At the moment I want a new job. I don't think about the past; I think about the future.",
    "gloss": [
     [
@@ -3701,7 +3701,7 @@
       "بعد ستة"
      ],
      "a": 2,
-     "why": "«at quarter to six I am at work»."
+     "why": "«and I arrive at work after six» — النص بيقول إنه كان لسه في الموقف ستة إلا ربع."
     },
     {
      "q": "النهاردة الباص عمل إيه؟",
@@ -4119,7 +4119,7 @@
     ],
     [
      "exam",
-     "امتحانات"
+     "امتحان"
     ],
     [
      "holiday",
@@ -4559,7 +4559,7 @@
      "say": "We visit my uncle every Friday.",
      "q": "بيزوروا عمهم إمتى؟",
      "opts": [
-      "كل حد",
+      "كل يوم",
       "كل جمعة",
       "مرة في الشهر"
      ],
@@ -5290,7 +5290,7 @@
      "tip": "«are» + صفة."
     },
     {
-     "q": "اسأل حد عن عيلته.",
+     "q": "اسأل حد عن قريبه المفضل.",
      "model": "Who is your favourite cousin?",
      "ar": "مين أقرب ابن عم ليك؟",
      "tip": "«who» للسؤال عن شخص."
@@ -5800,12 +5800,12 @@
     {
      "q": "___ of my friends live in Cairo.",
      "opts": [
-      "Many",
-      "More",
-      "Most"
+      "Most",
+      "Much",
+      "Every"
      ],
-     "a": 2,
-     "why": "«most of» = الأغلبية من."
+     "a": 0,
+     "why": "«most of» = الأغلبية من. و«much» و«every» مش بيتقالوا كده مع جمع."
     },
     {
      "q": "She is ___ engineer.",
@@ -5945,7 +5945,7 @@
    ]
   },
   "read": {
-   "title": "Questions at the clinic",
+   "title": "Questions at school",
    "text": "There is a big school near my house, and there are thirty students in my class. Today a new student comes with his father. The teacher asks: «How old is your son?» «He is ten years old.» «How long is he at school?» «Six hours.» «How often does he read at home?» «Three times a day.» «How much water does he drink?» «Not much.» «Is anyone at home with him in the afternoon?» «Yes, his mother.» There are two teachers in the school, and there are four classrooms. My brother is a student there too.\n\nThe teacher says: «There is a desk for him, and there are two books. Someone can help him with the first lesson. He can read the words himself.» The father asks: «How many books are in the bag?» «Five.» «And how much is the bag?» «Nothing. It is free for new students.» «Do you want something for him?» the teacher asks. Somebody calls her, and she answers quickly. Nobody is sad, and no one waits for an hour. Everyone is happy, and everybody says thank you. Each student gets a small book, and both children are happy. Most students go home at two o'clock, and some students wait for the bus. The teacher is as kind as a mother, and she works more hours than me. You can see yourself in the window. «I don't have anything else to ask,» the father says. «Everything is ready.»",
    "gloss": [
     [
@@ -6781,7 +6781,7 @@
      "say": "He fell and cut his hand.",
      "q": "جرح إيده إزاي؟",
      "opts": [
-      "وقع وقطعها",
+      "وقع وجرح إيده",
       "كسرها",
       "حرقها"
      ],
@@ -6859,7 +6859,7 @@
     ],
     [
      "cut",
-     "قطعت"
+     "جرحت"
     ],
     [
      "hoped",
@@ -7769,7 +7769,7 @@
      "opts": [
       "مكتب",
       "سرير صغير",
-      "دوالب كبير"
+      "دولاب كبير"
      ],
      "a": 2,
      "why": "a big wardrobe."
@@ -7797,7 +7797,7 @@
     ],
     [
      "wardrobe",
-     "دوالب"
+     "دولاب"
     ],
     [
      "drawer",
@@ -7998,7 +7998,7 @@
     {
      "say": "upstairs",
      "opts": [
-      "upstairs down",
+      "downstairs",
       "upstairs"
      ],
      "a": 1,
@@ -8688,7 +8688,7 @@
     ],
     [
      "snack",
-     "سندوتش خفيف"
+     "وجبة خفيفة"
     ],
     [
      "meal",
@@ -10003,7 +10003,7 @@
    "gloss": [
     [
      "wardrobe",
-     "دوالب"
+     "دولاب"
     ],
     [
      "heavy",
@@ -10154,7 +10154,7 @@
      "after": " jeans.",
      "a": "these",
      "why": "اسم إشارة للجمع القريب.",
-     "ar": "بحب البنطلون الجينز ده — ⁦(t____)⁩",
+     "ar": "بحب الجينز ده",
      "alt": []
     },
     {
@@ -10419,7 +10419,7 @@
      "say": "My pyjamas are in the wardrobe.",
      "q": "البيجامة فين؟",
      "opts": [
-      "في الدوالب",
+      "في الدولاب",
       "على السرير",
       "في الشنطة"
      ],
@@ -10880,7 +10880,7 @@
   },
   "read": {
    "title": "At the doctor",
-   "text": "My body is tired today. My head hurts, my eye is red and my ear is hot. «What's the problem?» the doctor asks. «My nose is closed, and my mouth is dry.» He looks at my hair, my face and my back. I am at the hospital now, and the doctor is a kind man. He asks me about my body and my food.\n\n«Open your mouth and show me your teeth,» he says. «Your tooth is bad, and you have a toothache.» He looks at my arm, my hand, my leg and my foot. «Your feet are cold.» «My stomachache is bad too,» I say. «You should sleep early and you should drink water,» the doctor says. «You are sick, but you are not very sick. A nurse can give you the medicine.» I go to the hospital every year, but today I go home happy.",
+   "text": "My body is tired today. My head hurts, my eye is red and my ear is hot. «What's the problem?» the doctor asks. «My nose is blocked, and my mouth is dry.» He looks at my hair, my face and my back. I am at the hospital now, and the doctor is a kind man. He asks me about my body and my food.\n\n«Open your mouth and show me your teeth,» he says. «Your tooth is bad, and you have a toothache.» He looks at my arm, my hand, my leg and my foot. «Your feet are cold.» «My stomachache is bad too,» I say. «You should sleep early and you should drink water,» the doctor says. «You are sick, but you are not very sick. A nurse can give you the medicine.» I go to the hospital every year, but today I go home happy.",
    "gloss": [
     [
      "body",
@@ -11478,7 +11478,7 @@
      "after": " of the dentist.",
      "a": "afraid",
      "why": "الخوف بياخد حرف جر قبل الشخص.",
-     "ar": "هو خايف من الدكتور — ⁦(a_____)⁩",
+     "ar": "هو خايف من دكتور الأسنان",
      "alt": [
       "scared",
       "frightened"
@@ -12886,7 +12886,7 @@
     {
      "q": "احكي عن رحلة عملتها.",
      "model": "Last summer I travelled to Alexandria by train. We stayed in a small hotel near the sea.",
-     "ar": "الصيف اللي فات سافرت اسكندرية بالقطر. قعدنا في فندق صغير جنب البحر.",
+     "ar": "الصيف اللي فات سافرت إسكندرية بالقطر. قعدنا في فندق صغير جنب البحر.",
      "tip": "الماضي مع «by train»."
     },
     {
@@ -13161,7 +13161,7 @@
       "مفيش تذكرة"
      ],
      "a": 1,
-     "why": "«The man sells her a one-way ticket and a return ticket»."
+     "why": "«The man sells her a return ticket for the train»."
     },
     {
      "q": "القطر بيقوم من رصيف رقم كام؟",
@@ -14010,7 +14010,7 @@
      "q": "وظيفته إيه؟",
      "opts": [
       "سواق",
-      "فالح",
+      "فلاح",
       "بائع"
      ],
      "a": 0,
@@ -19102,7 +19102,7 @@
      "q": "قول بتروح شغلك أو مدرستك إزاي.",
      "model": "I go to school by bus.",
      "ar": "بروح المدرسة بالأتوبيس.",
-     "tip": "«by» + مواصلة."
+     "tip": "«by» + وسيلة المواصلات."
     }
    ]
   }

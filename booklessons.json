@@ -1013,7 +1013,7 @@
    },
    {
     "en": "Many animals can live all alone.",
-    "ar": "الكثير من الحيوانات يمكنهم العيش بمفردهم"
+    "ar": "كثير من الحيوانات يمكنها العيش بمفردها."
    },
    {
     "en": "But people need friends and family.",
@@ -1024,8 +1024,8 @@
     "ar": "بدونهم، لسنا سعداء"
    },
    {
-    "en": "We’re interesting",
-    "ar": "نحن حيوانات مثيرة للاهتمام"
+    "en": "We’re interesting animals.",
+    "ar": "نحن حيوانات مثيرة للاهتمام."
    }
   ],
   "exercises": [
@@ -1046,15 +1046,14 @@
       "answer": null
      },
      {
-      "q": "العديد من",
+      "q": "كال",
       "options": [
        "Alone",
-       "Both (...)",
+       "Both",
        "Need",
        "Several",
        "Thirsty"
-      ],
-      "answer": null
+      ]
      },
      {
       "q": "كال (...)",
@@ -1778,8 +1777,8 @@
     "ar": "چوزي ووالدها ينظران إلى القمر"
    },
    {
-    "en": "“The moon isn’t very far, why can’t people live there”? Josie asks.",
-    "ar": "القمر ليس بعيداً، لماذا لا ينبغي للبشر العيش هناك؟ جوزي تسأل"
+    "en": "“The moon isn’t very far, why can’t people live there?” Josie asks.",
+    "ar": "«القمر ليس بعيدًا جدًا، لماذا لا يستطيع البشر العيش هناك؟» جوزي تسأل."
    },
    {
     "en": "It is hard for people to live on the moon.",
@@ -1798,8 +1797,8 @@
     "ar": "بعد ذلك يستطيع البشر العيش على القمر"
    },
    {
-    "en": "“Cool! “Josei says.",
-    "ar": "رائع - تقول چوزي"
+    "en": "“Cool!” Josie says.",
+    "ar": "«رائع!» تقول جوزي."
    },
    {
     "en": "I want to live there someday!",
@@ -2517,15 +2516,15 @@
   "story": "February 2nd is Groundhog Day in US. On this day, an animal tells the future. Groundhogs live below ground in winter. There’s a famous one named Phil. On Groundhog Day, people watch Phil. He comes out of the ground. Sometimes he goes back down. That means spring is far away. Sometimes he stays outside. That means spring is coming soon.",
   "sentences": [
    {
-    "en": "February 2nd is Groundhog Day in US.",
+    "en": "February 2nd is Groundhog Day in the US.",
     "ar": "الثاني من فبراير هو يوم جرد الأرض في الولايات المتحدة."
    },
    {
     "en": "On this day, an animal tells the future.",
-    "ar": "في هذا اليوم أحد الحيوانات يخبر عن المستقبل."
+    "ar": "في هذا اليوم حيوان واحد يتنبأ بالمستقبل."
    },
    {
-    "en": "Groundhogs live below ground in winter..",
+    "en": "Groundhogs live below ground in winter.",
     "ar": "جرذان الأرض تعيش تحت الأرض في فصل الشتاء."
    },
    {
@@ -2546,7 +2545,7 @@
    },
    {
     "en": "That means spring is far away.",
-    "ar": "هذا معناه أن فصل الربيع بعيداً."
+    "ar": "هذا معناه أن الربيع بعيد."
    },
    {
     "en": "Sometimes he stays outside.",
@@ -3263,7 +3262,7 @@
    },
    {
     "en": "“Buy vegetables for salad,” she said.",
-    "ar": "اشتري خضروات من أجل السلطة، هي قالت."
+    "ar": "قالت: «اشتري خضروات للسلطة»."
    },
    {
     "en": "Joy looked around.",
@@ -3286,7 +3285,7 @@
     "ar": "كانت طازجة وطعمها حلو."
    },
    {
-    "en": "“I love the farmer’s market!” Joy said",
+    "en": "“I love the farmer’s market!” Joy said.",
     "ar": "أنا أحب سوق المزارع، قالت جوي."
    },
    {
@@ -4050,7 +4049,7 @@
   "sentences": [
    {
     "en": "My dad is a baseball fan.",
-    "ar": "أبي مشجع كره بيسبول."
+    "ar": "أبي مشجع كرة بيسبول."
    },
    {
     "en": "I thought baseball was boring.",
@@ -4058,7 +4057,7 @@
    },
    {
     "en": "But then I went to a game with my dad.",
-    "ar": "ولكن بعد ذلك ذهبت إلى مبارة مع أبي."
+    "ar": "ولكن بعد ذلك ذهبت إلى مباراة مع أبي."
    },
    {
     "en": "We had a good view of the field.",
@@ -4066,7 +4065,7 @@
    },
    {
     "en": "Dad’s favorite player swung at the ball - crack!",
-    "ar": "لعب أبي المفضل ضرب الكرة - طرأ!"
+    "ar": "لاعب أبي المفضل ضرب الكرة - طاخ!"
    },
    {
     "en": "The ball flew high and fast.",
@@ -5532,7 +5531,7 @@
    },
    {
     "en": "She cut out a circle and cut it in half.",
-    "ar": "هي اقطعت دائرة وقصتها من المنتصف."
+    "ar": "هي قطعت دائرة وقصتها من المنتصف."
    },
    {
     "en": "She glued the pieces to a paper plate.",
@@ -7084,7 +7083,7 @@
    },
    {
     "en": "But Tad didn’t stay a tadpole. Slowly, Tad grew legs.",
-    "ar": "ولكن تاد لم يظل فرخ ضفدع. ببطء نمى لتاد ارجل."
+    "ar": "ولكن تاد لم يظل فرخ ضفدع. ببطء نمت لتاد أرجل."
    },
    {
     "en": "Then his tail became shorter. His legs became stronger.",
@@ -9259,7 +9258,7 @@
    },
    {
     "en": "Finally, she replied, “Howdoyoudoaspace?”",
-    "ar": "أخيراً، أجابت «كيف تفعل مسافة؟»"
+    "ar": "أخيرًا أجابت: «كيفأضعمسافة؟»"
    }
   ],
   "sections": [
@@ -9941,7 +9940,7 @@
    },
    {
     "en": "Today, there are about 5000 pet tigers in the US. But there are only 3200 tigers in the wild Asia!",
-    "ar": "اليوم هناك أكثر من 5000 نمر تربى في المنزل في أمريكا ولكن هناك حوالي 3200 نمر في آسيا البرية."
+    "ar": "اليوم هناك حوالي 5000 نمر أليف في أمريكا. ولكن هناك فقط 3200 نمر في البرية في آسيا!"
    },
    {
     "en": "People with pet tigers usually keep them in their backyard. This is a bad idea.",
@@ -9949,7 +9948,7 @@
    },
    {
     "en": "Keep in mind that tigers are huge animals. They need big homes.",
-    "ar": "ضع في اعتبارك أن النمور حيوانات ضخمة. يحتاجون مواطن كبيرة."
+    "ar": "ضع في اعتبارك أن النمور حيوانات ضخمة. تحتاج بيوتًا كبيرة."
    },
    {
     "en": "They need a lot of room to run, play, and hunt. Tigers can also be dangerous.",
@@ -10653,7 +10652,7 @@
    },
    {
     "en": "My sister read the letters on the eye chart. I told her the ones she read wrong.",
-    "ar": "أختي قرأت الحروف على لوحة محص النظر، أنا أخبرتها بالحروف التي قرأتها خطأ."
+    "ar": "أختي قرأت الحروف على لوحة فحص النظر، وأنا أخبرتها بالحروف التي قرأتها خطأ."
    },
    {
     "en": "Then the doctor said, “Your son needs glasses.”",
@@ -10776,7 +10775,7 @@
       "answer": null
      },
      {
-      "q": "THe kids got bored",
+      "q": "The kids got bored",
       "options": [
        "His bad eyesight was found.",
        "His dad took his sister and him to a doctor.",
@@ -12593,7 +12592,7 @@
    },
    {
     "en": "This is a flower.",
-    "ar": "هذه تكون وردة."
+    "ar": "هذه وردة."
    },
    {
     "en": "This flower.",
@@ -12601,7 +12600,7 @@
    },
    {
     "en": "That is an umbrella.",
-    "ar": "تلك تكون شمسية."
+    "ar": "تلك شمسية."
    },
    {
     "en": "That umbrella.",
@@ -13197,7 +13196,7 @@
   "sentences": [
    {
     "en": "These are my cars.",
-    "ar": "هؤلاء سياراتي."
+    "ar": "هذه سياراتي."
    },
    {
     "en": "Those are my friends.",
@@ -13205,19 +13204,19 @@
    },
    {
     "en": "These are flowers.",
-    "ar": "هؤلاء يكونوا ورود."
+    "ar": "هذه ورود."
    },
    {
     "en": "These flowers.",
-    "ar": "هؤلاء الورود."
+    "ar": "هذه الورود."
    },
    {
     "en": "Those are trees.",
-    "ar": "أولئك يكونوا أشجار."
+    "ar": "تلك أشجار."
    },
    {
     "en": "Those trees.",
-    "ar": "أولئك الأشجار."
+    "ar": "تلك الأشجار."
    },
    {
     "en": "You see these guys?",
@@ -13225,31 +13224,31 @@
    },
    {
     "en": "I'm not taking these pills.",
-    "ar": "أنا لا آخذ هؤلاء الحبوب."
+    "ar": "أنا لا آخذ هذه الحبوب."
    },
    {
     "en": "Cross those rocks.",
-    "ar": "اعبر أولئك الصخور."
+    "ar": "اعبر تلك الصخور."
    },
    {
     "en": "Close those blinds.",
-    "ar": "أغلق أولئك الستائر."
+    "ar": "أغلق تلك الستائر."
    },
    {
     "en": "These are phones.",
-    "ar": "هؤلاء هواتف."
+    "ar": "هذه هواتف."
    },
    {
     "en": "Those are computers.",
-    "ar": "أولئك حواسيب آلية."
+    "ar": "تلك حواسيب."
    },
    {
     "en": "Those are new.",
-    "ar": "أولئك جدد."
+    "ar": "تلك جديدة."
    },
    {
     "en": "My word those are snug.",
-    "ar": "أولئك مريحين."
+    "ar": "تلك مريحة."
    },
    {
     "en": "These are cave people.",
@@ -13257,7 +13256,7 @@
    },
    {
     "en": "These are for you.",
-    "ar": "هؤلاء لك."
+    "ar": "هذه لك."
    }
   ],
   "exercises": [
@@ -13900,7 +13899,7 @@
    },
    {
     "en": "They are trees.",
-    "ar": "هم أشجار."
+    "ar": "هي أشجار."
    },
    {
     "en": "Jack is a police officer.",
@@ -15068,7 +15067,7 @@
    },
    {
     "en": "Where are my dragons?",
-    "ar": "أين التنانين الخاصين بي؟"
+    "ar": "أين تنانيني؟"
    },
    {
     "en": "Who are these men?",
@@ -15076,7 +15075,7 @@
    },
    {
     "en": "When is your birthday?",
-    "ar": "متى يوم ميلادك؟"
+    "ar": "متى عيد ميلادك؟"
    },
    {
     "en": "Why are your eyes so wide?",
@@ -15104,7 +15103,7 @@
    },
    {
     "en": "Who is Maria?",
-    "ar": "من تكون ماريا؟"
+    "ar": "من هي ماريا؟"
    },
    {
     "en": "Where is everyone?",
@@ -15748,7 +15747,7 @@
   "sentences": [
    {
     "en": "The small girl is angry.",
-    "ar": "البنت الصغيرة غاضبه."
+    "ar": "البنت الصغيرة غاضبة."
    },
    {
     "en": "The tree is very beautiful.",
@@ -15772,7 +15771,7 @@
    },
    {
     "en": "I don’t like this careless man.",
-    "ar": "أنا لا يعجبني هذا الرجل المستهتر."
+    "ar": "لا يعجبني هذا الرجل المستهتر."
    },
    {
     "en": "My friend is very clever.",
@@ -15780,7 +15779,7 @@
    },
    {
     "en": "I have a cat. It is very cute.",
-    "ar": "أنا لدي قطه. إنها جذابه جداً."
+    "ar": "أنا لدي قطة. إنها جذابة جدًا."
    },
    {
     "en": "The lion is not cute. It is dangerous.",
@@ -15792,7 +15791,7 @@
    },
    {
     "en": "The small girl is excited.",
-    "ar": "البنت الصغيرة متحمسه."
+    "ar": "البنت الصغيرة متحمسة."
    },
    {
     "en": "The boy and the girl are famous.",
@@ -16830,19 +16829,19 @@
    },
    {
     "en": "My nephew likes to eat peach.",
-    "ar": "ابن (اخي/اختي) يحب أن يأكل الخوخ."
+    "ar": "ابن أخي أو أختي يحب أن يأكل الخوخ."
    },
    {
     "en": "My niece eats watermelon.",
-    "ar": "ابنة (اخي/اختي) تأكل البطيخ."
+    "ar": "ابنة أخي أو أختي تأكل البطيخ."
    },
    {
     "en": "My cousin likes pineapple.",
-    "ar": "(ابن/ابنة) عمي تحب الأناناس."
+    "ar": "قريبي يحب الأناناس."
    },
    {
     "en": "My grandson is cute, he likes to eat pear.",
-    "ar": "حفيدي جذاب، هو يجب أن يأكل الكمثرى."
+    "ar": "حفيدي جذاب، هو يحب أن يأكل الكمثرى."
    },
    {
     "en": "My granddaughter plays with grapes.",
@@ -16866,11 +16865,11 @@
    },
    {
     "en": "My parents make fruit juice.",
-    "ar": "والدي (الأب والأم) يصنعان عصير فواكه."
+    "ar": "أبواي يصنعان عصير فواكه."
    },
    {
     "en": "My grandparents give me fruit.",
-    "ar": "جداي (الجد والجدة) يعطياني الفاكهة."
+    "ar": "جداي يعطونني الفاكهة."
    }
   ],
   "exercises": [
@@ -17366,7 +17365,7 @@
    },
    {
     "en": "The couch is in front of the blackboard.",
-    "ar": "الأريكة في الأمام من السبورة السوداء."
+    "ar": "الأريكة قدام السبورة السوداء."
    },
    {
     "en": "The chair is in the bookcase.",
@@ -17883,11 +17882,11 @@
    },
    {
     "en": "My father-in-law is a coach, he wears a blue sweatshirt.",
-    "ar": "حمايا مدرب (هو يرتدي قميص أزرق ثقيل)"
+    "ar": "حمايا مدرب، وهو يلبس سويت شيرت أزرق."
    },
    {
     "en": "My parents like to wear sweaters.",
-    "ar": "والدي يحبان ارتداء القمصان الصوفية."
+    "ar": "والديّ يحبان ارتداء البلوفرات."
    },
    {
     "en": "Army soldiers wear boots.",
@@ -19866,7 +19865,7 @@
    },
    {
     "en": "I have a few friends.",
-    "ar": "لدي القليل من الأصدقاء."
+    "ar": "لدي بعض الأصدقاء."
    },
    {
     "en": "A lot of coffee.",
@@ -20404,7 +20403,7 @@
    },
    {
     "en": "Those rabbits are yours.",
-    "ar": "هذه الأرانب ملكك."
+    "ar": "تلك الأرانب ملكك."
    },
    {
     "en": "These cars are ours.",
@@ -21478,11 +21477,11 @@
    },
    {
     "en": "Look at the beautiful deer.",
-    "ar": "انظر إلى الغزالة الجميل."
+    "ar": "انظر إلى الغزال الجميل."
    },
    {
     "en": "Dolphins are very friendly to people",
-    "ar": "الدالفين صديقه جداً للبشر."
+    "ar": "الدلافين ودودة جدًا مع البشر."
    },
    {
     "en": "Ducks like to swim",
@@ -21501,12 +21500,12 @@
     "ar": "الثعالب ماكرة جداً."
    },
    {
-    "en": "The frog want to eat.",
+    "en": "The frog wants to eat.",
     "ar": "الضفدعة تريد أن تأكل."
    },
    {
     "en": "My niece plays with the goat.",
-    "ar": "ابنة اخي/اختي تلعب مع المعزة."
+    "ar": "بنت أخي أو أختي تلعب مع المعزة."
    },
    {
     "en": "The hippo can walk underwater.",
@@ -21514,7 +21513,7 @@
    },
    {
     "en": "Kangaroos can run fast.",
-    "ar": "حيوانات الكنغر تسطيع الجري بسرعة."
+    "ar": "حيوانات الكنغر تستطيع الجري بسرعة."
    },
    {
     "en": "The octopus can swim and walk.",
@@ -21522,7 +21521,7 @@
    },
    {
     "en": "Baby owls are very cute.",
-    "ar": "صغار البومة جذابين جداً."
+    "ar": "صغار البوم جذابين جدًا."
    },
    {
     "en": "Bears are lazy animals.",
@@ -21530,7 +21529,7 @@
    },
    {
     "en": "Ants are very hardworking.",
-    "ar": "النمل يعمل بجديه ونشاط."
+    "ar": "النمل مجتهد جدًا."
    }
   ],
   "exercises": [
@@ -22080,7 +22079,7 @@
    },
    {
     "en": "What is he like?",
-    "ar": "ما وصفه؟ ما شكله؟ سواء كانت صفات جسدية أو شخصية."
+    "ar": "شكله أو طبعه إيه؟"
    },
    {
     "en": "What does he like?",
@@ -22620,7 +22619,7 @@
     "ar": "لدي حجز باسم محمد."
    },
    {
-    "en": "- Can I get your anything?",
+    "en": "Can I get you anything?",
     "ar": "هل أحضر لك أي شيء؟"
    },
    {
@@ -22653,7 +22652,7 @@
    },
    {
     "en": "I am in a hurry, how long will it take?",
-    "ar": "أنا مستعجل، كم المدة التي ستستغرقها."
+    "ar": "أنا مستعجل، كم المدة التي ستستغرقها؟"
    },
    {
     "en": "This is not my order.",
@@ -22681,7 +22680,7 @@
    },
    {
     "en": "Can I pay by card?",
-    "ar": "هل استطيع الدفع بالبطاقة الائتمانية."
+    "ar": "هل أستطيع الدفع بالبطاقة؟"
    }
   ],
   "exercises": [
@@ -23295,7 +23294,7 @@
     "ar": "زميلي السابق في الغرفة كان صديق جداً ولكن زميل السكن الحالي إنطوائي."
    },
    {
-    "en": "I am from middle class family but my in-laws are really rich.",
+    "en": "I am from a middle-class family but my in-laws are really rich.",
     "ar": "أنا من عائلة متوسطة ولكن نسابي أغنياء جداً."
    },
    {
@@ -23312,7 +23311,7 @@
    },
    {
     "en": "Friend or foe.",
-    "ar": "عدو ولا حبيب/صديق."
+    "ar": "صديق ولا عدو؟"
    },
    {
     "en": "Who said opponents can't be friends?",
@@ -23982,11 +23981,11 @@
    },
    {
     "en": "Do you know the names of the planets in our solar system?",
-    "ar": "هل تعرف أسماء الكواكب في نظامنا الشمسي."
+    "ar": "هل تعرف أسماء الكواكب في نظامنا الشمسي؟"
    },
    {
     "en": "Nasa says Mars has two moons.",
-    "ar": "ناسا تقول أن المريخ له قمران."
+    "ar": "ناسا تقول إن المريخ له قمرين."
    },
    {
     "en": "Everest is the tallest mountain in the world.",
@@ -24002,7 +24001,7 @@
    },
    {
     "en": "Waterfall jumping is extremely dangerous.",
-    "ar": "رياضة القفز من الشلالات هي خطيرة للغاية."
+    "ar": "رياضة القفز من الشلالات خطيرة للغاية."
    },
    {
     "en": "Buildings in Japan swing during earthquake.",
@@ -24022,7 +24021,7 @@
    },
    {
     "en": "You can take the boy out of Egypt, but you can't take Egypt out of the boy.",
-    "ar": "المصري هيفضل مصر في أي مكان."
+    "ar": "تقدر تطلع الولد من مصر، بس مش تقدر تطلع مصر من الولد."
    }
   ],
   "exercises": [
@@ -24627,7 +24626,7 @@
    },
    {
     "en": "My son is always curious.",
-    "ar": "إبني لديه فضول دائماً."
+    "ar": "ابني لديه فضول دائمًا."
    },
    {
     "en": "I was curious to see her reaction to the gift.",
@@ -24639,7 +24638,7 @@
    },
    {
     "en": "I don't know if the prisoner is guilty or innocent.",
-    "ar": "أنا لا أعرف إذا كان السجين مدنباً أم بريئاً."
+    "ar": "أنا لا أعرف إذا كان السجين مذنبًا أم بريئًا."
    },
    {
     "en": "Many innocent people are killed everyday.",
@@ -25163,7 +25162,7 @@
    },
    {
     "en": "Whose birds are these?",
-    "ar": "لمن هؤلاء الطيور؟"
+    "ar": "لمن هذه الطيور؟"
    },
    {
     "en": "Whose hat is that?",
@@ -25171,19 +25170,19 @@
    },
    {
     "en": "Whose houses are these?",
-    "ar": "لمن أولئك البيوت؟"
+    "ar": "لمن هذه البيوت؟"
    },
    {
     "en": "Whose shoes are these?",
-    "ar": "لمن هذا الحذاء؟"
+    "ar": "لمن هذه الأحذية؟"
    },
    {
     "en": "Whose sword is that?",
-    "ar": "سيف من ذلك؟"
+    "ar": "لمن ذلك السيف؟"
    },
    {
     "en": "Whose fault is that?",
-    "ar": "غلطة من تلك؟"
+    "ar": "لمن هذا الخطأ؟"
    },
    {
     "en": "Whose birthday party?",
@@ -25191,7 +25190,7 @@
    },
    {
     "en": "Whose house?",
-    "ar": "منزل من؟"
+    "ar": "بيت مين؟"
    },
    {
     "en": "Whose ball is this? — It's my ball. — It's mine.",
@@ -26544,7 +26543,7 @@
        "He have beautiful bike.",
        "He has a beautiful bike.",
        "He has beautiful bike.",
-       "He have beautiful bike."
+       "He has a bike."
       ],
       "answer": "He has a beautiful bike."
      },
@@ -27037,7 +27036,7 @@
        "He have beautiful bike.",
        "He has a beautiful bike.",
        "He has beautiful bike.",
-       "He have beautiful bike."
+       "He has a bike."
       ]
      },
      {
@@ -30090,7 +30089,7 @@
    },
    {
     "en": "And you will know my name is the lord.",
-    "ar": "وسوف تعرف أن اسمي هو السيد."
+    "ar": "وسوف تعرف أن اسمي هو الرب."
    },
    {
     "en": "When I get back, You'll know.",
@@ -30703,7 +30702,7 @@
    },
    {
     "en": "My t-shirt is more colorful than your t-shirt.",
-    "ar": "تي شيرتي ألوانه متعددة أكثر من تي شيرتك."
+    "ar": "تي شيرتي ألوانه أكتر من تي شيرتك."
    },
    {
     "en": "My dog is bigger than your cat.",
@@ -31369,7 +31368,7 @@
    },
    {
     "en": "The redwood is the tallest tree in the world.",
-    "ar": "الشجرة الحمراء هي أطول شجرة في العالم."
+    "ar": "شجرة السيكويا الحمراء هي أطول شجرة في العالم."
    },
    {
     "en": "History is an interesting subject.",
@@ -40464,8 +40463,9 @@
      },
      {
       "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
-      "options": "الكتاب مطبوع فيه «The usually swim» — اتصلحت لـ«They usually swim»، و«Summer» بحرف كابيتال في وسط الجملة زي ما هي مطبوعة.",
-      "answer": "In Summer, they go to the beach. The usually swim in the morning."
+      "options": [],
+      "answer": "In Summer, they go to the beach. They usually swim in the morning.",
+      "note": "الكتاب مطبوع فيه «The usually swim» — اتصلحت لـ«They usually swim»، و«Summer» بحرف كابيتال في وسط الجملة زي ما هي مطبوعة."
      }
     ],
     "content": [
@@ -41437,8 +41437,8 @@
       "options": [
        "Here it is.",
        "Good evening!",
-       "Good evening!",
-       "Go straight ahead and then take a left."
+       "Go straight ahead and then take a left.",
+       "Thank you."
       ]
      },
      {
@@ -41448,7 +41448,7 @@
       "options": [
        "Go straight ahead and then take a left.",
        "Good evening!",
-       "Good evening!",
+       "Here it is.",
        "Boarding pass please."
       ]
      },
@@ -41459,7 +41459,7 @@
       "options": [
        "Ok. Thank you.",
        "Good evening!",
-       "Good evening!",
+       "Here it is.",
        "Boarding pass please."
       ]
      }
@@ -45000,7 +45000,7 @@
    {
     "who": "الصديق",
     "en": "Have you finished reading your guidebook yet?",
-    "ar": "خلصت قراءة كتاب الإرشادات بتاعك لسه؟",
+    "ar": "خلصت قراءة كتاب الإرشادات بتاعك؟",
     "page": 1
    },
    {
@@ -45011,7 +45011,7 @@
    },
    {
     "who": "الصديق",
-    "en": "Are there any question you want to ask me about London?",
+    "en": "Are there any questions you want to ask me about London?",
     "ar": "في أي سؤال عايز تسألني عنه عن لندن؟",
     "page": 1
    },
@@ -45665,7 +45665,7 @@
    },
    {
     "who": "الصديق",
-    "en": "What is it called Exhibition Road?",
+    "en": "Why is it called Exhibition Road?",
     "ar": "ليه اسمه Exhibition Road؟",
     "page": 1
    },
@@ -46737,7 +46737,7 @@
    },
    {
     "en": "The fat cat ran to Pam.",
-    "ar": "القطة التخينة جريت لبام.",
+    "ar": "القطة التخينة جرت لبام.",
     "page": 2
    },
    {
@@ -47235,7 +47235,7 @@
    },
    {
     "en": "Ride your bicycle to the top",
-    "ar": "اركب عجلاتك لحد القمة.",
+    "ar": "اركب عجلتك لحد القمة.",
     "page": 1
    },
    {
@@ -49414,7 +49414,7 @@
    },
    {
     "en": "The fool stood in the zoo.",
-    "ar": "المهرج وقف في حديقة الحيوان.",
+    "ar": "الأحمق وقف في حديقة الحيوان.",
     "page": 1
    },
    {
@@ -49424,17 +49424,17 @@
    },
    {
     "en": "The fool stood on one foot.",
-    "ar": "المهرج وقف على قدم واحدة.",
+    "ar": "الأحمق وقف على قدم واحدة.",
     "page": 2
    },
    {
     "en": "The fool sat on a stool.",
-    "ar": "المهرج جلس على مقعد.",
+    "ar": "الأحمق قعد على مقعد.",
     "page": 2
    },
    {
     "en": "The fool was in a sad mood. \"Boo hoo!\"",
-    "ar": "المهرج كان في مزاج سيئ. (صوت بكاء)",
+    "ar": "الأحمق كان في مزاج سيئ. «بو هوو!»",
     "page": 3
    },
    {
@@ -50034,7 +50034,7 @@
    },
    {
     "en": "Mac sat on dad.",
-    "ar": "ماك جلس على ابي.",
+    "ar": "ماك جلس على أبي.",
     "page": 2
    },
    {
@@ -50044,7 +50044,7 @@
    },
    {
     "en": "Dad had a pan.",
-    "ar": "كان لدى أبي مقالة.",
+    "ar": "كان لدى أبي مقلاة.",
     "page": 3
    },
    {
@@ -50064,7 +50064,7 @@
    },
    {
     "en": "\"Mac! Mac!\" yells Bess.",
-    "ar": "ماك! ماك! تصرح «بس».",
+    "ar": "«ماك! ماك!» تصرخ «بس».",
     "page": 4
    },
    {
@@ -50084,7 +50084,7 @@
    },
    {
     "en": "Bess is wet. Mac is wet.",
-    "ar": "«بس» مبلله. «ماك» مبلل.",
+    "ar": "«بس» مبللة. «ماك» مبلل.",
     "page": 5
    },
    {
@@ -51315,7 +51315,7 @@
    },
    {
     "en": "Mac feeds on the sweet jam. But nan has seen Mac.",
-    "ar": "«ماك» يأكل المربى الذيذة. ولكن الجدة قد رأته.",
+    "ar": "«ماك» يأكل المربى اللذيذة. ولكن الجدة قد رأته.",
     "page": 2
    },
    {
@@ -51325,7 +51325,7 @@
    },
    {
     "en": "Nan sweeps Mac of his feet into the street.",
-    "ar": "الجده تكنسه من قدميه إلى الشارع.",
+    "ar": "الجدة تكنسه من قدميه إلى الشارع.",
     "page": 3
    },
    {
@@ -52604,7 +52604,7 @@
     "page": 5
    },
    {
-    "en": "Quiggle lifts the tablecloth and look under the table.",
+    "en": "Quiggle lifts the tablecloth and looks under the table.",
     "ar": "كويجل رفعت غطا الترابيزة وبصّت تحت الترابيزة.",
     "page": 6
    },
@@ -53849,7 +53849,7 @@
     "ar": "أنا لا أستطيع شراء منزل جديد الآن."
    },
    {
-    "en": "I can't afford buying a new house now.",
+    "en": "I can't afford to buy a new house now.",
     "ar": "أنا لا أستطيع تحمل شراء منزل جديد الآن."
    },
    {
@@ -53930,7 +53930,7 @@
    },
    {
     "en": "Do you know how much I paid for this watch?",
-    "ar": "هل تعرفي كم دفعت من أجل هذه الساعة؟"
+    "ar": "هل تعرف كم دفعت من أجل هذه الساعة؟"
    },
    {
     "en": "Whatever you paid, I'm sure it is worth it.",
@@ -54529,7 +54529,7 @@
    },
    {
     "en": "Junk food is not healthy for you.",
-    "ar": "طعام النفايات غير صحي لك."
+    "ar": "الوجبات السريعة ضارة بصحتك."
    },
    {
     "en": "Where is Sam?",
@@ -54585,7 +54585,7 @@
    },
    {
     "en": "How long did you have these symptoms?",
-    "ar": "منذ متي لديك هذه الأعراض؟"
+    "ar": "منذ متى لديك هذه الأعراض؟"
    },
    {
     "en": "About three days now and I'm really tired, too.",
@@ -55268,7 +55268,7 @@
    },
    {
     "en": "I'm Spock and this is my evil twin brother.",
-    "ar": "أنا \"سباك\" وهذا أخي التوأم الشرير."
+    "ar": "أنا سبوك وهذا أخي التوأم الشرير."
    },
    {
     "en": "I really don't understand why we allow rednecks to vote.",
@@ -55901,7 +55901,7 @@
    },
    {
     "en": "The children’s swimming pool is shallow.",
-    "ar": "حمام سباحة الأطفال سطحي."
+    "ar": "حمام سباحة الأطفال ضحل."
    },
    {
     "en": "The red ball is heavy but the black ball is light.",
@@ -55941,7 +55941,7 @@
    },
    {
     "en": "Only a few people in the world are super rich.",
-    "ar": "فقط العدد القليل من الناس أغنياء للغاية."
+    "ar": "قليل من الناس في العالم أغنياء جدًا."
    },
    {
     "en": "A man’s life in 3 pictures.",
@@ -57171,7 +57171,7 @@
   "sentences": [
    {
     "en": "There is a cat on the sofa.",
-    "ar": "يوجد قطة على الكنبة."
+    "ar": "توجد قطة على الكنبة."
    },
    {
     "en": "There are dogs in the house.",
@@ -57190,7 +57190,7 @@
     "ar": "يوم من أيام الأسبوع."
    },
    {
-    "en": "Monday is the frist day of the week.",
+    "en": "Monday is the first day of the week.",
     "ar": "الإثنين هو أول أيام الأسبوع."
    },
    {
@@ -57199,11 +57199,11 @@
    },
    {
     "en": "Wednesday is the third day of the week.",
-    "ar": "الأربعاء هو ثاني أيام الأسبوع."
+    "ar": "الأربعاء هو ثالث أيام الأسبوع."
    },
    {
     "en": "Thursday is the fourth day of the week.",
-    "ar": "الخميس هو ثاني أيام الأسبوع."
+    "ar": "الخميس هو رابع أيام الأسبوع."
    },
    {
     "en": "January is the first month of the year.",
@@ -58760,7 +58760,7 @@
    },
    {
     "en": "I like to watch soccer games in the stadium.",
-    "ar": "أحب مشاهده مباريات كرة القدم في الاستاد."
+    "ar": "أحب مشاهدة مباريات كرة القدم في الاستاد."
    },
    {
     "en": "The soccer fan is unhappy because his team lost.",
@@ -59238,8 +59238,8 @@
     "ar": "هل أنت بخير؟"
    },
    {
-    "en": "-No, my back hurts.",
-    "ar": "-I have a back pain."
+    "en": "No, my back hurts.",
+    "ar": "لأ، ظهري يؤلمني."
    },
    {
     "en": "What’s Wrong?",
@@ -59247,11 +59247,11 @@
    },
    {
     "en": "Steve Jobs liked to hold his chin.",
-    "ar": "ستيف چوبز كان يجب أن يمسك بذقنه."
+    "ar": "ستيف جوبز كان بيحب يمسك ذقنه."
    },
    {
     "en": "What size are your feet?",
-    "ar": "ما هو حجم/مقاس قدميك."
+    "ar": "ما هو حجم/مقاس قدميك؟"
    },
    {
     "en": "The fat man hurt his knee.",
@@ -59259,11 +59259,11 @@
    },
    {
     "en": "Some people have thin eyebrows and some other people have thick eyebrows.",
-    "ar": "بعض الناس لديهم حواجب عريضه والبعض الآخر لديهم حواجب رفيعة."
+    "ar": "بعض الناس لديهم حواجب عريضة والبعض الآخر لديهم حواجب رفيعة."
    },
    {
     "en": "The basketball player twisted his ankle.",
-    "ar": "لاعب كرة السلة لوى كاحلة."
+    "ar": "لاعب كرة السلة لوى كاحله."
    },
    {
     "en": "The little girl slapped her forehead.",
@@ -59871,12 +59871,12 @@
     "ar": "هذا الكرش هو غلطة زوجتي."
    },
    {
-    "en": "The cat knows the baby shouldn’t toch the oven.",
+    "en": "The cat knows the baby shouldn’t touch the oven.",
     "ar": "القطة تعرف أن الطفل لا ينبغي أن يلمس الفرن."
    },
    {
     "en": "I can open a can without a can opener.",
-    "ar": "استطيع فتح العبوة بدون فتاحة."
+    "ar": "أستطيع فتح العبوة بدون فتاحة."
    },
    {
     "en": "This is the best way to fry potatoes.",
@@ -60479,7 +60479,7 @@
    },
    {
     "en": "Oh my god, this is the best seat in the car.",
-    "ar": "يــا ســااااام، دا أفضــل كرســي (مقعــد) فــي العربيــة."
+    "ar": "يا إلهي، هذا أفضل مقعد في السيارة."
    }
   ],
   "exercises": [
