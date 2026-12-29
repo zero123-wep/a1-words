@@ -946,16 +946,6 @@ async function cloudPushAct(ev) {
   } catch (e) { return false; }
 }
 
-async function cloudPullActivity(n) {
-  try {
-    if (typeof cloudReady !== 'function' || !cloudReady()) return [];
-    if (typeof CloudAuth === 'undefined' || !CloudAuth.isIn()) return [];
-    const s = CloudAuth.session();
-    if (!s) return [];
-    const r = await cloudRest('activity_log?select=kind,ref,label,score,created_at&order=created_at.desc&limit=' + (n || 12), { method: 'GET' }, s.access_token);
-    return (r.ok && Array.isArray(r.body)) ? r.body : [];
-  } catch (e) { return []; }
-}
 
 /* ---------- الطابور بيتفرّغ لوحده: لما النت يرجع أو كل شوية ---------- */
 CloudSync.pending = function () { try { return SyncQueue.size(); } catch (e) { return 0; } };

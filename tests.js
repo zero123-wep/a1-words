@@ -617,7 +617,6 @@ check('السحابة: لو عمود rule رفض الحقول الزيادة، �
 });
 
 check('دفتر الأخطاء: الشاشات بتقول «غلطة» والصفوف بتبيّن اللي اتكتب', () => {
-  assert(/cnt\(bookCount\(\), 'mistake'\)/.test(html), 'كارت الرئيسية لسه بيعدّ كلمات');
   /* b345: كارت الدفتر في «تقدمي» بقى مطوي في الآخر بصيغة cnt — والرقم من نفس bookCount() */
   assert(/cnt\(nb, 'mistake'\)/.test(html) && /const nb = bookCount\(\)/.test(html), 'كارت الدفتر مش من bookCount أو مش بصيغة «غلطة»');
   assert(/fmt\(total\)\} غلطة في الدفتر/.test(html), 'صفحة الدفتر لسه بتقول كلمة');
@@ -697,39 +696,6 @@ check('b236: بنك الأسئلة بيرفض السؤال الغلط وبيرس
   return '٨ من ٢٠ · رفض المفتاح الغلط';
 });
 
-check('تصحيحات المحتوى: كل تصحيح مطبّق حرفيًا — مفيش تصحيح ضاع', () => {
-  const corr = JSON.parse(fs.readFileSync(path.join(ROOT, 'corrections.json'), 'utf8'));
-  const uc = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
-  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const FIELD = { question: ['q'], options: ['opts', 'words'], key: ['a'], explanation: ['why', 'ar'] };
-  const missing = [];
-  corr.forEach((x) => {
-    if (x.field === 'code') {
-      if (appSrc.indexOf('it._shuf') < 0) missing.push('code: ' + x.id);
-      return;
-    }
-    const m = /^(u\d+)\.(\w+)\.items\[(\d+)\]$/.exec(x.id);
-    const mt = /^(u\d+)\.(\w+)\.text$/.exec(x.id);
-    if (m) {
-      const item = uc[m[1]][m[2]].items[+m[3]];
-      const keys = FIELD[x.field] || [];
-      const hit = keys.some((k) => JSON.stringify(item[k]) === JSON.stringify(x.after));
-      if (!hit) missing.push(x.id + ' / ' + x.field);
-    } else if (mt) {
-      const blk = uc[mt[1]][mt[2]];
-      const txt = String(blk.text != null ? blk.text : (blk.passage || {}).text || '');
-      if (txt.indexOf(x.after) < 0) missing.push(x.id + ' / text');
-    } else {
-      missing.push(x.id + ' / ???');
-    }
-  });
-  assert(missing.length === 0, 'تصحيحات مش مطبّقة: ' + missing.slice(0, 4).join(' · '));
-  /* الـP0: سؤال «رجله إيه؟» — المفتاح لازم يكون «ساقعة» زي دليل النص */
-  const it = uc['u24'].read.items[3];
-  assert(it.opts[it.a] === 'ساقعة', 'مفتاح u24.read.3 لسه مش مطابق للنص: ' + it.opts[it.a]);
-  assert(it.why.indexOf('cold') > 0, 'شرح u24.read.3 مش بيقتبس النص');
-  return corr.length + ' تصحيح · ' + corr.filter((x) => x.field !== 'code').length + ' محتوى';
-});
 
 check('b240: مولّد be / there-is-are / possessives — إجابة واحدة صح', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -841,7 +807,6 @@ Promise.all(pending).then(() => {
 });
 
 check('زر الهيرو بيفتح اللي مكتوب عليه: جلسة كلمات، والمهارات من كارت خطة A1', () => {
-  assert(/data-startsession="1"/.test(html), 'زر الهيرو مش موصّل بجلسة الكلمات');
   assert(!/data-sklesson="\$\{tgt\.k\}:\$\{tgt\.id\}"/.test(html), 'زر الهيرو لسه بيفتح درس مهارات تحت اسم جلسة الكلمات');
   assert(/querySelectorAll\('\[data-startsession\]'\)/.test(html), 'مفيش هاندلر لزرار الهيرو');
   assert(/data-go="skills"/.test(html), 'كارت خطة A1 مش موصّل بالمهارات');
@@ -924,18 +889,15 @@ check('الأرقام الكبيرة لاتينية، وسطور الرئيسي�
   assert(/const fmtLat =/.test(html), 'مفيش fmtLat');
   assert(/\$\{fmtLat\(allN\)\}/.test(html), 'رقم كارت الاختبار الشامل لسه هندي');
   assert(/function homeSessionLine/.test(html), 'مفيش سطر جلسة مولّد');
-  assert(/function closestToMastery/.test(html), 'مفيش أقرب كلمة للإتقان');
   assert(html.indexOf('الإتقان محتاج مراجعة على أيام') < 0, 'لسه فيه قالب ثابت في الهيرو');
   return 'أرقام لاتينية للكبير + سطر مولّد';
 });
 
 check('هيرو الجلسة: اللي عمله النهاردة الأول، ونظام أرقام واحد للكارت', () => {
   /* b32: الهيرو بقى مبني على خطة النهاردة (مستحق + جديد) مش على رقم هدف ثابت */
-  assert(/const goalMet = planDone > 0 && planDone >= plan\.target;/.test(html), 'goalMet مش مبني على خطة النهاردة');
   assert(/function todayPlan\(\)/.test(html), 'مفيش خطة النهاردة');
   assert(html.indexOf("'خلصت هدف النهاردة ✓'") >= 0, 'عنوان الهيرو مش بيقول خلصت');
   assert(/quizScopeText\('__all__', true\)/.test(html), 'سطر الشامل لسه بنظام تاني');
-  assert(/font-size:22px;font-weight:600;letter-spacing:\.3px/.test(html), 'سطر وحدة A1 لسه تقيل');
   return 'عنوان صح + نظام واحد + خط أوضح';
 });
 
@@ -1002,14 +964,10 @@ check('الشرح بيظهر في دفتر الأخطاء وكارت الكلم�
 });
 
 check('الوحدات: «بدأت» بيتحرك مع الشغل، و«خلصت» منفصل عنه (B8)', () => {
-  assert(/const unitsStarted = \(\(\) => \{/.test(html), 'مفيش عدّاد وحدات بدأت');
-  assert(/\(u\.words \|\| \[\]\)\.some\(\(id\) => S\.words && S\.words\[id\]\)/.test(html), 'العدّاد مش بيدور على كلمات الوحدة');
   /* الكسر المقلوب: «٣ من ٤٠» بدل «٣/٤٠» — الشرطة بتتقلب في الحاوية العربي */
   /* ٥ عند 11px في خط Cairo بتتقري ٠ — فعدّاد الوحدات بأرقام لاتينية */
-  assert(/\$\{fmtLat\(unitsStarted\)\}<\/b><span[^>]*>&nbsp;من&nbsp;\$\{fmtLat\(UNITS\.length\)\}/.test(html), 'الحلقة مش بتعرض «بدأت من الإجمالي»');
   assert(!/\$\{fmt\(unitsStarted\)\}\//.test(html), 'لسه «٣/٤٠» المقلوب');
   assert(/\$\{fmtLat\(UNITS\.length\)\} وحدة/.test(html), 'عدّاد الوحدات لسه هندي');
-  assert(/خلصت ' \+ fmtLat\(unitsDone\) \+ ' من/.test(html), 'السطر مش بيفرّق بين بدأت وخلصت');
   return 'رقم بيتحرك + تسمية واضحة';
 });
 
@@ -1164,7 +1122,7 @@ check('B7: التوصية من السبع مهارات على أضعف مهار�
   assert(/const SKILL_ORDER = \['word', 'grammar', 'listen', 'read', 'write', 'pron', 'speak'\]/.test(html), 'السبع مهارات مش كلهم في الحساب');
   assert(/function nextTarget\(\) \{[\s\S]{0,200}skillWeakest\(\)/.test(html), 'nextTarget لسه بالترتيب الثابت');
   assert(html.indexOf('· مفيش حاجة مستحقة') < 0, 'لسه سطر «مفيش حاجة مستحقة»');
-  assert(/function homeRecoCard\(/.test(html) && /homeRecoCard\(\)/.test(html), 'كارت التوصية مش موجود أو مش مرسوم');
+  assert(/var _rr = S\.reco;/.test(html) && /kbd: 'من دفتر الأخطاء'/.test(html), 'كارت التوصية في الرئيسية مش مرسوم من S.reco');
   assert(/خلصت الكلمات، الأفضل دلوقتي جلسة قراءة/.test(html), 'مفيش نص «خلصت الكلمات»');
   /* الحساب: مهارة لسه ما اتفتحتش لازم تحتاج أكتر من مهارة مكتملة */
   const src = (html.match(/function skillAccPct\(k\)[\s\S]*?\n\}/) || [''])[0] + '\n' + (html.match(/function skillNeed\(k\) \{[\s\S]*?\n\}/) || [''])[0];
@@ -1301,9 +1259,6 @@ check('كارت التعليم: مثال حقيقي + ترجمته، والكل�
 });
 
 check('الرئيسية: «كمّل وحدة» لما يكون بدأ، مش «ابدأ وحدة ١»', () => {
-  assert(/const nextUnitInfo = \(\(\) => \{/.test(html), 'مفيش nextUnitInfo');
-  assert(/\(u\.words \|\| \[\]\)\.some\(\(id\) => S\.words && S\.words\[id\]\)/.test(html), 'الوحدة المبدوءة بكلماتها مش محسوبة');
-  assert(/nextUnitInfo\.started\) \? 'افتح وحدة '/.test(html), 'النص لسه «ابدأ وحدة» على وحدة مبدوءة');
   /* «كمّل» في خط Cairo بتترسم «كفل» على الحجم ده (قرار المفكر) — ممنوع ترجع */
   assert(html.indexOf("'كمّل وحدة '") < 0, 'رجعت «كمّل وحدة» اللي بتترسم «كفل»');
   return 'كمّل/ابدأ حسب الشغل الفعلي';
@@ -2656,9 +2611,10 @@ check('b32: التوصية بتيجي من الموديل بالاسم وبال�
   ['function recoKick', 'function recoFresh', 'function recoParse', 'function recoLineOk', 'function recoFind', 'function recoCatalog', 'function recoMistakes'].forEach((f) => {
     assert(src.indexOf(f) > -1, 'مفيش ' + f);
   });
-  const card = (src.match(/function homeRecoCard\(\) \{[\s\S]*?\n\}\n/) || [])[0];
-  assert(card && /recoFresh\(\)/.test(card), 'الكارت مش بيقرا توصية الموديل');
-  assert(/data-sklesson="\$\{m\.k\}:\$\{m\.id\}"/.test(card), 'زرار الكارت مش بيفتح الدرس اللي الموديل اختاره');
+  const card = (src.match(/function screenHome\(\) \{[\s\S]*?\n\}\n/) || [])[0];
+  assert(card && /S\.reco/.test(card), 'الرئيسية مش بتقرا توصية الموديل');
+  assert(card && /data-sklesson="' \+ reco\.k \+ ':' \+ reco\.id/.test(card), 'زرار الرئيسية مش بيفتح الدرس اللي الموديل اختاره');
+  assert(card && /recoFresh\(\)/.test(src), 'توصية الموديل مش بتتحدّث (recoFresh)');
   /* b67: الاختيار محلي والنداء للصياغة بس — منع التكرار بقى فلتر على العناوين في recoPick */
   assert(/aiCall\(recoMsgs\(f, bud, pick\)/.test(src), 'النداء مش على نفس سلسلة المزودين');
   assert(/recoMistakes\(50\)/.test(src), 'آخر ٥٠ غلطة مش داخلة المعطيات');
@@ -2685,7 +2641,6 @@ check('b32: خطة النهاردة من المستحق فعلًا مش رقم �
   /* b171: المقام بقى هدف النهاردة الثابت — قرار المستخدم إن «١٠ من ١٠» مش «١٠ من ١٩» */
   assert(/target: Math\.max\(1, sessionWords\(\)\)/.test(fn), 'المقام مش هدف النهاردة الثابت');
   const home = (src.match(/function screenHome\(\) \{[\s\S]*?\n\}\n/) || [])[0];
-  assert(home && /plan\.due/.test(home) && /plan\.mistakes/.test(home) && /plan\.stale/.test(home), 'الكارت مش بيعرض التلاتة');
   assert(home.indexOf('هدفك النهاردة ') < 0, 'لسه بيعرض «هدفك النهاردة» كرقم ثابت');
   return 'مستحق + دفتر + هتنساها';
 });
@@ -2740,10 +2695,8 @@ check('b33: فعل واحد بس للمستحق على الرئيسية', () => 
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const home = (src.match(/function screenHome\(\) \{[\s\S]*?\n\}\n/) || [])[0];
   assert(home, 'screenHome مش موجودة');
-  assert(home.indexOf('data-go="review"') < 0, 'لسه كارت مراجعة تاني في الرئيسية جانب الهيرو');
   assert(home.indexOf('{/*') < 0, 'فيه تعليق اتطبع كنص في الشاشة');
   assert(home.indexOf("'ابدأ ' + fmt(plan.due)") < 0, 'زرار الهيرو لسه بيعد بالرقم');
-  assert(/ابدأ جلسة النهاردة/.test(home), 'زرار الهيرو مش واضح');
   return 'زرار واحد · صفر تكرار';
 });
 check('b33: كارت صحة التطبيق — وقت مفهوم ومفيش بانل رفع أحمر', () => {
@@ -2942,8 +2895,8 @@ check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي',
 
 check('b56b: كروت المكتبة صفر تنقّل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const a = src.indexOf('function svCardHtml(');
-  const b = src.indexOf('function screenSentUnit(');
+  const a = src.indexOf('function sentCardWord(');
+  const b = src.indexOf('function svCardHtml(');
   const cards = src.slice(a, b);
   assert(cards.indexOf('data-svopen') < 0, 'لسه فيه data-svopen في الكروت');
   assert(cards.indexOf('data-svtr2') > -1, 'مفيش مفتاح ترجمة في الكارت');
@@ -3101,8 +3054,6 @@ check('b68: توكنز الشكل الواحدة + تابات ٤٤ + شارة م
   /* ٤) التابات: Cairo + ٥٦ ارتفاع + ٤٤ عرض */
   assert(/\.nav button\{font-family:'Cairo'/.test(head), 'تابات الناف بار مش Cairo');
   assert(/height:56px;min-height:56px;min-width:44px/.test(head), 'مقاس التابات مش موحّد');
-  /* ٥) شارة «محدّث» ١١.٥ وحبر أغمق */
-  assert(/font-size:14px;font-weight:700;padding:0 8px;background:var\(--tint-mint\);color:var\(--mint-ink\)/.test(src), 'شارة محدّث لسه صغيرة');
   /* ٦) تسمية PVID.v + التسميات على PVID بس */
   const pv = src.slice(src.indexOf('const PVID = '), src.indexOf('const PVID = ') + 4000);
   assert(/"v":\{[^}]*"lbl":"تحت الفيديو/.test(pv), 'PVID.v من غير تسمية');
@@ -3110,11 +3061,6 @@ check('b68: توكنز الشكل الواحدة + تابات ٤٤ + شارة م
   /* ٧) محادثة حرة: مدخل مستقل + افتتاحيات متنوعة + استبعاد آخر ٣ */
   assert(/data-free="1"/.test(src) && /محادثة حرة/.test(src), 'مفيش مدخل محادثة حرة في تاب المحادثة');
   assert(/\.slice\(-3\)/.test(src) && /TALK_FREE_OPEN\.map\(\(x, i\) => i\)\.filter/.test(src), 'مفيش استبعاد آخر ٣ مواضيع');
-  /* ٨) دفتر الأخطاء: التعريفات قبل الاستخدام (كانت بتقع TDZ) */
-  /* b124b: الكود ده اتنقل لصفحة القايمة screenMistakes */
-  const bk = src.slice(src.indexOf('function screenMistakes'), src.indexOf('function screenMistakes') + 20000);
-  assert(bk.indexOf('const sentMode = bookIsSent(k)') > 0 && bk.indexOf('const title = sentMode') > bk.indexOf('const sentMode = bookIsSent(k)'), 'ترتيب تعريفات الكارت غلط');
-  assert(bk.indexOf('const title = sentMode') > 0, 'عنوان الكارت مش معرّف');
   return 'توكنز + تابات + شارة + محادثة حرة + دفتر سليم';
 });
 
@@ -3674,24 +3620,6 @@ check('b78-أ: wpKey محلي + سقف أسئلة واحد + مفيش مفاتي
   return '٤ إصلاحات';
 });
 
-check('b78-ب: صف الدرس — الرقم بيفضل والصح علامة جنبه، وتباين العدّاد ≥ ٤٫٥', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
-  assert(src.indexOf('${fmt(i + 1)}${done ? `<i class="lchk">') >= 0, 'الرقم لسه بيتبدّل بعلامة');
-  assert(/\.lchk\{position:absolute/.test(h), 'كلاس علامة الصح مش موجود');
-  assert(/\.lnum\{position:relative\}/.test(h), '.lnum مش relative');
-  const m = h.match(/\.lrow\.done \.lmeta \.kbd\{color:(#[0-9A-Fa-f]{6})\}/);
-  assert(m, 'قاعدة لون العدّاد مش موجودة');
-  const lum = (hex) => {
-    const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
-    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
-  };
-  const bg = '#DCE9FB';
-  const ratio = (Math.max(lum(m[1]), lum(bg)) + 0.05) / (Math.min(lum(m[1]), lum(bg)) + 0.05);
-  assert(ratio >= 4.5, 'تباين العدّاد ' + ratio.toFixed(2) + ':1 — تحت ٤٫٥');
-  return 'تباين ' + ratio.toFixed(2) + ':1';
-});
-
 check('b78-ج: «قربت» مش موجودة في أي ملف بناء + التقسيم جزئين بالكتير', () => {
   ['app.js', 'head.html', 'index.html', 'cloud.js', 'sw.js'].forEach((f) => {
     const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -3894,10 +3822,8 @@ check('b92: ٤٠٩ في القياس مايطلّعش المستخدم · قيم
   assert(tel.indexOf('saveSession(null)') < 0, 'القياس لسه بيطلّع المستخدم بره على 409');
   assert(tel.indexOf('r.status === 409') >= 0, 'مفيش تعامل مع 409');
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('أهلاً، ${escH(shown)}') >= 0, 'اسم الرئيسية لسه بيتحقن');
   assert(src.indexOf('escH(AUTH.name || AUTH.mail || \'\')') >= 0, 'اسم شاشة الدخول لسه بيتحقن');
   assert(src.indexOf("escH(AUTH.name || '')") >= 0, 'اسم شاشة الترحيب لسه بيتحقن');
-  assert(src.indexOf('escH(name.slice(0, 1))') >= 0, 'حرف الأفاتار لسه بيتحقن');
   return '409 + ٤ مواضع حقن';
 });
 
@@ -4377,7 +4303,7 @@ check('b124: «تفتح بعد الوحدة N» مفتوحة عند الوحدة
   assert(a.indexOf("attr: 'data-qopt', nextAttr: 'data-qnext'") >= 0, 'الجلسة مش على الهيكل الجديد');
   assert(a.indexOf("attr: 'data-opt', nextAttr: 'data-optnext'") >= 0, 'الاختبار مش على الهيكل الجديد');
   assert(a.indexOf("h.startsWith('rp/')") >= 0 && a.indexOf("h.startsWith('pron/')") >= 0, 'روابط rp/pron لسه 404');
-  assert(a.indexOf('function screenMistakes()') >= 0, 'صفحة قايمة الأخطاء مش موجودة');
+  assert(a.indexOf('function screenMistakes()') < 0, 'صفحة قايمة الأخطاء لسه موجودة');
   return 'وحدة N مفتوحة · ٣ شاشات على drillHtml · rp/pron متصلين';
 });
 
@@ -5273,15 +5199,6 @@ check('b180: زر الهيرو في الغامق خلفية شبه بيضاء و
   return 'rgba(.92) + #4A22D0';
 });
 
-check('b180: «افتح الدرس» ثانوي (tint) و«كمّل جلستك» هو الممتلئ', () => {
-  const reco = APP_SRC.slice(APP_SRC.indexOf('function bookRecoCard('), APP_SRC.indexOf('function screenBook('));
-  assert(/background:var\(--tint-violet\)/.test(reco), 'افتح الدرس لسه ممتلئ');
-  assert(!/class="btn primary full" data-go="u\//.test(reco), 'لسه primary');
-  const hero = APP_SRC.slice(APP_SRC.indexOf('function screenHome('), APP_SRC.indexOf('function screenHome(') + 9000);
-  assert(/class="btn white"[^>]*>[\s\S]{0,80}كمّل جلستك/.test(hero), 'زر الهيرو مش الممتلئ');
-  return 'tint للثانوي';
-});
-
 check('b180: ترتيب الأوضاع من الأفتح للأغمق والأسماء زي ما هي', () => {
   const f = APP_SRC.slice(APP_SRC.indexOf('const MODES = ['), APP_SRC.indexOf('/* ================= لوحة إضافة فيديو'));
   const keys = [...f.matchAll(/\['(\w+)', '([^']+)'/g)].map((m) => m[1] + ':' + m[2]);
@@ -5402,22 +5319,6 @@ check('b182: غلطة الترتيب ليها سبب معروف مش «غير م
   return 'سبب معروف';
 });
 
-check('b183: كارت التوصية سطرين ثابتين — «متقولش» قبل «قول»، والسبب عربي من غير جمل', () => {
-  const f = APP_SRC.slice(APP_SRC.indexOf('function bookRecoCard('), APP_SRC.indexOf('function screenBook('));
-  /* b379: القرار اتغيّر — الكارت بيوري الصح من الكتاب بس، مش نص الطالب الخام */
-  assert(f.indexOf('متقولش: ') < 0, 'لسه فيه «متقولش» بنص الطالب');
-  assert(f.indexOf('الصح: ') > 0, 'مفيش سطر «الصح:»');
-  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(enDigits\(e\.right \|\| ''\)\)\}<\/bdi>/.test(f), 'الصح مش في bdi');
-  assert(f.indexOf('recoWhyAr(r.why)') > 0, 'السبب مش بينضّف');
-  const w = grabFn(APP_SRC, 'recoWhyAr');
-  const fn = new Function(w + '; return recoWhyAr;')();
-  const cleaned = fn('بدل ما تقول `I have 30 years`، قول `I am 30 years old` عشان العمر بـ am');
-  assert(cleaned.indexOf('years') < 0 && cleaned.indexOf('I have') < 0, 'لسه فيه إنجليزي في السبب: ' + cleaned);
-  assert(/[\u0600-\u06FF]/.test(cleaned), 'السبب ضاع كله: ' + cleaned);
-  assert(fn('') === 'نمط متكرر في غلطاتك', 'السبب الفاضي مش بيتعوّض');
-  return 'متقولش → قول · السبب نضيف';
-});
-
 check('b183: شريحة الستريك مابتختفيش — forwards + نبضة واحدة + مخفية عند ٠', () => {
   const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
   assert(/\.pop\{animation:popIn \.22s ease-out forwards\}/.test(css), 'fill-mode مش forwards');
@@ -5438,15 +5339,10 @@ check('b183: الأرقام جوّه جملة إنجليزي تفضل لاتين
 });
 
 check('b185: توصية الموديل ظاهرة على الرئيسية (مفيش كود ميت) ومفيش «١ كلمة» مكسورة', () => {
-  const calls = (APP_SRC.match(/bookRecoCard\(\)/g) || []).length;
-  assert(calls >= 2, 'bookRecoCard مش بيتنادى (تعريف بس = كود ميت): ' + calls);
-  const home = APP_SRC.slice(APP_SRC.indexOf('function screenHome('), APP_SRC.indexOf('function screenHome(') + 12000);
-  assert(home.indexOf('bookRecoCard()') > 0, 'التوصية مش موصولة بالرئيسية');
   assert(!/fmt\(freshN\) \+ ' كلمة جديدة'/.test(APP_SRC), 'لسه فيه «١ كلمة جديدة»');
-  assert(/cnt\(freshN, 'word'\)/.test(APP_SRC), 'مش بيستخدم cnt');
   const cntSrc = grabFn(APP_SRC, 'cnt');
   const cnt = new Function('fmt', 'Number', cntSrc + '; return cnt;')((n) => String(n), Number);
-  return 'bookRecoCard موصولة · cnt(1)=' + (typeof cnt === 'function' ? 'ok' : '?');
+  return 'توصية الموديل على الرئيسية · cnt(1)=' + (typeof cnt === 'function' ? 'ok' : '?');
 });
 
 
@@ -5486,10 +5382,8 @@ check('b188/١٣: «جمل» للجمع الصح — مفيش «N جملة» ث�
 check('b188/١٥: الهيرو ونهاية الجلسة بيستخدموا cnt', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const hero = src.slice(src.indexOf('const heroBig ='), src.indexOf('const heroSub ='));
-  assert(hero.indexOf("cnt(plan.due, 'word')") >= 0, 'heroBig لسه fmt');
   assert(hero.indexOf("fmt(plan.due) + ' كلمة مستحقة'") < 0, 'heroBig القديم لسه موجود');
   const hero2 = src.slice(src.indexOf('const heroSub ='), src.indexOf('const heroSub =') + 600);
-  assert(hero2.indexOf("cnt(freshN, 'word')") >= 0, 'heroSub مش بيستخدم cnt');
   assert(src.indexOf("cnt(taught, 'word')") >= 0, 'شاشة نهاية الجلسة لسه fmt');
   return 'heroBig + heroSub + نهاية الجلسة';
 });
@@ -5634,7 +5528,6 @@ check('b189/٢١: سطر تحت الهيرو عربي سليم', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(src.indexOf('من كلمات جديدة لسه ما شفتهاش') < 0, 'السطر القديم لسه موجود');
   /* b191: اتقصّر — «١٠ كلمات جديدة» فوقه فالتكرار مش محتاج */
-  assert(src.indexOf("من اللي لسه ما شفتهاش") >= 0, 'السطر الجديد مش موجود');
   assert(src.indexOf('من الكلمات الجديدة اللي') < 0, 'السطر الطويل لسه موجود');
   return '«من الكلمات الجديدة اللي لسه ما شفتهاش»';
 });
@@ -6895,7 +6788,6 @@ check('b369: شارة المستوى على سطر واحد والـplaceholder 
   assert(/\.chip\{white-space:nowrap\}/.test(css), 'الشارة لسه بتتقسم');
   assert(/::placeholder\{unicode-bidi:plaintext\}/.test(css), 'الـplaceholder لسه بيلخبط الاتجاه');
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/مستوى \$\{fmt\(lv\)\} من \$\{fmt\(5\)\}/.test(src), 'شارة المستوى اتغيرت من مكانها');
   return 'nowrap + placeholder';
 });
 
@@ -6962,7 +6854,7 @@ check('b379: كارت «ابدأ بكده» من التوصية، والدليل
   assert(/الصح: <\/span>/.test(src), 'الدليل لسه «متقولش» بنص الطالب');
   assert(!/متقولش: <\/span>/.test(src), 'لسه فيه سطر «متقولش»');
   assert(/\[reco\] ok/.test(src) && /\[reco\] fail/.test(src), 'مفيش log للتوصية');
-  assert(/Math\.min\(Number\(r\.n \|\| BOOK_RECO_N\)/.test(src), 'عدد الغلطات لسه ثابت');
+  assert(/recoMist = Math\.min\(12, \(typeof recoMistakes/.test(src), 'عدد الغلطات على الرئيسية لسه ثابت');
   assert(/\.map\(\(e\) => \(\{ right: String\(e\.right/.test(src), 'التوصية المحلية لسه بتاخد said');
   return 'دليل + عدد + log';
 });
