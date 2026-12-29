@@ -8849,10 +8849,22 @@ function ytEnsure(key, vid) {
         try { console.log('[yt-init]', k, 'ok'); } catch (e) {}
         let dur = 0;
         try { dur = Number(YT_PL.getDuration()) || 0; } catch (e) {}
-        const pos = ytSavedPos(k, dur);
+        const pos = dur > 0 ? ytSavedPos(k, dur) : 0;
         try { console.log('[yt-resume]', k, 'pos=' + pos, 'dur=' + Math.round(dur)); } catch (e) {}
+        /* b446e: مفيش seek من غير مدة حقيقية — seek على مشغّل مدته صفر بيرجّعه -1 (شاشة سودة) */
         if (pos > 0) { try { YT_PL.seekTo(pos, true); vidSet(k, { _last: pos }); } catch (e) {} }
         ytResume(k);
+        /* b446e: حرس الشاشة السودة — ٦ ثواني على -1 أو 3 = نبدأ من الأول */
+        setTimeout(() => {
+          try {
+            const st = YT_STATE[k];
+            if (st === 1 || st === 2 || st === 0) return;
+            try { console.log('[yt-stuck]', k, 'state=' + st, 'reset'); } catch (e0) {}
+            try { localStorage.removeItem('vid:' + k + ':pos'); } catch (e0) {}
+            try { YT_PL.seekTo(0, true); } catch (e0) {}
+            ytResume(k);
+          } catch (e) {}
+        }, 6000);
         ytSoundPaint(YT_MUTED && YT_STATE[YT_PKEY] !== 1 ? false : YT_MUTED);
       },
       onError: (ev) => { try { console.log('[yt-init]', YT_PKEY, 'fail', ev && ev.data); } catch (e) {} },
@@ -8899,13 +8911,7 @@ function ytLayerOpen(key, vid, title) {
   ytSoundPaint(YT_MUTED && YT_STATE[YT_PKEY] !== 1 ? false : YT_MUTED);
   if (YT_PL && vid && YT_PVID !== vid) { YT_PVID = vid; try { YT_PL.loadVideoById(vid); } catch (e) {} }
   if (YT_PL && YT_READY[key]) {
-    /* b446: دخول تاني = نكمل من نفس الثانية */
-    try {
-      const dur = ytDur(key, YT_PL);
-      const pos = ytSavedPos(key, dur);
-      try { console.log('[yt-resume]', key, 'pos=' + pos, 'dur=' + Math.round(dur)); } catch (e0) {}
-      if (pos > 3) { try { YT_PL.seekTo(pos, true); vidSet(key, { _last: pos }); } catch (e0) {} }
-    } catch (e0) {}
+    /* b446e: المشغّل عايش وواقف على نفس الثانية — مفيش seek هنا خالص، تشغيل بس */
     ytResume(key);
   } else ytEnsure(key, vid);
   /* b446: الفول سكرين — لو اترفضت الشاشة بتفضل ملى الشاشة، والفتح من دوسة الزرار بيعدّي */
@@ -21993,7 +21999,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.727';
+const APP_VER = '5.728';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
