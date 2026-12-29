@@ -1179,10 +1179,7 @@ function dueWords() {
     if (!s || !(s.reps > 0 || s.reviewAdd) || !s.due || s.due > t) return;
     /* كلمة بنك: لازم تكون في وحداتك المفتوحة · كلمة كتاب: تبدأها كفاية */
     if (w.unit && !okIds[w.id] && !w.book) return;
-    /* b391: نفس فلتر الوضع — الكلمة لازم تكون من وضع الشغل الحالي */
-    const _wm = workMode();
-    if (_wm === 'book' && !w.book) return;
-    if (_wm === 'platform' && w.book) return;
+    /* b448: الوضع بيرتّب مش يشيل — كل الكلمات في القايمة، ووضع الكتاب بيتقدّم فوق */
     list.push(w);
   });
   const out = list.sort((a, b) => wWeak(b) - wWeak(a));
@@ -1194,10 +1191,12 @@ function newWords(limit) {
   const out = [];
   const wm = workMode();
   const zb = (typeof zeroBankIds === 'function') ? zeroBankIds() : {};
-  const src = wm === 'book' ? allWordIndex().filter((w) => w && w.book) : WORDS;
+  /* b448: الوضع يرتّب — الكتاب الأول في وضع الكتاب، والبنك الأول في وضع المنصة، ومفيش كلمة بتتشال */
+  const _bookW = allWordIndex().filter((w) => w && w.book);
+  const _platW = WORDS.slice();
+  const src = wm === 'book' ? _bookW.concat(_platW) : _platW.concat(_bookW);
   for (const w of src) {
     if (!w || S.words[w.id]) continue;
-    if (wm === 'platform' && zb[w.id]) continue;
     out.push(w);
     if (out.length >= limit) break;
   }
@@ -21965,7 +21964,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.720';
+const APP_VER = '5.721';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

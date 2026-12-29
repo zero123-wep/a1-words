@@ -7012,8 +7012,9 @@ check('b391: الحرجة الأربعة — % في الهاش · escH · وضع
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/try \{ h = decodeURIComponent\(_hraw\); \} catch \(e\) \{ h = _hraw; \}/.test(a), 'decodeURIComponent لسه بترمي');
   assert(a.indexOf(".replace(/\"/g, '&quot;')") > 0 && a.indexOf('&#39;') > 0, 'escH لسه مش بيهرب الاقتباس');
-  assert(/if \(_wm === 'book' && !w\.book\) return;/.test(a), 'dueWords مش مفلترة بالوضع');
-  assert(/const src = wm === 'book' \? allWordIndex\(\)\.filter\(\(w\) => w && w\.book\) : WORDS;/.test(a), 'newWords مش مفلترة بالوضع');
+  /* b448: الوضع بيرتّب مش يشيل — مفيش كلمة بتتشال من القوايم */
+  assert(!/if \(_wm === 'book' && !w\.book\) return;/.test(a), 'dueWords لسه بتشيل كلمات الوضع التاني');
+  assert(/const src = wm === 'book' \? _bookW\.concat\(_platW\) : _platW\.concat\(_bookW\);/.test(a), 'newWords لسه بتستبدل بدل ما ترتّب');
   const c = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
   assert(/Number\(w\.rev\) === Number\(row\.rev\)/.test(c), 'dirty لسه بيتمسح بلا مقارنة rev');
   return '٤ حرجين';
