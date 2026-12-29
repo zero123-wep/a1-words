@@ -1261,6 +1261,8 @@ function speakSeq(lines, rate, gap) {
 }
 /* ---------- icons ---------- */
 const IC = {
+  game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9A4.5 4.5 0 0 1 21 11.5v3A3.5 3.5 0 0 1 14.9 16l-1.2-1.4a2.4 2.4 0 0 0-3.4 0L9.1 16A3.5 3.5 0 0 1 3 14.5v-3A4.5 4.5 0 0 1 7.5 7z"/><path d="M8.4 10.6v2.2M7.3 11.7h2.2"/><circle cx="15.6" cy="11.1" r=".9" fill="currentColor" stroke="none"/><circle cx="17.4" cy="12.9" r=".9" fill="currentColor" stroke="none"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 20.4 5.2 13.9A4.6 4.6 0 0 1 12 7.3a4.6 4.6 0 0 1 6.8 6.6z"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3.1 1.9"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5.3 8.4 4.7 5.6 4.7H4v13.1h1.6c2.8 0 4.8.6 6.4 1.9 1.6-1.3 3.6-1.9 6.4-1.9H20V4.7h-1.6c-2.8 0-4.8.6-6.4 1.9z"/><path d="M12 6.6v13.1"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M18.5 7H21M4 17h3.5M13 17h8"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="10.2" cy="17" r="2.2"/></svg>',
@@ -1344,10 +1346,11 @@ function _icoBuild(n, s = 18, extra = '') {
 }
 
 /* ---------- nav ---------- */
-const NAV = [['home', 'الرئيسية', IC.home], ['skills', 'المهارات', IC.shield], ['words', 'الكلمات', IC.grid], ['talk', 'محادثة', IC.chat], ['progress', 'تقدمي', IC.chart]];
+const NAV = [['home', 'الرئيسية', IC.home], ['skills', 'المهارات', IC.shield], ['words', 'الكلمات', IC.grid], ['play', 'العب', IC.game], ['talk', 'محادثة', IC.chat], ['progress', 'تقدمي', IC.chart]];
 let route = { name: 'home' };
 /* b86: تنظيف الشاشة قبل أي انتقال — أي مؤقّت/مايك/صوت من الشاشة القديمة يتقفل */
 function screenCleanup() {
+  try { if (typeof gzStop === 'function') gzStop(); } catch (e) {}
   try { if (typeof sndAbort === 'function') sndAbort(); } catch (e) { failNote('تنظيف الصوت', e); }
   try { if (typeof sttStop === 'function') sttStop(); } catch (e) { failNote('تنظيف التفريغ', e); }
   try { if (STT_TMR) { clearTimeout(STT_TMR); STT_TMR = null; } } catch (e) {}
@@ -1382,7 +1385,7 @@ function goPath(p) {
 function renderNav() {
   const n = $('#nav');
   /* b151: ٥ تابات — والراوتس القديمة بتعلّم التاب الصح */
-  const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', tsay: 'talk', talk: 'talk', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
+  const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', tsay: 'talk', talk: 'talk', game: 'play', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
   const cur = _navMap[route.name] || route.name;
   n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
 }
@@ -12580,7 +12583,20 @@ function bookPanels(id) {
   const vid = (L.video && L.video.url) ? L.video : ((typeof BOOKV !== 'undefined' && BOOKV) ? BOOKV[String(id)] : null);
   if (vid && (vid.url || vid.videoId)) out.push({ kind: 'video', title_ar: 'الفيديو', video: vid });
   /* b285: لوحة فيها no_auto_number:true بتتعرض من غير ترقيم — الرقم نفسه بيبقى هو الإجابة */
-  (L.sections || []).forEach((sec, i) => out.push({ kind: sec.kind, title_ar: sec.title_ar, count: sec.count, page: sec.page, idx: i, no_auto_number: sec.no_auto_number === true || sec.no_auto_number === 1 }));
+  let _o = -1;
+  /* b290: حلقة امتحان ممكن يكون فيها words/story/sentences فاضية — مفيش لوحة فاضية تتعرض */
+  const _has = (k) => {
+    if (k === 'words') return (L.words || []).length > 0;
+    if (k === 'sentences') return (L.sentences || []).length > 0;
+    if (k === 'story') return !!String(L.story || '').trim();
+    if (k === 'exercise') return (L.exercises || []).length > 0;
+    return true;
+  };
+  (L.sections || []).forEach((sec, i) => {
+    if (sec.kind === 'other') _o++;
+    if (!_has(sec.kind)) return;
+    out.push({ kind: sec.kind, title_ar: sec.title_ar, count: sec.count, page: sec.page, idx: i, oIdx: sec.kind === 'other' ? _o : -1, no_auto_number: sec.no_auto_number === true || sec.no_auto_number === 1 });
+  });
   /* b280: خانة «تمارين تفاعلية» كانت بتولّد اختيار من متعدد بإجابة مخترعة — ممنوع بالحرف.
      اتشالت من الخانات، والتمارين المفتوحة (exercise) هي اللي بتقيّمها الكوتش. */
   if (L._bankPanel === 1 && ((L.words || []).length || (L.sentences || []).length)) out.push({ kind: 'bank', title_ar: 'تمارين تفاعلية من الدرس' });
@@ -12771,7 +12787,9 @@ function bookPanelBody(L, panel, n, id) {
     /* b282: نص القاعدة بييجي في section.content مش في extras — والكود كان بيقرا extras[0]
        لكل اللوحات، فاللوحات كانت بتطلع فاضية (أو بنفس النص). بنقرا القسم نفسه الأول. */
     const sec = (L.sections || [])[panel.idx] || {};
-    const ex = (L.extras || [])[panel.idx] || (L.extras || [])[0] || {};
+    /* b289: extras مفهرسة على لوحات other بس — المؤشر oIdx مش idx القسم */
+    const _oi = (panel.oIdx != null && panel.oIdx >= 0) ? panel.oIdx : panel.idx;
+    const ex = (L.extras || [])[_oi] || (L.extras || [])[panel.idx] || {};
     const txt = String(sec.content || sec.note || ex.note || ex.content || '').trim();
     /* b283: فقرة واحدة مخلوطة عربي/إنجليزي كانت بتتكسر في نص الكلمة — سطر لكل زوج */
     if (!txt) return '';
@@ -13058,7 +13076,7 @@ function screenBookLesson(id, at) {
     <div class="bhead">
       <button class="bback" data-blback="1" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
       <div style="flex:1;min-width:0;text-align:right">
-        <div class="bh1">${escH(L.course || '')} · حلقة <span class="en">${fmt(L.n || 1)}</span></div>
+        <div class="bh1">${L.exam ? escH(L.course || 'امتحان عام') : escH(L.course || '') + ' · حلقة <span class="en">' + fmt(L.n || 1) + '</span>'}</div>
         <div class="bsub">${escH(p.title_ar || '')}</div>
       </div>
       <span class="bcount"><span class="en">${fmt(i + 1)}</span> من <span class="en">${fmt(panels.length)}</span></span>
@@ -19764,7 +19782,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.564';
+const APP_VER = '5.565';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -19775,6 +19793,8 @@ function hashOf(r) {
   if (r.name === 'unit') return '#/u/' + r.n;
   if (r.name === 'bl') return '#/bl/' + r.id + '/' + (r.at || 0);
   if (r.name === 'test') return '#/test/' + r.n;
+  if (r.name === 'play') return '#/play';
+  if (r.name === 'game') return '#/game/' + encodeURIComponent(r.k || 'match');
   if (r.name === 'skills') return '#/skills';
   if (r.name === 'skill' || r.name === 'skilllessons') return '#/skill/' + r.k;
   if (r.name === 'skilllesson') return '#/sk/' + r.k + '/' + r.id;
@@ -19803,6 +19823,8 @@ function parseHash(hIn) {
   if (h === 'home') return { name: 'home' };
   if (h === 'words') return { name: 'words' };
   if (h === 'sent') return { name: 'sent' };
+  if (h === 'play') return { name: 'play' };
+  if (h.startsWith('game/')) return { name: 'game', k: h.slice(5) || 'match' };
   if (h === 'skills') return { name: 'skills' };
   if (h === 'book') return { name: 'book' };
   /* b124: روابط محفوظة كانت 404 — rp وpron مسجّلين في الرسم بس مش في قراءة الهاش */
@@ -19905,6 +19927,8 @@ function renderCore() {
       if (box) box.innerHTML = mergeScreen();
       return;
     }
+    /* حارس شاشة اللعب: أي مزامنة/توصية/توست مايمسحش اللعبة من تحت إيد اللاعب */
+    try { if (route.name === 'game' && typeof GZ !== 'undefined' && GZ && !GZ.over && document.getElementById('gzbody')) return; } catch (e) {}
   } catch (e) {}
   renderNav();
   const want = hashOf(route);
@@ -19924,11 +19948,13 @@ function renderCore() {
   try {
     const nv = $('#nav');
     /* b36: العارض شاشة كاملة — التنقّل السفلي بيختفي (الرجوع بسهم، والسحب بينقل) */
-    if (nv) nv.style.display = (route.name === 'sentview') ? 'none' : '';
+    if (nv) nv.style.display = (route.name === 'sentview' || route.name === 'game') ? 'none' : '';
   } catch (e) {}
   let html = '';
   if (route.name === 'home') html = screenHome();
   else if (route.name === 'test') { if (!RUN || RUN.kind !== 'test' || RUN.u.n !== route.n) RUN = buildTest(UNITS_N[route.n]); html = screenRun(); }
+  else if (route.name === 'play') html = gzHub();
+  else if (route.name === 'game') html = gzScreen(route.k);
   else if (route.name === 'conv') html = screenConv(route.n);
   else if (route.name === 'sent') html = screenSent();
   else if (route.name === 'senttopic') html = screenSentTopic(route.base);
@@ -20056,6 +20082,7 @@ function renderCore() {
 
 function bind() {
   const app = $('#app');
+  if (route.name === 'game') { try { gzBind(); } catch (e) { failNote('بدء اللعبة', e); } }
   const lfIn = app.querySelector('#lfIn');
   if (lfIn) {
     lfIn.addEventListener('input', () => { if (LF) LF.typed = lfIn.value; });

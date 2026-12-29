@@ -13197,5 +13197,2156 @@
    "واجب الحلقة دي مش بيتحل في الكتيّب (آخر حلقة).",
    "الترجمات العربية للكلمات من عندنا."
   ]
+ },
+ "talk-1": {
+  "course": "المحادثة",
+  "course_key": "talk",
+  "n": 1,
+  "book_pages": [
+   1,
+   2
+  ],
+  "episode_pages": [
+   1,
+   2
+  ],
+  "pdf_pages": [
+   1,
+   2
+  ],
+  "video": {
+   "videoId": "82a1udwePtk",
+   "url": "https://www.youtube.com/watch?v=82a1udwePtk",
+   "title": "تعلم المحادثة الإنجليزية : محادثة إنجليزية في المطار : ١"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 11,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المحادثة — في المطار",
+    "count": 7,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمة جديدة",
+    "count": 1,
+    "page": 2
+   }
+  ],
+  "words": [
+   {
+    "en": "Boarding pass",
+    "ar": "بطاقة الصعود",
+    "page": 1
+   },
+   {
+    "en": "Here it is",
+    "ar": "ها هو",
+    "page": 1
+   },
+   {
+    "en": "Here you are!",
+    "ar": "تفضل",
+    "page": 1
+   },
+   {
+    "en": "Here you go",
+    "ar": "خذ",
+    "page": 1
+   },
+   {
+    "en": "Go straight ...",
+    "ar": "اتجه مستقيم باتجاه",
+    "page": 1
+   },
+   {
+    "en": "Go straight ahead",
+    "ar": "اتجه مستقيم للأمام مباشرة",
+    "page": 1
+   },
+   {
+    "en": "Go straight ahead and then turn left",
+    "ar": "اتجه مستقيم للأمام مباشرة ثم (وبعدين) انعطف يسارًا",
+    "page": 1
+   },
+   {
+    "en": "Go straight ahead and make a left",
+    "ar": "اتجه مستقيم للأمام مباشرة وانعطف يسارًا",
+    "page": 1
+   },
+   {
+    "en": "Go straight ahead and take a left",
+    "ar": "اتجه مستقيم للأمام مباشرة وخذ يسارًا",
+    "page": 1
+   },
+   {
+    "en": "Enjoy your flight",
+    "ar": "استمتعي برحلتك الجوية",
+    "page": 1
+   },
+   {
+    "en": "Have a safe trip",
+    "ar": "رحلة آمنة (توصلي بالسلامة)",
+    "page": 1
+   },
+   {
+    "en": "Certainly",
+    "ar": "بكل تأكيد (طبعًا)",
+    "page": 2
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "who": "الموظفة",
+    "en": "Good evening!",
+    "ar": "مساء الخير!",
+    "page": 1
+   },
+   {
+    "who": "المسافر",
+    "en": "Good evening!",
+    "ar": "مساء الخير!",
+    "page": 1
+   },
+   {
+    "who": "الموظفة",
+    "en": "Boarding pass please.",
+    "ar": "بطاقة الصعود لو سمحت.",
+    "page": 1
+   },
+   {
+    "who": "المسافر",
+    "en": "Here it is.",
+    "ar": "ها هي.",
+    "page": 1
+   },
+   {
+    "who": "الموظفة",
+    "en": "Go straight ahead and then take a left.",
+    "ar": "اتجه مستقيم للأمام وبعدين انعطف يسارًا.",
+    "page": 1
+   },
+   {
+    "who": "المسافر",
+    "en": "Ok. Thank you.",
+    "ar": "تمام. شكرًا.",
+    "page": 1
+   },
+   {
+    "who": "الموظفة",
+    "en": "Enjoy your flight.",
+    "ar": "استمتع برحلتك الجوية.",
+    "page": 1
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "ملاحظات الصفحة",
+    "page": 1,
+    "note": "كل صندوق في الكتاب فيه العبارة الإنجليزية ومعناها العربي المطبوع — اتنقلوا زي ما هم."
+   }
+  ],
+  "answers_note": "الكتاب مالوش تمارين ولا إجابات مطبوعة — كل حلقة عبارة عن صناديق كلمات وعبارات + محادثة بين شخصين.",
+  "image_note": "الكتاب فيه أفاتار للمتكلمين وصورة بطاقة صعود صغيرة في صندوق الكلمات؛ الحوار نفسه نص مطبوع واتنقل كامل.",
+  "notes": [
+   "talk-1 = حلقة ١ في الكتاب.",
+   "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
+   "صفحة ٢ في الكتاب بتعيد نفس محادثة صفحة ١ بزيادة كلمة Certainly في رد المسافر («Certainly, here it is.» و«Oh, ok. Thank you.») — الحوار مسجّل مرة واحدة، والكلمة الجديدة Certainly موجودة في كلمات الدرس.",
+   "المتحدثين في الكتاب أفاتار: موظفة (بسماعة) ومسافر — مفيش أسماء مطبوعة."
+  ]
+ },
+ "talk-2": {
+  "course": "المحادثة",
+  "course_key": "talk",
+  "n": 2,
+  "book_pages": [
+   3,
+   4
+  ],
+  "episode_pages": [
+   1,
+   2
+  ],
+  "pdf_pages": [
+   3,
+   4
+  ],
+  "video": {
+   "videoId": "v7S1q845FMk",
+   "url": "https://www.youtube.com/watch?v=v7S1q845FMk",
+   "title": "محادثة إنجليزية في الطائرة : تعلم المحادثة الانجليزية للمبتدئين : ٢"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 11,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 5,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المحادثة — تعارف على الطيارة (صفحة ١)",
+    "count": 7,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٢)",
+    "count": 9,
+    "page": 2
+   }
+  ],
+  "words": [
+   {
+    "en": "Hi, I'm Chris.",
+    "ar": "أهلاً، أنا كريس.",
+    "page": 1
+   },
+   {
+    "en": "My name is Chris.",
+    "ar": "اسمي كريس.",
+    "page": 1
+   },
+   {
+    "en": "Hi, how are you? I'm Chris.",
+    "ar": "أهلاً، إزيك؟ أنا كريس.",
+    "page": 1
+   },
+   {
+    "en": "Have you been on holiday in Bangkok?",
+    "ar": "هل كنت في عطلة في بانكوك؟",
+    "page": 1
+   },
+   {
+    "en": "Where do you come from?",
+    "ar": "من أي بلد أنت؟",
+    "page": 1
+   },
+   {
+    "en": "Where are you from.",
+    "ar": "من أي بلد أنت (أنت مين)؟",
+    "page": 1
+   },
+   {
+    "en": "I'm from America.",
+    "ar": "أنا من أمريكا.",
+    "page": 1
+   },
+   {
+    "en": "I'm American.",
+    "ar": "أنا أمريكي/أمريكية.",
+    "page": 1
+   },
+   {
+    "en": "What's your nationality?",
+    "ar": "ما جنسيتك؟",
+    "page": 1
+   },
+   {
+    "en": "Me too",
+    "ar": "وأنا كمان",
+    "page": 1
+   },
+   {
+    "en": "Same here",
+    "ar": "نفس الحكاية / وأنا كمان",
+    "page": 1
+   },
+   {
+    "en": "I do work in Bangkok.",
+    "ar": "أنا بالفعل أعمل في بانكوك.",
+    "page": 2
+   },
+   {
+    "en": "How long did you wait?",
+    "ar": "كم المدة التي انتظرتها؟",
+    "page": 2
+   },
+   {
+    "en": "In common",
+    "ar": "قواسم مشتركة",
+    "page": 2
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "who": "Chris",
+    "en": "Hi, my name is Chris.",
+    "ar": "أهلاً، اسمي كريس.",
+    "page": 1
+   },
+   {
+    "who": "Jane",
+    "en": "My name is Jane.",
+    "ar": "اسمي جين.",
+    "page": 1
+   },
+   {
+    "who": "Chris",
+    "en": "Have you been on holiday in Bangkok?",
+    "ar": "هل كنت في عطلة في بانكوك؟",
+    "page": 1
+   },
+   {
+    "who": "Jane",
+    "en": "No, I work there.",
+    "ar": "لأ، أنا بشتغل هناك.",
+    "page": 1
+   },
+   {
+    "who": "Chris",
+    "en": "Where are you from?",
+    "ar": "أنت منين؟",
+    "page": 1
+   },
+   {
+    "who": "Jane",
+    "en": "I'm from America.",
+    "ar": "أنا من أمريكا.",
+    "page": 1
+   },
+   {
+    "who": "Chris",
+    "en": "Really? Me too.",
+    "ar": "بجد؟ وأنا كمان.",
+    "page": 1
+   },
+   {
+    "who": "Jane",
+    "en": "Do you work in Bangkok, too?",
+    "ar": "إنت بتشتغل في بانكوك كمان؟",
+    "page": 2
+   },
+   {
+    "who": "Chris",
+    "en": "Yes, I do work in Bangkok.",
+    "ar": "أيوه، أنا فعلًا بشتغل في بانكوك.",
+    "page": 2
+   },
+   {
+    "who": "Jane",
+    "en": "So, why are you going to England?",
+    "ar": "طيب، رايح إنجلترا ليه؟",
+    "page": 2
+   },
+   {
+    "who": "Chris",
+    "en": "I'm going to visit my friend. He works in London.",
+    "ar": "رايح أزور صاحبي. هو بيشتغل في لندن.",
+    "page": 2
+   },
+   {
+    "who": "Jane",
+    "en": "I'm going to stay with my friends in London, too.",
+    "ar": "وأنا كمان هقعد مع صحابي في لندن.",
+    "page": 2
+   },
+   {
+    "who": "Chris",
+    "en": "So, how long will you be staying?",
+    "ar": "طيب، هتقعد قد إيه؟",
+    "page": 2
+   },
+   {
+    "who": "Jane",
+    "en": "I will be staying for two weeks.",
+    "ar": "هقعد أسبوعين.",
+    "page": 2
+   },
+   {
+    "who": "Chris",
+    "en": "We have a lot in common.",
+    "ar": "عندنا حاجات كتير مشتركة.",
+    "page": 2
+   },
+   {
+    "who": "Jane",
+    "en": "Yes, we do have a lot in common.",
+    "ar": "أيوه، عندنا فعلًا حاجات كتير مشتركة.",
+    "page": 2
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "طرق بدء المحادثة",
+    "page": 1,
+    "note": "Hi, I'm Chris. · My name is Chris. · Hi, how are you? I'm Chris."
+   },
+   {
+    "type": "other",
+    "title_ar": "هل كنتي في عطلة في بانكوك؟",
+    "page": 1,
+    "note": "Have you been on holiday in Bangkok?"
+   },
+   {
+    "type": "other",
+    "title_ar": "من أي بلد أنت (أنت مين)؟",
+    "page": 1,
+    "note": "Where do you come from? · Where are you from. — والإجابة: I'm from America. أنا من أمريكا. · I'm American. أنا أمريكية."
+   },
+   {
+    "type": "other",
+    "title_ar": "سؤال وجواب للتعرف إلى شخص لأول مرة",
+    "page": 1,
+    "note": "What's your nationality? ما جنسيتك؟"
+   },
+   {
+    "type": "other",
+    "title_ar": "Me too = Same here",
+    "page": 1,
+    "note": "Me too = Same here — وأنا كمان."
+   },
+   {
+    "type": "other",
+    "title_ar": "do للتأكيد على معنى الجملة",
+    "page": 2,
+    "note": "I do work in Bangkok. — أنا بالفعل أعمل في بانكوك."
+   },
+   {
+    "type": "other",
+    "title_ar": "How long للسؤال عن المدة الزمنية",
+    "page": 2,
+    "note": "How long did you wait? — كم المدة التي انتظرتها؟"
+   },
+   {
+    "type": "other",
+    "title_ar": "قواسم مشتركة",
+    "page": 2,
+    "note": "In common — قواسم مشتركة."
+   }
+  ],
+  "answers_note": "الكتاب مالوش تمارين ولا إجابات مطبوعة — كل حلقة عبارة عن صناديق كلمات وعبارات + محادثة بين شخصين.",
+  "image_note": "الكتاب فيه أفاتار للمتكلمين بس؛ الحوار نص مطبوع واتنقل كامل.",
+  "notes": [
+   "talk-2 = حلقة ٢ في الكتاب.",
+   "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
+   "«Where are you from.» مطبوعة بنقطة في الكتاب بدل علامة استفهام — منقولة زي ما هي.",
+   "أسماء المتكلمين المطبوعة: Chris (راجل) وJane (ست)."
+  ]
+ },
+ "talk-3": {
+  "course": "المحادثة",
+  "course_key": "talk",
+  "n": 3,
+  "book_pages": [
+   5,
+   7
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   5,
+   7
+  ],
+  "video": {
+   "videoId": "XGUi081D_xk",
+   "url": "https://www.youtube.com/watch?v=XGUi081D_xk",
+   "title": "محادثة باللغة الإنجليزية : محادثة مع ظابط الجوازات في المطار : ٣"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 5,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المحادثة — عند ضابط الهجرة (صفحة ١)",
+    "count": 6,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 7,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٢)",
+    "count": 8,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 4,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "سؤال عن استلام الأمتعة (صفحة ٣)",
+    "count": 2,
+    "page": 3
+   }
+  ],
+  "words": [
+   {
+    "en": "Immigration officer",
+    "ar": "ضابط الهجرة",
+    "page": 1
+   },
+   {
+    "en": "Sir",
+    "ar": "سيد",
+    "page": 1
+   },
+   {
+    "en": "Miss",
+    "ar": "آنسة",
+    "page": 1
+   },
+   {
+    "en": "Ma'am / Madam",
+    "ar": "سيدة (Ma'am تستخدم أكثر من Madam)",
+    "page": 1
+   },
+   {
+    "en": "Visa documentation",
+    "ar": "وثائق التأشيرة",
+    "page": 1
+   },
+   {
+    "en": "Declare",
+    "ar": "يصرح / يعلن",
+    "page": 2
+   },
+   {
+    "en": "Seems to be",
+    "ar": "يبدو",
+    "page": 2
+   },
+   {
+    "en": "In order",
+    "ar": "سليم / على ما يرام = Ok = Fine",
+    "page": 2
+   },
+   {
+    "en": "Here it is",
+    "ar": "ها هو (مع المفرد)",
+    "page": 2
+   },
+   {
+    "en": "Here they are",
+    "ar": "ها هم (مع الجمع)",
+    "page": 2
+   },
+   {
+    "en": "The United Kingdom",
+    "ar": "المملكة المتحدة (England · Wales · Scotland · Northern Ireland)",
+    "page": 2
+   },
+   {
+    "en": "Great Britain",
+    "ar": "بريطانيا العظمى (England · Wales · Scotland)",
+    "page": 2
+   },
+   {
+    "en": "Stay",
+    "ar": "الإقامة",
+    "page": 3
+   },
+   {
+    "en": "Baggage",
+    "ar": "حقيبة السفر (أمتعة)",
+    "page": 3
+   },
+   {
+    "en": "Baggage claim",
+    "ar": "استلام الأمتعة",
+    "page": 3
+   },
+   {
+    "en": "Signs",
+    "ar": "لافتات",
+    "page": 3
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "who": "ضابط الهجرة",
+    "en": "Good morning, sir.",
+    "ar": "صباح الخير يا سيدي.",
+    "page": 1
+   },
+   {
+    "who": "المسافر",
+    "en": "Hello!",
+    "ar": "أهلاً!",
+    "page": 1
+   },
+   {
+    "who": "ضابط الهجرة",
+    "en": "Could I see your passport and visa documentation?",
+    "ar": "ممكن أشوف جواز سفرك ووثائق التأشيرة؟",
+    "page": 1
+   },
+   {
+    "who": "المسافر",
+    "en": "Yes, here they are.",
+    "ar": "أيوه، ها هم.",
+    "page": 1
+   },
+   {
+    "who": "ضابط الهجرة",
+    "en": "Is this your first visit to the United Kingdom?",
+    "ar": "ده أول زيارة ليك للمملكة المتحدة؟",
+    "page": 1
+   },
+   {
+    "who": "المسافر",
+    "en": "Yes, it is.",
+    "ar": "أيوه.",
+    "page": 1
+   },
+   {
+    "who": "ضابط الهجرة",
+    "en": "And where will you be staying?",
+    "ar": "وهتقيم فين؟",
+    "page": 2
+   },
+   {
+    "who": "المسافر",
+    "en": "With my friend in London.",
+    "ar": "مع صاحبي في لندن.",
+    "page": 2
+   },
+   {
+    "who": "ضابط الهجرة",
+    "en": "And how long will you be staying?",
+    "ar": "وهتقعد قد إيه؟",
+    "page": 2
+   },
+   {
+    "who": "المسافر",
+    "en": "I will be staying for two weeks.",
+    "ar": "هقعد أسبوعين.",
+    "page": 2
+   },
+   {
+    "who": "ضابط الهجرة",
+    "en": "Do you have anything to declare?",
+    "ar": "عندك حاجة تصرح عنها؟",
+    "page": 2
+   },
+   {
+    "who": "المسافر",
+    "en": "No, I don't have anything to declare.",
+    "ar": "لأ، مفيش عندي حاجة أصرح عنها.",
+    "page": 2
+   },
+   {
+    "who": "ضابط الهجرة",
+    "en": "Good, everything seems to be in order. Please enjoy your stay.",
+    "ar": "تمام، كل حاجة شكلها سليمة. استمتع بإقامتك.",
+    "page": 2
+   },
+   {
+    "who": "المسافر",
+    "en": "Thank you.",
+    "ar": "شكرًا.",
+    "page": 2
+   },
+   {
+    "who": "المسافر",
+    "en": "Could you tell me, where is the baggage claim?",
+    "ar": "ممكن تقولّي، استلام الأمتعة فين؟",
+    "page": 3
+   },
+   {
+    "who": "ضابط الهجرة",
+    "en": "Follow the signs to your left, please.",
+    "ar": "اتبع اللافتات على شمالك، لو سمحت.",
+    "page": 3
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "أسلوب أمر",
+    "page": 1,
+    "note": "نضع الفعل في بداية الجملة — Wash your hands. اغسل يديك."
+   },
+   {
+    "type": "other",
+    "title_ar": "أسلوب طلب (Can - Could - May)",
+    "page": 1,
+    "note": "Can I see your passport. · Could I see your passport. · May I see your passport.\nCan = أسلوب غير رسمي · Could = أسلوب رسمي · May = أسلوب أكثر تأديبًا (رسمي)"
+   },
+   {
+    "type": "other",
+    "title_ar": "Here it is مع المفرد / Here they are مع الجمع",
+    "page": 2,
+    "note": "Give me the book. - Here it is. ها هو.\nGive me the books. - Here they are. ها هم."
+   },
+   {
+    "type": "other",
+    "title_ar": "The United Kingdom / Great Britain",
+    "page": 2,
+    "note": "The United Kingdom: England · Wales · Scotland · Northern Ireland\nGreat Britain: England · Wales · Scotland"
+   },
+   {
+    "type": "other",
+    "title_ar": "تصحيح مطبعي",
+    "page": 2,
+    "note": "الكتاب مطبوع فيه «You friend seems to be angry.» — اتصلحت لـ«Your friend seems to be angry.» (مثال على Seems to be)."
+   }
+  ],
+  "answers_note": "الكتاب مالوش تمارين ولا إجابات مطبوعة — كل حلقة عبارة عن صناديق كلمات وعبارات + محادثة بين شخصين.",
+  "image_note": "الكتاب فيه أفاتار للمتكلمين وصورة إشارات مرور/لافتات في صندوق Signs؛ الحوار نص مطبوع واتنقل كامل.",
+  "notes": [
+   "talk-3 = حلقة ٣ في الكتاب.",
+   "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
+   "المتحدثين: ضابط الهجرة (ست) والمسافر (راجل) — مفيش أسماء مطبوعة.",
+   "«You friend seems to be angry.» مطبوعة كده في الكتاب — اتصلحت لـ«Your friend» والأصل في الـextras."
+  ]
+ },
+ "talk-4": {
+  "course": "المحادثة",
+  "course_key": "talk",
+  "n": 4,
+  "book_pages": [
+   8,
+   10
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   8,
+   10
+  ],
+  "video": {
+   "videoId": "JDgnAh9WtNQ",
+   "url": "https://www.youtube.com/watch?v=JDgnAh9WtNQ",
+   "title": "محادثة إنجليزي استقبال شخص من المطار : تعلم المحادثة الإنجليزية للمبتدئين : ٤"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 11,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المحادثة — استقبال في المطار (صفحة ١)",
+    "count": 8,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 7,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٢)",
+    "count": 6,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 4,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٣)",
+    "count": 4,
+    "page": 3
+   }
+  ],
+  "words": [
+   {
+    "en": "Dan / Danny",
+    "ar": "دلع اسم Daniel",
+    "page": 1
+   },
+   {
+    "en": "Tom / Tommy",
+    "ar": "دلع اسم Thomas",
+    "page": 1
+   },
+   {
+    "en": "How are you?",
+    "ar": "إزيك؟",
+    "page": 1
+   },
+   {
+    "en": "How are you doing?",
+    "ar": "إزيك؟ (أكثر استخدامًا)",
+    "page": 1
+   },
+   {
+    "en": "I'm fine.",
+    "ar": "أنا بخير",
+    "page": 1
+   },
+   {
+    "en": "I'm great.",
+    "ar": "أنا ممتاز",
+    "page": 1
+   },
+   {
+    "en": "I'm doing great.",
+    "ar": "أنا ممتاز",
+    "page": 1
+   },
+   {
+    "en": "Look",
+    "ar": "يبدو / مظهره",
+    "page": 1
+   },
+   {
+    "en": "How was your flight?",
+    "ar": "كيف كانت رحلتك؟",
+    "page": 1
+   },
+   {
+    "en": "How was your flight over?",
+    "ar": "كيف كانت رحلتك إلى هنا؟ (= over here)",
+    "page": 1
+   },
+   {
+    "en": "quite",
+    "ar": "جدًا / هادئ جدًا (= very / peaceful)",
+    "page": 1
+   },
+   {
+    "en": "How many?",
+    "ar": "كم العدد",
+    "page": 2
+   },
+   {
+    "en": "take / took",
+    "ar": "يأخذ (حاضر) / أخذ (ماضي)",
+    "page": 2
+   },
+   {
+    "en": "Have to = must",
+    "ar": "اضطُر / وجب عليك",
+    "page": 2
+   },
+   {
+    "en": "Direct flight",
+    "ar": "رحلة مباشرة",
+    "page": 2
+   },
+   {
+    "en": "Layover flight",
+    "ar": "رحلة غير مباشرة",
+    "page": 2
+   },
+   {
+    "en": "Far from",
+    "ar": "بعيد عن",
+    "page": 2
+   },
+   {
+    "en": "Close to",
+    "ar": "قريب من",
+    "page": 2
+   },
+   {
+    "en": "Traffic",
+    "ar": "زحمة / مرور",
+    "page": 3
+   },
+   {
+    "en": "Is there...?",
+    "ar": "هل هناك / هل يوجد؟",
+    "page": 3
+   },
+   {
+    "en": "Going to = will",
+    "ar": "سوف",
+    "page": 3
+   },
+   {
+    "en": "Should be",
+    "ar": "من المفترض",
+    "page": 3
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "who": "الصديق",
+    "en": "Dan",
+    "ar": "دان",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "Yes!",
+    "ar": "أيوه!",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "How are you?",
+    "ar": "إزيك؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "I'm fine, how are you doing?",
+    "ar": "أنا بخير، وإنت عامل إيه؟",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "I'm doing great, and you look great.",
+    "ar": "أنا ممتاز، وشكلك ممتاز.",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "Oh, thanks.",
+    "ar": "آه، شكرًا.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "How was your flight over?",
+    "ar": "كيف كانت رحلتك لهنا؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "It was quite a long flight.",
+    "ar": "كانت رحلة طويلة جدًا.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "How many hours did it take?",
+    "ar": "خدت كام ساعة؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "It took twelve hours.",
+    "ar": "خدت اتناشر ساعة.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Do you have to stop anywhere on the way?",
+    "ar": "لازم تقف في أي حتة في الطريق؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "No, it was a direct flight.",
+    "ar": "لأ، كانت رحلة مباشرة.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Is your home far from the airport?",
+    "ar": "بيتك بعيد عن المطار؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "No, only forty minutes.",
+    "ar": "لأ، أربعين دقيقة بس.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Is there going to be a lot of traffic?",
+    "ar": "هيبقى في زحمة كتير؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "No, the traffic should be light.",
+    "ar": "لأ، المفروض الزحمة تكون خفيفة.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "Hey alright. Are you ready to go?",
+    "ar": "طيب تمام. جاهز نمشي؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, I'm ready.",
+    "ar": "أيوه، أنا جاهز.",
+    "page": 3
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "أسماء دلع",
+    "page": 1,
+    "note": "Daniel = Dan / Danny · Thomas = Tom / Tommy"
+   },
+   {
+    "type": "other",
+    "title_ar": "كيف حالك",
+    "page": 1,
+    "note": "How are you? · How are you doing? (أكثر استخدامًا)\nالإجابة: I'm fine. · I'm great. · I'm doing great. · ..."
+   },
+   {
+    "type": "other",
+    "title_ar": "Look (يبدو - مظهره)",
+    "page": 1,
+    "note": "She looks beautiful."
+   },
+   {
+    "type": "other",
+    "title_ar": "How was your flight?",
+    "page": 1,
+    "note": "How was your flight? كيف كانت رحلتك؟\nHow was your flight over? = over here كيف كانت رحلتك إلى هنا؟\nquite = very / peaceful"
+   },
+   {
+    "type": "other",
+    "title_ar": "الفرق بين in the way و on the way",
+    "page": 2,
+    "note": "in the way = في الطريق لتحقيق شيء — عائق: I want to pass my test, don't stand in my way. أريد تجاوز الاختبار، لا تقف عقبة في طريقي.\non the way = في الطريق إلى: I'm on my way to work. أنا في طريقي إلى العمل."
+   }
+  ],
+  "answers_note": "الكتاب مالوش تمارين ولا إجابات مطبوعة — كل حلقة عبارة عن صناديق كلمات وعبارات + محادثة بين شخصين.",
+  "image_note": "الكتاب فيه أفاتار للمتكلمين بس؛ الحوار نص مطبوع واتنقل كامل.",
+  "notes": [
+   "talk-4 = حلقة ٤ في الكتاب.",
+   "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
+   "المتحدثين: الصديق اللي جاي يستقبل (راجل) وDan (راجل) — الاسم المطبوع الوحيد Dan.",
+   "«اضطر» مطبوعة في الكتاب «اضظر» — معناها واضح واتنقلت بالمعنى الصحيح."
+  ]
+ },
+ "talk-5": {
+  "course": "المحادثة",
+  "course_key": "talk",
+  "n": 5,
+  "book_pages": [
+   11,
+   13
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   11,
+   13
+  ],
+  "video": {
+   "videoId": "TrKt19UuJJc",
+   "url": "https://www.youtube.com/watch?v=TrKt19UuJJc",
+   "title": "محادثة إنجليزية عن الملابس والتسوق : تعلم المحادثة الإنجليزية : ٥"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 5,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المحادثة — شراء ملابس (صفحة ١)",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٢)",
+    "count": 6,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 3,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٣)",
+    "count": 4,
+    "page": 3
+   }
+  ],
+  "words": [
+   {
+    "en": "Clothes",
+    "ar": "ملابس (جمع)",
+    "page": 1
+   },
+   {
+    "en": "Piece of clothes",
+    "ar": "قطعة من الملابس (مفرد)",
+    "page": 1
+   },
+   {
+    "en": "Cloth",
+    "ar": "قماشة / رقعة",
+    "page": 1
+   },
+   {
+    "en": "Trousers",
+    "ar": "بنطلون (جمع)",
+    "page": 1
+   },
+   {
+    "en": "A pair of trousers",
+    "ar": "بنطلون (مفرد)",
+    "page": 1
+   },
+   {
+    "en": "Guidebook",
+    "ar": "كتاب الإرشادات السياحية",
+    "page": 2
+   },
+   {
+    "en": "to choose from",
+    "ar": "للاختيار من بينهم",
+    "page": 2
+   },
+   {
+    "en": "Cheap",
+    "ar": "رخيص",
+    "page": 3
+   },
+   {
+    "en": "Cheaper",
+    "ar": "أرخص من",
+    "page": 3
+   },
+   {
+    "en": "A little bit",
+    "ar": "قليلًا (= a little / a bit — مفيش فرق بينهم)",
+    "page": 3
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "who": "الصديق",
+    "en": "Do you need to buy anything today?",
+    "ar": "محتاج تشتري حاجة النهاردة؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "Yes. I need to buy some clothes.",
+    "ar": "أيوه. محتاج أشتري شوية هدوم.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "What kind of clothes do you want to buy?",
+    "ar": "عايز تشتري أي نوع من الهدوم؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "I need to get some shirts, trousers and a warm jacket.",
+    "ar": "محتاج أجيب شوية قمصان وبنطلون وجاكيت دافي.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "Is there anything else you want to buy?",
+    "ar": "في حاجة تانية عايز تشتريها؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "Oh, yes. I need to buy a guidebook about London.",
+    "ar": "آه أيوه. محتاج أشتري كتاب إرشادات عن لندن.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "We have many different places to choose from.",
+    "ar": "عندنا أماكن كتير مختلفة تختار من بينها.",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "Hmmm",
+    "ar": "هممم",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "What are the choices?",
+    "ar": "إيه الاختيارات؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "Well, we can go to Kensington High Street.",
+    "ar": "طيب، نقدر نروح Kensington High Street.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "It is a very expensive place to buy clothes?",
+    "ar": "ده مكان غالي جدًا لشراء الهدوم؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, it is an expensive place to buy clothes.",
+    "ar": "أيوه، ده مكان غالي لشراء الهدوم.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "Can we go somewhere a little bit cheaper?",
+    "ar": "نقدر نروح مكان أرخص شوية؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, we can.",
+    "ar": "أيوه، نقدر.",
+    "page": 3
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "للسؤال عن فعل Do/does",
+    "page": 1,
+    "note": "Do you agree? هل توافق؟"
+   },
+   {
+    "type": "other",
+    "title_ar": "للسؤال عن صفة Am/is/are",
+    "page": 1,
+    "note": "Are you busy? هل أنت مشغول؟"
+   },
+   {
+    "type": "other",
+    "title_ar": "anything / something",
+    "page": 1,
+    "note": "anything تستخدم للسؤال أو النفي إلا في حالة معينة ستعرفها في مستوى آخر.\nsomething تستخدم للكلام عمومًا."
+   },
+   {
+    "type": "other",
+    "title_ar": "do قبل الفعل للدلالة على السؤال",
+    "page": 1,
+    "note": "لو وضعنا do قبل الفعل المساعد للدلالة أن هذه الجملة سؤال — What kind of clothes do you want to buy?"
+   }
+  ],
+  "answers_note": "الكتاب مالوش تمارين ولا إجابات مطبوعة — كل حلقة عبارة عن صناديق كلمات وعبارات + محادثة بين شخصين.",
+  "image_note": "الكتاب فيه أفاتار للمتكلمين بس؛ الحوار نص مطبوع واتنقل كامل.",
+  "notes": [
+   "talk-5 = حلقة ٥ في الكتاب.",
+   "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
+   "المتحدثين: الصديق (راجل) وDan (راجل) — نفس شخصيات حلقة ٤.",
+   "«It is a very expensive place to buy clothes?» مطبوعة بعلامة استفهام في الكتاب — منقولة زي ما هي."
+  ]
+ },
+ "talk-6": {
+  "course": "المحادثة",
+  "course_key": "talk",
+  "n": 6,
+  "book_pages": [
+   14,
+   16
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   14,
+   16
+  ],
+  "video": {
+   "videoId": "8zjKLXCNr3Q",
+   "url": "https://www.youtube.com/watch?v=8zjKLXCNr3Q",
+   "title": "محادثة عن التسوق والغلاء : كورس تعلم المحادثة الإنجليزية : ٦"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المحادثة — الطريق إلى King's Road (صفحة ١)",
+    "count": 8,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٢)",
+    "count": 7,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 3,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٣)",
+    "count": 8,
+    "page": 3
+   }
+  ],
+  "words": [
+   {
+    "en": "Cheap",
+    "ar": "رخيص",
+    "page": 1
+   },
+   {
+    "en": "Cheaper",
+    "ar": "أرخص",
+    "page": 1
+   },
+   {
+    "en": "Cheaper than",
+    "ar": "أرخص من",
+    "page": 1
+   },
+   {
+    "en": "Much better",
+    "ar": "أفضل بكثير (= A lot better)",
+    "page": 2
+   },
+   {
+    "en": "Helpful",
+    "ar": "مساعد / معاون",
+    "page": 3
+   },
+   {
+    "en": "Thai people",
+    "ar": "الشعب التايلاندي",
+    "page": 3
+   },
+   {
+    "en": "Item",
+    "ar": "بند",
+    "page": 3
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "who": "الصديق",
+    "en": "Where can we go?",
+    "ar": "نروح فين؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "We can go to The Kings Road.",
+    "ar": "نقدر نروح The Kings Road.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "Is it cheaper than Kensington High Street?",
+    "ar": "ده أرخص من Kensington High Street؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, it is cheaper.",
+    "ar": "أيوه، أرخص.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "Is it far from here?",
+    "ar": "بعيد من هنا؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "No, it is quite near.",
+    "ar": "لأ، قريب جدًا.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "Can we go there, please?",
+    "ar": "نقدر نروح هناك، لو سمحت؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "Sure, we'll go there.",
+    "ar": "أكيد، هنروح هناك.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "London is very expensive, isn't it?",
+    "ar": "لندن غالية جدًا، مش كده؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, London is very expensive.",
+    "ar": "أيوه، لندن غالية جدًا.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "I think Bangkok is much better.",
+    "ar": "أنا شايف بانكوك أفضل بكثير.",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "Why is Bangkok better than London?",
+    "ar": "ليه بانكوك أحسن من لندن؟",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Because the shops are much cheaper.",
+    "ar": "لأن المحلات أرخص بكثير.",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "Does Bangkok have many shops to choose from?",
+    "ar": "بانكوك فيها محلات كتير تختار من بينها؟",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Yes, there are a lot of different shops.",
+    "ar": "أيوه، فيها محلات مختلفة كتير.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Are the Thai people helpful?",
+    "ar": "الشعب التايلاندي بيساعد؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, they're very helpful.",
+    "ar": "أيوه، بيساعدوا جدًا.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "Have you forgotten to buy anything?",
+    "ar": "نسيت تشتري حاجة؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, we forgot one item.",
+    "ar": "أيوه، نسينا بند واحد.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "What did we forget to buy?",
+    "ar": "نسينا نشتري إيه؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "We forgot to buy a guidebook.",
+    "ar": "نسينا نشتري كتاب إرشادات.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "Do you really need a guidebook?",
+    "ar": "محتاج كتاب إرشادات بجد؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, I really need a guidebook.",
+    "ar": "أيوه، محتاج كتاب إرشادات بجد.",
+    "page": 3
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "الفرق بين Street - Road",
+    "page": 1,
+    "note": "لا يوجد أي فرق بينهما؛ الفرق الوحيد عند الأشخاص الذي يعملون في هيئة التخطيط والمساحة."
+   },
+   {
+    "type": "other",
+    "title_ar": "السؤال المذيل Tag Questions",
+    "page": 2,
+    "note": "مثبت: It is كذلك · نفي: It isn't ليس كذلك · سؤال: Isn't it? أليس كذلك؟\nعند السؤال نضع الفعل المساعد في بداية الجملة."
+   },
+   {
+    "type": "other",
+    "title_ar": "has في الإثبات و have في السؤال",
+    "page": 2,
+    "note": "Bangkok has many shops to choose from.\nDoes Bangkok have many shops to choose from?\nلمعرفة لماذا استخدمنا has في الإثبات و have في السؤال يجب متابعة كامل الدروس (الكتاب بيحيل على رابط الفيديو)."
+   },
+   {
+    "type": "other",
+    "title_ar": "الماضي البسيط والحاضر التام في السؤال",
+    "page": 3,
+    "note": "ماضي بسيط: Did we forget to buy anything?\nحاضر تام: Have we forgotten to buy anything?\nمفيش فرق بينهم في أكثر من ٩٠٪ من المواقف في الكلام غير الرسمي فقط.\nيمكن نسأل سؤال في الماضي البسيط والإجابة تكون في الحاضر التام، والعكس."
+   }
+  ],
+  "answers_note": "الكتاب مالوش تمارين ولا إجابات مطبوعة — كل حلقة عبارة عن صناديق كلمات وعبارات + محادثة بين شخصين.",
+  "image_note": "الكتاب فيه أفاتار للمتكلمين وصورتين صغيرتين للـRoad والـStreet؛ الحوار نص مطبوع واتنقل كامل.",
+  "notes": [
+   "talk-6 = حلقة ٦ في الكتاب.",
+   "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
+   "المتحدثين: الصديق (راجل) وDan (راجل).",
+   "الكتاب بيحيل على رابط فيديو في صندوق has/have — الرابط ده مش موجود في النص المستخرج، فاتكتبت الإحالة بالمعنى."
+  ]
+ },
+ "talk-7": {
+  "course": "المحادثة",
+  "course_key": "talk",
+  "n": 7,
+  "book_pages": [
+   17,
+   19
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   17,
+   19
+  ],
+  "video": {
+   "videoId": "obiiXJ5vhes",
+   "url": "https://www.youtube.com/watch?v=obiiXJ5vhes",
+   "title": "محادثة إنجليزية عن الطقس : كورس تعلم المحادثة الإنجليزية للمبتدئين : ٧"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المحادثة — الجو (صفحة ١)",
+    "count": 6,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٢)",
+    "count": 7,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 4,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 2,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٣)",
+    "count": 6,
+    "page": 3
+   }
+  ],
+  "words": [
+   {
+    "en": "Reading",
+    "ar": "القراءة (من Read يقرأ)",
+    "page": 1
+   },
+   {
+    "en": "Yet",
+    "ar": "حتى الآن / (ولّا لسه) بعد؟",
+    "page": 1
+   },
+   {
+    "en": "Summer time",
+    "ar": "الصيف (= Summer — مفيش فرق بينهم)",
+    "page": 2
+   },
+   {
+    "en": "Quite",
+    "ar": "جدًا / بشكل ملحوظ",
+    "page": 2
+   },
+   {
+    "en": "Cold",
+    "ar": "بارد",
+    "page": 3
+   },
+   {
+    "en": "Cool",
+    "ar": "منعش / مائل للبرودة",
+    "page": 3
+   },
+   {
+    "en": "Warm",
+    "ar": "دافي",
+    "page": 3
+   },
+   {
+    "en": "Hot",
+    "ar": "حار",
+    "page": 3
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "who": "الصديق",
+    "en": "Are you enjoying your trip?",
+    "ar": "مستمتع برحلتك؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, I am enjoying my trip.",
+    "ar": "أيوه، أنا مستمتع برحلتي.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "Have you finished reading your guidebook yet?",
+    "ar": "خلصت قراءة كتاب الإرشادات بتاعك لسه؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, I finished reading it.",
+    "ar": "أيوه، خلصت قراءته.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "Are there any question you want to ask me about London?",
+    "ar": "في أي سؤال عايز تسألني عنه عن لندن؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, I have many questions.",
+    "ar": "أيوه، عندي أسئلة كتير.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "Is it always cold in London?",
+    "ar": "الجو في لندن بارد على طول؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, it is cold, especially in Winter.",
+    "ar": "أيوه، بارد خصوصًا في الشتا.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Is it cold in the Summer time, too?",
+    "ar": "بارد في الصيف كمان؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "No, it can be quite warm in the summer.",
+    "ar": "لأ، ممكن يكون دافي جدًا في الصيف.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "What do you like about the weather in London?",
+    "ar": "إيه اللي يعجبك في جو لندن؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "I like the cold mornings and the bright sunshine.",
+    "ar": "بيعجبني الصبح البارد والشمس الساطعة.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "The weather in Bangkok is quite different.",
+    "ar": "جو بانكوك مختلف تمامًا.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Is the weather in Bangkok always hot?",
+    "ar": "الجو في بانكوك حار على طول؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, It is always hot.",
+    "ar": "أيوه، حار على طول.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "Is the weather in Bangkok always the same?",
+    "ar": "جو بانكوك هو هو على طول؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, but sometimes it can be cool.",
+    "ar": "أيوه، بس ساعات ممكن يكون منعش.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "Do you think I would like the weather in Thailand?",
+    "ar": "تفتكر إن جو تايلاند هيعجبني؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, I think you would like it.",
+    "ar": "أيوه، أفتكر إنه هيعجبك.",
+    "page": 3
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "أحيانًا نضيف للفعل ing لتحويله إلى اسم",
+    "page": 1,
+    "note": "Read يقرأ · Reading القراءة.\nمعرفة إذا كانت الـing دلّت على ماضي/حاضر مستمر أو على اسم:\n- إذا كانت في زمن الحاضر المستمر يأتي قبل الـing فعل مساعد (Am/is/are).\n- إذا كانت في زمن الماضي المستمر يأتي قبل الـing فعل مساعد (Was/were).\n- إذا لم يأتِ قبل الـing فعل مساعد، إذا تكون اسم."
+   },
+   {
+    "type": "other",
+    "title_ar": "Yet حتى الآن",
+    "page": 1,
+    "note": "I haven't finished yet. · I didn't finish yet."
+   },
+   {
+    "type": "other",
+    "title_ar": "Yet (ولّا لسه) بعد؟",
+    "page": 1,
+    "note": "Have you finished reading your guidebook yet?"
+   },
+   {
+    "type": "other",
+    "title_ar": "لماذا لا نضع فعلين مساعدين في السؤال",
+    "page": 1,
+    "note": "Are there any question do you want to ask me about London? — يمكننا وضع فعلين مساعدين للسؤال في نفس الجملة.\nAre there any question you want to ask me about London? — يكتفى فقط بوضع فعل مساعد واحد للسؤال في الجملة."
+   },
+   {
+    "type": "other",
+    "title_ar": "يوجد اتجاهين لمعنى كلمة Quite",
+    "page": 2,
+    "note": "الاتجاه الأول: quite تعني جدًا — I'm quite hungry. = very أنا جائع جدًا.\nالاتجاه الثاني: quite تعني بشكل ملحوظ — I'm quite hungry. أنا جائع بشكل ملحوظ.\nالخلاصة: لا يوجد فرق بينهما."
+   },
+   {
+    "type": "other",
+    "title_ar": "لأننا نسأل عن صفة استخدمنا Is",
+    "page": 3,
+    "note": "Is the weather in Bangkok always hot?"
+   },
+   {
+    "type": "other",
+    "title_ar": "تكملة الجملة الشرطية if",
+    "page": 3,
+    "note": "Do you think I would like the weather in Thailand if I lived there?\nلفهم هذه الجملة يرى مشاهدة حلقة if — الكتاب بيحيل على حلقة ١ صفحة ٢ و٣."
+   }
+  ],
+  "answers_note": "الكتاب مالوش تمارين ولا إجابات مطبوعة — كل حلقة عبارة عن صناديق كلمات وعبارات + محادثة بين شخصين.",
+  "image_note": "الكتاب فيه أفاتار للمتكلمين و٤ صور ترمومتر (Cold · Cool · Warm · Hot)؛ الحوار نص مطبوع واتنقل كامل.",
+  "notes": [
+   "talk-7 = حلقة ٧ في الكتاب.",
+   "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
+   "«Is the weather in Bangkok always always the same?» مطبوعة بـalways مرتين في الكتاب — اتصلحت لمرة واحدة والأصل هنا.",
+   "المتحدثين: الصديق (راجل) وDan (راجل)."
+  ]
+ },
+ "talk-8": {
+  "course": "المحادثة",
+  "course_key": "talk",
+  "n": 8,
+  "book_pages": [
+   20,
+   22
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   20,
+   22
+  ],
+  "video": {
+   "videoId": "9La3dZ0ZCLI",
+   "url": "https://www.youtube.com/watch?v=9La3dZ0ZCLI",
+   "title": "محادثة إنجليزية عن المتحف : كورس تعلم المحادثة للمبتدئين : ٨"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 5,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المحادثة — المتاحف (صفحة ١)",
+    "count": 6,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد وصناديق الشرح",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٢)",
+    "count": 8,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "كلمات وعبارات الدرس",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "تكملة المحادثة (صفحة ٣)",
+    "count": 8,
+    "page": 3
+   }
+  ],
+  "words": [
+   {
+    "en": "Location",
+    "ar": "مكان / موقع",
+    "page": 1
+   },
+   {
+    "en": "Located",
+    "ar": "تقع / يقع",
+    "page": 1
+   },
+   {
+    "en": "Named... = Called...",
+    "ar": "اسمه / يدعى",
+    "page": 1
+   },
+   {
+    "en": "Exhibit",
+    "ar": "يعرض",
+    "page": 1
+   },
+   {
+    "en": "Exhibition",
+    "ar": "معرض",
+    "page": 1
+   },
+   {
+    "en": "Public transport",
+    "ar": "النقل العام (= Public transportation = Public transit = Mass transit)",
+    "page": 3
+   }
+  ],
+  "story": null,
+  "sentences": [
+   {
+    "who": "الصديق",
+    "en": "Where are all the museums located?",
+    "ar": "كل المتاحف موجودة فين؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "They are not far from here.",
+    "ar": "مش بعيدة من هنا.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "Do you know the name of the road?",
+    "ar": "تعرف اسم الشارع؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, the road is called Exhibition Road.",
+    "ar": "أيوه، الشارع اسمه Exhibition Road.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "What is it called Exhibition Road?",
+    "ar": "ليه اسمه Exhibition Road؟",
+    "page": 1
+   },
+   {
+    "who": "Dan",
+    "en": "It is called Exhibition Road because the museums are always having exhibitions.",
+    "ar": "اسمه Exhibition Road لأن المتاحف دايمًا فيها معارض.",
+    "page": 1
+   },
+   {
+    "who": "الصديق",
+    "en": "Which museum is your favorite?",
+    "ar": "أنهي متحف المفضل عندك؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "My favorite is the science museum.",
+    "ar": "المفضل عندي متحف العلوم.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Is it an interesting place to visit?",
+    "ar": "ده مكان يستحق الزيارة؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "Yes, they have many interesting things to see.",
+    "ar": "أيوه، عندهم حاجات كتير مثيرة تشوفها.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Do you think I would like it?",
+    "ar": "تفتكر إنه هيعجبني؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "I am not sure.",
+    "ar": "مش متأكد.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Why?",
+    "ar": "ليه؟",
+    "page": 2
+   },
+   {
+    "who": "Dan",
+    "en": "I think you would like the natural history museum more.",
+    "ar": "أفتكر إن متحف التاريخ الطبيعي هيعجبك أكتر.",
+    "page": 2
+   },
+   {
+    "who": "الصديق",
+    "en": "Are you ready to leave?",
+    "ar": "جاهز تمشي؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Yes.",
+    "ar": "أيوه.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "Would you like me to show you the public transport system?",
+    "ar": "تحب أوريك نظام النقل العام؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "That's a good idea.",
+    "ar": "دي فكرة حلوة.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "Are you tired?",
+    "ar": "إنت تعبان؟",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "I am a little tired.",
+    "ar": "أنا تعبان شوية.",
+    "page": 3
+   },
+   {
+    "who": "الصديق",
+    "en": "You can rest later.",
+    "ar": "تقدر ترتاح بعدين.",
+    "page": 3
+   },
+   {
+    "who": "Dan",
+    "en": "Ok then, let's go out.",
+    "ar": "طيب، خلينا نخرج.",
+    "page": 3
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "type": "other",
+    "title_ar": "Which museum is your favorite?",
+    "page": 2,
+    "note": "Which museum is your favorite? = Which is your favorite museum?"
+   },
+   {
+    "type": "other",
+    "title_ar": "متى نضع a/an",
+    "page": 2,
+    "note": "نضع (a/an) إذا كان المذكور صفة ومفرد."
+   }
+  ],
+  "answers_note": "الكتاب مالوش تمارين ولا إجابات مطبوعة — كل حلقة عبارة عن صناديق كلمات وعبارات + محادثة بين شخصين.",
+  "image_note": "الكتاب فيه أفاتار للمتكلمين بس؛ الحوار نص مطبوع واتنقل كامل.",
+  "notes": [
+   "talk-8 = حلقة ٨ في الكتاب (آخر حلقة).",
+   "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
+   "المتحدثين: الصديق (راجل) وDan (راجل).",
+   "«Exhibition Road» و«the science museum» و«the natural history museum» منقولة زي ما هي في الكتاب."
+  ]
  }
 }

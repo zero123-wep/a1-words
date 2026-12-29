@@ -27,7 +27,8 @@ app  = (root / 'app.js').read_text(encoding='utf-8')
 import hashlib as _hl
 app = app
 cloud = (root / 'cloud.js').read_text(encoding='utf-8')
-app = app + '\n' + cloud
+games = (root / 'games.js').read_text(encoding='utf-8')
+app = app + '\n' + cloud + '\n' + games
 
 js  = 'const WORDS=' + compact(root / 'words.json') + ';'
 js += 'const REF=' + compact(root / 'ref.json') + ';'

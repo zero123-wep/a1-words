@@ -2496,12 +2496,12 @@ check('b31: ٤٥ وحدة × ٥+ جمل = 426 جملة، ومفيش جملة ن�
   assert(n >= 450, 'عدد الجمل نزل: ' + n);
   return '45 وحدة · ' + n + ' جملة · ids فريدة';
 });
-check('b151: ٥ تابات بالظبط — والجمل والمراجعة راوتس شغالة مش تابات', () => {
+check('b151: ٦ تابات بالظبط — والجمل والمراجعة راوتس شغالة مش تابات', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const nav = src.slice(src.indexOf('const NAV = ['), src.indexOf('];', src.indexOf('const NAV = [')) + 2);
   const keys = (nav.match(/\['(\w+)'/g) || []).map((x) => x.replace(/[^a-z]/g, ''));
-  assert(keys.length === 5, 'عدد التابات ' + keys.length + ': ' + keys.join(','));
-  assert(keys.join(',') === 'home,skills,words,talk,progress', 'الترتيب غلط: ' + keys.join(','));
+  assert(keys.length === 6, 'عدد التابات ' + keys.length + ': ' + keys.join(','));
+  assert(keys.join(',') === 'home,skills,words,play,talk,progress', 'الترتيب غلط: ' + keys.join(','));
   assert(!/\['sent'/.test(nav) && !/\['book'/.test(nav), 'لسه الجمل/المراجعة تابات');
   assert(src.indexOf("route.name === 'sent'") > 0 && src.indexOf("route.name === 'book'") > 0, 'راوت الجمل أو المراجعة اتشال');
   assert(src.indexOf('screenSent') > 0 && src.indexOf('screenSentUnit') > 0, 'شاشات الجمل مش موجودة');
