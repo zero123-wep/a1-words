@@ -4560,14 +4560,11 @@ function dailyClockAr(hhmm) {
 }
 /* b382: قائمة ٢٤ ساعة بنفس شكل سطر الحالة — مفيش AM/PM خلاص */
 function dailyTimeOptions(sel) {
-  const out = [];
-  for (let h = 0; h < 24; h++) {
-    for (let m = 0; m < 60; m += 30) {
-      const v = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' + m : m);
-      out.push('<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + v + '</option>');
-    }
-  }
-  return out.join('');
+  const vals = [];
+  for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m += 30) vals.push((h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' + m : m));
+  /* b392: وقت محفوظ مش على نص ساعة (18:07) كان بيتحوّل 00:00 من غير ما المستخدم يعرف */
+  if (sel && vals.indexOf(sel) < 0) { vals.push(sel); vals.sort(); }
+  return vals.map((v) => '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + v + '</option>').join('');
 }
 function dailyCard() {
   let perm = 'default';
@@ -4604,6 +4601,7 @@ function pushStateText() {
   try { perm = Notification.permission; } catch (e) {}
   if (perm === 'denied') return 'الإشعارات مرفوضة من إعدادات المتصفح — لازم تسمح بها من هناك.';
   if (perm === 'granted' && PUSH_SUB_OK === false) return 'الإشعارات اتفصلت من المتصفح — دوس الزرار عشان نرجّعها.';
+  if (perm === 'granted' && PUSH_SUB_OK === null && PUSH_CHECKED) return 'مش قادر أتأكد من الاشتراك دلوقتي (النت) — جرّب تفتح تاني.';
   if (perm === 'granted' && PUSH_SUB_OK === true) return 'الإشعارات شغالة على الجهاز ده.';
   if (perm === 'granted') return 'بنتأكد من الاشتراك…';
   return 'لسه مفعّلتش. دوس الزرار ووافق على الإشعارات.';
@@ -4637,7 +4635,8 @@ async function pushEnsure() {
     try { localStorage.setItem(PUSH_ON_KEY, '1'); } catch (e) {}
     return true;
   } catch (e) {
-    PUSH_SUB_OK = false;
+    /* b392: خطأ شبكة ≠ اشتراك مفصول — الحالة تبقى «مش متأكد» مش «اتفصل» */
+    PUSH_SUB_OK = null;
     return false;
   }
 }
@@ -4648,7 +4647,9 @@ async function enablePush() {
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(VAPID_PUBLIC) });
-  const out = await pushSendSubscribe(sub);
+  let out = null;
+  try { out = await pushSendSubscribe(sub); }
+  catch (e) { return { ok: false, reason: 'network' }; }
   if (out && out.ok) { try { localStorage.setItem(PUSH_ON_KEY, '1'); } catch (e) {} }
   return out;
 }
@@ -9632,7 +9633,7 @@ Object.assign(GUIDE, {
         h: 'إمتى بنستخدمه؟',
         body: ['لما الفاعل مش مهم أو مش معروف، أو لما تكون الحاجة نفسها أهم.'],
         ex: [
-          { en: 'English is spoken here.', ar: 'الإنجليزي بيتكلم هنا.', why: 'مش مهم مين بيتكلم' },
+          { en: 'English is spoken here.', ar: 'هنا بنتكلم إنجليزي.', why: 'مش مهم مين بيتكلم' },
           { en: 'The house was built in 1990.', ar: 'البيت اتبنى سنة ١٩٩٠.' },
         ],
         check: {
@@ -10576,7 +10577,7 @@ Object.assign(GUIDE, {
     goal: 'في آخر الدرس ده هتعرف تستخدم ٦ كلمات تحيات وتعريف بالنفس في كلام حقيقي، مش تحفظها وخلاص.',
     diag: {
       q: 'جرّب الأول: إيه الفرق بين hello و hi؟',
-      opts: ['hi أخف وأكتر بين الأصحاب', 'hello للأصحاب بس', 'مفيش فرق خالص'],
+      opts: ['hi أخف وأكتر بين الأصحاب', 'hello تنفع في أي وقت؛ hi أخف وبين الأصحاب.', 'مفيش فرق خالص'],
       a: 0,
       why: 'hi ودّية وأخف، hello تنفع في أي موقف رسمي أو عادي.',
     },
@@ -10809,7 +10810,7 @@ Object.assign(GUIDE, {
       },
     ],
     errors: [
-      { bad: 'الاستماع للكلمة اللي متعرفشها ووقف السمع', good: 'كمّل وارجع لها في المرة التانية', why: 'الوقوف عند كلمة بيضيع الجملة كلها.' },
+      { bad: 'لو وقفت عند كلمة مش فاهمها، كمّل اسمع للنهاية', good: 'كمّل وارجع لها في المرة التانية', why: 'الوقوف عند كلمة بيضيع الجملة كلها.' },
     ],
     note: 'لو سمعت جملة بسرعة، اسمعها تاني بسرعة أبطأ شوية من الزرار. مش عيب تسمع ٣ مرات.',
   },
@@ -10982,7 +10983,7 @@ Object.assign(GUIDE, {
           ],
         },
         ex: [
-          { en: 'Sorry, can you repeat that?', ar: 'آسف، تقدر تعيد؟', why: 'أهم جملة لما متسمعش' },
+          { en: 'Sorry, can you repeat that?', ar: 'آسف، تقدر تعيد؟', why: 'أهم جملة لو مسمعتش' },
         ],
         check: {
           q: 'مفهمتش اللي حد قاله، تقول إيه؟',
@@ -16843,7 +16844,7 @@ function aiOnline() {
 function aiState() {
   try {
     if (navigator.onLine === false) return { on: false, why: 'offline', txt: 'الشرح الذكي محتاج إنترنت — والتصحيح بالقواعد شغال عادي.' };
-    if (aiCooling()) return { on: false, why: 'cool', txt: 'الشرح الذكي مستريح شوية بعد ضغط على المزوّد — هيرجع بعد ' + fmt(aiCoolLeft()) + ' دقيقة.' };
+    if (aiCooling()) return { on: false, why: 'cool', txt: 'الشرح الذكي مرتاح شوية بعد ضغط على المزوّد — هيرجع بعد ' + fmt(aiCoolLeft()) + ' دقيقة.' };
     if (typeof cloudReady === 'function' && cloudReady() && typeof CloudAuth !== 'undefined' && CloudAuth.isIn && !CloudAuth.isIn()) return { on: false, why: 'signin', txt: 'الشرح الذكي محتاج تكون داخل بحسابك. من غير حساب، التصحيح شغال بالقواعد بس.' };
     if (!(AI_EP.length > 0 || !!aiEndpoint())) return { on: false, why: 'noconf', txt: 'الشرح الذكي مش متظبط على النسخة دي.' };
     return { on: true, why: '', txt: '' };
@@ -17547,9 +17548,9 @@ function talkWhyLocal(said, fix) {
   /* ٥ am/is/are + فعل مجرد */
   if (new RegExp('\\b(am|is|are)\\s+' + TALK_BASEVERB + '\\b', 'i').test(sl)) return 'بعد am/is/are بيجي ing';
   /* ٦ many + غير معدود */
-  if (new RegExp('\\bmany\\s+' + TALK_UNCOUNT + '\\b', 'i').test(sl)) return 'many لللي بيتعد';
+  if (new RegExp('\\bmany\\s+' + TALK_UNCOUNT + '\\b', 'i').test(sl)) return 'many للّي بيتعد';
   /* ٧ much + جمع معدود */
-  if (/\bmuch\s+\w+s\b/i.test(sl) && !new RegExp('\\bmuch\\s+' + TALK_UNCOUNT + '\\b', 'i').test(sl)) return 'much لللي مابيتعدش';
+  if (/\bmuch\s+\w+s\b/i.test(sl) && !new RegExp('\\bmuch\\s+' + TALK_UNCOUNT + '\\b', 'i').test(sl)) return 'much للّي ما بيتعدش';
   /* ٨ ناقص to */
   if (/\b(want|need|would like|wants|needs)\s+(?!to\b)/i.test(sl) && new RegExp('\\b(want|need|would like|wants|needs)\\s+to\\b', 'i').test(fl)) return 'ناقص to';
   /* ٩ ناقص a/an */
@@ -21197,7 +21198,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.673';
+const APP_VER = '5.675';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

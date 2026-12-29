@@ -6995,3 +6995,12 @@ check('b391: الحرجة الأربعة — % في الهاش · escH · وضع
   assert(/Number\(w\.rev\) === Number\(row\.rev\)/.test(c), 'dirty لسه بيتمسح بلا مقارنة rev');
   return '٤ حرجين';
 });
+
+check('b392: وقت التذكير الغريب بيفضل موجود + خطأ الشبكة مش «اتفصل»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/if \(sel && vals\.indexOf\(sel\) < 0\) \{ vals\.push\(sel\); vals\.sort\(\); \}/.test(src), 'الوقت الغريب لسه بيضيع');
+  assert(/PUSH_SUB_OK = null;\n    return false;/.test(src), 'خطأ الشبكة لسه بيتفسر كفصل');
+  assert(/مش قادر أتأكد من الاشتراك/.test(src), 'مفيش رسالة «مش متأكد»');
+  assert(/reason: 'network'/.test(src), 'enablePush مابيمسكش خطأ الشبكة');
+  return 'وقت + نت';
+});
