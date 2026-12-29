@@ -12648,6 +12648,15 @@ function bookPanels(id) {
    وممنوع نحول السؤال لاختيار من متعدد: خيارات الكتاب (لو موجودة) بتتعرض زي ما هي، والإجابة مفتوحة. */
 function boKey(id, n, i) { return String(id) + '|' + n + '|' + i; }
 /* b293: كلمة إنجليزي جوه جملة عربي كانت بتقلب ترتيب النص — كل مقطع لاتيني في <bdi> */
+/* b298: سؤال إنجليزي كامل كان بيتقلب — كل كلمة لاتينية كانت بتتعزل لوحدها فترتيب الجملة يضيع.
+   النص اللي كله لاتيني بيتعرض LTR مرة واحدة، والمخلوط بس هو اللي بيتعزل كلمة كلمة. */
+function qHtml(t) {
+  const s = String(t == null ? '' : t);
+  const ar = (s.match(/[\u0600-\u06FF]/g) || []).length;
+  const en = (s.match(/[A-Za-z]/g) || []).length;
+  if (en > 0 && ar === 0) return `<span dir="ltr">${escH(s)}</span>`;
+  return mixHtml(s);
+}
 function mixHtml(t) {
   return escH(String(t == null ? '' : t)).replace(/[A-Za-z][A-Za-z0-9'’\-]*/g, (m) => '<bdi dir="ltr">' + m + '</bdi>');
 }
@@ -12799,7 +12808,9 @@ function bookPanelBody(L, panel, n, id) {
          المستخدم مش عارف يكتب إيه، والكوتش بيحكم على سؤال فاضي. */
       const _hasAsk = !!(it.q || it.text || it.question || (Array.isArray(it.words) && it.words.length));
       if (!_hasAsk) return '';
-      if (it.blank) return '';
+      /* b298: الفراغ اللي في الكتاب جاي كـ{n,of} — لازم يتعرض بشارة «الفراغ n من of».
+         اللي بيتشال هو الحالة القديمة اللي blank فيها نص الإجابة نفسه. */
+      if (it.blank && typeof it.blank !== 'object') return '';
       const key = boKey(id, n, i);
       const st = bookOpenGet(key) || {};
       /* b274: ممنوع نحط ترتيب من عندنا يبان كأنه الإجابة.
@@ -12851,7 +12862,7 @@ function bookPanelBody(L, panel, n, id) {
         : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
       return `<div class="boitem">
-        <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${mixHtml(q)}</span>${given}${blankBadge}</div>
+        <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${qHtml(q)}</span>${given}${blankBadge}</div>
         ${replyHtml}${itExHtml}${opts}${printed}${picHint}${hintHtml}
         ${instrHtml}${qLine}${wordsHtml}${bankHtml}
         <div class="borow">
@@ -19860,7 +19871,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.571';
+const APP_VER = '5.572';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

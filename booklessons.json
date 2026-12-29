@@ -23386,5 +23386,2022 @@
    "كلمة «Ignorant» مطبوعة أكتر من مرة بمعاني مختلفة (جاهل / جاهل بـ / شخص سفيه وعدواني) — سيبتها زي الكتاب."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "reading-12": {
+  "course": "القراءة",
+  "course_key": "reading",
+  "n": 12,
+  "book_pages": [
+   86,
+   93
+  ],
+  "pdf_pages": [
+   86,
+   93
+  ],
+  "episode_pages": [
+   86,
+   93
+  ],
+  "video": {
+   "videoId": "AWji0pq48dU",
+   "url": "https://www.youtube.com/watch?v=AWji0pq48dU",
+   "title": "قصص إنجليزية قصيرة: كورس قراءة اللغة الإنجليزية الحلقة 12",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "words": [
+   {
+    "en": "Magnet",
+    "ar": "مغناطيس"
+   },
+   {
+    "en": "Experiment",
+    "ar": "يجرّب / تجربة"
+   },
+   {
+    "en": "Push",
+    "ar": "يدفع"
+   },
+   {
+    "en": "Remove",
+    "ar": "يزيل"
+   },
+   {
+    "en": "Float",
+    "ar": "يطفو (عكس يغرق)"
+   },
+   {
+    "en": "Hold",
+    "ar": "يمسك بـ"
+   },
+   {
+    "en": "Goggles",
+    "ar": "نظارات واقية"
+   },
+   {
+    "en": "Lab coat",
+    "ar": "معطف المختبر"
+   },
+   {
+    "en": "Bottom",
+    "ar": "القاع / الأسفل"
+   }
+  ],
+  "story": "To do this experiment, first you need two strong magnets. Put one magnet on top of the other. They will push against each other. Hold them together. Next, put pencils between them. After that, tape the magnets together. Finally, remove the pencils. The top magnet will float in the air! The bottom magnet keeps the top magnet in the air. The tape keeps the top magnet from falling over. It’s a floating magnet!",
+  "sentences": [
+   {
+    "en": "To do this experiment, first you need two strong magnets.",
+    "ar": "للقيام بهذه التجربة، تحتاج أولاً إلى مغناطيسين قويين."
+   },
+   {
+    "en": "Put one magnet on top of the other. They will push against each other. Hold them together.",
+    "ar": "ضع مغناطيس فوق الآخر. سوف يدفعون ضد بعضهما. امسكهم معاً."
+   },
+   {
+    "en": "Next, put pencils between them.",
+    "ar": "بعد ذلك، ضع أقلام رصاص بينهم."
+   },
+   {
+    "en": "After that, tape the magnets together.",
+    "ar": "بعد ذلك، الصق المغناطيسين معاً."
+   },
+   {
+    "en": "Finally, remove the pencils. The top magnet will float in the air!",
+    "ar": "وأخيراً، أزل الأقلام الرصاص. المغناطيس العلوي سوف يطفو في الهواء."
+   },
+   {
+    "en": "The bottom magnet keeps the top magnet in the air. The tape keeps the top magnet from falling over. It’s a floating magnet!",
+    "ar": "المغناطيس السفلي سيبقي المغناطيس العلوي في الهواء. الشريط اللاصق يمنع المغناطيس العلوي من السقوط. إنه مغناطيس عائم."
+   }
+  ],
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات من النص",
+    "count": 9,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "الكلمات المتقاطعة",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "story",
+    "title_ar": "القصة",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 6,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تكوين جملة (سؤال وإجابة)",
+    "count": 2,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الكلمات الناقصة",
+    "count": 15,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "other",
+    "title_ar": "Idiom Podium",
+    "count": 1,
+    "page": 6
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 8,
+    "page": "7-8",
+    "interactive": false
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 4,
+    "interactive": true,
+    "items": [
+     {
+      "q": "What is the reading about?",
+      "options": [
+       "a) Reading stories.",
+       "b) A magnet.",
+       "c) An experiment."
+      ],
+      "answer": null
+     },
+     {
+      "q": "Put one ..... on top of the other.",
+      "options": [
+       "a) experiment",
+       "b) magnet",
+       "c) push"
+      ],
+      "answer": null
+     },
+     {
+      "q": "The ..... magnet keeps the top magnet in the air.",
+      "options": [
+       "a) bottom",
+       "b) between",
+       "c) normal"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Two magnets will ..... against each other.",
+      "options": [
+       "a) push",
+       "b) put"
+      ],
+      "answer": null
+     },
+     {
+      "q": "..... the magnets together.",
+      "options": [
+       "a) Hold",
+       "b) Remove"
+      ],
+      "answer": null
+     },
+     {
+      "q": "It’s a floating ..... .",
+      "options": [
+       "a) top",
+       "b) magnet"
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تكوين جملة (سؤال وإجابة)",
+    "page": 5,
+    "interactive": false,
+    "items": [
+     {
+      "q": "What did you do for your science experiment?",
+      "answer": "I made a model of a volcano.",
+      "printed_example": true
+     },
+     {
+      "q": "ماذا فعلت من أجل تجربتك العلمية؟ · experiment · butterfly",
+      "answer": null,
+      "hint_ar": "أنا صنعت نموذج فراشة."
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الكلمات الناقصة",
+    "page": 5,
+    "interactive": true,
+    "items": [
+     {
+      "q": "To do this ............. , first you need two strong ............. .",
+      "answer": null,
+      "blank": {
+       "n": 1,
+       "of": 15
+      }
+     },
+     {
+      "q": "To do this ............. , first you need two strong ............. .",
+      "answer": null,
+      "blank": {
+       "n": 2,
+       "of": 15
+      }
+     },
+     {
+      "q": "Put one ............. on top of the other.",
+      "answer": null,
+      "blank": {
+       "n": 3,
+       "of": 15
+      }
+     },
+     {
+      "q": "They will push ............. each other.",
+      "answer": null,
+      "blank": {
+       "n": 4,
+       "of": 15
+      }
+     },
+     {
+      "q": "After that, ............. the ............. together.",
+      "answer": null,
+      "blank": {
+       "n": 5,
+       "of": 15
+      }
+     },
+     {
+      "q": "After that, ............. the ............. together.",
+      "answer": null,
+      "blank": {
+       "n": 6,
+       "of": 15
+      }
+     },
+     {
+      "q": "Finally, ............. the pencils.",
+      "answer": null,
+      "blank": {
+       "n": 7,
+       "of": 15
+      }
+     },
+     {
+      "q": "The top ............. will ............. in the air!",
+      "answer": null,
+      "blank": {
+       "n": 8,
+       "of": 15
+      }
+     },
+     {
+      "q": "The top ............. will ............. in the air!",
+      "answer": null,
+      "blank": {
+       "n": 9,
+       "of": 15
+      }
+     },
+     {
+      "q": "The bottom ............. keeps the top ............. in the air.",
+      "answer": null,
+      "blank": {
+       "n": 10,
+       "of": 15
+      }
+     },
+     {
+      "q": "The bottom ............. keeps the top ............. in the air.",
+      "answer": null,
+      "blank": {
+       "n": 11,
+       "of": 15
+      }
+     },
+     {
+      "q": "The ............. keeps the top ............. from falling over.",
+      "answer": null,
+      "blank": {
+       "n": 12,
+       "of": 15
+      }
+     },
+     {
+      "q": "The ............. keeps the top ............. from falling over.",
+      "answer": null,
+      "blank": {
+       "n": 13,
+       "of": 15
+      }
+     },
+     {
+      "q": "It’s a ............. ............. !",
+      "answer": null,
+      "blank": {
+       "n": 14,
+       "of": 15
+      }
+     },
+     {
+      "q": "It’s a ............. ............. !",
+      "answer": null,
+      "blank": {
+       "n": 15,
+       "of": 15
+      }
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": "7-8",
+    "interactive": false,
+    "items": [
+     {
+      "q": "You need two ............. magnets.",
+      "answer": null,
+      "picture_hint": "a flexed muscle (strong)"
+     },
+     {
+      "q": "Putt one ............. on top of the other.",
+      "answer": null,
+      "picture_hint": "a horseshoe magnet (magnet)"
+     },
+     {
+      "q": "They will ............. against each other.",
+      "answer": null,
+      "picture_hint": "a car being pushed (push)"
+     },
+     {
+      "q": "............. them together.",
+      "answer": null,
+      "picture_hint": "a man carrying boxes (hold)"
+     },
+     {
+      "q": "Finally, ............. the pencils.",
+      "answer": null,
+      "picture_hint": "a woman taking off a bandage (remove)"
+     },
+     {
+      "q": "The ............. magnet keeps the top magnet in the air.",
+      "answer": null,
+      "picture_hint": "a flag and a cat at the bottom of a pole (bottom)"
+     },
+     {
+      "q": "Bring your ............. and gloves.",
+      "answer": null,
+      "picture_hint": "goggles"
+     },
+     {
+      "q": "Make sure to wear this ............. at all times.",
+      "answer": null,
+      "picture_hint": "a doctor in a lab coat"
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "type": "crossword",
+    "title_ar": "الكلمات المتقاطعة",
+    "page": 2,
+    "note": "الكلمات المتقاطعة: شبكة حروف و٦ صور في صفحة الكتاب (مغناطيس · سيارة تُدفع · عضلة · علم والقاع · إزالة ضمادة · رجل يحمل كراتين) — الشبكة مش قابلة للتكرار كنص.\nأمثلة صفحة الكلمات زي ما هي مطبوعة:\nThis is a horseshoe magnet. — هذا مغناطيس حدوة حصان.\nDon’t be afraid to experiment. — لا تخشى من أن تجرب.\nWe gave the car a push. — أعطينا السيارة دفعة.\nDon’t remove the bandage. — لا تزيل الضمادة.\nWood floats on water. — الخشب يطفو على الماء.\nPlease hold the handrail. — امسك الدرابزين من فضلك.\nI put on goggles before swimming. — أضع نظارات واقية قبل السباحة.\nPeople always look good in lab coats. — الناس دائماً يبدون بمنظر جيد في معاطف المختبر.\nI live on the bottom floor. — أنا أعيش في الطابق السفلي."
+   },
+   {
+    "type": "idiom",
+    "title_ar": "Idiom Podium",
+    "page": 6,
+    "note": "Rock bottom — أسفل مكان يمكن الوصول إليه\nAt rock bottom — عند / أسفل نقطة ممكنة\nHit / Reached rock bottom — وصل إلى أسفل نقطة ممكن\nThis shop sells excellent products at rock bottom prices. — هذا المحل يبيع منتجات ممتازة بأسعار في الحضيض.\nTheir marriage hit rock bottom two years ago. — زواجهم وصل إلى الحضيض منذ عامين.\nوتحتها تمرين: ضع المصطلح السابق في جملة من عندك (سطر منقّط فاضي في الكتاب)."
+   }
+  ],
+  "notes": [
+   "كل سطر إنجليزي وكل معنى عربي اتقرأ من صفحة الكتاب المرسومة، مش من طبقة النص.",
+   "الإجابة الصح في «أختر الإجابة الصحيحة» معلّمة باللون الأخضر في الكتاب (A magnet · magnet · bottom · push · Hold · magnet) — فـanswer سايب فاضي (null) زي الحلقات السابقة.",
+   "الإجابة المطبوعة الوحيدة في الحلقة هي مثال «تكوين جملة»: What did you do for your science experiment? → I made a model of a volcano. — ومعلّم printed_example.",
+   "أكمل الكلمات الناقصة: ١٥ فراغ في نص القصة، كل فراغ عنصر لوحده، وكل عنصر بياخد الجملة اللي فيها الفراغ.",
+   "Homework: ٨ جمل بصورة لكل واحدة؛ وصف الصورة في picture_hint والإجابة null لأن الكتاب مش مطبوع فيها إجابة.",
+   "الحلقة ١٢ مفيش فيها صفحة Notes؛ صفحة ٦ فيها Idiom Podium (Rock bottom) — مسجلة في other + extras.",
+   "خطأ مطبعي في الكتاب: «Putt one …» في Homework رقم ٢ — اتسجل زي ما هو."
+  ],
+  "answers_note": "٣١ عنصر في الحلقة — الإجابة المطبوعة الوحيدة هي مثال تكوين الجملة.",
+  "image_note": "شبكة الكلمات المتقاطعة وصور Homework اتشافت في صفحة الكتاب نفسها، والوصف النصي مسجل في picture_hint.",
+  "word_examples": "أمثلة صفحة الكلمات زي ما هي مطبوعة:\nThis is a horseshoe magnet. — هذا مغناطيس حدوة حصان.\nDon’t be afraid to experiment. — لا تخشى من أن تجرب.\nWe gave the car a push. — أعطينا السيارة دفعة.\nDon’t remove the bandage. — لا تزيل الضمادة.\nWood floats on water. — الخشب يطفو على الماء.\nPlease hold the handrail. — امسك الدرابزين من فضلك.\nI put on goggles before swimming. — أضع نظارات واقية قبل السباحة.\nPeople always look good in lab coats. — الناس دائماً يبدون بمنظر جيد في معاطف المختبر.\nI live on the bottom floor. — أنا أعيش في الطابق السفلي."
+ },
+ "reading-13": {
+  "course": "القراءة",
+  "course_key": "reading",
+  "n": 13,
+  "book_pages": [
+   94,
+   100
+  ],
+  "pdf_pages": [
+   94,
+   100
+  ],
+  "episode_pages": [
+   94,
+   100
+  ],
+  "video": {
+   "videoId": "VKGfhTvi7Rk",
+   "url": "https://www.youtube.com/watch?v=VKGfhTvi7Rk",
+   "title": "قصص إنجليزية قصيرة: كورس قراءة اللغة الإنجليزية 13",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "words": [
+   {
+    "en": "Cell (Cellular) phone",
+    "ar": "الهاتف الخلوي (هواتف بأزرار ولا تدعم إنترنت)"
+   },
+   {
+    "en": "Mobile phone",
+    "ar": "الهاتف المحمول (هواتف بأزرار ويمكنها الدخول على الإنترنت بشكل محدود)"
+   },
+   {
+    "en": "Smartphone",
+    "ar": "الهاتف الذكي (هواتف تعمل باللمس ويمكنها الدخول على الإنترنت وبهـا الكثير من المميزات)"
+   },
+   {
+    "en": "Phone",
+    "ar": "الهاتف (تطلق على جميع الهواتف)"
+   },
+   {
+    "en": "Even",
+    "ar": "حتى (للمفاجأة)"
+   },
+   {
+    "en": "Digital age / Information age",
+    "ar": "العصر الرقمي / عصر المعلومات"
+   },
+   {
+    "en": "Get = Buy",
+    "ar": "يشتري"
+   }
+  ],
+  "story": "My mom just got a new smartphone. It’s her first one. She was so excited about it, she even called to tell me. After we talked, I sent her a message. “Congratulations! Welcome to the digital age!” I wrote. I waited a long time for her reply. Suddenly, I thought maybe she didn’t know how to read her messages. So I sent her another message. “Mom? Why aren’t you answering?” I asked. Finally, she replied, “Howdoyoudoaspace?”",
+  "sentences": [
+   {
+    "en": "My mom just got a new smartphone. It’s her first one.",
+    "ar": "اشترت أمي هاتف ذكياً للتو. إنه أول هاتف لها."
+   },
+   {
+    "en": "She was so excited about it, she even called to tell me.",
+    "ar": "كانت متحمسة جداً لذلك، حتى أنها اتصلت لتخبرني."
+   },
+   {
+    "en": "After we talked, I sent her a message. “Congratulations! Welcome to the digital age!” I wrote.",
+    "ar": "بعد أن تحدثنا، أرسلت لها رسالة، «مبروك! مرحباً بك في العصر الرقمي!» كتبت."
+   },
+   {
+    "en": "I waited a long time for her reply. Suddenly, I thought maybe she didn’t know how to read her messages.",
+    "ar": "انتظرت وقتاً طويلاً لردها، وفجأة، اعتقدت أنها ربما لا تعرف كيف تقرأ رسائلها."
+   },
+   {
+    "en": "So I sent her another message. “Mom? Why aren’t you answering?” I asked.",
+    "ar": "لذلك أرسلت لها رسالة أخرى. «أمي؟ لماذا لا تجيبين؟» سألت."
+   },
+   {
+    "en": "Finally, she replied, “Howdoyoudoaspace?”",
+    "ar": "أخيراً، أجابت «كيف تفعل مسافة؟»"
+   }
+  ],
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات من النص",
+    "count": 7,
+    "page": 1
+   },
+   {
+    "kind": "story",
+    "title_ar": "القصة",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 6,
+    "page": 2
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل ما يلي",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تكوين جملة (سؤال وإجابة)",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الكلمات الناقصة",
+    "count": 10,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "other",
+    "title_ar": "Idiom Podium",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 8,
+    "page": "6-7",
+    "interactive": false
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 3,
+    "interactive": true,
+    "items": [
+     {
+      "q": "What is the reading about?",
+      "options": [
+       "a) Dinner.",
+       "b) Text messaging.",
+       "c) Buying phones."
+      ],
+      "answer": null
+     },
+     {
+      "q": "My mom just got a ..... smartphone.",
+      "options": [
+       "a) message",
+       "b) new",
+       "c) excited"
+      ],
+      "answer": null
+     },
+     {
+      "q": "I ..... a long time for her reply.",
+      "options": [
+       "a) waited",
+       "b) read",
+       "c) suddenly"
+      ],
+      "answer": null
+     },
+     {
+      "q": "I ..... my mom a message.",
+      "options": [
+       "a) called",
+       "b) sent"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Maybe she doesn’t know how to ..... messages.",
+      "options": [
+       "a) read",
+       "b) wait"
+      ],
+      "answer": null
+     },
+     {
+      "q": "“Mom? Why aren’t you .....?” I asked.",
+      "options": [
+       "a) answering",
+       "b) getting"
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل ما يلي",
+    "page": 4,
+    "interactive": false,
+    "items": [
+     {
+      "q": "My mom got her first ..................... .",
+      "answer": null
+     },
+     {
+      "q": "She even ............. to tell me.",
+      "answer": null
+     },
+     {
+      "q": "“Welcome to the ............. age!” I wrote.",
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تكوين جملة (سؤال وإجابة)",
+    "page": 4,
+    "interactive": false,
+    "items": [
+     {
+      "q": "من تحب أن تراسل؟ · message/text · chat",
+      "answer": null,
+      "hint_ar": "أحب أن ادردش مع والدتي."
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الكلمات الناقصة",
+    "page": 5,
+    "interactive": true,
+    "items": [
+     {
+      "q": "My mom just ............. a new ............. .",
+      "answer": null,
+      "blank": {
+       "n": 1,
+       "of": 10
+      }
+     },
+     {
+      "q": "My mom just ............. a new ............. .",
+      "answer": null,
+      "blank": {
+       "n": 2,
+       "of": 10
+      }
+     },
+     {
+      "q": "She was so ............. about it, she ............. called to tell me.",
+      "answer": null,
+      "blank": {
+       "n": 3,
+       "of": 10
+      }
+     },
+     {
+      "q": "She was so ............. about it, she ............. called to tell me.",
+      "answer": null,
+      "blank": {
+       "n": 4,
+       "of": 10
+      }
+     },
+     {
+      "q": "“.............! Welcome to the .............!” I wrote.",
+      "answer": null,
+      "blank": {
+       "n": 5,
+       "of": 10
+      }
+     },
+     {
+      "q": "“.............! Welcome to the .............!” I wrote.",
+      "answer": null,
+      "blank": {
+       "n": 6,
+       "of": 10
+      }
+     },
+     {
+      "q": "............. , I thought maybe she didn’t know how to read her ............. .",
+      "answer": null,
+      "blank": {
+       "n": 7,
+       "of": 10
+      }
+     },
+     {
+      "q": "............. , I thought maybe she didn’t know how to read her ............. .",
+      "answer": null,
+      "blank": {
+       "n": 8,
+       "of": 10
+      }
+     },
+     {
+      "q": "So I sent her another ............. .",
+      "answer": null,
+      "blank": {
+       "n": 9,
+       "of": 10
+      }
+     },
+     {
+      "q": "“Mom? Why aren’t you .............?” I asked.",
+      "answer": null,
+      "blank": {
+       "n": 10,
+       "of": 10
+      }
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": "6-7",
+    "interactive": false,
+    "items": [
+     {
+      "q": "My mom just got a ............. smartphone.",
+      "answer": null,
+      "picture_hint": "a woman carrying a shopping bag (new)"
+     },
+     {
+      "q": "After we talked, I ............. my mom a message.",
+      "answer": null,
+      "picture_hint": "a postman delivering mail (sent)"
+     },
+     {
+      "q": "Did anyone leave me a .............?",
+      "answer": null,
+      "picture_hint": "an envelope with a badge on it (message)"
+     },
+     {
+      "q": "“Welcome to the ............. age!” I wrote.",
+      "answer": null,
+      "picture_hint": "a picture of the digital age (digital)"
+     },
+     {
+      "q": "Maybe she doesn’t know how to ............. messages.",
+      "answer": null,
+      "picture_hint": "a woman sitting reading (read)"
+     },
+     {
+      "q": "“Mom? Why aren’t you .............?” I asked.",
+      "answer": null,
+      "picture_hint": "people at a table with a phone (answering)"
+     },
+     {
+      "q": "The man is displaying the store’s ............. .",
+      "answer": null,
+      "picture_hint": "a man in a store; الكلمة goods مطبوعة تحت الصورة"
+     },
+     {
+      "q": "After a garage ............. , He collected enough money.",
+      "answer": null,
+      "picture_hint": "a man selling vegetables at a stall (sale)"
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "type": "idiom",
+    "title_ar": "Idiom Podium",
+    "page": 5,
+    "note": "Talk on the big white phone = Vomit into the toilet\nالوصف المصوّر في الكتاب: شخص منحني على المرحاض.\nWere you going, Michelle?\nSorry, I ate too much Now, I have to go talk on the big white phone.\nوتحتها تمرين: ضع المصطلح السابق في جملة من عندك (سطر منقّط فاضي في الكتاب)."
+   },
+   {
+    "type": "words",
+    "title_ar": "أمثلة الكلمات",
+    "page": 1,
+    "note": "أمثلة صفحة الكلمات زي ما هي مطبوعة:\nShe likes chocolate a lot, she even eats it for breakfast. — هي تحب الشوكولاتة كثيراً، هي حتى تتناولها على الإفطار.\nYou finally bought a smartphone? Welcome to the digital age. — قمت أخيراً بشراء هاتف ذكي؟ مرحبا بك في العصر الرقمي.\nShe got a new phone. — قامت بشراء هاتف جديد."
+   }
+  ],
+  "notes": [
+   "كل سطر إنجليزي وكل معنى عربي اتقرأ من صفحة الكتاب المرسومة، مش من طبقة النص.",
+   "الإجابة الصح في «أختر الإجابة الصحيحة» معلّمة باللون الأخضر في الكتاب (Text messaging · new · waited · sent · read · answering) — فـanswer سايب فاضي (null) زي الحلقات السابقة.",
+   "الحلقة ١٣ مفيش فيها إجابة مطبوعة خالص: «أكمل ما يلي» و«تكوين جملة» و«أكمل الكلمات الناقصة» كلهم سطور منقّطة فاضية في الكتاب، وHomework كله صور بدون إجابات.",
+   "استثناء واحد: في Homework رقم ٧ الكتاب مطبوع تحتها كلمة goods — مسجلة في picture_hint وملاحظة هنا.",
+   "صفحة الكلمات فيها ٧ كروت فيهم ٤ أنواع هواتف بشرح مطبوع لكل نوع (Cell · Mobile · Smartphone · Phone) — الشرح العربي مسجل زي ما هو.",
+   "أكمل الكلمات الناقصة: ١٠ فراغات، كل فراغ عنصر لوحده، وكل عنصر بياخد الجملة اللي فيها الفراغ.",
+   "Homework: ٨ جمل بصورة لكل واحدة؛ وصف الصورة في picture_hint والإجابة null.",
+   "الحلقة ١٣ مفيش فيها Notes ولا كلمات متقاطعة؛ صفحة ٥ فيها Idiom Podium (Talk on the big white phone) — مسجلة في other + extras."
+  ],
+  "answers_note": "٢٨ عنصر في الحلقة — مفيش إجابة مطبوعة في التمارين (إلا كلمة goods تحت صورة Homework ٧).",
+  "image_note": "صور Homework اتشافت في صفحة الكتاب نفسها، والوصف النصي مسجل في picture_hint.",
+  "word_examples": "أمثلة صفحة الكلمات زي ما هي مطبوعة:\nShe likes chocolate a lot, she even eats it for breakfast. — هي تحب الشوكولاتة كثيراً، هي حتى تتناولها على الإفطار.\nYou finally bought a smartphone? Welcome to the digital age. — قمت أخيراً بشراء هاتف ذكي؟ مرحبا بك في العصر الرقمي.\nShe got a new phone. — قامت بشراء هاتف جديد."
+ },
+ "reading-14": {
+  "course": "القراءة",
+  "course_key": "reading",
+  "n": 14,
+  "book_pages": [
+   101,
+   107
+  ],
+  "pdf_pages": [
+   101,
+   107
+  ],
+  "episode_pages": [
+   101,
+   107
+  ],
+  "video": {
+   "videoId": "1YfWceaipe4",
+   "url": "https://www.youtube.com/watch?v=1YfWceaipe4",
+   "title": "قصص انجليزية قصيرة : كورس قراءة اللغة الانجليزية 14",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "words": [
+   {
+    "en": "Wild",
+    "ar": "مفتـرس"
+   },
+   {
+    "en": "Wild…",
+    "ar": "مكان غير مرحب بالبشر (مكان لا يمكن العيش فيه)"
+   },
+   {
+    "en": "Backyard",
+    "ar": "الفناء الخلفي"
+   },
+   {
+    "en": "Hunt",
+    "ar": "يصطاد"
+   },
+   {
+    "en": "Dangerous",
+    "ar": "خطير"
+   },
+   {
+    "en": "Attack",
+    "ar": "هجوم / يهاجم"
+   },
+   {
+    "en": "Own = Have",
+    "ar": "يمتلك"
+   },
+   {
+    "en": "With",
+    "ar": "صاحب / ذو"
+   },
+   {
+    "en": "Room",
+    "ar": "مساحة"
+   }
+  ],
+  "story": "Baby tigers are very cute. That is why some people want to own one. Today, there are about 5000 pet tigers in the US. But there are only 3200 tigers in the wild Asia! People with pet tigers usually keep them in their backyard. This is a bad idea. Keep in mind that tigers are huge animals. They need big homes. They need a lot of room to run, play, and hunt. Tigers can also be dangerous. An angry tiger can attack and hurt a person. People really need to think twice about keeping tigers as pets.",
+  "sentences": [
+   {
+    "en": "Baby tigers are very cute. That is why some people want to own one.",
+    "ar": "صغار النمور لطفاء جداً. هذا هو السبب أن بعض الناس يريدون امتلاك واحد."
+   },
+   {
+    "en": "Today, there are about 5000 pet tigers in the US. But there are only 3200 tigers in the wild Asia!",
+    "ar": "اليوم هناك أكثر من 5000 نمر تربى في المنزل في أمريكا ولكن هناك حوالي 3200 نمر في آسيا البرية."
+   },
+   {
+    "en": "People with pet tigers usually keep them in their backyard. This is a bad idea.",
+    "ar": "الناس الذين يمتلكون نموراً في البيت عادةً يقيمونهم في الفناء الخلفي. هذه فكرة سيئة."
+   },
+   {
+    "en": "Keep in mind that tigers are huge animals. They need big homes.",
+    "ar": "ضع في اعتبارك أن النمور حيوانات ضخمة. يحتاجون مواطن كبيرة."
+   },
+   {
+    "en": "They need a lot of room to run, play, and hunt. Tigers can also be dangerous.",
+    "ar": "يحتاجون مساحات كبيرة للجري، اللعب والصيد. النمور قد يكونوا أيضاً خطيرين."
+   },
+   {
+    "en": "An angry tiger can attack and hurt a person. People really need to think twice about keeping tigers as pets.",
+    "ar": "نمر غضبان يمكن أن يهاجم ويؤذي شخص. الناس حقاً يحتاجون أن يفكروا مرة أخرى بشأن اقتناء نمور لتربيتها في المنزل."
+   }
+  ],
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات من النص",
+    "count": 9,
+    "page": 1
+   },
+   {
+    "kind": "story",
+    "title_ar": "القصة",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 6,
+    "page": 2
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Choose the best answers",
+    "count": 3,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Put the words in the right place",
+    "count": 4,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الكلمات الناقصة",
+    "count": 18,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "other",
+    "title_ar": "Idiom Podium",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 8,
+    "page": "6-7",
+    "interactive": false
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Choose the best answers",
+    "page": 3,
+    "interactive": true,
+    "items": [
+     {
+      "q": "What is the reading about?",
+      "options": [
+       "a) Tigers as pets.",
+       "b) Good pets for kids.",
+       "c) Tigers and cats."
+      ],
+      "answer": null
+     },
+     {
+      "q": "Today, there are more pet tigers in ..... than wild tigers in .....",
+      "options": [
+       "a) Asia - Africa.",
+       "b) Europe - Chine.",
+       "c) The US - Asia."
+      ],
+      "answer": null
+     },
+     {
+      "q": "Where do people usually keep their pet tigers?",
+      "options": [
+       "a) In backyards.",
+       "b) In kitchens.",
+       "c) On farms."
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "Put the words in the right place",
+    "page": 3,
+    "interactive": false,
+    "instruction_ar": "ضع كل كلمة في مكانها المناسب: attack · wild · hungry · hunt",
+    "items": [
+     {
+      "q": "These huge ............. animals need big homes.",
+      "answer": null,
+      "word_bank": [
+       "attack",
+       "wild",
+       "hungry",
+       "hunt"
+      ]
+     },
+     {
+      "q": "These animals need room to run, play, and ............. .",
+      "answer": null,
+      "word_bank": [
+       "attack",
+       "wild",
+       "hungry",
+       "hunt"
+      ]
+     },
+     {
+      "q": "These animals can be dangerous when they are ............. .",
+      "answer": null,
+      "word_bank": [
+       "attack",
+       "wild",
+       "hungry",
+       "hunt"
+      ]
+     },
+     {
+      "q": "If one of these animals ............. , it can kill a person.",
+      "answer": null,
+      "word_bank": [
+       "attack",
+       "wild",
+       "hungry",
+       "hunt"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الكلمات الناقصة",
+    "page": 4,
+    "interactive": true,
+    "items": [
+     {
+      "q": "Baby ............. are very ............. .",
+      "answer": null,
+      "blank": {
+       "n": 1,
+       "of": 18
+      }
+     },
+     {
+      "q": "Baby ............. are very ............. .",
+      "answer": null,
+      "blank": {
+       "n": 2,
+       "of": 18
+      }
+     },
+     {
+      "q": "That is why some people want to ............. one.",
+      "answer": null,
+      "blank": {
+       "n": 3,
+       "of": 18
+      }
+     },
+     {
+      "q": "Today, there are about 5000 ............. in the US.",
+      "answer": null,
+      "blank": {
+       "n": 4,
+       "of": 18
+      }
+     },
+     {
+      "q": "But there are only 3200 ............. in the ............. Asia!",
+      "answer": null,
+      "blank": {
+       "n": 5,
+       "of": 18
+      }
+     },
+     {
+      "q": "But there are only 3200 ............. in the ............. Asia!",
+      "answer": null,
+      "blank": {
+       "n": 6,
+       "of": 18
+      }
+     },
+     {
+      "q": "People with ............. tigers usually keep them in their ............. .",
+      "answer": null,
+      "blank": {
+       "n": 7,
+       "of": 18
+      }
+     },
+     {
+      "q": "People with ............. tigers usually keep them in their ............. .",
+      "answer": null,
+      "blank": {
+       "n": 8,
+       "of": 18
+      }
+     },
+     {
+      "q": "............. in mind that tigers are ............. animals.",
+      "answer": null,
+      "blank": {
+       "n": 9,
+       "of": 18
+      }
+     },
+     {
+      "q": "............. in mind that tigers are ............. animals.",
+      "answer": null,
+      "blank": {
+       "n": 10,
+       "of": 18
+      }
+     },
+     {
+      "q": "They need big ............. .",
+      "answer": null,
+      "blank": {
+       "n": 11,
+       "of": 18
+      }
+     },
+     {
+      "q": "They need a lot of ............. to run, play, and ............. .",
+      "answer": null,
+      "blank": {
+       "n": 12,
+       "of": 18
+      }
+     },
+     {
+      "q": "They need a lot of ............. to run, play, and ............. .",
+      "answer": null,
+      "blank": {
+       "n": 13,
+       "of": 18
+      }
+     },
+     {
+      "q": "Tigers can also be ............. .",
+      "answer": null,
+      "blank": {
+       "n": 14,
+       "of": 18
+      }
+     },
+     {
+      "q": "An ............. tiger can ............. and ............. a person.",
+      "answer": null,
+      "blank": {
+       "n": 15,
+       "of": 18
+      }
+     },
+     {
+      "q": "An ............. tiger can ............. and ............. a person.",
+      "answer": null,
+      "blank": {
+       "n": 16,
+       "of": 18
+      }
+     },
+     {
+      "q": "An ............. tiger can ............. and ............. a person.",
+      "answer": null,
+      "blank": {
+       "n": 17,
+       "of": 18
+      }
+     },
+     {
+      "q": "People really need to think ............. about keeping tigers as pets.",
+      "answer": null,
+      "blank": {
+       "n": 18,
+       "of": 18
+      }
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": "6-7",
+    "interactive": false,
+    "items": [
+     {
+      "q": "Lions are ............. animals.",
+      "answer": null,
+      "picture_hint": "a wild animal (wild)"
+     },
+     {
+      "q": "Do you keep tiger in your .............?",
+      "answer": null,
+      "picture_hint": "a backyard with a fence and slide (backyard)"
+     },
+     {
+      "q": "Wild animals are ............. . Do you agree?",
+      "answer": null,
+      "picture_hint": "a yellow skull sign (dangerous)"
+     },
+     {
+      "q": "How did you know they will .............?",
+      "answer": null,
+      "picture_hint": "two people fighting (attack)"
+     },
+     {
+      "q": "My father bought me this ............. Teddy bear.",
+      "answer": null,
+      "picture_hint": "a teddy bear; الكلمة huge مطبوعة تحت الصورة"
+     },
+     {
+      "q": "My friend Tom is a very nice ............. .",
+      "answer": null,
+      "picture_hint": "a person’s silhouette; الكلمة person مطبوعة تحت الصورة"
+     },
+     {
+      "q": "My cat gets ............. when I don’t feed it enough.",
+      "answer": null,
+      "picture_hint": "a black cat (hungry)"
+     },
+     {
+      "q": "I can teach you how to ............. . You will love it.",
+      "answer": null,
+      "picture_hint": "a hunter with a gun (hunt)"
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "type": "idiom",
+    "title_ar": "Idiom Podium",
+    "page": 5,
+    "note": "Tiger mom — الأم الصارمة (الأم التي تدفع بطفلها ليكون ناجح أكاديمياً)\nBorn and raise... Asian family. My mom was a tiger mom and I’m very proud of it because she was very aggressive.\nولدت وتربيت... أسرة آسيوية. أمي كانت شديدة جداً. أنا فخورة جداً بذلك لأنها كانت شديدة الهجوم.\nوتحتها تمرينان بسطور منقّطة: ضع المصطلح السابق في جملة من عندك · أشرح المصطلح السابق بالإنجليزي."
+   },
+   {
+    "type": "words",
+    "title_ar": "أمثلة الكلمات",
+    "page": 1,
+    "note": "أمثلة صفحة الكلمات زي ما هي مطبوعة:\nHe went to Africa to see wild animals. — هو ذهب لأفريقيا ليشاهد الحيوانات المفترسة.\nWild desert / Wild forest — صحراء برية / غابة برية (صورتان تحت معنى Wild…).\nWe are digging a well in the backyard. — نحن نحفر بئر في الفناء الخلفي.\nI can teach you how to hunt. — يمكنني أن أعلمك كيف تصطاد.\nJob hunt — يسعى جاهداً للحصول على عمل.\nThis storm is not dangerous. You don’t need to worry. — هذه العاصفة ليست خطيرة، لست بحاجة للقلق.\nAttack is the best form of defense. — الهجوم هو أفضل وسيلة للدفاع.\nWe own that truck. — نحن نمتلك تلك الشاحنة.\nThe man with a green t-shirt. — الرجل ذو التيشيرت الأخضر.\nWe need a lot of room to play. — نحن نزيد مساحة كبيرة للعب."
+   }
+  ],
+  "notes": [
+   "كل سطر إنجليزي وكل معنى عربي اتقرأ من صفحة الكتاب المرسومة، مش من طبقة النص.",
+   "الإجابة الصح في «Choose the best answers» معلّمة باللون الأخضر في الكتاب (Tigers as pets · The US - Asia · In backyards) — فـanswer سايب فاضي (null) زي الحلقات السابقة.",
+   "«Put the words in the right place» مفيش فيها إجابة مطبوعة؛ بنك الكلمات المطبوع (attack · wild · hungry · hunt) مسجل في word_bank على كل عنصر، والجمل زي ما هي.",
+   "أكمل الكلمات الناقصة: ١٨ فراغ، كل فراغ عنصر لوحده، وكل عنصر بياخد الجملة اللي فيها الفراغ.",
+   "Homework: ٨ جمل بصورة لكل واحدة؛ وصف الصورة في picture_hint والإجابة null. الصور ٥ و٦ مطبوع تحتهم الكلمة (huge · person).",
+   "خطأ مطبعي في الكتاب: معنى Room مكتوب «نحن نزيد مساحة كبيرة للعب» (المقصود نحتاج) — اتسجل زي ما هو. وكذلك «in the wild Asia» و«Born and raise» و«Chine» — زي الكتاب.",
+   "الحلقة ١٤ مفيش فيها Notes ولا كلمات متقاطعة؛ صفحة ٥ فيها Idiom Podium (Tiger mom)."
+  ],
+  "answers_note": "٣٣ عنصر في الحلقة — مفيش إجابة مطبوعة غير الاختيار الأخضر في أول تمرين.",
+  "image_note": "صور Homework اتشافت في صفحة الكتاب نفسها، والوصف النصي مسجل في picture_hint.",
+  "word_examples": "أمثلة صفحة الكلمات زي ما هي مطبوعة:\nHe went to Africa to see wild animals. — هو ذهب لأفريقيا ليشاهد الحيوانات المفترسة.\nWild desert / Wild forest — صحراء برية / غابة برية (صورتان تحت معنى Wild…).\nWe are digging a well in the backyard. — نحن نحفر بئر في الفناء الخلفي.\nI can teach you how to hunt. — يمكنني أن أعلمك كيف تصطاد.\nJob hunt — يسعى جاهداً للحصول على عمل.\nThis storm is not dangerous. You don’t need to worry. — هذه العاصفة ليست خطيرة، لست بحاجة للقلق.\nAttack is the best form of defense. — الهجوم هو أفضل وسيلة للدفاع.\nWe own that truck. — نحن نمتلك تلك الشاحنة.\nThe man with a green t-shirt. — الرجل ذو التيشيرت الأخضر.\nWe need a lot of room to play. — نحن نزيد مساحة كبيرة للعب."
+ },
+ "reading-15": {
+  "course": "القراءة",
+  "course_key": "reading",
+  "n": 15,
+  "book_pages": [
+   108,
+   114
+  ],
+  "pdf_pages": [
+   108,
+   114
+  ],
+  "episode_pages": [
+   108,
+   114
+  ],
+  "video": {
+   "videoId": "1cM6cQAZ2BE",
+   "url": "https://www.youtube.com/watch?v=1cM6cQAZ2BE",
+   "title": "قصص إنجليزية قصيرة: كورس قراءة اللغة الإنجليزية 15",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "words": [
+   {
+    "en": "Fever",
+    "ar": "حمى - سخونية"
+   },
+   {
+    "en": "Eye chart",
+    "ar": "لوحة قياس البصر"
+   },
+   {
+    "en": "Eyesight",
+    "ar": "البصر - الإبصار"
+   },
+   {
+    "en": "Checkup/ Check-up",
+    "ar": "الفحص الطبي (اسم)"
+   },
+   {
+    "en": "Talked and talked",
+    "ar": "للتعبير عن الفعل لمدة طويلة = Talked for a very long time"
+   },
+   {
+    "en": "Get",
+    "ar": "للتعبير عن التحول في الحالة الشعورية"
+   }
+  ],
+  "story": "My sister had a high fever. Dad took her to see a doctor. I had to go, too. After the checkup. Dad and the doctor talked and talked! My sister and I got bored. So I helped my sister practice reading. My sister read the letters on the eye chart. I told her the ones she read wrong. Then the doctor said, “Your son needs glasses.” That is how my bad eyesight was found!",
+  "sentences": [
+   {
+    "en": "My sister had a high fever. Dad took her to see a doctor. I had to go, too.",
+    "ar": "كان لدى أختي حمى مرتفعة، والدي أخذها لرؤية الطبيب. كان علي الذهاب أيضاً."
+   },
+   {
+    "en": "After the checkup. Dad and the doctor talked and talked!",
+    "ar": "بعد الفحص، والدي والدكتور تحدثا وتحدثا."
+   },
+   {
+    "en": "My sister and I got bored. So I helped my sister practice reading.",
+    "ar": "أنا وأختي شعرنا بالملل، ولذلك ساعدتها على التمرين على القراءة."
+   },
+   {
+    "en": "My sister read the letters on the eye chart. I told her the ones she read wrong.",
+    "ar": "أختي قرأت الحروف على لوحة محص النظر، أنا أخبرتها بالحروف التي قرأتها خطأ."
+   },
+   {
+    "en": "Then the doctor said, “Your son needs glasses.”",
+    "ar": "بعدها قال الدكتور، «ابنك يحتاج لنظارة.»"
+   },
+   {
+    "en": "That is how my bad eyesight was found!",
+    "ar": "هكذا تم اكتشاف ضعف نظري!"
+   }
+  ],
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات من النص",
+    "count": 6,
+    "page": 1
+   },
+   {
+    "kind": "story",
+    "title_ar": "القصة",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 6,
+    "page": 2
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Choose the best answers",
+    "count": 3,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Causes and effects",
+    "count": 3,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الكلمات الناقصة",
+    "count": 13,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "other",
+    "title_ar": "Idiom Podium",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 8,
+    "page": "6-7",
+    "interactive": false
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Choose the best answers",
+    "page": 3,
+    "interactive": true,
+    "items": [
+     {
+      "q": "What is the reading about?",
+      "options": [
+       "a) The boy’s eyesight.",
+       "b) The doctor’s fever.",
+       "c) The father’s problem."
+      ],
+      "answer": null
+     },
+     {
+      "q": "When the children were bored, they .....",
+      "options": [
+       "a) left the room.",
+       "b) played a game.",
+       "c) read an eye chart."
+      ],
+      "answer": null
+     },
+     {
+      "q": "What did the doctor say the boy needed?",
+      "options": [
+       "a) Glasses.",
+       "b) Medicine.",
+       "c) Rest."
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "Causes and effects",
+    "page": 3,
+    "interactive": false,
+    "instruction_ar": "وصّل كل سبب بالنتيجة المناسبة (الكتاب فيه دواير للتوصيل بين العمودين، ومفيش إجابة مطبوعة)",
+    "items": [
+     {
+      "q": "His sister had a fever.",
+      "options": [
+       "His bad eyesight was found.",
+       "His dad took his sister and him to a doctor.",
+       "The doctor heard the boy’s answer."
+      ],
+      "answer": null
+     },
+     {
+      "q": "THe kids got bored",
+      "options": [
+       "His bad eyesight was found.",
+       "His dad took his sister and him to a doctor.",
+       "The doctor heard the boy’s answer."
+      ],
+      "answer": null
+     },
+     {
+      "q": "The doctor heard the boy’s answer.",
+      "options": [
+       "His bad eyesight was found.",
+       "His dad took his sister and him to a doctor.",
+       "The doctor heard the boy’s answer."
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 4,
+    "interactive": true,
+    "items": [
+     {
+      "q": "My soccer team ..... everyday to win the game.",
+      "options": [
+       "a) practiced",
+       "b) fever",
+       "c) high"
+      ],
+      "answer": null
+     },
+     {
+      "q": "My grandmother has to wear ..... to read a book",
+      "options": [
+       "a) glasses",
+       "b) tie",
+       "c) uniform"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Reading in the dark is bad for your .....",
+      "options": [
+       "a) eyesight.",
+       "b) teeth.",
+       "c) eye chart."
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الكلمات الناقصة",
+    "page": 4,
+    "interactive": true,
+    "items": [
+     {
+      "q": "My sister had a high ............. .",
+      "answer": null,
+      "blank": {
+       "n": 1,
+       "of": 13
+      }
+     },
+     {
+      "q": "Dad took her to ............. a doctor.",
+      "answer": null,
+      "blank": {
+       "n": 2,
+       "of": 13
+      }
+     },
+     {
+      "q": "I had to go, too. After the ............. .",
+      "answer": null,
+      "blank": {
+       "n": 3,
+       "of": 13
+      }
+     },
+     {
+      "q": "Dad and the doctor ............. ............. .............!",
+      "answer": null,
+      "blank": {
+       "n": 4,
+       "of": 13
+      }
+     },
+     {
+      "q": "Dad and the doctor ............. ............. .............!",
+      "answer": null,
+      "blank": {
+       "n": 5,
+       "of": 13
+      }
+     },
+     {
+      "q": "Dad and the doctor ............. ............. .............!",
+      "answer": null,
+      "blank": {
+       "n": 6,
+       "of": 13
+      }
+     },
+     {
+      "q": "My sister and I got ............. .",
+      "answer": null,
+      "blank": {
+       "n": 7,
+       "of": 13
+      }
+     },
+     {
+      "q": "So I helped my sister ............. reading.",
+      "answer": null,
+      "blank": {
+       "n": 8,
+       "of": 13
+      }
+     },
+     {
+      "q": "My sister read the ............. on the eye ............. .",
+      "answer": null,
+      "blank": {
+       "n": 9,
+       "of": 13
+      }
+     },
+     {
+      "q": "My sister read the ............. on the eye ............. .",
+      "answer": null,
+      "blank": {
+       "n": 10,
+       "of": 13
+      }
+     },
+     {
+      "q": "I told her the ones she read ............. .",
+      "answer": null,
+      "blank": {
+       "n": 11,
+       "of": 13
+      }
+     },
+     {
+      "q": "Then the doctor said, “Your son needs ............. .”",
+      "answer": null,
+      "blank": {
+       "n": 12,
+       "of": 13
+      }
+     },
+     {
+      "q": "That is how my bad ............. was found!",
+      "answer": null,
+      "blank": {
+       "n": 13,
+       "of": 13
+      }
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": "6-7",
+    "interactive": false,
+    "items": [
+     {
+      "q": "I skipped school because I have ............. .",
+      "answer": null,
+      "picture_hint": "a sick boy sitting in bed (fever)"
+     },
+     {
+      "q": "It’s good to always go for a ............. .",
+      "answer": null,
+      "picture_hint": "a doctor checking a child with a stethoscope (checkup)"
+     },
+     {
+      "q": "Some kids are easily ............. .",
+      "answer": null,
+      "picture_hint": "a boy at a school desk; الكلمة bored مطبوعة تحت الصورة"
+     },
+     {
+      "q": "Scott likes to ............. everyday.",
+      "answer": null,
+      "picture_hint": "a man climbing a wooden wall; الكلمة practice مطبوعة تحت الصورة"
+     },
+     {
+      "q": "Can you please look at the .............?",
+      "answer": null,
+      "picture_hint": "an eye chart with letters E F P T O Z (eye chart)"
+     },
+     {
+      "q": "I think you need a pair of ............. .",
+      "answer": null,
+      "picture_hint": "a pair of black eyeglasses (glasses)"
+     },
+     {
+      "q": "How good is your .............?",
+      "answer": null,
+      "picture_hint": "an eye doctor examining a patient’s eyes (eyesight)"
+     },
+     {
+      "q": "It is ............. to push your friends.",
+      "answer": null,
+      "picture_hint": "an angry man holding a red «no» sign (wrong / bad)"
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "type": "idiom",
+    "title_ar": "Idiom Podium",
+    "page": 5,
+    "note": "Eye candy — منظر جالب وممتع للعين (استعمال إيجابي: لوصف البشر، الأماكن والتكنولوجيا)\nMy husband is smart, strong and eye candy.\nفي هذا المثال أضفنا صفتين للدلالة على أن المعنى إيجابي وبدونهما قد يصبح المعنى سلبي.\nWhy did you buy this phone? — I don’t know. It’s just an eye candy.\nاستعمال سلبي (لوصف شخص بأنه سطحي): Listen, Jane. The only reason you are in the team is that we want some eye candy.\nMovies nowadays are only full of guns and eye candy.\nوتحتها تمرين بسطور منقّطة: ضع المصطلح السابق في جملة من عندك للدلالة على معنى إيجابي."
+   },
+   {
+    "type": "words",
+    "title_ar": "أمثلة الكلمات",
+    "page": 1,
+    "note": "أمثلة صفحة الكلمات زي ما هي مطبوعة:\nI’m sorry I missed your party, I had a high fever. — أنا آسف إني تغيبت عن حفلتك، كان لدي حمى مرتفعة.\nTry to read the letter on this eye chart. — حاول قراءة هذه الحروف على هذه اللوحة.\nSome eyesight problems are easy to correct. — بعض مشاكل الإبصار سهلة التصحيح.\nSarah goes for a checkup every year. — سارة تذهب للفحص الطبي كل سنة.\nCheck up (فعل) يفحص / يتحقق: I need to check up on the kids. — أحتاج لتفقّد الأطفال (للاطمئنان عليهم).\nTalked and talked = Talked for a very long time (للتعبير عن الفعل لمدة طويلة).\nGet (للتعبير عن التحول في الحالة الشعورية): Hungry (صفة) جعان · Get hungry (فعل حاضر) يجوع · Got hungry (فعل ماضي) جاع · Angry (صفة) غضبان · Get angry (فعل حاضر) يغضب · Got angry (فعل ماضي) غضب."
+   }
+  ],
+  "notes": [
+   "كل سطر إنجليزي وكل معنى عربي اتقرأ من صفحة الكتاب المرسومة، مش من طبقة النص.",
+   "الإجابة الصح في «Choose the best answers» و«أختر الإجابة الصحيحة» معلّمة باللون الأخضر في الكتاب (The boy’s eyesight · read an eye chart · Glasses / practiced · glasses · eyesight) — فـanswer سايب فاضي (null) زي الحلقات السابقة.",
+   "«Causes and effects» تمرين توصيل: كل سبب عنصر، والاختيارات هي نتائج الكتاب الثلاث زي ما هي مطبوعة، ومفيش إجابة مطبوعة فـanswer null.",
+   "أكمل الكلمات الناقصة: ١٣ فراغ، كل فراغ عنصر لوحده، وكل عنصر بياخد الجملة اللي فيها الفراغ؛ «talked and talked» فراغاتها تلاتة (فراغ لكل كلمة) زي الكتاب.",
+   "Homework: ٨ جمل بصورة لكل واحدة؛ وصف الصورة في picture_hint والإجابة null. الصور ٣ و٤ مطبوع تحتهم الكلمة (bored · practice).",
+   "خطأ مطبعي في الكتاب: «After the checkup. Dad and the doctor…» بنقطة بدل فاصلة، و«THe kids got bored» — اتسجلوا زي ما هم.",
+   "صفحة ٥ فيها Idiom Podium (Eye candy) بمعناه الإيجابي والسلبي."
+  ],
+  "answers_note": "٣٠ عنصر في الحلقة — مفيش إجابة مطبوعة غير الاختيار الأخضر في تمريني الاختيار.",
+  "image_note": "صور Homework اتشافت في صفحة الكتاب نفسها، والوصف النصي مسجل في picture_hint.",
+  "word_examples": "أمثلة صفحة الكلمات زي ما هي مطبوعة:\nI’m sorry I missed your party, I had a high fever. — أنا آسف إني تغيبت عن حفلتك، كان لدي حمى مرتفعة.\nTry to read the letter on this eye chart. — حاول قراءة هذه الحروف على هذه اللوحة.\nSome eyesight problems are easy to correct. — بعض مشاكل الإبصار سهلة التصحيح.\nSarah goes for a checkup every year. — سارة تذهب للفحص الطبي كل سنة.\nCheck up (فعل) يفحص / يتحقق: I need to check up on the kids. — أحتاج لتفقّد الأطفال (للاطمئنان عليهم).\nTalked and talked = Talked for a very long time (للتعبير عن الفعل لمدة طويلة).\nGet (للتعبير عن التحول في الحالة الشعورية): Hungry (صفة) جعان · Get hungry (فعل حاضر) يجوع · Got hungry (فعل ماضي) جاع · Angry (صفة) غضبان · Get angry (فعل حاضر) يغضب · Got angry (فعل ماضي) غضب."
+ },
+ "reading-16": {
+  "course": "القراءة",
+  "course_key": "reading",
+  "n": 16,
+  "book_pages": [
+   115,
+   120
+  ],
+  "pdf_pages": [
+   115,
+   120
+  ],
+  "episode_pages": [
+   115,
+   120
+  ],
+  "video": {
+   "videoId": "nSIn4WSpTXA",
+   "url": "https://www.youtube.com/watch?v=nSIn4WSpTXA",
+   "title": "قصص إنجليزية قصيرة: كورس قراءة اللغة الإنجليزية 16",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "words": [
+   {
+    "en": "Steal",
+    "ar": "يسرق"
+   },
+   {
+    "en": "Jewelry - Jewellery",
+    "ar": "مجوهرات"
+   },
+   {
+    "en": "Because",
+    "ar": "لأن (يتبعها جملة كاملة)"
+   },
+   {
+    "en": "Because of",
+    "ar": "بسبب (يتبعها اسم)"
+   }
+  ],
+  "story": "John stole some jewelry. He went to prison but the police couldn’t find the jewelry. John’s old mother visited him in prison. She said, “It’s spring, and I wish I could plant my garden. I’m too old and weak to dig up the old plants.” The next day, John wrote a letter to his mom. It said, “don’t dig in the garden because I buried the jewelry there.” Of course, the police read the letter. They dug up the whole garden but found nothing. John was happy. Because of him, the police were a big help to his mom.",
+  "sentences": [
+   {
+    "en": "John stole some jewelry. He went to prison but the police couldn’t find the jewelry.",
+    "ar": "سرق جون بعض المجوهرات. ذهب إلى السجن لكن الشرطة لم تعثر على المجوهرات."
+   },
+   {
+    "en": "John’s old mother visited him in prison.",
+    "ar": "والدة جون المسنة زارته في السجن."
+   },
+   {
+    "en": "She said, “It’s spring, and I wish I could plant my garden. I’m too old and weak to dig up the old plants.”",
+    "ar": "هي قالت «إنه الربيع وأنا أتمنى لو كنت أقدر على زرع حديقتي. أنا كبيرة وضعيفة على الحفر لاستخراج النباتات القديمة.»"
+   },
+   {
+    "en": "The next day, John wrote a letter to his mom. It said, “don’t dig in the garden because I buried the jewelry there.”",
+    "ar": "في اليوم التالي، كتب جون خطاب إلى والدته قال، «لا تحفري في الحديقة لأنني دفنت المجوهرات هناك.»"
+   },
+   {
+    "en": "Of course, the police read the letter. They dug up the whole garden but found nothing.",
+    "ar": "بالطبع، قرأت الشرطة الرسالة، حفروا الحديقة بأكملها لكنهم لم يعثروا على شيء."
+   },
+   {
+    "en": "John was happy. Because of him, the police were a big help to his mom.",
+    "ar": "كان جون سعيد، بسببه كانت الشرطة عوناً كبيراً لوالدته."
+   }
+  ],
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات من النص",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Choose the best answers",
+    "count": 4,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "القصة",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 6,
+    "page": 2
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Choose the best answers",
+    "count": 3,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات الآتية أمام التعريف الخاص بها",
+    "count": 4,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "Idiom Podium",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 8,
+    "page": "5-6",
+    "interactive": false
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "Choose the best answers",
+    "page": 1,
+    "interactive": true,
+    "items": [
+     {
+      "q": "I can’t dig up the old plants ..... I’m too old and weak.",
+      "options": [
+       "a) because",
+       "b) because of"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Don’t dig in the garden ..... I buried the jewelry there.",
+      "options": [
+       "a) because",
+       "b) because of"
+      ],
+      "answer": null
+     },
+     {
+      "q": "John went to prison ..... his bad action.",
+      "options": [
+       "a) because",
+       "b) because of"
+      ],
+      "answer": null
+     },
+     {
+      "q": "The police dug up the whole garden ..... John’s letter.",
+      "options": [
+       "a) because",
+       "b) because of"
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "Choose the best answers",
+    "page": 3,
+    "interactive": true,
+    "items": [
+     {
+      "q": "What is the reading about?",
+      "options": [
+       "a) How John helped his mom.",
+       "b) How John hid the jewelry",
+       "c) How John helped the police."
+      ],
+      "answer": null
+     },
+     {
+      "q": "John ..... bury the jewelry in the garden.",
+      "options": [
+       "a) did not really",
+       "b) wanted to",
+       "c) asked his mom to"
+      ],
+      "answer": null
+     },
+     {
+      "q": "What were the police looking for in the garden?",
+      "options": [
+       "a) Money.",
+       "b) A statue.",
+       "c) Jewelry."
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "ضع الكلمات الآتية أمام التعريف الخاص بها",
+    "page": 3,
+    "interactive": false,
+    "instruction_ar": "ضع الكلمات الآتية أمام التعريف الخاص بها إن وجد: Fresh · Bury · Jewelry · Rich",
+    "items": [
+     {
+      "q": "To hide something in the ground.",
+      "options": [
+       "Fresh",
+       "Bury",
+       "Jewelry",
+       "Rich"
+      ],
+      "answer": null
+     },
+     {
+      "q": "To try to hurt someone or something.",
+      "options": [
+       "Fresh",
+       "Bury",
+       "Jewelry",
+       "Rich"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Things like rings, earrings, necklaces, etc.",
+      "options": [
+       "Fresh",
+       "Bury",
+       "Jewelry",
+       "Rich"
+      ],
+      "answer": null
+     },
+     {
+      "q": "Something that is made recently.",
+      "options": [
+       "Fresh",
+       "Bury",
+       "Jewelry",
+       "Rich"
+      ],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": "5-6",
+    "interactive": false,
+    "items": [
+     {
+      "q": "Didn’t your parents tech you not to .............?",
+      "answer": null,
+      "picture_hint": "a boy stealing a girl’s bag (steal)"
+     },
+     {
+      "q": "My friend has a lot of ............. .",
+      "answer": null,
+      "picture_hint": "rings and jewels (jewelry)"
+     },
+     {
+      "q": "I’m going to ............. my friends today.",
+      "answer": null,
+      "picture_hint": "a family sitting around a table together; الكلمة visit مطبوعة تحت الصورة"
+     },
+     {
+      "q": "He used to be very strong, he is very ............. now.",
+      "answer": null,
+      "picture_hint": "a thin man holding a small dumbbell (weak)"
+     },
+     {
+      "q": "Can you help me send this .............?",
+      "answer": null,
+      "picture_hint": "an envelope; الكلمة letter مطبوعة تحت الصورة"
+     },
+     {
+      "q": "I wonder what he is trying to ............. .",
+      "answer": null,
+      "picture_hint": "a wooden coffin (bury)"
+     },
+     {
+      "q": "There is ............. in the box you gave me!",
+      "answer": null,
+      "picture_hint": "an empty wooden crate; الكلمة nothing مطبوعة تحت الصورة"
+     },
+     {
+      "q": "Help me ............. my keys, please. I lost them!",
+      "answer": null,
+      "picture_hint": "a hand holding a magnifying glass; الكلمة find مطبوعة تحت الصورة"
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "type": "idiom",
+    "title_ar": "Idiom Podium",
+    "page": 4,
+    "note": "Dig some dirt up on someone — يفضح شخص ما (يستخرج معلومات سلبية عن شخص ما ويكشفها)\nI have someone who can dig up some dirt on this guy.\nNow I know why were so nice to her. You were trying to dig up some dirt on her.\nوتحتها تمرين بسطور منقّطة: من المصطلح السابق ترجم ما يلي: (سأحاول فضح «مايك» لأنني أظنه سرق بعض المجوهرات)."
+   },
+   {
+    "type": "words",
+    "title_ar": "كلمات صفحة ١",
+    "page": 1,
+    "note": "صفحة الكلمات زي ما هي مطبوعة:\nSteal — يسرق (صورة ولد بيسرق شنطة بنت).\nJewelry - Jewellery — مجوهرات (صورة مجوهرات).\nBecause (لأن، يتبعها جملة كاملة): We can’t go out because it is raining.\nBecause of (بسبب، يتبعها اسم): We can’t go out because of the rain."
+   }
+  ],
+  "notes": [
+   "كل سطر إنجليزي وكل معنى عربي اتقرأ من صفحة الكتاب المرسومة، مش من طبقة النص.",
+   "الحلقة ١٦ مختلفة الشكل: صفحة ١ فيها الكلمات + تمرين Choose the best answers (because / because of)، ومفيش فيها تمرين «أكمل الكلمات الناقصة» خالص، ومفيش Notes ولا كلمات متقاطعة.",
+   "في تمرينين بنفس العنوان المطبوع «Choose the best answers» (صفحة ١ وصفحة ٣) — اتسجلوا زي الكتاب بالعنوان نفسه.",
+   "الإجابة الصح معلّمة باللون الأخضر في الكتاب (because · because · because of · because of / How John helped his mom · did not really · Jewelry) — فـanswer سايب فاضي (null) زي الحلقات السابقة.",
+   "«ضع الكلمات الآتية أمام التعريف الخاص بها إن وجد»: بنك الكلمات المطبوع Fresh · Bury · Jewelry · Rich وأربع تعريفات، ومفيش إجابة مطبوعة. التعريف الثاني «To try to hurt someone or something.» مفيش ليه كلمة مناسبة في البنك (من هنا جملة «إن وجد»)، وكلمة Rich مفيش لها تعريف — زي الكتاب بالظبط.",
+   "Homework: ٨ جمل بصورة لكل واحدة؛ وصف الصورة في picture_hint والإجابة null. الصور ٣ و٥ و٧ و٨ مطبوع تحتهم الكلمة (visit · letter · nothing · find).",
+   "خطأ مطبعي في الكتاب: «Didn’t your parents tech you» (المقصود teach)، و«Now I know why were so nice to her» — اتسجلوا زي ما هم."
+  ],
+  "answers_note": "١٩ عنصر في الحلقة — مفيش إجابة مطبوعة غير الاختيار الأخضر في تمريني الاختيار.",
+  "image_note": "صور Homework اتشافت في صفحة الكتاب نفسها، والوصف النصي مسجل في picture_hint.",
+  "word_examples": "صفحة الكلمات زي ما هي مطبوعة:\nSteal — يسرق (صورة ولد بيسرق شنطة بنت).\nJewelry - Jewellery — مجوهرات (صورة مجوهرات).\nBecause (لأن، يتبعها جملة كاملة): We can’t go out because it is raining.\nBecause of (بسبب، يتبعها اسم): We can’t go out because of the rain."
  }
 }

@@ -6234,3 +6234,17 @@ check('b296: كروت الكلمات بالترتيب — الكلمة المك�
   assert(dup.some((k) => new Set(by[k]).size > 1), 'التكرار كله بنفس المعنى');
   return 'zero-24: ' + w.length + ' كارت · ' + dup.length + ' كلمة مكررة بمعاني مختلفة';
 });
+
+check('b298: الفراغات بتتعرض بشارة «الفراغ n من of» — مش بتتشال من اللوحة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("if (it.blank && typeof it.blank !== 'object') return '';") >= 0, 'حارس الفراغات لسه بيشيل الفراغات');
+  assert(src.indexOf('الفراغ ') >= 0, 'شارة الفراغ مش موجودة');
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  let dict = 0, str = 0;
+  Object.keys(d).forEach((id) => (d[id].exercises || []).forEach((e) => (e.items || []).forEach((it) => {
+    if (it.blank && typeof it.blank === 'object') dict++;
+    else if (it.blank) str++;
+  })));
+  assert(dict > 0, 'مفيش فراغات {n,of} في البيانات');
+  return dict + ' فراغ بيتعرض · ' + str + ' بند قديم بيتشال';
+});
