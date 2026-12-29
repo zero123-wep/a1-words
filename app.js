@@ -1476,7 +1476,6 @@ let route = { name: 'home' };
 /* b86: تنظيف الشاشة قبل أي انتقال — أي مؤقّت/مايك/صوت من الشاشة القديمة يتقفل */
 function screenCleanup() {
   try { if (typeof gzStop === 'function') gzStop(); } catch (e) {}
-  try { if (typeof sndAbort === 'function') sndAbort(); } catch (e) { failNote('تنظيف الصوت', e); }
   try { if (typeof sttStopRec === 'function') sttStopRec(); } catch (e) { failNote('تنظيف التفريغ', e); }
   try { if (STT_TMR) { clearTimeout(STT_TMR); STT_TMR = null; } } catch (e) {}
   try { if (AI_REC) { const r = AI_REC; AI_REC = null; try { r.stop(); } catch (e2) {} } } catch (e) {}
@@ -1486,14 +1485,13 @@ function screenCleanup() {
   try { if (typeof speakSeqClear === 'function') speakSeqClear(); } catch (e) {}
   try { if (typeof ttsStop === 'function') ttsStop(); } catch (e) {}
   try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
-  try { if (typeof AUD !== 'undefined' && AUD) { AUD.pause(); AUD = null; } } catch (e) {}
-  try { if (PURL) { URL.revokeObjectURL(PURL); PURL = null; } } catch (e) {}
   try { if (typeof callEnd === 'function' && TALK) callEnd(true); } catch (e) {}
   try { if (TALK && TALK.reqSeq) TALK.reqSeq++; } catch (e) {}   /* أي رد قديم يتلغي */
   try { TALK = null; } catch (e) {}
 }
 /* b88: `pre` بتتنفّذ بعد التنظيف وقبل الرسم — أي حالة جديدة (زي TALK) بتتحط بعد ما screenCleanup بتفضّي القديمة */
 function go(name, params = {}, pre) {
+  if (isOldRouteName(name)) { name = 'skills'; params = {}; }
   /* b91: لو سايب حلقة قصة في وضع القراءة — موضع القراءة يتسجل قبل ما الشاشة تتغيّر */
   try { if (route.name === 'storyep' && SEP && SEP.phase === 'read') { SEP.scroll = window.scrollY || 0; storyPosSet(); } } catch (e) {}
   try { screenCleanup(); } catch (e) { failNote('تنظيف الشاشة', e); } if (typeof pre === 'function') { try { pre(); } catch (e) { failNote('تجهيز الشاشة', e); } } route = { name, ...params }; render(); }
@@ -1564,7 +1562,7 @@ document.addEventListener('click', (e) => {
   if (mg) {
     mg.disabled = true;
     const ask = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices.getUserMedia({ audio: true }) : Promise.reject(new Error('unsupported'));
-    ask.then((st) => { try { st.getTracks().forEach((t) => t.stop()); } catch (e2) {} SRES = null; if (SND) SND.res = null; render(); })
+    ask.then((st) => { try { st.getTracks().forEach((t) => t.stop()); } catch (e2) {} SRES = null; render(); })
        .catch(() => { micPermState().then((s2) => { SRES = { state: 'error', code: s2 === 'denied' ? 'not-allowed' : 'need-permission' }; render(); }).catch(() => {}); });
     return;
   }
@@ -1759,18 +1757,10 @@ document.addEventListener('click', (e) => {
     render(); return;
   }
   if ((b = e.target.closest('[data-test]'))) { startTest(+b.dataset.test); return; }
-  if ((b = e.target.closest('[data-drill]'))) { startDrill(b.dataset.drill); return; }
   if ((b = e.target.closest('[data-skillgo]'))) { go('skill', { k: b.dataset.skillgo }); return; }
   if ((b = e.target.closest('[data-skill]'))) { go('skill', { k: b.dataset.skill }); return; }
   if ((b = e.target.closest('[data-lesson]'))) { go('lesson', { id: b.dataset.lesson }); return; }
-  if ((b = e.target.closest('[data-startlesson]'))) { startLesson(b.dataset.startlesson); return; }
-  if ((b = e.target.closest('[data-skgo]'))) { go('skilllessons', { k: b.dataset.skgo }); return; }
-  if ((b = e.target.closest('[data-sklesson]'))) { const p = b.dataset.sklesson.split(':'); go('skilllesson', { k: p[0], id: p[1] }); return; }
-  if ((b = e.target.closest('[data-explain]'))) { const p = b.dataset.explain.split(':'); go('explain', { k: p[0], id: p[1] }); return; }
-  if ((b = e.target.closest('[data-testme]'))) { const p = b.dataset.testme.split(':'); startSkillTest(p[0], p[1]); return; }
-  if ((b = e.target.closest('[data-lfstart]'))) { const p = b.dataset.lfstart.split(':'); lfStart(p[0], p[1]); return; }
   if ((b = e.target.closest('#resumeBtn'))) {
-    if (RUN && !RUN.done && RUN.steps && RUN.steps.length) { runGo(RUN); return; }
     if (sess) { go('session'); return; }
     return;
   }
@@ -1830,10 +1820,10 @@ function homeSessionLine(todayN, dueN, leftN, answersN) {
     : 'لسه مابدأتش النهاردة — هدفك ' + fmt(sessionWords()) + ' كلمة';
   if (todayN >= sessionWords()) {
     /* B7: ممنوع «مفيش حاجة» — لازم يقول الخطوة الجاية من السبع مهارات */
-    const rec = (typeof skillWeakest === 'function') ? skillWeakest() : null;
-    const tail = rec ? (rec.k === 'word' && wordsFinished()
-      ? ' · خلصت الكلمات، الأفضل دلوقتي جلسة قراءة'
-      : ' · أضعف مهارة عندك ' + rec.name + ' — درس واحد النهاردة') : '';
+    /* الخطوة الجاية بقت من الكتاب والمسارات (نفس كارت «كمّل منين») */
+    let nx = null;
+    try { nx = (typeof homeNextTarget === 'function') ? homeNextTarget() : null; } catch (e) { nx = null; }
+    const tail = (nx && nx.title) ? ' · الخطوة الجاية: ' + nx.title : '';
     return 'خلصت هدف النهاردة · عملت ' + fmt(ans) + ' إجابة' + (dueN ? ' · فاضل ' + fmt(dueN) + ' مستحقة' : '') + tail;
   }
   return 'فاضل ' + fmt(leftN) + ' كلمة على هدف النهاردة · عملت ' + fmt(ans) + ' إجابة' + (dueN ? ' · و' + fmt(dueN) + ' مستحقة' : '');
@@ -4323,7 +4313,6 @@ function sentMark(t) {
     if (!hit) return false;
     const d = sentDone();
     if (d[hit.id]) return false;
-    try { if (typeof LFG !== 'undefined' && LFG && LFG.M && LFG.M.lfAgreeHits && LFG.M.lfAgreeHits(String(t).toLowerCase()).length) return false; } catch (e) {}
     d[hit.id] = Date.now();
     save();
     return true;
@@ -5044,7 +5033,6 @@ function screenUnit(n) {
     ${unitVideoCard(n)}
     ${convHtml(n)}
 
-    ${unitLessonsBlock(u)}
 
     <div class="card" style="padding:15px;margin-top:14px">
       <div class="between"><b style="font-size:14px">كلمات الوحدة</b><span class="kbd">${fmt(studied)} من ${fmt(ws.length)} اتدربت</span></div>
@@ -5278,7 +5266,7 @@ function runTop() {
   const skills = SKILLS.filter(([k]) => r.steps.some((s) => s.sec === k));
   const due = r.kind === 'review' && r.src === 'due' ? dueWords().length : 0;
   return `<div class="between"><button class="spk" data-quit>${ico('x', 17)}</button>
-      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? (SKMETA[r.sk] ? SKMETA[r.sk].name : 'تمرين') : r.kind === 'review' ? (r.src === 'new' ? 'كلمات جديدة' : r.src === 'book' ? 'دفتر الأخطاء' : 'مراجعة') : 'تمرين'} · ${fmt(runStepPos(r))} من ${fmt(runStepAll(r))}</span></div>
+      <span class="kbd">${r.kind === 'test' ? 'اختبار الوحدة' : r.kind === 'lesson' ? (gLesson(r.lesson) ? gLesson(r.lesson).title : 'درس قواعد') : r.kind === 'drill' ? skNameOf(r.sk) : r.kind === 'review' ? (r.src === 'new' ? 'كلمات جديدة' : r.src === 'book' ? 'دفتر الأخطاء' : 'مراجعة') : 'تمرين'} · ${fmt(runStepPos(r))} من ${fmt(runStepAll(r))}</span></div>
     <div class="row" style="gap:8px;margin-top:10px;align-items:center">
       ${stageStrip()}
       ${due ? `<span class="duechip">${cnt(due, 'word')} مستحقة</span>` : ''}
@@ -5785,12 +5773,12 @@ function runResult() {
     <div class="body-center">
     <div class="card" style="padding:26px;text-align:center">
       <div class="score ${r.kind === 'test' ? (r.pct >= 80 ? 'ok' : 'bad') : 'ok'}"><b>${scoreTxt}</b></div>
-      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠%') : r.kind === 'lesson' ? 'خلصت درس ' + (gLesson(r.lesson) ? gLesson(r.lesson).title : '') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠% في ' + SKMETA[r.sk].name)) : r.kind === 'review' ? (r.src === 'new' ? (missN ? 'لسه فاضل ' + fmt(missN) : 'خلصت الكلمات الجديدة') : r.src === 'book' ? (missN ? 'راجع اللي غلط — فاضل ' + fmt(missN) : 'خلصت تدريب الأخطاء') : (missN ? 'لسه فاضل ' + fmt(missN) + ' — راجع اللي غلط' : 'خلصت مراجعة النهاردة')) : 'خلصت التمرين'}</p>
+      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠%') : r.kind === 'lesson' ? 'خلصت درس ' + (gLesson(r.lesson) ? gLesson(r.lesson).title : '') : r.kind === 'drill' ? (r.pct >= 70 ? 'جولة ناجحة في ' + skNameOf(r.sk) : 'محتاج ٧٠% في ' + skNameOf(r.sk)) : r.kind === 'review' ? (r.src === 'new' ? (missN ? 'لسه فاضل ' + fmt(missN) : 'خلصت الكلمات الجديدة') : r.src === 'book' ? (missN ? 'راجع اللي غلط — فاضل ' + fmt(missN) : 'خلصت تدريب الأخطاء') : (missN ? 'لسه فاضل ' + fmt(missN) + ' — راجع اللي غلط' : 'خلصت مراجعة النهاردة')) : 'خلصت التمرين'}</p>
       <p class="sub">${fmt(r.ok)} صح من ${fmt(total)}${r.kind === 'test' && r.pct < 80 ? ' · جرّب تاني من غير عقاب' : ''}</p>
       <div class="skills" style="justify-content:center;margin-top:12px">${skills.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 13)}${nm}</span>`).join('')}</div>
       ${r.kind === 'drill' || r.kind === 'lesson' || r.kind === 'review' ? '' : `<button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>`}
       ${r.kind === 'daily' && unitReady(r.u) && !unitPassed(r.u.id) ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">اختبار الوحدة</button>` : ''}
-      ${r.kind === 'lesson' ? `<button class="btn full" style="margin-top:8px" data-startlesson="${r.lesson}">تمرين تاني بنفس الدرس</button><button class="btn full" style="margin-top:8px" data-go="grammar">كل الدروس</button>` : r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : r.kind === 'review' ? `${missN ? `<button class="btn primary full" style="margin-top:8px" data-redo="1">راجع اللي غلط · ${fmt(missN)}</button>` : ''}${dueWords().length ? `<button class="btn ${missN ? '' : 'primary'} full" style="margin-top:8px" data-go="review" data-fresh="1">افتح المراجعة · ${fmt(dueWords().length)} كلمة</button>` : ''}<button class="btn ${missN ? 'ghost' : ''} full" style="margin-top:8px" data-go="home">الرئيسية</button>` : `<button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>`}
+      ${r.kind === 'lesson' ? `<button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : r.kind === 'review' ? `${missN ? `<button class="btn primary full" style="margin-top:8px" data-redo="1">راجع اللي غلط · ${fmt(missN)}</button>` : ''}${dueWords().length ? `<button class="btn ${missN ? '' : 'primary'} full" style="margin-top:8px" data-go="review" data-fresh="1">افتح المراجعة · ${fmt(dueWords().length)} كلمة</button>` : ''}<button class="btn ${missN ? 'ghost' : ''} full" style="margin-top:8px" data-go="home">الرئيسية</button>` : `<button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>`}
     </div>
     </div>
   </div>`;
@@ -5847,7 +5835,7 @@ function finishRun() {
   } else if (r.kind === 'lesson') {
     const gs = gStat(r.lesson); gs.n += total; gs.ok += r.ok; gs.best = Math.max(gs.best || 0, pct); gs.done = (gs.done || 0) + 1;
   } else if (r.kind === 'drill') {
-    r.levelResult = finishLevelDrill(r, pct);
+    /* العدّاد اتسجل مع كل إجابة (skHit) — مفيش حاجة تتحسب هنا */
   } else if (r.kind === 'review') {
     st.sessions = (st.sessions || 0) + 1;
     S.reviews = (S.reviews || 0) + 1;
@@ -5862,7 +5850,7 @@ function finishRun() {
     let kind = 'session', ref = null, label = null;
     if (r.kind === 'test') { kind = 'unit'; ref = 'u' + r.u.n; label = 'اختبار وحدة ' + fmt(r.u.n); }
     else if (r.kind === 'lesson') { kind = 'lesson'; ref = r.lesson; label = (typeof gLesson === 'function' && gLesson(r.lesson)) ? gLesson(r.lesson).title : 'درس قواعد'; }
-    else if (r.kind === 'drill') { kind = 'drill'; ref = r.sk; label = 'تدريب ' + (SKMETA[r.sk] ? SKMETA[r.sk].name : r.sk); }
+    else if (r.kind === 'drill') { kind = 'drill'; ref = r.sk; label = 'تدريب ' + skNameOf(r.sk); }
     else if (r.kind === 'review') { kind = 'session'; ref = 'review'; label = 'مراجعة كلمات'; }
     else { kind = 'session'; ref = 'daily'; label = 'جلسة يومية'; }
     if (typeof actLog === 'function') actLog(kind, { ref: ref, label: label, score: pct });
@@ -5905,10 +5893,11 @@ if (typeof P === 'object') {
   P.user = '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>';
 }
 function skStat(k) { if (!S.sk) S.sk = {}; if (!S.sk[k]) S.sk[k] = { n: 0, ok: 0, best: 0 }; return S.sk[k]; }
+function skNameOf(k) { const x = SKILLS.find((s) => s[0] === k); return x ? x[1] : 'تمرين'; }
 /* عدّاد المهارات: الدروس اللي خلصت قبل ٥٫٢٧٢ مكانت بتتسجّل خالص (lfSaveDone كانت كود ميت)،
    فالعدّاد كان هيقف على صفر عند المستخدم للأبد. ترقيم رجعي مرة واحدة، وبياخد الأعلى مش بيجمع
    — فمفيش عدّ مزدوج لو الدرس اتسجل بالطريقة الجديدة. */
-function skHit(k, ok) { if (!k || !SKMETA[k]) return; const s = skStat(k); s.n++; if (ok) s.ok++; }
+function skHit(k, ok) { if (!k || !SKILLS.some((x) => x[0] === k)) return; const s = skStat(k); s.n++; if (ok) s.ok++; }
 /* تقدّم المهارة الحقيقي: دروس خلصت + مستوى. المستوى كان بيقف على ١ لحد امتحان المستوى،
    فدلوقتي بيطلع كمان من عدد الدروس اللي خلصت ومن التدريب — أي حاجة منهم بتحرّكه. */
 
@@ -6363,27 +6352,8 @@ function gLesson(id) { return GRAMMAR_LESSONS.find((l) => l.id === id); }
 
 /* ================= اختبار سرعة القراءة ================= */
 let SPEEDT = null, SPEEDSTART = 0;
-function startSpeed() {
-  const list = speedTexts(); if (!list.length) return;
-  const t = pick1(list);
-  SPEEDT = { ...t, words: (t.text.trim().split(/\s+/).length) };
-  SPEEDSTART = Date.now();
-  go('speed');
-}
-function stopSpeed() {
-  if (!SPEEDT) return;
-  const secs = Math.max(1, (Date.now() - SPEEDSTART) / 1000);
-  const wpm = Math.round((SPEEDT.words / secs) * 60);
-  if (!S.speed) S.speed = [];
-  S.speed.push({ date: new Date().toLocaleDateString('ar-EG-u-nu-arab', { day: '2-digit', month: '2-digit' }), wpm, words: SPEEDT.words, secs, id: SPEEDT.id });
-  if (S.speed.length > 60) S.speed = S.speed.slice(-60);
-  save();
-  const diff = wpm - SPEED_TARGET;
-  const msg = diff >= 0 ? `أسرع من المعدل بـ ${cnt(diff, 'word')}` : `أقل من المعدل بـ ${cnt(-diff, 'word')} — عادي، السرعة بتيجي بالتدريب`;
-  toast(`${fmt(wpm)} كلمة/دقيقة · ${msg}`);
-  SPEEDT = null;
-  go('speed');
-}
+
+
 /* ================= تبويب المهارات (جديد) ================= */
 /* مهارة ← دروسها ← الدرس (الشرح / اختبرني) */
 
@@ -6757,26 +6727,7 @@ function markLessonSeen(k, id) {
 
 /* b67: فيديو الوحدة في صفحة درس الاستماع — من UVID بالوحدة بتاعة الدرس، ومفيش بلوك لو مفيش وحدة */
 
-function lessonPreview(k, info) {
-  /* b182: العدد من نفس مصدر العداد (خطوات مُقيَّمة) — الوصف كان بيقول ٦ والتدفق ٤ */
-  const n = (function () {
-    try {
-      const id = (info.ref && info.ref.sec && info.ref.sec.id) || (info.ref && info.ref.u && info.ref.u.n);
-      const c = id != null ? lfStepCount(k, id) : 0;
-      if (c) return c;
-    } catch (e) {}
-    return (info.ref && info.ref.sec && info.ref.sec.items) ? info.ref.sec.items.length : 0;
-  })();
-  const nPlural = (c) => (c === 1 ? 'جملة واحدة' : c === 2 ? 'جملتين' : `من ${fmt(c)} إلى ${fmt(c)} جمل`.replace(`من ${fmt(c)} إلى ${fmt(c)} `, `${fmt(c)} `));
-  if (k === 'grammar') return `قاعدة «${info.ref.title}» — شرح مبسّط بالعربي وأمثلة، وبعدها سؤالين من القاعدة وجملة تكتبها بنفسك.`;
-  if (k === 'word') return `${cnt(info.ref.ws.length, 'word')} من الوحدة: المعنى والنطق، وبعدها اختبار عليها.`;
-  if (k === 'read') return `نص «${(info.ref.sec.title || 'قصير')}» + كلمات مساعدة، وبعده سؤالين فهم وإجابة قصيرة تكتبها بكلماتك.`;
-  if (k === 'listen') return `${nPlural(n)} تسمعها: إملاء (تسمع الجملة وتكتبها)، وأسئلة فهم، ومحادثة قصيرة تسمعها وتجاوب عليها.`;
-  if (k === 'write') return `${fmt(n)} تدريبات: ترتيب كلمات وتكميل جملة، وبعدها جملة كاملة تكتبها بنفسك.`;
-  if (k === 'pron') return `${fmt(n)} أزواج من الأصوات المتشابهة مع تفسير الفرق، وبعدها تسجيل تقارنه بالنموذج.`;
-  if (k === 'speak') { const w = n === 1 ? 'جملة نموذجية واحدة' : n === 2 ? 'جملتين نموذجيتين' : `${fmt(n)} جمل نموذجية`; return `${w} تقولها بنفسك، وبعدها موقف حقيقي تختار فيه ردودك.`; }
-  return '';
-}
+
 
 /* ---------- الشرح ---------- */
 /* ================= حكم على مستوى الكلمة، مش على الجملة ================= */
@@ -6995,104 +6946,13 @@ const GVID = {"questions":{"url":"https://www.youtube.com/watch?v=kVO-Ky6ecbU","
 const PVID = {"ng":{"url":"https://www.youtube.com/watch?v=rgWse3tloTw","videoId":"rgWse3tloTw","title":"صوت /ŋ/ — sing · thing","channel":"BBC Learning English","durationSec":133,"lbl":"تحت الفيديو: «ده صوت /ŋ/ — آخره بيرن في الأنف زي sing وthing. مش n عادي، ومش n وg منفصلين.»","titleEn":"👄 Consonant /ŋ/ in rung, anger and thanks - English Pronunciation Tips","labelAr":"صوت","labelEn":"/ŋ/ — sing · thing"},"th":{"url":"https://www.youtube.com/watch?v=b4Aj3k65HSo","title":"صوت /θ/ — think · three","channel":"BBC Learning English","durationSec":83,"lbl":"تحت الفيديو: «ده صوت /θ/ زي think وthree — اللسان بين السنان. مش زي /s/ ولا /t/.»","titleEn":"👄 Voiceless consonant /θ/ in 'thin’, ‘think’ & 'path’ - English Pronunciation Tips","labelAr":"صوت","labelEn":"/θ/ — think · three"},"dh":{"url":"https://www.youtube.com/watch?v=tu1t3Fn5Lw8","title":"صوت /ð/ — this · brother","channel":"BBC Learning English","durationSec":75,"lbl":"تحت الفيديو: «ده صوت /ð/ زي this وbrother — نفس مكان /θ/ بس الحبال الصوتية بتتهز.»","titleEn":"👄 Voiced consonant /ð/ in 'this', 'other' and 'smooth' - English Pronunciation Tips","labelAr":"صوت","labelEn":"/ð/ — this · brother"},"p":{"url":"https://www.youtube.com/watch?v=AZRREr7DqqM","title":"صوت /p/ — pack · pan","channel":"BBC Learning English","durationSec":140,"lbl":"تحت الفيديو: «ده صوت /p/ — الشفتين يتقفلوا وينفتحوا بنَفَس. في العربي مفيش /p/ فبننطقها b.»","titleEn":"👄 Voiceless consonant /p/ in 'pack’, ‘pan’ & ‘pop' - English Pronunciation Tips","labelAr":"صوت","labelEn":"/p/ — pack · pan"},"v":{"url":"https://www.youtube.com/watch?v=TziFuaigf0A","title":"جميع حالات نطق الحرف  ( V )","channel":"تعلم الانجليزية مع مراد English Language","durationSec":264,"videoId":"TziFuaigf0A","ar":1,"lbl":"تحت الفيديو: «صوت /v/ — van · very»"},"ii":{"url":"https://www.youtube.com/watch?v=RZmGzSb-6OM","title":"الصوت الطويل /iː/ — see · tea","channel":"BBC Learning English","durationSec":129,"lbl":"تحت الفيديو: «ده الصوت الطويل /iː/ زي see وtea — أطول من /ɪ/ في sit.»","titleEn":"👄 Long vowel /iː/ in 'fleece’, ‘sea’ & ‘machine’ - English Pronunciation Tips","labelAr":"الصوت الطويل","labelEn":"/iː/ — see · tea"},"ch":{"url":"https://www.youtube.com/watch?v=06t6jnCp-P8","title":"أصوات ch — chair · school · chef","channel":"BBC Learning English","durationSec":219,"lbl":"تحت الفيديو: «ch بتنطق ٣ طرق: /tʃ/ زي chair، /k/ زي school، /ʃ/ زي chef.»","titleEn":"Why are there 3 ways to pronounce 'ch' in English? Pronunciation lesson 👄","labelAr":"أصوات","labelEn":"ch — chair · school · chef"},"cluster":{"url":"https://www.youtube.com/watch?v=ZxKUWoNfetE","title":"تجمع الحروف الساكنة — street · desk","channel":"ElementalEnglish","durationSec":243,"lbl":"تحت الفيديو: «تجمع حرفين ساكنين ورا بعض زي street وdesk — من غير حركة بينهم.»","titleEn":"Consonant Clusters | English Pronunciation Lesson","labelAr":"تجمع الحروف الساكنة","labelEn":"street · desk"}};
 
 /* فيديو شرح الدرس: بيتختار بموضوع الدرس — مش بأول وحدة فيه */
-function videoForLesson(k, id) {
-  const c = customVideo(k, id);
-  if (c) return { source: c.source, videoId: c.videoId, url: c.url, title: c.title || '', channel: 'فيديو المنصة', durationSec: 0 };
-  /* b428: حلقة الكتاب — فيديوها جوه لوحات الحلقة، والبوابة لازم تعرفه */
-  if (k === 'bl') {
-    try {
-      const ps = bookPanels(id) || [];
-      for (let i = 0; i < ps.length; i++) {
-        const pv = (ps[i] && ps[i].kind === 'video') ? ps[i].video : null;
-        if (pv && (pv.videoId || pv.url)) return { source: pv.source || 'yt', videoId: ytId(pv), url: pv.url || '', title: pv.title || '', channel: pv.channel || '', durationSec: Number(pv.durationSec) || 0 };
-      }
-    } catch (e) {}
-    return null;
-  }
-  /* القواعد والنطق: مكتبة المحتوى (معرّف الدرس / مجموعة الصوت) */
-  try {
-    if (k === 'grammar') { const g = GVID[String(id)]; if (g && g.url) return { source: 'yt', url: g.url, videoId: ytId(g), title: g.title, channel: g.channel, durationSec: g.durationSec || 0, topic: 'grammar', lbl: g.lbl || '', ar: g.ar || 0 }; }
-    if (k === 'pron') {
-      const pl = (typeof planLesson === 'function') ? planLesson('pron', id) : null;
-      const pv = (pl && pl.sound) ? PVID[pl.sound] : null;
-      if (pv && pv.url) return { source: 'yt', url: pv.url, videoId: ytId(pv), title: pv.title, titleEn: pv.titleEn || '', labelAr: pv.labelAr || '', labelEn: pv.labelEn || '', channel: pv.channel, durationSec: pv.durationSec || 0, topic: 'pron', lbl: pv.lbl || '', ar: pv.ar || 0 };
-    }
-  } catch (e) {}
-  /* درس مهارة: الفيديو بتاع موضوع الدرس نفسه */
-  const lesson = (typeof planLesson === 'function') ? planLesson(k, id) : null;
-  if (lesson && lesson.topics) {
-    for (let i = 0; i < lesson.topics.length; i++) {
-      const tv = TVID[lesson.topics[i]];
-      if (tv && tv.url) return { source: 'yt', url: tv.url, videoId: ytId(tv), title: tv.title || '', channel: tv.channel || '', durationSec: tv.durationSec || 0, topic: lesson.topics[i] };
-    }
-  }
-  /* b395: دروس الكلمات — فيديو الوحدة نفسه (UVID) لما جدول TVID مالوش مدخل.
-     قبل كده كانت بترجع null كأن مفيش فيديو، والفيديو موجود في UVID لكل الـ٤٥ وحدة. */
-  if (k === 'word') {
-    /* b405: لازم ترجّع الفيديو لكل اللي بينادي عليها (بلاطة الشرح كمان) — مش شاشة الشرح بس.
-       والوحدة ممكن تيجي «u1» أو 1، فالتطبيع قبل البحث في UVID. */
-    let us = (lesson && lesson.units && lesson.units.length) ? lesson.units.slice().sort((a, b) => (+a) - (+b)) : [];
-    if (!us.length) {
-      try { const inf = (typeof lessonInfo === 'function') ? lessonInfo(k, id) : null; const r = inf && inf.ref && inf.ref.u; if (r) us = [r.n != null ? r.n : r]; } catch (e) {}
-    }
-    let un = '';
-    for (const u of us) { const key = String(u).replace(/^u/i, ''); if (UVID[key]) { un = key; break; } }
-    const uv = un ? UVID[un] : null;
-    if (uv && (uv.url || uv.videoId)) return { source: 'yt', url: uv.url, videoId: ytId(uv), title: uv.title || '', channel: uv.channel || '', durationSec: uv.durationSec || 0, unit: un, cardLabel: 'شرح عربي للوحدة' };
-  }
-  /* شاشة «شرح بالفيديو» العامة للمهارة (مش درس): فيديو المهارة */
-  if (id === 'video') {
-    const v = videoFor(k, id);
-    if (v) { if (!v.videoId) v.videoId = ytId(v); return v; }
-  }
-  return null;
-}
+
 /* شرح الكلمات: فيديو الوحدة العربي من جدول الوحدات — الدرس كله موضوع واحد فالفيديو بنفس الموضوع */
-function vocabVideoForLesson(k, id) {
-  const lesson = (typeof planLesson === 'function') ? planLesson(k, id) : null;
-  if (!lesson || !lesson.units || !lesson.units.length) return null;
-  const us = lesson.units.slice().sort((a, b) => (+a) - (+b));   /* حتمي: أقل وحدة بالرقم، مش ترتيب المصفوفة */
-  for (let i = 0; i < us.length; i++) {
-    const u = UAR[String(us[i])];
-    if (u && u.videoId) {
-      return { source: 'yt', videoId: u.videoId, title: u.title || '', channel: u.channel || '', durationSec: u.durationSec || 0, unit: us[i], topic: lesson.topics[0], topics: lesson.topics.slice(), cardLabel: u.cardLabel || '', note: u.note || '' };
-    }
-  }
-  return null;
-}
+
 /* شرح القاعدة: من جدول القواعد لكل وحدة (GVT) — سكة مستقلة عن فيديو الكلمات */
-function grammarVideoForLesson(k, id) {
-  const lesson = (typeof planLesson === 'function') ? planLesson(k, id) : null;
-  if (!lesson || !lesson.units) return null;
-  const sorted = lesson.units.slice().sort((a, b) => (+a) - (+b));   /* حتمي: أول وحدة بالرقم */
-  for (let i = 0; i < sorted.length; i++) {
-    const un = String(sorted[i]);
-    if (GVT_NONE[un]) continue;                 /* غياب مقصود: فيديو الوحدة بيغطي القواعد */
-    const g = GVT[un];
-    if (g && g.videoId) {
-      return { source: 'yt', videoId: g.videoId, title: g.title || '', channel: g.channel || '', durationSec: g.durationSec || 0, unit: sorted[i], rule: GVT_RULE[un] || '', topic: lesson.topics[0], topics: lesson.topics.slice(), lbl: g.lbl || '', ar: g.ar || 1, from: 'GVT' };
-    }
-    const r = GVT_REF[un];
-    if (r) {
-      let e = null;
-      try { e = (r.table === 'GVID') ? GVID[r.key] : (VIDEOS.filter((v) => v.topic === r.key)[0] || null); } catch (e2) { e = null; }
-      if (e && e.url) {
-        return { source: 'yt', videoId: e.videoId || ytId(e), title: e.title || '', channel: e.channel || '', durationSec: e.durationSec || 0, unit: sorted[i], rule: GVT_RULE[un] || '', topic: lesson.topics[0], topics: lesson.topics.slice(), lbl: e.lbl || '', ar: e.ar || 0, from: r.table + ':' + r.key };
-      }
-    }
-  }
-  return null;
-}
+
 /* كليب إنجليزي للاستماع — مش شرح الدرس: بيتعرض تحت اسم «استماع» بس */
-function listenClipForLesson(k, id) {
-  try {
-    const info = (typeof lessonInfo === 'function') ? lessonInfo(k, id) : null;
-    const un = info && info.ref && info.ref.u ? info.ref.u.n : (typeof id === 'number' ? id : null);
-    const uv = un ? UVID[String(un)] : null;
-    if (uv && uv.url) return { source: 'yt', url: uv.url, videoId: ytId(uv), title: uv.title || '', channel: uv.channel || '', durationSec: uv.durationSec || 0 };
-  } catch (e) {}
-  return null;
-}
+
 
 /* معرّف يوتيوب من أي شكل رابط — دفاع مركزي لكل المصادر (VIDEOS/UVID/GVID/PVID/إعدادات) */
 function ytId(v) {
@@ -7141,10 +7001,8 @@ function vidGate(k, id) {
   if (r && r.done) return { locked: false, rec: r, has: true };
   /* b428: حلقة كتاب خلصها صاحبها قبل القفل — ماتتقفلش عليه تاني */
   try { if (k === 'bl' && blDone(id)) return { locked: false, rec: r, has: true, legacy: true }; } catch (e) {}
-  const v = (typeof videoForLesson === 'function') ? videoForLesson(k, id) : null;
-  if (!v) return { locked: false, rec: r, has: false };
   /* b445: الدرس بيفتح على طول — الاستكمال بيحل محل شرط المشاهدة، والعدّاد للتقدّم بس */
-  return { locked: false, rec: r, has: true };
+  return { locked: false, rec: r, has: false };
 }
 
 /* b423: مشغّل YouTube IFrame API — تتبّع وقت المشاهدة ومنع القفز */
@@ -10557,45 +10415,9 @@ async function aiDialReview(txt, q, d) {
     return { ok: verdict, notes: notes };
   } catch (e) { return null; }
 }
-function dialDone(ok, notes) {
-  DIAL.answered = true;
-  DIAL.checking = false;
-  DIAL.res = ok;
-  DIAL.notes = notes || [];
-  if (ok === true) { DIAL.ok++; skHit('listen', true); addXp(4); sfx('ok'); }
-  else if (ok === false) { skHit('listen', false); sfx('no'); }
-  render();
-}
-function dialCheck() {
-  const d = DIALOGS.filter((x) => x.n === DIAL.n)[0];
-  const q = d.q[DIAL.qi];
-  const el = document.querySelector('#dialInput');
-  DIAL.typed = el ? el.value : '';
-  if (!ansNorm(DIAL.typed)) { toast('اكتب إجابتك الأول'); return; }
-  /* قبول سريع بالكلمات المفتاحية، لكن الرفض بيروح للموديل */
-  if (ansOk(DIAL.typed, q)) { dialDone(true, []); return; }
-  if (typeof aiOnline !== 'function' || !aiOnline()) { dialDone(null, []); return; }
-  DIAL.checking = true; render();
-  aiDialReview(DIAL.typed, q, d)
-    .then((r) => { if (!DIAL) return; if (r) dialDone(r.ok, r.notes); else dialDone(null, []); })
-    .catch(() => { if (DIAL) dialDone(null, []); });
-}
-function dialNext() {
-  const d = DIALOGS.filter((x) => x.n === DIAL.n)[0];
-  DIAL.qi++; DIAL.res = null; DIAL.typed = ''; DIAL.answered = false; DIAL.checking = false; DIAL.notes = [];
-  if (DIAL.qi >= d.q.length) {
-    const pct = Math.round((DIAL.ok / d.q.length) * 100);
-    if (!S.listen) S.listen = { dict: 0, dial: {} };
-    if (!S.listen.dial) S.listen.dial = {};
-    S.listen.dial[d.n] = Math.max(S.listen.dial[d.n] || 0, pct);
-    save();
-    DIAL.phase = 'done';
-    toast(`خلصت المحادثة · ${pct}%`);
-    render();
-    return;
-  }
-  render();
-}
+
+
+
 /* ================= معمل الكتابة: مصحح قواعد + مهام إنتاج ================= */
 
 /* مهام الكتابة — كل مهمة ٣ جمل، مرتبطة بوحدة يفتح لما يوصلها */
@@ -11133,7 +10955,6 @@ function ltestNext() {
   render();
 }
 /* ================= أصوات مصرية: فحص نطق صادق من اللي المتصفح سمعه ================= */
-SND_GROUPS.forEach((g) => g.pairs.forEach((p) => { SND_TIP[p.a] = { g: g.k, name: g.name, tip: g.tip, partner: p.b, br: p.br }; }));
 
 /*SND-CORE-START*/
 /*SND-CORE-END*/
@@ -11159,70 +10980,11 @@ function recMime() {
   } catch (e) {}
   return '';
 }
-function pronToggleRec() {
-  if (PREC && PREC.state === 'recording') { PREC.stop(); return; }
-  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('المتصفح ده مش بيسجل صوت'); return; }
-  navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
-    const mt = recMime();
-    PREC = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream); PCHUNKS = [];
-    PREC.ondataavailable = (e) => { if (e.data && e.data.size) PCHUNKS.push(e.data); };
-    PREC.onstop = () => {
-      const blob = new Blob(PCHUNKS, { type: (PREC && PREC.mimeType) || mt || 'audio/webm' });
-      PURL = URL.createObjectURL(blob);
-      stream.getTracks().forEach((t) => t.stop());
-      pronSetUrl(PURL);
-      if (PRON) PRON.rec = false;
-      pronSetRes(null);
-      render();
-    };
-    PREC.start(); PRON.rec = true; render();
-  }).catch((e) => { const n = (e && e.name) || ''; toast(n === 'NotAllowedError' ? 'المايك مقفول للسايت — القفل جنب اللينك → الأذونات → الميكروفون → سماح' : n === 'NotFoundError' ? 'مفيش مايك متاح' : 'التسجيل فشل (' + (n || 'unknown') + ')'); });
-}
+
 /* b87: مرجع للـAudio — نقدر نوقفه ونمسح الـblob */
 let PRAUD = null;
-function pronPlayMine() {
-  if (!PURL) return;
-  try { if (PRAUD) { PRAUD.pause(); PRAUD = null; } } catch (e) {}
-  try { PRAUD = new Audio(PURL); PRAUD.play().catch(() => {}); } catch (e) { failNote('تشغيل التسجيل', e); }
-}
-function pronCheck() {
-  const pool = pronPick(30);
-  const p = pool[PRON.i]; if (!p) return;
-  const myI = PRON.i, mySay = p.say;
-  const live = () => PRON && PRON.i === myI;
-  if (!SR) { pronSetRes({ state: 'unsupported' }, myI); render(); return; }
-  let rec;
-  try { rec = new SR(); } catch (e) { pronSetRes({ state: 'unsupported' }, myI); render(); return; }
-  try { rec.lang = 'en-US'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 5; } catch (e) {}
-  pronSetRes({ state: 'listening' }, myI); render();
-  rec.onresult = (e) => {
-    const r0 = e.results && e.results[0];
-    const alts = [];
-    if (r0) for (let i = 0; i < r0.length; i++) { const a = r0[i]; if (a && a.transcript) alts.push(a.transcript); }
-    const said = alts[0] || '';
-    if (!live()) return;
-    const tw = normTxt(mySay).split(' ').filter(Boolean);
-    const hw = [];
-    alts.forEach((t) => normTxt(t).split(' ').forEach((w) => { if (w && hw.indexOf(w) < 0) hw.push(w); }));
-    const diff = tw.map((w) => ({ w: w, ok: hw.indexOf(w) > -1 }));
-    const hit = diff.filter((d) => d.ok).length;
-    const score = tw.length ? hit / tw.length : 0;
-    const ok = score >= 0.7 && tw.length > 0;
-    const tips = diff.filter((d) => !d.ok && SND_TIP[d.w]).map((d) => ({ w: d.w, partner: SND_TIP[d.w].partner, tip: SND_TIP[d.w].tip })).slice(0, 2);
-    pronSetRes({ state: 'done', heard: said, score: score, diff: diff, ok: ok, say: mySay, tips: tips }, myI);
-    if (ok) {
-      if (!S.pron) S.pron = {};
-      const key = pronKey(mySay);
-      const cur = S.pron[key] || { best: 0 };
-      S.pron[key] = { best: Math.max(cur.best || 0, Math.round(score * 100)), t: Date.now() };
-      skHit('pron', true); addXp(6); sfx('ok');
-    } else skHit('pron', false);
-    save(); render();
-  };
-  rec.onerror = (e) => { if (!live()) return; const code = (e && e.error) || 'error'; const msg = code === 'not-allowed' ? 'المايك مقفول — دوس على علامة المايك في المتصفح واسمح له.' : code === 'no-speech' ? 'مسمعتش صوت — اتكلم أوضح ودوس تاني.' : 'دوس على المايك واتكلم من أولها.'; pronSetRes({ state: 'error', msg: msg }, myI); render(); };
-  rec.onend = () => { if (!live()) return; if (PSR && PSR.state === 'listening') { pronSetRes({ state: 'error', msg: 'مسمعتش صوت — جرّب تاني.' }, myI); render(); } };
-  try { rec.start(); } catch (e) { pronSetRes({ state: 'error', msg: 'دوس على المايك تاني، واسمح له من المتصفح لو مقفول.' }, myI); render(); }
-}
+
+
 /* ================= مواقف حقيقية: التطبيق بيمثل دور وانت بترد ================= */
 const SCENES = [
   { n: 1, unlock: 0, place: 'في المقهى', role: 'النادل', goal: 'اطلب مشروب وادفع', turns: [
@@ -11303,15 +11065,7 @@ function rpLine(who, txt) {
   return `<div style="display:flex;justify-content:flex-end;margin-bottom:8px">
       <div class="en" dir="ltr" style="background:var(--tint-blue);color:var(--on-blue);padding:9px 12px;border-radius:var(--r-card);font-size:14px;text-align:left;max-width:82%">${txt}</div></div>`;
 }
-function rpSend() {
-  if (!RP) return;
-  const s = rpScene(RP.n); const t = s.turns[RP.i];
-  const el = document.getElementById('rpIn');
-  const txt = ((el && el.value) || RP.typed || '').trim();
-  if (!txt) { toast('اكتب ردك الأول'); return; }
-  if (rpMatch(txt, t)) { rpAccept(txt); return; }
-  RP.fb = t.opts[0]; render();
-}
+
 /* ================= دوس على أي كلمة في أي نص إنجليزي ================= */
 let TAPIDX = null;
 function tapIndex() {
@@ -12720,7 +12474,7 @@ function coachContext() {
     L.push('words started ' + learned + '/' + words + ', due for review today ' + due + ', mistake book ' + mis + '.');
     const skills = [];
     const skEn = { word: 'vocabulary', grammar: 'grammar', listen: 'listening', read: 'reading', write: 'writing', pron: 'pronunciation', speak: 'speaking' };
-    Object.keys(typeof SKMETA === 'object' ? SKMETA : {}).forEach((k) => {
+    SKILLS.map((x) => x[0]).forEach((k) => {
       const st = (S.sk && S.sk[k]) || {};
       const lvl = (typeof skLvl === 'function') ? skLvl(k) : 1;
       const acc = st.n ? Math.round(((st.ok || 0) / st.n) * 100) : 0;
@@ -13602,7 +13356,7 @@ async function aiSpeakInto(inputId) {
       const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
       got = true; try { clearTimeout(wd); } catch (e4) {}
       const el = document.getElementById(inputId);
-      if (el && txt) { el.value = txt; if (TALK) TALK.typed = txt; if (typeof LF !== 'undefined' && LF) LF.typed = txt; }
+      if (el && txt) { el.value = txt; if (TALK) TALK.typed = txt; }
       AI_REC = null;
     };
     r.onerror = (e) => {
@@ -17324,7 +17078,7 @@ function weekStats() {
   const best = days.slice().sort((a, b) => b.n - a.n)[0];
   let weak = null, strong = null;
   try {
-    Object.keys(SKMETA).forEach((k) => {
+    SKILLS.map((x) => x[0]).forEach((k) => {
       const st = (S.sk && S.sk[k]) || {};
       if (!st.n || st.n < 3) return;
       const acc = Math.round(((st.ok || 0) / st.n) * 100);
@@ -17360,6 +17114,10 @@ const APP_VER = '5.739';
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
 /* ---------- render ---------- */
+/* أسماء الراوتات القديمة (اتشالت) — أي نداء ليها بيروح لصفحة المهارات */
+function isOldRouteName(n) {
+  return ['skilllesson', 'explain', 'lflow', 'drill', 'lessonrun', 'speed', 'grammar', 'pron', 'rp', 'rplist', 'dict', 'diallist', 'dial', 'writelab', 'write', 'technique', 'pronlab', 'sounds', 'listenlab', 'map'].indexOf(String(n)) >= 0;
+}
 function hashOf(r) {
   if (r.name === 'home') return '#/';
   if (r.name === 'topic') return '#/topic/' + encodeURIComponent(r.topic);
@@ -17370,20 +17128,11 @@ function hashOf(r) {
   if (r.name === 'play') return '#/play';
   if (r.name === 'game') return '#/game/' + encodeURIComponent(r.k || 'match');
   if (r.name === 'skills') return '#/skills';
+  if (r.name === 'lesson') return '#/lesson/' + r.id;
   if (r.name === 'course') return '#/course/' + encodeURIComponent(r.key || '');   /* b364: الراوت كان بيتكتب #/skills فبيروح للرئيسية */
   if (r.name === 'skill' || r.name === 'skilllessons') return '#/skill/' + r.k;
-  if (r.name === 'skilllesson') return '#/sk/' + r.k + '/' + r.id;
-  if (r.name === 'explain') return '#/exp/' + r.k + '/' + r.id;
-  if (r.name === 'drill') return '#/drill/' + r.k;
-  if (r.name === 'grammar') return '#/grammar';
-  if (r.name === 'lesson') return '#/lesson/' + r.id;
-  if (r.name === 'lessonrun') return '#/lessonrun/' + r.id;
-  if (r.name === 'speed') return '#/speed';
-  if (r.name === 'lflow') return '#/lflow/' + encodeURIComponent(r.k) + '/' + encodeURIComponent(r.id);
   /* b179: الشاشات اللي ليها فهرس ماكانتش بتكتبه في الهاش، فكل دخول كان بيرجّع للفهرس الأول:
      #/pron/1 كان بيتحول لـ#/pron ويفتح التاني، و#/rp/1 كان بيقع على القايمة. */
-  if (r.name === 'pron') return '#/pron/' + (Math.max(0, Number(r.i) || 0) + 1);
-  if (r.name === 'rp') return '#/rp/' + (Number(r.n) || 1);
   /* b53 P0: أي رف في المكتبة كان بيطلع #/sentunit وده مش في parseHash → 404.
      المسار الواحد بقى #/shelf/<n> زي ما parseHash بيقراه. */
   if (r.name === 'sentunit') return '#/shelf/' + (Number(r.n) || 1);
@@ -17409,18 +17158,15 @@ function parseHash(hIn) {
   if (h === 'wordsextra') return { name: 'wordsextra' };
   if (h === 'chat') return { name: 'talk' };   /* b326: اللينك القديم كان ٤٠٤ */
   if (h === 'skills') return { name: 'skills' };
+  /* المسارات القديمة (المهارات والتمارين والمختبرات القديمة) اتشالت — أي رابط ليها بيروح لصفحة المهارات */
+  if (/^(sk|exp|lflow|drill|lessonrun|speed|grammar|pron|rp|rplist|dict|diallist|dial|writelab|write|technique|pronlab|sounds|listenlab|map)(\/|$)/.test(h)) return { name: 'skills' };
   if (h.startsWith('course/')) return { name: 'course', key: h.slice(7) };
   if (h === 'course' || h === 'courses') return { name: 'skills' };   /* b358: #/course من غير مفتاح = صفحة المهارات */
   if (h === 'book') return { name: 'book' };
   /* b124: روابط محفوظة كانت 404 — rp وpron مسجّلين في الرسم بس مش في قراءة الهاش */
   if (h.startsWith('bl/')) { const a = h.slice(3).split('/'); return { name: 'bl', id: a[0], at: +a[1] || 0 }; }
   if (h.startsWith('w/')) return { name: 'word', id: decodeURIComponent(h.slice(2)) };
-  if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
-  if (h === 'rp') return { name: 'rplist' };
   /* b179: الفهرس في اللينك يبدأ من ١ زي ما الشاشة بتكتب «١ من ٢٣» — كان #/pron/1 يفتح التاني */
-  if (h.startsWith('pron/')) return { name: 'pron', i: Math.max(0, (+h.slice(5) || 1) - 1) };
-  if (h === 'pron') return { name: 'pron', i: 1 };
-  if (h === 'rplist') return { name: 'rplist' };
   if (h.startsWith('shelf/')) return { name: 'sentunit', n: +h.slice(6) || 1 };
   if (h === 'shelf') return { name: 'sentunit', n: 1 };
   /* روابط قديمة/مكتوبة بالإيد بـsentunit كانت بتضرب 404 — بتروح للرف الصح */
@@ -17438,38 +17184,22 @@ function parseHash(hIn) {
   if (h.startsWith('u/')) return { name: 'unit', n: +h.slice(2) || 1 };
   if (h.startsWith('test/')) return { name: 'test', n: +h.slice(5) || 1 };
   if (h.startsWith('skill/')) return { name: 'skilllessons', k: h.slice(6) };
-  if (h.startsWith('sk/')) { const p = h.slice(3).split('/'); return p[1] ? { name: 'skilllesson', k: p[0], id: p[1] } : { name: 'skilllessons', k: p[0] }; }
-  if (h.startsWith('exp/')) { const p = h.slice(4).split('/'); return { name: 'explain', k: p[0], id: p[1] }; }
-  if (h.startsWith('drill/')) return { name: 'drill', k: h.slice(6) };
   if (h === 'review') return { name: 'review' };
   if (h === 'newwords') return { name: 'newwords' };
   if (h === 'bookrun') return { name: 'bookrun' };
   if (h === 'story') return { name: 'story' };
-  if (h === 'listenlab') return { name: 'listenlab' };
-  if (h === 'dict') return { name: 'dict' };
-  if (h === 'diallist') return { name: 'diallist' };
-  if (h === 'writelab') return { name: 'writelab' };
-  if (h === 'pronlab') return { name: 'pronlab' };
-  if (h === 'sounds') return { name: 'sounds' };
-  if (h === 'rplist') return { name: 'rplist' };
-  if (h.startsWith('lflow/')) { const p = h.slice(6).split('/'); return { name: 'lflow', k: p[0], id: p[1] }; }
-  if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
-  if (h.startsWith('pron/')) return { name: 'pron', i: Math.max(0, (+h.slice(5) || 1) - 1) };
   if (h.startsWith('talk/t/')) return { name: 'talk', topic: h.slice(7) };
   if (h.startsWith('talk/')) return { name: 'talk', topic: h.slice(5) };
   if (h === 'talk') return { name: 'talk' };
   if (h === 'genstory') return { name: 'genstory' };
   if (h === 'leveltests') return { name: 'leveltests' };
   if (h.startsWith('leveltest/')) return { name: 'leveltest', n: +h.slice(10) || 0 };
-  if (h.startsWith('technique/')) { const p = h.slice(10).split('/'); return { name: 'technique', k: p[0], id: p[1] }; }
-  if (h.startsWith('write/')) return { name: 'write', n: +h.slice(6) || 1 };
-  if (h.startsWith('dial/')) return { name: 'dial', n: +h.slice(5) || 1 };
   if (h.startsWith('story/')) return { name: 'storyep', n: +h.slice(6) || 1 };
-  if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
-  if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
-  const known = ['home', 'session', 'daily', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun', 'story', 'listenlab', 'dict', 'diallist', 'writelab'];
+  /* درس الكتاب بس — أي درس قديم تاني بيروح لصفحة المهارات */
+  if (h.startsWith('lesson/')) { const _lid = h.slice(7); return (bookLesson(_lid) && /^(reading|zero|talk|phonics|writing|grammar)-/.test(_lid)) ? { name: 'lesson', id: _lid } : { name: 'skills' }; }
+  const known = ['home', 'session', 'daily', 'words', 'book', 'refs', 'quiz', 'settings', 'skills', 'review', 'newwords', 'bookrun', 'story'];
   /* b179: أسماء مسجّلة في الرسم ومش في قراءة الهاش كانت ٤٠٤ */
-  if (h === 'progress' || h === 'settings' || h === 'map') return { name: h };
+  if (h === 'progress' || h === 'settings') return { name: h };
   return known.includes(h) ? { name: h } : { name: 'notfound', path: h };
 }
 let lastRouteKey = null;
@@ -17478,8 +17208,6 @@ try {
   window.addEventListener('pageshow', (e) => {
     if (!e || !e.persisted) return;
     try { if (SRES && SRES.state === 'listening') SRES = null; } catch (e2) {}
-    try { if (SND && SND.res && SND.res.state === 'listening') SND.res = null; } catch (e2) {}
-    try { if (SNDREC && SNDREC.abort) SNDREC.abort(); } catch (e2) {}
     try { render(); } catch (e2) {}
   });
 } catch (e) {}
@@ -17539,7 +17267,6 @@ function renderCore() {
   const sameRoute = want === lastRouteKey;
   lastRouteKey = want;
   /* دخول شاشة درس جديدة = أي حالة خطأ قديمة من محاولة سابقة تتمسح */
-  if (!sameRoute && route.name === 'lflow') { try { SRES = null; } catch (e2) {} lfDropStaleErrors(typeof LF !== 'undefined' ? LF : null); }
   const app = $('#app');
   try {
     const nv = $('#nav');
@@ -17561,26 +17288,16 @@ function renderCore() {
   else if (route.name === 'unit') html = screenUnit(route.n);
   else if (route.name === 'bl') html = screenBookLesson(route.id, route.at);
   else if (route.name === 'word') html = screenWord(route.id);
-  else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenCourses();
   else if (route.name === 'course') html = screenCourse(route.key);
   else if (route.name === 'progress') html = screenProgress();
   else if (route.name === 'skill' || route.name === 'skilllessons') html = screenCourses();
-  else if (route.name === 'skilllesson') html = screenSkillLesson(route.k, route.id);
-  else if (route.name === 'explain') html = screenSkillExplain(route.k, route.id);
   else if (route.name === 'zerowords') html = screenZeroWords();
   else if (route.name === 'booksent') html = screenBookSent();
   else if (route.name === 'sentextra') html = screenSentExtra();
   else if (route.name === 'wordsextra') html = wordsExtraGrid();
-  else if (route.name === 'grammar') html = screenGrammar();
   /* b296: /lesson/<id> كان بيصطدم مع حلقات الكتاب — أي id بادئته اسم كورس كتاب يروح لحلقة الكتاب */
-  else if (route.name === 'lesson') html = (bookLesson(route.id) && /^(reading|zero|talk|phonics|writing|grammar)-/.test(String(route.id))) ? screenBookLesson(route.id, 0)
-    /* b398: /lesson/<رقم> كان بيرجع 404 — رقم = درس مهارة، فيروح لشاشة الدرس بدل صفحة مش موجودة */
-    : (gLesson(route.id) ? screenLesson(route.id)
-      : (/^\d+$/.test(String(route.id || '')) ? screenLesson(Number(route.id)) : screenNotFound('lesson/' + String(route.id || ''))));
-  else if (route.name === 'lessonrun') { if (!RUN || RUN.kind !== 'lesson' || RUN.lesson !== route.id) RUN = buildLessonRun(route.id); html = RUN ? screenRun() : screenLesson(route.id); }
-  else if (route.name === 'speed') html = screenSpeed();
-  else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = startLevelDrill(route.k, route.lvl); html = RUN ? screenRun() : screenCourses(); }
+  else if (route.name === 'lesson') html = screenBookLesson(route.id, 0);
   else if (route.name === 'review' || route.name === 'newwords' || route.name === 'bookrun') {
     const src = route.name === 'newwords' ? 'new' : route.name === 'bookrun' ? 'book' : 'due';
     if (!RUN || RUN.kind !== 'review' || RUN.src !== src) RUN = buildReview(src === 'new' ? 5 : 20, src);
@@ -17588,20 +17305,7 @@ function renderCore() {
     html = RUN ? screenRun() : screenReviewEmpty(src);
   }
   else if (route.name === 'daily') { if (!RUN || RUN.kind !== 'daily') RUN = buildDaily(); html = RUN ? screenRun() : screenHome(); }
-  else if (route.name === 'listenlab') html = screenListenLab();
-  else if (route.name === 'dict') html = screenDict();
-  else if (route.name === 'diallist') html = screenDialList();
-  else if (route.name === 'dial') html = screenDial(route.n);
-  else if (route.name === 'writelab') html = screenWriteLab();
-  else if (route.name === 'write') html = screenWrite(route.n);
-  else if (route.name === 'technique') html = techScreen(route.k, route.id);
-  else if (route.name === 'pronlab') html = screenPronLab();
-  else if (route.name === 'sounds') html = screenSounds();
-  else if (route.name === 'lflow') html = screenLFlow(route.k, route.id);
   else if (route.name === 'notfound') html = screenNotFound(route.path);
-  else if (route.name === 'rplist') html = screenRpList();
-  else if (route.name === 'rp') html = screenRp(route.n);
-  else if (route.name === 'pron') html = screenPron(route.i);
   else if (route.name === 'talk') html = (route.topic || TALK_LIB_OPEN) ? screenTalkTopic(route.topic || TALK_LIB_OPEN) : (TALK ? screenTalk() : screenTalkTopics());
   else if (route.name === 'tsay') html = screenTSay();
   else if (route.name === 'genstory') { if (!GST) gsStart(false); html = screenGenStory(); }
@@ -17658,7 +17362,6 @@ function renderCore() {
     } catch (e) { failNote('إرجاع التركيز', e); }
   }
   /* b32: نداء التوصية بعد أول رسم — الموديل مش في المسار الحرج */
-  if (route.name === 'home') { try { setTimeout(() => { try { recoKick(); } catch (e) {} }, 60); } catch (e) {} }
   /* b36: صوت الجملة بيشتغل لوحده أول ما التبويب يتفتح (الضغطة اللي فتحته gesture) */
   if (route.name === 'sentview') {
     try { setTimeout(() => { try { if (SV && !SV.spoke) svSay(); } catch (e) {} }, 140); } catch (e) {}
@@ -17689,19 +17392,7 @@ function renderCore() {
 function bind() {
   const app = $('#app');
   if (route.name === 'game') { try { gzBind(); } catch (e) { failNote('بدء اللعبة', e); } }
-  const lfIn = app.querySelector('#lfIn');
-  if (lfIn) {
-    lfIn.addEventListener('input', () => { if (LF) LF.typed = lfIn.value; });
-    lfIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lfCheck(); } });
-  }
-  app.querySelectorAll('[data-lfplay]').forEach((b) => b.addEventListener('click', () => {
-    const st = speak(b.getAttribute('data-lfplay'), .85);
-    if (st && st !== 'ok') toast(audioWhy() || 'الصوت مش شغال دلوقتي');
-  }));
-  app.querySelectorAll('[data-lftext]').forEach((b) => b.addEventListener('click', () => { LF.showSay = true; render(); }));
   app.querySelectorAll('[data-runtext]').forEach((b) => b.addEventListener('click', () => { if (RUN) { RUN.showSay = true; render(); } }));
-  app.querySelectorAll('[data-lfnext]').forEach((b) => b.addEventListener('click', () => lfNext()));
-  app.querySelectorAll('[data-lfmic]').forEach((b) => b.addEventListener('click', () => aiSpeakInto('lfIn')));
   app.querySelectorAll('[data-gsnew]').forEach((x) => x.addEventListener('click', () => gsStart(true)));
   app.querySelectorAll('[data-gsopt]').forEach((x) => x.addEventListener('click', () => {
     if (!GST || !GST.story) return;
@@ -17899,7 +17590,6 @@ function bind() {
   if (route.name === 'talk' && TALK) { try { const w = document.querySelector('.talkwrap'); if (w) w.scrollTop = w.scrollHeight; } catch (e) {} }
   /* b91: رجّع مكان القراءة في حلقة القصة */
   if (route.name === 'storyep' && SEP && SEP.phase === 'read' && SEP.scroll > 0) { try { const y = SEP.scroll; window.scrollTo(0, y); } catch (e) {} }
-  app.querySelectorAll('[data-lfcheck]').forEach((b) => b.addEventListener('click', () => lfCheck()));
   app.querySelectorAll('[data-vplay]').forEach((b) => b.addEventListener('click', () => videoPlayInline(b)));
   const nseen = app.querySelector('[data-newseen]');
   if (nseen) nseen.addEventListener('click', () => { S.seenChangelog = 1; try { save(); } catch (e) {} render(); });
@@ -17921,131 +17611,13 @@ function bind() {
   const impF = app.querySelector('#impFile'); if (impF) impF.addEventListener('change', () => { if (impF.files && impF.files[0]) importPick(impF.files[0]); });
   const impY = app.querySelector('#impYes'); if (impY) impY.addEventListener('click', importApply);
   const impN = app.querySelector('#impNo'); if (impN) impN.addEventListener('click', importCancel);
-  app.querySelectorAll('[data-fbact]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.fbact; if (k === 'continue' && typeof lfNext === 'function') lfNext(); }));
   /* 25: دوسة الخيار بتختار بس. التحقق زرار، والإجابة ما تتقفلش قبل ما المستخدم يقرر. */
-  app.querySelectorAll('[data-lfmcq]').forEach((b) => b.addEventListener('click', () => {
-    if (!LF || LF.picked !== null) return;
-    LF.sel = +b.dataset.lfmcq;
-    render();
-  }));
-  app.querySelectorAll('[data-lfverify]').forEach((b) => b.addEventListener('click', () => {
-    if (!LF || LF.picked !== null || LF.sel === null || LF.sel === undefined) return;
-    const st = LF.steps[LF.i];
-    const q = st.t === 'dial' ? (st.d.q || [])[0] : st.item;
-    const i = LF.sel;
-    LF.picked = i; LF.sel = null;
-    st.ok = (i === q.a);
-    if (i === q.a) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
-    render(); if (LF && LF.picked !== null) lfScrollNext();
-  }));
-  app.querySelectorAll('[data-lfsay]').forEach((b) => b.addEventListener('click', () => {
-    if (!LF) return;
-    LF._tried = true;
-    const st = LF.steps[LF.i]; if (!st) return;
-    const target = st.t === 'rec' ? st.say : (st.item && st.item.model);
-    if (!target) return;
-    srListen(target, (res) => {
-      if (!LF) return;
-      if (res.state === 'listening') { LF.spk = res; render(); return; }
-      if (res.state === 'done') {
-        LF.spkBest = Math.max(LF.spkBest || 0, res.score || 0);
-        st.spkBest = LF.spkBest;
-        skHit('speak', (res.score || 0) >= 0.7);
-        const heard = String(res.heard || '');
-        const item = st.item || {};
-        const target = String(item.model || st.say || '');
-        st.tries = (st.tries || 0) + 1;
-        let verdict;
-        const canAsk = typeof tsayJudge === 'function' && typeof aiOnline === 'function' && aiOnline();
-        if (st.answerType) {
-          /* «إجابة»: الحكم للموديل على سؤال واحد — «هل الرد ده بيجاوب على السؤال؟»
-             ومفيش حكم محلي هنا خالص: الفحص المحلي صمام أمان اتجاه واحد بس (تحت). */
-          /* مفيش موديل؟ الفحص المحلي بيحكم على طول بدل «مش قادر أراجع» */
-          if (canAsk) verdict = { ok: false, pending: true, notes: [] };
-          else { const c = lfSayCheck(heard, lfSaySpec(st)); verdict = { ok: !!c.ok, notes: c.notes || [] }; }
-        } else {
-          /* «تقليد»: الجملة قدامه — مقارنة بالنص مش حكم على إجابة */
-          const v = srView(res);
-          verdict = { ok: v.ok, notes: [] };
-          if (!v.ok && st.tries < 2) verdict.retry = true;
-        }
-        LF.spk = Object.assign({}, res, { verdict: verdict });
-        render();
-        if (st.answerType && canAsk) {
-          const ask = item.q || st.ar || '';
-          Promise.resolve(tsayJudge(heard, { ar: ask, copy: false })).then((v) => {
-            if (!LF || LF.steps[LF.i] !== st || !LF.spk) return;
-            if (!v) {
-              /* كل المزوّدين رفضوا: الحكم يرجع للمحرك المحلي ويمشي — مش «مش قادر أراجع» */
-              const chk = lfSayCheck(heard, lfSaySpec(st));
-              const okL = (chk.ok !== false);
-              const nvL = { ok: okL, notes: [] };
-              if (!okL && st.tries < 2) nvL.retry = true;
-              LF.spk = Object.assign({}, LF.spk, { verdict: nvL });
-              render();
-              return;
-            }
-            let ok = (v.answers !== false);
-            /* صمام أمان اتجاه واحد: يقدر يحوّل الرفض لـ«تمام»، وعمره ما بيرفض */
-            if (!ok) { const chk = lfSayCheck(heard, lfSaySpec(st)); if (chk.ok === true) ok = true; }
-            const note = String(v.hint || v.why || '').trim();
-            const nv = { ok: ok, notes: note ? [note] : [] };
-            if (!ok && st.tries < 2) nv.retry = true;
-            LF.spk = Object.assign({}, LF.spk, { verdict: nv });
-            render();
-          }).catch(() => {
-            if (!LF || LF.steps[LF.i] !== st || !LF.spk) return;
-            /* السلسلة كلها سقطت: المحلي يحكم ويكمّل — مفيش «مش قادر أراجع» */
-            const chk = lfSayCheck(heard, lfSaySpec(st));
-            const okL = (chk.ok !== false);
-            const nvL = { ok: okL, notes: [] };
-            if (!okL && st.tries < 2) nvL.retry = true;
-            LF.spk = Object.assign({}, LF.spk, { verdict: nvL });
-            render();
-          });
-        }
-        return;
-      }
-      LF.spk = res;
-      render();
-    });
-  }));
-  const mdOk = app.querySelector('[data-lfmodalok]'); if (mdOk) mdOk.addEventListener('click', () => { LFMODAL = null; closeModal(); render(); });
-  const mdWrap = app.querySelector('[data-lfmodal]');
-  if (mdWrap) mdWrap.addEventListener('click', (e) => { if (e.target === mdWrap) { LFMODAL = null; closeModal(); render(); } });
-  /* النافذة بتتنقل لبرّة الحاوية عشان تغطي شريط التنقّل السفلي (z-index الحاوية أقل منه) */
-  const mdNode = app.querySelector('[data-lfmodal]');
-  if (mdNode && LFMODAL) { try { if (mdNode.parentElement !== document.body) document.body.appendChild(mdNode); } catch (e) {} }
-  else closeModal();
-  app.querySelectorAll('[data-lfskip]').forEach((b) => b.addEventListener('click', () => { if (LF) { LF.skipped = true; const st = LF.steps[LF.i]; if (st) st.skipped = true; render(); } }));
-  app.querySelectorAll('[data-lfseq]').forEach((b) => b.addEventListener('click', () => {
-    const st = LF && LF.steps[LF.i];
-    if (st && st.d && st.d.lines) speakSeq(st.d.lines.map((l) => l[1]), .9);
-  }));
-  app.querySelectorAll('[data-lfrp]').forEach((b) => b.addEventListener('click', () => { rpStart(+b.dataset.lfrp); go('rp', { n: +b.dataset.lfrp }); }));
-  app.querySelectorAll('[data-lforder]').forEach((b) => b.addEventListener('click', () => {
-    const el = document.getElementById('lfIn'); if (!el || !LF) return;
-    LF.typed = (LF.typed ? LF.typed + ' ' : '') + b.textContent;
-    el.value = LF.typed;
-  }));
   const sIn = app.querySelector('#storyIn');
   if (sIn) {
     sIn.addEventListener('input', () => { if (SEP) SEP.typed = sIn.value; });
     sIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); storySend(); } });
   }
   const sSend = app.querySelector('[data-storysend]'); if (sSend) sSend.addEventListener('click', () => storySend());
-  app.querySelectorAll('[data-rp]').forEach((b) => b.addEventListener('click', () => { rpStart(+b.dataset.rp); go('rp', { n: +b.dataset.rp }); }));
-  app.querySelectorAll('[data-rprestart]').forEach((b) => b.addEventListener('click', () => { rpStart(+b.dataset.rprestart); render(); }));
-  const rps = app.querySelector('[data-rpsay]');
-  if (rps && RP) { const s0 = rpScene(RP.n); if (s0 && s0.turns[RP.i]) rps.addEventListener('click', () => speak(s0.turns[RP.i].them, .9)); }
-  app.querySelectorAll('[data-rpopt]').forEach((b) => b.addEventListener('click', () => { if (RP) rpAccept(b.dataset.rpopt); }));
-  app.querySelectorAll('[data-rpuse]').forEach((b) => b.addEventListener('click', () => { if (RP) rpAccept(b.dataset.rpuse); }));
-  const rpIn = app.querySelector('#rpIn');
-  if (rpIn) {
-    rpIn.addEventListener('input', () => { if (RP) RP.typed = rpIn.value; });
-    rpIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); rpSend(); } });
-  }
-  const rpSendBtn = app.querySelector('[data-rpsend]'); if (rpSendBtn) rpSendBtn.addEventListener('click', () => rpSend());
   app.querySelectorAll('[data-talktopic]').forEach((b) => b.addEventListener('click', () => { TALK_LIB_OPEN = b.dataset.talktopic; go('talk'); }));
   /* b154: زر «اتكلم معايا في الموضوع ده» بيفتح شاشة المحادثة لوحدها */
   app.querySelectorAll('[data-talktopicstart]').forEach((b) => b.addEventListener('click', () => {
@@ -18327,49 +17899,6 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
   app.querySelectorAll('[data-bnext]').forEach((b) => b.addEventListener('click', () => { drillCancelAuto(); bookAdvance(); }));
   const bAg = $('#bookAgain');
   if (bAg) bAg.addEventListener('click', () => { BOOKP = null; bookPractice(); render(); });
-  /* معمل الاستماع */
-  app.querySelectorAll('[data-lstart]').forEach((b) => b.addEventListener('click', () => {
-    const k = b.dataset.lstart;
-    if (k === 'dict') { DICT = null; go('dict'); } else go('diallist');
-  }));
-  const dck = app.querySelector('[data-dictcheck]'); if (dck) dck.addEventListener('click', () => { const el = document.querySelector('#dictInput'); if (el) DICT.typed = el.value; dictCheck(); });
-  const dnx = app.querySelector('[data-dictnext]'); if (dnx) dnx.addEventListener('click', dictNext);
-  app.querySelectorAll('[data-dictplay]').forEach((b) => b.addEventListener('click', () => { const it = DICT && DICT.items[DICT.i]; if (it) speak(it.say, b.dataset.dictplay === 'slow' ? .62 : .85); }));
-  const din = app.querySelector('#dictInput'); if (din) din.addEventListener('input', () => { DICT.typed = din.value; });
-  app.querySelectorAll('[data-dial]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.dial; if (n) { DIAL = null; go('dial', { n: n }); } }));
-  app.querySelectorAll('[data-dialplay]').forEach((b) => b.addEventListener('click', () => { const d = DIALOGS.filter((x) => x.n === DIAL.n)[0]; if (d) speakSeq(d.lines.map((l) => l[1]), b.dataset.dialplay === 'slow' ? .68 : .88); }));
-  const dq = app.querySelector('[data-dialq]'); if (dq) dq.addEventListener('click', () => { DIAL.phase = 'q'; DIAL.qi = 0; DIAL.res = null; DIAL.typed = ''; DIAL.answered = false; DIAL.checking = false; DIAL.notes = []; render(); });
-  const dl = app.querySelector('[data-diallisten]'); if (dl) dl.addEventListener('click', () => { DIAL.phase = 'listen'; render(); });
-  const dnx2 = app.querySelector('[data-dialnext]'); if (dnx2) dnx2.addEventListener('click', dialNext);
-  const dch = app.querySelector('[data-dialcheck]'); if (dch) dch.addEventListener('click', dialCheck);
-  app.querySelectorAll('[data-tech]').forEach((b) => b.addEventListener('click', () => { const p = b.dataset.tech.split(':'); go('technique', { k: p[0], id: p[1] }); }));
-  const tck = app.querySelector('[data-techcheck]'); if (tck) tck.addEventListener('click', techCheck);
-  const tin = app.querySelector('#techIn'); if (tin) tin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); techCheck(); } });
-  const tnx = app.querySelector('[data-technext]'); if (tnx) tnx.addEventListener('click', () => { const kk = TECHST.k; TECHST = null; go('skill', { k: kk }); });
-  app.querySelectorAll('[data-techplay]').forEach((b) => b.addEventListener('click', () => { const p = TECHST ? (TECH[TECHST.k] || []).filter((x) => x.id === TECHST.id)[0] : null; if (p && p.say) speak(p.say, b.dataset.techplay === 'slow' ? .62 : .8); }));
-  app.querySelectorAll('[data-pron]').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.pron; PRON = null; PURL = null; PSR = null; go('pron', { i: i }); }));
-  const pp = app.querySelector('[data-pronplay]'); if (pp) pp.addEventListener('click', () => { sndAbort(); const pool = pronPick(30); const p = pool[PRON.i]; if (p) speak(p.say, pp.dataset.pronplay === 'slow' ? .62 : .85); });
-  const prec = app.querySelector('[data-pronrec]'); if (prec) prec.addEventListener('click', pronToggleRec);
-  const pmine = app.querySelector('[data-pronmine]'); if (pmine) pmine.addEventListener('click', pronPlayMine);
-  const pchk = app.querySelector('[data-proncheck]'); if (pchk) pchk.addEventListener('click', pronCheck);
-  /* معمل الأصوات */
-  app.querySelectorAll('[data-sndgroup]').forEach((b) => b.addEventListener('click', () => sndStart(b.dataset.sndgroup)));
-  const sndMixEl = app.querySelector('[data-sndmix]'); if (sndMixEl) sndMixEl.addEventListener('click', () => sndStart('mix'));
-  const sndPlayEl = app.querySelector('[data-sndplay]'); if (sndPlayEl) sndPlayEl.addEventListener('click', () => { sndAbort(); const c = sndCur(); if (c) speak(c.p.a, sndPlayEl.dataset.sndplay === 'slow' ? .6 : .85); });
-  const sndMicEl = app.querySelector('[data-sndmic]'); if (sndMicEl) sndMicEl.addEventListener('click', sndListen);
-  const sndNextEl = app.querySelector('[data-sndnext]'); if (sndNextEl) sndNextEl.addEventListener('click', sndNext);
-  const sndBackEl = app.querySelector('[data-sndback]'); if (sndBackEl) sndBackEl.addEventListener('click', () => { sndAbort(); SND = null; render(); });
-  app.querySelectorAll('[data-ltest]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.ltest === '') return; const n = +b.dataset.ltest; const t = ltestList().filter((x) => x.n === n)[0]; if (t) ltestStart(t); }));
-  const lck = app.querySelector('[data-ltcheck]'); if (lck) lck.addEventListener('click', ltestCheck);
-  const lnx = app.querySelector('[data-ltnext]'); if (lnx) lnx.addEventListener('click', ltestNext);
-  const lag = app.querySelector('[data-ltagain]'); if (lag) lag.addEventListener('click', () => { const n = +lag.dataset.ltagain; const t = ltestList().filter((x) => x.n === n)[0]; if (t) ltestStart(t); });
-  const lin = app.querySelector('#ltIn'); if (lin) lin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ltestCheck(); } });
-  app.querySelectorAll('[data-ltplay]').forEach((b) => b.addEventListener('click', () => { if (LT && LT.qs[LT.i] && LT.qs[LT.i].say) speak(LT.qs[LT.i].say, b.dataset.ltplay === 'slow' ? .62 : .8); }));
-  const wck = app.querySelector('[data-wcheck]'); if (wck) wck.addEventListener('click', wCheck);
-  const wag = app.querySelector('[data-wagain]'); if (wag) wag.addEventListener('click', wAgain);
-  app.querySelectorAll('[data-wtask]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.wtask) go('write', { n: +b.dataset.wtask }); }));
-  for (let wi = 0; wi < 3; wi++) { const el = app.querySelector('#wIn' + wi); if (el) el.addEventListener('input', () => { WRITE.texts[wi] = el.value; }); }
-  const dinp = app.querySelector('#dialInput'); if (dinp) dinp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); dialCheck(); } });
   /* الحكاية */
   app.querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.story; if (n) storyStart(n); }));
   const sqq = app.querySelector('[data-storyq]'); if (sqq) sqq.addEventListener('click', () => { SEP.phase = 'q'; SEP.qi = 0; SEP.picked = null; SEP.scroll = 0; storyPosSet(); render(); });
@@ -18378,14 +17907,9 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
   const snx = app.querySelector('[data-storynext]'); if (snx) snx.addEventListener('click', storyNextQ);
   app.querySelectorAll('[data-storyans]').forEach((b) => b.addEventListener('click', () => { if (SEP.picked === null) storyAnswer(+b.dataset.storyans); }));
   app.querySelectorAll('[data-gloss]').forEach((u) => u.addEventListener('click', () => storyGlossTap(+u.dataset.gloss)));
-  /* سرعة القراءة — الربط لازم يكون بره بلوك التمارين */
-  const spst = app.querySelector('[data-speedstart]'); if (spst) spst.addEventListener('click', startSpeed);
-  const spsp = app.querySelector('[data-speedstop]'); if (spsp) spsp.addEventListener('click', stopSpeed);
 
   /* ---------- الوحدات والجلسة اليومية ---------- */
   if (route.name === 'test' || route.name === 'drill' || route.name === 'lessonrun' || route.name === 'daily' || route.name === 'review' || route.name === 'newwords' || route.name === 'bookrun') {
-    const ss = app.querySelector('[data-speedstart]'); if (ss) ss.addEventListener('click', startSpeed);
-    const sp = app.querySelector('[data-speedstop]'); if (sp) sp.addEventListener('click', stopSpeed);
     const quit = app.querySelector('[data-quit]');
     if (quit) quit.addEventListener('click', () => { RUN = null; go('home'); });
     /* b337: السؤال والخيارات كانوا بينزلوا تحت التابات على ٣٩٠×٨٤٤ — بنسحب لموضع السؤال
@@ -18758,7 +18282,6 @@ try { Store.hydrate().then((back) => { if (back) { S = mergeSeenLs(load()); rend
 try { sess = loadSess(); } catch (e) {}
 /* الجلسة المنتهية مش سبب بوابة دخول: التطبيق بيفتح على الحساب والتجديد بيحصل في الخلفية */
 try { if (typeof CloudAuth !== 'undefined' && CloudAuth.isIn && CloudAuth.isIn() && CloudAuth.ensureFresh) setTimeout(() => { try { CloudAuth.ensureFresh().catch(() => {}); } catch (e) {} }, 1200); } catch (e) {}
-try { backfillSkills(); } catch (e) {}
 try { Store.kvRestore('a1_sess_v1').then((ok) => { if (ok && !sess) { sess = loadSess(); if (sess) { try { render(); } catch (e) {} } } }).catch(() => {}); } catch (e) {}
 try { Store.kvRestore('a1_run_v2').then((ok) => { if (ok && !RUN) { const r = loadRun(); if (r) RUN = r; } }).catch(() => {}); } catch (e) {}
 
