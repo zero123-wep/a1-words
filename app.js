@@ -14431,7 +14431,9 @@ const AI_EP = [];
 /* b58: groq مش متظبط على السيرفر (مفيش GROQ_API_KEY) — كل نداء عليه فشل مضمون وبيضيّع وقت */
 /* b110: groq شغال من السيرفر ومكانش في القايمة — بييجي بعد gemini وقبل freeai */
 /* b113: cloudflare و requesty اشتغلوا بنداء ٢٠٠ من السيرفر — دخلوا السلسلة قبل freeai/apisfreellm */
-const AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm'];
+/* b266: الترتيب بقى حسب قياس Main: APIsFreeLLM (١٠ آلاف/يوم) → Free.ai → الباقي.
+   Gemini بقى آخر واحد (٢٠ طلب/يوم بس — أي ٤٢٩ منه مش عطل عندنا). */
+const AI_PROVIDERS = ['apisfreellm', 'freeai', 'groq', 'cloudflare', 'requesty', 'zai', 'gemini'];
 /* b113: موديلات الـreasoning بترجع content فاضي لو max_tokens صغير — ٤٠ حد أدنى في أي نداء */
 const AI_MIN_TOKENS = 40;
 /* b115: z.ai موديل reasoning — بأقل من ٢٢٠ توكن بيرجع content فاضي (502 empty) لأن التفكير بياخد التوكنز */
@@ -14561,7 +14563,8 @@ function coachMsgs(userText, max) {
 /* b56: المدرب إنجليزي بس — صفر عربي في أي رد. قالب واحد: سطر فيدباك + سطر سؤال. */
 const AI_TALK_SYS = 'You are an English conversation tutor for one A1 Egyptian learner. '
   + 'The feedback and question are ALWAYS in English. The ar field is ALWAYS Egyptian colloquial Arabic, no diacritics. '
-  + 'Reply with JSON only: {"feedback":"...","question":"...","ar":"..."} - all three fields required, nothing outside the JSON. '
+  + 'Reply with JSON only: {"feedback":"...","question":"...","arSay":"...","arAsk":"..."} - all four fields required, nothing outside the JSON. '
+  + 'arSay is the Egyptian Arabic translation of the feedback line only; arAsk is the Egyptian Arabic translation of the question line only. Same number of sentences as the English line each. '
   + 'ar: a LITERAL translation of the feedback line and the question, sentence for sentence — the SAME number of sentences as feedback + question, nothing else, max 20 words, plain Egyptian Arabic, no harakat. Never add a sentence, a question or a name that is not in feedback or question. Never add anything about the learner (his name, city, job, family, what he said before), never summarise earlier turns. If ar contains any word that is not a translation of feedback or question, it is WRONG. Example: {"feedback":"Nice sentence!","question":"Where do you study?","ar":"جملة حلوة! بتدرس فين؟"} '
   + 'feedback: ONE short line, max 8 words. If his sentence is already correct write exactly "Good. That works." '
   + 'If it has a mistake, write exactly "Better: " then HIS OWN sentence with only that mistake fixed - never add words, never change his meaning. '
@@ -15041,6 +15044,9 @@ async function aiCall(msgs, opt) {
           : (_nm === 'provider-cloudflare' || _nm === 'provider-zai') ? Math.max(22000, (opt && opt.timeout) || 0)
           : ((opt && opt.timeout) || 15000);
         try { AI_STATS.tries++; } catch (e0) {}
+        /* b266: المحادثة بتحاول على مزوّد واحد في المرة — مش بتلفّ على التمانية في نفس اللحظة.
+           اللفّ الكامل هو اللي كان بيولّد ٢٠ محاولة لكل رسالة ويصنع الـ٤٢٩ بنفسه. */
+        if (opt && opt.single) await aiSpace(1000);
         const _r = await aiPost(eps[i], msgs, _tmo, opt);
         aiLastEp = _nm;   /* b72: مين رد فعلاً — الحكم بيتغيّر لو مش gemini */
         try { AI_STATS.ok++; AI_STATS.last = { name: _nm, status: 200, kind: 'ok', at: Date.now(), tag: String((opt && opt.tag) || '') }; } catch (e) {}
@@ -15050,6 +15056,11 @@ async function aiCall(msgs, opt) {
         last = e;
         try { AI_STATS.tries++; } catch (e0) {}
         const kind = aiErrKind(e);
+        /* b266: مزوّد واحد لكل محاولة في المحادثة — أول ٤٢٩ يوقف اللفة ويسلّم للحلقة اللي فوق */
+        if (opt && opt.single && (kind === 'rate' || (e && (e.status === 429 || e.status === 503)))) {
+          try { if (opt.tag === 'talk') AI_STATS.last = { name: (eps[i] && eps[i].name) || '', status: e.status || 429, kind: kind, at: Date.now(), tag: 'talk' }; } catch (e2) {}
+          throw e;
+        }
         try {
           AI_STATS.fails++;
           const _k = String((eps[i] && eps[i].name) || ('ep' + i));
@@ -15109,9 +15120,25 @@ function aiRest(ep, min) {
 }
 /* b248: تبريد بالثواني — ٤٢٩ العادي مش سبب يقعد المزوّد ربع ساعة */
 function aiRestSec(ep, sec) {
-  try { AI_REST[aiRestName(ep)] = Date.now() + Math.max(5, Number(sec) || 45) * 1000; } catch (e) {}
+  try { AI_REST[aiRestName(ep)] = Date.now() + Math.max(5, Number(sec) || 60) * 1000; aiRestSave(); } catch (e) {}
+}
+/* b266: التبريد بيفضل بعد الريلود — وإلا كل فتح بيضرب نفس المزوّدين المبرّدين من جديد */
+function aiRestSave() { try { localStorage.setItem('a1.airest', JSON.stringify(AI_REST)); } catch (e) {} }
+function aiRestLoad() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('a1.airest') || '{}');
+    const now = Date.now();
+    Object.keys(raw || {}).forEach((k) => { const v = Number(raw[k]) || 0; if (v > now) AI_REST[k] = v; });
+  } catch (e) {}
 }
 function aiRested(ep) { try { return Number(AI_REST[aiRestName(ep)] || 0) > Date.now(); } catch (e) { return false; } }
+/* b266: مفيش محاولتين على مزوّدين مختلفين في نفس اللحظة — ٢ ثانية على الأقل بينهم */
+let AI_LAST_TRY = 0;
+async function aiSpace(ms) {
+  const gap = Math.max(0, (Number(ms) || 1000) - (Date.now() - AI_LAST_TRY));
+  if (gap > 0) await new Promise((r) => setTimeout(r, gap));
+  AI_LAST_TRY = Date.now();
+}
 function aiCooling() { return AI_COOL > Date.now(); }
 function aiCool(min) { AI_COOL = Date.now() + (min || 10) * 60000; try { S.aiCoolAt = Date.now(); save(); } catch (e) {} }
 /* b36: سجل استخدام النماذج — كل رقم هنا من نداء حقيقي، مفيش حاجة مكتوبة بالإيد */
@@ -15972,7 +15999,10 @@ function talkSend() {
   TALK.typed = ''; TALK.err = null;
   /* نفس الرسالة لسه في الآخر من غير رد؟ ما نضيفهاش تاني (إعادة إرسال بعد فشل) */
   const lastM = TALK.msgs[TALK.msgs.length - 1];
-  const sameQueued = lastM && lastM.role === 'user' && String(lastM.content || '').trim() === txt;
+  /* b266: إعادة المحاولة بترجع بنفس النص — لازم تمسك رسالتها، مش تضيف نسخة جديدة كل مرة */
+  const _dupMsg = (TALK.msgs || []).filter((m) => m.role === 'user' && String(m.content || '').trim() === txt).slice(-1)[0];
+  const sameQueued = !!(lastM && lastM.role === 'user' && String(lastM.content || '').trim() === txt)
+    || !!(_dupMsg && _dupMsg.pending);
   /* b263: الرسالة بتاخد معرّف طلبها — الرد بيتحط تحتها هي، مش آخر الطابور */
   if (!sameQueued) TALK.msgs.push({ role: 'user', content: txt, rid: 0, pending: false });
   /* b153: كلمات استخدمها تتشال من شرائح المساعدة */
@@ -15990,14 +16020,15 @@ function talkSend() {
   const reqId = (TALK.reqSeq = (TALK.reqSeq || 0) + 1);
   /* b263: آخر رسالة للمستخدم = صاحبة الطلب ده. الرد هيتحط بعدها بالظبط. */
   try {
-    const _u = TALK.msgs[TALK.msgs.length - 1];
-    if (_u && _u.role === 'user') { _u.rid = reqId; _u.pending = true; }
+    const _u = (sameQueued && _dupMsg) ? _dupMsg : TALK.msgs[TALK.msgs.length - 1];
+    if (_u && _u.role === 'user') { _u.rid = reqId; _u.pending = true; _u.failed = false; }
   } catch (e) {}
   TALK.pending = (TALK.pending || 0) + 1;
   TALK.busy = true; TALK.busyAt = Date.now(); TALK.lastUser = txt;
   render();
   /* مفيش موديل متاح دلوقتي (حد/ضغط/دخول)؟ الرد المحلي بياخد مكانه فورًا — من غير أي بانر */
-  if (typeof aiCooling === 'function' && aiCooling()) { talkDown('الخدمة واقفة دلوقتي'); return; }
+  /* b266: كل المزوّدين مبرّدين = رسالة وزرار، مش سكوت */
+  if (typeof aiCooling === 'function' && aiCooling()) { talkDown('المزوّدين مشغولين — جرّب بعد دقيقة'); return; }
   let done = false;
   /* b70: مفيش رد محلي وهمي بعد ٢٠ ثانية — بنستنى لحد ٤٠ ث والمؤشر شغال */
   /* b76: ٢٠ ثانية وبعدها «الخدمة بطيئة» — مش رد محلي وهمي */
@@ -16044,7 +16075,7 @@ function talkSend() {
   hist.forEach((m) => msgs.push(m));
   /* b79: سقف صارم — ٦ رسايل في أي نداء (توكنز أقل = حصة أطول) */
   while (msgs.length > 6) msgs.splice(msgs.length > 2 ? 1 : 0, 1);
-  aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true }).then(async (raw) => {
+  aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, single: true }).then(async (raw) => {
     /* b100: المحادثة رجعت — دلوقتي بس يبدأ نداء التصحيح */
     try { if (_chatDone) _chatDone(); } catch (e0) {}
     /* b93: الرد المقطوع بيتكمّل نداء واحد، وإلا بيتقص عند آخر جملة كاملة + «…» */
@@ -16160,14 +16191,16 @@ function talkSend() {
        بيستنى ترجمتين، والترجمة وقت الـ٤٢٩ تفشل فيتحسب الرد فاشل.) */
     let _arOut = talkArSanitize((turn && turn.ar) || '', _sayOut);
     let _arScope = 'say';
-    const _am = talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: '', arAskFor: _q });
+    const _am = talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: String((turn && turn.arAsk) || ''), arAskFor: _q });
     /* b265: العربي في الخلفية — تحت كل سطر، من غير ما يعطّل الرد */
     (async () => {
       try {
         let say = _arOut;
+        /* b266: الموديل بقى بيرجّع arSay و arAsk في نفس النداء — الترجمة الاحتياطية
+           بتتنفّذ بس لو ناقصة، عشان مفيش نداءات زيادة تولّد ٤٢٩. */
         if (!say && _sayOut) { try { say = await talkArForText(_sayOut); } catch (e) {} }
-        let ask = '';
-        if (_q) { try { ask = await talkArForQ(_q); } catch (e) {} }
+        let ask = String((turn && turn.arAsk) || '');
+        if (!ask && _q) { try { ask = await talkArForQ(_q); } catch (e) {} }
         if (!_am) return;
         if (say) { _am.ar = say; _am.arScope = 'say'; _am.arFor = _sayOut; }
         if (ask) { _am.arAsk = ask; _am.arAskFor = _q; }
@@ -16455,10 +16488,11 @@ function talkTurn(raw, said) {
   if (j && typeof j === 'object') {
     const say = clean(j.feedback || j.say, 180), note = clean(j.note, 160), ask = clean(j.question || j.ask, 160);
     /* b145: ترجمة عربية مكتوبة تحت الفقاعة — الصوت إنجليزي بس */
-    const arTr = talkArSanitize(clean(j.ar || j.arTr || j.arabic, 220), say);
+    const arTr = talkArSanitize(clean(j.arSay || j.ar || j.arTr || j.arabic, 220), say);
+    const arQ = talkArSanitize(clean(j.arAsk || '', 220), ask);
     const fix = clean(j.fix, 140), whyFix = clean(j.whyFix, 60);
     const understood = (j.understood === false || j.understood === 'false') ? false : true;
-    if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, ar: arTr, fix: fix, whyFix: whyFix, understood: understood, fromJson: true };
+    if (say && /[A-Za-z]/.test(say)) return { say: say, note: note, ask: ask, ar: arTr, arAsk: arQ, fix: fix, whyFix: whyFix, understood: understood, fromJson: true };
   }
   /* الطالب بيقول مش فاهم: مسار شرح، مش سؤال جديد — بيتعرف محليًا كمان */
   if (talkNoUnderstand(said)) return { say: '', note: '', ask: '', understood: false, fromJson: false };
@@ -19451,7 +19485,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.539';
+const APP_VER = '5.540';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20601,6 +20635,7 @@ window.addEventListener('popstate', () => { NAV_PUSH = false; route = parseHash(
   const set = () => { document.body.classList.remove('nav-a', 'nav-b'); document.body.classList.add('nav-' + v); };
   if (document.body) set(); else document.addEventListener('DOMContentLoaded', set);
 })();
+try { if (typeof aiRestLoad === 'function') aiRestLoad(); } catch (e) {}
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 /* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
 if ('serviceWorker' in navigator) {

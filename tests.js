@@ -2144,7 +2144,7 @@ check('b231: مفيش سؤال متألّف في المحادثة — القوا
 check('٤٠١ الشبكة (auth-down) بيعمل إعادة محاولة', () => {
   const h = LFG.html;
   const at = h.indexOf('const kind = aiErrKind(e);');
-  const seg = h.slice(at, at + 1400);
+  const seg = h.slice(at, at + 2200);
   assert(/kind === 'auth-down' && a < 1/.test(seg), 'auth-down مش بيعيد المحاولة');
   assert(/setTimeout\(rr, 600\)/.test(seg), 'مفيش فاصل بين المحاولتين');
   return 'auth-down × 2';
@@ -2808,7 +2808,8 @@ check('b60: عارض الجملة — دوسة في أي حتة + خط تلقا�
 check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* b110: groq رجع للترتيب — السيرفر بيرد 200 عليه ومكانش مستخدم */
-  assert(src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm']") >= 0, 'groq مش في الترتيب بعد gemini');
+  /* b266: الترتيب اتغيّر بقياس Main — APIsFreeLLM أولًا وGemini آخرًا (٢٠/يوم بس) */
+  assert(src.indexOf("AI_PROVIDERS = ['apisfreellm', 'freeai', 'groq', 'cloudflare', 'requesty', 'zai', 'gemini'];") >= 0, 'الترتيب الجديد مش مطبّق');
   assert(/e\.status === 429 \|\| e\.status === 503/.test(src) && /const waits = \[1000, 3000, 7000\]/.test(src), 'مفيش backoff ١/٣/٧');
   /* b228: الرد المحلي المتألّف اتشال — الفشل بيتقال صريح بدل «Good. That works.» */
   assert(src.indexOf('function talkLocalReply(') < 0, 'الرد المحلي المتألّف لسه موجود');
@@ -4365,11 +4366,11 @@ check('b116: المزوّدين الأربعة — سقف ٩٠٠ توكن داخ
 
 check('b113: ٦ مزوّدين بالترتيب + max_tokens ≥ ٤٠ + الرد الفاضي بيتخطى', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf("const AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm'];") >= 0, 'قايمة المزوّدين مش ٧ بالترتيب المطلوب');
+  assert(src.indexOf("const AI_PROVIDERS = ['apisfreellm', 'freeai', 'groq', 'cloudflare', 'requesty', 'zai', 'gemini'];") >= 0, 'قايمة المزوّدين مش ٧ بالترتيب المطلوب');
   const list = src.slice(src.indexOf('const AI_PROVIDERS ='), src.indexOf(']', src.indexOf('const AI_PROVIDERS =')) + 1);
   const names = (list.match(/'[a-z]+'/g) || []).map((x) => x.replace(/'/g, ''));
   assert(names.length === 7, 'عدد المزوّدين ' + names.length);
-  assert(names.join(',') === 'gemini,groq,cloudflare,requesty,zai,freeai,apisfreellm', 'الترتيب: ' + names.join(','));
+  assert(names.join(',') === 'apisfreellm,freeai,groq,cloudflare,requesty,zai,gemini', 'الترتيب: ' + names.join(','));
   assert(src.indexOf('const AI_MIN_TOKENS = 40;') >= 0, 'مفيش حد أدنى للتوكنز');
   assert(src.indexOf('max_tokens: Math.max(minTok, (opt && opt.maxTokens) || 260)') >= 0, 'الحد الأدنى مش مطبق على النداء');
   assert(src.indexOf("const minTok = (ep && ep.name === 'provider-zai') ? AI_MIN_TOKENS_ZAI : AI_MIN_TOKENS;") >= 0, 'حد zai مش مربوط بالمزوّد');
@@ -4628,7 +4629,7 @@ check('b142: قواعد الخمسة — زرار ٤٤ · عربي ١٦+ · إن
 check('b145: AR: مع كل رد — البرومبت بيطلبه والبارس بيقراه، ولو غاب مفيش سطر فاضي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const sys = src.slice(src.indexOf('const AI_TALK_SYS'), src.indexOf('function talkName('));
-  assert(/"ar":"\.\.\."/.test(sys), 'البرومبت مش بيطلب حقل ar');
+  assert(/"arSay":"\.\.\."/.test(sys) && /"arAsk":"\.\.\."/.test(sys), 'البرومبت مش بيطلب arSay/arAsk (نداء واحد)');
   assert(/Egyptian colloquial Arabic/.test(sys), 'البرومبت مش بيحدد العربي');
   assert(/no harakat/.test(sys), 'البرومبت مش بيمنع التشكيل');
   const turn = src.slice(src.indexOf('function talkTurn('), src.indexOf('const TALK_Q ='));
@@ -5981,7 +5982,7 @@ check('b228/٦٤: العربي في «اتكلم» ترجمة السطر الل�
   assert(f('', 'Where do you go?') === '', 'العربي الفاضي بيرجع نص');
   assert(f('فين بتروح في الويك إند؟', 'Where do you go at the weekend?') === 'فين بتروح في الويك إند؟', 'الترجمة السليمة بتتشال');
   /* الربط: arFor = نص السطر اللي اترجم، والرسم بيرفض العربي لو النص اتغيّر */
-  assert(src.indexOf("const arTr = talkArSanitize(clean(j.ar || j.arTr || j.arabic, 220), say);") >= 0, 'رد الموديل مش بيتحرس');
+  assert(src.indexOf("const arTr = talkArSanitize(clean(j.arSay || j.ar || j.arTr || j.arabic, 220), say);") >= 0, 'رد الموديل مش بيتحرس');
   assert(src.indexOf("arFor: _arScope === 'say' ? _sayOut : _q") >= 0, 'العربي مش مربوط بنص السطر');
   const hits = src.split("m.arFor !== (scope === 'ask' ? ask : say)").length - 1;
   assert(hits === 2, 'الرسم مش بيتحقق من الربط في المكانين: ' + hits);
