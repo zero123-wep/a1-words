@@ -31,6 +31,7 @@
 @font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url('./fonts/manrope-latin-800.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 
 :root{
+  --navh:75px;
   /* Learn English — الهوية المعتمدة: بنفسجي غامق على أبيض دافي */
   --bg0:#F7F6F3; --bg1:#EFEDF7;
   --ink:#171033; --ink2:#3B3552; --muted:#6E6885;
@@ -841,7 +842,16 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 @media (min-width:1024px){.bwc{width:100%;max-width:620px;margin-left:auto;margin-right:auto}}
 /* b96: شاشات التمرين كانت تسيب ٥١٪ من الشاشة فاضي تحت الكارت — الكارت بيتوزّع لتحت بدل الفراغ */
 .screen.lfscr{display:flex;flex-direction:column;min-height:calc(100dvh - 188px)}
-.screen.lfscr>*:last-child{margin-top:auto}
+/* b333: زرار الحركة كان آخر عنصر في العمود، فبيقع على آخر المحتوى وتغطيه التابات.
+   بقى شريط لاصق فوق الـnav زي .bbar بالظبط. */
+.screen.lfscr>*:last-child{margin-top:auto;position:sticky;bottom:calc(var(--navh, 96px) + 8px);z-index:7;background:var(--bg0);box-shadow:0 -10px 18px -14px rgba(0,0,0,.28)}
+/* نفس الحكم لأي شاشة تخطيطها عمود وفيها زرار حركة في الآخر */
+.screen .run:last-child>.btn,
+.screen .run:last-child>[data-qnext],
+.screen .run:last-child>.drnext{position:sticky;bottom:calc(var(--navh, 96px) + 8px);z-index:7}
+/* #/test: الشاشة كانت أعلى من المتاح والتطبيق مابيسحبش — المحتوى الطويل بيسحب */
+.screen.run{max-height:none;overflow:visible}
+#app{padding-bottom:calc(var(--navh, 96px) + 24px)}
 .stage{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:var(--r-pill);background:var(--track);color:var(--muted);border:1px solid var(--line)}
 .stage.cur{background:var(--violet);color:#fff;border-color:transparent}
 .stage.done{background:var(--tint-violet);color:var(--on-violet);border-color:var(--tint-violet-line)}

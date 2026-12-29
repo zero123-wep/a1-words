@@ -20333,7 +20333,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.608';
+const APP_VER = '5.609';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20459,7 +20459,9 @@ function syncNavH() {
     const a = document.querySelector('#nav');
     const b = document.querySelector('.nav');
     const h = Math.max((a && a.offsetHeight) || 0, (b && b.offsetHeight) || 0, 0);
-    if (h > 0) document.documentElement.style.setProperty('--navh', h + 'px');
+    /* b333: على شاشات لسه مافيهاش تابات (#nav فاضي = ٠) الرقم كان ينزل لـ١٩px من الغلاف.
+       مابنكتبش رقم أصغر من ٤٠px — الافتراضي في CSS (٧٥px) بيفضل هو الصح. */
+    if (h >= 40) document.documentElement.style.setProperty('--navh', h + 'px');
   } catch (e) {}
 }
 function renderCore() {
