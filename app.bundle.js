@@ -20988,10 +20988,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.649';
+const APP_VER = '5.650';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'db769bb3';
+const BUILD_SHA = 'e4e124f7';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -24546,6 +24546,15 @@ function gzBossAnswer(ok, said, btn, timeout) {
 
 /* ================= b352: مصادر بنود المهارات (من بيانات الحلقات، بدون موديل) ================= */
 const GZD = { gq: null, ord: null, rd: null, ls: {} };
+/* b374: مفتاح القسم لازم يفرق — «من الصفر» يلعب حلقة الصفر، و«الكتاب» يلعب الكتاب */
+function gzSecOk(L) {
+  try {
+    const s = gameSec();
+    const ck = String((L && (L.course_key || L.course)) || '');
+    return s === 'zero' ? ck === 'zero' : ck !== 'zero';
+  } catch (e) { return true; }
+}
+function gzSecTag() { try { return gameSec(); } catch (e) { return 'book'; } }
 function gzBookExercises(pred) {
   const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
   const out = [];
@@ -24565,13 +24574,18 @@ function gzBookExercises(pred) {
   return out;
 }
 function gzGrammarItems() {
-  if (!GZD.gq) GZD.gq = gzBookExercises((L) => String(L.course_key || '') === 'grammar');
+  /* b374: كان بياخد دروس القواعد من الكتاب كله مهما كان القسم — بقى بقسمه */
+  if (!GZD.gq || GZD.gqSec !== gzSecTag()) {
+    GZD.gq = gzBookExercises((L) => gzSecOk(L) && (gzSecTag() === 'zero' || String(L.course_key || '') === 'grammar'));
+    GZD.gqSec = gzSecTag();
+  }
   return GZD.gq;
 }
 function gzGapItems() {
   /* أي بند فيه فراغ (___ أو .....) وإجابة — القاعدة في سياق */
-  if (!GZD.gap) {
-    const all = gzBookExercises();
+  if (!GZD.gap || GZD.gapSec !== gzSecTag()) {
+    GZD.gapSec = gzSecTag();
+    const all = gzBookExercises(gzSecOk);
     /* b367: ٥٤ من ٧٠١ بند إجابتهم «is a doctor» والخيارات is/are — الصح بيتحسب غلط.
        البنك بقى بنود إجابتها كلمة واحدة وخياراتها كلها كلمات. */
     const one = (x) => !/\s/.test(String(x == null ? '' : x).trim());
@@ -24584,8 +24598,18 @@ function gzGapItems() {
   return GZD.gap;
 }
 function gzOrderItems() {
-  if (!GZD.ord) {
-    const list = (typeof bookSentList === 'function') ? bookSentList() : [];
+  if (!GZD.ord || GZD.ordSec !== gzSecTag()) {
+    GZD.ordSec = gzSecTag();
+    const _sec = gzSecTag();
+    const list = ((typeof bookSentList === 'function') ? bookSentList() : []).filter((x) => {
+      try {
+        const lid = String((x && (x.ep || x.lesson || x.lid)) || '');
+        const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
+        const L = BL[lid];
+        if (!L) return true;
+        return gzSecOk(L);
+      } catch (e) { return true; }
+    });
     GZD.ord = list.filter((x) => {
       const w = String(x.en || '').split(/\s+/).filter(Boolean);
       return w.length >= 4 && w.length <= 9 && /[A-Za-z]/.test(x.en);
@@ -24594,11 +24618,13 @@ function gzOrderItems() {
   return GZD.ord;
 }
 function gzReadItems() {
-  if (!GZD.rd) {
+  if (!GZD.rd || GZD.rdSec !== gzSecTag()) {
+    GZD.rdSec = gzSecTag();
     const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
     const out = [];
     Object.keys(BL).sort().forEach((lid) => {
       const L = BL[lid] || {};
+      if (!gzSecOk(L)) return;   /* b374: القسم بيفلتر القصص كمان */
       const st = L.story;
       let txt = '';
       if (st && typeof st === 'object') txt = Object.keys(st).sort((a, b) => Number(a) - Number(b)).map((k) => String(st[k] || '')).join(' ');
@@ -24910,10 +24936,15 @@ function gzSoundsInit() {
   GZ_T = setInterval(() => { if (GZ && GZ.k === 'ss' && !GZ.over) gzSkillTick(); }, 200);
 }
 function gzPhonicsWords() {
-  if (GZD.ss) return GZD.ss;
+  /* b374: قسم «من الصفر» بيلعب كلمات الصفر، والكتاب بيلعب الصوتيات */
+  if (GZD.ss && GZD.ssSec === gzSecTag()) return GZD.ss;
+  GZD.ssSec = gzSecTag();
   const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
   const out = [];
-  Object.keys(BL).filter((id) => String((BL[id] || {}).course_key) === 'phonics').forEach((id) => {
+  const _pick = gzSecTag() === 'zero'
+    ? (id) => String((BL[id] || {}).course_key) === 'zero'
+    : (id) => String((BL[id] || {}).course_key) === 'phonics';
+  Object.keys(BL).filter(_pick).forEach((id) => {
     ((BL[id].words || [])).forEach((w) => {
       const en = String((w && w.en) || '').trim();
       if (!en || /[\u0600-\u06FF]/.test(en) || en.split(/\s+/).length > 2) return;

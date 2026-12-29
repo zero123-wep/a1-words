@@ -6869,3 +6869,14 @@ check('b373: كل لعبة ليها هدف ونتيجة — مش القلوب ب
   assert(/gzEnd\('خلصت الجولة/.test(g), 'مفيش شاشة نتيجة للفوز');
   return '٧ ألعاب مهارات + rain';
 });
+
+check('b374: مفتاح القسم بيغيّر بنك كل لعبة', () => {
+  const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+  assert(/function gzSecOk\(/.test(g), 'مفيش gzSecOk');
+  ['gzGrammarItems', 'gzGapItems', 'gzOrderItems', 'gzReadItems', 'gzPhonicsWords'].forEach((fn) => {
+    const i = g.indexOf('function ' + fn);
+    const seg = g.slice(i, i + 700);
+    assert(/gzSec(Tag|Ok)\(\)/.test(seg), fn + ' مش بيفلتر بالقسم');
+  });
+  return '٥ بنوك';
+});
