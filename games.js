@@ -318,8 +318,11 @@ function gzHub() {
         <span class="chip">${fmt(S.xp)} نقطة</span>
       </div>
     </div>
-    <!-- b430: مفيش اختيار مصدر جوه الألعاب — نفس مصدر شاشة الكلمات (workMode) -->
-    <p class="sub" style="margin:8px 0 0">${cnt(gamePoolCount(), 'word')} ${gameSec() === 'book' ? 'من كلمات الكتاب' : 'من بنك المنصة'} — اللعبة بتسحب منهم على طول.</p>
+    <div class="gzsec">
+      <button data-gzsec="book" class="${gameSec() === 'book' ? 'on' : ''}">${ico('book', 15)} كلمات الكتاب</button>
+      <button data-gzsec="zero" class="${gameSec() === 'zero' ? 'on' : ''}">${ico('bolt', 15)} التعلم من الصفر</button>
+    </div>
+    <p class="sub" style="margin:8px 0 0">${cnt(gamePoolCount(), 'word')} ${gameSec() === 'zero' ? 'من التعلم من الصفر' : 'من كلمات الكتاب'} — اللعبة بتسحب منهم على طول.</p>
     ${started < 8 ? `<div class="card gznote">
       <b style="font-size:13.5px">قبل أول جولة</b>
       <p class="sub" style="margin-top:4px">لسه بدأت ${cnt(started, 'word')} بس. اللعبة هتبدأ بتعليم سريع لـ${cnt(4, 'word')} من وحدتك الأولى، وبعدها الجولة تبدأ.</p>

@@ -817,10 +817,8 @@ check('b250: مفيش جملة قواعد تتكرر بالحرف في نفس ا
 
 check('b252: فيديو الدرس facade — مفيش iframe قبل الدوسة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  /* b428: لوحة فيديو حلقة الكتاب بقت مشغّل متتبَّع — الصورة المصغّرة باقية في مشغّل المهارات */
-  assert(src.indexOf("'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg'") > 0, 'مفيش صورة مصغّرة من يوتيوب');
-  /* b428: لوحة حلقة الكتاب بقت مشغّل متتبَّع، والـfacade فضل في مشغّل المهارات (data-vplay) */
-  assert(/data-vplay="yt"/.test(src) && /class="vwrap vposter"/.test(src), 'مفيش زرار تشغيل');
+  assert(src.indexOf('i.ytimg.com/vi/${vid}/hqdefault.jpg') > 0, 'مفيش صورة مصغّرة من يوتيوب');
+  assert(/data-bvplay=/.test(src) && /class="bvplay"/.test(src), 'مفيش زرار تشغيل');
   assert(/b252: الدوسة الأولى بس بتحوّل الـfacade/.test(src), 'مفيش هاندلر للدوسة');
   /* الـiframe مايتكتبش في الرسم الأول — بيتكتب جوّه الهاندلر بس */
   const panel = src.slice(src.indexOf('p.kind === \'video\''), src.indexOf('p.kind === \'video\'') + 900);
@@ -6590,10 +6588,7 @@ check('b322: زرار آخر خطوة فعّال وبيخرج من الحلقة'
   assert(src.indexOf('خلصت — الحلقة الجاية') >= 0, 'مفيش زرار «خلصت — الحلقة الجاية»');
   assert(src.indexOf('خلصت — رجوع للرئيسية') >= 0, 'مفيش زرار «خلصت — رجوع للرئيسية»');
   const i = src.indexOf('${i >= panels.length - 1');
-  /* b427/b428: الفرعين اللي بعد بوابة الفيديو بس — البوابة نفسها ليها زرار معطّل بمزاجه */
-  const a2 = src.indexOf('(_nextId', i);
-  const j = src.indexOf(': (vidGate(', a2);
-  const seg = src.slice(a2, j > a2 ? j : a2 + 420);
+  const seg = src.slice(i, i + 420);
   assert(seg.indexOf('disabled') < 0, 'الفرع الأخير لسه بيعطّل الزرار');
   return 'الفرع الأخير بيدي «الحلقة الجاية» أو «الرئيسية»';
 });
@@ -7140,11 +7135,8 @@ check('b420: شاشات اللعب — مفيش نص أصغر من ١٤px في C
 check('b423: بوابة الفيديو — watchedSec ومنع القفز والقديم مفتوح', () => {
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/function vidRec\(key\)/.test(a) && /function vidSet\(key, patch\)/.test(a), 'حالة S.vid مش موجودة');
-  /* b429: الشرط بقى «آخر ٣ ثواني» أو ENDED — والعدّاد نبضة كل ثانية بدل مرة عند PLAYING */
-  assert(/watched >= dur - 3/.test(a), 'شرط آخر ٣ ثواني مش موجود');
-  assert(/function ytTickStart\(key, pl\)/.test(a) && /setInterval\(\(\) => \{/.test(a), 'عدّاد النبض مش موجود');
-  assert(/Math\.max\(Number\(rec\.watchedSec\) \|\| 0, cur\)/.test(a), 'العدّاد مش بيسجّل الأقصى');
-  assert(/ytTickStop\(key\)/.test(a) && /clearInterval\(YT_TICKS\[key\]\)/.test(a), 'العدّاد مش بيتوقف على الوقفة');
+  assert(/watched >= 0\.9 \* dur/.test(a), 'شرط ٩٠٪ مش موجود');
+  assert(/const add = delta <= 3 \? delta : 0;/.test(a), 'منع القفز > ٣ ثواني مش موجود');
   assert(/if \(_vg\.locked\) \{ toast\('اتفرّج على الفيديو الأول'\); return; \}/.test(a), 'البوابة مش على lfStart');
   /* القديم: الدرس اللي ملوش سجل فيديو مفتوح */
   /* b424: القاعدة الجديدة — legacy/done مفتوح · مفيش فيديو مفتوح · ليه فيديو وبلا سجل مقفول */
@@ -7194,18 +7186,4 @@ check('b426: شاشة الشرح بتبني مشغّل متتبَّع (مفتا�
   assert(a.indexOf('if (vid && v._ytKey)') > 0, 'المشغّل المتتبَّع مش مربوط بـ_ytKey');
   assert(a.indexOf('data-ytkey=') > 0, 'data-ytkey مش في المشغّل');
   return 'شاشة الشرح موصولة';
-});
-
-check('b427/b428: البوابة في الريندر — مش على الزرار', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(a.indexOf("vidGate('bl', id).locked") > 0, 'بوابة «التالي» مش موجودة');
-  assert(a.indexOf('data-vgate="1"') > 0, 'زرار البوابة مش موجود');
-  assert(/function routeLessonGate\(r\)/.test(a), 'الحارس المركزي مش موجود');
-  assert(a.indexOf('let html = routeLessonGate(route);') > 0, 'الحارس مش موصول بالريندر');
-  assert(a.indexOf("if (r.name === 'lflow')") > 0, 'راوت التمرين مش محروس');
-  assert(a.indexOf('الحلقة دي لسه مقفولة') > 0, 'شاشة الحلقة المقفولة مش موجودة');
-  assert(a.indexOf("if (k === 'bl')") > 0, 'بوابة فيديو حلقة الكتاب مش مربوطة');
-  assert(/data-ytkey="\$\{escH\(vkey\)\}"/.test(a), 'مشغّل حلقة الكتاب مش متتبَّع');
-  assert(a.indexOf("blUnlocked('zero', id)") > 0, 'قايمة كلمات الحلقات مش مقفولة');
-  return 'حارس ريندر · راوت bl · راوت lflow · مشغّل متتبَّع · قايمتين';
 });
