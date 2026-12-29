@@ -2189,12 +2189,12 @@ function screenHome() {
           <div style="font-size:12.5px;color:rgba(255,255,255,.85);margin-top:2px">${heroSub}</div>
         </div>
         <div style="text-align:center"><div style="position:relative;width:72px;height:72px;margin:0 auto">
-          ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
+          ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.16)')}
           <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span>${fmt(goalPct)}%</span></div>
         </div><div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${ltr(fmt(Math.min(planDone, plan.target)))} من ${ltr(fmt(plan.target))} النهاردة</div></div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
-      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'} ${ico('arrow', 19)}</button>
+      <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'} ${ico('chev', 19, 'transform:scaleX(-1)')}</button>
     </div>
 
     ${(function () { try { const _r = S.bookReco; return (_r && _r.unit) ? bookRecoCard() : homeRecoCard(); } catch (e) { return homeRecoCard(); } })()}
@@ -2652,7 +2652,7 @@ function screenWords() {
     </button>
     <button class="tile wcard2 wide" data-deck="irregular" style="margin-top:12px;width:100%;text-align:right;font-family:inherit;color:var(--ink);border:0">
       <b class="wname" style="display:flex;align-items:center;gap:7px"><span style="color:var(--violet);display:inline-flex">${ico('bolt', 15)}</span>مراجعة الأفعال الشاذة</b>
-      <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل · الماضي والتصريف التالت</span><span class="wgo">${ico('chev', 15)}</span></div>
+      <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل · الماضي والتصريف التالت</span><span class="wgo">${ico('chev', 15, 'transform:scaleX(-1)')}</span></div>
     </button>
     <div id="wGrid" style="margin-top:14px" class="grid2 wgrid">
       ${topics().map((o) => {
@@ -3161,7 +3161,7 @@ function bookRecoCard() {
       <div><span class="kbd">متقولش: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:700">${escH(enDigits(e.said))}</bdi></div>
       ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success)">${escH(enDigits(e.right))}</bdi></div>` : ''}
     </div>`).join('')}</div>` : ''}
-    <button class="btn full" data-go="u/${fmt(r.unit)}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none">افتح الدرس ${ico('arrow', 16)}</button>
+    <button class="btn full" data-go="u/${fmt(r.unit)}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none">افتح الدرس ${ico('chev', 16, 'transform:scaleX(-1)')}</button>
   </div>`;
 }
 /* b179: غلطات الجمل (ترتيب/كتابة/قاعدة) بتتسجل بمفتاح الجملة ومش كلمة، فكانت بتعدّي في العدّاد
@@ -4495,7 +4495,7 @@ function screenSent() {
     <!-- b54: «حصيلتي» و«محتاجة مراجعة» شرايط رفيعة ٣٦px فوق — مش كروت واخدة مساحة -->
     <div style="display:flex;gap:8px;margin-top:12px">
       <button data-svsaved="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--violet);cursor:pointer">حصيلتي${saved.length ? ' · ' + fmt(saved.length) : ''}</button>
-      ${rev.length ? `<button data-svreview="1" style="flex:1;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-amber);border:1px solid rgba(217,119,6,.2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--on-amber);cursor:pointer">محتاجة مراجعة · ${fmt(rev.length)}</button>` : ''}
+      ${rev.length ? `<button data-svreview="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-amber);border:1px solid rgba(217,119,6,.2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--on-amber);cursor:pointer">محتاجة مراجعة · ${fmt(rev.length)}</button>` : ''}
     </div>
     <div class="sect" style="margin:18px 0 8px"><span class="st">المواضيع</span><span class="kbd" style="font-size:11.5px">${fmt(sentGroups().length)} موضوع · ${fmt(units.length)} رف</span></div>
     <div class="col" style="gap:10px;padding-bottom:0">
@@ -7341,7 +7341,7 @@ function explainBody(k, info) {
         <div style="min-width:0">
           <div class="en" style="font-size:16px;font-weight:800">${w.en}</div>
           <div style="font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:2px">${w.ar}</div>
-          ${pronTxt(w) ? `<div class="pronline" style="font-size:11px;color:var(--muted);margin-top:3px">${pronTxt(w)}</div>` : ''}
+          ${pronTxt(w) ? `<div style="font-size:11px;color:#B9C2E0;margin-top:3px">${pronTxt(w)}</div>` : ''}
         </div>
         <button class="spk" data-say="${sayOf(w)}" style="width:34px;height:34px">${ico('vol', 16)}</button>
       </div>`).join('')}
@@ -19289,7 +19289,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.528';
+const APP_VER = '5.529';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
