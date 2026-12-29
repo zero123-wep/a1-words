@@ -12687,7 +12687,12 @@ function bookPanelBody(L, panel, n, id) {
   if (k === 'sentences') {
     /* b234: العنوان بيوعد بـ«معناها» — فالعربي بيتعرض تحت كل جملة.
        الشكل نص متصل من غير كروت ولا تفاعل. */
-    return (L.sentences || []).map((x) => `<p class="bsent"><span class="bsen" dir="ltr">${escH(x.en || '')}</span><span class="bsar">${escH(x.ar || '')}</span></p>`).join('');
+    /* b287: في كورس المحادثة كل سطر له متكلم (who) — اسمه فوق السطر الإنجليزي،
+       والسطر الإنجليزي تحته والعربي تحتهم. الحقل مش إجباري: لو مش موجود السطر زي ما هو. */
+    return (L.sentences || []).map((x) => {
+      const who = String(x.who || '').trim();
+      return `<p class="bsent">${who ? `<span class="bwho">${escH(who)}</span>` : ''}<span class="bsen" dir="ltr">${escH(x.en || '')}</span><span class="bsar">${escH(x.ar || '')}</span></p>`;
+    }).join('');
   }
   if (k === 'story') {
     const t = String(L.story || '');
@@ -19759,7 +19764,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.562';
+const APP_VER = '5.563';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
