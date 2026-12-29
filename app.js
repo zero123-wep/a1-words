@@ -2836,7 +2836,8 @@ function screenSession() {
           q: isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح',
           opts: (a ? a.opts : []).map((o, k) => ({ text: o, state: picked === null ? '' : (k === a.a ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
           locked: picked !== null, why,
-          nextLabel: picked === null ? '' : (picked !== a.a ? (sess.i + 1 >= sess.q.length ? 'شفت الصح — خلصت' : 'شفت الصح — التالي') : (sess.i + 1 >= sess.q.length ? 'خلصت — النهاية' : ''))
+          /* b385: لما الإجابة صح مكنش فيه «التالي» خالص — الطالب بيقف مكانه */
+          nextLabel: picked === null ? '' : (sess.i + 1 >= sess.q.length ? (picked !== a.a ? 'شفت الصح — خلصت' : 'خلصت — النهاية') : (picked !== a.a ? 'شفت الصح — التالي' : 'التالي'))
         });
       })())}
     </div>
@@ -3434,7 +3435,7 @@ function screenQuiz() {
       say: (isListen || q.kind === 'en2ar') ? sayOf(q.w) : '', q: hint,
       opts: q.opts.map((o, k) => ({ text: qOptInner(q, o), state: picked === null ? '' : (k === rightIdx ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
       locked: picked !== null, why,
-      nextLabel: picked === null ? '' : (picked !== rightIdx ? (quiz.i + 1 >= quiz.qs.length ? 'شفت الصح — خلصت' : 'شفت الصح — التالي') : (quiz.i + 1 >= quiz.qs.length ? 'خلصت — النتيجة' : ''))
+      nextLabel: picked === null ? '' : (quiz.i + 1 >= quiz.qs.length ? (picked !== rightIdx ? 'شفت الصح — خلصت' : 'خلصت — النتيجة') : (picked !== rightIdx ? 'شفت الصح — التالي' : 'التالي'))
     })}
   </div></div>`;
 }
@@ -3773,7 +3774,7 @@ function screenBook() {
       word: cur.en + wHint(cur), say: sayOf(cur), q: 'إيه معناها؟',
       opts: opts.map((o, k2) => ({ text: o, state: picked === null ? '' : (k2 === a.a ? 'good' : (picked === k2 ? 'bad' : '')), picked: picked === k2 })),
       locked: picked !== null, why,
-      nextLabel: picked === null ? '' : (picked !== a.a ? (BOOKP.i + 1 >= BOOKP.q.length ? 'شفت الصح — خلصت' : 'شفت الصح — التالي') : (BOOKP.i + 1 >= BOOKP.q.length ? 'خلصت — النهاية' : ''))
+      nextLabel: picked === null ? '' : (BOOKP.i + 1 >= BOOKP.q.length ? (picked !== a.a ? 'شفت الصح — خلصت' : 'خلصت — النهاية') : (picked !== a.a ? 'شفت الصح — التالي' : 'التالي'))
     }) : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:var(--r-card);background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
       <p style="font-weight:700;margin-top:12px;font-size:16px">خلصت اللعبة دي ✓</p>
@@ -21166,7 +21167,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.665';
+const APP_VER = '5.666';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

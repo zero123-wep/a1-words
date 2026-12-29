@@ -6229,7 +6229,9 @@ check('b320: مفيش خطوة أخيرة من غير زرار خروج — مه
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/\(locked \|\| o\.nextLabel\) \? `<button class="btn primary drnext"/.test(src),
     'زرار الخروج لسه مشروط بنص موجود — بيسيب الشاشة من غير مخرج');
-  assert(/\? 'شفت الصح — خلصت' : 'شفت الصح — التالي'/.test(src), 'آخر سؤال بغلط مش ليه زرار «خلصت»');
+  /* b385: الترتيب اتغيّر — آخر سؤال بغلط ليه «شفت الصح — خلصت»، وبصح ليه «خلصت — النهاية» */
+  assert(/'شفت الصح — خلصت'/.test(src), 'آخر سؤال بغلط مش ليه زرار خروج');
+  assert(/'خلصت — النهاية'/.test(src), 'آخر سؤال بصح مش ليه زرار ختام');
   return 'زرار الخروج دايمًا بعد أي إجابة';
 });
 
@@ -6970,4 +6972,14 @@ check('b383: حالة الإشعارات من الاشتراك مش من الص�
   assert(/if \(!PUSH_CHECKED\) \{ PUSH_CHECKED = true; pushEnsure\(\)/.test(src), 'مفيش نداء مرة واحدة في الفتح');
   assert(/await pushSendSubscribe\(sub\)/.test(src), 'مفيش إرسال الاشتراك للسيرفر (upsert)');
   return 'اشتراك + إعادة تسجيل';
+});
+
+check('b385: «التالي» بيظهر بعد الإجابة الصح في التلات شاشات + مساحة تحت الشريط', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const hits = (src.match(/picked !== (a\.a|rightIdx) \? 'شفت الصح — التالي' : 'التالي'/g) || []).length;
+  assert(hits === 3, 'التلات شاشات مش متصلحين: ' + hits);
+  assert(!/picked !== a\.a \? \(sess\.i \+ 1 >= sess\.q\.length \? 'شفت الصح — خلصت' : 'شفت الصح — التالي'\) : \(sess\.i \+ 1 >= sess\.q\.length \? 'خلصت — النهاية' : ''\)/.test(src), 'النمط القديم لسه موجود');
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.bscr \.bcard\{padding-bottom:84px\}/.test(css), 'مفيش مساحة تحت الشريط');
+  return '٣ شاشات + ٨٤px';
 });
