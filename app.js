@@ -2942,8 +2942,11 @@ function screenQuiz() {
     </div>
     ${drillHtml({
       i: quiz.i, total: quiz.qs.length, attr: 'data-opt', nextAttr: 'data-optnext',
-      word: isListen ? (q.w.en || '') : (q.kind === 'en2ar' ? q.w.en : q.w.ar),
-      say: sayOf(q.w), q: hint,
+      /* b269: «صعب» = صوت بس. الكلمة المكتوبة كانت بتظهر مع الصوت فبتلغي التمرين.
+         و«متوسط» (عربي ← إنجليزي) كان فيه زرار سماعة بينطق الإجابة — بيتشال.
+         السماعة تفضل في «سهل» (بتشوف الكلمة وتسمعها) وفي «صعب» (الصوت هو السؤال). */
+      word: isListen ? '' : (q.kind === 'en2ar' ? q.w.en : q.w.ar),
+      say: (isListen || q.kind === 'en2ar') ? sayOf(q.w) : '', q: hint,
       opts: q.opts.map((o, k) => ({ text: qOptInner(q, o), state: picked === null ? '' : (k === rightIdx ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
       locked: picked !== null, why,
       nextLabel: picked === null ? '' : (picked !== rightIdx ? 'شفت الصح — التالي' : (quiz.i + 1 >= quiz.qs.length ? 'خلصت — النتيجة' : ''))
@@ -2978,6 +2981,7 @@ function quizResultHtml(d) {
   const C = 2 * Math.PI * 54;
   const rounds = d.rounds || [], wrong = d.wrong || [];
   return `<div class="screen quiz" style="text-align:center">
+    <div class="between" style="margin:2px 0 6px"><button class="backbtn" data-go="home">${ico('chev', 15)} الرئيسية</button><span class="kbd">النتيجة</span></div>
     <div class="ring" style="margin:6px auto 0;width:156px;height:156px">
       <svg width="156" height="156">
         <defs><linearGradient id="gq" x1="0" y1="0" x2="1" y2="1">
@@ -19509,7 +19513,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.542';
+const APP_VER = '5.543';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20754,7 +20758,7 @@ function showUpdateBar(v) {
   if (document.getElementById('updbar')) return;
   const d = document.createElement('div');
   d.id = 'updbar';
-  d.innerHTML = `<span>فيه نسخة جديدة${v ? ' (' + v + ')' : ''} — اضغط للتحديث</span><button id="updgo">تحديث</button>`;
+  d.innerHTML = `<span>فيه نسخة جديدة${v ? ' (' + v + ')' : ''} — اضغط للتحديث</span><button id="updgo" style="min-height:44px;min-width:44px;padding:0 14px">تحديث</button>`;
   /* b71: في التدفق فوق المحتوى — مايغطّيش أي سطر ولا يتغطّى */
   document.body.insertBefore(d, document.body.firstChild);
   try { document.body.classList.add('has-updbar'); } catch (e) {}
