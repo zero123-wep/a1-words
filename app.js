@@ -3161,7 +3161,7 @@ function bookRecoCard() {
       <div><span class="kbd">متقولش: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:700">${escH(enDigits(e.said))}</bdi></div>
       ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success)">${escH(enDigits(e.right))}</bdi></div>` : ''}
     </div>`).join('')}</div>` : ''}
-    <button class="btn full" data-go="u/${fmt(r.unit)}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none">افتح الدرس ${ico('chev', 16, 'transform:scaleX(-1)')}</button>
+    <button class="btn full" data-go="u/${fmt(r.unit)}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none">${ico('chev', 16, 'transform:scaleX(-1)')} افتح الدرس</button>
   </div>`;
 }
 /* b179: غلطات الجمل (ترتيب/كتابة/قاعدة) بتتسجل بمفتاح الجملة ومش كلمة، فكانت بتعدّي في العدّاد
@@ -19289,7 +19289,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.529';
+const APP_VER = '5.530';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
