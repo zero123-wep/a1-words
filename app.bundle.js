@@ -3057,9 +3057,9 @@ function wordsCardHtml(kind) {
       </div>
       <span class="kbd" style="font-weight:800;color:${tint}">${isZero ? 'من الصفر' : 'من المنصة'}</span>
     </div>
-    <div class="sub" style="margin-top:8px">${isZero ? 'أول ٢٤ حلقة — التعلم من الصفر، بترتيب الحلقات' : (fmt(total) + ' كلمة إضافية — بعد استبعاد ' + fmt(Math.max(0, WORDS.length - total)) + ' موجودة في التعلم من الصفر')}</div>
+    <div class="sub" style="margin-top:8px">${isZero ? 'أول ٢٤ حلقة — التعلم من الصفر، بترتيب الحلقات' : ('<span class="keep-lat en" dir="ltr">' + fmt(total) + '</span> كلمة إضافية — بعد استبعاد <span class="keep-lat en" dir="ltr">' + fmt(Math.max(0, WORDS.length - total)) + '</span> موجودة في التعلم من الصفر')}</div>
     <div class="wprog" style="margin-top:10px">
-      <span class="kbd wnum">${fmt(total)} كلمة · ${done ? fmt(done) + ' اتحفظت' : 'لسه ما بدأتش'}</span>
+      <span class="kbd wnum"><span class="keep-lat en" dir="ltr">${fmt(total)}</span> كلمة · ${done ? '<span class="keep-lat en" dir="ltr">' + fmt(done) + '</span> اتحفظت' : 'لسه ما بدأتش'}</span>
       <span class="wbar"><i style="width:${pct}%;background:${tint}"></i></span>
     </div>
     <button type="button" class="btn ${isZero ? 'ghost' : 'primary'} full" data-wscope="${kind}" style="margin-top:12px;padding:13px;${isZero ? 'border:1.5px solid var(--mint);color:var(--mint);background:transparent' : ''}">${ico(isZero ? 'play' : 'grid', 16)} ${isZero ? 'ابدأ من الصفر' : 'افتح كلمات المنصة'}</button>
@@ -3100,8 +3100,8 @@ function screenWords() {
     ${segKJ('words')}
     <p class="h1">الكلمات</p>
     ${wm === 'platform'
-      ? `<p class="sub">${cnt(wordsCardsTotal(), 'word')} في بنك المنصة</p>`
-      : `<p class="sub">${cnt(Math.max(0, allWordsCount() - wordsCardsTotal()), 'word')} في حلقات الكتاب</p>`}
+      ? `<p class="sub"><span class="keep-lat en" dir="ltr">${fmt(wordsCardsTotal())}</span> كلمة في بنك المنصة = <span class="keep-lat en" dir="ltr">${fmt(wordsExtraCount())}</span> إضافية + <span class="keep-lat en" dir="ltr">${fmt(zeroWordList().length)}</span> من الصفر</p>`
+      : `<p class="sub">${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} كلمة في حلقات الكتاب</p>`}
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
     <button class="btn primary full" data-quiz="__all__" style="margin-top:14px">
@@ -3112,7 +3112,7 @@ function screenWords() {
       <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل</span><span class="wgo">${ico('chev', 15)}</span></div>
     </button>
     <div style="margin-top:14px">${wm === 'platform' ? wordsCardHtml('extra') : wordsCardHtml('zero')}</div>
-    ${wm === 'platform' ? `<div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">من إجمالي ${fmt(allWordsCount())}</span></div>` : ''}
+    ${wm === 'platform' ? `<div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">منها ${fmt(Object.keys(zeroBankIds()).length)} في الصفر كمان</span></div>` : ''}
     <div id="wGrid" class="grid2 wgrid"${wm === 'platform' ? '' : ' hidden'}>
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
@@ -21182,10 +21182,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.668';
+const APP_VER = '5.671';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '18ff13ce';
+const BUILD_SHA = 'e2ee3088';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -24361,12 +24361,18 @@ function gzMatchTick() {
 function gzMatchBoard() {
   const words = [];
   const used = {};
+  /* b388: كان ممكن كلمتين بنفس المعنى العربي («مساء الخير») يقعوا في نفس اللوحة */
+  const usedAr = {};
+  const arKey = (w) => String((w && w.ar) || '').toLowerCase().replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, ' ').trim();
   let guard = 0;
   while (words.length < GZ_MATCH.pairs && guard++ < 200) {
     const w = gzNext();
     if (!w) break;
     if (used[w.id]) continue;
+    const ak = arKey(w);
+    if (ak && usedAr[ak]) continue;
     used[w.id] = 1;
+    if (ak) usedAr[ak] = 1;
     words.push(w);
   }
   if (words.length < 2) { gzEnd('خلصت الكلمات', 'مفيش كلمات كفاية في وحداتك المفتوحة.', GZ.score); return; }
@@ -24742,8 +24748,9 @@ function gzBossAnswer(ok, said, btn, timeout) {
     try {
       const bw = document.getElementById('gzbwrap');
       if (bw) { bw.classList.add('hurt'); setTimeout(() => bw.classList.remove('hurt'), 140); gzBurst(bw, 'var(--rose,#E5484D)', 4); }
-      const dmg = document.getElementById('gzdmg');
-      if (dmg) { dmg.textContent = '−' + arDigits(fmt(dmg === null ? 1 : (GZ.combo >= 5 ? 2 : 1))); dmg.classList.remove('pop'); void dmg.offsetWidth; dmg.classList.add('pop'); }
+      /* b388: الرقم المعروض كان محسوب بقاعدة تانية غير الضرر الحقيقي — بقى نفس الرقم */
+      const dmgEl = document.getElementById('gzdmg');
+      if (dmgEl) { dmgEl.textContent = '−' + arDigits(fmt(dmg)); dmgEl.classList.remove('pop'); void dmgEl.offsetWidth; dmgEl.classList.add('pop'); }
     } catch (e) {}
     gzSnd(GZ.hp <= 0 ? 'die' : 'hit');
     if (GZ.combo > 1) gzSnd('combo');

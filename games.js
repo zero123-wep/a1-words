@@ -532,12 +532,18 @@ function gzMatchTick() {
 function gzMatchBoard() {
   const words = [];
   const used = {};
+  /* b388: كان ممكن كلمتين بنفس المعنى العربي («مساء الخير») يقعوا في نفس اللوحة */
+  const usedAr = {};
+  const arKey = (w) => String((w && w.ar) || '').toLowerCase().replace(/[\u064B-\u0652]/g, '').replace(/\s+/g, ' ').trim();
   let guard = 0;
   while (words.length < GZ_MATCH.pairs && guard++ < 200) {
     const w = gzNext();
     if (!w) break;
     if (used[w.id]) continue;
+    const ak = arKey(w);
+    if (ak && usedAr[ak]) continue;
     used[w.id] = 1;
+    if (ak) usedAr[ak] = 1;
     words.push(w);
   }
   if (words.length < 2) { gzEnd('خلصت الكلمات', 'مفيش كلمات كفاية في وحداتك المفتوحة.', GZ.score); return; }
@@ -913,8 +919,9 @@ function gzBossAnswer(ok, said, btn, timeout) {
     try {
       const bw = document.getElementById('gzbwrap');
       if (bw) { bw.classList.add('hurt'); setTimeout(() => bw.classList.remove('hurt'), 140); gzBurst(bw, 'var(--rose,#E5484D)', 4); }
-      const dmg = document.getElementById('gzdmg');
-      if (dmg) { dmg.textContent = '−' + arDigits(fmt(dmg === null ? 1 : (GZ.combo >= 5 ? 2 : 1))); dmg.classList.remove('pop'); void dmg.offsetWidth; dmg.classList.add('pop'); }
+      /* b388: الرقم المعروض كان محسوب بقاعدة تانية غير الضرر الحقيقي — بقى نفس الرقم */
+      const dmgEl = document.getElementById('gzdmg');
+      if (dmgEl) { dmgEl.textContent = '−' + arDigits(fmt(dmg)); dmgEl.classList.remove('pop'); void dmgEl.offsetWidth; dmgEl.classList.add('pop'); }
     } catch (e) {}
     gzSnd(GZ.hp <= 0 ? 'die' : 'hit');
     if (GZ.combo > 1) gzSnd('combo');
