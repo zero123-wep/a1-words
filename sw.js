@@ -1,4 +1,4 @@
-const CACHE = 'a1w-v5.612-720bc511';
+const CACHE = 'a1w-v5.613-e1afd816';
 /* b336: './index.html' اتشال من SHELL — كان بيتنزّل مرة مع SHELL ومرة مع التنقّل */
 const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './topicq.json', './talklib.json', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {

@@ -22361,10 +22361,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.612';
+const APP_VER = '5.613';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '8507bcc';
+const BUILD_SHA = '4c633ad';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -23353,6 +23353,18 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     const sp = app.querySelector('[data-speedstop]'); if (sp) sp.addEventListener('click', stopSpeed);
     const quit = app.querySelector('[data-quit]');
     if (quit) quit.addEventListener('click', () => { RUN = null; go('home'); });
+    /* b337: السؤال والخيارات كانوا بينزلوا تحت التابات على ٣٩٠×٨٤٤ — بنسحب لموضع السؤال
+       تلقائيًا أول ما الشاشة ترسم، فالمستخدم يشوف السؤال والخيارات من غير ما يسحب بإيده. */
+    try {
+      setTimeout(() => {
+        const q = app.querySelector('.run .q, .run .qtext, .run .card, .run');
+        if (!q) return;
+        const r = q.getBoundingClientRect();
+        const nav = document.getElementById('nav');
+        const navTop = (nav && nav.getBoundingClientRect().height) ? nav.getBoundingClientRect().top : window.innerHeight;
+        if (r.top < 0 || r.top > 120 || r.bottom > navTop) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - 12), behavior: 'instant' in window ? 'instant' : 'auto' });
+      }, 30);
+    } catch (e) {}
     app.querySelectorAll('[data-teachdone]').forEach((b) => b.addEventListener('click', () => {
       if (!RUN || !RUN.steps[RUN.i]) return;
       const it = RUN.steps[RUN.i], w = it.w;
