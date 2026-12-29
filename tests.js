@@ -6619,3 +6619,13 @@ check('b325: مهلة الشاشة ٦٠ ث والمحادثة بتطلب سؤا�
   assert(/aiCall\(msgs, \{ timeout: 12000, maxTokens: 40/.test(seg), 'السؤال مش من الموديل');
   return '٦٠ ث + سؤال من الموديل';
 });
+
+/* ---------- b326: معمل النطق من كل الوحدات + لينك المحادثة القديم ---------- */
+check('b326: معمل النطق مش أول ٣٠ من أول ٣ وحدات، و#/chat بيفتح المحادثة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('pronPool().slice(0, 30)') < 0, 'لسه بياخد أول ٣٠');
+  assert(src.indexOf('function pronPick(') >= 0, 'مفيش pronPick');
+  assert(src.split('pronPick(30)').length - 1 >= 4, 'مش كل المسارات بتستخدم pronPick');
+  assert(/if \(h === 'chat'\) return \{ name: 'talk' \}/.test(src), '#/chat لسه ٤٠٤');
+  return '٤ مسارات + تحويل #/chat';
+});

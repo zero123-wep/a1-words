@@ -12236,12 +12236,26 @@ function pronPool() {
   const seen = {};
   return out.filter((x) => { const k = x.say.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
 }
+/* b326: معمل النطق كان بياخد أول ٣٠ جملة من أول ٣ وحدات وخلاص.
+   بقى يختار نافذة بتتحرك مع عدد الجمل اللي اتدرّبت، فبيغطي كل الوحدات مع الوقت. */
+function pronPick(n) {
+  const all = pronPool();
+  if (all.length <= n) return all;
+  let off = (typeof PRON !== 'undefined' && PRON && Number(PRON.off)) ? Number(PRON.off) : 0;
+  if (!off) {
+    off = (Object.keys(S.pron || {}).length * 7) % all.length;
+    try { if (typeof PRON !== 'undefined' && PRON) PRON.off = off; } catch (e) {}
+  }
+  const out = [];
+  for (let i = 0; i < all.length && out.length < n; i++) out.push(all[(off + i) % all.length]);
+  return out;
+}
 function pronKey(s) { return 'p' + s.replace(/[^a-z0-9]/gi, '').slice(0, 24).toLowerCase(); }
 function pronBest(s) { return (S.pron && S.pron[pronKey(s)] && S.pron[pronKey(s)].best) || 0; }
 
 let PRON = null;
 function screenPronLab() {
-  const pool = pronPool().slice(0, 30);
+  const pool = pronPick(30);
   return `<div class="screen">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-go="skill" data-skg="pron">${ico('chev', 15)} النطق</button>
@@ -12272,7 +12286,7 @@ function pronSetRes(r, idx) { PSR = r; if (PRON && (idx === undefined || PRON.i 
 function pronSetUrl(u) { PURL = u; if (PRON) { PRON.url = u; PURS[PRON.i] = u; } }
 function pronLeave() { if (PREC && PREC.state === 'recording') { try { PREC.stop(); } catch (e) {} } }
 function screenPron(i) {
-  const pool = pronPool().slice(0, 30);
+  const pool = pronPick(30);
   const p = pool[i];
   if (!p) return screenPronLab();
   if (!PRON || PRON.i !== i) {
@@ -12359,7 +12373,7 @@ function pronPlayMine() {
   try { PRAUD = new Audio(PURL); PRAUD.play().catch(() => {}); } catch (e) { failNote('تشغيل التسجيل', e); }
 }
 function pronCheck() {
-  const pool = pronPool().slice(0, 30);
+  const pool = pronPick(30);
   const p = pool[PRON.i]; if (!p) return;
   const myI = PRON.i, mySay = p.say;
   const live = () => PRON && PRON.i === myI;
@@ -20290,7 +20304,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.601';
+const APP_VER = '5.602';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20333,6 +20347,7 @@ function parseHash(hIn) {
   if (h === 'sent') return { name: 'sent' };
   if (h === 'play') return { name: 'play' };
   if (h.startsWith('game/')) return { name: 'game', k: h.slice(5) || 'match' };
+  if (h === 'chat') return { name: 'talk' };   /* b326: اللينك القديم كان ٤٠٤ */
   if (h === 'skills') return { name: 'skills' };
   if (h === 'book') return { name: 'book' };
   /* b124: روابط محفوظة كانت 404 — rp وpron مسجّلين في الرسم بس مش في قراءة الهاش */
@@ -21235,7 +21250,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
   const tnx = app.querySelector('[data-technext]'); if (tnx) tnx.addEventListener('click', () => { const kk = TECHST.k; TECHST = null; go('skill', { k: kk }); });
   app.querySelectorAll('[data-techplay]').forEach((b) => b.addEventListener('click', () => { const p = TECHST ? (TECH[TECHST.k] || []).filter((x) => x.id === TECHST.id)[0] : null; if (p && p.say) speak(p.say, b.dataset.techplay === 'slow' ? .62 : .8); }));
   app.querySelectorAll('[data-pron]').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.pron; PRON = null; PURL = null; PSR = null; go('pron', { i: i }); }));
-  const pp = app.querySelector('[data-pronplay]'); if (pp) pp.addEventListener('click', () => { sndAbort(); const pool = pronPool().slice(0, 30); const p = pool[PRON.i]; if (p) speak(p.say, pp.dataset.pronplay === 'slow' ? .62 : .85); });
+  const pp = app.querySelector('[data-pronplay]'); if (pp) pp.addEventListener('click', () => { sndAbort(); const pool = pronPick(30); const p = pool[PRON.i]; if (p) speak(p.say, pp.dataset.pronplay === 'slow' ? .62 : .85); });
   const prec = app.querySelector('[data-pronrec]'); if (prec) prec.addEventListener('click', pronToggleRec);
   const pmine = app.querySelector('[data-pronmine]'); if (pmine) pmine.addEventListener('click', pronPlayMine);
   const pchk = app.querySelector('[data-proncheck]'); if (pchk) pchk.addEventListener('click', pronCheck);
