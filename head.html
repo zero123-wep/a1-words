@@ -1824,7 +1824,8 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
 }
 
 /* ===== b124: هيكل التمرين — شاشة واحدة = سؤال واحد ===== */
-.dr{display:flex;flex-direction:column;min-height:calc(100dvh - 160px);gap:0;padding-bottom:86px}
+/* b272: الفراغ اللي تحت الاختيارات — الحشو ٨٦px فوق الـnav كان بيسيب نص الشاشة فاضي */
+.dr{display:flex;flex-direction:column;min-height:calc(100dvh - 210px);gap:0;padding-bottom:6px}
 .drbar{display:flex;gap:4px;align-items:center;margin-top:2px}
 .drbar i{flex:1 1 0;height:4px;border-radius:var(--r-pill);background:var(--track)}
 .drbar i.on{background:var(--violet)}

@@ -1824,7 +1824,8 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
 }
 
 /* ===== b124: هيكل التمرين — شاشة واحدة = سؤال واحد ===== */
-.dr{display:flex;flex-direction:column;min-height:calc(100dvh - 160px);gap:0;padding-bottom:86px}
+/* b272: الفراغ اللي تحت الاختيارات — الحشو ٨٦px فوق الـnav كان بيسيب نص الشاشة فاضي */
+.dr{display:flex;flex-direction:column;min-height:calc(100dvh - 210px);gap:0;padding-bottom:6px}
 .drbar{display:flex;gap:4px;align-items:center;margin-top:2px}
 .drbar i{flex:1 1 0;height:4px;border-radius:var(--r-pill);background:var(--track)}
 .drbar i.on{background:var(--violet)}
@@ -2707,7 +2708,7 @@ function bookAdd(id, info) {
   /* العدد بيزيد مع كل غلطة — كان بيتصفّر في كل مرة فالمزامنة كانت بتبعت 1 دايمًا */
   /* b94: s = اللي المستخدم كتبه فعلاً (مش السؤال) — عشان bookRealKey ما يعدّش صف فاضي «حقيقي» */
   S.mistakes[key] = { ...(cur || {}), ...f, s: (f.said || ''), /* b214: c كان ممكن يبقى نص من صفوف قديمة فـ+1 بيعمل «hello1» — بيتحوّل لرقم قبل الزيادة */
-  c: (Number(cur && cur.c) || 0) + 1, t: Date.now(), st: 0 };
+  c: (Number(cur && cur.c) || 0) + 1, t: Date.now(), st: 0, ok: 0 };
   /* رجعت للدفتر بعد مسح → شاهد الحذف بيتشال */
   try { if (S.bookDeleted && S.bookDeleted[key]) delete S.bookDeleted[key]; } catch (e) {}
   save();
@@ -2776,12 +2777,14 @@ function bookRight(id) {
   const e = S.mistakes && S.mistakes[id];
   if (!e) return false;
   e.ok = (e.ok || 0) + 1;   /* الصح غير الغلط: c للغلطات و ok للإجابات الصح */
-  e.st = (e.st || 0) + 1;   /* سلسلة الصح المتتالية — الغلطة بتصفّرها من bookAdd */
-  /* الكلمة تخرج من الدفتر لوحدها بعد ٣ إجابات صح ورا بعض */
-  const done = e.st >= BOOK_GOAL;
-  if (done) delete S.mistakes[id];
+  e.st = (e.st || 0) + 1;
+  /* b272: الكلمة تخرج بعد BOOK_GOAL إجابات صح — على أي يوم، مش ورا بعض في جلسة واحدة.
+     الشرط القديم (٣ ورا بعض) كان مستحيل: الكلمة بتظهر مرة واحدة في الجلسة.
+     والخروج بيمشي من bookDrop عشان يكتب شاهد حذف — الحذف المحلي لوحده كان السيرفر بيرجّعه. */
+  const done = e.ok >= BOOK_GOAL;
+  if (done) { bookDrop(id); return true; }
   save();
-  return done;
+  return false;
 }
 /* المسح لازم يسافر مع الحساب: حذف محلي + شاهد حذف (tombstone) بيتزامن،
    وإلا جهاز تاني بيرفع نسخته القديمة فالكلمة ترجع. */
@@ -3235,6 +3238,17 @@ function go(name, params = {}, pre) {
   /* b91: لو سايب حلقة قصة في وضع القراءة — موضع القراءة يتسجل قبل ما الشاشة تتغيّر */
   try { if (route.name === 'storyep' && SEP && SEP.phase === 'read') { SEP.scroll = window.scrollY || 0; storyPosSet(); } } catch (e) {}
   try { screenCleanup(); } catch (e) { failNote('تنظيف الشاشة', e); } if (typeof pre === 'function') { try { pre(); } catch (e) { failNote('تجهيز الشاشة', e); } } route = { name, ...params }; render(); }
+/* b272: زرار مكتوب كمسار («u/12») كان بيتنفّذ كاسم راوت، ومفيش renderer للاسم ده،
+   فالشاشة بتتفرّغ (صفحة بيضا) من غير أي خطأ. المسار بيتقرأ زي الهاش بالظبط. */
+function goPath(p) {
+  const txt = String(p == null ? '' : p);
+  let r = null;
+  try { r = parseHash(txt); } catch (e) { r = null; }
+  if (!r || !r.name || r.name === 'notfound') { go('notfound', { path: txt }); return; }
+  const q = Object.assign({}, r);
+  delete q.name;
+  go(r.name, q);
+}
 function renderNav() {
   const n = $('#nav');
   /* b151: ٥ تابات — والراوتس القديمة بتعلّم التاب الصح */
@@ -3270,7 +3284,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   const g = e.target.closest('[data-go]');
-  if (g) { if (g.dataset.fresh) clearRun(); go(g.dataset.go); return; }
+  if (g) { if (g.dataset.fresh) clearRun(); const _gv = String(g.dataset.go || ''); if (_gv.indexOf('/') > -1) { goPath(_gv); return; } go(_gv); return; }
   let b;
   if ((b = e.target.closest('[data-udrill]'))) { const p = b.dataset.udrill.split(':'); startUnitDrill(p[0], +p[1]); return; }
   if ((b = e.target.closest('[data-unit]'))) { go('unit', { n: +b.dataset.unit }); return; }
@@ -4931,7 +4945,7 @@ function startBookSession() {
 
 /* ---------- دفتر الأخطاء: تمرين في المكان ----------
    الغلطة عنصر واحد. التمرين بيفضل في نفس الشاشة (مفيش خروج ودخول)، والكلمة تتشال لوحدها
-   بعد ٣ إجابات صح ورا بعض. مفيش تصدير، مفيش مسح يدوي، مفيش تقييم ذاتي. */
+   بعد ٣ إجابات صح على أي يوم. مفيش تصدير، مفيش مسح يدوي، مفيش تقييم ذاتي. */
 let BOOKP = null;
 function bookPractice() {
   const items = bookWords().slice().sort((a, b) => wWeak(b) - wWeak(a));
@@ -4944,7 +4958,7 @@ function bookAskFor(id) {
   const v = makeVerify(w);
   return { key: String(id), w: w, opts: v.opts, a: v.a, picked: null };
 }
-function bookStreak(id) { const e = S.mistakes && S.mistakes[id]; return e ? Math.min(BOOK_GOAL, e.st || 0) : 0; }
+function bookStreak(id) { const e = S.mistakes && S.mistakes[id]; return e ? Math.min(BOOK_GOAL, e.ok || 0) : 0; }
 
 /* ===== b108: توصية من الموديل بقراءة آخر ٥٠ غلطة في الدفتر ===== */
 const BOOK_RECO_N = 50;
@@ -5082,7 +5096,7 @@ function bookRecoCard() {
       <div><span class="kbd">متقولش: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:700">${escH(enDigits(e.said))}</bdi></div>
       ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success)">${escH(enDigits(e.right))}</bdi></div>` : ''}
     </div>`).join('')}</div>` : ''}
-    <button class="btn full" data-go="u/${fmt(r.unit)}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none"><span class="chevend">${ico('chev', 16)}</span>افتح الدرس</button>
+    <button class="btn full" data-unit="${Number(r.unit) || 1}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none"><span class="chevend">${ico('chev', 16)}</span>افتح الدرس</button>
   </div>`;
 }
 /* b179: غلطات الجمل (ترتيب/كتابة/قاعدة) بتتسجل بمفتاح الجملة ومش كلمة، فكانت بتعدّي في العدّاد
@@ -5133,7 +5147,7 @@ function screenBook() {
       <div class="card" style="margin-top:6px;padding:28px 18px;text-align:center">
         <div style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:var(--r-card);background:var(--success-soft);color:var(--success)">${ico('check', 28)}</div>
         <p style="font-weight:700;margin-top:12px;font-size:16px">الدفتر فاضي</p>
-        <p class="sub" style="margin-top:6px">كل مرة تغلط في كلمة — في الجلسة أو في أي درس أو اختبار — الكلمة تيجي هنا أوتوماتيك، وتخرج لوحدها بعد ${fmt(BOOK_GOAL)} إجابات صح ورا بعض.</p>
+        <p class="sub" style="margin-top:6px">كل مرة تغلط في كلمة — في الجلسة أو في أي درس أو اختبار — الكلمة تيجي هنا أوتوماتيك، وتخرج لوحدها بعد ${fmt(BOOK_GOAL)} إجابات صح — على أي يوم.</p>
         <button class="btn" data-go="words" style="margin-top:14px;width:100%">روح للكلمات وابدأ ${ico('arrow', 18)}</button>
       </div>
       ${bookSentenceRows()}
@@ -5158,12 +5172,13 @@ function screenBook() {
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:6px">
       <div><div class="h1">دفتر الأخطاء</div>
-        <div class="kbd" style="font-size:11px;margin-top:2px">${fmt(cur ? bookStreak(cur.id) : 0)} من ${fmt(BOOK_GOAL)} إجابات صح ورا بعض</div>
+        <div class="kbd" style="font-size:11px;margin-top:2px">${fmt(cur ? bookStreak(cur.id) : 0)} من ${fmt(BOOK_GOAL)} إجابات صح</div>
+        <div class="kbd" style="font-size:11px;margin-top:2px">${fmt(n)} كلمة في التمرين${(total - n) > 0 ? ` · ${fmt(total - n)} غلطات جمل في الدفتر` : ''} · ${fmt(total)} غلطة في الدفتر</div>
       </div>
       
     </div>
     ${cur ? drillHtml({
-      i: BOOKP.i, total: totalStart, attr: 'data-bopt', nextAttr: 'data-bnext',
+      i: BOOKP.i, total: totalStart, attr: 'data-bopt', nextAttr: 'data-bnext', countPrefix: 'السؤال',
       word: cur.en + wHint(cur), say: sayOf(cur), q: 'إيه معناها؟',
       opts: opts.map((o, k2) => ({ text: o, state: picked === null ? '' : (k2 === a.a ? 'good' : (picked === k2 ? 'bad' : '')), picked: picked === k2 })),
       locked: picked !== null, why,
@@ -6713,7 +6728,8 @@ function svSay(word) {
 
 function screenUnit(n) {
   const u = UNITS_N[n];
-  if (!u) return screenHome();
+  /* b272: رقم وحدة مش موجود ميرجعش صفحة بيضا ولا رئيسية — شاشة الكورسات */
+  if (!u) return screenSkills();
   if (!unitUnlocked(n)) {
     const prev = UNITS_N[n - 1];
     return `<div class="screen">
@@ -7186,12 +7202,15 @@ function drillAutoNext(fn) {
 function drillHtml(o) {
   const total = Math.max(1, +o.total || 1);
   const i = Math.max(0, Math.min(+o.i || 0, total - 1));
-  const segs = Array.from({ length: total }).map((_, k) => `<i class="${k < i ? 'on' : k === i ? 'cur' : ''}"></i>`).join('');
+  /* b272: ٥٦ سؤال كانوا بيعملوا ٥٦ شريحة ٤px = خط منقط مش شريط تقدّم — بنقصّها على ١٢ */
+  const segN = Math.min(total, 12);
+  const segF = Math.round((i / total) * segN);
+  const segs = Array.from({ length: segN }).map((_, k) => `<i class="${k < segF ? 'on' : k === segF ? 'cur' : ''}"></i>`).join('');
   const opts = o.opts || [];
   const locked = !!o.locked;
   return `<div class="dr">
     <div class="drbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${i + 1}">${segs}</div>
-    <div class="drcount">${fmt(i + 1)} من ${fmt(total)}${o.note ? ' · ' + o.note : ''}</div>
+    <div class="drcount">${o.countPrefix ? o.countPrefix + ' ' : ''}${fmt(i + 1)} من ${fmt(total)}${o.note ? ' · ' + o.note : ''}</div>
     <div class="drmid">
       <div class="drword${/[A-Za-z]/.test(String(o.word)) ? ' en' : ''}">${o.word}</div>
       ${o.say ? `<button class="drsay" aria-label="اسمع" data-say="${o.say}">${ico('vol', 20)}</button>` : ''}
@@ -20537,7 +20556,7 @@ function homeNext() {
   const mis = homeMistakeN();
   const todayN = S.days[todayKey()] || 0;
   if (due >= 5) return { go: 'review', fresh: 1, ic: 'brain', t: 'راجع ' + cnt(Math.min(due, 20), 'word'), why: 'عندك ' + cnt(due, 'word') + ' مستحقة النهاردة. المراجعة هي اللي بتثبّت اللي اتعلمته، ولو سيبتها بترجع تنسى.' };
-  if (mis >= 3) return { go: 'book', ic: 'check', t: 'كرّر غلطاتك', why: homeJoin(['فيه ' + cnt(mis, 'word') + ' بتغلط فيها', 'كل كلمة تطلع منها بعد ٣ إجابات صح ورا بعض']) };
+  if (mis >= 3) return { go: 'book', ic: 'check', t: 'كرّر غلطاتك', why: homeJoin(['فيه ' + cnt(mis, 'word') + ' بتغلط فيها', 'كل كلمة تطلع منها بعد ٣ إجابات صح']) };
   /* أضعف مهارة بنسبة صح حقيقية تيجي قبل أي حاجة تانية */
   let wk = null;
   try {
@@ -21348,7 +21367,7 @@ function wpSig(s) {
 /* الاحتياجات مرتّبة بالأهمية: دفتر الأخطاء ← أضعف مهارة ← المستحق النهاردة ← أقل مهارة اتشغلت عليها */
 function wpNeeds(s, skDone) {
   const need = [];
-  if (s.mis > 0) need.push({ t: 'كرّر غلطاتك (' + cnt(s.mis, 'word') + ')', go: 'book', why: 'كل كلمة تطلع بعد ٣ إجابات صح ورا بعض' });
+  if (s.mis > 0) need.push({ t: 'كرّر غلطاتك (' + cnt(s.mis, 'word') + ')', go: 'book', why: 'كل كلمة تطلع بعد ٣ إجابات صح' });
   if (s.weak && s.weak.acc < 70) need.push({ sk: s.weak.k, t: 'درس ' + SKMETA[s.weak.k].name, why: 'دقتك فيها ' + fmt(s.weak.acc) + '%' });
   if (s.due > 0) need.push({ t: 'راجع ' + cnt(Math.min(s.due, 20), 'word'), go: 'review', why: 'مستحقة النهاردة' });
   const order = ['listen', 'read', 'write', 'speak', 'grammar', 'pron', 'word'];
@@ -21442,10 +21461,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.545';
+const APP_VER = '5.546';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'dbef34f';
+const BUILD_SHA = '80d0612';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21472,8 +21491,9 @@ function hashOf(r) {
   if (r.name === 'sentunit') return '#/shelf/' + (Number(r.n) || 1);
   return '#/' + r.name;
 }
-function parseHash() {
-  const h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
+function parseHash(hIn) {
+  /* b272: بتقبل نص مسار كمان — كل زرار data-go مكتوب كمسار («u/12») بيعدي من هنا */
+  const h = decodeURIComponent(String(hIn != null ? hIn : (location.hash || '')).replace(/^#\/?/, ''));
   if (!h) return { name: 'home' };
   if (h === 'progress') return { name: 'progress' };
   /* 48: صفحات التابات كانت بتروح 404 على الريلود والرجوع — التابات نفسها لازم تتعرف من الهاش */
@@ -21662,6 +21682,8 @@ function renderCore() {
   else if (route.name === 'refs') html = screenRefs();
   else if (route.name === 'book') html = screenBook();
   else if (route.name === 'settings') html = screenSettings();
+  /* b272: أي راوت من غير renderer كان بيسيب #app فاضي — صفحة بيضا. دلوقتي بيروح ٤٠٤. */
+  if (!String(html || '').trim()) html = screenNotFound(route && route.name ? String(route.name) : '');
   /* b90: الكتابة ما تتقطعش — الرسم بيمسح الخانة اللي بتكتب فيها، فبناخد التركيز والقيمة ونرجّعهم بعد الرسم */
   const _foc = (() => {
     try {

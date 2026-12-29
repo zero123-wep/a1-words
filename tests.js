@@ -898,11 +898,14 @@ check('دفتر الأخطاء: مفيش تصدير ولا مسح يدوي ول�
 
 check('دفتر الأخطاء: ٣ صح على التوالي بتشيل الكلمة، والتمرين في نفس الشاشة', () => {
   assert(/e\.st = \(e\.st \|\| 0\) \+ 1;/.test(html), 'مفيش سلسلة صح متتالية');
-  assert(/const done = e\.st >= BOOK_GOAL;/.test(html), 'الخروج مش مربوط بالسلسلة');
-  assert(/st: 0 \}/.test(html), 'الغلط مش بيصفّر السلسلة');
+  /* b272: العقد الجديد — الخروج بعد ٣ إجابات صح على أي يوم، والخروج بيكتب شاهد حذف */
+  assert(/const done = e\.ok >= BOOK_GOAL;/.test(html), 'الخروج مش مربوط بعدد الإجابات الصح');
+  assert(/if \(done\) \{ bookDrop\(id\); return true; \}/.test(html), 'الخروج مش بيكتب شاهد حذف');
+  assert(/st: 0, ok: 0 \}/.test(html), 'الغلط مش بيصفّر العدّاد');
   assert(/function bookPractice/.test(html), 'مفيش تمرين في المكان');
   assert(/data-bnext/.test(html), 'مفيش انتقال للكارت اللي بعده في نفس الشاشة');
-  assert(html.indexOf('صح ورا بعض') >= 0, 'السلسلة مش ظاهرة على الشاشة');
+  assert(html.indexOf('إجابات صح — على أي يوم') >= 0, 'الشرط الجديد مش مكتوب على الشاشة');
+  assert(html.indexOf('صح ورا بعض') < 0, 'لسه بيعرض الشرط القديم «ورا بعض»');
   return 'تمرين في المكان + خروج أوتوماتيك';
 });
 
@@ -1494,7 +1497,8 @@ check('دفتر الأخطاء: «فاضل» و«التكرار من» من نف
 
 /* ---------- قوالب الأعداد ---------- */
 check('قوالب الأعداد: «X من Y إجابات صح ورا بعض» جملة كاملة، ومفيش «تكرارًا» منصوبة', () => {
-  assert(html.indexOf('من ${fmt(BOOK_GOAL)} إجابات صح ورا بعض') >= 0, 'قالب شريحة التكرار مش جملة');
+  assert(html.indexOf('من ${fmt(BOOK_GOAL)} إجابات صح') >= 0, 'قالب شريحة التكرار مش جملة');
+  assert(html.indexOf('إجابات صح ورا بعض') < 0, 'لسه فيه «ورا بعض» في الشاشة');
   assert(html.indexOf('تكرارًا') < 0, 'لسه فيه «تكرارًا» منصوبة في غير محلها');
   return 'الجملة كاملة · «تكرارًا» اتمسحت';
 });
@@ -6063,4 +6067,21 @@ check('b232/٦٩: مدة الجلسة بتقرّب لأقرب دقيقة — و�
   assert(r(90000) === 2, '٩٠ ثانية طلعت ' + r(90000));
   assert(r(20000) === 0, '٢٠ ثانية طلعت ' + r(20000));
   return '١٢٠٠٥٤→٢ · ٩٠٠٠٠→٢ · ٢٠٠٠٠→«أقل من دقيقة»';
+});
+
+check('b272: مفيش صفحة بيضا — كل مسار له renderer أو ٤٠٤، والدفتر بيخرج بعد ٣ صح على أي يوم', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* ١) data-go بقيمة مسار («u/12») كان بيتنفّذ كاسم راوت → مفيش renderer → شاشة فاضية */
+  assert(/if \(_gv\.indexOf\('\/'\) > -1\) \{ goPath\(_gv\); return; \}/.test(src), 'زرار المسار مش بيمشي على goPath');
+  assert(/function goPath\(p\) \{/.test(src), 'goPath مش موجودة');
+  assert(/const h = decodeURIComponent\(String\(hIn != null \? hIn : \(location\.hash \|\| ''\)\)/.test(src), 'parseHash مش بتقبل نص مسار');
+  /* ٢) حارس: أي html فاضي بيروح ٤٠٤ بدل شاشة بيضا */
+  assert(/if \(!String\(html \|\| ''\)\.trim\(\)\) html = screenNotFound\(/.test(src), 'مفيش حارس ضد الشاشة الفاضية');
+  /* ٣) وحدة مش موجودة → شاشة الكورسات */
+  assert(/if \(!u\) return screenSkills\(\);/.test(src), 'الوحدة الناقصة مش بترجع للكورسات');
+  /* ٤) الدفتر: الخروج بعد ٣ إجابات صح (على أي يوم) + شاهد حذف */
+  assert(/const done = e\.ok >= BOOK_GOAL;/.test(src), 'شرط الخروج مش بعدد الإجابات الصح');
+  assert(/if \(done\) \{ bookDrop\(id\); return true; \}/.test(src), 'الخروج مش بيكتب شاهد حذف');
+  assert(/if \(S\.bookDeleted\[id\] && Number\(S\.bookDeleted\[id\]\) >= seen\) return;/.test(fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8')), 'حارس السحب مش موجود في cloud.js');
+  return 'goPath + حارس ٤٠٤ + خروج الدفتر بشاهد حذف';
 });
