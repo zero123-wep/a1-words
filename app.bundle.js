@@ -2177,7 +2177,7 @@ function skillWeakest() {
   return { k: top.k, name: (SKMETA[top.k] || {}).name || top.k, id: nx ? nx.id : '', title: nx ? nx.title : '',
     need: top.need, cov: top.cov, acc: top.acc, days: top.days, wordsLeft: wordsLeft };
 }
-/* خلصت الكلمات = مفيش كلمة جديدة فاضلة أو دروس المفردات كلها خلصت */
+/* خلصت الكلمات = مفيش كلمة جديدة فاضلة أو دروس الكلمات كلها خلصت */
 function wordsFinished() {
   try { return WORDS.filter((w) => !S.words[w.id]).length === 0; } catch (e) { return false; }
 }
@@ -6525,7 +6525,7 @@ function finishRun() {
     else if (r.kind === 'review') { kind = 'session'; ref = 'review'; label = 'مراجعة كلمات'; }
     else { kind = 'session'; ref = 'daily'; label = 'جلسة يومية'; }
     if (typeof actLog === 'function') actLog(kind, { ref: ref, label: label, score: pct });
-    /* دروس المفردات/الوحدات بتتكتب في نفس جدول تقدّم الدروس اللي الشاشات بتقرا منه */
+    /* دروس الكلمات/الوحدات بتتكتب في نفس جدول تقدّم الدروس اللي الشاشات بتقرا منه */
     if ((r.kind === 'test' || (r.kind === 'drill' && r.sk === 'word')) && r.u) {
       if (!S.lp) S.lp = {};
       const key = 'word:' + r.u.n;   /* نفس شكل المفتاح اللي skillLessonList/lfProg بيقراه */
@@ -6553,7 +6553,7 @@ function finishRun() {
 }
 /* ================= أقسام المهارات ================= */
 const SKMETA = {
-  word: { name: 'المفردات', ic: 'layers', what: 'تحفظ الكلمة ومعناها ونطقها، وترجّعها من ذاكرتك بعد فترة.', lv: ['100 كلمة أساسية', '250 كلمة', '500 كلمة', '750 كلمة', 'كل البنك'] },
+  word: { name: 'الكلمات', ic: 'layers', what: 'تحفظ الكلمة ومعناها ونطقها، وترجّعها من ذاكرتك بعد فترة.', lv: ['100 كلمة أساسية', '250 كلمة', '500 كلمة', '750 كلمة', 'كل البنك'] },
   grammar: { name: 'القواعد', ic: 'brain', what: 'تختار الصيغة الصح في جملة كاملة، مش تحفظ قاعدة.', lv: ['الضمائر و to be', 'المضارع البسيط', 'الأسئلة والنفي', 'الماضي والمستقبل', 'حروف الجر والروابط'] },
   listen: { name: 'الاستماع', ic: 'vol', what: 'تسمع كلمة أو جملة وتحدد اللي سمعته.', lv: ['كلمة واحدة', 'جملة قصيرة', 'سؤال وجواب', 'حوار قصير', 'كلام طبيعي بسرعة'] },
   read: { name: 'القراءة', ic: 'book', what: 'تقرأ نص قصير وتجاوب على أسئلة منه.', lv: ['جملة واحدة', '3 جمل', 'فقرة قصيرة', 'إعلان أو إيميل', 'نص كامل'] },
@@ -7392,19 +7392,19 @@ function screenCourses() {
       <p class="sub" style="margin-top:8px">${fmt(pct)}٪ خلصت — ${cnt(T.n - T.done, 'lesson')} فاضلة</p>
       <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة'}</button>
     </div>
-    <div class="sect" style="margin:16px 0 8px"><span class="st">المسارات</span><span class="kbd">${fmt(wmCourses().length)} مسار</span></div>
-    <div class="col" style="gap:10px;padding-bottom:0">
+    <div class="sect" style="margin:22px 0 14px"><span class="st">المسارات</span><span class="kbd">${fmt(wmCourses().length)} مسار</span></div>
+    <div class="col" style="gap:14px;padding-bottom:0">
       ${wmCourses().map((c) => {
         const st = courseStats(c.key);
         if (!st.n) return '';
         const p2 = Math.round((st.done / st.n) * 100);
-        return `<button type="button" class="card" data-course="${c.key}" style="width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink);cursor:pointer">
+        return `<button type="button" class="card" data-course="${c.key}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink);cursor:pointer">
           <span class="wico" style="flex:none">${ico(c.ic, 18)}</span>
           <span style="flex:1;min-width:0">
             <b style="font-size:15px;display:block">${c.name}</b>
             <span class="kbd" style="font-size:12px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')} · ${cnt(st.ex, 'q')}</span>
-            <span class="wbar" style="margin-top:6px"><i style="width:${p2}%;background:var(--violet)"></i></span>
-            <span class="kbd" style="font-size:12px;margin-top:4px;display:block">التالي: ${blTitleHtml(st.next)}</span>
+            <span class="wbar" style="margin:var(--sp) 0;height:6px;border-radius:99px;display:block;background:var(--line)"><i style="display:block;height:6px;border-radius:99px;width:${p2}%;background:var(--violet)"></i></span>
+            <span class="kbd" style="font-size:13px;margin-top:var(--sp);display:block">التالي: ${blTitleHtml(st.next)}</span>
           </span>
           ${ico('chev', 14)}
         </button>`;
@@ -8333,7 +8333,7 @@ function screenSkillExplain(k, id) {
   const info = (id === 'video') ? { title: 'شرح ' + (m ? m.name : '') + ' بالفيديو', tag: 'فيديو قصير يشرح المهارة من الأول' } : lessonInfo(k, id);
   if (!info) return screenSkillLessons(k);
   /* أربع سكك منفصلة: شرح المهارة (عام) · شرح الكلمات · شرح القاعدة · استماع إنجليزي */
-  /* b395: 'word' (المفردات) كان ناقص من القايمة — فدروس الكلمات مكانت بتاخد كارت فيديو خالص */
+  /* b395: 'word' (الكلمات) كان ناقص من القايمة — فدروس الكلمات مكانت بتاخد كارت فيديو خالص */
   const skill = (k === 'word' || k === 'read' || k === 'listen' || k === 'write' || k === 'speak');
   const v = videoForLesson(k, id);                    /* قواعد/نطق/شاشة المهارة */
   const vv = skill ? vocabVideoForLesson(k, id) : null;
@@ -20742,7 +20742,7 @@ function screenGenStory() {
    ٣) حاجات محتاجة المنصة نفسها تتغير — بتتسجل في «مطلوبات» ومش بنقول «تم». */
 
 const SC_SECTIONS = { story: 'القصص', dict: 'الإملاء', talk: 'المحادثة', ask: 'اسأل أي حاجة' };
-const SC_SKILLS = { word: 'المفردات', grammar: 'القواعد', listen: 'الاستماع', read: 'القراءة', write: 'الكتابة', pron: 'النطق', speak: 'التحدث' };
+const SC_SKILLS = { word: 'الكلمات', grammar: 'القواعد', listen: 'الاستماع', read: 'القراءة', write: 'الكتابة', pron: 'النطق', speak: 'التحدث' };
 const SC_CAPS = {
   has: ['دروس في ٧ مهارات (٢٧٠ درس)', 'تصحيح إنتاجك بالقواعد + شرح من المدرّب', 'محادثة حرّة مع المدرّب', 'قصص قراءة مولّدة على مستواك', 'مراجعة متباعدة مرتبة بأخطائك', 'دفتر أخطاء', 'تقدم ومستويات', 'شغل أوفلاين كامل'],
   missing: ['مزامنة بين الأجهزة (مرفوض من صاحب المنصة)', 'حساب مستخدم', 'امتحانات شهادة معتمدة', 'صور داخل الدروس']
@@ -21211,10 +21211,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.693';
+const APP_VER = '5.695';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '40eb4a6e';
+const BUILD_SHA = 'af66f2a5';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -22002,7 +22002,7 @@ function bind() {
         S.days[today] = (S.days[today] || 0) + 1;
       }
     } catch (e) {}
-    /* b324: اختبار الموضوع كان بيسجل XP والكلمة بس — «تدريب محلول» ودقة المفردات مكانوش بيتحركوا */
+    /* b324: اختبار الموضوع كان بيسجل XP والكلمة بس — «تدريب محلول» ودقة الكلمات مكانوش بيتحركوا */
     try { skHit('word', ok); } catch (e) {}
     if (ok) {
       quiz.correct++; addXp(6); sfx('ok'); haptic(10);
@@ -22603,7 +22603,7 @@ try {
   window.addEventListener('error', (e) => noteErr('error', e && e.message, (e && e.filename ? e.filename.split('/').pop() : '') + ':' + (e && e.lineno ? e.lineno : '')));
   window.addEventListener('unhandledrejection', (e) => noteErr('promise', (e && e.reason && (e.reason.message || e.reason)) || 'rejection'));
   try { if (typeof CloudSync !== 'undefined' && CloudSync.startAutoFlush) CloudSync.startAutoFlush(); } catch (e) {}
-  /* تصحيح عدّاد دروس المفردات لو كان اتضاعف قبل 5.147 */
+  /* تصحيح عدّاد دروس الكلمات لو كان اتضاعف قبل 5.147 */
   try {
     if (S && S.lp && S.sk && S.sk.word) {
       const set = {}; Object.keys(S.lp).forEach((k) => { const m = /^word:u?(\d+)$/.exec(k); if (m) set[m[1]] = 1; });

@@ -7095,3 +7095,10 @@ check('b409: ترتيب مسارات المهارات تعلّمي (صفر → �
   assert(order.every((k) => cnt[k] > 0), 'مسار في القايمة مفيهوش حلقات في الداتا');
   return order.join(' → ') + ' · ' + total + ' حلقة';
 });
+
+check('b415: «المفردات» مش موجودة في الكود — التصميم القديم اتشال', () => {
+  const files = ['app.js', 'games.js', 'coach.js', 'cloud.js', 'head.html'];
+  const hits = files.filter((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').indexOf('المفردات') >= 0);
+  assert(hits.length === 0, '«المفردات» لسه في: ' + hits.join(' · '));
+  return 'صفر ذكر في ' + files.length + ' ملف';
+});
