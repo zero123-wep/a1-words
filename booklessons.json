@@ -21705,7 +21705,7 @@
      },
      {
       "kind": "fill",
-      "q": "The .......... want to eat.  (الضفدعة تريد أن تأكل.)",
+      "q": "The .......... wants to eat.  (الضفدعة تريد أن تأكل.)",
       "answer": "frog",
       "options": [
        "frog",
@@ -26896,7 +26896,7 @@
      {
       "q": "2. (do) .......... Meg sit on the chair? / Yes, ...........",
       "options": [],
-      "answer": "Yes, She does."
+      "answer": "Yes, she does."
      },
      {
       "q": "3. (be) .......... they students? / Yes, ...........",
@@ -31409,7 +31409,7 @@
     "title_ar": "Exercise — أكمل كما في المثال",
     "page": 5,
     "interactive": true,
-    "note": "الكتاب مطبوع فيه «The Answer» للبنود ٢–٥، والبند ١ محلول كمثال. الإجابات منقولة حرفيًا (وفيها «Amy» مقابل «Ammy» في السؤال زي الكتاب).",
+    "note": "الكتاب مطبوع فيه «The Answer» للبنود ٢–٥، والبند ١ محلول كمثال. الإجابات منقولة حرفيًا (وفيها «Amy» مقابل «Amy» في السؤال زي الكتاب).",
     "items": [
      {
       "q": "1. Johan is smart. / Marc is smarter than John. / Tom .......... (مثال محلول)",
@@ -31427,7 +31427,7 @@
       "answer": "The blue ball is smaller than the red ball. / The orange is the smallest."
      },
      {
-      "q": "4. Ammy is pretty. / Helen .......... Ammy. / Jenny ..........",
+      "q": "4. Amy is pretty. / Helen .......... Amy. / Jenny ..........",
       "options": [],
       "answer": "Helen is prettier than Amy. / Jenny is the prettiest."
      },
@@ -31454,7 +31454,7 @@
       "answer": "The blue ball is smaller than the red ball. / The orange is the smallest."
      },
      {
-      "q": "4. Ammy is pretty. / Helen .......... Ammy. / Jenny ..........",
+      "q": "4. Amy is pretty. / Helen .......... Amy. / Jenny ..........",
       "options": [],
       "answer": "Helen is prettier than Amy. / Jenny is the prettiest."
      },
@@ -31830,7 +31830,7 @@
      },
      {
       "kind": "type",
-      "q": "Ammy is pretty. / Helen .......... Ammy.",
+      "q": "Amy is pretty. / Helen .......... Amy.",
       "answer": "Helen is prettier than Amy."
      },
      {
@@ -34368,7 +34368,7 @@
       "answer": null
      },
      {
-      "q": "I have .......... cat. It's eyes are .......... . (yellow - gray - green - a gray - a green)",
+      "q": "I have .......... cat. Its eyes are .......... . (yellow - gray - green - a gray - a green)",
       "options": [],
       "answer": null
      },
@@ -34385,7 +34385,7 @@
       "answer": null
      },
      {
-      "q": "I have .......... cat. It's eyes are .......... . (yellow - gray - green - a gray - a green)",
+      "q": "I have .......... cat. Its eyes are .......... . (yellow - gray - green - a gray - a green)",
       "options": [],
       "answer": null
      },
@@ -35330,9 +35330,9 @@
       "answer": "I have a heart cookie. It's brown and white."
      },
      {
-      "q": "I have .......... cat. It's eyes are .......... .",
+      "q": "I have .......... cat. Its eyes are .......... .",
       "options": [],
-      "answer": "I have a gray cat. It's eyes are green."
+      "answer": "I have a gray cat. Its eyes are green."
      },
      {
       "q": "She has many .......... . They are .......... .",
@@ -35347,9 +35347,9 @@
       "answer": "I have a heart cookie. It's brown and white."
      },
      {
-      "q": "I have .......... cat. It's eyes are .......... .",
+      "q": "I have .......... cat. Its eyes are .......... .",
       "options": [],
-      "answer": "I have a gray cat. It's eyes are green."
+      "answer": "I have a gray cat. Its eyes are green."
      },
      {
       "q": "She has many .......... . They are .......... .",
@@ -35765,8 +35765,8 @@
      },
      {
       "kind": "type",
-      "q": "I have .......... cat. It's eyes are .......... .",
-      "answer": "I have a gray cat. It's eyes are green."
+      "q": "I have .......... cat. Its eyes are .......... .",
+      "answer": "I have a gray cat. Its eyes are green."
      },
      {
       "kind": "type",
