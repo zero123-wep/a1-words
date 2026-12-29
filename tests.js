@@ -5605,3 +5605,17 @@ check('b220/٥٤: جمل السؤال في بنك الكتابة بتنتهي ب
   assert(!bad.length, 'ناقص «؟»: ' + bad.slice(0, 3).join(' | '));
   return 'كل جمل السؤال مسقّفة';
 });
+
+/* ===== b221 ===== */
+check('b221/٥٥: الصوت المقفول بيقول السبب وبيoffer بديل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function audioWhy()') >= 0, 'مفيش دالة سبب');
+  const i = src.indexOf('function speak(');
+  const fn = src.slice(i, i + 700);
+  assert(fn.indexOf("return why === 'الصوت مقفول — افتحه من الإعدادات' ? 'off' : 'unsupported';") >= 0, 'speak مش بترجّع حالة');
+  assert(fn.indexOf("return 'ok';") >= 0, 'مفيش حالة نجاح');
+  assert(src.indexOf('data-lftext="1"') >= 0, 'مفيش بديل في خطوة الإملاء');
+  assert(src.indexOf('data-runtext="1"') >= 0, 'مفيش بديل في الاستماع');
+  assert(src.indexOf("toast(audioWhy() || 'الصوت مش شغال دلوقتي')") >= 0, 'الضغط على السماعة لسه صامت');
+  return 'سبب + بديل';
+});

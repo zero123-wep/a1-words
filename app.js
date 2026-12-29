@@ -1172,8 +1172,17 @@ function wEx(w) {
 }
 /* B10: التلميح («2nd» / «21» / «1,000») بيتعرض لوحده جنب الكلمة، مش ملزوق فيها */
 function wHint(w) { return (w && w.hint) ? ` <span class="whint" dir="ltr">${w.hint}</span>` : ''; }
+/* b221: ترجّع حالة — الصمت كان بيخلّي الطالب قدام سؤال مستحيل من غير أي رسالة */
+function audioWhy() {
+  try {
+    if (!('speechSynthesis' in window)) return 'المتصفح ده مش بيدعم الصوت';
+    if (!S.sound) return 'الصوت مقفول — افتحه من الإعدادات';
+    return '';
+  } catch (e) { return 'المتصفح ده مش بيدعم الصوت'; }
+}
 function speak(text, rate) {
-  if (!S.sound || !('speechSynthesis' in window)) return;
+  const why = audioWhy();
+  if (why) return why === 'الصوت مقفول — افتحه من الإعدادات' ? 'off' : 'unsupported';
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -1182,7 +1191,8 @@ function speak(text, rate) {
     if (!ENVOICE) ENVOICE = pickEnVoice();
     if (ENVOICE) u.voice = ENVOICE;
     speechSynthesis.speak(u);
-  } catch (e) {}
+    return 'ok';
+  } catch (e) { return 'error'; }
 }
 /* يقرا سلسلة جمل واحدة ورا التانية */
 function speakSeq(lines, rate, gap) {
@@ -5231,7 +5241,9 @@ function listenBody(it) {
   const r = RUN;
   return `<div class="run">
     <p class="q" style="font-size:13px;color:var(--muted)">اسمع واختار</p>
+    ${audioWhy() ? `<div class="kbd" style="margin-bottom:6px;line-height:1.7">${audioWhy()} — تقدر تعرض الجملة بدل ما تسمعها.</div>` : ''}
     <button class="spk big" aria-label="اسمع" data-say="${it.say}">${ico('vol', 22)}</button>
+    ${audioWhy() ? `<button class="btn ghost full" style="margin-top:8px" data-runtext="1">${ico('eye', 14)} اعرض الجملة</button>${r.showSay ? `<div class="en" dir="ltr" style="font-size:17px;font-weight:800;text-align:left;margin-top:8px">${escH(String(it.say || ''))}</div>` : ''}` : ''}
     <p class="q" dir="rtl" style="margin-top:12px">${bdi(String(it.q))}</p>
     <div class="opts">${it.opts.map((o, i) => {
       const cls = r.picked === null ? '' : i === it.a ? 'ok' : i === r.picked ? 'bad' : '';
@@ -13106,7 +13118,9 @@ function screenLFlow(k, id) {
     return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
       <div class="card" style="padding:var(--pad-card);margin-top:8px">
         <b style="font-size:14px">${st.ar}</b>
+        ${audioWhy() ? `<div class="kbd" style="margin-top:6px;line-height:1.7">${audioWhy()} — تقدر تعرض الجملة بدل ما تسمعها.</div>` : ''}
         <button class="spk big" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}" style="margin:12px auto 0;width:74px;height:74px" aria-label="اسمع">${ico('vol', 26)}</button>
+        ${audioWhy() ? `<button class="btn ghost full" style="margin-top:10px" data-lftext="1">${ico('eye', 14)} اعرض الجملة</button>${LF.showSay ? `<div class="en" dir="ltr" style="font-size:16px;font-weight:800;text-align:left;margin-top:8px">${escH(String(st.say || ''))}</div>` : ''}` : ''}
         <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.say).replace(/"/g, '&quot;')}">${ico('vol', 14)} اسمع تاني</button>
         <input id="lfIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب اللي سمعته…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res === true ? 'disabled' : ''} style="margin-top:12px">
         ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
@@ -18678,7 +18692,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.497';
+const APP_VER = '5.498';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -18962,7 +18976,12 @@ function bind() {
     lfIn.addEventListener('input', () => { if (LF) LF.typed = lfIn.value; });
     lfIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lfCheck(); } });
   }
-  app.querySelectorAll('[data-lfplay]').forEach((b) => b.addEventListener('click', () => speak(b.getAttribute('data-lfplay'), .85)));
+  app.querySelectorAll('[data-lfplay]').forEach((b) => b.addEventListener('click', () => {
+    const st = speak(b.getAttribute('data-lfplay'), .85);
+    if (st && st !== 'ok') toast(audioWhy() || 'الصوت مش شغال دلوقتي');
+  }));
+  app.querySelectorAll('[data-lftext]').forEach((b) => b.addEventListener('click', () => { LF.showSay = true; render(); }));
+  app.querySelectorAll('[data-runtext]').forEach((b) => b.addEventListener('click', () => { if (RUN) { RUN.showSay = true; render(); } }));
   app.querySelectorAll('[data-lfnext]').forEach((b) => b.addEventListener('click', () => lfNext()));
   app.querySelectorAll('[data-lfmic]').forEach((b) => b.addEventListener('click', () => aiSpeakInto('lfIn')));
   app.querySelectorAll('[data-gsnew]').forEach((x) => x.addEventListener('click', () => gsStart(true)));
