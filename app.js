@@ -8500,8 +8500,8 @@ function ytTickSave(key, pl, ended) {
     const dd = cur - last;
     let watched = Number(rec.watchedSec) || 0;
     if (dd > 0 && dd <= 2.5) watched += dd;
-    if (ended && dur) watched = Math.max(watched, dur);
-    const done = !!(rec.done || ended || (dur > 0 && watched >= dur - 3));
+    /* b436: ENDED مش بتفتح لوحدها — القرار من مجموع المشاهدة بس (كانت بتسجّل duration كامل) */
+    const done = !!(rec.done || (dur > 0 && watched >= dur - 3));
     vidSet(key, { watchedSec: Math.round(watched * 10) / 10, durationSec: dur, done: done, _last: cur });
   } catch (e) {}
 }
@@ -8727,7 +8727,14 @@ function screenSkillExplain(k, id) {
       <b style="font-size:13px">بعد ${vv ? 'شرح الكلمات' : (v ? 'الفيديو' : (gv ? 'شرح القاعدة' : (lv ? 'الاستماع' : 'الشرح')))}</b>
       <p class="kbd" style="margin-top:5px;line-height:1.8">${bdi((v && v.lbl) ? 'شوف الكليب للآخر، وبعدها ابدأ التدريب.' : ((v || vv || gv) ? 'شوف الفيديو للآخر، وبعدها ابدأ التدريب على المهارة نفسها.' : 'ابدأ التدريب على المهارة نفسها.'))}</p>
     </div>
-    <button class="btn primary full" style="margin-top:14px;padding:17px" ${id === 'video' ? `data-go="skill/${k}"` : `data-testme="${k}:${id}"`}>${ico('bolt', 17)} ابدأ التدريب</button>
+    ${(() => {
+      /* b436: زرار «ابدأ التدريب» كان بيفوت البوابة */
+      if (id === 'video') return `<button class="btn primary full" style="margin-top:14px;padding:17px" data-go="skill/${k}">${ico('bolt', 17)} ابدأ التدريب</button>`;
+      const _vg = vidGate(k, id);
+      return _vg.locked
+        ? `<button class="btn primary full" style="margin-top:14px;padding:17px" disabled aria-disabled="true" data-vgate="1" title="اتفرّج على الفيديو الأول">${ico('play', 17)} اتفرّج على الفيديو الأول</button>`
+        : `<button class="btn primary full" style="margin-top:14px;padding:17px" data-testme="${k}:${id}">${ico('bolt', 17)} ابدأ التدريب</button>`;
+    })()}
   </div>`;
 }
 
@@ -8818,6 +8825,8 @@ function explainBody(k, info) {
 
 /* ---------- اختبرني ---------- */
 function startSkillTest(k, id) {
+  /* b436: نفس شرط البوابة — الزرار مش المكان الوحيد اللي بيدخل التمرين */
+  try { if (vidGate(k, id).locked) { toast('اتفرّج على الفيديو الأول'); return; } } catch (e) {}
   if (k === 'grammar') return startLesson(id);
   const pl = planLesson(k, id);
   if (pl) {
@@ -8825,7 +8834,7 @@ function startSkillTest(k, id) {
     if (pool.length < 3) pool = drillPool(k);
     if (!pool.length) { toast('الدرس ده لسه بيتضاف'); return; }
     const steps = shuffleIn(pool).slice(0, Math.min(10, Math.max(4, pool.length)));
-    RUN = { kind: 'drill', sk: k, u: pl.units.length ? UNITS_N[pl.units[0]] : null, steps: steps, i: 0, ok: 0, picked: null, built: [], done: false };
+    RUN = { kind: 'drill', sk: k, lid: String(id), u: pl.units.length ? UNITS_N[pl.units[0]] : null, steps: steps, i: 0, ok: 0, picked: null, built: [], done: false };
     go('drill', { k: k });
     return;
   }
@@ -14784,6 +14793,15 @@ function routeLessonGate(r) {
       }
     }
     /* ٢) خطوة تمرين بعد الفيديو: نفس شرط البوابة */
+    if (r.name === 'drill') {
+      try {
+        const lid = (typeof RUN !== 'undefined' && RUN && RUN.kind === 'drill') ? String(RUN.lid || '') : '';
+        if (lid && String(r.k) === String(RUN.sk) && vidGate(r.k, lid).locked) {
+          return card('🎬 اتفرّج على الفيديو الأول', 'تمرين الدرس بيفتح بعد ما تشوف فيديوه للآخر.',
+            'شوف فيديو الدرس', 'exp/' + String(r.k || '') + '/' + lid);
+        }
+      } catch (e) {}
+    }
     if (r.name === 'lflow') {
       if (vidGate(r.k, r.id).locked) {
         return card('🎬 اتفرّج على الفيديو الأول', 'تمرين الدرس بيفتح بعد ما تشوف فيديوه للآخر.',
@@ -21621,7 +21639,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.709';
+const APP_VER = '5.710';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

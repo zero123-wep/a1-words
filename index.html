@@ -1651,6 +1651,8 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bbtn[disabled]{opacity:.45}
 /* b428: الزرار المعطّل رمادي زي «السابق» — البنفسجي الباهت كان بيتقري كأنه شغّال */
 .bbtn.primary[disabled]{background:var(--line);color:var(--muted);border-color:var(--line);box-shadow:none;opacity:1}
+/* b436: نفس القاعدة لأزرار .btn — الزرار المقفول مايبقاش بنفسجي */
+.btn.primary[disabled],.btn[disabled].primary{background:var(--line)!important;color:var(--muted)!important;border-color:var(--line)!important;box-shadow:none!important;opacity:1}
 /* b428: مشغّل الفيديو المتتبَّع — مفيش قاعدة كانت بتحدد مقاسه، فالـiframe كان بيتعرض شريط رفيع */
 .ytwrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--r-row);overflow:hidden;background:#000}
 .ytwrap>iframe,.ytwrap>.ytp{position:absolute;inset:0;width:100%!important;height:100%!important;border:0;display:block}.bwc{border:1px solid var(--line);border-radius:var(--r-row);padding:13px 14px;margin-bottom:9px;background:var(--surface);cursor:pointer}
@@ -2178,7 +2180,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=9d068996"></script>
-<script src="./app.bundle.js?v=9d068996"></script>
+<script src="./data.js?v=6df5a4f1"></script>
+<script src="./app.bundle.js?v=6df5a4f1"></script>
 </body>
 </html>

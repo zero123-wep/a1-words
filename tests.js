@@ -7219,3 +7219,16 @@ check('b427/b428: البوابة في الريندر — مش على الزرا�
   assert(a.indexOf("blUnlocked('zero', id)") > 0, 'قايمة كلمات الحلقات مش مقفولة');
   return 'حارس ريندر · راوت bl · راوت lflow · مشغّل متتبَّع · قايمتين';
 });
+
+check('b436: ENDED مش بتفتح لوحدها + «ابدأ التدريب» و#/drill محروسين', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(a.indexOf('if (ended && dur) watched = Math.max(watched, dur);') < 0, 'ENDED لسه بتساوي duration');
+  const i = a.indexOf('function ytTickSave(');
+  const seg = a.slice(i, i + 1400);
+  assert(seg.indexOf('ended ||') < 0, 'ENDED لسه بتفتح لوحدها');
+  assert(seg.indexOf('watched >= dur - 3') > 0, 'شرط آخر ٣ ثواني مش موجود في الحفظ');
+  assert(a.indexOf("try { if (vidGate(k, id).locked) { toast('اتفرّج على الفيديو الأول'); return; } } catch (e) {}") > 0, 'startSkillTest مش محروس');
+  assert(a.indexOf("if (r.name === 'drill')") > 0 && a.indexOf('RUN.lid') > 0, 'راوت drill مش محروس');
+  assert(a.indexOf('اتفرّج على الفيديو الأول</button>') > 0, 'زرار «ابدأ التدريب» مش مقفول');
+  return 'ENDED محسوبة · زرار الشرح مقفول · drill محروس';
+});
