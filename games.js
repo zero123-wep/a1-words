@@ -378,10 +378,9 @@ try {
     e.stopPropagation();
     const word = b.getAttribute('data-reveal') || '';
     const say = document.getElementById('gzsay') || document.getElementById('gzsay2') || document.getElementById('gzsay3');
-    if (say) {
-      say.classList.add('revealed');
-      say.innerHTML = '<span class="en" dir="ltr" style="font-size:18px;font-weight:800">' + word.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</span>';
-    }
+    if (!say) return;                    /* b364: مفيش زرار سماع = مانلمسش أي حاجة */
+    say.classList.add('revealed');
+    say.innerHTML = '<span class="en" dir="ltr" style="font-size:18px;font-weight:800">' + word.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</span>';
     b.remove();
   }, true);
 } catch (e) {}
@@ -412,7 +411,8 @@ setInterval(() => {
     if (b && !b.children.length && route && route.name === 'game') {
       const k = GZ.k;
       GZ.over = false;
-      if (k === 'boss') gzBossNext(); else if (k === 'rain') gzRainNext(); else if (GAMES[k]) gzStart(k);
+      GZ.rebuilt = 0;
+      try { gzStart(k); } catch (e) { gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">حصلت مشكلة في الشاشة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); }
     }
   } catch (e) {}
 }, 1500);

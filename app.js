@@ -11288,13 +11288,17 @@ function screenStoryEp(n) {
     <div class="qbar"><i style="width:${Math.round((SEP.qi / e.q.length) * 100)}%"></i></div>
     <div class="run" style="margin-top:14px">
       <p class="q" dir="rtl">${q.q}</p>
-      ${q.opts ? `<div class="opts">${q.opts.map((o, i) => {
-        const cls = SEP.picked === null ? '' : i === q.a ? 'ok' : i === SEP.picked ? 'bad' : '';
-        return `<button class="opt ${cls}" data-storyans="${i}" dir="auto" ${SEP.picked !== null ? 'disabled' : ''}>${o}</button>`;
-      }).join('')}</div>` : `<p class="kbd" style="margin-top:2px">${q.hint || 'اكتب إجابتك بالإنجليزي بكلماتك'}</p>
+      ${q.opts ? (() => {
+        /* b365: خلط الاختيارات وقت العرض — قبل كده الصح كان أول اختيار دايمًا */
+        const order = storyOptOrder(q);
+        return `<div class="opts">${order.map((oi, pos) => {
+          const cls = SEP.picked === null ? '' : pos === SEP.right ? 'ok' : pos === SEP.picked ? 'bad' : '';
+          return `<button class="opt ${cls}" data-storyans="${pos}" dir="auto" ${SEP.picked !== null ? 'disabled' : ''}>${q.opts[oi]}</button>`;
+        }).join('')}</div>`;
+      })() : `<p class="kbd" style="margin-top:2px">${q.hint || 'اكتب إجابتك بالإنجليزي بكلماتك'}</p>
         <input id="storyIn" class="dictin en" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="إجابتك…" value="${(SEP.typed || '').replace(/"/g, '&quot;')}" ${SEP.picked !== null ? 'disabled' : ''}>
         ${SEP.picked === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-storysend>${ico('check', 16)} تحقق</button>` : ''}`}
-      ${SEP.picked !== null ? `<div class="fb ${SEP.picked === q.a ? 'ok' : 'bad'}"><b>${SEP.picked === q.a ? 'صح ✓' : (q.opts ? 'غلط' : 'شوف المثال')}</b>${SEP.picked === q.a ? '' : `<span class="fbline">${q.opts ? 'الصح: ' + q.opts[q.a] : 'مثال للإجابة:'}</span>${!q.opts && q.model ? `<span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}`}</div>` : ''}
+      ${SEP.picked !== null ? `<div class="fb ${SEP.picked === SEP.right ? 'ok' : 'bad'}"><b>${SEP.picked === SEP.right ? 'صح ✓' : (q.opts ? 'غلط' : 'شوف المثال')}</b>${SEP.picked === SEP.right ? '' : `<span class="fbline">${q.opts ? 'الصح: ' + q.opts[q.a] : 'مثال للإجابة:'}</span>${!q.opts && q.model ? `<span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}`}</div>` : ''}
       ${SEP.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-storynext="1">${last ? 'شوف النتيجة' : 'التالي'}</button>` : ''}
     </div>
   </div>`;
@@ -11302,6 +11306,20 @@ function screenStoryEp(n) {
 
 function storyTextHtml(e) { return tapText(e.text, e.gloss || []); }
 
+/* ترتيب اختيارات السؤال الحالي — ثابت للسؤال الواحد ومختلف بين الأسئلة */
+function storyOptOrder(q) {
+  try {
+    const n = (q && q.opts) ? q.opts.length : 0;
+    if (!n) return [];
+    const sig = String(SEP.qi) + ':' + String(q.q || '').slice(0, 40) + ':' + n;
+    if (SEP.ordSig === sig && SEP.ord) { SEP.right = SEP.ord.indexOf(Number(q.a) || 0); return SEP.ord; }
+    const idx = q.opts.map((x, i) => i);
+    shuffle(idx);
+    SEP.ord = idx; SEP.ordSig = sig;
+    SEP.right = idx.indexOf(Number(q.a) || 0);
+    return idx;
+  } catch (e) { return (q && q.opts || []).map((x, i) => i); }
+}
 function storyStart(n) { SEP = { n: n, phase: 'read', qi: 0, picked: null, ok: 0, gloss: null, typed: '' }; go('storyep', { n: n }); }
 function storySend() {
   const e = STORY.filter((x) => x.n === SEP.n)[0];
@@ -11322,7 +11340,7 @@ function storySend() {
   } else {
     ok = ansOk(txt, q);
   }
-  SEP.picked = ok ? (q.opts ? q.a : 0) : -1;
+  SEP.picked = ok ? (q.opts ? (SEP.right != null ? SEP.right : q.a) : 0) : -1;
   if (ok) { SEP.ok++; skHit('read', true); addXp(5); sfx('ok'); } else skHit('read', false);
   render();
 }
@@ -11330,7 +11348,7 @@ function storyAnswer(i) {
   const e = STORY.filter((x) => x.n === SEP.n)[0];
   const q = e.q[SEP.qi];
   SEP.picked = i;
-  if (i === q.a) { SEP.ok++; skHit('read', true); addXp(4); }
+  if (i === (SEP.right != null ? SEP.right : q.a)) { SEP.ok++; skHit('read', true); addXp(4); }
   else skHit('read', false);
   render();
 }
@@ -20880,7 +20898,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.635';
+const APP_VER = '5.637';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20894,6 +20912,7 @@ function hashOf(r) {
   if (r.name === 'play') return '#/play';
   if (r.name === 'game') return '#/game/' + encodeURIComponent(r.k || 'match');
   if (r.name === 'skills') return '#/skills';
+  if (r.name === 'course') return '#/course/' + encodeURIComponent(r.key || '');   /* b364: الراوت كان بيتكتب #/skills فبيروح للرئيسية */
   if (r.name === 'skill' || r.name === 'skilllessons') return '#/skill/' + r.k;
   if (r.name === 'skilllesson') return '#/sk/' + r.k + '/' + r.id;
   if (r.name === 'explain') return '#/exp/' + r.k + '/' + r.id;
