@@ -6152,3 +6152,85 @@ check('b273: الترقيم والحالة مش بيحكموا — مُطبِّ�
   assert(api.writeMissLine('I am from Cairo', 'I am from Cairo') === '', 'الجملة الصح طلعت فيها غلطة');
   return '١٦ شكل · صفر رفض · «he» ← «it»';
 });
+
+/* ---------- b296: لوحات «القاعدة» ---------- */
+check('b296: كل لوحة «قاعدة» ليها نصها هي — مفيش لوحة فاضية ولا لوحة بتاخد نص لوحة تانية', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const BOOKL = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const code = 'const BOOKL=' + JSON.stringify(BOOKL) + ';const BOOKV={};\n'
+    + ['bookLessonList', 'bookLesson', '_boT', '_boKeep', '_boExtrasNotes', 'boOtherText', 'bookPanels'].map((n) => grabFn(src, n)).join('\n');
+  const api = new Function(code + '; return { bookPanels: bookPanels, bookLesson: bookLesson, boOtherText: boOtherText };')();
+  let empty = [], seen = 0;
+  Object.keys(BOOKL).forEach((id) => {
+    const L = api.bookLesson(id);
+    api.bookPanels(id).forEach((p) => {
+      if (p.kind !== 'other') return;
+      seen++;
+      const sec = (L.sections || [])[p.idx] || {};
+      if (!String(api.boOtherText(L, sec, p.oIdx) || '').trim()) empty.push(id + ':' + p.idx);
+    });
+  });
+  assert(!empty.length, 'لوحات قاعدة من غير نص: ' + empty.slice(0, 6).join(' · '));
+  /* القديم كان بيرجع لـextras[0] فلوحتين كانوا بياخدوا نفس النص — الفحص ده بيمسك الرجوع ده */
+  const oldText = (L, panel) => {
+    const sec = (L.sections || [])[panel.idx] || {};
+    const ex = (L.extras || [])[panel.oIdx >= 0 ? panel.oIdx : panel.idx] || (L.extras || [])[panel.idx] || {};
+    return String(sec.content || sec.note || ex.note || ex.content || '').trim();
+  };
+  let diff = 0, oldEmpty = 0;
+  Object.keys(BOOKL).forEach((id) => {
+    const L = api.bookLesson(id);
+    api.bookPanels(id).forEach((p) => {
+      if (p.kind !== 'other') return;
+      const sec = (L.sections || [])[p.idx] || {};
+      const now = String(api.boOtherText(L, sec, p.oIdx) || '').trim();
+      const was = oldText(L, p);
+      if (!was) oldEmpty++;
+      if (was !== now) diff++;
+    });
+  });
+  assert(diff > 0, 'الطريقة الجديدة بتطلع نفس القديمة — الفحص مش بيمسك حاجة');
+  assert(oldEmpty > 0, 'الطريقة القديمة مكانت بتسيب لوحات فاضية — الفحص مش بيمسك العيب');
+  return seen + ' لوحة قاعدة · صفر فاضية';
+});
+
+check('b296: الرد المطبوع بيتعرض قبل خانة الإجابة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/const replyHtml = _rep \?/.test(src), 'سطر «الرد:» مش موجود في الكود');
+  assert(src.indexOf('${replyHtml}${itExHtml}') >= 0, 'سطر «الرد:» مش قبل خانة الإجابة');
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const withReply = [];
+  Object.keys(d).forEach((id) => (d[id].exercises || []).forEach((ex, n) => (ex.items || []).forEach((it, i) => {
+    if (String(it.given_reply || '').trim()) withReply.push(id + '|' + n + '|' + i);
+  })));
+  assert(withReply.length > 0, 'مفيش بنود فيها given_reply في البيانات');
+  return withReply.length + ' بند بيعرض «الرد:»';
+});
+
+check('b296: عدّاد اللوحة بيعدّ القسم الحالي مش الحلقة كلها', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('const _nSec = (ex.items || []).length;') >= 0, 'عدّاد القسم مش موجود');
+  assert(src.indexOf("cnt(_nSec, 'q')") >= 0, 'السطر لسه بيعدّ الحلقة كلها');
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const L = d['reading-9'];
+  const total = (L.exercises || []).reduce((a, e) => a + (e.items || []).length, 0);
+  const sec = ((L.exercises || [])[4].items || []).length;
+  assert(sec < total, 'القسم مش أصغر من الحلقة — الفحص مش بيفرق');
+  return 'reading-9: القسم ٥ · الحلقة ' + total;
+});
+
+check('b296: كروت الكلمات بالترتيب — الكلمة المكررة بتطلع كارت لوحدها', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const body = grabFn(src, 'bookPanelBody');
+  const wordsBranch = body.slice(body.indexOf("if (k === 'words')"), body.indexOf("if (k === 'sentences')"));
+  assert(/\(L\.words \|\| \[\]\)\.map\(/.test(wordsBranch), 'الكروت مش متولّدة من كل عناصر words');
+  assert(!/new Map\(|\.reduce\(/.test(wordsBranch), 'فيه دمج للكروت بمفتاح');
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const w = d['zero-24'].words || [];
+  const by = {};
+  w.forEach((x) => { const k = String(x.en || '').toLowerCase(); (by[k] = by[k] || []).push(String(x.ar || '')); });
+  const dup = Object.keys(by).filter((k) => by[k].length > 1);
+  assert(dup.length > 0, 'مفيش كلمة مكررة في zero-24 — الفحص مش بيمسك حاجة');
+  assert(dup.some((k) => new Set(by[k]).size > 1), 'التكرار كله بنفس المعنى');
+  return 'zero-24: ' + w.length + ' كارت · ' + dup.length + ' كلمة مكررة بمعاني مختلفة';
+});

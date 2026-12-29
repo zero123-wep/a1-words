@@ -834,6 +834,9 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 .side-extra{display:none}
 .stages{display:flex;gap:6px;flex:1}
 @media (min-width:1024px){.screen.run{max-width:780px;margin-inline:auto}}
+/* b296: كارت الكلمة على الشاشة العريضة كان بعرض ١٠٨٦ بكسل — الكلمة في أقصى الشمال والمعنى في أقصى اليمين.
+   الكارت اتحدّد بعرض مقروء والنص كله اترصّ على جنب واحد. */
+@media (min-width:1024px){.bwc{width:100%;max-width:620px;margin-left:auto;margin-right:auto}}
 /* b96: شاشات التمرين كانت تسيب ٥١٪ من الشاشة فاضي تحت الكارت — الكارت بيتوزّع لتحت بدل الفراغ */
 .screen.lfscr{display:flex;flex-direction:column;min-height:calc(100dvh - 188px)}
 .screen.lfscr>*:last-child{margin-top:auto}
@@ -1624,7 +1627,7 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bbtn{flex:1;height:50px;min-height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .bbtn.primary{background:linear-gradient(140deg,#8B7CFF,#4B3AE0);color:#fff;border-color:transparent}
 .bbtn[disabled]{opacity:.45}.bwc{border:1px solid var(--line);border-radius:var(--r-row);padding:13px 14px;margin-bottom:9px;background:var(--surface);cursor:pointer}
-.bwf{display:flex;flex-direction:column;gap:3px}
+.bwf{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
 .bwen{font-size:16px;font-weight:800;color:var(--ink)}
 .bwar{font-size:13px;font-weight:600;color:var(--ink2)}
 .bwhint{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px}
@@ -1675,6 +1678,8 @@ html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 /* b283: الكارت كان بيقع في نص الشاشة (margin-top:auto) — الصفحة تبدأ من فوق والكارت ياخد طول محتواه */
 .bscr .bcard{flex:0 0 auto;display:flex;flex-direction:column;margin-top:0}
 .bnotel{unicode-bidi:isolate;text-align:start;margin:2px 0}
+/* b296: «٥» في ١٢٫٥ بكسل بتتقري «٠» — سطر عدد الأسئلة اتكبّر شوية */
+.bnote.bqcount{font-size:14px;font-weight:800;color:var(--ink)}
 /* b287: اسم المتكلم في الحوار — أصغر وأهدى من السطر، وفوقه */
 .bwho{display:block;font-size:11.5px;font-weight:800;color:var(--ink3);margin-bottom:2px}
 /* b293: شارة صوت الحرف على كارت الكلمة */

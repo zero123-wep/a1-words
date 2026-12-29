@@ -730,7 +730,7 @@
     "count": 1,
     "page": 1,
     "interactive": false,
-    "content": "This: (هذا - هذه) للمفرد القريب · That: (ذلك - تلك) للمفرد البعيد. | This is a … (هذا/هذه تكون …) · This … (هذا/هذه الـ…) | That is a … (ذلك/تلك تكون …) · That … (ذلك/تلك الـ…)"
+    "content": "This: (هذا - هذه) للمفرد القريب · That: (ذلك - تلك) للمفرد البعيد.\nThis is a … (هذا/هذه تكون …) · This … (هذا/هذه الـ…)\nThat is a … (ذلك/تلك تكون …) · That … (ذلك/تلك الـ…)"
    },
    {
     "kind": "sentences",
@@ -935,7 +935,7 @@
     "count": 1,
     "page": 1,
     "interactive": false,
-    "content": "These: (هؤلاء) للجمع القريب · Those: (أولئك) للجمع البعيد. | These are … (هؤلاء يكونوا …) · These … (هؤلاء الـ…) | Those are … (أولئك يكونوا …) · Those … (أولئك الـ…)"
+    "content": "These: (هؤلاء) للجمع القريب · Those: (أولئك) للجمع البعيد.\nThese are … (هؤلاء يكونوا …) · These … (هؤلاء الـ…)\nThose are … (أولئك يكونوا …) · Those … (أولئك الـ…)"
    },
    {
     "kind": "sentences",
@@ -1185,7 +1185,7 @@
     "count": 1,
     "page": 1,
     "interactive": false,
-    "content": "التكوين: يتكون من (am - is - are): I am · He/She/It is · You/We/They are. | الاستخدام: يُستخدم verb to be قبل (الاسم - الصفة - الرقم - الضمير - حرف الجر)."
+    "content": "التكوين: يتكون من (am - is - are): I am · He/She/It is · You/We/They are.\nالاستخدام: يُستخدم verb to be قبل (الاسم - الصفة - الرقم - الضمير - حرف الجر)."
    },
    {
     "kind": "sentences",
@@ -1199,7 +1199,7 @@
     "count": 1,
     "page": 3,
     "interactive": false,
-    "content": "النفي: نضع not بعد (am - is - are). | Tip: (isn't) أو (aren't) للنفي العادي — (is not) أو (are not) للتأكيد على معنى النفي."
+    "content": "النفي: نضع not بعد (am - is - are).\nTip: (isn't) أو (aren't) للنفي العادي — (is not) أو (are not) للتأكيد على معنى النفي."
    },
    {
     "kind": "exercise",
@@ -1414,7 +1414,7 @@
     "count": 1,
     "page": 2,
     "interactive": false,
-    "content": "الإجابة بـ (نعم): Yes, I am happy. · Yes, I am. · Yes. | الإجابة بـ (لا): No, I am not happy. · No, I am not. · No. | الاختصارات: I'm · He's · She's · It's · You're · We're · They're · isn't · aren't."
+    "content": "الإجابة بـ (نعم): Yes, I am happy. · Yes, I am. · Yes.\nالإجابة بـ (لا): No, I am not happy. · No, I am not. · No.\nالاختصارات: I'm · He's · She's · It's · You're · We're · They're · isn't · aren't."
    },
    {
     "kind": "sentences",
@@ -2838,7 +2838,8 @@
     "title_ar": "القاعدة",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "إذا جاءت الصفة في آخر الجملة لا نضع أي أداة\nShe is beautiful. = هي جميلة.\nإذا جاءت الصفة قبل الموصوف نضع (a-an-the)\nShe is a beautiful girl. = هي فتاة جميلة.\nإذا كان الموصوف جمع لا نضع أي أداة\nThey are beautiful girls. = انهم فتيات جميلات."
    },
    {
     "kind": "sentences",
@@ -3024,7 +3025,8 @@
     "title_ar": "القاعدة",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "أسماء معدودة (Countable Nouns): a cat ← cats\nأسماء غير معدودة (Uncountable Nouns): cheese · butter\nأسماء أعلام (Proper Nouns): هي أسماء الدول، المحافظات، الأشخاص، الجبال، المحيطات والأنهار... وهكذا — Facebook · Steve Jobs · Mount Everest · Egypt\nأسماء متقلبة: a chicken / chickens (الطيور) · chicken (اللحم)"
    },
    {
     "kind": "sentences",
@@ -3037,7 +3039,8 @@
     "title_ar": "كيف تميز الاسم",
     "count": 1,
     "page": 3,
-    "interactive": false
+    "interactive": false,
+    "content": "كيف تميز الاسم إذا كان معدود أو غير معدود؟\nضع رقم قبل الاسم واقرأ الجملة، إذا كانت الجملة معناها واضح إذاً الاسم معدود. إذا كانت الجملة معناها غير واضح، إذاً الاسم غير معدود.\n5 قطط ✓ معدود · 5 ذكاء ✗ غير معدود\nالاسم المعدود له مفرد وله جمع، إذا كان مفرد نضع قبله أداة (a-an).\nالاسم الغير معدود لا نضع له أي أداة.\nالاسم العلم لا نضع له أي أداة وأول حرف يكون كبير مثل Google.\nالاسم المتقلب على حسب المعنى."
    },
    {
     "kind": "exercise",
@@ -3277,7 +3280,8 @@
     "title_ar": "القواعد",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "الأصل في الجمع هو إضافة صوت (سسس).\nالقاعدة العمومية للجمع نضيف (s): tree ← trees · game ← games\nالاسم ينتهي بصوت (s-sh-ch-x-z) نضيف es: bus ← buses · dish ← dishes · church ← churches · fox ← foxes · quiz ← quizzes\nلاحظ أن كلمة stomach جمعها stomachs لأنها لا تنتهي بصوت (ch).\nالاسم ينتهي بحرف (o) نضيف s- es أو الاثنين: piano ← pianos · buffalo ← buffalos - buffaloes · potato ← potatoes"
    }
   ],
   "words": [
@@ -3445,7 +3449,8 @@
     "title_ar": "القاعدة",
     "count": 1,
     "page": 3,
-    "interactive": false
+    "interactive": false,
+    "content": "السؤال\nHow many للسؤال عن العدد: How many friends do you have? = كم صديق لديك؟\nHow much للسؤال عن الكمية: How much rice? = كم كمية الرز؟\nالجمل المنفية\nHe doesn't have any money. = هو لا يمتلك أي مال.\nI didn't tell anyone. = لم أخبر أي أحد.\nHe doesn't know some of the people in this room. = هو لا يعرف بعض الأشخاص في هذه الغرفة."
    }
   ],
   "words": [],
@@ -3562,7 +3567,8 @@
     "title_ar": "صفات الملكية",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "My = الخاص بي: This is my laptop. = هذا حاسوبي المحمول.\nYour = الخاص بك: Give me your money. = أعطني أموالك.\nHis = الخاص به: That is his car. = تلك سيارته.\nHer = الخاص بها: Is this her new phone? = هل هذا هاتفها الجديد؟\nIts = الخاص به (غير العاقل): The elephant uses its trunk to drink. = الفيل يستخدم خرطومه للشرب.\nOur = الخاص بنا: Our school is small. = مدرستنا صغيرة.\nYour = الخاص بكم: This is your classroom. = هذا فصلكم.\nTheir = الخاص بهم: Their car is very fast. = سيارتهم سريعة جداً."
    },
    {
     "kind": "sentences",
@@ -3707,14 +3713,16 @@
     "title_ar": "ضمائر المفعول به",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "Me = ما يعود علي: He loves me. = هو يحبني.\nYou = ما يعود عليك: She sings for you. = هي تغني من أجلك.\nHim = ما يعود عليه: She loves him. = هي تحبه.\nHer = ما يعود عليها: He helps her. = هو يساعدها.\nIt = ما يعود عليه/عليها (غير العاقل): He feeds it. = هو يطعمه/يطعمها.\nYou = ما يعود عليكم: He teaches you. = هو يعلمكم.\nUs = ما يعود علينا: Mike loves us. = مايك يحبنا.\nThem = ما يعود عليهم: She will sing for them. = هي سوف تغني من أجلهم."
    },
    {
     "kind": "other",
     "title_ar": "الضمائر المنعكسة",
     "count": 1,
     "page": 2,
-    "interactive": false
+    "interactive": false,
+    "content": "Myself = نفسي: I did it myself. = فعلتها بنفسي.\nYourself = نفسك: You will cut yourself. = سوف تجرح نفسك.\nHimself = نفسه: The president himself was here. = الرئيس بنفسه (شخصياً) كان هنا.\nHerself = نفسها: She talks to herself. = هي تتحدث مع نفسها.\nItself = نفسه/نفسها (غير عاقل): The monster itself told her. = الوحش بنفسه أخبرها.\nYourselves = أنفسكم: Don't put yourselves at risk. = لا تعرضوا أنفسكم للمخاطرة.\nOurselves = أنفسنا: We take care of ourselves. = نحن نعتني بأنفسنا.\nThemselves = أنفسهم: They talk to themselves. = هم يتحدثون مع أنفسهم."
    },
    {
     "kind": "sentences",
@@ -4020,6 +4028,1862 @@
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
  },
+ "zero-16": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 16,
+  "title_ar": "الطقس",
+  "book_pages": [
+   61,
+   64
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   61,
+   64
+  ],
+  "video": {
+   "videoId": "NDuK8lpN-mI",
+   "url": "https://www.youtube.com/watch?v=NDuK8lpN-mI",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كورس كامل من البداية الى الاحتراف : الحلقة 16",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "للإخبار عن الطقس",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "للإخبار عن درجة الحرارة",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "Like للسؤال عن الوصف",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الطقس",
+    "count": 9,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "السؤال عن الطقس",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الطقس",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "السؤال عن درجة الحرارة",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "للإخبار عن درجة الحرارة",
+    "count": 6,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الطقس",
+    "count": 2,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 5,
+    "page": 4
+   }
+  ],
+  "words": [
+   {
+    "en": "Sunny",
+    "ar": "مشمس"
+   },
+   {
+    "en": "Mostly sunny",
+    "ar": "مشمس أغلب الوقت"
+   },
+   {
+    "en": "Partly sunny",
+    "ar": "مشمس جزئياً"
+   },
+   {
+    "en": "Cloudy",
+    "ar": "غائم/معتم"
+   },
+   {
+    "en": "Mostly cloudy",
+    "ar": "غائم أغلب الوقت"
+   },
+   {
+    "en": "Partly cloudy",
+    "ar": "غائم جزئياً"
+   },
+   {
+    "en": "Foggy",
+    "ar": "ضبابي"
+   },
+   {
+    "en": "Windy",
+    "ar": "ملئ بالرياح"
+   },
+   {
+    "en": "Stormy",
+    "ar": "عاصف"
+   },
+   {
+    "en": "Rainy",
+    "ar": "ممطر"
+   },
+   {
+    "en": "Snowy",
+    "ar": "ملئ بالثلج"
+   },
+   {
+    "en": "Thunder",
+    "ar": "صوت الرعد"
+   },
+   {
+    "en": "Lightning",
+    "ar": "البرق"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "What is the weather like?",
+    "ar": "ما أخبار الجو؟"
+   },
+   {
+    "en": "What is the weather like today?",
+    "ar": "ما أخبار الجو اليوم؟"
+   },
+   {
+    "en": "How is the weather?",
+    "ar": "كيف حال الجو؟"
+   },
+   {
+    "en": "What is the temperature today?",
+    "ar": "ما هي درجة الحرارة اليوم؟"
+   },
+   {
+    "en": "It is thirty degrees.",
+    "ar": "إنها ثلاثين درجة مئوية."
+   },
+   {
+    "en": "It is about thirty degrees.",
+    "ar": "إنها حوالي ثلاثين درجة مئوية."
+   },
+   {
+    "en": "It's hot today.",
+    "ar": "الجو حار اليوم."
+   },
+   {
+    "en": "It's baking hot.",
+    "ar": "الجو حار (للمبالغة)."
+   },
+   {
+    "en": "It's cold today.",
+    "ar": "الجو بارد اليوم."
+   },
+   {
+    "en": "It's freezing cold.",
+    "ar": "الجو بارد (للمبالغة)."
+   },
+   {
+    "en": "It's pouring with rain.",
+    "ar": "إنها تمطر بغزارة."
+   },
+   {
+    "en": "It's raining cats and dogs.",
+    "ar": "إنها تمطر بغزارة."
+   },
+   {
+    "en": "Kids are usually scared by thunder.",
+    "ar": "الأطفال في العادة يخافون من صوت الرعد."
+   },
+   {
+    "en": "2000 people are killed by lightning every year.",
+    "ar": "2000 شخص يقتلون بالبرق كل عام."
+   },
+   {
+    "en": "There is not a cloud in the sky.",
+    "ar": "ليس هناك سحابة واحدة في السماء."
+   },
+   {
+    "en": "What is he like?",
+    "ar": "ما وصفه؟ ما شكله؟ سواء كانت صفات جسدية أو شخصية."
+   },
+   {
+    "en": "What does he like?",
+    "ar": "ماذا يحب؟"
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "نضع it دائماً للإخبار عن الطقس."
+   },
+   {
+    "note": "نضع it دائماً للإخبار عن درجة الحرارة."
+   },
+   {
+    "note": "Like تستخدم أحياناً للسؤال عن الوصف."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "تصحيح مطبعي: جملة «It's freezing cold.» ترجمتها في الكتاب «الدور بارد (للمبالغة)» والأصل «الجو بارد (للمبالغة)» — اتصحّحت."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-17": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 17,
+  "title_ar": "المطعم",
+  "book_pages": [
+   65,
+   69
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   65,
+   69
+  ],
+  "video": {
+   "videoId": "qQAgJxSSnbw",
+   "url": "https://www.youtube.com/watch?v=qQAgJxSSnbw",
+   "title": "كورس شامل لتعلم اللغة الإنجليزية من الصفر للمبتدئين كورس كامل من البداية إلى الاحتراف : الحلقة 17",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "الفرق بين Booking و Reservation",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الحجز",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Booking و Reservation",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "أنواع المطاعم",
+    "count": 6,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "المقبلات",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "محادثة الحجز في المطعم",
+    "count": 8,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "داخل المطعم",
+    "count": 6,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "Allergy",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "pig",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "وقت الطلب",
+    "count": 4,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "درجات استواء اللحم",
+    "count": 5,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "مشاكل الطلب",
+    "count": 7,
+    "page": 5
+   }
+  ],
+  "words": [
+   {
+    "en": "Booking / Reservation",
+    "ar": "حجز"
+   },
+   {
+    "en": "Book / Reserve",
+    "ar": "يحجز"
+   },
+   {
+    "en": "Booked / Reserved",
+    "ar": "محجوز"
+   },
+   {
+    "en": "Restaurant",
+    "ar": "مطعم"
+   },
+   {
+    "en": "Cafeteria",
+    "ar": "مكان به مأكولات ولكن الزبون يقوم بخدمة نفسه"
+   },
+   {
+    "en": "Diner",
+    "ar": "مطعم صغير (استراحة)"
+   },
+   {
+    "en": "Pub",
+    "ar": "خمارة - حانة"
+   },
+   {
+    "en": "Pizzeria / Pizza restaurant / Pizza place",
+    "ar": "مطعم البيتزا"
+   },
+   {
+    "en": "Steakhouse",
+    "ar": "مطعم (متخصص في شرائح اللحم)"
+   },
+   {
+    "en": "Appetizers",
+    "ar": "المقبلات (فاتوحات شهية)"
+   },
+   {
+    "en": "Starters",
+    "ar": "المقبلات (فاتوحات شهية)"
+   },
+   {
+    "en": "Rare",
+    "ar": "نيء (غير مستوي إلا قليلاً)"
+   },
+   {
+    "en": "Medium Rare",
+    "ar": "بين النيء والمتوسط"
+   },
+   {
+    "en": "Medium",
+    "ar": "متوسط الاستواء"
+   },
+   {
+    "en": "Medium Well",
+    "ar": "أقرب للاستواء التام"
+   },
+   {
+    "en": "Well Done",
+    "ar": "مستوي تماماً"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "Book a flight ticket.",
+    "ar": "يحجز تذكرة طيران."
+   },
+   {
+    "en": "Book a hotel room.",
+    "ar": "يحجز غرفة فندقية."
+   },
+   {
+    "en": "This ticket will be reserved for you for 48 hours.",
+    "ar": "هذه التذكرة ستكون محجوزة لك لمدة 48 ساعة."
+   },
+   {
+    "en": "zAmericanEnglish restaurant",
+    "ar": "مطعم zAmericanEnglish"
+   },
+   {
+    "en": "This is Ibrahim, how can I help you?",
+    "ar": "معك إبراهيم، كيف أساعدك؟"
+   },
+   {
+    "en": "Hi Ibrahim, I want to make a reservation.",
+    "ar": "مرحباً إبراهيم، أريد أن أعمل حجزاً."
+   },
+   {
+    "en": "Do you have any free tables?",
+    "ar": "هل لديكم أي طاولات فاضية؟"
+   },
+   {
+    "en": "For how many people?",
+    "ar": "لكم شخص؟"
+   },
+   {
+    "en": "A table for three, please.",
+    "ar": "طاولة لثلاثة أشخاص، من فضلك."
+   },
+   {
+    "en": "For what time?",
+    "ar": "لأي وقت؟"
+   },
+   {
+    "en": "Tomorrow at 5 o'clock.",
+    "ar": "غداً في الساعة الخامسة."
+   },
+   {
+    "en": "I have a reservation for Mohamed.",
+    "ar": "لدي حجز باسم محمد."
+   },
+   {
+    "en": "- Can I get your anything?",
+    "ar": "هل أحضر لك أي شيء؟"
+   },
+   {
+    "en": "- Are you ready to order?",
+    "ar": "هل أنت مستعد للطلب؟"
+   },
+   {
+    "en": "What is this dish?",
+    "ar": "ما هذا الطبق (الأكلة)؟"
+   },
+   {
+    "en": "- I am allergic to fish.",
+    "ar": "لدي حساسية تجاه السمك."
+   },
+   {
+    "en": "I am vegetarian.",
+    "ar": "أنا نباتي."
+   },
+   {
+    "en": "I don't eat pork.",
+    "ar": "أنا لا آكل لحم الخنزير."
+   },
+   {
+    "en": "I will take this.",
+    "ar": "سآخذ هذا."
+   },
+   {
+    "en": "I will have this.",
+    "ar": "سأحصل على هذا."
+   },
+   {
+    "en": "I am in a hurry, how long will it take?",
+    "ar": "أنا مستعجل، كم المدة التي ستستغرقها."
+   },
+   {
+    "en": "This is not my order.",
+    "ar": "هذا ليس طلبي."
+   },
+   {
+    "en": "This food is cold.",
+    "ar": "الأكل بارد."
+   },
+   {
+    "en": "This food is salty.",
+    "ar": "الأكل مالح."
+   },
+   {
+    "en": "Is my order on the way?",
+    "ar": "هل طلبي في الطريق إلي؟"
+   },
+   {
+    "en": "Excuse me / Check, please.",
+    "ar": "عذراً / الحساب، من فضلك."
+   },
+   {
+    "en": "Excuse me / The bill, please.",
+    "ar": "عذراً / الفاتورة، من فضلك."
+   },
+   {
+    "en": "Can I pay by card?",
+    "ar": "هل استطيع الدفع بالبطاقة الائتمانية."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "نستخدم booking أو reservation إذا كان هناك حجز لا يمكن أن ندفعه مسبقاً."
+   },
+   {
+    "note": "Allergy = الحساسية"
+   },
+   {
+    "note": "pig = خنزير"
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "ترجمات مكتوبة عندنا (مش مطبوعة في الكتاب): سطور المحادثة في صفحة 2، و«Can I get your anything?» و«Are you ready to order?» و«Excuse me / Check, please.» و«Excuse me / The bill, please.»",
+   "درجات استواء اللحم (Rare … Well Done) مطبوعة بالإنجليزي بس — الترجمات العربية بتاعتنا.",
+   "«Can I get your anything?» مطبوعة كده في الكتاب (المقصود «Can I get you anything?») — سيبتها زي ما هي."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-18": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 18,
+  "title_ar": "الناس المحيطين بك",
+  "book_pages": [
+   70,
+   73
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   70,
+   73
+  ],
+  "video": {
+   "videoId": "l51hYjeR-K8",
+   "url": "https://www.youtube.com/watch?v=l51hYjeR-K8",
+   "title": "دورة شاملة لتعلم اللغة الإنجليزية من الصفر للمبتدئين: من البداية إلى الاحتراف - الحلقة 18",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "sentences",
+    "title_ar": "كيف تعرفه",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "I admire her",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Admire",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "Admire",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Admire",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الناس المحيطين بك",
+    "count": 8,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "زميل العمل",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "fight (over/about)",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "زميل السكن",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "In-law",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "In-law",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الطبقات",
+    "count": 3,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الخطوبة",
+    "count": 2,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الخطوبة",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الفرح",
+    "count": 2,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الفرح",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "العريس",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الزواج",
+    "count": 3,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الزواج",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأعداء",
+    "count": 3,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الأعداء",
+    "count": 2,
+    "page": 4
+   }
+  ],
+  "words": [
+   {
+    "en": "Admire",
+    "ar": "يعجب بـ"
+   },
+   {
+    "en": "Admirer",
+    "ar": "معجب"
+   },
+   {
+    "en": "Colleague",
+    "ar": "صديق العمل/المهنة"
+   },
+   {
+    "en": "Workmate",
+    "ar": "صديق العمل"
+   },
+   {
+    "en": "Coworker / Co-worker",
+    "ar": "صديق العمل"
+   },
+   {
+    "en": "Classmate",
+    "ar": "زميل الفصل"
+   },
+   {
+    "en": "Schoolmate",
+    "ar": "زميل المدرسة"
+   },
+   {
+    "en": "Teammate",
+    "ar": "زميل الفريق"
+   },
+   {
+    "en": "Roommate",
+    "ar": "زميل الغرفة"
+   },
+   {
+    "en": "...mate",
+    "ar": "زميل..."
+   },
+   {
+    "en": "In-law",
+    "ar": "صهر - نسيب"
+   },
+   {
+    "en": "Lower class",
+    "ar": "الطبقة الفقيرة"
+   },
+   {
+    "en": "Middle class",
+    "ar": "الطبقة المتوسطة"
+   },
+   {
+    "en": "Upper class",
+    "ar": "الطبقة الغنية"
+   },
+   {
+    "en": "Fiancé",
+    "ar": "خطيب"
+   },
+   {
+    "en": "fiancée",
+    "ar": "خطيبة"
+   },
+   {
+    "en": "Bride",
+    "ar": "العروسة"
+   },
+   {
+    "en": "Bridegroom",
+    "ar": "العريس"
+   },
+   {
+    "en": "Wife",
+    "ar": "الزوجة"
+   },
+   {
+    "en": "Spouse",
+    "ar": "أحد الزوجين"
+   },
+   {
+    "en": "Husband",
+    "ar": "الزوج"
+   },
+   {
+    "en": "Enemy",
+    "ar": "عدو"
+   },
+   {
+    "en": "Foe",
+    "ar": "عدو (كلمة رسمية)"
+   },
+   {
+    "en": "Opponent",
+    "ar": "خصم"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "How do you know Jack?",
+    "ar": "كيف تعرف جاك؟"
+   },
+   {
+    "en": "Jack is just an acquaintance.",
+    "ar": "جاك هو فقط مجرد شخص أعرفه."
+   },
+   {
+    "en": "I admire your courage.",
+    "ar": "أنا معجب بشجاعتك."
+   },
+   {
+    "en": "I admire her.",
+    "ar": "أنا معجب بها."
+   },
+   {
+    "en": "I just want to sit here and admire this view.",
+    "ar": "أنا فقط أردت أن اجلس هنا وأعجب بهذا المنظر."
+   },
+   {
+    "en": "She keeps receiving letters from secret admirers.",
+    "ar": "هي تستمر في تلقي الرسائل من معجبين سريين."
+   },
+   {
+    "en": "Dave and his coworker usually fight over the air-conditioner.",
+    "ar": "ديف وزميله عادة يتشاجران بسبب التكييف."
+   },
+   {
+    "en": "My old roommate was very friendly but my current one is aloof.",
+    "ar": "زميلي السابق في الغرفة كان صديق جداً ولكن زميل السكن الحالي إنطوائي."
+   },
+   {
+    "en": "I am from middle class family but my in-laws are really rich.",
+    "ar": "أنا من عائلة متوسطة ولكن نسابي أغنياء جداً."
+   },
+   {
+    "en": "His fiancée is very smart. She is a programmer.",
+    "ar": "خطيبته ذكية جداً. إنها مبرمجة."
+   },
+   {
+    "en": "The groom is sad because the bride didn't kiss him. They are cute.",
+    "ar": "العريس حزين لأن العروسة لم تقبله. إنهم لطفاء."
+   },
+   {
+    "en": "She lives in the UK on a spouse visa.",
+    "ar": "هي تعيش في المملكة المتحدة على تأشيرة الزوج."
+   },
+   {
+    "en": "Friend or foe.",
+    "ar": "عدو ولا حبيب/صديق."
+   },
+   {
+    "en": "Who said opponents can't be friends?",
+    "ar": "من قال أن الخصوم لا يمكن أن يكونوا أصدقاء."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "I admire her = I have a crush on her"
+   },
+   {
+    "note": "fight (over/about) = يتشاجر على"
+   },
+   {
+    "note": "العريس = bridegroom أو groom"
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "ترجمات مكتوبة عندنا: «The groom is sad because the bride didn't kiss him. They are cute.» (مفيش ترجمة مطبوعة تحتها)."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-19": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 19,
+  "title_ar": "الجغرافيا",
+  "book_pages": [
+   74,
+   78
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   74,
+   78
+  ],
+  "video": {
+   "videoId": "80tPPnffuMM",
+   "url": "https://www.youtube.com/watch?v=80tPPnffuMM",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كورس كامل من البداية الى الاحتراف : الحلقة 19",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الكون",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الكائنات الفضائية",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "Believe",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "Believe in",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المجرات",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "that",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الشمس والكواكب",
+    "count": 4,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "النظام الشمسي",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الشمس والكواكب",
+    "count": 4,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المريخ",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "that مع Nasa says",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجبال",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "اسم الجبل",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "أسماء جبال",
+    "count": 3,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الهضبة",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الصحراء",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الشلالات",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الزلازل",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "القارات",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "other",
+    "title_ar": "agree on",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الجغرافيا",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "العاصمة",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "other",
+    "title_ar": "What is the capital of...?",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "قارات العالم",
+    "count": 6,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "قارات العالم",
+    "count": 2,
+    "page": 5
+   },
+   {
+    "kind": "other",
+    "title_ar": "city / town",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الدولة والمدينة",
+    "count": 3,
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "القرية",
+    "count": 2,
+    "page": 5
+   },
+   {
+    "kind": "other",
+    "title_ar": "(the Egypt)",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Universe",
+    "ar": "الكون"
+   },
+   {
+    "en": "Alien",
+    "ar": "كائن فضائي"
+   },
+   {
+    "en": "Galaxy",
+    "ar": "مجرة"
+   },
+   {
+    "en": "Planet",
+    "ar": "كوكب"
+   },
+   {
+    "en": "Geography",
+    "ar": "الجغرافيا"
+   },
+   {
+    "en": "Sun",
+    "ar": "الشمس"
+   },
+   {
+    "en": "Solar",
+    "ar": "الشمسي"
+   },
+   {
+    "en": "Solar system",
+    "ar": "النظام الشمسية"
+   },
+   {
+    "en": "Solar energy",
+    "ar": "الطاقة الشمسية"
+   },
+   {
+    "en": "Outer space",
+    "ar": "الفضاء الخارجي"
+   },
+   {
+    "en": "Earth",
+    "ar": "الأرض"
+   },
+   {
+    "en": "Moon",
+    "ar": "القمر"
+   },
+   {
+    "en": "Mars",
+    "ar": "المريخ"
+   },
+   {
+    "en": "Mountain",
+    "ar": "جبل"
+   },
+   {
+    "en": "Mount Everest",
+    "ar": "جبل إيفرست"
+   },
+   {
+    "en": "Table Mountain",
+    "ar": "جبل الطاولة"
+   },
+   {
+    "en": "Mount Fuji",
+    "ar": "جبل فوجي"
+   },
+   {
+    "en": "Hill",
+    "ar": "تل - هضبة"
+   },
+   {
+    "en": "Desert",
+    "ar": "الصحراء"
+   },
+   {
+    "en": "Waterfall",
+    "ar": "شلال مياه"
+   },
+   {
+    "en": "Earthquake",
+    "ar": "زلزال - هزه أرضية"
+   },
+   {
+    "en": "Continent",
+    "ar": "قارة"
+   },
+   {
+    "en": "Capital",
+    "ar": "عاصمة"
+   },
+   {
+    "en": "North America",
+    "ar": "أمريكا الشمالية"
+   },
+   {
+    "en": "South America",
+    "ar": "أمريكا الجنوبية"
+   },
+   {
+    "en": "Europe",
+    "ar": "أوروبا"
+   },
+   {
+    "en": "Africa",
+    "ar": "أفريقيا"
+   },
+   {
+    "en": "Asia",
+    "ar": "آسيا"
+   },
+   {
+    "en": "Australia",
+    "ar": "أستراليا"
+   },
+   {
+    "en": "Antarctica",
+    "ar": "القارة القطبية"
+   },
+   {
+    "en": "Eurasia",
+    "ar": "أوراسيا أوروبا و آسيا"
+   },
+   {
+    "en": "Country",
+    "ar": "دولة"
+   },
+   {
+    "en": "City / Town",
+    "ar": "مدينة"
+   },
+   {
+    "en": "Village",
+    "ar": "قرية"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "Some people think we're not alone in the universe.",
+    "ar": "بعض الناس يعتقدون أننا لسنا بمفردنا في الكون."
+   },
+   {
+    "en": "My friends believe in aliens but I know they're not real.",
+    "ar": "أصدقائي يؤمنون بالكائنات الفضائية ولكنني أعرف أنهم غير حقيقيين."
+   },
+   {
+    "en": "They say that galaxies have millions of planets.",
+    "ar": "هم يقولون أن المجرات بها ملايين الكواكب."
+   },
+   {
+    "en": "Geography was not my favorite school subject.",
+    "ar": "الجغرافيا لم تكن مادتي الدراسية المفضلة."
+   },
+   {
+    "en": "Do you know the names of the planets in our solar system?",
+    "ar": "هل تعرف أسماء الكواكب في نظامنا الشمسي."
+   },
+   {
+    "en": "Nasa says Mars has two moons.",
+    "ar": "ناسا تقول أن المريخ له قمران."
+   },
+   {
+    "en": "Everest is the tallest mountain in the world.",
+    "ar": "إيفرست هو الجبل الأطول في العالم."
+   },
+   {
+    "en": "His house is on the hill, it has a good view.",
+    "ar": "منزله على الهضبة، لديه منظر جيد."
+   },
+   {
+    "en": "A ship in the desert! Strange but cool.",
+    "ar": "سفينة في الصحراء! غريب ولكن رائع."
+   },
+   {
+    "en": "Waterfall jumping is extremely dangerous.",
+    "ar": "رياضة القفز من الشلالات هي خطيرة للغاية."
+   },
+   {
+    "en": "Buildings in Japan swing during earthquake.",
+    "ar": "المباني في اليابان تتأرجح (تهتز) أثناء الزلزال."
+   },
+   {
+    "en": "People can't agree on the number of continents in the world.",
+    "ar": "الناس لا يستطيعون الاتفاق على عدد القارات في العالم."
+   },
+   {
+    "en": "Cairo is the capital of Egypt.",
+    "ar": "القاهرة هي عاصمة مصر."
+   },
+   {
+    "en": "You can take the boy out of the village, but you can't take the village out of the boy.",
+    "ar": "يمكنك أن تخرج الولد من القرية ولكن لا يمكنك إخراج القرية من الولد."
+   },
+   {
+    "en": "You can take the boy out of Egypt, but you can't take Egypt out of the boy.",
+    "ar": "المصري هيفضل مصر في أي مكان."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "Believe = يصدق\nI believe you. = أنا أصدقك."
+   },
+   {
+    "note": "Believe in = يؤمن بـ\nI believe in you. = أنا أؤمن بك.\nDo you believe in magic? = هل تؤمن بالسحر؟"
+   },
+   {
+    "note": "لا يوجد فرق سواء استخدمت that أو لا."
+   },
+   {
+    "note": "هنا يمكننا أن نقول (Nasa says that Mars has two moons) لا يوجد فرق سواء استخدمنا that أو لا."
+   },
+   {
+    "note": "اسم الجبل يليه كلمة Mountain\nاسم الجبل يسبقه كلمة Mount\nولكننا لا نملك التسمية (سوف نقول اسم الجبل مثل اسمه العلمي)"
+   },
+   {
+    "note": "agree on = يتفق على"
+   },
+   {
+    "note": "What is the capital of...? = ما هي عاصم...؟"
+   },
+   {
+    "note": "مدينة city / town\nولكننا لا نملك التسمية (سوف نقول اسم المدينة مثل اسمها الرسمي)"
+   },
+   {
+    "note": "ثنوية (the Egypt): كانت سهو في المونتاج"
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "ترجمات مكتوبة عندنا: أسماء الجبال (Mount Everest / Table Mountain / Mount Fuji) مطبوعة بالإنجليزي بس، والترجمة العربية بتاعتنا."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-20": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 20,
+  "title_ar": "المشاعر",
+  "book_pages": [
+   79,
+   83
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   79,
+   83
+  ],
+  "video": {
+   "videoId": "86GViC7Hi44",
+   "url": "https://www.youtube.com/watch?v=86GViC7Hi44",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كورس كامل من البداية الى الاحتراف : الحلقة 20",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Careful",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Cautious",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Curious",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Curiosity",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Innocent",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Optimistic",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Pessimistic",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Aggressive",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "Aggression",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Satisfied",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Dissatisfied",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Arrogant",
+    "count": 2,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Exhausted",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "other",
+    "title_ar": "exhausted",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Exhausting",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Frustrated",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Frustration",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Awful",
+    "count": 2,
+    "page": 5
+   },
+   {
+    "kind": "other",
+    "title_ar": "awful",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "المشاعر",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Disappointed",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "other",
+    "title_ar": "disappointed in",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Disappointed",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "other",
+    "title_ar": "disappointed with/by",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Disappointed",
+    "count": 1,
+    "page": 5
+   }
+  ],
+  "words": [
+   {
+    "en": "Careful",
+    "ar": "حذر"
+   },
+   {
+    "en": "Cautious",
+    "ar": "محتاط (هناك حاسس أو خوف)"
+   },
+   {
+    "en": "Curious",
+    "ar": "فضولي - لديه فضول"
+   },
+   {
+    "en": "Curiosity",
+    "ar": "الفضول"
+   },
+   {
+    "en": "Innocent",
+    "ar": "بريء - ضحية"
+   },
+   {
+    "en": "Optimistic",
+    "ar": "متفائل"
+   },
+   {
+    "en": "Pessimistic",
+    "ar": "متشائم"
+   },
+   {
+    "en": "Aggressive",
+    "ar": "عنيف - عدواني"
+   },
+   {
+    "en": "Satisfied",
+    "ar": "راض"
+   },
+   {
+    "en": "Dissatisfied",
+    "ar": "غير راض"
+   },
+   {
+    "en": "Arrogant",
+    "ar": "متكبر - مغرور"
+   },
+   {
+    "en": "Exhausted",
+    "ar": "متعب - مرهق (فعل)"
+   },
+   {
+    "en": "Exhausting",
+    "ar": "متعب - مرهق (صفة)"
+   },
+   {
+    "en": "Frustrated",
+    "ar": "محيط - مستشيط غضباً"
+   },
+   {
+    "en": "Frustration",
+    "ar": "غضب عامر بالاستحاطة غضباً"
+   },
+   {
+    "en": "Awful",
+    "ar": "سيئ - شنيع"
+   },
+   {
+    "en": "Disappointed",
+    "ar": "خائب الأمل"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "Johnny is a very careful man, especially when doing business.",
+    "ar": "جوني رجل حذر جداً وخصوصاً عند ممارسة الأعمال التجارية."
+   },
+   {
+    "en": "I'm very careful with my words when talking to my boss.",
+    "ar": "أنا حذر في كلماتي عند التحدث مع مديري."
+   },
+   {
+    "en": "Johnny is a very cautious man, especially when doing business.",
+    "ar": "جوني رجل محتاط جداً وخصوصاً عند ممارسة الأعمال التجارية."
+   },
+   {
+    "en": "I'm very cautious with my words when talking to my boss.",
+    "ar": "أنا محتاط في كلماتي عند التحدث مع مديري."
+   },
+   {
+    "en": "My son is always curious.",
+    "ar": "إبني لديه فضول دائماً."
+   },
+   {
+    "en": "I was curious to see her reaction to the gift.",
+    "ar": "كان عندي فضول لرؤية رد فعلها على الهدية."
+   },
+   {
+    "en": "Curiosity killed the cat.",
+    "ar": "الفضول قتل القطة."
+   },
+   {
+    "en": "I don't know if the prisoner is guilty or innocent.",
+    "ar": "أنا لا أعرف إذا كان السجين مدنباً أم بريئاً."
+   },
+   {
+    "en": "Many innocent people are killed everyday.",
+    "ar": "الكثير من الناس الأبرياء يقتلون كل يوم."
+   },
+   {
+    "en": "I don't care what others think. I'm optimistic.",
+    "ar": "لا أهتم بما يعتقده الآخرون. أنا متفائل."
+   },
+   {
+    "en": "Stop this pessimistic thinking and start to see the good things.",
+    "ar": "أوقف هذا التفكير المتشائم وابدأ في رؤية الأشياء الجيدة."
+   },
+   {
+    "en": "My neighbor's dog is very aggressive.",
+    "ar": "كلب جاري عدواني جداً."
+   },
+   {
+    "en": "Our customers are very satisfied with our service.",
+    "ar": "زبائنا راضون جداً عن خدماتنا."
+   },
+   {
+    "en": "Can I see the manager? I'm very dissatisfied with the food.",
+    "ar": "هل يمكنني رؤية المدير؟ أنا مستاء جداً من الطعام."
+   },
+   {
+    "en": "Be arrogant with arrogant people. This is the only language they respect.",
+    "ar": "كن متكبراً مع المتكبرين. هذه هي اللغة الوحيدة التي يحترمونها."
+   },
+   {
+    "en": "Trump is one of the most arrogant people in the world.",
+    "ar": "ترامب هو واحد من أكثر الناس تكبراً في العالم."
+   },
+   {
+    "en": "One day you will have a president who looks like this corn cob",
+    "ar": "في يوم ما سيكون لديكم رئيس يشبه لوج الذرة هذا"
+   },
+   {
+    "en": "I'm too exhausted, I'll just sleep here.",
+    "ar": "أنا مرهق جداً، سأنام هنا فحسب."
+   },
+   {
+    "en": "Travelling is always exhausting for kids.",
+    "ar": "السفر دائماً مرهق للأطفال."
+   },
+   {
+    "en": "Jim Carrey's frustrated face makes me laugh.",
+    "ar": "وجه جيم كاري الغاضب يجعلني أضحك."
+   },
+   {
+    "en": "My reaction to Jim Carrey's frustration.",
+    "ar": "رد فعلي تجاه غضب جيم كاري الشديد."
+   },
+   {
+    "en": "Man, this food is awful!",
+    "ar": "هذا الطعام سيئ للغاية."
+   },
+   {
+    "en": "Please stop singing, you have an awful voice.",
+    "ar": "أرجوك توقف عن الغناء، لديك صوت سيئ جداً."
+   },
+   {
+    "en": "What happened? Why are you so disappointed?",
+    "ar": "ماذا حدث؟ لماذا أنت خائب الأمل؟"
+   },
+   {
+    "en": "I thought you were a good man. I'm disappointed in you.",
+    "ar": "كنت أظنك رجل جيد. لقد خاب أملي فيك."
+   },
+   {
+    "en": "Mary is disappointed with the weather today.",
+    "ar": "ماري تشعر بخيبة الأمل في الجو اليوم."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "Aggression = العنف - العدوان"
+   },
+   {
+    "note": "exhausted = very tired"
+   },
+   {
+    "note": "awful = extremely bad"
+   },
+   {
+    "note": "disappointed in (إذا كان سبب خائبة الأمل شخص)"
+   },
+   {
+    "note": "disappointed with/by (إذا كان سبب خائبة الأمل شيء)"
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "تصحيح مطبعي: «Can I see the manger?» في الكتاب والأصل «manager» — اتصحّحت.",
+   "«One day you will have a president who looks like this corn cob» مطبوعة من غير نقطة في الآخر — سبتها زي ما هي."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
  "grammar-13": {
   "course": "القواعد",
   "course_key": "grammar",
@@ -4047,7 +5911,8 @@
     "title_ar": "القاعدة",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "لتكوين أي سؤال في اللغة الإنجليزية دائماً نقدم الفعل المساعد. مثال: This is ... / Is this ...?\nالشيء الذي نسأل عنه يأتي مباشرةً بعد أداة الاستفهام.\nExamples\nWhose chair is this? = لمن هذا الكرسي؟\nWhose child is this? = لمن هذا الطفل؟\nWhose car is this? = لمن هذه السيارة؟\nWhose pen is this? = لمن هذا القلم؟\nWhose birds are these? = لمن هؤلاء الطيور؟\nWhose hat is that? = لمن تلك القبعة؟"
    },
    {
     "kind": "sentences",
@@ -4396,14 +6261,16 @@
     "title_ar": "الاستخدام والتكوين",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "هو زمن حاضر احداثه لا تحصل الآن.\nالاستخدام — حقيقة: The sun rises in the east. = تشرق الشمس من الشرق.\nالاستخدام — عادة / روتين: I wake up every day at 6 am. = أستيقظ كل يوم في الساعة ٦ صباحاً.\nالتكوين: Subject + am/is/are + predicate. — He is a doctor. = هو دكتور.\nالتكوين: Subject + verb (s) + object. — They play chess. = هم يلعبون الشطرنج.\nالسؤال: Am/Is/Are + subject + predicate? — Is he a doctor? = هل هو دكتور؟\nالسؤال: Do/Does + subject + verb + object? — Do they play chess? = هل يلعبون الشطرنج؟\nالنفي: Subject + am/is/are + not + predicate. — He is not a doctor. = هو ليس دكتور.\nالنفي: Subject + don't/doesn't + verb + object. — They don't play chess. = هم لا يلعبون الشطرنج."
    },
    {
     "kind": "other",
     "title_ar": "قاعدة إضافة s",
     "count": 1,
     "page": 2,
-    "interactive": false
+    "interactive": false,
+    "content": "المضارع البسيط لا يشترط وجود فعل أساسي في الجملة.\nفي حالة وجود الطرف الثالث (مفرد) نضيف للفعل (s).\nطرف أول — مفرد: I · جمع: we\nطرف ثاني — مفرد: you · جمع: you\nطرف ثالث — مفرد: he, she, it · جمع: they\nعند وجود فعلين متتاليين في الجملة نضيف (s) للفعل الأول فقط. مثال: She does not talk very much.\nعند وجود فعلين في الجملة ولكن ليس متتاليين نضيف (s) للفعلين. مثال: Everybody she plays with dies.\nعند السؤال نضيف (s) للفعل الأول فقط. مثال: Does everybody she play with die?"
    },
    {
     "kind": "sentences",
@@ -5122,14 +6989,16 @@
     "title_ar": "الاستخدام والتكوين",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "هو زمن حاضر احداثه تحصل (الآن).\nالاستخدام — حدث يحصل دوقت حالاً: I am playing soccer now. = أنا ألعب الكرة الآن.\nالتكوين: Subject + am/is/are + V-ing. — He is playing. = هو يلعب.\nالسؤال: Am/Is/Are + subject + V-ing? — Is he playing? = هل هو يلعب؟\nالنفي: Subject + am/is/are (not) + V-ing. — He is not playing. = هو لا يلعب."
    },
    {
     "kind": "other",
     "title_ar": "قاعدة إضافة ing",
     "count": 1,
     "page": 2,
-    "interactive": false
+    "interactive": false,
+    "content": "حرف متحرك واحد — يضاف ing — Do - Doing\ne — الحرف السابق غير متحرك تحذف الـe — Make - Making\nV.C — آخر حرف يتضاعف مرتين — Sit - Sitting\nV.V.C — يضاف ing بدون مضاعفة الحرف الأخير — Gain - Gaining\nw - x - y — لا تنطبق القاعده — Play - Playing\nExamples\nGo - Going · Stop - Stopping\nStay - Staying · Bake - Baking\nRun - Running · Smile - Smiling\nPush - Pushing · Fix - Fixing"
    },
    {
     "kind": "sentences",
@@ -5380,7 +7249,8 @@
     "title_ar": "القاعدة",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "am/is/are + اسم / صفة / فعل\nللسؤال عن صفة — am/is/are — Is she tall?\nللسؤال عن اسم — am/is/are — Are you John?\nللسؤال عن فعل لا يحدث الآن — do/does — Do you watch movies?\nللسؤال عن فعل يحدث الآن — am/is/are — Are you watching the movie now?"
    },
    {
     "kind": "sentences",
@@ -5444,7 +7314,8 @@
     "title_ar": "الاستخدام والتكوين",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "هو زمن ماضي احداثه تمت وانتهت في الماضي.\nالاستخدام — حدث تم وانتهى في الماضي: I saw a movie yesterday. = أنا شاهدت فيلم بالأمس.\nالاستخدام — سلسلة احداث تمت وانتهت في الماضي: I finished work, walked home, and cooked dinner. = انهيت العمل، مشيت إلى البيت، وطبخت العشاء.\nالاستخدام — التعبير عن حقائق في الماضي: He was strong. = هو كان قوي.\nالتكوين: Subject + was/were — I was your friend. = أنا كنت صديقك.\nالتكوين: Subject + v-ed — I washed the car. = أنا غسلت السيارة.\nالسؤال: Was/Were + subject +...? — Was he my friend? = هل هو كان صديقي؟\nالسؤال: Did + subject + verb (in base form) +...? — Did you wash the car? = هل غسلت السيارة؟\nالنفي: Subject + was/were + not — They weren't my friends. = هم لم يكونوا أصدقائي.\nالنفي: Subject + didn't + verb (in base form) — They didn't wash the car. = هم لم يغسلوا السيارة."
    },
    {
     "kind": "words",
@@ -5767,14 +7638,16 @@
     "title_ar": "التكوين والسؤال والنفي",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "التكوين: Subject + was/were + V-ing — At 6 am, I was running. = في السادسة صباحاً، كنت أجري.\nالسؤال: Was/Were + subject + V-ing +...? — Was I making dinner when my son arrived? = هل كنت اعد العشاء عندما وصل ابني؟\nالنفي: Subject + was/were (not) + V-ing — She wasn't sleeping when her dog came. = هي لم تكن نائمة عندما جاء كلبها."
    },
    {
     "kind": "other",
     "title_ar": "الاستخدام",
     "count": 1,
     "page": 2,
-    "interactive": false
+    "interactive": false,
+    "content": "1 — حدث كان يحصل أثناء وقوع حدث آخر: I was watching TV when my friend called.\n2 — استخدام Pinpoint: Last night at 8 PM, I was eating dinner.\n3 — عدم حدوث تقاطع بين الحدثين: She was studying while her mom was making dinner.\n4 — الجو العام: My father was watching TV, my mom was cooking dinner. My little brother was talking on the phone as usual and my sister was painting her room.\n5 — حدث واحد تكرر حدوثه بشكل مستفز: He was always coming late to class."
    },
    {
     "kind": "sentences",
@@ -5927,14 +7800,16 @@
     "title_ar": "When",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "Mom was cooking when Messy dropped the dishes. = أمي كانت تطبخ عندما اوقعت ميسي الأطباق.\nWhen Messy dropped the dishes, Mom was cooking. = عندما أوقعت ميسي الأطباق أمي كانت تطبخ.\nI was taking a shower when the electricity went out. = أنا كنت استحم عندما الكهرباء انقطعت.\nWhen the electricity went out, I was taking a shower. = عندما الكهرباء انقطعت كنت أنا استحم.\nI was surfing the internet when I found your channel. = كنت أتصفح الأنترنت عندما عثرت على قناتك.\nWhen I found your channel, I was surfing the internet when. = عندما عثرت على قناتك كنت أتصفح الأنترنت.\nنلاحظ من الأمثلة السابقة أن (When) دائماً يأتي بعدها الحدث الطارئ، وإذا جاءت في الأول نضع (,) بين الجملتين."
    },
    {
     "kind": "other",
     "title_ar": "While",
     "count": 1,
     "page": 2,
-    "interactive": false
+    "interactive": false,
+    "content": "While Mom was cooking, Messy dropped the dish. = في أثناء ما كانت أمي تطبخ ميسي أوقعت الطبق.\nMessy dropped the dish When Mom was cooking. = ميسي أوقعت الطبق أثناء ما أمي كانت تطبخ.\nWhile I was taking a shower, the electricity went out. = في أثناء ما كنت استحم الكهرباء انقطعت.\nThe electricity went out While I was taking a shower. = الكهرباء انقطعت في أثناء ما كنت استحم.\nAnd she sat with Pete while he was dying. = وجلست مع \"بيت\" في أثناء ما كان يحتضر.\nنلاحظ من الأمثلة السابقة أن (While) لا يأتي بعدها الحدث الطارئ، وإذا جاءت في الأول نضع (,) بين الجملتين."
    },
    {
     "kind": "sentences",
@@ -6087,14 +7962,16 @@
     "title_ar": "التكوين والسؤال والنفي",
     "count": 1,
     "page": 1,
-    "interactive": false
+    "interactive": false,
+    "content": "هو زمن للتعبير عن المستقبل.\nالتكوين: Subject + am/is/are +going to + verb. — I'm going to visit my friend = أنا سوف أزور صديقي.\nالتكوين: Subject + will + verb. — He will play computer games. = هو سوف يلعب ألعاب الكمبيوتر.\nالسؤال: Am/Is/Are + subject + going to + verb? — Is he going to turn off the light? = هل سوف يطفئ النور؟\nالسؤال: Will + subject + verb? — Will I go to the market? = هل سوف أذهب إلى السوق؟\nالنفي: Subject + am/is/are (not) + going to + verb. — They aren't going to turn off the light. = لن يطفئوا النور.\nالنفي: Subject + will not + verb. — They won't watch the show. = لن يشاهدوا العرض."
    },
    {
     "kind": "other",
     "title_ar": "Quick Tips",
     "count": 1,
     "page": 2,
-    "interactive": false
+    "interactive": false,
+    "content": "للكلام بصفة عامة: You'll — When I get back, You'll now. = عندما أعود، ستعرف.\nلغرض التشديد على معنى معين: You will — And you will know my name is the lord. = وسوف تعرف أن اسمي هو السيد.\nللكلام بصفة عامة: I'll — Yes, I'll do it. = Yes, I'll.\nلغرض التشديد على معنى معين: I will — Yes, I will do it. = Yes, I will.\nWon't — I won't accept. = لن أقبل.\nWill not — I will not accept. = لن أقبل."
    },
    {
     "kind": "sentences",
@@ -6107,7 +7984,8 @@
     "title_ar": "Will vs Going to",
     "count": 1,
     "page": 5,
-    "interactive": false
+    "interactive": false,
+    "content": "وقت الكلام استخدم to going أو will لا يوجد فرق بينهما في الكلام.\nالكتابات الرسمية — Will: الأبحاث العلمية · الكتابة الأكاديمية · التقارير الرسمية · الجرائد · ...\nالكتابات الكاجوال — Going to: الدردشة · إيميلات لأصدقاء · مواقع مراجعات · موبايلات · أخبار فنانين · ..."
    }
   ],
   "words": [],
@@ -19850,5 +21728,1663 @@
   ],
   "answers_note": "٢٨ عنصر في الحلقة — الإجابة المطبوعة الوحيدة هي مثال تكوين الجملة.",
   "image_note": "شبكة الكلمات المتقاطعة وصور Homework اتشافت في صفحة الكتاب نفسها، والوصف النصي مسجل في picture_hint."
+ },
+ "zero-21": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 21,
+  "title_ar": "التجارة",
+  "book_pages": [
+   84,
+   86
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   84,
+   86
+  ],
+  "video": {
+   "videoId": "v4QDGr_18v4",
+   "url": "https://www.youtube.com/watch?v=v4QDGr_18v4",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كورس كامل من البداية الى الاحتراف : الحلقة 21",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Advertise و Advertisement",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "ads",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 2,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Boycott",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Briefcase",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "what",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Currency",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "currency",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Import و Export",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Sick leave",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Product",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Client",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Receipt",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Wholesale",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "buy wholesale",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Retail",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "buy retail",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Monopoly",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "التجارة",
+    "count": 1,
+    "page": 3
+   }
+  ],
+  "words": [
+   {
+    "en": "Advertise",
+    "ar": "يعلن"
+   },
+   {
+    "en": "Advertisement",
+    "ar": "الإعلان"
+   },
+   {
+    "en": "Goods",
+    "ar": "البضائع"
+   },
+   {
+    "en": "Boycott",
+    "ar": "يقاطع - المقاطعة"
+   },
+   {
+    "en": "Briefcase",
+    "ar": "حقيبة"
+   },
+   {
+    "en": "Currency",
+    "ar": "عملة"
+   },
+   {
+    "en": "Import",
+    "ar": "يستورد"
+   },
+   {
+    "en": "Export",
+    "ar": "يصدر"
+   },
+   {
+    "en": "Sick leave",
+    "ar": "أجازة مرضية"
+   },
+   {
+    "en": "Product",
+    "ar": "منتج"
+   },
+   {
+    "en": "Client",
+    "ar": "عميل"
+   },
+   {
+    "en": "Customer",
+    "ar": "زبون"
+   },
+   {
+    "en": "Consumer",
+    "ar": "مستهلك"
+   },
+   {
+    "en": "Receipt",
+    "ar": "إيصال"
+   },
+   {
+    "en": "Wholesale",
+    "ar": "بالجملة (البيع بالجملة)"
+   },
+   {
+    "en": "Retail",
+    "ar": "التجزئة (البيع بالتجزئة)"
+   },
+   {
+    "en": "Monopoly",
+    "ar": "احتكار"
+   },
+   {
+    "en": "Monopoly",
+    "ar": "لعبة بنك الحظ"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "Many companies advertise on Facebook.",
+    "ar": "العديد من الشركات تعلن على فيسبوك."
+   },
+   {
+    "en": "TV is full of advertisements.",
+    "ar": "التلفاز مملوء بالإعلانات."
+   },
+   {
+    "en": "Many Arab countries want to boycott the Israeli goods.",
+    "ar": "العديد من الدول العربية تريد مقاطعة البضائع الإسرائيلية."
+   },
+   {
+    "en": "It's clear that John is satisfied with what he sees inside the briefcase.",
+    "ar": "من الواضح أن جون راض عن ما يراه داخل الحقيبة."
+   },
+   {
+    "en": "Do you think the US dollar is a strong currency?",
+    "ar": "هل تعتقد أن الدولار الأمريكي عملة قوية؟"
+   },
+   {
+    "en": "Egypt has more imports than exports.",
+    "ar": "مصر لديها واردات أكثر من الصادرات."
+   },
+   {
+    "en": "Don't take many sick leaves, you will get less salary.",
+    "ar": "لا تأخذ العديد من الإجازات المرضية، ستحصل على راتب أقل."
+   },
+   {
+    "en": "Imported products are usually expensive.",
+    "ar": "المنتجات المستوردة عادةً ما تكون باهظة الثمن."
+   },
+   {
+    "en": "We have good relationships with our clients.",
+    "ar": "لدينا علاقات مع عملائنا."
+   },
+   {
+    "en": "Be smart and save your receipts, you might need them later.",
+    "ar": "كن ذكياً واحتفظ بإيصالاتك، ربما تحتاجهم لاحقاً."
+   },
+   {
+    "en": "Smart consumers always try to buy wholesale first.",
+    "ar": "المستهلكون الأذكياء دائماً يحاولون شراء الجملة أولاً."
+   },
+   {
+    "en": "Retail prices are always higher than wholesale prices.",
+    "ar": "أسعار التجزئة هي دائماً أعلى من أسعار الجملة."
+   },
+   {
+    "en": "No one has the monopoly on truth.",
+    "ar": "لا أحد لديه احتكار على الحقيقة (الحقيقة لا يحتكرها أحد)."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "TV is full of ads.\nad = advertisement"
+   },
+   {
+    "note": "أحياناً عندما تأتي (what) في منتصف الجملة تكون بمعنى (الذي)."
+   },
+   {
+    "note": "currency = النقد المستخدم في الدولة"
+   },
+   {
+    "note": "يشتري بالجملة (buy wholesale) أو (buy in wholesale) لا يوجد فرق."
+   },
+   {
+    "note": "buy retail = يشتري بالتجزئة"
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "«Monopoly» مطبوعة مرتين في صفحة 3: مرة بمعنى الاحتكار ومرة بمعنى لعبة بنك الحظ (علبة اللعبة مرسومة جانبها) — سيبتها مرتين زي الكتاب.",
+   "كل الترجمات العربية في الحلقة دي مطبوعة في الكتاب."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-22": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 22,
+  "title_ar": "الأموال",
+  "book_pages": [
+   87,
+   91
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   87,
+   91
+  ],
+  "video": {
+   "videoId": "HwKM7TBWHe0",
+   "url": "https://www.youtube.com/watch?v=HwKM7TBWHe0",
+   "title": "كورس شامل لتعلم اللغة الإنجليزية من الصفر للمبتدئين كورس كامل من البداية إلى الاحتراف: الحلقة 22",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Afford",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "afford",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Borrow",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Lend",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Debt",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "bankrupt / broke",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 6,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Bankrupt و Broke",
+    "count": 4,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Wallet",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Spend (يُنفق)",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "spent",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Spend (يُمضي)",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "spent",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Encourage",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "encourage",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Discourage",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "discourage",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Encourage و Discourage",
+    "count": 2,
+    "page": 4
+   },
+   {
+    "kind": "other",
+    "title_ar": "such and such",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Worth (يستحق)",
+    "count": 2,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Worth (يساوي)",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الزبون",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأموال",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Bargain",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "محادثة",
+    "count": 4,
+    "page": 5
+   }
+  ],
+  "words": [
+   {
+    "en": "Afford",
+    "ar": "يشتري (يقدر على شراء)"
+   },
+   {
+    "en": "Borrow",
+    "ar": "يقترض"
+   },
+   {
+    "en": "Lend",
+    "ar": "يقرض"
+   },
+   {
+    "en": "Debt",
+    "ar": "دين (مال مستحق الدفع)"
+   },
+   {
+    "en": "Bankrupt",
+    "ar": "مفلس"
+   },
+   {
+    "en": "Go bankrupt",
+    "ar": "يفلس"
+   },
+   {
+    "en": "Went bankrupt",
+    "ar": "أفلس"
+   },
+   {
+    "en": "Broke",
+    "ar": "مفلس"
+   },
+   {
+    "en": "Go broke",
+    "ar": "يفلس"
+   },
+   {
+    "en": "Went broke",
+    "ar": "أفلس"
+   },
+   {
+    "en": "Wallet",
+    "ar": "محفظة نقود"
+   },
+   {
+    "en": "Spend",
+    "ar": "يُنفق"
+   },
+   {
+    "en": "Spend",
+    "ar": "يُمضي"
+   },
+   {
+    "en": "Encourage",
+    "ar": "يشجع - يحث"
+   },
+   {
+    "en": "Discourage",
+    "ar": "يثبط عزيمة - يثني عن"
+   },
+   {
+    "en": "Worth",
+    "ar": "يستحق"
+   },
+   {
+    "en": "Worth",
+    "ar": "يساوي"
+   },
+   {
+    "en": "Bargain",
+    "ar": "يساوم - صفقة رابحة"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "I can't afford a new house now.",
+    "ar": "أنا لا أستطيع شراء منزل جديد الآن."
+   },
+   {
+    "en": "I can't buy a new house now.",
+    "ar": "أنا لا أستطيع شراء منزل جديد الآن."
+   },
+   {
+    "en": "I can't afford buying a new house now.",
+    "ar": "أنا لا أستطيع تحمل شراء منزل جديد الآن."
+   },
+   {
+    "en": "Excuse me, may I borrow this cigarette? Oh, wait I forgot to say, you can't say no.",
+    "ar": "عفواً، هل يمكنني استعارة هذه السيجارة؟ انتظر، نسيت أن أقول، لا يمكنك أن تقول لا."
+   },
+   {
+    "en": "Let me lend you some money. Wait, I said some.",
+    "ar": "دعني أُقرضك بعض المال. انتظر. قلت بعض."
+   },
+   {
+    "en": "How will you pay back your debt?",
+    "ar": "كيف ستسدد دينك؟"
+   },
+   {
+    "en": "The government is bankrupt.",
+    "ar": "الحكومة مفلسة."
+   },
+   {
+    "en": "The country will go bankrupt.",
+    "ar": "الدولة ستُفلس."
+   },
+   {
+    "en": "My friend is broke.",
+    "ar": "صديقي مفلس."
+   },
+   {
+    "en": "When the country went bankrupt, all the people went broke.",
+    "ar": "حينما أفلسَت الدولة، أفلس كل الشعب."
+   },
+   {
+    "en": "Now you can put coins in your wallet.",
+    "ar": "الآن يمكنك وضع العملات المعدنية في محفظتك."
+   },
+   {
+    "en": "How much did you spend on this watch?",
+    "ar": "كم أنفقت على هذه الساعة؟"
+   },
+   {
+    "en": "How long did you spend in Japan?",
+    "ar": "كم أمضيت في اليابان؟"
+   },
+   {
+    "en": "Always encourage your child to spend money on useful things.",
+    "ar": "شجع طفلك دائماً على إنفاق المال على أشياء مفيدة."
+   },
+   {
+    "en": "We discourage our children from playing useless games.",
+    "ar": "نحن نثني أطفالنا عن لعب الألعاب غير المفيدة."
+   },
+   {
+    "en": "I encourage you to do such and such.",
+    "ar": "اشجعك أن تفعل كذا كذا."
+   },
+   {
+    "en": "I discourage you from doing such and such.",
+    "ar": "أثنيك عن فعل كذا كذا."
+   },
+   {
+    "en": "Some things are worth fighting for, fight for your goals.",
+    "ar": "بعض الأشياء تستحق القتال من أجلها، قاتل من أجل هدفك."
+   },
+   {
+    "en": "This book is worth reading again and again.",
+    "ar": "هذا الكتاب يستحق القراءة مراراً وتكراراً."
+   },
+   {
+    "en": "How much is it worth?",
+    "ar": "ما قيمته؟ (ثمنه كام)."
+   },
+   {
+    "en": "The customer is always right.",
+    "ar": "الزبون دائماً على حق."
+   },
+   {
+    "en": "Customer is king. King Never Bargains.",
+    "ar": "الزبون ملك. الملك لا يساوم."
+   },
+   {
+    "en": "Do you know how much I paid for this watch?",
+    "ar": "هل تعرفي كم دفعت من أجل هذه الساعة؟"
+   },
+   {
+    "en": "Whatever you paid, I'm sure it is worth it.",
+    "ar": "أيًّا كان ما دفعته، أنا متأكدة إنها تستحقه."
+   },
+   {
+    "en": "I only paid a hundred dollars.",
+    "ar": "أنا دفعت مائة دولار فقط."
+   },
+   {
+    "en": "Wow, that is a good bargain!",
+    "ar": "واو، هذه صفقة رابحة!"
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "afford السبب (أن المال غير كافٍ)."
+   },
+   {
+    "note": "(bankrupt) استخدام قانوني، (broke) استخدام غير قانوني."
+   },
+   {
+    "note": "spent أنفق"
+   },
+   {
+    "note": "spent قضى"
+   },
+   {
+    "note": "حرف الجر المستخدم مع encourage هو (to)."
+   },
+   {
+    "note": "حرف الجر المستخدم مع discourage هو (from)."
+   },
+   {
+    "note": "such and such = كذا وكذا"
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "تصحيح مطبعي: «حينما أفلاست الدولة» مطبوعة كده في الكتاب، واتصلحت لـ«أفلسَت الدولة».",
+   "«I can't afford buying a new house now.» مطبوعة كده في الكتاب (الشائع «afford to buy») — سيبتها زي ما هي.",
+   "كل الترجمات العربية في الحلقة دي مطبوعة في الكتاب."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-23": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 23,
+  "title_ar": "الصحة والمرض",
+  "book_pages": [
+   92,
+   96
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   92,
+   96
+  ],
+  "video": {
+   "videoId": "HF1XhS5Tsok",
+   "url": "https://www.youtube.com/watch?v=HF1XhS5Tsok",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كورس كامل من البداية الى الاحتراف : الحلقة 23",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "الصحة والمرض",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Health و Healthy",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "unhealthy",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصحة والمرض",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "sick و ill",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "ill و sick",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصحة والمرض",
+    "count": 3,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Blood",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "Black",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Wadup, blood?",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "wadup, blood?",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Blood",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصحة والمرض",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Bleed",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصحة والمرض",
+    "count": 3,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Blood pressure",
+    "count": 2,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصحة والمرض",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Sore",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "محادثة عند الدكتور",
+    "count": 5,
+    "page": 4
+   },
+   {
+    "kind": "other",
+    "title_ar": "What seems to be the problem",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصحة والمرض",
+    "count": 3,
+    "page": 5
+   }
+  ],
+  "words": [
+   {
+    "en": "Health",
+    "ar": "الصحة"
+   },
+   {
+    "en": "Healthy",
+    "ar": "صحي"
+   },
+   {
+    "en": "Unhealthy",
+    "ar": "غير صحي"
+   },
+   {
+    "en": "Healthy",
+    "ar": "ذو لياقة بدنية"
+   },
+   {
+    "en": "In good health",
+    "ar": "بصحة جيدة"
+   },
+   {
+    "en": "Sick",
+    "ar": "مريض (للدلالة على الأمراض غير المزمنة)"
+   },
+   {
+    "en": "ill",
+    "ar": "مريض (للدلالة على الأمراض المزمنة وغير المزمنة)"
+   },
+   {
+    "en": "Blood",
+    "ar": "الدماء"
+   },
+   {
+    "en": "Blood",
+    "ar": "رفيق أسمر"
+   },
+   {
+    "en": "Blood",
+    "ar": "للدلالة على الخلفية الوراثية (شجرة العائلة)"
+   },
+   {
+    "en": "Bleed",
+    "ar": "ينزف"
+   },
+   {
+    "en": "Blood pressure",
+    "ar": "ضغط الدم"
+   },
+   {
+    "en": "High blood pressure",
+    "ar": "ضغط الدم مرتفع"
+   },
+   {
+    "en": "Low blood pressure",
+    "ar": "ضغط الدم منخفض"
+   },
+   {
+    "en": "Sore",
+    "ar": "مؤلم - ملتهب"
+   },
+   {
+    "en": "It looks Like",
+    "ar": "يبدو (للدلالة على شيء يرى بالعين)"
+   },
+   {
+    "en": "It sounds Like",
+    "ar": "يبدو (للدلالة على شيء مسموع)"
+   },
+   {
+    "en": "It seems like",
+    "ar": "يبدو (للدلالة على شيء يرى بالعين أو مسموع)"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "He is in good health.",
+    "ar": "هو بصحة جيدة."
+   },
+   {
+    "en": "I eat healthy food.",
+    "ar": "أنا آكل طعام صحي."
+   },
+   {
+    "en": "Junk food is not healthy for you.",
+    "ar": "طعام النفايات غير صحي لك."
+   },
+   {
+    "en": "Where is Sam?",
+    "ar": "أين سام؟"
+   },
+   {
+    "en": "He went to visit his ill mother.",
+    "ar": "ذهب لزيارة أمه المريضة."
+   },
+   {
+    "en": "He went to visit his sick mother.",
+    "ar": "ذهب لزيارة أمه المريضة."
+   },
+   {
+    "en": "African Americans",
+    "ar": "الأمريكيون الأفارقة (أصحاب البشرة السوداء)."
+   },
+   {
+    "en": "Black - Black people",
+    "ar": "السود - أصحاب البشرة السوداء."
+   },
+   {
+    "en": "Wadup, blood?",
+    "ar": "كيف حالك اخي؟"
+   },
+   {
+    "en": "He is French but careful, he has German blood in him.",
+    "ar": "هو فرنسي ولكن كن حذراً، لديه دماء ألمانية."
+   },
+   {
+    "en": "Thanks for the thumbs up but your finger is bleeding.",
+    "ar": "شكراً على (الإبهام لأعلى) ولكن اصبعك ينزف."
+   },
+   {
+    "en": "We need to lower your blood pressure. It is really high!",
+    "ar": "نحتاج لخفض ضغط دمك. إنه حقاً مرتفع."
+   },
+   {
+    "en": "Lower your voice, please.",
+    "ar": "أخفض صوتك من فضلك."
+   },
+   {
+    "en": "I have a sore throat.",
+    "ar": "حلقي يؤلمني."
+   },
+   {
+    "en": "What seems to be the problem?",
+    "ar": "ما المشكلة؟"
+   },
+   {
+    "en": "I have a bad cough and a sore throat. I also have a headache.",
+    "ar": "لدي سعال (كحة) سيء والتهاب في الحلق. أنا أيضا لدي صداع."
+   },
+   {
+    "en": "How long did you have these symptoms?",
+    "ar": "منذ متي لديك هذه الأعراض؟"
+   },
+   {
+    "en": "About three days now and I'm really tired, too.",
+    "ar": "حوالي ثلاثة أيام الآن وأنا متعب جداً أيضاً."
+   },
+   {
+    "en": "It sounds like you've got the flu. Take aspirin every four hours and get plenty of rest.",
+    "ar": "يبدو أنك مصاب بالإنفلونزا. خذ الأسبرين كل أربع ساعات واحصل على قدر كافي من الراحة."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "unhealthy = not healthy"
+   },
+   {
+    "note": "sick أقل رسمية من ill."
+   },
+   {
+    "note": "إذا قلتها وأنت من ذو البشرة البيضاء ستكون عنصري."
+   },
+   {
+    "note": "wadup, blood? = what's brother?"
+   },
+   {
+    "note": "What seems to be the problem = What's the problem?\nولكن What seems to be the problem أكثر لطفاً."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "ترجمات مكتوبة عندنا (مش مطبوعة في الكتاب): أسطر صفحة 2 («Where is Sam?» و«He went to visit his ill mother.» و«He went to visit his sick mother.») و«African Americans» و«Black - Black people».",
+   "تصحيح مطبعي: «Lower you voice, please.» مطبوعة كده في الكتاب، واتصلحت لـ«Lower your voice, please.»",
+   "كلمة «Blood» مطبوعة ثلاث مرات بثلاث معاني (الدماء / رفيق أسمر / الخلفية الوراثية) — سيبتها زي الكتاب."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-24": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 24,
+  "title_ar": "الكلمات السلبية",
+  "book_pages": [
+   97,
+   101
+  ],
+  "episode_pages": [
+   1,
+   5
+  ],
+  "pdf_pages": [
+   97,
+   101
+  ],
+  "video": {
+   "videoId": "nRA4y5Xe-eY",
+   "url": "https://www.youtube.com/watch?v=nRA4y5Xe-eY",
+   "title": "كورس شامل لتعلم اللغة الإنجليزية من الصفر للمبتدئين من البداية إلى الاحتراف: الحلقة 24",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 4,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Educated و Ignorant",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Ignorant of",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Ignorant",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "fool",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Hideous",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "hideous",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Naive",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Naive",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "other",
+    "title_ar": "Don't be naive!",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 2
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Corrupt",
+    "count": 2,
+    "page": 2
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Cold hearted",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Warm hearted",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Evil",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "other",
+    "title_ar": "knowledge of",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Evil",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Redneck",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Greedy",
+    "count": 2,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Greed",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 4
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Evil eye",
+    "count": 3,
+    "page": 4
+   },
+   {
+    "kind": "words",
+    "title_ar": "الكلمات السلبية",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Ignorance",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "other",
+    "title_ar": "bliss",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Ignorance is bliss",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "other",
+    "title_ar": "grandparents'",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "Ignorance of",
+    "count": 1,
+    "page": 5
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "النفي بـ no",
+    "count": 2,
+    "page": 5
+   },
+   {
+    "kind": "other",
+    "title_ar": "no و not",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Education",
+    "ar": "التعليم"
+   },
+   {
+    "en": "Educated",
+    "ar": "متعلم"
+   },
+   {
+    "en": "Uneducated",
+    "ar": "غير متعلم"
+   },
+   {
+    "en": "Ignorant",
+    "ar": "جاهل"
+   },
+   {
+    "en": "Ignorant of",
+    "ar": "جاهل بـ"
+   },
+   {
+    "en": "Ignorant",
+    "ar": "شخص سفيه وعدواني"
+   },
+   {
+    "en": "Hideous",
+    "ar": "بشع - قبيح للغاية"
+   },
+   {
+    "en": "Naive",
+    "ar": "ساذج - غر"
+   },
+   {
+    "en": "Naive",
+    "ar": "ساذج (يصدق أي شيء)"
+   },
+   {
+    "en": "Corrupt",
+    "ar": "فاسد - يفسد"
+   },
+   {
+    "en": "Cold hearted",
+    "ar": "بارد القلب - عديم المشاعر"
+   },
+   {
+    "en": "Warm hearted",
+    "ar": "دافئ القلب - دافي المشاعر"
+   },
+   {
+    "en": "Evil",
+    "ar": "الشر"
+   },
+   {
+    "en": "Evil",
+    "ar": "شرير"
+   },
+   {
+    "en": "Redneck",
+    "ar": "همجي أبيض"
+   },
+   {
+    "en": "Greedy",
+    "ar": "طماع"
+   },
+   {
+    "en": "Greed",
+    "ar": "الطمع"
+   },
+   {
+    "en": "Evil eye",
+    "ar": "العين الحاسدة - العين الشريرة"
+   },
+   {
+    "en": "Ignorance",
+    "ar": "الجهل"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "He seems well-educated but the truth is he is very ignorant.",
+    "ar": "هو يبدو إنه متعلم جيداً ولكن الحقيقة إنه جاهل جداً."
+   },
+   {
+    "en": "She was ignorant of her friend's plan.",
+    "ar": "هي كانت جاهلة بخطة صديقتها."
+   },
+   {
+    "en": "Get lost you ignorant fool.",
+    "ar": "اختفي (غور) من أمامي أيها الجاهل الأحمق."
+   },
+   {
+    "en": "This is the most hideous wedding dress on the planet.",
+    "ar": "هذا هو فستان الزفاف الأكثر بشاعة على هذا الكوكب."
+   },
+   {
+    "en": "Because he grew up in a village, he is very naive about life in big cities.",
+    "ar": "لأنه نشأ في قرية فهو ساذج جداً بشأن الحياة في المدن الكبرى."
+   },
+   {
+    "en": "The naive girl believed that candy grows on trees.",
+    "ar": "الفتاة الساذجة اعتقدت أن الحلوى تنمو على الأشجار."
+   },
+   {
+    "en": "Don't be naive!",
+    "ar": "لا تكن ساذجاً."
+   },
+   {
+    "en": "I'm not going to vote for him because he is corrupt. And who isn't?",
+    "ar": "لن أصوت له لأنه فاسد. ومن ليس كذلك؟"
+   },
+   {
+    "en": "If you're not strong, money and power can corrupt you.",
+    "ar": "إذا لم تكن قوياً. فإن المال والسلطة يمكن أن يفسدك."
+   },
+   {
+    "en": "Harry didn't feel any love from his cold hearted wife.",
+    "ar": "لم يشعر هاري بأي حب من زوجته عديمة المشاعر."
+   },
+   {
+    "en": "She's the most warm hearted girl in the universe.",
+    "ar": "إنها الفتاة ذات أدفئ قلب في الكون (أطيب واحد قلب)."
+   },
+   {
+    "en": "Babies have no knowledge of good and evil.",
+    "ar": "الأطفال ليس لديهم معرفة بالخير والشر."
+   },
+   {
+    "en": "I'm Spock and this is my evil twin brother.",
+    "ar": "أنا \"سباك\" وهذا أخي التوأم الشرير."
+   },
+   {
+    "en": "I really don't understand why we allow rednecks to vote.",
+    "ar": "حقيقةً لا أفهم لماذا نسمح للهمج أن يصوتوا في الانتخابات."
+   },
+   {
+    "en": "Don't put your greedy hands on my money.",
+    "ar": "لا تضع يديك الطماعتين على أموالي."
+   },
+   {
+    "en": "Don't be so greedy or you'll end up with nothing.",
+    "ar": "لا تكن جشعاً وإلا ستنتهي بـ لا شيء."
+   },
+   {
+    "en": "Greed makes people do strange things.",
+    "ar": "الطمع يجعل الناس يفعلون أشياء غريبة."
+   },
+   {
+    "en": "- He has an evil eye.",
+    "ar": "لديه عين شريرة (عين حاسدة)."
+   },
+   {
+    "en": "- He gave me the evil eye.",
+    "ar": "نظر لي نظرة حسد."
+   },
+   {
+    "en": "- I saw him giving me the evil eye so, I turned around and walked the other way.",
+    "ar": "رأيته ينظر لي بشر ولذلك استدرت وسرت في الاتجاه الآخر."
+   },
+   {
+    "en": "Ignorance is bliss.",
+    "ar": "الجهل نعمة."
+   },
+   {
+    "en": "I never ask what my kids eat in their grandparents' house, ignorance is bliss.",
+    "ar": "أنا لا أسأل ما يأكل أطفالي في بيت أجدادهم، الجهل نعمة."
+   },
+   {
+    "en": "Ignorance of the law is no excuse for breaking it.",
+    "ar": "الجهل بالقانون ليس عذراً لكسره (مخالفته)."
+   },
+   {
+    "en": "He does not have money.",
+    "ar": "هو ليس لديه مال."
+   },
+   {
+    "en": "He has no money.",
+    "ar": "ليس لديه مال."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "stupid = fool لا يوجد فرق بينهما."
+   },
+   {
+    "note": "hideous = extremely ugly"
+   },
+   {
+    "note": "تحت الجملة في الكتاب: هل تصدق هذه الترهات؟ (انت مصدق الهبل ده)"
+   },
+   {
+    "note": "knowledge of = knowledge about"
+   },
+   {
+    "note": "bliss = extreme joy\nالهناء - النعيم (السعادة القصوى)"
+   },
+   {
+    "note": "إذا كانت الكلمة منتهية بـ(ة) لن نضيف لها (s) فقط نكتفي بـ( ' )."
+   },
+   {
+    "note": "النفي بـ (no) أقوى من النفي بـ (not)."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "ترجمات مكتوبة عندنا (مش مطبوعة في الكتاب): «The naive girl believed that candy grows on trees.» و«He does not have money.» و«He has no money.»",
+   "تصحيح مطبعي: «I'm Spock and this my evil twin brother.» مطبوعة كده في الكتاب، واتصلحت لـ«I'm Spock and this is my evil twin brother.»",
+   "تحت «Don't be naive!» في الكتاب ترجمة عامية زيادة: «هل تصدق هذه الترهات؟ (انت مصدق الهبل ده)» — سيبتها في قسم other.",
+   "كلمة «Ignorant» مطبوعة أكتر من مرة بمعاني مختلفة (جاهل / جاهل بـ / شخص سفيه وعدواني) — سيبتها زي الكتاب."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
  }
 }

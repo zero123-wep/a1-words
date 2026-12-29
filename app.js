@@ -12581,6 +12581,37 @@ document.addEventListener('click', (e) => {
    بيبقى أول خانة دايمًا، وبعده «التالي» ينقل للخانة اللي بعدها. */
 function bookLessonList() { return (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {}; }
 function bookLesson(id) { return bookLessonList()[String(id)] || null; }
+/* b296: نص لوحة «other» — من القسم نفسه الأول، وبعدها من extras بثلاث مطابقات:
+   العنوان → الصفحة → الترتيب. ممنوع الرجوع لـextras[0] (كان بيعرض نص لوحة تانية)،
+   وممنوع نعرض لوحة فاضية: اللي ملوش نص بيتشال من الخانات خالص. */
+function _boT(x) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); }
+/* b296: نص القاعدة بيتعرض سطر سطر — التطبيع اللي بياكل الـ\n كان بيحوّل القاعدة لفقرة ملزوقة */
+function _boKeep(x) {
+  return String(x == null ? '' : x).split(/\r?\n/).map((l) => l.replace(/[ \t\u00A0]+/g, ' ').trim()).filter(Boolean).join('\n');
+}
+function _boExtrasNotes(L, sec, oIdx) {
+  const ex = (L.extras || []);
+  if (!ex.length) return '';
+  const t = _boT(sec.title_ar);
+  const byTitle = t ? ex.filter((e) => _boT(e && e.title_ar) === t) : [];
+  if (byTitle.length) return byTitle.map((e) => _boKeep(e && e.note)).filter(Boolean).join('\n');
+  const pg = (sec.page == null) ? null : Number(sec.page);
+  if (pg != null) {
+    const byPage = ex.filter((e) => e && e.page != null && Number(e.page) === pg);
+    if (byPage.length) return byPage.map((e) => _boKeep(e && e.note)).filter(Boolean).join('\n');
+  }
+  const others = (L.sections || []).filter((x) => x && x.kind === 'other');
+  const bare = others.filter((x) => !_boT(x.content) && !_boT(x.note));
+  const k = bare.indexOf(sec);
+  if (bare.length === ex.length && k >= 0) return _boKeep((ex[k] || {}).note);
+  return '';
+}
+function boOtherText(L, sec, oIdx) {
+  const s = sec || {};
+  const own = _boKeep(s.content) || _boKeep(s.note);
+  if (own) return own;
+  return _boExtrasNotes(L, s, oIdx);
+}
 /* الخانات = الفيديو (لو موجود) + أقسام الكتاب بالترتيب */
 function bookPanels(id) {
   const L = bookLesson(id);
@@ -12592,16 +12623,18 @@ function bookPanels(id) {
   /* b285: لوحة فيها no_auto_number:true بتتعرض من غير ترقيم — الرقم نفسه بيبقى هو الإجابة */
   let _o = -1;
   /* b290: حلقة امتحان ممكن يكون فيها words/story/sentences فاضية — مفيش لوحة فاضية تتعرض */
-  const _has = (k) => {
+  const _has = (k, sec, oi) => {
     if (k === 'words') return (L.words || []).length > 0;
     if (k === 'sentences') return (L.sentences || []).length > 0;
     if (k === 'story') return !!String(L.story || '').trim();
     if (k === 'exercise') return (L.exercises || []).length > 0;
+    /* b296: لوحة «القاعدة» اللي ملهاهاش نص ما تتعرضش — لا في العدّاد ولا في النقط */
+    if (k === 'other') return !!boOtherText(L, sec, oi);
     return true;
   };
   (L.sections || []).forEach((sec, i) => {
     if (sec.kind === 'other') _o++;
-    if (!_has(sec.kind)) return;
+    if (!_has(sec.kind, sec, _o)) return;
     out.push({ kind: sec.kind, title_ar: sec.title_ar, count: sec.count, page: sec.page, idx: i, oIdx: sec.kind === 'other' ? _o : -1, no_auto_number: sec.no_auto_number === true || sec.no_auto_number === 1 });
   });
   /* b280: خانة «تمارين تفاعلية» كانت بتولّد اختيار من متعدد بإجابة مخترعة — ممنوع بالحرف.
@@ -12753,12 +12786,12 @@ function bookPanelBody(L, panel, n, id) {
     const _secNow = (L.sections || [])[panel.idx] || {};
     const _marks = Number(_secNow.marks || L.total_marks || L.marks || L.degrees || 0) || 0;
     /* b294: مفيش كلام داخلي للمستخدم — عدد الأسئلة بس (والدرجة في الامتحان) */
-    const note = L.exam
-      ? (cnt(_nAll, 'q') + (_marks ? ' · ' + cnt(_marks, 'mark') : ''))
-      : (_nAll ? cnt(_nAll, 'q') : '');
+    /* b296: السطر عن القسم الحالي — مش رقم الحلقة كلها جنب درجة القسم */
+    const _nSec = (ex.items || []).length;
+    const note = _nSec ? (cnt(_nSec, 'q') + (_marks ? ' · ' + cnt(_marks, 'mark') : '')) : '';
     const _instr = String(ex.instruction_ar || '').trim();
     const _exEx = String(ex.printed_example || '').trim();
-    const head = (note ? `<p class="bnote">${escH(note)}</p>` : '')
+    const head = (note ? `<p class="bnote bqcount">${escH(note)}</p>` : '')
       + (_instr ? `<p class="bnote" style="margin-top:4px">${mixHtml(_instr)}</p>` : '')
       + (_exEx ? `<div class="boprint" style="margin:6px 0 0">مثال مطبوع: <span dir="ltr">${escH(_exEx)}</span></div>` : '');
     return head + items.map((it, i) => {
@@ -12807,6 +12840,9 @@ function bookPanelBody(L, panel, n, id) {
       const given = it.given_number != null ? '<span class="bgiven">رقم من الكتاب</span>' : '';
       const _bl = it.blank && typeof it.blank === 'object' ? it.blank : null;
       const blankBadge = (_bl && _bl.of) ? `<span class="bgiven">الفراغ ${fmt(_bl.n || 1)} من ${fmt(_bl.of)}</span>` : '';
+      /* b296: الكتاب بيدي الرد مطبوع والطالب يكوّن السؤال — لازم يظهر قبل الإجابة */
+      const _rep = String(it.given_reply || '').trim();
+      const replyHtml = _rep ? `<div class="boprint">الرد: <bdi dir="ltr">${escH(_rep)}</bdi></div>` : '';
       const _itEx = String(it.printed_example || '').trim();
       const itExHtml = _itEx ? `<div class="boprint">مثال مطبوع: <span dir="ltr">${escH(_itEx)}</span></div>` : '';
       const _hint = String(it.hint_ar || '').trim();
@@ -12816,7 +12852,7 @@ function bookPanelBody(L, panel, n, id) {
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
       return `<div class="boitem">
         <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${mixHtml(q)}</span>${given}${blankBadge}</div>
-        ${itExHtml}${opts}${printed}${picHint}${hintHtml}
+        ${replyHtml}${itExHtml}${opts}${printed}${picHint}${hintHtml}
         ${instrHtml}${qLine}${wordsHtml}${bankHtml}
         <div class="borow">
           <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
@@ -12831,10 +12867,8 @@ function bookPanelBody(L, panel, n, id) {
     /* b282: نص القاعدة بييجي في section.content مش في extras — والكود كان بيقرا extras[0]
        لكل اللوحات، فاللوحات كانت بتطلع فاضية (أو بنفس النص). بنقرا القسم نفسه الأول. */
     const sec = (L.sections || [])[panel.idx] || {};
-    /* b289: extras مفهرسة على لوحات other بس — المؤشر oIdx مش idx القسم */
-    const _oi = (panel.oIdx != null && panel.oIdx >= 0) ? panel.oIdx : panel.idx;
-    const ex = (L.extras || [])[_oi] || (L.extras || [])[panel.idx] || {};
-    const txt = String(sec.content || sec.note || ex.note || ex.content || '').trim();
+    const _oi = (panel.oIdx != null && panel.oIdx >= 0) ? panel.oIdx : -1;
+    const txt = boOtherText(L, sec, _oi);
     /* b283: فقرة واحدة مخلوطة عربي/إنجليزي كانت بتتكسر في نص الكلمة — سطر لكل زوج */
     if (!txt) return '';
     const lines = txt.split(/\n+/).map((x) => String(x || '').trim()).filter(Boolean);
@@ -19826,7 +19860,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.569';
+const APP_VER = '5.570';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20015,7 +20049,8 @@ function renderCore() {
   else if (route.name === 'skilllesson') html = screenSkillLesson(route.k, route.id);
   else if (route.name === 'explain') html = screenSkillExplain(route.k, route.id);
   else if (route.name === 'grammar') html = screenGrammar();
-  else if (route.name === 'lesson') html = screenLesson(route.id);
+  /* b296: /lesson/<id> كان بيصطدم مع حلقات الكتاب — أي id بادئته اسم كورس كتاب يروح لحلقة الكتاب */
+  else if (route.name === 'lesson') html = (bookLesson(route.id) && /^(reading|zero|talk|phonics|writing|grammar)-/.test(String(route.id))) ? screenBookLesson(route.id, 0) : screenLesson(route.id);
   else if (route.name === 'lessonrun') { if (!RUN || RUN.kind !== 'lesson' || RUN.lesson !== route.id) RUN = buildLessonRun(route.id); html = RUN ? screenRun() : screenLesson(route.id); }
   else if (route.name === 'speed') html = screenSpeed();
   else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = startLevelDrill(route.k, route.lvl); html = RUN ? screenRun() : screenSkillLessons(route.k); }
