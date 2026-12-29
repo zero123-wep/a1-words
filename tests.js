@@ -5258,3 +5258,16 @@ check('b193/بند٥: عدّاد التمرين ثابت — الخطوات ال
   assert(/req: true, added: true \}/.test(src), 'الخطوة المضافة مش معلمة added');
   return 'المقام ثابت والخطوات المضافة مش بتتحسب';
 });
+
+/* ===== b194 ===== */
+check('b194/٢٦: صف مهارات التمرين شرايح في سطر واحد — مفيش تكرار ولا فاصل معلّق', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const top = src.slice(src.indexOf('function runTop('), src.indexOf('const AUTO_NEXT'));
+  assert(top.indexOf('class="skrow"') >= 0 && top.indexOf('skchip') >= 0, 'مفيش صف شرايح');
+  assert(top.indexOf("skills.map(([k, nm]) => nm).join(' · ')") < 0, 'لسه بيبني سطر بفاصل «·»');
+  assert(top.indexOf("' · ' + (SKMETA[cur]") < 0, 'لسه بيكرر اسم المهارة الحالية');
+  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.skrow\{display:flex;flex-wrap:nowrap/.test(h), 'الصف مش سطر واحد');
+  assert(/\.skchip\.on\{/.test(h), 'مفيش تمييز للمهارة الحالية');
+  return 'سطر واحد · الحالية ملوّنة · مفيش تكرار';
+});

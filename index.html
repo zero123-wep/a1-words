@@ -1562,6 +1562,10 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .wgo svg{transform:scaleX(-1)}
 /* b190: رقم في ليبل صغير ما ينزلش عن ١٣px — وإلا بيتقري نقطة */
 .numlift{font-size:13px !important;line-height:1.35}
+/* b194: صف مهارات التمرين — سطر واحد، الحالية ملوّنة، مفيش فاصل معلّق ولا تكرار */
+.skrow{display:flex;flex-wrap:nowrap;gap:6px;overflow:hidden;align-items:center}
+.skchip{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:var(--r-pill);background:var(--track);color:var(--muted);white-space:nowrap;line-height:1.4}
+.skchip.on{background:var(--tint-violet);color:var(--violet);border:1px solid var(--tint-violet-line)}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */
@@ -6630,7 +6634,9 @@ function runTop() {
       ${due ? `<span class="duechip">${cnt(due, 'word')} مستحقة</span>` : ''}
     </div>
     <div class="qbar" style="margin-top:10px"><i style="width:${(r.i / r.steps.length) * 100}%"></i></div>
-    <div class="kbd" style="margin-top:8px;font-weight:700;color:var(--ink2)">${skills.map(([k, nm]) => nm).join(' · ')}${skills.length > 1 && cur ? ' · ' + (SKMETA[cur] ? SKMETA[cur].name : '') : ''}</div>`;
+    <!-- b194: كان بيكتب كل المهارات بفاصل «·» وبعدين يعيد اسم المهارة الحالية — تكرار وفاصل معلّق
+         وسطر بيكسر. بقى صف شرايح في سطر واحد، والمهارة الحالية هي الملوّنة بس. -->
+    <div class="skrow" style="margin-top:8px">${skills.map(([k, nm]) => `<span class="skchip${k === cur ? ' on' : ''}">${nm}</span>`).join('')}</div>`;
 }
 const AUTO_NEXT = { ms: 820 }; // إجابة صح = بيعدّي لوحده بعد المدة دي. إجابة غلط = بيستنى، مفيش تخطي (عشان يقرأ الشرح). لو خليتها 0 بيرجع لزرار «كمّل» بس.
 function autoAdvance(ok) {
@@ -20375,10 +20381,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.475';
+const APP_VER = '5.476';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '5a721f8';
+const BUILD_SHA = '9f9d12f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

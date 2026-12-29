@@ -1562,6 +1562,10 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .wgo svg{transform:scaleX(-1)}
 /* b190: رقم في ليبل صغير ما ينزلش عن ١٣px — وإلا بيتقري نقطة */
 .numlift{font-size:13px !important;line-height:1.35}
+/* b194: صف مهارات التمرين — سطر واحد، الحالية ملوّنة، مفيش فاصل معلّق ولا تكرار */
+.skrow{display:flex;flex-wrap:nowrap;gap:6px;overflow:hidden;align-items:center}
+.skchip{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:var(--r-pill);background:var(--track);color:var(--muted);white-space:nowrap;line-height:1.4}
+.skchip.on{background:var(--tint-violet);color:var(--violet);border:1px solid var(--tint-violet-line)}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */

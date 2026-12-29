@@ -4871,7 +4871,9 @@ function runTop() {
       ${due ? `<span class="duechip">${cnt(due, 'word')} مستحقة</span>` : ''}
     </div>
     <div class="qbar" style="margin-top:10px"><i style="width:${(r.i / r.steps.length) * 100}%"></i></div>
-    <div class="kbd" style="margin-top:8px;font-weight:700;color:var(--ink2)">${skills.map(([k, nm]) => nm).join(' · ')}${skills.length > 1 && cur ? ' · ' + (SKMETA[cur] ? SKMETA[cur].name : '') : ''}</div>`;
+    <!-- b194: كان بيكتب كل المهارات بفاصل «·» وبعدين يعيد اسم المهارة الحالية — تكرار وفاصل معلّق
+         وسطر بيكسر. بقى صف شرايح في سطر واحد، والمهارة الحالية هي الملوّنة بس. -->
+    <div class="skrow" style="margin-top:8px">${skills.map(([k, nm]) => `<span class="skchip${k === cur ? ' on' : ''}">${nm}</span>`).join('')}</div>`;
 }
 const AUTO_NEXT = { ms: 820 }; // إجابة صح = بيعدّي لوحده بعد المدة دي. إجابة غلط = بيستنى، مفيش تخطي (عشان يقرأ الشرح). لو خليتها 0 بيرجع لزرار «كمّل» بس.
 function autoAdvance(ok) {
@@ -18616,7 +18618,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.475';
+const APP_VER = '5.476';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
