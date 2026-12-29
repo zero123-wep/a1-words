@@ -6479,7 +6479,11 @@ check('b306: الـService Worker بياخد المكان لوحده والتح�
   assert(/function doUpdate/.test(src), 'مفيش تحديث تلقائي');
   assert(src.indexOf('location.replace(location.pathname + \'?v=\'') > -1, 'إعادة التحميل مش بتجيب نسخة جديدة');
   assert(/maybeUpdate\(m\[1\]\)/.test(src), 'فحص النسخة مش بينادي التحديث التلقائي');
-  assert(src.indexOf('controllerchange') > -1 && /controllerchange[\s\S]{0,220}doUpdate\(\)/.test(src), 'SW جديد مش بيعمل reload');
+  /* b348: SW جديد بيعمل reload بس لو هاش البناء مختلف — نفس الهاش = مفيش reload ولا بانر */
+  assert(/controllerchange[\s\S]{0,400}buildIsSame\(\)/.test(src), 'SW جديد مش بيتحقق من هاش البناء قبل reload');
+  assert(/function buildIsSame/.test(src) && /version\.json/.test(src), 'مفيش مقارنة version.json بـBUILD_SHA');
+  assert(/maybeUpdate\(v\) \{\s*buildIsSame/.test(src), 'البانر بيظهر قبل مقارنة هاش البناء');
+  assert(src.indexOf('function maybeUpdate(v) {\n  buildIsSame().then') > 0, 'maybeUpdate مش بيمر على buildIsSame');
   assert(src.indexOf('النسخة <span class="en" dir="ltr">${APP_VER}</span>') > -1, 'رقم النسخة مش ظاهر');
   /* الشريط اليدوي بيفضل للحالة الوحيدة اللي فيها كلام مكتوب */
   assert(/function typedMidWork/.test(src), 'مفيش حماية للإجابة المكتوبة');

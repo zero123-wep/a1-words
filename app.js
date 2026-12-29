@@ -20682,7 +20682,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.623';
+const APP_VER = '5.624';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21965,8 +21965,9 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloaded) return;
     reloaded = true;
-    /* SW جديد مسك التاب: نعيد التحميل مرة واحدة عشان الصفحة تيجي من النسخة الجديدة */
-    doUpdate();
+    /* b348: SW جديد مسك التاب — بس لو البناء مختلف فعلاً. نفس الهاش = مفيش reload
+       (ده اللي كان بيعمل إعادة تحميل في كل تاب جديد ويهنّج التاب). */
+    buildIsSame().then((same) => { if (!same) doUpdate(); });
   });
 }
 /* لو localStorage فاضي وIDB فيه نسخة، نرجّعها قبل أول رسم */
@@ -22031,6 +22032,16 @@ function midWorkNow() {
 }
 function doUpdate(v) {
   if (window.__updHold) { window.__updHeld = String(v || ''); return; }
+  /* b348: سقف ضد حلقة إعادة تحميل — أقصى إعادتين في ٦٠ ثانية */
+  try {
+    const now = Date.now();
+    let log = [];
+    try { log = JSON.parse(sessionStorage.getItem('__updLog') || '[]') || []; } catch (e) { log = []; }
+    log = log.filter((t) => now - Number(t) < 60000);
+    if (log.length >= 2) return;
+    log.push(now);
+    sessionStorage.setItem('__updLog', JSON.stringify(log));
+  } catch (e) {}
   if (midWorkNow()) { window.__updHold = 1; window.__updHeld = String(v || ''); showUpdateBar(v); return; }
   if (_updDone) return;
   _updDone = 1;
@@ -22038,7 +22049,25 @@ function doUpdate(v) {
   try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
   setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); }, 120);
 }
+/* b348: قبل أي بانر أو reload — نقارن هاش البناء في version.json بهاش الصفحة اللي شغالة.
+   نفس الهاش = إنت على آخر نسخة، مفيش بانر ومفيش إعادة تحميل. */
+function buildIsSame() {
+  if (window.__sameBuild === true) return Promise.resolve(true);
+  try {
+    return fetch('./version.json?ts=' + Date.now(), { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => {
+        const same = !!(j && j.h && BUILD_SHA && String(j.h) === String(BUILD_SHA));
+        if (same) window.__sameBuild = true;
+        return same;
+      })
+      .catch(() => false);
+  } catch (e) { return Promise.resolve(false); }
+}
 function maybeUpdate(v) {
+  buildIsSame().then((same) => { if (same) return; _maybeUpdate(v); });
+}
+function _maybeUpdate(v) {
   /* b313: ممنوع نعيد التحميل على الطالب وهو جوه حلقة — الشريط بس */
   let inLesson = false;
   try { inLesson = !!(route && (route.name === 'bl' || route.name === 'storyep')); } catch (e) {}
