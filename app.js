@@ -1263,8 +1263,9 @@ document.addEventListener('click', (e) => {
   if (lb) {
     /* b76: الأزرار المقفولة مابتبعتش click لو disabled — فبنمنع التنفيذ ونشرح بدل ما نسكت */
     e.preventDefault(); e.stopPropagation();
-    const why = lb.getAttribute('data-lockwhy') || (lb.hasAttribute('data-test') ? 'الاختبار بيفتح لما تخلّص كلمات الوحدة.' : lb.hasAttribute('data-check') ? 'كمّل الإجابة الأول.' : 'لسه مقفول — بيفتح لما تخلّص الخطوة اللي قبله.');
-    toast(why);
+    /* b176: الرسالة تظهر بس لما يكون فيه سبب معروف — مش على أي عنصر مقفول */
+    const why = lb.getAttribute('data-lockwhy') || (lb.hasAttribute('data-test') ? 'الاختبار بيفتح لما تخلّص كلمات الوحدة.' : lb.hasAttribute('data-check') ? 'كمّل الإجابة الأول.' : '');
+    if (why) toast(why);
     return;
   }
   const mg = e.target.closest('[data-micgrant]');
@@ -2011,11 +2012,11 @@ function screenHome() {
 
     <div class="homehero" style="background:linear-gradient(165deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:var(--r);padding:var(--pad-card);color:#fff;box-shadow:0 20px 34px -24px rgba(91,52,232,.95)">
       <div class="row" style="justify-content:space-between;gap:10px">
-        <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.85)">جلسة النهاردة${live ? ' · الجولة ' + fmt(stepNow) + ' من ' + fmt(stepAll) : ''}</span>
+        <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.85)">جلسة النهاردة${live ? ' · الجولة ' + ltr(fmt(stepNow)) + ' من ' + ltr(fmt(stepAll)) : ''}</span>
         <span class="chip" style="height:26px;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:11.5px;padding:0 10px">${ico('clock', 13)} ${cnt(Math.max(3, Math.round(plan.target / 2.5)), 'min')}</span>
       </div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
-        <span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">مستحقة ${fmt(plan.due)}</span>
+        <span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">${planDone >= plan.target ? 'خلصت النهاردة' : 'مستحقة ' + ltr(fmt(plan.due))}</span>
         ${plan.mistakes ? `<span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">دفتر الأخطاء ${fmt(plan.mistakes)}</span>` : ''}
         ${plan.stale ? `<span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">هتنساها ${fmt(plan.stale)}</span>` : ''}
       </div>
@@ -2027,7 +2028,7 @@ function screenHome() {
         <div style="text-align:center"><div style="position:relative;width:72px;height:72px;margin:0 auto">
           ${mdRing(goalPct, 72, 7, '#fff', 'rgba(255,255,255,.24)')}
           <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-size:13px;font-weight:700"><span>${fmt(goalPct)}%</span></div>
-        </div><div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${fmt(planDone)} من ${fmt(plan.target)} النهاردة</div></div>
+        </div><div class="kbd" style="color:rgba(255,255,255,.9);margin-top:6px;font-size:11px">${ltr(fmt(planDone))} من ${ltr(fmt(plan.target))} النهاردة</div></div>
       </div>
       <div class="bar on-dark" style="margin:12px 0"><i style="width:${goalPct}%"></i></div>
       <button class="btn white" style="height:50px;border-radius:15px;font-size:15.5px;width:100%" ${(live || liveSess) ? 'id="resumeBtn"' : 'data-startsession="1"'}>${(live || liveSess) ? 'كمّل جلستك' : 'ابدأ جلسة النهاردة'} ${ico('arrow', 19)}</button>
@@ -12822,7 +12823,7 @@ function screenLFlow(k, id) {
         <input id="lfIn" class="dictin en" dir="ltr" placeholder="اكتب الجملة بالإنجليزي…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:12px">
         ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="1">${ico('check', 15)} تحقق</button>`
           : `<div class="fb ${res ? 'ok' : 'bad'}" style="margin-top:10px"><b>${res ? 'صح ✓' : 'مش مظبوط'}</b><span class="fbline">الصح:</span><span class="en" dir="ltr" style="display:block;text-align:left;font-size:13px;font-weight:800;margin-top:4px">${it.a}</span></div>
-             <button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>`}
+             ${res ? '' : `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>`}`}
       </div>
     </div>`;
   }
@@ -12983,6 +12984,7 @@ function lessonHasWordSteps() {
     return !!(st.w || (it.w && it.w.id != null) || it.id != null);
   }); } catch (e) { return false; }
 }
+let LF_AUTO = null;
 function lfNext() { if (!LF) return; LFMODAL = null; try { const s0 = LF.steps[LF.i]; if (s0) s0.answered = 1; } catch (e) {} LF.i++; lfProgSave(); LF.picked = null; LF.sel = null; LF.res = null; LF.typed = ''; LF.ai = null; LF.near = false; LF.spk = null; LF.spkBest = 0; LF.showModel = false; LF.skipped = false; render(); }
 /* الخطوات المفتوحة (اكتب جملة عن نفسك / عن النص) ملهاش إجابة واحدة.
    بنقيّم: عدد كلمات كفاية + فيه فعل، وبعدها تنبيهات على أخطاء واضحة بس. */
@@ -13400,6 +13402,11 @@ function lfCheck() {
     }
   } catch (e) { failNote('تصحيح الكتابة', e); }
   LF.res = ok; if (ok) { LF.ok++; sfx('ok'); haptic(12); } else { sfx('no'); haptic([18, 40, 18]); }
+  /* b178: الصح بيتقدم لوحده — مفيش زرار «التالي» على إجابة صح */
+  try {
+    clearTimeout(LF_AUTO);
+    if (ok) LF_AUTO = setTimeout(() => { try { if (LF && LF.res === true) lfNext(); } catch (e) {} }, 900);
+  } catch (e) {}
   lfProgSave();
   if ((st.t === 'write' || st.t === 'gen') && typeof aiCoachRun === 'function') aiCoachRun(txt, st.open ? '' : (st.model || st.ar || ''), t0);
   render(); if (typeof lfScrollNext === 'function') lfScrollNext();
