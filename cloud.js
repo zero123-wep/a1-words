@@ -827,6 +827,8 @@ var CloudSync = {
       /* b36: السحب قبل الرفع — جهاز جديد بيبدأ xp صفر، فلو رفع الأول كان بيمسح رقم الحساب */
       const session = CloudAuth.session();
       const pulled = session ? await this.pull(session) : { ok: false };
+      /* b324: بعد أي سحب، الصفوف اللي خلصت في نسخة تانية بتتمسح هنا كمان — مش وقت الإقلاع بس */
+      try { if (typeof bookSweep === 'function') bookSweep(); } catch (e) {}
       const flushed = await this.flush();
       /* b100: ok:true والرفع فاشل = «اتزامن ✓» كدبة */
       const _ok = !!(flushed && flushed.ok) && !(pulled && pulled.ok === false);

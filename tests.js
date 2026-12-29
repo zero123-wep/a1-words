@@ -6541,3 +6541,67 @@ check('b323: حروف الجر ١٨ حرف بس — مفيش صفوف أفعال
     'لسه فيه صفوف أفعال جوه حروف الجر');
   return '١٨ حرف · صفر صف فعل';
 });
+
+/* ---------- b324: (أ٢) — امتحان المستوى والدفتر وskHit والزرار ---------- */
+check('b324: امتحان المستوى بيحرّك XP واليوم والستريك', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const at = src.indexOf('function ltestCheck(');
+  assert(at >= 0, 'مفيش ltestCheck');
+  const seg = src.slice(at, src.indexOf('function ltestNext(', at));
+  assert(seg.indexOf('addXp(') >= 0, 'امتحان المستوى مش بيدّي XP');
+  assert(seg.indexOf('addStudy(') >= 0, 'امتحان المستوى مش بيعدّ النهاردة');
+  assert(seg.indexOf('skHit(') >= 0, 'امتحان المستوى مش بيسجل المهارة');
+  return 'XP + addStudy + skHit في ltestCheck';
+});
+
+check('b324: دفتر الأخطاء بيخرج الصف اللي خلص (٣ إجابات صح) من أي مسار', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function bookCredit(') >= 0, 'مفيش bookCredit');
+  const g = src.indexOf('function grade(');
+  const seg = src.slice(g, g + 900);
+  assert(seg.indexOf('bookCredit(id)') >= 0, 'grade() مش بيعتمد دفتر الأخطاء');
+  assert(src.indexOf('function bookSweep(') >= 0, 'مفيش bookSweep');
+  assert(src.indexOf('_changed += Number(bookSweep()') >= 0, 'المسح مش بيتنفذ عند الإقلاع');
+  const cloud = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(cloud.indexOf('bookSweep()') >= 0, 'المسح مش بيتنفذ بعد السحب من السحابة');
+  const games = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+  assert(/gzOk[\s\S]{0,400}skHit\('word', true\)/.test(games), 'اللعبة مش بتسجل «تدريب محلول»');
+  assert(/gzBad[\s\S]{0,400}skHit\('word', false\)/.test(games), 'غلطة اللعبة مش بتسجل');
+  const quizAt = src.indexOf("app.querySelectorAll('[data-opt]')");
+  const qseg = src.slice(quizAt, quizAt + 900);
+  assert(qseg.indexOf("skHit('word', ok)") >= 0, 'اختبار الموضوع مش بيسجل المهارة');
+  return 'grade + bookSweep + الألعاب + اختبار الموضوع';
+});
+
+check('b324: شريط الأزرار بيفضل فوق الـnav (مش مستخبي وراه)', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.bbar\{position:sticky;bottom:96px;/.test(css), 'الشريط لسه على bottom:0');
+  return 'bottom:96px = ارتفاع الـnav + مساحة #app';
+});
+
+check('b324: كل كلمة في الوحدات موجودة في البنك (١١٨٣ = ١١٨٣)', () => {
+  const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
+  const ids = {};
+  W.forEach((w) => { ids[w.id] = 1; });
+  const dangling = [];
+  U.forEach((u) => (u.words || []).forEach((i) => { if (!ids[i]) dangling.push(u.n + ':' + i); }));
+  assert(dangling.length === 0, 'معرّفات مش في البنك: ' + dangling.join(', '));
+  const refs = U.reduce((a, u) => a + (u.words || []).length, 0);
+  assert(refs === W.length, 'مراجع الوحدات ' + refs + ' ≠ البنك ' + W.length);
+  return 'صفر معرّف معلّق · ' + W.length + ' كلمة';
+});
+
+check('b324: ترجمات حروف الجر الـ١٨ كاملة ومفيش سنة مقلوبة', () => {
+  const R = JSON.parse(fs.readFileSync(path.join(ROOT, 'ref.json'), 'utf8'));
+  R.preps.forEach((x) => {
+    assert(String(x.ex || '').trim(), 'مثال فاضي: ' + x.prep);
+    assert(String(x.exAr || '').trim(), 'ترجمة المثال فاضية: ' + x.prep);
+    assert(String(x.ar || '').trim(), 'المعنى فاضي: ' + x.prep);
+    assert(String(x.exAr).indexOf('٠٢٠٢') < 0, 'سنة مقلوبة في: ' + x.prep);
+    assert(!/\/\s*$/.test(String(x.ar)), 'معنى مقطوع: ' + x.prep);
+  });
+  const since = R.preps.filter((x) => x.prep === 'since')[0];
+  assert(since && since.exAr.indexOf('٢٠٢٠') >= 0, 'سنة since مش ٢٠٢٠');
+  return '١٨ ترجمة كاملة · since ٢٠٢٠';
+});

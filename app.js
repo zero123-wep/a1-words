@@ -537,6 +537,7 @@ function markBooted() {
   try { _changed += Number(bookMigrate() || 0); } catch (e) { failNote('ترحيل الدفتر', e); }
   try { if (typeof bookRekey === 'function') _changed += Number(bookRekey() || 0); } catch (e) { failNote('إعادة مفتاح الدفتر', e); }
   try { if (typeof bookMigrate === 'function') _changed += Number(bookMigrate() || 0); } catch (e) { failNote('هجرة الدفتر', e); }
+  try { if (typeof bookSweep === 'function') _changed += Number(bookSweep() || 0); } catch (e) { failNote('مسح الدفتر المخلص', e); }
   if (PENDING_SAVE) { PENDING_SAVE = false; try { save(); } catch (e) {} }
   /* b317: الترحيل بيمسح/يدمج صفوف في الدفتر بعد أول رسم — فالرقم اللي اترسم قبل الترحيل
      يبقى قديم (١٢٣ في الرئيسية مقابل ١٢١ في الدفتر). بنعيد الرسم مرة واحدة لو حصل تغيير. */
@@ -951,6 +952,16 @@ function bookDrop(id) {
   save();
   try { if (typeof CloudSync !== 'undefined' && CloudSync.bookDropRemote) CloudSync.bookDropRemote(id, ts); } catch (e) {}
 }
+/* b324: الصفوف اللي عدّادها وصل BOOK_GOAL كانت بتفضل موجودة لو الإجابات الصح جت من مسار
+   مش بينادي bookRight (أو من نسخة قديمة على السيرفر). المسح بيقرا الحقل ok بتاع الصف نفسه. */
+function bookSweep() {
+  try {
+    if (!S.mistakes) return 0;
+    const kill = Object.keys(S.mistakes).filter((k) => Number((S.mistakes[k] || {}).ok || 0) >= BOOK_GOAL);
+    kill.forEach((k) => { try { bookDrop(k); } catch (e) {} });
+    return kill.length;
+  } catch (e) { return 0; }
+}
 function bookWords() { return WORDS.filter((w) => bookHas(w.id)); }
 
 /* ---------- SRS + نموذج الإتقان: شوهد / اتذكر / اتنتج ---------- */
@@ -1042,10 +1053,19 @@ function seenUntested(id) {
   return m.seen > 0 && m.recall === 0 && m.produce === 0;
 }
 /* g>=2 = إجابة صح · req = بطاقة راجعة في نفس الجلسة · kind: recall | produce */
+/* b324: كل إجابة صح على كلمة بتزوّد عدّاد دفتر الأخطاء — كان bookRight بيتنادى من ٣ مسارات بس،
+   فالصفوف اللي إجاباتها الصح جت من الألعاب أو غيرها كانت بتفضل جوه للأبد. */
+function bookCredit(id) {
+  try {
+    if (!S.mistakes || !S.mistakes[id]) return false;
+    bookRight(id);
+    return !S.mistakes[id];   /* true = خرجت من الدفتر */
+  } catch (e) { return false; }
+}
 function grade(id, g, req, kind, said, q, extra) {
   invalidateStudyCache();   /* b94 */
   const k = kind || 'recall';
-  if (g >= 2) return applyWord(id, req ? 'recall' : k, true);
+  if (g >= 2) { const _st = applyWord(id, req ? 'recall' : k, true); try { bookCredit(id); } catch (e) {} return _st; }
   /* أي غلطة على كلمة بتتسجل في دفتر الأخطاء من هنا — مكان واحد لكل المسارات
      (الدرس كان بيعدّي من غير ما يسجّل، فالوعد في شاشة النتيجة مكانش بيتنفّذ). */
   try {
@@ -2589,11 +2609,26 @@ function makeVerify(w) {
 }
 /* سؤال كارت الجلسة: كلمة → ٣ معاني من نفس الموضوع · مرجع → ٣ معاني من نفس القائمة.
    السؤال هو اللي بيحدد صح/غلط — مفيش زرار «فاكرها». */
+/* b324: «قريب في المعنى» = نفس النص، أو واحد جوه التاني، أو بيتشاركوا كلمة دالة.
+   قسم حروف الجر كان بيطلع «جوه» و«لجوه» كخيارين صح في نفس السؤال. */
+function nearMeaning(a, b) {
+  const sa = String(a == null ? '' : a).trim(), sb = String(b == null ? '' : b).trim();
+  if (!sa || !sb) return false;
+  if (sa === sb || sa.indexOf(sb) >= 0 || sb.indexOf(sa) >= 0) return true;
+  const A = arKeyWords(sa), B = arKeyWords(sb);
+  return A.some((t) => B.indexOf(t) >= 0);
+}
 function makeAsk(it, s, isWord) {
   if (isWord) { const v = makeVerify(it); return { key: String(it.id), w: it, opts: v.opts, a: v.a, picked: null }; }
-  const pool = shuffleIn(((s && s.q) || []).filter((x) => x && x.ar && x.ar !== it.ar));
-  const opts = shuffleIn([it.ar].concat(pool.slice(0, 2).map((x) => x.ar)));
-  return { key: String(it.en), w: it, opts: opts, a: opts.indexOf(it.ar), picked: null };
+  /* المرجع: المشتتات من نفس القايمة بس، وكل خيار مختلف عن التاني وعن الصح */
+  const pool = shuffleIn(((s && s.q) || []).filter((x) => x && x.ar && x.en !== it.en && !nearMeaning(x.ar, it.ar)));
+  const opts = [it.ar];
+  for (let i = 0; i < pool.length && opts.length < 3; i++) {
+    if (opts.some((o) => nearMeaning(o, pool[i].ar))) continue;
+    opts.push(pool[i].ar);
+  }
+  const sh = shuffleIn(opts);
+  return { key: String(it.en), w: it, opts: sh, a: sh.indexOf(it.ar), picked: null };
 }
 function advanceSession(w, g, e) {
   const gain = [2, 5, 8, 12][g];
@@ -11869,7 +11904,10 @@ function ltestCheck() {
     ok = norm(txt) === norm(q.model) || (r.flags.length === 0 && (words.length === 0 || hit / words.length >= 0.7));
   }
   LT.res = ok;
-  if (ok) { LT.per[q.k].ok++; skHit(q.k, true); } else skHit(q.k, false);
+  /* b324: امتحان المستوى كان بينادي skHit بس — لا XP ولا يوم ولا ستريك.
+     ٢٢/٢٢ صح كانوا بيسيبوا الرئيسية «٠ من ١٠ النهاردة». */
+  if (ok) { LT.per[q.k].ok++; skHit(q.k, true); addXp(6); } else skHit(q.k, false);
+  try { addStudy(1); } catch (e) {}
   render();
   if (ok) setTimeout(() => { if (LT && LT.res === true) ltestNext(); }, 1000);
 }
@@ -20226,7 +20264,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.599';
+const APP_VER = '5.600';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20960,6 +20998,8 @@ function bind() {
         S.days[today] = (S.days[today] || 0) + 1;
       }
     } catch (e) {}
+    /* b324: اختبار الموضوع كان بيسجل XP والكلمة بس — «تدريب محلول» ودقة المفردات مكانوش بيتحركوا */
+    try { skHit('word', ok); } catch (e) {}
     if (ok) {
       quiz.correct++; addXp(6); sfx('ok'); haptic(10);
       if (bookHas(q.w.id) && bookRight(q.w.id)) toast('خرجت من دفتر الأخطاء: ' + q.w.en);
@@ -21227,9 +21267,10 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       const ok = normTyped(typed) === normTyped(w.en) || normTyped(typed) === normTyped(sayOf(w));
       RUN.prod = { w: w, ok: ok, typed: typed };
       if (ok) {
+        const _had = bookHas(w.id);
         grade(w.id, 2, false, 'produce'); addStudy(1);
         RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10);
-        if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en);
+        if (_had && !bookHas(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en);
       } else {
         /* الغلط ما بيتحسبش إنتاج */
         grade(w.id, 0, false, 'produce', String((RUN.prod && RUN.prod.typed) || ''), 'اكتب الكلمة: ' + (w.ar || w.en || ''));
@@ -21249,8 +21290,9 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       const _picked = _vopts[+b.dataset.vopt];
       RUN.verify = null;
       const g = ok ? 2 : 0;
+      const _hadRow = bookHas(w.id);
       grade(w.id, g, !!it.req, 'recall', optText(_picked), 'إيه معنى «' + ISO(w.en || '') + '»؟', { q: 'إيه معنى «' + ISO(w.en || '') + '»؟', said: optText(_picked), right: w.ar || w.en || '', kind: 'كلمة', reason: 'معنى الكلمة: ' + String(w.ar || w.en || '') }); addStudy(1);
-      if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (bookHas(w.id) && bookRight(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
+      if (g >= 2) { RUN.ok++; skHit('word', true); addXp(6); sfx('ok'); haptic(10); if (_hadRow && !bookHas(w.id)) toast('خرجت من دفتر الأخطاء: ' + w.en); }
       else {
         skHit('word', false);
         sfx('no'); haptic([18, 40, 18]);

@@ -87,6 +87,7 @@ function gzOpts(w, n) {
 function gzOk(w, kind) {
   const k = kind || 'recall';
   try { grade(w.id, 2, false, k); } catch (e) { failNote('تسجيل إجابة اللعبة', e); }
+  try { skHit('word', true); } catch (e) {}   /* b324: اللعب كان بيحرّك XP والكلمة بس، مش «تدريب محلول» */
   try { addStudy(1); } catch (e) {}
   try { addXp(k === 'produce' ? 6 : 5); } catch (e) {}
   try { sfx('ok'); haptic(10); } catch (e) {}
@@ -95,6 +96,7 @@ function gzBad(w, kind, said, q) {
   const k = kind || 'recall';
   const qq = q || ('إيه معنى «' + ISO(w.en || '') + '»؟');
   try { grade(w.id, 0, false, k, said || '', qq); } catch (e) { failNote('تسجيل غلطة اللعبة', e); }
+  try { skHit('word', false); } catch (e) {}
   try { addStudy(1); } catch (e) {}
   try { sfx('no'); haptic([16, 40, 16]); } catch (e) {}
 }
