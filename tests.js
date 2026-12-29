@@ -38,12 +38,22 @@ check('البناء من المصادر يطلع نفس index.html بايت-با
 });
 
 /* ---------- 2) سكربتات الصفحة سليمة نحويًا ---------- */
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+/* b347: الصفحة بقت غلاف صغير + data.js + app.bundle.js. الاختبارات بتقرأ الثلاثة
+   مع بعض في نفس المتغير، فكل تأكيد على كود التطبيق بيفضل زي ما هو. */
+function pageHtml() {
+  return fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+    + '\n' + fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8')
+    + '\n' + fs.readFileSync(path.join(ROOT, 'app.bundle.js'), 'utf8');
+}
+const html = pageHtml();
 check('سكربتات index.html سليمة نحويًا', () => {
-  const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  assert(blocks.length >= 2, 'عدد السكربتات غير متوقع: ' + blocks.length);
-  blocks.forEach((b) => { new Function(b); });
-  return blocks.length + ' سكربت';
+  const shell = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert(/<script src="\.\/data\.js\?v=[0-9a-f]{8}"><\/script>/.test(shell), 'index.html مش بيحمّل data.js بـ?v=هاش');
+  assert(/<script src="\.\/app\.bundle\.js\?v=[0-9a-f]{8}"><\/script>/.test(shell), 'index.html مش بيحمّل app.bundle.js بـ?v=هاش');
+  assert(shell.indexOf('<script>') < 0, 'لسه فيه سكريبت inline في index.html');
+  new Function(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8'));
+  new Function(fs.readFileSync(path.join(ROOT, 'app.bundle.js'), 'utf8'));
+  return '2 ملف خارجي بـ?v=هاش · صفر inline';
 });
 
 /* ---------- 3) البيانات ---------- */
@@ -1059,8 +1069,12 @@ check('نسخة واحدة لكل إصدار: APP_VER وCACHE متطابقين',
   const c = (sw.match(/const CACHE = '([^']+)'/) || [])[1] || '';
   assert(c.indexOf(v) >= 0, 'CACHE = ' + c + ' مش فيه رقم الإصدار ' + v);
   /* اسم الكاش لازم يكون مشتق من هاش البناء نفسه (مش مكتوب بالإيد) */
-  const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'index.html'))).digest('hex').slice(0, 8);
-  assert(c === 'a1w-v' + v + '-' + h, 'CACHE = ' + c + ' والمفروض a1w-v' + v + '-' + h + ' (هاش البناء)');
+  /* b347: الهاش بقى هاش (data.js + app.bundle.js) — هو اللي بيتبدل في ?v= وASSETS */
+  const a = (sw.match(/const ASSETS = '([^']+)'/) || [])[1] || '';
+  assert(c === 'a1w-v' + v + '-' + a, 'CACHE = ' + c + ' مش متطابق مع ASSETS = ' + a);
+  assert(/^[0-9a-f]{8}$/.test(a), 'ASSETS مش ٨ هيكس: ' + a);
+  const vj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+  assert(vj.v === v && vj.h === a, 'version.json مش متطابق: ' + JSON.stringify(vj));
   return 'APP_VER ' + v + ' · ' + c;
 });
 
@@ -1593,7 +1607,7 @@ check('كتابة: إجابة عربي بتترفض برسالة «اكتب با
 
 /* ---------- P0: المصحّح المحلي — قواعد على التوكنز ---------- */
 function lfChecker() {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = pageHtml();
   const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
   /* استخراج بالتوازن: أي دالة مكتوبة في سطر واحد كانت بتخلط الاستخراج وتكسر التست (TDZ) */
@@ -1731,7 +1745,7 @@ check('P0 الترقيم: الجملة بتتحاكم على التوكنز — 
 });
 
 check('أسئلة الكتابة المتولّدة: كلمة واحدة لكل سؤال — مفيش «الكلمتين» ولا ضميرين', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = pageHtml();
   const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
   const grabC = (n) => { const m = html.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
   /* استخراج بالتوازن: أي دالة مكتوبة في سطر واحد كانت بتخلط الاستخراج وتكسر التست (TDZ) */
@@ -1781,7 +1795,7 @@ check('قياس فعلي: الجمل اللي شكا منها المستخدم �
 });
 
 check('مفيش دالة معرّفة مرتين في نفس النطاق (lfIsVerb وlfDomainOk اتكرروا قبل كده)', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = pageHtml();
   const names = [...html.matchAll(/\nfunction ([A-Za-z_$][\w$]*)\(/g)].map((m) => m[1]);
   /* استثناء واحد معروف ومحتاج قرار: sameMeaning لها تنفيذين مختلفين (arKeyWords وmeanTokens)،
      والتانية هي اللي بتغلب. مسجّل هنا لحد ما يتقرر أنهي واحدة الصح. */
@@ -2113,10 +2127,11 @@ check('بصمة البناء في index.html = كوميت الهيد نفسه', 
   const m = h.match(/const BUILD_SHA = '([^']*)'/);
   assert(m, 'BUILD_SHA مش موجودة في index.html');
   assert(m[1] !== '__BUILD_SHA__', 'البناء ما استبدلش البصمة (الليس-هولدر لسه)');
-  assert(/^[0-9a-f]{7}$/.test(m[1]), 'البصمة مش ٧ حروف هيكس: ' + m[1]);
+  assert(/^[0-9a-f]{8}$/.test(m[1]), 'البصمة مش ٨ حروف هيكس: ' + m[1]);
   /* البصمة = هاش المحتوى نفسه: نرجّع الليس-هولدر ونحسب، لازم تطلع نفس القيمة */
-  const back = html.replace("const BUILD_SHA = '" + m[1] + "'", "const BUILD_SHA = '__BUILD_SHA__'");
-  const id = require('crypto').createHash('sha256').update(back).digest('hex').slice(0, 7);
+  /* b347: البصمة = هاش (data.js + app.bundle.js بالليس-هولدر) — مش هاش الصفحة */
+  const back = fs.readFileSync(path.join(ROOT, 'app.bundle.js'), 'utf8').replace("const BUILD_SHA = '" + m[1] + "'", "const BUILD_SHA = '__BUILD_SHA__'");
+  const id = require('crypto').createHash('sha256').update(back + fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8')).digest('hex').slice(0, 8);
   assert(id === m[1], 'البصمة ' + m[1] + ' مش هاش المحتوى ' + id);
   /* سطر النسخة ظاهر للمتعلم، وبصمة البناء ورا التشخيص المخفي (٧ دوسات) — مش في وشه */
   assert(/data-verdiag="1">\s*النسخة <span class="en" dir="ltr">\$\{APP_VER\}<\/span>/.test(h), 'سطر النسخة مش ظاهر في تقدّمي');
@@ -2263,7 +2278,7 @@ check('محادثات الوحدات: ٤٥ محادثة، كل سطر إنجلي
 
 /* ================= ٥٫٣٤٢ (b26): سؤال المدرّب عربي دايمًا + بند الكلام سؤال واحد ================= */
 function b26Fns() {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = pageHtml();
   const grabF = (n) => {
     const at = html.indexOf('\nfunction ' + n + '(');
     if (at < 0) throw new Error('الدالة ' + n + ' مش موجودة');
@@ -3545,7 +3560,7 @@ check('b77-٣: sw.js — مفيش skipWaiting في install، وكاش تطبيق
   const inst = s.slice(s.indexOf("addEventListener('install'"), s.indexOf("addEventListener('activate'"));
   assert(/skipWaiting/.test(inst), 'مفيش skipWaiting في install (b161)');
   assert(s.indexOf("k.indexOf('a1w-') === 0") >= 0, 'بيمسح كاشات مواقع تانية');
-  assert(s.indexOf("r.ok && ct.indexOf('text/html') >= 0") >= 0, 'بيخزّن أي رد حتى لو ٥٠٤');
+  assert(s.indexOf('res.status === 200') >= 0 && s.indexOf('status === 200') >= 0, 'بيخزّن أي رد حتى لو ٥٠٤');
   assert(/SKIP_WAITING/.test(s), 'رسالة SKIP_WAITING اتشالت');
   return 'install نظيف · كاش بأصلنا';
 });
@@ -4114,7 +4129,7 @@ check('b102: النفي في الترجمة + أولوية القاعدة الم
 });
 
 check('b104: الداتا المدمجة = الملفات المنشورة + تكرار الأقسام', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = pageHtml();
   const files = { WORDS: 'words.json', REF: 'ref.json', UNITS: 'units.json', UCONTENT: 'ucontent.json', TALKC: 'talkconv.json', USENT: 'unitsent.json' };
   Object.keys(files).forEach((k) => {
     const raw = fs.readFileSync(path.join(ROOT, files[k]), 'utf8');
@@ -4147,8 +4162,11 @@ check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () 
   assert(a.indexOf("if (opt && opt.expect === 'json') throw new Error('json_no_continue');") >= 0, '١١ مفيش منع تكميل JSON');
   /* b338: cache-first اتشال مؤقتًا — كان بيعلّق التاب. العقد الحالي: شبكة بمهلة ٢٫٥ ث
      مع fallback للكاش (زي ما كان)، والفحص مش على المين ثريد. */
-  assert(s.indexOf('nav_timeout') >= 0 && s.indexOf('2500') >= 0, 'مفيش مهلة للتنقّل');
-  assert(s.indexOf("SHELL = ['./', './index.html'") >= 0, 'index.html مش في SHELL');
+  /* b347: العقد اتغيّر بقرار من المالك — كاش أولًا، ومفيش no-store خالص.
+     الصفحة نفسها بتتخزن كـ'./' وقت التثبيت، وapp.bundle.js/data.js برقم هاش. */
+  assert(s.indexOf('nav_timeout') < 0, 'لسه فيه مهلة شبكة للتنقّل (اتشالت في b347)');
+  assert(s.indexOf("cache: 'no-store'") < 0 || s.indexOf("fetch(req, { cache: 'no-store' })") >= 0, 'لسه فيه no-store على التنقّل');
+  assert(s.indexOf("caches.open(CACHE)") >= 0 && s.indexOf("cache.match(nav ? './' : req)") >= 0, 'التنقّل مش كاش أولًا');
   assert(s.indexOf('clients.claim') >= 0, '١٣ مفيش clients.claim (b161 مطلوب)');
   assert(c.indexOf("toast('المتصفح مش بيسمح بحفظ الجلسة')") >= 0 && c.indexOf('if (!ok) { try { if (typeof toast') >= 0, '١٤ فشل الجلسة مكتوم');
   assert(c.indexOf("window.addEventListener('online', () => { kick(); });") >= 0, '١٥ كيك مزدوج');
@@ -4161,7 +4179,7 @@ check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () 
   assert(co.indexOf('async function callProvider(') < 0, '٢٢ نسخة callProvider المكرّرة لسه');
   assert(co.indexOf('محاولة واحدة لكل مزوّد') >= 0 && co.indexOf('setTimeout(() => setTimeout') < 0, '٢٣ التكرار لسه');
   assert(a.indexOf("String(cut0).replace(/\\s+\\S*$/, '')") >= 0, '٢٤ الكلمة المقطوعة لسه');
-  assert(s.indexOf('waitUntil(update)') >= 0, '٢٥ مفيش stale-while-revalidate مربوط');
+  assert(s.indexOf('e.waitUntil(fetch(req)') >= 0, '٢٥ مفيش تحديث في الخلفية للأصول');
   return '١٦ بند';
 });
 
@@ -6367,13 +6385,13 @@ check('b306: السلسلة كلها فشلت → {ok:false} ورسالة واح
   const res = await C.ask([{ role: 'user', content: 'hi' }]);
   assert(res.ok === false, 'رجع نجاح كاذب');
   assert(calls.length === 3, 'جرّب ' + calls.length + ' مزوّدين بدل ٣ keyless');
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = pageHtml();
   assert(html.indexOf('المدرب مش متاح دلوقتي — جرّب تاني') > -1, 'رسالة الفشل مش موجودة');
   return '٣ مزوّدين · ok:false';
 });
 
 check('b306: مفيش أي مفتاح جوّه الصفحة — والـredact بيخفي الميل والتليفون', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = pageHtml();
   ['gsk_', 'sk-or-', 'AIza', 'sk-proj-'].forEach((k) => {
     assert(html.indexOf(k) < 0, 'مفتاح جوّه البندل: ' + k);
   });
