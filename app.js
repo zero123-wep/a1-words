@@ -4985,15 +4985,15 @@ function screenUnit(n) {
     ${(() => { const m = u.title.match(/^(.*?) · جزء ([٠-٩0-9]+)\s*(?:\/|من)\s*([٠-٩0-9]+)$/); return `<p class="h1" style="margin-top:12px">${m ? m[1] : u.title}</p>
     ${m ? `<span class="chip" style="margin-top:8px;display:inline-block">جزء ${fmt(+latDigits(m[2]))} من ${fmt(+latDigits(m[3]))}</span>` : ''}`; })()}
     <p class="sub">${c && c.mission ? c.mission : `اتقن ${cnt(u.size, 'word')} واستخدمها في جمل`}</p>
-    ${unitVideoCard(n)}
-    ${convHtml(n)}
-
+    <!-- b318: شريط خطة A1 كان تحت بلوك الفيديو — بقى فوقه عشان يبان من أول شاشة -->
     <div class="card" style="padding:var(--pad-card);margin-top:12px">
       <div class="row" style="justify-content:space-between;margin-bottom:7px">
         <span class="lbl">تقدمك في خطة A1</span><span class="sub mono" style="font-size:12px"><span class="en">${fmt(passedCount())} من ${fmt(UNITS.length)}</span></span>
       </div>
       <div class="bar"><i style="width:${Math.round((passedCount() / UNITS.length) * 100)}%"></i></div>
     </div>
+    ${unitVideoCard(n)}
+    ${convHtml(n)}
 
     ${unitLessonsBlock(u)}
 
@@ -20169,7 +20169,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.593';
+const APP_VER = '5.594';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21486,9 +21486,20 @@ function showUpdateBar(v) {
   document.body.insertBefore(d, document.body.firstChild);
   try { document.body.classList.add('has-updbar'); } catch (e) {}
   document.getElementById('updgo').addEventListener('click', () => {
-    /* النسخة الجديدة تاخد المكان، وبعدها reload نظيف */
+    /* b318: الزرار كان بيعمل reload عادي والكاش القديم بيفضل — المستخدم يدوس «تحديث» ويفضل على نسخته.
+       بقى: اطلب من الـSW الجديد ياخد المكان، امسح كل الكاش، الغِ التسجيل، وبعدها reload بنسخة جديدة. */
+    const btn = document.getElementById('updgo');
+    if (btn) { btn.disabled = true; btn.textContent = 'بيحدّث…'; }
+    const go = () => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); };
     try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
-    setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); }, 250);
+    const wipe = (async () => {
+      try { if (window.caches && caches.keys) { const ks = await caches.keys(); window.__updCacheKeys = ks; await Promise.all(ks.map((k) => caches.delete(k))); } } catch (e) {}
+      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) { const rs = await navigator.serviceWorker.getRegistrations(); window.__updUnreg = rs.length; await Promise.all(rs.map((r) => r.unregister())); } } catch (e) {}
+    })();
+    Promise.race([wipe, new Promise((r) => setTimeout(r, 1200))]).then(() => {
+      if (window.__updHold) { window.__updWiped = { cacheKeys: window.__updCacheKeys || [], unreg: window.__updUnreg || 0 }; return; }
+      go();
+    }, go);
   });
 }
 let verChecked = 0;

@@ -6441,6 +6441,31 @@ check('b306: الـService Worker بياخد المكان لوحده والتح�
   return 'skipWaiting · claim · مسح كاش · تحديث تلقائي · رقم نسخة ظاهر';
 });
 
+check('b318: زرار «تحديث» بيمسح الكاش ويلغي التسجيل قبل إعادة التحميل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const at = src.indexOf("document.getElementById('updgo').addEventListener");
+  assert(at > -1, 'زرار التحديث مش موجود');
+  const seg = src.slice(at, at + 1400);
+  assert(/caches\.delete\(k\)/.test(seg), 'الزرار مش بيمسح الكاش');
+  assert(/unregister\(\)/.test(seg), 'الزرار مش بيلغي تسجيل الـSW');
+  assert(/location\.replace\(location\.pathname \+ '\?v='/.test(seg), 'الزرار مش بيعيد التحميل بنسخة جديدة');
+  return 'مسح كاش + إلغاء تسجيل + reload';
+});
+
+check('b318: تباين النصوص — أخضر الفاتح وتوكن النجاح', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  const all = (css.match(/--success:#([0-9A-Fa-f]{6})/g) || []).map((x) => x.split('#')[1]);
+  assert(all.length > 0, 'مفيش توكن success');
+  const hex = all.filter((h) => h.toUpperCase() !== '2DE1A8')[0] || all[0];
+  const ch = [0, 2, 4].map((i) => parseInt(hex.substr(i, 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  const L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  const ratio = Math.round(((1.05) / (L + 0.05)) * 100) / 100;
+  assert(ratio >= 4.5, 'أخضر الفاتح تباينه ' + ratio + ':1 — لازم ٤.٥ على الأقل');
+  assert(/\.homehero \.chip\{background:rgba\(0,0,0,\.30\)/.test(css), 'شرائح الهيرو مش بخلفية أغمق');
+  return 'أخضر ' + ratio + ':1 · شرائح الهيرو غامقة';
+});
+
 check('b317: عدّاد الدفتر مصدر واحد + إعادة رسم بعد الترحيل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/const total = \(typeof bookCount === 'function'\) \? bookCount\(\) : _rowsN/.test(src),
