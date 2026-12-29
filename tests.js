@@ -976,7 +976,7 @@ check('الوحدات: «بدأت» بيتحرك مع الشغل، و«خلصت�
   assert(/\(u\.words \|\| \[\]\)\.some\(\(id\) => S\.words && S\.words\[id\]\)/.test(html), 'العدّاد مش بيدور على كلمات الوحدة');
   /* الكسر المقلوب: «٣ من ٤٠» بدل «٣/٤٠» — الشرطة بتتقلب في الحاوية العربي */
   /* ٥ عند 11px في خط Cairo بتتقري ٠ — فعدّاد الوحدات بأرقام لاتينية */
-  assert(/\$\{fmtLat\(unitsStarted\)\} من \$\{fmtLat\(UNITS\.length\)\}/.test(html), 'الحلقة مش بتعرض «بدأت من الإجمالي»');
+  assert(/\$\{fmtLat\(unitsStarted\)\}<\/b><span[^>]*>&nbsp;من&nbsp;\$\{fmtLat\(UNITS\.length\)\}/.test(html), 'الحلقة مش بتعرض «بدأت من الإجمالي»');
   assert(!/\$\{fmt\(unitsStarted\)\}\//.test(html), 'لسه «٣/٤٠» المقلوب');
   assert(/\$\{fmtLat\(UNITS\.length\)\} وحدة/.test(html), 'عدّاد الوحدات لسه هندي');
   assert(/خلصت ' \+ fmtLat\(unitsDone\) \+ ' من/.test(html), 'السطر مش بيفرّق بين بدأت وخلصت');

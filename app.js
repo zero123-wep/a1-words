@@ -1442,8 +1442,13 @@ document.addEventListener('click', (e) => {
   }
   /* b302: اختيار أو كلمة من الكتاب بتتحط في الخانة بدوسة */
   if ((b = e.target.closest('[data-boopt]'))) {
-    const _el = document.getElementById(boInId(b.dataset.boopt));
-    if (_el) { _el.value = String(b.dataset.opt || ''); _el.focus(); }
+    /* b303: البند اللي له إجابة بيتصحّح بدوسة واحدة على الاختيار — مش دوسة تختار ودوسة تصحّح */
+    const _k = b.dataset.boopt;
+    const _el = document.getElementById(boInId(_k));
+    if (_el) _el.value = String(b.dataset.opt || '');
+    const _st = bookOpenGet(_k) || {};
+    bookOpenSet(_k, Object.assign({}, _st, { said: String(b.dataset.opt || ''), say: '', ok: null, fail: 0, busy: 0 }));
+    bookOpenJudge(_k);
     return;
   }
   if ((b = e.target.closest('[data-bowordpick]'))) {
@@ -2284,15 +2289,17 @@ function screenHome() {
     <div class="grid2" style="margin-top:12px">
       <button class="card" data-go="skills" style="padding:14px 16px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%">
         <div style="min-width:0;flex:1">
-          <div class="row" style="gap:8px;align-items:center"><span class="lbl">خطة A1</span><span class="chip" style="height:24px;font-size:11px;padding:0 9px">${fmtLat(UNITS.length)} وحدة</span></div>
+          <div class="row" style="gap:8px;align-items:center"><span class="lbl">خطة A1</span><span class="chip" style="height:24px;font-size:12px;padding:0 9px">${fmtLat(UNITS.length)} وحدة</span></div>
           <div style="font-size:22px;font-weight:600;letter-spacing:.3px;margin-top:6px;line-height:1.45">${(unitsDone || nextUnitN > 1) ? 'خلصت ' + fmtLat(unitsDone) + ' من ' + fmtLat(UNITS.length) + ' وحدة' : (nextUnitN ? ((nextUnitInfo && nextUnitInfo.started) ? 'افتح وحدة ' : 'ابدأ وحدة ') + fmt(nextUnitN) : 'خلصت كل الوحدات')}<br><span class="sub" style="font-size:12.5px;margin:0;font-weight:400;letter-spacing:0">${unitsDone ? 'فاضل ' + fmtLat(UNITS.length - unitsDone) + ' وحدة على الخطة كاملة' : (nextUnitN ? 'وحدة ' + fmt(nextUnitN) + ' وخطة A1' : 'خطة A1 خلصت')}</span></div>
         </div>
-        <div style="position:relative;width:64px;height:64px;flex:none">
-          ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
-          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cairo';line-height:1.05;text-align:center">
-            <b style="font-size:10.5px;font-weight:800;line-height:1.25">${fmtLat(unitsStarted)} من ${fmtLat(UNITS.length)}</b>
-            <span style="font-size:9.5px;font-weight:700;opacity:.75">مفتوحة</span>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:none">
+          <div style="position:relative;width:64px;height:64px">
+            ${mdRing(planPct, 64, 7, 'var(--violet)', 'var(--track)')}
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cairo';line-height:1;text-align:center;white-space:nowrap">
+              <b style="font-size:15px;font-weight:800">${fmtLat(unitsStarted)}</b><span style="font-size:10px;font-weight:700;opacity:.7">&nbsp;من&nbsp;${fmtLat(UNITS.length)}</span>
+            </div>
           </div>
+          <span style="font-size:10.5px;font-weight:700;opacity:.75">مفتوحة</span>
         </div>
       </button>
     </div>
@@ -12754,6 +12761,15 @@ function bookOpenJudge(k) {
       .replace(/[.,;:!?'"()\[\]{}«»…—–-]/g, ' ').replace(/\s+/g, ' ').trim();
     const _alts = _ans.split(/[|\/]/).map(_n).filter(Boolean);
     const _ok = _alts.indexOf(_n(said)) >= 0;
+    /* b303: الغلطة في التدريب بتتسجل في دفتر الأخطاء بنفس الحقول اللي الدفتر بيفهمها */
+    if (!_ok && !(st.local && st.said === said)) {
+      try {
+        bookAdd(k, {
+          key: k, kind: 'قواعد', q: String(it.q || it.text || it.question || '').slice(0, 300), said: said, right: _ans,
+          reason: 'الصح «' + _ans.slice(0, 60) + '» — وإنت قلت «' + said.slice(0, 60) + '»',
+        });
+      } catch (e) {}
+    }
     bookOpenSet(k, { said: said, ok: _ok, say: _ok ? 'صح' : ('الصح: ' + _ans), busy: 0, fail: 0, local: 1 });
     render();
     return;
@@ -12959,9 +12975,9 @@ function bookPanelBody(L, panel, n, id) {
         ${instrHtml}${qLine}${wordsHtml}${bankHtml}${hintBtn}
         <div class="borow">
           <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
-          <button class="bomic" data-bomic="${escH(key)}" aria-label="سجّل إجابتك بالصوت">${ico('mic', 18)}</button>
+          ${_pick ? '' : `<button class="bomic" data-bomic="${escH(key)}" aria-label="سجّل إجابتك بالصوت">${ico('mic', 18)}</button>`}
         </div>
-        <button class="bbtn primary" data-bosend="${escH(key)}" style="width:100%;margin-top:8px">${st.say ? 'قيّم تاني' : 'قيّم إجابتي'}</button>
+        ${(_pick && _hasOpts) ? '' : `<button class="bbtn primary" data-bosend="${escH(key)}" style="width:100%;margin-top:8px">${st.say ? 'صحّح تاني' : (_pick ? 'صحّح' : 'قيّم إجابتي')}</button>`}
         ${fb}
       </div>`;
     }).join('');
@@ -19963,7 +19979,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.576';
+const APP_VER = '5.577';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

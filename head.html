@@ -162,7 +162,9 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 @keyframes sheen{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .btn.ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
 .btn.full{width:100%;display:block}
-.chip{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:7px 12px;font-size:11.5px;font-weight:800;
+/* b303: أرقام الـchips أكبر من الليبل — كان فيه ٤ أحجام في نفس العائلة */
+.chip b,.chip .n{font-size:13px!important;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:7px 12px;font-size:12px!important;font-weight:800;
   background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
 .pill-grad{background:linear-gradient(135deg,var(--tint-violet),var(--tint-mint));color:var(--on-violet);border-color:var(--tint-violet-line)}
 /* nav */
@@ -1833,7 +1835,7 @@ body.has-updbar .md{padding-top:0}
 :root{--r-card:22px;--r-row:16px;--r-pill:999px;--pad-card:16px 18px;--mint-ink:#0B5A44}
 /* توكن الكارت الواحد: أي كارت في أي ثيم بياخد --r-card */
 :root,html[data-theme="dark"]{--r:var(--r-card);--r-lg:var(--r-card);--r-xl:var(--r-card);--r-md:var(--r-row)}
-html[data-theme="dark"]{--mint-ink:#8FEBD0}
+html[data-theme="dark"]{--mint-ink:#A9F3DF}
 /* التابات: Cairo بنفس مقاس باقي التابات، ارتفاع واحد ٥٦، وعرض ≥ ٤٤ لكل تاب */
 .nav{padding-left:6px;padding-right:6px}
 .nav .inner{gap:0;padding:0}

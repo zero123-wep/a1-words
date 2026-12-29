@@ -8863,6 +8863,394 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — am / is / are",
+    "source": "practice",
+    "instruction_ar": "حط الفعل المساعد الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "They ___ from Sudan.",
+      "answer": "are",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I ___ your king.",
+      "answer": "am",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She ___ 37.",
+      "answer": "is",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I ___ rich.",
+      "answer": "am",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He ___ Philip.",
+      "answer": "is",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "You ___ a student.",
+      "answer": "are",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "We ___ friends.",
+      "answer": "are",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Amy ___ a doctor.",
+      "answer": "is",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Jack ___ a police officer.",
+      "answer": "is",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They ___ trees.",
+      "answer": "are",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — He / Philip",
+      "answer": "He is Philip.",
+      "options": [
+       "He are Philip.",
+       "He is Philip.",
+       "He am Philip.",
+       "He be Philip."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — They / trees",
+      "answer": "They are trees.",
+      "options": [
+       "They is trees.",
+       "They am trees.",
+       "They are trees.",
+       "They be trees."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — I / rich",
+      "answer": "I am rich.",
+      "options": [
+       "I is rich.",
+       "I am rich.",
+       "I are rich.",
+       "I be rich."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — She / 37",
+      "answer": "She is 37.",
+      "options": [
+       "She are 37.",
+       "She am 37.",
+       "She is 37.",
+       "She be 37."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — We / friends",
+      "answer": "We are friends.",
+      "options": [
+       "We is friends.",
+       "We am friends.",
+       "We are friends.",
+       "We be friends."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — You / student",
+      "answer": "You are a student.",
+      "options": [
+       "You is a student.",
+       "You am a student.",
+       "You are a student.",
+       "You be a student."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "I معاها إيه؟",
+      "answer": "am",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "He / She / It معاهم إيه؟",
+      "answer": "is",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "You / We / They معاهم إيه؟",
+      "answer": "are",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "النفي بيتعمل إزاي؟",
+      "answer": "نحط not بعد am/is/are",
+      "options": [
+       "نحط not بعد am/is/are",
+       "نحط don't قبل الفعل",
+       "نحط no في آخر الجملة",
+       "بنشيل am/is/are"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«aren't» اختصار إيه؟",
+      "answer": "are not",
+      "options": [
+       "am not",
+       "is not",
+       "are not",
+       "be not"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا مدرسة.",
+      "answer": "I am a teacher."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنت سعيد.",
+      "answer": "You are happy."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هو فنان.",
+      "answer": "He is an artist."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نحن لسنا أصدقاء.",
+      "answer": "We are not friends."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: مايك ليس صديقك.",
+      "answer": "Mike is not your friend."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هي ليست ممرضة.",
+      "answer": "She isn't a nurse."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "They are teachers.",
+      "answer": "هم مدرسين."
+     },
+     {
+      "kind": "type",
+      "q": "I am not happy.",
+      "answer": "أنا لست سعيد."
+     },
+     {
+      "kind": "type",
+      "q": "She is not a nurse.",
+      "answer": "هي ليست ممرضة."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: أنا مزارع.",
+      "words": [
+       "I",
+       "am",
+       "a",
+       "farmer."
+      ],
+      "answer": "I am a farmer."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنت لست جاك.",
+      "words": [
+       "You",
+       "are",
+       "not",
+       "Jack."
+      ],
+      "answer": "You are not Jack."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنت لست غبيًا.",
+      "words": [
+       "You",
+       "are",
+       "not",
+       "stupid."
+      ],
+      "answer": "You are not stupid."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — صحّح",
+    "source": "practice",
+    "instruction_ar": "الجملة دي فيها غلطة، اكتبها صح.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "صحّح: He is soccer play.",
+      "answer": "He is a soccer player.",
+      "hint_ar": "ناقصة a player."
+     },
+     {
+      "kind": "type",
+      "q": "صحّح: Sarah is teacher.",
+      "answer": "Sarah is a teacher.",
+      "hint_ar": "المفرد المهني بياخد a."
+     },
+     {
+      "kind": "type",
+      "q": "صحّح: I amn't a student.",
+      "answer": "I am not a student.",
+      "hint_ar": "مفيش اختصار amn't."
+     },
+     {
+      "kind": "type",
+      "q": "صحّح: They is trees.",
+      "answer": "They are trees.",
+      "hint_ar": "They معاها are."
+     },
+     {
+      "kind": "type",
+      "q": "صحّح: We are a nurses.",
+      "answer": "We are nurses.",
+      "hint_ar": "الجمع من غير a."
+     }
+    ]
    }
   ],
   "extras": [],
@@ -9092,6 +9480,388 @@
       "q": "............... gorillas? / yes, ............... .",
       "options": [],
       "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — السؤال ولا الجملة",
+    "source": "practice",
+    "instruction_ar": "حط am أو is أو are في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "___ she beautiful?",
+      "answer": "Is",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ I hungry?",
+      "answer": "Am",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ you happy?",
+      "answer": "Are",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ he ok?",
+      "answer": "Is",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ it dead?",
+      "answer": "Is",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ we on a spaceship?",
+      "answer": "Are",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ he Michael?",
+      "answer": "Is",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She ___ beautiful.",
+      "answer": "is",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I ___ hungry.",
+      "answer": "am",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Yes, I ___.",
+      "answer": "am",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "not"
+      ],
+      "hint_ar": "الرد القصير بيرجّع نفس الفعل المساعد."
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي سؤال صح؟ — beautiful",
+      "answer": "Is she beautiful?",
+      "options": [
+       "She is beautiful?",
+       "Is she beautiful?",
+       "Does she is beautiful?",
+       "She beautiful is?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي سؤال صح؟ — happy",
+      "answer": "Are you happy?",
+      "options": [
+       "You are happy?",
+       "Are you happy?",
+       "Do you are happy?",
+       "You happy are?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "إيه الرد الصح على «Are you happy?»",
+      "answer": "Yes, I am.",
+      "options": [
+       "Yes, I am.",
+       "Yes, I are.",
+       "Yes, you am.",
+       "Yes, I is."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "إيه الرد الصح على «Is he ok?»",
+      "answer": "Yes, he is.",
+      "options": [
+       "Yes, he is.",
+       "Yes, he are.",
+       "Yes, he am.",
+       "Yes, is he."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "إيه الرد الصح على «Are we on a spaceship?»",
+      "answer": "No, we aren't.",
+      "options": [
+       "No, we aren't.",
+       "No, we isn't.",
+       "No, we am not.",
+       "No, we don't."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "ترتيب السؤال الصح إيه؟",
+      "answer": "فعل مساعد + فاعل + باقي الجملة",
+      "options": [
+       "فعل مساعد + فاعل + باقي الجملة",
+       "فاعل + فعل مساعد + باقي الجملة",
+       "أداة استفهام + فاعل + فعل",
+       "باقي الجملة + فعل مساعد + فاعل"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "السؤال بـ«هل» بيتكوّن إزاي؟",
+      "answer": "بنقدّم am/is/are على الفاعل",
+      "options": [
+       "بنقدّم am/is/are على الفاعل",
+       "بنحط do في الآخر",
+       "بنشيل الفعل",
+       "بنحط not بعد الفاعل"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختصار «I am» إيه؟",
+      "answer": "I'm",
+      "options": [
+       "I'm",
+       "I's",
+       "I're",
+       "I'am"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "اختصار «They are» إيه؟",
+      "answer": "They're",
+      "options": [
+       "They's",
+       "They're",
+       "They am",
+       "They'are"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«isn't» = ",
+      "answer": "is not",
+      "options": [
+       "is not",
+       "are not",
+       "am not",
+       "no is"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نعم، أنا سعيد.",
+      "answer": "Yes, I am happy."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لا، أنا لست سعيدًا.",
+      "answer": "No, I am not happy."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لا، أنا لست كذلك.",
+      "answer": "No, I am not."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نعم، هو كذلك.",
+      "answer": "Yes, he is."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لا، هو ليس كذلك.",
+      "answer": "No, he isn't."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نعم، هو ميت.",
+      "answer": "Yes, it is dead."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "No, it is not dead.",
+      "answer": "لا، هو ليس ميتًا."
+     },
+     {
+      "kind": "type",
+      "q": "Yes, we are.",
+      "answer": "نعم، نحن كذلك."
+     },
+     {
+      "kind": "type",
+      "q": "No, we aren't.",
+      "answer": "لا، نحن لسنا كذلك."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: نعم، هو مايكل.",
+      "words": [
+       "Yes,",
+       "he",
+       "is",
+       "Michael."
+      ],
+      "answer": "Yes, he is Michael."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لا، هو ليس مايكل.",
+      "words": [
+       "No,",
+       "he",
+       "is",
+       "not",
+       "Michael."
+      ],
+      "answer": "No, he is not Michael."
+     }
+    ]
+   },
+   {
+    "title_ar": "ردود قصيرة",
+    "source": "practice",
+    "instruction_ar": "كمّل الرد القصير من نفس الجملة.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Is he Michael? — Yes, he ___.",
+      "answer": "is",
+      "options": [
+       "is",
+       "are",
+       "am",
+       "not"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Are we on a spaceship? — No, we ___.",
+      "answer": "aren't",
+      "options": [
+       "aren't",
+       "isn't",
+       "amn't",
+       "not"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Am I hungry? — Yes, I ___.",
+      "answer": "am",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "not"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is she beautiful? — Yes, she ___.",
+      "answer": "is",
+      "options": [
+       "is",
+       "are",
+       "am",
+       "not"
+      ]
      }
     ]
    }
@@ -9353,6 +10123,369 @@
       "q": "..... ..... friends? / Yes, ..... ......",
       "options": [],
       "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — أداة الاستفهام",
+    "source": "practice",
+    "instruction_ar": "حط أداة الاستفهام الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "___ is your opinion?",
+      "answer": "What",
+      "options": [
+       "What",
+       "Where",
+       "Who",
+       "Why"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is she?",
+      "answer": "How",
+      "options": [
+       "How",
+       "What",
+       "Who",
+       "When"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ are my dragons?",
+      "answer": "Where",
+      "options": [
+       "Where",
+       "What",
+       "Who",
+       "Why"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ are these men?",
+      "answer": "Who",
+      "options": [
+       "Who",
+       "What",
+       "Where",
+       "When"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is your birthday?",
+      "answer": "When",
+      "options": [
+       "When",
+       "What",
+       "Why",
+       "How"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ are your eyes so wide?",
+      "answer": "Why",
+      "options": [
+       "Why",
+       "What",
+       "Who",
+       "How"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is she here?",
+      "answer": "Why",
+      "options": [
+       "Why",
+       "Where",
+       "When",
+       "Who"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ am I?",
+      "answer": "Where",
+      "options": [
+       "Where",
+       "What",
+       "Who",
+       "How"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is everybody?",
+      "answer": "Where",
+      "options": [
+       "Where",
+       "When",
+       "Who",
+       "Why"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is Maria?",
+      "answer": "Who",
+      "options": [
+       "Who",
+       "What",
+       "Where",
+       "How"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "اختار الأداة اللي تسأل عن اللي في السؤال.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "عايز تسأل عن المكان — تستخدم إيه؟",
+      "answer": "Where",
+      "options": [
+       "Where",
+       "When",
+       "Who",
+       "Why"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "عن الوقت؟",
+      "answer": "When",
+      "options": [
+       "When",
+       "Where",
+       "What",
+       "How"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "عن الشخص؟",
+      "answer": "Who",
+      "options": [
+       "Who",
+       "What",
+       "Where",
+       "Why"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "عن السبب؟",
+      "answer": "Why",
+      "options": [
+       "Why",
+       "How",
+       "When",
+       "Who"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "عن الحال (إزيك)؟",
+      "answer": "How",
+      "options": [
+       "How",
+       "What",
+       "Who",
+       "Where"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "عن الشيء؟",
+      "answer": "What",
+      "options": [
+       "What",
+       "Who",
+       "Where",
+       "When"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أداة الاستفهام بتيجي فين؟",
+      "answer": "في أول الجملة",
+      "options": [
+       "في أول الجملة",
+       "في آخر الجملة",
+       "بعد الفعل",
+       "قبل الفاعل وبعد الفعل"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "بعد أداة الاستفهام بنحط إيه؟",
+      "answer": "am/is/are",
+      "options": [
+       "am/is/are",
+       "do دايمًا",
+       "not",
+       "الفاعل بس"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«Who is she?» معناها",
+      "answer": "من هي؟",
+      "options": [
+       "من هي؟",
+       "إيه هي؟",
+       "فين هي؟",
+       "إزاي هي؟"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«How are things in Egypt?» معناها",
+      "answer": "إيه الأخبار في مصر؟",
+      "options": [
+       "إيه الأخبار في مصر؟",
+       "فين مصر؟",
+       "إمتى في مصر؟",
+       "ليه مصر؟"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لماذا لا يأكل أحد؟",
+      "answer": "Why is no one eating?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أين الجميع؟",
+      "answer": "Where is everyone?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ما الأخبار في البيت؟",
+      "answer": "How are things at home?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: إيه الأخبار في مصر؟",
+      "answer": "How are things in Egypt?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ما هذا؟",
+      "answer": "What is it?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: إنه قلم رصاص.",
+      "answer": "It is a pencil."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Is it your pencil?",
+      "answer": "هل هو قلمك؟"
+     },
+     {
+      "kind": "type",
+      "q": "Yes, it is.",
+      "answer": "نعم، هو كذلك."
+     },
+     {
+      "kind": "type",
+      "q": "She is my teacher.",
+      "answer": "هي مدرستي."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: هل هي مدرسة جديدة؟",
+      "words": [
+       "Is",
+       "she",
+       "a",
+       "new",
+       "teacher?"
+      ],
+      "answer": "Is she a new teacher?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لا، هي ليست كذلك.",
+      "words": [
+       "No,",
+       "she",
+       "isn't."
+      ],
+      "answer": "No, she isn't."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "كمّل السؤال والرد من الحلقة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Who are they? — They ___ basketball players.",
+      "answer": "Who are they? — They are basketball players."
+     },
+     {
+      "kind": "fill",
+      "q": "Who is she? — She is my ___.",
+      "answer": "teacher",
+      "options": [
+       "teacher",
+       "teachers",
+       "a teachers",
+       "teach"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is she a new teacher? — No, she ___.",
+      "answer": "isn't",
+      "options": [
+       "isn't",
+       "aren't",
+       "amn't",
+       "not"
+      ]
      }
     ]
    }
@@ -10499,6 +11632,331 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — الأداة قبل الصفة",
+    "source": "practice",
+    "instruction_ar": "حط الأداة الصح، أو «—» لو مفيش أداة.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "She is ___ beautiful girl.",
+      "answer": "a",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They are ___ beautiful girls.",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ],
+      "hint_ar": "الموصوف جمع، فمفيش أداة."
+     },
+     {
+      "kind": "fill",
+      "q": "He is ___ very angry.",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They are ___ rich men.",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "This book is ___ interesting.",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "This is ___ interesting book.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Like ___ angry bullet.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ tall child.",
+      "answer": "A",
+      "options": [
+       "A",
+       "An",
+       "The",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "This is ___ ugly spot.",
+      "answer": "an",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I made ___ new friend.",
+      "answer": "a",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "It is ___ big universe.",
+      "answer": "a",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "«She is beautiful.» فيها أداة؟",
+      "answer": "مفيش أداة",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "مفيش أداة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«She is a beautiful girl.» — ليه حطينا a؟",
+      "answer": "لأن الصفة قبل الموصوف",
+      "options": [
+       "لأن الصفة قبل الموصوف",
+       "لأن الجملة سؤال",
+       "لأن الاسم جمع",
+       "لأن الاسم علم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«They are beautiful girls.» — ليه مفيش أداة؟",
+      "answer": "لأن الموصوف جمع",
+      "options": [
+       "لأن الموصوف جمع",
+       "لأن الصفة في الآخر",
+       "لأنها نفي",
+       "لأنها سؤال"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — angry",
+      "answer": "He is very angry.",
+      "options": [
+       "He is a very angry.",
+       "He is very angry.",
+       "He is an very angry.",
+       "He is the very angry."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — interesting book",
+      "answer": "This is an interesting book.",
+      "options": [
+       "This is a interesting book.",
+       "This is an interesting book.",
+       "This is interesting a book.",
+       "This is the interesting a book."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — rich men",
+      "answer": "They are rich men.",
+      "options": [
+       "They are a rich men.",
+       "They are rich men.",
+       "They are an rich men.",
+       "They are the rich a men."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الصفة في آخر الجملة تاخد أداة؟",
+      "answer": "لأ",
+      "options": [
+       "لأ",
+       "أيوه a",
+       "أيوه the",
+       "أيوه an"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الصفة قبل الموصوف المفرد تاخد إيه؟",
+      "answer": "a/an/the",
+      "options": [
+       "a/an/the",
+       "مفيش أداة",
+       "s",
+       "not"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الموصوف جمع بعد الصفة ياخد أداة؟",
+      "answer": "لأ",
+      "options": [
+       "لأ",
+       "أيوه",
+       "a بس",
+       "the بس"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«beautiful girls» — girls جمع، فالأداة؟",
+      "answer": "مفيش أداة",
+      "options": [
+       "مفيش أداة",
+       "a",
+       "an",
+       "the"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هي جميلة.",
+      "answer": "She is beautiful."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: واو، أنت قبيح.",
+      "answer": "Wow, you are ugly."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ابدأ حياة جديدة، حياة جيدة.",
+      "answer": "Start a new life, a good life."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الرجال الأقوياء أيضًا يبكون.",
+      "answer": "Strong men also cry."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: بنت جميلة",
+      "answer": "A beautiful girl"
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "اختار الشكل الصح.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "We can learn a lot from .......... people.",
+      "answer": "hardworking",
+      "options": [
+       "hardworking",
+       "a hardworking",
+       "an hardworking",
+       "the hardworking"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "My friend has .......... handwriting.",
+      "answer": "beautiful",
+      "options": [
+       "beautiful",
+       "a beautiful",
+       "an beautiful",
+       "the beautiful"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The children have .......... uniforms.",
+      "answer": "clean",
+      "options": [
+       "clean",
+       "a clean",
+       "an clean",
+       "the clean"
+      ]
+     }
+    ]
    }
   ],
   "extras": [],
@@ -10755,6 +12213,349 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — الأداة",
+    "source": "practice",
+    "instruction_ar": "حط الأداة الصح، أو «—» لو مفيش أداة.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Give me ___ chair please.",
+      "answer": "a",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Give me ___ sugar.",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ],
+      "hint_ar": "sugar غير معدود، مفيش أداة."
+     },
+     {
+      "kind": "fill",
+      "q": "I need ___ food.",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "It's ___ apple juice.",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I want ___ coffee. (قهوة واحدة)",
+      "answer": "a",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Do you like ___ coffee?",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is that ___ goat cheese?",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "You know I can't eat ___ butter.",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I would like to travel to ___ Brazil.",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ],
+      "hint_ar": "اسم علم، مفيش أداة."
+     },
+     {
+      "kind": "fill",
+      "q": "It's ___ chicken. (دجاجة)",
+      "answer": "a",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I made ___ chicken. (لحم)",
+      "answer": "—",
+      "options": [
+       "a",
+       "an",
+       "the",
+       "—"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "cheese معدود ولا غير معدود؟",
+      "answer": "غير معدود",
+      "options": [
+       "غير معدود",
+       "معدود",
+       "جمع",
+       "علم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«a cat → cats» إيه ده؟",
+      "answer": "اسم معدود",
+      "options": [
+       "اسم معدود",
+       "اسم غير معدود",
+       "اسم علم",
+       "اسم متقلب"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Egypt إيه نوعها؟",
+      "answer": "اسم علم",
+      "options": [
+       "اسم علم",
+       "اسم معدود",
+       "اسم غير معدود",
+       "اسم متقلب"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«I have three cows» — cows معدود؟",
+      "answer": "أيوه",
+      "options": [
+       "أيوه",
+       "لأ",
+       "علم",
+       "غير معدود"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟",
+      "answer": "Give me sugar.",
+      "options": [
+       "Give me a sugar.",
+       "Give me sugar.",
+       "Give me an sugar.",
+       "Give me the sugar a."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«a chicken» معناها إيه؟",
+      "answer": "دجاجة (الطير)",
+      "options": [
+       "دجاجة (الطير)",
+       "لحم دجاج",
+       "دجاجات",
+       "مزرعة"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الاسم غير المعدود ياخد أداة؟",
+      "answer": "لأ",
+      "options": [
+       "لأ",
+       "a",
+       "an",
+       "the"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الاسم العلم ياخد أداة؟",
+      "answer": "لأ",
+      "options": [
+       "لأ",
+       "a",
+       "an",
+       "the"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "إزاي تعرف الاسم معدود؟",
+      "answer": "حط رقم قبله ولو المعنى واضح يبقى معدود",
+      "options": [
+       "حط رقم قبله ولو المعنى واضح يبقى معدود",
+       "شوفه في القاموس",
+       "لو فيه a يبقى معدود",
+       "لو فيه s يبقى غير معدود"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الاسم المعدود المفرد ياخد إيه؟",
+      "answer": "a/an",
+      "options": [
+       "a/an",
+       "مفيش أداة",
+       "s",
+       "not"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الآن كل ما لدي هو لبن بارد.",
+      "answer": "Now all I have is cold milk."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنت تأتي معنا إلى القاهرة.",
+      "answer": "You come with us to Cairo."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لقد وجدت شعرتين في طعامي.",
+      "answer": "I found two hairs in my food."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: إذن يا رفاق أنتم تريدون قهوة؟",
+      "answer": "So you guys want coffees?"
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "اختار الشكل الصح.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I think I found ..... in my food!",
+      "answer": "a hair",
+      "options": [
+       "hair",
+       "a hair",
+       "an hair",
+       "the hairs"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The boy has ..... smile.",
+      "answer": "a cute",
+      "options": [
+       "cute",
+       "a cute",
+       "an cute",
+       "the cute"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I would like to travel to .....",
+      "answer": "Brazil",
+      "options": [
+       "Brazil",
+       "a Brazil",
+       "an Brazil",
+       "the Brazil"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Mom made ..... for dinner.",
+      "answer": "soup",
+      "options": [
+       "soup",
+       "a soup",
+       "an soup",
+       "the soups"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Leave me alone. I don't drink .....",
+      "answer": "soda",
+      "options": [
+       "soda",
+       "a soda",
+       "an soda",
+       "the sodas"
+      ]
+     }
+    ]
    }
   ],
   "extras": [],
@@ -10922,7 +12723,332 @@
   ],
   "story": null,
   "sentences": [],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "اكتب الجمع",
+    "source": "practice",
+    "instruction_ar": "اكتب جمع الكلمة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب جمع: bus",
+      "answer": "buses",
+      "hint_ar": "بتنتهي بصوت s، فبنضيف es."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: dish",
+      "answer": "dishes",
+      "hint_ar": "sh في الآخر → es."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: church",
+      "answer": "churches",
+      "hint_ar": "ch في الآخر → es."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: fox",
+      "answer": "foxes",
+      "hint_ar": "x في الآخر → es."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: quiz",
+      "answer": "quizzes",
+      "hint_ar": "z في الآخر → es، والـz بتتضاعف."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: stomach",
+      "answer": "stomachs",
+      "hint_ar": "الـ ch هنا مش صوت ch، فبنضيف s بس."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: potato",
+      "answer": "potatoes",
+      "hint_ar": "o في الآخر → es."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: piano",
+      "answer": "pianos",
+      "hint_ar": "o في الآخر، بس دي بتاخد s."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: cherry",
+      "answer": "cherries",
+      "hint_ar": "ساكن + y → نشيل y ونضيف ies."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: family",
+      "answer": "families",
+      "hint_ar": "ساكن + y → ies."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: wife",
+      "answer": "wives",
+      "hint_ar": "f → ves."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: leaf",
+      "answer": "leaves",
+      "hint_ar": "f → ves."
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجمع الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "جمع bus إيه؟",
+      "answer": "buses",
+      "options": [
+       "buses",
+       "buss",
+       "busies",
+       "bus"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "جمع church إيه؟",
+      "answer": "churches",
+      "options": [
+       "churchs",
+       "churches",
+       "churchies",
+       "church"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "جمع quiz إيه؟",
+      "answer": "quizzes",
+      "options": [
+       "quizs",
+       "quizzes",
+       "quizies",
+       "quiz"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "جمع stomach إيه؟",
+      "answer": "stomachs",
+      "options": [
+       "stomachs",
+       "stomaches",
+       "stomachies",
+       "stomach"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "جمع potato إيه؟",
+      "answer": "potatoes",
+      "options": [
+       "potatos",
+       "potatoes",
+       "potatoies",
+       "potato"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "جمع cherry إيه؟",
+      "answer": "cherries",
+      "options": [
+       "cherrys",
+       "cherries",
+       "cherrieses",
+       "cherry"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "جمع wife إيه؟",
+      "answer": "wives",
+      "options": [
+       "wifes",
+       "wives",
+       "wifees",
+       "wifies"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "جمع leaf إيه؟",
+      "answer": "leaves",
+      "options": [
+       "leafs",
+       "leaves",
+       "leafies",
+       "leafes"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الأصل في الجمع إضافة صوت إيه؟",
+      "answer": "س",
+      "options": [
+       "س",
+       "ز",
+       "ش",
+       "ت"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الاسم اللي ينتهي بـ s / sh / ch / x / z بنضيف إيه؟",
+      "answer": "es",
+      "options": [
+       "es",
+       "s",
+       "ies",
+       "ves"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "stomach جمعها stomachs ليه؟",
+      "answer": "لأنها مش بتنتهي بصوت ch",
+      "options": [
+       "لأنها مش بتنتهي بصوت ch",
+       "لأنها جمع شاذ",
+       "لأنها غير معدودة",
+       "لأنها اسم علم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الاسم اللي ينتهي بحرف ساكن + y زي family نعمل إيه؟",
+      "answer": "نشيل y ونضيف ies",
+      "options": [
+       "نشيل y ونضيف ies",
+       "نضيف s",
+       "نضيف es",
+       "مفيش تغيير"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الاسم اللي ينتهي بـ f زي wife نعمل إيه؟",
+      "answer": "بنحوّلها ves",
+      "options": [
+       "بنحوّلها ves",
+       "نضيف s",
+       "نضيف es",
+       "مفيش تغيير"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "جمع شاذ",
+    "source": "practice",
+    "instruction_ar": "الجمع ده مش بقاعدة — اكتبه زي ما هو.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب جمع: man",
+      "answer": "men"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: foot",
+      "answer": "feet"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: mouse",
+      "answer": "mice"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: sheep",
+      "answer": "sheep",
+      "hint_ar": "مفيش تغيير خالص."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب جمع: fish",
+      "answer": "fish",
+      "hint_ar": "مفيش تغيير خالص."
+     }
+    ]
+   },
+   {
+    "title_ar": "ارجع للمفرد",
+    "source": "practice",
+    "instruction_ar": "اكتب المفرد.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب المفرد: men",
+      "answer": "man"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب المفرد: feet",
+      "answer": "foot"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب المفرد: mice",
+      "answer": "mouse"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب المفرد: cherries",
+      "answer": "cherry"
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب المعنى",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الكلمة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "mice",
+      "answer": "فئران"
+     },
+     {
+      "kind": "type",
+      "q": "leaves",
+      "answer": "أوراق"
+     },
+     {
+      "kind": "type",
+      "q": "wives",
+      "answer": "زوجات"
+     },
+     {
+      "kind": "type",
+      "q": "crises",
+      "answer": "أزمات"
+     }
+    ]
+   }
+  ],
   "extras": [],
   "answers_note": "الحلقة دي كلها قواعد وجدول كلمات — مفيش أمثلة ولا تمارين في الكتاب.",
   "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
@@ -11047,7 +13173,393 @@
     "ar": "الكثير من الطهاة سيفسدون الحساء (المركب التي لها رئيسان تغرق)."
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "أكمل الفراغ — الكمّيات",
+    "source": "practice",
+    "instruction_ar": "حط الكلمة الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Don't drink ___ coffee, it's bad for you. (الكثير من القهوة)",
+      "answer": "much",
+      "options": [
+       "much",
+       "many",
+       "a few",
+       "a little"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "There were ___ people in the zoo. (الكثير من الناس)",
+      "answer": "many",
+      "options": [
+       "much",
+       "many",
+       "a few",
+       "a little"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Please add ___ salt to the salad. (القليل من الملح)",
+      "answer": "a little",
+      "options": [
+       "a little",
+       "a few",
+       "many",
+       "much"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I have ___ friends. (القليل من الأصدقاء)",
+      "answer": "a few",
+      "options": [
+       "a few",
+       "a little",
+       "much",
+       "any"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Would you like ___ coffee? (بعض القهوة)",
+      "answer": "some",
+      "options": [
+       "some",
+       "any",
+       "much",
+       "many"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He doesn't have ___ money. (أي مال)",
+      "answer": "any",
+      "options": [
+       "any",
+       "some",
+       "much",
+       "many"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I didn't tell ___. (أي أحد)",
+      "answer": "anyone",
+      "options": [
+       "anyone",
+       "someone",
+       "any",
+       "some"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "How ___ friends do you have? (كم عدد)",
+      "answer": "many",
+      "options": [
+       "many",
+       "much",
+       "a few",
+       "some"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "How ___ rice? (كم كمية)",
+      "answer": "much",
+      "options": [
+       "much",
+       "many",
+       "a little",
+       "some"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ coffee. (الكثير من القهوة)",
+      "answer": "A lot of",
+      "options": [
+       "A lot of",
+       "Many",
+       "Much",
+       "Any"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He doesn't know ___ of the people in this room. (بعض)",
+      "answer": "some",
+      "options": [
+       "some",
+       "any",
+       "much",
+       "many"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Too ___ cooks spoil the soup. (الكثير من الطهاة)",
+      "answer": "many",
+      "options": [
+       "many",
+       "much",
+       "a few",
+       "some"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "That's a bit ___, don't you think? (كده كتير)",
+      "answer": "much",
+      "options": [
+       "much",
+       "many",
+       "a few",
+       "some"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Sorry, I have too ___ on my plate. (الكثير من المشاغل)",
+      "answer": "much",
+      "options": [
+       "much",
+       "many",
+       "a few",
+       "some"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "نسأل عن العدد بـ",
+      "answer": "How many",
+      "options": [
+       "How many",
+       "How much",
+       "How old",
+       "How long"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "نسأل عن الكمية بـ",
+      "answer": "How much",
+      "options": [
+       "How much",
+       "How many",
+       "How far",
+       "How long"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — friends",
+      "answer": "How many friends do you have?",
+      "options": [
+       "How much friends do you have?",
+       "How many friends do you have?",
+       "How many money?",
+       "How much people?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "في النفي بنستخدم غالبًا",
+      "answer": "any",
+      "options": [
+       "any",
+       "some",
+       "a lot of",
+       "many"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«There were many people» — people معدود؟",
+      "answer": "أيوه",
+      "options": [
+       "أيوه",
+       "لأ",
+       "جمع شاذ",
+       "علم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — a few friends",
+      "answer": "I have a few friends.",
+      "options": [
+       "I have a few friends.",
+       "I have a few money.",
+       "I have a little friends.",
+       "I have much friends."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "many بتيجي مع",
+      "answer": "الجمع المعدود",
+      "options": [
+       "الجمع المعدود",
+       "غير المعدود",
+       "الأفعال",
+       "الصفات"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "much بتيجي مع",
+      "answer": "غير المعدود",
+      "options": [
+       "غير المعدود",
+       "الجمع المعدود",
+       "الأعلام",
+       "الأفعال"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "a little بتيجي مع",
+      "answer": "غير المعدود",
+      "options": [
+       "غير المعدود",
+       "الجمع المعدود",
+       "الاتنين",
+       "مفيش"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "a few بتيجي مع",
+      "answer": "الجمع المعدود",
+      "options": [
+       "الجمع المعدود",
+       "غير المعدود",
+       "الاتنين",
+       "مفيش"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "many ولا much؟",
+    "source": "practice",
+    "instruction_ar": "اختار الكلمة الصح للاسم اللي في السؤال.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "friends",
+      "answer": "many",
+      "options": [
+       "many",
+       "much",
+       "a little",
+       "any"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "money",
+      "answer": "much",
+      "options": [
+       "much",
+       "many",
+       "a few",
+       "any"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "people",
+      "answer": "many",
+      "options": [
+       "many",
+       "much",
+       "a little",
+       "some"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "rice",
+      "answer": "much",
+      "options": [
+       "much",
+       "many",
+       "a few",
+       "some"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "coffee",
+      "answer": "much",
+      "options": [
+       "much",
+       "many",
+       "a few",
+       "any"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "cooks",
+      "answer": "many",
+      "options": [
+       "many",
+       "much",
+       "a little",
+       "any"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: من فضلك أضف القليل من الملح للسلطة.",
+      "answer": "Please add a little salt to the salad."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لدي القليل من الأصدقاء.",
+      "answer": "I have a few friends."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الكثير من القهوة.",
+      "answer": "A lot of coffee."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الكثير من الناس.",
+      "answer": "A lot of people."
+     }
+    ]
+   }
+  ],
   "extras": [],
   "answers_note": "الحلقة دي شرح وأمثلة — مفيش تمارين مطبوعة.",
   "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
@@ -11195,7 +13707,330 @@
     "ar": "هذا الحاسوب المحمول ملكي."
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "أكمل الفراغ — الملكية",
+    "source": "practice",
+    "instruction_ar": "حط كلمة الملكية الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "This is ___ laptop. (الخاص بي)",
+      "answer": "my",
+      "options": [
+       "my",
+       "your",
+       "his",
+       "her"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The elephant uses ___ trunk to drink. (الخاص به — غير عاقل)",
+      "answer": "its",
+      "options": [
+       "its",
+       "his",
+       "her",
+       "their"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Give me ___ money. (الخاص بك)",
+      "answer": "your",
+      "options": [
+       "my",
+       "your",
+       "his",
+       "her"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ school is small. (الخاص بنا)",
+      "answer": "Our",
+      "options": [
+       "Our",
+       "Their",
+       "His",
+       "Her"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "That is ___ car. (الخاص به)",
+      "answer": "his",
+      "options": [
+       "my",
+       "your",
+       "his",
+       "her"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is this ___ new phone? (الخاص بها)",
+      "answer": "her",
+      "options": [
+       "his",
+       "her",
+       "its",
+       "their"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ car is very fast. (الخاص بهم)",
+      "answer": "Their",
+      "options": [
+       "Their",
+       "Our",
+       "Your",
+       "His"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "This book is ___. (ملكي)",
+      "answer": "mine",
+      "options": [
+       "mine",
+       "my",
+       "me",
+       "I"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "This ring is ___. (ملكها)",
+      "answer": "hers",
+      "options": [
+       "hers",
+       "her",
+       "she",
+       "his"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Those rabbits are ___. (ملكك)",
+      "answer": "yours",
+      "options": [
+       "yours",
+       "your",
+       "you",
+       "mine"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "These cars are ___. (ملكنا)",
+      "answer": "ours",
+      "options": [
+       "ours",
+       "our",
+       "us",
+       "theirs"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is that house ___? (ملكهم)",
+      "answer": "theirs",
+      "options": [
+       "theirs",
+       "their",
+       "them",
+       "ours"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "my دي إيه؟",
+      "answer": "صفة ملكية",
+      "options": [
+       "صفة ملكية",
+       "ضمير ملكية",
+       "ضمير مفعول",
+       "أداة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "mine دي إيه؟",
+      "answer": "ضمير ملكية",
+      "options": [
+       "ضمير ملكية",
+       "صفة ملكية",
+       "فعل",
+       "أداة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — book",
+      "answer": "This book is mine.",
+      "options": [
+       "This book is my.",
+       "This book is mine.",
+       "This book is me.",
+       "This book is I."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — laptop",
+      "answer": "This is my laptop.",
+      "options": [
+       "This is mine laptop.",
+       "This is my laptop.",
+       "This is me laptop.",
+       "This is I laptop."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«This ring is hers.» معناها",
+      "answer": "هذا الخاتم ملكها.",
+      "options": [
+       "هذا الخاتم ملكها.",
+       "هذا خاتمها.",
+       "هذه خاتمها.",
+       "هذا خاتمهم."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«This is her ring.» معناها",
+      "answer": "هذا خاتمها.",
+      "options": [
+       "هذا خاتمها.",
+       "هذا الخاتم ملكها.",
+       "هذا خاتمه.",
+       "هذا خاتمنا."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "صفة الملكية بتيجي فين؟",
+      "answer": "قبل الاسم",
+      "options": [
+       "قبل الاسم",
+       "بعد الاسم",
+       "في آخر الجملة",
+       "مفيش فرق"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "ضمير الملكية بتيجي إزاي؟",
+      "answer": "لوحده من غير اسم",
+      "options": [
+       "لوحده من غير اسم",
+       "مع اسم بعده",
+       "قبل الفعل",
+       "بعد الأداة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "its لمين؟",
+      "answer": "لغير العاقل",
+      "options": [
+       "لغير العاقل",
+       "للجمع",
+       "للمتكلم",
+       "للمخاطب"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«theirs» ملك مين؟",
+      "answer": "هم",
+      "options": [
+       "هم",
+       "إحنا",
+       "إنت",
+       "هي"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هذا فصلكم.",
+      "answer": "This is your classroom."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الصندوق ملكه.",
+      "answer": "The box is his."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هذه السفينة ليست ملككم.",
+      "answer": "This ship is not yours."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هذا الفستان ملكها.",
+      "answer": "This dress is hers."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لديها خاتم",
+      "answer": "She has a ring"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لديه ذيل",
+      "answer": "It has a tail"
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "This is its tail.",
+      "answer": "هذا ذيله."
+     },
+     {
+      "kind": "type",
+      "q": "This tail is its.",
+      "answer": "هذا الذيل ملكه."
+     },
+     {
+      "kind": "type",
+      "q": "I have a laptop",
+      "answer": "لدي حاسوب محمول"
+     }
+    ]
+   }
+  ],
   "extras": [],
   "answers_note": "الحلقة شرح وأمثلة — مفيش تمارين مطبوعة.",
   "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
@@ -11317,7 +14152,424 @@
     "ar": "هم يتحدثون مع أنفسهم."
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "أكمل الفراغ — الضمائر",
+    "source": "practice",
+    "instruction_ar": "حط الضمير الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "He loves ___. (ني أنا)",
+      "answer": "me",
+      "options": [
+       "me",
+       "I",
+       "my",
+       "mine"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She sings for ___. (أجلك أنت)",
+      "answer": "you",
+      "options": [
+       "you",
+       "your",
+       "yours",
+       "me"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She loves ___. (هو)",
+      "answer": "him",
+      "options": [
+       "him",
+       "his",
+       "he",
+       "her"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He helps ___. (هي)",
+      "answer": "her",
+      "options": [
+       "her",
+       "she",
+       "hers",
+       "him"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He feeds ___. (غير العاقل)",
+      "answer": "it",
+      "options": [
+       "it",
+       "its",
+       "him",
+       "them"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Mike loves ___. (إحنا)",
+      "answer": "us",
+      "options": [
+       "us",
+       "we",
+       "our",
+       "ours"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She will sing for ___. (هم)",
+      "answer": "them",
+      "options": [
+       "them",
+       "they",
+       "their",
+       "theirs"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I did it ___. (بنفسي)",
+      "answer": "myself",
+      "options": [
+       "myself",
+       "me",
+       "my",
+       "mine"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She talks to ___. (نفسها)",
+      "answer": "herself",
+      "options": [
+       "herself",
+       "hers",
+       "her",
+       "himself"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The president ___ was here. (بنفسه)",
+      "answer": "himself",
+      "options": [
+       "himself",
+       "him",
+       "his",
+       "herself"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "We take care of ___. (أنفسنا)",
+      "answer": "ourselves",
+      "options": [
+       "ourselves",
+       "our",
+       "us",
+       "themselves"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "You will cut ___. (نفسك)",
+      "answer": "yourself",
+      "options": [
+       "yourself",
+       "you",
+       "your",
+       "yourselves"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Don't put ___ at risk. (أنفسكم)",
+      "answer": "yourselves",
+      "options": [
+       "yourselves",
+       "yourself",
+       "ourselves",
+       "themselves"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They talk to ___. (أنفسهم)",
+      "answer": "themselves",
+      "options": [
+       "themselves",
+       "theirselves",
+       "them",
+       "their"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He teaches ___. (إنت / أنتم)",
+      "answer": "you",
+      "options": [
+       "you",
+       "your",
+       "yours",
+       "him"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "ضمير المفعول في «She loves him.» بيرجع على مين؟",
+      "answer": "هو",
+      "options": [
+       "هو",
+       "هي",
+       "إحنا",
+       "هم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — loves",
+      "answer": "He loves me.",
+      "options": [
+       "He loves I.",
+       "He loves me.",
+       "He loves my.",
+       "He loves mine."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — sings for",
+      "answer": "She sings for him.",
+      "options": [
+       "She sings for he.",
+       "She sings for him.",
+       "She sings for his.",
+       "She sings for himself."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«We take care of ourselves.» — ourselves معناها",
+      "answer": "أنفسنا",
+      "options": [
+       "أنفسنا",
+       "أنفسكم",
+       "نفسه",
+       "نفسي"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«The monster itself told her.» — itself لمين؟",
+      "answer": "الوحش (غير عاقل)",
+      "options": [
+       "الوحش (غير عاقل)",
+       "هي",
+       "هو",
+       "هم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — talks to",
+      "answer": "She talks to herself.",
+      "options": [
+       "She talks to she.",
+       "She talks to herself.",
+       "She talks to hers.",
+       "She talks to herselves."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "ضمير المفعول بيجي فين؟",
+      "answer": "بعد الفعل أو حرف الجر",
+      "options": [
+       "بعد الفعل أو حرف الجر",
+       "قبل الفاعل",
+       "في أول الجملة",
+       "بعد الاسم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الضمير المنعكس بيتكلم عن مين؟",
+      "answer": "نفس صاحب الجملة",
+      "options": [
+       "نفس صاحب الجملة",
+       "شخص تاني",
+       "الجمع بس",
+       "المكان"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "بتكلم واحد — yourself ولا yourselves؟",
+      "answer": "yourself",
+      "options": [
+       "yourself",
+       "yourselves",
+       "الاتنين",
+       "مفيش"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "itself لمين؟",
+      "answer": "غير العاقل",
+      "options": [
+       "غير العاقل",
+       "الجمع",
+       "المتكلم",
+       "المخاطب"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "الضمير المنعكس",
+    "source": "practice",
+    "instruction_ar": "اكتب الضمير المنعكس اللي يرجع على صاحب الجملة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "I -> ___ (بنفسي)",
+      "answer": "myself"
+     },
+     {
+      "kind": "type",
+      "q": "you (واحد) -> ___ (نفسك)",
+      "answer": "yourself"
+     },
+     {
+      "kind": "type",
+      "q": "he -> ___ (بنفسه)",
+      "answer": "himself"
+     },
+     {
+      "kind": "type",
+      "q": "she -> ___ (بنفسها)",
+      "answer": "herself"
+     },
+     {
+      "kind": "type",
+      "q": "it -> ___ (نفسه - غير عاقل)",
+      "answer": "itself"
+     },
+     {
+      "kind": "type",
+      "q": "we -> ___ (أنفسنا)",
+      "answer": "ourselves"
+     },
+     {
+      "kind": "type",
+      "q": "they -> ___ (أنفسهم)",
+      "answer": "themselves"
+     },
+     {
+      "kind": "type",
+      "q": "you (جمع) -> ___ (أنفسكم)",
+      "answer": "yourselves"
+     }
+    ]
+   },
+   {
+    "title_ar": "الضمير بيرجع على مين؟",
+    "source": "practice",
+    "instruction_ar": "اختار صاحب الضمير.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "«him» بيرجع على",
+      "answer": "هو",
+      "options": [
+       "هو",
+       "هي",
+       "هم",
+       "إحنا"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«her» بيرجع على",
+      "answer": "هي",
+      "options": [
+       "هي",
+       "هو",
+       "إنت",
+       "هم"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«us» بيرجع على",
+      "answer": "إحنا",
+      "options": [
+       "إحنا",
+       "هم",
+       "إنت",
+       "هو"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«them» بيرجع على",
+      "answer": "هم",
+      "options": [
+       "هم",
+       "إحنا",
+       "هي",
+       "إنت"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«me» بيرجع على",
+      "answer": "أنا",
+      "options": [
+       "أنا",
+       "إنت",
+       "هو",
+       "هي"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«you» بيرجع على",
+      "answer": "إنت / أنتم",
+      "options": [
+       "إنت / أنتم",
+       "أنا",
+       "هو",
+       "هم"
+      ]
+     }
+    ]
+   }
+  ],
   "extras": [],
   "answers_note": "الحلقة شرح وأمثلة — مفيش تمارين مطبوعة.",
   "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات التوضيحية جوّه صفحات الكتاب نفسه.",
@@ -13746,6 +16998,396 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — whose ولا who",
+    "source": "practice",
+    "instruction_ar": "حط الكلمة الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "___ chair is this? (لمن)",
+      "answer": "Whose",
+      "options": [
+       "Whose",
+       "Who",
+       "What",
+       "Where"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is this? (من)",
+      "answer": "Who",
+      "options": [
+       "Whose",
+       "Who",
+       "What",
+       "Where"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is your name? (إيه)",
+      "answer": "What",
+      "options": [
+       "Whose",
+       "Who",
+       "What",
+       "Where"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ hat is that? (لمن)",
+      "answer": "Whose",
+      "options": [
+       "Whose",
+       "Who",
+       "What",
+       "Where"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ birds are these? (لمن)",
+      "answer": "Whose",
+      "options": [
+       "Whose",
+       "Who",
+       "What",
+       "Where"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Whose ball is this? — It's ___. (ملكي)",
+      "answer": "mine",
+      "options": [
+       "mine",
+       "my",
+       "me",
+       "I"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Whose bag is this? — It's ___. (ملكه)",
+      "answer": "his",
+      "options": [
+       "his",
+       "him",
+       "he",
+       "hers"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Whose doll is that? — It's ___. (ملكك)",
+      "answer": "yours",
+      "options": [
+       "yours",
+       "your",
+       "you",
+       "mine"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Whose shoes are those? — They're ___. (ملكهم)",
+      "answer": "theirs",
+      "options": [
+       "theirs",
+       "their",
+       "them",
+       "ours"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ is your teacher? (من)",
+      "answer": "Who",
+      "options": [
+       "Whose",
+       "Who",
+       "What",
+       "Where"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "Whose pencil ___? / It's my pencil.",
+      "answer": "is this",
+      "options": [
+       "is this",
+       "this is",
+       "are this",
+       "these are"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Whose bags ___? / They are yours.",
+      "answer": "are those",
+      "options": [
+       "are those",
+       "those is",
+       "is those",
+       "are this"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Whose cats ___? / They are her cats.",
+      "answer": "are these",
+      "options": [
+       "are these",
+       "these are",
+       "is this",
+       "this is"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Whose car ___? / It is hers.",
+      "answer": "is that",
+      "options": [
+       "is that",
+       "that is",
+       "are that",
+       "those are"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Whose ___ are those? / They're ours.",
+      "answer": "books",
+      "options": [
+       "books",
+       "book",
+       "a book",
+       "the book"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "Whose pencil is this? — It's ___ pencil.",
+      "answer": "my",
+      "options": [
+       "my",
+       "mine",
+       "me",
+       "I"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "في سؤال whose بنقدّم إيه؟",
+      "answer": "الفعل المساعد",
+      "options": [
+       "الفعل المساعد",
+       "الأداة",
+       "الفاعل",
+       "الصفة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الشيء اللي بنسأل عنه بيجي فين؟",
+      "answer": "مباشرة بعد أداة الاستفهام",
+      "options": [
+       "مباشرة بعد أداة الاستفهام",
+       "آخر الجملة",
+       "قبل الفعل",
+       "بعد الفاعل"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«Whose birds are these?» — ليه are مش is؟",
+      "answer": "لأن birds جمع",
+      "options": [
+       "لأن birds جمع",
+       "لأنها سؤال",
+       "لأنها نفي",
+       "لأنها مؤنث"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«It's mine.» معناها",
+      "answer": "إنها ملكي",
+      "options": [
+       "إنها ملكي",
+       "إنها كرتي",
+       "إنها ليست لي",
+       "إنها ملكه"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: لمن هذا المنزل؟",
+      "words": [
+       "Whose",
+       "house",
+       "is",
+       "this?"
+      ],
+      "answer": "Whose house is this?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لمن ذلك الكتاب؟",
+      "words": [
+       "Whose",
+       "book",
+       "is",
+       "that?"
+      ],
+      "answer": "Whose book is that?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لمن هذه الكور؟",
+      "words": [
+       "Whose",
+       "balls",
+       "are",
+       "these?"
+      ],
+      "answer": "Whose balls are these?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لمن هذه الكوكيز؟",
+      "words": [
+       "Whose",
+       "cookies",
+       "are",
+       "these?"
+      ],
+      "answer": "Whose cookies are these?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لمن هذه الشمسية؟",
+      "words": [
+       "Whose",
+       "umbrella",
+       "is",
+       "this?"
+      ],
+      "answer": "Whose umbrella is this?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: غلطة مين دي؟",
+      "words": [
+       "Whose",
+       "fault",
+       "is",
+       "that?"
+      ],
+      "answer": "Whose fault is that?"
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لمن هذا الطفل؟",
+      "answer": "Whose child is this?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لمن هذه السيارة؟",
+      "answer": "Whose car is this?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لمن هذا القلم؟",
+      "answer": "Whose pen is this?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لمن أولئك البيوت؟",
+      "answer": "Whose houses are these?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لمن هذا الحذاء؟",
+      "answer": "Whose shoes are these?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: سيف من ذلك؟",
+      "answer": "Whose sword is that?"
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Whose fault is that?",
+      "answer": "غلطة من تلك؟"
+     },
+     {
+      "kind": "type",
+      "q": "Whose birthday party?",
+      "answer": "حفل عيد ميلاد من؟"
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "كمّل السؤال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "..... truck ..... that? (لمن تلك الشاحنة؟)",
+      "answer": "Whose truck is that?"
+     },
+     {
+      "kind": "type",
+      "q": "..... sandwiches ..... those? (لمن تلك السندويتشات؟)",
+      "answer": "Whose sandwiches are those?"
+     },
+     {
+      "kind": "type",
+      "q": "..... hats ..... these? (لمن تلك القبعات؟)",
+      "answer": "Whose hats are these?"
+     }
+    ]
    }
   ],
   "extras": [],
@@ -13941,7 +17583,426 @@
     "ar": "هل توم لديه سيارة جميلة؟"
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "أكمل الفراغ — المضارع البسيط",
+    "source": "practice",
+    "instruction_ar": "حط شكل الفعل الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "The sun ___ in the east.",
+      "answer": "rises",
+      "options": [
+       "rises",
+       "rise",
+       "is rise",
+       "rising"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "My cat ___ a lot.",
+      "answer": "sleeps",
+      "options": [
+       "sleeps",
+       "sleep",
+       "is sleep",
+       "sleeping"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "This guy ___ flowers.",
+      "answer": "buys",
+      "options": [
+       "buys",
+       "buy",
+       "is buy",
+       "buying"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He ___ on a stage.",
+      "answer": "dances",
+      "options": [
+       "dances",
+       "dance",
+       "is dance",
+       "dancing"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She ___ her ring.",
+      "answer": "sells",
+      "options": [
+       "sells",
+       "sell",
+       "is sell",
+       "selling"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Jack ___ houses.",
+      "answer": "builds",
+      "options": [
+       "builds",
+       "build",
+       "is build",
+       "building"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They ___ chess.",
+      "answer": "play",
+      "options": [
+       "plays",
+       "play",
+       "is play",
+       "playing"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I ___ video games.",
+      "answer": "play",
+      "options": [
+       "plays",
+       "play",
+       "am play",
+       "playing"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They ___ not play chess.",
+      "answer": "do",
+      "options": [
+       "do",
+       "does",
+       "is",
+       "are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ Jack build houses?",
+      "answer": "Does",
+      "options": [
+       "Does",
+       "Do",
+       "Is",
+       "Are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ your friends love to come late?",
+      "answer": "Do",
+      "options": [
+       "Does",
+       "Do",
+       "Is",
+       "Are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Her cat ___ a short tail.",
+      "answer": "has",
+      "options": [
+       "has",
+       "have",
+       "is",
+       "are"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — sun",
+      "answer": "The sun rises in the east.",
+      "options": [
+       "The sun rise in the east.",
+       "The sun rises in the east.",
+       "The sun is rise in the east.",
+       "The sun rising in the east."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — Jack",
+      "answer": "Jack builds houses.",
+      "options": [
+       "Jack build houses.",
+       "Jack builds houses.",
+       "Jack is build houses.",
+       "Jack building houses."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — They",
+      "answer": "They play chess.",
+      "options": [
+       "They plays chess.",
+       "They play chess.",
+       "They is play chess.",
+       "They playing chess."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — She",
+      "answer": "She sells her ring.",
+      "options": [
+       "She sell her ring.",
+       "She sells her ring.",
+       "She is sell her ring.",
+       "She selling her ring."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة نفي صح؟",
+      "answer": "They don't play chess.",
+      "options": [
+       "They don't play chess.",
+       "They doesn't play chess.",
+       "They not play chess.",
+       "They aren't play chess."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي سؤال صح؟",
+      "answer": "Does Jack build houses?",
+      "options": [
+       "Does Jack build houses?",
+       "Do Jack build houses?",
+       "Is Jack build houses?",
+       "Jack builds houses?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "مع he / she / it في المضارع البسيط بنضيف للفعل إيه؟",
+      "answer": "s",
+      "options": [
+       "s",
+       "ing",
+       "ed",
+       "to"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "مع I / we / they الفعل بيبقى إزاي؟",
+      "answer": "زي ما هو",
+      "options": [
+       "زي ما هو",
+       "بنضيف s",
+       "بنضيف ing",
+       "بنضيف ed"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "السؤال في المضارع البسيط بيبدأ بـ",
+      "answer": "Do / Does",
+      "options": [
+       "Do / Does",
+       "Am / Is / Are بس",
+       "Did",
+       "Will"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "النفي مع he بيبقى",
+      "answer": "doesn't + الفعل الأصلي",
+      "options": [
+       "doesn't + الفعل الأصلي",
+       "don't + الفعل الأصلي",
+       "isn't + الفعل",
+       "not + الفعل"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«The sun rises in the east» دي حقيقة ولا حدث دلوقتي؟",
+      "answer": "حقيقة",
+      "options": [
+       "حقيقة",
+       "حدث دلوقتي",
+       "حاجة حصلت وخلصت",
+       "مستقبل"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: تشرق الشمس من الشرق.",
+      "answer": "The sun rises in the east."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هو ليس دكتور.",
+      "answer": "He is not a doctor."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نحن نريد أن نعقد صفقة.",
+      "answer": "We want to make a deal."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا آكل الكثير من الطعام.",
+      "answer": "I eat a lot of food."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هو لا يرقص على المسرح.",
+      "answer": "He doesn't dance on a stage."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: جاك يبني منازل.",
+      "answer": "Jack builds houses."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "He is a doctor.",
+      "answer": "هو دكتور."
+     },
+     {
+      "kind": "type",
+      "q": "This guy buys flowers.",
+      "answer": "هذا الشخص يشتري زهور."
+     },
+     {
+      "kind": "type",
+      "q": "She sells her ring.",
+      "answer": "هي تبيع خاتمها."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: هل هو دكتور؟",
+      "words": [
+       "Is",
+       "he",
+       "a",
+       "doctor?"
+      ],
+      "answer": "Is he a doctor?"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنا معلمة.",
+      "words": [
+       "I",
+       "am",
+       "a",
+       "teacher."
+      ],
+      "answer": "I am a teacher."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنا أحب القهوة.",
+      "words": [
+       "I",
+       "like",
+       "coffee."
+      ],
+      "answer": "I like coffee."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: نحن لسنا طلبة جيدين.",
+      "words": [
+       "We",
+       "are",
+       "not",
+       "good",
+       "students."
+      ],
+      "answer": "We are not good students."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: هي لا تبيع خاتمها.",
+      "words": [
+       "She",
+       "doesn't",
+       "sell",
+       "her",
+       "ring."
+      ],
+      "answer": "She doesn't sell her ring."
+     }
+    ]
+   },
+   {
+    "title_ar": "حوّل الجملة",
+    "source": "practice",
+    "instruction_ar": "خلي الجملة نفي أو سؤال زي ما مكتوب.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "خليها نفي: She sells her ring.",
+      "answer": "She doesn't sell her ring."
+     },
+     {
+      "kind": "type",
+      "q": "خليها سؤال: Jack builds houses.",
+      "answer": "Does Jack build houses?"
+     },
+     {
+      "kind": "type",
+      "q": "خليها نفي: We are good students.",
+      "answer": "We are not good students."
+     }
+    ]
+   }
+  ],
   "extras": [],
   "answers_note": "الحلقة شرح وأمثلة — مفيش تمارين مطبوعة.",
   "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
@@ -14474,6 +18535,318 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "Q1 — شكل الفعل",
+    "source": "practice",
+    "instruction_ar": "حط الفعل الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I .......... lemonade very much. (to like)",
+      "answer": "like",
+      "options": [
+       "like",
+       "likes",
+       "liking",
+       "am like"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "These girls always .......... to pop music. (to listen)",
+      "answer": "listen",
+      "options": [
+       "listen",
+       "listens",
+       "listening",
+       "are listen"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Janet never .......... jeans. (to wear)",
+      "answer": "wears",
+      "options": [
+       "wear",
+       "wears",
+       "wearing",
+       "is wear"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Mr. Smith .......... Spanish and French. (to teach)",
+      "answer": "teaches",
+      "options": [
+       "teach",
+       "teaches",
+       "teaching",
+       "is teach"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "You .......... your homework after school. (to do)",
+      "answer": "do",
+      "options": [
+       "do",
+       "does",
+       "doing",
+       "are do"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "Q2 — اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "لديه دراجة جميلة.",
+      "answer": "He has a beautiful bike.",
+      "options": [
+       "He have beautiful bike.",
+       "He has a beautiful bike.",
+       "He has beautiful bike.",
+       "He have beautiful bike."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "نحن نحب أن نقرأ.",
+      "answer": "We like to read.",
+      "options": [
+       "We are like to read.",
+       "We likes to read.",
+       "We are like read.",
+       "We like to read."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "هو لا يشتري أي شيء.",
+      "answer": "He doesn't buy anything.",
+      "options": [
+       "He don't buy anything.",
+       "He doesn't buy anything.",
+       "He isn't buy anything.",
+       "He doesn't buys anything."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "هل تعرف أخي؟",
+      "answer": "Do you know my brother?",
+      "options": [
+       "Are you know my brother?",
+       "Are you to know my brother?",
+       "Do you know me brother?",
+       "Do you know my brother?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "هل لديها نقود؟",
+      "answer": "Does she have money?",
+      "options": [
+       "Is she have money?",
+       "Is she has money?",
+       "Does she have money?",
+       "Does she has money?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "Q3 — have ولا be",
+    "source": "practice",
+    "instruction_ar": "حط الكلمة الصح.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "We .......... a nice garden.",
+      "answer": "have",
+      "options": [
+       "has",
+       "have",
+       "is",
+       "are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She .......... six years old.",
+      "answer": "is",
+      "options": [
+       "has",
+       "have",
+       "is",
+       "are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Simon .......... two rabbits.",
+      "answer": "has",
+      "options": [
+       "has",
+       "have",
+       "is",
+       "are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I .......... from Egypt.",
+      "answer": "am",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They .......... my friends.",
+      "answer": "are",
+      "options": [
+       "has",
+       "have",
+       "am",
+       "are"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "Q4 — كوّن السؤال",
+    "source": "practice",
+    "instruction_ar": "كوّن سؤال صح من الكلمات.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "you - English - speak",
+      "answer": "Do you speak English?"
+     },
+     {
+      "kind": "type",
+      "q": "home - to - you - go - want",
+      "answer": "Do you want to go home?"
+     },
+     {
+      "kind": "type",
+      "q": "friends - your - tall",
+      "answer": "Is your friend tall?"
+     },
+     {
+      "kind": "type",
+      "q": "Jack - in a - work - supermarket",
+      "answer": "Does Jack work in a supermarket?"
+     },
+     {
+      "kind": "type",
+      "q": "they - students - your",
+      "answer": "Are they your students?"
+     }
+    ]
+   },
+   {
+    "title_ar": "Q5 — كوّن النفي",
+    "source": "practice",
+    "instruction_ar": "خلي الجملة نفي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "My father makes breakfast.",
+      "answer": "My father doesn't make breakfast."
+     },
+     {
+      "kind": "type",
+      "q": "They are hungry.",
+      "answer": "They are not hungry."
+     },
+     {
+      "kind": "type",
+      "q": "She writes a letter.",
+      "answer": "She doesn't write a letter."
+     },
+     {
+      "kind": "type",
+      "q": "He speaks Italian.",
+      "answer": "He doesn't speak Italian."
+     },
+     {
+      "kind": "type",
+      "q": "The students clean the classroom.",
+      "answer": "The students don't clean the classroom."
+     }
+    ]
+   },
+   {
+    "title_ar": "Q6 — الرد القصير",
+    "source": "practice",
+    "instruction_ar": "كمّل الرد القصير.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Does Tommy have a ball? — No, he .......... .",
+      "answer": "doesn't",
+      "options": [
+       "doesn't",
+       "don't",
+       "isn't",
+       "aren't"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Does Meg sit on the chair? — Yes, she .......... .",
+      "answer": "does",
+      "options": [
+       "do",
+       "does",
+       "is",
+       "are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Are they students? — Yes, they .......... .",
+      "answer": "are",
+      "options": [
+       "are",
+       "is",
+       "do",
+       "does"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Do police officers wear T-shirts? — No, they .......... .",
+      "answer": "don't",
+      "options": [
+       "don't",
+       "doesn't",
+       "aren't",
+       "isn't"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is Jack from Canada? — No, he .......... .",
+      "answer": "isn't",
+      "options": [
+       "isn't",
+       "aren't",
+       "doesn't",
+       "don't"
+      ]
+     }
+    ]
    }
   ],
   "extras": [],
@@ -14734,6 +19107,427 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — المضارع المستمر",
+    "source": "practice",
+    "instruction_ar": "حط am/is/are أو شكل الـing الصح.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I ___ playing soccer now.",
+      "answer": "am",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He ___ playing.",
+      "answer": "is",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They ___ drinking coffee.",
+      "answer": "are",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Mary ___ driving a car.",
+      "answer": "is",
+      "options": [
+       "am",
+       "is",
+       "are",
+       "be"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Make → ___",
+      "answer": "Making",
+      "options": [
+       "Making",
+       "Makeing",
+       "Makking",
+       "Makes"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Sit → ___",
+      "answer": "Sitting",
+      "options": [
+       "Sitting",
+       "Siting",
+       "Siteing",
+       "Sits"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Run → ___",
+      "answer": "Running",
+      "options": [
+       "Running",
+       "Runing",
+       "Runnning",
+       "Runs"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Gain → ___",
+      "answer": "Gaining",
+      "options": [
+       "Gaining",
+       "Gainning",
+       "Gaineing",
+       "Gains"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Stop → ___",
+      "answer": "Stopping",
+      "options": [
+       "Stopping",
+       "Stoping",
+       "Stoppping",
+       "Stops"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Smile → ___",
+      "answer": "Smiling",
+      "options": [
+       "Smiling",
+       "Smileing",
+       "Smilling",
+       "Smiles"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Play → ___",
+      "answer": "Playing",
+      "options": [
+       "Playing",
+       "Playeing",
+       "Plaing",
+       "Plays"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Fix → ___",
+      "answer": "Fixing",
+      "options": [
+       "Fixing",
+       "Fixxing",
+       "Fixeing",
+       "Fixes"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — soccer",
+      "answer": "I am playing soccer now.",
+      "options": [
+       "I am play soccer now.",
+       "I am playing soccer now.",
+       "I playing soccer now.",
+       "I is playing soccer now."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — they",
+      "answer": "They are drinking coffee.",
+      "options": [
+       "They is drinking coffee.",
+       "They are drinking coffee.",
+       "They drinking coffee.",
+       "They are drink coffee."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي نفي صح؟",
+      "answer": "He is not playing.",
+      "options": [
+       "He not playing.",
+       "He is not playing.",
+       "He doesn't playing.",
+       "He isn't play."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي سؤال صح؟",
+      "answer": "Is he playing?",
+      "options": [
+       "Is he playing?",
+       "He is playing?",
+       "Does he playing?",
+       "Is he play?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "إيه الشكل الصح لـ stop + ing؟",
+      "answer": "Stopping",
+      "options": [
+       "Stopping",
+       "Stoping",
+       "Stoppping",
+       "Stops"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — Mary",
+      "answer": "Mary is driving a car.",
+      "options": [
+       "Mary is driving a car.",
+       "Mary are driving a car.",
+       "Mary driving a car.",
+       "Mary is drive a car."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "المضارع المستمر بيتكون من",
+      "answer": "am/is/are + الفعل + ing",
+      "options": [
+       "am/is/are + الفعل + ing",
+       "do/does + الفعل",
+       "will + الفعل",
+       "الفعل + s"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الفعل اللي آخره e زي make بنعمل إيه؟",
+      "answer": "بنشيل الـe ونضيف ing",
+      "options": [
+       "بنشيل الـe ونضيف ing",
+       "بنضيف ing زي ما هو",
+       "بنضاعف الحرف الأخير",
+       "مفيش تغيير"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الفعل اللي آخره حرف متحرك + ساكن زي sit بنعمل إيه؟",
+      "answer": "بنضاعف الحرف الأخير",
+      "options": [
+       "بنضاعف الحرف الأخير",
+       "بنضيف ing بس",
+       "بنشيل حرف",
+       "بنضيف s"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الأفعال اللي آخرها w / x / y زي play بنعمل إيه؟",
+      "answer": "بنضيف ing من غير تغيير",
+      "options": [
+       "بنضيف ing من غير تغيير",
+       "بنضاعف الحرف",
+       "بنشيل الحرف",
+       "بنضيف es"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "السؤال في المضارع المستمر بيبدأ بـ",
+      "answer": "Am/Is/Are",
+      "options": [
+       "Am/Is/Are",
+       "Do/Does",
+       "Did",
+       "Will"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا ألعب الكرة الآن.",
+      "answer": "I am playing soccer now."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يجري → جارٍ",
+      "answer": "Run → Running"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: إخوتي يتحدثون مع والدتي.",
+      "answer": "My brothers are talking with mom."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: انظر، الأولاد يسبحون.",
+      "answer": "Look, the boys are swimming."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا أؤدي واجبي.",
+      "answer": "I am doing my homework."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: إنهم قادمون.",
+      "answer": "They are coming."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "He is playing.",
+      "answer": "هو يلعب."
+     },
+     {
+      "kind": "type",
+      "q": "Ross is wearing leather pants.",
+      "answer": "روس يرتدي بنطلون جلد."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: هو لا يلعب.",
+      "words": [
+       "He",
+       "is",
+       "not",
+       "playing."
+      ],
+      "answer": "He is not playing."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: يخبز → خابز",
+      "words": [
+       "Bake",
+       "→",
+       "Baking"
+      ],
+      "answer": "Bake → Baking"
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: مستر جاكوبز، أنا أتوسل إليك.",
+      "words": [
+       "Mr.",
+       "Jacobs.",
+       "I",
+       "am",
+       "begging",
+       "you."
+      ],
+      "answer": "Mr. Jacobs. I am begging you."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنا لا أؤدي واجبي.",
+      "words": [
+       "I",
+       "am",
+       "not",
+       "doing",
+       "my",
+       "homework."
+      ],
+      "answer": "I am not doing my homework."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أنا أستمع إليك.",
+      "words": [
+       "I",
+       "am",
+       "listening",
+       "to",
+       "you."
+      ],
+      "answer": "I am listening to you."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "الولد يقفز عاليًا.",
+      "answer": "The boy is jumping high."
+     },
+     {
+      "kind": "type",
+      "q": "هل هي تتناول الغداء؟",
+      "answer": "Is she having lunch?"
+     },
+     {
+      "kind": "type",
+      "q": "هم يسيرون.",
+      "answer": "They are walking."
+     },
+     {
+      "kind": "type",
+      "q": "هو لا يذاكر الآن.",
+      "answer": "He is not studying now."
+     }
+    ]
    }
   ],
   "extras": [],
@@ -14801,7 +19595,292 @@
     "ar": "هل تشاهد الفيلم الآن؟"
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "أكمل الفراغ — Is / Are / Do / Does",
+    "source": "practice",
+    "instruction_ar": "حط الكلمة الصح في أول السؤال.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "___ she tall?",
+      "answer": "Is",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Do"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ you John?",
+      "answer": "Are",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Do"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ you watch movies?",
+      "answer": "Do",
+      "options": [
+       "Do",
+       "Does",
+       "Are",
+       "Is"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ you watching the movie now?",
+      "answer": "Are",
+      "options": [
+       "Do",
+       "Does",
+       "Are",
+       "Is"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ she a doctor?",
+      "answer": "Is",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Do"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ you know my brother?",
+      "answer": "Do",
+      "options": [
+       "Do",
+       "Does",
+       "Are",
+       "Is"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ they students?",
+      "answer": "Are",
+      "options": [
+       "Am",
+       "Is",
+       "Are",
+       "Do"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ he speak Italian?",
+      "answer": "Does",
+      "options": [
+       "Do",
+       "Does",
+       "Is",
+       "Are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ it raining now?",
+      "answer": "Is",
+      "options": [
+       "Do",
+       "Does",
+       "Is",
+       "Are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ your friends like coffee?",
+      "answer": "Do",
+      "options": [
+       "Do",
+       "Does",
+       "Are",
+       "Is"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "السؤال عن صفة (هل هي طويلة؟) بـ",
+      "answer": "Is",
+      "options": [
+       "Is",
+       "Do",
+       "Does",
+       "Are"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "السؤال عن اسم (هل أنت جون؟) بـ",
+      "answer": "Are",
+      "options": [
+       "Are",
+       "Do",
+       "Does",
+       "Is"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "السؤال عن فعل معتاد (هل تشاهد أفلام؟) بـ",
+      "answer": "Do",
+      "options": [
+       "Do",
+       "Are",
+       "Is",
+       "Does"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "السؤال عن فعل بيحصل دلوقتي (هل تشاهد الفيلم الآن؟) بـ",
+      "answer": "Are",
+      "options": [
+       "Are",
+       "Do",
+       "Does",
+       "Is"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي سؤال صح لـ«هل هي طويلة؟»",
+      "answer": "Is she tall?",
+      "options": [
+       "Is she tall?",
+       "Do she tall?",
+       "Does she tall?",
+       "Are she tall?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي سؤال صح لـ«هل تشاهد أفلام؟»",
+      "answer": "Do you watch movies?",
+      "options": [
+       "Do you watch movies?",
+       "Are you watch movies?",
+       "Is you watch movies?",
+       "Does you watch movies?"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "am/is/are بنسأل بيهم عن",
+      "answer": "الاسم والصفة والحدث اللي بيحصل دلوقتي",
+      "options": [
+       "الاسم والصفة والحدث اللي بيحصل دلوقتي",
+       "الفعل المعتاد",
+       "الماضي",
+       "المستقبل"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "do/does بنسأل بيهم عن",
+      "answer": "فعل معتاد أو حقيقة",
+      "options": [
+       "فعل معتاد أو حقيقة",
+       "صفة",
+       "اسم",
+       "حدث دلوقتي"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "مع he/she/it بنستخدم",
+      "answer": "does",
+      "options": [
+       "does",
+       "do",
+       "are",
+       "am"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "مع I/you/we/they بنستخدم",
+      "answer": "do",
+      "options": [
+       "do",
+       "does",
+       "is",
+       "are"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«Are you watching the movie now?» سؤال عن",
+      "answer": "حدث بيحصل الآن",
+      "options": [
+       "حدث بيحصل الآن",
+       "حقيقة",
+       "صفة",
+       "اسم"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب السؤال كامل بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "هل هي طويلة؟",
+      "answer": "Is she tall?"
+     },
+     {
+      "kind": "type",
+      "q": "هل أنت جون؟",
+      "answer": "Are you John?"
+     },
+     {
+      "kind": "type",
+      "q": "هل تشاهد أفلام؟",
+      "answer": "Do you watch movies?"
+     },
+     {
+      "kind": "type",
+      "q": "هل تشاهد الفيلم الآن؟",
+      "answer": "Are you watching the movie now?"
+     },
+     {
+      "kind": "type",
+      "q": "هل هي دكتورة؟",
+      "answer": "Is she a doctor?"
+     }
+    ]
+   }
+  ],
   "extras": [],
   "answers_note": "الحلقة صفحة واحدة شرح — مفيش تمارين مطبوعة.",
   "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
@@ -15122,6 +20201,416 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — الماضي البسيط",
+    "source": "practice",
+    "instruction_ar": "حط الفعل في الماضي.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I ___ a movie yesterday.",
+      "answer": "saw",
+      "options": [
+       "saw",
+       "see",
+       "seen",
+       "was see"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I ___ the car.",
+      "answer": "washed",
+      "options": [
+       "washed",
+       "wash",
+       "washing",
+       "washes"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The man ___ water.",
+      "answer": "drank",
+      "options": [
+       "drank",
+       "drink",
+       "drinked",
+       "drinking"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "We ___ a cake.",
+      "answer": "made",
+      "options": [
+       "made",
+       "make",
+       "maked",
+       "making"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She ___ his food.",
+      "answer": "ate",
+      "options": [
+       "ate",
+       "eat",
+       "eated",
+       "eating"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They ___ their grandfather.",
+      "answer": "visited",
+      "options": [
+       "visited",
+       "visit",
+       "visiting",
+       "visits"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Mike ___ to school.",
+      "answer": "went",
+      "options": [
+       "went",
+       "go",
+       "goed",
+       "going"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Sarah ___ 2 kilometers yesterday.",
+      "answer": "ran",
+      "options": [
+       "ran",
+       "run",
+       "runned",
+       "running"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He ___ his mom.",
+      "answer": "helped",
+      "options": [
+       "helped",
+       "help",
+       "helping",
+       "helps"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ he my friend?",
+      "answer": "Was",
+      "options": [
+       "Was",
+       "Were",
+       "Did",
+       "Does"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ you wash the car?",
+      "answer": "Did",
+      "options": [
+       "Did",
+       "Was",
+       "Were",
+       "Do"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They ___ my friends. (نفي)",
+      "answer": "weren't",
+      "options": [
+       "weren't",
+       "wasn't",
+       "didn't",
+       "don't"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — Mike",
+      "answer": "Mike went to school.",
+      "options": [
+       "Mike goed to school.",
+       "Mike went to school.",
+       "Mike go to school yesterday.",
+       "Mike was go to school."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي نفي صح؟ — friends",
+      "answer": "I didn't see my friends.",
+      "options": [
+       "I didn't saw my friends.",
+       "I didn't see my friends.",
+       "I don't saw my friends.",
+       "I wasn't see my friends."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي سؤال صح؟ — basketball",
+      "answer": "Did they play basketball?",
+      "options": [
+       "Did they play basketball?",
+       "Do they played basketball?",
+       "Did they played basketball?",
+       "Were they play basketball?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — cat",
+      "answer": "The cat was scared of the dog.",
+      "options": [
+       "The cat was scared of the dog.",
+       "The cat were scared of the dog.",
+       "The cat is scared of the dog yesterday.",
+       "The cat scared was of the dog."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — food",
+      "answer": "She ate his food.",
+      "options": [
+       "She eated his food.",
+       "She ate his food.",
+       "She eat his food yesterday.",
+       "She was eat his food."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — car",
+      "answer": "I washed the car yesterday.",
+      "options": [
+       "I washed the car yesterday.",
+       "I wash the car yesterday.",
+       "I washing the car yesterday.",
+       "I was wash the car yesterday."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الماضي البسيط بيحكي عن",
+      "answer": "حدث تم وانتهى",
+      "options": [
+       "حدث تم وانتهى",
+       "حدث بيحصل دلوقتي",
+       "حاجة هتحصل",
+       "حقيقة دايمة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الفعل المنتظم في الماضي بياخد",
+      "answer": "ed",
+      "options": [
+       "ed",
+       "s",
+       "ing",
+       "will"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "السؤال في الماضي بيبدأ بـ",
+      "answer": "Did",
+      "options": [
+       "Did",
+       "Do",
+       "Was فقط",
+       "Will"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "بعد did الفعل بيرجع إزاي؟",
+      "answer": "لأصله من غير ed",
+      "options": [
+       "لأصله من غير ed",
+       "للماضي",
+       "لـ ing",
+       "لـ s"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "النفي في الماضي بـ",
+      "answer": "didn't + الفعل الأصلي",
+      "options": [
+       "didn't + الفعل الأصلي",
+       "don't + الفعل",
+       "wasn't + ed",
+       "not + الفعل"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هو كان قوي.",
+      "answer": "He was strong."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هم لم يكونوا أصدقائي.",
+      "answer": "They weren't my friends."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: العام الماضي، سافرت إلى موسكو.",
+      "answer": "Last year, I travelled to Moscow."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: رأيت أصدقائي الأسبوع الماضي.",
+      "answer": "I saw my friends last week."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "I finished work, walked home, and cooked dinner.",
+      "answer": "أنهيت العمل، مشيت إلى البيت، وطبخت العشاء."
+     },
+     {
+      "kind": "type",
+      "q": "The cat was scared of the dog.",
+      "answer": "القطة كانت خائفة من الكلب."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: أنا كنت صديقك.",
+      "words": [
+       "I",
+       "was",
+       "your",
+       "friend."
+      ],
+      "answer": "I was your friend."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أخبرتك ذلك.",
+      "words": [
+       "I",
+       "told",
+       "you",
+       "that."
+      ],
+      "answer": "I told you that."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لم أرَ أصدقائي الأسبوع الماضي.",
+      "words": [
+       "I",
+       "didn't",
+       "see",
+       "my",
+       "friends",
+       "last",
+       "week."
+      ],
+      "answer": "I didn't see my friends last week."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: مكثنا في فندق.",
+      "words": [
+       "We",
+       "stayed",
+       "in",
+       "a",
+       "hotel."
+      ],
+      "answer": "We stayed in a hotel."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة الصح.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "هل اشتريت منزلًا جديدًا؟",
+      "answer": "Did you buy a new house?"
+     },
+     {
+      "kind": "type",
+      "q": "مارك طهى العشاء من أجلنا.",
+      "answer": "Mark cooked dinner for us."
+     },
+     {
+      "kind": "type",
+      "q": "صحّح: I didn't drinked milk last night.",
+      "answer": "I didn't drink milk last night."
+     },
+     {
+      "kind": "type",
+      "q": "صحّح: Did they ate a big meal for dinner?",
+      "answer": "Did they eat a big meal for dinner?"
+     },
+     {
+      "kind": "type",
+      "q": "صحّح: We didn't went to my friend's house.",
+      "answer": "We didn't go to my friend's house."
+     },
+     {
+      "kind": "type",
+      "q": "صحّح: Sarah take a pencil to school yesterday.",
+      "answer": "Sarah took a pencil to school yesterday."
+     }
+    ]
    }
   ],
   "extras": [],
@@ -15285,6 +20774,324 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — الماضي المستمر",
+    "source": "practice",
+    "instruction_ar": "حط was/were أو شكل الفعل الصح.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "At 6 am, I ___ running.",
+      "answer": "was",
+      "options": [
+       "was",
+       "were",
+       "am",
+       "is"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She ___ sleeping when her dog came.",
+      "answer": "wasn't",
+      "options": [
+       "wasn't",
+       "weren't",
+       "isn't",
+       "didn't"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I ___ watching TV when my friend called.",
+      "answer": "was",
+      "options": [
+       "was",
+       "were",
+       "am",
+       "is"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They ___ playing.",
+      "answer": "were",
+      "options": [
+       "was",
+       "were",
+       "are",
+       "is"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ I making dinner when my son arrived?",
+      "answer": "Was",
+      "options": [
+       "Was",
+       "Were",
+       "Did",
+       "Am"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She was studying ___ her mom was making dinner.",
+      "answer": "while",
+      "options": [
+       "while",
+       "when",
+       "and",
+       "because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He was always ___ late to class.",
+      "answer": "coming",
+      "options": [
+       "coming",
+       "come",
+       "came",
+       "comes"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "My father ___ watching TV.",
+      "answer": "was",
+      "options": [
+       "was",
+       "were",
+       "is",
+       "are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "My mom ___ cooking dinner.",
+      "answer": "was",
+      "options": [
+       "was",
+       "were",
+       "is",
+       "are"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Last night at 8 PM, I ___ eating dinner.",
+      "answer": "was",
+      "options": [
+       "was",
+       "were",
+       "am",
+       "is"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — running",
+      "answer": "At 6 am, I was running.",
+      "options": [
+       "At 6 am, I were running.",
+       "At 6 am, I was running.",
+       "At 6 am, I am running.",
+       "At 6 am, I running."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي نفي صح؟ — sleeping",
+      "answer": "She wasn't sleeping when her dog came.",
+      "options": [
+       "She weren't sleeping when her dog came.",
+       "She wasn't sleeping when her dog came.",
+       "She didn't sleeping when her dog came.",
+       "She isn't sleeping when her dog came."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي سؤال صح؟ — dinner",
+      "answer": "Was I making dinner when my son arrived?",
+      "options": [
+       "Was I making dinner when my son arrived?",
+       "Did I making dinner when my son arrived?",
+       "Were I making dinner when my son arrived?",
+       "Am I making dinner when my son arrived?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي كلمة معناها «في أثناء ما»؟",
+      "answer": "while",
+      "options": [
+       "while",
+       "when",
+       "what",
+       "where"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — father",
+      "answer": "My father was watching TV.",
+      "options": [
+       "My father was watching TV.",
+       "My father were watching TV.",
+       "My father watching TV.",
+       "My father is watching TV last night."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — brother",
+      "answer": "My little brother was talking on the phone.",
+      "options": [
+       "My little brother was talking on the phone.",
+       "My little brother were talking on the phone.",
+       "My little brother talking on the phone.",
+       "My little brother is talk on the phone."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "الماضي المستمر بيتكون من",
+      "answer": "was/were + الفعل + ing",
+      "options": [
+       "was/were + الفعل + ing",
+       "did + الفعل",
+       "am/is/are + ing",
+       "will + الفعل"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "مع I / he / she / it بنستخدم",
+      "answer": "was",
+      "options": [
+       "was",
+       "were",
+       "am",
+       "did"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "مع you / we / they بنستخدم",
+      "answer": "were",
+      "options": [
+       "were",
+       "was",
+       "is",
+       "did"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الماضي المستمر بيحكي عن",
+      "answer": "حدث كان بيحصل في وقت في الماضي",
+      "options": [
+       "حدث كان بيحصل في وقت في الماضي",
+       "حدث تم وخلص",
+       "حاجة هتحصل",
+       "عادة"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "السؤال في الماضي المستمر بيبدأ بـ",
+      "answer": "Was/Were",
+      "options": [
+       "Was/Were",
+       "Did",
+       "Do",
+       "Am/Is/Are"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هل كنت أعد العشاء عندما وصل ابني؟",
+      "answer": "Was I making dinner when my son arrived?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هي لم تكن نائمة عندما جاء كلبها.",
+      "answer": "She wasn't sleeping when her dog came."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: كنت أشاهد التلفاز عندما اتصل صديقي.",
+      "answer": "I was watching TV when my friend called."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "He was always coming late to class.",
+      "answer": "كان دائمًا يأتي متأخرًا إلى الحصة."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "كوّن الجملة من الكلمات.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Paul - walk outside (جملة)",
+      "answer": "Paul was walking outside."
+     },
+     {
+      "kind": "type",
+      "q": "Beth and I - make sandwiches (نفي)",
+      "answer": "Beth and I weren't making sandwiches."
+     },
+     {
+      "kind": "type",
+      "q": "He - do yoga (سؤال)",
+      "answer": "Was he doing yoga?"
+     },
+     {
+      "kind": "type",
+      "q": "Kate - teach a class (جملة)",
+      "answer": "Kate was teaching a class."
+     },
+     {
+      "kind": "type",
+      "q": "They - listen to music (سؤال)",
+      "answer": "Were they listening to music?"
+     }
+    ]
    }
   ],
   "extras": [],
@@ -15445,6 +21252,324 @@
       "q": "في أثناء ما كنت نائمًا، كانت هي تذاكر.",
       "options": [],
       "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — when ولا while",
+    "source": "practice",
+    "instruction_ar": "حط when أو while في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Mom was cooking ___ Messy dropped the dishes.",
+      "answer": "when",
+      "options": [
+       "when",
+       "while",
+       "and",
+       "because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ Mom was cooking, Messy dropped the dish.",
+      "answer": "While",
+      "options": [
+       "While",
+       "When",
+       "And",
+       "Because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I was taking a shower ___ the electricity went out.",
+      "answer": "when",
+      "options": [
+       "when",
+       "while",
+       "and",
+       "because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ I was taking a shower, the electricity went out.",
+      "answer": "While",
+      "options": [
+       "While",
+       "When",
+       "And",
+       "Because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "She hums ___ she cooks.",
+      "answer": "when",
+      "options": [
+       "when",
+       "while",
+       "and",
+       "because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "And she sat with Pete ___ he was dying.",
+      "answer": "while",
+      "options": [
+       "while",
+       "when",
+       "and",
+       "because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ he slips up, we will be ready.",
+      "answer": "When",
+      "options": [
+       "When",
+       "While",
+       "And",
+       "Because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Messy dropped the dish ___ Mom was cooking.",
+      "answer": "while",
+      "options": [
+       "while",
+       "when",
+       "and",
+       "because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The electricity went out ___ I was taking a shower.",
+      "answer": "while",
+      "options": [
+       "while",
+       "when",
+       "and",
+       "because"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ he was riding in his car...",
+      "answer": "When",
+      "options": [
+       "When",
+       "While",
+       "And",
+       "Because"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "when معناها",
+      "answer": "عندما",
+      "options": [
+       "عندما",
+       "في أثناء ما",
+       "قبل",
+       "بعد"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "while معناها",
+      "answer": "في أثناء ما",
+      "options": [
+       "في أثناء ما",
+       "عندما",
+       "لأن",
+       "لكن"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة فيها الماضي المستمر صح؟",
+      "answer": "I was taking a shower when the electricity went out.",
+      "options": [
+       "I was taking a shower when the electricity went out.",
+       "I were taking a shower when the electricity went out.",
+       "I taking a shower when the electricity went out.",
+       "I was take a shower when the electricity went out."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "بعد while الفعل غالبًا بيبقى",
+      "answer": "ماضي مستمر (كان بيحصل)",
+      "options": [
+       "ماضي مستمر (كان بيحصل)",
+       "ماضي بسيط (خلص)",
+       "مضارع",
+       "بدون فعل"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الحدث اللي بيقطع بعد when بيبقى",
+      "answer": "ماضي بسيط (خلص)",
+      "options": [
+       "ماضي بسيط (خلص)",
+       "ماضي مستمر",
+       "مضارع",
+       "مستقبل"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«When he slips up, we will be ready.» — when هنا معناها",
+      "answer": "عندما",
+      "options": [
+       "عندما",
+       "في أثناء ما",
+       "قبل",
+       "بعد"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "when بتيجي مع",
+      "answer": "حدث قصير بيقطع حدث أطول",
+      "options": [
+       "حدث قصير بيقطع حدث أطول",
+       "حدثين بيحصلوا في نفس الوقت",
+       "الأسماء",
+       "الصفات"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "while بتيجي مع",
+      "answer": "حدث أطول كان بيحصل",
+      "options": [
+       "حدث أطول كان بيحصل",
+       "حدث قصير",
+       "الأرقام",
+       "الأعلام"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الجملة اللي فيها when ينفع ترتيبها يتعكس؟",
+      "answer": "أيوه",
+      "options": [
+       "أيوه",
+       "لأ",
+       "في السؤال بس",
+       "مفيش"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«While Mom was cooking, Messy dropped the dish.» — الحدث الأطول إيه؟",
+      "answer": "Mom was cooking",
+      "options": [
+       "Mom was cooking",
+       "Messy dropped the dish",
+       "الاتنين",
+       "مفيش"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«I was taking a shower when the electricity went out.» — اللي قطع إيه؟",
+      "answer": "the electricity went out",
+      "options": [
+       "the electricity went out",
+       "I was taking a shower",
+       "الاتنين",
+       "مفيش"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أمي كانت تطبخ عندما أوقعت ميسي الأطباق.",
+      "answer": "Mom was cooking when Messy dropped the dishes."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: عندما أوقعت ميسي الأطباق، أمي كانت تطبخ.",
+      "answer": "When Messy dropped the dishes, Mom was cooking."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: في أثناء ما كانت أمي تطبخ، ميسي أوقعت الطبق.",
+      "answer": "While Mom was cooking, Messy dropped the dish."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: ميسي أوقعت الطبق في أثناء ما كانت أمي تطبخ.",
+      "answer": "Messy dropped the dish while Mom was cooking."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "When he slips up, we will be ready.",
+      "answer": "عندما يخطئ، سوف نكون جاهزين."
+     },
+     {
+      "kind": "type",
+      "q": "When he was riding in his car...",
+      "answer": "عندما كان يستقل سيارته..."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "في أثناء ما كنت أطير طائرتي، هو دفعني.",
+      "answer": "While I was flying my plane, he pushed me."
+     },
+     {
+      "kind": "type",
+      "q": "عندما تصل إلى المطار، اتصل بي.",
+      "answer": "When you arrive at the airport, call me."
+     },
+     {
+      "kind": "type",
+      "q": "في أثناء ما كنت نائمًا، كانت هي تذاكر.",
+      "answer": "While I was sleeping, she was studying."
      }
     ]
    }
@@ -15630,7 +21755,390 @@
     "ar": "سوف أساعدك (اختصار gonna)."
    }
   ],
-  "exercises": [],
+  "exercises": [
+   {
+    "title_ar": "أكمل الفراغ — will و going to",
+    "source": "practice",
+    "instruction_ar": "حط الكلمة الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "I'm ___ to visit my friend.",
+      "answer": "going",
+      "options": [
+       "going",
+       "go",
+       "goes",
+       "went"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He ___ play computer games.",
+      "answer": "will",
+      "options": [
+       "will",
+       "is",
+       "does",
+       "did"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Is he ___ to turn off the light?",
+      "answer": "going",
+      "options": [
+       "going",
+       "go",
+       "went",
+       "goes"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ I go to the market?",
+      "answer": "Will",
+      "options": [
+       "Will",
+       "Am",
+       "Do",
+       "Did"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They ___ going to turn off the light.",
+      "answer": "aren't",
+      "options": [
+       "aren't",
+       "isn't",
+       "don't",
+       "won't"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "They ___ watch the show.",
+      "answer": "won't",
+      "options": [
+       "won't",
+       "don't",
+       "aren't",
+       "isn't"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I ___ accept.",
+      "answer": "won't",
+      "options": [
+       "won't",
+       "don't",
+       "am not",
+       "isn't"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "It is ___ to rain.",
+      "answer": "going",
+      "options": [
+       "going",
+       "go",
+       "went",
+       "goes"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "___ he play computer games?",
+      "answer": "Will",
+      "options": [
+       "Will",
+       "Is",
+       "Does",
+       "Did"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "No, he ___ play computer games.",
+      "answer": "won't",
+      "options": [
+       "won't",
+       "doesn't",
+       "isn't",
+       "aren't"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — friend",
+      "answer": "I'm going to visit my friend.",
+      "options": [
+       "I'm going to visit my friend.",
+       "I'm going visit my friend.",
+       "I going to visit my friend.",
+       "I'm go to visit my friend."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — he",
+      "answer": "He will play computer games.",
+      "options": [
+       "He will play computer games.",
+       "He wills play computer games.",
+       "He will plays computer games.",
+       "He is will play computer games."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي سؤال صح؟ — light",
+      "answer": "Is he going to turn off the light?",
+      "options": [
+       "Is he going to turn off the light?",
+       "Does he going to turn off the light?",
+       "Is he go to turn off the light?",
+       "Will he going to turn off the light?"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي نفي صح؟ — show",
+      "answer": "They won't watch the show.",
+      "options": [
+       "They won't watch the show.",
+       "They don't will watch the show.",
+       "They aren't will watch the show.",
+       "They won't watching the show."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة فيها gonna صح؟",
+      "answer": "I'm gonna visit my friend.",
+      "options": [
+       "I'm gonna visit my friend.",
+       "I'm gonna to visit my friend.",
+       "I gonna visiting my friend.",
+       "I'm gonna visits my friend."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — rain",
+      "answer": "It is going to rain.",
+      "options": [
+       "It is going to rain.",
+       "It is going rain.",
+       "It going to rain.",
+       "It is go to rain."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "will + الفعل — الفعل بيبقى إزاي؟",
+      "answer": "زي ما هو من غير تغيير",
+      "options": [
+       "زي ما هو من غير تغيير",
+       "بنضيف s",
+       "بنضيف ing",
+       "بنضيف ed"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "going to بيتكون من",
+      "answer": "am/is/are + going to + الفعل",
+      "options": [
+       "am/is/are + going to + الفعل",
+       "will + going to",
+       "do + going",
+       "was + go"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الكتابة الرسمية (أبحاث وتقارير) تفضل",
+      "answer": "will",
+      "options": [
+       "will",
+       "going to",
+       "gonna",
+       "الاتنين زي بعض"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الدردشة والإيميلات لأصحاب تفضل",
+      "answer": "going to",
+      "options": [
+       "going to",
+       "will",
+       "gonna فقط",
+       "مفيش فرق"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«won't» اختصار إيه؟",
+      "answer": "will not",
+      "options": [
+       "will not",
+       "would not",
+       "was not",
+       "do not"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: أنا سوف أزور صديقي.",
+      "answer": "I'm going to visit my friend."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لن يطفئوا النور.",
+      "answer": "They aren't going to turn off the light."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: نعم، سأفعل.",
+      "answer": "Yes, I will."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لا، لن تذهب إلى السوق.",
+      "answer": "No, you will not go to the market."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هل سوف يشاهدون العرض؟",
+      "answer": "Will they watch the show?"
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: لن أقبل الاستسلام.",
+      "answer": "I will not accept surrender."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "He will play computer games.",
+      "answer": "هو سوف يلعب ألعاب الكمبيوتر."
+     },
+     {
+      "kind": "type",
+      "q": "I will not accept.",
+      "answer": "لن أقبل."
+     },
+     {
+      "kind": "type",
+      "q": "Yes, they'll watch the show.",
+      "answer": "نعم، سوف يشاهدون العرض."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: عندما أعود، ستعرف.",
+      "words": [
+       "When",
+       "I",
+       "get",
+       "back,",
+       "You'll",
+       "know."
+      ],
+      "answer": "When I get back, You'll know."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: نعم، سأفعلها.",
+      "words": [
+       "Yes,",
+       "I",
+       "will",
+       "do",
+       "it."
+      ],
+      "answer": "Yes, I will do it."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: نعم، سوف تذهب إلى السوق.",
+      "words": [
+       "Yes,",
+       "you",
+       "will",
+       "go",
+       "to",
+       "the",
+       "market."
+      ],
+      "answer": "Yes, you will go to the market."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: نعم، سوف يلعب ألعاب الكمبيوتر.",
+      "words": [
+       "Yes,",
+       "he'll",
+       "play",
+       "computer",
+       "games."
+      ],
+      "answer": "Yes, he'll play computer games."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: لا، لن يشاهدوا العرض.",
+      "words": [
+       "No,",
+       "they",
+       "won't",
+       "watch",
+       "the",
+       "show."
+      ],
+      "answer": "No, they won't watch the show."
+     }
+    ]
+   }
+  ],
   "extras": [],
   "answers_note": "الحلقة شرح وأمثلة — مفيش تمارين مطبوعة.",
   "image_note": "الحلقة دي مفيهاش كروت صور — الرسومات جوّه صفحات الكتاب.",
@@ -15918,6 +22426,404 @@
       "answer": null
      }
     ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — المقارنة",
+    "source": "practice",
+    "instruction_ar": "حط شكل المقارنة الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "My friend is faster ___ me.",
+      "answer": "than",
+      "options": [
+       "than",
+       "that",
+       "then",
+       "as"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I'm ___ than you.",
+      "answer": "taller",
+      "options": [
+       "taller",
+       "tall",
+       "tallest",
+       "more tall"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "This car is ___ expensive than that car.",
+      "answer": "more",
+      "options": [
+       "more",
+       "most",
+       "much",
+       "many"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Jack is ___ than Tim.",
+      "answer": "naughtier",
+      "options": [
+       "naughtier",
+       "naughty",
+       "naughtiest",
+       "naughtys"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Elephants are ___ than monkeys.",
+      "answer": "bigger",
+      "options": [
+       "bigger",
+       "big",
+       "biggest",
+       "more big"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Playing soccer is ___ than playing basketball.",
+      "answer": "easier",
+      "options": [
+       "easier",
+       "easy",
+       "easiest",
+       "more easy"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "He is ___ than me.",
+      "answer": "older",
+      "options": [
+       "older",
+       "old",
+       "oldest",
+       "more old"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "My homework is ___ difficult than your homework.",
+      "answer": "more",
+      "options": [
+       "more",
+       "most",
+       "much",
+       "many"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Bigger yachts, ___ yachts.",
+      "answer": "faster",
+      "options": [
+       "faster",
+       "fast",
+       "fastest",
+       "more fast"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "I'm five months ___ than my friend.",
+      "answer": "younger",
+      "options": [
+       "younger",
+       "young",
+       "youngest",
+       "more young"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — friend",
+      "answer": "My friend is faster than me.",
+      "options": [
+       "My friend is faster than me.",
+       "My friend is faster that me.",
+       "My friend is more fast than me.",
+       "My friend is fastest than me."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — car",
+      "answer": "This car is more expensive than that car.",
+      "options": [
+       "This car is more expensive than that car.",
+       "This car is expensiver than that car.",
+       "This car is most expensive than that car.",
+       "This car is more expensive that car."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — dog",
+      "answer": "My dog is bigger than your cat.",
+      "options": [
+       "My dog is bigger than your cat.",
+       "My dog is more big than your cat.",
+       "My dog is big than your cat.",
+       "My dog is biggest than your cat."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — homework",
+      "answer": "My homework is more difficult than your homework.",
+      "options": [
+       "My homework is more difficult than your homework.",
+       "My homework is difficulter than your homework.",
+       "My homework is difficult than your homework.",
+       "My homework is most difficult than your homework."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — soccer",
+      "answer": "Playing soccer is easier than playing basketball.",
+      "options": [
+       "Playing soccer is easier than playing basketball.",
+       "Playing soccer is more easy than playing basketball.",
+       "Playing soccer is easiest than playing basketball.",
+       "Playing soccer is easy than playing basketball."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — elephants",
+      "answer": "Elephants are bigger than monkeys.",
+      "options": [
+       "Elephants are bigger than monkeys.",
+       "Elephants are more big than monkeys.",
+       "Elephants are big than monkeys.",
+       "Elephants are biggest than monkeys."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "المقارنة بين اتنين بنستخدم",
+      "answer": "er/more + than",
+      "options": [
+       "er/more + than",
+       "est/the most",
+       "as + as بس",
+       "مفيش"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الصفة اللي آخرها ساكن + y زي happy بنعمل إيه؟",
+      "answer": "بنحوّل y لـ i ونضيف er",
+      "options": [
+       "بنحوّل y لـ i ونضيف er",
+       "بنضيف er بس",
+       "بنضيف more",
+       "بنضيف est"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الصفة اللي آخرها ساكن قصير زي big بنعمل إيه؟",
+      "answer": "بنضاعف الحرف ونضيف er",
+      "options": [
+       "بنضاعف الحرف ونضيف er",
+       "بنضيف er بس",
+       "بنضيف more",
+       "بنضيف est"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "كلمة than معناها",
+      "answer": "من (في المقارنة)",
+      "options": [
+       "من (في المقارنة)",
+       "أكتر",
+       "الأكتر",
+       "زي"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«more expensive» — ليه more مش er؟",
+      "answer": "لأن الصفة طويلة",
+      "options": [
+       "لأن الصفة طويلة",
+       "لأنها جمع",
+       "لأنها سؤال",
+       "لأنها نفي"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: يخوت أكبر، يخوت أسرع.",
+      "answer": "Bigger yachts, faster yachts."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: هو أكبر مني.",
+      "answer": "He is older than me."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: واجبي أصعب من واجبك.",
+      "answer": "My homework is more difficult than your homework."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "My friend is faster than me.",
+      "answer": "صديقي أسرع مني."
+     },
+     {
+      "kind": "type",
+      "q": "My dog is bigger than your cat.",
+      "answer": "كلبي أكبر من قطتك."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: لا يوجد شيء أحمق من الخروف.",
+      "words": [
+       "There",
+       "is",
+       "nothing",
+       "dumber",
+       "than",
+       "a",
+       "sheep."
+      ],
+      "answer": "There is nothing dumber than a sheep."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: أكثر حمقًا مما تستطيع تخيله.",
+      "words": [
+       "More",
+       "dumb",
+       "than",
+       "you",
+       "can",
+       "imagine."
+      ],
+      "answer": "More dumb than you can imagine."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: إنها أكثر متعة من الفلسفة في الواقع.",
+      "words": [
+       "It's",
+       "more",
+       "fun",
+       "than",
+       "the",
+       "philosophy",
+       "actually."
+      ],
+      "answer": "It's more fun than the philosophy actually."
+     }
+    ]
+   },
+   {
+    "title_ar": "صحّح الأخطاء",
+    "source": "practice",
+    "instruction_ar": "صحّح الجملة من الكتاب.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "The girl is hungry the lion!",
+      "answer": "The girl is hungrier than the lion!"
+     },
+     {
+      "kind": "type",
+      "q": "Gold is expensive silver.",
+      "answer": "Gold is more expensive than silver."
+     },
+     {
+      "kind": "type",
+      "q": "My father is old me.",
+      "answer": "My father is older than me."
+     },
+     {
+      "kind": "type",
+      "q": "Amy is pretty Jane.",
+      "answer": "Amy is prettier than Jane."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "كمّل المقارنة.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Canada is large. / Russia .......... Canada.",
+      "answer": "Russia is larger than Canada."
+     },
+     {
+      "kind": "type",
+      "q": "Jana is beautiful. / Mary .......... Jane.",
+      "answer": "Mary is more beautiful than Jane."
+     },
+     {
+      "kind": "type",
+      "q": "A pencil is long. / A ruler .......... a pencil.",
+      "answer": "A ruler is longer than a pencil."
+     },
+     {
+      "kind": "type",
+      "q": "The students are noisy. / The children .......... the students.",
+      "answer": "The children are noisier than the students."
+     },
+     {
+      "kind": "type",
+      "q": "John is fat. / Jason .......... John.",
+      "answer": "Jason is fatter than John."
+     }
+    ]
    }
   ],
   "extras": [],
@@ -16130,6 +23036,381 @@
       "q": "5. Tom is careful. / James .......... Tom. / Sam ..........",
       "options": [],
       "answer": "James is more careful than Tom. / Sam is the most careful."
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغ — التفضيل",
+    "source": "practice",
+    "instruction_ar": "حط شكل التفضيل الصح في الفراغ.",
+    "items": [
+     {
+      "kind": "fill",
+      "q": "Water is the ___.",
+      "answer": "best",
+      "options": [
+       "best",
+       "better",
+       "good",
+       "goodest"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Coffee is ___ than juice.",
+      "answer": "better",
+      "options": [
+       "better",
+       "best",
+       "more good",
+       "gooder"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "What is ___ than loneliness?",
+      "answer": "worse",
+      "options": [
+       "worse",
+       "worst",
+       "bad",
+       "badder"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Nothing, it is the ___ feeling.",
+      "answer": "worst",
+      "options": [
+       "worst",
+       "worse",
+       "bad",
+       "baddest"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "Jack is the ___ in the world.",
+      "answer": "shortest",
+      "options": [
+       "shortest",
+       "shorter",
+       "short",
+       "most short"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The cheetah is the ___ animal in the world.",
+      "answer": "fastest",
+      "options": [
+       "fastest",
+       "faster",
+       "fast",
+       "most fast"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "History is the ___ interesting subject in school.",
+      "answer": "most",
+      "options": [
+       "most",
+       "more",
+       "much",
+       "many"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The blue whale is the ___ mammal in the world.",
+      "answer": "largest",
+      "options": [
+       "largest",
+       "larger",
+       "large",
+       "most large"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The elephant is the ___ land animal in the world.",
+      "answer": "heaviest",
+      "options": [
+       "heaviest",
+       "heavier",
+       "heavy",
+       "most heavy"
+      ]
+     },
+     {
+      "kind": "fill",
+      "q": "The redwood is the ___ tree in the world.",
+      "answer": "tallest",
+      "options": [
+       "tallest",
+       "taller",
+       "tall",
+       "most tall"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اختار الجملة الصح",
+    "source": "practice",
+    "instruction_ar": "واحدة بس من الأربعة صح.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — cheetah",
+      "answer": "The cheetah is the fastest animal in the world.",
+      "options": [
+       "The cheetah is the fastest animal in the world.",
+       "The cheetah is the faster animal in the world.",
+       "The cheetah is fastest than animal.",
+       "The cheetah is the most fast animal in the world."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — History",
+      "answer": "History is the most interesting subject in school.",
+      "options": [
+       "History is the most interesting subject in school.",
+       "History is the more interesting subject in school.",
+       "History is most interesting than school.",
+       "History is the interestingest subject in school."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — whale",
+      "answer": "The blue whale is the largest mammal in the world.",
+      "options": [
+       "The blue whale is the largest mammal in the world.",
+       "The blue whale is the larger mammal in the world.",
+       "The blue whale is largest than mammal.",
+       "The blue whale is the most large mammal in the world."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — elephant",
+      "answer": "The elephant is the heaviest land animal in the world.",
+      "options": [
+       "The elephant is the heaviest land animal in the world.",
+       "The elephant is the heavier land animal in the world.",
+       "The elephant is heaviest than animal.",
+       "The elephant is the most heavy land animal in the world."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — redwood",
+      "answer": "The redwood is the tallest tree in the world.",
+      "options": [
+       "The redwood is the tallest tree in the world.",
+       "The redwood is the taller tree in the world.",
+       "The redwood is tallest than tree.",
+       "The redwood is the most tall tree in the world."
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "أي جملة صح؟ — water",
+      "answer": "Water is the best.",
+      "options": [
+       "Water is the best.",
+       "Water is the better.",
+       "Water is the goodest.",
+       "Water is more best."
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "القاعدة بسرعة",
+    "source": "practice",
+    "instruction_ar": "جاوب من القاعدة نفسها.",
+    "items": [
+     {
+      "kind": "mcq",
+      "q": "التفضيل بين أكتر من اتنين بنستخدم",
+      "answer": "the + est / the most",
+      "options": [
+       "the + est / the most",
+       "er + than",
+       "more + than",
+       "مفيش"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "good في التفضيل بتبقى",
+      "answer": "the best",
+      "options": [
+       "the best",
+       "the goodest",
+       "more good",
+       "best than"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "bad في المقارنة بتبقى",
+      "answer": "worse",
+      "options": [
+       "worse",
+       "worst",
+       "badder",
+       "more bad"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "الفرق بين «better» و«the best»",
+      "answer": "better مقارنة بين اتنين، the best تفضيل",
+      "options": [
+       "better مقارنة بين اتنين، the best تفضيل",
+       "العكس",
+       "الاتنين زي بعض",
+       "مفيش فرق"
+      ]
+     },
+     {
+      "kind": "mcq",
+      "q": "«the shortest» معناها",
+      "answer": "الأقصر",
+      "options": [
+       "الأقصر",
+       "أقصر",
+       "قصير",
+       "الأطول"
+      ]
+     }
+    ]
+   },
+   {
+    "title_ar": "اكتب بالإنجليزي",
+    "source": "practice",
+    "instruction_ar": "اكتب الجملة كاملة بالإنجليزي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: العصير جيد.",
+      "answer": "Juice is good."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: الوحدة هي شعور سيئ.",
+      "answer": "Loneliness is a bad feeling."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: جاك هو الأقصر في العالم.",
+      "answer": "Jack is the shortest in the world."
+     },
+     {
+      "kind": "type",
+      "q": "اكتب بالإنجليزي: التاريخ هو أكثر مادة شيقة في المدرسة.",
+      "answer": "History is the most interesting subject in school."
+     }
+    ]
+   },
+   {
+    "title_ar": "ترجم للعربي",
+    "source": "practice",
+    "instruction_ar": "اكتب معنى الجملة بالعربي.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Coffee is better than juice.",
+      "answer": "القهوة أفضل من العصير."
+     },
+     {
+      "kind": "type",
+      "q": "The happiest man on earth.",
+      "answer": "الرجل الأسعد على الأرض."
+     }
+    ]
+   },
+   {
+    "title_ar": "رتّب الجملة",
+    "source": "practice",
+    "instruction_ar": "رتّب الكلمات جملة صح.",
+    "items": [
+     {
+      "kind": "order",
+      "q": "رتّب: التاريخ هو مادة شيقة.",
+      "words": [
+       "History",
+       "is",
+       "an",
+       "interesting",
+       "subject."
+      ],
+      "answer": "History is an interesting subject."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: الحوت الأزرق ثديي كبير.",
+      "words": [
+       "The",
+       "blue",
+       "whale",
+       "is",
+       "a",
+       "large",
+       "mammal."
+      ],
+      "answer": "The blue whale is a large mammal."
+     },
+     {
+      "kind": "order",
+      "q": "رتّب: الفيل حيوان بري ثقيل.",
+      "words": [
+       "The",
+       "elephant",
+       "is",
+       "a",
+       "heavy",
+       "land",
+       "animal."
+      ],
+      "answer": "The elephant is a heavy land animal."
+     }
+    ]
+   },
+   {
+    "title_ar": "واجب الكتاب — بالحل",
+    "source": "practice",
+    "instruction_ar": "كمّل كما في المثال.",
+    "items": [
+     {
+      "kind": "type",
+      "q": "Johan is smart. / Marc is smarter than John. / Tom ..........",
+      "answer": "Tom is the smartest."
+     },
+     {
+      "kind": "type",
+      "q": "The toy car is cheap. / The book .......... the toy car.",
+      "answer": "The book is cheaper than the toy car."
+     },
+     {
+      "kind": "type",
+      "q": "The red ball is small. / The blue ball .......... the red ball.",
+      "answer": "The blue ball is smaller than the red ball."
+     },
+     {
+      "kind": "type",
+      "q": "Ammy is pretty. / Helen .......... Ammy.",
+      "answer": "Helen is prettier than Amy."
+     },
+     {
+      "kind": "type",
+      "q": "Tom is careful. / James .......... Tom.",
+      "answer": "James is more careful than Tom."
      }
     ]
    }
