@@ -2394,6 +2394,45 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 @media (prefers-reduced-motion: reduce){
   .zl-card,.zl-front,.zl-back2,.zl-bar i,.zcard .zc-bar i{transition:none!important}
   .zl-card.zl-enter-next,.zl-card.zl-enter-prev{animation:none!important}
+/* b1774 — تأثيرات الألعاب: الكلمة الكبيرة، خسارة الحياة، الشظايا، الزعيم (وقع / بيحتفل)، الكونفتي، والحركة المخففة */
+#app .gzq .gzbig,#app .gzbig,#app .gzq .gzbig.ar,#app .gzbig.ar{font-size:32px!important;font-weight:800!important;line-height:1.2!important}
+#app .gzq .gzbig.ar,#app .gzbig.ar{font-size:30px!important}
+#app .gfallin,#app .gzq .gfallin{font-size:30px!important;font-weight:800!important}
+#app .gfallin.ar{font-size:27px!important}
+.grail.lostlife::after{content:"";position:absolute;inset:0;background:rgba(229,72,77,.28);pointer-events:none;z-index:3;animation:gzflash 600ms ease-out forwards}
+@keyframes gzflash{0%{opacity:1}100%{opacity:0}}
+.gcrack{position:absolute;left:0;right:0;bottom:0;height:40px;pointer-events:none;z-index:2;transform-origin:50% 100%;animation:gzcrackin 260ms ease-out both}
+.gcrack svg{width:100%;height:100%}
+.gcrack path{fill:none;stroke:var(--rose,#E5484D);stroke-width:2.5;stroke-linecap:round}
+@keyframes gzcrackin{0%{transform:scaleY(0);opacity:1}100%{transform:scaleY(1);opacity:.9}}
+.gzhearts i.brk{animation:gzbreak 700ms ease-out both}
+@keyframes gzbreak{0%{transform:scale(1);opacity:1}30%{transform:scale(1.35) rotate(-12deg);opacity:1}60%{transform:translateX(3px) rotate(14deg);opacity:.7}100%{transform:translateY(6px) rotate(24deg) scale(.8);opacity:.22}}
+.gzprog{display:inline-block;width:72px;height:8px;border-radius:99px;background:var(--line);overflow:hidden;vertical-align:middle}
+.gzprog i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--violet,#5B34E8),var(--green,#12A150));transform-origin:left center;transition:transform 300ms ease-out}
+.gzshard{position:absolute;width:10px;height:6px;border-radius:2px;background:var(--violet,#5B34E8);pointer-events:none;z-index:4;transform:translate(-50%,-50%);animation:gzshard 650ms cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes gzshard{0%{transform:translate(-50%,-50%) rotate(0) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) rotate(var(--sr)) scale(.4);opacity:0}}
+.gzpop{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-weight:800;font-size:22px;color:var(--violet,#5B34E8);pointer-events:none;z-index:5;animation:gzpop 850ms ease-out forwards}
+.gzpop.good{color:var(--green,#12A150)}
+@keyframes gzpop{0%{transform:translate(-50%,10px) scale(.6);opacity:0}25%{transform:translate(-50%,0) scale(1.15);opacity:1}100%{transform:translate(-50%,-40px) scale(1);opacity:0}}
+.gzbwrap.celebrate .gzboss{animation:gzcheer 520ms ease-in-out infinite}
+@keyframes gzcheer{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.06)}}
+.gzbwrap.dizzy .gzboss{animation:gzwobble 900ms ease-in-out infinite}
+@keyframes gzwobble{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.gzbubble{position:absolute;top:-6px;right:6px;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-row);padding:6px 12px;font-weight:800;font-size:18px;box-shadow:var(--shadow);pointer-events:none;animation:gzbub 600ms ease-out both}
+@keyframes gzbub{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.gzstars{position:absolute;top:58px;left:50%;width:0;height:0;pointer-events:none}
+.gzstars i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;background:#F5A524;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:gzorbit 1.4s linear infinite}
+.gzstars i:nth-child(2){animation-delay:-.47s}
+.gzstars i:nth-child(3){animation-delay:-.93s}
+@keyframes gzorbit{from{transform:rotate(0deg) translateX(46px) rotate(0deg)}to{transform:rotate(360deg) translateX(46px) rotate(-360deg)}}
+.gzconf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.gzconf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:gzconf 2200ms cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes gzconf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--cx),105vh) rotate(var(--cr));opacity:.9}}
+@media (prefers-reduced-motion: reduce){
+  .grail.lostlife::after,.gzbwrap.celebrate .gzboss,.gzbwrap.dizzy .gzboss,.gzhearts i.brk,.gzstars i,.gzbubble{animation:none!important}
+  .gzshard,.gzpop,.gzconf{display:none!important}
+  .gcrack{animation:none!important}
+  .gzprog i{transition:none}
 }
 </style>
 </head>
