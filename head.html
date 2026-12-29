@@ -666,7 +666,9 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 .spk.big{background:linear-gradient(135deg,#8B7CFF,#4B3AE0);color:#fff;border:0;box-shadow:0 14px 28px -14px rgba(75,58,224,.7)}
 
 @keyframes popIn{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
-.pop{animation:popIn .22s ease-out}
+/* b183: popIn بيبدأ من opacity:0 — من غير fill-mode العنصر بيرجع لـ0 بعد الأنيميشن
+   فشريحة «X يوم» كانت بتاخد مكانها وتبقى مش باينة. forwards بتخليها تنتهي على ١. */
+.pop{animation:popIn .22s ease-out forwards}
 
 .wico{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(139,124,255,.14);color:var(--violet);flex:none}
 .wfix{margin-top:8px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-card);padding:10px 12px}
@@ -914,6 +916,9 @@ html[data-theme="dark"] .chip .lbl,html[data-theme="dark"] .chip b{color:var(--i
 html[data-theme="dark"] .chip.streak{background:rgba(255,194,75,.16);border-color:rgba(255,194,75,.34);color:#FFD98A}
 html[data-theme="dark"] .btn.white{background:var(--surface2);color:#F2F5FF;border:1px solid var(--line2);box-shadow:none}
 html[data-theme="dark"] .md .btn.white{background:var(--surface2);color:#F2F5FF;box-shadow:none;border:1px solid var(--line2)}
+/* b180: زر الهيرو في الغامق كان بياخد --surface2 (فاتح شفاف) والنص أبيض → ٤.٣٩.
+   بقى خلفية شبه بيضاء ونص بنفسجي غامق: ٧.٤ على أغمق نقطة في الهيرو. */
+html[data-theme="dark"] .homehero .btn.white{background:rgba(255,255,255,.92);color:#4A22D0;border:1px solid transparent;box-shadow:none}
 html[data-theme="dark"] .btn.primary{background:var(--violet);color:#0B1020}
 html[data-theme="dark"] .md .btn.primary{color:#0B1020}
 html[data-theme="dark"] #nav{background:#101634!important;border-left:1px solid var(--line)}
@@ -965,10 +970,9 @@ html:not([data-theme="dark"]) .card[style*="tint-violet"],html:not([data-theme="
   --tint-rose:rgba(217,59,92,.10); --tint-rose-line:rgba(217,59,92,.22); --on-rose:#A32B36;
   --on-solid:#FFFFFF;
   --shadow:0 1px 2px rgba(23,16,51,.05), 0 10px 24px -22px rgba(23,16,51,.35);
-  --appbg:
-    radial-gradient(70% 45% at 100% 0%, #EFEDF7 0%, transparent 62%),
-    radial-gradient(60% 40% at 0% 100%, #E9E6F6 0%, transparent 60%),
-    linear-gradient(180deg,#FBFAFF 0%, #F7F6F3 60%, #F4F2F8 100%);
+  /* b180: «فاتح» = tint أزرق خفيف #F7F6FF، و«أبيض» = #FFFFFF صافية بحد رمادي فاتح —
+     الفرق درجة واحدة، ومفيش تغيير في أي حاجة تانية. */
+  --appbg:linear-gradient(180deg,#F7F6FF 0%, #F5F4FE 60%, #F7F6FF 100%);
   --b1c:radial-gradient(circle at 40% 40%,#DCD4FF,#F1EEFF 60%,transparent 72%);
   --b2c:radial-gradient(circle at 40% 40%,#CDEBDD,#EFF8F3 60%,transparent 72%);
   --b3c:radial-gradient(circle at 40% 40%,#F7E3BC,#FCF5E8 62%,transparent 74%);

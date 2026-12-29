@@ -68,7 +68,7 @@
   },
   {
    "unit": 2,
-   "count": 9,
+   "count": 10,
    "sentences": [
     {
      "id": "u2-01",
@@ -123,6 +123,12 @@
      "en": "Your friend is old. How old is he?",
      "ar": "صاحبك كبير في السن. عنده كام سنة؟",
      "len": 8
+    },
+    {
+     "id": "u2-10",
+     "en": "My friend and my guest talk about the birthday.",
+     "ar": "صاحبي وضيفي بيتكلموا عن عيد الميلاد.",
+     "len": 9
     }
    ]
   },
@@ -722,7 +728,7 @@
   },
   {
    "unit": 12,
-   "count": 7,
+   "count": 10,
    "sentences": [
     {
      "id": "u12-01",
@@ -765,6 +771,24 @@
      "en": "How do you know this man, who is he and why do you ask?",
      "ar": "تعرف الراجل ده إزاي، هو مين، وبتسأل ليه؟",
      "len": 14
+    },
+    {
+     "id": "u12-08",
+     "en": "Who is he, what is this and why is Sara here?",
+     "ar": "مين ده، إيه ده، وليه سارة هنا؟",
+     "len": 11
+    },
+    {
+     "id": "u12-09",
+     "en": "Who is he, where is she and how are they today?",
+     "ar": "مين ده، هي فين، وهما عاملين إيه النهاردة؟",
+     "len": 11
+    },
+    {
+     "id": "u12-10",
+     "en": "Where is my neighbour, who is he and how is his family?",
+     "ar": "جاري فين، مين هو، وعيلته عاملة إيه؟",
+     "len": 12
     }
    ]
   },
@@ -836,7 +860,7 @@
   },
   {
    "unit": 14,
-   "count": 7,
+   "count": 10,
    "sentences": [
     {
      "id": "u14-01",
@@ -879,12 +903,30 @@
      "en": "I want to use my card and keep the money.",
      "ar": "عايز أستخدم الكارت وأحفظ الفلوس.",
      "len": 10
+    },
+    {
+     "id": "u14-08",
+     "en": "I want to take the card and keep it.",
+     "ar": "عايز آخد الكارت وأحتفظ بيه.",
+     "len": 9
+    },
+    {
+     "id": "u14-09",
+     "en": "I think about the family and I want to see them.",
+     "ar": "بفكر في العيلة وعايز أشوفهم.",
+     "len": 11
+    },
+    {
+     "id": "u14-10",
+     "en": "The man wants to see my family and give them the money.",
+     "ar": "الراجل عايز يشوف عيلتي ويدّيهم الفلوس.",
+     "len": 12
     }
    ]
   },
   {
    "unit": 15,
-   "count": 8,
+   "count": 11,
    "sentences": [
     {
      "id": "u15-01",
@@ -933,12 +975,30 @@
      "en": "I believe you can become a good friend and visit me.",
      "ar": "بآمن إنك تقدر تبقى صاحب كويس وتزورني.",
      "len": 11
+    },
+    {
+     "id": "u15-09",
+     "en": "I pick up the card and carry it to my family.",
+     "ar": "بشيل الكارت وأوديه لعيلتي.",
+     "len": 11
+    },
+    {
+     "id": "u15-10",
+     "en": "I hope to visit my brother and thank him.",
+     "ar": "بتمنى أزور أخويا وأشكره.",
+     "len": 9
+    },
+    {
+     "id": "u15-11",
+     "en": "I listen to my family and decide to visit them.",
+     "ar": "بسمع كلام عيلتي وقررت أزورهم.",
+     "len": 10
     }
    ]
   },
   {
    "unit": 16,
-   "count": 9,
+   "count": 10,
    "sentences": [
     {
      "id": "u16-01",
@@ -993,6 +1053,12 @@
      "en": "I will ask my brother and wait for him.",
      "ar": "هسأل أخويا وأستناه.",
      "len": 9
+    },
+    {
+     "id": "u16-10",
+     "en": "I must ask for the card and wait for my friend.",
+     "ar": "لازم أطلب الكارت وأستنى صاحبي.",
+     "len": 11
     }
    ]
   },
@@ -1196,7 +1262,7 @@
   },
   {
    "unit": 20,
-   "count": 8,
+   "count": 11,
    "sentences": [
     {
      "id": "u20-01",
@@ -1244,6 +1310,24 @@
      "id": "u20-08",
      "en": "I want a burger and a potato salad.",
      "ar": "عايز برجر وسلطة بطاطس.",
+     "len": 8
+    },
+    {
+     "id": "u20-09",
+     "en": "I eat chicken with potato and salad every day.",
+     "ar": "بأكل فراخ مع بطاطس وسلطة كل يوم.",
+     "len": 9
+    },
+    {
+     "id": "u20-10",
+     "en": "The pizza has tomato, onion and cheese.",
+     "ar": "البيتزا فيها طماطم وبصل وجبنة.",
+     "len": 7
+    },
+    {
+     "id": "u20-11",
+     "en": "I like fruit, apple and banana after lunch.",
+     "ar": "بحب الفاكهة والتفاح والموز بعد الغدا.",
      "len": 8
     }
    ]
@@ -1316,7 +1400,7 @@
   },
   {
    "unit": 22,
-   "count": 6,
+   "count": 10,
    "sentences": [
     {
      "id": "u22-01",
@@ -1353,6 +1437,30 @@
      "en": "I put my ring and my watch next to the glasses.",
      "ar": "بحط الخاتم والساعة جنب النضارة.",
      "len": 11
+    },
+    {
+     "id": "u22-07",
+     "en": "My jacket, my coat and my scarf are here.",
+     "ar": "الجاكيت والبالطو والكوفية هنا.",
+     "len": 9
+    },
+    {
+     "id": "u22-08",
+     "en": "I want a hat, a coat and boots because the cold is here.",
+     "ar": "عايز طاقية وبالطو وبوت عشان البرد هنا.",
+     "len": 13
+    },
+    {
+     "id": "u22-09",
+     "en": "The sandals are next to the boots and the shoes.",
+     "ar": "الصنادل جنب البوت والجزمة.",
+     "len": 10
+    },
+    {
+     "id": "u22-10",
+     "en": "My sister wants a dress, a skirt and a sweater.",
+     "ar": "أختي عايزة فستان وجيبة وبلوفر.",
+     "len": 10
     }
    ]
   },
@@ -1688,7 +1796,7 @@
   },
   {
    "unit": 28,
-   "count": 8,
+   "count": 11,
    "sentences": [
     {
      "id": "u28-01",
@@ -1736,6 +1844,24 @@
      "id": "u28-08",
      "en": "The map and the ticket for the journey are in my bag.",
      "ar": "الخريطة والتذكرة بتاعة السفرية في شنطتي.",
+     "len": 12
+    },
+    {
+     "id": "u28-09",
+     "en": "I check in at the airport and show my passport.",
+     "ar": "بعمل شيك إن في المطار وبوّرّي جواز السفر.",
+     "len": 10
+    },
+    {
+     "id": "u28-10",
+     "en": "The bus stop is next to the museum and the station.",
+     "ar": "موقف الأتوبيس جنب المتحف والمحطة.",
+     "len": 11
+    },
+    {
+     "id": "u28-11",
+     "en": "I want to book a room in the hotel near the beach.",
+     "ar": "عايز أحجز أوضة في الفندق اللي جنب الشط.",
      "len": 12
     }
    ]
@@ -1880,7 +2006,7 @@
   },
   {
    "unit": 31,
-   "count": 9,
+   "count": 10,
    "sentences": [
     {
      "id": "u31-01",
@@ -1935,6 +2061,12 @@
      "en": "My job has a deadline and I send the report.",
      "ar": "شغلي ليه ميعاد نهائي وببعت التقرير.",
      "len": 10
+    },
+    {
+     "id": "u31-10",
+     "en": "I send a message to the customer and call the office.",
+     "ar": "ببعت رسالة للعميل وبكلّم المكتب.",
+     "len": 11
     }
    ]
   },
@@ -2138,7 +2270,7 @@
   },
   {
    "unit": 35,
-   "count": 9,
+   "count": 10,
    "sentences": [
     {
      "id": "u35-01",
@@ -2193,12 +2325,18 @@
      "en": "The topic of the article is the festival.",
      "ar": "موضوع المقال هو المهرجان.",
      "len": 8
+    },
+    {
+     "id": "u35-10",
+     "en": "I read the text and complete the paragraph.",
+     "ar": "بقرا النص وأكمّل الفقرة.",
+     "len": 8
     }
    ]
   },
   {
    "unit": 36,
-   "count": 9,
+   "count": 10,
    "sentences": [
     {
      "id": "u36-01",
@@ -2253,6 +2391,12 @@
      "en": "I run, swim and play a game in the summer.",
      "ar": "بجري وأعوم وألعب لعبة في الصيف.",
      "len": 10
+    },
+    {
+     "id": "u36-10",
+     "en": "I enjoy football and I play tennis in my free time.",
+     "ar": "بستمتع بالكورة وبلعب تنس في وقتي الفاضي.",
+     "len": 11
     }
    ]
   },
@@ -2588,7 +2732,7 @@
   },
   {
    "unit": 42,
-   "count": 6,
+   "count": 10,
    "sentences": [
     {
      "id": "u42-01",
@@ -2625,6 +2769,30 @@
      "en": "We wait outside the door and then go up and down the road.",
      "ar": "بنستنى بره الباب وبعدين نطلع وننزل الطريق.",
      "len": 13
+    },
+    {
+     "id": "u42-07",
+     "en": "The shop is outside the bank, above the park and opposite the cafe.",
+     "ar": "المحل بره البنك، فوق الحديقة وقصاد الكافيه.",
+     "len": 13
+    },
+    {
+     "id": "u42-08",
+     "en": "Go up the road, down to the bank and outside the city.",
+     "ar": "اطلع في الشارع، انزل للبنك واخرج بره المدينة.",
+     "len": 12
+    },
+    {
+     "id": "u42-09",
+     "en": "The bus goes up the road, down to the bank and outside the city.",
+     "ar": "الأتوبيس بيطلع الشارع، ينزل للبنك ويخرج بره المدينة.",
+     "len": 14
+    },
+    {
+     "id": "u42-10",
+     "en": "The cafe is above my flat, the shop is below it and the bank is opposite.",
+     "ar": "الكافيه فوق شقتي، المحل تحتيها، والبنك قصادها.",
+     "len": 16
     }
    ]
   },

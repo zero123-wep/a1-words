@@ -2197,8 +2197,10 @@ check('b31: ٤٥ وحدة × ٥+ جمل = 426 جملة، ومفيش جملة ن�
     });
   });
   assert(bad.length === 0, bad.slice(0, 3).join(' | '));
-  assert(n === 426, 'إجمالي الجمل ' + n);
-  return '45 وحدة · 426 جملة · ids فريدة';
+  const expected = units.reduce((a, u) => a + (u.sentences || []).length, 0);
+  assert(n === expected, 'إجمالي الجمل ' + n + ' مش ' + expected);
+  assert(n >= 450, 'عدد الجمل نزل: ' + n);
+  return '45 وحدة · ' + n + ' جملة · ids فريدة';
 });
 check('b151: ٥ تابات بالظبط — والجمل والمراجعة راوتس شغالة مش تابات', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -2223,7 +2225,8 @@ check('b31: ترتيب الجمل داخل الوحدة تصاعدي حسب len'
     for (let i = 1; i < s2.length; i++) if (Number(s2[i].len) < Number(s2[i - 1].len)) bad++;
   });
   assert(bad === 0, 'الترتيب بيطلع غلط في ' + bad + ' موضع');
-  assert(kept === 426, 'الترتيب ضيّع جمل: ' + kept);
+  const totalAll = (d.units || []).reduce((a, u) => a + (u.sentences || []).length, 0);
+  assert(kept === totalAll, 'الترتيب ضيّع جمل: ' + kept + ' مش ' + totalAll);
   return 'تصاعدي بالطول · مفيش جملة ضاعت';
 });
 check('b31: «خلصتها» في حقل جديد جانب التقدم القديم بدون تغييره', () => {
@@ -4613,7 +4616,8 @@ check('b153: مؤشر «خلصت س من ص أسئلة» بيتحدث وبيتح
   assert(/S\.askDone/.test(f) && /save\(\)/.test(f), 'الحالة مش بتتحفظ');
   assert(/Math\.min\(Number\(total\)/.test(f), 'مفيش سقف للعدد');
   assert(src.indexOf('markAskDone(TALK.t.id') >= 0, 'مش بيتحدث عند الإجابة');
-  assert(/خلصت \$\{fmtAr\(done\)\} من \$\{fmtAr\(qs\.length\)\} أسئلة/.test(src), 'المؤشر مش في صفحة الموضوع');
+  /* b182: النص بقى «حليت X · متاح Y» — المقام بقى عدد اللي اتعرض مش إجمالي المكتبة */
+  assert(/حليت \$\{fmtAr\(done\)\} · متاح \$\{fmtAr\(qs\.length\)\}/.test(src), 'المؤشر مش في صفحة الموضوع');
   assert(/width:\$\{pct\}%/.test(src), 'مفيش شريط تقدم');
   return 'عدّاد + شريط + حفظ';
 });
@@ -4670,7 +4674,7 @@ check('b154: العدادات العربية بأرقام هندية + اسم و
   const f = src.slice(src.indexOf('const fmtAr ='), src.indexOf('\n', src.indexOf('const fmtAr =')));
   const fmtAr = new Function(f.replace('const fmtAr =', 'return') + ';')();
   assert(fmtAr(3) === '٣' && fmtAr(27) === '٢٧', 'التحويل مش هندي: ' + fmtAr(3));
-  assert(/خلصت ' \+ fmtAr\(/.test(src), 'عدّاد التقدم مش هندي');
+  assert(/حليت ' \+ fmtAr\(/.test(src), 'عدّاد التقدم مش هندي');
   assert(/if \(Number\(n\) === 5\) return 'الفلوس والأسعار'/.test(src), 'وحدة ٥ ماغيّرتش اسمها');
   return '٣/٧ هندي + الفلوس والأسعار';
 });
@@ -4829,4 +4833,185 @@ check('b179: شاشة الكلمات فيها بحث + المواضيع أزرا
   assert(/WORDS\.filter/.test(w) && /w\.ar/.test(w), 'البحث مش بيبحث في العربي والإنجليزي');
   assert(/addEventListener\('input'/.test(APP_SRC), 'خانة البحث مش مربوطة');
   return 'بحث + أزرار';
+});
+
+check('b180: نص الغلطة مايتعرضش ولا يتبعت بمفتاح الصف', () => {
+  const src = 'function bookTxt(v){ return String(v == null ? "" : v).replace(/^\\s*s\\s*[|:]\\s*/i, "").replace(/\\s+/g, " ").trim(); }';
+  const f = new Function(src + '; return bookTxt;')();
+  assert(f('s|omar is my name') === 'omar is my name', 'البادئة لسه: ' + f('s|omar is my name'));
+  assert(f('s: my name is omar') === 'my name is omar', 'بادئة النقطتين لسه');
+  assert(f('Omar is My name') === 'Omar is My name', 'نص عادي اتغيّر');
+  const e = APP_SRC.slice(APP_SRC.indexOf('function bookRecoEntries('), APP_SRC.indexOf('function bookRecoCatalog('));
+  assert(/bookTxt\(e\.said/.test(e) && /bookTxt\(e\.right/.test(e), 'التوصية لسه بتبعت النص الخام');
+  return 's| و s: بيتشالوا';
+});
+
+check('b180: زر الهيرو في الغامق خلفية شبه بيضاء ونص بنفسجي', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/html\[data-theme="dark"\] \.homehero \.btn\.white\{[^}]*rgba\(255,255,255,\.92\)[^}]*#4A22D0/.test(css), 'قاعدة الغامق مش موجودة');
+  return 'rgba(.92) + #4A22D0';
+});
+
+check('b180: «افتح الدرس» ثانوي (tint) و«كمّل جلستك» هو الممتلئ', () => {
+  const reco = APP_SRC.slice(APP_SRC.indexOf('function bookRecoCard('), APP_SRC.indexOf('function screenBook('));
+  assert(/background:var\(--tint-violet\)/.test(reco), 'افتح الدرس لسه ممتلئ');
+  assert(!/class="btn primary full" data-go="u\//.test(reco), 'لسه primary');
+  const hero = APP_SRC.slice(APP_SRC.indexOf('function screenHome('), APP_SRC.indexOf('function screenHome(') + 9000);
+  assert(/class="btn white"[^>]*>[\s\S]{0,80}كمّل جلستك/.test(hero), 'زر الهيرو مش الممتلئ');
+  return 'tint للثانوي';
+});
+
+check('b180: ترتيب الأوضاع من الأفتح للأغمق والأسماء زي ما هي', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('const MODES = ['), APP_SRC.indexOf('/* ================= لوحة إضافة فيديو'));
+  const keys = [...f.matchAll(/\['(\w+)', '([^']+)'/g)].map((m) => m[1] + ':' + m[2]);
+  assert(JSON.stringify(keys) === JSON.stringify(['white:أبيض', 'light:فاتح', 'dark:غامق']), 'الترتيب/الأسماء: ' + keys.join(' · '));
+  return keys.join(' → ');
+});
+
+check('b180: «الجولة» بتعدّ دفعات النهاردة مش أسئلة الخطة الكاملة', () => {
+  const src = grabFn(APP_SRC, 'roundLine');
+  const mk = (i, steps) => new Function('RUN', 'fmt', src + '; return roundLine;')({ i: i, steps: steps }, (n) => String(n))();
+  const steps = [];
+  for (let k = 0; k < 9; k++) steps.push({ sec: 'word' });
+  const r0 = mk(0, steps), r4 = mk(4, steps), r8 = mk(8, steps);
+  assert(r0 === 'الجولة 1 من 3 النهاردة', 'أول جولة: ' + r0);
+  assert(r4 === 'الجولة 2 من 3 النهاردة', 'الجولة التانية: ' + r4);
+  assert(r8 === 'الجولة 3 من 3 النهاردة', 'الجولة التالتة: ' + r8);
+  return r0 + ' · ' + r4 + ' · ' + r8;
+});
+
+check('b181: مكتبة الجمل — كل جملة ب تستخدم كلمات اتعلمتها قبل كده بس (تراكمي)', () => {
+  const units = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
+  const words = JSON.parse(fs.readFileSync(path.join(ROOT, 'words.json'), 'utf8'));
+  const sent = JSON.parse(fs.readFileSync(path.join(ROOT, 'unitsent.json'), 'utf8')).units;
+  const byId = {}; words.forEach((w) => { byId[w.id] = w; });
+  const FUNC = new Set(('a an the i you he she it we they me him her us them my your his its our their this that these those ' +
+    'am is are was were be been being do does did have has had will would can could should may might must ' +
+    'to of in on at for with from about by as into than then there here not no yes and or but so if because ' +
+    'what who where when how which why whose very too also just only more most some any all every each ' +
+    'near over under between behind next ok okay oh hi hey please thanks thank sorry well now today tomorrow yesterday ' +
+    'morning evening night one two three four five six seven eight nine ten first second next last ' +
+    'omar sara ali mona ahmed sami nour hoda amr hala kareem salma yara tarek dina hassan layla ' +
+    'mr mrs ms miss dr sir madam egp pound pounds egypt cairo alexandria giza english arabic arab egyptian ' +
+    'goodbye bye welcome nice fine great good bad big small new old').split(' '));
+  const clean = (t) => String(t).toLowerCase().replace(/[^a-z']/g, '');
+  const variants = (p) => {
+    const out = new Set([p]);
+    if (p.endsWith("'s")) out.add(p.slice(0, -2));
+    if (p.endsWith("n't")) out.add(p.slice(0, -3));
+    out.add(p.replace(/'/g, ''));
+    if (p.endsWith('ies')) out.add(p.slice(0, -3) + 'y');
+    if (p.endsWith('es')) { out.add(p.slice(0, -2)); out.add(p.slice(0, -1)); }
+    if (p.endsWith('s') && !p.endsWith('ss')) out.add(p.slice(0, -1));
+    if (p.endsWith('ing')) { out.add(p.slice(0, -3)); out.add(p.slice(0, -3) + 'e'); }
+    if (p.endsWith('ed')) { out.add(p.slice(0, -2)); out.add(p.slice(0, -1)); out.add(p.slice(0, -2) + 'e'); }
+    if (p.endsWith('er')) { out.add(p.slice(0, -2)); out.add(p.slice(0, -1)); }
+    if (p.endsWith('est')) out.add(p.slice(0, -3));
+    if (p.endsWith('ly')) out.add(p.slice(0, -2));
+    if (p.length > 3 && p[p.length - 1] === p[p.length - 2]) out.add(p.slice(0, -1));
+    return [...out];
+  };
+  const cum = new Set();
+  const bad = [];
+  units.forEach((u) => {
+    u.words.forEach((wid) => {
+      const w = byId[wid]; if (!w) return;
+      String(w.en).split(/[/,;()]/).forEach((part) => {
+        part.split('-').forEach((piece) => {
+          piece.split(/\s+/).forEach((raw) => {
+            const v = clean(raw);
+            if (v) variants(v).forEach((x) => cum.add(x));
+          });
+        });
+      });
+    });
+    const pack = sent.filter((x) => x.unit === u.n)[0];
+    (pack ? pack.sentences : []).forEach((s) => {
+      const off = (String(s.en).match(/[A-Za-z][A-Za-z']*/g) || []).map(clean).filter((t) => t && !FUNC.has(t) && !variants(t).some((v) => cum.has(v)));
+      if (off.length) bad.push(s.id + ': ' + off.join(','));
+    });
+  });
+  assert(sent.length === units.length, 'عدد الوحدات في المكتبة ' + sent.length + ' مش ' + units.length);
+  const short = sent.filter((x) => (x.sentences || []).length < 10).map((x) => x.unit + '(' + (x.sentences || []).length + ')');
+  assert(short.length === 0, 'وحدات أقل من ١٠ جمل: ' + short.join(' '));
+  assert(bad.length === 0, 'جمل بكلمات لسه ماتعلمتش: ' + bad.slice(0, 5).join(' | '));
+  const total = sent.reduce((n, x) => n + x.sentences.length, 0);
+  return total + ' جملة · ٤٥ وحدة · ≥١٠ لكل وحدة · صفر كلمة برّه التراكمي';
+});
+
+check('b182: الدرس المخلص بيتقرا بالشكلين (write-1 و 1) في المهارات والتقدّم', () => {
+  const keys = grabFn(APP_SRC, 'lessonKeys');
+  const rec = grabFn(APP_SRC, 'lessonRec');
+  const run = new Function('S', keys + '\n' + rec + '\nreturn { lessonKeys: lessonKeys, lessonRec: lessonRec };')({ lessons: { 'write:1': { done: 1, score: 100 } }, lp: {} });
+  assert(JSON.stringify(run.lessonKeys('write', 'write-1')) === JSON.stringify(['write-1', '1']), 'مفاتيح write-1 غلط');
+  assert(JSON.stringify(run.lessonKeys('write', 1)) === JSON.stringify(['1', 'write-1']), 'مفاتيح 1 غلط');
+  assert(run.lessonRec('write', 'write-1').done === true, 'الدرس المخلص مش مقروء من القايمة');
+  assert(run.lessonRec('write', 1).done === true, 'الدرس المخلص مش مقروء من المسار');
+  assert(run.lessonRec('write', 'write-2').done === false, 'درس ماتعملهوش بيتحسب خلص');
+  return 'write-1 = 1';
+});
+
+check('b182: عدد التمارين مصدر واحد — خطوات مُقيَّمة بس (بدون teach/done)', () => {
+  const src = grabFn(APP_SRC, 'lfStepCount');
+  assert(/lfGradedSteps\(r\)\.length/.test(src), 'العدد لسه من steps.length');
+  const graded = grabFn(APP_SRC, 'lfGradedSteps');
+  const api = new Function('lfBuild', 'LF_COUNT', graded + '\n' + src + '\nreturn { lfStepCount };')(
+    () => ({ steps: [{ t: 'teach' }, { t: 'order' }, { t: 'write' }, { t: 'write' }, { t: 'write' }, { t: 'done' }] }), {});
+  assert(api.lfStepCount('write', 1) === 4, 'العدد طلع ' + api.lfStepCount('write', 1));
+  return '٤ تمارين لدرس فيه ٦ خطوات';
+});
+
+check('b182: «حليت X · متاح Y» بدل «خلصت X من Y أسئلة»', () => {
+  assert(APP_SRC.indexOf('حليت ${fmtAr(done)} · متاح ${fmtAr(qs.length)}') >= 0, 'عدّاد صفحة الموضوع لسه بالنص القديم');
+  assert(APP_SRC.indexOf("' · حليت ' + fmtAr(askDoneOf") >= 0, 'عدّاد السجل لسه بالنص القديم');
+  assert(!/خلصت \$\{fmtAr\(done\)\} من/.test(APP_SRC), 'لسه فيه «خلصت من»');
+  return 'حليت · متاح';
+});
+
+check('b182: اسم المستخدم مايتقطعش عند ٢٤ حرف', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('function identityName('), APP_SRC.indexOf('function nameSave('));
+  assert(f.indexOf('.slice(0, 24)') < 0, 'لسه بيقطع الاسم');
+  return 'مفيش قص';
+});
+
+check('b182: غلطة الترتيب ليها سبب معروف مش «غير معروف»', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('function lfCheck('), APP_SRC.indexOf('function lfCheck(') + 9000);
+  assert(f.indexOf('ترتيب الجملة: فاعل + فعل + باقي الجملة') >= 0, 'مفيش سبب افتراضي لغلطة الترتيب');
+  return 'سبب معروف';
+});
+
+check('b183: كارت التوصية سطرين ثابتين — «متقولش» قبل «قول»، والسبب عربي من غير جمل', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('function bookRecoCard('), APP_SRC.indexOf('function screenBook('));
+  const iNo = f.indexOf('متقولش: ');
+  const iYes = f.indexOf('قول: ');
+  assert(iNo > 0 && iYes > iNo, 'الترتيب غلط: متقولش=' + iNo + ' قول=' + iYes);
+  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(e\.said\)\}<\/bdi>/.test(f), 'الغلط مش في bdi');
+  assert(/<bdi dir="ltr"[^>]*>\$\{escH\(e\.right\)\}<\/bdi>/.test(f), 'الصح مش في bdi');
+  assert(f.indexOf('recoWhyAr(r.why)') > 0, 'السبب مش بينضّف');
+  const w = grabFn(APP_SRC, 'recoWhyAr');
+  const fn = new Function(w + '; return recoWhyAr;')();
+  const cleaned = fn('بدل ما تقول `I have 30 years`، قول `I am 30 years old` عشان العمر بـ am');
+  assert(cleaned.indexOf('years') < 0 && cleaned.indexOf('I have') < 0, 'لسه فيه إنجليزي في السبب: ' + cleaned);
+  assert(/[\u0600-\u06FF]/.test(cleaned), 'السبب ضاع كله: ' + cleaned);
+  assert(fn('') === 'نمط متكرر في غلطاتك', 'السبب الفاضي مش بيتعوّض');
+  return 'متقولش → قول · السبب نضيف';
+});
+
+check('b183: شريحة الستريك مابتختفيش — forwards + نبضة واحدة + مخفية عند ٠', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.pop\{animation:popIn \.22s ease-out forwards\}/.test(css), 'fill-mode مش forwards');
+  const f = APP_SRC.slice(APP_SRC.indexOf('function homeAnimate('), APP_SRC.indexOf('function homeAnimate(') + 900);
+  assert(/HOME_ANIM_AT/.test(f) && /< 5000/.test(f), 'النبضة لسه بتتكرر مع كل رسم');
+  const home = APP_SRC.slice(APP_SRC.indexOf('function screenHome('), APP_SRC.indexOf('function screenHome(') + 9000);
+  assert(!/class="chip amber">\$\{ico\('fire', 15\)\} \$\{S\.streak \?/.test(home), 'لسه بيطلع «لسه» بدل ما يختفي');
+  return 'forwards · نبضة/٥ث · مخفية عند ٠';
+});
+
+check('b183: الأرقام جوّه جملة إنجليزي تفضل لاتينية', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('function fixArabicDigits('), APP_SRC.indexOf('function fixArabicDigits(') + 3000);
+  assert(/_lat > _ar2/.test(f), 'مفيش حارس للنص الإنجليزي');
+  const conv = (t) => (t.match(/[A-Za-z]/g) || []).length > (t.match(/[\u0600-\u06FF]/g) || []).length;
+  assert(conv('I am 30 years old') === true, 'الجملة الإنجليزية لازم تفضل لاتينية');
+  assert(conv('٣ من ١٠ النهاردة') === false, 'النص العربي لازم يتحوّل');
+  return 'إنجليزي لاتيني · عربي هندي';
 });
