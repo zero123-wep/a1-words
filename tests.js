@@ -7220,7 +7220,10 @@ check('b427/b428: البوابة في الريندر — مش على الزرا�
   assert(a.indexOf('الحلقة دي لسه مقفولة') > 0, 'شاشة الحلقة المقفولة مش موجودة');
   assert(a.indexOf("if (k === 'bl')") > 0, 'بوابة فيديو حلقة الكتاب مش مربوطة');
   /* b445: مشغّل واحد في طبقة بره الشاشة + فتح تلقائي ملى الشاشة + حارس الجاهزية */
-  assert(a.indexOf('function ytLayerOpen(key, vid, title)') > 0 && a.indexOf('window.__autoVid = {') > 0 && a.indexOf('data-ytopen=') > 0, 'طبقة المشغّل مش موجودة');
+  assert(a.indexOf('function ytLayerOpen(key, vid, title)') > 0 && a.indexOf('window.__autoVid = {') > 0 && a.indexOf('id="ytSlot"') > 0, 'طبقة المشغّل مش موجودة');
+  /* b446b: مفيش طبقة بتغطي المشغّل (زر تخطي الإعلان جوه الـiframe) + controls شغال */
+  assert(a.indexOf('ytShield') < 0 && a.indexOf('yt-blocker') < 0 && a.indexOf('data-yt-block') < 0, 'فيه طبقة بتاخد دوسات المشغّل');
+  assert(/controls: 1/.test(a), 'controls مش شغال');
   assert(a.indexOf('if (YT_PL) { if (vid && YT_PVID !== vid)') > 0 && a.indexOf('YT_READY[key] = 1;') > 0 && a.indexOf('function ytAlive(pl)') > 0, 'حارس المشغّل الواحد والجاهزية مش موجود');
   assert(a.indexOf("vid:' + key + ':pos") > 0 && a.indexOf('ytSavedPos(') > 0, 'حفظ واستكمال الموضع مش موجود');
   assert((a.match(/pl\.getCurrentTime\(\)/g) || []).length === 1 && (a.match(/pl\.getDuration\(\)/g) || []).length === 1, 'فيه نداء على API المشغّل بره الحارس');

@@ -8755,7 +8755,8 @@ function ytLayerEl() {
   L = document.createElement('div');
   L.id = 'ytLayer';
   /* b446: صفر تحكم مخصص — مفيش شريط ولا زراير. الخروج بزرار الموبايل. */
-  L.innerHTML = '<div id="ytHost"></div><div id="ytShield"></div><div id="ytSound" data-ytcmd="sound">دوس للصوت</div>';
+  /* b446b: مفيش أي طبقة فوق المشغّل — زر «تخطي الإعلان» جوه الـiframe وممنوع يتغطى */
+  L.innerHTML = '<div id="ytHost"></div><div id="ytSound" data-ytcmd="sound">دوس للصوت</div>';
   document.body.appendChild(L);
   return L;
 }
@@ -8819,13 +8820,18 @@ function ytEnsure(key, vid) {
   const host = document.getElementById('ytHost');
   if (!host) return;
   if (!(window.YT && window.YT.Player)) { ytWhenApi(() => ytEnsure(key, vid)); return; }
+  /* b446b: مشغّل واحد بس في عمر الصفحة — أي نداء تاني مرفوض قبل البناء */
+  if (window.__ytMounted) return;
+  window.__ytMounted = 1;
+  /* b446c: عدّاد بناء المشغّل — الرقم اللي يهم */
+  try { window.__ytPlayerNews = (window.__ytPlayerNews || 0) + 1; console.log('[yt-newplayer] n=' + window.__ytPlayerNews, key); } catch (e) {}
   YT_PVID = vid;
   try { console.log('[yt-mount] n=1', key); } catch (e) {}
   YT_PL = new window.YT.Player('ytHost', {
     videoId: vid,
     width: '100%',
     height: '100%',
-    playerVars: { fs: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 },
+    playerVars: { fs: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 1, iv_load_policy: 3 },
     events: {
       onReady: () => {
         const k = YT_PKEY;
@@ -8855,12 +8861,32 @@ function ytEnsure(key, vid) {
     }
   });
 }
+/* b446d: الطبقة بتقعد بالظبط فوق خانة الفيديو في الدرس — مش شريط فوق الصفحة ولا شاشة سودة */
+function ytLayerFit() {
+  try {
+    const L = document.getElementById('ytLayer');
+    const slot = document.getElementById('ytSlot');
+    if (!L || !slot) return;
+    const r = slot.getBoundingClientRect();
+    L.style.position = 'absolute';
+    L.style.left = Math.round(r.left) + 'px';
+    L.style.top = Math.round(r.top + window.scrollY) + 'px';
+    L.style.width = Math.round(r.width) + 'px';
+    L.style.height = Math.round(r.height) + 'px';
+    L.style.aspectRatio = 'auto';
+  } catch (e) {}
+}
+try {
+  window.addEventListener('scroll', () => { try { if (document.getElementById('ytLayer').style.display === 'block') ytLayerFit(); } catch (e) {} }, { passive: true });
+  window.addEventListener('resize', () => { try { if (document.getElementById('ytLayer').style.display === 'block') ytLayerFit(); } catch (e) {} });
+} catch (e) {}
 function ytLayerOpen(key, vid, title) {
   const L = ytLayerEl();
   L.classList.add('on');
   L.style.display = 'block';
   YT_PKEY = key;
-  try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
+  ytLayerFit();
+  /* b446b: مفيش قفل سكرول — الصفحة بتتقلب عادي */
   ytSoundPaint(YT_MUTED && YT_STATE[YT_PKEY] !== 1 ? false : YT_MUTED);
   if (YT_PL && vid && YT_PVID !== vid) { YT_PVID = vid; try { YT_PL.loadVideoById(vid); } catch (e) {} }
   if (YT_PL && YT_READY[key]) {
@@ -8903,7 +8929,7 @@ function ytLayerHide() {
     try { if (YT_PL && YT_READY[YT_PKEY]) YT_PL.pauseVideo(); } catch (e) {}
     L.style.display = 'none';
     L.classList.remove('on');
-    try { document.documentElement.style.overflow = ''; } catch (e) {}
+
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
   } catch (e) {}
 }
@@ -15021,8 +15047,8 @@ function screenBookLesson(id, at) {
         /* b445: المشغّل في طبقة بره الشاشة — بيترسم مرة واحدة، وإعادة رسم الدرس مايمسّوش.
            الفتح = الفيديو ملى الشاشة على طول، والقفل مالوش لازمة: الاستكمال بيحل مكانه. */
         try { window.__autoVid = { key: vkey, vid: String(ytId(p.video) || p.video.videoId || ''), title: ttl }; } catch (e) {}
-        return `<div class="ytwrap"><div class="kbd" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff">الفيديو بيفتح ملى الشاشة…</div></div>
-          <button class="btn" data-ytopen="${escH(vkey)}" data-ytvid="${vvid}" style="width:100%;margin-top:10px">شوف الفيديو ملى الشاشة</button>`;
+        /* b446b: المشغّل الحي فوق بالظبط في نفس المساحة — مش مربع أسود ومش زرار بداله */
+        return `<div id="ytSlot" class="ytwrap" aria-hidden="true"></div>`;
       })()
     : bookPanelBody(L, p, exN, id);
   /* b322: آخر خطوة في الحلقة كان زرارها معطّل — ممنوع زرار ميّت في آخر خطوة.
@@ -21958,10 +21984,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.722';
+const APP_VER = '5.726';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '6dbbbfdf';
+const BUILD_SHA = 'c6aafe0b';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
