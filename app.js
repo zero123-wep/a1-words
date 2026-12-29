@@ -256,7 +256,8 @@ function cnt(n, kind) {
     sentence: ['جملة واحدة', 'جملتين', 'جمل', 'جملة'],
     step: ['خطوة واحدة', 'خطوتين', 'خطوات', 'خطوة'],
     mark: ['درجة واحدة', 'درجتين', 'درجات', 'درجة'],
-    panel: ['لوحة واحدة', 'لوحتين', 'لوحات', 'لوحة']
+    panel: ['لوحة واحدة', 'لوحتين', 'لوحات', 'لوحة'],
+    ep: ['حلقة واحدة', 'حلقتين', 'حلقات', 'حلقة']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return fmt(0) + ' ' + F[3];   /* b32: الصفر زي باقي الأرقام — مفيش صفر هندي */
@@ -776,13 +777,35 @@ function bookRealKey(k) {
   } catch (e) { return true; }
 }
 /* b304: العدد = مجموع الغلطات (c) مش عدد الصفوف — الدمج في bookRekey كان بينقّص الرقم */
+/* b345: رقم واحد للغلطات في كل الشاشات.
+   المشكلة اللي اتقاست: نفس الحساب طلع ٨٩ و٩١ و٩٤ و٩٢ في نفس الدقيقة، لأن الصفوف
+   المكررة (نفس الغلطة بمفاتيح مختلفة) كانت بتتحسب مرتين، والترحيل كان بيفتح صفوف
+   جديدة في نص الرندر. دلوقتي: تجميع بالبصمة (النوع + اللي كتبته + الصح) + كاش على
+   بصمة البيانات نفسها، فالرقم مايتغيّرش غير لما البيانات نفسها تتغيّر بإجابة حقيقية. */
+const BOOKN = { sig: '', n: 0 };
+function bookRowSig(k, e) {
+  const clean = (v) => String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim();
+  return [bookIsSent(k) ? 's' : 'w', bookKindAr((e && e.kind) || (e && e.k) || ''), clean(e && e.said), clean(e && (e.right || e.c))].join('|');
+}
 function bookCount() {
   try {
-    if (!S.mistakes) return 0;
-    return Object.keys(S.mistakes).filter(bookRealKey).reduce((a, k) => {
-      const c = Number((S.mistakes[k] || {}).c);
-      return a + (Number.isFinite(c) && c > 0 ? c : 1);
-    }, 0);
+    const m = S.mistakes;
+    if (!m) return 0;
+    const keys = Object.keys(m).filter(bookRealKey).sort();
+    const sig = keys.map((k) => k + ':' + (Number((m[k] || {}).c) || 0) + ':' + String((m[k] || {}).right || (m[k] || {}).c || '').length).join(',');
+    if (sig === BOOKN.sig) return BOOKN.n;
+    const seen = {};
+    let n = 0;
+    keys.forEach((k) => {
+      const e = m[k] || {};
+      const sg = bookRowSig(k, e);
+      if (seen[sg]) return;
+      seen[sg] = 1;
+      const c = Number(e.c);
+      n += (Number.isFinite(c) && c > 0 ? c : 1);
+    });
+    BOOKN.sig = sig; BOOKN.n = n;
+    return n;
   } catch (e) { return 0; }
 }
 /* نص الاختيار: ممكن يكون سلسلة أو كائن {id,en,ar} */
@@ -1440,7 +1463,7 @@ function goPath(p) {
 function renderNav() {
   const n = $('#nav');
   /* b151: ٥ تابات — والراوتس القديمة بتعلّم التاب الصح */
-  const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', tsay: 'talk', talk: 'talk', game: 'play', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
+  const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', words: 'words', wordsextra: 'words', zerowords: 'words', booksent: 'words', sentextra: 'words', tsay: 'talk', talk: 'talk', game: 'play', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
   const cur = _navMap[route.name] || route.name;
   n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
 }
@@ -2560,7 +2583,8 @@ try {
 /* جلسة موضوع: محبوسة في الموضوع من أول كلمة لآخر كلمة (B16) */
 function startTopicSession(name) {
   const d = topicSessionItems(name);
-  if (!d.items.length) { toast('خلصت كلمات الموضوع ده'); return; }
+  /* b345: مفيش ولا كلمة بدأتها → نقولها بصراحة، مش نفتح تعليم جديد مكان المراجعة */
+  if (!d.items.length) { toast('لسه مابدأتش كلمات في الموضوع ده — ابدأ التعليم الأول'); return; }
   startSession({ mode: 'word', title: (WORDS.find((w) => w.t === name) || {}).ta || name, items: d.items, total: d.all.length, topic: name });
 }
 function startSession(deck) {
@@ -2880,6 +2904,40 @@ function zeroWordList() {
   return out;
 }
 function zeroBankIds() { zeroWordList(); return ZW.bankIds || {}; }
+/* b345: فهرس كلمات واحد للبحث — كلمات المنصة (WORDS) + كل كلمات حلقات الكتاب
+   اللي مش موجودة فيهم. قبل كده البحث كان بيغطي WORDS بس، فـ«stove» و«omelets»
+   و«الملابس» (كلمات حلقات قراءة/محادثة) كانوا بيرجّعوا صفر. */
+const WA = { list: null };
+function allWordIndex() {
+  if (WA.list) return WA.list;
+  const norm = (x) => String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const out = [], seen = {};
+  const byKey = {};
+  WORDS.forEach((w) => { const k = norm(w.en); if (k) { seen[k] = 1; byKey[k] = w.id; } out.push({ id: w.id, en: w.en, ar: w.ar, pr: w.pr, t: w.t, ta: w.ta, src: 'منصة' }); });
+  const outById = {};
+  out.forEach((w) => { outById[w.id] = w; });
+  const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
+  Object.keys(BL).forEach((lid) => {
+    ((BL[lid] || {}).words || []).forEach((x) => {
+      const en = String((x && x.en) || '').trim(), ar = String((x && x.ar) || '').trim();
+      if (!en || !ar || /[\u0600-\u06FF]/.test(en)) return;
+      const k = norm(en);
+      if (!k) return;
+      /* b345: نفس الكلمة موجودة في المنصة بمعنى تاني (Clothes = هدوم / ملابس) —
+         المعنى الكتابي بيتضاف للصف نفسه عشان البحث العربي يلاقيه، بدل ما يتجاهله */
+      if (seen[k]) {
+        const t = outById[byKey[k]];
+        if (t && ar && String(t.ar).indexOf(ar) < 0) t.ar = String(t.ar) + ' / ' + ar;
+        return;
+      }
+      seen[k] = 1;
+      out.push({ id: 'bw:' + lid + ':' + en, en: en, ar: ar, pr: String((x && x.sound) || ''), t: 'كتاب', src: 'كتاب', ep: lid, n: Number((BL[lid] || {}).n) || 0 });
+    });
+  });
+  WA.list = out;
+  return out;
+}
+function allWordsCount() { return allWordIndex().length; }
 function wordsExtraCount() { const zb = zeroBankIds(); return WORDS.filter((w) => !zb[w.id]).length; }
 function wordsExtraDone() { const zb = zeroBankIds(); return WORDS.filter((w) => !zb[w.id] && S.words && S.words[w.id]).length; }
 function zeroDone() { return zeroWordList().filter((w) => S.words && S.words[w.id]).length; }
@@ -2919,7 +2977,7 @@ function wordsCardHtml(kind) {
       </div>
       <span class="kbd" style="font-weight:800;color:${tint}">${isZero ? 'من الصفر' : 'من المنصة'}</span>
     </div>
-    <div class="sub" style="margin-top:8px">${isZero ? 'أول ٢٤ حلقة — التعلم من الصفر، بترتيب الحلقات' : 'كلمات المنصة اللي كانت موجودة قبل الكتاب، بترتيب الوحدات'}</div>
+    <div class="sub" style="margin-top:8px">${isZero ? 'أول ٢٤ حلقة — التعلم من الصفر، بترتيب الحلقات' : (fmt(total) + ' كلمة إضافية — بعد استبعاد ' + fmt(Math.max(0, WORDS.length - total)) + ' موجودة في التعلم من الصفر')}</div>
     <div class="wprog" style="margin-top:10px">
       <span class="kbd wnum">${fmt(total)} كلمة · ${done ? fmt(done) + ' اتحفظت' : 'لسه ما بدأتش'}</span>
       <span class="wbar"><i style="width:${pct}%;background:${tint}"></i></span>
@@ -2947,7 +3005,7 @@ function screenZeroWords() {
         <div class="between"><b style="font-size:15px">حلقة ${fmt(L.n || 0)}</b><span class="kbd">${fmt(done)} من ${fmt(ws.length)}</span></div>
         <div style="margin-top:8px">${ws.map((w) => `<div class="between" style="padding:5px 0;border-top:1px solid var(--line);gap:8px">
           <span style="display:flex;align-items:center;gap:8px;min-width:0">
-            ${w.img ? `<img src="${escH(w.img)}" alt="" loading="lazy" style="width:64px;height:44px;border-radius:var(--r-card);object-fit:contain;background:var(--surface2);flex:0 0 auto">` : ''}
+            ${w.img ? `<img src="${escH(w.img)}" alt="" loading="lazy" style="width:88px;height:60px;border-radius:var(--r-card);object-fit:contain;background:var(--surface2);flex:0 0 auto">` : ''}
             <span class="en" dir="ltr" style="font-weight:800;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;unicode-bidi:isolate">${escH(w.en)}</span>
           </span><span class="kbd">${escH(w.ar)}</span></div>`).join('')}</div>
         <button class="btn ghost full" style="margin-top:10px;padding:11px" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>
@@ -2960,10 +3018,10 @@ function screenWords() {
   return `<div class="screen">
     ${segKJ('words')}
     <p class="h1">الكلمات</p>
-    <p class="sub">${cnt(wordsExtraCount() + zeroWordList().length, 'word')} في مصدرين</p>
+    <p class="sub">${cnt(allWordsCount(), 'word')} في مصدرين</p>
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
-    <button class="btn primary full" data-go="quiz" style="margin-top:14px">
+    <button class="btn primary full" data-quiz="__all__" style="margin-top:14px">
       ${ico('brain',17)} اختبار شامل · ${fmt(Math.min(quizPool('__all__').length, QUIZ_ALL_CAP))} سؤال
     </button>
     <button class="tile wcard2 wide" data-deck="irregular" style="margin-top:12px;width:100%;text-align:right;font-family:inherit;color:var(--ink);border:0">
@@ -2971,7 +3029,8 @@ function screenWords() {
       <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل</span><span class="wgo">${ico('chev', 15)}</span></div>
     </button>
     <div style="margin-top:14px">${wordsCardHtml('extra')}${wordsCardHtml('zero')}</div>
-    <div id="wGrid" style="margin-top:14px" class="grid2 wgrid">
+    <div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span></div>
+    <div id="wGrid" class="grid2 wgrid">
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
         const full = p >= 100;
@@ -2988,14 +3047,29 @@ function screenWords() {
   </div>`;
 }
 /* b179: بحث في شاشة الكلمات — بيشتغل على العربي والإنجليزي، وبيخفي شبكة المواضيع وقت البحث */
+/* b345: تطبيع عربي للبحث — أ إ آ ا → ا · ة → ه · ى → ي · التشكيل يتشال · «ال» البداية تتشال.
+   «اهلا» لازم تلاقي «أهلاً»، و«قهوه» تلاقي «قهوة»، و«الملابس» تلاقي «ملابس». */
+function arNorm(x) {
+  return String(x == null ? '' : x)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/[ىئ]/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^ال/, '');
+}
 function wSearchRun(q) {
   try {
     const box = document.getElementById('wRes');
     const grid = document.getElementById('wGrid');
     if (!box) return;
     const s = String(q == null ? '' : q).trim().toLowerCase();
+    const sn = arNorm(s);
     if (!s) { box.hidden = true; box.innerHTML = ''; if (grid) grid.hidden = false; return; }
-    const hit = WORDS.filter((w) => String(w.en || '').toLowerCase().indexOf(s) >= 0 || String(w.ar || '').toLowerCase().indexOf(s) >= 0).slice(0, 40);
+    const all = allWordIndex();
+    const hit = all.filter((w) => String(w.en || '').toLowerCase().indexOf(s) >= 0 || String(w.ar || '').toLowerCase().indexOf(s) >= 0 || (sn && arNorm(w.ar).indexOf(sn) >= 0)).slice(0, 40);
     if (grid) grid.hidden = true;
     box.hidden = false;
     box.innerHTML = hit.length
@@ -3006,9 +3080,10 @@ function wSearchRun(q) {
 }
 function rowHtml(w) {
   const st = S.words[w.id];
+  const srcBadge = (w && w.src === 'كتاب') ? `<span class="kbd" style="font-size:11px;color:var(--muted)">من الكتاب</span>` : '';
   const cls = st ? 'b' + clamp(st.box, 1, 5) : '';
   return `<div class="wrow" data-en="${w.en}" data-ar="${w.ar}">
-    <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${pronTxt(w) ? `<div class="pr">${pronTxt(w)}</div>` : ''}</div>
+    <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${pronTxt(w) ? `<div class="pr">${pronTxt(w)}</div>` : ''}${srcBadge}</div>
     <div class="row" style="gap:8px"><span class="dot ${cls}"></span>
       <button class="spk" data-say="${sayOf(w)}">${ico('vol',18)}</button></div>
   </div>`;
@@ -3085,7 +3160,7 @@ function screenTopic(name) {
     <div class="between" style="margin-bottom:8px">
       <div><p class="h1">${st.pool[0]?.ta || ((WORDS.find((w) => w.t === name) || {}).ta) || 'الموضوع'}</p>
         <p class="sub">${statLine}</p></div>
-      <button class="btn ghost" data-go="words" aria-label="رجوع" style="width:42px;height:42px;padding:0;border-radius:var(--r-card)">${ico('chev',18,'transform:scaleX(-1)')}</button>
+      <button class="btn ghost" data-go="wordsextra" aria-label="رجوع" style="width:42px;height:42px;padding:0;border-radius:var(--r-card)">${ico('chev',18,'transform:scaleX(-1)')}</button>
     </div>
     <div class="topicacts">
       <button class="btn primary" data-session-topic="${name}">${ico('target',17)} ابدأ جلسة مراجعة</button>
@@ -3107,11 +3182,13 @@ function screenTopic(name) {
 function topicSessionItems(name) {
   const all = WORDS.filter((w) => w.t === name);
   const t0 = todayKey();
-  const goal = Math.max(1, S.goal || 20);
-  const due = all.filter((w) => { const st = S.words[w.id]; return st && (st.reps || 0) > 0 && st.due <= t0; });
-  const fresh = all.filter((w) => !S.words[w.id]).slice(0, goal);
-  const items = [...due.map((w) => ({ ...w, say: w.en, rev: true })), ...fresh.map((w) => ({ ...w, say: w.en, rev: false }))];
-  return { all: all, items: items };
+  /* b345: «جلسة مراجعة» بتراجع اللي بدأته بس — ممنوع تتحوّل لتعليم جديد.
+     المستحق الأول، وبعده باقي اللي بدأته (مراجعة عادية)، ومفيش ولا كلمة جديدة هنا. */
+  const started = all.filter((w) => S.words[w.id]);
+  const due = started.filter((w) => { const st = S.words[w.id]; return st && (st.reps || 0) > 0 && st.due && st.due <= t0; });
+  const rest = started.filter((w) => due.indexOf(w) < 0);
+  const items = [...due.map((w) => ({ ...w, say: w.en, rev: true })), ...rest.map((w) => ({ ...w, say: w.en, rev: true }))];
+  return { all: all, items: items, started: started.length, due: due.length };
 }
 /* نهاية topicSessionItems */
 
@@ -3121,10 +3198,8 @@ const QUIZ_ALL_CAP = 50;
 const ROUND_INFO = { 1: ['سهل', 'كلمة ← معناها'], 2: ['متوسط', 'معنى ← الكلمة'], 3: ['صعب', 'سماع ← معنى'] };
 
 function quizPool(topic) {
-  if (topic === '__all__') {
-    const started = WORDS.filter((w) => S.words[w.id]);
-    return started.length >= 8 ? started : WORDS;
-  }
+  /* b345: الشامل بيسحب من كل الكلمات — «٥٠ سؤال من كل المواضيع» */
+  if (topic === '__all__') return WORDS;
   return WORDS.filter((w) => w.t === topic);
 }
 function quizDeck(topic) {
@@ -3134,10 +3209,29 @@ function quizDeck(topic) {
     const started = pool.filter((w) => S.words[w.id]);
     return started.length >= 4 ? started : pool;
   }
-  const book = pool.filter((w) => bookHas(w.id));
-  const rest = shuffle(pool.filter((w) => !bookHas(w.id)));
-  const keep = book.slice(0, QUIZ_ALL_CAP);
-  return shuffle([...keep, ...rest.slice(0, Math.max(0, QUIZ_ALL_CAP - keep.length))]);
+  /* b345: ٥٠ سؤال موزّعين على كل المواضيع (دوري)، ودفتر الأخطاء بياخد نصيبه في كل موضوع */
+  const groups = {};
+  pool.forEach((w) => { (groups[w.t] = groups[w.t] || []).push(w); });
+  const keys = Object.keys(groups);
+  const picked = [];
+  keys.forEach((k) => {
+    const g = groups[k];
+    const book = shuffle(g.filter((w) => bookHas(w.id)));
+    const rest = shuffle(g.filter((w) => !bookHas(w.id)));
+    groups[k] = [...book, ...rest];
+  });
+  let guard = 0;
+  while (picked.length < QUIZ_ALL_CAP && guard < 500) {
+    let added = false;
+    for (const k of keys) {
+      if (picked.length >= QUIZ_ALL_CAP) break;
+      const g = groups[k];
+      if (g && g.length) { picked.push(g.shift()); added = true; }
+    }
+    guard++;
+    if (!added) break;
+  }
+  return shuffle(picked);
 }
 function pickOthers(w, pool) {
   return pickDistractors(w, 3, pool);
@@ -3146,11 +3240,7 @@ function pickOthers(w, pool) {
    والنص بيوصف الطابور: لو الطابور رجع لكل الكلمات، النص يقول كل الكلمات مش «٠ بدأت». */
 function quizScope(topic) {
   const q = quizDeck(topic).length;
-  if (topic === '__all__') {
-    const started = WORDS.filter((w) => S.words[w.id]);
-    const on = started.length >= 8 ? 'started' : 'all';
-    return { on: on, n: on === 'started' ? started.length : WORDS.length, q: q };
-  }
+  if (topic === '__all__') return { on: 'all', n: WORDS.length, q: q };
   const all = WORDS.filter((w) => w.t === topic);
   const started = all.filter((w) => S.words[w.id]);
   const on = started.length >= 4 ? 'started' : 'all';
@@ -3530,14 +3620,14 @@ function bookSentenceRows() {
       const said = bookTxt(e.said);
       const right = bookTxt(e.right || e.c);
       return `<div style="padding:10px 0;border-top:1px solid var(--line)">
-        <div class="between" style="gap:8px"><span class="kbd" style="font-size:11.5px">${bdi(kind)}</span><span class="kbd" style="font-size:11px">${fmt(Number(e.c || 1))}×</span></div>
-        ${said && said !== BOOK_UNKNOWN ? `<div style="margin-top:6px;font-size:12.5px;line-height:1.7"><span class="kbd">كتبت: </span><span class="en" dir="ltr">${escH(enDigits(said))}</span>${bookArOf(said)}</div>` : ''}
-        ${right && right !== BOOK_UNKNOWN ? `<div style="margin-top:3px;font-size:12.5px;line-height:1.7"><span class="kbd">الصح: </span><span class="en" dir="ltr">${escH(enDigits(right))}</span>${bookArOf(right)}</div>` : ''}
-        ${(e.reason && e.reason !== BOOK_UNKNOWN) ? `<div class="kbd" style="margin-top:3px;font-size:11.5px">${bdi(e.reason)}</div>` : ''}
+        <div class="between" style="gap:8px"><span class="kbd" style="font-size:16px">${bdi(kind)}</span><span class="kbd" style="font-size:16px">${fmt(Number(e.c || 1))}×</span></div>
+        ${said && said !== BOOK_UNKNOWN ? `<div style="margin-top:6px;font-size:16px;line-height:1.7"><span class="kbd">كتبت: </span><span class="en" dir="ltr">${escH(enDigits(said))}</span>${bookArOf(said)}</div>` : ''}
+        ${right && right !== BOOK_UNKNOWN ? `<div style="margin-top:3px;font-size:16px;line-height:1.7"><span class="kbd">الصح: </span><span class="en" dir="ltr">${escH(enDigits(right))}</span>${bookArOf(right)}</div>` : ''}
+        ${(e.reason && e.reason !== BOOK_UNKNOWN) ? `<div class="kbd" style="margin-top:3px;font-size:16px">${bdi(e.reason)}</div>` : ''}
       </div>`;
     }).join('');
     return `<div class="card" style="margin-top:12px;padding:var(--pad-card)">
-      <div class="between"><b style="font-size:13.5px">غلطات جمل</b><span class="kbd" style="font-size:11.5px">${cnt(keys.length, 'mistake')}</span></div>
+      <div class="between"><b style="font-size:16px">غلطات جمل</b><span class="kbd" style="font-size:16px">${cnt(keys.length, 'mistake')}</span></div>
       ${rows}
     </div>`;
   } catch (e) { failNote('صفوف الجمل', e); return ''; }
@@ -4730,8 +4820,11 @@ function sentSavedList() {
 function sentSearch(q) {
   const raw = String(q || '').trim();
   if (!raw) return [];
-  const t = raw.toLowerCase();
-  return sentFlat().filter((s) => s.en.toLowerCase().indexOf(t) > -1 || String(s.ar).indexOf(raw) > -1).slice(0, 60);
+  const t = raw.toLowerCase(), tn = arNorm(raw);
+  const base = sentFlat().filter((s) => s.en.toLowerCase().indexOf(t) > -1 || String(s.ar).indexOf(raw) > -1 || (tn && arNorm(s.ar).indexOf(tn) > -1));
+  const book = bookSentList().filter((x) => x.en.toLowerCase().indexOf(t) > -1 || (tn && arNorm(x.ar).indexOf(tn) > -1)).map((x) => ({ id: x.id, en: x.en, ar: x.ar, key: '', _book: x.ep }));
+  const seen = {}; base.forEach((x) => { seen[String(x.en || '').toLowerCase().replace(/\s+/g, ' ').trim()] = 1; });
+  return base.concat(book.filter((x) => !seen[String(x.en || '').toLowerCase().replace(/\s+/g, ' ').trim()])).slice(0, 60);
 }
 /* الجملة مع الكلمة الهدف مضوّية (والبحث بيلوّن كلمة البحث كمان) */
 function svSentenceHtml(s, hl, plain) {
@@ -4879,6 +4972,9 @@ function sentCardHtml(kind) {
     <button type="button" class="btn ${isBook ? 'primary' : 'ghost'} full" data-sscope="${kind}" style="margin-top:12px;padding:13px">${ico('book', 16)} ${isBook ? 'افتح جمل الكتاب' : 'افتح جمل المنصة'}</button>
   </div>`;
 }
+/* b345: قايمة حلقات — كل حلقة زرار يفتح جملها لوحدها (الصفحة كانت ٧٦ ألف بكسل في صفحة واحدة) */
+const BSO = { open: '' };
+const PRG = { book: false };
 function screenBookSent() {
   const list = bookSentList();
   const byEp = {};
@@ -4895,20 +4991,53 @@ function screenBookSent() {
       <span class="kbd">${cnt(list.length, 'sentence')} · ${cnt(eps.length, 'ep')}</span>
     </div>
     <p class="h1" style="font-size:20px">جمل الكتاب</p>
-    <p class="sub" style="margin-top:4px">بترتيب الحلقات — كل حلقة بجملها.</p>
-    ${eps.map((ep) => {
-      const ws = byEp[ep]; const L = BOOKL[ep] || {};
-      return `<div class="card" style="padding:13px;margin-top:10px">
-        <div class="between"><b style="font-size:15px">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</b><span class="kbd">${cnt(ws.length, 'sentence')}</span></div>
-        <div style="margin-top:8px">${ws.map((x) => `<div style="padding:6px 0;border-top:1px solid var(--line)">
+    ${BSO.open && byEp[BSO.open] ? (() => {
+      const L = BOOKL[BSO.open] || {}, ws = byEp[BSO.open];
+      return `<div class="between" style="margin-top:6px">
+          <button class="backbtn" data-bsback="1">${ico('chev', 15)} كل الحلقات</button>
+          <span class="kbd">${cnt(ws.length, 'sentence')}</span>
+        </div>
+        <p class="sub" style="margin-top:6px">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</p>
+        <div class="card" style="padding:13px;margin-top:10px">${ws.map((x) => `<div style="padding:6px 0;border-top:1px solid var(--line)">
           <div class="en" dir="ltr" style="font-weight:700;direction:ltr;text-align:left;unicode-bidi:isolate">${escH(x.en)}</div>
           ${x.ar ? `<div dir="rtl" style="direction:rtl;text-align:right;color:var(--ink2)">${escH(x.ar)}</div>` : ''}
-        </div>`).join('')}</div>
-      </div>`;
-    }).join('')}
+        </div>`).join('')}</div>`;
+    })() : `<p class="sub" style="margin-top:4px">بترتيب الحلقات — دوس على حلقة تفتح جملها.</p>
+    <div class="col" style="gap:8px;margin-top:10px;padding-bottom:0">
+      ${eps.map((ep) => {
+        const ws = byEp[ep]; const L = BOOKL[ep] || {};
+        return `<button type="button" class="card" data-bsopen="${escH(ep)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink);cursor:pointer">
+          <span class="wico" style="flex:none">${ico('book', 16)}</span>
+          <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(L.course || '')} · حلقة ${fmt(L.n || 0)}</b><span class="kbd" style="font-size:11.5px">${cnt(ws.length, 'sentence')}</span></span>
+          ${ico('chev', 14)}
+        </button>`;
+      }).join('')}
+    </div>`}
   </div>`;
 }
 
+/* b345: «جمل إضافية» — قايمة أرفف حقيقية بدل سكرول لعنصر مش موجود */
+function screenSentExtra() {
+  const flat = sentFlat();
+  const by = {};
+  flat.forEach((x) => { const n = Number(x.u) || 0; (by[n] = by[n] || []).push(x); });
+  const ns = Object.keys(by).map(Number).sort((a, b) => a - b);
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:8px">
+      <button class="backbtn" data-go="sent">${ico('chev', 15)} الجمل</button>
+      <span class="kbd">${cnt(flat.length, 'sentence')} · ${cnt(ns.length, 'unit')}</span>
+    </div>
+    <p class="h1" style="font-size:20px">جمل إضافية</p>
+    <p class="sub" style="margin-top:4px">جمل مكتبة المنصة بترتيب الوحدات — دوس على وحدة تفتح جملها.</p>
+    <div class="col" style="gap:8px;margin-top:12px;padding-bottom:0">
+      ${ns.map((n) => `<button type="button" class="card" data-sentunit="${n}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink);cursor:pointer">
+        <span class="wico" style="flex:none">${ico('chat', 16)}</span>
+        <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">وحدة ${fmt(n)}</b><span class="kbd" style="font-size:11.5px">${cnt(by[n].length, 'sentence')}</span></span>
+        ${ico('chev', 14)}
+      </button>`).join('')}
+    </div>
+  </div>`;
+}
 function screenSent() {
   const studied = sentStudiedList();
   const saved = sentSavedList();
@@ -4925,7 +5054,7 @@ function screenSent() {
     </div>
     ${SENTQ ? (res.length
       ? `<div class="sect" style="margin:14px 0 8px"><span class="st">${cnt(res.length, 'sentence')}</span></div>
-         <div class="svres">${res.map((s, i) => svCardHtml(s, SENTQ, s.u, i)).join('')}</div>`
+         <div class="svres">${res.map((s, i) => `<div class="kbd" style="font-size:16px;margin:8px 0 2px;color:var(--muted)">${s._book ? ('من الكتاب · حلقة ' + fmt((BOOKL[s._book] || {}).n || 0)) : 'من المنصة'}</div>` + svCardHtml(s, SENTQ, s.u, i)).join('')}</div>`
       : `<p class="svempty">مفيش جملة فيها الكلمة دي — جرّب كلمة تانية.</p>`) : ''}
     ${!SENTQ ? `
     <!-- b54: «حصيلتي» و«محتاجة مراجعة» شرايط رفيعة ٣٦px فوق — مش كروت واخدة مساحة -->
@@ -13857,12 +13986,7 @@ function screenProgress() {
     ['يوم ورا بعض', liveStreak(), 'fire', 'var(--accent-ink)', 'var(--accent-soft)'],
     ['تدريب محلول', totalDrills, 'bolt', 'var(--info)', 'var(--info-soft)'],
   ];
-return `<div class="screen"><div class="md">
-      <button class="card" data-go="book" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;margin-bottom:10px;font-family:inherit;color:var(--ink);cursor:pointer">
-      <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book', 18)}</span><b style="font-size:13px">دفتر الأخطاء</b></span>
-      <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} غلطة</span>
-    </button>
-    ${bookSentenceRows()}
+return `<div class="screen prg"><div class="md">
     <div class="head">
       <div><div class="h1">تقدمك</div><div class="sub">آخر ٢٨ يوم <span style="unicode-bidi:isolate">·</span> من سجلك على الجهاز</div></div>
       <span class="chip violet">${ico('trophy', 14)} مستوى <span class="en">${fmt(lv)}</span></span>
@@ -13944,8 +14068,21 @@ return `<div class="screen"><div class="md">
     <div class="card" style="padding:var(--pad-card);margin-top:10px">
       <b style="font-size:14px">قراءة سريعة</b>
       ${strong ? `<p class="sub" style="margin-top:6px;font-size:12.5px">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class="en">${fmt(strong.acc)}%</span> في <span class="en">${fmt(strong.drills)}</span> تدريب.</p>` : `<p class="sub" style="margin-top:6px;font-size:12.5px">لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
-      ${weak ? `<p class="sub" style="margin-top:4px;font-size:12.5px">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class="en">${fmt(weak.acc)}%</span>.</p>` : ''}
+      ${weak ? `<p class="sub" style="margin-top:4px;font-size:16px">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class="en">${fmt(weak.acc)}%</span>.</p>` : ''}
     </div>
+    ${(() => {
+      /* b345: الدفتر كان أول ٣٥٢px في الصفحة وعنوان «تقدمك» عند y=381 — بقى كارت مطوي في الآخر */
+      const nb = bookCount();
+      const open = !!PRG.book;
+      return `<button type="button" class="card" data-prgbook="1" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
+        <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book', 18)}</span><b style="font-size:16px">دفتر الأخطاء</b></span>
+        <span class="kbd" style="font-size:16px">${nb ? cnt(nb, 'mistake') + ' · ' + (open ? 'اقفلها' : 'اعرضها') : 'فاضي'}</span>
+      </button>
+      ${open ? `<div class="card" style="padding:var(--pad-card);margin-top:10px">
+        <div class="between"><b style="font-size:18px">${nb ? cnt(nb, 'mistake') : 'مفيش غلطات'}</b>
+          <button class="btn ghost" data-go="book" style="padding:10px 14px;font-size:16px">افتح الدفتر</button></div>
+      </div>${bookSentenceRows()}` : ''}`;
+    })()}
   </div></div>`;
 }
 
@@ -20542,7 +20679,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.620';
+const APP_VER = '5.621';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20587,6 +20724,7 @@ function parseHash(hIn) {
   if (h.startsWith('game/')) return { name: 'game', k: h.slice(5) || 'match' };
   if (h === 'zerowords') return { name: 'zerowords' };
   if (h === 'booksent') return { name: 'booksent' };
+  if (h === 'sentextra') return { name: 'sentextra' };
   if (h === 'wordsextra') return { name: 'wordsextra' };
   if (h === 'chat') return { name: 'talk' };   /* b326: اللينك القديم كان ٤٠٤ */
   if (h === 'skills') return { name: 'skills' };
@@ -20742,6 +20880,7 @@ function renderCore() {
   else if (route.name === 'explain') html = screenSkillExplain(route.k, route.id);
   else if (route.name === 'zerowords') html = screenZeroWords();
   else if (route.name === 'booksent') html = screenBookSent();
+  else if (route.name === 'sentextra') html = screenSentExtra();
   else if (route.name === 'wordsextra') html = wordsExtraGrid();
   else if (route.name === 'grammar') html = screenGrammar();
   /* b296: /lesson/<id> كان بيصطدم مع حلقات الكتاب — أي id بادئته اسم كورس كتاب يروح لحلقة الكتاب */
@@ -20942,6 +21081,9 @@ function bind() {
       talkSend();
     } catch (e) { failNote('إعادة الإرسال', e); }
   }));
+  app.querySelectorAll('[data-prgbook]').forEach((b) => b.addEventListener('click', () => { PRG.book = !PRG.book; render(); }));
+  app.querySelectorAll('[data-bsopen]').forEach((b) => b.addEventListener('click', () => { BSO.open = b.dataset.bsopen; go('booksent'); }));
+  app.querySelectorAll('[data-bsback]').forEach((b) => b.addEventListener('click', () => { BSO.open = ''; go('booksent'); }));
   app.querySelectorAll('[data-sentunit]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.sentunit; if (n) { route = { name: 'sentunit', n: n }; render(); } }));
   /* b36: عارض الجمل — تنقّل، صوت، ترجمة، وسحب */
   app.querySelectorAll('[data-svprev]').forEach((b) => b.addEventListener('click', () => svMove(-1)));
@@ -21263,8 +21405,8 @@ function bind() {
   }));
   app.querySelectorAll('[data-sscope]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.sscope === 'book') { go('booksent'); return; }
-    const u = document.getElementById('sentUnits');
-    if (u) { try { u.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { u.scrollIntoView(); } }
+    /* b345: كان بيدوّر على #sentUnits اللي مش موجود في الصفحة → الزرار كان ميت */
+    go('sentextra');
   }));
   app.querySelectorAll('[data-wscope]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.wscope;
@@ -21877,8 +22019,16 @@ function typedMidWork() {
   return false;
 }
 let _updDone = 0;
+/* b345: التحديث مابيعملش reload وجوه جلسة أو اختبار شغّال — الشريط بس، وهو يختار */
+function midWorkNow() {
+  try { if (typeof sess !== 'undefined' && sess) return true; } catch (e) {}
+  try { if (typeof quiz !== 'undefined' && quiz && !quiz.end) return true; } catch (e) {}
+  try { if (typeof route !== 'undefined' && route && (route.name === 'session' || route.name === 'quiz')) return true; } catch (e) {}
+  return false;
+}
 function doUpdate(v) {
   if (window.__updHold) { window.__updHeld = String(v || ''); return; }
+  if (midWorkNow()) { window.__updHold = 1; window.__updHeld = String(v || ''); showUpdateBar(v); return; }
   if (_updDone) return;
   _updDone = 1;
   try { save(); } catch (e) {}
@@ -21889,7 +22039,7 @@ function maybeUpdate(v) {
   /* b313: ممنوع نعيد التحميل على الطالب وهو جوه حلقة — الشريط بس */
   let inLesson = false;
   try { inLesson = !!(route && (route.name === 'bl' || route.name === 'storyep')); } catch (e) {}
-  if (inLesson || typedMidWork()) { showUpdateBar(v); return; }
+  if (inLesson || typedMidWork() || midWorkNow()) { showUpdateBar(v); return; }
   doUpdate(v);
 }
 try { if (typeof window !== 'undefined') window.__upd = { maybe: maybeUpdate, typed: typedMidWork }; } catch (e) {}

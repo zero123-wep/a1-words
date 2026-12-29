@@ -1718,6 +1718,17 @@ html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 .bvplay:active{transform:translate(-50%,-50%) scale(.94)}
 /* b257: مكان الشيفرون بـCSS صريح — مش بترتيب العناصر: بيتربط بآخر السطر (شمال في RTL) */
 .chevend{margin-inline-start:auto;display:inline-flex;align-items:center}
+
+/* b345: صفحة «تقدمي» — خط واحد (Cairo) وأرضية ١٦px للتصحيحات واللافتات */
+.prg, .prg .kbd, .prg .sub, .prg .en, .prg .mono, .prg .num, .prg .h3, .prg .tile .k, .prg .tile .v { font-family:'Cairo',system-ui,sans-serif }
+.prg .kbd, .prg .sub, .prg .tile .k { font-size:16px !important; line-height:1.6 }
+.prg .tile .v { font-size:24px !important }
+.prg .h1 { font-size:24px !important }
+.prg .h3, .prg b, .prg strong { font-size:16px }
+.prg .numlift { font-size:16px !important }
+.prg [style*="font-size:11px"], .prg [style*="font-size:11.5px"], .prg [style*="font-size:12px"], .prg [style*="font-size:12.5px"], .prg [style*="font-size:13px"], .prg [style*="font-size:13.5px"] { font-size:16px !important; line-height:1.5 }
+.prg b, .prg .chip b { font-size:16px !important }
+.prg [style*="font-size:15px"], .prg [style*="font-size:14px"], .prg [style*="font-size:14.5px"] { font-size:16px !important }
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */

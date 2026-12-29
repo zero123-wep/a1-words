@@ -427,7 +427,7 @@ function grabFn(src, name) {
   assert(false, 'قوس مش مقفول في ' + name);
 }
 const BOOK_SRC = "const BOOK_UNKNOWN = 'غير معروف';\n" +
-  ['bookRealKey', 'bookFields', 'bookAdd', 'bookMigrate', 'bookCount', 'optText', 'bookSentKey', 'bookIsSent', 'wFeedReview'].map((n) => grabFn(APP_SRC, n)).join('\n');
+  ['bookRealKey', 'bookFields', 'bookAdd', 'bookMigrate', 'bookCount', 'bookRowSig', 'bookKindAr', 'optText', 'bookSentKey', 'bookIsSent', 'wFeedReview'].map((n) => grabFn(APP_SRC, n)).join('\n') + '\n' + (APP_SRC.match(/const BOOKN = \{[^}]*\};/) || ['const BOOKN={sig:"",n:0};'])[0] + '\n';
 function bookApi() {
   const S = { mistakes: {} };
   const st = { saves: 0, notes: 0 };
@@ -608,7 +608,9 @@ check('السحابة: لو عمود rule رفض الحقول الزيادة، �
 
 check('دفتر الأخطاء: الشاشات بتقول «غلطة» والصفوف بتبيّن اللي اتكتب', () => {
   assert(/cnt\(bookCount\(\), 'mistake'\)/.test(html), 'كارت الرئيسية لسه بيعدّ كلمات');
-  assert(/fmt\(bookCount\(\)\)\} غلطة/.test(html), 'زرار الدفتر لسه بيقول كلمة');
+  /* b345: كارت الدفتر في «تقدمي» بقى مطوي في الآخر بصيغة cnt — والرقم من نفس bookCount() */
+  assert(/cnt\(nb, 'mistake'\)/.test(html) && /const nb = bookCount\(\)/.test(html), 'كارت الدفتر مش من bookCount أو مش بصيغة «غلطة»');
+  assert(/fmt\(total\)\} غلطة في الدفتر/.test(html), 'صفحة الدفتر لسه بتقول كلمة');
   assert(/غلطة واحدة/.test(html) && /غلطتين/.test(html), 'صيغة «غلطة» مش موجودة في عدّاد الأرقام');
   /* b124b: الصفحة بقت كروت — «كتبت:» و«الصح:» نصوص ظاهرة في الكارت */
   assert(html.indexOf('كتبت:') > 0 && html.indexOf('الصح:') > 0, 'الكارت مش بيبيّن اللي اتكتب والصح');
@@ -1190,14 +1192,20 @@ check('B16: جلسة الموضوع محبوسة في الموضوع — مفي�
   const A = Array.from({ length: 12 }, (_, i) => ({ id: i, en: 'a' + i, ar: 'م' + i, t: 'TopicA' }));
   const B = Array.from({ length: 30 }, (_, i) => ({ id: 100 + i, en: 'b' + i, ar: 'ن' + i, t: 'TopicB' }));
   const WORDS = A.concat(B);
+  /* b345: العقد الجديد — «جلسة مراجعة» تراجع اللي بدأته بس، وممنوع تفتح تعليم جديد مكانه */
   const S = { words: {}, goal: 20 };
   const fn = new Function('WORDS', 'S', 'todayKey', src + '; return topicSessionItems;')(WORDS, S, () => '2026-12-28');
+  const none = fn('TopicA');
+  assert(none.items.length === 0, 'موضوع مابدأش فيه حاجة طلّع ' + none.items.length + ' كارت — المفروض صفر');
+  S.words[0] = { reps: 2, due: '2026-12-20' }; S.words[1] = { reps: 1, due: '2026-12-27' }; S.words[2] = { reps: 3, due: '2027-01-05' };
   const small = fn('TopicA');
-  assert(small.items.length === 12, 'جلسة موضوع صغير طلعت ' + small.items.length + ' كلمة (المفروض ١٢)');
+  assert(small.items.length === 3, 'جلسة مراجعة الموضوع طلعت ' + small.items.length + ' (المفروض ٣ اللي بدأهم)');
   assert(small.items.every((w) => w.t === 'TopicA'), 'في كلمة من موضوع تاني في جلسة الموضوع');
+  assert(small.items.every((w) => w.rev === true), 'جلسة المراجعة فيها كارت مش مراجعة');
+  assert(small.items.every((w) => w.id !== 3 && w.id !== 100), 'جلسة المراجعة فيها كلمة جديدة');
   const big = fn('TopicB');
-  assert(big.items.every((w) => w.t === 'TopicB'), 'في كلمة من موضوع تاني في جلسة موضوع كبير');
-  assert(big.items.length === 20, 'جلسة موضوع كبير طلعت ' + big.items.length + ' (المفروض ٢٠)');
+  assert(big.items.length === 0, 'موضوع B مابدأش فيه حاجة وطلع ' + big.items.length);
+  assert(/ابدأ التعليم الأول/.test(html), 'مفيش رسالة واضحة لما مفيش كلمات مستحقة مراجعة');
   assert(/startTopicSession\(t\.dataset\.sessionTopic\)/.test(html), 'الزرار مش بينادي جلسة الموضوع');
   assert(/topic: d\.topic \|\| ''/.test(html), 'الجلسة مش بتسجّل موضوعها');
   assert(/else if \(topic\) startTopicSession\(topic\)/.test(html), '«جلسة تانية» بتخرج من الموضوع');
@@ -5171,7 +5179,18 @@ check('b179: شاشة الكلمات فيها بحث + المواضيع أزرا
   assert(/<button type="button" class="tile wcard2" data-topic=/.test(f), 'كارت الموضوع لسه div');
   assert(!/<div class="tile wcard2" data-topic=/.test(f), 'لسه فيه div للموضوع');
   const w = APP_SRC.slice(APP_SRC.indexOf('function wSearchRun('), APP_SRC.indexOf('function rowHtml('));
-  assert(/WORDS\.filter/.test(w) && /w\.ar/.test(w), 'البحث مش بيبحث في العربي والإنجليزي');
+  /* b345: العقد الجديد — البحث بيغطي كل الـ١٤٩٩ كلمة (WORDS + كلمات من الصفر) وبيطبّع العربي قبل المقارنة */
+  assert(/allWordIndex\(\)/.test(w), 'البحث لسه على WORDS بس — كلمات الكتاب مش قابلة للبحث');
+  assert(/arNorm\(w\.ar\)/.test(w), 'البحث مش بيطبّع العربي (اهلا/قهوه)');
+  const a0 = APP_SRC.indexOf('function arNorm(');
+  const asrc = APP_SRC.slice(a0, APP_SRC.indexOf('\n}', a0) + 2);
+  const an = new Function(asrc + '; return arNorm;')();
+  assert(an('أهلاً') === 'اهلا', 'تطبيع «أهلاً» غلط: ' + an('أهلاً'));
+  assert(an('القهوة') === 'قهوه', 'تطبيع «القهوة» غلط: ' + an('القهوة'));
+  assert(an('الملابس') === 'ملابس', 'تطبيع «الملابس» غلط: ' + an('الملابس'));
+  const ss = APP_SRC.slice(APP_SRC.indexOf('function sentSearch('), APP_SRC.indexOf('function svSentenceHtml('));
+  assert(/bookSentList\(\)/.test(ss), 'بحث الجمل مش بيدخل على جمل الكتاب');
+  assert(/arNorm\(raw\)/.test(ss), 'بحث الجمل مش بيطبّع العربي');
   assert(/addEventListener\('input'/.test(APP_SRC), 'خانة البحث مش مربوطة');
   return 'بحث + أزرار';
 });
