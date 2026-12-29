@@ -3936,15 +3936,18 @@ function screenHome() {
 function stats() {
   try {
     const ids = Object.keys(S.words || {});
-    let mastered = 0, working = 0, fresh = 0;
+    let mastered = 0, working = 0, fresh = 0, started = 0;
     ids.forEach((id) => {
       const m = mrec(S.words[id]);
       const isM = m.recall >= MASTERY.recall && m.produce >= MASTERY.produce && m.box >= MASTERY.box;
+      /* b224: «بدأتها» = كلمة لمسها فعلاً (إجابة/مراجعة) — مش مجرد إنها اتزرعت في القايمة
+         لما الوحدة تتفتح. ده كان بيخلّي started = ٤٠ وكلمة «بدأتها ٠» في نفس الوقت. */
+      const touched = !!(m.seen || m.recall || m.produce || m.box > 0 || m.ok || m.bad);
+      if (touched) started++;
       if (isM) mastered++;
-      else if (m.seen || m.recall || m.produce || m.box > 0) working++;
+      else if (touched) working++;
       else fresh++;
     });
-    const started = ids.length;
     let due = 0;
     try {
       const list = (typeof dueWords === 'function') ? dueWords() : [];
@@ -3957,7 +3960,7 @@ function stats() {
     let lessonsDone = 0;
     try { lessonsDone = Math.min(lessonsTotal, (typeof passedCount === 'function') ? Number(passedCount()) || 0 : 0); } catch (e) { lessonsDone = 0; }
     const badges = (S.badges && typeof S.badges === 'object') ? Object.keys(S.badges).length : 0;
-    return { started: started, mastered: mastered, working: working, fresh: fresh, due: due, lessonsDone: lessonsDone, lessonsTotal: lessonsTotal, badges: badges };
+    return { started: started, mastered: mastered, working: working, fresh: fresh, due: due, lessonsDone: lessonsDone, lessonsTotal: lessonsTotal, badges: badges, records: ids.length };
   } catch (e) { return { started: 0, mastered: 0, working: 0, fresh: 0, due: 0, lessonsDone: 0, lessonsTotal: 0, badges: 0 }; }
 }
 
@@ -4352,15 +4355,17 @@ function rowHtml(w) {
 }
 /* ---------- achievements ---------- */
 const BADGES = [
-  { id: 'first', icon: 'sprout', name: 'أول خطوة', desc: 'أول كلمة تحفظها', test: () => Object.keys(S.words).length >= 1 },
-  { id: 'ten', icon: 'fire', name: 'عشرة على عشرة', desc: fmt(10) + ' كلمات', test: () => Object.keys(S.words).length >= 10 },
-  { id: 'fifty', icon: 'bolt', name: 'خمسين', desc: '٥٠ كلمة', test: () => Object.keys(S.words).length >= 50 },
-  { id: 'hundred', icon: 'medal', name: 'المية', desc: '١٠٠ كلمة', test: () => Object.keys(S.words).length >= 100 },
-  { id: 'half', icon: 'rocket', name: 'نص الطريق', desc: '٦٠٠ كلمة', test: () => Object.keys(S.words).length >= 600 },
+  /* b224: الشارات من نفس stats() — قبل كده كانت بتعدّ سجلات القايمة فتقول «١٠ كلمات»
+     والشاشة تقول «بدأتها ٠». */
+  { id: 'first', icon: 'sprout', name: 'أول خطوة', desc: 'أول كلمة تحفظها', test: () => stats().started >= 1 },
+  { id: 'ten', icon: 'fire', name: 'عشرة على عشرة', desc: fmt(10) + ' كلمات', test: () => stats().started >= 10 },
+  { id: 'fifty', icon: 'bolt', name: 'خمسين', desc: '٥٠ كلمة', test: () => stats().started >= 50 },
+  { id: 'hundred', icon: 'medal', name: 'المية', desc: '١٠٠ كلمة', test: () => stats().started >= 100 },
+  { id: 'half', icon: 'rocket', name: 'نص الطريق', desc: '٦٠٠ كلمة', test: () => stats().started >= 600 },
   { id: 'streak3', icon: 'cal', name: '٣ أيام ورا بعض', desc: 'ستريك ٣ أيام', test: () => S.streak >= 3 },
   { id: 'streak7', icon: 'cal', name: 'أسبوع كامل', desc: 'ستريك ٧ أيام', test: () => S.streak >= 7 },
   { id: 'level5', icon: 'star', name: 'مستوى ٥', desc: 'اوصل للمستوى ٥', test: () => levelOf(S.xp) >= 5 },
-  { id: 'master20', icon: 'gem', name: 'بيتثبت', desc: '٢٠ كلمة متقنة', test: () => masteredCount() >= 20 },
+  { id: 'master20', icon: 'gem', name: 'بيتثبت', desc: '٢٠ كلمة متقنة', test: () => stats().mastered >= 20 },
   { id: 'goal', icon: 'target', name: 'هدف اليوم', desc: 'تخلص هدفك اليومي مرة', test: () => (S.days[todayKey()] || 0) >= S.goal },
 ];
 function badgesHtml() {
@@ -14192,15 +14197,15 @@ return `<div class="screen"><div class="md">
     </div>
 
     ${(() => {
-      const lessonsN = rows.reduce((n, r) => n + r.lessonsDone, 0);
-      const badges = [
-        { t: 'أول درس', ok: lessonsN > 0, ic: 'play', col: 'var(--primary)', bg: 'var(--primary-soft)' },
-        { t: 'أول كلمة', ok: mastered > 0, ic: 'check', col: 'var(--success)', bg: 'var(--success-soft)' },
-        { t: fmt(10) + ' كلمات', ok: started >= 10, ic: 'star', col: 'var(--accent-ink)', bg: 'var(--accent-soft)' },
-        { t: '٥ دروس', ok: lessonsN >= 5, ic: 'bolt', col: 'var(--info)', bg: 'var(--info-soft)' },
-      ];
-      const got = badges.filter((b) => b.ok).length;
-      return `<div class="sect"><span class="st">الإنجازات</span><span class="sl"><span class="en" dir="ltr">${fmt(badges.length)}</span> إنجاز · اتحقق <span class="en" dir="ltr">${fmt(got)}</span></span></div>
+      /* b224: كان فيه ٤ شارات محلية هنا وقايمة BADGES في مكان تاني — رقمين مختلفين لنفس الحاجة.
+         دلوقتي الاتنين من stats() ونفس القايمة. */
+      const ST2 = stats();
+      const lessonsN = ST2.lessonsDone;
+      const badges = BADGES.slice(0, 4).map((b) => ({ t: b.name, ok: b.test(), ic: b.icon, col: 'var(--success)', bg: 'var(--success-soft)' }));
+      /* b224: العدّ من قايمة BADGES الكاملة — الشارات المعروضة هنا ٤ بس، والعدد لازم يطابق اللي في مكان تاني */
+      const _earnedAll = BADGES.filter((b) => b.test()).length;
+      const got = _earnedAll;
+      return `<div class="sect"><span class="st">الإنجازات</span><span class="sl"><span class="en" dir="ltr">${fmt(BADGES.length)}</span> إنجاز · اتحقق <span class="en" dir="ltr">${fmt(got)}</span></span></div>
       <div class="row" style="gap:8px">
         ${badges.map((b) => `<div class="card" style="flex:1;padding:9px 6px;text-align:center;border-radius:15px;${b.ok ? '' : 'opacity:.5'}">
           <div style="width:30px;height:30px;margin:0 auto;border-radius:10px;background:${b.ok ? b.bg : 'var(--sunken)'};color:${b.ok ? b.col : 'var(--ink4)'};display:flex;align-items:center;justify-content:center">${ico(b.ok ? b.ic : 'lock', 17)}</div>
@@ -20496,10 +20501,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.500';
+const APP_VER = '5.503';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '26cb5d6';
+const BUILD_SHA = 'e1b130f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

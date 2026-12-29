@@ -5651,3 +5651,12 @@ check('b223/٥٨: مصدر واحد للأرقام — stats()', () => {
   assert(st.indexOf('Math.min(lessonsTotal,') >= 0, 'lessonsDone ممكن يعدّي lessonsTotal');
   return 'مصدر واحد + ثوابت';
 });
+
+check('b224/٥٩: الشارات كلها من stats() وقايمة واحدة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('test: () => Object.keys(S.words).length') < 0, 'الشارات لسه بتعدّ سجلات القايمة');
+  assert(src.indexOf('test: () => stats().started >= 10') >= 0, 'شارة «١٠ كلمات» مش من stats');
+  assert(src.indexOf('const _earnedAll = BADGES.filter((b) => b.test()).length;') >= 0, 'العدّ مش من BADGES');
+  assert(src.indexOf("fmt(BADGES.length)}</span> إنجاز · اتحقق") >= 0, 'الإجمالي مش من نفس القايمة');
+  return 'مصدر واحد للشارات';
+});
