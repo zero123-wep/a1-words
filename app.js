@@ -3364,7 +3364,9 @@ function screenBook() {
   const items = bookWords();                 /* الكلمات اللي داخلة التمرين */
   const allKeys = (S.mistakes ? Object.keys(S.mistakes) : []).filter(bookRealKey);   /* صفوف الغلطات الحقيقية */
   const n = items.length;
-  const total = allKeys.length;
+  /* b312: «X غلطة في الدفتر» لازم يبقى نفس رقم الرئيسية — bookCount() = مجموع c، مش عدد الصفوف */
+  const _rowsN = allKeys.length;
+  const total = (typeof bookCount === 'function') ? bookCount() : _rowsN;
   if (!total) {
     BOOKP = null;
     return `<div class="screen"><div class="md">
@@ -3399,7 +3401,7 @@ function screenBook() {
     <div class="head" style="margin-bottom:6px">
       <div><div class="h1">دفتر الأخطاء</div>
         <div class="kbd" style="font-size:12.5px;margin-top:2px">${fmt(cur ? bookStreak(cur.id) : 0)} من ${fmt(BOOK_GOAL)} إجابات صح</div>
-        <div class="kbd" style="font-size:12.5px;margin-top:2px">${fmt(n)} كلمة في التمرين${(total - n) > 0 ? ` · ${fmt(total - n)} غلطات جمل في الدفتر` : ''} · ${fmt(total)} غلطة في الدفتر</div>
+        <div class="kbd" style="font-size:12.5px;margin-top:2px">${fmt(n)} كلمة في التمرين${(_rowsN - n) > 0 ? ` · ${fmt(_rowsN - n)} غلطات جمل في الدفتر` : ''} · ${fmt(total)} غلطة في الدفتر</div>
       </div>
       
     </div>
@@ -12848,8 +12850,13 @@ function bookOpenJudge(k) {
     + 'If the user message has a BLANK line, judge only that one blank: his answer is the word for that blank, not the whole sentence. ' 
     + 'say: ONE short line in Egyptian Arabic, max 14 words, saying what is right or exactly what is missing in HIS words. No praise longer than three words, no questions, no names, no numbers you were not given.';
   const usr = 'TEXT: ' + story + '\n\n' + _blLine + 'QUESTION: ' + q + opts + '\n\nHIS ANSWER: ' + said;
-  bookOpenSet(k, { said: said, ok: null, say: '', busy: 1, fail: 0 });
+  bookOpenSet(k, { said: said, ok: null, say: '', busy: 1, fail: 0, slow: 0 });
   render();
+  /* b313: بعد ٨ ثواني نقول للطالب إن التصحيح بياخد وقت — بدل «…» لوحدها ١٥ ثانية */
+  setTimeout(() => {
+    const s2 = bookOpenGet(k);
+    if (s2 && s2.busy) { bookOpenSet(k, Object.assign({}, s2, { slow: 1 })); try { render(); } catch (e) {} }
+  }, 8000);
   return aiCall([{ role: 'system', content: sys }, { role: 'user', content: usr }], { timeout: 15000, maxTokens: 220, tag: 'bojudge' })
     .then((raw) => {
       const j = (typeof aiParseJson === 'function') ? (aiParseJson(raw) || null) : null;
@@ -13098,7 +13105,7 @@ function bookPanelBody(L, panel, n, id) {
       const _hintOn = !!(_hint && (_revealed || (!_pick && st.hint)));
       const hintHtml = _hintOn ? `<div class="boprint">تلميح: ${mixHtml(_hint)}</div>` : '';
       const hintBtn = (_hint && !_hintOn && !_pick) ? `<button class="bbtn ghost" data-bohint="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">تلميح</button>` : '';
-      const fb = st.busy ? '<div class="bofb wait">…</div>'
+      const fb = st.busy ? `<div class="bofb wait">${st.slow ? 'بياخد وقت…' : '…'}</div>`
         : (st.fail ? `<div class="bofb bad">${escH(BO_SAVED_LINE)}</div><button class="bbtn ghost" data-bosend="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">جرّب تاني</button>`
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${mixHtml(st.say)}</div>` : ''));
       return `<div class="boitem">
@@ -20158,7 +20165,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.586';
+const APP_VER = '5.588';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21456,7 +21463,10 @@ function doUpdate(v) {
   setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); }, 120);
 }
 function maybeUpdate(v) {
-  if (typedMidWork()) { showUpdateBar(v); return; }
+  /* b313: ممنوع نعيد التحميل على الطالب وهو جوه حلقة — الشريط بس */
+  let inLesson = false;
+  try { inLesson = !!(route && (route.name === 'bl' || route.name === 'storyep')); } catch (e) {}
+  if (inLesson || typedMidWork()) { showUpdateBar(v); return; }
   doUpdate(v);
 }
 try { if (typeof window !== 'undefined') window.__upd = { maybe: maybeUpdate, typed: typedMidWork }; } catch (e) {}
@@ -21476,7 +21486,7 @@ function showUpdateBar(v) {
 }
 let verChecked = 0;
 function checkVersion() {
-  if (Date.now() - verChecked < 60000) return;
+  if (Date.now() - verChecked < 25000) return;
   verChecked = Date.now();
   /* b208: كان بيجيب الصفحة كلها (687KB · 25.6 ثانية على نت موبايل) عشان يقرا سطر واحد —
      وده اللي كان بيعلّق التاب قبل ما التطبيق يفتح. sw.js صغير وفيه رقم النسخة في CACHE. */
@@ -21522,7 +21532,11 @@ setTimeout(() => { try { if (!window.__AUTH_READY) window.__AUTH_READY = true; }
 const _verTimer = setInterval(() => {
   try { checkVersion(); } catch (e) {}
   if (document.getElementById('updbar')) clearInterval(_verTimer);
-}, 45000);
+}, 60000);
+/* b312: الفحص كان بيخنق نفسه كل دقيقة، وكان بيعتمد على المؤقت اللي بيتخنق في الخلفية —
+   بقى كمان عند كل رجوع للتاب وعند pageshow، ومن غير خنق طويل. */
+['pageshow', 'focus'].forEach((ev) => { try { window.addEventListener(ev, () => { try { checkVersion(); } catch (e) {} }); } catch (e) {} });
+try { document.addEventListener('visibilitychange', () => { if (!document.hidden) { verChecked = 0; try { checkVersion(); } catch (e) {} } }); } catch (e) {}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   checkVersion();
