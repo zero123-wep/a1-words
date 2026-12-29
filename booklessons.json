@@ -6742,5 +6742,6460 @@
    "نضيف more/most لتعميق المعنى وتأكيده (More happy · The most happy).",
    "صفحة ٩٨ فاضية في الكتيّب."
   ]
+ },
+ "writing-1": {
+  "course": "الكتابة",
+  "course_key": "writing",
+  "n": 1,
+  "book_pages": [
+   1,
+   8
+  ],
+  "episode_pages": [
+   1,
+   8
+  ],
+  "pdf_pages": [
+   1,
+   8
+  ],
+  "video": {
+   "videoId": "B8xjIRrlDuk",
+   "url": "https://www.youtube.com/watch?v=B8xjIRrlDuk",
+   "title": "تعلم كتابة موضوع تعبير باللغة الانجليزية : كورس الكتابة المستوى الاول : 1"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات الدرس",
+    "count": 10,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد في الهامش",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "count": 6,
+    "page": 2,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "الكتابة النموذجية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "count": 5,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تجمع الأفكار",
+    "count": 4,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "count": 4,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة",
+    "count": 2,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "اليوم التالي",
+    "count": 1,
+    "page": 7,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Family",
+    "ar": "عائلة"
+   },
+   {
+    "en": "Father",
+    "ar": "أب"
+   },
+   {
+    "en": "Mother",
+    "ar": "أم"
+   },
+   {
+    "en": "Brother",
+    "ar": "أخ"
+   },
+   {
+    "en": "Sister",
+    "ar": "أخت"
+   },
+   {
+    "en": "teacher",
+    "ar": "مدرّس"
+   },
+   {
+    "en": "doctor",
+    "ar": "طبيب"
+   },
+   {
+    "en": "baby",
+    "ar": "طفل رضيع"
+   },
+   {
+    "en": "house",
+    "ar": "منزل"
+   },
+   {
+    "en": "student",
+    "ar": "طالب"
+   }
+  ],
+  "story": "There are four people in my family. My father is a doctor. He is 39 years old. My mother is a teacher. She is 37 years old. I have one sister, too. She is a student. She is 7 years old. We have a happy family.",
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "page": 1,
+    "interactive": false,
+    "note": "بنك كلمات + صورة عائلة: يتكتب كل اسم في مكانه. إجابات الصورة مطبوعة في صفحة The Answers.",
+    "items": [
+     {
+      "q": "Family · Father · Mother · Brother · Sister · Me — ضع كل كلمة في مكانها على صورة العائلة",
+      "options": [],
+      "answer": "Father / Mother / Brother / Sister / Me / Family"
+     }
+    ],
+    "content": [
+     {
+      "q": "Family · Father · Mother · Brother · Sister · Me — ضع كل كلمة في مكانها على صورة العائلة",
+      "options": [],
+      "answer": "Father / Mother / Brother / Sister / Me / Family"
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 1,
+    "interactive": true,
+    "note": "الخيارات مطبوعة والإجابات مطبوعة في صفحة The Answers.",
+    "items": [
+     {
+      "q": "1. My sister (is - am) a baby.",
+      "options": [
+       "is",
+       "am"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "2. My father (is - am) a man.",
+      "options": [
+       "is",
+       "am"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "3. My brother (is - are) a boy.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "4. We (is - are) a happy family.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     },
+     {
+      "q": "5. My brother and I (is - are) children.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     },
+     {
+      "q": "6. There (is - are) five people in my family.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. My sister (is - am) a baby.",
+      "options": [
+       "is",
+       "am"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "2. My father (is - am) a man.",
+      "options": [
+       "is",
+       "am"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "3. My brother (is - are) a boy.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "4. We (is - are) a happy family.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     },
+     {
+      "q": "5. My brother and I (is - are) children.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     },
+     {
+      "q": "6. There (is - are) five people in my family.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "page": 2,
+    "interactive": true,
+    "note": "بنك كلمات: teacher · family · doctor · baby · house · student — والإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "My father (is - are) a ..........",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is a doctor"
+     },
+     {
+      "q": "My brother (am - is) a ..........",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "is a baby"
+     },
+     {
+      "q": "I (am - is) ..........",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "am a student"
+     },
+     {
+      "q": "My mother (am - is) a ..........",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "is a teacher"
+     },
+     {
+      "q": "This (is - are) our big ..........",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is our big house"
+     },
+     {
+      "q": "There (am - are) four people in our ..........",
+      "options": [
+       "am",
+       "are"
+      ],
+      "answer": "are … in our family"
+     }
+    ],
+    "content": [
+     {
+      "q": "My father (is - are) a ..........",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is a doctor"
+     },
+     {
+      "q": "My brother (am - is) a ..........",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "is a baby"
+     },
+     {
+      "q": "I (am - is) ..........",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "am a student"
+     },
+     {
+      "q": "My mother (am - is) a ..........",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "is a teacher"
+     },
+     {
+      "q": "This (is - are) our big ..........",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is our big house"
+     },
+     {
+      "q": "There (am - are) four people in our ..........",
+      "options": [
+       "am",
+       "are"
+      ],
+      "answer": "are … in our family"
+     }
+    ]
+   },
+   {
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. How many people are there in her family?",
+      "options": [],
+      "answer": "There are four people in her family."
+     },
+     {
+      "q": "2. What does her father do?",
+      "options": [],
+      "answer": "Her father is a doctor."
+     },
+     {
+      "q": "3. What does her mother do?",
+      "options": [],
+      "answer": "Her mother is a teacher."
+     },
+     {
+      "q": "4. How old is her mother?",
+      "options": [],
+      "answer": "She is 37 years old."
+     },
+     {
+      "q": "5. How old is her sister?",
+      "options": [],
+      "answer": "She is 7 years old."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. How many people are there in her family?",
+      "options": [],
+      "answer": "There are four people in her family."
+     },
+     {
+      "q": "2. What does her father do?",
+      "options": [],
+      "answer": "Her father is a doctor."
+     },
+     {
+      "q": "3. What does her mother do?",
+      "options": [],
+      "answer": "Her mother is a teacher."
+     },
+     {
+      "q": "4. How old is her mother?",
+      "options": [],
+      "answer": "She is 37 years old."
+     },
+     {
+      "q": "5. How old is her sister?",
+      "options": [],
+      "answer": "She is 7 years old."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": true,
+    "note": "إجابات الواجب مطبوعة في حلقة ٣ صفحة ٤ تحت عنوان «حل واجب حلقة ٢» — منقولة.",
+    "items": [
+     {
+      "q": "My mother .......... (chef). / She .......... (36) ..........",
+      "options": [],
+      "answer": "My mother is a chef. She is 36 years old."
+     },
+     {
+      "q": "My sisters .......... (students). / They .......... (7) ..........",
+      "options": [],
+      "answer": "My sisters are students. They are 7 years old."
+     },
+     {
+      "q": "My brother .......... (baby). / He .......... (1 month) ..........",
+      "options": [],
+      "answer": "My brother is a baby. He is 1 month old."
+     }
+    ],
+    "content": [
+     {
+      "q": "My mother .......... (chef). / She .......... (36) ..........",
+      "options": [],
+      "answer": "My mother is a chef. She is 36 years old."
+     },
+     {
+      "q": "My sisters .......... (students). / They .......... (7) ..........",
+      "options": [],
+      "answer": "My sisters are students. They are 7 years old."
+     },
+     {
+      "q": "My brother .......... (baby). / He .......... (1 month) ..........",
+      "options": [],
+      "answer": "My brother is a baby. He is 1 month old."
+     }
+    ]
+   },
+   {
+    "title_ar": "تجمع الأفكار",
+    "page": 5,
+    "interactive": true,
+    "note": "أسئلة على صورة العائلة في الكتاب؛ الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "What does Sam's father do?",
+      "options": [],
+      "answer": "He is a police officer."
+     },
+     {
+      "q": "What does Judy's mother do?",
+      "options": [],
+      "answer": "She is a chef."
+     },
+     {
+      "q": "Does she have a brother?",
+      "options": [],
+      "answer": "Yes, she has a brother."
+     },
+     {
+      "q": "How many people are there in this family?",
+      "options": [],
+      "answer": "There are three people in this family."
+     }
+    ],
+    "content": [
+     {
+      "q": "What does Sam's father do?",
+      "options": [],
+      "answer": "He is a police officer."
+     },
+     {
+      "q": "What does Judy's mother do?",
+      "options": [],
+      "answer": "She is a chef."
+     },
+     {
+      "q": "Does she have a brother?",
+      "options": [],
+      "answer": "Yes, she has a brother."
+     },
+     {
+      "q": "How many people are there in this family?",
+      "options": [],
+      "answer": "There are three people in this family."
+     }
+    ]
+   },
+   {
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "page": 5,
+    "interactive": false,
+    "note": "أسئلة شخصية للطالب، مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "What does your father do?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What does your mother do?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Do you have any brothers or sisters?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "How many people are there in your family?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "What does your father do?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What does your mother do?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Do you have any brothers or sisters?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "How many people are there in your family?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة",
+    "page": 6,
+    "interactive": false,
+    "note": "موضوع نموذجي مقسوم بعناوين: المقدمة · أفراد العائلة · الوالدين · الأخوة والأخوات · الاستنتاج، وبعده «جزء خاص» يكتب فيه الطالب موضوعه بنفس الهيكل.",
+    "items": [
+     {
+      "q": "My family is big. There are seven people in my family. My father is 45 years old. He is a pilot. My mother is 42 years old. She is a writer. I have two brothers and one sister. We have a happy family.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "جزء خاص: أكتب الموضوع ببياناتك أنت — Intro · Family members · Parents · Brothers and sisters · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "My family is big. There are seven people in my family. My father is 45 years old. He is a pilot. My mother is 42 years old. She is a writer. I have two brothers and one sister. We have a happy family.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "جزء خاص: أكتب الموضوع ببياناتك أنت — Intro · Family members · Parents · Brothers and sisters · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "اليوم التالي",
+    "page": 7,
+    "interactive": false,
+    "note": "تكميل كتابة الموضوع كاملًا ببيانات الطالب. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Family members · Parents · Brothers and sisters · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Family members · Parents · Brothers and sisters · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "a/an قبل الصفة للمفرد · is للمفرد · are للجمع"
+   },
+   {
+    "note": "You and me (تستخدم في اللهجة العامية فقط) · You and I (هذه هي الصيغة الصحيحة في الكتابة)"
+   },
+   {
+    "note": "لا يمكن وضع أداة (a/an) قبل ضمير الملكية"
+   },
+   {
+    "note": "There is ... (للمفرد) · There are ... (للجمع) · هناك ..."
+   },
+   {
+    "note": "ماذا يعمل فلان؟ What does .... do? · هل لديه/لديها ...؟ Does he have · Does she have · Does it have"
+   },
+   {
+    "note": "أول حرف في الجملة دائمًا كابيتال (حرف كبير) · ودائمًا نضع dot (نقطة) في نهاية الجملة"
+   },
+   {
+    "note": "صفحة الطالب: «اكتب ملاحظاتك أو الأخطاء التي وقعت فيها لكي لا تقع فيها مرة أخرى»"
+   }
+  ],
+  "answers_note": "صفحة The Answers فيها إجابات الحلقة، وإجابات Homework مطبوعة في الحلقة اللي بعدها («حل واجب حلقة ٢») — الاتنين منقولين. الجزء الخاص وكتابة الموضوع مفيهمش إجابات.",
+  "image_note": "مفيش كروت صور؛ الكتاب فيه صورة عائلة وبنك كلمات مطبوع.",
+  "notes": [
+   "الملف بيبدأ من حلقة ٢ في الكتاب؛ الحلقة ١ مش موجودة في الملف — فـ writing-1 هنا = حلقة ٢ في الكتاب.",
+   "صفحات الكتاب مطبوع عليها «Page X of 8» — الحلقة ٨ صفحات كاملة.",
+   "الترجمات العربية للكلمات من عندنا؛ الكتاب مطبوع فيه الكلمة الإنجليزية بس."
+  ]
+ },
+ "writing-2": {
+  "course": "الكتابة",
+  "course_key": "writing",
+  "n": 2,
+  "book_pages": [
+   9,
+   16
+  ],
+  "episode_pages": [
+   1,
+   8
+  ],
+  "pdf_pages": [
+   9,
+   16
+  ],
+  "video": {
+   "videoId": "VJWfTbUEUhA",
+   "url": "https://www.youtube.com/watch?v=VJWfTbUEUhA",
+   "title": "تعلم كتابة موضوع تعبير باللغة الإنجليزية: كورس الكتابة المستوى الأول: 2"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات الدرس",
+    "count": 12,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد في الهامش",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 5,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "count": 6,
+    "page": 2,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "الكتابة النموذجية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "count": 5,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "حل واجب حلقة ٢",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 4,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تجمع الأفكار",
+    "count": 3,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "count": 4,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة",
+    "count": 2,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "اليوم التالي",
+    "count": 1,
+    "page": 7,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Head",
+    "ar": "رأس"
+   },
+   {
+    "en": "Ear",
+    "ar": "أذن"
+   },
+   {
+    "en": "Eye",
+    "ar": "عين"
+   },
+   {
+    "en": "Nose",
+    "ar": "أنف"
+   },
+   {
+    "en": "Mouth",
+    "ar": "فم"
+   },
+   {
+    "en": "Neck",
+    "ar": "رقبة"
+   },
+   {
+    "en": "thin",
+    "ar": "نحيف"
+   },
+   {
+    "en": "strong",
+    "ar": "قوي"
+   },
+   {
+    "en": "short",
+    "ar": "قصير"
+   },
+   {
+    "en": "big",
+    "ar": "كبير"
+   },
+   {
+    "en": "small",
+    "ar": "صغير"
+   },
+   {
+    "en": "long",
+    "ar": "طويل"
+   }
+  ],
+  "story": "I draw a monster. Its name is Blaze. It has a big body. It is five years old. It has blue eyes. It has two big ears. It has one big mouth and two short legs. Do you like my monster?",
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "page": 1,
+    "interactive": false,
+    "note": "بنك كلمات + صورة وجه: يتكتب كل اسم عضو في مكانه. الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "Head · Ear · Eye · Nose · Mouth · Neck — ضع كل كلمة في مكانها على صورة الوجه",
+      "options": [],
+      "answer": "Eye / Head / Ear / Mouth / Neck / Nose"
+     }
+    ],
+    "content": [
+     {
+      "q": "Head · Ear · Eye · Nose · Mouth · Neck — ضع كل كلمة في مكانها على صورة الوجه",
+      "options": [],
+      "answer": "Eye / Head / Ear / Mouth / Neck / Nose"
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 1,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. We (have - has) two ears.",
+      "options": [
+       "have",
+       "has"
+      ],
+      "answer": "have"
+     },
+     {
+      "q": "2. I (have - has) a small mouth.",
+      "options": [
+       "have",
+       "has"
+      ],
+      "answer": "have"
+     },
+     {
+      "q": "3. (Do - Does) I have brown eyes?",
+      "options": [
+       "Do",
+       "Does"
+      ],
+      "answer": "Do"
+     },
+     {
+      "q": "4. (Do - Does) we have long noses?",
+      "options": [
+       "Do",
+       "Does"
+      ],
+      "answer": "Do"
+     },
+     {
+      "q": "5. My friend (have - has) a short neck.",
+      "options": [
+       "have",
+       "has"
+      ],
+      "answer": "has"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. We (have - has) two ears.",
+      "options": [
+       "have",
+       "has"
+      ],
+      "answer": "have"
+     },
+     {
+      "q": "2. I (have - has) a small mouth.",
+      "options": [
+       "have",
+       "has"
+      ],
+      "answer": "have"
+     },
+     {
+      "q": "3. (Do - Does) I have brown eyes?",
+      "options": [
+       "Do",
+       "Does"
+      ],
+      "answer": "Do"
+     },
+     {
+      "q": "4. (Do - Does) we have long noses?",
+      "options": [
+       "Do",
+       "Does"
+      ],
+      "answer": "Do"
+     },
+     {
+      "q": "5. My friend (have - has) a short neck.",
+      "options": [
+       "have",
+       "has"
+      ],
+      "answer": "has"
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "page": 2,
+    "interactive": true,
+    "note": "بنك صفات: thin · strong · short · big · small · long — والإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "She (has - have) .......... neck.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "She has a long neck."
+     },
+     {
+      "q": "They (has - have) .......... arms.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "They have strong arms."
+     },
+     {
+      "q": "He (has - have) .......... body.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "He has a thin body."
+     },
+     {
+      "q": "The baby (has - have) .......... hands.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "The baby has small hands."
+     },
+     {
+      "q": "He (has - have) one .......... ear and one small ear.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "He has one big ear and one small ear."
+     },
+     {
+      "q": "The dog (has - have) .......... legs.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "The dog has short legs."
+     }
+    ],
+    "content": [
+     {
+      "q": "She (has - have) .......... neck.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "She has a long neck."
+     },
+     {
+      "q": "They (has - have) .......... arms.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "They have strong arms."
+     },
+     {
+      "q": "He (has - have) .......... body.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "He has a thin body."
+     },
+     {
+      "q": "The baby (has - have) .......... hands.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "The baby has small hands."
+     },
+     {
+      "q": "He (has - have) one .......... ear and one small ear.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "He has one big ear and one small ear."
+     },
+     {
+      "q": "The dog (has - have) .......... legs.",
+      "options": [
+       "has",
+       "have"
+      ],
+      "answer": "The dog has short legs."
+     }
+    ]
+   },
+   {
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. Does it have a big body?",
+      "options": [],
+      "answer": "Yes, it has a big body."
+     },
+     {
+      "q": "2. What color are the monster's eyes?",
+      "options": [],
+      "answer": "Its eyes are blue."
+     },
+     {
+      "q": "3. Does it have small ears?",
+      "options": [],
+      "answer": "No, it has big ears."
+     },
+     {
+      "q": "4. Does it have a big mouth?",
+      "options": [],
+      "answer": "Yes, it has a big mouth."
+     },
+     {
+      "q": "5. Does it have long or short legs?",
+      "options": [],
+      "answer": "Yes, it has short legs."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. Does it have a big body?",
+      "options": [],
+      "answer": "Yes, it has a big body."
+     },
+     {
+      "q": "2. What color are the monster's eyes?",
+      "options": [],
+      "answer": "Its eyes are blue."
+     },
+     {
+      "q": "3. Does it have small ears?",
+      "options": [],
+      "answer": "No, it has big ears."
+     },
+     {
+      "q": "4. Does it have a big mouth?",
+      "options": [],
+      "answer": "Yes, it has a big mouth."
+     },
+     {
+      "q": "5. Does it have long or short legs?",
+      "options": [],
+      "answer": "Yes, it has short legs."
+     }
+    ]
+   },
+   {
+    "title_ar": "حل واجب حلقة ٢",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب بيحل واجب الحلقة السابقة هنا — الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "My mother .......... (chef). / She .......... (36) ..........",
+      "options": [],
+      "answer": "My mother is a chef. She is 36 years old."
+     },
+     {
+      "q": "My sisters .......... (students). / They .......... (7) ..........",
+      "options": [],
+      "answer": "My sisters are students. They are 7 years old."
+     },
+     {
+      "q": "My brother .......... (baby). / He .......... (1 month) ..........",
+      "options": [],
+      "answer": "My brother is a baby. He is 1 month old."
+     }
+    ],
+    "content": [
+     {
+      "q": "My mother .......... (chef). / She .......... (36) ..........",
+      "options": [],
+      "answer": "My mother is a chef. She is 36 years old."
+     },
+     {
+      "q": "My sisters .......... (students). / They .......... (7) ..........",
+      "options": [],
+      "answer": "My sisters are students. They are 7 years old."
+     },
+     {
+      "q": "My brother .......... (baby). / He .......... (1 month) ..........",
+      "options": [],
+      "answer": "My brother is a baby. He is 1 month old."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٤ حوارات بفراغات (have/has + صفة + رد) — مفيش إجابات مطبوعة.",
+    "items": [
+     {
+      "q": "Does he .......... a long ..........? / Yes, he .......... a long nose.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he .......... brown eyes? / No, he .......... blue eyes.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he .......... strong ..........? / .........., he .......... strong ..........",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he .......... small head? / No, he .......... bid head.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Does he .......... a long ..........? / Yes, he .......... a long nose.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he .......... brown eyes? / No, he .......... blue eyes.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he .......... strong ..........? / .........., he .......... strong ..........",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he .......... small head? / No, he .......... bid head.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تجمع الأفكار",
+    "page": 5,
+    "interactive": true,
+    "note": "أسئلة على صور الكتاب؛ الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "Is someone in her family tall?",
+      "options": [],
+      "answer": "Yes, her brother is tall."
+     },
+     {
+      "q": "Does the baby have a big nose?",
+      "options": [],
+      "answer": "No, the baby has a small nose."
+     },
+     {
+      "q": "Does her father have strong arms?",
+      "options": [],
+      "answer": "Yes, her father has strong arms. / No, her father has normal arms."
+     }
+    ],
+    "content": [
+     {
+      "q": "Is someone in her family tall?",
+      "options": [],
+      "answer": "Yes, her brother is tall."
+     },
+     {
+      "q": "Does the baby have a big nose?",
+      "options": [],
+      "answer": "No, the baby has a small nose."
+     },
+     {
+      "q": "Does her father have strong arms?",
+      "options": [],
+      "answer": "Yes, her father has strong arms. / No, her father has normal arms."
+     }
+    ]
+   },
+   {
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "page": 5,
+    "interactive": false,
+    "note": "أسئلة شخصية للطالب، مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "Is someone in your family tall?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he have a big nose?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he have strong arms.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What color are his eyes?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Is someone in your family tall?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he have a big nose?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Does he have strong arms.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What color are his eyes?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة",
+    "page": 6,
+    "interactive": false,
+    "note": "موضوع نموذجي بعناوين: المقدمة · الاسم · العمر · التفاصيل · الاستنتاج، وبعده «جزء خاص» ببيانات الطالب.",
+    "items": [
+     {
+      "q": "I have a brother. His name is Tom. He is 29 years old. He is tall. He has a small nose and small ears, but he has strong arms. Do you have a brother or sister?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "جزء خاص: أكتب الموضوع ببياناتك — Intro · Name · Age · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "I have a brother. His name is Tom. He is 29 years old. He is tall. He has a small nose and small ears, but he has strong arms. Do you have a brother or sister?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "جزء خاص: أكتب الموضوع ببياناتك — Intro · Name · Age · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "اليوم التالي",
+    "page": 7,
+    "interactive": false,
+    "note": "كتابة الموضوع كاملًا ببيانات الطالب. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Name · Age · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Name · Age · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "هل أنا لدي كذا؟ Do I have ...?"
+   },
+   {
+    "note": "One يدل على مفرد · أي رقم أكبر يدل على جمع · حتى لو Zero"
+   },
+   {
+    "note": "It للدلالة على شيء غير عاقل · أحيانًا نقول على الشيء He/she للدلالة على الألفة"
+   },
+   {
+    "note": "نضع comma (فاصلة) بعد Yes / no"
+   },
+   {
+    "note": "هل هناك شخص ....؟ Is someone ....?"
+   },
+   {
+    "note": "but أداة ربط بين جملتين · الربط المستقل: يجب وضع comma قبل but (مثال: He is poor, but he is happy.)"
+   },
+   {
+    "note": "النوع الأخر: He is poor but happy. (لاحظ أننا لا نضع comma لأنها جملة غير مستقلة)"
+   },
+   {
+    "note": "أعطيني واحدة مانجو أو واحدة موز. Give me a mango or banana. (لاحظ أننا لا نضع a قبل banana هنا)"
+   },
+   {
+    "note": "صفحة الطالب: «اكتب ملاحظاتك أو الأخطاء التي وقعت فيها لكي لا تقع فيها مرة أخرى»"
+   }
+  ],
+  "answers_note": "صفحة The Answers فيها إجابات الصورة والـMCQ والفراغات وأسئلة الكتابة النموذجية وتجمع الأفكار، وإجابات واجب الحلقة السابقة — كلها منقولة. Homework الحالي والجزء الخاص وكتابة الموضوع مفيهمش إجابات.",
+  "image_note": "مفيش كروت صور؛ الكتاب فيه صورة وجه وصور توضيحية مطبوعة.",
+  "notes": [
+   "writing-2 = حلقة ٣ في الكتاب (الملف بيبدأ من حلقة ٢).",
+   "الملاحظة المطبوعة فيها خطأ إملائي: «bid head» في آخر سطر Homework — اتنقلت زي ما هي.",
+   "سؤال ٥ في أسئلة الكتابة النموذجية إجابته في الكتاب «Yes, it has short legs.» للسؤال «Does it have long or short legs?» — منقولة زي ما هي.",
+   "الترجمات العربية للكلمات من عندنا."
+  ]
+ },
+ "writing-3": {
+  "course": "الكتابة",
+  "course_key": "writing",
+  "n": 3,
+  "book_pages": [
+   17,
+   24
+  ],
+  "episode_pages": [
+   1,
+   8
+  ],
+  "pdf_pages": [
+   17,
+   24
+  ],
+  "video": {
+   "videoId": "V-1rQdUcipE",
+   "url": "https://www.youtube.com/watch?v=V-1rQdUcipE",
+   "title": "تعلم كتابة موضوع تعبير باللغة الإنجليزية : كورس الكتابة المستوى الأول 3"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات الدرس",
+    "count": 12,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد في الهامش",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "count": 6,
+    "page": 2,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "الكتابة النموذجية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "count": 5,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "حل واجب حلقة ٣",
+    "count": 4,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تجمع الأفكار",
+    "count": 3,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "count": 3,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة",
+    "count": 2,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "اليوم التالي",
+    "count": 1,
+    "page": 7,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Red",
+    "ar": "أحمر"
+   },
+   {
+    "en": "Orange",
+    "ar": "برتقالي"
+   },
+   {
+    "en": "Yellow",
+    "ar": "أصفر"
+   },
+   {
+    "en": "Green",
+    "ar": "أخضر"
+   },
+   {
+    "en": "Blue",
+    "ar": "أزرق"
+   },
+   {
+    "en": "Brown",
+    "ar": "بني"
+   },
+   {
+    "en": "circle",
+    "ar": "دائرة"
+   },
+   {
+    "en": "rectangle",
+    "ar": "مستطيل"
+   },
+   {
+    "en": "square",
+    "ar": "مربع"
+   },
+   {
+    "en": "triangle",
+    "ar": "مثلث"
+   },
+   {
+    "en": "stars",
+    "ar": "نجوم"
+   },
+   {
+    "en": "hearts",
+    "ar": "قلوب"
+   }
+  ],
+  "story": "I have a painting of a toy robot. It is my favorite painting. It's blue, yellow, and black. It's made of squares and triangles. Its head is a square. It is blue. I like my toy robot painting!",
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "page": 1,
+    "interactive": false,
+    "note": "بنك ألوان + صورة ولد: يتكتب لون كل جزء في مكانه. الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "Red · Orange · Yellow · Green · Blue · Brown — ضع لون كل جزء في مكانه على الصورة",
+      "options": [],
+      "answer": "Yellow (sun) / Brown (hair) / Red (hand) / Green (grass) / Blue (pants) / Orange (shirt)"
+     }
+    ],
+    "content": [
+     {
+      "q": "Red · Orange · Yellow · Green · Blue · Brown — ضع لون كل جزء في مكانه على الصورة",
+      "options": [],
+      "answer": "Yellow (sun) / Brown (hair) / Red (hand) / Green (grass) / Blue (pants) / Orange (shirt)"
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 1,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. The (sun - suns) is yellow.",
+      "options": [
+       "sun",
+       "suns"
+      ],
+      "answer": "sun"
+     },
+     {
+      "q": "2. His (hair - hairs) is brown.",
+      "options": [
+       "hair",
+       "hairs"
+      ],
+      "answer": "hair"
+     },
+     {
+      "q": "3. The (cloud - clouds) is blue?",
+      "options": [
+       "cloud",
+       "clouds"
+      ],
+      "answer": "cloud"
+     },
+     {
+      "q": "4. The (grass - grasses) is green?",
+      "options": [
+       "grass",
+       "grasses"
+      ],
+      "answer": "grass"
+     },
+     {
+      "q": "5. His (hand - hands) are blue and red.",
+      "options": [
+       "hand",
+       "hands"
+      ],
+      "answer": "hands"
+     },
+     {
+      "q": "6. What (color - colors) are on his face.",
+      "options": [
+       "color",
+       "colors"
+      ],
+      "answer": "colors"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. The (sun - suns) is yellow.",
+      "options": [
+       "sun",
+       "suns"
+      ],
+      "answer": "sun"
+     },
+     {
+      "q": "2. His (hair - hairs) is brown.",
+      "options": [
+       "hair",
+       "hairs"
+      ],
+      "answer": "hair"
+     },
+     {
+      "q": "3. The (cloud - clouds) is blue?",
+      "options": [
+       "cloud",
+       "clouds"
+      ],
+      "answer": "cloud"
+     },
+     {
+      "q": "4. The (grass - grasses) is green?",
+      "options": [
+       "grass",
+       "grasses"
+      ],
+      "answer": "grass"
+     },
+     {
+      "q": "5. His (hand - hands) are blue and red.",
+      "options": [
+       "hand",
+       "hands"
+      ],
+      "answer": "hands"
+     },
+     {
+      "q": "6. What (color - colors) are on his face.",
+      "options": [
+       "color",
+       "colors"
+      ],
+      "answer": "colors"
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "page": 2,
+    "interactive": true,
+    "note": "بنك أشكال: circle · rectangle · square · triangle · stars · hearts — والإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "The notebook is (red - black) ..........",
+      "options": [
+       "red",
+       "black"
+      ],
+      "answer": "The notebook is a red rectangle."
+     },
+     {
+      "q": "The donut is (green - pink) ..........",
+      "options": [
+       "green",
+       "pink"
+      ],
+      "answer": "The donut is a pink circle."
+     },
+     {
+      "q": "Her (sunglass - sunglasses) have two yellow ..........",
+      "options": [
+       "sunglass",
+       "sunglasses"
+      ],
+      "answer": "Her sunglasses have two yellow stars."
+     },
+     {
+      "q": "The (balloon - balloons) are red ..........",
+      "options": [
+       "balloon",
+       "balloons"
+      ],
+      "answer": "The balloons are red hearts."
+     },
+     {
+      "q": "The (paper - papers) is an orange ..........",
+      "options": [
+       "paper",
+       "papers"
+      ],
+      "answer": "The paper is an orange square."
+     },
+     {
+      "q": "My (ruler - rulers) is a green ..........",
+      "options": [
+       "ruler",
+       "rulers"
+      ],
+      "answer": "My ruler is a green triangle."
+     }
+    ],
+    "content": [
+     {
+      "q": "The notebook is (red - black) ..........",
+      "options": [
+       "red",
+       "black"
+      ],
+      "answer": "The notebook is a red rectangle."
+     },
+     {
+      "q": "The donut is (green - pink) ..........",
+      "options": [
+       "green",
+       "pink"
+      ],
+      "answer": "The donut is a pink circle."
+     },
+     {
+      "q": "Her (sunglass - sunglasses) have two yellow ..........",
+      "options": [
+       "sunglass",
+       "sunglasses"
+      ],
+      "answer": "Her sunglasses have two yellow stars."
+     },
+     {
+      "q": "The (balloon - balloons) are red ..........",
+      "options": [
+       "balloon",
+       "balloons"
+      ],
+      "answer": "The balloons are red hearts."
+     },
+     {
+      "q": "The (paper - papers) is an orange ..........",
+      "options": [
+       "paper",
+       "papers"
+      ],
+      "answer": "The paper is an orange square."
+     },
+     {
+      "q": "My (ruler - rulers) is a green ..........",
+      "options": [
+       "ruler",
+       "rulers"
+      ],
+      "answer": "My ruler is a green triangle."
+     }
+    ]
+   },
+   {
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers (وفيها أكتر من صيغة للإجابة الأولى).",
+    "items": [
+     {
+      "q": "1. What does he have?",
+      "options": [],
+      "answer": "He has a drawing. / He has a toy robot drawing. / He has a drawing of a toy robot."
+     },
+     {
+      "q": "2. What colors are in the drawing?",
+      "options": [],
+      "answer": "Blue, yellow and black are in it."
+     },
+     {
+      "q": "3. What shapes are in the drawing?",
+      "options": [],
+      "answer": "Squares and triangles are in it."
+     },
+     {
+      "q": "4. What shape is its head?",
+      "options": [],
+      "answer": "Its head is a square."
+     },
+     {
+      "q": "5. What color is its head?",
+      "options": [],
+      "answer": "Its head is blue."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. What does he have?",
+      "options": [],
+      "answer": "He has a drawing. / He has a toy robot drawing. / He has a drawing of a toy robot."
+     },
+     {
+      "q": "2. What colors are in the drawing?",
+      "options": [],
+      "answer": "Blue, yellow and black are in it."
+     },
+     {
+      "q": "3. What shapes are in the drawing?",
+      "options": [],
+      "answer": "Squares and triangles are in it."
+     },
+     {
+      "q": "4. What shape is its head?",
+      "options": [],
+      "answer": "Its head is a square."
+     },
+     {
+      "q": "5. What color is its head?",
+      "options": [],
+      "answer": "Its head is blue."
+     }
+    ]
+   },
+   {
+    "title_ar": "حل واجب حلقة ٣",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب بيحل واجب الحلقة السابقة هنا. آخر إجابة مطبوعة «No, he has a bid head.» — السطر في الكتاب غير مفهوم (سطر مكسور) فمتقيّمش كإجابة.",
+    "items": [
+     {
+      "q": "Does he have a long nose?",
+      "options": [],
+      "answer": "Yes, he has a long nose."
+     },
+     {
+      "q": "Does he have brown eyes?",
+      "options": [],
+      "answer": "No, he has blue eyes."
+     },
+     {
+      "q": "Does he have strong legs?",
+      "options": [],
+      "answer": null,
+      "note": "الكتاب مطبوع فيه «No, he has strong legs.» — تناقض: السؤال بـ Does والإجابة بتأكد نفس الصفة اللي السؤال بينفيها. مفيش إجابة صحيحة مطبوعة، فمتحسبش.",
+      "interactive": false
+     },
+     {
+      "q": "Does he have a small head?",
+      "options": [],
+      "answer": null,
+      "note": "الكتاب مطبوع فيه «No, he has a bid head.» والسطر غير مفهوم — مش إجابة، فمتحسبش صح ولا غلط.",
+      "interactive": false
+     }
+    ],
+    "content": [
+     {
+      "q": "Does he have a long nose?",
+      "options": [],
+      "answer": "Yes, he has a long nose."
+     },
+     {
+      "q": "Does he have brown eyes?",
+      "options": [],
+      "answer": "No, he has blue eyes."
+     },
+     {
+      "q": "Does he have strong legs?",
+      "options": [],
+      "answer": "No, he has strong legs."
+     },
+     {
+      "q": "Does he have a small head?",
+      "options": [],
+      "answer": "No, he has a bid head. — السطر غير مفهوم في الكتاب"
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٣ جمل بفراغات مع بنك كلمات مطبوع لكل جملة — مفيش إجابات.",
+    "items": [
+     {
+      "q": "I have .......... cookie. It's .......... and white. (star - heart - brown - a heart - a brown)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "I have .......... cat. It's eyes are .......... . (yellow - gray - green - a gray - a green)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "She has many .......... . They are .......... . (a balloons - star - a star - stars - balloons)",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "I have .......... cookie. It's .......... and white. (star - heart - brown - a heart - a brown)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "I have .......... cat. It's eyes are .......... . (yellow - gray - green - a gray - a green)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "She has many .......... . They are .......... . (a balloons - star - a star - stars - balloons)",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تجمع الأفكار",
+    "page": 5,
+    "interactive": true,
+    "note": "إجابات الكتاب مطبوعة كأمثلة في The Answers.",
+    "items": [
+     {
+      "q": "What is your favorite painting of?",
+      "options": [],
+      "answer": "My favorite painting is of my family. / My favorite painting is of some trees."
+     },
+     {
+      "q": "What colors are in your painting?",
+      "options": [],
+      "answer": "Yellow, purple, and green are in it."
+     },
+     {
+      "q": "What shapes are in your painting?",
+      "options": [],
+      "answer": "Rectangles, ovals and hearts are in it."
+     }
+    ],
+    "content": [
+     {
+      "q": "What is your favorite painting of?",
+      "options": [],
+      "answer": "My favorite painting is of my family. / My favorite painting is of some trees."
+     },
+     {
+      "q": "What colors are in your painting?",
+      "options": [],
+      "answer": "Yellow, purple, and green are in it."
+     },
+     {
+      "q": "What shapes are in your painting?",
+      "options": [],
+      "answer": "Rectangles, ovals and hearts are in it."
+     }
+    ]
+   },
+   {
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "page": 5,
+    "interactive": false,
+    "note": "أسئلة شخصية للطالب، مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "What is your favorite painting of?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What colors are in your painting?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What shapes are in your painting?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "What is your favorite painting of?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What colors are in your painting?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What shapes are in your painting?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة",
+    "page": 6,
+    "interactive": false,
+    "note": "موضوع نموذجي بعناوين: المقدمة · الألوان · الأشكال · التفاصيل · الاستنتاج، وبعده «جزء خاص» ببيانات الطالب.",
+    "items": [
+     {
+      "q": "I like to paint pictures. My favorite painting is of my house. Green, yellow, and blue are in it. Triangles, squares, and rectangles are in it. My house is a triangle and square. It is brown. I like the painting of my house.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "جزء خاص: أكتب الموضوع ببياناتك — Intro · Colors · Shapes · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "I like to paint pictures. My favorite painting is of my house. Green, yellow, and blue are in it. Triangles, squares, and rectangles are in it. My house is a triangle and square. It is brown. I like the painting of my house.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "جزء خاص: أكتب الموضوع ببياناتك — Intro · Colors · Shapes · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "اليوم التالي",
+    "page": 7,
+    "interactive": false,
+    "note": "كتابة الموضوع كاملًا ببيانات الطالب. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Colors · Shapes · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Colors · Shapes · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "(أختر) am/is/are: لما يكون المعنى «عبارة عن كذا» أو «يكون كذا»"
+   },
+   {
+    "note": "(has/have): لما يكون المعنى «لدي / لديه»"
+   },
+   {
+    "note": "شكل بيضوي oval"
+   },
+   {
+    "note": "كذا وكذا يكونوا فيها ... are in it."
+   },
+   {
+    "note": "للسؤال على شكل شيء: What shape is its ..."
+   },
+   {
+    "note": "drawing = رسمة بالقلم الرصاص أو بالألوان · painting = رسمة بالفرشاة"
+   },
+   {
+    "note": "and: أداة ربط تربط بين جملتين أو بين القوائم"
+   },
+   {
+    "note": "الربط بين الجملتين: يجب وضع comma قبل and"
+   },
+   {
+    "note": "الربط بين القوائم: يمكن أن تضع comma قبل and أو لا تضعها (اختياري)"
+   },
+   {
+    "note": "صفحة الطالب: «اكتب ملاحظاتك أو الأخطاء التي وقعت فيها لكي لا تقع فيها مرة أخرى»"
+   }
+  ],
+  "answers_note": "صفحة The Answers فيها إجابات الصورة والـMCQ والفراغات وأسئلة الكتابة النموذجية، وإجابات واجب الحلقة السابقة — منقولة. Homework والجزء الخاص وكتابة الموضوع مفيهمش إجابات. إجابة «Does he have a small head?» مطبوعة «No, he has a bid head.» وهي سطر مكسور غير مفهوم — متقيّمش.",
+  "image_note": "مفيش كروت صور؛ الكتاب فيه صورة ولد وصور أشكال مطبوعة.",
+  "notes": [
+   "writing-3 = حلقة ٤ في الكتاب (الملف بيبدأ من حلقة ٢).",
+   "سطر غير مفهوم في الكتاب: «No, he has a bid head.» — اتنقل مع تنويه، وميقيّمش كإجابة.",
+   "سؤال ٣ في «حل واجب حلقة ٣»: السؤال «Does he have strong legs?» والإجابة المطبوعة «No, he has strong legs.» — متناقضة في الكتاب، منقولة زي ما هي.",
+   "الترجمات العربية للكلمات من عندنا."
+  ]
+ },
+ "writing-4": {
+  "course": "الكتابة",
+  "course_key": "writing",
+  "n": 4,
+  "book_pages": [
+   25,
+   32
+  ],
+  "episode_pages": [
+   1,
+   8
+  ],
+  "pdf_pages": [
+   25,
+   32
+  ],
+  "video": {
+   "videoId": "fAy1pJwUOYU",
+   "url": "https://www.youtube.com/watch?v=fAy1pJwUOYU",
+   "title": "تعلم كتابة موضوع تعبير باللغة الإنجليزية: كورس الكتابة المستوى الأول 4"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات الدرس",
+    "count": 12,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد في الهامش",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "count": 6,
+    "page": 2,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "الكتابة النموذجية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "count": 5,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "حل واجب حلقة ٤",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تجمع الأفكار",
+    "count": 3,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "count": 3,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة",
+    "count": 2,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "اليوم التالي",
+    "count": 1,
+    "page": 7,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Shirt",
+    "ar": "قميص"
+   },
+   {
+    "en": "Pants",
+    "ar": "بنطلون"
+   },
+   {
+    "en": "Skirt",
+    "ar": "جيبة"
+   },
+   {
+    "en": "Dress",
+    "ar": "فستان"
+   },
+   {
+    "en": "Shorts",
+    "ar": "شورت"
+   },
+   {
+    "en": "Coat",
+    "ar": "بالطو"
+   },
+   {
+    "en": "buying",
+    "ar": "يشتري"
+   },
+   {
+    "en": "putting",
+    "ar": "يضع"
+   },
+   {
+    "en": "opening",
+    "ar": "يفتح"
+   },
+   {
+    "en": "wearing",
+    "ar": "يرتدي"
+   },
+   {
+    "en": "looking",
+    "ar": "ينظر"
+   },
+   {
+    "en": "taking",
+    "ar": "يأخذ"
+   }
+  ],
+  "story": "I have a sister named Julie. She is going to a birthday party today. Do you like parties? Julie does. She is wearing a new dress. It is pink. She is also wearing pink shoes. They look good with her headband. Julie likes her pink clothes today.",
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "page": 1,
+    "interactive": false,
+    "note": "بنك ملابس + صورة ٤ أطفال: يتكتب اسم القطعة في مكانها. الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "Shirt · Pants · Skirt · Dress · Shorts · Coat — ضع كل كلمة في مكانها على الصورة",
+      "options": [],
+      "answer": "Dress (Me) / Coat (Caleb) / Shirt (Joey) / Pants / Shorts / Skirt (Megan)"
+     }
+    ],
+    "content": [
+     {
+      "q": "Shirt · Pants · Skirt · Dress · Shorts · Coat — ضع كل كلمة في مكانها على الصورة",
+      "options": [],
+      "answer": "Dress (Me) / Coat (Caleb) / Shirt (Joey) / Pants / Shorts / Skirt (Megan)"
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 1,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. Joey (is wear - is wearing) shorts.",
+      "options": [
+       "is wear",
+       "is wearing"
+      ],
+      "answer": "is wearing"
+     },
+     {
+      "q": "2. Caleb (is wears - is wearing) pants.",
+      "options": [
+       "is wears",
+       "is wearing"
+      ],
+      "answer": "is wearing"
+     },
+     {
+      "q": "3. Megan (is - are) wearing a skirt.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "4. I (is - am) wearing a purple dress.",
+      "options": [
+       "is",
+       "am"
+      ],
+      "answer": "am"
+     },
+     {
+      "q": "5. Caleb (is - are) wearing a gray coat.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "6. Joey and Megan (is - are) wearing shirts.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. Joey (is wear - is wearing) shorts.",
+      "options": [
+       "is wear",
+       "is wearing"
+      ],
+      "answer": "is wearing"
+     },
+     {
+      "q": "2. Caleb (is wears - is wearing) pants.",
+      "options": [
+       "is wears",
+       "is wearing"
+      ],
+      "answer": "is wearing"
+     },
+     {
+      "q": "3. Megan (is - are) wearing a skirt.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "4. I (is - am) wearing a purple dress.",
+      "options": [
+       "is",
+       "am"
+      ],
+      "answer": "am"
+     },
+     {
+      "q": "5. Caleb (is - are) wearing a gray coat.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "is"
+     },
+     {
+      "q": "6. Joey and Megan (is - are) wearing shirts.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "are"
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "page": 2,
+    "interactive": true,
+    "note": "بنك أفعال: buying · putting · opening · wearing · looking · taking — والإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "They (is - are) .......... presents.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "They are opening presents."
+     },
+     {
+      "q": "He (am - is) .......... on his pants.",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "He is putting on his pants."
+     },
+     {
+      "q": "She (is - are) .......... at the dress.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "She is looking at the dress."
+     },
+     {
+      "q": "He (is - are) .......... new shoes.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "He is buying new shoes."
+     },
+     {
+      "q": "He (am - is) .......... off his hat.",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "He is taking off his hat."
+     },
+     {
+      "q": "She (am - is) .......... a big skirt.",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "She is wearing a big skirt."
+     }
+    ],
+    "content": [
+     {
+      "q": "They (is - are) .......... presents.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "They are opening presents."
+     },
+     {
+      "q": "He (am - is) .......... on his pants.",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "He is putting on his pants."
+     },
+     {
+      "q": "She (is - are) .......... at the dress.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "She is looking at the dress."
+     },
+     {
+      "q": "He (is - are) .......... new shoes.",
+      "options": [
+       "is",
+       "are"
+      ],
+      "answer": "He is buying new shoes."
+     },
+     {
+      "q": "He (am - is) .......... off his hat.",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "He is taking off his hat."
+     },
+     {
+      "q": "She (am - is) .......... a big skirt.",
+      "options": [
+       "am",
+       "is"
+      ],
+      "answer": "She is wearing a big skirt."
+     }
+    ]
+   },
+   {
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. What is Julie doing today?",
+      "options": [],
+      "answer": "She is going to a party today."
+     },
+     {
+      "q": "2. What is she wearing?",
+      "options": [],
+      "answer": "She is wearing a new dress."
+     },
+     {
+      "q": "3. What color of shoes is she wearing?",
+      "options": [],
+      "answer": "She is wearing pink shoes."
+     },
+     {
+      "q": "4. What is she wearing on her head?",
+      "options": [],
+      "answer": "She is wearing a headband."
+     },
+     {
+      "q": "5. What do her shoes look good with?",
+      "options": [],
+      "answer": "Her shoes look good with her headband."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. What is Julie doing today?",
+      "options": [],
+      "answer": "She is going to a party today."
+     },
+     {
+      "q": "2. What is she wearing?",
+      "options": [],
+      "answer": "She is wearing a new dress."
+     },
+     {
+      "q": "3. What color of shoes is she wearing?",
+      "options": [],
+      "answer": "She is wearing pink shoes."
+     },
+     {
+      "q": "4. What is she wearing on her head?",
+      "options": [],
+      "answer": "She is wearing a headband."
+     },
+     {
+      "q": "5. What do her shoes look good with?",
+      "options": [],
+      "answer": "Her shoes look good with her headband."
+     }
+    ]
+   },
+   {
+    "title_ar": "حل واجب حلقة ٤",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب بيحل واجب الحلقة السابقة هنا — الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "I have .......... cookie. It's .......... and white.",
+      "options": [],
+      "answer": "I have a heart cookie. It's brown and white."
+     },
+     {
+      "q": "I have .......... cat. It's eyes are .......... .",
+      "options": [],
+      "answer": "I have a gray cat. It's eyes are green."
+     },
+     {
+      "q": "She has many .......... . They are .......... .",
+      "options": [],
+      "answer": "She has many balloons. They are stars."
+     }
+    ],
+    "content": [
+     {
+      "q": "I have .......... cookie. It's .......... and white.",
+      "options": [],
+      "answer": "I have a heart cookie. It's brown and white."
+     },
+     {
+      "q": "I have .......... cat. It's eyes are .......... .",
+      "options": [],
+      "answer": "I have a gray cat. It's eyes are green."
+     },
+     {
+      "q": "She has many .......... . They are .......... .",
+      "options": [],
+      "answer": "She has many balloons. They are stars."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٣ أسئلة عن الملابس والألوان — مفيش إجابات مطبوعة.",
+    "items": [
+     {
+      "q": "She is .......... .......... shirt? / It is .......... . (color)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He is .......... .......... coat? / It is .......... and .......... . (color)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He is .......... .......... his shoes? / They are .......... and .......... . (color)",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "She is .......... .......... shirt? / It is .......... . (color)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He is .......... .......... coat? / It is .......... and .......... . (color)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He is .......... .......... his shoes? / They are .......... and .......... . (color)",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تجمع الأفكار",
+    "page": 5,
+    "interactive": true,
+    "note": "إجابات الكتاب مطبوعة كأمثلة في The Answers.",
+    "items": [
+     {
+      "q": "What are you wearing today?",
+      "options": [],
+      "answer": "I'm wearing a dark green sweater, blue scarf, a pair of gray pants and a pair of brown shoes."
+     },
+     {
+      "q": "What color is your favorite shirt?",
+      "options": [],
+      "answer": "My favorite shirt is blue. / I really like my blue shirt. / I don't really have a favorite shirt."
+     },
+     {
+      "q": "What looks good with your blue shirt?",
+      "options": [],
+      "answer": "It looks good with my brown pants. / It doesn't look good with anything."
+     }
+    ],
+    "content": [
+     {
+      "q": "What are you wearing today?",
+      "options": [],
+      "answer": "I'm wearing a dark green sweater, blue scarf, a pair of gray pants and a pair of brown shoes."
+     },
+     {
+      "q": "What color is your favorite shirt?",
+      "options": [],
+      "answer": "My favorite shirt is blue. / I really like my blue shirt. / I don't really have a favorite shirt."
+     },
+     {
+      "q": "What looks good with your blue shirt?",
+      "options": [],
+      "answer": "It looks good with my brown pants. / It doesn't look good with anything."
+     }
+    ]
+   },
+   {
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "page": 5,
+    "interactive": false,
+    "note": "أسئلة شخصية للطالب، مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "What are you wearing today?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What color is your favorite shirt?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What looks good with your blue shirt?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "What are you wearing today?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What color is your favorite shirt?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What looks good with your blue shirt?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة",
+    "page": 6,
+    "interactive": false,
+    "note": "موضوع نموذجي بعناوين: المقدمة · ما أرتدي الآن · الملابس المفضلة · النتيجة/الاستنتاج، وبعده «جزء خاص» ببيانات الطالب.",
+    "items": [
+     {
+      "q": "Do you like your clothes today? I like my clothes today. What are you wearing? / What color are your clothes? I am wearing pants and a shirt now. My pants are blue, and my shirt is orange. Are you wearing your favorite clothes? I'm wearing my favorite shirt. It looks good with my sunglasses. My clothes are cut. My clothes are smart. Do you like my clothes? / What are you wearing today?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "جزء خاص: أكتب الموضوع ببياناتك — Intro · Wearing Now · Favorite Clothes · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Do you like your clothes today? I like my clothes today. What are you wearing? / What color are your clothes? I am wearing pants and a shirt now. My pants are blue, and my shirt is orange. Are you wearing your favorite clothes? I'm wearing my favorite shirt. It looks good with my sunglasses. My clothes are cut. My clothes are smart. Do you like my clothes? / What are you wearing today?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "جزء خاص: أكتب الموضوع ببياناتك — Intro · Wearing Now · Favorite Clothes · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "اليوم التالي",
+    "page": 7,
+    "interactive": false,
+    "note": "كتابة الموضوع كاملًا ببيانات الطالب. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Wearing Now · Favorite Clothes · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Wearing Now · Favorite Clothes · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "a/an قبل الاسم المفرد"
+   },
+   {
+    "note": "Do you have a brother or sister? هل لديك أخ أو أخت؟"
+   },
+   {
+    "note": "Put يضع · Put on يرتدي · Put off يأجل/يبطل · Take off ينزع/يخلع · Put on ≈ Wear"
+   },
+   {
+    "note": "أمثلة: I'm putting on my shoes. · I am wearing a hat. · I'm taking off my shirt."
+   },
+   {
+    "note": "Do you like parties? He does. — does تحل فعل الفعل الذي سُئل عنه أصلًا (He does = he likes parties)"
+   },
+   {
+    "note": "كذا لائق مع كذا ... look good with ... — مثال: These pants look good with this shirt."
+   },
+   {
+    "note": "Headband رباط الرأس (للرجال أو الست)"
+   },
+   {
+    "note": "Smart = stylish"
+   },
+   {
+    "note": "صفحة الطالب: «اكتب ملاحظاتك أو الأخطاء التي وقعت فيها لكي لا تقع فيها مرة أخرى»"
+   }
+  ],
+  "answers_note": "صفحة The Answers فيها إجابات الصورة والـMCQ والفراغات وأسئلة الكتابة النموذجية، وإجابات واجب الحلقة السابقة — منقولة. Homework والجزء الخاص وكتابة الموضوع مفيهمش إجابات.",
+  "image_note": "مفيش كروت صور؛ الكتاب فيه صورة ٤ أطفال وصور ملابس مطبوعة.",
+  "notes": [
+   "writing-4 = حلقة ٥ في الكتاب (الملف بيبدأ من حلقة ٢).",
+   "الكتاب مطبوع فيه «My clothes are cut.» في النموذج (المقصود على الأغلب cute) — اتنقل زي ما هو.",
+   "الترجمات العربية للكلمات من عندنا."
+  ]
+ },
+ "writing-5": {
+  "course": "الكتابة",
+  "course_key": "writing",
+  "n": 5,
+  "book_pages": [
+   33,
+   41
+  ],
+  "episode_pages": [
+   1,
+   9
+  ],
+  "pdf_pages": [
+   33,
+   41
+  ],
+  "video": {
+   "videoId": "EYZt-FW2EWo",
+   "url": "https://www.youtube.com/watch?v=EYZt-FW2EWo",
+   "title": "تعلم كتابة موضوع تعبير باللغة الإنجليزية: كورس الكتابة المستوى الأول 5"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات الدرس",
+    "count": 12,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد في الهامش",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "count": 6,
+    "page": 2,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "الكتابة النموذجية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "count": 5,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "حل واجب حلقة ٥",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تجمع الأفكار",
+    "count": 4,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "count": 4,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "count": 1,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "count": 4,
+    "page": 7,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "اليوم التالي",
+    "count": 1,
+    "page": 8,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Clock",
+    "ar": "ساعة (حائط)"
+   },
+   {
+    "en": "Soap",
+    "ar": "صابون"
+   },
+   {
+    "en": "Bed",
+    "ar": "سرير"
+   },
+   {
+    "en": "Towel",
+    "ar": "منشفة / فوطة"
+   },
+   {
+    "en": "Table",
+    "ar": "طاولة"
+   },
+   {
+    "en": "Sofa",
+    "ar": "كنبة"
+   },
+   {
+    "en": "bedroom",
+    "ar": "غرفة نوم"
+   },
+   {
+    "en": "kitchen",
+    "ar": "مطبخ"
+   },
+   {
+    "en": "living room",
+    "ar": "غرفة معيشة"
+   },
+   {
+    "en": "bathroom",
+    "ar": "حمام"
+   },
+   {
+    "en": "garage",
+    "ar": "جراج"
+   },
+   {
+    "en": "backyard",
+    "ar": "فناء خلفي"
+   }
+  ],
+  "story": "My family lives in a house. Our house has three bedrooms. We watch TV in the living room. We eat in the kitchen. My favorite room is my bedroom. I like to play video games in there. My brother, Luke, likes to play with me. Our house is a nice home.",
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "page": 1,
+    "interactive": false,
+    "note": "بنك: Clock · Soap · Bed · Towel · Table · Sofa — على صورة الحمام وغرفة المعيشة. الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "ضع الكلمات الستة في مكانها على الصورة",
+      "options": [],
+      "answer": "فوق: Towel (الحمام) · Clock (غرفة المعيشة) — تحت: Soap (الحمام) · Bed (غرفة النوم) · Table (غرفة المعيشة) · Sofa (غرفة المعيشة)"
+     }
+    ],
+    "content": [
+     {
+      "q": "ضع الكلمات الستة في مكانها على الصورة",
+      "options": [],
+      "answer": "فوق: Towel (الحمام) · Clock (غرفة المعيشة) — تحت: Soap (الحمام) · Bed (غرفة النوم) · Table (غرفة المعيشة) · Sofa (غرفة المعيشة)"
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 1,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. The table is (by - on) the sofa.",
+      "options": [
+       "by",
+       "on"
+      ],
+      "answer": "on"
+     },
+     {
+      "q": "2. The bed (in - on) the bedroom.",
+      "options": [
+       "in",
+       "on"
+      ],
+      "answer": "in"
+     },
+     {
+      "q": "3. The clock is (next to - on) the wall.",
+      "options": [
+       "next to",
+       "on"
+      ],
+      "answer": "on"
+     },
+     {
+      "q": "4. There is a sofa (by - under) the bed.",
+      "options": [
+       "by",
+       "under"
+      ],
+      "answer": "by"
+     },
+     {
+      "q": "5. There is soap (in - by) the bathroom.",
+      "options": [
+       "in",
+       "by"
+      ],
+      "answer": "in"
+     },
+     {
+      "q": "6. There is a towel (next to - under) the sink.",
+      "options": [
+       "next to",
+       "under"
+      ],
+      "answer": "next to"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. The table is (by - on) the sofa.",
+      "options": [
+       "by",
+       "on"
+      ],
+      "answer": "on"
+     },
+     {
+      "q": "2. The bed (in - on) the bedroom.",
+      "options": [
+       "in",
+       "on"
+      ],
+      "answer": "in"
+     },
+     {
+      "q": "3. The clock is (next to - on) the wall.",
+      "options": [
+       "next to",
+       "on"
+      ],
+      "answer": "on"
+     },
+     {
+      "q": "4. There is a sofa (by - under) the bed.",
+      "options": [
+       "by",
+       "under"
+      ],
+      "answer": "by"
+     },
+     {
+      "q": "5. There is soap (in - by) the bathroom.",
+      "options": [
+       "in",
+       "by"
+      ],
+      "answer": "in"
+     },
+     {
+      "q": "6. There is a towel (next to - under) the sink.",
+      "options": [
+       "next to",
+       "under"
+      ],
+      "answer": "next to"
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "page": 2,
+    "interactive": true,
+    "note": "بنك الغرف: bedroom · kitchen · living room · bathroom · garage · backyard — والإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "The sofa is (in - next to) the .......... .",
+      "options": [
+       "in",
+       "next to"
+      ],
+      "answer": "The sofa is in the living room."
+     },
+     {
+      "q": "There are towels (by - on) the bed. They are in the .......... .",
+      "options": [
+       "by",
+       "on"
+      ],
+      "answer": "There are towels on the bed. They are in the bedroom."
+     },
+     {
+      "q": "The towels are (next to - under) the soap. They are in the .......... .",
+      "options": [
+       "next to",
+       "under"
+      ],
+      "answer": "The towels are under the soap. They are in the bathroom."
+     },
+     {
+      "q": "The pool is (in - on) the .......... .",
+      "options": [
+       "in",
+       "on"
+      ],
+      "answer": "The pool is in the backyard."
+     },
+     {
+      "q": "The clock is (in - next to) the .......... .",
+      "options": [
+       "in",
+       "next to"
+      ],
+      "answer": "The clock is in the kitchen."
+     },
+     {
+      "q": "The car is (in - by) the .......... .",
+      "options": [
+       "in",
+       "by"
+      ],
+      "answer": "The car is in the garage."
+     }
+    ],
+    "content": [
+     {
+      "q": "The sofa is (in - next to) the .......... .",
+      "options": [
+       "in",
+       "next to"
+      ],
+      "answer": "The sofa is in the living room."
+     },
+     {
+      "q": "There are towels (by - on) the bed. They are in the .......... .",
+      "options": [
+       "by",
+       "on"
+      ],
+      "answer": "There are towels on the bed. They are in the bedroom."
+     },
+     {
+      "q": "The towels are (next to - under) the soap. They are in the .......... .",
+      "options": [
+       "next to",
+       "under"
+      ],
+      "answer": "The towels are under the soap. They are in the bathroom."
+     },
+     {
+      "q": "The pool is (in - on) the .......... .",
+      "options": [
+       "in",
+       "on"
+      ],
+      "answer": "The pool is in the backyard."
+     },
+     {
+      "q": "The clock is (in - next to) the .......... .",
+      "options": [
+       "in",
+       "next to"
+      ],
+      "answer": "The clock is in the kitchen."
+     },
+     {
+      "q": "The car is (in - by) the .......... .",
+      "options": [
+       "in",
+       "by"
+      ],
+      "answer": "The car is in the garage."
+     }
+    ]
+   },
+   {
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. How many bedrooms are there in his house?",
+      "options": [],
+      "answer": "There are three bedrooms. / There are three bedrooms in his house."
+     },
+     {
+      "q": "2. Where does his family watch TV?",
+      "options": [],
+      "answer": "They watch TV in the living room."
+     },
+     {
+      "q": "3. Where does his family eat.",
+      "options": [],
+      "answer": "They eat in the kitchen. / His family eats in the kitchen."
+     },
+     {
+      "q": "4. What is his favorite room?",
+      "options": [],
+      "answer": "His favorite room is his bedroom. / He likes his bedrooms."
+     },
+     {
+      "q": "5. What does he do in there?",
+      "options": [],
+      "answer": "He plays video games in there."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. How many bedrooms are there in his house?",
+      "options": [],
+      "answer": "There are three bedrooms. / There are three bedrooms in his house."
+     },
+     {
+      "q": "2. Where does his family watch TV?",
+      "options": [],
+      "answer": "They watch TV in the living room."
+     },
+     {
+      "q": "3. Where does his family eat.",
+      "options": [],
+      "answer": "They eat in the kitchen. / His family eats in the kitchen."
+     },
+     {
+      "q": "4. What is his favorite room?",
+      "options": [],
+      "answer": "His favorite room is his bedroom. / He likes his bedrooms."
+     },
+     {
+      "q": "5. What does he do in there?",
+      "options": [],
+      "answer": "He plays video games in there."
+     }
+    ]
+   },
+   {
+    "title_ar": "حل واجب حلقة ٥",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب بيحل واجب الحلقة السابقة هنا — الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "She is .......... a shirt? It is .......... .",
+      "options": [],
+      "answer": "She is wearing a shirt? It is pink."
+     },
+     {
+      "q": "He is .......... a coat? It is .......... and .......... .",
+      "options": [],
+      "answer": "He is wearing a coat? It is black and green."
+     },
+     {
+      "q": "He is .......... on his shoes? They are .......... and .......... .",
+      "options": [],
+      "answer": "He is putting on his shoes? They are black and green."
+     }
+    ],
+    "content": [
+     {
+      "q": "She is .......... a shirt? It is .......... .",
+      "options": [],
+      "answer": "She is wearing a shirt? It is pink."
+     },
+     {
+      "q": "He is .......... a coat? It is .......... and .......... .",
+      "options": [],
+      "answer": "He is wearing a coat? It is black and green."
+     },
+     {
+      "q": "He is .......... on his shoes? They are .......... and .......... .",
+      "options": [],
+      "answer": "He is putting on his shoes? They are black and green."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٣ أسئلة بصور (غرفة الأولاد · الصابون على الطاولة · حمام السباحة) — مفيش إجابات مطبوعة في الحلقة دي، والكتاب بيحلها في «حل واجب حلقة ٦» في الحلقة اللي بعدها.",
+    "items": [
+     {
+      "q": "This is Max and Tom's .......... . Max's bed is .......... Tom's bed.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "The soap is next to the .......... . They're all .......... the table.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "The pool is in the .......... . The chairs are .......... the pool.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "This is Max and Tom's .......... . Max's bed is .......... Tom's bed.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "The soap is next to the .......... . They're all .......... the table.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "The pool is in the .......... . The chairs are .......... the pool.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تجمع الأفكار",
+    "page": 5,
+    "interactive": true,
+    "note": "إجابات الكتاب مطبوعة كأمثلة في The Answers.",
+    "items": [
+     {
+      "q": "How many bedrooms are in your house?",
+      "options": [],
+      "answer": "There are three bedrooms in my house."
+     },
+     {
+      "q": "What is on the wall in your house?",
+      "options": [],
+      "answer": "There is a mirror on the wall in my house."
+     },
+     {
+      "q": "What is your favorite room?",
+      "options": [],
+      "answer": "My favorite room is the living room."
+     },
+     {
+      "q": "What do you do in there?",
+      "options": [],
+      "answer": "I read in there."
+     }
+    ],
+    "content": [
+     {
+      "q": "How many bedrooms are in your house?",
+      "options": [],
+      "answer": "There are three bedrooms in my house."
+     },
+     {
+      "q": "What is on the wall in your house?",
+      "options": [],
+      "answer": "There is a mirror on the wall in my house."
+     },
+     {
+      "q": "What is your favorite room?",
+      "options": [],
+      "answer": "My favorite room is the living room."
+     },
+     {
+      "q": "What do you do in there?",
+      "options": [],
+      "answer": "I read in there."
+     }
+    ]
+   },
+   {
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "page": 5,
+    "interactive": false,
+    "note": "نفس أسئلة «تجمع الأفكار» لكن بإجابات الطالب هو. مفيش إجابات مطبوعة.",
+    "items": [
+     {
+      "q": "How many bedrooms are there in your house?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What is on the wall in your house?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What is your favorite room?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What do you do in there?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "How many bedrooms are there in your house?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What is on the wall in your house?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What is your favorite room?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What do you do in there?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "page": 6,
+    "interactive": false,
+    "note": "موضوع نموذجي بعناوين: المقدمة · الغرف · الغرفة المفضلة · الخاتمة/الاستنتاج، ومعه قواعد الهامش.",
+    "items": [
+     {
+      "q": "Intro: Do you live in a house or an apartment? My family lives in an apartment. / Rooms: How many bedrooms are there? There are three bedrooms in our apartment. What other rooms are there? There is a big kitchen too. / Favorite Room: What is your favorite room? My favorite room is the living room. What's on the wall? The TV is on the wall. What do you do there? I play computer games there. Who else likes to do things there? One of my friends, Tom, likes to play there too. / Conclusion: Is your house/apartment a good home? Our apartment is a great home.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro: Do you live in a house or an apartment? My family lives in an apartment. / Rooms: How many bedrooms are there? There are three bedrooms in our apartment. What other rooms are there? There is a big kitchen too. / Favorite Room: What is your favorite room? My favorite room is the living room. What's on the wall? The TV is on the wall. What do you do there? I play computer games there. Who else likes to do things there? One of my friends, Tom, likes to play there too. / Conclusion: Is your house/apartment a good home? Our apartment is a great home.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "page": 7,
+    "interactive": false,
+    "note": "نفس عناوين الموضوع بفراغات لإجابة الطالب. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "Intro: Do you live in a house or an apartment?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Rooms: How many bedrooms are there? / What other rooms are there?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Favorite Room: What is your favorite room? / What's on the wall? / What do you do there? / Who else likes to do things there?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion: Is your house/apartment a good home?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro: Do you live in a house or an apartment?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Rooms: How many bedrooms are there? / What other rooms are there?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Favorite Room: What is your favorite room? / What's on the wall? / What do you do there? / Who else likes to do things there?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion: Is your house/apartment a good home?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "اليوم التالي",
+    "page": 8,
+    "interactive": false,
+    "note": "كتابة الموضوع كاملًا ببيانات الطالب. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Rooms · Favorite Room · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "أكتب الموضوع كاملًا ببياناتك أنت — Intro · Rooms · Favorite Room · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "By = next to / beside / near"
+   },
+   {
+    "note": "المنزل كبناء (مبني) house / المنزل كوطن home — This is my house. هذا مبناي. · This is my home. هذا منزلي/موطني."
+   },
+   {
+    "note": "«فلان يعمل كذا فين؟» Where does ... — مثال: Where does he watch TV?"
+   },
+   {
+    "note": "إذا كتبت كلمة وذكرت اسم شخص، ممكن تسقط الفاصلة، وبعد comma قبل الاسم وبعده — مثال: One of my friends, John, is in the garage."
+   },
+   {
+    "note": "Too = also · لو جاءت في وسط الجملة نضع قبلها comma وبعدها comma — I, too, like coffee. · ولو في نهاية الجملة الـcomma اختيارية — I like coffee too. / I like coffee, too."
+   },
+   {
+    "note": "the قبل اسم الغرفة: The bedroom. · The living room. · The kitchen. · The bathroom."
+   },
+   {
+    "note": "صفحة الطالب: «اكتب ملاحظاتك أو الأخطاء التي وقعت فيها لكي لا تقع فيها مرة أخرى»"
+   }
+  ],
+  "answers_note": "صفحة The Answers فيها إجابات الصورة والـMCQ والفراغات وأسئلة الكتابة النموذجية وتجمع الأفكار، وإجابات واجب الحلقة السابقة — منقولة. Homework والجزء الخاص وكتابة الموضوع مفيهمش إجابات.",
+  "image_note": "الكتاب فيه صورة حمام وغرفة معيشة/نوم للكلمات، وصور صغيرة في الفراغات وواجب الحلقة السابقة.",
+  "notes": [
+   "writing-5 = حلقة ٦ في الكتاب (الملف بيبدأ من حلقة ٢).",
+   "واجب الحلقة دي (٣ أسئلة) بيتحل في الحلقة ٧ صفحة ٤ — مش في الحلقة دي.",
+   "الترجمات العربية للكلمات من عندنا."
+  ]
+ },
+ "writing-6": {
+  "course": "الكتابة",
+  "course_key": "writing",
+  "n": 6,
+  "book_pages": [
+   42,
+   48
+  ],
+  "episode_pages": [
+   1,
+   7
+  ],
+  "pdf_pages": [
+   42,
+   48
+  ],
+  "video": {
+   "videoId": "U6hZux-rH1E",
+   "url": "https://www.youtube.com/watch?v=U6hZux-rH1E",
+   "title": "تعلم كتابة موضوع تعبير باللغة الانجليزية : كورس الكتابة المستوى الاول 6"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات الدرس",
+    "count": 12,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد في الهامش",
+    "count": 2,
+    "page": 5
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "count": 6,
+    "page": 2,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "الكتابة النموذجية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "count": 3,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "حل واجب حلقة ٦",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "count": 1,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "count": 3,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "اليوم التالي",
+    "count": 1,
+    "page": 7,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Chair",
+    "ar": "كرسي"
+   },
+   {
+    "en": "Board",
+    "ar": "سبورة"
+   },
+   {
+    "en": "Marker",
+    "ar": "قلم ماركر"
+   },
+   {
+    "en": "Door",
+    "ar": "باب"
+   },
+   {
+    "en": "Desk",
+    "ar": "مكتب"
+   },
+   {
+    "en": "Window",
+    "ar": "شباك"
+   },
+   {
+    "en": "reading",
+    "ar": "يقرأ"
+   },
+   {
+    "en": "writing",
+    "ar": "يكتب"
+   },
+   {
+    "en": "sitting",
+    "ar": "يجلس"
+   },
+   {
+    "en": "packing",
+    "ar": "يحزم"
+   },
+   {
+    "en": "standing",
+    "ar": "يقف"
+   },
+   {
+    "en": "drawing",
+    "ar": "يرسم"
+   }
+  ],
+  "story": "It is 04:00 p.m. Jennifer is cleaning her classroom. She erases the board first. Next, she checks the desks and chairs. She pushes in the chairs. Finally, she cleans the desks. Now the classroom is clean for tomorrow.",
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "page": 1,
+    "interactive": false,
+    "note": "بنك: Chair · Board · Marker · Door · Desk · Window — على صورة الفصل. الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "ضع الكلمات الستة في مكانها على الصورة",
+      "options": [],
+      "answer": "فوق: Window · Board · Door — تحت: Desk · Chair · Marker"
+     }
+    ],
+    "content": [
+     {
+      "q": "ضع الكلمات الستة في مكانها على الصورة",
+      "options": [],
+      "answer": "فوق: Window · Board · Door — تحت: Desk · Chair · Marker"
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 1,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. (Their - Its) chairs are yellow.",
+      "options": [
+       "Their",
+       "Its"
+      ],
+      "answer": "Their"
+     },
+     {
+      "q": "2. (Its - Our) math teacher is writing.",
+      "options": [
+       "Its",
+       "Our"
+      ],
+      "answer": "Our"
+     },
+     {
+      "q": "3. The boy is sitting at (her - his) desk.",
+      "options": [
+       "her",
+       "his"
+      ],
+      "answer": "his"
+     },
+     {
+      "q": "4. The students share (their - our) markers.",
+      "options": [
+       "their",
+       "our"
+      ],
+      "answer": "their"
+     },
+     {
+      "q": "5. He looks outside of (his - her) classroom door.",
+      "options": [
+       "his",
+       "her"
+      ],
+      "answer": "his"
+     },
+     {
+      "q": "6. There is a big window in (its - her) classroom.",
+      "options": [
+       "its",
+       "her"
+      ],
+      "answer": "her",
+      "note": "الكتاب مطبوع فيه «There is a big windows» — اتصلحت لـ«a big window» والكلمة اللي بيتسأل عليها زي ما هي."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. (Their - Its) chairs are yellow.",
+      "options": [
+       "Their",
+       "Its"
+      ],
+      "answer": "Their"
+     },
+     {
+      "q": "2. (Its - Our) math teacher is writing.",
+      "options": [
+       "Its",
+       "Our"
+      ],
+      "answer": "Our"
+     },
+     {
+      "q": "3. The boy is sitting at (her - his) desk.",
+      "options": [
+       "her",
+       "his"
+      ],
+      "answer": "his"
+     },
+     {
+      "q": "4. The students share (their - our) markers.",
+      "options": [
+       "their",
+       "our"
+      ],
+      "answer": "their"
+     },
+     {
+      "q": "5. He looks outside of (his - her) classroom door.",
+      "options": [
+       "his",
+       "her"
+      ],
+      "answer": "his"
+     },
+     {
+      "q": "6. There is a big window in (its - her) classroom.",
+      "options": [
+       "its",
+       "her"
+      ],
+      "answer": "her",
+      "note": "الكتاب مطبوع فيه «There is a big windows» — اتصلحت لـ«a big window» والكلمة اللي بيتسأل عليها زي ما هي."
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "page": 2,
+    "interactive": true,
+    "note": "بنك الأفعال: reading · writing · sitting · packing · standing · drawing — والإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "They are .......... picture. They use (their - our) markers.",
+      "options": [
+       "their",
+       "our"
+      ],
+      "answer": "They are drawing picture. They use their markers."
+     },
+     {
+      "q": "He is .......... by the school doors. (Her - His) bag is yellow.",
+      "options": [
+       "Her",
+       "His"
+      ],
+      "answer": "He is standing by the school doors. His bag is yellow."
+     },
+     {
+      "q": "She is .......... on her desk. (Her - His) apple is on her books.",
+      "options": [
+       "Her",
+       "His"
+      ],
+      "answer": "She is sitting on her desk. Her apple is on her books."
+     },
+     {
+      "q": "They are .......... in their notebooks. (Their - our) notebooks are new.",
+      "options": [
+       "Their",
+       "our"
+      ],
+      "answer": "They are writing in their notebooks. Their notebooks are new."
+     },
+     {
+      "q": "My mom is .......... my lunch. (My - Our) lunch is always yummy.",
+      "options": [
+       "My",
+       "Our"
+      ],
+      "answer": "My mom is packing my lunch. My lunch is always yummy."
+     },
+     {
+      "q": "We are .......... books together. (Our - Their) books are funny.",
+      "options": [
+       "Our",
+       "Their"
+      ],
+      "answer": "We are reading books together. Our books are funny."
+     }
+    ],
+    "content": [
+     {
+      "q": "They are .......... picture. They use (their - our) markers.",
+      "options": [
+       "their",
+       "our"
+      ],
+      "answer": "They are drawing picture. They use their markers."
+     },
+     {
+      "q": "He is .......... by the school doors. (Her - His) bag is yellow.",
+      "options": [
+       "Her",
+       "His"
+      ],
+      "answer": "He is standing by the school doors. His bag is yellow."
+     },
+     {
+      "q": "She is .......... on her desk. (Her - His) apple is on her books.",
+      "options": [
+       "Her",
+       "His"
+      ],
+      "answer": "She is sitting on her desk. Her apple is on her books."
+     },
+     {
+      "q": "They are .......... in their notebooks. (Their - our) notebooks are new.",
+      "options": [
+       "Their",
+       "our"
+      ],
+      "answer": "They are writing in their notebooks. Their notebooks are new."
+     },
+     {
+      "q": "My mom is .......... my lunch. (My - Our) lunch is always yummy.",
+      "options": [
+       "My",
+       "Our"
+      ],
+      "answer": "My mom is packing my lunch. My lunch is always yummy."
+     },
+     {
+      "q": "We are .......... books together. (Our - Their) books are funny.",
+      "options": [
+       "Our",
+       "Their"
+      ],
+      "answer": "We are reading books together. Our books are funny."
+     }
+    ]
+   },
+   {
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. What is Jennifer doing?",
+      "options": [],
+      "answer": "She is cleaning her classroom."
+     },
+     {
+      "q": "2. What does she do first?",
+      "options": [],
+      "answer": "She erases the board first."
+     },
+     {
+      "q": "3. What does she do to the desks?",
+      "options": [],
+      "answer": "She cleans the desks."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. What is Jennifer doing?",
+      "options": [],
+      "answer": "She is cleaning her classroom."
+     },
+     {
+      "q": "2. What does she do first?",
+      "options": [],
+      "answer": "She erases the board first."
+     },
+     {
+      "q": "3. What does she do to the desks?",
+      "options": [],
+      "answer": "She cleans the desks."
+     }
+    ]
+   },
+   {
+    "title_ar": "حل واجب حلقة ٦",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب بيحل واجب الحلقة السابقة هنا — الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "This is Max and Tom's .......... . Max's bed is .......... Tom's bed.",
+      "options": [],
+      "answer": "This is Max and Tom's bedroom. Max's bed is under Tom's bed."
+     },
+     {
+      "q": "The soap is next to the .......... . They're all .......... the table.",
+      "options": [],
+      "answer": "The soap is next to the towels. They're all on the table."
+     },
+     {
+      "q": "The pool is in the .......... . The chairs are .......... the pool.",
+      "options": [],
+      "answer": "The pool is in the backyard. The chairs are by the pool."
+     }
+    ],
+    "content": [
+     {
+      "q": "This is Max and Tom's .......... . Max's bed is .......... Tom's bed.",
+      "options": [],
+      "answer": "This is Max and Tom's bedroom. Max's bed is under Tom's bed."
+     },
+     {
+      "q": "The soap is next to the .......... . They're all .......... the table.",
+      "options": [],
+      "answer": "The soap is next to the towels. They're all on the table."
+     },
+     {
+      "q": "The pool is in the .......... . The chairs are .......... the pool.",
+      "options": [],
+      "answer": "The pool is in the backyard. The chairs are by the pool."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٣ أسئلة بصور (يقرأ كتاب · ترسم بيت · تجلس في الفصل) — مفيش إجابات مطبوعة في الحلقة دي، والكتاب بيحلها في «حل واجب حلقة ٧» في الحلقة اللي بعدها.",
+    "items": [
+     {
+      "q": "Whose book is he .......... ? (to read) / He .......... his book.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What are you .......... ? (to draw) / I'm .......... a house.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Where .......... ? (to sit) / She .......... in her classroom.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Whose book is he .......... ? (to read) / He .......... his book.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What are you .......... ? (to draw) / I'm .......... a house.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Where .......... ? (to sit) / She .......... in her classroom.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "page": 5,
+    "interactive": false,
+    "note": "موضوع نموذجي بعناوين: المقدمة · التفاصيل · الخاتمة/الاستنتاج، ومعه قواعد الهامش.",
+    "items": [
+     {
+      "q": "Intro: When does Bill pack his school bag? Bill packs his school bag in the morning. / Details: What does he put in his bag first? What does he put in next? What does he check? What does he put in last? He puts his book in his bag first. Next, he puts his homework in. Then, he checks his pencil case. Lastly, he put his lunch in his bag. / Conclusion: Is his bag packed for school now? Now Bill's bag is packed for school.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro: When does Bill pack his school bag? Bill packs his school bag in the morning. / Details: What does he put in his bag first? What does he put in next? What does he check? What does he put in last? He puts his book in his bag first. Next, he puts his homework in. Then, he checks his pencil case. Lastly, he put his lunch in his bag. / Conclusion: Is his bag packed for school now? Now Bill's bag is packed for school.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "page": 6,
+    "interactive": false,
+    "note": "أكتب موضوع عن طالب بعد حقيبته الدراسية في الصباح — Intro · Details · Conclusion. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "Intro",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Details",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Details",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "اليوم التالي",
+    "page": 7,
+    "interactive": false,
+    "note": "كتابة الموضوع كاملًا. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "أكتب الموضوع كاملًا: طالب بعد حقيبته الدراسية في الصباح — Intro · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "أكتب الموضوع كاملًا: طالب بعد حقيبته الدراسية في الصباح — Intro · Details · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "الكلمات التسللسلية Sequence Words: First, ... · Next, ... · Then, ... · Finally, ... — بنحط بعدهم comma"
+   },
+   {
+    "note": "لو كلمة now جت في أول الجملة في ترتيب الأحداث، الـcomma اختيارية — Now Bill's bag is packed for school."
+   },
+   {
+    "note": "ضمائر الملكية: my · your · his · her · its · our · their — Its للملكية (مش It's = it is)"
+   },
+   {
+    "note": "صفحة الطالب: «اكتب ملاحظاتك أو الأخطاء التي وقعت فيها لكي لا تقع فيها مرة أخرى»"
+   }
+  ],
+  "answers_note": "صفحة The Answers فيها إجابات الصورة والـMCQ والفراغات وأسئلة الكتابة النموذجية، وإجابات واجب الحلقة السابقة — منقولة. Homework والجزء الخاص وكتابة الموضوع مفيهمش إجابات.",
+  "image_note": "الكتاب فيه صورة فصل للكلمات، وصور صغيرة في الفراغات وفي واجب الحلقة السابقة.",
+  "notes": [
+   "writing-6 = حلقة ٧ في الكتاب (الملف بيبدأ من حلقة ٢).",
+   "«Lastly, he put his lunch in his bag.» مطبوعة بـput (القاعدة تقتضي puts) — منقولة زي ما هي.",
+   "الحلقة دي مفيش فيها «تجمع الأفكار» — الكتاب بينتقل من أسئلة النموذج لحل واجب الحلقة السابقة.",
+   "الترجمات العربية للكلمات من عندنا."
+  ]
+ },
+ "writing-7": {
+  "course": "الكتابة",
+  "course_key": "writing",
+  "n": 7,
+  "book_pages": [
+   49,
+   56
+  ],
+  "episode_pages": [
+   1,
+   8
+  ],
+  "pdf_pages": [
+   49,
+   56
+  ],
+  "video": {
+   "videoId": "9qnkQni1oJE",
+   "url": "https://www.youtube.com/watch?v=9qnkQni1oJE",
+   "title": "تعلم كتابة موضوع تعبير باللغة الانجليزية : كورس الكتابة المستوى الاول 7"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات الدرس",
+    "count": 12,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد في الهامش",
+    "count": 2,
+    "page": 6
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "count": 6,
+    "page": 2,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "الكتابة النموذجية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "count": 4,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "حل واجب حلقة ٧",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تجمع الأفكار",
+    "count": 4,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "count": 4,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "count": 1,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "count": 4,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "اليوم التالي",
+    "count": 1,
+    "page": 7,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Lion",
+    "ar": "أسد"
+   },
+   {
+    "en": "Tiger",
+    "ar": "نمر"
+   },
+   {
+    "en": "Monkey",
+    "ar": "قرد"
+   },
+   {
+    "en": "Giraffe",
+    "ar": "زرافة"
+   },
+   {
+    "en": "Owl",
+    "ar": "بومة"
+   },
+   {
+    "en": "Elephant",
+    "ar": "فيل"
+   },
+   {
+    "en": "picking",
+    "ar": "يلتقط"
+   },
+   {
+    "en": "hanging",
+    "ar": "يتعلق"
+   },
+   {
+    "en": "flying",
+    "ar": "يطير"
+   },
+   {
+    "en": "roaring",
+    "ar": "يزأر"
+   },
+   {
+    "en": "lying",
+    "ar": "يستلقي"
+   },
+   {
+    "en": "drinking",
+    "ar": "يشرب"
+   }
+  ],
+  "story": "Terry thinks elephants are amazing animals. They are from Asia and Africa. They have strong bodies. They also have useful trunks. Elephants can pick up food with their trunks. They also use them to make loud noises. Elephants are interesting animals.",
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "page": 1,
+    "interactive": false,
+    "note": "بنك: Lion · Tiger · Monkey · Giraffe · Owl · Elephant — على صورة الحيوانات. الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "ضع الكلمات الستة في مكانها على الصورة",
+      "options": [],
+      "answer": "فوق: Tiger · Owl · Lion — تحت: Elephant · Monkey · Giraffe"
+     }
+    ],
+    "content": [
+     {
+      "q": "ضع الكلمات الستة في مكانها على الصورة",
+      "options": [],
+      "answer": "فوق: Tiger · Owl · Lion — تحت: Elephant · Monkey · Giraffe"
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 1,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. Lions have (big teeth - a big teeth).",
+      "options": [
+       "big teeth",
+       "a big teeth"
+      ],
+      "answer": "big teeth"
+     },
+     {
+      "q": "2. Giraffes have (a long necks - long necks).",
+      "options": [
+       "a long necks",
+       "long necks"
+      ],
+      "answer": "long necks"
+     },
+     {
+      "q": "3. The (big tiger - a big tiger) is in the water.",
+      "options": [
+       "big tiger",
+       "a big tiger"
+      ],
+      "answer": "big tiger"
+     },
+     {
+      "q": "4. The big elephant is (walk - walking).",
+      "options": [
+       "walk",
+       "walking"
+      ],
+      "answer": "walking"
+     },
+     {
+      "q": "5. The (monkey small - small monkey) is in the tree.",
+      "options": [
+       "monkey small",
+       "small monkey"
+      ],
+      "answer": "small monkey"
+     },
+     {
+      "q": "6. Owls can see during (dark nights - a dark nights).",
+      "options": [
+       "dark nights",
+       "a dark nights"
+      ],
+      "answer": "dark nights"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. Lions have (big teeth - a big teeth).",
+      "options": [
+       "big teeth",
+       "a big teeth"
+      ],
+      "answer": "big teeth"
+     },
+     {
+      "q": "2. Giraffes have (a long necks - long necks).",
+      "options": [
+       "a long necks",
+       "long necks"
+      ],
+      "answer": "long necks"
+     },
+     {
+      "q": "3. The (big tiger - a big tiger) is in the water.",
+      "options": [
+       "big tiger",
+       "a big tiger"
+      ],
+      "answer": "big tiger"
+     },
+     {
+      "q": "4. The big elephant is (walk - walking).",
+      "options": [
+       "walk",
+       "walking"
+      ],
+      "answer": "walking"
+     },
+     {
+      "q": "5. The (monkey small - small monkey) is in the tree.",
+      "options": [
+       "monkey small",
+       "small monkey"
+      ],
+      "answer": "small monkey"
+     },
+     {
+      "q": "6. Owls can see during (dark nights - a dark nights).",
+      "options": [
+       "dark nights",
+       "a dark nights"
+      ],
+      "answer": "dark nights"
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "page": 2,
+    "interactive": true,
+    "note": "بنك الأفعال: picking · hanging · flying · roaring · lying · drinking — والإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "The (young owl - owl young) is .......... .",
+      "options": [
+       "young owl",
+       "owl young"
+      ],
+      "answer": "The young owl is flying."
+     },
+     {
+      "q": "The (giraffe tall - tall giraffe) is .......... some water.",
+      "options": [
+       "giraffe tall",
+       "tall giraffe"
+      ],
+      "answer": "The tall giraffe is drinking some water."
+     },
+     {
+      "q": "The (lion angry - angry lion) is .......... loudly.",
+      "options": [
+       "lion angry",
+       "angry lion"
+      ],
+      "answer": "The angry lion is roaring loudly."
+     },
+     {
+      "q": "The (brown monkey - monkey brown) is .......... on the rope.",
+      "options": [
+       "brown monkey",
+       "monkey brown"
+      ],
+      "answer": "The brown monkey is hanging on the rope."
+     },
+     {
+      "q": "The (tiger happy - happy tiger) is .......... in a cage.",
+      "options": [
+       "tiger happy",
+       "happy tiger"
+      ],
+      "answer": "The happy tiger is lying in a cage."
+     },
+     {
+      "q": "The (playful elephant - elephant playful) is .......... up the ball.",
+      "options": [
+       "playful elephant",
+       "elephant playful"
+      ],
+      "answer": "The playful elephant is picking up the ball."
+     }
+    ],
+    "content": [
+     {
+      "q": "The (young owl - owl young) is .......... .",
+      "options": [
+       "young owl",
+       "owl young"
+      ],
+      "answer": "The young owl is flying."
+     },
+     {
+      "q": "The (giraffe tall - tall giraffe) is .......... some water.",
+      "options": [
+       "giraffe tall",
+       "tall giraffe"
+      ],
+      "answer": "The tall giraffe is drinking some water."
+     },
+     {
+      "q": "The (lion angry - angry lion) is .......... loudly.",
+      "options": [
+       "lion angry",
+       "angry lion"
+      ],
+      "answer": "The angry lion is roaring loudly."
+     },
+     {
+      "q": "The (brown monkey - monkey brown) is .......... on the rope.",
+      "options": [
+       "brown monkey",
+       "monkey brown"
+      ],
+      "answer": "The brown monkey is hanging on the rope."
+     },
+     {
+      "q": "The (tiger happy - happy tiger) is .......... in a cage.",
+      "options": [
+       "tiger happy",
+       "happy tiger"
+      ],
+      "answer": "The happy tiger is lying in a cage."
+     },
+     {
+      "q": "The (playful elephant - elephant playful) is .......... up the ball.",
+      "options": [
+       "playful elephant",
+       "elephant playful"
+      ],
+      "answer": "The playful elephant is picking up the ball."
+     }
+    ]
+   },
+   {
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. What does Terry think about elephants?",
+      "options": [],
+      "answer": "He thinks elephants are amazing animals."
+     },
+     {
+      "q": "2. Where are elephants from?",
+      "options": [],
+      "answer": "Elephants are from Asia and Africa."
+     },
+     {
+      "q": "3. Do elephants have weak bodies?",
+      "options": [],
+      "answer": "No, they have strong bodies."
+     },
+     {
+      "q": "4. What can elephants pick up food with?",
+      "options": [],
+      "answer": "They can pick up food with their trunks."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. What does Terry think about elephants?",
+      "options": [],
+      "answer": "He thinks elephants are amazing animals."
+     },
+     {
+      "q": "2. Where are elephants from?",
+      "options": [],
+      "answer": "Elephants are from Asia and Africa."
+     },
+     {
+      "q": "3. Do elephants have weak bodies?",
+      "options": [],
+      "answer": "No, they have strong bodies."
+     },
+     {
+      "q": "4. What can elephants pick up food with?",
+      "options": [],
+      "answer": "They can pick up food with their trunks."
+     }
+    ]
+   },
+   {
+    "title_ar": "حل واجب حلقة ٧",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب بيحل واجب الحلقة السابقة هنا — الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "Whose book is he .......... ? / He .......... his book.",
+      "options": [],
+      "answer": "Whose book is he reading? He is reading his book."
+     },
+     {
+      "q": "What are you .......... ? / I'm .......... a house.",
+      "options": [],
+      "answer": "What are you drawing? I'm drawing a house."
+     },
+     {
+      "q": "Where .......... ? / She .......... in her classroom.",
+      "options": [],
+      "answer": "Where is she sitting? She is sitting in her classroom."
+     }
+    ],
+    "content": [
+     {
+      "q": "Whose book is he .......... ? / He .......... his book.",
+      "options": [],
+      "answer": "Whose book is he reading? He is reading his book."
+     },
+     {
+      "q": "What are you .......... ? / I'm .......... a house.",
+      "options": [],
+      "answer": "What are you drawing? I'm drawing a house."
+     },
+     {
+      "q": "Where .......... ? / She .......... in her classroom.",
+      "options": [],
+      "answer": "Where is she sitting? She is sitting in her classroom."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٣ أسئلة بصور وبينك كلمات بين قوسين (قرود · فرس النهر · الراينو) — مفيش إجابات مطبوعة في الحلقة دي، والكتاب بيحلها في «حل واجب حلقة ٨» في الحلقة اللي بعدها.",
+    "items": [
+     {
+      "q": ".......... monkeys .......... big ears and .......... hair. (This - These - has - have - is - a brown - brown)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Hippos .......... big mouths and .......... bodies. (has - have - are - strong - a strong)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "The man .......... the sick rhino. The rhino .......... lying. (hug - hugs - is - is hugging - are)",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": ".......... monkeys .......... big ears and .......... hair. (This - These - has - have - is - a brown - brown)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Hippos .......... big mouths and .......... bodies. (has - have - are - strong - a strong)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "The man .......... the sick rhino. The rhino .......... lying. (hug - hugs - is - is hugging - are)",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تجمع الأفكار",
+    "page": 5,
+    "interactive": true,
+    "note": "إجابات الكتاب مطبوعة كأمثلة في The Answers.",
+    "items": [
+     {
+      "q": "What is your favorite animal?",
+      "options": [],
+      "answer": "Monkeys are my favorite animals."
+     },
+     {
+      "q": "Where are they from?",
+      "options": [],
+      "answer": "They are from Africa and Asia."
+     },
+     {
+      "q": "What do they have?",
+      "options": [],
+      "answer": "They have long tails and strong arms."
+     },
+     {
+      "q": "What can they do?",
+      "options": [],
+      "answer": "They can climb trees."
+     }
+    ],
+    "content": [
+     {
+      "q": "What is your favorite animal?",
+      "options": [],
+      "answer": "Monkeys are my favorite animals."
+     },
+     {
+      "q": "Where are they from?",
+      "options": [],
+      "answer": "They are from Africa and Asia."
+     },
+     {
+      "q": "What do they have?",
+      "options": [],
+      "answer": "They have long tails and strong arms."
+     },
+     {
+      "q": "What can they do?",
+      "options": [],
+      "answer": "They can climb trees."
+     }
+    ]
+   },
+   {
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "page": 5,
+    "interactive": false,
+    "note": "نفس أسئلة «تجمع الأفكار» بإجابات الطالب. مفيش إجابات مطبوعة.",
+    "items": [
+     {
+      "q": "What is your favorite animal?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Where are they from?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What do they have?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What can they do?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "What is your favorite animal?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Where are they from?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What do they have?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What can they do?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "page": 6,
+    "interactive": false,
+    "note": "موضوع نموذجي بعناوين: المقدمة · الحيوان · المقدرة · الخاتمة/الاستنتاج، ومعه قواعد الهامش.",
+    "items": [
+     {
+      "q": "Intro: What is your favorite animal? What do you think of this animal? The tiger is my favorite animal. I think tigers are beautiful animals. / Animal: Where are they from? What do they look like? They are from Africa. They have four strong legs. They also have sharp teeth. / Ability: What can they do? What else can they do? They can run very fast. They can also roar loudly. / Conclusion: How can you describe this animal? Tigers are amazing animals.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro: What is your favorite animal? What do you think of this animal? The tiger is my favorite animal. I think tigers are beautiful animals. / Animal: Where are they from? What do they look like? They are from Africa. They have four strong legs. They also have sharp teeth. / Ability: What can they do? What else can they do? They can run very fast. They can also roar loudly. / Conclusion: How can you describe this animal? Tigers are amazing animals.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "page": 6,
+    "interactive": false,
+    "note": "أكتب موضوع عن حيوانك المفضل — Intro · Animal · Ability · Conclusion. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "Intro: What is your favorite animal? / What do you think of this animal?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Animal: Where are they from? / What do they look like?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Ability: What can they do? / What else can they do?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion: How can you describe this animal?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro: What is your favorite animal? / What do you think of this animal?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Animal: Where are they from? / What do they look like?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Ability: What can they do? / What else can they do?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion: How can you describe this animal?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "اليوم التالي",
+    "page": 7,
+    "interactive": false,
+    "note": "كتابة الموضوع كاملًا عن حيوانك المفضل. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "أكتب الموضوع كاملًا عن حيوانك المفضل — Intro · Animal · Ability · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "أكتب الموضوع كاملًا عن حيوانك المفضل — Intro · Animal · Ability · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "أي اسم (شخص - قارة - دولة) يبدأ بحرف كابيتال لأنه اسم علم"
+   },
+   {
+    "note": "أسماء الحيوانات لا تبدأ بحرف كابيتال إلا لو الحيوان اسمه علم على حيوان معين"
+   },
+   {
+    "note": "صيغة الوصف: The + صفة + اسم — The young owl · The angry lion · The playful elephant"
+   },
+   {
+    "note": "have/has: I/you/we/they have · he/she/it has"
+   },
+   {
+    "note": "صفحة الطالب: «اكتب ملاحظاتك أو الأخطاء التي وقعت فيها لكي لا تقع فيها مرة أخرى»"
+   }
+  ],
+  "answers_note": "صفحة The Answers فيها إجابات الصورة والـMCQ والفراغات وأسئلة الكتابة النموذجية وتجمع الأفكار، وإجابات واجب الحلقة السابقة — منقولة. Homework والجزء الخاص وكتابة الموضوع مفيهمش إجابات.",
+  "image_note": "الكتاب فيه صورة حيوانات للكلمات، وصور صغيرة في الفراغات وواجب الحلقة السابقة.",
+  "notes": [
+   "writing-7 = حلقة ٨ في الكتاب (الملف بيبدأ من حلقة ٢).",
+   "واجب الحلقة دي (٣ أسئلة) بيتحل في الحلقة ٩ صفحة ٤ — مش في الحلقة دي.",
+   "الترجمات العربية للكلمات من عندنا."
+  ]
+ },
+ "writing-8": {
+  "course": "الكتابة",
+  "course_key": "writing",
+  "n": 8,
+  "book_pages": [
+   57,
+   64
+  ],
+  "episode_pages": [
+   1,
+   8
+  ],
+  "pdf_pages": [
+   57,
+   64
+  ],
+  "video": {
+   "videoId": "sH2OeC8IyvM",
+   "url": "https://www.youtube.com/watch?v=sH2OeC8IyvM",
+   "title": "تعلم كتابة موضوع تعبير باللغة الإنجليزية: كورس الكتابة المستوى الأول 8"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات الدرس",
+    "count": 13,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد في الهامش",
+    "count": 6,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "count": 6,
+    "page": 2,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "الكتابة النموذجية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "count": 4,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "حل واجب حلقة ٨",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تجمع الأفكار",
+    "count": 4,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "count": 4,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "count": 1,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "count": 4,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "اليوم التالي",
+    "count": 1,
+    "page": 7,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Friday",
+    "ar": "الجمعة"
+   },
+   {
+    "en": "Sunday",
+    "ar": "الأحد"
+   },
+   {
+    "en": "Saturday",
+    "ar": "السبت"
+   },
+   {
+    "en": "Thursday",
+    "ar": "الخميس"
+   },
+   {
+    "en": "Monday",
+    "ar": "الاثنين"
+   },
+   {
+    "en": "Wednesday",
+    "ar": "الأربعاء"
+   },
+   {
+    "en": "Tuesday",
+    "ar": "الثلاثاء"
+   },
+   {
+    "en": "winter",
+    "ar": "الشتاء"
+   },
+   {
+    "en": "fall",
+    "ar": "الخريف"
+   },
+   {
+    "en": "morning",
+    "ar": "الصباح"
+   },
+   {
+    "en": "spring",
+    "ar": "الربيع"
+   },
+   {
+    "en": "night",
+    "ar": "الليل"
+   },
+   {
+    "en": "summer",
+    "ar": "الصيف"
+   }
+  ],
+  "story": "Tuesday is our dad's birthday! My family is planning a party. Today is Sunday. My sister and I wrap the presents. On Monday, our mom will bake. On Tuesday morning, I will decorate. We will start the party at four o'clock. Our dad will be happy!",
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "page": 1,
+    "interactive": false,
+    "note": "بنك أيام الأسبوع: Friday · Sunday · Saturday · Thursday · Monday · Wednesday · Tuesday — على جدول «Kevin's winter schedule». الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "ضع أيام الأسبوع في مكانها على جدول Kevin's winter schedule",
+      "options": [],
+      "answer": "Monday · Tuesday · Wednesday · Thursday · Friday · Saturday · Sunday (MON school holiday · TUE shopping · WED soccer practice 4 p.m. · THU study for test · FRI test · SAT birthday party 2 p.m. · SUN relax)"
+     }
+    ],
+    "content": [
+     {
+      "q": "ضع أيام الأسبوع في مكانها على جدول Kevin's winter schedule",
+      "options": [],
+      "answer": "Monday · Tuesday · Wednesday · Thursday · Friday · Saturday · Sunday (MON school holiday · TUE shopping · WED soccer practice 4 p.m. · THU study for test · FRI test · SAT birthday party 2 p.m. · SUN relax)"
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 1,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. Kevin will go shopping (on - in) Tuesday.",
+      "options": [
+       "on",
+       "in"
+      ],
+      "answer": "on"
+     },
+     {
+      "q": "2. (In - On) winter, Kevin has tests on Fridays.",
+      "options": [
+       "In",
+       "On"
+      ],
+      "answer": "In"
+     },
+     {
+      "q": "3. Kevin's soccer practice is (on - at) 04:00 PM.",
+      "options": [
+       "on",
+       "at"
+      ],
+      "answer": "at"
+     },
+     {
+      "q": "4. He will study for his test (on - at) Thursday.",
+      "options": [
+       "on",
+       "at"
+      ],
+      "answer": "on"
+     },
+     {
+      "q": "5. (At - On) Monday, Kevin has a school holiday.",
+      "options": [
+       "At",
+       "On"
+      ],
+      "answer": "On"
+     },
+     {
+      "q": "6. He will go to a birthday party (in - at) 02:00 p.m.",
+      "options": [
+       "in",
+       "at"
+      ],
+      "answer": "at"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. Kevin will go shopping (on - in) Tuesday.",
+      "options": [
+       "on",
+       "in"
+      ],
+      "answer": "on"
+     },
+     {
+      "q": "2. (In - On) winter, Kevin has tests on Fridays.",
+      "options": [
+       "In",
+       "On"
+      ],
+      "answer": "In"
+     },
+     {
+      "q": "3. Kevin's soccer practice is (on - at) 04:00 PM.",
+      "options": [
+       "on",
+       "at"
+      ],
+      "answer": "at"
+     },
+     {
+      "q": "4. He will study for his test (on - at) Thursday.",
+      "options": [
+       "on",
+       "at"
+      ],
+      "answer": "on"
+     },
+     {
+      "q": "5. (At - On) Monday, Kevin has a school holiday.",
+      "options": [
+       "At",
+       "On"
+      ],
+      "answer": "On"
+     },
+     {
+      "q": "6. He will go to a birthday party (in - at) 02:00 p.m.",
+      "options": [
+       "in",
+       "at"
+      ],
+      "answer": "at"
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "page": 2,
+    "interactive": true,
+    "note": "بنك: winter · fall · morning · spring · night · summer — والإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "They play at the park (in - at) .......... .",
+      "options": [
+       "in",
+       "at"
+      ],
+      "answer": "They play at the park in fall."
+     },
+     {
+      "q": "He goes to bed late (on - at) .......... .",
+      "options": [
+       "on",
+       "at"
+      ],
+      "answer": "He goes to bed late at night."
+     },
+     {
+      "q": "She wakes up early (at - in) the .......... .",
+      "options": [
+       "at",
+       "in"
+      ],
+      "answer": "She wakes up early in the morning."
+     },
+     {
+      "q": "(At - In) .......... , they play in the snow.",
+      "options": [
+       "At",
+       "In"
+      ],
+      "answer": "In winter, they play in the snow."
+     },
+     {
+      "q": "In Mexico, it is very hot (on - in) .......... .",
+      "options": [
+       "on",
+       "in"
+      ],
+      "answer": "In Mexico, it is very hot in summer."
+     },
+     {
+      "q": "(At - In) .......... , they plant a tree for Arbor Day.",
+      "options": [
+       "At",
+       "In"
+      ],
+      "answer": "In spring, they plant a tree for Arbor Day."
+     }
+    ],
+    "content": [
+     {
+      "q": "They play at the park (in - at) .......... .",
+      "options": [
+       "in",
+       "at"
+      ],
+      "answer": "They play at the park in fall."
+     },
+     {
+      "q": "He goes to bed late (on - at) .......... .",
+      "options": [
+       "on",
+       "at"
+      ],
+      "answer": "He goes to bed late at night."
+     },
+     {
+      "q": "She wakes up early (at - in) the .......... .",
+      "options": [
+       "at",
+       "in"
+      ],
+      "answer": "She wakes up early in the morning."
+     },
+     {
+      "q": "(At - In) .......... , they play in the snow.",
+      "options": [
+       "At",
+       "In"
+      ],
+      "answer": "In winter, they play in the snow."
+     },
+     {
+      "q": "In Mexico, it is very hot (on - in) .......... .",
+      "options": [
+       "on",
+       "in"
+      ],
+      "answer": "In Mexico, it is very hot in summer."
+     },
+     {
+      "q": "(At - In) .......... , they plant a tree for Arbor Day.",
+      "options": [
+       "At",
+       "In"
+      ],
+      "answer": "In spring, they plant a tree for Arbor Day."
+     }
+    ]
+   },
+   {
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. What is the boy's dad's birthday?",
+      "options": [],
+      "answer": "His birthday is on Tuesday."
+     },
+     {
+      "q": "2. What do the boy and his sister do on Sunday?",
+      "options": [],
+      "answer": "They wrap the presents on Sunday."
+     },
+     {
+      "q": "3. What will their mom do on Monday?",
+      "options": [],
+      "answer": "She will bake on Monday."
+     },
+     {
+      "q": "4. When will the boy decorate the house?",
+      "options": [],
+      "answer": "He will decorate the house on Tuesday morning."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. What is the boy's dad's birthday?",
+      "options": [],
+      "answer": "His birthday is on Tuesday."
+     },
+     {
+      "q": "2. What do the boy and his sister do on Sunday?",
+      "options": [],
+      "answer": "They wrap the presents on Sunday."
+     },
+     {
+      "q": "3. What will their mom do on Monday?",
+      "options": [],
+      "answer": "She will bake on Monday."
+     },
+     {
+      "q": "4. When will the boy decorate the house?",
+      "options": [],
+      "answer": "He will decorate the house on Tuesday morning."
+     }
+    ]
+   },
+   {
+    "title_ar": "حل واجب حلقة ٨",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب بيحل واجب الحلقة السابقة هنا — الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": ".......... monkeys .......... big ears and .......... hair.",
+      "options": [],
+      "answer": "These monkeys have big ears and brown hair."
+     },
+     {
+      "q": "Hippos .......... big mouths and .......... bodies.",
+      "options": [],
+      "answer": "Hippos have big mouths and strong bodies."
+     },
+     {
+      "q": "The man .......... the sick rhino. The rhino .......... lying.",
+      "options": [],
+      "answer": "The man is hugging the sick rhino. The rhino is lying."
+     }
+    ],
+    "content": [
+     {
+      "q": ".......... monkeys .......... big ears and .......... hair.",
+      "options": [],
+      "answer": "These monkeys have big ears and brown hair."
+     },
+     {
+      "q": "Hippos .......... big mouths and .......... bodies.",
+      "options": [],
+      "answer": "Hippos have big mouths and strong bodies."
+     },
+     {
+      "q": "The man .......... the sick rhino. The rhino .......... lying.",
+      "options": [],
+      "answer": "The man is hugging the sick rhino. The rhino is lying."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٣ أسئلة بصور (المكتبة · الاختبار · البحر) — مفيش إجابات مطبوعة في الحلقة دي، والكتاب بيحلها في «حل واجب حلقة ٩» في الحلقة اللي بعدها.",
+    "items": [
+     {
+      "q": "They go to the library .......... Wednesdays. .......... winter, they will go .......... Fridays.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "We will have a test .......... Monday. The test is .......... eleven o'clock.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "They go to the library .......... Wednesdays. .......... winter, they will go .......... Fridays.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "We will have a test .......... Monday. The test is .......... eleven o'clock.",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تجمع الأفكار",
+    "page": 5,
+    "interactive": true,
+    "note": "إجابات الكتاب مطبوعة كأمثلة في The Answers.",
+    "items": [
+     {
+      "q": "Where will you go this weekend?",
+      "options": [],
+      "answer": "I will go to the beach with my family."
+     },
+     {
+      "q": "What time will you leave?",
+      "options": [],
+      "answer": "I will leave on Saturday morning."
+     },
+     {
+      "q": "What do you want to do?",
+      "options": [],
+      "answer": "I want to swim and play in the sand."
+     },
+     {
+      "q": "Who will you prepare for this weekend?",
+      "options": [],
+      "answer": "On Friday, I will pack my bags. / I will pack my bags on Friday."
+     }
+    ],
+    "content": [
+     {
+      "q": "Where will you go this weekend?",
+      "options": [],
+      "answer": "I will go to the beach with my family."
+     },
+     {
+      "q": "What time will you leave?",
+      "options": [],
+      "answer": "I will leave on Saturday morning."
+     },
+     {
+      "q": "What do you want to do?",
+      "options": [],
+      "answer": "I want to swim and play in the sand."
+     },
+     {
+      "q": "Who will you prepare for this weekend?",
+      "options": [],
+      "answer": "On Friday, I will pack my bags. / I will pack my bags on Friday."
+     }
+    ]
+   },
+   {
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "page": 5,
+    "interactive": false,
+    "note": "نفس أسئلة «تجمع الأفكار» بإجابات الطالب. مفيش إجابات مطبوعة.",
+    "items": [
+     {
+      "q": "Where will you go this weekend?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What time will you leave?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What do you want to do?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Who will you prepare for this weekend?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Where will you go this weekend?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What time will you leave?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What do you want to do?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Who will you prepare for this weekend?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "page": 6,
+    "interactive": false,
+    "note": "موضوع نموذجي بعناوين: المقدمة · النشاط · التجهيز/الأعداد · الخاتمة/الاستنتاج.",
+    "items": [
+     {
+      "q": "Intro: Where will you go this weekend? When will you leave? My family will go to the beach this weekend. We will leave on Saturday morning. / Activity: What day is it today? Today is Thursday. / Preparation: How will you prepare? Who else will prepare? I will pack a bag. On Friday, my father will pack the car. / Conclusion: We are excited for this weekend!",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro: Where will you go this weekend? When will you leave? My family will go to the beach this weekend. We will leave on Saturday morning. / Activity: What day is it today? Today is Thursday. / Preparation: How will you prepare? Who else will prepare? I will pack a bag. On Friday, my father will pack the car. / Conclusion: We are excited for this weekend!",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "page": 6,
+    "interactive": false,
+    "note": "أكتب الموضوع ببياناتك أنت — Intro · Activity · Preparation · Conclusion. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "Intro: Where will you go this weekend? / When will you leave?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Activity: What day is it today?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Preparation: How will you prepare? / Who else will prepare?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro: Where will you go this weekend? / When will you leave?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Activity: What day is it today?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Preparation: How will you prepare? / Who else will prepare?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "اليوم التالي",
+    "page": 7,
+    "interactive": false,
+    "note": "كتابة الموضوع كاملًا. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "أكتب الموضوع كاملًا — Intro · Activity · Preparation · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "أكتب الموضوع كاملًا — Intro · Activity · Preparation · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "أول حرف في أسماء الأيام أو الشهور دائمًا كابيتال (حرف كبير)"
+   },
+   {
+    "note": "أول حرف في أسماء فصول السنة (صيف - شتاء - ربيع - خريف) دائمًا كابيتال"
+   },
+   {
+    "note": "on حرف الجر المستخدم مع الأيام"
+   },
+   {
+    "note": "in حرف الجر المستخدم مع الشهور"
+   },
+   {
+    "note": "in حرف الجر المستخدم مع فصول السنة"
+   },
+   {
+    "note": "at حرف الجر المستخدم مع الساعة"
+   },
+   {
+    "note": "in حرف الجر الخاص بفترات الوقت: In morning · In afternoon · In evening — لكن at night"
+   },
+   {
+    "note": "Arbor Day = يوم الشجرة"
+   },
+   {
+    "note": "صفحة الطالب: «اكتب ملاحظاتك أو الأخطاء التي وقعت فيها لكي لا تقع فيها مرة أخرى»"
+   }
+  ],
+  "answers_note": "صفحة The Answers فيها إجابات جدول الأيام والـMCQ والفراغات وأسئلة الكتابة النموذجية وتجمع الأفكار، وإجابات واجب الحلقة السابقة — منقولة. Homework والجزء الخاص وكتابة الموضوع مفيهمش إجابات.",
+  "image_note": "الكتاب فيه جدول Kevin's winter schedule، وصور صغيرة في الفراغات وواجب الحلقة السابقة.",
+  "notes": [
+   "writing-8 = حلقة ٩ في الكتاب (الملف بيبدأ من حلقة ٢).",
+   "«Who will you prepare for this weekend?» مطبوعة كده في الكتاب — منقولة زي ما هي.",
+   "واجب الحلقة دي بيتحل في الحلقة ١٠ صفحة ٤ — مش في الحلقة دي.",
+   "الترجمات العربية للكلمات من عندنا."
+  ]
+ },
+ "writing-9": {
+  "course": "الكتابة",
+  "course_key": "writing",
+  "n": 9,
+  "book_pages": [
+   65,
+   73
+  ],
+  "episode_pages": [
+   1,
+   9
+  ],
+  "pdf_pages": [
+   65,
+   73
+  ],
+  "video": {
+   "videoId": "O8SOljmd3d0",
+   "url": "https://www.youtube.com/watch?v=O8SOljmd3d0",
+   "title": "متى يكون التدريب على اختبار الايلتس : تعلم كتابة المواضيع الانجليزية كورس الكتابة 9"
+  },
+  "sections": [
+   {
+    "kind": "words",
+    "title_ar": "كلمات الدرس",
+    "count": 15,
+    "page": 1
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواعد في الهامش",
+    "count": 3,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أختر الإجابة الصحيحة",
+    "count": 6,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "count": 6,
+    "page": 2,
+    "interactive": true
+   },
+   {
+    "kind": "story",
+    "title_ar": "الكتابة النموذجية",
+    "count": 1,
+    "page": 3
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "count": 4,
+    "page": 3,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "حل واجب حلقة ٩",
+    "count": 3,
+    "page": 4,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Homework",
+    "count": 3,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "تجمع الأفكار",
+    "count": 4,
+    "page": 5,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "count": 4,
+    "page": 5,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "count": 1,
+    "page": 6,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "count": 4,
+    "page": 7,
+    "interactive": false
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "اليوم التالي",
+    "count": 1,
+    "page": 8,
+    "interactive": false
+   }
+  ],
+  "words": [
+   {
+    "en": "Baseball",
+    "ar": "بيسبول"
+   },
+   {
+    "en": "Football",
+    "ar": "كورة قدم أمريكية"
+   },
+   {
+    "en": "Swimming",
+    "ar": "سباحة"
+   },
+   {
+    "en": "Basketball",
+    "ar": "كرة سلة"
+   },
+   {
+    "en": "Tennis",
+    "ar": "تنس"
+   },
+   {
+    "en": "Golf",
+    "ar": "جولف"
+   },
+   {
+    "en": "kick",
+    "ar": "يركل"
+   },
+   {
+    "en": "catch",
+    "ar": "يمسك"
+   },
+   {
+    "en": "win",
+    "ar": "يفوز"
+   },
+   {
+    "en": "throw",
+    "ar": "يرمي"
+   },
+   {
+    "en": "hit",
+    "ar": "يضرب"
+   },
+   {
+    "en": "lose",
+    "ar": "يخسر"
+   },
+   {
+    "en": "Athlete",
+    "ar": "لاعب رياضي"
+   },
+   {
+    "en": "Trophy",
+    "ar": "كأس"
+   },
+   {
+    "en": "Medal",
+    "ar": "ميدالية"
+   }
+  ],
+  "story": "My favorite sport is baseball. It's very fun to play. My friend and I play every weekend. I am often the pitcher for our team. The batter sometimes hits the ball. Our team usually wins. Sometimes we don't win. But we always have fun playing.",
+  "sentences": [],
+  "exercises": [
+   {
+    "title_ar": "ضع الكلمات التالية في مكانها المناسب",
+    "page": 1,
+    "interactive": false,
+    "note": "بنك الرياضات: Baseball · Football · Swimming · Basketball · Tennis · Golf — على صور الرياضات. الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "ضع أسماء الرياضات الستة في مكانها على الصور",
+      "options": [],
+      "answer": "فوق: Golf · Basketball · Baseball — تحت: Tennis · Football · Swimming"
+     }
+    ],
+    "content": [
+     {
+      "q": "ضع أسماء الرياضات الستة في مكانها على الصور",
+      "options": [],
+      "answer": "فوق: Golf · Basketball · Baseball — تحت: Tennis · Football · Swimming"
+     }
+    ]
+   },
+   {
+    "title_ar": "أختر الإجابة الصحيحة",
+    "page": 1,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. She (never plays - plays never) golf.",
+      "options": [
+       "never plays",
+       "plays never"
+      ],
+      "answer": "never plays"
+     },
+     {
+      "q": "2. He (often plays - plays often) basketball.",
+      "options": [
+       "often plays",
+       "plays often"
+      ],
+      "answer": "often plays"
+     },
+     {
+      "q": "3. He (plays always - always plays) baseball.",
+      "options": [
+       "plays always",
+       "always plays"
+      ],
+      "answer": "always plays"
+     },
+     {
+      "q": "4. She (sometimes plays - plays sometimes) tennis at school.",
+      "options": [
+       "sometimes plays",
+       "plays sometimes"
+      ],
+      "answer": "sometimes plays"
+     },
+     {
+      "q": "5. They (enjoy often - often enjoy) watching football on TV.",
+      "options": [
+       "enjoy often",
+       "often enjoy"
+      ],
+      "answer": "often enjoy"
+     },
+     {
+      "q": "6. They (usually go swimming - go swimming usually) after school.",
+      "options": [
+       "usually go swimming",
+       "go swimming usually"
+      ],
+      "answer": "usually go swimming"
+     }
+    ],
+    "content": [
+     {
+      "q": "1. She (never plays - plays never) golf.",
+      "options": [
+       "never plays",
+       "plays never"
+      ],
+      "answer": "never plays"
+     },
+     {
+      "q": "2. He (often plays - plays often) basketball.",
+      "options": [
+       "often plays",
+       "plays often"
+      ],
+      "answer": "often plays"
+     },
+     {
+      "q": "3. He (plays always - always plays) baseball.",
+      "options": [
+       "plays always",
+       "always plays"
+      ],
+      "answer": "always plays"
+     },
+     {
+      "q": "4. She (sometimes plays - plays sometimes) tennis at school.",
+      "options": [
+       "sometimes plays",
+       "plays sometimes"
+      ],
+      "answer": "sometimes plays"
+     },
+     {
+      "q": "5. They (enjoy often - often enjoy) watching football on TV.",
+      "options": [
+       "enjoy often",
+       "often enjoy"
+      ],
+      "answer": "often enjoy"
+     },
+     {
+      "q": "6. They (usually go swimming - go swimming usually) after school.",
+      "options": [
+       "usually go swimming",
+       "go swimming usually"
+      ],
+      "answer": "usually go swimming"
+     }
+    ]
+   },
+   {
+    "title_ar": "أكمل الفراغات بالكلمة المناسبة",
+    "page": 2,
+    "interactive": true,
+    "note": "بنك الأفعال: kick · catch · win · throw · hit · lose — والإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "His basketball (team often - often team) .......... .",
+      "options": [
+       "team often",
+       "often team"
+      ],
+      "answer": "His basketball team often loses."
+     },
+     {
+      "q": "(Always he - He always) .......... the baseball hard.",
+      "options": [
+       "Always he",
+       "He always"
+      ],
+      "answer": "He always throws the baseball hard."
+     },
+     {
+      "q": "They (sometimes - never) .......... the golf balls together.",
+      "options": [
+       "sometimes",
+       "never"
+      ],
+      "answer": "They sometimes hit the golf balls together."
+     },
+     {
+      "q": "He (never - usually) .......... the ball with his feet.",
+      "options": [
+       "never",
+       "usually"
+      ],
+      "answer": "He never kicks the ball with his feet."
+     },
+     {
+      "q": "She is the best! She (always - never) .......... her swimming races.",
+      "options": [
+       "always",
+       "never"
+      ],
+      "answer": "She is the best! She always wins her swimming races."
+     },
+     {
+      "q": "The football player (usually - never) .......... the ball. He's good!",
+      "options": [
+       "usually",
+       "never"
+      ],
+      "answer": "The football player usually catches the ball. He's good!"
+     }
+    ],
+    "content": [
+     {
+      "q": "His basketball (team often - often team) .......... .",
+      "options": [
+       "team often",
+       "often team"
+      ],
+      "answer": "His basketball team often loses."
+     },
+     {
+      "q": "(Always he - He always) .......... the baseball hard.",
+      "options": [
+       "Always he",
+       "He always"
+      ],
+      "answer": "He always throws the baseball hard."
+     },
+     {
+      "q": "They (sometimes - never) .......... the golf balls together.",
+      "options": [
+       "sometimes",
+       "never"
+      ],
+      "answer": "They sometimes hit the golf balls together."
+     },
+     {
+      "q": "He (never - usually) .......... the ball with his feet.",
+      "options": [
+       "never",
+       "usually"
+      ],
+      "answer": "He never kicks the ball with his feet."
+     },
+     {
+      "q": "She is the best! She (always - never) .......... her swimming races.",
+      "options": [
+       "always",
+       "never"
+      ],
+      "answer": "She is the best! She always wins her swimming races."
+     },
+     {
+      "q": "The football player (usually - never) .......... the ball. He's good!",
+      "options": [
+       "usually",
+       "never"
+      ],
+      "answer": "The football player usually catches the ball. He's good!"
+     }
+    ]
+   },
+   {
+    "title_ar": "أسئلة على الكتابة النموذجية",
+    "page": 3,
+    "interactive": true,
+    "note": "الإجابات مطبوعة في The Answers.",
+    "items": [
+     {
+      "q": "1. What is his favorite sport?",
+      "options": [],
+      "answer": "His favorite sport is baseball. / He likes baseball."
+     },
+     {
+      "q": "2. How often is the boy the pitcher?",
+      "options": [],
+      "answer": "He is often the pitcher. / He is often the pitcher for his team."
+     },
+     {
+      "q": "3. Does the batter always hit the ball?",
+      "options": [],
+      "answer": "No, he sometimes hits the ball."
+     },
+     {
+      "q": "4. Do they always have fun?",
+      "options": [],
+      "answer": "Yes, they always have fun."
+     }
+    ],
+    "content": [
+     {
+      "q": "1. What is his favorite sport?",
+      "options": [],
+      "answer": "His favorite sport is baseball. / He likes baseball."
+     },
+     {
+      "q": "2. How often is the boy the pitcher?",
+      "options": [],
+      "answer": "He is often the pitcher. / He is often the pitcher for his team."
+     },
+     {
+      "q": "3. Does the batter always hit the ball?",
+      "options": [],
+      "answer": "No, he sometimes hits the ball."
+     },
+     {
+      "q": "4. Do they always have fun?",
+      "options": [],
+      "answer": "Yes, they always have fun."
+     }
+    ]
+   },
+   {
+    "title_ar": "حل واجب حلقة ٩",
+    "page": 4,
+    "interactive": true,
+    "note": "الكتاب بيحل واجب الحلقة السابقة هنا — الإجابات مطبوعة.",
+    "items": [
+     {
+      "q": "They go to the library .......... Wednesdays. .......... winter, they will go .......... Fridays.",
+      "options": [],
+      "answer": "They go to the library on Wednesdays. In winter, they will go on Fridays."
+     },
+     {
+      "q": "We will have a test .......... Monday. The test is .......... eleven o'clock.",
+      "options": [],
+      "answer": "We will have a test on Monday. The test is at eleven o'clock."
+     },
+     {
+      "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
+      "options": "الكتاب مطبوع فيه «The usually swim» — اتصلحت لـ«They usually swim»، و«Summer» بحرف كابيتال في وسط الجملة زي ما هي مطبوعة.",
+      "answer": "In Summer, they go to the beach. The usually swim in the morning."
+     }
+    ],
+    "content": [
+     {
+      "q": "They go to the library .......... Wednesdays. .......... winter, they will go .......... Fridays.",
+      "options": [],
+      "answer": "They go to the library on Wednesdays. In winter, they will go on Fridays."
+     },
+     {
+      "q": "We will have a test .......... Monday. The test is .......... eleven o'clock.",
+      "options": [],
+      "answer": "We will have a test on Monday. The test is at eleven o'clock."
+     },
+     {
+      "q": ".......... Summer, they go to the beach. The usually swim .......... the morning.",
+      "options": "الكتاب مطبوع فيه «The usually swim» — اتصلحت لـ«They usually swim»، و«Summer» بحرف كابيتال في وسط الجملة زي ما هي مطبوعة.",
+      "answer": "In Summer, they go to the beach. The usually swim in the morning."
+     }
+    ]
+   },
+   {
+    "title_ar": "Homework",
+    "page": 4,
+    "interactive": false,
+    "note": "٣ أسئلة بصور وبينك كلمات بين قوسين — مفيش إجابات مطبوعة في الحلقة دي (آخر حلقة في الكتيّب).",
+    "items": [
+     {
+      "q": "They are .......... . They .......... after school. (usually - swimming - never - swim)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He is .......... the ball. He .......... football. (plays - catch - often - catching - play)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He is .......... golf balls. He .......... alone. (plays - hitting - sometimes - play - hit)",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "They are .......... . They .......... after school. (usually - swimming - never - swim)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He is .......... the ball. He .......... football. (plays - catch - often - catching - play)",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "He is .......... golf balls. He .......... alone. (plays - hitting - sometimes - play - hit)",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "تجمع الأفكار",
+    "page": 5,
+    "interactive": true,
+    "note": "إجابات الكتاب مطبوعة كأمثلة في The Answers.",
+    "items": [
+     {
+      "q": "What is your favorite sport?",
+      "options": [],
+      "answer": "My favorite sport is soccer."
+     },
+     {
+      "q": "How often do you play it?",
+      "options": [],
+      "answer": "I sometimes play it."
+     },
+     {
+      "q": "How often does your team win?",
+      "options": [],
+      "answer": "My team always wins."
+     },
+     {
+      "q": "What sport do you often watch on TV?",
+      "options": [],
+      "answer": "I often watch basketball."
+     }
+    ],
+    "content": [
+     {
+      "q": "What is your favorite sport?",
+      "options": [],
+      "answer": "My favorite sport is soccer."
+     },
+     {
+      "q": "How often do you play it?",
+      "options": [],
+      "answer": "I sometimes play it."
+     },
+     {
+      "q": "How often does your team win?",
+      "options": [],
+      "answer": "My team always wins."
+     },
+     {
+      "q": "What sport do you often watch on TV?",
+      "options": [],
+      "answer": "I often watch basketball."
+     }
+    ]
+   },
+   {
+    "title_ar": "جزء خاص — أسئلة عنك",
+    "page": 5,
+    "interactive": false,
+    "note": "نفس أسئلة «تجمع الأفكار» بإجابات الطالب. مفيش إجابات مطبوعة.",
+    "items": [
+     {
+      "q": "What is your favorite sport?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "How often do you play it?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "How often does your team win?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What sport do you often watch on TV?",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "What is your favorite sport?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "How often do you play it?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "How often does your team win?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "What sport do you often watch on TV?",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء عام",
+    "page": 6,
+    "interactive": false,
+    "note": "موضوع نموذجي بعناوين: المقدمة · لعب الرياضة · مشاهدة الرياضة · الخاتمة/الاستنتاج، ومعه كروت كلمات: Athlete · Trophy · Medal.",
+    "items": [
+     {
+      "q": "Intro: What is your favorite sport? My favorite sport is swimming. / Playing sports: How often do you play it? I always swim after school. Are you good at it? I am a good swimmer. How often do you/does your team win? Our school team usually wins. / Watching sports: What sport do you often watch on TV? I sometimes watch swimming on TV. Who is your favorite athlete? My favorite swimmer is Michael Phelps. Does he/she often win medals or trophies? He often wins gold medals. / Conclusion: I want to be a swimmer like him.",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro: What is your favorite sport? My favorite sport is swimming. / Playing sports: How often do you play it? I always swim after school. Are you good at it? I am a good swimmer. How often do you/does your team win? Our school team usually wins. / Watching sports: What sport do you often watch on TV? I sometimes watch swimming on TV. Who is your favorite athlete? My favorite swimmer is Michael Phelps. Does he/she often win medals or trophies? He often wins gold medals. / Conclusion: I want to be a swimmer like him.",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "الكتابة الموجهة — جزء خاص",
+    "page": 7,
+    "interactive": false,
+    "note": "أكتب الموضوع ببياناتك أنت — Intro · Playing sports · Watching sports · Conclusion. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "Intro: What is your favorite sport?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Playing sports: How often do you play it? / Are you good at it? / How often do you/does your team win?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Watching sports: What sport do you often watch on TV? / Who is your favorite athlete? / Does he/she often win medals or trophies?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "Intro: What is your favorite sport?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Playing sports: How often do you play it? / Are you good at it? / How often do you/does your team win?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Watching sports: What sport do you often watch on TV? / Who is your favorite athlete? / Does he/she often win medals or trophies?",
+      "options": [],
+      "answer": null
+     },
+     {
+      "q": "Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   },
+   {
+    "title_ar": "اليوم التالي",
+    "page": 8,
+    "interactive": false,
+    "note": "كتابة الموضوع كاملًا. مفيش إجابة مطبوعة.",
+    "items": [
+     {
+      "q": "أكتب الموضوع كاملًا — Intro · Playing sports · Watching sports · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ],
+    "content": [
+     {
+      "q": "أكتب الموضوع كاملًا — Intro · Playing sports · Watching sports · Conclusion",
+      "options": [],
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "Adverbs of frequency: Always دائمًا · Usually عادةً · Often غالبًا · Sometimes أحيانًا · Never أبدًا — كلمات تدل على كمية تكرار الحدث وتأتي قبل الفعل الرئيسي"
+   },
+   {
+    "note": "Pitcher = رامي الكرة · Batter = الضارب"
+   },
+   {
+    "note": "How often ...? أسلوب استفهام للسؤال عن عدد مرات التكرار"
+   },
+   {
+    "note": "Athlete = لاعب رياضي · Trophy = كأس · Medal = ميدالية (كروت كلمات في صفحة الكتابة الموجهة)"
+   },
+   {
+    "note": "صفحة الطالب: «اكتب ملاحظاتك أو الأخطاء التي وقعت فيها لكي لا تقع فيها مرة أخرى»"
+   }
+  ],
+  "answers_note": "صفحة The Answers فيها إجابات الصورة والـMCQ والفراغات وأسئلة الكتابة النموذجية وتجمع الأفكار، وإجابات واجب الحلقة السابقة — منقولة. Homework والجزء الخاص وكتابة الموضوع مفيهمش إجابات.",
+  "image_note": "الكتاب فيه صور الرياضات الستة، وصور صغيرة في الفراغات وواجب الحلقة السابقة، وكروت Athlete/Trophy/Medal.",
+  "notes": [
+   "writing-9 = حلقة ١٠ في الكتاب (الملف بيبدأ من حلقة ٢) — آخر حلقة في كتيّب الكتابة.",
+   "كلمات الدرس ١٥: ٦ رياضات + ٦ أفعال + ٣ كروت (Athlete · Trophy · Medal) اللي مطبوعة بترجمتها في الكتاب.",
+   "واجب الحلقة دي مش بيتحل في الكتيّب (آخر حلقة).",
+   "الترجمات العربية للكلمات من عندنا."
+  ]
  }
 }
