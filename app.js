@@ -611,7 +611,10 @@ function importSummary(snap) {
   const st = snap && snap.state ? snap.state : null;
   if (!st) return null;
   const wordsN = st.words ? Object.keys(st.words).length : 0;
-  const misN = st.mistakes ? Object.keys(st.mistakes).length : 0;
+  const misN = st.mistakes ? Object.keys(st.mistakes).filter((k) => bookRealKey(k)).reduce((a, k) => {
+    const c = Number((st.mistakes[k] || {}).c);
+    return a + (Number.isFinite(c) && c > 0 ? c : 1);
+  }, 0) : 0;
   const daysN = st.days ? Object.keys(st.days).length : 0;
   const skN = st.sk ? Object.keys(st.sk).length : 0;
   return {
@@ -20155,7 +20158,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.584';
+const APP_VER = '5.585';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21465,6 +21468,35 @@ function checkVersion() {
     .catch(() => {});
 }
 setTimeout(checkVersion, 900);
+/* b310: شريط تقدم رفيع أعلى الشاشة في شاشات الحلقة — القسم الطويل (٤٥ بند = ٤٩٤٩px) كان بيتوه */
+(function () {
+  let bar = null;
+  const mk = () => {
+    if (bar && document.body.contains(bar)) return bar;
+    bar = document.createElement('div');
+    bar.className = 'bprog';
+    bar.innerHTML = '<i></i>';
+    document.body.appendChild(bar);
+    return bar;
+  };
+  const upd = () => {
+    try {
+      const onBook = route && (route.name === 'bl' || route.name === 'storyep');
+      const el = mk();
+      el.style.display = onBook ? 'block' : 'none';
+      if (!onBook) return;
+      const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = Math.max(0, Math.min(1, (window.scrollY || 0) / h));
+      const i = el.firstChild;
+      if (i) i.style.width = Math.round(p * 100) + '%';
+    } catch (e) {}
+  };
+  window.addEventListener('scroll', upd, { passive: true });
+  window.addEventListener('resize', upd);
+  const _r = window.render;
+  try { window.render = function () { const v = _r.apply(this, arguments); upd(); return v; }; } catch (e) {}
+  setTimeout(upd, 600);
+})();
 /* b208: شبكة أمان — لو afterAuth ما اتنادتش (فتح عادي بجلسة محفوظة)، المزامنة تتفتح بعد ثانيتين
    بدل ما تفضل مقفولة. السباق اللي بنقفله بيحصل في أول لحظات تحميل، مش بعد كده. */
 setTimeout(() => { try { if (!window.__AUTH_READY) window.__AUTH_READY = true; } catch (e) {} }, 2000);

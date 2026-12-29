@@ -6442,7 +6442,7 @@ check('b306: كل حلقة في الكتاب ليها فيديو وكل قسم k
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
   const KINDS = ['words', 'sentences', 'other', 'story', 'exercise', 'phonics'];
   const ids = Object.keys(d);
-  assert(ids.length === 89, 'عدد الحلقات ' + ids.length + ' مش ٨٩');
+  assert(ids.length === 91, 'عدد الحلقات ' + ids.length + ' مش ٩١');
   ids.forEach((id) => {
     const L = d[id];
     if (id.indexOf('zero-') === 0) assert(L.video && L.video.videoId && L.video.url, id + ': مفيش فيديو');

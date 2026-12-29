@@ -59097,5 +59097,430 @@
    "Football مطبوعة مرتين في الصفحة ١: مرة ضد Soccer (لعبة كرة القدم الأمريكية) ومرة ضد American football، ومسجلين زي ما هم."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-13": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 13,
+  "book_pages": [
+   47,
+   50
+  ],
+  "printed_pages": [
+   169,
+   172
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   47,
+   50
+  ],
+  "video": {
+   "videoId": "LBdAxKWOz1c",
+   "url": "https://www.youtube.com/watch?v=LBdAxKWOz1c",
+   "title": "كلمات عن أجزاء الجسم باللغة الإنجليزية : كورس تعليم اللغة الإنجليزية للمبتدئين مجانا : ١٣",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "His / Her",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "should و hurt / pain",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "s في الحاضر والماضي",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "toe / finger و break / broke",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "tooth / teeth و feel / feeling",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "أجزاء الجسم",
+    "count": 13,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 16,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Back",
+    "ar": "الظهر"
+   },
+   {
+    "en": "Pain",
+    "ar": "الألم"
+   },
+   {
+    "en": "Chin",
+    "ar": "الذقن"
+   },
+   {
+    "en": "Foot",
+    "ar": "قدم"
+   },
+   {
+    "en": "Knee",
+    "ar": "الركبة"
+   },
+   {
+    "en": "Eyebrow",
+    "ar": "الحاجب"
+   },
+   {
+    "en": "Ankle",
+    "ar": "الكاحل"
+   },
+   {
+    "en": "Forehead",
+    "ar": "الجبهة"
+   },
+   {
+    "en": "Toe",
+    "ar": "اصبع القدم"
+   },
+   {
+    "en": "Arm",
+    "ar": "ذراع"
+   },
+   {
+    "en": "Head",
+    "ar": "الرأس"
+   },
+   {
+    "en": "Cheek",
+    "ar": "الخد"
+   },
+   {
+    "en": "Stomach",
+    "ar": "المعدة"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "You should keep your back straight.",
+    "ar": "عليك أن تبقى ظهرك مستقيماً."
+   },
+   {
+    "en": "Are you ok?",
+    "ar": "هل أنت بخير؟"
+   },
+   {
+    "en": "-No, my back hurts.",
+    "ar": "-I have a back pain."
+   },
+   {
+    "en": "What’s Wrong?",
+    "ar": "ما الخطب؟"
+   },
+   {
+    "en": "Steve Jobs liked to hold his chin.",
+    "ar": "ستيف چوبز كان يجب أن يمسك بذقنه."
+   },
+   {
+    "en": "What size are your feet?",
+    "ar": "ما هو حجم/مقاس قدميك."
+   },
+   {
+    "en": "The fat man hurt his knee.",
+    "ar": "الرجل البدين جرح ركبته."
+   },
+   {
+    "en": "Some people have thin eyebrows and some other people have thick eyebrows.",
+    "ar": "بعض الناس لديهم حواجب عريضه والبعض الآخر لديهم حواجب رفيعة."
+   },
+   {
+    "en": "The basketball player twisted his ankle.",
+    "ar": "لاعب كرة السلة لوى كاحلة."
+   },
+   {
+    "en": "The little girl slapped her forehead.",
+    "ar": "الفتاة الصغيرة صفعت/ضربت جبهتها."
+   },
+   {
+    "en": "He slapped his friend on the face.",
+    "ar": "هو صفع صديقه على الوجه."
+   },
+   {
+    "en": "Can you walk on your toes?",
+    "ar": "هل يمكنك السير على أصابع قدميك؟"
+   },
+   {
+    "en": "The boy broke his arm yesterday.",
+    "ar": "الولد كسر ذراعه بالأمس."
+   },
+   {
+    "en": "The man has a strong headache.",
+    "ar": "الرجل لديه صداع شديد."
+   },
+   {
+    "en": "Don’t touch my cheek. I have a toothache.",
+    "ar": "لا تلمس خدي. لدي ألم الأسنان."
+   },
+   {
+    "en": "Stomach ache is a very bad feeling.",
+    "ar": "ألم المعدة هو شعور سيئ جداً."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "title_ar": "His / Her",
+    "page": 1,
+    "note": "His — للدلالة على شيء خاص به (للمذكر)\nHer — للدلالة على شيء خاص بها (للمؤنث)"
+   },
+   {
+    "title_ar": "should و hurt / pain",
+    "page": 1,
+    "note": "should — من المفترض أن (للنصحية)\nhurt — يؤلم (فعل)\npain — الألم (اسم)\nWhat’s Wrong? — ما الخطب؟\nMy back hurts. / I have a back pain."
+   },
+   {
+    "title_ar": "s في الحاضر والماضي",
+    "page": 2,
+    "note": "لوصف المفرد نضيف للفعل (s) في زمن الحاضر.\nفي زمن الماضي لا نضيف للفعل (s).\nhurt — يجرح - يؤذي (حاضر) / hurt — جرح - آذى (ماضي)\nلم نضف للفعل (s) لأنه ماضي."
+   },
+   {
+    "title_ar": "toe / finger و break / broke",
+    "page": 3,
+    "note": "finger — اصبع اليد\ntoe — اصبع القدم\nbroke — كسر / break — يكسر"
+   },
+   {
+    "title_ar": "tooth / teeth و feel / feeling",
+    "page": 4,
+    "note": "tooth — سن\nteeth — أسنان\nfeel — يشعر - يحس\nfeeling — شعور - إحساس"
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "الكتاب مطبوع فيه إشارة ❌ قبل جملة You should keep your back straight — الإشارة منقولة في المعنى العربي للجملة."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-14": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 14,
+  "book_pages": [
+   51,
+   53
+  ],
+  "printed_pages": [
+   173,
+   175
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   51,
+   53
+  ],
+  "video": {
+   "videoId": "pqGg9MiP2ic",
+   "url": "https://www.youtube.com/watch?v=pqGg9MiP2ic",
+   "title": "كورس شامل لتعلم اللغة الانجليزية من الصفر للمبتدئين كورس كامل من البداية الى الاحتراف : الحلقة 14",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "bake من الأفعال المتعدية",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "Soft boiled / Hard boiled",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "is / are مع نوع الطعام",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "Turn on / off و Light up / Put out",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "المطبخ",
+    "count": 15,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 8,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Bake",
+    "ar": "يخبز"
+   },
+   {
+    "en": "Feteer Meshaltet",
+    "ar": "فطير مشلتت"
+   },
+   {
+    "en": "Crescent",
+    "ar": "الهلال"
+   },
+   {
+    "en": "Croissant",
+    "ar": "كرواسون"
+   },
+   {
+    "en": "Pot",
+    "ar": "حله - وعاء"
+   },
+   {
+    "en": "Potbelly",
+    "ar": "الكرش"
+   },
+   {
+    "en": "Oven",
+    "ar": "الفرن"
+   },
+   {
+    "en": "A Can",
+    "ar": "عبوة صفيح"
+   },
+   {
+    "en": "A can of soda",
+    "ar": "كانز صودا"
+   },
+   {
+    "en": "A can of soup",
+    "ar": "شوربة معلبة"
+   },
+   {
+    "en": "A can opener",
+    "ar": "فتاحة علب"
+   },
+   {
+    "en": "Fry",
+    "ar": "يقلي بالزيت"
+   },
+   {
+    "en": "Boiled",
+    "ar": "مسلوق"
+   },
+   {
+    "en": "Grill",
+    "ar": "يشوي - شواية"
+   },
+   {
+    "en": "Stove",
+    "ar": "بوتاجاز"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "My grandma baked me a delicious apple pie.",
+    "ar": "جدتي خبزت لي فطيرة تفاح لذيذة."
+   },
+   {
+    "en": "First, boil the water and then add the spaghetti.",
+    "ar": "أولاً، قم بغلي الماء ثم أضف الإسباغيتي."
+   },
+   {
+    "en": "This potbelly is my wife’s fault.",
+    "ar": "هذا الكرش هو غلطة زوجتي."
+   },
+   {
+    "en": "The cat knows the baby shouldn’t toch the oven.",
+    "ar": "القطة تعرف أن الطفل لا ينبغي أن يلمس الفرن."
+   },
+   {
+    "en": "I can open a can without a can opener.",
+    "ar": "استطيع فتح العبوة بدون فتاحة."
+   },
+   {
+    "en": "This is the best way to fry potatoes.",
+    "ar": "هذه أفضل طريقة لقلي البطاطس."
+   },
+   {
+    "en": "I like to eat soft boiled eggs.",
+    "ar": "أحب أن آكل البيض النصف مسلوق."
+   },
+   {
+    "en": "Grilled chicken is my favorite food.",
+    "ar": "الفراخ المشوية هي طعامي المفضل."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "title_ar": "bake من الأفعال المتعدية",
+    "page": 1,
+    "note": "bake من الأفعال المتعدية لذلك لم نضع حرف الجر (to)."
+   },
+   {
+    "title_ar": "Soft boiled / Hard boiled",
+    "page": 2,
+    "note": "Soft boiled — نصف مسلوق\nHard boiled — مسلوق جيداً"
+   },
+   {
+    "title_ar": "is / are مع نوع الطعام",
+    "page": 3,
+    "note": "Fish is my favorite food.\nFish and rice are my favorite food.\nأضفنا is لأننا نتكلم على نوع واحد من الطعام.\nأضفنا are لأننا نتكلم على أكثر من نوع طعام."
+   },
+   {
+    "title_ar": "Turn on / off و Light up / Put out",
+    "page": 3,
+    "note": "إذا كان البوتاجاز/الفرن إشعال ذاتي:\nTurn (on/off) the stove.\nTurn (on/off) the oven.\nإذا كان البوتاجاز/الفرن يحتاج إلى والعة لتشغيله:\n(Light up/Put out) the stove.\n(Light up/Put out) the oven."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "Soft boiled و Hard boiled مطبوعين إنجليزي فقط في الصفحة ٢، فمعانيهم ترجمة قياسية — ومذكورين في extras.",
+   "الكتاب مطبوع فيه toch بدل touch في جملة الفرن — منقولة حرفياً."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
  }
 }
