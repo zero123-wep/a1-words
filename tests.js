@@ -3417,7 +3417,8 @@ check('b76د: حالة «بيفكر…» ظاهرة والرد مش بيتحكم
   assert(/thinkdots/.test(src), 'مفيش نقط انتظار');
   const g = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
   assert(!/talkPushLocal\(txt\)/.test(g), 'لسه بيرد محلي قبل الرد');
-  assert(/}, 8000\);/.test(g), 'مهلة الانتظار مش ٨ ثواني');
+  /* b325: العقد اتغيّر — ٨ ثواني كانت بتعلن الفشل والرد لسه جاي؛ المهلة بقت ٦٠ ث */
+  assert(/}, 60000\);/.test(g), 'مهلة الانتظار مش ٦٠ ثانية');
   assert(/المدرب مش متاح دلوقتي — جرّب تاني/.test(g), 'مفيش رسالة الفشل الصريحة');
 });
 
@@ -3709,7 +3710,8 @@ check('b264: معرّف لكل طلب — كل رد بيروح لرسالته، 
   assert(/function talkAttachReply\(/.test(src) && /arr\.splice\(at \+ 1, 0, msg\)/.test(src), 'الإدراج مش بعد رسالته');
   assert(/_mine\.to = setTimeout/.test(g) && /clearTimeout\(_own\.to\)/.test(g), 'المهلة مش لكل رسالة ومش بتتلغي');
   assert(/الخدمة مشغولة دلوقتي، جرّب تاني/.test(src), 'رسالة «مشغول» مش موجودة');
-  assert(/}, 8000\);/.test(g), 'تايم آوت الشاشة مش ٨ ثواني');
+  /* b325: نفس التغيير — تايم آوت الشاشة بقى ٦٠ ث */
+  assert(/}, 60000\);/.test(g), 'تايم آوت الشاشة مش ٦٠ ثانية');
   return 'rid + attach + مهلة لكل رسالة';
 });
 
@@ -6604,4 +6606,16 @@ check('b324: ترجمات حروف الجر الـ١٨ كاملة ومفيش س�
   const since = R.preps.filter((x) => x.prep === 'since')[0];
   assert(since && since.exAr.indexOf('٢٠٢٠') >= 0, 'سنة since مش ٢٠٢٠');
   return '١٨ ترجمة كاملة · since ٢٠٢٠';
+});
+
+/* ---------- b325: المحادثة — المهلة والسؤال ---------- */
+check('b325: مهلة الشاشة ٦٠ ث والمحادثة بتطلب سؤال لو الرد جه من غير سؤال', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/}, 60000\);/.test(src), 'مهلة الشاشة مش ٦٠ ثانية');
+  assert(src.indexOf('function talkAskFill(') >= 0, 'مفيش طلب سؤال متابعة');
+  assert(src.indexOf('if (!_q && _am)') >= 0, 'طلب السؤال مش موصول بالرد');
+  const at = src.indexOf('function talkAskFill(');
+  const seg = src.slice(at, at + 1400);
+  assert(/aiCall\(msgs, \{ timeout: 12000, maxTokens: 40/.test(seg), 'السؤال مش من الموديل');
+  return '٦٠ ث + سؤال من الموديل';
 });

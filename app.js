@@ -16790,7 +16790,9 @@ function talkSend() {
       TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
       TALK.busy = TALK.pending > 0;
       render();
-    }, 8000);
+    /* b325: ٨ ثواني كانت بتعلن «المدرب مش متاح» والرد لسه جاي (وصل ٢٠.٧ ث في اختبار تعطيل).
+       السلسلة كلها أقصاها ~٤٥ ث، فالمهلة بقت ٦٠ ث — إعلان الفشل بعد ما كل المحاولات تسيب. */
+    }, 60000);
   }
   /* الدالة بترفض أي طلب فوق ٨ رسائل: system + system + ٦ = ٨ بالظبط.
      ورسالة المساعد بتحمل السؤال اللي اتسأل — قبل كده كان content = say بس، فالموديل ماكانش شايف سؤاله. */
@@ -16942,6 +16944,9 @@ function talkSend() {
     let _arOut = talkArSanitize((turn && turn.ar) || '', _sayOut);
     let _arScope = 'say';
     const _am = talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: String((turn && turn.arAsk) || ''), arAskFor: _q });
+    /* b325: المحادثة مش بتكمل لو الرد جه من غير سؤال — بنطلب سؤال واحد في نداء قصير.
+       السؤال من الموديل بس (b231): مفيش بنك محلي ومفيش تأليف. */
+    if (!_q && _am) { try { talkAskFill(_am, _sayOut); } catch (e) {} }
     /* b265: العربي في الخلفية — تحت كل سطر، من غير ما يعطّل الرد */
     (async () => {
       try {
@@ -17198,6 +17203,27 @@ async function talkArForQ(qEn) {
     }
   } catch (e) { failNote('ترجمة السؤال', e); }
   return '';
+}
+/* b325: طلب سؤال متابعة واحد لما الرد يجي من غير سؤال */
+function talkAskFill(m, said) {
+  try {
+    if (!m || !TALK) return;
+    const asked = (TALK.asked || []).slice(-6);
+    const msgs = [
+      { role: 'system', content: 'Write ONE question only, nothing else. A1 English, max 8 words, one question mark. It must continue the conversation from the learner last line. No greeting, no label, no quotes, no explanation.' },
+      { role: 'system', content: 'LEARNER LAST LINE: "' + String(said || '').slice(0, 160) + '"' + (asked.length ? ' ASKED ALREADY: ' + asked.map((q) => '"' + String(q).slice(0, 48) + '"').join(' | ') : '') }
+    ];
+    aiQueue(() => aiCall(msgs, { timeout: 12000, maxTokens: 40, tag: 'talk' }), 2).then((raw) => {
+      if (!TALK || !m) return;
+      let q = String(raw || '').replace(/```/g, '').replace(/\s+/g, ' ').trim().replace(/^["'«]+|["'»]+$/g, '');
+      q = q.split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].trim();
+      if (!q || q.indexOf('?') < 0 || !/[A-Za-z]/.test(q)) return;
+      if (typeof talkAskedBefore === 'function' && talkAskedBefore(q)) return;
+      m.ask = q.slice(0, 80);
+      TALK.asked = (TALK.asked || []).concat([m.ask]).slice(-40);
+      try { render(); } catch (e) {}
+    }).catch(() => {});
+  } catch (e) {}
 }
 function talkFreshAsk() {
   for (let i = 0; i < TALK_ASK_BANK.length; i++) {
@@ -20264,7 +20290,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.600';
+const APP_VER = '5.601';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
