@@ -534,6 +534,18 @@ check('b274: صف السيرفر من غير إجابة مايزوّدش الع�
   return '٢ صفوف مالهاش إجابة → العدّاد ثابت';
 });
 
+check('b276: ٥٠٣ بيتعامل زي ٤٢٩ — المزوّد يرتاح ويتعاد عليه', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const at = src.indexOf('if (r.status === 429 || r.status === 503) {');
+  assert(at > 0, '٥٠٣ مش على سطر التبريد بتاع ٤٢٩');
+  const block = src.slice(at, at + 1400);
+  assert(/aiRestSec\(ep, sec\)/.test(block), 'التبريد مش بيتنفّذ على ٥٠٣');
+  assert(/retry-after/i.test(block), 'Retry-After مش مقروء جوّه سطر التبريد');
+  /* وإعادة المحاولة على ٥٠٣ موجودة في حلقة المحاولات */
+  assert(/e\.status === 429 \|\| e\.status === 503\) && a < 2/.test(src), 'مفيش إعادة محاولة على ٥٠٣');
+  return 'تبريد + إعادة';
+});
+
 check('b274: السحب مايضيفش صف من غير إجابة ومايحييش صف متمسوح', () => {
   const seg = CLOUD_SRC.slice(CLOUD_SRC.indexOf('async pullBook(token)'));
   const body = seg.slice(0, 2600);
