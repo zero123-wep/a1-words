@@ -8126,8 +8126,8 @@
   "course_key": "zero",
   "n": 1,
   "book_pages": [
-   123,
-   126
+   1,
+   4
   ],
   "episode_pages": [
    1,
@@ -8347,15 +8347,19 @@
   "notes": [
    "الكتاب فيه كلمات وجمل بس: مفيش قصة ومفيش تمارين في الحلقة دي."
   ],
-  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور.",
+  "printed_pages": [
+   123,
+   126
+  ]
  },
  "zero-2": {
   "course": "التعلم من الصفر",
   "course_key": "zero",
   "n": 2,
   "book_pages": [
-   127,
-   129
+   5,
+   7
   ],
   "episode_pages": [
    1,
@@ -8534,15 +8538,19 @@
    "الكتاب فيه كلمات وجمل بس: مفيش قصة ومفيش تمارين في الحلقة دي."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور.",
-  "title_ar": "الوظائف جـ ١"
+  "title_ar": "الوظائف جـ ١",
+  "printed_pages": [
+   127,
+   129
+  ]
  },
  "zero-3": {
   "course": "التعلم من الصفر",
   "course_key": "zero",
   "n": 3,
   "book_pages": [
-   130,
-   132
+   8,
+   10
   ],
   "episode_pages": [
    1,
@@ -8723,15 +8731,19 @@
   "notes": [
    "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي."
   ],
-  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور.",
+  "printed_pages": [
+   130,
+   132
+  ]
  },
  "zero-4": {
   "course": "التعلم من الصفر",
   "course_key": "zero",
   "n": 4,
   "book_pages": [
-   133,
-   135
+   11,
+   13
   ],
   "episode_pages": [
    1,
@@ -8908,15 +8920,19 @@
   "notes": [
    "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي."
   ],
-  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور.",
+  "printed_pages": [
+   133,
+   135
+  ]
  },
  "zero-5": {
   "course": "التعلم من الصفر",
   "course_key": "zero",
   "n": 5,
   "book_pages": [
-   136,
-   138
+   14,
+   16
   ],
   "episode_pages": [
    1,
@@ -9054,16 +9070,20 @@
   "exercises": [],
   "extras": [
    {
-    "note": "في اللغة الإنجليزية أي شيء مكون من جزئين نقول عليه a pair of… بمعنى (زوج من…)، للدلالة على أن هذا الشيء مفرد، وأصل الكلمة تكون جمع.\nA pair of pants — بنطال / بنطلون\nPants — بناطيل / بنطلونات\nA pair of scissors — مقص\nScissors — مقصات\nA pair of glasses — نظارة\nGlasses — نظارات\nA pair of shoes — حذاء\nShoes — أحذية"
+    "note": "في اللغة الإنجليزية أي شيء مكون من جزئين نقول عليه (a pair of...) بمعنى (زوج من...)، للدلالة على أن هذا الشيء مفرد، وأصل الكلمة تكون جمع. — A pair of pants بنطال / بنطلون — Pants بناطيل / بنطلونات — A pair of scissors مقص — Scissors مقصات — A pair of glasses نظارة — Glasses نظارات — A pair of shoes حذاء — Shoes أحذية"
    },
    {
-    "note": "Fireman — رجل الإطفاء\nFirefighter — رجل الإطفاء\nFirewoman — سيدة الإطفاء\nسيدة/رجل الإطفاء. هذه الكلمة ليست شائعة."
+    "note": "Fireman / Firefighter = رجل الإطفاء — Firewoman = سيدة الإطفاء — سيدة/رجل الإطفاء. هذه الكلمة ليست شائعة."
    }
   ],
   "notes": [
    "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي."
   ],
-  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور.",
+  "printed_pages": [
+   136,
+   138
+  ]
  },
  "grammar-7": {
   "course": "القواعد",
@@ -10067,8 +10087,8 @@
   "course_key": "zero",
   "n": 6,
   "book_pages": [
-   139,
-   142
+   17,
+   20
   ],
   "episode_pages": [
    1,
@@ -10280,7 +10300,11 @@
   "notes": [
    "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي."
   ],
-  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور.",
+  "printed_pages": [
+   139,
+   142
+  ]
  },
  "zero-16": {
   "course": "التعلم من الصفر",
@@ -28301,6 +28325,885 @@
    "تصحيح مطبعي: «I'm Spock and this my evil twin brother.» مطبوعة كده في الكتاب، واتصلحت لـ«I'm Spock and this is my evil twin brother.»",
    "تحت «Don't be naive!» في الكتاب ترجمة عامية زيادة: «هل تصدق هذه الترهات؟ (انت مصدق الهبل ده)» — سيبتها في قسم other.",
    "كلمة «Ignorant» مطبوعة أكتر من مرة بمعاني مختلفة (جاهل / جاهل بـ / شخص سفيه وعدواني) — سيبتها زي الكتاب."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-7": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 7,
+  "book_pages": [
+   21,
+   24
+  ],
+  "printed_pages": [
+   143,
+   146
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   21,
+   24
+  ],
+  "video": {
+   "videoId": "gZBAXCRrl_U",
+   "url": "https://www.youtube.com/watch?v=gZBAXCRrl_U",
+   "title": "تعلم الصفات المضادة في اللغة الإنجليزية : كورس تعلم اللغة الانجليزية للمبتدئين من الصفر : ٧",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "Has / Have",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "Drink / Hard و Difficult",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "’s للملكية و Children / Kids",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "Long / Tall و Many / Much / A few / A little",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "super / very وأمثلة بدون ترجمة",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الصفات المتضادة",
+    "count": 32,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 16,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Big",
+    "ar": "كبير"
+   },
+   {
+    "en": "Little",
+    "ar": "صغير"
+   },
+   {
+    "en": "Expensive",
+    "ar": "غالي"
+   },
+   {
+    "en": "Cheap",
+    "ar": "رخيص"
+   },
+   {
+    "en": "Hot",
+    "ar": "ساخن"
+   },
+   {
+    "en": "Cold",
+    "ar": "بارد"
+   },
+   {
+    "en": "Difficult",
+    "ar": "صعب"
+   },
+   {
+    "en": "Easy",
+    "ar": "سهل"
+   },
+   {
+    "en": "Shallow",
+    "ar": "سطحي"
+   },
+   {
+    "en": "Deep",
+    "ar": "عميق"
+   },
+   {
+    "en": "Heavy",
+    "ar": "ثقيل"
+   },
+   {
+    "en": "Light",
+    "ar": "خفيف"
+   },
+   {
+    "en": "Strong",
+    "ar": "قوي"
+   },
+   {
+    "en": "Weak",
+    "ar": "ضعيف"
+   },
+   {
+    "en": "Wide",
+    "ar": "واسع"
+   },
+   {
+    "en": "Narrow",
+    "ar": "ضيق"
+   },
+   {
+    "en": "Long - Tall",
+    "ar": "طويل"
+   },
+   {
+    "en": "Short",
+    "ar": "قصير"
+   },
+   {
+    "en": "Long",
+    "ar": "طويل (طول أفقي)"
+   },
+   {
+    "en": "Tall",
+    "ar": "طويل (طول رأسي)"
+   },
+   {
+    "en": "Many",
+    "ar": "العديد من"
+   },
+   {
+    "en": "A few",
+    "ar": "العدد القليل من"
+   },
+   {
+    "en": "Much",
+    "ar": "الكمية الكثيرة من"
+   },
+   {
+    "en": "A little",
+    "ar": "الكمية الصغيرة من"
+   },
+   {
+    "en": "Rich",
+    "ar": "غني"
+   },
+   {
+    "en": "Poor",
+    "ar": "فقير"
+   },
+   {
+    "en": "Thick",
+    "ar": "سميك"
+   },
+   {
+    "en": "Fat",
+    "ar": "سمين"
+   },
+   {
+    "en": "Thin",
+    "ar": "نحيف - رفيع"
+   },
+   {
+    "en": "Married",
+    "ar": "متزوج"
+   },
+   {
+    "en": "Single",
+    "ar": "أعزب (بمفرده)"
+   },
+   {
+    "en": "Divorced",
+    "ar": "مطلق"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "The little girl rides the big elephant.",
+    "ar": "البنت الصغيرة تركب الفيل الكبير."
+   },
+   {
+    "en": "Some people have cheap cars and some people have expensive cars.",
+    "ar": "بعض الناس لديهم سيارات رخيصة والبعض الآخر لديهم سيارات غالية."
+   },
+   {
+    "en": "My drink is hot but your drink is cold.",
+    "ar": "مشروبي ساخن ولكن مشروبك بارد."
+   },
+   {
+    "en": "People say English is difficult but I think it is very easy.",
+    "ar": "الناس تقول اللغة الإنجليزية صعبة لكنني أعتقد أنها سهلة جداً."
+   },
+   {
+    "en": "The children’s swimming pool is shallow.",
+    "ar": "حمام سباحة الأطفال سطحي."
+   },
+   {
+    "en": "The red ball is heavy but the black ball is light.",
+    "ar": "الكرة الحمراء ثقيلة لكن الكرة السوداء خفيفة."
+   },
+   {
+    "en": "The boy in blue is strong but the boy in pink is weak.",
+    "ar": "الولد الذي يرتدي أزرق قوي لكن الولد الذي يرتدي وردي ضعيف."
+   },
+   {
+    "en": "Our street is very narrow.",
+    "ar": "شارعنا ضيق جداً."
+   },
+   {
+    "en": "The car is very wide.",
+    "ar": "السيارة واسعة جداً."
+   },
+   {
+    "en": "The tall boy has a long pencil.",
+    "ar": "الولد الطويل لديه قلم رصاص طويل."
+   },
+   {
+    "en": "- The snake is long.",
+    "ar": "الثعبان طويل."
+   },
+   {
+    "en": "- The tree is tall.",
+    "ar": "الشجرة طويلة."
+   },
+   {
+    "en": "- The tree is short.",
+    "ar": "الشجرة قصيرة."
+   },
+   {
+    "en": "- The snake is short.",
+    "ar": "الثعبان قصير."
+   },
+   {
+    "en": "Only a few people in the world are super rich.",
+    "ar": "فقط العدد القليل من الناس أغنياء للغاية."
+   },
+   {
+    "en": "A man’s life in 3 pictures.",
+    "ar": "حياة الرجل في 3 صور."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "Has لوصف المفرد، Have لوصف الجمع."
+   },
+   {
+    "note": "Drink — يشرب / مشروب"
+   },
+   {
+    "note": "Hard / Difficult — صعب، ولا يوجد أي فرق بينهما"
+   },
+   {
+    "note": "’s للملكية (الخاص بـ ـ ــ)\nMichael’s book — كتاب مايكل (الكتاب الخاص بمايكل)"
+   },
+   {
+    "note": "Children — أطفال (تستخدم في الكلام الرسمي - الغير رسمي)\nKids — أطفال (تستخدم في الكلام الغير رسمي)"
+   },
+   {
+    "note": "in red — الذي يرتدي أحمر"
+   },
+   {
+    "note": "Long — طويل (طول أفقي)\nTall — طويل (طول رأسي)"
+   },
+   {
+    "note": "Many — العديد من\nA few — العدد القليل من\nMuch — الكمية الكثيرة من\nA little — الكمية الصغيرة من"
+   },
+   {
+    "note": "super — جداً - للغاية (تستخدم للمبالغة)\nvery — جداً"
+   },
+   {
+    "note": "أمثلة مطبوعة بدون ترجمة في الكتاب:\nThe book is thin.\nThe book is thick.\nThe man is fat.\nThe man is thin."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "الصفحات ٢١–٢٤ مرتبة في عمودين (صفة وضدها)، والكلمات مسجلة بترتيب الكتاب من اليسار لليمين."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-8": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 8,
+  "book_pages": [
+   25,
+   28
+  ],
+  "printed_pages": [
+   147,
+   150
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   25,
+   28
+  ],
+  "video": {
+   "videoId": "63Riw1SEDPk",
+   "url": "https://www.youtube.com/watch?v=63Riw1SEDPk",
+   "title": "تعلم كلمات إنجليزية عن الخضروات : كورس شامل لتعلم الانجليزي من الصفر : ٨",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "Don’t / Doesn’t",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "for breakfast / lunch / dinner و soy milk",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "chop و أنواع الفلفل",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "it وعائده",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الخضروات",
+    "count": 20,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 12,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Beans",
+    "ar": "الفول"
+   },
+   {
+    "en": "Soybean",
+    "ar": "فول الصويا"
+   },
+   {
+    "en": "Broccoli",
+    "ar": "البروكلي"
+   },
+   {
+    "en": "Cabbage",
+    "ar": "الركنب"
+   },
+   {
+    "en": "Carrot",
+    "ar": "جزرة"
+   },
+   {
+    "en": "Corn",
+    "ar": "الذرة"
+   },
+   {
+    "en": "Eggplant",
+    "ar": "الباذنجان"
+   },
+   {
+    "en": "Pepper",
+    "ar": "الفلفل الرومي"
+   },
+   {
+    "en": "Chili pepper",
+    "ar": "الفلفل الحار/القرون"
+   },
+   {
+    "en": "Lettuce",
+    "ar": "الخس"
+   },
+   {
+    "en": "Onion",
+    "ar": "البطل"
+   },
+   {
+    "en": "Peas",
+    "ar": "البازالء"
+   },
+   {
+    "en": "Spinach",
+    "ar": "السبانخ"
+   },
+   {
+    "en": "Pickle",
+    "ar": "يخلل - مأزق/ورطة"
+   },
+   {
+    "en": "Pickled",
+    "ar": "مخلل"
+   },
+   {
+    "en": "Pickled onion",
+    "ar": "البصل المخلل"
+   },
+   {
+    "en": "Pickled cucumber",
+    "ar": "الخيار المخلل"
+   },
+   {
+    "en": "Pickled pepper",
+    "ar": "الفلفل المخلل"
+   },
+   {
+    "en": "Pickled radish",
+    "ar": "الفجل المخلل"
+   },
+   {
+    "en": "Pickled turnip",
+    "ar": "اللفت المخلل"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "Many people eat stewed beans for breakfast.",
+    "ar": "الكثير من الناس يأكلون الفول المدمس على الإفطار."
+   },
+   {
+    "en": "The little baby doesn’t like broccoli.",
+    "ar": "الطفل الصغير لا يحب البروكلي."
+   },
+   {
+    "en": "My friend’s dog likes cabbage.",
+    "ar": "كلب صديقي يحب الكرنب."
+   },
+   {
+    "en": "The rabbit eats a carrot.",
+    "ar": "الأرنب يأكل جزرة."
+   },
+   {
+    "en": "Do you think cats like corn?",
+    "ar": "هل تعتقد أن القطط تحب الذرة؟"
+   },
+   {
+    "en": "Can you chop eggplants?",
+    "ar": "هل تستطيع تقطيع الباذنجان؟"
+   },
+   {
+    "en": "The man loves to eat lettuce.",
+    "ar": "الرجل يحب أن يأكل الخس."
+   },
+   {
+    "en": "The man can chop onion very fast.",
+    "ar": "الرجل يستطيع تقطيع البصل بسرعة كبيرة."
+   },
+   {
+    "en": "My friend makes salad with peas and eggs.",
+    "ar": "صديقي يعد السلطة بالبازلاء والبيض."
+   },
+   {
+    "en": "Popeye loves spinach. It makes him very strong.",
+    "ar": "پاپاي يحب السبانخ، إنها تجعله قوياً جداً."
+   },
+   {
+    "en": "The cow is in a pickle.",
+    "ar": "البقرة في ورطة."
+   },
+   {
+    "en": "He is in a pickle.",
+    "ar": "هو في ورطة."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "note": "Doesn’t لوصف المفرد، Don’t لوصف الجمع."
+   },
+   {
+    "note": "for breakfast — على الإفطار\nfor lunch — على الغداء\nfor dinner — على العشاء"
+   },
+   {
+    "note": "soy milk أو soybean milk — لبن الصويا"
+   },
+   {
+    "note": "chop — يقطع بالسكين"
+   },
+   {
+    "note": "Green pepper — Yellow pepper — Red pepper (أنواع الفلفل الرومي، مطبوعة تحت Pepper بدون ترجمة منفصلة)"
+   },
+   {
+    "note": "Chili pepper — الفلفل الحار/القرون\nchilies — التوابل الحارة (الشطة)"
+   },
+   {
+    "note": "it — عائده على كلمة (السبانخ)"
+   },
+   {
+    "note": "جملة مطبوعة بدون ترجمة: I don’t like soybean milk."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "الكتاب مطبوع فيه Onion بمعنى «البطل» و Peas بمعنى «البازالء» — منقولين زي ما هما حرفياً."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-9": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 9,
+  "book_pages": [
+   29,
+   35
+  ],
+  "printed_pages": [
+   151,
+   157
+  ],
+  "episode_pages": [
+   1,
+   7
+  ],
+  "pdf_pages": [
+   29,
+   35
+  ],
+  "video": {
+   "videoId": "pI3CrFMsduY",
+   "url": "https://www.youtube.com/watch?v=pI3CrFMsduY",
+   "title": "تعلم الأرقام الإنجليزية : كورس تعليم اللغة الإنجليزية للمبتدئين من الصفر : ٩",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "There is / There are",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "صوت الثاء في الأرقام الترتيبية",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "Which و first / last",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "الحرف الكبير في الأيام والشهور",
+    "count": 1,
+    "page": 7,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الأرقام",
+    "count": 38,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 11,
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "جاوب على الأسئلة التالية",
+    "count": 4,
+    "page": 6,
+    "interactive": true
+   }
+  ],
+  "words": [
+   {
+    "en": "Four",
+    "ar": "أربعة"
+   },
+   {
+    "en": "Seven",
+    "ar": "سبعة"
+   },
+   {
+    "en": "Ten",
+    "ar": "عشرة"
+   },
+   {
+    "en": "Five",
+    "ar": "خمسة"
+   },
+   {
+    "en": "Eight",
+    "ar": "ثمانية"
+   },
+   {
+    "en": "Nine",
+    "ar": "تسعة"
+   },
+   {
+    "en": "Twelve",
+    "ar": "اثنا عشر"
+   },
+   {
+    "en": "Twenty",
+    "ar": "عشرون"
+   },
+   {
+    "en": "First",
+    "ar": "الأول"
+   },
+   {
+    "en": "Second",
+    "ar": "الثاني"
+   },
+   {
+    "en": "Third",
+    "ar": "الثالث"
+   },
+   {
+    "en": "Fourth",
+    "ar": "الرابع"
+   },
+   {
+    "en": "Seventh",
+    "ar": "السابع"
+   },
+   {
+    "en": "Tenth",
+    "ar": "العاشر"
+   },
+   {
+    "en": "Fifth",
+    "ar": "الخامس"
+   },
+   {
+    "en": "Eighth",
+    "ar": "الثامن"
+   },
+   {
+    "en": "Ninth",
+    "ar": "التاسع"
+   },
+   {
+    "en": "Twelfth",
+    "ar": "الثاني عشر"
+   },
+   {
+    "en": "Twentieth",
+    "ar": "العشرون"
+   },
+   {
+    "en": "Monday",
+    "ar": "الإثنين"
+   },
+   {
+    "en": "Tuesday",
+    "ar": "الثلاثاء"
+   },
+   {
+    "en": "Wednesday",
+    "ar": "الأربعاء"
+   },
+   {
+    "en": "Thursday",
+    "ar": "الخميس"
+   },
+   {
+    "en": "Friday",
+    "ar": "الجمعة"
+   },
+   {
+    "en": "Saturday",
+    "ar": "السبت"
+   },
+   {
+    "en": "Sunday",
+    "ar": "الأحد"
+   },
+   {
+    "en": "January",
+    "ar": "يناير"
+   },
+   {
+    "en": "February",
+    "ar": "فبراير"
+   },
+   {
+    "en": "March",
+    "ar": "مارس"
+   },
+   {
+    "en": "April",
+    "ar": "أبريل"
+   },
+   {
+    "en": "May",
+    "ar": "مايو"
+   },
+   {
+    "en": "June",
+    "ar": "يونيو"
+   },
+   {
+    "en": "July",
+    "ar": "يوليو"
+   },
+   {
+    "en": "August",
+    "ar": "أغسطس"
+   },
+   {
+    "en": "September",
+    "ar": "سبتمبر"
+   },
+   {
+    "en": "October",
+    "ar": "أكتوبر"
+   },
+   {
+    "en": "November",
+    "ar": "نوفمبر"
+   },
+   {
+    "en": "December",
+    "ar": "ديسمبر"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "There is a cat on the sofa.",
+    "ar": "يوجد قطة على الكنبة."
+   },
+   {
+    "en": "There are dogs in the house.",
+    "ar": "يوجد كلاب في المنزل."
+   },
+   {
+    "en": "There are seven days in the week.",
+    "ar": "يوجد سبع أيام في الأسبوع."
+   },
+   {
+    "en": "Days of the week.",
+    "ar": "أيام الأسبوع."
+   },
+   {
+    "en": "A day of the week.",
+    "ar": "يوم من أيام الأسبوع."
+   },
+   {
+    "en": "Monday is the frist day of the week.",
+    "ar": "الإثنين هو أول أيام الأسبوع."
+   },
+   {
+    "en": "Tuesday is the second day of the week.",
+    "ar": "الثلاثاء هو ثاني أيام الأسبوع."
+   },
+   {
+    "en": "Wednesday is the third day of the week.",
+    "ar": "الأربعاء هو ثاني أيام الأسبوع."
+   },
+   {
+    "en": "Thursday is the fourth day of the week.",
+    "ar": "الخميس هو ثاني أيام الأسبوع."
+   },
+   {
+    "en": "January is the first month of the year.",
+    "ar": "يناير هو أول شهر في السنة."
+   },
+   {
+    "en": "Which is the first month of the year?",
+    "ar": "أي شهر هو الأول في السنة؟"
+   }
+  ],
+  "exercises": [
+   {
+    "title_ar": "جاوب على الأسئلة التالية",
+    "page": 6,
+    "items": [
+     {
+      "q": "There is one day of the week barbers don’t go to work, which day is it?",
+      "answer": null
+     },
+     {
+      "q": "Which month of the year has only twenty-eight days?",
+      "answer": null
+     },
+     {
+      "q": "The second from the left is a ............ .",
+      "answer": null
+     },
+     {
+      "q": "The third ............ .",
+      "answer": null
+     }
+    ]
+   }
+  ],
+  "extras": [
+   {
+    "note": "There is لوصف المفرد، There are لوصف الجمع."
+   },
+   {
+    "note": "صوت الثاء هو Th — من أول الترتيب الرابع هنضيف صوت الثاء\nFour — Fourth\nSeven — Seventh\nNine — Ninth\nTen — Tenth"
+   },
+   {
+    "note": "ولكن تهجئة هذه الأرقام تختلف قليلاً\nFive — Fifth\nEight — Eighth\nNine — Ninth\nTwelve — Twelfth\nTwenty — Twentieth"
+   },
+   {
+    "note": "يوم الإثنين هو أول يوم في الأسبوع في دول الغرب."
+   },
+   {
+    "note": "Which — أي، وعندما نضعها مكان الإجابة تكون سؤال"
+   },
+   {
+    "note": "first — الأول\nlast — الأخير"
+   },
+   {
+    "note": "أول حرف في أيام الأسبوع أو شهور السنة يكون كبتل (حرف كبير) لأنهم أسماء أعلام (Proper Nouns)."
+   },
+   {
+    "note": "جمل مطبوعة بدون ترجمة في الكتاب:\nWhich is the second month of the year?\nFebruary is the second month of the year.\nWhich is the third month of the year?\nMarch is the third month of the year.\nWhich is the fourth day of the week?\nThursday is the fourth day of the week.\nWhich is the last month of the year?\nDecember is the last month of the year."
+   }
+  ],
+  "notes": [
+   "الأرقام والشهور والأيام مطبوعة إنجليزي فقط في الجداول، فالمعنى العربي فيها ترجمة قياسية (زي ما اتقرر في تمريرة النصوص الناقصة).",
+   "الكتاب مطبوع فيه Wednesday و Thursday بمعنى «ثاني أيام الأسبوع» — منقول حرفياً.",
+   "الكتاب مطبوع فيه Monday is the frist day — الخطأ الإملائي منقول حرفياً.",
+   "الأسئلة في صفحة ٦ مفيش لها إجابات مطبوعة، فـanswer = null."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
  }

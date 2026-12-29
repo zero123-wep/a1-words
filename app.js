@@ -1440,6 +1440,14 @@ document.addEventListener('click', (e) => {
     bookOpenJudge(_k);
     return;
   }
+  /* b301: التلميح بضغطة، أو لوحده بعد محاولة غلط — مش من الأول */
+  if ((b = e.target.closest('[data-bohint]'))) {
+    const _k = b.dataset.bohint;
+    const _st = bookOpenGet(_k) || {};
+    bookOpenSet(_k, Object.assign({}, _st, { hint: 1 }));
+    render();
+    return;
+  }
   if ((b = e.target.closest('[data-bflip]'))) { b.classList.toggle('flip'); return; }
   if ((b = e.target.closest('[data-bvplay]'))) {
     /* b252: الدوسة الأولى بس بتحوّل الـfacade لبلاير يوتيوب */
@@ -12593,17 +12601,39 @@ function _boExtrasNotes(L, sec, oIdx) {
   const ex = (L.extras || []);
   if (!ex.length) return '';
   const t = _boT(sec.title_ar);
+  /* ١) العنوان — أدق مطابقة (phonics كلها بتشتغل كده) */
   const byTitle = t ? ex.filter((e) => _boT(e && e.title_ar) === t) : [];
   if (byTitle.length) return byTitle.map((e) => _boKeep(e && e.note)).filter(Boolean).join('\n');
-  const pg = (sec.page == null) ? null : Number(sec.page);
-  if (pg != null) {
-    const byPage = ex.filter((e) => e && e.page != null && Number(e.page) === pg);
-    if (byPage.length) return byPage.map((e) => _boKeep(e && e.note)).filter(Boolean).join('\n');
-  }
+  /* ٢) الترتيب — بس لو عدد الباقي من غير نص = عدد اللي لسه ما استهلكناهوش بالعنوان */
   const others = (L.sections || []).filter((x) => x && x.kind === 'other');
   const bare = others.filter((x) => !_boT(x.content) && !_boT(x.note));
+  const usedTitles = {};
+  others.forEach((x) => {
+    const tt = _boT(x.title_ar);
+    if (!tt) return;
+    if (ex.some((e) => _boT(e && e.title_ar) === tt)) usedTitles[tt] = 1;
+  });
+  const pool = ex.filter((e) => !usedTitles[_boT(e && e.title_ar)]);
+  /* ٢-أ) قسم واحد بس من غير نص ومعاه كل الـextras (زي «قواعد في الهامش») — يتجمعوا فيه كله */
+  if (bare.length === 1 && bare[0] === sec) {
+    const all = pool.map((e) => _boKeep(e && e.note)).filter(Boolean).join('\n');
+    if (all) return all;
+  }
   const k = bare.indexOf(sec);
-  if (bare.length === ex.length && k >= 0) return _boKeep((ex[k] || {}).note);
+  if (k >= 0 && bare.length === pool.length) {
+    const got = _boKeep((pool[k] || {}).note);
+    if (got) return got;
+  }
+  /* ٣) الصفحة — بس لو الصفحة مميزة للقسم ده بين الأقسام اللي من غير نص
+     (phonics كله صفحة ١ فالقاعدة دي كانت بتدي نفس النص لأكتر من لوحة) */
+  const pg = (sec.page == null) ? null : Number(sec.page);
+  if (pg != null) {
+    const samePage = bare.filter((x) => Number(x.page) === pg).length;
+    if (samePage === 1) {
+      const byPage = pool.filter((e) => e && e.page != null && Number(e.page) === pg);
+      if (byPage.length) return byPage.map((e) => _boKeep(e && e.note)).filter(Boolean).join('\n');
+    }
+  }
   return '';
 }
 function boOtherText(L, sec, oIdx) {
@@ -12816,11 +12846,16 @@ function bookPanelBody(L, panel, n, id) {
     const _marks = Number(_secNow.marks || L.total_marks || L.marks || L.degrees || 0) || 0;
     /* b294: مفيش كلام داخلي للمستخدم — عدد الأسئلة بس (والدرجة في الامتحان) */
     /* b296: السطر عن القسم الحالي — مش رقم الحلقة كلها جنب درجة القسم */
-    const _nSec = (ex.items || []).length;
+    /* b301: العدّاد بيعدّ اللي بيتعرض فعلًا — قسم فيه ٣٠–٤٠ عنصر بيتعدّ صح */
+    const _nSec = items.filter((it) => (it.q || it.text || it.question || (Array.isArray(it.words) && it.words.length))
+      && !(it.blank && typeof it.blank !== 'object')).length;
     const note = _nSec ? (cnt(_nSec, 'q') + (_marks ? ' · ' + cnt(_marks, 'mark') : '')) : '';
     const _instr = String(ex.instruction_ar || '').trim();
     const _exEx = String(ex.printed_example || '').trim();
-    const head = (note ? `<p class="bnote bqcount">${escH(note)}</p>` : '')
+    /* b301: أقسام «تدريب» من صنعنا — شارة صغيرة تفرّقها عن الواجب المطبوع */
+    const _practice = String(ex.source || '').trim() === 'practice';
+    const _pbadge = _practice ? '<span class="bpractice">تدريب</span> ' : '';
+    const head = ((note || _practice) ? `<p class="bnote bqcount">${_pbadge}${escH(note)}</p>` : '')
       + (_instr ? `<p class="bnote" style="margin-top:4px">${mixHtml(_instr)}</p>` : '')
       + (_exEx ? `<div class="boprint" style="margin:6px 0 0">مثال مطبوع: <span dir="ltr">${escH(_exEx)}</span></div>` : '');
     return head + items.map((it, i) => {
@@ -12877,14 +12912,16 @@ function bookPanelBody(L, panel, n, id) {
       const _itEx = String(it.printed_example || '').trim();
       const itExHtml = _itEx ? `<div class="boprint">مثال مطبوع: <span dir="ltr">${escH(_itEx)}</span></div>` : '';
       const _hint = String(it.hint_ar || '').trim();
-      const hintHtml = (_hint && _revealed) ? `<div class="boprint">تلميح: ${mixHtml(_hint)}</div>` : '';
+      const _hintOn = !!(_hint && (_revealed || st.hint));
+      const hintHtml = _hintOn ? `<div class="boprint">تلميح: ${mixHtml(_hint)}</div>` : '';
+      const hintBtn = (_hint && !_hintOn) ? `<button class="bbtn ghost" data-bohint="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">تلميح</button>` : '';
       const fb = st.busy ? '<div class="bofb wait">…</div>'
         : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
       return `<div class="boitem">
         <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${qHtml(_bl ? blankMark(q, _bl.n) : q)}</span>${given}${blankBadge}</div>
         ${replyHtml}${itExHtml}${opts}${printed}${picHint}${hintHtml}
-        ${instrHtml}${qLine}${wordsHtml}${bankHtml}
+        ${instrHtml}${qLine}${wordsHtml}${bankHtml}${hintBtn}
         <div class="borow">
           <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
           <button class="bomic" data-bomic="${escH(key)}" aria-label="سجّل إجابتك بالصوت">${ico('mic', 18)}</button>
@@ -19891,7 +19928,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.574';
+const APP_VER = '5.575';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

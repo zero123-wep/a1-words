@@ -6209,7 +6209,7 @@ check('b296: الرد المطبوع بيتعرض قبل خانة الإجابة
 
 check('b296: عدّاد اللوحة بيعدّ القسم الحالي مش الحلقة كلها', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('const _nSec = (ex.items || []).length;') >= 0, 'عدّاد القسم مش موجود');
+  assert(src.indexOf('const _nSec = items.filter(') >= 0, 'عدّاد القسم مش موجود');
   assert(src.indexOf("cnt(_nSec, 'q')") >= 0, 'السطر لسه بيعدّ الحلقة كلها');
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
   const L = d['reading-9'];
