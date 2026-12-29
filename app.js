@@ -291,7 +291,8 @@ function cnt(n, kind) {
     step: ['خطوة واحدة', 'خطوتين', 'خطوات', 'خطوة'],
     mark: ['درجة واحدة', 'درجتين', 'درجات', 'درجة'],
     panel: ['لوحة واحدة', 'لوحتين', 'لوحات', 'لوحة'],
-    ep: ['حلقة واحدة', 'حلقتين', 'حلقات', 'حلقة']
+    ep: ['حلقة واحدة', 'حلقتين', 'حلقات', 'حلقة'],
+    track: ['مسار واحد', 'مسارين', 'مسارات', 'مسار']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return fmt(0) + ' ' + F[3];   /* b32: الصفر زي باقي الأرقام — مفيش صفر هندي */
@@ -1532,7 +1533,9 @@ function renderNav() {
   /* b151: ٥ تابات — والراوتس القديمة بتعلّم التاب الصح */
   const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', words: 'words', wordsextra: 'words', zerowords: 'words', booksent: 'words', sentextra: 'words', course: 'skills', skills: 'skills', tsay: 'talk', talk: 'talk', game: 'play', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
   const cur = _navMap[route.name] || route.name;
-  n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
+  /* b414: في وضع «المنصة» مفيش تاب مهارات — كل المسارات من الكتاب */
+  const _nav = NAV.filter(([k]) => !(k === 'skills' && workMode() !== 'book'));
+  n.innerHTML = _nav.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
 }
 /* b71: أي زرار مقفول يشرح إمتى بيفتح بدل ما يفضل ساكت */
 /* b307: بند له إجابة مطبوعة واختيارات chips — الكتابة بالإيد في الخانة كانت بتضيع
@@ -7352,9 +7355,11 @@ function blLast() {
 }
 /* b386: المسارات بتتفلتر بالوضع — «المنصة» = مسار الصفر بس، «الكتاب» = الستة */
 function wmCourses() {
-  /* b408: صفحة المهارات بقت الستة مسارات كلهم من الكتاب — مفيش فلترة بالوضع
-     (قرار المستخدم: «جزء المهارات هو اللي كان في الكتاب بس»). الترتيب = ترتيب الكتاب. */
-  try { return (BOOK_COURSES || []).slice(); } catch (e) { return []; }
+  /* b414: الفلترة بالوضع — «المنصة» = مسار الصفر بس، «الكتاب» = الستة بترتيبهم التعلّمي */
+  try {
+    const all = (BOOK_COURSES || []).slice();
+    return workMode() === 'book' ? all : all.filter((c) => c.key === 'zero');
+  } catch (e) { return []; }
 }
 /* b387: أرقام الهيدر من الوضع الحالي — مش من الداتا الكاملة */
 function wmBookStats() {
@@ -7363,12 +7368,24 @@ function wmBookStats() {
   return { n: n, done: done, words: words };
 }
 function screenCourses() {
+  /* b414: المستخدم في وضع «المنصة» وفتح #/skills — توضيح وزرار تبديل، مش صفحة ناقصة ولا 404 */
+  if (workMode() !== 'book') {
+    return `<div class="screen"><div class="md">
+      <div class="head"><div><div class="h1">المهارات</div><div class="sub">مسارات الكتاب كلها في وضع «الكتاب»</div></div></div>
+      <div class="card" style="padding:16px">
+        <b style="font-size:16px;display:block">إنت دلوقتي في وضع «المنصة»</b>
+        <p class="sub" style="margin-top:8px;line-height:1.9">المهارات (القراءة · القواعد · التعلم من الصفر · الكتابة · المحادثة · الصوتيات) من الكتاب. بدّل لوضع «الكتاب» وتلاقيها كلها.</p>
+        <button class="btn primary full" data-workmode="book" style="margin-top:12px;padding:14px">بدّل لوضع الكتاب</button>
+        <button class="btn full ghost" data-go="words" style="margin-top:8px;padding:14px">افتح كلمات المنصة</button>
+      </div>
+    </div></div>`;
+  }
   const T = wmBookStats();
   const last = blLast();
   const pct = T.n ? Math.round((T.done / T.n) * 100) : 0;
   const startId = last || (courseStats(START_KEY).next || '');
   return `<div class="screen"><div class="md">
-    <div class="head"><div><div class="h1">المهارات</div><div class="sub">${workMode() === 'book' ? 'ستة مسارات من الكتاب' : 'مسار واحد — التعلم من الصفر'} — ${cnt(T.n, 'lesson')} · ${cnt(T.words, 'word')}</div></div></div>
+    <div class="head"><div><div class="h1">المهارات</div><div class="sub">${cnt(wmCourses().length, 'track')} — ${cnt(T.n, 'lesson')} · ${cnt(T.words, 'word')}</div></div></div>
     <div class="card" style="padding:16px">
       <div class="between"><b style="font-size:16px">${workMode() === 'book' ? 'تقدمك في الكتاب' : 'تقدمك في المسار'}</b><span class="kbd" style="font-size:16px">${fmt(T.done)} من ${fmt(T.n)}</span></div>
       <div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>
@@ -21194,7 +21211,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.692';
+const APP_VER = '5.693';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21942,6 +21959,7 @@ function bind() {
   }));
   app.querySelectorAll('[data-workmode]').forEach((b) => b.addEventListener('click', () => {
     workModeSet(b.dataset.workmode);
+    try { if (typeof render === 'function') render(); } catch (e) {}
     /* البنوك تتبني من جديد بالوضع الجديد */
     try { ['gq', 'gqFixed', 'gap', 'ord', 'rd', 'ss', 'ls', 'pairs', 'gqBad', 'gapBad'].forEach((k) => { if (typeof GZD !== 'undefined' && GZD) delete GZD[k]; }); } catch (e) {}
     render();

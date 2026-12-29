@@ -381,6 +381,8 @@ try {
     const word = b.getAttribute('data-reveal') || '';
     const say = document.getElementById('gzsay') || document.getElementById('gzsay2') || document.getElementById('gzsay3');
     if (!say) return;                    /* b364: مفيش زرار سماع = مانلمسش أي حاجة */
+        /* b413: كشف الكلمة مش ببلاش — يخصم نقطة (قرار المستخدم) */
+        try { if (GZ && !GZ.over) { GZ.score = Math.max(0, (GZ.score || 0) - 1); GZ.revealed = (GZ.revealed || 0) + 1; if (typeof gzSkillHud === 'function') gzSkillHud(); } } catch (e) {}
     say.classList.add('revealed');
     say.innerHTML = '<span class="en" dir="ltr" style="font-size:18px;font-weight:800">' + word.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</span>';
     b.remove();
@@ -396,6 +398,8 @@ function gzWireReveal(root) {
         const word = b.getAttribute('data-reveal') || '';
         const say = document.getElementById('gzsay') || document.getElementById('gzsay2') || document.getElementById('gzsay3');
         if (say) {
+          /* b413: كشف الكلمة مش ببلاش — يخصم نقطة (قرار المستخدم) */
+          try { if (GZ && !GZ.over) { GZ.score = Math.max(0, (GZ.score || 0) - 1); GZ.revealed = (GZ.revealed || 0) + 1; if (typeof gzSkillHud === 'function') gzSkillHud(); } } catch (e) {}
           say.classList.add('revealed');
           say.innerHTML = '<span class="en" dir="ltr" style="font-size:18px;font-weight:800">' + word.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</span>';
         }
@@ -1172,7 +1176,7 @@ function gzSkillInit() {
       <p class="sub" style="text-align:center;margin-top:6px">${(k === 'rd' && gzSecTag() === 'zero')
         ? 'القصص كلها في مسار القراءة — حوّل القسم لـ«الكتاب» من صفحة الكلمات وتلاقيها.'
         : 'لسه مخلصتش حلقة فيها تدريبات من النوع ده — البنود اللي في الحلقات اللي فتحتها مش كفاية.'}</p>
-      <button class="btn primary full" data-go="skills" style="margin-top:14px">افتح المهارات</button>
+      <button class="btn primary full" data-go="${k === 'rd' && gzSecTag() === 'zero' ? 'words' : 'skills'}" style="margin-top:14px">${k === 'rd' && gzSecTag() === 'zero' ? 'افتح صفحة الكلمات' : 'افتح المهارات'}</button>
     </div>`);
     return;
   }
