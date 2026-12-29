@@ -5682,7 +5682,7 @@ function svSay(word) {
 function screenUnit(n) {
   const u = UNITS_N[n];
   /* b272: رقم وحدة مش موجود ميرجعش صفحة بيضا ولا رئيسية — شاشة الكورسات */
-  if (!u) return screenSkills();
+  if (!u) return screenCourses();
   if (!unitUnlocked(n)) {
     const prev = UNITS_N[n - 1];
     return `<div class="screen">
@@ -7254,13 +7254,14 @@ function stopSpeed() {
 
 /* ===== b356: صفحة المهارات — ٦ مسارات من الكتاب (مواصفة spec-27fb1c69) =====
    كل رقم من booklessons.json + سجل تقدم الحلقات S.blp. مفيش رقم مكتوب في الكود. */
+/* b409: ترتيب تعلّمي بقرار المستخدم (٢٩/١٢): أساس ← نطق ← قواعد ← قراءة ← كتابة ← محادثة */
 const BOOK_COURSES = [
-  { key: 'reading', name: 'القراءة', ic: 'book' },
-  { key: 'grammar', name: 'القواعد', ic: 'brain' },
   { key: 'zero', name: 'التعلم من الصفر', ic: 'bolt' },
+  { key: 'phonics', name: 'الصوتيات', ic: 'vol' },
+  { key: 'grammar', name: 'القواعد', ic: 'brain' },
+  { key: 'reading', name: 'القراءة', ic: 'book' },
   { key: 'writing', name: 'الكتابة', ic: 'pen' },
-  { key: 'talk', name: 'المحادثة', ic: 'chat' },
-  { key: 'phonics', name: 'الصوتيات', ic: 'vol' }
+  { key: 'talk', name: 'المحادثة', ic: 'chat' }
 ];
 const START_KEY = 'zero';
 /* b372: نص الحكم كان بيطلع برقم زيادة في آخره («… النص يتحدث عن الطهي 2»).
@@ -7351,10 +7352,9 @@ function blLast() {
 }
 /* b386: المسارات بتتفلتر بالوضع — «المنصة» = مسار الصفر بس، «الكتاب» = الستة */
 function wmCourses() {
-  try {
-    const all = BOOK_COURSES || [];
-    return workMode() === 'book' ? all.filter((c) => c.key !== 'zero') : all.filter((c) => c.key === 'zero');
-  } catch (e) { return []; }
+  /* b408: صفحة المهارات بقت الستة مسارات كلهم من الكتاب — مفيش فلترة بالوضع
+     (قرار المستخدم: «جزء المهارات هو اللي كان في الكتاب بس»). الترتيب = ترتيب الكتاب. */
+  try { return (BOOK_COURSES || []).slice(); } catch (e) { return []; }
 }
 /* b387: أرقام الهيدر من الوضع الحالي — مش من الداتا الكاملة */
 function wmBookStats() {
@@ -7423,69 +7423,6 @@ function screenCourse(key) {
     <button class="btn primary full" data-go="bl/${st.next}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} التالي: ${blTitleHtml(st.next)}</button>
     <div class="sect" style="margin:16px 0 4px"><span class="st">كل الحلقات</span><span class="kbd">${cnt(st.n, 'lesson')}</span></div>
     ${st.ids.map(epRow).join('')}
-  </div></div>`;
-}
-function screenSkills() {
-  const total = Object.keys(SKMETA).reduce((a, k) => a + skStat(k).n, 0);
-  const dq = dueWords().length;
-  return `<div class="screen"><div class="md">
-    <button class="card" data-go="map" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;margin-bottom:12px;font-family:inherit;color:var(--ink)">
-      <span class="wico" style="flex:none">${ico('grid', 16)}</span>
-      <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">الوحدات · ${ltr(fmtLat(UNITS.length))}</b><span class="kbd" style="font-size:11.5px">خريطة الوحدات والدروس</span></span>
-      ${ico('chev', 14)}
-    </button>
-    ${(() => {
-      /* b284: مدخل لكورسات الكتاب من صفحة المهارات — كانت بتتفتح باللينك المباشر بس */
-      const all = bookLessonList();
-      const cs = {};
-      Object.keys(all).forEach((k) => {
-        const L = all[k] || {};
-        const key = String(L.course_key || L.course || k);
-        if (!cs[key]) cs[key] = { name: String(L.course || key), n: 0, first: k };
-        cs[key].n++;
-      });
-      const list = Object.keys(cs).map((k) => cs[k]);
-      if (!list.length) return '';
-      return `<div class="card" style="width:100%;padding:13px 14px;margin-bottom:12px">
-        <b style="font-size:14px;display:block;margin-bottom:8px">دروس الكتاب</b>
-        ${list.map((c) => `<button class="row" data-go="bl/${escH(c.first)}" style="width:100%;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:0;border-top:1px solid var(--line);padding:10px 0;font-family:inherit;color:var(--ink);cursor:pointer">
-          <span style="font-size:13.5px;font-weight:700">${escH(c.name)}</span>
-          <span class="kbd" style="font-size:11.5px">${fmt(c.n)} ${c.n === 1 ? 'حلقة' : 'حلقات'} ${ico('chev', 13)}</span>
-        </button>`).join('')}
-      </div>`;
-    })()}
-    <div class="head">
-      <div><div class="h1">المهارات</div><div class="sub">${fmt(Object.keys(SKMETA).length)} مهارات · كل واحدة ليها تدريبها</div></div>
-      <span class="chip violet">${ico('bolt', 14)} <span>${fmt(total)}</span> تمرين</span>
-    </div>
-    <div class="grid2">
-      ${Object.keys(SKMETA).map((k) => {
-        const m = SKMETA[k], s = skStat(k), pg = skProg(k), lv = pg.lv, n = pg.total;
-        const started = pg.started;
-        const pct = started ? Math.max(3, Math.min(100, pg.pct)) : 0;
-        const col = mdSkillColor(k), bg = mdSkillBg(k);
-        const pips = started ? `<span class="skpips">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lv ? 'on' : ''}" style="--pc:${col}"></i>`).join('')}</span>` : '';
-        return `<button class="card" data-skgo="${k}" style="padding:12px;border-radius:var(--r-card);text-align:right;font-family:inherit;color:inherit;cursor:pointer">
-          <div class="row" style="justify-content:space-between;align-items:flex-start">
-            <div class="lead" style="width:34px;height:34px;border-radius:11px;background:${bg};color:${col}">${ico(m.ic, 18)}</div>
-            <div style="text-align:left">${pips}<div class="sub" dir="rtl" style="font-size:12px;margin-top:4px;color:var(--muted)">${started ? 'المستوى ' + fmt(lv) + ' من ٥' : 'لسه مبدتش'}</div></div>
-          </div>
-          <div style="font-size:14px;font-weight:700;margin-top:6px">${m.name}</div>
-          <div class="bar sm" style="margin-top:5px"><i style="width:${pct}%;background:${col}"></i></div>
-          <div class="sub" dir="rtl" style="margin-top:4px;font-size:11.5px">${started ? 'خلصت ' + fmt(pg.done) + '\u00A0من ' + cnt(n, 'lesson') : cnt(n, 'lesson')}${s.n ? '<br>' + skWord(k) : ''}</div>
-        </button>`;
-      }).join('')}
-      
-    </div>
-
-    <div class="card" style="margin-top:12px;padding:var(--pad-card)">
-      
-      <button class="rowitem" data-go="leveltests" style="width:100%;border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
-        <span class="lead" style="width:34px;height:34px;border-radius:11px;background:var(--info-soft);color:var(--info)">${ico('target', 17)}</span>
-        <span class="grow"><b style="font-size:14px">امتحان المستوى</b><span class="sub" style="display:block;font-size:11.5px">٢٢ سؤال كل ٥ وحدات — ${ltr('A1.1')} ولا ${ltr('A1.2')} ولا ${ltr('A1.3')}</span></span>
-        ${ico('chev', 15)}
-      </button>
-    </div>
   </div></div>`;
 }
 
@@ -7832,7 +7769,7 @@ function skillLessonList(k) {
 }
 function screenSkillLessons(k) {
   const m = SKMETA[k];
-  if (!m) return screenSkills();
+  if (!m) return screenCourses();
   const list = skillLessonList(k), pg = skProg(k), lv = pg.lv, s = skStat(k);
   return `<div class="screen">
     <div class="between" style="margin-bottom:6px">
@@ -21257,10 +21194,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.688';
+const APP_VER = '5.690';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c17b00df';
+const BUILD_SHA = '5d018109';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

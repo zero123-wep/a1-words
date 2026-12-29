@@ -1832,13 +1832,16 @@ html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 .gzq{min-height:min(62vh,520px);display:flex;flex-direction:column;justify-content:center}
 
 
-/* b401: تباين — القيم من قياسات مراجع الـUI على 5.678 */
-#app button.gtile.done{color:#0b6b6b!important}
+/* b407: تباين — كل لون مرتين: نسخة للفاتح ونسخة للغامق (قاعدة جديدة) */
+html:not([data-theme="dark"]) #app .gtile.done{color:#0b6b6b!important}
+html[data-theme="dark"] #app .gtile.done{color:#7cf0cb!important}
 html[data-theme="dark"] #app button.wrow{background:#1a2140!important}
-#app button.wrow>div.l>div.en,#app button.wrow>div.l>div.ar{color:#747472!important}
+html:not([data-theme="dark"]) #app button.wrow>div.l>div.en,html:not([data-theme="dark"]) #app button.wrow>div.l>div.ar{color:#6d6d6b!important}
 html[data-theme="dark"] #app button.wrow>div.l>div.en,html[data-theme="dark"] #app button.wrow>div.l>div.ar{color:#b9c2e0!important}
-#app div.tile.wcard2>div.between>span.kbd{color:#2877d2!important}
-#app span.lmeta>span.kbd>span.ltag{color:#646975!important}
+html:not([data-theme="dark"]) #app div.tile.wcard2>div.between>span.kbd{color:#2877d2!important}
+html[data-theme="dark"] #app div.tile.wcard2>div.between>span.kbd{color:#3f8fe0!important}
+html:not([data-theme="dark"]) #app span.lmeta>span.kbd>span.ltag{color:#646975!important}
+html[data-theme="dark"] #app span.lmeta>span.kbd>span.ltag{color:#b9c2e0!important}
 
 
 .gtile2{min-width:44px!important}
@@ -2156,7 +2159,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=c17b00df"></script>
-<script src="./app.bundle.js?v=c17b00df"></script>
+<script src="./data.js?v=5d018109"></script>
+<script src="./app.bundle.js?v=5d018109"></script>
 </body>
 </html>

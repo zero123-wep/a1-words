@@ -4932,11 +4932,13 @@ check('b151: سيجمنت كلمات/جمل + الوحدات في المهارا
   assert(/segKJ\('words'\)/.test(words), 'السيجمنت مش في الكلمات');
   const sent = src.slice(src.indexOf('function screenSent()'), src.indexOf('function screenSent()') + 400);
   assert(/segKJ\('sent'\)/.test(sent), 'السيجمنت مش في الجمل');
-  const sk = src.slice(src.indexOf('function screenSkills()'), src.indexOf('function screenSkills()') + 1400);
-  assert(/data-go="map"/.test(sk), 'مفيش مدخل الوحدات في المهارات');
+  /* b408: صفحة المهارات بقت مسارات الكتاب الستة — كارت الوحدات اتشال منها (الخريطة من الرئيسية) */
+  assert(src.indexOf('function screenSkills(') < 0, 'screenSkills القديمة لسه في الكود');
+  assert(src.indexOf('function screenCourses(') > 0, 'screenCourses مش موجودة');
+  assert(src.indexOf('function screenSkills(') < 0, 'مدخل امتحان المستوى لسه');
   const seg = src.slice(src.indexOf('function segKJ('), src.indexOf('function screenWords()'));
   assert(/min-height:44px/.test(seg), 'أزرار السيجمنت أقل من ٤٤');
-  return 'سيجمنت · وحدات · ٤٤';
+  return 'سيجمنت · مسارات الكتاب · ٤٤';
 });
 
 /* ================= ٥٫٤٦٤ (b153): كلمات تساعدك تتشال + دمج الرفوف + الأفاتار ================= */
@@ -6196,7 +6198,7 @@ check('b272: مفيش صفحة بيضا — كل مسار له renderer أو ٤�
   /* ٢) حارس: أي html فاضي بيروح ٤٠٤ بدل شاشة بيضا */
   assert(/if \(!String\(html \|\| ''\)\.trim\(\)\) html = screenNotFound\(/.test(src), 'مفيش حارس ضد الشاشة الفاضية');
   /* ٣) وحدة مش موجودة → شاشة الكورسات */
-  assert(/if \(!u\) return screenSkills\(\);/.test(src), 'الوحدة الناقصة مش بترجع للكورسات');
+  assert(/if \(!u\) return screenCourses\(\);/.test(src), 'الوحدة الناقصة مش بترجع للكورسات');
   /* ٤) الدفتر: الخروج بعد ٣ إجابات صح (على أي يوم) + شاهد حذف */
   assert(/const done = e\.ok >= BOOK_GOAL;/.test(src), 'شرط الخروج مش بعدد الإجابات الصح');
   assert(/if \(done\) \{ bookDrop\(id\); return true; \}/.test(src), 'الخروج مش بيكتب شاهد حذف');
@@ -7077,4 +7079,18 @@ check('b406: كل لعبة ليها تهيئتها + الهاش الجديد ب�
   /* حرس الإجابة الغلط: الصح لازم يتعلّم في sg وgq */
   assert(/\(GZ\.k === 'gq' \|\| GZ\.k === 'sg'\)/.test(g), 'الصح مش بيتعلّم في sg/gq');
   return '٦ ألعاب مربوطة · sg موصولة · الهاش بيصفّر';
+});
+
+check('b409: ترتيب مسارات المهارات تعلّمي (صفر → صوتيات → قواعد → قراءة → كتابة → محادثة)', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const m = a.match(/const BOOK_COURSES = \[([\s\S]*?)\];/);
+  assert(!!m, 'BOOK_COURSES مش موجودة');
+  const order = (m[1].match(/key: '([a-z]+)'/g) || []).map((x) => x.replace(/key: '|'/g, ''));
+  assert(order.join(',') === 'zero,phonics,grammar,reading,writing,talk', 'الترتيب غلط: ' + order.join(' · '));
+  const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const cnt = {};
+  Object.keys(B).forEach((k) => { const c = String((B[k] || {}).course_key || ''); cnt[c] = (cnt[c] || 0) + 1; });
+  const total = Object.keys(cnt).reduce((x, k) => x + cnt[k], 0);
+  assert(order.every((k) => cnt[k] > 0), 'مسار في القايمة مفيهوش حلقات في الداتا');
+  return order.join(' → ') + ' · ' + total + ' حلقة';
 });
