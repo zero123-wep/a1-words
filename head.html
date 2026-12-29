@@ -1752,6 +1752,15 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
 .cw{font-size:11px !important}
 [style*="font-size:10.5px"],[style*="font-size:10px"],[style*="font-size:9.5px"]{font-size:11px !important}
 .ln,.snum,.lnum{font-size:11.5px !important;color:var(--ink2) !important}
+
+/* ===== b230: العنصر النشط لازم يكون أعلى تباين في مجموعته =====
+   قاعدة الـ11.5px كانت بتغلب .lrow.cur .lnum بلون --ink2، فبادج الدرس النشط
+   كان أضعف عنصر في الشريط (1.21:1 فاتح · 1.78:1 غامق). دلوقتي حبر أبيض على تعبئة براند. */
+.lrow.cur .lnum,.lrow.cur .lnum2{color:#fff !important;background:var(--violet);border-color:transparent}
+html[data-theme="dark"] .lrow.cur .lnum,html[data-theme="dark"] .lrow.cur .lnum2{color:#fff !important;background:#4B3AE0}
+/* الخيار المختار في الإعدادات غامق: --primary في الثيم الغامق حبر داكن،
+   فالنص كان rgb(16,19,28) على rgb(26,33,64) = 1.08:1. بقى نص فاتح على تعبئة بنفسجي فاتحة. */
+html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > span.on{background:var(--tint-violet);color:#F2F1EC;box-shadow:inset 0 0 0 1.5px rgba(139,124,255,.85)}
 </style>
 </head>
 <body>

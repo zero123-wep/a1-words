@@ -5680,13 +5680,15 @@ check('b226/٦١: الجلسة المستعادة بتبدأ عدّاد وقته
 /* ===== b228 ===== */
 check('b228/٦٢: مدة الجلسة = وقت نشط متراكم مش «دلوقتي - البداية»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('const SESS_GAP_MS = 60000;') >= 0, 'حد الـ٦٠ ثانية للفرق الواحد مش موجود');
+  /* b230: عدّاد بيمشي كل ٥ ثواني بدل سقف لكل تفاعل */
+  assert(src.indexOf('const SESS_TICK_MS = 5000;') >= 0, 'نبضة الـ٥ ثواني مش موجودة');
+  assert(src.indexOf('setInterval(sessTick, SESS_TICK_MS)') >= 0, 'العدّاد مش بيمشي لوحده');
   const i = src.indexOf('function sessTick()');
   assert(i >= 0, 'sessTick مش موجودة');
-  const fn = src.slice(i, i + 700);
+  const fn = src.slice(i, i + 500);
   assert(fn.indexOf('document.hidden') >= 0, 'الوقت المخفي بيتحسب');
-  assert(fn.indexOf('Math.min(d, SESS_GAP_MS)') >= 0, 'الفرق مش محدود بـ٦٠ ثانية');
-  assert(fn.indexOf('sess.ms = (Number(sess.ms) || 0)') >= 0, 'الوقت مش متراكم');
+  assert(fn.indexOf('Math.min') < 0, 'لسه فيه سقف لكل تفاعل');
+  assert(fn.indexOf('sess.ms = (Number(sess.ms) || 0) + SESS_TICK_MS') >= 0, 'الوقت مش متراكم');
   const j = src.indexOf('function screenSummary()');
   const sum = src.slice(j, j + 400);
   assert(sum.indexOf('(Number(sess.ms) || 0) / 60000') >= 0, 'الملخص مش بيقرا الوقت المتراكم');
@@ -5774,4 +5776,15 @@ check('b229/٦٧: كارت المدرّس بيعرض الرد والسؤال —
   assert(fn.indexOf('c.lastA.arFor !== (_arScope') >= 0, 'العربي مش بيتحقق من الربط');
   assert((fn.match(/\$\{askHtml\}/g) || []).length >= 2, 'سطر السؤال مش في الكارت');
   return 'رد + ترجمته + سؤال';
+});
+
+check('b230/٦٨: عدّادات المزوّدين متاحة للقياس', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('const AI_STATS = { calls: 0, ok: 0, fails: 0') >= 0, 'مفيش عدّاد مزوّدين');
+  assert(src.indexOf('window.aiStats = aiStatsSnap') >= 0, 'العدّاد مش متاح للقياس');
+  assert(src.indexOf('AI_STATS.calls++;') >= 0, 'النداءات مش بتتعد');
+  assert(src.indexOf('AI_STATS.ok++;') >= 0, 'النجاح مش بيتعد');
+  assert(src.indexOf('AI_STATS.by[_k].fails++;') >= 0, 'فشل كل مزوّد مش بيتعد');
+  assert(src.indexOf('AI_STATS.by[_k].kinds[_kk]') >= 0, 'رمز الخطأ مش بيتسجل');
+  return 'calls/ok/fails/by-provider';
 });

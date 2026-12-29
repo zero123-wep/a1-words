@@ -2282,29 +2282,21 @@ function loadSess() {
   } catch (e) { return null; }
 }
 function clearSess() { sess = null; try { localStorage.removeItem(SESSKEY); } catch (e) {} }
-/* b228: مدة الجلسة = وقت نشط متراكم، مش «دلوقتي - البداية».
-   كل تفاعل بيضيف الفرق بينه وبين اللي قبله بحد أقصى ٦٠ ثانية (ساب التاب ساعتين ≠ ساعتين مذاكرة)،
-   والوقت اللي التاب فيه مخفي مايتحسبش خالص. */
-const SESS_GAP_MS = 60000;
+/* b230: مدة الجلسة = عدّاد بيمشي وهو شايف الشاشة.
+   b228 كان بيجمع الفرق بين كل تفاعل واللي قبله بسقف ٦٠ ثانية، فقعدة قراءة ٧٠ ثانية
+   كانت بتتحسب ٦٠ وجلسة دقيقتين تتكتب «١ دقيقة». دلوقتي: نبضة كل ٥ ثواني بتزوّد ٥ ثواني
+   لو التاب ظاهر (!document.hidden)، ومفيش أي سقف. الوقت المخفي مايتحسبش خالص. */
+const SESS_TICK_MS = 5000;
 function sessTick() {
   try {
-    if (!sess) return;
-    const now = Date.now();
-    const last = Number(sess.tick) || Number(sess.start) || now;
-    sess.tick = now;
-    if (sess.end) return;
+    if (!sess || sess.end) return;
     if (typeof document !== 'undefined' && document.hidden) return;
-    const d = now - last;
-    if (d > 0) sess.ms = (Number(sess.ms) || 0) + Math.min(d, SESS_GAP_MS);
+    sess.ms = (Number(sess.ms) || 0) + SESS_TICK_MS;
+    sess.tick = Date.now();
   } catch (e) {}
 }
 try {
-  if (typeof document !== 'undefined' && document.addEventListener) {
-    document.addEventListener('pointerdown', sessTick, true);
-    document.addEventListener('keydown', sessTick, true);
-    document.addEventListener('touchstart', sessTick, true);
-    document.addEventListener('visibilitychange', () => { try { if (sess) sess.tick = Date.now(); } catch (e) {} }, true);
-  }
+  if (typeof setInterval !== 'undefined') setInterval(sessTick, SESS_TICK_MS);
 } catch (e) {}
 /* جلسة موضوع: محبوسة في الموضوع من أول كلمة لآخر كلمة (B16) */
 function startTopicSession(name) {
@@ -2499,6 +2491,7 @@ function screenSession() {
 function screenSummary() {
   /* b228: الملخص بيعرض الوقت النشط المتراكم — آخر تفاعل بيتحسب قبل الرسم، وبعدها العدّاد يتقفل */
   try { if (!sess.end) { sessTick(); sess.end = 1; } } catch (e) {}
+  /* b230: العدّاد بيقف عند الملخص — الوقت اللي بعد كده مش وقت مذاكرة */
   const mins = Math.max(1, Math.round((Number(sess.ms) || 0) / 60000));
   const total = sessAll() || 1;
   const answered = (sess.right || 0) + (sess.wrong || 0);
@@ -14415,7 +14408,14 @@ async function aiComplete(raw, msgs, opt) {
   }
   return t;
 }
+/* b230: عدّادات المزوّدين — عشان «الموديل بيفشل ٣ من ٦» يبقى رقم مش إحساس:
+   عدد النداءات، عدد النجاح، عدد الفشل، وكل مزوّد بكام فشل وبأي رمز/نوع خطأ. */
+const AI_STATS = { calls: 0, ok: 0, fails: 0, by: {}, last: null, startedAt: 0 };
+function aiStatsSnap() { try { return JSON.parse(JSON.stringify(AI_STATS)); } catch (e) { return null; } }
+function aiStatsReset() { AI_STATS.calls = 0; AI_STATS.ok = 0; AI_STATS.fails = 0; AI_STATS.by = {}; AI_STATS.last = null; AI_STATS.startedAt = Date.now(); }
+try { if (typeof window !== 'undefined') { window.aiStats = aiStatsSnap; window.aiStatsReset = aiStatsReset; } } catch (e) {}
 async function aiCall(msgs, opt) {
+  try { if (!AI_STATS.startedAt) AI_STATS.startedAt = Date.now(); AI_STATS.calls++; } catch (e) {}
   /* السلسلة: كل مزوّد متاح بالترتيب. مفيش استسلام بعد أول فشل. */
   let eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
   /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
@@ -14448,11 +14448,21 @@ async function aiCall(msgs, opt) {
           : ((opt && opt.timeout) || 15000);
         const _r = await aiPost(eps[i], msgs, _tmo, opt);
         aiLastEp = _nm;   /* b72: مين رد فعلاً — الحكم بيتغيّر لو مش gemini */
+        try { AI_STATS.ok++; AI_STATS.last = { name: _nm, status: 200, kind: 'ok', at: Date.now(), tag: String((opt && opt.tag) || '') }; } catch (e) {}
         return _r;
       }
       catch (e) {
         last = e;
         const kind = aiErrKind(e);
+        try {
+          AI_STATS.fails++;
+          const _k = String((eps[i] && eps[i].name) || ('ep' + i));
+          if (!AI_STATS.by[_k]) AI_STATS.by[_k] = { fails: 0, kinds: {} };
+          AI_STATS.by[_k].fails++;
+          const _kk = kind + '/' + String((e && e.status) || 0);
+          AI_STATS.by[_k].kinds[_kk] = (AI_STATS.by[_k].kinds[_kk] || 0) + 1;
+          AI_STATS.last = { name: _k, status: Number((e && e.status) || 0), kind: kind, at: Date.now(), tag: String((opt && opt.tag) || '') };
+        } catch (e4) {}
         /* رفض المزوّد بيتسجل باسمه وسببه — عشان السبب الحقيقي يبان بدل ما يفضل مستخبي */
         try { aiLogFail((eps[i] && eps[i].name) || ('ep' + i), (e && e.status) || 0, kind); } catch (e3) {}
         /* JWT قديم/تالف: جدّد وأعد المحاولة مرة على نفس المزوّد */
@@ -18804,7 +18814,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.508';
+const APP_VER = '5.509';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
