@@ -18883,6 +18883,10 @@ function _maybeUpdate(v) {
   let inLesson = false;
   try { inLesson = !!(route && (route.name === 'bl' || route.name === 'storyep')); } catch (e) {}
   if (inLesson || typedMidWork() || midWorkNow()) { showUpdateBar(v); return; }
+  /* 5.739: الصفحة متحكم فيها SW قديم = ماننعدش دلوقتي. النسخة الجديدة بتتنزّل في الخلفية،
+     ولما تخلص بتاخد المكان لوحدها (controllerchange) وساعتها بس يحصل reload مرة واحدة.
+     الـreload قبل كده كان بيحمّل نفس الملفات تاني والـSW لسه بينزّلها (شد على النت). */
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) return;
   doUpdate(v);
 }
 try { if (typeof window !== 'undefined') window.__upd = { maybe: maybeUpdate, typed: typedMidWork }; } catch (e) {}
@@ -18902,16 +18906,19 @@ function showUpdateBar(v) {
        بقى: اطلب من الـSW الجديد ياخد المكان، امسح كل الكاش، الغِ التسجيل، وبعدها reload بنسخة جديدة. */
     const btn = document.getElementById('updgo');
     if (btn) { btn.disabled = true; btn.textContent = 'بيحدّث…'; }
-    const go = () => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); };
-    try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
-    const wipe = (async () => {
-      try { if (window.caches && caches.keys) { const ks = await caches.keys(); window.__updCacheKeys = ks; await Promise.all(ks.map((k) => caches.delete(k))); } } catch (e) {}
-      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) { const rs = await navigator.serviceWorker.getRegistrations(); window.__updUnreg = rs.length; await Promise.all(rs.map((r) => r.unregister())); } } catch (e) {}
-    })();
-    Promise.race([wipe, new Promise((r) => setTimeout(r, 1200))]).then(() => {
-      if (window.__updHold) { window.__updWiped = { cacheKeys: window.__updCacheKeys || [], unreg: window.__updUnreg || 0 }; return; }
-      go();
-    }, go);
+    /* 5.739: مابنمسحش الكاش ولا بنلغي تسجيل الـSW — ده كان بيمسح الكاش الجديد وهو بيتملى
+       ويخلّي الموبايل ينزّل كل حاجة تاني. بنستنى الـSW الجديد ياخد المكان، وبعدها reload. */
+    let done = false;
+    const go = () => { if (done) return; done = true; location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); };
+    try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', go, { once: true }); } catch (e) {}
+    setTimeout(go, 90000);
+    try {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (!reg) return go();
+        if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} return; }
+        if (!reg.installing) go();
+      }).catch(go);
+    } catch (e) { go(); }
   });
 }
 let verChecked = 0;

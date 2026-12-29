@@ -5553,15 +5553,16 @@ check('b319: الكتابة في بند له إجابة بتتصحح من change
   return 'change + focusout + Enter · مهلة ٩ث';
 });
 
-check('b318: زرار «تحديث» بيمسح الكاش ويلغي التسجيل قبل إعادة التحميل', () => {
+check('b318/5.739: زرار «تحديث» مابيمسحش الكاش، بيستنى الـSW الجديد وبعدين reload', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const at = src.indexOf("document.getElementById('updgo').addEventListener");
   assert(at > -1, 'زرار التحديث مش موجود');
   const seg = src.slice(at, at + 1400);
-  assert(/caches\.delete\(k\)/.test(seg), 'الزرار مش بيمسح الكاش');
-  assert(/unregister\(\)/.test(seg), 'الزرار مش بيلغي تسجيل الـSW');
+  assert(!/caches\.delete\(k\)/.test(seg), 'الزرار لسه بيمسح الكاش وهو بيتملى');
+  assert(!/unregister\(\)/.test(seg), 'الزرار لسه بيلغي تسجيل الـSW');
+  assert(/controllerchange/.test(seg), 'الزرار مش مستني الـSW الجديد');
   assert(/location\.replace\(location\.pathname \+ '\?v='/.test(seg), 'الزرار مش بيعيد التحميل بنسخة جديدة');
-  return 'مسح كاش + إلغاء تسجيل + reload';
+  return 'بدون مسح كاش · ينتظر الـSW الجديد · reload';
 });
 
 check('b318: تباين النصوص — أخضر الفاتح وتوكن النجاح', () => {
