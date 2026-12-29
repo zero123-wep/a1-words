@@ -5368,7 +5368,7 @@ check('b183: كارت التوصية سطرين ثابتين — «متقولش�
   const f = APP_SRC.slice(APP_SRC.indexOf('function bookRecoCard('), APP_SRC.indexOf('function screenBook('));
   /* b379: القرار اتغيّر — الكارت بيوري الصح من الكتاب بس، مش نص الطالب الخام */
   assert(f.indexOf('متقولش: ') < 0, 'لسه فيه «متقولش» بنص الطالب');
-  assert(f.indexOf('الصح من الكتاب: ') > 0, 'مفيش سطر «الصح من الكتاب»');
+  assert(f.indexOf('الصح: ') > 0, 'مفيش سطر «الصح:»');
   assert(/<bdi dir="ltr"[^>]*>\$\{escH\(enDigits\(e\.right \|\| ''\)\)\}<\/bdi>/.test(f), 'الصح مش في bdi');
   assert(f.indexOf('recoWhyAr(r.why)') > 0, 'السبب مش بينضّف');
   const w = grabFn(APP_SRC, 'recoWhyAr');
@@ -6910,10 +6910,25 @@ check('b378: الألعاب الأربعة — قلوب ph · ترتيب ml · �
 
 check('b379: كارت «ابدأ بكده» من التوصية، والدليل من الكتاب، والعدد حقيقي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/الصح من الكتاب/.test(src), 'الدليل لسه «متقولش» بنص الطالب');
+  assert(/الصح: <\/span>/.test(src), 'الدليل لسه «متقولش» بنص الطالب');
   assert(!/متقولش: <\/span>/.test(src), 'لسه فيه سطر «متقولش»');
   assert(/\[reco\] ok/.test(src) && /\[reco\] fail/.test(src), 'مفيش log للتوصية');
   assert(/Math\.min\(Number\(r\.n \|\| BOOK_RECO_N\)/.test(src), 'عدد الغلطات لسه ثابت');
   assert(/\.map\(\(e\) => \(\{ right: String\(e\.right/.test(src), 'التوصية المحلية لسه بتاخد said');
   return 'دليل + عدد + log';
+});
+
+check('b380: صياغة عدد الغلطات صح (٠/١/٢/٣–١٠/١١+)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function recoMistakeCount(');
+  assert(i > 0, 'مفيش recoMistakeCount');
+  const seg = src.slice(i, src.indexOf('\n}', i) + 2);
+  const fmt = (n) => String(n);
+  const fn = new Function('fmt', seg + '; return recoMistakeCount;')(fmt);
+  assert(fn(0) === 'مفيش غلطات', '٠: ' + fn(0));
+  assert(fn(1) === 'غلطة واحدة', '١: ' + fn(1));
+  assert(fn(2) === 'غلطتين', '٢: ' + fn(2));
+  assert(fn(5) === '5 غلطات', '٥: ' + fn(5));
+  assert(fn(12) === '12 غلطة', '١٢: ' + fn(12));
+  return '٠ · ١ · ٢ · ٥ · ١٢';
 });
