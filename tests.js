@@ -562,6 +562,105 @@ check('دفتر الأخطاء: الشاشات بتقول «غلطة» والص�
   return 'غلطة + اللي اتكتب';
 });
 
+check('b238: كلمات «كوّن الجملة» بتتخلط في العرض — ومفيش مسار يفلت', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fnSrc = grabFn(src, 'orderShuffle');
+  const shuf = new Function(fnSrc + '; return orderShuffle;')();
+  /* ١) الخلط مش ترتيب الإجابة لأي بذرة من ٥٠٠ */
+  let ident = 0;
+  for (let k = 0; k < 500; k++) {
+    const w = ['He', 'heats', 'butter', 'in', 'a', 'pan'];
+    const out = shuf(w, 'seed' + k);
+    if (out.map((x) => x.w).join(' ') === w.join(' ')) ident++;
+  }
+  assert(ident === 0, 'الخلط رجّع ترتيب الإجابة في ' + ident + ' حالة من ٥٠٠');
+  /* ٢) نفس البذرة = نفس الترتيب (مش بيتغير مع كل rerender) */
+  const a = shuf(['a', 'b', 'c', 'd'], 'x').map((x) => x.i).join(',');
+  const b = shuf(['a', 'b', 'c', 'd'], 'x').map((x) => x.i).join(',');
+  assert(a === b, 'الخلط مش ثابت: ' + a + ' ≠ ' + b);
+  /* ٣) نفس عناصر الإجابة بالظبط — مش ناقصة ولا مكررة */
+  const p1 = shuf(['a', 'b', 'c', 'd', 'e'], 'y').map((x) => x.i).sort((m, n) => m - n).join(',');
+  assert(p1 === '0,1,2,3,4', 'العناصر اتغيرت: ' + p1);
+  /* ٤) كلمة واحدة ماتتخلطش وماتكسرش */
+  assert(shuf(['a'], 'z').length === 1, 'كلمة واحدة بقت ' + shuf(['a'], 'z').length);
+  /* ٥) orderBody بيستعمل خلط مخزّن على العنصر (مش بيخلط كل render) */
+  const ob = grabFn(src, 'orderBody');
+  assert(ob.indexOf('it._shuf') > 0, 'orderBody لسه بيعرض الكلمات بترتيبها');
+  assert(ob.indexOf('lfShuffle(it.words') > 0, 'orderBody مش بيخلط خالص');
+  assert(/if \(!Array\.isArray\(it\._shuf\)\)/.test(ob), 'الخلط مش مخزّن على العنصر — هيتغير مع كل render');
+  assert(ob.indexOf('it.words.map((w, i) => ({ w, i }))') < 0, 'لسه بيبني البركة من الترتيب المخزّن');
+  /* سطور «كوّن الجملة» في كل المسارات بتعدّي على orderBody */
+  assert(src.indexOf("it.kind === 'order'") > 0 && src.indexOf('orderBody(it)') > 0, 'orderBody مش متوصّل بالمسار');
+  /* ٦) ومفيش مكان تاني بيرسم الكلمات بترتيبها المخزّن */
+  assert((src.match(/function orderBody\(/g) || []).length === 1, 'في أكتر من دالة orderBody');
+  return '٥٠٠ بذرة · ثابت · نفس العناصر';
+});
+
+check('b236: بنك الأسئلة بيرفض السؤال الغلط وبيرسم ٨ أسئلة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fns = ['bookWordKey', 'bookWordSet', 'bookQValid', 'bookBankCache', 'bookBankSave', 'bookQuiz'].map((n) => grabFn(src, n)).join('\n');
+  const BOOK_QUIZ = {};
+  const S = { bookSeen: {} };
+  const save = () => {};
+  const api = new Function('S', 'save', 'BOOK_QUIZ', fns + '; return { bookQValid: bookQValid, bookQuiz: bookQuiz, bookBankCache: bookBankCache };')(S, save, BOOK_QUIZ);
+  const L = { words: [{ en: 'stove', ar: 'البوتجاز' }, { en: 'butter', ar: 'زبدة' }], sentences: [{ en: 'He heats butter on the stove.', ar: 'بيسخّن الزبدة على البوتجاز.' }] };
+  assert(api.bookQValid({ type: 'mcq', q: 'What does "stove" mean?', options: ['البوتجاز', 'المقلاة', 'الوعاء'], answer: 0 }, L) === true, 'سؤال اختيار سليم اترفض');
+  /* b239: «إجابة صح واحدة بس» — أي اختيار فيه فراغ مرفوض (was/is/are كلهم صح في جملة من غير زمن) */
+  assert(api.bookQValid({ type: 'mcq', q: 'She ..... here.', options: ['was', 'is', 'are'], answer: 1 }, L) === false, 'سؤال بفراغ في الاختيار اتقبل — مش مضمون إن إجابة واحدة صح');
+  assert(api.bookQValid({ type: 'mcq', q: 'There ..... a chair.', options: ['is', 'was', 'are'], answer: 0 }, L) === false, 'سؤال «There ___» اتقبل');
+  assert(api.bookQValid({ type: 'mcq', q: 'What is the meaning of stove?', options: ['البوتجاز', 'المقلاة', 'الوعاء'], answer: 0 }, L) === false, 'سؤال معنى من غير علامات تنصيص اتقبل');
+  assert(api.bookQValid({ type: 'mcq', q: 'What?', options: ['أ', 'ب', 'ج'], answer: 5 }, L) === false, 'سؤال بمفتاح بره الاختيارات اتقبل');
+  assert(api.bookQValid({ type: 'mcq', q: '', options: ['أ', 'ب', 'ج'], answer: 0 }, L) === false, 'سؤال من غير نص اتقبل');
+  assert(api.bookQValid({ type: 'order', words: ['He', 'heats'], answer: 'He heats' }, L) === false, 'ترتيب بكلمتين اتقبل');
+  assert(api.bookQValid({ type: 'nope', q: 'x' }, L) === false, 'نوع مجهول اتقبل');
+  /* بنك ٢٠ سؤال → ٨ في الجلسة، ومعرّفات فريدة */
+  const items = [];
+  for (let i = 0; i < 20; i++) items.push({ id: 'q' + i, type: 'mcq', q: 'Q' + i, options: ['أ', 'ب', 'ج'], answer: 0 });
+  S.bookBank = { 'x-1': { items: items, at: 7, raw: 20 } };
+  const st = api.bookQuiz('x-1');
+  assert(st && st.items.length === 8, 'الجلسة فيها ' + (st ? st.items.length : 0) + ' سؤال');
+  const ids = new Set(st.items.map((q) => q.id));
+  assert(ids.size === 8, 'في سؤال مكرر في الجلسة');
+  assert(st.i === 0 && st.picked === null && st.score === 0 && st.done === false, 'حالة البداية غلط');
+  /* مفيش بنك = مفيش جلسة (مش بنلفّق أسئلة) */
+  assert(api.bookQuiz('x-2') === null, 'بيطلّع جلسة من غير بنك');
+  return '٨ من ٢٠ · رفض المفتاح الغلط';
+});
+
+check('تصحيحات المحتوى: كل تصحيح مطبّق حرفيًا — مفيش تصحيح ضاع', () => {
+  const corr = JSON.parse(fs.readFileSync(path.join(ROOT, 'corrections.json'), 'utf8'));
+  const uc = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
+  const appSrc = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const FIELD = { question: ['q'], options: ['opts', 'words'], key: ['a'], explanation: ['why', 'ar'] };
+  const missing = [];
+  corr.forEach((x) => {
+    if (x.field === 'code') {
+      if (appSrc.indexOf('it._shuf') < 0) missing.push('code: ' + x.id);
+      return;
+    }
+    const m = /^(u\d+)\.(\w+)\.items\[(\d+)\]$/.exec(x.id);
+    const mt = /^(u\d+)\.(\w+)\.text$/.exec(x.id);
+    if (m) {
+      const item = uc[m[1]][m[2]].items[+m[3]];
+      const keys = FIELD[x.field] || [];
+      const hit = keys.some((k) => JSON.stringify(item[k]) === JSON.stringify(x.after));
+      if (!hit) missing.push(x.id + ' / ' + x.field);
+    } else if (mt) {
+      const blk = uc[mt[1]][mt[2]];
+      const txt = String(blk.text != null ? blk.text : (blk.passage || {}).text || '');
+      if (txt.indexOf(x.after) < 0) missing.push(x.id + ' / text');
+    } else {
+      missing.push(x.id + ' / ???');
+    }
+  });
+  assert(missing.length === 0, 'تصحيحات مش مطبّقة: ' + missing.slice(0, 4).join(' · '));
+  /* الـP0: سؤال «رجله إيه؟» — المفتاح لازم يكون «ساقعة» زي دليل النص */
+  const it = uc['u24'].read.items[3];
+  assert(it.opts[it.a] === 'ساقعة', 'مفتاح u24.read.3 لسه مش مطابق للنص: ' + it.opts[it.a]);
+  assert(it.why.indexOf('cold') > 0, 'شرح u24.read.3 مش بيقتبس النص');
+  return corr.length + ' تصحيح · ' + corr.filter((x) => x.field !== 'code').length + ' محتوى';
+});
+
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
@@ -4628,7 +4727,8 @@ check('b154: العربي ترجمة حرفية للفقاعة بس — حارس
   assert(fn('تمام. ده شغال. شغلك إيه؟', 'Good. That works.', 'What is your job?') === true, 'الترجمة السليمة اترفضت');
   assert(fn('اسمك عبدالرحمن. من مصر. شغلك إيه؟', 'Good. That works.', 'What is your job?') === false, 'الملخص عدّى');
   const sys = src.slice(src.indexOf('const AI_TALK_SYS'), src.indexOf('/* الاسم من الحساب'));
-  assert(/LITERAL translation/.test(sys) && /"ar":"تمام. ده شغال. شغلك إيه؟"/.test(sys), 'القاعدة أو المثال مش في البرومبت');
+  assert(/LITERAL translation/.test(sys) && /"ar":"جملة حلوة! بتدرس فين؟"/.test(sys), 'القاعدة أو المثال مش في البرومبت');
+  assert(!/"ar":"تمام. ده شغال/.test(sys), 'مثال البرومبت لسه فيه «تمام. ده شغال» — الموديل بينسخه');
   assert(/talkArOk\(turn\.ar/.test(src), 'الحارس مش متوصل بالرد');
   return 'قاعدة + مثال + حارس';
 });
@@ -5717,19 +5817,19 @@ check('b228/٦٤: العربي في «اتكلم» ترجمة السطر الل�
   return 'ربط بالسطر';
 });
 
-check('b228/٦٥: اسم الموضوع في افتتاحية العربي مرة واحدة', () => {
+check('b234/٦٥: افتتاحية العربي ترجمة حرفية للإنجليزي — مش اسم موضوع', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const i = src.indexOf('function talkGreet(');
   const fn = src.slice(i, src.indexOf('function talkWordsOf(', i));
-  assert(fn.indexOf("/[A-Za-z][A-Za-z0-9 ,'\\-\\u00B7·]*/g") >= 0, 'المساحة اللاتينية مش بتتحوّل مرة واحدة');
-  assert(fn.indexOf('_dup') >= 0, 'مفيش تقليم للتكرار');
-  const arTitle = 'التحيات والتعريف بالنفس';
-  const esc = arTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const dup = new RegExp('(' + esc + ')(\\s*[·,]\\s*\\1)+', 'g');
-  const once = (arTitle + ' · ' + arTitle + ' · ' + arTitle + ' · ' + arTitle).replace(dup, '$1');
-  assert(once === arTitle, 'التكرار مش بيتقلّم: ' + once);
-  return 'مرة واحدة';
+  /* b234: الاستبدال باسم الموضوع العربي اتشال — العربي بيفضل نفس كلمات الإنجليزي */
+  assert(fn.indexOf('arTitle') < 0, 'لسه بيستبدل الكلمات باسم الموضوع');
+  assert(fn.indexOf('[A-Za-z][A-Za-z0-9 ,') < 0, 'لسه فيه مسحة لاتينية في العربي');
+  /* الجمل العربي في القوالب بياخد نفس w بتاع الإنجليزي */
+  const open = src.slice(src.indexOf('const TALK_OPEN = ['), src.indexOf('const TALK_OPEN = [') + 900);
+  assert(/ar: '[^']*' \+ w \+/.test(open), 'العربي مش بياخد نفس الكلمات');
+  return 'ترجمة حرفية';
 });
+
 
 check('b228/٦٦: مفيش رد كوتش متألّف — الفشل بيتقال صريح', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');

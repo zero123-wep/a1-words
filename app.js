@@ -1356,6 +1356,55 @@ document.addEventListener('click', (e) => {
   let b;
   if ((b = e.target.closest('[data-udrill]'))) { const p = b.dataset.udrill.split(':'); startUnitDrill(p[0], +p[1]); return; }
   if ((b = e.target.closest('[data-unit]'))) { go('unit', { n: +b.dataset.unit }); return; }
+  if ((b = e.target.closest('[data-blgo]'))) {
+    const id = (route && route.id) || 'reading-1';
+    const at = +b.dataset.blgo;
+    if (at >= 0) { go('bl', { id: id, at: at }); }
+    return;
+  }
+  if (e.target.closest('[data-blback]')) { go('home'); return; }
+  if ((b = e.target.closest('[data-bflip]'))) { b.classList.toggle('flip'); return; }
+  if ((b = e.target.closest('[data-bqord]'))) {
+    const st = bookQuiz(route.id); if (!st || st.picked !== null) return;
+    const q = st.items[st.i]; if (!q || q.type !== 'order') return;
+    if (!Array.isArray(st.built)) st.built = [];
+    if (st.built.length >= (q.words || []).length) return;
+    st.built.push(+b.dataset.bqord); render(); return;
+  }
+  if ((b = e.target.closest('[data-bqunord]'))) {
+    const st = bookQuiz(route.id); if (!st || st.picked !== null) return;
+    if (!Array.isArray(st.built)) return;
+    const k = +b.dataset.bqunord;
+    if (k >= 0 && k < st.built.length) { st.built.splice(k, 1); render(); }
+    return;
+  }
+  if ((b = e.target.closest('[data-bqopt]'))) {
+    const st = bookQuiz(route.id); if (!st || st.picked !== null) return;
+    const k = +b.dataset.bqopt, q = st.items[st.i];
+    st.picked = k; if (k === Number(q.answer)) st.score++;
+    bookSeenMark(route.id, q.id); render(); return;
+  }
+  if (e.target.closest('[data-bqcheck]')) {
+    const st = bookQuiz(route.id); if (!st || st.picked !== null) return;
+    const q = st.items[st.i]; if (!q) return;
+    if (q.type === 'order') {
+      const got = (st.built || []).map((i) => String((q.words || [])[i] || '')).join(' ');
+      const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+      st.picked = (got && norm(got) === norm(q.answer)) ? 1 : 0;
+      if (st.picked) st.score++;
+      bookSeenMark(route.id, q.id); render(); return;
+    }
+    const el = document.getElementById('bqin'); const val = String((el && el.value) || '').trim().toLowerCase().replace(/[.!?،]+$/, '');
+    const want = String(q.answer || '').trim().toLowerCase().replace(/[.!?،]+$/, '');
+    st.picked = (val && val === want) ? 1 : 0; if (st.picked) st.score++;
+    bookSeenMark(route.id, q.id); render(); return;
+  }
+  if (e.target.closest('[data-bqnext]')) {
+    const st = bookQuiz(route.id); if (!st) return;
+    st.picked = null; st.built = [];
+    if (st.i + 1 >= st.items.length) st.done = true; else st.i++;
+    render(); return;
+  }
   if ((b = e.target.closest('[data-test]'))) { startTest(+b.dataset.test); return; }
   if ((b = e.target.closest('[data-drill]'))) { startDrill(b.dataset.drill); return; }
   if ((b = e.target.closest('[data-skillgo]'))) { go('skill', { k: b.dataset.skillgo }); return; }
@@ -5375,9 +5424,24 @@ function typeBody(it) {
    هو الترجمة العربية (it.ar) والتصحيح بيوري الجملة الصح. مفيش شرح ناقص هنا، وممنوع
    حد يضيف why مولّد أو يمسح العنصر بحجة «مالوش شرح». الحارس بيتطلب why من read/listen/
    grammar/write-type بس، وtip من pron/speak. */
+function orderShuffle(words, seedStr) {
+  /* b238: كلمات «كوّن الجملة» مخزّنة بترتيب الجملة الصح، فبتطلع محلولة.
+     الخلط هنا جوه العرض نفسه = مستحيل يتنسي في أي مسار (درس/جلسة/اختبار/تدريب).
+     الخلط ثابت لنفس العنصر (نفس البذرة) فمش بيتغير مع كل rerender، ومضمون إنه مش ترتيب الإجابة. */
+  const arr = words.map((w, i) => ({ w: w, i: i }));
+  if (arr.length < 2) return arr;
+  let h = 2166136261;
+  const sd = String(seedStr || words.join(' '));
+  for (let i = 0; i < sd.length; i++) { h ^= sd.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  const rnd = () => { h ^= h << 13; h >>>= 0; h ^= h >> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+  if (arr.every((x, k) => x.i === k)) { const t = arr[0]; arr[0] = arr[1]; arr[1] = t; }
+  return arr;
+}
 function orderBody(it) {
   const r = RUN, used = r.built.map((b) => b.idx);
-  const pool = it.words.map((w, i) => ({ w, i })).filter((x) => !used.includes(x.i));
+  if (!Array.isArray(it._shuf)) it._shuf = lfShuffle(it.words, 'ord:' + (it.a || ''));
+  const pool = it._shuf.map((w, i) => ({ w, i })).filter((x) => !used.includes(x.i));
   return `<div class="run">
     <p class="q">كوّن الجملة</p>
     <p class="arline">${it.ar}</p>
@@ -12329,6 +12393,359 @@ document.addEventListener('click', (e) => {
   if (typeof tsayModalOk === 'function') tsayModalOk();
   else { if (typeof TSAY !== 'undefined' && TSAY) TSAY.modal = false; if (typeof render === 'function') render(); }
 }, true);
+
+/* ================= b233: درس من الكتاب — شاشة جديدة على مقاس sections =================
+   الكتاب هو المصدر: كل خانة في الكتاب = شاشة، بترتيب الكتاب، ومفيش خانة من عندنا.
+   مفيش رقم ثابت للخانات: ٢ أو ١٠ على حسب الدرس. الفيديو (لو موجود في بيانات الحلقة)
+   بيبقى أول خانة دايمًا، وبعده «التالي» ينقل للخانة اللي بعدها. */
+function bookLessonList() { return (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {}; }
+function bookLesson(id) { return bookLessonList()[String(id)] || null; }
+/* الخانات = الفيديو (لو موجود) + أقسام الكتاب بالترتيب */
+function bookPanels(id) {
+  const L = bookLesson(id);
+  if (!L) return [];
+  const out = [];
+  /* b234: الفيديو أول خانة دايمًا — من بيانات الحلقة، وإلا من خريطة فيديوهات الكتاب */
+  const vid = (L.video && L.video.url) ? L.video : ((typeof BOOKV !== 'undefined' && BOOKV) ? BOOKV[String(id)] : null);
+  if (vid && (vid.url || vid.videoId)) out.push({ kind: 'video', title_ar: 'الفيديو', video: vid });
+  (L.sections || []).forEach((sec, i) => out.push({ kind: sec.kind, title_ar: sec.title_ar, count: sec.count, page: sec.page, idx: i }));
+  /* b236: خانة التمارين التفاعلية في آخر الدرس — بنك مولّد من محتوى الدرس */
+  if ((L.words || []).length || (L.sentences || []).length) out.push({ kind: 'bank', title_ar: 'تمارين تفاعلية من الدرس' });
+  return out;
+}
+/* مين بيغذّي الخانة: words/sentences/story من حقول الحلقة، exercise من exercises بترتيب الصفحة */
+function bookPanelBody(L, panel, n, id) {
+  const k = panel.kind;
+  if (k === 'words') {
+    /* b233: كارت لكل كلمة — الوش: الكلمة + معناها بس. الضهر: جملتها من الكتاب والكلمة معلّمة جواها + ترجمة الجملة.
+       الكلمة ممنوع تظهر لوحدها من غير جملتها، فالكلمة اللي ملهاش جملة في الكتاب ماتتعرضش. */
+    const gen = bookGenCache(id) || {};
+    return (L.words || []).map((w) => {
+      const key = bookWordKey(w.en);
+      const bookSent = bookSentFor(L, w);
+      const made = bookSent ? null : (gen[key] || null);
+      const sent = bookSent || made;
+      const tag = made ? '<span class="bgen">متولّد</span>' : '';
+      /* b237: صورة الكتاب بتيجي مع حقل image_role:
+         front = الصورة هي الكارت كله (كلمة + رسمة + ترجمة) → الوش صورة، والضهر جملة الكلمة + ترجمتها نص.
+         back  = الصورة فيها الجملة والترجمة والرسمة → الوش كلمة + معناها نص، والضهر الصورة.
+         القاعدة: مفيش حاجة تتكرر — الكلمة مرة واحدة والجملة مرة واحدة. */
+      const img = w.card || w.image || '';
+      const role = String(w.image_role || w.imageRole || 'front').toLowerCase() === 'back' ? 'back' : 'front';
+      const card = img ? `<img class="bwcard" src="${escH(img)}" alt="${escH(w.en || '')}" loading="lazy">` : '';
+      const sentHtml = sent
+        ? `<span class="bws" dir="ltr">${String(sent.en || '').replace(new RegExp('(' + key.slice(0, Math.max(3, key.length - 1)) + '[a-z]*)', 'ig'), '<b class="bhl">$1</b>')}</span><span class="bwsa">${escH(sent.ar || '')}</span>${tag}`
+        : '';
+      const wordHtml = `<b class="bwen" dir="ltr">${escH(w.en || '')}</b><span class="bwar">${escH(w.ar || '')}</span>`;
+      let front, back;
+      if (role === 'back' && card) {
+        front = wordHtml;                       /* الكلمة والمعنى نص — الصورة في الضهر */
+        back = `<div class="bwb">${card}${made ? sentHtml : ''}</div>`;
+      } else if (card) {
+        front = card;                           /* الصورة هي الكارت — مفيش نص جنبها */
+        back = sent ? `<div class="bwb">${sentHtml}</div>` : '';
+      } else {
+        front = wordHtml;
+        back = sent ? `<div class="bwb">${sentHtml}</div>` : '';
+      }
+      /* الكلمة والمعنى والصورة بيظهروا فورًا. الجملة لوحدها لما توصل — من غير نص انتظار. */
+      return `<div class="bwc${back ? ' has-back' : ''}" data-bflip="1">
+        <div class="bwf">${front}${back ? '<span class="bwhint">دوس تشوف جملتها</span>' : ''}</div>
+        ${back}
+      </div>`;
+    }).join('');
+  }
+  if (k === 'sentences') {
+    /* b234: العنوان بيوعد بـ«معناها» — فالعربي بيتعرض تحت كل جملة.
+       الشكل نص متصل من غير كروت ولا تفاعل. */
+    return (L.sentences || []).map((x) => `<p class="bsent"><span class="bsen" dir="ltr">${escH(x.en || '')}</span><span class="bsar">${escH(x.ar || '')}</span></p>`).join('');
+  }
+  if (k === 'story') {
+    const t = String(L.story || '');
+    return t ? `<p class="bstory" dir="ltr">${escH(t)}</p>` : '';
+  }
+  if (k === 'exercise') {
+    const ex = (L.exercises || [])[n] || {};
+    const items = ex.items || [];
+    return items.map((it, i) => {
+      if (it.text) {
+        /* تمرين ترتيب: الرقم اللي في الكتاب هو اللي يظهر، ومكان فاضي لو الكتاب سايبه —
+           ممنوع نحط ترتيب من عندنا يبان كأنه الإجابة. */
+        return `<div class="bitem"><span class="bnum${it.given_number != null ? ' has' : ''}">${it.given_number != null ? fmt(it.given_number) : ''}</span><span class="ben" dir="ltr" style="flex:1">${escH(it.text)}</span>${it.given_number != null ? '<span class="bgiven">مثال من الكتاب</span>' : ''}</div>`;
+      }
+      const opts = (it.options || []).map((o) => `<div class="bopt" dir="ltr">${escH(o)}</div>`).join('');
+      return `<div class="bitem" style="display:block"><div style="display:flex;gap:8px"><span class="bnum">${fmt(i + 1)}</span><span class="ben" dir="ltr" style="flex:1">${escH(it.q || '')}</span></div><div class="bopts">${opts}</div></div>`;
+    }).join('');
+  }
+  if (k === 'other') {
+    const ex = (L.extras || [])[0] || {};
+    return `<p class="bnote">${escH(ex.note || '')}</p>`;
+  }
+  return '';
+}
+
+/* ===== b234: جملة للكلمة اللي ملهاش جملة في الكتاب — الموديل يكتبها من كلمات الدرس =====
+   القاعدة: الكلمة ممنوع تظهر من غير جملتها. لو الكتاب مش فيه جملة ليها، الموديل يكتب واحدة
+   من كلمات الدرس نفسه، وتتعرض بعلامة «متولّد» إنها مش من الكتاب. */
+function bookWordKey(w) { return String(w || '').split(/[\s\/]/)[0].toLowerCase().replace(/[^a-z]/g, ''); }
+function bookSentFor(L, w) {
+  const key = bookWordKey(w.en);
+  if (!key) return null;
+  const probe = key.slice(0, Math.max(3, key.length - 1));
+  return (L.sentences || []).filter((x) => String(x.en || '').toLowerCase().indexOf(probe) >= 0)[0] || null;
+}
+function bookGenCache(id) { try { if (!S.bookGen || typeof S.bookGen !== 'object') S.bookGen = {}; return S.bookGen[id] || null; } catch (e) { return null; } }
+function bookGenSave(id, map) { try { if (!S.bookGen || typeof S.bookGen !== 'object') S.bookGen = {}; S.bookGen[id] = map; save(); } catch (e) {} }
+const BOOK_GEN_RUN = {};
+function bookGenMissing(id) {
+  const L = bookLesson(id);
+  if (!L || BOOK_GEN_RUN[id]) return;
+  const have = bookGenCache(id) || {};
+  const miss = (L.words || []).filter((w) => !bookSentFor(L, w) && !have[bookWordKey(w.en)]);
+  if (!miss.length) return;
+  BOOK_GEN_RUN[id] = true;
+  const words = (L.words || []).map((w) => String(w.en || '')).join(' · ');
+  const list = miss.map((w) => String(w.en || '') + ' = ' + String(w.ar || '')).join('\n');
+  const sys = 'You write ONE short example sentence for each vocabulary word of an A1 English lesson. '
+    + 'Use only easy A1 words, 6 words maximum per sentence, no names, no questions. '
+    + 'Return JSON only: {"items":[{"w":"the word exactly as given","en":"the sentence","ar":"ترجمتها بالعامية المصرية"}]}. '
+    + 'The sentence must contain the word exactly. No praise, no explanation.';
+  const usr = 'Lesson words: ' + words + '\n\nWords that need a sentence:\n' + list;
+  aiCall([{ role: 'system', content: sys }, { role: 'user', content: usr }], { timeout: 12000, maxTokens: 500, tag: 'booksent' })
+    .then((raw) => {
+      const j = (typeof aiParseJson === 'function') ? (aiParseJson(raw) || null) : null;
+      const items = (j && j.items) || [];
+      const map = bookGenCache(id) || {};
+      items.forEach((it) => {
+        const k = bookWordKey(it && it.w);
+        const en = String((it && it.en) || '').trim();
+        const ar = String((it && it.ar) || '').trim();
+        /* تحقق: الجملة لازم تحتوي الكلمة فعلًا، وإلا ماتتخزنش */
+        if (k && en && ar && en.toLowerCase().indexOf(k.slice(0, Math.max(3, k.length - 1))) >= 0) map[k] = { en: en, ar: ar };
+      });
+      bookGenSave(id, map);
+      BOOK_GEN_RUN[id] = false;
+      try { render(); } catch (e) {}
+    })
+    .catch(() => { BOOK_GEN_RUN[id] = false; });
+}
+
+
+/* ================= b236: بنك أسئلة الدرس — الموديل يكتبه من كلمات الدرس وجمله =================
+   القاعدة: كل سؤال بيتولّد من محتوى الدرس نفسه، وكل سؤال بيتحقق قبل ما يتخزن:
+   اختيار → الإجابة واحدة من الاختيارات ومفيش تكرار بينهم؛ إكمال → الإجابة كلمة من الدرس؛
+   ترتيب → الكلمات موجودة والإجابة جملة كاملة. أي سؤال مايعدّيش التحقق بيتشال.
+   البنك بيتخزن لكل درس، وكل دخول بياخد أسئلة لسه ما اتسألتش. */
+const BOOK_BANK_RUN = {};
+function bookBankCache(id) { try { if (!S.bookBank || typeof S.bookBank !== 'object') S.bookBank = {}; return S.bookBank[id] || null; } catch (e) { return null; } }
+function bookBankSave(id, data) { try { if (!S.bookBank || typeof S.bookBank !== 'object') S.bookBank = {}; S.bookBank[id] = data; save(); } catch (e) {} }
+function bookWordSet(L) {
+  const out = {};
+  (L.words || []).forEach((w) => {
+    const k = bookWordKey(w.en);
+    if (k) out[k] = { en: String(w.en || ''), ar: String(w.ar || '') };
+  });
+  return out;
+}
+/* التحقق: مفيش سؤال بإجابتين صح، ومفيش خيار مكرر، والإجابة من الدرس */
+function bookQValid(it, L) {
+  if (!it || typeof it !== 'object') return false;
+  const words = bookWordSet(L);
+  const t = String(it.type || '');
+  if (t === 'mcq') {
+    const opts = (it.options || []).map((x) => String(x || '').trim()).filter(Boolean);
+    if (opts.length < 3) return false;
+    if (new Set(opts.map((x) => x.toLowerCase())).size !== opts.length) return false;
+    const a = Number(it.answer);
+    if (!(a >= 0 && a < opts.length)) return false;
+    const q = String(it.q || '').trim();
+    if (!q) return false;
+    /* b239: شرط «إجابة صح واحدة بس». سؤال فيه فراغ بيتحاكم على القواعد — وإحنا مش بنقدر
+       نتأكد إن خيار واحد بس بيعمل جملة سليمة (was/is/are في جملة من غير زمن كلهم صح).
+       فبنك الدرس مابيسمحش بفراغ في الاختيار من متعدد خالص: المعنى بس.
+       الجمل بتتسأل بالكمال (fill بكتابة) أو بالترتيب (order) — ودول إجابتهم واحدة بالحرف. */
+    if (q.indexOf('__') >= 0 || q.indexOf('...') >= 0 || q.indexOf('\u2026') >= 0) return false;
+    /* سؤال المعنى لازم يذكر الكلمة نفسها بين علامتي تنصيص */
+    const quoted = ['"', '\u00ab', '\u201c'].some((o) => {
+      const a = q.indexOf(o);
+      if (a < 0) return false;
+      const close = o === '"' ? '"' : (o === '\u00ab' ? '\u00bb' : '\u201d');
+      const b = q.indexOf(close, a + 1);
+      return b > a + 2;
+    });
+    if (!quoted) return false;
+    return true;
+  }
+  if (t === 'fill') {
+    const q = String(it.q || '');
+    const a = String(it.answer || '').trim();
+    if (!a || q.indexOf('.....') < 0) return false;
+    return !!words[bookWordKey(a)] || a.split(/\s+/).length === 1;
+  }
+  if (t === 'order') {
+    const w = (it.words || []).map((x) => String(x || '').trim()).filter(Boolean);
+    const a = String(it.answer || '').trim();
+    if (w.length < 3 || !a) return false;
+    const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean).sort().join(' ');
+    return norm(w.join(' ')) === norm(a);
+  }
+  return false;
+}
+function bookBankBuild(id) {
+  const L = bookLesson(id);
+  if (!L || BOOK_BANK_RUN[id]) return;
+  BOOK_BANK_RUN[id] = true;
+  const words = (L.words || []).map((w) => String(w.en || '') + ' = ' + String(w.ar || '')).join('\n');
+  const sents = (L.sentences || []).map((x) => String(x.en || '')).join('\n');
+  const sys = 'You build an exercise bank for ONE A1 English lesson from its own words and sentences. '
+    + 'Return JSON only: {"items":[...]}. Every item is one of three shapes:\n'
+    + '{"type":"mcq","q":"English question","options":["a","b","c"],"answer":0,"why":"سبب قصير بالعامية المصرية"}\n'
+    + '{"type":"fill","q":"A sentence from the lesson with one word replaced by .....","answer":"the missing word"}\n'
+    + '{"type":"order","words":["shuffled","words"],"answer":"the correct sentence"}\n'
+    + 'Rules: 24 items exactly. Mix them (at least 10 mcq, 6 fill, 6 order). '
+    + 'Use ONLY the lesson words and sentences. '
+    + 'mcq asks for the MEANING of a word and must put the English word in double quotes, e.g. What does "stove" mean? — '
+    + 'never put a blank (.....) in an mcq, and make sure exactly one option is correct. '
+    + 'fill and order are the only shapes that test a whole sentence. '
+    + 'No two items may test the same thing. No praise, no Arabic inside English text.';
+  const usr = 'Lesson words:\n' + words + '\n\nLesson sentences:\n' + sents + '\n\nWrite the 24 items.';
+  aiCall([{ role: 'system', content: sys }, { role: 'user', content: usr }], { timeout: 25000, maxTokens: 2600, tag: 'bookbank' })
+    .then((raw) => {
+      const j = (typeof aiParseJson === 'function') ? (aiParseJson(raw) || null) : null;
+      const raw_items = (j && j.items) || [];
+      const good = raw_items.filter((it) => bookQValid(it, L)).map((it, i) => ({
+        id: 'q' + i,
+        type: String(it.type),
+        q: String(it.q || ''),
+        options: (it.options || []).map((x) => String(x)),
+        answer: it.answer,
+        words: (it.words || []).map((x) => String(x)),
+        why: String(it.why || '')
+      }));
+      bookBankSave(id, { items: good, at: Date.now(), raw: raw_items.length });
+      BOOK_BANK_RUN[id] = false;
+      try { render(); } catch (e) {}
+    })
+    .catch(() => { BOOK_BANK_RUN[id] = false; });
+}
+/* حالة الكويز في الذاكرة (مش بنحفظ الأسئلة اللي اتسألت في التخزين — كل دخول بياخد مجموعة) */
+const BOOK_QUIZ = {};
+function bookQuiz(id) {
+  const bank = bookBankCache(id);
+  if (!bank || !(bank.items || []).length) return null;
+  if (BOOK_QUIZ[id] && BOOK_QUIZ[id].bankAt === bank.at) return BOOK_QUIZ[id];
+  const seen = new Set((S.bookSeen && S.bookSeen[id]) || []);
+  const fresh = bank.items.filter((q) => !seen.has(q.id));
+  const pool = fresh.length >= 8 ? fresh : bank.items;
+  const pick = [];
+  for (let i = 0; i < pool.length && pick.length < 8; i++) pick.push(pool[(i * 3 + 1) % pool.length]);
+  const uniq = [];
+  pick.forEach((q) => { if (q && uniq.indexOf(q) < 0) uniq.push(q); });
+  BOOK_QUIZ[id] = { bankAt: bank.at, items: uniq.slice(0, 8), i: 0, picked: null, score: 0, done: false, built: [] };
+  return BOOK_QUIZ[id];
+}
+function bookSeenMark(id, qid) {
+  try {
+    if (!S.bookSeen || typeof S.bookSeen !== 'object') S.bookSeen = {};
+    if (!Array.isArray(S.bookSeen[id])) S.bookSeen[id] = [];
+    if (S.bookSeen[id].indexOf(qid) < 0) S.bookSeen[id].push(qid);
+    save();
+  } catch (e) {}
+}
+function bookQuizHtml(id) {
+  const bank = bookBankCache(id);
+  if (!bank) {
+    if (!BOOK_BANK_RUN[id]) bookBankBuild(id);
+    return `<div class="bqwait">بنجهّز أسئلة الدرس…</div>`;
+  }
+  const st = bookQuiz(id);
+  if (!st || !st.items.length) return `<div class="bqwait">مفيش أسئلة صالحة في البنك.</div>`;
+  if (st.done) {
+    return `<div class="bqdone"><b>خلصت ${fmt(st.items.length)} سؤال</b><span>${fmt(st.score)} صح</span></div>`;
+  }
+  const q = st.items[st.i];
+  if (!q) return '';
+  const head = `<div class="bqhead"><span class="bqnum"><span class="en">${fmt(st.i + 1)}</span> من <span class="en">${fmt(st.items.length)}</span></span><span class="bqscore">${fmt(st.score)} صح</span></div>`;
+  if (q.type === 'mcq') {
+    const opts = q.options.map((o, k) => {
+      const cls = st.picked === null ? '' : (k === Number(q.answer) ? ' ok' : (st.picked === k ? ' bad' : ''));
+      return `<button class="bqopt${cls}" data-bqopt="${k}" ${st.picked === null ? '' : 'disabled'} dir="ltr">${escH(o)}</button>`;
+    }).join('');
+    return head + `<div class="bqq" dir="ltr">${escH(q.q)}</div><div class="bqopts">${opts}</div>` + bookQFoot(st, q);
+  }
+  if (q.type === 'fill') {
+    return head + `<div class="bqq" dir="ltr">${escH(q.q)}</div>` + bookQInput(st, q);
+  }
+  if (q.type === 'order') {
+    /* b236b: الترتيب بيتعمل بالدوس — الكلمات مخلوطة (orderShuffle) والمتعلم يبنيها بنفسه. */
+    const words = q.words || [];
+    const order = orderShuffle(words, (q.id || '') + '|' + (q.answer || ''));
+    const built = st.built || [];
+    const pool = order.filter((x) => built.indexOf(x.i) < 0);
+    const bar = built.map((wi, k) => `<button class="bqword on" dir="ltr" data-bqunord="${k}">${escH(words[wi] || '')}</button>`).join('')
+      || '<span class="bqph">دوس على الكلمات بالترتيب</span>';
+    const body = `<div class="bqbuild">${bar}</div><div class="bqwords">${pool.map((x) => `<button class="bqword" dir="ltr" data-bqord="${x.i}">${escH(x.w)}</button>`).join('')}</div>`;
+    if (st.picked === null) {
+      return head + body + `<button class="bbtn primary" data-bqcheck="1" ${built.length < words.length ? 'disabled' : ''} style="width:100%;margin-top:10px">تحقق</button>`;
+    }
+    const ok = st.picked === 1;
+    return head + body + `<div class="bqfb ${ok ? 'ok' : 'bad'}">${ok ? 'صح' : 'الصح: ' + escH(String(q.answer || ''))}</div>`
+      + (q.why ? `<div class="bqwhy">${bdi(q.why)}</div>` : '')
+      + `<button class="bbtn primary" data-bqnext="1" style="width:100%;margin-top:10px">${st.i + 1 >= st.items.length ? 'خلصت' : 'التالي'}</button>`;
+  }
+  return '';
+}
+function bookQFoot(st, q) {
+  if (st.picked === null) return '';
+  const ok = st.picked === Number(q.answer);
+  return `<div class="bqfb ${ok ? 'ok' : 'bad'}">${ok ? 'صح' : 'الغلط — الصح: ' + escH(String(q.options[Number(q.answer)] || ''))}</div>`
+    + (q.why ? `<div class="bqwhy">${bdi(q.why)}</div>` : '')
+    + `<button class="bbtn primary" data-bqnext="1" style="width:100%;margin-top:10px">${st.i + 1 >= st.items.length ? 'خلصت' : 'التالي'}</button>`;
+}
+function bookQInput(st, q) {
+  if (st.picked === null) {
+    return `<input id="bqin" class="dictin en" dir="ltr" placeholder="اكتب الإجابة…" style="width:100%;margin-top:10px">
+      <button class="bbtn primary" data-bqcheck="1" style="width:100%;margin-top:8px">تحقق</button>`;
+  }
+  const ok = st.picked === 1;
+  return `<div class="bqfb ${ok ? 'ok' : 'bad'}">${ok ? 'صح' : 'الصح: ' + escH(String(q.answer || ''))}</div>`
+    + `<button class="bbtn primary" data-bqnext="1" style="width:100%;margin-top:10px">${st.i + 1 >= st.items.length ? 'خلصت' : 'التالي'}</button>`;
+}
+
+function screenBookLesson(id, at) {
+  const L = bookLesson(id);
+  if (!L) return `<div class="screen"><div class="md"><p class="h1">الدرس مش موجود</p></div></div>`;
+  const panels = bookPanels(id);
+  let i = Math.max(0, Math.min(panels.length - 1, Number(at) || 0));
+  const p = panels[i] || { kind: 'none' };
+  /* رقم قسم التمرين: ترتيب أقسام exercise في الكتاب */
+  const exN = (() => { let c = -1; for (let k = 0; k <= i; k++) if (panels[k].kind === 'exercise') c++; return c; })();
+  if (p.kind === 'words') { try { bookGenMissing(id); } catch (e) {} }
+  const body = p.kind === 'bank' ? bookQuizHtml(id) : p.kind === 'video'
+    ? `<div class="bvideo"><iframe src="https://www.youtube.com/embed/${escH((p.video.videoId || ''))}" title="${escH(p.video.title || '')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`
+    : bookPanelBody(L, p, exN, id);
+  const dots = panels.map((x, k) => `<i class="bdot${k === i ? ' on' : ''}${k < i ? ' done' : ''}"></i>`).join('');
+  return `<div class="screen bscr"><div class="md">
+    <div class="bhead">
+      <button class="bback" data-blback="1" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
+      <div style="flex:1;min-width:0;text-align:right">
+        <div class="bh1">${escH(L.course || '')} · حلقة <span class="en">${fmt(L.n || 1)}</span></div>
+        <div class="bsub">${escH(p.title_ar || '')}</div>
+      </div>
+      <span class="bcount"><span class="en">${fmt(i + 1)}</span> من <span class="en">${fmt(panels.length)}</span></span>
+    </div>
+    <div class="bdots">${dots}</div>
+    <div class="bcard">
+      <div class="btitle">${escH(p.title_ar || '')}</div>
+      ${body}
+    </div>
+    <div class="bbar">
+      <button class="bbtn ghost" data-blgo="${i - 1}" ${i === 0 ? 'disabled' : ''}>السابق</button>
+      <button class="bbtn primary" data-blgo="${i + 1}" ${i >= panels.length - 1 ? 'disabled' : ''}>التالي</button>
+    </div>
+  </div></div>`;
+}
+
 /* ================= صفحة التقدم الشاملة: 7 مهارات من سجل الاستخدام الفعلي ================= */
 function prWordStats() {
   const ws = Object.values(S.words || {});
@@ -14001,7 +14418,7 @@ function coachMsgs(userText, max) {
 const AI_TALK_SYS = 'You are an English conversation tutor for one A1 Egyptian learner. '
   + 'The feedback and question are ALWAYS in English. The ar field is ALWAYS Egyptian colloquial Arabic, no diacritics. '
   + 'Reply with JSON only: {"feedback":"...","question":"...","ar":"..."} - all three fields required, nothing outside the JSON. '
-  + 'ar: a LITERAL translation of the feedback line and the question, nothing else, max 20 words, plain Egyptian Arabic, no harakat. Never add anything about the learner (his name, city, job, family, what he said before), never summarise earlier turns. If ar contains any word that is not a translation of feedback or question, it is WRONG. Example: {"feedback":"Good. That works.","question":"What is your job?","ar":"تمام. ده شغال. شغلك إيه؟"} '
+  + 'ar: a LITERAL translation of the feedback line and the question, nothing else, max 20 words, plain Egyptian Arabic, no harakat. Never add anything about the learner (his name, city, job, family, what he said before), never summarise earlier turns. If ar contains any word that is not a translation of feedback or question, it is WRONG. Example: {"feedback":"Nice sentence!","question":"Where do you study?","ar":"جملة حلوة! بتدرس فين؟"} '
   + 'feedback: ONE short line, max 8 words. If his sentence is already correct write exactly "Good. That works." '
   + 'If it has a mistake, write exactly "Better: " then HIS OWN sentence with only that mistake fixed - never add words, never change his meaning. '
   + 'Never write "Say:", never write "You said:", and never repeat his sentence back unchanged. '
@@ -14933,20 +15350,8 @@ function talkGreet(t) {
   }
   try { save(); } catch (e) {}
   const g = pool[pick] || { en: '', ar: '' };
-  /* b153: السطر العربي بيستخدم اسم الموضوع بالعربي مش الكلمات الإنجليزية
-     b228: كان بيحوّل كل كلمة لاتينية لوحدها فيطلع اسم الموضوع ٤ مرات («التحيات · التحيات · التحيات · التحيات»).
-     المساحة اللاتينية كلها (بالفواصل) بتتحوّل مرة واحدة، وأي تكرار متلزق بيتقلّم لواحد. */
-  try {
-    const arTitle = String((t && (t.ar || t.titleAr)) || '');
-    if (arTitle && /[A-Za-z]/.test(String(g.ar || ''))) {
-      const _esc = arTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const _dup = new RegExp('(' + _esc + ')(\\s*[·,]\\s*\\1)+', 'g');
-      g.ar = String(g.ar)
-        .replace(/[A-Za-z][A-Za-z0-9 ,'\-\u00B7·]*/g, arTitle)
-        .replace(_dup, '$1')
-        .replace(/\s+/g, ' ').trim();
-    }
-  } catch (e) {}
+  /* b234: العربي ترجمة حرفية للإنجليزي — نفس الكلمات ونفس الترتيب.
+     كان بيستبدل الكلمات الإنجليزية باسم الموضوع العربي، فيطلع سطر عربي مش ترجمة للسطر اللي فوقه. */
   /* b140: «Hi again!» و«Welcome back» ممنوعين في أول محادثة للمستخدم */
   if (!(typeof TALK !== 'undefined' && TALK && TALK.repeat)) {
     g.en = String(g.en || '').replace(/^Hi again!/, 'Hi!').replace(/^Welcome back\./, 'Welcome.');
@@ -18755,7 +19160,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.511';
+const APP_VER = '5.514';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -18764,6 +19169,7 @@ function hashOf(r) {
   if (r.name === 'home') return '#/';
   if (r.name === 'topic') return '#/topic/' + encodeURIComponent(r.topic);
   if (r.name === 'unit') return '#/u/' + r.n;
+  if (r.name === 'bl') return '#/bl/' + r.id + '/' + (r.at || 0);
   if (r.name === 'test') return '#/test/' + r.n;
   if (r.name === 'skills') return '#/skills';
   if (r.name === 'skill' || r.name === 'skilllessons') return '#/skill/' + r.k;
@@ -18795,6 +19201,7 @@ function parseHash() {
   if (h === 'skills') return { name: 'skills' };
   if (h === 'book') return { name: 'book' };
   /* b124: روابط محفوظة كانت 404 — rp وpron مسجّلين في الرسم بس مش في قراءة الهاش */
+  if (h.startsWith('bl/')) { const a = h.slice(3).split('/'); return { name: 'bl', id: a[0], at: +a[1] || 0 }; }
   if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
   if (h === 'rp') return { name: 'rplist' };
   /* b179: الفهرس في اللينك يبدأ من ١ زي ما الشاشة بتكتب «١ من ٢٣» — كان #/pron/1 يفتح التاني */
@@ -18917,6 +19324,7 @@ function renderCore() {
   else if (route.name === 'sentunit') html = screenSentUnit(route.n);
   else if (route.name === 'sentview') html = screenSentView();
   else if (route.name === 'unit') html = screenUnit(route.n);
+  else if (route.name === 'bl') html = screenBookLesson(route.id, route.at);
   else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenSkills();
   else if (route.name === 'progress') html = screenProgress();

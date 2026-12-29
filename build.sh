@@ -37,6 +37,8 @@ js += 'const TALKC=' + compact(root / 'talkconv.json') + ';'
 js += 'const TALKLIB=' + compact(root / 'talklib.json') + ';'
 js += 'const TOPICQ=' + compact(root / 'topicq.json') + ';'
 js += 'const USENT=' + compact(root / 'unitsent.json') + ';'
+js += 'const BOOKL=' + compact(root / 'booklessons.json') + ';'
+js += 'const BOOKV=' + compact(root / 'bookvideos.json') + ';'
 
 html = head + '\n<script>\n' + js + '\n</script>\n<script>\n' + app + '\n</script>\n</body>\n</html>\n'
 build_id = _hl.sha256(html.encode('utf-8')).hexdigest()[:7]

@@ -230,7 +230,7 @@
       "سارة"
      ],
      "a": 1,
-     "why": "«my last name is Hassan»."
+     "why": "My first name is Omar, and Hassan is my last name."
     },
     {
      "q": "سارة قالت إيه لما شافت عمر بعد الضهر؟",
@@ -1249,7 +1249,7 @@
       "المدرس"
      ],
      "a": 2,
-     "why": "«No problem. I can help you, the teacher says»."
+     "why": "I can help you, and I can tell you the meaning in Arabic,» the teacher says."
     },
     {
      "q": "الكارت اللي عمر كتبه كان لمين؟",
@@ -1731,7 +1731,7 @@
       "العربيات"
      ],
      "a": 1,
-     "why": "«Count the chairs, my father says»."
+     "why": "Count the chairs."
     },
     {
      "q": "الكتب طلعت كام؟",
@@ -1741,7 +1741,7 @@
       "عشرين"
      ],
      "a": 2,
-     "why": "«eleven, twelve … twenty»."
+     "why": "Now count the books: eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty."
     },
     {
      "q": "الرقم اللي أبوهم كتبه على الورق إيه؟",
@@ -2161,7 +2161,7 @@
       "كارت"
      ],
      "a": 1,
-     "why": "«She wants a new bag»."
+     "why": "She has ten pounds in her pocket, and she wants a cheap bag for school."
     },
     {
      "q": "سعر الشنطة الغالية كام؟",
@@ -3694,13 +3694,13 @@
      "why": "«on a normal day I am at work at quarter to six»."
     },
     {
-     "q": "هو في الشغل الساعة كام؟",
+     "q": "هو وصل الشغل النهاردة الساعة كام؟",
      "opts": [
       "خمسة وربع",
       "ستة إلا ربع",
-      "سبعة"
+      "بعد ستة"
      ],
-     "a": 1,
+     "a": 2,
      "why": "«at quarter to six I am at work»."
     },
     {
@@ -4107,7 +4107,7 @@
   },
   "read": {
    "title": "My routine",
-   "text": "I am a student. From Sunday to Thursday I get up at six o'clock and I study for two hours. On Monday I have an English lesson at noon, and at midnight I stop and sleep. At night I usually read for thirty minutes. I play football twice a week, and I drink milk three times a day. I have a small calendar on my desk, and I check it every morning. My friend Omar has the same routine, and we study together on Monday.\n\nThis morning my friend calls me: «The exam is next week, not next month!» So I change my routine today. Once a week I study English with my friend, but this week I study every day. I study for three hours, and I read one page every hour. I read the page once quickly, then I read it again later. The beginning of the book is easy, and the final period is short, so I probably pass the test. These days I even study at noon, and at the moment I am very busy. Next week is my last week at school, and in December I have a long holiday. Do you ever study at night?",
+   "text": "I am a student. From Sunday to Thursday I get up at six o'clock and I study for two hours. On Monday I have an English lesson at noon, and at midnight I stop and sleep. At night I usually read for thirty minutes. I play football twice a week, and I drink milk three times a day. I have a small calendar on my desk, and I check it every morning. My friend Omar has the same routine, and we study together on Monday.\n\nThis morning my friend calls me: «The exam is next week, not next month!» So I change my routine today. Once a week I study English with my friend, but this week I study every day. I study for three hours, and I read one page every hour. I read the page once quickly, then I read it again later. The beginning of the book is easy, and the last part is short, so I probably pass the test. These days I even study at noon, and at the moment I am very busy. Next week is my last week at school, and in December I have a long holiday. Do you ever study at night?",
    "gloss": [
     [
      "routine",
@@ -4175,7 +4175,7 @@
       "عشان السفر"
      ],
      "a": 1,
-     "why": "«These days I study for my exams»."
+     "why": "These days I even study at noon, and at the moment I am very busy."
     },
     {
      "q": "حصة الإنجليزي يوم إيه؟",
@@ -4581,7 +4581,7 @@
   },
   "read": {
    "title": "My family",
-   "text": "My name is Salma. Our family is small: my father, my mother, my brother and me. My father is an engineer and my mother is a teacher. I have one brother. His name is Karim and he is fifteen. My grandparents live near us, and my grandmother makes the best food. We have lunch together every Friday. My dad works in a big company, and my mum works at home.\n\nToday my uncle visits us with his family. He has one son and one daughter, and his daughter is my sister's friend. The baby is very small, and the children play with him. My grandfather and my grandma sit in the garden, and my grandpa tells a funny story. My dad and my mum laugh. Then the baby cries, and everybody helps. «Every parent needs a holiday!» my mother says. Every child in the family is happy. My parents have four children in the house today. My grandparents have one grandson and one granddaughter: Karim and me.",
+   "text": "My name is Salma. Our family is small: my father, my mother, my brother and me. My father is an engineer and my mother is a teacher. I have one brother. His name is Karim and he is fifteen. My grandparents live near us, and my grandmother makes the best food. We have lunch together every Friday. My dad works in a big company, and my mum works at home.\n\nToday my uncle visits us with his family. He has one son and one daughter, and his daughter is my friend. The baby is very small, and the children play with him. My grandfather and my grandma sit in the garden, and my grandpa tells a funny story. My dad and my mum laugh. Then the baby cries, and everybody helps. «Every parent needs a holiday!» my mother says. Every child in the family is happy. My parents have four children in the house today. My grandparents have one grandson and one granddaughter: Karim and me.",
    "gloss": [
     [
      "family",
@@ -4613,7 +4613,7 @@
       "مفيش عيلة"
      ],
      "a": 0,
-     "why": "«My family is small»."
+     "why": "Our family is small: my father, my mother, my brother and me."
     },
     {
      "q": "أبوها بيشتغل إيه؟",
@@ -4666,13 +4666,13 @@
      "why": "«Then the baby cries»."
     },
     {
-     "q": "الجد والجدة عندهم كام حفيد؟",
+     "q": "الجد والجدة عندهم كام حفيد وكام حفيدة؟",
      "opts": [
-      "اتنين",
-      "تلاتة",
-      "واحد"
+      "واحد وواحدة",
+      "اتنين وواحدة",
+      "واحد بس"
      ],
-     "a": 2,
+     "a": 0,
      "why": "«My grandparents have one grandson and one granddaughter»."
     }
    ]
@@ -5521,7 +5521,7 @@
   },
   "read": {
    "title": "A message from Dina",
-   "text": "This is a small bag. It is not my bag, and it is not your bag. The bag is open, and its colour is blue. «Whose bag is this?» I ask. «It is her bag,» she says. «No, it is his bag,» my brother says. «Who is he?» «He is my friend Ali.» She is my sister, and she is happy to help. We look in the bag together, and my sister writes a small note.\n\nWe look in the bag: there is a book, a pen and a phone. «These are Ali's books, and those are his pens,» my sister says. «What is in that box?» «It is his watch.» «Where is he now?» «He is at home.» «Why is his bag here?» «Because he is with us today.» «When is he here?» «At four o'clock.» «Which phone is his?» «This one.» «How is he today?» «He is fine.» We give him his bag, and he says: «Thank you, you are good friends. Give it to me, please.» My sister and my brother open their bags, and they are happy too. Ali gives us a cake, and we eat it with them in our school.",
+   "text": "This is a small bag. It is not my bag, and it is not your bag. The bag is open, and its colour is blue. «Whose bag is this?» I ask. «It is her bag,» she says. «No, it is his bag,» my brother says. «Who is he?» «He is my friend Ali.» She is my sister, and she is happy to help. We look in the bag together, and my sister writes a small note.\n\nWe look in the bag: there is a book, a pen and a phone. «These are Ali's books, and those are his pens,» my sister says. «What is in that box?» «It is his watch.» «Where is he now?» «He is at home.» «Why is his bag here?» «Because he is with us today.» «When is he here?» «At four o'clock.» «Which phone is his?» «This one.» «How is he today?» «He is fine.» We give him his bag, and he says: «Thank you, you are good friends.» My sister and my brother open their bags, and they are happy too. Ali gives us a cake, and we eat it with him in our school.",
    "gloss": [
     [
      "whose",
@@ -5556,14 +5556,14 @@
      "why": "«The bag is open, and its colour is blue»."
     },
     {
-     "q": "أخته قالت الشنطة بتاعة مين؟",
+     "q": "الشنطة بتاعة مين في الآخر؟",
      "opts": [
-      "بتاعتها",
       "بتاعة علي",
-      "بتاعة أخوها"
+      "بتاعة أخوها",
+      "بتاعة أخته"
      ],
      "a": 0,
-     "why": "«It is her bag, my sister says»."
+     "why": "«No, it is his bag,» my brother says."
     },
     {
      "q": "في الشنطة إيه؟",
@@ -6390,7 +6390,7 @@
   },
   "read": {
    "title": "A busy morning",
-   "text": "I get up at six o'clock. I take a shower and get dressed. Then I make coffee and have breakfast. I put my keys and phone in my bag, and I leave home at seven. I take the bus to work. Sometimes I don't find a seat, so I stand. I want to be at work before eight, and I need my bag for that. I keep my bag near the door.\n\nToday I need to be at work early, because I have a meeting at eight. I look in my bag: no keys! I think about the last place. «Do you see my keys?» I ask my sister. «I hear them! They are in the door.» «Show me,» I ask her. «I must bring my keys every day.» I give her a big smile, and she brings me a cup of tea. «Keep your keys in your bag,» she tells me. «I know,» I say. «I try every day!» I cannot stay at home today. I use my phone to call a taxi, and I sit in the car. «Stop here, please,» I say to the driver, and he shows me the way to my office.",
+   "text": "I get up at six o'clock. I take a shower and get dressed. Then I make coffee and have breakfast. I put my keys and phone in my bag, and I leave home at seven. I take the bus to work. Sometimes I don't find a seat, so I stand. I want to be at work before eight, and I need my bag for that. I keep my bag near the door.\n\nToday I need to be at work early, because I have a meeting at eight. I look in my bag: no keys! I think about the last place I saw them. «Do you see my keys?» I ask my sister. «I hear them! They are in the door.» «Show me,» I ask her. «I must bring my keys every day.» I give her a big smile, and she brings me a cup of tea. «Keep your keys in your bag,» she tells me. «I know,» I say. «I try every day!» I cannot stay at home today. I use my phone to call a taxi, and I sit in the car. «Stop here, please,» I say to the driver, and he shows me the way to my office.",
    "gloss": [
     [
      "keys",
@@ -6847,7 +6847,7 @@
   },
   "read": {
    "title": "A bad day",
-   "text": "Yesterday I got up late and I missed the bus. I ran to the station, but I fell on the stairs and cut my hand. My friend carried my bag, and we laughed about it. At work I could not find my keys, so I decided to walk home. In the evening my sister visited me, and I listened to her news. She hoped for a better day for me, and I believed her. She wants to become a teacher, and next year she wants to fly to Cairo to visit our aunt. «I can teach you how to get up on time,» my sister said.\n\nToday she came to my flat at six with a plan: «Follow my plan.» Her phone rang, and I got up. We climbed the hill, and she said: «Fill the bottles.» On the way down I did not fall. At home she chose a book for me: a story about a man who wanted to build a school in his village. «Read one page and spell the new words.» After one page I returned the book and thanked her. «Don't laugh at my old clock, and pick up your bag,» she said. She carried the bag, and I carried the water. Then I joined an English class on the internet: «Plants die without water, but people die without hope.» Next week we climb the hill again, and you choose the next book. Now I decide my plan myself.",
+   "text": "Yesterday I got up late and I missed the bus. I ran to the station, but I fell on the stairs and cut my hand. My friend carried my bag, and we laughed about it. At work I could not find my keys, so I decided to walk home. In the evening my sister visited me, and I listened to her news. She hoped for a better day for me, and I believed her. She wants to become a teacher, and next year she wants to fly to Cairo to visit our aunt. «I can teach you how to get up on time,» my sister said.\n\nToday she came to my flat at six with a plan: «Follow my plan.» Her phone rang, and I got up. We climbed the hill, and she said: «Fill the bottles.» On the way down I did not fall. At home she chose a book for me: a story about a man who wanted to build a school in his village. «Read one page and spell the new words.» After one page I returned the book and thanked her. «Don't laugh at my old clock, and pick up your bag,» she said. She carried the bag, and I carried the water. Then I joined an English class on the internet: «Plants die without water, but people die without hope.» Next week we climb the hill again, and she chooses the next book. Now I decide my plan myself.",
    "gloss": [
     [
      "missed",
@@ -6919,7 +6919,7 @@
       "صاحبه"
      ],
      "a": 1,
-     "why": "«In the evening I visited my sister»."
+     "why": "«In the evening my sister visited me, and I listened to her news»."
     },
     {
      "q": "أخته عايزة تبقى إيه؟",
@@ -6929,17 +6929,17 @@
       "سواقة"
      ],
      "a": 0,
-     "why": "«My sister wants to become a teacher»."
+     "why": "She wants to become a teacher, and next year she wants to fly to Cairo to visit our aunt."
     },
     {
-     "q": "هما عايزين يبنوا إيه؟",
+     "q": "الراجل اللي في القصة كان عايز يبني إيه؟",
      "opts": [
-      "بيت كبير",
-      "محل",
-      "مدرسة صغيرة"
+      "مدرسة",
+      "بيت",
+      "محل"
      ],
-     "a": 2,
-     "why": "«We want to build a small school»."
+     "a": 0,
+     "why": "«a story about a man who wanted to build a school in his village»."
     }
    ]
   },
@@ -7297,7 +7297,7 @@
   },
   "read": {
    "title": "A new club",
-   "text": "My friends and I have a small club. We meet in a room at school on Friday, at four o'clock in the afternoon. Ali prepares the plan, and I add the names. Ali is our first leader, and Sara writes the names in a small book. We share our ideas and we agree about one thing: we listen carefully to every person. We must be friendly, and we should help each other. So we start small, and we do not wait for perfect ideas.\n\nLast Friday we asked for a room, and the teacher said: «You can use my class.» We were born in Cairo, so we want to help students in our city. Ali said: «Imagine a big club with fifty people. What will happen next year? We have to work hard.» «We could start with ten people,» I said. «We cannot grow quickly.» «Let me prepare the list,» Sara said. «I would like to create a website too.» «I will include the names and the days,» Ali said. «We can ask for one more chair.» Then he lay on the floor and closed his eyes. «Don't lie there! Wake up!» Sara said, and we all laughed.",
+   "text": "My friends and I have a small club. We meet in a room at school on Friday, at four o'clock in the afternoon. Ali prepares the plan. Ali is our first leader, and Sara writes the names in a small book. We share our ideas and we agree about one thing: we listen carefully to every person. We must be friendly, and we should help each other. So we start small, and we do not wait for perfect ideas.\n\nLast Friday we asked for a room, and the teacher said: «You can use my class.» We were born in Cairo, so we want to help students in our city. Ali said: «Imagine a big club with fifty people. What will happen next year? We have to work hard.» «We could start with ten people,» I said. «We cannot grow quickly.» «Let me prepare the list,» Sara said. «I would like to create a website too.» «I will include the names and the days,» Ali said. «We can ask for one more chair.» Then he lay on the floor and closed his eyes. «Don't lie there! Wake up!» Sara said, and we all laughed.",
    "gloss": [
     [
      "club",
@@ -7871,7 +7871,7 @@
       "دش"
      ],
      "a": 0,
-     "why": "«The microwave and the washing machine are in the kitchen»."
+     "why": "In the kitchen there are the microwave and the washing machine, and there is a shower in the bathroom."
     }
    ]
   },
@@ -8234,7 +8234,7 @@
   },
   "read": {
    "title": "My flatmate",
-   "text": "I share a flat with my friend Ali. We rent a flat near the university. Ali is a good flatmate. He washes the dishes and I clean the bathroom. On Fridays we do the housework together. The air conditioner in my room is old, and the tap in the bathroom is broken. The toilet is next to the bath. In summer I turn on the air conditioner every night. I want to move to a bigger room next year, because my box and my basket are in the kitchen.\n\nToday is a bad day. The washing machine stops, and the water is on the floor. «Turn off the tap!» Ali says. I turn off the tap and open the window. My clothes are dirty, so I must wash my clothes by hand. My bag is on the floor, and Ali puts the clothes in a basket. «Close the door, please,» he says. «We must call the landlord.» I use the telephone and he turns on the television. Then I take my toothbrush and toothpaste from the bath, and I put my pillow and my blanket on the bed. «We own a lot of things,» Ali calls from the kitchen. «And we need a plug for the machine.» We move the box near the door together. At night I listen to the radio, and we watch a video. We live at home in a clean flat again.",
+   "text": "I share a flat with my friend Ali. We rent a flat near the university. Ali is a good flatmate. He washes the dishes and I clean the bathroom. On Fridays we do the housework together. The air conditioner in my room is old, and the tap in the bathroom is broken. The toilet is next to the bath. In summer I turn on the air conditioner every night. I want to move to a bigger room next year, because my room is very small. My box and my basket are in the kitchen.\n\nToday is a bad day. The washing machine stops, and the water is on the floor. «Turn off the tap!» Ali says. I turn off the tap and open the window. My clothes are dirty, so I must wash my clothes by hand. My bag is on the floor, and Ali puts the clothes in a basket. «Close the door, please,» he says. «We must call the landlord.» I use the telephone and he turns on the television. Then I take my toothbrush and toothpaste from the bath, and I put my pillow and my blanket on the bed. «We own a lot of things,» Ali calls from the kitchen. «And we need a plug for the machine.» We move the box near the door together. At night I listen to the radio, and we watch a video. We live at home in a clean flat again.",
    "gloss": [
     [
      "flatmate",
@@ -8309,7 +8309,7 @@
      "why": "«Ali puts the clothes in a basket»."
     },
     {
-     "q": "مين اللي بيتفرج على التليفزيون؟",
+     "q": "مين اللي شغّل التليفزيون؟",
      "opts": [
       "علي",
       "الراوي",
@@ -8370,8 +8370,7 @@
       "My",
       "room",
       "is",
-      "dirty",
-      ".",
+      "dirty.",
       "I",
       "must",
       "clean",
@@ -8709,7 +8708,7 @@
       "عيش وزبدة وجبنة وبيض وشاي"
      ],
      "a": 2,
-     "why": "«We have bread, butter, cheese, eggs and tea»."
+     "why": "We have bread, butter, cheese, one egg for every person and tea."
     },
     {
      "q": "أبوها بيشرب إيه؟",
@@ -8729,14 +8728,14 @@
       "عشان مش موجود"
      ],
      "a": 1,
-     "why": "«she doesn't eat eggs, because she doesn't like them»."
+     "why": "My sister doesn't eat eggs, because she doesn't like them, so she has milk and some bread."
     },
     {
      "q": "الساعة حداشر عمل إيه؟",
      "opts": [
       "نام",
       "راح الشغل",
-      "أكل سندوتش وجبنة وعصير"
+      "أكل سندوتش جبنة وعصير"
      ],
      "a": 2,
      "why": "«I have a snack: a sandwich with cheese and a glass of juice»."
@@ -8781,8 +8780,7 @@
      "words": [
       "I",
       "am",
-      "hungry",
-      ".",
+      "hungry.",
       "I",
       "want",
       "some",
@@ -9074,7 +9072,7 @@
      "q": "الشوربة إيه؟",
      "opts": [
       "باردة",
-      "سخنة وحلوة",
+      "سخنة وطيبة أوي",
       "مالحة أوي"
      ],
      "a": 1,
@@ -9712,7 +9710,7 @@
      "after": ".",
      "a": "sour",
      "why": "صفة الطعم الحامي.",
-     "ar": "الليمونة دي طعمها حامي أوي — ⁦(s___)⁩",
+     "ar": "الليمونة دي طعمها حامض أوي — ⁦(s___)⁩",
      "alt": []
     },
     {
@@ -10033,7 +10031,7 @@
       "طنطا"
      ],
      "a": 0,
-     "why": "«We want to visit our aunt in Alexandria»."
+     "why": "My sister and I want to visit our aunt in Alexandria."
     },
     {
      "q": "هو محتاج إيه للبحر؟",
@@ -10046,7 +10044,7 @@
      "why": "«And shorts for the beach»."
     },
     {
-     "q": "الجزمة الرياضية فين؟",
+     "q": "الجزمة فين؟",
      "opts": [
       "جنب الباب",
       "تحت السرير",
@@ -10073,7 +10071,7 @@
       "المفتاح"
      ],
      "a": 0,
-     "why": "«He takes his watch and his ring off, and he puts them in his wallet»."
+     "why": "He puts his watch and his ring in his wallet."
     },
     {
      "q": "أمه قالت ما ينسوش إيه؟",
@@ -10537,8 +10535,7 @@
       "Put",
       "on",
       "your",
-      "jacket",
-      ".",
+      "jacket.",
       "It",
       "is",
       "cold"
@@ -10940,11 +10937,11 @@
     {
      "q": "رجله إيه؟",
      "opts": [
-      "رجلها ساقعة",
-      "رجلها سخنة",
-      "رجلها وجعاها"
+      "ساقعة",
+      "سخنة",
+      "وجعاها"
      ],
-     "a": 1,
+     "a": 0,
      "why": "«Your feet are cold»."
     },
     {
@@ -11310,7 +11307,7 @@
   },
   "read": {
    "title": "At the pharmacy",
-   "text": "Today I feel tired, and I have a cough. «What's the matter?» my mother asks. «I feel ill, and I have a headache. My head hurts,» I say. «You must go to the pharmacy and take medicine.» My mother gives me a warm drink, and she says I must stay in bed.\n\nI have a hospital appointment at ten, so I must wake up early. My sister is beautiful, and she is not ill: she is healthy. My brother is handsome and strong, because he does exercise every day. «Health is important,» my mother says. «You must sleep well, and you must not be afraid of the doctor.» My feeling is bad today, but my sister says: «You get better soon.» Her hair is blonde, and she smiles. I must sleep in the afternoon too.",
+   "text": "Today I feel tired, and I have a cough. «What's the matter?» my mother asks. «I feel ill, and I have a headache. My head hurts,» I say. «You must go to the pharmacy and take medicine.» My mother gives me a warm drink, and she says I must stay in bed.\n\nI have a hospital appointment at ten, so I must wake up early. My sister is beautiful, and she is not ill: she is healthy. My brother is handsome and strong, because he does exercise every day. «Health is important,» my mother says. «You must sleep well, and you must not be afraid of the doctor.» I feel bad today, but my sister says: «You will get better soon.» Her hair is blonde, and she smiles. I must sleep in the afternoon too.",
    "gloss": [
     [
      "cough",
@@ -11327,10 +11324,6 @@
     [
      "afraid",
      "خايف"
-    ],
-    [
-     "feeling",
-     "إحساس"
     ]
    ],
    "items": [
@@ -11342,7 +11335,7 @@
       "وجع بطن"
      ],
      "a": 1,
-     "why": "«I have a cough … I have a headache»."
+     "why": "Today I feel tired, and I have a cough. «I feel ill, and I have a headache.»"
     },
     {
      "q": "أمه قالتله يروح فين؟",
@@ -11676,7 +11669,7 @@
      "say": "My town is small. There is a market, a mosque and a park.",
      "q": "فيه إيه في بلدته؟",
      "opts": [
-      "زوو",
+      "حديقة حيوان",
       "سينما ومسرح",
       "سوق وجامع وجنينة"
      ],
@@ -12376,7 +12369,7 @@
      "after": " than my suburb.",
      "a": "busier",
      "why": "مقارنة أزحم.",
-     "ar": "وسط البلد أزحم من الضيعة — ⁦(b_____)⁩",
+     "ar": "وسط البلد أزحم من الضواحي — ⁦(b_____)⁩",
      "alt": [
       "noisier",
       "more crowded"
@@ -12637,7 +12630,7 @@
   },
   "read": {
    "title": "A trip to Alexandria",
-   "text": "Last summer my family travelled to Alexandria by train. We travelled in August, and the train was full. We booked a small hotel near the sea, and we had a ticket for the train. The journey took three hours, and our tickets were cheap. At the station a man helped my brother with his luggage. We had two big bags and one small suitcase. Then we walked to the museum and to the beach.\n\nIn Alexandria we went to the airport to meet my uncle. His flight arrived on time, and he had a passport and a visa. He carried one big suitcase. At the airport we must check in for our next flight. My uncle has a car, but my father doesn't like to drive in a big city, so we took a taxi. My uncle wanted to ride a bike, so we went on the mountain road on a motorbike. At the bus stop near the hotel we bought a map of the street. From the hotel we can walk to the beach. A tourist told us about a nice trip to the beach. Next year we want to travel by plane, and we want to book a room in the same hotel again.",
+   "text": "Last summer my family travelled to Alexandria by train. We travelled in August, and the train was full. We booked a small hotel near the sea, and we had tickets for the train. The journey took three hours, and our tickets were cheap. At the station a man helped my brother with his luggage. We had two big bags and one small suitcase. Then we walked to the museum and to the beach.\n\nIn Alexandria we went to the airport to meet my uncle. His flight arrived on time, and he had a passport and a visa. He carried one big suitcase. At the airport we had to check in for our next flight. My uncle has a car, but my father doesn't like to drive in a big city, so we took a taxi. My uncle wanted to ride a bike, so we went on the mountain road on a motorbike. At the bus stop near the hotel we bought a map of the street. From the hotel we can walk to the beach. A tourist told us about a nice trip to the beach. Next year we want to travel by plane, and we want to book a room in the same hotel again.",
    "gloss": [
     [
      "travelled",
@@ -13092,7 +13085,7 @@
   },
   "read": {
    "title": "Getting to the island",
-   "text": "We are on vacation this week. We want to rent a car, but the traffic in the city is bad. At the traffic light we wait, then we turn left. Our hotel is near the port, not far from here. We go there by bicycle, because the island is small: it is two kilometres from east to west, and one mile from north to south.\n\nAt the port I ask: «How do I get to the station?» A man says: «Go there and turn left. The station is one kilometre from here, and the boat is one metre from the land.» My sister asks at the desk: «Where is the airport?» and «I'd like a ticket to Cairo.» The man sells her a one-way ticket and a return ticket for the train. «The train leaves from platform number two and arrives on time,» he says. We arrive at the port at nine, and we leave at six. We wait for the boat, and then we come back to the hotel. The land near the sea is green.",
+   "text": "We are on vacation this week. We want to rent a car, but the traffic in the city is bad. At the traffic light we wait, then we turn left. Our hotel is near the port, not far from here. We go there by bicycle, because the island is small: it is two kilometres from east to west, and one mile from north to south.\n\nAt the port I ask: «How do I get to the station?» A man says: «Go there and turn left. The station is one kilometre from here, and the boat is one metre from the land.» My sister asks at the desk: «Where is the airport?» and «I'd like a ticket to Cairo.» The man sells her a return ticket for the train. «The train leaves from platform number two and arrives on time,» he says. We arrive at the port at nine in the morning, and we leave at six in the evening. We wait for the boat, and then we come back to the hotel. The land near the sea is green.",
    "gloss": [
     [
      "traffic",
@@ -13564,7 +13557,7 @@
   },
   "read": {
    "title": "Shopping for a present",
-   "text": "Sara wants a present for her friend. She goes to a shopping centre with a long shopping list. First she looks in a bookshop, then in a toy shop. She finds a small bag, but she doesn't like the colour. The shop assistant asks: «Can I help you?» «I'm just looking, thanks,» Sara says. In the supermarket she takes a trolley and buys bread and milk.\n\nAt the market she wants to sell her old shoes. The butcher sells meat next to the bakery, and at the chemist she asks: «How much does it cost?» «Twenty pounds.» In the shoe shop she asks: «Can I try it on?» and «Do you have this in blue?» The price tag says fifteen, so she says: «I'd like to buy this.» At the cash desk she asks: «Can I pay in cash?» She pays in cash, and she can pay by card too. If the shoes are small, she wants a refund. Next week she wants to order online, because online shopping is easy.",
+   "text": "Sara wants a present for her friend. She goes to a shopping centre with a long shopping list. First she looks in a bookshop, then in a toy shop. She finds a small bag, but she doesn't like the colour. The shop assistant asks: «Can I help you?» «I'm just looking, thanks,» Sara says. In the supermarket she takes a trolley and buys bread and milk.\n\nAt the market a man sells old shoes. The butcher sells meat next to the bakery, and at the chemist she asks: «How much does it cost?» «Twenty pounds.» In the shoe shop she asks: «Can I try them on?» and «Do you have this in blue?» The price tag says fifteen, so she says: «I'd like to buy this.» At the cash desk she asks: «Can I pay in cash?» She pays in cash, and she can pay by card too. If the shoes are small, she wants a refund. Next week she wants to order online, because online shopping is easy.",
    "gloss": [
     [
      "present",
@@ -14023,7 +14016,7 @@
   },
   "read": {
    "title": "My first job",
-   "text": "My name is Adel. I work in a small office in Cairo. I have a job in a company that sells computers. Every morning I send messages and answer the phone. I send a message to my boss about the plan for the week. My meeting starts at ten. My boss is a kind man, and he checks my report every week. The deadline for the report is on Thursday. I work from nine to five, and I like my job. This year I want a promotion.\n\nToday a customer calls about a new computer. He wants a form, so I send it by email and I plan a meeting with him. «Can you pay now?» the customer asks. The customer calls me at nine, and I call him back at ten. Our business is small, but we have many customers. My sister has an interview for a new job next week: she wants to work in a big company. My father is a police officer, my brother is a driver, and my uncle is a farmer. Mona, my friend, is a shop assistant, and her sister is a singer. An actor and an actress work in the theatre near my office, and my cousin is an artist: he draws pictures and writes a letter to his office every month. The company pays good money.",
+   "text": "My name is Adel. I work in a small office in Cairo. I have a job in a company that sells computers. Every morning I send messages and answer the phone. I send a message to my boss about the plan for the week. My meeting starts at ten. My boss is a kind man, and he checks my report every week. The deadline for the report is on Thursday. I work from nine to five, and I like my job. This year I want a promotion.\n\nToday a customer calls about a new computer. He wants a form, so I send it by email and I plan a meeting with him. «Can I pay now?» the customer asks. The customer calls me again at nine, and I call him back at ten. Our business is small, but we have many customers. My sister has an interview for a new job next week: she wants to work in a big company. My father is a police officer, my brother is a driver, and my uncle is a farmer. Mona, my friend, is a shop assistant, and her sister is a singer. An actor and an actress work in the theatre near my office, and my cousin is an artist: he draws pictures and writes a letter to his office every month. The company pays good money.",
    "gloss": [
     [
      "company",
@@ -14511,7 +14504,7 @@
   },
   "read": {
    "title": "Two jobs",
-   "text": "My brother Ali works as a driver in a small company. He works in an office, but he wants to work from home. Every day he looks for a job on the internet. «I want to look for a job in a big company,» he says. Last week he found a post in a big company, so he applied for a job there. He can apply for a job today, because the company needs a worker now.\n\nThe company sells a new product, and the team is small. Ali has a good skill: he can write emails in English. He works hard, and his manager says: «You must work hard.» He wants to work in an office with a computer. Then the manager says: «You can get a job with us, but it is part-time first.» Ali says: «I want a full-time job, because I need the money.» We start work at nine and finish work at five every day, but today Ali does overtime after break time. At the end the manager gives him a promotion. «Your career is good, and this is a success for our team,» the manager says. My sister is a writer, my uncle works for the police, and I work as a teacher.",
+   "text": "My brother Ali works as a driver in a small company. He works in an office, but he wants to work from home. Every day he looks for a job on the internet. «I want to look for a job in a big company,» he says. Last week he found a post in a big company, so he applied for a job there. He can apply for a job today, because the company needs a worker now.\n\nThe company sells a new product, and the team is small. Ali has a good skill: he can write emails in English. He works hard, and his manager says: «You must work hard.» He wants a job with a computer. Then the manager says: «You can get a job with us, but it is part-time first.» Ali says: «I want a full-time job, because I need the money.» We start work at nine and finish work at five every day, but today Ali does overtime after break time. At the end the manager gives him a promotion. «Your career is good, and this is a success for our team,» the manager says. My sister is a writer, my uncle works for the police, and I work as a teacher.",
    "gloss": [
     [
      "career",
@@ -15486,7 +15479,7 @@
   },
   "read": {
    "title": "How I study",
-   "text": "Today our class starts a new project. My group has four students: Ali, Mona, Sara and me. The project is about art and music, and it is very interesting. «You can read this book, and you can listen to this song,» the teacher says. «Check your writing before you finish. A small mistake is not a problem, but it is important to correct it.» We start today and finish on Monday.\n\nAt break I remember something: my notebook is at home! Ali says: «Don't worry. You can write on this paper.» Mona cannot explain the project to us, because she is not ready. Sara can practise the song, and she can sing well. Sport is easy for Ali, but English is difficult for him. The history lesson is boring, but science is hard and interesting. We can learn a lot from this project. «Is this answer right or wrong?» I ask. «It is right,» the teacher answers. «Now we begin the end of the lesson: study page ten, and don't forget the test.» My classmate says: «The holiday is next week, so we can finish the project on Monday.»",
+   "text": "Today our class starts a new project. My group has four students: Ali, Mona, Sara and me. The project is about art and music, and it is very interesting. «You can read this book, and you can listen to this song,» the teacher says. «Check your writing before you finish. A small mistake is not a problem, but it is important to correct it.» We start today and finish on Monday.\n\nAt break I remember something: my notebook is at home! Ali says: «Don't worry. You can write on this paper.» Mona cannot explain the project to us, because she is not ready. Sara can practise the song, and she can sing well. Sport is easy for Ali, but English is difficult for him. The history lesson is boring, but science is hard and interesting. We can learn a lot from this project. «Is this answer right or wrong?» I ask. «It is right,» the teacher answers. «Now we finish the lesson: study page ten, and don't forget the test.» My classmate says: «The holiday is next week, so we can finish the project on Monday.»",
    "gloss": [
     [
      "project",
@@ -15971,7 +15964,7 @@
   },
   "read": {
    "title": "My reading lesson",
-   "text": "Today the teacher gives us a new text. «Read the title and look at the chart,» the teacher says. «Then read the first paragraph and the last line. Don't write in the book.» The topic is a festival in Egypt, and the article is about a scientist from the last century. There is a timetable on the wall, and the reading lesson is at ten.\n\n«Complete the list of notes and compare your answers with your friend,» she says. «Discuss the description in your group. Describe the picture in one phrase, and don't guess the meaning of every word. What does this word mean?» My spelling is bad, so I do a practice exercise every day, and my reading and writing improve. The dialogue in the text has a funny title. There is a section about culture in the book, and the last section is a story. «Remember this rule: the result is important, but the practice is more important,» she adds. Then we design a small chart about our festival.",
+   "text": "Today the teacher gives us a new text. «Read the title and look at the chart,» the teacher says. «Then read the first paragraph and the last line. Don't write in the book.» The topic is a festival in Egypt, and the article is about a scientist from the last century. There is a timetable on the wall, and the reading lesson is at ten.\n\n«Complete the list of notes and compare your answers with your friend,» she says. «Discuss the description in your group. Describe the picture in one phrase, and don't guess the meaning of every word.» My spelling is bad, so I do a practice exercise every day, and my reading and writing improve. The dialogue in the text has a funny title. There is a section about culture in the book, and the last section is a story. «Remember this rule: the result is important, but the practice is more important,» she adds. Then we design a small chart about our festival.",
    "gloss": [
     [
      "paragraph",
@@ -16410,7 +16403,7 @@
   },
   "read": {
    "title": "My free time",
-   "text": "My hobby is sport, and I have a lot of free time on Friday. In the morning I play football with my friends, and my sister plays tennis. My father and I prefer volleyball, and my mother enjoys dancing. My brother hates sport: he plays a video game all day. I enjoy sport, and we play every Friday. I hate the rain, because we cannot play in the garden.\n\nToday there is a big match on the television. Our player can run fast, and he can win today. «Don't lose this game!» my father says. After the match we watch a film, and my sister can sing a song from the movie. My mother can dance well, and she can draw a picture of the match on a big paper. My father can paint the picture in blue. I read a magazine and a newspaper, and there is a programme about football on the radio. My sister takes a photo with her camera, and the photo is very funny. In summer we swim in the sea, and in winter we run in the park.",
+   "text": "My hobby is sport, and I have a lot of free time on Friday. In the morning I play football with my friends, and my sister plays tennis. My father and I prefer volleyball, and my mother enjoys dancing. My brother hates sport: he plays a video game all day. I enjoy sport, and we play every Friday. I hate the rain, because we cannot play in the garden.\n\nToday there is a big match on the television. Our player can run fast, and he can win today. «Don't lose this game!» my father says. After the match we watch a film, and my sister can sing a song from the movie. My mother can dance well, and she can draw a picture of the match on a big piece of paper. My father can paint the picture in blue. I read a magazine and a newspaper, and there is a programme about football on the radio. My sister takes a photo with her camera, and the photo is very funny. In summer we swim in the sea, and in winter we run in the park.",
    "gloss": [
     [
      "hobby",
@@ -16921,7 +16914,7 @@
    "items": [
     {
      "kind": "order",
-     "ar": "بفضل الموسيقى عن الرياضة",
+     "ar": "بفضل الموسيقى على الرياضة",
      "words": [
       "I",
       "prefer",
@@ -17236,7 +17229,7 @@
   },
   "read": {
    "title": "The weather in my city",
-   "text": "The weather is nice today. It's sunny, and the sun is hot. In the morning the weather is warm, and there is a lot of sunshine. «What's the weather like?» I ask my friend. «It's hot,» he says. «In Alexandria it is hot too.» We want to go to the beach in the afternoon. My sister wants to swim, and my brother wants to play with a ball.\n\nBut at two o'clock the sky is cloudy, and then it's raining. The rain is heavy, there is wind and fog, and the street is foggy. It is windy near the sea too. «It's cold now,» my mother says. «Take a jacket.» So we stay at home and play cards. On the mountain there is snow, and the road is snowy, but in Cairo we have ice in the fridge, not in the garden. Today is a hot day in Cairo, but the evening is cool. In summer the weather is warm, and in autumn it is cool. I like the sunshine. A cold day is better than a rainy day.",
+   "text": "The weather is nice today. It's sunny, and the sun is hot. In the morning the weather is warm, and there is a lot of sunshine. «What's the weather like?» I ask my friend. «It's hot,» he says. «In Alexandria it is hot too.» We want to go to the beach in the afternoon. My sister wants to swim, and my brother wants to play with a ball.\n\nBut at two o'clock the sky is cloudy, and then it's raining. The rain is heavy, there is wind and fog, and the street is foggy. It is windy near the sea too. «It's cold now,» my mother says. «Take a jacket.» So we stay at home and play cards. On the mountain there is snow, and the road is snowy, but in Cairo we have ice in the fridge, not in the garden. Today was a hot day in Cairo, but the evening is cool. In summer the weather is warm, and in autumn it is cool. I like the sunshine. A cold day is better than a rainy day.",
    "gloss": [
     [
      "weather",
@@ -17278,7 +17271,7 @@
       "ممطر"
      ],
      "a": 1,
-     "why": "«It's hot there too»."
+     "why": "In Alexandria it is hot too."
     },
     {
      "q": "الساعة اتنين حصل إيه؟",
@@ -17706,7 +17699,7 @@
       "سبع"
      ],
      "a": 1,
-     "why": "«It is a big horse, not an elephant!»"
+     "why": "«No, we have no elephants here,» he says. It is a big horse!"
     },
     {
      "q": "فيه سبع فين؟",
@@ -18058,7 +18051,7 @@
   },
   "read": {
    "title": "My best friend",
-   "text": "We have a new neighbour. He is a young man with a short name: Sam. He is kind and friendly, and he is famous in our street because he is a fast runner. There is a long road near our house, and every morning he runs there. Sam is young, but he is not sad and he is not angry. He is kind to all the people in the street, and he is friendly with the children. There is much noise in the street every morning, because he runs fast.\n\nToday there is a race in the park. Many people come, and the park is full of people. Every runner has a different shirt. «Is this story true or false?» my little brother asks. «It is true!» I say. Sam is fast, and another man is fast too, but the other runners are slow. In the end Sam is the best: he is better than all of them. My brother is sad for one minute, then he is happy. My father is angry about the bad weather, but the same rain is good for the flowers. Some people go home early, and a few people stay. We do not have any money, but we have a good day.",
+   "text": "We have a new neighbour. He is a young man with a short name: Sam. He is kind and friendly, and he is famous in our street because he is a fast runner. There is a long road near our house, and every morning he runs there. Sam is young, and he is not sad and he is not angry. He is kind to all the people in the street, and he is friendly with the children. There is much noise in the street every morning, because he runs fast.\n\nToday there is a race in the park. Many people come, and the park is full of people. Every runner has a different shirt. «Is this story true or false?» my little brother asks. «It is true!» I say. Sam is fast, and another man is fast too, but the other runners are slow. In the end Sam is the best: he is better than all of them. My brother is sad for one minute, then he is happy. My father is angry about the bad weather, but the same rain is good for the flowers. Some people go home early, and a few people stay. We do not have any money, but we have a good day.",
    "gloss": [
     [
      "neighbour",
@@ -18611,7 +18604,7 @@
      "after": ". I did not like it.",
      "a": "terrible",
      "why": "صفة بعد فعل يكون.",
-     "ar": "الفيلم كان سيء، مكتبش — ⁦(t_______)⁩",
+     "ar": "الفيلم كان سيء، معجبنيش — ⁦(t_______)⁩",
      "alt": [
       "awful",
       "bad"
@@ -18910,11 +18903,11 @@
    ],
    "items": [
     {
-     "q": "التليفون كان فين في الأول؟",
+     "q": "التليفون كان فين؟",
      "opts": [
       "مش في الشنطة",
-      "على الترابيزة",
-      "في المطبخ"
+      "في البيت",
+      "في المحل"
      ],
      "a": 0,
      "why": "«My phone is not in my bag»."
@@ -19350,7 +19343,7 @@
      "why": "«We went into a small shop because of the rain»."
     },
     {
-     "q": "صحبه طلب إيه؟",
+     "q": "هو طلب إيه؟",
      "opts": [
       "عصير",
       "قهوة",
@@ -19693,7 +19686,7 @@
   },
   "read": {
    "title": "A small problem",
-   "text": "My friend and I take a course in English at the club. He is my partner in the class, and we are members of a small group of six. Every member of the group can speak for two minutes. Today the teacher gives us a problem: «Write about one important event in your life. Give one idea and one reason for it.» My partner writes a list of ideas, and I write a list of reasons.\n\nI write about my first day at work. I give every fact and every detail: the time, the place and the people. «The world of work is new for me,» I write. «Is there a difference between your style and your partner's style?» the teacher asks. «Yes, but there is one point in the text that is the same.» «What is the information in the last part?» «It is a piece of advice from my father.» I read it again: every thing in it is true, and the situation is easy to describe. There is a pair of photos in my text: one from the first day and one from today.",
+   "text": "My friend and I take a course in English at the club. He is my partner in the class, and we are members of a small group of six. Every member of the group can speak for two minutes. Today the teacher gives us a problem: «Write about one important event in your life. Give one idea and one reason for it.» My partner writes a list of ideas, and I write a list of reasons.\n\nI write about my first day at work. I give every fact and every detail: the time, the place and the people. «The world of work is new for me,» I write. «Is there a difference between your style and your partner's style?» the teacher asks. «Yes, but there is one point in the text that is the same.» «What is the information in the last part?» «It is a piece of advice from my father.» I read it again: everything in it is true, and the situation is easy to describe. There is a pair of photos in my text: one from the first day and one from today.",
    "gloss": [
     [
      "course",
@@ -20096,7 +20089,7 @@
   },
   "read": {
    "title": "Learning online",
-   "text": "My sister has a blog on the internet. She writes about online shopping, and she writes every day. Her blog is about one type of object: small things for the house. She puts a photo of every object on the internet, and she gives advice about the price. Every reader can write a statement under the photo, and she has a lot of readers. She works on it for two hours every evening.\n\nLast week a visitor writes a statement: «Your advice is good, however your photos are bad.» My sister reads it and changes her way of work. «Every opinion is useful,» she says. «It is a lot of work, but I like it.» She adds a model photo and a small video, and she writes the news about a new shop. Her interest is in shopping, so she writes well about it. «This activity takes a lot of time,» she adds. «However, it is my favourite action of the day.» On the TV there is a programme about blogs, and my sister is in it! Her readers send her a lot of messages, and she answers all of them.",
+   "text": "My sister has a blog on the internet. She writes about online shopping, and she writes every day. Her blog is about one type of object: small things for the house. She puts a photo of every object on the internet, and she gives advice about the price. Every reader can write a statement under the photo, and she has a lot of readers. She works on it for two hours every evening.\n\nLast week a visitor wrote a statement: «Your advice is good, however your photos are bad.» My sister reads it and changes her way of work. «Every opinion is useful,» she says. «It is a lot of work, but I like it.» She adds a model photo and a small video, and she writes the news about a new shop. Her interest is in shopping, so she writes well about it. «This activity takes a lot of time,» she adds. «However, it is my favourite action of the day.» On the TV there is a programme about blogs, and my sister is in it! Her readers send her a lot of messages, and she answers all of them.",
    "gloss": [
     [
      "blog",
