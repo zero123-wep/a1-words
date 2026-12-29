@@ -20158,7 +20158,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.585';
+const APP_VER = '5.586';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21324,6 +21324,24 @@ window.addEventListener('popstate', () => { NAV_PUSH = false; route = parseHash(
   if (document.body) set(); else document.addEventListener('DOMContentLoaded', set);
 })();
 try { if (typeof aiRestLoad === 'function') aiRestLoad(); } catch (e) {}
+/* b311: أي رقم على الشاشة لازم يتحدّث بعد المزامنة — الصفحة كانت بترسم قبل ما السحب يرجع
+   فعدّاد «خطة A1» بيقرا ٠ وبعد شوية ٥. بنعيد الرسم مرة واحدة بعد كل سحب/مزامنة.
+   استثناء: لو فيه إجابة مكتوبة على الشاشة، مش بنرسم عشان ما نمسحش كلام المستخدم. */
+setTimeout(function () {
+  try {
+    if (typeof CloudSync === 'undefined' || !CloudSync || CloudSync.__reRender) return;
+    CloudSync.__reRender = 1;
+    const after = (fn) => function () {
+      const r = fn.apply(CloudSync, arguments);
+      if (r && typeof r.then === 'function') {
+        return r.then((v) => { try { if (typeof typedMidWork === 'function' && typedMidWork()) return v; render(); } catch (e) {} return v; },
+          (e) => { throw e; });
+      }
+      return r;
+    };
+    ['syncNow', 'pull'].forEach((k) => { if (typeof CloudSync[k] === 'function') CloudSync[k] = after(CloudSync[k]); });
+  } catch (e) {}
+}, 0);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 /* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
 if ('serviceWorker' in navigator) {
