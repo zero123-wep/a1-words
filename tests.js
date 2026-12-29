@@ -5280,3 +5280,11 @@ check('b196/٢٧+٢٨: كارت التثبيت من غير اختيارات + آ
   assert(src.indexOf('class="passage" style="padding-bottom:112px"') >= 0, 'مفيش حشو سفلي للنص');
   return 'تثبيت بلا اختيارات + النص بيتنفس تحت';
 });
+
+/* ===== b197 ===== */
+check('b197/٢٩: كارت التثبيت على قد محتواه', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('justify-content:flex-start;padding-top:6px') >= 0, 'كارت التثبيت لسه واخد نص الشاشة');
+  assert(src.indexOf('it.teach ? \' style="justify-content:flex-start') >= 0, 'الاستثناء مش على خطوة التثبيت بس');
+  return 'التثبيت من فوق على قد محتواه';
+});

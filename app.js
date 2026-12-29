@@ -5148,7 +5148,8 @@ function wordBody(it) {
   /* كل كارت غير التعليم بيسأل سؤال حقيقي — مفيش «فاكرها/مش فاكرها» ولا معنى مخفي بزرار تقييم */
   if (isQ && !needProd && !(RUN && RUN.prod && RUN.prod.w.id === w.id) && (!RUN.verify || RUN.verify.w.id !== w.id)) RUN.verify = makeVerify(w);
   const hideAr = isQ;
-  return `<div class="run wordrun">
+  /* b197: كارت التثبيت مكانش محتاج نص الشاشة — الكلمة والمعنى والزر بس، والفراغ الزيادة تروح */
+  return `<div class="run wordrun"${it.teach ? ' style="justify-content:flex-start;padding-top:6px"' : ''}>
     <div class="kbd">${w.ta || w.t}</div>
     <div class="enw" dir="ltr">${w.en}</div>
     ${hideAr ? '' : `<div class="arw">${w.ar}</div>`}
@@ -18617,7 +18618,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.478';
+const APP_VER = '5.479';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
