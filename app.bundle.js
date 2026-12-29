@@ -8493,7 +8493,11 @@ function ytTickSave(key, pl, ended) {
     let cur = 0, dur = 0;
     try { cur = Number(pl.getCurrentTime()) || 0; } catch (e) {}
     try { dur = Number(pl.getDuration()) || 0; } catch (e) {}
-    dur = dur || Number(rec.durationSec) || 0;
+    /* b440: الإعلان له مدة مختلفة — متسجلش وقت ولا مدة إعلان */
+    if (dur > 90 && !Number(rec.contentDur)) { vidSet(key, { contentDur: dur }); }
+    const cd2 = Number(rec.contentDur) || 0;
+    if (cd2 && dur > 0 && Math.abs(dur - cd2) > 1) return;
+    dur = cd2 || dur || Number(rec.durationSec) || 0;
     /* الأقصى مش الأخير — لو رجّع الفيديو، التقدّم ماينقصش */
     /* b434: نفس قاعدة النبضة — مجموع فروق، والقفزة/الرجوع مايتحسبوش */
     const last = Number(rec._last) || 0;
@@ -8515,8 +8519,14 @@ function ytTickStart(key, pl) {
         /* حفظ في المخزن كل نبضتين — reload مايضيّعش التقدّم */
         const rec = vidRec(key) || {};
         const cur = Number(pl.getCurrentTime()) || 0;
-        let dur = Number(rec.durationSec) || 0;
-        try { dur = Number(pl.getDuration()) || dur; } catch (e) {}
+        let dur = Number(pl.getDuration()) || 0;
+        /* b440: الإعلان له مدة ووقت مختلفين — بنقفل على مدة المحتوى الحقيقية */
+        if (dur > 90 && !Number(rec.contentDur)) { vidSet(key, { contentDur: dur }); }
+        const cd = Number(rec.contentDur) || 0;
+        const isAd = !!(cd && dur > 0 && Math.abs(dur - cd) > 1);
+        const st = YT_STATE[key];
+        if (isAd || st !== 1) { vidSet(key, { _last: isAd ? null : cur }); return; }
+        dur = cd || dur;
         /* b434: بنجمع الفروق — مش بنسجّل موضع الفيديو. سحب الشريط = قفزة > ٢٫٥ث فمش بتتحسب،
            والرجوع/الوقوف = فرق ≤ ٠ فمش بيتحسب. فالمجموع = وقت مشاهدة حقيقي. */
         const last = Number(rec._last) || 0;
@@ -8524,7 +8534,7 @@ function ytTickStart(key, pl) {
         let watched = Number(rec.watchedSec) || 0;
         if (dd > 0 && dd <= 2.5) watched += dd;
         const done = !!(rec.done || (dur > 0 && watched >= dur - 3));
-        try { console.log('[vid-tick]', key, 'state=' + (YT_STATE[key]), 'cur=' + Math.round(cur * 10) / 10, 'dur=' + Math.round(dur), 'watched=' + Math.round(watched * 10) / 10); } catch (e) {}
+        try { console.log('[vid-tick]', key, 'state=' + st, 'cur=' + Math.round(cur * 10) / 10, 'dur=' + Math.round(dur), 'watched=' + Math.round(watched * 10) / 10); } catch (e) {}
         /* ١٥ ثانية تشغيل ومفيش تقدّم = المشغّل مش شغال → يظهر اللينك */
         if (YT_TICK_N[key] >= 15 && cur < 1) ytFailShow(key);
         vidSet(key, { watchedSec: Math.round(watched * 10) / 10, durationSec: dur, done: done, _last: cur });
@@ -8591,9 +8601,10 @@ function ytInitAll() {
             const st = ev.data;
             const P = window.YT.PlayerState;
             YT_STATE[key] = st;
-            if (st === P.PLAYING) { YT_WAS_PLAYING[key] = 1; YT_STARTED[key] = 1; ytTickStart(key, pl); return; }
+            if (st === P.PLAYING) { YT_WAS_PLAYING[key] = 1; YT_STARTED[key] = 1; }
             if (st === P.ENDED) YT_WAS_PLAYING[key] = 0;
-            ytTickStop(key);
+            /* b440: النبضة شغالة على أي حالة غير UNSTARTED — وقت الإعلان بيرمي حالات كتير */
+            if (st === P.UNSTARTED) ytTickStop(key); else ytTickStart(key, pl);
             if (st === P.PAUSED || st === P.ENDED || st === P.BUFFERING) ytTickSave(key, pl, st === P.ENDED);
           }
         }
@@ -21671,10 +21682,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.713';
+const APP_VER = '5.714';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '7fffc0ee';
+const BUILD_SHA = '668bd7fc';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
