@@ -818,7 +818,8 @@ check('b250: مفيش جملة قواعد تتكرر بالحرف في نفس ا
 check('b252: فيديو الدرس facade — مفيش iframe قبل الدوسة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* b428: لوحة فيديو حلقة الكتاب بقت مشغّل متتبَّع — الصورة المصغّرة باقية في مشغّل المهارات */
-  assert(src.indexOf("'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg'") > 0, 'مفيش صورة مصغّرة من يوتيوب');
+  /* b439: الغلاف بقى ١٦:٩ — maxres ثم mq ثم hq بـcontain */
+  assert(src.indexOf("'/maxresdefault.jpg'") > 0 && src.indexOf('function a1CoverFallback(') > 0, 'مفيش غلاف ١٦:٩ ببدائل');
   /* b428: لوحة حلقة الكتاب بقت مشغّل متتبَّع، والـfacade فضل في مشغّل المهارات (data-vplay) */
   assert(/data-vplay="yt"/.test(src) && /class="vwrap vposter"/.test(src), 'مفيش زرار تشغيل');
   assert(/b252: الدوسة الأولى بس بتحوّل الـfacade/.test(src), 'مفيش هاندلر للدوسة');

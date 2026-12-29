@@ -8568,6 +8568,9 @@ function ytInitAll() {
       box.appendChild(host);
       const pl = new window.YT.Player(host, {
         videoId: id,
+        /* b439: من غير الأرقام دي يوتيوب بيبني iframe 640×360 ثابت جوه كارت ٣٢٨px */
+        width: '100%',
+        height: '100%',
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3 },
         events: {
           onReady: () => {
@@ -8613,6 +8616,28 @@ function ytInitAll() {
   return n;
 }
 
+/* b439: الغلاف لازم يملأ كادر ١٦:٩ من غير قص ومن غير شرائط.
+   maxres (١٢٨٠×٧٢٠) → mq (٣٢٠×١٨٠) → hq (٤٨٠×٣٦٠) بـcontain كآخر حل. */
+function a1CoverFallback(img) {
+  try {
+    const id = img.getAttribute('data-ytimg') || '';
+    const step = img.getAttribute('data-coverstep') || '0';
+    if (!id) return;
+    if (step === '0') {
+      img.setAttribute('data-coverstep', '1');
+      img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+      return;
+    }
+    if (step === '1') {
+      img.setAttribute('data-coverstep', '2');
+      img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+      img.style.objectFit = 'contain';
+      return;
+    }
+    img.style.display = 'none';
+    if (img.parentNode) img.parentNode.classList.add('noimg');
+  } catch (e) {}
+}
 function videoPlayer(v) {
   if (!v) return '';
   const isBunny = v.source === 'bunny';
@@ -8638,10 +8663,11 @@ function videoPlayer(v) {
     return `<div class="ytwrap"><div class="ytp" data-yt="${escH(vid)}" data-ytkey="${escH(v._ytKey)}"></div></div>`;
   }
   const src = 'https://www.youtube-nocookie.com/embed/' + vid + '?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3' + seg;
-  const poster = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
+  /* b439: غلاف ١٦:٩ — maxres ثم mq ثم hq بـcontain (مفيش شرائط ولا قص) */
+  const poster = 'https://i.ytimg.com/vi/' + vid + '/maxresdefault.jpg';
   const app = 'https://youtu.be/' + vid + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
   return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${src}" data-vkind="iframe" aria-label="شغّل الفيديو">
-      <img src="${poster}" alt="" loading="eager" decoding="async" onerror="this.style.display='none';this.parentNode.classList.add('noimg')">
+      <img src="${poster}" alt="" loading="eager" decoding="async" data-ytimg="${escH(vid)}" onerror="a1CoverFallback(this)">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>
     <p class="kbd" style="margin-top:8px;line-height:1.8"><button class="alink" data-vfail="${escH(app)}" style="font-family:inherit;font-size:14px;background:none;border:0;color:var(--muted);text-decoration:underline;padding:0">الفيديو مش شغال؟</button></p>`;
@@ -8839,6 +8865,8 @@ function startSkillTest(k, id) {
     return;
   }
   startUnitDrill(k, +id);
+  /* b439: المسار التاني (وحدة) كان بيكتب RUN من غير lid → الحارس يرفض التمرين */
+  try { if (RUN && RUN.kind === 'drill') RUN.lid = String(id); } catch (e) {}
 }
 /* ================= شرح الدروس (دليل الدرس) =================
    مبني على نمط المنصات العالمية:
@@ -14704,7 +14732,7 @@ function screenBookLesson(id, at) {
             <p class="kbd" style="margin-top:8px;line-height:1.9">${vidGate('bl', id).locked ? 'شوف الفيديو للآخر عشان تفتح باقي الحلقة.' : 'الفيديو اتشاف ✓'}</p>`;
         }
         return `<div class="bvideo bvf" data-bv="${vvid}" data-bvtitle="${ttl}" data-bvkey="${escH(vkey)}">
-          <img src="https://i.ytimg.com/vi/${vvid}/hqdefault.jpg" alt="${ttl}" loading="lazy">
+          <img src="https://i.ytimg.com/vi/${vvid}/maxresdefault.jpg" alt="${ttl}" loading="lazy" data-ytimg="${vvid}" onerror="a1CoverFallback(this)">
           <button class="bvplay" data-bvplay="${vvid}" aria-label="شغّل الفيديو">${ico('play', 26)}</button>
         </div>
           <p class="kbd" style="margin-top:8px;line-height:1.9">${vidGate('bl', id).locked ? 'شوف الفيديو للآخر عشان تفتح باقي الحلقة.' : 'الفيديو اتشاف ✓'}</p>`;
@@ -21643,7 +21671,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.712';
+const APP_VER = '5.713';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
