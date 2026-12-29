@@ -4678,8 +4678,12 @@ check('b154: العدادات العربية بأرقام هندية + اسم و
   const fmtAr = new Function(f.replace('const fmtAr =', 'return') + ';')();
   assert(fmtAr(3) === '٣' && fmtAr(27) === '٢٧', 'التحويل مش هندي: ' + fmtAr(3));
   assert(/حليت ' \+ fmtAr\(/.test(src), 'عدّاد التقدم مش هندي');
-  assert(/if \(Number\(n\) === 5\) return 'الفلوس والأسعار'/.test(src), 'وحدة ٥ ماغيّرتش اسمها');
-  return '٣/٧ هندي + الفلوس والأسعار';
+  /* b189: اتوحدت مع وحدة ٤ — عنوان واحد ومقام من المجموعة نفسها */
+  assert(!/if \(Number\(n\) === 5\) return 'الفلوس والأسعار'/.test(src), 'استثناء وحدة ٥ لسه موجود');
+  const u = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
+  const t4 = u.filter((x) => x.n === 4)[0].title, t5 = u.filter((x) => x.n === 5)[0].title;
+  assert(t4.indexOf('الأرقام والفلوس') === 0 && t5.indexOf('الأرقام والفلوس') === 0, 'الأساس مش موحّد: ' + t4 + ' / ' + t5);
+  return '٣/٧ هندي + أساس موحّد ٤ و٥';
 });
 
 check('b154: «أسئلة جديدة» بتضيف مكتبة — مفيش تكرار، ترقيم مستمر', () => {
@@ -5082,7 +5086,7 @@ check('b188/١٦: فاصل اسم الموضوع «و» في كل الجداول
   const _u0 = src.indexOf('const UAR_N = ');
   const uar = src.slice(_u0, src.indexOf('\n', _u0));
   assert(uar.indexOf(' + ') < 0, 'لسه فيه «+» في عناوين الوحدات');
-  assert(uar.indexOf(' و ') >= 0, 'مفيش «و» في العنوان');
+  assert(uar.indexOf('وأيام') >= 0, 'الواو مش ملزوقة («و أيام» مسافة زيادة)');
   const base = src.slice(src.indexOf('function sentBaseOf('), src.indexOf('function sentGroups('));
   assert(/replace\(\/\\s\*\\\+\\s\*\/g, ' و '\)/.test(base), 'sentBaseOf مش بينضّف «+»');
   return '«و» بس في العناوين';
@@ -5148,17 +5152,72 @@ check('b188/١٤: مكتبة الجمل — عدد المخالفات مش بي�
     });
   });
   assert(total === 454, 'عدد الجمل اتغير: ' + total);
-  assert(off <= 34, 'جمل بكلمات بره المنهج زادت: ' + off + ' (السقف 34)');
-  assert(long <= 188, 'جمل طويلة زادت: ' + long + ' (السقف 188)');
+  /* b189: الـ٣٤ جملة اتكتبت من جديد بالكلمات المتاحة — السقف بقى صفر */
+  assert(off === 0, 'فيه جمل بكلمات بره المنهج: ' + off);
+  assert(long <= 174, 'جمل طويلة زادت: ' + long + ' (السقف 174)');
   return total + ' جملة · بره المنهج ' + off + ' · أطول من ٨ كلمات ' + long;
 });
 
 check('b188/١٢ب: صفوف الرفوف بتوري الجزء في الاسم مش رقم لوحده', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('function sentPartOf(') >= 0, 'مفيش sentPartOf');
+  assert(src.indexOf('function sentPartLabel(') >= 0, 'مفيش sentPartLabel');
   const tp = src.slice(src.indexOf('function screenSentTopic('), src.indexOf('function screenSent()'));
-  assert(tp.indexOf('الجزء ${sentPartOf(n)}') >= 0, 'اسم الرف في قائمة الموضوع مش فيه الجزء');
+  assert(tp.indexOf('الجزء ${sentPartLabel(n)}') >= 0, 'اسم الرف في قائمة الموضوع مش فيه الجزء');
   assert(tp.indexOf('${cnt(c, \'sentence\')}') >= 0, 'عدد الجمل في صف الموضوع مش بيستخدم cnt');
   assert(tp.indexOf('white-space:nowrap;overflow:hidden') >= 0, 'صف الرف بيتلخبط سطور');
   return '«التحيات · جزء ١ من ٣»';
+});
+
+
+/* ===== b189 ===== */
+check('b189/١٨: الواو ملزوقة في العناوين (داتا + UAR_N)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const u0 = src.indexOf('const UAR_N = ');
+  const uar = src.slice(u0, src.indexOf('\n', u0));
+  assert(uar.indexOf(' + ') < 0, 'لسه فيه «+» في UAR_N');
+  assert(uar.indexOf(' و ') < 0, 'لسه فيه مسافة بعد الواو في UAR_N');
+  assert(uar.indexOf('وأيام') >= 0 && uar.indexOf('والشهور') >= 0, 'الواو مش ملزوقة في UAR_N');
+  const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
+  const bad = U.filter((x) => / \+ | و /.test(x.title)).map((x) => x.n + ':' + x.title);
+  assert(bad.length === 0, 'عناوين فيها مسافة بعد الواو: ' + bad.join(' | '));
+  return 'داتا + UAR_N نضيفين';
+});
+
+check('b189/١٩: هيدر الموضوع على cnt — «٣ جمل» مش «٣ جملة»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const tp = src.slice(src.indexOf('function screenSentTopic('), src.indexOf('function screenSent()'));
+  assert(tp.indexOf("cnt(g ? g.n : 0, 'sentence')") >= 0, 'هيدر الموضوع مش على cnt');
+  assert(tp.indexOf("' جملة'") < 0, 'لسه فيه «جملة» ثابتة في الهيدر');
+  return 'هيدر الموضوع على cnt';
+});
+
+check('b189/٢٠: رقم الجزء ومقامه من المجموعة المعروضة مش من الداتا', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = src.slice(src.indexOf('function sentPartLabel('), src.indexOf('function screenSentTopic('));
+  assert(fn.indexOf('sentGroups()') >= 0, 'مفيش قراءة من المجموعة');
+  assert(fn.indexOf('g.units.length') >= 0, 'المقام مش من طول المجموعة');
+  assert(fn.indexOf('UAR_N') < 0, 'لسه بياخد المقام من الداتا');
+  const U = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
+  const base = (t) => t.replace(/·\s*ال?جزء[^·]*$/, '').trim();
+  const groups = {};
+  U.forEach((u) => { const b = base(u.title); (groups[b] = groups[b] || []).push(u); });
+  const bad = [];
+  Object.keys(groups).forEach((b) => {
+    const g = groups[b];
+    g.forEach((u) => {
+      const m = String(u.title).match(/جزء\s*(\S+)\s*من\s*(\S+)/);
+      if (!m) return;
+      const tot = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'][g.length] || String(g.length);
+      if (m[2] !== tot) bad.push(u.n + ':' + u.title);
+    });
+  });
+  assert(bad.length === 0, 'مقام غلط في الداتا: ' + bad.join(' | '));
+  return 'المقام من المجموعة + الداتا مطابقة';
+});
+
+check('b189/٢١: سطر تحت الهيرو عربي سليم', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('من كلمات جديدة لسه ما شفتهاش') < 0, 'السطر القديم لسه موجود');
+  assert(src.indexOf('من الكلمات الجديدة اللي لسه ما شفتهاش') >= 0, 'السطر الجديد مش موجود');
+  return '«من الكلمات الجديدة اللي لسه ما شفتهاش»';
 });

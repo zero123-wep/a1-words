@@ -42,8 +42,8 @@
     },
     {
      "id": "u1-07",
-     "en": "See you later, Sara.",
-     "ar": "أشوفك بعدين يا سارة.",
+     "en": "See you tomorrow, Sara.",
+     "ar": "أشوفك بكرة يا سارة.",
      "len": 4
     },
     {
@@ -54,8 +54,8 @@
     },
     {
      "id": "u1-09",
-     "en": "How are you doing?",
-     "ar": "إزيك عامل إيه؟",
+     "en": "How are you, Sara?",
+     "ar": "إزيك يا سارة؟",
      "len": 4
     },
     {
@@ -84,8 +84,8 @@
     },
     {
      "id": "u2-03",
-     "en": "We have a conversation and we talk about the course.",
-     "ar": "بنعمل محادثة ونتكلم عن الكورس.",
+     "en": "We talk and we meet your friend.",
+     "ar": "بنتكلم ونقابل صاحبك.",
      "len": 10
     },
     {
@@ -102,14 +102,14 @@
     },
     {
      "id": "u2-06",
-     "en": "Excuse me, madam, is this your phone?",
-     "ar": "لو سمحت يا مدام، ده تليفونك؟",
+     "en": "Excuse me, madam, is this your phone number?",
+     "ar": "لو سمحت يا مدام، ده رقم تليفونك؟",
      "len": 7
     },
     {
      "id": "u2-07",
-     "en": "We talk about the course and the country.",
-     "ar": "بنتكلم عن الكورس والبلد.",
+     "en": "We talk about the country and the language.",
+     "ar": "بنتكلم عن البلد واللغة.",
      "len": 8
     },
     {
@@ -762,14 +762,14 @@
     },
     {
      "id": "u12-06",
-     "en": "How much is this card, what is its price and why is it so expensive?",
-     "ar": "الكارت ده بكام، سعره كام، وليه غالي كده؟",
+     "en": "Who is he, what is that, and why?",
+     "ar": "هو مين، ده إيه، وليه؟",
      "len": 15
     },
     {
      "id": "u12-07",
-     "en": "How do you know this man, who is he and why do you ask?",
-     "ar": "تعرف الراجل ده إزاي، هو مين، وبتسأل ليه؟",
+     "en": "When is he here, where and why?",
+     "ar": "إمتى بيكون هنا، وفين، وليه؟",
      "len": 14
     },
     {
@@ -876,8 +876,8 @@
     },
     {
      "id": "u14-03",
-     "en": "I need to find my money and put it in the bank.",
-     "ar": "محتاج ألاقي فلوسي وأحطها في البنك.",
+     "en": "I need to find and put my card.",
+     "ar": "محتاج ألاقي وأحط كرتي.",
      "len": 12
     },
     {
@@ -888,26 +888,26 @@
     },
     {
      "id": "u14-05",
-     "en": "I look at my phone and I try to find the number.",
-     "ar": "ببص في تليفوني وأحاول ألاقي الرقم.",
+     "en": "Look and try to find my card.",
+     "ar": "بص وحاول تلاقي كرتي.",
      "len": 12
     },
     {
      "id": "u14-06",
-     "en": "I want to show you my phone and give you my number.",
-     "ar": "عايز أوريك تليفوني وأديك رقمي.",
+     "en": "I want to show and give.",
+     "ar": "عايز أوري وأدي.",
      "len": 12
     },
     {
      "id": "u14-07",
-     "en": "I want to use my card and keep the money.",
-     "ar": "عايز أستخدم الكارت وأحفظ الفلوس.",
+     "en": "I want to use my card and keep it.",
+     "ar": "عايز أستخدم كرتي وأحتفظ بيه.",
      "len": 10
     },
     {
      "id": "u14-08",
-     "en": "I want to take the card and keep it.",
-     "ar": "عايز آخد الكارت وأحتفظ بيه.",
+     "en": "Take my card, use it and keep it.",
+     "ar": "خد كرتي، استخدمه، واحتفظ بيه.",
      "len": 9
     },
     {
@@ -918,8 +918,8 @@
     },
     {
      "id": "u14-10",
-     "en": "The man wants to see my family and give them the money.",
-     "ar": "الراجل عايز يشوف عيلتي ويدّيهم الفلوس.",
+     "en": "I give, show and keep.",
+     "ar": "بدي، وأوري، وأحتفظ.",
      "len": 12
     }
    ]
@@ -954,8 +954,8 @@
     },
     {
      "id": "u15-05",
-     "en": "I listen, follow and then pick the answer.",
-     "ar": "بسمع، وأتابع، وبعدين أختار الإجابة.",
+     "en": "I listen to, follow and choose.",
+     "ar": "بستمع، وأتابع، وأختار.",
      "len": 8
     },
     {
@@ -966,8 +966,8 @@
     },
     {
      "id": "u15-07",
-     "en": "I climb up and pick, then I fall.",
-     "ar": "بطلع وأقطف، وبعدين أقع.",
+     "en": "I climb and pick up, then I fall.",
+     "ar": "بطلع وأشيل، وبعدين أقع.",
      "len": 8
     },
     {
@@ -1002,14 +1002,14 @@
    "sentences": [
     {
      "id": "u16-01",
-     "en": "I can listen and I can ask questions.",
-     "ar": "أقدر أسمع وأقدر أسأل.",
+     "en": "I can ask questions and listen carefully.",
+     "ar": "أقدر أسأل وأسمع بتركيز.",
      "len": 8
     },
     {
      "id": "u16-02",
-     "en": "You should wait here and listen carefully.",
-     "ar": "المفروض تستنى هنا وتسمع بتركيز.",
+     "en": "Wait for me here and listen carefully.",
+     "ar": "استناني هنا واسمّع بتركيز.",
      "len": 7
     },
     {
@@ -1020,20 +1020,20 @@
     },
     {
      "id": "u16-04",
-     "en": "Let me listen and then I will ask.",
-     "ar": "خليني أسمع وبعدين أسأل.",
+     "en": "I listen carefully and then ask.",
+     "ar": "بسمع بتركيز وبعدين أسأل.",
      "len": 8
     },
     {
      "id": "u16-05",
-     "en": "I must wake up early and prepare everything.",
-     "ar": "لازم أصحى بدري وأجهز كل حاجة.",
+     "en": "I must wake early and prepare.",
+     "ar": "لازم أصحى بدري وأجهز.",
      "len": 8
     },
     {
      "id": "u16-06",
-     "en": "We should agree and share the money.",
-     "ar": "المفروض نتفق ونقسّم الفلوس.",
+     "en": "We should agree and prepare everything.",
+     "ar": "المفروض نتفق ونجهز كل حاجة.",
      "len": 7
     },
     {
@@ -1344,8 +1344,8 @@
     },
     {
      "id": "u21-02",
-     "en": "My favourite dish is delicious.",
-     "ar": "طبقتي المفضلة لذيذة.",
+     "en": "My favourite food is delicious.",
+     "ar": "أكلي المفضل لذيذ.",
      "len": 5
     },
     {
@@ -1362,8 +1362,8 @@
     },
     {
      "id": "u21-05",
-     "en": "My favourite restaurant is near the cafe.",
-     "ar": "مطعمي المفضل جنب الكافيه.",
+     "en": "My favourite food is in the restaurant.",
+     "ar": "أكلي المفضل في المطعم.",
      "len": 7
     },
     {
@@ -1494,8 +1494,8 @@
     },
     {
      "id": "u23-05",
-     "en": "I try the grey trousers in the shop.",
-     "ar": "بجرب البنطلون الرمادي في المحل.",
+     "en": "I try on the grey and black trousers.",
+     "ar": "بجرب البنطلون الرمادي والأسود.",
      "len": 8
     },
     {
@@ -1506,8 +1506,8 @@
     },
     {
      "id": "u23-07",
-     "en": "I wear black shoes and a brown jacket to the shop.",
-     "ar": "بلبس جزم سودا وجاكيت بني للمحل.",
+     "en": "I wear black shoes to the clothes shop.",
+     "ar": "بلبس جزم سودا لمحل الهدوم.",
      "len": 11
     },
     {
@@ -1950,20 +1950,20 @@
     },
     {
      "id": "u30-03",
-     "en": "Can I pay by card or in cash?",
-     "ar": "أقدر أدفع بالكارت ولا كاش؟",
+     "en": "Can I pay by card?",
+     "ar": "أقدر أدفع بالكارت؟",
      "len": 8
     },
     {
      "id": "u30-04",
-     "en": "I want a refund and I want to pay with my card.",
-     "ar": "عايز أرجّع الحاجة وعايز أدفع بالكارت.",
+     "en": "I want a refund and pay by card.",
+     "ar": "عايز أرجّع الحاجة وأدفع بالكارت.",
      "len": 12
     },
     {
      "id": "u30-05",
-     "en": "The shop in the centre sells shoes and toys.",
-     "ar": "المحل اللي في السنتر بيبيع جزم ولعب.",
+     "en": "The toy shop sells shoes.",
+     "ar": "محل اللعب بيبيع جزم.",
      "len": 9
     },
     {
@@ -1980,8 +1980,8 @@
     },
     {
      "id": "u30-08",
-     "en": "I order online and pay with my card.",
-     "ar": "بطلب أونلاين وأدفع بالكارت.",
+     "en": "I order online and pay by card.",
+     "ar": "بطلب من النت وأدفع بالكارت.",
      "len": 8
     },
     {
@@ -2040,8 +2040,8 @@
     },
     {
      "id": "u31-06",
-     "en": "The farmer pays the assistant.",
-     "ar": "المزارع بيدفع للمساعد.",
+     "en": "The farmer pays the shop assistant.",
+     "ar": "الفلاح بيدفع للبائع.",
      "len": 5
     },
     {
@@ -2082,8 +2082,8 @@
     },
     {
      "id": "u32-02",
-     "en": "I look for a job and I apply for it.",
-     "ar": "بدور على شغل وبقدم عليه.",
+     "en": "I look for a job and work hard.",
+     "ar": "بدور على شغل وبشتغل بجد.",
      "len": 10
     },
     {
@@ -2094,8 +2094,8 @@
     },
     {
      "id": "u32-04",
-     "en": "Our team finishes the product and we start a new part.",
-     "ar": "فريقنا بيخلص المنتج ونبدأ جزء جديد.",
+     "en": "We start work in the office.",
+     "ar": "بنبدأ الشغل في المكتب.",
      "len": 11
     },
     {
@@ -2106,14 +2106,14 @@
     },
     {
      "id": "u32-06",
-     "en": "The police officer starts work at eight.",
-     "ar": "ظابط الشرطة بيبدأ شغل الساعة تمانية.",
+     "en": "My team and the police officer work hard.",
+     "ar": "فريقي وظابط الشرطة بيشتغلوا بجد.",
      "len": 7
     },
     {
      "id": "u32-07",
-     "en": "I take a break at work and post a message.",
-     "ar": "باخد بريك في الشغل وببعت رسالة.",
+     "en": "My team and I work hard.",
+     "ar": "فريقي وأنا بنشتغل بجد.",
      "len": 10
     },
     {
@@ -2130,8 +2130,8 @@
     },
     {
      "id": "u32-10",
-     "en": "My career is hard but I get money.",
-     "ar": "مسيرتي صعبة بس باخد فلوس.",
+     "en": "My career is good but I get money.",
+     "ar": "مسيرتي كويسة بس باخد فلوس.",
      "len": 8
     }
    ]
@@ -2496,8 +2496,8 @@
     },
     {
      "id": "u38-05",
-     "en": "The sun is out and the day is warm.",
-     "ar": "الشمس طلعت والنهار دافي.",
+     "en": "It's sunny and the day is warm.",
+     "ar": "الشمس طالعة والنهار دافي.",
      "len": 9
     },
     {
