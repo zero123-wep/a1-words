@@ -17375,7 +17375,7 @@ function screenTSay() {
   if (!S0) return screenTalk();
   const t = tsbTopic(S0.tid) || { id: '', ar: '', en: '', kind: '', openers: [], core: [] };
   const total = S0.list.length;
-  const back = `<button style="width:40px;height:40px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
+  const back = `<button style="width:44px;height:44px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
   const hrow = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:12px">${back}<div style="text-align:right"><div style="font-size:15px;font-weight:800">موقف كلام</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${bdi(t.ar)} · ${fmt(Math.min(S0.i + 1, total))} من ${fmt(total)}</div></div></div>`;
   if (S0.done) {
     const pr = tsbProg(S0.tid);
@@ -17985,7 +17985,7 @@ function talkInline(t) {
   return `<div class="card qcard" style="padding:14px;margin-bottom:12px">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       ${avChip('A1', 32, true)}
-      <div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${escH(String(t.titleEn || t.titleAr || ''))}</span></div>
+      <div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700;unicode-bidi:isolate">A1 · ${escH(String(t.titleEn || t.titleAr || ''))}</span></div>
     </div>
     <div class="col" style="gap:10px">${greet}${msgs}${busy}</div>
     ${tw.length ? `<div style="margin-top:10px">
@@ -18214,7 +18214,7 @@ function chatSkinHtml(n, c) {
       ${header()}
       ${talkProgBar(t)}
       <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px;${(TALK.msgs || []).length ? '' : 'justify-content:center'}">
-        <div style="display:flex;align-items:center;gap:8px">${avatar}<div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${escH(String(t.en || t.ar || ''))}</span></div></div>
+        <div style="display:flex;align-items:center;gap:8px">${avatar}<div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700;unicode-bidi:isolate">A1 · ${escH(String(t.en || t.ar || ''))}</span></div></div>
         ${(teacherLine || arText) ? `<div class="tbub">
           ${teacherLine ? `<div class="ten" dir="ltr">${escH(teacherLine)}</div>` : ''}
           ${arSay ? `<div class="tar" dir="rtl">${escH(arSay)}</div>` : ''}
@@ -18362,7 +18362,7 @@ function screenTalk() {
     </div>`;
   }
   const t = TALK.t;
-  const back = `<button style="width:40px;height:40px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
+  const back = `<button style="width:44px;height:44px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
   const callBtn = TALK.call
     ? `<button class="btn ghost" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callend="1">إنهاء المكالمة</button>`
     : (callOK() ? `<button class="btn primary" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callstart="1">${ico('vol', 13)} اتكلم</button>` : '');
@@ -19509,7 +19509,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.541';
+const APP_VER = '5.542';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

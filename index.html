@@ -40,7 +40,7 @@
   --amber:#D98A00; --rose:#C9304F; --sky:#2B7FE0;
   --track:#EDEAF6; --track2:#E2DDF2;
   --tint-mint:rgba(14,159,110,.12); --tint-mint-line:rgba(14,159,110,.26); --on-mint:#0A6E52;
-  --tint-violet:rgba(91,52,232,.10); --tint-violet-line:rgba(91,52,232,.22); --on-violet:#4A22D0;
+  --tint-violet:rgba(91,52,232,.10); --tint-violet-line:rgba(91,52,232,.22); --on-violet:#4A22D0; --on-violet-solid:#FFFFFF;
   --tint-amber:rgba(217,138,0,.13); --tint-amber-line:rgba(217,138,0,.26); --on-amber:#8A5800;
   --tint-rose:rgba(201,48,79,.11); --tint-rose-line:rgba(201,48,79,.24); --on-rose:#B22745;
   --on-solid:#FFFFFF;
@@ -79,7 +79,7 @@ html[data-theme="dark"]{
   --amber:#FFC24B; --rose:#FF5C7A; --sky:#4CC9F0;
   --track:rgba(255,255,255,.09); --track2:rgba(255,255,255,.30);
   --tint-mint:rgba(45,225,168,.14); --tint-mint-line:rgba(45,225,168,.3); --on-mint:#7CF0CB;
-  --tint-violet:rgba(139,124,255,.14); --tint-violet-line:rgba(139,124,255,.3); --on-violet:#CFC7FF;
+  --tint-violet:rgba(139,124,255,.14); --tint-violet-line:rgba(139,124,255,.3); --on-violet:#CFC7FF; --on-violet-solid:#171033;
   --tint-amber:rgba(255,194,75,.14); --tint-amber-line:rgba(255,194,75,.3); --on-amber:#FFD98A;
   --tint-rose:rgba(255,92,122,.16); --tint-rose-line:rgba(255,92,122,.35); --on-rose:#FFB3C1;
   --on-solid:#04231C;
@@ -443,7 +443,7 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 .btn.bad2{background:var(--tint-rose);color:var(--on-rose);border:1px solid var(--tint-rose-line)}
 
 
-.backbtn{display:inline-flex;align-items:center;gap:5px;padding:9px 13px;border-radius:var(--r-card);border:1px solid var(--line2);
+.backbtn{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:9px 13px;border-radius:var(--r-card);border:1px solid var(--line2);
   background:var(--surface2);color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .backbtn svg{transform:scaleX(-1)}
 .btn[disabled]{opacity:.45;cursor:default}
@@ -544,9 +544,9 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 .abtn .aic{width:46px;height:46px;border-radius:var(--r-row);display:grid;place-items:center;
   background:var(--tint-violet);color:var(--on-violet)}
 .abtn small{display:block;font-weight:700;font-size:11px;opacity:.7;margin-top:3px}
-.abtn.primary{background:linear-gradient(135deg,var(--violet),#8b7bff);color:#fff;border-color:transparent;
+.abtn.primary{background:linear-gradient(135deg,var(--violet),#8b7bff);color:var(--on-violet-solid);border-color:transparent;
   box-shadow:0 12px 26px rgba(109,93,252,.32)}
-.abtn.primary .aic{background:rgba(255,255,255,.2);color:#fff}
+.abtn.primary .aic{background:rgba(0,0,0,.10);color:var(--on-violet-solid)}
 .abtn.primary small{opacity:.85}
 .wline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line2)}
 .wline:last-child{border-bottom:none}
@@ -968,7 +968,7 @@ html:not([data-theme="dark"]) .card[style*="tint-violet"],html:not([data-theme="
   --energy:#D98A00;
   --track:#EDEAF6; --track2:#E2DDF2;
   --tint-mint:rgba(14,159,110,.10); --tint-mint-line:rgba(14,159,110,.22); --on-mint:#0E7C7C;
-  --tint-violet:rgba(91,52,232,.09); --tint-violet-line:rgba(91,52,232,.20); --on-violet:#4A22D0;
+  --tint-violet:rgba(91,52,232,.09); --tint-violet-line:rgba(91,52,232,.20); --on-violet:#4A22D0; --on-violet-solid:#FFFFFF;
   --tint-amber:rgba(217,138,0,.15); --tint-amber-line:rgba(217,138,0,.30); --on-amber:#8A5800;
   --tint-rose:rgba(217,59,92,.10); --tint-rose-line:rgba(217,59,92,.22); --on-rose:#A32B36;
   --on-solid:#FFFFFF;
@@ -1003,7 +1003,7 @@ html[data-theme="dark"]{
   --amber:#F5B843; --rose:#FF7382; --sky:#6BA8FF; --energy:#F5B843;
   --track:rgba(255,255,255,.09); --track2:rgba(255,255,255,.30);
   --tint-mint:rgba(63,211,160,.14); --tint-mint-line:rgba(63,211,160,.30); --on-mint:#7CF0CB;
-  --tint-violet:rgba(154,139,255,.14); --tint-violet-line:rgba(154,139,255,.30); --on-violet:#CFC7FF;
+  --tint-violet:rgba(154,139,255,.14); --tint-violet-line:rgba(154,139,255,.30); --on-violet:#CFC7FF; --on-violet-solid:#171033;
   --tint-amber:rgba(245,184,67,.14); --tint-amber-line:rgba(245,184,67,.30); --on-amber:#FFD98A;
   --tint-rose:rgba(255,115,130,.16); --tint-rose-line:rgba(255,115,130,.34); --on-rose:#FFB3BC;
   --on-solid:#10131C;
@@ -19245,7 +19245,7 @@ function screenTSay() {
   if (!S0) return screenTalk();
   const t = tsbTopic(S0.tid) || { id: '', ar: '', en: '', kind: '', openers: [], core: [] };
   const total = S0.list.length;
-  const back = `<button style="width:40px;height:40px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
+  const back = `<button style="width:44px;height:44px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
   const hrow = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;margin-bottom:12px">${back}<div style="text-align:right"><div style="font-size:15px;font-weight:800">موقف كلام</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${bdi(t.ar)} · ${fmt(Math.min(S0.i + 1, total))} من ${fmt(total)}</div></div></div>`;
   if (S0.done) {
     const pr = tsbProg(S0.tid);
@@ -19855,7 +19855,7 @@ function talkInline(t) {
   return `<div class="card qcard" style="padding:14px;margin-bottom:12px">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       ${avChip('A1', 32, true)}
-      <div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${escH(String(t.titleEn || t.titleAr || ''))}</span></div>
+      <div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700;unicode-bidi:isolate">A1 · ${escH(String(t.titleEn || t.titleAr || ''))}</span></div>
     </div>
     <div class="col" style="gap:10px">${greet}${msgs}${busy}</div>
     ${tw.length ? `<div style="margin-top:10px">
@@ -20084,7 +20084,7 @@ function chatSkinHtml(n, c) {
       ${header()}
       ${talkProgBar(t)}
       <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px;${(TALK.msgs || []).length ? '' : 'justify-content:center'}">
-        <div style="display:flex;align-items:center;gap:8px">${avatar}<div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700">A1 · ${escH(String(t.en || t.ar || ''))}</span></div></div>
+        <div style="display:flex;align-items:center;gap:8px">${avatar}<div><b style="font-size:13px;display:block">المدرّس</b><span style="font-size:11.5px;color:var(--muted);font-weight:700;unicode-bidi:isolate">A1 · ${escH(String(t.en || t.ar || ''))}</span></div></div>
         ${(teacherLine || arText) ? `<div class="tbub">
           ${teacherLine ? `<div class="ten" dir="ltr">${escH(teacherLine)}</div>` : ''}
           ${arSay ? `<div class="tar" dir="rtl">${escH(arSay)}</div>` : ''}
@@ -20232,7 +20232,7 @@ function screenTalk() {
     </div>`;
   }
   const t = TALK.t;
-  const back = `<button style="width:40px;height:40px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
+  const back = `<button style="width:44px;height:44px;border-radius:13px;background:var(--tint-violet);color:var(--violet);display:grid;place-items:center;border:1px solid rgba(91,52,232,.18);font-family:inherit;flex:none" data-go="talk" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>`;
   const callBtn = TALK.call
     ? `<button class="btn ghost" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callend="1">إنهاء المكالمة</button>`
     : (callOK() ? `<button class="btn primary" style="height:34px;padding:0 12px;border-radius:11px;font-size:11.5px;font-weight:800;flex:none" data-callstart="1">${ico('vol', 13)} اتكلم</button>` : '');
@@ -21379,10 +21379,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.541';
+const APP_VER = '5.542';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '4a2c5c2';
+const BUILD_SHA = 'e3166a4';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
