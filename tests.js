@@ -6833,8 +6833,18 @@ check('b367: ألعاب sg/gq — البنك مستحيل يطلع خيار مش
 check('b368: الصفر بيتكتب كلام — cnt(0) مش «٠ كلمة»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/if \(N === 0\) return 'لسه ما بدأتش';/.test(src), 'cnt(0) لسه بيرجّع «٠ كلمة»');
-  assert(/S\.goal === 10 \? 'عشرة'/.test(src), 'رقاقة الهدف لسه «١٠»');
+  assert(!/S\.goal === 10 \? 'عشرة'/.test(src), 'رقاقة الهدف لسه «عشرة» — لازم ترجع «١٠»');
+  assert(!/zeroLift\(app\)/.test(src), 'zeroLift لسه شغالة');
   const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
   assert(!/\.z0lift\{[^}]*letter-spacing/.test(css), 'letter-spacing على نص عربي بيفك الوصل');
   return 'كلام بدل الصفر';
+});
+
+check('b369: شارة المستوى على سطر واحد والـplaceholder معزول', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.chip\{white-space:nowrap\}/.test(css), 'الشارة لسه بتتقسم');
+  assert(/::placeholder\{unicode-bidi:plaintext\}/.test(css), 'الـplaceholder لسه بيلخبط الاتجاه');
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/مستوى \$\{fmt\(lv\)\} من \$\{fmt\(5\)\}/.test(src), 'شارة المستوى اتغيرت من مكانها');
+  return 'nowrap + placeholder';
 });
