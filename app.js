@@ -15993,11 +15993,19 @@ function talkSend() {
   /* b70: مفيش رد محلي وهمي بعد ٢٠ ثانية — بنستنى لحد ٤٠ ث والمؤشر شغال */
   /* b76: ٢٠ ثانية وبعدها «الخدمة بطيئة» — مش رد محلي وهمي */
   /* b228: ٨ ثواني بحالة واضحة — ٢٤ ثانية صمت على زرار مش شغال أسوأ من رسالة فورية */
-  setTimeout(() => {
-    if (!TALK || done || TALK.reqSeq !== reqId) return;
-    done = true;
-    talkDown('المدرب مش متاح دلوقتي — جرّب تاني');
-  }, 8000);
+  /* b264: مهلة لكل رسالة على حدة. النجاح بيلغيها (clearTimeout)، والفشل بيتحط على الرسالة
+     نفسها — مش حالة عامة بتضرب حتى لو الرد وصل. */
+  const _mine = (TALK.msgs || []).filter((m) => m.role === 'user' && m.rid === reqId)[0];
+  if (_mine) {
+    _mine.to = setTimeout(() => {
+      if (!TALK || done || _mine.doneReply) return;
+      _mine.pending = false; _mine.failed = true;
+      TALK.err = 'المدرب مش متاح دلوقتي — جرّب تاني';
+      TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
+      TALK.busy = TALK.pending > 0;
+      render();
+    }, 8000);
+  }
   /* الدالة بترفض أي طلب فوق ٨ رسائل: system + system + ٦ = ٨ بالظبط.
      ورسالة المساعد بتحمل السؤال اللي اتسأل — قبل كده كان content = say بس، فالموديل ماكانش شايف سؤاله. */
   /* b79: ٤ رسائل تاريخ بس (دورين كاملين) — مع رسالة/رسالتين system = ٦ بالكتير في أي نداء */
@@ -16033,9 +16041,14 @@ function talkSend() {
     /* b93: الرد المقطوع بيتكمّل نداء واحد، وإلا بيتقص عند آخر جملة كاملة + «…» */
     raw = await aiComplete(raw, msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true });
     if (TALK && TALK.t && TALK.t.free) raw = await talkFreeFix(raw, msgs);
-    /* b84: رد قديم (طلب اتسبقه طلب أحدث) = يتلغى — ممنوع يعرض رد سؤال تاني */
-    if (!TALK || TALK.reqSeq !== reqId || done) return;
+    /* b264: مفيش إلغاء لرد بسبب طلب أحدث — كل رد بيتحط تحت رسالته هو (rid).
+       الإلغاء القديم (b84) كان بيرمي رد الرسالة الأولى لما المستخدم يبعت وراها بسرعة. */
+    if (!TALK || done) return;
     done = true;
+    try {
+      const _own = (TALK.msgs || []).filter((m) => m.role === 'user' && m.rid === reqId)[0];
+      if (_own) { _own.doneReply = true; _own.pending = false; if (_own.to) { clearTimeout(_own.to); _own.to = 0; } }
+    } catch (e) {}
     const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا فشل صريح — مفيش رد متألّف */
     /* b228: الموديل رجع نص من غير الرد نفسه → فشل صريح، ممنوع قالب «تمام» ياخد مكانه */
     if (!turn || turn.failed || !String(turn.say || '').trim()) {
@@ -16142,7 +16155,12 @@ function talkSend() {
     if (!_arOut) {
       try { _arOut = await talkArForQ(_q); _arScope = 'ask'; } catch (e) { failNote('مطابقة الترجمة', e); }
     }
-    talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q });
+    /* b264: سطر السؤال ليه ترجمته هو — العربي تحت كل سطر، مش سطر واحد للاتنين */
+    let _arAsk = '';
+    if (_q && _arScope === 'say') {
+      try { _arAsk = await talkArForQ(_q); } catch (e) { failNote('ترجمة السؤال', e); }
+    }
+    talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: _arAsk, arAskFor: _q });
     TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
     TALK.busy = TALK.pending > 0; render();
     if (!turn.fromJson) talkEnFix(idx);        /* رد مش JSON: محاولة إصلاح واحدة بالعقد نفسه */
@@ -16154,12 +16172,19 @@ function talkSend() {
     if (!TALK || done) return;
     done = true;
     /* b76: كل المزوّدين فشلوا → رسالة صريحة، ومفيش أي رد محلي */
-    if (!TALK || TALK.reqSeq !== reqId) return;
+    /* b264: الفشل بيتحط على الرسالة صاحبة الطلب — مش إلغاء عام لكل الطلبات */
+    try {
+      const _own = (TALK.msgs || []).filter((m) => m.role === 'user' && m.rid === reqId)[0];
+      if (_own) { _own.pending = false; _own.failed = true; if (_own.to) { clearTimeout(_own.to); _own.to = 0; } }
+    } catch (e2) {}
     try { if (typeof cloudTelemetry === 'function') cloudTelemetry('coach_down', { status: (e && e.status) || 0 }); } catch (e3) {}
     /* b84: ٥٠٣ busy = «مشغول» مش «واقف» */
     /* b100: ٤٢٩ (حد الساعة) = مشغول مش واقف */
     const _busy = (e && (e.status === 503 || e.status === 429 || e.kind === 'busy')) || /\bbusy\b|rate_limited/i.test(String((e && (e.message || e.detail)) || ''));
-    talkDown(_busy ? 'الخدمة مشغولة دلوقتي، جرّب تاني' : 'الخدمة واقفة دلوقتي');
+    TALK.err = _busy ? 'الخدمة مشغولة دلوقتي، جرّب تاني' : 'الخدمة واقفة دلوقتي';
+    TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
+    TALK.busy = TALK.pending > 0;
+    render();
   });
 }
 /* سبب الفشل الحقيقي — بدل ما المحادثة تسكت */
@@ -17845,7 +17870,7 @@ function talkInline(t) {
         const scope = (m.arScope === 'ask') ? 'ask' : 'say';
         if (ar && m.arFor != null && m.arFor !== (scope === 'ask' ? ask : say)) ar = '';
         const arSay = (ar && scope === 'say') ? ar : '';
-        const arAsk = (ar && scope === 'ask') ? ar : '';
+        const arAsk = ((ar && scope === 'ask') ? ar : '') || ((m.arAskFor == null || m.arAskFor === ask) ? String(m.arAsk || '').trim() : '');
         const arDiv = (x) => `<div dir="rtl" style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:4px;text-align:right">${escH(x)}</div>`;
         return `<div style="display:flex;flex-direction:column;gap:4px">
         <div style="background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:11px 13px;max-width:92%">
@@ -18068,13 +18093,16 @@ function chatSkinHtml(n, c) {
      لما يكون فيه سؤال، والعربي (ترجمة الرد) يطلع جنب السؤال. دلوقتي الرد سطر والسؤال سطر. */
   const teacherSay = (c.lastA && String(c.lastA.say || '').trim()) || (c.greet ? String(c.greet.en || '').trim() : '');
   const teacherAsk = (c.lastA && String(c.lastA.ask || '').trim()) || '';
-  const teacherLine = teacherSay || teacherAsk;
+  /* b264: الكارت اللي فوق كان بيعيد آخر رد (وهو أصلاً في المحادثة تحته) فبيتقري كأن الرد
+     اتحط فوق كل حاجة. الكارت بيظهر بس لما ميكونش في محادثة بعديه (يعني الترحيب). */
+  const _dupLast = !!(c.lastA && c.msgs && c.msgs.length);
+  const teacherLine = _dupLast ? '' : (teacherSay || teacherAsk);
   const _arScope = (c.lastA && c.lastA.arScope === 'ask') ? 'ask' : 'say';
   let _arOne = ((c.lastA && String(c.lastA.ar || '').trim()) || (c.greet && String(c.greet.ar || '').trim()) || '').trim();
   /* العربي مايتعرضش إلا لو مربوط بنص السطر اللي هو ترجمته */
   if (_arOne && c.lastA && c.lastA.arFor != null && c.lastA.arFor !== (_arScope === 'ask' ? teacherAsk : teacherSay)) _arOne = '';
   const arSay = (_arOne && _arScope === 'say') ? _arOne : '';
-  const arAsk = (_arOne && _arScope === 'ask') ? _arOne : '';
+  const arAsk = ((_arOne && _arScope === 'ask') ? _arOne : '') || String((c.lastA && c.lastA.arAsk) || '').trim();
   const arText = arSay || arAsk;
   const askHtml = (teacherAsk && teacherSay) ? `<div class="ten" dir="ltr" style="margin-top:6px;color:var(--violet)">${escH(teacherAsk)}</div>` : '';
   const back = c.back;
@@ -18261,7 +18289,7 @@ function screenTalk() {
     const scope = (m.arScope === 'ask') ? 'ask' : 'say';
     if (ar && m.arFor != null && m.arFor !== (scope === 'ask' ? ask : say)) ar = '';
     const arSay = (ar && scope === 'say') ? ar : '';
-    const arAsk = (ar && scope === 'ask') ? ar : '';
+    const arAsk = ((ar && scope === 'ask') ? ar : '') || ((m.arAskFor == null || m.arAskFor === ask) ? String(m.arAsk || '').trim() : '');
     if (!say && !ask && !ar) return '';
     return `<div style="display:flex;gap:8px;align-items:flex-start;justify-content:flex-end">
       ${avChip('A1', 32, true)}
@@ -18343,10 +18371,10 @@ function screenTalk() {
   /* ===== أ · شات كامل: الرسايل بتاخد الشاشة وبتسكرول، وشريط تحت ثابت ===== */
   /* b143: خمس أشكال للمحادثة — بتشتغل لما ?chat=1..5 أو S.chatStyle */
   const _cs = chatSkin();
-  /* b143: الكارت/الهيدر بيوري آخر سؤال — فمش بنكرره في الفقاعات */
-  const _skinMsgs = (() => { const arr = TALK.msgs.slice(); for (let i = arr.length - 1; i >= 0; i--) { if (arr[i].role === 'assistant') { arr.splice(i, 1); break; } } return arr; })();
-  const _skinBubbles = _skinMsgs.map((m) => (m.role === 'user' ? userOf(m) : bubbleOf(m))).join('');
-  if (_cs) return chatSkinHtml(_cs, { t: t, back: back, bubbles: _skinBubbles, busyHtml: busyHtml, greet: greetHtml ? talkGreet(t) : null, lastA: lastA, inputBar: inputBar, tail: tail, help: chatHelp(t) });
+  /* b264: المحادثة هي المصدر الوحيد — كان بيشيل آخر رد من الفقاعات ويحطه كارت فوق،
+     فالرد يبان فوق الرسايل والرسالة الأخيرة تختفي من مكانها. الكارت اتشال خلاص. */
+  const _skinBubbles = TALK.msgs.map((m) => (m.role === 'user' ? userOf(m) : bubbleOf(m))).join('');
+  if (_cs) return chatSkinHtml(_cs, { t: t, back: back, bubbles: _skinBubbles, busyHtml: busyHtml, greet: greetHtml ? talkGreet(t) : null, lastA: null, inputBar: inputBar, tail: tail, help: chatHelp(t) });
   if (skin === 'a') return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:0">
     ${head}${wordsBox}
     ${TALK.call ? callBar() : ''}
@@ -19385,7 +19413,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.537';
+const APP_VER = '5.538';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

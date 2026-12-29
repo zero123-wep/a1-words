@@ -3634,15 +3634,18 @@ check('b81: التلات دوال provider — ملف واحد بدون import �
   return '٣ دوال · ملف واحد';
 });
 
-check('b84: معرّف لكل طلب — الرد القديم بيتلغي، و٥٠٣ busy ليها رسالتها', () => {
+check('b264: معرّف لكل طلب — كل رد بيروح لرسالته، ومفيش إلغاء بسبب طلب أحدث', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const g = src.slice(src.indexOf('function talkSend('), src.indexOf('function talkLangLine('));
   assert(/const reqId = \(TALK\.reqSeq = \(TALK\.reqSeq \|\| 0\) \+ 1\)/.test(g), 'مفيش معرّف للطلب');
-  assert(g.indexOf('TALK.reqSeq !== reqId || done') >= 0, 'الرد القديم مش بيتلغي');
-  assert(g.indexOf("TALK.reqSeq !== reqId") >= 0 && (g.match(/reqId/g) || []).length >= 4, 'حارس المعرّف مش على كل المسارات');
+  /* b264: الإلغاء القديم هو اللي كان بيرمي رد الرسالة الأولى في الإرسال السريع */
+  assert(g.indexOf('TALK.reqSeq !== reqId') < 0, 'الإلغاء القديم لسه بيرمي الردود');
+  assert(/talkAttachReply\(reqId,/.test(src), 'الرد مش بيتحط تحت رسالته');
+  assert(/function talkAttachReply\(/.test(src) && /arr\.splice\(at \+ 1, 0, msg\)/.test(src), 'الإدراج مش بعد رسالته');
+  assert(/_mine\.to = setTimeout/.test(g) && /clearTimeout\(_own\.to\)/.test(g), 'المهلة مش لكل رسالة ومش بتتلغي');
   assert(/الخدمة مشغولة دلوقتي، جرّب تاني/.test(src), 'رسالة «مشغول» مش موجودة');
   assert(/}, 8000\);/.test(g), 'تايم آوت الشاشة مش ٨ ثواني');
-  return 'reqId + busy';
+  return 'rid + attach + مهلة لكل رسالة';
 });
 
 check('b85: الـTTS بينطق الرد + السؤال بالترتيب، وممنوع كلام عن نفسه', () => {
@@ -6017,7 +6020,9 @@ check('b229/٦٧: كارت المدرّس بيعرض الرد والسؤال —
   const i = src.indexOf('function chatSkinHtml(');
   const fn = src.slice(i, i + 9000);
   assert(fn.indexOf("const teacherSay = (c.lastA && String(c.lastA.say || '').trim())") >= 0, 'الرد مش بياخد الأولوية');
-  assert(fn.indexOf('const teacherLine = teacherSay || teacherAsk;') >= 0, 'ترتيب الرد/السؤال غلط');
+  /* b264: الكارت مابيظهرش لما يكون فيه محادثة تحته — كان بيعيد آخر رد فوق كل حاجة */
+  assert(fn.indexOf('const _dupLast = !!(c.lastA && c.msgs && c.msgs.length);') >= 0, 'شرط عدم التكرار مش موجود');
+  assert(fn.indexOf("const teacherLine = _dupLast ? '' : (teacherSay || teacherAsk);") >= 0, 'ترتيب الرد/السؤال غلط أو الكارت لسه بيتكرر');
   assert(fn.indexOf("(c.lastA.ask || c.lastA.say)") < 0, 'لسه بيعرض السؤال بدل الرد');
   assert(fn.indexOf('arHtml') < 0, 'لسه بيرسم العربي في مكان واحد مش مربوط بالسطر');
   assert(fn.indexOf('c.lastA.arFor !== (_arScope') >= 0, 'العربي مش بيتحقق من الربط');
