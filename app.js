@@ -185,6 +185,31 @@ function digitFloor(root) {
     return n;
   } catch (e) { return 0; }
 }
+/* b367: الصفر العربي نقطة بطبيعته — بيختفي على الخط الصغير أو الرفيع.
+   أي عنصر نصه فيه «٠» ومقاسه < ١٦px بيتكبّر شوية ويتقل عشان النقطة تبان. */
+function zeroLift(root) {
+  try {
+    if (!root || typeof document === 'undefined' || !document.createTreeWalker) return 0;
+    const w = document.createTreeWalker(root, 4 /* SHOW_TEXT */, null);
+    const hits = [];
+    let t;
+    while ((t = w.nextNode())) {
+      const v = t.nodeValue;
+      if (!v || v.indexOf('\u0660') < 0) continue;
+      const pe = t.parentElement;
+      if (!pe || !pe.classList || pe.classList.contains('z0lift')) continue;
+      hits.push(pe);
+    }
+    let n = 0;
+    hits.forEach((el) => {
+      try {
+        const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+        if (!fs || fs < 16) { el.classList.add('z0lift'); n++; }
+      } catch (e) {}
+    });
+    return n;
+  } catch (e) { return 0; }
+}
 function allDigitsLatin(root) {
   try {
     if (!root || !root.ownerDocument || !root.ownerDocument.createTreeWalker) return 0;
@@ -1541,7 +1566,20 @@ document.addEventListener('click', (e) => {
   if ((b = e.target.closest('[data-blgo]'))) {
     const id = (route && route.id) || 'reading-1';
     const at = +b.dataset.blgo;
-    if (at >= 0) { go('bl', { id: id, at: at }); }
+    /* b366: التقدّم كان مش بيتسجل خالص — blTouch مكانش بيتنادى من أي مكان في الواجهة */
+    if (at >= 0) { try { blTouch(id, at); } catch (e1) {} go('bl', { id: id, at: at }); }
+    return;
+  }
+  /* b366: زرار «خلصت — الحلقة الجاية» بيسجّل آخر لوحة قبل ما ينتقل */
+  if ((b = e.target.closest('[data-bldone]'))) {
+    const _did = String(b.dataset.bldone || '');
+    try {
+      const _dn = (typeof bookPanels === 'function') ? bookPanels(_did).length : 0;
+      blTouch(_did, Math.max(0, _dn - 1));
+    } catch (e2) {}
+    const _dnx = String(b.dataset.bldnext || '');
+    if (_dnx) { goPath('bl/' + _dnx); return; }
+    go('home');
     return;
   }
   /* b306: «رجوع» كان بيطلّع الطالب بره الحلقة للرئيسية — بقى يرجّع خطوة واحدة جوه الحلقة */
@@ -1706,6 +1744,8 @@ function runGo(r) {
   if (r.kind === 'lesson') return go('lessonrun', { id: r.lesson });
   if (r.kind === 'drill') return go('drill', { k: r.sk, lvl: r.lvl });
   if (r.kind === 'daily') return go('daily');
+  /* b366: RUN.kind='review' مكانش ليها حالة هنا — زر «كمّل جلستك» كان بيروح الرئيسية من غير أي حركة */
+  if (r.kind === 'review') return go(r.src === 'new' ? 'newwords' : r.src === 'book' ? 'bookrun' : 'review');
   return go('home');
 }
 function runResumeCard() {
@@ -5578,7 +5618,9 @@ let RUN = null;
 const RUNKEY = 'a1_run_v2';
 function runRouteName(r) {
   if (!r) return 'home';
-  return r.kind === 'daily' ? 'daily' : r.kind === 'test' ? 'test' : r.kind === 'drill' ? 'drill' : 'lessonrun';
+  /* b366: نفس إصلاح runGo — الجلسة الموقوفة لازم ترجع لراوت بتاعها */
+  return r.kind === 'daily' ? 'daily' : r.kind === 'test' ? 'test' : r.kind === 'drill' ? 'drill'
+    : r.kind === 'review' ? (r.src === 'new' ? 'newwords' : r.src === 'book' ? 'bookrun' : 'review') : 'lessonrun';
 }
 let RUN_SAVE_T = 0;
 function saveRunSoon() {
@@ -7014,6 +7056,13 @@ function blTitle(id) {
   t = t || String(L.title || '').trim();
   return t || ('حلقة ' + fmt(Number(L.n) || 0));
 }
+/* b366: الواو العربي جوه عنوان فيه لاتيني كان بيتعرض «g» لأن الخط اللاتيني بياخد الحرف.
+   كل مقطع لاتيني في span.en، والواو تفضل في سياق عربي بخط Cairo. */
+function blTitleHtml(id) {
+  /* b367: فصل الـspan كسر المسافات والأقواس (bidi). الخط Cairo فيه عربي ولاتيني،
+     فالعنوان بيتعرض نص واحد كامل — والواو اللاتيني القديم اتشال من الداتا نفسها. */
+  return escH(blTitle(id));
+}
 /* b357: رقم واحد لكل حلقة — الشاشة والمجموع بيقروا نفس الدالة، فالمجموع = مجموع الصفوف */
 function lessonCounts(id) {
   const L = bookLesson(id) || {};
@@ -7079,7 +7128,7 @@ function screenCourses() {
             <b style="font-size:15px;display:block">${c.name}</b>
             <span class="kbd" style="font-size:12px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')} · ${cnt(st.ex, 'q')}</span>
             <span class="wbar" style="margin-top:6px"><i style="width:${p2}%;background:var(--violet)"></i></span>
-            <span class="kbd" style="font-size:12px;margin-top:4px;display:block">التالي: ${escH(blTitle(st.next))}</span>
+            <span class="kbd" style="font-size:12px;margin-top:4px;display:block">التالي: ${blTitleHtml(st.next)}</span>
           </span>
           ${ico('chev', 14)}
         </button>`;
@@ -7098,7 +7147,7 @@ function screenCourse(key) {
     const done = blDone(id);
     return `<button type="button" class="card" data-go="bl/${id}/0" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:12px;margin-top:8px;font-family:inherit;color:var(--ink);cursor:pointer">
       <span class="kbd" style="font-size:13px;min-width:28px">${fmt(Number(L.n) || 0)}</span>
-      <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${escH(blTitle(id))}</b>
+      <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${blTitleHtml(id)}</b>
         <span class="kbd" style="font-size:12px">${lessonCounts(id).words ? cnt(lessonCounts(id).words, 'word') : ''}${lessonCounts(id).ex ? ' · ' + cnt(lessonCounts(id).ex, 'q') : ''}</span></span>
       ${done ? `<span class="kbd" style="color:var(--mint);font-size:13px">خلصت ✓</span>` : ''}
       ${ico('chev', 14)}
@@ -7107,12 +7156,12 @@ function screenCourse(key) {
   return `<div class="screen"><div class="md">
     <div class="between" style="margin-bottom:8px">
       <button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button>
-      <span class="kbd" style="white-space:nowrap;flex:none">${fmt(st.done)} من ${fmt(st.n)}</span>
+      <span class="kbd" style="white-space:nowrap;flex:none">${st.done ? fmt(st.done) + ' من ' + fmt(st.n) : 'لسه ما بدأتش · ' + fmt(st.n)}</span>
     </div>
     <p class="h1" style="font-size:20px">${c.name}</p>
     <p class="sub" style="margin-top:4px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')} · ${cnt(st.ex, 'q')}</p>
     <div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>
-    <button class="btn primary full" data-go="bl/${st.next}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} التالي: ${escH(blTitle(st.next))}</button>
+    <button class="btn primary full" data-go="bl/${st.next}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} التالي: ${blTitleHtml(st.next)}</button>
     <div class="sect" style="margin:16px 0 4px"><span class="st">كل الحلقات</span><span class="kbd">${cnt(st.n, 'lesson')}</span></div>
     ${st.ids.map(epRow).join('')}
   </div></div>`;
@@ -14088,7 +14137,7 @@ function screenBookLesson(id, at) {
     <div class="bhead">
       <button class="bback" data-blback="1" aria-label="رجوع">${ico('chev', 18, 'transform:scaleX(-1)')}</button>
       <div style="flex:1;min-width:0;text-align:right">
-        <div class="bh1">${escH(blTitle(id))}</div>
+        <div class="bh1">${blTitleHtml(id)}</div>
         <div class="kbd" style="font-size:12px">${escH(L.course || '')} · حلقة ${fmt(L.n || 1)}${L.exam ? ' · امتحان' : ''}</div>
         ${String(p.title_ar || '').trim() ? `<div class="bsub">${escH(p.title_ar)}</div>` : ''}
       </div>
@@ -14103,8 +14152,8 @@ function screenBookLesson(id, at) {
       <button class="bbtn ghost" data-blgo="${i - 1}" ${i === 0 ? 'disabled' : ''}>السابق</button>
       ${i >= panels.length - 1
         ? (_nextId
-          ? `<button class="bbtn primary" data-go="bl/${escH(_nextId)}">خلصت — الحلقة الجاية</button>`
-          : `<button class="bbtn primary" data-go="home">خلصت — رجوع للرئيسية</button>`)
+          ? `<button class="bbtn primary" data-bldone="${escH(id)}" data-bldnext="${escH(_nextId)}">خلصت — الحلقة الجاية</button>`
+          : `<button class="bbtn primary" data-bldone="${escH(id)}">خلصت — رجوع للرئيسية</button>`)
         : `<button class="bbtn primary" data-blgo="${i + 1}">التالي</button>`}
     </div>
   </div></div>`;
@@ -16745,6 +16794,37 @@ function sttRecordFallback(tok) {
 
 /* ---- محادثة A1 ---- */
 let TALK = null;
+/* b367: المحادثة كانت في الذاكرة بس — قفل وافتح = اختفت. بقت محفوظة زي التقدّم. */
+const TALK_SAVE_KEY = 'a1_talk_v1';
+function talkSaveKeyOf(t) { return (t && t.free) ? 'free' : String((t && t.id) || 'topic'); }
+function talkSaveMsgs() {
+  try {
+    if (!TALK || !TALK.msgs || !TALK.msgs.length) return;
+    const all = JSON.parse(localStorage.getItem(TALK_SAVE_KEY) || '{}') || {};
+    all[talkSaveKeyOf(TALK.t)] = {
+      t: TALK.t || null,
+      msgs: TALK.msgs.slice(-60).map((m) => ({ role: m.role, content: m.content, ar: m.ar, fix: m.fix, whyFix: m.whyFix, ask: m.ask, rid: m.rid })),
+      end: TALK.end || null,
+      at: Date.now()
+    };
+    const ks = Object.keys(all).sort((a, b) => (all[b].at || 0) - (all[a].at || 0)).slice(0, 8);
+    const out = {};
+    ks.forEach((k) => { out[k] = all[k]; });
+    localStorage.setItem(TALK_SAVE_KEY, JSON.stringify(out));
+  } catch (e) {}
+}
+function talkRestoreMsgs(T) {
+  try {
+    const all = JSON.parse(localStorage.getItem(TALK_SAVE_KEY) || '{}') || {};
+    const r = all[talkSaveKeyOf(T && T.t)];
+    if (r && Array.isArray(r.msgs) && r.msgs.length) {
+      T.msgs = r.msgs.map((m) => ({ ...m, pending: false, busy: false }));
+      if (r.end) T.end = r.end;
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
 let TALK_NEW_TMR = null;   /* b95: مهلة زرار «موضوع جديد» */
 /* حالة تجهيز كل موقف كلام: مفيش «جاري» أبدية — يا نجح يا رسالة وزر إعادة */
 let TALK_GEN = {};
@@ -17503,7 +17583,8 @@ function talkSend() {
       const _n = (s2) => String(s2 || '').toLowerCase().replace(/[\s.!?,;:،…]+/g, ' ').trim();
       if (_fx && /[A-Za-z]/.test(_fx) && _n(_fx) !== _n(txt) && TALK && TALK.msgs) {
         for (let _i = TALK.msgs.length - 1; _i >= 0; _i--) {
-          if (TALK.msgs[_i] && TALK.msgs[_i].role === 'user') {
+          /* b367: التصحيح كان بيربط بآخر رسالة مستخدم — بقى بيربط بـrid الطلب نفسه */
+          if (TALK.msgs[_i] && TALK.msgs[_i].role === 'user' && (reqId == null || TALK.msgs[_i].rid === reqId)) {
             TALK.msgs[_i].fix = _fx.slice(0, 140);
             TALK.msgs[_i].whyFix = String(talkWhyFinal(_fp && _fp.why, txt, _fx));
             /* b98: فيه تصحيح ⇒ الحكم الداخلي غلط، مهما قال الموديل */
@@ -19692,6 +19773,8 @@ function chatSkinHtml(n, c) {
 }
 
 function screenTalk() {
+  /* b367: استرجاع المحادثة أول مرة، وحفظها مع كل رسم */
+  try { if (TALK && !TALK.rs) { talkRestoreMsgs(TALK); TALK.rs = 1; } talkSaveMsgs(); } catch (e0) {}
   /* b34: أي حالة فشل قديمة من نسخة سابقة تتمسح — الكارت يترجع طبيعي */
   try {
     Object.keys(TALK_GEN || {}).forEach((k) => { if (TALK_GEN[k] && TALK_GEN[k].st === 'fail') delete TALK_GEN[k]; });
@@ -20898,7 +20981,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.637';
+const APP_VER = '5.642';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20969,7 +21052,8 @@ function parseHash(hIn) {
   if (h.startsWith('word/')) return { name: 'words' };
   if (h === 'word') return { name: 'words' };
   /* 38: روابط قديمة كانت بتطلع «الصفحة دي مش موجودة» — بتروح لمكانها الحقيقي */
-  if (h === 'mistakes' || h === 'mistake') return { name: 'book' };
+  /* b366: #/errors كان ٤٠٤ — ده دفتر الأخطاء */
+  if (h === 'mistakes' || h === 'mistake' || h === 'errors' || h === 'error') return { name: 'book' };
   if (h === 'phrases' || h === 'phrase') return { name: 'sent' };
   if (h.startsWith('topic/')) return { name: 'topic', topic: h.slice(6) };
   if (h.startsWith('u/')) return { name: 'unit', n: +h.slice(2) || 1 };
@@ -21176,6 +21260,7 @@ function renderCore() {
   try { isolateNums(app); } catch (e) { failNote('عزل الأرقام', e); }
   /* b190: أرضية مقاس لأي رقم في ليبل صغير */
   try { digitFloor(app); } catch (e) { failNote('مقاس الأرقام', e); }
+  try { zeroLift(app); } catch (e) { failNote('الصفر العربي', e); }
   app.classList.toggle('still', sameRoute);
   bind();
   if (_foc) {
@@ -22081,6 +22166,8 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       toast('اتمسح، نبدأ من جديد'); go('home');
       /* المسح المحلي لوحده مش كفاية: الـpull بيرجّع الصفوف من السحابة.
          بنمسح السحابة كمان، ولو فشل بنقول للمستخدم بصراحة. */
+      /* b367: resetAt محليًا فورًا — لو مسح السحابة فشل، الجهاز ده مايسحبش صفوف قديمة تاني */
+      try { S.resetAt = Date.now(); save(); } catch (e) {}
       if (typeof cloudWipeAll === 'function') {
         cloudWipeAll().then((r) => {
           /* reset_at لازم يتحفظ محليًا — من غيره الجهاز اللي مسح بيسحب بياناته القديمة تاني */
@@ -22088,15 +22175,35 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
             const at = Date.parse((r && r.resetAt) || 0) || 0;
             if (at) { S.resetAt = at; save(); }
           } catch (e) {}
-          if (r && r.ok) toast('اتمسح من السحابة كمان');
-          else toast('اتمسح من الجهاز — والسحابة هتتمسح لوحدها أول ما الشبكة ترجع');
-        }).catch(() => toast('اتمسح من الجهاز — مسح السحابة ماحصلش. افتح التطبيق تاني وكرر المسح'));
+          if (r && r.ok) { try { S.resetPending = 0; save(); } catch (e) {} toast('اتمسح من السحابة كمان'); }
+          else {
+            /* b367: ممنوع وعد كاذب — المسح السحابي فشل، فبنقولها صريح وبنعيد المحاولة لوحدنا */
+            try { S.resetPending = 1; save(); } catch (e) {}
+            toast('اتمسح من الجهاز — مسح السحابة لسه. هنعيد المحاولة أول ما الشبكة ترجع');
+          }
+        }).catch(() => {
+          try { S.resetPending = 1; save(); } catch (e) {}
+          toast('اتمسح من الجهاز — مسح السحابة لسه. هنعيد المحاولة أول ما الشبكة ترجع');
+        });
       }
     }
   });
 }
 
 /* ---------- boot ---------- */
+/* b367: لو مسح السحابة فشل قبل كده، بنعيده في أول إقلاع قبل أي سحب */
+try {
+  if (S && S.resetPending && typeof cloudWipeAll === 'function' && typeof CloudAuth !== 'undefined' && CloudAuth.session && CloudAuth.session()) {
+    cloudWipeAll().then((r) => {
+      if (r && r.ok) {
+        S.resetPending = 0;
+        const at = Date.parse((r && r.resetAt) || 0) || 0;
+        if (at) S.resetAt = Math.max(Number(S.resetAt || 0), at);
+        save();
+      }
+    }).catch(() => {});
+  }
+} catch (e) {}
 applyTheme();
 const _render = render;
 /* ⚠️ render ممنوع ينادي الموديل — أي توليد هنا بيولّد نداء مع كل رسمة. */

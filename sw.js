@@ -1,5 +1,5 @@
-const CACHE = 'a1w-v5.637-d916027c';
-const ASSETS = 'd916027c';
+const CACHE = 'a1w-v5.642-eed1c79a';
+const ASSETS = 'eed1c79a';
 const SHELL = ['./', './data.js?v=' + ASSETS, './app.bundle.js?v=' + ASSETS, './manifest.webmanifest', './topicq.json', './talklib.json', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   /* b161: النسخة الجديدة تاخد المكان فورًا — مفيش SW مستني التاب يتقفل */
@@ -26,7 +26,20 @@ self.addEventListener('fetch', (e) => {
   const nav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(nav ? './' : req);
+    /* b366: الصفحة كانت كاش-أولًا للأبد — المستخدم يقعد على نسخة قديمة من غير ما يعرف.
+       التنقّل بقى شبكة-أولًا والكاش بديل لما الشبكة تفشل. */
+    if (nav) {
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.status === 200) { const c = res.clone(); try { e.waitUntil(cache.put('./', c)); } catch (err) {} }
+        return res;
+      } catch (err) {
+        const hit = await cache.match('./');
+        if (hit) return hit;
+        throw err;
+      }
+    }
+    const hit = await cache.match(req);
     if (hit) {
       /* تحديث هادي في الخلفية للأصول (مش للصفحة) — الفتحة الجاية تلاقيه محدّث */
       if (!nav) { try { e.waitUntil(fetch(req).then((r) => { if (r && r.status === 200) return cache.put(req, r.clone()); }).catch(() => {})); } catch (err) {} }

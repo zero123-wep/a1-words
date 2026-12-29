@@ -988,8 +988,14 @@ function gzGapItems() {
   /* أي بند فيه فراغ (___ أو .....) وإجابة — القاعدة في سياق */
   if (!GZD.gap) {
     const all = gzBookExercises();
-    GZD.gap = all.filter((x) => /_{2,}|\.{3,}|…/.test(x.q));
-    if (GZD.gap.length < 8) GZD.gap = all;
+    /* b367: ٥٤ من ٧٠١ بند إجابتهم «is a doctor» والخيارات is/are — الصح بيتحسب غلط.
+       البنك بقى بنود إجابتها كلمة واحدة وخياراتها كلها كلمات. */
+    const one = (x) => !/\s/.test(String(x == null ? '' : x).trim());
+    const gaps = all.filter((x) => /_{2,}|\.{3,}|…/.test(x.q));
+    let out = gaps.filter((x) => one(x.ans) && (x.opts || []).every(one));
+    if (out.length < 8) out = gaps.filter((x) => (x.opts || []).some((o) => String(o).trim() === String(x.ans).trim()));
+    if (out.length < 8) out = gaps;
+    GZD.gap = out;
   }
   return GZD.gap;
 }
@@ -1023,7 +1029,16 @@ function gzReadItems() {
 }
 function gzSkillPool(k) {
   const g = GAMES[k] || {};
-  if (k === 'gq') return gzGrammarItems();
+  /* b367: ٥ من ٥٣٥ بند في «القاعدة بسرعة» إجابتهم جملة كاملة مش خيار — بتغلّط وانت صح.
+     البنك بقى: الإجابة موجودة في الخيارات، والخيارات كلمة أو اتنين. */
+  if (k === 'gq') {
+    const one = (x) => !/\s/.test(String(x == null ? '' : x).trim());
+    const all = gzGrammarItems();
+    const inOpts = (x) => Array.isArray(x.opts) && x.opts.some((o) => String(o).trim() === String(x.ans).trim());
+    let out = all.filter((x) => inOpts(x) && one(x.ans) && x.opts.every(one));
+    if (out.length < 8) out = all.filter(inOpts);
+    return out;
+  }
   if (k === 'ord') return gzOrderItems();
   if (k === 'rd') return gzReadItems();
   if (k === 'ls') return gameSentencePool();
@@ -1141,11 +1156,13 @@ function gzSkillNext() {
       const o = document.getElementById('gorder');
       if (o) o.textContent = GZ.build.join(' ');
       const t = document.getElementById('gtiles2');
-      if (t) t.querySelectorAll('[data-gzw]').forEach((b) => { b.disabled = GZ.build.indexOf(b.textContent) >= 0; b.style.opacity = b.disabled ? '.35' : '1'; });
+      /* b367: القفل كان بالنص — كلمة مكرّرة كانت بتقفل التانية وتبقى الجملة مستحيلة.
+         القفل بقى برقم الكارت (data-gzw) اللي اتاخد. */
+      if (t) t.querySelectorAll('[data-gzw]').forEach((b) => { const used = (GZ.used || []).indexOf(Number(b.getAttribute('data-gzw'))) >= 0; b.disabled = used; b.style.opacity = used ? '.35' : '1'; });
       if (GZ.build.length === words.length) gzSkillAnswer(GZ.build.join(' ') === words.join(' '), GZ.build.join(' '), null);
     };
-    box.querySelectorAll('[data-gzw]').forEach((b) => b.addEventListener('click', () => { if (!GZ.answered) { GZ.build.push(b.textContent); draw(); } }));
-    GZ.reset = () => { GZ.build = []; draw(); };
+    box.querySelectorAll('[data-gzw]').forEach((b) => b.addEventListener('click', () => { if (!GZ.answered) { GZ.used = GZ.used || []; GZ.used.push(Number(b.getAttribute('data-gzw'))); GZ.build.push(b.textContent); draw(); } }));
+    GZ.reset = () => { GZ.build = []; GZ.used = []; draw(); };
   } else if (k === 'rd') {
     /* b354: سؤال فهم حقيقي من readingq.json (٢٤ قصة × ٣ أسئلة) */
     const rqMap = (typeof RQ !== 'undefined' && RQ) ? RQ : null;

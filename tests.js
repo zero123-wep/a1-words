@@ -4167,7 +4167,11 @@ check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () 
      الصفحة نفسها بتتخزن كـ'./' وقت التثبيت، وapp.bundle.js/data.js برقم هاش. */
   assert(s.indexOf('nav_timeout') < 0, 'لسه فيه مهلة شبكة للتنقّل (اتشالت في b347)');
   assert(s.indexOf("cache: 'no-store'") < 0 || s.indexOf("fetch(req, { cache: 'no-store' })") >= 0, 'لسه فيه no-store على التنقّل');
-  assert(s.indexOf("caches.open(CACHE)") >= 0 && s.indexOf("cache.match(nav ? './' : req)") >= 0, 'التنقّل مش كاش أولًا');
+  /* b366: العقد اتغيّر تاني بقرار من المالك — المستخدم كان بيقعد على نسخة قديمة من غير ما يعرف.
+     التنقّل بقى شبكة-أولًا (no-store) والكاش بديل لما الشبكة تفشل. الأصول لسه كاش أولًا. */
+  assert(s.indexOf("if (nav) {") >= 0 && s.indexOf("fetch(req, { cache: 'no-store' })") >= 0, 'التنقّل مش شبكة أولًا');
+  assert(s.indexOf("const hit = await cache.match('./');") >= 0, 'مفيش بديل من الكاش لما الشبكة تفشل');
+  assert(s.indexOf("const hit = await cache.match(req);") >= 0, 'الأصول مش كاش أولًا');
   assert(s.indexOf('clients.claim') >= 0, '١٣ مفيش clients.claim (b161 مطلوب)');
   assert(c.indexOf("toast('المتصفح مش بيسمح بحفظ الجلسة')") >= 0 && c.indexOf('if (!ok) { try { if (typeof toast') >= 0, '١٤ فشل الجلسة مكتوم');
   assert(c.indexOf("window.addEventListener('online', () => { kick(); });") >= 0, '١٥ كيك مزدوج');
@@ -6746,4 +6750,82 @@ check('b357: أرقام المسار = مجموع صفوف حلقاته بالح
   });
   assert(!bad.length, 'المجموع مش مجموع الحلقات — ' + bad.join(' · '));
   return '٦ مسارات: المجموع = مجموع الحلقات';
+});
+
+/* ---------- b366 ---------- */
+check('b366: التقدّم بيتسجل — blTouch بتتنادى من الواجهة مش معرّفة وبس', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const calls = src.split('blTouch(').length - 1;
+  assert(calls >= 3, 'blTouch مستدعاة ' + calls + ' مرة بس (التعريف + ٢ نداء مطلوبين)');
+  assert(/data-bldone="/.test(src), 'زرار «خلصت» مش بيمرّر رقم الحلقة');
+  assert(/closest\('\[data-bldone\]'\)/.test(src), 'مفيش هاندلر لزرار «خلصت»');
+  return 'blTouch: ' + calls + ' موضع';
+});
+
+check('b366: «كمّل جلستك» — runGo وrunRouteName عارفين kind=review', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const go = src.slice(src.indexOf('function runGo('), src.indexOf('function runGo(') + 700);
+  assert(/r\.kind === 'review'\)\s*return go\(/.test(go), 'runGo مفيهاش حالة review');
+  const rn = src.slice(src.indexOf('function runRouteName('), src.indexOf('function runRouteName(') + 500);
+  assert(/'bookrun'/.test(rn), 'runRouteName مش بترجّع bookrun للمراجعة');
+  return 'review → bookrun/newwords/review';
+});
+
+check('b366: التنقّل في sw.js شبكة-أولًا (مش كاش للأبد)', () => {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert(/if \(nav\) \{[\s\S]{0,220}fetch\(req, \{ cache: 'no-store' \}\)/.test(sw), 'الصفحة لسه كاش-أولًا');
+  assert(/cache\.match\('\.\/'\)/.test(sw), 'مفيش بديل من الكاش لما الشبكة تفشل');
+  return 'nav: شبكة ثم كاش';
+});
+
+check('b366: الـ٩٢ عنوان — مفيش واو بين كلمتين لاتيني، والعرض بيفصل المقاطع', () => {
+  const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'titles.json'), 'utf8'));
+  const keys = Object.keys(T);
+  assert(keys.length === 92, 'العناوين ' + keys.length + ' مش ٩٢');
+  const empty = keys.filter((k) => !String(T[k] || '').trim());
+  assert(!empty.length, 'عناوين فاضية: ' + empty.join(','));
+  const waw = keys.filter((k) => /[A-Za-z]\s*[\u0648]\s*[A-Za-z]/.test(String(T[k])));
+  assert(!waw.length, 'واو بين لاتيني: ' + waw.join(','));
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function blTitleHtml\(/.test(src), 'مفيش blTitleHtml');
+  const used = src.split('blTitleHtml(').length - 1;
+  assert(used >= 5, 'blTitleHtml مستخدمة ' + used + ' مرة (٤ مواضع عرض مطلوبة)');
+  return '٩٢ عنوان · ٤ مواضع عرض';
+});
+
+check('b366: #/errors بيوصل دفتر الأخطاء مش 404', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/h === 'errors' \|\| h === 'error'\) return \{ name: 'book' \}/.test(src), '#/errors لسه ٤٠٤');
+  return 'errors → book';
+});
+
+check('b367: المحادثة بتتحفظ وبتترجع، والتصحيح بيرتبط برسالة صاحبها', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/const TALK_SAVE_KEY = 'a1_talk_v1'/.test(src), 'مفيش مفتاح حفظ للمحادثة');
+  assert(/function talkSaveMsgs\(/.test(src) && /function talkRestoreMsgs\(/.test(src), 'مفيش حفظ/استرجاع');
+  assert(/talkRestoreMsgs\(TALK\)/.test(src), 'الاسترجاع مش موصول بشاشة المحادثة');
+  assert(/TALK\.msgs\[_i\]\.rid === reqId/.test(src), 'التصحيح لسه بيربط بآخر رسالة');
+  return 'حفظ + rid';
+});
+
+check('b367: مسح التقدم بيثبت — resetAt محلي قبل السحابة وإعادة محاولة لو فشلت', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf("'#resetBtn'");
+  assert(i > 0, 'مفيش زرار المسح');
+  const seg = src.slice(i, i + 2600);
+  assert(/S\.resetAt = Date\.now\(\); save\(\)/.test(seg), 'resetAt مش بيتحفظ محليًا قبل السحابة');
+  assert(/S\.resetPending = 1/.test(seg), 'مفيش علامة إن المسح السحابي فشل');
+  assert(/if \(S && S\.resetPending/.test(src), 'مفيش إعادة محاولة في الإقلاع');
+  const cl = fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8');
+  assert(/reset_atM/.test(cl) || /resetAtM/.test(cl), 'pull مش بيحترم resetAt');
+  return 'resetAt + resetPending';
+});
+
+check('b367: ألعاب sg/gq — البنك مستحيل يطلع خيار مش موجود، وord بيقفل بالمكان', () => {
+  const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+  assert(/one\(x\.ans\) && \(x\.opts \|\| \[\]\)\.every\(one\)/.test(g), 'فلتر sg مش موجود');
+  assert(/inOpts\(x\) && one\(x\.ans\)/.test(g), 'فلتر gq مش موجود');
+  assert(/\(GZ\.used \|\| \[\]\)\.indexOf\(Number\(b\.getAttribute\('data-gzw'\)\)\)/.test(g), 'ord لسه بيقفل بالنص');
+  assert(!/b\.disabled = GZ\.build\.indexOf\(b\.textContent\)/.test(g), 'السطر القديم لسه موجود');
+  return 'sg/gq/ord';
 });
