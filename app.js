@@ -9340,10 +9340,10 @@ const GENGEN = {
   'past-simple': () => pick([
     () => { const s = pick(GS), v = pick(GREG); const ok = past(v);
       return Q(`${cap(s)} ___ ${VPH[v]} yesterday. (${v})`, ok,
-        [v, v + 'ed', 'did ' + v],
+        [v, v + 'ed', 'was ' + ing2(v)],
         `ماضي ${v} = ${ok}${v === 'study' ? ' (الـ y بتتحول i)' : v === 'live' ? ' (بنشيل الـ e وبنزود d)' : ''}.`); },
     () => { const s = pick(GS), v = pick(Object.keys(IRRP)); const ok = IRRP[v];
-      return Q(`${cap(s)} ___ ${VPH[v]} last week. (${v})`, ok, [v, v + 'ed', 'did ' + v],
+      return Q(`${cap(s)} ___ ${VPH[v]} last week. (${v})`, ok, [v, v + 'ed', 'was ' + ing2(v)],
         `${v} فعل شاذ، ماضيه ${ok}.`); },
     () => { const s = pick(GS), v = pick(GREG);
       return Q(`${cap(s)} ___ ${v} yesterday. (نفي)`, "didn't", ['don\'t', "doesn't", 'not'],
@@ -9477,7 +9477,7 @@ const GENGEN = {
       'مضارع مجهول = is / are + التصريف التالت.'),
     () => Q('ماضي مجهول: اختار الصح.', 'The school was built in 1990.', ['The school built in 1990.', 'The school was build in 1990.', 'The school is built in 1990.'],
       'ماضي مجهول = was / were + التصريف التالت.'),
-    () => { const p = pick(GIRR);
+    () => { const p = pick(GIRR.filter((x) => x[0] !== 'come' && x[0] !== 'go'));
       return Q(`The cake was ___ by my mother. (${p[0]})`, p[2], [p[1], p[0], p[0] + 'ed'],
         `بعد was بنستخدم التصريف التالت: ${p[2]}.`); },
     () => Q('أنهي جملة مش ينفع تتحول لمجهول؟', 'It happened yesterday.', ['The window was broken.', 'English is spoken here.', 'The house was built in 1990.'],
@@ -9493,7 +9493,7 @@ const GENGEN = {
       'can → could.'),
     () => Q('اختار الصح.', 'He told me he was busy.', ['He said me he was busy.', 'He told that he was busy.', 'He told to me he was busy.'],
       'told لازم بعدها المفعول، و said من غير مفعول.'),
-    () => Q('"I lost my keys," he said. → He said he ___ his keys.', 'had lost', ['lost', 'has lost', 'loses'],
+    () => Q('"I lost my keys," he said. → He said he ___ his keys.', 'had lost', ['had lose', 'has lost', 'loses'],
       'الماضي البسيط بيرجع ماضي تام في النقل.'),
   ]),
 
@@ -19703,7 +19703,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.550';
+const APP_VER = '5.551';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
