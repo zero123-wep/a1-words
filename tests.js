@@ -4174,8 +4174,9 @@ check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () 
   assert(s.indexOf("cache: 'no-store'") < 0 || s.indexOf("fetch(req, { cache: 'no-store' })") >= 0, 'لسه فيه no-store على التنقّل');
   /* b366: العقد اتغيّر تاني بقرار من المالك — المستخدم كان بيقعد على نسخة قديمة من غير ما يعرف.
      التنقّل بقى شبكة-أولًا (no-store) والكاش بديل لما الشبكة تفشل. الأصول لسه كاش أولًا. */
-  assert(s.indexOf("if (nav) {") >= 0 && s.indexOf("fetch(req, { cache: 'no-store' })") >= 0, 'التنقّل مش شبكة أولًا');
-  assert(s.indexOf("const hit = await cache.match('./');") >= 0, 'مفيش بديل من الكاش لما الشبكة تفشل');
+  /* b437: التنقّل بقى كاش-أولًا + تحديث خلفي (كان بينزّل الصفحة وكل أصل كل فتح) */
+  assert(s.indexOf("if (nav) {") >= 0 && s.indexOf("cache.match('./')") >= 0, 'التنقّل مش كاش أولًا');
+  assert(s.indexOf("cache.match('./')") >= 0, 'مفيش بديل من الكاش لما الشبكة تفشل');
   assert(s.indexOf("const hit = await cache.match(req);") >= 0, 'الأصول مش كاش أولًا');
   assert(s.indexOf('clients.claim') >= 0, '١٣ مفيش clients.claim (b161 مطلوب)');
   assert(c.indexOf("toast('المتصفح مش بيسمح بحفظ الجلسة')") >= 0 && c.indexOf('if (!ok) { try { if (typeof toast') >= 0, '١٤ فشل الجلسة مكتوم');
@@ -4190,7 +4191,9 @@ check('b105: الـ١٦ بند — مزامنة وشبكة وكود ميت', () 
   assert(co.indexOf('محاولة واحدة لكل مزوّد') >= 0 && co.indexOf('setTimeout(() => setTimeout') < 0, '٢٣ التكرار لسه');
   assert(a.indexOf("String(cut0).replace(/\\s+\\S*$/, '')") >= 0, '٢٤ الكلمة المقطوعة لسه');
   /* b394: التحديث الهادي بقى job متتبَّع في waitUntil واحد بره الـasync — نفس السلوك، بدون InvalidStateError */
-  assert(s.indexOf('jobs.push(fetch(req)') >= 0, '٢٥ مفيش تحديث في الخلفية للأصول');
+  /* b437: التحديث الخلفي للأصول اتشال — الأصول متسمّاة بهاش البناء، وإعادة تنزيلها كل فتح
+     كانت ٣٫٣ ميجا في الفتحة. التحديث بييجي مع اسم كاش جديد وقت التركيب. */
+  assert(s.indexOf("cache.put('./', r.clone())") >= 0, '٢٥ مفيش تحديث خلفي للصفحة');
   assert(s.indexOf('e.waitUntil(respond.then(() => Promise.all(jobs))') >= 0, '٢٥ الـjobs مش متتبَّعة في waitUntil');
   return '١٦ بند';
 });
@@ -5619,7 +5622,8 @@ check('b190/٢٢: كل رقم في ليبل صغير بيتكبّر لـ١٣px +
   assert(src.indexOf('digitFloor(app)') >= 0, 'digitFloor مش متوصّل بعد الرسم');
   assert(/fs < 13/.test(src) && src.indexOf("classList.add('numlift')") >= 0, 'الأرضية مش ١٣px');
   const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
-  assert(/\.numlift\{font-size:13px !important/.test(h), 'مفيش قاعدة .numlift في الستايل');
+  /* b437: الأرضية اتكبرت لـ١٤px — المهم إنها مش أقل من ١٣ */
+  assert(/\.numlift\{font-size:1[34]px !important/.test(h), 'مفيش قاعدة .numlift في الستايل');
   assert(src.indexOf('حصيلتي · ${fmt(saved.length)}') < 0, '«حصيلتي · ٠» لسه بتظهر');
   return 'أرضية ١٣px + صفر مخفي';
 });
@@ -6786,11 +6790,15 @@ check('b366: «كمّل جلستك» — runGo وrunRouteName عارفين kind=
   return 'review → bookrun/newwords/review';
 });
 
-check('b366: التنقّل في sw.js شبكة-أولًا (مش كاش للأبد)', () => {
+check('b366/b437: التنقّل كاش-أولًا + تحديث في الخلفية، والأصول بلا إعادة تنزيل', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert(/if \(nav\) \{[\s\S]{0,220}fetch\(req, \{ cache: 'no-store' \}\)/.test(sw), 'الصفحة لسه كاش-أولًا');
-  assert(/cache\.match\('\.\/'\)/.test(sw), 'مفيش بديل من الكاش لما الشبكة تفشل');
-  return 'nav: شبكة ثم كاش';
+  const nav = sw.slice(sw.indexOf('if (nav) {'), sw.indexOf('const hit = await cache.match(req);'));
+  assert(nav.indexOf("cache.match('./')") >= 0, 'مفيش بديل من الكاش للصفحة');
+  assert(nav.indexOf("fetch(req, { cache: 'no-store' })") >= 0, 'مفيش تحديث للصفحة');
+  const assets = sw.slice(sw.indexOf('const hit = await cache.match(req);'));
+  assert(assets.indexOf("fetch(req).then") < 0, 'لسه فيه إعادة تنزيل خلفية للأصول');
+  assert(/if \(hit\) return hit;/.test(assets), 'الأصول مش كاش-أولًا');
+  return 'الصفحة من الكاش + تحديث خلفي · الأصول من الكاش';
 });
 
 check('b366: الـ٩٢ عنوان — مفيش واو بين كلمتين لاتيني، والعرض بيفصل المقاطع', () => {

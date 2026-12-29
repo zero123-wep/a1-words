@@ -1,5 +1,5 @@
-const CACHE = 'a1w-v5.710-6df5a4f1';
-const ASSETS = '6df5a4f1';
+const CACHE = 'a1w-v5.711-5c9921ba';
+const ASSETS = '5c9921ba';
 const SHELL = ['./', './data.js?v=' + ASSETS, './app.bundle.js?v=' + ASSETS, './manifest.webmanifest', './topicq.json', './talklib.json', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   /* b161: النسخة الجديدة تاخد المكان فورًا — مفيش SW مستني التاب يتقفل */
@@ -34,22 +34,21 @@ self.addEventListener('fetch', (e) => {
     /* b366: الصفحة كانت كاش-أولًا للأبد — المستخدم يقعد على نسخة قديمة من غير ما يعرف.
        التنقّل بقى شبكة-أولًا والكاش بديل لما الشبكة تفشل. */
     if (nav) {
-      try {
-        const res = await fetch(req, { cache: 'no-store' });
-        if (res && res.status === 200) { const c = res.clone(); jobs.push(cache.put('./', c).catch(() => {})); }
-        return res;
-      } catch (err) {
-        const hit = await cache.match('./');
-        if (hit) return hit;
-        throw err;
+      /* b437: الصفحة بقت كاش-أولًا والتحديث في الخلفية — التنقّل شبكة-أولًا كان بينزّل
+         الصفحة كل فتح، والأهم إن كل أصل متخزّن كان بيتبعت له طلب تحديث كل فتح كمان. */
+      const shell = await cache.match('./');
+      if (shell) {
+        jobs.push(fetch(req, { cache: 'no-store' }).then((r) => { if (r && r.status === 200) return cache.put('./', r.clone()); }).catch(() => {}));
+        return shell;
       }
+      const res = await fetch(req, { cache: 'no-store' });
+      if (res && res.status === 200) { const c = res.clone(); jobs.push(cache.put('./', c).catch(() => {})); }
+      return res;
     }
     const hit = await cache.match(req);
-    if (hit) {
-      /* تحديث هادي في الخلفية للأصول (مش للصفحة) — الفتحة الجاية تلاقيه محدّث */
-      jobs.push(fetch(req).then((r) => { if (r && r.status === 200) return cache.put(req, r.clone()); }).catch(() => {}));
-      return hit;
-    }
+    /* b437: الأصول متسمّاة بـ?v=<هاش البناء> فمحتواها ثابت — مفيش أي إعادة تنزيل في الخلفية.
+       التحديث بيوصل لما اسم الكاش يتغيّر (بناء جديد) والـinstall بيحمّل الملفات الجديدة. */
+    if (hit) return hit;
     const res = await fetch(req, { cache: 'no-store' });
     if (res && res.status === 200) { const c = res.clone(); jobs.push(cache.put(nav ? './' : req, c).catch(() => {})); }
     return res;

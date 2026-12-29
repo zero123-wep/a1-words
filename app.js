@@ -14794,13 +14794,17 @@ function routeLessonGate(r) {
     }
     /* ٢) خطوة تمرين بعد الفيديو: نفس شرط البوابة */
     if (r.name === 'drill') {
-      try {
-        const lid = (typeof RUN !== 'undefined' && RUN && RUN.kind === 'drill') ? String(RUN.lid || '') : '';
-        if (lid && String(r.k) === String(RUN.sk) && vidGate(r.k, lid).locked) {
-          return card('🎬 اتفرّج على الفيديو الأول', 'تمرين الدرس بيفتح بعد ما تشوف فيديوه للآخر.',
-            'شوف فيديو الدرس', 'exp/' + String(r.k || '') + '/' + lid);
-        }
-      } catch (e) {}
+      /* b437: راوت التمرين ملوش وجود من غير درس. مفيش RUN أو مفيش lid = مفيش تمرين. */
+      let lid = '';
+      try { lid = (typeof RUN !== 'undefined' && RUN && RUN.kind === 'drill' && String(RUN.sk) === String(r.k)) ? String(RUN.lid || '') : ''; } catch (e) {}
+      if (!lid) {
+        return card('🎬 التمرين بيبدأ من الدرس', 'مفيش تمرين من غير درس — افتح الدرس الأول وشوف الفيديو.',
+          'روح لشاشة المهارة', 'skill/' + String(r.k || ''));
+      }
+      if (vidGate(r.k, lid).locked) {
+        return card('🎬 اتفرّج على الفيديو الأول', 'تمرين الدرس بيفتح بعد ما تشوف فيديوه للآخر.',
+          'شوف فيديو الدرس', 'exp/' + String(r.k || '') + '/' + lid);
+      }
     }
     if (r.name === 'lflow') {
       if (vidGate(r.k, r.id).locked) {
@@ -21639,7 +21643,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.710';
+const APP_VER = '5.711';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
