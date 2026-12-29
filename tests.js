@@ -6848,3 +6848,12 @@ check('b369: شارة المستوى على سطر واحد والـplaceholder 
   assert(/مستوى \$\{fmt\(lv\)\} من \$\{fmt\(5\)\}/.test(src), 'شارة المستوى اتغيرت من مكانها');
   return 'nowrap + placeholder';
 });
+
+check('b372: نص الحكم مش بينتهي برقم زيادة، وآخر زرار مش تحت التابات', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function boCleanSay\(/.test(src), 'مفيش تنضيف لنص الحكم');
+  assert(/mixHtml\(boCleanSay\(st\.say\)\)/.test(src), 'التنضيف مش مستخدم في العرض');
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.bscr \.md\{padding-bottom:calc\(var\(--navh,75px\)/.test(css), 'مفيش مساحة أمان تحت آخر كارت');
+  return 'حكم نضيف + مساحة';
+});

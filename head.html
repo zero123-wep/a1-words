@@ -130,6 +130,10 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 .en{font-family:Manrope,Inter,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
 .arx{font-family:Cairo,'Cairo',Manrope,sans-serif;unicode-bidi:isolate}
 .seg button{font-weight:800}
+/* b372: آخر زرار «صحّح» كان بيدخل ٨px تحت شريط التابات — مساحة أمان تحت آخر كارت */
+.bscr .bcard .boitem:last-child{padding-bottom:14px}
+.bscr .md{padding-bottom:calc(var(--navh,75px) + 18px)}
+
 /* b369: الشارة على سطر واحد، والـplaceholder العربي بيتعزل عن اتجاه الخانة */
 .chip{white-space:nowrap}
 input::placeholder,textarea::placeholder{unicode-bidi:plaintext}

@@ -7024,6 +7024,11 @@ const BOOK_COURSES = [
   { key: 'phonics', name: 'الصوتيات', ic: 'vol' }
 ];
 const START_KEY = 'zero';
+/* b372: نص الحكم كان بيطلع برقم زيادة في آخره («… النص يتحدث عن الطهي 2»).
+   الرقم الزايد بيتشال من العرض — رسالة الحكم لازم تنتهي بكلمة. */
+function boCleanSay(x) {
+  return String(x == null ? '' : x).replace(/[\s\u00a0]+[0-9\u0660-\u0669]{1,3}\s*$/, '').trim();
+}
 function blRec(id) { return (S.blp && S.blp[id]) || null; }
 function blDone(id) { const r = blRec(id); return !!(r && r.d); }
 function blTouch(id, at) {
@@ -13806,7 +13811,7 @@ function bookPanelBody(L, panel, n, id) {
       const hintBtn = (_hint && !_hintOn && !_pick) ? `<button class="bbtn ghost" data-bohint="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">تلميح</button>` : '';
       const fb = st.busy ? `<div class="bofb wait">${st.slow ? 'بياخد وقت…' : '…'}</div>`
         : (st.fail ? `<div class="bofb bad">${escH(BO_SAVED_LINE)}</div><button class="bbtn ghost" data-bosend="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">جرّب تاني</button>`
-          : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${mixHtml(st.say)}</div>` : ''));
+          : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${mixHtml(boCleanSay(st.say))}</div>` : ''));
       return `<div class="boitem">
         <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${qHtml(_bl ? blankMark(q, _bl.n) : q)}</span>${given}${blankBadge}</div>
         ${replyHtml}${itExHtml}${opts}${printed}${picHint}${hintHtml}
@@ -20983,10 +20988,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.647';
+const APP_VER = '5.648';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '416c99c0';
+const BUILD_SHA = 'd10d2249';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
