@@ -1542,7 +1542,7 @@ function lfChecker() {
     throw new Error('الدالة ' + n + ' مش مقفولة');
   };
   const src = ['LF_VSET', 'LF_FUNC', 'LF_3S', 'LF_3S_MAP', 'LF_VERBS', 'LF_AGREE', 'LF_AUX', 'LF_SING', 'LF_PLUR', 'LF_PLUR_BE', 'LF_NUM', 'LF_NUM_GUARD', 'LF_PAST', 'LF_CLAUSE_OK','LF_VERY_VERB', 'LF_STOP'].map(grabC).join('\n')
-    + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict', 'lfOpenJudge'].map(grabF).join('\n')
+    + ['lfVerbSet', 'lfVerbForms', 'lfIsVerb', 'lfVerbDoubt', 'lfToks', 'lfThird', 'lfAgreeHits', 'answerNorm', 'lfNormTxt', 'lfSoftNote', 'lfOpenStrict', 'lfOpenJudge'].map(grabF).join('\n')
     + ['lfSayKind', 'lfSayVerdict'].map(grabF).join('\n')
     + '\nreturn { lfAgreeHits, lfIsVerb, lfOpenStrict, lfSoftNote, lfNormTxt, lfSayKind, lfSayVerdict, lfOpenJudge };';
   return { M: new Function('WORDS', src)(WORDS), WORDS, html };
@@ -1857,7 +1857,7 @@ check('من غير موديل: التقليد بيرفض جملة تانية و�
     throw new Error('الدالة ' + n + ' مش مقفولة');
   };
   const grabC = (n) => { const m = h.match(new RegExp('(?:const|let) ' + n + ' = [\\s\\S]*?\\n(?=const |let |function |var )')); return m ? m[0] : ''; };
-  const M = new Function([grabC('SR_EXPAND'), grabF('normTxt'), grabF('srNorm'), grabF('srScore'), grabF('srView')].join('\n') + '\nreturn { srScore, srView };')();
+  const M = new Function([grabC('SR_EXPAND'), grabF('answerNorm'), grabF('normTxt'), grabF('srNorm'), grabF('srScore'), grabF('srView')].join('\n') + '\nreturn { srScore, srView };')();
   const t = 'What time is it?';
   const other = M.srView(M.srScore(t, 'I would like a ticket'));
   const same = M.srView(M.srScore(t, 'what time is it'));
@@ -2006,7 +2006,7 @@ check('الشرط الحتمي: صيغ مقبولة لكل بند + كلمتين
     for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
     throw new Error('no ' + n);
   };
-  const M = new Function([grabF('lfNormTxt'), grabC('LF_CHK_NUMW'), grabF('lfChkToks'), grabF('lfSaySpec'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSaySpec, lfSayCheck };')();
+  const M = new Function([grabF('answerNorm'), grabF('lfNormTxt'), grabC('LF_CHK_NUMW'), grabF('lfChkToks'), grabF('lfSaySpec'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSaySpec, lfSayCheck };')();
   const spec = { alts: [['my name is', "my name's", 'my name', 'i am called', "i'm ", 'i am '], ['i am from', "i'm from", 'i live in', 'from']], min: 4 };
   const cases = [
     ['My name is Abdelrahman and I live in Giza', true],
@@ -2096,7 +2096,7 @@ check('مطابقة النطق: الترتيب حر، والرقم والكلم�
     for (let i = open; i < h.length; i++) { const c = h[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) return h.slice(at, i + 2); } }
     throw new Error('no ' + n);
   };
-  const M = new Function([grabF('lfNormTxt'), grabC('LF_CHK_NUMW'), grabF('lfChkToks'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSayCheck };')();
+  const M = new Function([grabF('answerNorm'), grabF('lfNormTxt'), grabC('LF_CHK_NUMW'), grabF('lfChkToks'), grabF('lfSayCheck')].join('\n') + '\nreturn { lfSayCheck };')();
   const spec = { alts: [['two brothers'], ['one sister']], min: 2 };
   const yes = ['Two brothers and one sister', 'one sister and two brothers', '2 brothers and 1 sister',
     'I have one sister and two brothers', 'two brother and one sister'];
@@ -3142,7 +3142,7 @@ check('b36h: الكتابة بتقبل المرادف وأشكال الأرقا�
 check('15: كلمة واحدة غلط مابقتش «الجملة صح» — wordJudge مش بيرجّع ok مع wrong', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* WJ_SYN/WJ_NUM مش محتاجين هنا — البدائل والأرقام ليها اختبارها لوحدها */
-  const code = 'const WJ_SYN = {}, WJ_NUM = {};\n' + ['wjTok', 'wjCanon', 'wjNorm', 'lev1', 'wjAlign', 'wordJudge', 'wjLine'].map((n) => grabFn(src, n)).join('\n');
+  const code = 'const WJ_SYN = {}, WJ_NUM = {};\n' + ['answerNorm', 'wjTok', 'wjCanon', 'wjNorm', 'lev1', 'wjAlign', 'wordJudge', 'wjLine'].map((n) => grabFn(src, n)).join('\n');
   const api = new Function(code + '; return { wordJudge: wordJudge, wjLine: wjLine };')();
   const r = api.wordJudge('good night', 'Good morning.');
   assert(r.ok === false, '«good night» على «Good morning» رجع ok');
@@ -6084,4 +6084,29 @@ check('b272: مفيش صفحة بيضا — كل مسار له renderer أو ٤�
   assert(/if \(done\) \{ bookDrop\(id\); return true; \}/.test(src), 'الخروج مش بيكتب شاهد حذف');
   assert(/if \(S\.bookDeleted\[id\] && Number\(S\.bookDeleted\[id\]\) >= seen\) return;/.test(fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8')), 'حارس السحب مش موجود في cloud.js');
   return 'goPath + حارس ٤٠٤ + خروج الدفتر بشاهد حذف';
+});
+
+check('b273: الترقيم والحالة مش بيحكموا — مُطبِّع واحد لكل مقارنة، والغلط الحقيقي بيتقال', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* كل مُطبِّع في التطبيق بيمشي على answerNorm — مفيش نسخة بتنسى شرطة أو قوس أو استفهام عربي */
+  ['wjNorm', 'lfNorm', 'normTxt', 'tsayToks', 'wSplit', 'lfNormTxt'].forEach((n) => {
+    const body = grabFn(src, n);
+    assert(/answerNorm\(/.test(body), 'المُطبِّع ' + n + ' مش بيمشي على answerNorm');
+  });
+  ['srNorm'].forEach((n) => assert(/answerNorm\(/.test(grabFn(src, n)), n + ' مش بيمشي على answerNorm'));
+  assert(src.indexOf("const norm = (x) => answerNorm(x);") >= 0, 'خطوة «اكتب» في التمرين لسه بتطبّع لوحدها');
+  assert(src.indexOf('const built = answerNorm(') >= 0, 'خطوة «رتّب» لسه بتطبّع لوحدها');
+  assert(src.indexOf('const norm = (t) => answerNorm(t);') >= 0, 'شاشة الإملاء لسه بتطبّع لوحدها');
+  /* السلوك: ١٦ شكل لنفس الجملة (نقط/فواصل/أقواس/شرطة/استفهام عربي/كابيتال) كلهم عدّوا */
+  const code = 'const WJ_SYN = {}, WJ_NUM = {};\n' + ['answerNorm', 'wjTok', 'wjCanon', 'wjNorm', 'lev1', 'wjAlign', 'wordJudge', 'wjLine', 'writeMissLine'].map((n) => grabFn(src, n)).join('\n');
+  const api = new Function(code + '; return { wordJudge: wordJudge, writeMissLine: writeMissLine, answerNorm: answerNorm };')();
+  const T = 'I am from Cairo';
+  const V = ['I am from Cairo', 'i am from cairo', 'I am from Cairo.', 'I am from Cairo!', 'I am from Cairo?', '"I am from Cairo"',
+    'I am from Cairo,', 'I am from Cairo...', 'I am from Cairo —', '(I am from Cairo)', 'I am from Cairo؟', 'I am from Cairo،',
+    'I am from Cairo؛', 'I am from Cairo:', 'I am from Cairo"', 'I AM FROM CAIRO'];
+  V.forEach((v) => assert(api.wordJudge(v, T).ok === true, 'اترفضت بسبب شكلها: ' + v));
+  /* الغلط الحقيقي: he → it */
+  assert(api.writeMissLine('he is big', 'it is big') === 'غلط في كلمة: «he» — الصح «it»', 'الغلط الحقيقي مش مسمّى');
+  assert(api.writeMissLine('I am from Cairo', 'I am from Cairo') === '', 'الجملة الصح طلعت فيها غلطة');
+  return '١٦ شكل · صفر رفض · «he» ← «it»';
 });

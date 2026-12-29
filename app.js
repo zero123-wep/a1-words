@@ -5385,6 +5385,7 @@ function feedbackHtml(it) {
   const r = RUN, ok = r.picked === it.a, right = it.opts ? it.opts[it.a] : it.a;
   const lines = [];
   if (r.typed) lines.push({ text: 'إجابتك: ' + r.typed, kind: 'mine' });
+  if (!ok && r.typed) { const ml = writeMissLine(r.typed, right); if (ml) lines.push({ text: ml, kind: 'right' }); }
   if (!ok) lines.push({ text: 'الصح: ' + sentPunct(right), kind: 'right' });
   if (!ok) {
     const ex = aiExplainLines(it, right);   /* الشرح القصير + القاعدة، والنص الحالي احتياطي */
@@ -5838,13 +5839,13 @@ function startUnitDrill(k, n) {
 /* ================= تحقق النطق الحقيقي (Web Speech API) ================= */
 const SR = (typeof window !== 'undefined') ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
 let SRES = null;
-function normTxt(s) { return String(s || '').toLowerCase().replace(/[.,!?;:'"’]/g, '').replace(/\s+/g, ' ').trim(); }
+function normTxt(s) { return answerNorm(s); }
 /* تطبيع الكلام: المتصفح بيرجّع «I am» مرة و«I'm» مرة، و«2» مرة و«two» مرة —
    لازم الاتنين يتطابقوا مع النموذج، وإلا الطالب بياخد أقل من حقه وهو قايل الجملة صح */
 const SR_EXPAND = [[/\bi'm\b/g, 'i am'], [/\byou're\b/g, 'you are'], [/\bwe're\b/g, 'we are'], [/\bthey're\b/g, 'they are'], [/\bhe's\b/g, 'he is'], [/\bshe's\b/g, 'she is'], [/\bit's\b/g, 'it is'], [/\bthat's\b/g, 'that is'], [/\bthere's\b/g, 'there is'], [/\bwhat's\b/g, 'what is'], [/\bwho's\b/g, 'who is'], [/\bi've\b/g, 'i have'], [/\bi'll\b/g, 'i will'], [/\bi'd\b/g, 'i would'], [/\bdon't\b/g, 'do not'], [/\bdoesn't\b/g, 'does not'], [/\bdidn't\b/g, 'did not'], [/\bcan't\b/g, 'cannot'], [/\bwon't\b/g, 'will not'], [/\bisn't\b/g, 'is not'], [/\baren't\b/g, 'are not'], [/\bwasn't\b/g, 'was not'], [/\bweren't\b/g, 'were not'], [/\bhaven't\b/g, 'have not'], [/\bhasn't\b/g, 'has not'], [/\blet's\b/g, 'let us'], [/\bcannot\b/g, 'can not']];
 const SR_NUM = { 0: 'zero', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen', 16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen', 20: 'twenty', 30: 'thirty', 40: 'forty', 50: 'fifty', 60: 'sixty', 70: 'seventy', 80: 'eighty', 90: 'ninety', 100: 'hundred' };
 function srNorm(s) {
-  let t = String(s || '').toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;:"“”()]/g, ' ').replace(/\s+/g, ' ').trim();
+  let t = answerNorm(s);
   SR_EXPAND.forEach((r) => { t = t.replace(r[0], r[1]); });
   t = t.replace(/\b\d+\b/g, (d) => SR_NUM[d] || d);
   return t.replace(/\s+/g, ' ').trim();
@@ -6994,11 +6995,8 @@ function lessonPreview(k, info) {
 /* ================= حكم على مستوى الكلمة، مش على الجملة ================= */
 /* بيرجّع: ok (الجملة تتحسب صح) · wrong: [{got,want}] · close: غلطة واحدة بس */
 function wjNorm(t) {
-  return String(t == null ? '' : t).toLowerCase()
-    .replace(/[’']/g, "'")
-    .replace(/[.,!?؟،;:"]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  /* b273: كل علامات الترقيم بتتشال هنا — الشرطة والأقواس والاستفهام العربي كانوا بيفشلوا الإجابة */
+  return answerNorm(t);
 }
 function wjTok(t) { const n = wjNorm(t); return n ? n.split(' ') : []; }
 /* محاذاة بسيطة (LCS) بين كلماته والكلمات الصح */
@@ -7087,6 +7085,23 @@ function wordJudge(typed, target) {
   /* 15: كلمة واحدة غلط مابقتش «صح» — الحالة تصحيح، والقرب بيتسجل في close */
   const ok = bad === 0;
   return { ok: ok, wrong: wrong, close: bad > 0, oneLetter: !!oneLetter, same: same.length, total: total };
+}
+/* b273: «he is big» والصح «it is big» → السطر يقول الكلمة الغلط والصح بتاعها،
+   مش «الجملة مش مظبوطة». بيستخدمه كل مسار كتابة قبل أي رسالة عامة. */
+function writeMissLine(txt, target) {
+  try {
+    const t = String(target || '').trim();
+    if (!t) return '';
+    const r = wordJudge(txt, t);
+    if (r.ok) return '';
+    const sub = (r.wrong || []).filter((x) => x.got && x.want)[0];
+    if (sub) return 'غلط في كلمة: «' + sub.got + '» — الصح «' + sub.want + '»';
+    const miss = (r.wrong || []).filter((x) => !x.got && x.want).map((x) => x.want);
+    const extra = (r.wrong || []).filter((x) => x.got && !x.want).map((x) => x.got);
+    if (miss.length) return 'ناقص: ' + miss.slice(0, 3).join(' · ');
+    if (extra.length) return 'مش من الجملة: ' + extra.slice(0, 3).join(' · ');
+    return '';
+  } catch (e) { return ''; }
 }
 function wjLine(typed, target) {
   const r = wordJudge(typed, target);
@@ -10732,7 +10747,7 @@ function dictCheck() {
   const it = DICT.items[DICT.i];
   /* b76: حقل فاضي = «اكتب الأول» — ممنوع تعليم أي كلمة */
   if (!String(DICT.typed || '').trim()) { toast('اكتب الأول'); return; }
-  const norm = (t) => String(t || '').toLowerCase().replace(/[.,!?;:'"’]/g, '').replace(/\s+/g, ' ').trim();
+  const norm = (t) => answerNorm(t);
   const target = norm(it.say).split(' ');
   const got = norm(DICT.typed).split(' ');
   const okAll = target.join(' ') === got.join(' ');
@@ -10819,11 +10834,23 @@ function screenDial(n) {
   </div>`;
 }
 
+/* b273: مُطبِّع واحد لكل مقارنة إجابة. الريكورد مش بينزّل نقط ولا فواصل ولا كابيتال،
+   فممنوع حاجة من دول تحكم على إجابة المستخدم. الأبوستروف بيفضل عشان don't تفضل كلمة واحدة. */
+function answerNorm(t) {
+  /* الترقيم كله جوه الدالة — والرموز مكتوبة \uXXXX عشان أي نسخة معزولة في التستات تقراها صح */
+  const P = /[.,!?;:\u0022\u00AB\u00BB()\[\]\-\u2013\u2014\u2026\u061F\u060C\u061B\u066A\u066B\u066C\u2018\u2019\u02BC\u0060\u00B4]/g;
+  return String(t == null ? '' : t)
+    .replace(/[\u2018\u2019\u02BC\u0060\u00B4]/g, "'")
+    .replace(P, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
 function ansNorm(t) {
-  return String(t || '').toLowerCase()
+  return answerNorm(t)
     .replace(/[\u064B-\u0652\u0640]/g, '')
     .replace(/[ىی]/g, 'ي').replace(/[ةۀ]/g, 'ه').replace(/[أإآٱ]/g, 'ا').replace(/[ؤ]/g, 'و').replace(/[ئ]/g, 'ي')
-    .replace(/[.,!?;:'"’؟،]/g, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/\s+/g, ' ').trim();
 }
 function ansStem(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g, '').replace(/(ing|ed|es|s)$/, ''); }
 function lev1(a, b) {
@@ -10981,7 +11008,7 @@ const W_PROPER = ['youssef', 'ali', 'salma', 'karim', 'ahmed', 'mohamed', 'mona'
 const W_NUMW = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'many', 'several'];
 const W_FREQ = ['always', 'usually', 'often', 'sometimes', 'never'];
 function wKey(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
-function wSplit(t) { return String(t || '').replace(/[’]/g, "'").replace(/[.,!?;:]+/g, ' ').trim().split(/\s+/).filter(Boolean); }
+function wSplit(t) { return answerNorm(t).split(' ').filter(Boolean); }
 function wBidi(t) { return String(t || '').replace(/[A-Za-z][A-Za-z'’\/-]*(?: [A-Za-z][A-Za-z'’\/-]*)*/g, (m) => '<bdi>' + m + '</bdi>'); }
 function wVowel(w) { return /^[aeiou]/i.test(w); }
 function wPlural(w) {
@@ -13083,7 +13110,7 @@ return `<div class="screen"><div class="md">
   </div></div>`;
 }
 
-function lfNorm(s) { return String(s || '').toLowerCase().replace(/[.,!?;:'"’]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function lfNorm(s) { return answerNorm(s); }
 function lfWords(s) { return lfNorm(s).split(' ').filter(Boolean); }
 function lfDictOk(txt, say) {
   const a = lfWords(say), b = lfWords(txt);
@@ -14170,7 +14197,7 @@ function lfAgreeHits(low) {
 /* التطبيع: المستخدم بيكتب بالريكورد، والريكورد مش بينزّل ترقيم — فالتطبيع قبل أي حكم */
 function lfNormTxt(txt) {
   /* الفاصلة العليا بتفضل: «doesn't» لازم تفضل كلمة واحدة، وإلا قواعد don't/doesn't عمرها ما هتطابق */
-  return String(txt || '').replace(/[\u2018\u2019\u02BC`\u00B4]/g, "'").replace(/[.,!?;"«»()\[\]\-–—…]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  return answerNorm(txt);
 }
 function lfOpenStrict(txt) {
   const notes = [];
@@ -14409,7 +14436,7 @@ function lfCheck() {
       ok = lfFixOk(txt, st) && bad.length === 0;
       LF.near = false;
       /* b219: رسالة الرفض توصف الناقص مش تكتبه — كلمات الموديل ممنوعة هنا */
-      LF.wjline = ok ? '' : (bad.length ? bad[0] : 'لسه ناقص كلام من الجملة الأصلية — اكتب الجملة كلها بعد التصحيح، مش الكلمة اللي عدّلتها.');
+      LF.wjline = ok ? '' : (writeMissLine(txt, st.model || st.say || '') || (bad.length ? bad[0] : 'لسه ناقص كلام من الجملة الأصلية — اكتب الجملة كلها بعد التصحيح، مش الكلمة اللي عدّلتها.'));
     } else {
       const n = lfNorm(txt), toks = n.split(' ').filter(Boolean);
       const target = st.model || st.say || '';
@@ -14417,9 +14444,10 @@ function lfCheck() {
       ok = wj ? wj.judge.ok : (toks.length >= 3 && (st.keys || []).every((k) => n.indexOf(lfNorm(k)) > -1));
       LF.near = !!(wj && wj.judge.close);
       /* b219: «ناقص: how · much · is» = حل الواجب. الرسالة بتوصف مش بتكتب. */
-      LF.wjline = ok ? '' : (toks.length < 3
+      const _real = ok ? '' : writeMissLine(txt, target);
+      LF.wjline = ok ? '' : (_real || (toks.length < 3
         ? 'الإجابة قصيرة — اكتب جملة كاملة (٣ كلمات على الأقل وفيه فعل).'
-        : (!st || !st.keys ? 'الجملة مش مظبوطة — راجع الفعل والترتيب واكتب الجملة كاملة.' : 'الجملة مش مظبوطة — راجع الكلمات المطلوبة واكتب الجملة كاملة.'));
+        : (!st || !st.keys ? 'الجملة مش مظبوطة — راجع الفعل والترتيب واكتب الجملة كاملة.' : 'الجملة مش مظبوطة — راجع الكلمات المطلوبة واكتب الجملة كاملة.')));
     }
   }
   st.ok = ok;
@@ -17376,7 +17404,7 @@ function tsaySpkPanel(spk) {
 }
 /* مودال النتيجة — بالأرقام والألوان اللي في مواصفات التصميم */
 /* ---------- كارت تصحيح «موقف كلام»: الفرق الحقيقي بس + قاعدة مشتقة من الجملة ---------- */
-function tsayToks(x) { return String(x || '').toLowerCase().replace(/[.,!?;:]/g, '').split(/\s+/).filter(Boolean); }
+function tsayToks(x) { return answerNorm(x).split(' ').filter(Boolean); }
 
 /* الهايلايت على الفرق الحقيقي بس: كلمة موجودة في الصح في نفس مكانها مش بتتحمر */
 /* «أحسن» و«أقوى» لازم يظهروا دايمًا في كارت الغلط: لو الموديل رجّع نفس «الصح» أو سابهم فاضيين،
@@ -19590,7 +19618,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.546';
+const APP_VER = '5.547';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20648,8 +20676,8 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     const chk = app.querySelector('[data-check]');
     if (chk) chk.addEventListener('click', () => {
       const it = RUN.steps[RUN.i];
-      const built = RUN.built.map((x) => it.words[x.idx]).join(' ').toLowerCase().replace(/[.,!?]/g, '');
-      const ok = built === it.a.toLowerCase().replace(/[.,!?]/g, '');
+      const built = answerNorm(RUN.built.map((x) => it.words[x.idx]).join(' '));
+      const ok = built === answerNorm(it.a);
       RUN.picked = ok ? 0 : 1;
       skHit(it.sec, ok);
       addStudy(1);
@@ -20668,7 +20696,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       const el = app.querySelector('#typeIn');
       const val = ((el && el.value) || '').trim();
       if (!val) { toast('اكتب الإجابة الأول'); return; }
-      const norm = (x) => String(x).toLowerCase().replace(/[’]/g, "'").replace(/[.,!?;:]/g, '').replace(/\s+/g, ' ').trim();
+      const norm = (x) => answerNorm(x);
       const ok = norm(val) === norm(it.a) || (Array.isArray(it.alt) && it.alt.some((x) => norm(x) === norm(val)));
       RUN.typed = val; RUN.picked = ok ? it.a : -1;
       skHit(it.sec, ok);
