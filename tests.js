@@ -4744,3 +4744,89 @@ check('b171: مقام الجلسة ثابت من أولها لآخرها', () =>
   assert(!/من \$\{fmt\(RUN\.steps\.length\)\}/.test(src), 'لسه بيعرض طول الخطوات الحالي');
   return 'total ثابت';
 });
+
+check('b179: «شوهد» بيسجّل last — فعدّاد «كلمة النهاردة» مابيفضلش صفر بعد جلسة تعليم', () => {
+  const st = MB.scheduleAnswer({ box: -1, seen: 0, reps: 0, last: null }, 'seen', true, TODAY);
+  assert(st.last === TODAY, 'last مش متسجل بعد «شوهد»: ' + st.last);
+  assert(st.seen === 1 && st.box === 0, 'عدّاد/صندوق «شوهد» اتغيروا');
+  assert(st.due === MB.addDays(TODAY, 1), 'موعد أول لقاء مش بكرة');
+  /* والتقدّم في الصندوق لسه من السؤال الحقيقي بس */
+  const m = MB.masteryOf(st);
+  assert(m.mastered === false && m.recall === 0 && m.produce === 0, '«شوهد» وصل للإتقان');
+  const yday = MB.scheduleAnswer({ box: 0, last: '2026-12-26', due: TODAY }, 'recall', true, TODAY);
+  assert(yday.box === 1, 'السؤال الحقيقي مااتحركش: ' + yday.box);
+  return 'last=' + st.last + ' · box 0 · سؤال حقيقي 0→1';
+});
+
+check('b179: كل مسار تعليم بيسجل في «جديد النهاردة» (markSeen كمان)', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('function markSeen('), APP_SRC.indexOf('function seenUntested('));
+  assert(/S\.newToday/.test(f), 'markSeen مش بيسجّل جديد النهاردة');
+  assert(/ids\.push\(id\)/.test(f), 'المعرّف مش بيتضاف للسجل');
+  const c = APP_SRC.slice(APP_SRC.indexOf('function wordsToday('), APP_SRC.indexOf('function studiedToday('));
+  assert(/w\.last === t/.test(c) && /S\.newToday/.test(c), 'العدّاد مش بيقرا المصدرين');
+  return 'last + newToday';
+});
+
+check('b179: ١١٨٤ مش مكتوب بالكود في شاشة الدخول', () => {
+  assert(!/>1184 كلمة/.test(APP_SRC), 'لسه فيه ١١٨٤ ثابت');
+  const at = APP_SRC.indexOf('خطة يومية على مقاسك');
+  const f = APP_SRC.slice(at - 700, at + 200);
+  assert(/WORDS\.length/.test(f), 'الرقم مش محسوب من WORDS');
+  assert(/SKMETA\)\.length/.test(f), 'عدد المهارات مش محسوب');
+  return 'WORDS.length + SKMETA';
+});
+
+check('b179: غلطة «رتّب الكلمات» بتاخد الصح من it.a — والصف مايتسجلش بـ«غير معروف»', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('function lfCheck('), APP_SRC.indexOf('function lfCheck(') + 9000);
+  assert(/st\.t === 'order' \? \(it\.a \|\| st\.model \|\| st\.say\)/.test(f), 'الصح مش من it.a');
+  /* سلوكيًا: الصف بمفتاح الجملة والصح معروف → يعدّي bookRealKey */
+  const t = bookApi();
+  t.api.bookAdd('s:my name is omar', { q: 'رتّب الكلمات', said: 'Omar is My name', right: 'My name is Omar', kind: 'ترتيب', reason: '' });
+  assert(t.api.bookCount() === 1, 'الصف مش حقيقي — الدفتر هيفضل فاضي');
+  const e = t.S.mistakes['s|my name is omar'];
+  assert(e && e.right === 'My name is Omar' && e.said === 'Omar is My name', 'الحقول مش كاملة: ' + JSON.stringify(e));
+  return 'right = it.a · صف حقيقي';
+});
+
+check('b179: الجملة الحرة في الدرس بتسجّل غلطتها في الدفتر', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('function lfOpenCheck('), APP_SRC.indexOf('function lfCheck('));
+  assert(/if \(!ok\)/.test(f) && /bookAdd\(_bk, \{/.test(f), 'مسار الجملة الحرة مش بيسجّل في الدفتر');
+  assert(/kind: 'جملة'/.test(f), 'النوع مش «جملة»');
+  return 'lfOpenCheck → bookAdd';
+});
+
+check('b179: الصح بيتقدم لوحده على الكتابة كمان (مفيش «التالي» على الصح)', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('function screenLFlow('), APP_SRC.indexOf('function lfCheck('));
+  const acts = (f.match(/actions: res \? \[\] : \[\{ label: 'التالي'/g) || []).length;
+  assert(acts >= 2, 'زرار «التالي» لسه بيظهر على الصح: ' + acts);
+  const o = APP_SRC.slice(APP_SRC.indexOf('function lfOpenCheck('), APP_SRC.indexOf('function lfCheck('));
+  assert(/LF_AUTO = setTimeout/.test(o), 'الجملة الحرة مش بتتقدم لوحدها');
+  return 'كتابة + جملة حرة';
+});
+
+check('b179: الروابط الداخلية كلها بتوصل لشاشة — مفيش ٤٠٤', () => {
+  const src = grabFn(APP_SRC, 'parseHash');
+  const run = (h) => new Function('location', 'decodeURIComponent', src + '; return parseHash;')({ hash: h }, decodeURIComponent)();
+  const cases = { '#/plan': 'progress', '#/word/1': 'words', '#/settings': 'settings', '#/progress': 'progress', '#/book': 'book' };
+  Object.keys(cases).forEach((h) => {
+    const r = run(h);
+    assert(r.name === cases[h], h + ' → ' + r.name);
+  });
+  assert(run('#/pron/1').i === 0, '#/pron/1 المفروض أول جملة');
+  assert(run('#/pron/3').i === 2, '#/pron/3 المفروض التالتة');
+  assert(run('#/rp/1').n === 1, '#/rp/1 المفروض أول مشهد');
+  assert(run('#/whatever').name === 'notfound', 'المجهول المفروض ٤٠٤');
+  return 'plan · word · pron ١-based';
+});
+
+check('b179: شاشة الكلمات فيها بحث + المواضيع أزرار مش div', () => {
+  const f = APP_SRC.slice(APP_SRC.indexOf('function screenWords('), APP_SRC.indexOf('function wSearchRun('));
+  assert(/id="wSearch"/.test(f), 'مفيش خانة بحث');
+  assert(/id="wRes"/.test(f), 'مفيش حاوية نتايج');
+  assert(/<button type="button" class="tile wcard2" data-topic=/.test(f), 'كارت الموضوع لسه div');
+  assert(!/<div class="tile wcard2" data-topic=/.test(f), 'لسه فيه div للموضوع');
+  const w = APP_SRC.slice(APP_SRC.indexOf('function wSearchRun('), APP_SRC.indexOf('function rowHtml('));
+  assert(/WORDS\.filter/.test(w) && /w\.ar/.test(w), 'البحث مش بيبحث في العربي والإنجليزي');
+  assert(/addEventListener\('input'/.test(APP_SRC), 'خانة البحث مش مربوطة');
+  return 'بحث + أزرار';
+});

@@ -2618,7 +2618,10 @@ function scheduleAnswer(st, kind, ok, today) {
      الجدول بيتحرك من نتيجة السؤال الحقيقي بس — مفيش تقييم ذاتي. */
   if (kind === 'seen') {
     const nb = m.box < 0 ? 0 : m.box;
-    return { ...m, seen: m.seen + 1, box: nb, due: m.box < 0 ? addDays(t, 1) : m.due, rev: Date.now(), dirty: 1 };
+    /* b179: «شوهد» ماكانش بيسجّل last، وعدّاد «كلمة النهاردة» بيعدّ last === اليوم —
+       فجلسة تعليم كاملة كانت بتسيب العدّاد صفر. last هنا للعدّاد بس،
+       والتقدّم في الصندوق لسه من نتيجة السؤال الحقيقي. */
+    return { ...m, seen: m.seen + 1, box: nb, due: m.box < 0 ? addDays(t, 1) : m.due, last: m.last || t, rev: Date.now(), dirty: 1 };
   }
   if (!ok) {
     const nb = m.box < 0 ? 0 : m.box >= 3 ? 1 : Math.max(0, m.box - 1);
@@ -2646,6 +2649,13 @@ function applyWord(id, kind, ok, today) {
 function markSeen(id) {
   invalidateStudyCache();   /* b94 */
   const st = applyWord(id, 'seen', true);
+  /* b179: الكلمة اللي اتشافت النهاردة تتسجل في سجل «جديد النهاردة» كمان —
+     العدّاد بيقرا السجل ده مع last، فمفيش مسار تعليم يفضل بره العدّاد. */
+  try {
+    const t = todayKey();
+    if (!S.newToday || S.newToday.d !== t) S.newToday = { d: t, ids: [] };
+    if (S.newToday.ids.indexOf(id) < 0) S.newToday.ids.push(id);
+  } catch (e) {}
   /* 17: بطاقة التعليم كانت بتتسجل «شوهد» من غير ما تتحسب في عدّاد النهاردة ولا في XP،
      فالرئيسية تفضل «٠» بعد جلسة كاملة. الحساب بقى هنا عشان كل مسارات التعليم تعدّ. */
   try { addStudy(1); addXp(2); } catch (e) {}
@@ -3765,12 +3775,12 @@ function screenHome() {
     <div class="homehero" style="background:linear-gradient(165deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:var(--r);padding:var(--pad-card);color:#fff;box-shadow:0 20px 34px -24px rgba(91,52,232,.95)">
       <div class="row" style="justify-content:space-between;gap:10px">
         <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.85)">جلسة النهاردة${live ? ' · الجولة ' + ltr(fmt(stepNow)) + ' من ' + ltr(fmt(stepAll)) : ''}</span>
-        <span class="chip" style="height:26px;background:rgba(255,255,255,.18);border:0;color:#fff;font-size:11.5px;padding:0 10px">${ico('clock', 13)} ${cnt(Math.max(3, Math.round(plan.target / 2.5)), 'min')}</span>
+        <span class="chip" style="height:26px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:11.5px;padding:0 10px">${ico('clock', 13)} ${cnt(Math.max(3, Math.round(plan.target / 2.5)), 'min')}</span>
       </div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
-        <span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">${planDone >= plan.target ? 'خلصت النهاردة' : 'مستحقة ' + ltr(fmt(plan.due))}</span>
-        ${plan.mistakes ? `<span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">دفتر الأخطاء ${fmt(plan.mistakes)}</span>` : ''}
-        ${plan.stale ? `<span class="chip" style="height:25px;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:0 9px">هتنساها ${fmt(plan.stale)}</span>` : ''}
+        <span class="chip" style="height:25px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:11px;padding:0 9px">${planDone >= plan.target ? 'خلصت النهاردة' : 'مستحقة ' + ltr(fmt(plan.due))}</span>
+        ${plan.mistakes ? `<span class="chip" style="height:25px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:11px;padding:0 9px">دفتر الأخطاء ${fmt(plan.mistakes)}</span>` : ''}
+        ${plan.stale ? `<span class="chip" style="height:25px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:11px;padding:0 9px">هتنساها ${fmt(plan.stale)}</span>` : ''}
       </div>
       <div class="row" style="gap:12px;margin-top:6px;align-items:center">
         <div class="grow">
@@ -4158,6 +4168,8 @@ function screenWords() {
     ${segKJ('words')}
     <p class="h1">الكلمات</p>
     <p class="sub">${cnt(WORDS.length, 'word')} وتعبير في ${fmt(topics().length)} موضوع</p>
+    <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
+    <div id="wRes" hidden></div>
     <button class="btn primary full" data-go="quiz" style="margin-top:14px">
       ${ico('brain',17)} اختبار شامل · ${fmt(Math.min(quizPool('__all__').length, QUIZ_ALL_CAP))} سؤال
     </button>
@@ -4165,20 +4177,38 @@ function screenWords() {
       <b class="wname" style="display:flex;align-items:center;gap:7px"><span style="color:var(--violet);display:inline-flex">${ico('bolt', 15)}</span>مراجعة الأفعال الشاذة</b>
       <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل · الماضي والتصريف التالت</span><span class="wgo">${ico('chev', 15)}</span></div>
     </button>
-    <div style="margin-top:14px" class="grid2 wgrid">
+    <div id="wGrid" style="margin-top:14px" class="grid2 wgrid">
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
         const full = p >= 100;
-        return `<div class="tile wcard2" data-topic="${o.t}">
+        /* b179: كارت الموضوع بقى زرار حقيقي — كان div بيتفتح بالماوس بس ومابيتوصلش بالكيبورد */
+        return `<button type="button" class="tile wcard2" data-topic="${o.t}" aria-label="${o.ta || o.t} — ${full ? 'خلص' : (fmt(o.done) + ' من ' + fmt(o.n))}" style="font-family:inherit;color:var(--ink);text-align:right;width:100%;cursor:pointer">
           <b class="wname">${o.ta || o.t}</b>
           <div class="wprog">
             <span class="kbd wnum">${full ? 'خلص ✓' : (fmt(o.done) + ' من ' + fmt(o.n))}</span>
             <span class="wbar"><i style="width:${p}%;background:${full ? 'var(--mint)' : 'var(--violet)'}"></i></span>
           </div>
-        </div>`;
+        </button>`;
       }).join('')}
     </div>
   </div>`;
+}
+/* b179: بحث في شاشة الكلمات — بيشتغل على العربي والإنجليزي، وبيخفي شبكة المواضيع وقت البحث */
+function wSearchRun(q) {
+  try {
+    const box = document.getElementById('wRes');
+    const grid = document.getElementById('wGrid');
+    if (!box) return;
+    const s = String(q == null ? '' : q).trim().toLowerCase();
+    if (!s) { box.hidden = true; box.innerHTML = ''; if (grid) grid.hidden = false; return; }
+    const hit = WORDS.filter((w) => String(w.en || '').toLowerCase().indexOf(s) >= 0 || String(w.ar || '').toLowerCase().indexOf(s) >= 0).slice(0, 40);
+    if (grid) grid.hidden = true;
+    box.hidden = false;
+    box.innerHTML = hit.length
+      ? `<p class="kbd" style="margin:12px 0 6px">${fmt(hit.length)} نتيجة${hit.length >= 40 ? ' (أول ٤٠)' : ''}</p>` + hit.map(rowHtml).join('')
+      : `<p class="sub" style="margin-top:14px">مفيش كلمة بالحرف ده. جرّب أول حرفين بس.</p>`;
+    box.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); speak(b.dataset.say); }));
+  } catch (e) { failNote('بحث الكلمات', e); }
 }
 function rowHtml(w) {
   const st = S.words[w.id];
@@ -4595,6 +4625,31 @@ function bookRecoCard() {
     <button class="btn primary full" data-go="u/${fmt(r.unit)}" style="margin-top:12px">افتح الدرس ${ico('arrow', 16)}</button>
   </div>`;
 }
+/* b179: غلطات الجمل (ترتيب/كتابة/قاعدة) بتتسجل بمفتاح الجملة ومش كلمة، فكانت بتعدّي في العدّاد
+   وماتظهرش في التمرين. بنعرضها هنا كصفوف: اللي كتبته · الصح · السبب. */
+function bookSentenceRows() {
+  try {
+    const keys = Object.keys(S.mistakes || {}).filter((k) => bookIsSent(k) && bookRealKey(k));
+    if (!keys.length) return '';
+    keys.sort((a, b) => Number((S.mistakes[b] || {}).t || 0) - Number((S.mistakes[a] || {}).t || 0));
+    const rows = keys.slice(0, 6).map((k) => {
+      const e = S.mistakes[k] || {};
+      const kind = bookKindAr(e.kind);
+      const said = String(e.said || '').trim();
+      const right = String(e.right || e.c || '').trim();
+      return `<div style="padding:10px 0;border-top:1px solid var(--line)">
+        <div class="between" style="gap:8px"><span class="kbd" style="font-size:11.5px">${bdi(kind)}</span><span class="kbd" style="font-size:11px">${fmt(Number(e.c || 1))}×</span></div>
+        ${said && said !== BOOK_UNKNOWN ? `<div style="margin-top:6px;font-size:12.5px;line-height:1.7"><span class="kbd">كتبت: </span><span class="en" dir="ltr">${escH(said)}</span></div>` : ''}
+        ${right && right !== BOOK_UNKNOWN ? `<div style="margin-top:3px;font-size:12.5px;line-height:1.7"><span class="kbd">الصح: </span><span class="en" dir="ltr">${escH(right)}</span></div>` : ''}
+        ${(e.reason && e.reason !== BOOK_UNKNOWN) ? `<div class="kbd" style="margin-top:3px;font-size:11.5px">${bdi(e.reason)}</div>` : ''}
+      </div>`;
+    }).join('');
+    return `<div class="card" style="margin-top:12px;padding:var(--pad-card)">
+      <div class="between"><b style="font-size:13.5px">غلطات جمل</b><span class="kbd" style="font-size:11.5px">${cnt(keys.length, 'mistake')}</span></div>
+      ${rows}
+    </div>`;
+  } catch (e) { failNote('صفوف الجمل', e); return ''; }
+}
 function screenBook() {
   const items = bookWords();                 /* الكلمات اللي داخلة التمرين */
   const allKeys = (S.mistakes ? Object.keys(S.mistakes) : []).filter(bookRealKey);   /* صفوف الغلطات الحقيقية */
@@ -4611,6 +4666,7 @@ function screenBook() {
         <p class="sub" style="margin-top:6px">كل مرة تغلط في كلمة — في الجلسة أو في أي درس أو اختبار — الكلمة تيجي هنا أوتوماتيك، وتخرج لوحدها بعد ${fmt(BOOK_GOAL)} إجابات صح ورا بعض.</p>
         <button class="btn" data-go="words" style="margin-top:14px;width:100%">روح للكلمات وابدأ ${ico('arrow', 18)}</button>
       </div>
+      ${bookSentenceRows()}
     </div></div>`;
   }
   if (!BOOKP) bookPractice();
@@ -4649,6 +4705,7 @@ function screenBook() {
       ${(n || total) ? `<button class="btn" id="bookAgain" style="margin-top:14px;width:100%">لعبة تانية على الباقي</button>` : ''}
       
     </div>`}
+    ${bookSentenceRows()}
   </div></div>`;
 }
 
@@ -4807,7 +4864,7 @@ function authBrand() {
   return `<div class="gate-brand">
     <div class="gate-logo" aria-label="Learn English"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M20 16v32h14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16h12M38 32h10M38 48h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
     <p class="h1" style="margin-top:12px">Learn English</p>
-    <p class="sub" style="margin-top:4px">1184 كلمة · 7 مهارات · خطة يومية على مقاسك</p>
+    <p class="sub" style="margin-top:4px">${fmt((typeof WORDS !== 'undefined' && WORDS.length) ? WORDS.length : 0)} كلمة · ${fmt(Object.keys(SKMETA).length)} مهارات · خطة يومية على مقاسك</p>
   </div>`;
 }
 function authMsgBlock() {
@@ -6938,7 +6995,7 @@ function finishRun() {
 }
 /* ================= أقسام المهارات ================= */
 const SKMETA = {
-  word: { name: 'المفردات', ic: 'layers', what: 'تحفظ الكلمة ومعناها ونطقها، وترجّعها من ذاكرتك بعد فترة.', lv: ['100 كلمة أساسية', '250 كلمة', '500 كلمة', '750 كلمة', '1184 كلمة'] },
+  word: { name: 'المفردات', ic: 'layers', what: 'تحفظ الكلمة ومعناها ونطقها، وترجّعها من ذاكرتك بعد فترة.', lv: ['100 كلمة أساسية', '250 كلمة', '500 كلمة', '750 كلمة', 'كل البنك'] },
   grammar: { name: 'القواعد', ic: 'brain', what: 'تختار الصيغة الصح في جملة كاملة، مش تحفظ قاعدة.', lv: ['الضمائر و to be', 'المضارع البسيط', 'الأسئلة والنفي', 'الماضي والمستقبل', 'حروف الجر والروابط'] },
   listen: { name: 'الاستماع', ic: 'vol', what: 'تسمع كلمة أو جملة وتحدد اللي سمعته.', lv: ['كلمة واحدة', 'جملة قصيرة', 'سؤال وجواب', 'حوار قصير', 'كلام طبيعي بسرعة'] },
   read: { name: 'القراءة', ic: 'book', what: 'تقرأ نص قصير وتجاوب على أسئلة منه.', lv: ['جملة واحدة', '3 جمل', 'فقرة قصيرة', 'إعلان أو إيميل', 'نص كامل'] },
@@ -13705,9 +13762,11 @@ function prSkillLevel(k) {
   if (k !== 'word') return skProg(k).lv;
   const m = prWordStats().mastered;
   const lv = SKMETA.word.lv || [];
+  /* b179: آخر درجة في السلم = عدد كلمات البنك الحقيقي (كانت ١١٨٤ ثابت والبنك ١١٨٣) */
+  const lvNeed = [100, 250, 500, 750, prWordStats().total];
   let out = 1;
   for (let i = 0; i < lv.length; i++) {
-    const need = [100, 250, 500, 750, 1184][i] || 0;
+    const need = lvNeed[i] || 0;
     if (m >= need) out = i + 2;
   }
   return Math.min(5, out);
@@ -13781,6 +13840,7 @@ return `<div class="screen"><div class="md">
       <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book', 18)}</span><b style="font-size:13px">دفتر الأخطاء</b></span>
       <span class="kbd" style="font-size:11.5px">${fmt(bookCount())} غلطة</span>
     </button>
+    ${bookSentenceRows()}
     <div class="head">
       <div><div class="h1">تقدمك</div><div class="sub">آخر ٢٨ يوم <span style="unicode-bidi:isolate">·</span> من سجلك على الجهاز</div></div>
       <span class="chip violet">${ico('trophy', 14)} مستوى <span class="en">${fmt(lv)}</span></span>
@@ -14600,7 +14660,7 @@ function screenLFlow(k, id) {
             .concat((fixed && coach.why && !(LF.openNotes && LF.openNotes.length)) ? [{ text: coach.why, kind: 'rule' }] : [])
             .concat(st.model ? [{ text: 'المثال ده مش الطريقة الوحيدة — أي جملة كاملة فيها فعل تبقى صح: ' + st.model, kind: 'model' }] : []),
           tip: res ? '' : 'عدّل اللي فوق وبعدها كمّل — مفيش إجابة واحدة صح في الخطوة دي.',
-          actions: [{ label: 'التالي', kind: 'continue' }]
+          actions: res ? [] : [{ label: 'التالي', kind: 'continue' }]
         });
       } else {
         panel = fbPanel({
@@ -14612,7 +14672,7 @@ function screenLFlow(k, id) {
             /* سطر المثال مابيتكررش لو الطالب كتب نفس الجملة (كانت بتطلع مرتين: «إجابتك: X» + X عريان) */
             .concat((st.model && lfNorm(st.model) !== lfNorm(LF.typed || '')) ? [{ text: st.model, kind: 'model' }] : []),
           tip: res ? '' : 'قارن إجابتك بالصح، وبعدها كمّل.',
-          actions: [{ label: 'التالي', kind: 'continue' }]
+          actions: res ? [] : [{ label: 'التالي', kind: 'continue' }]
         });
       }
     }
@@ -15007,6 +15067,18 @@ function lfOpenCheck(txt, st) {
   const finish = (ok, notes, src) => {
     if (!LF || LF.steps[LF.i] !== st) return;
     st.ok = ok;
+    /* b179: الخطوة المفتوحة كانت بتخرج من lfCheck قبل بلوك الدفتر، فغلط «اكتب جملة»
+       ماكانش يوصل دفتر الأخطاء خالص. التسجيل هنا — بنفس شكل صفوف الدفتر. */
+    try {
+      if (!ok) {
+        const _said = String(txt || '').slice(0, 300);
+        const _right = String((st.model || st.say || '') || '').slice(0, 300);
+        const _why = String((notes && notes[0]) || '').slice(0, 300);
+        const _q = String(st.ar || st.q || 'اكتب جملة').slice(0, 300);
+        const _bk = 's:' + String(_right || _said).slice(0, 40);
+        if (_said || _right) bookAdd(_bk, { q: _q, said: _said, right: _right, kind: 'جملة', reason: _why });
+      }
+    } catch (e) { failNote('دفتر الأخطاء', e); }
     LF.res = ok;
     LF.openChecking = false;
     LF.openNotes = notes;
@@ -15014,6 +15086,14 @@ function lfOpenCheck(txt, st) {
     LFMODAL = null;   /* الملاحظات بتتعرض جوه الكارت نفسه — مفيش نافذة */
     if (ok) { LF.ok++; try { sfx('ok'); haptic(12); } catch (e) {} } else { try { sfx('no'); haptic([18, 40, 18]); } catch (e) {} }
     lfProgSave();
+    /* b179: «الصح بيتقدم لوحده» على الجملة الحرة كمان — مفيش زرار «التالي» على الصح */
+    try {
+      clearTimeout(LF_AUTO);
+      if (ok) {
+        const _w = (notes && notes.length) ? 2200 : 900;
+        LF_AUTO = setTimeout(() => { try { if (LF && LF.res === true) lfNext(); } catch (e) {} }, _w);
+      }
+    } catch (e) {}
     render();
   };
   /* إجابة عربي في مهمة كتابة إنجليزي: الرسالة الصح تقول اكتب بالإنجليزي، مش أي حاجة تانية */
@@ -15142,7 +15222,9 @@ function lfCheck() {
       const _info = {
         q: String(st.ar || it.q || st.q || '').slice(0, 300),
         said: String(txt || '').slice(0, 300),
-        right: String(it.en || st.model || st.say || '').slice(0, 300),
+        /* b179: خطوة «رتّب الكلمات» الصح فيها هو it.a — كان بياخد it.en/st.model الفاضيين،
+           فالصف بيتسجل بـ«غير معروف» وbookRealKey بيرميه والدفتر يفضل فاضي. */
+        right: String((st.t === 'order' ? (it.a || st.model || st.say) : (it.en || st.model || st.say)) || '').slice(0, 300),
         kind: st.t === 'order' ? 'ترتيب' : 'قاعدة',
         reason: String(it.why || st.why || '').slice(0, 300)
       };
@@ -15157,7 +15239,9 @@ function lfCheck() {
   /* b178: الصح بيتقدم لوحده — مفيش زرار «التالي» على إجابة صح */
   try {
     clearTimeout(LF_AUTO);
-    if (ok) LF_AUTO = setTimeout(() => { try { if (LF && LF.res === true) lfNext(); } catch (e) {} }, 900);
+    /* ملاحظات على إجابة صح = وقت للقراية قبل ما نتقدّم لوحدنا */
+    const _wait = (LF.openNotes && LF.openNotes.length) ? 2200 : 900;
+    if (ok) LF_AUTO = setTimeout(() => { try { if (LF && LF.res === true) lfNext(); } catch (e) {} }, _wait);
   } catch (e) {}
   lfProgSave();
   if ((st.t === 'write' || st.t === 'gen') && typeof aiCoachRun === 'function') aiCoachRun(txt, st.open ? '' : (st.model || st.ar || ''), t0);
@@ -20057,10 +20141,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.464';
+const APP_VER = '5.465';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'f474fb9';
+const BUILD_SHA = 'fde8605';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -20077,6 +20161,10 @@ function hashOf(r) {
   if (r.name === 'lessonrun') return '#/lessonrun/' + r.id;
   if (r.name === 'speed') return '#/speed';
   if (r.name === 'lflow') return '#/lflow/' + encodeURIComponent(r.k) + '/' + encodeURIComponent(r.id);
+  /* b179: الشاشات اللي ليها فهرس ماكانتش بتكتبه في الهاش، فكل دخول كان بيرجّع للفهرس الأول:
+     #/pron/1 كان بيتحول لـ#/pron ويفتح التاني، و#/rp/1 كان بيقع على القايمة. */
+  if (r.name === 'pron') return '#/pron/' + (Math.max(0, Number(r.i) || 0) + 1);
+  if (r.name === 'rp') return '#/rp/' + (Number(r.n) || 1);
   /* b53 P0: أي رف في المكتبة كان بيطلع #/sentunit وده مش في parseHash → 404.
      المسار الواحد بقى #/shelf/<n> زي ما parseHash بيقراه. */
   if (r.name === 'sentunit') return '#/shelf/' + (Number(r.n) || 1);
@@ -20095,7 +20183,8 @@ function parseHash() {
   /* b124: روابط محفوظة كانت 404 — rp وpron مسجّلين في الرسم بس مش في قراءة الهاش */
   if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
   if (h === 'rp') return { name: 'rplist' };
-  if (h.startsWith('pron/')) return { name: 'pron', i: +h.slice(5) || 1 };
+  /* b179: الفهرس في اللينك يبدأ من ١ زي ما الشاشة بتكتب «١ من ٢٣» — كان #/pron/1 يفتح التاني */
+  if (h.startsWith('pron/')) return { name: 'pron', i: Math.max(0, (+h.slice(5) || 1) - 1) };
   if (h === 'pron') return { name: 'pron', i: 1 };
   if (h === 'rplist') return { name: 'rplist' };
   if (h.startsWith('shelf/')) return { name: 'sentunit', n: +h.slice(6) || 1 };
@@ -20103,6 +20192,10 @@ function parseHash() {
   /* روابط قديمة/مكتوبة بالإيد بـsentunit كانت بتضرب 404 — بتروح للرف الصح */
   if (h.startsWith('sentunit/')) return { name: 'sentunit', n: +h.slice(9) || 1 };
   if (h === 'sentunit') return { name: 'sentunit', n: 1 };
+  /* b179: #/plan و #/word/<n> كانوا ٤٠٤ — الخطة في شاشة التقدم، والكلمة في قايمة الكلمات */
+  if (h === 'plan' || h === 'weekplan' || h === 'plan/week') return { name: 'progress' };
+  if (h.startsWith('word/')) return { name: 'words' };
+  if (h === 'word') return { name: 'words' };
   /* 38: روابط قديمة كانت بتطلع «الصفحة دي مش موجودة» — بتروح لمكانها الحقيقي */
   if (h === 'mistakes' || h === 'mistake') return { name: 'book' };
   if (h === 'phrases' || h === 'phrase') return { name: 'sent' };
@@ -20126,7 +20219,7 @@ function parseHash() {
   if (h === 'rplist') return { name: 'rplist' };
   if (h.startsWith('lflow/')) { const p = h.slice(6).split('/'); return { name: 'lflow', k: p[0], id: p[1] }; }
   if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
-  if (h.startsWith('pron/')) return { name: 'pron', i: +h.slice(5) || 0 };
+  if (h.startsWith('pron/')) return { name: 'pron', i: Math.max(0, (+h.slice(5) || 1) - 1) };
   if (h.startsWith('talk/t/')) return { name: 'talk', topic: h.slice(7) };
   if (h.startsWith('talk/')) return { name: 'talk', topic: h.slice(5) };
   if (h === 'talk') return { name: 'talk' };
@@ -20141,6 +20234,8 @@ function parseHash() {
   if (h.startsWith('lessonrun/')) return { name: 'lessonrun', id: h.slice(10) };
   if (h.startsWith('lesson/')) return { name: 'lesson', id: h.slice(7) };
   const known = ['home', 'session', 'daily', 'words', 'book', 'refs', 'quiz', 'settings', 'map', 'skills', 'grammar', 'speed', 'review', 'newwords', 'bookrun', 'story', 'listenlab', 'dict', 'diallist', 'writelab'];
+  /* b179: أسماء مسجّلة في الرسم ومش في قراءة الهاش كانت ٤٠٤ */
+  if (h === 'progress' || h === 'settings' || h === 'map') return { name: h };
   return known.includes(h) ? { name: h } : { name: 'notfound', path: h };
 }
 let lastRouteKey = null;
@@ -20720,6 +20815,14 @@ function bind() {
     talkAskGen(id);
   }));
   app.querySelectorAll('[data-topic]').forEach((t) => t.addEventListener('click', () => go('topic', { topic: t.dataset.topic })));
+  /* b179: خانة البحث في شاشة الكلمات */
+  try {
+    const _ws = document.getElementById('wSearch');
+    if (_ws) {
+      _ws.addEventListener('input', () => wSearchRun(_ws.value));
+      _ws.addEventListener('keydown', (e) => { if (e.key === 'Escape') { _ws.value = ''; wSearchRun(''); } });
+    }
+  } catch (e) { failNote('بحث الكلمات', e); }
   app.querySelectorAll('[data-session-topic]').forEach((t) => t.addEventListener('click', () => {
     startTopicSession(t.dataset.sessionTopic);
   }));
