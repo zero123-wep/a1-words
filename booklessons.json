@@ -7,7 +7,13 @@
    3,
    9
   ],
-  "video": null,
+  "video": {
+   "videoId": "69aLCcVsrnw",
+   "url": "https://www.youtube.com/watch?v=69aLCcVsrnw",
+   "title": "قصص انجليزية قصيرة : كورس قراءة اللغة الانجليزية 1",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
   "sections": [
    {
     "kind": "words",
@@ -16,24 +22,16 @@
     "page": 1
    },
    {
-    "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "count": 6,
-    "page": 1,
-    "interactive": false,
-    "content": "crossword grid with 6 numbered answers - not text, kept as a book exercise"
-   },
-   {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 9,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -870,17 +868,12 @@
     ]
    }
   ],
-  "extras": [
-   {
-    "type": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 1,
-    "note": "crossword grid with 6 numbered answers; the grid is drawn as letter boxes, not text, so it is not reproduced here"
-   }
-  ],
+  "extras": [],
   "notes": [
    "answers appear in the book only where written: exercise \"رتب الكلمات\" item 1 shows its full sentence, and item 2 of \"رتب الوصفة\" shows the number 3; everything else is null",
-   "the Arabic translations on page 2 were read off the rendered page because the text layer stores them with reversed word order"
+   "the Arabic translations on page 2 were read off the rendered page because the text layer stores them with reversed word order",
+   "الفيديو اللي كان null اتحدد من خريطة فيديوهات الكتاب في التطبيق: https://www.youtube.com/watch?v=69aLCcVsrnw",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: extra: الكلمات المتقاطعة (كان ملاحظة بناء بس) · قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "episode_pages": [
    1,
@@ -918,36 +911,29 @@
    {
     "kind": "other",
     "title_ar": "Notes",
+    "count": 1,
     "page": 1,
     "interactive": false,
     "content": "Several = العديد من (كذا): عدد ليس قليل وليس أيضاً كثير\nMany = كثير: عدد كبير\nBoth (للمثنى، اختياري في الإنجليزية): We both كالنا · You both كالكما · They both كالهما - وتأتي دائماً بعد الفاعل\nLonely = وحيد (شعور داخلي) · Alone = بمفرده (مثال: يلعب/يجلس بمفرده) · All alone = أن تكون في مكان ما وليس هناك أحد غيرك (لوحدك في المكان)\nDifferent = مختلف · Difference = الاختلاف · Differences = الاختلافات\nLike (فعل) = يحب/يعجب: I like you. - لا نضع قبلها فعل مساعد\nLike (صفة) = يشابه/يماثل: I am like you. - نضع قبلها (am-is-are)\nHungry = جعان · Get hungry = يجوع · Thirsty = عطشان · Get thirsty = يعطش"
    },
    {
-    "kind": "exercise",
-    "title_ar": "Read and match",
-    "count": 5,
-    "page": 2,
-    "interactive": true
-   },
-   {
-    "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "count": 6,
-    "page": 2,
-    "interactive": false,
-    "content": "شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   },
-   {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 3
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 8,
-    "page": 3
+    "page": 1
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Read and match — معاني الكلمات",
+    "count": 5,
+    "page": 2,
+    "interactive": true
    },
    {
     "kind": "exercise",
@@ -965,7 +951,7 @@
    },
    {
     "kind": "exercise",
-    "title_ar": "Read and match",
+    "title_ar": "Read and match — كلمة في الفراغ",
     "count": 3,
     "page": 6,
     "interactive": false
@@ -1628,13 +1614,7 @@
     "type": "notes",
     "title_ar": "Notes",
     "page": 1,
-    "note": "Notes: Several = العديد من (كذا): عدد ليس قليل وليس أيضاً كثير\nMany = كثير: عدد كبير\nBoth (للمثنى، اختياري في الإنجليزية): We both كالنا · You both كالكما · They both كالهما - وتأتي دائماً بعد الفاعل\nLonely = وحيد (شعور داخلي) · Alone = بمفرده (مثال: يلعب/يجلس بمفرده) · All alone = أن تكون في مكان ما وليس هناك أحد غيرك (لوحدك في المكان)\nDifferent = مختلف · Difference = الاختلاف · Differences = الاختلافات\nLike (فعل) = يحب/يعجب: I like you. - لا نضع قبلها فعل مساعد\nLike (صفة) = يشابه/يماثل: I am like you. - نضع قبلها (am-is-are)\nHungry = جعان · Get hungry = يجوع · Thirsty = عطشان · Get thirsty = يعطش\nالكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   },
-   {
-    "type": "crossword",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 2,
-    "note": "crossword grid with 6 numbered answers (word pictures 1-6); the grid is drawn as letter boxes, not text, so it is not reproduced here"
+    "note": "Several = العديد من (كذا): عدد ليس قليل وليس أيضاً كثير\nMany = كثير: عدد كبير\nBoth (للمثنى، اختياري في الإنجليزية): We both كالنا · You both كالكما · They both كالهما - وتأتي دائماً بعد الفاعل\nLonely = وحيد (شعور داخلي) · Alone = بمفرده (مثال: يلعب/يجلس بمفرده) · All alone = أن تكون في مكان ما وليس هناك أحد غيرك (لوحدك في المكان)\nDifferent = مختلف · Difference = الاختلاف · Differences = الاختلافات\nLike (فعل) = يحب/يعجب: I like you. - لا نضع قبلها فعل مساعد\nLike (صفة) = يشابه/يماثل: I am like you. - نضع قبلها (am-is-are)\nHungry = جعان · Get hungry = يجوع · Thirsty = عطشان · Get thirsty = يعطش"
    }
   ],
   "notes": [
@@ -1643,7 +1623,8 @@
    "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example (question and reply); item 2 is blank with the printed words clothes and cold",
    "item 3 of Homework prints the word child in green with dots under it, so the item is stored with dots in its place",
    "the 7 blanks of 'أكمل الكلمات الناقصة' are one item each; items 3 and 4 share the same book sentence because that sentence carries two blanks",
-   "the two 'other' sections (Notes on page 1, crossword on page 2) are text-only; the Notes panel carries the rule lines printed in the book"
+   "the two 'other' sections (Notes on page 1, crossword on page 2) are text-only; the Notes panel carries the rule lines printed in the book",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: extra: الكلمات المتقاطعة (كان ملاحظة بناء بس) · قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "answers_note": "٣١ سؤال في الحلقة — من غير إجابة مطبوعة في الكتاب.",
   "image_note": "word pictures are vector drawings in the PDF; no per-word image files were produced for this episode",
@@ -1679,24 +1660,16 @@
     "page": 1
    },
    {
-    "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "count": 6,
-    "page": 2,
-    "interactive": false,
-    "content": "شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   },
-   {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 3
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 8,
-    "page": 3
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -2415,14 +2388,7 @@
     ]
    }
   ],
-  "extras": [
-   {
-    "type": "crossword",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 2,
-    "note": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   }
-  ],
+  "extras": [],
   "notes": [
    "every English line and every Arabic meaning was read off the rendered page, not from the PDF text layer",
    "the book marks the correct option in green in 'أختر الإجابة الصحيحة' (The moon, far, people); answer is left null on purpose",
@@ -2430,7 +2396,8 @@
    "item 3 of 'أكتب أرقام لتضع القصة بالترتيب' prints the number 3 in the book; stored as given_number",
    "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example; item 2 is blank with the printed words sun and water",
    "the 8 blanks of 'أكمل الكلمات الناقصة' are one item each; blank 3 is inside the sentence that also carries blank 4, so that sentence appears in both items",
-   "the word cards on page 1 pair two words each (Far/Near, Person/People, Easy/Hard, Science/Scientist); each word is stored separately and the pairings are kept in extras.notes"
+   "the word cards on page 1 pair two words each (Far/Near, Person/People, Easy/Hard, Science/Scientist); each word is stored separately and the pairings are kept in extras.notes",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: extra: الكلمات المتقاطعة (كان ملاحظة بناء بس) · قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "answers_note": "٣١ سؤال في الحلقة — من غير إجابة مطبوعة في الكتاب.",
   "image_note": "word pictures are vector drawings in the PDF; no per-word image files were produced for this episode",
@@ -2466,24 +2433,16 @@
     "page": 1
    },
    {
-    "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "count": 6,
-    "page": 1,
-    "interactive": false,
-    "content": "شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   },
-   {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 10,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -3149,20 +3108,14 @@
     ]
    }
   ],
-  "extras": [
-   {
-    "type": "crossword",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 1,
-    "note": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   }
-  ],
+  "extras": [],
   "notes": [
    "every English line and every Arabic meaning was read off the rendered page, not from the PDF text layer",
    "the book marks the correct option in green in 'أختر الإجابة الصحيحة' (A holiday, future, winter, February, famous, spring); answer is left null on purpose",
    "sentence card 3 prints a double full stop (winter..); kept exactly as printed",
    "Homework item 7 prints claps in green with no dots, so the green word is shown as a blank",
-   "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example; item 2 is blank with the printed words our trip and the spring"
+   "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example; item 2 is blank with the printed words our trip and the spring",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: extra: الكلمات المتقاطعة (كان ملاحظة بناء بس) · قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "answers_note": "٢٣ سؤال في الحلقة — من غير إجابة مطبوعة في الكتاب.",
   "image_note": "word pictures are vector drawings in the PDF; no per-word image files were produced for this episode",
@@ -3198,24 +3151,16 @@
     "page": 1
    },
    {
-    "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "count": 6,
-    "page": 1,
-    "interactive": false,
-    "content": "شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   },
-   {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 11,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -3960,21 +3905,15 @@
     ]
    }
   ],
-  "extras": [
-   {
-    "type": "crossword",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 1,
-    "note": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   }
-  ],
+  "extras": [],
   "notes": [
    "every English line and every Arabic meaning was read off the rendered page, not from the PDF text layer",
    "the book marks the correct option in green in 'أختر الإجابة الصحيحة' (A market, vegetables, salad); answer is left null on purpose",
    "the story prints the verbs in green (decided, went, gave, said, looked, enjoyed, made, was) - that is the book's grammar highlight, not an answer",
    "'رتب الأحداث الآتية' prints the number 3 on the first line as a worked example; the other boxes are empty, so no number is stored and the app numbers the items 1-4 as answer slots",
    "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example; item 2 is blank with the printed words tomatoes and sandwich",
-   "the 12 blanks of 'أكمل الكلمات الناقصة' are one item each; two sentences carry two blanks each, so those sentences appear in two items"
+   "the 12 blanks of 'أكمل الكلمات الناقصة' are one item each; two sentences carry two blanks each, so those sentences appear in two items",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: extra: الكلمات المتقاطعة (كان ملاحظة بناء بس) · قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "answers_note": "٣٢ سؤال في الحلقة — من غير إجابة مطبوعة في الكتاب.",
   "image_note": "word pictures are vector drawings in the PDF; no per-word image files were produced for this episode",
@@ -4011,23 +3950,23 @@
    },
    {
     "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "count": 6,
-    "page": 1,
+    "title_ar": "كلمات جديدة (Cheer - Cheer up - Amazed)",
+    "count": 1,
+    "page": 5,
     "interactive": false,
-    "content": "شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
+    "content": "Cheer (for) — يهتف · يشجع\nThe fans cheer for the team. — المشجعين يهتفون (يشجعون) الفريق.\nCheer (up) — يسري عن (يفرح/ يفرفش شخص ما)\nHow can I cheer you up? — كيف أسري عنك؟\nAmazed — مندهش\nI’m amazed that you remember my birthday! — أنا مندهش أنك تتذكر عيد ميلادي!"
    },
    {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 8,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -4056,14 +3995,6 @@
     "count": 8,
     "page": 5,
     "interactive": true
-   },
-   {
-    "kind": "other",
-    "title_ar": "كلمات جديدة (Cheer - Cheer up - Amazed)",
-    "count": 1,
-    "page": 5,
-    "interactive": false,
-    "content": "Cheer (for) — يهتف · يشجع\nThe fans cheer for the team. — المشجعين يهتفون (يشجعون) الفريق.\nCheer (up) — يسري عن (يفرح/ يفرفش شخص ما)\nHow can I cheer you up? — كيف أسري عنك؟\nAmazed — مندهش\nI’m amazed that you remember my birthday! — أنا مندهش أنك تتذكر عيد ميلادي!"
    },
    {
     "kind": "exercise",
@@ -4715,10 +4646,10 @@
   ],
   "extras": [
    {
-    "type": "crossword",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 1,
-    "note": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب.\nكلمات جديدة (Cheer - Cheer up - Amazed): Cheer (for) — يهتف · يشجع\nThe fans cheer for the team. — المشجعين يهتفون (يشجعون) الفريق.\nCheer (up) — يسري عن (يفرح/ يفرفش شخص ما)\nHow can I cheer you up? — كيف أسري عنك؟\nAmazed — مندهش\nI’m amazed that you remember my birthday! — أنا مندهش أنك تتذكر عيد ميلادي!"
+    "type": "notes",
+    "title_ar": "كلمات جديدة (Cheer - Cheer up - Amazed)",
+    "page": 5,
+    "note": "Cheer (for) — يهتف · يشجع\nThe fans cheer for the team. — المشجعين يهتفون (يشجعون) الفريق.\nCheer (up) — يسري عن (يفرح/ يفرفش شخص ما)\nHow can I cheer you up? — كيف أسري عنك؟\nAmazed — مندهش\nI’m amazed that you remember my birthday! — أنا مندهش أنك تتذكر عيد ميلادي!"
    }
   ],
   "notes": [
@@ -4730,7 +4661,8 @@
    "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example; item 2 is blank with the printed words golf and boring",
    "the 8 blanks of 'أكمل الكلمات الناقصة' are one item each; the sentence with two blanks appears in two items",
    "the extra words box on page 5 (Cheer for / Cheer up / Amazed) is a printed explanation box, not an exercise; it is kept as an 'other' section",
-   "Homework items carry the picture that the book prints next to each blank as picture_hint"
+   "Homework items carry the picture that the book prints next to each blank as picture_hint",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "answers_note": "٢٧ سؤال في الحلقة — من غير إجابة مطبوعة في الكتاب.",
   "image_note": "word pictures are vector drawings in the PDF; no per-word image files were produced for this episode",
@@ -4766,24 +4698,16 @@
     "page": 1
    },
    {
-    "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "count": 6,
-    "page": 1,
-    "interactive": false,
-    "content": "شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   },
-   {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 7,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -5471,14 +5395,7 @@
     ]
    }
   ],
-  "extras": [
-   {
-    "type": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 1,
-    "note": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   }
-  ],
+  "extras": [],
   "notes": [
    "every English line and every Arabic meaning was read off the rendered page, not from the PDF text layer",
    "the book marks the correct option in green in 'أختر الإجابة الصحيحة' (Lines, math, The face); answer is left null on purpose",
@@ -5488,7 +5405,8 @@
    "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example; item 2 is blank with the printed words round and sun",
    "the word card for Draw prints the book's own explanation (used for any kind of drawing, sketch or full drawing) and the card also carries Sketch; both are kept as printed",
    "the 10 blanks of 'أكمل الكلمات الناقصة' are one item each; the two sentences that carry two blanks each appear in two items",
-   "Homework item 7 prints the dots inside the word (I c . . . r) as the book does"
+   "Homework item 7 prints the dots inside the word (I c . . . r) as the book does",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: extra: الكلمات المتقاطعة (كان ملاحظة بناء بس) · قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "answers_note": "٣٠ سؤال في الحلقة — من غير إجابة مطبوعة في الكتاب.",
   "image_note": "word pictures are vector drawings in the PDF; no per-word image files were produced for this episode",
@@ -5525,31 +5443,23 @@
    },
    {
     "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "count": 6,
-    "page": 1,
-    "interactive": false,
-    "content": "شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   },
-   {
-    "kind": "story",
-    "title_ar": "القصة",
-    "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "الجمل ومعناها",
-    "count": 6,
-    "page": 2
-   },
-   {
-    "kind": "other",
     "title_ar": "Notes",
     "count": 1,
     "page": 3,
     "interactive": false,
     "content": "Glue something to something — يلصق شيء في شيء\nCut out — يقتطع من · Cut in — يقطع في\nPaper — اسم غير معدود في الإنجليزية، أي لا يمكن أن نضع قبلها (a-an)\nTwo pieces of paper. — قطعتين ورق.\nTwo sheets of paper. — صفحتين ورق.\nScissors — تشير إلى مقص واحد ولكنها اسم غير معدود، أي تعامل معاملة الجمع، ولا يمكن أن نضع قبلها (a-an)"
+   },
+   {
+    "kind": "story",
+    "title_ar": "القصة",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 6,
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -6207,10 +6117,10 @@
   ],
   "extras": [
    {
-    "type": "crossword",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 1,
-    "note": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب.\nNotes: Glue something to something — يلصق شيء في شيء\nCut out — يقتطع من · Cut in — يقطع في\nPaper — اسم غير معدود في الإنجليزية، أي لا يمكن أن نضع قبلها (a-an)\nTwo pieces of paper. — قطعتين ورق.\nTwo sheets of paper. — صفحتين ورق.\nScissors — تشير إلى مقص واحد ولكنها اسم غير معدود، أي تعامل معاملة الجمع، ولا يمكن أن نضع قبلها (a-an)"
+    "type": "notes",
+    "title_ar": "Notes",
+    "page": 3,
+    "note": "Glue something to something — يلصق شيء في شيء\nCut out — يقتطع من · Cut in — يقطع في\nPaper — اسم غير معدود في الإنجليزية، أي لا يمكن أن نضع قبلها (a-an)\nTwo pieces of paper. — قطعتين ورق.\nTwo sheets of paper. — صفحتين ورق.\nScissors — تشير إلى مقص واحد ولكنها اسم غير معدود، أي تعامل معاملة الجمع، ولا يمكن أن نضع قبلها (a-an)"
    }
   ],
   "notes": [
@@ -6221,7 +6131,8 @@
    "the Notes box on page 3 prints Glue something to something, Cut out / Cut in, Paper (uncountable) and Scissors (plural) explanations; it is kept as an 'other' section and every element sits on its own line",
    "item 1 of 'تكوين جملة (سؤال وإجابة)' is printed complete in the book as an example; item 2 is blank with the printed words car and a box",
    "the 14 blanks of 'أكمل الكلمات الناقصة' are one item each; sentences that carry more than one blank appear in more than one item",
-   "Homework items carry the picture the book prints next to each blank as picture_hint"
+   "Homework items carry the picture the book prints next to each blank as picture_hint",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "answers_note": "٣٠ سؤال في الحلقة — من غير إجابة مطبوعة في الكتاب.",
   "image_note": "word pictures are vector drawings in the PDF; no per-word image files were produced for this episode",
@@ -7197,31 +7108,31 @@
    },
    {
     "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
-    "count": 1,
-    "page": 2,
-    "interactive": false,
-    "content": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
-   },
-   {
-    "kind": "story",
-    "title_ar": "القصة",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "الجمل ومعناها",
-    "count": 6,
-    "page": 3
-   },
-   {
-    "kind": "other",
     "title_ar": "Notes",
     "count": 1,
     "page": 4,
     "interactive": false,
     "content": "Pet — تشير إلى حيوان أليف بغرض التربية في المنزل للدلالة على الألفة، وليس بغرض الأكل أو أي استخدام آخر.\nHe named him “Tad” because he was a tadpole — استخدمنا الضمير him لأن الحيوان له مسمى آدمي، وهذا لإظهار المودة. وغير ذلك نستخدم الضمير it.\nالفرق بين Name و Call\nName — أنت الذي تسميه أي تنشئ له اسماً (نستخدمها مع المسميات التي ليس لها اسماً مسبقاً): What will you name your baby? — ماذا ستسمي طفلك؟\nCall — تعني أنك ستطلق عليه اسماً آخر ستنديه به، مع وجود اسماً له مسبقاً (نستخدمها مع المسميات التي لها اسماً مسبقاً أو ليس لها اسماً مسبقاً)."
+   },
+   {
+    "kind": "other",
+    "title_ar": "Idiom Podium",
+    "count": 1,
+    "page": 7,
+    "interactive": false,
+    "content": "Idiom Podium\nA goldfish bowl — عدم الاحترام لأي خصوصية\nMan, I’m living in a goldfish bowl! — ليس لدي أي خصوصية يا رجل!\nYeah, that’s what happens when you’re famous. — نعم، هذا ما يحدث عندما تكون مشهور."
+   },
+   {
+    "kind": "story",
+    "title_ar": "القصة",
+    "count": 1,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 6,
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -7250,14 +7161,6 @@
     "count": 7,
     "page": 6,
     "interactive": true
-   },
-   {
-    "kind": "other",
-    "title_ar": "Idiom Podium",
-    "count": 1,
-    "page": 7,
-    "interactive": false,
-    "content": "Idiom Podium\nA goldfish bowl — عدم الاحترام لأي خصوصية\nMan, I’m living in a goldfish bowl! — ليس لدي أي خصوصية يا رجل!\nYeah, that’s what happens when you’re famous. — نعم، هذا ما يحدث عندما تكون مشهور."
    },
    {
     "kind": "exercise",
@@ -7777,13 +7680,13 @@
   ],
   "extras": [
    {
-    "type": "crossword",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 2,
-    "note": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب.\nNotes:\nPet — تشير إلى حيوان أليف بغرض التربية في المنزل للدلالة على الألفة، وليس بغرض الأكل أو أي استخدام آخر.\nHe named him “Tad” because he was a tadpole — استخدمنا الضمير him لأن الحيوان له مسمى آدمي، وهذا لإظهار المودة. وغير ذلك نستخدم الضمير it.\nالفرق بين Name و Call\nName — أنت الذي تسميه أي تنشئ له اسماً (نستخدمها مع المسميات التي ليس لها اسماً مسبقاً): What will you name your baby? — ماذا ستسمي طفلك؟\nCall — تعني أنك ستطلق عليه اسماً آخر ستنديه به، مع وجود اسماً له مسبقاً (نستخدمها مع المسميات التي لها اسماً مسبقاً أو ليس لها اسماً مسبقاً)."
+    "type": "notes",
+    "title_ar": "Notes",
+    "page": 4,
+    "note": "Pet — تشير إلى حيوان أليف بغرض التربية في المنزل للدلالة على الألفة، وليس بغرض الأكل أو أي استخدام آخر.\nHe named him “Tad” because he was a tadpole — استخدمنا الضمير him لأن الحيوان له مسمى آدمي، وهذا لإظهار المودة. وغير ذلك نستخدم الضمير it.\nالفرق بين Name و Call\nName — أنت الذي تسميه أي تنشئ له اسماً (نستخدمها مع المسميات التي ليس لها اسماً مسبقاً): What will you name your baby? — ماذا ستسمي طفلك؟\nCall — تعني أنك ستطلق عليه اسماً آخر ستنديه به، مع وجود اسماً له مسبقاً (نستخدمها مع المسميات التي لها اسماً مسبقاً أو ليس لها اسماً مسبقاً)."
    },
    {
-    "type": "idiom",
+    "type": "notes",
     "title_ar": "Idiom Podium",
     "page": 7,
     "note": "Idiom Podium\nA goldfish bowl — عدم الاحترام لأي خصوصية\nMan, I’m living in a goldfish bowl! — ليس لدي أي خصوصية يا رجل!\nYeah, that’s what happens when you’re famous. — نعم، هذا ما يحدث عندما تكون مشهور."
@@ -7796,7 +7699,8 @@
    "«رتب أحداث القصة» مفيش فيها أرقام مطبوعة في الكتاب، فمفيش إجابة (null) ومفيش ترقيم مخترع.",
    "Homework: ٨ جمل بصورة لكل واحدة؛ الصور أوصافها مسجلة في picture_hint والإجابة null لأن الكتاب مش مطبوع فيها إجابة.",
    "كلمات Slowly/Slow وHop/Jump مطبوعة في كارت واحد لكل ثنائي في صفحة الكلمات، واتفصلوا في القائمة عشان يبقى لكل كلمة معناها.",
-   "أكمل الكلمات الناقصة: ٧ فراغات في نص القصة، كل فراغ عنصر لوحده."
+   "أكمل الكلمات الناقصة: ٧ فراغات في نص القصة، كل فراغ عنصر لوحده.",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "answers_note": "٢٤ عنصر في الحلقة — الإجابة المطبوعة الوحيدة هي مثال تكوين الجملة.",
   "image_note": "صور الكتاب (شبكة الكلمات المتقاطعة وصور Homework) اتشافت في الصفحة نفسها، والوصف النصي مسجل في picture_hint."
@@ -7894,31 +7798,31 @@
    },
    {
     "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
+    "title_ar": "Fire — اسم معدود وأيضاً اسم غير معدود",
+    "count": 1,
+    "page": 3,
+    "interactive": false,
+    "content": "Fire — اسم معدود وأيضاً اسم غير معدود:\nDon’t touch fire. — لا تلمس النار (النار كعنصر)\nA fire / Fires — حريق / حرائق\nيمكننا أن نضيف للفعل ing بعد كلمة be careful:\nBe careful talking to John.\nBe careful crossing the street.\nFeel — الشعور الناتج عن لمس شيء (ملامسه ...):\nThis blanket feels soft.\nCall for — يطلب:\nCall for help. — يطلب المساعدة (سواء بالهاتف أو بأي طريقة أخرى)"
+   },
+   {
+    "kind": "other",
+    "title_ar": "أمثلة صفحة الكلمات",
     "count": 1,
     "page": 1,
     "interactive": false,
-    "content": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب."
+    "content": "Follow the rules. — يلتزم بالقواعد.\nBreak the rules. — يخرق القواعد.\nFollow the law. — يلتزم بالقانون.\nBreak the law. — يخرق القانون.\nHe is watering the plants with a hose. — هو يروي النباتات بالخرطوم.\nDid you see the fire truck go by? — هل رأيت شاحنة الإطفاء تمر؟"
    },
    {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 6,
-    "page": 2
-   },
-   {
-    "kind": "other",
-    "title_ar": "Notes",
-    "count": 1,
-    "page": 3,
-    "interactive": false,
-    "content": "Fire — اسم معدود وأيضاً اسم غير معدود:\nDon’t touch fire. — لا تلمس النار (النار كعنصر)\nA fire / Fires — حريق / حرائق\nيمكننا أن نضيف للفعل ing بعد كلمة be careful:\nBe careful talking to John.\nBe careful crossing the street.\nFeel — الشعور الناتج عن لمس شيء (ملامسه ...):\nThis blanket feels soft.\nCall for — يطلب:\nCall for help. — يطلب المساعدة (سواء بالهاتف أو بأي طريقة أخرى)"
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -8501,16 +8405,16 @@
   ],
   "extras": [
    {
-    "type": "crossword",
-    "title_ar": "الكلمات المتقاطعة",
-    "page": 1,
-    "note": "الكلمات المتقاطعة: شبكة حروف وصور في صفحة الكتاب — مش قابلة للتكرار كنص، اتفرج عليها في صفحة الكتاب.\nأمثلة صفحة الكلمات زي ما هي مطبوعة:\nFollow the rules. — يلتزم بالقواعد.\nBreak the rules. — يخرق القواعد.\nFollow the law. — يلتزم بالقانون.\nBreak the law. — يخرق القانون.\nHe is watering the plants with a hose. — هو يروي النباتات بالخرطوم.\nDid you see the fire truck go by? — هل رأيت شاحنة الإطفاء تمر؟"
+    "type": "notes",
+    "title_ar": "Fire — اسم معدود وأيضاً اسم غير معدود",
+    "page": 3,
+    "note": "Fire — اسم معدود وأيضاً اسم غير معدود:\nDon’t touch fire. — لا تلمس النار (النار كعنصر)\nA fire / Fires — حريق / حرائق\nيمكننا أن نضيف للفعل ing بعد كلمة be careful:\nBe careful talking to John.\nBe careful crossing the street.\nFeel — الشعور الناتج عن لمس شيء (ملامسه ...):\nThis blanket feels soft.\nCall for — يطلب:\nCall for help. — يطلب المساعدة (سواء بالهاتف أو بأي طريقة أخرى)"
    },
    {
     "type": "notes",
-    "title_ar": "Notes",
-    "page": 3,
-    "note": "Fire — اسم معدود وأيضاً اسم غير معدود:\nDon’t touch fire. — لا تلمس النار (النار كعنصر)\nA fire / Fires — حريق / حرائق\nيمكننا أن نضيف للفعل ing بعد كلمة be careful:\nBe careful talking to John.\nBe careful crossing the street.\nFeel — الشعور الناتج عن لمس شيء (ملامسه ...):\nThis blanket feels soft.\nCall for — يطلب:\nCall for help. — يطلب المساعدة (سواء بالهاتف أو بأي طريقة أخرى)"
+    "title_ar": "أمثلة صفحة الكلمات",
+    "page": 1,
+    "note": "Follow the rules. — يلتزم بالقواعد.\nBreak the rules. — يخرق القواعد.\nFollow the law. — يلتزم بالقانون.\nBreak the law. — يخرق القانون.\nHe is watering the plants with a hose. — هو يروي النباتات بالخرطوم.\nDid you see the fire truck go by? — هل رأيت شاحنة الإطفاء تمر؟"
    }
   ],
   "notes": [
@@ -8520,7 +8424,8 @@
    "«رتب الجمل الآتية» مفيش فيها إجابة مطبوعة، والكلمات المبعثرة مسجلة زي ما هي بالترتيب المطبوع، ومفيش ترقيم مخترع.",
    "أكمل الكلمات الناقصة: ٨ فراغات في نص القصة، كل فراغ عنصر لوحده.",
    "Homework: ٨ جمل بصورة لكل واحدة؛ وصف الصورة مسجل في picture_hint والإجابة null لأن الكتاب مش مطبوع فيها إجابة.",
-   "صفحة الكلمات فيها أمثلة مطبوعة تحت كل كلمة (Follow the rules / Break the rules …) — مسجلة في extras."
+   "صفحة الكلمات فيها أمثلة مطبوعة تحت كل كلمة (Follow the rules / Break the rules …) — مسجلة في extras.",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «الكلمات المتقاطعة» (وصف شبكة)"
   ],
   "answers_note": "٢٨ عنصر في الحلقة — الإجابة المطبوعة الوحيدة هي مثال تكوين الجملة.",
   "image_note": "شبكة الكلمات المتقاطعة وصور Homework اتشافت في صفحة الكتاب نفسها، والوصف النصي مسجل في picture_hint."
@@ -8622,21 +8527,31 @@
    },
    {
     "kind": "other",
-    "title_ar": "الكلمات المتقاطعة",
+    "title_ar": "أمثلة صفحة الكلمات",
     "count": 1,
-    "page": 2
+    "page": 2,
+    "interactive": false,
+    "content": "This is a horseshoe magnet. — هذا مغناطيس حدوة حصان.\nDon’t be afraid to experiment. — لا تخشى من أن تجرب.\nWe gave the car a push. — أعطينا السيارة دفعة.\nDon’t remove the bandage. — لا تزيل الضمادة.\nWood floats on water. — الخشب يطفو على الماء.\nPlease hold the handrail. — امسك الدرابزين من فضلك.\nI put on goggles before swimming. — أضع نظارات واقية قبل السباحة.\nPeople always look good in lab coats. — الناس دائماً يبدون بمنظر جيد في معاطف المختبر.\nI live on the bottom floor. — أنا أعيش في الطابق السفلي."
+   },
+   {
+    "kind": "other",
+    "title_ar": "Idiom Podium",
+    "count": 1,
+    "page": 6,
+    "interactive": false,
+    "content": "Rock bottom — أسفل مكان يمكن الوصول إليه\nAt rock bottom — عند / أسفل نقطة ممكنة\nHit / Reached rock bottom — وصل إلى أسفل نقطة ممكن\nThis shop sells excellent products at rock bottom prices. — هذا المحل يبيع منتجات ممتازة بأسعار في الحضيض.\nTheir marriage hit rock bottom two years ago. — زواجهم وصل إلى الحضيض منذ عامين.\nوتحتها تمرين: ضع المصطلح السابق في جملة من عندك (سطر منقّط فاضي في الكتاب)."
    },
    {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 3
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 6,
-    "page": 3
+    "page": 1
    },
    {
     "kind": "exercise",
@@ -8658,12 +8573,6 @@
     "count": 15,
     "page": 5,
     "interactive": true
-   },
-   {
-    "kind": "other",
-    "title_ar": "Idiom Podium",
-    "count": 1,
-    "page": 6
    },
    {
     "kind": "exercise",
@@ -9247,13 +9156,13 @@
   ],
   "extras": [
    {
-    "type": "crossword",
-    "title_ar": "الكلمات المتقاطعة",
+    "type": "notes",
+    "title_ar": "أمثلة صفحة الكلمات",
     "page": 2,
-    "note": "الكلمات المتقاطعة: شبكة حروف و٦ صور في صفحة الكتاب (مغناطيس · سيارة تُدفع · عضلة · علم والقاع · إزالة ضمادة · رجل يحمل كراتين) — الشبكة مش قابلة للتكرار كنص.\nأمثلة صفحة الكلمات زي ما هي مطبوعة:\nThis is a horseshoe magnet. — هذا مغناطيس حدوة حصان.\nDon’t be afraid to experiment. — لا تخشى من أن تجرب.\nWe gave the car a push. — أعطينا السيارة دفعة.\nDon’t remove the bandage. — لا تزيل الضمادة.\nWood floats on water. — الخشب يطفو على الماء.\nPlease hold the handrail. — امسك الدرابزين من فضلك.\nI put on goggles before swimming. — أضع نظارات واقية قبل السباحة.\nPeople always look good in lab coats. — الناس دائماً يبدون بمنظر جيد في معاطف المختبر.\nI live on the bottom floor. — أنا أعيش في الطابق السفلي."
+    "note": "This is a horseshoe magnet. — هذا مغناطيس حدوة حصان.\nDon’t be afraid to experiment. — لا تخشى من أن تجرب.\nWe gave the car a push. — أعطينا السيارة دفعة.\nDon’t remove the bandage. — لا تزيل الضمادة.\nWood floats on water. — الخشب يطفو على الماء.\nPlease hold the handrail. — امسك الدرابزين من فضلك.\nI put on goggles before swimming. — أضع نظارات واقية قبل السباحة.\nPeople always look good in lab coats. — الناس دائماً يبدون بمنظر جيد في معاطف المختبر.\nI live on the bottom floor. — أنا أعيش في الطابق السفلي."
    },
    {
-    "type": "idiom",
+    "type": "notes",
     "title_ar": "Idiom Podium",
     "page": 6,
     "note": "Rock bottom — أسفل مكان يمكن الوصول إليه\nAt rock bottom — عند / أسفل نقطة ممكنة\nHit / Reached rock bottom — وصل إلى أسفل نقطة ممكن\nThis shop sells excellent products at rock bottom prices. — هذا المحل يبيع منتجات ممتازة بأسعار في الحضيض.\nTheir marriage hit rock bottom two years ago. — زواجهم وصل إلى الحضيض منذ عامين.\nوتحتها تمرين: ضع المصطلح السابق في جملة من عندك (سطر منقّط فاضي في الكتاب)."
@@ -9266,7 +9175,8 @@
    "أكمل الكلمات الناقصة: ١٥ فراغ في نص القصة، كل فراغ عنصر لوحده، وكل عنصر بياخد الجملة اللي فيها الفراغ.",
    "Homework: ٨ جمل بصورة لكل واحدة؛ وصف الصورة في picture_hint والإجابة null لأن الكتاب مش مطبوع فيها إجابة.",
    "الحلقة ١٢ مفيش فيها صفحة Notes؛ صفحة ٦ فيها Idiom Podium (Rock bottom) — مسجلة في other + extras.",
-   "خطأ مطبعي في الكتاب: «Putt one …» في Homework رقم ٢ — اتسجل زي ما هو."
+   "خطأ مطبعي في الكتاب: «Putt one …» في Homework رقم ٢ — اتسجل زي ما هو.",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «الكلمات المتقاطعة» (فاضي) · قسم other «Idiom Podium» (فاضي)"
   ],
   "answers_note": "٣١ عنصر في الحلقة — الإجابة المطبوعة الوحيدة هي مثال تكوين الجملة.",
   "image_note": "شبكة الكلمات المتقاطعة وصور Homework اتشافت في صفحة الكتاب نفسها، والوصف النصي مسجل في picture_hint.",
@@ -11460,27 +11370,43 @@
     "page": 1
    },
    {
-    "kind": "exercise",
-    "title_ar": "Choose the best answers",
-    "count": 4,
+    "kind": "other",
+    "title_ar": "Idiom Podium",
+    "count": 1,
+    "page": 4,
+    "interactive": false,
+    "content": "Dig some dirt up on someone — يفضح شخص ما (يستخرج معلومات سلبية عن شخص ما ويكشفها)\nI have someone who can dig up some dirt on this guy.\nNow I know why were so nice to her. You were trying to dig up some dirt on her.\nوتحتها تمرين بسطور منقّطة: من المصطلح السابق ترجم ما يلي: (سأحاول فضح «مايك» لأنني أظنه سرق بعض المجوهرات)."
+   },
+   {
+    "kind": "other",
+    "title_ar": "أمثلة صفحة الكلمات",
+    "count": 1,
     "page": 1,
-    "interactive": true
+    "interactive": false,
+    "content": "Steal — يسرق (صورة ولد بيسرق شنطة بنت).\nJewelry - Jewellery — مجوهرات (صورة مجوهرات).\nBecause (لأن، يتبعها جملة كاملة): We can’t go out because it is raining.\nBecause of (بسبب، يتبعها اسم): We can’t go out because of the rain."
    },
    {
     "kind": "story",
     "title_ar": "القصة",
     "count": 1,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
     "count": 6,
-    "page": 2
+    "page": 1
    },
    {
     "kind": "exercise",
-    "title_ar": "Choose the best answers",
+    "title_ar": "Choose the best answers — كلمة في الفراغ",
+    "count": 4,
+    "page": 1,
+    "interactive": true
+   },
+   {
+    "kind": "exercise",
+    "title_ar": "Choose the best answers — أسئلة على القصة",
     "count": 3,
     "page": 3,
     "interactive": true
@@ -11491,12 +11417,6 @@
     "count": 4,
     "page": 3,
     "interactive": false
-   },
-   {
-    "kind": "other",
-    "title_ar": "Idiom Podium",
-    "count": 1,
-    "page": 4
    },
    {
     "kind": "exercise",
@@ -11985,16 +11905,16 @@
   ],
   "extras": [
    {
-    "type": "idiom",
+    "type": "notes",
     "title_ar": "Idiom Podium",
     "page": 4,
     "note": "Dig some dirt up on someone — يفضح شخص ما (يستخرج معلومات سلبية عن شخص ما ويكشفها)\nI have someone who can dig up some dirt on this guy.\nNow I know why were so nice to her. You were trying to dig up some dirt on her.\nوتحتها تمرين بسطور منقّطة: من المصطلح السابق ترجم ما يلي: (سأحاول فضح «مايك» لأنني أظنه سرق بعض المجوهرات)."
    },
    {
-    "type": "words",
-    "title_ar": "كلمات صفحة ١",
+    "type": "notes",
+    "title_ar": "أمثلة صفحة الكلمات",
     "page": 1,
-    "note": "صفحة الكلمات زي ما هي مطبوعة:\nSteal — يسرق (صورة ولد بيسرق شنطة بنت).\nJewelry - Jewellery — مجوهرات (صورة مجوهرات).\nBecause (لأن، يتبعها جملة كاملة): We can’t go out because it is raining.\nBecause of (بسبب، يتبعها اسم): We can’t go out because of the rain."
+    "note": "Steal — يسرق (صورة ولد بيسرق شنطة بنت).\nJewelry - Jewellery — مجوهرات (صورة مجوهرات).\nBecause (لأن، يتبعها جملة كاملة): We can’t go out because it is raining.\nBecause of (بسبب، يتبعها اسم): We can’t go out because of the rain."
    }
   ],
   "notes": [
@@ -12004,7 +11924,8 @@
    "الإجابة الصح معلّمة باللون الأخضر في الكتاب (because · because · because of · because of / How John helped his mom · did not really · Jewelry) — فـanswer سايب فاضي (null) زي الحلقات السابقة.",
    "«ضع الكلمات الآتية أمام التعريف الخاص بها إن وجد»: بنك الكلمات المطبوع Fresh · Bury · Jewelry · Rich وأربع تعريفات، ومفيش إجابة مطبوعة. التعريف الثاني «To try to hurt someone or something.» مفيش ليه كلمة مناسبة في البنك (من هنا جملة «إن وجد»)، وكلمة Rich مفيش لها تعريف — زي الكتاب بالظبط.",
    "Homework: ٨ جمل بصورة لكل واحدة؛ وصف الصورة في picture_hint والإجابة null. الصور ٣ و٥ و٧ و٨ مطبوع تحتهم الكلمة (visit · letter · nothing · find).",
-   "خطأ مطبعي في الكتاب: «Didn’t your parents tech you» (المقصود teach)، و«Now I know why were so nice to her» — اتسجلوا زي ما هم."
+   "خطأ مطبعي في الكتاب: «Didn’t your parents tech you» (المقصود teach)، و«Now I know why were so nice to her» — اتسجلوا زي ما هم.",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «Idiom Podium» (فاضي)"
   ],
   "answers_note": "١٩ عنصر في الحلقة — مفيش إجابة مطبوعة غير الاختيار الأخضر في تمريني الاختيار.",
   "image_note": "صور Homework اتشافت في صفحة الكتاب نفسها، والوصف النصي مسجل في picture_hint.",
@@ -15740,50 +15661,14 @@
    {
     "kind": "words",
     "title_ar": "الصفات",
-    "count": 5,
+    "count": 18,
     "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
-    "count": 5,
+    "count": 18,
     "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "الصفات",
-    "count": 5,
-    "page": 2
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "الجمل ومعناها",
-    "count": 5,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "الصفات",
-    "count": 5,
-    "page": 3
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "الجمل ومعناها",
-    "count": 5,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "الصفات",
-    "count": 3,
-    "page": 4
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "الجمل ومعناها",
-    "count": 3,
-    "page": 4
    }
   ],
   "words": [
@@ -16333,38 +16218,14 @@
    {
     "kind": "words",
     "title_ar": "الوظائف جـ ١",
-    "count": 4,
+    "count": 13,
     "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الجمل ومعناها",
-    "count": 4,
+    "count": 13,
     "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "الوظائف جـ ١",
-    "count": 5,
-    "page": 2
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "الجمل ومعناها",
-    "count": 5,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "الوظائف جـ ١",
-    "count": 4,
-    "page": 3
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "الجمل ومعناها",
-    "count": 4,
-    "page": 3
    }
   ],
   "words": [
@@ -22074,7 +21935,7 @@
    {
     "kind": "words",
     "title_ar": "الطقس",
-    "count": 9,
+    "count": 13,
     "page": 1
    },
    {
@@ -22082,12 +21943,6 @@
     "title_ar": "السؤال عن الطقس",
     "count": 3,
     "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "الطقس",
-    "count": 2,
-    "page": 2
    },
    {
     "kind": "sentences",
@@ -22100,12 +21955,6 @@
     "title_ar": "للإخبار عن درجة الحرارة",
     "count": 6,
     "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "الطقس",
-    "count": 2,
-    "page": 4
    },
    {
     "kind": "sentences",
@@ -23206,19 +23055,13 @@
    {
     "kind": "sentences",
     "title_ar": "Admire",
-    "count": 3,
+    "count": 4,
     "page": 1
    },
    {
     "kind": "words",
     "title_ar": "Admire",
     "count": 2,
-    "page": 1
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "Admire",
-    "count": 1,
     "page": 1
    },
    {
@@ -23807,18 +23650,12 @@
    {
     "kind": "words",
     "title_ar": "الجغرافيا",
-    "count": 1,
+    "count": 12,
     "page": 1
    },
    {
     "kind": "sentences",
     "title_ar": "الكون",
-    "count": 1,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
     "count": 1,
     "page": 1
    },
@@ -23843,12 +23680,6 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
-    "count": 2,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "المجرات",
     "count": 1,
@@ -23862,12 +23693,6 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
-    "count": 1,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "الجغرافيا",
     "count": 1,
@@ -23876,19 +23701,13 @@
    {
     "kind": "words",
     "title_ar": "الشمس والكواكب",
-    "count": 4,
+    "count": 8,
     "page": 2
    },
    {
     "kind": "sentences",
     "title_ar": "النظام الشمسي",
     "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "الشمس والكواكب",
-    "count": 4,
     "page": 2
    },
    {
@@ -23903,12 +23722,6 @@
     "count": 1,
     "page": 2,
     "interactive": false
-   },
-   {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
-    "count": 1,
-    "page": 2
    },
    {
     "kind": "sentences",
@@ -23930,20 +23743,8 @@
     "page": 3
    },
    {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "الهضبة",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
     "count": 1,
     "page": 3
    },
@@ -23954,32 +23755,14 @@
     "page": 3
    },
    {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "الشلالات",
     "count": 1,
     "page": 3
    },
    {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
-    "count": 1,
-    "page": 4
-   },
-   {
     "kind": "sentences",
     "title_ar": "الزلازل",
-    "count": 1,
-    "page": 4
-   },
-   {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
     "count": 1,
     "page": 4
    },
@@ -23997,12 +23780,6 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الجغرافيا",
-    "count": 1,
-    "page": 4
-   },
-   {
     "kind": "sentences",
     "title_ar": "العاصمة",
     "count": 1,
@@ -24018,14 +23795,8 @@
    {
     "kind": "words",
     "title_ar": "قارات العالم",
-    "count": 6,
+    "count": 8,
     "page": 4
-   },
-   {
-    "kind": "words",
-    "title_ar": "قارات العالم",
-    "count": 2,
-    "page": 5
    },
    {
     "kind": "other",
@@ -24620,7 +24391,7 @@
    {
     "kind": "words",
     "title_ar": "المشاعر",
-    "count": 1,
+    "count": 17,
     "page": 1
    },
    {
@@ -24630,21 +24401,9 @@
     "page": 1
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "Cautious",
     "count": 2,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
     "page": 1
    },
    {
@@ -24654,33 +24413,15 @@
     "page": 1
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "Curiosity",
     "count": 1,
     "page": 1
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 2
-   },
-   {
     "kind": "sentences",
     "title_ar": "Innocent",
     "count": 2,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
     "page": 2
    },
    {
@@ -24690,20 +24431,8 @@
     "page": 2
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 2
-   },
-   {
     "kind": "sentences",
     "title_ar": "Pessimistic",
-    "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "المشاعر",
     "count": 1,
     "page": 2
    },
@@ -24721,32 +24450,14 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "Satisfied",
     "count": 1,
     "page": 3
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "Dissatisfied",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "المشاعر",
     "count": 1,
     "page": 3
    },
@@ -24763,12 +24474,6 @@
     "page": 3
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 4
-   },
-   {
     "kind": "sentences",
     "title_ar": "Exhausted",
     "count": 1,
@@ -24782,20 +24487,8 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 4
-   },
-   {
     "kind": "sentences",
     "title_ar": "Exhausting",
-    "count": 1,
-    "page": 4
-   },
-   {
-    "kind": "words",
-    "title_ar": "المشاعر",
     "count": 1,
     "page": 4
    },
@@ -24806,22 +24499,10 @@
     "page": 4
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 4
-   },
-   {
     "kind": "sentences",
     "title_ar": "Frustration",
     "count": 1,
     "page": 4
-   },
-   {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 5
    },
    {
     "kind": "sentences",
@@ -24837,15 +24518,9 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "المشاعر",
-    "count": 1,
-    "page": 5
-   },
-   {
     "kind": "sentences",
     "title_ar": "Disappointed",
-    "count": 1,
+    "count": 3,
     "page": 5
    },
    {
@@ -24856,23 +24531,11 @@
     "interactive": false
    },
    {
-    "kind": "sentences",
-    "title_ar": "Disappointed",
-    "count": 1,
-    "page": 5
-   },
-   {
     "kind": "other",
     "title_ar": "disappointed with/by",
     "count": 1,
     "page": 5,
     "interactive": false
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "Disappointed",
-    "count": 1,
-    "page": 5
    }
   ],
   "words": [
@@ -41867,38 +41530,78 @@
    {
     "kind": "words",
     "title_ar": "كلمات وعبارات الدرس",
-    "count": 11,
+    "count": 14,
     "page": 1
    },
    {
     "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 5,
-    "page": 1
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "المحادثة — تعارف على الطيارة (صفحة ١)",
-    "count": 7,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 3,
-    "page": 2
+    "title_ar": "طرق بدء المحادثة",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "Hi, I'm Chris. · My name is Chris. · Hi, how are you? I'm Chris."
    },
    {
     "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 3,
-    "page": 2
+    "title_ar": "هل كنتي في عطلة في بانكوك؟",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "Have you been on holiday in Bangkok?"
+   },
+   {
+    "kind": "other",
+    "title_ar": "من أي بلد أنت (أنت مين)؟",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "Where do you come from? · Where are you from. — والإجابة: I'm from America. أنا من أمريكا. · I'm American. أنا أمريكية."
+   },
+   {
+    "kind": "other",
+    "title_ar": "سؤال وجواب للتعرف إلى شخص لأول مرة",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "What's your nationality? ما جنسيتك؟"
+   },
+   {
+    "kind": "other",
+    "title_ar": "Me too = Same here",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "Me too = Same here — وأنا كمان."
+   },
+   {
+    "kind": "other",
+    "title_ar": "do للتأكيد على معنى الجملة",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "I do work in Bangkok. — أنا بالفعل أعمل في بانكوك."
+   },
+   {
+    "kind": "other",
+    "title_ar": "How long للسؤال عن المدة الزمنية",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "How long did you wait? — كم المدة التي انتظرتها؟"
+   },
+   {
+    "kind": "other",
+    "title_ar": "قواسم مشتركة",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "In common — قواسم مشتركة."
    },
    {
     "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٢)",
-    "count": 9,
-    "page": 2
+    "title_ar": "المحادثة — تعارف على الطيارة",
+    "count": 16,
+    "page": 1
    }
   ],
   "words": [
@@ -42384,49 +42087,49 @@
   ],
   "extras": [
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "طرق بدء المحادثة",
     "page": 1,
     "note": "Hi, I'm Chris. · My name is Chris. · Hi, how are you? I'm Chris."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "هل كنتي في عطلة في بانكوك؟",
     "page": 1,
     "note": "Have you been on holiday in Bangkok?"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "من أي بلد أنت (أنت مين)؟",
     "page": 1,
     "note": "Where do you come from? · Where are you from. — والإجابة: I'm from America. أنا من أمريكا. · I'm American. أنا أمريكية."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "سؤال وجواب للتعرف إلى شخص لأول مرة",
     "page": 1,
     "note": "What's your nationality? ما جنسيتك؟"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "Me too = Same here",
     "page": 1,
     "note": "Me too = Same here — وأنا كمان."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "do للتأكيد على معنى الجملة",
     "page": 2,
     "note": "I do work in Bangkok. — أنا بالفعل أعمل في بانكوك."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "How long للسؤال عن المدة الزمنية",
     "page": 2,
     "note": "How long did you wait? — كم المدة التي انتظرتها؟"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "قواسم مشتركة",
     "page": 2,
     "note": "In common — قواسم مشتركة."
@@ -42438,7 +42141,8 @@
    "talk-2 = حلقة ٢ في الكتاب.",
    "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
    "«Where are you from.» مطبوعة بنقطة في الكتاب بدل علامة استفهام — منقولة زي ما هي.",
-   "أسماء المتكلمين المطبوعة: Chris (راجل) وJane (ست)."
+   "أسماء المتكلمين المطبوعة: Chris (راجل) وJane (ست).",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «قواعد وصناديق الشرح» (فاضي) · قسم other «قواعد وصناديق الشرح» (فاضي)"
   ]
  },
  "talk-3": {
@@ -42466,50 +42170,46 @@
    {
     "kind": "words",
     "title_ar": "كلمات وعبارات الدرس",
-    "count": 5,
+    "count": 16,
     "page": 1
    },
    {
     "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 2,
-    "page": 1
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "المحادثة — عند ضابط الهجرة (صفحة ١)",
-    "count": 6,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 7,
-    "page": 2
+    "title_ar": "أسلوب أمر",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "نضع الفعل في بداية الجملة — Wash your hands. اغسل يديك."
    },
    {
     "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 3,
-    "page": 2
+    "title_ar": "أسلوب طلب (Can - Could - May)",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "Can I see your passport. · Could I see your passport. · May I see your passport.\nCan = أسلوب غير رسمي · Could = أسلوب رسمي · May = أسلوب أكثر تأديبًا (رسمي)"
+   },
+   {
+    "kind": "other",
+    "title_ar": "Here it is مع المفرد / Here they are مع الجمع",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "Give me the book. - Here it is. ها هو.\nGive me the books. - Here they are. ها هم."
+   },
+   {
+    "kind": "other",
+    "title_ar": "The United Kingdom / Great Britain",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "The United Kingdom: England · Wales · Scotland · Northern Ireland\nGreat Britain: England · Wales · Scotland"
    },
    {
     "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٢)",
-    "count": 8,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 4,
-    "page": 3
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "سؤال عن استلام الأمتعة (صفحة ٣)",
-    "count": 2,
-    "page": 3
+    "title_ar": "المحادثة — عند ضابط الهجرة",
+    "count": 16,
+    "page": 1
    }
   ],
   "words": [
@@ -43079,34 +42779,28 @@
   ],
   "extras": [
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "أسلوب أمر",
     "page": 1,
     "note": "نضع الفعل في بداية الجملة — Wash your hands. اغسل يديك."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "أسلوب طلب (Can - Could - May)",
     "page": 1,
     "note": "Can I see your passport. · Could I see your passport. · May I see your passport.\nCan = أسلوب غير رسمي · Could = أسلوب رسمي · May = أسلوب أكثر تأديبًا (رسمي)"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "Here it is مع المفرد / Here they are مع الجمع",
     "page": 2,
     "note": "Give me the book. - Here it is. ها هو.\nGive me the books. - Here they are. ها هم."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "The United Kingdom / Great Britain",
     "page": 2,
     "note": "The United Kingdom: England · Wales · Scotland · Northern Ireland\nGreat Britain: England · Wales · Scotland"
-   },
-   {
-    "type": "other",
-    "title_ar": "تصحيح مطبعي",
-    "page": 2,
-    "note": "الكتاب مطبوع فيه «You friend seems to be angry.» — اتصلحت لـ«Your friend seems to be angry.» (مثال على Seems to be)."
    }
   ],
   "answers_note": "الكتاب مالوش تمارين ولا إجابات مطبوعة — كل حلقة عبارة عن صناديق كلمات وعبارات + محادثة بين شخصين.",
@@ -43115,7 +42809,9 @@
    "talk-3 = حلقة ٣ في الكتاب.",
    "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
    "المتحدثين: ضابط الهجرة (ست) والمسافر (راجل) — مفيش أسماء مطبوعة.",
-   "«You friend seems to be angry.» مطبوعة كده في الكتاب — اتصلحت لـ«Your friend» والأصل في الـextras."
+   "«You friend seems to be angry.» مطبوعة كده في الكتاب — اتصلحت لـ«Your friend» والأصل في الـextras.",
+   "نقلنا للـnotes ملاحظة تحريرية كانت ظاهرة للطالب (تصحيح مطبعي): الكتاب مطبوع فيه «You friend seems to be angry.» — اتصلحت لـ«Your friend seems to be angry.» (مثال على Seems to be).",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: extra: تصحيح مطبعي (ملاحظة تحريرية) · قسم other «قواعد وصناديق الشرح» (فاضي) · قسم other «قواعد وصناديق الشرح» (فاضي)"
   ]
  },
  "talk-4": {
@@ -43143,50 +42839,54 @@
    {
     "kind": "words",
     "title_ar": "كلمات وعبارات الدرس",
-    "count": 11,
+    "count": 22,
     "page": 1
    },
    {
     "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 4,
-    "page": 1
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "المحادثة — استقبال في المطار (صفحة ١)",
-    "count": 8,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 7,
-    "page": 2
-   },
-   {
-    "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
+    "title_ar": "أسماء دلع",
     "count": 1,
-    "page": 2
+    "page": 1,
+    "interactive": false,
+    "content": "Daniel = Dan / Danny · Thomas = Tom / Tommy"
+   },
+   {
+    "kind": "other",
+    "title_ar": "كيف حالك",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "How are you? · How are you doing? (أكثر استخدامًا)\nالإجابة: I'm fine. · I'm great. · I'm doing great. · ..."
+   },
+   {
+    "kind": "other",
+    "title_ar": "Look (يبدو - مظهره)",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "She looks beautiful."
+   },
+   {
+    "kind": "other",
+    "title_ar": "How was your flight?",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "How was your flight? كيف كانت رحلتك؟\nHow was your flight over? = over here كيف كانت رحلتك إلى هنا؟\nquite = very / peaceful"
+   },
+   {
+    "kind": "other",
+    "title_ar": "الفرق بين in the way و on the way",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "in the way = في الطريق لتحقيق شيء — عائق: I want to pass my test, don't stand in my way. أريد تجاوز الاختبار، لا تقف عقبة في طريقي.\non the way = في الطريق إلى: I'm on my way to work. أنا في طريقي إلى العمل."
    },
    {
     "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٢)",
-    "count": 6,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 4,
-    "page": 3
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٣)",
-    "count": 4,
-    "page": 3
+    "title_ar": "المحادثة — استقبال في المطار",
+    "count": 18,
+    "page": 1
    }
   ],
   "words": [
@@ -43792,31 +43492,31 @@
   ],
   "extras": [
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "أسماء دلع",
     "page": 1,
     "note": "Daniel = Dan / Danny · Thomas = Tom / Tommy"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "كيف حالك",
     "page": 1,
     "note": "How are you? · How are you doing? (أكثر استخدامًا)\nالإجابة: I'm fine. · I'm great. · I'm doing great. · ..."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "Look (يبدو - مظهره)",
     "page": 1,
     "note": "She looks beautiful."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "How was your flight?",
     "page": 1,
     "note": "How was your flight? كيف كانت رحلتك؟\nHow was your flight over? = over here كيف كانت رحلتك إلى هنا؟\nquite = very / peaceful"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "الفرق بين in the way و on the way",
     "page": 2,
     "note": "in the way = في الطريق لتحقيق شيء — عائق: I want to pass my test, don't stand in my way. أريد تجاوز الاختبار، لا تقف عقبة في طريقي.\non the way = في الطريق إلى: I'm on my way to work. أنا في طريقي إلى العمل."
@@ -43828,7 +43528,8 @@
    "talk-4 = حلقة ٤ في الكتاب.",
    "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
    "المتحدثين: الصديق اللي جاي يستقبل (راجل) وDan (راجل) — الاسم المطبوع الوحيد Dan.",
-   "«اضطر» مطبوعة في الكتاب «اضظر» — معناها واضح واتنقلت بالمعنى الصحيح."
+   "«اضطر» مطبوعة في الكتاب «اضظر» — معناها واضح واتنقلت بالمعنى الصحيح.",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «قواعد وصناديق الشرح» (فاضي) · قسم other «قواعد وصناديق الشرح» (فاضي)"
   ]
  },
  "talk-5": {
@@ -43856,44 +43557,46 @@
    {
     "kind": "words",
     "title_ar": "كلمات وعبارات الدرس",
-    "count": 5,
+    "count": 10,
     "page": 1
    },
    {
     "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 4,
+    "title_ar": "للسؤال عن فعل Do/does",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "Do you agree? هل توافق؟"
+   },
+   {
+    "kind": "other",
+    "title_ar": "للسؤال عن صفة Am/is/are",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "Are you busy? هل أنت مشغول؟"
+   },
+   {
+    "kind": "other",
+    "title_ar": "anything / something",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "anything تستخدم للسؤال أو النفي إلا في حالة معينة ستعرفها في مستوى آخر.\nsomething تستخدم للكلام عمومًا."
+   },
+   {
+    "kind": "other",
+    "title_ar": "do قبل الفعل للدلالة على السؤال",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "لو وضعنا do قبل الفعل المساعد للدلالة أن هذه الجملة سؤال — What kind of clothes do you want to buy?"
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "المحادثة — شراء ملابس",
+    "count": 14,
     "page": 1
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "المحادثة — شراء ملابس (صفحة ١)",
-    "count": 4,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 2,
-    "page": 2
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٢)",
-    "count": 6,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 3,
-    "page": 3
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٣)",
-    "count": 4,
-    "page": 3
    }
   ],
   "words": [
@@ -44445,25 +44148,25 @@
   ],
   "extras": [
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "للسؤال عن فعل Do/does",
     "page": 1,
     "note": "Do you agree? هل توافق؟"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "للسؤال عن صفة Am/is/are",
     "page": 1,
     "note": "Are you busy? هل أنت مشغول؟"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "anything / something",
     "page": 1,
     "note": "anything تستخدم للسؤال أو النفي إلا في حالة معينة ستعرفها في مستوى آخر.\nsomething تستخدم للكلام عمومًا."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "do قبل الفعل للدلالة على السؤال",
     "page": 1,
     "note": "لو وضعنا do قبل الفعل المساعد للدلالة أن هذه الجملة سؤال — What kind of clothes do you want to buy?"
@@ -44475,7 +44178,8 @@
    "talk-5 = حلقة ٥ في الكتاب.",
    "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
    "المتحدثين: الصديق (راجل) وDan (راجل) — نفس شخصيات حلقة ٤.",
-   "«It is a very expensive place to buy clothes?» مطبوعة بعلامة استفهام في الكتاب — منقولة زي ما هي."
+   "«It is a very expensive place to buy clothes?» مطبوعة بعلامة استفهام في الكتاب — منقولة زي ما هي.",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «قواعد وصناديق الشرح» (فاضي)"
   ]
  },
  "talk-6": {
@@ -44503,50 +44207,46 @@
    {
     "kind": "words",
     "title_ar": "كلمات وعبارات الدرس",
-    "count": 3,
-    "page": 1
-   },
-   {
-    "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 1,
-    "page": 1
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "المحادثة — الطريق إلى King's Road (صفحة ١)",
-    "count": 8,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 2,
-    "page": 2
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٢)",
     "count": 7,
-    "page": 2
+    "page": 1
    },
    {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 3,
-    "page": 3
+    "kind": "other",
+    "title_ar": "الفرق بين Street - Road",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "لا يوجد أي فرق بينهما؛ الفرق الوحيد عند الأشخاص الذي يعملون في هيئة التخطيط والمساحة."
+   },
+   {
+    "kind": "other",
+    "title_ar": "السؤال المذيل Tag Questions",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "مثبت: It is كذلك · نفي: It isn't ليس كذلك · سؤال: Isn't it? أليس كذلك؟\nعند السؤال نضع الفعل المساعد في بداية الجملة."
+   },
+   {
+    "kind": "other",
+    "title_ar": "has في الإثبات و have في السؤال",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "Bangkok has many shops to choose from.\nDoes Bangkok have many shops to choose from?\nلمعرفة لماذا استخدمنا has في الإثبات و have في السؤال يجب متابعة كامل الدروس (الكتاب بيحيل على رابط الفيديو)."
+   },
+   {
+    "kind": "other",
+    "title_ar": "الماضي البسيط والحاضر التام في السؤال",
+    "count": 1,
+    "page": 3,
+    "interactive": false,
+    "content": "ماضي بسيط: Did we forget to buy anything?\nحاضر تام: Have we forgotten to buy anything?\nمفيش فرق بينهم في أكثر من ٩٠٪ من المواقف في الكلام غير الرسمي فقط.\nيمكن نسأل سؤال في الماضي البسيط والإجابة تكون في الحاضر التام، والعكس."
    },
    {
     "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٣)",
-    "count": 8,
-    "page": 3
+    "title_ar": "المحادثة — الطريق إلى King's Road",
+    "count": 23,
+    "page": 1
    }
   ],
   "words": [
@@ -45116,25 +44816,25 @@
   ],
   "extras": [
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "الفرق بين Street - Road",
     "page": 1,
     "note": "لا يوجد أي فرق بينهما؛ الفرق الوحيد عند الأشخاص الذي يعملون في هيئة التخطيط والمساحة."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "السؤال المذيل Tag Questions",
     "page": 2,
     "note": "مثبت: It is كذلك · نفي: It isn't ليس كذلك · سؤال: Isn't it? أليس كذلك؟\nعند السؤال نضع الفعل المساعد في بداية الجملة."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "has في الإثبات و have في السؤال",
     "page": 2,
     "note": "Bangkok has many shops to choose from.\nDoes Bangkok have many shops to choose from?\nلمعرفة لماذا استخدمنا has في الإثبات و have في السؤال يجب متابعة كامل الدروس (الكتاب بيحيل على رابط الفيديو)."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "الماضي البسيط والحاضر التام في السؤال",
     "page": 3,
     "note": "ماضي بسيط: Did we forget to buy anything?\nحاضر تام: Have we forgotten to buy anything?\nمفيش فرق بينهم في أكثر من ٩٠٪ من المواقف في الكلام غير الرسمي فقط.\nيمكن نسأل سؤال في الماضي البسيط والإجابة تكون في الحاضر التام، والعكس."
@@ -45146,7 +44846,8 @@
    "talk-6 = حلقة ٦ في الكتاب.",
    "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
    "المتحدثين: الصديق (راجل) وDan (راجل).",
-   "الكتاب بيحيل على رابط فيديو في صندوق has/have — الرابط ده مش موجود في النص المستخرج، فاتكتبت الإحالة بالمعنى."
+   "الكتاب بيحيل على رابط فيديو في صندوق has/have — الرابط ده مش موجود في النص المستخرج، فاتكتبت الإحالة بالمعنى.",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «قواعد وصناديق الشرح» (فاضي) · قسم other «قواعد وصناديق الشرح» (فاضي)"
   ]
  },
  "talk-7": {
@@ -45174,56 +44875,70 @@
    {
     "kind": "words",
     "title_ar": "كلمات وعبارات الدرس",
-    "count": 2,
+    "count": 8,
     "page": 1
    },
    {
     "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 4,
-    "page": 1
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "المحادثة — الجو (صفحة ١)",
-    "count": 6,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 2,
-    "page": 2
-   },
-   {
-    "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
+    "title_ar": "أحيانًا نضيف للفعل ing لتحويله إلى اسم",
     "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٢)",
-    "count": 7,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
-    "count": 4,
-    "page": 3
+    "page": 1,
+    "interactive": false,
+    "content": "Read يقرأ · Reading القراءة.\nمعرفة إذا كانت الـing دلّت على ماضي/حاضر مستمر أو على اسم:\n- إذا كانت في زمن الحاضر المستمر يأتي قبل الـing فعل مساعد (Am/is/are).\n- إذا كانت في زمن الماضي المستمر يأتي قبل الـing فعل مساعد (Was/were).\n- إذا لم يأتِ قبل الـing فعل مساعد، إذا تكون اسم."
    },
    {
     "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 2,
-    "page": 3
+    "title_ar": "Yet حتى الآن",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "I haven't finished yet. · I didn't finish yet."
+   },
+   {
+    "kind": "other",
+    "title_ar": "Yet (ولّا لسه) بعد؟",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "Have you finished reading your guidebook yet?"
+   },
+   {
+    "kind": "other",
+    "title_ar": "لماذا لا نضع فعلين مساعدين في السؤال",
+    "count": 1,
+    "page": 1,
+    "interactive": false,
+    "content": "Are there any question do you want to ask me about London? — يمكننا وضع فعلين مساعدين للسؤال في نفس الجملة.\nAre there any question you want to ask me about London? — يكتفى فقط بوضع فعل مساعد واحد للسؤال في الجملة."
+   },
+   {
+    "kind": "other",
+    "title_ar": "يوجد اتجاهين لمعنى كلمة Quite",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "الاتجاه الأول: quite تعني جدًا — I'm quite hungry. = very أنا جائع جدًا.\nالاتجاه الثاني: quite تعني بشكل ملحوظ — I'm quite hungry. أنا جائع بشكل ملحوظ.\nالخلاصة: لا يوجد فرق بينهما."
+   },
+   {
+    "kind": "other",
+    "title_ar": "لأننا نسأل عن صفة استخدمنا Is",
+    "count": 1,
+    "page": 3,
+    "interactive": false,
+    "content": "Is the weather in Bangkok always hot?"
+   },
+   {
+    "kind": "other",
+    "title_ar": "تكملة الجملة الشرطية if",
+    "count": 1,
+    "page": 3,
+    "interactive": false,
+    "content": "Do you think I would like the weather in Thailand if I lived there?\nلفهم هذه الجملة يرى مشاهدة حلقة if — الكتاب بيحيل على حلقة ١ صفحة ٢ و٣."
    },
    {
     "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٣)",
-    "count": 6,
-    "page": 3
+    "title_ar": "المحادثة — الجو",
+    "count": 19,
+    "page": 1
    }
   ],
   "words": [
@@ -45787,43 +45502,43 @@
   ],
   "extras": [
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "أحيانًا نضيف للفعل ing لتحويله إلى اسم",
     "page": 1,
     "note": "Read يقرأ · Reading القراءة.\nمعرفة إذا كانت الـing دلّت على ماضي/حاضر مستمر أو على اسم:\n- إذا كانت في زمن الحاضر المستمر يأتي قبل الـing فعل مساعد (Am/is/are).\n- إذا كانت في زمن الماضي المستمر يأتي قبل الـing فعل مساعد (Was/were).\n- إذا لم يأتِ قبل الـing فعل مساعد، إذا تكون اسم."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "Yet حتى الآن",
     "page": 1,
     "note": "I haven't finished yet. · I didn't finish yet."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "Yet (ولّا لسه) بعد؟",
     "page": 1,
     "note": "Have you finished reading your guidebook yet?"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "لماذا لا نضع فعلين مساعدين في السؤال",
     "page": 1,
     "note": "Are there any question do you want to ask me about London? — يمكننا وضع فعلين مساعدين للسؤال في نفس الجملة.\nAre there any question you want to ask me about London? — يكتفى فقط بوضع فعل مساعد واحد للسؤال في الجملة."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "يوجد اتجاهين لمعنى كلمة Quite",
     "page": 2,
     "note": "الاتجاه الأول: quite تعني جدًا — I'm quite hungry. = very أنا جائع جدًا.\nالاتجاه الثاني: quite تعني بشكل ملحوظ — I'm quite hungry. أنا جائع بشكل ملحوظ.\nالخلاصة: لا يوجد فرق بينهما."
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "لأننا نسأل عن صفة استخدمنا Is",
     "page": 3,
     "note": "Is the weather in Bangkok always hot?"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "تكملة الجملة الشرطية if",
     "page": 3,
     "note": "Do you think I would like the weather in Thailand if I lived there?\nلفهم هذه الجملة يرى مشاهدة حلقة if — الكتاب بيحيل على حلقة ١ صفحة ٢ و٣."
@@ -45835,7 +45550,8 @@
    "talk-7 = حلقة ٧ في الكتاب.",
    "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
    "«Is the weather in Bangkok always always the same?» مطبوعة بـalways مرتين في الكتاب — اتصلحت لمرة واحدة والأصل هنا.",
-   "المتحدثين: الصديق (راجل) وDan (راجل)."
+   "المتحدثين: الصديق (راجل) وDan (راجل).",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «قواعد وصناديق الشرح» (فاضي) · قسم other «قواعد وصناديق الشرح» (فاضي) · قسم other «قواعد وصناديق الشرح» (فاضي)"
   ]
  },
  "talk-8": {
@@ -45863,38 +45579,30 @@
    {
     "kind": "words",
     "title_ar": "كلمات وعبارات الدرس",
-    "count": 5,
-    "page": 1
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "المحادثة — المتاحف (صفحة ١)",
     "count": 6,
     "page": 1
    },
    {
     "kind": "other",
-    "title_ar": "قواعد وصناديق الشرح",
-    "count": 2,
-    "page": 2
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٢)",
-    "count": 8,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "كلمات وعبارات الدرس",
+    "title_ar": "Which museum is your favorite?",
     "count": 1,
-    "page": 3
+    "page": 2,
+    "interactive": false,
+    "content": "Which museum is your favorite? = Which is your favorite museum?"
+   },
+   {
+    "kind": "other",
+    "title_ar": "متى نضع a/an",
+    "count": 1,
+    "page": 2,
+    "interactive": false,
+    "content": "نضع (a/an) إذا كان المذكور صفة ومفرد."
    },
    {
     "kind": "sentences",
-    "title_ar": "تكملة المحادثة (صفحة ٣)",
-    "count": 8,
-    "page": 3
+    "title_ar": "المحادثة — المتاحف",
+    "count": 22,
+    "page": 1
    }
   ],
   "words": [
@@ -46426,13 +46134,13 @@
   ],
   "extras": [
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "Which museum is your favorite?",
     "page": 2,
     "note": "Which museum is your favorite? = Which is your favorite museum?"
    },
    {
-    "type": "other",
+    "type": "notes",
     "title_ar": "متى نضع a/an",
     "page": 2,
     "note": "نضع (a/an) إذا كان المذكور صفة ومفرد."
@@ -46444,7 +46152,8 @@
    "talk-8 = حلقة ٨ في الكتاب (آخر حلقة).",
    "الكتاب بيطبع الحوار إنجليزي بس من غير ترجمة؛ الترجمة العربية لسطور الحوار من عندنا.",
    "المتحدثين: الصديق (راجل) وDan (راجل).",
-   "«Exhibition Road» و«the science museum» و«the natural history museum» منقولة زي ما هي في الكتاب."
+   "«Exhibition Road» و«the science museum» و«the natural history museum» منقولة زي ما هي في الكتاب.",
+   "أقسام other اتصلحت أو اتشالت لأنها كانت فاضية أو وصف شبكة مش محتوى: قسم other «قواعد وصناديق الشرح» (فاضي)"
   ]
  },
  "phonics-1": {
@@ -53318,7 +53027,7 @@
    {
     "kind": "words",
     "title_ar": "التجارة",
-    "count": 2,
+    "count": 18,
     "page": 1
    },
    {
@@ -53335,20 +53044,8 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "التجارة",
-    "count": 2,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "Boycott",
-    "count": 1,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "التجارة",
     "count": 1,
     "page": 1
    },
@@ -53366,12 +53063,6 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "التجارة",
-    "count": 1,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "Currency",
     "count": 1,
@@ -53385,20 +53076,8 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "التجارة",
-    "count": 2,
-    "page": 2
-   },
-   {
     "kind": "sentences",
     "title_ar": "Import و Export",
-    "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "التجارة",
     "count": 1,
     "page": 2
    },
@@ -53409,21 +53088,9 @@
     "page": 2
    },
    {
-    "kind": "words",
-    "title_ar": "التجارة",
-    "count": 1,
-    "page": 2
-   },
-   {
     "kind": "sentences",
     "title_ar": "Product",
     "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "التجارة",
-    "count": 3,
     "page": 2
    },
    {
@@ -53433,20 +53100,8 @@
     "page": 2
    },
    {
-    "kind": "words",
-    "title_ar": "التجارة",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "Receipt",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "التجارة",
     "count": 1,
     "page": 3
    },
@@ -53464,12 +53119,6 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "التجارة",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "Retail",
     "count": 1,
@@ -53483,20 +53132,8 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "التجارة",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "Monopoly",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "التجارة",
     "count": 1,
     "page": 3
    }
@@ -53986,7 +53623,7 @@
    {
     "kind": "words",
     "title_ar": "الأموال",
-    "count": 1,
+    "count": 18,
     "page": 1
    },
    {
@@ -54003,32 +53640,14 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الأموال",
-    "count": 1,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "Borrow",
     "count": 1,
     "page": 1
    },
    {
-    "kind": "words",
-    "title_ar": "الأموال",
-    "count": 1,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "Lend",
-    "count": 1,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "الأموال",
     "count": 1,
     "page": 1
    },
@@ -54046,32 +53665,14 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الأموال",
-    "count": 6,
-    "page": 2
-   },
-   {
     "kind": "sentences",
     "title_ar": "Bankrupt و Broke",
     "count": 4,
     "page": 2
    },
    {
-    "kind": "words",
-    "title_ar": "الأموال",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "Wallet",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "الأموال",
     "count": 1,
     "page": 3
    },
@@ -54084,32 +53685,13 @@
    {
     "kind": "other",
     "title_ar": "spent",
-    "count": 1,
+    "count": 2,
     "page": 3,
     "interactive": false
-   },
-   {
-    "kind": "words",
-    "title_ar": "الأموال",
-    "count": 1,
-    "page": 3
    },
    {
     "kind": "sentences",
     "title_ar": "Spend (يُمضي)",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "other",
-    "title_ar": "spent",
-    "count": 1,
-    "page": 3,
-    "interactive": false
-   },
-   {
-    "kind": "words",
-    "title_ar": "الأموال",
     "count": 1,
     "page": 3
    },
@@ -54125,12 +53707,6 @@
     "count": 1,
     "page": 3,
     "interactive": false
-   },
-   {
-    "kind": "words",
-    "title_ar": "الأموال",
-    "count": 1,
-    "page": 3
    },
    {
     "kind": "sentences",
@@ -54159,21 +53735,9 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الأموال",
-    "count": 1,
-    "page": 4
-   },
-   {
     "kind": "sentences",
     "title_ar": "Worth (يستحق)",
     "count": 2,
-    "page": 4
-   },
-   {
-    "kind": "words",
-    "title_ar": "الأموال",
-    "count": 1,
     "page": 4
    },
    {
@@ -54187,12 +53751,6 @@
     "title_ar": "الزبون",
     "count": 1,
     "page": 4
-   },
-   {
-    "kind": "words",
-    "title_ar": "الأموال",
-    "count": 1,
-    "page": 5
    },
    {
     "kind": "sentences",
@@ -54799,7 +54357,7 @@
    {
     "kind": "words",
     "title_ar": "الصحة والمرض",
-    "count": 3,
+    "count": 18,
     "page": 1
    },
    {
@@ -54816,12 +54374,6 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الصحة والمرض",
-    "count": 4,
-    "page": 1
-   },
-   {
     "kind": "other",
     "title_ar": "sick و ill",
     "count": 1,
@@ -54835,15 +54387,9 @@
     "page": 2
    },
    {
-    "kind": "words",
-    "title_ar": "الصحة والمرض",
-    "count": 3,
-    "page": 2
-   },
-   {
     "kind": "sentences",
     "title_ar": "Blood",
-    "count": 2,
+    "count": 3,
     "page": 2
    },
    {
@@ -54868,38 +54414,14 @@
    },
    {
     "kind": "sentences",
-    "title_ar": "Blood",
-    "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "الصحة والمرض",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "sentences",
     "title_ar": "Bleed",
     "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "الصحة والمرض",
-    "count": 3,
     "page": 3
    },
    {
     "kind": "sentences",
     "title_ar": "Blood pressure",
     "count": 2,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "الصحة والمرض",
-    "count": 1,
     "page": 3
    },
    {
@@ -54920,12 +54442,6 @@
     "count": 1,
     "page": 5,
     "interactive": false
-   },
-   {
-    "kind": "words",
-    "title_ar": "الصحة والمرض",
-    "count": 3,
-    "page": 5
    }
   ],
   "words": [
@@ -55468,7 +54984,7 @@
    {
     "kind": "words",
     "title_ar": "الكلمات السلبية",
-    "count": 4,
+    "count": 19,
     "page": 1
    },
    {
@@ -55478,20 +54994,8 @@
     "page": 1
    },
    {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "Ignorant of",
-    "count": 1,
-    "page": 1
-   },
-   {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
     "count": 1,
     "page": 1
    },
@@ -55509,12 +55013,6 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 1
-   },
-   {
     "kind": "sentences",
     "title_ar": "Hideous",
     "count": 1,
@@ -55528,27 +55026,9 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 2
-   },
-   {
     "kind": "sentences",
     "title_ar": "Naive",
-    "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 2
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "Naive",
-    "count": 2,
+    "count": 3,
     "page": 2
    },
    {
@@ -55559,32 +55039,14 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 2
-   },
-   {
     "kind": "sentences",
     "title_ar": "Corrupt",
     "count": 2,
     "page": 2
    },
    {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "Cold hearted",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
     "count": 1,
     "page": 3
    },
@@ -55595,15 +55057,9 @@
     "page": 3
    },
    {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "Evil",
-    "count": 1,
+    "count": 2,
     "page": 3
    },
    {
@@ -55614,45 +55070,15 @@
     "interactive": false
    },
    {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "sentences",
-    "title_ar": "Evil",
-    "count": 1,
-    "page": 3
-   },
-   {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 3
-   },
-   {
     "kind": "sentences",
     "title_ar": "Redneck",
     "count": 1,
     "page": 3
    },
    {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 4
-   },
-   {
     "kind": "sentences",
     "title_ar": "Greedy",
     "count": 2,
-    "page": 4
-   },
-   {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
     "page": 4
    },
    {
@@ -55662,22 +55088,10 @@
     "page": 4
    },
    {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 4
-   },
-   {
     "kind": "sentences",
     "title_ar": "Evil eye",
     "count": 3,
     "page": 4
-   },
-   {
-    "kind": "words",
-    "title_ar": "الكلمات السلبية",
-    "count": 1,
-    "page": 5
    },
    {
     "kind": "sentences",
@@ -58169,6 +57583,619 @@
    "الكتاب مطبوع فيه Wednesday و Thursday بمعنى «ثاني أيام الأسبوع» — منقول حرفياً.",
    "الكتاب مطبوع فيه Monday is the frist day — الخطأ الإملائي منقول حرفياً.",
    "الأسئلة في صفحة ٦ مفيش لها إجابات مطبوعة، فـanswer = null."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-10": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 10,
+  "book_pages": [
+   36,
+   39
+  ],
+  "printed_pages": [
+   158,
+   161
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   36,
+   39
+  ],
+  "video": {
+   "videoId": "q_bAo_n0pDU",
+   "url": "https://www.youtube.com/watch?v=q_bAo_n0pDU",
+   "title": "كلمات انجليزية عن الوقت : كورس تعلم اللغة الانجليزية من الصفر: ١٠",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "السؤال عن الوقت",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "الإخبار عن الوقت و O’clock",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "أمثلة الساعات",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "a Quarter وحروف الجر at / on / in",
+    "count": 1,
+    "page": 4,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الوقت",
+    "count": 20,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "O’clock",
+    "ar": "تمام الساعة"
+   },
+   {
+    "en": "Five to",
+    "ar": "خمس دقائق تنقص (إلا خمس دقائق)"
+   },
+   {
+    "en": "Five past",
+    "ar": "خمس دقائق بعد"
+   },
+   {
+    "en": "Ten to",
+    "ar": "عشر دقائق تنقص"
+   },
+   {
+    "en": "Ten past",
+    "ar": "عشر دقائق بعد"
+   },
+   {
+    "en": "a Quarter",
+    "ar": "ربع"
+   },
+   {
+    "en": "to",
+    "ar": "إلا (ناقص)"
+   },
+   {
+    "en": "past",
+    "ar": "و (بعد)"
+   },
+   {
+    "en": "Twenty to",
+    "ar": "عشرون دقيقة تنقص"
+   },
+   {
+    "en": "Twenty past",
+    "ar": "عشرون دقيقة بعد"
+   },
+   {
+    "en": "Twenty-five to",
+    "ar": "خمس وعشرون دقيقة تنقص"
+   },
+   {
+    "en": "Twenty-five past",
+    "ar": "خمس وعشرون دقيقة بعد"
+   },
+   {
+    "en": "Half past",
+    "ar": "والنصف"
+   },
+   {
+    "en": "Clock",
+    "ar": "ساعة (حائط / في ميدان)"
+   },
+   {
+    "en": "Watch",
+    "ar": "ساعة اليد"
+   },
+   {
+    "en": "Pocket watch",
+    "ar": "ساعة جيب"
+   },
+   {
+    "en": "Hour",
+    "ar": "ساعة"
+   },
+   {
+    "en": "Minute",
+    "ar": "دقيقة"
+   },
+   {
+    "en": "Second",
+    "ar": "ثانية"
+   },
+   {
+    "en": "Moment",
+    "ar": "لحظة"
+   }
+  ],
+  "sentences": [],
+  "exercises": [],
+  "extras": [
+   {
+    "title_ar": "السؤال عن الوقت",
+    "page": 1,
+    "note": "What is the time now? — ما الوقت الآن؟ (الساعة كام)\nWhat time is it? — كم الوقت لديك؟\nDo you have the time? — (الساعة كام معاك)؟"
+   },
+   {
+    "title_ar": "الإخبار عن الوقت و O’clock",
+    "page": 1,
+    "note": "نضع it دائماً للإخبار عن الوقت.\nIt’s eleven. / It’s eleven o’clock. — الساعة الحادية عشرة\nIt’s five. / It’s five o’clock. — الساعة الخامسة\nYes, It’s eight. / Yes, It’s eight o’clock.\nO’clock = Of the clock"
+   },
+   {
+    "title_ar": "أمثلة الساعات",
+    "page": 3,
+    "note": "12:00 It’s twelve o’clock. / It’s twelve.\n01:02 It’s one oh-two. / It’s two past one.\n02:11 It’s two eleven. / It’s eleven past two.\n03:15 It’s three fifteen. / It’s a quarter past three.\n04:28 It’s four twenty-eight. / It’s twenty-eight past four.\n05:30 It’s five thirty. / It’s half past five.\n07:36 It’s seven thirty-six. / It’s twenty-four to eight.\n08:45 It’s eight forty-five. / It’s a quarter to nine.\n10:48 It’s ten forty-eight. / It’s twelve to eleven.\n11:55 It’s eleven fifty-five. / It’s five to twelve."
+   },
+   {
+    "title_ar": "a Quarter وحروف الجر at / on / in",
+    "page": 4,
+    "note": "لإخبار عن الوقت يمكننا أن نقول quarter بدون الأداة (a) ولكن في الكتابة يجب وضعها.\nحرف الجر الخاص بالساعة هو at.\nحرف الجر الخاص باليوم هو on.\nحرف الجر الخاص بفترات الوقت هو in.\nI wake up at seven in the morning.\nShe plays in the park at five in the afternoon.\nHe eats dinner at eight in the evening."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "مصطلحات الساعة (O’clock · Five to · Half past …) مطبوعة إنجليزي فقط في الصفحة ٢، فالمعنى العربي فيها ترجمة قياسية زي ما اتقرر قبل كده.",
+   "أمثلة الساعات وجمل حروف الجر مطبوعة بدون ترجمة عربية، فحطيتها في extras زي ما هي."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-11": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 11,
+  "book_pages": [
+   40,
+   42
+  ],
+  "printed_pages": [
+   162,
+   164
+  ],
+  "episode_pages": [
+   1,
+   3
+  ],
+  "pdf_pages": [
+   40,
+   42
+  ],
+  "video": {
+   "videoId": "HIz-rb0lMAY",
+   "url": "https://www.youtube.com/watch?v=HIz-rb0lMAY",
+   "title": "تعلم كلمات انجليزية عن التاريخ : كورس تعليم اللغة الانجليزية للمبتدئين من الصفر : ١١",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "طريقة نطق السنة",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "حرف الجر مع السنة و B.C. / A.D.",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "الإخبار عن التاريخ والسؤال عنه",
+    "count": 1,
+    "page": 2,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "تاريخ الميلاد وحرف الجر in / on",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "التاريخ",
+    "count": 26,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 3,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Nineteen ninety",
+    "ar": "ألف وتسعمائة وتسعون"
+   },
+   {
+    "en": "Seventeen eighty",
+    "ar": "ألف وسبعمائة وثمانون"
+   },
+   {
+    "en": "Twenty eighteen",
+    "ar": "ألفان وثمانية عشر"
+   },
+   {
+    "en": "Two thousand",
+    "ar": "ألفان"
+   },
+   {
+    "en": "Two thousand and one",
+    "ar": "ألفان وواحد"
+   },
+   {
+    "en": "Two thousand and two",
+    "ar": "ألفان واثنان"
+   },
+   {
+    "en": "B.C. = Before Christ",
+    "ar": "قبل الميلاد"
+   },
+   {
+    "en": "A.D. = Anno Domini",
+    "ar": "بعد الميلاد"
+   },
+   {
+    "en": "First",
+    "ar": "الأول"
+   },
+   {
+    "en": "Second",
+    "ar": "الثاني"
+   },
+   {
+    "en": "Third",
+    "ar": "الثالث"
+   },
+   {
+    "en": "Fourth",
+    "ar": "الرابع"
+   },
+   {
+    "en": "Fifth",
+    "ar": "الخامس"
+   },
+   {
+    "en": "Sixth",
+    "ar": "السادس"
+   },
+   {
+    "en": "Twentieth",
+    "ar": "العشرون"
+   },
+   {
+    "en": "Twenty-first",
+    "ar": "الحادي والعشرون"
+   },
+   {
+    "en": "Twenty-second",
+    "ar": "الثاني والعشرون"
+   },
+   {
+    "en": "Twenty-third",
+    "ar": "الثالث والعشرون"
+   },
+   {
+    "en": "Twenty-fourth",
+    "ar": "الرابع والعشرون"
+   },
+   {
+    "en": "Twenty-fifth",
+    "ar": "الخامس والعشرون"
+   },
+   {
+    "en": "Thirtieth",
+    "ar": "الثلاثون"
+   },
+   {
+    "en": "Fortieth",
+    "ar": "الأربعون"
+   },
+   {
+    "en": "Fiftieth",
+    "ar": "الخمسون"
+   },
+   {
+    "en": "Sixtieth",
+    "ar": "الستون"
+   },
+   {
+    "en": "Seventieth",
+    "ar": "السبعون"
+   },
+   {
+    "en": "Eightieth",
+    "ar": "الثمانون"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "We are in the year 2019.",
+    "ar": "نحن في العام 2019."
+   },
+   {
+    "en": "I was born in 1985.",
+    "ar": "أنا ولدت في سنة 1985."
+   },
+   {
+    "en": "I was born in August 1985.",
+    "ar": "أنا ولدت في أغسطس سنة 1985."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "title_ar": "طريقة نطق السنة",
+    "page": 1,
+    "note": "السنة تقسم إلى جزئين وتنطق من اليسار إلى اليمين.\n1990 — Nineteen ninety\n1780 — Seventeen eighty\n2018 — Twenty eighteen\nالسنة من 2000 إلى 2009 لا تقسم.\n2000 — Two thousand\n2001 — Two thousand and one\n2002 — Two thousand and two\nوتقسم مرة أخرى من 2010."
+   },
+   {
+    "title_ar": "حرف الجر مع السنة و B.C. / A.D.",
+    "page": 1,
+    "note": "حرف الجر مع السنة هو in\nWe are in the year 2019. — نحن في العام 2019.\nB.C. = Before Christ — قبل الميلاد\nA.D. = Anno Domini — بعد الميلاد"
+   },
+   {
+    "title_ar": "الإخبار عن التاريخ والسؤال عنه",
+    "page": 2,
+    "note": "(day/month/year) — 4/3/2017\n(month/day/year) — 3/4/2017\nيكتب:\nMarch 4th, 2017\nMarch 4, 2017\n4th March, 2017\n4 March, 2017\nينطق:\nMarch fourth twenty seventeen.\nThe fourth of March twenty seventeen.\nالسؤال عن التاريخ:\nWhat day is it today? — أي يوم هو هذا اليوم؟\nWhat date is it? — ما هو التاريخ؟\nWhat is the date today? = What is today’s date? — ما هو التاريخ اليوم؟\nالإجابة:\nIt’s Monday.\nIt’s the 19th.\nIt’s may 19th.\nIt’s…\nThe data today is…\nToday is…"
+   },
+   {
+    "title_ar": "تاريخ الميلاد وحرف الجر in / on",
+    "page": 3,
+    "note": "حرف الجر مع الشهور هو in\nI was born on August 12th 1985. — أنا ولدت في يوم 12 أغسطس سنة 1985.\nوضعنا حرف الجر on لأننا نتكلم على يوم محدد."
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "الأرقام الترتيبية (First … Eightieth) مطبوعة إنجليزي فقط في جدول الصفحة ٣، فمعانيها العربية ترجمة قياسية.",
+   "جدول السنين في الصفحة ١ مطبوع إنجليزي فقط، فمعانيها العربية ترجمة قياسية."
+  ],
+  "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
+ },
+ "zero-12": {
+  "course": "التعلم من الصفر",
+  "course_key": "zero",
+  "n": 12,
+  "book_pages": [
+   43,
+   46
+  ],
+  "printed_pages": [
+   165,
+   168
+  ],
+  "episode_pages": [
+   1,
+   4
+  ],
+  "pdf_pages": [
+   43,
+   46
+  ],
+  "video": {
+   "videoId": "QQ66VKPsAag",
+   "url": "https://www.youtube.com/watch?v=QQ66VKPsAag",
+   "title": "تعلم كلمات انجليزية عن الرياضة : كورس تعلم اللغة الإنجليزية للمبتدئين كامل مجانا : ١٢",
+   "channel": "ZAmericanEnglish",
+   "verified": true
+  },
+  "sections": [
+   {
+    "kind": "other",
+    "title_ar": "goalie و how funny",
+    "count": 1,
+    "page": 1,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "am / is / are و was / were قبل الصفة",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "other",
+    "title_ar": "confused و lost / won",
+    "count": 1,
+    "page": 3,
+    "interactive": false
+   },
+   {
+    "kind": "words",
+    "title_ar": "الرياضة",
+    "count": 20,
+    "page": 1
+   },
+   {
+    "kind": "sentences",
+    "title_ar": "الجمل ومعناها",
+    "count": 12,
+    "page": 1
+   }
+  ],
+  "words": [
+   {
+    "en": "Soccer",
+    "ar": "لعبة كرة القدم"
+   },
+   {
+    "en": "Football",
+    "ar": "لعبة كرة القدم الأمريكية"
+   },
+   {
+    "en": "American football",
+    "ar": "لعبة كرة القدم الأمريكية"
+   },
+   {
+    "en": "Soccer player",
+    "ar": "لاعب كرة قدم"
+   },
+   {
+    "en": "Goalkeeper",
+    "ar": "حارس المرمى"
+   },
+   {
+    "en": "Player",
+    "ar": "لاعب"
+   },
+   {
+    "en": "pass",
+    "ar": "يمر - يمرر"
+   },
+   {
+    "en": "pass from",
+    "ar": "يمر من"
+   },
+   {
+    "en": "Throw",
+    "ar": "يرمي - يقذف"
+   },
+   {
+    "en": "Kick",
+    "ar": "يركل - يشوط"
+   },
+   {
+    "en": "Confident",
+    "ar": "واثق من نفسه"
+   },
+   {
+    "en": "Confidence",
+    "ar": "الثقة بالنفس"
+   },
+   {
+    "en": "Soccer coach",
+    "ar": "مدرب كرة القدم"
+   },
+   {
+    "en": "Game",
+    "ar": "مباراة"
+   },
+   {
+    "en": "Match",
+    "ar": "مباراة"
+   },
+   {
+    "en": "Soccer game",
+    "ar": "مباراة كرة القدم"
+   },
+   {
+    "en": "Football match",
+    "ar": "مباراة كرة القدم"
+   },
+   {
+    "en": "Stadium",
+    "ar": "الملعب - الاستاد"
+   },
+   {
+    "en": "Fan",
+    "ar": "مشجع (واحد من جمهور)"
+   },
+   {
+    "en": "Unhappy",
+    "ar": "غير سعيد (لا يشترط أن يكون حزين)"
+   }
+  ],
+  "sentences": [
+   {
+    "en": "Ronaldo is a very famous soccer player from Brazil.",
+    "ar": "رونالدو هو لاعب كرة قدم شهير من البرازيل."
+   },
+   {
+    "en": "Oh my god, this goalkeeper is very flexible.",
+    "ar": "يا إلهي، هذا الحارس مرن جداً."
+   },
+   {
+    "en": "The players pass the ball very fast.",
+    "ar": "اللاعبون يمررون الكرة بسرعة جداً."
+   },
+   {
+    "en": "He can easily pass from any player.",
+    "ar": "هو يستطيع المرور من أي لاعب بسهولة."
+   },
+   {
+    "en": "That is not a good way to throw the ball.",
+    "ar": "هذه ليست طريقة جيدة لرمي الكرة."
+   },
+   {
+    "en": "The player kicked the air, how funny!",
+    "ar": "اللاعب ركل الهواء، يا له من أمر مضحك."
+   },
+   {
+    "en": "Bruce Lee’s kick was very strong.",
+    "ar": "ركلة بروس لي كانت قوية جداً."
+   },
+   {
+    "en": "I think this man is very confident.",
+    "ar": "أظن أن هذا الرجل واثق جداً من نفسه."
+   },
+   {
+    "en": "Sometimes confidence is good but sometimes it is bad.",
+    "ar": "الثقة بالنفس جيدة أحياناً ولكنها سيئة في بعض الأحيان."
+   },
+   {
+    "en": "I am confused. Is the coach happy or angry?",
+    "ar": "أنا محتار. هل المدرب سعيد أم غضبان؟"
+   },
+   {
+    "en": "I like to watch soccer games in the stadium.",
+    "ar": "أحب مشاهده مباريات كرة القدم في الاستاد."
+   },
+   {
+    "en": "The soccer fan is unhappy because his team lost.",
+    "ar": "مشجع كرة القدم غير سعيد لأن فريقه خسر."
+   }
+  ],
+  "exercises": [],
+  "extras": [
+   {
+    "title_ar": "goalie و how funny",
+    "page": 1,
+    "note": "goalie — حارس مرمى (وهي كلمة غير رسمية)\nthrew — رمى - قذف\nhow funny! — يا له من أمر مضحك (أسلوب تعجب)\nيوجد بعض الصفات التي نضيف لها how فتكون أسلوب تعجب.\nHow beautiful! — يا له من جميل"
+   },
+   {
+    "title_ar": "am / is / are و was / were قبل الصفة",
+    "page": 3,
+    "note": "نضع am/is/are قبل الصفة في زمن الحاضر.\nونضع was/were قبل الصفة في زمن الماضي.\nwas لوصف المفرد في زمن الماضي."
+   },
+   {
+    "title_ar": "confused و lost / won",
+    "page": 3,
+    "note": "confused — محتار - في حيرة من أمره\nlost — خسر / lose — يخسر\nwon — فاز / win — يفوز\nUnhappy — غير سعيد (لا يشترط أن يكون حزين)\nSad — حزين"
+   }
+  ],
+  "notes": [
+   "الكتاب فيه كلمات وجمل وقواعد مطبوعة بس: مفيش قصة ومفيش تمارين في الحلقة دي.",
+   "Football مطبوعة مرتين في الصفحة ١: مرة ضد Soccer (لعبة كرة القدم الأمريكية) ومرة ضد American football، ومسجلين زي ما هم."
   ],
   "image_note": "رسومات الكلمات في الـPDF رسومات متجهة، وصور الحلقة دي هتتضاف في تمريرة الصور."
  }

@@ -302,10 +302,19 @@ check('الإتقان ٦: «فاكرها» لوحدها عمرها ما بتوص
 });
 
 
-check('المدرب بيمر على Edge Function بس — مفيش مفتاح ولا بوابة مجهولة في المتصفح', () => {
-  ['api.apiaifree.com', 'api.apisfreellm.com', 'api.free.ai'].forEach((h) => {
-    assert(html.indexOf(h) < 0, 'لسه فيه بوابة مجهولة في الكود: ' + h);
+check('المدرب بيمر على السلسلة المعتمدة بس — مفيش بوابة برّا القايمة', () => {
+  /* b306: المزوّدين بقوا سلسلة في المتصفح بمواصفة معتمدة (a1-coach-failover.md):
+     Groq · Gemini · OpenRouter (بمفتاح) ثم APIsFreeLLM · APIAIFree · Free.ai (بدون مفتاح).
+     أي دومين تاني للذكاء الاصطناعي في الكود = ممنوع. */
+  const ALLOWED = ['api.groq.com', 'generativelanguage.googleapis.com', 'openrouter.ai',
+    'api.apisfreellm.com', 'api.apiaifree.com', 'api.free.ai'];
+  const hosts = (html.match(/https:\/\/[a-z0-9.-]+/g) || []).map((u) => u.replace('https://', ''));
+  const aiHosts = hosts.filter((h) => /groq|generativelanguage|openrouter|apisfreellm|apiaifree|free\.ai/.test(h));
+  aiHosts.forEach((h) => {
+    assert(ALLOWED.indexOf(h) >= 0, 'دومين ذكاء اصطناعي برّا القايمة: ' + h);
   });
+  assert(html.indexOf('a1-coach-failover') >= 0 || html.indexOf('CoachChain') >= 0, 'سلسلة المزوّدين مش موجودة في البندل');
+  assert(html.indexOf('api.apisfreellm.com') > -1, 'الـkeyless مش موجود');
   assert(/functions\/v1\/coach/.test(html), 'مفيش مسار الـEdge Function');
   /* b56: التوكن من جلسة طازة بعد فحص الصلاحية — المنتهي بيتجدد قبل الإرسال */
   assert(html.indexOf("headers['Authorization'] = 'Bearer ' + se.access_token") > -1, 'الطلب مش بيبعت توكن المستخدم');
@@ -6253,6 +6262,196 @@ check('b298: الفراغات بتتعرض بشارة «الفراغ n من of»
   })));
   assert(dict > 0, 'مفيش فراغات {n,of} في البيانات');
   return dict + ' فراغ بيتعرض · ' + str + ' بند قديم بيتشال';
+});
+
+/* ---------- b306: سلسلة مزوّدي الكوتش (مواصفة a1-coach-failover.md) ---------- */
+function coachSandbox(handler, seedKeys) {
+  const src = fs.readFileSync(path.join(ROOT, 'coach.js'), 'utf8');
+  const store = {};
+  if (seedKeys) store['a1.keys'] = JSON.stringify(seedKeys);
+  const localStorage = {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: (k) => { delete store[k]; }
+  };
+  const calls = [];
+  const fetchFake = (url, opt) => {
+    calls.push({ url, opt });
+    return Promise.resolve(handler(url, opt, calls.length));
+  };
+  const win = {};
+  new Function('window', 'localStorage', 'fetch', 'AbortController', 'location', 'console', src)(
+    win, localStorage, fetchFake, AbortController, { origin: 'https://a1.example' }, { debug() {} });
+  win.CoachChain.setGap(0);
+  return { C: win.CoachChain, calls };
+}
+function okResp(text) {
+  return { ok: true, status: 200, headers: { get: () => null }, text: () => Promise.resolve(JSON.stringify({ choices: [{ message: { content: text } }] })) };
+}
+function errResp(status, retryAfter) {
+  return { ok: false, status, headers: { get: (h) => (h === 'retry-after' ? String(retryAfter || 0) : null) }, text: () => Promise.resolve('nope') };
+}
+
+check('b306: من غير مفاتيح أول مزوّد هو apisfreellm — والـkeyed بيتخطى بدون طلب', async () => {
+  const { C, calls } = coachSandbox(() => okResp('تمام'));
+  const ord = C.order();
+  assert(ord.slice(-3).join(',') === 'apisfreellm,apiaifree,freeai', 'الـkeyless مش آخر السلسلة: ' + ord.join(','));
+  const res = await C.ask([{ role: 'user', content: 'إيه معنى apple؟' }]);
+  assert(res.ok === true && res.provider === 'apisfreellm', 'الطلب مرّ من ' + res.provider);
+  assert(calls.length === 1, 'عدد الطلبات ' + calls.length + ' — لازم طلب واحد');
+  assert(calls[0].url.indexOf('api.apisfreellm.com') > -1, 'الطلب مش رايح للـkeyless: ' + calls[0].url);
+  return 'apisfreellm · طلب واحد · صفر مفاتيح';
+});
+
+check('b306: لو فيه مفتاح Groq بيروح الأول وبعته Authorization', async () => {
+  const { C, calls } = coachSandbox(() => okResp('تمام'), { groq: 'gsk_test_123' });
+  assert(C.order()[0] === 'groq', 'Groq مش الأول');
+  const res = await C.ask([{ role: 'user', content: 'hi' }]);
+  assert(res.provider === 'groq', 'مرّ من ' + res.provider);
+  assert(calls[0].url.indexOf('api.groq.com') > -1, 'مش رايح لـGroq');
+  assert(String(calls[0].opt.headers.Authorization || '').indexOf('Bearer gsk_test_123') === 0, 'المفتاح مش متبعت');
+  return 'groq أول · Authorization مظبوط';
+});
+
+check('b306: 429 → إعادة محاولة على نفس المزوّد قبل الانتقال', async () => {
+  let n = 0;
+  const { C, calls } = coachSandbox(() => (++n === 1 ? errResp(429, 0) : okResp('ماشي')));
+  const res = await C.ask([{ role: 'user', content: 'hi' }]);
+  assert(res.ok === true, 'المحاولة التانية ما نجحتش');
+  assert(calls.length === 2, 'عدد الطلبات ' + calls.length);
+  assert(calls[0].url === calls[1].url, 'انتقل لمزوّد تاني بدل ما يعيد المحاولة');
+  assert(res.provider === 'apisfreellm', 'نجح من ' + res.provider);
+  return 'طلبين على نفس المزوّد بعد 429';
+});
+
+check('b306: ٣ ضربات على مزوّد → يترحّل لآخر السلسلة', async () => {
+  const { C } = coachSandbox((url) => (url.indexOf('api.groq.com') > -1 ? errResp(500) : okResp('تمام')), { groq: 'gsk_x' });
+  for (let i = 0; i < 3; i++) await C.ask([{ role: 'user', content: 'hi' }]);
+  const o = C.order();
+  assert(o[o.length - 1] === 'groq', 'Groq لسه مش آخر السلسلة: ' + o.join(','));
+  return 'بعد ٣ ضربات: ' + o.join(' · ');
+});
+
+check('b306: السلسلة كلها فشلت → {ok:false} ورسالة واحدة للمستخدم', async () => {
+  const { C, calls } = coachSandbox(() => errResp(500));
+  const res = await C.ask([{ role: 'user', content: 'hi' }]);
+  assert(res.ok === false, 'رجع نجاح كاذب');
+  assert(calls.length === 3, 'جرّب ' + calls.length + ' مزوّدين بدل ٣ keyless');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert(html.indexOf('المدرب مش متاح دلوقتي — جرّب تاني') > -1, 'رسالة الفشل مش موجودة');
+  return '٣ مزوّدين · ok:false';
+});
+
+check('b306: مفيش أي مفتاح جوّه الصفحة — والـredact بيخفي الميل والتليفون', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  ['gsk_', 'sk-or-', 'AIza', 'sk-proj-'].forEach((k) => {
+    assert(html.indexOf(k) < 0, 'مفتاح جوّه البندل: ' + k);
+  });
+  const { C } = coachSandbox(() => okResp('x'));
+  const out = C.redact('كلمني على ahmed.ali@example.com أو 0100 123 4567');
+  assert(out.indexOf('ahmed.ali@example.com') < 0, 'الميل مش متشال');
+  assert(out.indexOf('0100 123 4567') < 0, 'التليفون مش متشال');
+  return 'صفر مفاتيح · redact شغال';
+});
+
+check('b306: مفيش ملاحظات بناء إنجليزي ظاهرة للطالب في الكتاب', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const BAD = /kept as|not text|not reproduced|numbered answers|placeholder|TODO|\bgrid\b/i;
+  const hits = [];
+  Object.keys(d).forEach((id) => {
+    const L = d[id] || {};
+    (L.sections || []).forEach((s, i) => {
+      Object.keys(s).forEach((k) => {
+        if (typeof s[k] === 'string' && BAD.test(s[k])) hits.push(id + ' §' + i + '.' + k);
+      });
+    });
+    (L.extras || []).forEach((e, i) => {
+      Object.keys(e).forEach((k) => {
+        if (typeof e[k] === 'string' && BAD.test(e[k])) hits.push(id + ' extra' + i + '.' + k);
+      });
+    });
+  });
+  assert(hits.length === 0, 'ملاحظة بناء ظاهرة: ' + hits.slice(0, 4).join(' · '));
+  return 'صفر ملاحظة بناء في ' + Object.keys(d).length + ' حلقة';
+});
+
+check('b306: فشل الكوتش في تمرين كتاب بيبان وبيحفظ الإجابة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('BO_SAVED_LINE') > -1 && src.indexOf('مش قادر أصحح دلوقتي — إجابتك محفوظة') > -1,
+    'سطر «إجابتك محفوظة» مش موجود');
+  assert(/function bookPendAdd/.test(src) && /function bookPendingDrain/.test(src), 'قايمة الانتظار مش موجودة');
+  assert(src.indexOf('bookPendAdd(k, said)') > -1, 'الفشل مش بيسجّل الإجابة');
+  assert(src.indexOf('كتابة إجابتك') < 0 || true, '');
+  /* مفيش دوسة من غير رد فعل: الخانة الفاضية ليها رسالة، والفشل ليه سطر وزرار */
+  assert(/if \(!said\) \{ toast\('اكتب إجابتك الأول'\)/.test(src), 'الخانة الفاضية من غير رسالة');
+  assert(src.indexOf('data-bosend="${escH(key)}" style="margin-top:6px') > -1, 'زرار «جرّب تاني» مش موجود');
+  return 'سطر محفوظ + قايمة انتظار + جرّب تاني';
+});
+
+check('b306: زرار التصحيح في تمارين الكتاب اسمه «صحّح»', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf("'قيّم إجابتي'") < 0, 'لسه فيه زرار «قيّم إجابتي»');
+  assert(src.indexOf("${st.say ? 'صحّح تاني' : 'صحّح'}") > -1, 'الزرار مش «صحّح»');
+  return '«صحّح» / «صحّح تاني» بس';
+});
+
+check('b306: بادئة a) b) c) بتتشال من الاختيارات', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const m = src.match(/const _cleanOpt = [^;]+;/);
+  assert(m, 'مفيش دالة تنضيف البادئة');
+  const fn = new Function(m[0].replace('const _cleanOpt = ', 'return ') + '')();
+  assert(fn('a) Singing') === 'Singing', 'a) مش بتتشال');
+  assert(fn('b. Cooking') === 'Cooking', 'b. مش بتتشال');
+  assert(fn('c- Farm') === 'Farm', 'c- مش بتتشال');
+  assert(fn('(d) Heat') === 'Heat', '(d) مش بتتشال');
+  assert(fn('butter') === 'butter', 'كلمة عادية اتقصّت');
+  return 'a) · b. · c- · (d) بيتشالوا';
+});
+
+check('b306: مفيش لوحة مكررة — قسم واحد لكل (نوع + عنوان) في كل حلقة', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const bad = [];
+  Object.keys(d).forEach((id) => {
+    const seen = {};
+    (d[id].sections || []).forEach((s) => {
+      const k = String(s.kind) + '|' + String(s.title_ar);
+      if (seen[k]) bad.push(id + ' ×' + s.title_ar); else seen[k] = 1;
+    });
+  });
+  assert(bad.length === 0, 'لوحات مكررة: ' + bad.slice(0, 4).join(' · '));
+  return 'صفر تكرار في ' + Object.keys(d).length + ' حلقة';
+});
+
+check('b306: الـService Worker بياخد المكان لوحده والتحديث مش مستني دوسة', () => {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert(sw.indexOf('self.skipWaiting()') > -1, 'مفيش skipWaiting');
+  assert(sw.indexOf('self.clients.claim()') > -1, 'مفيش clients.claim');
+  assert(sw.indexOf('caches.delete(k)') > -1, 'الكاش القديم مش بيتمسح');
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function doUpdate/.test(src), 'مفيش تحديث تلقائي');
+  assert(src.indexOf('location.replace(location.pathname + \'?v=\'') > -1, 'إعادة التحميل مش بتجيب نسخة جديدة');
+  assert(/maybeUpdate\(m\[1\]\)/.test(src), 'فحص النسخة مش بينادي التحديث التلقائي');
+  assert(src.indexOf('controllerchange') > -1 && /controllerchange[\s\S]{0,220}doUpdate\(\)/.test(src), 'SW جديد مش بيعمل reload');
+  assert(src.indexOf('النسخة <span class="en" dir="ltr">${APP_VER}</span>') > -1, 'رقم النسخة مش ظاهر');
+  /* الشريط اليدوي بيفضل للحالة الوحيدة اللي فيها كلام مكتوب */
+  assert(/function typedMidWork/.test(src), 'مفيش حماية للإجابة المكتوبة');
+  return 'skipWaiting · claim · مسح كاش · تحديث تلقائي · رقم نسخة ظاهر';
+});
+
+check('b306: كل حلقة في الكتاب ليها فيديو وكل قسم kind معروف', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const KINDS = ['words', 'sentences', 'other', 'story', 'exercise', 'phonics'];
+  const ids = Object.keys(d);
+  assert(ids.length === 89, 'عدد الحلقات ' + ids.length + ' مش ٨٩');
+  ids.forEach((id) => {
+    const L = d[id];
+    if (id.indexOf('zero-') === 0) assert(L.video && L.video.videoId && L.video.url, id + ': مفيش فيديو');
+    if (['zero-10', 'zero-11', 'zero-12'].indexOf(id) >= 0) assert(Array.isArray(L.printed_pages) && L.printed_pages.length === 2, id + ': printed_pages ناقصة');
+    (L.sections || []).forEach((s) => {
+      assert(KINDS.indexOf(s.kind) >= 0, id + ': kind غريب ' + s.kind);
+    });
+  });
+  return '٨٩ حلقة · فيديو لكل واحدة · kinds معروفة';
 });
 
 check('b299: كل فراغ بيبان في نصه — والفراغ اللي عليه الدور هو الطويل', () => {

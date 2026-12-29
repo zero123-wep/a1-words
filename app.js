@@ -1444,7 +1444,14 @@ document.addEventListener('click', (e) => {
     if (at >= 0) { go('bl', { id: id, at: at }); }
     return;
   }
-  if (e.target.closest('[data-blback]')) { go('home'); return; }
+  /* b306: «رجوع» كان بيطلّع الطالب بره الحلقة للرئيسية — بقى يرجّع خطوة واحدة جوه الحلقة */
+  if (e.target.closest('[data-blback]')) {
+    const _bid = String((route && route.id) || '');
+    const _bat = Number((route && route.at) || 0);
+    if (_bid && _bat > 0) { go('bl', { id: _bid, at: _bat - 1 }); return; }
+    if (_bid) { toast('دي أول خطوة في الحلقة'); return; }
+    go('home'); return;
+  }
   if ((b = e.target.closest('[data-bomic]'))) { try { aiSpeakInto(boInId(b.dataset.bomic)); } catch (e0) {} return; }
   if ((b = e.target.closest('[data-bosend]'))) {
     const _k = b.dataset.bosend;
@@ -1461,6 +1468,7 @@ document.addEventListener('click', (e) => {
     const _k = b.dataset.boopt;
     const _el = document.getElementById(boInId(_k));
     if (_el) _el.value = String(b.dataset.opt || '');
+    if (!b.dataset.grade) return;   /* تمرين كتاب: الاختيار بيتكتب بس، والكوتش هو اللي بيصحح */
     const _st = bookOpenGet(_k) || {};
     bookOpenSet(_k, Object.assign({}, _st, { said: String(b.dataset.opt || ''), say: '', ok: null, fail: 0, busy: 0 }));
     bookOpenJudge(_k);
@@ -12780,7 +12788,7 @@ function bookOpenJudge(k) {
   const it = (ex.items || [])[i] || {};
   const st = bookOpenGet(k) || {};
   const said = String(st.said || '').trim();
-  if (!said) { toast('اكتب إجابتك أو سجّلها بالمايك الأول'); return; }
+  if (!said) { toast('اكتب إجابتك الأول'); return Promise.resolve({ ok: null, empty: 1 }); }
   if (st.busy) return;
   /* b291: الكتاب مطبوع فيه الإجابة → مقارنة محلية، من غير أي نداء موديل. */
   const _ans = String(it.answer == null ? '' : it.answer).trim();
@@ -12801,8 +12809,9 @@ function bookOpenJudge(k) {
       } catch (e) {}
     }
     bookOpenSet(k, { said: said, ok: _ok, say: _ok ? 'صح' : ('الصح: ' + _ans), busy: 0, fail: 0, local: 1 });
+    bookPendDrop(k, said);
     render();
-    return;
+    return Promise.resolve({ ok: _ok, local: 1 });
   }
   const q = String(it.q || it.text || '').slice(0, 300);
   /* b299: الفراغ اللي بيتحكم عليه لازم يتقال للكوتش — كان بياخد الجملة كلها بنفس النص */
@@ -12818,18 +12827,73 @@ function bookOpenJudge(k) {
   const usr = 'TEXT: ' + story + '\n\n' + _blLine + 'QUESTION: ' + q + opts + '\n\nHIS ANSWER: ' + said;
   bookOpenSet(k, { said: said, ok: null, say: '', busy: 1, fail: 0 });
   render();
-  aiCall([{ role: 'system', content: sys }, { role: 'user', content: usr }], { timeout: 15000, maxTokens: 220, tag: 'bojudge' })
+  return aiCall([{ role: 'system', content: sys }, { role: 'user', content: usr }], { timeout: 15000, maxTokens: 220, tag: 'bojudge' })
     .then((raw) => {
       const j = (typeof aiParseJson === 'function') ? (aiParseJson(raw) || null) : null;
       const say = String((j && j.say) || '').trim().slice(0, 200);
-      if (!say) { bookOpenSet(k, { said: said, ok: null, say: '', busy: 0, fail: 1 }); render(); return; }
+      if (!say) {
+        bookOpenSet(k, { said: said, ok: null, say: '', busy: 0, fail: 1, saved: 1 });
+        bookPendAdd(k, said);
+        render();
+        return { ok: null, saved: 1 };
+      }
       bookOpenSet(k, { said: said, ok: j && j.ok === true, say: say, busy: 0, fail: 0 });
+      bookPendDrop(k, said);
       render();
+      return { ok: j && j.ok === true };
     })
-    .catch(() => { bookOpenSet(k, { said: said, ok: null, say: '', busy: 0, fail: 1 }); render(); });
+    .catch(() => {
+      bookOpenSet(k, { said: said, ok: null, say: '', busy: 0, fail: 1, saved: 1 });
+      bookPendAdd(k, said);
+      render();
+      return { ok: null, saved: 1 };
+    });
 }
+/* b306: إجابة الطالب ما تضيعش لو الكوتش وقع — بتتحفظ وتتصحح أول ما يرجع.
+   السبب: في 5.580 الدوسة على «قيّم إجابتي» وقت عطل الكوتش كانت بتسيب الشاشة ساكتة وإجابة الطالب تتبخر. */
+function bookPendList() { try { if (!Array.isArray(S.bpend)) S.bpend = []; return S.bpend; } catch (e) { return []; } }
+function bookPendAdd(k, said) {
+  const v = String(said || '').trim();
+  if (!v) return;
+  const l = bookPendList();
+  if (l.some((e) => e && e.k === k && e.said === v)) return;
+  l.push({ k: k, said: v, at: Date.now() });
+  while (l.length > 20) l.shift();
+  try { save(); } catch (e) {}
+}
+function bookPendDrop(k, said) {
+  const v = String(said || '').trim();
+  const l = bookPendList();
+  const i = l.findIndex((e) => e && e.k === k && e.said === v);
+  if (i >= 0) { l.splice(i, 1); try { save(); } catch (e) {} }
+}
+let BPEND_BUSY = 0;
+function bookPendingDrain() {
+  if (BPEND_BUSY) return Promise.resolve(0);
+  const list = bookPendList().slice(0, 3);
+  if (!list.length) return Promise.resolve(0);
+  if (typeof navigator !== 'undefined' && navigator && navigator.onLine === false) return Promise.resolve(0);
+  BPEND_BUSY = 1;
+  let done = 0;
+  const step = (i) => {
+    if (i >= list.length) return done;
+    const e = list[i] || {};
+    const st = bookOpenGet(e.k) || {};
+    if (!e.k || st.busy) return step(i + 1);
+    bookOpenSet(e.k, Object.assign({}, st, { said: e.said, say: '', ok: null, fail: 0, busy: 1, saved: 1 }));
+    return Promise.resolve(bookOpenJudge(e.k)).then((r) => {
+      if (r && r.ok !== null && r.ok !== undefined) { bookPendDrop(e.k, e.said); done++; }
+      try { render(); } catch (x) {}
+      return step(i + 1);
+    }, () => step(i + 1));
+  };
+  return Promise.resolve().then(() => step(0)).then((d) => { BPEND_BUSY = 0; return d; }, () => { BPEND_BUSY = 0; return 0; });
+}
+try { if (typeof window !== 'undefined') window.bookPending = { list: bookPendList, add: bookPendAdd, drop: bookPendDrop, drain: bookPendingDrain }; } catch (e) {}
 /* سطر الفشل الوحيد — مفيش كلام من عندنا مكان كلام المدرب */
 const BO_FAIL_LINE = 'المدرب مش متاح دلوقتي — جرّب تاني';
+/* b306: فشل تصحيح تمرين كتاب بيقول إن الإجابة اتحفظت — مش سطر فشل صامت */
+const BO_SAVED_LINE = 'مش قادر أصحح دلوقتي — إجابتك محفوظة';
 function bookPanelBody(L, panel, n, id) {
   const k = panel.kind;
   if (k === 'words') {
@@ -12986,10 +13050,14 @@ function bookPanelBody(L, panel, n, id) {
       /* b293: أي options في المحتوى مطبوعة في الكتاب → بتتعرض قبل الإجابة. مفيش خيارات بنولّدها. */
       /* b302: الاختيارات في بند له إجابة مطبوعة بقت أزرار بتكتب الإجابة في الخانة */
       const _pick = !!String(it.answer == null ? '' : it.answer).trim();
+      /* b306: أي بند ليه options بيتعرض أزرار — حتى تمرين الكتاب اللي من غير إجابة.
+         الحرف اللي في أول الخيار (a) / b. / c-) تنسيق كتاب مش إجابة، فبيتشال من العرض والقيمة. */
+      const _cleanOpt = (o) => String(o == null ? '' : o).replace(/^\s*[\(\[]?[A-Za-z][\)\].\-:]\s*/, '').trim();
       const opts = _hasOpts
-        ? `<div class="boopts">${(it.options || []).map((o) => (_pick
-          ? `<span class="bopt pick" role="button" tabindex="0" dir="ltr" data-boopt="${escH(key)}" data-opt="${escH(String(o))}">${escH(o)}</span>`
-          : `<span class="keep-lat" dir="ltr">${escH(o)}</span>`)).join('')}</div>`
+        ? `<div class="boopts">${(it.options || []).map((o) => {
+          const _v = _cleanOpt(o);
+          return `<span class="bopt pick keep-lat" role="button" tabindex="0" dir="ltr" data-boopt="${escH(key)}" data-opt="${escH(_v)}"${_pick ? ' data-grade="1"' : ''}>${escH(_v)}</span>`;
+        }).join('')}</div>`
         : '';
       /* b279: إجابة التمرين نفسها كانت بتتسمى «مثال من الكتاب» — الكتاب مفيهوش إجابات مطبوعة */
       const printed = (it.answer && _revealed && !st.local) ? `<div class="boprint">إجابة نموذجية: <span class="keep-lat" dir="ltr">${escH(it.answer)}</span></div>` : '';
@@ -13008,7 +13076,7 @@ function bookPanelBody(L, panel, n, id) {
       const hintHtml = _hintOn ? `<div class="boprint">تلميح: ${mixHtml(_hint)}</div>` : '';
       const hintBtn = (_hint && !_hintOn && !_pick) ? `<button class="bbtn ghost" data-bohint="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">تلميح</button>` : '';
       const fb = st.busy ? '<div class="bofb wait">…</div>'
-        : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
+        : (st.fail ? `<div class="bofb bad">${escH(BO_SAVED_LINE)}</div><button class="bbtn ghost" data-bosend="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">جرّب تاني</button>`
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
       return `<div class="boitem">
         <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${qHtml(_bl ? blankMark(q, _bl.n) : q)}</span>${given}${blankBadge}</div>
@@ -13018,7 +13086,7 @@ function bookPanelBody(L, panel, n, id) {
           <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
           ${_pick ? '' : `<button class="bomic" data-bomic="${escH(key)}" aria-label="سجّل إجابتك بالصوت">${ico('mic', 18)}</button>`}
         </div>
-        ${(_pick && _hasOpts) ? '' : `<button class="bbtn primary" data-bosend="${escH(key)}" style="width:100%;margin-top:8px">${st.say ? 'صحّح تاني' : (_pick ? 'صحّح' : 'قيّم إجابتي')}</button>`}
+        ${(_pick && _hasOpts) ? '' : `<button class="bbtn primary" data-bosend="${escH(key)}" style="width:100%;margin-top:8px">${st.say ? 'صحّح تاني' : 'صحّح'}</button>`}
         ${fb}
       </div>`;
     }).join('');
@@ -15495,6 +15563,7 @@ async function aiCall(msgs, opt) {
   try {
     const _r = await aiCallInner(msgs, opt);
     try { AI_STATS.callsOk++; } catch (e) {}
+    try { if (typeof bookPendingDrain === 'function') setTimeout(bookPendingDrain, 60); } catch (e) {}
     return _r;
   } catch (e) {
     try { AI_STATS.callsFail++; } catch (e2) {}
@@ -15502,6 +15571,14 @@ async function aiCall(msgs, opt) {
   }
 }
 async function aiCallInner(msgs, opt) {
+  /* b306: سلسلة المزوّدين المجانيين الأول (Groq → Gemini → OpenRouter → الـkeyless).
+     لو ردت، مفيش أي نداء للسيرفر. لو فشلت كلها، بنكمل على المسار القديم زي ما هو. */
+  if (!(opt && opt.noChain) && typeof CoachChain !== 'undefined' && CoachChain && CoachChain.askMessages) {
+    try {
+      const _c = await CoachChain.askMessages(msgs, {});
+      if (_c && _c.ok && String(_c.text || '').trim()) return _c.text;
+    } catch (e) {}
+  }
   /* السلسلة: كل مزوّد متاح بالترتيب. مفيش استسلام بعد أول فشل. */
   let eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
   /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
@@ -20055,7 +20132,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.580';
+const APP_VER = '5.581';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21233,7 +21310,7 @@ if ('serviceWorker' in navigator) {
           .then((t) => {
             const m = String(t).match(/CACHE = 'a1w-v([0-9.]+)-/);
             if (!m) return;
-            if (verNewer(m[1], APP_VER)) showUpdateBar(m[1]);
+            if (verNewer(m[1], APP_VER)) maybeUpdate(m[1]);
           })
           .catch(() => {});
       } catch (e) {}
@@ -21268,6 +21345,8 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloaded) return;
     reloaded = true;
+    /* SW جديد مسك التاب: نعيد التحميل مرة واحدة عشان الصفحة تيجي من النسخة الجديدة */
+    doUpdate();
   });
 }
 /* لو localStorage فاضي وIDB فيه نسخة، نرجّعها قبل أول رسم */
@@ -21310,6 +21389,32 @@ try {
 /* ---------- كشف النسخة الجديدة ---------- */
 function verNum(v) { return String(v || '').split('.').map(Number); }
 function verNewer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
+/* b306: التحديث ياخد مكانه لوحده — الطالب مش مطلوب منه يدوس «تحديث».
+   الاستثناء الوحيد: إجابة مكتوبة على الشاشة أو تصحيح شغال، ساعتها شريط بدوسة واحدة عشان ما نضيّعش كلامه. */
+function typedMidWork() {
+  try {
+    const els = document.querySelectorAll('.boitem input.dictin, #boIn');
+    for (let i = 0; i < els.length; i++) if (String(els[i].value || '').trim()) return true;
+  } catch (e) {}
+  try {
+    if (typeof bookOpenMap === 'function') { const m = bookOpenMap(); for (const k in m) { if (m[k] && m[k].busy) return true; } }
+  } catch (e) {}
+  return false;
+}
+let _updDone = 0;
+function doUpdate(v) {
+  if (window.__updHold) { window.__updHeld = String(v || ''); return; }
+  if (_updDone) return;
+  _updDone = 1;
+  try { save(); } catch (e) {}
+  try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+  setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now() + (location.hash || '#/home')); }, 120);
+}
+function maybeUpdate(v) {
+  if (typedMidWork()) { showUpdateBar(v); return; }
+  doUpdate(v);
+}
+try { if (typeof window !== 'undefined') window.__upd = { maybe: maybeUpdate, typed: typedMidWork }; } catch (e) {}
 function showUpdateBar(v) {
   if (document.getElementById('updbar')) return;
   const d = document.createElement('div');
@@ -21332,7 +21437,7 @@ function checkVersion() {
      وده اللي كان بيعلّق التاب قبل ما التطبيق يفتح. sw.js صغير وفيه رقم النسخة في CACHE. */
   fetch('sw.js?v=' + Date.now(), { cache: 'no-store' })
     .then((r) => r.text())
-    .then((t) => { const m = t.match(/a1w-v([0-9.]+)-/); if (m && verNewer(m[1], APP_VER)) showUpdateBar(m[1]); })
+    .then((t) => { const m = t.match(/a1w-v([0-9.]+)-/); if (m && verNewer(m[1], APP_VER)) maybeUpdate(m[1]); })
     .catch(() => {});
 }
 setTimeout(checkVersion, 900);

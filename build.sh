@@ -29,6 +29,8 @@ app = app
 cloud = (root / 'cloud.js').read_text(encoding='utf-8')
 games = (root / 'games.js').read_text(encoding='utf-8')
 app = app + '\n' + cloud + '\n' + games
+coach = (root / 'coach.js').read_text(encoding='utf-8')
+app = app + '\n' + coach
 
 js  = 'const WORDS=' + compact(root / 'words.json') + ';'
 js += 'const REF=' + compact(root / 'ref.json') + ';'
