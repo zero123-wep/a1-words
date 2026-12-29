@@ -3412,6 +3412,26 @@ function renderNav() {
   n.innerHTML = NAV.map(([k, label, ic]) => `<button class="${cur === k ? 'on' : ''}" data-go="${k}">${ic}<span>${label}</span></button>`).join('');
 }
 /* b71: أي زرار مقفول يشرح إمتى بيفتح بدل ما يفضل ساكت */
+/* b307: بند له إجابة مطبوعة واختيارات chips — الكتابة بالإيد في الخانة كانت بتضيع
+   (التصحيح كان بيحصل بالدوسة على الـchip بس). أي طريقة إدخال بقت تتصحح بنفس المقارنة. */
+function bookTypeGrade(inp) {
+  const key = String((inp && inp.dataset && inp.dataset.bokey) || '');
+  if (!key) return;
+  const parts = key.split('|');
+  const L = bookLesson(parts[0]);
+  const ex = ((L && L.exercises) || [])[+parts[1]] || {};
+  const it = (ex.items || [])[+parts[2]] || {};
+  if (!String(it.answer == null ? '' : it.answer).trim()) return;
+  const st = bookOpenGet(key) || {};
+  const v = String(inp.value || '').trim();
+  if (!v || (v === String(st.said || '').trim() && (st.local || st.say))) return;
+  bookOpenSet(key, Object.assign({}, st, { said: v, say: '', ok: null, fail: 0, busy: 0 }));
+  bookOpenJudge(key);
+}
+document.addEventListener('change', (e) => {
+  const inp = (e.target && e.target.closest) ? e.target.closest('input.dictin') : null;
+  if (inp) bookTypeGrade(inp);
+});
 document.addEventListener('click', (e) => {
   const lb = e.target.closest && e.target.closest('button[disabled], [aria-disabled="true"], .islocked');
   if (lb) {
@@ -15082,13 +15102,13 @@ function bookPanelBody(L, panel, n, id) {
       const hintBtn = (_hint && !_hintOn && !_pick) ? `<button class="bbtn ghost" data-bohint="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">تلميح</button>` : '';
       const fb = st.busy ? '<div class="bofb wait">…</div>'
         : (st.fail ? `<div class="bofb bad">${escH(BO_SAVED_LINE)}</div><button class="bbtn ghost" data-bosend="${escH(key)}" style="margin-top:6px;padding:8px 12px;font-size:12px">جرّب تاني</button>`
-          : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
+          : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${mixHtml(st.say)}</div>` : ''));
       return `<div class="boitem">
         <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${qHtml(_bl ? blankMark(q, _bl.n) : q)}</span>${given}${blankBadge}</div>
         ${replyHtml}${itExHtml}${opts}${printed}${picHint}${hintHtml}
         ${instrHtml}${qLine}${wordsHtml}${bankHtml}${hintBtn}
         <div class="borow">
-          <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
+          <input id="${boInId(key)}" data-bokey="${escH(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
           ${_pick ? '' : `<button class="bomic" data-bomic="${escH(key)}" aria-label="سجّل إجابتك بالصوت">${ico('mic', 18)}</button>`}
         </div>
         ${(_pick && _hasOpts) ? '' : `<button class="bbtn primary" data-bosend="${escH(key)}" style="width:100%;margin-top:8px">${st.say ? 'صحّح تاني' : 'صحّح'}</button>`}
@@ -22137,10 +22157,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.581';
+const APP_VER = '5.582';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '705341e';
+const BUILD_SHA = 'dfa9ba8';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
