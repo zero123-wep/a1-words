@@ -614,6 +614,8 @@ function load() {
 }
 /* التحميل الحقيقي — بعد ما Store اتعرّف */
 S = migrate(load());
+/* b424: ترحيل سجلات الفيديو مرة واحدة (بعد أي load) */
+try { if (typeof vidMigrate === 'function') vidMigrate(); } catch (e) {}
 if (LOAD_FAILED) setTimeout(() => { try { toast('افتح التطبيق تاني — تقدّمك هيرجع زي ما هو.'); } catch (e) {} }, 1200);
 
 
@@ -7428,6 +7430,26 @@ function screenCourses() {
     </div>
   </div></div>`;
 }
+/* b425: قفل تسلسلي — جوه كل مسار حلقة واحدة مفتوحة (اللي عليها الدور).
+   الحلقة ١ مفتوحة دايمًا، والحلقة N تفتح لما 1..N-1 تخلص. أي حلقة done قديمة تفضل مفتوحة. */
+function blUnlocked(key, id) {
+  try {
+    const ids = bookCourseLessons(key);
+    const i = ids.indexOf(String(id));
+    if (i < 0) return true;
+    if (blDone(id)) return true;
+    for (let j = 0; j < i; j++) { if (!blDone(ids[j])) return false; }
+    return true;
+  } catch (e) { return true; }
+}
+function blUnlockAfter(key, id) {
+  try {
+    const ids = bookCourseLessons(key);
+    const i = ids.indexOf(String(id));
+    if (i <= 0) return '';
+    return ids[i - 1] || '';
+  } catch (e) { return ''; }
+}
 function screenCourse(key) {
   const c = BOOK_COURSES.filter((x) => x.key === key)[0];
   if (!c) return screenCourses();
@@ -7437,6 +7459,15 @@ function screenCourse(key) {
   const epRow = (id) => {
     const L = all[id] || {};
     const done = blDone(id);
+    /* b425: قفل تسلسلي — اللي عليه الدور بس مفتوح */
+    if (!blUnlocked(key, id)) {
+      const prev = blUnlockAfter(key, id);
+      return `<div class="card" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;margin-top:14px;opacity:.62">
+        <span class="kbd" style="font-size:13px;min-width:28px">${fmt(Number(L.n) || 0)}</span>
+        <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${blTitleHtml(id)}</b>
+          <span class="kbd" style="font-size:13px">🔒 يتفتح بعد الحلقة ${fmt(Number((all[prev] || {}).n) || 0)}</span></span>
+      </div>`;
+    }
     return `<button type="button" class="card" data-go="bl/${id}/0" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;margin-top:14px;font-family:inherit;color:var(--ink);cursor:pointer">
       <span class="kbd" style="font-size:13px;min-width:28px">${fmt(Number(L.n) || 0)}</span>
       <span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${blTitleHtml(id)}</b>
@@ -8314,13 +8345,36 @@ function vidSet(key, patch) {
     S.vid[key] = r; save();
   } catch (e) {}
 }
-/* البوابة: مقفولة بس لو فيه سجل فيديو لسه مش خلص — الدرس اللي ملوش سجل (قديم) مفتوح */
+/* b424: ترحيل مرة واحدة — كل درس «خلص» قبل 5.701 بيتسجل legacy:done عشان مايترجعش «مش خلص»
+   ولا يتقفل على المستخدم. الفلاج S.vidMig بيمنع تكرار الترحيل. */
+function vidMigrate() {
+  try {
+    if (S.vidMig === 5) return 0;
+    if (!S.vid) S.vid = {};
+    let n = 0;
+    const L = S.lessons || {}, P = S.lp || {};
+    Object.keys(L).forEach((key) => {
+      const rec = L[key];
+      if (rec && rec.done && !S.vid[key]) { S.vid[key] = { legacy: true, done: true, watchedSec: 0, durationSec: 0 }; n++; }
+    });
+    Object.keys(P).forEach((key) => {
+      const lp = P[key];
+      if (lp && lp.total && lp.best >= lp.total && !S.vid[key]) { S.vid[key] = { legacy: true, done: true, watchedSec: 0, durationSec: 0 }; n++; }
+    });
+    S.vidMig = 5;
+    save();
+    return n;
+  } catch (e) { return 0; }
+}
+/* البوابة: مفتوحة لو الفيديو اتشاف أو الدرس legacy، أو لو الدرس ملهوش فيديو أصلًا.
+   أي درس ليه فيديو وملوش سجل = مقفول. */
 function vidGate(k, id) {
-  const v = videoForLesson(k, id);
-  if (!v) return { locked: false, has: false };
-  const r = vidRec(vidKeyOf(k, id));
-  if (!r) return { locked: false, has: true, rec: null };
-  return { locked: !r.done, has: true, rec: r };
+  const key = vidKeyOf(k, id);
+  const r = (S.vid && S.vid[key]) || null;
+  if (r && r.done) return { locked: false, rec: r, has: true };
+  const v = (typeof videoForLesson === 'function') ? videoForLesson(k, id) : null;
+  if (!v) return { locked: false, rec: r, has: false };
+  return { locked: true, rec: r, has: true };
 }
 
 /* b423: مشغّل YouTube IFrame API — تتبّع وقت المشاهدة ومنع القفز */
@@ -8431,6 +8485,8 @@ function screenSkillExplain(k, id) {
   const gvRaw = skill ? grammarVideoForLesson(k, id) : null;
   const gv = (gvRaw && vv && gvRaw.videoId === vv.videoId) ? null : gvRaw;
   const lv = skill ? listenClipForLesson(k, id) : null;
+  /* b426: شاشة الشرح هي اللي المستخدم بيتفرّج فيها فعلًا — لازم مشغّل متتبَّع بمفتاح الدرس */
+  [v, vv, gv, lv].forEach((x) => { if (x && typeof vidKeyOf === 'function') x._ytKey = vidKeyOf(k, id); });
   const vcard = (x, kind) => {
     if (!x) return '';
     const LBL = { vocab: 'شرح الكلمات', grammar: 'شرح القاعدة', listen: 'استماع', skill: 'شرح الدرس بالفيديو' };
@@ -21304,7 +21360,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.701';
+const APP_VER = '5.704';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

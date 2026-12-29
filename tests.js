@@ -7139,8 +7139,51 @@ check('b423: بوابة الفيديو — watchedSec ومنع القفز وال
   assert(/const add = delta <= 3 \? delta : 0;/.test(a), 'منع القفز > ٣ ثواني مش موجود');
   assert(/if \(_vg\.locked\) \{ toast\('اتفرّج على الفيديو الأول'\); return; \}/.test(a), 'البوابة مش على lfStart');
   /* القديم: الدرس اللي ملوش سجل فيديو مفتوح */
+  /* b424: القاعدة الجديدة — legacy/done مفتوح · مفيش فيديو مفتوح · ليه فيديو وبلا سجل مقفول */
   const gate = (a.match(/function vidGate\(k, id\) \{[\s\S]*?\n\}/) || [])[0] || '';
-  assert(/if \(!r\) return \{ locked: false/.test(gate), 'الدرس القديم (بلا سجل) مش مفتوح');
+  assert(/if \(r && r\.done\) return \{ locked: false/.test(gate), 'سجل done مش بيفتح');
+  assert(/if \(!v\) return \{ locked: false/.test(gate), 'الدرس اللي ملهوش فيديو مش مفتوح');
+  assert(/return \{ locked: true/.test(gate), 'الدرس اللي ليه فيديو وبلا سجل مش مقفول');
+  assert(/function vidMigrate\(\)/.test(a) && /S\.vidMig = 5/.test(a), 'الترحيل مش موجود');
+  /* اختبار منطق البوابة فعليًا بحالتين */
+  const mk = (S, hasVid) => {
+    const src = 'const S=' + JSON.stringify(S) + ';' + gate.replace(/vidKeyOf\(k, id\)/g, "String(k)+':'+String(id)") +
+      '; const hasVid=' + hasVid + '; const videoForLesson=()=>hasVid?{videoId:"x"}:null; return vidGate("word",1);';
+    return new Function(src)();
+  };
+  assert(mk({}, true).locked === true, 'حالة فاضية + درس ليه فيديو لازم تكون مقفولة');
+  assert(mk({ vid: { 'word:1': { legacy: true, done: true } } }, true).locked === false, 'legacy لازم يبقى مفتوح');
+  assert(mk({}, false).locked === false, 'درس بلا فيديو لازم يبقى مفتوح');
   assert(a.indexOf('window.onYouTubeIframeAPIReady') >= 0 && a.indexOf('iframe_api') >= 0, 'YouTube IFrame API مش مستخدم');
   return 'بوابة + تتبّع + قديم مفتوح';
+});
+
+check('b425: قفل تسلسلي — حلقة واحدة مفتوحة جوه كل مسار', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = (a.match(/function blUnlocked\(key, id\) \{[\s\S]*?\n\}/) || [])[0] || '';
+  assert(!!fn, 'blUnlocked مش موجودة');
+  const mk = (doneSet, ids) => new Function(
+    'const doneSet=' + JSON.stringify(doneSet) + ';const ids=' + JSON.stringify(ids) + ';' +
+    'const bookCourseLessons=()=>ids;const blDone=(x)=>!!doneSet[x];' +
+    fn + '; return ids.map((id)=>blUnlocked("reading", id));'
+  )();
+  const ids = ['reading-1', 'reading-2', 'reading-3', 'reading-4'];
+  /* ١) حالة فاضية: الأولى بس مفتوحة */
+  assert(JSON.stringify(mk({}, ids)) === JSON.stringify([true, false, false, false]), 'حالة فاضية: مش الأولى بس');
+  /* ٢) الأولى مخلصة: التانية مفتوحة والتالتة مقفولة */
+  assert(JSON.stringify(mk({ 'reading-1': 1 }, ids)) === JSON.stringify([true, true, false, false]), 'الأولى مخلصة: التانية مش مفتوحة');
+  /* ٣) حلقة قديمة مخلصة تفضل مفتوحة */
+  assert(mk({ 'reading-1': 1, 'reading-2': 1, 'reading-3': 1 }, ids)[2] === true, 'حلقة legacy مخلصة اتقفلت');
+  assert(a.indexOf('blUnlocked(key, id)') > 0, 'القفل مش موصول بالقايمة');
+  return '٣ حالات متأكدة';
+});
+
+check('b426: شاشة الشرح بتبني مشغّل متتبَّع (مفتاح الدرس)', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const _i = a.indexOf('function screenSkillExplain(');
+  const ex = a.slice(_i, _i + 4000);
+  assert(ex.indexOf('x._ytKey = vidKeyOf(k, id)') > 0, 'شاشة الشرح مش بتحط مفتاح الفيديو');
+  assert(a.indexOf('if (vid && v._ytKey)') > 0, 'المشغّل المتتبَّع مش مربوط بـ_ytKey');
+  assert(a.indexOf('data-ytkey=') > 0, 'data-ytkey مش في المشغّل');
+  return 'شاشة الشرح موصولة';
 });
