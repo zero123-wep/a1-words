@@ -336,6 +336,8 @@ function haptic(ms = 12) { try { navigator.vibrate && navigator.vibrate(ms); } c
 const KEY = 'a1_words_v1';
 const DEFAULT = () => ({
   xp: 0, streak: 0, lastDay: null, days: {}, goal: 20, sound: true, theme: 'light', plan: { days: 60, min: 20 },
+  /* b384: وضع الشغل — مصدر واحد لكل فلترة المحتوى (الافتراضي: المنصة) */
+  workMode: 'platform',
   words: {}, seen: {}, mistakes: {}, created: todayKey(),
 });
 /* إصدار شكل البيانات: كل تغيير في الشكل لازم يزوّد الرقم وياخد خطوة في migrate */
@@ -2451,6 +2453,7 @@ function screenHome() {
 
     ${(function () { try { const _r = S.bookReco; return (_r && _r.unit) ? bookRecoCard() : homeRecoCard(); } catch (e) { return homeRecoCard(); } })()}
 
+    <button class="chip" data-go="settings" style="margin:0 0 10px;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;cursor:pointer;font-family:inherit">${ico('grid', 13)} وضع الشغل: ${workMode() === 'book' ? 'الكتاب' : 'المنصة'}</button>
     <div class="grid2" style="margin-top:12px">
       <button class="card" data-go="skills" style="padding:14px 16px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%">
         <div style="min-width:0;flex:1">
@@ -4506,6 +4509,15 @@ function pushUid() {
   }
   return v;
 }
+/* b384: وضع الشغل — «book» أو «platform». كل فلترة المحتوى بتقرا من هنا. */
+function workMode() { try { return S.workMode === 'book' ? 'book' : 'platform'; } catch (e) { return 'platform'; } }
+function workModeSet(v) {
+  const m = v === 'book' ? 'book' : 'platform';
+  try { S.workMode = m; save(); } catch (e) {}
+  /* مفتاح القسم القديم بيتبع نفس المصدر — مفيش مصدرين بيتحكموا في نفس المحتوى */
+  try { S.wordSec = m === 'book' ? 'book' : 'zero'; save(); } catch (e) {}
+  return m;
+}
 /* ===== b381: تذكير يومي ===== */
 const DAILY_KEY = 'a1w_daily';
 function dailyGet() {
@@ -4680,6 +4692,17 @@ function screenSettings() {
         <p class="kbd" style="margin-top:6px;line-height:1.9;opacity:.85">على الآيفون: الإشعارات مش هتشتغل غير لما تضيف المنصة للشاشة الرئيسية.</p>
       </div>
       ${dailyCard()}
+      <div class="card" style="margin-top:10px;padding:var(--pad-card)">
+        <b style="font-size:13.5px">وضع الشغل</b>
+        <p class="kbd" style="margin-top:6px;line-height:1.9">كل اللي بتشوفه في المنصة ييجي من الوضع اللي تختاره — الكلمات والجمل والدروس والمهارات والألعاب.</p>
+        <div class="seg" style="margin-top:10px">
+          <button class="${workMode() === 'book' ? 'on' : ''}" data-workmode="book">الكتاب</button>
+          <button class="${workMode() === 'platform' ? 'on' : ''}" data-workmode="platform">المنصة</button>
+        </div>
+        <p class="kbd" style="margin-top:8px;line-height:1.9">${workMode() === 'book'
+          ? 'الكتاب: حلقات وتمارين الكتاب اللي فتحتها — القراءة والقواعد والكتابة والصوتيات.'
+          : 'المنصة: بنك كلمات المنصة وحلقات «التعلم من الصفر» — من غير محتوى الكتاب.'}</p>
+      </div>
       <button class="btn ghost full" id="resetBtn" style="margin-top:10px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
       
       ${accountCard()}
@@ -21143,10 +21166,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.663';
+const APP_VER = '5.665';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'f5c271b5';
+const BUILD_SHA = 'afecbf4a';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21883,6 +21906,12 @@ function bind() {
     /* b349: القسم اللي فتحه بيتسجل — الألعاب بتقراه */
     try { S.wordSec = k === 'zero' ? 'zero' : 'book'; save(); } catch (e) {}
     go(k === 'zero' ? 'zerowords' : 'wordsextra');
+  }));
+  app.querySelectorAll('[data-workmode]').forEach((b) => b.addEventListener('click', () => {
+    workModeSet(b.dataset.workmode);
+    /* البنوك تتبني من جديد بالوضع الجديد */
+    try { ['gq', 'gqFixed', 'gap', 'ord', 'rd', 'ss', 'ls', 'pairs', 'gqBad', 'gapBad'].forEach((k) => { if (typeof GZD !== 'undefined' && GZD) delete GZD[k]; }); } catch (e) {}
+    render();
   }));
   app.querySelectorAll('[data-gzsec]').forEach((b) => b.addEventListener('click', () => {
     try { S.wordSec = b.dataset.gzsec === 'zero' ? 'zero' : 'book'; save(); } catch (e) {}
@@ -23982,6 +24011,8 @@ function gzSave(k, score) {
 function gameSec(sec) {
   const v = String(sec || '');
   if (v === 'book' || v === 'zero') return v;
+  /* b384: مصدر واحد — وضع الشغل. «الكتاب» = دروس الكتاب، «المنصة» = بنك المنصة (الصفر) */
+  try { if (typeof workMode === 'function') return workMode() === 'book' ? 'book' : 'zero'; } catch (e) {}
   try { return S.wordSec === 'zero' ? 'zero' : 'book'; } catch (e) { return 'book'; }
 }
 function gameWordPool(sec) {

@@ -198,6 +198,8 @@ function gzSave(k, score) {
 function gameSec(sec) {
   const v = String(sec || '');
   if (v === 'book' || v === 'zero') return v;
+  /* b384: مصدر واحد — وضع الشغل. «الكتاب» = دروس الكتاب، «المنصة» = بنك المنصة (الصفر) */
+  try { if (typeof workMode === 'function') return workMode() === 'book' ? 'book' : 'zero'; } catch (e) {}
   try { return S.wordSec === 'zero' ? 'zero' : 'book'; } catch (e) { return 'book'; }
 }
 function gameWordPool(sec) {
