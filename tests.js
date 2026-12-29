@@ -5236,3 +5236,14 @@ check('b190/٢٢: كل رقم في ليبل صغير بيتكبّر لـ١٣px +
   assert(src.indexOf('حصيلتي · ${fmt(saved.length)}') < 0, '«حصيلتي · ٠» لسه بتظهر');
   return 'أرضية ١٣px + صفر مخفي';
 });
+
+
+/* ===== b192 ===== */
+check('b192/٢٤: موضع الإجابة الصح متوازن جوّه كل عدد اختيارات', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('function balancedOrder(') >= 0, 'مفيش balancedOrder');
+  assert(/ANS_POS\[n\]/.test(src), 'العدّاد مش لكل عدد اختيارات');
+  assert(src.indexOf('steps.map(balItem)') >= 0 && src.indexOf('shuffleIn(items.map(balItem))') >= 0, 'مش متوصّل على الجولة والاختبار');
+  assert(src.indexOf('const b = balancedOrder(it.opts.slice(), it.a);') >= 0, 'varyItem مش على التوازن');
+  return 'توازن لكل n + متوصّل على ٣ بناة';
+});

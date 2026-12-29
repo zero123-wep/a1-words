@@ -4661,9 +4661,8 @@ function pickRotate(arr, n, seed) {
 }
 function varyItem(it) {
   if (!it || !it.opts || it.opts.length < 2) return it;
-  const correct = it.opts[it.a];
-  const o = shuffleIn(it.opts.slice());
-  return { ...it, opts: o, a: o.indexOf(correct) };
+  const b = balancedOrder(it.opts.slice(), it.a);
+  return { ...it, opts: b.opts, a: b.a };
 }
 function buildDaily() {
   const u = nextUnit(), c = contentOf(u), seed = daySeed();
@@ -4694,21 +4693,52 @@ function buildDaily() {
     if (wc[i]) steps.push(...wc[i]);
     if (sc[i]) steps.push(...sc[i]);
   }
-  return { kind: 'daily', u, c, steps, total: steps.length, i: 0, ok: 0, picked: null, built: [], done: false };
+  return { kind: 'daily', u, c, steps: steps.map(balItem), total: steps.length, i: 0, ok: 0, picked: null, built: [], done: false };
 }
 
+/* b192: موضع الإجابة الصح لازم يتوزّع بالتساوي — العشوائي البحت بيراكم على ٠/١،
+   فتلميذ بيختار موضع واحد دايمًا بيكسب أكتر من الصدفة. بنحط الإجابة في أقل موضع اتستخدم،
+   ولو فيه أكتر من واحد بنختار منهم عشوائي (مش دورة ثابتة يتعلمها). */
+const ANS_POS = {};
+function balancedOrder(opts, a) {
+  try {
+    const n = opts.length;
+    if (!n || a < 0 || a >= n) return { opts: opts, a: a };
+    /* b192: العدّاد لكل عدد اختيارات لوحده — سؤال بـ٢ اختيارات ما يقدرش ياخد الموضع ٣،
+       فلو حسبناهم مع بعض الموضع ٠ يتفوّق دايمًا. كل مجموعة بتتوازن جوّاها. */
+    const cnt = ANS_POS[n] || (ANS_POS[n] = new Array(n).fill(0));
+    const correct = opts[a];
+    const rest = opts.filter((_, i) => i !== a);
+    let min = Infinity;
+    for (let i = 0; i < n; i++) min = Math.min(min, cnt[i] || 0);
+    const cands = [];
+    for (let i = 0; i < n; i++) if ((cnt[i] || 0) === min) cands.push(i);
+    const best = cands[Math.floor(Math.random() * cands.length)];
+    const out = rest.slice();
+    out.splice(best, 0, correct);
+    cnt[best] = (cnt[best] || 0) + 1;
+    return { opts: out, a: best };
+  } catch (e) { return { opts: opts, a: a }; }
+}
+/* b192: أي سؤال اختيارات بيمر على التوازن — حتى لو جاي جاهز من الداتا (listen / pron / read) */
+function balItem(it) {
+  if (!it || !it.opts || it.opts.length < 2) return it;
+  const b = balancedOrder(it.opts.slice(), it.a);
+  return { ...it, opts: b.opts, a: b.a };
+}
 /* ---------- اختبار الوحدة ---------- */
 function shuffleIn(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
 function vocabItem(w, pool, dir) {
   const distract = pickDistractors(w, 3, pool);
   if (distract.length < 3) return null;
-  const list = shuffleIn([w, ...distract]);
+  const _b = balancedOrder([w, ...distract], 0);
+  const list = _b.opts;
   return {
     kind: 'mcq', sec: 'word', w,
     /* b86: الإنجليزي جوّه «» بيتعزل بـbdi — وإلا بيتقلب في RTL */
     q: dir === 'en2ar' ? `إيه معنى «${bdi(escH(w.en))}»؟` : `إيه الكلمة اللي معناها «${escH(w.ar)}»؟`,
     opts: list.map((x) => (dir === 'en2ar' ? x.ar : x.en)),
-    a: list.findIndex((x) => x.id === w.id)
+    a: _b.a
   };
 }
 function buildTest(u) {
@@ -4724,7 +4754,7 @@ function buildTest(u) {
     /* التحدث بيتقاس بالصوت — بنحطه بس لو المتصفح بيدعم التسجيل */
     if (c.speak && typeof SR !== 'undefined' && SR) shuffleIn(c.speak.items).slice(0, 2).forEach((x) => items.push({ ...x, kind: 'speak', sec: 'speak' }));
   }
-  return { kind: 'test', u, c, steps: shuffleIn(items), i: 0, ok: 0, picked: null, built: [], done: false };
+  return { kind: 'test', u, c, steps: shuffleIn(items.map(balItem)), i: 0, ok: 0, picked: null, built: [], done: false };
 }
 
 function startDaily() {
@@ -18572,7 +18602,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.473';
+const APP_VER = '5.474';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
