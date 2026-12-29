@@ -6441,6 +6441,16 @@ check('b306: الـService Worker بياخد المكان لوحده والتح�
   return 'skipWaiting · claim · مسح كاش · تحديث تلقائي · رقم نسخة ظاهر';
 });
 
+check('b317: عدّاد الدفتر مصدر واحد + إعادة رسم بعد الترحيل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/const total = \(typeof bookCount === 'function'\) \? bookCount\(\) : _rowsN/.test(src),
+    'شاشة الدفتر لسه بتعدّ الصفوف');
+  assert(/if \(_changed\) \{ try \{ render\(\); \} catch \(e\) \{\} \}/.test(src),
+    'مفيش إعادة رسم بعد ترحيل الدفتر');
+  assert(/let _changed = 0/.test(src), 'markBooted مش بيجمع عدد التغييرات');
+  return 'bookCount واحد + render بعد الترحيل';
+});
+
 check('b306: كل حلقة في الكتاب ليها فيديو وكل قسم kind معروف', () => {
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
   const KINDS = ['words', 'sentences', 'other', 'story', 'exercise', 'phonics'];

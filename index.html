@@ -2544,10 +2544,14 @@ let PENDING_SAVE = false;
 /* نقطة واحدة للإقلاع: أول ما الكتابة تتفتح، أي حفظ كان مستني بيتنفّذ */
 function markBooted() {
   BOOTED = true;
-  try { bookMigrate(); } catch (e) { failNote('ترحيل الدفتر', e); }
-  try { if (typeof bookRekey === 'function') bookRekey(); } catch (e) { failNote('إعادة مفتاح الدفتر', e); }
-  try { if (typeof bookMigrate === 'function') bookMigrate(); } catch (e) { failNote('هجرة الدفتر', e); }
+  let _changed = 0;
+  try { _changed += Number(bookMigrate() || 0); } catch (e) { failNote('ترحيل الدفتر', e); }
+  try { if (typeof bookRekey === 'function') _changed += Number(bookRekey() || 0); } catch (e) { failNote('إعادة مفتاح الدفتر', e); }
+  try { if (typeof bookMigrate === 'function') _changed += Number(bookMigrate() || 0); } catch (e) { failNote('هجرة الدفتر', e); }
   if (PENDING_SAVE) { PENDING_SAVE = false; try { save(); } catch (e) {} }
+  /* b317: الترحيل بيمسح/يدمج صفوف في الدفتر بعد أول رسم — فالرقم اللي اترسم قبل الترحيل
+     يبقى قديم (١٢٣ في الرئيسية مقابل ١٢١ في الدفتر). بنعيد الرسم مرة واحدة لو حصل تغيير. */
+  if (_changed) { try { render(); } catch (e) {} }
 }
 /* b186: تصفير الحساب من مكان واحد — كل حقل خاص بالحساب بيتمسح، مش الكلمات بس.
    كان XP وnewToday وسجلات تانية بتفضل من الحساب القديم. */
@@ -22176,10 +22180,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.592';
+const APP_VER = '5.593';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '81df78a';
+const BUILD_SHA = '2cb2f5f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
