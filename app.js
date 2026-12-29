@@ -12842,7 +12842,7 @@ function bookPanelBody(L, panel, n, id) {
       const blankBadge = (_bl && _bl.of) ? `<span class="bgiven">الفراغ ${fmt(_bl.n || 1)} من ${fmt(_bl.of)}</span>` : '';
       /* b296: الكتاب بيدي الرد مطبوع والطالب يكوّن السؤال — لازم يظهر قبل الإجابة */
       const _rep = String(it.given_reply || '').trim();
-      const replyHtml = _rep ? `<div class="boprint">الرد: <bdi dir="ltr">${escH(_rep)}</bdi></div>` : '';
+      const replyHtml = _rep ? `<div class="boprint"><span class="brep" dir="rtl">الرد:</span> <bdi dir="ltr">${escH(_rep)}</bdi></div>` : '';
       const _itEx = String(it.printed_example || '').trim();
       const itExHtml = _itEx ? `<div class="boprint">مثال مطبوع: <span dir="ltr">${escH(_itEx)}</span></div>` : '';
       const _hint = String(it.hint_ar || '').trim();
@@ -19860,7 +19860,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.570';
+const APP_VER = '5.571';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
