@@ -6068,3 +6068,18 @@ check('logic-a: الإعدادات — كروت المطوّر (أسماء ال�
   assert(seg.indexOf('font-size:13.5px') < 0, 'عناوين الإعدادات لسه بحجم 13.5');
   return 'الإعدادات: كروت المطوّر مقفولة · الخط موحّد';
 });
+
+check('b179: الروابط الداخلية كلها بتوصل لشاشة — مفيش ٤٠٤ — والعناوين القديمة (sk/exp/lflow/pron/rp) على صفحة المهارات', () => {
+  const src = grabFn(APP_SRC, 'parseHash');
+  const run = (h) => new Function('location', 'decodeURIComponent', src + '; return parseHash;')({ hash: h }, decodeURIComponent)();
+  const cases = { '#/plan': 'progress', '#/word/1': 'words', '#/settings': 'settings', '#/progress': 'progress', '#/book': 'book' };
+  Object.keys(cases).forEach((h) => {
+    const r = run(h);
+    assert(r.name === cases[h], h + ' → ' + r.name);
+  });
+  ['#/sk/word/1', '#/exp/word/1', '#/lflow/word/1', '#/pron/1', '#/pron/3', '#/rp/1'].forEach((h) => {
+    assert(run(h).name === 'skills', h + ' مش على صفحة المهارات');
+  });
+  assert(run('#/whatever').name === 'notfound', 'المجهول المفروض ٤٠٤');
+  return 'plan · word · sk/exp/lflow → المهارات';
+});
