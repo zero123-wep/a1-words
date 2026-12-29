@@ -2870,7 +2870,8 @@ function zeroWordList() {
         const id = b ? b.id : ('b:' + lid + ':' + i);
         if (ids[id]) return;
         ids[id] = 1;
-        out.push({ id: id, en: en, ar: ar, ep: lid, n: Number((BL[lid] || {}).n) || 0, t: 'التعلم من الصفر', pr: String((w && w.sound) || ''), bank: !!b });
+        out.push({ id: id, en: en, ar: ar, ep: lid, n: Number((BL[lid] || {}).n) || 0, t: 'التعلم من الصفر', pr: String((w && w.sound) || ''), bank: !!b,
+          img: String((w && (w.image_drawing || w.image_card)) || '') });
       });
     });
   ZW.list = out;
@@ -2944,7 +2945,11 @@ function screenZeroWords() {
       const L = BOOKL[ep] || {};
       return `<div class="card" style="padding:13px;margin-top:10px">
         <div class="between"><b style="font-size:15px">حلقة ${fmt(L.n || 0)}</b><span class="kbd">${fmt(done)} من ${fmt(ws.length)}</span></div>
-        <div style="margin-top:8px">${ws.map((w) => `<div class="between" style="padding:5px 0;border-top:1px solid var(--line)"><span class="en" dir="ltr" style="font-weight:800">${escH(w.en)}</span><span class="kbd">${escH(w.ar)}</span></div>`).join('')}</div>
+        <div style="margin-top:8px">${ws.map((w) => `<div class="between" style="padding:5px 0;border-top:1px solid var(--line);gap:8px">
+          <span style="display:flex;align-items:center;gap:8px;min-width:0">
+            ${w.img ? `<img src="${escH(w.img)}" alt="" loading="lazy" style="width:44px;height:44px;border-radius:var(--r-card);object-fit:contain;background:var(--surface2);flex:0 0 auto">` : ''}
+            <span class="en" dir="ltr" style="font-weight:800;overflow:hidden;text-overflow:ellipsis">${escH(w.en)}</span>
+          </span><span class="kbd">${escH(w.ar)}</span></div>`).join('')}</div>
         <button class="btn ghost full" style="margin-top:10px;padding:11px" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>
       </div>`;
     }).join('')}
@@ -4833,7 +4838,7 @@ function bookSentList() {
   try {
     sentUnits().forEach((u) => ((u && u.sentences) || []).forEach((x) => { const k = zNorm((x && x.en) || x); if (k) uni[k] = 1; }));
   } catch (e) {}
-  const out = [];
+  const out = [], bookSeen = {};
   Object.keys(BL).sort((a, b) => {
     const A = BL[a] || {}, B = BL[b] || {};
     const ca = String(A.course_key || ''), cb = String(B.course_key || '');
@@ -4847,6 +4852,9 @@ function bookSentList() {
       if (!en) return;
       const k = zNorm(en);
       if (k && uni[k]) return;             /* متطابقة مع مكتبة المنصة → تتشال من الكتاب */
+      const kk = en.toLowerCase().replace(/\s+/g, ' ').trim();   /* التكرار الحرفي بس */
+      if (kk && bookSeen[kk]) return;
+      if (kk) bookSeen[kk] = 1;
       out.push({ id: 'book:' + lid + '#' + (i + 1), en: en, ar: ar, ep: lid, n: Number((BL[lid] || {}).n) || 0 });
     });
   });
@@ -20531,7 +20539,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.618';
+const APP_VER = '5.619';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
