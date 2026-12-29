@@ -6172,44 +6172,40 @@ check('b273: الترقيم والحالة مش بيحكموا — مُطبِّ�
 });
 
 /* ---------- b296: لوحات «القاعدة» ---------- */
-check('b296: كل لوحة «قاعدة» ليها نصها هي — مفيش لوحة فاضية ولا لوحة بتاخد نص لوحة تانية', () => {
+check('b320: مفيش خطوة أخيرة من غير زرار خروج — مهما كانت الإجابة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/\(locked \|\| o\.nextLabel\) \? `<button class="btn primary drnext"/.test(src),
+    'زرار الخروج لسه مشروط بنص موجود — بيسيب الشاشة من غير مخرج');
+  assert(/\? 'شفت الصح — خلصت' : 'شفت الصح — التالي'/.test(src), 'آخر سؤال بغلط مش ليه زرار «خلصت»');
+  return 'زرار الخروج دايمًا بعد أي إجابة';
+});
+
+check('b320: فلو الحلقة = فيديو ← قصة ← تمارين، ولوحات الشرح المكتوب مش في الفلو', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const BOOKL = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
   const code = 'const BOOKL=' + JSON.stringify(BOOKL) + ';const BOOKV={};\n'
     + ['bookLessonList', 'bookLesson', '_boT', '_boKeep', '_boExtrasNotes', 'boOtherText', 'bookPanels'].map((n) => grabFn(src, n)).join('\n');
   const api = new Function(code + '; return { bookPanels: bookPanels, bookLesson: bookLesson, boOtherText: boOtherText };')();
-  let empty = [], seen = 0;
+  const bad = [], order = [];
   Object.keys(BOOKL).forEach((id) => {
-    const L = api.bookLesson(id);
-    api.bookPanels(id).forEach((p) => {
-      if (p.kind !== 'other') return;
-      seen++;
-      const sec = (L.sections || [])[p.idx] || {};
-      if (!String(api.boOtherText(L, sec, p.oIdx) || '').trim()) empty.push(id + ':' + p.idx);
+    const pn = api.bookPanels(id);
+    pn.forEach((p) => {
+      if (p.kind === 'words' || p.kind === 'sentences' || p.kind === 'other' || p.kind === 'bank') bad.push(id + ':' + p.kind);
     });
+    const kinds = pn.map((p) => p.kind);
+    const firstEx = kinds.indexOf('exercise');
+    const storyAt = kinds.indexOf('story');
+    if (firstEx >= 0 && storyAt > firstEx) order.push(id);
+    if (kinds[0] !== 'video' && kinds.length) order.push(id + ':video-first');
   });
-  assert(!empty.length, 'لوحات قاعدة من غير نص: ' + empty.slice(0, 6).join(' · '));
-  /* القديم كان بيرجع لـextras[0] فلوحتين كانوا بياخدوا نفس النص — الفحص ده بيمسك الرجوع ده */
-  const oldText = (L, panel) => {
-    const sec = (L.sections || [])[panel.idx] || {};
-    const ex = (L.extras || [])[panel.oIdx >= 0 ? panel.oIdx : panel.idx] || (L.extras || [])[panel.idx] || {};
-    return String(sec.content || sec.note || ex.note || ex.content || '').trim();
-  };
-  let diff = 0, oldEmpty = 0;
-  Object.keys(BOOKL).forEach((id) => {
-    const L = api.bookLesson(id);
-    api.bookPanels(id).forEach((p) => {
-      if (p.kind !== 'other') return;
-      const sec = (L.sections || [])[p.idx] || {};
-      const now = String(api.boOtherText(L, sec, p.oIdx) || '').trim();
-      const was = oldText(L, p);
-      if (!was) oldEmpty++;
-      if (was !== now) diff++;
-    });
-  });
-  assert(diff > 0, 'الطريقة الجديدة بتطلع نفس القديمة — الفحص مش بيمسك حاجة');
-  assert(oldEmpty > 0, 'الطريقة القديمة مكانت بتسيب لوحات فاضية — الفحص مش بيمسك العيب');
-  return seen + ' لوحة قاعدة · صفر فاضية';
+  assert(!bad.length, 'لوحات شرح مكتوب لسه في الفلو: ' + bad.slice(0, 6).join(' · '));
+  assert(!order.length, 'ترتيب غلط (القصة لازم قبل التمارين والفيديو أول): ' + order.slice(0, 6).join(' · '));
+  /* دالة نص القاعدة لسه شغالة على الداتا — النص مش ضايع، بس مش معروض */
+  const L = api.bookLesson('zero-2');
+  const secs = (L.sections || []).filter((x) => x.kind === 'other');
+  const withText = secs.filter((sec, i) => String(api.boOtherText(L, sec, i) || '').trim()).length;
+  assert(secs.length === 0 || withText > 0, 'مفيش نص قاعدة متاح أصلًا في zero-2');
+  return 'صفر لوحة شرح في الفلو · ' + Object.keys(BOOKL).length + ' حلقة';
 });
 
 check('b296: الرد المطبوع بيتعرض قبل خانة الإجابة', () => {

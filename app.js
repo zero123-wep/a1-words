@@ -2710,7 +2710,7 @@ function screenSession() {
           q: isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح',
           opts: (a ? a.opts : []).map((o, k) => ({ text: o, state: picked === null ? '' : (k === a.a ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
           locked: picked !== null, why,
-          nextLabel: picked === null ? '' : (picked !== a.a ? 'شفت الصح — التالي' : (sess.i + 1 >= sess.q.length ? 'خلصت — النهاية' : ''))
+          nextLabel: picked === null ? '' : (picked !== a.a ? (sess.i + 1 >= sess.q.length ? 'شفت الصح — خلصت' : 'شفت الصح — التالي') : (sess.i + 1 >= sess.q.length ? 'خلصت — النهاية' : ''))
         });
       })())}
     </div>
@@ -3098,7 +3098,7 @@ function screenQuiz() {
       say: (isListen || q.kind === 'en2ar') ? sayOf(q.w) : '', q: hint,
       opts: q.opts.map((o, k) => ({ text: qOptInner(q, o), state: picked === null ? '' : (k === rightIdx ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
       locked: picked !== null, why,
-      nextLabel: picked === null ? '' : (picked !== rightIdx ? 'شفت الصح — التالي' : (quiz.i + 1 >= quiz.qs.length ? 'خلصت — النتيجة' : ''))
+      nextLabel: picked === null ? '' : (picked !== rightIdx ? (quiz.i + 1 >= quiz.qs.length ? 'شفت الصح — خلصت' : 'شفت الصح — التالي') : (quiz.i + 1 >= quiz.qs.length ? 'خلصت — النتيجة' : ''))
     })}
   </div></div>`;
 }
@@ -3426,7 +3426,7 @@ function screenBook() {
       word: cur.en + wHint(cur), say: sayOf(cur), q: 'إيه معناها؟',
       opts: opts.map((o, k2) => ({ text: o, state: picked === null ? '' : (k2 === a.a ? 'good' : (picked === k2 ? 'bad' : '')), picked: picked === k2 })),
       locked: picked !== null, why,
-      nextLabel: picked === null ? '' : (picked !== a.a ? 'شفت الصح — التالي' : (BOOKP.i + 1 >= BOOKP.q.length ? 'خلصت — النهاية' : ''))
+      nextLabel: picked === null ? '' : (picked !== a.a ? (BOOKP.i + 1 >= BOOKP.q.length ? 'شفت الصح — خلصت' : 'شفت الصح — التالي') : (BOOKP.i + 1 >= BOOKP.q.length ? 'خلصت — النهاية' : ''))
     }) : `<div class="card" style="margin-top:10px;padding:24px 18px;text-align:center">
       <div style="display:inline-grid;place-items:center;width:60px;height:60px;border-radius:var(--r-card);background:var(--success-soft);color:var(--success)">${ico('check', 26)}</div>
       <p style="font-weight:700;margin-top:12px;font-size:16px">خلصت اللعبة دي ✓</p>
@@ -5468,7 +5468,7 @@ function drillHtml(o) {
         ${opts.map((x, k) => qOptRow(o.attr || 'data-qopt', k, x.text, x.state || '', locked, x.picked)).join('')}
       </div>
       ${o.why ? `<div class="drwhy">${o.why}</div>` : ''}
-      ${o.nextLabel ? `<button class="btn primary drnext" ${o.nextAttr || 'data-qnext'}="1">${o.nextLabel}</button>` : ''}
+      ${(locked || o.nextLabel) ? `<button class="btn primary drnext" ${o.nextAttr || 'data-qnext'}="1">${o.nextLabel || 'التالي'}</button>` : ''}
     </div>
   </div>`;
 }
@@ -12767,6 +12767,19 @@ function bookPanels(id) {
   /* b280: خانة «تمارين تفاعلية» كانت بتولّد اختيار من متعدد بإجابة مخترعة — ممنوع بالحرف.
      اتشالت من الخانات، والتمارين المفتوحة (exercise) هي اللي بتقيّمها الكوتش. */
   if (L._bankPanel === 1 && ((L.words || []).length || (L.sentences || []).length)) out.push({ kind: 'bank', title_ar: 'تمارين تفاعلية من الدرس' });
+  /* b320: ترتيب الحلقة بقى: فيديو ← القصة (لو موجودة) ← تمارين ← اختبار.
+     لوحات الشرح المكتوب (كلمات/جمل/قواعد) اتشالت من الفلو — الداتا زي ما هي، العرض بس.
+     السبب: الطالب بيشوف الفيديو، فالمفروض يروح على تمرين عليه، مش على لوحات شرح مكررة. */
+  {
+    /* b321: الفلو = فيديو ← قصة ← تمارين ← «مراجعة الحلقة».
+       الكلمات والجمل والشرح مش شرح زيادة — دي محتوى الحلقة، فبتتحوّل خطوة أخيرة اختيارية
+       بدل ما تتشال خالص. bank يتشال (مش محتوى حلقة). */
+    const review = out.filter((p) => p.kind === 'words' || p.kind === 'sentences' || p.kind === 'other');
+    const keep = out.filter((p) => p.kind === 'video' || p.kind === 'story' || p.kind === 'exercise');
+    out.length = 0;
+    keep.forEach((p) => out.push(p));
+    if (review.length) out.push({ kind: 'review', title_ar: 'مراجعة الحلقة', parts: review });
+  }
   /* b305: القصة قبل التمارين دايمًا — الطالب محتاج يقدر يقراها قبل ما يجاوب */
   const _firstEx = out.findIndex((p) => p.kind === 'exercise');
   if (_firstEx > 0) {
@@ -13411,7 +13424,17 @@ function screenBookLesson(id, at) {
   /* رقم قسم التمرين: ترتيب أقسام exercise في الكتاب */
   const exN = (() => { let c = -1; for (let k = 0; k <= i; k++) if (panels[k].kind === 'exercise') c++; return c; })();
   /* b285: مفيش توليد جمل — الكلمة من غير جملة في الكتاب تتعرض بمعناها بس */
-  const body = p.kind === 'bank' ? bookQuizHtml(id) : p.kind === 'video'
+  const body = p.kind === 'review'
+    ? (p.parts || []).map((part) => {
+        const inner = bookPanelBody(L, part, exN, id);
+        if (!inner) return '';
+        /* أجزاء فاضية (قسم شرح مفيش نصه) ما تتعرضش — مفيش عنوان من غير محتوى */
+        const plain = String(inner).replace(/<[^>]*>/g, '').trim();
+        if (!plain) return '';
+        const t = String(part.title_ar || '').trim();
+        return `<div class="brevpart">${t ? `<div class="brevhead">${escH(t)}</div>` : ''}${inner}</div>`;
+      }).join('') || '<p class="bnote">مفيش مراجعة في الحلقة دي.</p>'
+    : p.kind === 'bank' ? bookQuizHtml(id) : p.kind === 'video'
     ? (() => {
         /* b252: facade — صورة يوتيوب ثابتة مايلة الإطار بـobject-fit:cover، والـiframe مايتحمّلش
            غير لما المستخدم يدوس. أخف، ومفيش بلاير بيرسم نفسه بمقاس غلط. */
@@ -20181,7 +20204,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.595';
+const APP_VER = '5.597';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
