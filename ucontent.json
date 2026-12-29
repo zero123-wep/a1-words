@@ -769,7 +769,7 @@
       "are",
       "you"
      ],
-     "a": "How old are you"
+     "a": "How old are you?"
     },
     {
      "kind": "order",
@@ -1285,7 +1285,7 @@
       "that",
       "please"
      ],
-     "a": "Can you repeat that please"
+     "a": "Can you repeat that please?"
     },
     {
      "kind": "order",
@@ -1309,7 +1309,7 @@
       "word",
       "mean"
      ],
-     "a": "What does this word mean"
+     "a": "What does this word mean?"
     },
     {
      "kind": "order",
@@ -1321,7 +1321,7 @@
       "spell",
       "it"
      ],
-     "a": "How do you spell it"
+     "a": "How do you spell it?"
     },
     {
      "kind": "order",
@@ -2237,7 +2237,7 @@
       "this",
       "bag"
      ],
-     "a": "How much is this bag"
+     "a": "How much is this bag?"
     },
     {
      "kind": "order",
@@ -5618,7 +5618,7 @@
       "your",
       "name"
      ],
-     "a": "What is your name"
+     "a": "What is your name?"
     },
     {
      "kind": "order",
@@ -5629,7 +5629,7 @@
       "you",
       "live"
      ],
-     "a": "Where do you live"
+     "a": "Where do you live?"
     },
     {
      "kind": "order",
@@ -6055,7 +6055,7 @@
       "you",
       "have"
      ],
-     "a": "How many brothers do you have"
+     "a": "How many brothers do you have?"
     },
     {
      "kind": "order",
@@ -6068,7 +6068,7 @@
       "trip",
       "take"
      ],
-     "a": "How long does the trip take"
+     "a": "How long does the trip take?"
     },
     {
      "kind": "order",
@@ -8826,7 +8826,7 @@
       "some",
       "tea"
      ],
-     "a": "Would you like some tea"
+     "a": "Would you like some tea?"
     },
     {
      "kind": "type",
@@ -9250,7 +9250,7 @@
       "is",
       "it"
      ],
-     "a": "How much is it"
+     "a": "How much is it?"
     },
     {
      "kind": "order",
@@ -9668,7 +9668,7 @@
       "the",
       "menu"
      ],
-     "a": "Can I see the menu"
+     "a": "Can I see the menu?"
     },
     {
      "kind": "order",
@@ -9704,7 +9704,7 @@
       "the",
       "bill"
      ],
-     "a": "Can we have the bill"
+     "a": "Can we have the bill?"
     },
     {
      "kind": "type",
@@ -10125,7 +10125,7 @@
       "these",
       "shoes"
      ],
-     "a": "Can I try on these shoes"
+     "a": "Can I try on these shoes?"
     },
     {
      "kind": "order",
@@ -10556,7 +10556,7 @@
       "this",
       "dress"
      ],
-     "a": "Can I try on this dress"
+     "a": "Can I try on this dress?"
     },
     {
      "kind": "order",
@@ -13202,7 +13202,7 @@
       "the",
       "station"
      ],
-     "a": "How do I get to the station"
+     "a": "How do I get to the station?"
     },
     {
      "kind": "order",
@@ -13672,7 +13672,7 @@
       "it",
       "cost"
      ],
-     "a": "How much does it cost"
+     "a": "How much does it cost?"
     },
     {
      "kind": "order",
@@ -13684,7 +13684,7 @@
       "it",
       "on"
      ],
-     "a": "Can I try it on"
+     "a": "Can I try it on?"
     },
     {
      "kind": "order",
@@ -13697,7 +13697,7 @@
       "in",
       "blue"
      ],
-     "a": "Do you have this in blue"
+     "a": "Do you have this in blue?"
     },
     {
      "kind": "order",
@@ -17364,7 +17364,7 @@
       "weather",
       "like"
      ],
-     "a": "What's the weather like"
+     "a": "What's the weather like?"
     },
     {
      "kind": "type",

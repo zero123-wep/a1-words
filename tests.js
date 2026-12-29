@@ -5591,3 +5591,17 @@ check('b219/٥٣: رسالة الرفض بتوصف الناقص مش بتكتب�
   assert(src.indexOf('لسه ناقص كلام من الجملة الأصلية') >= 0, 'مفيش رسالة للتصحيح الناقص');
   return 'صفر كلمات من الموديل في الرفض';
 });
+
+check('b220/٥٤: جمل السؤال في بنك الكتابة بتنتهي بـ«؟»', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'ucontent.json'), 'utf8'));
+  const bad = [];
+  Object.keys(d).forEach((u) => {
+    const w = d[u] && d[u].write;
+    (w && w.items || []).forEach((it, i) => {
+      const a = String(it.a || '').trim();
+      if (a.split(/\s+/).length >= 3 && /^(what|where|when|why|who|whose|which|how|do|does|did|can|could|would|will|shall|should|may|might)\b/i.test(a) && !a.endsWith('?')) bad.push(u + '/' + i + ': ' + a);
+    });
+  });
+  assert(!bad.length, 'ناقص «؟»: ' + bad.slice(0, 3).join(' | '));
+  return 'كل جمل السؤال مسقّفة';
+});
