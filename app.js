@@ -13957,9 +13957,13 @@ function grammarExample(L) {
   return '';
 }
 function lfOpenJudge(txt, st) {
-  /* b218: كان min = 1 — «price» لوحدها كانت بتاخد ١٠٠%. دلوقتي ٣ كلمات + فعل إلزامي. */
-  const min = 3;   /* مفيش حد أدنى للكلمات في الحكم — شرط الفعل بيكفي، وإجابات الصوت قصيرة طبيعية */
+  /* b261: الحكم على غياب الفعل/الفاعل، مش على عدد الكلمات.
+     «I'm a student.» و«Yes, I do.» (٣ كلمات) إجابات صح — لازم يعدّوا.
+     الحد الأدنى بالكلمات بيتطبّق بس لما الطلب نفسه يقول «جملة كاملة» أو «اكتب سؤال». */
   const raw = String(txt || '').trim();
+  const _task = String((st && (st.ar || st.q)) || '');
+  const wantsFull = /(جملة كاملة|جملة واحدة|سؤال كامل|اكتب سؤال|اكتب جملة|بجملة)/.test(_task);
+  const min = wantsFull ? 3 : 1;
   const toks = raw.split(/\s+/).filter(Boolean);
   const low = raw.toLowerCase();
   const hasVerb = toks.some((t) => { const c = t.toLowerCase().replace(/[^a-z']/g, ''); return lfIsVerb(c) || lfVerbDoubt(c) || /'(m|s|re|ve|ll|d)$/.test(c); });
@@ -13973,10 +13977,10 @@ function lfOpenJudge(txt, st) {
   /* «محتاجة فعل» بس لو مفيش غير كلمة معنى واحدة — أي جملة أطول الشك فيها يعدّي */
   const weakVerb = !hasVerb;
   const tooShort = toks.length < min;
-  if (tooShort) notes.unshift('اكتب جملة كاملة — ' + min + ' كلمات على الأقل، مش كلمة واحدة.');
+  if (tooShort) notes.unshift('دي كلمة واحدة مش جملة — اكتب جملة كاملة فيها فعل وفاعل.');
   if (weakVerb) notes.unshift('الجملة محتاجة فعل: am / is / are / have / like / go …');
   /* b260: «اكتب سؤالك كامل» مكتوبة بكلام مش بعلامة استفهام — لازم تتقري سؤال برضه */
-  const _prompt = String((st && (st.ar || st.q)) || '');
+  const _prompt = _task;
   /* «What do you do?» جوه نص السؤال ده إجابة مطلوبة، مش سؤال — الحكم على الطلب نفسه */
   const wantsQ = /(اسأل|بتسأل|سؤالك|اكتب سؤال|اكتب السؤال|اسألها|اسأله)/.test(_prompt)
     || (/\؟|\?/.test(_prompt) && !/(رد|جاوب|إجابة|اجابة|قول)/.test(_prompt));
@@ -19322,7 +19326,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.534';
+const APP_VER = '5.535';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

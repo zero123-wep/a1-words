@@ -1582,7 +1582,16 @@ check('P0 الكتابة: كلمة واحدة مش جملة — والرفض ب�
   assert(r6.ok, 'رد سليم اترفض: ' + r6.notes.join(' / '));
   const r7 = M.lfOpenJudge('I am fine', qDo);
   assert(r7.ok, '«I am fine» اترفضت وهي إجابة كاملة');
-  return 'كلمة واحدة ✗ · من غير فعل ✗ · سؤال من غير أداة ✗ · ٣ جمل صح ✓';
+  /* b261: إجابات قصيرة صح لازم تعدّي — الرفض على الفعل/الفاعل مش على العدد */
+  ['I\'m a student.', 'Yes, I do.', 'She is my sister.'].forEach((x) => {
+    const r = M.lfOpenJudge(x, qDo);
+    assert(r.ok, 'إجابة قصيرة صح اترفضت: ' + x + ' → ' + (r.notes || []).join(' / '));
+  });
+  ['price', 'very good', 'a student'].forEach((x) => {
+    const r = M.lfOpenJudge(x, qDo);
+    assert(!r.ok, 'رد ناقص عدّى: ' + x);
+  });
+  return 'كلمة واحدة ✗ · من غير فعل ✗ · سؤال من غير أداة ✗ · ٣ جمل صح ✓ · ٣ قصيرة صح ✓ · ٣ ناقصة ✗';
 });
 
 check('P0 الكتابة: بوابة lfOpenCheck بتستخدم الأعلام — مش محسوبة ومرمية (b260)', () => {
@@ -5796,7 +5805,7 @@ check('b218/٥٢: الإنتاج بيفرض ٣ كلمات + فعل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const i = src.indexOf('function lfOpenJudge(');
   const fn = src.slice(i, i + 2600);
-  assert(fn.indexOf('const min = 3;') >= 0, 'الحد الأدنى لسه ١');
+  assert(fn.indexOf('const min = wantsFull ? 3 : 1;') >= 0, 'الحد الأدنى مش مربوط بالطلب (b261)');
   assert(fn.indexOf('const tooShort') >= 0, 'مفيش بوابة طول');
   assert(fn.indexOf('const weakVerb = !hasVerb;') >= 0, 'الفعل مش إلزامي');
   assert(fn.indexOf('hasVerb && !tooShort') >= 0, 'الحكم مش بيستخدم البوابتين');
