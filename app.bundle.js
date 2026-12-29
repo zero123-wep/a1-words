@@ -4521,12 +4521,23 @@ function dailyHhmm(v) {
   return (h < 10 ? '0' : '') + h + ':' + m[2];
 }
 function dailyClockAr(hhmm) {
+  /* b382: الخانة ٢٤ ساعة، فسطر الحالة بقى ٢٤ ساعة كمان — شكل واحد للمعلومة الواحدة */
   const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
   if (!m) return '';
+  /* b382: نفس شكل القائمة بالحرف — أرقام لاتينية ٢٤ ساعة، مفيش شكلين للمعلومة الواحدة */
   const h = Number(m[1]), mi = Number(m[2]);
-  const ampm = h < 12 ? 'ص' : 'م';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return fmt(h12) + ':' + (mi < 10 ? '0' + mi : fmt(mi)) + ' ' + ampm;
+  return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' + mi : mi);
+}
+/* b382: قائمة ٢٤ ساعة بنفس شكل سطر الحالة — مفيش AM/PM خلاص */
+function dailyTimeOptions(sel) {
+  const out = [];
+  for (let h = 0; h < 24; h++) {
+    for (let m = 0; m < 60; m += 30) {
+      const v = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' + m : m);
+      out.push('<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + v + '</option>');
+    }
+  }
+  return out.join('');
 }
 function dailyCard() {
   let perm = 'default';
@@ -4541,14 +4552,14 @@ function dailyCard() {
     <b style="font-size:13.5px">تذكير يومي</b>
     <p class="kbd" style="margin-top:6px;line-height:1.9">إشعار كل يوم في الوقت اللي تختاره — برسالتك.</p>
     <div class="row" style="gap:8px;margin-top:10px;align-items:center">
-      <input id="dailyTime" type="time" value="${escH(hh)}" style="flex:none;width:120px;padding:10px;border-radius:var(--r-card);border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-family:inherit;font-size:15px">
+      <select id="dailyTime" dir="ltr" style="flex:none;width:120px;padding:10px;border-radius:var(--r-card);border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-family:inherit;font-size:15px">${dailyTimeOptions(hh)}</select>
       <input id="dailyBody" type="text" maxlength="120" value="${escH(body)}" placeholder="الرسالة" style="flex:1;min-width:0;padding:10px 12px;border-radius:var(--r-card);border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-family:inherit;font-size:14px">
     </div>
     <div class="row" style="gap:8px;margin-top:10px">
       <button class="btn primary" id="dailySave" style="flex:1;padding:11px">احفظ</button>
-      ${on ? `<button class="btn ghost" id="dailyOff" style="flex:1;padding:11px">اقفل التذكير</button>` : ''}
+      ${on ? `<button class="btn" id="dailyOff" style="flex:none;padding:11px 14px;background:transparent;border:0;box-shadow:none;color:var(--muted);font-weight:700;font-size:13px">اقفل التذكير</button>` : ''}
     </div>
-    <p class="kbd" id="dailyState" style="margin-top:8px;line-height:1.9">${on ? 'التذكير مفعّل كل يوم الساعة ' + dailyClockAr(d.hhmm) : 'مفيش تذكير'}</p>
+    <p class="kbd" id="dailyState" style="margin-top:8px;line-height:1.9">${on ? 'التذكير مفعّل كل يوم الساعة <span class="en" dir="ltr">' + dailyClockAr(d.hhmm) + '</span>' : 'مفيش تذكير'}</p>
   </div>`;
 }
 function pushSupported() {
@@ -21106,10 +21117,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.657';
+const APP_VER = '5.661';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '6cb8062f';
+const BUILD_SHA = 'e0cacbd4';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

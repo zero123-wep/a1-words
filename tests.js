@@ -6947,3 +6947,17 @@ check('b381: تذكير يومي — الكارت مخفي غير لما الإ�
   assert(fn('') === '', 'hhmm فاضي');
   return 'HH:MM + إذن + ١٢٠';
 });
+
+check('b382: وقت التذكير ٢٤ ساعة في الخانة وسطر الحالة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/id="dailyTime"/.test(src) && /function dailyTimeOptions\(/.test(src), 'الخانة مش ٢٤ ساعة');
+  assert(!/type="time"/.test(src), 'لسه فيه input time بياخد AM/PM من المتصفح');
+  const i = src.indexOf('function dailyClockAr(');
+  const seg = src.slice(i, src.indexOf('\n}', i) + 2);
+  const arDigits = (t) => String(t);
+  const fn = new Function('arDigits', seg + '; return dailyClockAr;')(arDigits);
+  assert(fn('19:00') === '19:00', 'سطر الحالة: ' + fn('19:00'));
+  assert(fn('07:30') === '07:30', 'سطر الحالة: ' + fn('07:30'));
+  assert(!/ص|م\b/.test(fn('19:00')), 'لسه فيه ص/م');
+  return '٢٤ ساعة';
+});
