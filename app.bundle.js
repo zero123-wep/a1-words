@@ -1681,6 +1681,18 @@ document.addEventListener('click', (e) => {
     if (_vk) { vidSet(_vk, { done: true, manual: true, watchedSec: (vidRec(_vk) || {}).watchedSec || 0 }); toast('تمام — الحلقة اتفتحت'); render(); }
     return;
   }
+  if ((b = e.target.closest('[data-ytopen]'))) {
+    ytLayerOpen(String(b.dataset.ytopen || ''), String(b.dataset.ytvid || ''), '');
+    return;
+  }
+  if ((b = e.target.closest('[data-ytcmd]'))) {
+    const cmd = String(b.dataset.ytcmd || '');
+    try {
+      /* b446: الدوسة الوحيدة الباقية = رفع الميوت */
+      if (cmd === 'sound') { YT_MUTED = 0; try { if (YT_PL) YT_PL.unMute(); } catch (e0) {} ytSoundPaint(false); }
+    } catch (e0) {}
+    return;
+  }
   if ((b = e.target.closest('[data-bvplay]'))) {
     /* b252: الدوسة الأولى بس بتحوّل الـfacade لبلاير يوتيوب */
     const vid = b.dataset.bvplay;
@@ -3154,7 +3166,7 @@ function screenWords() {
   return `<div class="screen">
     ${segKJ('words')}
     <p class="h1">الكلمات</p>
-    ${wm === 'platform' ? '' : `<p class="sub">${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} كلمة في حلقات الكتاب</p>`}
+    ${wm === 'book' ? `<p class="sub">${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} كلمة في حلقات الكتاب</p>` : ''}
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
     <button class="btn primary full" data-quiz="__all__" style="margin-top:14px">
@@ -3182,9 +3194,11 @@ function screenWords() {
         </button>`;
       }).join('')}
     </div>
-    ` : `<div style="margin-top:14px">${wordsCardHtml('extra')}</div>`}
+    ` : ''}
+    <!-- b443: الوضع يرتّب مش يشيل — كارت الكلمات الإضافية وشبكة المواضيع في الوضعين -->
+    <div style="margin-top:14px">${wordsCardHtml('extra')}</div>
     ${wm === 'platform' ? `<div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">منها ${fmt(Object.keys(zeroBankIds()).length)} في الصفر كمان</span></div>` : ''}
-    <div id="wGrid" class="grid2 wgrid"${wm === 'platform' ? '' : ' hidden'}>
+    <div id="wGrid" class="grid2 wgrid">
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
         const full = p >= 100;
@@ -4304,6 +4318,11 @@ function render() {
   /* b423: فيه مشغّل فيديو في الصفحة → شغّل الـAPI */
   try { if (document.querySelector('.ytp[data-yt]')) ytLoadApi(ytInitAll); } catch (e) {}
   try { ytTickPrune(); } catch (e) {}
+  /* b445: فتح الدرس = فيديو ملى الشاشة · الخروج من الدرس = الطبقة تختفي والمشغّل بيفضل مكانه */
+  try {
+    if (route.name === 'bl') { if (window.__autoVid) ytLayerOpen(window.__autoVid.key, window.__autoVid.vid, window.__autoVid.title); }
+    else ytLayerHide();
+  } catch (e) {}
   /* b397: المحادثة كانت بتفتح على أول رسالة، ومؤشر «بيفكر…» بيقعد تحت شريط التنقل —
      السكرول لآخر الشات بعد كل رسم بيصلّح الاتنين */
   try {
@@ -8432,7 +8451,8 @@ function vidGate(k, id) {
   try { if (k === 'bl' && blDone(id)) return { locked: false, rec: r, has: true, legacy: true }; } catch (e) {}
   const v = (typeof videoForLesson === 'function') ? videoForLesson(k, id) : null;
   if (!v) return { locked: false, rec: r, has: false };
-  return { locked: true, rec: r, has: true };
+  /* b445: الدرس بيفتح على طول — الاستكمال بيحل محل شرط المشاهدة، والعدّاد للتقدّم بس */
+  return { locked: false, rec: r, has: true };
 }
 
 /* b423: مشغّل YouTube IFrame API — تتبّع وقت المشاهدة ومنع القفز */
@@ -8470,6 +8490,22 @@ function ytLoadApi(cb) {
    مهما اتفرّج المستخدم. دلوقتي فيه نبضة كل ثانية طول ما الفيديو شغّال، بتسجّل الأقصى
    اللي وصله المشغّل (مش الأخير) وبتتحفظ في المخزن كل ٥ نبضات وعند أي وقفة. */
 let YT_TICKS = {}, YT_TICK_N = {}, YT_LOGGED = {}, YT_WRAP = {}, YT_FAIL = {}, YT_SEQ = 0, YT_STATE = {}, YT_WAS_PLAYING = {}, YT_STARTED = {};
+/* b445: حارس مركزي لكل نداء على API المشغّل. سبب تحذير يوتيوب
+   "The YouTube player is not attached to the DOM. API calls should be made after the onReady event"
+   إن الكود كان بينادي getCurrentTime/playVideo قبل onReady أو بعد ما الـiframe يتشال،
+   فيوتيوب يرفض الأمر، والتشغيل يضيع، والكود يعيد الـinit — وكل init جديد = إعلان جديد. */
+let YT_READY = {}, YT_PENDING = {};
+function ytAlive(pl) {
+  try { const f = pl && pl.getIframe && pl.getIframe(); return !!(f && document.body.contains(f)); } catch (e) { return false; }
+}
+function ytCur(key, pl) { try { if (!YT_READY[key] || !ytAlive(pl)) return 0; return Number(pl.getCurrentTime()) || 0; } catch (e) { return 0; } }
+function ytDur(key, pl) { try { if (!YT_READY[key] || !ytAlive(pl)) return 0; return Number(pl.getDuration()) || 0; } catch (e) { return 0; } }
+function ytPlay(key, pl) {
+  try {
+    if (!YT_READY[key] || !ytAlive(pl)) { YT_PENDING[key] = 1; return false; }
+    pl.playVideo(); return true;
+  } catch (e) { return false; }
+}
 /* b431: لينك «الفيديو مش شغال؟» باب خلفي لو ظهر على طول — بيظهر بس لما المشغّل يفشل فعلًا
    (onError · isPlayable=false · ١٥ ثانية تشغيل ومفيش تقدّم). والتخطي بيتسجل manual:true. */
 function ytFailShow(key) {
@@ -8490,14 +8526,10 @@ function ytFailShow(key) {
 function ytTickSave(key, pl, ended) {
   try {
     const rec = vidRec(key) || { watchedSec: 0, durationSec: 0, done: false };
-    let cur = 0, dur = 0;
-    try { cur = Number(pl.getCurrentTime()) || 0; } catch (e) {}
-    try { dur = Number(pl.getDuration()) || 0; } catch (e) {}
-    /* b440: الإعلان له مدة مختلفة — متسجلش وقت ولا مدة إعلان */
-    if (dur > 90 && !Number(rec.contentDur)) { vidSet(key, { contentDur: dur }); }
-    const cd2 = Number(rec.contentDur) || 0;
-    if (cd2 && dur > 0 && Math.abs(dur - cd2) > 1) return;
-    dur = cd2 || dur || Number(rec.durationSec) || 0;
+    /* b445: القراءة من ورا الحارس — مفيش نداء قبل onReady ولا على مشغّل متشال */
+    const cur = ytCur(key, pl);
+    const dur = ytDur(key, pl);
+    dur = dur || Number(rec.durationSec) || 0;
     /* الأقصى مش الأخير — لو رجّع الفيديو، التقدّم ماينقصش */
     /* b434: نفس قاعدة النبضة — مجموع فروق، والقفزة/الرجوع مايتحسبوش */
     const last = Number(rec._last) || 0;
@@ -8506,7 +8538,9 @@ function ytTickSave(key, pl, ended) {
     if (dd > 0 && dd <= 2.5) watched += dd;
     /* b436: ENDED مش بتفتح لوحدها — القرار من مجموع المشاهدة بس (كانت بتسجّل duration كامل) */
     const done = !!(rec.done || (dur > 0 && watched >= dur - 3));
+    const wasDone = !!(vidRec(key) || {}).done;
     vidSet(key, { watchedSec: Math.round(watched * 10) / 10, durationSec: dur, done: done, _last: cur });
+    if (done && !wasDone) { try { window.__ytForce = 1; render(); window.__ytForce = 0; } catch (e) {} }
   } catch (e) {}
 }
 function ytTickStart(key, pl) {
@@ -8518,15 +8552,14 @@ function ytTickStart(key, pl) {
         YT_TICK_N[key] = (YT_TICK_N[key] || 0) + 1;
         /* حفظ في المخزن كل نبضتين — reload مايضيّعش التقدّم */
         const rec = vidRec(key) || {};
-        const cur = Number(pl.getCurrentTime()) || 0;
-        let dur = Number(pl.getDuration()) || 0;
-        /* b440: الإعلان له مدة ووقت مختلفين — بنقفل على مدة المحتوى الحقيقية */
-        if (dur > 90 && !Number(rec.contentDur)) { vidSet(key, { contentDur: dur }); }
-        const cd = Number(rec.contentDur) || 0;
-        const isAd = !!(cd && dur > 0 && Math.abs(dur - cd) > 1);
+        /* b445: مش جاهز أو الـiframe اتشال = مفيش نداء خالص، والعدّاد يقف */
+        if (!YT_READY[key] || !ytAlive(pl)) { ytTickStop(key); return; }
+        const cur = ytCur(key, pl);
+        let dur = ytDur(key, pl);
         const st = YT_STATE[key];
-        if (isAd || st !== 1) { vidSet(key, { _last: isAd ? null : cur }); return; }
-        dur = cd || dur;
+        /* b444: مفيش تصنيف إعلان/محتوى — الوقت بيتجمع في state===1 بس، وأي حالة تانية مش بتضيف */
+        if (st !== 1) { vidSet(key, { _last: cur }); return; }
+        dur = dur || Number(rec.durationSec) || 0;
         /* b434: بنجمع الفروق — مش بنسجّل موضع الفيديو. سحب الشريط = قفزة > ٢٫٥ث فمش بتتحسب،
            والرجوع/الوقوف = فرق ≤ ٠ فمش بيتحسب. فالمجموع = وقت مشاهدة حقيقي. */
         const last = Number(rec._last) || 0;
@@ -8538,6 +8571,7 @@ function ytTickStart(key, pl) {
         /* ١٥ ثانية تشغيل ومفيش تقدّم = المشغّل مش شغال → يظهر اللينك */
         if (YT_TICK_N[key] >= 15 && cur < 1) ytFailShow(key);
         vidSet(key, { watchedSec: Math.round(watched * 10) / 10, durationSec: dur, done: done, _last: cur });
+        if (YT_TICK_N[key] % 5 === 0) ytSavePos(key);
       } catch (e) {}
     }, 1000);
   } catch (e) {}
@@ -8565,8 +8599,16 @@ function ytInitAll() {
   let n = 0;
   document.querySelectorAll('.ytp[data-yt]').forEach((box) => {
     const id = box.getAttribute('data-yt'), key = box.getAttribute('data-ytkey') || '';
-    if (!id || box.dataset.ytDone === '1') return;
+    if (!id || box.dataset.ytDone === '1' || box.dataset.ytMounting === '1') return;
+    /* b445: مشغّل حي لنفس المفتاح = ممنوع بناء مشغّل تاني — كل بناء جديد معناه pre-roll جديد */
+    if (YT_PLAYERS[key]) {
+      if (ytAlive(YT_PLAYERS[key])) { box.dataset.ytDone = '1'; return; }
+      ytTickStop(key); delete YT_READY[key]; delete YT_PLAYERS[key];
+    }
+    box.dataset.ytMounting = '1';
     n++;
+    /* b442: تشخيص — كام مرة المشغّل بيتركب */
+    try { window.__ytMounts = (window.__ytMounts || 0) + 1; console.log('[yt-mount] n=' + window.__ytMounts, key); } catch (e) {}
     try {
       const wrap = box.parentNode || box;
       YT_WRAP[key] = wrap;
@@ -8586,13 +8628,18 @@ function ytInitAll() {
           onReady: () => {
             box.dataset.ytDone = '1';
             YT_PLAYERS[key] = pl;
+            /* b445: الجاهزية الأول، وبعدها أي نداء مسموح */
+            YT_READY[key] = 1;
             try { console.log('[yt-init]', key, 'ok'); } catch (e) {}
             const r = vidRec(key); const _pos = (r && Number(r._last)) || 0;
             if (_pos > 0) { try { pl.seekTo(_pos, true); } catch (e) {} }
+            /* b445: طلب تشغيل جاي قبل الجاهزية بيتنفذ دلوقتي بدل ما يضيع */
+            if (YT_PENDING[key]) { delete YT_PENDING[key]; try { console.log('[yt-play] n=pending', key); } catch (e) {} try { pl.playVideo(); } catch (e) {} }
             /* b433: لو المشغّل اتبنى تاني (re-render) والفيديو كان شغّال — يكمّل لوحده */
             if (YT_WAS_PLAYING[key]) {
-              try { pl.playVideo(); } catch (e) {}
-              setTimeout(() => { try { if (YT_WAS_PLAYING[key] && pl.getPlayerState && pl.getPlayerState() !== 1) { pl.mute(); pl.playVideo(); } } catch (e) {} }, 900);
+              try { window.__ytPlays = (window.__ytPlays || 0) + 1; console.log('[yt-play] n=' + window.__ytPlays, key); } catch (e) {}
+              ytPlay(key, pl);
+              setTimeout(() => { try { if (YT_WAS_PLAYING[key] && ytAlive(pl) && pl.getPlayerState && pl.getPlayerState() !== 1) { try { pl.mute(); } catch (e0) {} ytPlay(key, pl); } } catch (e) {} }, 900);
             }
             try { const d = pl.getVideoData ? pl.getVideoData() : null; if (d && d.isPlayable === false) ytFailShow(key); } catch (e) {}
           },
@@ -8600,6 +8647,7 @@ function ytInitAll() {
           onStateChange: (ev) => {
             const st = ev.data;
             const P = window.YT.PlayerState;
+            try { console.log('[yt-state]', key, st); } catch (e) {}
             YT_STATE[key] = st;
             if (st === P.PLAYING) { YT_WAS_PLAYING[key] = 1; YT_STARTED[key] = 1; }
             if (st === P.ENDED) YT_WAS_PLAYING[key] = 0;
@@ -8614,17 +8662,181 @@ function ytInitAll() {
         try {
           if (box.dataset.ytDone === '1') return;
           if (box.querySelector('iframe')) return;
-          if (box.dataset.ytTries === '1') { try { console.log('[yt-init]', key, 'fail', 'second try failed'); } catch (e) {} ytFailShow(key); return; }
+          if (box.dataset.ytTries === '1') { delete box.dataset.ytMounting; try { console.log('[yt-init]', key, 'fail', 'second try failed'); } catch (e) {} ytFailShow(key); return; }
           box.dataset.ytTries = '1';
           delete box.dataset.ytDone;
+          delete box.dataset.ytMounting;
           box.innerHTML = '';
           try { console.log('[yt-init]', key, 'retry'); } catch (e) {}
           ytInitAll();
         } catch (e) {}
       }, 3000);
-    } catch (e) { try { console.log('[yt-init]', key, 'fail', String(e)); } catch (e2) {} }
+    } catch (e) { delete box.dataset.ytMounting; try { console.log('[yt-init]', key, 'fail', String(e)); } catch (e2) {} }
   });
   return n;
+}
+
+
+/* b445: مشغّل واحد لكل الدرس، بره #app — إعادة رسم الشاشة مايمسّهوش أبدًا،
+   فمفيش `new YT.Player` تاني ومفيش pre-roll جديد. الفتح = فيديو ملى الشاشة. */
+let YT_PL = null, YT_PKEY = '', YT_PVID = '', YT_API_WAIT = 0, YT_POS_SAVE = {}, YT_FS = 0;
+function ytLayerEl() {
+  let L = document.getElementById('ytLayer');
+  if (L) return L;
+  L = document.createElement('div');
+  L.id = 'ytLayer';
+  /* b446: صفر تحكم مخصص — مفيش شريط ولا زراير. الخروج بزرار الموبايل. */
+  L.innerHTML = '<div id="ytHost"></div><div id="ytShield"></div><div id="ytSound" data-ytcmd="sound">دوس للصوت</div>';
+  document.body.appendChild(L);
+  return L;
+}
+function ytSoundPaint(show) {
+  try {
+    const e = document.getElementById('ytSound');
+    if (!e) return;
+    e.style.display = show ? 'flex' : 'none';
+  } catch (err) {}
+}
+let YT_MUTED = 0;
+function ytSavedPos(key, dur) {
+  try {
+    const v = Number(localStorage.getItem('vid:' + key + ':pos') || 0) || 0;
+    if (!v || v < 2) return 0;
+    /* آخر ٣ ثواني = خلص، ابدأ من الأول */
+    if (dur > 0 && v >= dur - 3) return 0;
+    return v;
+  } catch (e) { return 0; }
+}
+function ytSavePos(key) {
+  try {
+    if (!YT_PL || !YT_READY[key]) return;
+    const t = ytCur(key, YT_PL);
+    if (t > 0) localStorage.setItem('vid:' + key + ':pos', String(Math.floor(t)));
+  } catch (e) {}
+}
+function ytResume(key) {
+  try {
+    if (!YT_PL || !YT_READY[key]) { YT_PENDING[key] = 1; return; }
+    YT_PL.playVideo();
+    setTimeout(() => {
+      try {
+        if (!YT_PL || YT_STATE[key] === 1) return;
+        /* التشغيل اترفض (autoplay) — كتم + تشغيل، والزرار بيوضّح */
+        YT_MUTED = 1;
+        try { YT_PL.mute(); } catch (e0) {}
+        YT_PL.playVideo();
+        ytSoundPaint(YT_MUTED && YT_STATE[YT_PKEY] !== 1 ? false : YT_MUTED);
+      } catch (e) {}
+    }, 1300);
+  } catch (e) {}
+}
+function ytWhenApi(cb) {
+  if (window.YT && window.YT.Player) { cb(); return; }
+  if (YT_API_WAIT) return;
+  YT_API_WAIT = 1;
+  const iv = setInterval(() => {
+    if (window.YT && window.YT.Player) { clearInterval(iv); cb(); }
+  }, 300);
+  setTimeout(() => { clearInterval(iv); if (!(window.YT && window.YT.Player)) { try { console.log('[yt-init]', 'fail', 'no-api'); } catch (e) {} } }, 12000);
+  if (!document.getElementById('ytApiScript')) {
+    const sc = document.createElement('script');
+    sc.id = 'ytApiScript';
+    sc.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(sc);
+  }
+}
+function ytEnsure(key, vid) {
+  if (YT_PL) { if (vid && YT_PVID !== vid) { YT_PVID = vid; try { YT_PL.loadVideoById(vid); } catch (e) {} } return; }
+  const host = document.getElementById('ytHost');
+  if (!host) return;
+  if (!(window.YT && window.YT.Player)) { ytWhenApi(() => ytEnsure(key, vid)); return; }
+  YT_PVID = vid;
+  try { console.log('[yt-mount] n=1', key); } catch (e) {}
+  YT_PL = new window.YT.Player('ytHost', {
+    videoId: vid,
+    width: '100%',
+    height: '100%',
+    playerVars: { fs: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 },
+    events: {
+      onReady: () => {
+        const k = YT_PKEY;
+        YT_READY[k] = 1;
+        YT_PLAYERS[k] = YT_PL;
+        try { console.log('[yt-init]', k, 'ok'); } catch (e) {}
+        let dur = 0;
+        try { dur = Number(YT_PL.getDuration()) || 0; } catch (e) {}
+        const pos = ytSavedPos(k, dur);
+        try { console.log('[yt-resume]', k, 'pos=' + pos, 'dur=' + Math.round(dur)); } catch (e) {}
+        if (pos > 0) { try { YT_PL.seekTo(pos, true); vidSet(k, { _last: pos }); } catch (e) {} }
+        ytResume(k);
+        ytSoundPaint(YT_MUTED && YT_STATE[YT_PKEY] !== 1 ? false : YT_MUTED);
+      },
+      onError: (ev) => { try { console.log('[yt-init]', YT_PKEY, 'fail', ev && ev.data); } catch (e) {} },
+      onStateChange: (ev) => {
+        const k = YT_PKEY, st = ev.data;
+        try { console.log('[yt-state]', k, st); } catch (e) {}
+        YT_STATE[k] = st;
+        if (st === 1) { YT_WAS_PLAYING[k] = 1; YT_STARTED[k] = 1; }
+        if (st === 0) { YT_WAS_PLAYING[k] = 0; ytSavePos(k); }
+        if (st === 2) ytSavePos(k);
+        if (st === -1) ytTickStop(k); else ytTickStart(k, YT_PL);
+        if (st === 2 || st === 0 || st === 3) ytTickSave(k, YT_PL, st === 0);
+        ytSoundPaint(YT_MUTED && YT_STATE[YT_PKEY] !== 1 ? false : YT_MUTED);
+      }
+    }
+  });
+}
+function ytLayerOpen(key, vid, title) {
+  const L = ytLayerEl();
+  L.classList.add('on');
+  L.style.display = 'block';
+  YT_PKEY = key;
+  try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
+  ytSoundPaint(YT_MUTED && YT_STATE[YT_PKEY] !== 1 ? false : YT_MUTED);
+  if (YT_PL && vid && YT_PVID !== vid) { YT_PVID = vid; try { YT_PL.loadVideoById(vid); } catch (e) {} }
+  if (YT_PL && YT_READY[key]) {
+    /* b446: دخول تاني = نكمل من نفس الثانية */
+    try {
+      const dur = ytDur(key, YT_PL);
+      const pos = ytSavedPos(key, dur);
+      try { console.log('[yt-resume]', key, 'pos=' + pos, 'dur=' + Math.round(dur)); } catch (e0) {}
+      if (pos > 3) { try { YT_PL.seekTo(pos, true); vidSet(key, { _last: pos }); } catch (e0) {} }
+    } catch (e0) {}
+    ytResume(key);
+  } else ytEnsure(key, vid);
+  /* b446: الفول سكرين — لو اترفضت الشاشة بتفضل ملى الشاشة، والفتح من دوسة الزرار بيعدّي */
+  try {
+    if (L.requestFullscreen && !document.fullscreenElement) {
+      const pr = L.requestFullscreen();
+      if (pr && pr.catch) pr.catch(() => {});
+      try { if (screen.orientation && screen.orientation.lock) { const q = screen.orientation.lock('landscape'); if (q && q.catch) q.catch(() => {}); } } catch (e1) {}
+    }
+  } catch (e) {}
+}
+/* b446: الخروج بزرار الموبايل — أي واحدة من دول بتحفظ الثانية فورًا */
+try {
+  window.addEventListener('popstate', () => { try { ytSavePos(YT_PKEY); } catch (e) {} });
+  window.addEventListener('pagehide', () => { try { ytSavePos(YT_PKEY); } catch (e) {} });
+  document.addEventListener('visibilitychange', () => { try { if (document.hidden) ytSavePos(YT_PKEY); } catch (e) {} });
+  document.addEventListener('fullscreenchange', () => {
+    try {
+      if (document.fullscreenElement) { YT_FS = 1; return; }
+      if (YT_FS) { YT_FS = 0; ytLayerHide(); }
+    } catch (e) {}
+  });
+} catch (e) {}
+function ytLayerHide() {
+  try {
+    const L = document.getElementById('ytLayer');
+    if (!L || L.style.display === 'none') return;
+    ytSavePos(YT_PKEY);
+    ytTickStop(YT_PKEY);
+    try { if (YT_PL && YT_READY[YT_PKEY]) YT_PL.pauseVideo(); } catch (e) {}
+    L.style.display = 'none';
+    L.classList.remove('on');
+    try { document.documentElement.style.overflow = ''; } catch (e) {}
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+  } catch (e) {}
 }
 
 /* b439: الغلاف لازم يملأ كادر ١٦:٩ من غير قص ومن غير شرائط.
@@ -14737,16 +14949,11 @@ function screenBookLesson(id, at) {
         const ttl = escH(p.video.title || '');
         const vkey = vidKeyOf('bl', id);
         /* b433: بعد أول تشغيل الغلاف ميرجعش أبدًا — حتى لو الشاشة اترسمت تاني */
-        const _started = !!(YT_STARTED[vkey] || ((vidRec(vkey) || {}).watchedSec > 0));
-        if (_started) {
-          return `<div class="ytwrap"><div class="ytp" data-yt="${vvid}" data-ytkey="${escH(vkey)}"></div></div>
-            <p class="kbd" style="margin-top:8px;line-height:1.9">${vidGate('bl', id).locked ? 'شوف الفيديو للآخر عشان تفتح باقي الحلقة.' : 'الفيديو اتشاف ✓'}</p>`;
-        }
-        return `<div class="bvideo bvf" data-bv="${vvid}" data-bvtitle="${ttl}" data-bvkey="${escH(vkey)}">
-          <img src="https://i.ytimg.com/vi/${vvid}/maxresdefault.jpg" alt="${ttl}" loading="lazy" data-ytimg="${vvid}" onerror="a1CoverFallback(this)">
-          <button class="bvplay" data-bvplay="${vvid}" aria-label="شغّل الفيديو">${ico('play', 26)}</button>
-        </div>
-          <p class="kbd" style="margin-top:8px;line-height:1.9">${vidGate('bl', id).locked ? 'شوف الفيديو للآخر عشان تفتح باقي الحلقة.' : 'الفيديو اتشاف ✓'}</p>`;
+        /* b445: المشغّل في طبقة بره الشاشة — بيترسم مرة واحدة، وإعادة رسم الدرس مايمسّوش.
+           الفتح = الفيديو ملى الشاشة على طول، والقفل مالوش لازمة: الاستكمال بيحل مكانه. */
+        try { window.__autoVid = { key: vkey, vid: String(ytId(p.video) || p.video.videoId || ''), title: ttl }; } catch (e) {}
+        return `<div class="ytwrap"><div class="kbd" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff">الفيديو بيفتح ملى الشاشة…</div></div>
+          <button class="btn" data-ytopen="${escH(vkey)}" data-ytvid="${vvid}" style="width:100%;margin-top:10px">شوف الفيديو ملى الشاشة</button>`;
       })()
     : bookPanelBody(L, p, exN, id);
   /* b322: آخر خطوة في الحلقة كان زرارها معطّل — ممنوع زرار ميّت في آخر خطوة.
@@ -21682,10 +21889,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.714';
+const APP_VER = '5.716';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '668bd7fc';
+const BUILD_SHA = '8bc5da2b';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21847,6 +22054,10 @@ function renderCore() {
     }
     /* حارس شاشة اللعب: أي مزامنة/توصية/توست مايمسحش اللعبة من تحت إيد اللاعب */
     try { if (route.name === 'game' && typeof GZ !== 'undefined' && GZ && !GZ.over && document.getElementById('gzbody')) return; } catch (e) {}
+  } catch (e) {}
+  /* b442: مشغّل حي على نفس الشاشة = ممنوع إعادة رسم — كل إعادة رسم كانت بتعمل pre-roll جديد */
+  try {
+    if (!window.__ytForce && document.querySelector('.ytp[data-yt] iframe') && location.hash === hashOf(route)) return;
   } catch (e) {}
   renderNav();
   const want = hashOf(route);
@@ -23278,6 +23489,150 @@ document.addEventListener('visibilitychange', () => {
     }
   } catch (e) {}
 });
+
+
+/* ================= b441: الرئيسية v2 (override لـscreenHome) =================
+   المصدر: a1-home-v2.js من وكيل التدقيق — الدالة القديمة (screenHome الأصلية) باقية فوق. */
+/* ============================================================
+   الرئيسية v2 — «كمّل منين» أول حاجة، وزرار واحد أساسي فوق الطية
+   ============================================================ */
+var HOME2_CSS = `
+.h2{--h2r:20px}
+.h2next{background:linear-gradient(160deg,#6A45F0,#5B34E8 55%,#4A22D0);border-radius:var(--h2r);padding:14px 16px 16px;color:#fff;box-shadow:0 18px 32px -24px rgba(91,52,232,.95)}
+.h2top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.h2eyebrow{font-size:14px;font-weight:700;color:rgba(255,255,255,.92)}
+.h2gear{width:44px;height:44px;flex:none;border-radius:var(--r-row);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit}
+.h2kbd{font-size:14px;font-weight:700;color:rgba(255,255,255,.9);margin-top:2px}
+.h2title{font-size:22px;font-weight:800;line-height:1.4;margin:4px 0 0;color:#fff}
+.h2cta{width:100%;height:52px;border-radius:var(--r-row);font-size:17px;font-weight:800;margin-top:14px;border:0;background:#fff;color:#3B1FB0;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.h2sect{margin-top:18px}
+.h2h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px;font-size:14px;font-weight:800;color:var(--ink2)}
+.h2row{width:100%;display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 12px;border-radius:var(--r-row);background:var(--card);border:1px solid var(--line);font-family:inherit;color:var(--ink);text-align:right;cursor:pointer;margin-bottom:10px}
+.h2row:last-child{margin-bottom:0}
+.h2ic{width:44px;height:44px;border-radius:var(--r-row);display:flex;align-items:center;justify-content:center;flex:none}
+.h2txt{flex:1;min-width:0}
+.h2t{font-size:16px;font-weight:800;display:block}
+.h2s{font-size:14px;color:var(--ink2);font-weight:600;display:block;margin-top:3px}
+.h2go{flex:none;min-height:44px;min-width:76px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:var(--r-row);background:var(--tint-violet);color:var(--on-violet);font-size:15px;font-weight:800}
+.h2prog{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14px;font-weight:700;color:var(--ink2);min-height:44px}
+.h2bar{flex:1;height:6px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.h2bar i{display:block;height:6px;border-radius:var(--r-pill);background:var(--violet)}
+.h2grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.h2sk{display:flex;flex-direction:column;gap:8px;min-height:92px;padding:12px;border-radius:var(--r-row);background:var(--card);border:1px solid var(--line);font-family:inherit;color:var(--ink);text-align:right;cursor:pointer}
+.h2sk .nm{font-size:15px;font-weight:800}
+.h2sk .pc{font-size:14px;font-weight:800;color:var(--ink2);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.h2sk .bb{height:6px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin-top:auto}
+.h2sk .bb i{display:block;height:6px;border-radius:var(--r-pill);background:var(--violet)}
+.h2sk.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:64px}
+.h2sk.wide .txt{flex:1;min-width:0}
+.h2ver{font-size:14px;font-weight:600;color:var(--muted);text-align:center;margin:18px 0 0}
+.h2more{min-height:44px;padding:0 14px;border-radius:var(--r-row);background:var(--card);border:1px solid var(--line);color:var(--ink2);font-size:14px;font-weight:800;font-family:inherit;cursor:pointer}
+`;
+
+function h2css(){
+  if (document.getElementById('h2css')) return;
+  var s=document.createElement('style'); s.id='h2css'; s.textContent=HOME2_CSS;
+  document.head.appendChild(s);
+}
+
+function h2Row(o){
+  return '<button class="h2row" '+(o.attr||'')+'>'
+    + '<span class="h2ic" style="background:'+o.bg+';color:'+o.fg+'">'+ico(o.ic, 20)+'</span>'
+    + '<span class="h2txt"><b class="h2t">'+o.t+'</b><span class="h2s">'+o.s+'</span></span>'
+    + '<span class="h2go">'+o.go+'</span></button>';
+}
+
+screenHome = function(){
+  h2css();
+  var plan = (function(){ try { return todayPlan(); } catch(e){ return {due:0,fresh:0,mistakes:0,stale:0,cap:20,target:20}; } })();
+  var dueN = Math.max(0, Number(plan.due)||0);
+  var newN = Math.max(0, Number(plan.fresh)||0);
+  var mist = Math.max(0, Number(plan.mistakes)||0);
+  var liveSess = !!(typeof sess!=='undefined' && sess && sess.q && sess.q.length && sess.i < sess.q.length);
+  var liveRun = !!(typeof RUN!=='undefined' && RUN && !RUN.done && RUN.steps && RUN.steps.length);
+  var nx = null; try { nx = skillWeakest(); } catch(e){ nx = null; }
+  var unitsDone = passedCount();
+  var planPct = Math.round((unitsDone / UNITS.length) * 100);
+  var streak = liveStreak();
+  var mins = Math.max(3, Math.round(((dueN + newN) || sessionWords()) / 2.5));
+
+  /* ---------- ١) كمّل منين ---------- */
+  var b1;
+  if (liveSess || liveRun) {
+    var at = liveSess ? Math.min(sess.i + 1, sess.q.length) : Math.min(RUN.i + 1, (RUN.total || RUN.steps.length));
+    var tot = liveSess ? sess.q.length : (RUN.total || RUN.steps.length);
+    b1 = { kbd: 'وقفت في نص حاجة', title: liveSess ? 'جلستك النهاردة' : 'التمرين اللي وقفت فيه',
+      meta: 'واقف عند ' + fmt(at) + ' من ' + fmt(tot), cta: 'كمّل من حيث وقفت', attr: 'id="resumeBtn"' };
+  } else if (nx && nx.id) {
+    b1 = { kbd: nx.name + ' · ' + cnt(mins, 'min'), title: nx.title || nx.name, meta: '', cta: 'افتح الدرس', attr: 'data-sklesson="' + nx.k + ':' + nx.id + '"' };
+  } else if (nx) {
+    b1 = { kbd: nx.name, title: 'المسار اللي عليه الدور: ' + nx.name, meta: '', cta: 'افتح المسار', attr: 'data-skgo="' + nx.k + '"' };
+  } else {
+    var u = nextUnit();
+    b1 = { kbd: 'خطة A1 · ' + fmt(unitsDone) + ' من ' + fmt(UNITS.length), title: u ? u.title : 'خطة A1', meta: '', cta: 'افتح الوحدة', attr: 'data-go="u/' + (u ? u.n : 1) + '"' };
+  }
+  var nextCard = '<section class="h2next">'
+    + '<div class="h2top"><span class="h2eyebrow">كمّل منين</span><button class="h2gear" data-go="settings" aria-label="الإعدادات">' + ico('gear', 19) + '</button></div>'
+    + '<div class="h2kbd">' + escH(b1.kbd) + '</div>'
+    + '<h1 class="h2title">' + escH(b1.title) + '</h1>'
+    + (b1.meta ? '<div class="h2kbd" style="margin-top:6px">' + escH(b1.meta) + '</div>' : '')
+    + '<button class="h2cta" ' + b1.attr + '>' + escH(b1.cta) + ico('chev', 18, 'transform:scaleX(-1)') + '</button>'
+    + '</section>';
+
+  /* ---------- ٢) النهاردة ---------- */
+  var rows = '';
+  if (dueN) rows += h2Row({ ic:'refresh', bg:'var(--tint-violet)', fg:'var(--on-violet)', t:'مراجعة مستحقة', s:cnt(dueN,'word') + ' · ' + cnt(Math.max(2, Math.round(dueN/2.5)),'min'), go:'راجع', attr:'data-go="review"' });
+  if (newN) rows += h2Row({ ic:'plus', bg:'var(--tint-mint)', fg:'var(--mint-ink)', t:'كلمات جديدة', s:cnt(newN,'word') + ' · ' + cnt(Math.max(2, Math.round(newN/2.5)),'min'), go:'ابدأ', attr:'data-newsession="' + newN + '"' });
+  if (mist) rows += h2Row({ ic:'book', bg:'var(--danger-soft)', fg:'var(--danger)', t:'دفتر الأخطاء', s:cnt(mist,'mistake') + ' محفوظة', go:'راجع', attr:'data-go="book"' });
+  if (!dueN && !newN && !mist) rows = h2Row({ ic:'check', bg:'var(--tint-mint)', fg:'var(--mint-ink)', t:'خلصت النهاردة', s:'مفيش حاجة مستحقة — ارجع بكرة أو افتح درس جديد', go:'العب', attr:'data-go="play"' });
+  var today = '<section class="h2sect"><div class="h2h"><span>النهاردة</span><span class="kbd">' + cnt(dueN + newN, 'word') + '</span></div>' + rows + '</section>';
+
+  /* ---------- ٣) شريط التقدم ---------- */
+  var prog = '<div class="h2prog"><span>خطة A1 · ' + fmt(planPct) + '٪</span><span class="h2bar"><i style="width:' + planPct + '%"></i></span>'
+    + (streak ? '<span style="display:inline-flex;align-items:center;gap:4px;flex:none">' + ico('fire', 15) + fmt(streak) + ' يوم</span>' : '')
+    + '</div>';
+
+  /* ---------- ٤) المهارات ---------- */
+  var keys = Object.keys(SKMETA);
+  var skills = '<section class="h2sect"><div class="h2h"><span>المهارات · ' + fmt(keys.length) + '</span></div><div class="h2grid">'
+    + keys.map(function(k, i){
+        var pg = skProg(k), total = 0; try { total = (skillLessonList(k)||[]).length; } catch(e){ total = 0; }
+        var pct = pg && pg.total ? Math.round(pg.done / pg.total * 100) : 0;
+        var doneAll = !!(pg && pg.total && pg.done >= pg.total);
+        var started = !!(pg && (pg.done > 0 || pg.started));
+        var act = doneAll ? 'راجع' : started ? 'كمّل' : 'ابدأ';
+        var wide = (i === keys.length - 1) && (keys.length % 2 === 1);
+        return '<button class="h2sk' + (wide ? ' wide' : '') + '" data-skgo="' + k + '">'
+          + '<span class="nm">' + SKMETA[k].name + '</span>'
+          + '<span class="pc">' + (started ? '<span>' + fmt(pct) + '٪</span>' : '<span></span>') + '<span>' + act + '</span></span>'
+          + '<span class="bb">' + (started ? '<i style="width:' + pct + '%;background:' + mdSkillColor(k) + '"></i>' : '') + '</span>'
+          + '</button>';
+      }).join('')
+    + '</div></section>';
+
+  /* ---------- ٥) العب واتكلم ---------- */
+  var play = '<section class="h2sect">'
+    + h2Row({ ic:'play', bg:'var(--tint-violet)', fg:'var(--on-violet)', t:'العب', s:'١١ لعبة على الكلمات اللي حفظتها', go:'افتح', attr:'data-go="play"' })
+    + h2Row({ ic:'vol', bg:'var(--tint-mint)', fg:'var(--mint-ink)', t:'اتكلم', s:'محادثة مع المدرّب على موقف من يومك', go:'اتكلم', attr:'data-go="talk"' })
+    + '</section>';
+
+  var ver = '<p class="h2ver"><span class="en" dir="ltr">Learn English</span> · النسخة <span class="en" dir="ltr">' + escH(String(APP_VER || '')) + '</span></p>';
+
+  return '<div class="screen h2"><div class="md">' + nextCard + today + prog + skills + play + ver + '</div></div>';
+};
+
+/* زرار «كلمات جديدة»: جلسة من الكلمات الجديدة بس — بنفس startSession الموجودة */
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('[data-newsession]') : null;
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var n = Math.max(1, Number(b.getAttribute('data-newsession')) || 5);
+  var items = [];
+  try { items = newWords(n).map(function(w){ return Object.assign({}, w, { rev:false }); }); } catch(err) { items = []; }
+  if (!items.length) { toast('مفيش كلمات جديدة فاضلة'); return; }
+  startSession({ mode:'word', title:'', items: items });
+}, true);
+
 
 /* ================= طبقة السحابة — مصادقة ومزامنة حقيقية ================= */
 /* المفتاح الوحيد المسموح في الواجهة هو publishable/anon. أي مفتاح إداري سري ممنوع. */

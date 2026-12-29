@@ -7163,7 +7163,8 @@ check('b423: بوابة الفيديو — watchedSec ومنع القفز وال
   const gate = (a.match(/function vidGate\(k, id\) \{[\s\S]*?\n\}/) || [])[0] || '';
   assert(/if \(r && r\.done\) return \{ locked: false/.test(gate), 'سجل done مش بيفتح');
   assert(/if \(!v\) return \{ locked: false/.test(gate), 'الدرس اللي ملهوش فيديو مش مفتوح');
-  assert(/return \{ locked: true/.test(gate), 'الدرس اللي ليه فيديو وبلا سجل مش مقفول');
+  /* b445: مفيش قفل بالمشاهدة — الدرس بيفتح على طول والاستكمال هو اللي بيحل محله */
+  assert(!/locked: true/.test(gate) && /return \{ locked: false, rec: r, has: true \}/.test(gate), 'الدرس لسه بيتقفل بالمشاهدة');
   assert(/function vidMigrate\(\)/.test(a) && /S\.vidMig = 5/.test(a), 'الترحيل مش موجود');
   /* اختبار منطق البوابة فعليًا بحالتين */
   const mk = (S, hasVid) => {
@@ -7171,7 +7172,7 @@ check('b423: بوابة الفيديو — watchedSec ومنع القفز وال
       '; const hasVid=' + hasVid + '; const videoForLesson=()=>hasVid?{videoId:"x"}:null; return vidGate("word",1);';
     return new Function(src)();
   };
-  assert(mk({}, true).locked === true, 'حالة فاضية + درس ليه فيديو لازم تكون مقفولة');
+  assert(mk({}, true).locked === false, 'الدرس بيفتح على طول — الاستكمال بدل القفل (b445)');
   assert(mk({ vid: { 'word:1': { legacy: true, done: true } } }, true).locked === false, 'legacy لازم يبقى مفتوح');
   assert(mk({}, false).locked === false, 'درس بلا فيديو لازم يبقى مفتوح');
   assert(a.indexOf('window.onYouTubeIframeAPIReady') >= 0 && a.indexOf('iframe_api') >= 0, 'YouTube IFrame API مش مستخدم');
@@ -7217,12 +7218,16 @@ check('b427/b428: البوابة في الريندر — مش على الزرا�
   assert(a.indexOf("if (r.name === 'lflow')") > 0, 'راوت التمرين مش محروس');
   assert(a.indexOf('الحلقة دي لسه مقفولة') > 0, 'شاشة الحلقة المقفولة مش موجودة');
   assert(a.indexOf("if (k === 'bl')") > 0, 'بوابة فيديو حلقة الكتاب مش مربوطة');
-  assert(/data-bvkey="\$\{escH\(vkey\)\}"/.test(a), 'غلاف حلقة الكتاب مش مربوط بمفتاح');
+  /* b445: مشغّل واحد في طبقة بره الشاشة + فتح تلقائي ملى الشاشة + حارس الجاهزية */
+  assert(a.indexOf('function ytLayerOpen(key, vid, title)') > 0 && a.indexOf('window.__autoVid = {') > 0 && a.indexOf('data-ytopen=') > 0, 'طبقة المشغّل مش موجودة');
+  assert(a.indexOf('if (YT_PL) { if (vid && YT_PVID !== vid)') > 0 && a.indexOf('YT_READY[key] = 1;') > 0 && a.indexOf('function ytAlive(pl)') > 0, 'حارس المشغّل الواحد والجاهزية مش موجود');
+  assert(a.indexOf("vid:' + key + ':pos") > 0 && a.indexOf('ytSavedPos(') > 0, 'حفظ واستكمال الموضع مش موجود');
+  assert((a.match(/pl\.getCurrentTime\(\)/g) || []).length === 1 && (a.match(/pl\.getDuration\(\)/g) || []).length === 1, 'فيه نداء على API المشغّل بره الحارس');
   const _oe = a.indexOf('onError: (ev) =>');
   assert(/function ytFailShow\(key\)/.test(a) && _oe > 0 && a.slice(_oe, _oe + 200).indexOf('ytFailShow(key)') > 0, 'لينك الفشل مش مربوط بـonError');
   /* b432: العلَم في onReady بس + حرس ٣ ثواني + محاولة تانية */
   assert(/onReady: \(\) => \{\s*box\.dataset\.ytDone = '1';/.test(a), 'العلَم مش في onReady');
-  assert(a.indexOf("if (!id || box.dataset.ytDone === '1') return;") > 0 && a.indexOf("if (!window.YT || !window.YT.Player) return 0;") > 0, 'الحرس مش موجود');
+  assert(/if \(!id \|\| box\.dataset\.ytDone === '1'/.test(a) && a.indexOf("if (!window.YT || !window.YT.Player) return 0;") > 0, 'الحرس مش موجود');
   assert(/}, 3000\);/.test(a) && /box\.dataset\.ytTries === '1'/.test(a), 'حرس الـ٣ ثواني مش موجود');
   assert(/YT_TICK_N\[key\] >= 15 && cur < 1/.test(a), 'شرط ١٥ ثانية من غير تقدّم مش موجود');
   assert(/done: true, manual: true/.test(a), 'التخطي اليدوي مش متسجل');
