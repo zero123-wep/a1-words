@@ -7019,7 +7019,16 @@ function lessonCounts(id) {
   const L = bookLesson(id) || {};
   const seen = {};
   let words = 0, ex = 0;
-  ((L.words || [])).forEach((w) => { const k = String((w && w.en) || '').toLowerCase().trim(); if (k && !seen[k]) { seen[k] = 1; words++; } });
+  /* b359: كلمات مسار «من الصفر» بتتعد بنفس قاعدة صفحة كلمات الصفر (٤٥٧) — مش عدّ خام */
+  const zeroSet = String(L.course_key || '') === 'zero' ? (function () {
+    try { const m = {}; zeroWordList().forEach((w) => { m[String(w.ep || '') + '|' + String(w.en || '').trim().toLowerCase()] = 1; }); return m; } catch (e) { return null; }
+  })() : null;
+  ((L.words || [])).forEach((w) => {
+    const k = String((w && w.en) || '').toLowerCase().trim();
+    if (!k || seen[k]) return;
+    if (zeroSet) { const key = String(id) + '|' + k; if (!zeroSet[key]) return; }
+    seen[k] = 1; words++;
+  });
   ((L.exercises || [])).forEach((x) => { ex += ((x && x.items) || []).length; });
   return { words: words, ex: ex };
 }
@@ -20871,10 +20880,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.632';
+const APP_VER = '5.633';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '14448b0b';
+const BUILD_SHA = '07d41613';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -23445,7 +23454,7 @@ try {
 const GAMES = {
   match: { name: 'المطابقة', ico: 'grid', family: 'word', line: '٤ كلمات و٤ معاني مبعترين — دوس الكلمة وبعدها معناها', dur: 'جولة قصيرة', tint: 'violet' },
   rain: { name: 'الكلمات بتنزل', ico: 'bolt', family: 'word', line: 'الكلمة بتنزل من فوق — دوس معناها قبل ما تعدّي الخط الأحمر', dur: 'دقيقتين', tint: 'sky' },
-  boss: { name: 'معركة الزعيم', ico: 'shield', family: 'word', line: 'كل إجابة صح ضربة للزعيم — ٣ قلوب ومعركة', dur: '٥ دقايق', tint: 'rose' },
+  boss: { name: 'معركة الزعيم', ico: 'shield', family: 'word', modes: false, line: 'كل إجابة صح ضربة للزعيم — ٣ قلوب ومعركة', dur: '٥ دقايق', tint: 'rose' },
   /* ===== ألعاب المهارات — مفيش كلمة لوحدها في أي سؤال ===== */
   gq: { name: 'القاعدة بسرعة', ico: 'brain', family: 'skill', modes: false, skill: 'grammar', line: 'جملة ناقصة و٤ اختيارات — ١٢ ثانية للسؤال', dur: '٣ دقايق', tint: 'violet' },
   ls: { name: 'اسمع واختار', ico: 'vol', family: 'skill', modes: false, skill: 'listen', line: 'تسمع الجملة وتختار المكتوب الصح من ٤', dur: '٣ دقايق', tint: 'sky' },
@@ -23810,6 +23819,18 @@ function gzScreen(k) {
 }
 function gzHud(html) { const e = document.getElementById('gzhud'); if (e) e.innerHTML = html; }
 function gzBody(html) { const e = document.getElementById('gzbody'); if (e) e.innerHTML = html; return e; }
+/* b360: لو الشاشة فضيت والجولة لسه شغالة — نبنيها تاني بدل ما الطالب يقعد على بياض */
+setInterval(() => {
+  try {
+    if (!GZ || GZ.over) return;
+    const b = document.getElementById('gzbody');
+    if (b && !b.children.length && route && route.name === 'game') {
+      const k = GZ.k;
+      GZ.over = false;
+      if (k === 'boss') gzBossNext(); else if (k === 'rain') gzRainNext(); else if (GAMES[k]) gzStart(k);
+    }
+  } catch (e) {}
+}, 1500);
 function gzClear() {
   if (GZ_T) { clearInterval(GZ_T); clearTimeout(GZ_T); GZ_T = null; }
   if (GZ_R) { try { cancelAnimationFrame(GZ_R); } catch (e) {} GZ_R = 0; }
@@ -24319,7 +24340,10 @@ function gzBossAnswer(ok, said, btn, timeout) {
           gzSnd('die');
         }
       } catch (e) {}
-      setTimeout(() => gzEnd('غلبت الزعيم', 'الزعيم وقع — كل إجابة صح كانت ضربة.', GZ.score + GZ_BOSS.bonus), 700); return;
+      /* b360: الموت يعرض النتيجة في نفس اللحظة — مفيش setTimeout ممكن يضيع */
+      try { gzEnd('غلبت الزعيم', 'الزعيم وقع — كل إجابة صح كانت ضربة.', GZ.score + GZ_BOSS.bonus); }
+      catch (e) { failNote('نهاية الزعيم', e); gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); }
+      return;
     }
     setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 320);
     return;
@@ -24334,7 +24358,7 @@ function gzBossAnswer(ok, said, btn, timeout) {
   try { const bw = document.getElementById('gzbwrap'); if (bw) { bw.classList.add('laugh'); setTimeout(() => bw.classList.remove('laugh'), 200); } } catch (e) {}
   gzSnd('no');
   gzBossHud();
-  if (GZ.hearts <= 0) { setTimeout(() => gzEnd('الزعيم غلبك', 'خدت ' + fmt(GZ.maxhp - GZ.hp) + ' من ' + fmt(GZ.maxhp) + ' — جرّب تاني.', GZ.score), 900); return; }
+  if (GZ.hearts <= 0) { try { gzEnd('الزعيم غلبك', 'خدت ' + fmt(GZ.maxhp - GZ.hp) + ' من ' + fmt(GZ.maxhp) + ' — جرّب تاني.', GZ.score); } catch (e) { gzBody('<div class="gzq gzdone"><p class="h1" style="text-align:center">خلصت المعركة</p><button class="btn primary full" data-go="play" style="margin-top:14px">رجوع للألعاب</button></div>'); } return; }
   setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 900);
 }
 

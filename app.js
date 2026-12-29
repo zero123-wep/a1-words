@@ -7019,7 +7019,16 @@ function lessonCounts(id) {
   const L = bookLesson(id) || {};
   const seen = {};
   let words = 0, ex = 0;
-  ((L.words || [])).forEach((w) => { const k = String((w && w.en) || '').toLowerCase().trim(); if (k && !seen[k]) { seen[k] = 1; words++; } });
+  /* b359: كلمات مسار «من الصفر» بتتعد بنفس قاعدة صفحة كلمات الصفر (٤٥٧) — مش عدّ خام */
+  const zeroSet = String(L.course_key || '') === 'zero' ? (function () {
+    try { const m = {}; zeroWordList().forEach((w) => { m[String(w.ep || '') + '|' + String(w.en || '').trim().toLowerCase()] = 1; }); return m; } catch (e) { return null; }
+  })() : null;
+  ((L.words || [])).forEach((w) => {
+    const k = String((w && w.en) || '').toLowerCase().trim();
+    if (!k || seen[k]) return;
+    if (zeroSet) { const key = String(id) + '|' + k; if (!zeroSet[key]) return; }
+    seen[k] = 1; words++;
+  });
   ((L.exercises || [])).forEach((x) => { ex += ((x && x.items) || []).length; });
   return { words: words, ex: ex };
 }
@@ -20871,7 +20880,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.632';
+const APP_VER = '5.633';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
