@@ -12795,7 +12795,12 @@ function lfFixOk(txt, st) {
   const need = mw.filter((w) => gw.indexOf(w) < 0);
   const drop = gw.filter((w) => mw.indexOf(w) < 0);
   if (!need.length && !drop.length) return lfDictOk(txt, st.model);
-  return need.every((w) => aw.indexOf(w) > -1) && drop.every((w) => aw.indexOf(w) < 0);
+  /* b218: كان بيقارن الكلمات اللي اتغيرت بس — «Egypt» لوحدها كانت بتعدّي.
+     دلوقتي لازم كل الكلمات اللي المفروض تفضل موجودة + طول الإجابة معقول. */
+  const keep = mw.filter((w) => gw.indexOf(w) >= 0);
+  const keepOk = keep.every((w) => aw.indexOf(w) > -1);
+  const longEnough = aw.length >= Math.max(2, mw.length - drop.length);
+  return keepOk && longEnough && need.every((w) => aw.indexOf(w) > -1) && drop.every((w) => aw.indexOf(w) < 0);
 }
 
 /* بناء مسار الدرس حسب المهارة */
@@ -13323,7 +13328,8 @@ function grammarExample(L) {
   return '';
 }
 function lfOpenJudge(txt, st) {
-  const min = 1;   /* مفيش حد أدنى للكلمات في الحكم — شرط الفعل بيكفي، وإجابات الصوت قصيرة طبيعية */
+  /* b218: كان min = 1 — «price» لوحدها كانت بتاخد ١٠٠%. دلوقتي ٣ كلمات + فعل إلزامي. */
+  const min = 3;   /* مفيش حد أدنى للكلمات في الحكم — شرط الفعل بيكفي، وإجابات الصوت قصيرة طبيعية */
   const raw = String(txt || '').trim();
   const toks = raw.split(/\s+/).filter(Boolean);
   const low = raw.toLowerCase();
@@ -13336,12 +13342,17 @@ function lfOpenJudge(txt, st) {
   const notes = errs.slice(0, 2);
   /* مفيش حكم على عدد الكلمات: المستخدم بيجاوب بصوته، و«I am fine» إجابة كاملة */
   /* «محتاجة فعل» بس لو مفيش غير كلمة معنى واحدة — أي جملة أطول الشك فيها يعدّي */
-  const weakVerb = !hasVerb && content.length <= 1;
+  const weakVerb = !hasVerb;
+  const tooShort = toks.length < min;
+  if (tooShort) notes.unshift('اكتب جملة كاملة — ' + min + ' كلمات على الأقل، مش كلمة واحدة.');
   if (weakVerb) notes.unshift('الجملة محتاجة فعل: am / is / are / have / like / go …');
+  const wantsQ = /\؟|\?/.test(String((st && (st.ar || st.q)) || ''));
+  const hasQ = /^(what|where|when|why|who|whose|which|how|do|does|did|can|could|would|will|shall|should|may|might|am|is|are|was|were|have|has|had)\b/i.test(low) || /\?\s*$/.test(low);
+  if (wantsQ && !hasQ) notes.unshift('السؤال محتاج أداة استفهام: What / Where / How / Do …');
   if (!content.length) notes.push('اكتب كلمة معنى حقيقية بترد على السؤال (اسم، مكان، حاجة بتحبها…).');
   if (!notes.length) {
   }
-  const ok = (hasVerb || !weakVerb) && content.length > 0;
+  const ok = hasVerb && !tooShort && content.length > 0 && !errs.length && !(wantsQ && !hasQ);
   return { ok: ok, notes: notes.slice(0, 2), words: toks.length };
 }
 /* فاحص محلي متشدد — بوابة أولى بس. القرار النهائي من الموديل (aiOpenReview) */
@@ -18663,7 +18674,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.494';
+const APP_VER = '5.495';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

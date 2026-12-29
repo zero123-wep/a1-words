@@ -5562,3 +5562,24 @@ check('b217/٥٠: زرار «اتكلم» في هيدر شاشة المواضي�
   assert(fn.indexOf('disabled') >= 0, 'مفيش حالة معطّلة لما الصوت مش متاح');
   return 'صوت + كتابة';
 });
+
+/* ===== b218 ===== */
+check('b218/٥١: «صحّح الجملة» بترفض الكلمة الواحدة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function lfFixOk(');
+  const fn = src.slice(i, src.indexOf('\nfunction ', i + 10));
+  assert(fn.indexOf('const keep = mw.filter') >= 0, 'مفيش شرط للكلمات اللي تفضل');
+  assert(fn.indexOf('keepOk') >= 0 && fn.indexOf('longEnough') >= 0, 'مفيش تحقق من الطول');
+  return 'Egypt لوحدها مرفوضة';
+});
+
+check('b218/٥٢: الإنتاج بيفرض ٣ كلمات + فعل', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function lfOpenJudge(');
+  const fn = src.slice(i, i + 2000);
+  assert(fn.indexOf('const min = 3;') >= 0, 'الحد الأدنى لسه ١');
+  assert(fn.indexOf('const tooShort') >= 0, 'مفيش بوابة طول');
+  assert(fn.indexOf('const weakVerb = !hasVerb;') >= 0, 'الفعل مش إلزامي');
+  assert(fn.indexOf('hasVerb && !tooShort') >= 0, 'الحكم مش بيستخدم البوابتين');
+  return 'price / I have مرفوضين';
+});
