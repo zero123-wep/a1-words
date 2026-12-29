@@ -2987,7 +2987,9 @@ check('26: «٤ خطوة» بقت «٤ خطوات»', () => {
 
 check('27: مؤشر المزامنة بيقرا الطابور الحقيقي', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/SyncQueue\.size\(\)\) \? ' · فيه '/.test(src), 'المؤشر مش بيقرا حجم الطابور');
+  assert(/SyncQueue\.size\(\)\) \? 'فيه '/.test(src), 'المؤشر مش بيقرا حجم الطابور');
+  /* b222: الفاصل كان بيتكرر → «لسه · · فيه ١» */
+  assert(/\? 'فيه '/.test(src) && !/\? ' · فيه '/.test(src), 'الفاصل لسه بيتكرر');
   return 'الطابور هو المصدر';
 });
 check('b76: مفيش ردود جاهزة ولا «Try that sentence once more.» — الرد من الموديل', () => {
@@ -5618,4 +5620,20 @@ check('b221/٥٥: الصوت المقفول بيقول السبب وبيoffer ب
   assert(src.indexOf('data-runtext="1"') >= 0, 'مفيش بديل في الاستماع');
   assert(src.indexOf("toast(audioWhy() || 'الصوت مش شغال دلوقتي')") >= 0, 'الضغط على السماعة لسه صامت');
   return 'سبب + بديل';
+});
+
+/* ===== b222 ===== */
+check('b222/٥٦: الترحيب بيقرا الاسم من w5k.user.v1', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function identityName(');
+  const fn = src.slice(i, i + 1400);
+  assert(fn.indexOf("localStorage.getItem('w5k.user.v1')") >= 0, 'مش بيقرا الاسم المحفوظ');
+  return 'الاسم بيظهر';
+});
+
+check('b222/٥٧: اسم الموضوع مش بيتكرر في الافتتاحية', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('const wU = _wParts.filter((x, i) => _wParts.indexOf(x) === i)') >= 0, 'مفيش إزالة تكرار');
+  assert(src.indexOf('TALK_OPEN.map((f) => f(wU))') >= 0, 'الافتتاحية لسه بتاخد w المكرر');
+  return 'مرة واحدة';
 });

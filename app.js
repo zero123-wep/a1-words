@@ -3408,7 +3408,15 @@ function identityName() {
     const u = (typeof CloudAuth !== 'undefined' && CloudAuth.user) ? CloudAuth.user() : null;
     const m = (u && u.user_metadata) || {};
     /* b160: الاسم اللي المستخدم كتبه بنفسه (S.name) قبل ميتاداتا الحساب */
-    const typed = String((typeof S !== 'undefined' && S && S.name) || '').trim();
+    let typed = String((typeof S !== 'undefined' && S && S.name) || '').trim();
+    /* b222: الاسم محفوظ في w5k.user.v1 كمان — كان مش مقروء فالترحيب بيقول «مستخدم جديد» */
+    if (!typed) {
+      try {
+        const raw = localStorage.getItem('w5k.user.v1');
+        const o = raw ? JSON.parse(raw) : null;
+        typed = String((o && (o.name || o.full_name || o.display_name)) || '').trim();
+      } catch (e) {}
+    }
     /* b170: ميتاداتا الحساب الأول — S.name ممكن يكون اسم حساب قديم على نفس الجهاز */
     const n = String(m.full_name || m.name || m.display_name || '').trim() || typed;
     /* مفيش تخمين من الإيميل: «ba» مش اسم.
@@ -3692,7 +3700,8 @@ function accountCard() {
       <p class="kbd" id="accMsg" style="margin-top:8px;min-height:14px"></p>
     </div>`;
   }
-  const pend = (typeof SyncQueue !== 'undefined' && SyncQueue.size()) ? ' · فيه ' + cnt(SyncQueue.size(), 'تغيير') + ' لسه ما اتزامنش' : ' · كله متزامن ✓';
+  /* b222: كان ' · فيه …' والفاصل قبله في القالب → «لسه · · فيه ١» */
+  const pend = (typeof SyncQueue !== 'undefined' && SyncQueue.size()) ? 'فيه ' + cnt(SyncQueue.size(), 'تغيير') + ' لسه ما اتزامنش' : 'كله متزامن ✓';
   return `<div class="card" style="margin-top:10px;padding:13px 14px">
     <div class="between" style="gap:8px">
       <span class="kbd" style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis"><bdi dir="ltr" style="unicode-bidi:isolate">${escH(mail)}</bdi></span>
@@ -14862,7 +14871,10 @@ function talkGreet(t) {
   const d = todayKey();
   if (!S.talkOpen || S.talkOpen.d !== d || !Array.isArray(S.talkOpen.used)) S.talkOpen = { d: d, used: [] };
   const start = (t && t.start && t.start.en) ? t.start : null;
-  const pool = start ? TALK_TOPIC_OPEN.map((f) => f(start, w)) : TALK_OPEN.map((f) => f(w));
+  /* b222: w كان بيوصل باسم الموضوع مكرر — بنشيل التكرار قبل ما يتحقن في الجملة */
+  const _wParts = String(w || '').split('·').map((x) => x.trim()).filter(Boolean);
+  const wU = _wParts.filter((x, i) => _wParts.indexOf(x) === i).join(' · ') || String(w || '');
+  const pool = start ? TALK_TOPIC_OPEN.map((f) => f(start, wU)) : TALK_OPEN.map((f) => f(wU));
   const key = start ? ('topic:' + (t.name || t.en || 'talk')) : '';
   if (!S.talkOpen.by || typeof S.talkOpen.by !== 'object') S.talkOpen.by = {};
   if (key && !Array.isArray(S.talkOpen.by[key])) S.talkOpen.by[key] = [];
@@ -18692,7 +18704,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.498';
+const APP_VER = '5.499';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
