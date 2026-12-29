@@ -3466,7 +3466,9 @@ function screenBook() {
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:6px">
       <div><div class="h1">دفتر الأخطاء</div>
-        <div class="kbd" style="font-size:12.5px;margin-top:2px">${fmt(cur ? bookStreak(cur.id) : 0)} من ${fmt(BOOK_GOAL)} إجابات صح</div>
+        <!-- b332: «X من ٣ إجابات صح» كان بيفتح على ٢ وبينزل ل٠ بعد إجابة صح —
+             عدّاد بيكذب أسوأ من مفيش. بقى يقول الحقيقة اللي عندنا دايمًا: غلطتها كام مرة. -->
+        <div class="kbd" style="font-size:12.5px;margin-top:2px">${cur ? (cnt(Math.max(1, Number(cur.c) || 1), 'mistake') + ' على الكلمة دي') : 'الكلمة دي في الدفتر'}</div>
         <div class="kbd" style="font-size:12.5px;margin-top:2px">${fmt(n)} كلمة في التمرين${(_rowsN - n) > 0 ? ` · ${fmt(_rowsN - n)} غلطات جمل في الدفتر` : ''} · ${fmt(total)} غلطة في الدفتر</div>
       </div>
       
@@ -16838,7 +16840,10 @@ function talkSend() {
   /* موضوع الدرس بالإنجليزي — من TALK.t (العربي في البرومبت بيخلي الموديل يفتكر إنه بيدرّس عربي) */
   const topicEn = String((TALK.t && (TALK.t.en || TALK.t.words)) || 'everyday English');
   const sysA = talkSys(topicEn);
-  const sysB = String(talkCtx || '').trim().slice(0, 1150);
+  /* b332: المدح كان بييجي على رسالة فيها غلطة واضحة («I have two brother») من غير تصحيح.
+     القاعدة هنا مش في البرومبت الأساسي — عشان البرومبت يفضل جزئين والقص مايمسّهاش. */
+  const _fixRule = "FIRST RULE, before anything else: if the learner's message contains ANY clear mistake, correct it before any praise — never praise a wrong sentence. Priority: (1) plural like 'two brother' → 'two brothers', (2) verb tense, (3) he/she/it -s like 'he go' → 'he goes'. Put the fix in the FIX: line.";
+  const sysB = (_fixRule + ' ' + String(talkCtx || '').trim()).slice(0, 1150);
   const msgs = sysParts(sysA).map((p) => ({ role: 'system', content: p }));
   if (sysB) msgs.push({ role: 'system', content: String(sysB).slice(0, 1150) });
   /* b96: تعليمات التصحيح بتروح مع رسالة المستخدم — مش في البرومبت (عشان يفضل جزئين) */
@@ -20328,7 +20333,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.607';
+const APP_VER = '5.608';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
