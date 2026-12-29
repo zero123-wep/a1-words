@@ -373,7 +373,7 @@ input.search:focus{border-color:rgba(139,124,255,.6);box-shadow:0 0 0 4px rgba(1
 .seg button[aria-pressed="true"],.seg button.sel{box-shadow:inset 0 0 0 1.5px rgba(91,52,232,.75)}
 html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124,255,.85),0 10px 22px -12px rgba(123,92,255,.9)}
 .empty{text-align:center;color:var(--muted);font-size:13px;font-weight:800;padding:28px 10px}
-.kbd{font-size:13px;color:var(--muted);font-weight:700;line-height:1.6}
+.kbd{font-size:14px;color:var(--muted);font-weight:700;line-height:1.6}
 /* home hero */
 .hero{padding:20px;border-radius:var(--r-card);position:relative;overflow:hidden;
   background:var(--hero-grad);
@@ -516,7 +516,7 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 .wgrid{align-items:stretch}
 .wcard2{display:flex;flex-direction:column;justify-content:space-between;gap:8px;height:90px;min-height:90px;padding:12px 13px}
 .wcard2.wide{height:auto;min-height:0;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
-.wname{font-size:12.5px;line-height:1.55;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wname{font-size:14px;line-height:1.55;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wprog{display:flex;align-items:center;gap:8px}
 .wcard2.wide .wprog{gap:8px}
 .wbar{flex:1;height:5px;border-radius:99px;background:var(--track);overflow:hidden;display:flex;justify-content:flex-start;direction:rtl}
@@ -776,7 +776,7 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 .vmeta{margin-top:8px;font-size:11.5px;line-height:1.8;color:var(--muted)}
 .vseg{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:var(--r-pill);background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
 .vposter{position:relative;display:block;border:0;padding:0;padding-top:56.25%;cursor:pointer;background:#0B0F1A}
-.vposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.vposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:.92}
 /* لو البوستر مش موجود: تدرّج هادي + أيقونة تشغيل — مش مربع أسود */
 .vposter.noimg{background:linear-gradient(140deg,#3A2E7A,#5B34E8 60%,#2B7FE0)}
 .vposter.noimg .vplay i{background:rgba(255,255,255,.96)}
@@ -1271,7 +1271,7 @@ html[data-theme="dark"] .md{
 /* ==md-extra start== */
 
 /* مكوّنات التطبيق جوه نطاق .md */
-.md .kbd{font-size:13px;font-weight:600;color:var(--ink3);line-height:1.6}
+.md .kbd{font-size:14px;font-weight:600;color:var(--ink3);line-height:1.6}
 .md .h1{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.2px;margin:0}
 .md .h3{font-size:17px;font-weight:600;line-height:1.5}
 .md .sub{font-size:13px;line-height:1.6;color:var(--ink3);font-weight:500;margin:0}
@@ -1455,7 +1455,7 @@ body.nav-b #nav .nb{top:-6px;z-index:2;box-shadow:0 0 0 2px #fff}
 .lbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .lt{font-size:13.5px;font-weight:700;line-height:1.55;display:block}
 .lmeta{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.lmeta .kbd{font-size:11px;color:var(--ink3)}
+.lmeta .kbd{font-size:14px;color:var(--ink3)}
 .lbar{height:4px;border-radius:99px;background:var(--sunken);overflow:hidden;display:block;margin-top:2px}
 .lbar i{display:block;height:100%;border-radius:99px;background:var(--sk)}
 .lgo{flex:0 0 auto;color:var(--ink4);display:flex;align-items:center}
@@ -1731,7 +1731,7 @@ html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 .bqwrap .bqopts{flex:0 0 auto;justify-content:flex-start;gap:10px}
 .bqwrap .bqopt{flex:0 0 auto;min-height:88px;font-size:15px}
 .pronline{opacity:.72}
-.bvideo img{width:100%;height:100%;object-fit:cover;display:block}
+.bvideo img{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .bvplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 22px -6px rgba(0,0,0,.6)}
 .bvplay:active{transform:translate(-50%,-50%) scale(.94)}
 /* b257: مكان الشيفرون بـCSS صريح — مش بترتيب العناصر: بيتربط بآخر السطر (شمال في RTL) */
@@ -1871,6 +1871,8 @@ html[data-theme="dark"] #app span.lmeta>span.kbd>span.ltag{color:#b9c2e0!importa
 #app .gzhud, #app .gzhud *{font-size:14px!important}
 #app .gzmode button{font-size:14px!important}
 #app .gzlist, #app .gzlist *{font-size:14px!important}
+/* b438: أزرار المتصفح الافتراضية 13.3333px (UA stylesheet) — أي زرار في المنصة ١٤px */
+#app button{font-size:14px}
 #app .gzbosshead .kbd, #app .gzbosshead b{font-size:14px!important}
 #app .gzreveal{font-size:14px!important}
 

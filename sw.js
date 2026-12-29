@@ -1,5 +1,5 @@
-const CACHE = 'a1w-v5.711-5c9921ba';
-const ASSETS = '5c9921ba';
+const CACHE = 'a1w-v5.712-30a4b3c1';
+const ASSETS = '30a4b3c1';
 const SHELL = ['./', './data.js?v=' + ASSETS, './app.bundle.js?v=' + ASSETS, './manifest.webmanifest', './topicq.json', './talklib.json', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   /* b161: النسخة الجديدة تاخد المكان فورًا — مفيش SW مستني التاب يتقفل */
@@ -22,9 +22,13 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   /* سكربت الـSW نفسه عمره ما يتخزن: قراءة رقم النسخة لازم تيجي من الشبكة */
   if (url.pathname.endsWith('/sw.js')) return;
-  /* b347: كاش أولًا لكل حاجة — صفر بايت من الشبكة في الفتح التاني والتالت.
-     مفيش no-store خالص. التحديث بيوصل من فحص sw.js (رقم النسخة في CACHE)
-     اللي التطبيق بيعمله بنفسه، مش من إعادة تنزيل الصفحة. */
+  /* b437: كاش أولًا. الفتح التاني بيقرا من المخزن، ومفيش أي إعادة تنزيل للأصول في
+     الخلفية (كانت بتنزّل ٣٫٣ ميجا كل فتح). التحديث بيوصل بطريقتين:
+     ١) الصفحة: بتتخدم من الكاش فورًا، وفي الخلفية fetch بـno-store بيحدّث المخزن —
+        يعني التحديث بيظهر في الفتحة اللي بعدها.
+     ٢) نسخة جديدة: اسم CACHE بيتغيّر مع كل بيلد، فالـinstall بيحمّل SHELL كامل
+        والـactivate بيمسح الكاش القديم.
+     الـno-store اللي تحت مقصود: بيخص طلبات التحديث، مش قراءات المستخدم. */
   const nav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   /* b394: waitUntil جوه async بعد await = InvalidStateError بيتبلع في catch فاضي،
      فالتحديث الهادي ما كانش بيحصل. بقى waitUntil واحد متسجّل قبل أي await. */

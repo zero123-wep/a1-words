@@ -828,7 +828,8 @@ check('b252: فيديو الدرس facade — مفيش iframe قبل الدوس�
   assert(/autoplay=1/.test(src), 'مفيش autoplay بعد الدوسة');
   /* صورة الغلاف مايلة الإطار */
   const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
-  assert(/\.bvideo img\{width:100%;height:100%;object-fit:cover/.test(css), 'صورة الغلاف مش مايلة الإطار');
+  /* b438: الغلاف بقى contain — الصورة ٤:٣ والكادر ١٦:٩ فـcover كان بيقص من الجناب */
+  assert(/\.bvideo img\{width:100%;height:100%;object-fit:contain/.test(css), 'صورة الغلاف مش جوه الإطار');
   return 'صورة + زرار · iframe بعد الدوسة بس';
 });
 
@@ -3077,7 +3078,7 @@ check('b68: توكنز الشكل الواحدة + تابات ٤٤ + شارة م
   assert(/\.nav button\{font-family:'Cairo'/.test(head), 'تابات الناف بار مش Cairo');
   assert(/height:56px;min-height:56px;min-width:44px/.test(head), 'مقاس التابات مش موحّد');
   /* ٥) شارة «محدّث» ١١.٥ وحبر أغمق */
-  assert(/font-size:11.5px;font-weight:700;padding:0 8px;background:var\(--tint-mint\);color:var\(--mint-ink\)/.test(src), 'شارة محدّث لسه صغيرة');
+  assert(/font-size:14px;font-weight:700;padding:0 8px;background:var\(--tint-mint\);color:var\(--mint-ink\)/.test(src), 'شارة محدّث لسه صغيرة');
   /* ٦) تسمية PVID.v + التسميات على PVID بس */
   const pv = src.slice(src.indexOf('const PVID = '), src.indexOf('const PVID = ') + 4000);
   assert(/"v":\{[^}]*"lbl":"تحت الفيديو/.test(pv), 'PVID.v من غير تسمية');
@@ -3368,7 +3369,7 @@ check('b72ب: نصوص أزرار التصحيح — كلمتين، مفيش «�
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(!/كفّل/.test(src), 'لسه فيه «كفّل»');
   assert(/\{o\.skipLabel \|\| 'كمّل بالكتابة'\}/.test(src), 'نص الزرار مش «كمّل بالكتابة»');
-  assert(/white-space:nowrap;font-size:13px/.test(src), 'الزرار ممكن يلف على تلات سطور');
+  assert(/white-space:nowrap;font-size:14px/.test(src), 'الزرار ممكن يلف على تلات سطور');
 });
 
 check('b72ج: زرار إعادة المحاولة كلمتين — «جرّب تاني»', () => {
@@ -4203,7 +4204,7 @@ check('b106: شاشة التقدم — صفر واحد · أرقام معزول�
   assert(a.indexOf("function zeroDash(v) { return (v == null || v === '') ? '—' : ") >= 0, 'zeroDash لسه بتحوّل الصفر لشرطة');
   assert(a.indexOf('function numIso(v)') >= 0, 'مفيش عزل اتجاهي للأرقام');
   assert(a.indexOf('دروس المهارات ${_n(doneN)} من ${_n(totN)}') >= 0, 'سطر الـ٣ قيم مش معزول');
-  assert(a.indexOf('font-size:12px;line-height:1.7;text-align:right">${r.extra}') >= 0, 'سطر الـ٣ قيم لسه ١١px');
+  assert(a.indexOf('font-size:14px;line-height:1.7;text-align:right">${r.extra}') >= 0, 'سطر الـ٣ قيم لسه صغير');
   assert(a.indexOf('data-verdiag="1">') >= 0 && a.indexOf('<div class="card" style="padding:11px 14px;margin-top:10px;text-align:center" data-verdiag="1">') < 0, 'كارت النسخة لسه كارت');
   assert(a.indexOf('النسخة <span class="en" dir="ltr">${APP_VER}</span>') >= 0, 'رقم النسخة مش معزول/مش لاتيني');
   return '٣ عيوب';
@@ -4736,7 +4737,7 @@ check('b142: قواعد الخمسة — زرار ٤٤ · عربي ١٦+ · إن
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const blk = src.slice(src.indexOf('function arNum('), src.indexOf('function screenTalkTopics('));
   assert(/height:44px;min-width:44px/.test(blk), 'زرار «أسئلة جديدة» مش ٤٤');
-  assert(/font-weight:600/.test(blk) && /font-size:13px;font-weight:400/.test(blk), 'الهيراركي مش إنجليزي ١٨/٦٠٠ + عربي ١٣ (b147)');
+  assert(/font-weight:600/.test(blk) && /font-size:14px;font-weight:400/.test(blk), 'الهيراركي مش إنجليزي ١٨/٦٠٠ + عربي ١٤');
   assert(/dir="ltr"[^>]*font-size:\$\{size \|\| 18\}px/.test(blk), 'الإنجليزي مش سطر LTR أساسي');
   const small = (blk.match(/font-size:(\d+(?:\.\d+)?)px/g) || []).map((x) => parseFloat(x.replace(/[^0-9.]/g, ''))).filter((n) => n < 11);
   assert(small.length === 0, 'فيه نص أصغر من ١١px: ' + small.join(','));
@@ -4824,7 +4825,7 @@ check('b147: سطر السؤال — إنجليزي ١٨/٦٠٠/النص الأ�
   assert(/font-size:\$\{size \|\| 18\}px;font-weight:600/.test(pair), 'الإنجليزي مش ١٨/٦٠٠');
   assert(/color:var\(--ink\)/.test(pair), 'الإنجليزي مش بلون النص الأساسي');
   assert(/dir="ltr"/.test(pair) && /unicode-bidi:isolate/.test(pair), 'الإنجليزي مش LTR معزول');
-  assert(/font-size:13px;font-weight:400/.test(pair) && /var\(--muted\)/.test(pair), 'العربي مش ١٣ رمادي عادي');
+  assert(/font-size:14px;font-weight:400/.test(pair) && /var\(--muted\)/.test(pair), 'العربي مش ١٤ رمادي عادي');
   assert(pair.indexOf('qEn') < pair.indexOf('qAr'), 'الإنجليزي مش قبل العربي');
   const blk = src.slice(src.indexOf('function arNum('), src.indexOf('function screenTalkTopics('));
   assert(!/escH\(q\.qAr \|\| q\.qEn\)/.test(blk), 'لسه فيه مكان بيحط العربي أساس');
