@@ -1434,6 +1434,18 @@ document.addEventListener('change', (e) => {
   const inp = (e.target && e.target.closest) ? e.target.closest('input.dictin') : null;
   if (inp) bookTypeGrade(inp);
 });
+/* b319: مش كل المتصفحات بتطلق change في نفس اللحظة — بنمسك Enter و focusout كمان */
+document.addEventListener('focusout', (e) => {
+  const inp = (e.target && e.target.closest) ? e.target.closest('input.dictin') : null;
+  if (inp) bookTypeGrade(inp);
+}, true);
+document.addEventListener('keydown', (e) => {
+  if (!e || e.key !== 'Enter') return;
+  const inp = (e.target && e.target.closest) ? e.target.closest('input.dictin') : null;
+  if (!inp) return;
+  e.preventDefault();
+  bookTypeGrade(inp);
+}, true);
 document.addEventListener('click', (e) => {
   const lb = e.target.closest && e.target.closest('button[disabled], [aria-disabled="true"], .islocked');
   if (lb) {
@@ -20169,7 +20181,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.594';
+const APP_VER = '5.595';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

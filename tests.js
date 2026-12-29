@@ -6441,6 +6441,17 @@ check('b306: الـService Worker بياخد المكان لوحده والتح�
   return 'skipWaiting · claim · مسح كاش · تحديث تلقائي · رقم نسخة ظاهر';
 });
 
+check('b319: الكتابة في بند له إجابة بتتصحح من change و focusout و Enter', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function bookTypeGrade/.test(src), 'مفيش دالة تصحيح الكتابة');
+  assert(/addEventListener\('change',[\s\S]{0,200}bookTypeGrade/.test(src), 'change مش موصول');
+  assert(/addEventListener\('focusout',[\s\S]{0,240}bookTypeGrade/.test(src), 'focusout مش موصول');
+  assert(/addEventListener\('keydown',[\s\S]{0,400}bookTypeGrade/.test(src), 'Enter مش موصول');
+  const coach = fs.readFileSync(path.join(ROOT, 'coach.js'), 'utf8');
+  assert(/TIMEOUT_MS = 9000/.test(coach), 'مهلة الكوتش لسه ١٥ ثانية');
+  return 'change + focusout + Enter · مهلة ٩ث';
+});
+
 check('b318: زرار «تحديث» بيمسح الكاش ويلغي التسجيل قبل إعادة التحميل', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const at = src.indexOf("document.getElementById('updgo').addEventListener");

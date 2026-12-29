@@ -10,7 +10,7 @@
     { id: 'apiaifree', kind: 'keyless', model: 'free-ai', url: 'https://api.apiaifree.com/v1/chat/completions', style: 'openai' },
     { id: 'freeai', kind: 'keyless', model: 'auto', url: 'https://api.free.ai/v1/chat/completions', style: 'openai' }
   ];
-  var TIMEOUT_MS = 15000;
+  var TIMEOUT_MS = 9000;   /* b319: ١٥ ثانية كانت بتخلي أول مزوّد بطيء يعلّق الطالب */
   var GAP_MS = 1000;
   var RETRY_ON = { 429: 1, 502: 1, 503: 1 };
   var MAX_STRIKES = 3;
