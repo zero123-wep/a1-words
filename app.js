@@ -1606,6 +1606,8 @@ document.addEventListener('click', (e) => {
   if ((b = e.target.closest('[data-blgo]'))) {
     const id = (route && route.id) || 'reading-1';
     const at = +b.dataset.blgo;
+    /* b427: أي تنقّل لقدام جوه الحلقة مقفول لحد ما الفيديو يتشاف */
+    try { if (at > (BL && BL.at != null ? BL.at : 0) && vidGate('bl', id).locked) { toast('اتفرّج على الفيديو الأول'); return; } } catch (e) {}
     /* b366: التقدّم كان مش بيتسجل خالص — blTouch مكانش بيتنادى من أي مكان في الواجهة */
     if (at >= 0) { try { blTouch(id, at); } catch (e1) {} go('bl', { id: id, at: at }); }
     return;
@@ -1613,6 +1615,8 @@ document.addEventListener('click', (e) => {
   /* b366: زرار «خلصت — الحلقة الجاية» بيسجّل آخر لوحة قبل ما ينتقل */
   if ((b = e.target.closest('[data-bldone]'))) {
     const _did = String(b.dataset.bldone || '');
+    /* b428: إتمام الحلقة قبل الفيديو = فتح اللي بعدها ببلاش */
+    try { if (vidGate('bl', _did).locked) { toast('اتفرّج على الفيديو الأول'); return; } } catch (e3) {}
     try {
       const _dn = (typeof bookPanels === 'function') ? bookPanels(_did).length : 0;
       blTouch(_did, Math.max(0, _dn - 1));
@@ -1670,6 +1674,12 @@ document.addEventListener('click', (e) => {
     return;
   }
   if ((b = e.target.closest('[data-bflip]'))) { b.classList.toggle('flip'); return; }
+  /* b428: الفيديو مش شغال؟ — المستخدم بيعلّم بنفسه بعد ما يتفرّج، مفيش طريق مسدود */
+  if ((b = e.target.closest('[data-vleg]'))) {
+    const _vk = String(b.dataset.vleg || '');
+    if (_vk) { vidSet(_vk, { done: true, legacy: true, watchedSec: (vidRec(_vk) || {}).watchedSec || 0 }); toast('تمام — الحلقة اتفتحت'); render(); }
+    return;
+  }
   if ((b = e.target.closest('[data-bvplay]'))) {
     /* b252: الدوسة الأولى بس بتحوّل الـfacade لبلاير يوتيوب */
     const vid = b.dataset.bvplay;
@@ -3090,7 +3100,7 @@ function wordsCardHtml(kind) {
         <span style="width:38px;height:38px;border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;background:${isZero ? 'var(--tint-mint, var(--surface2))' : 'var(--tint-violet)'};color:${tint}">${ico(isZero ? 'bolt' : 'book', 19)}</span>
         <b class="wname" style="font-size:17px">${isZero ? 'كلمات التعلم من الصفر' : 'كلمات إضافية'}</b>
       </div>
-      <span class="kbd" style="font-weight:800;color:${tint}">${isZero ? 'من الصفر' : 'من المنصة'}</span>
+      ${isZero ? `<span class="kbd" style="font-weight:800;color:${tint}">من الصفر</span>` : ''}
     </div>
     <div class="sub" style="margin-top:8px">${isZero ? 'أول ٢٤ حلقة — التعلم من الصفر، بترتيب الحلقات' : ('<span class="keep-lat en" dir="ltr">' + fmt(total) + '</span> كلمة إضافية — بعد استبعاد <span class="keep-lat en" dir="ltr">' + fmt(Math.max(0, WORDS.length - total)) + '</span> موجودة في التعلم من الصفر')}</div>
     <div class="wprog" style="margin-top:10px">
@@ -3133,24 +3143,27 @@ function screenWords() {
   return `<div class="screen">
     ${segKJ('words')}
     <p class="h1">الكلمات</p>
-    ${wm === 'platform'
-      ? `<p class="sub"><span class="keep-lat en" dir="ltr">${fmt(wordsCardsTotal())}</span> كلمة في بنك المنصة = <span class="keep-lat en" dir="ltr">${fmt(wordsExtraCount())}</span> إضافية + <span class="keep-lat en" dir="ltr">${fmt(zeroWordList().length)}</span> من الصفر</p>`
-      : `<p class="sub">${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} كلمة في حلقات الكتاب</p>`}
+    ${wm === 'platform' ? '' : `<p class="sub">${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} كلمة في حلقات الكتاب</p>`}
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
     <button class="btn primary full" data-quiz="__all__" style="margin-top:14px">
       ${ico('brain',17)} اختبار شامل · ${fmt(Math.min(quizPool('__all__').length, QUIZ_ALL_CAP))} سؤال
     </button>
-    <button class="tile wcard2 wide" data-deck="irregular" style="margin-top:12px;width:100%;text-align:right;font-family:inherit;color:var(--ink);border:0">
-      <b class="wname" style="display:flex;align-items:center;gap:7px"><span style="color:var(--violet);display:inline-flex">${ico('bolt', 15)}</span>مراجعة الأفعال الشاذة</b>
-      <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل</span><span class="wgo">${ico('chev', 15)}</span></div>
-    </button>
+    
     ${wm === 'book' ? `
     <div class="sect" style="margin:18px 0 14px"><span class="st">حلقات التعلم من الصفر</span><span class="kbd">${cnt(bookCourseLessons('zero').length, 'ep')}</span></div>
     <div class="col" style="gap:14px;padding-bottom:0">
       ${bookCourseLessons('zero').map((id) => {
         const c = lessonCounts(id);
         const done = blDone(id);
+        /* b428: القايمة كانت بتفتح الحلقة المقفولة على طول — نفس قفل المسار */
+        if (!blUnlocked('zero', id)) {
+          const _pv = blUnlockAfter('zero', id);
+          return `<div class="card" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;background:var(--surface2);border:1px dashed var(--line)">
+          <span class="kbd" style="font-size:14px;min-width:28px">${fmt(Number((bookLessonList()[id] || {}).n) || 0)}</span>
+          <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${blTitleHtml(id)}</b><span class="kbd" style="font-size:13px">🔒 يتفتح بعد الحلقة ${fmt(Number((bookLessonList()[_pv] || {}).n) || 0)}</span></span>
+        </div>`;
+        }
         return `<button type="button" class="card" data-go="bl/${escH(id)}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
           <span class="kbd" style="font-size:14px;min-width:28px">${fmt(Number((bookLessonList()[id] || {}).n) || 0)}</span>
           <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${blTitleHtml(id)}</b><span class="kbd" style="font-size:13px">${c.words ? cnt(c.words, 'word') : ''}</span></span>
@@ -3252,12 +3265,7 @@ function screenRefs() {
     <p class="h1">مراجع من الكتاب</p>
     <p class="sub">الفعل أو حرف الجر يظهر، وانت تختار التصريف أو المعنى الصح — النتيجة هي اللي بتحسب</p>
     <div style="display:grid;gap:12px;margin-top:16px">
-      <div class="tile" data-deck="irregular" style="padding:18px">
-        <div class="row" style="gap:12px"><div class="ico">${ico('bolt',18)}</div>
-          <div style="flex:1"><b style="font-size:15px">الأفعال الشاذة</b>
-            <div class="kbd">${fmt(REF.irregular.length)} فعل · الماضي والتصريف التالت</div></div>
-          <div style="color:var(--muted)">${ico('chev',18)}</div></div>
-      </div>
+      
       <div class="tile" data-deck="preps" style="padding:18px">
         <div class="row" style="gap:12px"><div class="ico">${ico('link',18)}</div>
           <div style="flex:1"><b style="font-size:15px">حروف الجر</b>
@@ -4284,6 +4292,7 @@ function render() {
   try { syncNavH(); } catch (e) {}
   /* b423: فيه مشغّل فيديو في الصفحة → شغّل الـAPI */
   try { if (document.querySelector('.ytp[data-yt]')) ytLoadApi(ytInitAll); } catch (e) {}
+  try { ytTickPrune(); } catch (e) {}
   /* b397: المحادثة كانت بتفتح على أول رسالة، ومؤشر «بيفكر…» بيقعد تحت شريط التنقل —
      السكرول لآخر الشات بعد كل رسم بيصلّح الاتنين */
   try {
@@ -5397,7 +5406,13 @@ function screenSent() {
           const ids = bookCourseLessons(c.key).filter((id) => ((all[id] || {}).sentences || []).length);
           if (!ids.length) return '';
           const n = ids.reduce((a, id) => a + ((all[id] || {}).sentences || []).length, 0);
-          return `<button class="card" data-go="bl/${escH(ids[0])}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
+          /* b428: أول حلقة جمل مفتوحة — مش أول حلقة في المسار وهي مقفولة */
+          const open = ids.filter((id) => blUnlocked(c.key, id));
+          if (!open.length) return `<div class="card" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;background:var(--surface2);border:1px dashed var(--line)">
+            <span class="wico" style="flex:none">${ico('book', 16)}</span>
+            <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${escH(c.name)}</b><span class="kbd" style="font-size:13px">${cnt(n, 'sentence')} · 🔒 يتفتح بعد الحلقة ${fmt(Number((all[ids[0]] || {}).n) || 0)}</span></span>
+          </div>`;
+          return `<button class="card" data-go="bl/${escH(open[0])}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
             <span class="wico" style="flex:none">${ico('book', 16)}</span>
             <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${escH(c.name)}</b><span class="kbd" style="font-size:13px">${cnt(n, 'sentence')} · ${cnt(ids.length, 'ep')}</span></span>
             ${ico('chev', 14)}
@@ -8242,6 +8257,17 @@ const PVID = {"ng":{"url":"https://www.youtube.com/watch?v=rgWse3tloTw","videoId
 function videoForLesson(k, id) {
   const c = customVideo(k, id);
   if (c) return { source: c.source, videoId: c.videoId, url: c.url, title: c.title || '', channel: 'فيديو المنصة', durationSec: 0 };
+  /* b428: حلقة الكتاب — فيديوها جوه لوحات الحلقة، والبوابة لازم تعرفه */
+  if (k === 'bl') {
+    try {
+      const ps = bookPanels(id) || [];
+      for (let i = 0; i < ps.length; i++) {
+        const pv = (ps[i] && ps[i].kind === 'video') ? ps[i].video : null;
+        if (pv && (pv.videoId || pv.url)) return { source: pv.source || 'yt', videoId: ytId(pv), url: pv.url || '', title: pv.title || '', channel: pv.channel || '', durationSec: Number(pv.durationSec) || 0 };
+      }
+    } catch (e) {}
+    return null;
+  }
   /* القواعد والنطق: مكتبة المحتوى (معرّف الدرس / مجموعة الصوت) */
   try {
     if (k === 'grammar') { const g = GVID[String(id)]; if (g && g.url) return { source: 'yt', url: g.url, videoId: ytId(g), title: g.title, channel: g.channel, durationSec: g.durationSec || 0, topic: 'grammar', lbl: g.lbl || '', ar: g.ar || 0 }; }
@@ -8372,6 +8398,8 @@ function vidGate(k, id) {
   const key = vidKeyOf(k, id);
   const r = (S.vid && S.vid[key]) || null;
   if (r && r.done) return { locked: false, rec: r, has: true };
+  /* b428: حلقة كتاب خلصها صاحبها قبل القفل — ماتتقفلش عليه تاني */
+  try { if (k === 'bl' && blDone(id)) return { locked: false, rec: r, has: true, legacy: true }; } catch (e) {}
   const v = (typeof videoForLesson === 'function') ? videoForLesson(k, id) : null;
   if (!v) return { locked: false, rec: r, has: false };
   return { locked: true, rec: r, has: true };
@@ -8389,6 +8417,62 @@ function ytLoadApi(cb) {
   }
   setTimeout(cb, 400);
 }
+/* b429: العدّاد — onStateChange بيتنادى مرة عند PLAYING وخلاص، فكان watchedSec بيفضل صفر
+   مهما اتفرّج المستخدم. دلوقتي فيه نبضة كل ثانية طول ما الفيديو شغّال، بتسجّل الأقصى
+   اللي وصله المشغّل (مش الأخير) وبتتحفظ في المخزن كل ٥ نبضات وعند أي وقفة. */
+let YT_TICKS = {}, YT_TICK_N = {}, YT_LOGGED = {};
+function ytTickSave(key, pl, ended) {
+  try {
+    const rec = vidRec(key) || { watchedSec: 0, durationSec: 0, done: false };
+    let cur = 0, dur = 0;
+    try { cur = Number(pl.getCurrentTime()) || 0; } catch (e) {}
+    try { dur = Number(pl.getDuration()) || 0; } catch (e) {}
+    dur = dur || Number(rec.durationSec) || 0;
+    /* الأقصى مش الأخير — لو رجّع الفيديو، التقدّم ماينقصش */
+    const watched = Math.max(Number(rec.watchedSec) || 0, cur, ended && dur ? dur : 0);
+    const done = !!(rec.done || (ended && watched > 0) || (dur > 0 && watched >= dur - 3));
+    const before = String(Number(rec.watchedSec) || 0) + '|' + (rec.done ? 1 : 0);
+    const after = String(Math.round(watched)) + '|' + (done ? 1 : 0);
+    if (before === after && !ended) return;
+    vidSet(key, { watchedSec: Math.round(watched * 10) / 10, durationSec: dur, done: done });
+  } catch (e) {}
+}
+function ytTickStart(key, pl) {
+  try {
+    YT_TICK_N[key] = 0;
+    ytTickStop(key);
+    YT_TICKS[key] = setInterval(() => {
+      try {
+        YT_TICK_N[key] = (YT_TICK_N[key] || 0) + 1;
+        /* حفظ في المخزن كل نبضتين — reload مايضيّعش التقدّم */
+        const rec = vidRec(key) || {};
+        const cur = Number(pl.getCurrentTime()) || 0;
+        const watched = Math.max(Number(rec.watchedSec) || 0, cur);
+        let dur = Number(rec.durationSec) || 0;
+        try { dur = Number(pl.getDuration()) || dur; } catch (e) {}
+        const done = !!(rec.done || (dur > 0 && watched >= dur - 3));
+        /* b430: حفظ في المخزن كل نبضة — reload مايضيّعش التقدّم */
+        if (!YT_LOGGED[key]) { YT_LOGGED[key] = 1; try { console.log('[vid-tick]', key, 't=' + cur, 'd=' + dur); } catch (e) {} }
+        vidSet(key, { watchedSec: Math.round(watched * 10) / 10, durationSec: dur, done: done });
+      } catch (e) {}
+    }, 1000);
+  } catch (e) {}
+}
+/* b430: الخروج من الشاشة بيوقف العدّاد — مفيش عدّاد شغّال في الخلفية */
+function ytTickPrune() {
+  try {
+    Object.keys(YT_TICKS).forEach((k) => {
+      const pl = YT_PLAYERS[k];
+      let f = null;
+      try { f = pl && pl.getIframe ? pl.getIframe() : null; } catch (e) {}
+      if (!f || !document.body.contains(f)) ytTickStop(k);
+    });
+  } catch (e) {}
+}
+function ytTickStop(key) {
+  try { if (YT_TICKS[key]) { clearInterval(YT_TICKS[key]); delete YT_TICKS[key]; } } catch (e) {}
+}
+
 function ytInitAll() {
   document.querySelectorAll('.ytp[data-yt]').forEach((box) => {
     const id = box.getAttribute('data-yt'), key = box.getAttribute('data-ytkey') || '';
@@ -8399,24 +8483,15 @@ function ytInitAll() {
         videoId: id,
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3 },
         events: {
-          onReady: () => { const r = vidRec(key); if (r && r.watchedSec > 0) { try { pl.seekTo(r.watchedSec, true); } catch (e) {} } },
+          onReady: () => { YT_PLAYERS[key] = pl; const r = vidRec(key); if (r && r.watchedSec > 0) { try { pl.seekTo(r.watchedSec, true); } catch (e) {} } },
           onStateChange: (ev) => {
             const st = ev.data;
-            const rec = vidRec(key) || { watchedSec: 0, durationSec: 0, done: false };
-            if (st === window.YT.PlayerState.PLAYING) { YT_PLAYERS[key] = { pl: pl, t0: Date.now(), last: pl.getCurrentTime() }; return; }
-            if (st === window.YT.PlayerState.PAUSED || st === window.YT.PlayerState.ENDED || st === window.YT.PlayerState.BUFFERING) {
-              const cur = YT_PLAYERS[key];
-              if (cur && cur.pl) {
-                const now = cur.pl.getCurrentTime() || 0;
-                const delta = Math.max(0, now - cur.last);
-                /* قفزة أكبر من ٣ ثواني = تقديم — متزوّدش وقت */
-                const add = delta <= 3 ? delta : 0;
-                const dur = cur.pl.getDuration() || rec.durationSec || 0;
-                const watched = Math.min(dur || 1e9, (rec.watchedSec || 0) + add);
-                const done = dur ? (watched >= 0.9 * dur) : rec.done;
-                vidSet(key, { watchedSec: watched, durationSec: dur, done: !!done });
-              }
-              delete YT_PLAYERS[key];
+            const P = window.YT.PlayerState;
+            if (st === P.PLAYING) { ytTickStart(key, pl); return; }
+            /* b429: وقف العدّاد على أي حالة مش تشغيل — والـENDED بيقفل الدرس بنفسه */
+            ytTickStop(key);
+            if (st === P.PAUSED || st === P.ENDED || st === P.BUFFERING) {
+              ytTickSave(key, pl, st === P.ENDED);
             }
           }
         }
@@ -13778,7 +13853,7 @@ function bookPanels(id) {
   const out = [];
   /* b234: الفيديو أول خانة دايمًا — من بيانات الحلقة، وإلا من خريطة فيديوهات الكتاب */
   const vid = (L.video && L.video.url) ? L.video : ((typeof BOOKV !== 'undefined' && BOOKV) ? BOOKV[String(id)] : null);
-  if (vid && (vid.url || vid.videoId)) out.push({ kind: 'video', title_ar: 'الفيديو', video: vid });
+  if (vid && (vid.url || vid.videoId)) { vid._ytKey = (typeof vidKeyOf === 'function') ? vidKeyOf('bl', id) : ('bl:' + id); out.push({ kind: 'video', title_ar: 'الفيديو', video: vid }); }
   /* b285: لوحة فيها no_auto_number:true بتتعرض من غير ترقيم — الرقم نفسه بيبقى هو الإجابة */
   let _o = -1;
   /* b290: حلقة امتحان ممكن يكون فيها words/story/sentences فاضية — مفيش لوحة فاضية تتعرض */
@@ -14458,6 +14533,22 @@ function bookQInput(st, q) {
 }
 
 function screenBookLesson(id, at) {
+  /* b427: حلقة لسه ما فتحتش (قفل تسلسلي) — تتوضّح بدل ما تتفتح */
+  try {
+    const _L = bookLesson(id) || {};
+    const _ck = String(_L.course_key || '');
+    if (_ck && !blUnlocked(_ck, id)) {
+      const prev = blUnlockAfter(_ck, id);
+      return `<div class="screen"><div class="md">
+        <button class="backbtn" data-go="course" data-course="${escH(_ck)}">${ico('chev', 15)} رجوع</button>
+        <div class="card" style="padding:16px;margin-top:12px">
+          <b style="font-size:16px;display:block">🔒 الحلقة دي لسه مقفولة</b>
+          <p class="sub" style="margin-top:8px;line-height:1.9">بتتفتح بعد ما تخلّص الحلقة اللي قبلها${prev ? ' (' + escH(String((bookLesson(prev) || {}).n || '')) + ')' : ''}.</p>
+          <button class="btn primary full" data-go="course" data-course="${escH(_ck)}" style="margin-top:12px;padding:14px">افتح المسار</button>
+        </div>
+      </div></div>`;
+    }
+  } catch (e) {}
   const L = bookLesson(id);
   if (!L) return `<div class="screen"><div class="md"><p class="h1">الدرس مش موجود</p></div></div>`;
   const panels = bookPanels(id);
@@ -14480,12 +14571,13 @@ function screenBookLesson(id, at) {
     ? (() => {
         /* b252: facade — صورة يوتيوب ثابتة مايلة الإطار بـobject-fit:cover، والـiframe مايتحمّلش
            غير لما المستخدم يدوس. أخف، ومفيش بلاير بيرسم نفسه بمقاس غلط. */
-        const vid = escH(p.video.videoId || '');
+        /* b428: الفيديو بيشتغل جوه شاشة الحلقة بمشغّل متتبَّع — نفس مفتاح البوابة */
+        const vvid = escH(ytId(p.video) || p.video.videoId || '');
         const ttl = escH(p.video.title || '');
-        return `<div class="bvideo bvf" data-bv="${vid}" data-bvtitle="${ttl}">
-          <img src="https://i.ytimg.com/vi/${vid}/hqdefault.jpg" alt="${ttl}" loading="lazy">
-          <button class="bvplay" data-bvplay="${vid}" aria-label="شغّل الفيديو">${ico('play', 26)}</button>
-        </div>`;
+        const vkey = vidKeyOf('bl', id);
+        return `<div class="ytwrap"><div class="ytp" data-yt="${vvid}" data-ytkey="${escH(vkey)}"></div></div>
+          <p class="kbd" style="margin-top:8px;line-height:1.9">${vidGate('bl', id).locked ? 'شوف الفيديو للآخر عشان تفتح باقي الحلقة.' : 'الفيديو اتشاف ✓'}
+          <button class="alink" data-vleg="${escH(vkey)}" style="font-family:inherit;font-size:11.5px;background:none;border:0;color:var(--muted);text-decoration:underline;padding:0">الفيديو مش شغال؟</button></p>`;
       })()
     : bookPanelBody(L, p, exN, id);
   /* b322: آخر خطوة في الحلقة كان زرارها معطّل — ممنوع زرار ميّت في آخر خطوة.
@@ -14523,14 +14615,62 @@ function screenBookLesson(id, at) {
       ${p.kind === 'bank' ? `<div class="bqwrap">${body}</div>` : body}
     </div>
     <div class="bbar">
-      <button class="bbtn ghost" data-blgo="${i - 1}" ${i === 0 ? 'disabled' : ''}>السابق</button>
+      <button class="bbtn ghost" data-blgo="${i - 1}" ${i === 0 ? 'disabled aria-disabled="true"' : ''}>السابق</button>
       ${i >= panels.length - 1
-        ? (_nextId
+        ? (vidGate('bl', id).locked
+          ? `<button class="bbtn primary" disabled aria-disabled="true" data-vgate="1" title="اتفرّج على الفيديو الأول">خلصت</button>`
+          : (_nextId
           ? `<button class="bbtn primary" data-bldone="${escH(id)}" data-bldnext="${escH(_nextId)}">خلصت — الحلقة الجاية</button>`
-          : `<button class="bbtn primary" data-bldone="${escH(id)}">خلصت — رجوع للرئيسية</button>`)
-        : `<button class="bbtn primary" data-blgo="${i + 1}">التالي</button>`}
+          : `<button class="bbtn primary" data-bldone="${escH(id)}">خلصت — رجوع للرئيسية</button>`))
+        : (vidGate('bl', id).locked
+          ? `<button class="bbtn primary" disabled aria-disabled="true" data-vgate="1" title="اتفرّج على الفيديو الأول">التالي</button>`
+          : `<button class="bbtn primary" data-blgo="${i + 1}">التالي</button>`)}
     </div>
   </div></div>`;
+}
+
+/* b428: القفل في نقطة الريندر — مش على الزرار. أي راوت بيعرض درس أو خطوة بيتحاكم هنا
+   قبل ما يترسم، لأن المستخدم بيكتب الهاش بنفسه وبيعدّي الزرار. */
+function routeLessonGate(r) {
+  try {
+    if (!r) return '';
+    const card = (title, msg, btn, go) => `<div class="screen"><div class="md">
+      <button class="backbtn" data-go="skills">${ico('chev', 15)} المهارات</button>
+      <div class="card" style="padding:16px;margin-top:12px">
+        <b style="font-size:16px;display:block">${title}</b>
+        <p class="sub" style="margin-top:8px;line-height:1.9">${msg}</p>
+        <button class="btn primary full" data-go="${escH(go)}" style="margin-top:12px;padding:14px">${btn}</button>
+      </div></div></div>`;
+    /* ١) حلقة كتاب: قفل تسلسلي */
+    const isBookId = (v) => /^(reading|zero|talk|speaking|phonics|writing|grammar)-/.test(String(v || ''));
+    const blId = (r.name === 'bl') ? String(r.id || '')
+      : ((r.name === 'lesson' || r.name === 'lessonrun') && isBookId(r.id)) ? String(r.id) : '';
+    if (blId) {
+      const L = bookLesson(blId);
+      if (L) {
+        const ck = String(L.course_key || L.course || '');
+        if (ck && !blUnlocked(ck, blId)) {
+          const prev = blUnlockAfter(ck, blId);
+          const pn = prev ? (Number((bookLesson(prev) || {}).n) || 0) : 0;
+          const ids = bookCourseLessons(ck);
+          let turn = '';
+          for (let i = 0; i < ids.length; i++) { if (!blDone(ids[i])) { turn = ids[i]; break; } }
+          return card('🔒 الحلقة دي لسه مقفولة',
+            'بتتفتح بعد ما تخلّص الحلقة اللي قبلها' + (pn ? ' (حلقة ' + fmt(pn) + ')' : '') + '.',
+            turn ? 'روح للحلقة اللي عليها الدور' : 'افتح المسار',
+            turn ? ('bl/' + turn + '/0') : ('course/' + ck));
+        }
+      }
+    }
+    /* ٢) خطوة تمرين بعد الفيديو: نفس شرط البوابة */
+    if (r.name === 'lflow') {
+      if (vidGate(r.k, r.id).locked) {
+        return card('🎬 اتفرّج على الفيديو الأول', 'تمرين الدرس بيفتح بعد ما تشوف فيديوه للآخر.',
+          'شوف فيديو الدرس', 'exp/' + String(r.k || '') + '/' + String(r.id || ''));
+      }
+    }
+  } catch (e) {}
+  return '';
 }
 
 /* ================= صفحة التقدم الشاملة: 7 مهارات من سجل الاستخدام الفعلي ================= */
@@ -21360,7 +21500,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.704';
+const APP_VER = '5.705';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21546,8 +21686,10 @@ function renderCore() {
     /* b36: العارض شاشة كاملة — التنقّل السفلي بيختفي (الرجوع بسهم، والسحب بينقل) */
     if (nv) nv.style.display = (route.name === 'sentview' || route.name === 'game') ? 'none' : '';
   } catch (e) {}
-  let html = '';
-  if (route.name === 'home') html = screenHome();
+  /* b428: الحارس المركزي — الدرس المقفول مايتعرضش أصلًا، أيًّا كان الراوت اللي جابه */
+  let html = routeLessonGate(route);
+  if (html) { /* مقفول: الشاشة اللي فوق هي الرد */ }
+  else if (route.name === 'home') html = screenHome();
   else if (route.name === 'test') { if (!RUN || RUN.kind !== 'test' || RUN.u.n !== route.n) RUN = buildTest(UNITS_N[route.n]); html = screenRun(); }
   else if (route.name === 'play') html = gzHub();
   else if (route.name === 'game') html = gzScreen(route.k);
@@ -22113,10 +22255,8 @@ function bind() {
     try { ['gq', 'gqFixed', 'gap', 'ord', 'rd', 'ss', 'ls', 'pairs', 'gqBad', 'gapBad'].forEach((k) => { if (typeof GZD !== 'undefined' && GZD) delete GZD[k]; }); } catch (e) {}
     render();
   }));
-  app.querySelectorAll('[data-gzsec]').forEach((b) => b.addEventListener('click', () => {
-    try { S.wordSec = b.dataset.gzsec === 'zero' ? 'zero' : 'book'; save(); } catch (e) {}
-    render();
-  }));
+  /* b430: أزرار مصدر الألعاب اتشالت — المصدر واحد: workMode من شاشة الكلمات */
+  void 0;
   app.querySelectorAll('[data-zstart]').forEach((b) => b.addEventListener('click', () => {
     const ep = b.dataset.zstart;
     const items = zeroWordList().filter((w) => w.ep === ep);
@@ -22210,6 +22350,8 @@ function bind() {
   const hb = $('#hearBtn'); if (hb) hb.addEventListener('click', () => speak(sayOf(quiz.qs[quiz.i].w)));
   app.querySelectorAll('[data-deck]').forEach((b) => b.addEventListener('click', () => {
     const kind = b.dataset.deck;
+    /* b430: صفحة الأفعال الشاذة اتشالت — أي لينك قديم يرجع لشاشة الكلمات */
+    if (kind === 'irregular') { go('words'); return; }
     const items = kind === 'irregular'
       ? REF.irregular.map((r) => ({ en: r.b, ar: r.ar, pr: r.p + ' · ' + r.pp, say: r.b }))
       : REF.preps.map((r) => ({ en: r.prep, ar: r.ar, pr: r.ex, note: r.exAr, say: r.prep }));
