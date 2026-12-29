@@ -20706,10 +20706,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.626';
+const APP_VER = '5.628';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'ccd75206';
+const BUILD_SHA = '0d84c50e';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -23276,7 +23276,17 @@ try {
 const GAMES = {
   match: { name: 'المطابقة', ico: 'grid', family: 'word', line: '٤ كلمات و٤ معاني مبعترين — دوس الكلمة وبعدها معناها', dur: 'جولة قصيرة', tint: 'violet' },
   rain: { name: 'الكلمات بتنزل', ico: 'bolt', family: 'word', line: 'الكلمة بتنزل من فوق — دوس معناها قبل ما تعدّي الخط الأحمر', dur: 'دقيقتين', tint: 'sky' },
-  boss: { name: 'معركة الزعيم', ico: 'shield', family: 'word', line: 'كل إجابة صح ضربة للزعيم — ٣ قلوب ومعركة', dur: '٥ دقايق', tint: 'rose' }
+  boss: { name: 'معركة الزعيم', ico: 'shield', family: 'word', line: 'كل إجابة صح ضربة للزعيم — ٣ قلوب ومعركة', dur: '٥ دقايق', tint: 'rose' },
+  /* ===== ألعاب المهارات — مفيش كلمة لوحدها في أي سؤال ===== */
+  gq: { name: 'القاعدة بسرعة', ico: 'brain', family: 'skill', skill: 'grammar', line: 'جملة ناقصة و٤ اختيارات — ١٢ ثانية للسؤال', dur: '٣ دقايق', tint: 'violet' },
+  ls: { name: 'اسمع واختار', ico: 'vol', family: 'skill', skill: 'listen', line: 'تسمع الجملة وتختار المكتوب الصح من ٤', dur: '٣ دقايق', tint: 'sky' },
+  ord: { name: 'رتّب الجملة', ico: 'layers', family: 'skill', skill: 'writing', line: 'كلمات مبعترة — دوس بالترتيب الصح في ٤٥ ثانية', dur: '٣ دقايق', tint: 'mint' },
+  rd: { name: 'اقرأ واختار', ico: 'book', family: 'skill', skill: 'reading', line: 'تقرا نص قصير وتختار الجملة اللي فيه', dur: '٣ دقايق', tint: 'amber' },
+  /* ===== ألعاب زيادة ===== */
+  ml: { name: 'الكلمة الناقصة', ico: 'grid', family: 'word', line: 'حرفين ناقصين — دوّر عليهم من شبكة الحروف', dur: 'دقيقتين', tint: 'violet' },
+  ph: { name: 'صيّاد الأزواج', ico: 'layers', family: 'word', line: '٨ كروت مقلوبة — لمّ ٤ أزواج في ٦٠ ثانية', dur: 'دقيقة', tint: 'mint' },
+  ss: { name: 'الأصوات المتشابهة', ico: 'vol', family: 'skill', skill: 'pron', line: 'تسمع كلمة وتختار المكتوب الصح من ٤', dur: 'دقيقتين', tint: 'sky' },
+  sg: { name: 'الجملة الناقصة', ico: 'brain', family: 'skill', skill: 'grammar', line: 'جملة فيها فراغ و٤ اختيارات — ١٢ ثانية', dur: '٣ دقايق', tint: 'rose' }
 };
 function gameFamily(k) { return (GAMES[k] && GAMES[k].family) || 'word'; }
 function gzIco(n, sz) { return (typeof IC !== 'undefined' && IC[n]) ? IC[n] : ico(n, sz || 22); }
@@ -23587,20 +23597,25 @@ function gzHub() {
       <b style="font-size:13.5px">قبل أول جولة</b>
       <p class="sub" style="margin-top:4px">لسه بدأت ${cnt(started, 'word')} بس. اللعبة هتبدأ بتعليم سريع لـ${cnt(4, 'word')} من وحدتك الأولى، وبعدها الجولة تبدأ.</p>
     </div>` : ''}
-    <div class="gzlist">
-      ${Object.keys(GAMES).map((k) => {
-        const g = GAMES[k];
-        return `<button class="gcard t-${g.tint}" data-go="game/${k}">
-          <span class="gico">${gzIco(g.ico)}</span>
-          <span class="gmain">
-            <b>${g.name}</b>
-            <span class="sub">${g.line}</span>
-            <span class="gmeta"><span class="kbd">${g.dur}</span><span class="kbd">أحسن نتيجة ${best(k)}</span></span>
-          </span>
-          <span class="gchev">${IC.back}</span>
-        </button>`;
-      }).join('')}
-    </div>
+    ${['word', 'skill'].map((fam) => {
+      const keys = Object.keys(GAMES).filter((k) => gameFamily(k) === fam);
+      if (!keys.length) return '';
+      return `<div class="sect" style="margin:16px 0 8px"><span class="st">${fam === 'word' ? 'ألعاب الكلمات' : 'ألعاب المهارات'}</span><span class="kbd">${fam === 'word' ? 'كلمات' : 'قواعد · استماع · كتابة · قراءة'}</span></div>
+      <div class="gzlist">
+        ${keys.map((k) => {
+          const g = GAMES[k];
+          return `<button class="gcard t-${g.tint}" data-go="game/${k}">
+            <span class="gico">${gzIco(g.ico)}</span>
+            <span class="gmain">
+              <b>${g.name}</b>
+              <span class="sub">${g.line}</span>
+              <span class="gmeta"><span class="kbd">${g.dur}</span><span class="kbd">أحسن نتيجة ${best(k)}</span></span>
+            </span>
+            <span class="gchev">${IC.back}</span>
+          </button>`;
+        }).join('')}
+      </div>`;
+    }).join('')}
     <div class="card gzfoot">
       <b style="font-size:13px">الكلمات اللي بتلعب بيها</b>
       <p class="sub" style="margin-top:4px">${cnt(pool, 'word')} في القسم اللي مختاره. الإجابة بتتسجل في نفس تقدمك: النقاط، الستريك، ودفتر الأخطاء — والغلط بيرجعلك في المراجعة.</p>
@@ -23673,6 +23688,11 @@ function gzBegin() {
   if (!GZ) return;
   if (GZ.k === 'match') gzMatchInit();
   else if (GZ.k === 'rain') gzRainInit();
+  else if (GZ.k === 'ml') gzMissingInit();
+  else if (GZ.k === 'ph') gzPairsInit();
+  else if (GZ.k === 'ss') gzSoundsInit();
+  else if (GZ.k === 'sg') gzGapInit();
+  else if (gameFamily(GZ.k) === 'skill') gzSkillInit();
   else gzBossInit();
 }
 /* خد الكلمة الجاية من غير تكرار */
@@ -24147,6 +24167,403 @@ function gzBossAnswer(ok, said, btn, timeout) {
   gzBossHud();
   if (GZ.hearts <= 0) { setTimeout(() => gzEnd('الزعيم غلبك', 'خدت ' + fmt(GZ.maxhp - GZ.hp) + ' من ' + fmt(GZ.maxhp) + ' — جرّب تاني.', GZ.score), 900); return; }
   setTimeout(() => { if (GZ && !GZ.over) gzBossNext(); }, 900);
+}
+
+/* ================= b352: مصادر بنود المهارات (من بيانات الحلقات، بدون موديل) ================= */
+const GZD = { gq: null, ord: null, rd: null, ls: {} };
+function gzBookExercises(pred) {
+  const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
+  const out = [];
+  Object.keys(BL).sort().forEach((lid) => {
+    const L = BL[lid] || {};
+    if (pred && !pred(L, lid)) return;
+    ((L.exercises || [])).forEach((ex) => {
+      ((ex.items || [])).forEach((it) => {
+        const q = String((it && it.q) || '').trim();
+        const opts = ((it && it.options) || []).filter((x) => String(x == null ? '' : x).trim());
+        const ans = String((it && it.answer) == null ? '' : it.answer).trim();
+        if (!q || opts.length < 2 || !ans) return;
+        out.push({ q: q, opts: opts.slice(0, 6), ans: ans, ep: lid, n: Number(L.n) || 0 });
+      });
+    });
+  });
+  return out;
+}
+function gzGrammarItems() {
+  if (!GZD.gq) GZD.gq = gzBookExercises((L) => String(L.course_key || '') === 'grammar');
+  return GZD.gq;
+}
+function gzGapItems() {
+  /* أي بند فيه فراغ (___ أو .....) وإجابة — القاعدة في سياق */
+  if (!GZD.gap) {
+    const all = gzBookExercises();
+    GZD.gap = all.filter((x) => /_{2,}|\.{3,}|…/.test(x.q));
+    if (GZD.gap.length < 8) GZD.gap = all;
+  }
+  return GZD.gap;
+}
+function gzOrderItems() {
+  if (!GZD.ord) {
+    const list = (typeof bookSentList === 'function') ? bookSentList() : [];
+    GZD.ord = list.filter((x) => {
+      const w = String(x.en || '').split(/\s+/).filter(Boolean);
+      return w.length >= 4 && w.length <= 9 && /[A-Za-z]/.test(x.en);
+    });
+  }
+  return GZD.ord;
+}
+function gzReadItems() {
+  if (!GZD.rd) {
+    const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
+    const out = [];
+    Object.keys(BL).sort().forEach((lid) => {
+      const L = BL[lid] || {};
+      const st = L.story;
+      let txt = '';
+      if (st && typeof st === 'object') txt = Object.keys(st).sort((a, b) => Number(a) - Number(b)).map((k) => String(st[k] || '')).join(' ');
+      else if (typeof st === 'string') txt = st;
+      txt = String(txt || '').replace(/\s+/g, ' ').trim();
+      if (txt.length < 120) return;
+      out.push({ id: lid, n: Number(L.n) || 0, text: txt });
+    });
+    GZD.rd = out;
+  }
+  return GZD.rd;
+}
+function gzSkillPool(k) {
+  const g = GAMES[k] || {};
+  if (k === 'gq') return gzGrammarItems();
+  if (k === 'ord') return gzOrderItems();
+  if (k === 'rd') return gzReadItems();
+  if (k === 'ls') return gameSentencePool();
+  return [];
+}
+function gameSentencePool(sec) {
+  const S1 = gameSec(sec);
+  const key = S1;
+  if (GZD.ls[key]) return GZD.ls[key];
+  let list = [];
+  try {
+    if (S1 === 'zero') {
+      list = (typeof bookSentList === 'function' ? bookSentList() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, ep: x.ep, src: 'من الكتاب' }));
+      if (list.length < 8) list = (typeof sentFlat === 'function' ? sentFlat() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, u: x.u, src: 'من المنصة' }));
+    } else {
+      list = (typeof bookSentList === 'function' ? bookSentList() : []).map((x) => ({ id: x.id, en: x.en, ar: x.ar, ep: x.ep, src: 'من الكتاب' }));
+    }
+  } catch (e) { list = []; }
+  const seen = {}, out = [];
+  list.forEach((x) => {
+    const en = String(x.en || '').trim();
+    const wn = en.split(/\s+/).length;
+    /* جملة واحدة قصيرة بس — النص الطويل مش خيار في لعبة استماع */
+    if (!en || wn < 3 || wn > 12 || en.length > 70 || /[“”"]/.test(en)) return;
+    const k2 = en.toLowerCase();
+    if (seen[k2]) return;
+    seen[k2] = 1;
+    out.push(x);
+  });
+  GZD.ls[key] = out;
+  return out;
+}
+
+/* ================= ألعاب المهارات: الهيكل المشترك ================= */
+const GZ_SK = { gq: { hearts: 3, secs: 12 }, ord: { hearts: 3, secs: 45 }, rd: { hearts: 3, secs: 90 }, ls: { hearts: 3, secs: 12 } };
+function gzSkillInit() {
+  const k = GZ.k;
+  const conf = GZ_SK[k] || GZ_SK.gq;
+  GZ.hearts = conf.hearts; GZ.qn = 0; GZ.combo = 0; GZ.qend = 0; GZ.answered = false; GZ.cur = null;
+  const pool = gzSkillPool(k);
+  if (pool.length < 4) {
+    gzBody(`<div class="gzq gzdone">
+      <p class="h1" style="text-align:center">اللعبة دي لسه مقفولة</p>
+      <p class="sub" style="text-align:center;margin-top:6px">لسه مخلصتش حلقة فيها تدريبات من النوع ده — البنود اللي في الحلقات اللي فتحتها مش كفاية.</p>
+      <button class="btn primary full" data-go="skills" style="margin-top:14px">افتح المهارات</button>
+    </div>`);
+    return;
+  }
+  gzBody(`<div class="gboss">
+    <div class="gbosshead"><span class="gzbossico">${gzIco((GAMES[k] || {}).ico || 'brain')}</span><b>${(GAMES[k] || {}).name || ''}</b><span class="kbd" id="gzhptxt"></span></div>
+    <div class="gqtimer"><i id="gqbar"></i></div>
+  </div>
+  <div id="gqbody"></div>`);
+  gzSkillNext();
+  GZ_T = setInterval(() => { if (GZ && GZ.k === k && !GZ.over) gzSkillTick(); }, 200);
+}
+function gzSkillHud() {
+  gzHud(`<span class="gzhearts">${Array.from({ length: (GZ_SK[GZ.k] || GZ_SK.gq).hearts }).map((x, i) => `<i class="${i < GZ.hearts ? 'on' : ''}">${IC.heart || ''}</i>`).join('')}</span><span class="kbd">${fmt(GZ.score)} نقطة</span>${GZ.combo > 1 ? `<span class="chip">×${arDigits(fmt(GZ.combo))}</span>` : ''}`);
+}
+function gzSkillTick() {
+  if (!GZ || !GZ.qend) return;
+  const secs = (GZ_SK[GZ.k] || GZ_SK.gq).secs;
+  const left = Math.max(0, GZ.qend - Date.now());
+  const bar = document.getElementById('gqbar');
+  if (bar) bar.style.width = Math.round((left / (secs * 1000)) * 100) + '%';
+  const t = document.getElementById('gzhptxt');
+  if (t) t.textContent = arDigits(String(Math.ceil(left / 1000))) + ' ث';
+  if (left <= 0) gzSkillAnswer(false, '', null, true);
+}
+function gzSkillNext() {
+  if (!GZ || GZ.over) return;
+  const k = GZ.k;
+  const pool = gzSkillPool(k);
+  let box = document.getElementById('gqbody');
+  if (!box) { /* b354: حاوية اختفت (رندر جديد) — نعيد بناء الهيكل بدل شاشة فاضية */
+    if (!GZ.rebuilt) { GZ.rebuilt = 1; try { gzSkillInit(); } catch (e) {} }
+    return;
+  }
+  if (!pool.length) return;
+  if (GZ.i == null || GZ.i >= pool.length) { GZ.i = 0; }
+  const it = pool[GZ.i++];
+  GZ.cur = it;
+  GZ.answered = false;
+  GZ.qn++;
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  if (k === 'gq') {
+    const opts = shuffle([it.ans].concat(shuffle(it.opts.filter((o) => String(o).trim() !== it.ans)).slice(0, 3)));
+    box.innerHTML = `<div class="gzq">
+      <p class="sub" style="text-align:center;margin-bottom:10px">${esc(it.q)}</p>
+      <div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}">${esc(o)}</button>`).join('')}</div>
+    </div>`;
+    box.querySelectorAll('[data-gzopt]').forEach((b) => b.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(String(b.textContent).trim() === String(it.ans).trim(), b.textContent, b); }));
+  } else if (k === 'ls') {
+    const opts = shuffle([it].concat(shuffle(pool.filter((x) => x.id !== it.id)).slice(0, 3)));
+    box.innerHTML = `<div class="gzq">
+      <button class="btn primary full" id="gzsay2" style="margin-bottom:10px">${ico('vol', 18)} اسمع الجملة</button>
+      <div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}" dir="ltr" style="direction:ltr;text-align:left;unicode-bidi:isolate">${esc(o.en)}</button>`).join('')}</div>
+    </div>`;
+    const say = () => { try { speak(it.en); } catch (e) {} };
+    say();
+    const b2 = document.getElementById('gzsay2');
+    if (b2) b2.addEventListener('click', say);
+    box.querySelectorAll('[data-gzopt]').forEach((b) => b.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(b.getAttribute('data-gzopt') !== '' && String(b.textContent).trim() === String(it.en).trim(), b.textContent, b); }));
+  } else if (k === 'ord') {
+    const words = String(it.en).replace(/[.؟!?]+$/, '').split(/\s+/).filter(Boolean);
+    const mixed = shuffle(words.slice());
+    GZ.build = [];
+    box.innerHTML = `<div class="gzq">
+      <p class="sub" style="text-align:center;margin-bottom:6px">رتّب الكلمات — الجملة تبدأ بحرف كبير</p>
+      <div class="gorder" id="gorder" dir="ltr"></div>
+      <div class="gtiles2" id="gtiles2">${mixed.map((w, i) => `<button class="gtile2" data-gzw="${i}">${esc(w)}</button>`).join('')}</div>
+    </div>`;
+    const draw = () => {
+      const o = document.getElementById('gorder');
+      if (o) o.textContent = GZ.build.join(' ');
+      const t = document.getElementById('gtiles2');
+      if (t) t.querySelectorAll('[data-gzw]').forEach((b) => { b.disabled = GZ.build.indexOf(b.textContent) >= 0; b.style.opacity = b.disabled ? '.35' : '1'; });
+      if (GZ.build.length === words.length) gzSkillAnswer(GZ.build.join(' ') === words.join(' '), GZ.build.join(' '), null);
+    };
+    box.querySelectorAll('[data-gzw]').forEach((b) => b.addEventListener('click', () => { if (!GZ.answered) { GZ.build.push(b.textContent); draw(); } }));
+    GZ.reset = () => { GZ.build = []; draw(); };
+  } else if (k === 'rd') {
+    /* b354: سؤال فهم حقيقي من readingq.json (٢٤ قصة × ٣ أسئلة) */
+    const rqMap = (typeof RQ !== 'undefined' && RQ) ? RQ : null;
+    const qs = (rqMap && rqMap[it.id]) || [];
+    if (!qs.length) {
+      box.innerHTML = `<div class="gzq gzdone"><p class="h1" style="text-align:center">الحلقة دي لسه من غير أسئلة</p>
+        <p class="sub" style="text-align:center;margin-top:6px">${String(it.id || '')} — النص موجود بس مفيش أسئلة فهم ليه.</p>
+        <button class="btn primary full" data-go="skills" style="margin-top:12px">افتح المهارات</button></div>`;
+      return;
+    }
+    const q = qs[Math.floor(Math.random() * qs.length)];
+    const ai = Math.max(0, Math.min(q.options.length - 1, Number(q.a) || 0));
+    const right = String(q.options[ai]);
+    const opts = shuffle(q.options.map((o, i) => ({ t: String(o), ok: i === ai })));
+    GZ.cur = Object.assign({}, it, { right: right, q: q });
+    box.innerHTML = `<div class="gzq">
+      <div class="card" style="padding:12px;max-height:170px;overflow:auto"><p class="sub" dir="ltr" style="direction:ltr;text-align:left;unicode-bidi:isolate;line-height:1.8">${esc(String(it.text).slice(0, 700))}</p></div>
+      <p class="sub" style="margin:10px 0 6px;font-weight:800" dir="ltr">${esc(q.q)}</p>
+      <div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}" dir="ltr" style="direction:ltr;text-align:left;unicode-bidi:isolate">${esc(o.t)}</button>`).join('')}</div>
+    </div>`;
+    box.querySelectorAll('[data-gzopt]').forEach((b, i) => b.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(!!opts[i].ok, b.textContent, b); }));
+  }
+  GZ.qend = Date.now() + ((GZ_SK[k] || GZ_SK.gq).secs * 1000);
+  gzSkillHud();
+}
+function gzSkillAnswer(ok, said, btn, timeout) {
+  if (!GZ || GZ.answered || GZ.over) return;
+  GZ.answered = true;
+  GZ.qend = 0;
+  const g = GAMES[GZ.k] || {};
+  if (ok) {
+    GZ.combo++; GZ.bestCombo = Math.max(GZ.bestCombo, GZ.combo); GZ.ok++;
+    GZ.score += 10 + Math.min(10, (GZ.combo - 1) * 2);
+    try { skHit(g.skill || 'grammar', true); } catch (e) {}
+    try { addStudy(1); addXp(4); } catch (e) {}
+    gzSnd('ok'); try { haptic(10); } catch (e) {}
+    if (btn) btn.classList.add('good');
+  } else {
+    GZ.combo = 0; GZ.bad++; GZ.hearts--;
+    try { skHit(g.skill || 'grammar', false); } catch (e) {}
+    try { addStudy(1); } catch (e) {}
+    gzSnd('no'); try { haptic([16, 40, 16]); } catch (e) {}
+    if (btn) btn.classList.add('bad');
+    /* الصح بيتعلّم */
+    try {
+      const cur = GZ.cur || {};
+      const right = GZ.k === 'gq' ? cur.ans : GZ.k === 'ls' ? cur.en : GZ.k === 'rd' ? cur.right : (cur.en || '');
+      Array.from(document.querySelectorAll('[data-gzopt]')).forEach((b) => { if (String(b.textContent).trim() === String(right).trim()) b.classList.add('good'); });
+      if (GZ.k === 'ord' && cur.en) toast('الجملة: ' + String(cur.en).slice(0, 70));
+    } catch (e) {}
+  }
+  gzSkillHud();
+  if (GZ.hearts <= 0) { setTimeout(() => gzEnd('خلصت القلوب', 'جرّب تاني — كل جولة أسئلة جديدة.', GZ.score), 700); return; }
+  setTimeout(() => { if (GZ && !GZ.over) gzSkillNext(); }, ok ? 420 : 1000);
+}
+
+/* ================= b353: الألعاب الزيادة ================= */
+/* ١) الكلمة الناقصة: حرفين مخفيين وشبكة ١٢ حرف */
+function gzMissingInit() {
+  GZ.hearts = 3; GZ.qn = 0; GZ.combo = 0; GZ.answered = false; GZ.qend = 0;
+  gzBody(`<div class="gboss"><div class="gbosshead"><span class="gzbossico">${gzIco('grid')}</span><b>الكلمة الناقصة</b><span class="kbd" id="gzhptxt"></span></div><div class="gqtimer"><i id="gqbar"></i></div></div><div id="gqbody"></div>`);
+  gzMissingNext();
+  GZ_T = setInterval(() => { if (GZ && GZ.k === 'ml' && !GZ.over) gzSkillTick(); }, 200);
+}
+function gzMissingNext() {
+  if (!GZ || GZ.over) return;
+  const pool = gameWordPool().filter((w) => /^[A-Za-z]{4,12}$/.test(String(w.en || '').trim()));
+  if (!pool.length) { gzEnd('مفيش كلمات', 'القسم ده مفيهوش كلمات مفردة كفاية.', GZ.score); return; }
+  const w = pool[Math.floor(Math.random() * pool.length)];
+  const word = String(w.en).toLowerCase();
+  const idx = [];
+  while (idx.length < 2) { const i = 1 + Math.floor(Math.random() * (word.length - 2)); if (idx.indexOf(i) < 0) idx.push(i); }
+  idx.sort((a, b) => a - b);
+  GZ.cur = Object.assign({}, w, { word: word, idx: idx, typed: [] });
+  const shown = word.split('').map((ch, i) => (idx.indexOf(i) >= 0 ? '_' : ch)).join(' ');
+  const alpha = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  const fill = shuffle(alpha.filter((c) => word.indexOf(c) < 0)).slice(0, 10);
+  const grid = shuffle(idx.map((i) => word[i]).concat(fill));
+  const box = document.getElementById('gqbody');
+  if (!box) return;
+  box.innerHTML = `<div class="gzq">
+    <p class="sub" style="text-align:center;margin-bottom:4px">${String(w.ar || '')}</p>
+    <div class="gorder" id="gmiss" style="font-size:24px;letter-spacing:3px">${shown}</div>
+    <div class="gtiles2" id="gmissgrid">${grid.map((c, i) => `<button class="gtile2" data-gzL="${i}">${c}</button>`).join('')}</div>
+  </div>`;
+  const draw = () => {
+    const el = document.getElementById('gmiss');
+    if (el) el.textContent = word.split('').map((ch, i) => (idx.indexOf(i) >= 0 ? (GZ.cur.typed[idx.indexOf(i)] || '_') : ch)).join(' ');
+    if (GZ.cur.typed.length === idx.length) {
+      const ok = GZ.cur.typed.join('') === idx.map((i) => word[i]).join('');
+      gzSkillAnswer(ok, word, null);
+    }
+  };
+  box.querySelectorAll('[data-gzL]').forEach((b) => b.addEventListener('click', () => {
+    if (!GZ.answered) { GZ.cur.typed.push(b.textContent); draw(); }
+  }));
+  GZ.qend = Date.now() + 30000;
+  gzSkillHud();
+}
+/* ٢) صيّاد الأزواج: ٨ كروت مقلوبة، ٤ أزواج، ٦٠ ثانية */
+function gzPairsInit() {
+  GZ.hearts = 3; GZ.qn = 0; GZ.combo = 0; GZ.answered = false; GZ.qend = Date.now() + 60000; GZ.open = []; GZ.done = {};
+  gzBody(`<div class="gboss"><div class="gbosshead"><span class="gzbossico">${gzIco('layers')}</span><b>صيّاد الأزواج</b><span class="kbd" id="gzhptxt"></span></div><div class="gqtimer"><i id="gqbar"></i></div></div><div id="gqbody"></div>`);
+  const pool = gameWordPool();
+  const four = shuffle(pool.slice()).slice(0, 4);
+  const cards = [];
+  four.forEach((w) => { cards.push({ id: w.id, side: 'en', text: w.en, w }); cards.push({ id: w.id, side: 'ar', text: w.ar, w }); });
+  GZ.cards = shuffle(cards);
+  const box = document.getElementById('gqbody');
+  if (box) box.innerHTML = `<div class="gzq"><p class="sub" style="text-align:center;margin-bottom:8px">لمّ ٤ أزواج — الكلمة ومعناها</p>
+    <div class="gtiles">${GZ.cards.map((c, i) => `<button class="gtile" data-gzc="${i}" data-face="down"><span class="gcardface">؟</span></button>`).join('')}</div></div>`;
+  box.querySelectorAll('[data-gzc]').forEach((b) => b.addEventListener('click', () => gzPairsPick(+b.getAttribute('data-gzc'), b)));
+  GZ_T = setInterval(() => { if (!GZ || GZ.k !== 'ph' || GZ.over) return; const left = Math.max(0, GZ.qend - Date.now()); const bar = document.getElementById('gqbar'); if (bar) bar.style.width = Math.round((left / 60000) * 100) + '%'; const t = document.getElementById('gzhptxt'); if (t) t.textContent = arDigits(String(Math.ceil(left / 1000))) + ' ث'; if (left <= 0) gzEnd('خلص الوقت', 'لمّيت ' + fmt(Object.keys(GZ.done).length) + ' من ٤ أزواج.', GZ.score); }, 200);
+  gzSkillHud();
+}
+function gzPairsPick(i, btn) {
+  if (!GZ || GZ.answered || GZ.over) return;
+  const c = GZ.cards[i];
+  if (!c || GZ.done[c.id] || btn.getAttribute('data-face') === 'up') return;
+  btn.setAttribute('data-face', 'up');
+  btn.innerHTML = `<span class="gcardface ${c.side === 'en' ? 'en' : ''}" ${c.side === 'en' ? 'dir="ltr"' : ''}>${String(c.text).slice(0, 22)}</span>`;
+  GZ.open.push({ i: i, c: c, btn: btn });
+  if (GZ.open.length < 2) return;
+  const [a, b] = GZ.open;
+  GZ.open = [];
+  const same = a.c.id === b.c.id && a.c.side !== b.c.side;
+  GZ.answered = true;
+  setTimeout(() => {
+    if (!GZ || GZ.over) return;
+    if (same) {
+      GZ.done[a.c.id] = 1; GZ.combo++; GZ.ok++; GZ.score += 15;
+      a.btn.classList.add('good'); b.btn.classList.add('good');
+      try { gzOk(a.c.w, 'recall'); } catch (e) {}
+      gzSnd('ok');
+      if (Object.keys(GZ.done).length >= 4) { gzEnd('لمّيت الأربعة', 'كل الأزواج في الوقت.', GZ.score + 20); return; }
+    } else {
+      GZ.combo = 0; GZ.bad++; GZ.score = Math.max(0, GZ.score - 2);
+      a.btn.setAttribute('data-face', 'down'); b.btn.setAttribute('data-face', 'down');
+      a.btn.innerHTML = '<span class="gcardface">؟</span>'; b.btn.innerHTML = '<span class="gcardface">؟</span>';
+      gzSnd('no');
+    }
+    GZ.answered = false;
+    gzSkillHud();
+  }, same ? 320 : 620);
+}
+/* ٣) الأصوات المتشابهة: تسمع كلمة وتختار من ٤ */
+function gzSoundsInit() {
+  GZ.hearts = 3; GZ.qn = 0; GZ.combo = 0; GZ.answered = false; GZ.qend = 0;
+  gzBody(`<div class="gboss"><div class="gbosshead"><span class="gzbossico">${gzIco('vol')}</span><b>الأصوات المتشابهة</b><span class="kbd" id="gzhptxt"></span></div><div class="gqtimer"><i id="gqbar"></i></div></div><div id="gqbody"></div>`);
+  gzSoundsNext();
+  GZ_T = setInterval(() => { if (GZ && GZ.k === 'ss' && !GZ.over) gzSkillTick(); }, 200);
+}
+function gzPhonicsWords() {
+  if (GZD.ss) return GZD.ss;
+  const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
+  const out = [];
+  Object.keys(BL).filter((id) => String((BL[id] || {}).course_key) === 'phonics').forEach((id) => {
+    ((BL[id].words || [])).forEach((w) => {
+      const en = String((w && w.en) || '').trim();
+      if (!en || /[\u0600-\u06FF]/.test(en) || en.split(/\s+/).length > 2) return;
+      out.push({ id: 'ph:' + id + ':' + en, en: en, ar: String((w && w.ar) || ''), pr: String((w && w.sound) || ''), t: 'phonics' });
+    });
+  });
+  GZD.ss = out;
+  return out;
+}
+function gzSoundsNext() {
+  if (!GZ || GZ.over) return;
+  const pool = gzPhonicsWords();
+  if (pool.length < 4) { gzEnd('مفيش كلمات', 'كورس الأصوات مش فيه كلمات كفاية.', GZ.score); return; }
+  const w = pool[Math.floor(Math.random() * pool.length)];
+  const opts = shuffle([w].concat(shuffle(pool.filter((x) => x.en !== w.en)).slice(0, 3)));
+  GZ.cur = w;
+  const box = document.getElementById('gqbody');
+  if (!box) return;
+  box.innerHTML = `<div class="gzq">
+    <button class="btn primary full" id="gzsay3" style="margin-bottom:10px">${ico('vol', 18)} اسمع الكلمة</button>
+    <div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}" dir="ltr" style="direction:ltr;text-align:left;unicode-bidi:isolate">${String(o.en)}</button>`).join('')}</div>
+  </div>`;
+  const say = () => { try { speak(w.en); } catch (e) {} };
+  say();
+  const b = document.getElementById('gzsay3');
+  if (b) b.addEventListener('click', say);
+  box.querySelectorAll('[data-gzopt]').forEach((x) => x.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(String(x.textContent).trim() === w.en, x.textContent, x); }));
+  GZ.qend = Date.now() + 15000;
+  gzSkillHud();
+}
+/* ٤) الجملة الناقصة: أي بند فيه فراغ وإجابة */
+function gzGapInit() {
+  GZ.hearts = 3; GZ.qn = 0; GZ.combo = 0; GZ.answered = false; GZ.qend = 0;
+  gzBody(`<div class="gboss"><div class="gbosshead"><span class="gzbossico">${gzIco('brain')}</span><b>الجملة الناقصة</b><span class="kbd" id="gzhptxt"></span></div><div class="gqtimer"><i id="gqbar"></i></div></div><div id="gqbody"></div>`);
+  gzGapNext();
+  GZ_T = setInterval(() => { if (GZ && GZ.k === 'sg' && !GZ.over) gzSkillTick(); }, 200);
+}
+function gzGapNext() {
+  if (!GZ || GZ.over) return;
+  const pool = gzGapItems();
+  if (pool.length < 4) { gzEnd('مفيش بنود', 'الحلقات اللي فتحتها مش فيها جمل بفراغات كفاية.', GZ.score); return; }
+  const it = pool[Math.floor(Math.random() * pool.length)];
+  GZ.cur = it;
+  const opts = shuffle([it.ans].concat(shuffle(it.opts.filter((o) => String(o).trim() !== it.ans)).slice(0, 3)));
+  const box = document.getElementById('gqbody');
+  if (!box) return;
+  box.innerHTML = `<div class="gzq">
+    <p class="sub" style="text-align:center;margin-bottom:10px">${String(it.q).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</p>
+    <div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}">${String(o)}</button>`).join('')}</div>
+  </div>`;
+  box.querySelectorAll('[data-gzopt]').forEach((b) => b.addEventListener('click', () => { if (!GZ.answered) gzSkillAnswer(String(b.textContent).trim() === String(it.ans).trim(), b.textContent, b); }));
+  GZ.qend = Date.now() + 12000;
+  gzSkillHud();
 }
 
 /* ---------- ربط الشاشة بالجولة ---------- */

@@ -1,0 +1,770 @@
+{
+ "reading-1": [
+  {
+   "q": "What does Mike cook?",
+   "options": [
+    "A salad",
+    "An omelet",
+    "A cake",
+    "Some soup"
+   ],
+   "a": 1
+  },
+  {
+   "q": "How long does Mike cook the mix in the pan?",
+   "options": [
+    "Two hours",
+    "Five minutes",
+    "Ten minutes",
+    "Two minutes"
+   ],
+   "a": 3
+  },
+  {
+   "q": "How does Mike feel about making omelets?",
+   "options": [
+    "He thinks it is fun",
+    "He thinks it is hard",
+    "He thinks it is boring",
+    "He thinks it is dangerous"
+   ],
+   "a": 0
+  }
+ ],
+ "reading-2": [
+  {
+   "q": "What do people and animals both need?",
+   "options": [
+    "Books and games",
+    "Money and cars",
+    "Food and water",
+    "Houses and beds"
+   ],
+   "a": 2
+  },
+  {
+   "q": "What can many animals do that people cannot?",
+   "options": [
+    "Get hungry",
+    "Live all alone",
+    "Drink water",
+    "Eat food"
+   ],
+   "a": 1
+  },
+  {
+   "q": "What happens to people when they have no friends or family?",
+   "options": [
+    "They are hungry",
+    "They are tired",
+    "They are happy",
+    "They are unhappy"
+   ],
+   "a": 3
+  }
+ ],
+ "reading-3": [
+  {
+   "q": "Why is it hard for people to live on the moon?",
+   "options": [
+    "It has no air or water",
+    "It is too hot",
+    "It is too far away",
+    "There are no houses there"
+   ],
+   "a": 0
+  },
+  {
+   "q": "What do some scientists plan to do?",
+   "options": [
+    "Build a very big rocket",
+    "Take water to the moon",
+    "Make special buildings on the moon",
+    "Move to the moon now"
+   ],
+   "a": 2
+  },
+  {
+   "q": "How does Josie feel about living on the moon one day?",
+   "options": [
+    "She is afraid of it",
+    "She wants to try it",
+    "She thinks it is boring",
+    "She does not believe it"
+   ],
+   "a": 1
+  }
+ ],
+ "reading-4": [
+  {
+   "q": "When is Groundhog Day?",
+   "options": [
+    "On February 12th",
+    "On the first day of spring",
+    "Every Sunday",
+    "On February 2nd"
+   ],
+   "a": 3
+  },
+  {
+   "q": "What does it mean when Phil stays outside?",
+   "options": [
+    "Spring is coming soon",
+    "Spring is far away",
+    "Winter is coming",
+    "It will rain"
+   ],
+   "a": 0
+  },
+  {
+   "q": "What do people do on Groundhog Day?",
+   "options": [
+    "They catch a groundhog",
+    "They cook for a groundhog",
+    "They watch a groundhog",
+    "They sleep all day"
+   ],
+   "a": 2
+  }
+ ],
+ "reading-5": [
+  {
+   "q": "What did Joy's mom ask her to buy?",
+   "options": [
+    "Fruit for juice",
+    "Vegetables for salad",
+    "Bread for breakfast",
+    "Meat for dinner"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Where did Joy and her parents go?",
+   "options": [
+    "To a supermarket",
+    "To a restaurant",
+    "To a farm",
+    "To the farmer's market"
+   ],
+   "a": 3
+  },
+  {
+   "q": "How did Joy feel about the market?",
+   "options": [
+    "She loved it",
+    "She was bored",
+    "She was angry",
+    "She was tired"
+   ],
+   "a": 0
+  }
+ ],
+ "reading-6": [
+  {
+   "q": "Who went to the baseball game?",
+   "options": [
+    "The writer and his mom",
+    "The writer and his friend",
+    "The writer and his dad",
+    "The writer alone"
+   ],
+   "a": 2
+  },
+  {
+   "q": "What did the writer catch?",
+   "options": [
+    "A bat",
+    "The ball",
+    "A cap",
+    "A glove"
+   ],
+   "a": 1
+  },
+  {
+   "q": "What does the writer think about baseball now?",
+   "options": [
+    "He still thinks it is boring",
+    "He thinks it is too hard",
+    "He does not like it",
+    "He thinks it is exciting"
+   ],
+   "a": 3
+  }
+ ],
+ "reading-7": [
+  {
+   "q": "What was Reza doing at the start of the story?",
+   "options": [
+    "His math homework",
+    "His art homework",
+    "A drawing of a face",
+    "Reading a book about art"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Why does grandma say Reza needs to study lines?",
+   "options": [
+    "Because math is important",
+    "Because artists are famous",
+    "Because everything you draw has lines",
+    "Because his teacher said so"
+   ],
+   "a": 2
+  },
+  {
+   "q": "What does grandma want Reza to understand?",
+   "options": [
+    "Math is boring",
+    "Art and lines are connected",
+    "Artists do not need math",
+    "He should stop drawing"
+   ],
+   "a": 1
+  }
+ ],
+ "reading-8": [
+  {
+   "q": "What did Mila make?",
+   "options": [
+    "A paper hat",
+    "A cat face",
+    "A drawing of a nose",
+    "A panda face"
+   ],
+   "a": 3
+  },
+  {
+   "q": "What did Mila use to make the two circles?",
+   "options": [
+    "Scissors",
+    "A pen",
+    "Glue",
+    "Paper"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Where did Mila put the plate at the end?",
+   "options": [
+    "On the wall",
+    "In her bag",
+    "Over her face",
+    "Under the table"
+   ],
+   "a": 2
+  }
+ ],
+ "reading-10": [
+  {
+   "q": "What did Leo name his pet?",
+   "options": [
+    "Leo",
+    "Tad",
+    "Frog",
+    "Bowl"
+   ],
+   "a": 1
+  },
+  {
+   "q": "What happened to Tad's tail?",
+   "options": [
+    "It became longer",
+    "It fell off in the water",
+    "It turned green",
+    "It became shorter"
+   ],
+   "a": 3
+  },
+  {
+   "q": "Why did Leo name his pet Tad?",
+   "options": [
+    "Because he was a tadpole",
+    "Because he was a frog",
+    "Because he was very small",
+    "Because Leo liked the name"
+   ],
+   "a": 0
+  }
+ ],
+ "reading-11": [
+  {
+   "q": "What should you do when a fire happens?",
+   "options": [
+    "Hide in a room",
+    "Use the elevator",
+    "Stay low and crawl",
+    "Open all the doors"
+   ],
+   "a": 2
+  },
+  {
+   "q": "What should you use to go down in a fire?",
+   "options": [
+    "The elevator",
+    "The stairs",
+    "A window",
+    "The roof"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Why should you not open a hot door?",
+   "options": [
+    "The door is too heavy",
+    "The door is very old",
+    "It is very cold outside",
+    "There may be fire behind it"
+   ],
+   "a": 3
+  }
+ ],
+ "reading-12": [
+  {
+   "q": "How many magnets do you need for the experiment?",
+   "options": [
+    "Two",
+    "One",
+    "Three",
+    "Four"
+   ],
+   "a": 0
+  },
+  {
+   "q": "What do you put between the two magnets?",
+   "options": [
+    "Paper",
+    "Tape",
+    "Pencils",
+    "Water"
+   ],
+   "a": 2
+  },
+  {
+   "q": "Why does the top magnet float in the air?",
+   "options": [
+    "The tape holds it up",
+    "The bottom magnet pushes it up",
+    "The pencils are very strong",
+    "It is very light"
+   ],
+   "a": 1
+  }
+ ],
+ "reading-13": [
+  {
+   "q": "What did Mom get?",
+   "options": [
+    "A new computer",
+    "A new TV",
+    "A new car",
+    "A new smartphone"
+   ],
+   "a": 3
+  },
+  {
+   "q": "What did Mom write in her reply?",
+   "options": [
+    "How do you do a space?",
+    "Congratulations!",
+    "Why aren't you answering?",
+    "I don't know how to read"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Why did Mom take a long time to answer?",
+   "options": [
+    "She was busy at work",
+    "She lost her phone",
+    "She did not know how to use the phone",
+    "She did not want to talk"
+   ],
+   "a": 2
+  }
+ ],
+ "reading-14": [
+  {
+   "q": "How many pet tigers are there in the US?",
+   "options": [
+    "About 3200",
+    "About 5000",
+    "About 500",
+    "About 320"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Where do people usually keep pet tigers?",
+   "options": [
+    "In a zoo",
+    "In the wild",
+    "In a small house",
+    "In their backyard"
+   ],
+   "a": 3
+  },
+  {
+   "q": "What does the writer think about keeping tigers as pets?",
+   "options": [
+    "It is a bad idea",
+    "It is a good idea",
+    "It is easy",
+    "It is fun for the tiger"
+   ],
+   "a": 0
+  }
+ ],
+ "reading-15": [
+  {
+   "q": "Why did Dad take the sister to the doctor?",
+   "options": [
+    "She had a bad cough",
+    "She needed glasses",
+    "She had a high fever",
+    "She hurt her leg"
+   ],
+   "a": 2
+  },
+  {
+   "q": "What did the sister read at the doctor's?",
+   "options": [
+    "A book about eyes",
+    "The letters on the eye chart",
+    "The doctor's notes",
+    "A letter from home"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Whose eyesight was bad?",
+   "options": [
+    "The sister's",
+    "The doctor's",
+    "Dad's",
+    "The writer's"
+   ],
+   "a": 3
+  }
+ ],
+ "reading-16": [
+  {
+   "q": "Why did John go to prison?",
+   "options": [
+    "He stole jewelry",
+    "He broke a window",
+    "He dug up a garden",
+    "He wrote a letter"
+   ],
+   "a": 0
+  },
+  {
+   "q": "What did Mom want to do in the garden?",
+   "options": [
+    "Find the jewelry",
+    "Visit the police",
+    "Plant her garden",
+    "Sell the garden"
+   ],
+   "a": 2
+  },
+  {
+   "q": "Why did John write about the jewelry in the letter?",
+   "options": [
+    "He wanted the police to find it",
+    "He wanted to help his mom",
+    "He wanted to sell it",
+    "He wanted to go home"
+   ],
+   "a": 1
+  }
+ ],
+ "writing-1": [
+  {
+   "q": "What does the father do?",
+   "options": [
+    "He is a teacher",
+    "He is a student",
+    "He is a driver",
+    "He is a doctor"
+   ],
+   "a": 3
+  },
+  {
+   "q": "How old is the sister?",
+   "options": [
+    "Seven",
+    "Thirty-nine",
+    "Thirty-seven",
+    "Seventeen"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Who is the youngest person in the family?",
+   "options": [
+    "The father",
+    "The mother",
+    "The sister",
+    "The writer"
+   ],
+   "a": 2
+  }
+ ],
+ "writing-2": [
+  {
+   "q": "What is the monster's name?",
+   "options": [
+    "Blue",
+    "Blaze",
+    "Blake",
+    "Baz"
+   ],
+   "a": 1
+  },
+  {
+   "q": "What color are the monster's eyes?",
+   "options": [
+    "Green",
+    "Black",
+    "Brown",
+    "Blue"
+   ],
+   "a": 3
+  },
+  {
+   "q": "How does the writer feel about the monster?",
+   "options": [
+    "He likes it",
+    "He is afraid of it",
+    "He thinks it is ugly",
+    "He wants a new one"
+   ],
+   "a": 0
+  }
+ ],
+ "writing-3": [
+  {
+   "q": "What is the writer's favorite painting?",
+   "options": [
+    "A big house",
+    "A blue bird",
+    "A toy robot",
+    "A square head"
+   ],
+   "a": 2
+  },
+  {
+   "q": "What shapes is the robot made of?",
+   "options": [
+    "Circles and squares",
+    "Squares and triangles",
+    "Triangles and stars",
+    "Lines and circles"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Why does the writer like this painting?",
+   "options": [
+    "Because it is very old",
+    "Because it is very big",
+    "Because his friend made it",
+    "Because he likes the toy robot in it"
+   ],
+   "a": 3
+  }
+ ],
+ "writing-4": [
+  {
+   "q": "Where is Julie going today?",
+   "options": [
+    "To a birthday party",
+    "To school",
+    "To the park",
+    "To a shop"
+   ],
+   "a": 0
+  },
+  {
+   "q": "What color are Julie's shoes?",
+   "options": [
+    "Blue",
+    "White",
+    "Pink",
+    "Black"
+   ],
+   "a": 2
+  },
+  {
+   "q": "How does Julie feel about her clothes today?",
+   "options": [
+    "She wants new ones",
+    "She likes them",
+    "She thinks they are too big",
+    "She does not care"
+   ],
+   "a": 1
+  }
+ ],
+ "writing-5": [
+  {
+   "q": "How many bedrooms are there in the house?",
+   "options": [
+    "Two",
+    "Four",
+    "One",
+    "Three"
+   ],
+   "a": 3
+  },
+  {
+   "q": "Where does the family eat?",
+   "options": [
+    "In the kitchen",
+    "In the living room",
+    "In the bedroom",
+    "In the garden"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Who is Luke?",
+   "options": [
+    "The writer's father",
+    "The writer's friend",
+    "The writer's brother",
+    "The writer's cousin"
+   ],
+   "a": 2
+  }
+ ],
+ "writing-6": [
+  {
+   "q": "What time is it?",
+   "options": [
+    "4:00 a.m.",
+    "4:00 p.m.",
+    "5:00 p.m.",
+    "6:00 p.m."
+   ],
+   "a": 1
+  },
+  {
+   "q": "What does Jennifer do first?",
+   "options": [
+    "She cleans the desks",
+    "She pushes in the chairs",
+    "She checks the chairs",
+    "She erases the board"
+   ],
+   "a": 3
+  },
+  {
+   "q": "Why does Jennifer clean the classroom?",
+   "options": [
+    "For the class tomorrow",
+    "For a party today",
+    "Because it is Monday",
+    "Because she is a student"
+   ],
+   "a": 0
+  }
+ ],
+ "writing-7": [
+  {
+   "q": "Where are elephants from?",
+   "options": [
+    "Asia and Europe",
+    "Africa and America",
+    "Asia and Africa",
+    "Only Africa"
+   ],
+   "a": 2
+  },
+  {
+   "q": "What can elephants do with their trunks?",
+   "options": [
+    "Climb trees",
+    "Pick up food",
+    "Fly high",
+    "See in the dark"
+   ],
+   "a": 1
+  },
+  {
+   "q": "How does Terry feel about elephants?",
+   "options": [
+    "He thinks they are dangerous",
+    "He thinks they are boring",
+    "He is afraid of them",
+    "He thinks they are amazing"
+   ],
+   "a": 3
+  }
+ ],
+ "writing-8": [
+  {
+   "q": "When is the party?",
+   "options": [
+    "On Tuesday",
+    "On Sunday",
+    "On Monday",
+    "On Wednesday"
+   ],
+   "a": 0
+  },
+  {
+   "q": "What will Mom do on Monday?",
+   "options": [
+    "Decorate",
+    "Wrap presents",
+    "Bake",
+    "Buy presents"
+   ],
+   "a": 2
+  },
+  {
+   "q": "Why do they plan a party for Tuesday?",
+   "options": [
+    "It is a holiday",
+    "It is their dad's birthday",
+    "It is the weekend",
+    "Their dad is coming home"
+   ],
+   "a": 1
+  }
+ ],
+ "writing-9": [
+  {
+   "q": "What is the writer's favorite sport?",
+   "options": [
+    "Football",
+    "Basketball",
+    "Tennis",
+    "Baseball"
+   ],
+   "a": 3
+  },
+  {
+   "q": "How often do they play?",
+   "options": [
+    "Every weekend",
+    "Every day",
+    "Once a month",
+    "Every Monday"
+   ],
+   "a": 0
+  },
+  {
+   "q": "What happens when their team does not win?",
+   "options": [
+    "They stop playing",
+    "They get angry",
+    "They still have fun",
+    "They play another sport"
+   ],
+   "a": 2
+  }
+ ]
+}

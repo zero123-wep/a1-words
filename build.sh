@@ -42,6 +42,7 @@ js += 'const USENT=' + compact(root / 'unitsent.json') + ';'
 js += 'const BOOKL=' + compact(root / 'booklessons.json') + ';'
 js += 'const BOOKV=' + compact(root / 'bookvideos.json') + ';'
 js += 'const WIMG=' + compact(root / 'wordimages.json') + ';'
+js += 'const RQ=' + compact(root / 'readingq.json') + ';'
 
 # ===== b347: الفصل — البيانات والتطبيق ملفات منفصلة بدل سكريبت واحد في index.html =====
 # السبب: كل فتحة كانت بتنزّل ٣٫٣ ميجا HTML من الشبكة (no-store). بعد الفصل:
