@@ -20706,10 +20706,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.628';
+const APP_VER = '5.629';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '0d84c50e';
+const BUILD_SHA = 'a1d49a5b';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -23278,15 +23278,15 @@ const GAMES = {
   rain: { name: 'الكلمات بتنزل', ico: 'bolt', family: 'word', line: 'الكلمة بتنزل من فوق — دوس معناها قبل ما تعدّي الخط الأحمر', dur: 'دقيقتين', tint: 'sky' },
   boss: { name: 'معركة الزعيم', ico: 'shield', family: 'word', line: 'كل إجابة صح ضربة للزعيم — ٣ قلوب ومعركة', dur: '٥ دقايق', tint: 'rose' },
   /* ===== ألعاب المهارات — مفيش كلمة لوحدها في أي سؤال ===== */
-  gq: { name: 'القاعدة بسرعة', ico: 'brain', family: 'skill', skill: 'grammar', line: 'جملة ناقصة و٤ اختيارات — ١٢ ثانية للسؤال', dur: '٣ دقايق', tint: 'violet' },
-  ls: { name: 'اسمع واختار', ico: 'vol', family: 'skill', skill: 'listen', line: 'تسمع الجملة وتختار المكتوب الصح من ٤', dur: '٣ دقايق', tint: 'sky' },
-  ord: { name: 'رتّب الجملة', ico: 'layers', family: 'skill', skill: 'writing', line: 'كلمات مبعترة — دوس بالترتيب الصح في ٤٥ ثانية', dur: '٣ دقايق', tint: 'mint' },
-  rd: { name: 'اقرأ واختار', ico: 'book', family: 'skill', skill: 'reading', line: 'تقرا نص قصير وتختار الجملة اللي فيه', dur: '٣ دقايق', tint: 'amber' },
+  gq: { name: 'القاعدة بسرعة', ico: 'brain', family: 'skill', modes: false, skill: 'grammar', line: 'جملة ناقصة و٤ اختيارات — ١٢ ثانية للسؤال', dur: '٣ دقايق', tint: 'violet' },
+  ls: { name: 'اسمع واختار', ico: 'vol', family: 'skill', modes: false, skill: 'listen', line: 'تسمع الجملة وتختار المكتوب الصح من ٤', dur: '٣ دقايق', tint: 'sky' },
+  ord: { name: 'رتّب الجملة', ico: 'layers', family: 'skill', modes: false, skill: 'writing', line: 'كلمات مبعترة — دوس بالترتيب الصح في ٤٥ ثانية', dur: '٣ دقايق', tint: 'mint' },
+  rd: { name: 'اقرأ واختار', ico: 'book', family: 'skill', modes: false, skill: 'reading', line: 'تقرا نص قصير وتختار الجملة اللي فيه', dur: '٣ دقايق', tint: 'amber' },
   /* ===== ألعاب زيادة ===== */
-  ml: { name: 'الكلمة الناقصة', ico: 'grid', family: 'word', line: 'حرفين ناقصين — دوّر عليهم من شبكة الحروف', dur: 'دقيقتين', tint: 'violet' },
-  ph: { name: 'صيّاد الأزواج', ico: 'layers', family: 'word', line: '٨ كروت مقلوبة — لمّ ٤ أزواج في ٦٠ ثانية', dur: 'دقيقة', tint: 'mint' },
-  ss: { name: 'الأصوات المتشابهة', ico: 'vol', family: 'skill', skill: 'pron', line: 'تسمع كلمة وتختار المكتوب الصح من ٤', dur: 'دقيقتين', tint: 'sky' },
-  sg: { name: 'الجملة الناقصة', ico: 'brain', family: 'skill', skill: 'grammar', line: 'جملة فيها فراغ و٤ اختيارات — ١٢ ثانية', dur: '٣ دقايق', tint: 'rose' }
+  ml: { name: 'الكلمة الناقصة', ico: 'grid', family: 'word', modes: false, line: 'حرفين ناقصين — دوّر عليهم من شبكة الحروف', dur: 'دقيقتين', tint: 'violet' },
+  ph: { name: 'صيّاد الأزواج', ico: 'layers', family: 'word', modes: false, line: '٨ كروت مقلوبة — لمّ ٤ أزواج في ٦٠ ثانية', dur: 'دقيقة', tint: 'mint' },
+  ss: { name: 'الأصوات المتشابهة', ico: 'vol', family: 'skill', modes: false, skill: 'pron', line: 'تسمع كلمة وتختار المكتوب الصح من ٤', dur: 'دقيقتين', tint: 'sky' },
+  sg: { name: 'الجملة الناقصة', ico: 'brain', family: 'skill', modes: false, skill: 'grammar', line: 'جملة فيها فراغ و٤ اختيارات — ١٢ ثانية', dur: '٣ دقايق', tint: 'rose' }
 };
 function gameFamily(k) { return (GAMES[k] && GAMES[k].family) || 'word'; }
 function gzIco(n, sz) { return (typeof IC !== 'undefined' && IC[n]) ? IC[n] : ico(n, sz || 22); }
@@ -23631,11 +23631,11 @@ function gzScreen(k) {
       <b class="gzname">${g.name}</b>
       <span class="gzhud" id="gzhud"></span>
     </div>
-    <div class="gzmode" id="gzmode">
+    ${g.modes === false ? '' : `<div class="gzmode" id="gzmode">
       <button data-gzmode="tap" class="on">لمس</button>
       <button data-gzmode="type">كتابة</button>
       <button data-gzmode="listen">استماع</button>
-    </div>
+    </div>`}
     <div id="gzbody"></div>
   </div></div>`;
 }
@@ -24256,7 +24256,7 @@ function gameSentencePool(sec) {
     const en = String(x.en || '').trim();
     const wn = en.split(/\s+/).length;
     /* جملة واحدة قصيرة بس — النص الطويل مش خيار في لعبة استماع */
-    if (!en || wn < 3 || wn > 12 || en.length > 70 || /[“”"]/.test(en)) return;
+    if (!en || wn < 3 || wn > 10 || en.length > 45 || /[“”"]/.test(en)) return;
     const k2 = en.toLowerCase();
     if (seen[k2]) return;
     seen[k2] = 1;
@@ -24520,12 +24520,56 @@ function gzPhonicsWords() {
   GZD.ss = out;
   return out;
 }
+function gzLev(a, b) {
+  a = String(a).toLowerCase(); b = String(b).toLowerCase();
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const dp = Array.from({ length: a.length + 1 }, (x, i) => [i].concat(new Array(b.length).fill(0)));
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[a.length][b.length];
+}
+/* b355: جيران صوتيون حقيقيون بس — فرق حرفين كحد أقصى (ship/sheep · sit/seat · bit/beat) */
+function gzSoundPairs() {
+  if (GZD.pairs) return GZD.pairs;
+  const pool = gzPhonicsWords();
+  const out = [];
+  pool.forEach((w) => {
+    const near = pool.filter((x) => x.en.toLowerCase() !== w.en.toLowerCase() && gzLev(x.en, w.en) <= 2);
+    if (near.length >= 3) out.push({ w: w, near: near });
+  });
+  GZD.pairs = out;
+  return out;
+}
 function gzSoundsNext() {
   if (!GZ || GZ.over) return;
-  const pool = gzPhonicsWords();
-  if (pool.length < 4) { gzEnd('مفيش كلمات', 'كورس الأصوات مش فيه كلمات كفاية.', GZ.score); return; }
-  const w = pool[Math.floor(Math.random() * pool.length)];
-  const opts = shuffle([w].concat(shuffle(pool.filter((x) => x.en !== w.en)).slice(0, 3)));
+  const pairs = gzSoundPairs();
+  if (pairs.length < 4) {
+    const box0 = document.getElementById('gqbody');
+    if (box0) box0.innerHTML = `<div class="gzq gzdone"><p class="h1" style="text-align:center">اللعبة محتاجة كلمات متشابهة أكتر</p>
+      <p class="sub" style="text-align:center;margin-top:6px">كورس الأصوات فيه ${fmt(gzPhonicsWords().length)} كلمة، ومنهم ${fmt(pairs.length)} بس ليهم جيران صوتيين (فرق حرفين أو أقل). مش هنحط كلمات عشوائية ونسميها «متشابهة».</p>
+      <button class="btn primary full" data-go="skills" style="margin-top:12px">افتح المهارات</button></div>`;
+    return;
+  }
+  const pick = pairs[Math.floor(Math.random() * pairs.length)];
+  const w = pick.w;
+  const distract = shuffle(pick.near.slice()).slice(0, 3);
+  /* b355: المشتتات من الجيران الصوتيين — نفس الطول أو حرف واحد فرق أو نفس القافية */
+  const lev = (a, b) => {
+    a = String(a).toLowerCase(); b = String(b).toLowerCase();
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    const dp = Array.from({ length: a.length + 1 }, (x, i) => [i].concat(new Array(b.length).fill(0)));
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return dp[a.length][b.length];
+  };
+  const same = (a, b) => {
+    const x = String(a).toLowerCase(), y = String(b).toLowerCase();
+    if (x === y) return false;
+    if (x.slice(-2) === y.slice(-2)) return true;          /* نفس القافية */
+    if (x[0] === y[0] && Math.abs(x.length - y.length) <= 1) return true;
+    return lev(x, y) <= 2;
+  };
+  const opts = shuffle([w].concat(distract));
   GZ.cur = w;
   const box = document.getElementById('gqbody');
   if (!box) return;
