@@ -1,5 +1,5 @@
-const CACHE = 'a1w-v5.740-3d3d9e6a';
-const ASSETS = '3d3d9e6a';
+const CACHE = 'a1w-v5.741-6ff7d332';
+const ASSETS = '6ff7d332';
 const SHELL = ['./', './data.js?v=' + ASSETS, './app.bundle.js?v=' + ASSETS, './manifest.webmanifest', './topicq.json', './talklib.json', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './fonts/cairo-arabic-400.woff2', './fonts/cairo-arabic-700.woff2', './fonts/cairo-latin-400.woff2', './fonts/manrope-latin-700.woff2'];
 self.addEventListener('install', (e) => {
   /* b161: النسخة الجديدة تاخد المكان فورًا — مفيش SW مستني التاب يتقفل */

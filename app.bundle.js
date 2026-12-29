@@ -1511,7 +1511,7 @@ function goPath(p) {
 function renderNav() {
   const n = $('#nav');
   /* b151: ٥ تابات — والراوتس القديمة بتعلّم التاب الصح */
-  const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', words: 'words', wordsextra: 'words', zerowords: 'words', booksent: 'words', sentextra: 'words', course: 'skills', skills: 'skills', tsay: 'talk', talk: 'talk', game: 'play', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
+  const _navMap = { topic: 'words', sent: 'words', sentunit: 'words', sentview: 'words', words: 'words', wordsextra: 'words', zerowords: 'words', zlearn: 'words', ztest: 'words', booksent: 'words', sentextra: 'words', course: 'skills', skills: 'skills', tsay: 'talk', talk: 'talk', game: 'play', book: 'progress', map: 'skills', unit: 'skills', skill: 'skills', skilllessons: 'skills' };
   const cur = _navMap[route.name] || route.name;
   /* b448: تاب المهارات في الوضعين — الوضع بيرتّب مش يشيل */
   const _nav = NAV;
@@ -2917,32 +2917,416 @@ function zeroWordsGroups() {
   const eps = Object.keys(byEp).sort((a, b) => (Number((BOOKL[a] || {}).n) || 0) - (Number(BOOKL[b] || {}).n) || 0);
   return { list, byEp, eps };
 }
+/* c1880: كروت الحلقات. كل حلقة كارت واحد في تاب الكلمات.
+   «تعلّم» = كروت كلمة كلمة (صورة + إنجليزي + معنى)، وبعدين «اختبار» على كلمات الحلقة بس.
+   ممنوع أي صورة في نص السؤال أو في اختياراته — الصورة بتظهر بعد الإجابة بس. */
+let ZL = null;   /* حالة كروت التعلم */
+let ZT = null;   /* حالة الاختبار */
+function zcRec(ep) { return (S.zl && S.zl[ep]) || { st: '', best: 0, hard: [] }; }
+function zcSet(ep, patch) {
+  S.zl = S.zl || {};
+  S.zl[ep] = Object.assign({ st: '', best: 0, hard: [] }, S.zl[ep] || {}, patch);
+  try { save(); } catch (e) {}
+  return S.zl[ep];
+}
+function zcEpItems(ep) { return zeroWordList().filter((w) => w.ep === ep); }
+function zcTitle(ep) {
+  const L = BOOKL[ep] || {};
+  const wsec = (L.sections || []).find((s) => s.kind === 'words' && s.title_ar);
+  return { n: L.n || 0, topic: wsec ? wsec.title_ar : '' };
+}
+function zcIsSeen(w) { return !!(S.words && S.words[w.id]); }
+function zcEpState(ep) {
+  const items = zcEpItems(ep);
+  const seen = items.filter(zcIsSeen).length;
+  const r = zcRec(ep);
+  let label = 'جديدة', cls = 'new';
+  if (r.st === 'mastered') { label = 'مثبتة'; cls = 'mastered'; }
+  else if (r.st === 'tested') { label = 'اتختبرت'; cls = 'tested'; }
+  else if (seen) { label = 'بتتعلم'; cls = 'learning'; }
+  return { items, seen, n: items.length, label, cls, best: r.best || 0 };
+}
+function zcTopHtml(ep, kind) {
+  const t = zcTitle(ep);
+  return `<div class="zl-top">
+    <button class="zl-back" data-go="words" aria-label="رجوع للكلمات">${ico('chev', 16)}</button>
+    <div class="zl-tt"><b>حلقة ${fmt(t.n)}</b>${t.topic ? `<span>· ${escH(t.topic)}</span>` : ''}</div>
+    <span class="zl-kind">${kind}</span>
+  </div>`;
+}
+function zcLockHtml(ep) {
+  const lockTo = fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0);
+  return `<div class="screen zl"><div class="zl-top"><button class="zl-back" data-go="words" aria-label="رجوع للكلمات">${ico('chev', 16)}</button><div class="zl-tt"><b>الحلقة مقفولة</b></div></div>
+    <div class="zl-sumbox"><div class="zl-sumic">${ico('lock', 30)}</div><p class="zl-sumh">الحلقة دي هتتفتح بعد الحلقة ${lockTo}</p>
+    <button class="btn ghost full" data-go="words">رجوع للكلمات</button></div></div>`;
+}
+/* ---------- كروت التعلم ---------- */
+function zcLearnInit(ep) {
+  const items = zcEpItems(ep);
+  let i = items.findIndex((w) => !zcIsSeen(w));
+  if (i < 0) i = 0;
+  ZL = { ep, items, i, flip: false, marked: {}, dir: 1, done: false };
+  zcPreload(ZL.i + 1);
+}
+/* الصور الجاية (٣ بس) بتتحمّل قبل ما توصلها */
+function zcPreload(from) {
+  if (!ZL) return;
+  for (let k = from; k < from + 3 && k < ZL.items.length; k++) {
+    const src = ZL.items[k].img;
+    if (src) { try { const im = new Image(); im.decoding = 'async'; im.src = src; } catch (e) {} }
+  }
+}
+function zcLearnDone() {
+  const r = zcRec(ZL.ep);
+  const learned = Object.keys(ZL.marked).length;
+  const hard = (zcRec(ZL.ep).hard || []).filter((id) => ZL.items.some((w) => w.id === id)).length;
+  return { learned, hard, total: ZL.items.length, st: r.st === 'mastered' || r.st === 'tested' ? r.st : 'learned' };
+}
+function zcSeen(w) { if (w && !zcIsSeen(w)) markSeen(w.id); }
+function zcGo(dir) {
+  if (!ZL || ZL.done) return;
+  const cur = ZL.items[ZL.i];
+  if (dir > 0 && cur && !ZL.marked[cur.id]) { ZL.marked[cur.id] = 'know'; zcSeen(cur); }
+  const nx = ZL.i + dir;
+  ZL.dir = dir;
+  ZL.flip = false;
+  if (nx < 0) return render();
+  if (nx >= ZL.items.length) {
+    ZL.done = true;
+    const d = zcLearnDone();
+    zcSet(ZL.ep, { st: d.st });
+    return render();
+  }
+  ZL.i = nx;
+  zcPreload(nx + 1);
+  render();
+}
+function zcMark(kind) {
+  const cur = ZL && ZL.items[ZL.i];
+  if (!cur) return;
+  const first = !ZL.marked[cur.id];
+  ZL.marked[cur.id] = kind;
+  if (first) zcSeen(cur);
+  const r = zcRec(ZL.ep);
+  const hard = (r.hard || []).filter((id) => id !== cur.id);
+  if (kind === 'lapse') hard.push(cur.id);
+  zcSet(ZL.ep, { hard });
+  zcGo(1);
+}
+function screenZLearn() {
+  const ep = route.ep;
+  if (!blUnlocked('zero', ep)) return zcLockHtml(ep);
+  if (!ZL || ZL.ep !== ep) zcLearnInit(ep);
+  const t = zcTitle(ep);
+  if (ZL.done) {
+    const d = zcLearnDone();
+    return `<div class="screen zl zl-sum">${zcTopHtml(ep, 'التعلم')}
+      <div class="zl-sumbox">
+        <div class="zl-sumic">${ico('check', 30)}</div>
+        <p class="zl-sumh">اتعلمت ${fmt(d.learned)} كلمة</p>
+        <p class="sub">${d.hard ? `منهم ${fmt(d.hard)} لسه محتاجين مراجعة — هنرجعلهم في الاختبار` : 'كل الكلمات اتسجّلت عندك'}</p>
+        <button class="btn primary full" data-zt="${escH(ep)}">${ico('brain', 17)} اختبرني عليهم</button>
+        <button class="btn ghost full" data-go="words" style="margin-top:10px">رجوع للكلمات</button>
+      </div></div>`;
+  }
+  const w = ZL.items[ZL.i];
+  const total = ZL.items.length;
+  const pct = Math.round(((ZL.i + 1) / total) * 100);
+  const bw = w.bank ? byId(w.id) : null;
+  const exHtml = bw && bw.ex ? wEx(bw) : '';
+  const enter = ZL.dir < 0 ? 'zl-enter-prev' : 'zl-enter-next';
+  return `<div class="screen zl" data-ep="${escH(ep)}">
+    ${zcTopHtml(ep, 'التعلم')}
+    <div class="zl-meta"><span class="zl-cnt">${fmt(ZL.i + 1)} من ${fmt(total)}</span><div class="zl-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>
+    <div class="zl-stage">
+      <div class="zl-card ${enter}${ZL.flip ? ' flipped' : ''}" id="zlCard" aria-label="كارت كلمة">
+        <div class="zl-pic">${w.img
+          ? `<img src="${escH(w.img)}" alt="" width="4" height="3" decoding="async" ${ZL.i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} style="object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'}">`
+          : `<span class="zl-nopic">${ico('book', 34)}</span>`}</div>
+        <button class="zl-face" id="zlFlip" aria-pressed="${ZL.flip ? 'true' : 'false'}">
+          <span class="zl-front" ${ZL.flip ? 'aria-hidden="true"' : ''}><span class="zl-en" dir="ltr">${escH(w.en)}</span></span>
+          <span class="zl-back2" ${ZL.flip ? '' : 'aria-hidden="true"'}><span class="zl-ar">${escH(w.ar)}</span>${exHtml ? `<span class="zl-ex">${exHtml}</span>` : ''}</span>
+        </button>
+        <button class="zl-say" data-zl-say="${escH(w.en)}" aria-label="اسمع الكلمة">${ico('vol', 20)} اسمع</button>
+      </div>
+    </div>
+    <p class="zl-hint">اضغط على الكارت عشان تشوف المعنى · اسحبه يمين أو شمال</p>
+    <div class="zl-mark">
+      <button class="btn ghost zl-lapse" data-zl-mark="lapse">لسه</button>
+      <button class="btn primary zl-know" data-zl-mark="know">${ico('check', 16)} عرفتها</button>
+    </div>
+    <div class="zl-nav">
+      <button class="zl-arrow" data-zl-nav="-1"${ZL.i === 0 ? ' disabled' : ''}>السابق</button>
+      <button class="zl-arrow" data-zl-nav="1">التالي</button>
+    </div>
+  </div>`;
+}
+/* سحب الكارت: الشمال = التالي (اتجاه القراءة بالعربي)، اليمين = السابق. الحركة بتتابع الصباع */
+function zcBindCard(card) {
+  if (!card) return;
+  const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  let down = false, x0 = 0, y0 = 0, dx = 0, moved = false, lock = false;
+  card.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('.zl-say')) return;
+    down = true; x0 = e.clientX; y0 = e.clientY; dx = 0; moved = false; lock = false;
+    try { card.setPointerCapture(e.pointerId); } catch (err) {}
+    card.style.transition = 'none';
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!moved && !lock && Math.abs(my) > Math.abs(mx) + 6) { lock = true; return; }
+    if (Math.abs(mx) > 6) moved = true;
+    if (lock) return;
+    dx = mx;
+    card.style.transform = `translateX(${dx}px) rotate(${(dx / 28).toFixed(2)}deg)`;
+    card.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 600));
+  });
+  const end = () => {
+    if (!down) return;
+    down = false;
+    if (moved && Math.abs(dx) > 70) {
+      card.dataset.swiped = '1';
+      zcGo(dx < 0 ? 1 : -1);
+      return;
+    }
+    if (moved) card.dataset.swiped = '1';
+    card.style.transition = reduce ? 'none' : 'transform .25s ease, opacity .25s ease';
+    card.style.transform = '';
+    card.style.opacity = '';
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+  card.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('.zl-say')) return;
+    if (card.dataset.swiped) { delete card.dataset.swiped; return; }
+    if (!ZL || ZL.done) return;
+    ZL.flip = !ZL.flip;
+    render();
+  });
+}
+/* ---------- الاختبار ---------- */
+const ZT_TYPES = ['listen', 'ar2en', 'en2ar', 'spell'];
+function zcPickOpts(w, key, ep) {
+  const correct = String(w[key]);
+  const used = { [correct.toLowerCase().trim()]: 1 };
+  const out = [];
+  const add = (t) => { const k = String(t).toLowerCase().trim(); if (!k || used[k] || out.length >= 3) return; used[k] = 1; out.push(String(t)); };
+  shuffleIn(zcEpItems(ep)).forEach((x) => add(x[key]));
+  if (out.length < 3) shuffleIn(zeroWordList()).forEach((x) => add(x[key]));
+  return shuffleIn([correct].concat(out).map((t) => ({ t, ok: t === correct })));
+}
+function zcTestInit(ep, words, round) {
+  const all = zcEpItems(ep);
+  const base = words && words.length ? words : all;
+  const list = shuffleIn(base);
+  if (!round) {
+    /* الكلمات اللي «لسه» بتتكرر في الآخر */
+    const hard = zcRec(ep).hard || [];
+    all.filter((w) => hard.indexOf(w.id) >= 0).forEach((w) => list.push(w));
+  }
+  const qs = list.map((w, k) => {
+    const type = ZT_TYPES[(k + (round || 0)) % 4];
+    const key = type === 'en2ar' ? 'ar' : 'en';
+    const rep = list.indexOf(w) !== k;
+    return { id: w.id, w, type, rep, opts: type === 'spell' ? [] : zcPickOpts(w, key, ep) };
+  });
+  ZT = { ep, qs, i: 0, answered: false, pick: null, typed: '', score: 0, first: {}, wrong: [], round: round || 0, done: false, spoke: -1 };
+}
+function zcFirstUnique() { return Object.keys(ZT.first).length; }
+function zcQHtml(q) {
+  /* نص السؤال والاختيارات: ممنوع فيهم أي صورة. */
+  if (q.type === 'listen') return `<div class="zt-ask">اسمع الكلمة واختار اللي سمعته</div>
+    <button class="zt-speak" data-zt-say="${escH(q.w.en)}" aria-label="اسمع تاني">${ico('vol', 30)}</button>`;
+  if (q.type === 'en2ar') return `<div class="zt-ask">إيه معنى الكلمة دي؟</div><div class="zt-big en" dir="ltr">${escH(q.w.en)}</div>`;
+  if (q.type === 'ar2en') return `<div class="zt-ask">الكلمة دي بالإنجليزي إيه؟</div><div class="zt-big">${escH(q.w.ar)}</div>`;
+  const first = String(q.w.en).charAt(0);
+  return `<div class="zt-ask">اكتب الكلمة بالإنجليزي</div><div class="zt-big">${escH(q.w.ar)}</div>
+    <div class="zt-hint" dir="ltr">${escH(first)}${'_ '.repeat(Math.max(0, String(q.w.en).length - 1)).trim()}</div>`;
+}
+/* الصورة بتظهر هنا بس، بعد الإجابة */
+function zcFbHtml(q) {
+  const ok = ZT.answered === 'ok';
+  const bw = q.w.bank ? byId(q.w.id) : null;
+  return `<div class="zt-fb ${ok ? 'good' : 'bad'}">
+    <div class="zt-fbh">${ok ? ico('check', 18) + ' صح' : ico('x', 18) + ' غلط'}${ok ? '' : ` · الصح: <b class="en" dir="ltr">${escH(q.w.en)}</b>`}</div>
+    <div class="zt-fbw"><span class="en" dir="ltr">${escH(q.w.en)}</span> · ${escH(q.w.ar)}</div>
+    ${q.w.img ? `<div class="zt-fbpic"><img src="${escH(q.w.img)}" alt="" width="4" height="3" decoding="async" loading="lazy" style="object-fit:${q.w.imgFit === 'cover' ? 'cover' : 'contain'}"></div>` : ''}
+    ${bw && bw.ex ? wEx(bw) : ''}
+  </div>`;
+}
+function zcOptsHtml(q) {
+  return q.opts.map((o, k) => {
+    let cls = '';
+    if (ZT.answered) { if (o.ok) cls = ' ok'; else if (ZT.pick === k) cls = ' bad'; else cls = ' dim'; }
+    const en = q.type === 'en2ar' ? '' : ' en';
+    return `<button class="zt-opt${cls}${en}" data-zt-opt="${k}"${ZT.answered ? ' disabled' : ''}${en ? ' dir="ltr"' : ''}>${escH(o.t)}</button>`;
+  }).join('');
+}
+function screenZTest() {
+  const ep = route.ep;
+  if (!blUnlocked('zero', ep)) return zcLockHtml(ep);
+  if (!ZT || ZT.ep !== ep || !ZT.qs.length) zcTestInit(ep, null, 0);
+  if (ZT.done) return zcResultHtml();
+  const q = ZT.qs[ZT.i];
+  const pct = Math.round((ZT.i / ZT.qs.length) * 100);
+  const kind = ZT.round ? 'مراجعة الغلطات' : 'اختبار';
+  const body = q.type === 'spell'
+    ? `<div class="zt-q">${zcQHtml(q)}</div>
+       ${ZT.answered ? zcFbHtml(q) : `<div class="zt-typed"><input id="ztIn" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اكتب هنا" aria-label="اكتب الكلمة"><button class="btn primary" data-zt-check="1"${ZT.typed.trim() ? '' : ' disabled'}>اتأكد</button></div>`}`
+    : `<div class="zt-q">${zcQHtml(q)}</div><div class="zt-opts">${zcOptsHtml(q)}</div>${ZT.answered ? zcFbHtml(q) : ''}`;
+  return `<div class="screen zt" data-q="${ZT.i}">
+    ${zcTopHtml(ep, kind)}
+    <div class="zt-meta"><span class="zl-cnt">${fmt(ZT.i + 1)} من ${fmt(ZT.qs.length)}</span><span class="zt-sc">صح ${fmt(ZT.score)}</span></div>
+    <div class="zl-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="zt-body">${body}</div>
+    <div class="zt-foot">${ZT.answered ? `<button class="btn primary full" data-zt-next="1">${ZT.i + 1 >= ZT.qs.length ? 'شوف النتيجة' : 'التالي'}</button>` : ''}</div>
+  </div>`;
+}
+function zcAnswer(ok, said) {
+  const q = ZT.qs[ZT.i];
+  ZT.answered = ok ? 'ok' : 'bad';
+  if (!(q.id in ZT.first)) { ZT.first[q.id] = ok ? 1 : 0; }
+  if (ok) ZT.score++;
+  else if (ZT.wrong.indexOf(q.w) < 0) ZT.wrong.push(q.w);
+  try { grade(q.id, ok ? 2 : 0, false, 'recall', said || '', undefined); } catch (e) {}
+  render();
+}
+function zcResultHtml() {
+  const ep = ZT.ep;
+  const uniq = zcFirstUnique() || 1;
+  const right = Object.keys(ZT.first).filter((k) => ZT.first[k]).length;
+  const pct = Math.round((right / uniq) * 100);
+  const pass = pct >= 80;
+  const wrongIds = ZT.wrong.map((w) => w.id).filter((v, k, a) => a.indexOf(v) === k);
+  const ep2 = zcNextEp(ep);
+  const nextOk = ep2 && blUnlocked('zero', ep2);
+  return `<div class="screen zt zt-res">
+    ${zcTopHtml(ep, ZT.round ? 'بعد المراجعة' : 'النتيجة')}
+    <div class="zt-score ${pass ? 'pass' : 'fail'}">
+      <div class="zt-pct">${fmt(pct)}%</div>
+      <p class="zt-verdict">${pass ? (ZT.round ? 'تمام، الكلمات دي اتظبطت دلوقتي' : 'ممتاز! الحلقة دي اتثبتت') : 'محتاج تراجع شوية — الاختبار من ٨٠٪ وأكتر'}</p>
+      <p class="sub">${fmt(right)} من ${fmt(uniq)} كلمة صح من أول مرة</p>
+    </div>
+    ${wrongIds.length ? `<div class="zt-wrong"><div class="zt-wh">الكلمات اللي محتاجة مراجعة</div>
+      <div class="zt-chips">${ZT.wrong.filter((w, k, a) => a.indexOf(w) === k).map((w) => `<span class="zt-chip"><b class="en" dir="ltr">${escH(w.en)}</b> ${escH(w.ar)}</span>`).join('')}</div></div>` : ''}
+    <div class="zt-acts">
+      ${wrongIds.length ? `<button class="btn primary full" data-zt-redo="1">${ico('brain', 17)} راجع الغلطات</button>` : ''}
+      ${nextOk && pass ? `<button class="btn ${wrongIds.length ? 'ghost' : 'primary'} full" data-zl="${escH(ep2)}">الحلقة الجاية</button>` : ''}
+      <button class="btn ${wrongIds.length || (nextOk && pass) ? 'ghost' : 'primary'} full" data-go="words">رجوع للكلمات</button>
+    </div>
+  </div>`;
+}
+function zcNextEp(ep) {
+  const g = zeroWordsGroups();
+  const i = g.eps.indexOf(ep);
+  return i >= 0 ? (g.eps[i + 1] || '') : '';
+}
+function zcFinishTest() {
+  const ep = ZT.ep;
+  if (!ZT.round) {
+    const uniq = zcFirstUnique() || 1;
+    const right = Object.keys(ZT.first).filter((k) => ZT.first[k]).length;
+    const pct = Math.round((right / uniq) * 100);
+    const r = zcRec(ep);
+    const hard = ZT.wrong.map((w) => w.id).filter((v, k, a) => a.indexOf(v) === k);
+    zcSet(ep, { st: pct >= 80 ? 'mastered' : (r.st === 'mastered' ? 'mastered' : 'tested'), best: Math.max(r.best || 0, pct), hard });
+  } else {
+    const hard = ZT.wrong.map((w) => w.id).filter((v, k, a) => a.indexOf(v) === k);
+    zcSet(ep, { hard });
+  }
+}
+function zcBindTest() {
+  /* اختبار الحروف: الإدخال بيتقري وقت الكتابة، والإنتر بيبعت */
+  const inp = document.getElementById('ztIn');
+  if (inp) {
+    inp.focus && inp.focus();
+    inp.addEventListener('input', () => { ZT.typed = inp.value; const b = document.querySelector('[data-zt-check]'); if (b) b.disabled = !inp.value.trim(); });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && inp.value.trim()) { e.preventDefault(); zcCheckTyped(inp.value); } });
+  }
+  if (ZT && !ZT.answered && ZT.qs[ZT.i] && ZT.qs[ZT.i].type === 'listen' && ZT.spoke !== ZT.i) {
+    ZT.spoke = ZT.i;
+    try { if (sayOk()) speak(ZT.qs[ZT.i].w.en); } catch (e) {}
+  }
+}
+function sayOk() { return !audioWhy(); }
+function zcCheckTyped(v) {
+  const q = ZT.qs[ZT.i];
+  const ok = normTyped(v) === normTyped(q.w.en);
+  zcAnswer(ok, v);
+}
+function zcNext() {
+  if (!ZT || !ZT.answered) return;
+  ZT.i++;
+  ZT.answered = false; ZT.pick = null; ZT.typed = '';
+  if (ZT.i >= ZT.qs.length) { ZT.done = true; zcFinishTest(); }
+  render();
+}
+function zcRedo() {
+  const ep = ZT.ep;
+  const words = ZT.wrong.filter((w, k, a) => a.indexOf(w) === k);
+  zcTestInit(ep, words, 1);
+  ZT.wrong = [];
+  render();
+}
+function zcBind(app) {
+  if (!app) return;
+  app.querySelectorAll('[data-zl]').forEach((b) => b.addEventListener('click', () => {
+    const ep = b.dataset.zl;
+    go('zlearn', { ep }, () => { ZL = null; zcLearnInit(ep); });
+  }));
+  app.querySelectorAll('[data-zt]').forEach((b) => b.addEventListener('click', () => {
+    const ep = b.dataset.zt;
+    go('ztest', { ep }, () => { ZT = null; });
+  }));
+  app.querySelectorAll('[data-zl-mark]').forEach((b) => b.addEventListener('click', () => { if (ZL) zcMark(b.dataset.zlMark); }));
+  app.querySelectorAll('[data-zl-nav]').forEach((b) => b.addEventListener('click', () => { if (ZL) zcGo(+b.dataset.zlNav); }));
+  app.querySelectorAll('[data-zl-say]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); speak(b.dataset.zlSay); }));
+  const card = document.getElementById('zlCard');
+  if (card) zcBindCard(card);
+  app.querySelectorAll('[data-zt-opt]').forEach((b) => b.addEventListener('click', () => {
+    if (!ZT || ZT.answered) return;
+    const k = +b.dataset.ztOpt;
+    ZT.pick = k;
+    zcAnswer(!!ZT.qs[ZT.i].opts[k].ok, ZT.qs[ZT.i].opts[k].t);
+  }));
+  app.querySelectorAll('[data-zt-say]').forEach((b) => b.addEventListener('click', () => speak(b.dataset.ztSay)));
+  app.querySelectorAll('[data-zt-check]').forEach((b) => b.addEventListener('click', () => { const i = document.getElementById('ztIn'); if (i && i.value.trim()) zcCheckTyped(i.value); }));
+  app.querySelectorAll('[data-zt-next]').forEach((b) => b.addEventListener('click', () => zcNext()));
+  app.querySelectorAll('[data-zt-redo]').forEach((b) => b.addEventListener('click', () => zcRedo()));
+  if (route.name === 'ztest') zcBindTest();
+}
+/* ---------- كارت الحلقة في تاب الكلمات ---------- */
 /* b1794: كارت الحلقة — عنوان + عدّاد + شريط تقدّم، وشبكة صور مصغّرة بالإنجليزي تحت كل صورة، وزرار ابدأ واضح.
    الصور ليها مربع ثابت (4:3) عشان الصفحة متتحركش وهي بتتحمّل. */
 function zeroWordsCardsHtml(g) {
-  const byEp = g.byEp;
   return g.eps.map((ep) => {
-      const ws = byEp[ep];
-      const done = ws.filter((w) => S.words && S.words[w.id]).length;
-      const pct = ws.length ? Math.round((done / ws.length) * 100) : 0;
-      const L = BOOKL[ep] || {};
-      const wsec = (L.sections || []).find((s) => s.kind === 'words' && s.title_ar);
-      const open = blUnlocked('zero', ep);
-      const lockTo = fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0);
-      return `<section class="zcard${open ? '' : ' zlocked'}${done === ws.length && ws.length ? ' zdone' : ''}">
-        <header class="zc-h">
-          <div class="zc-t"><b>حلقة ${fmt(L.n || 0)}</b>${wsec ? `<span>${escH(wsec.title_ar)}</span>` : ''}</div>
-          <span class="zc-n">${fmt(done)} من ${fmt(ws.length)}</span>
-        </header>
-        <div class="zc-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
-        <div class="zc-grid">${ws.map((w) => `<div class="zc-w${S.words && S.words[w.id] ? ' ok' : ''}">
-          <div class="zc-img">${w.img ? `<img src="${escH(w.img)}" alt="" width="4" height="3" loading="lazy" decoding="async" style="object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'}">` : ''}${S.words && S.words[w.id] ? `<span class="zc-ok">${ico('check', 10)}</span>` : ''}</div>
-          <span class="zc-en en" dir="ltr">${escH(w.en)}</span>
-        </div>`).join('')}</div>
-        ${open ? `<button class="btn primary zc-go" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>` : `<div class="zc-lock">${ico('lock', 14)} يتفتح بعد الحلقة ${lockTo}</div>`}
-      </section>`;
-    }).join('');
+    const e = zcEpState(ep);
+    const pct = e.n ? Math.round((e.seen / e.n) * 100) : 0;
+    const t = zcTitle(ep);
+    const open = blUnlocked('zero', ep);
+    const lockTo = fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0);
+    const thumbs = e.items.filter((w) => w.img).slice(0, 4);
+    let go = '';
+    if (!open) go = `<div class="zc-lock">${ico('lock', 14)} يتفتح بعد الحلقة ${lockTo}</div>`;
+    else if (e.seen === 0) go = `<button class="btn primary zc-go" data-zl="${escH(ep)}">${ico('play', 15)} ابدأ التعلم</button>`;
+    else if (e.seen < e.n) go = `<button class="btn primary zc-go" data-zl="${escH(ep)}">${ico('play', 15)} كمّل</button>`;
+    else go = `<button class="btn primary zc-go" data-zt="${escH(ep)}">${ico('brain', 15)} راجع</button>`;
+    return `<section class="zcard zc-${e.cls}${open ? '' : ' zlocked'}">
+      <header class="zc-h">
+        <div class="zc-t"><b>حلقة ${fmt(t.n)}</b>${t.topic ? `<span>· ${escH(t.topic)}</span>` : ''}</div>
+        <span class="zc-chip">${e.label}</span>
+      </header>
+      <div class="zc-row">
+        <div class="zc-thumbs">${thumbs.map((w) => `<span class="zc-th"><img src="${escH(w.img)}" alt="" width="4" height="3" loading="lazy" decoding="async"></span>`).join('')}</div>
+        <div class="zc-num"><b>${fmt(e.seen)}</b><span>من ${fmt(e.n)} كلمة</span></div>
+      </div>
+      <div class="zc-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      ${go}
+    </section>`;
+  }).join('');
 }
+
 function screenZeroWords() {
   const g = zeroWordsGroups();
   return `<div class="screen">
@@ -20507,13 +20891,15 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.740';
+const APP_VER = '5.741';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '3d3d9e6a';
+const BUILD_SHA = '6ff7d332';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
+  if (r.name === 'zlearn') return '#/zl/' + encodeURIComponent(r.ep || '');
+  if (r.name === 'ztest') return '#/zt/' + encodeURIComponent(r.ep || '');
   if (r.name === 'topic') return '#/topic/' + encodeURIComponent(r.topic);
   if (r.name === 'unit') return '#/u/' + r.n;
   if (r.name === 'bl') return '#/bl/' + r.id + '/' + (r.at || 0);
@@ -20556,6 +20942,8 @@ function parseHash(hIn) {
   if (h === 'play') return { name: 'play' };
   if (h.startsWith('game/')) return { name: 'game', k: h.slice(5) || 'match' };
   if (h === 'zerowords') return { name: 'zerowords' };
+  if (h.startsWith('zl/')) return { name: 'zlearn', ep: decodeURIComponent(h.slice(3)) };
+  if (h.startsWith('zt/')) return { name: 'ztest', ep: decodeURIComponent(h.slice(3)) };
   if (h === 'booksent') return { name: 'booksent' };
   if (h === 'sentextra') return { name: 'sentextra' };
   if (h === 'wordsextra') return { name: 'wordsextra' };
@@ -20721,6 +21109,8 @@ function renderCore() {
   else if (route.name === 'skilllesson') html = screenSkillLesson(route.k, route.id);
   else if (route.name === 'explain') html = screenSkillExplain(route.k, route.id);
   else if (route.name === 'zerowords') html = screenZeroWords();
+  else if (route.name === 'zlearn') html = screenZLearn();
+  else if (route.name === 'ztest') html = screenZTest();
   else if (route.name === 'booksent') html = screenBookSent();
   else if (route.name === 'sentextra') html = screenSentExtra();
   else if (route.name === 'wordsextra') html = wordsExtraGrid();
@@ -21253,11 +21643,7 @@ function bind() {
   }));
   /* b430: أزرار مصدر الألعاب اتشالت — المصدر واحد: workMode من شاشة الكلمات */
   void 0;
-  app.querySelectorAll('[data-zstart]').forEach((b) => b.addEventListener('click', () => {
-    const ep = b.dataset.zstart;
-    const items = zeroWordList().filter((w) => w.ep === ep);
-    if (items.length) startSession({ mode: 'ref', title: 'كلمات التعلم من الصفر', items: items });
-  }));
+  try { zcBind(app); } catch (e) { failNote('كروت الحلقات', e); }
   app.querySelectorAll('[data-topic]').forEach((t) => t.addEventListener('click', () => go('topic', { topic: t.dataset.topic })));
   app.querySelectorAll('[data-course]').forEach((b) => b.addEventListener('click', () => go('course', { key: b.dataset.course })));
   /* b179: خانة البحث في شاشة الكلمات */
