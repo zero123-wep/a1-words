@@ -3095,11 +3095,13 @@ function screenZeroWords() {
 }
 
 function screenWords() {
+  const wm = workMode();
   return `<div class="screen">
     ${segKJ('words')}
     <p class="h1">الكلمات</p>
-    <p class="sub">${cnt(allWordsCount(), 'word')} في مصدرين</p>
-    <p class="kbd" style="margin-top:2px">${fmt(wordsCardsTotal())} في الكارتين + ${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} في حلقات الكتاب</p>
+    ${wm === 'platform'
+      ? `<p class="sub">${cnt(wordsCardsTotal(), 'word')} في بنك المنصة</p>`
+      : `<p class="sub">${cnt(Math.max(0, allWordsCount() - wordsCardsTotal()), 'word')} في حلقات الكتاب</p>`}
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
     <button class="btn primary full" data-quiz="__all__" style="margin-top:14px">
@@ -3109,9 +3111,9 @@ function screenWords() {
       <b class="wname" style="display:flex;align-items:center;gap:7px"><span style="color:var(--violet);display:inline-flex">${ico('bolt', 15)}</span>مراجعة الأفعال الشاذة</b>
       <div class="wprog"><span class="kbd wnum">${fmt(REF.irregular.length)} فعل</span><span class="wgo">${ico('chev', 15)}</span></div>
     </button>
-    <div style="margin-top:14px">${wordsCardHtml('extra')}${wordsCardHtml('zero')}</div>
-    <div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">من إجمالي ${fmt(allWordsCount())}</span></div>
-    <div id="wGrid" class="grid2 wgrid">
+    <div style="margin-top:14px">${wm === 'platform' ? wordsCardHtml('extra') : wordsCardHtml('zero')}</div>
+    ${wm === 'platform' ? `<div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">من إجمالي ${fmt(allWordsCount())}</span></div>` : ''}
+    <div id="wGrid" class="grid2 wgrid"${wm === 'platform' ? '' : ' hidden'}>
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
         const full = p >= 100;
@@ -5311,7 +5313,7 @@ function screenSent() {
     ${segKJ('sent')}
     <p class="h1" style="margin-top:6px">مكتبة الجمل</p>
     <p class="sub">${cnt(sentUnitsLibCount() + bookSentList().length, 'sentence')} في مصدرين</p>
-    <div style="margin-top:12px">${sentCardHtml('book')}${sentCardHtml('unit')}</div>
+    <div style="margin-top:12px">${workMode() === 'book' ? sentCardHtml('book') : sentCardHtml('unit')}</div>
     <div class="svsearch">
       <input id="sentQ" dir="auto" placeholder="دوّر بكلمة إنجليزي أو عربي" value="${escH(SENTQ)}">
     </div>
@@ -7287,22 +7289,35 @@ function blLast() {
   Object.keys(S.blp || {}).forEach((id) => { const r = S.blp[id] || {}; if (Number(r.at) > at && bookLesson(id)) { at = Number(r.at); best = id; } });
   return best;
 }
+/* b386: المسارات بتتفلتر بالوضع — «المنصة» = مسار الصفر بس، «الكتاب» = الستة */
+function wmCourses() {
+  try {
+    const all = BOOK_COURSES || [];
+    return workMode() === 'book' ? all.filter((c) => c.key !== 'zero') : all.filter((c) => c.key === 'zero');
+  } catch (e) { return []; }
+}
+/* b387: أرقام الهيدر من الوضع الحالي — مش من الداتا الكاملة */
+function wmBookStats() {
+  let n = 0, done = 0, words = 0;
+  wmCourses().forEach((c) => { const st = courseStats(c.key); n += st.n; done += st.done; words += st.words; });
+  return { n: n, done: done, words: words };
+}
 function screenCourses() {
-  const T = allBookStats();
+  const T = wmBookStats();
   const last = blLast();
   const pct = T.n ? Math.round((T.done / T.n) * 100) : 0;
   const startId = last || (courseStats(START_KEY).next || '');
   return `<div class="screen"><div class="md">
-    <div class="head"><div><div class="h1">المهارات</div><div class="sub">ستة مسارات من الكتاب — ${cnt(T.n, 'lesson')} · ${cnt(T.words, 'word')}</div></div></div>
+    <div class="head"><div><div class="h1">المهارات</div><div class="sub">${workMode() === 'book' ? 'ستة مسارات من الكتاب' : 'مسار واحد — التعلم من الصفر'} — ${cnt(T.n, 'lesson')} · ${cnt(T.words, 'word')}</div></div></div>
     <div class="card" style="padding:16px">
-      <div class="between"><b style="font-size:16px">تقدمك في الكتاب</b><span class="kbd" style="font-size:16px">${fmt(T.done)} من ${fmt(T.n)}</span></div>
+      <div class="between"><b style="font-size:16px">${workMode() === 'book' ? 'تقدمك في الكتاب' : 'تقدمك في المسار'}</b><span class="kbd" style="font-size:16px">${fmt(T.done)} من ${fmt(T.n)}</span></div>
       <div class="wbar" style="margin-top:10px;height:10px"><i style="width:${pct}%;background:var(--violet)"></i></div>
       <p class="sub" style="margin-top:8px"><span class="en" dir="ltr">${pct}%</span> خلصت — ${cnt(T.n - T.done, 'lesson')} فاضلة</p>
       <button class="btn primary full" data-go="bl/${startId}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} ${last ? 'كمّل من حيث وقفت' : 'ابدأ أول حلقة'}</button>
     </div>
-    <div class="sect" style="margin:16px 0 8px"><span class="st">المسارات</span><span class="kbd">${fmt(BOOK_COURSES.length)} مسار</span></div>
+    <div class="sect" style="margin:16px 0 8px"><span class="st">المسارات</span><span class="kbd">${fmt(wmCourses().length)} مسار</span></div>
     <div class="col" style="gap:10px;padding-bottom:0">
-      ${BOOK_COURSES.map((c) => {
+      ${wmCourses().map((c) => {
         const st = courseStats(c.key);
         if (!st.n) return '';
         const p2 = Math.round((st.done / st.n) * 100);
@@ -21167,7 +21182,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.666';
+const APP_VER = '5.668';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
