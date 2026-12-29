@@ -1681,6 +1681,32 @@ document.addEventListener('click', (e) => {
     if (_vk) { vidSet(_vk, { done: true, manual: true, watchedSec: (vidRec(_vk) || {}).watchedSec || 0 }); toast('تمام — الحلقة اتفتحت'); render(); }
     return;
   }
+  if ((b = e.target.closest('[data-word]'))) {
+    /* b447: صف الكلمة بيفتح شاشة الكلمة */
+    const wid = String(b.dataset.word || '');
+    if (wid) { go('word', { id: wid }); return; }
+  }
+  if ((b = e.target.closest('[data-wfilter]'))) {
+    const f = String(b.dataset.wfilter || 'all');
+    try {
+      document.querySelectorAll('[data-wfilter]').forEach((x) => x.classList.toggle('on', x === b));
+      document.querySelectorAll('#wGrid [data-topic]').forEach((c) => {
+        const d = Number(c.dataset.done) || 0, n = Number(c.dataset.n) || 0;
+        let show = true;
+        if (f === 'started') show = d > 0 && d < n;
+        else if (f === 'done') show = n > 0 && d >= n;
+        else if (f === 'new') show = d === 0;
+        c.hidden = !show;
+      });
+    } catch (e0) {}
+    return;
+  }
+  if ((b = e.target.closest('#wCancel'))) {
+    const i = document.getElementById('wSearch');
+    if (i) { i.value = ''; }
+    wSearchRun('');
+    return;
+  }
   if ((b = e.target.closest('[data-ytopen]'))) {
     ytLayerOpen(String(b.dataset.ytopen || ''), String(b.dataset.ytvid || ''), '');
     return;
@@ -3103,7 +3129,7 @@ function wordsExtraGrid() {
         const full = p >= 100;
         return `<button type="button" class="tile wcard2" data-topic="${o.t}" style="font-family:inherit;color:var(--ink);text-align:right;width:100%;cursor:pointer">
           <b class="wname">${o.ta || o.t}</b>
-          <div class="wprog"><span class="kbd wnum">${full ? 'خلص ✓' : (fmt(o.done) + ' من ' + fmt(o.n))}</span>
+          <div class="wprog"><span class="kbd wnum">${full ? 'خلص ✓' : ('<b class="n0">' + fmt(o.done) + '</b> من ' + fmt(o.n))}</span>
           <span class="wbar"><i style="width:${p}%;background:${full ? 'var(--mint)' : 'var(--violet)'}"></i></span></div>
         </button>`;
       }).join('')}
@@ -3126,10 +3152,10 @@ function wordsCardHtml(kind) {
       ${isZero ? `<span class="kbd" style="font-weight:800;color:${tint}">من الصفر</span>` : ''}
     </div>
     <div class="sub" style="margin-top:8px">${isZero ? 'أول ٢٤ حلقة — التعلم من الصفر، بترتيب الحلقات' : (fmt(total) + ' كلمة إضافية — بعد استبعاد ' + fmt(Math.max(0, WORDS.length - total)) + ' موجودة في التعلم من الصفر')}</div>
-    <div class="wprog" style="margin-top:10px">
-      <span class="kbd wnum">${fmt(total)} كلمة · ${done ? fmt(done) + ' اتحفظت' : 'لسه ما بدأتش'}</span>
+    ${done ? `<div class="wprog" style="margin-top:10px">
+      <span class="kbd wnum">${fmt(done)} من ${fmt(total)}</span>
       <span class="wbar"><i style="width:${pct}%;background:${tint}"></i></span>
-    </div>
+    </div>` : `<div class="wprog" style="margin-top:10px"><span class="kbd wnum">لسه ما بدأت</span></div>`}
   </div>`;
 }
 function screenZeroWords() {
@@ -3165,17 +3191,17 @@ function screenWords() {
   const wm = workMode();
   return `<div class="screen">
     ${segKJ('words')}
-    <p class="h1">الكلمات</p>
     ${wm === 'book' ? `<p class="sub">${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} كلمة في حلقات الكتاب</p>` : ''}
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
     <div id="wRes" hidden></div>
-    <button class="btn primary full" data-quiz="__all__" style="margin-top:14px">
+    <button class="btn ghost full" id="wCancel" hidden style="margin-top:10px">إلغاء البحث</button>
+    <button class="btn primary full" data-quiz="__all__" data-hideonsearch="1" style="margin-top:14px">
       ${ico('brain',17)} اختبار شامل · ${fmt(Math.min(quizPool('__all__').length, QUIZ_ALL_CAP))} سؤال
     </button>
     
     ${wm === 'book' ? `
-    <div class="sect" style="margin:18px 0 14px"><span class="st">حلقات التعلم من الصفر</span><span class="kbd">${cnt(bookCourseLessons('zero').length, 'ep')}</span></div>
-    <div class="col" style="gap:14px;padding-bottom:0">
+    <div class="sect" data-hideonsearch="1" style="margin:18px 0 14px"><span class="st">حلقات التعلم من الصفر</span><span class="kbd">${cnt(bookCourseLessons('zero').length, 'ep')}</span></div>
+    <div class="col" data-hideonsearch="1" style="gap:14px;padding-bottom:0">
       ${bookCourseLessons('zero').map((id) => {
         const c = lessonCounts(id);
         const done = blDone(id);
@@ -3196,19 +3222,25 @@ function screenWords() {
     </div>
     ` : ''}
     <!-- b443: الوضع يرتّب مش يشيل — كارت الكلمات الإضافية وشبكة المواضيع في الوضعين -->
-    <div style="margin-top:14px">${wordsCardHtml('extra')}</div>
+    <div style="margin-top:14px" data-hideonsearch="1">${wordsCardHtml('extra')}</div>
     ${wm === 'platform' ? `<div class="sect" style="margin:18px 0 8px"><span class="st">${cnt(WORDS.length, 'word')} في ${cnt(topics().length, 'topic')}</span><span class="kbd">منها ${fmt(Object.keys(zeroBankIds()).length)} في الصفر كمان</span></div>` : ''}
+    <div id="wFilters" data-hideonsearch="1" style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px">
+      <button class="wchip on" data-wfilter="all">الكل</button>
+      <button class="wchip" data-wfilter="started">بدأته</button>
+      <button class="wchip" data-wfilter="done">خلصته</button>
+      <button class="wchip" data-wfilter="new">مش مفتوح</button>
+    </div>
     <div id="wGrid" class="grid2 wgrid">
       ${topics().map((o) => {
         const p = Math.round((o.done / o.n) * 100);
         const full = p >= 100;
         /* b179: كارت الموضوع بقى زرار حقيقي — كان div بيتفتح بالماوس بس ومابيتوصلش بالكيبورد */
-        return `<button type="button" class="tile wcard2" data-topic="${o.t}" aria-label="${o.ta || o.t} — ${full ? 'خلص' : (fmt(o.done) + ' من ' + fmt(o.n))}" style="font-family:inherit;color:var(--ink);text-align:right;width:100%;cursor:pointer">
+        return `<button type="button" class="tile wcard2" data-topic="${o.t}" data-done="${o.done}" data-n="${o.n}" aria-label="${o.ta || o.t} — ${full ? 'خلص' : (fmt(o.done) + ' من ' + fmt(o.n))}" style="font-family:inherit;color:var(--ink);text-align:right;width:100%;cursor:pointer">
           <b class="wname">${o.ta || o.t}</b>
-          <div class="wprog">
+          ${o.done === 0 ? `<div class="wprog"><span class="kbd wnum">لسه ما بدأت</span></div>` : `<div class="wprog">
             <span class="kbd wnum">${full ? 'خلص ✓' : (fmt(o.done) + ' من ' + fmt(o.n))}</span>
             <span class="wbar"><i style="width:${p}%;background:${full ? 'var(--mint)' : 'var(--violet)'}"></i></span>
-          </div>
+          </div>`}
         </button>`;
       }).join('')}
     </div>
@@ -3235,7 +3267,10 @@ function wSearchRun(q) {
     if (!box) return;
     const s = String(q == null ? '' : q).trim().toLowerCase();
     const sn = arNorm(s);
-    if (!s) { box.hidden = true; box.innerHTML = ''; if (grid) grid.hidden = false; return; }
+    const canc = document.getElementById('wCancel');
+    const hideOn = (on) => { try { document.querySelectorAll('#app [data-hideonsearch]').forEach((el) => { el.hidden = !!on; }); } catch (e) {} };
+    if (!s) { box.hidden = true; box.innerHTML = ''; if (grid) grid.hidden = false; if (canc) canc.hidden = true; hideOn(false); return; }
+    hideOn(true); if (canc) canc.hidden = false;
     const all = allWordIndex();
     const hit = all.filter((w) => String(w.en || '').toLowerCase().indexOf(s) >= 0 || String(w.ar || '').toLowerCase().indexOf(s) >= 0 || (sn && arNorm(w.ar).indexOf(sn) >= 0)).slice(0, 40);
     if (grid) grid.hidden = true;
@@ -3246,15 +3281,57 @@ function wSearchRun(q) {
     box.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); speak(b.dataset.say); }));
   } catch (e) { failNote('بحث الكلمات', e); }
 }
+function screenWord(wid) {
+  const w = (allWordIndex() || []).filter((x) => String(x.id) === String(wid))[0] || null;
+  if (!w) return `<div class="screen"><div class="between"><button class="backbtn" data-go="words" aria-label="رجوع">${ico('chev', 16)}</button></div><p class="sub" style="margin-top:14px">الكلمة دي مش في القايمة.</p></div>`;
+  const st = (S.words || {})[w.id] || null;
+  const box = st ? clamp(st.box, 1, 5) : 0;
+  const lvl = box ? ('مستوى ' + fmt(box) + ' من ٥') : 'لسه ما بدأتش';
+  /* b447: allWordIndex مابيشيلش المثال — نجيبه من البنك أو من كلمات الكتاب */
+  let ex = String(w.ex || ''), exAr = String(w.exAr || '');
+  if (!ex) {
+    try {
+      const raw = (WORDS || []).filter((x) => String(x.id) === String(wid))[0];
+      if (raw) { ex = String(raw.ex || ''); exAr = String(raw.exAr || ''); }
+      if (!ex) {
+        const BL = (typeof BOOKL !== 'undefined' && BOOKL) ? BOOKL : {};
+        Object.keys(BL).some((lid) => {
+          const hit = ((BL[lid] || {}).words || []).filter((x) => String((x || {}).en || '').toLowerCase() === String(w.en || '').toLowerCase())[0];
+          if (hit && (hit.ex || hit.example)) { ex = String(hit.ex || hit.example || ''); exAr = String(hit.exAr || ''); return true; }
+          return false;
+        });
+      }
+    } catch (e) {}
+  }
+  const topic = String(w.ta || w.t || '');
+  return `<div class="screen">
+    <div class="between" style="margin-bottom:12px">
+      <button class="backbtn" data-go="words" aria-label="رجوع">${ico('chev', 16)}</button>
+      <button class="spk" data-say="${sayOf(w)}" aria-label="اسمع النطق">${ico('vol', 18)}</button>
+    </div>
+    <p class="h1" dir="ltr" style="text-align:right;font-size:30px;line-height:1.3">${escH(w.en)}</p>
+    ${w.pr ? `<p class="sub" style="margin-top:6px">${escH(w.pr)}</p>` : ''}
+    <div class="card" style="margin-top:14px;padding:14px">
+      <div class="kbd" style="font-size:14px">المعنى</div>
+      <b style="font-size:20px;display:block;margin-top:4px">${escH(w.ar)}</b>
+      ${topic ? `<div class="kbd" style="font-size:14px;margin-top:12px">الموضوع</div><div style="margin-top:3px">${escH(topic)}</div>` : ''}
+      <div class="kbd" style="font-size:14px;margin-top:12px">مستوى الإتقان</div>
+      <div style="margin-top:3px">${lvl}${st && st.done ? ' · خلصتها ✓' : ''}</div>
+    </div>
+    ${ex ? `<div class="card" style="margin-top:10px;padding:14px"><div class="kbd" style="font-size:14px">مثال</div><div dir="ltr" style="text-align:left;margin-top:6px;font-weight:700">${escH(ex)}</div>${exAr ? `<div style="margin-top:6px">${escH(exAr)}</div>` : ''}</div>` : ''}
+    <button class="btn primary full" style="margin-top:14px" data-say="${sayOf(w)}">${ico('vol', 17)} اسمع النطق</button>
+  </div>`;
+}
 function rowHtml(w) {
   const st = S.words[w.id];
   const srcBadge = (w && w.src === 'كتاب') ? `<span class="kbd" style="font-size:14px;color:var(--muted)">من الكتاب</span>` : '';
   const cls = st ? 'b' + clamp(st.box, 1, 5) : '';
-  return `<div class="wrow" data-en="${w.en}" data-ar="${w.ar}">
-    <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${pronTxt(w) ? `<div class="pr">${pronTxt(w)}</div>` : ''}${srcBadge}</div>
+  /* b447: الصف زرار حقيقي بيفتح شاشة الكلمة — كان div ميّت */
+  return `<button type="button" class="wrow" data-word="${escH(w.id)}" data-en="${escH(w.en)}" data-ar="${escH(w.ar)}" style="width:100%;text-align:right;font-family:inherit;color:var(--ink)">
+    <div class="l"><div class="en">${escH(w.en)}</div><div class="ar">${escH(w.ar)}</div>${pronTxt(w) ? `<div class="pr">${pronTxt(w)}</div>` : ''}${srcBadge}</div>
     <div class="row" style="gap:8px"><span class="dot ${cls}"></span>
-      <button class="spk" data-say="${sayOf(w)}">${ico('vol',18)}</button></div>
-  </div>`;
+      <span class="spk" data-say="${sayOf(w)}">${ico('vol',18)}</span></div>
+  </button>`;
 }
 /* ---------- achievements ---------- */
 const BADGES = [
@@ -5411,7 +5488,6 @@ function screenSent() {
   const res = SENTQ ? sentSearch(SENTQ) : [];
   return `<div class="screen">
     ${segKJ('sent')}
-    <p class="h1" style="margin-top:6px">مكتبة الجمل</p>
     <p class="sub">${workMode() === 'book' ? cnt(bookSentList().length, 'sentence') + ' من الكتاب' : cnt(sentUnitsLibCount(), 'sentence') + ' من المنصة'}</p>
 
     <div class="svsearch">
@@ -21889,7 +21965,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.716';
+const APP_VER = '5.720';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21899,6 +21975,7 @@ function hashOf(r) {
   if (r.name === 'topic') return '#/topic/' + encodeURIComponent(r.topic);
   if (r.name === 'unit') return '#/u/' + r.n;
   if (r.name === 'bl') return '#/bl/' + r.id + '/' + (r.at || 0);
+  if (r.name === 'word') return '#/w/' + encodeURIComponent(r.id);
   if (r.name === 'test') return '#/test/' + r.n;
   if (r.name === 'play') return '#/play';
   if (r.name === 'game') return '#/game/' + encodeURIComponent(r.k || 'match');
@@ -21947,6 +22024,7 @@ function parseHash(hIn) {
   if (h === 'book') return { name: 'book' };
   /* b124: روابط محفوظة كانت 404 — rp وpron مسجّلين في الرسم بس مش في قراءة الهاش */
   if (h.startsWith('bl/')) { const a = h.slice(3).split('/'); return { name: 'bl', id: a[0], at: +a[1] || 0 }; }
+  if (h.startsWith('w/')) return { name: 'word', id: decodeURIComponent(h.slice(2)) };
   if (h.startsWith('rp/')) return { name: 'rp', n: +h.slice(3) || 1 };
   if (h === 'rp') return { name: 'rplist' };
   /* b179: الفهرس في اللينك يبدأ من ١ زي ما الشاشة بتكتب «١ من ٢٣» — كان #/pron/1 يفتح التاني */
@@ -22094,6 +22172,7 @@ function renderCore() {
   else if (route.name === 'sentview') html = screenSentView();
   else if (route.name === 'unit') html = screenUnit(route.n);
   else if (route.name === 'bl') html = screenBookLesson(route.id, route.at);
+  else if (route.name === 'word') html = screenWord(route.id);
   else if (route.name === 'map') html = screenMap();
   else if (route.name === 'skills') html = screenCourses();
   else if (route.name === 'course') html = screenCourse(route.key);
