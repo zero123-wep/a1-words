@@ -6823,8 +6823,10 @@ check('b367: مسح التقدم بيثبت — resetAt محلي قبل السح
 
 check('b367: ألعاب sg/gq — البنك مستحيل يطلع خيار مش موجود، وord بيقفل بالمكان', () => {
   const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
-  assert(/one\(x\.ans\) && \(x\.opts \|\| \[\]\)\.every\(one\)/.test(g), 'فلتر sg مش موجود');
-  assert(/inOpts\(x\) && one\(x\.ans\)/.test(g), 'فلتر gq مش موجود');
+  /* b376: الفلترة اتحوّلت لإصلاح — البنود بترجع مصلَّحة مش متشالة */
+  assert(/function gzFixItem\(/.test(g), 'مفيش gzFixItem');
+  assert(/GZD\.gqFixed = out/.test(g), 'gq مش بيستخدم الإصلاح');
+  assert(/GZD\.gap = gzDedupe\(out, /.test(g), 'sg مش بيستخدم الإصلاح');
   assert(/\(GZ\.used \|\| \[\]\)\.indexOf\(Number\(b\.getAttribute\('data-gzw'\)\)\)/.test(g), 'ord لسه بيقفل بالنص');
   assert(!/b\.disabled = GZ\.build\.indexOf\(b\.textContent\)/.test(g), 'السطر القديم لسه موجود');
   return 'sg/gq/ord';

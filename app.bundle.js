@@ -21049,10 +21049,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.651';
+const APP_VER = '5.653';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '09920b45';
+const BUILD_SHA = 'd7543022';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -24648,6 +24648,33 @@ function gzBookExercises(pred) {
   });
   return out;
 }
+/* b376: إصلاح البنود بدل ما نشيلها — الإجابة تتحسب من الخيارات نفسها
+   (الكتاب بيدي answer جملة كاملة والخيارات كلمة واحدة)، والخيار «a / b» بيتقسم لخيارين. */
+function gzFixItem(it) {
+  try {
+    const q = String(it && it.q || '').trim();
+    const ans0 = String(it && it.ans || '').trim();
+    const opts0 = ((it && it.opts) || []).map((o) => String(o == null ? '' : o).trim()).filter(Boolean);
+    const split = [];
+    opts0.forEach((o) => {
+      const parts = o.split(/\s*\/\s*/).map((x) => x.trim()).filter(Boolean);
+      if (parts.length > 1) parts.forEach((x) => split.push(x)); else split.push(o);
+    });
+    const opts = split.filter((o, i) => split.indexOf(o) === i);
+    if (!q || opts.length < 2) return null;
+    const low = (x) => String(x).toLowerCase();
+    let hit = opts.filter((o) => low(o) === low(ans0))[0];
+    if (!hit) {
+      const inside = opts.filter((o) => o.length > 1 && low(ans0).indexOf(low(o)) >= 0);
+      inside.sort((a, b) => b.length - a.length);
+      hit = inside[0] || '';
+    }
+    if (!hit) return null;
+    /* b376: الصح لازم يفضل جوه الخيارات — بيتحط الأول وبعده ٣ مشتتات */
+    const rest = opts.filter((o) => o !== hit).slice(0, 3);
+    return { q: q, opts: [hit].concat(rest), ans: hit, ep: it.ep, n: it.n };
+  } catch (e) { return null; }
+}
 function gzGrammarItems() {
   /* b374: كان بياخد دروس القواعد من الكتاب كله مهما كان القسم — بقى بقسمه */
   if (!GZD.gq || GZD.gqSec !== gzSecTag()) {
@@ -24661,14 +24688,14 @@ function gzGapItems() {
   if (!GZD.gap || GZD.gapSec !== gzSecTag()) {
     GZD.gapSec = gzSecTag();
     const all = gzBookExercises(gzSecOk);
-    /* b367: ٥٤ من ٧٠١ بند إجابتهم «is a doctor» والخيارات is/are — الصح بيتحسب غلط.
-       البنك بقى بنود إجابتها كلمة واحدة وخياراتها كلها كلمات. */
-    const one = (x) => !/\s/.test(String(x == null ? '' : x).trim());
+    /* b376: البنود اللي إجابتها جملة والخيارات كلمة واحدة بتتصلّح — الإجابة من الخيارات */
     const gaps = all.filter((x) => /_{2,}|\.{3,}|…/.test(x.q));
-    let out = gaps.filter((x) => one(x.ans) && (x.opts || []).every(one));
-    if (out.length < 8) out = gaps.filter((x) => (x.opts || []).some((o) => String(o).trim() === String(x.ans).trim()));
-    if (out.length < 8) out = gaps;
-    GZD.gap = out;
+    const src = gaps.length >= 8 ? gaps : all;
+    const out = [], bad = [];
+    src.forEach((x) => { const f = gzFixItem(x); if (f) out.push(f); else bad.push(x); });
+    /* b377: نفس السؤال مش بيتكرر في الجولة */
+    GZD.gap = gzDedupe(out, (x) => x.q); GZD.gapBad = bad;
+    try { if (typeof console !== 'undefined') console.log('sg fixed', out.length, 'unfixable', bad.length); } catch (e) {}
   }
   return GZD.gap;
 }
@@ -24712,17 +24739,39 @@ function gzReadItems() {
   }
   return GZD.rd;
 }
+/* b377: ممنوع سؤال يتكرر في نفس الجولة — البنك بيتنضّف من التكرار بالنص */
+function gzDedupe(list, keyOf) {
+  const seen = {};
+  const out = [];
+  (list || []).forEach((x) => {
+    let k = '';
+    try { k = String(keyOf(x) || '').toLowerCase().replace(/\s+/g, ' ').replace(/[.؟!?،,]+$/g, '').trim(); } catch (e) { k = ''; }
+    if (!k) { out.push(x); return; }
+    if (seen[k]) return;
+    seen[k] = 1; out.push(x);
+  });
+  return out;
+}
 function gzSkillPool(k) {
+  const g = GAMES[k] || {};
+  const _raw = gzSkillPoolRaw(k);
+  const keyOf = (x) => (k === 'ls' || k === 'ord') ? (x.en || '') : (x.q || '');
+  return gzDedupe(_raw, keyOf);
+}
+function gzSkillPoolRaw(k) {
   const g = GAMES[k] || {};
   /* b367: ٥ من ٥٣٥ بند في «القاعدة بسرعة» إجابتهم جملة كاملة مش خيار — بتغلّط وانت صح.
      البنك بقى: الإجابة موجودة في الخيارات، والخيارات كلمة أو اتنين. */
   if (k === 'gq') {
-    const one = (x) => !/\s/.test(String(x == null ? '' : x).trim());
-    const all = gzGrammarItems();
-    const inOpts = (x) => Array.isArray(x.opts) && x.opts.some((o) => String(o).trim() === String(x.ans).trim());
-    let out = all.filter((x) => inOpts(x) && one(x.ans) && x.opts.every(one));
-    if (out.length < 8) out = all.filter(inOpts);
-    return out;
+    /* b376: مفيش شيل — البنود بتتصلّح (الإجابة من الخيارات) واللي مش بيتصلح بيتحسب */
+    if (!GZD.gqFixed || GZD.gqFixedSec !== gzSecTag()) {
+      const all = gzGrammarItems();
+      const out = [], bad = [];
+      all.forEach((x) => { const f = gzFixItem(x); if (f) out.push(f); else bad.push(x); });
+      GZD.gqFixed = out; GZD.gqBad = bad; GZD.gqFixedSec = gzSecTag();
+      try { if (typeof console !== 'undefined') console.log('gq fixed', out.length, 'unfixable', bad.length); } catch (e) {}
+    }
+    return GZD.gqFixed;
   }
   if (k === 'ord') return gzOrderItems();
   if (k === 'rd') return gzReadItems();
