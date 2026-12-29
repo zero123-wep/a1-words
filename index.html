@@ -2200,6 +2200,17 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 .gopt,#app button.gopt{min-height:var(--tap)}
 .gzq .sub{margin:0 0 var(--sp-3);line-height:1.5}
 .gzq>.sub{font-size:18px;font-weight:800;color:var(--ink);text-align:center}
+
+/* ===== polish-1854: إيقاع موحّد ١٢px ===== */
+/* 1) أي عمود كروت أو صفوف متكدسة: فاصل ١٢px بين كل عنصر (توكن --sp-3) */
+.col{display:flex;flex-direction:column;gap:var(--sp-3)}
+/* 2) الكروت اللي كانت بتعمل هوامش خاصة بيها تاخد نفس الفاصل */
+.svrowc,.bwc,.ltest{margin-bottom:var(--sp-3)}
+.gex{margin-top:var(--sp-3)}
+/* 3) الكلمة المميزة جوه الجملة: نفس حجم وخط الجملة، من غير تصغير (كان بيتصغر على ١٤px من قاعدة #app button) */
+#app .svkey,#app .svkey2,#app .bhl{font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;font-family:inherit}
+#app .svkey{display:inline;margin:0;padding:0 3px;border:0;color:var(--violet);background:rgba(139,124,255,.16);border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#app .svkey2{padding:0 3px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 </style>
 </head>
 <body>
@@ -2207,7 +2218,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=bb9ef651"></script>
-<script src="./app.bundle.js?v=bb9ef651"></script>
+<script src="./data.js?v=16aa111d"></script>
+<script src="./app.bundle.js?v=16aa111d"></script>
 </body>
 </html>
