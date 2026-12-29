@@ -4506,6 +4506,51 @@ function pushUid() {
   }
   return v;
 }
+/* ===== b381: تذكير يومي ===== */
+const DAILY_KEY = 'a1w_daily';
+function dailyGet() {
+  try { const j = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null'); return (j && j.hhmm) ? j : null; } catch (e) { return null; }
+}
+function dailySet(v) {
+  try { if (v) localStorage.setItem(DAILY_KEY, JSON.stringify(v)); else localStorage.removeItem(DAILY_KEY); } catch (e) {}
+}
+function dailyHhmm(v) {
+  const m = String(v || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return '';
+  const h = Math.max(0, Math.min(23, Number(m[1])));
+  return (h < 10 ? '0' : '') + h + ':' + m[2];
+}
+function dailyClockAr(hhmm) {
+  const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return '';
+  const h = Number(m[1]), mi = Number(m[2]);
+  const ampm = h < 12 ? 'ص' : 'م';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return fmt(h12) + ':' + (mi < 10 ? '0' + mi : fmt(mi)) + ' ' + ampm;
+}
+function dailyCard() {
+  let perm = 'default';
+  try { perm = Notification.permission; } catch (e) {}
+  /* القاعدة: الكارت مش بيظهر غير لما الإشعارات مسموحة */
+  if (perm !== 'granted') return '';
+  const d = dailyGet();
+  const on = !!d;
+  const hh = on ? d.hhmm : '19:00';
+  const body = on ? String(d.body || '') : 'دروسك النهاردة مستنياك على A1';
+  return `<div class="card" style="margin-top:10px;padding:var(--pad-card)" id="dailyCard">
+    <b style="font-size:13.5px">تذكير يومي</b>
+    <p class="kbd" style="margin-top:6px;line-height:1.9">إشعار كل يوم في الوقت اللي تختاره — برسالتك.</p>
+    <div class="row" style="gap:8px;margin-top:10px;align-items:center">
+      <input id="dailyTime" type="time" value="${escH(hh)}" style="flex:none;width:120px;padding:10px;border-radius:var(--r-card);border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-family:inherit;font-size:15px">
+      <input id="dailyBody" type="text" maxlength="120" value="${escH(body)}" placeholder="الرسالة" style="flex:1;min-width:0;padding:10px 12px;border-radius:var(--r-card);border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-family:inherit;font-size:14px">
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn primary" id="dailySave" style="flex:1;padding:11px">احفظ</button>
+      ${on ? `<button class="btn ghost" id="dailyOff" style="flex:1;padding:11px">اقفل التذكير</button>` : ''}
+    </div>
+    <p class="kbd" id="dailyState" style="margin-top:8px;line-height:1.9">${on ? 'التذكير مفعّل كل يوم الساعة ' + dailyClockAr(d.hhmm) : 'مفيش تذكير'}</p>
+  </div>`;
+}
 function pushSupported() {
   try { return !!(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); } catch (e) { return false; }
 }
@@ -4597,6 +4642,7 @@ function screenSettings() {
         <p class="kbd" id="pushState" style="margin-top:8px;line-height:1.9">${pushStateText()}</p>
         <p class="kbd" style="margin-top:6px;line-height:1.9;opacity:.85">على الآيفون: الإشعارات مش هتشتغل غير لما تضيف المنصة للشاشة الرئيسية.</p>
       </div>
+      ${dailyCard()}
       <button class="btn ghost full" id="resetBtn" style="margin-top:10px;color:var(--rose)">مسح التقدم والبدء من جديد</button>
       
       ${accountCard()}
@@ -21060,10 +21106,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.656';
+const APP_VER = '5.657';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '9087f236';
+const BUILD_SHA = '6cb8062f';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -22246,6 +22292,35 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       else toast('ماحصلش تفعيل — جرّب تاني');
     } catch (e) { toast('ماحصلش تفعيل — جرّب تاني'); }
     if (st) st.textContent = pushStateText();
+  });
+  /* b381: حفظ/قفل التذكير اليومي */
+  const ds = $('#dailySave');
+  if (ds) ds.addEventListener('click', async () => {
+    const t = dailyHhmm(($('#dailyTime') || {}).value);
+    const b = String(($('#dailyBody') || {}).value || '').trim().slice(0, 120) || 'دروسك النهاردة مستنياك على A1';
+    const st = $('#dailyState');
+    if (!t) { if (st) st.textContent = 'اختار وقت صحيح الأول.'; return; }
+    if (st) st.textContent = 'بيتحفظ…';
+    try {
+      const r = await fetch(PUSH_URL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save_daily', user_id: pushUid(), hhmm: t, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, title: 'A1 Words', body: b, url: '/a1-words/#/' })
+      });
+      const j = await r.json();
+      if (j && j.ok) { dailySet({ hhmm: t, body: b }); toast('التذكير اتحفظ'); render(); return; }
+      if (st) st.textContent = 'ماحصلش حفظ — جرّب تاني.';
+    } catch (e) { if (st) st.textContent = 'ماحصلش حفظ — جرّب تاني.'; }
+  });
+  const doff = $('#dailyOff');
+  if (doff) doff.addEventListener('click', async () => {
+    const st = $('#dailyState');
+    if (st) st.textContent = 'بيتقفل…';
+    try {
+      const r = await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete_daily', user_id: pushUid() }) });
+      const j = await r.json();
+      if (j && j.ok) { dailySet(null); toast('التذكير اتقفل'); render(); return; }
+      if (st) st.textContent = 'ماحصلش قفل — جرّب تاني.';
+    } catch (e) { if (st) st.textContent = 'ماحصلش قفل — جرّب تاني.'; }
   });
   const rb = $('#resetBtn');
   if (rb) rb.addEventListener('click', () => {

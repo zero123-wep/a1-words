@@ -6932,3 +6932,18 @@ check('b380: صياغة عدد الغلطات صح (٠/١/٢/٣–١٠/١١+)', 
   assert(fn(12) === '12 غلطة', '١٢: ' + fn(12));
   return '٠ · ١ · ٢ · ٥ · ١٢';
 });
+
+check('b381: تذكير يومي — الكارت مخفي غير لما الإشعارات مسموحة، وHH:MM بحرفين', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function dailyCard\(/.test(src), 'مفيش dailyCard');
+  assert(/if \(perm !== 'granted'\) return '';/.test(src), 'الكارت بيظهر من غير إذن');
+  assert(/action: 'save_daily'/.test(src) && /action: 'delete_daily'/.test(src), 'مفيش نداءات الحفظ/القفل');
+  assert(/maxlength="120"/.test(src), 'مفيش حد ١٢٠ حرف');
+  const i = src.indexOf('function dailyHhmm(');
+  const seg = src.slice(i, src.indexOf('\n}', i) + 2);
+  const fn = new Function(seg + '; return dailyHhmm;')();
+  assert(fn('7:00') === '07:00', 'hhmm: ' + fn('7:00'));
+  assert(fn('19:05') === '19:05', 'hhmm: ' + fn('19:05'));
+  assert(fn('') === '', 'hhmm فاضي');
+  return 'HH:MM + إذن + ١٢٠';
+});
