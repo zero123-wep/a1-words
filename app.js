@@ -753,11 +753,12 @@ function pronTxt(w) {
   return pronOk(pr) ? String(pr).trim() : '';
 }
 const BOOK_GOAL = 3;
-/* الصف الحقيقي: كلمة من البنك، أو صف عنده «اللي كتبه» أو «الصح».
-   صف الاتنين فيه «غير معروف» مفيش فيه فايدة تعليمية — بيتشال من العرض والعدّاد. */
+/* الصف الحقيقي: صف عنده «الصح» (أو c القديمة اللي كانت هي الصح).
+   b274: «مفتاحه كلمة من البنك» مش دليل إنه غلطة حقيقية — كان أي صف جاي من السيرفر
+   بمفتاح كلمة بيتحسب ويزوّد العدّاد من غير ما المستخدم يجاوب حاجة. الحكم بقى على
+   محتوى الصف نفسه بس، زي ما b94 قرر. */
 function bookRealKey(k) {
   try {
-    if (BYID[k]) return true;
     const e = (S.mistakes && S.mistakes[k]) || {};
     const unknown = (v) => { const t = String(v || '').trim(); return !t || t === 'غير معروف'; };
     /* b94: الحكم على «الصح» وحدها — «اللي كتبه» مش دليل إن الصف حقيقي */
@@ -1424,6 +1425,16 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-blback]')) { go('home'); return; }
+  if ((b = e.target.closest('[data-bomic]'))) { try { aiSpeakInto(boInId(b.dataset.bomic)); } catch (e0) {} return; }
+  if ((b = e.target.closest('[data-bosend]'))) {
+    const _k = b.dataset.bosend;
+    const _el = document.getElementById(boInId(_k));
+    const _v = String((_el && _el.value) || '').trim();
+    const _st = bookOpenGet(_k) || {};
+    bookOpenSet(_k, Object.assign({}, _st, { said: _v, say: '', ok: null, fail: 0, busy: 0 }));
+    bookOpenJudge(_k);
+    return;
+  }
   if ((b = e.target.closest('[data-bflip]'))) { b.classList.toggle('flip'); return; }
   if ((b = e.target.closest('[data-bvplay]'))) {
     /* b252: الدوسة الأولى بس بتحوّل الـfacade لبلاير يوتيوب */
@@ -3301,8 +3312,8 @@ function screenBook() {
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:6px">
       <div><div class="h1">دفتر الأخطاء</div>
-        <div class="kbd" style="font-size:11px;margin-top:2px">${fmt(cur ? bookStreak(cur.id) : 0)} من ${fmt(BOOK_GOAL)} إجابات صح</div>
-        <div class="kbd" style="font-size:11px;margin-top:2px">${fmt(n)} كلمة في التمرين${(total - n) > 0 ? ` · ${fmt(total - n)} غلطات جمل في الدفتر` : ''} · ${fmt(total)} غلطة في الدفتر</div>
+        <div class="kbd" style="font-size:12.5px;margin-top:2px">${fmt(cur ? bookStreak(cur.id) : 0)} من ${fmt(BOOK_GOAL)} إجابات صح</div>
+        <div class="kbd" style="font-size:12.5px;margin-top:2px">${fmt(n)} كلمة في التمرين${(total - n) > 0 ? ` · ${fmt(total - n)} غلطات جمل في الدفتر` : ''} · ${fmt(total)} غلطة في الدفتر</div>
       </div>
       
     </div>
@@ -5331,14 +5342,16 @@ function drillAutoNext(fn) {
 function drillHtml(o) {
   const total = Math.max(1, +o.total || 1);
   const i = Math.max(0, Math.min(+o.i || 0, total - 1));
-  /* b272: ٥٦ سؤال كانوا بيعملوا ٥٦ شريحة ٤px = خط منقط مش شريط تقدّم — بنقصّها على ١٢ */
-  const segN = Math.min(total, 12);
-  const segF = Math.round((i / total) * segN);
-  const segs = Array.from({ length: segN }).map((_, k) => `<i class="${k < segF ? 'on' : k === segF ? 'cur' : ''}"></i>`).join('');
+  /* b272: ٥٦ سؤال كانوا بيعملوا ٥٦ شريحة ٤px = خط منقط مش شريط تقدّم — اقصّها على ١٢.
+     b274: و١٢ قطعة مقابل ٥١ سؤال = قطعة كل ٤ أسئلة، وده مش بيقول «إنت فين» بدقة.
+     فوق ١٢ سؤال الشريط بيتشال والعدّاد «السؤال ١ من ٥١» هو المؤشر الوحيد. */
+  const segN = total <= 12 ? total : 0;
+  const segF = segN ? Math.round((i / total) * segN) : 0;
+  const segs = segN ? Array.from({ length: segN }).map((_, k) => `<i class="${k < segF ? 'on' : k === segF ? 'cur' : ''}"></i>`).join('') : '';
   const opts = o.opts || [];
   const locked = !!o.locked;
   return `<div class="dr">
-    <div class="drbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${i + 1}">${segs}</div>
+    ${segs ? `<div class="drbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${i + 1}">${segs}</div>` : ''}
     <div class="drcount">${o.countPrefix ? o.countPrefix + ' ' : ''}${fmt(i + 1)} من ${fmt(total)}${o.note ? ' · ' + o.note : ''}</div>
     <div class="drmid">
       <div class="drword${/[A-Za-z]/.test(String(o.word)) ? ' en' : ''}">${o.word}</div>
@@ -12552,6 +12565,46 @@ function bookPanels(id) {
   return out;
 }
 /* مين بيغذّي الخانة: words/sentences/story من حقول الحلقة، exercise من exercises بترتيب الصفحة */
+/* ===== b274: الأسئلة المفتوحة — الكتاب مفيهوش إجابات مطبوعة =====
+   المستخدم بيجاوب بصوته أو كتابته، والكوتش هو اللي بيقيّم. ممنوع نألّف إجابة وننسبها للكتاب،
+   وممنوع نحول السؤال لاختيار من متعدد: خيارات الكتاب (لو موجودة) بتتعرض زي ما هي، والإجابة مفتوحة. */
+function boKey(id, n, i) { return String(id) + '|' + n + '|' + i; }
+function boInId(k) { return 'bo_' + String(k).replace(/[^a-zA-Z0-9]/g, '_'); }
+function bookOpenMap() { try { if (!S.bex || typeof S.bex !== 'object') S.bex = {}; return S.bex; } catch (e) { return {}; } }
+function bookOpenGet(k) { return bookOpenMap()[k] || null; }
+function bookOpenSet(k, o) { const m = bookOpenMap(); m[k] = o; try { save(); } catch (e) {} }
+/* الكوتش بيحكم على الإجابة من نص الكتاب نفسه — من غير ما يطلع إجابة من عنده */
+function bookOpenJudge(k) {
+  const parts = String(k).split('|');
+  const id = parts[0], n = +parts[1], i = +parts[2];
+  const L = bookLesson(id); if (!L) return;
+  const ex = (L.exercises || [])[n] || {};
+  const it = (ex.items || [])[i] || {};
+  const st = bookOpenGet(k) || {};
+  const said = String(st.said || '').trim();
+  if (!said) { toast('اكتب إجابتك أو سجّلها بالمايك الأول'); return; }
+  if (st.busy) return;
+  const q = String(it.q || it.text || '').slice(0, 300);
+  const opts = (it.options || []).length ? ' Options printed in the book: ' + it.options.join(' | ') + '.' : '';
+  const story = String(L.story || '').slice(0, 900);
+  const sys = 'You check ONE answer to an exercise from an English A1 book. The book prints NO answer key, so you must NEVER give the correct answer, never write a model sentence, never say the right answer. Judge only whether his answer fits the question and the text. '
+    + 'Reply with JSON only: {"ok":true,"say":"..."} or {"ok":false,"say":"..."} — no other text. '
+    + 'say: ONE short line in Egyptian Arabic, max 14 words, saying what is right or exactly what is missing in HIS words. No praise longer than three words, no questions, no names, no numbers you were not given.';
+  const usr = 'TEXT: ' + story + '\n\nQUESTION: ' + q + opts + '\n\nHIS ANSWER: ' + said;
+  bookOpenSet(k, { said: said, ok: null, say: '', busy: 1, fail: 0 });
+  render();
+  aiCall([{ role: 'system', content: sys }, { role: 'user', content: usr }], { timeout: 15000, maxTokens: 220, tag: 'bojudge' })
+    .then((raw) => {
+      const j = (typeof aiParseJson === 'function') ? (aiParseJson(raw) || null) : null;
+      const say = String((j && j.say) || '').trim().slice(0, 200);
+      if (!say) { bookOpenSet(k, { said: said, ok: null, say: '', busy: 0, fail: 1 }); render(); return; }
+      bookOpenSet(k, { said: said, ok: j && j.ok === true, say: say, busy: 0, fail: 0 });
+      render();
+    })
+    .catch(() => { bookOpenSet(k, { said: said, ok: null, say: '', busy: 0, fail: 1 }); render(); });
+}
+/* سطر الفشل الوحيد — مفيش كلام من عندنا مكان كلام المدرب */
+const BO_FAIL_LINE = 'المدرب مش متاح دلوقتي — جرّب تاني';
 function bookPanelBody(L, panel, n, id) {
   const k = panel.kind;
   if (k === 'words') {
@@ -12618,16 +12671,42 @@ function bookPanelBody(L, panel, n, id) {
     return t ? `<p class="bstory" dir="ltr">${escH(t)}</p>` : '';
   }
   if (k === 'exercise') {
+    /* b274: كل بند مفتوح — إجابة بصوت أو كتابة والكوتش يقيّم.
+       ممنوع نألّف إجابة وننسبها للكتاب، وممنوع نحول البند لاختيار من متعدد:
+       خيارات الكتاب بتتعرض زي ما هي بس، والإجابة تفضل مفتوحة. */
     const ex = (L.exercises || [])[n] || {};
     const items = ex.items || [];
-    return items.map((it, i) => {
-      if (it.text) {
-        /* تمرين ترتيب: الرقم اللي في الكتاب هو اللي يظهر، ومكان فاضي لو الكتاب سايبه —
-           ممنوع نحط ترتيب من عندنا يبان كأنه الإجابة. */
-        return `<div class="bitem"><span class="bnum${it.given_number != null ? ' has' : ''}">${it.given_number != null ? fmt(it.given_number) : ''}</span><span class="ben" dir="ltr" style="flex:1">${escH(it.text)}</span>${it.given_number != null ? '<span class="bgiven">مثال من الكتاب</span>' : ''}</div>`;
-      }
-      const opts = (it.options || []).map((o) => `<div class="bopt" dir="ltr">${escH(o)}</div>`).join('');
-      return `<div class="bitem" style="display:block"><div style="display:flex;gap:8px"><span class="bnum">${fmt(i + 1)}</span><span class="ben" dir="ltr" style="flex:1">${escH(it.q || '')}</span></div><div class="bopts">${opts}</div></div>`;
+    const note = String(L.answers_note || '');
+    const head = note ? `<p class="bnote">${escH(note)}</p>` : '';
+    return head + items.map((it, i) => {
+      const key = boKey(id, n, i);
+      const st = bookOpenGet(key) || {};
+      /* b274: ممنوع نحط ترتيب من عندنا يبان كأنه الإجابة.
+         الرقم اللي في الكتاب هو اللي يظهر؛ ولو الكتاب سايبه فاضي (زي تمرين الترتيب)
+         الخانة تفضل فاضية، والسؤال اللي نصه بيبدأ برقم مطبوع مايتكررش الرقم بتاعه. */
+      const _qt = String(it.text || it.q || '');
+      const _printedNum = /^\s*\d+\s*[.)]/.test(_qt);
+      const num = (it.given_number != null) ? it.given_number
+        : (it.text ? '' : (_printedNum ? '' : (it.n != null ? it.n : i + 1)));
+      const q = it.text || it.q || '';
+      const opts = (it.options || []).length
+        ? `<div class="boopts">${(it.options || []).map((o) => `<span dir="ltr">${escH(o)}</span>`).join('')}</div>`
+        : '';
+      const printed = it.answer ? `<div class="boprint">مثال من الكتاب: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
+      const given = it.given_number != null ? '<span class="bgiven">رقم من الكتاب</span>' : '';
+      const fb = st.busy ? '<div class="bofb wait">…</div>'
+        : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
+          : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
+      return `<div class="boitem">
+        <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${fmt(num)}</span><span class="ben" dir="ltr">${escH(q)}</span>${given}</div>
+        ${opts}${printed}
+        <div class="borow">
+          <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="اكتب إجابتك بالإنجليزي…">
+          <button class="bomic" data-bomic="${escH(key)}" aria-label="سجّل إجابتك بالصوت">${ico('mic', 18)}</button>
+        </div>
+        <button class="bbtn primary" data-bosend="${escH(key)}" style="width:100%;margin-top:8px">${st.say ? 'قيّم تاني' : 'قيّم إجابتي'}</button>
+        ${fb}
+      </div>`;
     }).join('');
   }
   if (k === 'other') {
@@ -19618,7 +19697,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.547';
+const APP_VER = '5.548';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

@@ -653,12 +653,25 @@ var CloudSync = {
           if (Number(cur0.t || 0) <= seen) { delete S.mistakes[id]; S.bookDeleted[id] = seen; changed++; }
           return;
         }
-        /* عندنا شاهد أحدث من الصف ده → الصف قديم، ميتضافش */
-        if (S.bookDeleted[id] && Number(S.bookDeleted[id]) >= seen) return;
+        /* عندنا شاهد حذف محلي → الصف ده اتمسح من الجهاز، مايرجعش لوحده.
+           b274: كان الشرط «الشاهد أحدث من الصف» بس — صف السيرفر اللي last_seen بتاعه
+           أحدث كان بيرجع، فالعدّاد يزيد من غير إجابة. دلوقتي الشاهد بيمنع الرجوع،
+           وبيترفع تاني للسيرفر لو الرفع القديم كان فشل. */
+        if (S.bookDeleted[id]) {
+          const _ts = Number(S.bookDeleted[id]) || 0;
+          if (_ts >= seen) return;
+          try { this.bookDropRemote(id, _ts); } catch (e) {}
+          return;
+        }
         const cur = S.mistakes[id];
         const remoteCount = Math.max(0, Number(row.mistake_count || 0));
         const un = this.bookUnpack(row.rule);
         if (!cur) {
+          /* b274: صف من غير أي إجابة (لا «اللي كتبه» ولا «الصح» ولا wrong) مالوش قيمة —
+             مايتضافش أصلًا، وإلا بيتحسب في العدّاد كأن المستخدم غلط فيه. */
+          const _said0 = String((un && un.said) || row.wrong || '').trim();
+          const _right0 = String((un && un.right) || '').trim();
+          if (!_said0 && !_right0) return;
           S.mistakes[id] = {
             n: remoteCount, t: seen, s: (un && un.said) || row.wrong || '', q: (un && un.q) || row.wrong || (un && un.said) || '',
             c: (un && un.right) || '',

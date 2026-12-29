@@ -493,7 +493,8 @@ check('دفتر الأخطاء: جملة من غير «اللي كتبه» مب�
 check('دفتر الأخطاء: الصفوف القديمة بتتصلّح والناقص بيتمسح (b270)', () => {
   const t = bookApi();
   /* صف له سؤال → بيتصلّح ويفضل. صف فاضي تمامًا → بيتمسح */
-  t.S.mistakes[words[0].id] = { c: 3, t: 1700000000000, s: 'إيه معنى: ' + words[0].en, st: 0 };
+  /* b274: الصف الحقيقي لازم يكون فيه إجابة مسجّلة — الصف ده اتجاوب (said) */
+  t.S.mistakes[words[0].id] = { c: 3, t: 1700000000000, s: 'إيه معنى: ' + words[0].en, st: 0, said: 'غلط' };
   t.S.mistakes[words[1].id] = { c: 1, t: 1700000000001, s: '' };
   const n = t.api.bookMigrate();
   assert(n === 2, 'الترحيل رجّع ' + n + ' بدل ٢ (صف اتصلّح + صف اتمسح)');
@@ -515,6 +516,32 @@ check('دفتر الأخطاء: العدّاد بيعدّ غلطات حقيقي�
   assert(t.api.bookCount() === 2, 'العدّاد: ' + t.api.bookCount() + ' والمفروض ٢');
   assert(t.S.mistakes[words[0].id].c === 2, 'عدّاد الغلطة الواحدة: ' + t.S.mistakes[words[0].id].c);
   return '٢ صف · ٣ غلطات';
+});
+
+check('b274: صف السيرفر من غير إجابة مايزوّدش العدّاد', () => {
+  const t = bookApi();
+  /* ٢ غلطة حقيقية اتجاوبت */
+  t.api.bookAdd(words[0].id, { q: 'س', said: 'a', right: 'b', kind: 'كلمة', reason: 'ر' });
+  t.api.bookAdd(words[1].id, { q: 'س', said: 'c', right: 'd', kind: 'كلمة', reason: 'ر' });
+  assert(t.api.bookCount() === 2, 'البداية: ' + t.api.bookCount());
+  /* صفين زي اللي السحب بيكتبهم بالظبط: مفتاحهم كلمة من البنك، ومفيش «اللي كتبه» ولا «الصح» */
+  t.S.mistakes[words[2].id] = { n: 2, t: Date.now(), s: '', q: words[2].en, c: '', said: '', right: '', reason: '', kind: '' };
+  t.S.mistakes[words[3].id] = { n: 1, t: Date.now(), s: '', q: words[3].en, c: '', said: '', right: '', reason: '', kind: '' };
+  assert(t.api.bookCount() === 2, 'العدّاد زاد من غير إجابة: ' + t.api.bookCount());
+  /* ولو «الصح» وصل في نفس الصف، بيتحسب */
+  t.S.mistakes[words[2].id].right = words[2].en;
+  assert(t.api.bookCount() === 3, 'الصف اللي فيه «الصح» مش بيتحسب: ' + t.api.bookCount());
+  return '٢ صفوف مالهاش إجابة → العدّاد ثابت';
+});
+
+check('b274: السحب مايضيفش صف من غير إجابة ومايحييش صف متمسوح', () => {
+  const seg = CLOUD_SRC.slice(CLOUD_SRC.indexOf('async pullBook(token)'));
+  const body = seg.slice(0, 2600);
+  assert(/_said0/.test(body) && /_right0/.test(body), 'مفيش حارس «صف من غير إجابة» في pullBook');
+  assert(/if \(!_said0 && !_right0\) return;/.test(body), 'الحارس مش بيرجع قبل الإضافة');
+  assert(/if \(S\.bookDeleted\[id\]\) \{/.test(body), 'شاهد الحذف مش بيمنع الرجوع');
+  assert(/bookDropRemote\(id, _ts\)/.test(body), 'الشاهد مش بيترفع تاني بعد فشل الرفع');
+  return 'حارسين في pullBook';
 });
 
 check('دفتر الأخطاء: كل نداء bookAdd بيمرر الحقول (مفيش نداء بالكلمة بس)', () => {
@@ -6082,7 +6109,8 @@ check('b272: مفيش صفحة بيضا — كل مسار له renderer أو ٤�
   /* ٤) الدفتر: الخروج بعد ٣ إجابات صح (على أي يوم) + شاهد حذف */
   assert(/const done = e\.ok >= BOOK_GOAL;/.test(src), 'شرط الخروج مش بعدد الإجابات الصح');
   assert(/if \(done\) \{ bookDrop\(id\); return true; \}/.test(src), 'الخروج مش بيكتب شاهد حذف');
-  assert(/if \(S\.bookDeleted\[id\] && Number\(S\.bookDeleted\[id\]\) >= seen\) return;/.test(fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8')), 'حارس السحب مش موجود في cloud.js');
+  /* b274: شاهد الحذف بقى يمنع الرجوع مهما كان last_seen بتاع صف السيرفر */
+  assert(/if \(S\.bookDeleted\[id\]\) \{/.test(fs.readFileSync(path.join(ROOT, 'cloud.js'), 'utf8')), 'حارس السحب مش موجود في cloud.js');
   return 'goPath + حارس ٤٠٤ + خروج الدفتر بشاهد حذف';
 });
 

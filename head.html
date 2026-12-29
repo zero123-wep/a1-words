@@ -1594,6 +1594,22 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bopts{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-inline-start:30px}
 .bopt{border:1px solid var(--line2);border-radius:var(--r-row);padding:9px 11px;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--surface)}
 .bnote{font-size:12.5px;line-height:1.9;color:var(--ink2);font-weight:600}
+/* b274: خانة الأسئلة المفتوحة — إجابة بصوت أو كتابة، والكوتش هو اللي بيقيّم.
+   الكتاب مفيهوش إجابات مطبوعة، فمفيش هنا اختيار من متعدد ولا «الصح» من عندنا. */
+.boitem{padding:12px 0;border-bottom:1px solid var(--line)}
+.boitem:last-child{border-bottom:0}
+.boq{display:flex;gap:8px;align-items:flex-start}
+.boq .ben{flex:1;font-size:14.5px;line-height:1.7;font-weight:700}
+.boopts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 30px}
+.boopts span{font-size:12.5px;font-weight:700;color:var(--ink2);border:1px solid var(--line2);border-radius:var(--r-row);padding:5px 9px;background:var(--surface)}
+.boprint{margin:8px 0 0 30px;font-size:12px;font-weight:700;color:var(--mint-ink)}
+.borow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.borow .dictin{flex:1;min-width:0}
+.bomic{flex:none;width:44px;height:44px;border-radius:var(--r-row);border:1px solid var(--line2);background:var(--surface);color:var(--primary);display:grid;place-items:center;cursor:pointer;font-family:inherit}
+.bofb{margin-top:8px;font-size:12.5px;line-height:1.8;font-weight:700;border-radius:var(--r-row);padding:9px 11px}
+.bofb.ok{color:var(--mint-ink);background:var(--tint-mint)}
+.bofb.bad{color:#8a2b2b;background:#FDECEC}
+.bofb.wait{color:var(--ink2);background:var(--surface)}
 .bvideo{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--r-row);overflow:hidden;background:#000}
 .bvideo iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .bbar{position:sticky;bottom:0;display:flex;gap:10px;margin-top:14px;padding:10px 0 14px;background:var(--bg);border-top:1px solid var(--line);z-index:5}
@@ -1620,7 +1636,7 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bwb .bwcard{margin-bottom:0}
 .bwc.flip{padding:9px}
 .bwc:not(.has-back){cursor:default}
-.bqhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.bqhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12.5px;font-weight:800;color:var(--muted)}
 .bqnum{color:var(--primary)}
 .bqq{font-size:15.5px;font-weight:800;color:var(--ink);text-align:left;line-height:1.6;margin-bottom:12px}
 .bqopts{display:flex;flex-direction:column;gap:8px}
@@ -1828,9 +1844,12 @@ html[data-theme="dark"]{--mint-ink:#8FEBD0}
 .dr{display:flex;flex-direction:column;min-height:calc(100dvh - 210px);gap:0;padding-bottom:6px}
 .drbar{display:flex;gap:4px;align-items:center;margin-top:2px}
 .drbar i{flex:1 1 0;height:4px;border-radius:var(--r-pill);background:var(--track)}
-.drbar i.on{background:var(--violet)}
-.drbar i.cur{background:var(--violet);opacity:.5}
-.drcount{font-size:11.5px;font-weight:700;color:var(--ink3);margin:7px 2px 0}
+/* b274: القطعة اللي بتقول «إنت فين» كانت بشفافية ٠٫٥ — بقت كاملة، واللي فات بيخف */
+.drbar i.on{background:var(--violet);opacity:.55}
+.drbar i.cur{background:var(--violet);opacity:1}
+.drcount{font-size:12.5px;font-weight:700;color:var(--ink3);margin:7px 2px 0}
+/* b274: الرقم مايبقاش أكبر من الكلمة اللي بيوصفها — ١٣px ضد ١١px في نفس السطر */
+.kbd .numlift,.drcount .numlift,.bqhead .numlift,.bqnum .numlift{font-size:inherit !important}
 .drmid{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;text-align:center;padding:8px 0}
 .drword{font-family:Manrope,'Cairo',sans-serif;font-size:38px;font-weight:800;line-height:1.15;letter-spacing:.4px}
 .drword.en{font-family:Manrope,sans-serif}
