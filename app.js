@@ -2644,16 +2644,15 @@ function screenSession() {
   const askKey = isWord ? String(it.id) : String(it.en);
   if (!it.teach && !(isWord && sess.mode === 'book' && bookNeedsProduce(it)) && (!sess.ask || sess.ask.key !== askKey)) sess.ask = makeAsk(it, sess, isWord);
   sessPreloadImgs();
-  return `<div class="screen" style="min-height:calc(100dvh - 96px);padding-bottom:8px;display:flex;flex-direction:column">
-    <div class="between" style="margin-bottom:10px">
+  /* b1794: شاشة الجلسة ملزوقة بالارتفاع الظاهر (من غير سكرول) — الـCSS بتاعها في بلوك b1794 آخر head.html */
+  return `<div class="screen sessq">
+    <div class="sq-top">
       <span class="chip">${sess.kind === 'learn' ? 'كلمة' : 'كارت'} ${fmt(sessPos())} من ${fmt(sessAll())}</span>
       <span class="chip ${it.teach ? 'pill-grad' : ''}">${it.teach ? 'كلمة جديدة' : label}</span>
       ${sess.combo ? `<span class="chip" style="background:var(--tint-amber);color:var(--on-amber);border-color:var(--tint-amber-line)">${ico('fire',12)} ${fmt(sess.combo)}</span>` : ''}
     </div>
-    <div style="height:6px;border-radius:var(--r-pill);background:var(--track);overflow:hidden;margin-bottom:14px">
-      <i style="display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--violet),var(--mint));width:${Math.min(100, Math.round(((sessPos() - 1) / sessAll()) * 100))}%;transition:width .4s"></i>
-    </div>
-    <div style="flex:1;display:flex;flex-direction:column;min-height:0;padding-bottom:4px">
+    <div class="sq-bar"><i style="width:${Math.min(100, Math.round(((sessPos() - 1) / sessAll()) * 100))}%"></i></div>
+    <div class="sq-body">
       ${it.teach ? `<div class="wcard" id="card" style="flex:0 0 auto;margin:auto 0;display:flex;flex-direction:column;justify-content:center;gap:10px">
         <div class="kbd" style="margin-bottom:2px;font-weight:800">اتعلمها الأول</div>
         <div class="enw en">${it.en}${wHint(it)}</div>
@@ -2674,16 +2673,16 @@ function screenSession() {
           : '';
         return drillHtml({
           /* b201: drillHtml بيرسم عدّاد تاني — لازم يقيس على الخطة زي الشريحة، وإلا «١٠ من ١٢» تحت «٨ من ١٠» */
-          i: sessPos() - 1, total: sessAll(), attr: 'data-qopt', nextAttr: 'data-qnext',
+          i: sessPos() - 1, total: sessAll(), attr: 'data-qopt', nextAttr: 'data-qnext', imgBox: true, nextOff: picked === null,
           word: it.en + wHint(it), say: sayOf(it),
           /* صورة الكلمة كبيرة فوق الكلمة الإنجليزي — والمعنى العربي بيظهر بعد الإجابة بس (مش قبلها) */
           img: it.img || '', imgFit: it.imgFit,
-          sub: (picked !== null && !isWord) ? it.ar : '',
+          sub: picked === null ? '' : `<span class="sfb ${picked === a.a ? 'ok' : 'no'}">${ico(picked === a.a ? 'check' : 'x', 13)} ${picked === a.a ? 'إجابة صح' : 'إجابة غلط'}</span> <span class="sfm">${it.ar}</span>`,
           q: isWord ? 'إيه معنى الكلمة دي؟' : 'اختار الإجابة الصح',
           opts: (a ? a.opts : []).map((o, k) => ({ text: o, state: picked === null ? '' : (k === a.a ? 'good' : (picked === k ? 'bad' : '')), picked: picked === k })),
           locked: picked !== null, why,
           /* b385: لما الإجابة صح مكنش فيه «التالي» خالص — الطالب بيقف مكانه */
-          nextLabel: picked === null ? '' : (sess.i + 1 >= sess.q.length ? (picked !== a.a ? 'شفت الصح — خلصت' : 'خلصت — النهاية') : (picked !== a.a ? 'شفت الصح — التالي' : 'التالي'))
+          nextLabel: picked === null ? 'اختار إجابة الأول' : (sess.i + 1 >= sess.q.length ? (picked !== a.a ? 'شفت الصح — خلصت' : 'خلصت — النهاية') : (picked !== a.a ? 'شفت الصح — التالي' : 'التالي'))
         });
       })())}
     </div>
@@ -2918,21 +2917,30 @@ function zeroWordsGroups() {
   const eps = Object.keys(byEp).sort((a, b) => (Number((BOOKL[a] || {}).n) || 0) - (Number(BOOKL[b] || {}).n) || 0);
   return { list, byEp, eps };
 }
+/* b1794: كارت الحلقة — عنوان + عدّاد + شريط تقدّم، وشبكة صور مصغّرة بالإنجليزي تحت كل صورة، وزرار ابدأ واضح.
+   الصور ليها مربع ثابت (4:3) عشان الصفحة متتحركش وهي بتتحمّل. */
 function zeroWordsCardsHtml(g) {
   const byEp = g.byEp;
   return g.eps.map((ep) => {
       const ws = byEp[ep];
       const done = ws.filter((w) => S.words && S.words[w.id]).length;
+      const pct = ws.length ? Math.round((done / ws.length) * 100) : 0;
       const L = BOOKL[ep] || {};
-      return `<div class="card" style="padding:13px;margin-top:10px">
-        <div class="between"><b style="font-size:15px">حلقة ${fmt(L.n || 0)}</b><span class="kbd">${fmt(done)} من ${fmt(ws.length)}</span></div>
-        <div style="margin-top:8px">${ws.map((w) => `<div class="between" style="padding:5px 0;border-top:1px solid var(--line);gap:8px">
-          <span style="display:flex;align-items:center;gap:8px;min-width:0">
-            ${w.img ? `<img src="${escH(w.img)}" alt="" width="88" height="60" loading="lazy" decoding="async" style="width:88px;height:60px;border-radius:var(--r-card);object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'};background:var(--surface2);flex:0 0 auto">` : ''}
-            <span class="en" dir="ltr" style="font-weight:800;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;unicode-bidi:isolate">${escH(w.en)}</span>
-          </span><span class="kbd">${escH(w.ar)}</span></div>`).join('')}</div>
-        ${blUnlocked('zero', ep) ? `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>` : `<div class="kbd" style="margin-top:10px;font-size:14px">🔒 يتفتح بعد الحلقة ${fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0)}</div>`}
-      </div>`;
+      const wsec = (L.sections || []).find((s) => s.kind === 'words' && s.title_ar);
+      const open = blUnlocked('zero', ep);
+      const lockTo = fmt(Number((bookLessonList()[blUnlockAfter('zero', ep)] || {}).n) || 0);
+      return `<section class="zcard${open ? '' : ' zlocked'}${done === ws.length && ws.length ? ' zdone' : ''}">
+        <header class="zc-h">
+          <div class="zc-t"><b>حلقة ${fmt(L.n || 0)}</b>${wsec ? `<span>${escH(wsec.title_ar)}</span>` : ''}</div>
+          <span class="zc-n">${fmt(done)} من ${fmt(ws.length)}</span>
+        </header>
+        <div class="zc-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+        <div class="zc-grid">${ws.map((w) => `<div class="zc-w${S.words && S.words[w.id] ? ' ok' : ''}">
+          <div class="zc-img">${w.img ? `<img src="${escH(w.img)}" alt="" width="4" height="3" loading="lazy" decoding="async" style="object-fit:${w.imgFit === 'cover' ? 'cover' : 'contain'}">` : ''}${S.words && S.words[w.id] ? `<span class="zc-ok">${ico('check', 10)}</span>` : ''}</div>
+          <span class="zc-en en" dir="ltr">${escH(w.en)}</span>
+        </div>`).join('')}</div>
+        ${open ? `<button class="btn primary zc-go" data-zstart="${escH(ep)}">${ico('play', 15)} ابدأ كلمات الحلقة</button>` : `<div class="zc-lock">${ico('lock', 14)} يتفتح بعد الحلقة ${lockTo}</div>`}
+      </section>`;
     }).join('');
 }
 function screenZeroWords() {
@@ -5911,7 +5919,7 @@ function drillHtml(o) {
     ${segs ? `<div class="drbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${i + 1}">${segs}</div>` : ''}
     <div class="drcount">${o.countPrefix ? o.countPrefix + ' ' : ''}${fmt(i + 1)} من ${fmt(total)}${o.note ? ' · ' + o.note : ''}</div>
     <div class="drmid"${o.img ? ' style="padding:0"' : ''}>
-      ${o.img ? `<img src="${escH(o.img)}" alt="" width="150" height="100" decoding="async" style="width:150px;max-width:70%;height:100px;object-fit:${o.imgFit === 'cover' ? 'cover' : 'contain'};border-radius:var(--r-card);background:var(--surface2);border:1px solid var(--line);display:block">` : ''}
+      ${o.img ? `<img src="${escH(o.img)}" alt="" width="150" height="100" decoding="async" style="width:150px;max-width:70%;height:100px;object-fit:${o.imgFit === 'cover' ? 'cover' : 'contain'};border-radius:var(--r-card);background:var(--surface2);border:1px solid var(--line);display:block">` : (o.imgBox ? '<div class="drimgph" aria-hidden="true"></div>' : '')}
       <div class="drword${/[A-Za-z]/.test(String(o.word)) ? ' en' : ''}">${o.word}</div>
       ${o.say ? `<button class="drsay" aria-label="اسمع" data-say="${o.say}">${ico('vol', 20)}</button>` : ''}
       ${o.sub ? `<div style="font-size:18px;font-weight:800;color:var(--ink);margin-top:-4px">${o.sub}</div>` : ''}
@@ -5922,7 +5930,7 @@ function drillHtml(o) {
         ${opts.map((x, k) => qOptRow(o.attr || 'data-qopt', k, x.text, x.state || '', locked, x.picked)).join('')}
       </div>
       ${o.why ? `<div class="drwhy">${o.why}</div>` : ''}
-      ${(locked || o.nextLabel) ? `<button class="btn primary drnext" ${o.nextAttr || 'data-qnext'}="1">${o.nextLabel || 'التالي'}</button>` : ''}
+      ${(locked || o.nextLabel) ? `<button class="btn primary drnext" ${o.nextAttr || 'data-qnext'}="1"${o.nextOff ? ' disabled' : ''}>${o.nextLabel || 'التالي'}</button>` : ''}
     </div>
   </div>`;
 }
@@ -20499,7 +20507,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.739';
+const APP_VER = '5.740';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
