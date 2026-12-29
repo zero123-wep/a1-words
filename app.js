@@ -17194,13 +17194,22 @@ function screenTalkTopics() {
     <div class="head" style="margin-bottom:8px">
       <div><div class="h1">محادثات</div><div class="sub">موضوعات تتكلم فيها — محادثة كاملة وجمل تفتح بيها وأسئلة</div></div>
     </div>
+    <!-- b216: كان جوه screenTalk() اللي عمرها ما بتترسم (الراوتر بيرسم screenTalkTopics لما TALK فاضية) -->
+    <button class="card" data-free="1" style="width:100%;display:flex;align-items:center;gap:11px;padding:14px 16px;margin-bottom:10px;text-align:right;font-family:inherit;color:var(--ink);cursor:pointer;border-color:rgba(45,225,168,.35);background:linear-gradient(160deg,rgba(45,225,168,.10),rgba(139,124,255,.05))">
+      <span class="spk" style="width:38px;height:38px;flex:none">${ico('chat', 18)}</span>
+      <span style="flex:1;min-width:0">
+        <b style="font-size:14px;display:block">اتكلم في أي حاجة مع المدرب</b>
+        <span class="kbd" style="display:block;margin-top:2px">أي موضوع — المدرب يمشي وراك</span>
+      </span>
+      <span style="opacity:.6">${ico('chev', 15)}</span>
+    </button>
     <button class="card" data-talkmk="1" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;margin-bottom:10px;font-family:inherit;color:var(--ink);border-color:rgba(45,225,168,.35);background:linear-gradient(160deg,rgba(45,225,168,.10),rgba(139,124,255,.05))">
       <span class="wico" style="flex:none">${ico('plus', 16)}</span>
       <span style="flex:1;min-width:0">
         <b style="font-size:14px;display:block">موضوع جديد</b>
         <span class="kbd" style="font-size:11.5px">اعمل موضوع على مزاجك</span>
       </span>
-      ${ico('chev', 14, 'transform:rotate(180deg)')}</button>
+      ${ico('chev', 14)}</button>
     <div class="col" style="gap:10px;padding-bottom:0">
       ${ts.map((t) => `<button class="card" data-talktopic="${escH(t.id)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:14px 15px;font-family:inherit;color:var(--ink)">
         <span class="wico" style="flex:none">${ico(t.icon || 'chat', 16)}</span>
@@ -17469,15 +17478,6 @@ function screenTalk() {
         <div><p class="h1" style="font-size:24px;margin:0">محادثة</p><p class="sub" style="margin-top:4px">اتكلم إنجليزي من أول يوم، مواضيع قصيرة على مستواك.</p></div>
         ${callOK() ? `<button class="btn primary" style="height:40px;padding:0 16px;border-radius:var(--r-card);font-size:13px;font-weight:800;flex:none" data-callstart="">${ico('vol', 15)} اتكلم</button>` : ''}
       </div>
-      <!-- b68: محادثة حرة — مدخل مستقل عن دروس المحادثة -->
-      <button class="card" data-free="1" style="width:100%;display:flex;align-items:center;gap:11px;padding:14px 16px;margin-top:12px;text-align:right;font-family:inherit;color:inherit;cursor:pointer;border-color:rgba(45,225,168,.35);background:linear-gradient(160deg,rgba(45,225,168,.10),rgba(139,124,255,.05))">
-        <span class="spk" style="width:38px;height:38px;flex:none">${ico('chat', 18)}</span>
-        <span style="flex:1;min-width:0">
-          <b style="font-size:14px;display:block">محادثة حرة</b>
-          <span class="kbd" style="display:block;margin-top:2px">أي موضوع — المدرب يمشي وراك</span>
-        </span>
-        <span style="opacity:.6">${ico('chev', 15)}</span>
-      </button>
       ${(() => {
         const nu = (typeof nextUnit === 'function' && nextUnit()) ? nextUnit().n : 1;
         const mine = ((typeof TALKC !== 'undefined' && TALKC && TALKC.conversations) ? TALKC.conversations : []).filter((c) => Number(c.unit) <= nu);
@@ -18659,7 +18659,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.492';
+const APP_VER = '5.493';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

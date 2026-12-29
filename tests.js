@@ -5540,3 +5540,15 @@ check('b215/٤٨: مفيش render بيرسم الشاشة القديمة ساع�
   assert(src.indexOf("_ap.innerHTML = ''") >= 0, 'المحتوى مش بيتمسح');
   return 'صفر رسم للقديم';
 });
+
+/* ===== b216 ===== */
+check('b216/٤٩: كارت «اتكلم في أي حاجة» جوه الشاشة اللي بتترسم فعلًا', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = src.indexOf('function screenTalkTopics()');
+  assert(i >= 0, 'الشاشة مش موجودة');
+  const fn = src.slice(i, src.indexOf('\nfunction ', i + 10));
+  assert(fn.indexOf('data-free="1"') >= 0, 'الكارت مش جوه شاشة المواضيع');
+  assert(fn.indexOf('اتكلم في أي حاجة مع المدرب') >= 0, 'الاسم مش واضح');
+  assert(src.indexOf('محادثة حرة</b>') < 0, 'لسه الاسم القديم');
+  return 'المدخل ظاهر';
+});
