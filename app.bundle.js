@@ -3092,7 +3092,7 @@ function wordsCardHtml(kind) {
     </div>
     <div class="sub" style="margin-top:8px">${isZero ? 'أول ٢٤ حلقة — التعلم من الصفر، بترتيب الحلقات' : ('<span class="keep-lat en" dir="ltr">' + fmt(total) + '</span> كلمة إضافية — بعد استبعاد <span class="keep-lat en" dir="ltr">' + fmt(Math.max(0, WORDS.length - total)) + '</span> موجودة في التعلم من الصفر')}</div>
     <div class="wprog" style="margin-top:10px">
-      <span class="kbd wnum"><span class="keep-lat en" dir="ltr">${fmt(total)}</span> كلمة · ${done ? '<span class="keep-lat en" dir="ltr">' + fmt(done) + '</span> اتحفظت' : 'لسه ما بدأتش'}</span>
+      <span class="kbd wnum">${fmt(total)} كلمة · ${done ? '<span class="keep-lat en" dir="ltr">' + fmt(done) + '</span> اتحفظت' : 'لسه ما بدأتش'}</span>
       <span class="wbar"><i style="width:${pct}%;background:${tint}"></i></span>
     </div>
   </div>`;
@@ -5356,7 +5356,7 @@ function screenSent() {
   return `<div class="screen">
     ${segKJ('sent')}
     <p class="h1" style="margin-top:6px">مكتبة الجمل</p>
-    <p class="sub">${cnt(sentUnitsLibCount() + bookSentList().length, 'sentence')} في مصدرين</p>
+    <p class="sub">${workMode() === 'book' ? cnt(bookSentList().length, 'sentence') + ' من الكتاب' : cnt(sentUnitsLibCount(), 'sentence') + ' من المنصة'}</p>
 
     <div class="svsearch">
       <input id="sentQ" dir="auto" placeholder="دوّر بكلمة إنجليزي أو عربي" value="${escH(SENTQ)}">
@@ -5371,6 +5371,24 @@ function screenSent() {
       <button data-svsaved="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--violet);cursor:pointer">حصيلتي${saved.length ? ' · ' + fmt(saved.length) : ''}</button>
       ${rev.length ? `<button data-svreview="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-amber);border:1px solid rgba(217,119,6,.2);font-family:inherit;font-size:11.5px;font-weight:800;color:var(--on-amber);cursor:pointer">محتاجة مراجعة · ${fmt(rev.length)}</button>` : ''}
     </div>
+    ${workMode() === 'book' ? `
+    <div class="sect" style="margin:18px 0 8px"><span class="st">جمل الكتاب</span><span class="kbd">${cnt(bookSentList().length, 'sentence')}</span></div>
+    <div class="col" style="gap:10px;padding-bottom:0">
+      ${(() => {
+        const all = bookLessonList();
+        return BOOK_COURSES.map((c) => {
+          const ids = bookCourseLessons(c.key).filter((id) => ((all[id] || {}).sentences || []).length);
+          if (!ids.length) return '';
+          const n = ids.reduce((a, id) => a + ((all[id] || {}).sentences || []).length, 0);
+          return `<button class="card" data-go="bl/${escH(ids[0])}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink)">
+            <span class="wico" style="flex:none">${ico('book', 16)}</span>
+            <span style="flex:1;min-width:0"><b style="font-size:15px;display:block">${escH(c.name)}</b><span class="kbd" style="font-size:13px">${cnt(n, 'sentence')} · ${cnt(ids.length, 'ep')}</span></span>
+            ${ico('chev', 14)}
+          </button>`;
+        }).join('');
+      })()}
+    </div>
+    ` : `
     <div class="sect" style="margin:18px 0 8px"><span class="st">المواضيع</span><span class="kbd" style="font-size:11.5px">${fmt(sentGroups().length)} موضوع · ${fmt(units.length)} رف</span></div>
     <div class="col" style="gap:10px;padding-bottom:0">
       ${sentGroups().map((g) => `<button class="card" data-senttopic="${escH(g.base)}" style="width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:13px 14px;font-family:inherit;color:var(--ink)">
@@ -5379,6 +5397,7 @@ function screenSent() {
         ${ico('chev', 14)}
       </button>`).join('')}
     </div>
+    `}
     <div class="card" style="padding:0 0 0 0;overflow:hidden;margin-top:2px;display:none">${units.map((u) => {
       const n = Number(u.unit);
       const c = (u.sentences || []).length;
@@ -21193,10 +21212,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.697';
+const APP_VER = '5.699';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'b2d18db2';
+const BUILD_SHA = '2ffd5fe9';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -24222,7 +24241,7 @@ function gzScreen(k) {
     </div>
     ${g.modes === false ? '' : `<div class="gzmode" id="gzmode">
       <button data-gzmode="tap" class="on">لمس</button>
-      <button data-gzmode="type">كتابة</button>
+      ${(GAMES[k] || {}).modesType === false ? '' : '<button data-gzmode="type">كتابة</button>'}
       <button data-gzmode="listen">استماع</button>
     </div>`}
     <div id="gzbody"></div>

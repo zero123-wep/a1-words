@@ -363,7 +363,7 @@ function gzScreen(k) {
     </div>
     ${g.modes === false ? '' : `<div class="gzmode" id="gzmode">
       <button data-gzmode="tap" class="on">لمس</button>
-      <button data-gzmode="type">كتابة</button>
+      ${(GAMES[k] || {}).modesType === false ? '' : '<button data-gzmode="type">كتابة</button>'}
       <button data-gzmode="listen">استماع</button>
     </div>`}
     <div id="gzbody"></div>

@@ -7123,3 +7123,11 @@ check('b419: مفيش كارت زرار-بس في #/words و#/sent', () => {
   assert(words.indexOf('data-wscope="') < 0, 'زرار تنقّل-بس في شاشة الكلمات');
   return 'صفر كارت زرار-بس';
 });
+
+check('b420: شاشات اللعب — مفيش نص أصغر من ١٤px في CSS اللعبة', () => {
+  const h = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(h.indexOf('#app .gzq, #app .gzq *{font-size:14px') >= 0, 'قاعدة ١٤px للعبة مش موجودة');
+  assert(h.indexOf('#app .gzmode button{font-size:14px') >= 0, 'شرائح الوضع مش ١٤px');
+  assert(h.indexOf('#app .gzhud, #app .gzhud *{font-size:14px') >= 0, 'الهيدر مش ١٤px');
+  return 'قواعد ١٤px موصولة';
+});
