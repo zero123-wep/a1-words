@@ -174,7 +174,7 @@ body{min-height:100dvh;overflow-x:hidden;background:var(--appbg);background-atta
 
 .nav .inner{display:flex;gap:4px;background:var(--nav-bg);
   border:1px solid var(--line2);border-radius:var(--r-card);padding:7px;box-shadow:var(--card-shadow);width:100%;max-width:452px}
-.nav button{flex:1;min-height:44px;min-width:44px;border:0;background:transparent;border-radius:var(--r-card);padding:8px 2px;font-family:inherit;font-size:11px;
+.nav button{flex:1;min-height:44px;min-width:44px;border:0;background:transparent;border-radius:var(--r-card);padding:8px 2px;font-family:Cairo,Manrope,sans-serif;font-size:11px;
   font-weight:800;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:.24s cubic-bezier(.2,.9,.3,1)}
 .nav button svg{opacity:.85}
 .nav button.on{color:#fff;background:linear-gradient(140deg,#8B7CFF,#4B3AE0);box-shadow:0 12px 24px -14px rgba(99,85,232,.8)}
@@ -926,6 +926,7 @@ html[data-theme="dark"]{color-scheme:dark}
 html[data-theme="dark"] .card{background:var(--card)!important;border:1px solid var(--line);box-shadow:var(--shadow)}
 html[data-theme="dark"] .chip{background:var(--surface);border-color:var(--line);color:var(--ink)}
 html[data-theme="dark"] .chip .lbl,html[data-theme="dark"] .chip b{color:var(--ink)}
+html[data-theme="dark"] .homehero .chip b,html[data-theme="dark"] .homehero .chip .n,html[data-theme="dark"] .homehero .chip .lbl{color:#fff}
 html[data-theme="dark"] .chip.streak{background:rgba(255,194,75,.16);border-color:rgba(255,194,75,.34);color:#FFD98A}
 html[data-theme="dark"] .btn.white{background:var(--surface2);color:#F2F5FF;border:1px solid var(--line2);box-shadow:none}
 html[data-theme="dark"] .md .btn.white{background:var(--surface2);color:#F2F5FF;box-shadow:none;border:1px solid var(--line2)}
@@ -1208,7 +1209,7 @@ html[data-theme="dark"] .md{
 .md .chip .dot{width:8px;height:8px;border-radius:var(--r-pill);flex:0 0 auto}
 .md .chip.amber{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
 .md .chip.violet{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
-.md .chip.green{background:var(--success-soft);border-color:transparent;color:var(--success)}
+.md .chip.green{background:var(--success-soft);border-color:transparent;color:var(--success-ink)}
 .md .chip.rose{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
 .md .chip.lg{height:40px;font-size:13.5px;padding:0 14px}
 .md /* progress */
@@ -1596,7 +1597,7 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .brow:last-child{border-bottom:0}
 .ben{font-size:15px;font-weight:800;color:var(--ink)}
 .bar2{font-size:12.5px;font-weight:600;color:var(--ink2)}
-.bstory{font-size:15px;line-height:2;font-weight:600;color:var(--ink);text-align:left}
+.bstory{font-size:15px;line-height:2;font-weight:600;color:var(--ink);text-align:left;max-width:68ch}
 .bitem{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .bitem:last-child{border-bottom:0}
 .bnum{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px dashed var(--line2);background:transparent;color:var(--primary);display:grid;place-items:center;font-size:11.5px;font-weight:800}
@@ -1832,10 +1833,10 @@ body.has-updbar .md{padding-top:0}
 .svct2{width:100%;padding:0 34px;text-align:right;cursor:pointer}
 
 /* ===== b68: توكنز الشكل الواحدة ===== */
-:root{--r-card:22px;--r-row:16px;--r-pill:999px;--pad-card:16px 18px;--mint-ink:#0B5A44}
+:root{--r-card:22px;--r-row:16px;--r-pill:999px;--pad-card:16px 18px;--mint-ink:#0B5A44;--success-ink:#0A7A56}
 /* توكن الكارت الواحد: أي كارت في أي ثيم بياخد --r-card */
 :root,html[data-theme="dark"]{--r:var(--r-card);--r-lg:var(--r-card);--r-xl:var(--r-card);--r-md:var(--r-row)}
-html[data-theme="dark"]{--mint-ink:#A9F3DF}
+html[data-theme="dark"]{--mint-ink:#A9F3DF;--success-ink:#2DE1A8}
 /* التابات: Cairo بنفس مقاس باقي التابات، ارتفاع واحد ٥٦، وعرض ≥ ٤٤ لكل تاب */
 .nav{padding-left:6px;padding-right:6px}
 .nav .inner{gap:0;padding:0}
@@ -1992,6 +1993,8 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 .gzstats>div{background:var(--surface2);border-radius:var(--r-row);padding:10px 4px;display:grid;gap:2px}
 .gzstats b{font-size:17px}
 .gzstats .kbd{font-size:11px}
+/* b309: على ٣٢٠px الليبلات كانت بتختفي كلها — ليفل ٩px أوضح من أيقونة لوحدها */
+@media (max-width:340px){.nav button span,.nav button .lbl{font-size:9px!important;line-height:1.15;display:block}}
 </style>
 </head>
 <body>
@@ -5322,7 +5325,7 @@ function bookRecoCard() {
     <p style="margin-top:8px;font-size:13px;font-weight:700;line-height:1.8">${escH(recoWhyAr(r.why))}</p>
     ${ev.length ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">${ev.map((e) => `<div style="font-size:12.5px;line-height:1.9">
       <div><span class="kbd">متقولش: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:700">${escH(enDigits(e.said))}</bdi></div>
-      ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success)">${escH(enDigits(e.right))}</bdi></div>` : ''}
+      ${e.right ? `<div><span class="kbd">قول: </span><bdi dir="ltr" style="unicode-bidi:isolate;font-weight:800;color:var(--success-ink)">${escH(enDigits(e.right))}</bdi></div>` : ''}
     </div>`).join('')}</div>` : ''}
     <button class="btn full" data-unit="${Number(r.unit) || 1}" style="margin-top:12px;background:var(--tint-violet);color:var(--on-violet);border:1px solid var(--tint-violet-line);box-shadow:none"><span class="chevend">${ico('chev', 16)}</span>افتح الدرس</button>
   </div>`;
@@ -22160,10 +22163,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.583';
+const APP_VER = '5.584';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '8f8e7b1';
+const BUILD_SHA = '6841657';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
