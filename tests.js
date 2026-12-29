@@ -7143,7 +7143,9 @@ check('b423: بوابة الفيديو — watchedSec ومنع القفز وال
   /* b429: الشرط بقى «آخر ٣ ثواني» أو ENDED — والعدّاد نبضة كل ثانية بدل مرة عند PLAYING */
   assert(/watched >= dur - 3/.test(a), 'شرط آخر ٣ ثواني مش موجود');
   assert(/function ytTickStart\(key, pl\)/.test(a) && /setInterval\(\(\) => \{/.test(a), 'عدّاد النبض مش موجود');
-  assert(/Math\.max\(Number\(rec\.watchedSec\) \|\| 0, cur\)/.test(a), 'العدّاد مش بيسجّل الأقصى');
+  /* b434: العدّاد بقى مجموع فروق — القفزة > ٢٫٥ث والرجوع مايتحسبوش */
+  assert(/if \(dd > 0 && dd <= 2\.5\) watched \+= dd;/.test(a), 'العدّاد مش بيجمع الفروق');
+  assert(/_last: cur/.test(a), 'الموضع الأخير مش محفوظ في الريكورد');
   assert(/ytTickStop\(key\)/.test(a) && /clearInterval\(YT_TICKS\[key\]\)/.test(a), 'العدّاد مش بيتوقف على الوقفة');
   assert(/if \(_vg\.locked\) \{ toast\('اتفرّج على الفيديو الأول'\); return; \}/.test(a), 'البوابة مش على lfStart');
   /* القديم: الدرس اللي ملوش سجل فيديو مفتوح */
