@@ -1595,7 +1595,7 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bopt{border:1px solid var(--line2);border-radius:var(--r-row);padding:9px 11px;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--surface)}
 .bnote{font-size:12.5px;line-height:1.9;color:var(--ink2);font-weight:600}
 .bvideo{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--r-row);overflow:hidden;background:#000}
-.bvideo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bvideo iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .bbar{position:sticky;bottom:0;display:flex;gap:10px;margin-top:14px;padding:10px 0 14px;background:var(--bg);border-top:1px solid var(--line);z-index:5}
 .bbtn{flex:1;height:50px;min-height:50px;border-radius:var(--r-row);font-family:inherit;font-size:14px;font-weight:800;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .bbtn.primary{background:linear-gradient(140deg,#8B7CFF,#4B3AE0);color:#fff;border-color:transparent}
@@ -1643,15 +1643,25 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bwdraw img{width:80%;height:80%;object-fit:contain;display:block}
 html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
 /* b244: في شاشة الدرس الكارت بيتوسّط والأزرار بتنزل تحت — مفيش نص صفحة فاضي */
-.bscr .md{display:flex;flex-direction:column;padding-bottom:0;min-height:calc(100vh - 130px - env(safe-area-inset-bottom,0px))}
+/* b254: التوسيط في المساحة بين الشريط العلوي وشريط التابات — فراغ فوق = فراغ تحت */
+.screen.bscr{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--navh, 96px) + 10px)}
+.bscr .md{display:flex;flex-direction:column;flex:1;padding-bottom:0;justify-content:flex-start}
 /* b247: الكارت بارتفاع محتواه بس — مفيش فراغ جوّه الحد. الكارت + الأزرار بيتوسّطوا كوحدة واحدة. */
+/* الكارت والأزرار بيتوسّطوا في المساحة اللي بعد الهيدر — الهيدر مش داخل الحساب */
 .bscr .bcard{flex:0 0 auto;display:flex;flex-direction:column;margin-top:auto}
 .bscr .bbar{flex:0 0 auto;margin-top:14px;margin-bottom:auto}
+/* b253: شاشة الفيديو — الكارت بعرض الشاشة والفيديو ١٦:٩ بعرضه كامل، والمجموعة بتتوسّط */
+.bscr .bcard.bvcard{padding:0;overflow:hidden}
+.bvcard .btitle{padding:14px 16px 10px}
+.bvcard .bvideo{border-radius:0}
 .bscr .bqcard{justify-content:flex-start}
 .bqwrap{flex:1;display:flex;flex-direction:column;min-height:0}
 .bqwrap .bqopts{flex:0 0 auto;justify-content:flex-start;gap:10px}
 .bqwrap .bqopt{flex:0 0 auto;min-height:88px;font-size:15px}
 .pronline{opacity:.72}
+.bvideo img{width:100%;height:100%;object-fit:cover;display:block}
+.bvplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 22px -6px rgba(0,0,0,.6)}
+.bvplay:active{transform:translate(-50%,-50%) scale(.94)}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */

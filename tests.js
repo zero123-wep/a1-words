@@ -748,6 +748,21 @@ check('b250: مفيش جملة قواعد تتكرر بالحرف في نفس ا
   return 'مفتاح = الجملة · حلقة التكميل · الدرس المصغّر';
 });
 
+check('b252: فيديو الدرس facade — مفيش iframe قبل الدوسة', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(src.indexOf('i.ytimg.com/vi/${vid}/hqdefault.jpg') > 0, 'مفيش صورة مصغّرة من يوتيوب');
+  assert(/data-bvplay=/.test(src) && /class="bvplay"/.test(src), 'مفيش زرار تشغيل');
+  assert(/b252: الدوسة الأولى بس بتحوّل الـfacade/.test(src), 'مفيش هاندلر للدوسة');
+  /* الـiframe مايتكتبش في الرسم الأول — بيتكتب جوّه الهاندلر بس */
+  const panel = src.slice(src.indexOf('p.kind === \'video\''), src.indexOf('p.kind === \'video\'') + 900);
+  assert(panel.indexOf('<iframe') < 0, 'الـiframe لسه بيتكتب في الرسم الأول');
+  assert(/autoplay=1/.test(src), 'مفيش autoplay بعد الدوسة');
+  /* صورة الغلاف مايلة الإطار */
+  const css = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  assert(/\.bvideo img\{width:100%;height:100%;object-fit:cover/.test(css), 'صورة الغلاف مش مايلة الإطار');
+  return 'صورة + زرار · iframe بعد الدوسة بس';
+});
+
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);

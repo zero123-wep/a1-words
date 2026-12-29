@@ -909,7 +909,11 @@ function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function localDate(d, tz) {
   try {
     return new Intl.DateTimeFormat('en-CA', { timeZone: tz || undefined, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-  } catch (e) { return d.toISOString().slice(0, 10); }
+  } catch (e) {
+    /* b254: fallback محلي — toISOString بيرجّع UTC، والقاهرة UTC+2 فبعد نص الليل المفتاح يختلف */
+    const p2 = (n) => (n < 10 ? '0' + n : String(n));
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
 }
 function todayKey() { return localDate(new Date()); }
 function mrec(st) {
@@ -1378,6 +1382,16 @@ document.addEventListener('click', (e) => {
   }
   if (e.target.closest('[data-blback]')) { go('home'); return; }
   if ((b = e.target.closest('[data-bflip]'))) { b.classList.toggle('flip'); return; }
+  if ((b = e.target.closest('[data-bvplay]'))) {
+    /* b252: الدوسة الأولى بس بتحوّل الـfacade لبلاير يوتيوب */
+    const vid = b.dataset.bvplay;
+    const box = b.closest('.bvf');
+    if (box && vid) {
+      box.classList.remove('bvf');
+      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${escH(vid)}?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" title="${escH(box.dataset.bvtitle || '')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    }
+    return;
+  }
   if ((b = e.target.closest('[data-bqord]'))) {
     const st = bookQuiz(route.id); if (!st || st.picked !== null) return;
     const q = st.items[st.i]; if (!q || q.type !== 'order') return;
@@ -3690,6 +3704,7 @@ function render() {
   /* b215: ساعة الخروج مفيش حاجة ترسم الشاشة القديمة تاني — أي render بيتخرج فورًا */
   if (S && S.signingOut) return;
   renderCore();
+  try { syncNavH(); } catch (e) {}
   try { fixArabicDigits(); } catch (e) {}
   try { fixA1Tokens(); } catch (e) {}
   try { watchArabicDigits(); } catch (e) {}
@@ -12787,7 +12802,16 @@ function screenBookLesson(id, at) {
   const exN = (() => { let c = -1; for (let k = 0; k <= i; k++) if (panels[k].kind === 'exercise') c++; return c; })();
   if (p.kind === 'words') { try { bookGenMissing(id); } catch (e) {} }
   const body = p.kind === 'bank' ? bookQuizHtml(id) : p.kind === 'video'
-    ? `<div class="bvideo"><iframe src="https://www.youtube.com/embed/${escH((p.video.videoId || ''))}" title="${escH(p.video.title || '')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`
+    ? (() => {
+        /* b252: facade — صورة يوتيوب ثابتة مايلة الإطار بـobject-fit:cover، والـiframe مايتحمّلش
+           غير لما المستخدم يدوس. أخف، ومفيش بلاير بيرسم نفسه بمقاس غلط. */
+        const vid = escH(p.video.videoId || '');
+        const ttl = escH(p.video.title || '');
+        return `<div class="bvideo bvf" data-bv="${vid}" data-bvtitle="${ttl}">
+          <img src="https://i.ytimg.com/vi/${vid}/hqdefault.jpg" alt="${ttl}" loading="lazy">
+          <button class="bvplay" data-bvplay="${vid}" aria-label="شغّل الفيديو">${ico('play', 26)}</button>
+        </div>`;
+      })()
     : bookPanelBody(L, p, exN, id);
   const dots = panels.map((x, k) => `<i class="bdot${k === i ? ' on' : ''}${k < i ? ' done' : ''}"></i>`).join('');
   return `<div class="screen bscr"><div class="md">
@@ -12800,7 +12824,7 @@ function screenBookLesson(id, at) {
       <span class="bcount"><span class="en">${fmt(i + 1)}</span> من <span class="en">${fmt(panels.length)}</span></span>
     </div>
     <div class="bdots">${dots}</div>
-    <div class="bcard${p.kind === 'bank' ? ' bqcard' : ''}">
+    <div class="bcard${p.kind === 'bank' ? ' bqcard' : ''}${p.kind === 'video' ? ' bvcard' : ''}">
       <div class="btitle">${escH(p.title_ar || '')}</div>
       ${p.kind === 'bank' ? `<div class="bqwrap">${body}</div>` : body}
     </div>
@@ -13597,7 +13621,9 @@ function lfSaveDone() {
         if (ok) xpGain += 6;
       } else if (ok) xpGain += 3;
     });
-    if (wordHits) S.days[today] = (S.days[today] || 0) + wordHits;
+    /* b254: درس اتخلص من غير ولا كلمة كان بيخلي اليوم صفر والستريك بيزيد — الشبكة تفضل فاضية.
+       أي شغل حقيقي = يوم واحد على الأقل. */
+    S.days[today] = (S.days[today] || 0) + Math.max(1, wordHits);
     xpGain += 10;                       /* مكافأة إتمام الدرس */
     if (xpGain > 0) addXp(xpGain);
   } catch (e) {}
@@ -14452,7 +14478,9 @@ function coachContext() {
       } catch (e) { return x.kind || 'activity'; }
     };
     const acts = (Array.isArray(S.acts) ? S.acts : []).slice(-8);
-    const todayActs = acts.filter((x) => new Date(x.at).toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10));
+    /* b254: كان بيقارن تواريخ UTC — بعد نص الليل في القاهرة النشاط بيتحسب غلط */
+    const _tk = todayKey();
+    const todayActs = acts.filter((x) => localDate(new Date(x.at)) === _tk);
     if (todayActs.length) L.push('Finished today: ' + todayActs.map((x) => actLabel(x) + (x.score != null ? ' (' + x.score + '%)' : '')).join(' | ') + '.');
     else L.push('Finished today: nothing yet.');
     const allActs = acts.slice(-5).map((x) => actLabel(x) + (x.score != null ? ' ' + x.score + '%' : ''));
@@ -19261,7 +19289,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.524';
+const APP_VER = '5.528';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -19373,6 +19401,13 @@ try {
 } catch (e) {}
 try { document.addEventListener('visibilitychange', () => { if (document.hidden && typeof AI_CTL !== 'undefined' && AI_CTL) { try { AI_CTL.abort(); } catch (e) {} } }); } catch (e) {}
 
+/* b254: ارتفاع شريط التابات الحقيقي كمتغير CSS — التوسيط بيحسب عليه بدل رقم ثابت */
+function syncNavH() {
+  try {
+    const n = document.querySelector('.nav');
+    if (n && n.offsetHeight) document.documentElement.style.setProperty('--navh', n.offsetHeight + 'px');
+  } catch (e) {}
+}
 function renderCore() {
   try { if (typeof talkWatchdog === 'function') talkWatchdog(); } catch (e) {}
   /* الخروج من شاشة المحادثة بيقفل المكالمة والصوت */
