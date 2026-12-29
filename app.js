@@ -3106,7 +3106,8 @@ function bookAskFor(id) {
 function bookStreak(id) { const e = S.mistakes && S.mistakes[id]; return e ? Math.min(BOOK_GOAL, e.ok || 0) : 0; }
 
 /* ===== b108: توصية من الموديل بقراءة آخر ٥٠ غلطة في الدفتر ===== */
-const BOOK_RECO_N = 50;
+/* b295: ٥٠ غلطة كانت بتخلي الـpayload ٥٦٩٠ حرف ويرجع 400 message_too_long */
+const BOOK_RECO_N = 12;
 /* b180: أي نص جاي من مفتاح صف بيتشال منه بادئة المفتاح قبل العرض أو الإرسال للموديل */
 function bookTxt(v) {
   return String(v == null ? '' : v).replace(/^\s*s\s*[|:]\s*/i, '').replace(/\s+/g, ' ').trim();
@@ -3130,15 +3131,16 @@ function bookRecoCatalog() {
   return out;
 }
 function bookRecoMsgs(entries) {
-  const cat = bookRecoCatalog().map((c) => c.id + '|' + c.title + (c.rule ? ' — ' + c.rule : '')).join('\n');
-  const sys = 'You choose ONE lesson for an A1 Egyptian learner from his real recorded mistakes. '
-    + 'Read the mistake list and find the pattern that repeats most. Then pick the best lesson from the catalog.\n'
-    + 'Reply with JSON only, no prose: {"lesson_id": <number from the catalog>, "why_ar": "<Arabic only: name the repeated pattern in 8 words max — NO English words, NO example sentences>", "evidence": [{"said": "<exact text copied from his mistakes>", "right": "<exact correction from that entry>"}]}\n'
-    + 'why_ar must be a pattern name only (e.g. «العمر بييجي بفعل be مش have»). Never put an English sentence inside why_ar — the app renders the two sentences itself from evidence.\n'
-    + 'Rules: lesson_id MUST be one of the catalog ids. Every evidence.said MUST be copied character-for-character from the mistake list. '
-    + 'Two evidence items maximum. If the list has fewer than 3 mistakes, reply {"lesson_id": 0}.\n\n'
-    + 'LESSON CATALOG (id|title):\n' + cat;
-  const user = 'HIS LAST ' + entries.length + ' MISTAKES (newest first):\n' + entries.map((e, i) => (i + 1) + '. said: ' + e.said + ' | right: ' + e.right + (e.reason ? ' | why: ' + e.reason : '') + (e.n ? ' | times: ' + e.n : '')).join('\n');
+  /* b295: الكتالوج id|title بس */
+  const cat = bookRecoCatalog().map((c) => c.id + '|' + String(c.title || '').slice(0, 20)).join('\n');
+  /* b295: النظام كان ٢٣٥٦ حرف — اتقصّر */
+  const sys = 'Pick ONE lesson for an A1 learner from his real mistakes.\n'
+    + 'JSON only: {"lesson_id":<id>,"why_ar":"<Arabic, max 8 words, pattern name only, no English>","evidence":[{"said":"<copied from his list>","right":"<from that entry>"}]}\n'
+    + 'lesson_id must be a catalog id. evidence.said copied exactly. Max 2 evidence. Fewer than 3 mistakes: {"lesson_id":0}.\n'
+    + 'CATALOG (id|title):\n' + cat;
+  /* b295: شيل why، وsaid/right ٦٠ حرف */
+  const _c = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
+  const user = 'HIS LAST ' + entries.length + ' MISTAKES (newest first):\n' + entries.map((e, i) => (i + 1) + '. said: ' + _c(e.said, 60) + ' | right: ' + _c(e.right, 60) + (e.n ? ' | times: ' + e.n : '')).join('\n');
   return [{ role: 'system', content: sys }, { role: 'user', content: user }];
 }
 function bookRecoValid(j, entries) {
@@ -3147,13 +3149,16 @@ function bookRecoValid(j, entries) {
   const cat = bookRecoCatalog();
   if (!id || !cat.some((c) => c.id === id)) return null;
   const ev = Array.isArray(j.evidence) ? j.evidence.slice(0, 2) : [];
+  const _nn = (x) => String(x == null ? '' : x).toLowerCase()
+    .replace(/[.,;:!?'"()\[\]{}«»…—–-]/g, ' ').replace(/\s+/g, ' ').trim();
   const okEv = ev.filter((e) => {
-    const s = String((e && e.said) || '').trim();
+    const s = _nn(e && e.said);
     if (s.length < 3) return false;
-    return entries.some((x) => String(x.said || '').indexOf(s) >= 0 || s.indexOf(String(x.said || '')) >= 0);
+    return entries.some((x) => { const t = _nn(x.said); return t.indexOf(s) >= 0 || s.indexOf(t) >= 0; });
   }).map((e) => ({ said: String(e.said).trim().slice(0, 120), right: String((e.right || '')).trim().slice(0, 120) }));
   const why = String(j.why_ar || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   if (!why || !/[ء-ي]/.test(why)) return null;
+  if (!okEv.length) return null;
   const unit = cat.filter((c) => c.id === id)[0];
   return { unit: id, title: unit.title, why: why, evidence: okEv, at: Date.now() };
 }
@@ -12609,6 +12614,10 @@ function bookPanels(id) {
    المستخدم بيجاوب بصوته أو كتابته، والكوتش هو اللي بيقيّم. ممنوع نألّف إجابة وننسبها للكتاب،
    وممنوع نحول السؤال لاختيار من متعدد: خيارات الكتاب (لو موجودة) بتتعرض زي ما هي، والإجابة مفتوحة. */
 function boKey(id, n, i) { return String(id) + '|' + n + '|' + i; }
+/* b293: كلمة إنجليزي جوه جملة عربي كانت بتقلب ترتيب النص — كل مقطع لاتيني في <bdi> */
+function mixHtml(t) {
+  return escH(String(t == null ? '' : t)).replace(/[A-Za-z][A-Za-z0-9'’\-]*/g, (m) => '<bdi dir="ltr">' + m + '</bdi>');
+}
 function boInId(k) { return 'bo_' + String(k).replace(/[^a-zA-Z0-9]/g, '_'); }
 function bookOpenMap() { try { if (!S.bex || typeof S.bex !== 'object') S.bex = {}; return S.bex; } catch (e) { return {}; } }
 function bookOpenGet(k) { return bookOpenMap()[k] || null; }
@@ -12690,7 +12699,9 @@ function bookPanelBody(L, panel, n, id) {
       const sentHtml = sent
         ? `<span class="bws" dir="ltr">${String(sent.en || '').replace(new RegExp('(' + key.slice(0, Math.max(3, key.length - 1)) + '[a-z]*)', 'ig'), '<b class="bhl">$1</b>')}</span><span class="bwsa">${escH(sent.ar || '')}</span>${tag}`
         : '';
-      const wordHtml = `<b class="bwen" dir="ltr">${escH(w.en || '')}</b><span class="bwar">${escH(w.ar || '')}</span>`;
+      /* b293: في كورس صوتي الصوت هو الدرس — شارة صغيرة بالـsound على الكارت */
+      const snd = String(w.sound || '').trim();
+      const wordHtml = `<b class="bwen" dir="ltr">${escH(w.en || '')}</b><span class="bwar">${escH(w.ar || '')}${snd ? ` <bdi class="bsnd" dir="ltr">${escH(snd)}</bdi>` : ''}</span>`;
       let front, back;
       if (draw) {
         /* الرسمة + الكلمة + المعنى في الوش · الضهر جملة الكلمة */
@@ -12741,10 +12752,15 @@ function bookPanelBody(L, panel, n, id) {
     /* b292: total_marks على الحلقة وmarks على القسم — والجمع العربي بقاعدة cnt */
     const _secNow = (L.sections || [])[panel.idx] || {};
     const _marks = Number(_secNow.marks || L.total_marks || L.marks || L.degrees || 0) || 0;
+    /* b294: مفيش كلام داخلي للمستخدم — عدد الأسئلة بس (والدرجة في الامتحان) */
     const note = L.exam
       ? (cnt(_nAll, 'q') + (_marks ? ' · ' + cnt(_marks, 'mark') : ''))
-      : (_nAll ? (fmt(_nAll) + ' سؤال في الدرس' + (_nOpen ? ' · ' + fmt(_nOpen) + ' منهم من غير إجابة مطبوعة' : '')) : String(L.answers_note || ''));
-    const head = note ? `<p class="bnote">${escH(note)}</p>` : '';
+      : (_nAll ? cnt(_nAll, 'q') : '');
+    const _instr = String(ex.instruction_ar || '').trim();
+    const _exEx = String(ex.printed_example || '').trim();
+    const head = (note ? `<p class="bnote">${escH(note)}</p>` : '')
+      + (_instr ? `<p class="bnote" style="margin-top:4px">${mixHtml(_instr)}</p>` : '')
+      + (_exEx ? `<div class="boprint" style="margin:6px 0 0">مثال مطبوع: <span dir="ltr">${escH(_exEx)}</span></div>` : '');
     return head + items.map((it, i) => {
       /* b280: بند مالوش مطلوب (بنك كلمات من غير سؤال، أو مثال مطبوع بإجابته) مايتعرضش —
          المستخدم مش عارف يكتب إيه، والكوتش بيحكم على سؤال فاضي. */
@@ -12773,27 +12789,34 @@ function bookPanelBody(L, panel, n, id) {
       const bankHtml = _bank.length
         ? `<div class="boopts" dir="ltr">${_bank.map((w) => `<span>${escH(w)}</span>`).join('')}</div>`
         : '';
-      const qLine = it.question ? `<div class="boq" style="margin-top:6px"><span class="ben" dir="ltr">${escH(it.question)}</span></div>` : '';
+      const qLine = it.question ? `<div class="boq" style="margin-top:6px"><span class="ben">${mixHtml(it.question)}</span></div>` : '';
       const instr = (_words.length ? 'رتّب الكلمات في جملة واحدة:' : (_bank.length ? 'كوّن سؤال وجواب باستخدام الكلمات دي:' : ''));
       const instrHtml = instr ? `<div class="bophint" style="margin-right:30px">${escH(instr)}</div>` : '';
       /* b275: خيارات الكتاب ومثاله المطبوع بيدّوا الإجابة — مايظهروش غير بعد ما يكتب إجابته
          ويقيّمها الكوتش. قبل كده مفيش ولا خيار ظاهر، والمستخدم ينتج إجابته بنفسه. */
       const _revealed = !!st.say || !!st.fail;
       const _hasOpts = (it.options || []).length > 0;
-      const opts = (_revealed && _hasOpts)
+      /* b293: أي options في المحتوى مطبوعة في الكتاب → بتتعرض قبل الإجابة. مفيش خيارات بنولّدها. */
+      const opts = _hasOpts
         ? `<div class="boopts">${(it.options || []).map((o) => `<span dir="ltr">${escH(o)}</span>`).join('')}</div>`
-        : ((_hasOpts || it.answer) ? '<div class="bophint">خيارات الكتاب هتظهر بعد ما تجاوب وتقيّم إجابتك</div>' : '');
+        : '';
       /* b279: إجابة التمرين نفسها كانت بتتسمى «مثال من الكتاب» — الكتاب مفيهوش إجابات مطبوعة */
       const printed = (it.answer && _revealed && !st.local) ? `<div class="boprint">إجابة نموذجية: <span dir="ltr">${escH(it.answer)}</span></div>` : '';
       /* b291: تلميح الصورة يظهر بعد الإجابة بس — قبله بيحرق الإجابة */
       const picHint = (it.picture_hint && _revealed) ? `<div class="boprint">${escH(String(it.picture_hint))}</div>` : '';
       const given = it.given_number != null ? '<span class="bgiven">رقم من الكتاب</span>' : '';
+      const _bl = it.blank && typeof it.blank === 'object' ? it.blank : null;
+      const blankBadge = (_bl && _bl.of) ? `<span class="bgiven">الفراغ ${fmt(_bl.n || 1)} من ${fmt(_bl.of)}</span>` : '';
+      const _itEx = String(it.printed_example || '').trim();
+      const itExHtml = _itEx ? `<div class="boprint">مثال مطبوع: <span dir="ltr">${escH(_itEx)}</span></div>` : '';
+      const _hint = String(it.hint_ar || '').trim();
+      const hintHtml = (_hint && _revealed) ? `<div class="boprint">تلميح: ${mixHtml(_hint)}</div>` : '';
       const fb = st.busy ? '<div class="bofb wait">…</div>'
         : (st.fail ? `<div class="bofb bad">${escH(BO_FAIL_LINE)}</div>`
           : (st.say ? `<div class="bofb ${st.ok ? 'ok' : 'bad'}">${escH(st.say)}</div>` : ''));
       return `<div class="boitem">
-        <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben" dir="ltr">${escH(q)}</span>${given}</div>
-        ${opts}${printed}${picHint}
+        <div class="boq"><span class="bnum${it.given_number != null ? ' has' : ''}">${numTxt}</span><span class="ben">${mixHtml(q)}</span>${given}${blankBadge}</div>
+        ${itExHtml}${opts}${printed}${picHint}${hintHtml}
         ${instrHtml}${qLine}${wordsHtml}${bankHtml}
         <div class="borow">
           <input id="${boInId(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
@@ -19803,7 +19826,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.567';
+const APP_VER = '5.569';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
