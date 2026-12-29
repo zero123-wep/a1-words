@@ -21243,10 +21243,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.679';
+const APP_VER = '5.680';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '60a51437';
+const BUILD_SHA = '8ddce9ec';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21457,7 +21457,9 @@ function renderCore() {
   else if (route.name === 'grammar') html = screenGrammar();
   /* b296: /lesson/<id> كان بيصطدم مع حلقات الكتاب — أي id بادئته اسم كورس كتاب يروح لحلقة الكتاب */
   else if (route.name === 'lesson') html = (bookLesson(route.id) && /^(reading|zero|talk|phonics|writing|grammar)-/.test(String(route.id))) ? screenBookLesson(route.id, 0)
-    : (gLesson(route.id) ? screenLesson(route.id) : screenNotFound('lesson/' + String(route.id || '')));
+    /* b398: /lesson/<رقم> كان بيرجع 404 — رقم = درس مهارة، فيروح لشاشة الدرس بدل صفحة مش موجودة */
+    : (gLesson(route.id) ? screenLesson(route.id)
+      : (/^\d+$/.test(String(route.id || '')) ? screenLesson(Number(route.id)) : screenNotFound('lesson/' + String(route.id || ''))));
   else if (route.name === 'lessonrun') { if (!RUN || RUN.kind !== 'lesson' || RUN.lesson !== route.id) RUN = buildLessonRun(route.id); html = RUN ? screenRun() : screenLesson(route.id); }
   else if (route.name === 'speed') html = screenSpeed();
   else if (route.name === 'drill') { if (!RUN || RUN.kind !== 'drill' || RUN.sk !== route.k) RUN = startLevelDrill(route.k, route.lvl); html = RUN ? screenRun() : screenSkillLessons(route.k); }
