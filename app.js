@@ -533,6 +533,7 @@ function markBooted() {
   BOOTED = true;
   try { bookMigrate(); } catch (e) { failNote('ترحيل الدفتر', e); }
   try { if (typeof bookRekey === 'function') bookRekey(); } catch (e) { failNote('إعادة مفتاح الدفتر', e); }
+  try { if (typeof bookMigrate === 'function') bookMigrate(); } catch (e) { failNote('هجرة الدفتر', e); }
   if (PENDING_SAVE) { PENDING_SAVE = false; try { save(); } catch (e) {} }
 }
 /* b186: تصفير الحساب من مكان واحد — كل حقل خاص بالحساب بيتمسح، مش الكلمات بس.
@@ -796,8 +797,19 @@ function bookFields(info, cur) {
     const v = String((o[k] == null ? '' : o[k]) || '').trim();
     if (v) return v.slice(0, max);
     const old = String((cur && cur[k]) || '').trim();
-    return old ? old.slice(0, max) : BOOK_UNKNOWN;
+    /* b270: الحقل الغايب بيفضل فاضي — «غير معروف» مش معلومة */
+    return old ? old.slice(0, max) : '';
   };
+  /* b270: «غير معروف» مكانش بيتبني عليه أي حكم — بقى بيتحسب سبب حقيقي من الصف نفسه،
+     والحقل الفاضي بيفضل فاضي بدل ما يتكتب فيه «غير معروف». */
+  const _right0 = String((o.right == null ? '' : o.right) || (cur && cur.right) || '').trim();
+  const _said0 = String((o.said == null ? '' : o.said) || (cur && cur.said) || '').trim();
+  if (!String((o.reason == null ? '' : o.reason) || (cur && cur.reason) || '').trim()) {
+    if (_right0 && _said0 && _said0 !== _right0) o.reason = 'الصح «' + _right0.slice(0, 60) + '» — وإنت قلت «' + _said0.slice(0, 60) + '»';
+    else if (_right0) o.reason = 'الصح «' + _right0.slice(0, 60) + '»';
+  }
+  if (String((o.right == null ? '' : o.right) || '').trim() === BOOK_UNKNOWN) o.right = '';
+  if (String((o.said == null ? '' : o.said) || '').trim() === BOOK_UNKNOWN) o.said = '';
   const kRaw = pick('kind', 24);
   /* القايمة متكررة هنا لأن bookFields بيتنفذ لوحده في التستات المعزولة */
   const KINDS = (typeof BOOK_KINDS !== 'undefined') ? BOOK_KINDS : ['كلمة', 'جملة', 'ترتيب', 'كتابة', 'استماع', 'نطق', 'قواعد', 'اختبار', 'محادثة'];
@@ -854,24 +866,40 @@ function bookRekey() {
     return moved;
   } catch (e) { return 0; }
 }
-/* الصفوف القديمة بتتحول للشكل الجديد بـ«غير معروف» — ممنوع تتمسح */
+/* b270: الصفوف القديمة بتتصلّح: النوع من السؤال، والسبب بيتحسب من (الصح/اللي اتقال)،
+   و«غير معروف» بيتشال. الصف اللي مالهوش سؤال ولا صح ولا سبب بيتمسح — مينفعش يفضل بلا معنى. */
 function bookMigrate() {
   try {
     if (!S.mistakes) return 0;
-    let n = 0;
+    let n = 0, dropped = 0;
     Object.keys(S.mistakes).forEach((id) => {
       const e = S.mistakes[id]; if (!e) return;
       let touched = false;
       /* b214: صفوف قديمة كان c فيها نص («hello1») — العدّاد بيتظبط مرة واحدة هنا */
       const _c = Number(e.c);
       if (!Number.isFinite(_c) || _c < 1) { e.c = 1; touched = true; } else if (e.c !== _c) { e.c = _c; touched = true; }
-      ['q', 'said', 'right', 'kind', 'reason'].forEach((k) => {
-        if (!String(e[k] || '').trim()) { e[k] = (k === 'q' ? String(e.s || '').trim() : '') || BOOK_UNKNOWN; touched = true; }
+      if (!String(e.q || '').trim() && String(e.s || '').trim()) { e.q = String(e.s).slice(0, 300); touched = true; }
+      /* b270: حقول المسار القديم (a/e) بتتحول للمعنى الموحّد، و«rule» اللي جاي من سؤال تاني بيتشال */
+      if (!String(e.said || '').trim() && String(e.a || '').trim()) { e.said = String(e.a).slice(0, 300); touched = true; }
+      if (!String(e.right || '').trim() && String(e.e || '').trim()) { e.right = String(e.e).slice(0, 300); touched = true; }
+      if (e.rule != null) { delete e.rule; touched = true; }
+      ['said', 'right', 'reason'].forEach((k) => {
+        if (String(e[k] || '').trim() === BOOK_UNKNOWN) { e[k] = ''; touched = true; }
       });
+      if (String(e.kind || '') === 'اختبار') { e.kind = 'كلمة'; touched = true; }
+      if (!String(e.kind || '').trim()) { e.kind = 'كلمة'; touched = true; }
+      if (!String(e.reason || '').trim()) {
+        const r = String(e.right || '').trim(), sd = String(e.said || '').trim();
+        if (r && sd && sd !== r) { e.reason = 'الصح «' + r.slice(0, 60) + '» — وإنت قلت «' + sd.slice(0, 60) + '»'; touched = true; }
+        else if (r) { e.reason = 'الصح «' + r.slice(0, 60) + '»'; touched = true; }
+      }
+      if (!String(e.q || '').trim() && !String(e.right || '').trim() && !String(e.reason || '').trim()) {
+        delete S.mistakes[id]; dropped++; return;
+      }
       if (touched) n++;
     });
-    if (n) save();
-    return n;
+    if (n || dropped) save();
+    return n + dropped;
   } catch (e) { return 0; }
 }
 function bookRight(id) {
@@ -11226,9 +11254,9 @@ function wFeedReview(flags, said, corrected, q) {
       key: bookSentKey(sentence),
       q: String(q || '').trim() || sentence,
       said: sentence,
-      right: String(corrected || '').trim() || BOOK_UNKNOWN,
+      right: String(corrected || '').trim(),
       kind: 'جملة',
-      reason: String(first.ar || first.kind || '').trim() || BOOK_UNKNOWN
+      reason: String(first.ar || first.kind || '').trim()
     });
     return 1;
   } catch (e) { return 0; }
@@ -15007,15 +15035,25 @@ const AI_STATS = { calls: 0, tries: 0, ok: 0, fails: 0, by: {}, last: null, star
 function aiStatsSnap() { try { return JSON.parse(JSON.stringify(AI_STATS)); } catch (e) { return null; } }
 function aiStatsReset() { AI_STATS.calls = 0; AI_STATS.callsOk = 0; AI_STATS.callsFail = 0; AI_STATS.tries = 0; AI_STATS.ok = 0; AI_STATS.fails = 0; AI_STATS.by = {}; AI_STATS.last = null; AI_STATS.startedAt = Date.now(); }
 try { if (typeof window !== 'undefined') { window.aiStats = aiStatsSnap; window.aiStatsReset = aiStatsReset; } } catch (e) {}
+/* b270: العدّاد بيتقفل: كل نداء بيحصّل نتيجته في مكان واحد (نجاح أو فشل)،
+   حتى لو خرج من مكان تاني (auth-down، جلسة، قايمة فاضية) — قبل كده ٢٢ نداء كانوا بيتحسبوا ٥. */
 async function aiCall(msgs, opt) {
   try {
     if (!AI_STATS.startedAt) AI_STATS.startedAt = Date.now();
     AI_STATS.calls++;
-    /* b267: العدّاد كان بيلخبط: calls = عدد النداءات، ok/fails = محاولات المزوّدين.
-       دلوقتي فيه عدّاد نتيجة لكل نداء، فالرقم بيتقفل: callsOk + callsFail = calls. */
     AI_STATS.callsOk = Number(AI_STATS.callsOk || 0);
     AI_STATS.callsFail = Number(AI_STATS.callsFail || 0);
   } catch (e) {}
+  try {
+    const _r = await aiCallInner(msgs, opt);
+    try { AI_STATS.callsOk++; } catch (e) {}
+    return _r;
+  } catch (e) {
+    try { AI_STATS.callsFail++; } catch (e2) {}
+    throw e;
+  }
+}
+async function aiCallInner(msgs, opt) {
   /* السلسلة: كل مزوّد متاح بالترتيب. مفيش استسلام بعد أول فشل. */
   let eps = (opt && opt.eps) || (AI_EP.length ? AI_EP : aiEps());
   /* الجلسة لو منتهية أو اتلغت: نجدّدها الأول — بدل ما المدرّب يرد «مش متاحة دلوقتي» */
@@ -15060,7 +15098,7 @@ async function aiCall(msgs, opt) {
         if (opt && opt.single) await aiSpace(1000);
         const _r = await aiPost(eps[i], msgs, _tmo, opt);
         aiLastEp = _nm;   /* b72: مين رد فعلاً — الحكم بيتغيّر لو مش gemini */
-        try { AI_STATS.ok++; AI_STATS.callsOk = Number(AI_STATS.callsOk || 0) + 1; AI_STATS.last = { name: _nm, status: 200, kind: 'ok', at: Date.now(), tag: String((opt && opt.tag) || '') }; } catch (e) {}
+        try { AI_STATS.ok++; AI_STATS.last = { name: _nm, status: 200, kind: 'ok', at: Date.now(), tag: String((opt && opt.tag) || '') }; } catch (e) {}
         return _r;
       }
       catch (e) {
@@ -15119,7 +15157,6 @@ async function aiCall(msgs, opt) {
       }
     }
   }
-  try { AI_STATS.callsFail = Number(AI_STATS.callsFail || 0) + 1; } catch (e0) {}
   throw last || new Error('ai-down');
 }
 /* لو المزوّد رجّع 429/quota: بنوقف نداءات المدرّب ١٠ دقايق ونرجع للشرح المكتوب بهدوء */
@@ -19513,7 +19550,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.543';
+const APP_VER = '5.544';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20242,7 +20279,8 @@ function bind() {
         q: q.kind === 'ar2en' ? ('اكتب بالإنجليزي: ' + (q.w.ar || '')) : ('إيه معنى «' + ISO(q.w.en || '') + '»؟'),
         said: optText(q.opts && q.opts[quiz.picked]),
         right: q.w.en || '',
-        kind: 'اختبار',
+        /* b270: النوع من السؤال نفسه — كان «اختبار» لكل حاجة (معنى وكتابة واستماع) */
+        kind: q.kind === 'listen' ? 'استماع' : (q.kind === 'ar2en' ? 'كتابة' : 'كلمة'),
         reason: q.why || ''
       });
       sfx('no'); haptic([18, 40, 18]);
