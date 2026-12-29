@@ -1603,6 +1603,7 @@ document.addEventListener('click', (e) => {
   let b;
   if ((b = e.target.closest('[data-udrill]'))) { const p = b.dataset.udrill.split(':'); startUnitDrill(p[0], +p[1]); return; }
   if ((b = e.target.closest('[data-unit]'))) { go('unit', { n: +b.dataset.unit }); return; }
+  if (e.target.closest('[data-redo]')) { redoRun(); return; }
   if ((b = e.target.closest('[data-blgo]'))) {
     const id = (route && route.id) || 'reading-1';
     const at = +b.dataset.blgo;
@@ -6499,19 +6500,38 @@ function screenRun() {
 function runResult() {
   const r = RUN, total = r.steps.length, pct = total ? Math.round((r.ok / total) * 100) : 0;
   const skills = SKILLS.filter(([k]) => r.steps.some((s) => s.sec === k));
+  /* b435: «خلصت» ما تتقالش وفي شغل ناقص — والباقي رقم واحد من نفس المصدر */
+  const missN = Math.max(0, total - r.ok);
+  const scoreTxt = r.ok === 0 ? '—' : fmt(r.kind === 'test' ? r.pct : pct) + '%';
   return `<div class="screen center">
     <div class="body-center">
     <div class="card" style="padding:26px;text-align:center">
-      <div class="score ${r.kind === 'test' ? (r.pct >= 80 ? 'ok' : 'bad') : 'ok'}"><b>${fmt(r.kind === 'test' ? r.pct : pct)}%</b></div>
-      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠%') : r.kind === 'lesson' ? 'خلصت درس ' + (gLesson(r.lesson) ? gLesson(r.lesson).title : '') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠% في ' + SKMETA[r.sk].name)) : r.kind === 'review' ? (r.src === 'new' ? 'خلصت الكلمات الجديدة' : r.src === 'book' ? 'خلصت تدريب الأخطاء' : 'خلصت مراجعة النهاردة') : 'خلصت التمرين'}</p>
+      <div class="score ${r.kind === 'test' ? (r.pct >= 80 ? 'ok' : 'bad') : 'ok'}"><b>${scoreTxt}</b></div>
+      <p class="h1" style="margin-top:14px">${r.kind === 'test' ? (r.pct >= 80 ? 'عدّيت الوحدة ✓' : 'محتاج ٨٠%') : r.kind === 'lesson' ? 'خلصت درس ' + (gLesson(r.lesson) ? gLesson(r.lesson).title : '') : r.kind === 'drill' ? (r.levelResult && r.levelResult.up ? 'طلعت للمستوى ' + fmt(r.levelResult.lv + 1) + ' في ' + SKMETA[r.sk].name : (r.pct >= 70 ? 'جولة ناجحة في ' + SKMETA[r.sk].name : 'محتاج ٧٠% في ' + SKMETA[r.sk].name)) : r.kind === 'review' ? (r.src === 'new' ? (missN ? 'لسه فاضل ' + fmt(missN) : 'خلصت الكلمات الجديدة') : r.src === 'book' ? (missN ? 'راجع اللي غلط — فاضل ' + fmt(missN) : 'خلصت تدريب الأخطاء') : (missN ? 'لسه فاضل ' + fmt(missN) + ' — راجع اللي غلط' : 'خلصت مراجعة النهاردة')) : 'خلصت التمرين'}</p>
       <p class="sub">${fmt(r.ok)} صح من ${fmt(total)}${r.kind === 'test' && r.pct < 80 ? ' · جرّب تاني من غير عقاب' : ''}</p>
       <div class="skills" style="justify-content:center;margin-top:12px">${skills.map(([k, nm, ic]) => `<span class="sk on">${ico(ic, 13)}${nm}</span>`).join('')}</div>
       ${r.kind === 'drill' || r.kind === 'lesson' || r.kind === 'review' ? '' : `<button class="btn primary full" style="margin-top:16px" data-unit="${r.u.n}">شوف الوحدة</button>`}
       ${r.kind === 'daily' && unitReady(r.u) && !unitPassed(r.u.id) ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">اختبار الوحدة</button>` : ''}
-      ${r.kind === 'lesson' ? `<button class="btn full" style="margin-top:8px" data-startlesson="${r.lesson}">تمرين تاني بنفس الدرس</button><button class="btn full" style="margin-top:8px" data-go="grammar">كل الدروس</button>` : r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : r.kind === 'review' ? `${dueWords().length ? `<button class="btn primary full" style="margin-top:8px" data-go="review" data-fresh="1">افتح المراجعة · ${fmt(dueWords().length)} كلمة</button>` : ''}<button class="btn full" style="margin-top:8px" data-go="home">الرئيسية</button>` : `<button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>`}
+      ${r.kind === 'lesson' ? `<button class="btn full" style="margin-top:8px" data-startlesson="${r.lesson}">تمرين تاني بنفس الدرس</button><button class="btn full" style="margin-top:8px" data-go="grammar">كل الدروس</button>` : r.kind === 'test' ? `<button class="btn full" style="margin-top:8px" data-test="${r.u.n}">أعد الاختبار</button>` : r.kind === 'drill' ? `<button class="btn full" style="margin-top:8px" data-drill="${r.sk}">تمرين تاني</button><button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>` : r.kind === 'review' ? `${missN ? `<button class="btn primary full" style="margin-top:8px" data-redo="1">راجع اللي غلط · ${fmt(missN)}</button>` : ''}${dueWords().length ? `<button class="btn ${missN ? '' : 'primary'} full" style="margin-top:8px" data-go="review" data-fresh="1">افتح المراجعة · ${fmt(dueWords().length)} كلمة</button>` : ''}<button class="btn ${missN ? 'ghost' : ''} full" style="margin-top:8px" data-go="home">الرئيسية</button>` : `<button class="btn full" style="margin-top:8px" data-go="skills">كل المهارات</button>`}
     </div>
     </div>
   </div>`;
+}
+
+/* b435: «راجع اللي غلط» — يعيد نفس عناصر الجولة اللي اتحلت غلط، من غير ما يعتمد على dueWords */
+function redoRun() {
+  try {
+    const r = RUN; if (!r) return;
+    const miss = (r.steps || []).filter((s) => !s.ok);
+    const pool = (miss.length ? miss : (r.steps || [])).map((s) => s.w).filter(Boolean);
+    if (!pool.length) return;
+    RUN = {
+      kind: r.kind, src: r.src, sk: r.sk, lesson: r.lesson, u: r.u, lvl: 1,
+      steps: pool.map((w) => ({ kind: 'word', sec: 'word', w: w, req: false, teach: !S.words[w.id] })),
+      i: 0, ok: 0, picked: null, built: [], done: false
+    };
+    render();
+  } catch (e) {}
 }
 
 /* ---------- تسجيل الصوت ---------- */
@@ -21601,10 +21621,10 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.708';
+const APP_VER = '5.709';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '7161f91c';
+const BUILD_SHA = '9d068996';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
