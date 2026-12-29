@@ -735,8 +735,22 @@ function bdi(t, plain) {
 }
 
 /* ---------- دفتر الأخطاء ---------- */
-/* عمود النطق العربي مخفي من العرض بقرار المفكر — البيانات (pr) باقية في words.json زي ما هي */
-const PRON_VISIBLE = false;
+/* b249: النطق العربي ظاهر افتراضيًا — سطر صغير باهت تحت الكلمة، ويقدر المستخدم يقفله من الإعدادات.
+   قاعدة: أي نطق مضلّل مايتعرضش (نطق فيه حروف لاتينية أو أرقام = مش نطق عربي). */
+const PRON_VISIBLE = true;
+function pronOn() { try { return S.pronAr !== false; } catch (e) { return true; } }
+function pronOk(pr) {
+  const t = String(pr || '').trim();
+  if (!t) return false;
+  if (/[A-Za-z0-9]/.test(t)) return false;
+  return true;
+}
+/* النص اللي بيتعرض — فاضي يعني مفيش سطر نطق */
+function pronTxt(w) {
+  if (!pronOn()) return '';
+  const pr = (w && w.pr) || '';
+  return pronOk(pr) ? String(pr).trim() : '';
+}
 const BOOK_GOAL = 3;
 /* الصف الحقيقي: كلمة من البنك، أو صف عنده «اللي كتبه» أو «الصح».
    صف الاتنين فيه «غير معروف» مفيش فيه فايدة تعليمية — بيتشال من العرض والعدّاد. */
@@ -2201,7 +2215,7 @@ function screenHome() {
       </div>
       <div class="en" style="font-size:26px;font-weight:700;letter-spacing:-.3px;margin-top:2px">${dw.en}</div>
       <div style="font-size:15px;font-weight:600">${dw.ar}</div>
-      ${(PRON_VISIBLE && dw.pr) ? `<div class="sub">${dw.pr}</div>` : ''}
+      ${pronTxt(dw) ? `<div class="sub pronline">${pronTxt(dw)}</div>` : ''}
     </div>
 
     ${bookCount() ? `<button class="card" style="margin-top:10px;padding:var(--pad-card);width:100%;display:flex;align-items:center;gap:10px;text-align:right;font-family:inherit;color:inherit;cursor:pointer" data-go="book">
@@ -2663,7 +2677,7 @@ function rowHtml(w) {
   const st = S.words[w.id];
   const cls = st ? 'b' + clamp(st.box, 1, 5) : '';
   return `<div class="wrow" data-en="${w.en}" data-ar="${w.ar}">
-    <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${(PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}</div>
+    <div class="l"><div class="en">${w.en}</div><div class="ar">${w.ar}</div>${pronTxt(w) ? `<div class="pr">${pronTxt(w)}</div>` : ''}</div>
     <div class="row" style="gap:8px"><span class="dot ${cls}"></span>
       <button class="spk" data-say="${sayOf(w)}">${ico('vol',18)}</button></div>
   </div>`;
@@ -3949,6 +3963,9 @@ function screenSettings() {
       <div class="between"><b style="font-size:13.5px">الصوت والنطق</b>
         <button class="btn ghost" id="soundBtn" style="padding:8px 14px;font-size:12px">${S.sound ? ico('vol', 14) + ' شغال' : ico('volOff', 14) + ' مقفول'}</button></div>
       <p class="kbd" style="margin-top:8px">النطق بيشتغل مع الكلمات والجلسات والامتحان.</p>
+      <div class="between" style="margin-top:12px"><span class="kbd">النطق العربي المكتوب</span>
+        <button class="btn ghost" data-pron-set="1" style="padding:8px 14px;font-size:12px">${pronOn() ? 'ظاهر' : 'مخفي'}</button></div>
+      <p class="kbd" style="margin-top:6px">سطر صغير تحت الكلمة بيقولها بالعربي — تقدر تخفيه.</p>
     </div>
 
     <div class="card" style="margin-top:10px;padding:var(--pad-card)">
@@ -5323,7 +5340,7 @@ function wordBody(it) {
     <div class="kbd">${w.ta || w.t}</div>
     <div class="enw" dir="ltr">${w.en}</div>
     ${hideAr ? '' : `<div class="arw">${w.ar}</div>`}
-    ${(!hideAr && PRON_VISIBLE && w.pr) ? `<div class="pr">${w.pr}</div>` : ''}
+    ${(!hideAr && pronTxt(w)) ? `<div class="pr">${pronTxt(w)}</div>` : ''}
     <button class="spk big" aria-label="اسمع" data-say="${sayOf(w)}">${ico('vol', 22)}</button>
     ${needProd ? `<div class="card" style="margin-top:16px;width:100%;padding:14px">
       <div class="lbl" style="margin-bottom:8px">تعرفها كويس — اكتبها بالإنجليزي من غير ما تبص</div>
@@ -6052,7 +6069,7 @@ function finishLevelDrill(r, pct) {
 /* ================= كورس القواعد الكامل (دروس مش مستويات) ================= */
 const pick1 = (a) => a[Math.floor(Math.random() * a.length)];
 const MK_FILL = ['is', 'are', 'was', 'were', 'do', 'does', 'did', "don't", "doesn't", "didn't", 'have', 'has', 'had', 'will', 'would', 'been', 'being', 'to', 'ing'];
-function mk(q, correct, wrongs, why) {
+function mk(q, correct, wrongs, why, strict) {
   /* لازم الاختيارات تكون مختلفة عن بعضها — وإلا بيطلع اختيارين بنفس الكلمة */
   const seen = new Set([String(correct).toLowerCase()]);
   const clean = [];
@@ -6060,7 +6077,7 @@ function mk(q, correct, wrongs, why) {
     const k = String(w).toLowerCase();
     if (!seen.has(k)) { seen.add(k); clean.push(w); }
   });
-  for (const f of MK_FILL) {
+  if (!strict) for (const f of MK_FILL) {
     if (clean.length >= 3) break;
     const k = f.toLowerCase();
     if (!seen.has(k)) { seen.add(k); clean.push(f); }
@@ -6104,16 +6121,16 @@ function verbFor(verb, s) {
 const GRAMMAR_LESSONS = [
   { lvl: 'A1', id: 'be', title: 'فعل be: am / is / are', tag: 'أنا / هو / هم',
     explain: ['في الإنجليزي كل جملة لازم فيها فعل. لو مفيش فعل حركة، بنستخدم be: I am a student.', 'I am = I\'m · he / she / it is · you / we / they are', 'النفي: I\'m not tired · He isn\'t here · They aren\'t teachers.', 'السؤال: بنقدّم be قبل الفاعل — Are you ready? Is she your sister?'],
-    gen() { const s = pick1(GV.s); const be = s === 'I' ? 'am' : GV.s3.includes(s) ? 'is' : 'are'; const rest = pick1(['from Egypt', 'at home now', 'very tired', 'here']); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ ${rest}.`, be, ['am', 'is', 'are'], `مع ${s} بنستخدم ${be}.`); } },
+    gen() { const s = pick1(GV.s); const be = s === 'I' ? 'am' : GV.s3.includes(s) ? 'is' : 'are'; const rest = pick1(['from Egypt today', 'at home now', 'very tired today', 'here now']); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ ${rest}.`, be, ['am', 'is', 'are'], `مع ${s} بنستخدم ${be}.`, true); } },
   { lvl: 'A1', id: 'there-is-are', title: 'there is / there are', tag: 'فيه / موجود',
     explain: ['بنستخدم there is / there are لما نقول إن فيه حاجة في مكان: There is a book on the table.', 'there is + مفرد · there are + جمع: There are three chairs.', 'النفي: There isn\'t a bank here · There aren\'t any shops.', 'السؤال: Is there a hospital near here? Are there any students?'],
-    gen() { if (Math.random() < 0.5) { const n = pick1(['a chair', 'a book', 'a shop', 'a car', 'a table']); return mk(`There ___ ${n} in the room.`, 'is', ['are', 'be'], 'مع المفرد بنستخدم there is.'); } const n = pick1(['three chairs', 'two books', 'many shops', 'five students']); return mk(`There ___ ${n} in the street.`, 'are', ['is', 'be'], 'مع الجمع بنستخدم there are.'); } },
+    gen() { if (Math.random() < 0.5) { const n = pick1(['a chair', 'a book', 'a shop', 'a car', 'a table']); return mk(`There ___ ${n} in the room now.`, 'is', ['are', 'be'], 'مع المفرد بنستخدم there is.', true); } const n = pick1(['three chairs', 'two books', 'many shops', 'five students']); return mk(`There ___ ${n} in the street.`, 'are', ['is', 'be'], 'مع الجمع بنستخدم there are.', true); } },
   { lvl: 'A1', id: 'demonstratives', title: 'this / that / these / those', tag: 'ده / دي / دول',
     explain: ['this = ده أو دي (حاجة قريبة) · that = ده أو دي (حاجة بعيدة)', 'these = دول (قريب) · those = دول (بعيد)', 'مع المفرد: this is / that is · مع الجمع: these are / those are', 'بنستخدمهم وإحنا بنشاور على حاجة قدامنا.'],
     gen() { if (Math.random() < 0.5) return mk('___ is my book. (قريب مني)', 'This', ['These', 'Those'], 'حاجة واحدة قريبة = this.'); return mk('___ are my friends. (بعيد عني)', 'Those', ['This', 'That'], 'جمع بعيد = those.'); } },
   { lvl: 'A1', id: 'possessives', title: 'صفات الملكية و \'s', tag: 'بتاعي / بتاعه',
     explain: ['my بتاعي · your بتاعك · his بتاعه · her بتاعها · our بتاعنا · their بتاعهم', 'بنحطها قبل الاسم على طول: my book · his car · their house', 'مع اسم شخص بنزود \'s: Ali\'s car = عربية علي · Sara\'s bag = شنطة سارة', 'مش بنقول «my the book» ولا «the Ali car».'],
-    gen() { const p = pick1([['Sara', 'Her'], ['Ali', 'His'], ['my friends', 'Their'], ['we', 'Our']]); return mk(`This is ${p[0]}. ___ bag is new.`, p[1], ['His', 'Her', 'Their', 'Our'], `${p[0]} → ${p[1]} bag.`); } },
+    gen() { const p = pick1([['This is Sara.', 'Her', 'bag', 'is'], ['This is Ali.', 'His', 'bag', 'is'], ['These are my friends.', 'Their', 'bags', 'are'], ['We are a family.', 'Our', 'house', 'is']]); return mk(`${p[0]} ___ ${p[2]} ${p[3]} new.`, p[1], ['His', 'Her', 'Their', 'Our'], `${p[0]} → ${p[1]} ${p[2]}.`, true); } },
   { lvl: 'A1', id: 'have-got', title: 'have got / has got', tag: 'عندي / عنده',
     explain: ['have got = عندي · has got = عنده أو عندها', 'I / you / we / they have got · he / she / it has got', 'النفي: haven\'t got · hasn\'t got', 'السؤال: Have you got a pen? Has she got a car?'],
     gen() { const s = pick1(GV.s); const hv = GV.s3.includes(s) ? 'has' : 'have'; const obj = pick1(['a new phone', 'a car', 'a big house', 'a dog']); return mk(`${s[0].toUpperCase() + s.slice(1)} ___ got ${obj}.`, hv, ['has', 'have', 'is'], `مع ${s} بنستخدم ${hv} got.`); } },
@@ -7309,7 +7326,7 @@ function explainBody(k, info) {
         <div style="min-width:0">
           <div class="en" style="font-size:16px;font-weight:800">${w.en}</div>
           <div style="font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:2px">${w.ar}</div>
-          ${(PRON_VISIBLE && w.pr) ? `<div style="font-size:11px;color:var(--muted);margin-top:3px">${w.pr}</div>` : ''}
+          ${pronTxt(w) ? `<div class="pronline" style="font-size:11px;color:var(--muted);margin-top:3px">${pronTxt(w)}</div>` : ''}
         </div>
         <button class="spk" data-say="${sayOf(w)}" style="width:34px;height:34px">${ico('vol', 16)}</button>
       </div>`).join('')}
@@ -9943,7 +9960,7 @@ function autoSkillGuide(k, id) {
       parts.push({
         h: i === 0 ? 'كروت الكلمات' : 'كلمات كمان',
         body: ['كل كارت فيه الكلمة ومعناها ونطقها، ودوس على أيقونة الصوت تسمعها.'],
-        ex: grp.map((w) => ({ en: w.en, ar: w.ar + ((PRON_VISIBLE && w.pr) ? ' · ' + w.pr : ''), why: 'من كلمات الوحدة' })),
+        ex: grp.map((w) => ({ en: w.en, ar: w.ar + (pronTxt(w) ? ' · ' + pronTxt(w) : ''), why: 'من كلمات الوحدة' })),
         check: i === 0 ? {
           q: `إيه معنى «${bdi(escH(grp[0].en))}»؟`,
           opts: [grp[0].ar, ...ws.filter((x) => x.en !== grp[0].en).slice(0, 2).map((x) => x.ar)],
@@ -10210,7 +10227,7 @@ function buildLessonRun(id, count) {
   const seen = {};
   const add = (b, s) => {
     if (!s) return;
-    const k = String(s.q || '') + '|' + String(s.opts ? s.opts[s.a] : s.a);
+    const k = String(s.q || '');   /* b250: الجملة نفسها هي المفتاح — مفيش جملة تتكرر في نفس الدرس */
     if (seen[k]) return;
     seen[k] = 1; buckets[b].push(s);
   };
@@ -10227,7 +10244,17 @@ function buildLessonRun(id, count) {
   const take = (b, k) => buckets[b].slice(0, k);
   let steps = [].concat(take('mcq', 2), take('fill', 2), take('order', 2), take('listen', 1), take('tr', 1));
   let t2 = 0;
-  while (steps.length < n && t2 < 80) { t2++; const b = L.gen(); const k = String(b.q); if (seen[k]) continue; seen[k] = 1; steps.push(b); }
+  /* b250: مفتاح التكرار كان «q» بس، والقاموس متسجل بمفتاح «q|answer» — فالتكرار كان بيعدّي.
+     دلوقتي نفس المفتاح في المكانين: مفيش جملة تتكرر بالحرف في نفس الدرس. */
+  const gKey = (x) => String((x && x.q) || '');
+  while (steps.length < n && t2 < 200) {
+    t2++;
+    const b = L.gen();
+    const k = gKey(b);
+    if (seen[k]) continue;
+    seen[k] = 1;
+    steps.push(b);
+  }
   return { kind: 'lesson', sk: 'grammar', lesson: id, u: nextUnit(), steps: gShuffle(steps).slice(0, n), i: 0, ok: 0, picked: null, built: [], done: false };
 }
 /* ================= الحكاية — رواية متسلسلة ================= */
@@ -11429,7 +11456,7 @@ function ltestPool(limit) {
   ltestUnits(limit).forEach((u) => {
     const c = contentOf(u);
     if (!c) return;
-    unitWords(u).forEach((w) => pool.word.push({ k: 'word', prompt: 'اكتب الكلمة بالإنجليزي: ' + (w.ar || ''), keys: [w.en], model: w.en }));
+    unitWords(u).forEach((w) => pool.word.push({ k: 'word', prompt: 'اكتب الكلمة بالإنجليزي: ' + (w.ar || ''), keys: ltestUnits(limit).reduce((acc, uu) => acc.concat(unitWords(uu)), []).filter((x) => String(x.ar || '').replace(/\s+/g, '') === String(w.ar || '').replace(/\s+/g, '')).map((x) => x.en), model: w.en }));
     ['grammar', 'listen', 'read', 'write', 'speak', 'pron'].forEach((sec) => {
       const s = c[sec];
       if (!s || !s.items) return;
@@ -11627,7 +11654,7 @@ const SND_GROUPS = [
       { a: 'path', b: 'pass', ar: 'مسار / طريق', br: 'يمرر / يعدّي' },
       { a: 'thought', b: 'taught', ar: 'فكرة', br: 'درّس' }
     ] },
-  { k: 'dh', name: 'th المجهورة / ذ — this', sub: 'بتطلع Z أو D', tip: 'دي نفس الـ th بس بصوت من الزور: طرف اللسان بين سنانك وتهزّ. لو طلعت z يبقى اللسان جوّه، ولو d يبقى بيخبط.',
+  { k: 'dh', name: 'th المجهورة / ذ — they', sub: 'بتطلع Z أو D', tip: 'دي نفس الـ th بس بصوت من الزور: طرف اللسان بين سنانك وتهزّ. لو طلعت z يبقى اللسان جوّه، ولو d يبقى بيخبط.',
     pairs: [
       { a: 'they', b: 'day', ar: 'هم', br: 'يوم' },
       { a: 'then', b: 'den', ar: 'بعد كده', br: 'وكر' },
@@ -11635,7 +11662,7 @@ const SND_GROUPS = [
       { a: 'breathe', b: 'breeze', ar: 'يتنفس', br: 'نسيم' },
       { a: 'though', b: 'dough', ar: 'رغم إن', br: 'عجين' }
     ] },
-  { k: 'p', name: 'p — pen', sub: 'بتطلع B', tip: 'الـ p: اقفل شفتيك وافتحهم بنفخة هوا من غير صوت من الزور. الـ b نفس الحركة بس بصوت. حط إيدك على بقك: p مفيش زغزغة، b فيه.',
+  { k: 'p', name: 'p — pin', sub: 'بتطلع B', tip: 'الـ p: اقفل شفتيك وافتحهم بنفخة هوا من غير صوت من الزور. الـ b نفس الحركة بس بصوت. حط إيدك على بقك: p مفيش زغزغة، b فيه.',
     pairs: [
       { a: 'pin', b: 'bin', ar: 'دبوس', br: 'سلة زبالة' },
       { a: 'pat', b: 'bat', ar: 'يربت', br: 'خفاش' },
@@ -11652,7 +11679,7 @@ const SND_GROUPS = [
       { a: 'vine', b: 'wine', ar: 'نبتة عنب', br: 'نبيت' },
       { a: 'save', b: 'safe', ar: 'يوفّر', br: 'أمان' }
     ] },
-  { k: 'ii', name: 'i الطويلة', sub: 'ship / sheep', tip: 'الفرق مش في الحرف، في الطول: ship قصيرة وسريعة، sheep طويلة وبتشد الحرف.',
+  { k: 'ii', name: 'i الطويلة', sub: 'sheep / ship', tip: 'الفرق مش في الحرف، في الطول: ship قصيرة وسريعة، sheep طويلة وبتشد الحرف.',
     pairs: [
       { a: 'sheep', b: 'ship', ar: 'خروف', br: 'مركب' },
       { a: 'seat', b: 'sit', ar: 'مقعد', br: 'يقعد' },
@@ -12350,7 +12377,7 @@ function tapShow(word) {
   sh.innerHTML = `<div class="between"><span class="kbd">${hit ? 'كلمة من قائمتك' : 'مش في قائمة كلماتك'}</span><button class="btn ghost" style="padding:8px 12px" data-tapclose>${ico('x', 15)}</button></div>
     <div class="tw en" dir="ltr" style="text-align:left;margin-top:6px">${escH(w)}</div>
     ${ar ? `<div class="ta">${escH(ar)}</div>` : `<div class="ta" style="color:var(--muted);font-size:13px">مش لاقيها في الكلمات اللي درستها — تقدر تسمعها وتكمّل.</div>`}
-    ${(PRON_VISIBLE && pr) ? `<div class="tp en" dir="ltr" style="text-align:left">${escH(pr)}</div>` : ''}
+    ${(pronOn() && pronOk(pr)) ? `<div class="tp pronline" dir="rtl" style="text-align:right">${escH(pr)}</div>` : ''}
     <div class="row" style="gap:8px;margin-top:12px">
       <button class="btn primary" style="flex:1;padding:13px" data-tapplay>${ico('vol', 15)} اسمع</button>
       ${hit ? `<button class="btn ghost" style="flex:1;padding:13px" data-tapadd>${ico('star', 15)} حطها في المراجعة</button>` : ''}
@@ -12430,19 +12457,34 @@ function bookPanelBody(L, panel, n, id) {
          front = الصورة هي الكارت كله (كلمة + رسمة + ترجمة) → الوش صورة، والضهر جملة الكلمة + ترجمتها نص.
          back  = الصورة فيها الجملة والترجمة والرسمة → الوش كلمة + معناها نص، والضهر الصورة.
          القاعدة: مفيش حاجة تتكرر — الكلمة مرة واحدة والجملة مرة واحدة. */
-      const img = w.card || w.image || '';
+      /* b242: صورة الكلمة = الرسمة منزوعة الخلفية في مربع مدوّر (مش كارت الكتاب كامل).
+         لو مفيش رسمة، بنرجع لكارت الكتاب لو موجود. */
+      const draw = w.image_drawing || w.drawing || '';
+      const img = w.image_card || w.card || w.image || '';
       const role = String(w.image_role || w.imageRole || 'front').toLowerCase() === 'back' ? 'back' : 'front';
+      /* b243: إطار الرسمة بياخد نسبة الرسمة نفسها: مربع < ١.٢ · ٤:٣ لحد ٢ · ١٦:٩ فوق كده. */
+      const asp = Number(w.aspect) || 0;
+      const ratio = asp > 0 ? (asp < 1.2 ? '1 / 1' : (asp <= 2 ? '4 / 3' : '16 / 9')) : '';
+      /* b244: الإطار بياخد نسبة الصورة، وارتفاعه محدود ١٨٠ بكسل عشان الكلمة والمعنى هما الأساس.
+         لو الصورة نفسها فشلت تحميل، الإطار كله بيتشال — مفيش مربع فاضي ولا أيقونة مكسورة. */
+      const aspNum = asp > 0 ? asp : 1;
+      const boxW = aspNum < 1 ? 180 : Math.min(360, Math.round(180 * aspNum));
+      const drawHtml = draw ? `<div class="bwdraw"${ratio ? ` style="aspect-ratio:${ratio};width:min(100%,${boxW}px)"` : ''}><img src="${escH(draw)}" alt="${escH(w.en || '')}" loading="lazy" onerror="var b=this.parentNode;if(b)b.style.display='none'"></div>` : '';
       const card = img ? `<img class="bwcard" src="${escH(img)}" alt="${escH(w.en || '')}" loading="lazy">` : '';
       const sentHtml = sent
         ? `<span class="bws" dir="ltr">${String(sent.en || '').replace(new RegExp('(' + key.slice(0, Math.max(3, key.length - 1)) + '[a-z]*)', 'ig'), '<b class="bhl">$1</b>')}</span><span class="bwsa">${escH(sent.ar || '')}</span>${tag}`
         : '';
       const wordHtml = `<b class="bwen" dir="ltr">${escH(w.en || '')}</b><span class="bwar">${escH(w.ar || '')}</span>`;
       let front, back;
-      if (role === 'back' && card) {
-        front = wordHtml;                       /* الكلمة والمعنى نص — الصورة في الضهر */
+      if (draw) {
+        /* الرسمة + الكلمة + المعنى في الوش · الضهر جملة الكلمة */
+        front = drawHtml + wordHtml;
+        back = sent ? `<div class="bwb">${sentHtml}</div>` : '';
+      } else if (role === 'back' && card) {
+        front = wordHtml;
         back = `<div class="bwb">${card}${made ? sentHtml : ''}</div>`;
       } else if (card) {
-        front = card;                           /* الصورة هي الكارت — مفيش نص جنبها */
+        front = card;
         back = sent ? `<div class="bwb">${sentHtml}</div>` : '';
       } else {
         front = wordHtml;
@@ -12565,6 +12607,10 @@ function bookQValid(it, L) {
        فبنك الدرس مابيسمحش بفراغ في الاختيار من متعدد خالص: المعنى بس.
        الجمل بتتسأل بالكمال (fill بكتابة) أو بالترتيب (order) — ودول إجابتهم واحدة بالحرف. */
     if (q.indexOf('__') >= 0 || q.indexOf('...') >= 0 || q.indexOf('\u2026') >= 0) return false;
+    /* b245: ممنوع أي رقم ديباج مسرّب (#0) في نص ظاهر */
+    if (q.indexOf('#') >= 0 && /#[0-9]/.test(q)) return false;
+    /* سؤال المعنى بالعربي — مش إنجليزي */
+    if (!/[\u0600-\u06FF]/.test(q)) return false;
     /* سؤال المعنى لازم يذكر الكلمة نفسها بين علامتي تنصيص */
     const quoted = ['"', '\u00ab', '\u201c'].some((o) => {
       const a = q.indexOf(o);
@@ -12591,29 +12637,44 @@ function bookQValid(it, L) {
   }
   return false;
 }
-function bookBankBuild(id) {
+function bookBankBuild(id, round) {
+  /* b241: الرفض فلتر جودة — مش سبب نقص. لو الحماية رفضت أسئلة، بنولّد بدالها
+     لحد ما نوصل ٨ صالحين، بحد أقصى ٣ لفات، وبعدها بنقبل اللي موجود ونسجّل العدد الفعلي. */
   const L = bookLesson(id);
-  if (!L || BOOK_BANK_RUN[id]) return;
+  const r = Number(round) || 0;
+  if (!L || (BOOK_BANK_RUN[id] && !r)) return;
   BOOK_BANK_RUN[id] = true;
   const words = (L.words || []).map((w) => String(w.en || '') + ' = ' + String(w.ar || '')).join('\n');
   const sents = (L.sentences || []).map((x) => String(x.en || '')).join('\n');
+  const have = (bookBankCache(id) || {}).items || [];
+  const seen = {};
+  have.forEach((x) => { seen[String(x.q || '').toLowerCase()] = 1; seen[String(x.answer || '').toLowerCase()] = 1; });
+  const need = Math.max(0, 8 - have.length);
   const sys = 'You build an exercise bank for ONE A1 English lesson from its own words and sentences. '
     + 'Return JSON only: {"items":[...]}. Every item is one of three shapes:\n'
-    + '{"type":"mcq","q":"English question","options":["a","b","c"],"answer":0,"why":"سبب قصير بالعامية المصرية"}\n'
+    + '{"type":"mcq","q":"يعني إيه \"word\"؟","options":["معنى","معنى","معنى"],"answer":0,"why":"سبب قصير بالعامية المصرية"}\n'
     + '{"type":"fill","q":"A sentence from the lesson with one word replaced by .....","answer":"the missing word"}\n'
     + '{"type":"order","words":["shuffled","words"],"answer":"the correct sentence"}\n'
-    + 'Rules: 24 items exactly. Mix them (at least 10 mcq, 6 fill, 6 order). '
+    + 'Rules: write exactly the number of items asked for. Mix them (about half mcq, and some fill and order). '
     + 'Use ONLY the lesson words and sentences. '
-    + 'mcq asks for the MEANING of a word and must put the English word in double quotes, e.g. What does "stove" mean? — '
+    + 'mcq asks for the MEANING of a word. The question text is ARABIC and must put the English word in double quotes, e.g. يعني إيه "stove"؟ — the options are Arabic meanings. Never write an English question. '
     + 'never put a blank (.....) in an mcq, and make sure exactly one option is correct. '
     + 'fill and order are the only shapes that test a whole sentence. '
     + 'No two items may test the same thing. No praise, no Arabic inside English text.';
-  const usr = 'Lesson words:\n' + words + '\n\nLesson sentences:\n' + sents + '\n\nWrite the 24 items.';
+  const usr = 'Lesson words:\n' + words + '\n\nLesson sentences:\n' + sents
+    + (have.length ? '\n\nAlready written (do NOT repeat these):\n' + have.map((x) => '- ' + x.q + ' → ' + x.answer).join('\n') : '')
+    + '\n\nWrite ' + Math.max(8, need) + ' items.';
   aiCall([{ role: 'system', content: sys }, { role: 'user', content: usr }], { timeout: 25000, maxTokens: 2600, tag: 'bookbank' })
     .then((raw) => {
       const j = (typeof aiParseJson === 'function') ? (aiParseJson(raw) || null) : null;
-      const raw_items = (j && j.items) || [];
-      const good = raw_items.filter((it) => bookQValid(it, L)).map((it, i) => ({
+      const rawItems = (j && j.items) || [];
+      const fresh = rawItems.filter((it) => {
+        const k = String((it && it.q) || '').toLowerCase();
+        if (seen[k]) return false;                       /* سؤال اتسأل قبل كده */
+        if (!bookQValid(it, L)) return false;            /* فلتر الجودة */
+        seen[k] = 1; return true;
+      });
+      const all = have.concat(fresh).slice(0, 24).map((it, i) => ({
         id: 'q' + i,
         type: String(it.type),
         q: String(it.q || ''),
@@ -12622,8 +12683,10 @@ function bookBankBuild(id) {
         words: (it.words || []).map((x) => String(x)),
         why: String(it.why || '')
       }));
-      bookBankSave(id, { items: good, at: Date.now(), raw: raw_items.length });
+      bookBankSave(id, { items: all, at: Date.now(), raw: (bookBankCache(id) || {}).raw || rawItems.length, rounds: r + 1 });
       BOOK_BANK_RUN[id] = false;
+      /* لسه أقل من ٨ ومعانا لفات: نولّد الباقي. بعد ٣ لفات بنقبل اللي موجود. */
+      if (all.length < 8 && r + 1 < 3) { bookBankBuild(id, r + 1); return; }
       try { render(); } catch (e) {}
     })
     .catch(() => { BOOK_BANK_RUN[id] = false; });
@@ -12665,13 +12728,15 @@ function bookQuizHtml(id) {
   }
   const q = st.items[st.i];
   if (!q) return '';
-  const head = `<div class="bqhead"><span class="bqnum"><span class="en">${fmt(st.i + 1)}</span> من <span class="en">${fmt(st.items.length)}</span></span><span class="bqscore">${fmt(st.score)} صح</span></div>`;
+  /* b246: العدّاد بيظهر بعد أول إجابة بس — «صح · ٠» في أول سؤال ملخبطة */
+  const showScore = st.i > 0 || st.picked !== null || st.score > 0;
+  const head = `<div class="bqhead"><span class="bqnum"><span class="en">${fmt(st.i + 1)}</span> من <span class="en">${fmt(st.items.length)}</span></span><span class="bqscore">${showScore ? '<span class="en">' + fmt(st.score) + '</span> صح' : ''}</span></div>`;
   if (q.type === 'mcq') {
     const opts = q.options.map((o, k) => {
       const cls = st.picked === null ? '' : (k === Number(q.answer) ? ' ok' : (st.picked === k ? ' bad' : ''));
       return `<button class="bqopt${cls}" data-bqopt="${k}" ${st.picked === null ? '' : 'disabled'} dir="ltr">${escH(o)}</button>`;
     }).join('');
-    return head + `<div class="bqq" dir="ltr">${escH(q.q)}</div><div class="bqopts">${opts}</div>` + bookQFoot(st, q);
+    return head + `<div class="bqq" dir="rtl">${escH(q.q)}</div><div class="bqopts">${opts}</div>` + bookQFoot(st, q);
   }
   if (q.type === 'fill') {
     return head + `<div class="bqq" dir="ltr">${escH(q.q)}</div>` + bookQInput(st, q);
@@ -12735,9 +12800,9 @@ function screenBookLesson(id, at) {
       <span class="bcount"><span class="en">${fmt(i + 1)}</span> من <span class="en">${fmt(panels.length)}</span></span>
     </div>
     <div class="bdots">${dots}</div>
-    <div class="bcard">
+    <div class="bcard${p.kind === 'bank' ? ' bqcard' : ''}">
       <div class="btitle">${escH(p.title_ar || '')}</div>
-      ${body}
+      ${p.kind === 'bank' ? `<div class="bqwrap">${body}</div>` : body}
     </div>
     <div class="bbar">
       <button class="bbtn ghost" data-blgo="${i - 1}" ${i === 0 ? 'disabled' : ''}>السابق</button>
@@ -13347,7 +13412,21 @@ function lfBuild(k, id) {
   } else if (k === 'grammar') {
     const L = info.ref;
     steps.push({ t: 'teach', why: why, title: L.title, ar: (L.explain || []).join(' ') });
-    for (let i = 0; i < 2; i++) { const it = L.gen(); steps.push({ t: 'mcq', item: it }); }
+    /* b250: كان بياخد سؤالين من غير فحص — لو المولّد رجّع نفس الجملة، بتتكرر.
+       بنلف لحد ما نلاقي جملة جديدة، وبعد ٨ محاولات بنكتفي بالمتاح (عدد أقل أحسن من تكرار). */
+    {
+      const gseen = {};
+      let got = 0, att = 0;
+      while (got < 2 && att < 8) {
+        att++;
+        const it = L.gen();
+        const k = String(it.q) + '|' + String(it.opts ? it.opts[it.a] : it.a);
+        if (gseen[k]) continue;
+        gseen[k] = 1;
+        steps.push({ t: 'mcq', item: it });
+        got++;
+      }
+    }
     steps.push({ t: 'write', open: true, minWords: 4, ar: 'اكتب جملة كاملة تستخدم فيها القاعدة', keys: ['i'], model: grammarExample(L) });
   } else if (k === 'pron') {
     const pl = info.ref && info.ref.plan;
@@ -14657,8 +14736,23 @@ function aiPostWith(ep, msgs, ms, opt, url, headers, token) {
           /* ٤٢٩: المزوّد ده بس يرتاح (مش المنصة كلها) — والسلسلة تكمّل على اللي بعده.
              مفيش قفل عام: المنصة ما تقولش «مش متاح» ولا تقفل الإدخال. */
           if (r.status === 429) {
-            const mm = Number((body && (body.retry_after_minutes || (body.detail && body.detail.retry_after_minutes))) || 0);
-            aiRest(ep, mm > 0 ? Math.min(mm, 60) : 15);
+            /* b248: احترام Retry-After (ثواني أو تاريخ) قبل أي تقدير من عندنا،
+               والتبريد ٣٠–٦٠ ثانية — مش ١٥ دقيقة على حد ٤٢٩ عادي. */
+            let sec = 0;
+            try {
+              const ra = r.headers && r.headers.get ? r.headers.get('retry-after') : '';
+              if (ra) {
+                if (/^\d+$/.test(String(ra).trim())) sec = Number(String(ra).trim());
+                else { const t2 = Date.parse(ra); if (t2) sec = Math.max(0, Math.round((t2 - Date.now()) / 1000)); }
+              }
+            } catch (eRA) {}
+            if (!sec) {
+              const mm = Number((body && (body.retry_after_minutes || (body.detail && body.detail.retry_after_minutes))) || 0);
+              if (mm > 0) sec = Math.round(mm * 60);
+            }
+            if (!sec) sec = 45;
+            sec = Math.max(30, Math.min(60, sec));   /* النطاق المتفق عليه ٣٠–٦٠ ثانية */
+            aiRestSec(ep, sec);
           }
           throw e;
         });
@@ -14829,9 +14923,9 @@ async function aiComplete(raw, msgs, opt) {
 }
 /* b230: عدّادات المزوّدين — عشان «الموديل بيفشل ٣ من ٦» يبقى رقم مش إحساس:
    عدد النداءات، عدد النجاح، عدد الفشل، وكل مزوّد بكام فشل وبأي رمز/نوع خطأ. */
-const AI_STATS = { calls: 0, ok: 0, fails: 0, by: {}, last: null, startedAt: 0 };
+const AI_STATS = { calls: 0, tries: 0, ok: 0, fails: 0, by: {}, last: null, startedAt: 0 };
 function aiStatsSnap() { try { return JSON.parse(JSON.stringify(AI_STATS)); } catch (e) { return null; } }
-function aiStatsReset() { AI_STATS.calls = 0; AI_STATS.ok = 0; AI_STATS.fails = 0; AI_STATS.by = {}; AI_STATS.last = null; AI_STATS.startedAt = Date.now(); }
+function aiStatsReset() { AI_STATS.calls = 0; AI_STATS.tries = 0; AI_STATS.ok = 0; AI_STATS.fails = 0; AI_STATS.by = {}; AI_STATS.last = null; AI_STATS.startedAt = Date.now(); }
 try { if (typeof window !== 'undefined') { window.aiStats = aiStatsSnap; window.aiStatsReset = aiStatsReset; } } catch (e) {}
 async function aiCall(msgs, opt) {
   try { if (!AI_STATS.startedAt) AI_STATS.startedAt = Date.now(); AI_STATS.calls++; } catch (e) {}
@@ -14865,6 +14959,7 @@ async function aiCall(msgs, opt) {
           : (_nm === 'provider-requesty') ? Math.max(26000, (opt && opt.timeout) || 0)
           : (_nm === 'provider-cloudflare' || _nm === 'provider-zai') ? Math.max(22000, (opt && opt.timeout) || 0)
           : ((opt && opt.timeout) || 15000);
+        try { AI_STATS.tries++; } catch (e0) {}
         const _r = await aiPost(eps[i], msgs, _tmo, opt);
         aiLastEp = _nm;   /* b72: مين رد فعلاً — الحكم بيتغيّر لو مش gemini */
         try { AI_STATS.ok++; AI_STATS.last = { name: _nm, status: 200, kind: 'ok', at: Date.now(), tag: String((opt && opt.tag) || '') }; } catch (e) {}
@@ -14872,6 +14967,7 @@ async function aiCall(msgs, opt) {
       }
       catch (e) {
         last = e;
+        try { AI_STATS.tries++; } catch (e0) {}
         const kind = aiErrKind(e);
         try {
           AI_STATS.fails++;
@@ -14901,8 +14997,9 @@ async function aiCall(msgs, opt) {
           continue;
         }
         if (e && (e.status === 429 || e.status === 503) && a < 2) {
-          /* b58: ضغط/تحديد معدل — backoff متزايد قبل ما نجرّب نفس المزوّد، وبعدين ندوّر */
-          await new Promise((res2) => setTimeout(res2, a === 0 ? 700 : 1800));
+          /* b248: backoff ١ث / ٣ث / ٧ث — كان ٠.٧ و١.٨ */
+          const waits = [1000, 3000, 7000];
+          await new Promise((res2) => setTimeout(res2, waits[Math.min(a, waits.length - 1)]));
           continue;
         }
         if (e && e.status >= 500 && a === 0) {
@@ -14928,6 +15025,10 @@ const AI_REST = {};
 function aiRestName(ep) { return String((ep && ep.name) || (ep && ep.u) || 'ep'); }
 function aiRest(ep, min) {
   try { AI_REST[aiRestName(ep)] = Date.now() + (min || 15) * 60000; } catch (e) {}
+}
+/* b248: تبريد بالثواني — ٤٢٩ العادي مش سبب يقعد المزوّد ربع ساعة */
+function aiRestSec(ep, sec) {
+  try { AI_REST[aiRestName(ep)] = Date.now() + Math.max(5, Number(sec) || 45) * 1000; } catch (e) {}
 }
 function aiRested(ep) { try { return Number(AI_REST[aiRestName(ep)] || 0) > Date.now(); } catch (e) { return false; } }
 function aiCooling() { return AI_COOL > Date.now(); }
@@ -19160,7 +19261,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.514';
+const APP_VER = '5.524';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20001,6 +20102,9 @@ const sessAdvance = (e) => {
   if (ar) ar.addEventListener('click', () => { ACCREST = !ACCREST; render(); });
   const sb = $('#soundBtn');
   if (sb) sb.addEventListener('click', () => { S.sound = !S.sound; save(); render(); });
+  app.querySelectorAll('[data-pron-set]').forEach((b) => b.addEventListener('click', () => {
+    S.pronAr = !pronOn(); save(); render();
+  }));
   app.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
     S.theme = b.dataset.themeSet; save(); applyTheme();
 setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة دايم */ render();

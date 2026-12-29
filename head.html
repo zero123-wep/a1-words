@@ -1639,6 +1639,19 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bqph{font-size:12px;font-weight:700;color:var(--muted)}
 .bqword{cursor:pointer;font-family:inherit}
 .bqword.on{background:var(--tint-mint);border-color:var(--tint-mint-line);color:var(--on-mint)}
+.bwdraw{aspect-ratio:1/1;max-height:180px;background:#F8FAFC;border:2px solid #E2E8F0;border-radius:22%;display:flex;align-items:center;justify-content:center;margin:0 auto 9px;overflow:hidden}
+.bwdraw img{width:80%;height:80%;object-fit:contain;display:block}
+html[data-theme="dark"] .bwdraw{background:#131a2b;border-color:#243049}
+/* b244: في شاشة الدرس الكارت بيتوسّط والأزرار بتنزل تحت — مفيش نص صفحة فاضي */
+.bscr .md{display:flex;flex-direction:column;padding-bottom:0;min-height:calc(100vh - 130px - env(safe-area-inset-bottom,0px))}
+/* b247: الكارت بارتفاع محتواه بس — مفيش فراغ جوّه الحد. الكارت + الأزرار بيتوسّطوا كوحدة واحدة. */
+.bscr .bcard{flex:0 0 auto;display:flex;flex-direction:column;margin-top:auto}
+.bscr .bbar{flex:0 0 auto;margin-top:14px;margin-bottom:auto}
+.bscr .bqcard{justify-content:flex-start}
+.bqwrap{flex:1;display:flex;flex-direction:column;min-height:0}
+.bqwrap .bqopts{flex:0 0 auto;justify-content:flex-start;gap:10px}
+.bqwrap .bqopt{flex:0 0 auto;min-height:88px;font-size:15px}
+.pronline{opacity:.72}
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */

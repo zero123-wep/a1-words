@@ -604,18 +604,21 @@ check('b236: بنك الأسئلة بيرفض السؤال الغلط وبيرس
   const save = () => {};
   const api = new Function('S', 'save', 'BOOK_QUIZ', fns + '; return { bookQValid: bookQValid, bookQuiz: bookQuiz, bookBankCache: bookBankCache };')(S, save, BOOK_QUIZ);
   const L = { words: [{ en: 'stove', ar: 'البوتجاز' }, { en: 'butter', ar: 'زبدة' }], sentences: [{ en: 'He heats butter on the stove.', ar: 'بيسخّن الزبدة على البوتجاز.' }] };
-  assert(api.bookQValid({ type: 'mcq', q: 'What does "stove" mean?', options: ['البوتجاز', 'المقلاة', 'الوعاء'], answer: 0 }, L) === true, 'سؤال اختيار سليم اترفض');
+  assert(api.bookQValid({ type: 'mcq', q: 'يعني إيه "stove"؟', options: ['البوتجاز', 'المقلاة', 'الوعاء'], answer: 0 }, L) === true, 'سؤال اختيار سليم اترفض');
+  /* b245: السؤال عربي — الإنجليزي مرفوض، وأي رقم ديباج مسرّب مرفوض */
+  assert(api.bookQValid({ type: 'mcq', q: 'What does "stove" mean?', options: ['البوتجاز', 'المقلاة', 'الوعاء'], answer: 0 }, L) === false, 'سؤال إنجليزي اتقبل');
+  assert(api.bookQValid({ type: 'mcq', q: 'يعني إيه "stove"؟ #0', options: ['البوتجاز', 'المقلاة', 'الوعاء'], answer: 0 }, L) === false, 'رقم ديباج مسرّب اتقبل');
   /* b239: «إجابة صح واحدة بس» — أي اختيار فيه فراغ مرفوض (was/is/are كلهم صح في جملة من غير زمن) */
-  assert(api.bookQValid({ type: 'mcq', q: 'She ..... here.', options: ['was', 'is', 'are'], answer: 1 }, L) === false, 'سؤال بفراغ في الاختيار اتقبل — مش مضمون إن إجابة واحدة صح');
-  assert(api.bookQValid({ type: 'mcq', q: 'There ..... a chair.', options: ['is', 'was', 'are'], answer: 0 }, L) === false, 'سؤال «There ___» اتقبل');
-  assert(api.bookQValid({ type: 'mcq', q: 'What is the meaning of stove?', options: ['البوتجاز', 'المقلاة', 'الوعاء'], answer: 0 }, L) === false, 'سؤال معنى من غير علامات تنصيص اتقبل');
+  assert(api.bookQValid({ type: 'mcq', q: 'هي ..... هنا.', options: ['was', 'is', 'are'], answer: 1 }, L) === false, 'سؤال بفراغ في الاختيار اتقبل — مش مضمون إن إجابة واحدة صح');
+  assert(api.bookQValid({ type: 'mcq', q: 'فيه ..... كرسي.', options: ['is', 'was', 'are'], answer: 0 }, L) === false, 'سؤال فيه فراغ اتقبل');
+  assert(api.bookQValid({ type: 'mcq', q: 'يعني إيه stove؟', options: ['البوتجاز', 'المقلاة', 'الوعاء'], answer: 0 }, L) === false, 'سؤال معنى من غير علامات تنصيص اتقبل');
   assert(api.bookQValid({ type: 'mcq', q: 'What?', options: ['أ', 'ب', 'ج'], answer: 5 }, L) === false, 'سؤال بمفتاح بره الاختيارات اتقبل');
   assert(api.bookQValid({ type: 'mcq', q: '', options: ['أ', 'ب', 'ج'], answer: 0 }, L) === false, 'سؤال من غير نص اتقبل');
   assert(api.bookQValid({ type: 'order', words: ['He', 'heats'], answer: 'He heats' }, L) === false, 'ترتيب بكلمتين اتقبل');
   assert(api.bookQValid({ type: 'nope', q: 'x' }, L) === false, 'نوع مجهول اتقبل');
   /* بنك ٢٠ سؤال → ٨ في الجلسة، ومعرّفات فريدة */
   const items = [];
-  for (let i = 0; i < 20; i++) items.push({ id: 'q' + i, type: 'mcq', q: 'Q' + i, options: ['أ', 'ب', 'ج'], answer: 0 });
+  for (let i = 0; i < 20; i++) items.push({ id: 'q' + i, type: 'mcq', q: 'يعني إيه "stove"؟ رقم ' + i, options: ['أ', 'ب', 'ج'], answer: 0 });
   S.bookBank = { 'x-1': { items: items, at: 7, raw: 20 } };
   const st = api.bookQuiz('x-1');
   assert(st && st.items.length === 8, 'الجلسة فيها ' + (st ? st.items.length : 0) + ' سؤال');
@@ -659,6 +662,90 @@ check('تصحيحات المحتوى: كل تصحيح مطبّق حرفيًا �
   assert(it.opts[it.a] === 'ساقعة', 'مفتاح u24.read.3 لسه مش مطابق للنص: ' + it.opts[it.a]);
   assert(it.why.indexOf('cold') > 0, 'شرح u24.read.3 مش بيقتبس النص');
   return corr.length + ' تصحيح · ' + corr.filter((x) => x.field !== 'code').length + ' محتوى';
+});
+
+check('b240: مولّد be / there-is-are / possessives — إجابة واحدة صح', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* be: الجملة فيها علامة زمن + الخيارات محددة (مفيش حشو was/were من MK_FILL) */
+  const beGen = src.slice(src.indexOf("id: 'be'"), src.indexOf("id: 'there-is-are'"));
+  assert(/from Egypt today|here now|very tired today/.test(beGen), 'جمل be من غير علامة زمن');
+  assert(/بنستخدم \$\{be\}\.`, true\)/.test(beGen), 'be مش strict — MK_FILL هتحط was كإجابة صح تانية');
+  /* there is/are */
+  const tGen = src.slice(src.indexOf("id: 'there-is-are'"), src.indexOf("id: 'demonstratives'"));
+  assert(/in the room now\./.test(tGen), 'جملة there is من غير «now»');
+  assert((tGen.match(/, true\)/g) || []).length >= 2, 'there-is-are مش strict في الفرعين');
+  /* possessives: الجملة بتبدأ بجملة كاملة سليمة */
+  const pGen = src.slice(src.indexOf("id: 'possessives'"), src.indexOf("id: 'have-got'"));
+  assert(pGen.indexOf("['we', 'Our']") < 0, 'لسه بيبني «This is we»');
+  assert(pGen.indexOf("'This is Sara.'") > 0 && pGen.indexOf("'These are my friends.'") > 0, 'قوالب الملكية مش مصلّحة');
+  assert(pGen.indexOf(', true)') > 0, 'possessives مش strict');
+  /* mk نفسها لازم تدعم strict */
+  assert(src.indexOf('function mk(q, correct, wrongs, why, strict)') > 0, 'mk مش بتدعم strict');
+  assert(/if \(!strict\) for \(const f of MK_FILL\)/.test(src), 'الحشو من MK_FILL لسه شغال مع strict');
+  return 'be · there-is-are · possessives';
+});
+
+check('b241: لو الحماية رفضت أسئلة، البنك يولّد بدالها لحد ٨ (٣ لفات كحد أقصى)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fns = ['bookWordKey', 'bookWordSet', 'bookQValid', 'bookBankCache', 'bookBankSave', 'bookBankBuild']
+    .map((n) => grabFn(src, n)).join('\n');
+  const L = { id: 'x-1', words: [{ en: 'stove', ar: 'البوتجاز' }, { en: 'butter', ar: 'زبدة' }, { en: 'pan', ar: 'المقلاة' }], sentences: [{ en: 'He heats butter in a pan on the stove.', ar: 'بيسخّن الزبدة.' }] };
+  const S = { bookBank: {} };
+  const save = () => {};
+  const BOOK_BANK_RUN = {};
+  const render = () => {};
+  let calls = 0;
+  /* كل لفة: ٣ أسئلة سليمة + ٣ مرفوضة (اختيار بفراغ = إجابة مش وحيدة) */
+  const aiCall = () => {
+    calls++;
+    const items = [];
+    for (let i = 0; i < 3; i++) items.push({ type: 'mcq', q: 'يعني إيه "stove"؟ (' + calls + '-' + i + ')', options: ['البوتجاز', 'المقلاة', 'الوعاء'], answer: 0 });
+    for (let i = 0; i < 3; i++) items.push({ type: 'mcq', q: 'هي ..... هنا (' + calls + '-' + i + ')', options: ['was', 'is', 'are'], answer: 1 });
+    return Promise.resolve(JSON.stringify({ items: items }));
+  };
+  const aiParseJson = (t) => JSON.parse(t);
+  const bookLesson = () => L;
+  const api = new Function('S', 'save', 'BOOK_BANK_RUN', 'render', 'aiCall', 'aiParseJson', 'bookLesson',
+    fns + '; return { bookBankBuild: bookBankBuild, bookBankCache: bookBankCache };')(S, save, BOOK_BANK_RUN, render, aiCall, aiParseJson, bookLesson);
+  api.bookBankBuild('x-1');
+  return new Promise((res, rej) => {
+    const t0 = Date.now();
+    const tick = () => {
+      const bank = api.bookBankCache('x-1');
+      if (bank && bank.items.length >= 8) {
+        assert(bank.items.length >= 8 && bank.items.length <= 24, 'البنك فيه ' + bank.items.length);
+        assert(bank.rounds === 3, 'عدد اللفات ' + bank.rounds + ' (المتوقع ٣)');
+        assert(calls === 3, 'نداءات الموديل ' + calls);
+        const qs = new Set(bank.items.map((x) => x.q));
+        assert(qs.size === bank.items.length, 'في سؤال مكرر بعد إعادة التوليد');
+        return res('٣ لفات → ' + bank.items.length + ' أسئلة (٨ على الأقل)، صفر مكرر');
+      }
+      if (Date.now() - t0 > 3000) return rej(new Error('البنك وقف عند ' + (bank ? bank.items.length : 0) + ' سؤال'));
+      setTimeout(tick, 20);
+    };
+    tick();
+  });
+});
+
+check('b245: «المقالة» مش معنى «pan» في بيانات الدروس', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'booklessons.json'), 'utf8'));
+  const raw = JSON.stringify(d);
+  assert(raw.indexOf('المقالة') < 0, 'لسه فيه «المقالة» في booklessons.json');
+  const pan = (d['reading-1'].words || []).filter((w) => String(w.en || '').toLowerCase() === 'pan')[0];
+  assert(pan && pan.ar === 'المقلاة', 'معنى pan = ' + (pan ? pan.ar : 'مش موجود'));
+  return 'pan = المقلاة';
+});
+
+check('b250: مفيش جملة قواعد تتكرر بالحرف في نفس الدرس', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* مفتاح التكرار = الجملة نفسها، في البكتات وفي حلقة التكميل */
+  assert(/const k = String\(s\.q \|\| ''\);/.test(src), 'مفتاح البكتات مش الجملة لوحدها');
+  assert(/const gKey = \(x\) => String\(\(x && x\.q\) \|\| ''\);/.test(src), 'مفتاح حلقة التكميل مش الجملة لوحدها');
+  assert(/if \(seen\[k\]\) continue;\s*\n\s*seen\[k\] = 1;\s*\n\s*steps\.push\(b\);/.test(src), 'حلقة التكميل لسه بتقبل المكرر');
+  /* الدرس المصغّر: سؤالين بفحص تكرار */
+  const mini = src.slice(src.indexOf('b250: كان بياخد سؤالين'), src.indexOf('b250: كان بياخد سؤالين') + 700);
+  assert(mini.indexOf('gseen[k]') > 0 && mini.indexOf('if (gseen[k]) continue;') > 0, 'الدرس المصغّر لسه بياخد سؤالين مكررين');
+  return 'مفتاح = الجملة · حلقة التكميل · الدرس المصغّر';
 });
 
 Promise.all(pending).then(() => {
@@ -2114,7 +2201,10 @@ check('b28: 429 على مزوّد بيريّحه هو بس — مش المنصة
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/function aiRest\(/.test(src) && /function aiRested\(/.test(src), 'مفيش راحة لكل مزوّد');
   const post = src.slice(src.indexOf('function aiPost('), src.indexOf('const AI_Q ='));
-  assert(/aiRest\(ep,/.test(post) && !/aiCool\(/.test(post), '429 لسه بيقفل كل حاجة');
+  assert(/aiRestSec\(ep,/.test(post) && !/aiCool\(/.test(post), '429 لسه بيقفل كل حاجة');
+  /* b248: التبريد ٣٠–٦٠ ثانية + احترام Retry-After */
+  assert(/retry-after/i.test(post), 'Retry-After مش مقروء');
+  assert(/Math\.max\(30, Math\.min\(60, sec\)\)/.test(post), 'التبريد مش في نطاق ٣٠–٦٠ ثانية');
   assert(/eps = live\.length \? live : eps/.test(src), 'السلسلة مش بتتخطى المزوّد المستريح');
   return 'راحة لكل مزوّد + السلسلة تكمّل على الباقي';
 });
@@ -2547,7 +2637,7 @@ check('b31b: شاشة الإعدادات مفيش فيها نص خطأ إنجل�
 check('b31b: الدرس ٥ في النطق مفيش فيه تكرار «sheep»', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(!/i الطويلة — sheep/.test(src), 'لسه الاسم فيه sheep');
-  assert(/k: 'ii', name: 'i الطويلة', sub: 'ship \/ sheep'/.test(src), 'الاسم والشارة مش مضبوطين');
+  assert(/k: 'ii', name: 'i الطويلة', sub: 'sheep \/ ship'/.test(src), 'الاسم والشارة مش مضبوطين (تصحيح P3: sheep / ship)');
   const m = src.match(/k: 'ii', name: '[^']*', sub: '([^']*)'/);
   assert(m && (m[1].match(/sheep/g) || []).length === 1, 'sheep متكرر في الشارة');
   return 'اسم «i الطويلة» + شارة «ship / sheep»';
@@ -2643,7 +2733,7 @@ check('b58a: تدوير المزوّدين + backoff + fallback إنجليزي',
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   /* b110: groq رجع للترتيب — السيرفر بيرد 200 عليه ومكانش مستخدم */
   assert(src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'freeai', 'apisfreellm']") >= 0 || src.indexOf("AI_PROVIDERS = ['gemini', 'groq', 'cloudflare', 'requesty', 'zai', 'freeai', 'apisfreellm']") >= 0, 'groq مش في الترتيب بعد gemini');
-  assert(/e\.status === 429 \|\| e\.status === 503/.test(src) && /a === 0 \? 700 : 1800/.test(src), 'مفيش backoff');
+  assert(/e\.status === 429 \|\| e\.status === 503/.test(src) && /const waits = \[1000, 3000, 7000\]/.test(src), 'مفيش backoff ١/٣/٧');
   /* b228: الرد المحلي المتألّف اتشال — الفشل بيتقال صريح بدل «Good. That works.» */
   assert(src.indexOf('function talkLocalReply(') < 0, 'الرد المحلي المتألّف لسه موجود');
   assert(/return \{ say: '', note: '', ask: '', ar: '', failed: true, fromJson: false \};/.test(src), 'مسار الفشل مش صريح');
@@ -5860,7 +5950,9 @@ check('b229/٦٧: كارت المدرّس بيعرض الرد والسؤال —
 
 check('b230/٦٨: عدّادات المزوّدين متاحة للقياس', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(src.indexOf('const AI_STATS = { calls: 0, ok: 0, fails: 0') >= 0, 'مفيش عدّاد مزوّدين');
+  assert(src.indexOf('const AI_STATS = { calls: 0, tries: 0, ok: 0, fails: 0') >= 0, 'مفيش عدّاد مزوّدين');
+  /* b248: calls = نداء المستخدم · tries = محاولات المزوّدين — مفيش عدّ مزدوج */
+  assert(src.indexOf('AI_STATS.tries++;') >= 0, 'محاولات المزوّدين مش بتتعد لوحدها');
   assert(src.indexOf('window.aiStats = aiStatsSnap') >= 0, 'العدّاد مش متاح للقياس');
   assert(src.indexOf('AI_STATS.calls++;') >= 0, 'النداءات مش بتتعد');
   assert(src.indexOf('AI_STATS.ok++;') >= 0, 'النجاح مش بيتعد');
