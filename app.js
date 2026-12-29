@@ -21999,7 +21999,7 @@ function wpCard() {
   </div>`;
 }
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.728';
+const APP_VER = '5.731';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -23669,6 +23669,12 @@ screenHome = function(){
   var streak = liveStreak();
   var mins = Math.max(3, Math.round(((dueN + newN) || sessionWords()) / 2.5));
 
+  /* b449: التوصية من الموديل (S.reco) الأول — مش skillWeakest لوحده */
+  var reco = null;
+  try { var _rr = S.reco; if (_rr && _rr.line && (!_rr.d || _rr.d === todayKey())) reco = _rr; } catch (e) { reco = null; }
+  /* b449b: العدّاد من نفس مصفوفة الغلطات اللي منها الدليل — ومفيش «لسه ما بدأتش» في كارت التوصية */
+  var recoMist = 0;
+  try { recoMist = Math.min(12, (typeof recoMistakes === 'function' ? (recoMistakes(50) || []).length : 0)); } catch (e) { recoMist = 0; }
   /* ---------- ١) كمّل منين ---------- */
   var b1;
   if (liveSess || liveRun) {
@@ -23676,6 +23682,14 @@ screenHome = function(){
     var tot = liveSess ? sess.q.length : (RUN.total || RUN.steps.length);
     b1 = { kbd: 'وقفت في نص حاجة', title: liveSess ? 'جلستك النهاردة' : 'التمرين اللي وقفت فيه',
       meta: 'واقف عند ' + fmt(at) + ' من ' + fmt(tot), cta: 'كمّل من حيث وقفت', attr: 'id="resumeBtn"' };
+  } else if (reco) {
+    /* b449: كارت التوصية — العنوان + سطر التوصية + سطر الدليل + عدّاد الغلطات الحقيقي */
+    b1 = { kbd: 'من دفتر الأخطاء' + (recoMist > 0 ? (' · ' + cnt(recoMist, 'mistake')) : ''),
+      title: reco.title || 'خطوتك الجاية',
+      meta: reco.line,
+      ev: reco.ev || '',
+      cta: 'افتح الدرس',
+      attr: (reco.k && reco.id) ? ('data-sklesson="' + reco.k + ':' + reco.id + '"') : 'data-go="book"' };
   } else if (nx && nx.id) {
     b1 = { kbd: nx.name + ' · ' + cnt(mins, 'min'), title: nx.title || nx.name, meta: '', cta: 'افتح الدرس', attr: 'data-sklesson="' + nx.k + ':' + nx.id + '"' };
   } else if (nx) {
@@ -23689,6 +23703,7 @@ screenHome = function(){
     + '<div class="h2kbd">' + escH(b1.kbd) + '</div>'
     + '<h1 class="h2title">' + escH(b1.title) + '</h1>'
     + (b1.meta ? '<div class="h2kbd" style="margin-top:6px">' + escH(b1.meta) + '</div>' : '')
+    + (b1.ev ? '<div class="h2kbd" style="margin-top:6px">الصح من الكتاب: <b class="en" dir="ltr">' + escH(b1.ev) + '</b></div>' : '')
     + '<button class="h2cta" ' + b1.attr + '>' + escH(b1.cta) + ico('chev', 18, 'transform:scaleX(-1)') + '</button>'
     + '</section>';
 
@@ -23701,7 +23716,10 @@ screenHome = function(){
   var today = '<section class="h2sect"><div class="h2h"><span>النهاردة</span><span class="kbd">' + cnt(dueN + newN, 'word') + '</span></div>' + rows + '</section>';
 
   /* ---------- ٣) شريط التقدم ---------- */
-  var prog = '<div class="h2prog"><span>خطة A1 · ' + fmt(planPct) + '٪</span><span class="h2bar"><i style="width:' + planPct + '%"></i></span>'
+  /* b449b: صفر = «لسه ما بدأتش» من غير رقم ومن غير بار فاضي */
+  var prog = planPct > 0
+    ? '<div class="h2prog"><span>خطة A1 · ' + fmt(planPct) + '٪</span><span class="h2bar"><i style="width:' + planPct + '%"></i></span>'
+    : '<div class="h2prog"><span>خطة A1 · لسه ما بدأتش</span>'
     + (streak ? '<span style="display:inline-flex;align-items:center;gap:4px;flex:none">' + ico('fire', 15) + fmt(streak) + ' يوم</span>' : '')
     + '</div>';
 
@@ -23718,7 +23736,7 @@ screenHome = function(){
         return '<button class="h2sk' + (wide ? ' wide' : '') + '" data-skgo="' + k + '">'
           + '<span class="nm">' + SKMETA[k].name + '</span>'
           + '<span class="pc">' + (started ? '<span>' + fmt(pct) + '٪</span>' : '<span></span>') + '<span>' + act + '</span></span>'
-          + '<span class="bb">' + (started ? '<i style="width:' + pct + '%;background:' + mdSkillColor(k) + '"></i>' : '') + '</span>'
+          + (started ? '<span class="bb"><i style="width:' + pct + '%;background:' + mdSkillColor(k) + '"></i></span>' : '')
           + '</button>';
       }).join('')
     + '</div></section>';
@@ -23726,7 +23744,7 @@ screenHome = function(){
   /* ---------- ٥) العب واتكلم ---------- */
   var play = '<section class="h2sect">'
     + h2Row({ ic:'play', bg:'var(--tint-violet)', fg:'var(--on-violet)', t:'العب', s:'١١ لعبة على الكلمات اللي حفظتها', go:'افتح', attr:'data-go="play"' })
-    + h2Row({ ic:'vol', bg:'var(--tint-mint)', fg:'var(--mint-ink)', t:'اتكلم', s:'محادثة مع المدرّب على موقف من يومك', go:'اتكلم', attr:'data-go="talk"' })
+    + h2Row({ ic:'vol', bg:'var(--tint-mint)', fg:'var(--mint-ink)', t:'محادثة', s:'اتكلم مع المدرّب على موقف من يومك', go:'اتكلم', attr:'data-go="talk"' })
     + '</section>';
 
   var ver = '<p class="h2ver"><span class="en" dir="ltr">Learn English</span> · النسخة <span class="en" dir="ltr">' + escH(String(APP_VER || '')) + '</span></p>';
