@@ -5236,8 +5236,8 @@ check('b179: شاشة الكلمات فيها بحث + المواضيع أزرا
   const f = APP_SRC.slice(APP_SRC.indexOf('function screenWords('), APP_SRC.indexOf('function wSearchRun('));
   assert(/id="wSearch"/.test(f), 'مفيش خانة بحث');
   assert(/id="wRes"/.test(f), 'مفيش حاوية نتايج');
-  assert(/<button type="button" class="tile wcard2" data-topic=/.test(f), 'كارت الموضوع لسه div');
-  assert(!/<div class="tile wcard2" data-topic=/.test(f), 'لسه فيه div للموضوع');
+  assert(/<button type="button" class="idcard[^"]*" data-topic=/.test(f), 'كارت الموضوع لسه div');
+  assert(!/<div class="[^"]*idcard[^"]*" data-topic=/.test(f), 'لسه فيه div للموضوع');
   const w = APP_SRC.slice(APP_SRC.indexOf('function wSearchRun('), APP_SRC.indexOf('function rowHtml('));
   /* b345: العقد الجديد — البحث بيغطي كل الـ١٤٩٩ كلمة (WORDS + كلمات من الصفر) وبيطبّع العربي قبل المقارنة */
   assert(/allWordIndex\(\)/.test(w), 'البحث لسه على WORDS بس — كلمات الكتاب مش قابلة للبحث');

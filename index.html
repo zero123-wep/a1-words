@@ -2103,6 +2103,19 @@ html[data-theme="dark"] #app span.lmeta>span.kbd>span.ltag{color:#b9c2e0!importa
 .a2w .wrow .l .ar{font-size:14px;line-height:1.45}
 .a2w .wrow .l .pr{font-size:14px;line-height:1.4}
 
+/* b466: هوية «أ» على المهارات والدروس والتمارين */
+.a2w .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 10px 24px -18px rgba(30,20,70,.45)}
+.a2w .btn{border-radius:var(--r-row);font-family:inherit;font-weight:800;min-height:44px}
+.a2w .btn.primary{background:var(--violet);color:#fff}
+.a2w input[type="text"],.a2w input[type="search"],.a2w textarea{min-height:48px;font-size:16px;border-radius:var(--r-row);border:1px solid var(--line2);background:#fff;font-family:inherit;padding:10px 14px;width:100%}
+.a2w .gopt,.a2w .qopt,.a2w .opt{min-height:52px;border-radius:var(--r-row);border:1px solid var(--line2);background:#fff;font-family:inherit;font-size:15px}
+.a2w .h1,.a2w .h3,.a2w .st{color:#171033}
+.a2w .sub,.a2w .kbd{font-size:14px;color:var(--muted);line-height:1.5}
+.a2w .sect{margin:18px 0 9px}
+.a2w .chip{min-height:32px;border-radius:var(--r-pill);font-size:14px;font-weight:700}
+.a2w .stat b{font-size:24px;font-weight:800;color:#171033}
+.a2w .stat span{font-size:14px;color:var(--muted)}
+
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */
@@ -2415,6 +2428,49 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 .gopt,#app button.gopt{min-height:var(--tap)}
 .gzq .sub{margin:0 0 var(--sp-3);line-height:1.5}
 .gzq>.sub{font-size:18px;font-weight:800;color:var(--ink);text-align:center}
+
+/* ===== b467: هوية واحدة للمنصة وللكتاب (المرجع: شاشة #/words — تصميم البطاقات الكبيرة) =====
+   أي شاشة أو ملف مطبوع فيه نفس المحتوى بياخد من هنا: نفس البنفسجي، نفس الخط، نفس لغة الكروت والمسافات.
+   ممنوع تكتب مقاسات/مسافات جديدة جوه شاشة — استخدم المتغيرات دي. */
+:root{
+  --id-space-1:16px; --id-space-2:20px; --id-space-3:32px;
+  --id-title:34px; --id-sub:17px; --id-body:16px; --id-meta:14px;
+  --id-pad-card:var(--id-space-2); --id-radius:var(--r-card); --id-line:1.35;
+  --id-cta-h:55px; --id-cta-radius:var(--r-row);
+}
+.idh1{font-size:var(--id-title);line-height:1.2;font-weight:800;letter-spacing:-.4px;margin:0;color:var(--ink)}
+.idsub{font-size:var(--id-sub);line-height:1.5;font-weight:600;color:var(--muted);margin:8px 0 0}
+.idstack{display:block}
+.idcard{display:block;width:100%;height:auto;min-height:0;padding:var(--id-pad-card);border-radius:var(--id-radius);
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--card-shadow);
+  text-align:right;font-family:inherit;color:var(--ink);cursor:pointer}
+.idcard + .idcard{margin-top:var(--id-space-3)}
+.idcard:active{transform:none}
+.idtop{display:flex;align-items:flex-start;gap:12px}
+.idtxt{flex:1;min-width:0}
+.idname{display:block;font-size:var(--id-sub);line-height:var(--id-line);font-weight:800;color:var(--ink)}
+.idmeta{display:block;font-size:var(--id-meta);line-height:1.4;font-weight:600;color:var(--muted);margin-top:6px}
+.idfoot{margin-top:var(--id-space-1);font-size:var(--id-meta);line-height:1.4;font-weight:600;color:var(--muted)}
+.idbar{margin-top:var(--id-space-1);height:8px;border-radius:var(--r-pill);background:var(--track);overflow:hidden}
+.idbar i{display:block;height:8px;border-radius:var(--r-pill);background:linear-gradient(90deg,#6A45F0,#5B34E8)}
+.idbar i.done{background:var(--mint)}
+.idring{flex:0 0 auto;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;direction:ltr;
+  font-size:var(--id-meta);font-weight:800;color:var(--on-violet);background:var(--tint-violet);border:1px solid var(--tint-violet-line)}
+.idring.done{color:var(--on-mint);background:var(--tint-mint);border-color:var(--tint-mint-line)}
+.idcard.compact{display:flex;align-items:center;gap:12px;min-height:76px;padding:14px var(--id-space-2)}
+.idcard.compact .idname{font-size:var(--id-sub)}
+.idcard.compact .idmeta{margin-top:2px}
+.idcard.compact .idgo{flex:0 0 auto;display:flex;align-items:center;color:var(--ink);opacity:.3}
+.idcard.compact + .idcard.compact{margin-top:var(--id-space-1)}
+.idcta{display:flex;align-items:center;justify-content:center;height:var(--id-cta-h);min-height:var(--id-cta-h);
+  border-radius:var(--id-cta-radius);background:linear-gradient(160deg,#6A45F0,#5B34E8 45%,#4A22D0);color:var(--on-solid);
+  font-family:inherit;font-size:var(--id-sub);font-weight:700;box-shadow:0 18px 34px -22px rgba(91,52,232,.9);cursor:pointer}
+/* ربط شاشة الكلمات بالهوية — تخطيط الشاشة بس، مفيش مقاسات هوية هنا */
+#app .a2w #wSearch{margin-top:var(--id-space-3);height:52px;border-radius:var(--id-cta-radius);font-size:var(--id-body);padding:0 var(--id-space-1)}
+#app .a2w #w3cta{margin-top:var(--id-space-1)}
+#app .a2w #wGrid.w3cards{margin-top:var(--id-space-3)}
+#app .a2w .w3tools{margin-top:var(--id-space-3);padding-top:var(--id-space-3);border-top:1px solid var(--line)}
+#app .a2w .w3thead{font-size:var(--id-sub);font-weight:800;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -2422,7 +2478,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=1d21cffc"></script>
-<script src="./app.bundle.js?v=1d21cffc"></script>
+<script src="./data.js?v=af144f8d"></script>
+<script src="./app.bundle.js?v=af144f8d"></script>
 </body>
 </html>
