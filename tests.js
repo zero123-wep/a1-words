@@ -1156,7 +1156,7 @@ check('B14: صفر عنصر من غير شرح — والحارس بيفشل ل�
     uc[uid].speak.items.forEach((it, i) => { if (!String(it.tip || '').trim()) miss.push(uid + '.speak[' + i + ']'); });
   });
   assert(miss.length === 0, 'في ' + miss.length + ' عنصر من غير شرح: ' + miss.slice(0, 5).join(','));
-  const b14 = JSON.parse(fs.readFileSync(path.join(ROOT, 'proof/missing-why-B14.json'), 'utf8'));
+  const b14 = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/missing-why-B14.json'), 'utf8'));
   const still = b14.filter((e) => !String(((uc[e.unit][e.sec].items[e.idx - 1]) || {}).why || '').trim());
   assert(still.length === 0, 'لسه ' + still.length + ' من قائمة B14 من غير why');
   return b14.length + ' عنصر B14 اتغطوا · الحارس شغال على كل الأقسام';
@@ -1278,7 +1278,7 @@ check('«كمّل» مش بتترسم «كفل»: زرار صغير ممنوع �
 
 /* ---------- الأمثلة: مصدر واحد، وwords.json بيتولّد منه ---------- */
 check('الأمثلة: كل مثال في المصدر موجود في words.json بنفس النص، ومفيش ex فاضي', () => {
-  const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'proof', 'examples-1184.json'), 'utf8'));
+  const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'examples-1184.json'), 'utf8'));
   const ids = new Set(words.map((w) => String(w.id)));
   const orphans = Object.keys(src).filter((k) => !ids.has(k));
   assert(orphans.length === 0, 'id في المصدر مش في words.json: ' + orphans.slice(0, 5).join(','));
@@ -1291,7 +1291,7 @@ check('الأمثلة: كل مثال في المصدر موجود في words.jso
       if (w.ex) shown++;
     } else if (w.ex || w.exAr) { drift++; }
   });
-  assert(drift === 0, drift + ' كلمة words.json مش مطابقة للمصدر (شغّل proof/merge-examples.py)');
+  assert(drift === 0, drift + ' كلمة words.json مش مطابقة للمصدر (شغّل tools/merge-examples.py)');
   assert(empty === 0, empty + ' مثال نصه فاضي');
   assert(shown === Object.keys(src).length, 'عدد الأمثلة في words.json (' + shown + ') مش زي المصدر (' + Object.keys(src).length + ')');
   return shown + ' مثال متطابق مع المصدر، صفر انحراف';

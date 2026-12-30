@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""يدمج أمثلة الكلمات من proof/examples-1184.json في words.json (حقل ex/exAr).
+"""يدمج أمثلة الكلمات من tools/examples-1184.json في words.json (حقل ex/exAr).
 المصدر الوحيد للأمثلة هو examples-1184.json — ممنوع الكتابة في words.json بالإيد.
 بيشتغل من build.sh، وأي كلمة ملهاش مثال في المصدر بيتشال منها ex (مفيش نسخة قديمة تفضل)."""
 import json, pathlib, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 words_p = root / 'words.json'
-src_p = root / 'proof' / 'examples-1184.json'
+src_p = root / 'tools' / 'examples-1184.json'
 check_only = '--check' in sys.argv
 
 words = json.loads(words_p.read_text(encoding='utf-8'))
