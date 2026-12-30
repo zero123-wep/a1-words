@@ -10,7 +10,7 @@ const GAMES = {
   gq: { name: 'القاعدة بسرعة', ico: 'brain', family: 'skill', modes: false, skill: 'grammar', line: 'جملة ناقصة و٤ اختيارات — ١٢ ثانية للسؤال', dur: '٣ دقايق', tint: 'violet' },
   ls: { name: 'اسمع واختار', ico: 'vol', family: 'skill', modes: false, skill: 'listen', line: 'تسمع الجملة وتختار المكتوب الصح من ٤', dur: '٣ دقايق', tint: 'sky' },
   ord: { name: 'رتّب الجملة', ico: 'layers', family: 'skill', modes: false, skill: 'writing', line: 'كلمات مبعترة — دوس بالترتيب الصح في ٤٥ ثانية', dur: '٣ دقايق', tint: 'mint' },
-  rd: { name: 'اقرأ واختار', ico: 'book', family: 'skill', modes: false, skill: 'reading', line: 'تقرا نص قصير وتختار الجملة اللي فيه', dur: '٣ دقايق', tint: 'amber' },
+  rd: { hidden: 1, name: 'اقرأ واختار', ico: 'book', family: 'skill', modes: false, skill: 'reading', line: 'تقرا نص قصير وتختار الجملة اللي فيه', dur: '٣ دقايق', tint: 'amber' },
   /* ===== ألعاب زيادة ===== */
   ml: { name: 'الكلمة الناقصة', ico: 'grid', family: 'word', modes: false, line: 'حرفين ناقصين — دوّر عليهم من شبكة الحروف', dur: 'دقيقتين', tint: 'violet' },
   ph: { name: 'صيّاد الأزواج', ico: 'layers', family: 'word', modes: false, line: '٨ كروت مقلوبة — لمّ ٤ أزواج في ٦٠ ثانية', dur: 'دقيقة', tint: 'mint' },
@@ -175,7 +175,7 @@ let GZ_LOCK = false;  /* قفل الإجابة اللي بعدها */
 /* ---------- نتائج الألعاب (بتتخزن في نفس S) ---------- */
 function gzData() {
   if (!S.games || typeof S.games !== 'object') S.games = {};
-  Object.keys(GAMES).forEach((k) => {
+  Object.keys(GAMES).filter((k) => !GAMES[k].hidden).forEach((k) => {
     const d = S.games[k];
     if (!d || typeof d !== 'object') S.games[k] = { best: 0, plays: 0, at: 0 };
     if (typeof S.games[k].best !== 'number') S.games[k].best = 0;
@@ -327,7 +327,7 @@ function gzHub() {
       <p class="sub" style="margin-top:4px">لسه بدأت ${cnt(started, 'word')} بس. اللعبة هتبدأ بتعليم سريع لـ${cnt(4, 'word')} من وحدتك الأولى، وبعدها الجولة تبدأ.</p>
     </div>` : ''}
     ${['word', 'skill'].map((fam) => {
-      const keys = Object.keys(GAMES).filter((k) => gameFamily(k) === fam);
+      const keys = Object.keys(GAMES).filter((k) => !GAMES[k].hidden && gameFamily(k) === fam);
       if (!keys.length) return '';
       return `<div class="sect" style="margin:16px 0 8px"><span class="st">${fam === 'word' ? 'ألعاب الكلمات' : 'ألعاب المهارات'} · ${fmt(keys.length)}</span><span class="kbd">${fam === 'word' ? 'كلمات' : 'قواعد · استماع · كتابة · قراءة'}</span></div>
       <div class="gzlist">

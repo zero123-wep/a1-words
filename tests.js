@@ -7305,3 +7305,16 @@ check('b484: P0 التصحيح — سؤال/عربي · تصحيح مخترع ·
   assert(api.talkPastRewrite('I go to work by bus', "he doesn't like it") === "he doesn't like it", 'جملة مضارع اتغيرت في النص');
   return '٤ عيوب P0 مغطّاة';
 });
+
+/* ---------- b493: ممنوع عربي في رد المدرّب + لعبة القراءة مش في القايمة ---------- */
+check('b493: ممنوع حرف عربي في رد المدرّب + لعبة rd مخفية', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+  assert(a.indexOf('function talkNoAr(') >= 0, 'مفيش فلتر عربي');
+  assert(a.indexOf('talkNoAr(talkPastRewrite(txt, _tpl.fb))') >= 0, 'الفلتر مش موصول بالرد');
+  assert(a.indexOf('talkNoAr(_tpl.q)') >= 0, 'السؤال مش مفلتر');
+  assert(/NEVER write Arabic letters in your reply/.test(a), 'قاعدة البرومبت مش موجودة');
+  assert(/rd: \{ hidden: 1/.test(g), 'لعبة القراءة لسه في القايمة');
+  assert(g.indexOf('filter((k) => !GAMES[k].hidden)') >= 0, 'القايمة مش بتستثني المخفي');
+  return 'رد إنجليزي بس + rd مخفية';
+});

@@ -4176,8 +4176,12 @@ function idAria() {
     let n = 0;
     app.querySelectorAll('button').forEach((b) => {
       if (b.getAttribute('aria-label') || String(b.innerText || '').trim()) return;
-      const lbl = b.getAttribute('title') || b.getAttribute('data-word') || b.getAttribute('data-go') || b.getAttribute('data-course') || '';
-      b.setAttribute('aria-label', lbl ? ('زر: ' + String(lbl).slice(0, 40)) : 'زر');
+      const txt = String(b.getAttribute('title') || b.getAttribute('data-word') || b.getAttribute('data-go') || b.getAttribute('data-course') || b.getAttribute('data-sentshelf') || '').trim();
+      const scr = (typeof route !== 'undefined' && route && route.name) ? String(route.name) : '';
+      const acts = { play: 'شغّل', check: 'تحقق', next: 'التالي', back: 'رجوع', close: 'اقفل', mic: 'اتكلم', send: 'ابعت', tr: 'ترجم', plus: 'أضف', edit: 'عدّل', del: 'امسح', vol: 'اسمع', word: 'الكلمة', go: 'انتقل', course: 'المسار', sentshelf: 'افتح الرف' };
+      const key = Object.keys(b.dataset || {}).find((k) => acts[k]);
+      const lbl = txt ? txt : ((key ? acts[key] : '') + (scr ? ' — ' + scr : ''));
+      b.setAttribute('aria-label', String(lbl || 'زر').slice(0, 60));
       n++;
     });
     return n;
@@ -5457,7 +5461,15 @@ function sentCardFlash(s, hl, n, i, h, open) {
 /* كارت الجملة الكامل — نفسه في الرف وفي نتايج البحث، والسكين بتتغير من مكان واحد */
 function svCardHtml(s, hl, n, i) {
   const h = svSentenceHtml(s, hl, true);
-  const open = !!SVTR[s.id];
+  /* b492: الترجمة ظاهرة افتراضيًا — الكارت من غير معنى عربي مالوش قيمة */
+  const open = SVTR[s.id] !== false;
+  const _kw = (typeof sentKey === 'function') ? String(sentKey(s) || '') : '';
+  const _wm = (() => {
+    try {
+      if (!_kw || typeof WORDS === 'undefined') return null;
+      return WORDS.filter((w) => String(w.en || '').toLowerCase() === _kw.toLowerCase())[0] || null;
+    } catch (e) { return null; }
+  })();
   const skin = sentSkin();
   if (skin === 'editorial') return sentCardEditorial(s, hl, n, i, h, open);
   if (skin === 'flash') return sentCardFlash(s, hl, n, i, h, open);
@@ -5519,11 +5531,7 @@ function deckHtml(n, list) {
         <!-- b65: أيقونة بس — مفيش مربع ولا إطار ولا خلفية ولا ظل، ومساحة اللمس ٤٤×٤٤ -->
         <button class="svsnd" data-decksay="${escH(s.en)}" aria-label="اسمع الجملة" style="width:44px;height:44px;margin:-7px 0;padding:0;color:var(--violet);background:none;border:0;box-shadow:none;outline:0;flex:none">${ico('vol', 18)}</button>
         <span class="kbd" style="font-size:14px">${fmt(i + 1)} من ${fmt(total)}</span>
-        <!-- b71: أسهم للكمبيوتر (اللمس بيسحب) -->
-        <span class="deckarrows" style="display:flex;gap:4px">
-          <button class="svsnd" data-deckarrow="-1" aria-label="اللي قبلها" style="width:34px;height:34px;color:var(--ink2);background:none;border:0;box-shadow:none;flex:none">${ico('chev', 16)}</button>
-          <button class="svsnd" data-deckarrow="1" aria-label="اللي بعدها" style="width:34px;height:34px;color:var(--ink2);background:none;border:0;box-shadow:none;flex:none">${ico('chev', 16)}</button>
-        </span>
+        <!-- b492: سهم رجوع واحد — أسهم الكمبيوتر اتشالت (السحب شغال) -->
       </div>
     </div>
     <div style="height:2px;border-radius:var(--r-pill);background:var(--track);overflow:hidden;margin-bottom:2px"><i style="display:block;height:100%;width:${pct}%;background:var(--violet)"></i></div>
@@ -5540,6 +5548,7 @@ function deckHtml(n, list) {
             <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
           </div>
         </div>
+        ${_wm ? `<div class="kbd" dir="rtl" style="margin-top:6px;font-size:14px;color:var(--muted)">الكلمة المظللة: <b class="en" dir="ltr" style="color:var(--violet)">${escH(_kw)}</b> = ${escH(String(_wm.ar || ''))}</div>` : ''}
       </div>
     </div>
     <!-- b64: مفيش بلوك نهاية ولا نقط تحت — آخر كارت بعده السحب بيخرج على الرفوف -->
@@ -11770,7 +11779,7 @@ function screenDict() {
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:10px">
       <div><div class="h1">إملاء</div><div class="sub">اسمع الجملة واكتبها زي ما سمعتها</div></div>
-      <span class="chip violet"><span>${fmt(DICT.i + 1)} من ${fmt(DICT.items.length)}</span></span>
+      <span class="chip violet" style="align-self:flex-start;order:-1"><span>${fmt(DICT.i + 1)} من ${fmt(DICT.items.length)}</span></span>
     </div>
     <div class="card" style="padding:18px 16px;text-align:center">
       <button class="spk big" data-dictplay aria-label="اسمع الجملة" style="margin:0 auto">${ico('vol', 26)}</button>
@@ -12409,14 +12418,15 @@ function screenWrite(n) {
       <span class="kbd">${t.title}</span>
     </div>
     <div class="card" style="padding:14px;margin-top:4px;background:var(--surface2)">
-      <b style="font-size:14px;color:var(--muted)">القاعدة</b>
-      <p dir="rtl" style="font-size:14px;line-height:1.9;margin-top:6px">${t.rule}</p>
+      <b style="font-size:14px;color:var(--muted)">قاعدة المهمة</b>
+      <p dir="rtl" style="font-size:14px;line-height:1.9;margin-top:6px">${(t.items && t.items[0] && t.items[0].rule) ? t.items[0].rule : t.rule}</p>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${(t.forms || []).map((f) => `<span class="en" dir="ltr" style="font-size:14px;font-weight:800;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:5px 9px">${f}</span>`).join('')}</div>
     </div>
     ${t.items.map((it, i) => {
       const r = done ? WRITE.res[i] : null;
       return `<div class="card" style="padding:14px;margin-top:10px">
         <div class="between"><b style="font-size:14px">جملة ${arNum(i + 1)}</b><span class="kbd">${it.hint}</span></div>
+        <p class="kbd" dir="rtl" style="margin-top:4px;font-size:14px;color:var(--ink2)">${it.rule ? escH(it.rule) : ('مثال الإجابة: <span class="en" dir="ltr">' + escH(String(it.model || '')) + '</span>')}</p>
         <input id="wIn${i}" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب جملتك بالإنجليزي…" value="${(WRITE.texts[i] || '').replace(/"/g, '&quot;')}" ${done ? 'disabled' : ''}>
         ${r ? `<div style="margin-top:10px">
           ${r.empty ? `<div class="fb pop" style="background:var(--surface2);color:var(--ink2)"><b>لسه مكتبتش</b><p style="margin-top:4px;font-size:14px">اكتب جملتك في الخانة فوق وبعدين دوس «صحح كتابتي».</p></div>`
@@ -17952,7 +17962,7 @@ function talkSend() {
   const sysA = talkSys(topicEn);
   /* b332: المدح كان بييجي على رسالة فيها غلطة واضحة («I have two brother») من غير تصحيح.
      القاعدة هنا مش في البرومبت الأساسي — عشان البرومبت يفضل جزئين والقص مايمسّهاش. */
-  const _fixRule = "RULE ZERO: if the learner asks a question (it ends with ? or starts with can/why/how/what/do/did/is/are) ANSWER it and do NOT correct it. If he writes in Arabic, treat it as a question or a request, never as an English mistake. FIRST RULE, before anything else: if the learner's message contains ANY clear mistake, correct it before any praise — never praise a wrong sentence. Priority: (1) plural like 'two brother' → 'two brothers', (2) verb tense, (3) he/she/it -s like 'he go' → 'he goes'. Put the fix in the FIX: line.";
+  const _fixRule = "NEVER write Arabic letters in your reply - English only, no Arabic word at all. RULE ZERO: if the learner asks a question (it ends with ? or starts with can/why/how/what/do/did/is/are) ANSWER it and do NOT correct it. If he writes in Arabic, treat it as a question or a request, never as an English mistake. FIRST RULE, before anything else: if the learner's message contains ANY clear mistake, correct it before any praise — never praise a wrong sentence. Priority: (1) plural like 'two brother' → 'two brothers', (2) verb tense, (3) he/she/it -s like 'he go' → 'he goes'. Put the fix in the FIX: line.";
   const sysB = (_fixRule + ' ' + String(talkCtx || '').trim()).slice(0, 1150);
   const msgs = sysParts(sysA).map((p) => ({ role: 'system', content: p }));
   if (sysB) msgs.push({ role: 'system', content: String(sysB).slice(0, 1150) });
@@ -18084,7 +18094,8 @@ function talkSend() {
       }
     } catch (e) {}
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
-    if (_tpl.fb) { try { _tpl.fb = talkPastRewrite(txt, _tpl.fb); } catch (e) {} }
+    if (_tpl.fb) { try { _tpl.fb = talkNoAr(talkPastRewrite(txt, _tpl.fb)); } catch (e) {} }
+    if (_tpl.q) { try { _tpl.q = talkNoAr(_tpl.q); } catch (e) {} }
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb).replace(/\s*…\s*$/, '');
     /* b95: كل رد لازم ينتهي بسؤال واحد بالظبط — لو الرد فيه سؤال بننقله لسطر السؤال،
        ولو مفيش سؤال خالص بنجيب واحد جديد (مش مكرر) قبل العرض والنطق. */
@@ -20214,22 +20225,8 @@ function screenTalk() {
   const busyHtml = TALK.busy ? `<div class="card" style="padding:var(--pad-card);border-radius:var(--r-card);display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:14px">بيفكر…</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
   const micBig = `<button data-callmic="1" style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" aria-label="اتكلم">${ico('mic', 34)}</button>`;
   const micHint = `<p style="font-size:14px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'المدرّب بيتكلم — دوس المايك تقطعه وتتكلم' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>`;
-  /* b487 P1-د: اسم الموضوع + كلماته فوق خانة الكتابة */
-  const _topicHead = (() => {
-    try {
-      const t2 = TALK && TALK.t;
-      if (!t2) return '';
-      const nm = String(t2.ar || t2.en || '').trim();
-      const ws = (typeof wordsLeft === 'function') ? wordsLeft(t2) : [];
-      const wAll = (typeof talkWordsOf === 'function') ? talkWordsOf(t2).slice(0, 8) : [];
-      if (!nm && !wAll.length) return '';
-      return `<div class="kbd" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:2px 2px 8px;font-size:14px;font-weight:700;color:var(--ink2)">
-        ${nm ? `<span style="color:var(--violet);font-weight:800">${bdi(nm)}</span>` : ''}
-        ${wAll.map((w) => `<span class="wchip" style="font-size:14px">${escH(w)}</span>`).join('')}
-      </div>`;
-    } catch (e) { return ''; }
-  })();
-  const inputBar = _topicHead + `<div class="tbar">
+  /* b491: صف كلمات واحد بس — chatHelp هو المسؤول، ومفيش شيب اسم الموضوع جوه الكلمات */
+  const inputBar = `<div class="tbar">
         ${aiSR() ? `<button class="tmic${TALK.rec ? ' on' : ''}" data-talkmic="1" aria-label="اتكلم">${ico('vol', 18)}</button>` : ''}
         <input id="talkIn" class="en" dir="ltr" placeholder="اكتب بالإنجليزي…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}">
         <button class="btn primary tsend" data-talksend="1" aria-label="ابعت الرسالة">${ico('chev', 16)}</button>
@@ -21018,7 +21015,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.784';
+const APP_VER = '5.785';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
