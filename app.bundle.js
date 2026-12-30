@@ -2950,6 +2950,10 @@ function screenZeroWords() {
   </div>`;
 }
 
+/* b462: فوتر موحّد للشاشات — نفس سطر النسخة اللي في الرئيسية، من نفس APP_VER */
+function wsFoot() {
+  return '<footer class="wsfoot"><div class="foot-rule"></div><span class="en" dir="ltr">Learn English</span> · النسخة <span class="en" dir="ltr">' + escH(String(APP_VER || '')) + '</span></footer>';
+}
 function screenWords() {
   const wm = workMode();
   return `<div class="screen">
@@ -2989,7 +2993,8 @@ function screenWords() {
         </button>`;
       }).join('')}
     </div>
-  </div>`;
+  </div>    ${wsFoot()}
+  `;
 }
 /* b179: بحث في شاشة الكلمات — بيشتغل على العربي والإنجليزي، وبيخفي شبكة المواضيع وقت البحث */
 /* b345: تطبيع عربي للبحث — أ إ آ ا → ا · ة → ه · ى → ي · التشكيل يتشال · «ال» البداية تتشال.
@@ -3144,7 +3149,8 @@ function screenTopic(name) {
     <div class="card topiclist" style="margin-top:12px" id="list">
       ${st.pool.map(rowHtml).join('')}
     </div>
-  </div>`;
+  </div>    ${wsFoot()}
+  `;
 }
 
 /* ===== B16: جلسة الموضوع محبوسة في الموضوع =====
@@ -4023,7 +4029,7 @@ function watchArabicDigits() {
     if (!box) return;
     _digObs = new MutationObserver(() => {
       if (_digTick) return;
-      _digTick = setTimeout(() => { _digTick = 0; try { fixArabicDigits(); } catch (e) {} try { chipDigits(document.getElementById('app') || document.body); } catch (e) {} try { fixA1Tokens(); } catch (e) {} }, 30);
+      _digTick = setTimeout(() => { _digTick = 0; try { sweepNumbers(document.getElementById('app') || document.body); } catch (e) {} try { chipDigits(document.getElementById('app') || document.body); } catch (e) {} try { fixA1Tokens(); } catch (e) {} }, 30);
     });
     _digObs.observe(box, { childList: true, subtree: true, characterData: true });
   } catch (e) {}
@@ -4050,7 +4056,7 @@ function render() {
       window.scrollTo(0, document.body.scrollHeight);
     }
   } catch (e) {}
-  try { fixArabicDigits(); } catch (e) {}
+  try { sweepNumbers(document.getElementById('app') || document.body); } catch (e) {}
   try { chipDigits(document.getElementById('app') || document.body); } catch (e) {}
   try { fixA1Tokens(); } catch (e) {}
   try { watchArabicDigits(); } catch (e) {}
@@ -5002,7 +5008,8 @@ function screenSentTopic(base) {
         </button>`;
       }).join('')}
     </div>
-  </div>`;
+  </div>    ${wsFoot()}
+  `;
 }
 
 /* ===== b342: جمل الكتاب — قسمين في مكتبة الجمل (الكتاب · إضافية) =====
@@ -5215,7 +5222,8 @@ function screenSent() {
         <span style="flex:none;color:var(--muted);font-size:14px;display:flex;align-items:center">${ico('chev', 12)}</span>
       </button>`;
     }).join('')}</div>` : ''}
-  </div>`;
+  </div>    ${wsFoot()}
+  `;
 }
 /* ===== كارت الجملة: مكوّن واحد بتلات سكينات (قرار Main) =====
    نفس الداتا ونفس الأحداث في التلاتة، والفرق في الشكل بس. الافتراضي `word`،
@@ -17123,6 +17131,11 @@ function talkVerdict(said, modelSay, modelNote) {
 /* b155: عدّادات المحادثة تفضل هندية مهما كان المسار اللي حوّل الأرقام */
 /* b158: أي رقم جوّه نص عربي في الواجهة كلها بأرقام هندية — الإنجليزي والأكواد والنسخ تفضل لاتينية */
 function fixArabicDigits() {
+  /* b461: قرار المالك (٣٠ ديسمبر) — كل أرقام المنصة لاتينية. الدالة دي كانت بتحوّل
+     لاتيني→عربي-هندي بعد sweepNumbers فالاتنين كانوا بيتخانقوا والنتيجة تبقى مخلوطة.
+     المصدر الوحيد بقى sweepNumbers. الدالة اتسابت no-op عشان أي نداء قديم مايكسرش. */
+  return 0;
+  /* eslint-disable no-unreachable */
   try {
     const root = document.getElementById('app') || document.body;
     if (!root) return;
@@ -20638,10 +20651,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.749';
+const APP_VER = '5.751';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd7379ca2';
+const BUILD_SHA = 'dadd1624';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

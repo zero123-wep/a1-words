@@ -1387,6 +1387,32 @@ check('الصفر: «—» في الخانة الرقمية و«مفيش» في 
   return '0 → رقم · null → — · 3 → ٣ · موصولة بخانة متقنة';
 });
 
+/* ---------- b461: مفيش رقم عربي-هندي في الواجهة بعد الرسم ---------- */
+check('b461: كل أرقام الواجهة لاتينية — المسحة شغالة ومفيش معرّب بعدها', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const head = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+  /* ١) المصدر الوحيد هو sweepNumbers */
+  assert(a.indexOf('sweepNumbers(app)') >= 0, 'المسحة مش موصولة بالرسم');
+  /* ٢) fixArabicDigits مابقتش بتعرّب — بقت no-op ومفيش حد بيناديها */
+  const body = (a.match(/function fixArabicDigits\(\) \{[\s\S]*?\n\}/) || [''])[0];
+  assert(/return 0;/.test(body), 'fixArabicDigits لسه بتحوّل أرقام');
+  const calls = (a.match(/fixArabicDigits\(\)/g) || []).length;
+  assert(calls === 1, 'لسه فيه نداء لـfixArabicDigits: ' + calls);
+  /* ٣) مراقب التغييرات بيمسح لاتيني مش بيعرّب */
+  assert(/setTimeout\(\(\) => \{ _digTick = 0; try \{ sweepNumbers\(/.test(a), 'المراقب لسه بيعرّب');
+  /* ٤) head.html مفيش فيه رقم عربي-هندي في أي محتوى بيتعرض (التعليقات مش محتوى) */
+  const headLive = head.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
+  const arInHead = (headLive.match(/[\u0660-\u0669]/g) || []).length;
+  assert(arInHead === 0, 'فيه ' + arInHead + ' رقم عربي-هندي في محتوى head.html');
+  /* ٥) toLatDigits بتحوّل الحالات اللي بتظهر في الواجهة */
+  const m = a.match(/function toLatDigits\(str\) \{[\s\S]*?\n\}/);
+  const f = new Function('const AR_NUM_RUN = /[\\u0660-\\u0669\\u06F0-\\u06F9]+/g;' + m[0] + '; return toLatDigits;')();
+  ['٤٥٤', '٢٢ موضوع', '١٬١٨٣', '٧٥٪', '٥'].forEach((x) => {
+    assert(!/[\u0660-\u0669]/.test(f(x)), 'لسه عربي-هندي بعد التحويل: ' + x + ' → ' + f(x));
+  });
+  return 'sweepNumbers مصدر واحد · fixArabicDigits no-op · head نضيف';
+});
+
 /* ---------- كل أرقام الواجهة لاتينية ---------- */
 check('الأرقام: كل واجهة المنصة لاتينية (33 يظهر 33 · 20 يظهر 20)', () => {
   assert(/function allDigitsLatin\(root\)/.test(html), 'allDigitsLatin مش موجودة');
