@@ -8691,7 +8691,7 @@ function videoPlayer(v) {
   if (isBunny) {
     const base = 'https://' + BUNNY.hostname + '/' + v.videoId;
     const app = base + '/play_720p.mp4';
-    return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${app}" data-vkind="video" aria-label="شغّل الفيديو">
+    return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${escH(app)}" data-vkind="video" aria-label="شغّل الفيديو">
       <img src="${base}/thumbnail.jpg" alt="" loading="eager" decoding="async" onerror="this.style.display='none';this.parentNode.classList.add('noimg')">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>`;
@@ -8706,7 +8706,7 @@ function videoPlayer(v) {
   /* b439: غلاف ١٦:٩ — maxres ثم mq ثم hq بـcontain (مفيش شرائط ولا قص) */
   const poster = 'https://i.ytimg.com/vi/' + vid + '/maxresdefault.jpg';
   const app = 'https://youtu.be/' + vid + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
-  return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${src}" data-vkind="iframe" aria-label="شغّل الفيديو">
+  return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${escH(src)}" data-vkind="iframe" aria-label="شغّل الفيديو">
       <img src="${poster}" alt="" loading="eager" decoding="async" data-ytimg="${escH(vid)}" onerror="a1CoverFallback(this)">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>
@@ -8715,14 +8715,32 @@ function videoPlayer(v) {
 function videoPlayInline(btn) {
   if (!btn || btn.dataset.played) return;
   btn.dataset.played = '1';
-  const src = btn.getAttribute('data-vsrc') || '';
+  /* الرابط لازم يكون https بس — وبنحطه كخاصية DOM مش كنص HTML */
+  let src = '';
+  try { const u = new URL(btn.getAttribute('data-vsrc') || '', location.href); if (u.protocol === 'https:') src = u.href; } catch (e) {}
   const kind = btn.getAttribute('data-vkind') || 'iframe';
   const wrap = document.createElement('div');
   wrap.className = 'vwrap';
-  if (kind === 'video') {
-    wrap.innerHTML = '<video class="vframe" src="' + src + '" controls playsinline preload="metadata" style="background:#0B0F1A"></video>';
+  if (!src) {
+    wrap.className = 'vfall';
+    wrap.textContent = 'الفيديو ده مش متظبط.';
+  } else if (kind === 'video') {
+    const el = document.createElement('video');
+    el.className = 'vframe';
+    el.controls = true;
+    el.playsInline = true;
+    el.preload = 'metadata';
+    el.style.background = '#0B0F1A';
+    el.src = src;
+    wrap.appendChild(el);
   } else {
-    wrap.innerHTML = '<iframe class="vframe" src="' + src + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    const el = document.createElement('iframe');
+    el.className = 'vframe';
+    el.src = src;
+    el.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    el.setAttribute('allow', 'accelerometer; encrypted-media; gyroscope; picture-in-picture');
+    el.allowFullscreen = true;
+    wrap.appendChild(el);
   }
   btn.parentNode.replaceChild(wrap, btn);
 }
