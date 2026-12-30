@@ -4381,11 +4381,21 @@ function dailyCard() {
       <input id="dailyBody" type="text" maxlength="120" value="${escH(body)}" placeholder="الرسالة" style="flex:1;min-width:0;padding:10px 12px;border-radius:var(--r-card);border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-family:inherit;font-size:14px">
     </div>
     <div class="row" style="gap:8px;margin-top:10px">
-      <button class="btn primary" id="dailySave" style="flex:1;padding:11px">احفظ</button>
-      ${on ? `<button class="btn" id="dailyOff" style="flex:none;padding:11px 14px;background:transparent;border:0;box-shadow:none;color:var(--muted);font-weight:700;font-size:14px">اقفل التذكير</button>` : ''}
+      <button type="button" class="btn primary" id="dailySave" style="flex:1;padding:11px">احفظ</button>
+      ${on ? `<button type="button" class="btn" id="dailyOff" style="flex:none;padding:11px 14px;background:transparent;border:0;box-shadow:none;color:var(--muted);font-weight:700;font-size:14px">اقفل التذكير</button>` : ''}
     </div>
     <p class="kbd" id="dailyState" style="margin-top:8px;line-height:1.9">${on ? 'التذكير مفعّل كل يوم الساعة <span class="keep-lat en" dir="ltr">' + dailyClockAr(d.hhmm) + '</span>' : 'مفيش تذكير'}</p>
   </div>`;
+}
+/* b451: قراءة الحالة الفعلية من الدالة بعد أي حفظ — الحقيقة من السيرفر مش من الذاكرة */
+async function dailyReadBack() {
+  try {
+    const r = await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get_daily', user_id: pushUid() }) });
+    const j = await r.json();
+    const row = j && (j.row || j.daily || (Array.isArray(j.rows) ? j.rows[0] : null));
+    const hh = row && (row.hhmm || row.time);
+    return hh ? String(hh).slice(0, 5) : '';
+  } catch (e) { return ''; }
 }
 function pushSupported() {
   try { return !!(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); } catch (e) { return false; }
@@ -20550,7 +20560,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.740';
+const APP_VER = '5.741';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21756,13 +21766,28 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
         body: JSON.stringify({ action: 'save_daily', user_id: pushUid(), hhmm: t, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, title: 'A1 Words', body: b, url: '/a1-words/#/' })
       });
       const j = await r.json();
-      if (j && j.ok) { dailySet({ hhmm: t, body: b }); toast('التذكير اتحفظ'); render(); return; }
+      if (j && j.ok) {
+        dailySet({ hhmm: t, body: b });
+        /* b451: بنقرا الحالة من الدالة ونعرضها — من غير إعادة رسم تحت إيد المستخدم */
+        const got = await dailyReadBack();
+        if (st) st.textContent = got ? ('التذكير متسجل كل يوم الساعة ' + dailyClockAr(got)) : ('التذكير متسجل الساعة ' + dailyClockAr(t));
+        toast('التذكير اتحفظ');
+        return;
+      }
       if (st) st.textContent = 'ماحصلش حفظ — جرّب تاني.';
     } catch (e) { if (st) st.textContent = 'ماحصلش حفظ — جرّب تاني.'; }
   });
   const doff = $('#dailyOff');
   if (doff) doff.addEventListener('click', async () => {
     const st = $('#dailyState');
+    /* b451: الحذف بضغطتين — ضغطة غلط واحدة مابتمسحش التذكير */
+    if (!doff.dataset.armed) {
+      doff.dataset.armed = '1';
+      doff.textContent = 'متأكد؟ اضغط تاني';
+      if (st) st.textContent = 'اضغط «متأكد؟ اضغط تاني» لو عايز تقفل التذكير فعلًا.';
+      setTimeout(() => { try { delete doff.dataset.armed; doff.textContent = 'اقفل التذكير'; } catch (e) {} }, 5000);
+      return;
+    }
     if (st) st.textContent = 'بيتقفل…';
     try {
       const r = await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete_daily', user_id: pushUid() }) });
