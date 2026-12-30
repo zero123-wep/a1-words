@@ -184,6 +184,8 @@ function gzData() {
   return S.games;
 }
 function gzSave(k, score) {
+  /* b454: مفتاح لعبة مش موجود = سجل جديد بدل كراش */
+  if (!gzData()[k]) S.games[k] = { best: 0, plays: 0, at: 0 };
   const d = gzData()[k];
   d.plays++;
   d.at = Date.now();
@@ -1134,6 +1136,8 @@ function gzSkillPoolRaw(k) {
 function gameSentencePool(sec) {
   const S1 = gameSec(sec);
   const key = S1;
+  /* b454: GZD.ls كان ممكن يكون undefined فبيقرا .book على undefined → كراش «حصلت مشكلة في الشاشة» */
+  if (!GZD.ls) GZD.ls = {};
   if (GZD.ls[key]) return GZD.ls[key];
   let list = [];
   try {

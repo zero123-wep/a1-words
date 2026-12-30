@@ -13174,9 +13174,18 @@ function rpMatch(txt, turn) {
   const t = normTxt(txt);
   if (!t) return false;
   const o = (turn.opts || []).map(normTxt);
+  /* b454: الرد لازم يطابق خيار من خيارات الموقف بالحرف، أو يحمل مفتاح معنى حقيقي —
+     الكلمات الضعيفة (yes/no/ok/thank) لوحدها مش كفاية عشان أي رد يعدّي */
   if (o.indexOf(t) > -1) return true;
-  const keys = turn.keys || [];
-  return keys.some((k) => t.indexOf(normTxt(k)) > -1);
+  const weak = ['yes', 'no', 'ok', 'okay', 'thank', 'thanks', 'please', 'hello', 'hi'];
+  const words = t.split(' ').filter(Boolean);
+  const keys = (turn.keys || []).map(normTxt);
+  const strong = keys.filter((k) => k && weak.indexOf(k) < 0 && k.length >= 3);
+  const hitStrong = strong.some((k) => (' ' + t + ' ').indexOf(' ' + k + ' ') > -1 || t.indexOf(k) > -1);
+  const hitWeak = keys.filter((k) => weak.indexOf(k) > -1).some((k) => t.indexOf(k) > -1);
+  if (hitStrong && words.length >= 2) return true;
+  if (hitStrong && hitWeak) return true;
+  return false;
 }
 function rpLine(who, txt) {
   if (who === 'them') return `<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px">
@@ -13218,7 +13227,8 @@ function screenRp(n) {
   const t = s.turns[RP.i];
   if (RP.done || !t) {
     const total = s.turns.length;
-    const acc = RP.log.length;
+    /* b454: العدّاد = عدد ردود المستخدم فعلًا (كان بيعد الرسايل كلها: ٢ لكل دور = «٨ من ٤») */
+    const acc = RP.log.filter((l) => l[0] === 'me').length;
     return `<div class="screen">
       <div class="between" style="margin-bottom:8px">
         <button class="backbtn" data-go="rplist">${ico('chev', 15)} المواقف</button>
@@ -13274,7 +13284,9 @@ function rpAccept(txt) {
   const s = rpScene(RP.n); const t = s.turns[RP.i];
   RP.log.push(['them', t.them]);
   RP.log.push(['me', txt]);
-  if (!RP.fb) RP.ok1++;
+  /* b454: «من أول مرة» = مفيش محاولة غلط في الدور ده */
+  if (!RP.tries) RP.ok1++;
+  RP.tries = 0;
   RP.i++; RP.typed = ''; RP.fb = null;
   if (RP.i >= s.turns.length) {
     RP.done = true;
@@ -13292,6 +13304,8 @@ function rpSend() {
   const txt = ((el && el.value) || RP.typed || '').trim();
   if (!txt) { toast('اكتب ردك الأول'); return; }
   if (rpMatch(txt, t)) { rpAccept(txt); return; }
+  /* b454: الرد الغلط بيتسجل وياخد تغذية راجعة — مش بيعدّي */
+  RP.tries = (RP.tries || 0) + 1;
   RP.fb = t.opts[0]; render();
 }
 /* ================= دوس على أي كلمة في أي نص إنجليزي ================= */
@@ -20615,7 +20629,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.743';
+const APP_VER = '5.744';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -20809,7 +20823,8 @@ function renderCore() {
       return;
     }
     /* حارس شاشة اللعب: أي مزامنة/توصية/توست مايمسحش اللعبة من تحت إيد اللاعب */
-    try { if (route.name === 'game' && typeof GZ !== 'undefined' && GZ && !GZ.over && document.getElementById('gzbody')) return; } catch (e) {}
+    /* b454: شاشة اللعبة مابتعادش رسمها — حتى بعد ما تخلص (كانت بتطلع بيضا بعد أي render) */
+    try { if (route.name === 'game' && typeof GZ !== 'undefined' && GZ && document.getElementById('gzbody')) return; } catch (e) {}
   } catch (e) {}
   /* b442: مشغّل حي على نفس الشاشة = ممنوع إعادة رسم — كل إعادة رسم كانت بتعمل pre-roll جديد */
   try {
