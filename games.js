@@ -456,11 +456,12 @@ function gzTeachStep() {
 }
 
 /* ---------- بدء الجولة ---------- */
+let GZ_SEQ = 0;
 function gzStart(k) {
   gzStop();
   const pool = gzOrder(gzPool());
   const mode = (S.gmode === 'type' || S.gmode === 'listen' || S.gmode === 'tap') ? S.gmode : 'tap';
-  GZ = { k, pool, i: 0, score: 0, ok: 0, bad: 0, combo: 0, bestCombo: 0, t0: Date.now(), teach: gzTeach(), teachDone: 0, over: false, mode: mode };
+  GZ = { rid: (GZ_SEQ = (GZ_SEQ || 0) + 1), k, pool, i: 0, score: 0, ok: 0, bad: 0, combo: 0, bestCombo: 0, t0: Date.now(), teach: gzTeach(), teachDone: 0, over: false, mode: mode };
   if (GZ.teach.length) { gzTeachStep(); return; }
   gzBegin();
 }
@@ -485,26 +486,43 @@ function gzNext() {
 /* ---------- شاشة النهاية المشتركة ---------- */
 function gzEnd(title, sub, score) {
   if (!GZ || GZ.over) return;
-  GZ.over = true;
-  gzClear();
-  const rec = gzSave(GZ.k, score);
   const k = GZ.k;
+  /* b457: سجل جلسة واحد — النقطة وصح/غلط/الدقة بيتقروا من نفس اللقطة،
+     فمستحيل تطلع شاشة تقول ٢٩٠ نقطة وصح ٠ وغلط ٠ ودقة ٪٠ */
+  const run = {
+    rid: GZ.rid,
+    score: Math.max(0, Math.round(Number(score) || 0)),
+    ok: Math.max(0, Number(GZ.ok) || 0),
+    bad: Math.max(0, Number(GZ.bad) || 0)
+  };
+  run.acc = (run.ok + run.bad) ? Math.round((run.ok / (run.ok + run.bad)) * 100) : 0;
+  GZ.over = true;
+  GZ.score = run.score;          /* الرقم اللي بيتحفظ هو نفسه اللي بيتعرض */
+  GZ.ok = run.ok; GZ.bad = run.bad;
+  gzClear();
+  const rec = gzSave(k, run.score);
   gzHud('');
-  const acc = GZ.ok + GZ.bad ? Math.round((GZ.ok / (GZ.ok + GZ.bad)) * 100) : 0;
-  const box = gzBody(`<div class="gzq gzdone">
+  const html = `<div class="gzq gzdone">
     <div class="gzmedal">${ico('trophy', 34)}</div>
     <p class="h1" style="text-align:center;margin-top:8px">${title}</p>
     <p class="sub" style="text-align:center">${sub}</p>
     <div class="gzstats">
-      <div><b>${fmt(score)}</b><span class="kbd">نقطة</span></div>
-      <div><b>${fmt(GZ.ok)}</b><span class="kbd">صح</span></div>
-      <div><b>${fmt(GZ.bad)}</b><span class="kbd">غلط</span></div>
-      <div><b>${arDigits(fmt(acc))}٪</b><span class="kbd">دقة</span></div>
+      <div><b>${fmt(run.score)}</b><span class="kbd">نقطة</span></div>
+      <div><b>${fmt(run.ok)}</b><span class="kbd">صح</span></div>
+      <div><b>${fmt(run.bad)}</b><span class="kbd">غلط</span></div>
+      <div><b>${arDigits(fmt(run.acc))}٪</b><span class="kbd">دقة</span></div>
     </div>
     ${rec ? `<p class="kbd" style="text-align:center;color:var(--violet);font-weight:800">أحسن نتيجة لحد دلوقتي</p>` : ''}
     <button class="btn primary full" data-gzagain style="margin-top:14px">جولة تانية</button>
     <button class="btn full ghost" data-go="play" style="margin-top:8px;background:transparent;border:1px solid var(--line2);color:var(--ink2);box-shadow:none">رجوع للألعاب</button>
-  </div>`);
+  </div>`;
+  /* b457: لو شاشة اللعبة اتمسحت قبل النهاية، نرجّع المسار ونرسم شاشة النهاية بدل شاشة فاضية */
+  let box = gzBody(html);
+  if (!box) {
+    try { if (typeof render === 'function') render(); } catch (e) {}
+    const b2 = document.getElementById('gzbody');
+    if (b2) { b2.innerHTML = html; box = b2; }
+  }
   if (box) {
     const again = box.querySelector('[data-gzagain]');
     if (again) again.addEventListener('click', () => gzStart(k));

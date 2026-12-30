@@ -4369,10 +4369,12 @@ function dailyCard() {
   try { perm = Notification.permission; } catch (e) {}
   /* القاعدة: الكارت مش بيظهر غير لما الإشعارات مسموحة */
   if (perm !== 'granted') return '';
-  const d = dailyGet();
-  const on = !!d;
-  const hh = on ? d.hhmm : '19:00';
-  const body = on ? String(d.body || '') : 'دروسك النهاردة مستنياك على A1';
+  /* b456: الحقيقة من السيرفر (get_daily) الأول، وبعدها الكاش المحلي، وبعدها فاضي */
+  const srv = DAILY_SRV;
+  const cached = dailyGet();
+  const on = !!(srv ? srv.enabled : !!cached);
+  const hh = on ? ((srv && srv.hhmm) || (cached && cached.hhmm) || '19:00') : '19:00';
+  const body = on ? String((srv && srv.body) || (cached && cached.body) || '') : '';
   return `<div class="card" style="margin-top:10px;padding:var(--pad-card)" id="dailyCard">
     <b style="font-size:13.5px">تذكير يومي</b>
     <p class="kbd" style="margin-top:6px;line-height:1.9">إشعار كل يوم في الوقت اللي تختاره — برسالتك.</p>
@@ -4384,18 +4386,30 @@ function dailyCard() {
       <button type="button" class="btn primary" id="dailySave" style="flex:1;padding:11px">احفظ</button>
       ${on ? `<button type="button" class="btn" id="dailyOff" style="flex:none;padding:11px 14px;background:transparent;border:0;box-shadow:none;color:var(--muted);font-weight:700;font-size:14px">اقفل التذكير</button>` : ''}
     </div>
-    <p class="kbd" id="dailyState" style="margin-top:8px;line-height:1.9">${on ? 'التذكير مفعّل كل يوم الساعة <span class="keep-lat en" dir="ltr">' + dailyClockAr(d.hhmm) + '</span>' : 'مفيش تذكير'}</p>
+    <p class="kbd" id="dailyState" style="margin-top:8px;line-height:1.9">${on ? ('التذكير مفعّل كل يوم الساعة <span class="keep-lat en" dir="ltr">' + dailyClockAr(hh) + '</span>' + ((srv && srv.lastSent) ? (' · آخر إرسال <span class="keep-lat en" dir="ltr">' + escH(srv.lastSent) + '</span>') : '')) : (srv ? 'مفيش تذكير متسجل على حسابك' : 'بنتأكد من التذكير…')}</p>
   </div>`;
 }
 /* b451: قراءة الحالة الفعلية من الدالة بعد أي حفظ — الحقيقة من السيرفر مش من الذاكرة */
-async function dailyReadBack() {
+/* b456: get_daily بيرجّع {ok, action:'daily', hhmm, tz, title, body, url, enabled, last_sent_date}
+   أو {ok:true, action:'none'} — بنقرا الشكلين، مفيش تخمين على row/rows */
+let DAILY_SRV = null;   /* null = لسه ما سألناش · {enabled:false} = السيرفر قال مفيش تذكير */
+async function dailyFetch() {
   try {
     const r = await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get_daily', user_id: pushUid() }) });
     const j = await r.json();
-    const row = j && (j.row || j.daily || (Array.isArray(j.rows) ? j.rows[0] : null));
-    const hh = row && (row.hhmm || row.time);
-    return hh ? String(hh).slice(0, 5) : '';
-  } catch (e) { return ''; }
+    if (!j || j.ok === false) return DAILY_SRV;
+    const act = String(j.action || '');
+    if (act === 'none' || !j.hhmm) { DAILY_SRV = { enabled: false }; dailySet(null); return DAILY_SRV; }
+    const hh = dailyHhmm(j.hhmm);
+    if (!hh) { DAILY_SRV = { enabled: false }; return DAILY_SRV; }
+    DAILY_SRV = { enabled: j.enabled !== false, hhmm: hh, title: String(j.title || ''), body: String(j.body || ''), tz: String(j.tz || ''), lastSent: String(j.last_sent_date || '') };
+    dailySet({ hhmm: hh, body: DAILY_SRV.body });
+    return DAILY_SRV;
+  } catch (e) { return DAILY_SRV; }
+}
+async function dailyReadBack() {
+  const d = await dailyFetch();
+  return (d && d.enabled && d.hhmm) ? d.hhmm : '';
 }
 function pushSupported() {
   try { return !!(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); } catch (e) { return false; }
@@ -14355,7 +14369,10 @@ function prSkillRow(k) {
     /* b106: الأرقام معزولة اتجاهيًا (dir=ltr) عشان الفاصلة ماتتفلش في سطر عربي */
     const _n = (v) => '<span class="en" dir="ltr" style="unicode-bidi:isolate">' + fmt(v) + '</span>';
     /* b225: ده «دروس المهارات» مش «دروس من ٤٥» — الرقمين مقاييس مختلفة وليهم لابلات مختلفة */
-    extra = `دروس المهارات ${_n(doneN)} من ${_n(totN)} = ${_n(lessonPct)}%<br>متقنة ${_n(w.mastered)} من ${_n(w.total)} = ${_n(wordPct)}% · درجة مركّبة ${_n(avgPct)}%`;
+    /* b456: الحالة الفاضية جملة واحدة من غير نسب ولا أرقام — صفر مايتكتبش رقم */
+    extra = (!doneN && !w.mastered && !w.started)
+      ? 'لسه ما بدأتش — أول درس أو أول كلمة وهتبدأ الأرقام تظهر هنا'
+      : `دروس المهارات ${_n(doneN)} من ${_n(totN)} = ${_n(lessonPct)}%<br>متقنة ${_n(w.mastered)} من ${_n(w.total)} = ${_n(wordPct)}% · درجة مركّبة ${_n(avgPct)}%`;
   } else {
     pct = Math.round((Math.min(lessonsDone, lessonsTotal) / (lessonsTotal || 1)) * 100);
     extra = lessonsTotal ? `${fmt(lessonsDone)} من ${cnt(lessonsTotal, 'lesson')}` : 'مفيش دروس لسه';
@@ -20618,10 +20635,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.745';
+const APP_VER = '5.747';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '6b5f70c4';
+const BUILD_SHA = 'daa331ee';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21827,6 +21844,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
   /* b375: زرار الإشعارات — لازم الندايا جوه ضغطة الزرار */
   /* b383: الحالة بقت من الاشتراك — نحدّثها أول ما الشاشة تفتح */
   if (!PUSH_CHECKED) { PUSH_CHECKED = true; pushEnsure().then(() => { try { if (route && route.name === 'settings') render(); } catch (e) {} }); }
+  if (!DAILY_SRV) { dailyFetch().then(() => { try { if (route && route.name === 'settings') render(); } catch (e) {} }); }
   const pb = $('#pushBtn');
   if (pb) pb.addEventListener('click', async () => {
     const st = $('#pushState');
@@ -21857,7 +21875,8 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
       if (j && j.ok) {
         dailySet({ hhmm: t, body: b });
         /* b451: بنقرا الحالة من الدالة ونعرضها — من غير إعادة رسم تحت إيد المستخدم */
-        const got = await dailyReadBack();
+        await dailyFetch();
+        const got = (DAILY_SRV && DAILY_SRV.enabled && DAILY_SRV.hhmm) ? DAILY_SRV.hhmm : '';
         if (st) st.textContent = got ? ('التذكير متسجل كل يوم الساعة ' + dailyClockAr(got)) : ('التذكير متسجل الساعة ' + dailyClockAr(t));
         toast('التذكير اتحفظ');
         return;
@@ -21880,7 +21899,7 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
     try {
       const r = await fetch(PUSH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete_daily', user_id: pushUid() }) });
       const j = await r.json();
-      if (j && j.ok) { dailySet(null); toast('التذكير اتقفل'); render(); return; }
+      if (j && j.ok) { dailySet(null); DAILY_SRV = { enabled: false }; toast('التذكير اتقفل'); render(); return; }
       if (st) st.textContent = 'ماحصلش قفل — جرّب تاني.';
     } catch (e) { if (st) st.textContent = 'ماحصلش قفل — جرّب تاني.'; }
   });
@@ -21923,6 +21942,8 @@ setTimeout(markBooted, 2500);   /* شبكة أمان: مفيش قفل كتابة
 /* ---------- boot ---------- */
 /* b383: مرة واحدة كل فتح — تأكيد اشتراك الإشعارات وإعادة تسجيله لو مات */
 setTimeout(() => { try { if (!PUSH_CHECKED) { PUSH_CHECKED = true; pushEnsure(); } } catch (e) {} }, 2500);
+/* b456: حالة التذكير من get_daily مرة عند الفتح — الكارت مايعرضش نص افتراضي وهو فيه تذكير على السيرفر */
+setTimeout(() => { try { dailyFetch().then(() => { try { if (route && route.name === 'settings') render(); } catch (e) {} }); } catch (e) {} }, 1200);
 /* b367: لو مسح السحابة فشل قبل كده، بنعيده في أول إقلاع قبل أي سحب */
 try {
   if (S && S.resetPending && typeof cloudWipeAll === 'function' && typeof CloudAuth !== 'undefined' && CloudAuth.session && CloudAuth.session()) {
@@ -23923,11 +23944,12 @@ function gzTeachStep() {
 }
 
 /* ---------- بدء الجولة ---------- */
+let GZ_SEQ = 0;
 function gzStart(k) {
   gzStop();
   const pool = gzOrder(gzPool());
   const mode = (S.gmode === 'type' || S.gmode === 'listen' || S.gmode === 'tap') ? S.gmode : 'tap';
-  GZ = { k, pool, i: 0, score: 0, ok: 0, bad: 0, combo: 0, bestCombo: 0, t0: Date.now(), teach: gzTeach(), teachDone: 0, over: false, mode: mode };
+  GZ = { rid: (GZ_SEQ = (GZ_SEQ || 0) + 1), k, pool, i: 0, score: 0, ok: 0, bad: 0, combo: 0, bestCombo: 0, t0: Date.now(), teach: gzTeach(), teachDone: 0, over: false, mode: mode };
   if (GZ.teach.length) { gzTeachStep(); return; }
   gzBegin();
 }
@@ -23952,26 +23974,43 @@ function gzNext() {
 /* ---------- شاشة النهاية المشتركة ---------- */
 function gzEnd(title, sub, score) {
   if (!GZ || GZ.over) return;
-  GZ.over = true;
-  gzClear();
-  const rec = gzSave(GZ.k, score);
   const k = GZ.k;
+  /* b457: سجل جلسة واحد — النقطة وصح/غلط/الدقة بيتقروا من نفس اللقطة،
+     فمستحيل تطلع شاشة تقول ٢٩٠ نقطة وصح ٠ وغلط ٠ ودقة ٪٠ */
+  const run = {
+    rid: GZ.rid,
+    score: Math.max(0, Math.round(Number(score) || 0)),
+    ok: Math.max(0, Number(GZ.ok) || 0),
+    bad: Math.max(0, Number(GZ.bad) || 0)
+  };
+  run.acc = (run.ok + run.bad) ? Math.round((run.ok / (run.ok + run.bad)) * 100) : 0;
+  GZ.over = true;
+  GZ.score = run.score;          /* الرقم اللي بيتحفظ هو نفسه اللي بيتعرض */
+  GZ.ok = run.ok; GZ.bad = run.bad;
+  gzClear();
+  const rec = gzSave(k, run.score);
   gzHud('');
-  const acc = GZ.ok + GZ.bad ? Math.round((GZ.ok / (GZ.ok + GZ.bad)) * 100) : 0;
-  const box = gzBody(`<div class="gzq gzdone">
+  const html = `<div class="gzq gzdone">
     <div class="gzmedal">${ico('trophy', 34)}</div>
     <p class="h1" style="text-align:center;margin-top:8px">${title}</p>
     <p class="sub" style="text-align:center">${sub}</p>
     <div class="gzstats">
-      <div><b>${fmt(score)}</b><span class="kbd">نقطة</span></div>
-      <div><b>${fmt(GZ.ok)}</b><span class="kbd">صح</span></div>
-      <div><b>${fmt(GZ.bad)}</b><span class="kbd">غلط</span></div>
-      <div><b>${arDigits(fmt(acc))}٪</b><span class="kbd">دقة</span></div>
+      <div><b>${fmt(run.score)}</b><span class="kbd">نقطة</span></div>
+      <div><b>${fmt(run.ok)}</b><span class="kbd">صح</span></div>
+      <div><b>${fmt(run.bad)}</b><span class="kbd">غلط</span></div>
+      <div><b>${arDigits(fmt(run.acc))}٪</b><span class="kbd">دقة</span></div>
     </div>
     ${rec ? `<p class="kbd" style="text-align:center;color:var(--violet);font-weight:800">أحسن نتيجة لحد دلوقتي</p>` : ''}
     <button class="btn primary full" data-gzagain style="margin-top:14px">جولة تانية</button>
     <button class="btn full ghost" data-go="play" style="margin-top:8px;background:transparent;border:1px solid var(--line2);color:var(--ink2);box-shadow:none">رجوع للألعاب</button>
-  </div>`);
+  </div>`;
+  /* b457: لو شاشة اللعبة اتمسحت قبل النهاية، نرجّع المسار ونرسم شاشة النهاية بدل شاشة فاضية */
+  let box = gzBody(html);
+  if (!box) {
+    try { if (typeof render === 'function') render(); } catch (e) {}
+    const b2 = document.getElementById('gzbody');
+    if (b2) { b2.innerHTML = html; box = b2; }
+  }
   if (box) {
     const again = box.querySelector('[data-gzagain]');
     if (again) again.addEventListener('click', () => gzStart(k));
