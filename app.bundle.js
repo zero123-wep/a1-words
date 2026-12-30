@@ -17642,6 +17642,8 @@ function talkWhyLocal(said, fix) {
 }
 /* b102: القاعدة المحلية الأول — سبب الموديل بديل بس لو مفيش قاعدة طابقت (كان العكس فسبب مقطوع بيعدّي) */
 function talkWhyFinal(why, said, fix) {
+  /* b485 P0-4: الجملة ماضي → السبب ماضي، مهما كان الضمير */
+  try { const pw = (typeof talkPastWhy === 'function') ? talkPastWhy(said, fix) : ''; if (pw) return pw; } catch (e) {}
   const local = talkWhyLocal(said, fix);
   if (local && local !== 'تصحيح') return local;
   return talkWhyOk(why, fix) || local || 'تصحيح';
@@ -17712,6 +17714,12 @@ function talkLocalFix(said) {
 }
 /* الزمن: سبب التصحيح يتبع الجملة */
 const TALK_PAST = /\b(yesterday|last\s+(night|week|month|year|time)|ago|in\s+(19|20)\d\d)\b/i;
+/* b485: P0-4 — كل فعل معطوف بعد ظرف ماضي ياخد نفس الزمن: dont/doesn't → didn't */
+function talkPastAlign(said, fix) {
+  const s = String(said == null ? '' : said), f = String(fix == null ? '' : fix);
+  if (!f || !TALK_PAST.test(s)) return f;
+  return f.replace(/\b(does not|doesn't|doesnt|do not|don't|dont)\b/gi, "didn't");
+}
 function talkPastWhy(said, fix) {
   const s = String(said || ''), f = String(fix || '');
   if (!TALK_PAST.test(s)) return '';
@@ -17769,6 +17777,8 @@ async function talkFixPass(sentence) {
     let r = talkFixParse(raw);
     /* b484 P0-3: الموديل قال OK بس فيه فعل تاني محتاج s → إصلاح محلي */
     if (r && r.ok) { const lf = talkLocalFix(s); if (lf) r = { ok: false, fix: lf.fix, why: lf.why }; }
+    /* b485 P0-4: الجملة ماضي → الأفعال المعطوفة تاخد الماضي */
+    if (r && !r.ok) { const _al = talkPastAlign(s, r.fix); if (_al !== r.fix) { r.fix = _al; r.why = "الماضي بـ didn't"; } }
     /* b484 P0-2: تصحيح مش مبني على تعديل صغير في كلامه = تصحيح مخترع → يتشال */
     if (r && !r.ok && !talkFixJustified(s, r.fix)) r = { ok: true };
     if (r && !r.ok) {
@@ -20895,10 +20905,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.779';
+const APP_VER = '5.780';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '313a59df';
+const BUILD_SHA = '231d551b';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

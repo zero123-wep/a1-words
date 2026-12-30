@@ -7278,7 +7278,7 @@ check('b484: P0 التصحيح — سؤال/عربي · تصحيح مخترع ·
   const i = a.indexOf('const TALK_QW =');
   const j = a.indexOf('function talkFixParse(raw)');
   assert(i > 0 && j > i, 'بلوك b484 مش موجود');
-  const api = new Function(a.slice(i, j) + '; return { talkAskLike, talkFixJustified, talkLocalFix, talkPastWhy };')();
+  const api = new Function(a.slice(i, j) + '; return { talkAskLike, talkFixJustified, talkLocalFix, talkPastWhy, talkPastAlign };')();
   /* P0-1: السؤال والأجنبي مش غلطة إنجليزي */
   assert(api.talkAskLike('Can you explain the difference between present perfect and past simple?') === true, 'السؤال الإنجليزي بيتصحّح');
   assert(api.talkAskLike('ازاي اقول انا بروح الشغل بالباص كل يوم؟') === true, 'السؤال العربي بيتصحّح');
@@ -7295,5 +7295,8 @@ check('b484: P0 التصحيح — سؤال/عربي · تصحيح مخترع ·
   const pw = api.talkPastWhy('I go by bus yesterday and he dont like it', "I go by bus yesterday and he didn't like it.");
   assert(/didn/.test(pw), 'سبب الماضي مش did: ' + pw);
   assert(api.talkPastWhy('I go to work by bus', 'I go to work by bus.') === '', 'جملة مضارع خدت سبب ماضي');
+    /* P0-4: كل فعل معطوف بعد ظرف ماضي ياخد الماضي */
+  assert(api.talkPastAlign('I go by bus yesterday and he dont like it', "I went by bus yesterday and he doesn't like it.") === "I went by bus yesterday and he didn't like it.", 'الفعل المعطوف مانتقلش للماضي');
+  assert(api.talkPastAlign('I go to work by bus and he dont like it', "I go to work by bus and he doesn't like it.") === "I go to work by bus and he doesn't like it.", 'جملة مضارع اتغيرت');
   return '٤ عيوب P0 مغطّاة';
 });
