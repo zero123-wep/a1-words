@@ -3095,8 +3095,8 @@ function screenWords() {
     let img = '';
     try { img = zImgOf(w.ep || w.book || '', w.en) || ''; } catch (e) { img = ''; }
     return `<button type="button" class="wrow2" data-word="${escH(w.id)}">
-      <span class="wtx"><b class="wen" dir="ltr">${escH(w.en)}</b><span class="war">${escH(w.ar)}</span></span>
       <span class="wimg">${img ? `<img src="${escH(img)}" alt="" loading="lazy" decoding="async">` : `<b class="wlt" dir="ltr">${escH(String(w.en || '').trim().charAt(0).toUpperCase())}</b>`}</span>
+      <span class="wtx"><b class="wen" dir="ltr">${escH(w.en)}</b><span class="war">${escH(w.ar)}</span></span>
     </button>`;
   }).join('');
   return `<div class="screen a2w ui">
@@ -7317,9 +7317,8 @@ function screenCourses() {
         if (!st.n) return '';
         const p2 = Math.round((st.done / st.n) * 100);
         return `<button type="button" class="card" data-course="${c.key}" style="--sp:8px;width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:14px;font-family:inherit;color:var(--ink);cursor:pointer">
-          <span class="wico" style="flex:none">${ico(c.ic, 18)}</span>
           <span style="flex:1;min-width:0">
-            <b style="font-size:15px;display:block">${c.name}</b>
+            <b class="crow" style="font-size:15px"><span class="wico" style="display:inline-flex;vertical-align:middle;margin-left:6px;flex:none">${ico(c.ic, 18)}</span>${c.name}</b>
             <span class="kbd" style="font-size:14px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')}</span>
             <span class="kbd2" style="font-size:14px">${cnt(st.ex, 'q')}</span>
             ${st.done ? `<span class="wbar" style="margin:var(--sp) 0;height:6px;border-radius:99px;display:block;background:var(--line)"><i style="display:block;height:6px;border-radius:99px;width:${p2}%;background:var(--violet)"></i></span>` : ''}
@@ -20773,7 +20772,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.776';
+const APP_VER = '5.777';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -22545,7 +22544,7 @@ function screenHome() {
   + '<div class="hero2-s">' + (left ? ('فاضل ' + cnt(left,'word') + ' على هدف النهاردة') : 'خلصت هدف النهاردة') + '</div></div>'
   + '</section>'
   + '<button class="uirow" data-go="progress"><span class="uirow-ic">' + ico('chart', 18) + '</span>'
-  + '<span class="uirow-tx"><b>خطة A1</b><span>' + (unitsDone ? (cnt(unitsDone,'unit') + ' من ' + fmt(unitsTotal)) : 'لسه ما بدأتش') + (u ? (' · ' + escH(String(u.title||''))) : '') + '</span>'
+  + '<span class="uirow-tx"><b>خطة A1</b><span class="s1">' + (u ? escH(String(u.title||'')) : 'خطة A1 جاهزة') + '</span><span class="s2">' + (unitsDone ? (cnt(unitsDone,'unit') + ' خلصت من ' + fmt(unitsTotal)) : (fmt(unitsTotal) + ' وحدة · لسه ما بدأتش')) + '</span>'
   + (planPct > 0 ? '<span class="uirow-bar"><i style="width:' + planPct + '%"></i></span>' : '') + '</span>'
   + '<span class="uirow-chev">' + ico('chev', 16) + '</span></button>'
   + '<section class="sec"><div class="sec-head"><b>المهارات السبعة</b><span>كل مهارة بتمرينها</span></div><div class="grid">' + skills + '</div></section>'

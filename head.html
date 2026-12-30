@@ -2573,6 +2573,11 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
   border-radius:50%;background:var(--ui-violet);opacity:1}
 #app .ui .cgrid .card > *{position:relative;z-index:1}
 #app .ui .cgrid .card::after{background:#fff;z-index:2}
+/* b481d: كارت المسار — الأيقونة في سطر العنوان زي المرجع + دايرة التشغيل في النص */
+#app .ui .cgrid .card{min-height:auto!important;padding-bottom:calc(var(--ui-pad) + 50px)!important}
+#app .ui .cgrid .card .crow{display:block!important;width:100%;text-align:right!important;line-height:1.5}
+#app .ui .cgrid .card .crow .wico{width:30px;height:30px;border-radius:9px!important}
+#app .ui .cgrid .card::before,#app .ui .cgrid .card::after{left:50%!important;margin-left:calc(var(--ui-play) / -2)!important}
 /* الكلمات: سجمنتد + بحث + صفوف */
 #app .ui .wseg{margin-top:var(--ui-s4)}
 #app .ui .wseg .kj,#app .ui .wseg > div{background:#ECEBF3;border-radius:var(--ui-r);padding:4px;display:flex;gap:4px}
@@ -2739,6 +2744,45 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 /* b480b: الشيبس يحضن نصه ويقعد يمين + أيقونة الكتاب بنفسجي واضح */
 #app .ui .tile .chip-mini,#app .ui .tile b.chip-mini{align-self:flex-start!important;width:auto!important;flex:0 0 auto!important}
 #app .ui .hero2 .hero2-ic,#app .ui .hero2 .hero2-ic svg{color:var(--ui-violet,#6152CE)!important;stroke:var(--ui-violet,#6152CE)!important;opacity:1!important}
+
+/* b481: بار سفلي مسطّح بعرض الشاشة زي المرجع */
+.nav{background:#fff!important;border-top:1px solid #ECEAF4!important;box-shadow:none!important;
+  padding:0!important;margin:0!important;border-radius:0!important;left:0!important;right:0!important;bottom:0!important}
+.nav .inner{background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  padding:0!important;gap:0!important;max-width:none!important;width:100%!important}
+#nav{border-top:1px solid #ECEAF4!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0!important}
+#nav button{border-radius:0!important}
+/* الخط البنفسجي: ٢px فوق حرف البار بعرض التاب */
+.nav button.on::before,#nav button.on::before{content:''!important;position:absolute!important;top:0!important;left:0!important;right:0!important;
+  width:100%!important;height:2px!important;border-radius:0!important;background:var(--ui-violet,#6152CE)!important;
+  transform:none!important;margin:0!important;opacity:1!important;display:block!important;z-index:3!important}
+.nav button.on::after,#nav button.on::after{display:none!important}
+/* عنوان القسم: العنوان وتحته السطر الصغير، الاتنين يمين */
+#app .ui .sec-head{display:block!important;text-align:right!important}
+#app .ui .sec-head b{display:block!important;font-size:var(--ui-fs-lg)!important;line-height:1.4!important}
+#app .ui .sec-head span{display:block!important;margin-top:2px!important;font-size:var(--ui-fs-xs)!important;color:var(--ui-muted)!important}
+/* الكارت الكبير: أيقونة الكتاب بنفسجي واضح 26px وخلفية أفتح */
+#app .ui .hero2 .hero2-ic svg{width:26px!important;height:26px!important;color:var(--ui-violet,#6152CE)!important;stroke:var(--ui-violet,#6152CE)!important}
+#app .ui .hero2 .hero2-ic{color:var(--ui-violet,#6152CE)!important}
+#app .ui .hero2 .hero2-ring svg circle:first-child{stroke:#F5F3FD!important}
+/* صفوف: سطرين نضيفين */
+#app .ui .uirow-tx .s1{display:block!important;font-size:var(--ui-fs-xs)!important;color:var(--ui-muted)!important;margin-top:2px!important;line-height:1.5!important}
+#app .ui .uirow-tx .s2{display:block!important;font-size:var(--ui-fs-xs)!important;color:var(--ui-muted)!important;line-height:1.5!important}
+/* صورة الكلمة على اليمين — النص بعدها */
+#app .ui .wrow2{flex-direction:row!important}
+
+/* b481b: البار السفلي معتم أبيض مش شفاف */
+#nav,.nav{background:#fff!important;backdrop-filter:none!important}
+#nav button,.nav button{background:transparent!important}
+
+/* b481c: مطابقة المرجع — سجمنت بخلفية رمادية، «ابدأ» في نص الكارت، كروت أقصر */
+#app .ui .wseg{display:block!important;background:transparent!important;padding:0!important}
+#app .ui .wseg>div{display:flex!important;gap:4px!important;padding:4px!important;width:100%!important;background:#EFEEF6!important;border-radius:var(--ui-r)!important}
+#app .ui .wseg button{flex:1 1 0!important;background:transparent!important;border-radius:var(--ui-r-sm)!important}
+#app .ui .wseg button.on{background:var(--ui-violet,#6152CE)!important;color:#fff!important}
+#app .ui .grid .tile .act{justify-content:center!important;width:100%!important}
+#app .ui .cgrid .card{min-height:132px!important}
+#app .ui .cgrid .card::before,#app .ui .cgrid .card::after{width:40px!important;height:40px!important;margin-left:-20px!important}
 </style>
 </head>
 <body>
