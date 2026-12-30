@@ -17238,7 +17238,7 @@ function talkTrToggle(btn) {
       if (String(TALK.greetAr || '').trim()) { TALK.greetArShow = true; render(); return true; }
       const src0 = txt || String(((TALK.greet || {}).en) || '');
       if (!src0) return true;
-      aiCall([{ role: 'system', content: 'Translate the user text to Egyptian colloquial Arabic. Egyptian colloquial ONLY (مصري): إيه · عايز · إزاي · فين · دلوقتي · ليه · مش · ده · دي · كمان. NEVER Gulf or MSA: ممنوع شنو · ماذا · أريد · كيف · أين · الآن · لماذا · ليس · هذه · ذلك · عندما. Reply with the translation only, one line, no quotes, max 25 words.' }, { role: 'user', content: src0.slice(0, 240) }], { timeout: 14000, maxTokens: 90, raw: true, tag: 'greettr' })
+      aiCall([{ role: 'system', content: 'Translate the user text to Egyptian colloquial Arabic. Use Egyptian words: إمبارح (not أمس/أمسيه) · الأتوبيس (not الباص) · عربية (not سيارة) · موبايل (not هاتف) · تلاجة (not ثلاجة) · أوضة (not غرفة) · شنطة (not حقيبة) · مطبخ · عيش (not خبز). Egyptian colloquial ONLY (مصري): إيه · عايز · إزاي · فين · دلوقتي · ليه · مش · ده · دي · كمان. NEVER Gulf or MSA: ممنوع شنو · ماذا · أريد · كيف · أين · الآن · لماذا · ليس · هذه · ذلك · عندما. Reply with the translation only, one line, no quotes, max 25 words.' }, { role: 'user', content: src0.slice(0, 240) }], { timeout: 14000, maxTokens: 90, raw: true, tag: 'greettr' })
         .then((r) => { TALK.greetAr = String(r || '').replace(/^["'“”\s]+|["'“”\s]+$/g, '').slice(0, 240); TALK.greetArShow = true; })
         .catch(() => {})
         .then(() => { try { render(); } catch (e) {} });
@@ -17278,7 +17278,7 @@ function svTrSent(btn) {
     const en = String(btn.getAttribute('data-artxt') || '').trim();
     if (!en) return;
     btn.disabled = true; btn.textContent = 'بترجم…';
-    aiCall([{ role: 'system', content: 'Translate the English sentence to Egyptian colloquial Arabic. Egyptian colloquial ONLY (مصري): إيه · عايز · إزاي · فين · دلوقتي · ليه · مش · ده · دي · كمان. NEVER Gulf or MSA: ممنوع شنو · ماذا · أريد · كيف · أين · الآن · لماذا · ليس · هذه · ذلك · عندما. Reply with the translation only, one line, no quotes, max 20 words.' }, { role: 'user', content: en.slice(0, 200) }], { timeout: 14000, maxTokens: 80, raw: true, tag: 'senttr' })
+    aiCall([{ role: 'system', content: 'Translate the English sentence to Egyptian colloquial Arabic. Use Egyptian words: إمبارح (not أمس/أمسيه) · الأتوبيس (not الباص) · عربية (not سيارة) · موبايل (not هاتف) · تلاجة (not ثلاجة) · أوضة (not غرفة) · شنطة (not حقيبة) · مطبخ · عيش (not خبز). Egyptian colloquial ONLY (مصري): إيه · عايز · إزاي · فين · دلوقتي · ليه · مش · ده · دي · كمان. NEVER Gulf or MSA: ممنوع شنو · ماذا · أريد · كيف · أين · الآن · لماذا · ليس · هذه · ذلك · عندما. Reply with the translation only, one line, no quotes, max 20 words.' }, { role: 'user', content: en.slice(0, 200) }], { timeout: 14000, maxTokens: 80, raw: true, tag: 'senttr' })
       .then((r) => {
         const ar = String(r || '').replace(/^["'“”\s]+|["'“”\s]+$/g, '').slice(0, 200);
         if (!ar) throw new Error('empty');
@@ -18051,7 +18051,7 @@ function talkSend() {
   const sysA = talkSys(topicEn);
   /* b332: المدح كان بييجي على رسالة فيها غلطة واضحة («I have two brother») من غير تصحيح.
      القاعدة هنا مش في البرومبت الأساسي — عشان البرومبت يفضل جزئين والقص مايمسّهاش. */
-  const _fixRule = "Any Arabic you write must be Egyptian colloquial ONLY (مصري): إيه · عايز · إزاي · فين · دلوقتي · ليه · مش · ده · دي · كمان. NEVER Gulf or MSA: ممنوع شنو · ماذا · أريد · كيف · أين · الآن · لماذا · ليس · هذه · ذلك · عندما. Do NOT explain grammar, do NOT repeat the correction, do NOT quote his sentence back. Your reply is ONE short reaction plus ONE question. NEVER write Arabic letters in your reply - English only, no Arabic word at all. RULE ZERO: if the learner asks a question (it ends with ? or starts with can/why/how/what/do/did/is/are) ANSWER it and do NOT correct it. If he writes in Arabic, treat it as a question or a request, never as an English mistake. FIRST RULE, before anything else: if the learner's message contains ANY clear mistake, correct it before any praise — never praise a wrong sentence. Priority: (1) plural like 'two brother' → 'two brothers', (2) verb tense, (3) he/she/it -s like 'he go' → 'he goes'. Put the fix in the FIX: line.";
+  const _fixRule = "NEVER write the corrected sentence or any part of it in your reply — the correction is shown in its own block. Any Arabic you write must be Egyptian colloquial ONLY (مصري): إيه · عايز · إزاي · فين · دلوقتي · ليه · مش · ده · دي · كمان. NEVER Gulf or MSA: ممنوع شنو · ماذا · أريد · كيف · أين · الآن · لماذا · ليس · هذه · ذلك · عندما. Do NOT explain grammar, do NOT repeat the correction, do NOT quote his sentence back. Your reply is ONE short reaction plus ONE question. NEVER write Arabic letters in your reply - English only, no Arabic word at all. RULE ZERO: if the learner asks a question (it ends with ? or starts with can/why/how/what/do/did/is/are) ANSWER it and do NOT correct it. If he writes in Arabic, treat it as a question or a request, never as an English mistake. FIRST RULE, before anything else: if the learner's message contains ANY clear mistake, correct it before any praise — never praise a wrong sentence. Priority: (1) plural like 'two brother' → 'two brothers', (2) verb tense, (3) he/she/it -s like 'he go' → 'he goes'. Put the fix in the FIX: line.";
   const sysB = (_fixRule + ' ' + String(talkCtx || '').trim()).slice(0, 1150);
   const msgs = sysParts(sysA).map((p) => ({ role: 'system', content: p }));
   if (sysB) msgs.push({ role: 'system', content: String(sysB).slice(0, 1150) });
@@ -18167,6 +18167,15 @@ function talkSend() {
             if (/correction|correct it|should be|instead of|you said|better:|present tense|past tense|you need|you used/.test(String(s2).toLowerCase())) return false;
             if (_fxN && t2.indexOf(_fxN) >= 0) return false;
             if (_fxN && _fxN.indexOf(t2) >= 0 && t2.length > 12) return false;
+            try {
+              const _wa = t2.split(' ').filter((w) => w.length > 2);
+              const _wb = _fxN.split(' ').filter((w) => w.length > 2);
+              if (_wa.length >= 3 && _wb.length >= 3) {
+                let _sh = 0;
+                _wa.forEach((w) => { if (_wb.indexOf(w) >= 0) _sh++; });
+                if (_sh / _wa.length >= 0.6) return false;
+              }
+            } catch (e) {}
             return true;
           });
           if (_left3.length !== _sents3.length) _tpl.fb = _left3.join(' ').replace(/\s+/g, ' ').trim();
@@ -21121,10 +21130,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.793';
+const APP_VER = '5.794';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'f412a088';
+const BUILD_SHA = '2618eb16';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
