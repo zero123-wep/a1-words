@@ -2477,6 +2477,11 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 #app .screen .card b,#app .screen .tile b,#app .screen .card p,#app .screen .tile p,#app .screen .card span,#app .screen .tile span,#app .screen .card .kbd,#app .screen .tile .kbd{line-height:1.6}
 #app .screen .card > b + *,#app .screen .tile > b + *,#app .screen .card > p + p,#app .screen .tile > p + p,#app .screen .card > div + div,#app .screen .tile > div + div{margin-top:8px!important}
 #app .screen .card .idtop,#app .screen .tile .idtop{gap:12px}
+/* b473: شبكة خريطة الوحدات — 6 أعمدة بعرض متاح مش رقم ثابت، والدواير مش بتتقص */
+#app .screen .mgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
+#app .screen .mnode{min-width:0;width:100%}
+#app .screen .legend{display:flex;flex-wrap:wrap;gap:10px}
+
 
 /* b471: شاشة lflow كانت بتحبس المحتوى في ارتفاع شاشة فالفوتر يركب عليه */
 #app .lfscr{display:block!important;height:auto;min-height:0;overflow:visible}
