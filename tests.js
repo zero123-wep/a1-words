@@ -7736,3 +7736,42 @@ check('b524/٣ (تنفيذ): المحادثة الحرة بترجع بعد ال�
   assert(ctx.talkRestoreMsgs(T2) === false, 'محادثة قديمة رجعت');
   return '٢ رسايل · القديمة مرفوضة';
 });
+
+/* ================= b540: مفتاح التشخيص + تجميد السؤال ================= */
+check('b540/١ (تنفيذ): مفتاح التشخيص مقفول افتراضيًا وبيفتح بـ?dbg=1', () => {
+  const mk = (search) => {
+    const store = {};
+    const ctx = runFn('app.js', 'function a1dbgOn()', 'async function aiCall(', {
+      window: {}, location: { search: search }, localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } }, console: { log: () => {} }
+    });
+    return ctx.a1dbgOn();
+  };
+  assert(mk('') === false, 'المفتاح شغال من غير طلب');
+  assert(mk('?x=1&dbg=1') === true, 'المفتاح مش بيشتغل مع dbg=1');
+  return 'مقفول افتراضيًا · dbg=1 بيفتح';
+});
+
+check('b540/٢ (تنفيذ): talkAskFill مايلمسش رسالة سؤالها اتقفل', () => {
+  let calls = 0;
+  const TALK = { msgs: [], asked: [] };
+  const ctx = runFn('app.js', 'function talkAskFill(', 'function talkAskBackup(', {
+    TALK: TALK, aiCall: () => { calls++; return Promise.resolve('What did you eat?'); }, aiQueue: (f) => f(),
+    talkCleanOut: (o) => ({ say: o.say, ask: o.ask }), talkStripGreet: (x) => String(x || ''), talkQCap: (x) => String(x || ''),
+    talkAskedBefore: () => false, render: () => {}, talkSaveMsgs: () => {}, failNote: () => {}, Number: Number
+  });
+  const m = { say: 'Nice!', ask: 'Who do you live with?', askLock: 1 };
+  ctx.talkAskFill(m, 'Nice!');
+  assert(calls === 0, 'النداء المتأخر اتنفّذ على رسالة مقفولة');
+  assert(m.ask === 'Who do you live with?', 'السؤال المعروض اتغيّر: ' + m.ask);
+  return 'مفيش نداء · السؤال ثابت';
+});
+
+check('b540/٣ (تنفيذ): السؤال البديل بيتقفل أول ما يترسم', () => {
+  const TALK = { asked: [], msgs: [], t: { en: 'football' } };
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  const m = { say: 'Nice!', ask: '' };
+  const q = ctx.talkAskRender('', m);
+  assert(q && m.ask === q, 'السؤال ماتثبتش في الرسالة');
+  assert(m.askLock === 1, 'السؤال مش مقفول');
+  return q + ' (مقفول)';
+});

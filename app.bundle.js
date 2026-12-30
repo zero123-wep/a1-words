@@ -16965,6 +16965,21 @@ function aiStatsReset() { AI_STATS.calls = 0; AI_STATS.callsOk = 0; AI_STATS.cal
 try { if (typeof window !== 'undefined') { window.aiStats = aiStatsSnap; window.aiStatsReset = aiStatsReset; } } catch (e) {}
 /* b270: العدّاد بيتقفل: كل نداء بيحصّل نتيجته في مكان واحد (نجاح أو فشل)،
    حتى لو خرج من مكان تاني (auth-down، جلسة، قايمة فاضية) — قبل كده ٢٢ نداء كانوا بيتحسبوا ٥. */
+/* b540: مفتاح تشخيص — ?dbg=1 يطبع كل نداء ورد خام في الكونسول. من غيره صفر تغيير. */
+function a1dbgOn() {
+  try {
+    if (window.__a1dbg === 1) return true;
+    if (/[?&]dbg=1\b/.test(String(location.search || ''))) { window.__a1dbg = 1; return true; }
+    if (localStorage.getItem('a1_dbg') === '1') { window.__a1dbg = 1; return true; }
+  } catch (e) {}
+  return false;
+}
+function a1dbg(tag, obj) {
+  try {
+    if (!a1dbgOn()) return;
+    console.log('%c[A1·' + tag + ']', 'color:#5B4BE0;font-weight:900', obj);
+  } catch (e) {}
+}
 async function aiCall(msgs, opt) {
   try {
     if (!AI_STATS.startedAt) AI_STATS.startedAt = Date.now();
@@ -16973,7 +16988,9 @@ async function aiCall(msgs, opt) {
     AI_STATS.callsFail = Number(AI_STATS.callsFail || 0);
   } catch (e) {}
   try {
+    if (a1dbgOn()) { try { a1dbg('ai.req', { tag: (opt && opt.tag) || '', msgs: (msgs || []).map((m) => ({ role: m && m.role, content: String((m && m.content) || '') })) }); } catch (e1) {} }
     const _r = await aiCallInner(msgs, opt);
+    if (a1dbgOn()) { try { a1dbg('ai.res', { tag: (opt && opt.tag) || '', raw: String(_r == null ? '' : _r) }); } catch (e2) {} }
     try { if (opt && opt.tag === 'reco') console.log('[reco] ok', 'reco', String(_r || '').slice(0, 80)); } catch (e0) {}
     try { AI_STATS.callsOk++; } catch (e) {}
     try { if (typeof bookPendingDrain === 'function') setTimeout(bookPendingDrain, 60); } catch (e) {}
@@ -17936,7 +17953,7 @@ function talkAttachReply(rid, msg) {
   /* b497: كل رسالة ليها معرّف ثابت — زرار «ترجم» بيتربط بالرسالة نفسها */
   try { if (msg && !msg.uid) msg.uid = 'm' + (++TALK_UID) + '-' + Date.now().toString(36); } catch (e) {}
   /* b520: كل رسالة جديدة بتعدي على نقطة التنضيف الواحدة قبل ما تتحط في الـstate */
-  try { if (msg && msg.role === 'assistant') { const _c = talkCleanOut({ say: msg.say, ask: msg.ask }); msg.say = _c.say; msg.ask = _c.ask; if (!msg.content || msg.content === msg.say) msg.content = _c.say; } } catch (e) {}
+  try { if (msg && msg.role === 'assistant') { const _c = talkCleanOut({ say: msg.say, ask: msg.ask }); msg.say = _c.say; msg.ask = _c.ask; if (_c.ask) msg.askLock = 1; if (!msg.content || msg.content === msg.say) msg.content = _c.say; } } catch (e) {}
   const arr = (TALK && TALK.msgs) ? TALK.msgs : null;
   if (!arr) return;
   let at = -1;
@@ -18583,6 +18600,7 @@ function talkSend() {
        بيستنى ترجمتين، والترجمة وقت الـ٤٢٩ تفشل فيتحسب الرد فاشل.) */
     let _arOut = talkArSanitize((turn && turn.ar) || '', _sayOut);
     let _arScope = 'say';
+    if (a1dbgOn()) { try { a1dbg('talk.steps', { raw: String(raw || '').slice(0, 600), turnAsk: String((turn && turn.ask) || ''), turnSay: String((turn && turn.say) || ''), tplQ: String(_tpl.q || ''), tplFb: String(_tpl.fb || ''), finalQ: String(_q || ''), finalSay: String(_sayOut || '') }); } catch (e3) {} }
     const _am = talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, arHidden: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: String((turn && turn.arAsk) || ''), arAskFor: _q });
     /* b325: المحادثة مش بتكمل لو الرد جه من غير سؤال — بنطلب سؤال واحد في نداء قصير.
        السؤال من الموديل بس (b231): مفيش بنك محلي ومفيش تأليف. */
@@ -18773,6 +18791,8 @@ async function talkArForQ(qEn) {
 function talkAskFill(m, said, _try) {
   try {
     if (!m || !TALK) return;
+    /* b540: السؤال اللي اترسم خلاص مايتغيّرش — الحفظ = اللي الطالب شافه */
+    if (m.askLock) return;
     const attempt = Number(_try) || 0;
     const asked = (TALK.asked || []).slice(-6);
     const msgs = [
@@ -18791,7 +18811,9 @@ function talkAskFill(m, said, _try) {
       const _cq = talkCleanOut({ say: m.say || m.content || '', ask: q });
       if (!_cq.ask) { if (!attempt) return retry(); return talkAskBackup(m); }
       m.ask = _cq.ask.slice(0, 80);
+      m.askLock = 1;
       TALK.asked = (TALK.asked || []).concat([m.ask]).slice(-40);
+      try { talkSaveMsgs(); } catch (e4) {}
       try { render(); } catch (e) {}
     }).catch(() => { if (!attempt) { try { talkAskFill(m, said, attempt + 1); } catch (e2) {} } else { talkAskBackup(m); } });
   } catch (e) {}
@@ -18804,7 +18826,9 @@ function talkAskBackup(m) {
     q = talkQCap(talkStripGreet(q), 8);
     if (!q || q.indexOf('?') < 0) return false;
     m.ask = q.slice(0, 80);
+    m.askLock = 1;
     talkAskRemember(m.ask);
+    try { talkSaveMsgs(); } catch (e5) {}
     try { render(); } catch (e) {}
     return true;
   } catch (e) { return false; }
@@ -18984,7 +19008,7 @@ function talkAskRender(x, owner) {
     /* مفيش سؤال حقيقي — البديل بيتكتب في الرسالة نفسها عشان مايتغيّرش كل رندر */
     const f = talkAskNext();
     if (!f) return '';
-    if (owner && typeof owner === 'object') { try { owner.ask = f; } catch (e) {} }
+    if (owner && typeof owner === 'object') { try { owner.ask = f; owner.askLock = 1; } catch (e) {} }
     return talkAskRemember(f);
   } catch (e) { return ''; }
 }
@@ -21614,10 +21638,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.809';
+const APP_VER = '5.811';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '9ad91830';
+const BUILD_SHA = 'e9f89ab0';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -23392,7 +23416,7 @@ function screenHome() {
   var tile = function(o){
     /* b479: الأيقونة جنب العنوان في نفس السطر، شيبس تحت العنوان، و«ابدأ ▶» في الآخر */
     return '<button class="tile' + (o.wide ? ' wide' : '') + (o.cls ? ' ' + o.cls : '') + '" ' + o.attr + '>'
-      + '<span class="trow"><span class="nm">' + o.nm + '</span><span class="ico">' + ico(o.ic, 18) + '</span></span>'
+      + '<span class="trow" style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;width:100%"><span class="ico">' + ico(o.ic, 18) + '</span><span class="nm" style="flex:1 1 auto;text-align:right">' + o.nm + '</span></span>'
       + (function(){ var ch = o.mt || ''; var k = ch.lastIndexOf('·'); if (k >= 0) ch = ch.slice(k + 1).trim();
           return '<b class="chip-mini">' + ch + '</b>'; })()
       + '<span class="act">' + o.act + '<i class="tri"></i></span></button>';

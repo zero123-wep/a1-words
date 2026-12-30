@@ -2969,6 +2969,92 @@ html[data-theme="dark"] .bres-r{color:#B9A9FF}
 .gtile.done{display:none}
 .gtile.bad{animation:gzShake .32s ease}
 @keyframes gzShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ===== b530: توكنز الهوية الجديدة (من الصور المرجعية 2026-12-30) ===== */
+:root{
+  --nv-violet:#5B4BE0; --nv-violet-2:#7B6CF6; --nv-violet-tint:#EFECFE;
+  --nv-bg:#F7F7FC; --nv-card:#FFFFFF; --nv-line:#EDECF4;
+  --nv-txt:#1D1B2E; --nv-sub:#8B87A3;
+  --nv-mint:#E9F8F0; --nv-mint-t:#1F9D62;
+  --nv-amber:#FFF4E3; --nv-amber-t:#C9821A;
+  --nv-sky:#E8F1FF; --nv-sky-t:#2C6FD1;
+  --nv-rose:#FDECEF; --nv-rose-t:#C4384F;
+  --nv-r-card:22px; --nv-r-tile:18px; --nv-r-pill:999px;
+  --nv-sh:0 6px 22px -14px rgba(29,27,46,.35);
+  --nv-sh-card:0 4px 16px -12px rgba(29,27,46,.30);
+}
+body{background:var(--nv-bg) !important}
+.screen.a2{color:var(--nv-txt)}
+.screen.a2 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 2px}
+.screen.a2 .brand{order:-1;font-size:19px;font-weight:900;color:var(--nv-txt);letter-spacing:0}
+.screen.a2 .brand::before{content:"أهلاً يا عبدالرحمن";display:block;font-size:19px;font-weight:900}
+.screen.a2 .brand{font-size:0}
+.screen.a2 .chips2{display:flex;gap:6px;align-items:center}
+.screen.a2 .chip-cal,.screen.a2 .streak{background:var(--nv-card);border:1px solid var(--nv-line);border-radius:var(--nv-r-pill);padding:6px 10px;font-size:12.5px;font-weight:800;color:var(--nv-sub);box-shadow:var(--nv-sh-card)}
+.screen.a2 .streak .num{color:var(--nv-violet)}
+.screen.a2 .hero2{background:var(--nv-card);border:1px solid var(--nv-line);border-radius:var(--nv-r-card);box-shadow:var(--nv-sh-card);padding:16px 18px;display:flex;align-items:center;gap:14px;margin-top:12px}
+.screen.a2 .hero2-n{font-size:17px;font-weight:900;color:var(--nv-txt)}
+.screen.a2 .hero2-s{font-size:13px;font-weight:700;color:var(--nv-sub);margin-top:3px}
+.screen.a2 .uirow{background:var(--nv-card);border:1px solid var(--nv-line);border-radius:var(--nv-r-card);box-shadow:var(--nv-sh-card);padding:14px 16px;margin-top:10px}
+.screen.a2 .uirow-ic{background:var(--nv-violet-tint);color:var(--nv-violet);border-radius:var(--nv-r-tile);width:40px;height:40px;display:grid;place-items:center;flex:none}
+.screen.a2 .uirow-tx b{font-size:15.5px;font-weight:900;color:var(--nv-txt)}
+.screen.a2 .uirow-tx .s1,.screen.a2 .uirow-tx .s2{font-size:12.5px;font-weight:700;color:var(--nv-sub)}
+.screen.a2 .uirow-bar{background:var(--nv-line);border-radius:var(--nv-r-pill);height:7px;margin-top:8px;overflow:hidden;display:block}
+.screen.a2 .uirow-bar i{display:block;height:100%;border-radius:var(--nv-r-pill);background:var(--nv-violet)}
+.screen.a2 .sec-head b{font-size:17px;font-weight:900;color:var(--nv-txt)}
+.screen.a2 .sec-head span{font-size:12.5px;font-weight:700;color:var(--nv-sub)}
+.screen.a2 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.screen.a2 .tile{background:var(--nv-card);border:1px solid var(--nv-line);border-radius:var(--nv-r-card);box-shadow:var(--nv-sh-card);padding:14px;text-align:right;display:flex;flex-direction:column;gap:8px;min-height:132px}
+.screen.a2 .tile.wide{grid-column:1 / -1}
+.screen.a2 .tile .trow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.screen.a2 .tile .nm{font-size:15.5px;font-weight:900;color:var(--nv-txt);order:-1}
+.screen.a2 .tile .ico{width:42px;height:42px;border-radius:var(--nv-r-tile);display:grid;place-items:center;background:var(--nv-violet-tint);color:var(--nv-violet);flex:none}
+.screen.a2 .tile.mint .ico{background:var(--nv-mint);color:var(--nv-mint-t)}
+.screen.a2 .tile.amber .ico{background:var(--nv-amber);color:var(--nv-amber-t)}
+.screen.a2 .tile.sky .ico{background:var(--nv-sky);color:var(--nv-sky-t)}
+.screen.a2 .tile.rose .ico{background:var(--nv-rose);color:var(--nv-rose-t)}
+.screen.a2 .tile .chip-mini{background:var(--nv-mint);color:var(--nv-mint-t);border-radius:var(--nv-r-pill);padding:4px 9px;font-size:11.5px;font-weight:800;align-self:flex-start;border:0}
+.screen.a2 .tile .act{margin-top:auto;background:var(--nv-violet);color:#fff;border-radius:var(--nv-r-pill);padding:7px 14px;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;align-self:flex-start}
+.screen.a2 .tile .act .tri{border-left:5px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;display:inline-block}
+.nav{background:var(--nv-card);border-top:1px solid var(--nv-line);box-shadow:0 -6px 22px -18px rgba(29,27,46,.5)}
+.nav .inner button{color:var(--nv-sub);font-weight:800}
+.nav .inner button.on{color:var(--nv-violet)}
+
+/* b531: تصحيحات على التوكنز بعد أول لقطة 390 */
+.screen.a2 .brand{font-size:17px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56%}
+.screen.a2 .brand::before{font-size:17px;white-space:nowrap}
+.screen.a2 .hero2{direction:rtl;flex-direction:row;justify-content:flex-start}
+.screen.a2 .tile .nm{order:0 !important;font-size:15px}
+.screen.a2 .tile .ico{order:-1}
+.screen.a2 .tile .chip-mini{align-self:flex-start !important;width:auto !important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen.a2 .tile .act{width:fit-content !important;align-self:flex-start !important;color:#fff !important;background:var(--nv-violet) !important;min-width:0}
+.screen.a2 .tile{min-height:118px;gap:6px}
+.screen.a2 .tile .act .tri{border-left-color:#fff}
+
+/* b532: لقطة 390 التانية */
+.screen.a2 .brand{font-size:0 !important}
+.screen.a2 .brand::before{font-size:17px;content:"أهلاً يا عبدالرحمن"}
+.screen.a2 .tile .trow{direction:rtl}
+.screen.a2 .tile .act{flex:none !important;display:inline-flex !important;justify-content:center;padding:7px 16px !important}
+.screen.a2 .tile{text-align:right}
+.screen.a2 .tile .chip-mini{margin-inline-start:0}
+
+/* b533: أولوية أعلى على قواعد الـui القديمة */
+#app .screen.a2 .tile > .act{display:inline-flex !important;width:auto !important;max-width:100%;flex:0 0 auto !important;align-self:flex-start !important;background:var(--nv-violet) !important;color:#fff !important;border-radius:var(--nv-r-pill) !important;padding:7px 16px !important;margin-top:8px !important}
+#app .screen.a2 .tile > .act i.tri{border-left-color:#fff !important}
+#app .screen.a2 .tile > .trow > .ico{order:-1 !important;background:var(--nv-violet-tint) !important;color:var(--nv-violet) !important;border-radius:var(--nv-r-tile) !important}
+#app .screen.a2 .tile.mint > .trow > .ico{background:var(--nv-mint) !important;color:var(--nv-mint-t) !important}
+#app .screen.a2 .tile.amber > .trow > .ico{background:var(--nv-amber) !important;color:var(--nv-amber-t) !important}
+#app .screen.a2 .tile.sky > .trow > .ico{background:var(--nv-sky) !important;color:var(--nv-sky-t) !important}
+#app .screen.a2 .tile.rose > .trow > .ico{background:var(--nv-rose) !important;color:var(--nv-rose-t) !important}
+#app .screen.a2 .tile > .chip-mini{align-self:flex-start !important;margin-inline-start:0 !important;background:var(--nv-mint) !important;color:var(--nv-mint-t) !important;border:0 !important}
+#app .screen.a2 .tile{text-align:right !important}
+
+/* b534: صف العنوان لازم يكون flex عشان الأيقونة تبقى يمين */
+#app .screen.a2 .tile{display:flex !important;flex-direction:column !important;align-items:stretch !important}
+#app .screen.a2 .tile > .trow{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;width:100% !important;direction:rtl !important}
+#app .screen.a2 .tile > .trow > .ico{order:-1 !important;margin:0 !important}
+#app .screen.a2 .tile > .trow > .nm{order:0 !important;flex:1 1 auto !important;text-align:right !important}
 </style>
 </head>
 <body>
