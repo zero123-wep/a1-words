@@ -1034,6 +1034,8 @@ const INTERVALS = [1, 3, 7, 14, 30, 60];
 /* عتبة الإتقان الموثّقة: ٣ استدعاءات صح + ٢ إنتاج صح + صندوق ٣ على الأقل.
    مفيش تقييم ذاتي في المنصة: «شوهد» بيتسجل من بطاقة التعليم بس، والتقدّم من نتيجة السؤال. */
 const MASTERY = { recall: 3, produce: 2, box: 3 };
+/* بعد الغلط: نجاحين متتالين في يومين مختلفين بيمسحوا «الانزلاق» وبيرجّعوا الكلمة للمسار العادي (الصندوق ٣ ممكن يتوصله) */
+const LAPSE_HEAL = 2;
 /* التاريخ المحلي (مش UTC) — القاهرة UTC+2، فبعد ١٠ مساءً UTC اليوم بيتغيّر */
 function localDate(d, tz) {
   try {
@@ -1048,7 +1050,7 @@ function todayKey() { return localDate(new Date()); }
 function mrec(st) {
   st = st || {};
   return { box: (st.box == null ? -1 : st.box), due: st.due || todayKey(), reps: st.reps || 0, lapses: st.lapses || 0,
-    ok: st.ok || 0, bad: st.bad || 0, last: st.last || null, seen: st.seen || 0, recall: st.recall || 0,
+    streak: st.streak || 0, ok: st.ok || 0, bad: st.bad || 0, last: st.last || null, seen: st.seen || 0, recall: st.recall || 0,
     produce: st.produce || 0, conf: st.conf || 0, rev: Number(st.rev || st.r || 0), dirty: st.dirty ? 1 : 0 };
 }
 function wstate(id) { return mrec(S.words[id]); }
@@ -1074,17 +1076,20 @@ function scheduleAnswer(st, kind, ok, today) {
   }
   if (!ok) {
     const nb = m.box < 0 ? 0 : m.box >= 3 ? 1 : Math.max(0, m.box - 1);
-    return { ...m, box: nb, bad: m.bad + 1, lapses: m.lapses + (m.box >= 0 ? 1 : 0), reps: m.reps + 1, due: addDays(t, 1), last: t, rev: Date.now(), dirty: 1 };
+    return { ...m, box: nb, bad: m.bad + 1, lapses: m.lapses + (m.box >= 0 ? 1 : 0), streak: 0, reps: m.reps + 1, due: addDays(t, 1), last: t, rev: Date.now(), dirty: 1 };
   }
   const sameDay = m.last === t;
+  /* السلسلة بتعدّ أيام مش مرات: نجاح تاني في نفس اليوم مابيزودهاش (زي التقدّم في الصندوق) */
+  const streak = sameDay ? m.streak : m.streak + 1;
+  const healed = m.lapses > 0 && streak >= LAPSE_HEAL;
   let nb = m.box < 0 ? 0 : Math.min(INTERVALS.length - 1, m.box + 1);
-  if (m.lapses > 0 && nb > 2) nb = 2;                      // بعد النسيان يتقدّم خطوة صغيرة (لحد ٢) وبعدها طبيعي
+  if (m.lapses > 0 && !healed && nb > 2) nb = 2;          // بعد النسيان يتقدّم خطوة صغيرة (لحد ٢) لحد ما السلسلة تتأكد
   if (sameDay) nb = Math.max(0, m.box);                    // نجاح تاني في نفس اليوم مايضاعفش
   let gap = INTERVALS[Math.max(0, Math.min(INTERVALS.length - 1, nb))];
   if (lateBy >= 7) gap = Math.max(1, Math.round(gap * 0.5));       // رجعت متأخر كتير → قصّر
   else if (lateBy >= 2) gap = Math.max(1, Math.round(gap * 0.75));
   const inc = kind === 'produce' ? { produce: m.produce + 1 } : { recall: m.recall + 1 };
-  return { ...m, ...inc, box: nb, ok: m.ok + 1, reps: m.reps + 1, due: addDays(t, gap), last: t, rev: Date.now(), dirty: 1 };
+  return { ...m, ...inc, box: nb, ok: m.ok + 1, reps: m.reps + 1, streak: streak, lapses: healed ? 0 : m.lapses, due: addDays(t, gap), last: t, rev: Date.now(), dirty: 1 };
 }
 /* ==MASTERY-END== */
 function applyWord(id, kind, ok, today) {
@@ -20789,7 +20794,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 const APP_VER = '5.778';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '2593c0e0';
+const BUILD_SHA = 'e31bc2ec';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
