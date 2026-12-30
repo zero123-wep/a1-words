@@ -5462,7 +5462,8 @@ function sentCardFlash(s, hl, n, i, h, open) {
 function svCardHtml(s, hl, n, i) {
   const h = svSentenceHtml(s, hl, true);
   /* b492: الترجمة ظاهرة افتراضيًا — الكارت من غير معنى عربي مالوش قيمة */
-  const open = SVTR[s.id] !== false;
+  /* b497: الترجمة ظاهرة افتراضيًا؛ الإخفاء بس لو المستخدم خفاها بنفسه في الجلسة دي */
+  const open = !DECK_OFF.has(String(s.id));
   const skin = sentSkin();
   if (skin === 'editorial') return sentCardEditorial(s, hl, n, i, h, open);
   if (skin === 'flash') return sentCardFlash(s, hl, n, i, h, open);
@@ -5474,6 +5475,7 @@ function svCardHtml(s, hl, n, i) {
    جملة كبيرة، الكلمة الهدف مضوّية، سماعة صغيرة، والترجمة مخفية افتراضيًا —
    الدوسة على الجملة بتظهرها/تخفيها. مفيش أي زرار تقييم. السحب يمين/شمال بينقل. */
 let DECKI = 0;
+const DECK_OFF = new Set();   /* b497: كروت المستخدم خفا ترجمتها بنفسه */
 let DECKI_SHELF = null;
 /* b60: حجم خط يتظبط على طول الجملة — سطر واحد للقصيرة، والكسر آخر حل.
    الحد الأدنى ١٨px عشان تفضل مقروءة. */
@@ -5513,7 +5515,7 @@ function deckHtml(n, list) {
   /* الفاصلة كانت جوه التظليل — بنطلعها برّه الوسم */
   const raw = svSentenceHtml(s, '', true).en;
   const en = String(raw).replace(/(<[^>]+>)([^<]*?)([,.;:!?]+)(<\/[^>]+>)/g, '$1$2$4$3');
-  const open = !!SVTR[s.id];
+  const open = !DECK_OFF.has(String(s.id));
   const _kw = (typeof sentKey === 'function') ? String(sentKey(s) || '') : '';
   const _wm = (() => {
     try {
@@ -17246,7 +17248,7 @@ function talkTrToggle(btn) {
     let m = null;
     for (let i = ms.length - 1; i >= 0; i--) {
       if (!ms[i] || ms[i].role !== 'assistant') continue;
-      if (String(ms[i].rid == null ? '' : ms[i].rid) === rid) { m = ms[i]; break; }
+      if (String(ms[i].uid || ms[i].rid || '') === rid) { m = ms[i]; break; }
     }
     if (!m && txt) {
       for (let i = ms.length - 1; i >= 0; i--) {
@@ -17407,7 +17409,8 @@ function talkStart(t) {
   const repeat = !!(S && S.talkSeen);
   try { if (S) { S.talkSeen = true; save(); } } catch (e) {}
   const _tid = String((t && (t.id || t.name || t.en || t.ar)) || 'free');
-  go('talk', {}, () => { TALK = { tid: _tid, t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill', repeat: repeat }; });
+  /* b497: كل موضوع بيبدأ بمحادثة جديدة — الافتتاحية سؤال عن الموضوع مش رسايل قديمة */
+  go('talk', {}, () => { TALK = { tid: _tid, t: t, msgs: [], greetAr: '', greetArShow: false, busy: false, end: null, typed: '', err: null, voice: false, from: 'skill', repeat: repeat }; });
 }
 /* رد محلي كامل: تأكيد قصير + سؤال عربي على كلامه. مفيش رسالة خطأ ومفيش رد فاضي — أبدًا. */
 /* رد محلي في المحادثة — نفس شكل الرد العادي بالظبط */
@@ -17596,7 +17599,10 @@ function talkWatchdog() {
 }
 /* b263: الرد بيتحط تحت رسالته هو. كان بيتضاف آخر الطابور، فلو المستخدم بعت رسالة
    قبل ما الرد يوصل، الرد كان بيظهر تحتها — والمحادثة كلها تقرا متأخرة رسالة. */
+let TALK_UID = 0;
 function talkAttachReply(rid, msg) {
+  /* b497: كل رسالة ليها معرّف ثابت — زرار «ترجم» بيتربط بالرسالة نفسها */
+  try { if (msg && !msg.uid) msg.uid = 'm' + (++TALK_UID) + '-' + Date.now().toString(36); } catch (e) {}
   const arr = (TALK && TALK.msgs) ? TALK.msgs : null;
   if (!arr) return;
   let at = -1;
@@ -18045,7 +18051,7 @@ function talkSend() {
   const sysA = talkSys(topicEn);
   /* b332: المدح كان بييجي على رسالة فيها غلطة واضحة («I have two brother») من غير تصحيح.
      القاعدة هنا مش في البرومبت الأساسي — عشان البرومبت يفضل جزئين والقص مايمسّهاش. */
-  const _fixRule = "NEVER write Arabic letters in your reply - English only, no Arabic word at all. RULE ZERO: if the learner asks a question (it ends with ? or starts with can/why/how/what/do/did/is/are) ANSWER it and do NOT correct it. If he writes in Arabic, treat it as a question or a request, never as an English mistake. FIRST RULE, before anything else: if the learner's message contains ANY clear mistake, correct it before any praise — never praise a wrong sentence. Priority: (1) plural like 'two brother' → 'two brothers', (2) verb tense, (3) he/she/it -s like 'he go' → 'he goes'. Put the fix in the FIX: line.";
+  const _fixRule = "Do NOT explain grammar, do NOT repeat the correction, do NOT quote his sentence back. Your reply is ONE short reaction plus ONE question. NEVER write Arabic letters in your reply - English only, no Arabic word at all. RULE ZERO: if the learner asks a question (it ends with ? or starts with can/why/how/what/do/did/is/are) ANSWER it and do NOT correct it. If he writes in Arabic, treat it as a question or a request, never as an English mistake. FIRST RULE, before anything else: if the learner's message contains ANY clear mistake, correct it before any praise — never praise a wrong sentence. Priority: (1) plural like 'two brother' → 'two brothers', (2) verb tense, (3) he/she/it -s like 'he go' → 'he goes'. Put the fix in the FIX: line.";
   const sysB = (_fixRule + ' ' + String(talkCtx || '').trim()).slice(0, 1150);
   const msgs = sysParts(sysA).map((p) => ({ role: 'system', content: p }));
   if (sysB) msgs.push({ role: 'system', content: String(sysB).slice(0, 1150) });
@@ -20278,7 +20284,7 @@ function screenTalk() {
         ${arSay ? arLine(arSay) : ''}
         ${ask ? `<div class="ten" dir="ltr" style="margin-top:${say ? '6px' : '0'}">${escH(ask)}</div>` : ''}
         ${arAsk ? arLine(arAsk) : ''}
-        ${(say || ask) ? `<button class="kbd" data-arsh="${escH(String(m.rid == null ? '' : m.rid))}" data-artxt="${escH((say + ' ' + ask).trim().slice(0, 240))}" style="margin-top:6px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;padding:4px 0;cursor:pointer">${m.arShow ? 'إخفاء الترجمة' : 'ترجم'}</button>` : ''}
+        ${(say || ask) ? `<button class="kbd" data-arsh="${escH(String(m.uid || m.rid || ''))}" data-artxt="${escH((say + ' ' + ask).trim().slice(0, 240))}" style="margin-top:6px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;padding:4px 0;cursor:pointer">${m.arShow ? 'إخفاء الترجمة' : 'ترجم'}</button>` : ''}
       </div>
     </div>`;
   };
@@ -21115,10 +21121,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.788';
+const APP_VER = '5.789';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '01e3646e';
+const BUILD_SHA = '67ba20c5';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21607,7 +21613,7 @@ function bind() {
     if (!d) return;
     const id = d.dataset.decktoggle;
     if (!id) return;
-    if (SVTR[id]) delete SVTR[id]; else SVTR[id] = 1;
+    if (DECK_OFF.has(String(id))) DECK_OFF.delete(String(id)); else DECK_OFF.add(String(id));
     render();
   }));
   app.querySelectorAll('[data-decktoggle]').forEach((b) => b.addEventListener('click', () => {
