@@ -4167,12 +4167,30 @@ function idUnify() {
   } catch (e) { return 0; }
 }
 
+
+/* b489: إتاحة — أي زرار أيقونة من غير نص لازم aria-label */
+function idAria() {
+  try {
+    const app = document.getElementById('app');
+    if (!app) return 0;
+    let n = 0;
+    app.querySelectorAll('button').forEach((b) => {
+      if (b.getAttribute('aria-label') || String(b.innerText || '').trim()) return;
+      const lbl = b.getAttribute('title') || b.getAttribute('data-word') || b.getAttribute('data-go') || b.getAttribute('data-course') || '';
+      b.setAttribute('aria-label', lbl ? ('زر: ' + String(lbl).slice(0, 40)) : 'زر');
+      n++;
+    });
+    return n;
+  } catch (e) { return 0; }
+}
+
 function render() {
   /* b215: ساعة الخروج مفيش حاجة ترسم الشاشة القديمة تاني — أي render بيتخرج فورًا */
   if (S && S.signingOut) return;
   renderCore();
   /* b483: توحيد الحاوية — كلاس الهوية الواحد على شاشات الدفعة الأولى (مش نسخة لكل شاشة) */
   try { idUnify(); } catch (e) {}
+  try { idAria(); } catch (e) {}
   try { syncNavH(); } catch (e) {}
   /* b423: فيه مشغّل فيديو في الصفحة → شغّل الـAPI */
   try { if (document.querySelector('.ytp[data-yt]')) ytLoadApi(ytInitAll); } catch (e) {}
@@ -12401,12 +12419,14 @@ function screenWrite(n) {
         <div class="between"><b style="font-size:14px">جملة ${arNum(i + 1)}</b><span class="kbd">${it.hint}</span></div>
         <input id="wIn${i}" class="dictin" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب جملتك بالإنجليزي…" value="${(WRITE.texts[i] || '').replace(/"/g, '&quot;')}" ${done ? 'disabled' : ''}>
         ${r ? `<div style="margin-top:10px">
-          ${r.ok ? `<div class="fb ok pop"><b>سليمة ✓</b></div>` : `
+          ${r.empty ? `<div class="fb pop" style="background:var(--surface2);color:var(--ink2)"><b>لسه مكتبتش</b><p style="margin-top:4px;font-size:14px">اكتب جملتك في الخانة فوق وبعدين دوس «صحح كتابتي».</p></div>`
+          : r.offTopic ? `<div class="fb pop" style="background:#FFF6E6;color:#7A4B00"><b>إنجليزيها صح، بس مش إجابة السؤال</b><p style="margin-top:4px;font-size:14px;line-height:1.85">السؤال بيسأل: ${bdi(String(it.hint || it.ar || it.q || ''))} — اكتب إجابة عن السؤال ده.</p></div>`
+          : r.ok ? `<div class="fb ok pop"><b>سليمة ✓</b></div>` : `
             <div class="fb bad pop"><b>فيه ${fmt(r.flags.length)} غلطة</b></div>
             ${r.flags.map((f) => `<div class="wfix"><span class="kbd" style="font-size:14px">${f.kind === 'spell' ? 'إملاء' : 'قاعدة'}</span><p dir="rtl" style="font-size:13.5px;line-height:1.85;margin-top:3px">${f.ar}</p>${f.ex ? `<div class="en" dir="ltr" style="text-align:left;font-size:14px;font-weight:800;margin-top:5px;color:var(--ink2)">${f.ex}</div>` : ''}</div>`).join('')}
             <div style="margin-top:8px"><span class="kbd" style="font-size:14px">الجملة الصح</span>
               <div class="en" dir="ltr" style="text-align:left;font-size:14px;font-weight:800;margin-top:3px">${r.corrected}</div></div>`}
-          ${r.offTopic ? `<p style="margin-top:8px;font-size:14px;line-height:1.8;color:var(--ink2);background:var(--surface2);border:1px dashed var(--line);border-radius:10px;padding:9px 11px">الجملة سليمة بس مش بترد على السؤال — السؤال كان عن: ${it.hint}.</p>` : ''}
+          ${false ? `<p style="margin-top:8px;font-size:14px;line-height:1.8;color:var(--ink2);background:var(--surface2);border:1px dashed var(--line);border-radius:10px;padding:9px 11px">الجملة سليمة بس مش بترد على السؤال — السؤال كان عن: ${it.hint}.</p>` : ''}
           ${r.notes.length ? `<p class="kbd" style="margin-top:8px;font-size:14px">${r.notes.join(' · ')}</p>` : ''}
         </div>` : ''}
       </div>`;
@@ -12414,13 +12434,32 @@ function screenWrite(n) {
     ${!done ? `<button class="btn primary full" style="margin-top:12px;padding:15px" data-wcheck>${ico('check', 16)} صحح كتابتي</button>`
       : `<div class="card" style="padding:var(--pad-card);margin-top:12px;text-align:center">
           <b style="font-size:24px">${pctv(WRITE.score)}%</b>
-          <p class="kbd" style="margin-top:4px">${WRITE.score === 100 ? 'كل الجمل سليمة — تمام' : 'الجمل السليمة: ' + fmt(WRITE.res.filter((x) => x.ok).length) + ' من ٣'}</p>
+          <p class="kbd" style="margin-top:4px">${WRITE.score === 100 ? 'كل الجمل سليمة — تمام' : 'الجمل السليمة: ' + fmt(WRITE.res.filter((x) => !x.flags.length && !x.empty && !x.offTopic).length) + ' من ٣'}</p>
           <div class="row" style="gap:8px;margin-top:12px">
             <button class="btn ghost" style="flex:1;padding:12px" data-wagain>اكتب تاني</button>
             <button class="btn primary" style="flex:1;padding:12px" data-go="writelab">مهمة تانية</button>
           </div>
         </div>`}
   </div>${wsFoot()}`;
+}
+
+
+/* b490: الإجابة بتتقارن بالسؤال — كلمات المحتوى في إجابته لازم تتقاطع مع الجملة النموذجية للسؤال */
+const W_STOP = { i:1, am:1, is:1, are:1, was:1, were:1, the:1, a:1, an:1, my:1, me:1, you:1, your:1, he:1, she:1, it:1, we:1, they:1, to:1, at:1, in:1, on:1, of:1, and:1, or:1, this:1, that:1, do:1, does:1, not:1, for:1, with:1, there:1, here:1, have:1, has:1 };
+function wContent(t) {
+  return String(t || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+    .filter((w) => w && w.length > 2 && !W_STOP[w]);
+}
+function wOffTopic(said, it) {
+  try {
+    const a = wContent(said);
+    const b = wContent(it && it.model);
+    if (!a.length || !b.length) return false;
+    if (a.length < 2) return false;
+    const set = {};
+    b.forEach((w) => { set[w] = 1; });
+    return !a.some((w) => set[w]);
+  } catch (e) { return false; }
 }
 
 function wCollect() {
@@ -12435,13 +12474,17 @@ function wCheck() {
   let okCount = 0;
   const res = [];
   t.items.forEach((it, i) => {
+    const _said = String(WRITE.texts[i] || '').trim();
     const r = checkSentence(WRITE.texts[i] || '');
-    if (!r.flags.length && String(WRITE.texts[i] || '').trim()) {
-      const lowTxt = String(WRITE.texts[i]).toLowerCase();
+    /* b489: خانة فاضية = «لسه مكتبتش»، مش غلطة ومش تصحيح فاضي */
+    if (!_said) { r.empty = true; r.flags = []; r.corrected = ''; }
+    if (!r.empty) {
+      const lowTxt = _said.toLowerCase();
       const hitAnchor = (t.anchors || []).some((a) => new RegExp('(^|[^a-z])' + a + '([^a-z]|$)').test(lowTxt));
-      if (!hitAnchor) r.offTopic = true;
+      /* b490: المقارنة بسؤال البند نفسه (الجملة النموذجية) — مش بأنكورز المهمة كلها */
+      if (wOffTopic(_said, it) || !hitAnchor) r.offTopic = true;
     }
-    if (!r.flags.length && String(WRITE.texts[i] || '').trim()) okCount++;
+    if (!r.flags.length && !r.empty && !r.offTopic) okCount++;
     wFeedReview(r.flags, WRITE.texts[i], r.corrected, (t.items[i] && (t.items[i].hint || t.items[i].ar || t.items[i].q)) || '');
     res.push(r);
   });
@@ -17097,7 +17140,7 @@ function talkSaveMsgs() {
     const all = JSON.parse(localStorage.getItem(TALK_SAVE_KEY) || '{}') || {};
     all[talkSaveKeyOf(TALK.t)] = {
       t: TALK.t || null,
-      msgs: TALK.msgs.slice(-60).map((m) => ({ role: m.role, content: m.content, ar: m.ar, fix: m.fix, whyFix: m.whyFix, ask: m.ask, rid: m.rid })),
+      msgs: TALK.msgs.slice(-60).map((m) => ({ role: m.role, content: m.content, arHidden: m.arHidden, fix: m.fix, whyFix: m.whyFix, ask: m.ask, rid: m.rid })),
       end: TALK.end || null,
       at: Date.now()
     };
@@ -17251,7 +17294,23 @@ function talkWordsOf(t) {
   const raw = String((t && (t.words || t.en)) || '');
   return raw.split(/[·,،]/).map((x) => x.trim()).filter(Boolean);
 }
+/* b488: توحيد شكل الموضوع — الاسم والكلمات والأسئلة تدخل المحادثة فعلًا */
+function talkTopicNorm(t) {
+  if (!t) return t;
+  const o = Object.assign({}, t);
+  o.ar = String(t.titleAr || t.ar || '');
+  o.en = String(t.titleEn || t.en || '');
+  o.name = o.en || o.ar;
+  if (!o.words) {
+    let ws = [];
+    try { ws = (typeof talkAskWords === 'function') ? talkAskWords(t).slice(0, 6) : []; } catch (e) { ws = []; }
+    o.words = ws.join(' · ');
+  }
+  if (!o.start && (o.en || o.ar)) o.start = { en: o.en || o.ar, ar: o.ar };
+  return o;
+}
 function talkStart(t) {
+  t = talkTopicNorm(t);
   /* b140: «Hi!» أول مرة و«Hi again!» بعد كده — الجلسة بتعرف هي أول مرة ولا لأ */
   const repeat = !!(S && S.talkSeen);
   try { if (S) { S.talkSeen = true; save(); } } catch (e) {}
@@ -18026,7 +18085,7 @@ function talkSend() {
     } catch (e) {}
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
     if (_tpl.fb) { try { _tpl.fb = talkPastRewrite(txt, _tpl.fb); } catch (e) {} }
-    if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
+    if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb).replace(/\s*…\s*$/, '');
     /* b95: كل رد لازم ينتهي بسؤال واحد بالظبط — لو الرد فيه سؤال بننقله لسطر السؤال،
        ولو مفيش سؤال خالص بنجيب واحد جديد (مش مكرر) قبل العرض والنطق. */
     if (/\?/.test(String(_tpl.fb || ''))) {
@@ -18053,7 +18112,7 @@ function talkSend() {
        بيستنى ترجمتين، والترجمة وقت الـ٤٢٩ تفشل فيتحسب الرد فاشل.) */
     let _arOut = talkArSanitize((turn && turn.ar) || '', _sayOut);
     let _arScope = 'say';
-    const _am = talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, ar: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: String((turn && turn.arAsk) || ''), arAskFor: _q });
+    const _am = talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, arHidden: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: String((turn && turn.arAsk) || ''), arAskFor: _q });
     /* b325: المحادثة مش بتكمل لو الرد جه من غير سؤال — بنطلب سؤال واحد في نداء قصير.
        السؤال من الموديل بس (b231): مفيش بنك محلي ومفيش تأليف. */
     if (!_q && _am) { try { talkAskFill(_am, _sayOut); } catch (e) {} }
@@ -18067,8 +18126,8 @@ function talkSend() {
         let ask = String((turn && turn.arAsk) || '');
         if (!ask && _q) { try { ask = await talkArForQ(_q); } catch (e) {} }
         if (!_am) return;
-        if (say) { _am.ar = say; _am.arScope = 'say'; _am.arFor = _sayOut; }
-        if (ask) { _am.arAsk = ask; _am.arAskFor = _q; }
+        if (say) { _am.arHidden = say; _am.arScope = 'say'; _am.arFor = _sayOut; }
+        if (ask) { _am.arAskHidden = ask; _am.arAskFor = _q; }
         if (say || ask) { try { render(); } catch (e) {} }
       } catch (e) {}
     })();
@@ -19316,7 +19375,7 @@ function callStart(from) {
     /* لو الطلب جاي من موضوع في «ابدأ الكلام» نستخدمه هو، وإلا أول موضوع من الدروس */
     const t = (from && tsbTopic(from)) || (from && ts.filter((x) => x.id === from)[0]) || ts[0] || { id: '', ar: 'محادثة حرة', words: 'everyday English' };
     const g = talkGreet(t);
-    go('talk', {}, () => { TALK = { t: t, msgs: [{ role: 'assistant', content: g.en, ar: g.ar }], busy: false, end: null, typed: '', err: null, voice: true, from: 'talk', call: true, st: 'speak', enc: '', silent: 0 }; });
+    go('talk', {}, () => { TALK = { t: t, msgs: [{ role: 'assistant', content: g.en, arHidden: g.ar }], busy: false, end: null, typed: '', err: null, voice: true, from: 'talk', call: true, st: 'speak', enc: '', silent: 0 }; });
     setTimeout(() => callSay(g.en), 260);
     return;
   }
@@ -19568,7 +19627,7 @@ function qaHead(qs, t, busy) {
   return `<div class="between" style="margin:6px 0 12px"><b style="font-size:14px;font-weight:800">أسئلة الموضوع</b>
       <span style="display:flex;align-items:center;gap:8px;flex:none">
         ${qs.length ? `<span class="kbd" style="font-size:14px;font-weight:700">${arNum(qs.length)} أسئلة</span>` : ''}
-        <button class="btn ghost" style="height:44px;min-width:44px;padding:0 14px;border-radius:var(--r-row);font-size:14px;font-weight:800;flex:none" data-talkask="${escH(t.id)}"${busy ? ' disabled' : ''}>${busy ? '<span class="spin" style="width:14px;height:14px;display:inline-block"></span>' : 'أسئلة جديدة'}</button>
+        <button class="btn ghost" style="height:44px;min-width:44px;padding:0 14px;border-radius:var(--r-row);font-size:14px;font-weight:800;flex:none" data-talkask="${escH(t.id)}" aria-label="ولّد أسئلة جديدة"${busy ? ' disabled' : ''}>${busy ? '<span class="spin" style="width:14px;height:14px;display:inline-block"></span> بجهّز' : 'ولّد أسئلة'}</button>
       </span></div>`;
 }
 function qaBusy() {
@@ -19676,7 +19735,7 @@ function talkInline(t) {
         const scope = (m.arScope === 'ask') ? 'ask' : 'say';
         if (ar && m.arFor != null && m.arFor !== (scope === 'ask' ? ask : say)) ar = '';
         const arSay = (ar && scope === 'say') ? ar : '';
-        const arAsk = m.arShow ? (((ar && scope === 'ask') ? ar : '') || ((m.arAskFor == null || m.arAskFor === ask) ? String(m.arAsk || '').trim() : '')) : '';
+        const arAsk = m.arShow ? (((ar && scope === 'ask') ? ar : '') || ((m.arAskFor == null || m.arAskFor === ask) ? String(m.arAskHidden || m.arAsk || '').trim() : '')) : '';
         const arDiv = (x) => `<div dir="rtl" style="font-size:14px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:4px;text-align:right">${escH(x)}</div>`;
         return `<div style="display:flex;flex-direction:column;gap:4px">
         <div style="background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:11px 13px;max-width:92%">
@@ -19689,7 +19748,7 @@ function talkInline(t) {
       })())).join('');
   const greet = (!TALK.msgs.length && TALK.greet) ? `<div style="background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:11px 13px;max-width:92%">
       <div class="en" dir="ltr" style="font-size:15.5px;font-weight:600;text-align:left;line-height:1.45;color:var(--ink)">${escH(TALK.greet.en || '')}</div>
-      ${TALK.greet.ar ? `<div dir="rtl" style="font-size:14px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(TALK.greet.ar)}</div>` : ''}
+      ${(TALK.greet.ar && TALK.greetArShow) ? `<div dir="rtl" style="font-size:14px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(TALK.greet.ar)}</div>` : ''}
     </div>` : '';
   const busy = TALK.busy ? `<div class="card" style="padding:12px;display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:14px">بيفكر…</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
   return `<div class="card qcard" style="padding:14px;margin-bottom:12px">
@@ -19904,11 +19963,12 @@ function chatSkinHtml(n, c) {
   const _dupLast = !!(c.lastA && c.msgs && c.msgs.length);
   const teacherLine = _dupLast ? '' : (teacherSay || teacherAsk);
   const _arScope = (c.lastA && c.lastA.arScope === 'ask') ? 'ask' : 'say';
-  let _arOne = ((c.lastA && String(c.lastA.ar || '').trim()) || (c.greet && String(c.greet.ar || '').trim()) || '').trim();
+  /* b488: العربي مخفي افتراضيًا — بيتعرض بس لو المستخدم داس «ترجم» */
+  let _arOne = ((c.lastA && c.lastA.arShow && String(c.lastA.arHidden || c.lastA.ar || '').trim()) || (c.greet && c.greetArShow && String(c.greet.ar || '').trim()) || '').trim();
   /* العربي مايتعرضش إلا لو مربوط بنص السطر اللي هو ترجمته */
   if (_arOne && c.lastA && c.lastA.arFor != null && c.lastA.arFor !== (_arScope === 'ask' ? teacherAsk : teacherSay)) _arOne = '';
   const arSay = (_arOne && _arScope === 'say') ? _arOne : '';
-  const arAsk = ((_arOne && _arScope === 'ask') ? _arOne : '') || String((c.lastA && c.lastA.arAsk) || '').trim();
+  const arAsk = ((_arOne && _arScope === 'ask') ? _arOne : '') || ((c.lastA && c.lastA.arShow) ? String(c.lastA.arAskHidden || c.lastA.arAsk || '').trim() : '');
   const arText = arSay || arAsk;
   const askHtml = (teacherAsk && teacherSay) ? `<div class="ten" dir="ltr" style="margin-top:6px;color:var(--violet)">${escH(teacherAsk)}</div>` : '';
   const back = c.back;
@@ -19930,6 +19990,7 @@ function chatSkinHtml(n, c) {
           ${arSay ? `<div class="tar" dir="rtl">${escH(arSay)}</div>` : ''}
           ${askHtml}
           ${arAsk ? `<div class="tar" dir="rtl">${escH(arAsk)}</div>` : ''}
+          ${teacherLine ? `<button class="kbd" data-arsh="" data-artxt="${escH(String(teacherLine).slice(0, 240))}" style="margin-top:6px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;padding:4px 0;cursor:pointer">${arText ? 'إخفاء الترجمة' : 'ترجم'}</button>` : ''}
         </div>` : ''}
         ${c.bubbles}
         ${c.busyHtml}${c.help}
@@ -20093,7 +20154,7 @@ function screenTalk() {
   const bubbleOf = (m) => {
     const say = String(m.say || m.content || '').trim(), ask = String(m.ask || '').trim();
     /* b228: العربي بيتعرض تحت السطر اللي هو ترجمته بالظبط، ومش بيتعرض لو مش مطابق لنصه */
-    let ar = m.arShow ? String(m.ar || '').trim() : '';   /* b487: مفيش ترجمة تلقائية — بس بزر «ترجم» */
+    let ar = m.arShow ? String(m.arHidden || m.ar || '').trim() : '';   /* b488: العربي متخزن في arHidden ومش بيتعرض غير بالزرار */
     const scope = (m.arScope === 'ask') ? 'ask' : 'say';
     if (ar && m.arFor != null && m.arFor !== (scope === 'ask' ? ask : say)) ar = '';
     const arSay = (ar && scope === 'say') ? ar : '';
@@ -20209,7 +20270,7 @@ function screenTalk() {
   /* b264: المحادثة هي المصدر الوحيد — كان بيشيل آخر رد من الفقاعات ويحطه كارت فوق،
      فالرد يبان فوق الرسايل والرسالة الأخيرة تختفي من مكانها. الكارت اتشال خلاص. */
   const _skinBubbles = TALK.msgs.map((m) => (m.role === 'user' ? userOf(m) : bubbleOf(m))).join('');
-  if (_cs) return chatSkinHtml(_cs, { t: t, back: back, bubbles: _skinBubbles, busyHtml: busyHtml, greet: greetHtml ? talkGreet(t) : null, lastA: null, inputBar: inputBar, tail: tail, help: chatHelp(t) });
+  if (_cs) return chatSkinHtml(_cs, { t: t, back: back, bubbles: _skinBubbles, busyHtml: busyHtml, greet: greetHtml ? talkGreet(t) : null, greetArShow: !!TALK.greetArShow, lastA: null, inputBar: inputBar, tail: tail, help: chatHelp(t) });
   if (skin === 'a') return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
     ${head}${wordsBox}
     ${TALK.call ? callBar() : ''}
@@ -20957,7 +21018,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.782';
+const APP_VER = '5.784';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21390,6 +21451,7 @@ function bind() {
   app.querySelectorAll('[data-arsh]').forEach((b) => b.addEventListener('click', () => {
     try {
       const rid = b.getAttribute('data-arsh');
+      if (!rid) { TALK.greetArShow = !TALK.greetArShow; render(); return; }
       const txt = String(b.getAttribute('data-artxt') || '');
       const ms = (TALK && TALK.msgs) || [];
       for (let i = ms.length - 1; i >= 0; i--) {

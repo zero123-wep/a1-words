@@ -3925,7 +3925,8 @@ check('b93: مفيش رد مقطوع — تكميل + حراسة عرض + سقف
   assert(src.indexOf('function aiTrimToSentence(txt)') >= 0, 'aiTrimToSentence مش موجودة');
   assert(src.indexOf('async function aiComplete(raw, msgs, opt)') >= 0, 'aiComplete مش موجودة');
   assert(src.indexOf("Continue the answer exactly where you stopped") >= 0, 'مفيش نداء تكميل');
-  assert(src.indexOf("aiTrimToSentence(_tpl.fb) + ' …'") >= 0, 'مفيش حراسة عرض في المحادثة');
+  assert(src.indexOf('aiTrimToSentence(_tpl.fb).replace(/\\s*…\\s*$/, \'\')') >= 0, 'مفيش حراسة عرض في المحادثة');
+  assert(src.indexOf("aiTrimToSentence(_tpl.fb) + ' …'") < 0, 'الرد لسه بيتقطع بـ«…»');
   assert(src.indexOf('raw = await aiComplete(raw, msgs, { timeout: 8000, maxTokens: 800') >= 0, 'المحادثة مش بتكمّل الرد');
   assert(src.indexOf("aiComplete(raw, msgsFix") >= 0, 'المصحّح مش بيحمي الرد');
   assert(src.indexOf("aiComplete(raw, build()") >= 0, 'tsay مش بيحمي الرد');
@@ -4802,7 +4803,7 @@ check('b145: AR: مع كل رد — البرومبت بيطلبه والبارس
   /* b263: الرد بيتحط بـtalkAttachReply تحت رسالته — مش push لآخر الطابور */
   const i = src.indexOf("talkAttachReply(reqId, { role: 'assistant'");
   const push = src.slice(i, i + 300);
-  assert(/ar: _arOut/.test(push) && /_arOut = talkArSanitize\(\(turn && turn\.ar\) \|\| ''/.test(src), 'الترجمة مش بتتخزن مع الرسالة');
+  assert(/arHidden: _arOut/.test(push) && /_arOut = talkArSanitize\(\(turn && turn\.ar\) \|\| ''/.test(src), 'الترجمة مش بتتخزن مخفية مع الرسالة');
   const line = src.slice(src.indexOf('const arLine ='), src.indexOf('const bubbleOf ='));
   assert(/x \?/.test(line), 'arLine مش بيمنع السطر الفاضي');
   return 'AR في البرومبت · بارس · تخزين · بدون سطر فاضي';

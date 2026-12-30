@@ -677,7 +677,7 @@ function gzAskHtml(w, opts) {
   if (kind !== 'type') {
     html += `<div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}">${escH(o)}</button>`).join('')}</div>`;
   } else {
-    html += `<div class="gzinrow"><input id="gzin" class="gzin" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="English word"><button class="btn primary" id="gzinok">تحقق</button></div>`;
+    html += `<div class="gzinrow"><input id="gzin" class="gzin" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب بالإنجليزي…"><button class="btn primary" id="gzinok">تحقق</button></div>`;
   }
   return { html, kind };
 }
@@ -726,7 +726,7 @@ function gzRainNext() {
   else if (f.kind === 'listen') fall.innerHTML = `<div class="gfallin">${IC.vol}</div>`;
   else fall.innerHTML = `<div class="gfallin" dir="ltr">${escH(w.en)}</div>`;
   bottom.innerHTML = f.kind === 'type'
-    ? `<div class="gzinrow"><input id="gzin" class="gzin" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="English word"><button class="btn primary" id="gzinok">تحقق</button></div>`
+    ? `<div class="gzinrow"><input id="gzin" class="gzin" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب بالإنجليزي…"><button class="btn primary" id="gzinok">تحقق</button></div>`
     : `<div class="gopts">${opts.map((o, i) => `<button class="gopt" data-gzopt="${i}">${escH(o)}</button>`).join('')}</div>`;
   if (f.kind === 'listen') { try { speak(sayOf(w)); } catch (e) {} }
   if (f.kind === 'type') {
@@ -1617,7 +1617,7 @@ function gzMatchTypeBoard(words) {
     <div class="grows">
       ${words.map((w, i) => `<div class="grow2" data-gzrow="${i}">
         <div class="growar">${escH(w.ar)}</div>
-        <input class="gzin" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="English word" data-gzin="${i}">
+        <input class="gzin" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب بالإنجليزي…" data-gzin="${i}">
         <button class="btn" data-gzrowok="${i}">تحقق</button>
       </div>`).join('')}
     </div>
