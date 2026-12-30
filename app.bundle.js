@@ -16260,7 +16260,9 @@ function talkSys(topicEn, extra) {
   }
   const words = (typeof TSB !== 'undefined' && topicEn) ? '' : '';
   const base = String(AI_TALK_SYS).replace('{NAME}', talkName());
-  return ('TOPIC: ' + String(topicEn || 'everyday English') + '. ' + base
+  const _ws = (typeof talkWordsOf === 'function' && TALK && TALK.t) ? talkWordsOf(TALK.t).slice(0, 6) : [];
+  return ('TOPIC: ' + String(topicEn || 'everyday English') + '.'
+    + (_ws.length ? ' Words to practise: ' + _ws.join(', ') + '.' : '') + ' ' + base
     + ' Stay on topic: if he changes subject, one short line, then a question back about the topic.'
     + (extra ? ' ' + extra : '')).slice(0, 1180);
 }
@@ -17887,7 +17889,7 @@ function talkSend() {
   const askedLine = askedList.length ? ('QUESTIONS ALREADY ASKED (never repeat these, ask something new): ' + askedList.map((q) => '"' + String(q).slice(0, 48) + '"').join(' | ') + '. ') : '';
   const talkCtx = askedLine + ((typeof coachContext === 'function') ? (' ' + coachContext()) : '');
   /* موضوع الدرس بالإنجليزي — من TALK.t (العربي في البرومبت بيخلي الموديل يفتكر إنه بيدرّس عربي) */
-  const topicEn = String((TALK.t && (TALK.t.en || TALK.t.words)) || 'everyday English');
+  const topicEn = String((TALK.t && (TALK.t.en || TALK.t.words || TALK.t.ar || TALK.t.title)) || 'everyday English');
   const sysA = talkSys(topicEn);
   /* b332: المدح كان بييجي على رسالة فيها غلطة واضحة («I have two brother») من غير تصحيح.
      القاعدة هنا مش في البرومبت الأساسي — عشان البرومبت يفضل جزئين والقص مايمسّهاش. */
@@ -18014,6 +18016,14 @@ function talkSend() {
       const _keep = _lect.join(' ').replace(/\s+/g, ' ').trim().replace(/^[\s"'“”«».,;:!?\-]+/, '').trim();
       if (_keep !== String(_tpl.fb).trim()) _tpl.fb = _keep;
     }
+    /* b487 P1-ج: كلام التصحيح من الموديل يتشال في كل المسارات (مش الحر بس) */
+    try {
+      if (_tpl.fb) {
+        const _sents2 = String(_tpl.fb).match(/[^.!?]+[.!?]*/g) || [];
+        const _left2 = _sents2.filter((s2) => !/(correction|correct it|should be|instead of|you said|better:|الصح|بس لازم|لازم تقول|present tense|past tense|you need|you used)/i.test(String(s2 || '')));
+        if (_left2.length !== _sents2.length) _tpl.fb = _left2.join(' ').replace(/\s+/g, ' ').trim();
+      }
+    } catch (e) {}
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
     if (_tpl.fb) { try { _tpl.fb = talkPastRewrite(txt, _tpl.fb); } catch (e) {} }
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
@@ -19666,7 +19676,7 @@ function talkInline(t) {
         const scope = (m.arScope === 'ask') ? 'ask' : 'say';
         if (ar && m.arFor != null && m.arFor !== (scope === 'ask' ? ask : say)) ar = '';
         const arSay = (ar && scope === 'say') ? ar : '';
-        const arAsk = ((ar && scope === 'ask') ? ar : '') || ((m.arAskFor == null || m.arAskFor === ask) ? String(m.arAsk || '').trim() : '');
+        const arAsk = m.arShow ? (((ar && scope === 'ask') ? ar : '') || ((m.arAskFor == null || m.arAskFor === ask) ? String(m.arAsk || '').trim() : '')) : '';
         const arDiv = (x) => `<div dir="rtl" style="font-size:14px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:4px;text-align:right">${escH(x)}</div>`;
         return `<div style="display:flex;flex-direction:column;gap:4px">
         <div style="background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:11px 13px;max-width:92%">
@@ -20083,7 +20093,7 @@ function screenTalk() {
   const bubbleOf = (m) => {
     const say = String(m.say || m.content || '').trim(), ask = String(m.ask || '').trim();
     /* b228: العربي بيتعرض تحت السطر اللي هو ترجمته بالظبط، ومش بيتعرض لو مش مطابق لنصه */
-    let ar = String(m.ar || '').trim();
+    let ar = m.arShow ? String(m.ar || '').trim() : '';   /* b487: مفيش ترجمة تلقائية — بس بزر «ترجم» */
     const scope = (m.arScope === 'ask') ? 'ask' : 'say';
     if (ar && m.arFor != null && m.arFor !== (scope === 'ask' ? ask : say)) ar = '';
     const arSay = (ar && scope === 'say') ? ar : '';
@@ -20096,6 +20106,7 @@ function screenTalk() {
         ${arSay ? arLine(arSay) : ''}
         ${ask ? `<div class="ten" dir="ltr" style="margin-top:${say ? '6px' : '0'}">${escH(ask)}</div>` : ''}
         ${arAsk ? arLine(arAsk) : ''}
+        ${(say || ask) ? `<button class="kbd" data-arsh="${escH(String(m.rid == null ? '' : m.rid))}" data-artxt="${escH((say + ' ' + ask).trim().slice(0, 240))}" style="margin-top:6px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;padding:4px 0;cursor:pointer">${m.arShow ? 'إخفاء الترجمة' : 'ترجم'}</button>` : ''}
       </div>
     </div>`;
   };
@@ -20142,13 +20153,39 @@ function screenTalk() {
   const busyHtml = TALK.busy ? `<div class="card" style="padding:var(--pad-card);border-radius:var(--r-card);display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:14px">بيفكر…</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
   const micBig = `<button data-callmic="1" style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" aria-label="اتكلم">${ico('mic', 34)}</button>`;
   const micHint = `<p style="font-size:14px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'المدرّب بيتكلم — دوس المايك تقطعه وتتكلم' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>`;
-  const inputBar = `<div class="tbar">
+  /* b487 P1-د: اسم الموضوع + كلماته فوق خانة الكتابة */
+  const _topicHead = (() => {
+    try {
+      const t2 = TALK && TALK.t;
+      if (!t2) return '';
+      const nm = String(t2.ar || t2.en || '').trim();
+      const ws = (typeof wordsLeft === 'function') ? wordsLeft(t2) : [];
+      const wAll = (typeof talkWordsOf === 'function') ? talkWordsOf(t2).slice(0, 8) : [];
+      if (!nm && !wAll.length) return '';
+      return `<div class="kbd" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:2px 2px 8px;font-size:14px;font-weight:700;color:var(--ink2)">
+        ${nm ? `<span style="color:var(--violet);font-weight:800">${bdi(nm)}</span>` : ''}
+        ${wAll.map((w) => `<span class="wchip" style="font-size:14px">${escH(w)}</span>`).join('')}
+      </div>`;
+    } catch (e) { return ''; }
+  })();
+  const inputBar = _topicHead + `<div class="tbar">
         ${aiSR() ? `<button class="tmic${TALK.rec ? ' on' : ''}" data-talkmic="1" aria-label="اتكلم">${ico('vol', 18)}</button>` : ''}
         <input id="talkIn" class="en" dir="ltr" placeholder="اكتب بالإنجليزي…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}">
         <button class="btn primary tsend" data-talksend="1" aria-label="ابعت الرسالة">${ico('chev', 16)}</button>
       </div>`;
+  /* b487: البانر يظهر بس لو مفيش رد للمستخدم — رد سليم = مفيش بانر */
+  const _hasReply = (() => {
+    try {
+      const ms = TALK.msgs || [];
+      for (let i = ms.length - 1; i >= 0; i--) {
+        if (ms[i] && ms[i].role === 'assistant' && String(ms[i].say || ms[i].content || '').trim()) return true;
+        if (ms[i] && ms[i].role === 'user') return false;
+      }
+    } catch (e) {}
+    return false;
+  })();
   const tail = `
-    ${TALK.err ? `<div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="kbd" style="line-height:1.85">${bdi(TALK.err)}</span><button class="btn ghost" data-talkretry="1" style="height:44px;min-height:44px;padding:0 16px;border-radius:var(--r-log);font-size:14px;font-weight:800">جرّب تاني</button></div>` : ''}
+    ${(TALK.err && !_hasReply) ? `<div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="kbd" style="line-height:1.85">${bdi(TALK.err)}</span><button class="btn ghost" data-talkretry="1" style="height:44px;min-height:44px;padding:0 16px;border-radius:var(--r-log);font-size:14px;font-weight:800">جرّب تاني</button></div>` : ''}
     ${TALK.enc && TALK.call ? `<p class="sub" style="margin-top:10px;line-height:1.85">${bdi(TALK.enc)}</p>` : ''}
     ${TALK.rep ? (() => {
       const row = (label, val, en) => `<div style="display:flex;gap:8px;margin-top:7px;align-items:baseline">
@@ -20920,10 +20957,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.781';
+const APP_VER = '5.782';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '90e21855';
+const BUILD_SHA = 'b6a62431';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -21349,6 +21386,30 @@ function bind() {
     TALK.call = true; callListen();
   });
   const tSend = app.querySelector('[data-talksend]'); if (tSend) tSend.addEventListener('click', () => talkSend());
+  /* b487: زرار «ترجم» — الترجمة تظهر بس لما المستخدم يطلبها */
+  app.querySelectorAll('[data-arsh]').forEach((b) => b.addEventListener('click', () => {
+    try {
+      const rid = b.getAttribute('data-arsh');
+      const txt = String(b.getAttribute('data-artxt') || '');
+      const ms = (TALK && TALK.msgs) || [];
+      for (let i = ms.length - 1; i >= 0; i--) {
+        const m = ms[i];
+        if (!m || m.role !== 'assistant') continue;
+        if (String(m.rid == null ? '' : m.rid) === rid || (!rid && String(m.ar || m.arAsk || '').indexOf(txt) >= 0)) {
+          if (m.arShow) { m.arShow = false; break; }
+          if (String(m.ar || '').trim()) { m.arShow = true; break; }
+          /* b487: الترجمة عند الطلب — مفيش عربي تلقائي في أي رد */
+          m.arLoading = true; render();
+          aiCall([{ role: 'system', content: 'Translate the user text to Egyptian colloquial Arabic. Reply with the translation only, one line, no quotes, max 25 words.' }, { role: 'user', content: txt }], { timeout: 12000, maxTokens: 80, raw: true, tag: 'artr' })
+            .then((r) => { m.ar = String(r || '').replace(/^["'“”\s]+|["'“”\s]+$/g, '').slice(0, 220); m.arScope = 'say'; m.arFor = null; m.arShow = true; })
+            .catch(() => {})
+            .then(() => { m.arLoading = false; try { render(); } catch (e) {} });
+          break;
+        }
+      }
+      render();
+    } catch (e) {}
+  }));
   /* b154: «جرّب تاني» بيعيد آخر رسالة كتبها */
   app.querySelectorAll('[data-talkretry]').forEach((b) => b.addEventListener('click', () => {
     try {
