@@ -14365,6 +14365,7 @@ function prSkillRow(k) {
   return { k: k, meta: meta, lvl: cappedLvl, lessonsDone: lessonsDone, lessonsTotal: lessonsTotal, drills: drills, acc: acc, pct: pct, extra: extra, best: s.best || 0 };
 }
 function screenProgress() {
+  /* b455: تصميم A المعتمد — نفس المحتوى والسلوك، وكل رقم من الحالة الحقيقية */
   const rows = Object.keys(SKMETA).map(prSkillRow);
   const active = rows.filter((r) => r.drills > 0 || r.lessonsDone > 0);
   const withAcc = active.filter((r) => r.drills >= 5).sort((a, b) => b.acc - a.acc);
@@ -14379,111 +14380,99 @@ function screenProgress() {
   /* b77: نفس مفتاح اليوم المحلي اللي التطبيق بيكتب بيه */
   for (let i = 27; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(S.days[localDate(d)] || 0); }
   const mx = Math.max(1, ...days);
-  const heatColor = (n) => (n ? ['#DDD8FB', '#B4AAFA', '#7A64F2', '#5B34E8'][Math.min(3, Math.ceil((n / mx) * 4) - 1)] : 'var(--sunken)');
-  const tiles = [
-    ['كلمة بدأتها', started, 'layers', 'var(--primary)', 'var(--primary-soft)'],
-    ['كلمة متقنة', mastered, 'check', 'var(--success)', 'var(--success-soft)'],
-    ['يوم ورا بعض', liveStreak(), 'fire', 'var(--accent-ink)', 'var(--accent-soft)'],
-    ['تدريب محلول', totalDrills, 'bolt', 'var(--info)', 'var(--info-soft)'],
+  const heatLvl = (n) => (n ? 'l' + Math.min(4, Math.max(1, Math.ceil((n / mx) * 4))) : '');
+  const daysWithWork = days.filter((n) => n > 0).length;
+  const week7 = days.slice(-7).reduce((a, b) => a + b, 0);
+  /* أطول سلسلة من نفس أيام السجل */
+  let longest = 0, run = 0, prev = null;
+  Object.keys(S.days || {}).filter((k) => (S.days[k] || 0) > 0).sort().forEach((k) => {
+    run = (prev && dayDiff(prev, k) === 1) ? run + 1 : 1;
+    prev = k; if (run > longest) longest = run;
+  });
+  const streak = liveStreak();
+  /* b455: صفر مايتكتبش رقم — «لسه ما بدأتش» نص من غير رقم ومن غير بار */
+  const statV = (v) => (v > 0 ? `<b class="num">${fmt(v)}</b>` : '<b class="zero">لسه ما بدأتش</b>');
+  const stats4 = [
+    [started, 'كلمة بدأتها', `من ${fmt(w.total)}`],
+    [mastered, 'كلمة متقنة', 'اتثبتت في المراجعة'],
+    [streak, 'أيام ورا بعض', longest > 0 ? `أطول سلسلة: ${cnt(longest, 'day')}` : 'لسه ما بدأتش'],
+    [totalDrills, 'تدريب محلول', week7 > 0 ? `${fmt(week7)} في آخر ٧ أيام` : 'لسه ما بدأتش'],
   ];
-return `<div class="screen prg"><div class="md">
-    <div class="head">
-      <div><div class="h1">تقدمك</div><div class="sub">آخر ٢٨ يوم <span style="unicode-bidi:isolate">·</span> من سجلك على الجهاز</div></div>
-      <span class="chip violet">${ico('trophy', 14)} مستوى <span class="en">${fmt(lv)}</span></span>
-    </div>
+  /* b455: عدّاد المهارات من نفس صفوف الصفحة، مش مكتوب بالإيد */
+  const skOn = rows.filter((r) => r.pct > 0).length;
+  const skOff = rows.length - skOn;
+  const earned = BADGES.filter((b) => b.test());
+  const _earnedAll = BADGES.filter((b) => b.test()).length;
+  const locked = BADGES.filter((b) => !b.test());
+  /* b455: الشارات المعروضة = اللي اتحققوا فعلاً، فمفيش رقم أكبر من عدد الشارات */
+  const chips = earned.length ? earned : locked.slice(0, 3);
+  const nb = bookCount();
+  const open = !!PRG.book;
+  return `<div class="screen a2">
+    <div class="hd"><h1>تقدّمك</h1><span class="lvl num">مستوى ${fmt(lv)}${(S.xp || 0) > 0 ? ' · ' + fmt(S.xp) + ' نقطة' : ' · لسه ما بدأتش'}</span></div>
+    <p class="sub">آخر ٢٨ يوم <span style="unicode-bidi:isolate">·</span> من سجلك على الجهاز</p>
 
-    <div class="grid2">
-      ${tiles.map(([k, v, ic, col, bg]) => `<div class="tile" style="padding:var(--pad-card)">
-        <div class="row" style="justify-content:space-between;align-items:flex-start">
-          <div class="lead" style="width:30px;height:30px;border-radius:10px;background:${bg};color:${col}">${ico(ic, 16)}</div>
-        </div>
-        <div class="v" style="margin-top:6px"><span class="en">${fmt(v)}</span></div>
-        <div class="k">${k}</div>
+    ${(started || totalDrills || streak)
+      ? `<div class="s4">${stats4.map(([v, k, cap]) => `<div class="stat">${statV(v)}<span>${k}</span><div class="cap">${cap}</div></div>`).join('')}</div>`
+      : `<div class="stat wide"><b>لسه ما بدأتش</b><span>أول كلمة في أي مهارة وهتبدأ الأرقام تظهر هنا</span></div>`}
+
+    <section class="sec"><div class="days">
+      <div class="days-head"><b>أيام المذاكرة</b><span class="num">${daysWithWork ? cnt(daysWithWork, 'day') + ' فيهم شغل' : 'لسه ما بدأتش'}</span></div>
+      <div class="heat">${days.map((n) => `<i class="${heatLvl(n)}"></i>`).join('')}</div>
+    </div></section>
+
+    <section class="sec"><div class="dist">
+      <div class="days-head"><b>توزيع الحفظ</b><span class="num">من ${fmt(w.total)} كلمة</span></div>
+      ${started ? `<div class="dbar"><i style="width:${Math.round((mastered / started) * 100)}%;background:var(--success)"></i><i style="width:${Math.round(((started - mastered) / started) * 100)}%;background:var(--accent)"></i></div>
+      <div class="leg">${mastered ? `<span><i class="k" style="background:var(--success)"></i>متقنة <b class="num">${fmt(mastered)}</b></span>` : ''}
+        ${(started - mastered) ? `<span><i class="k" style="background:var(--accent)"></i>بتراجع <b class="num">${fmt(started - mastered)}</b></span>` : ''}
+        ${rest ? `<span><em>لسه ما بدأتش: <b class="num">${fmt(rest)}</b></em></span>` : ''}</div>
+      <p class="dnote">الشريط بيحسب الـ${fmt(started)} كلمة اللي بدأتها بس.</p>`
+      : `<p class="dnote">لسه ما بدأتش كلمة — الشريط بيظهر أول ما تبدأ أول كلمة.</p>`}
+    </div></section>
+
+    <section class="sec"><div class="sec-head"><b>المهارات</b><span class="num">${skOn ? 'شغال: <span class="en" dir="ltr">' + fmt(skOn) + '</span> · لسه ما بدأوش: <span class="en" dir="ltr">' + fmt(skOff) + '</span>' : 'لسه ما بدأتش'}</span></div>
+    <div class="sk">
+      ${rows.map((r) => `<div class="skrow">
+        <button class="skbtn" data-skgo="${r.k}" aria-label="${escH(r.meta.name)}">
+          <span class="ico">${ico(r.meta.ic, 18)}</span>
+          <span class="nm">${escH(r.meta.name)}</span>
+          ${r.pct > 0
+            ? `<span class="mini"><i style="width:${r.pct}%"></i></span><span class="pct num"><span class="en" dir="ltr">تقدمك ${fmt(r.pct)}%</span></span>`
+            : '<span class="zero">لسه ما بدأت</span>'}
+        </button>
+        ${r.k === 'word' && r.extra ? `<div style="font-size:14px;line-height:1.7;text-align:right">${r.extra}</div>` : ''}
       </div>`).join('')}
-    </div>
+    </div></section>
 
-    <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <span class="h3" style="font-size:15px">أيام المذاكرة</span>
-        <span class="sub" style="font-size:14px">آخر ٢٨ يوم</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
-        ${days.map((n) => `<div style="aspect-ratio:1;border-radius:6px;background:${heatColor(n)}"></div>`).join('')}
-      </div>
-    </div>
+    <section class="sec"><div class="badges">
+      <div class="days-head"><b>الإنجازات</b><span class="num"><span class="en" dir="ltr">${fmt(BADGES.length)}</span> إنجاز · اتحقق ${_earnedAll ? '<span class="en" dir="ltr">' + fmt(_earnedAll) + '</span>' : 'لسه ما اتحققش'}</span></div>
+      <div class="brow">${chips.map((b) => `<span class="bchip${b.test() ? '' : ' off'}">${ico(b.test() ? b.icon : 'lock', 15)}${escH(b.name)}</span>`).join('')}</div>
+      <p class="bnext">${locked.length ? `أقرب إنجاز: «${escH(locked[0].name)}» — ${escH(locked[0].desc)}` : 'كل الإنجازات اتحققت ✓'}</p>
+    </div></section>
 
-    <div class="card" style="margin-top:10px;padding:var(--pad-card)">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <span class="h3" style="font-size:15px">توزيع الحفظ</span>
-        <span class="sub mono"><span class="en">${fmt(w.total)}</span> كلمة</span>
-      </div>
-      <div style="display:flex;height:12px;border-radius:var(--r-pill);overflow:hidden;gap:2px">
-        <div style="width:${Math.round((mastered / w.total) * 100)}%;background:var(--success)"></div>
-        <div style="width:${Math.round(((started - mastered) / w.total) * 100)}%;background:var(--accent)"></div>
-        <div style="width:${Math.round((rest / w.total) * 100)}%;background:var(--seg-fresh,#D9D3C4)"></div>
-      </div>
-      <div class="row" style="justify-content:space-between;margin-top:10px">
-        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:var(--r-pill);background:var(--success)"></span><span class="sub" style="font-size:14px">متقنة <span class="en">${fmt(mastered)}</span></span></div>
-        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:var(--r-pill);background:var(--accent)"></span><span class="sub" style="font-size:14px">بتراجع <span class="en">${fmt(started - mastered)}</span></span></div>
-        <div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:var(--r-pill);background:var(--seg-fresh,#D9D3C4)"></span><span class="sub" style="font-size:14px">لسه <span class="en">${fmt(rest)}</span></span></div>
-      </div>
-    </div>
+    <section class="sec"><div class="note">
+      <span class="ico">${ico('book', 19)}</span>
+      <span class="body"><b class="num">${nb ? 'دفتر الأخطاء · ' + cnt(nb, 'mistake') : 'دفتر الأخطاء'}</b><span>${nb ? 'كلمات بتتكرر عليك' : 'فاضي — أول غلطة هتتحفظ هنا'}</span></span>
+      ${nb ? '<button class="btn-soft" data-go="book">راجعها</button>' : ''}
+    </div></section>
 
-    ${(() => {
-      /* b224: كان فيه ٤ شارات محلية هنا وقايمة BADGES في مكان تاني — رقمين مختلفين لنفس الحاجة.
-         دلوقتي الاتنين من stats() ونفس القايمة. */
-      const ST2 = stats();
-      const lessonsN = ST2.lessonsDone;
-      const badges = BADGES.slice(0, 4).map((b) => ({ t: b.name, ok: b.test(), ic: b.icon, col: 'var(--success)', bg: 'var(--success-soft)' }));
-      /* b224: العدّ من قايمة BADGES الكاملة — الشارات المعروضة هنا ٤ بس، والعدد لازم يطابق اللي في مكان تاني */
-      const _earnedAll = BADGES.filter((b) => b.test()).length;
-      const got = _earnedAll;
-      return `<div class="sect"><span class="st">الإنجازات</span><span class="sl"><span class="en" dir="ltr">${fmt(BADGES.length)}</span> إنجاز · اتحقق <span class="en" dir="ltr">${fmt(got)}</span></span></div>
-      <div class="row" style="gap:8px">
-        ${badges.map((b) => `<div class="card" style="flex:1;padding:9px 6px;text-align:center;border-radius:15px;${b.ok ? '' : 'opacity:.5'}">
-          <div style="width:30px;height:30px;margin:0 auto;border-radius:10px;background:${b.ok ? b.bg : 'var(--sunken)'};color:${b.ok ? b.col : 'var(--ink4)'};display:flex;align-items:center;justify-content:center">${ico(b.ok ? b.ic : 'lock', 17)}</div>
-          <div style="font-size:14px;font-weight:600;margin-top:5px">${b.t}</div></div>`).join('')}
-      </div>`;
-    })()}
+    <section class="sec"><div class="insight"><b>قراءة سريعة</b>
+      ${strong ? `<p>أقوى مهارة: <b>${escH(strong.meta.name)}</b> بدقة <span class="en" dir="ltr">${fmt(strong.acc)}%</span> في <span class="en" dir="ltr">${fmt(strong.drills)}</span> تدريب.</p>` : '<p>لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>'}
+      ${weak ? `<p>محتاجة تدريب زيادة: <b>${escH(weak.meta.name)}</b> بدقة <span class="en" dir="ltr">${fmt(weak.acc)}%</span>.</p>` : ''}
+    </div></section>
 
-    <div class="sect"><span class="st">المهارات</span><span class="sl">شغال: <span class="en" dir="ltr">${fmt(active.length)}</span></span></div>
-    <div class="card" style="padding:var(--pad-card)">
-      ${rows.map((r) => `<button class="rowitem" data-skgo="${r.k}" style="border:0;background:none;font-family:inherit;color:inherit;text-align:right;cursor:pointer">
-        <span class="lead" style="width:34px;height:34px;border-radius:11px;background:${mdSkillBg(r.k)};color:${mdSkillColor(r.k)}">${ico(r.meta.ic, 17)}</span>
-        <span class="grow">
-          <span class="row" style="justify-content:space-between"><b style="font-size:14px">${r.meta.name}</b><span class="sub mono" style="font-size:14px"><span class="en">تقدمك ${fmt(r.pct)}%</span></span></span>
-          <span class="bar sm" style="margin-top:6px;display:block"><i style="width:${r.pct}%;background:${mdSkillColor(r.k)}"></i></span>
-          ${r.k === 'word' && r.extra ? `<span class="sub" style="display:block;margin-top:6px;font-size:14px;line-height:1.7;text-align:right">${r.extra}</span>` : ''}
-        </span>
-      </button>`).join('')}
-    </div>
+    ${nb ? `<button type="button" class="bkrow" data-prgbook="1">${ico('book', 18)}<b>${cnt(nb, 'mistake')} · ${open ? 'اقفلها' : 'اعرض جملها'}</b></button>` : ''}
+    ${open ? `<div class="card" style="padding:var(--pad-card);margin-top:10px">
+      <div class="between"><b style="font-size:18px">${nb ? cnt(nb, 'mistake') : 'مفيش غلطات'}</b>
+        <button class="btn ghost" data-go="book" style="padding:10px 14px;font-size:16px">افتح الدفتر</button></div>
+    </div>${bookSentenceRows()}` : ''}
 
-
-    <p class="sub" style="margin-top:14px;text-align:center;font-size:14px;font-weight:700" data-verdiag="1">
-      النسخة <span class="en" dir="ltr">${APP_VER}</span>
-      ${S.devDiag ? `<div class="sub" style="font-size:14px;margin-top:6px;opacity:.85">بناء <span class="en" dir="ltr">${escH(String(BUILD_SHA || ''))}</span></div>
+    <footer><div class="foot-rule"></div><span data-verdiag="1">النسخة <span class="en" dir="ltr">${APP_VER}</span> · <span class="en" dir="ltr">Learn English</span>
+      ${S.devDiag ? `<span class="sub" style="display:block;font-size:14px;margin-top:6px;opacity:.85">بناء <span class="en" dir="ltr">${escH(String(BUILD_SHA || ''))}</span></span>
       ${(S.aiLog && S.aiLog.length) ? `<span class="sub" style="display:block;font-size:14px;margin-top:6px;opacity:.85">آخر رفض مزوّد: <span class="en" dir="ltr">${escH(String(S.aiLog[0].n))} (${fmt(S.aiLog[0].s)})${S.aiLog[0].k ? ' · ' + escH(String(S.aiLog[0].k)) : ''}</span> · ${fmt((S.aiLog || []).length)} في السجل</span>` : ''}` : ''}
-    </p>
-
-    <div class="card" style="padding:var(--pad-card);margin-top:10px">
-      <b style="font-size:14px">قراءة سريعة</b>
-      ${strong ? `<p class="sub" style="margin-top:6px;font-size:14px">أقوى مهارة: <b>${strong.meta.name}</b> بدقة <span class="en">${fmt(strong.acc)}%</span> في <span class="en">${fmt(strong.drills)}</span> تدريب.</p>` : `<p class="sub" style="margin-top:6px;font-size:14px">لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>`}
-      ${weak ? `<p class="sub" style="margin-top:4px;font-size:16px">محتاجة تدريب زيادة: <b>${weak.meta.name}</b> بدقة <span class="en">${fmt(weak.acc)}%</span>.</p>` : ''}
-    </div>
-    ${(() => {
-      /* b345: الدفتر كان أول ٣٥٢px في الصفحة وعنوان «تقدمك» عند y=381 — بقى كارت مطوي في الآخر */
-      const nb = bookCount();
-      const open = !!PRG.book;
-      return `<button type="button" class="card" data-prgbook="1" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;margin-top:12px;font-family:inherit;color:var(--ink);cursor:pointer">
-        <span class="row" style="gap:10px;align-items:center"><span style="display:inline-flex;color:var(--rose)">${ico('book', 18)}</span><b style="font-size:16px">دفتر الأخطاء</b></span>
-        <span class="kbd" style="font-size:16px">${nb ? cnt(nb, 'mistake') + ' · ' + (open ? 'اقفلها' : 'اعرضها') : 'فاضي'}</span>
-      </button>
-      ${open ? `<div class="card" style="padding:var(--pad-card);margin-top:10px">
-        <div class="between"><b style="font-size:18px">${nb ? cnt(nb, 'mistake') : 'مفيش غلطات'}</b>
-          <button class="btn ghost" data-go="book" style="padding:10px 14px;font-size:16px">افتح الدفتر</button></div>
-      </div>${bookSentenceRows()}` : ''}`;
-    })()}
-  </div></div>`;
+    </span></footer>
+  </div>`;
 }
 
 function lfNorm(s) { return answerNorm(s); }
@@ -20629,7 +20618,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.744';
+const APP_VER = '5.745';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -22305,82 +22294,103 @@ function h2Row(o){
 }
 
 function screenHome() {
-  h2css();
-  var plan = (function(){ try { return todayPlan(); } catch(e){ return {due:0,fresh:0,mistakes:0,stale:0,cap:20,target:20}; } })();
+  /* b455: تصميم A المعتمد — نفس الترتيب والكروت، وكل رقم من الحالة الحقيقية */
+  var plan = (function(){ try { return todayPlan(); } catch(e){ return {due:0,fresh:0,mistakes:0}; } })();
   var dueN = Math.max(0, Number(plan.due)||0);
   var newN = Math.max(0, Number(plan.fresh)||0);
   var mist = Math.max(0, Number(plan.mistakes)||0);
-  var liveSess = !!(typeof sess!=='undefined' && sess && sess.q && sess.q.length && sess.i < sess.q.length);
-  var liveRun = !!(typeof RUN!=='undefined' && RUN && !RUN.done && RUN.steps && RUN.steps.length);
-  var nx = null; try { nx = skillWeakest(); } catch(e){ nx = null; }
-  var unitsDone = passedCount();
-  var planPct = Math.round((unitsDone / UNITS.length) * 100);
+  var goal = Math.max(1, Number(S.goal)||20);
+  var todayDone = 0;
+  try { todayDone = Math.max(0, Number((S.days || {})[todayKey()]) || 0); } catch(e) { todayDone = 0; }
+  var doneT = Math.min(todayDone, goal);
+  var left = Math.max(0, goal - doneT);
+  var ring = Math.round(157 * (1 - doneT / goal));
+  var startedAny = 0;
+  try { startedAny = Object.keys(S.words || {}).length; } catch(e) { startedAny = 0; }
   var streak = liveStreak();
-  var mins = Math.max(3, Math.round(((dueN + newN) || sessionWords()) / 2.5));
-
-  /* b449: التوصية من الموديل (S.reco) الأول — مش skillWeakest لوحده */
+  var unitsDone = passedCount(), unitsTotal = UNITS.length;
+  var planPct = unitsTotal ? Math.round((unitsDone/unitsTotal)*100) : 0;
+  var u = null; try { u = nextUnit(); } catch(e){ u = null; }
+  var liveSess = !!(typeof sess !== 'undefined' && sess && sess.q && sess.q.length && sess.i < sess.q.length);
+  var liveRun = !!(typeof RUN !== 'undefined' && RUN && !RUN.done && RUN.steps && RUN.steps.length);
   var reco = null;
-  try { var _rr = S.reco; if (_rr && _rr.line && (!_rr.d || _rr.d === todayKey())) reco = _rr; } catch (e) { reco = null; }
-  /* b449b: العدّاد من نفس مصفوفة الغلطات اللي منها الدليل — ومفيش «لسه ما بدأتش» في كارت التوصية */
+  try { var r0 = S.reco; if (r0 && r0.line && (!r0.d || r0.d === todayKey())) reco = r0; } catch(e) { reco = null; }
+  /* b449b: عدّاد الغلطات من نفس مصفوفة دفتر الأخطاء اللي منها الدليل */
   var recoMist = 0;
-  try { recoMist = Math.min(12, (typeof recoMistakes === 'function' ? (recoMistakes(50) || []).length : 0)); } catch (e) { recoMist = 0; }
-  /* ---------- ١) كمّل منين ---------- */
-  var b1;
+  try { recoMist = Math.min(12, (typeof recoMistakes === 'function' ? (recoMistakes(50) || []).length : 0)); } catch(e) { recoMist = 0; }
+  var nx = null; try { nx = skillWeakest(); } catch(e){ nx = null; }
+  var heroKbd = 'كمّل منين', heroTitle, heroEvi, heroAttr, heroCta;
   if (liveSess || liveRun) {
     var at = liveSess ? Math.min(sess.i + 1, sess.q.length) : Math.min(RUN.i + 1, (RUN.total || RUN.steps.length));
     var tot = liveSess ? sess.q.length : (RUN.total || RUN.steps.length);
-    b1 = { kbd: 'وقفت في نص حاجة', title: liveSess ? 'جلستك النهاردة' : 'التمرين اللي وقفت فيه',
-      meta: 'واقف عند ' + fmt(at) + ' من ' + fmt(tot), cta: 'كمّل من حيث وقفت', attr: 'id="resumeBtn"' };
-  } else if (reco) {
-    /* b449: كارت التوصية — العنوان + سطر التوصية + سطر الدليل + عدّاد الغلطات الحقيقي */
-    b1 = { kbd: 'من دفتر الأخطاء' + (recoMist > 0 ? (' · ' + cnt(recoMist, 'mistake')) : ''),
-      title: reco.title || 'خطوتك الجاية',
-      meta: reco.line,
-      ev: reco.ev || '',
-      cta: 'افتح الدرس',
-      attr: (reco.k && reco.id) ? ('data-sklesson="' + reco.k + ':' + reco.id + '"') : 'data-go="book"' };
-  } else if (nx && nx.id) {
-    b1 = { kbd: nx.name + ' · ' + cnt(mins, 'min'), title: nx.title || nx.name, meta: '', cta: 'افتح الدرس', attr: 'data-sklesson="' + nx.k + ':' + nx.id + '"' };
-  } else if (nx) {
-    b1 = { kbd: nx.name, title: 'المسار اللي عليه الدور: ' + nx.name, meta: '', cta: 'افتح المسار', attr: 'data-skgo="' + nx.k + '"' };
+    heroKbd = 'وقفت في نص حاجة';
+    heroTitle = liveSess ? 'جلستك النهاردة' : 'التمرين اللي وقفت فيه';
+    heroEvi = 'واقف عند ' + fmt(at) + ' من ' + fmt(tot);
+    heroAttr = 'id="resumeBtn"';
+    heroCta = 'كمّل من حيث وقفت';
   } else {
-    var u = nextUnit();
-    b1 = { kbd: 'خطة A1 · ' + fmt(unitsDone) + ' من ' + fmt(UNITS.length), title: u ? u.title : 'خطة A1', meta: '', cta: 'افتح الوحدة', attr: 'data-go="u/' + (u ? u.n : 1) + '"' };
+    heroTitle = (reco && reco.title) ? reco.title : (nx && nx.title ? nx.title : (u ? u.title : 'ابدأ من أول حلقة'));
+    heroEvi = (reco && reco.line) ? reco.line : (mist ? ('فيه ' + cnt(mist,'mistake') + ' في دفتر الأخطاء محتاجة مراجعة') : 'مفيش أخطاء محفوظة — كمّل درس جديد');
+    heroAttr = (reco && reco.k && reco.id) ? ('data-sklesson="' + reco.k + ':' + reco.id + '"')
+      : (nx && nx.k ? ('data-skgo="' + nx.k + '"') : 'data-go="skills"');
+    heroCta = 'افتح الدرس';
+    if (reco && recoMist > 0) heroKbd = 'من دفتر الأخطاء · ' + cnt(recoMist, 'mistake');
   }
-  var nextCard = '<section class="h2next">'
-    + '<div class="h2top"><span class="h2eyebrow">كمّل منين</span><button class="h2gear" data-go="settings" aria-label="الإعدادات">' + ico('gear', 19) + '</button></div>'
-    + '<div class="h2kbd">' + escH(b1.kbd) + '</div>'
-    + '<h1 class="h2title">' + escH(b1.title) + '</h1>'
-    + (b1.meta ? '<div class="h2kbd" style="margin-top:6px">' + escH(b1.meta) + '</div>' : '')
-    + (b1.ev ? '<div class="h2kbd" style="margin-top:6px">الصح من الكتاب: <b class="en" dir="ltr">' + escH(b1.ev) + '</b></div>' : '')
-    + '<button class="h2cta" ' + b1.attr + '>' + escH(b1.cta) + ico('chev', 18, 'transform:scaleX(-1)') + '</button>'
-    + '</section>';
-
-  /* ---------- ٢) النهاردة ---------- */
-  var rows = '';
-  if (dueN) rows += h2Row({ ic:'refresh', bg:'var(--tint-violet)', fg:'var(--on-violet)', t:'مراجعة مستحقة', s:cnt(dueN,'word') + ' · ' + cnt(Math.max(2, Math.round(dueN/2.5)),'min'), go:'راجع', attr:'data-go="review"' });
-  if (newN) rows += h2Row({ ic:'plus', bg:'var(--tint-mint)', fg:'var(--mint-ink)', t:'كلمات جديدة', s:cnt(newN,'word') + ' · ' + cnt(Math.max(2, Math.round(newN/2.5)),'min'), go:'ابدأ', attr:'data-newsession="' + newN + '"' });
-  if (mist) rows += h2Row({ ic:'book', bg:'var(--danger-soft)', fg:'var(--danger)', t:'دفتر الأخطاء', s:cnt(mist,'mistake') + ' محفوظة', go:'راجع', attr:'data-go="book"' });
-  if (!dueN && !newN && !mist) rows = h2Row({ ic:'check', bg:'var(--tint-mint)', fg:'var(--mint-ink)', t:'خلصت النهاردة', s:'مفيش حاجة مستحقة — ارجع بكرة أو افتح درس جديد', go:'العب', attr:'data-go="play"' });
-  var today = '<section class="h2sect"><div class="h2h"><span>النهاردة</span><span class="kbd">' + cnt(dueN + newN, 'word') + '</span></div>' + rows + '</section>';
-
-  /* ---------- ٣) شريط التقدم ---------- */
-  /* b449b: صفر = «لسه ما بدأتش» من غير رقم ومن غير بار فاضي */
-  var prog = planPct > 0
-    ? '<div class="h2prog"><span>خطة A1 · ' + fmt(planPct) + '٪</span><span class="h2bar"><i style="width:' + planPct + '%"></i></span>'
-    : '<div class="h2prog"><span>خطة A1 · لسه ما بدأتش</span>'
-    + (streak ? '<span style="display:inline-flex;align-items:center;gap:4px;flex:none">' + ico('fire', 15) + fmt(streak) + ' يوم</span>' : '')
-    + '</div>';
-
-  /* ---------- ٥) العب واتكلم ---------- */
-  var play = '<section class="h2sect">'
-    + h2Row({ ic:'play', bg:'var(--tint-violet)', fg:'var(--on-violet)', t:'العب', s:'١١ لعبة على الكلمات اللي حفظتها', go:'افتح', attr:'data-go="play"' })
-    + h2Row({ ic:'vol', bg:'var(--tint-mint)', fg:'var(--mint-ink)', t:'محادثة', s:'اتكلم مع المدرّب على موقف من يومك', go:'اتكلم', attr:'data-go="talk"' })
-    + '</section>';
-
-  var ver = '<p class="h2ver"><span class="en" dir="ltr">Learn English</span> · النسخة <span class="en" dir="ltr">' + escH(String(APP_VER || '')) + '</span></p>';
-
-  return '<div class="screen h2"><div class="md">' + nextCard + today + prog + play + ver + '</div></div>';
+  var tile = function(o){
+    return '<button class="tile' + (o.wide ? ' wide' : '') + (o.cls ? ' ' + o.cls : '') + '" ' + o.attr + '>'
+      + '<span class="ico">' + ico(o.ic, 19) + '</span>'
+      + (o.wide ? '<span class="body"><span class="nm" style="display:block">' + o.nm + '</span><span class="mt">' + o.mt + '</span></span>' : '<span class="nm">' + o.nm + '</span><span class="mt">' + o.mt + '</span>')
+      + '<span class="act">' + o.act + '</span></button>';
+  };
+  var wStarted = 0, wMaster = 0;
+  try { var ws = Object.keys(S.words||{}); wStarted = ws.length; ws.forEach(function(k){ var r = S.words[k]; if (r && Number(r.box) >= 5) wMaster++; }); } catch(e) {}
+  var gIds = bookCourseLessons('grammar') || [];
+  var gDone = gIds.filter(function(id){ return blDone(id); }).length;
+  var skills =
+    tile({ ic:'book', nm:'مفردات', mt: wMaster ? (fmt(wMaster) + ' كلمة متقنة من ' + fmt(WORDS.length)) : ('لسه ما بدأتش · ' + fmt(WORDS.length) + ' كلمة'), act: wStarted ? 'كمّل' : 'ابدأ', attr:'data-go="words"' })
+  + tile({ ic:'layers', cls:'mint', nm:'قواعد', mt: gDone ? (fmt(gDone) + ' دروس من ' + fmt(gIds.length)) : ('لسه ما بدأتش · ' + fmt(gIds.length) + ' درس'), act: gDone ? 'كمّل' : 'ابدأ', attr:'data-go="course/grammar"' })
+  + tile({ ic:'vol', cls:'amber', nm:'استماع', mt:'جمل بتتقال بسرعة طبيعية', act:'ابدأ', attr:'data-go="course/reading"' })
+  + tile({ ic:'book', cls:'sky', nm:'قراءة', mt:'نصوص قصيرة على مستواك', act:'ابدأ', attr:'data-go="course/reading"' })
+  + tile({ ic:'pen', cls:'rose', nm:'كتابة', mt:'اكتب جملة والتصحيح بيرجعلك', act:'ابدأ', attr:'data-go="course/writing"' })
+  + tile({ ic:'bolt', nm:'نطق', mt:'صوّت وقول الجملة', act:'ابدأ', attr:'data-go="course/phonics"' })
+  + tile({ ic:'chat', wide:true, nm:'تحدث', mt:'محادثة مع المدرّب على موقف من يومك', act:'ابدأ', attr:'data-go="talk"' });
+  var gamesN = 0; try { gamesN = Object.keys(GAMES).length; } catch(e) { gamesN = 0; }
+  var sceneTxt = 'موقف النهاردة: في القهوة';
+  try { var sc = (typeof SCENES !== 'undefined' && SCENES.length) ? SCENES[0] : null; if (sc && sc.place) sceneTxt = 'موقف النهاردة: ' + String(sc.place).replace(/^في /,''); } catch(e) {}
+  return '<div class="screen a2">'
+  + '<header class="top"><div class="brand">Learn English</div>'
+  + (streak ? '<div class="streak">' + ico('fire', 17) + '<span class="num">' + cnt(streak,'day') + ' ورا بعض</span></div>' : '<div class="streak">' + ico('fire', 17) + '<span class="num">لسه ما بدأتش</span></div>')
+  + '</header>'
+  + '<section class="hero"><span class="eyebrow">' + escH(heroKbd) + '</span>'
+  + '<h1>' + escH(heroTitle) + '</h1>'
+  + '<p class="evi">' + ico('info', 16) + '<span>' + escH(heroEvi) + '</span></p>'
+  + '<button class="btn-white" ' + heroAttr + '>' + escH(heroCta) + ' ' + ico('chev', 18, 'transform:scaleX(-1)') + '</button></section>'
+  + '<section class="sec"><div class="sec-head"><b>النهاردة</b><span class="num">هدفك ' + cnt(goal,'word') + '</span></div>'
+  + '<div class="today"><div class="today-head"><div class="ring">'
+  + '<svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="#EDEAF6" stroke-width="6"/>'
+  + '<circle cx="29" cy="29" r="25" fill="none" stroke="#5B34E8" stroke-width="6" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="' + ring + '"/></svg>'
+  + '<b class="num keepar">' + fmt(doneT) + '</b></div>'
+  + '<div><div class="tt">هدف النهاردة</div><div class="ts">' + (doneT ? (left ? ('فاضل ' + cnt(left,'word') + ' من ' + fmt(goal)) : 'خلصت هدف النهاردة ✓') : 'لسه ما بدأتش — ابدأ أول كلمة') + '</div></div></div>'
+  + (dueN
+      ? '<div class="trow"><div class="tico">' + ico('refresh', 20) + '</div><div class="tbody"><b>مراجعة مستحقة</b><span class="num">' + cnt(dueN,'word') + ' · ' + cnt(Math.max(2, Math.round(dueN/2.5)),'min') + '</span></div><button class="btn-soft" data-go="review">راجع</button></div>'
+      : '')
+  + (newN
+      ? '<div class="trow"><div class="tico mint">' + ico('plus', 20) + '</div><div class="tbody"><b>كلمات جديدة</b><span class="num">' + cnt(newN,'word') + ' مستنية · ' + cnt(Math.max(2, Math.round(newN/2.5)),'min') + '</span></div><button class="btn-soft" data-newsession="' + Math.max(1, Math.min(newN, goal)) + '">كمّل</button></div>'
+      : '')
+  + (!dueN && !newN
+      ? '<div class="trow"><div class="tico">' + ico('plus', 20) + '</div><div class="tbody"><b>' + (startedAny ? 'خلصت النهاردة' : 'ابدأ من أول كلمة') + '</b><span class="num">' + (startedAny ? 'مفيش حاجة مستحقة — ارجع بكرة أو افتح درس جديد' : 'هدف النهاردة ' + cnt(goal,'word')) + '</span></div><button class="btn-soft" data-newsession="' + goal + '">ابدأ</button></div>'
+      : '')
+  + '</div></section>'
+  + '<section class="sec"><div class="plan"><div class="plan-head"><b>خطة A1</b><span class="num">' + (unitsDone ? (cnt(unitsDone,'unit') + ' من ' + fmt(unitsTotal)) : 'لسه ما بدأتش') + '</span></div>'
+  + (planPct > 0 ? '<div class="bar"><i style="width:' + planPct + '%"></i></div>' : '')
+  + '<div class="plan-sub">' + (u ? escH(String(u.title||'')) : 'خطة A1 جاهزة') + '</div></div></section>'
+  + '<section class="sec"><div class="sec-head"><b>المهارات السبعة</b><span>كل مهارة بتمرينها</span></div><div class="grid">' + skills + '</div></section>'
+  + '<div class="duo">'
+  + '<button class="duo-card" data-go="play"><span class="ico">' + ico('play', 19) + '</span><b>العب</b><span class="num">' + (gamesN ? (fmt(gamesN) + ' لعبة على الكلمات اللي حفظتها') : 'ألعاب على كلماتك') + '</span><span class="act">افتح</span></button>'
+  + '<button class="duo-card" data-go="talk"><span class="ico">' + ico('chat', 19) + '</span><b>محادثة</b><span>' + escH(sceneTxt) + '</span><span class="act">اتكلم</span></button>'
+  + '</div>'
+  + '<footer><div class="foot-rule"></div><span class="en" dir="ltr">Learn English</span> · النسخة <span class="en" dir="ltr">' + escH(String(APP_VER || '')) + '</span></footer>'
+  + '</div>';
 }
 
 /* زرار «كلمات جديدة»: جلسة من الكلمات الجديدة بس — بنفس startSession الموجودة */

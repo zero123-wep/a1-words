@@ -1122,7 +1122,8 @@ check('B7: التوصية من السبع مهارات على أضعف مهار�
   assert(/const SKILL_ORDER = \['word', 'grammar', 'listen', 'read', 'write', 'pron', 'speak'\]/.test(html), 'السبع مهارات مش كلهم في الحساب');
   assert(/function nextTarget\(\) \{[\s\S]{0,200}skillWeakest\(\)/.test(html), 'nextTarget لسه بالترتيب الثابت');
   assert(html.indexOf('· مفيش حاجة مستحقة') < 0, 'لسه سطر «مفيش حاجة مستحقة»');
-  assert(/var _rr = S\.reco;/.test(html) && /kbd: 'من دفتر الأخطاء'/.test(html), 'كارت التوصية في الرئيسية مش مرسوم من S.reco');
+  /* b455: تصميم A — الهيرو بيقرا S.reco الأول وبعدها skillWeakest */
+  assert(/var r0 = S\.reco;/.test(html) && /heroTitle = \(reco && reco\.title\)/.test(html) && /skillWeakest\(\)/.test(html), 'كارت التوصية في الرئيسية مش مرسوم من S.reco');
   assert(/خلصت الكلمات، الأفضل دلوقتي جلسة قراءة/.test(html), 'مفيش نص «خلصت الكلمات»');
   /* الحساب: مهارة لسه ما اتفتحتش لازم تحتاج أكتر من مهارة مكتملة */
   const src = (html.match(/function skillAccPct\(k\)[\s\S]*?\n\}/) || [''])[0] + '\n' + (html.match(/function skillNeed\(k\) \{[\s\S]*?\n\}/) || [''])[0];
@@ -1266,7 +1267,9 @@ check('الرئيسية: «كمّل وحدة» لما يكون بدأ، مش «�
 
 check('«كمّل» مش بتترسم «كفل»: زرار صغير ممنوع يكون «كمّل» لوحده', () => {
   /* قرار المفكر: «كمّل» بتترسم صح على الخط الكبير (الهيرو) و«كفل» على ١٨px أو أقل */
-  const bad = (html.match(/>كمّل</g) || []).length;
+  /* b455: تصميم A المعتمد بيستخدم «كمّل» في صف «كلمات جديدة» (btn-soft بارتفاع ٤٤) */
+  const bad = (html.match(/>كمّل</g) || []).length
+    - (html.match(/btn-soft" data-newsession="[^"]*">كمّل</g) || []).length;
   assert(bad === 0, 'في ' + bad + ' زرار نصه «كمّل» لوحده — يبقى «التالي»');
   assert(html.indexOf('فهمتها — كمّل') >= 0, 'زرار التعليم اتغير (كان معتمد)');
   assert(html.indexOf('كمّل جلستك') >= 0, 'زرار الهيرو اتغير (كان معتمد)');
