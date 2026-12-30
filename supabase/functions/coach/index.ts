@@ -87,7 +87,8 @@ async function countCalls(token: string): Promise<{ n: number; oldest: number } 
     if (!r.ok) return null;
     const cr = r.headers.get('content-range') || '';
     const total = cr.split('/')[1];
-    const n = total ? Number(total) : 0;
+    if (!total || !isFinite(Number(total))) return null;   /* مفيش عدد في الرد = فشل العدّ (fail-closed) */
+    const n = Number(total);
     let oldest = 0;
     try { const j = await r.json(); if (Array.isArray(j) && j[0] && j[0].created_at) oldest = Date.parse(j[0].created_at) || 0; } catch { /* مش حرج */ }
     return { n: n, oldest: oldest };
@@ -142,11 +143,12 @@ Deno.serve(async (req: Request) => {
   const parsed = parseMsgs(parsedBody);
   if ('error' in parsed) return json({ error: parsed.error }, 400);
 
-  /* b100: السقف رجع. فشل العدّ مش سبب لرفض النداء (fail-open) — لكن لو العدّ شغال الحد بيتطبق. */
+  /* b100: السقف رجع. فشل العدّ = رفض النداء (fail-closed، زي _shared/guard.ts) — مش فتح الباب من غير ما نعرف العدد. */
   const tag = String((parsedBody as { tag?: string }).tag || '');
   const isFix = tag === 'fixpass';
   const lim = await countCalls(token);
-  if (lim && lim.n >= COACH_PER_HOUR) {
+  if (!lim) return json({ error: 'busy', message: 'المدرب مش متاح دلوقتي' }, 503);
+  if (lim.n >= COACH_PER_HOUR) {
     const wait = lim.oldest ? Math.max(1, Math.ceil((lim.oldest + 3600e3 - Date.now()) / 1000)) : 600;
     return json({ error: 'rate_limited', limit: COACH_PER_HOUR, retry_after: wait }, 429);
   }
