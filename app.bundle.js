@@ -17014,6 +17014,45 @@ function talkSanitize(o) {
   keys.forEach((k) => { if (o[k] !== undefined) out[k] = o[k]; });
   return out;
 }
+/* b580: الفيدباك: السؤال بيتنقل لسؤال، الاقتباس بيتشال، جملة الطالب بتتشال، سقف ١٢ كلمة */
+function talkFeedbackClean(fb, question, learnerTxt) {
+  try {
+    let f = String(fb == null ? '' : fb).trim();
+    let q = String(question == null ? '' : question).trim();
+    const sents = f.match(/[^.!?\u061F]+[.!?\u061F]*/g) || [];
+    const keep = [], moved = [];
+    sents.forEach((x) => { if (/[?\u061F]/.test(x)) moved.push(String(x).trim()); else keep.push(String(x).trim()); });
+    f = keep.join(' ').replace(/\s+/g, ' ').trim();
+    if (!q && moved.length) q = moved[moved.length - 1];
+    /* اقتباسات */
+    f = f.replace(/['"«»“”][^'"«»“”]{2,}['"«»“”]/g, ' ').replace(/\s+/g, ' ').trim();
+    /* جملة الطالب نفسها */
+    try {
+      const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+      const lt = norm(learnerTxt);
+      if (lt && lt.split(' ').length >= 3) {
+        const re = new RegExp(lt.split(' ').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^a-z0-9]+'), 'i');
+        f = f.replace(re, ' ').replace(/\s+/g, ' ').trim();
+      }
+    } catch (e0) {}
+    /* b581: شظايا صغيرة بعد شيل الاقتباس («is perfect.») بتتشال */
+    try {
+      const parts = f.match(/[^.!?]+[.!?]*/g) || [];
+      const good = parts.filter((x) => { const t = String(x).trim(); return t && /^[A-Z0-9"«]/.test(t); });
+      if (good.length) f = good.join(' ').replace(/\s+/g, ' ').trim();
+    } catch (e1) {}
+    /* سقف ١٢ كلمة، ونهاية جملة كاملة */
+    let w = f.split(/\s+/).filter(Boolean);
+    if (w.length > 12) {
+      w = w.slice(0, 12);
+      f = w.join(' ').replace(/[,;:]$/, '');
+      if (!/[.!]$/.test(f)) f = f + '.';
+    }
+    f = f.replace(/^[\s'"«».,;:\-]+/, '').replace(/[\s'"«»,;:\-]+$/, '').trim();
+    if (!f || !/[A-Za-z]/.test(f)) f = 'Good.';
+    return { feedback: f, question: q };
+  } catch (e) { return { feedback: 'Good.', question: String(question || '') }; }
+}
 function talkSchemaCheck(o) {
   const errs = [];
   try {
@@ -17030,7 +17069,6 @@ function talkSchemaCheck(o) {
         if (!/[A-Za-z]/.test(q)) errs.push('question: مش إنجليزي');
       }
     }
-    if (typeof o.feedback === 'string' && o.feedback.indexOf('?') >= 0) errs.push('feedback: فيه علامة استفهام');
     return errs;
   } catch (e) { return ['فشل التحقق']; }
 }
@@ -18424,9 +18462,12 @@ function talkSend() {
       if (_own) { _own.doneReply = true; _own.pending = false; if (_own.to) { clearTimeout(_own.to); _own.to = 0; } }
     } catch (e) {}
     let turn = talkTurn(raw, txt);           /* JSON كامل، وإلا فشل صريح — مفيش رد متألّف */
+    try { if (turn) { const _cl2 = talkFeedbackClean(turn.say, turn.ask, txt); turn.say = _cl2.feedback; if (_cl2.question) turn.ask = _cl2.question; } } catch (eC) {}
     /* b560: تحقق بنيوي. فشل → محاولة إصلاح واحدة بالأخطاء بالحرف، وبعدها نعرض بدون سؤال */
     try {
       const _mj = talkSanitize(talkRawJson(raw));
+      /* b580: السؤال اللي جوه الفيدباك بيتنقل، والاقتباس/جملة الطالب بيتشالوا — مفيش رفض */
+      if (_mj) { const _cl = talkFeedbackClean(_mj.feedback, _mj.question, txt); _mj.feedback = _cl.feedback; _mj.question = _cl.question; }
       const _e1 = talkSchemaCheck(_mj);
       /* b570: جملة سليمة = مفيش fix ولا whyFix */
       try {
@@ -20641,7 +20682,7 @@ function screenTalk() {
     const f = String(fix || '').trim(), w = String(why || '').trim();
     if (!f) return '';
     return `<div class="talkfix" style="max-width:88%;padding:0 4px;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.7;color:var(--ink2);font-weight:700">
-      <div dir="rtl" style="display:flex;gap:5px;align-items:baseline;justify-content:flex-start;flex-wrap:nowrap;min-width:0"><span style="flex:none">الصح:</span><span class="en" dir="ltr" style="flex:1;min-width:0;text-align:left">${escH(f)}</span></div>
+      <div dir="rtl" style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="flex:none;color:var(--muted);font-size:12.5px;font-weight:800">الصح:</span><span class="en" dir="ltr" style="display:block;text-align:left;unicode-bidi:isolate">${escH(f)}</span></div>
       ${w ? `<div dir="rtl" class="talkwhy" style="color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${bdi(w)}</div>` : ''}
     </div>`;
   };
@@ -21473,10 +21514,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.816';
+const APP_VER = '5.817';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'e389a1bd';
+const BUILD_SHA = '3165d4db';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

@@ -7372,7 +7372,7 @@ check('b560: schema المحادثة الحرة — ٦ حالات', () => {
   run('ناقص question', Object.assign({}, ok, { question: undefined }), true);
   run('question من غير ?', Object.assign({}, ok, { question: 'Do you sell clothes' }), true);
   run('question ١٥ كلمة', Object.assign({}, ok, { question: 'What do you think about the shops that you visit in the city every single day here?' }), true);
-  run('feedback فيه ?', Object.assign({}, ok, { feedback: 'Is that so?' }), true);
+  run('feedback فيه ? (بيتنقل مش يترفض)', Object.assign({}, ok, { feedback: 'Is that so?' }), false);
   run('حقل زيادة (بيتشال مش يترفض)', Object.assign({}, ok, { extra: 'x' }), false);
   run('مش object', 'REPLY: hi', true);
   const SC = vm.runInContext('TALK_SCHEMA', ctx);
@@ -7433,4 +7433,44 @@ check('b570/٣: جملة سليمة → fix و whyFix فاضيين + وصف feed
   assert(/already correct\|is correct\|no mistake/.test(a), 'قاعدة الجملة السليمة مش موجودة');
   assert(/NEVER quote or repeat the learner's sentence/.test(a), 'وصف feedback مش محدّث');
   return 'fix فاضي · وصف محدّث';
+});
+
+/* ================= b580: فيدباك نظيف — مفيش رفض، مفيش تكرار جملة ================= */
+check('b580/١ (تنفيذ): جملة الطالب بين علامات اقتباس بتتشال', () => {
+  const ctx = runFn('app.js', 'function talkFeedbackClean(', 'async function aiCall(');
+  const a = ctx.talkFeedbackClean("Your sentence is correct. 'I live with my mother and two brothers' is perfect.", '', 'I live with my mother and two brothers');
+  assert(a.feedback === 'Your sentence is correct.', 'المخرَج: ' + JSON.stringify(a.feedback));
+  const b = ctx.talkFeedbackClean("Great! 'I like pizza and rice very much' is a correct sentence.", '', 'I like pizza and rice very much');
+  assert(b.feedback === 'Great!', 'المخرَج: ' + JSON.stringify(b.feedback));
+  return a.feedback + ' · ' + b.feedback;
+});
+
+check('b580/٢ (تنفيذ): قصّ ١٢ كلمة ونهاية جملة كاملة', () => {
+  const ctx = runFn('app.js', 'function talkFeedbackClean(', 'async function aiCall(');
+  const r = ctx.talkFeedbackClean('Great choice. Alexandria is a beautiful city with a rich history and lovely Mediterranean views.', '', 'I went to Alexandria');
+  const n = r.feedback.split(/\s+/).filter(Boolean).length;
+  assert(n <= 12, 'عدد الكلمات ' + n + ': ' + r.feedback);
+  assert(/[.!]$/.test(r.feedback), 'مش منتهي بجملة: ' + r.feedback);
+  return r.feedback + ' (' + n + ')';
+});
+
+check('b580/٣ (تنفيذ): سؤال جوه الفيدباك بيتنقل لسؤال، ومفيش رفض', () => {
+  const ctx = runFn('app.js', 'function talkFeedbackClean(', 'async function aiCall(');
+  const r = ctx.talkFeedbackClean('That is great! What do you sell?', '', 'I work in a shop');
+  assert(r.feedback === 'That is great!', 'الفيدباك: ' + JSON.stringify(r.feedback));
+  assert(r.question === 'What do you sell?', 'السؤال: ' + JSON.stringify(r.question));
+  const e = ctx.talkFeedbackClean('?', '', 'hi');
+  assert(e.feedback === 'Good.', 'الفاضي المفروض Good.: ' + JSON.stringify(e.feedback));
+  const clean = { feedback: r.feedback, question: r.question, fix: '', whyFix: '', arFeedback: '', arQuestion: '' };
+  assert(ctx.talkSchemaCheck(clean).length === 0, 'لسه بيترفض: ' + JSON.stringify(ctx.talkSchemaCheck(clean)));
+  return 'نقل + Good.';
+});
+
+check('b580/٤: صندوق التصحيح — اللافتة فوق والجملة تحتها', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('const fixBlock = (fix, why) =>');
+  const blk = a.slice(i, i + 700);
+  assert(/flex-direction:column/.test(blk), 'اللافتة مش فوق');
+  assert(/الصح:/.test(blk) && /dir="ltr"/.test(blk), 'اللافتة/الجملة مش مظبوطين');
+  return 'عمودي';
 });
