@@ -6,11 +6,13 @@
     { id: 'groq', kind: 'keyed', model: 'openai/gpt-oss-120b', url: 'https://api.groq.com/openai/v1/chat/completions', style: 'openai' },
     { id: 'gemini', kind: 'keyed', model: 'gemini-3.5-flash-lite', alt: 'gemini-3.8-flash', style: 'gemini' },
     { id: 'openrouter', kind: 'keyed', style: 'openrouter', url: 'https://openrouter.ai/api/v1/chat/completions' },
-    { id: 'apisfreellm', kind: 'keyless', model: 'free-ai', url: 'https://api.apisfreellm.com/v1/chat/completions', style: 'openai' },
     { id: 'apiaifree', kind: 'keyless', model: 'free-ai', url: 'https://api.apiaifree.com/v1/chat/completions', style: 'openai' },
-    { id: 'freeai', kind: 'keyless', model: 'auto', url: 'https://api.free.ai/v1/chat/completions', style: 'openai' }
+    { id: 'freeai', kind: 'keyless', model: 'auto', url: 'https://api.free.ai/v1/chat/completions', style: 'openai' },
+    /* b562: apisfreellm بيفشل بانتظام — آخر القائمة، وموجود زي ما المستخدم طلب */
+    { id: 'apisfreellm', kind: 'keyless', model: 'free-ai', url: 'https://api.apisfreellm.com/v1/chat/completions', style: 'openai' }
   ];
-  var TIMEOUT_MS = 9000;   /* b319: ١٥ ثانية كانت بتخلي أول مزوّد بطيء يعلّق الطالب */
+  var TIMEOUT_MS = 12000;  /* b562: مهلة صارمة لكل مزوّد — بعدها بننتقل للي بعده فورًا */
+  function dbg(tag, obj) { try { if (window && (window.__a1dbg === 1 || /[?&]dbg=1\b/.test(String(location.search || '')))) console.log('%c[A1·' + tag + ']', 'color:#5B4BE0;font-weight:900', obj); } catch (e) {} }
   var GAP_MS = 1000;
   var RETRY_ON = { 429: 1, 502: 1, 503: 1 };
   var MAX_STRIKES = 3;
@@ -72,7 +74,7 @@
     if (!orIds) orIds = cachedOr() || [];
     return orIds[0] || null;
   }
-  function buildRequest(p, key, messages, userText) {
+  function buildRequest(p, key, messages, userText, opts) {
     if (p.style === 'gemini') {
       return {
         url: 'https://generativelanguage.googleapis.com/v1beta/models/' + p.model + ':generateContent',
@@ -89,7 +91,14 @@
     if (key) headers.Authorization = 'Bearer ' + key;
     if (p.style === 'openrouter') { headers['HTTP-Referer'] = location.origin; headers['X-Title'] = 'A1 Coach'; }
     var model = p.style === 'openrouter' ? orModel() : p.model;
-    return { url: p.url, headers: headers, body: { model: model, messages: messages, max_tokens: p.id === 'freeai' ? 500 : 400 } };
+    var body = { model: model, messages: messages, max_tokens: p.id === 'freeai' ? 500 : 400 };
+    /* b560: Structured Outputs — المزوّد المتوافق مع OpenAI (Groq وغيره) بيضمن الـschema */
+    if (opts && opts.jsonSchema) {
+      body.response_format = { type: 'json_schema', json_schema: { name: String(opts.schemaName || 'reply'), strict: true, schema: opts.jsonSchema } };
+    } else if (opts && opts.json) {
+      body.response_format = { type: 'json_object' };
+    }
+    return { url: p.url, headers: headers, body: body };
   }
   function extractText(p, data) {
     if (p.style === 'gemini') {
@@ -98,8 +107,8 @@
     }
     return (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
   }
-  function askProvider(p, key, messages) {
-    var req = buildRequest(p, key, messages, '');
+  function askProvider(p, key, messages, opts) {
+    var req = buildRequest(p, key, messages, '', opts);
     return waitGap().then(function () {
       return withTimeout(function (sig) {
         return fetch(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify(req.body), signal: sig });
@@ -121,7 +130,7 @@
     });
   }
   /* بيرجع {ok, text, provider} — أو {ok:false} بعد ما السلسلة كلها تفشل */
-  function ask(messages) {
+  function ask(messages, opts) {
     return enqueue(function () {
       var keys = getKeys();
       var order = chain.slice();
@@ -141,10 +150,11 @@
         return attempt(p, key);
       }
       function attempt(p, key) {
-        return askProvider(p, key, messages).then(function (text) {
+        return askProvider(p, key, messages, opts).then(function (text) {
           strikes[p.id] = 0;
           return { ok: true, text: text, provider: p.id };
         }, function (e) {
+          dbg('coach.fail', { provider: p.id, status: (e && e.status) || 0, reason: String((e && e.message) || e) });
           var retryable = RETRY_ON[e.status] || e.message === 'bad-shape' || e.message === 'bad-envelope';
           if (!retryable) return failed(p, e);
           var backoff = e.retryAfter && e.retryAfter <= 5 ? e.retryAfter * 1000 : 1500;
@@ -170,7 +180,7 @@
     var clean = (msgs || []).slice(-8).map(function (m) {
       return { role: m.role === 'assistant' ? 'assistant' : (m.role === 'system' ? 'system' : 'user'), content: redact(m.content) };
     });
-    return ask(clean);
+    return ask(clean, opt);
   }
   window.CoachChain = {
     ask: ask,

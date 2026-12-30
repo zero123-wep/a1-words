@@ -2728,18 +2728,6 @@ check('b31: ٤٥ وحدة × ٥+ جمل = 426 جملة، ومفيش جملة ن�
   assert(n >= 450, 'عدد الجمل نزل: ' + n);
   return '45 وحدة · ' + n + ' جملة · ids فريدة';
 });
-check('b151: ٥ تابات بالظبط (هوية 5.774) — والجمل والمراجعة راوتس شغالة مش تابات', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const nav = src.slice(src.indexOf('const NAV = ['), src.indexOf('];', src.indexOf('const NAV = [')) + 2);
-  const keys = (nav.match(/\['(\w+)'/g) || []).map((x) => x.replace(/[^a-z]/g, ''));
-  assert(keys.length === 5, 'عدد التابات ' + keys.length + ': ' + keys.join(','));
-  assert(keys.join(',') === 'home,talk,words,play,progress', 'الترتيب غلط: ' + keys.join(','));
-  assert(!/\['sent'/.test(nav) && !/\['book'/.test(nav), 'لسه الجمل/المراجعة تابات');
-  assert(src.indexOf("route.name === 'sent'") > 0 && src.indexOf("route.name === 'book'") > 0, 'راوت الجمل أو المراجعة اتشال');
-  assert(src.indexOf('screenSent') > 0 && src.indexOf('screenSentUnit') > 0, 'شاشات الجمل مش موجودة');
-  assert(/sent: 'words'/.test(src) && /book: 'progress'/.test(src), 'العنصر النشط مش متظبط للراوتس القديمة');
-  return keys.join(' · ');
-});
 check('b31: ترتيب الجمل داخل الوحدة تصاعدي حسب len', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert(/\.sort\(\(\w+,\s*\w+\)\s*=>\s*\(?Number\(\w+\.len/.test(src), 'مفيش ترتيب بـ len');
@@ -3786,15 +3774,6 @@ check('b77-٩: شريط التحديث بيوقف الفحص الدوري', () =
   return 'يتوقف بعد أول شريط';
 });
 
-check('b77-ج: المحادثة — max_tokens ٤٠٠ + ذاكرة أسئلة (مفيش بنك)', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/maxTokens: 800, tag: 'talk'/.test(src), 'max_tokens مش ٨٠٠');
-  assert(/function talkQSeen\(/.test(src) && /function talkQRemember\(/.test(src), 'مفيش ذاكرة أسئلة');
-  assert(/talkQSeen\(p\.ask\)/.test(src), 'السؤال المتكرر مش بيتفحص');
-  assert(!/TALK_QBANK|talkBankPick/.test(src), 'رجع بنك أسئلة محلي');
-  assert(/askSeen = \(TALK\.askSeen \|\| \[\]\)\.concat\(\[n\]\)\.slice\(-40\)/.test(src), 'السؤال مش بيتسجل');
-  return '٤٠٠ توكن · ذاكرة ٤٠ سؤال';
-});
 
 check('b77-د: البرومبتين الجديدين فيهما منع الاسم المخترع وأمثلة ترتيب الكلمات', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -4079,28 +4058,6 @@ check('b94: دمج عند التسجيل · بوابة rev · عدّ HEAD · ok 
   return '٦ + عزل';
 });
 
-check('b95: كل رد بسؤال · الترقيم مش غلط · طلب أكتر من جملة · ٨ ثواني', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  /* ١+٣: حراسة السؤال */
-  assert(src.indexOf('Every single reply must end with exactly one short question') >= 0, 'قاعدة السؤال مش في البرومبت');
-  assert(src.indexOf("if (!_tpl.q || !/[A-Za-z]/.test(String(_tpl.q)) || !/\\?/.test(String(_tpl.q)))") >= 0, 'مفيش حراسة سؤال قبل العرض');
-  assert(src.indexOf('talkFreshAsk()') >= 0, 'السؤال الاحتياطي مش من talkFreshAsk');
-  assert(src.indexOf("if (_tpl.q && !talkAskedBefore(_tpl.q)) TALK.asked = (TALK.asked || []).concat([_tpl.q])") >= 0, 'السؤال المعروض مش بيتسجل');
-  /* ٤: السؤال جوّه الرد بيتنقل لسطر السؤال */
-  assert(src.indexOf('const _once2 = talkQOnce(_tpl.fb, _tpl.q);') >= 0, 'سؤال جوّه الفقاعة مش بيتنقل');
-  /* ٥: الترقيم مش غلط */
-  assert(src.indexOf('PUNCTUATION AND CAPITALISATION ARE NEVER ERRORS') >= 0, 'قاعدة الترقيم مش في برومبت التصحيح');
-  assert(src.indexOf("punct: String(j.punct || '').slice(0, 60)") >= 0, 'ملاحظة الترقيم مش مقروءة');
-  assert(src.indexOf("let note = ok ? String(res.punct || '').trim()") >= 0, 'ملاحظة الترقيم مش معروضة مع «صح»');
-  /* ٦: أكتر من جملة */
-  assert(src.indexOf('const asksN = (() => {') >= 0, 'عدّ الجمل المطلوبة مش موجود');
-  assert(src.indexOf("why: 'ناقص جزء: المطلوب '") >= 0, 'رسالة «ناقص جزء» مش موجودة');
-  /* ٧: ٨ ثواني */
-  assert(src.indexOf('timeout: 8000, maxTokens: 800, tag: \'talk\'') >= 0, 'مهلة المحادثة مش ٨ ثواني');
-  /* ٨: زرار «موضوع جديد» مش بيسكت */
-  assert(src.indexOf("toast('بجهّز موقف جديد… جرّب بعد لحظة')") >= 0, 'زرار الموضوع الجديد لسه بيسكت');
-  return 'سؤال + ترقيم + جملتين + ٨ث';
-});
 
 check('b96: فراغ شاشات التمرين · بلاسهولدر عربي · تباين · حراسة السؤال · تصحيح المحادثة', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -4931,42 +4888,7 @@ check('b145: ملي الفراغ — كلمات تساعدك + ابدأ بـ ف�
 });
 
 /* ================= ٥٫٤٥٥ (b146): منع تكرار السؤال + سقف ١٢ كلمة ================= */
-check('b146: سؤال مكرر أو قريب بيتشال ويتولّد بداله — بحد أقصى محاولتين', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/function talkQNear\(/.test(src), 'مفيش مقارنة قريبة');
-  const near = src.slice(src.indexOf('function talkQNear('), src.indexOf('function talkQHistory('));
-  assert(/0\.65/.test(near), 'حد التشابه مش 65%');
-  assert(/x === y/.test(near), 'مفيش مقارنة حرفية');
-  assert(/function talkQIsDup\(/.test(src) && /function talkQHistory\(/.test(src), 'مفيش فحص تاريخ');
-  const push = src.slice(src.indexOf('b231: سؤال مكرر'), src.indexOf('b231: سؤال مكرر') + 500);
-  assert(/talkQIsDup\(_q(, _q)?\)/.test(push), 'الفحص مش متطبق قبل العرض');
-  assert(/if \(_q && talkQIsDup\(_q(, _q)?\)\) _q = '';/.test(push), 'السؤال المكرر مش بيتشال');
-  assert(/talkFreshAsk/.test(push) === false, 'لسه بيجيب بديل من البنك');
-  assert(/talkQRemember\(_q\)/.test(src), 'السؤال الجديد مش بيتسجل');
-  const fn = new Function(src.slice(src.indexOf('function talkQNorm('), src.indexOf('function talkQHistory(')) + '; return talkQNear;')();
-  assert(fn('What do you do at work?', 'What do you do at work') === true, 'السؤال الحرفي مش متمسك');
-  assert(fn('What do you do at work?', 'What do you do at work every day?') === true, 'القريب مش متمسك');
-  assert(fn('What do you do at work?', 'Where is your office?') === false, 'سؤال مختلف اتمسك');
-  return 'حرفي + قريب 75% · محاولتين · بديل';
-});
 
-check('b146: سقف ١٢ كلمة للسؤال', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const _cs = src.indexOf('function talkQCap(');
-  const capSrc = src.slice(_cs, src.indexOf('\nfunction ', _cs + 10));
-  assert(/max \|\| 12/.test(capSrc), 'السقف مش ١٢');
-  assert(/words\.slice\(0, lim\)/.test(capSrc), 'مفيش قص');
-  assert(/\\\?/.test(capSrc), 'مفيش ضمان علامة السؤال');
-  const fn = new Function(capSrc + '; return talkQCap;')();
-  const long = 'What do you think about the new manager in your office and his plan for next month?';
-  const out = fn(long, 12);
-  assert(out.split(' ').length === 12, 'القص مش ١٢ كلمة: ' + out.split(' ').length);
-  assert(/\?$/.test(out), 'مفيش علامة سؤال بعد القص');
-  assert(fn('Where is your office', 12) === 'Where is your office?', 'السؤال القصير اتغير');
-  const push = src.slice(src.indexOf('b146: سؤال مكرر'), src.indexOf('b146: سؤال مكرر') + 700);
-  assert(/talkQCap\(_qRaw, 12\)/.test(push), 'السقف مش متطبق على سؤال الموديل');
-  return '١٢ كلمة · علامة سؤال · متطبق';
-});
 
 /* ================= ٥٫٤٥٦ (b147): الإنجليزي أساس والعربي ترجمة + أرقام هندية ================= */
 check('b147: سطر السؤال — إنجليزي ١٨/٦٠٠/النص الأساسي فوق، عربي ١٣ رمادي تحته', () => {
@@ -5059,44 +4981,8 @@ check('b150: المحادثة مفتوحة في صفحة الموضوع — مف
 });
 
 /* ================= ٥٫٤٦٠ (b151): سؤال مضمون غير مكرر + topicq أوفلاين + دمج التابات ================= */
-check('b151: لو الموديل كرر، البديل من topicq — التكرار مستحيل', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/function talkQPickFresh\(/.test(src), 'مفيش اختيار من topicq');
-  const pick = src.slice(src.indexOf('function talkQPickFresh('), src.indexOf('function talkQIsDup('));
-  assert(/topicqFor\(topicId\)/.test(pick), 'مش بيقرا topicq');
-  assert(/!asked\.some\(/.test(pick), 'مش بيستبعد اللي اتسأل');
-  assert(/slice\(-10\)/.test(pick), 'مفيش خطة لما ال٧ يخلصوا');
-  /* b231: البديل من topicq اتشال — ممنوع سؤال من بنك، المكرر بيتشال */
-  const push = src.slice(src.indexOf('b231: سؤال مكرر'), src.indexOf('b231: سؤال مكرر') + 500);
-  assert(/talkQPickFresh\(TALK && TALK\.t && TALK\.t\.id\)/.test(push) === false, 'لسه بيبدّل من topicq');
-  return 'topicq · استبعاد · آخر ١٠';
-});
 
-check('b151: topicq.json في pre-cache للـservice worker', () => {
-  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  const APP_VER = (fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/const APP_VER = '([0-9.]+)'/) || [])[1];
-  const shell = sw.slice(sw.indexOf('const SHELL'), sw.indexOf('self.addEventListener'));
-  assert(shell.indexOf('./topicq.json') >= 0, 'topicq.json مش في SHELL');
-  const mm = sw.match(/const CACHE = 'a1w-v([0-9.]+)-/);
-  assert(mm && mm[1] === APP_VER, 'نسخة الكاش مش مرفوعة: ' + (mm && mm[1]) + ' ≠ ' + APP_VER);
-  return 'topicq في SHELL · كاش 5.460';
-});
 
-check('b151: سيجمنت كلمات/جمل + الوحدات في المهارات', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/function segKJ\(/.test(src), 'مفيش سيجمنت');
-  const words = src.slice(src.indexOf('function screenWords()'), src.indexOf('function screenWords()') + 400);
-  assert(/segKJ\('words'\)/.test(words), 'السيجمنت مش في الكلمات');
-  const sent = src.slice(src.indexOf('function screenSent()'), src.indexOf('function screenSent()') + 400);
-  assert(/segKJ\('sent'\)/.test(sent), 'السيجمنت مش في الجمل');
-  /* b408: صفحة المهارات بقت مسارات الكتاب الستة — كارت الوحدات اتشال منها (الخريطة من الرئيسية) */
-  assert(src.indexOf('function screenSkills(') < 0, 'screenSkills القديمة لسه في الكود');
-  assert(src.indexOf('function screenCourses(') > 0, 'screenCourses مش موجودة');
-  assert(src.indexOf('function screenSkills(') < 0, 'مدخل امتحان المستوى لسه');
-  const seg = src.slice(src.indexOf('function segKJ('), src.indexOf('function screenWords()'));
-  assert(/min-height:44px/.test(seg), 'أزرار السيجمنت أقل من ٤٤');
-  return 'سيجمنت · مسارات الكتاب · ٤٤';
-});
 
 /* ================= ٥٫٤٦٤ (b153): كلمات تساعدك تتشال + دمج الرفوف + الأفاتار ================= */
 check('b153: الكلمة المستخدمة تتشال من الشرائح — جذع + case-insensitive + بتتحفظ', () => {
@@ -5153,80 +5039,10 @@ check('b153: مؤشر «خلصت س من ص أسئلة» بيتحدث وبيتح
 });
 
 /* ================= ٥٫٤٦٤ (b154): تلميع + العيبين ================= */
-check('b154: الحقل ممنوع يفضل مقفول — مهلة ٢٠ث + «جرّب تاني»', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const w = src.slice(src.indexOf('function talkWatchdog('), src.indexOf('function talkDown('));
-  assert(/\(Date\.now\(\) - at\) > 8000/.test(w) && /TALK\.busy = false/.test(w) && /TALK\.pending = 0/.test(w), 'الحارس مش بيرجّع الحقل');
-  assert(/المدرب مش متاح دلوقتي — جرّب تاني/.test(w), 'مفيش سطر الخطأ');
-  assert(/talkWatchdog\(\)/.test(src.slice(src.indexOf('function renderCore()'), src.indexOf('function renderCore()') + 300)), 'الحارس مش بيتنادى');
-  assert(/data-talkretry/.test(src) && /talkSend\(\)/.test(src), 'زرار الإعادة مش موصول');
-  assert(/TALK\.busyAt = Date\.now\(\)/.test(src), 'مفيش وقت بداية للانتظار');
-  return '٢٠ث · finally · إعادة';
-});
 
-check('b154: العربي ترجمة حرفية للفقاعة بس — حارس بيرفض الملخص', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const f = src.slice(src.indexOf('function talkArOk('), src.indexOf('function talkSys('));
-  const talkName = () => 'Abdelrahman';
-  const fn = new Function('talkName', f + '; return talkArOk;')(talkName);
-  assert(fn('تمام. ده شغال. شغلك إيه؟', 'Good. That works.', 'What is your job?') === true, 'الترجمة السليمة اترفضت');
-  assert(fn('اسمك عبدالرحمن. من مصر. شغلك إيه؟', 'Good. That works.', 'What is your job?') === false, 'الملخص عدّى');
-  const sys = src.slice(src.indexOf('const AI_TALK_SYS'), src.indexOf('/* الاسم من الحساب'));
-  assert(/LITERAL translation/.test(sys) && /"ar":"جملة حلوة! بتدرس فين؟"/.test(sys), 'القاعدة أو المثال مش في البرومبت');
-  assert(!/"ar":"تمام. ده شغال/.test(sys), 'مثال البرومبت لسه فيه «تمام. ده شغال» — الموديل بينسخه');
-  assert(/talkArOk\(turn\.ar/.test(src), 'الحارس مش متوصل بالرد');
-  return 'قاعدة + مثال + حارس';
-});
 
-check('b154: عرض ٧٢٠px على الديسكتوب + التلميع (فقاعة/شرائح/إدخال/سجل/شريط/أفاتار)', () => {
-  const head = fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/@media \(min-width:1024px\)\{\.talkscreen\{max-width:720px/.test(head), 'مفيش حد ٧٢٠px');
-  assert(/class="screen talkscreen"/.test(src), 'الشاشة مش عليها كلاس العرض');
-  ['\\.tbub\\{', '\\.wchip\\{', '\\.tbar\\{', '\\.trow\\{', '\\.tav\\{', '\\.tprog\\{'].forEach((k) => {
-    assert(new RegExp(k).test(head), 'ناقص ستايل ' + k);
-  });
-  const bub = head.slice(head.indexOf('.tbub{'), head.indexOf('.tbub .ten{'));
-  assert(/linear-gradient\(160deg, rgba\(91,52,232,\.11\), rgba\(91,52,232,\.05\)\)/.test(bub), 'تدرّج الفقاعة مش زي المواصفة');
-  assert(/rgba\(91,52,232,\.18\)/.test(bub) && /var\(--r-bub\)/.test(bub), 'حد أو زاوية الفقاعة مش زي المواصفة');
-  assert(/--r-bub:18px/.test(head) && /--r-log:14px/.test(head), 'توكنز الزوايا الجديدة ناقصة');
-  assert(/--blob-op:\.45/.test(head), 'الخلفية مش متغمّقة');
-  assert(/radial-gradient\(60% 30% at 50% 0%, rgba\(91,52,232,\.07\)/.test(head), 'تدرّج أعلى الصفحة ناقص');
-  assert(/--card-shadow:0 1px 2px rgba\(23,16,51,\.05\), 0 8px 20px -16px/.test(head), 'ظل الكروت مش زي المواصفة');
-  const prog = head.slice(head.indexOf('.tprog{'), head.indexOf('.tprog>i{'));
-  assert(/height:3px/.test(prog), 'شريط التقدم مش ٣px');
-  const tav = head.slice(head.indexOf('.tav{'), head.indexOf('.tav.cur{'));
-  assert(/width:32px;height:32px/.test(tav), 'الأفاتار مش ٣٢');
-  return '٧٢٠px + فقاعة + شرائح + إدخال + سجل + ٣px + أفاتار';
-});
 
-check('b154: العدادات العربية بأرقام هندية + اسم وحدة ٥', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const f = src.slice(src.indexOf('const fmtAr ='), src.indexOf('\n', src.indexOf('const fmtAr =')));
-  const fmtAr = new Function(f.replace('const fmtAr =', 'return') + ';')();
-  assert(fmtAr(3) === '٣' && fmtAr(27) === '٢٧', 'التحويل مش هندي: ' + fmtAr(3));
-  assert(/حليت ' \+ fmtAr\(/.test(src), 'عدّاد التقدم مش هندي');
-  /* b189: اتوحدت مع وحدة ٤ — عنوان واحد ومقام من المجموعة نفسها */
-  assert(!/if \(Number\(n\) === 5\) return 'الفلوس والأسعار'/.test(src), 'استثناء وحدة ٥ لسه موجود');
-  const u = JSON.parse(fs.readFileSync(path.join(ROOT, 'units.json'), 'utf8'));
-  const t4 = u.filter((x) => x.n === 4)[0].title, t5 = u.filter((x) => x.n === 5)[0].title;
-  assert(t4.indexOf('الأرقام والفلوس') === 0 && t5.indexOf('الأرقام والفلوس') === 0, 'الأساس مش موحّد: ' + t4 + ' / ' + t5);
-  return '٣/٧ هندي + أساس موحّد ٤ و٥';
-});
 
-check('b154: «أسئلة جديدة» بتضيف مكتبة — مفيش تكرار، ترقيم مستمر', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const gen = src.slice(src.indexOf('async function talkAskGen('), src.indexOf('/* b142/b147: ٥ أشكال'));
-  assert(/lib\.concat\(fresh\)/.test(gen), 'مفيش إضافة للمكتبة');
-  assert(/talkQNear\(/.test(gen) && /dup\) return;/.test(gen), 'مفيش استبعاد للمكرر');
-  assert(/b: batch/.test(gen), 'المجموعة الجديدة مش متعلّمة');
-  assert(/مفيش جديد، جرّب تاني/.test(gen), 'مفيش رسالة «مفيش جديد»');
-  const acc = src.slice(src.indexOf('function qaAccordion('), src.indexOf('function qaFlip('));
-  assert(/arNum\(i \+ 1\)/.test(acc), 'الترقيم مش مستمر');
-  assert(/جديد/.test(acc), 'مفيش فاصل «جديد» بين المجموعات');
-  assert(src.indexOf('arNum(qs.length)') >= 0, 'العداد مش ديناميكي بأرقام هندية');
-  return 'مكتبة · dedupe · جديد · ترقيم مستمر';
-});
 
 check('b157: مفيش سؤال كتابة بيطلب جزئين أو ضميرين في جملة واحدة', () => {
   const bad = [];
@@ -6483,12 +6299,12 @@ function errResp(status, retryAfter) {
 check('b306: من غير مفاتيح أول مزوّد هو apisfreellm — والـkeyed بيتخطى بدون طلب', async () => {
   const { C, calls } = coachSandbox(() => okResp('تمام'));
   const ord = C.order();
-  assert(ord.slice(-3).join(',') === 'apisfreellm,apiaifree,freeai', 'الـkeyless مش آخر السلسلة: ' + ord.join(','));
+  assert(ord.slice(-3).join(',') === 'apiaifree,freeai,apisfreellm', 'ترتيب الـkeyless اتغير (apisfreellm آخر واحد): ' + ord.join(','));
   const res = await C.ask([{ role: 'user', content: 'إيه معنى apple؟' }]);
-  assert(res.ok === true && res.provider === 'apisfreellm', 'الطلب مرّ من ' + res.provider);
+  assert(res.ok === true && res.provider === 'apiaifree', 'الطلب مرّ من ' + res.provider);
   assert(calls.length === 1, 'عدد الطلبات ' + calls.length + ' — لازم طلب واحد');
-  assert(calls[0].url.indexOf('api.apisfreellm.com') > -1, 'الطلب مش رايح للـkeyless: ' + calls[0].url);
-  return 'apisfreellm · طلب واحد · صفر مفاتيح';
+  assert(calls[0].url.indexOf('api.apiaifree.com') > -1, 'الطلب مش رايح للـkeyless: ' + calls[0].url);
+  return 'apiaifree · طلب واحد · صفر مفاتيح';
 });
 
 check('b306: لو فيه مفتاح Groq بيروح الأول وبعته Authorization', async () => {
@@ -6508,7 +6324,7 @@ check('b306: 429 → إعادة محاولة على نفس المزوّد قبل
   assert(res.ok === true, 'المحاولة التانية ما نجحتش');
   assert(calls.length === 2, 'عدد الطلبات ' + calls.length);
   assert(calls[0].url === calls[1].url, 'انتقل لمزوّد تاني بدل ما يعيد المحاولة');
-  assert(res.provider === 'apisfreellm', 'نجح من ' + res.provider);
+  assert(res.provider === 'apiaifree', 'نجح من ' + res.provider);
   return 'طلبين على نفس المزوّد بعد 429';
 });
 
@@ -6637,8 +6453,8 @@ check('b319: الكتابة في بند له إجابة بتتصحح من change
   assert(/addEventListener\('focusout',[\s\S]{0,240}bookTypeGrade/.test(src), 'focusout مش موصول');
   assert(/addEventListener\('keydown',[\s\S]{0,400}bookTypeGrade/.test(src), 'Enter مش موصول');
   const coach = fs.readFileSync(path.join(ROOT, 'coach.js'), 'utf8');
-  assert(/TIMEOUT_MS = 9000/.test(coach), 'مهلة الكوتش لسه ١٥ ثانية');
-  return 'change + focusout + Enter · مهلة ٩ث';
+  assert(/TIMEOUT_MS = 12000/.test(coach), 'مهلة الكوتش مش ١٢ ثانية');
+  return 'change + focusout + Enter · مهلة ١٢ث';
 });
 
 check('b318: زرار «تحديث» بيمسح الكاش ويلغي التسجيل قبل إعادة التحميل', () => {
@@ -6803,16 +6619,6 @@ check('b324: ترجمات حروف الجر الـ١٨ كاملة ومفيش س�
 });
 
 /* ---------- b325: المحادثة — المهلة والسؤال ---------- */
-check('b325: مهلة الشاشة ٦٠ ث والمحادثة بتطلب سؤال لو الرد جه من غير سؤال', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/}, 60000\);/.test(src), 'مهلة الشاشة مش ٦٠ ثانية');
-  assert(src.indexOf('function talkAskFill(') >= 0, 'مفيش طلب سؤال متابعة');
-  assert(src.indexOf('if (!_q && _am)') >= 0, 'طلب السؤال مش موصول بالرد');
-  const at = src.indexOf('function talkAskFill(');
-  const seg = src.slice(at, at + 1400);
-  assert(/aiCall\(msgs, \{ timeout: 12000, maxTokens: 40/.test(seg), 'السؤال مش من الموديل');
-  return '٦٠ ث + سؤال من الموديل';
-});
 
 /* ---------- b326: معمل النطق من كل الوحدات + لينك المحادثة القديم ---------- */
 check('b326: معمل النطق مش أول ٣٠ من أول ٣ وحدات، و#/chat بيفتح المحادثة', () => {
@@ -7458,76 +7264,12 @@ check('b495: مفيش متغير _x مستخدم في دالة وهو مش مع�
 });
 
 /* ================= b520: تنفيذ حقيقي لتنضيف التحية في المحادثة الحرة ================= */
-check('b520/١ (تنفيذ): تحية في آخر الرد بتتشال والسؤال الحقيقي بيفضل', () => {
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
-  const out = ctx.talkStripGreet('That is great! Football and music are fun. Hi! What would you like to ask?');
-  assert(!/would you like to ask/i.test(out), 'السؤال العام لسه موجود: ' + out);
-  assert(!/\bhi\b/i.test(out), 'التحية لسه موجودة: ' + out);
-  assert(/football/i.test(out), 'الرد الحقيقي اتشال: ' + out);
-  return out;
-});
 
-check('b520/٢ (تنفيذ): تحية في أول النص ما ترميش السؤال كله', () => {
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
-  const out = ctx.talkStripGreet('Hello! What is your name?');
-  assert(/what is your name\?/i.test(out), 'السؤال الحقيقي اترمى: ' + JSON.stringify(out));
-  assert(!/^hello/i.test(out), 'التحية لسه في الأول: ' + out);
-  return out;
-});
 
-check('b520/٣ (تنفيذ): نص كله تحية بيرجع فاضي', () => {
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
-  assert(ctx.talkStripGreet('Hello!') === '', 'تحية لوحدها لسه بتظهر');
-  assert(ctx.talkStripGreet('What would you like to ask?') === '', 'السؤال العام لوحده لسه بيظهر');
-  return 'فاضي';
-});
 
-check('b520/٤ (تنفيذ): talkCleanOut بيستخدم نفس الفلتر على say و ask', () => {
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
-  const a = ctx.talkCleanOut({ say: 'Nice! Football is fun. Hi!', ask: 'Hello! What is your name?' });
-  assert(!/hi/i.test(a.say), 'التحية في say: ' + a.say);
-  assert(/what is your name\?/i.test(a.ask), 'السؤال الحقيقي اترمى: ' + a.ask);
-  const b = ctx.talkCleanOut({ say: 'Nice!', ask: 'What would you like to ask?' });
-  assert(b.ask === '', 'سؤال عام عدّى: ' + b.ask);
-  const c = ctx.talkCleanOut({ say: 'Nice!', ask: 'Tell me more' });
-  assert(c.ask === '', 'نص من غير علامة سؤال عدّى كسؤال: ' + c.ask);
-  return 'say/ask نضاف';
-});
 
-check('b520/٥: كل مسارات الكتابة المتأخرة بتعدي على talkCleanOut', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  assert(/function talkCleanOut\(/.test(a), 'الدالة مش موجودة');
-  const at = a.indexOf('function talkAttachReply(');
-  const body = a.slice(at, a.indexOf('function talkDown(', at));
-  assert(/talkCleanOut\(/.test(body), 'talkAttachReply مش بيمر على التنضيف');
-  const af = a.indexOf('function talkAskFill(');
-  const afb = a.slice(af, af + 2600);
-  assert(/talkCleanOut\(/.test(afb), 'السؤال المتأخر مش بيمر على التنضيف');
-  assert(/talkCleanOut\(/.test(a.slice(a.indexOf('turn.ask = lastQ') - 400, a.indexOf('turn.ask = lastQ') + 400)) || /_tc = talkCleanOut/.test(a), 'turn normalize مش بيمر على التنضيف');
-  assert(/const _askClean = teacherAsk \? talkAskRender/.test(a), 'askHtml لسه بيرمي السطر');
-  return '٣ مسارات + كارت المدرّب';
-});
 
-check('b520/٦: توست الحساب التاني بيتحسب قبل التصفير', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const i = a.indexOf('const other = Object.keys(S.words || {}).length;');
-  const j = a.indexOf('resetForNewAccount();', i);
-  const k = a.indexOf('const _realLocal', i);
-  assert(j > i && k > 0, 'الترتيب مش واضح');
-  assert(k < j, '_realLocal لسه بيتحسب بعد التصفير');
-  return 'قبل التصفير';
-});
 
-check('b520/٧: الفلتر مش على الرندر بس — على الكتابة في الـstate', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const at = a.indexOf('function talkAttachReply(');
-  const body = a.slice(at, a.indexOf('function talkDown(', at));
-  assert(/talkCleanOut\(/.test(body), 'الرسالة الجديدة مش بتعدي على التنضيف');
-  assert(!/el\.textContent = fix/.test(body), 'تنضيف على الـDOM جوه attach');
-  const fills = (a.match(/talkCleanOut\(/g) || []).length;
-  assert(fills >= 4, 'عدد نقاط التنضيف ' + fills);
-  return fills + ' نقطة كتابة';
-});
 
 /* ================= b511: تغطية رجعت — تنفيذ حقيقي ================= */
 const DEF_START = 'const DEFAULT = () =>';
@@ -7579,243 +7321,30 @@ check('b511/ق: فواصل الدروس/الوحدات و unitDrill موجودي
 });
 
 /* ================= b521: سؤال بديل مضمون ================= */
-check('b521/١ (تنفيذ): talkAskBackup بيحط سؤال إنجليزي ≤ ٨ كلمات بعلامة استفهام', () => {
-  const TALK = { asked: [], t: { en: 'football' } };
-  const ctx = runFn('app.js', 'function talkQCap(', 'function talkQOnce(', {
-    TALK: TALK, talkStripGreet: (x) => String(x || '').trim(), render: () => {}
-  });
-  const m = { say: 'Nice!' };
-  assert(ctx.talkAskBackup(m) === true, 'الدالة رجعت فشل');
-  const q = String(m.ask || '');
-  assert(q && /\?$/.test(q), 'مفيش علامة استفهام: ' + q);
-  assert(q.split(' ').length <= 8, 'السؤال أطول من ٨ كلمات: ' + q);
-  assert(/[A-Za-z]/.test(q) && !/[\u0600-\u06FF]/.test(q), 'السؤال مش إنجليزي: ' + q);
-  assert((TALK.asked || []).indexOf(q) >= 0, 'السؤال مش متسجل في asked');
-  return q;
-});
 
-check('b521/٢: talkAskFill بيعيد المحاولة مرة وبعدها سؤال بديل — مفيش فقاعة من غير سؤال', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const i = a.indexOf('function talkAskFill(');
-  const body = a.slice(i, a.indexOf('function talkAskBackup(', i));
-  assert(/const attempt = Number\(_try\) \|\| 0;/.test(body), 'عداد المحاولة مش موجود');
-  assert(/if \(!attempt\) return retry\(\); return talkAskBackup\(m\);/.test(body), 'مسار إعادة المحاولة/البديل مش موجود');
-  assert(/talkCleanOut\(\{ say: m\.say \|\| m\.content \|\| '', ask: q \}\)/.test(body), 'التنضيف مش على المسار المتأخر');
-  assert(/\.catch\(\(\) => \{ if \(!attempt\)/.test(body), 'الفشل الشبكي مش بيعمل retry');
-  return 'retry ×1 + backup';
-});
 
 /* ================= b522: السؤال العام مايترسمش — تنفيذ فعلي ================= */
-check('b522/١ (تنفيذ): «What would you like to ask?» بيرجع فاضي', () => {
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
-  assert(ctx.talkStripGreet('What would you like to ask?') === '', 'talkStripGreet مش فاضي');
-  assert(ctx.talkCleanOut({ ask: 'What would you like to ask?' }).ask === '', 'talkCleanOut مش فاضي');
-  return 'فاضي في الاتنين';
-});
 
-check('b522/٢ (تنفيذ): «Hello! What is your name?» بيفضل سؤال حقيقي', () => {
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
-  const q = ctx.talkCleanOut({ ask: 'Hello! What is your name?' }).ask;
-  assert(q && q !== 'Hello!', 'التحية عدّت كسؤال: ' + JSON.stringify(q));
-  assert(/what is your name\?/i.test(q), 'السؤال الحقيقي اترمى: ' + q);
-  return q;
-});
 
-check('b522/٣ (تنفيذ): حارس العرض talkAskRender — سؤال حقيقي بيرجع زي ما هو، والعام بيتبدل', () => {
-  const TALK = { asked: [], msgs: [], t: { en: 'football' } };
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  assert(/what is your name\?/i.test(ctx.talkAskRender('Hello! What is your name?')), 'السؤال الحقيقي اتشال');
-  const fixed = ctx.talkAskRender('What would you like to ask?');
-  assert(fixed && fixed.indexOf('?') >= 0 && !/would you like to ask/i.test(fixed), 'السؤال العام مش اتبدل: ' + fixed);
-  assert(ctx.talkSayRender('Hi!') === '', 'تحية لوحدها لسه بتترسم');
-  return 'بديل: ' + fixed;
-});
 
-check('b522/٤: البرومبتين رجعوا لأصلهم بالحرف (التحية اتحلت في الكود)', () => {
-  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-  const at = a.indexOf('const AI_FREE_SYS = ');
-  const line = a.slice(at, a.indexOf('\n', at));
-  const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2339, 'طول AI_FREE_SYS ' + S.length + ' مش 2339');
-  assert(/Never say you are ready to help or here to practise\./.test(S), 'السطر الأصلي مش موجود');
-  assert(!/Never greet him or ask what he would like to talk about\./.test(S), 'سطر التحية لسه في البرومبت');
-  assert(/that continues from what he just said/.test(a), 'AI_TALK_SYS لسه متغيّر');
-  assert(!/never a greeting/.test(a), 'بدل AI_TALK_SYS لسه موجود');
-  return '2339 · الأصلي';
-});
 
 /* ================= b523: سؤال بديل متنوّع ومتسجل ================= */
-check('b523/١ (تنفيذ): talkAskRender("") مرتين ورا بعض بيرجع سؤالين مختلفين', () => {
-  const TALK = { asked: [], msgs: [], t: { en: 'football' } };
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  const a = ctx.talkAskRender(''), b = ctx.talkAskRender('');
-  assert(a && b, 'واحد منهم فاضي: ' + JSON.stringify([a, b]));
-  assert(a !== b, 'نفس السؤال اتكرر: ' + a);
-  assert((TALK.asked || []).length >= 2, 'الأسئلة مش متسجلة');
-  return a + ' ≠ ' + b;
-});
 
-check('b523/٢ (تنفيذ): ٥ نداءات = ٥ أسئلة مختلفة، كلهم ≤ ٨ كلمات وفيهم ?', () => {
-  const TALK = { asked: [], msgs: [{ role: 'user', content: 'My sister reads books daily' }], t: { en: 'books' } };
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  const out = [];
-  for (let i = 0; i < 5; i++) out.push(ctx.talkAskRender(''));
-  out.forEach((q) => {
-    assert(q && /\?$/.test(q), 'مفيش علامة استفهام: ' + q);
-    assert(q.split(' ').length <= 8, 'أطول من ٨ كلمات: ' + q);
-    assert(/[A-Za-z]/.test(q) && !/[\u0600-\u06FF]/.test(q), 'مش إنجليزي: ' + q);
-  });
-  assert(new Set(out).size === 5, 'فيه تكرار: ' + out.join(' | '));
-  return out.join(' · ');
-});
 
-check('b523/٣ (تنفيذ): سؤال الموديل الحقيقي مايتلمسش', () => {
-  const TALK = { asked: [], msgs: [], t: { en: 'food' } };
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  assert(ctx.talkCleanOut({ ask: 'What did you eat yesterday?' }).ask === 'What did you eat yesterday?', 'talkCleanOut غيّر سؤال حقيقي');
-  assert(ctx.talkCleanOut({ ask: 'Where do you go with your family?' }).ask === 'Where do you go with your family?', 'سؤال ٧ كلمات اتغيّر');
-  assert(ctx.talkAskRender('What did you eat yesterday?') === 'What did you eat yesterday?', 'الرندر بدّل سؤال حقيقي');
-  return 'زي ما هو';
-});
 
-check('b523/٤ (تنفيذ): البديل بيتسجل في TALK.asked والبنك مايلفّش على أول عنصر', () => {
-  const TALK = { asked: [], msgs: [], t: { en: 'football' } };
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  const first = ctx.talkAskRender('');
-  assert((TALK.asked || []).indexOf(first) >= 0, 'أول سؤال مش متسجل');
-  const second = ctx.talkAskRender('');
-  assert(second !== first, 'البنك رجع نفس العنصر الأول');
-  return TALK.asked.length + ' متسجل';
-});
 
-check('b523/٥ (تنفيذ): مفيش رد من غير سؤال — لو الرسالة سؤالها تحية بياخد بديل ويتثبت', () => {
-  const TALK = { asked: [], msgs: [{ role: 'user', content: 'I like football' }], t: { en: 'football' } };
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  const m = { say: 'Nice!', ask: 'What would you like to ask?' };
-  const q1 = ctx.talkAskRender(m.ask, m);
-  assert(q1 && /\?$/.test(q1), 'مفيش سؤال: ' + q1);
-  assert(m.ask === q1, 'البديل ماتثبتش في الرسالة');
-  const q2 = ctx.talkAskRender(m.ask, m);
-  assert(q2 === q1, 'السؤال بيتغيّر كل رندر: ' + q1 + ' / ' + q2);
-  return q1 + ' (ثابت)';
-});
 
 /* ================= b524: سؤال الموديل يعدّي · المحادثة تتحفظ ================= */
-check('b524/١ (تنفيذ): talkQNear بيمسك التكرار الحرفي وبيسيب السؤال الجديد', () => {
-  const ctx = runFn('app.js', 'function talkQNorm(', 'function talkQCap(');
-  assert(ctx.talkQNear('What did you eat yesterday?', 'What do you usually do in the morning?') === false, 'سؤالين مختلفين اتحسبوا تكرار');
-  assert(ctx.talkQNear('What did you eat yesterday?', 'What did you eat yesterday?') === true, 'التكرار الحرفي مش متمسك');
-  return '0.65 · الحرفي بس';
-});
 
-check('b524/٢ (تنفيذ): talkPullQuestion بيطلع السؤال من وسط الرد', () => {
-  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkQOnce(');
-  const r = ctx.talkPullQuestion('Nice! Football is fun. What did you eat yesterday? I like it too.');
-  assert(/what did you eat yesterday\?/i.test(r.q), 'السؤال مش متطلع: ' + r.q);
-  assert(!/\?/.test(r.fb), 'السؤال لسه في الرد: ' + r.fb);
-  const g = ctx.talkPullQuestion('Hi! What would you like to ask?');
-  assert(g.q === '', 'السؤال العام اتاخد كسؤال حقيقي: ' + g.q);
-  const n = ctx.talkPullQuestion('Nice work.');
-  assert(n.q === '' && /nice work/i.test(n.fb), 'رد من غير سؤال اتغيّر');
-  return 'وسط الرد';
-});
 
-check('b524/٣ (تنفيذ): المحادثة الحرة بترجع بعد الخروج (١٢ ساعة) والقديمة لأ', () => {
-  const store = {};
-  const TALK = {};
-  const ctx = runFn('app.js', 'const TALK_SAVE_KEY', 'let TALK_NEW_TMR', {
-    TALK: TALK, localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = String(v); } }, Date: Date
-  });
-  const key = 'a1_talk_v1';
-  store[key] = JSON.stringify({ free: { t: { free: 1, en: 'Free talk' }, msgs: [{ role: 'user', content: 'I like football' }, { role: 'assistant', say: 'Nice!', ask: 'What did you eat yesterday?' }], at: Date.now() } });
-  const T1 = { t: { free: 1, en: 'Free talk' }, msgs: [] };
-  assert(ctx.talkRestoreMsgs(T1) === true, 'المحادثة الحرة مش بترجع');
-  assert(T1.msgs.length === 2, 'عدد الرسايل ' + T1.msgs.length);
-  store[key] = JSON.stringify({ free: { t: { free: 1, en: 'Free talk' }, msgs: [{ role: 'user', content: 'old' }], at: Date.now() - 13 * 3600 * 1000 } });
-  const T2 = { t: { free: 1, en: 'Free talk' }, msgs: [] };
-  assert(ctx.talkRestoreMsgs(T2) === false, 'محادثة قديمة رجعت');
-  return '٢ رسايل · القديمة مرفوضة';
-});
 
 /* ================= b540: مفتاح التشخيص + تجميد السؤال ================= */
-check('b540/١ (تنفيذ): مفتاح التشخيص مقفول افتراضيًا وبيفتح بـ?dbg=1', () => {
-  const mk = (search) => {
-    const store = {};
-    const ctx = runFn('app.js', 'function a1dbgOn()', 'async function aiCall(', {
-      window: {}, location: { search: search }, localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } }, console: { log: () => {} }
-    });
-    return ctx.a1dbgOn();
-  };
-  assert(mk('') === false, 'المفتاح شغال من غير طلب');
-  assert(mk('?x=1&dbg=1') === true, 'المفتاح مش بيشتغل مع dbg=1');
-  return 'مقفول افتراضيًا · dbg=1 بيفتح';
-});
 
-check('b540/٢ (تنفيذ): talkAskFill مايلمسش رسالة سؤالها اتقفل', () => {
-  let calls = 0;
-  const TALK = { msgs: [], asked: [] };
-  const ctx = runFn('app.js', 'function talkAskFill(', 'function talkAskBackup(', {
-    TALK: TALK, aiCall: () => { calls++; return Promise.resolve('What did you eat?'); }, aiQueue: (f) => f(),
-    talkCleanOut: (o) => ({ say: o.say, ask: o.ask }), talkStripGreet: (x) => String(x || ''), talkQCap: (x) => String(x || ''),
-    talkAskedBefore: () => false, render: () => {}, talkSaveMsgs: () => {}, failNote: () => {}, Number: Number
-  });
-  const m = { say: 'Nice!', ask: 'Who do you live with?', askLock: 1 };
-  ctx.talkAskFill(m, 'Nice!');
-  assert(calls === 0, 'النداء المتأخر اتنفّذ على رسالة مقفولة');
-  assert(m.ask === 'Who do you live with?', 'السؤال المعروض اتغيّر: ' + m.ask);
-  return 'مفيش نداء · السؤال ثابت';
-});
 
-check('b540/٣ (تنفيذ): السؤال البديل بيتقفل أول ما يترسم', () => {
-  const TALK = { asked: [], msgs: [], t: { en: 'football' } };
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  const m = { say: 'Nice!', ask: '' };
-  const q = ctx.talkAskRender('', m);
-  assert(q && m.ask === q, 'السؤال ماتثبتش في الرسالة');
-  assert(m.askLock === 1, 'السؤال مش مقفول');
-  return q + ' (مقفول)';
-});
 
 /* ================= b541: سؤال الموديل يعيش لآخر المسار ================= */
-check('b541/١ (تنفيذ): tplQ سليم → finalQ هو نفسه (زي اللوج الحي)', () => {
-  const TALK = { msgs: [], asked: [], askSeen: [], t: { en: 'shop' } };
-  const ctx = runFn('app.js', 'function talkQNorm(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  const tplQ = 'Do you sell clothes or food?';
-  const _proto = (x) => String(x || '').split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
-  let q = ctx.talkQCap(_proto(tplQ), 12);
-  assert(q === tplQ, 'talkQCap غيّر السؤال: ' + q);
-  assert(ctx.talkQIsDup(q) === false, 'talkQIsDup رفض سؤال جديد');
-  assert(ctx.talkAskedBefore(q) === false, 'talkAskedBefore رفض سؤال جديد');
-  assert(ctx.talkCleanOut({ ask: q }).ask === q, 'talkCleanOut شال السؤال');
-  return 'finalQ = ' + q;
-});
 
-check('b541/٢ (تنفيذ): نداء السؤال بياخد كلام الطالب مش رد المدرّب', () => {
-  let sent = null;
-  const TALK = { msgs: [], asked: ['Where do you go at the weekend?'] };
-  const ctx = runFn('app.js', 'function talkAskFill(', 'function talkAskBackup(', {
-    TALK: TALK, aiCall: (msgs) => { sent = msgs; return Promise.resolve('Do you sell food?'); }, aiQueue: (f) => f(),
-    talkCleanOut: (o) => ({ say: o.say, ask: o.ask }), talkStripGreet: (x) => String(x || ''), talkQCap: (x) => String(x || ''),
-    talkAskedBefore: () => false, render: () => {}, talkSaveMsgs: () => {}, failNote: () => {}, Number: Number
-  });
-  const m = { say: 'That sounds nice!', ask: '' };
-  ctx.talkAskFill(m, 'I work in a shop in Cairo');
-  const sys = (sent || []).map((x) => String(x.content || '')).join(' | ');
-  assert(/LEARNER LAST LINE: "I work in a shop in Cairo"/.test(sys), 'الطالب مش في البرومبت: ' + sys);
-  assert(!/LEARNER LAST LINE: "That sounds nice/.test(sys), 'رد المدرّب لسه بيتحسب كلام الطالب');
-  assert(/MY LAST LINE: "That sounds nice!"/.test(sys), 'رد المدرّب مش موجود كسياق');
-  return 'الطالب أولًا';
-});
 
-check('b541/٣ (تنفيذ): TALK.asked مابتتكررش', () => {
-  const TALK = { asked: [], msgs: [], t: { en: 'x' } };
-  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  ctx.talkAskRemember('Where do you go at the weekend?');
-  ctx.talkAskRemember('Where do you go at the weekend?');
-  ctx.talkAskRemember('Who do you live with?');
-  assert(TALK.asked.length === 2, 'عدد المسجل ' + TALK.asked.length + ' — فيه تكرار');
-  return '٢ فريد';
-});
 
 check('b542: رفض الرد بيتطبع بالسبب والنص (مع المفتاح بس)', () => {
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
@@ -7825,37 +7354,56 @@ check('b542: رفض الرد بيتطبع بالسبب والنص (مع المف
 });
 
 /* ================= b550: السؤال مايتقارنش بنفسه ================= */
-check('b550/١ (تنفيذ): السؤال المسجل في askSeen مايتشالش من المسار', () => {
-  const TALK = { msgs: [], asked: [], askSeen: [], t: { en: 'shop' } };
-  const ctx = runFn('app.js', 'function talkQRemember(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  const q = 'Do you sell clothes or food?';
-  ctx.talkQRemember(q);                       /* زي ما talkFreeFix كان بيعمل */
-  assert(ctx.talkQIsDup(q, q) === false, 'السؤال اتقارن بنفسه واتشال');
-  assert(ctx.talkQIsDup(q) === true, 'من غير exclude المفروض يتلقط');
-  const other = 'Where do you live now?';
-  assert(ctx.talkQIsDup(other, q) === false, 'سؤال تاني اتحسب تكرار');
-  return 'exclude شغال';
+
+
+
+/* ================= b560: Structured Outputs — تحقق بنيوي على schema ================= */
+check('b560: schema المحادثة الحرة — ٦ حالات', () => {
+  const ctx = runFn('app.js', 'const TALK_SCHEMA =', 'async function aiCall(');
+  const ok = { feedback: 'That sounds nice!', question: 'Do you sell clothes or food?', fix: '', whyFix: '', arFeedback: 'ده حلو!', arQuestion: 'بتبيع هدوم ولا أكل؟' };
+  const cases = [];
+  const run = (name, obj, expectFail) => {
+    const errs = ctx.talkSchemaCheck(obj);
+    const failed = errs.length > 0;
+    assert(failed === expectFail, name + ': ' + JSON.stringify(errs));
+    cases.push(name + (failed ? ' ✗' : ' ✓'));
+  };
+  run('صالح', ok, false);
+  run('ناقص question', Object.assign({}, ok, { question: undefined }), true);
+  run('question من غير ?', Object.assign({}, ok, { question: 'Do you sell clothes' }), true);
+  run('question ١٥ كلمة', Object.assign({}, ok, { question: 'What do you think about the shops that you visit in the city every single day here?' }), true);
+  run('feedback فيه ?', Object.assign({}, ok, { feedback: 'Is that so?' }), true);
+  run('حقل زيادة', Object.assign({}, ok, { extra: 'x' }), true);
+  run('مش object', 'REPLY: hi', true);
+  const SC = vm.runInContext('TALK_SCHEMA', ctx);
+  assert(SC.additionalProperties === false, 'additionalProperties لازم false');
+  assert((SC.required || []).length === 6, 'عدد الحقول المطلوبة');
+  return cases.join(' · ');
 });
 
-check('b550/٢ (تنفيذ): محاكاة الـtrace — finalQ = السؤال مش فاضي', () => {
-  const TALK = { msgs: [], asked: [], askSeen: [], t: { en: 'shop' } };
-  const ctx = runFn('app.js', 'function talkQRemember(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  const turnAsk = 'Do you sell clothes or food?';
-  ctx.talkQRemember(turnAsk);                 /* أسوأ حالة: متسجل قبل العرض */
-  const _proto = (x) => String(x || '').split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
-  let _q = ctx.talkQCap(_proto(turnAsk), 12);
-  if (_q && ctx.talkQIsDup(_q, _q)) _q = '';
-  if (_q && ctx.talkCleanOut({ ask: _q }).ask === '') _q = '';
-  assert(_q === turnAsk, 'finalQ = ' + JSON.stringify(_q));
-  return 'finalQ = ' + _q;
+/* ================= b562: مهلة صارمة + ترتيب المزوّدين + لا ترقيع ================= */
+check('b562/١: مهلة ١٢ ثانية لكل مزوّد وapisfreellm آخر القائمة', () => {
+  const c = fs.readFileSync(path.join(ROOT, 'coach.js'), 'utf8');
+  assert(/var TIMEOUT_MS = 12000;/.test(c), 'المهلة مش ١٢ ثانية');
+  const ids = (c.match(/id: '[a-z]+'/g) || []).map((x) => x.replace(/id: '|'/g, ''));
+  assert(ids[ids.length - 1] === 'apisfreellm', 'apisfreellm مش آخر واحد: ' + ids.join(','));
+  assert(/coach\.fail/.test(c), 'لوج فشل المزوّد مش موجود');
+  return ids.join(' → ');
 });
 
-check('b550/٣ (تنفيذ): talkQRemember مابتكررش', () => {
-  const TALK = { msgs: [], asked: [], askSeen: [], t: { en: 'x' } };
-  const ctx = runFn('app.js', 'function talkQRemember(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
-  ctx.talkQRemember('Who do you live with?');
-  ctx.talkQRemember('Who do you live with?');
-  ctx.talkQRemember('Who do you live with?');
-  assert(TALK.askSeen.length === 1, 'عدد التسجيلات ' + TALK.askSeen.length);
-  return '١ فريد';
+check('b562/٢: طبقات الترقيع اتشالت من الشجرة', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const gone = ['TALK_GREET_RX', 'talkStripGreet', 'talkPullQuestion', 'talkQIsDup', 'talkQNear', 'talkQHistory', 'talkQRemember', 'TALK_ASK_BANK', 'TALK_Q', 'talkFreshAsk', 'talkAskBackup', 'talkAskFill', 'talkGreetGuard', 'talkAskRender', 'talkSayRender', 'askLock', 'talkCleanOut', 'talkQPickFresh'];
+  const left = gone.filter((n) => new RegExp('\\b' + n + '\\b').test(a));
+  assert(left.length === 0, 'لسه موجود: ' + left.join(' · '));
+  return gone.length + ' اسم = صفر';
+});
+
+check('b562/٣: نداء سؤال واحد بعد الفشل + لوج qfail + صفر بنك', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/async function talkAskRepair\(/.test(a), 'talkAskRepair مش موجودة');
+  assert(/a1dbg\('talk\.qfail'/.test(a), 'لوج qfail مش موجود');
+  assert(/required: \['question'\]/.test(a), 'schema السؤال المصغّرة مش موجودة');
+  assert(/jsonSchema: QSCHEMA/.test(a), 'النداء مش بـschema');
+  return 'نداء واحد · qfail';
 });

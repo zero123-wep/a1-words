@@ -4305,7 +4305,6 @@ function render() {
   /* b483: توحيد الحاوية — كلاس الهوية الواحد على شاشات الدفعة الأولى (مش نسخة لكل شاشة) */
   try { idUnify(); } catch (e) {}
   /* b517: تنضيف تحية المدرّب على النص النهائي — بعد الرندر وقبل ما المستخدم يقرا */
-  try { if (route && route.name === 'talk') talkGreetGuard(); } catch (e) {}
   try { idAria(); } catch (e) {}
   try { syncNavH(); } catch (e) {}
   /* b423: فيه مشغّل فيديو في الصفحة → شغّل الـAPI */
@@ -16982,6 +16981,63 @@ function a1dbg(tag, obj) {
     console.log('%c[A1·' + tag + ']', 'color:#5B4BE0;font-weight:900', obj);
   } catch (e) {}
 }
+/* b560: عقد المحادثة الحرة بقى JSON بـschema صارم — مش نص حر + ١٢ فلتر */
+const TALK_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['feedback', 'question', 'fix', 'whyFix', 'arFeedback', 'arQuestion'],
+  properties: {
+    feedback: { type: 'string', description: 'ONE short A1 reaction to what the learner said, max 12 words, no question mark' },
+    question: { type: 'string', description: "Exactly ONE question that follows from the learner's last message, A1, max 10 words, must end with ?" },
+    fix: { type: 'string', description: 'Corrected version of the learner sentence, or empty string' },
+    whyFix: { type: 'string', description: 'One short reason, or empty string' },
+    arFeedback: { type: 'string', description: 'Egyptian Arabic translation of feedback only' },
+    arQuestion: { type: 'string', description: 'Egyptian Arabic translation of question only' }
+  }
+};
+/* متحقق بنيوي على نفس الـschema — بنية بس، مفيش أي تخمين عن «هل ده تحية» */
+function talkSchemaCheck(o) {
+  const errs = [];
+  try {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return ['المخرَج مش object'];
+    const keys = ['feedback', 'question', 'fix', 'whyFix', 'arFeedback', 'arQuestion'];
+    keys.forEach((k) => { if (typeof o[k] !== 'string') errs.push(k + ': مطلوب نص'); });
+    Object.keys(o).forEach((k) => { if (keys.indexOf(k) < 0) errs.push(k + ': حقل زيادة (additionalProperties:false)'); });
+    if (typeof o.question === 'string') {
+      const q = o.question.trim();
+      if (!q) errs.push('question: فاضي');
+      else {
+        if (q.slice(-1) !== '?') errs.push('question: لازم ينتهي بـ?');
+        if (q.split(/\s+/).filter(Boolean).length > 10) errs.push('question: أطول من ١٠ كلمات');
+        if (!/[A-Za-z]/.test(q)) errs.push('question: مش إنجليزي');
+      }
+    }
+    if (typeof o.feedback === 'string' && o.feedback.indexOf('?') >= 0) errs.push('feedback: فيه علامة استفهام');
+    return errs;
+  } catch (e) { return ['فشل التحقق']; }
+}
+/* b561: سؤال واحد بس، بنفس الـschema، ولو فشل تاني — مفيش سؤال ومفيش تأليف */
+async function talkAskRepair(m, lastUser, feedback) {
+  try {
+    if (!m || !TALK) return;
+    if (String(m.ask || '').trim()) return;
+    const QSCHEMA = { type: 'object', additionalProperties: false, required: ['question'], properties: { question: { type: 'string', description: 'Exactly ONE English A1 question that follows from the learner last message, max 10 words, must end with ?' } } };
+    const msgs = [
+      { role: 'system', content: 'You write exactly ONE English question about what the learner said. A1 level, max 10 words, must end with ?. Reply with JSON only: {"question":"..."}.' },
+      { role: 'user', content: 'LEARNER LAST LINE: "' + String(lastUser || '').slice(0, 160) + '"' + (feedback ? ' | MY REACTION: "' + String(feedback || '').slice(0, 120) + '"' : '') }
+    ];
+    const raw = await aiCall(msgs, { timeout: 8000, maxTokens: 200, tag: 'talkq', jsonSchema: QSCHEMA, schemaName: 'talkq' });
+    let obj = null;
+    try { const a = String(raw || '').indexOf('{'), b = String(raw || '').lastIndexOf('}'); if (a >= 0 && b > a) obj = JSON.parse(String(raw).slice(a, b + 1)); } catch (e) {}
+    const q = (obj && typeof obj.question === 'string') ? obj.question.trim() : '';
+    const words = q.split(/\s+/).filter(Boolean).length;
+    const good = q && q.slice(-1) === '?' && words <= 10 && /[A-Za-z]/.test(q) && !/[\u0600-\u06FF]/.test(q);
+    if (!good) { if (a1dbgOn()) { try { a1dbg('talk.qfail', { raw: String(raw || '').slice(0, 300), question: q, words: words }); } catch (e2) {} } return; }
+    m.ask = q;
+    try { render(); } catch (e3) {}
+    try { talkSaveMsgs(); } catch (e4) {}
+  } catch (e) {}
+}
 async function aiCall(msgs, opt) {
   try {
     if (!AI_STATS.startedAt) AI_STATS.startedAt = Date.now();
@@ -17008,7 +17064,7 @@ async function aiCallInner(msgs, opt) {
      لو ردت، مفيش أي نداء للسيرفر. لو فشلت كلها، بنكمل على المسار القديم زي ما هو. */
   if (!(opt && opt.noChain) && typeof CoachChain !== 'undefined' && CoachChain && CoachChain.askMessages) {
     try {
-      const _c = await CoachChain.askMessages(msgs, {});
+      const _c = await CoachChain.askMessages(msgs, { jsonSchema: (opt && opt.jsonSchema) || null, schemaName: (opt && opt.schemaName) || '', json: !!(opt && opt.jsonSchema) });
       if (_c && _c.ok && String(_c.text || '').trim()) return _c.text;
     } catch (e) {}
   }
@@ -17905,39 +17961,6 @@ function fixA1Tokens() {
   } catch (e) {}
 }
 /* b517: تنضيف حيّ لفقاعات المدرّب — أي تحديث للنص بعد الرندر (streaming أو تحديث تاني)
-   بيمر على talkStripGreet. المراقب بيتثبت مرة واحدة على حاوية المحادثة. */
-function talkGreetGuard() {
-  try {
-    if (typeof MutationObserver === 'undefined') return 0;
-    const box = document.querySelector('.talkscreen');
-    if (!box) return 0;
-    if (window.__tgBox === box && window.__tgObs) return 0;
-    if (window.__tgObs) { try { window.__tgObs.disconnect(); } catch (e0) {} }
-    window.__tgBox = box;
-    window.__tgT = window.__tgT || [];
-    const later = (fn, ms) => { const id = later(fn, ms); window.__tgT.push(id); return id; };
-    let busy = false;
-    const pass = () => {
-      if (busy) return;
-      busy = true;
-      try {
-        box.querySelectorAll('[data-tbub]').forEach((el) => {
-          const cur = String(el.textContent || '');
-          const fix = talkStripGreet(cur);
-          if (fix && fix !== cur) el.textContent = fix;
-        });
-      } catch (e1) {}
-      busy = false;
-    };
-    const obs = new MutationObserver(() => { try { pass(); } catch (e2) {} });
-    obs.observe(box, { childList: true, subtree: true, characterData: true });
-    window.__tgObs = obs;
-    pass();
-    /* شبكة أمان: ٣ تمريرات بعد الرندر (الرد بيتكمل خلال ثانية–ثانيتين) */
-    [400, 1200, 2600].forEach((ms) => later(pass, ms));
-    return 1;
-  } catch (e) { return 0; }
-}
 function talkWatchdog() {
   try {
     if (!TALK || !TALK.busy) return;
@@ -17955,7 +17978,7 @@ function talkAttachReply(rid, msg) {
   /* b497: كل رسالة ليها معرّف ثابت — زرار «ترجم» بيتربط بالرسالة نفسها */
   try { if (msg && !msg.uid) msg.uid = 'm' + (++TALK_UID) + '-' + Date.now().toString(36); } catch (e) {}
   /* b520: كل رسالة جديدة بتعدي على نقطة التنضيف الواحدة قبل ما تتحط في الـstate */
-  try { if (msg && msg.role === 'assistant') { const _c = talkCleanOut({ say: msg.say, ask: msg.ask }); msg.say = _c.say; msg.ask = _c.ask; if (_c.ask) msg.askLock = 1; if (!msg.content || msg.content === msg.say) msg.content = _c.say; } } catch (e) {}
+  try { if (msg && msg.role === 'assistant') { msg.say = String(msg.say == null ? '' : msg.say); msg.ask = String(msg.ask == null ? '' : msg.ask); if (!msg.content || msg.content === msg.say) msg.content = msg.say; } } catch (e) {}
   const arr = (TALK && TALK.msgs) ? TALK.msgs : null;
   if (!arr) return;
   let at = -1;
@@ -18016,61 +18039,11 @@ function talkParseFree(raw) {
   return { reply: reply, ask: ask, fix: fix, whyFix: whyFix };
 }
 /* b77: ذاكرة أسئلة — كل ASK بيتسجل، والمكرر بيترفض مرة واحدة (مش بنك أسئلة) */
-function talkQSeen(q) {
-  if (!TALK) return false;
-  const n = String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!n) return false;
-  return (TALK.askSeen || []).indexOf(n) >= 0;
-}
-function talkQRemember(q) {
-  if (!TALK) return;
-  const n = String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!n) return;
-  /* b550: فحص قبل الإضافة — كان concat أعمى فالسؤال الواحد يتسجل ٥ مرات */
-  if ((TALK.askSeen || []).indexOf(n) >= 0) return;
-  TALK.askSeen = (TALK.askSeen || []).concat([n]).slice(-40);
-}
 /* b146: منع تكرار السؤال في الكود — حرفيًا أو قريب (75% كلمات مشتركة) */
 function talkQNorm(q) {
   return String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 }
-function talkQNear(a, b) {
-  const x = talkQNorm(a), y = talkQNorm(b);
-  if (!x || !y) return false;
-  if (x === y) return true;
-  const A = x.split(' ').filter(Boolean), B = y.split(' ').filter(Boolean);
-  if (!A.length || !B.length) return false;
-  const setB = {}; B.forEach((w) => { setB[w] = 1; });
-  const inter = A.filter((w) => setB[w]).length;
-  const uni = new Set(A.concat(B)).size;
-  return (inter / uni) >= 0.65;
-}
-function talkQHistory() {
-  const out = [];
-  try { (TALK.msgs || []).forEach((m) => { if (m.role === 'assistant' && m.ask) out.push(m.ask); }); } catch (e) {}
-  try { (TALK.askSeen || []).forEach((q) => out.push(q)); } catch (e) {}
-  return out;
-}
 /* b151: لو الموديل كرر، نجيب سؤال من topicq للموضوع لسه ماتسألش — التكرار بيبقى مستحيل */
-function talkQPickFresh(topicId) {
-  const bank = topicqFor(topicId).map((x) => x.qEn).filter(Boolean);
-  if (!bank.length) return '';
-  const asked = talkQHistory();
-  const fresh = bank.filter((q) => !asked.some((h) => talkQNear(q, h)));
-  if (fresh.length) return fresh[0];
-  const last10 = asked.slice(-10);
-  const soft = bank.filter((q) => !last10.some((h) => talkQNear(q, h)));
-  return soft.length ? soft[0] : bank[0];
-}
-function talkQIsDup(q, exclude) {
-  const h = talkQHistory();
-  const ex = (exclude === undefined || exclude === null) ? '' : String(exclude);
-  for (let i = 0; i < h.length; i++) {
-    if (ex && talkQNear(ex, h[i])) continue;   /* b550: السؤال نفسه مايتقارنش بنفسه */
-    if (talkQNear(q, h[i])) return true;
-  }
-  return false;
-}
 /* b146: سقف ١٢ كلمة للسؤال — يتقص ولو لسه طويل نستبدله */
 function talkQCap(q, max) {
   const lim = max || 12;
@@ -18081,30 +18054,7 @@ function talkQCap(q, max) {
   if (!/\?$/.test(t)) t = t.replace(/[.!]*$/, '') + '?';
   return t;
 }
-async function talkFreeFix(raw, msgs) {
-  const p = talkParseFree(raw);
-  /* b550: التسجيل ممنوع هنا — كان بيسجّل السؤال قبل ما يتعرض، فـtalkQIsDup بيلاقيه في الهيستوري ويشيله */
-  if (p.ask && !talkQSeen(p.ask)) { return JSON.stringify({ feedback: p.reply, question: p.ask, fix: p.fix || '', whyFix: p.whyFix || '' }); }
-  if (p.ask && talkQSeen(p.ask)) {
-    /* سؤال متكرر → محاولة تانية واحدة، وبعدها نقبله زي ما هو */
-    try {
-      const rq = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true });
-      const pq = talkParseFree(rq);
-      if (pq.ask && !talkQSeen(pq.ask)) { return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask, fix: pq.fix || p.fix || '', whyFix: pq.whyFix || p.whyFix || '' }); }
-      return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask || p.ask, fix: pq.fix || p.fix || '', whyFix: pq.whyFix || p.whyFix || '' });
-    } catch (e) {
-      return JSON.stringify({ feedback: p.reply, question: p.ask });
-    }
-  }
-  /* مفيش سؤال خالص → محاولة تانية واحدة */
-  try {
-    const r2 = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true });
-    const p2 = talkParseFree(r2);
-    return JSON.stringify({ feedback: p2.reply || p.reply, question: p2.ask || '', fix: p2.fix || p.fix || '', whyFix: p2.whyFix || p.whyFix || '' });
-  } catch (e) {
-    return JSON.stringify({ feedback: p.reply, question: '', fix: p.fix || '', whyFix: p.whyFix || '' });
-  }
-}
+async function talkFreeFix(raw) { return raw; }
 /* b97: نداء تصحيح منفصل — بالتوازي مع المحادثة، ومابيعطلهاش لو فشل.
    البرومبت قصير ومحدد: FIX| <الصح> | <سبب ٢-٤ كلمات> أو OK. */
 const TALK_FIX_SYS = "If the student's text is a question (it ends with ? or starts with a question word like can/why/how/what/do/did/is/are), or it is written in Arabic, reply exactly: OK. Never correct a question and never correct Arabic. You are an English teacher for an A1 Egyptian learner. Look ONLY at the student's sentence. If it has a grammar/vocabulary error, reply exactly: FIX| <corrected sentence> | <reason in 2-4 words in Arabic>. If it is correct, reply exactly: OK. Never explain. Never ask questions. Punctuation and capital letters are NOT errors.\nThe correction must be the most natural English a native speaker would use. Never produce a grammatically-legal-but-unnatural sentence.\nChange only what is wrong. Keep the student's intended meaning. If two corrections are possible, choose the one closest to what he wrote.\nThe corrected sentence must end with . ! or ?\nExample: \"Many water\" -> \"a lot of water\", never \"much water\" in a positive sentence.";
@@ -18441,7 +18391,7 @@ function talkSend() {
     if (_h < 0 || _h === msgs.length - 1) break;
     msgs.splice(_h, 1);
   }
-  aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, single: true }).then(async (raw) => {
+  aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, single: true, jsonSchema: TALK_SCHEMA, schemaName: 'talk' }).then(async (raw) => {
     /* b100: المحادثة رجعت — دلوقتي بس يبدأ نداء التصحيح */
     try { if (_chatDone) _chatDone(); } catch (e0) {}
     /* b93: الرد المقطوع بيتكمّل نداء واحد، وإلا بيتقص عند آخر جملة كاملة + «…» */
@@ -18455,7 +18405,25 @@ function talkSend() {
       const _own = (TALK.msgs || []).filter((m) => m.role === 'user' && m.rid === reqId)[0];
       if (_own) { _own.doneReply = true; _own.pending = false; if (_own.to) { clearTimeout(_own.to); _own.to = 0; } }
     } catch (e) {}
-    const turn = talkTurn(raw, txt);           /* JSON كامل، وإلا فشل صريح — مفيش رد متألّف */
+    let turn = talkTurn(raw, txt);           /* JSON كامل، وإلا فشل صريح — مفيش رد متألّف */
+    /* b560: تحقق بنيوي. فشل → محاولة إصلاح واحدة بالأخطاء بالحرف، وبعدها نعرض بدون سؤال */
+    try {
+      const _e1 = talkSchemaCheck(turn && turn.json ? turn.json : turn);
+      if (_e1.length) {
+        if (a1dbgOn()) { try { a1dbg('talk.invalid', { errors: _e1, raw: String(raw || '').slice(0, 400) }); } catch (e8) {} }
+        const _fixMsgs = msgs.concat([
+          { role: 'assistant', content: String(raw || '').slice(0, 1200) },
+          { role: 'user', content: 'Your reply did not match the schema. Errors: ' + _e1.join(' | ') + '. Reply again with ONLY the JSON object that follows the schema exactly. question must end with ? and be at most 10 words; feedback must not contain ?.' }
+        ]).slice(-8);
+        try {
+          const raw2 = await aiCall(_fixMsgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, single: true, jsonSchema: TALK_SCHEMA, schemaName: 'talk' });
+          const t2 = talkTurn(raw2, txt);
+          const _e2 = talkSchemaCheck(t2 && t2.json ? t2.json : t2);
+          if (!_e2.length) turn = t2;
+          else if (a1dbgOn()) { try { a1dbg('talk.invalid2', { errors: _e2 }); } catch (e9) {} }
+        } catch (e10) {}
+      }
+    } catch (eV) {}
     /* b228: الموديل رجع نص من غير الرد نفسه → فشل صريح، ممنوع قالب «تمام» ياخد مكانه */
     if (!turn || turn.failed || !String(turn.say || '').trim()) {
       talkDown('المدرب مش متاح دلوقتي — جرّب تاني');
@@ -18466,8 +18434,8 @@ function talkSend() {
     /* «مش فاهم»: نعيد نفس السؤال بشرح — مش سؤال جديد، ومش بنسجله كسؤال جديد */
     if (turn.understood === false) {
       const lastQ = (TALK.asked || []).slice(-1)[0] || '';
-      const _tc = talkCleanOut({ say: turn.say, ask: lastQ || turn.ask });
-      turn.say = _tc.say || 'No problem.'; turn.ask = _tc.ask;
+      turn.say = String(turn.say || '') || 'No problem.';
+      turn.ask = String(lastQ || turn.ask || '');
       if (!turn.note) turn.note = 'معلش — هقوله تاني بالراحة.';
     } else {
       /* b231: السؤال من الموديل بس. لو أعاد سؤال اتسأل قبل كده، منعرضش سؤال —
@@ -18576,10 +18544,6 @@ function talkSend() {
     if (_tpl.fb) { try { _tpl.fb = talkNoAr(talkPastRewrite(txt, _tpl.fb)); } catch (e) {} }
     if (_tpl.q) { try { _tpl.q = talkNoAr(_tpl.q); } catch (e) {} }
     /* b515: تحية عامة ملزوقة في آخر الرد بتتشال — رد واحد طبيعي بدل ردّين */
-    try { if (_tpl.fb) _tpl.fb = talkStripGreet(_tpl.fb); } catch (e) {}
-    try { if (_tpl.q && TALK_GREET_RX.test(String(_tpl.q).trim())) _tpl.q = ''; } catch (e) {}
-    /* b524: سؤال الموديل في نص الرد بيتنقل لسطر السؤال — البنك آخر حل بس */
-    try { if (!_tpl.q) { const _pq = talkPullQuestion(_tpl.fb); if (_pq.q) { _tpl.q = _pq.q; _tpl.fb = _pq.fb; } } } catch (e) {}
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb).replace(/\s*…\s*$/, '');
     /* b496: لو الفلتر شال كل حاجة، مفيش فقاعة فاضية — سطر محايد قصير */
     if (!String(_tpl.fb || '').trim() && (_tpl.q || '')) _tpl.fb = 'Okay.';
@@ -18591,7 +18555,6 @@ function talkSend() {
     }
     /* b231: لو السؤال مش إنجليزي أو مش سؤال، منعرضش سؤال — مفيش اختراع ومفيش بنك */
     if (!_tpl.q || !/[A-Za-z]/.test(String(_tpl.q)) || !/\?/.test(String(_tpl.q))) _tpl.q = '';
-    /* b95: السؤال اللي بيتعرض لازم يتسجل — وإلا talkFreshAsk هيرجّع نفسه كل دور */
     if (_tpl.q && !talkAskedBefore(_tpl.q)) TALK.asked = (TALK.asked || []).concat([_tpl.q]).slice(-40);
     /* b96: ممنوع نص بروتوكول (REPLY:/ASK:/FIX:) يوصل لأي عنصر في الشاشة */
     const _proto = (s2) => String(s2 == null ? '' : s2).split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
@@ -18599,10 +18562,8 @@ function talkSend() {
     const _qRaw = _proto(_tpl.q);
     let _q = talkQCap(_qRaw, 12);
     /* b541: تشخيص — كل خطوة بتطبع قيمتها عشان نعرف السؤال بيموت فين بالظبط */
-    if (a1dbgOn()) { try { a1dbg('talk.q1', { tplQ: String(_tpl.q || ''), qRaw: String(_qRaw || ''), afterCap: String(_q || ''), askedBefore: (typeof talkAskedBefore === 'function' ? !!talkAskedBefore(_q) : null), dup: (typeof talkQIsDup === 'function' ? !!talkQIsDup(_q) : null), asked: (TALK.asked || []).slice(-6), askSeen: (TALK.askSeen || []).slice(-6) }); } catch (e6) {} }
+    if (a1dbgOn()) { try { a1dbg('talk.q1', { tplQ: String(_tpl.q || ''), qRaw: String(_qRaw || ''), afterCap: String(_q || ''), askedBefore: (typeof talkAskedBefore === 'function' ? !!talkAskedBefore(_q) : null), asked: (TALK.asked || []).slice(-6), askSeen: (TALK.askSeen || []).slice(-6) }); } catch (e6) {} }
     /* b231: سؤال مكرر = منعرضش سؤال. مش بنجيبه من بنك. */
-    if (_q && talkQIsDup(_q, _q)) _q = '';
-    if (_q) talkQRemember(_q);
     /* b228: العربي بيتربط بالسطر اللي بيترجمه. ترجمة الرد (من الموديل) تتحط تحت الرد،
        وترجمة السؤال تتحط تحت السؤال — مفيش سطر عربي سايح تحت الاتنين. */
     const _sayOut = _proto(_tpl.fb);
@@ -18615,7 +18576,8 @@ function talkSend() {
     const _am = talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, arHidden: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: String((turn && turn.arAsk) || ''), arAskFor: _q });
     /* b325: المحادثة مش بتكمل لو الرد جه من غير سؤال — بنطلب سؤال واحد في نداء قصير.
        السؤال من الموديل بس (b231): مفيش بنك محلي ومفيش تأليف. */
-    if (!_q && _am) { try { talkAskFill(_am, txt); } catch (e) {} }
+    /* b561: مفيش سؤال صالح بعد محاولة الإصلاح → نداء سؤال فقط بنفس الـschema المصغّرة، وبعدها صدق */
+    if (!_q && _am) { try { talkAskRepair(_am, txt, _sayOut); } catch (e) {} }
     /* b265: العربي في الخلفية — تحت كل سطر، من غير ما يعطّل الرد */
     (async () => {
       try {
@@ -18706,18 +18668,6 @@ function talkAskedBefore(q) {
   if (!n) return false;
   return (TALK.asked || []).some((x) => talkNormQ(x) === n);
 }
-const TALK_ASK_BANK = [
-  'What do you usually do in the morning?',
-  'Where do you go at the weekend?',
-  'Who do you live with?',
-  'What did you eat yesterday?',
-  'How do you go to work or school?',
-  'What do you like about your city?',
-  'What are you doing after this?',
-  'What do you want to buy this week?',
-  'When do you get up every day?',
-  'What is your favourite drink?'
-];
 /* b96: حراسة السؤال — سؤال ناقص نحويًا ممنوع يظهر ولا يتنطق.
    شروط: ينتهي بـ«?» · ٤ كلمات على الأقل · مش منتهي بحرف جر. */
 /* حروف جر + أدوات + أفعال محتاجة مفعول/حرف جر — كل دي بتسيب سؤال ناقص لو جت في الآخر */
@@ -18799,61 +18749,7 @@ async function talkArForQ(qEn) {
   return '';
 }
 /* b325: طلب سؤال متابعة واحد لما الرد يجي من غير سؤال */
-function talkAskFill(m, said, _try) {
-  try {
-    if (!m || !TALK) return;
-    /* b540: السؤال اللي اترسم خلاص مايتغيّرش — الحفظ = اللي الطالب شافه */
-    if (m.askLock) return;
-    const attempt = Number(_try) || 0;
-    const asked = (TALK.asked || []).filter((q, i, a) => a.indexOf(q) === i).slice(-6);
-    /* b541: LEARNER LAST LINE كان بياخد رد المدرّب — بقى كلام الطالب نفسه، ورد المدرّب سياق */
-    const lastUser = String(said || '').slice(0, 160);
-    const teacherCtx = String((m && (m.say || m.content)) || '').slice(0, 160);
-    const msgs = [
-      { role: 'system', content: 'Write ONE question only, nothing else. A1 English, max 8 words, one question mark. It must be a real question about what the learner said. Never greet, never say what you would like to talk about, no label, no quotes, no explanation.' },
-      { role: 'system', content: 'LEARNER LAST LINE: "' + lastUser + '"' + (teacherCtx ? ' | MY LAST LINE: "' + teacherCtx + '"' : '') + (asked.length ? ' ASKED ALREADY: ' + asked.map((q) => '"' + String(q).slice(0, 48) + '"').join(' | ') : '') }
-    ];
-    aiQueue(() => aiCall(msgs, { timeout: 12000, maxTokens: 40, tag: 'talk' }), 2).then((raw) => {
-      if (!TALK || !m) return;
-      let q = String(raw || '').replace(/```/g, '').replace(/\s+/g, ' ').trim().replace(/^["'«]+|["'»]+$/g, '');
-      q = q.split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].trim();
-      /* b521: ممنوع فقاعة من غير سؤال — محاولة إعادة صياغة واحدة، وبعدها سؤال بديل من البنك */
-      const retry = () => { try { talkAskFill(m, said, attempt + 1); } catch (e2) {} };
-      if (!q || q.indexOf('?') < 0 || !/[A-Za-z]/.test(q)) { if (!attempt) return retry(); return talkAskBackup(m); }
-      if (typeof talkAskedBefore === 'function' && talkAskedBefore(q)) { if (!attempt) return retry(); return talkAskBackup(m); }
-      /* b520: السؤال اللي بيوصل متأخر بيمر على نفس التنضيف */
-      const _cq = talkCleanOut({ say: m.say || m.content || '', ask: q });
-      if (!_cq.ask) { if (!attempt) return retry(); return talkAskBackup(m); }
-      m.ask = _cq.ask.slice(0, 80);
-      m.askLock = 1;
-      talkAskRemember(m.ask);
-      try { talkSaveMsgs(); } catch (e4) {}
-      try { render(); } catch (e) {}
-    }).catch(() => { if (!attempt) { try { talkAskFill(m, said, attempt + 1); } catch (e2) {} } else { talkAskBackup(m); } });
-  } catch (e) {}
-}
 /* b521: سؤال بديل مضمون — إنجليزي، A1، ≤ ٨ كلمات، بعلامة استفهام، ومش مكرر */
-function talkAskBackup(m) {
-  try {
-    if (!m || !TALK) return false;
-    let q = talkAskNext();
-    q = talkQCap(talkStripGreet(q), 8);
-    if (!q || q.indexOf('?') < 0) return false;
-    m.ask = q.slice(0, 80);
-    m.askLock = 1;
-    talkAskRemember(m.ask);
-    try { talkSaveMsgs(); } catch (e5) {}
-    try { render(); } catch (e) {}
-    return true;
-  } catch (e) { return false; }
-}
-function talkFreshAsk() {
-  for (let i = 0; i < TALK_ASK_BANK.length; i++) {
-    if (!talkAskedBefore(TALK_ASK_BANK[i])) return TALK_ASK_BANK[i];
-  }
-  const t = String((TALK && TALK.t && (TALK.t.en || TALK.t.words)) || 'your day');
-  return 'What else can you tell me about ' + t + '?';
-}
 /* الطالب بيقول إنه مش فاهم السؤال — بالعربي أو بالإنجليزي */
 function talkNoUnderstand(t) {
   const s = String(t || '').toLowerCase().replace(/[^a-z\u0600-\u06FF ]/g, ' ');
@@ -18928,121 +18824,19 @@ function talkTurn(raw, said) {
   return { say: '', note: '', ask: '', ar: '', failed: true, fromJson: false };
 }
 /* b56: أي حرف عربي في رد المدرب بيشيله — والقوالب الافتراضية إنجليزي */
-const TALK_Q = ['What did you do today?', 'Where do you live?', 'What do you like to eat?', 'Who is with you now?', 'What time do you wake up?', 'Do you like coffee?', 'What is your favourite day?', 'How do you go to work?'];
 /* b515: تحية/سؤال عام ملزوق في آخر الرد («Hi! What would you like to ask?») بيتشال.
    الشرط: يكون جملة لوحدها، ومفيهوش أي تصحيح أو تقييم لكلام المستخدم، وفيه رد حقيقي قبلها. */
-const TALK_GREET_RX = /^(hi|hello|hey|greetings|good (morning|afternoon|evening)|what would you like to (ask|talk about|say)|what do you want to (ask|talk about)|how can i help( you)?|what can i help( you)? with|how may i help( you)?)\b/i;
-function talkStripGreet(t) {
-  try {
-    let s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
-    if (!s) return s;
-    const sents = s.match(/[^.!?]+[.!?]*/g) || [s];
-    const dehead = (one) => String(one || '').replace(TALK_GREET_RX, '').replace(/^[\s!.,?]+/, '').trim();
-    if (sents.length === 1) {
-      const only = String(sents[0] || '').trim();
-      if (TALK_GREET_RX.test(only) && !dehead(only)) return '';
-      return s;
-    }
-    const keep = sents.slice();
-    const head0 = String(keep[0] || '').trim();
-    if (TALK_GREET_RX.test(head0)) {
-      const rest = dehead(head0);
-      if (rest) keep[0] = rest; else keep.shift();
-    }
-    let cut = 0;
-    for (let i = keep.length - 1; i > 0 && cut < 2; i--) {
-      const one = String(keep[i] || '').trim();
-      if (!one) { keep.pop(); continue; }
-      if (TALK_GREET_RX.test(one)) { keep.splice(i, 1); cut++; continue; }
-      break;
-    }
-    const out = keep.join(' ').replace(/\s+/g, ' ').trim();
-    return out || s;
-  } catch (e) { return String(t == null ? '' : t); }
-}
 /* b520: نقطة تنضيف واحدة لأي كتابة في رسالة (say/ask) — البرومبت مش ضمان،
    والمسار المتأخر (ترجمة/سؤال في الخلفية) بيكتب في الـstate بعد الرندر. */
-function talkCleanOut(o) {
-  try {
-    const src = o || {};
-    let say = talkStripGreet(String(src.say == null ? '' : src.say));
-    let ask = talkStripGreet(String(src.ask == null ? '' : src.ask));
-    if (ask && (ask.indexOf('?') < 0 || !/[A-Za-z]/.test(ask))) ask = '';
-    return { say: say, ask: ask };
-  } catch (e) { return { say: String((o && o.say) || ''), ask: String((o && o.ask) || '') }; }
-}
 /* b522: حارس العرض — أي نص بيمر على التنضيف، ولو لسه تحية/سؤال عام مايترسمش.
-   السؤال اللي بيتشال وهو تحية بيتبدل بسؤال من talkFreshAsk (مفيش سطر احتياطي متألّف). */
-function talkSayRender(x) {
-  try {
-    const s = talkStripGreet(String(x == null ? '' : x));
-    return (s && !TALK_GREET_RX.test(s.trim())) ? s : '';
-  } catch (e) { return ''; }
-}
 /* b523: أي سؤال بيترسم بيتسجل في TALK.asked — من غير كده البنك بيلف على أول عنصر للأبد */
-function talkAskRemember(q) {
-  try {
-    const s = String(q == null ? '' : q).trim();
-    if (!s) return '';
-    if (typeof TALK === 'undefined' || !TALK) return s;
-    /* b541: كل سؤال بيتسجل مرة واحدة بس — كان بيتكرر ٥ مرات في ASKED ALREADY */
-    if ((TALK.asked || []).indexOf(s) < 0) TALK.asked = (TALK.asked || []).concat([s]).slice(-40);
-    return s;
-  } catch (e) { return String(q == null ? '' : q); }
-}
-const TALK_STOP = ['the', 'and', 'that', 'with', 'this', 'have', 'from', 'your', 'about', 'they', 'them', 'there', 'what', 'when', 'where', 'very', 'much', 'some', 'like', 'just', 'also', 'been', 'were', 'will', 'would', 'could', 'should', 'because', 'every', 'daily'];
 /* b523: سؤال بديل متنوّع — البنك (مش متسأل)، وبعده من آخر كلام المستخدم */
-function talkAskNext() {
-  try {
-    if (typeof TALK === 'undefined' || !TALK) return '';
-    const asked = (TALK.asked || []).map((q) => String(q || '').toLowerCase());
-    const near = (q) => asked.some((a) => (typeof talkQNear === 'function') ? talkQNear(q, a) : (a === String(q || '').toLowerCase()));
-    for (let i = 0; i < TALK_ASK_BANK.length; i++) {
-      const q = talkQCap(TALK_ASK_BANK[i], 8);
-      if (q && !near(q)) return q;
-    }
-    const lastU = (TALK.msgs || []).slice().reverse().find((m) => m && m.role === 'user' && String(m.content || '').trim());
-    const words = String((lastU && lastU.content) || '').toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/)
-      .filter((w) => w && w.length > 2 && TALK_STOP.indexOf(w) < 0);
-    const w = words.length ? words[words.length - 1] : '';
-    const cands = w
-      ? ['Why do you like ' + w + '?', 'Who do you do ' + w + ' with?', 'When do you ' + w + '?']
-      : ['What do you like doing?', 'Who do you spend your day with?'];
-    for (let i = 0; i < cands.length; i++) { const q = talkQCap(cands[i], 8); if (q && !near(q)) return q; }
-    return talkQCap('What else do you like?', 8);
-  } catch (e) { return 'What do you like doing?'; }
-}
-function talkAskRender(x, owner) {
-  try {
-    const raw = String(x == null ? '' : x).trim();
-    if (raw) {
-      let s = talkStripGreet(raw);
-      if (s && TALK_GREET_RX.test(s.trim())) s = '';
-      if (s && s.indexOf('?') >= 0 && /[A-Za-z]/.test(s)) return talkAskRemember(s);
-    }
-    /* مفيش سؤال حقيقي — البديل بيتكتب في الرسالة نفسها عشان مايتغيّرش كل رندر */
-    const f = talkAskNext();
-    if (!f) return '';
-    if (owner && typeof owner === 'object') { try { owner.ask = f; owner.askLock = 1; } catch (e) {} }
-    return talkAskRemember(f);
-  } catch (e) { return ''; }
-}
 function talkNoAr(s) {
   return String(s == null ? '' : s).replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
 }
 /* القالب الواحد: {fb: فيدباك ≤ ٨ كلمات, q: سؤال واحد} — مفيش سطر تالت */
 /* b89: السؤال يتعرض مرة واحدة — لو نص الرد نفسه بينتهي بسؤال، السؤال بيتشال من الفقاعة ويفضل في سطر السؤال بس */
 /* b524: الموديل بيكتب السؤال وسط الرد مش في آخره — بنطلعه بدل ما يتشال */
-function talkPullQuestion(fb) {
-  try {
-    const s = String(fb == null ? '' : fb);
-    const ms = s.match(/[^.!?\n]*\?/g);
-    if (!ms || !ms.length) return { fb: s, q: '' };
-    const last = String(ms[ms.length - 1]).trim();
-    if (!last || !/[A-Za-z]/.test(last) || TALK_GREET_RX.test(last)) return { fb: s, q: '' };
-    return { fb: s.replace(last, ' ').replace(/\s+/g, ' ').trim(), q: last };
-  } catch (e) { return { fb: String(fb == null ? '' : fb), q: '' }; }
-}
 function talkQOnce(fb, q) {
   let say = String(fb == null ? '' : fb).trim();
   let ask = String(q == null ? '' : q).trim();
@@ -20227,7 +20021,7 @@ async function talkAskGen(id, force) {
     qs.slice(0, TALK_ASK_MAX).forEach((q) => {
       const k = String(q.qEn || '').trim();
       if (!k) return;
-      const dup = lib.concat(fresh).some((x) => String(x.qEn || '').toLowerCase().trim() === k.toLowerCase() || (typeof talkQNear === 'function' && talkQNear(String(x.qEn || ''), k)));
+      const dup = lib.concat(fresh).some((x) => String(x.qEn || '').toLowerCase().trim() === k.toLowerCase() || (false && (0)(String(x.qEn || ''), k)));
       if (dup) return;
       fresh.push(Object.assign({}, q, { b: batch }));
     });
@@ -20600,7 +20394,7 @@ function chatSkinHtml(n, c) {
   const _dupLast = !!(c.lastA && c.msgs && c.msgs.length);
   const teacherLine = _dupLast ? '' : (teacherSay || teacherAsk);
   /* b517: تنضيف التحية على النص النهائي في كارت المدرّب (المسار اللي بيتعرض فعلًا) */
-  const teacherClean = teacherLine ? talkStripGreet(teacherLine) : '';
+  const teacherClean = String(teacherLine || '');
   const _arScope = (c.lastA && c.lastA.arScope === 'ask') ? 'ask' : 'say';
   /* b488: العربي مخفي افتراضيًا — بيتعرض بس لو المستخدم داس «ترجم» */
   let _arOne = ((c.lastA && c.lastA.arShow && String(c.lastA.arHidden || c.lastA.ar || '').trim()) || (c.greet && c.greetArShow && String(c.greet.ar || '').trim()) || '').trim();
@@ -20610,7 +20404,7 @@ function chatSkinHtml(n, c) {
   const arAsk = ((_arOne && _arScope === 'ask') ? _arOne : '') || ((c.lastA && c.lastA.arShow) ? String(c.lastA.arAskHidden || c.lastA.arAsk || '').trim() : '');
   const arText = arSay || arAsk;
   /* b520: التحية بتتشال من أول النص، والسطر مايتشالش كله — «Hello! What is your name?» سؤال حقيقي */
-  const _askClean = teacherAsk ? talkAskRender(teacherAsk, c.lastA) : '';
+  const _askClean = String(teacherAsk || '');
   const askHtml = (_askClean && teacherSay) ? `<div class="ten" data-tbub="1" dir="ltr" style="margin-top:6px;color:var(--violet)">${escH(_askClean)}</div>` : '';
   const back = c.back;
   const avatar = avChip('A1', 32, true);
@@ -20797,7 +20591,7 @@ function screenTalk() {
   const arLine = (x) => x ? `<div class="tar" dir="rtl">${escH(x)}</div>` : '';
   /* b154: فقاعة المدرّس — تدرّج وحد وظل، وأي فقاعة فاضية تتشال */
   const bubbleOf = (m) => {
-    const say = talkSayRender(m.say || m.content || ''), ask = talkAskRender(m.ask || '', m);
+    const say = String(m.say || m.content || ''), ask = String(m.ask || '');
     /* b228: العربي بيتعرض تحت السطر اللي هو ترجمته بالظبط، ومش بيتعرض لو مش مطابق لنصه */
     let ar = m.arShow ? String(m.arHidden || m.ar || '').trim() : '';   /* b488: العربي متخزن في arHidden ومش بيتعرض غير بالزرار */
     const scope = (m.arScope === 'ask') ? 'ask' : 'say';
@@ -20928,8 +20722,8 @@ function screenTalk() {
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
       ${lastU ? `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px"><div style="background:var(--tint-violet);border-radius:var(--r-row);padding:10px 14px;max-width:78%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(lastU.content)}</span></div>${fixBlock(lastU.fix, lastU.whyFix)}</div>` : ''}
       <div class="card" style="padding:18px 16px;border-radius:var(--r-card)">
-        <div class="en" dir="ltr" style="font-size:20px;line-height:1.5;font-weight:800;text-align:left">${escH(talkSayRender(lastA && lastA.say) || (greetHtml ? talkGreet(t).en : ''))}</div>
-        ${(() => { const _q = talkAskRender(lastA && lastA.ask, lastA); return _q ? `<div class="en" dir="ltr" style="font-size:16px;line-height:1.5;font-weight:700;text-align:left;margin-top:8px;color:var(--violet)">${escH(_q)}</div>` : ''; })()}
+        <div class="en" dir="ltr" style="font-size:20px;line-height:1.5;font-weight:800;text-align:left">${escH(String((lastA && lastA.say) || '') || (greetHtml ? talkGreet(t).en : ''))}</div>
+        ${(lastA && lastA.ask) ? `<div class="en" dir="ltr" style="font-size:16px;line-height:1.5;font-weight:700;text-align:left;margin-top:8px;color:var(--violet)">${escH(lastA.ask)}</div>` : ''}
       </div>
       ${busyHtml}
     </div>
@@ -20951,7 +20745,7 @@ function screenTalk() {
     : ((cl) => `<div style="display:flex;justify-content:flex-end"><div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r-row) var(--r-row) var(--r-row) 4px;padding:9px 13px;max-width:80%">
         <span class="en" data-tbub="1" dir="ltr" style="display:block;font-size:14.5px;font-weight:800">${escH(cl.say)}</span>
         ${cl.ask ? `<span class="en" dir="ltr" style="display:block;font-size:13.5px;font-weight:700;margin-top:4px;color:var(--violet)">${escH(cl.ask)}</span>` : ''}
-      </div></div>`)({ say: talkSayRender(m.say || m.content || ''), ask: talkAskRender(m.ask || '', m) });
+      </div></div>`)({ say: String(m.say || m.content || ''), ask: String(m.ask || '') });
   return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
     ${head}
     ${TALK.call ? callBar() : ''}
@@ -21653,10 +21447,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.813';
+const APP_VER = '5.815';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c2c1dc56';
+const BUILD_SHA = '3e0c50a2';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -26300,11 +26094,13 @@ function gzMatchTypeBoard(words) {
     { id: 'groq', kind: 'keyed', model: 'openai/gpt-oss-120b', url: 'https://api.groq.com/openai/v1/chat/completions', style: 'openai' },
     { id: 'gemini', kind: 'keyed', model: 'gemini-3.5-flash-lite', alt: 'gemini-3.8-flash', style: 'gemini' },
     { id: 'openrouter', kind: 'keyed', style: 'openrouter', url: 'https://openrouter.ai/api/v1/chat/completions' },
-    { id: 'apisfreellm', kind: 'keyless', model: 'free-ai', url: 'https://api.apisfreellm.com/v1/chat/completions', style: 'openai' },
     { id: 'apiaifree', kind: 'keyless', model: 'free-ai', url: 'https://api.apiaifree.com/v1/chat/completions', style: 'openai' },
-    { id: 'freeai', kind: 'keyless', model: 'auto', url: 'https://api.free.ai/v1/chat/completions', style: 'openai' }
+    { id: 'freeai', kind: 'keyless', model: 'auto', url: 'https://api.free.ai/v1/chat/completions', style: 'openai' },
+    /* b562: apisfreellm بيفشل بانتظام — آخر القائمة، وموجود زي ما المستخدم طلب */
+    { id: 'apisfreellm', kind: 'keyless', model: 'free-ai', url: 'https://api.apisfreellm.com/v1/chat/completions', style: 'openai' }
   ];
-  var TIMEOUT_MS = 9000;   /* b319: ١٥ ثانية كانت بتخلي أول مزوّد بطيء يعلّق الطالب */
+  var TIMEOUT_MS = 12000;  /* b562: مهلة صارمة لكل مزوّد — بعدها بننتقل للي بعده فورًا */
+  function dbg(tag, obj) { try { if (window && (window.__a1dbg === 1 || /[?&]dbg=1\b/.test(String(location.search || '')))) console.log('%c[A1·' + tag + ']', 'color:#5B4BE0;font-weight:900', obj); } catch (e) {} }
   var GAP_MS = 1000;
   var RETRY_ON = { 429: 1, 502: 1, 503: 1 };
   var MAX_STRIKES = 3;
@@ -26366,7 +26162,7 @@ function gzMatchTypeBoard(words) {
     if (!orIds) orIds = cachedOr() || [];
     return orIds[0] || null;
   }
-  function buildRequest(p, key, messages, userText) {
+  function buildRequest(p, key, messages, userText, opts) {
     if (p.style === 'gemini') {
       return {
         url: 'https://generativelanguage.googleapis.com/v1beta/models/' + p.model + ':generateContent',
@@ -26383,7 +26179,14 @@ function gzMatchTypeBoard(words) {
     if (key) headers.Authorization = 'Bearer ' + key;
     if (p.style === 'openrouter') { headers['HTTP-Referer'] = location.origin; headers['X-Title'] = 'A1 Coach'; }
     var model = p.style === 'openrouter' ? orModel() : p.model;
-    return { url: p.url, headers: headers, body: { model: model, messages: messages, max_tokens: p.id === 'freeai' ? 500 : 400 } };
+    var body = { model: model, messages: messages, max_tokens: p.id === 'freeai' ? 500 : 400 };
+    /* b560: Structured Outputs — المزوّد المتوافق مع OpenAI (Groq وغيره) بيضمن الـschema */
+    if (opts && opts.jsonSchema) {
+      body.response_format = { type: 'json_schema', json_schema: { name: String(opts.schemaName || 'reply'), strict: true, schema: opts.jsonSchema } };
+    } else if (opts && opts.json) {
+      body.response_format = { type: 'json_object' };
+    }
+    return { url: p.url, headers: headers, body: body };
   }
   function extractText(p, data) {
     if (p.style === 'gemini') {
@@ -26392,8 +26195,8 @@ function gzMatchTypeBoard(words) {
     }
     return (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
   }
-  function askProvider(p, key, messages) {
-    var req = buildRequest(p, key, messages, '');
+  function askProvider(p, key, messages, opts) {
+    var req = buildRequest(p, key, messages, '', opts);
     return waitGap().then(function () {
       return withTimeout(function (sig) {
         return fetch(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify(req.body), signal: sig });
@@ -26415,7 +26218,7 @@ function gzMatchTypeBoard(words) {
     });
   }
   /* بيرجع {ok, text, provider} — أو {ok:false} بعد ما السلسلة كلها تفشل */
-  function ask(messages) {
+  function ask(messages, opts) {
     return enqueue(function () {
       var keys = getKeys();
       var order = chain.slice();
@@ -26435,10 +26238,11 @@ function gzMatchTypeBoard(words) {
         return attempt(p, key);
       }
       function attempt(p, key) {
-        return askProvider(p, key, messages).then(function (text) {
+        return askProvider(p, key, messages, opts).then(function (text) {
           strikes[p.id] = 0;
           return { ok: true, text: text, provider: p.id };
         }, function (e) {
+          dbg('coach.fail', { provider: p.id, status: (e && e.status) || 0, reason: String((e && e.message) || e) });
           var retryable = RETRY_ON[e.status] || e.message === 'bad-shape' || e.message === 'bad-envelope';
           if (!retryable) return failed(p, e);
           var backoff = e.retryAfter && e.retryAfter <= 5 ? e.retryAfter * 1000 : 1500;
@@ -26464,7 +26268,7 @@ function gzMatchTypeBoard(words) {
     var clean = (msgs || []).slice(-8).map(function (m) {
       return { role: m.role === 'assistant' ? 'assistant' : (m.role === 'system' ? 'system' : 'user'), content: redact(m.content) };
     });
-    return ask(clean);
+    return ask(clean, opt);
   }
   window.CoachChain = {
     ask: ask,
