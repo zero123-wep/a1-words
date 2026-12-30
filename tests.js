@@ -1395,7 +1395,8 @@ check('b465: كل راوت في التطبيق بيطلّع فوتر واحد �
     .map((m) => ({ name: m[1], expr: m[2] }));
   assert(table.length >= 20, 'جدول الراوتس مش مقروء: ' + table.length);
   /* شاشات مش صفحات: عارضة كروت/لعبة ملى الشاشة — مفيش فوتر فيها بقرار */
-  const NO_FOOT = new Set(['sentunit', 'sentview', 'game', 'genstory']);
+  /* b476: تصميم 5.774 — الرئيسية/المهارات/الكلمات من غير فوتر (النسخة في الإعدادات) */
+  const NO_FOOT = new Set(['sentunit', 'sentview', 'game', 'genstory', 'home', 'skills', 'words']);
   const seen = new Set();
   const bad = [];
   let checked = 0;
@@ -1413,7 +1414,8 @@ check('b465: كل راوت في التطبيق بيطلّع فوتر واحد �
       const rawFoots = (body.match(/<footer/g) || []).length;
       const verLits = (body.match(/·\s*النسخة/g) || []).length;
       checked++;
-      if (NO_FOOT.has(r.name)) {
+      /* screenTopic (راوت words) شاشة موضوع وليها فوترها — الاستثناء على الشاشات التلاتة بس */
+      if (NO_FOOT.has(r.name) && fn !== 'screenTopic') {
         if (foots + rawFoots > 0) bad.push(fn + ' (' + r.name + '): فوتر في شاشة ملى الشاشة');
         return;
       }
@@ -2602,12 +2604,12 @@ check('b31: ٤٥ وحدة × ٥+ جمل = 426 جملة، ومفيش جملة ن�
   assert(n >= 450, 'عدد الجمل نزل: ' + n);
   return '45 وحدة · ' + n + ' جملة · ids فريدة';
 });
-check('b151: ٦ تابات بالظبط — والجمل والمراجعة راوتس شغالة مش تابات', () => {
+check('b151: ٥ تابات بالظبط (هوية 5.774) — والجمل والمراجعة راوتس شغالة مش تابات', () => {
   const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const nav = src.slice(src.indexOf('const NAV = ['), src.indexOf('];', src.indexOf('const NAV = [')) + 2);
   const keys = (nav.match(/\['(\w+)'/g) || []).map((x) => x.replace(/[^a-z]/g, ''));
-  assert(keys.length === 6, 'عدد التابات ' + keys.length + ': ' + keys.join(','));
-  assert(keys.join(',') === 'home,skills,words,play,talk,progress', 'الترتيب غلط: ' + keys.join(','));
+  assert(keys.length === 5, 'عدد التابات ' + keys.length + ': ' + keys.join(','));
+  assert(keys.join(',') === 'home,talk,words,play,progress', 'الترتيب غلط: ' + keys.join(','));
   assert(!/\['sent'/.test(nav) && !/\['book'/.test(nav), 'لسه الجمل/المراجعة تابات');
   assert(src.indexOf("route.name === 'sent'") > 0 && src.indexOf("route.name === 'book'") > 0, 'راوت الجمل أو المراجعة اتشال');
   assert(src.indexOf('screenSent') > 0 && src.indexOf('screenSentUnit') > 0, 'شاشات الجمل مش موجودة');
@@ -5236,7 +5238,8 @@ check('b179: شاشة الكلمات فيها بحث + المواضيع أزرا
   const f = APP_SRC.slice(APP_SRC.indexOf('function screenWords('), APP_SRC.indexOf('function wSearchRun('));
   assert(/id="wSearch"/.test(f), 'مفيش خانة بحث');
   assert(/id="wRes"/.test(f), 'مفيش حاوية نتايج');
-  assert(/<button type="button" class="idcard[^"]*" data-topic=/.test(f), 'كارت الموضوع لسه div');
+  /* b476: الكلمات بقت صفوف كلمات (data-word) مش كروت مواضيع */
+  assert(/class="wrow2" data-word=/.test(f), 'صف الكلمة مش موجود');
   assert(!/<div class="[^"]*idcard[^"]*" data-topic=/.test(f), 'لسه فيه div للموضوع');
   const w = APP_SRC.slice(APP_SRC.indexOf('function wSearchRun('), APP_SRC.indexOf('function rowHtml('));
   /* b345: العقد الجديد — البحث بيغطي كل الـ١٤٩٩ كلمة (WORDS + كلمات من الصفر) وبيطبّع العربي قبل المقارنة */

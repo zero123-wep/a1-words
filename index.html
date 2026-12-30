@@ -2488,6 +2488,257 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 #app .lfscr > *{flex:none}
 #app .lffill{display:none!important}
 #app .a2w .w3thead{font-size:var(--id-sub);font-weight:800;color:var(--ink)}
+
+/* ===== b475: هوية الواجهة الجديدة (المرجع: صورة المستخدم — ٧ شاشات) =====
+   كل حاجة من التوكنز دي. مفيش رقم مكتوب بالإيد في أي كلاس تحت. */
+:root{
+  --ui-violet:#6152CE; --ui-violet-2:#7C6CE6; --ui-violet-soft:#EEECFC; --ui-violet-line:#DAD5F7;
+  --ui-ink:#1B1830; --ui-muted:#7C7893; --ui-line:#ECEAF4; --ui-bg:#F7F7FC; --ui-card:#FFFFFF;
+  --ui-mint:#2FA98C; --ui-mint-soft:#E6F6F1; --ui-amber:#E39A21; --ui-amber-soft:#FDF2DF;
+  --ui-rose:#D9577A; --ui-rose-soft:#FCE9EF; --ui-sky:#4A86D8; --ui-sky-soft:#E8F1FC;
+  --ui-shadow:0 10px 24px -20px rgba(38,30,90,.45), 0 1px 2px rgba(38,30,90,.05);
+  --ui-r-sm:12px; --ui-r:16px; --ui-r-lg:22px; --ui-r-pill:999px;
+  --ui-fs-xs:14px; --ui-fs-sm:15px; --ui-fs-md:17px; --ui-fs-lg:20px; --ui-fs-xl:34px;
+  --ui-s1:8px; --ui-s2:12px; --ui-s3:16px; --ui-s4:20px; --ui-s5:32px;
+  --ui-nav:76px;
+}
+/* الشاشات التلاتة (الرئيسية · المهارات · الكلمات) — الشغل القديم شغال تحتها */
+#app .ui{background:var(--ui-bg);padding-bottom:calc(var(--ui-nav) + var(--ui-s3))}
+#app .ui .card,#app .ui .tile,#app .ui .idcard,#app .ui .today,#app .ui .plan,#app .ui .duo-card,#app .ui .hero{
+  background:var(--ui-card);border:1px solid var(--ui-line);border-radius:var(--ui-r-lg);box-shadow:var(--ui-shadow)}
+#app .ui .sec-head b,#app .ui .today .tt,#app .ui .plan-head b{font-size:var(--ui-fs-lg);color:var(--ui-ink)}
+#app .ui .sec-head span,#app .ui .today .ts,#app .ui .plan-sub,#app .ui .idmeta,#app .ui .duo-card span{font-size:var(--ui-fs-xs);color:var(--ui-muted)}
+#app .ui .hero{border-radius:var(--ui-r-lg);background:linear-gradient(160deg,#FFFFFF,#F3F1FE 70%)}
+#app .ui .hero h1{font-size:var(--ui-fs-xl);color:var(--ui-ink)}
+#app .ui .hero .evi{color:var(--ui-muted);font-size:var(--ui-fs-xs);line-height:1.6}
+#app .ui .hero .evi svg{opacity:.7}
+#app .ui .hero .eyebrow{font-size:var(--ui-fs-xs);color:var(--ui-violet);background:var(--ui-violet-soft);border-radius:var(--ui-r-pill);padding:6px 12px;display:inline-block}
+#app .ui .btn-white{background:var(--ui-violet);color:#fff;border-radius:var(--ui-r);min-height:52px;font-size:var(--ui-fs-md);font-weight:800}
+#app .ui .grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--ui-s2)}
+#app .ui .tile{padding:var(--ui-s3)!important;gap:var(--ui-s1)}
+#app .ui .tile .ico,#app .ui .tico{width:40px;height:40px;min-width:40px;border-radius:var(--ui-r-sm);display:flex;align-items:center;justify-content:center;
+  background:var(--ui-violet-soft);color:var(--ui-violet)}
+#app .ui .tile.mint .ico,#app .ui .tico.mint{background:var(--ui-mint-soft);color:var(--ui-mint)}
+#app .ui .tile.amber .ico,#app .ui .tico.amber{background:var(--ui-amber-soft);color:var(--ui-amber)}
+#app .ui .tile.rose .ico,#app .ui .tico.rose{background:var(--ui-rose-soft);color:var(--ui-rose)}
+#app .ui .tile.sky .ico,#app .ui .tico.sky{background:var(--ui-sky-soft);color:var(--ui-sky)}
+#app .ui .tile b{font-size:var(--ui-fs-sm);color:var(--ui-ink)}
+#app .ui .tile .sub,#app .ui .tile span{font-size:var(--ui-fs-xs);color:var(--ui-muted);line-height:1.6}
+#app .ui .bar{height:6px;border-radius:var(--ui-r-pill);background:var(--ui-violet-soft)}
+#app .ui .bar i{background:var(--ui-violet);border-radius:var(--ui-r-pill)}
+#app .ui .idh1{font-size:var(--ui-fs-xl);color:var(--ui-ink)}
+#app .ui .idsub{font-size:var(--ui-fs-md);color:var(--ui-muted)}
+#app .ui .idcard{padding:var(--ui-s3)!important;border-radius:var(--ui-r)}
+#app .ui .idcard.compact{min-height:72px}
+#app .ui .idring{background:var(--ui-violet-soft);border-color:var(--ui-violet-line);color:var(--ui-violet)}
+#app .ui .idbar{height:6px;background:var(--ui-violet-soft)}
+#app .ui .idbar i{background:var(--ui-violet)}
+#app .ui .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--ui-s2)}
+#app .ui .cgrid .card{flex-direction:column!important;align-items:flex-start!important;text-align:right!important;padding:var(--ui-s3)!important;gap:var(--ui-s1)!important;border-radius:var(--ui-r)!important}
+#app .ui .cgrid .card > span{width:100%}
+#app .ui .cgrid .card .wico{width:40px;height:40px;border-radius:var(--ui-r-sm);background:var(--ui-violet-soft);color:var(--ui-violet);display:flex;align-items:center;justify-content:center}
+#app .ui .cgrid .card b{font-size:var(--ui-fs-sm);line-height:1.5}
+#app .ui .cgrid .card .kbd{font-size:var(--ui-fs-xs);line-height:1.6}
+#app .ui .cgrid .card > svg:last-child{display:none}
+#app .ui .cgrid .card .wbar{width:100%}
+/* بار التنقّل المشترك */
+.nav{background:var(--ui-bg);border-top:1px solid var(--ui-line);box-shadow:0 -6px 20px rgba(38,30,90,.06);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.nav .inner{background:var(--ui-card);border:1px solid var(--ui-line);border-radius:var(--ui-r-lg);padding:6px;gap:2px;box-shadow:var(--ui-shadow)}
+.nav button{font-size:var(--ui-fs-xs);color:var(--ui-muted);border-radius:var(--ui-r);min-height:52px;gap:3px}
+.nav button svg{width:20px;height:20px;opacity:.9}
+.nav button.on{color:var(--ui-violet);background:var(--ui-violet-soft);box-shadow:none}
+
+/* b476: لغة التصميم النهائية (5.774) — كارت أبيض بلا حدود، أيقونة مربع 36، بار 6px، زرار دايرة بنفسجي */
+:root{
+  --ui-card-r:18px; --ui-icon:36px; --ui-icon-r:10px; --ui-play:36px; --ui-bar:6px; --ui-ring:76px;
+  --ui-pad:16px; --ui-gap:12px; --ui-tabline:2px;
+}
+#app .ui .card,#app .ui .tile,#app .ui .idcard,#app .ui .duo-card,#app .ui .today,#app .ui .plan{
+  background:var(--ui-card);border:0;border-radius:var(--ui-card-r);box-shadow:0 6px 18px -14px rgba(38,30,90,.5)}
+#app .ui .tile{padding:var(--ui-pad)!important;gap:var(--ui-s1)!important}
+#app .ui .tile .ico,#app .ui .cgrid .card .wico{width:var(--ui-icon);height:var(--ui-icon);min-width:var(--ui-icon);border-radius:var(--ui-icon-r);
+  background:var(--ui-violet-soft);color:var(--ui-violet);display:flex;align-items:center;justify-content:center}
+#app .ui .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--ui-gap)}
+#app .ui .cgrid .card{flex-direction:column!important;align-items:flex-start!important;text-align:right!important;
+  padding:var(--ui-pad)!important;padding-bottom:calc(var(--ui-pad) + 44px)!important;min-height:150px!important;gap:var(--ui-s1)!important;border-radius:var(--ui-card-r)!important;position:relative}
+#app .ui .cgrid .card > span{width:100%}
+#app .ui .cgrid .card > svg:last-child{display:none}
+#app .ui .cgrid .card .wbar,#app .ui .cgrid .card .wbar i{height:var(--ui-bar)!important;border-radius:var(--ui-pill,999px)!important}
+#app .ui .cgrid .card .wbar{background:#EDECF4!important;width:100%;margin:var(--ui-s1) 0 0!important;display:block}
+#app .ui .cgrid .card .wbar i{background:var(--ui-violet)!important;display:block}
+#app .ui .cgrid .card::after{content:'';position:absolute;left:var(--ui-pad);bottom:var(--ui-pad);width:var(--ui-play);height:var(--ui-play);
+  border-radius:50%;background:var(--ui-violet);
+  clip-path:polygon(0 0,0 100%,100% 50%);transform:scale(.55);transform-origin:50% 50%}
+#app .ui .cgrid .card::before{content:'';position:absolute;left:var(--ui-pad);bottom:var(--ui-pad);width:var(--ui-play);height:var(--ui-play);
+  border-radius:50%;background:var(--ui-violet);opacity:1}
+#app .ui .cgrid .card > *{position:relative;z-index:1}
+#app .ui .cgrid .card::after{background:#fff;z-index:2}
+/* الكلمات: سجمنتد + بحث + صفوف */
+#app .ui .wseg{margin-top:var(--ui-s4)}
+#app .ui .wseg .kj,#app .ui .wseg > div{background:#ECEBF3;border-radius:var(--ui-r);padding:4px;display:flex;gap:4px}
+#app .ui .wseg button{flex:1;border:0;background:transparent;border-radius:var(--ui-r-sm);min-height:44px;font-family:inherit;
+  font-size:var(--ui-fs-sm);font-weight:800;color:var(--ui-muted)}
+#app .ui .wseg button.on{background:var(--ui-violet);color:#fff}
+#app .ui .wsearchwrap{position:relative;display:block}
+#app .ui .wsearchico{position:absolute;left:16px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none}
+#app .ui .wsearch{padding-left:44px!important}
+#app .ui .wsearch{margin-top:var(--ui-s2);height:52px;border-radius:var(--ui-r)!important;border:1px solid var(--ui-line)!important;background:#fff!important;font-size:var(--ui-fs-sm)!important}
+#app .ui .wlist{margin-top:var(--ui-s3);background:transparent}
+#app .ui .wrow2{display:flex;align-items:center;gap:var(--ui-s3);width:100%;padding:var(--ui-s2) 0;border:0;background:transparent;
+  border-bottom:1px solid var(--ui-line);font-family:inherit;color:var(--ui-ink);text-align:right;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 68px}
+#app .ui .wrow2 .wtx{flex:1;min-width:0}
+#app .ui .wrow2 .wen{display:block;font-size:var(--ui-fs-md);font-weight:800;line-height:1.4}
+#app .ui .wrow2 .war{display:block;font-size:var(--ui-fs-xs);color:var(--ui-muted);margin-top:2px;line-height:1.5}
+#app .ui .wrow2 .wimg{width:44px;height:44px;min-width:44px;border-radius:50%;overflow:hidden;background:var(--ui-violet-soft);display:flex;align-items:center;justify-content:center}
+#app .ui .wrow2 .wimg img{width:100%;height:100%;object-fit:cover;display:block}
+/* البار السفلي: ٥ تابات + خط ٢px فوق النشط */
+.nav .inner{padding:4px 6px}
+.nav button{min-height:56px;gap:2px;position:relative}
+.nav button.on{background:transparent!important;box-shadow:none!important;color:var(--ui-violet)!important}
+.nav button.on::before{content:'';position:absolute;top:-4px;left:12px;right:12px;height:var(--ui-tabline);border-radius:var(--ui-tabline);background:var(--ui-violet)}
+
+/* b477: كارت الرئيسية الكبير — دايرة تقدّم ٧٦px سميكة بأيقونة كتاب */
+#app .ui .hero2{display:flex;align-items:center;gap:var(--ui-s3);background:var(--ui-card);border-radius:var(--ui-card-r);
+  box-shadow:0 6px 18px -14px rgba(38,30,90,.5);padding:var(--ui-s4);margin-top:var(--ui-s4)}
+#app .ui .hero2-ring{position:relative;width:var(--ui-ring);height:var(--ui-ring);min-width:var(--ui-ring)}
+#app .ui .hero2-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ui-violet)}
+#app .ui .hero2-n{font-size:var(--ui-fs-lg);font-weight:800;color:var(--ui-ink)}
+#app .ui .hero2-s{font-size:var(--ui-fs-xs);color:var(--ui-muted);margin-top:4px;line-height:1.6}
+.nav button.on,.nav button.on:active{background:transparent!important;box-shadow:none!important}
+
+/* b478: التاب النشط = أيقونة بنفسجي + خط ٢px فوقها بس (مفيش دايرة ورا الأيقونة) */
+#nav button.on:before,#nav button.on:after{display:none!important}
+.nav button.on{background:transparent!important}
+.nav button.on span{color:var(--ui-violet)}
+.nav button.on svg{color:var(--ui-violet);opacity:1}
+
+/* b479: كل حاجة متراصة يمين — أيقونة جنب العنوان، شيبس، «ابدأ ▶» */
+#app .ui .tile{display:block!important;text-align:right!important;position:relative;padding:var(--ui-pad)!important}
+#app .ui .tile .trow{display:flex;align-items:center;justify-content:flex-start;gap:var(--ui-s1);flex-direction:row}
+#app .ui .tile .trow .nm{font-size:var(--ui-fs-md);font-weight:800;color:var(--ui-ink);line-height:1.4}
+#app .ui .tile .trow .ico{width:var(--ui-icon);height:var(--ui-icon);min-width:var(--ui-icon);border-radius:var(--ui-icon-r);
+  background:var(--ui-violet-soft);color:var(--ui-violet);display:flex;align-items:center;justify-content:center}
+#app .ui .tile.mint .trow .ico{background:var(--ui-mint-soft);color:var(--ui-mint)}
+#app .ui .tile.amber .trow .ico{background:var(--ui-amber-soft);color:var(--ui-amber)}
+#app .ui .tile.rose .trow .ico{background:var(--ui-rose-soft);color:var(--ui-rose)}
+#app .ui .tile.sky .trow .ico{background:var(--ui-sky-soft);color:var(--ui-sky)}
+#app .ui .tile .chip-mini{display:inline-block;margin-top:var(--ui-s1);padding:4px 10px;border-radius:var(--ui-r-pill);
+  background:var(--ui-mint-soft);color:#1F7A63;font-size:var(--ui-fs-xs);font-weight:700;line-height:1.5;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .ui .tile .act{display:flex;align-items:center;gap:6px;margin-top:var(--ui-s2);font-size:var(--ui-fs-sm);font-weight:800;color:var(--ui-violet)}
+#app .ui .tile .act .tri{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--ui-violet)}
+#app .ui .tile::before,#app .ui .tile::after{display:none!important}
+/* صفوف عريضة: خطة A1 / العب / محادثة */
+#app .ui .uirow{display:flex;align-items:center;gap:var(--ui-s2);width:100%;background:var(--ui-card);border:0;
+  border-radius:var(--ui-card-r);box-shadow:0 6px 18px -14px rgba(38,30,90,.5);padding:var(--ui-pad);margin-top:var(--ui-gap);
+  font-family:inherit;color:var(--ui-ink);text-align:right;cursor:pointer}
+#app .ui .uirow-ic{width:var(--ui-icon);height:var(--ui-icon);min-width:var(--ui-icon);border-radius:var(--ui-icon-r);
+  background:var(--ui-violet-soft);color:var(--ui-violet);display:flex;align-items:center;justify-content:center}
+#app .ui .uirow-tx{flex:1;min-width:0;text-align:right}
+#app .ui .uirow-tx b{display:block;font-size:var(--ui-fs-md);font-weight:800;line-height:1.4}
+#app .ui .uirow-tx span{display:block;font-size:var(--ui-fs-xs);color:var(--ui-muted);margin-top:2px;line-height:1.5}
+#app .ui .uirow-bar{display:block;height:var(--ui-bar);border-radius:var(--ui-r-pill);background:#EDECF4;margin-top:var(--ui-s1)}
+#app .ui .uirow-bar i{display:block;height:var(--ui-bar);border-radius:var(--ui-r-pill);background:var(--ui-violet)}
+#app .ui .uirow-chev{color:var(--ui-muted);opacity:.6;display:flex;transform:scaleX(-1)}
+/* الكلمات: دايرة باستيل + فاصل بهامش + حد للبحث */
+#app .ui .wrow2{margin:0 var(--ui-s3);padding:var(--ui-s2) 0;border-bottom:1px solid var(--ui-line)}
+#app .ui .wrow2 .wimg{background:#EFECFF}
+#app .ui .wrow2:nth-child(4n+1) .wimg{background:#FCE9EF}
+#app .ui .wrow2:nth-child(4n+2) .wimg{background:#FDF2DF}
+#app .ui .wrow2:nth-child(4n+3) .wimg{background:#E6F6F1}
+#app .ui .wsearch{border:1px solid #E3E1EE!important;background:#fff!important}
+
+/* b479: كارت التقدم الأفقي (زي المرجع): دايرة الرسم يمين، عنوان، بار رفيع، سطر صغير، ‹ شمال */
+#app .ui .pcard{display:flex;align-items:center;gap:var(--ui-s2);width:100%;background:var(--ui-card);border:0;
+  border-radius:var(--ui-card-r);box-shadow:0 6px 18px -14px rgba(38,30,90,.5);padding:var(--ui-pad);margin-top:var(--ui-s2);
+  font-family:inherit;text-align:right;cursor:pointer}
+#app .ui .pcard-ring{width:56px;height:56px;min-width:56px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#app .ui .pcard-ring i{width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:var(--ui-fs-xs);font-weight:800;color:var(--ui-violet)}
+#app .ui .pcard-tx{flex:1;min-width:0}
+#app .ui .pcard-tx b{display:block;font-size:var(--ui-fs-md);font-weight:800;color:var(--ui-ink);line-height:1.4}
+#app .ui .pcard-bar{display:block;height:var(--ui-bar);border-radius:var(--ui-r-pill);background:#EDECF4;margin-top:var(--ui-s1)}
+#app .ui .pcard-bar i{display:block;height:var(--ui-bar);border-radius:var(--ui-r-pill);background:var(--ui-violet)}
+#app .ui .pcard-sm{display:block;font-size:var(--ui-fs-xs);color:var(--ui-muted);margin-top:4px;line-height:1.5}
+#app .ui .pcard-chev{color:var(--ui-muted);opacity:.6;display:flex;transform:scaleX(-1)}
+/* كروت المسارات: كله يمين */
+#app .ui .cgrid .card{text-align:right!important;align-items:flex-start!important}
+#app .ui .cgrid .card b,#app .ui .cgrid .card .nm{text-align:right}
+#app .ui .cgrid .card .mt{text-align:right;font-size:var(--ui-fs-xs);color:var(--ui-muted);line-height:1.5}
+/* الشيبس سطر واحد مقطوع */
+#app .ui .tile .chip-mini{display:inline-block!important;width:auto!important;max-width:100%!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* b479: أيقونة المسار جنب العنوان في نفس السطر */
+#app .ui .cgrid .card{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:start!important;
+  column-gap:var(--ui-s1)!important;row-gap:0!important;text-align:right!important}
+#app .ui .cgrid .card > .wico{grid-column:1;grid-row:1;margin-top:2px}
+#app .ui .cgrid .card > span:not(.wico){grid-column:2;grid-row:1;min-width:0}
+#app .ui .cgrid .card > svg{display:none!important}
+#app .ui .pcard-tx b,#app .ui .pcard-sm{text-align:right!important}
+
+/* b479: سطر صغير واحد للكارت — مقطوع بنقط */
+#app .ui .cgrid .card .kbd{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#app .ui .pcard-ring i{font-size:11px}
+
+/* b479: شيبس سطر واحد مقطوع (نسخة نهائية) */
+.tile .chip-mini,#app .ui .tile b.chip-mini{display:inline-block!important;width:auto!important;max-width:100%!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin-top:6px!important;
+  padding:4px 10px!important;border-radius:var(--ui-r-pill)!important;background:#E6F6F1!important;color:#1F7A63!important;
+  font-size:12px!important;font-weight:700!important;line-height:1.6!important;text-align:right!important;box-sizing:border-box!important}
+
+/* b479: دايرة باستيل حوالين صورة الكلمة + فاصل بهامش + خط فوق التاب النشط */
+#app .ui .wrow2{width:auto!important;align-self:stretch!important;margin:0 var(--ui-s3)!important;border-bottom:1px solid var(--ui-line)!important}
+#app .ui .wrow2 .wimg{padding:5px!important;box-sizing:border-box!important;overflow:hidden!important;border-radius:50%!important}
+#app .ui .wrow2 .wimg img{width:100%!important;height:100%!important;object-fit:contain!important;border-radius:50%!important}
+#app .ui .wrow2:last-child{border-bottom:0!important}
+#app .ui .nav button{position:relative}
+#app .ui .nav button.on::before{content:''!important;position:absolute!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;
+  width:26px!important;height:2px!important;border-radius:2px!important;background:var(--ui-violet)!important;display:block!important;opacity:1!important}
+
+/* b479: صفوف الكلمات بعرض كامل + فاصل داخلي بهامش */
+#app .ui .wrow2{width:100%!important;align-self:stretch!important;margin:0!important;padding:var(--ui-s2) var(--ui-s3)!important;
+  border-bottom:0!important;position:relative!important;box-sizing:border-box!important}
+#app .ui .wrow2::after{content:'';position:absolute;left:var(--ui-s3);right:var(--ui-s3);bottom:0;height:1px;background:var(--ui-line);display:block}
+#app .ui .wrow2:last-child::after{display:none}
+
+/* b479: خط بنفسجي 2px فوق التاب النشط (الناف بار بره شاشة الـ.ui) */
+#nav button.on::before{content:''!important;position:absolute!important;top:0!important;left:50%!important;
+  transform:translateX(-50%)!important;width:26px!important;height:2px!important;border-radius:2px!important;
+  background:var(--violet)!important;display:block!important;opacity:1!important;z-index:3!important}
+#nav button{position:relative}
+
+/* b480: من غير أي قص — سطرين كاملين + ارتفاع متساوي */
+#app .ui .tile .chip-mini,#app .ui .tile b.chip-mini{white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;display:inline-block!important;width:auto!important;max-width:100%!important;
+  line-height:1.5!important;padding:4px 10px!important;text-align:right!important}
+#app .ui .cgrid .card .kbd,#app .ui .cgrid .card .kbd2{white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;display:block!important;line-height:1.5!important;text-align:right!important;color:var(--ui-muted)!important}
+#app .ui .grid,#app .ui .cgrid{align-items:stretch!important}
+#app .ui .grid .tile,#app .ui .cgrid .card{height:100%!important;display:flex!important;flex-direction:column!important}
+#app .ui .grid .tile .act{margin-top:auto!important}
+#app .ui .cgrid .card{min-height:150px!important}
+#app .ui .cgrid .card::before{left:50%!important;margin-left:calc(var(--ui-play) / -2)!important;transform:none!important}
+#app .ui .cgrid .card::after{left:50%!important;margin-left:calc(var(--ui-play) / -2)!important;transform:scale(.55)!important;transform-origin:50% 50%!important}
+/* شيبسين فوق على اليمين */
+#app .ui .top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+#app .ui .top .chips2{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important}
+#app .ui .chip-cal{display:flex!important;align-items:center!important;gap:6px!important;padding:8px 12px!important;
+  border-radius:var(--ui-r-pill)!important;background:var(--ui-violet-soft,#EFECFF)!important;color:var(--ui-violet,#6152CE)!important;
+  font-size:14px!important;font-weight:700!important;line-height:1.4!important;white-space:nowrap!important}
+/* الكارت الكبير: النص يمين في عموده + أيقونة الكتاب باينة */
+#app .ui .hero2 .hero2-tx{text-align:right!important;align-items:flex-end!important}
+#app .ui .hero2 .hero2-n,#app .ui .hero2 .hero2-s{text-align:right!important}
+#app .ui .hero2 .hero2-ic{color:var(--ui-violet,#6152CE)!important;opacity:1!important}
+/* العدسة على اليمين */
+#app .ui .wsearchico{left:auto!important;right:16px!important}
+#app .ui .wsearch{padding-left:16px!important;padding-right:44px!important}
+/* أول حرف للكلمات اللي ملهاش صورة */
+#app .ui .wimg .wlt{font-size:19px!important;font-weight:800!important;color:var(--ui-violet,#6152CE)!important;line-height:1!important}
+
+/* b480b: الشيبس يحضن نصه ويقعد يمين + أيقونة الكتاب بنفسجي واضح */
+#app .ui .tile .chip-mini,#app .ui .tile b.chip-mini{align-self:flex-start!important;width:auto!important;flex:0 0 auto!important}
+#app .ui .hero2 .hero2-ic,#app .ui .hero2 .hero2-ic svg{color:var(--ui-violet,#6152CE)!important;stroke:var(--ui-violet,#6152CE)!important;opacity:1!important}
 </style>
 </head>
 <body>
@@ -2495,7 +2746,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=13927a8e"></script>
-<script src="./app.bundle.js?v=13927a8e"></script>
+<script src="./data.js?v=85530ff6"></script>
+<script src="./app.bundle.js?v=85530ff6"></script>
 </body>
 </html>
