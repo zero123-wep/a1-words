@@ -173,7 +173,7 @@ input::placeholder,textarea::placeholder{unicode-bidi:plaintext}
 .btn.ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
 .btn.full{width:100%;display:block}
 /* b303: أرقام الـchips أكبر من الليبل — كان فيه ٤ أحجام في نفس العائلة */
-.chip b,.chip .n{font-size:13px!important;font-weight:800}
+.chip b,.chip .n{font-size:14px!important;font-weight:800}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:7px 12px;font-size:14px!important;font-weight:800;
   background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
 .pill-grad{background:linear-gradient(135deg,var(--tint-violet),var(--tint-mint));color:var(--on-violet);border-color:var(--tint-violet-line)}
@@ -2470,6 +2470,12 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 #app .a2w #w3cta{margin-top:var(--id-space-1)}
 #app .a2w #wGrid.w3cards{margin-top:var(--id-space-3)}
 #app .a2w .w3tools{margin-top:var(--id-space-3);padding-top:var(--id-space-3);border-top:1px solid var(--line)}
+/* b470: صفوف العنوان/العدد لازم تتقرأ من اليمين — كانت الحاوية لاتينية فالعنوان بيقع شمال */
+#app .screen .between,#app .screen .head,#app .screen .sec{direction:rtl}
+/* b471: شاشة lflow كانت بتحبس المحتوى في ارتفاع شاشة فالفوتر يركب عليه */
+#app .lfscr{display:block!important;height:auto;min-height:0;overflow:visible}
+#app .lfscr > *{flex:none}
+#app .lffill{display:none!important}
 #app .a2w .w3thead{font-size:var(--id-sub);font-weight:800;color:var(--ink)}
 </style>
 </head>

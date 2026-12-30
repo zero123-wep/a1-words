@@ -2971,6 +2971,101 @@ function a2FontFloor(root) {
     return n;
   } catch (e) { return 0; }
 }
+
+/* b469: الهوية الموحّدة على باقي الشاشات — فوتر واحد من الهيلبر + عنوان/سطر + أرضية ١٤px + أرضية مسافات ١٦px.
+   مفيش تصميم جديد هنا: نفس بلوك الهوية اللي في head.html (--id-* و .id*) بيتطبق على الشاشات اللي لسه. */
+const ID_DONE_ROUTES = { home: 1, progress: 1, words: 1, topic: 1, word: 1, sent: 1, notfound: 1 };
+const ID_NO_FOOT = { sentunit: 1, sentview: 1, game: 1, genstory: 1 };
+function idPass(root) {
+  try {
+    const host = (root && root.querySelector) ? root : document;
+    const rn = (typeof route !== 'undefined' && route && route.name) ? String(route.name) : '';
+    if (ID_DONE_ROUTES[rn]) return 0;
+    const scr = host.querySelector ? (host.querySelector('.screen') || host) : null;
+    if (!scr || !scr.querySelectorAll) return 0;
+    /* ١) فوتر واحد بالظبط، من الهيلبر المشترك */
+    if (!ID_NO_FOOT[rn] && !host.querySelector('footer.wsfoot')) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = wsFoot();
+      const f = wrap.firstElementChild;
+      /* شاشة فليكس بتحبس المحتوى — الفوتر يتكتب بعد الشاشة بدل ما يتركب عليها */
+      if (f) { if (getComputedStyle(scr).display === 'flex') host.appendChild(f); else scr.appendChild(f); }
+    }
+    /* ٢) عنوان واحد .idh1 + سطر .idsub تحته */
+    const head = scr.querySelector('.h1, h1, .head .h1');
+    if (head) {
+      if (!head.classList.contains('idh1')) head.classList.add('idh1');
+      let nx = head.nextElementSibling;
+      let hop = 0;
+      while (nx && hop < 2 && !String(nx.textContent || '').trim()) { nx = nx.nextElementSibling; hop++; }
+      if (nx && /(^|\s)(sub|kbd)(\s|$)/.test(String(nx.className || '')) && !nx.classList.contains('idsub')) nx.classList.add('idsub');
+    }
+    /* ٣) أرضية ١٤px لكل نص في الشاشة */
+    const fontFloor = (box) => { box.querySelectorAll('*').forEach((el) => {
+      if (!el.childNodes) return;
+      const hasText = [...el.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim());
+      if (!hasText) return;
+      const tag = String(el.tagName || '').toLowerCase();
+      if (tag === 'svg' || tag === 'path') return;
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+      if (fs && fs < 14) {
+        el.style.fontSize = '14px';
+        /* لو فيه قاعدة !important في CSS بتمنع الإنلاين */
+        if ((parseFloat(getComputedStyle(el).fontSize) || 0) < 14) el.style.setProperty('font-size', '14px', 'important');
+      }
+    }); };
+    fontFloor(scr);
+    /* عدّادات بتتحدّث بعد الرسم: مراقب خفيف يعيد الأرضية على أي نص جديد */
+    try {
+      if (window.__idObs) { window.__idObs.disconnect(); window.__idObs = null; }
+      let _t = null;
+      const obs = new MutationObserver(() => { clearTimeout(_t); _t = setTimeout(() => { try { fontFloor(scr); } catch (e2) {} }, 60); });
+      obs.observe(scr, { childList: true, subtree: true, characterData: true });
+      window.__idObs = obs;
+      setTimeout(() => { try { obs.disconnect(); } catch (e2) {} }, 8000);
+      /* شبكة أمان: بعض الشاشات بتعيد بناء جزء من نفسها — تمريرة كل ٢٥٠ms لـ٦ ثواني */
+      if (window.__idInt) clearInterval(window.__idInt);
+      const t0 = Date.now();
+      window.__idInt = setInterval(() => {
+        try {
+          if (Date.now() - t0 > 6000) { clearInterval(window.__idInt); window.__idInt = null; return; }
+          const s2 = document.getElementById('app');
+          const box2 = s2 && s2.querySelector('.screen');
+          if (box2) fontFloor(box2);
+        } catch (e3) {}
+      }, 250);
+    } catch (e2) {}
+    /* ٤) أرضية المسافات ١٦px بين البلوكات اللي فوق بعض — على الشاشة وعلى غلافها الأول */
+    const floorGaps = (box) => {
+      if (!box || !box.children || box.children.length < 2) return;
+      const cs0 = getComputedStyle(box);
+      if (cs0.display === 'inline' || cs0.display === 'contents') return;
+      const kids = [...box.children].filter((el) => {
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.display === 'inline' || cs.position === 'absolute' || cs.position === 'fixed') return false;
+        return el.getBoundingClientRect().height > 1;
+      });
+      let prevBottom = null;
+      kids.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (prevBottom !== null) {
+          const gap = r.top - prevBottom;
+          if (gap < 16 && gap > -20) {
+            const mt = parseFloat(getComputedStyle(el).marginTop) || 0;
+            el.style.marginTop = Math.round(mt + (16 - gap)) + 'px';
+          }
+        }
+        prevBottom = el.getBoundingClientRect().bottom;
+      });
+    };
+    floorGaps(scr);
+    [...scr.children].forEach((el) => {
+      if (el.children && el.children.length >= 2) floorGaps(el);
+      [...el.children].forEach((g) => { if (g.children && g.children.length >= 2) floorGaps(g); });
+    });
+    return 1;
+  } catch (e) { return 0; }
+}
 function wsFoot() {
   return '<footer class="wsfoot"><div class="foot-rule"></div><span class="en" dir="ltr">Learn English</span> · النسخة <span class="en" dir="ltr">' + escH(String(APP_VER || '')) + '</span></footer>';
 }
@@ -17283,6 +17378,9 @@ function chipDigits(root) {
       while ((t = w.nextNode())) { if (t.nodeValue && RX.test(t.nodeValue)) hits.push(t); }
       for (let h = 0; h < hits.length; h++) {
         const node = hits[h];
+        /* b471: ممنوع لفّ رقم جوّه <b> تاني — كان بيعمل <b><b>1</b></b> وكل رسم يزوّد طبقة */
+        const pn = node.parentNode;
+        if (pn && pn.nodeName && String(pn.nodeName).toLowerCase() === 'b') continue;
         const parts = String(node.nodeValue).split(/([0-9\u0660-\u0669\u06F0-\u06F9]+(?:[.,\u066B\u066C][0-9\u0660-\u0669\u06F0-\u06F9]+)*)/);
         if (parts.length < 2) continue;
         const frag = doc.createDocumentFragment();
@@ -17291,6 +17389,7 @@ function chipDigits(root) {
           if (!piece) continue;
           if (/^[0-9\u0660-\u0669\u06F0-\u06F9]/.test(piece)) {
             const b = doc.createElement('b');
+            b.className = 'chipnum';
             b.textContent = piece;
             frag.appendChild(b);
           } else frag.appendChild(doc.createTextNode(piece));
@@ -20699,7 +20798,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.755';
+const APP_VER = '5.768';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21019,6 +21118,10 @@ function renderCore() {
   /* b190: أرضية مقاس لأي رقم في ليبل صغير */
   try { digitFloor(app); } catch (e) { failNote('مقاس الأرقام', e); }
   try { a2FontFloor(app); } catch (e) { failNote('أرضية مقاس هوية أ', e); }
+  try { idPass(app); } catch (e) { failNote('هوية الشاشات', e); }
+  /* b469: الخطوط بتغيّر ارتفاعات السطور بعد أول رسم — تمريرة تانية بعد ما تستقر */
+  try { [90, 450, 1200, 2600].forEach((ms) => setTimeout(() => { try { if (route && route.name) idPass(app); } catch (e2) {} }, ms)); } catch (e) {}
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { idPass(app); } catch (e2) {} }); } catch (e) {}
   /* b370: zeroLift اتشالت بقرار المالك — الأرقام كلها نفس الوزن، الصفر نقطة بطبيعته */
   app.classList.toggle('still', sameRoute);
   bind();
