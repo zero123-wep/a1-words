@@ -5127,10 +5127,10 @@ function screenSent() {
       : `<p class="svempty">مفيش جملة فيها الكلمة دي — جرّب كلمة تانية.</p>`) : ''}
     ${!SENTQ ? `
     <!-- b54: «حصيلتي» و«محتاجة مراجعة» شرايط رفيعة ٣٦px فوق — مش كروت واخدة مساحة -->
-    <div style="display:flex;gap:8px;margin-top:12px">
+    ${(saved.length || rev.length) ? `<div style="display:flex;gap:8px;margin-top:12px">
       <button data-svsaved="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-violet);border:1px solid rgba(91,52,232,.18);font-family:inherit;font-size:14px;font-weight:800;color:var(--violet);cursor:pointer">حصيلتي${saved.length ? ' · ' + fmt(saved.length) : ''}</button>
       ${rev.length ? `<button data-svreview="1" style="flex:1;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;background:var(--tint-amber);border:1px solid rgba(217,119,6,.2);font-family:inherit;font-size:14px;font-weight:800;color:var(--on-amber);cursor:pointer">محتاجة مراجعة · ${fmt(rev.length)}</button>` : ''}
-    </div>
+    </div>` : ''}
     ${workMode() === 'book' ? `
     <div class="sect" style="margin:18px 0 8px"><span class="st">جمل الكتاب</span><span class="kbd">${cnt(bookSentList().length, 'sentence')}</span></div>
     <div class="col" style="gap:10px;padding-bottom:0">
@@ -20635,10 +20635,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.747';
+const APP_VER = '5.748';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'daa331ee';
+const BUILD_SHA = '4d76cd32';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -22351,11 +22351,19 @@ function screenHome() {
     heroCta = 'كمّل من حيث وقفت';
   } else {
     heroTitle = (reco && reco.title) ? reco.title : (nx && nx.title ? nx.title : (u ? u.title : 'ابدأ من أول حلقة'));
-    heroEvi = (reco && reco.line) ? reco.line : (mist ? ('فيه ' + cnt(mist,'mistake') + ' في دفتر الأخطاء محتاجة مراجعة') : 'مفيش أخطاء محفوظة — كمّل درس جديد');
-    heroAttr = (reco && reco.k && reco.id) ? ('data-sklesson="' + reco.k + ':' + reco.id + '"')
-      : (nx && nx.k ? ('data-skgo="' + nx.k + '"') : 'data-go="skills"');
+    /* b458: التوصية ماينسبش لدفتر الأخطاء وهو فاضي، ومايفتحش درس مش دوره:
+       «محتاج غلطات أكتر» مش توصية — وقتها بنمشي على أول درس ناقص في أضعف مهارة */
+    var recoReal = !!(reco && reco.line && String(reco.line).indexOf('محتاج غلطات أكتر') < 0);
+    if (recoReal && !startedAny && recoMist === 0) recoReal = false;
+    if (!recoReal && nx && nx.title) heroTitle = nx.title;
+    heroEvi = recoReal ? reco.line
+      : (!startedAny ? 'لسه ما بدأتش — أول درس في الخطة هو اللي هيفتحلك الطريق'
+        : (mist ? ('فيه ' + cnt(mist,'mistake') + ' في دفتر الأخطاء محتاجة مراجعة') : 'مفيش أخطاء محفوظة — كمّل درس جديد'));
+    heroAttr = (recoReal && reco.k && reco.id) ? ('data-sklesson="' + reco.k + ':' + reco.id + '"')
+      : (nx && nx.id ? ('data-sklesson="' + nx.k + ':' + nx.id + '"')
+        : (nx && nx.k ? ('data-skgo="' + nx.k + '"') : 'data-go="skills"'));
     heroCta = 'افتح الدرس';
-    if (reco && recoMist > 0) heroKbd = 'من دفتر الأخطاء · ' + cnt(recoMist, 'mistake');
+    if (recoReal && recoMist > 0) heroKbd = 'من دفتر الأخطاء · ' + cnt(recoMist, 'mistake');
   }
   var tile = function(o){
     return '<button class="tile' + (o.wide ? ' wide' : '') + (o.cls ? ' ' + o.cls : '') + '" ' + o.attr + '>'
@@ -22390,7 +22398,7 @@ function screenHome() {
   + '<div class="today"><div class="today-head"><div class="ring">'
   + '<svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="#EDEAF6" stroke-width="6"/>'
   + '<circle cx="29" cy="29" r="25" fill="none" stroke="#5B34E8" stroke-width="6" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="' + ring + '"/></svg>'
-  + '<b class="num keepar">' + fmt(doneT) + '</b></div>'
+  + (doneT ? ('<b class="num keepar">' + fmt(doneT) + '</b>') : ('<span class="ringplus">' + ico('plus', 18) + '</span>')) + '</div>'
   + '<div><div class="tt">هدف النهاردة</div><div class="ts">' + (doneT ? (left ? ('فاضل ' + cnt(left,'word') + ' من ' + fmt(goal)) : 'خلصت هدف النهاردة ✓') : 'لسه ما بدأتش — ابدأ أول كلمة') + '</div></div></div>'
   + (dueN
       ? '<div class="trow"><div class="tico">' + ico('refresh', 20) + '</div><div class="tbody"><b>مراجعة مستحقة</b><span class="num">' + cnt(dueN,'word') + ' · ' + cnt(Math.max(2, Math.round(dueN/2.5)),'min') + '</span></div><button class="btn-soft" data-go="review">راجع</button></div>'
