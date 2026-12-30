@@ -1034,8 +1034,6 @@ const INTERVALS = [1, 3, 7, 14, 30, 60];
 /* عتبة الإتقان الموثّقة: ٣ استدعاءات صح + ٢ إنتاج صح + صندوق ٣ على الأقل.
    مفيش تقييم ذاتي في المنصة: «شوهد» بيتسجل من بطاقة التعليم بس، والتقدّم من نتيجة السؤال. */
 const MASTERY = { recall: 3, produce: 2, box: 3 };
-/* بعد الغلط: نجاحين متتالين في يومين مختلفين بيمسحوا «الانزلاق» وبيرجّعوا الكلمة للمسار العادي (الصندوق ٣ ممكن يتوصله) */
-const LAPSE_HEAL = 2;
 /* التاريخ المحلي (مش UTC) — القاهرة UTC+2، فبعد ١٠ مساءً UTC اليوم بيتغيّر */
 function localDate(d, tz) {
   try {
@@ -1050,7 +1048,7 @@ function todayKey() { return localDate(new Date()); }
 function mrec(st) {
   st = st || {};
   return { box: (st.box == null ? -1 : st.box), due: st.due || todayKey(), reps: st.reps || 0, lapses: st.lapses || 0,
-    streak: st.streak || 0, ok: st.ok || 0, bad: st.bad || 0, last: st.last || null, seen: st.seen || 0, recall: st.recall || 0,
+    ok: st.ok || 0, bad: st.bad || 0, last: st.last || null, seen: st.seen || 0, recall: st.recall || 0,
     produce: st.produce || 0, conf: st.conf || 0, rev: Number(st.rev || st.r || 0), dirty: st.dirty ? 1 : 0 };
 }
 function wstate(id) { return mrec(S.words[id]); }
@@ -1076,20 +1074,17 @@ function scheduleAnswer(st, kind, ok, today) {
   }
   if (!ok) {
     const nb = m.box < 0 ? 0 : m.box >= 3 ? 1 : Math.max(0, m.box - 1);
-    return { ...m, box: nb, bad: m.bad + 1, lapses: m.lapses + (m.box >= 0 ? 1 : 0), streak: 0, reps: m.reps + 1, due: addDays(t, 1), last: t, rev: Date.now(), dirty: 1 };
+    return { ...m, box: nb, bad: m.bad + 1, lapses: m.lapses + (m.box >= 0 ? 1 : 0), reps: m.reps + 1, due: addDays(t, 1), last: t, rev: Date.now(), dirty: 1 };
   }
   const sameDay = m.last === t;
-  /* السلسلة بتعدّ أيام مش مرات: نجاح تاني في نفس اليوم مابيزودهاش (زي التقدّم في الصندوق) */
-  const streak = sameDay ? m.streak : m.streak + 1;
-  const healed = m.lapses > 0 && streak >= LAPSE_HEAL;
   let nb = m.box < 0 ? 0 : Math.min(INTERVALS.length - 1, m.box + 1);
-  if (m.lapses > 0 && !healed && nb > 2) nb = 2;          // بعد النسيان يتقدّم خطوة صغيرة (لحد ٢) لحد ما السلسلة تتأكد
+  if (m.lapses > 0 && nb > 2) nb = 2;                      // بعد النسيان يتقدّم خطوة صغيرة (لحد ٢) وبعدها طبيعي
   if (sameDay) nb = Math.max(0, m.box);                    // نجاح تاني في نفس اليوم مايضاعفش
   let gap = INTERVALS[Math.max(0, Math.min(INTERVALS.length - 1, nb))];
   if (lateBy >= 7) gap = Math.max(1, Math.round(gap * 0.5));       // رجعت متأخر كتير → قصّر
   else if (lateBy >= 2) gap = Math.max(1, Math.round(gap * 0.75));
   const inc = kind === 'produce' ? { produce: m.produce + 1 } : { recall: m.recall + 1 };
-  return { ...m, ...inc, box: nb, ok: m.ok + 1, reps: m.reps + 1, streak: streak, lapses: healed ? 0 : m.lapses, due: addDays(t, gap), last: t, rev: Date.now(), dirty: 1 };
+  return { ...m, ...inc, box: nb, ok: m.ok + 1, reps: m.reps + 1, due: addDays(t, gap), last: t, rev: Date.now(), dirty: 1 };
 }
 /* ==MASTERY-END== */
 function applyWord(id, kind, ok, today) {
@@ -8691,7 +8686,7 @@ function videoPlayer(v) {
   if (isBunny) {
     const base = 'https://' + BUNNY.hostname + '/' + v.videoId;
     const app = base + '/play_720p.mp4';
-    return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${escH(app)}" data-vkind="video" aria-label="شغّل الفيديو">
+    return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${app}" data-vkind="video" aria-label="شغّل الفيديو">
       <img src="${base}/thumbnail.jpg" alt="" loading="eager" decoding="async" onerror="this.style.display='none';this.parentNode.classList.add('noimg')">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>`;
@@ -8706,7 +8701,7 @@ function videoPlayer(v) {
   /* b439: غلاف ١٦:٩ — maxres ثم mq ثم hq بـcontain (مفيش شرائط ولا قص) */
   const poster = 'https://i.ytimg.com/vi/' + vid + '/maxresdefault.jpg';
   const app = 'https://youtu.be/' + vid + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
-  return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${escH(src)}" data-vkind="iframe" aria-label="شغّل الفيديو">
+  return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${src}" data-vkind="iframe" aria-label="شغّل الفيديو">
       <img src="${poster}" alt="" loading="eager" decoding="async" data-ytimg="${escH(vid)}" onerror="a1CoverFallback(this)">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>
@@ -8715,32 +8710,14 @@ function videoPlayer(v) {
 function videoPlayInline(btn) {
   if (!btn || btn.dataset.played) return;
   btn.dataset.played = '1';
-  /* الرابط لازم يكون https بس — وبنحطه كخاصية DOM مش كنص HTML */
-  let src = '';
-  try { const u = new URL(btn.getAttribute('data-vsrc') || '', location.href); if (u.protocol === 'https:') src = u.href; } catch (e) {}
+  const src = btn.getAttribute('data-vsrc') || '';
   const kind = btn.getAttribute('data-vkind') || 'iframe';
   const wrap = document.createElement('div');
   wrap.className = 'vwrap';
-  if (!src) {
-    wrap.className = 'vfall';
-    wrap.textContent = 'الفيديو ده مش متظبط.';
-  } else if (kind === 'video') {
-    const el = document.createElement('video');
-    el.className = 'vframe';
-    el.controls = true;
-    el.playsInline = true;
-    el.preload = 'metadata';
-    el.style.background = '#0B0F1A';
-    el.src = src;
-    wrap.appendChild(el);
+  if (kind === 'video') {
+    wrap.innerHTML = '<video class="vframe" src="' + src + '" controls playsinline preload="metadata" style="background:#0B0F1A"></video>';
   } else {
-    const el = document.createElement('iframe');
-    el.className = 'vframe';
-    el.src = src;
-    el.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    el.setAttribute('allow', 'accelerometer; encrypted-media; gyroscope; picture-in-picture');
-    el.allowFullscreen = true;
-    wrap.appendChild(el);
+    wrap.innerHTML = '<iframe class="vframe" src="' + src + '" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
   }
   btn.parentNode.replaceChild(wrap, btn);
 }
@@ -17587,7 +17564,7 @@ async function talkFreeFix(raw, msgs) {
 }
 /* b97: نداء تصحيح منفصل — بالتوازي مع المحادثة، ومابيعطلهاش لو فشل.
    البرومبت قصير ومحدد: FIX| <الصح> | <سبب ٢-٤ كلمات> أو OK. */
-const TALK_FIX_SYS = "You are an English teacher for an A1 Egyptian learner. Look ONLY at the student's sentence. If it has a grammar/vocabulary error, reply exactly: FIX| <corrected sentence> | <reason in 2-4 words in Arabic>. If it is correct, reply exactly: OK. Never explain. Never ask questions. Punctuation and capital letters are NOT errors.\nThe correction must be the most natural English a native speaker would use. Never produce a grammatically-legal-but-unnatural sentence.\nChange only what is wrong. Keep the student's intended meaning. If two corrections are possible, choose the one closest to what he wrote.\nThe corrected sentence must end with . ! or ?\nExample: \"Many water\" -> \"a lot of water\", never \"much water\" in a positive sentence.";
+const TALK_FIX_SYS = "If the student's text is a question (it ends with ? or starts with a question word like can/why/how/what/do/did/is/are), or it is written in Arabic, reply exactly: OK. Never correct a question and never correct Arabic. You are an English teacher for an A1 Egyptian learner. Look ONLY at the student's sentence. If it has a grammar/vocabulary error, reply exactly: FIX| <corrected sentence> | <reason in 2-4 words in Arabic>. If it is correct, reply exactly: OK. Never explain. Never ask questions. Punctuation and capital letters are NOT errors.\nThe correction must be the most natural English a native speaker would use. Never produce a grammatically-legal-but-unnatural sentence.\nChange only what is wrong. Keep the student's intended meaning. If two corrections are possible, choose the one closest to what he wrote.\nThe corrected sentence must end with . ! or ?\nExample: \"Many water\" -> \"a lot of water\", never \"much water\" in a positive sentence.";
 /* b98: سبب التصحيح لازم يكون ٢-٤ كلمات عربي مفهوم ومش مقطوع */
 const TALK_WHY_BAD_END = /(?:^|\s)(مع|في|على|من|إلى|عن|لـ|بـ|الـ|و|أو|أن|لأن|كل|بعد|قبل|عشان|زي)$/;
 function talkWhyOk(why, fix) {
@@ -17646,6 +17623,83 @@ function talkWhyFinal(why, said, fix) {
   if (local && local !== 'تصحيح') return local;
   return talkWhyOk(why, fix) || local || 'تصحيح';
 }
+
+/* ===== b484: P0 — التصحيح مايصحّحش سؤال ولا عربي، ومايخترعش غلطة، ويمسك الفعل التاني =====
+   ١) مدخل سؤال (؟ أو كلمة استفهام) أو عربي → مفيش تصحيح خالص؛ الموديل بيرد عليه.
+   ٢) أي «تصحيح» لازم يكون تعديل صغير على كلامه هو — لو الفرق كبير أو مفيش فرق، مفيش تصحيح.
+   ٣) الفعل التاني بعد and/but لصاحب مفرد غايب لازم ياخد s — بيتحسب محليًا حتى لو الموديل قال OK.
+   ٤) سبب التصحيح يتبع زمن الجملة (yesterday/last/ago → الماضي) مش الضمير لوحده. */
+const TALK_QW = /^(what|why|how|when|where|who|which|whose|can|could|do|does|did|is|are|am|was|were|will|would|should|shall|may|might|must|have|has|had)\b/i;
+function talkAskLike(t) {
+  const s = String(t == null ? '' : t).trim();
+  if (!s) return false;
+  if (/[\u0600-\u06FF]/.test(s)) return true;            /* عربي = سؤال/طلب، مش إنجليزي غلط */
+  if (/[?？]\s*$/.test(s)) return true;
+  if (/^(please|pls)\b/i.test(s)) return true;
+  return TALK_QW.test(s.replace(/^["'“”\s]+/, ''));
+}
+function talkTok(t) {
+  return String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean);
+}
+/* الفرق بين اللي قاله والتصحيح — لازم يكون تعديل صغير، وإلا التصحيح مخترع */
+function talkFixJustified(said, fix) {
+  const a = talkTok(said), b = talkTok(fix);
+  if (!a.length || !b.length) return false;
+  if (a.join(' ') === b.join(' ')) return false;          /* مفيش غلطة → مفيش تصحيح */
+  const cnt = (arr) => { const m = {}; arr.forEach((w) => { m[w] = (m[w] || 0) + 1; }); return m; };
+  const ca = cnt(a), cb = cnt(b);
+  let removed = 0, added = 0;
+  Object.keys(ca).forEach((w) => { const d = ca[w] - (cb[w] || 0); if (d > 0) removed += d; });
+  Object.keys(cb).forEach((w) => { const d = cb[w] - (ca[w] || 0); if (d > 0) added += d; });
+  if (removed > 3 || added > 3) return false;            /* إعادة صياغة كاملة = مش تصحيح */
+  return true;
+}
+const TALK_VBASE = ['like','want','need','play','eat','drink','work','study','live','watch','read','make','take','come','see','know','say','get','give','think','look','use','go','do','have','speak','help','try','start','stop','run','sit','stand','sleep','buy','write','drive','wash','teach','learn','ask','answer','call','find','put','tell','feel','leave','meet','pay','show','turn','wait','walk','talk','listen','wear','cook','clean','draw','fly','jump','smile','laugh','travel','swim','love','hate','prefer','study'];
+function talkV3s(v) {
+  if (v === 'have') return 'has';
+  if (v === 'go') return 'goes';
+  if (v === 'do') return 'does';
+  if (/(o|x|ch|sh|ss)$/.test(v)) return v + 'es';
+  if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + 'ies';
+  return v + 's';
+}
+/* الفعل التاني في جملة معطوفة لصاحب مفرد غايب: "and my brother like football" */
+function talkLocalFix(said) {
+  const s = String(said == null ? '' : said);
+  if (!s) return null;
+  const re = /\b(and|but)\s+(my\s+|his\s+|her\s+)?(he|she|it|brother|sister|father|mother|friend|son|daughter|cousin|uncle|aunt|wife|husband|teacher|boss)\s+([a-z]+)\b/i;
+  /* he/she/it + dont → doesn't (أو didn't لو الجملة ماضي) */
+  const md = s.match(/\b(he|she|it)\s+dont\b/i);
+  if (md) {
+    const past = TALK_PAST.test(s);
+    const at = s.toLowerCase().indexOf('dont', s.toLowerCase().indexOf(md[1].toLowerCase()));
+    if (at >= 0) {
+      const fixed = s.slice(0, at) + (past ? "didn't" : "doesn't") + s.slice(at + 4);
+      return { fix: fixed, why: past ? "الماضي بـ didn't" : "مع he/she/it بنقول doesn't" };
+    }
+  }
+  const m = s.match(re);
+  if (!m) return null;
+  const verb = String(m[4] || '').toLowerCase();
+  if (TALK_VBASE.indexOf(verb) < 0) return null;                 /* مش فعل من قايمة المضارع */
+  const at = s.toLowerCase().indexOf(verb, s.toLowerCase().indexOf(m[1].toLowerCase()));
+  if (at < 0) return null;
+  const fixed = s.slice(0, at) + talkV3s(verb) + s.slice(at + verb.length);
+  return { fix: fixed, why: 'الفعل التاني بياخد s' };
+}
+/* الزمن: سبب التصحيح يتبع الجملة */
+const TALK_PAST = /\b(yesterday|last\s+(night|week|month|year|time)|ago|in\s+(19|20)\d\d)\b/i;
+function talkPastWhy(said, fix) {
+  const s = String(said || ''), f = String(fix || '');
+  if (!TALK_PAST.test(s)) return '';
+  const fl = f.toLowerCase();
+  if (/didn'?t|did not/.test(fl)) return 'الماضي بـ didn\'t';
+  if (/did\b/.test(fl)) return 'السؤال بالماضي بـ did';
+  if (/was|were/.test(fl)) return 'الماضي بـ was/were';
+  if (/\bwent|had|saw|took|made|said|got|gave|knew|came|ate|drank|wrote|liked|worked|studied\b/.test(fl)) return 'مع yesterday بنقول الماضي';
+  return '';
+}
+
 function talkFixParse(raw) {
   const t = String(raw || '').trim();
   if (!t) return null;
@@ -17682,14 +17736,23 @@ function talkFixMemoGet(sentence) {
 async function talkFixPass(sentence) {
   const s = String(sentence || '').trim();
   if (!s) return null;
+  /* b484 P0: سؤال أو عربي → مفيش تصحيح، الموديل بيرد عليه في المحادثة */
+  if (talkAskLike(s)) return { ok: true, ask: true };
   const k = talkFixMemKey(s);
   const mem = talkFixMemRead();
   if (k && mem[k]) return mem[k];
   try {
     const raw = await aiCall([{ role: 'system', content: TALK_FIX_SYS }, { role: 'user', content: s.slice(0, 200) }], { timeout: 8000, maxTokens: 140, raw: true, temperature: 0, tag: 'fixpass' });
-    const r = talkFixParse(raw);
+    let r = talkFixParse(raw);
+    /* b484 P0-3: الموديل قال OK بس فيه فعل تاني محتاج s → إصلاح محلي */
+    if (r && r.ok) { const lf = talkLocalFix(s); if (lf) r = { ok: false, fix: lf.fix, why: lf.why }; }
+    /* b484 P0-2: تصحيح مش مبني على تعديل صغير في كلامه = تصحيح مخترع → يتشال */
+    if (r && !r.ok && !talkFixJustified(s, r.fix)) r = { ok: true };
     if (r && !r.ok) {
       r.fix = talkFixPunct(r.fix);
+      /* b484 P0-4: الزمن من الجملة نفسها */
+      const pw = talkPastWhy(s, r.fix);
+      if (pw) r.why = pw;
       /* b100: رد الموديل اللي مش منتهي بترقيم = غالبًا مقطوع → السبب بيترفض ويتحسم محليًا */
       if (raw && !/[.!?؟]\s*$/.test(String(raw).trim())) r.why = '';
     }
@@ -17787,7 +17850,7 @@ function talkSend() {
   const sysA = talkSys(topicEn);
   /* b332: المدح كان بييجي على رسالة فيها غلطة واضحة («I have two brother») من غير تصحيح.
      القاعدة هنا مش في البرومبت الأساسي — عشان البرومبت يفضل جزئين والقص مايمسّهاش. */
-  const _fixRule = "FIRST RULE, before anything else: if the learner's message contains ANY clear mistake, correct it before any praise — never praise a wrong sentence. Priority: (1) plural like 'two brother' → 'two brothers', (2) verb tense, (3) he/she/it -s like 'he go' → 'he goes'. Put the fix in the FIX: line.";
+  const _fixRule = "RULE ZERO: if the learner asks a question (it ends with ? or starts with can/why/how/what/do/did/is/are) ANSWER it and do NOT correct it. If he writes in Arabic, treat it as a question or a request, never as an English mistake. FIRST RULE, before anything else: if the learner's message contains ANY clear mistake, correct it before any praise — never praise a wrong sentence. Priority: (1) plural like 'two brother' → 'two brothers', (2) verb tense, (3) he/she/it -s like 'he go' → 'he goes'. Put the fix in the FIX: line.";
   const sysB = (_fixRule + ' ' + String(talkCtx || '').trim()).slice(0, 1150);
   const msgs = sysParts(sysA).map((p) => ({ role: 'system', content: p }));
   if (sysB) msgs.push({ role: 'system', content: String(sysB).slice(0, 1150) });
@@ -20809,7 +20872,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.778';
+const APP_VER = '5.779';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';

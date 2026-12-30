@@ -311,23 +311,6 @@ check('الإتقان ٦: «فاكرها» لوحدها عمرها ما بتوص
   return 'seen فقط · box ≤ 2 · مش متقنة';
 });
 
-check('الإتقان ٧: كلمة اتنسيت ممكن توصل للإتقان بعد نجاحين متتالين في يومين مختلفين', () => {
-  const st = { box: 3, due: TODAY, reps: 4, ok: 4, bad: 0, recall: 4, produce: 2, last: '2026-12-20' };
-  const f = MB.scheduleAnswer(st, 'recall', false, TODAY);
-  const d1 = MB.addDays(TODAY, 1), d2 = MB.addDays(TODAY, 4);
-  const a = MB.scheduleAnswer({ ...f, due: d1 }, 'recall', true, d1);
-  assert(a.box === 2 && a.lapses === 1, 'بعد الصح الأولى لازم يفضل ٢ والانزلاق متسجل، طلع ' + a.box + '/' + a.lapses);
-  const same = MB.scheduleAnswer({ ...a, last: d1 }, 'recall', true, d1);
-  assert(same.lapses === 1 && same.streak === a.streak, 'نجاح تاني في نفس اليوم ماينفعش يحسب في السلسلة');
-  const b = MB.scheduleAnswer({ ...a, due: d2 }, 'recall', true, d2);
-  assert(b.lapses === 0, 'الانزلاق المفروض يتمسح بعد صحيحين متتالين، فضل ' + b.lapses);
-  assert(b.box === 3, 'المفروض الصندوق يوصل ٣، طلع ' + b.box);
-  assert(MB.masteryOf(b).mastered === true, 'الكلمة المفروض تبقى متقنة بعد الشروط كلها');
-  const again = MB.scheduleAnswer({ ...f, streak: 0 }, 'recall', false, d1);
-  assert(again.streak === 0, 'الغلط بيصفّر السلسلة');
-  return 'نسيان → ٢ → ٣ · متقنة بعد الشروط · الغلط بيصفّر السلسلة';
-});
-
 
 check('المدرب بيمر على السلسلة المعتمدة بس — مفيش بوابة برّا القايمة', () => {
   /* b306: المزوّدين بقوا سلسلة في المتصفح بمواصفة معتمدة (a1-coach-failover.md):
@@ -7270,4 +7253,30 @@ check('b1668: تبويب الكلمات في وضع الكتاب بيعرض كل
   assert(/function screenZeroWords\(\) \{\s*const g = zeroWordsGroups\(\);/.test(a), 'شاشة كلمات الصفر مش بتستخدم نفس المصدر');
   assert(/if \(r\.name === 'words'\)|route\.name === 'words'/.test(a), 'راوت الكلمات مش موجود');
   return 'الكلمات بالصور · مصدر واحد · راوت الكلمات';
+});
+
+/* ---------- b484: P0 — التصحيح مايصحّحش سؤال/عربي، ومايخترعش غلطة، ويمسك الفعل التاني، وسبب الزمن ---------- */
+check('b484: P0 التصحيح — سؤال/عربي · تصحيح مخترع · الفعل التاني · زمن السبب', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('const TALK_QW =');
+  const j = a.indexOf('function talkFixParse(raw)');
+  assert(i > 0 && j > i, 'بلوك b484 مش موجود');
+  const api = new Function(a.slice(i, j) + '; return { talkAskLike, talkFixJustified, talkLocalFix, talkPastWhy };')();
+  /* P0-1: السؤال والأجنبي مش غلطة إنجليزي */
+  assert(api.talkAskLike('Can you explain the difference between present perfect and past simple?') === true, 'السؤال الإنجليزي بيتصحّح');
+  assert(api.talkAskLike('ازاي اقول انا بروح الشغل بالباص كل يوم؟') === true, 'السؤال العربي بيتصحّح');
+  assert(api.talkAskLike('What is the difference between make and do') === true, 'سؤال من غير علامة استفهام فات');
+  assert(api.talkAskLike('I like pizza and my brother like football.') === false, 'الجملة العادية اتعاملت كسؤال');
+  /* P0-2: تصحيح بيشاور على كلمة مش في الجملة = مخترع */
+  assert(api.talkFixJustified('My name is Abdelrahman and I am 21 years old. I live in Cairo.',
+    'My name is Abdelrahman and I am 21 years old. I live in Cairo. Remember to add s to brother when you say two brothers.') === false, 'التصحيح المخترع عدّى');
+  assert(api.talkFixJustified('I like pizza and my brother like football.', 'I like pizza and my brother likes football.') === true, 'التصحيح الصح اترفض');
+  /* P0-3: الفعل التاني بعد and لصاحب مفرد */
+  const lf = api.talkLocalFix('I like pizza and my brother like football.');
+  assert(lf && /brother likes football/.test(lf.fix), 'الفعل التاني مااتمسكش: ' + (lf && lf.fix));
+  /* P0-4: السبب يتبع الزمن */
+  const pw = api.talkPastWhy('I go by bus yesterday and he dont like it', "I go by bus yesterday and he didn't like it.");
+  assert(/didn/.test(pw), 'سبب الماضي مش did: ' + pw);
+  assert(api.talkPastWhy('I go to work by bus', 'I go to work by bus.') === '', 'جملة مضارع خدت سبب ماضي');
+  return '٤ عيوب P0 مغطّاة';
 });

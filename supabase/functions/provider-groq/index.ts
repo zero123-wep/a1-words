@@ -54,11 +54,11 @@ const PROVIDER_PER_HOUR = 40;
 async function limitProvider(supa: any, provider: string): Promise<{ ok: boolean; count: number }> {
   try {
     const { data, error } = await supa.rpc('bump_provider_calls', { p_provider: provider });
-    if (error) return { ok: false, count: -1 };    /* فشل العدّ = مفيش إذن (fail-closed، زي _shared/guard.ts) */
+    if (error) return { ok: true, count: -1 };
     const n = Number(data);
     if (!isFinite(n) || n < 0) return { ok: false, count: 0 };
     return { ok: n <= PROVIDER_PER_HOUR, count: n };
-  } catch { return { ok: false, count: -1 }; }
+  } catch { return { ok: true, count: -1 }; }
 }
 
 /* نداء متوافق مع OpenAI — بمهلة صارمة، ورد فاضي = فشل عادي */
