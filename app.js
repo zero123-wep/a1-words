@@ -11779,7 +11779,7 @@ function screenDict() {
   return `<div class="screen"><div class="md">
     <div class="head" style="margin-bottom:10px">
       <div><div class="h1">إملاء</div><div class="sub">اسمع الجملة واكتبها زي ما سمعتها</div></div>
-      <span class="chip violet" style="align-self:flex-start;order:-1"><span>${fmt(DICT.i + 1)} من ${fmt(DICT.items.length)}</span></span>
+      <span class="chip violet" style="align-self:flex-start"><span>${fmt(DICT.i + 1)} من ${fmt(DICT.items.length)}</span></span>
     </div>
     <div class="card" style="padding:18px 16px;text-align:center">
       <button class="spk big" data-dictplay aria-label="اسمع الجملة" style="margin:0 auto">${ico('vol', 26)}</button>
@@ -21015,7 +21015,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.785';
+const APP_VER = '5.786';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
