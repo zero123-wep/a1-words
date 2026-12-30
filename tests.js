@@ -7373,7 +7373,7 @@ check('b560: schema المحادثة الحرة — ٦ حالات', () => {
   run('question من غير ?', Object.assign({}, ok, { question: 'Do you sell clothes' }), true);
   run('question ١٥ كلمة', Object.assign({}, ok, { question: 'What do you think about the shops that you visit in the city every single day here?' }), true);
   run('feedback فيه ?', Object.assign({}, ok, { feedback: 'Is that so?' }), true);
-  run('حقل زيادة', Object.assign({}, ok, { extra: 'x' }), true);
+  run('حقل زيادة (بيتشال مش يترفض)', Object.assign({}, ok, { extra: 'x' }), false);
   run('مش object', 'REPLY: hi', true);
   const SC = vm.runInContext('TALK_SCHEMA', ctx);
   assert(SC.additionalProperties === false, 'additionalProperties لازم false');
@@ -7406,4 +7406,31 @@ check('b562/٣: نداء سؤال واحد بعد الفشل + لوج qfail + ص
   assert(/required: \['question'\]/.test(a), 'schema السؤال المصغّرة مش موجودة');
   assert(/jsonSchema: QSCHEMA/.test(a), 'النداء مش بـschema');
   return 'نداء واحد · qfail';
+});
+
+/* ================= b570: الفحص على JSON الموديل مش على turn ================= */
+check('b570/١: object بالحقول الستة + حقل زيادة say → يعدّي', () => {
+  const ctx = runFn('app.js', 'function talkRawJson(', 'async function aiCall(');
+  const model = { feedback: 'Your sentence is correct!', question: 'Do you like chicken pizza?', fix: '', whyFix: '', arFeedback: 'جملتك صح', arQuestion: 'بتحب بيتزا الفراخ؟', say: 'x', note: '', ask: 'y', ar: '', understood: true, fromJson: true };
+  const clean = ctx.talkSanitize(model);
+  assert(clean && Object.keys(clean).length === 6, 'التنضيف مش ٦ حقول: ' + JSON.stringify(clean && Object.keys(clean)));
+  assert(ctx.talkSchemaCheck(clean).length === 0, 'الفحص رفض: ' + JSON.stringify(ctx.talkSchemaCheck(clean)));
+  const turnLike = { say: 'x', ask: 'y', note: '', ar: '', understood: true, fromJson: true };
+  assert(ctx.talkSchemaCheck(turnLike).length > 0, 'كائن turn الداخلي المفروض مايعديش');
+  return '٦ حقول · say اتشال';
+});
+
+check('b570/٢: talkRawJson بيفصل JSON من نص فيه أسوار', () => {
+  const ctx = runFn('app.js', 'function talkRawJson(', 'async function aiCall(');
+  const o = ctx.talkRawJson('```json\n{"feedback":"Nice!","question":"Do you like it?","fix":"","whyFix":"","arFeedback":"حلو","arQuestion":"بتحبه؟"}\n```');
+  assert(o && o.question === 'Do you like it?', 'الفصل فشل: ' + JSON.stringify(o));
+  assert(ctx.talkRawJson('REPLY: hi') === null, 'نص من غير JSON المفروض null');
+  return 'فصل + null';
+});
+
+check('b570/٣: جملة سليمة → fix و whyFix فاضيين + وصف feedback محدّث', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/already correct\|is correct\|no mistake/.test(a), 'قاعدة الجملة السليمة مش موجودة');
+  assert(/NEVER quote or repeat the learner's sentence/.test(a), 'وصف feedback مش محدّث');
+  return 'fix فاضي · وصف محدّث';
 });

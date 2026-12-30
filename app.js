@@ -16987,7 +16987,7 @@ const TALK_SCHEMA = {
   additionalProperties: false,
   required: ['feedback', 'question', 'fix', 'whyFix', 'arFeedback', 'arQuestion'],
   properties: {
-    feedback: { type: 'string', description: 'ONE short A1 reaction to what the learner said, max 12 words, no question mark' },
+    feedback: { type: 'string', description: "Short reaction only, max 10 words. NEVER quote or repeat the learner's sentence. No question mark." },
     question: { type: 'string', description: "Exactly ONE question that follows from the learner's last message, A1, max 10 words, must end with ?" },
     fix: { type: 'string', description: 'Corrected version of the learner sentence, or empty string' },
     whyFix: { type: 'string', description: 'One short reason, or empty string' },
@@ -16996,13 +16996,31 @@ const TALK_SCHEMA = {
   }
 };
 /* متحقق بنيوي على نفس الـschema — بنية بس، مفيش أي تخمين عن «هل ده تحية» */
+/* b570: الـJSON المفصول من الموديل — مش كائن turn الداخلي */
+function talkRawJson(raw) {
+  try {
+    let t = String(raw == null ? '' : raw).trim();
+    t = t.replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0 || b <= a) return null;
+    return JSON.parse(t.slice(a, b + 1));
+  } catch (e) { return null; }
+}
+/* b570: بنشيل أي حقل مش في الـschema ونكمّل — الرفض للحقول الناقصة/الغلط بس */
+function talkSanitize(o) {
+  const keys = ['feedback', 'question', 'fix', 'whyFix', 'arFeedback', 'arQuestion'];
+  const out = {};
+  if (!o || typeof o !== 'object') return null;
+  keys.forEach((k) => { if (o[k] !== undefined) out[k] = o[k]; });
+  return out;
+}
 function talkSchemaCheck(o) {
   const errs = [];
   try {
     if (!o || typeof o !== 'object' || Array.isArray(o)) return ['المخرَج مش object'];
     const keys = ['feedback', 'question', 'fix', 'whyFix', 'arFeedback', 'arQuestion'];
     keys.forEach((k) => { if (typeof o[k] !== 'string') errs.push(k + ': مطلوب نص'); });
-    Object.keys(o).forEach((k) => { if (keys.indexOf(k) < 0) errs.push(k + ': حقل زيادة (additionalProperties:false)'); });
+    /* b570: الحقول الزيادة بتتشال في talkSanitize — مش سبب رفض */
     if (typeof o.question === 'string') {
       const q = o.question.trim();
       if (!q) errs.push('question: فاضي');
@@ -18408,7 +18426,15 @@ function talkSend() {
     let turn = talkTurn(raw, txt);           /* JSON كامل، وإلا فشل صريح — مفيش رد متألّف */
     /* b560: تحقق بنيوي. فشل → محاولة إصلاح واحدة بالأخطاء بالحرف، وبعدها نعرض بدون سؤال */
     try {
-      const _e1 = talkSchemaCheck(turn && turn.json ? turn.json : turn);
+      const _mj = talkSanitize(talkRawJson(raw));
+      const _e1 = talkSchemaCheck(_mj);
+      /* b570: جملة سليمة = مفيش fix ولا whyFix */
+      try {
+        if (_mj && typeof _mj.fix === 'string') {
+          const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+          if (norm(_mj.fix) === norm(txt) || /already correct|is correct|no mistake/i.test(String(_mj.whyFix || ''))) { _mj.fix = ''; _mj.whyFix = ''; }
+        }
+      } catch (eF) {}
       if (_e1.length) {
         if (a1dbgOn()) { try { a1dbg('talk.invalid', { errors: _e1, raw: String(raw || '').slice(0, 400) }); } catch (e8) {} }
         const _fixMsgs = msgs.concat([
@@ -18418,7 +18444,7 @@ function talkSend() {
         try {
           const raw2 = await aiCall(_fixMsgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, single: true, jsonSchema: TALK_SCHEMA, schemaName: 'talk' });
           const t2 = talkTurn(raw2, txt);
-          const _e2 = talkSchemaCheck(t2 && t2.json ? t2.json : t2);
+          const _e2 = talkSchemaCheck(talkSanitize(talkRawJson(raw2)));
           if (!_e2.length) turn = t2;
           else if (a1dbgOn()) { try { a1dbg('talk.invalid2', { errors: _e2 }); } catch (e9) {} }
         } catch (e10) {}
@@ -21447,7 +21473,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.815';
+const APP_VER = '5.816';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
