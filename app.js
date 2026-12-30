@@ -1130,8 +1130,56 @@ function bookCredit(id) {
     return !S.mistakes[id];   /* true = خرجت من الدفتر */
   } catch (e) { return false; }
 }
+/* b506: عدّاد نتيجة الحلقة — صح/غلط لكل حلقة، عشان شاشة النتيجة تقرا منه */
+/* b511: كان متعلّق على grade() بس، وتصحيح تمارين الحلقة (bookOpenJudge وتمرين البنك)
+   مابيعدّيش من grade() → «٠ من ٠ صح» مهما حل. دلوقتي بيتنادى من كل مسار تصحيح،
+   وبياخد نص السؤال + الصح + اللي اتقال عشان شاشة النتيجة تعرض اللي غلط فعلًا. */
+function blScore(ok, q, info) {
+  try {
+    if (!route || route.name !== 'bl' || !route.id) return;
+    const id = route.id;
+    S.blp = S.blp || {};
+    const r = S.blp[id] || { p: 0, d: 0, at: 0 };
+    if (ok) r.ok = (r.ok || 0) + 1;
+    else {
+      r.bad = (r.bad || 0) + 1;
+      const t = String(q || '').trim().slice(0, 200);
+      r.badQ = (r.badQ || []).slice(0, 19);
+      if (t && r.badQ.indexOf(t) < 0) r.badQ.push(t);
+      r.badD = (r.badD || []).slice(0, 19);
+      if (t && !r.badD.some((x) => x && x.q === t)) {
+        r.badD.push({ q: t, right: String((info && info.right) || '').slice(0, 120), said: String((info && info.said) || '').slice(0, 120) });
+      }
+    }
+    S.blp[id] = r;
+    save();
+  } catch (e) { failNote('عدّاد نتيجة الحلقة', e); }
+}
+/* b511: بداية محاولة جديدة للحلقة = عدّاد جديد. التقدّم (p/d/at) مابيتلمسش. */
+function blScoreReset(id) {
+  try {
+    if (!id || !S.blp || !S.blp[id]) return false;
+    const r = S.blp[id];
+    r.ok = 0; r.bad = 0; r.badQ = []; r.badD = [];
+    return true;
+  } catch (e) { return false; }
+}
+/* b511: نص السؤال لبند تمرين — مصدر واحد للعرض وللعدّاد */
+function boQText(it) {
+  const o = it || {};
+  return String(o.q || o.text || o.question || '').trim().slice(0, 200);
+}
 function grade(id, g, req, kind, said, q, extra) {
   invalidateStudyCache();   /* b94 */
+  /* b512: العدّاد بياخد الصح واللي اتقال كمان — قبل كده القايمة كانت بتعرض السؤال
+     من غير سطر «الصح: …» لأن info مكانش بيتمرر من هنا. */
+  try {
+    const _w = (typeof byId === 'function') ? byId(id) : null;
+    blScore(g >= 2, q || '', {
+      right: String((extra && extra.right) || (_w && (_w.ar || _w.en)) || ''),
+      said: String(said || (extra && extra.said) || '')
+    });
+  } catch (e) {}
   const k = kind || 'recall';
   if (g >= 2) { const _st = applyWord(id, req ? 'recall' : k, true); try { bookCredit(id); } catch (e) {} return _st; }
   /* أي غلطة على كلمة بتتسجل في دفتر الأخطاء من هنا — مكان واحد لكل المسارات
@@ -1451,7 +1499,7 @@ const P = {
   chev: '<path d="M15 6l-6 6 6 6"/>',
   chevL: '<path d="M9 6l6 6-6 6"/>',
   playL: '<path d="M18 4L4 12l14 8z"/>',
-  book: '<path d="M12 6.6C10.4 5.3 8.4 4.7 5.6 4.7H4v13.1h1.6c2.8 0 4.8.6 6.4 1.9 1.6-1.3 3.6-1.9 6.4-1.9H20V4.7h-1.6c-2.8 0-4.8.6-6.4 1.9z"/><path d="M12 6.6v13.1"/>',
+  book: '<path d="M3 5.4h5.4c1.1 0 2 .4 2.6 1.1.6-.7 1.5-1.1 2.6-1.1H21v12.1h-5.4c-1.1 0-2 .4-2.6 1.1-.6-.7-1.5-1.1-2.6-1.1H3z"/><path d="M12 6.5v12.2"/>',
   briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/><path d="M3 12h18"/>',
   plane: '<path d="M10.5 3.5 12 2l1.5 1.5L13 9l6 3.5V15l-6-1.5L12.5 19 14 20.5V22l-2-1-2 1v-1.5L11.5 19 11 13.5 5 15v-2.5L11 9z"/>',
   cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 10.2A2 2 0 0 0 9.4 16H18"/><path d="M7 7h13l-1.6 7"/>',
@@ -1584,7 +1632,14 @@ document.addEventListener('click', (e) => {
     return;
   }
   const g = e.target.closest('[data-go]');
-  if (g) { if (g.dataset.fresh) clearRun(); const _gv = String(g.dataset.go || ''); if (_gv.indexOf('/') > -1) { goPath(_gv); return; } go(_gv); return; }
+  if (g) {
+    if (g.dataset.fresh) clearRun();
+    const _gv = String(g.dataset.go || '');
+    /* b511: فتح حلقة = محاولة جديدة → عدّاد نتيجة الحلقة يبدأ من صفر */
+    if (_gv.indexOf('bl/') === 0) { try { blScoreReset(_gv.split('/')[1]); } catch (e0) {} }
+    if (_gv.indexOf('/') > -1) { goPath(_gv); return; }
+    go(_gv); return;
+  }
   let b;
   if ((b = e.target.closest('[data-udrill]'))) { const p = b.dataset.udrill.split(':'); startUnitDrill(p[0], +p[1]); return; }
   if ((b = e.target.closest('[data-unit]'))) { go('unit', { n: +b.dataset.unit }); return; }
@@ -1608,7 +1663,11 @@ document.addEventListener('click', (e) => {
       blTouch(_did, Math.max(0, _dn - 1));
     } catch (e2) {}
     const _dnx = String(b.dataset.bldnext || '');
-    if (_dnx) { goPath('bl/' + _dnx); return; }
+    /* b512: الحلقة الجاية بتبدأ بعدّاد جديد — كانت بتاخد عدّاد اللي قبلها */
+    if (_dnx) { try { blScoreReset(_dnx); } catch (e4) {} goPath('bl/' + _dnx); return; }
+    /* b506: «خلّص» في شاشة النتيجة بيرجّع للمهارة مش للرئيسية */
+    const _ckc = String(b.dataset.bldcourse || '');
+    if (_ckc) { try { blScoreReset(_did); } catch (e5) {} goPath('course/' + _ckc); return; }
     go('home');
     return;
   }
@@ -1626,7 +1685,8 @@ document.addEventListener('click', (e) => {
     const _el = document.getElementById(boInId(_k));
     const _v = String((_el && _el.value) || '').trim();
     const _st = bookOpenGet(_k) || {};
-    bookOpenSet(_k, Object.assign({}, _st, { said: _v, say: '', ok: null, fail: 0, busy: 0 }));
+    /* b512: scored بيتفضّى بس لما الإجابة تتغيّر — الدوسة التانية على نفس الاختيار ما تتعدّش */
+    bookOpenSet(_k, Object.assign({}, _st, { said: _v, say: '', ok: null, fail: 0, busy: 0, scored: (String(_st.said || '').trim() === String(_v).trim() ? Number(_st.scored) || 0 : 0) }));
     bookOpenJudge(_k);
     return;
   }
@@ -1638,7 +1698,7 @@ document.addEventListener('click', (e) => {
     if (_el) _el.value = String(b.dataset.opt || '');
     if (!b.dataset.grade) return;   /* تمرين كتاب: الاختيار بيتكتب بس، والكوتش هو اللي بيصحح */
     const _st = bookOpenGet(_k) || {};
-    bookOpenSet(_k, Object.assign({}, _st, { said: String(b.dataset.opt || ''), say: '', ok: null, fail: 0, busy: 0 }));
+    bookOpenSet(_k, Object.assign({}, _st, { said: String(b.dataset.opt || ''), say: '', ok: null, fail: 0, busy: 0, scored: (String(_st.said || '').trim() === String(b.dataset.opt || '').trim() ? Number(_st.scored) || 0 : 0) }));
     bookOpenJudge(_k);
     return;
   }
@@ -1742,6 +1802,8 @@ document.addEventListener('click', (e) => {
     const st = bookQuiz(route.id); if (!st || st.picked !== null) return;
     const k = +b.dataset.bqopt, q = st.items[st.i];
     st.picked = k; if (k === Number(q.answer)) st.score++;
+    /* b511: تمرين البنك (mcq) بيتحسب في نتيجة الحلقة كمان */
+    try { blScore(k === Number(q.answer), String(q.q || ''), { right: String((q.options || [])[Number(q.answer)] || ''), said: String((q.options || [])[k] || '') }); } catch (e) {}
     bookSeenMark(route.id, q.id); render(); return;
   }
   if (e.target.closest('[data-bqcheck]')) {
@@ -1752,11 +1814,15 @@ document.addEventListener('click', (e) => {
       const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
       st.picked = (got && norm(got) === norm(q.answer)) ? 1 : 0;
       if (st.picked) st.score++;
+      /* b511: تمرين البنك (order) بيتحسب في نتيجة الحلقة */
+      try { blScore(!!st.picked, 'رتّب: ' + String(q.answer || ''), { right: String(q.answer || ''), said: got }); } catch (e) {}
       bookSeenMark(route.id, q.id); render(); return;
     }
     const el = document.getElementById('bqin'); const val = String((el && el.value) || '').trim().toLowerCase().replace(/[.!?،]+$/, '');
     const want = String(q.answer || '').trim().toLowerCase().replace(/[.!?،]+$/, '');
     st.picked = (val && val === want) ? 1 : 0; if (st.picked) st.score++;
+    /* b511: تمرين البنك (fill) بيتحسب في نتيجة الحلقة */
+    try { blScore(!!st.picked, String(q.q || ''), { right: String(q.answer || ''), said: val }); } catch (e) {}
     bookSeenMark(route.id, q.id); render(); return;
   }
   if (e.target.closest('[data-bqnext]')) {
@@ -3096,19 +3162,48 @@ function screenWords() {
   const zeroHtml = wm === 'book' ? zeroWordsCardsHtml(zeroWordsGroups()) : '';
   let list = [];
   try { list = zeroWordList() || []; } catch (e) { list = []; }
-  const rows = list.map((w) => {
+  /* b504: ١٬١٨٣ كلمة أبجدي في قايمة واحدة كانت بتغرق المستخدم — بقوا مجموعات بدروس/وحدات */
+  const rowOf = (w) => {
     let img = '';
     try { img = zImgOf(w.ep || w.book || '', w.en) || ''; } catch (e) { img = ''; }
     return `<button type="button" class="wrow2" data-word="${escH(w.id)}">
       <span class="wimg">${img ? `<img src="${escH(img)}" alt="" loading="lazy" decoding="async">` : `<b class="wlt" dir="ltr">${escH(String(w.en || '').trim().charAt(0).toUpperCase())}</b>`}</span>
       <span class="wtx"><b class="wen" dir="ltr">${escH(w.en)}</b><span class="war">${escH(w.ar)}</span></span>
     </button>`;
-  }).join('');
+  };
+  /* b511: الفواصل بقت فعلية لكل درس/وحدة. المفتاح القديم كان الموضوع (w.ta || w.t) —
+     وكل كلمات «التعلم من الصفر» ليها نفس الموضوع الثابت، فالقايمة كانت بتطلع مجموعة واحدة
+     من غير أي فاصل. المفتاح بقى الحلقة (w.ep) وعنوانها من blTitle. */
+  const groups = [];
+  const gIndex = {};
+  list.forEach((w) => {
+    const ep = String(w.ep || '').trim();
+    const key = ep ? ('ep:' + ep) : (String(w.ta || w.t || '').trim() || 'كلمات عامة');
+    if (gIndex[key] == null) {
+      gIndex[key] = groups.length;
+      groups.push({ key: key, ep: ep, n: Number(w.n) || 0, items: [] });
+    }
+    groups[gIndex[key]].items.push(w);
+  });
+  /* b505: جوه كل موضوع الترتيب بترتيب التعلم (id البنك) مش A→Z */
+  groups.forEach((g) => g.items.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0)));
+  groups.sort((a, b) => (a.n || 0) - (b.n || 0));
+  const gTitle = (g) => {
+    if (!g.ep) return g.key;
+    let t = '';
+    try { t = String(blTitle(g.ep) || '').trim(); } catch (e) { t = ''; }
+    return (g.n ? 'حلقة ' + fmt(g.n) : 'درس') + (t ? ' · ' + t : '');
+  };
+  const rows = groups.map((g) => `<div class="wgrp"><div class="wgrp-h"><b>${escH(gTitle(g))}</b><span class="kbd">${fmt(g.items.length)} كلمة</span></div>${g.items.map(rowOf).join('')}</div>`).join('');
   return `<div class="screen a2w ui">
     <h1 class="idh1">الكلمات</h1>
     <div class="wseg">${seg}</div>
     <span class="wsearchwrap"><input id="wSearch" class="dictin wsearch" type="search" dir="auto" autocomplete="off" placeholder="ابحث عن كلمة بالإنجليزية أو العربية…" aria-label="ابحث في الكلمات"><span class="wsearchico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span></span>
     <div id="wRes" hidden></div>
+    <div class="wstart" data-hideonsearch="1">
+      <div class="wstart-tx"><b>ابدأ من هنا</b><span>كلمات وحدتك الحالية — مش الـ${fmtLat(WORDS.length)} كلهم مرة واحدة</span></div>
+      <button class="btn primary" data-udrill="word:${nextUnit() ? nextUnit().n : 1}">ابدأ</button>
+    </div>
     <div id="wGrid" class="wlist">${rows}</div>
     <div class="w3tools" data-hideonsearch="1" hidden>${zeroHtml}</div>
   </div>`;
@@ -4084,14 +4179,21 @@ function resetForNewAccount() {
     S._backupBook = Object.assign({}, S.mistakes || {});
     S._backupStats = { xp: S.xp, streak: S.streak, days: S.days, lastDay: S.lastDay, created: S.created };
     S._backupAt = Date.now();
-    /* الحساب الجديد بياخد تاريخ بداية جديد — تاريخ الخطة القديم مايتسرّبش */
-    S.created = todayKey();
-    resetAccountState();
+    /* b511: الحساب الجديد بياخد DEFAULT() كامل — استبدال مش دمج.
+       قبل كده كان بيصفّر التقدّم بس، فإعدادات الجهاز (sound:false، الهدف، خطة الجلسة،
+       وضع الشغل) وبيانات الجلسة كانت بتتورّث للحساب الجديد. دلوقتي المفتاح بيتكتب
+       من أول وجديد بـDEFAULT() الكامل، والصوت بيرجع شغال. */
+    const _bk = { _backupWords: S._backupWords, _backupBook: S._backupBook, _backupStats: S._backupStats, _backupAt: S._backupAt };
+    S = Object.assign(DEFAULT(), { v: S_VER }, _bk);
+    S.created = todayKey();   /* تاريخ بداية جديد — تاريخ الخطة القديم مايتسرّبش */
     try { clearSess(); } catch (e) { failNote('تصفير الحساب', e); }
     try { clearRun(); } catch (e) { failNote('تصفير الحساب', e); }
     try { S.owner = currentUid() || ''; } catch (e) { failNote('تصفير الحساب', e); }
     try { invalidateStudyCache(); } catch (e) {}
     save();
+    /* b515: الثيم كان بيفضل على وضع الجهاز القديم بعد إنشاء حساب — الإعدادات بتقول «فاتح»
+       والشاشة غامقة. بنعيد تطبيق الثيم من البروفايل الجديد على طول. */
+    try { applyTheme(); } catch (e) { failNote('الثيم', e); }
     return true;
   } catch (e) { return false; }
 }
@@ -4103,9 +4205,17 @@ function afterAuth() {
   /* بيانات الجهاز بتاعة حساب تاني: ممنوع تتدمج أو تترفع مع الحساب الجديد */
   if (uid && S && S.owner && S.owner !== uid && hasAnyLocalState()) {
     const other = Object.keys(S.words || {}).length;
+    /* b520: الحساب بيتحسب قبل التصفير — بعده bookCount وxp بقوا صفر دايمًا،
+       فدفتر أخطاء/XP من غير كلمات كان بيتمسح بصمت من غير توست */
+    const _realLocal = other > 0 || (typeof bookCount === 'function' ? bookCount() : 0) > 0 || Number(S.xp || 0) > 0;
     resetForNewAccount();
     try { S.owner = uid; save(); } catch (e) { failNote('تسجيل الدخول', e); }
-    CloudSync.syncNow().then(() => CloudSync.pull(CloudAuth.session())).then(() => { render(); toast('الجهاز كان فيه بيانات حساب تاني (' + fmt(other) + ' كلمة) — محفوظة كنسخة احتياطية، وحسابك جاي من السحابة'); }).catch(() => render());
+    /* b517: حساب جديد على جهاز نضيف مايشوفش توست «الجهاز كان فيه بيانات حساب تاني».
+       التوست بيظهر بس لما يكون فيه بيانات حقيقية (كلمات/دفتر/XP) — مش لمجرد إن فيه تاريخ خطة. */
+    CloudSync.syncNow().then(() => CloudSync.pull(CloudAuth.session())).then(() => {
+      render();
+      if (_realLocal) toast('الجهاز كان فيه بيانات حساب تاني (' + fmt(other) + ' كلمة) — محفوظة كنسخة احتياطية، وحسابك جاي من السحابة');
+    }).catch(() => render());
     return;
   }
   /* صاحب البيانات مجهول (كل اللي كتبوا قبل ٥٫٢٨٣) وفيه بيانات على الجهاز:
@@ -4194,6 +4304,8 @@ function render() {
   renderCore();
   /* b483: توحيد الحاوية — كلاس الهوية الواحد على شاشات الدفعة الأولى (مش نسخة لكل شاشة) */
   try { idUnify(); } catch (e) {}
+  /* b517: تنضيف تحية المدرّب على النص النهائي — بعد الرندر وقبل ما المستخدم يقرا */
+  try { if (route && route.name === 'talk') talkGreetGuard(); } catch (e) {}
   try { idAria(); } catch (e) {}
   try { syncNavH(); } catch (e) {}
   /* b423: فيه مشغّل فيديو في الصفحة → شغّل الـAPI */
@@ -4201,7 +4313,8 @@ function render() {
   try { ytTickPrune(); } catch (e) {}
   /* b445: فتح الدرس = فيديو ملى الشاشة · الخروج من الدرس = الطبقة تختفي والمشغّل بيفضل مكانه */
   try {
-    if (route.name === 'bl' && window.__autoVid) ytLayerOpen(window.__autoVid.key, window.__autoVid.vid, window.__autoVid.title);
+    /* b510: ممنوع الفتح التلقائي — الطبقة تفتح لما المستخدم يدوس play بس */
+    if (route.name === 'bl' && window.__autoVid && !window.__autoVid.manual) ytLayerOpen(window.__autoVid.key, window.__autoVid.vid, window.__autoVid.title);
     else ytLayerHide();
   } catch (e) {}
   /* b397: المحادثة كانت بتفتح على أول رسالة، ومؤشر «بيفكر…» بيقعد تحت شريط التنقل —
@@ -6522,7 +6635,8 @@ const SKMETA = {
 };
 /* أيقونات ناقصة في خريطة P (كانت بتطلع دايرة فاضية) */
 if (typeof P === 'object') {
-  P.book = '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>';
+  /* b504: الكتاب كان مستطيل مقفول — على ١٨px بيقرا مربع فاضي. بقى كتاب مفتوح */
+  P.book = '<path d="M3 5.4h5.4c1.1 0 2 .4 2.6 1.1.6-.7 1.5-1.1 2.6-1.1H21v12.1h-5.4c-1.1 0-2 .4-2.6 1.1-.6-.7-1.5-1.1-2.6-1.1H3z"/><path d="M12 6.5v12.2"/>';
   P.play = '<path d="M6 4l14 8-14 8z"/>';
   /* أيقونات كانت مستخدمة في الكود ومش موجودة في الخريطة — كانت بتطلع دايرة فاضية */
   P.plus = '<path d="M12 5v14"/><path d="M5 12h14"/>';
@@ -6605,7 +6719,9 @@ function startUnitDrill(k, n) {
   if (pool.length < 3) pool = drillPool(k);
   if (!pool.length) { toast('الدرس ده لسه بيتضاف'); return; }
   const steps = shuffleIn(pool).slice(0, Math.min(8, Math.max(3, pool.length)));
-  RUN = { kind: 'drill', sk: k, u, steps, total: steps.length, i: 0, ok: 0, picked: null, built: [], done: false };
+  /* b511: unitDrill = تمرين وحدة مالوش درس/فيديو. بوابة الريندر كانت بتشترط RUN.lid
+     فبترجّع هَب المهارات بدل التمرين. العلم ده بيفرّق الاتنين. */
+  RUN = { kind: 'drill', sk: k, u, unitDrill: 1, steps, total: steps.length, i: 0, ok: 0, picked: null, built: [], done: false };
   go('drill', { k });
 }
 /* ================= تحقق النطق الحقيقي (Web Speech API) ================= */
@@ -8721,7 +8837,7 @@ function videoPlayer(v) {
   if (isBunny) {
     const base = 'https://' + BUNNY.hostname + '/' + v.videoId;
     const app = base + '/play_720p.mp4';
-    return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${escH(app)}" data-vkind="video" aria-label="شغّل الفيديو">
+    return `<button class="vwrap vposter" data-vplay="bunny" data-vsrc="${escH(app)}" data-vkind="video" data-vopen="${escH(app)}" aria-label="شغّل الفيديو">
       <img src="${base}/thumbnail.jpg" alt="" loading="eager" decoding="async" onerror="this.style.display='none';this.parentNode.classList.add('noimg')">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>`;
@@ -8736,7 +8852,7 @@ function videoPlayer(v) {
   /* b439: غلاف ١٦:٩ — maxres ثم mq ثم hq بـcontain (مفيش شرائط ولا قص) */
   const poster = 'https://i.ytimg.com/vi/' + vid + '/maxresdefault.jpg';
   const app = 'https://youtu.be/' + vid + (v.segmentStartSec != null ? ('?t=' + v.segmentStartSec) : '');
-  return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${escH(src)}" data-vkind="iframe" aria-label="شغّل الفيديو">
+  return `<button class="vwrap vposter" data-vplay="yt" data-vsrc="${escH(src)}" data-vkind="iframe" data-vopen="${escH(app)}" aria-label="شغّل الفيديو">
       <img src="${poster}" alt="" loading="eager" decoding="async" data-ytimg="${escH(vid)}" onerror="a1CoverFallback(this)">
       <span class="vplay"><i>${ico('play', 24)}</i></span>
     </button>
@@ -8768,10 +8884,87 @@ function videoPlayInline(btn) {
     el.className = 'vframe';
     el.src = src;
     el.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    el.setAttribute('allow', 'accelerometer; encrypted-media; gyroscope; picture-in-picture');
+    el.setAttribute('allow', 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture');
     el.allowFullscreen = true;
+    /* b513: الفيديو يبدأ من دوسة واحدة — الـiframe بيتحمّل بـautoplay بعد ما المستخدم داس */
+    /* b514: enablejsapi عشان المشغّل يبلّغ عن حالته (playerState) — السبينر بيتشال لما يشتغل فعلًا */
+    try {
+      const u = new URL(el.src, location.href);
+      if (!u.searchParams.has('autoplay')) u.searchParams.set('autoplay', '1');
+      if (!u.searchParams.has('enablejsapi')) u.searchParams.set('enablejsapi', '1');
+      el.src = u.href;
+    } catch (e2) {}
+    el.setAttribute('data-ytframe', '1');
     wrap.appendChild(el);
   }
+  /* b504: سبينر لحد ما الفيديو يفتح، ورسالة فشل + لينك «افتح في تاب جديد» لو الـembed نفسه وقع */
+  const openUrl = btn.getAttribute('data-vopen') || '';
+  const load = document.createElement('div');
+  load.className = 'vload';
+  load.innerHTML = '<span class="spin"></span>';
+  wrap.appendChild(load);
+  const fail = () => {
+    if (!wrap.isConnected) return;
+    const f = document.createElement('div');
+    f.className = 'vfall';
+    f.textContent = 'الفيديو مش بيفتح جوه الدرس.';
+    if (openUrl) {
+      const a = document.createElement('a');
+      a.href = openUrl; a.target = '_blank'; a.rel = 'noopener';
+      a.className = 'alink'; a.style.cssText = 'display:inline-block;margin-top:8px;font-size:14px';
+      a.textContent = 'افتح في تاب جديد';
+      f.appendChild(document.createElement('br'));
+      f.appendChild(a);
+    }
+    wrap.innerHTML = '';
+    wrap.appendChild(f);
+  };
+  let opened = false;
+  const okLoad = () => { opened = true; if (load.parentNode) load.remove(); };
+  /* b514: المشغّل بيبعت رسالة playerState لما يبدأ التشغيل فعلًا — دي إشارة التشغيل الحقيقية.
+     السبينر بيتشال عليها بس (مش بمؤقّت)، والمؤقّت الطويل احتياطي مش أساس. */
+  const onYtMsg = (ev) => {
+    try {
+      const fr = wrap.querySelector('iframe');
+      if (!fr || ev.source !== fr.contentWindow) return;
+      const d = String(ev.data || '');
+      if (d.indexOf('"playerState":1') > -1 || d.indexOf('"playbackState":1') > -1) {
+        try { window.removeEventListener('message', onYtMsg); } catch (e0) {}
+        okLoad();
+      }
+    } catch (e1) {}
+  };
+  try { window.addEventListener('message', onYtMsg); } catch (e2) {}
+  const media = wrap.querySelector('iframe, video');
+  if (media) {
+    media.addEventListener('load', okLoad);
+    media.addEventListener('loadedmetadata', okLoad);
+    media.addEventListener('error', fail);
+  } else { okLoad(); }
+  /* b511: لو الـembed مافتحش في ٩ ثواني (يوتيوب بيسيب إطار أسود ساكت) بنشيل السپينر
+     وبنحطّ تحته سطر + لينك «افتح في تاب جديد» من غير ما نمسح المشغّل نفسه. */
+  /* b514: سطر التلميح تحت المشغّل من أول لحظة — بدل الحالة الساكتة */
+  const addHint = () => {
+    try {
+      if (!wrap.parentNode || wrap.parentNode.querySelector('.vhint')) return;
+      const h = document.createElement('div');
+      h.className = 'vhint';
+      h.textContent = 'لو المشغّل مفتحش، دوس ▶ في النص — أو ';
+      if (openUrl) {
+        const a = document.createElement('a');
+        a.href = openUrl; a.target = '_blank'; a.rel = 'noopener';
+        a.className = 'alink'; a.textContent = 'افتح في تاب جديد';
+        h.appendChild(a);
+      }
+      wrap.parentNode.insertBefore(h, wrap.nextSibling);
+    } catch (e) {}
+  };
+  setTimeout(addHint, 400);
+  /* احتياطي بعيد: لو مفيش رسالة من المشغّل خالص (API مقفول)، السبينر بيتشال بعد ١٤ ثانية */
+  setTimeout(() => {
+    if (!wrap.isConnected || opened) return;
+    try { okLoad(); } catch (e) {}
+  }, 14000);
   btn.parentNode.replaceChild(wrap, btn);
 }
 function screenSkillExplain(k, id) {
@@ -13777,6 +13970,8 @@ function bookPanels(id) {
     out.length = 0;
     keep.forEach((p) => out.push(p));
     if (review.length) out.push({ kind: 'review', title_ar: 'مراجعة الحلقة', parts: review });
+    /* b506: آخر خطوة = شاشة نتيجة الحلقة */
+    out.push({ kind: 'result', title_ar: 'نتيجة الحلقة' });
   }
   /* b305: القصة قبل التمارين دايمًا — الطالب محتاج يقدر يقراها قبل ما يجاوب */
   const _firstEx = out.findIndex((p) => p.kind === 'exercise');
@@ -13824,10 +14019,45 @@ function qHtml(t) {
   }
   return mixHtml(s);
 }
+/* b511: المقطع الإنجليزي الكامل بيتعزل كوحدة واحدة.
+   قبل كده كل كلمة إنجليزي كانت بتتعزل لوحدها، فجملة إنجليزية جوه سطر عربي كانت بتتقلب:
+   «الصح: An owl lives in a tree» كانت تطلع «الصح: tree in a lives owl An». */
 function mixHtml(t) {
-  return escH(String(t == null ? '' : t)).replace(/[A-Za-z][A-Za-z0-9'’\-]*/g, (m) => '<bdi dir="ltr">' + m + '</bdi>');
+  const s = String(t == null ? '' : t);
+  if (!/[A-Za-z]/.test(s)) return escH(s);
+  const out = [];
+  let last = 0;
+  const re = /[A-Za-z][A-Za-z0-9'’\-\/]*(?:[ \t]+[A-Za-z0-9][A-Za-z0-9'’\-\/]*)*[.!?]?/g;
+  let m;
+  while ((m = re.exec(s))) {
+    if (m.index > last) out.push(escH(s.slice(last, m.index)));
+    out.push('<bdi dir="ltr">' + escH(m[0]) + '</bdi>');
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) out.push(escH(s.slice(last)));
+  return out.join('');
 }
 function boInId(k) { return 'bo_' + String(k).replace(/[^a-zA-Z0-9]/g, '_'); }
+/* b511: حارس نص الاختيارات — المرجع هو data-opt (اللي اتكتب من opts الأصلية وقت الرندر).
+   أي زرار نصه اختلف عن مرجعه بيرجع لنصه، وأي زرار فقد مرجعه مايتلمسش. */
+function mcqTextGuard(root) {
+  try {
+    const host = (root && root.querySelectorAll) ? root : document;
+    let fixed = 0;
+    host.querySelectorAll('[data-boopt][data-opt]').forEach((b) => {
+      const want = String(b.getAttribute('data-opt') || '');
+      if (want && b.textContent !== want) { b.textContent = want; fixed++; }
+    });
+    host.querySelectorAll('[data-bqopt]').forEach((b) => {
+      const i = Number(b.getAttribute('data-bqopt'));
+      const q = (typeof bookQuiz === 'function' && route && route.name === 'bl' && route.id) ? bookQuiz(route.id) : null;
+      const it = q && q.items ? q.items[q.i] : null;
+      const want = (it && Array.isArray(it.options)) ? String(it.options[i] == null ? '' : it.options[i]) : '';
+      if (want && b.textContent !== want) { b.textContent = want; fixed++; }
+    });
+    return fixed;
+  } catch (e) { return 0; }
+}
 function bookOpenMap() { try { if (!S.bex || typeof S.bex !== 'object') S.bex = {}; return S.bex; } catch (e) { return {}; } }
 function bookOpenGet(k) { return bookOpenMap()[k] || null; }
 function bookOpenSet(k, o) { const m = bookOpenMap(); m[k] = o; try { save(); } catch (e) {} }
@@ -13841,6 +14071,10 @@ function bookOpenJudge(k) {
   const st = bookOpenGet(k) || {};
   const said = String(st.said || '').trim();
   if (!said) { toast('اكتب إجابتك الأول'); return Promise.resolve({ ok: null, empty: 1 }); }
+  /* b512: نفس الإجابة ما تتعدّش مرتين. مسار الخيار ومسار «صحّح» بيكتبوا said في الحالة
+     وبعدها بينادوا bookOpenJudge — فدوسة تانية على نفس الاختيار كانت بتزيد العدّاد.
+     الحارس: لو الإجابة دي اتحسبت خلاص، ارجع من غير أي عدّ. */
+  if (st.scored && String(st.said || '').trim() === said) return Promise.resolve({ ok: st.ok, dup: 1 });
   if (st.busy) return;
   /* b291: الكتاب مطبوع فيه الإجابة → مقارنة محلية، من غير أي نداء موديل. */
   const _ans = String(it.answer == null ? '' : it.answer).trim();
@@ -13860,8 +14094,10 @@ function bookOpenJudge(k) {
         });
       } catch (e) {}
     }
-    bookOpenSet(k, { said: said, ok: _ok, say: _ok ? 'صح' : ('الصح: ' + _ans), busy: 0, fail: 0, local: 1 });
+    bookOpenSet(k, { said: said, ok: _ok, say: _ok ? 'صح' : ('الصح: ' + _ans), busy: 0, fail: 0, local: 1, scored: 1 });
     bookPendDrop(k, said);
+    /* b511: تمرين الحلقة بيتحسب في نتيجة الحلقة — كان بيعدّي من غير ما يلمس العدّاد */
+    try { blScore(_ok, boQText(it), { right: _ans, said: said }); } catch (e) {}
     render();
     return Promise.resolve({ ok: _ok, local: 1 });
   }
@@ -13894,8 +14130,10 @@ function bookOpenJudge(k) {
         render();
         return { ok: null, saved: 1 };
       }
-      bookOpenSet(k, { said: said, ok: j && j.ok === true, say: say, busy: 0, fail: 0 });
+      bookOpenSet(k, { said: said, ok: j && j.ok === true, say: say, busy: 0, fail: 0, scored: 1 });
       bookPendDrop(k, said);
+      /* b511: نفس الحاجة في مسار الكوتش */
+      try { blScore(j && j.ok === true, boQText(it), { right: String(it.answer || ''), said: said }); } catch (e) {}
       render();
       return { ok: j && j.ok === true };
     })
@@ -13937,7 +14175,7 @@ function bookPendingDrain() {
     const e = list[i] || {};
     const st = bookOpenGet(e.k) || {};
     if (!e.k || st.busy) return step(i + 1);
-    bookOpenSet(e.k, Object.assign({}, st, { said: e.said, say: '', ok: null, fail: 0, busy: 1, saved: 1 }));
+    bookOpenSet(e.k, Object.assign({}, st, { said: e.said, say: '', ok: null, fail: 0, busy: 1, saved: 1, scored: 0 }));
     return Promise.resolve(bookOpenJudge(e.k)).then((r) => {
       if (r && r.ok !== null && r.ok !== undefined) { bookPendDrop(e.k, e.said); done++; }
       try { render(); } catch (x) {}
@@ -14110,11 +14348,12 @@ function bookPanelBody(L, panel, n, id) {
       /* b306: أي بند ليه options بيتعرض أزرار — حتى تمرين الكتاب اللي من غير إجابة.
          الحرف اللي في أول الخيار (a) / b. / c-) تنسيق كتاب مش إجابة، فبيتشال من العرض والقيمة. */
       const _cleanOpt = (o) => String(o == null ? '' : o).replace(/^\s*[\(\[]?[A-Za-z][\)\].\-:]\s*/, '').trim();
+      /* b511: نص الاختيار بيتقرا من لقطة ثابتة للـoptions الأصلية (optList) — مش من أي
+         كائن بيتغيّر بعد الدوس. الصح/الغلط بيتعلّموا بـclass وبس، وممنوع أي كتابة
+         في نص الزرار بعد الرندر (كان الأربع اختيارات بيتحوّلوا لنفس النص بعد أول دوسة). */
+      const optList = _hasOpts ? (it.options || []).map((o) => _cleanOpt(o)) : [];
       const opts = _hasOpts
-        ? `<div class="boopts">${(it.options || []).map((o) => {
-          const _v = _cleanOpt(o);
-          return `<span class="bopt pick keep-lat" role="button" tabindex="0" dir="ltr" data-boopt="${escH(key)}" data-opt="${escH(_v)}"${_pick ? ' data-grade="1"' : ''}>${escH(_v)}</span>`;
-        }).join('')}</div>`
+        ? `<div class="boopts">${optList.map((_v, _oi) => `<span class="bopt pick keep-lat" role="button" tabindex="0" dir="ltr" data-boopt="${escH(key)}" data-oi="${_oi}" data-opt="${escH(_v)}"${_pick ? ' data-grade="1"' : ''}>${escH(_v)}</span>`).join('')}</div>`
         : '';
       /* b279: إجابة التمرين نفسها كانت بتتسمى «مثال من الكتاب» — الكتاب مفيهوش إجابات مطبوعة */
       const printed = (it.answer && _revealed && !st.local) ? `<div class="boprint">إجابة نموذجية: <span class="keep-lat" dir="ltr">${escH(it.answer)}</span></div>` : '';
@@ -14143,8 +14382,8 @@ function bookPanelBody(L, panel, n, id) {
           <input id="${boInId(key)}" data-bokey="${escH(key)}" class="dictin en" dir="ltr" value="${escH(st.said || '')}" placeholder="${_words.length ? 'اكتب الجملة بالترتيب الصح…' : 'اكتب إجابتك بالإنجليزي…'}">
           ${_pick ? '' : `<button class="bomic" data-bomic="${escH(key)}" aria-label="سجّل إجابتك بالصوت">${ico('mic', 18)}</button>`}
         </div>
-        ${(_pick && _hasOpts) ? '' : `<button class="bbtn primary" data-bosend="${escH(key)}" style="width:100%;margin-top:8px">${st.say ? 'صحّح تاني' : 'صحّح'}</button>`}
         ${fb}
+        ${(_pick && _hasOpts) ? '' : `<button class="bbtn primary" data-bosend="${escH(key)}" style="width:100%;margin-top:8px">${st.say ? 'صحّح تاني' : 'صحّح'}</button>`}
       </div>`;
     }).join('');
   }
@@ -14335,9 +14574,12 @@ function bookQuizHtml(id) {
   const showScore = st.i > 0 || st.picked !== null || st.score > 0;
   const head = `<div class="bqhead"><span class="bqnum"><span class="en">${fmt(st.i + 1)}</span> من <span class="en">${fmt(st.items.length)}</span></span><span class="bqscore">${showScore ? '<span class="en">' + fmt(st.score) + '</span> صح' : ''}</span></div>`;
   if (q.type === 'mcq') {
-    const opts = q.options.map((o, k) => {
+    /* b511: لقطة ثابتة لنصوص الاختيارات من q.options الأصلية — الرندر مايقراش أي حالة
+       بتتغيّر بعد الدوس، والحالة بتتعلّم بـclass وبس. */
+    const optList = (q.options || []).map((o) => String(o));
+    const opts = optList.map((o, k) => {
       const cls = st.picked === null ? '' : (k === Number(q.answer) ? ' ok' : (st.picked === k ? ' bad' : ''));
-      return `<button class="bqopt${cls}" data-bqopt="${k}" ${st.picked === null ? '' : 'disabled'} dir="ltr">${escH(o)}</button>`;
+      return `<button class="bqopt${cls}" data-bqopt="${k}" data-oi="${k}" ${st.picked === null ? '' : 'disabled'} dir="ltr">${escH(o)}</button>`;
     }).join('');
     return head + `<div class="bqq" dir="rtl">${escH(q.q)}</div><div class="bqopts">${opts}</div>` + bookQFoot(st, q);
   }
@@ -14407,7 +14649,31 @@ function screenBookLesson(id, at) {
   /* رقم قسم التمرين: ترتيب أقسام exercise في الكتاب */
   const exN = (() => { let c = -1; for (let k = 0; k <= i; k++) if (panels[k].kind === 'exercise') c++; return c; })();
   /* b285: مفيش توليد جمل — الكلمة من غير جملة في الكتاب تتعرض بمعناها بس */
-  const body = p.kind === 'review'
+  const body = p.kind === 'result' ? (() => {
+    /* b511: النتيجة بتقرا من نفس السجل اللي blScore بيكتب فيه (S.blp[id]) —
+       وblScore بقى بيتنادى من تصحيح تمارين الحلقة نفسها، مش من grade() بس. */
+    const r = (typeof blRec === 'function' ? blRec(id) : null) || {};
+    const okN = Number(r.ok) || 0, badN = Number(r.bad) || 0, tot = okN + badN;
+    const badD = Array.isArray(r.badD) ? r.badD : [];
+    const bads = Array.isArray(r.badQ) ? r.badQ : [];
+    const pct = tot ? Math.round((okN / tot) * 100) : 0;
+    /* b513: صفوف القايمة بقت معزولة اتجاهيًا زي سطر الفيدباك — النقطة كانت بتقفز لأول السطر */
+    const _row = (d, t) => {
+      const q = String((d && d.q) || t || '').trim();
+      if (!q) return '';
+      const right = String((d && d.right) || '').trim();
+      return '<li><span class="bres-q">' + mixHtml(q) + '</span>' + (right ? '<span class="bres-r">الصح: ' + mixHtml(right) + '</span>' : '') + '</li>';
+    };
+    const _list = badD.length ? badD.map((d) => _row(d)).join('') : bads.map((t) => _row(null, t)).join('');
+    return `<div class="bres">
+      <div class="bres-n"><span class="en">${fmt(okN)}</span> من <span class="en">${fmt(tot)}</span> صح</div>
+      <div class="bar" style="margin-top:10px"><i style="width:${pct}%"></i></div>
+      <p class="sub" style="margin-top:10px">${tot ? (badN ? ('غلطت في ' + fmt(badN) + ' — دول اللي محتاجين مراجعة:') : 'مفيش ولا غلطة في الحلقة دي.') : 'لسه ما جاوبتش على حاجة في الحلقة دي.'}</p>
+      ${_list ? '<ul class="bres-list">' + _list + '</ul>' : ''}
+      <p class="bnote" style="margin-top:10px">اللي غلطت فيه اتحفظ في دفتر الأخطاء، وهيرجعلك في المراجعة.</p>
+    </div>`;
+  })()
+    : p.kind === 'review'
     ? (p.parts || []).map((part) => {
         const inner = bookPanelBody(L, part, exN, id);
         if (!inner) return '';
@@ -14422,15 +14688,20 @@ function screenBookLesson(id, at) {
         /* b252: facade — صورة يوتيوب ثابتة مايلة الإطار بـobject-fit:cover، والـiframe مايتحمّلش
            غير لما المستخدم يدوس. أخف، ومفيش بلاير بيرسم نفسه بمقاس غلط. */
         /* b431: الغلاف الأول بنسبته الصح — ولما يدوس يتحوّل لمشغّل متتبَّع (من غير reload) */
-        const vvid = escH(ytId(p.video) || p.video.videoId || '');
+        const _vidRaw = String(ytId(p.video) || p.video.videoId || '');
+        const vvid = escH(_vidRaw);
         const ttl = escH(p.video.title || '');
         const vkey = vidKeyOf('bl', id);
         /* b433: بعد أول تشغيل الغلاف ميرجعش أبدًا — حتى لو الشاشة اترسمت تاني */
         /* b445: المشغّل في طبقة بره الشاشة — بيترسم مرة واحدة، وإعادة رسم الدرس مايمسّوش.
            الفتح = الفيديو ملى الشاشة على طول، والقفل مالوش لازمة: الاستكمال بيحل مكانه. */
-        try { window.__autoVid = { key: vkey, vid: String(ytId(p.video) || p.video.videoId || ''), title: ttl }; } catch (e) {}
+        /* b510: ممنوع الفيديو يفتح لوحده — البوستر وزرارنا بس، والـiframe بعد الدوس */
+        try { window.__autoVid = { key: vkey, vid: _vidRaw, title: ttl, manual: true }; } catch (e) {}
         /* b446b: المشغّل الحي فوق بالظبط في نفس المساحة — مش مربع أسود ومش زرار بداله */
-        return `<div id="ytSlot" class="ytwrap" aria-hidden="true"></div>`;
+        /* b510: الطبقة موجودة (بوابة الريندر بتتحاكم عليها) لكن الفتح بيد المستخدم بس */
+        /* b511: كان بيقرا متغيّر `vid` غير معرّف في الدالة → ReferenceError وقت الرسم،
+           فشاشة الحلقة كانت بتطلع فاضية والفيديو مستطيل أسود. بقى المعرّف الحقيقي. */
+        return `<div id="ytSlot" class="ytwrap">${videoPlayer({ source: 'yt', videoId: _vidRaw, title: p.video.title || '' })}</div>`;
       })()
     : bookPanelBody(L, p, exN, id);
   /* b322: آخر خطوة في الحلقة كان زرارها معطّل — ممنوع زرار ميّت في آخر خطوة.
@@ -14463,7 +14734,7 @@ function screenBookLesson(id, at) {
       <span class="bcount"><span class="en">${fmt(i + 1)}</span> من <span class="en">${fmt(panels.length)}</span></span>
     </div>
     <div class="bdots">${dots}</div>
-    <div class="bcard${p.kind === 'bank' ? ' bqcard' : ''}${p.kind === 'video' ? ' bvcard' : ''}">
+    <div class="bcard${p.kind === 'bank' ? ' bqcard' : ''}${p.kind === 'video' ? ' bvcard' : ''}${p.kind === 'result' ? ' brescard' : ''}">
       <div class="btitle">${escH(p.title_ar || '')}</div>
       ${p.kind === 'bank' ? `<div class="bqwrap">${body}</div>` : body}
     </div>
@@ -14472,9 +14743,11 @@ function screenBookLesson(id, at) {
       ${i >= panels.length - 1
         ? (vidGate('bl', id).locked
           ? `<button class="bbtn primary" disabled aria-disabled="true" data-vgate="1" title="اتفرّج على الفيديو الأول">خلصت</button>`
+          : (p.kind === 'result'
+          ? `<button class="bbtn primary" data-bldone="${escH(id)}" data-bldcourse="${escH(String(L.course_key || L.course || ''))}">خلّص</button>`
           : (_nextId
           ? `<button class="bbtn primary" data-bldone="${escH(id)}" data-bldnext="${escH(_nextId)}">خلصت — الحلقة الجاية</button>`
-          : `<button class="bbtn primary" data-bldone="${escH(id)}">خلصت — رجوع للرئيسية</button>`))
+          : `<button class="bbtn primary" data-bldone="${escH(id)}">خلصت — رجوع للرئيسية</button>`)))
         : (vidGate('bl', id).locked
           ? `<button class="bbtn primary" disabled aria-disabled="true" data-vgate="1" title="اتفرّج على الفيديو الأول">التالي</button>`
           : `<button class="bbtn primary" data-blgo="${i + 1}">التالي</button>`)}
@@ -14518,11 +14791,18 @@ function routeLessonGate(r) {
     }
     /* ٢) خطوة تمرين بعد الفيديو: نفس شرط البوابة */
     if (r.name === 'drill') {
-      /* b437: راوت التمرين ملوش وجود من غير درس. مفيش RUN أو مفيش lid = مفيش تمرين. */
-      let lid = '';
-      try { lid = (typeof RUN !== 'undefined' && RUN && RUN.kind === 'drill' && String(RUN.sk) === String(r.k)) ? String(RUN.lid || '') : ''; } catch (e) {}
-      if (!lid) return screenCourses();
-      if (vidGate(r.k, lid).locked) {
+      /* b437: راوت التمرين ملوش وجود من غير RUN مطابق. */
+      let lid = '', unitDrill = false;
+      try {
+        if (typeof RUN !== 'undefined' && RUN && RUN.kind === 'drill' && String(RUN.sk) === String(r.k)) {
+          lid = String(RUN.lid || '');
+          unitDrill = !!RUN.unitDrill;
+        }
+      } catch (e) {}
+      /* b511: تمرين الوحدة (زرار «ابدأ» في شاشة الكلمات) مالوش فيديو —
+         كان بيتقفل هنا وبيرجع لهَب المهارات. الشرط بقى على تمرين الدرس بس. */
+      if (!lid && !unitDrill) return screenCourses();
+      if (lid && vidGate(r.k, lid).locked) {
         return card('🎬 اتفرّج على الفيديو الأول', 'تمرين الدرس بيفتح بعد ما تشوف فيديوه للآخر.',
           'شوف فيديو الدرس', 'exp/' + String(r.k || '') + '/' + lid);
       }
@@ -17165,6 +17445,8 @@ function talkSaveMsgs() {
 }
 function talkRestoreMsgs(T) {
   try {
+    /* b503: المحادثة الحرة مساحة مستقلة — مفيش استرجاع رسايل من جلسة قديمة */
+    if (T && T.t && T.t.free) return false;
     const all = JSON.parse(localStorage.getItem(TALK_SAVE_KEY) || '{}') || {};
     const r = all[talkSaveKeyOf(T && T.t)];
     if (r && Array.isArray(r.msgs) && r.msgs.length) {
@@ -17384,6 +17666,22 @@ function talkGreet(t) {
   return g;
 }
 /* b140: قايمة كلمات الموضوع — مكان واحد للهيدر ولسطر القايمة */
+/* b513: كلمات المحادثة الحرة = رصيدك المتعلم + كل كلمة إنجليزي استخدمتها في رسايلك.
+   العدّاد القديم كان بياخد لقطة وقت الدخول، فماكانش بيتحرك مع الكلام. */
+function talkFreeWords() {
+  try {
+    /* b515: العدّاد = الكلمات الإنجليزية المختلفة اللي المستخدم كتبها في المحادثة الحرة بس.
+       مش رصيده المتعلم، ومش تكرار — بيبدأ من صفر ويزيد بكلامه هو. */
+    const seen = {};
+    ((typeof TALK !== 'undefined' && TALK && TALK.msgs) || []).forEach((m) => {
+      if (!m || m.role !== 'user') return;
+      String(m.content || '').toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).forEach((w) => {
+        if (w) seen[w] = 1;
+      });
+    });
+    return Object.keys(seen).length;
+  } catch (e) { return 0; }
+}
 function talkWordsOf(t) {
   const raw = String((t && (t.words || t.en)) || '');
   return raw.split(/[·,،]/).map((x) => x.trim()).filter(Boolean);
@@ -17587,6 +17885,40 @@ function fixA1Tokens() {
     }
   } catch (e) {}
 }
+/* b517: تنضيف حيّ لفقاعات المدرّب — أي تحديث للنص بعد الرندر (streaming أو تحديث تاني)
+   بيمر على talkStripGreet. المراقب بيتثبت مرة واحدة على حاوية المحادثة. */
+function talkGreetGuard() {
+  try {
+    if (typeof MutationObserver === 'undefined') return 0;
+    const box = document.querySelector('.talkscreen');
+    if (!box) return 0;
+    if (window.__tgBox === box && window.__tgObs) return 0;
+    if (window.__tgObs) { try { window.__tgObs.disconnect(); } catch (e0) {} }
+    window.__tgBox = box;
+    window.__tgT = window.__tgT || [];
+    const later = (fn, ms) => { const id = later(fn, ms); window.__tgT.push(id); return id; };
+    let busy = false;
+    const pass = () => {
+      if (busy) return;
+      busy = true;
+      try {
+        box.querySelectorAll('[data-tbub]').forEach((el) => {
+          const cur = String(el.textContent || '');
+          const fix = talkStripGreet(cur);
+          if (fix && fix !== cur) el.textContent = fix;
+        });
+      } catch (e1) {}
+      busy = false;
+    };
+    const obs = new MutationObserver(() => { try { pass(); } catch (e2) {} });
+    obs.observe(box, { childList: true, subtree: true, characterData: true });
+    window.__tgObs = obs;
+    pass();
+    /* شبكة أمان: ٣ تمريرات بعد الرندر (الرد بيتكمل خلال ثانية–ثانيتين) */
+    [400, 1200, 2600].forEach((ms) => later(pass, ms));
+    return 1;
+  } catch (e) { return 0; }
+}
 function talkWatchdog() {
   try {
     if (!TALK || !TALK.busy) return;
@@ -17603,6 +17935,8 @@ let TALK_UID = 0;
 function talkAttachReply(rid, msg) {
   /* b497: كل رسالة ليها معرّف ثابت — زرار «ترجم» بيتربط بالرسالة نفسها */
   try { if (msg && !msg.uid) msg.uid = 'm' + (++TALK_UID) + '-' + Date.now().toString(36); } catch (e) {}
+  /* b520: كل رسالة جديدة بتعدي على نقطة التنضيف الواحدة قبل ما تتحط في الـstate */
+  try { if (msg && msg.role === 'assistant') { const _c = talkCleanOut({ say: msg.say, ask: msg.ask }); msg.say = _c.say; msg.ask = _c.ask; if (!msg.content || msg.content === msg.say) msg.content = _c.say; } } catch (e) {}
   const arr = (TALK && TALK.msgs) ? TALK.msgs : null;
   if (!arr) return;
   let at = -1;
@@ -18028,7 +18362,13 @@ function talkSend() {
     _mine.to = setTimeout(() => {
       if (!TALK || done || _mine.doneReply) return;
       _mine.pending = false; _mine.failed = true;
+      /* b503: محاولة تانية تلقائية قبل ما نقول «مش متاح» */
+      if (!TALK._retried && typeof talkSend === 'function' && TALK.msgs && TALK.msgs.length) {
+        TALK._retried = 1;
+        setTimeout(() => { try { const last = TALK.msgs.filter((m) => m.role === 'user').slice(-1)[0]; if (last && last.content) { TALK.typed = String(last.content); talkSend(); } } catch (e) {} }, 1200);
+      } else {
       TALK.err = 'المدرب مش متاح دلوقتي — جرّب تاني';
+      }
       TALK.pending = Math.max(0, (TALK.pending || 0) - 1);
       TALK.busy = TALK.pending > 0;
       render();
@@ -18100,8 +18440,8 @@ function talkSend() {
     /* «مش فاهم»: نعيد نفس السؤال بشرح — مش سؤال جديد، ومش بنسجله كسؤال جديد */
     if (turn.understood === false) {
       const lastQ = (TALK.asked || []).slice(-1)[0] || '';
-      turn.ask = lastQ || turn.ask;
-      if (!turn.say) turn.say = 'No problem.';
+      const _tc = talkCleanOut({ say: turn.say, ask: lastQ || turn.ask });
+      turn.say = _tc.say || 'No problem.'; turn.ask = _tc.ask;
       if (!turn.note) turn.note = 'معلش — هقوله تاني بالراحة.';
     } else {
       /* b231: السؤال من الموديل بس. لو أعاد سؤال اتسأل قبل كده، منعرضش سؤال —
@@ -18209,6 +18549,9 @@ function talkSend() {
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
     if (_tpl.fb) { try { _tpl.fb = talkNoAr(talkPastRewrite(txt, _tpl.fb)); } catch (e) {} }
     if (_tpl.q) { try { _tpl.q = talkNoAr(_tpl.q); } catch (e) {} }
+    /* b515: تحية عامة ملزوقة في آخر الرد بتتشال — رد واحد طبيعي بدل ردّين */
+    try { if (_tpl.fb) _tpl.fb = talkStripGreet(_tpl.fb); } catch (e) {}
+    try { if (_tpl.q && TALK_GREET_RX.test(String(_tpl.q).trim())) _tpl.q = ''; } catch (e) {}
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb).replace(/\s*…\s*$/, '');
     /* b496: لو الفلتر شال كل حاجة، مفيش فقاعة فاضية — سطر محايد قصير */
     if (!String(_tpl.fb || '').trim() && (_tpl.q || '')) _tpl.fb = 'Okay.';
@@ -18425,9 +18768,10 @@ async function talkArForQ(qEn) {
   return '';
 }
 /* b325: طلب سؤال متابعة واحد لما الرد يجي من غير سؤال */
-function talkAskFill(m, said) {
+function talkAskFill(m, said, _try) {
   try {
     if (!m || !TALK) return;
+    const attempt = Number(_try) || 0;
     const asked = (TALK.asked || []).slice(-6);
     const msgs = [
       { role: 'system', content: 'Write ONE question only, nothing else. A1 English, max 8 words, one question mark. It must continue the conversation from the learner last line. No greeting, no label, no quotes, no explanation.' },
@@ -18437,13 +18781,36 @@ function talkAskFill(m, said) {
       if (!TALK || !m) return;
       let q = String(raw || '').replace(/```/g, '').replace(/\s+/g, ' ').trim().replace(/^["'«]+|["'»]+$/g, '');
       q = q.split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].trim();
-      if (!q || q.indexOf('?') < 0 || !/[A-Za-z]/.test(q)) return;
-      if (typeof talkAskedBefore === 'function' && talkAskedBefore(q)) return;
-      m.ask = q.slice(0, 80);
+      /* b521: ممنوع فقاعة من غير سؤال — محاولة إعادة صياغة واحدة، وبعدها سؤال بديل من البنك */
+      const retry = () => { try { talkAskFill(m, said, attempt + 1); } catch (e2) {} };
+      if (!q || q.indexOf('?') < 0 || !/[A-Za-z]/.test(q)) { if (!attempt) return retry(); return talkAskBackup(m); }
+      if (typeof talkAskedBefore === 'function' && talkAskedBefore(q)) { if (!attempt) return retry(); return talkAskBackup(m); }
+      /* b520: السؤال اللي بيوصل متأخر بيمر على نفس التنضيف */
+      const _cq = talkCleanOut({ say: m.say || m.content || '', ask: q });
+      if (!_cq.ask) { if (!attempt) return retry(); return talkAskBackup(m); }
+      m.ask = _cq.ask.slice(0, 80);
       TALK.asked = (TALK.asked || []).concat([m.ask]).slice(-40);
       try { render(); } catch (e) {}
-    }).catch(() => {});
+    }).catch(() => { if (!attempt) { try { talkAskFill(m, said, attempt + 1); } catch (e2) {} } else { talkAskBackup(m); } });
   } catch (e) {}
+}
+/* b521: سؤال بديل مضمون — إنجليزي، A1، ≤ ٨ كلمات، بعلامة استفهام، ومش مكرر */
+function talkAskBackup(m) {
+  try {
+    if (!m || !TALK) return false;
+    let q = '';
+    try { q = talkQCap(talkStripGreet(talkFreshAsk()), 8); } catch (e) {}
+    if (!q || q.indexOf('?') < 0 || !/[A-Za-z]/.test(q)) {
+      const t = String((TALK && TALK.t && (TALK.t.en || TALK.t.words)) || 'your day');
+      q = talkQCap('What do you like about ' + t + '?', 8);
+    }
+    q = talkQCap(talkStripGreet(q), 8);
+    if (!q || q.indexOf('?') < 0) return false;
+    m.ask = q.slice(0, 80);
+    TALK.asked = (TALK.asked || []).concat([m.ask]).slice(-40);
+    try { render(); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
 }
 function talkFreshAsk() {
   for (let i = 0; i < TALK_ASK_BANK.length; i++) {
@@ -18527,6 +18894,48 @@ function talkTurn(raw, said) {
 }
 /* b56: أي حرف عربي في رد المدرب بيشيله — والقوالب الافتراضية إنجليزي */
 const TALK_Q = ['What did you do today?', 'Where do you live?', 'What do you like to eat?', 'Who is with you now?', 'What time do you wake up?', 'Do you like coffee?', 'What is your favourite day?', 'How do you go to work?'];
+/* b515: تحية/سؤال عام ملزوق في آخر الرد («Hi! What would you like to ask?») بيتشال.
+   الشرط: يكون جملة لوحدها، ومفيهوش أي تصحيح أو تقييم لكلام المستخدم، وفيه رد حقيقي قبلها. */
+const TALK_GREET_RX = /^(hi|hello|hey|greetings|good (morning|afternoon|evening)|what would you like to (ask|talk about|say)|what do you want to (ask|talk about)|how can i help( you)?|what can i help( you)? with|how may i help( you)?)\b/i;
+function talkStripGreet(t) {
+  try {
+    let s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+    if (!s) return s;
+    const sents = s.match(/[^.!?]+[.!?]*/g) || [s];
+    const dehead = (one) => String(one || '').replace(TALK_GREET_RX, '').replace(/^[\s!.,?]+/, '').trim();
+    if (sents.length === 1) {
+      const only = String(sents[0] || '').trim();
+      if (TALK_GREET_RX.test(only) && !dehead(only)) return '';
+      return s;
+    }
+    const keep = sents.slice();
+    const head0 = String(keep[0] || '').trim();
+    if (TALK_GREET_RX.test(head0)) {
+      const rest = dehead(head0);
+      if (rest) keep[0] = rest; else keep.shift();
+    }
+    let cut = 0;
+    for (let i = keep.length - 1; i > 0 && cut < 2; i--) {
+      const one = String(keep[i] || '').trim();
+      if (!one) { keep.pop(); continue; }
+      if (TALK_GREET_RX.test(one)) { keep.splice(i, 1); cut++; continue; }
+      break;
+    }
+    const out = keep.join(' ').replace(/\s+/g, ' ').trim();
+    return out || s;
+  } catch (e) { return String(t == null ? '' : t); }
+}
+/* b520: نقطة تنضيف واحدة لأي كتابة في رسالة (say/ask) — البرومبت مش ضمان،
+   والمسار المتأخر (ترجمة/سؤال في الخلفية) بيكتب في الـstate بعد الرندر. */
+function talkCleanOut(o) {
+  try {
+    const src = o || {};
+    let say = talkStripGreet(String(src.say == null ? '' : src.say));
+    let ask = talkStripGreet(String(src.ask == null ? '' : src.ask));
+    if (ask && (ask.indexOf('?') < 0 || !/[A-Za-z]/.test(ask))) ask = '';
+    return { say: say, ask: ask };
+  } catch (e) { return { say: String((o && o.say) || ''), ask: String((o && o.ask) || '') }; }
+}
 function talkNoAr(s) {
   return String(s == null ? '' : s).replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
 }
@@ -20088,6 +20497,8 @@ function chatSkinHtml(n, c) {
      اتحط فوق كل حاجة. الكارت بيظهر بس لما ميكونش في محادثة بعديه (يعني الترحيب). */
   const _dupLast = !!(c.lastA && c.msgs && c.msgs.length);
   const teacherLine = _dupLast ? '' : (teacherSay || teacherAsk);
+  /* b517: تنضيف التحية على النص النهائي في كارت المدرّب (المسار اللي بيتعرض فعلًا) */
+  const teacherClean = teacherLine ? talkStripGreet(teacherLine) : '';
   const _arScope = (c.lastA && c.lastA.arScope === 'ask') ? 'ask' : 'say';
   /* b488: العربي مخفي افتراضيًا — بيتعرض بس لو المستخدم داس «ترجم» */
   let _arOne = ((c.lastA && c.lastA.arShow && String(c.lastA.arHidden || c.lastA.ar || '').trim()) || (c.greet && c.greetArShow && String(c.greet.ar || '').trim()) || '').trim();
@@ -20096,14 +20507,20 @@ function chatSkinHtml(n, c) {
   const arSay = (_arOne && _arScope === 'say') ? _arOne : '';
   const arAsk = ((_arOne && _arScope === 'ask') ? _arOne : '') || ((c.lastA && c.lastA.arShow) ? String(c.lastA.arAskHidden || c.lastA.arAsk || '').trim() : '');
   const arText = arSay || arAsk;
-  const askHtml = (teacherAsk && teacherSay) ? `<div class="ten" dir="ltr" style="margin-top:6px;color:var(--violet)">${escH(teacherAsk)}</div>` : '';
+  /* b520: التحية بتتشال من أول النص، والسطر مايتشالش كله — «Hello! What is your name?» سؤال حقيقي */
+  const _askClean = teacherAsk ? talkStripGreet(teacherAsk) : '';
+  const askHtml = (_askClean && teacherSay) ? `<div class="ten" data-tbub="1" dir="ltr" style="margin-top:6px;color:var(--violet)">${escH(_askClean)}</div>` : '';
   const back = c.back;
   const avatar = avChip('A1', 32, true);
   const micRound = (h) => `<button data-callmic="1" style="width:${h}px;height:${h}px;border-radius:50%;background:var(--violet);color:#fff;border:0;display:grid;place-items:center;box-shadow:0 14px 28px -16px rgba(91,52,232,.9);font-family:inherit;flex:none" aria-label="اتكلم">${ico('mic', Math.round(h * 0.36))}</button>`;
   const micInline = `<button class="btn ghost" style="width:48px;min-width:48px;height:48px;padding:0" data-talkmic="1" aria-label="اتكلم">${ico('mic', 18)}</button>`;
   const field = `<input id="talkIn" class="dictin en" dir="ltr" placeholder="اكتب بالإنجليزي…" value="${(TALK.typed || '').replace(/"/g, '&quot;')}" style="flex:1;min-width:0">`;
   const sendBtn = `<button class="btn primary" data-talksend="1" aria-label="ابعت الرسالة" style="width:48px;min-width:48px;height:48px;padding:0">${ico('chev', 16)}</button>`;
-  const header = (extra) => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${back}<div style="flex:1;min-width:0;text-align:right"><div style="font-size:15px;font-weight:800">${(t && t.free) || TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div class="keepar" style="font-size:14px;color:var(--muted);font-weight:700">${ltr('A1')} · ${arNum(talkWordsOf(t).length)} كلمة${arNumText(talkProgressText(t))}</div></div>${extra || ''}</div>`;
+  /* b511: في المحادثة الحرة العدّاد كان «٠ كلمة» ثابت (الموضوع مالوش كلمات).
+     بقى بيقرا من رصيدك الفعلي (S.words) في كل رسمة — نفس مصدر شاشة التقدّم. */
+  /* b513: العدّاد بيتحسب في كل رسمة من كلماتك + الكلمات اللي استخدمتها فعلاً في المحادثة */
+  const _talkWC = (t && t.free) ? talkFreeWords() : talkWordsOf(t).length;
+  const header = (extra) => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${back}<div style="flex:1;min-width:0;text-align:right"><div style="font-size:15px;font-weight:800">${(t && t.free) || TALK.from === 'home' ? 'محادثة حرة' : bdi(t.ar)}</div><div class="keepar" style="font-size:14px;color:var(--muted);font-weight:700">${ltr('A1')} · ${arNum(_talkWC)} كلمة${arNumText(talkProgressText(t))}</div></div>${extra || ''}</div>`;
 
   if (n === 1) {
     return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
@@ -20112,7 +20529,7 @@ function chatSkinHtml(n, c) {
       <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:4px 0 10px;${(TALK.msgs || []).length ? '' : 'justify-content:center'}">
         <div style="display:flex;align-items:center;gap:8px">${avatar}<div><b style="font-size:14px;display:block">المدرّس</b><span style="font-size:14px;color:var(--muted);font-weight:700;unicode-bidi:isolate">A1 · ${escH(String(t.en || t.ar || ''))}</span></div></div>
         ${(teacherLine || arText) ? `<div class="tbub">
-          ${teacherLine ? `<div class="ten" dir="ltr">${escH(teacherLine)}</div>` : ''}
+          ${teacherClean ? `<div class="ten" data-tbub="1" dir="ltr">${escH(teacherClean)}</div>` : ''}
           ${arSay ? `<div class="tar" dir="rtl">${escH(arSay)}</div>` : ''}
           ${askHtml}
           ${arAsk ? `<div class="tar" dir="rtl">${escH(arAsk)}</div>` : ''}
@@ -20423,12 +20840,16 @@ function screenTalk() {
   </div>`;
 
   /* ===== ج · فقاعات زي الواتس: المستخدم يمين والمدرّب شمال، والإدخال تحت ===== */
+  /* b516: التنضيف بيتم وقت العرض كمان — مش وقت بناء الرد بس.
+     الرد الأول في الجلسة بيتبني بمسار تاني فكان بيفلت من التنظيف. */
+  /* b517: مراقب على فقاعات المدرّب — الرد بيتحدّث بعد الرندر (streaming/تحديث)،
+     فالتنضيف لازم يطبّق على النص النهائي مش على أول رسم. */
   const waRow = (m) => m.role === 'user'
     ? `<div style="display:flex;justify-content:flex-start"><div style="background:var(--violet);color:#fff;border-radius:var(--r-row) var(--r-row) 4px var(--r-row);padding:9px 13px;max-width:76%"><span class="en" dir="ltr" style="font-size:14px;font-weight:700">${escH(m.content)}</span></div></div>`
-    : `<div style="display:flex;justify-content:flex-end"><div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r-row) var(--r-row) var(--r-row) 4px;padding:9px 13px;max-width:80%">
-        <span class="en" dir="ltr" style="display:block;font-size:14.5px;font-weight:800">${escH(m.say || m.content || '')}</span>
-        ${m.ask ? `<span class="en" dir="ltr" style="display:block;font-size:13.5px;font-weight:700;margin-top:4px;color:var(--violet)">${escH(m.ask)}</span>` : ''}
-      </div></div>`;
+    : ((cl) => `<div style="display:flex;justify-content:flex-end"><div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r-row) var(--r-row) var(--r-row) 4px;padding:9px 13px;max-width:80%">
+        <span class="en" data-tbub="1" dir="ltr" style="display:block;font-size:14.5px;font-weight:800">${escH(cl.say)}</span>
+        ${cl.ask ? `<span class="en" dir="ltr" style="display:block;font-size:13.5px;font-weight:700;margin-top:4px;color:var(--violet)">${escH(cl.ask)}</span>` : ''}
+      </div></div>`)(talkCleanOut({ say: m.say || m.content || '', ask: m.ask || '' }));
   return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
     ${head}
     ${TALK.call ? callBar() : ''}
@@ -21130,7 +21551,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.795';
+const APP_VER = '5.806';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -21436,6 +21857,10 @@ function renderCore() {
   app.innerHTML = html;
   /* b91: مسحة واحدة للأرقام (نص + خانات + خصائص) بدل ٤ مرات على الشجرة كلها */
   try { sweepNumbers(app); } catch (e) { failNote('مسحة الأرقام', e); }
+  /* b511: حارس نص الاختيارات — بعد الرسم، أي زرار اختيار نصه اتغيّر عن الأصل
+     بيرجع لنصه الأصلي فورًا. ده بيمنع ظهور «الأربع اختيارات بنفس النص» مهما كان
+     السبب (رسم تاني، مسحة، أو أي معالجة على الـDOM بعد الرندر). */
+  try { mcqTextGuard(app); } catch (e) { failNote('حارس نص الاختيارات', e); }
   /* b108: الدفتر — التوصية بتتولّد من الموديل على الجهاز (آخر ٥٠ غلطة) */
   try {
     if (route && route.name === 'book' && typeof bookRecoRun === 'function' && !BOOK_RECO_BUSY) {
@@ -22533,6 +22958,18 @@ setTimeout(function () {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 /* ---------- PWA: تحديث آمن — إشعار، مفيش إعادة تحميل صامتة ---------- */
 if ('serviceWorker' in navigator) {
+  /* b513: تسجيل قديم من مسار تاني (معاينة/ريبو مختلف) كان بيفضل يحاول يحدّث نفسه فيرجّع
+     «sw.js: Not found» في الكونسول كل تحميل. بنشيل أي تسجيل مساره مختلف، ونسجّل بالمسار
+     المطلق للصفحة الحالية صراحةً. */
+  try {
+    const _swUrl = new URL('sw.js', location.href.replace(/[^/]*$/, '')).href;
+    navigator.serviceWorker.getRegistrations().then((rs) => {
+      (rs || []).forEach((r) => {
+        const u = (r.active || r.installing || r.waiting || {}).scriptURL || '';
+        if (u && u !== _swUrl) { try { r.unregister(); } catch (e) {} }
+      });
+    }).catch(() => {});
+  } catch (e) {}
   /* b315: sw.js نفسه كان بيتخزن على CDN جيت هاب، فالمتصفح مايشوفش نسخة جديدة أصلًا.
      updateViaCache:'none' بيجبره يسأل السيرفر في كل مرة. */
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
@@ -22902,7 +23339,7 @@ function screenHome() {
   var gIds = bookCourseLessons('grammar') || [];
   var gDone = gIds.filter(function(id){ return blDone(id); }).length;
   var skills =
-    tile({ ic:'book', nm:'مفردات', mt: wMaster ? (fmt(wMaster) + ' كلمة متقنة من ' + fmt(WORDS.length)) : ('لسه ما بدأتش · ' + fmt(WORDS.length) + ' كلمة'), act: wStarted ? 'كمّل' : 'ابدأ', attr:'data-go="words"' })
+    tile({ ic:'book', nm:'مفردات', mt: wMaster ? (fmt(wMaster) + ' كلمة متقنة من ' + fmt(WORDS.length)) : ('لسه ما بدأتش · ' + fmt(WORDS.length) + ' كلمة'), act: 'ابدأ', attr:'data-go="words"' })
   + tile({ ic:'layers', cls:'mint', nm:'قواعد', mt: gDone ? (fmt(gDone) + ' دروس من ' + fmt(gIds.length)) : ('لسه ما بدأتش · ' + fmt(gIds.length) + ' درس'), act: gDone ? 'كمّل' : 'ابدأ', attr:'data-go="course/grammar"' })
   + tile({ ic:'vol', cls:'amber', nm:'استماع', mt:'جمل بتتقال بسرعة طبيعية', act:'ابدأ', attr:'data-go="course/reading"' })
   + tile({ ic:'book', cls:'sky', nm:'قراءة', mt:'نصوص قصيرة على مستواك', act:'ابدأ', attr:'data-go="course/reading"' })
@@ -22926,7 +23363,7 @@ function screenHome() {
   + '<div class="hero2-tx"><div class="hero2-n">' + fmt(doneT) + ' من ' + fmt(goal) + ' كلمة</div>'
   + '<div class="hero2-s">' + (left ? ('فاضل ' + cnt(left,'word') + ' على هدف النهاردة') : 'خلصت هدف النهاردة') + '</div></div>'
   + '</section>'
-  + '<button class="uirow" data-go="progress"><span class="uirow-ic">' + ico('chart', 18) + '</span>'
+  + '<button class="uirow" data-unit="' + (u ? u.n : 1) + '"><span class="uirow-ic">' + ico('book', 18) + '</span>'
   + '<span class="uirow-tx"><b>خطة A1</b><span class="s1">' + (u ? escH(String(u.title||'')) : 'خطة A1 جاهزة') + '</span><span class="s2">' + (unitsDone ? (cnt(unitsDone,'unit') + ' خلصت من ' + fmt(unitsTotal)) : (fmt(unitsTotal) + ' وحدة · لسه ما بدأتش')) + '</span>'
   + (planPct > 0 ? '<span class="uirow-bar"><i style="width:' + planPct + '%"></i></span>' : '') + '</span>'
   + '<span class="uirow-chev">' + ico('chev', 16) + '</span></button>'

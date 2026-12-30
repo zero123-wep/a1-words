@@ -817,6 +817,113 @@ check('b252: فيديو الدرس facade — مفيش iframe قبل الدوس�
   return 'صورة + زرار · iframe بعد الدوسة بس';
 });
 
+/* ================= b512: اختبارات تنفيذ حقيقية للدفعة ================= */
+const vm = require('vm');
+const SRC_A = () => fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+const SRC_H = () => fs.readFileSync(path.join(ROOT, 'head.html'), 'utf8');
+const SRC_G = () => fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+function runFn(file, from, to, deps) {
+  const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const body = src.slice(src.indexOf(from), to ? src.indexOf(to) : undefined);
+  const ctx = Object.assign({ console, Promise, setTimeout, clearTimeout, Math, Date, JSON, String, Number, Array, Object, RegExp, parseInt, parseFloat, isNaN }, deps || {});
+  vm.createContext(ctx);
+  vm.runInContext(body, ctx);
+  return ctx;
+}
+
+check('b512/١ (تنفيذ): نفس الإجابة ما تتعدّش مرتين في نتيجة الحلقة', () => {
+  let n = 0, okN = 0, badN = 0;
+  const state = {};
+  const ctx = runFn('app.js', 'function bookOpenJudge(', 'function bookPendList(', {
+    route: { name: 'bl', id: 'L1' },
+    bookLesson: () => ({ exercises: [{ items: [{ q: 'أي جملة صح؟ — owl', answer: 'An owl lives in a tree.' }] }], sections: [], words: [], sentences: [], story: '' }),
+    bookOpenGet: (k) => state[k] || null,
+    bookOpenSet: (k, o) => { state[k] = o; },
+    toast: () => {}, bookAdd: () => {}, bookPendDrop: () => {}, bookPendAdd: () => {},
+    render: () => {}, failNote: () => {}, boQText: (it) => String((it && it.q) || ''),
+    blScore: (ok) => { n++; if (ok) okN++; else badN++; }
+  });
+  const judge = ctx.bookOpenJudge;
+  const K = 'L1|0|0';
+  /* دوسة أولى على الاختيار الغلط */
+  state[K] = { said: 'A owl lives in a tree.', scored: 0 };
+  judge(K);
+  /* دوسة تانية على نفس الاختيار — لازم ما تتعدّش */
+  judge(K);
+  judge(K);
+  assert(n === 1, 'نفس الإجابة اتعدّت ' + n + ' مرات بدل مرة');
+  /* تغيير الإجابة = محاولة جديدة واحدة */
+  state[K] = { said: 'An owl lives in a tree.', scored: 0 };
+  judge(K);
+  assert(n === 2, 'الإجابة الجديدة مش اتعدّت مرة واحدة (' + n + ')');
+  return '١ لكل إجابة · ' + okN + ' صح · ' + badN + ' غلط';
+});
+
+check('b512/٢ (تنفيذ): mixHtml بيعزل الجملة الإنجليزية كوحدة واحدة', () => {
+  const ctx = runFn('app.js', 'function mixHtml(', 'function boInId(', {
+    escH: (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  });
+  const out = ctx.mixHtml('الصح: An owl lives in a tree.');
+  const m = out.match(/<bdi dir="ltr">([^<]*)<\/bdi>/g) || [];
+  assert(m.length === 1, 'عدد مقاطع العزل ' + m.length + ' بدل واحد');
+  assert(m[0].indexOf('An owl lives in a tree.') > -1, 'الجملة مش كاملة جوه العزل: ' + m[0]);
+  assert(out.indexOf('الصح:') === 0, 'العربي مش قبل الإنجليزي');
+  /* كلمة واحدة لازم تفضل معزولة زي الأول */
+  const one = ctx.mixHtml('كلمة book هنا');
+  assert((one.match(/<bdi dir="ltr">/g) || []).length === 1, 'الكلمة الواحدة مش معزولة');
+  return 'مقطع واحد + ١ كلمة';
+});
+
+check('b512/٣ (تنفيذ): gzShortAr بيقص المعنى الطويل لكلمتين', () => {
+  const ctx = runFn('games.js', 'function gzShortAr(', 'function gzMatchBoard(');
+  const long = 'التجزئة (البيع بالتجزئة) في المحلات الكبيرة جدا';
+  const out = ctx.gzShortAr(long);
+  assert(out === 'التجزئة', 'القوس مش بيتشال: ' + out);
+  const noParen = 'كلمة طويلة جدا زيادة عن اللزوم هنا';
+  const o2 = ctx.gzShortAr(noParen);
+  assert(o2.split(/\s+/).length <= 2, 'لسه بيطول: ' + o2 + ' (' + o2.split(/\s+/).length + ' كلمات)');
+  assert(o2.length < noParen.length, 'التقصير مش بيقص');
+  return out + ' · ' + o2;
+});
+
+check('b512/٤ (تنفيذ): mcqTextGuard بيرجّع نص كل اختيار لأصله', () => {
+  const mk = (opt, txt) => ({ getAttribute: (n) => (n === 'data-opt' ? opt : null), textContent: txt, set textContent(v) { this._t = v; }, get textContent2() { return this._t; } });
+  const a = { opt: 'A owl lives in a tree.', txt: 'A owl lives in a tree.' };
+  const b = { opt: 'An owl lives in a tree.', txt: 'An owl lives in a tree.' };
+  const c = { opt: 'An owl live in a tree.', txt: 'An owl live in a tree.' };
+  /* الحالة اللي المدقق شافها: الأربعة كلهم بقوا نص واحد */
+  b.txt = 'A owl lives in a tree.'; c.txt = 'A owl lives in a tree.';
+  const nodes = [a, b, c].map((x) => ({
+    getAttribute: (n) => (n === 'data-opt' ? x.opt : null),
+    get textContent() { return x.txt; },
+    set textContent(v) { x.txt = v; }
+  }));
+  const ctx = runFn('app.js', 'function mcqTextGuard(', 'function bookOpenMap(');
+  const fixed = ctx.mcqTextGuard({ querySelectorAll: (sel) => (sel.indexOf('data-boopt') >= 0 ? nodes : []) });
+  assert(fixed === 2, 'الحارس صلّح ' + fixed + ' بدل ٢');
+  assert(a.txt === 'A owl lives in a tree.' && b.txt === 'An owl lives in a tree.' && c.txt === 'An owl live in a tree.', 'النصوص مش رجعت لأصلها');
+  return 'رجّع ' + fixed + ' زرار';
+});
+
+check('b512/٥ (تنفيذ): تصفير عدّاد الحلقة بيتنادى في «الحلقة الجاية» و«خلّص»', () => {
+  const a = SRC_A();
+  const seg = a.slice(a.indexOf("if ((b = e.target.closest('[data-bldone]')))"), a.indexOf("if (e.target.closest('[data-blback]'))"));
+  assert(/blScoreReset\(_dnx\)/.test(seg), 'الحلقة الجاية مش بتصفّر');
+  assert(/blScoreReset\(_did\)/.test(seg), '«خلّص» مش بيصفّر');
+  return 'المسارين';
+});
+
+/* ===== بنود بصرية/بنيوية: مفيش سلوك تتشغّل عليه، الحضور هو الإثبات ===== */
+check('b512: بنود بصرية — keyframes السپينر · كارت النتيجة · placeholder الغامق', () => {
+  const h = SRC_H();
+  assert(/@keyframes spin\{/.test(h), 'مفيش @keyframes spin');
+  assert(/\.bres\{min-height:auto/.test(h) && /\.bsc r|\.bscr \.bcard\.brescard\{flex:0 0 auto\}/.test(h), 'كارت النتيجة لسه بيتمدّد');
+  assert(/html\[data-theme="dark"\] \.wsearch::placeholder\{color:#9A96B4/.test(h), 'placeholder الغامق مش متظبط');
+  assert(/html\[data-theme="dark"\] \.fbp,html\[data-theme="dark"\] \.md \.fbp\{background:var\(--ui-card\)/.test(h), 'الفيدباك الغامق لسه كريمي');
+  assert(/\.gtbad\{position:absolute/.test(h), 'مفيش ستايل بادج غلط');
+  return '٥ عناصر';
+});
+
 Promise.all(pending).then(() => {
   console.log(results.join('\n'));
   console.log(`\n${pass} ناجح · ${fail} فاشل`);
@@ -3526,7 +3633,7 @@ check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK)
   const at = src.indexOf('const AI_FREE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2339, 'طول البرومبت ' + S.length + ' مش 2339');
+  assert(S.length === 2339, 'طول البرومبت ' + S.length + ' مش 2335');
   assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
   assert(S.indexOf('Never explain grammar. Never say "the correct form is". The correction is shown separately') >= 0, 'قاعدة منع شرح القواعد مش في برومبت المحادثة');
   assert(S.indexOf('say "a lot of", never "much"') >= 0 >= 0, 'قاعدة a lot of مش في برومبت المحادثة');
@@ -7348,4 +7455,152 @@ check('b495: مفيش متغير _x مستخدم في دالة وهو مش مع�
   });
   assert(bad.length === 0, 'متغيرات مستخدمة بره نطاقها: ' + bad.slice(0, 6).join(' · '));
   return 'النطاقات سليمة في ' + fns.length + ' دالة';
+});
+
+/* ================= b520: تنفيذ حقيقي لتنضيف التحية في المحادثة الحرة ================= */
+check('b520/١ (تنفيذ): تحية في آخر الرد بتتشال والسؤال الحقيقي بيفضل', () => {
+  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  const out = ctx.talkStripGreet('That is great! Football and music are fun. Hi! What would you like to ask?');
+  assert(!/would you like to ask/i.test(out), 'السؤال العام لسه موجود: ' + out);
+  assert(!/\bhi\b/i.test(out), 'التحية لسه موجودة: ' + out);
+  assert(/football/i.test(out), 'الرد الحقيقي اتشال: ' + out);
+  return out;
+});
+
+check('b520/٢ (تنفيذ): تحية في أول النص ما ترميش السؤال كله', () => {
+  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  const out = ctx.talkStripGreet('Hello! What is your name?');
+  assert(/what is your name\?/i.test(out), 'السؤال الحقيقي اترمى: ' + JSON.stringify(out));
+  assert(!/^hello/i.test(out), 'التحية لسه في الأول: ' + out);
+  return out;
+});
+
+check('b520/٣ (تنفيذ): نص كله تحية بيرجع فاضي', () => {
+  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  assert(ctx.talkStripGreet('Hello!') === '', 'تحية لوحدها لسه بتظهر');
+  assert(ctx.talkStripGreet('What would you like to ask?') === '', 'السؤال العام لوحده لسه بيظهر');
+  return 'فاضي';
+});
+
+check('b520/٤ (تنفيذ): talkCleanOut بيستخدم نفس الفلتر على say و ask', () => {
+  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  const a = ctx.talkCleanOut({ say: 'Nice! Football is fun. Hi!', ask: 'Hello! What is your name?' });
+  assert(!/hi/i.test(a.say), 'التحية في say: ' + a.say);
+  assert(/what is your name\?/i.test(a.ask), 'السؤال الحقيقي اترمى: ' + a.ask);
+  const b = ctx.talkCleanOut({ say: 'Nice!', ask: 'What would you like to ask?' });
+  assert(b.ask === '', 'سؤال عام عدّى: ' + b.ask);
+  const c = ctx.talkCleanOut({ say: 'Nice!', ask: 'Tell me more' });
+  assert(c.ask === '', 'نص من غير علامة سؤال عدّى كسؤال: ' + c.ask);
+  return 'say/ask نضاف';
+});
+
+check('b520/٥: كل مسارات الكتابة المتأخرة بتعدي على talkCleanOut', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/function talkCleanOut\(/.test(a), 'الدالة مش موجودة');
+  const at = a.indexOf('function talkAttachReply(');
+  const body = a.slice(at, a.indexOf('function talkDown(', at));
+  assert(/talkCleanOut\(/.test(body), 'talkAttachReply مش بيمر على التنضيف');
+  const af = a.indexOf('function talkAskFill(');
+  const afb = a.slice(af, af + 2600);
+  assert(/talkCleanOut\(/.test(afb), 'السؤال المتأخر مش بيمر على التنضيف');
+  assert(/talkCleanOut\(/.test(a.slice(a.indexOf('turn.ask = lastQ') - 400, a.indexOf('turn.ask = lastQ') + 400)) || /_tc = talkCleanOut/.test(a), 'turn normalize مش بيمر على التنضيف');
+  assert(/const _askClean = teacherAsk \? talkStripGreet/.test(a), 'askHtml لسه بيرمي السطر');
+  return '٣ مسارات + كارت المدرّب';
+});
+
+check('b520/٦: توست الحساب التاني بيتحسب قبل التصفير', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('const other = Object.keys(S.words || {}).length;');
+  const j = a.indexOf('resetForNewAccount();', i);
+  const k = a.indexOf('const _realLocal', i);
+  assert(j > i && k > 0, 'الترتيب مش واضح');
+  assert(k < j, '_realLocal لسه بيتحسب بعد التصفير');
+  return 'قبل التصفير';
+});
+
+check('b520/٧: الفلتر مش على الرندر بس — على الكتابة في الـstate', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const at = a.indexOf('function talkAttachReply(');
+  const body = a.slice(at, a.indexOf('function talkDown(', at));
+  assert(/talkCleanOut\(/.test(body), 'الرسالة الجديدة مش بتعدي على التنضيف');
+  assert(!/el\.textContent = fix/.test(body), 'تنضيف على الـDOM جوه attach');
+  const fills = (a.match(/talkCleanOut\(/g) || []).length;
+  assert(fills >= 4, 'عدد نقاط التنضيف ' + fills);
+  return fills + ' نقطة كتابة';
+});
+
+/* ================= b511: تغطية رجعت — تنفيذ حقيقي ================= */
+const DEF_START = 'const DEFAULT = () =>';
+check('b511/ع (تنفيذ): blScore بيجمع صح/غلط + تفاصيل الغلط وبيتصفّر', () => {
+  const S = { blp: { L1: { p: 0, d: 0, at: 0 } } };
+  const ctx = runFn('app.js', 'function blScore(', 'function grade(', {
+    route: { name: 'bl', id: 'L1' }, S, save: () => {}, failNote: () => {}, fmt: (n) => String(n)
+  });
+  ctx.blScore(true, 'Q1', { right: 'a', said: 'a' });
+  ctx.blScore(false, 'Q2', { right: 'b', said: 'c' });
+  const r = S.blp.L1;
+  assert(r.ok === 1 && r.bad === 1, 'العدّاد: ' + JSON.stringify(r));
+  assert((r.badQ || []).length === 1 && /Q2/.test(String(r.badQ[0])), 'السؤال الغلط مش متسجل');
+  assert((r.badD || []).length === 1, 'تفاصيل الصح/اللي اتقال مش متسجلة');
+  assert(ctx.blScoreReset('L1') === true && S.blp.L1.ok === 0 && S.blp.L1.bad === 0, 'التصفير مش شغال');
+  assert(ctx.blScoreReset('nope') === false, 'تصفير مفتاح مش موجود لازم يرجع false');
+  const before = JSON.stringify(S.blp.L1);
+  ctx.route.name = 'skills';
+  ctx.blScore(true, 'Q3', {});
+  assert(JSON.stringify(S.blp.L1) === before, 'blScore شغال بره مسار bl');
+  ctx.route.name = 'bl';
+  return 'ok/bad/badQ/badD + reset + مسار غلط';
+});
+
+check('b511/ص (تنفيذ): DEFAULT() نسخة جديدة كل مرة — استبدال مش دمج', () => {
+  const ctx = runFn('app.js', DEF_START, 'function resetForNewAccount(', {
+    document: { documentElement: { dataset: {}, classList: { add() {}, remove() {} } }, body: { classList: { add() {}, remove() {} } },
+      addEventListener() {}, querySelector() { return null; }, getElementById() { return null; }, createElement() { return { style: {}, dataset: {}, classList: { add() {}, remove() {} }, appendChild() {}, setAttribute() {} }; } },
+    navigator: {}, location: { href: '', search: '' }, localStorage: { getItem() { return null; }, setItem() {} }, toast: () => {},
+    fmt: (n) => String(n), todayKey: () => '2026-12-30', now: () => Date.now(), S: {}
+  });
+  const D = vm.runInContext('DEFAULT', ctx);
+  const a = D(), b = D();
+  assert(a !== b, 'نفس المرجع');
+  assert(a.words !== b.words, 'words مشترك بين النسختين');
+  assert(Object.keys(a.words || {}).length === 0, 'كلمات مش متوقعة في حساب جديد');
+  a.words.x = 1;
+  assert(Object.keys(b.words).length === 0, 'تلوّث بين النسختين');
+  return 'نسخ مستقلة';
+});
+
+check('b511/ق: فواصل الدروس/الوحدات و unitDrill موجودين في المسار الحقيقي', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/b511: الفواصل بقت فعلية/.test(a), 'كود الفواصل مش موجود');
+  assert(/unitDrill/.test(a) && /data-udrill/.test(a), 'تمرين الوحدة مش موصول');
+  assert(/indexOf\('bl\/'\) === 0/.test(a) && /blScoreReset\(/.test(a), 'تصفير العدّاد عند فتح الحلقة مش موجود');
+  assert(/data-bqopt[\s\S]{0,600}?blScore\(/.test(a), 'تمرين البنك (mcq) مش بيعدّي على blScore');
+  return 'فواصل + unitDrill + تصفير + بنك';
+});
+
+/* ================= b521: سؤال بديل مضمون ================= */
+check('b521/١ (تنفيذ): talkAskBackup بيحط سؤال إنجليزي ≤ ٨ كلمات بعلامة استفهام', () => {
+  const TALK = { asked: [], t: { en: 'football' } };
+  const ctx = runFn('app.js', 'function talkQCap(', 'function talkNoUnderstand(', {
+    TALK: TALK, talkStripGreet: (x) => String(x || '').trim(), render: () => {}
+  });
+  const m = { say: 'Nice!' };
+  assert(ctx.talkAskBackup(m) === true, 'الدالة رجعت فشل');
+  const q = String(m.ask || '');
+  assert(q && /\?$/.test(q), 'مفيش علامة استفهام: ' + q);
+  assert(q.split(' ').length <= 8, 'السؤال أطول من ٨ كلمات: ' + q);
+  assert(/[A-Za-z]/.test(q) && !/[\u0600-\u06FF]/.test(q), 'السؤال مش إنجليزي: ' + q);
+  assert((TALK.asked || []).indexOf(q) >= 0, 'السؤال مش متسجل في asked');
+  return q;
+});
+
+check('b521/٢: talkAskFill بيعيد المحاولة مرة وبعدها سؤال بديل — مفيش فقاعة من غير سؤال', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('function talkAskFill(');
+  const body = a.slice(i, a.indexOf('function talkAskBackup(', i));
+  assert(/const attempt = Number\(_try\) \|\| 0;/.test(body), 'عداد المحاولة مش موجود');
+  assert(/if \(!attempt\) return retry\(\); return talkAskBackup\(m\);/.test(body), 'مسار إعادة المحاولة/البديل مش موجود');
+  assert(/talkCleanOut\(\{ say: m\.say \|\| m\.content \|\| '', ask: q \}\)/.test(body), 'التنضيف مش على المسار المتأخر');
+  assert(/\.catch\(\(\) => \{ if \(!attempt\)/.test(body), 'الفشل الشبكي مش بيعمل retry');
+  return 'retry ×1 + backup';
 });

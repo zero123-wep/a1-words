@@ -775,13 +775,16 @@ html[data-theme="dark"] .seg button.on{box-shadow:inset 0 0 0 1.5px rgba(139,124
 .vframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vmeta{margin-top:8px;font-size:11.5px;line-height:1.8;color:var(--muted)}
 .vseg{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:var(--r-pill);background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
-.vposter{position:relative;display:block;border:0;padding:0;padding-top:56.25%;cursor:pointer;background:#0B0F1A}
+/* b511: الغلاف مش مستطيل أسود لو البوستر اتأخر أو فشل — خلفية متدرّجة بدل الأسود */
+.vposter{position:relative;display:block;border:0;padding:0;padding-top:56.25%;cursor:pointer;background:linear-gradient(140deg,#2A2350,#4A3A9C 58%,#2B5FB0)}
 .vposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:.92}
 /* لو البوستر مش موجود: تدرّج هادي + أيقونة تشغيل — مش مربع أسود */
 .vposter.noimg{background:linear-gradient(140deg,#3A2E7A,#5B34E8 60%,#2B7FE0)}
 .vposter.noimg .vplay i{background:rgba(255,255,255,.96)}
 .vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .vplay i{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:var(--r-pill);background:rgba(255,255,255,.92);color:#12172A;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.vhint{margin-top:8px;font-size:12.5px;line-height:1.9;color:var(--muted)}
+.vhint .alink{font-size:12.5px}
 .vfall{margin-top:8px;font-size:11.5px;line-height:1.8;color:var(--ink2);background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-card);padding:10px}
 .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px 16px 28px}
 .gate-in{width:100%;max-width:420px}
@@ -1643,6 +1646,11 @@ html[data-theme="dark"] .bar{background:rgba(255,255,255,.16)}
 .bofb.ok{color:var(--mint-ink);background:var(--tint-mint)}
 .bofb.bad{color:#8a2b2b;background:#FDECEC}
 .bofb.wait{color:var(--ink2);background:var(--surface)}
+/* b513: صندوق نتيجة التمرين كان وردي/كريمي فاتح ثابت على الثيم الغامق — بقى على توكنز الثيم */
+html[data-theme="dark"] .bofb{background:var(--ui-card);border:1px solid var(--ui-line);color:var(--ui-ink)}
+html[data-theme="dark"] .bofb.ok{background:rgba(45,225,168,.14);border-color:rgba(45,225,168,.42);color:#7DF0C6}
+html[data-theme="dark"] .bofb.bad{background:rgba(214,60,60,.16);border-color:rgba(214,60,60,.45);color:#FFB3B3}
+html[data-theme="dark"] .bofb.wait{background:var(--ui-card);color:var(--ui-muted)}
 .bvideo{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--r-row);overflow:hidden;background:#000}
 .bvideo iframe,.ytwrap iframe,.ytp iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;display:block}
 .bbar{position:sticky;bottom:96px;display:flex;gap:10px;margin-top:14px;padding:10px 0 14px;background:var(--bg0);border-top:1px solid var(--line);z-index:7}
@@ -2888,6 +2896,79 @@ html[data-theme="dark"] .a2w .stat b{color:#F2F5FF!important}
 html[data-theme="dark"] #app .ui .cgrid .card::after{background:var(--ui-card)!important}
 html[data-theme="dark"] #app .ui .pcard-ring i{background:var(--ui-card)!important}
 html[data-theme="dark"] #app .ui .wseg>div{background:var(--ui-card)!important}
+
+/* b504: الثيم الغامق يمشي على توكنز الهوية كمان — الشاشات اللي بتقرا --ui-* كانت بتفضل فاتحة */
+html[data-theme="dark"]{
+  --ui-bg:#0F0E1A; --ui-card:#191829; --ui-ink:#F2F1FA; --ui-muted:#A9A5C0;
+  --ui-line:#2A2840; --ui-violet-soft:#241F3D; --ui-violet-line:#3A3159;
+  --ui-shadow-card:0 4px 14px -12px rgba(0,0,0,.7);
+}
+html[data-theme="dark"] #app .ui,html[data-theme="dark"] #app .ui .screen{background:var(--ui-bg)!important;color:var(--ui-ink)!important}
+
+/* b511: صندوق الفيدباك — كان كريمي فاتح على ثيم غامق، وحرف «د» بيتقص من ضيق السطر.
+   بقى على توكنز الثيم مع line-height أوسع وpadding كافي. */
+.fbp{padding:14px 14px 16px}
+.fbp-title{line-height:1.9}
+.fbp-line{line-height:1.95;padding-block:1px}
+.fbp-tip{line-height:1.9}
+html[data-theme="dark"] .fbp,html[data-theme="dark"] .md .fbp{background:var(--ui-card)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important}
+html[data-theme="dark"] .fbp-ok{background:rgba(45,225,168,.12)!important;border-color:rgba(45,225,168,.42)!important}
+html[data-theme="dark"] .fbp-warn{background:rgba(246,196,110,.12)!important;border-color:rgba(214,158,46,.45)!important}
+html[data-theme="dark"] .fbp-title,html[data-theme="dark"] .fbp-line,html[data-theme="dark"] .fbp-line-rule,html[data-theme="dark"] .fbp-line-model,html[data-theme="dark"] .fbp-tip{color:var(--ui-ink)!important}
+html[data-theme="dark"] .fbp-line-mine{color:var(--ui-muted)!important}
+html[data-theme="dark"] .fbp-line-right{color:#B9A9FF!important}
+html[data-theme="dark"] .fbp-ico{background:rgba(255,255,255,.10)!important;color:var(--ui-ink)!important}
+
+/* b511: placeholder البحث في الكلمات كان تباينه واطي على الثيم الغامق */
+html[data-theme="dark"] .wsearch::placeholder{color:#9A96B4;opacity:1}
+html[data-theme="dark"] .wsearch::-webkit-input-placeholder{color:#9A96B4;opacity:1}
+
+/* b504: سبينر تحميل الفيديو جوه الإطار */
+.vload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0B0F1A;z-index:2;pointer-events:none}
+.vload .vspin-tx{font-size:12.5px;color:#D8D4EA;margin-inline-start:8px}
+.vload .spin{width:22px;height:22px;border-width:3px;border-color:rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+/* b511: كان في animation:spin ومفيش @keyframes spin خالص — السپينر كان واقف مش بيلف */
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.vwrap{position:relative}
+
+/* b504: تجميع الكلمات بدروس/وحدات + كارت «ابدأ من هنا» */
+.wstart{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:10px 0 4px;padding:14px;border:1px solid var(--line2);border-radius:var(--r-card);background:var(--surface)}
+.wstart-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wstart-tx b{font-size:15px}
+.wstart-tx span{font-size:14px;color:var(--muted);line-height:1.5}
+.wgrp{margin-top:14px}
+.wgrp-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 2px}
+.wgrp-h b{font-size:14px}
+
+/* b506: شاشة نتيجة الحلقة */
+.bres{padding:6px 2px}
+.bres-n{font-size:20px;font-weight:800}
+.bres-list{margin:10px 0 0;padding-inline-start:18px}
+.bres-list li{font-size:14px;line-height:1.9;color:var(--ink2)}
+/* b511: شاشة النتيجة كانت بتسيب فراغ كبير تحت على 390×844 — الكارت على قد المحتوى
+   والمحتوى بيتوزّع، ومفيش min-height بيمدّد الصفحة */
+.bscr .bcard.brescard{flex:0 0 auto}
+.bres{min-height:auto;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 2px 2px}
+.bres .bar{margin-top:8px}
+.bres-n{line-height:1.7}
+.bres-list{display:flex;flex-direction:column;gap:7px;max-height:none;padding-inline-start:16px}
+.bres-list li{line-height:1.8}
+.bres-q{display:block;font-weight:800;color:var(--ink)}
+.bres-r{display:block;color:var(--violet);font-weight:800;margin-top:2px}
+html[data-theme="dark"] .bres-q{color:var(--ui-ink)}
+html[data-theme="dark"] .bres-r{color:#B9A9FF}
+
+/* b511: بادج «غلط» جوه الكارت اللي دُست عليه — بدل توست بعيد عن مكان الدوس */
+.gtile{position:relative}
+/* b513: كارت الاستماع في اللوحة بقى أيقونة + الكلمة بدل أيقونة لوحدها */
+.gtile.listen{display:flex;align-items:center;justify-content:center;gap:6px}
+.gtile.listen .gtx{font-size:13px;font-weight:800;direction:ltr}
+.gtile.listen svg{flex:none;opacity:.85}
+.gtbad{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);background:#C0392B;color:#fff;font-size:11.5px;font-weight:800;border-radius:var(--r-pill);padding:3px 8px;pointer-events:none;box-shadow:0 4px 10px -6px rgba(0,0,0,.6)}
+/* b504: الزوج الصح في المطابقة يختفي واللوحة تترتب */
+.gtile.done{display:none}
+.gtile.bad{animation:gzShake .32s ease}
+@keyframes gzShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 </style>
 </head>
 <body>
