@@ -11,7 +11,7 @@
     /* b562: apisfreellm بيفشل بانتظام — آخر القائمة، وموجود زي ما المستخدم طلب */
     { id: 'apisfreellm', kind: 'keyless', model: 'free-ai', url: 'https://api.apisfreellm.com/v1/chat/completions', style: 'openai' }
   ];
-  var TIMEOUT_MS = 12000;  /* b562: مهلة صارمة لكل مزوّد — بعدها بننتقل للي بعده فورًا */
+  var TIMEOUT_MS = 7000;  /* b562: مهلة صارمة لكل مزوّد — بعدها بننتقل للي بعده فورًا */
   function dbg(tag, obj) { try { if (window && (window.__a1dbg === 1 || /[?&]dbg=1\b/.test(String(location.search || '')))) console.log('%c[A1·' + tag + ']', 'color:#5B4BE0;font-weight:900', obj); } catch (e) {} }
   var GAP_MS = 1000;
   var RETRY_ON = { 429: 1, 502: 1, 503: 1 };
@@ -108,10 +108,11 @@
     return (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
   }
   function askProvider(p, key, messages, opts) {
+    opts = opts || {};
     var req = buildRequest(p, key, messages, '', opts);
     return waitGap().then(function () {
       return withTimeout(function (sig) {
-        return fetch(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify(req.body), signal: sig });
+        return fetch(req.url, { method: 'POST', headers: req.headers, body: JSON.stringify(req.body), signal: (opts && opts.signal) || sig });
       }, null, TIMEOUT_MS);
     }).then(function (res) {
       return res.text().then(function (raw) {
@@ -131,7 +132,8 @@
   }
   /* بيرجع {ok, text, provider} — أو {ok:false} بعد ما السلسلة كلها تفشل */
   function ask(messages, opts) {
-    return enqueue(function () {
+    /* b600: التسخين مابيحجزش الطابور — نداء منفصل تمامًا */
+    var _run = function () {
       var keys = getKeys();
       var order = chain.slice();
       var idx = 0;
@@ -150,10 +152,13 @@
         return attempt(p, key);
       }
       function attempt(p, key) {
+        var _t0 = Date.now();
         return askProvider(p, key, messages, opts).then(function (text) {
+          dbg('coach.t', { provider: p.id, ms: Date.now() - _t0, ok: true });
           strikes[p.id] = 0;
           return { ok: true, text: text, provider: p.id };
         }, function (e) {
+          dbg('coach.t', { provider: p.id, ms: Date.now() - _t0, ok: false, status: (e && e.status) || 0 });
           dbg('coach.fail', { provider: p.id, status: (e && e.status) || 0, reason: String((e && e.message) || e) });
           var retryable = RETRY_ON[e.status] || e.message === 'bad-shape' || e.message === 'bad-envelope';
           if (!retryable) return failed(p, e);
@@ -174,7 +179,34 @@
         return step();
       }
       return step();
-    });
+    };
+    if (opts && opts.race) {
+      /* b600: أول رسالة — أول مزوّدين بالتوازي، وأول رد صالح بيكسب */
+      return Promise.resolve().then(function () {
+        var keys = getKeys();
+        var live = chain.filter(function (p) { return p.kind !== 'keyed' || keys[p.id]; }).slice(0, 2);
+        if (live.length < 2) return _run();
+        var settled = false;
+        var tries = live.map(function (p) {
+          var t0 = Date.now();
+          return askProvider(p, p.kind === 'keyed' ? keys[p.id] : null, messages, opts).then(function (text) {
+            dbg('coach.t', { provider: p.id, ms: Date.now() - t0, ok: true, race: true });
+            return { ok: true, text: text, provider: p.id };
+          }, function (e) {
+            dbg('coach.t', { provider: p.id, ms: Date.now() - t0, ok: false, race: true });
+            throw e;
+          });
+        });
+        return new Promise(function (resolve) {
+          var done = 0;
+          tries.forEach(function (pr) {
+            pr.then(function (r) { if (!settled) { settled = true; resolve(r); } },
+              function () { done++; if (done === tries.length && !settled) { settled = true; resolve(null); } });
+          });
+        }).then(function (r) { return r || _run(); });
+      });
+    }
+    return (opts && opts.noQueue) ? Promise.resolve().then(_run) : enqueue(_run);
   }
   function askMessages(msgs, opt) {
     var clean = (msgs || []).slice(-8).map(function (m) {

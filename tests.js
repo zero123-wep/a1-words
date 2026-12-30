@@ -6453,7 +6453,7 @@ check('b319: الكتابة في بند له إجابة بتتصحح من change
   assert(/addEventListener\('focusout',[\s\S]{0,240}bookTypeGrade/.test(src), 'focusout مش موصول');
   assert(/addEventListener\('keydown',[\s\S]{0,400}bookTypeGrade/.test(src), 'Enter مش موصول');
   const coach = fs.readFileSync(path.join(ROOT, 'coach.js'), 'utf8');
-  assert(/TIMEOUT_MS = 12000/.test(coach), 'مهلة الكوتش مش ١٢ ثانية');
+  assert(/TIMEOUT_MS = 7000/.test(coach), 'مهلة الكوتش مش ٧ ثواني');
   return 'change + focusout + Enter · مهلة ١٢ث';
 });
 
@@ -7384,7 +7384,7 @@ check('b560: schema المحادثة الحرة — ٦ حالات', () => {
 /* ================= b562: مهلة صارمة + ترتيب المزوّدين + لا ترقيع ================= */
 check('b562/١: مهلة ١٢ ثانية لكل مزوّد وapisfreellm آخر القائمة', () => {
   const c = fs.readFileSync(path.join(ROOT, 'coach.js'), 'utf8');
-  assert(/var TIMEOUT_MS = 12000;/.test(c), 'المهلة مش ١٢ ثانية');
+  assert(/var TIMEOUT_MS = 7000;/.test(c), 'المهلة مش ٧ ثواني');
   const ids = (c.match(/id: '[a-z]+'/g) || []).map((x) => x.replace(/id: '|'/g, ''));
   assert(ids[ids.length - 1] === 'apisfreellm', 'apisfreellm مش آخر واحد: ' + ids.join(','));
   assert(/coach\.fail/.test(c), 'لوج فشل المزوّد مش موجود');
@@ -7479,7 +7479,8 @@ check('b580/٤: صندوق التصحيح — اللافتة فوق والجمل
 check('b590/١ (تنفيذ): prewarm بيبعت نداء واحد بس مهما اتنادى', () => {
   let calls = 0;
   const ctx = runFn('app.js', 'let TALK_WARM = 0;', 'function screenTalk()', {
-    aiCall: () => { calls++; return Promise.resolve('x'); }, setTimeout: (f) => 0, clearTimeout: () => {}, Promise: Promise
+    aiCall: () => { calls++; return Promise.resolve('x'); }, setTimeout: (f) => 0, clearTimeout: () => {}, Promise: Promise,
+    window: {}, AbortController: (typeof AbortController !== 'undefined' ? AbortController : function () { this.signal = null; this.abort = function () {}; })
   });
   ctx.talkPrewarm(); ctx.talkPrewarm(); ctx.talkPrewarm();
   return Promise.resolve().then(() => Promise.resolve()).then(() => {
@@ -7506,4 +7507,40 @@ check('b591 (تنفيذ): شظايا الفيدباك بتتشال والجمل 
   const c = ctx.talkFeedbackClean("Great! 'I like pizza' is fine.", '', 'I like pizza');
   assert(c.feedback === 'Great!', 'المخرَج: ' + JSON.stringify(c.feedback));
   return 'شظية اتشالت · جملتين فضلوا';
+});
+
+/* ================= b601: التسخين مابيحجزش · سباق أول رسالة · توقيت المزوّدين ================= */
+check('b601/١: التسخين من غير طابور وبيتلغي عند أول إرسال', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const i = a.indexOf('function talkPrewarm()');
+  const blk = a.slice(i, i + 900);
+  assert(/noQueue: true/.test(blk), 'التسخين لسه في الطابور');
+  assert(/AbortController/.test(blk) && /signal:/.test(blk), 'مفيش إلغاء للتسخين');
+  assert(/function talkPrewarmAbort\(/.test(a), 'talkPrewarmAbort مش موجودة');
+  assert(/talkPrewarmAbort\(\);/.test(a), 'الإلغاء مش متوصل بالإرسال');
+  const c = fs.readFileSync(path.join(ROOT, 'coach.js'), 'utf8');
+  assert(/opts && opts.noQueue\) \? Promise\.resolve\(\)\.then\(_run\) : enqueue\(_run\)/.test(c), 'الطابور مش بيتخطى');
+  return 'noQueue + abort';
+});
+
+check('b601/٢ (تنفيذ): سباق أول مزوّدين — البطيء مايعطّلش', async () => {
+  const { C, calls } = coachSandbox((url) => {
+    if (url.indexOf('apiaifree') > -1) return new Promise((res) => setTimeout(() => res(okResp('بطيء')), 400));
+    return okResp('سريع');
+  });
+  const t0 = Date.now();
+  const res = await C.ask([{ role: 'user', content: 'hi' }], { race: true });
+  const ms = Date.now() - t0;
+  assert(res && res.ok === true, 'مفيش رد');
+  assert(res.provider !== 'apiaifree', 'الرد جه من البطيء: ' + res.provider);
+  assert(ms < 300, 'الوقت ' + ms + 'ms — لازم يبقى وقت الأسرع');
+  assert(calls.length >= 2, 'مفيش سباق: عدد الطلبات ' + calls.length);
+  return 'سباق · ' + ms + 'ms';
+});
+
+check('b601/٣: مهلة ٧ ثواني + توقيت كل مزوّد متسجل', () => {
+  const c = fs.readFileSync(path.join(ROOT, 'coach.js'), 'utf8');
+  assert(/var TIMEOUT_MS = 7000;/.test(c), 'المهلة مش ٧ ثواني');
+  assert(/coach\.t/.test(c) && /ms: Date\.now\(\) - _t0/.test(c), 'توقيت المزوّد مش متسجل');
+  return '7s · coach.t';
 });

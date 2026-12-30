@@ -17128,7 +17128,7 @@ async function aiCallInner(msgs, opt) {
      لو ردت، مفيش أي نداء للسيرفر. لو فشلت كلها، بنكمل على المسار القديم زي ما هو. */
   if (!(opt && opt.noChain) && typeof CoachChain !== 'undefined' && CoachChain && CoachChain.askMessages) {
     try {
-      const _c = await CoachChain.askMessages(msgs, { jsonSchema: (opt && opt.jsonSchema) || null, schemaName: (opt && opt.schemaName) || '', json: !!(opt && opt.jsonSchema) });
+      const _c = await CoachChain.askMessages(msgs, { jsonSchema: (opt && opt.jsonSchema) || null, schemaName: (opt && opt.schemaName) || '', json: !!(opt && opt.jsonSchema), noQueue: !!(opt && opt.noQueue), race: !!(opt && opt.race), signal: (opt && opt.signal) || null });
       if (_c && _c.ok && String(_c.text || '').trim()) return _c.text;
     } catch (e) {}
   }
@@ -18455,7 +18455,10 @@ function talkSend() {
     if (_h < 0 || _h === msgs.length - 1) break;
     msgs.splice(_h, 1);
   }
-  aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true, single: true, jsonSchema: TALK_SCHEMA, schemaName: 'talk' }).then(async (raw) => {
+  /* b601: أول رسالة في الجلسة = سباق بين أول مزوّدين؛ والتسخين بيتلغي فورًا */
+  const _firstMsg = ((TALK.msgs || []).filter((m) => m && m.role === 'user').length <= 1);
+  talkPrewarmAbort();
+  aiCall(msgs, { timeout: 7000, maxTokens: 800, tag: 'talk', talk: true, single: true, jsonSchema: TALK_SCHEMA, schemaName: 'talk', race: _firstMsg }).then(async (raw) => {
     /* b100: المحادثة رجعت — دلوقتي بس يبدأ نداء التصحيح */
     try { if (_chatDone) _chatDone(); } catch (e0) {}
     /* b93: الرد المقطوع بيتكمّل نداء واحد، وإلا بيتقص عند آخر جملة كاملة + «…» */
@@ -20590,6 +20593,12 @@ function chatSkinHtml(n, c) {
 /* b590: تسخين المزوّد أول ما شاشة المحادثة تفتح — أول رسالة كانت بتاخد ٢٨ ثانية */
 let TALK_WARM = 0;
 /* b590: بعد ٨ ثواني الانتظار بيبقى «لسه بيجهز…» بدل «بيفكر…» */
+/* b601: أي إرسال من الطالب بيلغي التسخين قبل ما النداء الحقيقي يبدأ */
+function talkPrewarmAbort() {
+  try { if (window.__a1WarmCtl) window.__a1WarmCtl.abort(); } catch (e) {}
+  try { window.__a1WarmCtl = null; } catch (e2) {}
+  try { TALK_WARM = 0; } catch (e3) {}
+}
 function talkWaitTxt() {
   try {
     const t0 = Number((typeof TALK !== 'undefined' && TALK && TALK.busyAt) || 0);
@@ -20602,8 +20611,10 @@ function talkPrewarm() {
     if (TALK_WARM) return;
     TALK_WARM = 1;
     const t = setTimeout(() => { try { TALK_WARM = 0; } catch (e) {} }, 90000);
+    /* b601: التسخين من غير طابور ومن غير قفل — وأول رسالة بتلغيه فورًا */
+    try { window.__a1WarmCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null; } catch (eW0) { window.__a1WarmCtl = null; }
     Promise.resolve()
-      .then(() => aiCall([{ role: 'user', content: 'hi' }], { timeout: 12000, maxTokens: 40, tag: 'warm' }))
+      .then(() => aiCall([{ role: 'user', content: 'hi' }], { timeout: 7000, maxTokens: 40, tag: 'warm', noQueue: true, signal: window.__a1WarmCtl ? window.__a1WarmCtl.signal : null }))
       .then(() => { try { clearTimeout(t); } catch (e0) {} }, () => { try { clearTimeout(t); } catch (e1) {} });
   } catch (e) {}
 }
@@ -21543,7 +21554,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.818';
+const APP_VER = '5.819';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
