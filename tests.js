@@ -7474,3 +7474,36 @@ check('b580/٤: صندوق التصحيح — اللافتة فوق والجمل
   assert(/الصح:/.test(blk) && /dir="ltr"/.test(blk), 'اللافتة/الجملة مش مظبوطين');
   return 'عمودي';
 });
+
+/* ================= b590: prewarm + نص الانتظار ================= */
+check('b590/١ (تنفيذ): prewarm بيبعت نداء واحد بس مهما اتنادى', () => {
+  let calls = 0;
+  const ctx = runFn('app.js', 'let TALK_WARM = 0;', 'function screenTalk()', {
+    aiCall: () => { calls++; return Promise.resolve('x'); }, setTimeout: (f) => 0, clearTimeout: () => {}, Promise: Promise
+  });
+  ctx.talkPrewarm(); ctx.talkPrewarm(); ctx.talkPrewarm();
+  return Promise.resolve().then(() => Promise.resolve()).then(() => {
+    assert(calls === 1, 'عدد النداءات ' + calls);
+    return 'نداء واحد';
+  });
+});
+
+check('b590/٢ (تنفيذ): بعد ٨ ثواني النص بيتغير', () => {
+  const TALK = { busy: true, busyAt: Date.now() - 9000 };
+  const ctx = runFn('app.js', 'function talkWaitTxt()', 'function talkPrewarm()', { TALK: TALK, Date: Date });
+  assert(ctx.talkWaitTxt() === 'لسه بيجهز…', 'النص: ' + ctx.talkWaitTxt());
+  TALK.busyAt = Date.now() - 1000;
+  assert(ctx.talkWaitTxt() === 'بيفكر…', 'النص: ' + ctx.talkWaitTxt());
+  return 'بيفكر… → لسه بيجهز…';
+});
+
+check('b591 (تنفيذ): شظايا الفيدباك بتتشال والجمل الكاملة بتفضل', () => {
+  const ctx = runFn('app.js', 'function talkFeedbackClean(', 'async function aiCall(');
+  const a = ctx.talkFeedbackClean('Your sentence is correct! For.', '', 'I go to school');
+  assert(a.feedback === 'Your sentence is correct!', 'المخرَج: ' + JSON.stringify(a.feedback));
+  const b = ctx.talkFeedbackClean('The sentence is grammatically correct. Both are correct.', '', 'He goes to school');
+  assert(b.feedback === 'The sentence is grammatically correct. Both are correct.', 'المخرَج: ' + JSON.stringify(b.feedback));
+  const c = ctx.talkFeedbackClean("Great! 'I like pizza' is fine.", '', 'I like pizza');
+  assert(c.feedback === 'Great!', 'المخرَج: ' + JSON.stringify(c.feedback));
+  return 'شظية اتشالت · جملتين فضلوا';
+});

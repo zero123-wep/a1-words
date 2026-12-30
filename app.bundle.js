@@ -17038,7 +17038,15 @@ function talkFeedbackClean(fb, question, learnerTxt) {
     /* b581: شظايا صغيرة بعد شيل الاقتباس («is perfect.») بتتشال */
     try {
       const parts = f.match(/[^.!?]+[.!?]*/g) || [];
-      const good = parts.filter((x) => { const t = String(x).trim(); return t && /^[A-Z0-9"«]/.test(t); });
+      const good = parts.filter((x, i) => {
+        const t = String(x).trim();
+        if (!t || !/^[A-Z0-9"«]/.test(t)) return false;
+        if (i > 0) {                                                     /* b591: الشظايا بعد الجملة الأولى */
+          if (t.split(/\s+/).filter(Boolean).length < 3) return false;
+          if (!/[.!]$/.test(t)) return false;
+        }
+        return true;
+      });
       if (good.length) f = good.join(' ').replace(/\s+/g, ' ').trim();
     } catch (e1) {}
     /* سقف ١٢ كلمة، ونهاية جملة كاملة */
@@ -20248,7 +20256,7 @@ function talkInline(t) {
       <div class="en" dir="ltr" style="font-size:15.5px;font-weight:600;text-align:left;line-height:1.45;color:var(--ink)">${escH(TALK.greet.en || '')}</div>
       ${((TALK.greetAr || TALK.greet.ar) && TALK.greetArShow) ? `<div class="tar" dir="rtl" style="font-size:14px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(String(TALK.greetAr || TALK.greet.ar))}</div>` : ''}
     </div>` : '';
-  const busy = TALK.busy ? `<div class="card" style="padding:12px;display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:14px">بيفكر…</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
+  const busy = TALK.busy ? `<div class="card" style="padding:12px;display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:14px">${talkWaitTxt()}</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
   return `<div class="card qcard" style="padding:14px;margin-bottom:12px">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       ${avChip('A1', 32, true)}
@@ -20579,7 +20587,28 @@ function chatSkinHtml(n, c) {
   </div>`;
 }
 
+/* b590: تسخين المزوّد أول ما شاشة المحادثة تفتح — أول رسالة كانت بتاخد ٢٨ ثانية */
+let TALK_WARM = 0;
+/* b590: بعد ٨ ثواني الانتظار بيبقى «لسه بيجهز…» بدل «بيفكر…» */
+function talkWaitTxt() {
+  try {
+    const t0 = Number((typeof TALK !== 'undefined' && TALK && TALK.busyAt) || 0);
+    if (t0 && (Date.now() - t0) > 8000) return 'لسه بيجهز…';
+  } catch (e) {}
+  return 'بيفكر…';
+}
+function talkPrewarm() {
+  try {
+    if (TALK_WARM) return;
+    TALK_WARM = 1;
+    const t = setTimeout(() => { try { TALK_WARM = 0; } catch (e) {} }, 90000);
+    Promise.resolve()
+      .then(() => aiCall([{ role: 'user', content: 'hi' }], { timeout: 12000, maxTokens: 40, tag: 'warm' }))
+      .then(() => { try { clearTimeout(t); } catch (e0) {} }, () => { try { clearTimeout(t); } catch (e1) {} });
+  } catch (e) {}
+}
 function screenTalk() {
+  try { talkPrewarm(); } catch (eW) {}
   /* b367: استرجاع المحادثة أول مرة، وحفظها مع كل رسم */
   try { if (TALK && !TALK.rs) { talkRestoreMsgs(TALK); TALK.rs = 1; } talkSaveMsgs(); } catch (e0) {}
   /* b34: أي حالة فشل قديمة من نسخة سابقة تتمسح — الكارت يترجع طبيعي */
@@ -20717,7 +20746,7 @@ function screenTalk() {
       </div>`;
   })();
   /* b76: الرد ممكن ياخد ١٠–١٥ ثانية — لازم حالة انتظار واضحة ومفيش حكم قبل الرد */
-  const busyHtml = TALK.busy ? `<div class="card" style="padding:var(--pad-card);border-radius:var(--r-card);display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:14px">بيفكر…</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
+  const busyHtml = TALK.busy ? `<div class="card" style="padding:var(--pad-card);border-radius:var(--r-card);display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:14px">${talkWaitTxt()}</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
   const micBig = `<button data-callmic="1" style="width:96px;height:96px;border-radius:50%;background:${TALK.st === 'listen' ? 'var(--violet2)' : 'var(--violet)'};color:#fff;border:0;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(91,52,232,.85);font-family:inherit" aria-label="اتكلم">${ico('mic', 34)}</button>`;
   const micHint = `<p style="font-size:14px;line-height:1.8;color:var(--muted);text-align:center;font-weight:600;margin:0">${TALK.st === 'listen' ? 'دورك، اتكلم بالإنجليزي' : TALK.st === 'speak' ? 'المدرّب بيتكلم — دوس المايك تقطعه وتتكلم' : TALK.st === 'think' ? 'بيفكر…' : 'دورك'}</p>`;
   /* b491: صف كلمات واحد بس — chatHelp هو المسؤول، ومفيش شيب اسم الموضوع جوه الكلمات */
@@ -21514,10 +21543,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.817';
+const APP_VER = '5.818';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '3165d4db';
+const BUILD_SHA = '31226c48';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
