@@ -7318,3 +7318,34 @@ check('b493: ممنوع حرف عربي في رد المدرّب + لعبة rd �
   assert(g.indexOf('filter((k) => !GAMES[k].hidden)') >= 0, 'القايمة مش بتستثني المخفي');
   return 'رد إنجليزي بس + rd مخفية';
 });
+
+/* ---------- b495: ممنوع متغير _مستخدم في دالة وهو معرّف في دالة تانية (انحدار _wm) ---------- */
+check('b495: مفيش متغير _x مستخدم في دالة وهو مش معرّف فيها', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* الدوال: من "function name(" لحد "}\n" في أول السطر */
+  const fns = [];
+  const re = /function\s+([A-Za-z0-9_$]+)\s*\(([^)]*)\)\s*\{/g;
+  let m;
+  while ((m = re.exec(a))) {
+    const start = m.index + m[0].length;
+    const end = a.indexOf('\n}', start);
+    if (end < 0) continue;
+    fns.push({ name: m[1], params: m[2], body: a.slice(start, end) });
+  }
+  const declaredAnywhere = new Set((a.match(/\b(?:const|let|var)\s+(_[A-Za-z0-9_$]+)/g) || []).map((x) => x.replace(/.*\s/, '')));
+  const bad = [];
+  fns.forEach((f) => {
+    const decl = new Set();
+    (f.body.match(/\b(?:const|let|var)\s+(_[A-Za-z0-9_$]+)/g) || []).forEach((x) => decl.add(x.replace(/.*\s/, '')));
+    (f.params.match(/_[A-Za-z0-9_$]+/g) || []).forEach((x) => decl.add(x));
+    /* استخدامات في قوالب ${_x */
+    const used = new Set((f.body.match(/\$\{\s*(_[A-Za-z0-9_$]+)/g) || []).map((x) => x.replace(/.*\{\s*/, '')));
+    used.forEach((u) => {
+      if (decl.has(u)) return;
+      if (!declaredAnywhere.has(u)) return;      /* مش معرّف خالص = مش موضوعنا هنا */
+      bad.push(f.name + ':' + u);
+    });
+  });
+  assert(bad.length === 0, 'متغيرات مستخدمة بره نطاقها: ' + bad.slice(0, 6).join(' · '));
+  return 'النطاقات سليمة في ' + fns.length + ' دالة';
+});

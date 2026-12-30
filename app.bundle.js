@@ -5463,13 +5463,6 @@ function svCardHtml(s, hl, n, i) {
   const h = svSentenceHtml(s, hl, true);
   /* b492: الترجمة ظاهرة افتراضيًا — الكارت من غير معنى عربي مالوش قيمة */
   const open = SVTR[s.id] !== false;
-  const _kw = (typeof sentKey === 'function') ? String(sentKey(s) || '') : '';
-  const _wm = (() => {
-    try {
-      if (!_kw || typeof WORDS === 'undefined') return null;
-      return WORDS.filter((w) => String(w.en || '').toLowerCase() === _kw.toLowerCase())[0] || null;
-    } catch (e) { return null; }
-  })();
   const skin = sentSkin();
   if (skin === 'editorial') return sentCardEditorial(s, hl, n, i, h, open);
   if (skin === 'flash') return sentCardFlash(s, hl, n, i, h, open);
@@ -5521,6 +5514,13 @@ function deckHtml(n, list) {
   const raw = svSentenceHtml(s, '', true).en;
   const en = String(raw).replace(/(<[^>]+>)([^<]*?)([,.;:!?]+)(<\/[^>]+>)/g, '$1$2$4$3');
   const open = !!SVTR[s.id];
+  const _kw = (typeof sentKey === 'function') ? String(sentKey(s) || '') : '';
+  const _wm = (() => {
+    try {
+      if (!_kw || typeof WORDS === 'undefined') return null;
+      return WORDS.filter((w) => String(w.en || '').toLowerCase() === _kw.toLowerCase())[0] || null;
+    } catch (e) { return null; }
+  })();
   const pct = total ? Math.round(((i + 1) / total) * 100) : 0;
   /* b58: كان data-deck هنا، والمعالج العام [data-deck] بيبدأ تدريب → #/session. الاسم بقى خاص بالكارت */
   /* b60: دوسة في أي حتة من الشاشة تقلب الترجمة (ما عدا الأزرار) */
@@ -21015,10 +21015,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.786';
+const APP_VER = '5.787';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd027d241';
+const BUILD_SHA = 'c7d59bde';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
