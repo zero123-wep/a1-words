@@ -611,6 +611,7 @@ function load() {
 S = migrate(load());
 /* b424: ترحيل سجلات الفيديو مرة واحدة (بعد أي load) */
 try { if (typeof vidMigrate === 'function') vidMigrate(); } catch (e) {}
+try { if (typeof blMigrateGrammar === 'function') blMigrateGrammar(); } catch (e) {}
 if (LOAD_FAILED) setTimeout(() => { try { toast('افتح التطبيق تاني — تقدّمك هيرجع زي ما هو.'); } catch (e) {} }, 1200);
 
 
@@ -7002,6 +7003,56 @@ function boCleanSay(x) {
   return String(x == null ? '' : x).replace(/[\s\u00a0]+[0-9\u0660-\u0669]{1,3}\s*$/, '').trim();
 }
 function blRec(id) { return (S.blp && S.blp[id]) || null; }
+/* b450: ترحيل تقدّم القواعد القديمة (S.lp['grammar:<id>']) لحلقات الكتاب بالعنوان.
+   الـ٨ دروس القديمة بتتركن على #/grammar وتخرج من التبويب — تقدّمها مابيضيعش. */
+function blMigrateGrammar() {
+  try {
+    if (S.blMigG === 1) return 0;
+    S.blMigG = 1;
+    var TM = (typeof TITLES !== 'undefined' && TITLES) ? TITLES : {};
+    var GL = (typeof GRAMMAR_LESSONS !== 'undefined' && GRAMMAR_LESSONS) ? GRAMMAR_LESSONS : [];
+    var norm = function (x) { return String(x || '').replace(/[\s\u0640]+/g, ' ').trim().toLowerCase(); };
+    var byTitle = {};
+    Object.keys(TM || {}).forEach(function (id) { if (String(id).indexOf('grammar-') === 0) byTitle[norm(TM[id])] = id; });
+    var moved = 0;
+    var used = {};
+    var pending = [];
+    GL.forEach(function (g) {
+      var rec = (S.lp && S.lp['grammar:' + g.id]) || null;
+      if (!rec || !(Number(rec.best) > 0)) return;
+      var bid = byTitle[norm(g.title)];
+      if (bid && !used[bid]) {
+        used[bid] = 1;
+        S.blp = S.blp || {};
+        var cur = S.blp[bid] || { p: 0, d: 0, at: 0 };
+        if (!cur.d) { cur.d = 1; moved++; }
+        cur.at = Math.max(Number(cur.at) || 0, Number(rec.at) || 0);
+        S.blp[bid] = cur;
+        return;
+      }
+      pending.push(rec);
+    });
+    /* b450: العنوان مش مطابق — بنكمّل بالترتيب على حلقات القواعد اللي لسه مفيش لها تقدّم،
+       عشان عدد اللي اتخلص قبل الترحيل يفضل زي ما هو بعده. */
+    if (pending.length) {
+      var free = Object.keys(TM || {}).filter(function (id) { return String(id).indexOf('grammar-') === 0 && !used[id] && !(S.blp && S.blp[id] && S.blp[id].d); })
+        .sort(function (a, b) { return (Number(String(a).split('-')[1]) || 0) - (Number(String(b).split('-')[1]) || 0); });
+      pending.forEach(function (rec) {
+        var bid = free.shift();
+        if (!bid) return;
+        used[bid] = 1;
+        S.blp = S.blp || {};
+        var cur = S.blp[bid] || { p: 0, d: 0, at: 0 };
+        if (!cur.d) { cur.d = 1; moved++; }
+        cur.at = Math.max(Number(cur.at) || 0, Number(rec.at) || 0);
+        S.blp[bid] = cur;
+      });
+    }
+    try { console.log('[bl-mig] grammar moved=' + moved); } catch (e) {}
+    save();
+    return moved;
+  } catch (e) { return 0; }
+}
 function blDone(id) { const r = blRec(id); return !!(r && r.d); }
 function blTouch(id, at) {
   try {
@@ -20499,10 +20550,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.739';
+const APP_VER = '5.740';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c1ef07f9';
+const BUILD_SHA = '7930c0e4';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
