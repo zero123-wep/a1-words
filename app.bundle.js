@@ -5493,7 +5493,7 @@ function deckIsDone(n) { try { return !!deckDoneMap()[n]; } catch (e) { return f
 /* b71: تنقّل الكارت في مكان واحد — لمس، ماوس، أسهم */
 function deckMove(dir) {
   try {
-    const n = (typeof route !== 'undefined' && route && route.n) ? +route.n : 0;
+    const n = (typeof route !== 'undefined' && route && route.n) ? +route.n : (+DECKI_SHELF || 1);
     const list = sentOfShelf(n);
     if (!list.length) return;
     /* b63: مفيش لف — آخر جملة هي النهاية وأول جملة هي البداية */
@@ -5548,6 +5548,7 @@ function deckHtml(n, list) {
             <span style="font-size:16px;font-weight:800;color:var(--ink2)">${escH(s.ar)}</span>
           </div>
         </div>
+        ${!String(s.ar || '').trim() ? `<button class="kbd" data-svtr-sent="${escH(String(s.id || ''))}" data-artxt="${escH(String(s.en || '').slice(0, 200))}" style="margin-top:6px;border:0;background:transparent;color:var(--violet);font-family:inherit;font-size:14px;font-weight:800;padding:4px 0;cursor:pointer">ترجم الجملة</button>` : ''}
         ${_wm ? `<div class="kbd" dir="rtl" style="margin-top:6px;font-size:14px;color:var(--muted)">الكلمة المظللة: <b class="en" dir="ltr" style="color:var(--violet)">${escH(_kw)}</b> = ${escH(String(_wm.ar || ''))}</div>` : ''}
       </div>
     </div>
@@ -17225,6 +17226,87 @@ const TALK_TOPIC_OPEN = [
   (s, w) => ({ en: 'Good to see you. Today we practise ' + w + '. Say one short sentence.', ar: 'نوّرت. النهاردة هنتدرب على ' + w + '. قول جملة قصيرة.' })
 ];
 /* شيل «Today: ...» وقائمة الكلمات من أي رد بعد الدور الأول — حتى لو الموديل كتبها */
+/* b496: «ترجم» بتفويض عام — مضمون إنه شغال في كل مسار رسم (سكين/عادي) */
+function talkTrToggle(btn) {
+  try {
+    const rid = String(btn.getAttribute('data-arsh') || '');
+    const txt = String(btn.getAttribute('data-artxt') || '').trim();
+    if (!rid) {
+      if (TALK.greetArShow) { TALK.greetArShow = false; render(); return true; }
+      if (String(TALK.greetAr || '').trim()) { TALK.greetArShow = true; render(); return true; }
+      const src0 = txt || String(((TALK.greet || {}).en) || '');
+      if (!src0) return true;
+      aiCall([{ role: 'system', content: 'Translate the user text to Egyptian colloquial Arabic. Reply with the translation only, one line, no quotes, max 25 words.' }, { role: 'user', content: src0.slice(0, 240) }], { timeout: 14000, maxTokens: 90, raw: true, tag: 'greettr' })
+        .then((r) => { TALK.greetAr = String(r || '').replace(/^["'“”\s]+|["'“”\s]+$/g, '').slice(0, 240); TALK.greetArShow = true; })
+        .catch(() => {})
+        .then(() => { try { render(); } catch (e) {} });
+      return true;
+    }
+    const ms = (TALK && TALK.msgs) || [];
+    let m = null;
+    for (let i = ms.length - 1; i >= 0; i--) {
+      if (!ms[i] || ms[i].role !== 'assistant') continue;
+      if (String(ms[i].rid == null ? '' : ms[i].rid) === rid) { m = ms[i]; break; }
+    }
+    if (!m && txt) {
+      for (let i = ms.length - 1; i >= 0; i--) {
+        const x = ms[i];
+        if (!x || x.role !== 'assistant') continue;
+        if (String(x.say || x.content || '').indexOf(txt) >= 0) { m = x; break; }
+      }
+    }
+    if (!m) { /* مفيش رسالة مطابقة → ترجم آخر رد */ m = ms.filter((x) => x && x.role === 'assistant').slice(-1)[0] || null; }
+    if (!m) return true;
+    if (m.arShow) { m.arShow = false; render(); return true; }
+    const have = String(m.arHidden || m.ar || '').trim();
+    if (have) { m.arShow = true; render(); return true; }
+    const src = String(m.say || m.content || txt || '').trim();
+    if (!src) return true;
+    m.arLoading = true; render();
+    aiCall([{ role: 'system', content: 'Translate the user text to Egyptian colloquial Arabic. Reply with the translation only, one line, no quotes, max 25 words.' }, { role: 'user', content: src.slice(0, 240) }], { timeout: 14000, maxTokens: 90, raw: true, tag: 'artr' })
+      .then((r) => { m.arHidden = String(r || '').replace(/^["'“”\s]+|["'“”\s]+$/g, '').slice(0, 240); m.arScope = 'say'; m.arFor = null; m.arShow = true; })
+      .catch(() => {})
+      .then(() => { m.arLoading = false; try { render(); } catch (e) {} });
+    return true;
+  } catch (e) { return false; }
+}
+function svTrSent(btn) {
+  try {
+    const id = String(btn.getAttribute('data-svtr-sent') || '');
+    const en = String(btn.getAttribute('data-artxt') || '').trim();
+    if (!en) return;
+    btn.disabled = true; btn.textContent = 'بترجم…';
+    aiCall([{ role: 'system', content: 'Translate the English sentence to Egyptian colloquial Arabic. Reply with the translation only, one line, no quotes, max 20 words.' }, { role: 'user', content: en.slice(0, 200) }], { timeout: 14000, maxTokens: 80, raw: true, tag: 'senttr' })
+      .then((r) => {
+        const ar = String(r || '').replace(/^["'“”\s]+|["'“”\s]+$/g, '').slice(0, 200);
+        if (!ar) throw new Error('empty');
+        if (typeof SENT_AR !== 'undefined' && SENT_AR) SENT_AR[id] = ar;
+        try { const m = JSON.parse(localStorage.getItem('a1.sentar') || '{}') || {}; m[id] = ar; localStorage.setItem('a1.sentar', JSON.stringify(m)); } catch (e) {}
+        const it = (typeof sentFlat === 'function' ? sentFlat() : []).filter((x) => String(x.id) === id)[0];
+        if (it) it.ar = ar;
+        render();
+      })
+      .catch(() => { btn.disabled = false; btn.textContent = 'ترجم الجملة'; });
+  } catch (e) {}
+}
+if (typeof document !== 'undefined' && !document.__svtrBound) {
+  document.__svtrBound = 1;
+  document.addEventListener('click', (ev) => {
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-svtr-sent]') : null;
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    svTrSent(b);
+  }, true);
+}
+if (typeof document !== 'undefined' && !document.__arshBound) {
+  document.__arshBound = 1;
+  document.addEventListener('click', (ev) => {
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-arsh]') : null;
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    talkTrToggle(b);
+  }, true);
+}
 function talkStripList(txt, assistantTurns) {
   let s = String(txt || '');
   if ((assistantTurns || 0) < 1) return s;
@@ -17324,7 +17406,8 @@ function talkStart(t) {
   /* b140: «Hi!» أول مرة و«Hi again!» بعد كده — الجلسة بتعرف هي أول مرة ولا لأ */
   const repeat = !!(S && S.talkSeen);
   try { if (S) { S.talkSeen = true; save(); } } catch (e) {}
-  go('talk', {}, () => { TALK = { t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill', repeat: repeat }; });
+  const _tid = String((t && (t.id || t.name || t.en || t.ar)) || 'free');
+  go('talk', {}, () => { TALK = { tid: _tid, t: t, msgs: [], busy: false, end: null, typed: '', err: null, voice: false, from: 'skill', repeat: repeat }; });
 }
 /* رد محلي كامل: تأكيد قصير + سؤال عربي على كلامه. مفيش رسالة خطأ ومفيش رد فاضي — أبدًا. */
 /* رد محلي في المحادثة — نفس شكل الرد العادي بالظبط */
@@ -18067,6 +18150,21 @@ function talkSend() {
             break;
           }
         }
+        /* b496: التصحيح مرة واحدة — أي جملة فيها نص التصحيح نفسه أو كلمة correction تتشال */
+        try {
+          const _nf = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+          const _fxN = _nf(_fx);
+          const _sents3 = String(_tpl.fb || '').match(/[^.!?]+[.!?]*/g) || [];
+          const _left3 = _sents3.filter((s2) => {
+            const t2 = _nf(s2);
+            if (!t2) return false;
+            if (/correction|correct it|should be|instead of|you said|better:|present tense|past tense|you need|you used/.test(String(s2).toLowerCase())) return false;
+            if (_fxN && t2.indexOf(_fxN) >= 0) return false;
+            if (_fxN && _fxN.indexOf(t2) >= 0 && t2.length > 12) return false;
+            return true;
+          });
+          if (_left3.length !== _sents3.length) _tpl.fb = _left3.join(' ').replace(/\s+/g, ' ').trim();
+        } catch (e) {}
         /* b486: التصحيح سطر واحد مجمّع — كلام الموديل اللي بيصحّح بلغته يتشال */
         try {
           const _sents = String(_tpl.fb || '').match(/[^.!?]+[.!?]*/g) || [];
@@ -18097,6 +18195,8 @@ function talkSend() {
     if (_tpl.fb) { try { _tpl.fb = talkNoAr(talkPastRewrite(txt, _tpl.fb)); } catch (e) {} }
     if (_tpl.q) { try { _tpl.q = talkNoAr(_tpl.q); } catch (e) {} }
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb).replace(/\s*…\s*$/, '');
+    /* b496: لو الفلتر شال كل حاجة، مفيش فقاعة فاضية — سطر محايد قصير */
+    if (!String(_tpl.fb || '').trim() && (_tpl.q || '')) _tpl.fb = 'Okay.';
     /* b95: كل رد لازم ينتهي بسؤال واحد بالظبط — لو الرد فيه سؤال بننقله لسطر السؤال،
        ولو مفيش سؤال خالص بنجيب واحد جديد (مش مكرر) قبل العرض والنطق. */
     if (/\?/.test(String(_tpl.fb || ''))) {
@@ -19759,7 +19859,7 @@ function talkInline(t) {
       })())).join('');
   const greet = (!TALK.msgs.length && TALK.greet) ? `<div style="background:var(--tint-violet);border:1px solid var(--tint-violet-line);border-radius:var(--r-row) var(--r-row) var(--r-row) 5px;padding:11px 13px;max-width:92%">
       <div class="en" dir="ltr" style="font-size:15.5px;font-weight:600;text-align:left;line-height:1.45;color:var(--ink)">${escH(TALK.greet.en || '')}</div>
-      ${(TALK.greet.ar && TALK.greetArShow) ? `<div dir="rtl" style="font-size:14px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(TALK.greet.ar)}</div>` : ''}
+      ${((TALK.greetAr || TALK.greet.ar) && TALK.greetArShow) ? `<div class="tar" dir="rtl" style="font-size:14px;color:var(--muted);font-weight:600;line-height:1.7;margin-top:6px;text-align:right">${escH(String(TALK.greetAr || TALK.greet.ar))}</div>` : ''}
     </div>` : '';
   const busy = TALK.busy ? `<div class="card" style="padding:12px;display:flex;align-items:center;gap:8px"><span class="kbd" style="font-size:14px">بيفكر…</span><span class="thinkdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : '';
   return `<div class="card qcard" style="padding:14px;margin-bottom:12px">
@@ -20267,7 +20367,7 @@ function screenTalk() {
   /* b264: المحادثة هي المصدر الوحيد — كان بيشيل آخر رد من الفقاعات ويحطه كارت فوق،
      فالرد يبان فوق الرسايل والرسالة الأخيرة تختفي من مكانها. الكارت اتشال خلاص. */
   const _skinBubbles = TALK.msgs.map((m) => (m.role === 'user' ? userOf(m) : bubbleOf(m))).join('');
-  if (_cs) return chatSkinHtml(_cs, { t: t, back: back, bubbles: _skinBubbles, busyHtml: busyHtml, greet: greetHtml ? talkGreet(t) : null, greetArShow: !!TALK.greetArShow, lastA: null, inputBar: inputBar, tail: tail, help: chatHelp(t) });
+  if (_cs) return chatSkinHtml(_cs, { t: t, back: back, bubbles: _skinBubbles, busyHtml: busyHtml, greet: greetHtml ? Object.assign({}, talkGreet(t), { ar: String(TALK.greetAr || '') }) : null, greetArShow: !!TALK.greetArShow, lastA: null, inputBar: inputBar, tail: tail, help: chatHelp(t) });
   if (skin === 'a') return `<div class="screen talkscreen" style="min-height:calc(100vh - 118px);display:flex;flex-direction:column;padding-bottom:calc(var(--navh,75px) + 12px)">
     ${head}${wordsBox}
     ${TALK.call ? callBar() : ''}
@@ -21015,10 +21115,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.787';
+const APP_VER = '5.788';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'c7d59bde';
+const BUILD_SHA = '01e3646e';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
