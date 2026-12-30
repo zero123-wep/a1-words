@@ -3633,7 +3633,7 @@ check('b76-ع: برومبت المحادثة الحرة بالحرف (REPLY/ASK)
   const at = src.indexOf('const AI_FREE_SYS = ');
   const line = src.slice(at, src.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(S.length === 2343, 'طول البرومبت ' + S.length + ' مش 2335');
+  assert(S.length === 2339, 'طول البرومبت ' + S.length + ' مش 2335');
   assert(/OUTPUT FORMAT — exactly two lines/.test(S), 'صيغة المخرَج مش موجودة');
   assert(S.indexOf('Never explain grammar. Never say "the correct form is". The correction is shown separately') >= 0, 'قاعدة منع شرح القواعد مش في برومبت المحادثة');
   assert(S.indexOf('say "a lot of", never "much"') >= 0 >= 0, 'قاعدة a lot of مش في برومبت المحادثة');
@@ -7417,7 +7417,7 @@ check('b484: P0 التصحيح — سؤال/عربي · تصحيح مخترع ·
 check('b493: ممنوع حرف عربي في رد المدرّب + لعبة rd مخفية', () => {
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const g = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
-  assert(a.indexOf('function talkNoAr(') >= 0, 'مفيش فلتر عربي');
+  assert(a.indexOf('function talkQOnce(') >= 0, 'مفيش فلتر عربي');
   assert(a.indexOf('talkNoAr(talkPastRewrite(txt, _tpl.fb))') >= 0, 'الفلتر مش موصول بالرد');
   assert(a.indexOf('talkNoAr(_tpl.q)') >= 0, 'السؤال مش مفلتر');
   assert(/NEVER write Arabic letters in your reply/.test(a), 'قاعدة البرومبت مش موجودة');
@@ -7459,7 +7459,7 @@ check('b495: مفيش متغير _x مستخدم في دالة وهو مش مع�
 
 /* ================= b520: تنفيذ حقيقي لتنضيف التحية في المحادثة الحرة ================= */
 check('b520/١ (تنفيذ): تحية في آخر الرد بتتشال والسؤال الحقيقي بيفضل', () => {
-  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
   const out = ctx.talkStripGreet('That is great! Football and music are fun. Hi! What would you like to ask?');
   assert(!/would you like to ask/i.test(out), 'السؤال العام لسه موجود: ' + out);
   assert(!/\bhi\b/i.test(out), 'التحية لسه موجودة: ' + out);
@@ -7468,7 +7468,7 @@ check('b520/١ (تنفيذ): تحية في آخر الرد بتتشال والس
 });
 
 check('b520/٢ (تنفيذ): تحية في أول النص ما ترميش السؤال كله', () => {
-  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
   const out = ctx.talkStripGreet('Hello! What is your name?');
   assert(/what is your name\?/i.test(out), 'السؤال الحقيقي اترمى: ' + JSON.stringify(out));
   assert(!/^hello/i.test(out), 'التحية لسه في الأول: ' + out);
@@ -7476,14 +7476,14 @@ check('b520/٢ (تنفيذ): تحية في أول النص ما ترميش ال�
 });
 
 check('b520/٣ (تنفيذ): نص كله تحية بيرجع فاضي', () => {
-  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
   assert(ctx.talkStripGreet('Hello!') === '', 'تحية لوحدها لسه بتظهر');
   assert(ctx.talkStripGreet('What would you like to ask?') === '', 'السؤال العام لوحده لسه بيظهر');
   return 'فاضي';
 });
 
 check('b520/٤ (تنفيذ): talkCleanOut بيستخدم نفس الفلتر على say و ask', () => {
-  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
   const a = ctx.talkCleanOut({ say: 'Nice! Football is fun. Hi!', ask: 'Hello! What is your name?' });
   assert(!/hi/i.test(a.say), 'التحية في say: ' + a.say);
   assert(/what is your name\?/i.test(a.ask), 'السؤال الحقيقي اترمى: ' + a.ask);
@@ -7581,7 +7581,7 @@ check('b511/ق: فواصل الدروس/الوحدات و unitDrill موجودي
 /* ================= b521: سؤال بديل مضمون ================= */
 check('b521/١ (تنفيذ): talkAskBackup بيحط سؤال إنجليزي ≤ ٨ كلمات بعلامة استفهام', () => {
   const TALK = { asked: [], t: { en: 'football' } };
-  const ctx = runFn('app.js', 'function talkQCap(', 'function talkNoUnderstand(', {
+  const ctx = runFn('app.js', 'function talkQCap(', 'function talkQOnce(', {
     TALK: TALK, talkStripGreet: (x) => String(x || '').trim(), render: () => {}
   });
   const m = { say: 'Nice!' };
@@ -7607,40 +7607,95 @@ check('b521/٢: talkAskFill بيعيد المحاولة مرة وبعدها سؤ
 
 /* ================= b522: السؤال العام مايترسمش — تنفيذ فعلي ================= */
 check('b522/١ (تنفيذ): «What would you like to ask?» بيرجع فاضي', () => {
-  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
   assert(ctx.talkStripGreet('What would you like to ask?') === '', 'talkStripGreet مش فاضي');
   assert(ctx.talkCleanOut({ ask: 'What would you like to ask?' }).ask === '', 'talkCleanOut مش فاضي');
   return 'فاضي في الاتنين';
 });
 
 check('b522/٢ (تنفيذ): «Hello! What is your name?» بيفضل سؤال حقيقي', () => {
-  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(');
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(');
   const q = ctx.talkCleanOut({ ask: 'Hello! What is your name?' }).ask;
   assert(q && q !== 'Hello!', 'التحية عدّت كسؤال: ' + JSON.stringify(q));
   assert(/what is your name\?/i.test(q), 'السؤال الحقيقي اترمى: ' + q);
   return q;
 });
 
-check('b522/٣ (تنفيذ): حارس العرض talkAskRender — فاضي أو بديل من البنك، مفيش نص متألّف', () => {
-  const TALK = { asked: [], t: { en: 'football' } };
-  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkNoAr(', {
-    TALK: TALK, render: () => {}, talkFreshAsk: () => 'What do you do at the weekend?', talkQCap: (x, n) => String(x || '').trim()
-  });
-  assert(ctx.talkAskRender('') === '', 'سؤال فاضي المفروض مايرجعش نص');
-  const fixed = ctx.talkAskRender('What would you like to ask?');
-  assert(fixed && /weekend/i.test(fixed), 'السؤال العام مش اتبدل بسؤال من البنك: ' + fixed);
+check('b522/٣ (تنفيذ): حارس العرض talkAskRender — سؤال حقيقي بيرجع زي ما هو، والعام بيتبدل', () => {
+  const TALK = { asked: [], msgs: [], t: { en: 'football' } };
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
   assert(/what is your name\?/i.test(ctx.talkAskRender('Hello! What is your name?')), 'السؤال الحقيقي اتشال');
+  const fixed = ctx.talkAskRender('What would you like to ask?');
+  assert(fixed && fixed.indexOf('?') >= 0 && !/would you like to ask/i.test(fixed), 'السؤال العام مش اتبدل: ' + fixed);
   assert(ctx.talkSayRender('Hi!') === '', 'تحية لوحدها لسه بتترسم');
-  return 'بديل من talkFreshAsk';
+  return 'بديل: ' + fixed;
 });
 
-check('b522/٤: البرومبت اتغيّر بالبدل ولسه جزئين', () => {
+check('b522/٤: البرومبتين رجعوا لأصلهم بالحرف (التحية اتحلت في الكود)', () => {
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   const at = a.indexOf('const AI_FREE_SYS = ');
   const line = a.slice(at, a.indexOf('\n', at));
   const S = JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert(/Never greet him or ask what he would like to talk about\./.test(S), 'سطر منع التحية مش في AI_FREE_SYS');
-  assert(!/Never say you are ready to help or here to practise\./.test(S), 'السطر القديم لسه موجود');
-  assert(/never a greeting/.test(a), 'AI_TALK_SYS مش متغيّر');
-  return S.length + ' حرف';
+  assert(S.length === 2339, 'طول AI_FREE_SYS ' + S.length + ' مش 2339');
+  assert(/Never say you are ready to help or here to practise\./.test(S), 'السطر الأصلي مش موجود');
+  assert(!/Never greet him or ask what he would like to talk about\./.test(S), 'سطر التحية لسه في البرومبت');
+  assert(/that continues from what he just said/.test(a), 'AI_TALK_SYS لسه متغيّر');
+  assert(!/never a greeting/.test(a), 'بدل AI_TALK_SYS لسه موجود');
+  return '2339 · الأصلي';
+});
+
+/* ================= b523: سؤال بديل متنوّع ومتسجل ================= */
+check('b523/١ (تنفيذ): talkAskRender("") مرتين ورا بعض بيرجع سؤالين مختلفين', () => {
+  const TALK = { asked: [], msgs: [], t: { en: 'football' } };
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  const a = ctx.talkAskRender(''), b = ctx.talkAskRender('');
+  assert(a && b, 'واحد منهم فاضي: ' + JSON.stringify([a, b]));
+  assert(a !== b, 'نفس السؤال اتكرر: ' + a);
+  assert((TALK.asked || []).length >= 2, 'الأسئلة مش متسجلة');
+  return a + ' ≠ ' + b;
+});
+
+check('b523/٢ (تنفيذ): ٥ نداءات = ٥ أسئلة مختلفة، كلهم ≤ ٨ كلمات وفيهم ?', () => {
+  const TALK = { asked: [], msgs: [{ role: 'user', content: 'My sister reads books daily' }], t: { en: 'books' } };
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  const out = [];
+  for (let i = 0; i < 5; i++) out.push(ctx.talkAskRender(''));
+  out.forEach((q) => {
+    assert(q && /\?$/.test(q), 'مفيش علامة استفهام: ' + q);
+    assert(q.split(' ').length <= 8, 'أطول من ٨ كلمات: ' + q);
+    assert(/[A-Za-z]/.test(q) && !/[\u0600-\u06FF]/.test(q), 'مش إنجليزي: ' + q);
+  });
+  assert(new Set(out).size === 5, 'فيه تكرار: ' + out.join(' | '));
+  return out.join(' · ');
+});
+
+check('b523/٣ (تنفيذ): سؤال الموديل الحقيقي مايتلمسش', () => {
+  const TALK = { asked: [], msgs: [], t: { en: 'food' } };
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  assert(ctx.talkCleanOut({ ask: 'What did you eat yesterday?' }).ask === 'What did you eat yesterday?', 'talkCleanOut غيّر سؤال حقيقي');
+  assert(ctx.talkCleanOut({ ask: 'Where do you go with your family?' }).ask === 'Where do you go with your family?', 'سؤال ٧ كلمات اتغيّر');
+  assert(ctx.talkAskRender('What did you eat yesterday?') === 'What did you eat yesterday?', 'الرندر بدّل سؤال حقيقي');
+  return 'زي ما هو';
+});
+
+check('b523/٤ (تنفيذ): البديل بيتسجل في TALK.asked والبنك مايلفّش على أول عنصر', () => {
+  const TALK = { asked: [], msgs: [], t: { en: 'football' } };
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  const first = ctx.talkAskRender('');
+  assert((TALK.asked || []).indexOf(first) >= 0, 'أول سؤال مش متسجل');
+  const second = ctx.talkAskRender('');
+  assert(second !== first, 'البنك رجع نفس العنصر الأول');
+  return TALK.asked.length + ' متسجل';
+});
+
+check('b523/٥ (تنفيذ): مفيش رد من غير سؤال — لو الرسالة سؤالها تحية بياخد بديل ويتثبت', () => {
+  const TALK = { asked: [], msgs: [{ role: 'user', content: 'I like football' }], t: { en: 'football' } };
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  const m = { say: 'Nice!', ask: 'What would you like to ask?' };
+  const q1 = ctx.talkAskRender(m.ask, m);
+  assert(q1 && /\?$/.test(q1), 'مفيش سؤال: ' + q1);
+  assert(m.ask === q1, 'البديل ماتثبتش في الرسالة');
+  const q2 = ctx.talkAskRender(m.ask, m);
+  assert(q2 === q1, 'السؤال بيتغيّر كل رندر: ' + q1 + ' / ' + q2);
+  return q1 + ' (ثابت)';
 });
