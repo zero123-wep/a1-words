@@ -2689,7 +2689,7 @@ function screenSession() {
         });
       })())}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 function screenSummary() {
   /* b228: الملخص بيعرض الوقت النشط المتراكم — آخر تفاعل بيتحسب قبل الرسم، وبعدها العدّاد يتقفل */
@@ -2752,13 +2752,14 @@ function topics() {
 }
 
 function screenNotFound(path) {
-  return `<div class="screen center">
+  return `<div class="screen a2w center">
     <div class="card" style="padding:22px;text-align:center">
-      <div style="font-family:Manrope;font-size:44px;font-weight:800;letter-spacing:-1px">٤٠٤</div>
+      <div style="font-family:Manrope;font-size:44px;font-weight:800;letter-spacing:-1px">404</div>
       <p class="h1" style="margin-top:6px">الصفحة دي مش موجودة</p>
       <p class="sub" style="margin-top:8px">يمكن اللينك قديم أو فيه حرف غلط${path ? ' — <span class="kbd" dir="ltr">' + bdi(String(path).slice(0, 60)) + '</span>' : ''}.</p>
       <button class="btn primary full" style="margin-top:16px;padding:15px" data-go="home">روح للرئيسية</button>
     </div>
+    ${wsFoot()}
   </div>`;
 }
 /* b151: سيجمنت «كلمات | جمل» — الجمل بقى جوه تاب الكلمات */
@@ -2947,7 +2948,7 @@ function screenZeroWords() {
     <p class="h1" style="font-size:20px">كلمات التعلم من الصفر</p>
     <p class="sub" style="margin-top:4px">بترتيب الحلقات — كل حلقة بكلماتها زي ما هي في الكتاب.</p>
     ${zeroWordsCardsHtml(g)}
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 /* b462: فوتر موحّد للشاشات — نفس سطر النسخة اللي في الرئيسية، من نفس APP_VER */
@@ -2956,7 +2957,7 @@ function wsFoot() {
 }
 function screenWords() {
   const wm = workMode();
-  return `<div class="screen">
+  return `<div class="screen a2w">
     ${segKJ('words')}
     ${wm === 'book' ? `<p class="sub">${fmt(Math.max(0, allWordsCount() - wordsCardsTotal()))} كلمة في حلقات الكتاب</p>` : ''}
     <input id="wSearch" class="dictin" type="search" dir="auto" autocomplete="off" placeholder="دوّر على كلمة بالعربي أو بالإنجليزي…" aria-label="ابحث في الكلمات" style="margin-top:12px">
@@ -3033,7 +3034,7 @@ function wSearchRun(q) {
 }
 function screenWord(wid) {
   const w = (allWordIndex() || []).filter((x) => String(x.id) === String(wid))[0] || null;
-  if (!w) return `<div class="screen"><div class="between"><button class="backbtn" data-go="words" aria-label="رجوع">${ico('chev', 16)}</button></div><p class="sub" style="margin-top:14px">الكلمة دي مش في القايمة.</p></div>`;
+  if (!w) return `<div class="screen a2w"><div class="between"><button class="backbtn" data-go="words" aria-label="رجوع">${ico('chev', 16)}</button></div><p class="sub" style="margin-top:14px">الكلمة دي مش في القايمة.</p></div>${wsFoot()}`;
   const st = (S.words || {})[w.id] || null;
   const box = st ? clamp(st.box, 1, 5) : 0;
   const lvl = box ? ('مستوى ' + fmt(box) + ' من ٥') : 'لسه ما بدأتش';
@@ -3054,7 +3055,7 @@ function screenWord(wid) {
     } catch (e) {}
   }
   const topic = String(w.ta || w.t || '');
-  return `<div class="screen">
+  return `<div class="screen a2w">
     <div class="between" style="margin-bottom:12px">
       <button class="backbtn" data-go="words" aria-label="رجوع">${ico('chev', 16)}</button>
       <button class="spk" data-say="${sayOf(w)}" aria-label="اسمع النطق">${ico('vol', 18)}</button>
@@ -3070,7 +3071,7 @@ function screenWord(wid) {
     </div>
     ${ex ? `<div class="card" style="margin-top:10px;padding:14px"><div class="kbd" style="font-size:14px">مثال</div><div dir="ltr" style="text-align:left;margin-top:6px;font-weight:700">${escH(ex)}</div>${exAr ? `<div style="margin-top:6px">${escH(exAr)}</div>` : ''}</div>` : ''}
     <button class="btn primary full" style="margin-top:14px" data-say="${sayOf(w)}">${ico('vol', 17)} اسمع النطق</button>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 function rowHtml(w) {
   const st = S.words[w.id];
@@ -3116,7 +3117,7 @@ function screenRefs() {
     <div class="card" style="padding:14px;margin-top:14px">
       <p class="kbd" style="margin:0;line-height:1.9">كل جلسة بتلف على العناصر بالترتيب وتشغّل النطق لوحده. الجلسات دي للتدريب السريع ومش بتتحسب في تقدم الكلمات.</p>
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 /* ---------- topic hub + quiz ---------- */
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -3134,7 +3135,7 @@ function screenTopic(name) {
   const scopeLine = quizScopeText(name);
   /* سطر واحد للأرقام: نفس الحساب، ونسبة واحدة مسمّاة بأساسها (بند ٤) */
   const statLine = cnt(st.pool.length, 'word') + ' <i class="csep">|</i> بدأت ' + fmt(st.done) + ' (' + fmt(st.pct) + '%) <i class="csep">|</i> ' + fmt(st.master) + ' متقنة';
-  return `<div class="screen">
+  return `<div class="screen a2w">
     <div class="between" style="margin-bottom:8px">
       <div><p class="h1">${st.pool[0]?.ta || ((WORDS.find((w) => w.t === name) || {}).ta) || 'الموضوع'}</p>
         <p class="sub">${statLine}</p></div>
@@ -3335,7 +3336,7 @@ function screenQuiz() {
       locked: picked !== null, why,
       nextLabel: picked === null ? '' : (quiz.i + 1 >= quiz.qs.length ? (picked !== rightIdx ? 'شفت الصح — خلصت' : 'خلصت — النتيجة') : (picked !== rightIdx ? 'شفت الصح — التالي' : 'التالي'))
     })}
-  </div></div>`;
+  </div></div>${wsFoot()}`;
 }
 /* نص الاختيار في الاختبار: en2ar بيعرض العربي، وar2en بيعرض الإنجليزي بخط لاتيني */
 function qOptInner(q, o) {
@@ -3609,7 +3610,7 @@ function screenBook() {
         <button class="btn" data-go="words" style="margin-top:14px;width:100%">روح للكلمات وابدأ ${ico('arrow', 18)}</button>
       </div>
       ${bookSentenceRows()}
-    </div></div>`;
+    </div></div>${wsFoot()}`;
   }
   if (!BOOKP) bookPractice();
   let curId = BOOKP.q[BOOKP.i];
@@ -3650,7 +3651,7 @@ function screenBook() {
       ${(n || total) ? `<button class="btn" id="bookAgain" style="margin-top:14px;width:100%">لعبة تانية على الباقي</button>` : ''}
       ${bookSentenceRows()}
     </div>`}
-  </div></div>`;
+  </div></div>${wsFoot()}`;
 }
 
 /* b124b: صفحة دفتر الأخطاء — كارت لكل غلطة، والبيانات من السجل الحقيقي مش من placeholders.
@@ -4559,7 +4560,7 @@ function screenSettings() {
 
     <details class="card" style="margin-top:10px;padding:var(--pad-card)">
       <summary style="cursor:pointer;font-weight:800;font-size:13.5px">عن التطبيق</summary>
-      <p class="kbd" style="margin-top:8px"><span class="en" dir="ltr">Learn English</span> · ${cnt(WORDS.length, 'word')} · النسخة <span class="en" dir="ltr">${APP_VER}</span></p>
+      <p class="kbd" style="margin-top:8px"><span class="en" dir="ltr">Learn English</span> · ${cnt(WORDS.length, 'word')} · الإصدار <span class="en" dir="ltr">${APP_VER}</span></p>
       ${aiModelsCard()}
       ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
       ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
@@ -4574,7 +4575,7 @@ function screenSettings() {
       <p class="kbd" style="margin-top:6px">${(S.errs || []).length ? 'النظام عدّى ' + fmt((S.errs || []).length) + ' عقبة تقنية لوحده — كل حاجة شغالة.' : 'كله تمام ✓'}</p>
       ${(S.errs || []).length ? `<button class="btn ghost full" style="margin-top:8px;padding:10px;font-size:14px" id="errClear">امسح السجل</button>` : ''}
     </details>
-  </div></div>`;
+  </div></div>${wsFoot()}`;
 }
 
 /* ================= نظام الوحدات والجلسة اليومية ================= */
@@ -4676,7 +4677,7 @@ function screenMap() {
       <span class="unum">${fmt(cur.n)}</span>
       <span class="utx"><b>${cur.title}</b><i>${fmt(unitStudied(cur))} من ${cnt(cur.size, 'word')} اتدربت</i></span>
       <span class="uside">${ico('chev', 16)}</span></button>` : ''}
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 /* ---------- دروس الوحدة ---------- */
@@ -4988,7 +4989,7 @@ function sentPartLabel(n) {
 function screenSentTopic(base) {
   const g = sentGroups().filter((x) => x.base === base)[0];
   const list = g ? g.units : [];
-  return `<div class="screen">
+  return `<div class="screen a2w">
     ${segKJ('sent')}
     <div class="between" style="margin:6px 0 8px"><button class="backbtn" data-go="sent">${ico('chev', 15)} المواضيع</button><span class="chip" dir="ltr" style="unicode-bidi:isolate">${ltr(fmtLat(list.length))}</span></div>
     <p class="h1" style="margin:2px 0 2px">${escH(base)}</p>
@@ -5091,7 +5092,7 @@ function screenBookSent() {
         </button>`;
       }).join('')}
     </div>`}
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 /* b345: «جمل إضافية» — قايمة أرفف حقيقية بدل سكرول لعنصر مش موجود */
@@ -5114,7 +5115,7 @@ function screenSentExtra() {
         ${ico('chev', 14)}
       </button>`).join('')}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 function screenSent() {
   const studied = sentStudiedList();
@@ -5122,7 +5123,7 @@ function screenSent() {
   const rev = sentReviewList();
   const units = sentUnits();
   const res = SENTQ ? sentSearch(SENTQ) : [];
-  return `<div class="screen">
+  return `<div class="screen a2w">
     ${segKJ('sent')}
     <p class="sub">${workMode() === 'book' ? cnt(bookSentList().length, 'sentence') + ' من الكتاب' : cnt(sentUnitsLibCount(), 'sentence') + ' من المنصة'}</p>
 
@@ -5518,7 +5519,8 @@ function screenUnit(n) {
 
     ${passed && UNITS_N[n + 1] ? `<button class="btn full" style="margin-top:10px" data-unit="${n + 1}">الوحدة ${fmt(n + 1)} · ${UNITS_N[n + 1].title}</button>` : ''}
     <p class="kbd" style="text-align:center;margin-top:14px">${u.topics.join(' · ')}</p>
-  </div>`;
+  </div>  ${wsFoot()}
+  `;
 }
 
 /* ---------- بناء الجلسة اليومية ---------- */
@@ -6930,7 +6932,7 @@ function screenGrammar() {
         </div>
       </button>`;
     }).join('')}
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 /* سطر شرح = جملة عربي + مثال إنجليزي في سطر منفصل (يمنع تلخبط الاتجاه) */
@@ -6956,7 +6958,7 @@ function screenLesson(id) {
     <button class="btn primary full" style="margin-top:12px;padding:var(--pad-card)" data-startlesson="${id}">${ico('bolt', 17)} ${s.n ? 'افتح التمارين' : 'ابدأ التمارين'} · ${fmt(LESSON_LEN)} أسئلة</button>
     ${s.n ? `<p class="kbd" style="text-align:center;margin-top:8px">تمرنت ${fmt(s.n)} مرة · أحسن نتيجة ${fmt(s.best)}%</p>` : ''}
     <p class="kbd" style="text-align:center;margin-top:12px">الأسئلة بتتغير كل مرة — نفس الدرس بأسئلة جديدة واختيارات بترتيب مختلف.</p>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 /* ================= اختبار سرعة القراءة ================= */
@@ -6990,7 +6992,7 @@ function screenSpeed() {
       ${hist.map((h) => `<div class="between" style="margin-top:8px"><span class="kbd">${h.date}</span><span style="font-size:14px">${fmt(h.wpm)} كلمة/دقيقة · ${cnt(h.words, 'word')} في ${fmt(Math.round(h.secs))} ثانية</span></div>`).join('')}
     </div>` : ''}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 let SPEEDT = null, SPEEDSTART = 0;
 function startSpeed() {
@@ -7212,7 +7214,7 @@ function screenCourses() {
         </button>`;
       }).join('')}
     </div>
-  </div></div>`;
+  </div></div>${wsFoot()}`;
 }
 /* b425: قفل تسلسلي — جوه كل مسار حلقة واحدة مفتوحة (اللي عليها الدور).
    الحلقة ١ مفتوحة دايمًا، والحلقة N تفتح لما 1..N-1 تخلص. أي حلقة done قديمة تفضل مفتوحة. */
@@ -7271,7 +7273,7 @@ function screenCourse(key) {
     <button class="btn primary full" data-go="bl/${st.next}/0" style="margin-top:12px;padding:14px">${ico('play', 16)} التالي: ${blTitleHtml(st.next)}</button>
     <div class="sect" style="margin:16px 0 4px"><span class="st">كل الحلقات</span><span class="kbd">${cnt(st.n, 'lesson')}</span></div>
     ${st.ids.map(epRow).join('')}
-  </div></div>`;
+  </div></div>${wsFoot()}`;
 }
 
 
@@ -7679,7 +7681,7 @@ function screenSkillLesson(k, id) {
       <p class="sub" style="margin-top:6px;line-height:1.9">${lessonPreview(k, info)}</p>
     </div>
     ${lessonUnitVideoCard(k, id)}
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 /* b67: فيديو الوحدة في صفحة درس الاستماع — من UVID بالوحدة بتاعة الدرس، ومفيش بلوك لو مفيش وحدة */
@@ -8663,7 +8665,7 @@ function screenSkillExplain(k, id) {
         ? `<button class="btn primary full" style="margin-top:14px;padding:17px" disabled aria-disabled="true" data-vgate="1" title="اتفرّج على الفيديو الأول">${ico('play', 17)} اتفرّج على الفيديو الأول</button>`
         : `<button class="btn primary full" style="margin-top:14px;padding:17px" data-testme="${k}:${id}">${ico('bolt', 17)} ابدأ التدريب</button>`;
     })()}
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 
@@ -11363,7 +11365,7 @@ function screenStory() {
         </button>`;
       }).join('')}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 window.addEventListener('scroll', () => {
@@ -11440,7 +11442,7 @@ function screenStoryEp(n) {
       ${SEP.picked !== null ? `<div class="fb ${SEP.picked === SEP.right ? 'ok' : 'bad'}"><b>${SEP.picked === SEP.right ? 'صح ✓' : (q.opts ? 'غلط' : 'شوف المثال')}</b>${SEP.picked === SEP.right ? '' : `<span class="fbline">${q.opts ? 'الصح: ' + q.opts[q.a] : 'مثال للإجابة:'}</span>${!q.opts && q.model ? `<span class="en" dir="ltr" style="display:block;text-align:left;font-size:14px;font-weight:800;margin-top:4px">${q.model}</span>` : ''}`}</div>` : ''}
       ${SEP.picked !== null ? `<button class="btn primary full" style="margin-top:12px" data-storynext="1">${last ? 'شوف النتيجة' : 'التالي'}</button>` : ''}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 function storyTextHtml(e) { return tapText(e.text, e.gloss || []); }
@@ -11585,7 +11587,7 @@ function screenListenLab() {
       <div class="between"><b style="font-size:14px">محادثة قصيرة</b><span class="kbd">${fmt(dOpen)} من ${fmt(DIALOGS.length)} مفتوحة</span></div>
       <p class="sub" style="margin-top:6px">حوار ٤–٦ سطور تسمعه، وتجاوب ٣ أسئلة، والنص يظهر بعد ما تجاوب.</p>
     </button>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 function screenDict() {
@@ -11617,7 +11619,7 @@ function screenDict() {
         }).join('')}</div>
       </div>
       <button class="btn primary full" style="margin-top:10px;padding:15px" data-dictnext>${DICT.i + 1 >= DICT.items.length ? 'شوف النتيجة' : 'الجملة اللي بعدها'}</button>`}
-  </div></div>`;
+  </div></div>${wsFoot()}`;
 }
 
 function dictCheck() {
@@ -11658,7 +11660,7 @@ function screenDialList() {
         </button>`;
       }).join('')}
     </div>
-  </div></div>`;
+  </div></div>${wsFoot()}`;
 }
 
 function screenDial(n) {
@@ -11708,7 +11710,7 @@ function screenDial(n) {
         ${d.lines.map((l) => `<div class="between" style="margin-top:8px"><span class="kbd">${l[0]}</span><span class="en" dir="ltr" style="font-size:14px;text-align:right;flex:1;margin-right:8px">${tapText(l[1])}</span></div>`).join('')}
       </div>` : ''}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 /* b273: مُطبِّع واحد لكل مقارنة إجابة. الريكورد مش بينزّل نقط ولا فواصل ولا كابيتال،
@@ -12221,7 +12223,7 @@ function screenWriteLab() {
         </button>`;
       }).join('')}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 function screenWrite(n) {
@@ -12264,7 +12266,7 @@ function screenWrite(n) {
             <button class="btn primary" style="flex:1;padding:12px" data-go="writelab">مهمة تانية</button>
           </div>
         </div>`}
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 function wCollect() {
@@ -12540,7 +12542,7 @@ function screenLevelTests() {
         </button>`;
       }).join('')}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 function screenLevelTest(n) {
   const t = ltestList().filter((x) => x.n === n)[0];
@@ -12603,7 +12605,7 @@ function screenLevelTest(n) {
           <span class="en" dir="ltr" style="display:block;text-align:left;font-size:13.5px;font-weight:800;margin-top:4px">${q.model}</span></div>
         ${LT.res ? '' : `<button class="btn primary full" style="margin-top:12px" data-ltnext>التالي</button>`}`}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 function ltestCheck() {
   const q = LT.qs[LT.i];
@@ -12828,7 +12830,7 @@ function screenSounds() {
       ${res ? sndResHtml(res, cur, g) : ''}
     </div>
     ${res && res.state === 'done' ? `<button class="btn ghost full" data-sndnext style="margin-top:10px;padding:13px">اللي بعده ${ico('chev', 14)}</button>` : ''}
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 function sndResHtml(res, cur, g) {
@@ -12995,7 +12997,7 @@ function screenPronLab() {
         ${ico('chev', 14)}
       </button>`).join('')}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 
 let PREC = null, PCHUNKS = [], PURL = null, PSR = null;
@@ -13039,7 +13041,7 @@ function screenPron(i) {
       ${res ? pronResHtml(res) : ''}
     </div>
     ${url ? `<p class="kbd" style="text-align:center;margin-top:10px">اسمع الأصلي وتسميعك ورا بعض، ولو فيه فرق في كلمة راجعها.</p>` : ''}
-  </div>`;
+  </div>${wsFoot()}`;
 }
 function pronResHtml(res) {
   if (res.state === 'listening') return `<div class="fb" style="background:var(--tint-amber);color:var(--on-amber);margin-top:12px"><b>بسمعك…</b><span class="fbline">اتكلم بصوت واضح</span></div>`;
@@ -13241,7 +13243,7 @@ function screenRpList() {
             <span class="kbd" style="font-size:14px">يفتح بعد ${fmt(s.unlock)} وحدة</span></span></div>`;
       }).join('')}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 function screenRp(n) {
   const s = rpScene(n);
@@ -13301,7 +13303,7 @@ function screenRp(n) {
       ${RP.fb ? `<div class="fb bad" style="margin-top:10px"><b>الرد ده مش واضح في الموقف</b><span class="fbline">ممكن تقول: <span class="en" dir="ltr">${RP.fb}</span></span>
         <button class="btn ghost full" style="margin-top:8px;padding:11px" data-rpuse="${RP.fb.replace(/"/g, '&quot;')}">استخدم الرد ده وكمّل</button></div>` : ''}
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 function rpAccept(txt) {
   const s = rpScene(RP.n); const t = s.turns[RP.i];
@@ -14267,7 +14269,8 @@ function screenBookLesson(id, at) {
           ? `<button class="bbtn primary" disabled aria-disabled="true" data-vgate="1" title="اتفرّج على الفيديو الأول">التالي</button>`
           : `<button class="bbtn primary" data-blgo="${i + 1}">التالي</button>`)}
     </div>
-  </div></div>`;
+  </div></div>  ${wsFoot()}
+  `;
 }
 
 /* b428: القفل في نقطة الريندر — مش على الزرار. أي راوت بيعرض درس أو خطوة بيتحاكم هنا
@@ -15194,7 +15197,7 @@ function screenLFlow(k, id) {
       <div class="card" style="padding:var(--pad-card);margin-top:8px">${body}</div>
       <button class="btn ghost full" style="margin-top:10px" data-lfplay="${String(st.text).replace(/\s+/g, ' ').trim().slice(0, 120).replace(/"/g, '&quot;')}">${ico('vol', 15)} اسمع النص</button>
       <button class="btn primary full" style="margin-top:10px;padding:15px" data-lfnext="1">خلاص قرأت</button>
-    </div>`;
+    </div>${wsFoot()}`;
   }
   if (st.t === 'dict') {
     const res = LF.res;
@@ -15220,7 +15223,7 @@ function screenLFlow(k, id) {
         <p class="q" dir="auto">${it.q || (((it.before || '') + ' ___ ' + (it.after || '')).trim())}</p>
         <div class="opts">${it.opts.map((o, i) => {
           const cls = res === null ? (LF.sel === i ? 'sel' : '') : i === it.a ? 'ok' : i === res ? 'bad' : '';
-          return `<button class="opt ${cls}" data-lfmcq="${i}" dir="auto" ${res !== null ? 'disabled' : ''}>${o}</button>`;
+          return `<button class="opt ${cls}" data-lfmcq="${i}" dir="auto" ${res !== null ? 'disabled' : ''}>${o}</button>${wsFoot()}`;
         }).join('')}</div>${(res === null && LF.sel !== null && LF.sel !== undefined) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfverify="1">${ico('check', 15)} تحقق</button>` : ''}
         ${res !== null ? `<div class="fb ${res === it.a ? 'ok' : 'bad'}"><b>${res === it.a ? 'صح ✓' : 'غلط'}</b>${res === it.a ? '' : `<span class="fbline">${bdi('الصح: ' + it.opts[it.a], true)}</span>`}</div>
           ${it.why ? `<p class="kbd" style="margin-top:8px">${bdi(it.why)}</p>` : ''}
@@ -15317,7 +15320,7 @@ function screenLFlow(k, id) {
           /* محاولة تانية مفتوحة = مفيش «التالي»: لازم يقولها تاني أو يتخطى بنفسه */
           const v = res && res.verdict;
           if (done && v && v.pending) return '';
-          if (done && v && v.retry && !v.ok) return `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfsay>${ico('mic', 15)} جرّب تاني</button><button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfskip="1">تخطّي</button>`;
+          if (done && v && v.retry && !v.ok) return `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfsay>${ico('mic', 15)} جرّب تاني</button><button class="btn ghost full" style="margin-top:8px;padding:11px" data-lfskip="1">تخطّي</button>${wsFoot()}`;
           return (done || LF.skipped) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfnext="1">التالي</button>` : `<button class="btn ghost full" style="margin-top:10px;padding:11px" data-lfskip="1">عدّيها من غير احتساب</button>`;
         })()}
       </div>
@@ -15348,7 +15351,7 @@ function screenLFlow(k, id) {
       ${q ? `<div class="run" style="margin-top:10px"><p class="q" dir="auto">${q.q}</p>
         ${q.opts ? `<div class="opts">${q.opts.map((o, i) => {
           const cls = res === null ? (LF.sel === i ? 'sel' : '') : i === q.a ? 'ok' : i === res ? 'bad' : '';
-          return `<button class="opt ${cls}" data-lfmcq="${i}" dir="auto" ${res !== null ? 'disabled' : ''}>${o}</button>`;
+          return `<button class="opt ${cls}" data-lfmcq="${i}" dir="auto" ${res !== null ? 'disabled' : ''}>${o}</button>${wsFoot()}`;
         }).join('')}</div>${(res === null && LF.sel !== null && LF.sel !== undefined) ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfverify="1">${ico('check', 15)} تحقق</button>` : ''}` : `<input id="lfIn" class="dictin en" dir="ltr" placeholder="اكتب إجابتك…" value="${(LF.typed || '').replace(/"/g, '&quot;')}" ${res !== null ? 'disabled' : ''} style="margin-top:8px">
           ${res === null ? `<button class="btn primary full" style="margin-top:10px;padding:14px" data-lfcheck="2">${ico('check', 15)} تحقق</button>` : ''}`}
         ${res !== null ? fbPanel({ tone: (res === true || res === q.a) ? 'ok' : 'warn',
@@ -15368,7 +15371,7 @@ function screenLFlow(k, id) {
         <button class="btn primary full" style="margin-top:12px;padding:15px" data-lfrp="${st.n}">${ico('brain', 16)} ابدأ الموقف</button>
         <button class="btn ghost full" style="margin-top:8px;padding:12px" data-lfnext="1">عدّيه دلوقتي</button>
       </div>
-    </div>`;
+    </div>${wsFoot()}`;
   }
   return lfDoneScreen();
 }
@@ -18871,7 +18874,7 @@ function screenTSay() {
         <input id="tsayIn" class="dictin en" dir="ltr" placeholder="اكتب بالإنجليزي…" ${S0.busy ? 'disabled' : ''}>
         <button class="btn primary" data-tsaysend="1" style="min-width:74px;min-height:46px;padding:0 12px;gap:6px;font-size:14px;font-weight:800" ${S0.busy ? 'disabled' : ''}>إرسال ${ico('arrow', 15)}</button>
       </div>
-    </div>`;
+    </div>${wsFoot()}`;
 }
 
 /* ---------- وضع المكالمة: المدرب يتكلم ويتسمع ---------- */
@@ -19107,7 +19110,8 @@ function screenConv(n) {
     <p class="h1" style="margin-top:12px">محادثة الوحدة ${fmt(n)}</p>
     <p class="sub">${escH(c.place || '')}</p>
     ${convHtml(n)}
-  </div>`;
+  </div>  ${wsFoot()}
+  `;
 }
 /* b96: شريط آخر الرسايل ما يعرضش نص الموديل الخام (REPLY:/ASK:/FIX:) — بنقص عند أول علامة */
 function talkChip(m) {
@@ -19480,7 +19484,7 @@ function screenTalkTopics() {
         </span>
         ${ico('chev', 14)}</button>`).join('')}
     </div>
-  </div></div>`;
+  </div></div>${wsFoot()}`;
 }
 function screenTalkTopic(id) {
   const t = talkLibTopicOf(id);
@@ -19521,7 +19525,7 @@ function screenTalkTopic(id) {
         ${ops.map((o) => `<div style="padding:6px 0"><div class="en" dir="ltr" style="text-align:left;unicode-bidi:isolate;font-size:14px">${escH(o.en)}</div><div dir="rtl" style="font-size:14px;color:var(--ink3)">${escH(o.ar)}</div></div>`).join('')}
       </div>` : ''}
     ${talkAskBlock(t)}
-  </div></div>`;
+  </div></div>${wsFoot()}`;
 }
 /* b143: ٥ أشكال لشاشة المحادثة مع المدرّس — ?chat=1..5 أو S.chatStyle */
 function chatSkin() {
@@ -19966,7 +19970,7 @@ function screenTalk() {
       ${TALK.call ? `<div style="text-align:center;margin-top:6px"><button style="background:none;border:0;font-family:inherit;font-size:14px;color:var(--muted);text-decoration:underline;padding:4px" data-callend="1">الكتابة بدل الكلام</button></div>` : ''}
       <button class="btn primary full" style="margin-top:8px;height:42px;border-radius:var(--r-card)" data-talkend="1">${TALK.end ? 'تمام' : 'خلصت الكلام'}</button>
     </div>
-  </div>`;
+  </div>${wsFoot()}`;
 }
 /* ---- المدرّب جوه نفس الكارت: حكم فوري بالقواعد، وبعده حكم الموديل في نفس المكان ---- */
 function aiCoachHTML() {
@@ -20651,7 +20655,7 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.751';
+const APP_VER = '5.753';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
 const BUILD_SHA = '__BUILD_SHA__';
@@ -22434,7 +22438,7 @@ function screenHome() {
   + '<button class="duo-card" data-go="play"><span class="ico">' + ico('play', 19) + '</span><b>العب</b><span class="num">' + (gamesN ? (fmt(gamesN) + ' لعبة على الكلمات اللي حفظتها') : 'ألعاب على كلماتك') + '</span><span class="act">افتح</span></button>'
   + '<button class="duo-card" data-go="talk"><span class="ico">' + ico('chat', 19) + '</span><b>محادثة</b><span>' + escH(sceneTxt) + '</span><span class="act">اتكلم</span></button>'
   + '</div>'
-  + '<footer><div class="foot-rule"></div><span class="en" dir="ltr">Learn English</span> · النسخة <span class="en" dir="ltr">' + escH(String(APP_VER || '')) + '</span></footer>'
+  + wsFoot()
   + '</div>';
 }
 

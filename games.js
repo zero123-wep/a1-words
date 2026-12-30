@@ -349,7 +349,8 @@ function gzHub() {
       <b style="font-size:13px">الكلمات اللي بتلعب بيها</b>
       <p class="sub" style="margin-top:4px">${cnt(pool, 'word')} في القسم اللي مختاره. الإجابة بتتسجل في نفس تقدمك: النقاط، الستريك، ودفتر الأخطاء — والغلط بيرجعلك في المراجعة.</p>
     </div>
-  </div></div>`;
+  </div></div>${wsFoot()}
+  `;
 }
 /* ---------- هيكل شاشة اللعب ---------- */
 function gzScreen(k) {

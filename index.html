@@ -2069,6 +2069,40 @@ html[data-theme="dark"] #app span.lmeta>span.kbd>span.ltag{color:#b9c2e0!importa
 .wsfoot{margin:20px 0 10px;text-align:center;font-size:14px;color:var(--muted);font-weight:600}
 .wsfoot .foot-rule{height:1px;background:var(--line);margin:0 0 12px}
 
+/* b463: هوية «أ» على شاشات الكلمات والجمل — نفس الكروت والمسافات والحواف، من غير تغيير التصميم */
+.a2w{font-family:'Cairo',system-ui,sans-serif;direction:rtl;color:var(--ink);font-size:15px;line-height:1.55}
+.a2w .sub{font-size:14px;color:var(--muted);line-height:1.5}
+.a2w .sect{margin:18px 0 9px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.a2w .sect .st{font-size:16px;font-weight:800;color:#171033}
+.a2w .sect .kbd{font-size:14px;color:var(--muted)}
+.a2w .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 10px 24px -18px rgba(30,20,70,.45)}
+.a2w .dictin,.a2w .svsearch input{min-height:48px;border-radius:var(--r-row);border:1px solid var(--line2);background:#fff;font-family:inherit;font-size:15px;padding:0 14px;width:100%}
+.a2w .wchip{min-height:44px;border-radius:var(--r-pill);border:1px solid var(--line2);background:#fff;color:var(--ink);font-family:inherit;font-size:14px;font-weight:700;padding:0 14px}
+.a2w .wchip.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.a2w .btn{border-radius:var(--r-row);font-family:inherit;font-weight:800}
+.a2w .btn.full{min-height:52px}
+.a2w .tile,.a2w .wcard2{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 10px 24px -18px rgba(30,20,70,.45)}
+.a2w .wname{font-size:15px;font-weight:800;color:#171033}
+.a2w .wnum,.a2w .kbd{font-size:14px;color:var(--muted)}
+.a2w .wprog{background:none}
+.a2w .wprog i{background:var(--violet);border-radius:var(--r-pill)}
+.a2w .grid2{gap:10px}
+.a2w .card .wico{background:#EFEBFF;color:var(--violet-d);border-radius:var(--r-row)}
+.a2w .card .kbd b{font-weight:800;color:#171033}
+
+/* b464: صفوف الكلمات في شاشة الموضوع — سطر واحد لكل كلمة بمقاسات مقروءة */
+.a2w .topiclist{grid-template-columns:1fr !important;gap:0}
+.a2w .topiclist .wrow{min-height:60px;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.a2w .topiclist .wrow .l{flex:1;min-width:0;text-align:right}
+.a2w .topiclist .wrow .l .en{font-family:'Manrope',sans-serif;font-size:16px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.a2w .topiclist .wrow .l .ar{font-size:14px;line-height:1.4;margin-top:3px;color:var(--ink2)}
+.a2w .topiclist .wrow .l .pr{font-size:14px;line-height:1.4;margin-top:3px;color:var(--violet-d);opacity:.9}
+.a2w .topiclist .wrow .spk{width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
+.a2w .topiclist .wrow .dot{display:none}
+.a2w .wrow{min-height:56px}
+.a2w .wrow .l .ar{font-size:14px;line-height:1.45}
+.a2w .wrow .l .pr{font-size:14px;line-height:1.4}
+
 </style>
 <style>
 /* 5.326 — شاشة الموضوع: الأزرار فوق وستيكي، القايمة عمودين، المسافات على المقياس 4/8/12/16/20 */
@@ -2388,7 +2422,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=dadd1624"></script>
-<script src="./app.bundle.js?v=dadd1624"></script>
+<script src="./data.js?v=1d21cffc"></script>
+<script src="./app.bundle.js?v=1d21cffc"></script>
 </body>
 </html>

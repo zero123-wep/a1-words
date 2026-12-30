@@ -1387,6 +1387,50 @@ check('الصفر: «—» في الخانة الرقمية و«مفيش» في 
   return '0 → رقم · null → — · 3 → ٣ · موصولة بخانة متقنة';
 });
 
+/* ---------- b465: فوتر واحد بالظبط في كل راوت ---------- */
+check('b465: كل راوت في التطبيق بيطلّع فوتر واحد — من جدول الراوتس نفسه', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  /* الراوتس من الراوتر نفسه، مش قائمة مكتوبة بالإيد */
+  const table = [...a.matchAll(/route\.name === '([a-z]+)'\)\s*html = ([^;]+);/g)]
+    .map((m) => ({ name: m[1], expr: m[2] }));
+  assert(table.length >= 20, 'جدول الراوتس مش مقروء: ' + table.length);
+  /* شاشات مش صفحات: عارضة كروت/لعبة ملى الشاشة — مفيش فوتر فيها بقرار */
+  const NO_FOOT = new Set(['sentunit', 'sentview', 'game', 'genstory']);
+  const seen = new Set();
+  const bad = [];
+  let checked = 0;
+  table.forEach((r) => {
+    const fns = [...new Set((r.expr.match(/screen[A-Za-z0-9_]+/g) || []))];
+    fns.forEach((fn) => {
+      if (seen.has(fn)) return;
+      seen.add(fn);
+      const i = a.indexOf('function ' + fn + '(');
+      if (i < 0) return;
+      const body = a.slice(i, a.indexOf('\n}\n', i));
+      /* كل return في الشاشة لازم يطلّع فوتر واحد بالظبط (فيه شاشات ليها return للخطأ) */
+      const parts = body.split(/^\s{2}return\b/m).slice(1).filter((x) => x.trim());
+      const foots = (body.match(/wsFoot\(\)/g) || []).length;
+      const rawFoots = (body.match(/<footer/g) || []).length;
+      const verLits = (body.match(/·\s*النسخة/g) || []).length;
+      checked++;
+      if (NO_FOOT.has(r.name)) {
+        if (foots + rawFoots > 0) bad.push(fn + ' (' + r.name + '): فوتر في شاشة ملى الشاشة');
+        return;
+      }
+      if (verLits > 0) bad.push(fn + ' (' + r.name + '): سطر نسخة مكتوب بالإيد');
+      if (!parts.length) { if (foots + rawFoots !== 1) bad.push(fn + ': ' + (foots + rawFoots) + ' فوتر'); return; }
+      parts.forEach((part, idx) => {
+        /* return بيرجّع شاشة تانية (زي screenCourses()) مش قالب — الشاشة دي بتتحاسب لوحدها */
+        if (part.indexOf('`') < 0) return;
+        const c = (part.match(/wsFoot\(\)/g) || []).length + (part.match(/<footer/g) || []).length;
+        if (c !== 1) bad.push(fn + ' (' + r.name + ') return#' + (idx + 1) + ': ' + c + ' فوتر');
+      });
+    });
+  });
+  assert(!bad.length, 'راوتس بفوتر غلط: ' + bad.slice(0, 5).join(' | '));
+  return checked + ' راوت من ' + table.length + ' · فوتر واحد لكل واحد';
+});
+
 /* ---------- b461: مفيش رقم عربي-هندي في الواجهة بعد الرسم ---------- */
 check('b461: كل أرقام الواجهة لاتينية — المسحة شغالة ومفيش معرّب بعدها', () => {
   const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
