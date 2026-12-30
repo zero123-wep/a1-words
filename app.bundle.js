@@ -4037,7 +4037,7 @@ function render() {
   try { ytTickPrune(); } catch (e) {}
   /* b445: فتح الدرس = فيديو ملى الشاشة · الخروج من الدرس = الطبقة تختفي والمشغّل بيفضل مكانه */
   try {
-    if (route.name === 'bl') { if (window.__autoVid) ytLayerOpen(window.__autoVid.key, window.__autoVid.vid, window.__autoVid.title); }
+    if (route.name === 'bl' && window.__autoVid) ytLayerOpen(window.__autoVid.key, window.__autoVid.vid, window.__autoVid.title);
     else ytLayerHide();
   } catch (e) {}
   /* b397: المحادثة كانت بتفتح على أول رسالة، ومؤشر «بيفكر…» بيقعد تحت شريط التنقل —
@@ -8431,7 +8431,9 @@ function ytLayerFit() {
   try {
     const L = document.getElementById('ytLayer');
     const slot = document.getElementById('ytSlot');
-    if (!L || !slot) return;
+    /* b452: مفيش خانة فيديو في الخطوة دي = مفيش طبقة — ممنوع تغطي سؤال أو خانة كتابة */
+    if (!L) return;
+    if (!slot) { L.style.display = 'none'; L.classList.remove('on'); return; }
     const r = slot.getBoundingClientRect();
     L.style.position = 'absolute';
     L.style.left = Math.round(r.left) + 'px';
@@ -11908,7 +11910,8 @@ function checkSentence(raw) {
     if (L.length >= 2 && W_PRON.includes(L[0])) {
       const second = L[1];
       const isBe = ['am', 'is', 'are', 'was', 'were'].includes(second);
-      const pred = W_ADJ.includes(second) || W_COUNT.includes(second) || second === 'a' || second === 'an' || /^\d+$/.test(second);
+      const pred = W_ADJ.includes(second) || W_COUNT.includes(second) || second === 'a' || second === 'an' || /^\d+$/.test(second)
+        || ['from', 'in', 'at', 'with', 'here', 'there', 'ready', 'tired', 'hungry', 'thirsty', 'late', 'early', 'right', 'wrong', 'sick', 'busy', 'free', 'happy', 'sad'].indexOf(second) >= 0;
       const notVerb = !W_VERBS.includes(second) && !W_MODAL.includes(second);
       if (!isBe && pred && notVerb) {
         toks.splice(1, 0, W_BE[L[0]] || 'is');
@@ -12063,6 +12066,37 @@ function checkSentence(raw) {
     if (ai > 0 && ['am', 'is', 'are'].includes(L[ai - 1])) { toks.splice(ai - 1, 1); push('agree', 'فعل الموافقة بيتكتب لوحده من غير فعل كينونة.', 'I agree.'); }
   }
 
+  /* ٢ج) ضمير + حرف جر/وصف في أي مكان: «and I from Cairo» → «and I am from Cairo» */
+  {
+    const L = low();
+    const BE = { i: 'am', he: 'is', she: 'is', it: 'is', we: 'are', they: 'are', you: 'are' };
+    const AFTER = ['from', 'in', 'at', 'with', 'here', 'there', 'ready', 'tired', 'hungry', 'thirsty', 'late', 'early', 'busy', 'happy', 'sad', 'a', 'an'];
+    for (let i = 1; i < L.length; i++) {
+      if (!BE[L[i]]) continue;
+      const nxt = L[i + 1];
+      if (!nxt || !AFTER.includes(nxt)) continue;
+      const prev = L[i - 1];
+      if (['am', 'is', 'are', 'was', 'were', 'to'].includes(prev)) continue;
+      if (toks[i + 1] === undefined) continue;
+      toks.splice(i + 1, 0, BE[L[i]]);
+      push('be', 'بعد الفاعل لازم فعل كينونة قبل حرف الجر أو الوصف.', 'I am from Cairo.');
+      break;
+    }
+  }
+
+  /* ١١ب) السن: I have twenty years old → I am twenty years old (نفس القاعدة اللي الشاشة بتقولها) */
+  {
+    const L = low();
+    const hi = L.indexOf('have');
+    const NUM = /^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)$/;
+    if (hi > 0 && NUM.test(String(L[hi + 1] || '')) && (L[hi + 2] === 'years' || L[hi + 2] === 'year') && (L[hi + 3] === 'old' || L[hi + 3] === undefined)) {
+      const subj = L.slice(0, hi).join(' ');
+      const be = (L[hi - 1] === 'i') ? 'am' : (['he', 'she', 'it'].indexOf(L[hi - 1]) >= 0 ? 'is' : 'are');
+      toks[hi] = be;
+      push('age', 'السن بنقوله بفعل الكينونة مش فعل الملكية: ' + subj + ' ' + be + ' … years old.', 'I am twenty years old.');
+    }
+  }
+
   /* ١٢) إملاء — قايمة أخطاء معروفة بس، مفيش تخمين */
   {
     const L = low();
@@ -12079,7 +12113,22 @@ function checkSentence(raw) {
   /* شكل الجملة (ملاحظة مش غلطة) */
   const isQ = /\?\s*$/.test(String(raw));
   let out = toks.join(' ');
-  if (out && /^[a-z]/.test(out)) { out = out.charAt(0).toUpperCase() + out.slice(1); notes.push('خلي أول حرف كابيتال.'); }
+  /* b453: الحروف الكبيرة اللي المستخدم كتبها بتفضل — التصحيح مايغيّرش أسماء العلم */
+  try {
+    const rawToks = String(raw).replace(/[^\p{L}\p{N}' ]/gu, ' ').split(/\s+/).filter(Boolean);
+    const outToks = String(out || '').split(/\s+/).filter(Boolean);
+    if (outToks.length) {
+      const cap = {};
+      rawToks.forEach((t) => { if (/^[A-Z]/.test(t)) cap[t.toLowerCase()] = t; });
+      for (let i = 0; i < outToks.length; i++) {
+        const c = cap[outToks[i].toLowerCase()];
+        if (c) outToks[i] = c;
+      }
+      out = outToks.join(' ');
+    }
+  } catch (e) {}
+  const _rawLow = /^[a-z]/.test(String(raw).trim());
+  if (out && /^[a-z]/.test(out)) { out = out.charAt(0).toUpperCase() + out.slice(1); if (_rawLow) notes.push('خلي أول حرف كابيتال.'); }
   const hadDot = /[.!?]\s*$/.test(String(raw));
   if (out) out = out + (isQ ? '?' : '.');
   if (out && !hadDot) notes.push('حط نقطة في آخر الجملة.');
@@ -12374,7 +12423,11 @@ function ltestList() {
   return out;
 }
 function ltestSaved(n) { return (S.tests && S.tests[n]) || null; }
-function ltestOpen(t) { return passedCount() >= t.units - (t.final ? 1 : 0) || (t.final && passedCount() >= UNITS.length - 1); }
+function ltestOpen(t) {
+  /* b452: امتحان المستوى الأول مفتوح دايمًا — امتحان تحديد مستوى، مش محتاج وحدات قبله */
+  if (Number(t.n) === LTEST_STEP) return true;
+  return passedCount() >= t.units - (t.final ? 1 : 0) || (t.final && passedCount() >= UNITS.length - 1);
+}
 
 function ltestUnits(limit) { return UNITS.filter((u) => u.n <= limit); }
 function ltestPool(limit) {
@@ -12451,8 +12504,8 @@ function screenLevelTests() {
         /* المقفول: الخلفية باهتة والنص مقروء — مفيش opacity على البطاقة كلها */
         const meta = open
           ? (sv ? 'أحسن نتيجة ' + pctv(sv.best) + '% · ' + sv.level : 'جاهز — ٢٢ سؤال')
-          : isNext ? ('فاضلك ' + cnt(left, 'unit'))
-          : ('يفتح بعد ' + cnt(need, 'unit'));
+          : isNext ? ('فاضلك ' + cnt(left, 'unit') + ' — خلّصهم ويفتح')
+          : ('يفتح بعد ' + cnt(need, 'unit') + ' خلصتهم');
         return `<button class="${cls}" data-ltest="${open ? t.n : ''}" ${open ? '' : 'disabled'}${isNext ? ` data-ltest-next="${t.n}"` : ''}>
           <span class="lico">${sv ? ico('trophy', 16) : ico('target', 16)}</span>
           <span style="flex:1">
@@ -14079,6 +14132,8 @@ function bookQInput(st, q) {
 }
 
 function screenBookLesson(id, at) {
+  /* b452: العلَم بيتفضّى في كل رسمة — مشغّل من خطوة فيديو قديمة مايفضلش فوق خطوة أسئلة */
+  try { window.__autoVid = null; } catch (e) {}
   /* b427: حلقة لسه ما فتحتش (قفل تسلسلي) — تتوضّح بدل ما تتفتح */
   try {
     const _L = bookLesson(id) || {};
@@ -20560,10 +20615,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.742';
+const APP_VER = '5.743';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'fb43eb6b';
+const BUILD_SHA = 'fa5b0b65';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
@@ -20585,6 +20640,11 @@ function hashOf(r) {
   if (r.name === 'lessonrun') return '#/lessonrun/' + r.id;
   if (r.name === 'speed') return '#/speed';
   if (r.name === 'lflow') return '#/lflow/' + encodeURIComponent(r.k) + '/' + encodeURIComponent(r.id);
+  /* b452: امتحان المستوى كان بيروح على #/leveltest من غير رقم فالراوت يرجع للقايمة */
+  if (r.name === 'leveltest') return '#/leveltest/' + (Number(r.n) || 0);
+  if (r.name === 'write') return r.n ? ('#/write/' + r.n) : '#/write';
+  if (r.name === 'dial') return r.n ? ('#/dial/' + r.n) : '#/dial';
+  if (r.name === 'storyep') return '#/story/' + (Number(r.n) || 1);
   /* b179: الشاشات اللي ليها فهرس ماكانتش بتكتبه في الهاش، فكل دخول كان بيرجّع للفهرس الأول:
      #/pron/1 كان بيتحول لـ#/pron ويفتح التاني، و#/rp/1 كان بيقع على القايمة. */
   if (r.name === 'pron') return '#/pron/' + (Math.max(0, Number(r.i) || 0) + 1);
@@ -20614,7 +20674,25 @@ function parseHash(hIn) {
   if (h === 'wordsextra') return { name: 'wordsextra' };
   if (h === 'chat') return { name: 'talk' };   /* b326: اللينك القديم كان ٤٠٤ */
   if (h === 'skills') return { name: 'skills' };
-  if (h.startsWith('course/')) return { name: 'course', key: h.slice(7) };
+  /* b452: أسماء المهارات القديمة/المختصرة تروح لصفحة المسار الصح بدل ما تقع على صفحة المهارات */
+  const _SKAL = { read: 'reading', reading: 'reading', write: 'writing', writing: 'writing', pron: 'phonics', phonics: 'phonics', grammar: 'grammar', zero: 'zero', talk: 'talk', speak: 'talk' };
+  const _skCanon = (k) => _SKAL[String(k || '').toLowerCase()] || '';
+  if (h.startsWith('course/')) {
+    const _ck = _skCanon(h.slice(7));
+    return _ck ? { name: 'course', key: _ck } : { name: 'notfound', path: h };
+  }
+  if (h === 'sk' || h === 'skill') return { name: 'skills' };
+  if (h.startsWith('sk/') || h.startsWith('skill/')) {
+    const _p = (h.startsWith('skill/') ? h.slice(6) : h.slice(3)).split('/');
+    const _k = _skCanon(_p[0]);
+    if (!_k) return { name: 'notfound', path: h };
+    return _p[1] ? { name: 'course', key: _k } : { name: 'course', key: _k };
+  }
+  if (h.startsWith('drill/')) {
+    const _k = _skCanon(h.slice(6));
+    return _k ? { name: 'course', key: _k } : { name: 'notfound', path: h };
+  }
+  if (h === 'lflow' || h === 'lflow/') return { name: 'skills' };
   if (h === 'course' || h === 'courses') return { name: 'skills' };   /* b358: #/course من غير مفتاح = صفحة المهارات */
   if (h === 'book') return { name: 'book' };
   /* b124: روابط محفوظة كانت 404 — rp وpron مسجّلين في الرسم بس مش في قراءة الهاش */
@@ -20650,6 +20728,12 @@ function parseHash(hIn) {
   if (h === 'newwords') return { name: 'newwords' };
   if (h === 'bookrun') return { name: 'bookrun' };
   if (h === 'story') return { name: 'story' };
+  /* b453: صفحات كانت عايشة في الذاكرة بس — الريلود والرجوع كانوا بيروحوا 404 */
+  if (h === 'write') return { name: 'write', n: 0 };
+  if (h.startsWith('write/')) return { name: 'write', n: +h.slice(6) || 0 };
+  if (h === 'dial') return { name: 'dial', n: 0 };
+  if (h.startsWith('dial/')) return { name: 'dial', n: +h.slice(5) || 0 };
+  if (h.startsWith('story/')) return { name: 'storyep', n: +h.slice(6) || 0 };
   if (h === 'listenlab') return { name: 'listenlab' };
   if (h === 'dict') return { name: 'dict' };
   if (h === 'diallist') return { name: 'diallist' };
