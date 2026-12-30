@@ -4939,8 +4939,8 @@ check('b146: سؤال مكرر أو قريب بيتشال ويتولّد بدا�
   assert(/x === y/.test(near), 'مفيش مقارنة حرفية');
   assert(/function talkQIsDup\(/.test(src) && /function talkQHistory\(/.test(src), 'مفيش فحص تاريخ');
   const push = src.slice(src.indexOf('b231: سؤال مكرر'), src.indexOf('b231: سؤال مكرر') + 500);
-  assert(/talkQIsDup\(_q\)/.test(push), 'الفحص مش متطبق قبل العرض');
-  assert(/if \(_q && talkQIsDup\(_q\)\) _q = '';/.test(push), 'السؤال المكرر مش بيتشال');
+  assert(/talkQIsDup\(_q(, _q)?\)/.test(push), 'الفحص مش متطبق قبل العرض');
+  assert(/if \(_q && talkQIsDup\(_q(, _q)?\)\) _q = '';/.test(push), 'السؤال المكرر مش بيتشال');
   assert(/talkFreshAsk/.test(push) === false, 'لسه بيجيب بديل من البنك');
   assert(/talkQRemember\(_q\)/.test(src), 'السؤال الجديد مش بيتسجل');
   const fn = new Function(src.slice(src.indexOf('function talkQNorm('), src.indexOf('function talkQHistory(')) + '; return talkQNear;')();
@@ -7774,4 +7774,88 @@ check('b540/٣ (تنفيذ): السؤال البديل بيتقفل أول ما 
   assert(q && m.ask === q, 'السؤال ماتثبتش في الرسالة');
   assert(m.askLock === 1, 'السؤال مش مقفول');
   return q + ' (مقفول)';
+});
+
+/* ================= b541: سؤال الموديل يعيش لآخر المسار ================= */
+check('b541/١ (تنفيذ): tplQ سليم → finalQ هو نفسه (زي اللوج الحي)', () => {
+  const TALK = { msgs: [], asked: [], askSeen: [], t: { en: 'shop' } };
+  const ctx = runFn('app.js', 'function talkQNorm(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  const tplQ = 'Do you sell clothes or food?';
+  const _proto = (x) => String(x || '').split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
+  let q = ctx.talkQCap(_proto(tplQ), 12);
+  assert(q === tplQ, 'talkQCap غيّر السؤال: ' + q);
+  assert(ctx.talkQIsDup(q) === false, 'talkQIsDup رفض سؤال جديد');
+  assert(ctx.talkAskedBefore(q) === false, 'talkAskedBefore رفض سؤال جديد');
+  assert(ctx.talkCleanOut({ ask: q }).ask === q, 'talkCleanOut شال السؤال');
+  return 'finalQ = ' + q;
+});
+
+check('b541/٢ (تنفيذ): نداء السؤال بياخد كلام الطالب مش رد المدرّب', () => {
+  let sent = null;
+  const TALK = { msgs: [], asked: ['Where do you go at the weekend?'] };
+  const ctx = runFn('app.js', 'function talkAskFill(', 'function talkAskBackup(', {
+    TALK: TALK, aiCall: (msgs) => { sent = msgs; return Promise.resolve('Do you sell food?'); }, aiQueue: (f) => f(),
+    talkCleanOut: (o) => ({ say: o.say, ask: o.ask }), talkStripGreet: (x) => String(x || ''), talkQCap: (x) => String(x || ''),
+    talkAskedBefore: () => false, render: () => {}, talkSaveMsgs: () => {}, failNote: () => {}, Number: Number
+  });
+  const m = { say: 'That sounds nice!', ask: '' };
+  ctx.talkAskFill(m, 'I work in a shop in Cairo');
+  const sys = (sent || []).map((x) => String(x.content || '')).join(' | ');
+  assert(/LEARNER LAST LINE: "I work in a shop in Cairo"/.test(sys), 'الطالب مش في البرومبت: ' + sys);
+  assert(!/LEARNER LAST LINE: "That sounds nice/.test(sys), 'رد المدرّب لسه بيتحسب كلام الطالب');
+  assert(/MY LAST LINE: "That sounds nice!"/.test(sys), 'رد المدرّب مش موجود كسياق');
+  return 'الطالب أولًا';
+});
+
+check('b541/٣ (تنفيذ): TALK.asked مابتتكررش', () => {
+  const TALK = { asked: [], msgs: [], t: { en: 'x' } };
+  const ctx = runFn('app.js', 'function talkQIsDup(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  ctx.talkAskRemember('Where do you go at the weekend?');
+  ctx.talkAskRemember('Where do you go at the weekend?');
+  ctx.talkAskRemember('Who do you live with?');
+  assert(TALK.asked.length === 2, 'عدد المسجل ' + TALK.asked.length + ' — فيه تكرار');
+  return '٢ فريد';
+});
+
+check('b542: رفض الرد بيتطبع بالسبب والنص (مع المفتاح بس)', () => {
+  const a = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert(/a1dbg\('ai\.reject'/.test(a), 'لوج الرفض مش موجود');
+  assert(/why: _v\.why/.test(a) && /rejected:/.test(a), 'السبب/النص مش متسجلين');
+  return 'why + rejected';
+});
+
+/* ================= b550: السؤال مايتقارنش بنفسه ================= */
+check('b550/١ (تنفيذ): السؤال المسجل في askSeen مايتشالش من المسار', () => {
+  const TALK = { msgs: [], asked: [], askSeen: [], t: { en: 'shop' } };
+  const ctx = runFn('app.js', 'function talkQRemember(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  const q = 'Do you sell clothes or food?';
+  ctx.talkQRemember(q);                       /* زي ما talkFreeFix كان بيعمل */
+  assert(ctx.talkQIsDup(q, q) === false, 'السؤال اتقارن بنفسه واتشال');
+  assert(ctx.talkQIsDup(q) === true, 'من غير exclude المفروض يتلقط');
+  const other = 'Where do you live now?';
+  assert(ctx.talkQIsDup(other, q) === false, 'سؤال تاني اتحسب تكرار');
+  return 'exclude شغال';
+});
+
+check('b550/٢ (تنفيذ): محاكاة الـtrace — finalQ = السؤال مش فاضي', () => {
+  const TALK = { msgs: [], asked: [], askSeen: [], t: { en: 'shop' } };
+  const ctx = runFn('app.js', 'function talkQRemember(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  const turnAsk = 'Do you sell clothes or food?';
+  ctx.talkQRemember(turnAsk);                 /* أسوأ حالة: متسجل قبل العرض */
+  const _proto = (x) => String(x || '').split(/\b(?:REPLY|ASK|FIX)\s*:/i)[0].replace(/\s+/g, ' ').trim();
+  let _q = ctx.talkQCap(_proto(turnAsk), 12);
+  if (_q && ctx.talkQIsDup(_q, _q)) _q = '';
+  if (_q && ctx.talkCleanOut({ ask: _q }).ask === '') _q = '';
+  assert(_q === turnAsk, 'finalQ = ' + JSON.stringify(_q));
+  return 'finalQ = ' + _q;
+});
+
+check('b550/٣ (تنفيذ): talkQRemember مابتكررش', () => {
+  const TALK = { msgs: [], asked: [], askSeen: [], t: { en: 'x' } };
+  const ctx = runFn('app.js', 'function talkQRemember(', 'function talkQOnce(', { TALK: TALK, render: () => {} });
+  ctx.talkQRemember('Who do you live with?');
+  ctx.talkQRemember('Who do you live with?');
+  ctx.talkQRemember('Who do you live with?');
+  assert(TALK.askSeen.length === 1, 'عدد التسجيلات ' + TALK.askSeen.length);
+  return '١ فريد';
 });

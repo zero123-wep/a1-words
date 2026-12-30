@@ -16803,6 +16803,8 @@ function aiPostWith(ep, msgs, ms, opt, url, headers, token) {
       const _model = String((j && (j.model || j.model_id || (j.meta && j.meta.model))) || '');
       const _prov = String((j && (j.provider || j.provider_name)) || (ep && ep.name) || '');
       const _v = validateReply(c, opt);
+      /* b542: الرد المرفوض بيتطبع بسببه ونصه (مع ?dbg=1 بس) */
+      if (_v && _v.ok === false) { try { a1dbg('ai.reject', { why: _v.why, tag: (opt && opt.tag) || '', rejected: String(c == null ? '' : c).slice(0, 400) }); } catch (e7) {} }
       if (!_v.ok) {
         try { aiUseRec(tag0, false, _v.why, { provider: _prov, model: _model }); } catch (e3) {}
         /* b53: المُحقِّق رفض الشكل — الرد مايتعرضش، والموديل اللي بعده بياخد نفس التعليمات */
@@ -18024,6 +18026,8 @@ function talkQRemember(q) {
   if (!TALK) return;
   const n = String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!n) return;
+  /* b550: فحص قبل الإضافة — كان concat أعمى فالسؤال الواحد يتسجل ٥ مرات */
+  if ((TALK.askSeen || []).indexOf(n) >= 0) return;
   TALK.askSeen = (TALK.askSeen || []).concat([n]).slice(-40);
 }
 /* b146: منع تكرار السؤال في الكود — حرفيًا أو قريب (75% كلمات مشتركة) */
@@ -18058,9 +18062,13 @@ function talkQPickFresh(topicId) {
   const soft = bank.filter((q) => !last10.some((h) => talkQNear(q, h)));
   return soft.length ? soft[0] : bank[0];
 }
-function talkQIsDup(q) {
+function talkQIsDup(q, exclude) {
   const h = talkQHistory();
-  for (let i = 0; i < h.length; i++) { if (talkQNear(q, h[i])) return true; }
+  const ex = (exclude === undefined || exclude === null) ? '' : String(exclude);
+  for (let i = 0; i < h.length; i++) {
+    if (ex && talkQNear(ex, h[i])) continue;   /* b550: السؤال نفسه مايتقارنش بنفسه */
+    if (talkQNear(q, h[i])) return true;
+  }
   return false;
 }
 /* b146: سقف ١٢ كلمة للسؤال — يتقص ولو لسه طويل نستبدله */
@@ -18075,13 +18083,14 @@ function talkQCap(q, max) {
 }
 async function talkFreeFix(raw, msgs) {
   const p = talkParseFree(raw);
-  if (p.ask && !talkQSeen(p.ask)) { talkQRemember(p.ask); return JSON.stringify({ feedback: p.reply, question: p.ask, fix: p.fix || '', whyFix: p.whyFix || '' }); }
+  /* b550: التسجيل ممنوع هنا — كان بيسجّل السؤال قبل ما يتعرض، فـtalkQIsDup بيلاقيه في الهيستوري ويشيله */
+  if (p.ask && !talkQSeen(p.ask)) { return JSON.stringify({ feedback: p.reply, question: p.ask, fix: p.fix || '', whyFix: p.whyFix || '' }); }
   if (p.ask && talkQSeen(p.ask)) {
     /* سؤال متكرر → محاولة تانية واحدة، وبعدها نقبله زي ما هو */
     try {
       const rq = await aiCall(msgs, { timeout: 8000, maxTokens: 800, tag: 'talk', talk: true });
       const pq = talkParseFree(rq);
-      if (pq.ask && !talkQSeen(pq.ask)) { talkQRemember(pq.ask); return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask, fix: pq.fix || p.fix || '', whyFix: pq.whyFix || p.whyFix || '' }); }
+      if (pq.ask && !talkQSeen(pq.ask)) { return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask, fix: pq.fix || p.fix || '', whyFix: pq.whyFix || p.whyFix || '' }); }
       return JSON.stringify({ feedback: pq.reply || p.reply, question: pq.ask || p.ask, fix: pq.fix || p.fix || '', whyFix: pq.whyFix || p.whyFix || '' });
     } catch (e) {
       return JSON.stringify({ feedback: p.reply, question: p.ask });
@@ -18589,8 +18598,10 @@ function talkSend() {
     /* b146: سؤال مكرر أو قريب من سؤال قديم → بديل، بحد أقصى محاولتين، وبعدها نقبل اللي رجع */
     const _qRaw = _proto(_tpl.q);
     let _q = talkQCap(_qRaw, 12);
+    /* b541: تشخيص — كل خطوة بتطبع قيمتها عشان نعرف السؤال بيموت فين بالظبط */
+    if (a1dbgOn()) { try { a1dbg('talk.q1', { tplQ: String(_tpl.q || ''), qRaw: String(_qRaw || ''), afterCap: String(_q || ''), askedBefore: (typeof talkAskedBefore === 'function' ? !!talkAskedBefore(_q) : null), dup: (typeof talkQIsDup === 'function' ? !!talkQIsDup(_q) : null), asked: (TALK.asked || []).slice(-6), askSeen: (TALK.askSeen || []).slice(-6) }); } catch (e6) {} }
     /* b231: سؤال مكرر = منعرضش سؤال. مش بنجيبه من بنك. */
-    if (_q && talkQIsDup(_q)) _q = '';
+    if (_q && talkQIsDup(_q, _q)) _q = '';
     if (_q) talkQRemember(_q);
     /* b228: العربي بيتربط بالسطر اللي بيترجمه. ترجمة الرد (من الموديل) تتحط تحت الرد،
        وترجمة السؤال تتحط تحت السؤال — مفيش سطر عربي سايح تحت الاتنين. */
@@ -18604,7 +18615,7 @@ function talkSend() {
     const _am = talkAttachReply(reqId, { role: 'assistant', say: _sayOut, note: '', verdict: _v2, ask: _q, content: _sayOut, arHidden: _arOut, arScope: _arScope, arFor: _arScope === 'say' ? _sayOut : _q, arAsk: String((turn && turn.arAsk) || ''), arAskFor: _q });
     /* b325: المحادثة مش بتكمل لو الرد جه من غير سؤال — بنطلب سؤال واحد في نداء قصير.
        السؤال من الموديل بس (b231): مفيش بنك محلي ومفيش تأليف. */
-    if (!_q && _am) { try { talkAskFill(_am, _sayOut); } catch (e) {} }
+    if (!_q && _am) { try { talkAskFill(_am, txt); } catch (e) {} }
     /* b265: العربي في الخلفية — تحت كل سطر، من غير ما يعطّل الرد */
     (async () => {
       try {
@@ -18794,10 +18805,13 @@ function talkAskFill(m, said, _try) {
     /* b540: السؤال اللي اترسم خلاص مايتغيّرش — الحفظ = اللي الطالب شافه */
     if (m.askLock) return;
     const attempt = Number(_try) || 0;
-    const asked = (TALK.asked || []).slice(-6);
+    const asked = (TALK.asked || []).filter((q, i, a) => a.indexOf(q) === i).slice(-6);
+    /* b541: LEARNER LAST LINE كان بياخد رد المدرّب — بقى كلام الطالب نفسه، ورد المدرّب سياق */
+    const lastUser = String(said || '').slice(0, 160);
+    const teacherCtx = String((m && (m.say || m.content)) || '').slice(0, 160);
     const msgs = [
-      { role: 'system', content: 'Write ONE question only, nothing else. A1 English, max 8 words, one question mark. It must continue the conversation from the learner last line. No greeting, no label, no quotes, no explanation.' },
-      { role: 'system', content: 'LEARNER LAST LINE: "' + String(said || '').slice(0, 160) + '"' + (asked.length ? ' ASKED ALREADY: ' + asked.map((q) => '"' + String(q).slice(0, 48) + '"').join(' | ') : '') }
+      { role: 'system', content: 'Write ONE question only, nothing else. A1 English, max 8 words, one question mark. It must be a real question about what the learner said. Never greet, never say what you would like to talk about, no label, no quotes, no explanation.' },
+      { role: 'system', content: 'LEARNER LAST LINE: "' + lastUser + '"' + (teacherCtx ? ' | MY LAST LINE: "' + teacherCtx + '"' : '') + (asked.length ? ' ASKED ALREADY: ' + asked.map((q) => '"' + String(q).slice(0, 48) + '"').join(' | ') : '') }
     ];
     aiQueue(() => aiCall(msgs, { timeout: 12000, maxTokens: 40, tag: 'talk' }), 2).then((raw) => {
       if (!TALK || !m) return;
@@ -18812,7 +18826,7 @@ function talkAskFill(m, said, _try) {
       if (!_cq.ask) { if (!attempt) return retry(); return talkAskBackup(m); }
       m.ask = _cq.ask.slice(0, 80);
       m.askLock = 1;
-      TALK.asked = (TALK.asked || []).concat([m.ask]).slice(-40);
+      talkAskRemember(m.ask);
       try { talkSaveMsgs(); } catch (e4) {}
       try { render(); } catch (e) {}
     }).catch(() => { if (!attempt) { try { talkAskFill(m, said, attempt + 1); } catch (e2) {} } else { talkAskBackup(m); } });
@@ -18971,7 +18985,8 @@ function talkAskRemember(q) {
     const s = String(q == null ? '' : q).trim();
     if (!s) return '';
     if (typeof TALK === 'undefined' || !TALK) return s;
-    TALK.asked = (TALK.asked || []).concat([s]).slice(-40);
+    /* b541: كل سؤال بيتسجل مرة واحدة بس — كان بيتكرر ٥ مرات في ASKED ALREADY */
+    if ((TALK.asked || []).indexOf(s) < 0) TALK.asked = (TALK.asked || []).concat([s]).slice(-40);
     return s;
   } catch (e) { return String(q == null ? '' : q); }
 }
@@ -21638,10 +21653,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.811';
+const APP_VER = '5.813';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'e9f89ab0';
+const BUILD_SHA = 'c2c1dc56';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
