@@ -15308,7 +15308,7 @@ function screenLFlow(k, id) {
   if (!st) return LF.i >= (LF.steps || []).length ? lfDoneScreen() : screenCourses();
   if (st.t === 'teach') {
     return `<div class="screen lfscr">${head}<div class="lffill" style="flex:1 1 auto;min-height:6px"></div>
-      <div style="min-height:calc(100vh - 260px);display:flex;flex-direction:column;justify-content:center">
+      <div style="display:flex;flex-direction:column;justify-content:flex-start">
       <div class="card" style="padding:var(--pad-card);margin-top:8px">
         <b style="font-size:15px">${bdi(st.title || 'الشرح')}</b>
         <p class="sub" style="margin-top:8px;line-height:1.9">${bdi(st.ar)}</p>
@@ -20798,10 +20798,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.768';
+const APP_VER = '5.770';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '24cf0099';
+const BUILD_SHA = '1f99cc00';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

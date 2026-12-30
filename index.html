@@ -2472,6 +2472,12 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 #app .a2w .w3tools{margin-top:var(--id-space-3);padding-top:var(--id-space-3);border-top:1px solid var(--line)}
 /* b470: صفوف العنوان/العدد لازم تتقرأ من اليمين — كانت الحاوية لاتينية فالعنوان بيقع شمال */
 #app .screen .between,#app .screen .head,#app .screen .sec{direction:rtl}
+/* b472: إيقاع جوّه الكارت — نفس القاعدة لكل الشاشات، في بلوك الهوية مش في شاشة شاشة */
+#app .screen .card,#app .screen .tile{padding:20px!important;height:auto;min-height:0}
+#app .screen .card b,#app .screen .tile b,#app .screen .card p,#app .screen .tile p,#app .screen .card span,#app .screen .tile span,#app .screen .card .kbd,#app .screen .tile .kbd{line-height:1.6}
+#app .screen .card > b + *,#app .screen .tile > b + *,#app .screen .card > p + p,#app .screen .tile > p + p,#app .screen .card > div + div,#app .screen .tile > div + div{margin-top:8px!important}
+#app .screen .card .idtop,#app .screen .tile .idtop{gap:12px}
+
 /* b471: شاشة lflow كانت بتحبس المحتوى في ارتفاع شاشة فالفوتر يركب عليه */
 #app .lfscr{display:block!important;height:auto;min-height:0;overflow:visible}
 #app .lfscr > *{flex:none}
@@ -2484,7 +2490,7 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 <div id="app" class="md"></div>
 <div class="nav"><div class="inner" id="nav"></div></div>
 
-<script src="./data.js?v=24cf0099"></script>
-<script src="./app.bundle.js?v=24cf0099"></script>
+<script src="./data.js?v=1f99cc00"></script>
+<script src="./app.bundle.js?v=1f99cc00"></script>
 </body>
 </html>
