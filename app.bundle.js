@@ -17714,6 +17714,14 @@ function talkLocalFix(said) {
 }
 /* الزمن: سبب التصحيح يتبع الجملة */
 const TALK_PAST = /\b(yesterday|last\s+(night|week|month|year|time)|ago|in\s+(19|20)\d\d)\b/i;
+/* b486: P0-4 على النص النهائي — أي نص تصحيح بيتعرض بيتصلّح محليًا، مش الموديل هو اللي يحسم الزمن */
+function talkPastRewrite(said, text) {
+  const s = String(said == null ? '' : said), t = String(text == null ? '' : text);
+  if (!t || !TALK_PAST.test(s)) return t;
+  /* ممنوع نلمس الاقتباس (كلامه هو) — التحويل على النص بره علامات الاقتباس بس */
+  return t.split(/('[^']*'|"[^"]*")/).map((part, i) => (i % 2 === 1) ? part
+    : part.replace(/\b(does not|doesn't|doesnt|do not|don't|dont)\b/gi, "didn't")).join('');
+}
 /* b485: P0-4 — كل فعل معطوف بعد ظرف ماضي ياخد نفس الزمن: dont/doesn't → didn't */
 function talkPastAlign(said, fix) {
   const s = String(said == null ? '' : said), f = String(fix == null ? '' : fix);
@@ -17809,8 +17817,8 @@ function talkSend() {
   /* b100: التصحيح ميجريش متوازي مع المحادثة وبيزاحمها على aiQueue — يبدأ بعد ما المحادثة ترجّع، أو من الكاش فورًا */
   let _chatDone = null;
   const _chatDoneP = new Promise((res) => { _chatDone = res; });
-  const _fixCached = (TALK.t && TALK.t.free) ? talkFixMemoGet(txt) : null;
-  const _fixP = _fixCached ? Promise.resolve(_fixCached) : ((TALK.t && TALK.t.free) ? _chatDoneP.then(() => talkFixPass(txt)) : Promise.resolve(null));
+  const _fixCached = talkFixMemoGet(txt);
+  const _fixP = _fixCached ? Promise.resolve(_fixCached) : _chatDoneP.then(() => talkFixPass(txt));
   TALK.typed = ''; TALK.err = null;
   /* نفس الرسالة لسه في الآخر من غير رد؟ ما نضيفهاش تاني (إعادة إرسال بعد فشل) */
   const lastM = TALK.msgs[TALK.msgs.length - 1];
@@ -17988,6 +17996,12 @@ function talkSend() {
             break;
           }
         }
+        /* b486: التصحيح سطر واحد مجمّع — كلام الموديل اللي بيصحّح بلغته يتشال */
+        try {
+          const _sents = String(_tpl.fb || '').match(/[^.!?]+[.!?]*/g) || [];
+          const _left = _sents.filter((s2) => !/(should be|instead of|you said|better:|الصح|بس لازم|لازم تقول|present tense|past tense|you need|you used|instead)/i.test(String(s2 || '')));
+          if (_left.length !== _sents.length) _tpl.fb = _left.join(' ').replace(/\s+/g, ' ').trim();
+        } catch (e) {}
         const _key = 'talk:' + String(txt || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
         bookAdd(_key, { q: String(txt || '').slice(0, 110), said: String(txt || '').slice(0, 160), right: _fx.slice(0, 140), kind: 'محادثة', reason: String(talkWhyFinal(_fp && _fp.why, txt, _fx)) });
       }
@@ -18001,6 +18015,7 @@ function talkSend() {
       if (_keep !== String(_tpl.fb).trim()) _tpl.fb = _keep;
     }
     /* b93: حراسة العرض — ممنوع فقاعة تنتهي في نص جملة، مهما كان مصدر النص */
+    if (_tpl.fb) { try { _tpl.fb = talkPastRewrite(txt, _tpl.fb); } catch (e) {} }
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb) + ' …';
     /* b95: كل رد لازم ينتهي بسؤال واحد بالظبط — لو الرد فيه سؤال بننقله لسطر السؤال،
        ولو مفيش سؤال خالص بنجيب واحد جديد (مش مكرر) قبل العرض والنطق. */
@@ -20905,10 +20920,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.780';
+const APP_VER = '5.781';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '231d551b';
+const BUILD_SHA = '90e21855';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';

@@ -7278,7 +7278,7 @@ check('b484: P0 التصحيح — سؤال/عربي · تصحيح مخترع ·
   const i = a.indexOf('const TALK_QW =');
   const j = a.indexOf('function talkFixParse(raw)');
   assert(i > 0 && j > i, 'بلوك b484 مش موجود');
-  const api = new Function(a.slice(i, j) + '; return { talkAskLike, talkFixJustified, talkLocalFix, talkPastWhy, talkPastAlign };')();
+  const api = new Function(a.slice(i, j) + '; return { talkAskLike, talkFixJustified, talkLocalFix, talkPastWhy, talkPastAlign, talkPastRewrite };')();
   /* P0-1: السؤال والأجنبي مش غلطة إنجليزي */
   assert(api.talkAskLike('Can you explain the difference between present perfect and past simple?') === true, 'السؤال الإنجليزي بيتصحّح');
   assert(api.talkAskLike('ازاي اقول انا بروح الشغل بالباص كل يوم؟') === true, 'السؤال العربي بيتصحّح');
@@ -7298,5 +7298,9 @@ check('b484: P0 التصحيح — سؤال/عربي · تصحيح مخترع ·
     /* P0-4: كل فعل معطوف بعد ظرف ماضي ياخد الماضي */
   assert(api.talkPastAlign('I go by bus yesterday and he dont like it', "I went by bus yesterday and he doesn't like it.") === "I went by bus yesterday and he didn't like it.", 'الفعل المعطوف مانتقلش للماضي');
   assert(api.talkPastAlign('I go to work by bus and he dont like it', "I go to work by bus and he doesn't like it.") === "I go to work by bus and he doesn't like it.", 'جملة مضارع اتغيرت');
+    /* P0-4 على النص النهائي: الرد نفسه مايعرضش doesn't في جملة ماضي */
+  assert(api.talkPastRewrite('I go by bus yesterday and he dont like it', "he doesn't like it") === "he didn't like it", 'نص الرد مافيهوش المحاذاة');
+  assert(api.talkPastRewrite('I go by bus yesterday and he dont like it', "Also, 'he doesn't like'.") === "Also, 'he doesn't like'.", 'الاقتباس اتلمس');
+  assert(api.talkPastRewrite('I go to work by bus', "he doesn't like it") === "he doesn't like it", 'جملة مضارع اتغيرت في النص');
   return '٤ عيوب P0 مغطّاة';
 });
