@@ -1396,7 +1396,7 @@ check('b465: كل راوت في التطبيق بيطلّع فوتر واحد �
   assert(table.length >= 20, 'جدول الراوتس مش مقروء: ' + table.length);
   /* شاشات مش صفحات: عارضة كروت/لعبة ملى الشاشة — مفيش فوتر فيها بقرار */
   /* b476: تصميم 5.774 — الرئيسية/المهارات/الكلمات من غير فوتر (النسخة في الإعدادات) */
-  const NO_FOOT = new Set(['sentunit', 'sentview', 'game', 'genstory', 'home', 'skills', 'words']);
+  const NO_FOOT = new Set(['sentunit', 'sentview', 'game', 'genstory', 'home', 'skills', 'words', 'progress']);
   const seen = new Set();
   const bad = [];
   let checked = 0;

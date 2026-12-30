@@ -2783,6 +2783,10 @@ html[data-theme="dark"] .md .seg button.on,html[data-theme="dark"] .md .seg > sp
 #app .ui .grid .tile .act{justify-content:center!important;width:100%!important}
 #app .ui .cgrid .card{min-height:132px!important}
 #app .ui .cgrid .card::before,#app .ui .cgrid .card::after{width:40px!important;height:40px!important;margin-left:-20px!important}
+/* b482: ممنوع ellipsis — شيبس المستوى بيلف بدل ما يتقطع */
+#app .a2 .lvl{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%!important}
+/* b483: زرار الرجوع اللي عليه اسم الشاشة — شيبس في سطر واحد بدل ما الاسم يلف جوه 44px */
+#app .screen.ui .backbtn{width:auto!important;min-width:44px!important;padding:0 10px!important;white-space:nowrap!important;gap:6px!important;overflow:visible!important}
 </style>
 </head>
 <body>

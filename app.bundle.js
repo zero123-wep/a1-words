@@ -3067,7 +3067,7 @@ function idPass(root) {
   } catch (e) { return 0; }
 }
 function wsFoot() {
-  return '<footer class="wsfoot"><div class="foot-rule"></div><span class="en" dir="ltr">Learn English</span> · النسخة <span class="en" dir="ltr">' + escH(String(APP_VER || '')) + '</span></footer>';
+  return ''; /* b482: مفيش فوتر في أي شاشة — رقم النسخة في الإعدادات بس */
 }
 /* b467: آخر موضوع اشتغلت عليه — من بيانات التقدّم نفسها (rev/last)، مفيش تخمين */
 function w3TopicOfWord(id) {
@@ -4146,10 +4146,28 @@ function watchArabicDigits() {
     _digObs.observe(box, { childList: true, subtree: true, characterData: true });
   } catch (e) {}
 }
+
+/* b483: توحيد الحاوية — الراوتس اللي عليها الهوية دلوقتي. الباقي بياخد نفس الكلاس لما ييجي دوره. */
+const ID_UI_ROUTES = { progress: 1, map: 1, play: 1, story: 1, storyep: 1, review: 1, lflow: 1, drill: 1, talk: 1, write: 1, pron: 1 };
+function idUnify() {
+  try {
+    const rn = (typeof route !== 'undefined' && route && route.name) ? String(route.name) : '';
+    if (!ID_UI_ROUTES[rn]) return 0;
+    const app = document.getElementById('app');
+    if (!app) return 0;
+    const scr = app.querySelector('.screen');
+    if (!scr) return 0;
+    if (!scr.classList.contains('ui')) scr.classList.add('ui');
+    return 1;
+  } catch (e) { return 0; }
+}
+
 function render() {
   /* b215: ساعة الخروج مفيش حاجة ترسم الشاشة القديمة تاني — أي render بيتخرج فورًا */
   if (S && S.signingOut) return;
   renderCore();
+  /* b483: توحيد الحاوية — كلاس الهوية الواحد على شاشات الدفعة الأولى (مش نسخة لكل شاشة) */
+  try { idUnify(); } catch (e) {}
   try { syncNavH(); } catch (e) {}
   /* b423: فيه مشغّل فيديو في الصفحة → شغّل الـAPI */
   try { if (document.querySelector('.ytp[data-yt]')) ytLoadApi(ytInitAll); } catch (e) {}
@@ -4675,7 +4693,7 @@ function screenSettings() {
       ${aiModelsCard()}
       ${typeof vidPanelCard === 'function' ? vidPanelCard() : ''}
       ${typeof scCoachCard === 'function' ? scCoachCard() : ''}
-      <div class="between" style="margin-top:12px"><b style="font-size:14px">صحة التطبيق</b><span class="kbd">النسخة <span class="en" dir="ltr">${APP_VER}</span></span></div>
+      <div class="between" style="margin-top:12px"><b style="font-size:14px">صحة التطبيق</b><span class="kbd" data-verdiag="1">النسخة <span class="en" dir="ltr">${APP_VER}</span>${S.devDiag ? ` · بناء <span class="en" dir="ltr">${escH(String(BUILD_SHA || ''))}</span>` : ''}</span></div>
       <p class="kbd" style="margin-top:6px">${(() => {
         const b = Number((S.perf && S.perf.boot) || 0);
         if (!b) return 'فتح التطبيق: تمام';
@@ -7321,7 +7339,7 @@ function screenCourses() {
             <b class="crow" style="font-size:15px"><span class="wico" style="display:inline-flex;vertical-align:middle;margin-left:6px;flex:none">${ico(c.ic, 18)}</span>${c.name}</b>
             <span class="kbd" style="font-size:14px">${cnt(st.n, 'lesson')} · ${cnt(st.words, 'word')}</span>
             <span class="kbd2" style="font-size:14px">${cnt(st.ex, 'q')}</span>
-            ${st.done ? `<span class="wbar" style="margin:var(--sp) 0;height:6px;border-radius:99px;display:block;background:var(--line)"><i style="display:block;height:6px;border-radius:99px;width:${p2}%;background:var(--violet)"></i></span>` : ''}
+            ${true ? `<span class="wbar" style="margin:var(--sp) 0;height:6px;border-radius:99px;display:block;background:var(--line)"><i style="display:block;height:6px;border-radius:99px;width:${p2}%;background:var(--violet)"></i></span>` : ''}
           </span>
           ${ico('chev', 14)}
         </button>`;
@@ -14611,11 +14629,7 @@ function screenProgress() {
       <div class="between"><b style="font-size:18px">${nb ? cnt(nb, 'mistake') : 'مفيش غلطات'}</b>
         <button class="btn ghost" data-go="book" style="padding:10px 14px;font-size:16px">افتح الدفتر</button></div>
     </div>${bookSentenceRows()}` : ''}
-
-    <footer><div class="foot-rule"></div><span data-verdiag="1">النسخة <span class="en" dir="ltr">${APP_VER}</span> · <span class="en" dir="ltr">Learn English</span>
-      ${S.devDiag ? `<span class="sub" style="display:block;font-size:14px;margin-top:6px;opacity:.85">بناء <span class="en" dir="ltr">${escH(String(BUILD_SHA || ''))}</span></span>
-      ${(S.aiLog && S.aiLog.length) ? `<span class="sub" style="display:block;font-size:14px;margin-top:6px;opacity:.85">آخر رفض مزوّد: <span class="en" dir="ltr">${escH(String(S.aiLog[0].n))} (${fmt(S.aiLog[0].s)})${S.aiLog[0].k ? ' · ' + escH(String(S.aiLog[0].k)) : ''}</span> · ${fmt((S.aiLog || []).length)} في السجل</span>` : ''}` : ''}
-    </span></footer>
+    <!-- b482: الفوتر اتشال — النسخة في الإعدادات -->
   </div>`;
 }
 
@@ -20772,10 +20786,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.777';
+const APP_VER = '5.778';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '92b9a941';
+const BUILD_SHA = '2593c0e0';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
