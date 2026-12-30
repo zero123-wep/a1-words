@@ -287,7 +287,8 @@ function cnt(n, kind) {
     mark: ['درجة واحدة', 'درجتين', 'درجات', 'درجة'],
     panel: ['لوحة واحدة', 'لوحتين', 'لوحات', 'لوحة'],
     ep: ['حلقة واحدة', 'حلقتين', 'حلقات', 'حلقة'],
-    track: ['مسار واحد', 'مسارين', 'مسارات', 'مسار']
+    track: ['مسار واحد', 'مسارين', 'مسارات', 'مسار'],
+    drill: ['تمرين واحد', 'تمرينين', 'تمارين', 'تمرين']
   }[kind];
   if (!F) return fmt(n);
   if (N === 0) return fmt(0) + ' ' + F[3];   /* b32: الصفر زي باقي الأرقام — مفيش صفر هندي */
@@ -14372,7 +14373,9 @@ function prSkillRow(k) {
     /* b456: الحالة الفاضية جملة واحدة من غير نسب ولا أرقام — صفر مايتكتبش رقم */
     extra = (!doneN && !w.mastered && !w.started)
       ? 'لسه ما بدأتش — أول درس أو أول كلمة وهتبدأ الأرقام تظهر هنا'
-      : `دروس المهارات ${_n(doneN)} من ${_n(totN)} = ${_n(lessonPct)}%<br>متقنة ${_n(w.mastered)} من ${_n(w.total)} = ${_n(wordPct)}% · درجة مركّبة ${_n(avgPct)}%`;
+      : (!doneN
+        ? (w.mastered ? `دروس المهارات لسه ما بدأتش · متقنة ${_n(w.mastered)} من ${_n(w.total)}` : 'دروس المهارات لسه ما بدأتش — أول درس في المهارة دي وهتبدأ الأرقام تظهر هنا')
+        : `دروس المهارات ${_n(doneN)} من ${_n(totN)} = ${_n(lessonPct)}%<br>متقنة ${_n(w.mastered)} من ${_n(w.total)} = ${_n(wordPct)}% · درجة مركّبة ${_n(avgPct)}%`);
   } else {
     pct = Math.round((Math.min(lessonsDone, lessonsTotal) / (lessonsTotal || 1)) * 100);
     extra = lessonsTotal ? `${fmt(lessonsDone)} من ${cnt(lessonsTotal, 'lesson')}` : 'مفيش دروس لسه';
@@ -14475,8 +14478,8 @@ function screenProgress() {
     </div></section>
 
     <section class="sec"><div class="insight"><b>قراءة سريعة</b>
-      ${strong ? `<p>أقوى مهارة: <b>${escH(strong.meta.name)}</b> بدقة <span class="en" dir="ltr">${fmt(strong.acc)}%</span> في <span class="en" dir="ltr">${fmt(strong.drills)}</span> تدريب.</p>` : '<p>لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>'}
-      ${weak ? `<p>محتاجة تدريب زيادة: <b>${escH(weak.meta.name)}</b> بدقة <span class="en" dir="ltr">${fmt(weak.acc)}%</span>.</p>` : ''}
+      ${strong ? `<p>أقوى مهارة: <b>${escH(strong.meta.name)}</b> بدقة ${fmt(strong.acc)}٪ في ${cnt(strong.drills, 'drill')}.</p>` : '<p>لسه مافيش بيانات كفاية — اتمرن شوية في أي مهارة وهتظهر هنا.</p>'}
+      ${weak ? `<p>محتاجة تدريب زيادة: <b>${escH(weak.meta.name)}</b> بدقة ${fmt(weak.acc)}٪.</p>` : ''}
     </div></section>
 
     ${nb ? `<button type="button" class="bkrow" data-prgbook="1">${ico('book', 18)}<b>${cnt(nb, 'mistake')} · ${open ? 'اقفلها' : 'اعرض جملها'}</b></button>` : ''}
@@ -20635,10 +20638,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.748';
+const APP_VER = '5.749';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = '4d76cd32';
+const BUILD_SHA = 'd7379ca2';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
