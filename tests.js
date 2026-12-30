@@ -311,6 +311,23 @@ check('الإتقان ٦: «فاكرها» لوحدها عمرها ما بتوص
   return 'seen فقط · box ≤ 2 · مش متقنة';
 });
 
+check('الإتقان ٧: كلمة اتنسيت ممكن توصل للإتقان بعد نجاحين متتالين في يومين مختلفين', () => {
+  const st = { box: 3, due: TODAY, reps: 4, ok: 4, bad: 0, recall: 4, produce: 2, last: '2026-12-20' };
+  const f = MB.scheduleAnswer(st, 'recall', false, TODAY);
+  const d1 = MB.addDays(TODAY, 1), d2 = MB.addDays(TODAY, 4);
+  const a = MB.scheduleAnswer({ ...f, due: d1 }, 'recall', true, d1);
+  assert(a.box === 2 && a.lapses === 1, 'بعد الصح الأولى لازم يفضل ٢ والانزلاق متسجل، طلع ' + a.box + '/' + a.lapses);
+  const same = MB.scheduleAnswer({ ...a, last: d1 }, 'recall', true, d1);
+  assert(same.lapses === 1 && same.streak === a.streak, 'نجاح تاني في نفس اليوم ماينفعش يحسب في السلسلة');
+  const b = MB.scheduleAnswer({ ...a, due: d2 }, 'recall', true, d2);
+  assert(b.lapses === 0, 'الانزلاق المفروض يتمسح بعد صحيحين متتالين، فضل ' + b.lapses);
+  assert(b.box === 3, 'المفروض الصندوق يوصل ٣، طلع ' + b.box);
+  assert(MB.masteryOf(b).mastered === true, 'الكلمة المفروض تبقى متقنة بعد الشروط كلها');
+  const again = MB.scheduleAnswer({ ...f, streak: 0 }, 'recall', false, d1);
+  assert(again.streak === 0, 'الغلط بيصفّر السلسلة');
+  return 'نسيان → ٢ → ٣ · متقنة بعد الشروط · الغلط بيصفّر السلسلة';
+});
+
 
 check('المدرب بيمر على السلسلة المعتمدة بس — مفيش بوابة برّا القايمة', () => {
   /* b306: المزوّدين بقوا سلسلة في المتصفح بمواصفة معتمدة (a1-coach-failover.md):
