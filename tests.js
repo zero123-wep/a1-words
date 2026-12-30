@@ -7699,3 +7699,40 @@ check('b523/٥ (تنفيذ): مفيش رد من غير سؤال — لو الر�
   assert(q2 === q1, 'السؤال بيتغيّر كل رندر: ' + q1 + ' / ' + q2);
   return q1 + ' (ثابت)';
 });
+
+/* ================= b524: سؤال الموديل يعدّي · المحادثة تتحفظ ================= */
+check('b524/١ (تنفيذ): talkQNear بيمسك التكرار الحرفي وبيسيب السؤال الجديد', () => {
+  const ctx = runFn('app.js', 'function talkQNorm(', 'function talkQCap(');
+  assert(ctx.talkQNear('What did you eat yesterday?', 'What do you usually do in the morning?') === false, 'سؤالين مختلفين اتحسبوا تكرار');
+  assert(ctx.talkQNear('What did you eat yesterday?', 'What did you eat yesterday?') === true, 'التكرار الحرفي مش متمسك');
+  return '0.65 · الحرفي بس';
+});
+
+check('b524/٢ (تنفيذ): talkPullQuestion بيطلع السؤال من وسط الرد', () => {
+  const ctx = runFn('app.js', 'const TALK_GREET_RX =', 'function talkQOnce(');
+  const r = ctx.talkPullQuestion('Nice! Football is fun. What did you eat yesterday? I like it too.');
+  assert(/what did you eat yesterday\?/i.test(r.q), 'السؤال مش متطلع: ' + r.q);
+  assert(!/\?/.test(r.fb), 'السؤال لسه في الرد: ' + r.fb);
+  const g = ctx.talkPullQuestion('Hi! What would you like to ask?');
+  assert(g.q === '', 'السؤال العام اتاخد كسؤال حقيقي: ' + g.q);
+  const n = ctx.talkPullQuestion('Nice work.');
+  assert(n.q === '' && /nice work/i.test(n.fb), 'رد من غير سؤال اتغيّر');
+  return 'وسط الرد';
+});
+
+check('b524/٣ (تنفيذ): المحادثة الحرة بترجع بعد الخروج (١٢ ساعة) والقديمة لأ', () => {
+  const store = {};
+  const TALK = {};
+  const ctx = runFn('app.js', 'const TALK_SAVE_KEY', 'let TALK_NEW_TMR', {
+    TALK: TALK, localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = String(v); } }, Date: Date
+  });
+  const key = 'a1_talk_v1';
+  store[key] = JSON.stringify({ free: { t: { free: 1, en: 'Free talk' }, msgs: [{ role: 'user', content: 'I like football' }, { role: 'assistant', say: 'Nice!', ask: 'What did you eat yesterday?' }], at: Date.now() } });
+  const T1 = { t: { free: 1, en: 'Free talk' }, msgs: [] };
+  assert(ctx.talkRestoreMsgs(T1) === true, 'المحادثة الحرة مش بترجع');
+  assert(T1.msgs.length === 2, 'عدد الرسايل ' + T1.msgs.length);
+  store[key] = JSON.stringify({ free: { t: { free: 1, en: 'Free talk' }, msgs: [{ role: 'user', content: 'old' }], at: Date.now() - 13 * 3600 * 1000 } });
+  const T2 = { t: { free: 1, en: 'Free talk' }, msgs: [] };
+  assert(ctx.talkRestoreMsgs(T2) === false, 'محادثة قديمة رجعت');
+  return '٢ رسايل · القديمة مرفوضة';
+});

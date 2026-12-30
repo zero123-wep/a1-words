@@ -17445,10 +17445,10 @@ function talkSaveMsgs() {
 }
 function talkRestoreMsgs(T) {
   try {
-    /* b503: المحادثة الحرة مساحة مستقلة — مفيش استرجاع رسايل من جلسة قديمة */
-    if (T && T.t && T.t.free) return false;
+    /* b524: المحادثة الحرة كانت بتضيع عند الخروج — بقت بترجع لو لسه طازة (١٢ ساعة) */
     const all = JSON.parse(localStorage.getItem(TALK_SAVE_KEY) || '{}') || {};
     const r = all[talkSaveKeyOf(T && T.t)];
+    if (T && T.t && T.t.free && r && r.at && (Date.now() - Number(r.at)) > 12 * 3600 * 1000) return false;
     if (r && Array.isArray(r.msgs) && r.msgs.length) {
       T.msgs = r.msgs.map((m) => ({ ...m, pending: false, busy: false }));
       if (r.end) T.end = r.end;
@@ -18552,6 +18552,8 @@ function talkSend() {
     /* b515: تحية عامة ملزوقة في آخر الرد بتتشال — رد واحد طبيعي بدل ردّين */
     try { if (_tpl.fb) _tpl.fb = talkStripGreet(_tpl.fb); } catch (e) {}
     try { if (_tpl.q && TALK_GREET_RX.test(String(_tpl.q).trim())) _tpl.q = ''; } catch (e) {}
+    /* b524: سؤال الموديل في نص الرد بيتنقل لسطر السؤال — البنك آخر حل بس */
+    try { if (!_tpl.q) { const _pq = talkPullQuestion(_tpl.fb); if (_pq.q) { _tpl.q = _pq.q; _tpl.fb = _pq.fb; } } } catch (e) {}
     if (_tpl.fb && !aiTailOk(_tpl.fb)) _tpl.fb = aiTrimToSentence(_tpl.fb).replace(/\s*…\s*$/, '');
     /* b496: لو الفلتر شال كل حاجة، مفيش فقاعة فاضية — سطر محايد قصير */
     if (!String(_tpl.fb || '').trim() && (_tpl.q || '')) _tpl.fb = 'Okay.';
@@ -18991,6 +18993,17 @@ function talkNoAr(s) {
 }
 /* القالب الواحد: {fb: فيدباك ≤ ٨ كلمات, q: سؤال واحد} — مفيش سطر تالت */
 /* b89: السؤال يتعرض مرة واحدة — لو نص الرد نفسه بينتهي بسؤال، السؤال بيتشال من الفقاعة ويفضل في سطر السؤال بس */
+/* b524: الموديل بيكتب السؤال وسط الرد مش في آخره — بنطلعه بدل ما يتشال */
+function talkPullQuestion(fb) {
+  try {
+    const s = String(fb == null ? '' : fb);
+    const ms = s.match(/[^.!?\n]*\?/g);
+    if (!ms || !ms.length) return { fb: s, q: '' };
+    const last = String(ms[ms.length - 1]).trim();
+    if (!last || !/[A-Za-z]/.test(last) || TALK_GREET_RX.test(last)) return { fb: s, q: '' };
+    return { fb: s.replace(last, ' ').replace(/\s+/g, ' ').trim(), q: last };
+  } catch (e) { return { fb: String(fb == null ? '' : fb), q: '' }; }
+}
 function talkQOnce(fb, q) {
   let say = String(fb == null ? '' : fb).trim();
   let ask = String(q == null ? '' : q).trim();
@@ -21601,10 +21614,10 @@ function wpName(i) { return WP_DAYS[wpDate(i).getDay()]; }
 
 
 /* النسخة لازم تتعرّف قبل أول render (كانت بعد الـ render فبتضرب TDZ) */
-const APP_VER = '5.808';
+const APP_VER = '5.809';
 /* b148: مفيش مسح للأسئلة مع الترقية — أسئلة المستخدم تفضل. النسخة تتسجل مع كل مجموعة بدل ما تتمسح. */
 /* بصمة البناء: build.sh بيحط هاش المحتوى مكان العلامة دي وقت البناء */
-const BUILD_SHA = 'd8a87c72';
+const BUILD_SHA = '9ad91830';
 /* ---------- render ---------- */
 function hashOf(r) {
   if (r.name === 'home') return '#/';
